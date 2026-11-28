@@ -1,5 +1,5 @@
-// The web platform: core's Platform contract on the DOM, the page every copy of the library on it
-// shares, and the web's platform types.
+// The web platform: core's Platform contract on the DOM, the values every copy of the library on a
+// page shares, and the web's platform types.
 import type {
 	CollatorOptions,
 	FocusOptions as PlatformFocusOptions,
@@ -151,9 +151,6 @@ function requestSubmit(control: Element): void {
 	}
 }
 
-// The page on the server, which has no document to keep shared values on.
-const serverPage = {};
-
 /**
  * The value every copy of the library on `page` (its document) shares under `key`, made with
  * `create` for the first copy that asks: kept under `Symbol.for(key)`, which every copy reaches.
@@ -170,10 +167,6 @@ export function pageShared<V extends object>(page: object, key: string, create: 
 	return value;
 }
 
-function shared<V extends object>(key: string, create: () => V): V {
-	return pageShared(typeof document === "undefined" ? serverPage : document, key, create);
-}
-
 /**
  * The web platform every root part passes to its store. Marked pure, so an entry whose parts pass
  * no platform leaves it and the functions it holds out of the bundle.
@@ -184,7 +177,6 @@ export const webPlatform: Platform<WebTypes> = /* @__PURE__ */ Object.freeze({
 	focus: /* @__PURE__ */ Object.freeze({ focus }),
 	locale: /* @__PURE__ */ Object.freeze({ numberFormat, collator }),
 	form: /* @__PURE__ */ Object.freeze({ requestSubmit }),
-	page: /* @__PURE__ */ Object.freeze({ shared }),
 });
 
 /** The native event per change reason on the web: the type of `eventDetails.event`. */

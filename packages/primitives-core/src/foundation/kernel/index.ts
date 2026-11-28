@@ -31,7 +31,6 @@ export {
 	type NumberFormatOptions,
 	type NumberFormatter,
 	type OrderService,
-	type PageService,
 	type Platform,
 	type PlatformEvent,
 	type PlatformTypes,

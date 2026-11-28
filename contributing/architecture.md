@@ -76,7 +76,6 @@ its web twin that the platform allows, and says in its doc comment why it leaves
 | `focus`     | `focus(target, options)`                                                  |
 | `locale`    | Number formatters and collators                                           |
 | `form`      | What a form submission needs                                              |
-| `page`      | Optional: values every copy of the library on the page shares             |
 
 - It is synchronous, and facts travel with the calls that need them. A scheduler never runs a
   callback before the call that scheduled it returns.

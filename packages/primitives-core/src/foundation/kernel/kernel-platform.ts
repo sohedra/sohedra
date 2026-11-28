@@ -130,16 +130,6 @@ export interface FormService<T extends PlatformTypes> {
 	readonly requestSubmit: (control: T["element"]) => void;
 }
 
-/** What every copy of the library on one page shares: two versions bundled, a micro-frontend. */
-export interface PageService {
-	/**
-	 * The page's one value under `key`, made with `create` for the first copy that asks. The key
-	 * names the value's shape and version (`sohedra.dismiss-layers.v1`): copies that disagree on
-	 * the shape use different keys and keep their own values.
-	 */
-	readonly shared: <V extends object>(key: string, create: () => V) => V;
-}
-
 /**
  * Everything core gets from the platform it runs on. A root part passes its platform to its
  * store's constructor; child stores get it from their parent. Every member is synchronous: the
@@ -151,11 +141,6 @@ export interface Platform<T extends PlatformTypes = PlatformTypes> {
 	readonly focus: FocusService<T>;
 	readonly locale: LocaleService;
 	readonly form: FormService<T>;
-	/**
-	 * The page the platform shares with other copies of the library. Without it, each copy keeps
-	 * its own page-wide state (the order open popups stack in).
-	 */
-	readonly page?: PageService | undefined;
 }
 
 const never = (): (() => void) => noop;
