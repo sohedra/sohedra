@@ -177,7 +177,7 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 		this.#source = deps.validitySource;
 		this.#scheduler = deps.platform.scheduler;
 		this.#validation = new FieldValidationStore({ field: this, scheduler: this.#scheduler });
-		this.#markedDirty = untrack(() => props().dirty ?? false);
+		this.#markedDirty = props().dirty ?? false;
 	}
 
 	/** The form the field is in. */

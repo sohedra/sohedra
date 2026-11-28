@@ -4,7 +4,7 @@
   `<label>` element.
 -->
 <script lang="ts">
-	import { fieldItemPartState } from "@sohedra/primitives-core/field";
+	import { fieldItemPartState, labelFocusTargetId } from "@sohedra/primitives-core/field";
 	import { error, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { DEV } from "esm-env";
 	import { untrack } from "svelte";
@@ -57,8 +57,8 @@
 		if (!event.defaultPrevented && event.detail > 1) {
 			event.preventDefault();
 		}
-		const controlId = labelable.controlId;
-		if (nativeLabel || !controlId) {
+		const controlId = labelFocusTargetId(nativeLabel, labelable.controlId);
+		if (controlId === null) {
 			return;
 		}
 		const control = getElementByIdFrom(event.currentTarget, controlId);

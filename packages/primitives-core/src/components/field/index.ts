@@ -15,7 +15,12 @@ export {
 	type FieldItemStoreDeps,
 	type FieldItemStoreProps,
 } from "./field-item-store.svelte.js";
-export { fieldItemPartState, getFormError, isFormError } from "./field-rules.js";
+export {
+	fieldItemPartState,
+	getFormError,
+	isFormError,
+	labelFocusTargetId,
+} from "./field-rules.js";
 export { FieldStore, type FieldStoreDeps, type FieldStoreProps } from "./field-store.svelte.js";
 export type {
 	FieldControlChangeEventDetails,

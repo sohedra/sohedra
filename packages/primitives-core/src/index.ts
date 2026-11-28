@@ -34,6 +34,7 @@ export {
 	type FieldValidityStoreDeps,
 	getFormError,
 	isFormError,
+	labelFocusTargetId,
 } from "./components/field/index.js";
 export {
 	type FieldsetLegendState,

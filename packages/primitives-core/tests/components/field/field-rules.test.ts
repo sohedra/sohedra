@@ -1,11 +1,13 @@
-// Field's rules: the form error for a field's name, whether an error is one, and the state of a
-// part a Field.Item disables too.
+// Field's rules: the form error for a field's name, whether an error is one, the state of a part a
+// Field.Item disables too, and the control a label press focuses.
+
 import { describe, expect, it } from "vitest";
 
 import {
 	fieldItemPartState,
 	getFormError,
 	isFormError,
+	labelFocusTargetId,
 } from "../../../src/components/field/index.js";
 import { DEFAULT_FIELD_ROOT_STATE } from "../../../src/foundation/form/index.js";
 
@@ -47,5 +49,27 @@ describe("fieldItemPartState", () => {
 		expect(fieldItemPartState({ ...field, disabled: true }, { disabled: false }).disabled).toBe(
 			true,
 		);
+	});
+});
+
+describe("labelFocusTargetId", () => {
+	it.each([
+		{ label: "a non-native label", nativeLabel: false, controlId: "control", expected: "control" },
+		{ label: "a native label", nativeLabel: true, controlId: "control", expected: null },
+		{ label: "a label without a control id", nativeLabel: false, controlId: null, expected: null },
+		{
+			label: "a label before a control registers",
+			nativeLabel: false,
+			controlId: undefined,
+			expected: null,
+		},
+		{
+			label: "a label with an empty control id",
+			nativeLabel: false,
+			controlId: "",
+			expected: null,
+		},
+	])("is $expected for $label", ({ nativeLabel, controlId, expected }) => {
+		expect(labelFocusTargetId(nativeLabel, controlId)).toBe(expected);
 	});
 });

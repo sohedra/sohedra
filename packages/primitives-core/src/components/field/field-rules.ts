@@ -20,3 +20,14 @@ export function isFormError(error: string | string[] | null | undefined): boolea
 export function fieldItemPartState(field: FieldRootState, item: FieldItemView): FieldRootState {
 	return { ...field, disabled: field.disabled || item.disabled };
 }
+
+/**
+ * The id of the control a press on Field.Label focuses itself: none for a native label, which the
+ * browser points at its control, nor while no control has an id.
+ */
+export function labelFocusTargetId(
+	nativeLabel: boolean,
+	controlId: string | null | undefined,
+): string | null {
+	return nativeLabel || !controlId ? null : controlId;
+}
