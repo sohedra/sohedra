@@ -257,6 +257,9 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 		return callUser(this.#props().validate, plainValue(value), this.#form.getValues()) ?? null;
 	}
 
+	/** Whether the field takes part in a submit: not while the platform bars all its inputs. */
+	isSubmittable = (): boolean => !(this.#source.isDisabled?.() ?? false);
+
 	/** The value a form submits for the field: the active control's. */
 	getValue = (): unknown => {
 		const control = this.#activeControl;

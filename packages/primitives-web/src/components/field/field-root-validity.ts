@@ -78,6 +78,10 @@ export function createValiditySource(options: () => ValiditySourceOptions): Vali
 			owned = [input, ownMessage, displaced];
 		},
 		representative: () => findRepresentativeInput(options()),
+		isDisabled() {
+			const inputs = Array.from(options().inputs);
+			return inputs.length > 0 && inputs.every((input) => input.matches(":disabled"));
+		},
 		isSubmittable(input) {
 			const element = input as HTMLInputElement;
 			const { formElement } = options();

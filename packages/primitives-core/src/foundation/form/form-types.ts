@@ -158,6 +158,12 @@ export interface FormField<T extends PlatformTypes = PlatformTypes> {
 	/** Validates synchronously as far as the validator is synchronous. */
 	validate(): void;
 	getValue(): unknown;
+	/**
+	 * Whether the field takes part in a submit now: a field whose inputs the platform bars (a
+	 * disabled native fieldset) is neither validated nor submitted.
+	 * @default true
+	 */
+	isSubmittable?(): boolean;
 }
 
 /**

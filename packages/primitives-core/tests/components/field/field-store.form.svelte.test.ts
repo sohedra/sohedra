@@ -413,3 +413,15 @@ describe("FieldStore: group registrations", () => {
 		cleanup();
 	});
 });
+
+describe("FieldStore: isSubmittable", () => {
+	it("is false while the validity source says the platform bars every input", () => {
+		const { field, source } = setup();
+		expect(field.isSubmittable()).toBe(true);
+		let barred = true;
+		Object.assign(source, { isDisabled: () => barred });
+		expect(field.isSubmittable()).toBe(false);
+		barred = false;
+		expect(field.isSubmittable()).toBe(true);
+	});
+});

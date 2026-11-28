@@ -89,7 +89,7 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 	getValues = (): FormValues =>
 		untrack(() => {
 			const values: FormValues = {};
-			for (const field of this.#fields) {
+			for (const field of this.#submittableFields()) {
 				const name = field.name;
 				if (name) {
 					values[name] = $state.snapshot(field.getValue());
@@ -97,6 +97,11 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 			}
 			return values;
 		});
+
+	/** The registered fields that take part in a submit now, in registration order. */
+	#submittableFields(): FormField<T>[] {
+		return Array.from(this.#fields).filter((field) => field.isSubmittable?.() ?? true);
+	}
 
 	// 4. Intents
 	/**
@@ -138,13 +143,13 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 	validate = (fieldName?: string): void => {
 		untrack(() => {
 			if (fieldName) {
-				Array.from(this.#fields)
+				this.#submittableFields()
 					.find((field) => field.name === fieldName)
 					?.validate();
 				return;
 			}
 			// A copy: validating can unregister a field (its control gets disabled).
-			for (const field of Array.from(this.#fields)) {
+			for (const field of this.#submittableFields()) {
 				field.validate();
 			}
 		});
@@ -159,7 +164,7 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 		untrack(() => {
 			let hasInvalid = false;
 			let first: T["element"] | null = null;
-			for (const field of this.#fields) {
+			for (const field of this.#submittableFields()) {
 				if (field.combinedValidityData.state.valid !== false) {
 					continue;
 				}

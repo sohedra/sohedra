@@ -94,6 +94,11 @@ export interface ValiditySource {
 	representative?(): object | null;
 	/** Whether a form would submit `input` now (a registered input, e.g. checked and enabled). */
 	isSubmittable?(input: object): boolean;
+	/**
+	 * Whether the platform bars every input of the field now, for a reason the field doesn't know
+	 * (a disabled native fieldset around it).
+	 */
+	isDisabled?(): boolean;
 }
 
 /** A source with no inputs: the field validates its logical value only. */

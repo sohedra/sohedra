@@ -246,3 +246,23 @@ describe("FormStore", () => {
 		});
 	});
 });
+
+describe("FormStore: a field that isn't submittable", () => {
+	it("is neither validated, nor focused when invalid, nor part of the values", () => {
+		const control = element("barred");
+		const platform = createDeps([control]);
+		const store = createStore(createProps(), platform);
+		const barred = Object.assign(createField("barred", { valid: false, control, value: "x" }), {
+			isSubmittable: () => false,
+		});
+		const sent = createField("sent", { value: "y" });
+		store.registerField(barred);
+		store.registerField(sent);
+
+		expect(store.submit()).toBe(true);
+		expect(barred.validate).not.toHaveBeenCalled();
+		expect(sent.validate).toHaveBeenCalledTimes(1);
+		expect(platform.focused).toEqual([]);
+		expect(store.getValues()).toEqual({ sent: "y" });
+	});
+});
