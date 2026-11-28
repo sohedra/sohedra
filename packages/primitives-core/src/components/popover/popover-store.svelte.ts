@@ -179,6 +179,11 @@ export class PopoverStore<
 	 * so it doesn't block the page.
 	 */
 	readonly positionerIgnoresPointer: boolean = $derived.by(() => !this.open);
+	/**
+	 * Whether what a modal popover hides is also `inert`: with the internal backdrop, which already
+	 * takes the pointer. `trap-focus` leaves the page's pointer input alone.
+	 */
+	readonly outsideInert: boolean = $derived.by(() => this.hasInternalBackdrop);
 	/** Whether the Positioner is `inert`: while closed, so a closing popover takes no focus. */
 	readonly positionerInert: boolean = $derived.by(() => !this.open);
 	/** How an outside press dismisses the popover: the behaviour row's answer, live for `modal`. */

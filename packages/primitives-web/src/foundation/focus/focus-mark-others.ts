@@ -1,41 +1,104 @@
 // Marks everything outside an open popup, reference-counted so nested popups compose: the inert
-// marker that outside-press dismissal reads, and `aria-hidden` for a popup that hides the rest.
-// The approach follows aria-hidden (https://github.com/theKashey/aria-hidden, MIT).
+// marker that outside-press dismissal reads, and `aria-hidden` and `inert` for a popup that hides
+// the rest. The approach follows aria-hidden (https://github.com/theKashey/aria-hidden, MIT).
 
 import { getNodeName, isShadowRoot, ownerDocument, pageShared } from "../kernel/index.js";
-import { INERT_MARKER } from "./focus-markers.js";
+import { INERT_MARKER, PORTAL_ATTRIBUTE } from "./focus-markers.js";
 
 type Undo = () => void;
 
-/**
- * The counts every copy of the library on a page shares, so one copy's release never unhides what
- * another's lock still holds. Plain data: copies with the same key read and write it alike.
- */
-interface MarkCounts {
-	ariaHiddenCounterMap: WeakMap<Element, number>;
-	/** Elements hidden before the first count, by the app: never unhidden. */
-	uncontrolledElementsSet: WeakSet<Element>;
-	markerCounterMap: WeakMap<Element, number>;
-	/** Elements marked before the first count, by a copy that keeps its own: never unmarked. */
-	uncontrolledMarkerSet: WeakSet<Element>;
-	lockCount: number;
+/** The locks on one attribute, and the elements that had it before the first lock. */
+interface AttributeLocks {
+	readonly counts: WeakMap<Element, number>;
+	readonly uncontrolled: WeakSet<Element>;
 }
 
-const MARK_COUNTS_KEY = "sohedra.mark-others.v1";
+/**
+ * The locks every copy of the library on a page shares, so one copy's release never unhides what
+ * another's lock still holds. Plain data: copies with the same key read and write it alike.
+ */
+interface MarkLocks {
+	ariaHidden: AttributeLocks;
+	marker: AttributeLocks;
+	inert: AttributeLocks;
+	count: number;
+}
 
-function createMarkCounts(): MarkCounts {
+const MARK_LOCKS_KEY = "sohedra.mark-others.v1";
+
+function createAttributeLocks(): AttributeLocks {
+	return { counts: new WeakMap(), uncontrolled: new WeakSet() };
+}
+
+function createMarkLocks(): MarkLocks {
 	return {
-		ariaHiddenCounterMap: new WeakMap(),
-		uncontrolledElementsSet: new WeakSet(),
-		markerCounterMap: new WeakMap(),
-		uncontrolledMarkerSet: new WeakSet(),
-		lockCount: 0,
+		ariaHidden: createAttributeLocks(),
+		marker: createAttributeLocks(),
+		inert: createAttributeLocks(),
+		count: 0,
 	};
+}
+
+/** How markOthers reads, sets and removes one attribute. */
+interface MarkedAttribute {
+	readonly name: string;
+	readonly value: string;
+	isSet(element: Element): boolean;
+}
+
+const ARIA_HIDDEN: MarkedAttribute = {
+	name: "aria-hidden",
+	value: "true",
+	isSet(element) {
+		const value = element.getAttribute("aria-hidden");
+		return value !== null && value !== "false";
+	},
+};
+const MARKER: MarkedAttribute = {
+	name: INERT_MARKER,
+	value: "",
+	isSet: (element) => element.hasAttribute(INERT_MARKER),
+};
+const INERT: MarkedAttribute = {
+	name: "inert",
+	value: "",
+	isSet: (element) => element.hasAttribute("inert"),
+};
+
+/**
+ * Takes a lock on `attribute` for `element`: the first lock sets it, unless it was set already
+ * (by the app, or by a copy that keeps its own locks), which no release then removes.
+ */
+function lock(element: Element, attribute: MarkedAttribute, locks: AttributeLocks): void {
+	const count = (locks.counts.get(element) ?? 0) + 1;
+	locks.counts.set(element, count);
+	if (!attribute.isSet(element)) {
+		element.setAttribute(attribute.name, attribute.value);
+	} else if (count === 1) {
+		locks.uncontrolled.add(element);
+	}
+}
+
+/** Releases a lock {@link lock} took: the last release removes what the first lock set. */
+function release(element: Element, attribute: MarkedAttribute, locks: AttributeLocks): void {
+	const count = (locks.counts.get(element) ?? 0) - 1;
+	locks.counts.set(element, count);
+	if (!count) {
+		if (!locks.uncontrolled.has(element)) {
+			element.removeAttribute(attribute.name);
+		}
+		locks.uncontrolled.delete(element);
+	}
 }
 
 interface MarkOthersOptions {
 	/** Whether outside elements get `aria-hidden`. */
 	ariaHidden?: boolean | undefined;
+	/**
+	 * Whether the elements that get `aria-hidden` are also `inert`, except other popups' portals,
+	 * which may take focus as they open.
+	 */
+	inert?: boolean | undefined;
 	/** Whether outside elements get the inert marker. */
 	mark?: boolean | undefined;
 }
@@ -93,78 +156,45 @@ function collectOutsideElements(root: HTMLElement, keep: Set<Node>, stop: Set<No
 }
 
 /**
- * Marks every element outside `avoidElements` (with `aria-hidden` when asked, and with the inert
- * marker), reference-counted so nested popups compose. Returns the undo.
+ * Marks every element outside `avoidElements` (with `aria-hidden` and `inert` when asked, and with
+ * the inert marker), reference-counted so nested popups compose. Returns the undo.
  */
 export function markOthers(avoidElements: Element[], options: MarkOthersOptions = {}): Undo {
-	const { ariaHidden = false, mark = true } = options;
+	const { ariaHidden = false, inert = false, mark = true } = options;
 	const doc = ownerDocument(avoidElements[0] ?? null);
-	const counts = pageShared(doc, MARK_COUNTS_KEY, createMarkCounts);
+	const locks = pageShared(doc, MARK_LOCKS_KEY, createMarkLocks);
 	const body = doc.body;
 	const avoid = correctElements(body, avoidElements);
-	const markerTargets = mark
-		? collectOutsideElements(body, buildKeepSet(avoid), new Set(avoid))
-		: [];
-	const hiddenElements: Element[] = [];
-	const markedElements: Element[] = [];
+	const taken: [Element, MarkedAttribute, AttributeLocks][] = [];
+	const take = (element: Element, attribute: MarkedAttribute, attributeLocks: AttributeLocks) => {
+		lock(element, attribute, attributeLocks);
+		taken.push([element, attribute, attributeLocks]);
+	};
 
 	if (ariaHidden) {
 		const ariaLive = correctElements(body, Array.from(body.querySelectorAll("[aria-live]")));
 		const control = avoid.concat(ariaLive);
 		collectOutsideElements(body, buildKeepSet(control), new Set(control)).forEach((node) => {
-			const attr = node.getAttribute("aria-hidden");
-			const alreadyHidden = attr !== null && attr !== "false";
-			const counter = (counts.ariaHiddenCounterMap.get(node) || 0) + 1;
-			counts.ariaHiddenCounterMap.set(node, counter);
-			hiddenElements.push(node);
-			if (counter === 1 && alreadyHidden) {
-				counts.uncontrolledElementsSet.add(node);
-			}
-			if (!alreadyHidden) {
-				node.setAttribute("aria-hidden", "true");
+			take(node, ARIA_HIDDEN, locks.ariaHidden);
+			if (inert && !node.hasAttribute(PORTAL_ATTRIBUTE)) {
+				take(node, INERT, locks.inert);
 			}
 		});
 	}
-
-	markerTargets.forEach((node) => {
-		const counter = (counts.markerCounterMap.get(node) || 0) + 1;
-		counts.markerCounterMap.set(node, counter);
-		markedElements.push(node);
-		if (counter === 1) {
-			if (node.hasAttribute(INERT_MARKER)) {
-				counts.uncontrolledMarkerSet.add(node);
-			} else {
-				node.setAttribute(INERT_MARKER, "");
-			}
-		}
-	});
-
-	counts.lockCount += 1;
+	if (mark) {
+		collectOutsideElements(body, buildKeepSet(avoid), new Set(avoid)).forEach((node) => {
+			take(node, MARKER, locks.marker);
+		});
+	}
+	locks.count += 1;
 
 	return () => {
-		hiddenElements.forEach((element) => {
-			const counter = (counts.ariaHiddenCounterMap.get(element) || 0) - 1;
-			counts.ariaHiddenCounterMap.set(element, counter);
-			if (!counter) {
-				if (!counts.uncontrolledElementsSet.has(element)) {
-					element.removeAttribute("aria-hidden");
-				}
-				counts.uncontrolledElementsSet.delete(element);
-			}
-		});
-		markedElements.forEach((element) => {
-			const counter = (counts.markerCounterMap.get(element) || 0) - 1;
-			counts.markerCounterMap.set(element, counter);
-			if (!counter) {
-				if (!counts.uncontrolledMarkerSet.has(element)) {
-					element.removeAttribute(INERT_MARKER);
-				}
-				counts.uncontrolledMarkerSet.delete(element);
-			}
-		});
-		counts.lockCount -= 1;
-		if (!counts.lockCount) {
-			Object.assign(counts, createMarkCounts());
+		for (const [element, attribute, attributeLocks] of taken) {
+			release(element, attribute, attributeLocks);
+		}
+		locks.count -= 1;
+		if (!locks.count) {
+			Object.assign(locks, createMarkLocks());
 		}
 	};
 }

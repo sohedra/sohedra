@@ -329,6 +329,36 @@ describe("FocusManager", () => {
 			await expect.element(screen.getByTestId("nested-btn")).not.toHaveAttribute(INERT);
 		});
 
+		it("makes the page inert, except the trigger, while a modal one with a backdrop is open", async () => {
+			const { screen, anchor } = await openWithClick({
+				rootProps: { modal: true },
+				withClose: true,
+				before: true,
+			});
+			await expect.element(screen.getByTestId("child")).toHaveFocus();
+			const before = screen.getByTestId("before").element();
+
+			await expect.poll(() => before.closest("[inert]")).not.toBe(null);
+			expect(anchor.element().closest("[inert]")).toBe(null);
+
+			await userEvent.keyboard("{Escape}");
+			await expect.element(anchor).toHaveFocus();
+			expect(before.closest("[inert]")).toBe(null);
+		});
+
+		it("hides the page from assistive technology but leaves it usable with trap-focus", async () => {
+			const { screen } = await openWithClick({
+				rootProps: { modal: "trap-focus" },
+				withClose: true,
+				before: true,
+			});
+			await expect.element(screen.getByTestId("child")).toHaveFocus();
+			const before = screen.getByTestId("before").element();
+
+			await expect.poll(() => before.closest('[aria-hidden="true"]')).not.toBe(null);
+			expect(before.closest("[inert]")).toBe(null);
+		});
+
 		it("does not mark anchor siblings due to outside focus guards", async () => {
 			const screen = await render(MarkerPopover, { layout: "portalled" });
 			const anchor = screen.getByTestId("anchor");

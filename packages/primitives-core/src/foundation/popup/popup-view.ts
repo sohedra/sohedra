@@ -118,6 +118,11 @@ export interface PopupView<T extends PlatformTypes = PlatformTypes> {
 	 * popup that closes is while its exit animations run.
 	 */
 	readonly positionerInert: boolean;
+	/**
+	 * Whether the content outside the popup that it hides from assistive technology is also
+	 * `inert`, out of the focus order and pointer input: only where its backdrop takes the pointer.
+	 */
+	readonly outsideInert: boolean;
 	/** Whether a trigger with these options opens the popup on hover now. */
 	triggerHoverEnabled(openOnHover: boolean, disabled: boolean): boolean;
 	/** Whether the trigger with `triggerId` renders the focus guards now. */

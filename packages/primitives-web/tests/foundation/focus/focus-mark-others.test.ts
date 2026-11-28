@@ -1,10 +1,10 @@
-// markOthers: hiding everything outside the given elements from assistive technology, or marking
-// it inert, and undoing that per call, whatever order the calls clean up in, also when another
-// copy of the library on the page made some of the calls.
+// markOthers: hiding everything outside the given elements from assistive technology (and making
+// it inert), or marking it, and undoing that per call, whatever order the calls clean up in, also
+// when another copy of the library on the page made some of the calls.
 import { afterEach, describe, expect, it } from "vitest";
 
 import { markOthers } from "#lib/foundation/focus/focus-mark-others.js";
-import { INERT_MARKER } from "#lib/foundation/focus/index.js";
+import { INERT_MARKER, PORTAL_ATTRIBUTE } from "#lib/foundation/focus/index.js";
 
 afterEach(() => {
 	document.body.innerHTML = "";
@@ -358,5 +358,51 @@ describe("markOthers", () => {
 		markOthers([target])();
 
 		expect(other).toHaveAttribute(INERT_MARKER);
+	});
+
+	describe("inert", () => {
+		it("makes what it hides inert, but not live regions or other popups' portals", () => {
+			const other = document.body.appendChild(document.createElement("div"));
+			const live = document.body.appendChild(document.createElement("div"));
+			live.setAttribute("aria-live", "polite");
+			const portal = document.body.appendChild(document.createElement("div"));
+			portal.setAttribute(PORTAL_ATTRIBUTE, "");
+			const target = document.body.appendChild(document.createElement("div"));
+
+			const release = markOthers([target], { ariaHidden: true, inert: true });
+
+			expect(other).toHaveAttribute("inert");
+			expect(live).not.toHaveAttribute("inert");
+			expect(portal).toHaveAttribute("aria-hidden", "true");
+			expect(portal).not.toHaveAttribute("inert");
+			expect(target).not.toHaveAttribute("inert");
+
+			release();
+			expect(other).not.toHaveAttribute("inert");
+		});
+
+		it("keeps an element the app made inert inert after the last release", () => {
+			const other = document.body.appendChild(document.createElement("div"));
+			const target = document.body.appendChild(document.createElement("div"));
+			other.setAttribute("inert", "");
+
+			markOthers([target], { ariaHidden: true, inert: true })();
+
+			expect(other).toHaveAttribute("inert");
+		});
+
+		it("keeps the page inert while another copy's lock holds", async () => {
+			const markOthersCopy = await secondCopy();
+			const other = document.body.appendChild(document.createElement("div"));
+			const target = document.body.appendChild(document.createElement("div"));
+
+			const release = markOthers([target], { ariaHidden: true, inert: true });
+			const releaseCopy = markOthersCopy([target], { ariaHidden: true, inert: true });
+			release();
+			expect(other).toHaveAttribute("inert");
+
+			releaseCopy();
+			expect(other).not.toHaveAttribute("inert");
+		});
 	});
 });

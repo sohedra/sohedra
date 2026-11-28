@@ -364,6 +364,28 @@ describe("PopupStore", () => {
 		expect(store.positionerInert).toBe(true);
 	});
 
+	it.each([
+		{ modal: true, opened: "a press", inert: true },
+		{ modal: true, opened: "hover", inert: false },
+		{ modal: "trap-focus", opened: "a press", inert: false },
+		{ modal: false, opened: "a press", inert: false },
+	] as const)(
+		"makes what it hides inert with modal $modal, opened by $opened: $inert",
+		({ modal, opened, inert }) => {
+			const { store } = setup({ modal });
+			if (opened === "hover") {
+				store.setOpen(true, details(REASONS.triggerHover, "mouseenter"), {
+					eventType: "mouseenter",
+				});
+			} else {
+				store.setOpen(true, details(REASONS.triggerPress), { eventType: "click" });
+			}
+			flushSync();
+
+			expect(store.outsideInert).toBe(inert);
+		},
+	);
+
 	it("records the focus guard elements through its intents", () => {
 		const { store } = setup();
 		const before = element("before-trigger");
