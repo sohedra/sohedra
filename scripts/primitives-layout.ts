@@ -35,7 +35,7 @@ const EXEMPTIONS: Record<string, string> = {
 	"packages/primitives-web/src/foundation/kernel/kernel-claim.svelte.ts#useClaimedId":
 		"A claim's second side: `attachClaim` makes the claim and `useClaimedId` hands out the claimed id, one idea in one file.",
 	"packages/primitives-core/src/foundation/presence/presence.svelte.ts#prefix":
-		"todo: rename to presence-store.svelte.ts, its class to PresenceStore, and their imports.",
+		"A job's namesake building block: `Presence`, a plain noun as building blocks are, in the file named after its job.",
 };
 
 /** What breaks the layout in the primitives packages of `root`. */
