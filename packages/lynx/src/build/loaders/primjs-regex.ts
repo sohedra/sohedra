@@ -1,5 +1,5 @@
-// Rewrites the two regexes of Svelte's own text that Lynx's main-thread engine refuses (see
-// `rewritePrimjsRegex`). The rule that runs this matches those two files only.
+// Rewrites the regex of Svelte's own text that Lynx's engine refuses (see `rewritePrimjsRegex`).
+// The rule that runs this matches that file only.
 
 import type { Rspack } from "@rsbuild/core";
 

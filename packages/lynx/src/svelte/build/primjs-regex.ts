@@ -1,23 +1,19 @@
-// Rewrites two of Svelte's `/u` regexes with astral escapes (`\u{10000}`…) to BMP and ASCII ones:
+// Rewrites Svelte's tag-name regex (`REGEX_VALID_TAG_NAME`, `src/utils.js`), which the main
+// thread's first frame runs for `<svelte:element>`: its class has a `\-`, written here as
+// `-`, which means the same.
 //
-// - `REGEX_VALID_TAG_NAME` (`src/utils.js`) checks tag names, and every Lynx tag name is ASCII;
-// - `INVALID_ATTR_NAME_CHAR_REGEX` (`src/internal/server/index.js`, in the main thread's first
-//   frame) checks attribute names; only the astral noncharacters are dropped.
+// Lynx's engine (PrimJS) refuses `\-` in a character class of a `/u` regex, on both threads: Lynx's
+// encoder fails the main thread's build, and the background script fails to load. SWC does not
+// lower `/u` regexes at any target, so this is a rewrite of the source text.
 //
-// Lynx's main-thread engine (PrimJS) rejects such regexes when it makes bytecode, even when the
-// code never runs them, and SWC does not lower `/u` regexes at any target, so this is a rewrite
-// of the source text.
-//
-// @workaround primjs-unicode-regex kind=lynx-limit delete-when="the main-thread engine compiles regexes with astral escapes"
+// @workaround primjs-class-dash-escape kind=lynx-bug upstream=https://github.com/lynx-family/primjs/issues/530 delete-when="PrimJS accepts \- in a /u character class"
 
 /** One regex to rewrite. */
 interface PrimjsRegexRewrite {
 	/** The file in Svelte's `src` folder, with `/` separators. */
 	file: string;
-	/** The declaration, from the name to the end of the regex. */
+	/** The declaration, from the name to the end of the regex: the name, then the regex. */
 	declaration: RegExp;
-	/** What the regex is written as instead. */
-	replacement: string;
 	/** The regex's name. */
 	name: string;
 }
@@ -26,25 +22,21 @@ interface PrimjsRegexRewrite {
 export const PRIMJS_REGEX_REWRITES: readonly PrimjsRegexRewrite[] = [
 	{
 		file: "utils.js",
-		declaration: /(REGEX_VALID_TAG_NAME\s*=\s*)\/\^\[a-zA-Z\][\s\S]*?\/u;/,
-		replacement: "/^[a-zA-Z][a-zA-Z0-9]*(-[a-zA-Z0-9._-]*)?$/;",
+		declaration: /(REGEX_VALID_TAG_NAME\s*=\s*)(\/\^\[a-zA-Z\][\s\S]*?\/u;)/,
 		name: "REGEX_VALID_TAG_NAME",
 	},
-	{
-		file: "internal/server/index.js",
-		declaration: /(INVALID_ATTR_NAME_CHAR_REGEX\s*=\s*)\/\[[\s\S]*?\]\/u;/,
-		replacement: "/[\\s'\">/=\\uFDD0-\\uFDEF\\uFFFE\\uFFFF]/;",
-		name: "INVALID_ATTR_NAME_CHAR_REGEX",
-	},
 ];
+
+/** A `\-` that is not the second half of an escaped backslash (`\\-`). */
+const DASH_ESCAPE = /(?<!\\)((?:\\\\)*)\\-/g;
 
 /** Whether `resourcePath` is `file` of Svelte's `src` folder. */
 export const isPrimjsRegexFile = (resourcePath: string, file: string): boolean =>
 	resourcePath.replace(/\\/g, "/").endsWith(`/svelte/src/${file}`);
 
 /**
- * The file's source with its regex rewritten; `undefined` when `resourcePath` is none of the
- * files; the regex's name when the file is one of them and the declaration is not there.
+ * The file's source with its regex's `\-` written as `-`; `undefined` when `resourcePath` is
+ * none of the files; the regex's name when the file is one of them and the declaration is not there.
  */
 export function rewritePrimjsRegex(
 	source: string,
@@ -55,8 +47,9 @@ export function rewritePrimjsRegex(
 	);
 	if (rewrite === undefined) return undefined;
 	if (!rewrite.declaration.test(source)) return { missing: rewrite.name };
+	// Outside a class, a `/u` regex may not hold `\-` at all, so each one is in a class.
 	return source.replace(
 		rewrite.declaration,
-		(_, prefix: string) => `${prefix}${rewrite.replacement}`,
+		(_, prefix: string, regex: string) => `${prefix}${regex.replace(DASH_ESCAPE, "$1\\u002D")}`,
 	);
 }

@@ -161,16 +161,7 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		file: "src/utils.js",
 		anchor: "export const REGEX_VALID_TAG_NAME =",
 		reliesOn:
-			"the tag-name regex is a `/u` regex with an astral escape, which Lynx's main-thread engine cannot compile, so the build rewrites it",
-		test: SOURCE,
-	},
-	{
-		id: "invalid-attribute-name-regex",
-		program: "build",
-		file: "src/internal/server/index.js",
-		anchor: "const INVALID_ATTR_NAME_CHAR_REGEX =",
-		reliesOn:
-			"the attribute-name regex of the server runtime (the first frame) is a `/u` regex with astral escapes, which the build rewrites",
+			"the tag-name regex is a `/u` regex with one `\\-` in a class, which Lynx's engine refuses, so the build writes it as `\\u002D`",
 		test: SOURCE,
 	},
 	{

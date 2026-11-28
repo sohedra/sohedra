@@ -1,7 +1,8 @@
 // Regular expressions Lynx's engine refuses: PrimJS has no `v` or `d` flag, no modifiers (`(?i:…)`)
-// and no two groups of one name (ES2022 to ES2025). A literal of one fails the whole thread's
-// script as it parses, so no page shows: the build stops at each, in each module as the loaders left
-// the module: the compiled output of a component too, and dependencies'. SWC writes a `v` literal as a
+// and no two groups of one name (ES2022 to ES2025), and refuses `\-` in a class of a `/u` regex
+// (the `primjs-class-dash-escape` workaround). A literal of one fails the whole thread's script as
+// it parses, so no page shows: the build stops at each, in each module as the loaders left the
+// module: the compiled output of a component too, and dependencies'. SWC writes a `v` literal as a
 // `RegExp` call, which counts as the literal it was. A `RegExp` call written as one throws only
 // where it runs, and a library may call it inside a check: a development build warns at it.
 
@@ -26,8 +27,11 @@ interface RefusedRegExp {
 	call: boolean;
 }
 
-/** Text that may hold one: a flag after a slash or in a string, a group's name, a modifier. */
-const MAYBE = /\/[dgimsuyv]*[dv]|["'][dgimsuyv]*[dv][dgimsuyv]*["']|\(\?(?:<[^=!]|[ims-])/;
+/**
+ * Text that may hold one: a flag after a slash or in a string, a group's name, a modifier, an
+ * escaped dash.
+ */
+const MAYBE = /\/[dgimsuyv]*[dv]|["'][dgimsuyv]*[dv][dgimsuyv]*["']|\(\?(?:<[^=!]|[ims-])|\\-/;
 
 /** A modifier group: `(?i:`, `(?-m:`, `(?ims-s:`, not escaped. */
 const MODIFIER = /(?<!\\)(?:\\\\)*\(\?(?:[ims]+(?:-[ims]*)?|-[ims]+):/;
@@ -43,7 +47,22 @@ function syntaxOf(pattern: string | undefined, flags: string): RegExpSyntax | un
 	if (MODIFIER.test(pattern)) return "modifier";
 	const names = [...pattern.matchAll(GROUP_NAME)].flatMap((match) => match[1] ?? []);
 	if (new Set(names).size < names.length) return "duplicate_group";
+	if (flags.includes("u") && escapesClassDash(pattern)) return "class_dash_escape";
 	return undefined;
+}
+
+/** Whether `pattern` has `\-` in a character class: `[a\-z]`, and not `[a\\-z]`. */
+function escapesClassDash(pattern: string): boolean {
+	let inClass = false;
+	for (let index = 0; index < pattern.length; index++) {
+		const char = pattern[index];
+		if (char === "\\") {
+			if (inClass && pattern[index + 1] === "-") return true;
+			index++;
+		} else if (char === "[") inClass = true;
+		else if (char === "]") inClass = false;
+	}
+	return false;
 }
 
 /** A node of the parser's tree, as far as this reads it. */

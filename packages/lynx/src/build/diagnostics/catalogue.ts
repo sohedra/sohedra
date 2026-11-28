@@ -21,7 +21,12 @@ interface Refused {
 }
 
 /** Why Lynx's engine refuses a regular expression. */
-export type RegExpSyntax = "v_flag" | "d_flag" | "modifier" | "duplicate_group";
+export type RegExpSyntax =
+	| "v_flag"
+	| "d_flag"
+	| "modifier"
+	| "duplicate_group"
+	| "class_dash_escape";
 
 /** What each refused syntax is, and how to write the expression without it. */
 const REGEXP_SYNTAX: Record<RegExpSyntax, { what: string; instead: string }> = {
@@ -42,6 +47,11 @@ const REGEXP_SYNTAX: Record<RegExpSyntax, { what: string; instead: string }> = {
 	duplicate_group: {
 		what: "two groups of the same name",
 		instead: "Give each group a name of its own, and read the one that matched.",
+	},
+	class_dash_escape: {
+		what: "`\\-` in a character class with the `u` flag",
+		instead:
+			"Write the dash as `\\u002D`, or put it first or last in the class: `[-az]` for `[a\\-z]`.",
 	},
 };
 
