@@ -32,8 +32,9 @@ function regexes(code: string): { pattern: string; flags: string }[] {
 		ecmaVersion: "latest",
 		sourceType: "module",
 		onToken(token) {
-			// Boundary: acorn's `Token` types a regex token's value as `any`.
-			const value = token.value as { pattern: string; flags: string } | undefined;
+			// Boundary: acorn's `Token` type has no `value`, which a regex token holds as its pattern
+			// and flags.
+			const { value } = token as { value?: { pattern: string; flags: string } };
 			if (token.type.label === "regexp" && value) found.push(value);
 		},
 	});
@@ -44,6 +45,7 @@ function regexes(code: string): { pattern: string; flags: string }[] {
 function tagNameRegex(code: string): RegExp {
 	const found = regexes(code).filter(({ pattern }) => pattern.startsWith("^[a-zA-Z][a-zA-Z0-9]*("));
 	expect(found).toHaveLength(1);
+	// Boundary: the length check above is not one the compiler reads.
 	const [{ pattern, flags }] = found as [{ pattern: string; flags: string }];
 	return new RegExp(pattern, flags);
 }
@@ -108,9 +110,8 @@ describe("Svelte's tag-name regex", () => {
 	});
 
 	it("is reported when Svelte's declaration has moved", () => {
-		const [rewrite] = PRIMJS_REGEX_REWRITES;
 		const source = utils.replace("REGEX_VALID_TAG_NAME", "RENAMED");
-		expect(rewritePrimjsRegex(source, utilsFile)).toEqual({ missing: rewrite?.name });
+		expect(rewritePrimjsRegex(source, utilsFile)).toEqual({ missing: "REGEX_VALID_TAG_NAME" });
 	});
 });
 
