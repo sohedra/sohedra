@@ -8,6 +8,7 @@ import type {
 	FormView,
 } from "../../foundation/form/index.js";
 import { type Platform, type PlatformTypes, watch } from "../../foundation/kernel/index.js";
+import type { FormState } from "./form-types.js";
 
 /** The Form props the store reads. */
 export interface FormStoreProps {
@@ -53,6 +54,8 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 
 	/** `false`: a real form. */
 	readonly isNull = false;
+	/** Form's state: empty. */
+	readonly state: FormState = {};
 	/** When the form's fields validate. */
 	readonly validationMode: FormValidationMode = $derived.by(
 		() => this.#props().validationMode ?? "onSubmit",

@@ -42,7 +42,13 @@ export {
 export { default as Part } from "./kernel-part.svelte";
 export { type WebEvents, webPlatform, webScheduler, type WebTypes } from "./kernel-platform.js";
 export { attachRef } from "./kernel-ref.js";
-export { activeElement, closest, contains, getTarget } from "./kernel-shadow-dom.js";
+export {
+	activeElement,
+	closest,
+	contains,
+	getElementByIdFrom,
+	getTarget,
+} from "./kernel-shadow-dom.js";
 export { ssrSafeProps } from "./kernel-ssr-safe-props.js";
 export { getStateAttributesProps, type StateAttributesMapping } from "./kernel-state-attributes.js";
 export { attachStyle } from "./kernel-style.js";

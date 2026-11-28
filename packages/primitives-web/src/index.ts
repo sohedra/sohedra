@@ -1,6 +1,59 @@
 // The package entry: every component's exports by name, one statement per component, then the
 // shared types the components' public props and state use, one statement per job that holds them.
 export {
+	Field,
+	type FieldControlChangeEventDetails,
+	type FieldControlChangeEventReason,
+	FieldControlDataAttributes,
+	type FieldControlProps,
+	type FieldControlState,
+	type FieldControlValue,
+	FieldDescriptionDataAttributes,
+	type FieldDescriptionProps,
+	type FieldDescriptionState,
+	FieldErrorDataAttributes,
+	type FieldErrorProps,
+	type FieldErrorState,
+	FieldItemDataAttributes,
+	type FieldItemProps,
+	type FieldItemState,
+	FieldLabelDataAttributes,
+	type FieldLabelProps,
+	type FieldLabelState,
+	type FieldRootActions,
+	FieldRootDataAttributes,
+	type FieldRootProps,
+	type FieldRootState,
+	type FieldValidityData,
+	type FieldValidityProps,
+	type FieldValidityState,
+} from "./components/field/index.js";
+export {
+	Fieldset,
+	FieldsetLegendDataAttributes,
+	type FieldsetLegendProps,
+	type FieldsetLegendState,
+	type FieldsetRootProps,
+	type FieldsetRootState,
+} from "./components/fieldset/index.js";
+export {
+	Form,
+	type FormActions,
+	type FormProps,
+	type FormState,
+	type FormSubmitEventDetails,
+	type FormSubmitEventReason,
+	type FormValidationMode,
+} from "./components/form/index.js";
+export {
+	Input,
+	type InputChangeEventDetails,
+	type InputChangeEventReason,
+	InputDataAttributes,
+	type InputProps,
+	type InputState,
+} from "./components/input/index.js";
+export {
 	Popover,
 	PopoverArrowDataAttributes,
 	type PopoverArrowProps,

@@ -3,6 +3,9 @@ import { untrack } from "svelte";
 import {
 	FieldControlLink,
 	type FieldRootView,
+	LabelableControlId,
+	type LabelableView,
+	NULL_LABELABLE,
 	type TextInputSource,
 } from "../../foundation/form/index.js";
 import {
@@ -34,6 +37,8 @@ export interface FieldControlStoreProps<T extends PlatformTypes> {
 	readonly disabled: boolean | undefined;
 	/** The control's own name, used when its Field has none. */
 	readonly name: string | undefined;
+	/** The `id` prop: the control's id, unless its labelable gives one. */
+	readonly id?: string | undefined;
 	/**
 	 * Whether input whose text equals the value is no change: a platform that reports a value
 	 * written to the control back as input needs it, and the web sets it too, since a native change
@@ -49,6 +54,10 @@ export interface FieldControlStoreDeps<T extends PlatformTypes> {
 	readonly value: Bound<FieldControlValue | undefined>;
 	/** The field the control is in: `NULL_FIELD` outside a Field. */
 	readonly field: FieldRootView<T>;
+	/** The labelable the control is in. Absent means none. */
+	readonly labelable?: LabelableView | undefined;
+	/** The control's id when neither the `id` prop nor the labelable gives one. */
+	readonly defaultId?: string | undefined;
 	/**
 	 * Applies pending state to the platform at once (a synchronous flush on the web), so a field
 	 * that reads validity from the control sees a change before it validates it.
@@ -84,8 +93,12 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #value: Controllable<FieldControlValue | undefined>;
 	/** The control as its field sees it: value, name, filled, disabled. */
 	readonly link: FieldControlLink<T>;
-	/** The token the field's focused state is held by. */
-	readonly focusOwner: object = {};
+	/** The token the field's focused state is held by: the link, as for every control. */
+	readonly focusOwner: object;
+	/** The labelable the control is in. */
+	readonly labelable: LabelableView;
+	/** The control's id in its labelable. */
+	readonly controlId: LabelableControlId;
 	/** The implicit-submission fallback after Enter. */
 	readonly #enterTimeout: Timeout;
 	/** Cancels the validation a blur schedules for after the blur handlers ran. */
@@ -154,6 +167,13 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 			}),
 			{ field: deps.field },
 		);
+		this.focusOwner = this.link;
+		const labelable = deps.labelable ?? NULL_LABELABLE;
+		this.labelable = labelable;
+		this.controlId = new LabelableControlId(() => ({ id: props().id }), {
+			labelable,
+			defaultId: deps.defaultId ?? "",
+		});
 	}
 
 	/** The field the control is in. */
@@ -269,9 +289,13 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	// 5. Lifetime
-	/** The field link, the default value and the Enter fallback. Called once by Field.Control. */
+	/**
+	 * The field link, the control's id, the default value and the Enter fallback. Called once by
+	 * Field.Control.
+	 */
 	connect(): void {
 		this.link.connect();
+		this.controlId.connect();
 		// The Enter fallback never outlives the control.
 		$effect(() => this.#enterTimeout.clear);
 		// A blur's later validation never outlives the control.

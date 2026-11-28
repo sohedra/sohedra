@@ -1,0 +1,25 @@
+import type { FieldRootView, LabelableView } from "@sohedra/primitives-core/foundation/form";
+
+import type { Props, WebTypes } from "../kernel/index.js";
+
+/**
+ * The end of a field control's merge chain: `aria-describedby` with the field's description and
+ * error ids after the user's own, and `aria-invalid` while the field is invalid and neither it nor
+ * the control is disabled.
+ */
+export function fieldValidationProps(
+	field: FieldRootView<WebTypes>,
+	labelable: LabelableView,
+	control: { readonly disabled: boolean },
+): (props: Props) => Props {
+	return (props) => {
+		const next: Props = {
+			...props,
+			"aria-describedby": labelable.describedBy(props["aria-describedby"] as string | undefined),
+		};
+		if (field.state.valid === false && !field.state.disabled && !control.disabled) {
+			next["aria-invalid"] = true;
+		}
+		return next;
+	};
+}

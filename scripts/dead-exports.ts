@@ -29,22 +29,7 @@ const DECLARED =
 const LOCAL = /^export\s+\{([^}]*)\}\s*;?$/gm;
 
 /** Exports with no user, keyed `<file>#<name>`, each with why, or "todo:" to fix. */
-const FIELD_FAMILY =
-	"Form code kept for the Field family, the next to move in, where it gets its users.";
-const EXEMPTIONS: Record<string, string> = {
-	"packages/primitives-core/src/foundation/form/form-null.ts#DEFAULT_FIELD_ROOT_STATE":
-		FIELD_FAMILY,
-	"packages/primitives-core/src/foundation/form/form-null.ts#NULL_FORM": FIELD_FAMILY,
-	"packages/primitives-core/src/foundation/form/form-null.ts#NULL_FIELD_ITEM": FIELD_FAMILY,
-	"packages/primitives-core/src/foundation/form/form-validity.ts#VALIDITY_KEYS": FIELD_FAMILY,
-	"packages/primitives-core/src/foundation/form/form-validity.ts#makeValidityState": FIELD_FAMILY,
-	"packages/primitives-core/src/foundation/form/form-validity.ts#getCombinedFieldValidityData":
-		FIELD_FAMILY,
-	"packages/primitives-core/src/foundation/form/form-validity.ts#NULL_VALIDITY_SOURCE":
-		FIELD_FAMILY,
-	"packages/primitives-web/src/foundation/kernel/kernel-change-details.ts#createGenericEventDetails":
-		"Form, in the form family that moves in next, passes it to `onFormSubmit`.",
-};
+const EXEMPTIONS: Record<string, string> = {};
 
 /** A module: what it declares, what it re-exports and what it imports. */
 interface Module {

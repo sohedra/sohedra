@@ -56,19 +56,25 @@ export function attachClaim<T>(
 export interface ClaimedIdOptions {
 	/** The `id` prop. */
 	readonly id: string | null | undefined;
+	/**
+	 * Whether the id is claimed now: an error names its control only while it shows.
+	 * @default true
+	 */
+	readonly claimed?: boolean | undefined;
 }
 
 /**
  * A part whose id another element names (a Title, a Description, a Label): `props` hold its `id`
- * (the prop, else `fixed.defaultId`) with its claim on `slot` as an attachment, so the store names
+ * (the prop, else `fixed.defaultId`) with its claim on `slot` as an attachment, so the owner names
  * it only while it is in the document. Spread `props` once on the part's element.
  */
 export function useClaimedId(
-	slot: ClaimedValue<string>,
+	slot: Pick<ClaimedValue<string>, "claim">,
 	options: () => ClaimedIdOptions,
 	fixed: { readonly defaultId: string },
 ): { readonly props: Props } {
 	const id = $derived(options().id ?? fixed.defaultId);
+	const claimed = $derived(options().claimed ?? true);
 	return {
 		props: {
 			get id() {
@@ -77,7 +83,7 @@ export function useClaimedId(
 			...attachmentProps(
 				attachClaim(
 					(token, value: string) => slot.claim(token, value),
-					() => id,
+					() => (claimed ? id : undefined),
 				),
 			),
 		},

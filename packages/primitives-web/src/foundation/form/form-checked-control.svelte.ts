@@ -5,7 +5,7 @@ import type {
 	LabelableControlId,
 	LabelableView,
 } from "@sohedra/primitives-core/foundation/form";
-import { type Bound, REASONS, watch } from "@sohedra/primitives-core/foundation/kernel";
+import { type Bound, REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 import type { FocusEventHandler, HTMLInputAttributes, MouseEventHandler } from "svelte/elements";
@@ -21,10 +21,13 @@ import {
 	type SohedraChangeEventDetails,
 	visuallyHidden,
 	visuallyHiddenInput,
-	webScheduler,
 	type WebTypes,
 } from "../kernel/index.js";
+import { attachFieldInput } from "./form-field-input.js";
+import { attachFocusTarget } from "./form-focus-target.js";
 import { attachLabelFallback } from "./form-label-fallback.svelte.js";
+import { onFormReset } from "./form-reset.js";
+import { fieldValidationProps } from "./form-validation-props.js";
 
 /** What the wiring reads of a checked control's store (Switch, Checkbox, Radio). */
 export interface CheckedControlView {
@@ -181,63 +184,6 @@ export function useCheckedControl(
 }
 
 /**
- * The element a form focuses: the field's control element, holding the field's focused state
- * while focused and enabled. Disabling or unmounting it moves focus without a `blur`, so it lets
- * go then; it claims the state at mount for a control focused before hydration (autofocus).
- */
-function attachFocusTarget(link: FieldControlLink<WebTypes>): Attachment<HTMLElement> {
-	return (element) => {
-		const releaseElement = link.attachElement(element);
-		// Holds the field's focused state for the focused element while it is enabled.
-		watch(
-			() => link.disabled,
-			() => {
-				const root = element.getRootNode() as Document | ShadowRoot;
-				if (root.activeElement === element) {
-					link.focus();
-				}
-				return link.releaseFocus;
-			},
-		);
-		return releaseElement;
-	};
-}
-
-/** Registers the hidden input with the field, for its native validity. */
-function attachFieldInput(
-	field: FieldRootView<WebTypes>,
-	link: FieldControlLink<WebTypes>,
-): Attachment<HTMLInputElement> {
-	// A `render` snippet may render an element without constraint validation (a `<div>`).
-	return (element) =>
-		"validity" in element && "willValidate" in element
-			? field.registerInput(link, element)
-			: undefined;
-}
-
-/**
- * The end of a field control's merge chain: `aria-describedby` with the field's description and
- * error ids after the user's own, and `aria-invalid` while the field is invalid and neither it nor
- * the control is disabled.
- */
-function fieldValidationProps(
-	field: FieldRootView<WebTypes>,
-	labelable: LabelableView,
-	control: { readonly disabled: boolean },
-): (props: Props) => Props {
-	return (props) => {
-		const next: Props = {
-			...props,
-			"aria-describedby": labelable.describedBy(props["aria-describedby"] as string | undefined),
-		};
-		if (field.state.valid === false && !field.state.disabled && !control.disabled) {
-			next["aria-invalid"] = true;
-		}
-		return next;
-	};
-}
-
-/**
  * The hidden input's behaviour. User changes arrive as clicks on it (forwarded or from a label):
  * the browser toggles it, then the store decides, and a refused click is canceled, which reverts
  * the input and suppresses `input` and `change`. A form reset restores the default.
@@ -286,37 +232,5 @@ function attachCheckedInput(
 			offFocus();
 			offReset();
 		};
-	};
-}
-
-/**
- * Calls `onReset` a task after the control's form is natively reset and not prevented: `reset`
- * fires before the browser resets the controls, and a trusted click runs microtasks in between.
- * `reset` isn't composed, so the listener sits on the control's own document or shadow root.
- */
-function onFormReset(control: HTMLInputElement, onReset: () => void): () => void {
-	let cancelPending: (() => void) | undefined;
-	const off = on(
-		control.getRootNode() as Document | ShadowRoot,
-		"reset",
-		(event) => {
-			const form = control.form;
-			if (form === null || event.target !== form) {
-				return;
-			}
-			cancelPending?.();
-			cancelPending = webScheduler.timeout(() => {
-				cancelPending = undefined;
-				if (!event.defaultPrevented) {
-					onReset();
-				}
-			}, 0);
-		},
-		{ capture: true },
-	);
-	return () => {
-		off();
-		cancelPending?.();
-		cancelPending = undefined;
 	};
 }
