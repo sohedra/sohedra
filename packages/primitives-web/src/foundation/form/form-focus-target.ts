@@ -2,7 +2,7 @@ import type { FieldControlLink } from "@sohedra/primitives-core/foundation/form"
 import { watch } from "@sohedra/primitives-core/foundation/kernel";
 import type { Attachment } from "svelte/attachments";
 
-import type { WebTypes } from "../kernel/index.js";
+import { treeRoot, type WebTypes } from "../kernel/index.js";
 
 /**
  * The element a form focuses: the field's control element, holding the field's focused state
@@ -16,8 +16,7 @@ export function attachFocusTarget(link: FieldControlLink<WebTypes>): Attachment<
 		watch(
 			() => link.disabled,
 			() => {
-				const root = element.getRootNode() as Document | ShadowRoot;
-				if (root.activeElement === element) {
+				if (treeRoot(element)?.activeElement === element) {
 					link.focus();
 				}
 				return link.releaseFocus;

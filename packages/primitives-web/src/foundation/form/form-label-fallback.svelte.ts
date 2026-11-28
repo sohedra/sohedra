@@ -1,7 +1,7 @@
 import type { ControlLabels } from "@sohedra/primitives-core/foundation/form";
 import type { Attachment } from "svelte/attachments";
 
-import { isElement } from "../kernel/index.js";
+import { isElement, treeRoot } from "../kernel/index.js";
 
 type LabelSource = HTMLElement & { labels?: NodeListOf<HTMLLabelElement> | null | undefined };
 
@@ -121,8 +121,8 @@ function findAssociatedLabel(source: LabelSource) {
 	if (!controlId) {
 		return undefined;
 	}
-	const root = source.getRootNode() as Document | ShadowRoot;
 	return (
-		root.querySelector?.<HTMLLabelElement>(`label[for="${CSS.escape(controlId)}"]`) ?? undefined
+		treeRoot(source)?.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(controlId)}"]`) ??
+		undefined
 	);
 }

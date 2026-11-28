@@ -1,12 +1,14 @@
 // Switch.Root in a plain form: the data it submits as its props change, the input event the form
 // sees, and a native reset, which restores defaultChecked without onCheckedChange.
-import { describe, expect, it, vi } from "vitest";
+import { flushSync, mount, unmount } from "svelte";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import type { Locator } from "vitest/browser";
 import { userEvent } from "vitest/browser";
 
 import { hiddenInput } from "../../kit/kit-form.js";
 import { nextTask } from "../../kit/kit-frames.js";
+import SwitchDemo from "./fixtures/switch-demo.svelte";
 import SwitchInForm from "./fixtures/switch-in-form.svelte";
 
 /** The switch in its form, with the form's parts. */
@@ -181,6 +183,26 @@ describe("Switch.Root", () => {
 
 			await expect.element(root).toHaveAttribute("aria-checked", "true");
 			expect(input().checked).toBe(true);
+		});
+
+		it("restores defaultChecked in a form it joined after mounting outside the document", async () => {
+			const container = document.createElement("div");
+			const app = mount(SwitchDemo, { target: container, props: { defaultChecked: true } });
+			flushSync();
+			const form = document.body.appendChild(document.createElement("form"));
+			form.append(container);
+			onTestFinished(() => {
+				void unmount(app);
+				form.remove();
+			});
+			const root = container.querySelector<HTMLElement>('[role="switch"]')!;
+			await userEvent.click(root);
+			await expect.element(root).toHaveAttribute("aria-checked", "false");
+
+			form.reset();
+
+			await expect.element(root).toHaveAttribute("aria-checked", "true");
+			expect(hiddenInput(container).checked).toBe(true);
 		});
 
 		it("keeps the hidden input in sync when a function-binding setter declines the reset", async () => {

@@ -1,4 +1,4 @@
-import { isElement, isNode, isShadowRoot } from "./kernel-dom.js";
+import { isDocument, isElement, isNode, isShadowRoot } from "./kernel-dom.js";
 
 /**
  * Finds the closest matching element in the composed tree, crossing slots and shadow roots.
@@ -66,6 +66,15 @@ export function elementOf(target: EventTarget | null): Element | null {
 /** The element the event's innermost target is or sits in (see {@link elementOf}). */
 export function getTargetElement(event: Event): Element | null {
 	return elementOf(getTarget(event));
+}
+
+/**
+ * The document or shadow root `node` is in, or `null` while it is outside any document: then its
+ * root node is the top of its detached tree.
+ */
+export function treeRoot(node: Node): Document | ShadowRoot | null {
+	const root = node.getRootNode();
+	return isDocument(root) || isShadowRoot(root) ? root : null;
 }
 
 /** Looks `id` up from `from`'s shadow root outwards, then in its document. */

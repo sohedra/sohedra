@@ -32,6 +32,11 @@ export function isElement(value: unknown): value is Element {
 	return value != null && (value as Node).nodeType === 1;
 }
 
+/** Whether `value` is a document node, of any window. */
+export function isDocument(value: unknown): value is Document {
+	return value != null && (value as Node).nodeType === 9;
+}
+
 /** Whether `value` is a shadow root. */
 export function isShadowRoot(value: unknown): value is ShadowRoot {
 	return value != null && (value as Node).nodeType === 11 && "host" in (value as ShadowRoot);

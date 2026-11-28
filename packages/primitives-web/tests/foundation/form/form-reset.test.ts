@@ -1,5 +1,6 @@
 // onFormReset, the native reset listener every control shares: it calls back one task after an
-// unprevented reset of the control's own form, in its document or its shadow root.
+// unprevented reset of the control's own form, in its document or its shadow root, also for a
+// control that was detached when it started listening.
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { onFormReset } from "#lib/foundation/form/index.js";
@@ -96,6 +97,19 @@ describe("onFormReset", () => {
 		const { form, input } = formWithInput(shadow);
 		const onReset = vi.fn();
 		connect(input, onReset);
+
+		form.reset();
+		await nextTask();
+
+		expect(onReset).toHaveBeenCalledTimes(1);
+	});
+
+	it("follows the form of a control that was detached when it started listening", async () => {
+		const input = document.createElement("input");
+		const onReset = vi.fn();
+		connect(input, onReset);
+		const { form } = formWithInput();
+		form.append(input);
 
 		form.reset();
 		await nextTask();

@@ -1,8 +1,9 @@
 // The element an event's target is or sits in, which `contains`, `closest` and `matches` take: an
-// element, a text node's parent, an iframe's element, and nothing for a document or a window.
+// element, a text node's parent, an iframe's element, and nothing for a document or a window; and
+// the document or shadow root a node is in, none while it is detached.
 import { describe, expect, it, onTestFinished } from "vitest";
 
-import { elementOf, getTargetElement } from "#lib/foundation/kernel/index.js";
+import { elementOf, getTargetElement, treeRoot } from "#lib/foundation/kernel/index.js";
 
 function mounted(html: string) {
 	const host = document.createElement("div");
@@ -52,5 +53,24 @@ describe("getTargetElement", () => {
 		document.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
 		expect(seen).toEqual([paragraph, null]);
+	});
+});
+
+describe("treeRoot", () => {
+	it("is the document or the shadow root a node is in", () => {
+		const host = mounted("<p>Text</p>");
+		const shadow = host.attachShadow({ mode: "open" });
+		const inner = shadow.appendChild(document.createElement("span"));
+
+		expect(treeRoot(host.querySelector("p")!)).toBe(document);
+		expect(treeRoot(inner)).toBe(shadow);
+	});
+
+	it("is null for a node outside any document", () => {
+		const detached = document.createElement("div");
+		detached.innerHTML = "<p>Text</p>";
+
+		expect(treeRoot(detached)).toBe(null);
+		expect(treeRoot(detached.querySelector("p")!)).toBe(null);
 	});
 });

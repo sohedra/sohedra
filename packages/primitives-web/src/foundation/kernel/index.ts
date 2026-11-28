@@ -52,6 +52,7 @@ export {
 	getElementByIdFrom,
 	getTarget,
 	getTargetElement,
+	treeRoot,
 } from "./kernel-shadow-dom.js";
 export { ssrSafeProps } from "./kernel-ssr-safe-props.js";
 export { getStateAttributesProps, type StateAttributesMapping } from "./kernel-state-attributes.js";
