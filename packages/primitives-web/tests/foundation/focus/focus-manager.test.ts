@@ -6,7 +6,7 @@ import type { PopoverStore } from "@sohedra/primitives-core/popover";
 import testingUserEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { server, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 
 import type { PopoverRootChangeEventDetails } from "#lib/components/popover/popover-types.js";
 import type { WebTypes } from "#lib/foundation/kernel/index.js";
@@ -20,8 +20,6 @@ import RemovalPopover from "./fixtures/focus-removal-popover.svelte";
 import TriggerChangePopover from "./fixtures/focus-trigger-change-popover.svelte";
 
 const INERT = "data-sohedra-inert";
-
-const isWebKit = server.browser === "webkit";
 
 /** Testing Library's simulated input, for the cases a real pointer cannot keep (see each case). */
 const simulatedUser = testingUserEvent.setup();
@@ -468,7 +466,7 @@ describe("FocusManager", () => {
 
 	// A removed focused element: the manager focuses the popup, and again on the next frame (some
 	// browsers hand focus back in between), never taking focus the app moved meanwhile. Frames are
-	// held; WebKit fires no `focusout` on removal, so the manager never hears of it there.
+	// held. Chromium fires `focusout` on the removal and WebKit doesn't: both are covered.
 	describe("a focused element removed from a popover", () => {
 		async function setup() {
 			const screen = await render(RemovalPopover);
@@ -482,7 +480,7 @@ describe("FocusManager", () => {
 			return { screen, frames, popup };
 		}
 
-		it.skipIf(isWebKit)("leaves focus where the app moved it before the next frame", async () => {
+		it("leaves focus where the app moved it before the next frame", async () => {
 			const { screen, frames } = await setup();
 			const other = screen.getByTestId("other");
 			(other.element() as HTMLElement).focus();
@@ -492,17 +490,14 @@ describe("FocusManager", () => {
 			await expect.element(other).toHaveFocus();
 		});
 
-		it.skipIf(isWebKit)(
-			"focuses the popup again when focus is lost again before the next frame",
-			async () => {
-				const { frames, popup } = await setup();
-				(popup.element() as HTMLElement).blur();
-				await expect.element(document.body).toHaveFocus();
+		it("focuses the popup again when focus is lost again before the next frame", async () => {
+			const { frames, popup } = await setup();
+			(popup.element() as HTMLElement).blur();
+			await expect.element(document.body).toHaveFocus();
 
-				frames.run();
+			frames.run();
 
-				await expect.element(popup).toHaveFocus();
-			},
-		);
+			await expect.element(popup).toHaveFocus();
+		});
 	});
 });

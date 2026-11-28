@@ -397,8 +397,11 @@ export function useFocusManager(
 			const untrapped = untrappedCombobox;
 			const doc = ownerDocument(focusElement);
 
+			// The element holding focus inside the popup, until focus leaves it with a `focusout`.
+			let focusedInside: Element | null = null;
 			const handleFocusIn = (event: FocusEvent) => {
 				const target = getTargetElement(event);
+				focusedInside = target;
 				if (isTabbable(target)) {
 					lastFocusedTabbable = target as FocusableElement;
 				}
@@ -431,6 +434,7 @@ export function useFocusManager(
 				}
 			};
 			const handleFocusOutside = (event: FocusEvent) => {
+				focusedInside = null;
 				const relatedTarget = elementOf(event.relatedTarget);
 				const currentTarget = event.currentTarget;
 				const target = getTargetElement(event);
@@ -474,6 +478,16 @@ export function useFocusManager(
 					}
 				});
 			};
+			// Firefox and WebKit fire no `focusout` when the focused element is removed, as the HTML
+			// standard says; Chromium does. The removal itself tells them all.
+			const onRemoval = () => {
+				const lost = focusedInside;
+				if (lost && !isElementVisible(lost) && activeElement(doc) === doc.body) {
+					focusedInside = null;
+					restoreFocusInside();
+				}
+			};
+			const removals = restore ? new MutationObserver(onRemoval) : null;
 			const markInsideTree = () => {
 				if (pointerDownOutside) {
 					return;
@@ -496,6 +510,9 @@ export function useFocusManager(
 			anchorElement?.addEventListener("pointerdown", markPointerDown);
 			positioner?.addEventListener("focusin", handleFocusIn);
 			positioner?.addEventListener("focusout", handleFocusOutside);
+			if (positioner) {
+				removals?.observe(positioner, { childList: true, subtree: true });
+			}
 			if (positioner && portal) {
 				positioner.addEventListener("focusout", markInsideTree, true);
 			}
@@ -505,6 +522,7 @@ export function useFocusManager(
 				positioner?.removeEventListener("focusin", handleFocusIn);
 				positioner?.removeEventListener("focusout", handleFocusOutside);
 				positioner?.removeEventListener("focusout", markInsideTree, true);
+				removals?.disconnect();
 				cancelRestoreFocus?.();
 			};
 		});
