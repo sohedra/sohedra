@@ -60,7 +60,7 @@ most containers are this.
 | Pressable parts                         | Button semantics: keys, focus, disabled, a native or a non-native button                                                                 | `useButton(() => ({ disabled, native, composite, focusableWhenDisabled }))` returns `{ after }`                                                       | Exists: web `button/button-semantics.ts`          |
 | Checked control                         | A control whose value is a checked state: its place in a Field, labels, hidden input, press forwarding, focus and blur, button semantics | `useCheckedControl(store, () => ({ type, rootId, native, form, value, uncheckedValue, inputRef }))` returns `{ id, props, after, hidden, unchecked }` | Exists: web `form/form-checked-control.svelte.ts` |
 | Indicator with an exit animation        | An indicator that animates out before it unmounts                                                                                        | One `IndicatorStore` in core, one shared part each member renders with its own state                                                                  | Planned, with Checkbox                            |
-| A control that holds a value in a Field | Registration with the Field, the native reset, its label, its focus state                                                                | `useFieldValueControl`                                                                                                                                | Planned, with the Field family                    |
+| A control that holds a value in a Field | Registration with the Field, the native reset, its label, its focus state                                                                | `useFieldValueControl(store)` returns `{ id, props, after }`                                                                                          | Exists: web `form/form-value-control.ts`          |
 | List popup                              | The hidden inputs, items and trigger of a list in a popup                                                                                | `useListHiddenInput(store, () => ({ form, autoComplete, inputRef }))`, `useListItem(item)`, the list trigger                                          | Planned, with Select                              |
 | Collections, composites                 | Item order, roving focus, disclosure                                                                                                     | `useCollectionItem`, `useRovingFocusRoot`, `useRovingFocusItem`, `DisclosurePanel`, `DisclosureTrigger`                                               | Planned, with Tabs and Collapsible                |
 
@@ -68,8 +68,11 @@ most containers are this.
   what the control's labels and ids need (`id`, `labelledBy`, `label`, the input id). What blur does
   is each store's intent; Checkbox keeps Enter submitting the form, `indeterminate` and the parent
   checkbox, Radio its roving item.
-- **Claimed id members:** Popover's Title and Description now; the Labels, GroupLabels,
-  Descriptions, Errors and Legends of the form and list families.
+- **Claimed id members:** Popover's Title and Description, Field's Label, Description and Error, and
+  Fieldset's Legend now; the Labels and GroupLabels of the list families. An Error claims its id
+  only while it shows (`claimed`); a Description or an Error claims a message slot.
+- **Value control members:** Field.Control (and Input on it) now; NumberField, OTPField,
+  Slider.Thumb and the list hidden inputs as they move in.
 
 ## Not a family
 

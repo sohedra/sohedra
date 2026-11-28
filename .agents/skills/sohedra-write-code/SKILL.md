@@ -31,6 +31,7 @@ copy its shape, names, sections and order. Paths are under `packages/`.
 | A popup's parts                                     | `primitives-web/src/components/popover/`, on the jobs `popup`, `position`, `portal`, `dismiss`, `focus`, `hover`   |
 | A part that only reads a context and renders        | `primitives-web/src/components/switch/switch-thumb.svelte`                                                         |
 | A Title, Label or Description another element names | `primitives-web/src/components/popover/popover-title.svelte`, on `useClaimedId`                                    |
+| A control that holds a value in a Field             | `primitives-web/src/components/field/field-control.svelte`, on `useFieldValueControl`                              |
 | A pressable part (Close, Trigger)                   | `primitives-web/src/components/popover/popover-close.svelte`, on `useButton`                                       |
 | A wiring two components share                       | `primitives-web/src/foundation/form/form-checked-control.svelte.ts`                                                |
 | A trigger-side wiring (the options form)            | `primitives-web/src/foundation/hover/hover-trigger.svelte.ts`                                                      |
