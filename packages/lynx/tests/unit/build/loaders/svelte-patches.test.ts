@@ -40,9 +40,7 @@ describe("the PrimJS regex loader", () => {
 	it("rewrites the tag-name regex in Svelte's utils", async () => {
 		const file = path.join(svelteRoot, "src/utils.js");
 		const { code } = await runLoader(primjsRegexLoader, read("src/utils.js"), { file });
-		expect(code).toMatch(
-			/REGEX_VALID_TAG_NAME =\s*\/\^\[a-zA-Z\]\[a-zA-Z0-9\]\*\(-\[a-zA-Z0-9\._-\]\*\)\?\$\/;/,
-		);
+		expect(code).toBe(read("src/utils.js").replace(".\\-_", ".\\u002D_"));
 	});
 
 	it("leaves another file alone", async () => {

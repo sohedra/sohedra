@@ -82,6 +82,7 @@ describe("Svelte's tag-name regex", () => {
 			"view",
 			"my-el",
 			"a.b-c_d",
+			"x-a.b-c_d",
 			"x-",
 			"x--y",
 			"my-élément",
@@ -98,8 +99,12 @@ describe("Svelte's tag-name regex", () => {
 			"",
 		];
 		expect(names.map((name) => ours.test(name))).toEqual(names.map((name) => svelte.test(name)));
-		expect(["my-el", "a.b-c_d", "my-élément", "x-😀"].every((name) => ours.test(name))).toBe(true);
-		expect(["x-\u{F0000}", "x-a b", "1x", "-x"].some((name) => ours.test(name))).toBe(false);
+		expect(["my-el", "x-a.b-c_d", "my-élément", "x-😀"].every((name) => ours.test(name))).toBe(
+			true,
+		);
+		expect(["a.b-c_d", "x-\u{F0000}", "x-a b", "1x", "-x"].some((name) => ours.test(name))).toBe(
+			false,
+		);
 	});
 
 	it("is reported when Svelte's declaration has moved", () => {
