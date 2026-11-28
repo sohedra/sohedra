@@ -1,0 +1,51 @@
+// Field's rules: the form error for a field's name, whether an error is one, and the state of a
+// part a Field.Item disables too.
+import { describe, expect, it } from "vitest";
+
+import {
+	fieldItemPartState,
+	getFormError,
+	isFormError,
+} from "../../../src/components/field/index.js";
+import { DEFAULT_FIELD_ROOT_STATE } from "../../../src/foundation/form/index.js";
+
+describe("getFormError", () => {
+	it("returns the error under the field's name, or null without a name", () => {
+		expect(getFormError({ email: "Taken" }, "email")).toBe("Taken");
+		expect(getFormError({ email: "Taken" }, undefined)).toBeNull();
+		expect(getFormError({ email: "Taken" }, "name")).toBeNull();
+	});
+
+	it("reads only an own property of the errors", () => {
+		const errors = Object.create({ email: "Inherited" }) as Record<string, string>;
+		expect(getFormError(errors, "email")).toBeNull();
+		expect(getFormError({}, "toString")).toBeNull();
+	});
+});
+
+describe("isFormError", () => {
+	it.each([
+		["Taken", true],
+		[["Taken"], true],
+		["", false],
+		[[], false],
+		[null, false],
+		[undefined, false],
+	] as [string | string[] | null | undefined, boolean][])(
+		"%j is a form error: %j",
+		(error, expected) => {
+			expect(isFormError(error)).toBe(expected);
+		},
+	);
+});
+
+describe("fieldItemPartState", () => {
+	it("is the field's state, disabled when the field or the item is", () => {
+		const field = { ...DEFAULT_FIELD_ROOT_STATE, touched: true };
+		expect(fieldItemPartState(field, { disabled: false })).toEqual(field);
+		expect(fieldItemPartState(field, { disabled: true })).toEqual({ ...field, disabled: true });
+		expect(fieldItemPartState({ ...field, disabled: true }, { disabled: false }).disabled).toBe(
+			true,
+		);
+	});
+});
