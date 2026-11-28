@@ -304,7 +304,6 @@ export function useFocusManager(
 		anchor: Element | null,
 		untrapped: boolean,
 		portalNode: HTMLElement | null | undefined,
-		inert: boolean,
 	): OutsideMarking {
 		const tree = popup.tree;
 		const ancestors = tree ? tree.ancestors(popup.nodeId) : [];
@@ -326,7 +325,6 @@ export function useFocusManager(
 			portalNode,
 			exposed,
 			ariaHidden: isModal || untrapped,
-			inert,
 		});
 	}
 
@@ -584,7 +582,6 @@ export function useFocusManager(
 			const anchor = popup.anchorElement;
 			const untrapped = untrappedCombobox;
 			const portalNode = portal?.portalNode;
-			const inert = popup.outsideInert;
 			const doc = ownerDocument(positioner);
 			let marking: OutsideMarking | undefined;
 			// Focus can land in another popup's portal after the marking (an unrelated popup opened in
@@ -597,7 +594,7 @@ export function useFocusManager(
 				}
 			};
 			const cancel = webScheduler.microtask(() => {
-				marking = hideOutside(positioner, isModal, anchor, untrapped, portalNode, inert);
+				marking = hideOutside(positioner, isModal, anchor, untrapped, portalNode);
 			});
 			const off = on(doc, "focusin", onFocusIn, { capture: true });
 			return () => {

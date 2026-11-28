@@ -1,9 +1,9 @@
 // Marks everything outside an open popup, reference-counted so nested popups compose: the inert
-// marker that outside-press dismissal reads, and `aria-hidden` and `inert` for a popup that hides
-// the rest. The approach follows aria-hidden (https://github.com/theKashey/aria-hidden, MIT).
+// marker that outside-press dismissal reads, and `aria-hidden` for a popup that hides the rest.
+// The approach follows aria-hidden (https://github.com/theKashey/aria-hidden, MIT).
 
 import { getNodeName, isShadowRoot, ownerDocument, pageShared } from "../kernel/index.js";
-import { INERT_MARKER, PORTAL_ATTRIBUTE } from "./focus-markers.js";
+import { INERT_MARKER } from "./focus-markers.js";
 
 type Undo = () => void;
 
@@ -20,11 +20,10 @@ interface AttributeLocks {
 interface MarkLocks {
 	ariaHidden: AttributeLocks;
 	marker: AttributeLocks;
-	inert: AttributeLocks;
 	count: number;
 }
 
-const MARK_LOCKS_KEY = "sohedra.mark-others.v1";
+const MARK_LOCKS_KEY = "sohedra.mark-others.v2";
 
 function createAttributeLocks(): AttributeLocks {
 	return { counts: new WeakMap(), uncontrolled: new WeakSet() };
@@ -34,7 +33,6 @@ function createMarkLocks(): MarkLocks {
 	return {
 		ariaHidden: createAttributeLocks(),
 		marker: createAttributeLocks(),
-		inert: createAttributeLocks(),
 		count: 0,
 	};
 }
@@ -58,11 +56,6 @@ const MARKER: MarkedAttribute = {
 	name: INERT_MARKER,
 	value: "",
 	isSet: (element) => element.hasAttribute(INERT_MARKER),
-};
-const INERT: MarkedAttribute = {
-	name: "inert",
-	value: "",
-	isSet: (element) => element.hasAttribute("inert"),
 };
 
 /**
@@ -94,11 +87,6 @@ function release(element: Element, attribute: MarkedAttribute, locks: AttributeL
 interface MarkOthersOptions {
 	/** Whether outside elements get `aria-hidden`. */
 	ariaHidden?: boolean | undefined;
-	/**
-	 * Whether the elements that get `aria-hidden` are also `inert`, except other popups' portals,
-	 * which may take focus as they open.
-	 */
-	inert?: boolean | undefined;
 	/** Whether outside elements get the inert marker. */
 	mark?: boolean | undefined;
 }
@@ -156,11 +144,11 @@ function collectOutsideElements(root: HTMLElement, keep: Set<Node>, stop: Set<No
 }
 
 /**
- * Marks every element outside `avoidElements` (with `aria-hidden` and `inert` when asked, and with
- * the inert marker), reference-counted so nested popups compose. Returns the undo.
+ * Marks every element outside `avoidElements` (with `aria-hidden` when asked, and with the
+ * inert marker), reference-counted so nested popups compose. Returns the undo.
  */
 export function markOthers(avoidElements: Element[], options: MarkOthersOptions = {}): Undo {
-	const { ariaHidden = false, inert = false, mark = true } = options;
+	const { ariaHidden = false, mark = true } = options;
 	const doc = ownerDocument(avoidElements[0] ?? null);
 	const locks = pageShared(doc, MARK_LOCKS_KEY, createMarkLocks);
 	const body = doc.body;
@@ -176,9 +164,6 @@ export function markOthers(avoidElements: Element[], options: MarkOthersOptions 
 		const control = avoid.concat(ariaLive);
 		collectOutsideElements(body, buildKeepSet(control), new Set(control)).forEach((node) => {
 			take(node, ARIA_HIDDEN, locks.ariaHidden);
-			if (inert && !node.hasAttribute(PORTAL_ATTRIBUTE)) {
-				take(node, INERT, locks.inert);
-			}
 		});
 	}
 	if (mark) {

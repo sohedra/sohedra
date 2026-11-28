@@ -21,8 +21,6 @@ export interface MarkOutsideOptions {
 	readonly exposed: readonly Element[];
 	/** Whether outside content is also hidden from assistive technology. */
 	readonly ariaHidden: boolean;
-	/** Whether the content hidden from assistive technology is also `inert`. */
-	readonly inert: boolean;
 }
 
 /** The portal of another popup that holds focus, if any. */
@@ -37,14 +35,13 @@ export function focusedOtherPortal(positioner: Element): Element | null {
  * covers that portal, since outside-press dismissal reads the marker.
  */
 export function markOutside(positioner: Element, options: MarkOutsideOptions): OutsideMarking {
-	const { portalNode, exposed, ariaHidden, inert } = options;
+	const { portalNode, exposed, ariaHidden } = options;
 	// Don't hide portals nested in the parent portal.
 	const portalNodes = Array.from(portalNode?.querySelectorAll(`[${PORTAL_ATTRIBUTE}]`) || []);
 	const insideElements = [positioner, ...portalNodes, ...exposed];
 	const hide = (focusedPortal: Element | null) =>
 		markOthers(focusedPortal ? [...insideElements, focusedPortal] : insideElements, {
 			ariaHidden,
-			inert: ariaHidden && inert,
 			mark: false,
 		});
 	let exempt = focusedOtherPortal(positioner);
