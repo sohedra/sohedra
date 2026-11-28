@@ -1,5 +1,6 @@
 // Popover's focus: Tab out of the popup, untabbable content after an outside press, where focus
-// returns when the popup closes, and a focusout to the window.
+// returns when the popup closes, a closing popup out of the focus order, and a focusout to the
+// window.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
@@ -8,6 +9,7 @@ import type { PopoverRootChangeEventDetails } from "#lib/components/popover/popo
 
 import { dispatch } from "../../kit/kit-events.js";
 import { nextFrame } from "../../kit/kit-frames.js";
+import PopoverClosing from "./fixtures/popover-closing.svelte";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
 import PopoverDisappearingTrigger from "./fixtures/popover-disappearing-trigger.svelte";
 import PopoverProgrammaticOpen from "./fixtures/popover-programmatic-open.svelte";
@@ -72,6 +74,57 @@ describe("Popover focus", () => {
 			expect(guard).toHaveAttribute("tabindex", "-1");
 			expect(guard).toHaveAttribute("data-tabindex", "0");
 		}
+	});
+
+	describe("while the popup animates out", () => {
+		/** Opens the popover, closes it with Escape from inside, and leaves its exit running. */
+		async function closeWithEscape(modal?: boolean) {
+			globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
+			await render(PopoverClosing, { modal });
+			await userEvent.click(page.getByRole("button", { name: "Toggle" }));
+			const inside = page.getByRole("button", { name: "Inside" });
+			await expect.element(inside).toHaveFocus();
+			const positioner = page.getByTestId("positioner");
+
+			await userEvent.keyboard("{Escape}");
+
+			await expect
+				.element(page.getByRole("button", { name: "Toggle" }))
+				.toHaveAttribute("aria-expanded", "false");
+			await expect.element(page.getByTestId("popup")).toHaveAttribute("data-ending-style");
+			return { inside: inside.element() as HTMLElement, positioner };
+		}
+
+		it.each([false, true])(
+			"returns focus to the trigger as the close starts (modal: %s)",
+			async (modal) => {
+				const { positioner } = await closeWithEscape(modal);
+
+				await expect.element(page.getByRole("button", { name: "Toggle" })).toHaveFocus();
+				expect(positioner.element().isConnected).toBe(true);
+			},
+		);
+
+		it("is inert, so neither a script nor Tab reaches its content", async () => {
+			const { inside, positioner } = await closeWithEscape();
+			await expect.element(positioner).toHaveAttribute("inert");
+
+			inside.focus();
+			expect(document.activeElement).not.toBe(inside);
+
+			(page.getByRole("button", { name: "After" }).element() as HTMLElement).focus();
+			await userEvent.tab();
+			expect(document.activeElement).not.toBe(inside);
+		});
+
+		it("takes focus again when it reopens before the exit ends", async () => {
+			await closeWithEscape();
+
+			await userEvent.click(page.getByRole("button", { name: "Toggle" }));
+
+			await expect.element(page.getByTestId("positioner")).not.toHaveAttribute("inert");
+			await expect.element(page.getByRole("button", { name: "Inside" })).toHaveFocus();
+		});
 	});
 
 	describe("with several triggers in the Root", () => {

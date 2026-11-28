@@ -179,6 +179,8 @@ export class PopoverStore<
 	 * so it doesn't block the page.
 	 */
 	readonly positionerIgnoresPointer: boolean = $derived.by(() => !this.open);
+	/** Whether the Positioner is `inert`: while closed, so a closing popover takes no focus. */
+	readonly positionerInert: boolean = $derived.by(() => !this.open);
 	/** How an outside press dismisses the popover: the behaviour row's answer, live for `modal`. */
 	readonly outsidePressEvent: { mouse: PressType; touch: PressType } = $derived.by(() =>
 		popoverOutsidePress(this.modal),

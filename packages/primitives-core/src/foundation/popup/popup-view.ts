@@ -112,6 +112,11 @@ export interface PopupView<T extends PlatformTypes = PlatformTypes> {
 	readonly anchoredScrollLockEnabled: boolean;
 	/** Whether the Positioner lets pointer input through. */
 	readonly positionerIgnoresPointer: boolean;
+	/**
+	 * Whether the Positioner is `inert`: out of the accessibility tree and the focus order, as a
+	 * popup that closes is while its exit animations run.
+	 */
+	readonly positionerInert: boolean;
 	/** Whether a trigger with these options opens the popup on hover now. */
 	triggerHoverEnabled(openOnHover: boolean, disabled: boolean): boolean;
 	/** Whether the trigger with `triggerId` renders the focus guards now. */

@@ -350,6 +350,20 @@ describe("PopupStore", () => {
 		expect(store.positionerIgnoresPointer).toBe(false);
 	});
 
+	it("keeps the Positioner inert while closed, also while it animates out", () => {
+		const { store } = setup();
+		expect(store.positionerInert).toBe(true);
+
+		store.setOpen(true, details(REASONS.triggerPress), { eventType: "click" });
+		flushSync();
+		expect(store.positionerInert).toBe(false);
+
+		store.setOpen(false, details(REASONS.escapeKey));
+		flushSync();
+		expect(store.mounted).toBe(true);
+		expect(store.positionerInert).toBe(true);
+	});
+
 	it("records the focus guard elements through its intents", () => {
 		const { store } = setup();
 		const before = element("before-trigger");

@@ -1,8 +1,9 @@
 <!--
   @component
   The Positioner part of every anchored popup: places the popup against its anchor, holds the
-  position state the parts inside read, is the popup's tree node and locks the page scroll when
-  its store says so. Renders a `<div>` element, after a modal popup's internal backdrop.
+  position state the parts inside read, is the popup's tree node, locks the page scroll and is
+  `inert` when its store says so. Renders a `<div>` element, after a modal popup's internal
+  backdrop.
 -->
 <script lang="ts">
 	import type { DefinedContext } from "@sohedra/primitives-core/foundation/kernel";
@@ -203,6 +204,7 @@
 	{attrs}
 	role="presentation"
 	hidden={!view.mounted}
+	inert={view.positionerInert}
 	{style}
 	{@attach attachPositioner}
 	{@attach attachPositionerClaim}

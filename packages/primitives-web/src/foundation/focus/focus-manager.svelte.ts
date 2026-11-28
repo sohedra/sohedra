@@ -663,12 +663,13 @@ export function useFocusManager(
 			returnFocus = returnFocusOption;
 		});
 
-		// Remembers where focus was before the popup opened and returns it on close.
+		// Remembers where focus was before the popup opened and returns it as the close starts, not
+		// when the popup unmounts: a closing popup is inert and takes no focus.
 		$effect(() => {
 			const focusElement = popupFocusElement;
 			const positioner = popup.positionerElement;
 			const anchor = popup.anchorElement;
-			if (disabled || !focusElement) {
+			if (disabled || !focusElement || !popup.open) {
 				pendingReturnFocus = null;
 				return;
 			}
