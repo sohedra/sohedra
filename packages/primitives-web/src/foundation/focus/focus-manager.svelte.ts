@@ -511,18 +511,20 @@ export function useFocusManager(
 			const removals = restore ? new MutationObserver(onRemoval) : null;
 			// A press in a frame moves focus to its document, where no listener of this one hears it:
 			// the page's window loses focus, and the frame's element becomes the focused element.
-			const handleWindowBlur = (event: FocusEvent) => {
-				const frame = activeElement(doc);
-				if (
-					(untrapped || !isModal) &&
-					isFrameElement(frame) &&
-					movedToUnrelatedNode(frame, positioner, anchor) &&
-					popup.open
-				) {
-					preventReturnFocus = true;
-					setOpen(false, event);
-				}
-			};
+			// Untracked: focusing an iframe from an effect blurs the window inside that effect.
+			const handleWindowBlur = (event: FocusEvent) =>
+				untrack(() => {
+					const frame = activeElement(doc);
+					if (
+						(untrapped || !isModal) &&
+						isFrameElement(frame) &&
+						movedToUnrelatedNode(frame, positioner, anchor) &&
+						popup.open
+					) {
+						preventReturnFocus = true;
+						setOpen(false, event);
+					}
+				});
 			const markInsideTree = () => {
 				if (pointerDownOutside) {
 					return;
