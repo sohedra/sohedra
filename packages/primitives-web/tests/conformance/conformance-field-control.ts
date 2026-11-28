@@ -1,6 +1,6 @@
 // The suite every control in a Field runs (Switch, Field.Control, then each value control): the
-// states it shares with every field part, focus without a blur, each validation mode, and its links
-// to Field.Label and Field.Description.
+// states it shares with every field part, focus without a blur, each validation mode, a value set on
+// its native input from outside, and its links to Field.Label and Field.Description.
 import type { Component } from "svelte";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -35,6 +35,13 @@ export type FieldControlSetup = {
 	clear: (control: Locator) => Promise<void>;
 	/** The type of the hidden input a checked control keeps its value in, if it has one. */
 	hiddenInput?: "checkbox";
+	/**
+	 * Gives the control's native input a value as autofill or a script does: it sets the property
+	 * (`checked`, `value`), then dispatches each of `events`, bubbling.
+	 */
+	setNative: (container: HTMLElement, events: readonly ("input" | "change")[]) => void;
+	/** Whether the control's native input shows a value (it is checked, or holds text). */
+	nativeFilled: (container: HTMLElement) => boolean;
 };
 
 /** The props the suite renders a field control's fixtures with. */
@@ -244,6 +251,43 @@ export function describeFieldControl(name: string, setup: () => FieldControlSetu
 
 				await expect.element(control).toHaveAttribute("aria-invalid", "true");
 				expect(error.query()).not.toBe(null);
+			});
+		});
+
+		// No pointer or key reaches a control the way autofill or a script does: the input's property
+		// is set and the events are dispatched.
+		describe("a value set on its native input from outside", () => {
+			it.each([[["input", "change"]], [["input"]], [["change"]]] as const)(
+				"fills the field when announced with %j",
+				async (events) => {
+					const { screen, root, control } = await renderInField();
+
+					setup().setNative(screen.container, events);
+
+					await expect.element(root).toHaveAttribute("data-filled", "");
+					await expect.element(root).toHaveAttribute("data-dirty", "");
+					await expect.element(control).toHaveAttribute("data-filled", "");
+				},
+			);
+
+			it("validates the value in onChange mode", async () => {
+				const { screen, control } = await renderInField({
+					root: { validationMode: "onChange", validate: failWhenFilled },
+				});
+
+				setup().setNative(screen.container, ["input", "change"]);
+
+				await expect.element(control).toHaveAttribute("aria-invalid", "true");
+			});
+
+			it("is refused while the control is disabled, and the input shows its value again", async () => {
+				const { screen, root } = await renderInField({ control: { disabled: true } });
+
+				setup().setNative(screen.container, ["input", "change"]);
+
+				await expect.poll(() => setup().nativeFilled(screen.container)).toBe(false);
+				await expect.element(root).not.toHaveAttribute("data-filled");
+				await expect.element(root).not.toHaveAttribute("data-dirty");
 			});
 		});
 

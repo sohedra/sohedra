@@ -82,6 +82,14 @@ describeFieldControl("Field.Control", () => ({
 	inForm: FieldInForm,
 	fill: (control) => userEvent.fill(control, "a"),
 	clear: (control) => userEvent.clear(control),
+	setNative: (container, events) => {
+		const input = container.querySelector("input")!;
+		input.value = "a";
+		for (const type of events) {
+			input.dispatchEvent(new Event(type, { bubbles: true }));
+		}
+	},
+	nativeFilled: (container) => container.querySelector("input")!.value !== "",
 }));
 
 const labelSetup: ConformanceSetup<FieldLabelState> = {

@@ -11,6 +11,7 @@ import { describeCheckedControl } from "../../conformance/conformance-checked-co
 import { describeFieldControl } from "../../conformance/conformance-field-control.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import type { ConformanceSetup } from "../../conformance/conformance-setup.js";
+import { hiddenInput } from "../../kit/kit-form.js";
 import SwitchDemo from "./fixtures/switch-demo.svelte";
 import SwitchInField from "./fixtures/switch-in-field.svelte";
 import SwitchInFieldset from "./fixtures/switch-in-fieldset.svelte";
@@ -90,4 +91,12 @@ describeFieldControl("Switch.Root", () => ({
 	fill: (control) => userEvent.click(control),
 	clear: (control) => userEvent.click(control),
 	hiddenInput: "checkbox",
+	setNative: (container, events) => {
+		const input = hiddenInput(container);
+		input.checked = true;
+		for (const type of events) {
+			input.dispatchEvent(new Event(type, { bubbles: true }));
+		}
+	},
+	nativeFilled: (container) => hiddenInput(container).checked,
 }));

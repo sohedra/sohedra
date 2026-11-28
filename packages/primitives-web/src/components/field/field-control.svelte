@@ -9,9 +9,9 @@
 	import { FieldControlStore } from "@sohedra/primitives-core/field";
 	import { bound, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { BROWSER } from "esm-env";
-	import { flushSync, untrack } from "svelte";
+	import { flushSync } from "svelte";
 	import type { Attachment } from "svelte/attachments";
-	import type { FocusEventHandler, FormEventHandler, KeyboardEventHandler } from "svelte/elements";
+	import type { FocusEventHandler, KeyboardEventHandler } from "svelte/elements";
 
 	import {
 		FieldRootContext,
@@ -66,13 +66,6 @@
 	const fieldControl = useFieldValueControl(control);
 
 	// 4. Own wiring
-	// A canceled or declined change shows the store's value again.
-	const oninput: FormEventHandler<HTMLInputElement> = (event) => {
-		const input = event.currentTarget;
-		if (!control.input(input.value, event, { prevented: event.defaultPrevented })) {
-			input.value = untrack(() => control.serialized);
-		}
-	};
 	const onfocus: FocusEventHandler<HTMLInputElement> = () => control.focusIn();
 	const onblur: FocusEventHandler<HTMLInputElement> = (event) =>
 		control.focusOut(event.currentTarget.value);
@@ -127,7 +120,6 @@
 	name={control.name}
 	{...fieldControl.props}
 	{...serverValue}
-	{oninput}
 	{onfocus}
 	{onblur}
 	{onkeydown}

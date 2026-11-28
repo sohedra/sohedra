@@ -130,7 +130,11 @@ export interface FieldControlProps extends Omit<
 	value?: FieldControlValue | undefined;
 	/** The initial value, and the value a form reset restores. */
 	defaultValue?: FieldControlValue | undefined;
-	/** Event handler called when the user changes the value. `cancel()` keeps the old value. */
+	/**
+	 * Event handler called when the user changes the value, or autofill or a script sets the input's
+	 * `value` and sends `input` or `change`. `cancel()` keeps the old value. A disabled control
+	 * takes no such change.
+	 */
 	onValueChange?:
 		| ((value: string, eventDetails: FieldControlChangeEventDetails) => void)
 		| undefined;
