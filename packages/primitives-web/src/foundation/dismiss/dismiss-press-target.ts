@@ -18,13 +18,7 @@ import {
 } from "../kernel/index.js";
 
 function isEventTargetWithin(event: Event, node: Node | null | undefined) {
-	if (node == null) {
-		return false;
-	}
-	if ("composedPath" in event) {
-		return event.composedPath().includes(node);
-	}
-	return (event as Event).target != null && node.contains((event as Event).target as Node);
+	return node != null && event.composedPath().includes(node);
 }
 
 function isRootElement(element: Element) {

@@ -1,6 +1,8 @@
 import type { ControlLabels } from "@sohedra/primitives-core/foundation/form";
 import type { Attachment } from "svelte/attachments";
 
+import { isElement } from "../kernel/index.js";
+
 type LabelSource = HTMLElement & { labels?: NodeListOf<HTMLLabelElement> | null | undefined };
 
 /**
@@ -37,17 +39,18 @@ const watchers = new WeakMap<Node, LabelWatcher>();
 /** Whether a mutation adds or removes a label, or changes a label's `for` or `id`. */
 function affectsLabels(record: MutationRecord): boolean {
 	if (record.type === "attributes") {
-		return (record.target as Element).tagName === "LABEL";
+		return isElement(record.target) && isLabel(record.target);
 	}
 	return [...record.addedNodes, ...record.removedNodes].some(containsLabel);
 }
 
 function containsLabel(node: Node): boolean {
-	if (node.nodeType !== Node.ELEMENT_NODE) {
-		return false;
-	}
-	const element = node as Element;
-	return element.tagName === "LABEL" || element.querySelector("label") !== null;
+	return isElement(node) && (isLabel(node) || node.querySelector("label") !== null);
+}
+
+/** Whether `element` is an HTML `<label>`: only an HTML element's `tagName` is upper case. */
+function isLabel(element: Element): element is HTMLLabelElement {
+	return element.tagName === "LABEL";
 }
 
 /** Calls `callback` after a label is added or removed, or a label's `for` or `id` changes, in `root`. */
@@ -98,13 +101,13 @@ function getAriaLabelledBy(source: LabelSource, generatedLabelId: string) {
 function findAssociatedLabel(source: LabelSource) {
 	// Fast path before the expensive `.labels` read.
 	const parent = source.parentElement;
-	if (parent && parent.tagName === "LABEL") {
-		return parent as HTMLLabelElement;
+	if (parent && isLabel(parent)) {
+		return parent;
 	}
 	const controlId = source.id;
 	if (controlId) {
-		const nextSibling = source.nextElementSibling as HTMLLabelElement | null;
-		if (nextSibling && nextSibling.htmlFor === controlId) {
+		const nextSibling = source.nextElementSibling;
+		if (nextSibling && isLabel(nextSibling) && nextSibling.htmlFor === controlId) {
 			return nextSibling;
 		}
 	}

@@ -5,7 +5,7 @@ import {
 	isShadowRoot,
 	ownerDocument,
 } from "./kernel-dom.js";
-import { activeElement, contains } from "./kernel-shadow-dom.js";
+import { activeElement, contains, elementOf } from "./kernel-shadow-dom.js";
 
 export type FocusableElement = HTMLElement | SVGElement;
 
@@ -267,7 +267,7 @@ export function getTabbableNearElement(
 /** Whether focus moved from outside `container` (or the event's current target). */
 export function isOutsideEvent(event: FocusEvent, container?: Element): boolean {
 	const containerElement = container || (event.currentTarget as Element);
-	const relatedTarget = event.relatedTarget as HTMLElement | null;
+	const relatedTarget = elementOf(event.relatedTarget);
 	return !relatedTarget || !contains(containerElement, relatedTarget);
 }
 

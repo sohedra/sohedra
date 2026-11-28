@@ -1,6 +1,6 @@
-// Field.Control: validating on change, the filled state from defaults, controlled and
-// remounted values, a cancelled change, a script's value change, data-focused as the control or the
-// field is disabled, and an input event that brings no new text.
+// Field.Control: validating on change, the filled state from defaults, controlled and remounted
+// values, a cancelled change, a script's value change, data-focused, an input event that brings no
+// new text, a null aria-describedby, and its id.
 
 import { type ComponentProps, createRawSnippet } from "svelte";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
@@ -250,6 +250,14 @@ describe("Field.Control", () => {
 			expect(onValueChange).toHaveBeenCalledTimes(1);
 			expect(onValueChange.mock.calls[0]![0]).toBe("abcd");
 		});
+	});
+
+	it("is described by the field's messages alone when its aria-describedby is null", async () => {
+		const screen = await render(FieldDemo, { control: { "aria-describedby": null } });
+
+		await expect
+			.element(screen.getByRole("textbox"))
+			.toHaveAttribute("aria-describedby", screen.getByTestId("description").element().id);
 	});
 
 	describe("prop: id", () => {

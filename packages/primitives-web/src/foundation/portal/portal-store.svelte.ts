@@ -7,7 +7,7 @@ export interface PortalFocusManagerView {
 	readonly modal: boolean;
 	readonly open: boolean;
 	readonly anchorElement: Element | null;
-	readonly onOpenChange: (open: boolean, event: Event) => void;
+	readonly onOpenChange: (open: boolean, event: FocusEvent) => void;
 }
 
 /**

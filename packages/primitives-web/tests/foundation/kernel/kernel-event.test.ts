@@ -1,10 +1,12 @@
-// How the web reads its native events for core: their interaction type, their pointer type, and
-// whether a pointerdown comes from a screen reader rather than a real pointer.
-import { describe, expect, it, vi } from "vitest";
+// How the web reads its native events for core: their interaction type, their pointer type, which
+// kind of event they are (an iframe's too), and whether a pointerdown comes from a screen reader.
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import {
 	getInteractionEventType,
 	getPointerType,
+	isMouseEvent,
+	isPointerEvent,
 	isVirtualPointerEvent,
 	userAgent,
 } from "#lib/foundation/kernel/index.js";
@@ -69,6 +71,37 @@ describe("getPointerType", () => {
 
 	it("maps an event without a pointer type (a MouseEvent click) to the unknown type", () => {
 		expect(getPointerType(new MouseEvent("click"))).toBe("");
+	});
+});
+
+describe("isPointerEvent and isMouseEvent", () => {
+	/** A window of its own: an iframe's events fail `instanceof` against this window's classes. */
+	function otherWindow() {
+		const frame = document.createElement("iframe");
+		document.body.append(frame);
+		onTestFinished(() => frame.remove());
+		return frame.contentWindow as Window & typeof globalThis;
+	}
+
+	it("tells pointer, mouse and other events apart by their fields, an iframe's too", () => {
+		const other = otherWindow();
+		for (const view of [window, other]) {
+			const pointer = new view.PointerEvent("pointerdown", { pointerType: "pen" });
+			const mouse = new view.MouseEvent("mousedown");
+			const plain = new view.Event("click");
+			expect([isPointerEvent(pointer), isMouseEvent(pointer)]).toEqual([true, true]);
+			expect([isPointerEvent(mouse), isMouseEvent(mouse)]).toEqual([false, true]);
+			expect([isPointerEvent(plain), isMouseEvent(plain)]).toEqual([false, false]);
+		}
+		expect(new other.PointerEvent("pointerdown") instanceof PointerEvent).toBe(false);
+	});
+
+	it("reads an iframe's pointer type, and a plain event's as unknown", () => {
+		const other = otherWindow();
+		expect(getPointerType(new other.PointerEvent("pointerdown", { pointerType: "pen" }))).toBe(
+			"pen",
+		);
+		expect(getPointerType(new Event("pointerdown"))).toBe("");
 	});
 });
 

@@ -22,8 +22,9 @@ export function getNodeName(node: Node | Window): string {
 	return isNode(node) ? (node.nodeName || "").toLowerCase() : "#document";
 }
 
-function isNode(value: unknown): value is Node {
-	return typeof Node !== "undefined" && value instanceof Node;
+/** Whether `value` is a node, of any window: by its `nodeType`, which a window lacks. */
+export function isNode(value: unknown): value is Node {
+	return typeof value === "object" && value !== null && "nodeType" in value;
 }
 
 /** Whether `value` is an element node. */

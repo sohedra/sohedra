@@ -109,6 +109,23 @@ describe("Popover.Trigger with openOnHover", () => {
 		});
 	});
 
+	it("stays open for a mouseleave whose related target is the window", async () => {
+		await render(PopoverDemo, {
+			triggerProps: { openOnHover: true },
+			popupProps: { "data-testid": "popup" },
+		});
+		const trigger = page.getByRole("button", { name: "Toggle" });
+		await userEvent.click(trigger);
+		await settle();
+		expect(popup()).not.toBe(null);
+
+		// Only a script names the window as where the pointer went.
+		dispatch(trigger, "mouseleave", { relatedTarget: window });
+		await rest(0);
+
+		expect(popup()).not.toBe(null);
+	});
+
 	describe("impatient clicks", () => {
 		it("closes the popover if the user clicks patiently", async () => {
 			await render(PopoverDemo, { triggerProps: { delay: 0, openOnHover: true } });

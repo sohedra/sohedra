@@ -30,7 +30,7 @@ export function getInteractionEventType(event: Event): InteractionEventType | un
  * browser can't tell.
  */
 export function getPointerType(event: Event): PointerType {
-	const type = (event as PointerEvent).pointerType;
+	const type = isPointerEvent(event) ? event.pointerType : undefined;
 	return type === "mouse" || type === "pen" || type === "touch" ? type : "";
 }
 
@@ -40,18 +40,32 @@ export function stopEvent(event: Event): void {
 	event.stopPropagation();
 }
 
+/**
+ * Whether `event` is a pointer event. Read from its fields, since `instanceof` fails for an event
+ * of another window (an iframe's).
+ */
+export function isPointerEvent(event: Event): event is PointerEvent {
+	return "pointerType" in event;
+}
+
+/** Whether `event` is a mouse event, a pointer event among them. Read from its fields, as above. */
+export function isMouseEvent(event: Event): event is MouseEvent {
+	return "button" in event && "buttons" in event;
+}
+
 /** A click made without a pointer: keyboard, assistive technology or `element.click()`. */
-export function isVirtualClick(event: MouseEvent | PointerEvent): boolean {
-	if ((event as PointerEvent).pointerType === "" && event.isTrusted) {
+export function isVirtualClick(event: MouseEvent): boolean {
+	const pointerType = isPointerEvent(event) ? event.pointerType : undefined;
+	if (pointerType === "" && event.isTrusted) {
 		return true;
 	}
 	// A screen reader's click on Android carries a pointer type, so there a virtual click is a
 	// `click` with the primary button down.
 	// @workaround android-virtual-click-pointer-type kind=browser-bug delete-when="Android sends a screen reader's click without a pointer type"
-	if (userAgent.os.android && (event as PointerEvent).pointerType) {
+	if (userAgent.os.android && pointerType) {
 		return event.type === "click" && event.buttons === 1;
 	}
-	return event.detail === 0 && !(event as PointerEvent).pointerType;
+	return event.detail === 0 && !pointerType;
 }
 
 /** A pointer event a screen reader synthesized. */

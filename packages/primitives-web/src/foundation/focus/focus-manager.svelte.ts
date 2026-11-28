@@ -15,15 +15,20 @@ import {
 	closest,
 	contains,
 	createChangeEventDetails,
+	elementOf,
 	enqueueFocus,
 	type FocusableElement,
 	getNextTabbable,
 	getNodeName,
+	getPointerType,
 	getPreviousTabbable,
 	getTarget,
+	getTargetElement,
 	isElementVisible,
 	isHTMLElement,
+	isMouseEvent,
 	isOutsideEvent,
+	isPointerEvent,
 	isTabbable,
 	isTypeableCombobox,
 	isVirtualClick,
@@ -66,25 +71,23 @@ function getFirstTabbableElement(container: Element | null): Element | null {
 
 /** The kind of input behind the event that closed the popup. */
 function getEventType(event: Event, lastInteractionType?: InteractionType): InteractionType {
-	const win = ownerWindow(getTarget(event) as Node | null);
+	const win = ownerWindow(elementOf(getTarget(event)));
 	if (event instanceof win.KeyboardEvent) {
 		return "keyboard";
 	}
 	if (event instanceof win.FocusEvent) {
 		return lastInteractionType || "keyboard";
 	}
-	if ("pointerType" in event) {
-		const pointerType = (event as PointerEvent).pointerType as InteractionType;
+	if (isPointerEvent(event)) {
 		return (
-			pointerType ||
-			(isVirtualClick(event as PointerEvent) ? "keyboard" : lastInteractionType || "mouse")
+			getPointerType(event) || (isVirtualClick(event) ? "keyboard" : lastInteractionType || "mouse")
 		);
 	}
 	if ("touches" in event) {
 		return "touch";
 	}
-	if (event instanceof win.MouseEvent) {
-		return lastInteractionType || ((event as MouseEvent).detail === 0 ? "keyboard" : "mouse");
+	if (isMouseEvent(event)) {
+		return lastInteractionType || (event.detail === 0 ? "keyboard" : "mouse");
 	}
 	return "";
 }
@@ -239,7 +242,7 @@ export function useFocusManager(
 	// Whether focus moving to `relatedTarget` left the popup's tree: its trigger, popup, portal,
 	// inside elements, other triggers, its guards, or a nested or parent popup.
 	function movedToUnrelatedNode(
-		relatedTarget: HTMLElement | null,
+		relatedTarget: Element | null,
 		positioner: HTMLElement | null,
 		anchor: Element | null,
 	) {
@@ -256,7 +259,7 @@ export function useFocusManager(
 				portal?.guardAfterOutside,
 				previousFocusable(),
 				nextFocusable(),
-			].includes(relatedTarget);
+			].some((guard) => guard === relatedTarget);
 		return !(
 			contains(anchor, relatedTarget) ||
 			contains(positioner, relatedTarget) ||
@@ -351,14 +354,14 @@ export function useFocusManager(
 				pointerDownOutside = false;
 			};
 			const onPointerDown = (event: PointerEvent) => {
-				const target = getTarget(event) as Element | null;
+				const target = getTargetElement(event);
 				const pointerTargetInside =
 					contains(positioner, target) ||
 					contains(anchor, target) ||
 					contains(portal?.portalNode, target) ||
 					insideElements().some((element) => element === target || contains(element, target));
 				pointerDownOutside = !pointerTargetInside;
-				lastInteractionType = (event.pointerType as InteractionType) || "keyboard";
+				lastInteractionType = getPointerType(event) || "keyboard";
 				if (closest(target, `[${CLICK_TRIGGER_IDENTIFIER}]`)) {
 					markPointerDown();
 				}
@@ -395,7 +398,7 @@ export function useFocusManager(
 			const doc = ownerDocument(focusElement);
 
 			const handleFocusIn = (event: FocusEvent) => {
-				const target = getTarget(event) as Element | null;
+				const target = getTargetElement(event);
 				if (isTabbable(target)) {
 					lastFocusedTabbable = target as FocusableElement;
 				}
@@ -428,9 +431,9 @@ export function useFocusManager(
 				}
 			};
 			const handleFocusOutside = (event: FocusEvent) => {
-				const relatedTarget = event.relatedTarget as HTMLElement | null;
+				const relatedTarget = elementOf(event.relatedTarget);
 				const currentTarget = event.currentTarget;
-				const target = getTarget(event) as HTMLElement | null;
+				const target = getTargetElement(event);
 				// Focus lost to the body (a backdrop press): remember where it was, for a later dialog.
 				if (isModal && relatedTarget == null && target != null && contains(positioner, target)) {
 					addPreviouslyFocusedElement(target);
@@ -586,7 +589,7 @@ export function useFocusManager(
 					// A screen reader re-syncs focus right after a synthesized press: focus synchronously.
 					const openEvent = popup.openEvent;
 					const openedByVirtualPress =
-						openEvent?.type === "mousedown" && isVirtualClick(openEvent as MouseEvent);
+						openEvent?.type === "mousedown" && isMouseEvent(openEvent) && isVirtualClick(openEvent);
 					const focusInitial = (target: FocusableElement, sync: boolean) => {
 						enqueueFocus(target, {
 							sync,
@@ -677,8 +680,8 @@ export function useFocusManager(
 					if (details.nested) {
 						preventReturnFocus = false;
 					} else if (
-						isVirtualClick(details.event as MouseEvent) ||
-						isVirtualPointerEvent(details.event as PointerEvent)
+						(isMouseEvent(details.event) && isVirtualClick(details.event)) ||
+						(isPointerEvent(details.event) && isVirtualPointerEvent(details.event))
 					) {
 						preventReturnFocus = false;
 					} else {
@@ -809,7 +812,7 @@ export function useFocusManager(
 				modal,
 				open: popup.open,
 				anchorElement: popup.anchorElement,
-				onOpenChange: (open, event) => setOpen(open, event as FocusEvent),
+				onOpenChange: setOpen,
 			});
 			return () => {
 				portal.setFocusManagerState(null);

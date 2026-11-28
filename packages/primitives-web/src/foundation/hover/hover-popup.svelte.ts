@@ -6,7 +6,7 @@ import { on } from "svelte/events";
 import {
 	closest,
 	contains,
-	getTarget,
+	getTargetElement,
 	isElement,
 	TYPEABLE_SELECTOR,
 	type WebTypes,
@@ -42,7 +42,7 @@ export function useHoverPopup(popup: PopupView<WebTypes>, options: () => HoverPo
 		const tree = popup.tree;
 
 		function onInteractInside(event: PointerEvent) {
-			const target = getTarget(event) as Element | null;
+			const target = getTargetElement(event);
 			const interactive = isInteractiveElement(target);
 			hover.pressInside(interactive, interactive && closest(target, "[aria-haspopup]") != null);
 		}

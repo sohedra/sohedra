@@ -7,6 +7,7 @@ import {
 	getInteractionEventType,
 	getPointerType,
 	getTarget,
+	isMouseEvent,
 	isVirtualClick,
 	ownerDocument,
 	userAgent,
@@ -67,7 +68,7 @@ export function useDismissRoot(popup: PopupView<WebTypes>): void {
 				return isEventWithinOwnElements(popup, event);
 			},
 			get pressBacked() {
-				return (event as MouseEvent).detail !== 0 && !isVirtualClick(event as MouseEvent);
+				return isMouseEvent(event) && event.detail !== 0 && !isVirtualClick(event);
 			},
 			get spared() {
 				return isSparedPressTarget(popup, event);
@@ -93,10 +94,7 @@ export function useDismissRoot(popup: PopupView<WebTypes>): void {
 		}
 		addTargetListenerOnce(event, (targetEvent) => {
 			if (targetEvent.type === "pointerdown") {
-				dismiss.pointerPress(
-					toPress(targetEvent),
-					(targetEvent as PointerEvent).pointerType === "touch",
-				);
+				dismiss.pointerPress(toPress(targetEvent), getPointerType(targetEvent) === "touch");
 			} else {
 				dismiss.press(toPress(targetEvent));
 			}

@@ -11,7 +11,9 @@ import {
 	contains,
 	getInteractionEventType,
 	getPointerType,
+	elementOf,
 	getTarget,
+	getTargetElement,
 	isElement,
 	ownerDocument,
 	type WebTypes,
@@ -107,7 +109,7 @@ function trackSafePolygon(
 			session.move(null);
 			return;
 		}
-		const target = getTarget(event) as Element | null;
+		const target = getTargetElement(event);
 		const isLeave = event.type === "mouseleave";
 		session.move({
 			clientX: event.clientX,
@@ -182,7 +184,7 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 				const session = hover.leave(event, {
 					trigger: ownTrigger,
 					intoEnabledTrigger: isInsideEnabledTrigger(event.relatedTarget, view.triggers),
-					intoPopup: contains(view.positionerElement, event.relatedTarget as Element | null),
+					intoPopup: contains(view.positionerElement, elementOf(event.relatedTarget)),
 					clientX: event.clientX,
 					clientY: event.clientY,
 				});

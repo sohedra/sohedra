@@ -21,7 +21,7 @@
 	import {
 		closest,
 		getElementByIdFrom,
-		getTarget,
+		getTargetElement,
 		isHTMLElement,
 		Part,
 		useClaimedId,
@@ -51,7 +51,7 @@
 	// Leaves clicks on nested form controls alone and keeps a double click from selecting text. A
 	// non-native label focuses its control itself, with a visible focus ring, as a native one does.
 	const onlabelpress: MouseEventHandler<HTMLLabelElement> = (event) => {
-		if (closest(getTarget(event) as Node | null, "button,input,select,textarea")) {
+		if (closest(getTargetElement(event), "button,input,select,textarea")) {
 			return;
 		}
 		if (!event.defaultPrevented && event.detail > 1) {

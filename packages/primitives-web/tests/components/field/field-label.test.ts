@@ -1,6 +1,6 @@
-// Field.Label: its id, its `for` and which control it follows as controls change, a non-native label's
-// click, the disabled state from Field.Item, its development errors, and label activation in shadow
-// roots, detached roots and nested buttons.
+// Field.Label: its id, its `for` and which control it follows as controls change, a non-native
+// label's click, the disabled state from Field.Item, its development errors, and label activation
+// in shadow roots, detached roots and nested buttons.
 
 import { type Component, flushSync, mount, unmount } from "svelte";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
@@ -66,6 +66,21 @@ describe("Field.Label", () => {
 		await expect.element(label).not.toHaveAttribute("for");
 
 		await userEvent.click(label);
+		await expect.element(screen.getByTestId("control")).toHaveFocus();
+	});
+
+	it("focuses the control for a click on its text node", async () => {
+		const screen = await render(FieldLabelControls, {
+			label: { nativeLabel: false },
+			renderAs: "div",
+		});
+		const text = [...screen.getByTestId("label").element().childNodes].find(
+			(node) => node.nodeType === Node.TEXT_NODE,
+		);
+
+		// Only a script makes a text node an event's target.
+		text!.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+
 		await expect.element(screen.getByTestId("control")).toHaveFocus();
 	});
 

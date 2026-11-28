@@ -1,5 +1,5 @@
-// How Popover closes: Escape and a press outside, an outside press that a virtual click makes
-// after a touch session, and popovers stacked without nesting: the one opened last answers an
+// How Popover closes: Escape and a press outside, presses no real input makes (after a touch, on
+// the document, on text, a plain event), and stacked popovers: the one opened last answers an
 // Escape that reaches the page, and a press inside it is its own.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -75,6 +75,47 @@ describe("Popover dismissal", () => {
 		// session's touch type, and no real input here makes one.
 		dispatch(page.getByRole("button", { name: "Outside" }), "click", { detail: 0 });
 		await expect.poll(() => page.getByRole("dialog").query()).toBe(null);
+	});
+});
+
+describe("Popover dismissal by events no real input sends", () => {
+	it("closes for a click on the document itself, as an outside press", async () => {
+		await render(PopoverDemo, { open: true });
+		await expect.element(page.getByRole("dialog")).toBeInTheDocument();
+
+		// A script, or Firefox on Windows, targets the document itself.
+		dispatch(document, "pointerdown", { pointerType: "mouse", button: 0 });
+		dispatch(document, "mousedown", { button: 0 });
+		dispatch(document, "click", { detail: 1 });
+
+		await expect.poll(() => page.getByRole("dialog").query()).toBe(null);
+	});
+
+	it("closes for an outside click with no mouse fields, as a click no press began", async () => {
+		await render(PopoverDemo, { open: true, outsideButton: "Outside" });
+		await expect.element(page.getByRole("dialog")).toBeInTheDocument();
+
+		// A plain `Event` is the only click that carries no `detail`, `button` or pointer type.
+		page
+			.getByRole("button", { name: "Outside" })
+			.element()
+			.dispatchEvent(new Event("click", { bubbles: true }));
+
+		await expect.poll(() => page.getByRole("dialog").query()).toBe(null);
+	});
+
+	it("stays open for a press on a text node inside the popup", async () => {
+		await render(PopoverDemo, { open: true, content: "Content" });
+		const popup = page.getByRole("dialog");
+		await expect.element(popup).toBeInTheDocument();
+		const text = [...popup.element().childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
+
+		// Only a script makes a text node an event's target.
+		dispatch(text!, "pointerdown", { pointerType: "mouse", button: 0 });
+		dispatch(text!, "mousedown", { button: 0 });
+		dispatch(text!, "click", { detail: 1 });
+
+		await expect.element(popup).toBeInTheDocument();
 	});
 });
 

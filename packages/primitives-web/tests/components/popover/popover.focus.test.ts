@@ -1,11 +1,12 @@
-// Popover's focus: Tab out of the popup, untabbable content after an outside press, and where
-// focus returns when the popup closes.
+// Popover's focus: Tab out of the popup, untabbable content after an outside press, where focus
+// returns when the popup closes, and a focusout to the window.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import type { PopoverRootChangeEventDetails } from "#lib/components/popover/popover-types.js";
 
+import { dispatch } from "../../kit/kit-events.js";
 import { nextFrame } from "../../kit/kit-frames.js";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
 import PopoverDisappearingTrigger from "./fixtures/popover-disappearing-trigger.svelte";
@@ -110,5 +111,18 @@ describe("Popover focus", () => {
 			await expect.poll(() => page.getByTestId("content").query()).toBe(null);
 			await expect.element(fallback).toHaveFocus();
 		});
+	});
+
+	it("stays open for a focusout whose related target is the window", async () => {
+		await render(PopoverDemo, { close: "Close" });
+		await userEvent.click(page.getByRole("button", { name: "Toggle" }));
+		const close = page.getByRole("button", { name: "Close" });
+		await expect.element(close).toHaveFocus();
+
+		// Only a script names the window as where focus went.
+		dispatch(close, "focusout", { relatedTarget: window });
+		await twoFrames();
+
+		await expect.element(page.getByRole("dialog")).toBeInTheDocument();
 	});
 });

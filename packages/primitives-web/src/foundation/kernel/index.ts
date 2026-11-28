@@ -24,6 +24,8 @@ export {
 	fallbackEvent,
 	getInteractionEventType,
 	getPointerType,
+	isMouseEvent,
+	isPointerEvent,
 	isVirtualClick,
 	isVirtualPointerEvent,
 	makeEventPreventable,
@@ -46,8 +48,10 @@ export {
 	activeElement,
 	closest,
 	contains,
+	elementOf,
 	getElementByIdFrom,
 	getTarget,
+	getTargetElement,
 } from "./kernel-shadow-dom.js";
 export { ssrSafeProps } from "./kernel-ssr-safe-props.js";
 export { getStateAttributesProps, type StateAttributesMapping } from "./kernel-state-attributes.js";

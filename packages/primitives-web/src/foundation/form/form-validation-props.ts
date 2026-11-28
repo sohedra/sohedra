@@ -13,9 +13,10 @@ export function fieldValidationProps(
 	control: { readonly disabled: boolean },
 ): (props: Props) => Props {
 	return (props) => {
+		const own = props["aria-describedby"];
 		const next: Props = {
 			...props,
-			"aria-describedby": labelable.describedBy(props["aria-describedby"] as string | undefined),
+			"aria-describedby": labelable.describedBy(typeof own === "string" ? own : undefined),
 		};
 		if (field.state.valid === false && !field.state.disabled && !control.disabled) {
 			next["aria-invalid"] = true;

@@ -1,4 +1,4 @@
-import { isElement, isShadowRoot } from "./kernel-dom.js";
+import { isElement, isNode, isShadowRoot } from "./kernel-dom.js";
 
 /**
  * Finds the closest matching element in the composed tree, crossing slots and shadow roots.
@@ -50,6 +50,22 @@ export function contains(parent?: Element | null, child?: Element | null): boole
 /** The event's innermost target, across shadow roots (`target` once dispatch is over). */
 export function getTarget(event: Event): EventTarget | null {
 	return event.composedPath()[0] ?? event.target;
+}
+
+/**
+ * The element `target` is or sits in: the target, or a text node's parent element. `null` for a
+ * document, a window or no target, which `contains`, `closest` and `matches` must not get.
+ */
+export function elementOf(target: EventTarget | null): Element | null {
+	if (isElement(target)) {
+		return target;
+	}
+	return isNode(target) ? target.parentElement : null;
+}
+
+/** The element the event's innermost target is or sits in (see {@link elementOf}). */
+export function getTargetElement(event: Event): Element | null {
+	return elementOf(getTarget(event));
 }
 
 /** Looks `id` up from `from`'s shadow root outwards, then in its document. */

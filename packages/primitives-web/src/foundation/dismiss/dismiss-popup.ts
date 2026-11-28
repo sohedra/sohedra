@@ -1,7 +1,13 @@
 import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import type { Attachment } from "svelte/attachments";
 
-import { attachmentProps, contains, getTarget, type WebTypes } from "../kernel/index.js";
+import {
+	attachmentProps,
+	contains,
+	getTargetElement,
+	isMouseEvent,
+	type WebTypes,
+} from "../kernel/index.js";
 import { closeOnEscape } from "./dismiss-escape.js";
 import { PRESS_EVENTS } from "./dismiss-inside-marker.js";
 import type { DismissPopup } from "./dismiss-types.js";
@@ -27,10 +33,12 @@ export function useDismissPopup(popup: PopupView<WebTypes>): DismissPopup {
 		const onPress = (event: Event) => {
 			dismiss.markInside();
 			// Only presses that start in the popup's own subtree count (not nested portals).
-			dismiss.pressStart(
-				(event as PointerEvent).button,
-				contains(popup.positionerElement, getTarget(event) as Element | null),
-			);
+			if (isMouseEvent(event)) {
+				dismiss.pressStart(
+					event.button,
+					contains(popup.positionerElement, getTargetElement(event)),
+				);
+			}
 		};
 		const listenerOf = (type: string) =>
 			type === "mousedown" || type === "pointerdown" ? onPress : mark;
