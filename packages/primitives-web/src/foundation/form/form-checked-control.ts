@@ -6,7 +6,6 @@ import type {
 	LabelableView,
 } from "@sohedra/primitives-core/foundation/form";
 import { type Bound, REASONS } from "@sohedra/primitives-core/foundation/kernel";
-import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 import type { FocusEventHandler, HTMLInputAttributes, MouseEventHandler } from "svelte/elements";
 import { on } from "svelte/events";
@@ -161,6 +160,9 @@ export function useCheckedControl(
 			return {
 				...validation({}),
 				type,
+				// Given with `checked`, so hydration keeps the server's `checked` attribute as the
+				// default a native form reset restores. Before `checked`, which it would otherwise move.
+				defaultChecked: store.defaultChecked,
 				checked: store.checked,
 				disabled: store.disabled,
 				form,
@@ -200,13 +202,6 @@ function attachCheckedInput(
 	getFocusTarget: () => HTMLElement | null,
 ): Attachment<HTMLInputElement> {
 	return (input) => {
-		// Keeps the native default in step, so the browser's own reset restores it synchronously
-		// and FormData is right as soon as `form.reset()` returns.
-		$effect(() => {
-			input.defaultChecked = store.defaultChecked;
-			input.checked = untrack(() => store.checked);
-		});
-
 		// Whether the browser is firing `input` then `change` for a click the store already took.
 		let activating = false;
 

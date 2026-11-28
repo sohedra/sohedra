@@ -4,7 +4,7 @@ export {
 	type CheckedControlOptions,
 	type CheckedControlView,
 	useCheckedControl,
-} from "./form-checked-control.svelte.js";
+} from "./form-checked-control.js";
 export {
 	FieldItemContext,
 	FieldRootContext,

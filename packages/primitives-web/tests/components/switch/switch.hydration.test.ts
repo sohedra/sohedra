@@ -1,8 +1,8 @@
 // Switch's server HTML and its hydration: what the server renders for each part, the accessibility
-// tree before and after hydration, and hydration without a mismatch.
+// tree before and after hydration, hydration without a mismatch, and the hidden input's default.
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import {
 	hydrateOnPage,
@@ -10,9 +10,11 @@ import {
 	serverHtmlOnPage,
 	ssrHydration,
 } from "../../kit/kit-server.js";
+import SwitchInForm from "./fixtures/switch-in-form.svelte";
 import SwitchPage from "./fixtures/switch-page.svelte";
 
 const PAGE = new URL("./fixtures/switch-page.svelte", import.meta.url);
+const IN_FORM = new URL("./fixtures/switch-in-form.svelte", import.meta.url);
 
 /**
  * The page's server HTML on the page, not hydrated. Its first switch's parts are found by place,
@@ -168,5 +170,19 @@ describe("Switch hydration", () => {
 		expect(after.map((element) => element.id)).toEqual(
 			expect.arrayContaining(before.map((element) => element.id).filter(Boolean)),
 		);
+	});
+
+	it("keeps defaultChecked on the hidden input, so a reset form's data holds it at once", async () => {
+		const props = { name: "test-switch", defaultChecked: true };
+		const container = serverHtmlOnPage(await renderOnServer(IN_FORM, props));
+		hydrateOnPage(container, SwitchInForm, props);
+		const form = container.querySelector("form")!;
+		const root = page.elementLocator(container.querySelector('[role="switch"]')!);
+
+		await userEvent.click(root);
+		await expect.element(root).toHaveAttribute("aria-checked", "false");
+		form.reset();
+
+		expect(new FormData(form).get("test-switch")).toBe("on");
 	});
 });
