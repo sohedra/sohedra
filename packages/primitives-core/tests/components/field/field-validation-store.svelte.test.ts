@@ -1,28 +1,29 @@
 // FieldValidationStore: native constraints and the user's validator, sync and async, revalidation
 // while the user fixes a field, debounce on the fake clock, and stale results dropped.
-import { describe, expect, it, vi, type Mock } from "vitest";
+
+import { describe, expect, it, type Mock, vi } from "vitest";
 
 import {
 	type FieldValidateResult,
 	FieldValidationStore,
-	type FieldValidationView as ValidationHost,
+	type FieldValidationView,
 } from "../../../src/components/field/index.js";
 import {
 	DEFAULT_VALIDITY_STATE,
 	type FieldValidityData,
-	type FieldValidityFlags as FieldValidityState,
+	type FieldValidityFlags,
 	type FormValidationMode,
 	type NativeValidity,
 	type ValidityFlag,
 	type ValiditySource,
 } from "../../../src/foundation/form/index.js";
-import { createFakePlatform, type FakeScheduler } from "../../kit/kit-fake-platform.js";
+import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 
 type Flags = Partial<Record<ValidityFlag, boolean>>;
 
 /**
- * A native input as the dom layer would read it: constraint flags and their message, plus the
- * custom validity the runner installs. `foreign` is a custom error another input set (it survives
+ * A native input as the platform would read it: constraint flags and their message, plus the
+ * custom validity the store installs. `foreign` is a custom error another input set (it survives
  * `clearCustomError`).
  */
 class FakeSource implements ValiditySource {
@@ -40,7 +41,7 @@ class FakeSource implements ValiditySource {
 		}
 		const customMessage = this.custom || this.foreign;
 		const state = { ...DEFAULT_VALIDITY_STATE, ...this.flags } as Record<
-			keyof FieldValidityState,
+			keyof FieldValidityFlags,
 			boolean
 		>;
 		state.customError = customMessage !== "";
@@ -71,7 +72,8 @@ class FakeSource implements ValiditySource {
 
 type Validate = (value: unknown) => FieldValidateResult | Promise<FieldValidateResult>;
 
-interface FakeHost extends ValidationHost {
+/** A field as the store sees it, with what the test changes. */
+interface FakeField extends FieldValidationView {
 	valid: boolean | null;
 	validationMode: FormValidationMode;
 	validationDebounceTime: number;
@@ -83,9 +85,13 @@ interface FakeHost extends ValidationHost {
 	publish: Mock<(data: FieldValidityData) => void>;
 }
 
-/** A field as the runner sees it: `publish` writes back, and `valid` follows the published state. */
-function createHost(source: ValiditySource): FakeHost {
-	const host: FakeHost = {
+/**
+ * The store over a field whose `publish` writes back (so `valid` follows the published state), on
+ * a fake scheduler for the debounce.
+ */
+function setup() {
+	const source = new FakeSource();
+	const host: FakeField = {
 		valid: null as boolean | null,
 		validationMode: "onSubmit" as FormValidationMode,
 		validationDebounceTime: 0,
@@ -108,18 +114,9 @@ function createHost(source: ValiditySource): FakeHost {
 			host.valid = data.state.valid;
 		}),
 	};
-	return host;
-}
-
-// The debounce runs on the fake platform's clock, which the tests step.
-let scheduler: FakeScheduler;
-
-function setup() {
-	const source = new FakeSource();
-	const host = createHost(source);
-	scheduler = createFakePlatform().scheduler;
+	const { scheduler } = createFakePlatform();
 	const runner = new FieldValidationStore({ field: host, scheduler });
-	return { source, host, runner };
+	return { source, host, runner, scheduler };
 }
 
 /** A promise whose settlement the test controls. */
@@ -133,447 +130,446 @@ function deferred<T>() {
 	return { promise, resolve, reject };
 }
 
-async function flushMicrotasks() {
-	for (let i = 0; i < 10; i += 1) {
-		await Promise.resolve();
-	}
-}
+const lastPublished = (host: FakeField) => host.publish.mock.lastCall?.[0] as FieldValidityData;
 
-const lastPublished = (host: FakeHost) => host.publish.mock.lastCall?.[0] as FieldValidityData;
-
-describe("ValidationRunner: synchronous commit", () => {
-	it("publishes native errors without calling validate outside onChange validation", async () => {
-		const { source, host, runner } = setup();
-		source.native({ typeMismatch: true }, "Enter an email");
-		await runner.commit("x");
-		expect(host.runValidate).not.toHaveBeenCalled();
-		expect(host.publish).toHaveBeenCalledOnce();
-		const data = lastPublished(host);
-		expect(data.state.valid).toBe(false);
-		expect(data.state.typeMismatch).toBe(true);
-		expect(data.error).toBe("Enter an email");
-		expect(data.errors).toEqual(["Enter an email"]);
-		expect(data.value).toBe("x");
-		// The baseline belongs to the field and is carried through.
-		expect(data.initialValue).toBe("init");
-	});
-
-	it("runs validate once native constraints pass, and installs its message", async () => {
-		const { source, host, runner } = setup();
-		host.runValidate.mockReturnValue("Too short");
-		await runner.commit("ab");
-		expect(host.runValidate).toHaveBeenCalledWith("ab");
-		const data = lastPublished(host);
-		expect(data.state.valid).toBe(false);
-		expect(data.state.customError).toBe(true);
-		expect(data.errors).toEqual(["Too short"]);
-		expect(source.setCustomError).toHaveBeenCalledWith("Too short");
-	});
-
-	it("joins an array of messages, dropping empty entries", async () => {
-		const { source, host, runner } = setup();
-		host.runValidate.mockReturnValue(["a", "", "b"]);
-		await runner.commit("v");
-		expect(lastPublished(host).errors).toEqual(["a", "b"]);
-		expect(lastPublished(host).error).toBe("a");
-		expect(source.setCustomError).toHaveBeenCalledWith("a\nb");
-	});
-
-	it("treats an empty result as valid", async () => {
-		const { host, runner } = setup();
-		host.runValidate.mockReturnValue(["", ""]);
-		await runner.commit("v");
-		expect(lastPublished(host).state.valid).toBe(true);
-		expect(lastPublished(host).errors).toEqual([]);
-	});
-
-	it("runs validate during onChange validation even with native errors", async () => {
-		const { source, host, runner } = setup();
-		host.validateOnChange = true;
-		source.native({ typeMismatch: true }, "Enter an email");
-		await runner.commit("x");
-		expect(host.runValidate).toHaveBeenCalledWith("x");
-		// validate passed: the native error is still reported.
-		const data = lastPublished(host);
-		expect(data.state.valid).toBe(false);
-		expect(data.errors).toEqual(["Enter an email"]);
-	});
-
-	it("suppresses valueMissing until the field is marked dirty", async () => {
-		const { source, host, runner } = setup();
-		source.native({ valueMissing: true }, "Fill this in");
-		await runner.commit("");
-		let data = lastPublished(host);
-		expect(data.state.valid).toBe(true);
-		expect(data.state.valueMissing).toBe(false);
-		expect(data.errors).toEqual([]);
-		expect(data.error).toBe("");
-
-		host.markedDirty = true;
-		await runner.commit("");
-		data = lastPublished(host);
-		expect(data.state.valid).toBe(false);
-		expect(data.state.valueMissing).toBe(true);
-		expect(data.errors).toEqual(["Fill this in"]);
-	});
-
-	it("does not suppress valueMissing alongside another native error", async () => {
-		const { source, host, runner } = setup();
-		source.native({ valueMissing: true, tooShort: true }, "Too short");
-		await runner.commit("");
-		expect(lastPublished(host).state.valid).toBe(false);
-		expect(lastPublished(host).state.valueMissing).toBe(true);
-	});
-
-	it("validates the logical value when the field has no input", async () => {
-		const { source, host, runner } = setup();
-		source.present = false;
-		host.runValidate.mockReturnValue("Pick one");
-		await runner.commit(["a"]);
-		expect(host.runValidate).toHaveBeenCalledWith(["a"]);
-		expect(lastPublished(host).state).toMatchObject({ valid: false, customError: true });
-		// No input to carry the message.
-		expect(source.setCustomError).not.toHaveBeenCalled();
-	});
-
-	it("keeps a barred control's custom error in field state only", async () => {
-		const { source, host, runner } = setup();
-		source.willValidate = false;
-		source.native({ valueMissing: true }, "");
-		host.runValidate.mockReturnValue("Nope");
-		await runner.commit("v");
-		expect(lastPublished(host).state).toEqual({
-			...DEFAULT_VALIDITY_STATE,
-			valid: false,
-			customError: true,
+describe("FieldValidationStore", () => {
+	describe("commit", () => {
+		it("publishes native errors without calling validate outside onChange validation", async () => {
+			const { source, host, runner } = setup();
+			source.native({ typeMismatch: true }, "Enter an email");
+			await runner.commit("x");
+			expect(host.runValidate).not.toHaveBeenCalled();
+			expect(host.publish).toHaveBeenCalledOnce();
+			const data = lastPublished(host);
+			expect(data.state.valid).toBe(false);
+			expect(data.state.typeMismatch).toBe(true);
+			expect(data.error).toBe("Enter an email");
+			expect(data.errors).toEqual(["Enter an email"]);
+			expect(data.value).toBe("x");
+			// The baseline belongs to the field and is carried through.
+			expect(data.initialValue).toBe("init");
 		});
-		expect(source.setCustomError).not.toHaveBeenCalled();
+
+		it("runs validate once native constraints pass, and installs its message", async () => {
+			const { source, host, runner } = setup();
+			host.runValidate.mockReturnValue("Too short");
+			await runner.commit("ab");
+			expect(host.runValidate).toHaveBeenCalledWith("ab");
+			const data = lastPublished(host);
+			expect(data.state.valid).toBe(false);
+			expect(data.state.customError).toBe(true);
+			expect(data.errors).toEqual(["Too short"]);
+			expect(source.setCustomError).toHaveBeenCalledWith("Too short");
+		});
+
+		it("joins an array of messages, dropping empty entries", async () => {
+			const { source, host, runner } = setup();
+			host.runValidate.mockReturnValue(["a", "", "b"]);
+			await runner.commit("v");
+			expect(lastPublished(host).errors).toEqual(["a", "b"]);
+			expect(lastPublished(host).error).toBe("a");
+			expect(source.setCustomError).toHaveBeenCalledWith("a\nb");
+		});
+
+		it("treats an empty result as valid", async () => {
+			const { host, runner } = setup();
+			host.runValidate.mockReturnValue(["", ""]);
+			await runner.commit("v");
+			expect(lastPublished(host).state.valid).toBe(true);
+			expect(lastPublished(host).errors).toEqual([]);
+		});
+
+		it("runs validate during onChange validation even with native errors", async () => {
+			const { source, host, runner } = setup();
+			host.validateOnChange = true;
+			source.native({ typeMismatch: true }, "Enter an email");
+			await runner.commit("x");
+			expect(host.runValidate).toHaveBeenCalledWith("x");
+			// validate passed: the native error is still reported.
+			const data = lastPublished(host);
+			expect(data.state.valid).toBe(false);
+			expect(data.errors).toEqual(["Enter an email"]);
+		});
+
+		it("suppresses valueMissing until the field is marked dirty", async () => {
+			const { source, host, runner } = setup();
+			source.native({ valueMissing: true }, "Fill this in");
+			await runner.commit("");
+			let data = lastPublished(host);
+			expect(data.state.valid).toBe(true);
+			expect(data.state.valueMissing).toBe(false);
+			expect(data.errors).toEqual([]);
+			expect(data.error).toBe("");
+
+			host.markedDirty = true;
+			await runner.commit("");
+			data = lastPublished(host);
+			expect(data.state.valid).toBe(false);
+			expect(data.state.valueMissing).toBe(true);
+			expect(data.errors).toEqual(["Fill this in"]);
+		});
+
+		it("does not suppress valueMissing alongside another native error", async () => {
+			const { source, host, runner } = setup();
+			source.native({ valueMissing: true, tooShort: true }, "Too short");
+			await runner.commit("");
+			expect(lastPublished(host).state.valid).toBe(false);
+			expect(lastPublished(host).state.valueMissing).toBe(true);
+		});
+
+		it("validates the logical value when the field has no input", async () => {
+			const { source, host, runner } = setup();
+			source.present = false;
+			host.runValidate.mockReturnValue("Pick one");
+			await runner.commit(["a"]);
+			expect(host.runValidate).toHaveBeenCalledWith(["a"]);
+			expect(lastPublished(host).state).toMatchObject({ valid: false, customError: true });
+			// No input to carry the message.
+			expect(source.setCustomError).not.toHaveBeenCalled();
+		});
+
+		it("keeps a barred control's custom error in field state only", async () => {
+			const { source, host, runner } = setup();
+			source.willValidate = false;
+			source.native({ valueMissing: true }, "");
+			host.runValidate.mockReturnValue("Nope");
+			await runner.commit("v");
+			expect(lastPublished(host).state).toEqual({
+				...DEFAULT_VALIDITY_STATE,
+				valid: false,
+				customError: true,
+			});
+			expect(source.setCustomError).not.toHaveBeenCalled();
+		});
+
+		it("clears its own custom error before reading native validity", async () => {
+			const { source, host, runner } = setup();
+			host.runValidate.mockReturnValue("Bad");
+			await runner.commit("a");
+			expect(source.log).toEqual(["clear", "set:Bad"]);
+
+			host.runValidate.mockReturnValue(null);
+			await runner.commit("b");
+			// The previous message is withdrawn first, so it isn't read back as a native error.
+			expect(source.log).toEqual(["clear", "set:Bad", "clear"]);
+			expect(host.runValidate).toHaveBeenCalledTimes(2);
+			expect(lastPublished(host).state.valid).toBe(true);
+			expect(lastPublished(host).state.customError).toBe(false);
+		});
+
+		it("reports a foreign custom error after validate passes", async () => {
+			const { source, host, runner } = setup();
+			host.validateOnChange = true;
+			source.foreign = "Other input";
+			await runner.commit("v");
+			expect(lastPublished(host).errors).toEqual(["Other input"]);
+		});
 	});
 
-	it("clears its own custom error before reading native validity", async () => {
-		const { source, host, runner } = setup();
-		host.runValidate.mockReturnValue("Bad");
-		await runner.commit("a");
-		expect(source.log).toEqual(["clear", "set:Bad"]);
+	describe("revalidation", () => {
+		it("does nothing unless the field is invalid", async () => {
+			const { source, host, runner } = setup();
+			host.valid = true;
+			await runner.commit("x", true);
+			host.valid = null;
+			await runner.commit("x", true);
+			expect(host.publish).not.toHaveBeenCalled();
+			expect(source.clearCustomError).not.toHaveBeenCalled();
+			expect(host.runValidate).not.toHaveBeenCalled();
+		});
 
-		host.runValidate.mockReturnValue(null);
-		await runner.commit("b");
-		// The previous message is withdrawn first, so it isn't read back as a native error.
-		expect(source.log).toEqual(["clear", "set:Bad", "clear"]);
-		expect(host.runValidate).toHaveBeenCalledTimes(2);
-		expect(lastPublished(host).state.valid).toBe(true);
-		expect(lastPublished(host).state.customError).toBe(false);
+		it("does nothing without an input", async () => {
+			const { source, host, runner } = setup();
+			host.valid = false;
+			source.present = false;
+			await runner.commit("x", true);
+			expect(host.publish).not.toHaveBeenCalled();
+		});
+
+		it("marks the field valid once valueMissing is resolved, without validating", async () => {
+			const { source, host, runner } = setup();
+			host.valid = false;
+			source.custom = "Old custom error";
+			await runner.commit("filled", true);
+			expect(source.clearCustomError).toHaveBeenCalledOnce();
+			expect(host.runValidate).not.toHaveBeenCalled();
+			const data = lastPublished(host);
+			expect(data.state).toEqual({ ...DEFAULT_VALIDITY_STATE, valid: true });
+			expect(data.errors).toEqual([]);
+			expect(data.value).toBe("filled");
+		});
+
+		it("defers other native errors to the next full validation once valueMissing resolves", async () => {
+			const { source, host, runner } = setup();
+			host.valid = false;
+			source.native({ typeMismatch: true }, "Enter an email");
+			await runner.commit("not-an-email", true);
+			expect(lastPublished(host).state.valid).toBe(true);
+			expect(lastPublished(host).errors).toEqual([]);
+		});
+
+		it("reports a foreign custom error left after clearing its own", async () => {
+			const { source, host, runner } = setup();
+			host.valid = false;
+			source.foreign = "Other input";
+			await runner.commit("filled", true);
+			const data = lastPublished(host);
+			expect(data.state).toEqual({ ...DEFAULT_VALIDITY_STATE, valid: false, customError: true });
+			expect(data.errors).toEqual(["Other input"]);
+		});
+
+		it("publishes a still-missing value's native state without validating", async () => {
+			const { source, host, runner } = setup();
+			host.valid = false;
+			host.markedDirty = true;
+			source.native({ valueMissing: true }, "Fill this in");
+			await runner.commit("", true);
+			expect(host.runValidate).not.toHaveBeenCalled();
+			const data = lastPublished(host);
+			expect(data.state.valueMissing).toBe(true);
+			expect(data.errors).toEqual(["Fill this in"]);
+		});
+
+		it("defers when valueMissing comes with another native error", async () => {
+			const { source, host, runner } = setup();
+			host.valid = false;
+			source.native({ valueMissing: true, patternMismatch: true }, "Fill this in");
+			await runner.commit("", true);
+			expect(host.publish).not.toHaveBeenCalled();
+		});
+
+		it("is what a change does outside onChange validation", async () => {
+			const { source, host, runner } = setup();
+			host.validationDebounceTime = 500;
+			host.valid = false;
+			source.native({}, "");
+			runner.change("fixed");
+			// Immediate despite the debounce: only onChange validation is debounced.
+			expect(lastPublished(host).state.valid).toBe(true);
+			expect(host.runValidate).not.toHaveBeenCalled();
+
+			host.publish.mockClear();
+			host.valid = true;
+			runner.change("again");
+			expect(host.publish).not.toHaveBeenCalled();
+		});
 	});
 
-	it("reports a foreign custom error after validate passes", async () => {
-		const { source, host, runner } = setup();
-		host.validateOnChange = true;
-		source.foreign = "Other input";
-		await runner.commit("v");
-		expect(lastPublished(host).errors).toEqual(["Other input"]);
-	});
-});
+	describe("async validate", () => {
+		it("goes neutral while the validator runs, then publishes its result", async () => {
+			const { host, runner } = setup();
+			const pending = deferred<FieldValidateResult>();
+			host.runValidate.mockReturnValue(pending.promise);
+			const done = runner.commit("v");
+			expect(host.publish).toHaveBeenCalledOnce();
+			expect(lastPublished(host).state.valid).toBeNull();
 
-describe("ValidationRunner: revalidation", () => {
-	it("does nothing unless the field is invalid", async () => {
-		const { source, host, runner } = setup();
-		host.valid = true;
-		await runner.commit("x", true);
-		host.valid = null;
-		await runner.commit("x", true);
-		expect(host.publish).not.toHaveBeenCalled();
-		expect(source.clearCustomError).not.toHaveBeenCalled();
-		expect(host.runValidate).not.toHaveBeenCalled();
-	});
+			pending.resolve("Taken");
+			await done;
+			expect(host.publish).toHaveBeenCalledTimes(2);
+			expect(lastPublished(host).state).toMatchObject({ valid: false, customError: true });
+			expect(lastPublished(host).errors).toEqual(["Taken"]);
+		});
 
-	it("does nothing without an input", async () => {
-		const { source, host, runner } = setup();
-		host.valid = false;
-		source.present = false;
-		await runner.commit("x", true);
-		expect(host.publish).not.toHaveBeenCalled();
-	});
+		it("keeps a native failure while the validator runs", async () => {
+			const { source, host, runner } = setup();
+			host.validateOnChange = true;
+			source.native({ typeMismatch: true }, "Enter an email");
+			const pending = deferred<FieldValidateResult>();
+			host.runValidate.mockReturnValue(pending.promise);
+			const done = runner.commit("x");
+			expect(lastPublished(host).state.valid).toBe(false);
+			expect(lastPublished(host).errors).toEqual(["Enter an email"]);
+			pending.resolve(null);
+			await done;
+			expect(lastPublished(host).state.valid).toBe(false);
+		});
 
-	it("marks the field valid once valueMissing is resolved, without validating", async () => {
-		const { source, host, runner } = setup();
-		host.valid = false;
-		source.custom = "Old custom error";
-		await runner.commit("filled", true);
-		expect(source.clearCustomError).toHaveBeenCalledOnce();
-		expect(host.runValidate).not.toHaveBeenCalled();
-		const data = lastPublished(host);
-		expect(data.state).toEqual({ ...DEFAULT_VALIDITY_STATE, valid: true });
-		expect(data.errors).toEqual([]);
-		expect(data.value).toBe("filled");
-	});
+		it("keeps a previous custom error while the validator runs outside onSubmit mode", async () => {
+			const { host, runner } = setup();
+			host.validationMode = "onBlur";
+			host.runValidate.mockReturnValue("Taken");
+			await runner.commit("a");
+			const previous = host.validityData;
+			host.publish.mockClear();
 
-	it("defers other native errors to the next full validation once valueMissing resolves", async () => {
-		const { source, host, runner } = setup();
-		host.valid = false;
-		source.native({ typeMismatch: true }, "Enter an email");
-		await runner.commit("not-an-email", true);
-		expect(lastPublished(host).state.valid).toBe(true);
-		expect(lastPublished(host).errors).toEqual([]);
-	});
+			const pending = deferred<FieldValidateResult>();
+			host.runValidate.mockReturnValue(pending.promise);
+			const done = runner.commit("b");
+			expect(host.publish).not.toHaveBeenCalled();
+			expect(host.validityData).toBe(previous);
+			pending.resolve(null);
+			await done;
+			expect(lastPublished(host).state.valid).toBe(true);
+		});
 
-	it("reports a foreign custom error left after clearing its own", async () => {
-		const { source, host, runner } = setup();
-		host.valid = false;
-		source.foreign = "Other input";
-		await runner.commit("filled", true);
-		const data = lastPublished(host);
-		expect(data.state).toEqual({ ...DEFAULT_VALIDITY_STATE, valid: false, customError: true });
-		expect(data.errors).toEqual(["Other input"]);
-	});
+		it("goes neutral over a previous custom error in onSubmit mode", async () => {
+			const { host, runner } = setup();
+			host.runValidate.mockReturnValue("Taken");
+			await runner.commit("a");
+			host.publish.mockClear();
 
-	it("publishes a still-missing value's native state without validating", async () => {
-		const { source, host, runner } = setup();
-		host.valid = false;
-		host.markedDirty = true;
-		source.native({ valueMissing: true }, "Fill this in");
-		await runner.commit("", true);
-		expect(host.runValidate).not.toHaveBeenCalled();
-		const data = lastPublished(host);
-		expect(data.state.valueMissing).toBe(true);
-		expect(data.errors).toEqual(["Fill this in"]);
-	});
+			const pending = deferred<FieldValidateResult>();
+			host.runValidate.mockReturnValue(pending.promise);
+			const done = runner.commit("b");
+			expect(lastPublished(host).state.valid).toBeNull();
+			pending.resolve(null);
+			await done;
+		});
 
-	it("defers when valueMissing comes with another native error", async () => {
-		const { source, host, runner } = setup();
-		host.valid = false;
-		source.native({ valueMissing: true, patternMismatch: true }, "Fill this in");
-		await runner.commit("", true);
-		expect(host.publish).not.toHaveBeenCalled();
-	});
+		it("drops a stale result when a newer commit starts", async () => {
+			const { host, runner } = setup();
+			const first = deferred<FieldValidateResult>();
+			host.runValidate.mockReturnValueOnce(first.promise).mockReturnValueOnce(null);
+			const stale = runner.commit("a");
+			await runner.commit("b");
+			expect(lastPublished(host).value).toBe("b");
+			expect(lastPublished(host).state.valid).toBe(true);
+			const published = host.publish.mock.calls.length;
 
-	it("is what a change outside onChange validation does", async () => {
-		const { source, host, runner } = setup();
-		host.validationDebounceTime = 500;
-		host.valid = false;
-		source.native({}, "");
-		runner.change("fixed");
-		// Immediate despite the debounce: only onChange validation is debounced.
-		expect(lastPublished(host).state.valid).toBe(true);
-		expect(host.runValidate).not.toHaveBeenCalled();
+			first.resolve("Stale error");
+			await stale;
+			expect(host.publish).toHaveBeenCalledTimes(published);
+			expect(host.validityData.state.valid).toBe(true);
+		});
 
-		host.publish.mockClear();
-		host.valid = true;
-		runner.change("again");
-		expect(host.publish).not.toHaveBeenCalled();
-	});
-});
+		it("drops a stale result when a newer change starts", async () => {
+			const { host, runner } = setup();
+			host.validateOnChange = true;
+			const first = deferred<FieldValidateResult>();
+			const second = deferred<FieldValidateResult>();
+			host.runValidate.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+			runner.change("a");
+			runner.change("b");
 
-describe("ValidationRunner: async validate", () => {
-	it("goes neutral while the validator runs, then publishes its result", async () => {
-		const { host, runner } = setup();
-		const pending = deferred<FieldValidateResult>();
-		host.runValidate.mockReturnValue(pending.promise);
-		const done = runner.commit("v");
-		expect(host.publish).toHaveBeenCalledOnce();
-		expect(lastPublished(host).state.valid).toBeNull();
+			// The store awaits each validator before the test does, so its result lands first.
+			second.resolve(null);
+			await second.promise;
+			first.resolve("Stale error");
+			await first.promise;
+			expect(lastPublished(host).value).toBe("b");
+			expect(lastPublished(host).state.valid).toBe(true);
+		});
 
-		pending.resolve("Taken");
-		await done;
-		expect(host.publish).toHaveBeenCalledTimes(2);
-		expect(lastPublished(host).state).toMatchObject({ valid: false, customError: true });
-		expect(lastPublished(host).errors).toEqual(["Taken"]);
-	});
+		it("keeps the previous state and rejects when the validator rejects", async () => {
+			const { host, runner } = setup();
+			host.validationMode = "onBlur";
+			host.runValidate.mockReturnValue("Taken");
+			await runner.commit("a");
+			const previous = host.validityData;
+			host.publish.mockClear();
 
-	it("keeps a native failure while the validator runs", async () => {
-		const { source, host, runner } = setup();
-		host.validateOnChange = true;
-		source.native({ typeMismatch: true }, "Enter an email");
-		const pending = deferred<FieldValidateResult>();
-		host.runValidate.mockReturnValue(pending.promise);
-		const done = runner.commit("x");
-		expect(lastPublished(host).state.valid).toBe(false);
-		expect(lastPublished(host).errors).toEqual(["Enter an email"]);
-		pending.resolve(null);
-		await done;
-		expect(lastPublished(host).state.valid).toBe(false);
+			const failure = new Error("network");
+			host.runValidate.mockReturnValue(Promise.reject(failure));
+			await expect(runner.commit("b")).rejects.toBe(failure);
+			expect(host.publish).not.toHaveBeenCalled();
+			expect(host.validityData).toBe(previous);
+		});
+
+		it("re-reads native validity after the validator settles", async () => {
+			const { source, host, runner } = setup();
+			host.validateOnChange = true;
+			const pending = deferred<FieldValidateResult>();
+			host.runValidate.mockReturnValue(pending.promise);
+			const done = runner.commit("x");
+			source.native({ typeMismatch: true }, "Enter an email");
+			pending.resolve(null);
+			await done;
+			expect(lastPublished(host).state.typeMismatch).toBe(true);
+			expect(lastPublished(host).errors).toEqual(["Enter an email"]);
+		});
 	});
 
-	it("keeps a previous custom error while the validator runs outside onSubmit mode", async () => {
-		const { host, runner } = setup();
-		host.validationMode = "onBlur";
-		host.runValidate.mockReturnValue("Taken");
-		await runner.commit("a");
-		const previous = host.validityData;
-		host.publish.mockClear();
+	describe("change and debounce", () => {
+		it("validates on change right away without a debounce", () => {
+			const { host, runner } = setup();
+			host.validateOnChange = true;
+			runner.change("a");
+			expect(host.runValidate).toHaveBeenCalledWith("a");
+			expect(lastPublished(host).value).toBe("a");
+		});
 
-		const pending = deferred<FieldValidateResult>();
-		host.runValidate.mockReturnValue(pending.promise);
-		const done = runner.commit("b");
-		expect(host.publish).not.toHaveBeenCalled();
-		expect(host.validityData).toBe(previous);
-		pending.resolve(null);
-		await done;
-		expect(lastPublished(host).state.valid).toBe(true);
-	});
+		it("debounces change validation and validates the latest value once", () => {
+			const { host, runner, scheduler } = setup();
+			host.validateOnChange = true;
+			host.validationDebounceTime = 100;
+			runner.change("a");
+			scheduler.advance(60);
+			runner.change("ab");
+			scheduler.advance(99);
+			expect(host.runValidate).not.toHaveBeenCalled();
+			scheduler.advance(1);
+			expect(host.runValidate).toHaveBeenCalledOnce();
+			expect(host.runValidate).toHaveBeenCalledWith("ab");
+			// Nothing else is pending.
+			scheduler.advance(100);
+			expect(host.runValidate).toHaveBeenCalledOnce();
+		});
 
-	it("goes neutral over a previous custom error in onSubmit mode", async () => {
-		const { host, runner } = setup();
-		host.runValidate.mockReturnValue("Taken");
-		await runner.commit("a");
-		host.publish.mockClear();
+		it("validates an empty value immediately, even with a debounce", () => {
+			const { host, runner, scheduler } = setup();
+			host.validateOnChange = true;
+			host.validationDebounceTime = 100;
+			runner.change("a");
+			runner.change("");
+			expect(host.runValidate).toHaveBeenCalledOnce();
+			expect(host.runValidate).toHaveBeenCalledWith("");
+			// The pending "a" was replaced.
+			scheduler.advance(100);
+			expect(host.runValidate).toHaveBeenCalledOnce();
+		});
 
-		const pending = deferred<FieldValidateResult>();
-		host.runValidate.mockReturnValue(pending.promise);
-		const done = runner.commit("b");
-		expect(lastPublished(host).state.valid).toBeNull();
-		pending.resolve(null);
-		await done;
-	});
+		it("cancels a pending debounced change on a commit", () => {
+			const { host, runner, scheduler } = setup();
+			host.validateOnChange = true;
+			host.validationDebounceTime = 100;
+			runner.change("a");
+			void runner.commit("b");
+			scheduler.advance(100);
+			expect(host.runValidate.mock.calls).toEqual([["b"]]);
+		});
 
-	it("drops a stale result when a newer commit starts", async () => {
-		const { host, runner } = setup();
-		const first = deferred<FieldValidateResult>();
-		host.runValidate.mockReturnValueOnce(first.promise).mockReturnValueOnce(null);
-		const stale = runner.commit("a");
-		await runner.commit("b");
-		expect(lastPublished(host).value).toBe("b");
-		expect(lastPublished(host).state.valid).toBe(true);
-		const published = host.publish.mock.calls.length;
+		it("drops the pending timer without validating on cancelPending", () => {
+			const { host, runner, scheduler } = setup();
+			host.validateOnChange = true;
+			host.validationDebounceTime = 100;
+			runner.change("a");
+			runner.change(undefined, true);
+			scheduler.advance(100);
+			expect(host.runValidate).not.toHaveBeenCalled();
+			expect(host.publish).not.toHaveBeenCalled();
+		});
 
-		first.resolve("Stale error");
-		await stale;
-		expect(host.publish).toHaveBeenCalledTimes(published);
-		expect(host.validityData.state.valid).toBe(true);
-	});
+		it("drops an in-flight result on cancelPending", async () => {
+			const { host, runner } = setup();
+			const pending = deferred<FieldValidateResult>();
+			host.runValidate.mockReturnValue(pending.promise);
+			const done = runner.commit("a");
+			const published = host.publish.mock.calls.length;
+			runner.change(undefined, true);
+			pending.resolve("Late");
+			await done;
+			expect(host.publish).toHaveBeenCalledTimes(published);
+		});
 
-	it("drops a stale result when a newer change starts", async () => {
-		const { host, runner } = setup();
-		host.validateOnChange = true;
-		const first = deferred<FieldValidateResult>();
-		const second = deferred<FieldValidateResult>();
-		host.runValidate.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
-		runner.change("a");
-		runner.change("b");
+		it("drops the pending timer and the in-flight result on dispose", async () => {
+			const { host, runner, scheduler } = setup();
+			const pending = deferred<FieldValidateResult>();
+			host.runValidate.mockReturnValue(pending.promise);
+			const done = runner.commit("a");
+			const published = host.publish.mock.calls.length;
+			runner.dispose();
+			pending.resolve("Late");
+			await done;
+			expect(host.publish).toHaveBeenCalledTimes(published);
 
-		second.resolve(null);
-		await flushMicrotasks();
-		first.resolve("Stale error");
-		await flushMicrotasks();
-		expect(lastPublished(host).value).toBe("b");
-		expect(lastPublished(host).state.valid).toBe(true);
-	});
-
-	it("keeps the previous state and rejects when the validator rejects", async () => {
-		const { host, runner } = setup();
-		host.validationMode = "onBlur";
-		host.runValidate.mockReturnValue("Taken");
-		await runner.commit("a");
-		const previous = host.validityData;
-		host.publish.mockClear();
-
-		const failure = new Error("network");
-		host.runValidate.mockReturnValue(Promise.reject(failure));
-		await expect(runner.commit("b")).rejects.toBe(failure);
-		expect(host.publish).not.toHaveBeenCalled();
-		expect(host.validityData).toBe(previous);
-	});
-
-	it("re-reads native validity after the validator settles", async () => {
-		const { source, host, runner } = setup();
-		host.validateOnChange = true;
-		const pending = deferred<FieldValidateResult>();
-		host.runValidate.mockReturnValue(pending.promise);
-		const done = runner.commit("x");
-		source.native({ typeMismatch: true }, "Enter an email");
-		pending.resolve(null);
-		await done;
-		expect(lastPublished(host).state.typeMismatch).toBe(true);
-		expect(lastPublished(host).errors).toEqual(["Enter an email"]);
-	});
-});
-
-describe("ValidationRunner: change and debounce", () => {
-	it("validates on change right away without a debounce", () => {
-		const { host, runner } = setup();
-		host.validateOnChange = true;
-		runner.change("a");
-		expect(host.runValidate).toHaveBeenCalledWith("a");
-		expect(lastPublished(host).value).toBe("a");
-	});
-
-	it("debounces change validation and validates the latest value once", () => {
-		const { host, runner } = setup();
-		host.validateOnChange = true;
-		host.validationDebounceTime = 100;
-		runner.change("a");
-		scheduler.advance(60);
-		runner.change("ab");
-		scheduler.advance(99);
-		expect(host.runValidate).not.toHaveBeenCalled();
-		scheduler.advance(1);
-		// oxlint-disable-next-line vitest/prefer-called-exactly-once-with -- the assertions stay as they were written
-		expect(host.runValidate).toHaveBeenCalledOnce();
-		expect(host.runValidate).toHaveBeenCalledWith("ab");
-	});
-
-	it("validates an empty value immediately, even with a debounce", () => {
-		const { host, runner } = setup();
-		host.validateOnChange = true;
-		host.validationDebounceTime = 100;
-		runner.change("a");
-		runner.change("");
-		expect(host.runValidate).toHaveBeenCalledOnce();
-		expect(host.runValidate).toHaveBeenCalledWith("");
-		// The pending "a" was replaced.
-		scheduler.advance(100);
-		expect(host.runValidate).toHaveBeenCalledOnce();
-	});
-
-	it("a commit cancels a pending debounced change", () => {
-		const { host, runner } = setup();
-		host.validateOnChange = true;
-		host.validationDebounceTime = 100;
-		runner.change("a");
-		void runner.commit("b");
-		scheduler.advance(100);
-		expect(host.runValidate.mock.calls).toEqual([["b"]]);
-	});
-
-	it("cancelPending drops the pending timer without validating", () => {
-		const { host, runner } = setup();
-		host.validateOnChange = true;
-		host.validationDebounceTime = 100;
-		runner.change("a");
-		runner.change(undefined, true);
-		scheduler.advance(100);
-		expect(host.runValidate).not.toHaveBeenCalled();
-		expect(host.publish).not.toHaveBeenCalled();
-	});
-
-	it("cancelPending drops an in-flight result", async () => {
-		const { host, runner } = setup();
-		const pending = deferred<FieldValidateResult>();
-		host.runValidate.mockReturnValue(pending.promise);
-		const done = runner.commit("a");
-		const published = host.publish.mock.calls.length;
-		runner.change(undefined, true);
-		pending.resolve("Late");
-		await done;
-		expect(host.publish).toHaveBeenCalledTimes(published);
-	});
-
-	it("dispose drops the pending timer and the in-flight result", async () => {
-		const { host, runner } = setup();
-		const pending = deferred<FieldValidateResult>();
-		host.runValidate.mockReturnValue(pending.promise);
-		const done = runner.commit("a");
-		const published = host.publish.mock.calls.length;
-		runner.dispose();
-		pending.resolve("Late");
-		await done;
-		expect(host.publish).toHaveBeenCalledTimes(published);
-
-		host.validateOnChange = true;
-		host.validationDebounceTime = 100;
-		host.runValidate.mockClear();
-		runner.change("b");
-		runner.dispose();
-		scheduler.advance(100);
-		expect(host.runValidate).not.toHaveBeenCalled();
+			host.validateOnChange = true;
+			host.validationDebounceTime = 100;
+			host.runValidate.mockClear();
+			runner.change("b");
+			runner.dispose();
+			scheduler.advance(100);
+			expect(host.runValidate).not.toHaveBeenCalled();
+		});
 	});
 });

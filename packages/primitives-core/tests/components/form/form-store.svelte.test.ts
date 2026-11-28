@@ -1,9 +1,10 @@
 // FormStore: its errors and validation mode, the fields it registers, validating them, focusing
 // the first invalid one in document order, and a submit.
+
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
-import { FormStore, type FormStoreProps } from "../../../src/components/form/index.js";
+import { FormStore } from "../../../src/components/form/index.js";
 import {
 	DEFAULT_VALIDITY_STATE,
 	type FieldValidityData,
@@ -11,18 +12,24 @@ import {
 	type FormField,
 	type FormValidationMode,
 } from "../../../src/foundation/form/index.js";
-import { createFakePlatform, type FakePlatform } from "../../kit/kit-fake-platform.js";
+import { root } from "../../kit/kit-effects.svelte.js";
+import { createFakePlatform } from "../../kit/kit-fake-platform.js";
+import { element } from "../../kit/kit-stand-ins.js";
 
 type MutableProps = {
 	errors: FormErrors | undefined;
 	validationMode: FormValidationMode | undefined;
 };
 
-function createProps(initial: Partial<MutableProps> = {}) {
+/**
+ * The store as Form builds it, over props the test replaces with `props.set`, on a platform whose
+ * document order is `order` and which records what it focuses in `focused`.
+ */
+function setup(initial: Partial<MutableProps> = {}, order: object[] = []) {
 	// Raw: a deep `$state` would hand the store a new proxy for every object it is given.
 	let errors = $state.raw(initial.errors);
 	let validationMode = $state.raw(initial.validationMode);
-	return {
+	const props = {
 		get errors() {
 			return errors;
 		},
@@ -38,22 +45,17 @@ function createProps(initial: Partial<MutableProps> = {}) {
 			}
 		},
 	};
-}
-
-// Stand-ins for opaque elements: core never touches them, it only hands them to the platform.
-const element = (label: string) => ({ label });
-
-/** A platform whose document order is `order`, recording what it focuses. */
-function createDeps(order: object[] = []): FakePlatform & { focused: object[] } {
 	const focused: object[] = [];
 	const platform = createFakePlatform({
 		order: { compare: (a, b) => order.indexOf(a) - order.indexOf(b) },
 		focus: { focus: (control) => focused.push(control) },
 	});
-	return Object.assign(platform, { focused });
+	const store = new FormStore(() => props, { platform });
+	return { store, props, focused };
 }
 
-function createField(
+/** A field as the form sees it: valid unless `options.valid` says otherwise, `setValid` changes it. */
+function formField(
 	name: string | undefined,
 	options: { valid?: boolean | null; control?: object | null; value?: unknown } = {},
 ) {
@@ -81,13 +83,9 @@ function createField(
 	return field;
 }
 
-function createStore(props: FormStoreProps, platform: FakePlatform) {
-	return new FormStore(() => props, { platform });
-}
-
 describe("FormStore", () => {
 	it("defaults to onSubmit validation and no errors", () => {
-		const store = createStore(createProps(), createDeps());
+		const { store } = setup();
 		expect(store.isNull).toBe(false);
 		expect(store.validationMode).toBe("onSubmit");
 		expect(store.errors).toEqual({});
@@ -96,8 +94,7 @@ describe("FormStore", () => {
 	});
 
 	it("follows the validationMode prop", () => {
-		const props = createProps({ validationMode: "onBlur" });
-		const store = createStore(props, createDeps());
+		const { store, props } = setup({ validationMode: "onBlur" });
 		expect(store.validationMode).toBe("onBlur");
 		props.set({ validationMode: "onChange" });
 		expect(store.validationMode).toBe("onChange");
@@ -105,8 +102,7 @@ describe("FormStore", () => {
 
 	describe("errors", () => {
 		it("clears one own property, and a new errors prop value replaces the cleared copy", () => {
-			const props = createProps({ errors: { a: "A", b: "B" } });
-			const store = createStore(props, createDeps());
+			const { store, props } = setup({ errors: { a: "A", b: "B" } });
 
 			store.clearErrors("a");
 			expect(store.errors).toEqual({ b: "B" });
@@ -120,8 +116,7 @@ describe("FormStore", () => {
 
 		it("keeps a cleared error cleared when the same errors object is provided again", () => {
 			const errors = { a: "A" };
-			const props = createProps({ errors });
-			const store = createStore(props, createDeps());
+			const { store, props } = setup({ errors });
 
 			store.clearErrors("a");
 			props.set({ errors });
@@ -129,7 +124,7 @@ describe("FormStore", () => {
 		});
 
 		it("ignores inherited properties", () => {
-			const store = createStore(createProps({ errors: Object.create({ a: "A" }) }), createDeps());
+			const { store } = setup({ errors: Object.create({ a: "A" }) as FormErrors });
 			store.clearErrors("a");
 			expect(Object.hasOwn(store.errors, "a")).toBe(false);
 		});
@@ -137,12 +132,12 @@ describe("FormStore", () => {
 
 	describe("fields", () => {
 		it("collects the values of named fields as plain snapshots, the later field winning", () => {
-			const store = createStore(createProps(), createDeps());
+			const { store } = setup();
 			const list = $state(["a", "b"]);
-			store.registerField(createField("tags", { value: list }));
-			store.registerField(createField(undefined, { value: "ignored" }));
-			store.registerField(createField("name", { value: "first" }));
-			const unregister = store.registerField(createField("name", { value: "second" }));
+			store.registerField(formField("tags", { value: list }));
+			store.registerField(formField(undefined, { value: "ignored" }));
+			store.registerField(formField("name", { value: "first" }));
+			const unregister = store.registerField(formField("name", { value: "second" }));
 
 			const values = store.getValues();
 			expect(values).toEqual({ tags: ["a", "b"], name: "second" });
@@ -156,10 +151,10 @@ describe("FormStore", () => {
 		});
 
 		it("validates every field, or the first field with a name", () => {
-			const store = createStore(createProps(), createDeps());
-			const a = createField("a");
-			const b1 = createField("b");
-			const b2 = createField("b");
+			const { store } = setup();
+			const a = formField("a");
+			const b1 = formField("b");
+			const b2 = formField("b");
 			[a, b1, b2].forEach((field) => store.registerField(field));
 
 			store.validate("b");
@@ -176,93 +171,83 @@ describe("FormStore", () => {
 
 	describe("submit", () => {
 		it("counts, validates, and lets a valid form through", () => {
-			const deps = createDeps();
-			const store = createStore(createProps(), deps);
-			const field = createField("a", { valid: null });
+			const { store, focused } = setup();
+			const field = formField("a", { valid: null });
 			store.registerField(field);
 
 			expect(store.submit()).toBe(true);
 			expect(store.submitCount).toBe(1);
 			expect(field.validate).toHaveBeenCalledTimes(1);
-			expect(deps.focused).toEqual([]);
+			expect(focused).toEqual([]);
 		});
 
 		it("blocks while a field is invalid and focuses the first invalid control in document order", () => {
 			const first = element("first");
 			const second = element("second");
-			const deps = createDeps([first, second]);
-			const store = createStore(createProps(), deps);
+			const { store, focused } = setup({}, [first, second]);
 			// Registered in reverse document order.
-			store.registerField(createField("b", { valid: false, control: second }));
-			store.registerField(createField("a", { valid: false, control: first }));
-			store.registerField(createField("c", { valid: true, control: element("valid") }));
+			store.registerField(formField("b", { valid: false, control: second }));
+			store.registerField(formField("a", { valid: false, control: first }));
+			store.registerField(formField("c", { valid: true, control: element("valid") }));
 
 			expect(store.submit()).toBe(false);
-			expect(deps.focused).toEqual([first]);
+			expect(focused).toEqual([first]);
 		});
 
 		it("blocks for an invalid field without a control", () => {
-			const deps = createDeps();
-			const store = createStore(createProps(), deps);
-			store.registerField(createField("a", { valid: false }));
+			const { store, focused } = setup();
+			store.registerField(formField("a", { valid: false }));
 
 			expect(store.submit()).toBe(false);
-			expect(deps.focused).toEqual([]);
+			expect(focused).toEqual([]);
 		});
 
 		it("focuses the first invalid field once when errors arrive after a submit went through", () => {
 			const control = element("a");
-			const deps = createDeps([control]);
-			const props = createProps();
-			const store = createStore(props, deps);
-			const field = createField("a", { control });
+			const { store, props, focused } = setup({}, [control]);
+			const field = formField("a", { control });
 			store.registerField(field);
 
-			const cleanup = $effect.root(() => store.connect());
-			try {
-				flushSync();
-				// Errors without a submit don't move focus.
-				props.set({ errors: { a: "A" } });
-				field.setValid(false);
-				flushSync();
-				expect(deps.focused).toEqual([]);
+			root(() => store.connect());
+			flushSync();
+			// Errors without a submit don't move focus.
+			props.set({ errors: { a: "A" } });
+			field.setValid(false);
+			flushSync();
+			expect(focused).toEqual([]);
 
-				props.set({ errors: {} });
-				field.setValid(true);
-				flushSync();
-				expect(store.submit()).toBe(true);
+			props.set({ errors: {} });
+			field.setValid(true);
+			flushSync();
+			expect(store.submit()).toBe(true);
 
-				props.set({ errors: { a: "server" } });
-				field.setValid(false);
-				flushSync();
-				expect(deps.focused).toEqual([control]);
+			props.set({ errors: { a: "server" } });
+			field.setValid(false);
+			flushSync();
+			expect(focused).toEqual([control]);
 
-				props.set({ errors: { a: "again" } });
-				flushSync();
-				expect(deps.focused).toEqual([control]);
-			} finally {
-				cleanup();
-			}
+			props.set({ errors: { a: "again" } });
+			flushSync();
+			expect(focused).toEqual([control]);
 		});
 	});
-});
 
-describe("FormStore: a field that isn't submittable", () => {
-	it("is neither validated, nor focused when invalid, nor part of the values", () => {
-		const control = element("barred");
-		const platform = createDeps([control]);
-		const store = createStore(createProps(), platform);
-		const barred = Object.assign(createField("barred", { valid: false, control, value: "x" }), {
-			isSubmittable: () => false,
+	describe("a field that isn't submittable", () => {
+		it("is neither validated, nor focused when invalid, nor part of the values", () => {
+			const control = element("barred");
+			const { store, focused } = setup({}, [control]);
+			const barred = Object.assign(formField("barred", { valid: false, control, value: "x" }), {
+				isSubmittable: () => false,
+			});
+			const sent = formField("sent", { value: "y" });
+			store.registerField(barred);
+			store.registerField(sent);
+
+			expect(store.submit()).toBe(true);
+			expect(barred.validate).not.toHaveBeenCalled();
+			expect(sent.validate).toHaveBeenCalledTimes(1);
+			expect(focused).toEqual([]);
+			expect(store.getValues()).toEqual({ sent: "y" });
 		});
-		const sent = createField("sent", { value: "y" });
-		store.registerField(barred);
-		store.registerField(sent);
-
-		expect(store.submit()).toBe(true);
-		expect(barred.validate).not.toHaveBeenCalled();
-		expect(sent.validate).toHaveBeenCalledTimes(1);
-		expect(platform.focused).toEqual([]);
-		expect(store.getValues()).toEqual({ sent: "y" });
 	});
 });
