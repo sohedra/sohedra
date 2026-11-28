@@ -296,6 +296,16 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	// Presses anywhere, while the popup is open
 
 	/**
+	 * A press event is on its way to its target. `inPopup`: it passes through the popup, which then
+	 * claims it, so popups opened before this one don't take it as a press outside them.
+	 */
+	claimPress = (event: PlatformEvent<T, OutsidePressReason>, inPopup: boolean): void => {
+		if (this.#view.open && inPopup) {
+			claimLayer(event, this.#layer);
+		}
+	};
+
+	/**
 	 * A press event is on its way to its target: `pointerType` comes with a pointer's press start
 	 * (web: `pointerdown`), `compatibility` marks the mouse press after it (web: `mousedown`).
 	 * Returns whether it is followed: not the mouse press of a touch that lasted too long.
@@ -350,7 +360,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 			this.clearInside();
 			return;
 		}
-		if (press.spared) {
+		if (isClaimedAbove(press.event, this.#layer) || press.spared) {
 			return;
 		}
 		if (pressType === "intentional") {
@@ -392,7 +402,12 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 			this.clearInside();
 			return;
 		}
-		if (press.inOwnElements || press.spared || press.dismissible === false) {
+		if (
+			isClaimedAbove(press.event, this.#layer) ||
+			press.inOwnElements ||
+			press.spared ||
+			press.dismissible === false
+		) {
 			return;
 		}
 		if (hasBlockingChild(view.tree, view.nodeId, "outsidePress")) {

@@ -55,6 +55,14 @@ function isScrollbarPress(event: MouseEvent | PointerEvent | TouchEvent, target:
 	return pressedVertical || pressedHorizontal;
 }
 
+/** Whether `event` passed through the popup. */
+export function isEventWithinPopup(
+	popup: Pick<PopupView<WebTypes>, "positionerElement">,
+	event: Event,
+): boolean {
+	return isEventTargetWithin(event, popup.positionerElement);
+}
+
 /** Whether `event` passed through the popup or the element it is anchored to. */
 export function isEventWithinOwnElements(
 	popup: Pick<PopupView<WebTypes>, "positionerElement" | "anchorElement">,

@@ -16,6 +16,7 @@ import { claimPageEscape, closeOnPageEscape } from "./dismiss-escape.js";
 import {
 	isEventWithinPopupTree,
 	isEventWithinOwnElements,
+	isEventWithinPopup,
 	isSparedPressTarget,
 } from "./dismiss-press-target.js";
 
@@ -74,7 +75,13 @@ export function useDismissRoot(popup: PopupView<WebTypes>): void {
 		};
 	}
 
+	// A press through the popup is its layer's, before any popup's target listener reads it.
+	function claimPress(event: MouseEvent | PointerEvent | TouchEvent) {
+		dismiss.claimPress(event, isEventWithinPopup(popup, event));
+	}
+
 	function onPressCapture(event: PointerEvent | MouseEvent) {
+		claimPress(event);
 		// Only `pointerdown` marks a press (`mousedown` is its compatibility event).
 		const followed = dismiss.pressSeen({
 			button: event.button,
@@ -113,12 +120,14 @@ export function useDismissRoot(popup: PopupView<WebTypes>): void {
 	}
 
 	function onTouchMoveCapture(event: TouchEvent) {
+		claimPress(event);
 		addTargetListenerOnce(event, (targetEvent) =>
 			dismiss.touchMove(touchPoint(targetEvent), toPress(targetEvent)),
 		);
 	}
 
 	function onTouchEndCapture(event: TouchEvent) {
+		claimPress(event);
 		addTargetListenerOnce(event, (targetEvent) => dismiss.touchEnd(toPress(targetEvent)));
 	}
 

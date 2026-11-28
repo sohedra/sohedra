@@ -1,5 +1,6 @@
 // How Popover closes: Escape and a press outside, an outside press that a virtual click makes
-// after a touch session, and popovers stacked without nesting, where the one opened last answers.
+// after a touch session, and popovers stacked without nesting: the one opened last answers an
+// Escape that reaches the page, and a press inside it is its own.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
@@ -154,6 +155,70 @@ describe("Popover dismissal across stacked popovers", () => {
 			await userEvent.keyboard("{Escape}");
 
 			await expect.poll(() => shown("first", "nested")).toEqual([true, false]);
+		});
+	});
+
+	describe.each([
+		{ kind: "non-modal", secondModal: false },
+		{ kind: "modal", secondModal: true },
+	])("a press inside a $kind popover opened later", ({ secondModal }) => {
+		it("leaves the popover underneath open", async () => {
+			const onOpenChange = vi.fn();
+			await render(PopoverLayers, {
+				secondTriggerIn: "first",
+				secondModal,
+				firstOpen: true,
+				onOpenChange,
+			});
+			await userEvent.click(page.getByRole("button", { name: "Open second" }));
+			await expect.element(page.getByTestId("second")).toBeInTheDocument();
+			onOpenChange.mockClear();
+
+			await userEvent.click(page.getByRole("button", { name: "Inside second" }));
+
+			expect(shown("first", "second")).toEqual([true, true]);
+			expect(onOpenChange).not.toHaveBeenCalled();
+		});
+
+		it("leaves the popover underneath open when Enter submits a form in it", async () => {
+			const onOpenChange = vi.fn();
+			const onSubmit = vi.fn();
+			await render(PopoverLayers, {
+				secondTriggerIn: "first",
+				secondModal,
+				firstOpen: true,
+				onOpenChange,
+				onSubmit,
+			});
+			await userEvent.click(page.getByRole("button", { name: "Open second" }));
+			await expect.element(page.getByTestId("second")).toBeInTheDocument();
+			onOpenChange.mockClear();
+			// Focused by script, so no press reaches the popovers before Enter's implicit submission,
+			// which clicks the submit button.
+			page.getByRole("textbox", { name: "Second input" }).element().focus();
+
+			await userEvent.keyboard("{Enter}");
+
+			expect(onSubmit).toHaveBeenCalledTimes(1);
+			expect(shown("first", "second")).toEqual([true, true]);
+			expect(onOpenChange).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("a press inside a popover opened earlier", () => {
+		it("closes the popover opened later as an outside press", async () => {
+			const onOpenChange = vi.fn();
+			await render(PopoverLayers, { firstTriggerIn: "second", secondOpen: true, onOpenChange });
+			await userEvent.click(page.getByRole("button", { name: "Open first" }));
+			await expect.element(page.getByTestId("first")).toBeInTheDocument();
+			onOpenChange.mockClear();
+
+			await userEvent.click(page.getByRole("button", { name: "Inside second" }));
+
+			await expect.poll(() => shown("first", "second")).toEqual([false, true]);
+			expect(
+				onOpenChange.mock.calls.map(([name, open, details]) => [name, open, details.reason]),
+			).toEqual([["first", false, "outside-press"]]);
 		});
 	});
 });
