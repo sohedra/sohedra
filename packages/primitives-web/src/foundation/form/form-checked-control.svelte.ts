@@ -49,6 +49,11 @@ export interface CheckedControlView {
 	readonly name: string | undefined;
 	/** Proposes a checked state; `false` when it was refused, canceled or declined. */
 	setChecked(next: boolean, details: SohedraChangeEventDetails<typeof REASONS.none>): boolean;
+	/**
+	 * The hidden input shows `next`, set from outside or reporting the control's own state back;
+	 * `false` when the input must show `checked` again.
+	 */
+	inputChecked(next: boolean, details: SohedraChangeEventDetails<typeof REASONS.none>): boolean;
 	/** A form reset: back to the default without the change callback. */
 	reset(): boolean;
 	/** The control lost focus. */
@@ -186,7 +191,9 @@ export function useCheckedControl(
 /**
  * The hidden input's behaviour. User changes arrive as clicks on it (forwarded or from a label):
  * the browser toggles it, then the store decides, and a refused click is canceled, which reverts
- * the input and suppresses `input` and `change`. A form reset restores the default.
+ * the input and suppresses `input` and `change`; an accepted one lets the browser fire them. A
+ * state set from outside (autofill, a script) arrives as `input` or `change` with no click, and a
+ * refused one is set back. A form reset restores the default.
  */
 function attachCheckedInput(
 	store: CheckedControlView,
@@ -200,6 +207,21 @@ function attachCheckedInput(
 			input.checked = untrack(() => store.checked);
 		});
 
+		// Whether the browser is firing `input` then `change` for a click the store already took.
+		let activating = false;
+
+		const onNativeChange = (event: Event) => {
+			if (activating) {
+				activating = event.type === "input";
+				return;
+			}
+			if (!store.inputChecked(input.checked, createChangeEventDetails(REASONS.none, event))) {
+				input.checked = store.checked;
+			}
+		};
+		const offInput = on(input, "input", onNativeChange);
+		const offChange = on(input, "change", onNativeChange);
+
 		const offClick = on(input, "click", (event) => {
 			// A click canceled before it reached the input.
 			if (event.defaultPrevented) {
@@ -209,7 +231,8 @@ function attachCheckedInput(
 			// reach ancestors, which already received the user's click.
 			event.stopPropagation();
 			const details = createChangeEventDetails(REASONS.none, event);
-			if (!store.setChecked(input.checked, details)) {
+			activating = store.setChecked(input.checked, details);
+			if (!activating) {
 				// Canceling reverts the native toggle only when the event is cancelable, so the input is
 				// also set back to the store's value.
 				event.preventDefault();
@@ -228,6 +251,8 @@ function attachCheckedInput(
 		});
 
 		return () => {
+			offInput();
+			offChange();
 			offClick();
 			offFocus();
 			offReset();

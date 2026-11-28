@@ -58,7 +58,11 @@ export interface SwitchRootProps
 	 * Useful when the switch is rendered outside the form.
 	 */
 	form?: string | undefined;
-	/** Event handler called when the switch is activated or deactivated. */
+	/**
+	 * Event handler called when the switch is activated or deactivated: by the user, or by autofill
+	 * or a script that sets the hidden input's `checked` and sends `input` or `change`. `cancel()`
+	 * keeps the old state, and sets the hidden input back.
+	 */
 	onCheckedChange?:
 		| ((checked: boolean, eventDetails: SwitchRootChangeEventDetails) => void)
 		| undefined;
