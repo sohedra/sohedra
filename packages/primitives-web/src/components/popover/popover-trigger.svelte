@@ -3,7 +3,7 @@
   A button that opens the popover. Renders a `<button>` element.
 -->
 <script lang="ts" generics="Payload = unknown">
-	import { REASONS, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
+	import { partId, REASONS, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { PopupTriggerStore } from "@sohedra/primitives-core/foundation/popup";
 	import { OPEN_DELAY } from "@sohedra/primitives-core/popover";
 	import type { MouseEventHandler } from "svelte/elements";
@@ -39,7 +39,7 @@
 	}: PopoverTriggerProps<Payload> = $props();
 
 	const uid = $props.id();
-	const id = $derived(idProp ?? sohedraId(uid));
+	const id = $derived(partId(idProp, sohedraId(uid)));
 
 	// 2. Store and context
 	const root = PopoverRootContext.getOr(null);

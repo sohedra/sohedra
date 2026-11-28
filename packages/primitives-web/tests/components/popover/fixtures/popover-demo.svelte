@@ -8,11 +8,13 @@
 	import type {
 		PopoverArrowProps,
 		PopoverBackdropProps,
+		PopoverDescriptionProps,
 		PopoverHandle,
 		PopoverPopupProps,
 		PopoverPortalProps,
 		PopoverPositionerProps,
 		PopoverRootProps,
+		PopoverTitleProps,
 		PopoverTriggerProps,
 		PopoverTriggerState,
 	} from "#lib/components/popover/popover-types.js";
@@ -29,6 +31,8 @@
 		popupProps = {},
 		backdropProps,
 		arrowProps,
+		titleProps = {},
+		descriptionProps = {},
 		triggers = ["Toggle"],
 		triggerAs,
 		content = "Content",
@@ -50,6 +54,8 @@
 		popupProps?: Partial<PopoverPopupProps> & Record<`data-${string}`, unknown>;
 		backdropProps?: Partial<PopoverBackdropProps>;
 		arrowProps?: Partial<PopoverArrowProps>;
+		titleProps?: Partial<PopoverTitleProps>;
+		descriptionProps?: Partial<PopoverDescriptionProps>;
 		triggers?: string[];
 		triggerAs?: "span" | "div";
 		content?: string;
@@ -97,9 +103,9 @@
 				<Popover.Positioner data-testid="positioner" {...positionerProps}>
 					<Popover.Popup {...popupProps}>
 						{#if arrowProps}<Popover.Arrow {...arrowProps} />{/if}
-						{#if title !== undefined}<Popover.Title>{title}</Popover.Title>{/if}
+						{#if title !== undefined}<Popover.Title {...titleProps}>{title}</Popover.Title>{/if}
 						{#if description !== undefined}
-							<Popover.Description>{description}</Popover.Description>
+							<Popover.Description {...descriptionProps}>{description}</Popover.Description>
 						{/if}
 						{content}
 						{#if close !== undefined}<Popover.Close>{close}</Popover.Close>{/if}

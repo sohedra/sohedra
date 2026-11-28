@@ -251,4 +251,17 @@ describe("Field.Control", () => {
 			expect(onValueChange.mock.calls[0]![0]).toBe("abcd");
 		});
 	});
+
+	describe("prop: id", () => {
+		it.each([undefined, null])(
+			"keeps the generated id the label points at when it is %s",
+			async (id) => {
+				const screen = await render(FieldDemo, { control: { id } });
+
+				const controlId = screen.getByRole("textbox").element().id;
+				expect(controlId).not.toBe("");
+				await expect.element(screen.getByTestId("label")).toHaveAttribute("for", controlId);
+			},
+		);
+	});
 });

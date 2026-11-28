@@ -340,4 +340,27 @@ describe("Field.Error", () => {
 			await expect.poll(() => error.query()).toBe(null);
 		});
 	});
+
+	describe("prop: id", () => {
+		it.each([undefined, null])(
+			"keeps the generated id the control is described by when it is %s",
+			async (id) => {
+				const screen = await render(FieldDemo, {
+					root: { invalid: true },
+					errors: [{ match: true, text: "Message", props: { id } }],
+				});
+				const message = screen.getByText("Message");
+				await expect.element(message).toBeInTheDocument();
+
+				const errorId = message.element().id;
+				expect(errorId).not.toBe("");
+				await expect
+					.element(screen.getByRole("textbox"))
+					.toHaveAttribute(
+						"aria-describedby",
+						`${screen.getByText("Description").element().id} ${errorId}`,
+					);
+			},
+		);
+	});
 });

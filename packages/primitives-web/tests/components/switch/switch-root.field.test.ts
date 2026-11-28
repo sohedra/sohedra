@@ -118,6 +118,14 @@ describe("Switch.Root", () => {
 			await expect.element(root).toHaveAttribute("aria-checked", "true");
 		});
 
+		it("keeps the generated input id the label points at when its id is undefined", async () => {
+			const screen = await render(SwitchInField, { label: "sibling", control: { id: undefined } });
+
+			const inputId = hiddenInput(screen.container).getAttribute("id");
+			expect(inputId).toBeTruthy();
+			await expect.element(screen.getByTestId("label")).toHaveAttribute("for", inputId);
+		});
+
 		it("is named by a sibling label when it renders a non-native button", async () => {
 			const screen = await render(SwitchInField, {
 				label: "sibling",

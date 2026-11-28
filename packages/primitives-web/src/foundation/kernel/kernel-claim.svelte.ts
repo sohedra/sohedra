@@ -1,4 +1,4 @@
-import type { ClaimedValue } from "@sohedra/primitives-core/foundation/kernel";
+import { type ClaimedValue, partId } from "@sohedra/primitives-core/foundation/kernel";
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 
@@ -73,7 +73,7 @@ export function useClaimedId(
 	options: () => ClaimedIdOptions,
 	fixed: { readonly defaultId: string },
 ): { readonly props: Props } {
-	const id = $derived(options().id ?? fixed.defaultId);
+	const id = $derived(partId(options().id, fixed.defaultId));
 	const claimed = $derived(options().claimed ?? true);
 	return {
 		props: {

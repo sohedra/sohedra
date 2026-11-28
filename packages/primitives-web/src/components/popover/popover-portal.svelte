@@ -4,7 +4,7 @@
   element is appended to `<body>`. Renders a `<div>` element.
 -->
 <script lang="ts">
-	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
+	import { partId, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
 
 	import { useAncestorsInsideMarker } from "../../foundation/dismiss/index.js";
@@ -17,6 +17,7 @@
 	let {
 		keepMounted = false,
 		container,
+		id,
 		ref = $bindable(null),
 		...rest
 	}: PopoverPortalProps = $props();
@@ -38,7 +39,7 @@
 	state={portal.state}
 	mounted={portal.mounted}
 	{container}
-	id={sohedraId(uid)}
+	id={partId(id, sohedraId(uid))}
 	inside={inside.props}
 	user={rest}
 />

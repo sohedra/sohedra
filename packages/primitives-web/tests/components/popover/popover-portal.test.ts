@@ -1,6 +1,6 @@
 // Popover.Portal: its element moves into the container but stays in its component tree, so
-// removing a popover never removes the container's other children across Svelte's blocks; a
-// Portal removed while open; and the user's handlers on the Portal and the Positioner.
+// removing a popover never removes the container's other children; a Portal removed while open;
+// its id, which the owner's aria-owns names; the user's handlers on it and on the Positioner.
 import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -242,6 +242,21 @@ describe("Popover.Portal", () => {
 			await nextTask();
 			expect(onOpenChangeComplete.mock.calls).toEqual([[true]]);
 		});
+	});
+
+	describe("prop: id", () => {
+		it.each([undefined, null])(
+			"keeps the generated id the owner element names when it is %s",
+			async (id) => {
+				await render(PopoverDemo, { portalProps: { id } });
+				await userEvent.click(page.getByRole("button", { name: "Toggle" }));
+				await expect.element(page.getByRole("dialog")).toBeInTheDocument();
+
+				const portal = page.getByRole("dialog").element().closest("[data-sohedra-portal]");
+				expect(portal?.id).not.toBe("");
+				expect(document.querySelector("[aria-owns]")?.getAttribute("aria-owns")).toBe(portal?.id);
+			},
+		);
 	});
 
 	// The portal element sits outside the app's root, where Svelte's delegated handlers run from

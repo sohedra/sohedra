@@ -1,4 +1,4 @@
-// Field.Label: its `for` and which control it follows as controls change, a non-native label's
+// Field.Label: its id, its `for` and which control it follows as controls change, a non-native label's
 // click, the disabled state from Field.Item, its development errors, and label activation in shadow
 // roots, detached roots and nested buttons.
 
@@ -295,5 +295,20 @@ describe("Field.Label", () => {
 
 			await expect.element(screen.getByRole("textbox")).not.toHaveFocus();
 		});
+	});
+
+	describe("prop: id", () => {
+		it.each([undefined, null])(
+			"keeps the generated id the control is labelled by when it is %s",
+			async (id) => {
+				const screen = await render(FieldDemo, { label: { id } });
+
+				const labelId = screen.getByTestId("label").element().id;
+				expect(labelId).not.toBe("");
+				await expect
+					.element(screen.getByRole("textbox"))
+					.toHaveAttribute("aria-labelledby", labelId);
+			},
+		);
 	});
 });

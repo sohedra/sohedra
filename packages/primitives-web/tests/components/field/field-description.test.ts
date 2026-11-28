@@ -36,4 +36,19 @@ describe("Field.Description", () => {
 
 		await expect.element(screen.getByTestId("description")).toHaveAttribute("data-disabled");
 	});
+
+	describe("prop: id", () => {
+		it.each([undefined, null])(
+			"keeps the generated id the control is described by when it is %s",
+			async (id) => {
+				const screen = await render(FieldDemo, { description: { id } });
+
+				const descriptionId = screen.getByTestId("description").element().id;
+				expect(descriptionId).not.toBe("");
+				await expect
+					.element(screen.getByRole("textbox"))
+					.toHaveAttribute("aria-describedby", descriptionId);
+			},
+		);
+	});
 });

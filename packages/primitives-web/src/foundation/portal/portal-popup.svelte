@@ -18,7 +18,7 @@
 		mounted: boolean;
 		/** The `container` prop: where the portal element goes. */
 		container: PortalContainer;
-		/** The portal element's generated id. */
+		/** The portal element's id: the user's, else the generated one. */
 		id: string;
 		/**
 		 * For the portal element: marks the presses in the portal that are inside the popups the popup
@@ -35,10 +35,6 @@
 	// 3. Shared behaviours
 	// A popup that takes focus has its portal manage focus across the move.
 	const portal = useFocusPortal(() => ({ container }));
-
-	// 4. Own wiring
-	// The id the element renders with: the user's when given.
-	const ownedId = $derived("id" in user ? (user.id as string | undefined) : id);
 </script>
 
 <!--
@@ -48,7 +44,7 @@
 -->
 {#if mounted}
 	{#if portal.guarded}<span {...portal.guardBefore}></span><span
-			aria-owns={ownedId}
+			aria-owns={id}
 			style={ownerVisuallyHidden}
 		></span>{/if}
 	{#if portal.container}

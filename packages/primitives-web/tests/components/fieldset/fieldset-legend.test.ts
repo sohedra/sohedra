@@ -1,4 +1,4 @@
-// Fieldset.Legend: the fieldset's aria-labelledby as the legend mounts, changes its id and goes,
+// Fieldset.Legend: its id, the fieldset's aria-labelledby as the legend mounts, changes its id and goes,
 // its disabled state, and the error outside a root.
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -55,6 +55,21 @@ describe("Fieldset.Legend", () => {
 		// Svelte's dev build appends the component stack to the message.
 		await expect(render(FieldsetLegend)).rejects.toThrow(
 			"Sohedra: <Fieldset.Legend> must be placed within <Fieldset.Root>.",
+		);
+	});
+
+	describe("prop: id", () => {
+		it.each([undefined, null])(
+			"keeps the generated id the fieldset is labelled by when it is %s",
+			async (id) => {
+				const screen = await render(FieldsetDemo, { legend: { id } });
+
+				const legendId = screen.getByText("Legend").element().id;
+				expect(legendId).not.toBe("");
+				await expect
+					.element(screen.getByRole("group"))
+					.toHaveAttribute("aria-labelledby", legendId);
+			},
 		);
 	});
 });

@@ -1,6 +1,6 @@
-// Popover.Trigger: the error without a root, the disabled trigger, the data attributes a press and
-// a hover set, the keys of a trigger rendered as a <div>, and toggling contained and detached
-// triggers.
+// Popover.Trigger: the error without a root, its generated id, the disabled trigger, the data
+// attributes a press and a hover set, the keys of a trigger rendered as a <div>, and toggling
+// contained and detached triggers.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
@@ -20,6 +20,21 @@ describe("Popover.Trigger", () => {
 		} finally {
 			errorSpy.mockRestore();
 		}
+	});
+
+	describe("prop: id", () => {
+		it("keeps the generated id when it is undefined, and the popover still knows the trigger", async () => {
+			await render(PopoverDemo, { triggerProps: { id: undefined } });
+			const trigger = page.getByRole("button", { name: "Toggle" });
+			await userEvent.click(trigger);
+
+			await expect.element(page.getByRole("dialog")).toBeInTheDocument();
+			expect(trigger.element().id).not.toBe("");
+			await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+			await expect
+				.element(trigger)
+				.toHaveAttribute("aria-controls", page.getByRole("dialog").element().id);
+		});
 	});
 
 	describe("prop: disabled", () => {

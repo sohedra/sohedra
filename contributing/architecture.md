@@ -301,9 +301,10 @@ its row in the same change: `pnpm lint` fails on a job without one.
 - **Accessibility.** Role and state attributes are written on the `<Part>` tag from store state.
   Attributes that link elements (`aria-labelledby`, `aria-controls`) come from the wiring that owns
   the link, and name an id only while its element is in the document. Ids come from `$props.id()`
-  through `sohedraId(uid, suffix)`. Core moves focus only through `platform.focus`. On Lynx, a part
-  sets every stable `accessibility-*` attribute that describes it, also where an engine drops it
-  today.
+  through `sohedraId(uid, suffix)`; a part renders `partId(id, generated)`, so an `id` prop that is
+  `undefined` or `null` keeps the generated id. Core moves focus only through `platform.focus`. On
+  Lynx, a part sets every stable `accessibility-*` attribute that describes it, also where an engine
+  drops it today.
 - **Styling hooks.** The web exports `<X><Part>DataAttributes` (`data-<state>`) and
   `<X><Part>CssVariables`, each entry with a doc comment, and maps state to them with a
   `…StateMapping` in `<x>-attributes.ts`. Every `data-…` and `--…` name is spelled once, in its
