@@ -1,82 +1,70 @@
-// Field.Validity: the validity data its `children` snippet receives, reported through
-// fixtures/field-validity-report.svelte, in each validation mode.
+// Field.Validity: the validity data its `children` snippet receives in each validation mode, as the
+// demo's report hands it to the test, and how a change revalidates it after a stale custom error
+// or a bad number.
+
 import { describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
-import { act, createRenderer, screen } from "../../shim/index.js";
-import { blur, change, click, focus } from "./field-test-utils.js";
-import FieldFixture from "./fixtures/field-fixture.svelte";
-import FieldInSohedraForm from "./fixtures/field-in-sohedra-form.svelte";
+import FieldDemo from "./fixtures/field-demo.svelte";
+import FieldInForm from "./fixtures/field-in-form.svelte";
 
-describe("<Field.Validity />", () => {
-	const { render } = createRenderer();
-
-	const textbox = () => screen.getByRole<HTMLInputElement>("textbox");
-	const submit = () => click(screen.getByText("submit"));
-
+describe("Field.Validity", () => {
 	it.each([{ validationMode: "onBlur" as const }, { validationMode: "onSubmit" as const }])(
-		"surfaces valueMissing immediately after a stale custom error in $validationMode mode",
+		"shows valueMissing right after a stale custom error in $validationMode mode",
 		async ({ validationMode }) => {
 			const handleValidity = vi.fn();
 			const validate = vi.fn(() => "custom error");
-
-			await render(FieldInSohedraForm, {
+			const screen = await render(FieldInForm, {
 				root: { validationMode, validate },
 				control: { required: true },
 				errors: [{ match: "valueMissing", text: "Required" }],
 				onValidity: handleValidity,
 			});
-
-			const input = textbox();
-			const establishInvalidState = () => {
+			const input = screen.getByRole("textbox");
+			const establishInvalidState = async () => {
 				if (validationMode === "onBlur") {
-					blur(input);
+					await userEvent.tab();
 				} else {
-					submit();
+					await userEvent.click(screen.getByRole("button", { name: "Submit" }));
 				}
 			};
 
-			focus(input);
-			change(input, "invalid");
-			establishInvalidState();
+			await userEvent.click(input);
+			await userEvent.fill(input, "invalid");
+			await establishInvalidState();
 
+			await expect.poll(() => validate).toHaveBeenCalledTimes(1);
 			expect(handleValidity.mock.lastCall?.[0].value).toBe("invalid");
 			expect(handleValidity.mock.lastCall?.[0].validity.customError).toBe(true);
 			expect(handleValidity.mock.lastCall?.[0].validity.valueMissing).toBe(false);
-			expect(validate).toHaveBeenCalledTimes(1);
 
-			focus(input);
-			change(input, "");
+			await userEvent.clear(input);
 
+			await expect.element(screen.getByText("Required")).toBeVisible();
 			expect(handleValidity.mock.lastCall?.[0].value).toBe("");
 			expect(handleValidity.mock.lastCall?.[0].validity.customError).toBe(
 				validationMode === "onSubmit",
 			);
 			expect(handleValidity.mock.lastCall?.[0].validity.valueMissing).toBe(true);
-			expect(screen.getByText("Required")).toBeVisible();
 			expect(validate).toHaveBeenCalledTimes(validationMode === "onBlur" ? 1 : 2);
 
-			if (validationMode === "onBlur") {
-				blur(input);
-			} else {
-				submit();
-			}
+			await establishInvalidState();
 
+			await expect.element(screen.getByText("Required")).toBeVisible();
 			expect(handleValidity.mock.lastCall?.[0].value).toBe("");
 			expect(handleValidity.mock.lastCall?.[0].validity.customError).toBe(
 				validationMode === "onSubmit",
 			);
 			expect(handleValidity.mock.lastCall?.[0].validity.valueMissing).toBe(true);
-			expect(screen.getByText("Required")).toBeVisible();
 		},
 	);
 
-	it("defers badInput during required change revalidation", async () => {
+	it("holds badInput back while a change revalidates a required field", async () => {
 		// Real browser input is needed: typing `e` into a number input only sets `badInput` when the
-		// browser handles the keystroke, which @testing-library/user-event does not emulate.
+		// browser handles the keystroke, which a dispatched event does not emulate.
 		const handleValidity = vi.fn();
-
-		await render(FieldFixture, {
+		const screen = await render(FieldDemo, {
 			root: { validationMode: "onBlur", validate: () => "custom error" },
 			control: { type: "number", required: true },
 			errors: [
@@ -85,108 +73,97 @@ describe("<Field.Validity />", () => {
 			],
 			onValidity: handleValidity,
 		});
+		const input = screen.getByRole("spinbutton");
+		const element = input.element() as HTMLInputElement;
 
-		const input = screen.getByRole<HTMLInputElement>("spinbutton");
+		await userEvent.type(input, "1[Tab]");
 
-		await act(() => userEvent.type(input, "1[Tab]"));
-
+		await expect.poll(() => handleValidity.mock.lastCall?.[0].validity.customError).toBe(true);
 		expect(handleValidity.mock.lastCall?.[0].value).toBe("1");
-		expect(handleValidity.mock.lastCall?.[0].validity.customError).toBe(true);
 
 		// `ControlOrMeta`: select-all is Meta+A on macOS.
-		await act(() => userEvent.type(input, "{ControlOrMeta>}a{/ControlOrMeta}e"));
+		await userEvent.type(input, "{ControlOrMeta>}a{/ControlOrMeta}e");
 
-		expect(input.validity.valueMissing).toBe(true);
-		expect(input.validity.badInput).toBe(true);
+		await expect.poll(() => element.validity.badInput).toBe(true);
+		expect(element.validity.valueMissing).toBe(true);
 		expect(handleValidity.mock.lastCall?.[0].value).toBe("1");
 		expect(handleValidity.mock.lastCall?.[0].validity.valueMissing).toBe(false);
 		expect(handleValidity.mock.lastCall?.[0].validity.badInput).toBe(false);
-		expect(screen.queryByText("Required")).toBe(null);
-		expect(screen.queryByText("Invalid number")).toBe(null);
+		expect(screen.getByText("Required").query()).toBe(null);
+		expect(screen.getByText("Invalid number").query()).toBe(null);
 	});
 
-	describe("validationMode=onSubmit", () => {
-		it("should pass validity data", async () => {
+	describe("in onSubmit mode", () => {
+		it("hands over the validity data from the first submit on", async () => {
 			const handleValidity = vi.fn();
-
-			await render(FieldInSohedraForm, {
+			const screen = await render(FieldInForm, {
 				control: { required: true },
 				onValidity: handleValidity,
 			});
-
-			const input = textbox();
+			const input = screen.getByRole("textbox");
 
 			expect(handleValidity.mock.lastCall?.[0].validity.valid).toBe(null);
 
-			submit();
+			await userEvent.click(screen.getByRole("button", { name: "Submit" }));
 
-			expect(handleValidity.mock.lastCall?.[0].validity.valid).toBe(false);
+			await expect.poll(() => handleValidity.mock.lastCall?.[0].validity.valid).toBe(false);
 			expect(handleValidity.mock.lastCall?.[0].validity.valueMissing).toBe(true);
 			expect(handleValidity.mock.lastCall?.[0]).toHaveProperty("transitionStatus");
 
-			focus(input);
-			change(input, "test");
+			await userEvent.fill(input, "test");
 
-			expect(handleValidity.mock.lastCall?.[0].value).toBe("test");
+			await expect.poll(() => handleValidity.mock.lastCall?.[0].value).toBe("test");
 			expect(handleValidity.mock.lastCall?.[0].validity.valid).toBe(true);
 			expect(handleValidity.mock.lastCall?.[0].validity.valueMissing).toBe(false);
 		});
 	});
 
-	describe("validationMode=onBlur", () => {
-		it("should pass validity data", async () => {
+	describe("in onBlur mode", () => {
+		it("hands over the validity data once the control is blurred", async () => {
 			const handleValidity = vi.fn();
-
-			await render(FieldFixture, {
+			const screen = await render(FieldDemo, {
 				root: { validationMode: "onBlur" },
 				control: { required: true },
 				onValidity: handleValidity,
 			});
-
-			const input = textbox();
+			const input = screen.getByRole("textbox");
 
 			expect(handleValidity.mock.lastCall?.[0].validity.valid).toBe(null);
 
-			focus(input);
-			change(input, "test");
-			blur(input);
+			await userEvent.click(input);
+			await userEvent.fill(input, "test");
+			await userEvent.tab();
 
+			await expect.poll(() => handleValidity.mock.lastCall?.[0].validity.valid).toBe(true);
 			expect(handleValidity.mock.lastCall?.[0].value).toBe("test");
-			expect(handleValidity.mock.lastCall?.[0].validity.valid).toBe(true);
 			expect(handleValidity.mock.lastCall?.[0].validity.valueMissing).toBe(false);
 		});
 
-		it("should correctly pass errors when validate function returns a string", async () => {
+		it("hands over the error a validator returns as a string", async () => {
 			const handleValidity = vi.fn();
-
-			await render(FieldFixture, {
+			const screen = await render(FieldDemo, {
 				root: { validationMode: "onBlur", validate: () => "error" },
 				onValidity: handleValidity,
 			});
 
-			const input = textbox();
+			await userEvent.click(screen.getByRole("textbox"));
+			await userEvent.tab();
 
-			focus(input);
-			blur(input);
-
-			expect(handleValidity.mock.lastCall?.[0].error).toBe("error");
+			await expect.poll(() => handleValidity.mock.lastCall?.[0].error).toBe("error");
 			expect(handleValidity.mock.lastCall?.[0].errors).toEqual(["error"]);
 		});
 
-		it("should correctly pass errors when validate function returns an array of strings", async () => {
+		it("hands over the errors a validator returns as an array of strings", async () => {
 			const handleValidity = vi.fn();
-
-			await render(FieldFixture, {
+			const screen = await render(FieldDemo, {
 				root: { validationMode: "onBlur", validate: () => ["1", "2"] },
 				onValidity: handleValidity,
 			});
 
-			const input = textbox();
+			await userEvent.click(screen.getByRole("textbox"));
+			await userEvent.tab();
 
-			focus(input);
-			blur(input);
-
-			expect(handleValidity.mock.lastCall?.[0].error).toBe("1");
+			await expect.poll(() => handleValidity.mock.lastCall?.[0].error).toBe("1");
 			expect(handleValidity.mock.lastCall?.[0].errors).toEqual(["1", "2"]);
 		});
 	});

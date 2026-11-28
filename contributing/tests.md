@@ -34,19 +34,19 @@ is decided. Lynx packages use Rstest; web packages use Vitest.
 
 ## At a glance
 
-| Package           | Kind                                                        | Files                                               | Runs in                                              |
-| ----------------- | ----------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------- |
-| `primitives-core` | [Store and rules](#core)                                    | `tests/components/<x>/`, `tests/foundation/<job>/`  | Node, Vitest, on the fake platform; two modes        |
-| `primitives-web`  | [Parts](#web)                                               | `tests/components/<x>/<x>-<part>[.<topic>].test.ts` | Chromium and WebKit, Vitest browser mode; four modes |
-| `primitives-web`  | [Conformance](#shared-suites)                               | `<x>.conformance.test.ts`                           | Like parts                                           |
-| `primitives-web`  | [Accessibility](#web)                                       | `<x>.a11y.test.ts`                                  | Like parts                                           |
-| `primitives-web`  | [Server rendering](#web)                                    | `<x>.ssr.test.ts`; `<x>.hydration.test.ts`          | Node (`ssr` project); the browsers                   |
-| `primitives-web`  | [Exports](#web)                                             | `<x>.exports.test.ts`                               | Like parts                                           |
-| `primitives-lynx` | [Parts](#lynx-primitives)                                   | `tests/components/<x>/…`                            | Node, Rstest, on the binding's engine fake           |
-| `lynx`            | [The binding](#the-binding)                                 | `tests/<kind>/…`                                    | Node, Rstest; a few in Vitest                        |
-| `lynx-polyfill`   | [The polyfill](#the-polyfill)                               | `tests/<kind>/…`                                    | Node, Rstest; PrimJS suites in CI                    |
-| every package     | [Coverage and package checks](#coverage-and-package-checks) | `tests/coverage-baseline.json`, `publint`           | With the package's tests                             |
-| primitives        | [Kinds per component](#kinds-per-component)                 | `tests/coverage-exemptions.json`                    | `pnpm lint`                                          |
+| Package           | Kind                                                        | Files                                                                   | Runs in                                              |
+| ----------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------- |
+| `primitives-core` | [Store and rules](#core)                                    | `tests/components/<x>/`, `tests/foundation/<job>/`                      | Node, Vitest, on the fake platform; two modes        |
+| `primitives-web`  | [Parts](#web)                                               | `tests/components/<x>/<x>-<part>[.<topic>].test.ts`                     | Chromium and WebKit, Vitest browser mode; four modes |
+| `primitives-web`  | [Conformance](#shared-suites)                               | `<x>.conformance.test.ts`                                               | Like parts                                           |
+| `primitives-web`  | [Accessibility](#web)                                       | `<x>.a11y.test.ts`                                                      | Like parts                                           |
+| `primitives-web`  | [Server rendering](#web)                                    | `<x>.ssr.test.ts`; `<x>.hydration.test.ts`                              | Node (`ssr` project); the browsers                   |
+| `primitives-web`  | [Exports](#web)                                             | `<x>.exports.test.ts`; `tests/index.exports.test.ts` for the root entry | Like parts                                           |
+| `primitives-lynx` | [Parts](#lynx-primitives)                                   | `tests/components/<x>/…`                                                | Node, Rstest, on the binding's engine fake           |
+| `lynx`            | [The binding](#the-binding)                                 | `tests/<kind>/…`                                                        | Node, Rstest; a few in Vitest                        |
+| `lynx-polyfill`   | [The polyfill](#the-polyfill)                               | `tests/<kind>/…`                                                        | Node, Rstest; PrimJS suites in CI                    |
+| every package     | [Coverage and package checks](#coverage-and-package-checks) | `tests/coverage-baseline.json`, `publint`                               | With the package's tests                             |
+| primitives        | [Kinds per component](#kinds-per-component)                 | `tests/coverage-exemptions.json`                                        | `pnpm lint`                                          |
 
 ## Modes
 
@@ -149,7 +149,7 @@ the family's words ("the control").
 | `tests/conformance/conformance-part.ts` (`describeConformance`) | Every part: its element, extra props, handlers, class and style, state attributes, `bind:ref`, attachments, `render` and `children`, server rendering and hydration |
 | `conformance-checked-control.ts`                                | Switch, then Checkbox and Radio                                                                                                                                     |
 | `conformance-popup.ts`, `conformance-detached-triggers.ts`      | Popover, then every popup                                                                                                                                           |
-| `conformance-field-control.ts`                                  | Planned, with the Field family                                                                                                                                      |
+| `conformance-field-control.ts`                                  | Switch and Field.Control, then every control that holds a value in a Field                                                                                          |
 
 A part's conformance setup is a `const` in its component's `<x>.conformance.test.ts`, next to the
 call that uses it; `conformance-setup.ts` types it. The suites' own components are in

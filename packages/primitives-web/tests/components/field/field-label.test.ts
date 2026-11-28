@@ -1,263 +1,299 @@
-// Field.Label: its `for`, a non-native label's click, which control it follows, its development
-// errors, and label activation in shadow roots, detached roots and nested buttons.
-import userEvent from "@testing-library/user-event";
-import { flushSync, mount, unmount } from "svelte";
-import { describe, expect, it, vi } from "vitest";
+// Field.Label: its `for` and which control it follows as controls change, a non-native label's
+// click, the disabled state from Field.Item, its development errors, and label activation in shadow
+// roots, detached roots and nested buttons.
 
-import { act, createRenderer, screen, within } from "../../shim/index.js";
-import FieldFixture from "./fixtures/field-fixture.svelte";
-import FieldLabelFixture from "./fixtures/field-label-fixture.svelte";
-import FieldNonNativeLabel from "./fixtures/field-non-native-label.svelte";
+import { type Component, flushSync, mount, unmount } from "svelte";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { render } from "vitest-browser-svelte";
+import { userEvent } from "vitest/browser";
 
-describe("<Field.Label />", () => {
-	const { render } = createRenderer();
+import FieldDemo from "./fixtures/field-demo.svelte";
+import FieldLabelControls from "./fixtures/field-label-controls.svelte";
 
-	it("should set htmlFor referencing the control automatically", async () => {
-		await render(FieldLabelFixture);
+/**
+ * Mounts `component` in a shadow root `depth` levels deep, unmounted when the test ends, and
+ * returns the innermost shadow root.
+ */
+function mountInShadow<Props extends Record<string, unknown>>(
+	component: Component<Props>,
+	props: Props,
+	depth = 1,
+): ShadowRoot {
+	const host = document.createElement("div");
+	document.body.append(host);
+	let shadow = host.attachShadow({ mode: "open" });
+	for (let level = 1; level < depth; level += 1) {
+		const inner = document.createElement("div");
+		shadow.append(inner);
+		shadow = inner.attachShadow({ mode: "open" });
+	}
+	const target = document.createElement("div");
+	shadow.append(target);
+	const app = mount(component, { target, props });
+	flushSync();
+	onTestFinished(() => {
+		void unmount(app);
+		host.remove();
+	});
+	return shadow;
+}
 
-		expect(screen.getByTestId("label")).toHaveAttribute("for", screen.getByRole("textbox").id);
+/** Silences console.error until the test ends, and returns its spy. */
+function spyOnConsoleError() {
+	const errorSpy = vi
+		.spyOn(console, "error")
+		.mockName("console.error")
+		.mockImplementation(() => {});
+	onTestFinished(() => errorSpy.mockRestore());
+	return errorSpy;
+}
+
+describe("Field.Label", () => {
+	it("points its for at the control's generated id", async () => {
+		const screen = await render(FieldDemo);
+		const control = screen.getByRole("textbox");
+
+		await expect.element(screen.getByTestId("label")).toHaveAttribute("for", control.element().id);
 	});
 
-	it("when nativeLabel={false}, clicking focuses the associated control", async () => {
-		const { user } = await render(FieldLabelFixture, {
+	it("focuses the control when a non-native label is clicked", async () => {
+		const screen = await render(FieldLabelControls, {
 			label: { nativeLabel: false },
 			renderAs: "div",
 		});
-
 		const label = screen.getByTestId("label");
-		const control = screen.getByTestId("control");
 
-		expect(label).not.toHaveAttribute("for");
+		await expect.element(label).not.toHaveAttribute("for");
 
-		await user.click(label);
-		expect(control).toHaveFocus();
+		await userEvent.click(label);
+		await expect.element(screen.getByTestId("control")).toHaveFocus();
 	});
 
-	describe("control selection", () => {
-		const a = { key: "a", id: "a" };
-		const b = { key: "b", id: "b" };
+	it("shows the disabled state of its Field.Item", async () => {
+		const screen = await render(FieldDemo, { item: { disabled: true } });
 
-		it("keeps the selected control id when another control unmounts", async () => {
-			const { setProps } = await render(FieldLabelFixture, { controls: [a, b] });
+		await expect.element(screen.getByTestId("label")).toHaveAttribute("data-disabled");
+	});
 
-			expect(screen.getByTestId("label")).toHaveAttribute("for", "a");
+	describe("which control it follows", () => {
+		it("follows the control that replaces the one it pointed at", async () => {
+			const screen = await render(FieldDemo, { control: { id: "control-a" } });
+			const label = screen.getByTestId("label");
 
-			await setProps({ controls: [a] });
+			await expect.element(label).toHaveAttribute("for", "control-a");
 
-			expect(screen.getByTestId("label")).toHaveAttribute("for", "a");
+			await screen.rerender({ swapTo: { id: "control-b" } });
+
+			await expect.element(label).toHaveAttribute("for", "control-b");
 		});
 
-		it("falls over to the remaining control when the selected one unmounts", async () => {
-			const { setProps } = await render(FieldLabelFixture, { controls: [a, b] });
+		it("follows the swapped-in control's id, and the control renders it", async () => {
+			const screen = await render(FieldDemo, { control: { id: "a" } });
+			const label = screen.getByTestId("label");
+			const control = screen.getByRole("textbox");
 
-			expect(screen.getByTestId("label")).toHaveAttribute("for", "a");
+			await expect.element(control).toHaveAttribute("id", "a");
+			await expect.element(label).toHaveAttribute("for", "a");
 
-			await setProps({ controls: [b] });
+			await screen.rerender({ swapTo: { id: "b" } });
 
-			expect(screen.getByTestId("label")).toHaveAttribute("for", "b");
+			await expect.element(control).toHaveAttribute("id", "b");
+			await expect.element(label).toHaveAttribute("for", "b");
+		});
+
+		it("drops a stale explicit id when an id-less control replaces the control that owned it", async () => {
+			const screen = await render(FieldDemo, { control: { id: "control" } });
+			const label = screen.getByTestId("label");
+			const control = screen.getByRole("textbox");
+
+			await expect.element(label).toHaveAttribute("for", "control");
+
+			await screen.rerender({ swapTo: {} });
+
+			await expect.poll(() => control.element().id).not.toBe("control");
+			await expect.element(label).toHaveAttribute("for", control.element().id);
+		});
+
+		it("follows the control's id when it changes", async () => {
+			const screen = await render(FieldDemo, { control: { id: "control-a" } });
+			const label = screen.getByTestId("label");
+
+			await expect.element(label).toHaveAttribute("for", "control-a");
+
+			await screen.rerender({ control: { id: "control-b" } });
+
+			await expect.element(label).toHaveAttribute("for", "control-b");
+		});
+
+		it("falls back to a generated id when the control's id is removed", async () => {
+			const screen = await render(FieldDemo, { control: { id: "control-a" } });
+			const label = screen.getByTestId("label");
+			const control = screen.getByRole("textbox");
+
+			await expect.element(label).toHaveAttribute("for", "control-a");
+			await expect.element(control).toHaveAttribute("id", "control-a");
+
+			await screen.rerender({ control: {} });
+
+			await expect.poll(() => control.element().id).not.toBe("control-a");
+			const updatedId = control.element().id;
+			expect(updatedId).not.toBe("");
+			await expect.element(label).toHaveAttribute("for", updatedId);
+		});
+
+		it("keeps the control it points at when another control unmounts", async () => {
+			const a = { key: "a", id: "a" };
+			const b = { key: "b", id: "b" };
+			const screen = await render(FieldLabelControls, { controls: [a, b] });
+			const label = screen.getByTestId("label");
+
+			await expect.element(label).toHaveAttribute("for", "a");
+
+			await screen.rerender({ controls: [a] });
+
+			await expect.element(label).toHaveAttribute("for", "a");
+		});
+
+		it("falls over to the remaining control when the one it points at unmounts", async () => {
+			const a = { key: "a", id: "a" };
+			const b = { key: "b", id: "b" };
+			const screen = await render(FieldLabelControls, { controls: [a, b] });
+			const label = screen.getByTestId("label");
+
+			await expect.element(label).toHaveAttribute("for", "a");
+
+			await screen.rerender({ controls: [b] });
+
+			await expect.element(label).toHaveAttribute("for", "b");
 		});
 	});
 
-	it("reflects the disabled state from Field.Item", async () => {
-		await render(FieldLabelFixture, { controls: [], item: { disabled: true } });
+	describe("in development", () => {
+		it("logs no error by default", async () => {
+			const errorSpy = spyOnConsoleError();
 
-		expect(screen.getByTestId("label")).toHaveAttribute("data-disabled");
-	});
+			const screen = await render(FieldDemo);
+			await expect.element(screen.getByTestId("label")).toBeInTheDocument();
 
-	describe("dev warnings", () => {
-		it("does not warn by default", async () => {
-			const errorSpy = vi
-				.spyOn(console, "error")
-				.mockName("console.error")
-				.mockImplementation(() => {});
-
-			try {
-				await render(FieldLabelFixture);
-
-				expect(errorSpy).not.toHaveBeenCalled();
-			} finally {
-				errorSpy.mockRestore();
-			}
+			expect(errorSpy).not.toHaveBeenCalled();
 		});
 
-		it("does not warn when the render function returns no element", async () => {
-			const errorSpy = vi
-				.spyOn(console, "error")
-				.mockName("console.error")
-				.mockImplementation(() => {});
+		it("logs no error when its render snippet renders no element", async () => {
+			const errorSpy = spyOnConsoleError();
 			// The render snippet doesn't spread `props`, which Sohedra warns about separately.
 			const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+			onTestFinished(() => warnSpy.mockRestore());
 
-			try {
-				await render(FieldLabelFixture, { controls: [], renderAs: "empty" });
+			const screen = await render(FieldLabelControls, { controls: [], renderAs: "empty" });
+			await expect.element(screen.getByTestId("root")).toBeInTheDocument();
 
-				expect(errorSpy).not.toHaveBeenCalled();
-			} finally {
-				errorSpy.mockRestore();
-				warnSpy.mockRestore();
-			}
+			expect(errorSpy).not.toHaveBeenCalled();
 		});
 
-		it("errors if nativeLabel=true but ref is not a label", async () => {
-			const errorSpy = vi
-				.spyOn(console, "error")
-				.mockName("console.error")
-				.mockImplementation(() => {});
+		it("logs an error when nativeLabel is true but it renders no <label>", async () => {
+			const errorSpy = spyOnConsoleError();
 
-			try {
-				await render(FieldLabelFixture, { label: { nativeLabel: true }, renderAs: "div" });
-
-				expect(errorSpy).toHaveBeenCalledTimes(1);
-				expect(errorSpy).toHaveBeenCalledWith(
-					expect.stringContaining(
-						"Sohedra: <Field.Label> expected a <label> element because the `nativeLabel` prop is true. " +
-							"Rendering a non-<label> disables native label association, so `for` will not " +
-							"work. Use a real <label> in the `render` snippet, or set `nativeLabel` to `false`.",
-					),
-				);
-			} finally {
-				errorSpy.mockRestore();
-			}
-		});
-
-		it("errors if nativeLabel=false but ref is a label", async () => {
-			const errorSpy = vi
-				.spyOn(console, "error")
-				.mockName("console.error")
-				.mockImplementation(() => {});
-
-			try {
-				await render(FieldLabelFixture, { label: { nativeLabel: false } });
-
-				expect(errorSpy).toHaveBeenCalledTimes(1);
-				expect(errorSpy).toHaveBeenCalledWith(
-					expect.stringContaining(
-						"Sohedra: <Field.Label> expected a non-<label> element because the `nativeLabel` prop is false. " +
-							"Rendering a <label> assumes native label behavior while Sohedra treats it as " +
-							"non-native, which can cause unexpected pointer behavior. Use a non-<label> in the " +
-							"`render` snippet, or set `nativeLabel` to `true`.",
-					),
-				);
-			} finally {
-				errorSpy.mockRestore();
-			}
-		});
-	});
-});
-
-describe("useLabel", () => {
-	const { render } = createRenderer();
-
-	it("preserves native label activation inside a shadow root", async () => {
-		const host = document.createElement("div");
-		const shadowRoot = host.attachShadow({ mode: "open" });
-		const container = document.createElement("div");
-		shadowRoot.appendChild(container);
-		document.body.appendChild(host);
-
-		try {
-			const app = mount(FieldFixture, { target: container, props: { label: {} } });
-			flushSync();
-
-			try {
-				const control = within(container).getByRole("textbox", { name: "Label" });
-
-				await userEvent.setup().click(within(container).getByText("Label"));
-				flushSync();
-
-				expect(shadowRoot.activeElement).toBe(control);
-			} finally {
-				void unmount(app);
-			}
-		} finally {
-			host.remove();
-		}
-	});
-
-	// Any control the label points at shows the same.
-	it("does not throw when a label is clicked in a detached root", async () => {
-		const container = document.createElement("div");
-
-		const app = mount(FieldLabelFixture, {
-			target: container,
-			props: {
-				label: { nativeLabel: false },
+			const screen = await render(FieldLabelControls, {
+				label: { nativeLabel: true },
 				renderAs: "div",
-				controls: [{ id: "country" }],
-			},
-		});
-		flushSync();
-
-		const errors: ErrorEvent[] = [];
-		function handleError(event: ErrorEvent) {
-			event.preventDefault();
-			errors.push(event);
-		}
-		window.addEventListener("error", handleError);
-
-		try {
-			await act(async () => {
-				within(container).getByText("Label").click();
 			});
+			await expect.element(screen.getByTestId("label")).toBeInTheDocument();
 
-			expect(errors).toHaveLength(0);
-		} finally {
-			window.removeEventListener("error", handleError);
-			void unmount(app);
-		}
-	});
-
-	it("does not focus the control when a composed click originates inside a nested button", async () => {
-		await render(FieldLabelFixture, {
-			label: { nativeLabel: false },
-			renderAs: "nested-button",
-			controls: [{ id: "control" }],
+			expect(errorSpy).toHaveBeenCalledTimes(1);
+			expect(errorSpy).toHaveBeenCalledWith(
+				expect.stringContaining(
+					"Sohedra: <Field.Label> expected a <label> element because the `nativeLabel` prop is true. " +
+						"Rendering a non-<label> disables native label association, so `for` will not " +
+						"work. Use a real <label> in the `render` snippet, or set `nativeLabel` to `false`.",
+				),
+			);
 		});
 
-		const button = screen.getByRole("button");
-		const target = button.querySelector("span")?.shadowRoot?.querySelector("span");
-		const control = screen.getByRole("textbox");
+		it("logs an error when nativeLabel is false but it renders a <label>", async () => {
+			const errorSpy = spyOnConsoleError();
 
-		expect(target).not.toBeNull();
+			const screen = await render(FieldDemo, { label: { nativeLabel: false } });
+			await expect.element(screen.getByTestId("label")).toBeInTheDocument();
 
-		await act(async () => {
-			target?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+			expect(errorSpy).toHaveBeenCalledTimes(1);
+			expect(errorSpy).toHaveBeenCalledWith(
+				expect.stringContaining(
+					"Sohedra: <Field.Label> expected a non-<label> element because the `nativeLabel` prop is false. " +
+						"Rendering a <label> assumes native label behavior while Sohedra treats it as " +
+						"non-native, which can cause unexpected pointer behavior. Use a non-<label> in the " +
+						"`render` snippet, or set `nativeLabel` to `true`.",
+				),
+			);
+		});
+	});
+
+	describe("label activation", () => {
+		it("keeps a native label's activation inside a shadow root", async () => {
+			const shadow = mountInShadow(FieldDemo, {});
+			const control = shadow.querySelector<HTMLInputElement>("input")!;
+
+			await userEvent.click(shadow.querySelector<HTMLElement>('[data-testid="label"]')!);
+
+			await expect.poll(() => shadow.activeElement).toBe(control);
 		});
 
-		expect(control).not.toHaveFocus();
-	});
-});
-
-describe("Field (Sohedra)", () => {
-	describe("non-native label", () => {
 		it.each([
 			["a shadow root", 1],
 			["a nested shadow root", 2],
-		] as const)("focuses the control in %s", (_, depth) => {
-			const host = document.createElement("div");
-			document.body.append(host);
-			let root: ShadowRoot = host.attachShadow({ mode: "open" });
-			for (let level = 1; level < depth; level += 1) {
-				const inner = document.createElement("div");
-				root.append(inner);
-				root = inner.attachShadow({ mode: "open" });
-			}
-			const target = document.createElement("div");
-			root.append(target);
-			const app = mount(FieldNonNativeLabel, { target });
-			try {
-				flushSync();
-				const label = root.querySelector<HTMLElement>('[data-testid="label"]')!;
-				const control = root.querySelector<HTMLInputElement>('[data-testid="control"]')!;
-				expect(label).not.toHaveAttribute("for");
+		] as const)("focuses the control from a non-native label in %s", async (_, depth) => {
+			const shadow = mountInShadow(
+				FieldLabelControls,
+				{ label: { nativeLabel: false }, renderAs: "div" },
+				depth,
+			);
+			const label = shadow.querySelector<HTMLElement>('[data-testid="label"]')!;
+			const control = shadow.querySelector<HTMLInputElement>('[data-testid="control"]')!;
+			expect(label).not.toHaveAttribute("for");
 
-				label.click();
+			await userEvent.click(label);
 
-				expect(root.activeElement).toBe(control);
-			} finally {
-				void unmount(app);
-				host.remove();
+			await expect.poll(() => shadow.activeElement).toBe(control);
+		});
+
+		// Any control the label points at shows the same.
+		it("doesn't throw when a label is clicked in a detached root", async () => {
+			const container = document.createElement("div");
+			const app = mount(FieldLabelControls, {
+				target: container,
+				props: { label: { nativeLabel: false }, renderAs: "div", controls: [{ id: "country" }] },
+			});
+			flushSync();
+			onTestFinished(() => void unmount(app));
+			const errors: ErrorEvent[] = [];
+			function handleError(event: ErrorEvent) {
+				event.preventDefault();
+				errors.push(event);
 			}
+			window.addEventListener("error", handleError);
+			onTestFinished(() => window.removeEventListener("error", handleError));
+
+			// A detached root has no box for a real pointer: the script's click is the case.
+			container.querySelector<HTMLElement>('[data-testid="label"]')!.click();
+			flushSync();
+
+			expect(errors).toHaveLength(0);
+		});
+
+		it("doesn't focus the control for a composed click from inside a nested button", async () => {
+			const screen = await render(FieldLabelControls, {
+				label: { nativeLabel: false },
+				renderAs: "nested-button",
+				controls: [{ id: "control" }],
+			});
+			const button = screen.getByRole("button").element();
+			const target = button.querySelector("span")?.shadowRoot?.querySelector("span");
+
+			expect(target).not.toBeNull();
+
+			// The target is an empty span in a shadow root, with no box for a real pointer.
+			target?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+
+			await expect.element(screen.getByRole("textbox")).not.toHaveFocus();
 		});
 	});
 });

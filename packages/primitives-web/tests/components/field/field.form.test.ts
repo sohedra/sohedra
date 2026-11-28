@@ -1,551 +1,470 @@
-// Field validation outside a Form: the validate prop, async results and their pending state, and
-// each validationMode, as the control, label, description and errors show them.
+// How a Field validates and shows the result on its parts: the validate prop outside a Form, async
+// results and the state while they are pending, and each native constraint in onBlur mode, as
+// the control, label, description and errors show them.
+
+import type { ComponentProps } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page } from "vitest/browser";
+import { type Locator, userEvent } from "vitest/browser";
 
 import FieldRoot from "#lib/components/field/field-root.svelte";
-import type { Field } from "#lib/components/field/index.js";
+import type { FieldValidityState } from "#lib/components/field/index.js";
 
-import {
-	blur,
-	byTestId,
-	change,
-	click,
-	createDeferredValidator,
-	flushMicrotasks,
-	focus,
-} from "./field-test-utils.js";
-import FieldFixture from "./fixtures/field-fixture.svelte";
+import { deferredValidator } from "../../kit/kit-form.js";
+import { nextTask } from "../../kit/kit-frames.js";
+import FieldDemo from "./fixtures/field-demo.svelte";
+import FieldInForm from "./fixtures/field-in-form.svelte";
 
-const minLength = (value: unknown) => ((value as string).length < 3 ? "error" : null);
+/** The demo, or the demo in a Form with `form`, with its parts. */
+async function setup(
+	props: ComponentProps<typeof FieldDemo> & { form?: ComponentProps<typeof FieldInForm> } = {},
+) {
+	const { form, ...field } = props;
+	const screen = form
+		? await render(FieldInForm, { ...field, ...form })
+		: await render(FieldDemo, field);
+	return {
+		screen,
+		root: screen.getByTestId("root"),
+		control: screen.getByRole("textbox"),
+		label: screen.getByTestId("label"),
+		description: screen.getByTestId("description"),
+		error: screen.getByTestId("error"),
+		submit: () => userEvent.click(screen.getByRole("button", { name: "Submit" })),
+	};
+}
+
+/** Focuses the control and moves focus on, as Tab does. */
+async function focusAndBlur(control: Locator) {
+	await userEvent.click(control);
+	await userEvent.tab();
+}
 
 describe("Field.Root", () => {
-	const root = () => byTestId("root");
-	const control = () => byTestId<HTMLInputElement>("control");
-
-	const label = () => byTestId("label");
-	const description = () => byTestId("description");
-
-	describe("prop: validate", () => {
-		it("when not in <Form> the function does not run by default", async () => {
+	describe("validate", () => {
+		it("doesn't run outside a Form in the default mode", async () => {
 			const validateSpy = vi.fn(() => "error");
-			await render(FieldFixture, { root: { validate: validateSpy }, errors: [{}] });
+			const { screen, control } = await setup({ root: { validate: validateSpy } });
 
-			expect(page.getByText("error").query()).toBe(null);
+			expect(screen.getByText("error").query()).toBe(null);
 
-			focus(control());
-			change(control(), "abc");
+			await userEvent.click(control);
+			await userEvent.fill(control, "abc");
 			expect(validateSpy.mock.calls.length).toBe(0);
-			expect(page.getByText("error").query()).toBe(null);
+			expect(screen.getByText("error").query()).toBe(null);
 
-			blur(control());
+			await userEvent.tab();
 			expect(validateSpy.mock.calls.length).toBe(0);
-			expect(page.getByText("error").query()).toBe(null);
+			expect(screen.getByText("error").query()).toBe(null);
 		});
 
-		describe("async validation pending state", () => {
-			it.each(["onSubmit", "onChange", "onBlur"] as const)(
-				"publishes neutral validity while a validator is in flight in %s mode",
-				async (validationMode) => {
-					let resolveValidate: ((value: string | null) => void) | undefined;
-					const validate = vi.fn(
-						() =>
-							new Promise<string | null>((resolve) => {
-								resolveValidate = resolve;
-							}),
-					);
+		// A part that needs no parent and no pointer, rendered directly.
+		it("accepts synchronous and async validators that return nothing", async () => {
+			const sync = await render(FieldRoot, { "data-testid": "sync", validate: () => {} });
+			const async = await render(FieldRoot, { "data-testid": "async", validate: async () => {} });
 
-					await render(FieldFixture, {
-						root: { name: "username", validationMode, validate },
-						errors: [{}],
-						form: {},
-					});
-
-					focus(control());
-					change(control(), "taken");
-					if (validationMode === "onBlur") {
-						blur(control());
-					} else if (validationMode === "onSubmit") {
-						click(page.getByText("submit").element() as HTMLElement);
-					}
-
-					expect(validate).toHaveBeenCalledTimes(1);
-					expect(root()).not.toHaveAttribute("data-valid");
-					expect(root()).not.toHaveAttribute("data-invalid");
-					expect(control()).not.toHaveAttribute("aria-invalid");
-					expect(page.getByTestId("error").query()).toBe(null);
-
-					resolveValidate?.("Username is taken");
-					await flushMicrotasks();
-
-					expect(root()).toHaveAttribute("data-invalid", "");
-					expect(control()).toHaveAttribute("aria-invalid", "true");
-					expect(byTestId("error")).toHaveTextContent("Username is taken");
-				},
-			);
-
-			it.each(["onChange", "onBlur"] as const)(
-				"retires a previously valid result to neutral while revalidating in %s mode",
-				async (validationMode) => {
-					const { validate, resolvers } = createDeferredValidator();
-
-					await render(FieldFixture, { root: { validationMode, validate }, errors: [{}] });
-
-					focus(control());
-					change(control(), "good");
-					if (validationMode === "onBlur") {
-						blur(control());
-					}
-
-					resolvers[0](null);
-					await flushMicrotasks();
-
-					expect(root()).toHaveAttribute("data-valid", "");
-
-					if (validationMode === "onBlur") {
-						focus(control());
-						blur(control());
-					} else {
-						change(control(), "taken");
-					}
-
-					// A valid result never blocks submission, so it retires to neutral mid-flight.
-					expect(root()).not.toHaveAttribute("data-valid");
-					expect(root()).not.toHaveAttribute("data-invalid");
-
-					resolvers[1]("Username is taken");
-					await flushMicrotasks();
-
-					expect(root()).toHaveAttribute("data-invalid", "");
-					expect(byTestId("error")).toHaveTextContent("Username is taken");
-				},
-			);
-
-			it.each(["onChange", "onBlur"] as const)(
-				"keeps a previously resolved error while revalidating in %s mode",
-				async (validationMode) => {
-					const { validate, resolvers } = createDeferredValidator();
-					const onSubmit = vi.fn();
-
-					await render(FieldFixture, {
-						root: { name: "username", validationMode, validate },
-						errors: [{}],
-						form: { onSubmit },
-					});
-
-					focus(control());
-					change(control(), "taken");
-					if (validationMode === "onBlur") {
-						blur(control());
-					}
-
-					resolvers[0]("Username is taken");
-					await flushMicrotasks();
-
-					expect(root()).toHaveAttribute("data-invalid", "");
-
-					// A keystroke would optimistically clear the error through the revalidate path, so
-					// re-trigger validation without changing the value.
-					if (validationMode === "onBlur") {
-						focus(control());
-						blur(control());
-					} else {
-						change(control(), "taken2");
-					}
-
-					// The resolved error stays published mid-flight so it keeps blocking submission.
-					expect(root()).toHaveAttribute("data-invalid", "");
-					expect(byTestId("error")).toHaveTextContent("Username is taken");
-
-					click(page.getByText("submit").element() as HTMLElement);
-
-					expect(onSubmit).not.toHaveBeenCalled();
-
-					resolvers[resolvers.length - 1](null);
-					await flushMicrotasks();
-
-					expect(root()).not.toHaveAttribute("data-invalid");
-					expect(page.getByTestId("error").query()).toBe(null);
-				},
-			);
-
-			it("retires a stale native error to neutral once the constraint passes again", async () => {
-				const { validate, resolvers } = createDeferredValidator();
-				const onSubmit = vi.fn();
-
-				await render(FieldFixture, {
-					root: { name: "email", validationMode: "onChange", validate },
-					control: { type: "email" },
-					errors: [{}],
-					form: { onSubmit },
-				});
-
-				change(control(), "nope");
-
-				resolvers[resolvers.length - 1](null);
-				await flushMicrotasks();
-
-				expect(root()).toHaveAttribute("data-invalid", "");
-
-				change(control(), "name@example.com");
-
-				// `nextState` already carries the fresh native verdict, so the previous native error must
-				// not survive the pending window and keep blocking submission.
-				expect(root()).not.toHaveAttribute("data-invalid");
-				expect(root()).not.toHaveAttribute("data-valid");
-				expect(page.getByTestId("error").query()).toBe(null);
-
-				click(page.getByText("submit").element() as HTMLElement);
-
-				expect(onSubmit).toHaveBeenCalledTimes(1);
-
-				resolvers[resolvers.length - 1](null);
-				await flushMicrotasks();
-
-				expect(root()).toHaveAttribute("data-valid", "");
-			});
-		});
-
-		it("accepts synchronous and async validators with no return value", async () => {
-			await render(FieldRoot, { "data-testid": "sync", validate: () => {} });
-			await render(FieldRoot, { "data-testid": "async", validate: async () => {} });
-
-			await expect.element(page.getByTestId("sync")).toBeInTheDocument();
-			await expect.element(page.getByTestId("async")).toBeInTheDocument();
+			await expect.element(sync.getByTestId("sync")).toBeInTheDocument();
+			await expect.element(async.getByTestId("async")).toBeInTheDocument();
 		});
 	});
 
-	describe("prop: validationMode", () => {
-		describe("onChange", () => {
-			it("validates the field on change", async () => {
-				await render(FieldFixture, {
-					root: { validationMode: "onChange", validate: minLength },
-					errors: [{}],
+	describe("while an async validator runs", () => {
+		it.each(["onSubmit", "onChange", "onBlur"] as const)(
+			"shows neutral validity while it is in flight in %s mode",
+			async (validationMode) => {
+				let resolveValidate: ((value: string | null) => void) | undefined;
+				const validate = vi.fn(
+					() =>
+						new Promise<string | null>((resolve) => {
+							resolveValidate = resolve;
+						}),
+				);
+				const { root, control, error, submit } = await setup({
+					root: { name: "username", validationMode, validate },
+					form: {},
 				});
 
-				expect(page.getByText("error").query()).toBe(null);
+				await userEvent.click(control);
+				await userEvent.fill(control, "taken");
+				if (validationMode === "onBlur") {
+					await userEvent.tab();
+				} else if (validationMode === "onSubmit") {
+					await submit();
+				}
 
-				change(control(), "t");
+				await expect.poll(() => validate).toHaveBeenCalledTimes(1);
+				await expect.element(root).not.toHaveAttribute("data-valid");
+				await expect.element(root).not.toHaveAttribute("data-invalid");
+				await expect.element(control).not.toHaveAttribute("aria-invalid");
+				expect(error.query()).toBe(null);
 
-				expect(control()).toHaveAttribute("data-invalid", "");
-				expect(control()).toHaveAttribute("aria-invalid", "true");
+				resolveValidate?.("Username is taken");
+
+				await expect.element(root).toHaveAttribute("data-invalid", "");
+				await expect.element(control).toHaveAttribute("aria-invalid", "true");
+				await expect.element(error).toHaveTextContent("Username is taken");
+			},
+		);
+
+		it.each(["onChange", "onBlur"] as const)(
+			"retires a valid result to neutral while it revalidates in %s mode",
+			async (validationMode) => {
+				const { validate, resolvers } = deferredValidator();
+				const { root, control, error } = await setup({ root: { validationMode, validate } });
+
+				await userEvent.click(control);
+				await userEvent.fill(control, "good");
+				if (validationMode === "onBlur") {
+					await userEvent.tab();
+				}
+
+				await expect.poll(() => resolvers.length).toBe(1);
+				resolvers[0]!(null);
+
+				await expect.element(root).toHaveAttribute("data-valid", "");
+
+				if (validationMode === "onBlur") {
+					await focusAndBlur(control);
+				} else {
+					await userEvent.fill(control, "taken");
+				}
+
+				// A valid result never blocks submission, so it retires to neutral mid-flight.
+				await expect.element(root).not.toHaveAttribute("data-valid");
+				await expect.element(root).not.toHaveAttribute("data-invalid");
+
+				resolvers[1]!("Username is taken");
+
+				await expect.element(root).toHaveAttribute("data-invalid", "");
+				await expect.element(error).toHaveTextContent("Username is taken");
+			},
+		);
+
+		it.each(["onChange", "onBlur"] as const)(
+			"keeps an error it resolved while it revalidates in %s mode",
+			async (validationMode) => {
+				const { validate, resolvers } = deferredValidator();
+				const onSubmit = vi.fn();
+				const { root, control, error, submit } = await setup({
+					root: { name: "username", validationMode, validate },
+					form: { onSubmit },
+				});
+
+				await userEvent.click(control);
+				await userEvent.fill(control, "taken");
+				if (validationMode === "onBlur") {
+					await userEvent.tab();
+				}
+
+				await expect.poll(() => resolvers.length).toBe(1);
+				resolvers[0]!("Username is taken");
+
+				await expect.element(root).toHaveAttribute("data-invalid", "");
+
+				// A keystroke would optimistically clear the error through the revalidate path, so
+				// re-trigger validation without changing the value.
+				if (validationMode === "onBlur") {
+					await focusAndBlur(control);
+				} else {
+					await userEvent.fill(control, "taken2");
+				}
+
+				// The resolved error stays published mid-flight so it keeps blocking submission.
+				await expect.element(root).toHaveAttribute("data-invalid", "");
+				await expect.element(error).toHaveTextContent("Username is taken");
+
+				await submit();
+
+				expect(onSubmit).not.toHaveBeenCalled();
+
+				resolvers[resolvers.length - 1]!(null);
+
+				await expect.element(root).not.toHaveAttribute("data-invalid");
+				await expect.poll(() => error.query()).toBe(null);
+			},
+		);
+
+		it("retires a stale native error to neutral once the constraint passes again", async () => {
+			const { validate, resolvers } = deferredValidator();
+			const onSubmit = vi.fn();
+			const { root, control, error, submit } = await setup({
+				root: { name: "email", validationMode: "onChange", validate },
+				control: { type: "email" },
+				form: { onSubmit },
 			});
+
+			await userEvent.fill(control, "nope");
+
+			await expect.poll(() => resolvers.length).toBe(1);
+			resolvers[resolvers.length - 1]!(null);
+
+			await expect.element(root).toHaveAttribute("data-invalid", "");
+
+			await userEvent.fill(control, "name@example.com");
+
+			// `nextState` already carries the fresh native verdict, so the previous native error must
+			// not survive the pending window and keep blocking submission.
+			await expect.element(root).not.toHaveAttribute("data-invalid");
+			await expect.element(root).not.toHaveAttribute("data-valid");
+			expect(error.query()).toBe(null);
+
+			await submit();
+
+			expect(onSubmit).toHaveBeenCalledTimes(1);
+
+			resolvers[resolvers.length - 1]!(null);
+
+			await expect.element(root).toHaveAttribute("data-valid", "");
 		});
 
-		describe("onBlur", () => {
-			it("validates the field on blur", async () => {
-				await render(FieldFixture, {
-					root: { validationMode: "onBlur", validate: minLength },
-					errors: [{}],
-				});
+		it("ignores a result for a value it no longer holds", async () => {
+			const { validate, byValue } = deferredValidator();
+			const { screen, control } = await setup({ root: { validationMode: "onChange", validate } });
 
-				expect(page.getByText("error").query()).toBe(null);
+			await userEvent.fill(control, "old");
+			await userEvent.fill(control, "new");
 
-				focus(control());
-				change(control(), "t");
+			byValue.new!(null);
+			await nextTask();
 
-				expect(control()).not.toHaveAttribute("data-invalid");
+			expect(screen.getByText("old error").query()).toBe(null);
+			await expect.element(control).not.toHaveAttribute("aria-invalid");
 
-				blur(control());
+			byValue.old!("old error");
+			await nextTask();
 
-				expect(control()).toHaveAttribute("data-invalid", "");
-				expect(control()).toHaveAttribute("aria-invalid", "true");
+			expect(screen.getByText("old error").query()).toBe(null);
+			await expect.element(control).not.toHaveAttribute("aria-invalid");
+		});
+
+		it("shows the newest value's result when an older one resolves last", async () => {
+			const { validate, byValue } = deferredValidator();
+			const { root, error, control } = await setup({
+				root: { validationMode: "onChange", validate },
 			});
 
-			it("should not mark invalid if `valueMissing` is the only error and not yet dirtied", async () => {
-				await render(FieldFixture, {
+			await userEvent.fill(control, "first");
+			await userEvent.fill(control, "second");
+			byValue.second!(null);
+			await expect.element(root).toHaveAttribute("data-valid");
+			byValue.first!("stale");
+			await nextTask();
+
+			await expect.element(root).toHaveAttribute("data-valid");
+			expect(error.query()).toBe(null);
+		});
+	});
+
+	describe("in onBlur mode", () => {
+		it("isn't invalid while valueMissing is the only error and the value never changed", async () => {
+			const { control } = await setup({
+				root: { validationMode: "onBlur" },
+				control: { required: true },
+			});
+
+			await focusAndBlur(control);
+
+			await expect.element(control).not.toHaveAttribute("data-invalid");
+			await expect.element(control).not.toHaveAttribute("aria-invalid");
+		});
+
+		it("publishes no errors while valueMissing is held back", async () => {
+			let latestValidity: FieldValidityState | null = null;
+			const { control } = await setup({
+				root: { validationMode: "onBlur" },
+				control: { required: true },
+				onValidity: (validity: FieldValidityState) => {
+					latestValidity = validity;
+				},
+			});
+
+			await focusAndBlur(control);
+
+			await expect.poll(() => latestValidity!.validity.valid).toBe(true);
+			expect(latestValidity!.errors).toEqual([]);
+			expect(latestValidity!.error).toBe("");
+		});
+
+		it("is invalid once valueMissing is the only error and the value changed", async () => {
+			const { control } = await setup({
+				root: { validationMode: "onBlur" },
+				control: { required: true },
+			});
+
+			await userEvent.click(control);
+			await userEvent.fill(control, "a");
+			await userEvent.clear(control);
+			await userEvent.tab();
+
+			await expect.element(control).toHaveAttribute("data-invalid", "");
+			await expect.element(control).toHaveAttribute("aria-invalid", "true");
+		});
+
+		it("is invalid for another native error even when the value never changed", async () => {
+			const { control } = await setup({
+				root: { validationMode: "onBlur" },
+				control: { type: "email", defaultValue: "not_an_email@" },
+			});
+
+			// Touched but not dirty.
+			await focusAndBlur(control);
+
+			// typeMismatch is true, so valid should be false regardless of dirty state
+			await expect.element(control).toHaveAttribute("data-invalid", "");
+			await expect.element(control).toHaveAttribute("aria-invalid", "true");
+		});
+
+		it("shows an async validator's result", async () => {
+			const { screen, control } = await setup({
+				root: { validationMode: "onBlur", validate: () => Promise.resolve("error") },
+			});
+
+			expect(screen.getByText("error").query()).toBe(null);
+
+			await focusAndBlur(control);
+
+			await expect.element(screen.getByText("error")).toBeInTheDocument();
+		});
+
+		it("shows data-invalid and data-valid on the control, the label and the description", async () => {
+			const { control, label, description, error } = await setup({
+				root: { validationMode: "onBlur" },
+				control: { required: true },
+			});
+
+			await expect.element(control).not.toHaveAttribute("data-valid");
+			await expect.element(label).not.toHaveAttribute("data-valid");
+			await expect.element(description).not.toHaveAttribute("data-valid");
+			expect(error.query()).toBe(null);
+
+			await userEvent.click(control);
+			await userEvent.fill(control, "a");
+			await userEvent.clear(control);
+			await userEvent.tab();
+
+			await expect.element(control).toHaveAttribute("data-invalid", "");
+			await expect.element(label).toHaveAttribute("data-invalid", "");
+			await expect.element(description).toHaveAttribute("data-invalid", "");
+			await expect.element(error).toHaveAttribute("data-invalid", "");
+
+			await userEvent.fill(control, "value");
+			await userEvent.tab();
+
+			await expect.element(control).toHaveAttribute("data-valid", "");
+			await expect.element(label).toHaveAttribute("data-valid", "");
+			await expect.element(description).toHaveAttribute("data-valid", "");
+			expect(error.query()).toBe(null);
+		});
+
+		describe("on a change after a blur", () => {
+			it("revalidates valueMissing", async () => {
+				const { control } = await setup({
 					root: { validationMode: "onBlur" },
 					control: { required: true },
 				});
 
-				focus(control());
-				blur(control());
+				await userEvent.click(control);
+				await userEvent.fill(control, "t");
+				await userEvent.tab();
 
-				expect(control()).not.toHaveAttribute("data-invalid");
-				expect(control()).not.toHaveAttribute("aria-invalid");
+				await expect.element(control).not.toHaveAttribute("aria-invalid", "true");
+
+				await userEvent.click(control);
+				await userEvent.clear(control);
+				await userEvent.tab();
+
+				await expect.element(control).toHaveAttribute("aria-invalid");
 			});
 
-			it("does not publish errors while `valueMissing` is suppressed", async () => {
-				let latestValidity: Field.Validity.State | null = null;
-
-				await render(FieldFixture, {
+			it("handles both required and typeMismatch", async () => {
+				const { control, error } = await setup({
 					root: { validationMode: "onBlur" },
-					control: { required: true },
-					onValidity: (validity: Field.Validity.State) => {
-						latestValidity = validity;
-					},
+					control: { type: "email", required: true },
 				});
 
-				focus(control());
-				blur(control());
+				expect(error.query()).toBe(null);
 
-				expect(latestValidity!.validity.valid).toBe(true);
-				expect(latestValidity!.errors).toEqual([]);
-				expect(latestValidity!.error).toBe("");
+				await focusAndBlur(control);
+
+				await expect.element(control).not.toHaveAttribute("aria-invalid");
+
+				await userEvent.fill(control, "tt");
+				await userEvent.tab();
+
+				await expect.element(control).toHaveAttribute("aria-invalid", "true");
+
+				await userEvent.clear(control);
+				await userEvent.tab();
+
+				await expect.element(control).toHaveAttribute("aria-invalid", "true");
+
+				await userEvent.fill(control, "email@email.com");
+				await userEvent.tab();
+
+				await expect.element(control).not.toHaveAttribute("aria-invalid");
 			});
 
-			it("should mark invalid if `valueMissing` is the only error and dirtied", async () => {
-				await render(FieldFixture, {
+			it("switches to valueMissing when clearing a type mismatch leaves only that", async () => {
+				const { screen, control } = await setup({
 					root: { validationMode: "onBlur" },
-					control: { required: true },
+					control: { type: "email", required: true },
+					errors: [
+						{ testid: "type-error", match: "typeMismatch", text: "Invalid email" },
+						{ testid: "required-error", match: "valueMissing", text: "Required" },
+					],
 				});
 
-				focus(control());
-				change(control(), "a");
-				change(control(), "");
-				blur(control());
+				await userEvent.fill(control, "invalid");
+				await userEvent.tab();
 
-				expect(control()).toHaveAttribute("data-invalid", "");
-				expect(control()).toHaveAttribute("aria-invalid", "true");
+				await expect.poll(() => screen.getByTestId("type-error").query()).not.toBe(null);
+				expect(screen.getByTestId("required-error").query()).toBe(null);
+
+				await userEvent.clear(control);
+
+				await expect.poll(() => screen.getByTestId("type-error").query()).toBe(null);
+				expect(screen.getByTestId("required-error").query()).not.toBe(null);
 			});
 
-			it("supports async validation", async () => {
-				await render(FieldFixture, {
-					root: { validationMode: "onBlur", validate: () => Promise.resolve("error") },
-					errors: [{}],
-				});
-
-				expect(page.getByText("error").query()).toBe(null);
-
-				focus(control());
-				blur(control());
-
-				await flushMicrotasks();
-
-				await expect.element(page.getByText("error")).toBeInTheDocument();
-			});
-
-			it("ignores stale async validation results", async () => {
-				const { validate, byValue } = createDeferredValidator();
-
-				await render(FieldFixture, {
-					root: { validationMode: "onChange", validate },
-					errors: [{}],
-				});
-
-				change(control(), "old");
-				change(control(), "new");
-
-				byValue.new(null);
-				await flushMicrotasks();
-
-				expect(page.getByText("old error").query()).toBe(null);
-				expect(control()).not.toHaveAttribute("aria-invalid");
-
-				byValue.old("old error");
-				await flushMicrotasks();
-
-				expect(page.getByText("old error").query()).toBe(null);
-				expect(control()).not.toHaveAttribute("aria-invalid");
-			});
-
-			it("should apply [data-field] style hooks to field components", async () => {
-				await render(FieldFixture, {
+			it("clears valueMissing on change but holds typeMismatch back until the blur", async () => {
+				const { control, error } = await setup({
 					root: { validationMode: "onBlur" },
-					control: { required: true },
-					label: {},
-					description: {},
-					errors: [{}],
+					control: { type: "email", required: true },
 				});
 
-				expect(control()).not.toHaveAttribute("data-valid");
-				expect(label()).not.toHaveAttribute("data-valid");
-				expect(description()).not.toHaveAttribute("data-valid");
-				expect(page.getByTestId("error").query()).toBe(null);
+				await focusAndBlur(control);
+				await expect.element(control).not.toHaveAttribute("aria-invalid", "true");
+				expect(error.query()).toBe(null);
 
-				focus(control());
-				change(control(), "a");
-				change(control(), "");
-				blur(control());
+				await userEvent.fill(control, "a");
+				await userEvent.clear(control);
+				await userEvent.tab();
 
-				expect(control()).toHaveAttribute("data-invalid", "");
-				expect(label()).toHaveAttribute("data-invalid", "");
-				expect(description()).toHaveAttribute("data-invalid", "");
-				expect(byTestId("error")).toHaveAttribute("data-invalid", "");
+				await expect.element(control).toHaveAttribute("aria-invalid", "true");
+				expect(error.query()).not.toBe(null);
 
-				control().value = "value";
-				focus(control());
-				blur(control());
+				await userEvent.fill(control, "t");
 
-				expect(control()).toHaveAttribute("data-valid", "");
-				expect(label()).toHaveAttribute("data-valid", "");
-				expect(description()).toHaveAttribute("data-valid", "");
-				expect(page.getByTestId("error").query()).toBe(null);
-			});
+				// The field becomes temporarily valid because only 'valueMissing' is checked for immediate clearing.
+				// Other errors like 'typeMismatch' are deferred to the next blur/submit.
+				await expect.element(control).not.toHaveAttribute("aria-invalid", "true");
+				expect(error.query()).toBe(null);
 
-			describe("revalidation", () => {
-				it("revalidates on change for `valueMissing`", async () => {
-					await render(FieldFixture, {
-						root: { validationMode: "onBlur" },
-						control: { required: true },
-						errors: [{}],
-					});
+				await userEvent.tab();
 
-					focus(control());
-					change(control(), "t");
-					blur(control());
+				await expect.element(control).toHaveAttribute("aria-invalid", "true");
+				expect(error.query()).not.toBe(null);
+				expect(error.element().textContent).not.toBe("");
 
-					expect(control()).not.toHaveAttribute("aria-invalid", "true");
+				await userEvent.fill(control, "test@example.com");
 
-					focus(control());
-					change(control(), "");
-					blur(control());
+				await expect.element(control).not.toHaveAttribute("aria-invalid", "true");
+				expect(error.query()).toBe(null);
 
-					expect(control()).toHaveAttribute("aria-invalid");
-				});
+				await userEvent.tab();
 
-				it("handles both `required` and `typeMismatch`", async () => {
-					await render(FieldFixture, {
-						root: { validationMode: "onBlur" },
-						control: { type: "email", required: true },
-						errors: [{}],
-					});
-
-					expect(page.getByTestId("error").query()).toBe(null);
-
-					focus(control());
-					blur(control());
-
-					expect(control()).not.toHaveAttribute("aria-invalid");
-
-					focus(control());
-					change(control(), "tt");
-					blur(control());
-
-					expect(control()).toHaveAttribute("aria-invalid", "true");
-
-					focus(control());
-					change(control(), "");
-					blur(control());
-
-					expect(control()).toHaveAttribute("aria-invalid", "true");
-
-					focus(control());
-					change(control(), "email@email.com");
-					blur(control());
-
-					expect(control()).not.toHaveAttribute("aria-invalid");
-				});
-
-				it("revalidates on change when clearing a type mismatch leaves only `valueMissing`", async () => {
-					await render(FieldFixture, {
-						root: { validationMode: "onBlur" },
-						control: { type: "email", required: true },
-						errors: [
-							{ testid: "type-error", match: "typeMismatch", text: "Invalid email" },
-							{ testid: "required-error", match: "valueMissing", text: "Required" },
-						],
-					});
-
-					focus(control());
-					change(control(), "invalid");
-					blur(control());
-
-					expect(page.getByTestId("type-error").query()).not.toBe(null);
-					expect(page.getByTestId("required-error").query()).toBe(null);
-
-					focus(control());
-					change(control(), "");
-
-					expect(page.getByTestId("type-error").query()).toBe(null);
-					expect(page.getByTestId("required-error").query()).not.toBe(null);
-				});
-
-				it("clears valueMissing on change but defers other native errors like typeMismatch until blur when both are active", async () => {
-					await render(FieldFixture, {
-						root: { validationMode: "onBlur" },
-						control: { type: "email", required: true },
-						errors: [{}],
-					});
-
-					const error = () => page.getByTestId("error").query();
-
-					focus(control());
-					blur(control());
-					expect(control()).not.toHaveAttribute("aria-invalid", "true");
-					expect(error()).toBe(null);
-
-					focus(control());
-					change(control(), "a");
-					change(control(), "");
-					blur(control());
-
-					expect(control()).toHaveAttribute("aria-invalid", "true");
-					expect(error()).not.toBe(null);
-
-					focus(control());
-					change(control(), "t");
-
-					// The field becomes temporarily valid because only 'valueMissing' is checked for immediate clearing.
-					// Other errors like 'typeMismatch' are deferred to the next blur/submit.
-					expect(control()).not.toHaveAttribute("aria-invalid", "true");
-					expect(error()).toBe(null);
-
-					blur(control());
-
-					expect(control()).toHaveAttribute("aria-invalid", "true");
-					expect(error()).not.toBe(null);
-					expect(error()!.textContent).not.toBe("");
-
-					focus(control());
-					change(control(), "test@example.com");
-
-					expect(control()).not.toHaveAttribute("aria-invalid", "true");
-					expect(error()).toBe(null);
-
-					blur(control());
-
-					expect(control()).not.toHaveAttribute("aria-invalid", "true");
-					expect(error()).toBe(null);
-				});
-			});
-
-			describe("computed validity state", () => {
-				it("should not mark field as invalid for valueMissing if not dirty", async () => {
-					await render(FieldFixture, {
-						root: { validationMode: "onBlur" },
-						control: { required: true },
-					});
-
-					focus(control());
-					blur(control());
-
-					expect(control()).not.toHaveAttribute("data-invalid");
-					expect(control()).not.toHaveAttribute("aria-invalid");
-				});
-
-				it("should mark field as invalid for valueMissing if dirty", async () => {
-					await render(FieldFixture, {
-						root: { validationMode: "onBlur" },
-						control: { required: true },
-					});
-
-					// Mark as touched and dirtied
-					focus(control());
-					change(control(), "a");
-					change(control(), "");
-					blur(control());
-
-					// valueMissing is true, and markedDirtyRef is true, so valid should be false
-					expect(control()).toHaveAttribute("data-invalid", "");
-					expect(control()).toHaveAttribute("aria-invalid", "true");
-				});
-
-				it("should mark field as invalid for other errors (e.g., typeMismatch) even if not dirty", async () => {
-					await render(FieldFixture, {
-						root: { validationMode: "onBlur" },
-						control: { type: "email", defaultValue: "not_an_email@" },
-					});
-
-					// Mark as touched but not dirty
-					focus(control());
-					blur(control());
-
-					// typeMismatch is true, so valid should be false regardless of dirty state
-					expect(control()).toHaveAttribute("data-invalid", "");
-					expect(control()).toHaveAttribute("aria-invalid", "true");
-				});
+				await expect.element(control).not.toHaveAttribute("aria-invalid", "true");
+				expect(error.query()).toBe(null);
 			});
 		});
 	});

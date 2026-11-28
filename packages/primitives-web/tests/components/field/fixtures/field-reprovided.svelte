@@ -1,11 +1,12 @@
 <!--
   A field whose control gets equal props re-provided on every parent update (a fresh object per
-  `{#each}` pass), with a probe counting the field's control attachments and focus changes.
+  `{#each}` pass), which the demo's props objects can't do, with a probe counting the field's
+  control attachments and focus changes.
 -->
 <script lang="ts">
 	import { Field } from "#lib/components/field/index.js";
 
-	import FieldCallCounter from "./field-call-counter.svelte";
+	import FieldContextProbe from "./field-context-probe.svelte";
 
 	let { counts }: { counts: Record<string, number> } = $props();
 
@@ -14,7 +15,7 @@
 </script>
 
 <Field.Root data-testid="root">
-	<FieldCallCounter {counts} />
+	<FieldContextProbe {counts} />
 	{#each items as item (item.id)}
 		<Field.Control data-testid="control" name={item.name} />
 	{/each}

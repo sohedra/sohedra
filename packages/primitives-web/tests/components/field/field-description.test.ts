@@ -1,45 +1,39 @@
-// Field.Description: the control's aria-describedby, and the disabled state from Field.Item.
+// Field.Description: how it joins the control's own aria-describedby, and the disabled state of its
+// Field.Item.
+
 import { describe, expect, it } from "vitest";
+import { render } from "vitest-browser-svelte";
 
-import { createRenderer, screen } from "../../shim/index.js";
-import FieldFixture from "./fixtures/field-fixture.svelte";
-import FieldItemFixture from "./fixtures/field-item-fixture.svelte";
+import FieldDemo from "./fixtures/field-demo.svelte";
+import FieldItemState from "./fixtures/field-item-state.svelte";
 
-describe("<Field.Description />", () => {
-	const { render } = createRenderer();
-
-	it("should set aria-describedby on the control automatically", async () => {
-		await render(FieldFixture, { description: {} });
-
-		expect(screen.getByRole("textbox")).toHaveAttribute(
-			"aria-describedby",
-			screen.getByText("Description").id,
-		);
-	});
-
-	it("should preserve user aria-describedby values on the control", async () => {
-		await render(FieldFixture, {
+describe("Field.Description", () => {
+	it("follows the control's own aria-describedby", async () => {
+		const screen = await render(FieldDemo, {
 			control: { "aria-describedby": "external-description" },
-			description: {},
 		});
+		const control = screen.getByRole("textbox");
+		await expect.element(screen.getByText("Description")).toBeInTheDocument();
 
-		expect(screen.getByRole("textbox").getAttribute("aria-describedby")).toBe(
-			`external-description ${screen.getByText("Description").id}`,
+		expect(control.element().getAttribute("aria-describedby")).toBe(
+			`external-description ${screen.getByText("Description").element().id}`,
 		);
 	});
 
-	it("does not register an empty description id", async () => {
-		await render(FieldFixture, {
+	it("leaves an empty id out of the control's aria-describedby", async () => {
+		const screen = await render(FieldDemo, {
 			control: { "aria-describedby": "external-description" },
 			description: { id: "" },
 		});
 
-		expect(screen.getByRole("textbox")).toHaveAttribute("aria-describedby", "external-description");
+		await expect
+			.element(screen.getByRole("textbox"))
+			.toHaveAttribute("aria-describedby", "external-description");
 	});
 
-	it("reflects the disabled state from Field.Item", async () => {
-		await render(FieldItemFixture, { item: { disabled: true }, description: true });
+	it("shows the disabled state of its Field.Item", async () => {
+		const screen = await render(FieldItemState, { item: { disabled: true }, description: true });
 
-		expect(screen.getByTestId("description")).toHaveAttribute("data-disabled");
+		await expect.element(screen.getByTestId("description")).toHaveAttribute("data-disabled");
 	});
 });

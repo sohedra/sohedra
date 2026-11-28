@@ -1,5 +1,8 @@
-// The part contract (conformance-part.ts) for each Field part, in a Field.Root where it needs one.
+// The shared suites Field's parts run: the part contract for each part, in a Field.Root where it
+// needs one, and the field-control suite for Field.Control.
+
 import type { Component } from "svelte";
+import { userEvent } from "vitest/browser";
 
 import FieldControl from "#lib/components/field/field-control.svelte";
 import FieldDescription from "#lib/components/field/field-description.svelte";
@@ -16,11 +19,14 @@ import type {
 	FieldItemState,
 } from "#lib/components/field/index.js";
 
+import { describeFieldControl } from "../../conformance/conformance-field-control.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import type {
 	ConformanceSetup,
 	ConformanceWrapperProps,
 } from "../../conformance/conformance-setup.js";
+import FieldDemo from "./fixtures/field-demo.svelte";
+import FieldInForm from "./fixtures/field-in-form.svelte";
 import FieldRootWrapper from "./fixtures/field-root-wrapper.svelte";
 
 const wrapperExport = {
@@ -69,6 +75,14 @@ const controlSetup: ConformanceSetup<FieldControlState> = {
 };
 
 describeConformance("Field.Control", () => controlSetup);
+
+describeFieldControl("Field.Control", () => ({
+	role: "textbox",
+	inField: FieldDemo,
+	inForm: FieldInForm,
+	fill: (control) => userEvent.fill(control, "a"),
+	clear: (control) => userEvent.clear(control),
+}));
 
 const labelSetup: ConformanceSetup<FieldLabelState> = {
 	part: FieldLabel as Component<Record<string, unknown>>,

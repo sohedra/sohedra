@@ -1,6 +1,6 @@
 <!--
   A Field.Label after any number of Field.Controls, rendered as a `<label>`, through a `render`
-  snippet, or inside a Field.Item.
+  snippet, or inside a Field.Item: the demo has one control, before a plain label.
 -->
 <script lang="ts">
 	import { Field } from "#lib/components/field/index.js";

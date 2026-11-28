@@ -1,4 +1,7 @@
-<!-- Field parts replaced through `render` snippets that place the part's content. -->
+<!--
+  Field.Description and Field.Error replaced through `render` snippets that place the part's
+  content; the demo renders every part as it is.
+-->
 <script lang="ts">
 	import { Field } from "#lib/components/field/index.js";
 </script>

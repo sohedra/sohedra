@@ -45,7 +45,7 @@ copy its shape, names, sections and order. Paths are under `packages/`.
 | A popup's tests                                     | `primitives-web/tests/components/popover/`: the popup suites in `popover.conformance`, time in `popover.hover`     |
 | An entry's exports test                             | `primitives-web/tests/components/popover/popover.exports.test.ts`                                                  |
 | Fixtures                                            | `primitives-web/tests/components/switch/fixtures/switch-{demo,in-form,page}.svelte`                                |
-| A family suite                                      | `primitives-web/tests/conformance/conformance-checked-control.ts`                                                  |
+| A family suite                                      | `primitives-web/tests/conformance/conformance-checked-control.ts`, `conformance-field-control.ts`                  |
 | Binding code                                        | The nearest file in the same program folder of `lynx/src/`, after `lynx/AGENTS.md`                                 |
 | A repository check                                  | `scripts/styling-hooks.ts`: returns problems, with its reasoned exemptions; called from `scripts/check-repo.ts`    |
 

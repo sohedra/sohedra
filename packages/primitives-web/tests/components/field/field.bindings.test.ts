@@ -1,150 +1,189 @@
-// What only Svelte has in Field: server HTML hydrated in the browser, bind:value and its empty
-// values, a value the change handler stores, and render snippets.
-import { flushSync, hydrate, unmount } from "svelte";
+// What only Svelte has in Field: bind:value and the values it writes, a value set from outside,
+// normalized on blur or stored by the change handler, its empty values, and render snippets.
+
+import type { ComponentProps } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 
-import { renderOnServer, ssrHydration } from "../../kit/kit-server.js";
-import { byTestId, change, click } from "./field-test-utils.js";
-import FieldBoundValue from "./fixtures/field-bound-value.svelte";
-import FieldFixture from "./fixtures/field-fixture.svelte";
+import { deferredValidator } from "../../kit/kit-form.js";
+import { nextTask } from "../../kit/kit-frames.js";
+import FieldBound from "./fixtures/field-bound.svelte";
 import FieldRenderSnippets from "./fixtures/field-render-snippets.svelte";
-import FieldsSsrFixture from "./fixtures/field-ssr-fields.svelte";
 
-const fieldsHtml = () =>
-	renderOnServer(new URL("./fixtures/field-ssr-fields.svelte", import.meta.url));
+/** The bound field, with its parts. */
+async function setup(props: ComponentProps<typeof FieldBound> = {}) {
+	const screen = await render(FieldBound, props);
+	return {
+		screen,
+		root: screen.getByTestId("root"),
+		control: screen.getByRole("textbox"),
+		value: screen.getByTestId("value"),
+		button: (name: string) => screen.getByRole("button", { name }),
+	};
+}
 
-describe("Field.Root", () => {
-	describe("server rendering", () => {
-		it("keeps the control ids from the server and hydrates without warnings", async () => {
-			const html = await fieldsHtml();
-			let ids: string[] = [];
-			const { before, after } = ssrHydration(FieldsSsrFixture, {}, html, (container) => {
-				ids = Array.from(container.querySelectorAll("input"), (input) => input.id);
+describe("Field.Control", () => {
+	describe("bind:value", () => {
+		it("writes the user's value to the binding", async () => {
+			const { control, value } = await setup({ initial: "" });
+
+			await userEvent.type(control, "abc");
+
+			await expect.element(value).toHaveTextContent("abc");
+		});
+
+		it("writes defaultValue to an empty binding", async () => {
+			const { control, value } = await setup({ control: { defaultValue: "start" } });
+
+			await expect.element(control).toHaveValue("start");
+			await expect.element(value).toHaveTextContent("start");
+		});
+
+		it("validates once when the user changes a bound value", async () => {
+			const validate = vi.fn(() => null);
+			const { control } = await setup({
+				initial: "",
+				root: { validationMode: "onChange", validate },
 			});
 
-			const serverIds = before.filter((element) => element.tag === "input").map(({ id }) => id);
-			expect(serverIds.every(Boolean)).toBe(true);
-			expect(new Set(serverIds).size).toBe(serverIds.length);
-			expect(after.filter((element) => element.tag === "input").map(({ id }) => id)).toEqual(
-				serverIds,
-			);
-			expect(ids).toEqual(serverIds);
+			await userEvent.fill(control, "a");
+
+			await expect.poll(() => validate).toHaveBeenCalledTimes(1);
 		});
 
-		// The autofocused field (b) has no Field.Label, so this checks that the label of an unfocused
-		// field (a) doesn't show `data-focused`.
-		it("should sync focused state when autofocus is used with SSR", async () => {
-			const container = document.createElement("div");
-			container.innerHTML = await fieldsHtml();
-			document.body.append(container);
-			let app: ReturnType<typeof hydrate> | undefined;
-			try {
-				const control = container.querySelector<HTMLInputElement>('[data-testid="control-b"]')!;
-				expect(control).toHaveAttribute("autofocus");
+		it("calls onValueChange before the binding is written, and keeps it when cancelled", async () => {
+			const calls: Array<[string, string]> = [];
+			const { screen, control, value } = await setup({
+				initial: "a",
+				control: {
+					onValueChange(next: string, details: { cancel: () => void }) {
+						calls.push([next, screen.getByTestId("value").element().textContent ?? ""]);
+						if (next === "ab") {
+							details.cancel();
+						}
+					},
+				},
+			});
 
-				// Simulate focused by browser before hydration
-				control.focus();
-				expect(control).toBe(document.activeElement);
+			await userEvent.fill(control, "ab");
 
-				app = hydrate(FieldsSsrFixture, { target: container, props: {} });
-				flushSync();
+			expect(calls).toEqual([["ab", "a"]]);
+			await expect.element(control).toHaveValue("a");
+			await expect.element(value).toHaveTextContent("a");
 
-				expect(container.querySelector('[data-testid="root-b"]')).toHaveAttribute(
-					"data-focused",
-					"",
-				);
-				expect(control).toHaveAttribute("data-focused", "");
-				expect(container.querySelector('[data-testid="root-a"]')).not.toHaveAttribute(
-					"data-focused",
-				);
-				expect(container.querySelector('[data-testid="label-a"]')).not.toHaveAttribute(
-					"data-focused",
-				);
-			} finally {
-				if (app) {
-					void unmount(app);
-				}
-				container.remove();
-			}
+			await userEvent.fill(control, "ac");
+
+			await expect.element(control).toHaveValue("ac");
+			await expect.element(value).toHaveTextContent("ac");
+		});
+
+		it("clears dirty when a number binding returns to its initial value", async () => {
+			const { root, control, value } = await setup({ initial: 5, mode: "numeric" });
+
+			await expect.element(root).not.toHaveAttribute("data-dirty");
+
+			await userEvent.fill(control, "56");
+
+			await expect.element(root).toHaveAttribute("data-dirty", "");
+			await expect.element(value).toHaveTextContent("56");
+
+			await userEvent.fill(control, "5");
+
+			await expect.element(root).not.toHaveAttribute("data-dirty");
 		});
 	});
-});
 
-const root = () => byTestId("root");
-const control = () => byTestId<HTMLInputElement>("control");
-const button = (name: string) => page.getByRole("button", { name }).element() as HTMLElement;
+	describe("when the bound value is set from outside", () => {
+		it("syncs the field's state and validates", async () => {
+			const validate = vi.fn((_value: unknown) => null);
+			const { root, button } = await setup({
+				initial: "",
+				root: { validationMode: "onChange", validate },
+			});
 
-describe("Field (Sohedra)", () => {
-	describe("hydration", () => {
-		it("keeps label, description and error associations from the server, without warnings", async () => {
-			// `ssrHydration` throws if hydration logs a warning.
-			const { before, after } = ssrHydration(
-				FieldsSsrFixture,
-				{},
-				await fieldsHtml(),
-				(container) => {
-					const get = (id: string) =>
-						container.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
-					const labelA = get("label-a");
-					const controlA = get("control-a");
-					// The label points at the control on the server and after hydration.
-					expect(labelA.getAttribute("for")).toBe(controlA.id);
-					// Descriptions register after mount.
-					expect(controlA).toHaveAttribute("aria-describedby", get("description-a").id);
+			await userEvent.click(button("set"));
 
-					const labelC = get("label-c");
-					const switchC = get("switch-c");
-					const hiddenInput =
-						switchC.parentElement!.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
-					expect(labelC.getAttribute("for")).toBe(hiddenInput.id);
-					expect(switchC).toHaveAttribute("aria-labelledby", labelC.id);
-					expect(switchC.getAttribute("aria-describedby")).toBe(get("error-c").id);
-					expect(switchC).toHaveAttribute("aria-invalid", "true");
-				},
-			);
-			// Ids are unchanged by hydration. (`data-filled` and `data-focused` come from the control
-			// after mount, so they appear after hydration.)
-			const ids = (elements: typeof before) => elements.map(({ tag, id }) => `${tag}#${id}`);
-			expect(ids(after)).toEqual(ids(before));
+			await expect.element(root).toHaveAttribute("data-filled", "");
+			await expect.element(root).toHaveAttribute("data-dirty", "");
+			expect(validate).toHaveBeenCalledTimes(1);
+			expect(validate.mock.lastCall?.[0]).toBe("external");
 		});
 
-		it("keeps text typed before hydration, and writes it through bind:value", async () => {
-			const container = document.createElement("div");
-			container.innerHTML = await fieldsHtml();
-			document.body.append(container);
-			const get = (id: string) =>
-				container.querySelector<HTMLInputElement>(`[data-testid="${id}"]`)!;
-			// The user types before the app hydrates.
-			get("control-a").value = "typed a";
-			get("control-d").value = "typed d";
+		it("shows data-filled while it holds a value", async () => {
+			const { control, button } = await setup({ initial: "", setTo: "test" });
 
-			const validate = vi.fn(() => null);
-			const app = hydrate(FieldsSsrFixture, { target: container, props: { validate } });
-			try {
-				flushSync();
+			await expect.element(control).not.toHaveAttribute("data-filled", "");
 
-				expect(get("control-a").value).toBe("typed a");
-				expect(get("control-d").value).toBe("typed d");
-				expect(container.querySelector('[data-testid="value-d"]')).toHaveTextContent("typed d");
-				const rootA = container.querySelector('[data-testid="root-a"]');
-				expect(rootA).toHaveAttribute("data-filled");
-				// The adopted text is the baseline, not a change: not dirty, not validated.
-				expect(rootA).not.toHaveAttribute("data-dirty");
-				expect(container.querySelector('[data-testid="root-d"]')).not.toHaveAttribute("data-dirty");
-				expect(rootA).not.toHaveAttribute("data-invalid");
-				expect(validate).not.toHaveBeenCalled();
+			await userEvent.click(button("set"));
+			await expect.element(control).toHaveAttribute("data-filled", "");
 
-				change(get("control-a"), "edited");
-				expect(rootA).toHaveAttribute("data-dirty");
-				expect(validate).toHaveBeenCalledTimes(1);
-				change(get("control-a"), "typed a");
-				expect(rootA).not.toHaveAttribute("data-dirty");
-			} finally {
-				void unmount(app);
-				container.remove();
-			}
+			await userEvent.click(button("clear"));
+			await expect.element(control).not.toHaveAttribute("data-filled", "");
+		});
+	});
+
+	describe("when the bound value is normalized on blur", () => {
+		it("validates the normalized value", async () => {
+			const validate = vi.fn((value: unknown) =>
+				String(value).includes("@") ? null : "Invalid email",
+			);
+			const { screen, control } = await setup({
+				initial: "",
+				root: { validationMode: "onBlur", validate },
+				onBlurValue: (value: string) => value.trim(),
+			});
+
+			await userEvent.click(control);
+			await userEvent.fill(control, "foo ");
+			await userEvent.tab();
+
+			await expect.poll(() => validate.mock.lastCall?.[0]).toBe("foo");
+			await expect.element(screen.getByText("Invalid email")).toBeInTheDocument();
+		});
+
+		it("keeps the async result for the normalized value", async () => {
+			const { validate: deferred, byValue } = deferredValidator();
+			const validate = vi.fn(deferred);
+			const { screen, control } = await setup({
+				initial: "",
+				root: { validationMode: "onBlur", validate },
+				onBlurValue: (value: string) => value.trim(),
+			});
+
+			await userEvent.click(control);
+			await userEvent.fill(control, "foo ");
+			await userEvent.tab();
+
+			await expect.poll(() => validate).toHaveBeenCalledTimes(2);
+			expect(validate.mock.lastCall?.[0]).toBe("foo");
+
+			byValue.foo!("Invalid email");
+
+			await expect.poll(() => screen.getByText("Invalid email").query()).not.toBe(null);
+
+			byValue["foo "]!("Stale error");
+			await nextTask();
+
+			expect(screen.getByText("Invalid email").query()).not.toBe(null);
+		});
+
+		it("doesn't validate a value put back to the initial one", async () => {
+			const { screen, control } = await setup({
+				initial: "",
+				root: { validationMode: "onBlur" },
+				control: { required: true },
+				onBlurValue: () => "",
+				error: { match: "valueMissing" },
+				errorText: "Required",
+			});
+
+			await userEvent.click(control);
+			await userEvent.fill(control, "foo");
+			await userEvent.tab();
+			await nextTask();
+
+			expect(screen.getByText("Required").query()).toBe(null);
 		});
 	});
 
@@ -153,115 +192,97 @@ describe("Field (Sohedra)", () => {
 		it.each(["null", "undefined"])(
 			"clears a bound control when the value is set to %s",
 			async (empty) => {
-				await render(FieldBoundValue, { initial: "text" });
-				expect(control()).toHaveValue("text");
-				expect(root()).toHaveAttribute("data-filled");
+				const { root, control, value, button } = await setup({ initial: "text", json: true });
+				await expect.element(control).toHaveValue("text");
+				await expect.element(root).toHaveAttribute("data-filled");
 
-				click(button(empty));
+				await userEvent.click(button(empty));
 
-				expect(control()).toHaveValue("");
-				expect(byTestId("value")).toHaveTextContent(empty);
-				expect(root()).not.toHaveAttribute("data-filled");
+				await expect.element(control).toHaveValue("");
+				await expect.element(value).toHaveTextContent(empty);
+				await expect.element(root).not.toHaveAttribute("data-filled");
 			},
 		);
 
 		it.each(["null", "undefined"])(
 			"clears a one-way control when its value is set to %s",
 			async (empty) => {
-				await render(FieldBoundValue, { initial: "text", mode: "one-way" });
+				const { root, control, button } = await setup({
+					initial: "text",
+					mode: "one-way",
+					json: true,
+				});
 
-				click(button(empty));
+				await userEvent.click(button(empty));
 
-				expect(control()).toHaveValue("");
-				expect(root()).not.toHaveAttribute("data-filled");
+				await expect.element(control).toHaveValue("");
+				await expect.element(root).not.toHaveAttribute("data-filled");
 			},
 		);
 
-		it("reports an emptied text field as an empty string", async () => {
-			await render(FieldBoundValue, { initial: "text" });
+		it("writes an emptied text field as an empty string", async () => {
+			const { control, value } = await setup({ initial: "text", json: true });
 
-			change(control(), "");
+			await userEvent.clear(control);
 
-			expect(byTestId("value")).toHaveTextContent('""');
+			await expect.element(value).toHaveTextContent('""');
 		});
 
 		it.each([null, undefined])(
 			"takes defaultValue for a %s binding on the first render and writes it",
 			async (initial) => {
-				await render(FieldBoundValue, { initial, control: { defaultValue: "start" } });
+				const { control, value } = await setup({
+					initial,
+					control: { defaultValue: "start" },
+					json: true,
+				});
 
-				expect(control()).toHaveValue("start");
-				expect(byTestId("value")).toHaveTextContent('"start"');
+				await expect.element(control).toHaveValue("start");
+				await expect.element(value).toHaveTextContent('"start"');
 			},
 		);
 
 		it("leaves an empty binding undefined without defaultValue", async () => {
-			await render(FieldBoundValue);
+			const { control, value } = await setup({ json: true });
 
-			expect(byTestId("value")).toHaveTextContent("undefined");
-			expect(control()).toHaveValue("");
+			await expect.element(value).toHaveTextContent("undefined");
+			await expect.element(control).toHaveValue("");
 
-			change(control(), "a");
-			expect(byTestId("value")).toHaveTextContent('"a"');
-		});
-
-		it("keeps an unbound control uncontrolled when the parent re-renders", async () => {
-			const { rerender } = await render(FieldFixture, { control: { defaultValue: "" } });
-
-			change(control(), "typed");
-			await rerender({ control: { defaultValue: "", "aria-label": "Name" } });
-			flushSync();
-
-			expect(control()).toHaveValue("typed");
-			expect(root()).toHaveAttribute("data-filled");
-		});
-
-		it("takes a new defaultValue while the value still equals the previous one", async () => {
-			const validate = vi.fn(() => null);
-			const { rerender } = await render(FieldFixture, {
-				root: { validationMode: "onChange", validate },
-				control: { defaultValue: "a" },
-			});
-
-			await rerender({
-				root: { validationMode: "onChange", validate },
-				control: { defaultValue: "b" },
-			});
-			flushSync();
-
-			expect(control()).toHaveValue("b");
-			expect(root()).not.toHaveAttribute("data-dirty");
-			expect(validate).not.toHaveBeenCalled();
+			await userEvent.fill(control, "a");
+			await expect.element(value).toHaveTextContent('"a"');
 		});
 	});
 
-	describe("controlled pattern", () => {
+	describe("when onValueChange stores another value", () => {
 		it("shows the value the change handler stored, not the typed one", async () => {
-			await render(FieldBoundValue, { initial: "", mode: "upper" });
+			const { root, control, value } = await setup({ initial: "", mode: "upper", json: true });
 
-			change(control(), "ab");
+			await userEvent.fill(control, "ab");
 
-			expect(byTestId("value")).toHaveTextContent('"AB"');
-			expect(control()).toHaveValue("AB");
-			expect(root()).toHaveAttribute("data-filled");
+			await expect.element(value).toHaveTextContent('"AB"');
+			await expect.element(control).toHaveValue("AB");
+			await expect.element(root).toHaveAttribute("data-filled");
 		});
 	});
+});
 
-	describe("render snippets", () => {
-		it("receive the part's content as children", async () => {
-			await render(FieldRenderSnippets);
+describe("Field render snippets", () => {
+	it("receive the part's content as children", async () => {
+		const screen = await render(FieldRenderSnippets);
+		const description = screen.getByTestId("description");
+		const control = screen.getByRole("textbox");
 
-			const description = byTestId("description");
-			expect(description.tagName).toBe("SPAN");
-			expect(description).toHaveTextContent("About the field");
+		await expect.element(description).toHaveTextContent("About the field");
+		expect(description.element().tagName).toBe("SPAN");
 
-			change(control(), "bad");
+		await userEvent.fill(control, "bad");
 
-			// Field.Error's built-in message survives the element replacement.
-			const error = byTestId("error");
-			expect(error.tagName).toBe("P");
-			expect(error).toHaveTextContent("Bad value");
-			expect(control().getAttribute("aria-describedby")).toBe(`${description.id} ${error.id}`);
-		});
+		// Field.Error's built-in message survives the element replacement.
+		const error = screen.getByTestId("error");
+		await expect.element(error).toHaveTextContent("Bad value");
+		expect(error.element().tagName).toBe("P");
+		expect(control.element().getAttribute("aria-describedby")).toBe(
+			`${description.element().id} ${error.element().id}`,
+		);
 	});
 });

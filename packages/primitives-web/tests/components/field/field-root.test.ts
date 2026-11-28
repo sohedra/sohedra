@@ -1,436 +1,223 @@
-// Field.Root on its own: how the label follows the control, the disabled state, the state
-// attributes every part shows, the dirty and touched props, and validate().
-import { flushSync } from "svelte";
+// Field.Root on its own: the disabled state every part shows, the baseline a remounted or swapped
+// control keeps, the dirty and touched props, and validate() through bind:this.
+
+import type { ComponentProps } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 
-import { blur, byTestId, change, click, focus } from "./field-test-utils.js";
-import FieldBoundFixture from "./fixtures/field-bound.svelte";
-import FieldFixture from "./fixtures/field-fixture.svelte";
-import FieldSwapFixture from "./fixtures/field-swap.svelte";
+import FieldBound from "./fixtures/field-bound.svelte";
+import FieldDemo from "./fixtures/field-demo.svelte";
+
+/** The demo, with its parts. */
+async function setup(props: ComponentProps<typeof FieldDemo> = {}) {
+	const screen = await render(FieldDemo, props);
+	return {
+		screen,
+		root: screen.getByTestId("root"),
+		control: screen.getByRole("textbox"),
+		label: screen.getByTestId("label"),
+		description: screen.getByTestId("description"),
+		error: screen.getByTestId("error"),
+	};
+}
 
 describe("Field.Root", () => {
-	const root = () => byTestId("root");
-	const control = () => byTestId<HTMLInputElement>("control");
+	describe("disabled", () => {
+		it("shows data-disabled on the root, the control, the label and the description", async () => {
+			const { root, control, label, description } = await setup({ root: { disabled: true } });
 
-	const label = () => byTestId("label");
-	const description = () => byTestId("description");
-
-	it("updates label association when replacing one control with another", async () => {
-		await render(FieldSwapFixture, {
-			label: {},
-			first: { id: "control-a" },
-			second: { id: "control-b" },
-		});
-
-		expect(label()).toHaveAttribute("for", "control-a");
-
-		click(page.getByRole("button", { name: "swap" }).element() as HTMLElement);
-
-		await expect.element(page.getByTestId("label")).toHaveAttribute("for", "control-b");
-	});
-
-	it("drops a stale explicit id when an id-less control replaces the control that owned it", async () => {
-		await render(FieldSwapFixture, { label: {}, first: { id: "control" }, second: {} });
-
-		expect(label()).toHaveAttribute("for", "control");
-
-		click(page.getByRole("button", { name: "swap" }).element() as HTMLElement);
-
-		expect(control().id).not.toBe("control");
-		expect(label()).toHaveAttribute("for", control().id);
-	});
-
-	it("updates label associations when the control id changes", async () => {
-		const { rerender } = await render(FieldFixture, {
-			label: {},
-			control: { id: "control-a" },
-		});
-
-		expect(label()).toHaveAttribute("for", "control-a");
-
-		await rerender({ control: { id: "control-b" } });
-
-		await expect.element(page.getByTestId("label")).toHaveAttribute("for", "control-b");
-	});
-
-	it("falls back to a generated id when the control id is removed", async () => {
-		const { rerender } = await render(FieldFixture, {
-			label: {},
-			control: { id: "control-a" },
-		});
-
-		expect(label()).toHaveAttribute("for", "control-a");
-		expect(control()).toHaveAttribute("id", "control-a");
-
-		await rerender({ control: {} });
-		flushSync();
-
-		const updatedId = control().id;
-		expect(updatedId).not.toBe("");
-		expect(updatedId).not.toBe("control-a");
-		expect(label()).toHaveAttribute("for", updatedId);
-	});
-
-	describe("prop: disabled", () => {
-		it("should add data-disabled style hook to all components", async () => {
-			await render(FieldFixture, { root: { disabled: true }, label: {}, description: {} });
-
-			expect(root()).toHaveAttribute("data-disabled", "");
-			expect(control()).toHaveAttribute("data-disabled", "");
-			expect(label()).toHaveAttribute("data-disabled", "");
-			expect(description()).toHaveAttribute("data-disabled", "");
+			await expect.element(root).toHaveAttribute("data-disabled", "");
+			await expect.element(control).toHaveAttribute("data-disabled", "");
+			await expect.element(label).toHaveAttribute("data-disabled", "");
+			await expect.element(description).toHaveAttribute("data-disabled", "");
 		});
 
 		it("keeps an explicitly invalid field marked invalid while disabled", async () => {
-			await render(FieldFixture, {
+			const { root, control, label, description } = await setup({
 				root: { disabled: true, invalid: true },
-				label: {},
-				description: {},
 			});
 
-			expect(root()).toHaveAttribute("data-invalid", "");
-			expect(control()).toHaveAttribute("data-invalid", "");
-			expect(label()).toHaveAttribute("data-invalid", "");
-			expect(description()).toHaveAttribute("data-invalid", "");
+			await expect.element(root).toHaveAttribute("data-invalid", "");
+			await expect.element(control).toHaveAttribute("data-invalid", "");
+			await expect.element(label).toHaveAttribute("data-invalid", "");
+			await expect.element(description).toHaveAttribute("data-invalid", "");
 
 			// It does not participate in native constraint validation.
-			expect(control()).not.toHaveAttribute("aria-invalid");
+			await expect.element(control).not.toHaveAttribute("aria-invalid");
 		});
 
 		// The other half of the rule above: computed validity (native constraints and `validate`) is
 		// suppressed while disabled.
 		it("drops computed invalidity while disabled", async () => {
-			const { component, rerender } = await render(FieldFixture, {
-				root: { validate: () => "error" },
-			});
+			const { screen, root, control } = await setup({ root: { validate: () => "error" } });
 
-			component.validate();
-			flushSync();
-			expect(root()).toHaveAttribute("data-invalid", "");
-			expect(control()).toHaveAttribute("aria-invalid", "true");
+			screen.component.validate();
+			await expect.element(root).toHaveAttribute("data-invalid", "");
+			await expect.element(control).toHaveAttribute("aria-invalid", "true");
 
-			await rerender({ root: { validate: () => "error", disabled: true } });
-			flushSync();
+			await screen.rerender({ root: { validate: () => "error", disabled: true } });
 
-			expect(root()).not.toHaveAttribute("data-invalid");
-			expect(root()).not.toHaveAttribute("data-valid");
-			expect(control()).not.toHaveAttribute("aria-invalid");
+			await expect.element(root).not.toHaveAttribute("data-invalid");
+			await expect.element(root).not.toHaveAttribute("data-valid");
+			await expect.element(control).not.toHaveAttribute("aria-invalid");
 		});
 	});
 
-	describe("style hooks", () => {
-		describe("touched", () => {
-			it("should apply [data-touched] style hook to all components when touched", async () => {
-				await render(FieldFixture, { label: {}, description: {}, errors: [{}] });
+	describe("when the control is replaced", () => {
+		it("keeps the original baseline when a bound control remounts", async () => {
+			const screen = await render(FieldBound, { initial: "a" });
+			const root = screen.getByTestId("root");
+			const toggle = screen.getByRole("button", { name: "toggle" });
 
-				expect(root()).not.toHaveAttribute("data-touched");
-				expect(control()).not.toHaveAttribute("data-touched");
-				expect(label()).not.toHaveAttribute("data-touched");
-				expect(description()).not.toHaveAttribute("data-touched");
-				expect(page.getByTestId("error").query()).toBe(null);
+			await userEvent.fill(screen.getByRole("textbox"), "b");
+			await expect.element(root).toHaveAttribute("data-dirty", "");
 
-				focus(control());
-				blur(control());
+			await userEvent.click(toggle);
+			await userEvent.click(toggle);
 
-				expect(root()).toHaveAttribute("data-touched", "");
-				expect(control()).toHaveAttribute("data-touched", "");
-				expect(label()).toHaveAttribute("data-touched", "");
-				expect(description()).toHaveAttribute("data-touched", "");
-				expect(page.getByTestId("error").query()).toBe(null);
-			});
+			await expect.element(root).toHaveAttribute("data-dirty", "");
+
+			await userEvent.fill(screen.getByRole("textbox"), "a");
+			await expect.element(root).not.toHaveAttribute("data-dirty");
 		});
 
-		describe("dirty", () => {
-			it("should apply [data-dirty] style hook to all components when dirty", async () => {
-				await render(FieldFixture, { label: {}, description: {}, errors: [{}] });
+		it("keeps the field's baseline when the control is swapped for another", async () => {
+			const { screen, root, control } = await setup({ control: { defaultValue: "a" } });
 
-				const parts = [root, control, label, description];
-				for (const part of parts) {
-					expect(part()).not.toHaveAttribute("data-dirty");
-				}
+			await screen.rerender({ swapTo: { defaultValue: "x" } });
 
-				change(control(), "value");
+			await userEvent.fill(control, "y");
+			await expect.element(root).toHaveAttribute("data-dirty", "");
 
-				for (const part of parts) {
-					expect(part()).toHaveAttribute("data-dirty", "");
-				}
-
-				change(control(), "");
-
-				for (const part of parts) {
-					expect(part()).not.toHaveAttribute("data-dirty");
-				}
-			});
-		});
-
-		describe("control remount", () => {
-			it("keeps the original baseline when a controlled control remounts", async () => {
-				await render(FieldBoundFixture, { initial: "a" });
-
-				change(control(), "b");
-				await expect.element(page.getByTestId("root")).toHaveAttribute("data-dirty", "");
-
-				click(page.getByRole("button", { name: "toggle" }).element() as HTMLElement);
-				click(page.getByRole("button", { name: "toggle" }).element() as HTMLElement);
-
-				expect(root()).toHaveAttribute("data-dirty", "");
-
-				change(control(), "a");
-				await expect.element(page.getByTestId("root")).not.toHaveAttribute("data-dirty");
-			});
-
-			it("keeps the field baseline when the control is swapped", async () => {
-				await render(FieldSwapFixture, {
-					first: { defaultValue: "a" },
-					second: { defaultValue: "x" },
-				});
-
-				click(page.getByRole("button", { name: "swap" }).element() as HTMLElement);
-
-				change(control(), "y");
-				await expect.element(page.getByTestId("root")).toHaveAttribute("data-dirty", "");
-
-				// The baseline is still the field's original value, not the swapped-in control's default.
-				change(control(), "a");
-				await expect.element(page.getByTestId("root")).not.toHaveAttribute("data-dirty");
-			});
-		});
-
-		describe("filled", () => {
-			it("should apply [data-filled] style hook to all components when filled", async () => {
-				await render(FieldFixture, { label: {}, description: {}, errors: [{}] });
-
-				const parts = [root, control, label, description];
-				for (const part of parts) {
-					expect(part()).not.toHaveAttribute("data-filled");
-				}
-
-				change(control(), "value");
-
-				for (const part of parts) {
-					expect(part()).toHaveAttribute("data-filled", "");
-				}
-
-				change(control(), "");
-
-				for (const part of parts) {
-					expect(part()).not.toHaveAttribute("data-filled");
-				}
-			});
-
-			it("changes [data-filled] when the value is changed externally", async () => {
-				await render(FieldBoundFixture, { initial: "", setTo: "test" });
-
-				await expect.element(page.getByTestId("control")).not.toHaveAttribute("data-filled", "");
-
-				await userEvent.click(page.getByRole("button", { name: "set" }));
-				await expect.element(page.getByTestId("control")).toHaveAttribute("data-filled", "");
-
-				await userEvent.click(page.getByRole("button", { name: "clear" }));
-				await expect.element(page.getByTestId("control")).not.toHaveAttribute("data-filled", "");
-			});
-		});
-
-		describe("focused", () => {
-			it("should apply [data-focused] style hook to all components when focused", async () => {
-				await render(FieldFixture, { label: {}, description: {}, errors: [{}] });
-
-				const parts = [root, control, label, description];
-				for (const part of parts) {
-					expect(part()).not.toHaveAttribute("data-focused");
-				}
-
-				focus(control());
-
-				for (const part of parts) {
-					expect(part()).toHaveAttribute("data-focused", "");
-				}
-
-				blur(control());
-
-				for (const part of parts) {
-					expect(part()).not.toHaveAttribute("data-focused");
-				}
-			});
+			// The baseline is still the field's original value, not the swapped-in control's default.
+			await userEvent.fill(control, "a");
+			await expect.element(root).not.toHaveAttribute("data-dirty");
 		});
 	});
 
-	describe("defaultValue behavior", () => {
-		it("should not reset to defaultValue when input value is programmatically changed and then focused", async () => {
-			await render(FieldFixture, { control: { defaultValue: "foo" } });
+	describe("dirty", () => {
+		it("shows the dirty state it is given on every part", async () => {
+			const { root, control, label, description } = await setup({ root: { dirty: true } });
 
-			const input = control();
-
-			expect(input.value).toBe("foo");
-
-			input.value = "";
-
-			expect(input.value).toBe("");
-
-			focus(input);
-
-			expect(input.value).toBe("");
+			await expect.element(root).toHaveAttribute("data-dirty");
+			await expect.element(control).toHaveAttribute("data-dirty");
+			await expect.element(label).toHaveAttribute("data-dirty");
+			await expect.element(description).toHaveAttribute("data-dirty");
 		});
 
-		it("should not reset to defaultValue when input value is programmatically changed to non-empty value and then focused", async () => {
-			await render(FieldFixture, { control: { defaultValue: "foo" } });
-
-			const input = control();
-
-			expect(input.value).toBe("foo");
-
-			input.value = "abc";
-
-			expect(input.value).toBe("abc");
-
-			focus(input);
-
-			expect(input.value).toBe("abc");
-		});
-	});
-
-	describe("prop: dirty", () => {
-		it("controls the dirty state", async () => {
-			await render(FieldFixture, {
-				root: { dirty: true },
-				label: {},
-				description: {},
-				errors: [{}],
-			});
-
-			for (const part of ["root", "control", "label", "description"]) {
-				expect(byTestId(part)).toHaveAttribute("data-dirty");
-			}
-		});
-
-		it("uses the controlled dirty state for required validation", async () => {
-			await render(FieldFixture, {
+		it("uses the dirty state it is given for required validation", async () => {
+			const { control, error } = await setup({
 				root: { dirty: true, validationMode: "onBlur" },
 				control: { required: true },
-				errors: [{}],
 			});
 
-			focus(control());
-			blur(control());
+			await userEvent.click(control);
+			await userEvent.tab();
 
-			expect(control()).toHaveAttribute("aria-invalid", "true");
-			expect(page.getByTestId("error").query()).not.toBe(null);
+			await expect.element(control).toHaveAttribute("aria-invalid", "true");
+			await expect.poll(() => error.query()).not.toBe(null);
 		});
 
 		it("keeps the marked-dirty state when the dirty prop is removed before validation", async () => {
-			const { rerender } = await render(FieldFixture, {
+			const { screen, control, error } = await setup({
 				root: { dirty: true, validationMode: "onBlur" },
 				control: { required: true },
-				errors: [{}],
 			});
 
-			await rerender({ root: { validationMode: "onBlur" } });
+			await screen.rerender({ root: { validationMode: "onBlur" } });
 
-			focus(control());
-			blur(control());
+			await userEvent.click(control);
+			await userEvent.tab();
 
-			expect(control()).toHaveAttribute("aria-invalid", "true");
-			expect(page.getByTestId("error").query()).not.toBe(null);
+			await expect.element(control).toHaveAttribute("aria-invalid", "true");
+			await expect.poll(() => error.query()).not.toBe(null);
 		});
 
 		it("keeps the last dirty prop value when the prop is removed", async () => {
-			const { rerender } = await render(FieldFixture, {
+			const { screen, control, error } = await setup({
 				root: { dirty: true, validationMode: "onBlur" },
 				control: { required: true },
-				errors: [{}],
 			});
 
-			focus(control());
-			blur(control());
+			await userEvent.click(control);
+			await userEvent.tab();
 
-			expect(control()).toHaveAttribute("aria-invalid", "true");
+			await expect.element(control).toHaveAttribute("aria-invalid", "true");
 
-			await rerender({ root: { dirty: false, validationMode: "onBlur" } });
-			await rerender({ root: { validationMode: "onBlur" } });
+			await screen.rerender({ root: { dirty: false, validationMode: "onBlur" } });
+			await screen.rerender({ root: { validationMode: "onBlur" } });
 
-			focus(control());
-			blur(control());
+			await userEvent.click(control);
+			await userEvent.tab();
 
-			expect(control()).not.toHaveAttribute("aria-invalid");
-			expect(page.getByTestId("error").query()).toBe(null);
+			await expect.element(control).not.toHaveAttribute("aria-invalid");
+			await expect.poll(() => error.query()).toBe(null);
 		});
 
-		it("does not update controlled dirty state from user input", async () => {
-			await render(FieldFixture, { root: { dirty: false } });
+		it("doesn't change the dirty state it is given when the user types", async () => {
+			const { root, control } = await setup({ root: { dirty: false } });
 
-			change(control(), "changed");
+			await userEvent.fill(control, "changed");
 
-			expect(root()).not.toHaveAttribute("data-dirty");
+			await expect.element(root).not.toHaveAttribute("data-dirty");
 		});
 	});
 
-	describe("prop: touched", () => {
-		it("controls the touched state", async () => {
-			await render(FieldFixture, {
-				root: { touched: true },
-				label: {},
-				description: {},
-				errors: [{}],
-			});
+	describe("touched", () => {
+		it("shows the touched state it is given on every part", async () => {
+			const { root, control, label, description } = await setup({ root: { touched: true } });
 
-			for (const part of ["root", "control", "label", "description"]) {
-				expect(byTestId(part)).toHaveAttribute("data-touched");
-			}
+			await expect.element(root).toHaveAttribute("data-touched");
+			await expect.element(control).toHaveAttribute("data-touched");
+			await expect.element(label).toHaveAttribute("data-touched");
+			await expect.element(description).toHaveAttribute("data-touched");
 		});
 
-		it("does not update controlled touched state on blur", async () => {
-			await render(FieldFixture, { root: { touched: false } });
+		it("doesn't change the touched state it is given on blur", async () => {
+			const { root, control } = await setup({ root: { touched: false } });
 
-			focus(control());
-			blur(control());
+			await userEvent.click(control);
+			await userEvent.tab();
 
-			expect(root()).not.toHaveAttribute("data-touched");
+			await expect.element(root).not.toHaveAttribute("data-touched");
 		});
 	});
 
-	// The `validate()` export, reached with `bind:this`.
 	describe("validate()", () => {
-		it("validates the field when the `validate` method is called", async () => {
-			const { component } = await render(FieldFixture, {
+		it("validates the field when it is called", async () => {
+			const { screen, error } = await setup({
 				root: { name: "username" },
 				control: { defaultValue: "", required: true },
-				errors: [{}],
 			});
 
-			expect(page.getByTestId("error").query()).toBe(null);
+			expect(error.query()).toBe(null);
 
-			component.validate();
-			flushSync();
+			screen.component.validate();
 
-			expect(page.getByTestId("error").query()).not.toBe(null);
+			await expect.poll(() => error.query()).not.toBe(null);
 		});
 
-		it("validates a logical field without a mounted control", async () => {
-			const { component } = await render(FieldFixture, {
+		it("validates a field without a mounted control", async () => {
+			const { screen } = await setup({
 				root: { validate: () => "Logical field error" },
 				mounted: false,
-				errors: [{}],
 			});
 
-			component.validate();
-			flushSync();
+			screen.component.validate();
 
-			await expect.element(page.getByText("Logical field error")).toBeVisible();
+			await expect.element(screen.getByText("Logical field error")).toBeVisible();
 		});
 
-		it("validates the current control value when the `validate` method is called", async () => {
+		it("validates the control's current value", async () => {
 			const validate = vi.fn((value: unknown) => (value === "valid" ? null : "error"));
+			const { screen, control, error } = await setup({ root: { validate } });
 
-			const { component } = await render(FieldFixture, { root: { validate }, errors: [{}] });
+			await userEvent.fill(control, "valid");
+			screen.component.validate();
 
-			change(control(), "valid");
-			component.validate();
-			flushSync();
-
-			expect(validate.mock.lastCall?.[0]).toBe("valid");
-			expect(page.getByTestId("error").query()).toBe(null);
+			await expect.poll(() => validate.mock.lastCall?.[0]).toBe("valid");
+			expect(error.query()).toBe(null);
 		});
 	});
 });

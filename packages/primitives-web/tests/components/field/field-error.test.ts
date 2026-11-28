@@ -1,322 +1,343 @@
-// Field.Error: the control's aria-describedby, which errors show for `match`, Form errors and
-// client errors, lists, and the enter and exit animations.
+// Field.Error: the control's aria-describedby, which errors show for `match`, the Form's errors
+// and the client's, lists of errors, and the enter and exit animations.
+
+import type { ComponentProps } from "svelte";
 import { describe, expect, it } from "vitest";
+import { render } from "vitest-browser-svelte";
+import { userEvent } from "vitest/browser";
 
-import { createRenderer, fireEvent, screen, waitFor } from "../../shim/index.js";
-import { blur, change, click, focus } from "./field-test-utils.js";
-import FieldErrorAnimation from "./fixtures/field-error-animation.svelte";
-import FieldFixture from "./fixtures/field-fixture.svelte";
-import FieldInSohedraForm from "./fixtures/field-in-sohedra-form.svelte";
+import { injectStyle } from "../../kit/kit-style.js";
+import FieldDemo from "./fixtures/field-demo.svelte";
+import FieldInForm from "./fixtures/field-in-form.svelte";
 
-describe("<Field.Error />", () => {
-	const { render } = createRenderer();
+/** The demo in a Form, with its control and a submit. */
+async function setup(props: ComponentProps<typeof FieldInForm>) {
+	const screen = await render(FieldInForm, props);
+	return {
+		screen,
+		control: screen.getByRole("textbox"),
+		text: (content: string) => screen.getByText(content).query(),
+		submit: () => userEvent.click(screen.getByRole("button", { name: "Submit" })),
+	};
+}
 
-	const textbox = () => screen.getByRole<HTMLInputElement>("textbox");
-	const submit = () => click(screen.getByText("submit"));
+const usernameErrors = (defaultMatch: { match?: false }) => [
+	{ testid: "required", match: "valueMissing" as const, text: "Username is required." },
+	{
+		testid: "too-short",
+		match: "tooShort" as const,
+		text: "Username must be at least 8 characters.",
+	},
+	{
+		testid: "pattern",
+		match: "patternMismatch" as const,
+		text: "Username can only include lowercase letters.",
+	},
+	{ testid: "default-error", ...defaultMatch },
+];
 
-	it("should set aria-describedby on the control automatically", async () => {
-		await render(FieldFixture, {
+describe("Field.Error", () => {
+	it("describes the control, after the description", async () => {
+		const screen = await render(FieldDemo, {
 			root: { invalid: true },
 			errors: [{ match: true, text: "Message" }],
 		});
+		const message = screen.getByText("Message");
+		await expect.element(message).toBeInTheDocument();
 
-		expect(textbox()).toHaveAttribute("aria-describedby", screen.getByText("Message").id);
+		await expect
+			.element(screen.getByRole("textbox"))
+			.toHaveAttribute(
+				"aria-describedby",
+				`${screen.getByText("Description").element().id} ${message.element().id}`,
+			);
 	});
 
-	it("should show error messages by default", async () => {
-		await render(FieldInSohedraForm, {
+	it("leaves an empty id out of the control's aria-describedby", async () => {
+		const screen = await render(FieldDemo, {
+			root: { invalid: true },
+			control: { "aria-describedby": "external-description" },
+			// The description's empty id leaves it out too, so only the control's own id stays.
+			description: { id: "" },
+			errors: [{ text: "Message", props: { id: "" } }],
+		});
+
+		await expect
+			.element(screen.getByRole("textbox"))
+			.toHaveAttribute("aria-describedby", "external-description");
+	});
+
+	it("shows its message once the Form submits, by default", async () => {
+		const { control, text, submit } = await setup({
 			control: { required: true },
 			errors: [{ text: "Message" }],
 		});
 
-		expect(screen.queryByText("Message")).toBe(null);
+		expect(text("Message")).toBe(null);
 
-		const input = textbox();
+		await userEvent.click(control);
+		await userEvent.fill(control, "a");
+		await userEvent.clear(control);
+		await userEvent.tab();
+		expect(text("Message")).toBe(null);
 
-		focus(input);
-		change(input, "a");
-		change(input, "");
-		blur(input);
-		expect(screen.queryByText("Message")).toBe(null);
-
-		submit();
-		expect(screen.queryByText("Message")).not.toBe(null);
+		await submit();
+		await expect.poll(() => text("Message")).not.toBe(null);
 	});
 
-	describe("prop: match", () => {
-		it("should only render when `match` matches constraint validation", async () => {
-			await render(FieldInSohedraForm, {
+	describe("match", () => {
+		it("shows only while its constraint fails", async () => {
+			const { control, text, submit } = await setup({
 				control: { required: true, minlength: 2 },
 				errors: [{ match: "valueMissing", text: "Message" }],
 			});
 
-			expect(screen.queryByText("Message")).toBe(null);
+			expect(text("Message")).toBe(null);
 
-			submit();
-			expect(screen.queryByText("Message")).not.toBe(null);
+			await submit();
+			await expect.poll(() => text("Message")).not.toBe(null);
 
-			const input = textbox();
+			await userEvent.fill(control, "a");
+			await expect.poll(() => text("Message")).toBe(null);
 
-			focus(input);
-			change(input, "a");
-			expect(screen.queryByText("Message")).toBe(null);
-
-			change(input, "");
-			expect(screen.queryByText("Message")).not.toBe(null);
+			await userEvent.clear(control);
+			await expect.poll(() => text("Message")).not.toBe(null);
 		});
 
-		it("should show custom errors", async () => {
-			await render(FieldInSohedraForm, {
+		it("shows for a custom error", async () => {
+			const { control, text, submit } = await setup({
 				root: { validate: () => "error" },
 				errors: [{ match: "customError", text: "Message" }],
 			});
 
-			const input = textbox();
+			await userEvent.click(control);
+			await userEvent.fill(control, "a");
+			await userEvent.tab();
+			expect(text("Message")).toBe(null);
 
-			focus(input);
-			change(input, "a");
-			blur(input);
-			expect(screen.queryByText("Message")).toBe(null);
-
-			submit();
-			expect(screen.queryByText("Message")).not.toBe(null);
+			await submit();
+			await expect.poll(() => text("Message")).not.toBe(null);
 		});
 
-		const usernameErrors = (defaultMatch: { match?: false }) => [
-			{ testid: "required", match: "valueMissing" as const, text: "Username is required." },
-			{
-				testid: "too-short",
-				match: "tooShort" as const,
-				text: "Username must be at least 8 characters.",
-			},
-			{
-				testid: "pattern",
-				match: "patternMismatch" as const,
-				text: "Username can only include lowercase letters.",
-			},
-			{ testid: "default-error", ...defaultMatch },
-		];
+		it("always shows when it is true", async () => {
+			const screen = await render(FieldDemo, {
+				control: { required: true },
+				errors: [{ match: true, text: "Message" }],
+			});
 
-		it("uses `match={false}` as the default slot for Form errors", async () => {
-			await render(FieldInSohedraForm, {
-				formErrors: { username: "Username is reserved" },
+			await expect.poll(() => screen.getByText("Message").query()).not.toBe(null);
+		});
+	});
+
+	describe("with the Form's errors", () => {
+		it("takes the Form's errors with match={false}, as the default", async () => {
+			const { screen, text } = await setup({
+				form: { errors: { username: "Username is reserved" } },
 				root: { name: "username" },
 				control: { defaultValue: "admin", required: true, minlength: 8, pattern: "[a-z]+" },
 				errors: usernameErrors({ match: false }),
 			});
 
-			expect(screen.queryByText("Username is required.")).toBe(null);
-			expect(screen.queryByText("Username must be at least 8 characters.")).toBe(null);
-			expect(screen.queryByText("Username can only include lowercase letters.")).toBe(null);
-			expect(screen.getByTestId("default-error")).toHaveTextContent("Username is reserved");
+			await expect
+				.element(screen.getByTestId("default-error"))
+				.toHaveTextContent("Username is reserved");
+			expect(text("Username is required.")).toBe(null);
+			expect(text("Username must be at least 8 characters.")).toBe(null);
+			expect(text("Username can only include lowercase letters.")).toBe(null);
 		});
 
-		it("uses an omitted `match` as the default slot for Form errors", async () => {
-			await render(FieldInSohedraForm, {
-				formErrors: { username: "Username is reserved" },
+		it("takes them without match, as the default", async () => {
+			const { screen, text } = await setup({
+				form: { errors: { username: "Username is reserved" } },
 				root: { name: "username" },
 				control: { defaultValue: "admin", required: true, minlength: 8, pattern: "[a-z]+" },
 				errors: usernameErrors({}),
 			});
 
-			expect(screen.queryByText("Username is required.")).toBe(null);
-			expect(screen.queryByText("Username must be at least 8 characters.")).toBe(null);
-			expect(screen.queryByText("Username can only include lowercase letters.")).toBe(null);
-			expect(screen.getByTestId("default-error")).toHaveTextContent("Username is reserved");
+			await expect
+				.element(screen.getByTestId("default-error"))
+				.toHaveTextContent("Username is reserved");
+			expect(text("Username is required.")).toBe(null);
+			expect(text("Username must be at least 8 characters.")).toBe(null);
+			expect(text("Username can only include lowercase letters.")).toBe(null);
 		});
 
-		it("uses the Field.Control name fallback for Form errors", async () => {
-			await render(FieldInSohedraForm, {
-				formErrors: { email: "Email is already taken" },
+		it("finds them by the Field.Control name when the Field.Root has none", async () => {
+			const { screen, control } = await setup({
+				form: { errors: { email: "Email is already taken" } },
 				control: { name: "email" },
 				errors: [{ testid: "default-error" }],
 			});
+			const error = screen.getByTestId("default-error");
 
-			const control = textbox();
+			await expect.element(control).toHaveAttribute("aria-invalid", "true");
+			await expect.element(error).toHaveTextContent("Email is already taken");
 
-			expect(control).toHaveAttribute("aria-invalid", "true");
-			expect(screen.getByTestId("default-error")).toHaveTextContent("Email is already taken");
+			await userEvent.fill(control, "next@example.com");
 
-			change(control, "next@example.com");
-
-			expect(control).not.toHaveAttribute("aria-invalid");
-			expect(screen.queryByTestId("default-error")).toBe(null);
+			await expect.element(control).not.toHaveAttribute("aria-invalid");
+			expect(error.query()).toBe(null);
 		});
 
-		it("ignores inherited Form error properties", async () => {
-			await render(FieldInSohedraForm, {
-				formErrors: {},
+		it("ignores properties the errors object inherits", async () => {
+			const { screen, control } = await setup({
+				form: { errors: {} },
 				root: { name: "constructor" },
 				errors: [{ testid: "default-error" }],
 			});
 
-			expect(textbox()).not.toHaveAttribute("aria-invalid");
-			expect(screen.queryByTestId("default-error")).toBe(null);
+			await expect.element(control).not.toHaveAttribute("aria-invalid");
+			expect(screen.getByTestId("default-error").query()).toBe(null);
 		});
 
-		it("renders Form error arrays as a list", async () => {
-			await render(FieldInSohedraForm, {
-				formErrors: { username: ["Username is reserved", "Username is too short"] },
+		it("shows an array of the Form's errors as a list", async () => {
+			const { screen, text } = await setup({
+				form: { errors: { username: ["Username is reserved", "Username is too short"] } },
 				root: { name: "username" },
 				control: { defaultValue: "admin" },
 				errors: [{ testid: "default-error" }],
 			});
+			const error = screen.getByTestId("default-error");
+			await expect.element(error).toBeInTheDocument();
 
-			const list = screen.getByTestId("default-error").querySelector("ul");
+			const list = error.element().querySelector("ul");
 			expect(list).not.toBe(null);
 			expect(list?.querySelectorAll("li")).toHaveLength(2);
-			expect(screen.getByText("Username is reserved")).not.toBe(null);
-			expect(screen.getByText("Username is too short")).not.toBe(null);
+			expect(text("Username is reserved")).not.toBe(null);
+			expect(text("Username is too short")).not.toBe(null);
 		});
 
-		it("renders single-item Form error arrays as text", async () => {
-			await render(FieldInSohedraForm, {
-				formErrors: { username: ["Username is reserved"] },
+		it("shows an array of one as text", async () => {
+			const { screen } = await setup({
+				form: { errors: { username: ["Username is reserved"] } },
+				root: { name: "username" },
+				control: { defaultValue: "admin" },
+				errors: [{ testid: "default-error" }],
+			});
+			const error = screen.getByTestId("default-error");
+
+			await expect.element(error).toHaveTextContent("Username is reserved");
+			expect(error.element().querySelector("ul")).toBe(null);
+		});
+
+		it("ignores an empty array", async () => {
+			const { screen, control } = await setup({
+				form: { errors: { username: [] } },
 				root: { name: "username" },
 				control: { defaultValue: "admin" },
 				errors: [{ testid: "default-error" }],
 			});
 
-			expect(screen.getByTestId("default-error").querySelector("ul")).toBe(null);
-			expect(screen.getByTestId("default-error")).toHaveTextContent("Username is reserved");
+			await expect.element(control).not.toHaveAttribute("aria-invalid");
+			expect(screen.getByTestId("default-error").query()).toBe(null);
 		});
 
-		it("renders client validation error arrays as a list", async () => {
-			await render(FieldInSohedraForm, {
-				root: { validate: () => ["First error", "Second error"] },
-				errors: [{ testid: "default-error" }],
-			});
-
-			submit();
-
-			const list = screen.getByTestId("default-error").querySelector("ul");
-			expect(list).not.toBe(null);
-			expect(list?.querySelectorAll("li")).toHaveLength(2);
-			expect(screen.getByText("First error")).not.toBe(null);
-			expect(screen.getByText("Second error")).not.toBe(null);
-		});
-
-		it("does not register an empty error id", async () => {
-			await render(FieldFixture, {
-				root: { invalid: true },
-				control: { "aria-describedby": "external-description" },
-				errors: [{ text: "Message", props: { id: "" } }],
-			});
-
-			expect(textbox()).toHaveAttribute("aria-describedby", "external-description");
-		});
-
-		it("ignores empty Form error arrays", async () => {
-			await render(FieldInSohedraForm, {
-				formErrors: { username: [] },
-				root: { name: "username" },
-				control: { defaultValue: "admin" },
-				errors: [{ testid: "default-error" }],
-			});
-
-			expect(screen.queryByTestId("default-error")).toBe(null);
-			expect(textbox()).not.toHaveAttribute("aria-invalid");
-		});
-
-		it("uses `match={false}` as the default slot for client validation errors", async () => {
-			await render(FieldInSohedraForm, {
-				control: { required: true },
-				errors: [{ testid: "default-error", match: false }],
-			});
-
-			expect(screen.queryByTestId("default-error")).toBe(null);
-
-			submit();
-
-			expect(screen.getByTestId("default-error")).not.toBe(null);
-		});
-
-		it("uses the client validation path for specific matches when Form errors are present", async () => {
-			await render(FieldInSohedraForm, {
-				formErrors: { username: "Username is reserved" },
+		it("leaves a specific match to the client's validation", async () => {
+			const { screen, submit } = await setup({
+				form: { errors: { username: "Username is reserved" } },
 				root: { name: "username", validate: () => "Client validation error" },
 				errors: [{ testid: "custom-error", match: "customError" }, { testid: "default-error" }],
 			});
+			const custom = screen.getByTestId("custom-error");
 
-			submit();
+			await submit();
 
-			expect(screen.getByTestId("custom-error")).toHaveTextContent("Client validation error");
-			expect(screen.getByTestId("custom-error")).not.toHaveTextContent("Username is reserved");
-			expect(screen.getByTestId("default-error")).toHaveTextContent("Username is reserved");
+			await expect.element(custom).toHaveTextContent("Client validation error");
+			await expect.element(custom).not.toHaveTextContent("Username is reserved");
+			await expect
+				.element(screen.getByTestId("default-error"))
+				.toHaveTextContent("Username is reserved");
+		});
+	});
+
+	describe("with the client's errors", () => {
+		it("takes the client's errors with match={false}, as the default", async () => {
+			const { screen, submit } = await setup({
+				control: { required: true },
+				errors: [{ testid: "default-error", match: false }],
+			});
+			const error = screen.getByTestId("default-error");
+
+			expect(error.query()).toBe(null);
+
+			await submit();
+
+			await expect.poll(() => error.query()).not.toBe(null);
 		});
 
-		it("always renders the error message when `match` is true", async () => {
-			await render(FieldFixture, {
-				control: { required: true },
-				errors: [{ match: true, text: "Message" }],
+		it("shows an array of the client's errors as a list", async () => {
+			const { screen, text, submit } = await setup({
+				root: { validate: () => ["First error", "Second error"] },
+				errors: [{ testid: "default-error" }],
 			});
+			const error = screen.getByTestId("default-error");
 
-			expect(screen.queryByText("Message")).not.toBe(null);
+			await submit();
+			await expect.element(error).toBeInTheDocument();
+
+			const list = error.element().querySelector("ul");
+			expect(list).not.toBe(null);
+			expect(list?.querySelectorAll("li")).toHaveLength(2);
+			expect(text("First error")).not.toBe(null);
+			expect(text("Second error")).not.toBe(null);
 		});
 	});
 
 	// `SOHEDRA_ANIMATIONS_DISABLED` is restored after each test (tests/setup-reset.ts).
 	describe("animations", () => {
-		it("triggers enter animation via data-starting-style when mounting", async () => {
+		const errorWith = (match: boolean, props: Record<string, unknown> = {}) => [
+			{ match, text: "Message", props: { class: "animation-test-error", ...props } },
+		];
+
+		it("runs its enter animation from data-starting-style when it mounts", async () => {
 			globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
+			injectStyle(`
+				.animation-test-error {
+					transition: opacity 1ms;
+				}
 
+				.animation-test-error[data-starting-style],
+				.animation-test-error[data-ending-style] {
+					opacity: 0;
+				}
+			`);
 			let transitionFinished = false;
-			function notifyTransitionFinished() {
+			const ontransitionend = () => {
 				transitionFinished = true;
-			}
+			};
+			const screen = await render(FieldDemo, { errors: errorWith(false, { ontransitionend }) });
+			const error = screen.getByTestId("error");
+			expect(error.query()).toBe(null);
 
-			const css = `
-        .animation-test-error {
-          transition: opacity 1ms;
-        }
+			await screen.rerender({ errors: errorWith(true, { ontransitionend }) });
 
-        .animation-test-error[data-starting-style],
-        .animation-test-error[data-ending-style] {
-          opacity: 0;
-        }
-      `;
-
-			const { user } = await render(FieldErrorAnimation, {
-				css,
-				ontransitionend: notifyTransitionFinished,
-			});
-			expect(screen.queryByTestId("error")).toBe(null);
-
-			await user.click(screen.getByText("Show"));
-
-			await waitFor(() => {
-				expect(transitionFinished).toBe(true);
-			});
-
-			expect(screen.getByTestId("error")).not.toBe(null);
+			await expect.poll(() => transitionFinished).toBe(true);
+			expect(error.query()).not.toBe(null);
 		});
 
-		it("applies data-ending-style before unmount", async () => {
+		it("shows data-ending-style before it unmounts", async () => {
 			globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
+			// Long enough to be seen running after the update that hides the error.
+			injectStyle(`
+				@keyframes test-anim {
+					to {
+						opacity: 0;
+					}
+				}
 
-			const css = `
-        @keyframes test-anim {
-          to {
-            opacity: 0;
-          }
-        }
+				.animation-test-error[data-ending-style] {
+					animation: test-anim 200ms;
+				}
+			`);
+			const screen = await render(FieldDemo, { errors: errorWith(true) });
+			const error = screen.getByTestId("error");
+			expect(error.query()).not.toBe(null);
 
-        .animation-test-error[data-ending-style] {
-          animation: test-anim 1ms;
-        }
-      `;
+			await screen.rerender({ errors: errorWith(false) });
 
-			await render(FieldErrorAnimation, { css, initial: true });
-			expect(screen.getByTestId("error")).not.toBe(null);
+			await expect.element(error).toHaveAttribute("data-ending-style");
 
-			// `user.click` can yield a frame, which is long enough for the 1ms animation to finish.
-			fireEvent.click(screen.getByText("Hide"));
-
-			expect(screen.getByTestId("error")).toHaveAttribute("data-ending-style");
-
-			await waitFor(() => {
-				expect(screen.queryByTestId("error")).toBe(null);
-			});
+			await expect.poll(() => error.query()).toBe(null);
 		});
 	});
 });

@@ -1,6 +1,7 @@
 <!--
   A field whose control is swapped: by `{#if}`, or by `{#key}`. `outro` gives the outgoing branch
-  a sibling with an `out:` transition, which delays its teardown past the new control's effects.
+  a sibling with an `out:` transition, which delays its teardown past the new control's effects;
+  the demo's swap has no outro and keeps one name and value for both controls.
 -->
 <script lang="ts">
 	import { fade } from "svelte/transition";

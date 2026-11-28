@@ -1,229 +1,74 @@
-// Field.Root over time and teardown: debounced validation, async results that outlive the control
-// or the field, a control replaced mid-validation, and equal props given again.
-import { flushSync } from "svelte";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render } from "vitest-browser-svelte";
-import { page } from "vitest/browser";
+// Field.Root over time and teardown: async results that outlive the control or the field, a
+// rejected validator, equal props given again, and a control replaced mid-validation or during an
+// outro.
 
-import {
-	blur,
-	byTestId,
-	change,
-	click,
-	createDeferredValidator,
-	flushMicrotasks,
-	focus,
-} from "./field-test-utils.js";
-import FieldControlAndSwitch from "./fixtures/field-control-and-switch.svelte";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { render } from "vitest-browser-svelte";
+import { userEvent } from "vitest/browser";
+
+import { dispatch } from "../../kit/kit-events.js";
+import { nextTask } from "../../kit/kit-frames.js";
 import FieldControlSwap from "./fixtures/field-control-swap.svelte";
-import FieldFixture from "./fixtures/field-fixture.svelte";
+import FieldDemo from "./fixtures/field-demo.svelte";
+import FieldInForm from "./fixtures/field-in-form.svelte";
 import FieldReprovided from "./fixtures/field-reprovided.svelte";
 
-const minLength = (value: unknown) => ((value as string).length < 3 ? "error" : null);
-const button = (name: string) => page.getByRole("button", { name }).element() as HTMLElement;
+/** A validator whose one pending result the test resolves. */
+function pendingValidator() {
+	let resolveValidate: ((value: string | null) => void) | undefined;
+	const validate = vi.fn(
+		() =>
+			new Promise<string | null>((resolve) => {
+				resolveValidate = resolve;
+			}),
+	);
+	return { validate, resolve: (value: string | null) => resolveValidate?.(value) };
+}
 
 describe("Field.Root", () => {
-	const root = () => byTestId("root");
-	const control = () => byTestId<HTMLInputElement>("control");
+	describe("when an async validation outlives its control or field", () => {
+		it("drops the result once the control unmounts", async () => {
+			const { validate, resolve } = pendingValidator();
+			const screen = await render(FieldDemo, { root: { validationMode: "onChange", validate } });
 
-	describe("prop: validationDebounceTime", () => {
-		beforeEach(() => {
-			vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-		});
+			await userEvent.fill(screen.getByRole("textbox"), "abc");
+			await expect.poll(() => validate).toHaveBeenCalledTimes(1);
 
-		afterEach(() => {
-			vi.useRealTimers();
-		});
+			await screen.rerender({ mounted: false });
 
-		function tick(ms: number) {
-			vi.advanceTimersByTime(ms);
-			flushSync();
-		}
+			resolve("error");
+			await nextTask();
 
-		it("should debounce validation", async () => {
-			await render(FieldFixture, {
-				root: { validationDebounceTime: 100, validationMode: "onChange", validate: minLength },
-				errors: [{}],
-			});
-
-			expect(page.getByText("error").query()).toBe(null);
-
-			change(control(), "t");
-
-			expect(control()).not.toHaveAttribute("aria-invalid");
-
-			tick(99);
-
-			change(control(), "te");
-
-			tick(99);
-
-			expect(control()).not.toHaveAttribute("aria-invalid");
-
-			tick(1);
-
-			expect(control()).toHaveAttribute("aria-invalid", "true");
-			expect(page.getByText("error").query()).not.toBe(null);
-		});
-
-		it("drops a pending debounced validation when the control unmounts", async () => {
-			const validate = vi.fn(() => "error");
-
-			const { rerender } = await render(FieldFixture, {
-				root: { validationDebounceTime: 100, validationMode: "onChange", validate },
-				errors: [{}],
-			});
-
-			change(control(), "abc");
-
-			tick(99);
-
-			await rerender({ mounted: false });
-			flushSync();
-
-			tick(100);
-
-			expect(validate).not.toHaveBeenCalled();
-			expect(page.getByTestId("error").query()).toBe(null);
-			expect(root()).not.toHaveAttribute("data-invalid");
-		});
-
-		it("ignores async validation results superseded during debounce", async () => {
-			const { validate: deferred, byValue } = createDeferredValidator();
-			const validate = vi.fn(deferred);
-
-			await render(FieldFixture, {
-				root: { validationDebounceTime: 100, validationMode: "onChange", validate },
-				errors: [{}],
-			});
-
-			change(control(), "old");
-			tick(100);
-
-			expect(validate.mock.lastCall?.[0]).toBe("old");
-
-			change(control(), "new");
-
-			byValue.old("old error");
-			await flushMicrotasks();
-
-			expect(page.getByText("old error").query()).toBe(null);
-			expect(control()).not.toHaveAttribute("aria-invalid");
-
-			tick(100);
-
-			byValue.new(null);
-			await flushMicrotasks();
-
-			expect(validate.mock.lastCall?.[0]).toBe("new");
-			expect(page.getByText("old error").query()).toBe(null);
-			expect(control()).not.toHaveAttribute("aria-invalid");
-		});
-
-		it("drops a pending validation when another field-aware control takes ownership", async () => {
-			const validate = vi.fn(() => "error");
-
-			await render(FieldControlAndSwitch, { validate });
-
-			change(control(), "abc");
-
-			tick(99);
-
-			page
-				.getByText("add switch")
-				.element()
-				.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-			flushSync();
-
-			tick(100);
-
-			expect(validate).not.toHaveBeenCalled();
-			expect(page.getByTestId("error").query()).toBe(null);
-			expect(byTestId("root")).not.toHaveAttribute("data-invalid");
-		});
-
-		it("keeps a pending debounce armed across the first registration", async () => {
-			const validate = vi.fn(() => "error");
-
-			await render(FieldFixture, {
-				root: { validationDebounceTime: 100, validationMode: "onChange", validate },
-				errors: [{}],
-			});
-
-			change(control(), "abc");
-
-			tick(100);
-
-			expect(validate).toHaveBeenCalledTimes(1);
-			expect(byTestId("error")).toHaveTextContent("error");
-		});
-	});
-
-	describe("async validation and unmounting", () => {
-		it("drops an in-flight async validation when the control unmounts", async () => {
-			let resolveValidate: ((value: string | null) => void) | undefined;
-			const validate = vi.fn(
-				() =>
-					new Promise<string | null>((resolve) => {
-						resolveValidate = resolve;
-					}),
-			);
-
-			const { rerender } = await render(FieldFixture, {
-				root: { validationMode: "onChange", validate },
-				errors: [{}],
-			});
-
-			change(control(), "abc");
-			expect(validate).toHaveBeenCalledTimes(1);
-
-			await rerender({ mounted: false });
-			flushSync();
-
-			resolveValidate?.("error");
-			await flushMicrotasks();
-
-			expect(page.getByTestId("error").query()).toBe(null);
-			expect(root()).not.toHaveAttribute("data-invalid");
+			expect(screen.getByTestId("error").query()).toBe(null);
+			await expect.element(screen.getByTestId("root")).not.toHaveAttribute("data-invalid");
 		});
 
 		// The whole field unmounts while its validator runs.
-		it("does not throw when the field unmounts while async validation is in flight", async () => {
-			let resolveValidate: ((value: string | null) => void) | undefined;
-			const validate = () =>
-				new Promise<string | null>((resolve) => {
-					resolveValidate = resolve;
-				});
+		it("doesn't throw once the field unmounts", async () => {
+			const { validate, resolve } = pendingValidator();
 			const errors: unknown[] = [];
 			const onError = (event: ErrorEvent) => errors.push(event.error);
 			const onRejection = (event: PromiseRejectionEvent) => errors.push(event.reason);
 			window.addEventListener("error", onError);
 			window.addEventListener("unhandledrejection", onRejection);
-
-			try {
-				const { unmount } = await render(FieldFixture, {
-					root: { validationMode: "onChange", validate },
-					errors: [{}],
-				});
-
-				change(control(), "abc");
-				void unmount();
-
-				resolveValidate?.("error");
-				await flushMicrotasks();
-				await new Promise((resolve) => setTimeout(resolve, 0));
-
-				expect(errors).toEqual([]);
-			} finally {
+			onTestFinished(() => {
 				window.removeEventListener("error", onError);
 				window.removeEventListener("unhandledrejection", onRejection);
-			}
+			});
+			const screen = await render(FieldDemo, { root: { validationMode: "onChange", validate } });
+
+			await userEvent.fill(screen.getByRole("textbox"), "abc");
+			await screen.unmount();
+
+			resolve("error");
+			await nextTask();
+
+			expect(errors).toEqual([]);
 		});
 
-		it("keeps the published error when async validation rejects", async () => {
+		it("keeps the error it showed when the validator rejects", async () => {
 			const onSubmit = vi.fn();
 			let commit: ((value: unknown) => Promise<void>) | undefined;
-
 			let calls = 0;
 			const validate = async () => {
 				calls += 1;
@@ -232,63 +77,62 @@ describe("Field.Root", () => {
 				}
 				return "Username is taken";
 			};
-
-			await render(FieldFixture, {
+			const screen = await render(FieldInForm, {
 				root: { name: "username", validationMode: "onBlur", validate },
-				errors: [{}],
 				onCommit: (readCommit: (value: unknown) => Promise<void>) => {
 					commit = readCommit;
 				},
-				form: { onSubmit },
+				onSubmit,
 			});
+			const control = screen.getByRole("textbox");
+			const error = screen.getByTestId("error");
 
-			focus(control());
-			change(control(), "taken");
-			blur(control());
-			await flushMicrotasks();
+			await userEvent.click(control);
+			await userEvent.fill(control, "taken");
+			await userEvent.tab();
 
-			expect(byTestId("error")).toHaveTextContent("Username is taken");
+			await expect.element(error).toHaveTextContent("Username is taken");
 
+			// No input reaches the validator's rejection while the field holds an error: the case
+			// commits through the field's context.
 			await expect(commit?.("taken")).rejects.toThrow("network");
-			flushSync();
 
-			expect(byTestId("error")).toHaveTextContent("Username is taken");
-			expect(control()).toHaveAttribute("aria-invalid", "true");
+			await expect.element(error).toHaveTextContent("Username is taken");
+			await expect.element(control).toHaveAttribute("aria-invalid", "true");
 
-			click(page.getByText("submit").element() as HTMLElement);
-			await flushMicrotasks();
+			await userEvent.click(screen.getByRole("button", { name: "Submit" }));
+			await nextTask();
 
 			expect(onSubmit).not.toHaveBeenCalled();
 		});
 	});
-});
 
-describe("Field (Sohedra)", () => {
-	const root = () => byTestId("root");
-	const control = () => byTestId<HTMLInputElement>("control");
-
-	describe("reactivity", () => {
-		it("doesn't re-attach the control or flicker focus when equal props are re-provided", async () => {
+	describe("when equal props are given again", () => {
+		it("doesn't attach the control again or move focus", async () => {
 			const counts: Record<string, number> = {};
-			await render(FieldReprovided, { counts });
+			const screen = await render(FieldReprovided, { counts });
+			const control = screen.getByRole("textbox");
 			expect(counts.attachControl).toBe(1);
 
-			focus(control());
+			await userEvent.click(control);
 			expect(counts).toMatchObject({ attachControl: 1, focus: 1 });
 			const blurs = counts.blur ?? 0;
 
-			click(button("rerender"));
-			click(button("rerender"));
-			control().focus();
-			flushSync();
+			// A real click on the button would move focus to it and back: the re-render alone is the
+			// case, so the clicks are dispatched and the control keeps focus.
+			const rerender = screen.getByRole("button", { name: "rerender" });
+			dispatch(rerender, "click");
+			dispatch(rerender, "click");
+			(control.element() as HTMLInputElement).focus();
+			await expect.element(control).toHaveFocus();
 
 			expect(counts).toMatchObject({ attachControl: 1, focus: 1 });
 			expect(counts.blur ?? 0).toBe(blurs);
-			expect(root()).toHaveAttribute("data-focused");
+			await expect.element(screen.getByTestId("root")).toHaveAttribute("data-focused");
 		});
 	});
 
-	describe("control swap", () => {
+	describe("when the control is swapped", () => {
 		it.each([
 			["{#if}", "if", false],
 			["{#key}", "key", false],
@@ -296,49 +140,41 @@ describe("Field (Sohedra)", () => {
 			["{#key} with an outro on the old branch", "key", true],
 		] as const)("leaves the field on the new control after a %s swap", async (_, mode, outro) => {
 			const validate = vi.fn((value: unknown) => (value === "bad" ? "error" : null));
-			const { component } = await render(FieldControlSwap, { mode, outro, validate });
+			const screen = await render(FieldControlSwap, { mode, outro, validate });
+			const root = screen.getByTestId("root");
 
-			click(button("swap"));
-			if (outro) {
-				// Let the outgoing branch finish its transition and tear down.
-				await new Promise((resolve) => setTimeout(resolve, 150));
-				flushSync();
-			}
+			await userEvent.click(screen.getByRole("button", { name: "swap" }));
+			// The outgoing branch tears down, after its transition when it has an outro.
+			await expect.poll(() => screen.getByTestId("control-a").query()).toBe(null);
 
-			const next = byTestId<HTMLInputElement>("control-b");
-			change(next, "bad");
+			const next = screen.getByTestId("control-b");
+			await userEvent.fill(next, "bad");
+			await expect.element(screen.getByTestId("error")).toHaveTextContent("error");
 			expect(validate).toHaveBeenLastCalledWith("bad", {});
-			expect(byTestId("error")).toHaveTextContent("error");
 
-			change(next, "fine");
-			component.validateField();
-			flushSync();
+			await userEvent.fill(next, "fine");
+			screen.component.validateField();
+			await expect.element(root).toHaveAttribute("data-valid");
 			expect(validate).toHaveBeenLastCalledWith("fine", {});
-			expect(root()).toHaveAttribute("data-valid");
-			expect(root()).toHaveAttribute("data-filled");
+			await expect.element(root).toHaveAttribute("data-filled");
 		});
-	});
 
-	describe("control swap during an outro", () => {
 		it.each(["if", "key"] as const)(
 			"validates the new control while the outgoing one is still mounted ({#%s})",
 			async (mode) => {
 				// The outgoing control is natively invalid (pattern mismatch); the new one is valid.
-				const { component } = await render(FieldControlSwap, {
-					mode,
-					outro: true,
-					firstPattern: "x",
-				});
+				const screen = await render(FieldControlSwap, { mode, outro: true, firstPattern: "x" });
 
-				click(button("swap"));
+				// The outro lasts 60 ms, which a real click's round trip can outlast: the click is
+				// dispatched so the case runs inside the outro.
+				dispatch(screen.getByRole("button", { name: "swap" }), "click");
 				// Still in the outro window: both controls are in the DOM.
-				expect(page.getByTestId("control-a").query()).not.toBe(null);
+				expect(screen.getByTestId("control-a").query()).not.toBe(null);
 
-				component.validateField();
-				flushSync();
+				screen.component.validateField();
 
-				expect(root()).toHaveAttribute("data-valid");
-				expect(page.getByTestId("error").query()).toBe(null);
+				await expect.element(screen.getByTestId("root")).toHaveAttribute("data-valid");
+				expect(screen.getByTestId("error").query()).toBe(null);
 			},
 		);
 	});

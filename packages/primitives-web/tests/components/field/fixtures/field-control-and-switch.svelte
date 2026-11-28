@@ -1,4 +1,7 @@
-<!-- A Field.Control (`data-testid="control"`) and, after "add switch", a Switch in one field. -->
+<!--
+  A Field.Control (`data-testid="control"`) and, after "add switch", a Switch in one field: a second
+  field-aware control the demo doesn't have.
+-->
 <script lang="ts">
 	import { Field } from "#lib/components/field/index.js";
 	import SwitchRoot from "#lib/components/switch/switch-root.svelte";

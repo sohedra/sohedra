@@ -1,34 +1,49 @@
-<!-- A Field.Control with `bind:value`, and buttons that set the bound value from outside. -->
+<!--
+  A Field.Control whose value lives in the parent, which the demo can't hold: its control stays
+  unbound for every case that leaves the value alone. Buttons set the value from outside and
+  "toggle" mounts and unmounts the control; the value shows in `data-testid="value"`.
+-->
 <script lang="ts">
-	import { Field } from "#lib/components/field/index.js";
-
-	import FieldErrors, { type ErrorSpec } from "./field-errors.svelte";
+	import {
+		Field,
+		type FieldControlProps,
+		type FieldErrorProps,
+		type FieldRootProps,
+	} from "#lib/components/field/index.js";
 
 	let {
 		initial,
+		mode = "bound",
 		root = {},
 		control = {},
-		mounted = true,
-		numeric = false,
-		onBlurValue,
+		error = {},
+		errorText,
 		setTo = "external",
-		errors = [],
+		json = false,
+		onBlurValue,
 	}: {
-		initial?: string | number;
-		root?: Record<string, unknown>;
-		control?: Record<string, unknown>;
-		mounted?: boolean;
-		/** Binds through a function binding that stores numbers, as `Number(nextValue)` does. */
-		numeric?: boolean;
-		/** Rewrites the bound value on blur (the control's own blur handling runs after). */
-		onBlurValue?: (value: string) => string;
-		/** The value the "set" button writes. */
+		initial?: string | number | null;
+		/**
+		 * `bind:value`; a function binding that stores numbers, as `Number(next)` does; `value={value}`;
+		 * or `value={value}` with an `onValueChange` that stores it upper-cased.
+		 */
+		mode?: "bound" | "numeric" | "one-way" | "upper";
+		root?: FieldRootProps;
+		control?: FieldControlProps;
+		error?: FieldErrorProps;
+		/** Content the error shows instead of the field's error message. */
+		errorText?: string;
+		/** What the "set" button writes. */
 		setTo?: string;
-		errors?: ErrorSpec[];
+		/** Shows the value as JSON. */
+		json?: boolean;
+		/** Rewrites the value on blur, before the control's own blur. */
+		onBlurValue?: (value: string) => string;
 	} = $props();
 
 	// svelte-ignore state_referenced_locally
-	let value = $state(initial);
+	let value: string | number | null | undefined = $state(initial);
+	let mounted = $state(true);
 
 	function handleBlur() {
 		if (onBlurValue) {
@@ -39,19 +54,31 @@
 
 <Field.Root data-testid="root" {...root}>
 	{#if mounted}
-		{#if numeric}
-			<Field.Control
-				data-testid="control"
-				{...control}
-				bind:value={() => value, (next) => (value = Number(next))}
-			/>
+		{#if mode === "bound"}
+			<Field.Control {...control} bind:value onblur={handleBlur} />
+		{:else if mode === "numeric"}
+			<Field.Control {...control} bind:value={() => value, (next) => (value = Number(next))} />
+		{:else if mode === "one-way"}
+			<Field.Control {...control} {value} />
 		{:else}
-			<Field.Control data-testid="control" {...control} bind:value onblur={handleBlur} />
+			<Field.Control
+				{...control}
+				{value}
+				onValueChange={(next: string) => (value = next.toUpperCase())}
+			/>
 		{/if}
 	{/if}
-	<FieldErrors {errors} />
+	{#if errorText === undefined}
+		<Field.Error data-testid="error" {...error} />
+	{:else}
+		<Field.Error data-testid="error" {...error}>{errorText}</Field.Error>
+	{/if}
 </Field.Root>
 <button type="button" onclick={() => (value = setTo)}>set</button>
 <button type="button" onclick={() => (value = "")}>clear</button>
+<button type="button" onclick={() => (value = null)}>null</button>
+<button type="button" onclick={() => (value = undefined)}>undefined</button>
 <button type="button" onclick={() => (mounted = !mounted)}>toggle</button>
-<output data-testid="value">{String(value)}</output>
+<output data-testid="value"
+	>{json && value !== undefined ? JSON.stringify(value) : String(value)}</output
+>

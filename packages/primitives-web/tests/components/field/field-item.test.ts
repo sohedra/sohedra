@@ -1,19 +1,21 @@
-// Field.Item: the disabled state it shows and reports.
+// Field.Item: the disabled state it shows and hands to its render snippet.
+
 import { describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-svelte";
 
-import { createRenderer, screen } from "../../shim/index.js";
-import FieldItemFixture from "./fixtures/field-item-fixture.svelte";
+import FieldItemState from "./fixtures/field-item-state.svelte";
 
-describe("<Field.Item />", () => {
-	const { render } = createRenderer();
-
-	describe("prop: disabled", () => {
-		it("reflects disabled state on the item", async () => {
+describe("Field.Item", () => {
+	describe("disabled", () => {
+		it("shows the disabled state and hands it to its render snippet", async () => {
 			const renderItem = vi.fn();
 
-			await render(FieldItemFixture, { item: { disabled: true }, onItemState: renderItem });
+			const screen = await render(FieldItemState, {
+				item: { disabled: true },
+				onItemState: renderItem,
+			});
 
-			expect(screen.getByTestId("item")).toHaveAttribute("data-disabled");
+			await expect.element(screen.getByTestId("item")).toHaveAttribute("data-disabled");
 			expect(renderItem.mock.lastCall?.[0].disabled).toBe(true);
 		});
 	});

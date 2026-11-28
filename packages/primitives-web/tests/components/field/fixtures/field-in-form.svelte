@@ -1,51 +1,33 @@
-<!-- A field in a plain `<form>` (no Sohedra Form), with a bound value. -->
+<!--
+  The canonical Field in a Form, with a "Submit" and a "Reset" button: `form` goes to the Form, the
+  rest to the field (field-demo.svelte). A submit that gets through is prevented, so the page never
+  navigates, and reported through `onSubmit`.
+-->
 <script lang="ts">
-	import { Field } from "#lib/components/field/index.js";
+	import type { ComponentProps } from "svelte";
 
-	import FieldErrors, { type ErrorSpec } from "./field-errors.svelte";
+	import { Form, type FormProps } from "#lib/components/form/index.js";
+
+	import FieldDemo from "./field-demo.svelte";
 
 	let {
-		initial,
-		root = {},
-		control = {},
-		submitButton = "enabled",
-		extraInput = false,
+		form = {},
 		onSubmit,
-		onValueChange,
-		errors = [],
-	}: {
-		initial?: string;
-		root?: Record<string, unknown>;
-		control?: Record<string, unknown>;
-		submitButton?: "enabled" | "disabled" | "none";
-		/** Adds a second text input, so that Enter doesn't submit the form implicitly. */
-		extraInput?: boolean;
+		...field
+	}: ComponentProps<typeof FieldDemo> & {
+		form?: FormProps;
 		onSubmit?: (event: SubmitEvent) => void;
-		onValueChange?: (value: string) => void;
-		errors?: ErrorSpec[];
 	} = $props();
-
-	// svelte-ignore state_referenced_locally
-	let value = $state(initial);
 </script>
 
-<form
-	data-testid="form"
+<Form
+	{...form}
 	onsubmit={(event) => {
 		event.preventDefault();
 		onSubmit?.(event);
 	}}
 >
-	<Field.Root data-testid="root" {...root}>
-		<Field.Control data-testid="control" {...control} {onValueChange} bind:value />
-		<FieldErrors {errors} />
-	</Field.Root>
-	{#if extraInput}
-		<input data-testid="extra" />
-	{/if}
-	{#if submitButton !== "none"}
-		<button type="submit" disabled={submitButton === "disabled"}>submit</button>
-	{/if}
-	<button type="reset">reset</button>
-</form>
-<output data-testid="value">{String(value)}</output>
+	<FieldDemo {...field} />
+	<button type="submit">Submit</button>
+	<button type="reset">Reset</button>
+</Form>

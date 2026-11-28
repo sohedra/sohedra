@@ -1,6 +1,7 @@
 <!--
-  Fields for the server-render tests: generated ids, label/description/error associations and a
-  bound value must survive hydration.
+  Fields for the hydration cases: generated ids, label, description and error links, an autofocused
+  control and a bound value must survive hydration. The page has no autofocus, no validator and no
+  binding, and its snapshot stays as it is.
 -->
 <script lang="ts">
 	import { Field } from "#lib/components/field/index.js";

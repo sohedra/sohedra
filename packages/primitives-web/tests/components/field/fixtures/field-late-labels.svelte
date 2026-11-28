@@ -1,7 +1,7 @@
 <!--
   A fieldset and a field whose Legend, Label, Description and Error appear with `shown`, inside a
-  `<svelte:boundary>` that awaits `promise`: they aren't in the document while the boundary shows
-  its `pending` snippet. The Field's control is outside the boundary.
+  `<svelte:boundary>` that awaits `promise` (the demo has neither): they aren't in the document
+  while the boundary shows its `pending` snippet. The Field's control is outside the boundary.
 -->
 <script lang="ts">
 	import { Field } from "#lib/components/field/index.js";
