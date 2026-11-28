@@ -21,6 +21,7 @@ import {
 	PopupTriggerStore,
 } from "../../../src/foundation/popup/index.js";
 import { initialPosition, PositionerStore } from "../../../src/foundation/position/index.js";
+import { track } from "../../kit/kit-effects.svelte.js";
 import { createPopover, type PopoverProps } from "../../kit/kit-popover.svelte.js";
 import { element, event } from "../../kit/kit-stand-ins.js";
 
@@ -530,5 +531,20 @@ describe("PopoverHandle", () => {
 			false,
 			expect.objectContaining({ reason: REASONS.imperativeAction, event: imperative }),
 		);
+	});
+
+	it("opens from an effect that a later close doesn't run again", () => {
+		const handle = createPopoverHandle();
+		const { store } = setup();
+		handle[HANDLE_ATTACH](store, () => event("sohedra"));
+		store.triggers.add("x", element("x"));
+
+		const opening = track(() => handle.open("x"));
+		expect(store.open).toBe(true);
+
+		store.close(createChangeEventDetails(REASONS.closePress, event() as MouseEvent));
+		flushSync();
+		expect(store.open).toBe(false);
+		expect(opening.runs).toHaveLength(1);
 	});
 });
