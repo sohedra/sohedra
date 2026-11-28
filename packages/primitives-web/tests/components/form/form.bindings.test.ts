@@ -3,27 +3,68 @@
 import {
 	DEFAULT_VALIDITY_STATE,
 	type FieldValidityData,
-	type FormView as FormContextValue,
 	type FormField,
+	type FormView,
 } from "@sohedra/primitives-core/foundation/form";
-import { flushSync, mount, unmount } from "svelte";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-svelte";
+import { userEvent } from "vitest/browser";
 
 import type { WebTypes } from "#lib/foundation/kernel/index.js";
 
-import { createRenderer, fireEvent, screen } from "../../shim/index.js";
-import { flushMicrotasks } from "../field/field-test-utils.js";
 import FormEnhanced from "./fixtures/form-enhanced.svelte";
 import FormFields, { type FieldSpec } from "./fixtures/form-fields.svelte";
 import FormListenerFirst from "./fixtures/form-listener-first.svelte";
 
-const submitButton = () => screen.getByRole("button", { name: "Submit" });
+/** A field the test registers with Form's store itself, valid while `valid()` says so. */
+function standInField(valid: () => boolean): FormField<WebTypes> {
+	return {
+		name: "email",
+		get combinedValidityData(): FieldValidityData {
+			return {
+				state: { ...DEFAULT_VALIDITY_STATE, valid: valid() },
+				error: "",
+				errors: [],
+				value: null,
+				initialValue: null,
+			};
+		},
+		controlElement: null,
+		validate: vi.fn(),
+		getValue: () => "a@example.com",
+	};
+}
 
-describe("<Form />", () => {
-	const { render } = createRenderer();
+describe("Form", () => {
+	describe("validate() through bind:this", () => {
+		it("validates every field, or only the named one", async () => {
+			const first = vi.fn(() => "first error");
+			const second = vi.fn(() => "second error");
+			const screen = await render(FormFields, {
+				fields: [
+					{ root: { name: "first", validate: first }, error: { testid: "first-error" } },
+					{ root: { name: "second", validate: second }, error: { testid: "second-error" } },
+				],
+			});
+			const firstError = screen.getByTestId("first-error");
 
-	describe("validate() (the original's actionsRef)", () => {
-		it("targets only the current registration after name, id, and control replacement", async () => {
+			screen.component.validate("second");
+			await expect.element(screen.getByTestId("second-error")).toHaveTextContent("second error");
+			expect(first).not.toHaveBeenCalled();
+			expect(second).toHaveBeenCalledTimes(1);
+			expect(firstError.query()).toBe(null);
+
+			screen.component.validate("missing");
+			expect(first).not.toHaveBeenCalled();
+			expect(second).toHaveBeenCalledTimes(1);
+
+			screen.component.validate();
+			await expect.element(firstError).toHaveTextContent("first error");
+			expect(first).toHaveBeenCalledTimes(1);
+			expect(second).toHaveBeenCalledTimes(2);
+		});
+
+		it("reaches only the current registration after its name, id and control change", async () => {
 			const initialValidate = vi.fn(() => null);
 			const renamedValidate = vi.fn(() => null);
 			const replacementValidate = vi.fn(() => null);
@@ -45,175 +86,110 @@ describe("<Form />", () => {
 					},
 				];
 			};
+			const screen = await render(FormFields, { fields: fieldFor(0) });
 
-			const { component, setProps } = await render(FormFields, {
-				fields: fieldFor(0),
-			});
-
-			await setProps({ fields: fieldFor(1) });
-			component.validate("initial");
-			component.validate("current");
+			await screen.rerender({ fields: fieldFor(1) });
+			screen.component.validate("initial");
+			screen.component.validate("current");
 
 			expect(initialValidate).not.toHaveBeenCalled();
 			expect(renamedValidate).toHaveBeenCalledTimes(1);
 
-			await setProps({ fields: fieldFor(2) });
-			component.validate("current");
+			await screen.rerender({ fields: fieldFor(2) });
+			screen.component.validate("current");
 			expect(renamedValidate).toHaveBeenCalledTimes(1);
 
-			await setProps({ fields: fieldFor(3) });
-			component.validate("current");
+			await screen.rerender({ fields: fieldFor(3) });
+			screen.component.validate("current");
 
 			expect(replacementValidate).toHaveBeenCalledTimes(1);
 		});
 	});
-});
 
-describe("Form (Sohedra)", () => {
-	const { render } = createRenderer();
-
-	// The listener-added-first ordering is pinned under "Form submit blocker", where the test
-	// controls when the blocker attaches.
-	describe("capture-phase submit blocking", () => {
+	describe("with a use:enhance-style listener added after its blocker", () => {
 		it.each(["attach", "action"] as const)(
-			"hides an invalid submit from a use:enhance-style listener on the rendered form (%s), and passes a valid one",
+			"hides an invalid submit from the listener (%s), and passes a valid one",
 			async (mode) => {
 				// Returns whether the submit was still going ahead when the listener ran.
 				const onEnhancedSubmit = vi.fn((event: SubmitEvent) => !event.defaultPrevented);
-				const { user } = await render(FormEnhanced, { mode, onEnhancedSubmit });
+				const screen = await render(FormEnhanced, { mode, onEnhancedSubmit });
+				const email = screen.getByRole("textbox", { name: "Email" });
+				const submit = screen.getByRole("button", { name: "Submit" });
 
-				await user.click(submitButton());
+				await userEvent.click(submit);
 
+				await expect.element(email).toHaveFocus();
 				expect(onEnhancedSubmit).not.toHaveBeenCalled();
-				expect(screen.getByTestId("email")).toHaveFocus();
-				expect(screen.getByTestId("error")).toBeInTheDocument();
+				await expect.element(screen.getByTestId("error")).toBeInTheDocument();
 
-				await user.type(screen.getByTestId("email"), "a@example.com");
-				await user.click(submitButton());
+				await userEvent.type(email, "a@example.com");
+				await userEvent.click(submit);
 
 				expect(onEnhancedSubmit).toHaveBeenCalledTimes(1);
 				expect(onEnhancedSubmit.mock.results.at(-1)?.value).toBe(true);
 			},
 		);
 
-		it("stops an invalid submit before other capture listeners on the form added later", async () => {
+		it("stops an invalid submit before capture listeners on the form added later", async () => {
 			const onEnhancedSubmit = vi.fn();
-			const { container } = await render(FormEnhanced, { onEnhancedSubmit });
+			const screen = await render(FormEnhanced, { onEnhancedSubmit });
 			const later = vi.fn();
-			container.querySelector("form")!.addEventListener("submit", later, { capture: true });
+			screen.container.querySelector("form")!.addEventListener("submit", later, { capture: true });
 
-			fireEvent.click(submitButton());
+			await userEvent.click(screen.getByRole("button", { name: "Submit" }));
 
 			expect(later).not.toHaveBeenCalled();
 			expect(onEnhancedSubmit).not.toHaveBeenCalled();
 		});
 	});
 
-	describe("validate() through bind:this", () => {
-		it("validates every field, or only the named one", async () => {
-			const first = vi.fn(() => "first error");
-			const second = vi.fn(() => "second error");
-			const { component } = await render(FormFields, {
-				fields: [
-					{ root: { name: "first", validate: first }, error: { testid: "first-error" } },
-					{ root: { name: "second", validate: second }, error: { testid: "second-error" } },
-				],
+	describe("with a submit listener added before its blocker", () => {
+		/** The form, Form's store and the listener, which returns whether the submit was still going ahead. */
+		async function setup() {
+			const enhance = vi.fn((event: SubmitEvent) => {
+				const goingAhead = !event.defaultPrevented;
+				event.preventDefault();
+				return goingAhead;
 			});
-
-			component.validate("second");
-			await flushMicrotasks();
-			expect(first).not.toHaveBeenCalled();
-			expect(second).toHaveBeenCalledTimes(1);
-			expect(screen.queryByTestId("first-error")).toBe(null);
-			expect(screen.getByTestId("second-error")).toHaveTextContent("second error");
-
-			component.validate("missing");
-			expect(first).not.toHaveBeenCalled();
-			expect(second).toHaveBeenCalledTimes(1);
-
-			component.validate();
-			await flushMicrotasks();
-			expect(first).toHaveBeenCalledTimes(1);
-			expect(second).toHaveBeenCalledTimes(2);
-			expect(screen.getByTestId("first-error")).toHaveTextContent("first error");
-		});
-	});
-});
-
-function createField(valid: () => boolean): FormField<WebTypes> {
-	return {
-		name: "email",
-		get combinedValidityData(): FieldValidityData {
+			let store: FormView<WebTypes> | undefined;
+			const screen = await render(FormListenerFirst, {
+				enhance,
+				onStore: (value: FormView<WebTypes>) => (store = value),
+			});
 			return {
-				state: { ...DEFAULT_VALIDITY_STATE, valid: valid() },
-				error: "",
-				errors: [],
-				value: null,
-				initialValue: null,
+				screen,
+				store: store!,
+				enhance,
+				form: screen.container.querySelector("form")!,
+				button: screen.getByRole("button", { name: "Submit" }),
 			};
-		},
-		controlElement: null,
-		validate: vi.fn(),
-		getValue: () => "a@example.com",
-	};
-}
-
-describe("Form submit blocker", () => {
-	const cleanups: Array<() => void> = [];
-	afterEach(() => {
-		for (const cleanup of cleanups.splice(0)) {
-			cleanup();
 		}
-	});
 
-	function setup(onFormSubmit?: (values: Record<string, unknown>) => void) {
-		const container = document.body.appendChild(document.createElement("div"));
-		// Added before the blocker attaches, as an enhance action attached first would be.
-		// Returns whether the submit was still going ahead when it ran.
-		const enhance = vi.fn((event: SubmitEvent) => {
-			const goingAhead = !event.defaultPrevented;
-			event.preventDefault();
-			return goingAhead;
+		it("stops an invalid submit before the listener", async () => {
+			const { store, enhance, button } = await setup();
+			let valid = false;
+			const field = standInField(() => valid);
+			store.registerField(field);
+
+			await userEvent.click(button);
+
+			expect(field.validate).toHaveBeenCalledTimes(1);
+			expect(enhance).not.toHaveBeenCalled();
+			expect(store.submitCount).toBe(1);
+
+			valid = true;
+			await userEvent.click(button);
+
+			expect(enhance).toHaveBeenCalledTimes(1);
+			expect(enhance.mock.results.at(-1)?.value).toBe(true);
+			expect(store.submitCount).toBe(2);
 		});
 
-		let store: FormContextValue<WebTypes> | undefined;
-		const app = mount(FormListenerFirst, {
-			target: container,
-			props: { enhance, onFormSubmit, onStore: (value) => (store = value) },
+		it("gives the store the form element while it is mounted", async () => {
+			const { screen, form, store } = await setup();
+			expect(store.element).toBe(form);
+			await screen.unmount();
+			expect(store.element).toBe(null);
 		});
-		flushSync();
-		const form = container.querySelector("form")!;
-		cleanups.push(() => {
-			void unmount(app);
-			container.remove();
-		});
-		return { form, store: store!, enhance, button: form.querySelector("button")! };
-	}
-
-	it("stops an invalid submit before a bubbling listener that was added first", () => {
-		const { store, enhance, button } = setup();
-		let valid = false;
-		const field = createField(() => valid);
-		store.registerField(field);
-
-		button.click();
-
-		expect(field.validate).toHaveBeenCalledTimes(1);
-		expect(enhance).not.toHaveBeenCalled();
-		expect(store.submitCount).toBe(1);
-
-		valid = true;
-		button.click();
-
-		expect(enhance).toHaveBeenCalledTimes(1);
-		expect(enhance.mock.results.at(-1)?.value).toBe(true);
-		expect(store.submitCount).toBe(2);
-	});
-
-	it("exposes the form element to the store while attached", () => {
-		const { form, store } = setup();
-		expect(store.element).toBe(form);
-		cleanups.pop()?.();
-		expect(store.element).toBe(null);
 	});
 });

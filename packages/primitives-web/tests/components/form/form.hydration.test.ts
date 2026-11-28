@@ -31,4 +31,29 @@ describe("Form hydration", () => {
 		const ids = (snapshot: typeof before) => snapshot.map((element) => element.id).filter(Boolean);
 		expect(ids(after)).toEqual(expect.arrayContaining(ids(before)));
 	});
+
+	it("hydrates with its fields without a warning, keeping the ids and the server error", async () => {
+		const props = { errors: { email: "Email is already taken" } };
+		const html = await renderOnServer(PAGE, props);
+		let form: HTMLFormElement | null = null;
+		const { before, after } = ssrHydration(FormPage, props, html, (container) => {
+			form = container.querySelector("form");
+			expect(container.querySelector('[data-testid="email-error"]')).toHaveTextContent(
+				"Email is already taken",
+			);
+			expect(container.querySelector('input[type="email"]')).toHaveAttribute(
+				"aria-invalid",
+				"true",
+			);
+		});
+
+		expect(form).toHaveAttribute("novalidate");
+		const tagged = (snapshot: typeof before) =>
+			snapshot.filter(({ id }) => id).map(({ tag, id }) => `${tag}#${id}`);
+		expect(tagged(before).length).toBeGreaterThan(3);
+		expect(tagged(after)).toEqual(tagged(before));
+		expect(after.find(({ tag }) => tag === "form")).toEqual(
+			before.find(({ tag }) => tag === "form"),
+		);
+	});
 });

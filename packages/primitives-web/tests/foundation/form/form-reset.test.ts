@@ -1,31 +1,25 @@
-// The shared native form-reset listener: one task after an unprevented reset of the control's own
-// form, in its own document or shadow root.
-import { afterEach, describe, expect, it, vi } from "vitest";
+// onFormReset, the native reset listener every control shares: it calls back one task after an
+// unprevented reset of the control's own form, in its document or its shadow root.
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
-import { onFormReset as connectFormReset } from "#lib/foundation/form/index.js";
+import { onFormReset } from "#lib/foundation/form/index.js";
 
-const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
+import { nextTask } from "../../kit/kit-frames.js";
 
-describe("connectFormReset", () => {
-	const cleanups: (() => void)[] = [];
-
-	afterEach(() => {
-		cleanups.splice(0).forEach((cleanup) => cleanup());
-	});
-
+describe("onFormReset", () => {
 	function formWithInput(parent: ParentNode = document.body) {
 		const form = document.createElement("form");
 		const input = document.createElement("input");
 		input.defaultValue = "start";
 		form.append(input);
 		parent.append(form);
-		cleanups.push(() => form.remove());
+		onTestFinished(() => form.remove());
 		return { form, input };
 	}
 
 	function connect(input: Element, onReset: () => void) {
-		const off = connectFormReset(input, onReset);
-		cleanups.push(off);
+		const off = onFormReset(input, onReset);
+		onTestFinished(off);
 		return off;
 	}
 
@@ -72,7 +66,7 @@ describe("connectFormReset", () => {
 		const input = document.createElement("input");
 		input.setAttribute("form", "outer-form");
 		document.body.append(input);
-		cleanups.push(() => input.remove());
+		onTestFinished(() => input.remove());
 		const onReset = vi.fn();
 		connect(input, onReset);
 
@@ -85,7 +79,7 @@ describe("connectFormReset", () => {
 	it("ignores an element outside any form", async () => {
 		const { form } = formWithInput();
 		const div = document.body.appendChild(document.createElement("div"));
-		cleanups.push(() => div.remove());
+		onTestFinished(() => div.remove());
 		const onReset = vi.fn();
 		connect(div, onReset);
 
@@ -97,7 +91,7 @@ describe("connectFormReset", () => {
 
 	it("follows a reset inside a shadow root", async () => {
 		const host = document.body.appendChild(document.createElement("div"));
-		cleanups.push(() => host.remove());
+		onTestFinished(() => host.remove());
 		const shadow = host.attachShadow({ mode: "open" });
 		const { form, input } = formWithInput(shadow);
 		const onReset = vi.fn();

@@ -1,7 +1,6 @@
 <!--
-  A Form of `fields` (Field.Roots with Field.Control or Switch controls, an optional Field.Error,
-  a Fieldset.Root or a `portal` container), Submit and an optional Reset; a window listener stops
-  every submit, and `onWindowSubmit` sees whether it was still going ahead.
+  A Form of `fields`, more than the demo's one: each FieldSpec below. Then Submit and an optional
+  Reset; a window listener stops every submit, and `onWindowSubmit` sees if it was going ahead.
 -->
 <script lang="ts" module>
 	import type { ValidityFlag } from "@sohedra/primitives-core/foundation/form";
@@ -15,13 +14,17 @@
 		/** The `{#each}` key (default: the index). */
 		key?: string | number;
 		root?: Record<string, unknown>;
+		/** A Field.Label with this text before the controls. */
+		label?: string;
 		/** Default: one Field.Control. */
 		controls?: ControlSpec[];
 		/** A Field.Error: its test id, `match` and content. */
 		error?: { testid?: string; match?: boolean | ValidityFlag; text?: string };
 		/** Wraps the field in a Fieldset.Root with these props. */
 		fieldset?: Record<string, unknown>;
-		/** Moves the field into this container (React's `createPortal`), keeping it in the Form. */
+		/** Wraps the field in a native `<fieldset>` with these attributes. */
+		nativeFieldset?: { disabled?: boolean };
+		/** Moves the field into this container, keeping it in the Form's context. */
 		portal?: HTMLElement;
 	};
 </script>
@@ -61,9 +64,12 @@
 
 {#snippet field(spec: FieldSpec)}
 	<Field.Root {...spec.root}>
+		{#if spec.label !== undefined}
+			<Field.Label>{spec.label}</Field.Label>
+		{/if}
 		{#each spec.controls ?? [{}] as control, index (index)}
 			{#if control.kind === "switch"}
-				<SwitchRoot {...control.props} />
+				<SwitchRoot style="display: inline-block; width: 16px; height: 16px" {...control.props} />
 			{:else}
 				<Field.Control {...control.props} />
 			{/if}
@@ -85,6 +91,8 @@
 		{#if spec.portal}
 			{@const portal = spec.portal}
 			<div {@attach (element) => portal.append(element)}>{@render field(spec)}</div>
+		{:else if spec.nativeFieldset}
+			<fieldset {...spec.nativeFieldset}>{@render field(spec)}</fieldset>
 		{:else if spec.fieldset}
 			<Fieldset.Root {...spec.fieldset}>{@render field(spec)}</Fieldset.Root>
 		{:else}

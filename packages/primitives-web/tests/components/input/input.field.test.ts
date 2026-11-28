@@ -1,32 +1,35 @@
-// Input as a Field's control in a Form: its name, bind:value and bind:ref, and submit validation.
+// Input as a Field's control in a Form: the name it takes, bind:value and bind:ref, and the
+// validation a submit runs.
 import { describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-svelte";
+import { userEvent } from "vitest/browser";
 
-import { createRenderer, screen } from "../../shim/index.js";
 import InputInForm from "./fixtures/input-in-form.svelte";
 
-describe("<Input />", () => {
-	const { render } = createRenderer();
+describe("Input", () => {
+	describe("in a Field in a Form", () => {
+		it("takes the field's name, binds its value and ref, and is validated on submit", async () => {
+			const onFormSubmit = vi.fn();
+			const screen = await render(InputInForm, { onFormSubmit });
+			const input = screen.getByRole("textbox", { name: "Email" });
+			const submit = screen.getByRole("button", { name: "Submit" });
 
-	it("works as a Field's control in a Form, with bind:value and bind:ref", async () => {
-		const onFormSubmit = vi.fn();
-		const { user } = await render(InputInForm, { onFormSubmit });
-		const input = screen.getByRole("textbox", { name: "Email" });
+			await expect.element(screen.getByTestId("ref")).toHaveTextContent("INPUT");
+			await expect.element(input).toHaveAttribute("name", "email");
 
-		expect(screen.getByTestId("ref")).toHaveTextContent("INPUT");
-		expect(input).toHaveAttribute("name", "email");
+			await userEvent.click(submit);
+			await expect.element(input).toHaveAttribute("aria-invalid", "true");
+			expect(onFormSubmit).not.toHaveBeenCalled();
+			await expect.element(input).toHaveFocus();
+			await expect.element(screen.getByTestId("error")).toBeInTheDocument();
 
-		await user.click(screen.getByRole("button", { name: "Submit" }));
-		expect(onFormSubmit).not.toHaveBeenCalled();
-		expect(input).toHaveAttribute("aria-invalid", "true");
-		expect(input).toHaveFocus();
-		expect(screen.getByTestId("error")).toBeInTheDocument();
+			await userEvent.type(input, "a@example.com");
+			await expect.element(screen.getByTestId("value")).toHaveTextContent("a@example.com");
+			await expect.element(input).not.toHaveAttribute("aria-invalid");
 
-		await user.type(input, "a@example.com");
-		expect(screen.getByTestId("value")).toHaveTextContent("a@example.com");
-		expect(input).not.toHaveAttribute("aria-invalid");
-
-		await user.click(screen.getByRole("button", { name: "Submit" }));
-		expect(onFormSubmit).toHaveBeenCalledTimes(1);
-		expect(onFormSubmit.mock.lastCall?.[0]).toEqual({ email: "a@example.com" });
+			await userEvent.click(submit);
+			expect(onFormSubmit).toHaveBeenCalledTimes(1);
+			expect(onFormSubmit.mock.lastCall?.[0]).toEqual({ email: "a@example.com" });
+		});
 	});
 });

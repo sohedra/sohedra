@@ -1,7 +1,6 @@
 <!--
-  A Form whose rendered `<form>` gets a bubbling `submit` listener the way SvelteKit's
-  `use:enhance` adds one: through `{@attach}` or a `use:` action on the element of the `render`
-  snippet. The listener records the submit and prevents it, as `use:enhance` does before it posts.
+  A Form with a required "Email" whose `<form>` gets a `use:enhance`-style submit listener, through
+  `{@attach}` or a `use:` action in the `render` snippet, which the demo has no place for.
 -->
 <script lang="ts">
 	import type { Attachment } from "svelte/attachments";
@@ -19,6 +18,7 @@
 		onFormSubmit?: Form.Props["onFormSubmit"];
 	} = $props();
 
+	// Records the submit and prevents it, as `use:enhance` does before it posts.
 	const listener = (event: SubmitEvent) => {
 		onEnhancedSubmit(event);
 		event.preventDefault();
@@ -44,7 +44,8 @@
 		{/if}
 	{/snippet}
 	<Field.Root name="email">
-		<Field.Control data-testid="email" type="email" required />
+		<Field.Label>Email</Field.Label>
+		<Field.Control type="email" required />
 		<Field.Error data-testid="error" />
 	</Field.Root>
 	<button type="submit">Submit</button>

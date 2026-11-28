@@ -1,68 +1,162 @@
-// Form's focus on server errors: the first invalid field after a submit, and no move otherwise.
-import { describe, expect, it } from "vitest";
+// Which field Form focuses: the first invalid one when a submit is blocked or when errors arrive
+// after a submit, and none for errors that arrive without one.
+import { describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-svelte";
+import { userEvent } from "vitest/browser";
 
-import { createRenderer, fireEvent, screen } from "../../shim/index.js";
-import { change } from "../field/field-test-utils.js";
 import FormFields, { type FieldSpec } from "./fixtures/form-fields.svelte";
+import FormServerErrors from "./fixtures/form-server-errors.svelte";
 
-const submitButton = () => screen.getByRole("button", { name: "Submit" });
+/** Fields "First" and "Second", each with a Field.Error `<name>-error`. */
+const fields: FieldSpec[] = ["first", "second"].map((name) => ({
+	root: { name },
+	label: name === "first" ? "First" : "Second",
+	error: { testid: `${name}-error` },
+}));
 
-describe("Form (Sohedra)", () => {
-	const { render } = createRenderer();
+/** The Form of `props`, with its fields "First" and "Second" and its Submit button. */
+async function setup(props: Record<string, unknown>) {
+	const screen = await render(FormFields, props);
+	return {
+		screen,
+		first: screen.getByRole("textbox", { name: "First" }),
+		second: screen.getByRole("textbox", { name: "Second" }),
+		submit: screen.getByRole("button", { name: "Submit" }),
+	};
+}
 
-	describe("server errors", () => {
-		const fields: FieldSpec[] = ["first", "second"].map((name) => ({
-			root: { name },
-			controls: [{ props: { "data-testid": name } }],
-			error: { testid: `${name}-error` },
-		}));
+describe("Form", () => {
+	describe("on a blocked submit", () => {
+		it("focuses the first invalid field across custom and native validation", async () => {
+			const onFormSubmit = vi.fn();
+			const select = vi.spyOn(HTMLInputElement.prototype, "select");
 
-		it("focuses the first invalid field in document order when errors arrive after a submit", async () => {
-			const { setProps } = await render(FormFields, { fields, form: { onFormSubmit: () => {} } });
+			try {
+				const screen = await render(FormFields, {
+					form: { onFormSubmit },
+					fields: [
+						{ root: { name: "custom", validate: () => "custom error" }, label: "Custom" },
+						{
+							root: { name: "native" },
+							label: "Native",
+							controls: [{ props: { required: true } }],
+						},
+					],
+				});
 
-			fireEvent.click(submitButton());
-			expect(document.body).toHaveFocus();
+				await userEvent.click(screen.getByRole("button", { name: "Submit" }));
 
-			await setProps({ form: { onFormSubmit: () => {}, errors: { second: "S", first: "F" } } });
-
-			expect(screen.getByTestId("first")).toHaveFocus();
-			expect(screen.getByTestId("first-error")).toHaveTextContent("F");
+				await expect.element(screen.getByRole("textbox", { name: "Custom" })).toHaveFocus();
+				expect(onFormSubmit).not.toHaveBeenCalled();
+				expect(select).toHaveBeenCalledTimes(1);
+			} finally {
+				select.mockRestore();
+			}
 		});
 
-		it("doesn't move focus for errors that arrive without a submit, or a second time", async () => {
-			const { setProps } = await render(FormFields, { fields, form: { onFormSubmit: () => {} } });
+		it("focuses the first field the server marks invalid, and only on submit", async () => {
+			const screen = await render(FormServerErrors);
+			const name = screen.getByRole("textbox", { name: "Name" });
+			const age = screen.getByRole("textbox", { name: "Age" });
+			const submit = screen.getByRole("button", { name: "Submit" });
 
-			await setProps({ form: { onFormSubmit: () => {}, errors: { second: "S" } } });
-			expect(document.body).toHaveFocus();
-			expect(screen.getByTestId("second-error")).toHaveTextContent("S");
+			await userEvent.click(submit);
 
-			fireEvent.click(submitButton());
-			// Blocked: the server error keeps the field invalid, so the submit focuses it itself.
-			expect(screen.getByTestId("second")).toHaveFocus();
-			screen.getByTestId("second").blur();
+			await expect.element(name).toHaveFocus();
 
-			await setProps({ form: { onFormSubmit: () => {}, errors: { first: "F" } } });
-			expect(document.body).toHaveFocus();
+			await userEvent.fill(name, "John");
+
+			await expect.element(age).not.toHaveFocus();
+
+			await userEvent.click(submit);
+
+			await expect.element(age).toHaveFocus();
+
+			await userEvent.fill(age, "42");
+
+			await userEvent.click(submit);
+
+			await expect.element(age).not.toHaveFocus();
 		});
 
-		it("keeps errors cleared by typing until a new errors value arrives", async () => {
-			// A null-prototype object: the shim's `$state` props would wrap a plain one in a new proxy
-			// on every `setProps`, which is a new value.
-			const errors = Object.assign(Object.create(null), { first: "F" }) as Record<string, string>;
-			const { setProps } = await render(FormFields, {
+		it("does not swap focus on a change after two submits", async () => {
+			const screen = await render(FormServerErrors);
+			const name = screen.getByRole("textbox", { name: "Name" });
+			const age = screen.getByRole("textbox", { name: "Age" });
+			const submit = screen.getByRole("button", { name: "Submit" });
+
+			await userEvent.click(submit);
+
+			await expect.element(name).toHaveFocus();
+
+			await userEvent.click(submit);
+
+			await userEvent.fill(name, "John");
+
+			await expect.element(age).not.toHaveFocus();
+		});
+	});
+
+	describe("when errors arrive after a submit", () => {
+		it("focuses the first replaced field, and a change clears only that field's error", async () => {
+			const { screen, first, submit } = await setup({
 				fields,
-				form: { errors, onFormSubmit: () => {} },
+				form: {
+					onFormSubmit: () => {
+						// Errors without a prototype: only their own properties name fields.
+						const nextErrors = Object.create(null) as Record<string, string>;
+						nextErrors.first = "First error";
+						nextErrors.second = "Second error";
+						void Promise.resolve().then(() =>
+							screen.rerender({ form: { errors: nextErrors, onFormSubmit: () => {} } }),
+						);
+					},
+				},
 			});
 
-			change(screen.getByTestId("first"), "x");
-			expect(screen.queryByTestId("first-error")).toBe(null);
+			await userEvent.click(submit);
+			await expect.element(first).toHaveFocus();
+			await expect.element(screen.getByTestId("first-error")).toHaveTextContent("First error");
+			await expect.element(screen.getByTestId("second-error")).toHaveTextContent("Second error");
 
-			// The same object again: not a new value, the cleared error stays cleared.
-			await setProps({ form: { errors, onFormSubmit: () => {} } });
-			expect(screen.queryByTestId("first-error")).toBe(null);
+			await userEvent.type(first, "a");
 
-			await setProps({ form: { errors: { first: "F" }, onFormSubmit: () => {} } });
-			expect(screen.getByTestId("first-error")).toHaveTextContent("F");
+			await expect.poll(() => screen.getByTestId("first-error").query()).toBe(null);
+			await expect.element(screen.getByTestId("second-error")).toHaveTextContent("Second error");
 		});
+
+		it("focuses the first invalid field in document order", async () => {
+			const { screen, first, submit } = await setup({ fields, form: { onFormSubmit: () => {} } });
+
+			// A script's click: a real one would focus the button, and the case is that nothing
+			// takes focus until the errors arrive.
+			(submit.element() as HTMLElement).click();
+			expect(document.body).toHaveFocus();
+
+			await screen.rerender({
+				form: { onFormSubmit: () => {}, errors: { second: "S", first: "F" } },
+			});
+
+			await expect.element(first).toHaveFocus();
+			await expect.element(screen.getByTestId("first-error")).toHaveTextContent("F");
+		});
+	});
+
+	it("doesn't move focus for errors that arrive without a submit, or a second time", async () => {
+		const { screen, second, submit } = await setup({ fields, form: { onFormSubmit: () => {} } });
+
+		await screen.rerender({ form: { onFormSubmit: () => {}, errors: { second: "S" } } });
+		expect(document.body).toHaveFocus();
+		await expect.element(screen.getByTestId("second-error")).toHaveTextContent("S");
+
+		// Script clicks and blur: real input would leave focus on the button, and the case is
+		// where Form itself puts focus.
+		(submit.element() as HTMLElement).click();
+		// Blocked: the server error keeps the field invalid, so the submit focuses it itself.
+		await expect.element(second).toHaveFocus();
+		(second.element() as HTMLElement).blur();
+
+		await screen.rerender({ form: { onFormSubmit: () => {}, errors: { first: "F" } } });
+		expect(document.body).toHaveFocus();
 	});
 });

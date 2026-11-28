@@ -11,7 +11,7 @@ describe("exports", () => {
 		expect(Object.keys(entry).sort()).toEqual(["Input", "InputDataAttributes"]);
 	});
 
-	it("exports the original's Input data attributes", () => {
+	it("exports Input's data attributes", () => {
 		expect(entry.InputDataAttributes).toEqual({
 			disabled: "data-disabled",
 			valid: "data-valid",
