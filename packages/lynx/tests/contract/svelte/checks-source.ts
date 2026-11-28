@@ -103,15 +103,10 @@ export const checks: Checks = {
 
 	"valid-tag-name-regex": () => {
 		const utils = readSvelte("src/utils.js");
-		// A `/u` regex with an astral escape, which Lynx's main-thread engine cannot compile.
-		expect(utils).toMatch(
-			/REGEX_VALID_TAG_NAME\s*=\s*\/\^\[a-zA-Z\][\s\S]*?\\u\{10000\}[\s\S]*?\/u;/,
-		);
-	},
-
-	"invalid-attribute-name-regex": () => {
-		const server = readSvelte("src/internal/server/index.js");
-		expect(server).toMatch(/INVALID_ATTR_NAME_CHAR_REGEX\s*=\s*\/\[[\s\S]*?\\u\{10FFFF\}\]\/u;/);
+		// A `/u` regex with one `\-` in a class, which Lynx's engine refuses.
+		const regex = /REGEX_VALID_TAG_NAME\s*=\s*(\/\^\[a-zA-Z\][\s\S]*?\/u);/.exec(utils)?.[1];
+		expect(regex).toContain("[a-zA-Z0-9.\\-_");
+		expect(regex?.split("\\-").length).toBe(2);
 	},
 
 	"attribute-functions-only-as-events": () => {

@@ -188,6 +188,7 @@ describe("the build's catalogue", () => {
 		["/[\\p{L}--[a-z]]/v", "v_flag"],
 		["/x/d", "d_flag"],
 		["/(?<y>a)|(?<y>b)/", "duplicate_group"],
+		["/[a\\-z]/u", "class_dash_escape"],
 	] as const)("regexp_refused for %s: the message", (regexp, syntax) => {
 		expect(
 			describeMessage({ code: "regexp_refused", details: { regexp, syntax } }),
