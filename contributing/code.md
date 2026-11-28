@@ -183,16 +183,16 @@ a host or adapter). Names are full words; booleans read as questions (`isOpen`).
 
 Code that exists because of something outside our control says so where it lives.
 
-- Repository-wide: a `@workaround` JSDoc tag with a name, a kind (`lynx-limit`, `lynx-bug`,
-  `lynx-gap`, `svelte-internal` or `tooling`), the public upstream issue if there is one, and when
-  it can go: `/** @workaround proxy-accessor-setter kind=lynx-bug delete-when="…" */`. A test reads
-  every tag and generates the list, the checklist for a Lynx or Svelte upgrade. A workaround gets
-  its own file only when it is file-sized. Where an upstream change can be detected, a canary test
-  fails when it happens and says which workaround can go.
-- **Primitives:** a browser or engine workaround starts with
-  `// WORKAROUND(<target>): <what is wrong>. Remove when <…>. <link>`, with the target one of
-  `safari`, `firefox`, `chromium`, `ios`, `android`, `svelte`, `lynx`. A user-agent check is always
-  one.
+- A `@workaround` tag in a comment where the code lives, with a name, a kind (`lynx-limit`,
+  `lynx-bug`, `lynx-gap`, `svelte-internal`, `browser-bug` or `tooling`), the public upstream issue
+  if there is one, and when it can go:
+  `/** @workaround proxy-accessor-setter kind=lynx-bug delete-when="…" */`. A test reads every tag
+  and generates the list, the checklist for a Lynx, Svelte or browser upgrade. A workaround gets its
+  own file only when it is file-sized. Where an upstream change can be detected, a canary test fails
+  when it happens and says which workaround can go.
+- `browser-bug` is a browser, a screen reader or an operating system that behaves wrongly. The name
+  starts with what it is about (`safari-…`, `ios-…`, `android-…`). A user-agent check is always one.
+- In a `//` comment the tag is the last line, after the line or two that say what is wrong.
 
 ## Performance
 

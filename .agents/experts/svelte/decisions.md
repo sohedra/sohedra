@@ -67,9 +67,6 @@ Last reviewed: `443e94f7` (2026-11-28, the commit that adds the experts). Until 
 ## Known and open (don't report again, check whether fixed)
 
 - **A server-rendered Switch has no accessible name until it hydrates.**
-- **Two workaround markers:** the repository's `@workaround` tag is to be the one; the primitives'
-  `// WORKAROUND(<target>)` lines are not converted yet, and the tag has no kinds for browsers or
-  Svelte bugs yet.
 - **`<Popover.Popup id={null}>`** (Svelte's attribute types allow `null`) renders no id while the
   claim falls back to the generated one, so `aria-controls` names an id nothing has. `null` and
   `undefined` should both keep the generated id.

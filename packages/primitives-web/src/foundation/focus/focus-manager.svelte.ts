@@ -783,8 +783,8 @@ export function useFocusManager(
 			});
 		});
 
-		// WORKAROUND(safari): Safari may scroll to the bottom if an input inside unmounts focused, so
-		// it is blurred first. Remove when Safari keeps the scroll position.
+		// Safari may scroll to the bottom if an input inside unmounts focused, so it is blurred first.
+		// @workaround safari-scroll-on-focused-unmount kind=browser-bug delete-when="Safari keeps the scroll position when a focused input unmounts"
 		$effect(() => {
 			const positioner = popup.positionerElement;
 			if (!userAgent.engine.webkit || popup.open || !positioner) {

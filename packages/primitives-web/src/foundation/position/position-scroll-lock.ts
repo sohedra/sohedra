@@ -75,8 +75,8 @@ function preventScrollInsetScrollbars(pageElement: Element | null) {
 	let originalBody: Partial<CSSStyleDeclaration> = {};
 	let originalHtmlScrollBehavior = "";
 
-	// WORKAROUND(safari): pinch-zoom shifts a locked page, so a zoomed page isn't locked. Remove
-	// when Safari keeps a locked, zoomed page in place.
+	// Pinch-zoom shifts a locked page in Safari, so a zoomed page isn't locked.
+	// @workaround safari-pinch-zoom-lock kind=browser-bug delete-when="Safari keeps a locked, zoomed page in place"
 	if (userAgent.engine.webkit && (win.visualViewport?.scale ?? 1) !== 1) {
 		return () => {};
 	}
@@ -228,8 +228,8 @@ class ScrollLock {
 			this.restore = () => observer.disconnect();
 			return;
 		}
-		// WORKAROUND(ios): iOS scrollbars always overlay the page, which the inset check can't tell.
-		// Remove when the check sees them.
+		// iOS scrollbars always overlay the page, which the inset check can't tell.
+		// @workaround ios-overlay-scrollbars kind=browser-bug delete-when="the inset check sees iOS's overlay scrollbars"
 		const overlayScrollbars = userAgent.os.ios || !hasInsetScrollbars(pageElement);
 		this.restore = overlayScrollbars
 			? preventScrollOverlayScrollbars(pageElement)

@@ -14,8 +14,8 @@ export function focusGuardProps(
 	onfocus: (event: FocusEvent) => void,
 	extra?: Record<string, unknown>,
 ): HTMLAttributes<HTMLSpanElement> {
-	// WORKAROUND(safari): VoiceOver's virtual cursor only fires `focus` on role="button". Remove
-	// when it focuses any tabbable element.
+	// VoiceOver's virtual cursor only fires `focus` on role="button".
+	// @workaround voiceover-focus-on-buttons-only kind=browser-bug delete-when="VoiceOver's virtual cursor focuses any tabbable element"
 	const voiceOver = userAgent.screenReader.voiceOver && userAgent.engine.webkit;
 	return {
 		...extra,

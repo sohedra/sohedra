@@ -85,7 +85,7 @@ Measured on Android and iOS with Lynx Explorer 4.2. Re-measure on a device rathe
   `focus` only on `role="button"`.
 - **iOS** sends a tap's `click` without a pointer type, and its scrollbars always overlay the page.
 - **Android** gives a screen reader's click a pointer type, and real presses can report a zero size.
-- Each of these has a `WORKAROUND(<target>)` line where the code handles it.
+- Each of these has a `@workaround` tag of kind `browser-bug` where the code handles it.
 
 ## Tests and tools
 

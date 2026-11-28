@@ -18,8 +18,8 @@ export function useOpenMethod(options: () => { readonly popup: PopupView<WebType
 	function setOpenMethod(type: InteractionType) {
 		const popup = options().popup;
 		if (!popup.open) {
-			// WORKAROUND(ios): a tap's click can come without a pointer type; on iOS it is a touch.
-			// Remove when iOS gives every click its pointer type.
+			// A tap's click can come without a pointer type; on iOS it is a touch.
+			// @workaround ios-click-without-pointer-type kind=browser-bug delete-when="iOS gives every click its pointer type"
 			popup.setOpenMethod(type || (userAgent.os.ios ? "touch" : ""));
 		}
 	}

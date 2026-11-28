@@ -72,7 +72,7 @@ where it counts.
 - A comment that says why, in three lines at most: a browser or engine bug and where, a trade-off, a
   link to the test that pins the behavior.
 - The numbered section markers of parts and stores, and the comment above every effect and `watch`.
-- `WORKAROUND(<target>)` lines, `@workaround` tags, `Boundary:` comments and `TODO(refactor)`.
+- `@workaround` tags, `Boundary:` comments and `TODO(refactor)`.
 - Doc comments on every public API, every part's `@component`, every exported function, every public
   store member and every field of a `…StoreProps`, `…StoreDeps` and `…Options` type. Make them say
   more; don't delete them.

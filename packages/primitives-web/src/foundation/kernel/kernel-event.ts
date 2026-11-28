@@ -45,8 +45,9 @@ export function isVirtualClick(event: MouseEvent | PointerEvent): boolean {
 	if ((event as PointerEvent).pointerType === "" && event.isTrusted) {
 		return true;
 	}
-	// WORKAROUND(android): a screen reader's click on Android carries a pointer type, so there a
-	// virtual click is a `click` with the primary button down. Remove when Android sends none.
+	// A screen reader's click on Android carries a pointer type, so there a virtual click is a
+	// `click` with the primary button down.
+	// @workaround android-virtual-click-pointer-type kind=browser-bug delete-when="Android sends a screen reader's click without a pointer type"
 	if (userAgent.os.android && (event as PointerEvent).pointerType) {
 		return event.type === "click" && event.buttons === 1;
 	}
@@ -55,8 +56,9 @@ export function isVirtualClick(event: MouseEvent | PointerEvent): boolean {
 
 /** A pointer event a screen reader synthesized. */
 export function isVirtualPointerEvent(event: PointerEvent): boolean {
-	// WORKAROUND(android): Android's real presses can report a zero size and its screen reader's a
-	// pressed button, so both size tests skip it there. Remove when Android reports them apart.
+	// Android's real presses can report a zero size and its screen reader's a pressed button, so
+	// both size tests skip it there.
+	// @workaround android-zero-size-press kind=browser-bug delete-when="Android tells real presses from a screen reader's by their size and buttons"
 	return (
 		(!userAgent.os.android && event.width === 0 && event.height === 0) ||
 		(event.type === "pointerdown" &&

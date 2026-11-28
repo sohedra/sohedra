@@ -112,8 +112,9 @@ function findAssociatedLabel(source: LabelSource) {
 	if (label && (label.contains(source) || label.htmlFor === controlId)) {
 		return label;
 	}
-	// WORKAROUND(safari): WebKit keeps a stale `labels` list after the control's id changes, so the
-	// label is looked up by its `for`. Remove when WebKit updates `labels` with the id.
+	// WebKit keeps a stale `labels` list after the control's id changes, so the label is looked up
+	// by its `for`.
+	// @workaround safari-stale-labels kind=browser-bug delete-when="WebKit updates a control's labels when its id changes"
 	if (!controlId) {
 		return undefined;
 	}

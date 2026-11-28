@@ -136,9 +136,9 @@ export function useDismissRoot(popup: PopupView<WebTypes>): void {
 		const passiveCapture = { capture: true, passive: true };
 		const offs = [
 			on(doc, "keydown", (event) => closeOnEscape(popup, event)),
-			// WORKAROUND(safari): Safari fires `compositionend` before the `keydown` that ended the
-			// composition, so it counts a little longer there (5ms works in WebKit). Remove when the
-			// order matches the other engines.
+			// Safari fires `compositionend` before the `keydown` that ended the composition, so it counts a
+			// little longer there (5ms works in WebKit).
+			// @workaround safari-composition-end-order kind=browser-bug delete-when="Safari fires compositionend after the keydown that ends a composition"
 			on(doc, "compositionend", () => dismiss.compositionEnd(userAgent.engine.webkit ? 5 : 0)),
 			on(doc, "click", onPressCapture, capture),
 			on(doc, "pointerdown", onPressCapture, capture),

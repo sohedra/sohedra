@@ -10,7 +10,14 @@ import { dirname, join } from "node:path";
 
 import { sourceFiles } from "./source-files.ts";
 
-export const KINDS = ["lynx-limit", "lynx-bug", "lynx-gap", "svelte-internal", "tooling"] as const;
+export const KINDS = [
+	"lynx-limit",
+	"lynx-bug",
+	"lynx-gap",
+	"svelte-internal",
+	"browser-bug",
+	"tooling",
+] as const;
 export const LIST_FILE = "docs/workarounds.md";
 
 export interface Workaround {
