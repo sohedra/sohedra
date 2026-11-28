@@ -46,7 +46,7 @@ describe("the size of a thread's script", () => {
 		expect(bytes(scriptsOf(runtime).background)).toBeLessThanOrEqual(22_700);
 	});
 
-	it("is within budget for a minimal page's main thread, with its first frame (104,511 bytes measured)", () => {
+	it("is within budget for a minimal page's main thread, with its first frame (104,813 bytes measured)", () => {
 		expect(bytes(scriptsOf(page).mainThread)).toBeLessThanOrEqual(105_100);
 	});
 
