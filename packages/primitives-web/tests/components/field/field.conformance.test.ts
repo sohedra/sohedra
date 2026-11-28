@@ -1,0 +1,157 @@
+// The part contract (conformance-part.ts) for each Field part, in a Field.Root where it needs one.
+import type { Component } from "svelte";
+
+import FieldControl from "#lib/components/field/field-control.svelte";
+import FieldDescription from "#lib/components/field/field-description.svelte";
+import FieldError from "#lib/components/field/field-error.svelte";
+import FieldItem from "#lib/components/field/field-item.svelte";
+import FieldLabel from "#lib/components/field/field-label.svelte";
+import FieldRoot from "#lib/components/field/field-root.svelte";
+import type {
+	FieldRootState,
+	FieldControlState,
+	FieldLabelState,
+	FieldDescriptionState,
+	FieldErrorState,
+	FieldItemState,
+} from "#lib/components/field/index.js";
+
+import { describeConformance } from "../../conformance/conformance-part.js";
+import type {
+	ConformanceSetup,
+	ConformanceWrapperProps,
+} from "../../conformance/conformance-setup.js";
+import FieldRootWrapper from "./fixtures/field-root-wrapper.svelte";
+
+const wrapperExport = {
+	url: new URL("./fixtures/field-root-wrapper.svelte", import.meta.url).href,
+	name: "default",
+};
+
+const rootSetup: ConformanceSetup<FieldRootState> = {
+	part: FieldRoot as Component<Record<string, unknown>>,
+	defaultTag: "div",
+	state: {
+		attribute: "data-disabled",
+		on: { disabled: true },
+		off: { disabled: false },
+		isOn: (state) => state.disabled,
+	},
+	server: {
+		part: {
+			url: new URL("../../../src/components/field/field-root.svelte", import.meta.url).href,
+			name: "default",
+		},
+	},
+};
+
+describeConformance("Field.Root", () => rootSetup);
+
+const controlSetup: ConformanceSetup<FieldControlState> = {
+	part: FieldControl as Component<Record<string, unknown>>,
+	wrapper: FieldRootWrapper as Component<ConformanceWrapperProps>,
+	defaultTag: "input",
+	childless: true,
+	state: {
+		attribute: "data-disabled",
+		on: { disabled: true },
+		off: { disabled: false },
+		isOn: (state) => state.disabled,
+	},
+	axe: { props: { "aria-label": "Field" } },
+	server: {
+		part: {
+			url: new URL("../../../src/components/field/field-control.svelte", import.meta.url).href,
+			name: "default",
+		},
+		wrapper: wrapperExport,
+	},
+};
+
+describeConformance("Field.Control", () => controlSetup);
+
+const labelSetup: ConformanceSetup<FieldLabelState> = {
+	part: FieldLabel as Component<Record<string, unknown>>,
+	wrapper: FieldRootWrapper as Component<ConformanceWrapperProps>,
+	defaultTag: "label",
+	state: {
+		attribute: "data-disabled",
+		on: { disabled: true },
+		off: { disabled: false },
+		isOn: (state) => state.disabled,
+	},
+	server: {
+		part: {
+			url: new URL("../../../src/components/field/field-label.svelte", import.meta.url).href,
+			name: "default",
+		},
+		wrapper: wrapperExport,
+	},
+};
+
+describeConformance("Field.Label", () => labelSetup);
+
+const descriptionSetup: ConformanceSetup<FieldDescriptionState> = {
+	part: FieldDescription as Component<Record<string, unknown>>,
+	wrapper: FieldRootWrapper as Component<ConformanceWrapperProps>,
+	defaultTag: "p",
+	state: {
+		attribute: "data-disabled",
+		on: { disabled: true },
+		off: { disabled: false },
+		isOn: (state) => state.disabled,
+	},
+	server: {
+		part: {
+			url: new URL("../../../src/components/field/field-description.svelte", import.meta.url).href,
+			name: "default",
+		},
+		wrapper: wrapperExport,
+	},
+};
+
+describeConformance("Field.Description", () => descriptionSetup);
+
+const errorSetup: ConformanceSetup<FieldErrorState> = {
+	part: FieldError as Component<Record<string, unknown>>,
+	wrapper: FieldRootWrapper as Component<ConformanceWrapperProps>,
+	// `match` always renders it.
+	props: { match: true },
+	defaultTag: "div",
+	state: {
+		attribute: "data-disabled",
+		on: { disabled: true },
+		off: { disabled: false },
+		isOn: (state) => state.disabled,
+	},
+	server: {
+		part: {
+			url: new URL("../../../src/components/field/field-error.svelte", import.meta.url).href,
+			name: "default",
+		},
+		wrapper: wrapperExport,
+	},
+};
+
+describeConformance("Field.Error", () => errorSetup);
+
+const itemSetup: ConformanceSetup<FieldItemState> = {
+	part: FieldItem as Component<Record<string, unknown>>,
+	wrapper: FieldRootWrapper as Component<ConformanceWrapperProps>,
+	defaultTag: "div",
+	state: {
+		attribute: "data-disabled",
+		on: { disabled: true },
+		off: { disabled: false },
+		isOn: (state) => state.disabled,
+	},
+	server: {
+		part: {
+			url: new URL("../../../src/components/field/field-item.svelte", import.meta.url).href,
+			name: "default",
+		},
+		wrapper: wrapperExport,
+	},
+};
+
+describeConformance("Field.Item", () => itemSetup);

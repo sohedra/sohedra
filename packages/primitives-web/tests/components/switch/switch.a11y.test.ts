@@ -1,7 +1,10 @@
-// The accessibility tree of Switch on a page, in each state a user meets it in.
+// The accessibility tree of Switch on a page, in each state a user meets it in, and the axe checks
+// for each state, beside labels, in an invalid Field and as a native button.
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 
+import { expectNoAxeViolations } from "../../kit/kit-axe.js";
+import SwitchAxe from "./fixtures/switch-axe.svelte";
 import SwitchPage from "./fixtures/switch-page.svelte";
 
 describe("Switch accessibility tree", () => {
@@ -73,5 +76,21 @@ describe("Switch accessibility tree", () => {
 			- switch "Notifications"
 			- text: Notifications
 		`);
+	});
+});
+
+describe("Switch axe", () => {
+	it.each([
+		["off", {}],
+		["on", { checked: true }],
+		["disabled", { disabled: true }],
+		["read-only", { readOnly: true }],
+		["required", { required: true }],
+	])("has no violations %s", async (_name, props) => {
+		const screen = await render(SwitchAxe, props);
+		await expect.element(screen.getByRole("switch", { name: "Notifications" })).toBeInTheDocument();
+		await expect.element(screen.getByRole("switch", { name: "Auto-save" })).toBeInTheDocument();
+		await expect.element(screen.getByRole("switch", { name: "Sync" })).toBeInTheDocument();
+		await expectNoAxeViolations();
 	});
 });

@@ -1,9 +1,10 @@
-// The shared suites Switch's parts run: the part contract for Switch.Thumb, and the checked-control
-// suite for Switch.Root.
+// The shared suites Switch's parts run: the part contract for Switch.Root and Switch.Thumb, and the
+// checked-control suite for Switch.Root.
 import type { Component } from "svelte";
 
+import SwitchRoot from "#lib/components/switch/switch-root.svelte";
 import SwitchThumb from "#lib/components/switch/switch-thumb.svelte";
-import type { SwitchThumbState } from "#lib/components/switch/switch-types.js";
+import type { SwitchRootState, SwitchThumbState } from "#lib/components/switch/switch-types.js";
 
 import { describeCheckedControl } from "../../conformance/conformance-checked-control.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
@@ -37,6 +38,29 @@ const thumbSetup: ConformanceSetup<SwitchThumbState> = {
 };
 
 describeConformance("Switch.Thumb", () => thumbSetup);
+
+/** Switch.Root as the conformance suite sees it. Its own click handler toggles `checked`. */
+const rootSetup: ConformanceSetup<SwitchRootState> = {
+	part: SwitchRoot as Component<Record<string, unknown>>,
+	defaultTag: "span",
+	server: {
+		part: {
+			url: new URL("../../../src/components/switch/switch-root.svelte", import.meta.url).href,
+			name: "default",
+		},
+	},
+	// The render snippet renders a <button>, which Switch.Root only accepts as a native button.
+	renderProps: { nativeButton: true },
+	state: {
+		attribute: "data-checked",
+		on: { checked: true },
+		off: { checked: false },
+		isOn: (state) => state.checked,
+	},
+	readOwnClick: (element) => element.getAttribute("aria-checked"),
+};
+
+describeConformance("Switch.Root", () => rootSetup);
 
 describeCheckedControl("Switch.Root", () => ({
 	role: "switch",

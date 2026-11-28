@@ -1,4 +1,8 @@
 {
+	"field": {
+		"scheme:field-test-utils.ts": "The synchronous event helpers (change, focus, blur, click, flushMicrotasks, a deferred validator) the copied Field, Form and Switch tests share; their rewrite replaces them with real input and the kit.",
+		"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the late-labels fixture uses."
+	},
 	"popover": {
 		"part:arrow": "The part contract in popover.conformance; its placement is the shared arrow's, tested in tests/foundation/position.",
 		"part:close": "A Close is a button and one intent: the part contract in popover.conformance, closing and focus return in popover.focus and popover.detached-triggers.",
@@ -7,8 +11,5 @@
 		"part:root": "The Root's behavior spans its parts: popover.dismiss, popover.hover, popover.focus and popover.detached-triggers.",
 		"part:title": "The part contract in popover.conformance; the popup it names in popover.a11y.",
 		"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the late-content fixtures use."
-	},
-	"switch": {
-		"exports": "todo: the entry's runtime test waits for the Field family, whose components it lists beside Switch."
 	}
 }
