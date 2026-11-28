@@ -1,4 +1,4 @@
-// Kernel: what every store uses: contexts, ids, logging, events, reactivity, timers and the Platform contract with the facts a platform passes in.
+// Kernel: what every store uses: contexts, ids, logging, events, reactivity, timers, the held press key and the Platform contract with the facts a platform passes in.
 export { type Bound, bound } from "./kernel-bound.js";
 export {
 	type ChangeEventDetails,
@@ -9,6 +9,7 @@ export {
 export { CommittedValue } from "./kernel-committed-value.svelte.js";
 export { defineContext, type DefinedContext, missingProviderMessage } from "./kernel-context.js";
 export { Controllable } from "./kernel-controllable.svelte.js";
+export { HeldKey } from "./kernel-held-key.js";
 export { partId, sohedraId } from "./kernel-id.js";
 export { error, resetLogs, warn } from "./kernel-log.js";
 export { ClaimedValue } from "./kernel-claimed-value.svelte.js";

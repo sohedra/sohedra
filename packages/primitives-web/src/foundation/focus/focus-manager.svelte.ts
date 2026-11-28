@@ -1,4 +1,4 @@
-import { REASONS, Timeout } from "@sohedra/primitives-core/foundation/kernel";
+import { HeldKey, REASONS, Timeout } from "@sohedra/primitives-core/foundation/kernel";
 import type {
 	InteractionType,
 	OpenChangeDetails,
@@ -366,14 +366,24 @@ export function useFocusManager(
 					markPointerDown();
 				}
 			};
-			const onKeyDown = () => {
+			// A held key's auto-repeats press nothing in the popup that took focus after it went down,
+			// such as the element the key's first press focused by opening the popup.
+			const heldKey = new HeldKey();
+			const onKeyDown = (event: KeyboardEvent) => {
 				lastInteractionType = "keyboard";
+				if (
+					!heldKey.accepts(event.key, event.repeat) &&
+					contains(positioner, getTargetElement(event))
+				) {
+					stopEvent(event);
+				}
 			};
 			const offs = [
 				on(doc, "pointerdown", onPointerDown, { capture: true }),
 				on(doc, "pointerup", clearPointerDownOutside, { capture: true }),
 				on(doc, "pointercancel", clearPointerDownOutside, { capture: true }),
 				on(doc, "keydown", onKeyDown, { capture: true }),
+				on(doc, "focusin", () => heldKey.reset(), { capture: true }),
 			];
 			return () => {
 				for (const off of offs) {

@@ -37,6 +37,19 @@ const parkPointer: BrowserCommand<[]> = async ({ page }) => {
 };
 
 /**
+ * Presses `key` on Playwright's keyboard, which holds it until {@link releaseKey}: each later
+ * press of the same key is an auto-repeat (`repeat` is true), as the OS sends while a key is held.
+ */
+const pressKey: BrowserCommand<[key: string]> = async ({ page }, key) => {
+	await page.keyboard.down(key);
+};
+
+/** Releases a key {@link pressKey} holds. */
+const releaseKey: BrowserCommand<[key: string]> = async ({ page }, key) => {
+	await page.keyboard.up(key);
+};
+
+/**
  * Renders the component at `component` (a path from the package root, `/tests/…/x.svelte`) with
  * Svelte's server renderer and returns its HTML. The component and `svelte/server` load through
  * the project's Vite server, compiled for the server.
@@ -106,6 +119,8 @@ function testerPath(url: string): string | null {
 export const browserCommands = {
 	awaitTesterFrame,
 	parkPointer,
+	pressKey,
+	releaseKey,
 	renderOnServer,
 	renderPartOnServer,
 };

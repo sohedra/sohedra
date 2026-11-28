@@ -1,12 +1,13 @@
 // Popover.Trigger: the error without a root, its generated id, the disabled trigger, the data
-// attributes a press and a hover set, the keys of a trigger rendered as a <div>, and toggling
-// contained and detached triggers.
+// attributes a press and a hover set, the keys of a trigger rendered as a <div>, a held Enter's
+// auto-repeats, and toggling contained and detached triggers.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import { Popover } from "#lib/components/popover/index.js";
 
+import { holdKey } from "../../kit/kit-keyboard.js";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
 
 describe("Popover.Trigger", () => {
@@ -180,6 +181,43 @@ describe("Popover.Trigger", () => {
 
 		await userEvent.keyboard("[Space]");
 		expect(page.getByText("Content").query()).toBe(null);
+	});
+
+	describe("a held Enter", () => {
+		it("doesn't press the Close it focused by opening the popover", async () => {
+			await render(PopoverDemo, { close: "Close" });
+			const trigger = page.getByRole("button", { name: "Toggle" });
+			(trigger.element() as HTMLElement).focus();
+
+			const enter = await holdKey("Enter");
+			await expect.element(page.getByRole("button", { name: "Close" })).toHaveFocus();
+			await enter.repeat();
+			await enter.release();
+
+			await expect.element(page.getByRole("dialog")).toBeInTheDocument();
+			await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+		});
+
+		it.each([
+			{ trigger: "a <button>", props: {} },
+			{ trigger: "a <div>", props: { triggerProps: { nativeButton: false }, triggerAs: "div" } },
+		] as const)(
+			"doesn't reopen the popover from $trigger that focus returned to",
+			async ({ props }) => {
+				await render(PopoverDemo, { close: "Close", ...props });
+				const trigger = page.getByRole("button", { name: "Toggle" });
+				await userEvent.click(trigger);
+				await expect.element(page.getByRole("button", { name: "Close" })).toHaveFocus();
+
+				const enter = await holdKey("Enter");
+				await expect.element(trigger).toHaveFocus();
+				await enter.repeat();
+				await enter.release();
+
+				await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+				expect(page.getByRole("dialog").query()).toBe(null);
+			},
+		);
 	});
 
 	it.each([

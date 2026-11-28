@@ -1,4 +1,4 @@
-import { error, watch } from "@sohedra/primitives-core/foundation/kernel";
+import { error, HeldKey, watch } from "@sohedra/primitives-core/foundation/kernel";
 import { DEV } from "esm-env";
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
@@ -82,9 +82,12 @@ function focusableWhenDisabledProps(options: ButtonOptions): Props {
 /**
  * Button semantics, native or not: Enter and Space on non-buttons, disabled handling and
  * focusability; a composite item (a menu item) presses on Space keydown and leaves its tab index
- * to the widget. `after` goes last in a part's merge chain: it wraps the handlers before it.
+ * to the widget. A held key's auto-repeats press the button only if the key went down on it.
+ * `after` goes last in a part's merge chain: it wraps the handlers before it.
  */
 export function useButton(options: () => ButtonOptions): Button {
+	const heldKey = new HeldKey();
+
 	function after(external: Props): Props {
 		const {
 			onclick: externalOnClick,
@@ -112,6 +115,10 @@ export function useButton(options: () => ButtonOptions): Button {
 				onkeydown(event: OnElement<KeyboardEvent>) {
 					const { disabled, native, composite } = options();
 					if (disabled) {
+						return;
+					}
+					if (!heldKey.accepts(event.key, event.repeat)) {
+						event.preventDefault();
 						return;
 					}
 					const preventable = makeEventPreventable(event);
@@ -201,6 +208,9 @@ export function useButton(options: () => ButtonOptions): Button {
 						return;
 					}
 					call(externalOnPointerDown, event);
+				},
+				onfocus() {
+					heldKey.reset();
 				},
 			},
 			options().native ? { type: "button" } : { role: "button" },

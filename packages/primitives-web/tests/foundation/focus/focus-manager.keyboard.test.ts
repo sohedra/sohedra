@@ -1,11 +1,12 @@
-// The focus manager's Tab handling: a trap with Tab pressed faster than a frame (the guards send
-// focus on as they take it, with frames held), and the Tab bridge into a portalled popup inside an
-// iframe, where `toHaveFocus` can't follow, so each document's active element is read.
-import { describe, expect, it, onTestFinished } from "vitest";
+// The focus manager's keys: a trap with Tab pressed faster than a frame (guards send focus on as
+// they take it), the Tab bridge into a portalled popup in an iframe (each document's active element
+// is read, as `toHaveFocus` can't follow), and a held Enter's auto-repeats.
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import { holdFrames } from "../../kit/kit-frames.js";
+import { holdKey } from "../../kit/kit-keyboard.js";
 import IframePopover from "./fixtures/focus-iframe-popover.svelte";
 import FocusPopover from "./fixtures/focus-popover.svelte";
 
@@ -120,6 +121,40 @@ describe("FocusManager", () => {
 			await expect
 				.poll(() => isFocused(iframeDoc.querySelector("button[aria-haspopup]")))
 				.toBe(true);
+		});
+	});
+
+	describe("a held Enter", () => {
+		it("doesn't press the element focused in the popup it opened", async () => {
+			const screen = await render(FocusPopover);
+			const anchor = screen.getByTestId("anchor");
+			(anchor.element() as HTMLElement).focus();
+
+			const enter = await holdKey("Enter");
+			const child = screen.getByTestId("child");
+			await expect.element(child).toHaveFocus();
+			const onClick = vi.fn();
+			child.element().addEventListener("click", onClick);
+			await enter.repeat();
+			await enter.release();
+
+			expect(onClick).not.toHaveBeenCalled();
+			await expect.element(anchor).toHaveAttribute("aria-expanded", "true");
+		});
+
+		it("keeps pressing the element it went down on in the popup", async () => {
+			const screen = await render(FocusPopover);
+			await userEvent.click(screen.getByTestId("anchor"));
+			const child = screen.getByTestId("child");
+			await expect.element(child).toHaveFocus();
+			const onClick = vi.fn();
+			child.element().addEventListener("click", onClick);
+
+			const enter = await holdKey("Enter");
+			await enter.repeat(2);
+			await enter.release();
+
+			expect(onClick).toHaveBeenCalledTimes(3);
 		});
 	});
 });
