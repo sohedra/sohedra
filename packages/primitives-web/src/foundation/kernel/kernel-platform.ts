@@ -151,17 +151,17 @@ function requestSubmit(control: Element): void {
 	}
 }
 
-// A page's shared values, on the server: there is no document to keep them on.
-const serverShared = new Map<string, object>();
+// The page on the server, which has no document to keep shared values on.
+const serverPage = {};
 
 /**
- * The value every copy of the library on `doc` shares under `key`, made with `create` for the
- * first copy that asks: kept on the document under `Symbol.for(key)`, which every copy reaches.
+ * The value every copy of the library on `page` (its document) shares under `key`, made with
+ * `create` for the first copy that asks: kept under `Symbol.for(key)`, which every copy reaches.
  */
-export function pageShared<V extends object>(doc: Document, key: string, create: () => V): V {
+export function pageShared<V extends object>(page: object, key: string, create: () => V): V {
 	const slot = Symbol.for(key);
-	// Boundary: `Document` has no index signature for the symbol a copy keeps the value under.
-	const holder = doc as Document & Record<symbol, V | undefined>;
+	// Boundary: a document has no index signature for the symbol a copy keeps the value under.
+	const holder = page as Record<symbol, V | undefined>;
 	let value = holder[slot];
 	if (value === undefined) {
 		value = create();
@@ -171,15 +171,7 @@ export function pageShared<V extends object>(doc: Document, key: string, create:
 }
 
 function shared<V extends object>(key: string, create: () => V): V {
-	if (typeof document !== "undefined") {
-		return pageShared(document, key, create);
-	}
-	let value = serverShared.get(key) as V | undefined;
-	if (value === undefined) {
-		value = create();
-		serverShared.set(key, value);
-	}
-	return value;
+	return pageShared(typeof document === "undefined" ? serverPage : document, key, create);
 }
 
 /**

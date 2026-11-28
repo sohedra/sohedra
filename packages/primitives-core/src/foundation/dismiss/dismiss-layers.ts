@@ -1,4 +1,4 @@
-import type { PageService } from "../kernel/index.js";
+import type { Platform } from "../kernel/index.js";
 
 // The order open popups stack in, page-wide: each opening takes the next layer, above every popup
 // opened before it, and an event belongs to the highest layer that claims it. Every copy of the
@@ -29,10 +29,10 @@ function isEventObject(event: unknown): event is object {
  * popup first asks, so building it has no effect.
  */
 export class DismissLayers {
-	readonly #platform: { readonly page?: PageService | undefined };
+	readonly #platform: Pick<Platform, "page">;
 	#order: LayerOrder | undefined;
 
-	constructor(platform: { readonly page?: PageService | undefined }) {
+	constructor(platform: Pick<Platform, "page">) {
 		this.#platform = platform;
 	}
 
