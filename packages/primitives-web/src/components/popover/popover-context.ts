@@ -16,7 +16,10 @@ export const PopoverRootContext = defineContext<PopoverStore<unknown, WebTypes>>
 export const PopoverPositionerContext =
 	defineContext<PositionerStore<WebTypes>>("Popover.Positioner");
 
-/** The Portal a part sits in: Popover.Portal sets its store, which says whether it keeps the popup mounted. */
+/**
+ * The Portal a part sits in: Popover.Portal sets its store, which says whether it keeps the popup
+ * mounted.
+ */
 export const PopoverPortalContext = defineContext<PopupPortalStore<WebTypes>>("Popover.Portal");
 
 /**

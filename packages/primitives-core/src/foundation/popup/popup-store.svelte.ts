@@ -492,8 +492,8 @@ export abstract class PopupStore<
 
 	/**
 	 * Tells the interactions of an open change after recording its open event, before the commit,
-	 * so listeners read the previous state. Also called alone, for a close that changes nothing
-	 * (a press that cancels a pending open).
+	 * so listeners read the previous state. {@link setOpen} calls it once `onOpenChange` accepted
+	 * the change.
 	 */
 	announce = (
 		open: boolean,
