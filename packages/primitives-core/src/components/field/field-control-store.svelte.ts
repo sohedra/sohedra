@@ -196,15 +196,19 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 		);
 
 	/**
-	 * The user typed `text`. Returns `false` when the change was canceled or declined, so the
-	 * platform shows `serialized` again. An accepted change is flushed before the field's dirty and
-	 * validation run; a prevented event changes the value but neither clears errors nor validates.
+	 * The control shows `text`: typed, or set from outside (autofill, a script). Returns `false`
+	 * when the control is disabled or the change was canceled or declined, so the platform shows
+	 * `serialized` again. An accepted change is flushed before the field's dirty and validation
+	 * run; a prevented event changes the value but neither clears errors nor validates.
 	 */
 	input = (
 		text: string,
 		event: PlatformEvent<T, FieldControlChangeEventReason>,
 		source: TextInputSource,
 	): boolean => {
+		if (untrack(() => this.disabled)) {
+			return false;
+		}
 		if (this.#props().echoesWrites && text === untrack(() => this.serialized)) {
 			// The platform reporting a written value back: no change.
 			return true;

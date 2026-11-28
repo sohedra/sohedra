@@ -1,5 +1,6 @@
-// SwitchStore: its defaults and binding, a change and a press with their refusals, a form reset,
-// what its field and fieldset give it, what a blur means for its field, and what it re-derives.
+// SwitchStore: its defaults and binding, a change, a press and a state its input shows, with their
+// refusals, a form reset, what its field and fieldset give it, what a blur means for its field, and
+// what it re-derives.
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
@@ -13,7 +14,7 @@ import {
 	type FieldsetView,
 	NULL_FIELD,
 } from "../../../src/foundation/form/index.js";
-import { bound, type PlatformTypes } from "../../../src/foundation/kernel/index.js";
+import { bound, type PlatformTypes, REASONS } from "../../../src/foundation/kernel/index.js";
 import { changeDetails as details } from "../../kit/kit-details.js";
 import { track } from "../../kit/kit-effects.svelte.js";
 
@@ -145,6 +146,41 @@ describe("SwitchStore", () => {
 			expect(onCheckedChange).toHaveBeenCalledTimes(1);
 			expect(store.checked).toBe(true);
 			expect(props.checked).toBe(true);
+		});
+	});
+
+	// The platform's input shows a checked state set from outside the switch (autofill, a script),
+	// or reports the switch's own state back after a change.
+	describe("inputChecked", () => {
+		it("takes the switch's own state shown back as no change", () => {
+			const { store, onCheckedChange } = setup({ defaultChecked: true });
+			expect(store.inputChecked(true, details(REASONS.none, "change"))).toBe(true);
+			expect(onCheckedChange).not.toHaveBeenCalled();
+			expect(store.checked).toBe(true);
+		});
+
+		it("proposes another state through onCheckedChange", () => {
+			const { store, props, onCheckedChange } = setup();
+			const d = details(REASONS.none, "change");
+			expect(store.inputChecked(true, d)).toBe(true);
+			expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(true, d);
+			expect(props.checked).toBe(true);
+		});
+
+		it("returns false when onCheckedChange cancels", () => {
+			const { store } = setup({
+				onCheckedChange: (_checked: boolean, d: SwitchRootChangeEventDetails<PlatformTypes>) =>
+					d.cancel(),
+			});
+			expect(store.inputChecked(true, details(REASONS.none, "change"))).toBe(false);
+			expect(store.checked).toBe(false);
+		});
+
+		it.each([["disabled"], ["readOnly"]] as const)("refuses another state when %s", (key) => {
+			const { store, onCheckedChange } = setup({ [key]: true });
+			expect(store.inputChecked(true, details(REASONS.none, "change"))).toBe(false);
+			expect(onCheckedChange).not.toHaveBeenCalled();
+			expect(store.checked).toBe(false);
 		});
 	});
 

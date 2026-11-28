@@ -169,6 +169,14 @@ export class SwitchStore<T extends PlatformTypes = PlatformTypes> {
 		return this.#checked.set(next, details, this.#props().onCheckedChange);
 	};
 
+	/**
+	 * The platform's input shows `next`, set from outside the switch (autofill, a script) or
+	 * reporting the switch's own state back. Its own state is no change; another goes through
+	 * `setChecked`, with its refusals. Returns `false` when the input must show `checked` again.
+	 */
+	inputChecked = (next: boolean, details: SwitchRootChangeEventDetails<T>): boolean =>
+		next === untrack(() => this.checked) || this.setChecked(next, details);
+
 	/** A press: proposes the opposite of `checked` through `setChecked`, with its refusals. */
 	toggle = (details: SwitchRootChangeEventDetails<T>): boolean =>
 		this.setChecked(!untrack(() => this.checked), details);

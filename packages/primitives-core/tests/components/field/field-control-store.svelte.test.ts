@@ -334,6 +334,18 @@ describe("FieldControlStore", () => {
 			expect(field.valueChanged.mock.calls).toEqual([["typed", false]]);
 		});
 
+		it("refuses text while disabled, without onValueChange", () => {
+			const { field } = textField();
+			const { store, props, onValueChange } = setup(
+				{ value: "a", disabled: true },
+				{ field, connect: true },
+			);
+			expect(store.input("b", INPUT, { prevented: false })).toBe(false);
+			expect(onValueChange).not.toHaveBeenCalled();
+			expect(props.value).toBe("a");
+			expect(field.valueChanged).not.toHaveBeenCalled();
+		});
+
 		it("proposes text equal to the value, unless the platform echoes writes", () => {
 			const { field } = textField();
 			const { store, onValueChange } = setup({ value: "a" }, { field, connect: true });
