@@ -1,68 +1,62 @@
 <!--
-  A switch in Field.Root (`data-testid="root"`): `label` wraps it, sits beside it or is a non-native
-  span; `renderSpan`, `mounted`, `description` and `errors` add the other Field parts.
+  The demo switch (`control`) in a Field.Root (`root`, `data-testid="root"`) with a Field.Label
+  (`label`) beside, around or as a span around it, a Field.Description and a Field.Error (`error`).
 -->
 <script lang="ts">
-	import { Field } from "#lib/components/field/index.js";
-	import type { SwitchRootProps } from "#lib/components/switch/index.js";
-	import SwitchRoot from "#lib/components/switch/switch-root.svelte";
+	import { Field, type FieldErrorProps, type FieldRootProps } from "#lib/components/field/index.js";
+	import { Switch, type SwitchRootProps } from "#lib/components/switch/index.js";
 
-	import FieldErrors, { type ErrorSpec } from "./switch-field-errors.svelte";
+	import SwitchDemo from "./switch-demo.svelte";
 
 	let {
 		root = {},
-		label,
+		control = {},
+		label = "sibling",
 		labelText = "Label",
 		renderSpan = false,
 		mounted = true,
-		description = false,
-		errors = [],
-		...rest
+		error = {},
 	}: {
-		root?: Record<string, unknown>;
-		label?: "wrapping" | "sibling" | "non-native";
+		root?: FieldRootProps;
+		control?: SwitchRootProps;
+		label?: "sibling" | "wrapping" | "non-native";
 		labelText?: string;
 		renderSpan?: boolean;
 		mounted?: boolean;
-		description?: boolean;
-		errors?: ErrorSpec[];
-	} & SwitchRootProps = $props();
+		error?: FieldErrorProps;
+	} = $props();
 </script>
 
-{#snippet control()}
+{#snippet theSwitch()}
 	{#if !mounted}
 		<!-- Unmounted. -->
 	{:else if renderSpan}
-		<SwitchRoot {...rest}>
+		<Switch.Root {...control}>
 			{#snippet render({ props })}
 				<span {...props}></span>
 			{/snippet}
-		</SwitchRoot>
+		</Switch.Root>
 	{:else}
-		<SwitchRoot {...rest} />
+		<SwitchDemo {...control} />
 	{/if}
 {/snippet}
 
 <Field.Root data-testid="root" {...root}>
 	{#if label === "wrapping"}
 		<Field.Label data-testid="label">
-			{@render control()}
+			{@render theSwitch()}
 			{labelText}
 		</Field.Label>
 	{:else if label === "non-native"}
 		<Field.Label data-testid="label" nativeLabel={false}>
 			{#snippet render({ props })}
-				<span {...props}>{@render control()}</span>
+				<span {...props}>{@render theSwitch()}{labelText}</span>
 			{/snippet}
 		</Field.Label>
 	{:else}
-		{#if label === "sibling"}
-			<Field.Label data-testid="label">{labelText}</Field.Label>
-		{/if}
-		{@render control()}
+		<Field.Label data-testid="label">{labelText}</Field.Label>
+		{@render theSwitch()}
 	{/if}
-	{#if description}
-		<Field.Description data-testid="description" />
-	{/if}
-	<FieldErrors {errors} />
+	<Field.Description data-testid="description">Description</Field.Description>
+	<Field.Error data-testid="error" {...error} />
 </Field.Root>

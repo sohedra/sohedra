@@ -7,7 +7,8 @@
 	import { Field } from "#lib/components/field/index.js";
 	import { Form } from "#lib/components/form/index.js";
 	import type { SwitchRootProps } from "#lib/components/switch/index.js";
-	import SwitchRoot from "#lib/components/switch/switch-root.svelte";
+
+	import SwitchDemo from "./switch-demo.svelte";
 
 	let {
 		errors,
@@ -37,7 +38,7 @@
 	}}
 >
 	<Field.Root data-testid="field" {...root}>
-		<SwitchRoot data-testid="switch" {...control} />
+		<SwitchDemo data-testid="switch" {...control} />
 		{#if description}
 			<Field.Description data-testid="description">Choose a setting</Field.Description>
 		{/if}

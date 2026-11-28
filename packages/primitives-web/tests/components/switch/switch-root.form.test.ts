@@ -43,6 +43,32 @@ describe("Switch.Root", () => {
 			expect(submitSpy.mock.results.at(-1)?.value).toEqual({ after: "on" });
 		});
 
+		it("submits value while on and uncheckedValue while off, across an off, on, off cycle", async () => {
+			const submitSpy = vi.fn((event: SubmitEvent) =>
+				new FormData(event.currentTarget as HTMLFormElement).get("test-switch"),
+			);
+			const { root, submit } = await setup({
+				name: "test-switch",
+				value: "yes",
+				uncheckedValue: "no",
+				onFormSubmit: submitSpy,
+			});
+
+			await userEvent.click(submit);
+			expect(submitSpy.mock.calls.length).toBe(1);
+			expect(submitSpy.mock.results.at(-1)?.value).toBe("no");
+
+			await userEvent.click(root);
+			await userEvent.click(submit);
+			expect(submitSpy.mock.calls.length).toBe(2);
+			expect(submitSpy.mock.results.at(-1)?.value).toBe("yes");
+
+			await userEvent.click(root);
+			await userEvent.click(submit);
+			expect(submitSpy.mock.calls.length).toBe(3);
+			expect(submitSpy.mock.results.at(-1)?.value).toBe("no");
+		});
+
 		it("fires a bubbling input event on the form when the switch changes", async () => {
 			const { root, form, input } = await setup({ name: "test-switch" });
 			const targets: (EventTarget | null)[] = [];

@@ -1,6 +1,8 @@
-<!-- Switches as a page renders them, for the axe checks: labelled by a wrapping label, by a
-  Field.Label wrapping it in an invalid field, by a sibling Field.Label, and rendered as a native
-  button. -->
+<!--
+  Switches as a page renders them in Fields, which switch-page leaves out so the server tests read
+  the switch alone: labelled by a wrapping label, by a Field.Label wrapping it in an invalid field,
+  by a sibling Field.Label, and rendered as a native button.
+-->
 <script lang="ts">
 	import { Field } from "#lib/components/field/index.js";
 	import { Switch } from "#lib/components/switch/index.js";

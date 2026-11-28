@@ -1,17 +1,25 @@
 // The shared suites Switch's parts run: the part contract for Switch.Root and Switch.Thumb, and the
-// checked-control suite for Switch.Root.
+// checked-control and field-control suites for Switch.Root.
 import type { Component } from "svelte";
+import { userEvent } from "vitest/browser";
 
 import SwitchRoot from "#lib/components/switch/switch-root.svelte";
 import SwitchThumb from "#lib/components/switch/switch-thumb.svelte";
 import type { SwitchRootState, SwitchThumbState } from "#lib/components/switch/switch-types.js";
 
 import { describeCheckedControl } from "../../conformance/conformance-checked-control.js";
+import { describeFieldControl } from "../../conformance/conformance-field-control.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import type { ConformanceSetup } from "../../conformance/conformance-setup.js";
 import SwitchDemo from "./fixtures/switch-demo.svelte";
+import SwitchInField from "./fixtures/switch-in-field.svelte";
+import SwitchInFieldset from "./fixtures/switch-in-fieldset.svelte";
 import SwitchInForm from "./fixtures/switch-in-form.svelte";
+import SwitchInSohedraForm from "./fixtures/switch-in-sohedra-form.svelte";
 import SwitchRootBound from "./fixtures/switch-root-bound.svelte";
+import SwitchRootInLabel from "./fixtures/switch-root-in-label.svelte";
+import SwitchRootInParent from "./fixtures/switch-root-in-parent.svelte";
+import SwitchRootWithLabels from "./fixtures/switch-root-with-labels.svelte";
 import SwitchThumbWrapper from "./fixtures/switch-thumb-wrapper.svelte";
 
 /** Switch.Thumb as the conformance suite sees it: its state is the root's, set by the wrapper. */
@@ -68,4 +76,18 @@ describeCheckedControl("Switch.Root", () => ({
 	demo: SwitchDemo,
 	bound: SwitchRootBound,
 	inForm: SwitchInForm,
+	inLabel: SwitchRootInLabel,
+	// It needs `labels`, which every case of the suite gives.
+	withLabels: SwitchRootWithLabels as unknown as Component<Record<string, unknown>>,
+	inParent: SwitchRootInParent,
+	inFieldset: SwitchInFieldset,
+}));
+
+describeFieldControl("Switch.Root", () => ({
+	role: "switch",
+	inField: SwitchInField,
+	inForm: SwitchInSohedraForm,
+	fill: (control) => userEvent.click(control),
+	clear: (control) => userEvent.click(control),
+	hiddenInput: "checkbox",
 }));

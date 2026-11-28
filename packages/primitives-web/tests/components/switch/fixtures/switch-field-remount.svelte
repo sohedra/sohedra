@@ -1,6 +1,6 @@
 <!--
   A controlled switch in Field.Root (`data-testid="root"`), keyed on its value: "clear" remounts it
-  unchecked.
+  unchecked, a remount switch-in-field can't make.
 -->
 <script lang="ts">
 	import { Field } from "#lib/components/field/index.js";

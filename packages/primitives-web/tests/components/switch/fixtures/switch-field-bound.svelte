@@ -1,6 +1,7 @@
 <!--
   A switch bound to a `$state` inside Field.Root, and a button outside the field that toggles the
-  state ("Toggle externally").
+  state ("Toggle externally"): a binding needs state of the parent's own, which switch-in-field's
+  props can't give.
 -->
 <script lang="ts">
 	import { Field } from "#lib/components/field/index.js";

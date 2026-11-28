@@ -1,371 +1,257 @@
-// Switch.Root in a Field and a Fieldset: the state, name and disabled it takes from them, the
-// style hooks it shares, validation by mode, and Field.Label and Field.Description links.
+// Switch.Root in a Field, beyond the field-control suite: what it takes from Field.Root, its
+// data-filled and validation as its value changes, how Field.Label names and presses it, and its
+// Field in a Form on submit and reset.
 import { describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-svelte";
+import { type Locator, userEvent } from "vitest/browser";
 
-import { act, createRenderer, fireEvent, screen } from "../../shim/index.js";
+import type { SwitchRootChangeEventDetails } from "#lib/components/switch/index.js";
+
+import { hiddenInput } from "../../kit/kit-form.js";
 import SwitchFieldBound from "./fixtures/switch-field-bound.svelte";
 import SwitchFieldRemount from "./fixtures/switch-field-remount.svelte";
 import SwitchInField from "./fixtures/switch-in-field.svelte";
-import SwitchInFieldset from "./fixtures/switch-in-fieldset.svelte";
 import SwitchInSohedraForm from "./fixtures/switch-in-sohedra-form.svelte";
+import SwitchRootInLabel from "./fixtures/switch-root-in-label.svelte";
 
-describe("<Switch.Root />", () => {
-	const { render } = createRenderer();
+/**
+ * Clicks a label that wraps the switch at the end of its text: a click on the label alone can land
+ * on the switch.
+ */
+function clickLabelText(label: Locator) {
+	const box = label.element().getBoundingClientRect();
+	return userEvent.click(label, { position: { x: box.width - 4, y: box.height / 2 } });
+}
 
-	describe("Field", () => {
-		it("should receive disabled prop from Field.Root", async () => {
-			await render(SwitchInField, { root: { disabled: true } });
+describe("Switch.Root", () => {
+	describe("in a Field", () => {
+		it("is disabled by Field.Root", async () => {
+			const screen = await render(SwitchInField, { root: { disabled: true } });
 
-			const switchElement = screen.getByRole("switch");
-			expect(switchElement).toHaveAttribute("data-disabled");
+			await expect.element(screen.getByRole("switch")).toHaveAttribute("data-disabled");
 		});
 
-		it("should receive name prop from Field.Root", async () => {
-			await render(SwitchInField, { root: { name: "field-switch" } });
+		it("takes its name from Field.Root", async () => {
+			const screen = await render(SwitchInField, { root: { name: "field-switch" } });
 
-			const input = screen.getByRole("checkbox", { hidden: true });
-			expect(input).toHaveAttribute("name", "field-switch");
+			expect(hiddenInput(screen.container)).toHaveAttribute("name", "field-switch");
 		});
 
-		it("[data-touched]", async () => {
-			await render(SwitchInField, { "data-testid": "button" });
+		it("loses data-filled when it is pressed off after starting on", async () => {
+			const screen = await render(SwitchInField, { control: { defaultChecked: true } });
+			const root = screen.getByRole("switch");
 
-			const button = screen.getByTestId("button");
+			await expect.element(root).toHaveAttribute("data-filled");
 
-			fireEvent.focus(button);
-			fireEvent.blur(button);
+			await userEvent.click(root);
 
-			expect(button).toHaveAttribute("data-touched", "");
+			await expect.element(root).not.toHaveAttribute("data-filled", "");
 		});
 
-		it("[data-dirty]", async () => {
-			await render(SwitchInField, { "data-testid": "button" });
+		it("clears data-filled when a controlled switch remounts unchecked", async () => {
+			const screen = await render(SwitchFieldRemount);
+			const root = screen.getByTestId("root");
 
-			const button = screen.getByTestId("button");
+			await expect.element(root).toHaveAttribute("data-filled", "");
 
-			expect(button).not.toHaveAttribute("data-dirty");
+			await userEvent.click(screen.getByRole("button", { name: "clear" }));
 
-			fireEvent.click(button);
-
-			expect(button).toHaveAttribute("data-dirty", "");
+			await expect.element(root).not.toHaveAttribute("data-filled");
 		});
 
-		describe("[data-filled]", () => {
-			it("adds [data-filled] attribute when checked after being initially unchecked", async () => {
-				await render(SwitchInField, { "data-testid": "button" });
-
-				const button = screen.getByTestId("button");
-
-				expect(button).not.toHaveAttribute("data-filled");
-
-				fireEvent.click(button);
-
-				expect(button).toHaveAttribute("data-filled", "");
-
-				fireEvent.click(button);
-
-				expect(button).not.toHaveAttribute("data-filled");
-			});
-
-			it("clears [data-filled] when a controlled switch remounts unchecked", async () => {
-				await render(SwitchFieldRemount);
-
-				const root = screen.getByTestId("root");
-				expect(root).toHaveAttribute("data-filled", "");
-
-				fireEvent.click(screen.getByText("clear"));
-
-				expect(root).not.toHaveAttribute("data-filled");
-			});
-
-			it("removes [data-filled] attribute when unchecked after being initially checked", async () => {
-				await render(SwitchInField, { "data-testid": "button", defaultChecked: true });
-
-				const button = screen.getByTestId("button");
-
-				expect(button).toHaveAttribute("data-filled");
-
-				fireEvent.click(button);
-
-				expect(button).not.toHaveAttribute("data-filled", "");
-			});
-		});
-
-		it("[data-focused]", async () => {
-			await render(SwitchInField, { "data-testid": "button" });
-
-			const button = screen.getByTestId("button");
-
-			expect(button).not.toHaveAttribute("data-focused");
-
-			fireEvent.focus(button);
-
-			expect(button).toHaveAttribute("data-focused", "");
-
-			fireEvent.blur(button);
-
-			expect(button).not.toHaveAttribute("data-focused");
-		});
-
-		it("does not set [data-focused] when disabled", async () => {
-			await render(SwitchInField, { disabled: true, "data-testid": "button" });
-
-			const button = screen.getByTestId("button");
-
-			fireEvent.focus(button);
-
-			expect(button).not.toHaveAttribute("data-focused");
-		});
-
-		describe("[data-focused] without a blur event", () => {
-			it("is removed when the focused switch becomes disabled", async () => {
-				const { setProps } = await render(SwitchInField, { "data-testid": "first" });
-
-				const button = screen.getByTestId("first");
-				await act(() => {
-					button.focus();
-				});
-
-				expect(screen.getByTestId("root")).toHaveAttribute("data-focused", "");
-				expect(button).toHaveAttribute("data-focused", "");
-
-				await setProps({ disabled: true });
-
-				expect(screen.getByTestId("root")).not.toHaveAttribute("data-focused");
-				expect(button).not.toHaveAttribute("data-focused");
-			});
-
-			it("is removed when the focused switch unmounts", async () => {
-				const { setProps } = await render(SwitchInField, { "data-testid": "first" });
-
-				await act(() => {
-					screen.getByTestId("first").focus();
-				});
-
-				expect(screen.getByTestId("root")).toHaveAttribute("data-focused", "");
-
-				await setProps({ mounted: false });
-
-				expect(screen.getByTestId("root")).not.toHaveAttribute("data-focused");
-			});
-		});
-
-		it("prop: validationMode=onSubmit", async () => {
-			await render(SwitchInSohedraForm, { control: { required: true } });
-
-			const button = screen.getByRole("switch");
-			expect(button).not.toHaveAttribute("aria-invalid");
-
-			fireEvent.click(screen.getByText("Submit"));
-			expect(button).toHaveAttribute("aria-invalid", "true");
-			expect(screen.queryByTestId("error")).not.toBe(null);
-
-			fireEvent.click(button);
-			expect(button).not.toHaveAttribute("aria-invalid");
-			expect(screen.queryByTestId("error")).toBe(null);
-
-			fireEvent.click(button);
-			expect(button).toHaveAttribute("aria-invalid", "true");
-			expect(screen.queryByTestId("error")).not.toBe(null);
-		});
-
-		it("prop: validationMode=onChange", async () => {
-			await render(SwitchInField, {
-				"data-testid": "button",
-				root: {
-					validationMode: "onChange",
-					validate: (value: unknown) => {
-						const checked = value as boolean;
-						return checked ? "error" : null;
-					},
-				},
-			});
-
-			const button = screen.getByTestId("button");
-
-			expect(button).not.toHaveAttribute("aria-invalid");
-
-			fireEvent.click(button);
-
-			expect(button).toHaveAttribute("aria-invalid", "true");
-		});
-
-		it("validates once when changed by the user", async () => {
+		it("validates once when the user changes it", async () => {
 			const validate = vi.fn();
-
-			const { user } = await render(SwitchInField, {
+			const screen = await render(SwitchInField, {
 				root: { validationMode: "onChange", validate },
 			});
 
-			await user.click(screen.getByRole("switch"));
+			await userEvent.click(screen.getByRole("switch"));
 
 			expect(validate).toHaveBeenCalledTimes(1);
 			expect(validate.mock.lastCall?.[0]).toBe(true);
 		});
 
-		it("revalidates when a controlled value changes externally", async () => {
+		it("validates again when its bound value changes from outside", async () => {
 			const validateSpy = vi.fn((value: unknown) => ((value as boolean) ? "error" : null));
-
-			await render(SwitchFieldBound, {
-				"data-testid": "button",
+			const screen = await render(SwitchFieldBound, {
 				root: { validationMode: "onChange", validate: validateSpy, name: "newsletters" },
 			});
+			const root = screen.getByRole("switch");
 
-			const button = screen.getByTestId("button");
-			const toggle = screen.getByText("Toggle externally");
-
-			expect(button).not.toHaveAttribute("aria-invalid");
+			await expect.element(root).not.toHaveAttribute("aria-invalid");
 			const initialCallCount = validateSpy.mock.calls.length;
 
-			fireEvent.click(toggle);
+			await userEvent.click(screen.getByRole("button", { name: "Toggle externally" }));
 
+			await expect.element(root).toHaveAttribute("aria-invalid", "true");
 			expect(validateSpy.mock.calls.length).toBe(initialCallCount + 1);
 			expect(validateSpy.mock.lastCall?.[0]).toBe(true);
-			expect(button).toHaveAttribute("aria-invalid", "true");
+		});
+	});
+
+	describe("with Field.Label", () => {
+		it("is named by a wrapping label, which points its for at the hidden input", async () => {
+			const screen = await render(SwitchInField, { label: "wrapping", labelText: "Wi-Fi network" });
+			const label = screen.getByTestId("label").element();
+			const root = screen.getByRole("switch");
+
+			expect(label.getAttribute("for")).not.toBe(null);
+			expect(label.getAttribute("for")).toBe(hiddenInput(screen.container).getAttribute("id"));
+			expect(root.element().getAttribute("aria-labelledby")).toBe(label.getAttribute("id"));
+			await expect.element(root).toHaveAttribute("aria-checked", "false");
+
+			await clickLabelText(screen.getByTestId("label"));
+			await expect.element(root).toHaveAttribute("aria-checked", "true");
 		});
 
-		it("prop: validationMode=onBlur", async () => {
-			await render(SwitchInField, {
-				"data-testid": "button",
-				errors: [{}],
-				root: {
-					validationMode: "onBlur",
-					validate: (value: unknown) => {
-						const checked = value as boolean;
-						return checked ? "error" : null;
-					},
-				},
-			});
+		it("is named by a sibling label, which points its for at the hidden input", async () => {
+			const screen = await render(SwitchInField, { label: "sibling" });
+			const label = screen.getByTestId("label").element();
+			const root = screen.getByRole("switch");
 
-			const button = screen.getByTestId("button");
+			expect(label.getAttribute("for")).not.toBe(null);
+			expect(label.getAttribute("for")).toBe(hiddenInput(screen.container).getAttribute("id"));
+			expect(root.element().getAttribute("aria-labelledby")).toBe(label.getAttribute("id"));
+			await expect.element(root).toHaveAttribute("aria-checked", "false");
 
-			expect(button).not.toHaveAttribute("aria-invalid");
-
-			fireEvent.click(button);
-			fireEvent.blur(button);
-
-			expect(button).toHaveAttribute("aria-invalid", "true");
+			await userEvent.click(screen.getByTestId("label"));
+			await expect.element(root).toHaveAttribute("aria-checked", "true");
 		});
 
-		describe("Field.Label", () => {
-			describe("implicit", () => {
-				it("sets `for` on the label", async () => {
-					await render(SwitchInField, { label: "wrapping", labelText: "OK" });
-
-					const label = screen.getByTestId("label");
-					expect(label.getAttribute("for")).not.toBe(null);
-
-					const input = document.querySelector('input[type="checkbox"]');
-					expect(label.getAttribute("for")).toBe(input?.getAttribute("id"));
-
-					const switchEl = screen.getByRole("switch");
-					expect(switchEl.getAttribute("aria-labelledby")).toBe(label.getAttribute("id"));
-					expect(switchEl).toHaveAttribute("aria-checked", "false");
-
-					fireEvent.click(label);
-					expect(switchEl).toHaveAttribute("aria-checked", "true");
-				});
+		it("is named by a sibling label when it renders a non-native button", async () => {
+			const screen = await render(SwitchInField, {
+				label: "sibling",
+				labelText: "OK",
+				renderSpan: true,
+				control: { nativeButton: false },
 			});
+			const label = screen.getByTestId("label").element();
 
-			describe("explicit association", () => {
-				it("when the label is sibling to the switch", async () => {
-					await render(SwitchInField, { label: "sibling" });
-
-					const label = screen.getByTestId("label");
-					const switchEl = screen.getByRole("switch");
-					const input = document.querySelector('input[type="checkbox"]');
-
-					expect(label.getAttribute("for")).not.toBe(null);
-
-					expect(label.getAttribute("for")).toBe(input?.getAttribute("id"));
-					expect(switchEl.getAttribute("aria-labelledby")).toBe(label.getAttribute("id"));
-
-					expect(switchEl).toHaveAttribute("aria-checked", "false");
-
-					fireEvent.click(label);
-					expect(switchEl).toHaveAttribute("aria-checked", "true");
-				});
-
-				it("when rendering a non-native button", async () => {
-					await render(SwitchInField, {
-						label: "sibling",
-						labelText: "OK",
-						renderSpan: true,
-						nativeButton: false,
-					});
-
-					const label = screen.getByTestId("label");
-					expect(label.getAttribute("for")).not.toBe(null);
-					const input = document.querySelector('input[type="checkbox"]');
-					expect(input?.getAttribute("id")).toBe(label.getAttribute("for"));
-					const switchEl = screen.getByRole("switch");
-					expect(switchEl.getAttribute("aria-labelledby")).toBe(label.getAttribute("id"));
-				});
-
-				it("when rendering a non-native label", async () => {
-					await render(SwitchInField, { label: "non-native", "data-testid": "button" });
-
-					const label = screen.getByTestId("label");
-					const switchEl = screen.getByRole("switch");
-
-					expect(label.getAttribute("for")).toBe(null);
-					expect(label.getAttribute("id")).not.toBe(null);
-
-					expect(switchEl.getAttribute("aria-labelledby")).toBe(label.getAttribute("id"));
-					expect(switchEl).toHaveAttribute("aria-checked", "false");
-
-					// non-native labels cannot toggle a non-native-button switch
-					fireEvent.click(label);
-					expect(switchEl).not.toHaveAttribute("aria-checked", "true");
-				});
-			});
-		});
-
-		it("Field.Description", async () => {
-			await render(SwitchInField, {
-				"data-testid": "button",
-				"aria-describedby": "external-description",
-				description: true,
-			});
-
-			const internalInput = screen.queryByRole<HTMLInputElement>("checkbox", { hidden: true });
-			const description = screen.getByTestId("description");
-
-			expect(internalInput).toHaveAttribute("aria-describedby", description.id);
-			expect(screen.getByRole("switch")).toHaveAttribute(
-				"aria-describedby",
-				`external-description ${description.id}`,
+			expect(label.getAttribute("for")).not.toBe(null);
+			expect(hiddenInput(screen.container).getAttribute("id")).toBe(label.getAttribute("for"));
+			expect(screen.getByRole("switch").element().getAttribute("aria-labelledby")).toBe(
+				label.getAttribute("id"),
 			);
 		});
+
+		it("is named by a non-native label, which does not press it", async () => {
+			const screen = await render(SwitchInField, { label: "non-native" });
+			const label = screen.getByTestId("label").element();
+			const root = screen.getByRole("switch");
+
+			expect(label.getAttribute("for")).toBe(null);
+			expect(label.getAttribute("id")).not.toBe(null);
+			expect(root.element().getAttribute("aria-labelledby")).toBe(label.getAttribute("id"));
+			await expect.element(root).toHaveAttribute("aria-checked", "false");
+
+			// A non-native label can't press a switch that isn't a native button.
+			await clickLabelText(screen.getByTestId("label"));
+			await expect.element(root).not.toHaveAttribute("aria-checked", "true");
+		});
+
+		it("prefers aria-label over a native label and over Field.Label", async () => {
+			const native = await render(SwitchRootInLabel, { "aria-label": "Wi-Fi", text: "Wi-Fi" });
+			const field = await render(SwitchInField, {
+				label: "wrapping",
+				labelText: "Bluetooth",
+				control: { "aria-label": "Bluetooth" },
+			});
+			const nativeLabelled = native.locator.getByRole("switch");
+			const fieldLabelled = field.locator.getByRole("switch");
+
+			await expect.element(nativeLabelled).not.toHaveAttribute("aria-labelledby");
+			await expect.element(nativeLabelled).toHaveAccessibleName("Wi-Fi");
+			await expect.element(fieldLabelled).not.toHaveAttribute("aria-labelledby");
+			await expect.element(fieldLabelled).toHaveAccessibleName("Bluetooth");
+		});
 	});
-});
 
-// A switch directly in a Fieldset.Root (no Field) is disabled with it: the switch is a `<span>`,
-// which a native `<fieldset disabled>` does not disable.
-describe("<Switch.Root /> in a Fieldset", () => {
-	const { render } = createRenderer();
+	describe("in a Field in a Form", () => {
+		it("runs native validation on submit", async () => {
+			const screen = await render(SwitchInSohedraForm, {
+				root: { name: "test" },
+				control: { name: "switch", required: true },
+				error: { match: "valueMissing" },
+				errorText: "required",
+			});
+			const error = screen.getByTestId("error");
 
-	it("is disabled in a disabled Fieldset", async () => {
-		await render(SwitchInFieldset, { disabled: true });
-		const root = screen.getByRole("switch");
+			expect(error.query()).toBe(null);
 
-		expect(root).toHaveAttribute("aria-disabled", "true");
-		expect(root).toHaveAttribute("data-disabled");
+			await userEvent.click(screen.getByRole("button", { name: "Submit" }));
 
-		fireEvent.click(root);
+			await expect.element(error).toHaveTextContent("required");
+			expect(hiddenInput(screen.container).validity.valueMissing).toBe(true);
+		});
 
-		expect(root).toHaveAttribute("aria-checked", "false");
-	});
+		it("clears the Form's error for its field once it changes", async () => {
+			const screen = await render(SwitchInSohedraForm, {
+				errors: { test: "test" },
+				root: { name: "test" },
+			});
+			const root = screen.getByRole("switch");
+			const error = screen.getByTestId("error");
 
-	it("stays enabled in an enabled Fieldset", async () => {
-		await render(SwitchInFieldset, { disabled: false });
-		const root = screen.getByRole("switch");
+			await expect.element(root).toHaveAttribute("aria-invalid", "true");
+			await expect.element(error).toHaveTextContent("test");
 
-		expect(root).not.toHaveAttribute("aria-disabled");
-		expect(root).not.toHaveAttribute("data-disabled");
+			await userEvent.click(root);
 
-		fireEvent.click(root);
+			await expect.element(root).not.toHaveAttribute("aria-invalid");
+			expect(error.query()).toBe(null);
+		});
 
-		expect(root).toHaveAttribute("aria-checked", "true");
+		// A native reset restores `defaultChecked` (off) without `onCheckedChange`, and leaves the
+		// field's validity neutral.
+		it("keeps its Field's validation through cancelled changes, a submit and a reset", async () => {
+			let cancelChanges = true;
+			const submitSpy = vi.fn();
+			const screen = await render(SwitchInSohedraForm, {
+				onSubmit: submitSpy,
+				root: { name: "notifications" },
+				control: {
+					required: true,
+					"aria-describedby": "external-description",
+					onCheckedChange: (_checked: boolean, details: SwitchRootChangeEventDetails) => {
+						if (cancelChanges) {
+							details.cancel();
+						}
+					},
+				},
+				description: true,
+				error: { match: "valueMissing" },
+				errorText: "required",
+			});
+			const root = screen.getByRole("switch");
+			const description = screen.getByTestId("description").element();
+			const submit = screen.getByRole("button", { name: "Submit" });
+			await expect
+				.element(root)
+				.toHaveAttribute("aria-describedby", `external-description ${description.id}`);
+
+			await userEvent.click(root);
+			await expect.element(root).toHaveAttribute("aria-checked", "false");
+
+			await userEvent.click(submit);
+			await expect.element(root).toHaveAttribute("aria-invalid", "true");
+			expect(submitSpy).not.toHaveBeenCalled();
+			await expect.element(screen.getByTestId("error")).toHaveTextContent("required");
+
+			cancelChanges = false;
+			await userEvent.click(root);
+			await expect.element(root).toHaveAttribute("aria-checked", "true");
+			await expect.element(root).not.toHaveAttribute("aria-invalid");
+			await userEvent.click(submit);
+			expect(submitSpy).toHaveBeenCalledTimes(1);
+
+			await userEvent.click(screen.getByRole("button", { name: "Reset" }));
+			// The store follows the reset a task later.
+			await expect.element(root).toHaveAttribute("aria-checked", "false");
+			await expect.element(root).not.toHaveAttribute("aria-invalid");
+			expect(screen.getByTestId("error").query()).toBe(null);
+			await expect
+				.element(root)
+				.toHaveAttribute("aria-describedby", `external-description ${description.id}`);
+		});
 	});
 });

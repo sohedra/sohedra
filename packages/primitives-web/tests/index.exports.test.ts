@@ -1,0 +1,38 @@
+// The package entry's runtime contract: every name it exports at runtime, the component namespaces
+// and their data attributes and CSS variables.
+import { describe, expect, it } from "vitest";
+
+import * as library from "#lib/index.js";
+
+describe("the package entry", () => {
+	// The entry holds the components the package has so far; the list grows with each one.
+	it("exports the component namespaces and the public utilities at runtime", () => {
+		expect(Object.keys(library).sort()).toEqual([
+			"Field",
+			"FieldControlDataAttributes",
+			"FieldDescriptionDataAttributes",
+			"FieldErrorDataAttributes",
+			"FieldItemDataAttributes",
+			"FieldLabelDataAttributes",
+			"FieldRootDataAttributes",
+			"Fieldset",
+			"FieldsetLegendDataAttributes",
+			"Form",
+			"Input",
+			"InputDataAttributes",
+			"Popover",
+			"PopoverArrowDataAttributes",
+			"PopoverBackdropDataAttributes",
+			"PopoverPopupCssVariables",
+			"PopoverPopupDataAttributes",
+			"PopoverPositionerCssVariables",
+			"PopoverPositionerDataAttributes",
+			"PopoverTriggerDataAttributes",
+			"PopoverViewportCssVariables",
+			"PopoverViewportDataAttributes",
+			"Switch",
+			"SwitchRootDataAttributes",
+			"SwitchThumbDataAttributes",
+		]);
+	});
+});
