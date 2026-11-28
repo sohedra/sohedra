@@ -8,6 +8,7 @@ import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
 import { expectNoAxeViolations } from "../kit/kit-axe.js";
+import { settle } from "../kit/kit-frames.js";
 import { renderPartOnServer, ssrHydration } from "../kit/kit-server.js";
 import {
 	harnessProps,
@@ -19,6 +20,52 @@ import ConformanceHarness from "./fixtures/conformance-harness.svelte";
 
 const RENDER_WITHOUT_SPREAD_WARNING =
 	"Sohedra: The render snippet must spread `props` onto an element.";
+
+/** Every event a part's own handlers hear, and those a user's must still hear beside them. */
+const EVENT_TYPES = [
+	"click",
+	"mousedown",
+	"mouseup",
+	"mousemove",
+	"pointerdown",
+	"pointerup",
+	"pointerenter",
+	"keydown",
+	"keyup",
+	"focus",
+	"blur",
+	"focusin",
+	"focusout",
+	"input",
+	"change",
+	"submit",
+] as const;
+
+const NON_BUBBLING = new Set<string>(["focus", "blur", "pointerenter"]);
+
+/** Whether an event of `type` reaches the part from its content: it bubbles, and isn't a submit. */
+function reachesFromInside(type: string): boolean {
+	// A form doesn't hear a `submit` dispatched on an element inside it.
+	return !NON_BUBBLING.has(type) && type !== "submit";
+}
+
+/** An event of `type`, as the browser builds it. */
+function createEvent(type: string): Event {
+	const init = { bubbles: !NON_BUBBLING.has(type), cancelable: true, composed: true };
+	if (type.startsWith("pointer")) {
+		return new PointerEvent(type, init);
+	}
+	if (type.startsWith("mouse") || type === "click") {
+		return new MouseEvent(type, init);
+	}
+	if (type.startsWith("key")) {
+		return new KeyboardEvent(type, init);
+	}
+	if (type.startsWith("focus") || type === "blur") {
+		return new FocusEvent(type, init);
+	}
+	return type === "input" ? new InputEvent(type, init) : new Event(type, init);
+}
 
 /**
  * The conformance suite every part runs in the browser. Its hydration case has the server render
@@ -107,6 +154,72 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 				expect(readOwnClick(part.element())).not.toEqual(initial);
 			}
 		});
+
+		it("runs the user's handler of every event, on its element and from inside it", async () => {
+			const handlers = Object.fromEntries(EVENT_TYPES.map((type) => [`on${type}`, vi.fn()]));
+			const { part } = await renderPart({
+				withChildren: true,
+				withContent: true,
+				partProps: handlers,
+			});
+			await expect.element(part).toBeInTheDocument();
+			if (setup().content) {
+				await expect.element(part.getByTestId("content")).toBeInTheDocument();
+				await settle();
+			}
+			const element = part.element();
+			const inside =
+				element.querySelector('[data-testid="content"]') ??
+				element.querySelector('[data-testid="children"]');
+			// Synthetic: every type, also those no input sends to this element (a `focusout` on a
+			// `div`), and from its content too, which a portal may have moved out of the app's root.
+			for (const type of EVENT_TYPES) {
+				const handler = handlers[`on${type}`];
+				const targets = inside && reachesFromInside(type) ? [element, inside] : [element];
+				for (const target of targets) {
+					const before = handler.mock.calls.length;
+					target.dispatchEvent(createEvent(type));
+					flushSync();
+					expect(handler.mock.calls.length, `on${type} from <${target.tagName}>`).toBe(before + 1);
+				}
+			}
+		});
+
+		const ownHandlers = Object.entries(setup().ownHandlers ?? {}).map(([type, own]) => ({
+			type,
+			own,
+		}));
+		(ownHandlers.length > 0 ? it.each(ownHandlers) : omitEach)(
+			"runs the user's on$type before its own handler, which preventSohedraHandler skips",
+			async ({ type, own }) => {
+				const calls: string[] = [];
+				let prevent = true;
+				const handler = (event: SohedraEvent<Event>) => {
+					calls.push(type);
+					if (prevent) {
+						event.preventSohedraHandler();
+					}
+				};
+				const { part } = await renderPart({
+					withChildren: true,
+					partProps: { ...own.partProps, [`on${type}`]: handler },
+				});
+				await expect.element(part).toBeInTheDocument();
+				const element = part.element() as HTMLElement;
+				const initial = own.read(element);
+
+				await own.fire(element);
+				flushSync();
+				expect(calls).toContain(type);
+				expect(own.read(element)).toEqual(initial);
+
+				prevent = false;
+				const heard = calls.length;
+				await own.fire(element);
+				await expect.poll(() => own.read(element)).not.toEqual(initial);
+				expect(calls.length).toBeGreaterThan(heard);
+			},
+		);
 
 		whenStateless("accepts class as a value or a function of its state", async () => {
 			const { part, update } = await renderPart({ partProps: { class: "a" } });
@@ -355,3 +468,5 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 }
 
 function omit(_name: string, _test: () => unknown): void {}
+
+function omitEach(_name: string, _test: (...args: never[]) => unknown): void {}

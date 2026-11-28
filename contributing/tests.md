@@ -144,12 +144,12 @@ A family's cases are written once, as a suite each member runs with its own setu
 the props it maps), so a member can't run it with a fixture that lacks them. Cases are written in
 the family's words ("the control").
 
-| Suite                                                           | Members                                                                                                                                                             |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tests/conformance/conformance-part.ts` (`describeConformance`) | Every part: its element, extra props, handlers, class and style, state attributes, `bind:ref`, attachments, `render` and `children`, server rendering and hydration |
-| `conformance-checked-control.ts`                                | Switch, then Checkbox and Radio                                                                                                                                     |
-| `conformance-popup.ts`, `conformance-detached-triggers.ts`      | Popover, then every popup                                                                                                                                           |
-| `conformance-field-control.ts`                                  | Switch and Field.Control, then every control that holds a value in a Field                                                                                          |
+| Suite                                                           | Members                                                                                                                                                                                                     |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/conformance/conformance-part.ts` (`describeConformance`) | Every part: its element, extra props, the user's handler of every event beside its own, class and style, state attributes, `bind:ref`, attachments, `render` and `children`, server rendering and hydration |
+| `conformance-checked-control.ts`                                | Switch, then Checkbox and Radio                                                                                                                                                                             |
+| `conformance-popup.ts`, `conformance-detached-triggers.ts`      | Popover, then every popup                                                                                                                                                                                   |
+| `conformance-field-control.ts`                                  | Switch and Field.Control, then every control that holds a value in a Field                                                                                                                                  |
 
 A part's conformance setup is a `const` in its component's `<x>.conformance.test.ts`, next to the
 call that uses it; `conformance-setup.ts` types it. The suites' own components are in

@@ -15,6 +15,16 @@ export type ConformanceWrapperProps = {
 	partProps: Record<string, unknown>;
 };
 
+/** One of the part's own handlers, as the suite fires it and sees what it did. */
+export type OwnHandler = {
+	/** Props without which the handler does nothing (Form's `onFormSubmit`). */
+	partProps?: Record<string, unknown>;
+	/** Fires the event on the part's element, with real input where there is one. */
+	fire: (element: HTMLElement) => Promise<unknown>;
+	/** Reads what the part's handler changes: each `fire` it handles changes it. */
+	read: (element: HTMLElement) => unknown;
+};
+
 /** A module's export the server loads by itself: the module's URL and a dotted export path. */
 export type ServerExport = { url: string; name: string };
 
@@ -57,6 +67,17 @@ export type ConformanceSetup<State> = {
 	 * the state on (the suite uses this to give the part state that only the part holds).
 	 */
 	readOwnClick?: (element: Element) => unknown;
+	/**
+	 * The events besides `click` whose handler the part merges with the user's, by type
+	 * (`keydown`), each where its fixture shows what the handler does.
+	 */
+	ownHandlers?: Readonly<Record<string, OwnHandler>>;
+	/**
+	 * Rendered inside the part, beside the children, while the suite dispatches events from inside
+	 * it: parts of its own component that add listeners there (a Positioner's Popup). The suite
+	 * dispatches from its element with `data-testid="content"`.
+	 */
+	content?: Component;
 	/**
 	 * For a part that forwards its ARIA props to the range input it renders (Slider.Thumb): the
 	 * suite expects `aria-label` on that input instead of the part's element.
@@ -108,6 +129,8 @@ export type HarnessOptions = {
 	withChildren?: boolean;
 	/** An attachment placed on the part with `{@attach}`. */
 	attach?: Attachment;
+	/** Renders the setup's `content` inside the part. */
+	withContent?: boolean;
 };
 
 /** The props for `conformance-harness.svelte`. The part always gets `data-testid="part"` first. */
@@ -121,6 +144,7 @@ export function harnessProps<State>(setup: ConformanceSetup<State>, options: Har
 		renderProps: setup.renderProps,
 		withChildren: options.withChildren && !setup.childless,
 		attach: options.attach,
+		content: options.withContent ? setup.content : undefined,
 		partProps: { "data-testid": "part", ...setup.props, ...options.partProps },
 		// With a wrapper, the state props are the wrapper's (it gives the part that state); the part
 		// must not receive them, or they would land on its element as attributes.
@@ -155,6 +179,7 @@ export function serverHarness<State>(setup: ConformanceSetup<State>): ServerHarn
 		wrapper: _wrapper,
 		isOn: _isOn,
 		attach: _attach,
+		content: _content,
 		...props
 	} = serverRenderProps(setup);
 	return {

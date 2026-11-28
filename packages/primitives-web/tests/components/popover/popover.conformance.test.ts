@@ -10,6 +10,7 @@ import type {
 	PopoverDescriptionState,
 	PopoverPopupState,
 	PopoverPortalState,
+	PopoverPositionerState,
 	PopoverTitleState,
 	PopoverTriggerState,
 	PopoverViewportState,
@@ -24,7 +25,9 @@ import type {
 } from "../../conformance/conformance-setup.js";
 import PopoverBackdropWrapper from "./fixtures/popover-backdrop-wrapper.svelte";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
+import PopoverPopupContent from "./fixtures/popover-popup-content.svelte";
 import PopoverPopupWrapper from "./fixtures/popover-popup-wrapper.svelte";
+import PopoverPortalWrapper from "./fixtures/popover-portal-wrapper.svelte";
 import PopoverPositionerWrapper from "./fixtures/popover-positioner-wrapper.svelte";
 import PopoverRootTriggerWrapper from "./fixtures/popover-root-trigger-wrapper.svelte";
 import PopoverRootWrapper from "./fixtures/popover-root-wrapper.svelte";
@@ -82,6 +85,35 @@ const portalSetup: ConformanceSetup<PopoverPortalState> = {
 };
 
 describeConformance("Popover.Portal", () => portalSetup);
+
+/**
+ * Popover.Positioner as the conformance suite sees it: in Root > Portal, with a Popup as its
+ * content, whose focus manager listens on it. The state props set the root's `open`; the portal
+ * is kept mounted so the closed positioner stays. The portal renders after mount only, so the
+ * server leaves the positioner out.
+ */
+const positionerSetup: ConformanceSetup<PopoverPositionerState> = {
+	part: Popover.Positioner as Component<Record<string, unknown>>,
+	wrapper: PopoverPortalWrapper as Component<ConformanceWrapperProps>,
+	content: PopoverPopupContent,
+	defaultTag: "div",
+	server: {
+		part: { url: POPOVER, name: "Popover.Positioner" },
+		wrapper: {
+			url: new URL("./fixtures/popover-portal-wrapper.svelte", import.meta.url).href,
+			name: "default",
+		},
+	},
+	state: {
+		attribute: "data-open",
+		on: { open: true },
+		off: { open: false },
+		isOn: (state) => state.open,
+	},
+	clientOnly: true,
+};
+
+describeConformance("Popover.Positioner", () => positionerSetup);
 
 /**
  * Popover.Backdrop as the conformance suite sees it: inside a Popover.Root whose

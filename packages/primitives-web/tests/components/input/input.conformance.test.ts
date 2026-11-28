@@ -7,7 +7,10 @@ import type { InputState } from "#lib/components/input/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import type { ConformanceSetup } from "../../conformance/conformance-setup.js";
 
-/** Input as the conformance suite sees it, without a Field. */
+/**
+ * Input as the conformance suite sees it, without a Field. Its own handlers show only in a Field:
+ * Field.Control's conformance runs them.
+ */
 const inputConformance: ConformanceSetup<InputState> = {
 	part: Input as Component<Record<string, unknown>>,
 	defaultTag: "input",

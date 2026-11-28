@@ -24,6 +24,7 @@ import { describeConformance } from "../../conformance/conformance-part.js";
 import type {
 	ConformanceSetup,
 	ConformanceWrapperProps,
+	OwnHandler,
 } from "../../conformance/conformance-setup.js";
 import FieldDemo from "./fixtures/field-demo.svelte";
 import FieldInForm from "./fixtures/field-in-form.svelte";
@@ -53,6 +54,39 @@ const rootSetup: ConformanceSetup<FieldRootState> = {
 
 describeConformance("Field.Root", () => rootSetup);
 
+/** Field.Control's own handlers: what each does shows in the field's data attributes. */
+const controlHandlers: Record<string, OwnHandler> = {
+	focus: {
+		fire: async (element) => {
+			element.blur();
+			element.focus();
+		},
+		read: (element) => element.hasAttribute("data-focused"),
+	},
+	blur: {
+		fire: async (element) => {
+			element.focus();
+			element.blur();
+		},
+		read: (element) => element.hasAttribute("data-touched"),
+	},
+	input: {
+		fire: async (element) => {
+			element.focus();
+			await userEvent.keyboard("a");
+		},
+		read: (element) => element.hasAttribute("data-filled"),
+	},
+	change: {
+		fire: async (element) => {
+			// A `change` with no typing, as autofill sends it.
+			(element as HTMLInputElement).value = "a";
+			element.dispatchEvent(new Event("change", { bubbles: true }));
+		},
+		read: (element) => element.hasAttribute("data-filled"),
+	},
+};
+
 const controlSetup: ConformanceSetup<FieldControlState> = {
 	part: FieldControl as Component<Record<string, unknown>>,
 	wrapper: FieldRootWrapper as Component<ConformanceWrapperProps>,
@@ -65,6 +99,7 @@ const controlSetup: ConformanceSetup<FieldControlState> = {
 		isOn: (state) => state.disabled,
 	},
 	axe: { props: { "aria-label": "Field" } },
+	ownHandlers: controlHandlers,
 	server: {
 		part: {
 			url: new URL("../../../src/components/field/field-control.svelte", import.meta.url).href,

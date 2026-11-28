@@ -67,6 +67,23 @@ const rootSetup: ConformanceSetup<SwitchRootState> = {
 		isOn: (state) => state.checked,
 	},
 	readOwnClick: (element) => element.getAttribute("aria-checked"),
+	// The root is a `<span>`: its button semantics press it on Enter's keydown and Space's keyup.
+	ownHandlers: {
+		keydown: {
+			fire: async (element) => {
+				element.focus();
+				await userEvent.keyboard("{Enter}");
+			},
+			read: (element) => element.getAttribute("aria-checked"),
+		},
+		keyup: {
+			fire: async (element) => {
+				element.focus();
+				await userEvent.keyboard(" ");
+			},
+			read: (element) => element.getAttribute("aria-checked"),
+		},
+	},
 };
 
 describeConformance("Switch.Root", () => rootSetup);

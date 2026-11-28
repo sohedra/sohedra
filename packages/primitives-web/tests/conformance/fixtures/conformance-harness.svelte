@@ -21,6 +21,8 @@
 		/** Reads the state the part passes to its children snippet. */
 		isOn: (state: unknown) => boolean;
 		attach?: Attachment;
+		/** Rendered inside the part, beside the children. */
+		content?: Component;
 		/** Keys of `partProps` that only the wrapper receives. */
 		stateKeys?: string[];
 	};
@@ -34,6 +36,7 @@
 		withChildren = false,
 		isOn,
 		attach,
+		content: Content,
 		stateKeys = [],
 	}: HarnessProps = $props();
 
@@ -67,6 +70,7 @@
 
 {#snippet stateChildren({ state }: { state: unknown })}
 	<span data-testid="children">{isOn(state) ? "on" : "off"}</span>
+	{#if Content}<Content />{/if}
 {/snippet}
 
 {#snippet partElement()}
