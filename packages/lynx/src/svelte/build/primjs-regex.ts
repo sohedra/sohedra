@@ -1,6 +1,6 @@
 // Rewrites Svelte's tag-name regex (`REGEX_VALID_TAG_NAME`, `src/utils.js`), which the main
 // thread's first frame runs for `<svelte:element>`: its class has a `\-`, written here as
-// `-`, which means the same.
+// `\u002D`, which means the same.
 //
 // Lynx's engine (PrimJS) refuses `\-` in a character class of a `/u` regex, on both threads: Lynx's
 // encoder fails the main thread's build, and the background script fails to load. SWC does not
@@ -35,7 +35,7 @@ export const isPrimjsRegexFile = (resourcePath: string, file: string): boolean =
 	resourcePath.replace(/\\/g, "/").endsWith(`/svelte/src/${file}`);
 
 /**
- * The file's source with its regex's `\-` written as `-`; `undefined` when `resourcePath` is
+ * The file's source with its regex's `\-` written as `\u002D`; `undefined` when `resourcePath` is
  * none of the files; the regex's name when the file is one of them and the declaration is not there.
  */
 export function rewritePrimjsRegex(
