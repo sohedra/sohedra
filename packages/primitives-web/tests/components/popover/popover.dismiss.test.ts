@@ -1,12 +1,13 @@
 // How Popover closes: Escape and a press outside, presses no real input makes (after a touch, on
-// the document, on text, a plain event), and stacked popovers: the one opened last answers an
-// Escape that reaches the page, and a press inside it is its own.
+// the document, on text, a plain event), a press inside an iframe, and stacked popovers: the one
+// opened last answers an Escape that reaches the page, and a press inside it is its own.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
+import PopoverFrame from "./fixtures/popover-frame.svelte";
 import PopoverLayers from "./fixtures/popover-layers.svelte";
 
 /** Moves focus to the page, so an Escape reaches the document and no popover's own handler. */
@@ -196,6 +197,58 @@ describe("Popover dismissal across stacked popovers", () => {
 			await userEvent.keyboard("{Escape}");
 
 			await expect.poll(() => shown("first", "nested")).toEqual([true, false]);
+		});
+	});
+
+	describe("a press inside an iframe", () => {
+		/** Opens the popover with a click, then presses the button in the frame's document. */
+		async function pressInFrame(props: Parameters<typeof render<typeof PopoverFrame>>[1]) {
+			const onOpenChange = vi.fn();
+			await render(PopoverFrame, { ...props, onOpenChange });
+			await userEvent.click(page.getByRole("button", { name: "Toggle" }));
+			await expect.element(page.getByRole("button", { name: "Inside" })).toHaveFocus();
+			// Playwright's click waits for the frame's button: the test's own code can't see into a
+			// frame of another origin.
+			const frame = page.frameLocator(page.getByTitle("Frame"));
+			await userEvent.click(frame.getByRole("button", { name: "In frame" }));
+			return onOpenChange;
+		}
+
+		it.each([false, true])(
+			"closes the popover beside the frame, as focus leaves for it (cross-origin: %s)",
+			async (crossOrigin) => {
+				const onOpenChange = await pressInFrame({ frame: "outside", crossOrigin });
+
+				await expect.poll(() => page.getByTestId("popup").query()).toBe(null);
+				expect(onOpenChange.mock.calls).toEqual([
+					[true, "trigger-press"],
+					[false, "focus-out"],
+				]);
+			},
+		);
+
+		it("leaves the popover open when the frame is inside its popup", async () => {
+			const onOpenChange = await pressInFrame({ frame: "inside" });
+
+			await expect
+				.element(page.getByRole("button", { name: "Toggle" }))
+				.toHaveAttribute("aria-expanded", "true");
+			expect(onOpenChange.mock.calls).toEqual([[true, "trigger-press"]]);
+		});
+
+		it("leaves the popover open when the window loses focus to another window", async () => {
+			const onOpenChange = vi.fn();
+			await render(PopoverFrame, { onOpenChange });
+			await userEvent.click(page.getByRole("button", { name: "Toggle" }));
+			await expect.element(page.getByRole("button", { name: "Inside" })).toHaveFocus();
+
+			// No real input blurs the page's window but leaving it, which a test can't do.
+			window.dispatchEvent(new FocusEvent("blur"));
+
+			await expect
+				.element(page.getByRole("button", { name: "Toggle" }))
+				.toHaveAttribute("aria-expanded", "true");
+			expect(onOpenChange.mock.calls).toEqual([[true, "trigger-press"]]);
 		});
 	});
 

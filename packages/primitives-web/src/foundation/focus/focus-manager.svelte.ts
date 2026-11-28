@@ -54,6 +54,11 @@ import { CLICK_TRIGGER_IDENTIFIER, FOCUS_GUARD_TYPE_ATTRIBUTE } from "./focus-ma
 import { getPopupFocusElement, handleTabIndex } from "./focus-tabbability.js";
 import type { FocusManagerFixed, FocusManagerGuards, FocusManagerOptions } from "./focus-types.js";
 
+/** Whether `element` is an iframe: focus inside its document makes it the focused element here. */
+function isFrameElement(element: Element | null): boolean {
+	return element != null && getNodeName(element) === "iframe";
+}
+
 /** A resolved focus target, when it is an element. */
 function resolveTarget(target: HTMLElement | null | undefined | boolean | void) {
 	return isHTMLElement(target) ? target : null;
@@ -504,6 +509,20 @@ export function useFocusManager(
 				}
 			};
 			const removals = restore ? new MutationObserver(onRemoval) : null;
+			// A press in a frame moves focus to its document, where no listener of this one hears it:
+			// the page's window loses focus, and the frame's element becomes the focused element.
+			const handleWindowBlur = (event: FocusEvent) => {
+				const frame = activeElement(doc);
+				if (
+					(untrapped || !isModal) &&
+					isFrameElement(frame) &&
+					movedToUnrelatedNode(frame, positioner, anchor) &&
+					popup.open
+				) {
+					preventReturnFocus = true;
+					setOpen(false, event);
+				}
+			};
 			const markInsideTree = () => {
 				if (pointerDownOutside) {
 					return;
@@ -529,6 +548,7 @@ export function useFocusManager(
 			if (positioner) {
 				removals?.observe(positioner, { childList: true, subtree: true });
 			}
+			const offWindowBlur = on(ownerWindow(doc), "blur", handleWindowBlur);
 			if (positioner && portal) {
 				positioner.addEventListener("focusout", markInsideTree, true);
 			}
@@ -539,6 +559,7 @@ export function useFocusManager(
 				positioner?.removeEventListener("focusout", handleFocusOutside);
 				positioner?.removeEventListener("focusout", markInsideTree, true);
 				removals?.disconnect();
+				offWindowBlur();
 				cancelRestoreFocus?.();
 			};
 		});
