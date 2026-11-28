@@ -10,6 +10,7 @@ import type {
 	ChangeEventDetails,
 	ClaimedValue,
 	InteractionEventType,
+	PageService,
 	PlatformTypes,
 	Scheduler,
 } from "../kernel/index.js";
@@ -41,7 +42,7 @@ export interface PopupView<T extends PlatformTypes = PlatformTypes> {
 	readonly tree: PopupTree<T> | null;
 	/** The popup's node in {@link tree}. */
 	readonly nodeId: string | undefined;
-	readonly platform: { readonly scheduler: Scheduler };
+	readonly platform: { readonly scheduler: Scheduler; readonly page?: PageService | undefined };
 	/** Whether Escape and outside presses inside the popup also reach its ancestors. */
 	readonly dismissBubbles: { readonly escapeKey: boolean; readonly outsidePress: boolean };
 

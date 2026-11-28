@@ -1,4 +1,5 @@
-// The web platform: core's Platform contract on the DOM, and the web's platform types.
+// The web platform: core's Platform contract on the DOM, the page every copy of the library on it
+// shares, and the web's platform types.
 import type {
 	CollatorOptions,
 	FocusOptions as PlatformFocusOptions,
@@ -150,6 +151,37 @@ function requestSubmit(control: Element): void {
 	}
 }
 
+// A page's shared values, on the server: there is no document to keep them on.
+const serverShared = new Map<string, object>();
+
+/**
+ * The value every copy of the library on `doc` shares under `key`, made with `create` for the
+ * first copy that asks: kept on the document under `Symbol.for(key)`, which every copy reaches.
+ */
+export function pageShared<V extends object>(doc: Document, key: string, create: () => V): V {
+	const slot = Symbol.for(key);
+	// Boundary: `Document` has no index signature for the symbol a copy keeps the value under.
+	const holder = doc as Document & Record<symbol, V | undefined>;
+	let value = holder[slot];
+	if (value === undefined) {
+		value = create();
+		holder[slot] = value;
+	}
+	return value;
+}
+
+function shared<V extends object>(key: string, create: () => V): V {
+	if (typeof document !== "undefined") {
+		return pageShared(document, key, create);
+	}
+	let value = serverShared.get(key) as V | undefined;
+	if (value === undefined) {
+		value = create();
+		serverShared.set(key, value);
+	}
+	return value;
+}
+
 /**
  * The web platform every root part passes to its store. Marked pure, so an entry whose parts pass
  * no platform leaves it and the functions it holds out of the bundle.
@@ -160,6 +192,7 @@ export const webPlatform: Platform<WebTypes> = /* @__PURE__ */ Object.freeze({
 	focus: /* @__PURE__ */ Object.freeze({ focus }),
 	locale: /* @__PURE__ */ Object.freeze({ numberFormat, collator }),
 	form: /* @__PURE__ */ Object.freeze({ requestSubmit }),
+	page: /* @__PURE__ */ Object.freeze({ shared }),
 });
 
 /** The native event per change reason on the web: the type of `eventDetails.event`. */

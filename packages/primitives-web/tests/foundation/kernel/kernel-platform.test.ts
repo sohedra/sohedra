@@ -1,4 +1,5 @@
-// The web platform: core's Platform contract on the DOM.
+// The web platform: core's Platform contract on the DOM, and the page it shares with other copies
+// of the library.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { webPlatform, webScheduler } from "#lib/foundation/kernel/index.js";
@@ -121,6 +122,20 @@ describe("webPlatform", () => {
 		expect((input as HTMLInputElement).selectionEnd).toBe(5);
 		webPlatform.focus.focus(button, { preventScroll: true });
 		expect(document.activeElement).toBe(button);
+	});
+
+	it("shares one value per key with another copy of the library on the page", async () => {
+		const url = new URL("../../../src/foundation/kernel/kernel-platform.ts?copy", import.meta.url);
+		// Boundary: an import of a computed URL is typed `any`; it is this module, loaded again.
+		const copy = (await import(/* @vite-ignore */ url.href)) as { webPlatform: typeof webPlatform };
+		expect(copy.webPlatform).not.toBe(webPlatform);
+		const create = () => ({ count: 0 });
+
+		const value = webPlatform.page?.shared("sohedra.test-shared.v1", create);
+
+		expect(value).toEqual({ count: 0 });
+		expect(copy.webPlatform.page?.shared("sohedra.test-shared.v1", create)).toBe(value);
+		expect(webPlatform.page?.shared("sohedra.test-shared.v2", create)).not.toBe(value);
 	});
 
 	it("submits a control's form", () => {

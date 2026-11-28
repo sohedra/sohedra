@@ -42,7 +42,13 @@ export {
 	type PropsInput,
 } from "./kernel-merged-props.js";
 export { default as Part } from "./kernel-part.svelte";
-export { type WebEvents, webPlatform, webScheduler, type WebTypes } from "./kernel-platform.js";
+export {
+	pageShared,
+	type WebEvents,
+	webPlatform,
+	webScheduler,
+	type WebTypes,
+} from "./kernel-platform.js";
 export { attachRef } from "./kernel-ref.js";
 export {
 	activeElement,

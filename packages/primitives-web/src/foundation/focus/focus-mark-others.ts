@@ -2,10 +2,36 @@
 // marker that outside-press dismissal reads, and `aria-hidden` for a popup that hides the rest.
 // The approach follows aria-hidden (https://github.com/theKashey/aria-hidden, MIT).
 
-import { getNodeName, isShadowRoot, ownerDocument } from "../kernel/index.js";
+import { getNodeName, isShadowRoot, ownerDocument, pageShared } from "../kernel/index.js";
 import { INERT_MARKER } from "./focus-markers.js";
 
 type Undo = () => void;
+
+/**
+ * The counts every copy of the library on a page shares, so one copy's release never unhides what
+ * another's lock still holds. Plain data: copies with the same key read and write it alike.
+ */
+interface MarkCounts {
+	ariaHiddenCounterMap: WeakMap<Element, number>;
+	/** Elements hidden before the first count, by the app: never unhidden. */
+	uncontrolledElementsSet: WeakSet<Element>;
+	markerCounterMap: WeakMap<Element, number>;
+	/** Elements marked before the first count, by a copy that keeps its own: never unmarked. */
+	uncontrolledMarkerSet: WeakSet<Element>;
+	lockCount: number;
+}
+
+const MARK_COUNTS_KEY = "sohedra.mark-others.v1";
+
+function createMarkCounts(): MarkCounts {
+	return {
+		ariaHiddenCounterMap: new WeakMap(),
+		uncontrolledElementsSet: new WeakSet(),
+		markerCounterMap: new WeakMap(),
+		uncontrolledMarkerSet: new WeakSet(),
+		lockCount: 0,
+	};
+}
 
 interface MarkOthersOptions {
 	/** Whether outside elements get `aria-hidden`. */
@@ -13,11 +39,6 @@ interface MarkOthersOptions {
 	/** Whether outside elements get the inert marker. */
 	mark?: boolean | undefined;
 }
-
-let ariaHiddenCounterMap = new WeakMap<Element, number>();
-let uncontrolledElementsSet = new WeakSet<Element>();
-let markerCounterMap = new WeakMap<Element, number>();
-let lockCount = 0;
 
 function unwrapHost(node: Node | null): Element | null {
 	if (!node) {
@@ -77,7 +98,9 @@ function collectOutsideElements(root: HTMLElement, keep: Set<Node>, stop: Set<No
  */
 export function markOthers(avoidElements: Element[], options: MarkOthersOptions = {}): Undo {
 	const { ariaHidden = false, mark = true } = options;
-	const body = ownerDocument(avoidElements[0] ?? null).body;
+	const doc = ownerDocument(avoidElements[0] ?? null);
+	const counts = pageShared(doc, MARK_COUNTS_KEY, createMarkCounts);
+	const body = doc.body;
 	const avoid = correctElements(body, avoidElements);
 	const markerTargets = mark
 		? collectOutsideElements(body, buildKeepSet(avoid), new Set(avoid))
@@ -91,11 +114,11 @@ export function markOthers(avoidElements: Element[], options: MarkOthersOptions 
 		collectOutsideElements(body, buildKeepSet(control), new Set(control)).forEach((node) => {
 			const attr = node.getAttribute("aria-hidden");
 			const alreadyHidden = attr !== null && attr !== "false";
-			const counter = (ariaHiddenCounterMap.get(node) || 0) + 1;
-			ariaHiddenCounterMap.set(node, counter);
+			const counter = (counts.ariaHiddenCounterMap.get(node) || 0) + 1;
+			counts.ariaHiddenCounterMap.set(node, counter);
 			hiddenElements.push(node);
 			if (counter === 1 && alreadyHidden) {
-				uncontrolledElementsSet.add(node);
+				counts.uncontrolledElementsSet.add(node);
 			}
 			if (!alreadyHidden) {
 				node.setAttribute("aria-hidden", "true");
@@ -104,39 +127,44 @@ export function markOthers(avoidElements: Element[], options: MarkOthersOptions 
 	}
 
 	markerTargets.forEach((node) => {
-		const counter = (markerCounterMap.get(node) || 0) + 1;
-		markerCounterMap.set(node, counter);
+		const counter = (counts.markerCounterMap.get(node) || 0) + 1;
+		counts.markerCounterMap.set(node, counter);
 		markedElements.push(node);
 		if (counter === 1) {
-			node.setAttribute(INERT_MARKER, "");
+			if (node.hasAttribute(INERT_MARKER)) {
+				counts.uncontrolledMarkerSet.add(node);
+			} else {
+				node.setAttribute(INERT_MARKER, "");
+			}
 		}
 	});
 
-	lockCount += 1;
+	counts.lockCount += 1;
 
 	return () => {
 		hiddenElements.forEach((element) => {
-			const counter = (ariaHiddenCounterMap.get(element) || 0) - 1;
-			ariaHiddenCounterMap.set(element, counter);
+			const counter = (counts.ariaHiddenCounterMap.get(element) || 0) - 1;
+			counts.ariaHiddenCounterMap.set(element, counter);
 			if (!counter) {
-				if (!uncontrolledElementsSet.has(element)) {
+				if (!counts.uncontrolledElementsSet.has(element)) {
 					element.removeAttribute("aria-hidden");
 				}
-				uncontrolledElementsSet.delete(element);
+				counts.uncontrolledElementsSet.delete(element);
 			}
 		});
 		markedElements.forEach((element) => {
-			const counter = (markerCounterMap.get(element) || 0) - 1;
-			markerCounterMap.set(element, counter);
+			const counter = (counts.markerCounterMap.get(element) || 0) - 1;
+			counts.markerCounterMap.set(element, counter);
 			if (!counter) {
-				element.removeAttribute(INERT_MARKER);
+				if (!counts.uncontrolledMarkerSet.has(element)) {
+					element.removeAttribute(INERT_MARKER);
+				}
+				counts.uncontrolledMarkerSet.delete(element);
 			}
 		});
-		lockCount -= 1;
-		if (!lockCount) {
-			ariaHiddenCounterMap = new WeakMap();
-			uncontrolledElementsSet = new WeakSet();
-			markerCounterMap = new WeakMap();
+		counts.lockCount -= 1;
+		if (!counts.lockCount) {
+			Object.assign(counts, createMarkCounts());
 		}
 	};
 }

@@ -14,7 +14,7 @@ import {
 	Timeout,
 } from "../kernel/index.js";
 import type { PopupView } from "../popup/index.js";
-import { claimLayer, isClaimedAbove, nextLayer } from "./dismiss-layers.js";
+import { DismissLayers } from "./dismiss-layers.js";
 import {
 	hasBlockingChild,
 	isIgnoredOutsidePress,
@@ -125,6 +125,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	// Where the popup stacks among the open popups on the page, by opening order; 0 while closed.
 	#layer = 0;
 
+	readonly #layers: DismissLayers;
 	readonly #longTouchTimeout: Timeout;
 	readonly #suppressionTimeout: Timeout;
 	readonly #insideTimeout: Timeout;
@@ -137,6 +138,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 		this.#props = props;
 		this.#close = deps.close;
 		const scheduler = view.platform.scheduler;
+		this.#layers = new DismissLayers(view.platform);
 		this.#longTouchTimeout = new Timeout(scheduler);
 		this.#suppressionTimeout = new Timeout(scheduler);
 		this.#insideTimeout = new Timeout(scheduler);
@@ -171,7 +173,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	claimEscape = (event: PlatformEvent<T, EscapeReason>): void => {
 		const view = this.#view;
 		if (view.open && this.enabled && !hasBlockingChild(view.tree, view.nodeId, "escapeKey")) {
-			claimLayer(event, this.#layer);
+			this.#layers.claim(event, this.#layer);
 		}
 	};
 
@@ -180,7 +182,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	 * layer that claimed it answers, as {@link escape} does.
 	 */
 	pageEscape = (event: PlatformEvent<T, EscapeReason>, composing = false): EscapeOutcome | null => {
-		if (isClaimedAbove(event, this.#layer)) {
+		if (this.#layers.isClaimedAbove(event, this.#layer)) {
 			return null;
 		}
 		return this.escape(event, composing);
@@ -301,7 +303,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	 */
 	claimPress = (event: PlatformEvent<T, OutsidePressReason>, inPopup: boolean): void => {
 		if (this.#view.open && inPopup) {
-			claimLayer(event, this.#layer);
+			this.#layers.claim(event, this.#layer);
 		}
 	};
 
@@ -360,7 +362,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 			this.clearInside();
 			return;
 		}
-		if (isClaimedAbove(press.event, this.#layer) || press.spared) {
+		if (this.#layers.isClaimedAbove(press.event, this.#layer) || press.spared) {
 			return;
 		}
 		if (pressType === "intentional") {
@@ -403,7 +405,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 			return;
 		}
 		if (
-			isClaimedAbove(press.event, this.#layer) ||
+			this.#layers.isClaimedAbove(press.event, this.#layer) ||
 			press.inOwnElements ||
 			press.spared ||
 			press.dismissible === false
@@ -522,7 +524,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 
 	/** The popup opened: it stacks above every popup open on the page now. */
 	opened = (): void => {
-		this.#layer = nextLayer();
+		this.#layer = this.#layers.next();
 	};
 
 	/** The popup closed for a moment, even without rendering closed: the next press is a new one. */

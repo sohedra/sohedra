@@ -1,5 +1,6 @@
 // markOthers: hiding everything outside the given elements from assistive technology, or marking
-// it inert, and undoing that per call, whatever order the calls clean up in.
+// it inert, and undoing that per call, whatever order the calls clean up in, also when another
+// copy of the library on the page made some of the calls.
 import { afterEach, describe, expect, it } from "vitest";
 
 import { markOthers } from "#lib/foundation/focus/focus-mark-others.js";
@@ -8,6 +9,15 @@ import { INERT_MARKER } from "#lib/foundation/focus/index.js";
 afterEach(() => {
 	document.body.innerHTML = "";
 });
+
+/** markOthers of a second copy of the library on the page: its module, loaded again. */
+async function secondCopy(): Promise<typeof markOthers> {
+	const url = new URL("../../../src/foundation/focus/focus-mark-others.ts?copy", import.meta.url);
+	// Boundary: an import of a computed URL is typed `any`; it is this module, loaded again.
+	const copy = (await import(/* @vite-ignore */ url.href)) as { markOthers: typeof markOthers };
+	expect(copy.markOthers).not.toBe(markOthers);
+	return copy.markOthers;
+}
 
 describe("markOthers", () => {
 	it("hides an earlier target while a later call marks around another one", () => {
@@ -316,5 +326,37 @@ describe("markOthers", () => {
 		cleanup();
 
 		expect(outside.getAttribute("aria-hidden")).toBe(null);
+	});
+
+	it.each(["the first", "the second"])(
+		"keeps the page hidden while another copy's lock holds, when %s copy releases first",
+		async (first) => {
+			const markOthersCopy = await secondCopy();
+			const other = document.body.appendChild(document.createElement("div"));
+			const target = document.body.appendChild(document.createElement("div"));
+
+			const release = markOthers([target], { ariaHidden: true });
+			const releaseCopy = markOthersCopy([target], { ariaHidden: true });
+			const [releaseFirst, releaseSecond] =
+				first === "the first" ? [release, releaseCopy] : [releaseCopy, release];
+
+			releaseFirst();
+			expect(other).toHaveAttribute("aria-hidden", "true");
+			expect(other).toHaveAttribute(INERT_MARKER);
+
+			releaseSecond();
+			expect(other).not.toHaveAttribute("aria-hidden");
+			expect(other).not.toHaveAttribute(INERT_MARKER);
+		},
+	);
+
+	it("leaves a marker it didn't set, as a copy that keeps its own counts sets it", () => {
+		const other = document.body.appendChild(document.createElement("div"));
+		const target = document.body.appendChild(document.createElement("div"));
+		other.setAttribute(INERT_MARKER, "");
+
+		markOthers([target])();
+
+		expect(other).toHaveAttribute(INERT_MARKER);
 	});
 });

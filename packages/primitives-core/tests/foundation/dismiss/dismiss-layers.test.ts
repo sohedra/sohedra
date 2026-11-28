@@ -1,13 +1,14 @@
-// Popups that stack without nesting in one tree: each opening takes a layer above the popups open
-// before it, an Escape that reaches the page closes only the highest layer, and a press inside a
-// popup opened later is that popup's, not an outside press for the popups under it.
-import { describe, expect, it } from "vitest";
+// Popups that stack without nesting in one tree, also from two copies of the library on a page:
+// each opening takes a layer above the popups open before it, an Escape that reaches the page
+// closes only the highest layer, and a press inside a popup opened later is that popup's.
+import { describe, expect, it, vi } from "vitest";
 
 import {
 	DismissInteraction,
 	type DismissInteractionProps,
 	type OutsidePress,
 } from "../../../src/foundation/dismiss/index.js";
+import type { PageService } from "../../../src/foundation/kernel/index.js";
 import { PopupTree, type PopupView } from "../../../src/foundation/popup/index.js";
 import { createFakePlatform, type FakeTypes } from "../../kit/kit-fake-platform.js";
 import { popupNode } from "../../kit/kit-popup-tree.js";
@@ -17,15 +18,19 @@ function popup(
 	options: DismissInteractionProps = {},
 	tree: PopupTree | null = null,
 	nodeId = "popup",
+	{
+		page,
+		Dismiss = DismissInteraction,
+	}: { page?: PageService; Dismiss?: typeof DismissInteraction } = {},
 ) {
 	const view: { open: boolean } & Pick<PopupView<FakeTypes>, "tree" | "nodeId" | "platform"> = {
 		open: true,
 		tree,
 		nodeId,
-		platform: createFakePlatform(),
+		platform: { ...createFakePlatform(), page },
 	};
 	const reasons: string[] = [];
-	const dismiss = new DismissInteraction<FakeTypes>(() => options, {
+	const dismiss = new Dismiss<FakeTypes>(() => options, {
 		popup: view,
 		close: (details) => reasons.push(details.reason),
 	});
@@ -218,5 +223,58 @@ describe("DismissInteraction layers", () => {
 		newer.dismiss.claimPress(pressEvent, true);
 		older.dismiss.press(outside(pressEvent, { eventType: "click", pressBacked: false }));
 		expect(older.reasons).toEqual(["outside-press"]);
+	});
+
+	describe("with a second copy of the library on the page", () => {
+		/** A page both copies share values on, as a platform's page service keeps them. */
+		function sharedPage(): PageService {
+			const values = new Map<string, object>();
+			return {
+				shared: <V extends object>(key: string, create: () => V): V => {
+					if (!values.has(key)) {
+						values.set(key, create());
+					}
+					return values.get(key) as V;
+				},
+			};
+		}
+
+		/** The second copy's DismissInteraction: the module loaded again. */
+		async function secondCopy(): Promise<typeof DismissInteraction> {
+			vi.resetModules();
+			const copy = await import("../../../src/foundation/dismiss/index.js");
+			expect(copy.DismissInteraction).not.toBe(DismissInteraction);
+			return copy.DismissInteraction;
+		}
+
+		it("closes only the popup opened last on an Escape that reaches the page", async () => {
+			const page = sharedPage();
+			const Dismiss = await secondCopy();
+			const older = popup({}, null, "older", { page });
+			const newer = popup({}, null, "newer", { page, Dismiss });
+			older.dismiss.opened();
+			newer.dismiss.opened();
+			const key = event();
+			claimEscape(key, older, newer);
+
+			expect(older.dismiss.pageEscape(key)).toBeNull();
+			expect(newer.dismiss.pageEscape(key)).not.toBeNull();
+			expect([older.reasons, newer.reasons]).toEqual([[], ["escape-key"]]);
+		});
+
+		it("leaves the popup underneath open on a press inside the popup opened last", async () => {
+			const page = sharedPage();
+			const Dismiss = await secondCopy();
+			const older = popup({ outsidePressEvent: "intentional" }, null, "older", { page });
+			const newer = popup({}, null, "newer", { page, Dismiss });
+			older.dismiss.opened();
+			newer.dismiss.opened();
+			const pressEvent = event();
+
+			newer.dismiss.claimPress(pressEvent, true);
+			older.dismiss.press(outside(pressEvent, { eventType: "click", pressBacked: false }));
+
+			expect(older.reasons).toEqual([]);
+		});
 	});
 });
