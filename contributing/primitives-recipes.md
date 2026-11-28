@@ -54,20 +54,39 @@ most containers are this.
 
 ## Ids, buttons and controls
 
-| Recipe                                  | What it does                                                                                                                             | Shape                                                                                                                                                 | Status                                      |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| A part whose id another element names   | A Title, Description, Label, GroupLabel, Legend or Error gives its id to its owner while its element is in the document                  | `useClaimedId(owner.titleId, () => ({ id }), { defaultId })` returns `{ props }`, the claim inside                                                    | Exists: web `kernel/kernel-claim.svelte.ts` |
-| Pressable parts                         | Button semantics: keys, focus, disabled, a native or a non-native button                                                                 | `useButton(() => ({ disabled, native, composite, focusableWhenDisabled }))` returns `{ after }`                                                       | Exists: web `button/button-semantics.ts`    |
-| Checked control                         | A control whose value is a checked state: its place in a Field, labels, hidden input, press forwarding, focus and blur, button semantics | `useCheckedControl(store, () => ({ type, rootId, native, form, value, uncheckedValue, inputRef }))` returns `{ id, props, after, hidden, unchecked }` | Exists: web `form/form-checked-control.ts`  |
-| Indicator with an exit animation        | An indicator that animates out before it unmounts                                                                                        | One `IndicatorStore` in core, one shared part each member renders with its own state                                                                  | Planned, with Checkbox                      |
-| A control that holds a value in a Field | Registration with the Field, the native reset, its label, its focus state                                                                | `useFieldValueControl(store)` returns `{ id, props, after }`                                                                                          | Exists: web `form/form-value-control.ts`    |
-| List popup                              | The hidden inputs, items and trigger of a list in a popup                                                                                | `useListHiddenInput(store, () => ({ form, autoComplete, inputRef }))`, `useListItem(item)`, the list trigger                                          | Planned, with Select                        |
-| Collections, composites                 | Item order, roving focus, disclosure                                                                                                     | `useCollectionItem`, `useRovingFocusRoot`, `useRovingFocusItem`, `DisclosurePanel`, `DisclosureTrigger`                                               | Planned, with Tabs and Collapsible          |
+| Recipe                                  | What it does                                                                                                                                                | Shape                                                                                                                                                 | Status                                      |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| A part whose id another element names   | A Title, Description, Label, GroupLabel, Legend or Error gives its id to its owner while its element is in the document                                     | `useClaimedId(owner.titleId, () => ({ id }), { defaultId })` returns `{ props }`, the claim inside                                                    | Exists: web `kernel/kernel-claim.svelte.ts` |
+| Pressable parts                         | Button semantics: keys, focus, disabled, a native or a non-native button                                                                                    | `useButton(() => ({ disabled, native, composite, focusableWhenDisabled }))` returns `{ after }`                                                       | Exists: web `button/button-semantics.ts`    |
+| Checked control                         | A control whose value is a checked state: its place in a Field, labels, hidden input and its round trip, press forwarding, focus and blur, button semantics | `useCheckedControl(store, () => ({ type, rootId, native, form, value, uncheckedValue, inputRef }))` returns `{ id, props, after, hidden, unchecked }` | Exists: web `form/form-checked-control.ts`  |
+| Indicator with an exit animation        | An indicator that animates out before it unmounts                                                                                                           | One `IndicatorStore` in core, one shared part each member renders with its own state                                                                  | Planned, with Checkbox                      |
+| A control that holds a value in a Field | Registration with the Field, the native reset, its label, its focus state, the text its element shows (typed or set from outside)                           | `useFieldValueControl(store)` returns `{ id, props, after }`                                                                                          | Exists: web `form/form-value-control.ts`    |
+| List popup                              | The hidden inputs, items and trigger of a list in a popup                                                                                                   | `useListHiddenInput(store, () => ({ form, autoComplete, inputRef }))`, `useListItem(item)`, the list trigger                                          | Planned, with Select                        |
+| Collections, composites                 | Item order, roving focus, disclosure                                                                                                                        | `useCollectionItem`, `useRovingFocusRoot`, `useRovingFocusItem`, `DisclosurePanel`, `DisclosureTrigger`                                               | Planned, with Tabs and Collapsible          |
 
 - **Checked control members:** Switch now; Checkbox and Radio. Their stores stay separate and hold
   what the control's labels and ids need (`id`, `labelledBy`, `label`, the input id). What blur does
   is each store's intent; Checkbox keeps Enter submitting the form, `indeterminate` and the parent
   checkbox, Radio its roving item.
+- **The native input round trip,** for every control with a native or hidden input. Form libraries,
+  password managers, extensions and agents see the form only through its inputs, so the input
+  behaves as a native one both ways:
+  - A user's change updates the input and fires bubbling `input` then `change` on it, once. A
+    checked control gets them from the browser's own click on its hidden input; a member whose
+    hidden input is never clicked (Slider, the list hidden inputs) dispatches them itself after an
+    accepted change. A change the store refuses or the app cancels fires neither, and a value the
+    app sets fires nothing, as a script's set on a native input does.
+  - A value set from outside (autofill, a script setting `checked` or `value`, then `input` or
+    `change`) goes to the store's intent for it (`inputChecked`, the value control's `input`), with
+    the store's refusals: a disabled control, a read-only checked control, a canceled change. The
+    wiring sets the input back to the store's value when the intent returns `false`.
+  - The control's own change coming back is no change: the intent takes its current state or text as
+    none, and the checked control skips the `input` and `change` of a click it already took.
+  - A property set with no event can't be seen and isn't intercepted.
+  - The server renders what the browser would submit and validate: `name`, `value`, `checked`,
+    `required`, `disabled`, `form` and the native constraints. A spread `<input>` also gives
+    `defaultChecked` or `defaultValue`, or hydration drops the server's default (see
+    [pitfalls.md](pitfalls.md)).
 - **Claimed id members:** Popover's Title and Description, Field's Label, Description and Error, and
   Fieldset's Legend now; the Labels and GroupLabels of the list families. An Error claims its id
   only while it shows (`claimed`); a Description or an Error claims a message slot.

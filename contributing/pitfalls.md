@@ -39,6 +39,10 @@ one when something bites.
   user's `onfocusout` on a portalled part stops running. Keep those native, with a comment.
 - **A component can't tell a `bind:` to an `undefined` variable from no binding** by the value
   alone.
+- **Hydration drops a spread `<input>`'s `checked` and `value` attributes** a microtask later, and
+  with them `defaultChecked` and `defaultValue`, unless the spread also has `defaultChecked` or
+  `defaultValue`. A native form reset then restores the wrong default. A `<svelte:element>` keeps
+  them.
 
 ## Lynx
 
@@ -83,6 +87,10 @@ Measured on Android and iOS with Lynx Explorer 4.2. Re-measure on a device rathe
   `labels` list after a control's id changes; may scroll to the bottom when a focused input inside a
   popup unmounts; and shifts a scroll-locked page on pinch zoom. VoiceOver's virtual cursor fires
   `focus` only on `role="button"`.
+- **A checkbox fires `input` and `change` after every click that isn't canceled,** after the click's
+  listeners ran: also when a listener set it back during a click that can't be canceled. A listener
+  that reads them as outside changes must skip those of a click it already took, since a store's
+  state can lag behind a binding whose getter isn't reactive.
 - **iOS** sends a tap's `click` without a pointer type, and its scrollbars always overlay the page.
 - **Android** gives a screen reader's click a pointer type, and real presses can report a zero size.
 - Each of these has a `@workaround` tag of kind `browser-bug` where the code handles it.
