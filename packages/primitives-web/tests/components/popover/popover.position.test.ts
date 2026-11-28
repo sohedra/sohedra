@@ -1,10 +1,14 @@
-// Popover's positioning: where the popup goes, and what follows changes made while it is open (a
-// moved trigger, changed collision options, inline styles set by others).
-import { describe, expect, it, vi } from "vitest";
+// Popover's positioning: where the popup goes, where it is first shown in a local portal, and what
+// follows changes made while it is open (a moved trigger, changed collision options, inline styles
+// set by others).
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
+import { nextFrame } from "../../kit/kit-frames.js";
+import PopoverAutofocus from "./fixtures/popover-autofocus.svelte";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
+import PopoverLocalPortal from "./fixtures/popover-local-portal.svelte";
 
 function internalBackdrop() {
 	const backdrop = document.querySelector<HTMLElement>('[role="presentation"][data-sohedra-inert]');
@@ -110,4 +114,103 @@ describe("Popover.Positioner", () => {
 
 		await expect.element(positioner).toHaveAttribute("data-side", "top");
 	});
+
+	describe("in a portal inside a scrolling element", () => {
+		/** Every place the Positioner is shown at, from each DOM change while it is visible. */
+		function recordShownPositions() {
+			const shown: { left: number; top: number }[] = [];
+			const observer = new MutationObserver(() => {
+				const positioner = page.getByTestId("positioner").query();
+				if (positioner && getComputedStyle(positioner).opacity !== "0") {
+					const { left, top } = positioner.getBoundingClientRect();
+					shown.push({ left, top });
+				}
+			});
+			observer.observe(document.body, { attributes: true, childList: true, subtree: true });
+			onTestFinished(() => observer.disconnect());
+			return shown;
+		}
+
+		async function expectFirstShownWhereItSettles(shown: { left: number; top: number }[]) {
+			const positioner = page.getByTestId("positioner");
+			await expect.element(page.getByRole("link", { name: "Learn more" })).toHaveFocus();
+			await expect.poll(() => getComputedStyle(positioner.element()).opacity).not.toBe("0");
+			await nextFrame();
+			const settled = positioner.element().getBoundingClientRect();
+			expect(shown.length).toBeGreaterThan(0);
+			for (const position of shown) {
+				expect(position.left).toBeCloseTo(settled.left, 1);
+				expect(position.top).toBeCloseTo(settled.top, 1);
+			}
+			const scroller = page.getByTestId("scroller").element();
+			expect([scroller.scrollLeft, scroller.scrollTop]).toEqual([0, 0]);
+		}
+
+		it.each([
+			{ opening: "a click", keepMounted: false },
+			{ opening: "a click", keepMounted: true },
+			{ opening: "Enter", keepMounted: false },
+			{ opening: "Enter", keepMounted: true },
+		])(
+			"is first shown where it settles on $opening, twice (keepMounted: $keepMounted)",
+			async ({ opening, keepMounted }) => {
+				await render(PopoverLocalPortal, { keepMounted });
+				const shown = recordShownPositions();
+				const trigger = page.getByRole("button", { name: "Trigger" });
+				const open = async () => {
+					shown.length = 0;
+					if (opening === "Enter") {
+						(trigger.element() as HTMLElement).focus();
+						await userEvent.keyboard("{Enter}");
+					} else {
+						await userEvent.click(trigger);
+					}
+					await expectFirstShownWhereItSettles(shown);
+				};
+
+				await open();
+				await userEvent.keyboard("{Escape}");
+				await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+				await nextFrame();
+				await open();
+			},
+		);
+
+		it.each([false, true])(
+			"is first shown where it settles when open on mount (keepMounted: %s)",
+			async (keepMounted) => {
+				const shown = recordShownPositions();
+				await render(PopoverLocalPortal, { keepMounted, defaultOpen: true });
+
+				await expectFirstShownWhereItSettles(shown);
+			},
+		);
+	});
+
+	it.each([
+		{ opening: "a click", keepMounted: false },
+		{ opening: "a click", keepMounted: true },
+		{ opening: "the open prop", keepMounted: false },
+		{ opening: "the open prop", keepMounted: true },
+	])(
+		"doesn't scroll the page to an autofocused input on $opening (keepMounted: $keepMounted)",
+		async ({ opening, keepMounted }) => {
+			onTestFinished(() => window.scrollTo(0, 0));
+			const screen = await render(PopoverAutofocus, { keepMounted });
+			window.scrollTo(0, 1000);
+			await nextFrame();
+			expect(window.scrollY).toBe(1000);
+
+			if (opening === "a click") {
+				await userEvent.click(page.getByRole("button", { name: "Open" }));
+			} else {
+				// With the body focused, as after a page load: Svelte's `autofocus` focuses the input.
+				(document.activeElement as HTMLElement | null)?.blur();
+				await screen.rerender({ open: true });
+			}
+
+			await expect.element(page.getByRole("textbox", { name: "Name" })).toHaveFocus();
+			expect(window.scrollY).toBe(1000);
+		},
+	);
 });

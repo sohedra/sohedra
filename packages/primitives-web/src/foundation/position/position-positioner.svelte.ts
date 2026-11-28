@@ -1,4 +1,10 @@
-import { autoUpdate, computePosition, type ReferenceElement } from "@floating-ui/dom";
+import {
+	autoUpdate,
+	computePosition,
+	platform,
+	type Platform,
+	type ReferenceElement,
+} from "@floating-ui/dom";
 import { keepShallowEqual, watch } from "@sohedra/primitives-core/foundation/kernel";
 import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import {
@@ -24,6 +30,19 @@ import {
 } from "./position-positioner-middleware.js";
 import { internalBackdropStyle, positionerStyle } from "./position-positioner-style.js";
 import type { Positioner, PositionerOptions } from "./position-types.js";
+
+// An unpositioned popup renders `fixed` at the origin, so Svelte's `autofocus` inside it, which
+// focuses a microtask after insertion, can't scroll the page. It is measured with the requested
+// strategy, which it takes as the measurement starts: a microtask later than that focus.
+const measureWithStrategy: Platform = {
+	...platform,
+	getElementRects(elements) {
+		if (elements.floating.style.position !== elements.strategy) {
+			elements.floating.style.position = elements.strategy;
+		}
+		return platform.getElementRects.call(this, elements);
+	},
+};
 
 /**
  * Positions a popup against its anchor while it is mounted and writes each result to
@@ -130,6 +149,7 @@ export function usePositioner(
 		void computePosition(currentAnchor, positionerElement, {
 			placement,
 			strategy: positionMethod,
+			platform: measureWithStrategy,
 			middleware: createPositionerMiddleware(middlewareOptions, measured),
 		}).then((data) => {
 			if (current !== generation) {

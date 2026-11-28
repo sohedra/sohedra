@@ -27,6 +27,9 @@ one when something bites.
   run inside an effect.
 - **An attachment key made inside a getter** is a new key on each read, so the attachment detaches
   and attaches again. Make the key once, when the wiring is called.
+- **Svelte's `autofocus` focuses a microtask after the element is created** (when the body has
+  focus), after that update's effects ran: a style an effect changes is in place by then. A popup's
+  Positioner keeps the `fixed` that stops the focus from scrolling until its first measurement.
 - **A component beside an element adds a `<!---->` marker** to the server HTML. Markup beside a
   part's element is a plain element with a spread; a part whose only node is one component adds
   none.
