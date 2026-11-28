@@ -30,14 +30,13 @@
 		focusableWhenDisabled: false,
 		native: nativeButton,
 	}));
+	// Counted by the Popup it is in (a modal popover traps focus only with a Close part inside).
+	useClosePart(popup);
 
 	// 4. Own wiring
 	const onclick: MouseEventHandler<HTMLElement> = (event) => {
 		popover.close(createChangeEventDetails(REASONS.closePress, event));
 	};
-
-	// Counted by the Popup it is in (a modal popover traps focus only with a Close part inside).
-	useClosePart(popup);
 </script>
 
 <Part tag="button" bind:ref state={popover.closeState} {onclick} user={rest} after={button.after} />
