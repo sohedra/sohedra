@@ -11,7 +11,8 @@ export default function primjsRegexLoader(this: Rspack.LoaderContext, source: st
 	const result = rewritePrimjsRegex(source, this.resourcePath);
 	if (result === undefined) return source;
 	if (typeof result === "string") return result;
-	// Svelte's file is not what the build expected: the engine may refuse it, which is no reason to stop the build.
+	// Svelte's file is not what the build expected: if it still has the `\-`, the build's regex check
+	// stops the build at it; if not, the engine runs it.
 	const { message } = buildWarning({
 		code: "primjs_regex_moved",
 		details: { file: this.resourcePath, name: result.missing },

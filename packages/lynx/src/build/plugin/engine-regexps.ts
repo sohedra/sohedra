@@ -1,10 +1,10 @@
 // Regular expressions Lynx's engine refuses: PrimJS has no `v` or `d` flag, no modifiers (`(?i:…)`)
 // and no two groups of one name (ES2022 to ES2025), and refuses `\-` in a class of a `/u` regex
-// (the `primjs-class-dash-escape` workaround). A literal of one fails the whole thread's script as
-// it parses, so no page shows: the build stops at each, in each module as the loaders left the
-// module: the compiled output of a component too, and dependencies'. SWC writes a `v` literal as a
-// `RegExp` call, which counts as the literal it was. A `RegExp` call written as one throws only
-// where it runs, and a library may call it inside a check: a development build warns at it.
+// (see `escapesClassDash`). A literal of one fails the whole thread's script as it parses, so no
+// page shows: the build stops at each, in each module as the loaders left the module: the compiled
+// output of a component too, and dependencies'. SWC writes a `v` literal as a `RegExp` call, which
+// counts as the literal it was. A `RegExp` call written as one throws only where it runs, and a
+// library may call it inside a check: a development build warns at it.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -51,7 +51,11 @@ function syntaxOf(pattern: string | undefined, flags: string): RegExpSyntax | un
 	return undefined;
 }
 
-/** Whether `pattern` has `\-` in a character class: `[a\-z]`, and not `[a\\-z]`. */
+/**
+ * Whether `pattern` has `\-` in a character class: `[a\-z]`, and not `[a\\-z]`.
+ *
+ * @workaround primjs-class-dash-escape-check kind=lynx-bug upstream=https://github.com/lynx-family/primjs/issues/530 delete-when="PrimJS accepts \- in a /u character class"
+ */
 function escapesClassDash(pattern: string): boolean {
 	let inClass = false;
 	for (let index = 0; index < pattern.length; index++) {

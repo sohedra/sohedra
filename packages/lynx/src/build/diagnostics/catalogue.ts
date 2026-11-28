@@ -51,7 +51,7 @@ const REGEXP_SYNTAX: Record<RegExpSyntax, { what: string; instead: string }> = {
 	class_dash_escape: {
 		what: "`\\-` in a character class with the `u` flag",
 		instead:
-			"Write the dash as `\\u002D`, or put it first or last in the class: `[-az]` for `[a\\-z]`.",
+			"Put the dash first or last in the class (`[-az]` for `[a\\-z]`), or, in a literal, write it as `\\u002D`.",
 	},
 };
 
@@ -276,13 +276,13 @@ export const BUILD_CATALOGUE: Catalogue<BuildDetails> = {
 	},
 	regexp_refused: {
 		message: ({ regexp, syntax }) =>
-			`The regular expression \`${regexp}\` uses ${syntaxOf(syntax).what}, which Lynx's engine does not have: the thread's whole script would fail to load.`,
+			`The regular expression \`${regexp}\` uses ${syntaxOf(syntax).what}, which Lynx's engine refuses: the thread's whole script would fail to load.`,
 		fix: ({ syntax }) => syntaxOf(syntax).instead,
 		docs: "regexp_refused",
 	},
 	regexp_refused_call: {
 		message: ({ regexp, syntax }) =>
-			`\`${regexp}\` makes a regular expression with ${syntaxOf(syntax).what}, which Lynx's engine does not have: the call throws a SyntaxError where it runs.`,
+			`\`${regexp}\` makes a regular expression with ${syntaxOf(syntax).what}, which Lynx's engine refuses: the call throws a SyntaxError where it runs.`,
 		fix: ({ syntax }) =>
 			`If the code checks for it and catches the error, leave it. Otherwise: ${syntaxOf(syntax).instead}`,
 		docs: "regexp_refused_call",
