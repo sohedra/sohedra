@@ -14,6 +14,7 @@ import {
 	Timeout,
 } from "../kernel/index.js";
 import type { PopupView } from "../popup/index.js";
+import { claimLayer, isClaimedAbove, nextLayer } from "./dismiss-layers.js";
 import {
 	hasBlockingChild,
 	isIgnoredOutsidePress,
@@ -121,6 +122,8 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	// A press or focus is passing through the popup's own elements right now. A press from a popup
 	// nested in this one marks this one's node in the tree instead.
 	#inside = false;
+	// Where the popup stacks among the open popups on the page, by opening order; 0 while closed.
+	#layer = 0;
 
 	readonly #longTouchTimeout: Timeout;
 	readonly #suppressionTimeout: Timeout;
@@ -160,6 +163,28 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	// Escape
+
+	/**
+	 * An Escape is on its way to the page. The popup claims it when it would answer it, so only the
+	 * highest layer that would answers it once it reaches the page.
+	 */
+	claimEscape = (event: PlatformEvent<T, EscapeReason>): void => {
+		const view = this.#view;
+		if (view.open && this.enabled && !hasBlockingChild(view.tree, view.nodeId, "escapeKey")) {
+			claimLayer(event, this.#layer);
+		}
+	};
+
+	/**
+	 * Escape reached the page without passing through the popup or a trigger. Only the highest
+	 * layer that claimed it answers, as {@link escape} does.
+	 */
+	pageEscape = (event: PlatformEvent<T, EscapeReason>, composing = false): EscapeOutcome | null => {
+		if (isClaimedAbove(event, this.#layer)) {
+			return null;
+		}
+		return this.escape(event, composing);
+	};
 
 	/**
 	 * Escape was pressed while the popup, a trigger or the page had focus. `composing` is the
@@ -480,13 +505,19 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 
 	// The popup's own changes
 
+	/** The popup opened: it stacks above every popup open on the page now. */
+	opened = (): void => {
+		this.#layer = nextLayer();
+	};
+
 	/** The popup closed for a moment, even without rendering closed: the next press is a new one. */
 	closed = (): void => {
 		this.#sawPressWhileOpen = false;
 	};
 
-	/** The popup is closed: forgets the press, the touch and the composition. */
+	/** The popup is closed: forgets its layer, the press, the touch and the composition. */
 	reset = (): void => {
+		this.#layer = 0;
 		this.#composing = false;
 		this.#sawPressWhileOpen = false;
 		this.#pointerType = "";

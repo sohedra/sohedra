@@ -649,8 +649,9 @@ export abstract class PopupStore<
 			const fromOutside = closesUnheard(open, this.#heardOpen);
 			this.#hear(open);
 			if (open) {
-				// A new opening starts a new close cycle.
+				// A new opening starts a new close cycle, and stacks above the popups open now.
 				this.#preventUnmount = false;
+				this.dismiss.opened();
 			} else {
 				// On `open` alone: a trigger that registers while closed keeps a just-recorded method.
 				this.#method = null;

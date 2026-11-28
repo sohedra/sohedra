@@ -3,6 +3,7 @@ export {
 	type DismissChangeDetails,
 	DismissInteraction,
 	type DismissInteractionProps,
+	type EscapeOutcome,
 	type OutsidePress,
 } from "./dismiss-interaction.js";
 export type { OutsidePressEvent, PressType } from "./dismiss-rules.js";

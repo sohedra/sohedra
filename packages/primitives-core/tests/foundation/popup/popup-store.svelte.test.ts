@@ -1,6 +1,6 @@
 // PopupStore through the Popover store and a kind without hover: onOpenChange unmounts, the open
 // event, the press toggle, triggers and their data, the exit gate, part options, focus guards, the
-// popup node, hover and the outside press of its behaviour row.
+// popup node, hover, the outside press of its behaviour row and its layer among open popups.
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
@@ -428,6 +428,22 @@ describe("PopupStore", () => {
 		expect(store.open).toBe(false);
 
 		expect(createPopover({}, { connect: false }).store.hover).toBeInstanceOf(HoverInteraction);
+	});
+
+	it("stacks each opening above the popups open now, an opening from outside too", () => {
+		const first = createPopover();
+		const second = createPopover();
+		second.props.open = true;
+		flushSync();
+		first.store.setOpen(true, details(REASONS.triggerPress));
+		flushSync();
+
+		const escape = event("keydown");
+		first.store.dismiss.claimEscape(escape);
+		second.store.dismiss.claimEscape(escape);
+		expect(second.store.dismiss.pageEscape(escape)).toBeNull();
+		expect(first.store.dismiss.pageEscape(escape)).not.toBeNull();
+		expect(first.store.open).toBe(false);
 	});
 
 	it("dismisses a focus-trapping popover on the press itself, for a mouse too", () => {

@@ -12,7 +12,7 @@ import {
 	userAgent,
 	type WebTypes,
 } from "../kernel/index.js";
-import { closeOnEscape } from "./dismiss-escape.js";
+import { claimPageEscape, closeOnPageEscape } from "./dismiss-escape.js";
 import {
 	isEventWithinPopupTree,
 	isEventWithinOwnElements,
@@ -135,7 +135,8 @@ export function useDismissRoot(popup: PopupView<WebTypes>): void {
 		const capture = { capture: true };
 		const passiveCapture = { capture: true, passive: true };
 		const offs = [
-			on(doc, "keydown", (event) => closeOnEscape(popup, event)),
+			on(doc, "keydown", (event) => claimPageEscape(popup, event), capture),
+			on(doc, "keydown", (event) => closeOnPageEscape(popup, event)),
 			// Safari fires `compositionend` before the `keydown` that ended the composition, so it counts a
 			// little longer there (5ms works in WebKit).
 			// @workaround safari-composition-end-order kind=browser-bug delete-when="Safari fires compositionend after the keydown that ends a composition"

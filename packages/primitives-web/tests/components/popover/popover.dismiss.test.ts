@@ -1,11 +1,25 @@
-// How Popover closes: Escape and a press outside, and an outside press that a virtual click makes
-// after a touch session.
-import { describe, expect, it } from "vitest";
+// How Popover closes: Escape and a press outside, an outside press that a virtual click makes
+// after a touch session, and popovers stacked without nesting, where the one opened last answers.
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
+import PopoverLayers from "./fixtures/popover-layers.svelte";
+
+/** Moves focus to the page, so an Escape reaches the document and no popover's own handler. */
+function focusPage() {
+	if (document.activeElement instanceof HTMLElement) {
+		document.activeElement.blur();
+	}
+	expect(document.activeElement).toBe(document.body);
+}
+
+/** Whether each popover's popup is in the document. */
+function shown(...names: string[]) {
+	return names.map((name) => page.getByTestId(name).query() !== null);
+}
 
 describe("Popover dismissal", () => {
 	it("opens on click and closes on Escape and outside click", async () => {
@@ -60,5 +74,86 @@ describe("Popover dismissal", () => {
 		// session's touch type, and no real input here makes one.
 		dispatch(page.getByRole("button", { name: "Outside" }), "click", { detail: 0 });
 		await expect.poll(() => page.getByRole("dialog").query()).toBe(null);
+	});
+});
+
+describe("Popover dismissal across stacked popovers", () => {
+	describe("when Escape reaches the page", () => {
+		it("closes one popover per Escape, the one opened last first", async () => {
+			await render(PopoverLayers, {
+				third: true,
+				firstOpen: true,
+				secondOpen: true,
+				thirdOpen: true,
+			});
+			await expect.element(page.getByTestId("third")).toBeInTheDocument();
+			focusPage();
+
+			await userEvent.keyboard("{Escape}");
+			await expect.poll(() => shown("first", "second", "third")).toEqual([true, true, false]);
+			await userEvent.keyboard("{Escape}");
+			await expect.poll(() => shown("first", "second")).toEqual([true, false]);
+			await userEvent.keyboard("{Escape}");
+			await expect.poll(() => shown("first")).toEqual([false]);
+		});
+
+		it("closes the popover opened last after an older one remounts its popup", async () => {
+			const screen = await render(PopoverLayers, { firstOpen: true, secondOpen: true });
+			await expect.element(page.getByTestId("second")).toBeInTheDocument();
+			const firstPopup = page.getByTestId("first").element();
+			await screen.rerender({ firstPopupKey: 1 });
+			await expect.poll(() => page.getByTestId("first").element()).not.toBe(firstPopup);
+			focusPage();
+
+			await userEvent.keyboard("{Escape}");
+
+			await expect.poll(() => shown("first", "second")).toEqual([true, false]);
+		});
+
+		it("closes a popover opened while a nested one was open, not the nested one's parent", async () => {
+			const onOpenChange = vi.fn();
+			const screen = await render(PopoverLayers, {
+				nested: true,
+				firstOpen: true,
+				nestedOpen: true,
+				onOpenChange,
+			});
+			await expect.element(page.getByTestId("nested")).toBeInTheDocument();
+			await screen.rerender({ secondOpen: true });
+			await expect.element(page.getByTestId("second")).toBeInTheDocument();
+			await screen.rerender({ nestedOpen: false });
+			await expect.poll(() => shown("nested")).toEqual([false]);
+			onOpenChange.mockClear();
+			focusPage();
+
+			await userEvent.keyboard("{Escape}");
+
+			await expect.poll(() => shown("first", "second")).toEqual([true, false]);
+			expect(
+				onOpenChange.mock.calls.map(([name, open, details]) => [name, open, details.reason]),
+			).toEqual([["second", false, "escape-key"]]);
+		});
+
+		it("closes a nested popover, then its parent, one per Escape", async () => {
+			await render(PopoverLayers, { nested: true, firstOpen: true, nestedOpen: true });
+			await expect.element(page.getByTestId("nested")).toBeInTheDocument();
+			focusPage();
+
+			await userEvent.keyboard("{Escape}");
+			await expect.poll(() => shown("first", "nested")).toEqual([true, false]);
+			await userEvent.keyboard("{Escape}");
+			await expect.poll(() => shown("first")).toEqual([false]);
+		});
+
+		it("closes the nested popover first when it opens in the same update as its parent", async () => {
+			const screen = await render(PopoverLayers, { nested: true });
+			await screen.rerender({ firstOpen: true, nestedOpen: true });
+			await expect.element(page.getByTestId("nested")).toBeInTheDocument();
+			focusPage();
+
+			await userEvent.keyboard("{Escape}");
+
+			await expect.poll(() => shown("first", "nested")).toEqual([true, false]);
+		});
 	});
 });
