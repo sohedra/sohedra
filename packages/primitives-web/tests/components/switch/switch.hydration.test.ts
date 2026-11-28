@@ -91,6 +91,22 @@ describe("Switch server HTML", () => {
 	});
 });
 
+describe("Switch server accessibility", () => {
+	it("names each switch by its native label before hydration", async () => {
+		const { container } = await serverPage();
+		await expect.element(page.elementLocator(container)).toMatchAriaInlineSnapshot(`
+			- text: first
+			- switch "first"
+			- text: second
+			- switch "second"
+			- text: third
+			- switch "third"
+			- switch "Notifications"
+			- text: Notifications
+		`);
+	});
+});
+
 describe("Switch hydration", () => {
 	it("hydrates without a mismatch, and names each switch once hydrated", async () => {
 		const { container } = await serverPage();

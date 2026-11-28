@@ -15,13 +15,16 @@ export interface ControlLabelsProps {
 /**
  * A control's `aria-labelledby`: its own, its labelable's label, or a native `<label>` of its
  * hidden input. The platform finds that label: it reads `fallbackLabelId` (the id to give a label
- * that has none) and reports the label's id with `setFallback`.
+ * that has none) and reports the label's id with `setFallback`. Until it has looked (on the
+ * server, before hydration), the control names the element its native labels name.
  */
 export class ControlLabels {
 	readonly #props: () => ControlLabelsProps;
 
 	/** The associated native label's id, found by the platform. */
 	#fallback: string | undefined = $state();
+	/** Whether the platform has looked for the associated native label. */
+	#searched = $state(false);
 
 	readonly #hasLabel = $derived.by(() => Boolean(this.#props().label?.trim()));
 
@@ -43,7 +46,11 @@ export class ControlLabels {
 		return (
 			props.explicit ??
 			(this.#hasLabel ? undefined : props.labelId) ??
-			(this.fallbackLabelId === undefined ? undefined : this.#fallback)
+			(this.fallbackLabelId === undefined
+				? undefined
+				: this.#searched
+					? this.#fallback
+					: props.sourceId)
 		);
 	});
 
@@ -55,5 +62,6 @@ export class ControlLabels {
 	/** The platform found the associated native label's id (`undefined`: none, or none wanted). */
 	setFallback = (id: string | undefined): void => {
 		this.#fallback = id;
+		this.#searched = true;
 	};
 }
