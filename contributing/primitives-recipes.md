@@ -65,7 +65,7 @@ most containers are this.
 | Indicator with an exit animation        | An indicator that animates out before it unmounts                                                                                                           | One `IndicatorStore` in core, one shared part each member renders with its own state                                                                                                                                                        | Exists: core `indicator/`, web `indicator/indicator-presence.svelte`                      |
 | A control that holds a value in a Field | Registration with the Field, the native reset, its label, its focus state, the text its element shows (typed or set from outside)                           | `useFieldValueControl(store)` returns `{ id, props, after }`                                                                                                                                                                                | Exists: web `form/form-value-control.ts`                                                  |
 | List popup                              | The hidden inputs, items and trigger of a list in a popup                                                                                                   | `useListHiddenInput(store, () => ({ form, autoComplete, inputRef }))`, `useListItem(list, () => ({ label }), { entry })`, `useListNavigationTrigger(store)` and `useListNavigationPopup(store)`; the item's decisions in its own core store | Exists: web `list/`, core `list/`                                                         |
-| Collections, composites                 | Item order, roving focus                                                                                                                                    | `useCollectionItem`, `useRovingFocusRoot(roving)`, `useRovingFocusItem({ roving, entry })` with the item's `CollectionItem` in its core store                                                                                               | Roving focus exists for RadioGroup (web and core `composite/`); the rest with Tabs        |
+| Collections, composites                 | Item order, roving focus                                                                                                                                    | `useCollectionItem`, `useRovingFocusRoot(roving)`, `useRovingFocusItem({ roving, entry })` with the item's `CollectionItem` in its core store                                                                                               | Roving focus exists for RadioGroup, Toolbar and ToggleGroup (web and core `composite/`)   |
 | Disclosure                              | A trigger that opens and closes a panel, and the panel's size and motion                                                                                    | Core's `CollapsibleStore` and `CollapsiblePanelStore`; on the web `useCollapsibleToggle(collapsible, () => ({ disabled, native }))` and `useCollapsiblePanelMotion(panel, () => ({ style }), { sizeVariables })`                            | Exists: core and web `components/collapsible/` (Collapsible, and each Accordion item)     |
 
 - **Checked control members:** Switch, Checkbox and Radio. Their stores stay separate and hold what
@@ -76,9 +76,12 @@ most containers are this.
   without the field's ARIA (`inputValidation: false`) and `skipsPrevented`.
 - **Indicator members:** Select.ItemIndicator, Checkbox.Indicator and Radio.Indicator. A list item's
   is decorative and leaves at once; a control's waits for its exit (`waitsForExit`).
-- **Roving focus, still to come:** Home and End, one orientation, wrapping off, a grid, a controlled
-  highlight, `disabledIndices`, focus on hover and nested composites, with the first of Tabs,
-  Toolbar, ToggleGroup and Menubar that needs each.
+- **Roving focus members:** RadioGroup, Toolbar and ToggleGroup (outside a toolbar; inside one its
+  toggles are the toolbar's items). Toolbar and ToggleGroup set `CompositeRootContext`, which their
+  items read; a button inside one is composite (`useButton` reads it). What differs is passed by
+  name: one orientation, wrapping off, Home and End, the skipped indices (Toolbar's items disabled
+  and not focusable when disabled). Still to come: a grid, a controlled highlight, focus on hover
+  and nested composites, with the first of Tabs and Menubar that needs each.
 - **The native input round trip,** for every control with a native or hidden input. Form libraries,
   password managers, extensions and agents see the form only through its inputs, so the input
   behaves as a native one both ways:
@@ -98,8 +101,10 @@ most containers are this.
     `required`, `disabled`, `form` and the native constraints. A spread `<input>` also gives
     `defaultChecked` or `defaultValue`, or hydration drops the server's default (see
     [pitfalls.md](pitfalls.md)).
-- **Pressable parts members:** Button (`focusableWhenDisabled` and `nativeButton` its props), and
-  the Close parts and triggers of the popups. Button's state is `{ disabled }`, made in its script.
+- **Pressable parts members:** Button (`focusableWhenDisabled` and `nativeButton` its props),
+  Toggle, Toolbar.Button, and the Close parts and triggers of the popups. Toolbar.Input takes only
+  the disabled half (`focusableWhenDisabledProps`). Button's state is `{ disabled }`, made in its
+  script.
 - **Providers** (DirectionProvider, CSPProvider) render no element: each sets a kernel context
   (`DirectionContext`, `CspContext`) that the parts read with `getOr` and a null object (`LTR`,
   `DEFAULT_CSP`). A part that renders an inline `<style>` or `<script>` takes the CSP settings'
