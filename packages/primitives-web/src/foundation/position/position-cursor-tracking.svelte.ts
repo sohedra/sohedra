@@ -23,7 +23,7 @@ import {
 /** What the cursor wiring reads of a popup that follows the cursor: its store has these. */
 export interface CursorTrackingPopupView extends Pick<
 	PopupView<WebTypes>,
-	"openEvent" | "openEventType" | "anchorElement" | "positionerElement"
+	"mounted" | "openEvent" | "openEventType" | "anchorElement" | "positionerElement"
 > {
 	/** The popup's cursor tracking in core, which decides whether a position is taken. */
 	readonly cursor: CursorTracking<WebTypes>;
@@ -131,7 +131,9 @@ export function useCursorTracking(popup: CursorTrackingPopupView): void {
 			untrack(() => cursor.release());
 			return;
 		}
-		if (!cursor.followsPage) {
+		// An unmounted popup's Positioner element is cleared a microtask late: the page isn't
+		// followed from the close on.
+		if (!cursor.followsPage || !popup.mounted) {
 			return;
 		}
 		if (untrack(() => openedWithoutPointer(popup))) {
