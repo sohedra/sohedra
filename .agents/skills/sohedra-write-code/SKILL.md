@@ -25,6 +25,7 @@ copy its shape, names, sections and order. Paths are under `packages/`.
 | A popup's store                                     | `primitives-core/src/components/popover/popover-store.svelte.ts`, on `foundation/popup/popup-store.svelte.ts`    |
 | A part's state a shared part holds                  | `primitives-core/src/foundation/popup/popup-trigger-store.svelte.ts`, built in `popover-trigger.svelte`          |
 | An item's store, with its press decisions           | `primitives-core/src/components/select/select-item-store.svelte.ts`, on `foundation/collection`                  |
+| A group with a roving tab stop, and its item        | `primitives-core/src/components/radio-group/`, `radio/`, on `foundation/composite` (`RovingFocus`)               |
 | A component's pure decisions                        | `primitives-core/src/components/popover/popover-rules.ts`                                                        |
 | A handle for detached triggers                      | `primitives-core/src/components/popover/popover-handle.ts`, on `foundation/popup/popup-handle.svelte.ts`         |
 | A core building block a store owns                  | `primitives-core/src/foundation/kernel/kernel-controllable.svelte.ts`                                            |

@@ -30,10 +30,11 @@ tools is in [CONTRIBUTING.md](../CONTRIBUTING.md).
 ## Where things stand
 
 Nothing is published yet. The binding and the polyfill are in. The primitives are moving in family
-by family: Switch (a checked control) and Popover (a popup) are done in core and on the web, and
-they are the twins every later component copies. Lynx's primitives move in once every component is
-in core and on the web, with the web as their reference. Then the native framework and the router,
-in that order (see the root `README.md`).
+by family: Switch (a checked control), Popover (a popup), the form base (Field, Fieldset, Form,
+Input), Select (a list popup) and the checked controls (Checkbox, CheckboxGroup, Radio, RadioGroup)
+are in core and on the web; Switch and Popover are the twins every later component copies. Lynx's
+primitives move in once every component is in core and on the web, with the web as their reference.
+Then the native framework and the router, in that order (see the root `README.md`).
 
 ## How we work
 
