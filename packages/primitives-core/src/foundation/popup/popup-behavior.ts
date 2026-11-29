@@ -48,6 +48,8 @@ export interface PopupBehavior {
 				readonly opensOnFocus?: true | undefined;
 				/** Whether a press on the trigger may close the popup; its store's dismissal says when. */
 				readonly closesOnPress?: true | undefined;
+				/** Whether a press on the trigger opens the popup: the focus manager tells such triggers apart. */
+				readonly opensOnPress?: true | undefined;
 		  }
 		| undefined;
 	/**
@@ -64,7 +66,7 @@ export const POPUP_BEHAVIOR = {
 		restoreFocus: "popup",
 		hover: { mouseOnly: true, delay: "rest" },
 		side: "bottom",
-		trigger: { recordsOpenMethod: true, focusGuards: true },
+		trigger: { recordsOpenMethod: true, focusGuards: true, opensOnPress: true },
 	},
 	tooltip: {
 		outsidePress: "sloppy",

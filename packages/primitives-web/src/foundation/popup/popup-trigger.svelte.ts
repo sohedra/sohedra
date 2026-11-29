@@ -194,7 +194,7 @@ export function usePopupTrigger<
 		fixed.kindProps,
 		dismiss.props,
 		openMethod?.props,
-		{ [CLICK_TRIGGER_IDENTIFIER]: "" },
+		behavior.trigger?.opensOnPress ? { [CLICK_TRIGGER_IDENTIFIER]: "" } : undefined,
 		attachmentProps(attachRef<HTMLElement>((trigger) => (element = trigger))),
 	]);
 
