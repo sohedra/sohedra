@@ -72,8 +72,8 @@
 		{state}
 		attrs={accordionStateMapping}
 		{...motion.props}
-		role="region"
 		aria-labelledby={item.triggerId}
+		role="region"
 		user={{ ...rest, style: motion.style }}
 	/>
 {/if}

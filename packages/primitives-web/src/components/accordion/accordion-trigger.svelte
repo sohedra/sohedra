@@ -40,8 +40,8 @@
 	const attachTriggerId: Attachment = () => item.registerTrigger(registeredId);
 	const registration = attachmentProps(attachTriggerId);
 	const own = $derived({
-		id: registeredId ?? item.defaultTriggerId,
 		...toggle.props,
+		id: registeredId ?? item.defaultTriggerId,
 		...registration,
 	});
 </script>
