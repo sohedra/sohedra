@@ -1,12 +1,19 @@
-<!-- An outgoing and an incoming Root on one handle, mounted by `phase` (a route transition). -->
+<!-- An outgoing and an incoming Root on one handle, mounted by `phase` (a route transition); `setPhase` moves it at once, in the caller's task. -->
 <script lang="ts">
+	import { flushSync } from "svelte";
+
 	import type { DialogHandle } from "#lib/components/dialog/dialog-types.js";
 	import { Dialog } from "#lib/components/dialog/index.js";
 
-	let {
-		handle,
-		phase,
-	}: { handle: DialogHandle; phase: "outgoing" | "overlap" | "incoming" | "single" } = $props();
+	type Phase = "outgoing" | "overlap" | "incoming" | "single";
+
+	let { handle, phase = $bindable() }: { handle: DialogHandle; phase: Phase } = $props();
+
+	/** Moves to `next` and applies it before returning. */
+	export function setPhase(next: Phase): void {
+		phase = next;
+		flushSync();
+	}
 </script>
 
 {#if phase === "single"}

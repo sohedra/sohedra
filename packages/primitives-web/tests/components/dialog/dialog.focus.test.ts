@@ -110,9 +110,12 @@ describe("Dialog.Root with an unrelated popover", () => {
 				await open({ first, dialogModal: true });
 				await vi.waitFor(() => expect(page.getByTestId("popover-popup").query()).not.toBe(null));
 				await vi.waitFor(() => expect(page.getByTestId("dialog-popup").query()).not.toBe(null));
-				await nextFrame();
 
 				const popoverPortal = page.getByTestId("popover-portal").element();
+				// The popup later in the markup takes focus once both initial focuses have landed.
+				await vi.waitFor(() => {
+					expect(popoverPortal.contains(document.activeElement)).toBe(first === "dialog");
+				});
 				const focusInPopover = popoverPortal.contains(document.activeElement);
 				expect(focusInPopover).toBe(first === "dialog");
 				expect(popoverPortal.getAttribute("aria-hidden")).toBe(focusInPopover ? null : "true");

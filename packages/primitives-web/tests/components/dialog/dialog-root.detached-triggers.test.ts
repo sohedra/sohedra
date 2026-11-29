@@ -274,10 +274,10 @@ describe("Dialog.Root", () => {
 					phase: "outgoing",
 				});
 				// The incoming root mounts while the outgoing one is still mounted (overlap)...
-				await screen.rerender({ phase: "overlap" });
+				screen.component.setPhase("overlap");
 				// ...then the outgoing root unmounts, completing a clean handoff, all before the deferred
 				// check runs.
-				await screen.rerender({ phase: "incoming" });
+				screen.component.setPhase("incoming");
 
 				await rest(20);
 
@@ -314,10 +314,10 @@ describe("Dialog.Root", () => {
 					phase: "outgoing",
 				});
 				// The incoming root mounts while the outgoing one is still mounted (overlap)...
-				await screen.rerender({ phase: "overlap" });
+				screen.component.setPhase("overlap");
 				// ...then the transition is canceled: the newer (incoming) root unmounts first while the
 				// older (outgoing) root stays mounted.
-				await screen.rerender({ phase: "outgoing" });
+				screen.component.setPhase("outgoing");
 
 				await rest(20);
 
