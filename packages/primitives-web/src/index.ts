@@ -31,6 +31,13 @@ export {
 	type CheckboxGroupState,
 } from "./components/checkbox-group/index.js";
 export {
+	DirectionProvider,
+	type DirectionProviderProps,
+	type DirectionValue,
+	type TextDirection,
+	useDirection,
+} from "./components/direction-provider/index.js";
+export {
 	Field,
 	type FieldControlChangeEventDetails,
 	type FieldControlChangeEventReason,
