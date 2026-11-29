@@ -11,7 +11,7 @@
 </script>
 
 <script lang="ts">
-	import { REASONS, sohedraId, Timeout } from "@sohedra/primitives-core/foundation/kernel";
+	import { REASONS, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { useTriggerRegistration } from "@sohedra/primitives-core/foundation/popup";
 	import { SelectTriggerStore } from "@sohedra/primitives-core/select";
 	import type { FocusEventHandler, MouseEventHandler, PointerEventHandler } from "svelte/elements";
@@ -82,7 +82,6 @@
 	// open of a mouse press, and the release listener of a press that opens.
 	let pressType: string | undefined;
 	let cancelPressFrame: (() => void) | null = null;
-	const mouseUpTimeout = new Timeout(webScheduler);
 	let removeMouseUp: (() => void) | null = null;
 
 	// A press that opened the popup and is released outside the trigger and the popup cancels it.
@@ -167,12 +166,10 @@
 			return;
 		}
 		const doc = ownerDocument(event.currentTarget);
-		// Firefox can fire the release on `mousedown`: listen from the next task.
-		mouseUpTimeout.start(0, () => {
-			removeMouseUp?.();
-			doc.addEventListener("mouseup", onDocumentMouseUp, { once: true });
-			removeMouseUp = () => doc.removeEventListener("mouseup", onDocumentMouseUp);
-		});
+		// Native and added now: a fast tap's release can come before any later listener would.
+		removeMouseUp?.();
+		doc.addEventListener("mouseup", onDocumentMouseUp, { once: true });
+		removeMouseUp = () => doc.removeEventListener("mouseup", onDocumentMouseUp);
 	};
 
 	// The trigger anchors the popup and is the element a form focuses for the select.
@@ -184,16 +181,9 @@
 		attachFocusTarget(select.selection.link),
 	);
 
-	// A closed popup cancels a pending release listener.
-	$effect(() => {
-		if (!select.open) {
-			mouseUpTimeout.clear();
-		}
-	});
-	// Pending frames, timers and listeners never outlive the trigger.
+	// Pending frames and listeners never outlive the trigger.
 	$effect(() => () => {
 		cancelPressFrame?.();
-		mouseUpTimeout.clear();
 		removeMouseUp?.();
 	});
 
