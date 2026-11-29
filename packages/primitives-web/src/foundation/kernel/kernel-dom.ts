@@ -57,12 +57,13 @@ export function getParentNode(node: Node): Node {
 	if (getNodeName(node) === "html") {
 		return node;
 	}
-	return (
+	const parent =
 		(node as Element).assignedSlot ||
 		node.parentNode ||
 		(isShadowRoot(node) && node.host) ||
-		(node.ownerDocument ?? document).documentElement
-	);
+		(node.ownerDocument ?? document).documentElement;
+	// A node directly in a shadow root goes on to the root's host, an element.
+	return isShadowRoot(parent) ? parent.host : parent;
 }
 
 /** Whether the element clips or scrolls its content. */
