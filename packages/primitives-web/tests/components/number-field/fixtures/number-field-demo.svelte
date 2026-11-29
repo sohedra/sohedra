@@ -1,7 +1,7 @@
 <!--
   The canonical NumberField from all its parts: a Root (every other prop forwarded) holding a Group
   with the Input, both steppers and a ScrubArea, one props object per part. The app holds `value`,
-  which the field writes back unless `valueFixed` (a parent that never takes the field's changes);
+  which the field writes back (`getValue()` reads it) unless `valueFixed` (a parent that never takes the field's changes);
   `external` adds a button (`externalLabel`) that sets the value from outside.
 -->
 <script lang="ts">
@@ -49,6 +49,11 @@
 		withDecrement?: boolean;
 		withScrubArea?: boolean;
 	} = $props();
+
+	/** The value the field wrote back, as the app holds it. */
+	export function getValue() {
+		return value;
+	}
 </script>
 
 {#snippet parts()}
