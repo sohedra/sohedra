@@ -99,6 +99,15 @@ describe("NumberField.ScrubArea", () => {
 		await expect.element(input).toHaveValue("-7");
 	});
 
+	it("steps the value without a ScrubAreaCursor", async () => {
+		const { scrubArea, input } = await setup({ withCursor: false });
+
+		pressOn(scrubArea);
+		moveBy(scrubArea, { movementX: 3 });
+
+		await expect.element(input).toHaveValue("3");
+	});
+
 	// The cursor doesn't render in WebKit, which has no pointer lock.
 	it.skipIf(isWebKit)(
 		"follows the visual viewport's scale and removes its listeners once the pointer lock ends",
