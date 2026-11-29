@@ -10,11 +10,15 @@ describe("the package entry", () => {
 		expect(Object.keys(library).sort()).toEqual([
 			"Avatar",
 			"AvatarImageDataAttributes",
+			"Button",
+			"ButtonDataAttributes",
+			"CSPProvider",
 			"Checkbox",
 			"CheckboxGroup",
 			"CheckboxGroupDataAttributes",
 			"CheckboxIndicatorDataAttributes",
 			"CheckboxRootDataAttributes",
+			"DirectionProvider",
 			"Field",
 			"FieldControlDataAttributes",
 			"FieldDescriptionDataAttributes",
@@ -85,6 +89,7 @@ describe("the package entry", () => {
 			"TooltipTriggerDataAttributes",
 			"TooltipViewportCssVariables",
 			"TooltipViewportDataAttributes",
+			"useDirection",
 		]);
 	});
 });
