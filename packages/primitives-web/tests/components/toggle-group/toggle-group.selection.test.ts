@@ -252,7 +252,7 @@ describe("ToggleGroup", () => {
 			expect(button2).toHaveAttribute("aria-pressed", "false");
 
 			await userEvent.keyboard("[Tab][ArrowRight]");
-			expect(button2).toHaveFocus();
+			await expect.element(button2).toHaveFocus();
 
 			await userEvent.click(button2);
 			expect(button1).toHaveAttribute("aria-pressed", "false");
@@ -277,7 +277,7 @@ describe("ToggleGroup", () => {
 			expect(button2).toHaveAttribute("aria-pressed", "true");
 
 			await userEvent.keyboard("[ArrowLeft]");
-			expect(button1).toHaveFocus();
+			await expect.element(button1).toHaveFocus();
 		});
 	});
 

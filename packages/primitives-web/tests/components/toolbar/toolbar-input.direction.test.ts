@@ -23,21 +23,21 @@ describe("Toolbar.Input caret direction", () => {
 
 		await userEvent.keyboard("[Tab]");
 		await userEvent.keyboard(`[${"ArrowLeft"}]`);
-		expect(input).toHaveFocus();
+		await expect.element(input).toHaveFocus();
 
 		input.setSelectionRange(0, 0);
 		await userEvent.keyboard(`[${"ArrowRight"}]`);
-		expect(input).toHaveFocus();
+		await expect.element(input).toHaveFocus();
 		expect(input.selectionStart).toBe(1);
 
 		input.setSelectionRange(4, 4);
 		await userEvent.keyboard(`[${"ArrowLeft"}]`);
-		expect(input).toHaveFocus();
+		await expect.element(input).toHaveFocus();
 		expect(input.selectionStart).toBe(3);
 
 		input.setSelectionRange(4, 4);
 		await userEvent.keyboard(`[${"ArrowRight"}]`);
-		expect(before).toHaveFocus();
+		await expect.element(before).toHaveFocus();
 	});
 
 	// Native caret movement in mixed-direction and plaintext text is the engine's own: WebKit moves
@@ -80,11 +80,11 @@ describe("Toolbar.Input caret direction", () => {
 
 		await userEvent.keyboard("[Tab]");
 		await userEvent.keyboard(`[${testCase.direction === "rtl" ? "ArrowLeft" : "ArrowRight"}]`);
-		expect(input).toHaveFocus();
+		await expect.element(input).toHaveFocus();
 
 		input.setSelectionRange(testCase.boundary, testCase.boundary);
 		await userEvent.keyboard(`{${"ArrowRight"}}`);
-		expect(input).toHaveFocus();
+		await expect.element(input).toHaveFocus();
 		expect(input.selectionStart).toBe(testCase.nextPosition);
 
 		input.setSelectionRange(testCase.boundary, testCase.boundary);

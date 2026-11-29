@@ -64,29 +64,29 @@ describe("Toolbar.Root", () => {
 				const input = page.getByRole("textbox").element();
 
 				await userEvent.keyboard("[Tab]");
-				expect(button1).toHaveFocus();
+				await expect.element(button1).toHaveFocus();
 
 				await userEvent.keyboard(`[${nextKey}]`);
-				expect(linkElement).toHaveFocus();
+				await expect.element(linkElement).toHaveFocus();
 
 				await userEvent.keyboard(`[${nextKey}]`);
-				expect(groupedButton1).toHaveFocus();
+				await expect.element(groupedButton1).toHaveFocus();
 
 				await userEvent.keyboard(`[${nextKey}]`);
-				expect(groupedButton2).toHaveFocus();
+				await expect.element(groupedButton2).toHaveFocus();
 
 				await userEvent.keyboard(`[${nextKey}]`);
-				expect(input).toHaveFocus();
+				await expect.element(input).toHaveFocus();
 
 				// loop to the beginning
 				await userEvent.keyboard(`[${nextKey}]`);
-				expect(button1).toHaveFocus();
+				await expect.element(button1).toHaveFocus();
 
 				await userEvent.keyboard(`[${prevKey}]`);
-				expect(input).toHaveFocus();
+				await expect.element(input).toHaveFocus();
 
 				await userEvent.keyboard(`[${prevKey}]`);
-				expect(groupedButton2).toHaveFocus();
+				await expect.element(groupedButton2).toHaveFocus();
 			},
 		);
 
@@ -102,16 +102,16 @@ describe("Toolbar.Root", () => {
 			const last = page.getByTestId("last").element();
 
 			await userEvent.keyboard("[Tab]");
-			expect(first).toHaveFocus();
+			await expect.element(first).toHaveFocus();
 
 			await userEvent.keyboard("[ArrowLeft]");
-			expect(first).toHaveFocus();
+			await expect.element(first).toHaveFocus();
 
 			await userEvent.keyboard("[ArrowRight]");
-			expect(last).toHaveFocus();
+			await expect.element(last).toHaveFocus();
 
 			await userEvent.keyboard("[ArrowRight]");
-			expect(last).toHaveFocus();
+			await expect.element(last).toHaveFocus();
 		});
 	});
 
@@ -180,7 +180,7 @@ describe("Toolbar.Root", () => {
 			const [button1, groupedButton1, groupedButton2] = buttons;
 
 			await userEvent.keyboard("[Tab]");
-			expect(button1).toHaveFocus();
+			await expect.element(button1).toHaveFocus();
 
 			await userEvent.keyboard("[ArrowRight]");
 			expectFocusedWhenDisabled(groupedButton1);
@@ -230,7 +230,7 @@ describe("Toolbar.Root", () => {
 			expect(groupedButton2).toHaveAttribute("disabled");
 
 			await userEvent.keyboard("[Tab]");
-			expect(button1).toHaveFocus();
+			await expect.element(button1).toHaveFocus();
 
 			await userEvent.keyboard("[ArrowRight]");
 			expectFocusedWhenDisabled(groupedButton1);
@@ -265,14 +265,14 @@ describe("Toolbar.Root", () => {
 			expect(button2).toHaveAttribute("tabindex", "0");
 
 			await userEvent.keyboard("[Tab]");
-			expect(button2).toHaveFocus();
+			await expect.element(button2).toHaveFocus();
 
 			await userEvent.keyboard("[ArrowRight]");
-			expect(button3).toHaveFocus();
+			await expect.element(button3).toHaveFocus();
 
 			// looping back skips the disabled first item
 			await userEvent.keyboard("[ArrowRight]");
-			expect(button2).toHaveFocus();
+			await expect.element(button2).toHaveFocus();
 		});
 
 		it("keeps an enabled item with focusableWhenDisabled={false} navigable", async () => {
@@ -288,13 +288,13 @@ describe("Toolbar.Root", () => {
 			expect(button2).not.toHaveAttribute("disabled");
 
 			await userEvent.keyboard("[Tab]");
-			expect(button1).toHaveFocus();
+			await expect.element(button1).toHaveFocus();
 
 			await userEvent.keyboard("[ArrowRight]");
-			expect(button2).toHaveFocus();
+			await expect.element(button2).toHaveFocus();
 
 			await userEvent.keyboard("[ArrowRight]");
-			expect(button3).toHaveFocus();
+			await expect.element(button3).toHaveFocus();
 		});
 
 		it("skips a disabled Toolbar.Input with focusableWhenDisabled={false}", async () => {
@@ -313,11 +313,11 @@ describe("Toolbar.Root", () => {
 			const input = page.getByRole("textbox").element();
 
 			await userEvent.keyboard("[Tab]");
-			expect(button1).toHaveFocus();
+			await expect.element(button1).toHaveFocus();
 
 			await userEvent.keyboard("[ArrowRight]");
-			expect(input).not.toHaveFocus();
-			expect(button2).toHaveFocus();
+			await expect.element(input).not.toHaveFocus();
+			await expect.element(button2).toHaveFocus();
 		});
 	});
 });

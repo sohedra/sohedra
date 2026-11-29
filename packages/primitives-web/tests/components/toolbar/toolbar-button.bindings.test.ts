@@ -140,7 +140,7 @@ describe("Toolbar.Button", () => {
 
 				const trigger = page.getByTestId("button").element();
 				await userEvent.keyboard("[Tab]");
-				expect(trigger).toHaveFocus();
+				await expect.element(trigger).toHaveFocus();
 
 				await userEvent.keyboard("[ArrowDown]");
 				expect(page.getByRole("listbox").query()).toBe(page.getByTestId("popup").element());
@@ -188,7 +188,7 @@ describe("Toolbar.Button", () => {
 				expect(trigger).toHaveAttribute("aria-disabled", "true");
 
 				await userEvent.keyboard("[Tab]");
-				expect(trigger).toHaveFocus();
+				await expect.element(trigger).toHaveFocus();
 
 				expect(onOpenChange).toHaveBeenCalledTimes(0);
 				expect(onValueChange).toHaveBeenCalledTimes(0);
@@ -229,7 +229,7 @@ describe("Toolbar.Button", () => {
 
 				const trigger = page.getByRole("button").element();
 				await userEvent.keyboard("[Tab]");
-				expect(trigger).toHaveFocus();
+				await expect.element(trigger).toHaveFocus();
 				expect(onOpenChange).toHaveBeenCalledTimes(0);
 
 				await userEvent.keyboard("[Enter]");
@@ -261,7 +261,7 @@ describe("Toolbar.Button", () => {
 				expect(trigger).toHaveAttribute("aria-disabled", "true");
 
 				await userEvent.keyboard("[Tab]");
-				expect(trigger).toHaveFocus();
+				await expect.element(trigger).toHaveFocus();
 				expect(onOpenChange).toHaveBeenCalledTimes(0);
 
 				await userEvent.keyboard("[Enter]");

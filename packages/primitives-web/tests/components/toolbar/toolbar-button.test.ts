@@ -27,7 +27,7 @@ describe("Toolbar.Button", () => {
 				const button = page.getByRole("button", { name: "Save" }).element();
 
 				await userEvent.keyboard("[Tab]");
-				expect(button).toHaveFocus();
+				await expect.element(button).toHaveFocus();
 
 				await userEvent.keyboard(`[${key}]`);
 

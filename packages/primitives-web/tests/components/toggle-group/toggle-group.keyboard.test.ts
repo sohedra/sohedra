@@ -83,44 +83,44 @@ describe("ToggleGroup", () => {
 				await userEvent.keyboard("[Tab]");
 
 				expect(button1).toHaveAttribute("tabindex", "0");
-				expect(button1).toHaveFocus();
+				await expect.element(button1).toHaveFocus();
 
 				await userEvent.keyboard(`[${nextKey}]`);
 
 				expect(button2).toHaveAttribute("tabindex", "0");
-				expect(button2).toHaveFocus();
+				await expect.element(button2).toHaveFocus();
 
 				await userEvent.keyboard(`[${nextKey}]`);
 
 				expect(button3).toHaveAttribute("tabindex", "0");
-				expect(button3).toHaveFocus();
+				await expect.element(button3).toHaveFocus();
 
 				// loop to the beginning
 				await userEvent.keyboard(`[${nextKey}]`);
 
 				expect(button1).toHaveAttribute("tabindex", "0");
-				expect(button1).toHaveFocus();
+				await expect.element(button1).toHaveFocus();
 
 				await userEvent.keyboard(`[${prevKey}]`);
 
 				expect(button3).toHaveAttribute("tabindex", "0");
-				expect(button3).toHaveFocus();
+				await expect.element(button3).toHaveFocus();
 
 				await userEvent.keyboard(`[${prevKey}]`);
 
 				expect(button2).toHaveAttribute("tabindex", "0");
-				expect(button2).toHaveFocus();
+				await expect.element(button2).toHaveFocus();
 
 				// keys from the other axis should not move focus
 				await userEvent.keyboard(`[${ignoredNextKey}]`);
 
 				expect(button2).toHaveAttribute("tabindex", "0");
-				expect(button2).toHaveFocus();
+				await expect.element(button2).toHaveFocus();
 
 				await userEvent.keyboard(`[${ignoredPrevKey}]`);
 
 				expect(button2).toHaveAttribute("tabindex", "0");
-				expect(button2).toHaveFocus();
+				await expect.element(button2).toHaveFocus();
 			},
 		);
 
@@ -130,21 +130,21 @@ describe("ToggleGroup", () => {
 			const [button1, button2, button3] = page.getByRole("button").elements();
 
 			await userEvent.keyboard("[Tab]");
-			expect(button1).toHaveFocus();
+			await expect.element(button1).toHaveFocus();
 
 			await userEvent.keyboard("[ArrowRight][ArrowRight]");
-			expect(button3).toHaveFocus();
+			await expect.element(button3).toHaveFocus();
 
 			await userEvent.keyboard("[Home]");
 			expect(button1).toHaveAttribute("tabindex", "0");
-			expect(button1).toHaveFocus();
+			await expect.element(button1).toHaveFocus();
 
 			await userEvent.keyboard("[ArrowRight]");
-			expect(button2).toHaveFocus();
+			await expect.element(button2).toHaveFocus();
 
 			await userEvent.keyboard("[Home]");
 			expect(button1).toHaveAttribute("tabindex", "0");
-			expect(button1).toHaveFocus();
+			await expect.element(button1).toHaveFocus();
 		});
 
 		it("End key moves focus to the last item", async () => {
@@ -153,18 +153,18 @@ describe("ToggleGroup", () => {
 			const [button1, button2, button3] = page.getByRole("button").elements();
 
 			await userEvent.keyboard("[Tab]");
-			expect(button1).toHaveFocus();
+			await expect.element(button1).toHaveFocus();
 
 			await userEvent.keyboard("[End]");
 			expect(button3).toHaveAttribute("tabindex", "0");
-			expect(button3).toHaveFocus();
+			await expect.element(button3).toHaveFocus();
 
 			await userEvent.keyboard("[ArrowLeft]");
-			expect(button2).toHaveFocus();
+			await expect.element(button2).toHaveFocus();
 
 			await userEvent.keyboard("[End]");
 			expect(button3).toHaveAttribute("tabindex", "0");
-			expect(button3).toHaveFocus();
+			await expect.element(button3).toHaveFocus();
 		});
 
 		it.each([{ key: "Enter" }, { key: "Space" }])(

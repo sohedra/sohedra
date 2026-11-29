@@ -1,5 +1,7 @@
 // ToggleStore outside a group: its defaults and binding, a press and its refusals, and a controlled
-// pressed prop; and a press refused by a disabled group.
+// pressed prop; in a group: a press refused by a disabled group, the warning without a value, and
+// its place in the group's roving tab stop.
+import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -7,8 +9,11 @@ import {
 	ToggleStore,
 	type ToggleStoreProps,
 } from "../../../src/components/toggle/index.js";
+import { RovingFocus } from "../../../src/foundation/composite/index.js";
 import { bound, type PlatformTypes } from "../../../src/foundation/kernel/index.js";
 import { changeDetails as details } from "../../kit/kit-details.js";
+import { root } from "../../kit/kit-effects.svelte.js";
+import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 
 /** Toggle's props as `$state`, the way the component exposes them, with the binding. */
 type Props = ToggleStoreProps<PlatformTypes> & { pressed: boolean | undefined };
@@ -97,5 +102,52 @@ describe("ToggleStore", () => {
 		expect(store.state.pressed).toBe(true);
 		props.pressed = false;
 		expect(store.state.pressed).toBe(false);
+	});
+
+	it("warns when it has no value in a group that was given values", () => {
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		const group = {
+			disabled: false,
+			isValueInitialized: true,
+			isPressed: () => false,
+			setGroupValue: () => true,
+		};
+		const { store } = setup({}, group);
+		root(() => store.connect());
+		flushSync();
+		expect(error).toHaveBeenCalledWith(expect.stringContaining("has no explicit `value` prop"));
+		error.mockRestore();
+	});
+
+	it("takes its place in its group's roving tab stop, and none outside a group", () => {
+		const roving = new RovingFocus(() => ({ rtl: false, disabled: false }), {
+			order: createFakePlatform().order,
+			modifierKeys: [],
+		});
+		const props = {
+			defaultPressed: undefined,
+			onPressedChange: undefined,
+			disabled: undefined,
+			value: "a",
+		};
+		const group = {
+			disabled: false,
+			isValueInitialized: true,
+			isPressed: () => false,
+			setGroupValue: () => true,
+		};
+		const pressed = bound(
+			() => undefined,
+			() => {},
+		);
+		const grouped = new ToggleStore(() => props, { pressed, group, roving, fallbackValue: "g" });
+		const alone = new ToggleStore(() => props, {
+			pressed,
+			group: null,
+			roving,
+			fallbackValue: "g",
+		});
+		expect(grouped.entry?.index).toBe(0);
+		expect(alone.entry).toBe(null);
 	});
 });

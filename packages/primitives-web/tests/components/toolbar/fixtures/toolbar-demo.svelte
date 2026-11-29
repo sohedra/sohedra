@@ -74,7 +74,8 @@
 		{#each items as spec, i (i)}{@render item(spec)}{/each}
 	</Toolbar.Root>
 	{#if after}
-		<button type="button" data-testid="after">after</button>
+		<!-- An explicit tab stop: WebKit leaves a plain button out of the Tab order. -->
+		<button type="button" data-testid="after" tabindex="0">after</button>
 	{/if}
 {/snippet}
 

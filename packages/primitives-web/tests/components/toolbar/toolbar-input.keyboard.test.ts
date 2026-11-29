@@ -40,10 +40,10 @@ describe("Toolbar.Input text entry while disabled", () => {
 		const input = page.getByRole("textbox").element();
 
 		await userEvent.keyboard("[Tab]");
-		expect(button).toHaveFocus();
+		await expect.element(button).toHaveFocus();
 
 		await userEvent.keyboard(`[${"ArrowRight"}]`);
-		expect(input).toHaveFocus();
+		await expect.element(input).toHaveFocus();
 
 		await userEvent.keyboard("abc");
 		expect(input).toHaveValue("");
@@ -57,7 +57,7 @@ describe("Toolbar.Input text entry while disabled", () => {
 		});
 		const input = page.getByTestId("input").element() as HTMLInputElement;
 		input.focus();
-		expect(input).toHaveFocus();
+		await expect.element(input).toHaveFocus();
 
 		const session = cdp();
 		await session.send("Input.dispatchKeyEvent", {

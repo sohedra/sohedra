@@ -20,14 +20,14 @@ describe("Toolbar.Input", () => {
 			const input = page.getByTestId("input").element();
 
 			await userEvent.keyboard("[Tab]");
-			expect(button).toHaveFocus();
+			await expect.element(button).toHaveFocus();
 
 			await userEvent.click(input, { force: true });
-			expect(button).toHaveFocus();
+			await expect.element(button).toHaveFocus();
 
 			await screen.rerender({ items: items(false) });
 			await userEvent.click(input, { force: true });
-			expect(input).toHaveFocus();
+			await expect.element(input).toHaveFocus();
 		});
 
 		it("prevents click default actions while disabled", async () => {
@@ -71,29 +71,29 @@ describe("Toolbar.Input", () => {
 
 				await userEvent.keyboard("[Tab]");
 				await userEvent.keyboard(`[${nextKey}]`);
-				expect(input).toHaveFocus();
+				await expect.element(input).toHaveFocus();
 
 				input.setSelectionRange(1, 3);
 				await userEvent.keyboard(`[${nextKey}]`);
-				expect(input).toHaveFocus();
+				await expect.element(input).toHaveFocus();
 
 				input.setSelectionRange(2, 2);
 				await userEvent.keyboard(`[ShiftLeft>][${nextKey}][/ShiftLeft]`);
-				expect(input).toHaveFocus();
+				await expect.element(input).toHaveFocus();
 
 				const nextBoundary =
 					direction === "rtl" || nextKey === "ArrowRight" ? input.value.length : 0;
 				input.setSelectionRange(nextBoundary, nextBoundary);
 				await userEvent.keyboard(`[${nextKey}]`);
-				expect(after).toHaveFocus();
+				await expect.element(after).toHaveFocus();
 
 				await userEvent.keyboard(`[${previousKey}]`);
-				expect(input).toHaveFocus();
+				await expect.element(input).toHaveFocus();
 				const previousBoundary =
 					direction === "rtl" || previousKey === "ArrowLeft" ? 0 : input.value.length;
 				input.setSelectionRange(previousBoundary, previousBoundary);
 				await userEvent.keyboard(`[${previousKey}]`);
-				expect(before).toHaveFocus();
+				await expect.element(before).toHaveFocus();
 			},
 		);
 
@@ -116,10 +116,10 @@ describe("Toolbar.Input", () => {
 			const [button1, button2] = page.getByRole("button").elements();
 
 			await userEvent.keyboard("[Tab]");
-			expect(button1).toHaveFocus();
+			await expect.element(button1).toHaveFocus();
 
 			await userEvent.keyboard(`[${nextKey}]`);
-			expect(input).toHaveFocus();
+			await expect.element(input).toHaveFocus();
 
 			// Firefox doesn't support document.getSelection() in inputs
 			expect(input.selectionStart).toBe(0);
@@ -128,15 +128,15 @@ describe("Toolbar.Input", () => {
 			await userEvent.keyboard(`[${"ArrowRight"}]`);
 			await userEvent.keyboard(`[${nextKey}]`);
 
-			expect(button2).toHaveFocus();
+			await expect.element(button2).toHaveFocus();
 
 			await userEvent.keyboard(`[${prevKey}]`);
-			expect(input).toHaveFocus();
+			await expect.element(input).toHaveFocus();
 
 			await userEvent.keyboard(`[${"ArrowLeft"}]`);
 			await userEvent.keyboard(`[${prevKey}]`);
 
-			expect(button1).toHaveFocus();
+			await expect.element(button1).toHaveFocus();
 		});
 	});
 
@@ -155,17 +155,17 @@ describe("Toolbar.Input", () => {
 			const after = page.getByTestId("after").element();
 
 			await userEvent.keyboard("[Tab]");
-			expect(button).toHaveFocus();
+			await expect.element(button).toHaveFocus();
 
 			await userEvent.keyboard(`[${"ArrowRight"}]`);
-			expect(input).toHaveFocus();
+			await expect.element(input).toHaveFocus();
 
 			// Tab must leave the toolbar instead of being trapped on the disabled input
 			await userEvent.keyboard("[Tab]");
-			expect(after).toHaveFocus();
+			await expect.element(after).toHaveFocus();
 
 			await userEvent.keyboard("[ShiftLeft>][Tab][/ShiftLeft]");
-			expect(input).toHaveFocus();
+			await expect.element(input).toHaveFocus();
 		});
 
 		it("does not block vertical roving focus when disabled", async () => {
@@ -183,20 +183,20 @@ describe("Toolbar.Input", () => {
 			const button2 = page.getByTestId("button2").element();
 
 			await userEvent.keyboard("[Tab]");
-			expect(button1).toHaveFocus();
+			await expect.element(button1).toHaveFocus();
 
 			await userEvent.keyboard(`[${"ArrowDown"}]`);
-			expect(input).toHaveFocus();
+			await expect.element(input).toHaveFocus();
 
 			// ArrowDown must move roving focus past the disabled input
 			await userEvent.keyboard(`[${"ArrowDown"}]`);
-			expect(button2).toHaveFocus();
+			await expect.element(button2).toHaveFocus();
 
 			await userEvent.keyboard(`[${"ArrowUp"}]`);
-			expect(input).toHaveFocus();
+			await expect.element(input).toHaveFocus();
 
 			await userEvent.keyboard(`[${"ArrowUp"}]`);
-			expect(button1).toHaveFocus();
+			await expect.element(button1).toHaveFocus();
 		});
 	});
 });
