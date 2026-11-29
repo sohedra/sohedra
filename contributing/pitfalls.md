@@ -19,6 +19,11 @@ one when something bites.
   `el.focus()`, `el.click()` or `dispatchEvent`, or removed a focused node (which fires `blur`), and
   its reads become that reaction's dependencies. Svelte's own handlers are protected; ours are not.
   `untrack` those reads.
+- **A props function reads every prop it returns.** A `$derived` that calls `props()` for one prop
+  depends on all of them, so one prop that a reader of the store derives from closes a cycle: the
+  field's name reads its control's link, which read the field's name through `formField`; a
+  checkbox's value falls back to that name. Give each prop its own derived, read a guard before the
+  value it guards (`group !== null && …`), and return a prop that would loop as a getter.
 - **A function is tracked where it runs, not where it is written.** A callback that one path calls
   from a promise and another calls synchronously inside an effect is tracked on the second path. A
   store built inside a `$derived`, an effect or an attachment runs its constructor tracked.
