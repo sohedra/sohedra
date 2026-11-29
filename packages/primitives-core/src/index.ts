@@ -1,6 +1,20 @@
 // The package entry: every component's store, rules, handle and types by name, one statement per
 // component. The shared building blocks are the `./foundation/<job>` entries'.
 export {
+	type AvatarFallbackState,
+	AvatarFallbackStore,
+	type AvatarFallbackStoreDeps,
+	type AvatarFallbackStoreProps,
+	type AvatarImageState,
+	AvatarImageStore,
+	type AvatarImageStoreDeps,
+	type AvatarImageStoreProps,
+	type AvatarImageView,
+	type AvatarRootState,
+	AvatarStore,
+	type ImageLoadingStatus,
+} from "./components/avatar/index.js";
+export {
 	type CheckboxIndicatorState,
 	checkboxIndicatorState,
 	type CheckboxRootChangeEventDetails,
