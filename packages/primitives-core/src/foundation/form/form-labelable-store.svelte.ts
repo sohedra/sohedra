@@ -18,7 +18,7 @@ export interface LabelableStoreDeps {
 		readonly description: string;
 		readonly error: string;
 	};
-	/** Whether it names a description and an error before their parts render (they follow the control). */
+	/** Whether it names a description and an error before their parts render, after the control. */
 	readonly expects?: { readonly description: () => boolean; readonly error: () => boolean };
 }
 
@@ -151,7 +151,7 @@ export class LabelableStore implements LabelableView {
 	};
 
 	// 5. Lifetime
-	/** Ends the reserved ids' assumptions after the first effects. Called once by the part that builds it. */
+	/** Ends the reserved ids' assumptions after the first effects. Called once by its builder. */
 	connect(): void {
 		this.#label.connect();
 		this.#description.connect();

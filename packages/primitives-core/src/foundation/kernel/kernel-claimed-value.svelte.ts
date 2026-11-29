@@ -41,7 +41,6 @@ export class ClaimedValue<T> implements ClaimSlot<T> {
 	#holder: object | null = null;
 	#current: T | undefined = $state.raw();
 	readonly #reserve: ClaimedValueReserve<T> | undefined;
-	// The part that took the reserved value, and what it assumes the slot names.
 	#reservation: { readonly assumed: T | undefined } | null = $state.raw(null);
 	#settled = $state(false);
 
