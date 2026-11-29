@@ -521,6 +521,26 @@ describe("Select.Root", () => {
 			expect(onValueChange).not.toHaveBeenCalled();
 		});
 
+		it.each([
+			{ name: "no defaultValue", defaultValue: undefined, submitted: "" },
+			{ name: "a defaultValue", defaultValue: "a", submitted: "a" },
+		])("submits the default as soon as the browser resets, with $name", async (row) => {
+			await render(SelectInForm, {
+				native: true,
+				control: { name: "letter", defaultValue: row.defaultValue },
+				items: ABC,
+			});
+			await userEvent.click(trigger());
+			await userEvent.click(page.getByRole("option", { name: "c" }));
+			await expect.element(trigger()).toHaveTextContent("c");
+			const form = page.getByTestId("form").element() as HTMLFormElement;
+
+			// Read before the store restores its default a task later, as a form library does.
+			form.reset();
+
+			expect(new FormData(form).get("letter")).toBe(row.submitted);
+		});
+
 		it("restores a multiple defaultValue", async () => {
 			const onValueChange = vi.fn();
 			const screen = await render(SelectInForm, {

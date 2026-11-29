@@ -25,6 +25,8 @@ export interface ListHiddenInputSelection {
 	readonly hasSelectedValue: boolean;
 	/** The single input's value. */
 	readonly serializedValue: string;
+	/** The single input's default, which the browser's own form reset restores. */
+	readonly serializedDefaultValue: string;
 	/** The values a multiple list submits, one input each. */
 	readonly serializedValues: readonly string[];
 	/** Counts the user's accepted changes: each one fires `input` and `change` on the input. */
@@ -119,14 +121,14 @@ export function useListHiddenInput(
 	const attachValue: Attachment<HTMLInputElement> = (input) => {
 		// Native validity sees a value the app set before the field's change watcher reads it.
 		$effect.pre(() => {
+			// Before the value: while the input is untouched, its value follows its default.
+			const defaultValue = selection.serializedDefaultValue;
+			if (input.defaultValue !== defaultValue) {
+				input.defaultValue = defaultValue;
+			}
 			const value = selection.serializedValue;
 			if (input.value !== value) {
 				input.value = value;
-			}
-			// The default follows the value, so the browser's own reset keeps it until the store
-			// restores the default value.
-			if (input.defaultValue !== value) {
-				input.defaultValue = value;
 			}
 		});
 		// A user's accepted change reaches the input as a native field's does.

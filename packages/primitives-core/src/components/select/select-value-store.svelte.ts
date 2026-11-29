@@ -179,6 +179,12 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 	readonly serializedValue: string = $derived.by(() =>
 		this.multiple ? "" : stringifyAsValue(this.current, this.itemToStringValue),
 	);
+	/** The hidden input's default, which a native form reset restores: the serialized `defaultValue`. */
+	readonly serializedDefaultValue: string = $derived.by(() =>
+		this.multiple
+			? ""
+			: stringifyAsValue(this.#props().defaultValue ?? null, this.itemToStringValue),
+	);
 	/** The serialized values a multiple select submits, one hidden input each. */
 	readonly serializedValues: readonly string[] = $derived.by(() => {
 		const value = this.current;

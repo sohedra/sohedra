@@ -209,6 +209,19 @@ describe("SelectValueStore", () => {
 			expect(multiple.store.formValue).toEqual(["a", "c"]);
 		});
 
+		it("serializes the default a native reset restores, not the current value", () => {
+			const { store, props } = setup({
+				defaultValue: { id: 7 },
+				itemToStringValue: (v) => `#${(v as { id: number }).id}`,
+			});
+			props.value = { id: 8 };
+			expect(store.serializedValue).toBe("#8");
+			expect(store.serializedDefaultValue).toBe("#7");
+
+			expect(setup().store.serializedDefaultValue).toBe("");
+			expect(setup({ multiple: true, defaultValue: ["a"] }).store.serializedDefaultValue).toBe("");
+		});
+
 		it("holds no value that serializes to an empty string, and holds a non-empty list", () => {
 			expect(setup({ defaultValue: "" }).store.hasSelectedValue).toBe(false);
 			expect(setup({ defaultValue: "a" }).store.hasSelectedValue).toBe(true);
