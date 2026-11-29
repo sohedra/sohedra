@@ -621,6 +621,14 @@ export function useFocusManager(
 				const doc = ownerDocument(focusElement);
 				const previouslyFocused = activeElement(doc);
 				const requestsAtOpen = focusRequestCount();
+				// Whether focus is inside the popup a microtask after the open (an element that focused
+				// itself on mount): the initial focus then lands even when it moves focus inside. Read
+				// before the wait below, which in Svelte's async mode lasts a frame: focus the app moves
+				// inside meanwhile is the app's, and stays.
+				let hadFocusInside = false;
+				webScheduler.microtask(() => {
+					hadFocusInside = contains(focusElement, activeElement(doc));
+				});
 				// Wait for Svelte's pending updates to land: the tabindex updates, and content behind a
 				// `<svelte:boundary>` whose `await` has already resolved (Svelte 5.59 renders it after the
 				// open's own microtasks). Content still loading is not waited for.
@@ -650,7 +658,6 @@ export function useFocusManager(
 							? getDefaultFocusElement()
 							: resolveTarget(resolved);
 					elementToFocus = elementToFocus || getDefaultFocusElement();
-					const hadFocusInside = contains(focusElement, activeElement(doc));
 					// A screen reader re-syncs focus right after a synthesized press: focus synchronously.
 					const openEvent = popup.openEvent;
 					const openedByVirtualPress =

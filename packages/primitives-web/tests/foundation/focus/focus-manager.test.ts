@@ -500,4 +500,27 @@ describe("FocusManager", () => {
 			await expect.element(popup).toHaveFocus();
 		});
 	});
+
+	// The initial focus is chosen a microtask after the open and lands on the next frame. Focus the
+	// app moves inside the popup in between stays where it is. Frames are held, so the open and the
+	// app's focus happen before any frame, as they do within one task.
+	describe("the initial focus", () => {
+		it("leaves focus the app moved inside the popup before the initial focus lands", async () => {
+			const screen = await render(FocusPopover, { controlled: true, withClose: true });
+			const frames = holdFrames();
+			// The app opens the popover and focuses its close button within one task.
+			(screen.getByTestId("controlled-open").element() as HTMLElement).click();
+			await settle();
+			const close = screen.getByTestId("popup-close");
+			(close.element() as HTMLElement).focus();
+
+			// Past the work the open scheduled: a task, then the frames it requested.
+			await nextTask();
+			frames.runAll();
+			await nextTask();
+			frames.runAll();
+
+			await expect.element(close).toHaveFocus();
+		});
+	});
 });
