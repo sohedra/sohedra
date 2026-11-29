@@ -621,13 +621,13 @@ export function useFocusManager(
 				const doc = ownerDocument(focusElement);
 				const previouslyFocused = activeElement(doc);
 				const requestsAtOpen = focusRequestCount();
-				// Whether focus is inside the popup a microtask after the open (an element that focused
-				// itself on mount): the initial focus then lands even when it moves focus inside. Read
-				// before the wait below, which in Svelte's async mode lasts a frame: focus the app moves
-				// inside meanwhile is the app's, and stays.
-				let hadFocusInside = false;
+				// Whether focus is inside the popup a microtask after the open: an element focused itself on
+				// mount (Svelte applies `autofocus` in a microtask), and keeps focus. Read before the wait
+				// below, which in Svelte's async mode lasts a frame: focus the app moves inside meanwhile is
+				// the app's, and stays too.
+				let focusedInsideAtOpen = false;
 				webScheduler.microtask(() => {
-					hadFocusInside = contains(focusElement, activeElement(doc));
+					focusedInsideAtOpen = contains(focusElement, activeElement(doc));
 				});
 				// Wait for Svelte's pending updates to land: the tabindex updates, and content behind a
 				// `<svelte:boundary>` whose `await` has already resolved (Svelte 5.59 renders it after the
@@ -640,7 +640,7 @@ export function useFocusManager(
 					if (resolved === undefined || resolved === false) {
 						return;
 					}
-					if (contains(focusElement, previouslyFocused)) {
+					if (focusedInsideAtOpen || contains(focusElement, previouslyFocused)) {
 						return;
 					}
 					// A focus requested since the open (a list's highlighted item) came after this one:
@@ -682,9 +682,6 @@ export function useFocusManager(
 										focusInitial(fallback, true);
 									}
 									return false;
-								}
-								if (hadFocusInside) {
-									return true;
 								}
 								const focused = activeElement(doc);
 								return !(focused !== target && contains(focusElement, focused));
