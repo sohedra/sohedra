@@ -104,6 +104,7 @@ export function usePopupElement(
 					() => ({
 						disabled: store.focusManagerDisabled,
 						modal: store.focusManagerModal,
+						closeOnFocusOut: store.closeOnFocusOut,
 						initialFocus: store.resolveInitialFocus(options().initialFocus) as FocusTarget,
 						returnFocus: options().finalFocus,
 						restoreFocus: behavior.restoreFocus,

@@ -127,6 +127,7 @@ export function useFocusManager(
 	// `options()`: a teardown's read of derived state can be stale.
 	const disabled = $derived(options().disabled);
 	const modal = $derived(options().modal ?? true);
+	const closeOnFocusOut = $derived(options().closeOnFocusOut ?? true);
 	const restoreFocus = $derived(options().restoreFocus ?? false);
 	const returnFocusOption = $derived(options().returnFocus);
 	const popupFocusElement = $derived(
@@ -212,7 +213,9 @@ export function useFocusManager(
 		if (modal) {
 			enqueueFocus(tabbableContent()[0], { sync: true });
 		} else if (portal?.portalNode) {
-			preventReturnFocus = true;
+			if (closeOnFocusOut) {
+				preventReturnFocus = true;
+			}
 			if (isOutsideEvent(event, portal.portalNode)) {
 				getPreviousTabbable(popup.anchorElement)?.focus();
 			} else {
@@ -406,7 +409,7 @@ export function useFocusManager(
 		// Closes on focus out, and keeps focus inside the popup when its focused element
 		// disappears.
 		$effect(() => {
-			if (disabled) {
+			if (disabled || !closeOnFocusOut) {
 				return;
 			}
 			const positioner = popup.positionerElement as HTMLElement | null;
@@ -873,6 +876,7 @@ export function useFocusManager(
 			}
 			portal.setFocusManagerState({
 				modal,
+				closeOnFocusOut,
 				open: popup.open,
 				anchorElement: popup.anchorElement,
 				onOpenChange: setOpen,

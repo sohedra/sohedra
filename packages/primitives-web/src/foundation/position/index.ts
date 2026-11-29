@@ -7,6 +7,7 @@ export {
 	useCursorTracking,
 	useCursorTrackingTrigger,
 } from "./position-cursor-tracking.svelte.js";
+export { usePageScrollLock } from "./position-page-scroll-lock.svelte.js";
 export { selfPlacedPositionerStyle } from "./position-positioner-style.js";
 export { usePositioner } from "./position-positioner.svelte.js";
 export { default as AnchoredViewport } from "./position-anchored-viewport.svelte";

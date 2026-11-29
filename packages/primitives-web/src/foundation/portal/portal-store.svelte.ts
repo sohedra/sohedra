@@ -5,6 +5,8 @@
 /** What a focus manager inside a portal tells the portal, which renders guards for it. */
 export interface PortalFocusManagerView {
 	readonly modal: boolean;
+	/** Whether focus leaving the popup through the portal's last guard closes it. */
+	readonly closeOnFocusOut: boolean;
 	readonly open: boolean;
 	readonly anchorElement: Element | null;
 	readonly onOpenChange: (open: boolean, event: FocusEvent) => void;

@@ -8,7 +8,7 @@ export {
 	pressedPopupTriggerStateMapping,
 } from "./popup-attributes.js";
 export { default as PopupBackdrop } from "./popup-backdrop.svelte";
-export { PopupNodeContext, PopupTreeContext } from "./popup-context.js";
+export { PopupDialogContext, PopupNodeContext, PopupTreeContext } from "./popup-context.js";
 export { usePopupElement } from "./popup-element.svelte.js";
 export { PopupLayoutContext, PopupLayoutStore } from "./popup-layout.svelte.js";
 export { usePopupRoot, usePopupRootDeps } from "./popup-root.js";

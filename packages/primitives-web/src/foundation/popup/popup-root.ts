@@ -8,9 +8,9 @@ import {
 	type PopupView,
 } from "@sohedra/primitives-core/foundation/popup";
 
-import { useDismissRoot } from "../dismiss/index.js";
+import { type DismissRootFixed, useDismissRoot } from "../dismiss/index.js";
 import { fallbackEvent, webPlatform, type WebTypes } from "../kernel/index.js";
-import { DialogRootContext, PopupNodeContext, PopupTreeContext } from "./popup-context.js";
+import { PopupDialogContext, PopupNodeContext, PopupTreeContext } from "./popup-context.js";
 import { usePopupUnmount } from "./popup-unmount.svelte.js";
 
 /** What `usePopupRootDeps` gives a popup store: every dep but the `open` binding. */
@@ -38,7 +38,7 @@ export function usePopupRootDeps(
 	return {
 		defaultPopupId,
 		tree,
-		nested: isNestedInPopup(PopupNodeContext.getOr(null), DialogRootContext.getOr(null)),
+		nested: isNestedInPopup(PopupNodeContext.getOr(null), PopupDialogContext.getOr(null)),
 		platform: webPlatform,
 		imperativeEvent: fallbackEvent,
 	};
@@ -47,11 +47,12 @@ export function usePopupRootDeps(
 /**
  * A popup Root's work around its store: unmounts a closed popup after its exit animations unless
  * `preventUnmountOnClose()` was called, and listens for Escape and outside presses while open.
- * Call once while the Root initialises, after it built and connected its store.
+ * `fixed.dismissible` is the kind's own test of an outside press (see `useDismissRoot`). Call once
+ * while the Root initialises, after it built and connected its store.
  */
-export function usePopupRoot(store: PopupView<WebTypes>): void {
+export function usePopupRoot(store: PopupView<WebTypes>, fixed: DismissRootFixed = {}): void {
 	usePopupUnmount(store);
 
 	// Escape and outside presses, through the document listeners of the store's dismissal.
-	useDismissRoot(store);
+	useDismissRoot(store, fixed);
 }

@@ -41,6 +41,11 @@ export interface FocusManagerOptions {
 	 * @default false
 	 */
 	readonly restoreFocus?: boolean | "popup" | undefined;
+	/**
+	 * Whether focus leaving the popup closes it (a non-modal popup's).
+	 * @default true
+	 */
+	readonly closeOnFocusOut?: boolean | undefined;
 	/** The kind of input that opened the popup. Only an explicit `null` is a programmatic open. */
 	readonly openInteractionType?: InteractionType | null | undefined;
 }

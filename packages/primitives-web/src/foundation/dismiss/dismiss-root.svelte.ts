@@ -45,12 +45,23 @@ function touchPoint(event: TouchEvent): Point | null {
 	return touch ? { x: touch.clientX, y: touch.clientY } : null;
 }
 
+/** What a popup Root's dismissal is given once. */
+export interface DismissRootFixed {
+	/**
+	 * The kind's own test of an outside press that would dismiss: whether it does, by where and
+	 * how it landed (a dialog's: the main button, on its own backdrop when it has one). Asked while
+	 * the event is dispatched. Absent, every such press dismisses.
+	 */
+	readonly dismissible?: ((event: MouseEvent | PointerEvent | TouchEvent) => boolean) | undefined;
+}
+
 /**
  * The Root's side of dismissal: while the popup is open, the document listeners that see Escape
  * and every press, and tell the popup's dismissal where each landed. It installs them when
  * called (once, while the Root initialises).
  */
-export function useDismissRoot(popup: PopupView<WebTypes>): void {
+export function useDismissRoot(popup: PopupView<WebTypes>, fixed: DismissRootFixed = {}): void {
+	const dismissible = fixed.dismissible;
 	const dismiss = popup.dismiss;
 	// Compared by value: the listeners are set up again only when the answer changes, not whenever
 	// something the popup's kind reads for it does.
@@ -72,6 +83,9 @@ export function useDismissRoot(popup: PopupView<WebTypes>): void {
 			},
 			get spared() {
 				return isSparedPressTarget(popup, event);
+			},
+			get dismissible() {
+				return dismissible?.(event);
 			},
 		};
 	}
@@ -106,6 +120,9 @@ export function useDismissRoot(popup: PopupView<WebTypes>): void {
 			canceled: event.type === "pointercancel",
 			get endedInTree() {
 				return isEventWithinPopupTree(popup, event);
+			},
+			get dismissible() {
+				return dismissible?.(event);
 			},
 		});
 	}

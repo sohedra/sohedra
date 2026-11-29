@@ -5,7 +5,7 @@
   element, with the outside focus guards around it while a non-modal popup inside is open.
 -->
 <script lang="ts" generics="State extends object">
-	import { untrack } from "svelte";
+	import { type Snippet, untrack } from "svelte";
 
 	import { Part, type PartUserProps, type Props as ElementProps } from "../kernel/index.js";
 	import { ownerVisuallyHidden, useFocusPortal } from "./portal-focus.svelte.js";
@@ -30,6 +30,11 @@
 		 * is nested in. It holds an attachment.
 		 */
 		inside: ElementProps;
+		/**
+		 * What the portal element renders before the user's children (a modal dialog's internal
+		 * backdrop, which blocks the page).
+		 */
+		before?: Snippet | undefined;
 		ref?: HTMLDivElement | null | undefined;
 		user: PartUserProps<State>;
 	}
@@ -42,6 +47,7 @@
 		managesFocus = true,
 		id,
 		inside,
+		before,
 		ref = $bindable(null),
 		user,
 	}: Props = $props();
@@ -51,6 +57,11 @@
 	const focusPortal = untrack(() => managesFocus) ? useFocusPortal(() => ({ container })) : null;
 	const portal = focusPortal ?? usePortalMove(() => ({ container }));
 </script>
+
+{#snippet body({ state: portalState }: { state: State })}
+	{@render before?.()}
+	{@render user.children?.({ state: portalState })}
+{/snippet}
 
 <!--
   The portal element must stay the only node of its block, because the portal moves that node
@@ -64,7 +75,16 @@
 		></span>{/if}
 	{#if portal.container}
 		{#key portal.container}
-			<Part tag="div" bind:ref {state} {id} {...portal.props} {...inside} {user} />
+			<Part
+				tag="div"
+				bind:ref
+				{state}
+				{id}
+				{...portal.props}
+				{...inside}
+				{user}
+				body={before ? body : undefined}
+			/>
 		{/key}
 	{/if}
 	{#if focusPortal?.guarded}<span {...focusPortal.guardAfter}></span>{/if}

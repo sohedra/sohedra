@@ -127,7 +127,9 @@ export function useFocusPortal(options: () => PortalOptions): FocusPortal {
 					} else {
 						const state = portal.focusManagerState;
 						getNextTabbable(state?.anchorElement ?? null)?.focus();
-						state?.onOpenChange(false, event);
+						if (state?.closeOnFocusOut) {
+							state.onOpenChange(false, event);
+						}
 					}
 				},
 				{ [FOCUS_GUARD_TYPE_ATTRIBUTE]: "outside" },
