@@ -32,6 +32,7 @@ copy its shape, names, sections and order. Paths are under `packages/`.
 | A checked control's parts                           | `primitives-web/src/components/switch/`, on `useCheckedControl` (`foundation/form/form-checked-control.ts`)      |
 | A popup's parts                                     | `primitives-web/src/components/popover/`, on the jobs `popup`, `position`, `portal`, `dismiss`, `focus`, `hover` |
 | A list popup's parts                                | `primitives-web/src/components/select/`, on the jobs `list`, `collection`, `popup`, `position`, `portal`         |
+| A popup that opens on hover and focus, takes none   | `primitives-web/src/components/tooltip/`, on `popup`, `hover`, `focus` (`useFocusOpen`), `position` (cursor)     |
 | A part that only reads a context and renders        | `primitives-web/src/components/switch/switch-thumb.svelte`                                                       |
 | A Title, Label or Description another element names | `primitives-web/src/components/popover/popover-title.svelte`, on `useClaimedId`                                  |
 | A control that holds a value in a Field             | `primitives-web/src/components/field/field-control.svelte`, on `useFieldValueControl`                            |

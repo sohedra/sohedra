@@ -34,7 +34,7 @@ most containers are this.
 | Popup root      | Joins the tree of nested popups or starts one, unmounts after the exit animations, hears Escape and outside presses; the store attaches itself to a handle in `connect()` | `usePopupRootDeps(defaultPopupId)` spread into the store's `deps`, then `usePopupRoot(store)`. The Root exports `close()` and `unmount()`, one line each                              | Exists: web `popup/popup-root.ts`                |
 | Popup trigger   | Finds the trigger's popup (its handle's store, else its root's), registers the element, forwards its data while it owns the popup, wires the interactions its kind has    | `usePopupTrigger(root, () => ({ handle, id, disabled, data, hover }), { part })`; its state from `new PopupTriggerStore(() => ({ popup, id, disabled }))`; the press stays one intent | Exists: web `popup/popup-trigger.svelte.ts`      |
 | Popup element   | Hands the element to the store, reports a finished opening after the enter animations, hears Escape and presses inside, keeps a hovered popup open, manages focus         | `usePopupElement(store, () => options)`; the part passes what only it knows (`initialFocus`, `finalFocus`)                                                                            | Exists: web `popup/popup-element.svelte.ts`      |
-| Portal          | Renders the popup's subtree in another container, with or without focus managed across the move                                                                           | The shared part `PopupPortal`, on `useFocusPortal`; its state from `PopupPortalStore`                                                                                                 | Exists: web `portal/portal-popup.svelte`         |
+| Portal          | Renders the popup's subtree in another container, with or without focus managed across the move                                                                           | The shared part `PopupPortal`, on `useFocusPortal` (`managesFocus={false}`: `usePortalMove`); its state from `PopupPortalStore`                                                       | Exists: web `portal/portal-popup.svelte`         |
 | Positioner      | Places the popup against its anchor and publishes the position; the popup's node in the tree, a modal's scroll lock, the move to another trigger                          | The shared part `AnchoredPositioner`, on `usePositioner` and core's `PositionerStore`                                                                                                 | Exists: web `position/`, core `position/`        |
 | Arrow, Viewport | The arrow placed by its Positioner; the viewport that shows outgoing and incoming content                                                                                 | The shared parts `AnchoredArrow` and `AnchoredViewport`; each wrapper hands over its state (`positioner.arrowState`)                                                                  | Exists: web `position/`                          |
 | Backdrop        | The element behind a popup                                                                                                                                                | The shared part `PopupBackdrop`; what differs (a pass-through style while opened by hover) by name                                                                                    | Exists: web `popup/popup-backdrop.svelte`        |
@@ -45,12 +45,15 @@ most containers are this.
   method, focus guards) is a fixed answer per kind of popup, read from the behavior table
   (`popup/popup-behavior.ts` in core), not a list of `use…` calls in each part. A popup's inner
   wirings take the one `PopupView`.
-- **Members:** Popover and Select now; Tooltip, PreviewCard, Menu, Combobox (and Autocomplete),
+- **Members:** Popover, Select, Tooltip and PreviewCard now; Menu, Combobox (and Autocomplete),
   Dialog (and AlertDialog, Drawer) and NavigationMenu as they move in.
-- **Differs, by name:** PreviewCard joins a tree only inside another card; NavigationMenu joins only
-  when nested and holds its dismissal in its List; Menu, Combobox and Dialog pass their own outside
-  press test. A Positioner's default anchor, side and collision rules, its `inert` rule and its
-  extra state fields.
+- **Differs, by name:** Tooltip joins no popup tree (`tree: "none"`) and PreviewCard joins one only
+  inside another card (`"own"` otherwise); Tooltip and PreviewCard take no focus, so their Portals
+  only move their element; each component's store gives the state its Positioner and Viewport
+  render, which it hands to `AnchoredPositioner` and `AnchoredViewport` (`state`); NavigationMenu
+  joins only when nested and holds its dismissal in its List; Menu, Combobox and Dialog pass their
+  own outside press test. A Positioner's default anchor, side and collision rules, its `inert` rule
+  and its extra state fields.
 
 ## Ids, buttons and controls
 
