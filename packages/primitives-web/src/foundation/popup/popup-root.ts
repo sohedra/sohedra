@@ -18,12 +18,23 @@ export type PopupRootDeps = Omit<PopupStoreDeps<WebTypes>, "open">;
 
 /**
  * What every popup store is given from around its Root: its id, the popup tree, the platform and
- * the event of a handle's change. A Root nested in a popup joins its tree; the outermost creates
- * one. Call once while the Root initialises: it reads and sets the tree's context.
+ * the event of a handle's change. With `tree: "join"` (the default) a Root nested in a popup joins
+ * its tree and the outermost creates one; `"own"` always creates one; `"none"` gives the popup no
+ * tree (a tooltip), so popups nested in it join the enclosing one. Call once while the Root
+ * initialises: it reads and sets the tree's context.
  */
-export function usePopupRootDeps(defaultPopupId: string): PopupRootDeps {
-	const tree = PopupTreeContext.getOr(null) ?? new PopupTree<WebTypes>();
-	PopupTreeContext.set(tree);
+export function usePopupRootDeps(
+	defaultPopupId: string,
+	fixed: { readonly tree?: "join" | "own" | "none" | undefined } = {},
+): PopupRootDeps {
+	const enclosing = PopupTreeContext.getOr(null);
+	let tree: PopupTree<WebTypes> | null = null;
+	if (fixed.tree !== "none") {
+		tree = fixed.tree === "own" || enclosing === null ? new PopupTree<WebTypes>() : enclosing;
+	}
+	if (tree) {
+		PopupTreeContext.set(tree);
+	}
 	return {
 		defaultPopupId,
 		tree,

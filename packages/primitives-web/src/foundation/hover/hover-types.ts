@@ -7,7 +7,7 @@ import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import type { Props, WebTypes } from "../kernel/index.js";
 
 /** A trigger's hover options, as a plain object the part builds from its props and store. */
-export interface HoverTriggerOptions extends HoverTriggerStoreProps {
+export interface HoverTriggerOptions extends HoverTriggerStoreProps<WebTypes> {
 	/** The popup the trigger reads now: a handle's store changes when a Root attaches. */
 	readonly popup: PopupView<WebTypes>;
 	/** Whether this trigger is the popup's active one. */

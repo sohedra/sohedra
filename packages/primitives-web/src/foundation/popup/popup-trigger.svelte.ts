@@ -17,7 +17,12 @@ import { untrack } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 
 import { useDismissTrigger } from "../dismiss/index.js";
-import { CLICK_TRIGGER_IDENTIFIER, useOpenMethod, useTriggerFocusGuards } from "../focus/index.js";
+import {
+	CLICK_TRIGGER_IDENTIFIER,
+	useFocusOpen,
+	useOpenMethod,
+	useTriggerFocusGuards,
+} from "../focus/index.js";
 import { useHoverTrigger } from "../hover/index.js";
 import {
 	attachmentProps,
@@ -48,8 +53,27 @@ export interface PopupTriggerOptions<Data> {
 				readonly openOnHover: boolean;
 				readonly delay: number;
 				readonly closeDelay: number;
+				/**
+				 * Whether the safe polygon keeps the popup open while the pointer travels to it.
+				 * @default true
+				 */
+				readonly safePolygon?: boolean | undefined;
+				/** Asked before each hover open; `false` vetoes it (a pointer over a nested trigger). */
+				readonly shouldOpen?: (() => boolean) | undefined;
+				/** What a hover open from the trigger passes with its change (a hovered line). */
+				readonly openSource?:
+					| ((event: MouseEvent, trigger: Element) => object | undefined)
+					| undefined;
 		  }
 		| undefined;
+	/** How long keyboard focus waits to open the popup, for a kind whose row opens on focus. */
+	readonly focusDelay?: number | undefined;
+	/**
+	 * Whether the Root's dismissal reaches the trigger now (a tooltip's: while its trigger owns it
+	 * and its interactions run).
+	 * @default true
+	 */
+	readonly dismissEnabled?: boolean | undefined;
 }
 
 /** What `usePopupTrigger` returns. */
@@ -72,7 +96,8 @@ export interface PopupTrigger<Store> {
 /**
  * A popup trigger's work: finds its popup (its handle's store while it has a handle, else `root`),
  * registers its element, forwards its data while it owns the popup and wires its kind's hover,
- * open method, focus guards and Escape. `fixed.part` names the part in the error without either.
+ * opening on focus, open method, focus guards, Escape and press. `fixed.part` names the part in
+ * the error without either.
  */
 export function usePopupTrigger<
 	Store extends PopupView<WebTypes>,
@@ -80,7 +105,14 @@ export function usePopupTrigger<
 >(
 	root: Store | null,
 	options: () => PopupTriggerOptions<Data>,
-	fixed: { readonly part: string },
+	fixed: {
+		readonly part: string;
+		/**
+		 * The handlers of the kind's own trigger wiring (a tooltip's cursor tracking), merged among
+		 * the shared ones: they run after the dismissal's and before focus and hover.
+		 */
+		readonly kindProps?: Props | undefined;
+	},
 ): PopupTrigger<Store> {
 	// The handle the part starts with: a trigger needs a Root or a handle.
 	if (!root && !options().handle) {
@@ -98,8 +130,11 @@ export function usePopupTrigger<
 	// The trigger element, for the hover behaviour, the registration and the focus guards.
 	let element: HTMLElement | null = $state.raw(null);
 
-	// Escape while the trigger has focus closes the popup.
-	const dismiss = useDismissTrigger(() => ({ popup }));
+	// Escape while the trigger has focus closes the popup, and a press on it for a kind whose row
+	// says so.
+	const dismiss = useDismissTrigger(() => ({ popup, enabled: options().dismissEnabled }), {
+		press: behavior.trigger?.closesOnPress === true,
+	});
 	// How the popup is being opened, which the Popup's initial focus reads.
 	const openMethod = behavior.trigger?.recordsOpenMethod
 		? useOpenMethod(() => ({ popup }))
@@ -120,12 +155,23 @@ export function usePopupTrigger<
 				popup,
 				enabled: hoverEnabled,
 				...getHoverTiming(hoverRow, own?.delay ?? 0, own?.closeDelay ?? 0),
-				safePolygon: true,
+				safePolygon: own?.safePolygon ?? true,
+				shouldOpen: own?.shouldOpen,
+				openSource: own?.openSource,
 				isActiveTrigger: popup.activeTrigger.isActive(id),
 				triggerElement: element,
 			};
 		}).props;
 	}
+
+	// Keyboard focus on the trigger opens the popup, for a kind whose row says so.
+	const focus = behavior.trigger?.opensOnFocus
+		? useFocusOpen(() => ({
+				popup,
+				enabled: !options().disabled,
+				delay: options().focusDelay,
+			}))
+		: undefined;
 
 	// What the trigger forwards to the popup while it owns it: the same object while its fields
 	// are equal, so the registration forwards again only when one changes.
@@ -144,6 +190,8 @@ export function usePopupTrigger<
 
 	const props = mergePropsN([
 		hover,
+		focus?.props,
+		fixed.kindProps,
 		dismiss.props,
 		openMethod?.props,
 		{ [CLICK_TRIGGER_IDENTIFIER]: "" },

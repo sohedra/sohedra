@@ -18,9 +18,10 @@ import {
 	ownerDocument,
 	type WebTypes,
 } from "../kernel/index.js";
+import { HoverTriggerDataAttributes } from "./hover-attributes.js";
 import type { HoverTrigger, HoverTriggerOptions } from "./hover-types.js";
 
-/** Whether `target` is in a registered trigger. */
+/** Whether `target` is in a registered trigger that isn't disabled. */
 export function isInsideEnabledTrigger(
 	target: EventTarget | null,
 	triggers: PopupView<WebTypes>["triggers"],
@@ -29,11 +30,11 @@ export function isInsideEnabledTrigger(
 		return false;
 	}
 	if (triggers.hasElement(target)) {
-		return true;
+		return !target.hasAttribute(HoverTriggerDataAttributes.triggerDisabled);
 	}
 	for (const [, trigger] of triggers.entries()) {
 		if (contains(trigger, target)) {
-			return true;
+			return !trigger.hasAttribute(HoverTriggerDataAttributes.triggerDisabled);
 		}
 	}
 	return false;
