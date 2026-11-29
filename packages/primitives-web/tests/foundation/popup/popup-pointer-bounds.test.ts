@@ -1,7 +1,7 @@
-// isMouseWithinBounds, which Select and Combobox triggers use to tell a press released on the
-// trigger from a drag off it: an element's bounds take in its pseudo-elements, plus a 5px drift.
-// The element below is 20×10 at (100, 50) with a 40×30 `::before`, so its bounds are left 90,
-// right 130, top 40, bottom 70; a mouseup is within them up to 5px past and outside 6px past.
+// isMouseWithinBounds: an element's bounds take in its pseudo-elements, plus a 5px drift. The
+// element is 20×10 at (100, 50) with a 40×30 `::before`: bounds left 90, right 130, top 40,
+// bottom 70; a mouseup is within them up to 5px past and outside 6px past.
+
 import { describe, expect, it } from "vitest";
 
 import { isMouseWithinBounds } from "#lib/foundation/popup/popup-pointer-bounds.js";
