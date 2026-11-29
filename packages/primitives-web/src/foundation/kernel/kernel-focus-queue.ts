@@ -1,4 +1,5 @@
-// Focus on the next frame, one pending focus per page: a newer request cancels the older.
+// Focus on the next frame, one pending focus per element: a newer request for the same element
+// cancels the older, and requests for other elements stay.
 
 import { webScheduler } from "./kernel-platform.js";
 import type { FocusableElement } from "./kernel-tabbable.js";
@@ -12,7 +13,8 @@ interface EnqueueFocusOptions {
 	shouldFocus?: (() => boolean) | undefined;
 }
 
-let pending: (() => void) | undefined;
+// The pending request of each element.
+const pending = new WeakMap<FocusableElement, () => void>();
 
 // A frame of its own, outside the scheduler's shared one: a queued focus waits for no other
 // frame work.
@@ -24,14 +26,16 @@ function requestOwnFrame(callback: () => void): () => void {
 	return () => globalThis.cancelAnimationFrame(handle);
 }
 
-/** Focuses `element` on the next frame (one pending focus at a time), or now with `sync`. */
+/** Focuses `element` on the next frame (one pending focus per element), or now with `sync`. */
 export function enqueueFocus(
 	element: FocusableElement | null | undefined,
 	options: EnqueueFocusOptions = {},
 ): () => void {
 	const { preventScroll = false, sync = false, shouldFocus } = options;
-	pending?.();
-	pending = undefined;
+	if (element) {
+		pending.get(element)?.();
+		pending.delete(element);
+	}
 
 	function exec() {
 		if (shouldFocus && !shouldFocus()) {
@@ -44,12 +48,18 @@ export function enqueueFocus(
 		exec();
 		return () => {};
 	}
-	const cancel = requestOwnFrame(exec);
-	pending = cancel;
+	if (!element) {
+		return () => {};
+	}
+	const cancel = requestOwnFrame(() => {
+		pending.delete(element);
+		exec();
+	});
+	pending.set(element, cancel);
 	return () => {
-		if (pending === cancel) {
+		if (pending.get(element) === cancel) {
 			cancel();
-			pending = undefined;
+			pending.delete(element);
 		}
 	};
 }
