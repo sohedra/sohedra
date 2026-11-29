@@ -9,6 +9,7 @@ import { page, userEvent } from "vitest/browser";
 
 import { nextFrame } from "../kit/kit-frames.js";
 import { focusVisibly } from "../kit/kit-keyboard.js";
+import { liftPopups } from "../kit/kit-style.js";
 import ConformanceDetachedOverlap from "./fixtures/conformance-detached-overlap.svelte";
 import ConformanceDetachedTriggersControlled from "./fixtures/conformance-detached-triggers-controlled.svelte";
 import ConformanceDetachedTriggers from "./fixtures/conformance-detached-triggers.svelte";
@@ -49,6 +50,16 @@ export type DetachedTriggersConformanceSetup = {
 	Close?: AnyComponent;
 	/** Props applied to every trigger, e.g. `{ href: '#', delay: 0 }`. */
 	triggerProps?: Record<string, unknown>;
+	/**
+	 * Props applied to every Root under the case's own, e.g. `{ modal: false }` for a dialog, whose
+	 * modal backdrop would cover the other triggers a case presses while it is open.
+	 */
+	rootProps?: Record<string, unknown>;
+	/**
+	 * Whether the popup's backdrop covers the triggers while it is open and can't be turned off (an
+	 * alert dialog): a script then presses the triggers, which no real pointer reaches.
+	 */
+	coveredTriggers?: boolean;
 	/** Interactions that open the popup from a trigger. The first one is the primary one. */
 	openInteractions: readonly [OpenInteraction, ...OpenInteraction[]];
 	/** Whether triggers expose `aria-expanded` and `aria-controls`. */
@@ -101,10 +112,17 @@ export function describeDetachedTriggersConformance(
 		setup().openInteractions.includes("focus") ? "focus" : primaryInteraction();
 
 	const renderFixture = (props: FixtureProps) =>
-		render(ConformanceDetachedTriggers, { ...parts(), ...props });
+		render(ConformanceDetachedTriggers, {
+			...parts(),
+			...props,
+			rootProps: { ...setup().rootProps, ...props.rootProps },
+		});
 
 	async function openWith(interaction: OpenInteraction, number: number) {
-		if (interaction === "click") {
+		if (interaction === "click" && setup().coveredTriggers) {
+			(getTrigger(number).element() as HTMLElement).click();
+			flushSync();
+		} else if (interaction === "click") {
 			await userEvent.click(getTrigger(number));
 		} else if (interaction === "hover") {
 			await userEvent.hover(getTrigger(number));
@@ -193,6 +211,11 @@ export function describeDetachedTriggersConformance(
 	}
 
 	describe(`${name} detached triggers conformance`, () => {
+		// A page's styles put each popup above its modal backdrop.
+		beforeEach(() => {
+			liftPopups();
+		});
+
 		// A focus opens a popup only while it is `:focus-visible`: after a key, not after a click
 		// an earlier test made.
 		beforeEach(async () => {
@@ -284,6 +307,7 @@ export function describeDetachedTriggersConformance(
 							...parts(),
 							mode,
 							handle: getHandle(),
+							rootProps: setup().rootProps,
 						});
 
 						// Found up front: a modal popup hides the rest of the page from the accessibility

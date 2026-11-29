@@ -4,7 +4,11 @@
 import { flushSync } from "svelte";
 import type { Locator } from "vitest/browser";
 
-type Init = PointerEventInit & KeyboardEventInit & CompositionEventInit & FocusEventInit;
+type Init = PointerEventInit &
+	KeyboardEventInit &
+	CompositionEventInit &
+	FocusEventInit &
+	TouchEventInit;
 
 /** Events that neither bubble nor can be cancelled, as the browser sends them. */
 const NOT_BUBBLING = new Set(["mouseenter", "mouseleave", "pointerenter", "pointerleave"]);
@@ -24,6 +28,10 @@ function create(type: string, init: Init): Event {
 	if (type.startsWith("key")) return new KeyboardEvent(type, options);
 	if (type.startsWith("composition")) return new CompositionEvent(type, options);
 	if (type.startsWith("focus")) return new FocusEvent(type, options);
+	// WebKit on the desktop has no TouchEvent: a plain event there.
+	if (type.startsWith("touch") && typeof TouchEvent === "function") {
+		return new TouchEvent(type, options);
+	}
 	return new Event(type, options);
 }
 

@@ -1,17 +1,17 @@
 <!--
   The detached-triggers fixture with its open state and active trigger in the parent, which
   `onOpenChange` updates; buttons above the triggers (so the popup never covers them) open it for
-  a trigger or close it.
+  a trigger or close it. `rootProps` go to the Root under the open state.
 -->
 <script lang="ts">
 	import type { ComponentProps } from "svelte";
 
 	import ConformanceDetachedTriggers from "./conformance-detached-triggers.svelte";
 
-	let props: Omit<
-		ComponentProps<typeof ConformanceDetachedTriggers>,
-		"rootProps" | "positionerProps"
-	> = $props();
+	let {
+		rootProps = {},
+		...props
+	}: Omit<ComponentProps<typeof ConformanceDetachedTriggers>, "positionerProps"> = $props();
 
 	let open = $state(false);
 	let triggerId: string | null = $state(null);
@@ -44,7 +44,7 @@
 	<button type="button" onclick={() => (open = false)}>Close externally</button>
 	<ConformanceDetachedTriggers
 		{...props}
-		rootProps={{ open, triggerId, onOpenChange }}
+		rootProps={{ ...rootProps, open, triggerId, onOpenChange }}
 		positionerProps={{ side: "bottom", align: "start" }}
 	/>
 </div>

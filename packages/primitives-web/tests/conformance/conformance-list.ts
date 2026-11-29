@@ -9,6 +9,7 @@ import { page, server, userEvent } from "vitest/browser";
 import { type AxeOptions, expectNoAxeViolations } from "../kit/kit-axe.js";
 import { dispatch, moveOnto } from "../kit/kit-events.js";
 import { nextFrame, settle } from "../kit/kit-frames.js";
+import ConformanceListDialog from "./fixtures/conformance-list-dialog.svelte";
 import ConformanceListForm from "./fixtures/conformance-list-form.svelte";
 
 /** The props of a list popup's parts the suite sets, which a member maps onto its fixture. */
@@ -68,9 +69,11 @@ export function describeListConformance(name: string, setup: () => ListConforman
 	type RenderOptions = Partial<Omit<ListConformanceParts, "listStyle" | "itemStyle">> & {
 		/** Puts the list in a form with a submit button; its submit calls this. */
 		onSubmit?: () => void;
+		/** Puts the list in an open modal dialog. */
+		inDialog?: boolean;
 	};
 
-	function renderList({ onSubmit, ...options }: RenderOptions = {}) {
+	function renderList({ onSubmit, inDialog, ...options }: RenderOptions = {}) {
 		const props = setup().props({
 			items: ITEMS,
 			disabledItems: [],
@@ -78,6 +81,9 @@ export function describeListConformance(name: string, setup: () => ListConforman
 			listStyle: `height: ${LIST_HEIGHT}px; max-height: none; overflow-y: auto; padding: 0`,
 			itemStyle: `height: ${ITEM_HEIGHT}px; box-sizing: border-box; margin: 0`,
 		});
+		if (inDialog) {
+			return render(ConformanceListDialog, { demo: setup().demo, demoProps: props });
+		}
 		return onSubmit
 			? render(ConformanceListForm, { demo: setup().demo, demoProps: props, onsubmit: onSubmit })
 			: render(setup().demo, props);
@@ -804,6 +810,21 @@ export function describeListConformance(name: string, setup: () => ListConforman
 		});
 
 		describe("dismissal", () => {
+			it("closes only itself on Escape inside a dialog", async () => {
+				await renderList({ inDialog: true });
+				await openWithKeyboard();
+
+				await userEvent.keyboard("{Escape}");
+
+				await waitForClosed();
+				expect(page.getByTestId("dialog").element()).toBeVisible();
+
+				await userEvent.keyboard("{Escape}");
+				await vi.waitFor(() => {
+					expect(page.getByTestId("dialog").query()).toBe(null);
+				});
+			});
+
 			it("closes on Escape without committing, and keeps focus on the trigger", async () => {
 				const spies = createSpies();
 				await renderList(spies.options);
