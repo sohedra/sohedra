@@ -348,6 +348,47 @@ export {
 	type SwitchThumbState,
 } from "./components/switch/index.js";
 export {
+	Toggle,
+	type ToggleChangeEventDetails,
+	type ToggleChangeEventReason,
+	type ToggleComponent,
+	ToggleDataAttributes,
+	type ToggleProps,
+	type ToggleState,
+} from "./components/toggle/index.js";
+export {
+	ToggleGroup,
+	type ToggleGroupChangeEventDetails,
+	type ToggleGroupChangeEventReason,
+	type ToggleGroupComponent,
+	ToggleGroupDataAttributes,
+	type ToggleGroupProps,
+	type ToggleGroupState,
+} from "./components/toggle-group/index.js";
+export {
+	Toolbar,
+	ToolbarButtonDataAttributes,
+	type ToolbarButtonProps,
+	type ToolbarButtonState,
+	ToolbarGroupDataAttributes,
+	type ToolbarGroupProps,
+	type ToolbarGroupState,
+	ToolbarInputDataAttributes,
+	type ToolbarInputProps,
+	type ToolbarInputState,
+	ToolbarLinkDataAttributes,
+	type ToolbarLinkProps,
+	type ToolbarLinkState,
+	ToolbarRootDataAttributes,
+	type ToolbarRootItemMetadata,
+	type ToolbarRootOrientation,
+	type ToolbarRootProps,
+	type ToolbarRootState,
+	ToolbarSeparatorDataAttributes,
+	type ToolbarSeparatorProps,
+	type ToolbarSeparatorState,
+} from "./components/toolbar/index.js";
+export {
 	Tooltip,
 	TooltipArrowDataAttributes,
 	type TooltipArrowProps,
