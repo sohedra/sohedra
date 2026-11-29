@@ -1,0 +1,253 @@
+// Where focus goes as a dialog closes (back into a dialog when its close confirmation closes,
+// never into a field of an unrelated non-modal popup), and a dialog opened together with an
+// unrelated popover: which one is hidden, which press closes which, and where focus returns.
+
+import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
+import testingUserEvent from "@testing-library/user-event";
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { render } from "vitest-browser-svelte";
+import { page, userEvent } from "vitest/browser";
+
+import { settle, nextFrame } from "../../kit/kit-frames.js";
+import { liftPopups } from "../../kit/kit-style.js";
+import DialogBasic from "./fixtures/dialog-basic.svelte";
+import DialogCloseConfirmation from "./fixtures/dialog-close-confirmation.svelte";
+import DialogNonmodalLeak from "./fixtures/dialog-nonmodal-leak.svelte";
+import DialogUnrelatedPopups from "./fixtures/dialog-unrelated-popups.svelte";
+
+/** Testing Library's simulated input, for the case a real pointer cannot keep (see the case). */
+const simulatedUser = testingUserEvent.setup();
+
+// A page's styles put each popup above its modal backdrop.
+beforeEach(() => {
+	liftPopups();
+});
+
+describe("Dialog.Root", () => {
+	it("returns focus into the dialog when a close confirmation opened by an outside press closes", async () => {
+		await render(DialogCloseConfirmation);
+
+		await userEvent.click(page.getByTestId("trigger").element());
+		await page.getByRole("dialog").findElement();
+
+		const textarea = page.getByTestId("textarea").element();
+		await userEvent.click(textarea);
+		await userEvent.keyboard("x");
+		expect(textarea).toHaveFocus();
+
+		// Pressing the backdrop moves focus to the body before the close is
+		// canceled and the confirmation dialog opens.
+		await userEvent.click(page.getByTestId("backdrop").element());
+
+		const goBack = await page.getByTestId("go-back").findElement();
+		await vi.waitFor(() => {
+			expect(goBack).toHaveFocus();
+		});
+
+		await userEvent.keyboard("[Enter]");
+
+		await vi.waitFor(() => {
+			expect(page.getByTestId("go-back").query()).toBe(null);
+		});
+		await vi.waitFor(() => {
+			expect(textarea).toHaveFocus();
+		});
+	});
+
+	it("does not leak a non-modal popup field into an unrelated dialog return focus", async () => {
+		await render(DialogNonmodalLeak);
+
+		const field = page.getByTestId("nonmodal-field").element();
+		await userEvent.click(field);
+		expect(field).toHaveFocus();
+
+		// Blur the field to the body and open the confirmation while it is focused.
+		await userEvent.click(page.getByTestId("surface").element());
+
+		const goBack = await page.getByTestId("go-back").findElement();
+		await vi.waitFor(() => {
+			expect(goBack).toHaveFocus();
+		});
+
+		await userEvent.keyboard("[Enter]");
+
+		await vi.waitFor(() => {
+			expect(page.getByTestId("go-back").query()).toBe(null);
+		});
+
+		// The modal gate keeps the non-modal field out of the shared stack, so the
+		// confirmation must not restore focus into the unrelated dialog.
+		await settle();
+		expect(field).not.toHaveFocus();
+	});
+});
+
+describe("Dialog.Root with an unrelated popover", () => {
+	const openings = [
+		{
+			name: "on mount",
+			open: (props: Record<string, unknown>) =>
+				render(DialogUnrelatedPopups, { ...props, defaultOpen: true }),
+		},
+		{
+			name: "from one click",
+			async open(props: Record<string, unknown>) {
+				const result = await render(DialogUnrelatedPopups, props);
+				await userEvent.click(
+					page.getByRole("button", { name: "Open both", exact: true }).element(),
+				);
+				return result;
+			},
+		},
+	];
+
+	describe.each(openings)("opened together $name", ({ open }) => {
+		describe.each(["dialog", "popover"] as const)("%s first in the markup", (first) => {
+			// The popup that comes later in the markup takes focus. A modal dialog hides the rest of the
+			// page, but never the subtree holding focus: aria-hidden on focused content is an
+			// accessibility error (axe `aria-hidden-focus`). Documented deviation: the original hides the
+			// focused popover too when the dialog comes first.
+			it("hides the popover's portal behind a modal dialog unless it holds focus", async () => {
+				await open({ first, dialogModal: true });
+				await vi.waitFor(() => expect(page.getByTestId("popover-popup").query()).not.toBe(null));
+				await vi.waitFor(() => expect(page.getByTestId("dialog-popup").query()).not.toBe(null));
+				await nextFrame();
+
+				const popoverPortal = page.getByTestId("popover-portal").element();
+				const focusInPopover = popoverPortal.contains(document.activeElement);
+				expect(focusInPopover).toBe(first === "dialog");
+				expect(popoverPortal.getAttribute("aria-hidden")).toBe(focusInPopover ? null : "true");
+				// The inert marker stays: outside-press dismissal reads it.
+				expect(popoverPortal.hasAttribute("data-sohedra-inert")).toBe(true);
+				expect(page.getByTestId("dialog-portal").element().hasAttribute("aria-hidden")).toBe(false);
+			});
+
+			// The press lands in the popover, a separate layer above the dialog when the dialog comes
+			// first: a non-modal dialog stays open then, and closes when the popover comes first.
+			if (first === "dialog") {
+				it("keeps a non-modal dialog open on a press inside the popover", async () => {
+					const onDialogOpenChange = vi.fn();
+					await open({ first, dialogModal: false, onDialogOpenChange });
+					await vi.waitFor(() => expect(page.getByTestId("popover-popup").query()).not.toBe(null));
+					await vi.waitFor(() => expect(page.getByTestId("dialog-popup").query()).not.toBe(null));
+					await nextFrame();
+					onDialogOpenChange.mockClear();
+
+					await userEvent.click(
+						page.getByRole("button", { name: "Inside popover", exact: true }).element(),
+					);
+					await nextFrame();
+
+					expect(page.getByTestId("dialog-popup").query()).not.toBe(null);
+					expect(onDialogOpenChange).not.toHaveBeenCalled();
+				});
+			} else {
+				it("closes a non-modal dialog on a press inside the popover", async () => {
+					const onDialogOpenChange = vi.fn();
+					await open({
+						first,
+						dialogModal: false,
+						onDialogOpenChange,
+					});
+					await vi.waitFor(() => expect(page.getByTestId("popover-popup").query()).not.toBe(null));
+					await vi.waitFor(() => expect(page.getByTestId("dialog-popup").query()).not.toBe(null));
+					await nextFrame();
+					onDialogOpenChange.mockClear();
+
+					await userEvent.click(
+						page.getByRole("button", { name: "Inside popover", exact: true }).element(),
+					);
+
+					await vi.waitFor(() => expect(page.getByTestId("dialog-popup").query()).toBe(null));
+					// An outside press, or a focus out first when the dialog held focus (the original too).
+					expect(onDialogOpenChange).toHaveBeenCalledTimes(1);
+					expect(onDialogOpenChange.mock.calls[0][0]).toBe(false);
+					expect([REASONS.outsidePress, REASONS.focusOut]).toContain(
+						onDialogOpenChange.mock.calls[0][1].reason,
+					);
+				});
+			}
+		});
+	});
+
+	// Both close from one press and unmount after the same frame (waiting for exit animations);
+	// each returns focus to its trigger, the later in the markup last, so the dialog's trigger
+	// keeps it (the original too). `SOHEDRA_ANIMATIONS_DISABLED` is restored after each test.
+	it("returns focus to the dialog's trigger when one press closes both", async () => {
+		globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
+		const onPopoverOpenChange = vi.fn();
+		await render(DialogUnrelatedPopups, {
+			first: "popover",
+			dialogModal: true,
+			defaultOpen: true,
+			onPopoverOpenChange,
+		});
+		await vi.waitFor(() => expect(page.getByTestId("dialog-popup").query()).not.toBe(null));
+		await nextFrame();
+
+		const backdrop = page
+			.getByTestId("dialog-portal")
+			.element()
+			.querySelector<HTMLElement>('[role="presentation"]')!;
+		// Simulated: the case is one press closing both at once. A real press closes the popover on
+		// its start and the dialog on its end, a task apart, and the popover's focus return wins.
+		await simulatedUser.click(backdrop);
+
+		await vi.waitFor(() => expect(page.getByTestId("dialog-popup").query()).toBe(null));
+		await vi.waitFor(() => expect(page.getByTestId("popover-popup").query()).toBe(null));
+		expect(onPopoverOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+		// Each popup returns focus to its trigger once it unmounts, the later one in the markup last.
+		await vi.waitFor(() => {
+			expect(document.activeElement).toBe(
+				page.getByRole("button", { name: "Open dialog", exact: true }).element(),
+			);
+		});
+	});
+
+	// The popover takes focus (it comes later in the markup), so the reopened dialog leaves it
+	// exposed, as the original does (there because its dialog marks the page before that portal is
+	// placed). Documented deviation: the original leaves it without the inert marker too; here the
+	// marker stays, as for every portal placed in the update.
+	it("keeps the focused popover exposed when a kept-mounted modal dialog reopens with it", async () => {
+		await render(DialogUnrelatedPopups, { keepMounted: true });
+		await userEvent.click(page.getByRole("button", { name: "Open both", exact: true }).element());
+		await vi.waitFor(() => expect(page.getByTestId("popover-popup").query()).not.toBe(null));
+		await userEvent.click(page.getByRole("button", { name: "Close both", exact: true }).element());
+		await vi.waitFor(() => expect(page.getByTestId("popover-popup").query()).toBe(null));
+
+		await userEvent.click(page.getByRole("button", { name: "Open both", exact: true }).element());
+		await vi.waitFor(() => expect(page.getByTestId("popover-popup").query()).not.toBe(null));
+
+		await nextFrame();
+
+		const popoverPortal = page.getByTestId("popover-portal").element();
+		expect(popoverPortal.contains(document.activeElement)).toBe(true);
+		expect(popoverPortal.getAttribute("aria-hidden")).toBe(null);
+		expect(popoverPortal.hasAttribute("data-sohedra-inert")).toBe(true);
+	});
+});
+
+describe("Dialog.Root with every part", () => {
+	it("opens on click, traps focus, and closes on Escape with focus returned", async () => {
+		await render(DialogBasic);
+		const trigger = page.getByTestId("trigger").element();
+		await userEvent.click(trigger);
+		const dialog = await page.getByRole("dialog").findElement();
+		expect(trigger).toHaveAttribute("aria-expanded", "true");
+		expect(trigger.getAttribute("aria-controls")).toBe(dialog.id);
+		expect(dialog.getAttribute("aria-labelledby")).toBe(
+			page.getByText("Title", { exact: true }).element().id,
+		);
+		expect(dialog.getAttribute("aria-describedby")).toBe(
+			page.getByText("Description", { exact: true }).element().id,
+		);
+		await vi.waitFor(() => expect(page.getByTestId("input").element()).toHaveFocus());
+		await userEvent.tab();
+		expect(page.getByTestId("close").element()).toHaveFocus();
+		await userEvent.tab();
+		await vi.waitFor(() => expect(page.getByTestId("input").element()).toHaveFocus());
+		await userEvent.keyboard("{Escape}");
+		await vi.waitFor(() => expect(page.getByRole("dialog").query()).toBe(null));
+		await vi.waitFor(() => expect(trigger).toHaveFocus());
+	});
+});

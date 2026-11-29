@@ -1,10 +1,39 @@
-// A dialog's dismissal by an outside press: where the press lands decides whether it closes.
+// A dialog's dismissal by an outside press: where the press lands decides whether it closes, which
+// press type each backdrop dismisses on, and presses inside and outside a shadow root.
 
-import { describe, expect, it, vi } from "vitest";
+import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
+import testingUserEvent from "@testing-library/user-event";
+import { flushSync, mount, unmount } from "svelte";
+import { describe, expect, it, vi, beforeEach, onTestFinished } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page } from "vitest/browser";
+import { page, userEvent, server } from "vitest/browser";
 
+import { dispatch } from "../../kit/kit-events.js";
+import { settle } from "../../kit/kit-frames.js";
+import { liftPopups } from "../../kit/kit-style.js";
+import DialogBasic from "./fixtures/dialog-basic.svelte";
 import DialogDemo from "./fixtures/dialog-demo.svelte";
+import DialogPointerdownRemoval from "./fixtures/dialog-pointerdown-removal.svelte";
+import DialogRightButton from "./fixtures/dialog-right-button.svelte";
+import DialogTouch from "./fixtures/dialog-touch.svelte";
+import DialogVariantsTree from "./fixtures/dialog-variants-tree.svelte";
+
+// A page's styles put each popup above its modal backdrop.
+beforeEach(() => {
+	liftPopups();
+});
+
+// A page's styles put each popup above its modal backdrop.
+
+/** Testing Library's simulated input, for the case a real pointer cannot keep (see the case). */
+const simulatedUser = testingUserEvent.setup();
+
+/** `render(…, { container })`: mounts the fixture into `container`. */
+function renderInto(container: Element | ShadowRoot, props: Record<string, unknown>) {
+	const component = mount(DialogVariantsTree, { target: container as Element, props });
+	flushSync();
+	return () => void unmount(component);
+}
 
 describe("Dialog", () => {
 	describe("an outside press", () => {
@@ -32,5 +61,409 @@ describe("Dialog", () => {
 				expect.objectContaining({ reason: "outside-press" }),
 			);
 		});
+	});
+});
+
+describe.each([
+	{ name: "contained triggers", variant: "contained" as const },
+	{ name: "detached triggers", variant: "detached" as const },
+	{ name: "multiple detached triggers", variant: "multiple" as const },
+])("Dialog.Root when using $name", ({ variant }) => {
+	describe("outside press event with backdrops", () => {
+		it("uses intentional outside press with user backdrop (mouse): closes on click, not on mousedown", async () => {
+			const handleOpenChange = vi.fn();
+
+			await render(DialogVariantsTree, {
+				variant,
+				rootProps: { defaultOpen: true, onOpenChange: handleOpenChange, modal: false },
+				includeBackdrop: true,
+			});
+
+			const backdrop = page.getByTestId("backdrop").element();
+
+			dispatch(backdrop, "mousedown");
+			expect(page.getByRole("dialog").query()).not.toBe(null);
+			expect(handleOpenChange.mock.calls.length).toBe(0);
+
+			await userEvent.click(backdrop);
+			await vi.waitFor(() => {
+				expect(page.getByRole("dialog").query()).toBe(null);
+			});
+			expect(handleOpenChange.mock.calls.length).toBe(1);
+		});
+
+		it("uses intentional outside press with internal backdrop (modal=true): closes on click, not on mousedown", async () => {
+			const handleOpenChange = vi.fn();
+
+			await render(DialogVariantsTree, {
+				variant,
+				rootProps: { defaultOpen: true, onOpenChange: handleOpenChange, modal: true },
+			});
+
+			const internalBackdrop = document.querySelector('[role="presentation"]')!;
+
+			dispatch(internalBackdrop, "mousedown");
+			expect(page.getByRole("dialog").query()).not.toBe(null);
+			expect(handleOpenChange.mock.calls.length).toBe(0);
+
+			await userEvent.click(internalBackdrop);
+			await vi.waitFor(() => {
+				expect(page.getByRole("dialog").query()).toBe(null);
+			});
+			expect(handleOpenChange.mock.calls.length).toBe(1);
+		});
+
+		it("closing via intentional outside press with user backdrop (modal=true): works when portaled into a shadow DOM", async () => {
+			const handleOpenChange = vi.fn();
+
+			const container = document.body.appendChild(document.createElement("div"));
+			onTestFinished(() => container.remove());
+			const shadowRoot = container.attachShadow({ mode: "open" });
+
+			await render(DialogVariantsTree, {
+				variant,
+				rootProps: { defaultOpen: true, onOpenChange: handleOpenChange, modal: true },
+				portalProps: { container: shadowRoot },
+				includeBackdrop: true,
+			});
+
+			const backdrop = shadowRoot.querySelector('[data-testid="backdrop"]') as HTMLElement;
+
+			await userEvent.click(backdrop);
+			await vi.waitFor(() => {
+				expect(shadowRoot.querySelector('[role="dialog"]')).toBe(null);
+			});
+			expect(handleOpenChange.mock.calls.length).toBe(1);
+		});
+
+		it("closing via outside press: works when clicking another element inside the same shadow root", async () => {
+			const handleOpenChange = vi.fn();
+
+			const host = document.body.appendChild(document.createElement("div"));
+			const shadowRoot = host.attachShadow({ mode: "open" });
+			const container = document.createElement("div");
+			shadowRoot.appendChild(container);
+
+			const cleanup = renderInto(container, {
+				variant,
+				leadingOutsideButton: true,
+				rootProps: { defaultOpen: true, onOpenChange: handleOpenChange, modal: false },
+				portalProps: { container: shadowRoot },
+			});
+			try {
+				await settle();
+				const outsideButton = shadowRoot.querySelector('[data-testid="outside"]') as HTMLElement;
+
+				// Simulated: a real press focuses the button on its mousedown, which closes a non-modal
+				// dialog by focus-out before the press ends; the case is the outside press.
+				await simulatedUser.click(outsideButton);
+
+				await vi.waitFor(() => {
+					expect(shadowRoot.querySelector('[role="dialog"]')).toBe(null);
+				});
+
+				expect(handleOpenChange.mock.calls.length).toBe(1);
+				expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+			} finally {
+				cleanup();
+				host.remove();
+			}
+		});
+
+		it("closing via outside press: works when clicking outside the shadow root", async () => {
+			const handleOpenChange = vi.fn();
+
+			const host = document.body.appendChild(document.createElement("div"));
+			const shadowRoot = host.attachShadow({ mode: "open" });
+			const container = document.createElement("div");
+			shadowRoot.appendChild(container);
+
+			const cleanup = renderInto(container, {
+				variant,
+				rootProps: { defaultOpen: true, onOpenChange: handleOpenChange, modal: false },
+				portalProps: { container: shadowRoot },
+			});
+			try {
+				await settle();
+				await userEvent.click(document.body);
+
+				await vi.waitFor(() => {
+					expect(shadowRoot.querySelector('[role="dialog"]')).toBe(null);
+				});
+
+				expect(handleOpenChange.mock.calls.length).toBe(1);
+				expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+			} finally {
+				cleanup();
+				host.remove();
+			}
+		});
+
+		it("closing via outside press: works for a modal dialog when clicking outside the shadow root", async () => {
+			const handleOpenChange = vi.fn();
+
+			const host = document.body.appendChild(document.createElement("div"));
+			const shadowRoot = host.attachShadow({ mode: "open" });
+			const container = document.createElement("div");
+			shadowRoot.appendChild(container);
+
+			const cleanup = renderInto(container, {
+				variant,
+				rootProps: { defaultOpen: true, onOpenChange: handleOpenChange, modal: true },
+				portalProps: { container: shadowRoot },
+			});
+			try {
+				await settle();
+				await userEvent.click(document.body);
+
+				await vi.waitFor(() => {
+					expect(shadowRoot.querySelector('[role="dialog"]')).toBe(null);
+				});
+
+				expect(handleOpenChange.mock.calls.length).toBe(1);
+				expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+			} finally {
+				cleanup();
+				host.remove();
+			}
+		});
+	});
+});
+
+describe.each([
+	{ name: "contained triggers", variant: "contained" as const },
+	{ name: "detached triggers", variant: "detached" as const },
+	{ name: "multiple detached triggers", variant: "multiple" as const },
+])("Dialog.Root when using $name", ({ variant }) => {
+	describe("pointerdown removal", () => {
+		// WebKit fires no `focusout` when the focused element is removed (as for Popover).
+		it.skipIf(server.browser === "webkit")(
+			"moves focus to the popup when a focused child is removed on pointerdown and outside press still dismisses",
+			async () => {
+				await render(DialogPointerdownRemoval, { variant });
+
+				const removeButton = page.getByTestId("remove").element();
+				await vi.waitFor(() => {
+					expect(removeButton).toHaveFocus();
+				});
+				dispatch(removeButton, "pointerdown");
+
+				const popup = page.getByTestId("dialog-popup").element();
+				await vi.waitFor(() => {
+					expect(popup).toHaveFocus();
+				});
+
+				await userEvent.click(document.body);
+
+				await vi.waitFor(() => {
+					expect(page.getByRole("dialog").query()).toBe(null);
+				});
+			},
+		);
+	});
+});
+
+describe("Dialog.Root", () => {
+	it("does not close on a right-button outside press", async () => {
+		const handleOpenChange = vi.fn();
+
+		await render(DialogRightButton, { onOpenChange: handleOpenChange });
+
+		dispatch(page.getByTestId("outside").element(), "pointerdown", {
+			bubbles: true,
+			button: 2,
+			pointerType: "mouse",
+		});
+
+		await settle();
+
+		expect(page.getByRole("dialog").element()).not.toBe(null);
+		expect(handleOpenChange.mock.calls.length).toBe(0);
+	});
+
+	describe.skipIf(server.browser === "webkit")("touch outside press", () => {
+		function createTouch(
+			target: EventTarget,
+			point: { clientX: number; clientY: number },
+			identifier = 1,
+		) {
+			return new Touch({ identifier, target, ...point });
+		}
+
+		// Simulates a finger tapping outside the dialog: a `touchstart`, a small
+		// (~6px) `touchmove` that marks the press as a dismiss without crossing the
+		// 10px threshold that would dismiss during the move itself, and a `touchend`
+		// whose lifted point is reported in `changedTouches` (`touches` is empty),
+		// mirroring real browsers.
+		function tapOutside(element: HTMLElement) {
+			const start = { clientX: 50, clientY: 50 };
+			const end = { clientX: 50, clientY: 56 };
+
+			dispatch(element, "touchstart", {
+				bubbles: true,
+				touches: [createTouch(element, start)],
+			});
+
+			dispatch(element, "touchmove", {
+				bubbles: true,
+				touches: [createTouch(element, end)],
+			});
+
+			dispatch(element, "touchend", {
+				bubbles: true,
+				changedTouches: [createTouch(element, end)],
+			});
+		}
+
+		async function expectClosesOnTouchTapOutside(modal: false | "trap-focus") {
+			const handleOpenChange = vi.fn();
+
+			await render(DialogTouch, { modal, onOpenChange: handleOpenChange });
+
+			expect(page.getByRole("dialog").query()).not.toBe(null);
+
+			tapOutside(page.getByTestId("outside").element() as HTMLElement);
+
+			await vi.waitFor(() => {
+				expect(page.getByRole("dialog").query()).toBe(null);
+			});
+			expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+		}
+
+		it("closes a non-modal dialog without a backdrop", async () => {
+			await expectClosesOnTouchTapOutside(false);
+		});
+
+		it("closes a trap-focus dialog without a backdrop", async () => {
+			await expectClosesOnTouchTapOutside("trap-focus");
+		});
+
+		it("does not close when another touch is still active on touchend", async () => {
+			const handleOpenChange = vi.fn();
+
+			await render(DialogTouch, { modal: false, onOpenChange: handleOpenChange });
+
+			const outside = page.getByTestId("outside").element();
+			const touch1Start = createTouch(outside, { clientX: 50, clientY: 50 });
+			const touch2Start = createTouch(outside, { clientX: 70, clientY: 70 });
+			const touch1End = createTouch(outside, { clientX: 50, clientY: 56 });
+
+			dispatch(outside, "touchstart", {
+				bubbles: true,
+				touches: [touch1Start, touch2Start],
+			});
+
+			dispatch(outside, "touchmove", {
+				bubbles: true,
+				touches: [touch1End, touch2Start],
+			});
+
+			dispatch(outside, "touchend", {
+				bubbles: true,
+				changedTouches: [touch1End],
+				touches: [touch2Start],
+			});
+
+			await settle();
+
+			expect(page.getByRole("dialog").query()).not.toBe(null);
+			expect(handleOpenChange.mock.calls.length).toBe(0);
+		});
+
+		it("does not close when two touches are lifted simultaneously on touchend", async () => {
+			const handleOpenChange = vi.fn();
+
+			await render(DialogTouch, { modal: false, onOpenChange: handleOpenChange });
+
+			const outside = page.getByTestId("outside").element();
+			const touch1Start = createTouch(outside, { clientX: 50, clientY: 50 });
+			const touch2Start = createTouch(outside, { clientX: 70, clientY: 70 });
+			const touch1End = createTouch(outside, { clientX: 50, clientY: 56 });
+			const touch2End = createTouch(outside, { clientX: 70, clientY: 76 });
+
+			dispatch(outside, "touchstart", {
+				bubbles: true,
+				touches: [touch1Start, touch2Start],
+			});
+
+			dispatch(outside, "touchmove", {
+				bubbles: true,
+				touches: [touch1End, touch2End],
+			});
+
+			dispatch(outside, "touchend", {
+				bubbles: true,
+				changedTouches: [touch1End, touch2End],
+				touches: [],
+			});
+
+			await settle();
+
+			expect(page.getByRole("dialog").query()).not.toBe(null);
+			expect(handleOpenChange.mock.calls.length).toBe(0);
+		});
+
+		it("does not close when multiple touches move past the drag dismissal threshold", async () => {
+			const handleOpenChange = vi.fn();
+
+			await render(DialogTouch, { modal: false, onOpenChange: handleOpenChange });
+
+			const outside = page.getByTestId("outside").element();
+			const touch1Start = createTouch(outside, { clientX: 50, clientY: 50 });
+			const touch2Start = createTouch(outside, { clientX: 70, clientY: 70 }, 2);
+			const touch1Move = createTouch(outside, { clientX: 50, clientY: 70 });
+			const touch2Move = createTouch(outside, { clientX: 70, clientY: 90 }, 2);
+
+			dispatch(outside, "touchstart", {
+				bubbles: true,
+				touches: [touch1Start, touch2Start],
+			});
+
+			dispatch(outside, "touchmove", {
+				bubbles: true,
+				touches: [touch1Move, touch2Move],
+			});
+
+			await settle();
+
+			expect(page.getByRole("dialog").query()).not.toBe(null);
+			expect(handleOpenChange.mock.calls.length).toBe(0);
+		});
+
+		it("closes as soon as a single touch moves past the drag dismissal threshold", async () => {
+			const handleOpenChange = vi.fn();
+
+			await render(DialogTouch, { modal: false, onOpenChange: handleOpenChange });
+
+			const outside = page.getByTestId("outside").element();
+			const touchStart = createTouch(outside, { clientX: 50, clientY: 50 });
+			const touchMove = createTouch(outside, { clientX: 50, clientY: 70 });
+
+			dispatch(outside, "touchstart", {
+				bubbles: true,
+				touches: [touchStart],
+			});
+
+			dispatch(outside, "touchmove", {
+				bubbles: true,
+				touches: [touchMove],
+			});
+
+			await vi.waitFor(() => {
+				expect(page.getByRole("dialog").query()).toBe(null);
+			});
+			expect(handleOpenChange.mock.calls.length).toBe(1);
+			expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+		});
+	});
+});
+
+describe("Dialog.Root with every part", () => {
+	it("a non-modal dialog closes on an outside press", async () => {
+		await render(DialogBasic, { rootProps: { modal: false } });
+		await userEvent.click(page.getByTestId("trigger").element());
+		await page.getByRole("dialog").findElement();
+		await userEvent.click(page.getByTestId("outside").element());
+		await vi.waitFor(() => expect(page.getByRole("dialog").query()).toBe(null));
 	});
 });
