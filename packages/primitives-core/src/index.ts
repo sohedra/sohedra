@@ -144,6 +144,17 @@ export {
 	type PreviewCardViewportState,
 } from "./components/preview-card/index.js";
 export {
+	type ProgressIndicatorState,
+	type ProgressLabelState,
+	type ProgressRootState,
+	type ProgressStatus,
+	ProgressStore,
+	type ProgressStoreDeps,
+	type ProgressStoreProps,
+	type ProgressTrackState,
+	type ProgressValueState,
+} from "./components/progress/index.js";
+export {
 	type RadioIndicatorState,
 	radioIndicatorState,
 	type RadioRootState,
