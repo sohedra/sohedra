@@ -1,7 +1,7 @@
 <!--
-  The part of every indicator that animates out before it unmounts (Select.ItemIndicator, then
-  Checkbox's and Radio's): renders a `<span>` while shown, or always with `keepMounted`, until
-  its exit animations finish. The member's own part builds the store and gives its state.
+  The part of every indicator that animates out before it unmounts (Select.ItemIndicator,
+  Checkbox.Indicator, Radio.Indicator): renders a `<span>` while its store says it is mounted, or
+  always with `keepMounted`. The member's own part builds the store and gives its state.
 -->
 <script lang="ts" generics="State extends object">
 	import type { IndicatorStore } from "@sohedra/primitives-core/foundation/indicator";
@@ -18,30 +18,43 @@
 		attrs: StateAttributesMapping<State>;
 		/** Whether the element stays in the document while the indicator doesn't show. */
 		keepMounted: boolean;
+		/**
+		 * Whether the indicator repeats a state its item already announces: hidden from assistive
+		 * technology, it shows a check mark unless the user gives children.
+		 */
+		decorative?: boolean | undefined;
 		ref?: HTMLSpanElement | null | undefined;
 		user: PartUserProps<State>;
 	}
 
-	let { indicator, state, attrs, keepMounted, ref = $bindable(null), user }: Props = $props();
+	let {
+		indicator,
+		state,
+		attrs,
+		keepMounted,
+		decorative = false,
+		ref = $bindable(null),
+		user,
+	}: Props = $props();
 
 	// A part's store never changes while it is mounted.
 	const attachExit = attachPresenceExit(untrack(() => indicator).presence);
 </script>
 
-<!-- The user's `children`, else a check mark. An indicator that hides without `keepMounted` leaves at once. -->
+<!-- A decorative indicator's content: the user's `children`, else a check mark. -->
 {#snippet content({ state: current }: { state: State })}{#if user.children}{@render user.children({
 			state: current,
 		})}{:else}✔️{/if}{/snippet}
 
-{#if keepMounted || indicator.shown}
+{#if keepMounted || indicator.mounted}
 	<Part
 		tag="span"
 		bind:ref
 		{state}
 		{attrs}
-		aria-hidden="true"
+		aria-hidden={decorative ? "true" : undefined}
 		{@attach attachExit}
 		{user}
-		body={content}
+		body={decorative ? content : undefined}
 	/>
 {/if}

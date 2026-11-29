@@ -81,6 +81,7 @@
 		rootId: sohedraId(uid),
 		native: nativeButton,
 		form,
+		name: sw.name,
 		value,
 		uncheckedValue,
 		inputRef: input,

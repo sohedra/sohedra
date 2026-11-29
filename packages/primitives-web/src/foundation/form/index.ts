@@ -1,4 +1,5 @@
-// Form: the form contexts typed for the web, and the wiring of the controls in a field: a checked control's and a value control's.
+// Form: the form contexts typed for the web, the wiring of the controls in a field (a checked control's and a value control's), and their validity's styling hooks.
+export { fieldValidityMapping } from "./form-attributes.js";
 export {
 	type CheckedControl,
 	type CheckedControlOptions,

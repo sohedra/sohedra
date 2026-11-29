@@ -29,5 +29,6 @@
 	state={itemIndicatorState(item.selected, indicator.transitionStatus)}
 	attrs={transitionStatusMapping}
 	{keepMounted}
+	decorative
 	user={rest}
 />

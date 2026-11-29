@@ -1,5 +1,6 @@
 // Switch's styling hooks on the web: the data attributes its parts render, and how state maps to
 // them.
+import { fieldValidityMapping } from "../../foundation/form/index.js";
 import type { StateAttributesMapping } from "../../foundation/kernel/index.js";
 import type { SwitchRootState } from "./switch-types.js";
 
@@ -39,13 +40,5 @@ export const switchStateMapping: StateAttributesMapping<SwitchRootState> = {
 			? { [SwitchRootDataAttributes.checked]: "" }
 			: { [SwitchRootDataAttributes.unchecked]: "" };
 	},
-	// Field validity: absent until validated, then data-valid or data-invalid.
-	valid(value): Record<string, string> | null {
-		if (value === null) {
-			return null;
-		}
-		return value
-			? { [SwitchRootDataAttributes.valid]: "" }
-			: { [SwitchRootDataAttributes.invalid]: "" };
-	},
+	...fieldValidityMapping,
 };

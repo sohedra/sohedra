@@ -3,6 +3,7 @@
 import type { FieldErrorState } from "@sohedra/primitives-core/field";
 import type { FieldRootState } from "@sohedra/primitives-core/foundation/form";
 
+import { fieldValidityMapping } from "../../foundation/form/index.js";
 import type { StateAttributesMapping } from "../../foundation/kernel/index.js";
 import {
 	TransitionStatusDataAttributes,
@@ -45,18 +46,8 @@ export const FieldErrorDataAttributes = {
 	endingStyle: TransitionStatusDataAttributes.endingStyle,
 } as const;
 
-const VALID = { [FIELD_STATE_ATTRIBUTES.valid]: "" };
-const INVALID = { [FIELD_STATE_ATTRIBUTES.invalid]: "" };
-
 /** Field state → data attributes: validity is absent until validated, then valid or invalid. */
-export const fieldStateMapping: StateAttributesMapping<FieldRootState> = {
-	valid(value): Record<string, string> | null {
-		if (value === null) {
-			return null;
-		}
-		return value ? VALID : INVALID;
-	},
-};
+export const fieldStateMapping: StateAttributesMapping<FieldRootState> = fieldValidityMapping;
 
 /** Field.Error's state → data attributes: the field's validity, and its transition status. */
 export const fieldErrorStateMapping: StateAttributesMapping<FieldErrorState> = {

@@ -2,6 +2,7 @@ import type {
 	ControlLabels,
 	FieldControlLink,
 	FieldRootView,
+	InputRegistration,
 	LabelableControlId,
 	LabelableView,
 } from "@sohedra/primitives-core/foundation/form";
@@ -44,8 +45,19 @@ export interface CheckedControlView {
 	readonly required: boolean;
 	/** Whether the user may change the control. */
 	readonly interactive: boolean;
-	/** The name the hidden input submits under. */
-	readonly name: string | undefined;
+	/**
+	 * The field link the hidden input registers under, when it isn't the control's own: a group's,
+	 * or `null` for none (a parent checkbox isn't submitted).
+	 */
+	readonly inputOwner?: FieldControlLink<WebTypes> | null | undefined;
+	/** What the hidden input stands for in a group: its value and the element focused for it. */
+	readonly inputRegistration?: InputRegistration<WebTypes> | undefined;
+	/**
+	 * Whether the visible element's `aria-invalid` shows its field's validity (a radio outside a
+	 * group doesn't).
+	 * @default true
+	 */
+	readonly reportsInvalid?: boolean | undefined;
 	/** Proposes a checked state; `false` when it was refused, canceled or declined. */
 	setChecked(next: boolean, details: SohedraChangeEventDetails<typeof REASONS.none>): boolean;
 	/**
@@ -69,10 +81,21 @@ export interface CheckedControlOptions {
 	readonly native: boolean;
 	/** The `form` prop: the form that owns the hidden input. */
 	readonly form: string | undefined;
+	/** The name the hidden input submits under. */
+	readonly name: string | undefined;
 	/** What the hidden input submits while checked: the `value` prop. */
 	readonly value: string | undefined;
 	/** The value a form gets while the control is off: the `uncheckedValue` prop. */
 	readonly uncheckedValue?: string | undefined;
+	/** Whether the hidden input renders `readonly` (a radio's does). */
+	readonly readOnly?: boolean | undefined;
+	/**
+	 * Whether the hidden input carries the field's descriptions and `aria-invalid`.
+	 * @default true
+	 */
+	readonly inputValidation?: boolean | undefined;
+	/** Whether a click whose default a handler before ours prevented does nothing (a radio's). */
+	readonly skipsPrevented?: boolean | undefined;
 	/** The `inputRef` binding. */
 	readonly inputRef: Bound<HTMLInputElement | null | undefined>;
 }
@@ -96,6 +119,8 @@ export interface CheckedControl {
 	readonly hidden: HTMLInputAttributes;
 	/** The input that submits `uncheckedValue` while the control is off. */
 	readonly unchecked: HTMLInputAttributes;
+	/** The hidden input, while mounted. */
+	readonly input: HTMLInputElement | null;
 }
 
 /**
@@ -119,7 +144,7 @@ export function useCheckedControl(
 	let input: HTMLInputElement | null = null;
 
 	const onclick: MouseEventHandler<HTMLElement> = (event) => {
-		if (!store.interactive) {
+		if (!store.interactive || (event.defaultPrevented && options().skipsPrevented)) {
 			return;
 		}
 		// Keeps a wrapping <label> from clicking the input a second time.
@@ -143,7 +168,11 @@ export function useCheckedControl(
 		),
 		attachCheckedInput(store, () => root),
 		attachLabelFallback(labels),
-		attachFieldInput(field, store.link),
+		attachFieldInput(
+			field,
+			() => (store.inputOwner === undefined ? store.link : store.inputOwner),
+			() => store.inputRegistration,
+		),
 	);
 
 	return {
@@ -155,10 +184,9 @@ export function useCheckedControl(
 		},
 		after: (merged) => validation(button.after(merged)),
 		get hidden(): HTMLInputAttributes {
-			const { type, form, native, value } = options();
-			const name = store.name;
+			const { type, form, native, name, value, readOnly, inputValidation } = options();
 			return {
-				...validation({}),
+				...(inputValidation === false ? undefined : validation({})),
 				type,
 				// Given with `checked`, so hydration keeps the server's `checked` attribute as the
 				// default a native form reset restores. Before `checked`, which it would otherwise move.
@@ -174,18 +202,22 @@ export function useCheckedControl(
 				"aria-hidden": "true",
 				// Only when given: a `value` property set to "" would submit "" instead of "on".
 				...(value !== undefined ? { value } : undefined),
+				...(readOnly ? { readonly: true } : undefined),
 				...inputAttachments,
 			};
 		},
 		get unchecked(): HTMLInputAttributes {
-			const { form, uncheckedValue } = options();
+			const { form, name, uncheckedValue } = options();
 			return {
 				type: "hidden",
 				form,
-				name: store.name,
+				name,
 				value: uncheckedValue,
 				disabled: store.disabled,
 			};
+		},
+		get input() {
+			return input;
 		},
 	};
 }
