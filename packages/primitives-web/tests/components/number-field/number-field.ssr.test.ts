@@ -1,5 +1,6 @@
 // What NumberField's server HTML holds: the formatted text in the input, the number in the named
-// hidden input, the label's link to the input, the keyboard it asks for; and the props it leaves out.
+// hidden input, the label's link to the input, the keyboard it asks for; no scrub cursor; and the
+// props it leaves out.
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
 
@@ -36,6 +37,12 @@ describe("NumberField server render", () => {
 		const id = /<label[^>]*\bfor="([^"]+)"/.exec(body)?.[1];
 		expect(body).toMatch(new RegExp(`<button[^>]*\\baria-label="Increase"[^>]*`));
 		expect(body).toMatch(new RegExp(`<button[^>]*\\baria-controls="${id}"`));
+	});
+
+	it("renders no ScrubAreaCursor, which moves into the body once mounted", () => {
+		const { body } = render(NumberFieldPage, { props: PRICE });
+		expect(body).toMatch(/<span[^>]*\brole="presentation"/);
+		expect(body.match(/\brole="presentation"/g)).toHaveLength(1);
 	});
 
 	it("emits no attributes for model props or DOM-only properties", () => {
