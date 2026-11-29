@@ -1,4 +1,7 @@
 {
+	"direction-provider": {
+		"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in direction-provider.direction and the direction-aware parts' tests."
+	},
 	"field": {
 		"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the late-labels fixture uses."
 	},
