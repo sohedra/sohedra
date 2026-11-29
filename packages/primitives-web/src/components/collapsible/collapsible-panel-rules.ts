@@ -53,7 +53,7 @@ export const NO_STEP: PanelStep = { kind: "none" };
  * (a find-in-page reveal): measure the open size, with the layout reset for a transition and the
  * keyframes off for an animation.
  */
-export function measureOpenStep(animationType: PanelAnimationType, skipMotion: boolean): PanelStep {
+function measureOpenStep(animationType: PanelAnimationType, skipMotion: boolean): PanelStep {
 	if (animationType === "none") {
 		return {
 			kind: "measure-open",
