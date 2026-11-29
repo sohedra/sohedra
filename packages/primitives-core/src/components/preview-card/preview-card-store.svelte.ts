@@ -150,8 +150,8 @@ export class PreviewCardStore<
 	readonly focusManagerModal = false;
 	/** A card never locks the page scroll. */
 	readonly anchoredScrollLockEnabled = false;
-	/** A card's Positioner is never `inert`. */
-	readonly positionerInert = false;
+	/** Whether the Positioner is `inert`: while closed, so a closing card takes no focus. */
+	readonly positionerInert: boolean = $derived.by(() => !this.open);
 
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => PreviewCardStoreProps<Payload, T>, deps: PreviewCardStoreDeps<T>) {
