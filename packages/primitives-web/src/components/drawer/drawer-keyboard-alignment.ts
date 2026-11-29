@@ -91,6 +91,8 @@ export function connectKeyboardAlignment(
 	};
 
 	const align = () => {
+		// A pass called directly replaces the one a frame was going to run.
+		cancelFrame?.();
 		cancelFrame = null;
 		consumePreempted();
 		const target = session.focusedTarget;
