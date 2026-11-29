@@ -28,6 +28,7 @@ describe("Select.Item", () => {
 		await render(SelectDemo);
 		await userEvent.click(page.getByRole("combobox"));
 		const apple = page.getByRole("option", { name: "Apple" });
+		await expect.element(apple).toBeVisible();
 		// A move over the item with a movement: Playwright's WebKit reports none for its own moves.
 		dispatch(apple, "mousemove", { movementX: 4, movementY: 2 });
 		await expect.element(apple).toHaveAttribute("data-highlighted");
