@@ -119,6 +119,7 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 	// check of an emptied list.
 	#rendered = 0;
 	#cancelEmpty: (() => void) | null = null;
+	#userChanges = $state(0);
 
 	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the value is a list of item values. */
@@ -227,6 +228,11 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 		);
 	}
 
+	/** How many of the user's changes were accepted: the platform's input announces each one. */
+	get userChanges(): number {
+		return this.#userChanges;
+	}
+
 	/** Whether `itemValue` is selected: the value decides, not the selected index. */
 	isSelected(itemValue: unknown): boolean {
 		const value = this.current;
@@ -261,10 +267,22 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 
 	// 4. Intents
 	/**
-	 * Proposes `next`: `onValueChange` first, which may cancel; the value is stored unless it did.
-	 * Returns whether it changed.
+	 * The user proposes `next`: `onValueChange` first, which may cancel; the value is stored unless
+	 * it did, and counts as a user change. Returns whether it changed.
 	 */
-	setValue = (next: unknown, details: SelectRootChangeEventDetails<T>): boolean =>
+	setValue = (next: unknown, details: SelectRootChangeEventDetails<T>): boolean => {
+		const changed = this.#propose(next, details);
+		if (changed) {
+			this.#userChanges += 1;
+		}
+		return changed;
+	};
+
+	/**
+	 * The platform's input was set to `next` from outside (autofill, a script): proposed as
+	 * {@link setValue} does, but the input already announced it, so it counts as no user change.
+	 */
+	inputValue = (next: unknown, details: SelectRootChangeEventDetails<T>): boolean =>
 		this.#propose(next, details);
 
 	#propose(next: unknown, details: SelectRootChangeEventDetails<T>): boolean {
@@ -299,7 +317,7 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 				}
 			}
 			const value = match === -1 ? undefined : values[match];
-			return value != null && this.setValue(value, createChangeEventDetails(REASONS.none, event));
+			return value != null && this.inputValue(value, createChangeEventDetails(REASONS.none, event));
 		});
 
 	/**

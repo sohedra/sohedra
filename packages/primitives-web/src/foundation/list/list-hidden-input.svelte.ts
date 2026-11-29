@@ -3,7 +3,7 @@ import type {
 	FieldRootView,
 	LabelableView,
 } from "@sohedra/primitives-core/foundation/form";
-import type { Bound } from "@sohedra/primitives-core/foundation/kernel";
+import { type Bound, watch } from "@sohedra/primitives-core/foundation/kernel";
 import { BROWSER } from "esm-env";
 import { flushSync } from "svelte";
 import type { Attachment } from "svelte/attachments";
@@ -27,6 +27,8 @@ export interface ListHiddenInputSelection {
 	readonly serializedValue: string;
 	/** The values a multiple list submits, one input each. */
 	readonly serializedValues: readonly string[];
+	/** Counts the user's accepted changes: each one fires `input` and `change` on the input. */
+	readonly userChanges: number;
 	/** A form reset: back to the default without the change callback. */
 	reset(): void;
 }
@@ -78,7 +80,8 @@ export interface ListHiddenInput {
 /**
  * A list popup's hidden inputs: one that holds the value for forms and native validation, takes
  * a text set from outside (autofill, a script) and passes a form's focus to the trigger; and, for
- * a named multiple list, one per selected value.
+ * a named multiple list, one per selected value. The user's changes fire bubbling `input` and
+ * `change` on the single input, as a native field's do; a value the app sets fires nothing.
  */
 export function useListHiddenInput(
 	store: ListHiddenInputView,
@@ -111,7 +114,8 @@ export function useListHiddenInput(
 		}
 	};
 
-	// Keeps the input's value and default in step with the store, and follows form resets.
+	// Keeps the input's value and default in step with the store, fires a user change's events,
+	// and follows form resets.
 	const attachValue: Attachment<HTMLInputElement> = (input) => {
 		// Native validity sees a value the app set before the field's change watcher reads it.
 		$effect.pre(() => {
@@ -125,6 +129,15 @@ export function useListHiddenInput(
 				input.defaultValue = value;
 			}
 		});
+		// A user's accepted change reaches the input as a native field's does.
+		watch(
+			() => selection.userChanges,
+			() => {
+				input.dispatchEvent(new Event("input", { bubbles: true }));
+				input.dispatchEvent(new Event("change", { bubbles: true }));
+			},
+			{ lazy: true },
+		);
 		return onFormReset(input, () => selection.reset());
 	};
 
