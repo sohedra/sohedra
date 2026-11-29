@@ -1,14 +1,18 @@
-// A control's form side: the visually hidden input a checked control keeps its value in, and a
-// field validator whose results the test hands back.
+// A control's form side: the visually hidden input a control keeps its value in, and a field
+// validator whose results the test hands back.
 
-/** The hidden `<input>` of `type` that a checked control renders inside `container`. */
+/**
+ * The hidden `<input>` of `type` that a control renders inside `container`: a checked control's
+ * checkbox or radio, or a list's text input.
+ */
 export function hiddenInput(
 	container: ParentNode,
-	type: "checkbox" | "radio" = "checkbox",
+	type: "checkbox" | "radio" | "text" = "checkbox",
 ): HTMLInputElement {
-	const input = container.querySelector<HTMLInputElement>(
-		`input[type="${type}"][aria-hidden="true"]`,
-	);
+	const input =
+		Array.from(container.querySelectorAll<HTMLInputElement>('input[aria-hidden="true"]')).find(
+			(candidate) => candidate.type === type,
+		) ?? null;
 	if (input === null) {
 		throw new Error(`No hidden ${type} input is rendered inside the container.`);
 	}

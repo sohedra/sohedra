@@ -1,0 +1,230 @@
+// The suite every popup's Positioner runs (Select first): `sideOffset` and `alignOffset` as numbers
+// and functions, what such a function reads after a flip and in right-to-left text, the rest at
+// `collisionPadding` from an edge, transform positioning, and axe while positioned.
+import type {
+	Align,
+	CollisionAvoidance,
+	OffsetFunction,
+	Side,
+} from "@sohedra/primitives-core/foundation/position";
+import { flushSync, type Component } from "svelte";
+import { describe, expect, it } from "vitest";
+import { render } from "vitest-browser-svelte";
+import { page } from "vitest/browser";
+
+import { type AxeOptions, expectNoAxeViolations } from "../kit/kit-axe.js";
+import ConformancePositionerHarness from "./fixtures/conformance-positioner-harness.svelte";
+
+/** The Positioner's props the suite sets. */
+export type PositionerConformanceProps = {
+	"data-testid": string;
+	side?: Side;
+	align?: Align;
+	sideOffset?: number | OffsetFunction;
+	alignOffset?: number | OffsetFunction;
+	collisionPadding?: number;
+	collisionAvoidance?: CollisionAvoidance;
+};
+
+/** The props of a popup's parts the suite sets, which a member maps onto its fixture. */
+export type PositionerConformanceParts = {
+	root: { open: boolean };
+	/** The element the positioner is anchored to. */
+	trigger: { style: string };
+	positioner: PositionerConformanceProps;
+	popup: { style: string; "aria-label"?: string };
+};
+
+/** Describes a popup's Positioner to the suite: its fixture and how the parts' props map onto it. */
+export type PositionerConformanceSetup = {
+	/**
+	 * The popup from all its parts, its anchor first on the page (at the viewport's origin) and its
+	 * Positioner centering the popup below the anchor.
+	 */
+	// oxlint-disable-next-line typescript/no-explicit-any -- each popup's fixture has its own props
+	demo: Component<any>;
+	/** Maps the parts' props onto the fixture's props. */
+	props: (parts: PositionerConformanceParts) => Record<string, unknown>;
+	/** Props that complete the popup the way a page would, and rules the fixture can't satisfy. */
+	axe?: AxeOptions & { popupProps?: { "aria-label"?: string } };
+};
+
+// The anchor sits at the viewport origin and the popup is centered below it, so the positioner
+// starts at x = (anchorWidth - popupWidth) / 2 and y = anchorHeight.
+const anchorWidth = 72;
+const anchorHeight = 36;
+const popupWidth = 52;
+const popupHeight = 24;
+const baselineX = (anchorWidth - popupWidth) / 2;
+const baselineY = anchorHeight;
+
+const triggerStyle = `width: ${anchorWidth}px; height: ${anchorHeight}px; box-sizing: border-box`;
+const popupStyle = `width: ${popupWidth}px; height: ${popupHeight}px`;
+
+const offsetCases = [
+	{
+		prop: "sideOffset",
+		numberPosition: (offset: number) => ({ x: baselineX, y: baselineY + offset }),
+		offsetFunction: ((data) => data.positioner.width + data.anchor.width) as OffsetFunction,
+		functionPosition: { x: baselineX, y: baselineY + popupWidth + anchorWidth },
+	},
+	{
+		prop: "alignOffset",
+		numberPosition: (offset: number) => ({ x: baselineX + offset, y: baselineY }),
+		offsetFunction: ((data) => data.positioner.width) as OffsetFunction,
+		functionPosition: { x: baselineX + popupWidth, y: baselineY },
+	},
+] as const;
+
+const callbackDataCases: Array<{
+	description: string;
+	positioner: Pick<PositionerConformanceProps, "side" | "align">;
+	key: "side" | "align";
+	direction: "ltr" | "rtl";
+	expected: string;
+}> = [
+	{
+		description: "the latest side after a flip",
+		positioner: { side: "left" },
+		key: "side",
+		direction: "ltr",
+		expected: "right",
+	},
+	{
+		description: "the latest align after a flip",
+		positioner: { side: "right", align: "start" },
+		key: "align",
+		direction: "ltr",
+		expected: "end",
+	},
+	{
+		description: "the logical side after a flip",
+		positioner: { side: "inline-start" },
+		key: "side",
+		direction: "ltr",
+		expected: "inline-end",
+	},
+	{
+		description: "the logical side in RTL mode",
+		positioner: { side: "inline-start" },
+		key: "side",
+		direction: "rtl",
+		expected: "inline-start",
+	},
+];
+
+type RenderOptions = {
+	positioner?: Partial<PositionerConformanceProps>;
+	popup?: { style?: string; "aria-label"?: string };
+	open?: boolean;
+	/** The text direction around the popup. */
+	direction?: "ltr" | "rtl";
+	/** The style of a wrapper around the fixture, for its place on the page. */
+	style?: string;
+};
+
+/** Runs the positioner suite for the popup `name` (`"Select"`). */
+export function describePositionerConformance(
+	name: string,
+	setup: () => PositionerConformanceSetup,
+): void {
+	function renderPositioner({ positioner, popup, open = true, direction, style }: RenderOptions) {
+		return render(ConformancePositionerHarness, {
+			demo: setup().demo,
+			toProps: (current: boolean) =>
+				setup().props({
+					root: { open: current },
+					trigger: { style: triggerStyle },
+					positioner: { "data-testid": "positioner", ...positioner },
+					popup: { ...popup, style: popup?.style ?? popupStyle },
+				}),
+			open,
+			direction,
+			style,
+		});
+	}
+
+	const positioner = () => page.getByTestId("positioner");
+
+	describe(`${name} positioner conformance`, () => {
+		it("has no axe violations while positioned", async () => {
+			await renderPositioner({ popup: setup().axe?.popupProps });
+			await expect.poll(() => positioner().element().style.opacity).not.toBe("0");
+			await expect.element(positioner()).toBeVisible();
+			await expectNoAxeViolations(document.body, setup().axe);
+		});
+
+		describe.each(offsetCases)(
+			"prop: $prop",
+			({ prop, numberPosition, offsetFunction, functionPosition }) => {
+				it("offsets the positioner when a number is specified", async () => {
+					const offset = 7;
+					await renderPositioner({ positioner: { [prop]: offset } });
+
+					const { x, y } = numberPosition(offset);
+					const element = positioner().element() as HTMLElement;
+					await expect.poll(() => element.style.transform).toBe(`translate(${x}px, ${y}px)`);
+					expect(element.getBoundingClientRect()).toMatchObject({ x, y });
+				});
+
+				it("offsets the positioner when a function is specified", async () => {
+					await renderPositioner({ positioner: { [prop]: offsetFunction } });
+
+					const { x, y } = functionPosition;
+					const element = positioner().element() as HTMLElement;
+					await expect.poll(() => element.style.transform).toBe(`translate(${x}px, ${y}px)`);
+					expect(element.getBoundingClientRect()).toMatchObject({ x, y });
+				});
+
+				it.each(callbackDataCases)(
+					"reads $description inside the function",
+					async ({ positioner: placement, key, direction, expected }) => {
+						let value = "none";
+						const read: OffsetFunction = (data) => {
+							value = data[key];
+							return 0;
+						};
+						await renderPositioner({ positioner: { ...placement, [prop]: read }, direction });
+
+						await expect.poll(() => value).toBe(expected);
+						await expect.element(positioner()).toHaveAttribute(`data-${key}`, expected);
+					},
+				);
+			},
+		);
+
+		it("rests exactly at collisionPadding from the colliding edge", async () => {
+			const collisionPadding = 12;
+			const screen = await renderPositioner({
+				open: false,
+				positioner: {
+					side: "bottom",
+					sideOffset: 8,
+					collisionPadding,
+					collisionAvoidance: { fallbackAxisSide: "none" },
+				},
+				popup: { style: "width: 200px; height: 1000px; max-height: var(--available-height)" },
+				// The anchor near the bottom, so the bottom-side popup flips to the top and collides
+				// with the viewport's top edge.
+				style: "position: fixed; bottom: 8px; left: 16px",
+			});
+			screen.component.setOpen(true);
+			flushSync();
+
+			await expect.element(positioner()).toHaveAttribute("data-side", "top");
+			// The flip's bias to the preferred side doesn't leak into the resting position: the popup
+			// sits exactly `collisionPadding` from the top edge, not a pixel more.
+			await expect
+				.poll(() => Math.round(positioner().element().getBoundingClientRect().top))
+				.toBe(collisionPadding);
+		});
+
+		it("uses transform positioning without Viewport", async () => {
+			await renderPositioner({});
+
+			await expect
+				.poll(() => (positioner().element() as HTMLElement).style.transform)
+				.toBe(`translate(${baselineX}px, ${baselineY}px)`);
+		});
+	});
+}

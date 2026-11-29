@@ -44,3 +44,24 @@ export function dispatch(
 	flushSync();
 	return result;
 }
+
+/**
+ * A finger's press on `target` as a page sees it before the click: `pointerdown` of type `touch`,
+ * then the compatibility `mousedown`. No real input presses with a touch pointer in the tests.
+ */
+export function touchPress(target: EventTarget | Locator): void {
+	dispatch(target, "pointerdown", { pointerType: "touch" });
+	dispatch(target, "mousedown");
+}
+
+/**
+ * The mouse moving onto `target` as a page sees it, with a movement. Playwright's hover first
+ * scrolls a partly hidden element into view, which would move a list the test watches, and its
+ * WebKit reports no movement.
+ */
+export function moveOnto(target: EventTarget | Locator): void {
+	for (const type of ["pointerover", "pointerenter", "mouseover", "mouseenter", "pointermove"]) {
+		dispatch(target, type, { pointerType: "mouse" });
+	}
+	dispatch(target, "mousemove", { movementX: 1, movementY: 1 });
+}

@@ -149,11 +149,14 @@ the family's words ("the control").
 | `tests/conformance/conformance-part.ts` (`describeConformance`) | Every part: its element, extra props, the user's handler of every event beside its own, class and style, state attributes, `bind:ref`, attachments, `render` and `children`, server rendering and hydration |
 | `conformance-checked-control.ts`                                | Switch, then Checkbox and Radio                                                                                                                                                                             |
 | `conformance-popup.ts`, `conformance-detached-triggers.ts`      | Popover, then every popup                                                                                                                                                                                   |
-| `conformance-field-control.ts`                                  | Switch and Field.Control, then every control that holds a value in a Field                                                                                                                                  |
+| `conformance-field-control.ts`                                  | Switch, Field.Control and Select, then every control that holds a value in a Field                                                                                                                          |
+| `conformance-list.ts`                                           | Select, then Menu and Combobox: opening, keys and the list's ends, typeahead, the pointer's highlight, dismissal without a commit, scrolling into view                                                      |
+| `conformance-positioner.ts`                                     | Select, then every positioned popup: side and align offsets, collision padding, transform positioning                                                                                                       |
 
 A part's conformance setup is a `const` in its component's `<x>.conformance.test.ts`, next to the
-call that uses it; `conformance-setup.ts` types it. The suites' own components are in
-`tests/conformance/fixtures/conformance-<idea>.svelte`.
+call that uses it; `conformance-setup.ts` types it. A part whose only tests are its contract runs it
+from its own `<x>-<part>.test.ts` instead, so the test-kinds check finds a file for the part. The
+suites' own components are in `tests/conformance/fixtures/conformance-<idea>.svelte`.
 
 Lynx runs its own twin of the part contract, with the web's case titles where the case is the same.
 

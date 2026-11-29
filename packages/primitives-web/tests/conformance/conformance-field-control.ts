@@ -1,6 +1,6 @@
-// The suite every control in a Field runs (Switch, Field.Control, then each value control): the
-// states it shares with every field part, focus without a blur, each validation mode, a value set on
-// its native input from outside, and its links to Field.Label and Field.Description.
+// The suite every control in a Field runs (Switch, Field.Control, Select, then each value
+// control): the states it shares with every field part, focus without a blur, each validation mode,
+// a value set on its native input from outside, and its links to Field.Label and Field.Description.
 import type { Component } from "svelte";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -15,7 +15,7 @@ import { hiddenInput } from "../kit/kit-form.js";
  */
 export type FieldControlSetup = {
 	/** The role the control's element has. Nothing else in the fixtures has it. */
-	role: "switch" | "textbox";
+	role: "switch" | "textbox" | "combobox";
 	/**
 	 * The control in a Field.Root (`data-testid="root"`) with a Field.Label (`data-testid="label"`,
 	 * text "Label") before it and a Field.Description (`data-testid="description"`) and a
@@ -29,9 +29,15 @@ export type FieldControlSetup = {
 	 * "Submit" button. Takes `root` and `control`.
 	 */
 	inForm: Component<FieldControlFixtureProps>;
-	/** Gives the control a value as a user does (presses a switch, types into a text box). */
+	/**
+	 * Gives the control a value as a user does (presses a switch, types into a text box, chooses an
+	 * item), and resolves once the control holds it.
+	 */
 	fill: (control: Locator) => Promise<void>;
-	/** Takes the value away again as a user does (presses the switch again, clears the text). */
+	/**
+	 * Takes the value away again as a user does (presses the switch again, clears the text,
+	 * chooses the item that stands for no value).
+	 */
 	clear: (control: Locator) => Promise<void>;
 	/** The type of the hidden input a checked control keeps its value in, if it has one. */
 	hiddenInput?: "checkbox";

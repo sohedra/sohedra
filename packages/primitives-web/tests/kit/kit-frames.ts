@@ -27,9 +27,10 @@ export async function settle(): Promise<void> {
 
 /**
  * Holds the page's animation frames back until the test ends: no frame runs between two inputs.
- * `run()` runs the frames requested so far, at a point the test chooses.
+ * `run()` runs the frames requested so far, at a point the test chooses; `runAll()` runs them and
+ * the frames they request in turn until none is left (at most 20 rounds).
  */
-export function holdFrames(): { run(): void } {
+export function holdFrames(): { run(): void; runAll(): void } {
 	const pending = new Map<number, FrameRequestCallback>();
 	let handle = 0;
 	const request = vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
@@ -44,11 +45,20 @@ export function holdFrames(): { run(): void } {
 		request.mockRestore();
 		cancel.mockRestore();
 	});
+	const run = () => {
+		const callbacks = [...pending.values()];
+		pending.clear();
+		callbacks.forEach((callback) => callback(performance.now()));
+	};
 	return {
-		run() {
-			const callbacks = [...pending.values()];
-			pending.clear();
-			callbacks.forEach((callback) => callback(performance.now()));
+		run,
+		runAll() {
+			for (let round = 0; pending.size > 0; round += 1) {
+				if (round === 20) {
+					throw new Error("Frames kept requesting frames for 20 rounds.");
+				}
+				run();
+			}
 		},
 	};
 }
