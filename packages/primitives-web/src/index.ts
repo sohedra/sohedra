@@ -1,5 +1,3 @@
-// The package entry: every component's exports by name, one statement per component, then the
-// shared types the components' public props and state use, one statement per job that holds them.
 export {
 	Accordion,
 	AccordionHeaderDataAttributes,
@@ -58,6 +56,8 @@ export {
 	type AlertDialogViewportProps,
 	type AlertDialogViewportState,
 } from "./components/alert-dialog/index.js";
+// The package entry: every component's exports by name, one statement per component, then the
+// shared types the components' public props and state use, one statement per job that holds them.
 export {
 	Avatar,
 	type AvatarFallbackProps,
@@ -154,6 +154,58 @@ export {
 	type TextDirection,
 	useDirection,
 } from "./components/direction-provider/index.js";
+export {
+	Drawer,
+	DrawerBackdropCssVariables,
+	DrawerBackdropDataAttributes,
+	type DrawerBackdropProps,
+	type DrawerBackdropState,
+	DrawerCloseDataAttributes,
+	type DrawerCloseProps,
+	type DrawerCloseState,
+	type DrawerContentProps,
+	type DrawerContentState,
+	type DrawerDescriptionProps,
+	type DrawerDescriptionState,
+	type DrawerHandle,
+	type DrawerIndentBackgroundProps,
+	type DrawerIndentBackgroundState,
+	type DrawerIndentProps,
+	type DrawerIndentState,
+	DrawerPopupCssVariables,
+	DrawerPopupDataAttributes,
+	type DrawerPopupProps,
+	type DrawerPopupState,
+	type DrawerPortalProps,
+	type DrawerPortalState,
+	type DrawerProviderProps,
+	type DrawerProviderState,
+	type DrawerRootActions,
+	type DrawerRootChangeEventDetails,
+	type DrawerRootChangeEventReason,
+	type DrawerRootComponent,
+	type DrawerRootProps,
+	type DrawerRootSnapPointChangeEventDetails,
+	type DrawerRootSnapPointChangeEventReason,
+	type DrawerRootState,
+	type DrawerSnapPoint,
+	DrawerSwipeAreaDataAttributes,
+	type DrawerSwipeAreaProps,
+	type DrawerSwipeAreaState,
+	type DrawerSwipeDirection,
+	type DrawerTitleProps,
+	type DrawerTitleState,
+	type DrawerTriggerComponent,
+	DrawerTriggerDataAttributes,
+	type DrawerTriggerProps,
+	type DrawerTriggerState,
+	DrawerViewportCssVariables,
+	DrawerViewportDataAttributes,
+	type DrawerViewportProps,
+	type DrawerViewportState,
+	type DrawerVirtualKeyboardProviderProps,
+	type DrawerVirtualKeyboardProviderState,
+} from "./components/drawer/index.js";
 export {
 	Field,
 	type FieldControlChangeEventDetails,
