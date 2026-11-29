@@ -167,6 +167,11 @@
 			"svelte": "./src/foundation/form/index.ts",
 			"default": "./src/foundation/form/index.ts"
 		},
+		"./foundation/gesture": {
+			"types": "./src/foundation/gesture/index.ts",
+			"svelte": "./src/foundation/gesture/index.ts",
+			"default": "./src/foundation/gesture/index.ts"
+		},
 		"./foundation/hover": {
 			"types": "./src/foundation/hover/index.ts",
 			"svelte": "./src/foundation/hover/index.ts",
@@ -359,6 +364,11 @@
 				"types": "./dist/foundation/form/index.d.ts",
 				"svelte": "./dist/foundation/form/index.js",
 				"default": "./dist/foundation/form/index.js"
+			},
+			"./foundation/gesture": {
+				"types": "./dist/foundation/gesture/index.d.ts",
+				"svelte": "./dist/foundation/gesture/index.js",
+				"default": "./dist/foundation/gesture/index.js"
 			},
 			"./foundation/hover": {
 				"types": "./dist/foundation/hover/index.d.ts",
