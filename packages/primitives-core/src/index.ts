@@ -76,6 +76,16 @@ export {
 	type FormSubmitEventReason,
 } from "./components/form/index.js";
 export {
+	type MeterIndicatorState,
+	type MeterLabelState,
+	type MeterRootState,
+	MeterStore,
+	type MeterStoreDeps,
+	type MeterStoreProps,
+	type MeterTrackState,
+	type MeterValueState,
+} from "./components/meter/index.js";
+export {
 	closeTakesActiveTrigger,
 	createPopoverHandle,
 	isTouchPressOpen,
