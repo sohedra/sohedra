@@ -621,10 +621,9 @@ export function useFocusManager(
 				const doc = ownerDocument(focusElement);
 				const previouslyFocused = activeElement(doc);
 				const requestsAtOpen = focusRequestCount();
-				// Whether focus is inside the popup a microtask after the open: an element focused itself on
-				// mount (Svelte applies `autofocus` in a microtask), and keeps focus. Read before the wait
-				// below, which in Svelte's async mode lasts a frame: focus the app moves inside meanwhile is
-				// the app's, and stays too.
+				// Focus inside the popup a microtask after the open (Svelte applies `autofocus` then) keeps
+				// it. Read before the wait below, a frame in Svelte's async mode: focus the app moves inside
+				// meanwhile stays too.
 				let focusedInsideAtOpen = false;
 				webScheduler.microtask(() => {
 					focusedInsideAtOpen = contains(focusElement, activeElement(doc));
