@@ -37,6 +37,21 @@ export {
 	type CheckboxGroupState,
 } from "./components/checkbox-group/index.js";
 export {
+	Collapsible,
+	CollapsiblePanelCssVariables,
+	CollapsiblePanelDataAttributes,
+	type CollapsiblePanelProps,
+	type CollapsiblePanelState,
+	type CollapsibleRootChangeEventDetails,
+	type CollapsibleRootChangeEventReason,
+	CollapsibleRootDataAttributes,
+	type CollapsibleRootProps,
+	type CollapsibleRootState,
+	CollapsibleTriggerDataAttributes,
+	type CollapsibleTriggerProps,
+	type CollapsibleTriggerState,
+} from "./components/collapsible/index.js";
+export {
 	CSPProvider,
 	type CSPProviderProps,
 	type CSPProviderState,

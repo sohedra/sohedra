@@ -55,6 +55,11 @@
 			"svelte": "./src/components/checkbox-group/index.ts",
 			"default": "./src/components/checkbox-group/index.ts"
 		},
+		"./collapsible": {
+			"types": "./src/components/collapsible/index.ts",
+			"svelte": "./src/components/collapsible/index.ts",
+			"default": "./src/components/collapsible/index.ts"
+		},
 		"./csp-provider": {
 			"types": "./src/components/csp-provider/index.ts",
 			"svelte": "./src/components/csp-provider/index.ts",
@@ -162,6 +167,11 @@
 				"types": "./dist/components/checkbox-group/index.d.ts",
 				"svelte": "./dist/components/checkbox-group/index.js",
 				"default": "./dist/components/checkbox-group/index.js"
+			},
+			"./collapsible": {
+				"types": "./dist/components/collapsible/index.d.ts",
+				"svelte": "./dist/components/collapsible/index.js",
+				"default": "./dist/components/collapsible/index.js"
 			},
 			"./csp-provider": {
 				"types": "./dist/components/csp-provider/index.d.ts",
