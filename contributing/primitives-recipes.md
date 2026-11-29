@@ -97,6 +97,12 @@ most containers are this.
     `required`, `disabled`, `form` and the native constraints. A spread `<input>` also gives
     `defaultChecked` or `defaultValue`, or hydration drops the server's default (see
     [pitfalls.md](pitfalls.md)).
+- **Pressable parts members:** Button (`focusableWhenDisabled` and `nativeButton` its props), and
+  the Close parts and triggers of the popups. Button's state is `{ disabled }`, made in its script.
+- **Providers** (DirectionProvider, CSPProvider) render no element: each sets a kernel context
+  (`DirectionContext`, `CspContext`) that the parts read with `getOr` and a null object (`LTR`,
+  `DEFAULT_CSP`). A part that renders an inline `<style>` or `<script>` takes the CSP settings'
+  nonce and leaves the style out when they disable style elements.
 - **List popup members:** Select now; Combobox (and Autocomplete) as it moves in. Select.Positioner
   doesn't render the shared `AnchoredPositioner`: while its selected item is aligned with the
   trigger, its Popup places it and its side reads `none`.
