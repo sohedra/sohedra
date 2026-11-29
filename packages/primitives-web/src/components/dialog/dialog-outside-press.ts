@@ -1,0 +1,40 @@
+// Where an outside press of a dialog landed, as the dialog's store asks: the store decides whether
+// it dismisses.
+import type { DialogStore } from "@sohedra/primitives-core/dialog";
+
+import { PORTAL_ATTRIBUTE } from "../../foundation/focus/index.js";
+import { contains, getTarget, type WebTypes } from "../../foundation/kernel/index.js";
+
+// A press with the main button, or a tap with exactly one finger (on `touchend`, the lifted one).
+function isPrimaryPress(event: MouseEvent | TouchEvent): boolean {
+	if ("button" in event && event.button !== 0) {
+		return false;
+	}
+	if ("touches" in event) {
+		if (event.type === "touchend") {
+			return event.changedTouches.length === 1 && event.touches.length === 0;
+		}
+		return event.touches.length === 1;
+	}
+	return true;
+}
+
+/**
+ * Whether an outside press dismisses the dialog: the store's answer for where it landed (its own
+ * backdrop, or an element around the popup that isn't a portal, such as a Viewport).
+ */
+export function isDialogDismissingPress(
+	dialog: DialogStore<unknown, WebTypes>,
+	event: MouseEvent | PointerEvent | TouchEvent,
+): boolean {
+	// Boundary: an event's target is an element for the presses the dismissal reads.
+	const target = getTarget(event) as Element | null;
+	return dialog.dismissesOnOutsidePress({
+		primary: isPrimaryPress(event),
+		hasBackdrop: dialog.hasBackdrop,
+		onOwnBackdrop:
+			(target != null &&
+				(target === dialog.internalBackdropElement || target === dialog.backdropElement)) ||
+			(contains(target, dialog.popupElement) && !target?.hasAttribute(PORTAL_ATTRIBUTE)),
+	});
+}

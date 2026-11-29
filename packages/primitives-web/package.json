@@ -70,6 +70,11 @@
 			"svelte": "./src/components/csp-provider/index.ts",
 			"default": "./src/components/csp-provider/index.ts"
 		},
+		"./dialog": {
+			"types": "./src/components/dialog/index.ts",
+			"svelte": "./src/components/dialog/index.ts",
+			"default": "./src/components/dialog/index.ts"
+		},
 		"./direction-provider": {
 			"types": "./src/components/direction-provider/index.ts",
 			"svelte": "./src/components/direction-provider/index.ts",
@@ -207,6 +212,11 @@
 				"types": "./dist/components/csp-provider/index.d.ts",
 				"svelte": "./dist/components/csp-provider/index.js",
 				"default": "./dist/components/csp-provider/index.js"
+			},
+			"./dialog": {
+				"types": "./dist/components/dialog/index.d.ts",
+				"svelte": "./dist/components/dialog/index.js",
+				"default": "./dist/components/dialog/index.js"
 			},
 			"./direction-provider": {
 				"types": "./dist/components/direction-provider/index.d.ts",
