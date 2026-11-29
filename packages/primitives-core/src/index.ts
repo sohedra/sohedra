@@ -14,6 +14,7 @@ export {
 	AvatarStore,
 	type ImageLoadingStatus,
 } from "./components/avatar/index.js";
+export type { ButtonState } from "./components/button/index.js";
 export {
 	type CheckboxIndicatorState,
 	checkboxIndicatorState,
