@@ -28,7 +28,8 @@ describe("NumberField.Increment", () => {
 	describe("ARIA attributes", () => {
 		it("has the Increase label", async () => {
 			const { button } = await setup({ withInput: false, defaultValue: undefined });
-			await expect.element(button).toHaveAccessibleName("Increase");
+			const label = "Increase";
+			await expect.element(button).toHaveAccessibleName(label);
 		});
 
 		it("names the input it controls in aria-controls", async () => {

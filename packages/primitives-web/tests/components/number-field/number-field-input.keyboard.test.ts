@@ -24,6 +24,12 @@ function selectAll(input: Locator) {
 }
 
 describe("NumberField.Input", () => {
+	it("blocks a non-numeric character typed on the keyboard", async () => {
+		const { input } = await setup();
+		await userEvent.keyboard("a");
+		await expect.element(input).toHaveValue("");
+	});
+
 	describe("stepping keys", () => {
 		it("increments on ArrowUp", async () => {
 			const { input } = await setup({ defaultValue: 0 });
