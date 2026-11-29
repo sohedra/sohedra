@@ -1,6 +1,6 @@
-// The suite every popup's Positioner runs (Select first): `sideOffset` and `alignOffset` as numbers
-// and functions, what such a function reads after a flip and in right-to-left text, the rest at
-// `collisionPadding` from an edge, transform positioning, and axe while positioned.
+// The suite every popup's Positioner runs (Select first): `sideOffset` and `alignOffset`, what an
+// offset function reads after a flip and right to left, the rest at `collisionPadding`, transform
+// positioning (top/left in a Viewport), and axe while positioned.
 import type {
 	Align,
 	CollisionAvoidance,
@@ -33,6 +33,8 @@ export type PositionerConformanceParts = {
 	trigger: { style: string };
 	positioner: PositionerConformanceProps;
 	popup: { style: string; "aria-label"?: string };
+	/** Whether the popup's content sits in the component's Viewport part. */
+	viewport: boolean;
 };
 
 /** Describes a popup's Positioner to the suite: its fixture and how the parts' props map onto it. */
@@ -47,6 +49,11 @@ export type PositionerConformanceSetup = {
 	props: (parts: PositionerConformanceParts) => Record<string, unknown>;
 	/** Props that complete the popup the way a page would, and rules the fixture can't satisfy. */
 	axe?: AxeOptions & { popupProps?: { "aria-label"?: string } };
+	/**
+	 * Whether the component has a Viewport part, inside which the positioner is placed with
+	 * `top`/`left` instead of a transform.
+	 */
+	viewport?: boolean;
 };
 
 // The anchor sits at the viewport origin and the popup is centered below it, so the positioner
@@ -121,6 +128,10 @@ type RenderOptions = {
 	direction?: "ltr" | "rtl";
 	/** The style of a wrapper around the fixture, for its place on the page. */
 	style?: string;
+	/** Whether the content starts in the Viewport part. */
+	viewport?: boolean;
+	/** Adds a "Toggle Viewport" button after the fixture, which mounts and unmounts the Viewport. */
+	viewportToggle?: boolean;
 };
 
 /** Runs the positioner suite for the popup `name` (`"Select"`). */
@@ -128,17 +139,28 @@ export function describePositionerConformance(
 	name: string,
 	setup: () => PositionerConformanceSetup,
 ): void {
-	function renderPositioner({ positioner, popup, open = true, direction, style }: RenderOptions) {
+	function renderPositioner({
+		positioner,
+		popup,
+		open = true,
+		direction,
+		style,
+		viewport = false,
+		viewportToggle = false,
+	}: RenderOptions) {
 		return render(ConformancePositionerHarness, {
 			demo: setup().demo,
-			toProps: (current: boolean) =>
+			toProps: (current: boolean, inViewport: boolean) =>
 				setup().props({
 					root: { open: current },
 					trigger: { style: triggerStyle },
 					positioner: { "data-testid": "positioner", ...positioner },
 					popup: { ...popup, style: popup?.style ?? popupStyle },
+					viewport: inViewport,
 				}),
 			open,
+			viewport,
+			viewportToggle,
 			direction,
 			style,
 		});
@@ -226,5 +248,41 @@ export function describePositionerConformance(
 				.poll(() => (positioner().element() as HTMLElement).style.transform)
 				.toBe(`translate(${baselineX}px, ${baselineY}px)`);
 		});
+
+		it.runIf(setup().viewport)("uses top/left positioning with Viewport", async () => {
+			await renderPositioner({ viewport: true });
+
+			const element = positioner().element() as HTMLElement;
+			await expect.poll(() => element.style.opacity).not.toBe("0");
+			await expect.element(positioner()).toBeVisible();
+			expect(element.style.transform).toBe("");
+			// A pass can measure the popup before it has a size, so wait for the final coordinates.
+			await expect.poll(() => element.style.left).toBe(`${baselineX}px`);
+			await expect.poll(() => element.style.top).toBe(`${baselineY}px`);
+		});
+
+		it.runIf(setup().viewport)(
+			"updates positioning when Viewport mounts and unmounts",
+			async () => {
+				await renderPositioner({ viewportToggle: true });
+				const element = positioner().element() as HTMLElement;
+				// A script's click: the open popup may lie over the button, and the press isn't the case.
+				const toggle = () =>
+					(page.getByRole("button", { name: "Toggle Viewport" }).element() as HTMLElement).click();
+
+				await expect
+					.poll(() => element.style.transform)
+					.toBe(`translate(${baselineX}px, ${baselineY}px)`);
+
+				toggle();
+				await expect.poll(() => element.style.transform).toBe("");
+				await expect.poll(() => element.style.top).toBe(`${baselineY}px`);
+
+				toggle();
+				await expect
+					.poll(() => element.style.transform)
+					.toBe(`translate(${baselineX}px, ${baselineY}px)`);
+			},
+		);
 	});
 }

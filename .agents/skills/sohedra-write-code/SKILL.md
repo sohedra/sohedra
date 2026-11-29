@@ -47,6 +47,7 @@ copy its shape, names, sections and order. Paths are under `packages/`.
 | A part test                                         | `primitives-web/tests/components/switch/switch-root.test.ts`, `switch-thumb.test.ts`                             |
 | Conformance, a11y, server, hydration tests          | `primitives-web/tests/components/switch/switch.{conformance,a11y,ssr,hydration}.test.ts`                         |
 | A popup's tests                                     | `primitives-web/tests/components/popover/`: the popup suites in `popover.conformance`, time in `popover.hover`   |
+| A hover popup's tests                               | `primitives-web/tests/components/tooltip/`: time in `tooltip.hover` and `tooltip-provider`, the kit's fake time  |
 | A group's tests, and its items'                     | `primitives-web/tests/components/radio-group/`, `radio/`: the group's demo, in-field and in-form shells          |
 | An entry's exports test                             | `primitives-web/tests/components/popover/popover.exports.test.ts`                                                |
 | Fixtures                                            | `primitives-web/tests/components/switch/fixtures/switch-{demo,in-form,page}.svelte`                              |

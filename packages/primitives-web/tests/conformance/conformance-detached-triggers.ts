@@ -3,7 +3,7 @@
 // root ownership across remounts and reparented triggers.
 import type { Component } from "svelte";
 import { flushSync } from "svelte";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
@@ -192,6 +192,14 @@ export function describeDetachedTriggersConformance(
 	}
 
 	describe(`${name} detached triggers conformance`, () => {
+		// A focus opens a popup only while it is `:focus-visible`: after a key, not after a click
+		// an earlier test made.
+		beforeEach(async () => {
+			if (setup().openInteractions.includes("focus")) {
+				await userEvent.keyboard("{Escape}");
+			}
+		});
+
 		describe.each([{ mode: "contained" as const }, { mode: "detached" as const }])(
 			"$mode triggers",
 			({ mode }) => {

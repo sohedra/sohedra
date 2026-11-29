@@ -3,56 +3,20 @@
 // since `expect.element` retries by advancing fake time.
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { PATIENT_CLICK_THRESHOLD } from "@sohedra/primitives-core/popover";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { commands, type Locator, page, userEvent } from "vitest/browser";
+import { type Locator, page, userEvent } from "vitest/browser";
 
 import { Popover } from "#lib/components/popover/index.js";
 
 import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
+import { away, fakeHover, fakeLeave } from "../../kit/kit-hover.js";
+import { rest, useFakeTime } from "../../kit/kit-time.js";
 import PopoverAppOpen from "./fixtures/popover-app-open.svelte";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
 import PopoverHandleMove from "./fixtures/popover-handle-move.svelte";
 import PopoverHoverTriggers from "./fixtures/popover-hover-triggers.svelte";
-
-function useFakeTime() {
-	beforeEach(() => {
-		vi.useFakeTimers({
-			toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date", "performance"],
-		});
-	});
-	afterEach(() => {
-		vi.useRealTimers();
-	});
-}
-
-/** Lets `ms` of fake time pass, then applies Svelte's updates. */
-async function rest(ms: number) {
-	vi.advanceTimersByTime(ms);
-	await settle();
-}
-
-/**
- * Fake time: Vitest advances fake timers by 50 ms for every 50 ms a real input takes, so a case that
- * times an input to within a delay sends the pointer's events itself, at the fake time it means.
- */
-function fakeHover(element: Element) {
-	dispatch(element, "pointerenter", { pointerType: "mouse" });
-	dispatch(element, "mouseenter");
-	dispatch(element, "mousemove", { movementX: 10, movementY: 10 });
-}
-
-/** The fake-time counterpart of `away`: the pointer leaves `element` away from the popup. */
-function fakeLeave(element: Element) {
-	dispatch(element, "mouseleave", { clientX: -100, clientY: -100, relatedTarget: document.body });
-}
-
-/** The real pointer leaves for the page's top-left corner, away from every popup. */
-async function away() {
-	await commands.parkPointer();
-	await settle();
-}
 
 const popup = () => page.getByTestId("popup").query();
 
