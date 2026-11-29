@@ -64,6 +64,53 @@ describe("Form", () => {
 			expect(second).toHaveBeenCalledTimes(2);
 		});
 
+		it("validates a NumberField's field with the rest", async () => {
+			const screen = await render(FormFields, {
+				fields: [
+					{
+						root: { name: "username" },
+						controls: [{ props: { defaultValue: "", required: true } }],
+						error: {},
+					},
+					{
+						root: { name: "quantity", validate: () => "error" },
+						controls: [{ kind: "number-field", props: { defaultValue: 5 } }],
+						error: {},
+					},
+				],
+			});
+			const errors = screen.getByTestId("error");
+			expect(errors.query()).toBe(null);
+
+			screen.component.validate();
+
+			await expect.poll(() => errors.elements().length).toBe(2);
+		});
+
+		it("validates only a NumberField's field when given its name", async () => {
+			const screen = await render(FormFields, {
+				fields: [
+					{
+						root: { name: "username" },
+						controls: [{ props: { defaultValue: "", required: true } }],
+						error: {},
+					},
+					{
+						root: { name: "quantity", validate: () => "number field error" },
+						controls: [{ kind: "number-field", props: { defaultValue: 5 } }],
+						error: {},
+					},
+				],
+			});
+			const errors = screen.getByTestId("error");
+			expect(errors.query()).toBe(null);
+
+			screen.component.validate("quantity");
+
+			await expect.element(errors).toHaveTextContent("number field error");
+			expect(errors.elements()).toHaveLength(1);
+		});
+
 		it("reaches only the current registration after its name, id and control change", async () => {
 			const initialValidate = vi.fn(() => null);
 			const renamedValidate = vi.fn(() => null);

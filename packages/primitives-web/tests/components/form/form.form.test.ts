@@ -173,6 +173,32 @@ describe("Form", () => {
 	});
 
 	describe("onFormSubmit", () => {
+		it("runs once submitted, with each field's value", async () => {
+			const submitSpy = vi.fn((formValues: unknown, eventDetails: Form.SubmitEventDetails) => ({
+				formValues,
+				eventDetails,
+			}));
+			const { submit } = await setup({
+				form: { onFormSubmit: submitSpy },
+				fields: [
+					{ root: { name: "username" }, controls: [{ props: { defaultValue: "alice132" } }] },
+					{
+						root: { name: "quantity" },
+						controls: [{ kind: "number-field", props: { defaultValue: 5 } }],
+					},
+				],
+			});
+
+			await userEvent.click(submit);
+
+			expect(submitSpy.mock.calls.length).toBe(1);
+			expect(submitSpy.mock.results.at(-1)?.value.formValues).toEqual({
+				username: "alice132",
+				quantity: 5,
+			});
+			expect(submitSpy.mock.results.at(-1)?.value.eventDetails.event.defaultPrevented).toBe(true);
+		});
+
 		it("does not run while the form is invalid", async () => {
 			const submitSpy = vi.fn();
 			const { screen, submit } = await setup({

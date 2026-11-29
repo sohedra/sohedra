@@ -9,6 +9,7 @@ import { userEvent } from "vitest/browser";
 import { tabAway } from "../../kit/kit-keyboard.js";
 import FieldBound from "./fixtures/field-bound.svelte";
 import FieldDemo from "./fixtures/field-demo.svelte";
+import FieldNumberField from "./fixtures/field-number-field.svelte";
 
 /** The demo, with its parts. */
 async function setup(props: ComponentProps<typeof FieldDemo> = {}) {
@@ -93,6 +94,49 @@ describe("Field.Root", () => {
 
 			// The baseline is still the field's original value, not the swapped-in control's default.
 			await userEvent.fill(control, "a");
+			await expect.element(root).not.toHaveAttribute("data-dirty");
+		});
+
+		it("clears dirty once an empty text control that took over from an empty NumberField is empty again", async () => {
+			const screen = await render(FieldNumberField, { swappable: true });
+			const root = screen.getByTestId("root");
+
+			await userEvent.click(screen.getByRole("button", { name: "swap" }));
+			const control = screen.getByTestId("control");
+			await expect.element(root).not.toHaveAttribute("data-dirty");
+
+			await userEvent.fill(control, "x");
+			await expect.element(root).toHaveAttribute("data-dirty", "");
+
+			await userEvent.fill(control, "");
+			await expect.element(root).not.toHaveAttribute("data-dirty");
+		});
+	});
+
+	describe("with a NumberField, whose empty value is null", () => {
+		it("clears data-dirty once the number returns to its empty initial value", async () => {
+			const screen = await render(FieldNumberField);
+			const root = screen.getByTestId("root");
+			const control = screen.getByTestId("control");
+
+			await expect.element(root).not.toHaveAttribute("data-dirty");
+
+			await userEvent.fill(control, "5");
+			await expect.element(root).toHaveAttribute("data-dirty", "");
+
+			await userEvent.fill(control, "");
+			await expect.element(root).not.toHaveAttribute("data-dirty");
+		});
+
+		it("takes its baseline once, so emptying the number clears data-dirty", async () => {
+			const screen = await render(FieldNumberField);
+			const root = screen.getByTestId("root");
+			const control = screen.getByTestId("control");
+
+			await userEvent.fill(control, "5");
+			await expect.element(root).toHaveAttribute("data-dirty", "");
+
+			await userEvent.fill(control, "");
 			await expect.element(root).not.toHaveAttribute("data-dirty");
 		});
 	});
