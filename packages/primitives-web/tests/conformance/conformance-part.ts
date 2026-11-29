@@ -3,7 +3,7 @@
 // snippets, and server rendering with hydration).
 import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import { flushSync } from "svelte";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
@@ -171,6 +171,11 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			const inside =
 				element.querySelector('[data-testid="content"]') ??
 				element.querySelector('[data-testid="children"]');
+			// Firefox submits a form on a synthetic `submit` nothing cancels, which would load the
+			// page: the document cancels it.
+			const stopSubmit = (event: Event) => event.preventDefault();
+			element.ownerDocument.addEventListener("submit", stopSubmit);
+			onTestFinished(() => element.ownerDocument.removeEventListener("submit", stopSubmit));
 			// Synthetic: every type, also those no input sends to this element (a `focusout` on a
 			// `div`), and from its content too, which a portal may have moved out of the app's root.
 			for (const type of EVENT_TYPES) {
