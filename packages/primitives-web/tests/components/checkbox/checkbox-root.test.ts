@@ -15,6 +15,7 @@ import CheckboxDynamicLabel from "./fixtures/checkbox-dynamic-label.svelte";
 import CheckboxRootBound from "./fixtures/checkbox-root-bound.svelte";
 import CheckboxRootInLabel from "./fixtures/checkbox-root-in-label.svelte";
 import CheckboxRootInParent from "./fixtures/checkbox-root-in-parent.svelte";
+import CheckboxRootWithLabels from "./fixtures/checkbox-root-with-labels.svelte";
 
 // An empty checkbox has no size, and userEvent only clicks visible elements.
 const SIZED = "display: inline-block; width: 16px; height: 16px";
@@ -221,6 +222,26 @@ describe("Checkbox.Root", () => {
 
 		await userEvent.click(checkbox);
 		await expect.element(checkbox).toHaveAttribute("aria-checked", "false");
+	});
+
+	it("puts its id on the native button, and none on the hidden input", async () => {
+		const screen = await render(CheckboxRootWithLabels, {
+			labels: [{ for: "myCheckbox", text: "Toggle" }],
+			id: "myCheckbox",
+			nativeButton: true,
+			renderButton: true,
+			style: SIZED,
+		});
+		const checkbox = screen.getByRole("checkbox");
+		await expect.element(checkbox).toHaveAttribute("id", "myCheckbox");
+
+		const hidden = hiddenInput(screen.container);
+		expect(hidden).not.toBe(undefined);
+		expect(hidden).not.toHaveAttribute("id", "myCheckbox");
+
+		await expect.element(checkbox).toHaveAttribute("aria-checked", "false");
+		await userEvent.click(screen.getByText("Toggle"));
+		await expect.element(checkbox).toHaveAttribute("aria-checked", "true");
 	});
 
 	describe("with native labels", () => {

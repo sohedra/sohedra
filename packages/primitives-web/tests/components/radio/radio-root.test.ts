@@ -1,6 +1,6 @@
-// Radio.Root behaviour only a radio has: its state attributes, its value (null too), aria-label
-// over a label, an arrow key's selection, and a Field's focus outside a group. What every checked
-// control shares runs in radio.conformance.test.ts.
+// Radio.Root behaviour only a radio has: its state attributes, its value (null too), its id on a
+// native button, aria-label over a label, an arrow key's selection, and a Field's focus outside a
+// group. What every checked control shares runs in radio.conformance.test.ts.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
@@ -43,6 +43,32 @@ describe("Radio.Root", () => {
 		await expect.element(radioNull).toHaveAttribute("aria-checked", "true");
 		await userEvent.click(radioA);
 		await expect.element(radioNull).toHaveAttribute("aria-checked", "false");
+	});
+
+	it("puts its id on the native button, not the hidden input, which a linked label presses", async () => {
+		const screen = await render(RadioGroupDemo, {
+			group: { defaultValue: "b" },
+			radios: [
+				{
+					render: "button",
+					label: "native-for",
+					labelFor: "myRadio",
+					labelText: "A",
+					props: { value: "a", id: "myRadio", "data-testid": "a" },
+				},
+				radio("b", "b"),
+			],
+		});
+		const radioA = screen.getByTestId("a");
+		await expect.element(radioA).toHaveAttribute("id", "myRadio");
+
+		const hiddenInput = radioA.element().nextElementSibling as HTMLInputElement | null;
+		expect(hiddenInput?.tagName).toBe("INPUT");
+		expect(hiddenInput).not.toHaveAttribute("id", "myRadio");
+
+		await expect.element(radioA).toHaveAttribute("aria-checked", "false");
+		await userEvent.click(screen.getByTestId("label"));
+		await expect.element(radioA).toHaveAttribute("aria-checked", "true");
 	});
 
 	it("is named by aria-label over a wrapping label", async () => {
