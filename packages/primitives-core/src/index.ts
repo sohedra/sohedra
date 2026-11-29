@@ -1,5 +1,6 @@
 // The package entry: every component's store, rules, handle and types by name, one statement per
 // component. The shared building blocks are the `./foundation/<job>` entries'.
+export { AlertDialogHandle, createAlertDialogHandle } from "./components/alert-dialog/index.js";
 export {
 	ACCORDION_PANEL_KEEP_MOUNTED_WARNING,
 	type AccordionHeaderState,
@@ -85,6 +86,33 @@ export {
 	sizePhaseStep,
 } from "./components/collapsible/index.js";
 export {
+	createDialogHandle,
+	DIALOG_NAMES,
+	type DialogBackdropState,
+	type DialogCloseState,
+	dialogCloseTakesActiveTrigger,
+	type DialogDescriptionState,
+	DialogHandle,
+	dialogModal,
+	type DialogOutsidePress,
+	dialogOutsidePress,
+	type DialogParentView,
+	dialogPointerDismissalDisabled,
+	type DialogPopupState,
+	type DialogPortalState,
+	type DialogPressContext,
+	type DialogRootChangeEventDetails,
+	type DialogRootChangeEventReason,
+	type DialogRootState,
+	DialogStore,
+	type DialogStoreDeps,
+	type DialogStoreProps,
+	type DialogTitleState,
+	type DialogTriggerState,
+	type DialogVariant,
+	type DialogViewportState,
+	dismissesOnOutsidePress,
+} from "./components/dialog/index.js";
 	type FieldControlChangeEventDetails,
 	type FieldControlChangeEventReason,
 	type FieldControlEnterSource,
