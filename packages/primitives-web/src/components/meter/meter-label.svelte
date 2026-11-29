@@ -18,8 +18,8 @@
 	const meter = MeterRootContext.get("Meter.Label");
 
 	// 3. Shared behaviours
-	// The meter's `aria-labelledby` names this id while the element is in the document: claimed in
-	// effect timing, so the attribute appears after hydration and never names a missing label.
+	// The meter's `aria-labelledby` names this id from the first render on (the server's too), and
+	// after mount only while the element is in the document.
 	const claimed = useClaimedId(meter.labelId, () => ({ id }), { defaultId: sohedraId(uid) });
 </script>
 

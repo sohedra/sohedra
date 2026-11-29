@@ -23,12 +23,20 @@ describe("Progress server render", () => {
 		expect(body).toMatch(/width: 40%/);
 	});
 
-	it("renders an indeterminate bar without a value, a width or a label link", () => {
+	it("renders an indeterminate bar without a value or a width", () => {
 		const body = serverHtml({ value: null });
 		expect(body).not.toMatch(/aria-valuenow/);
 		expect(body).toMatch(/aria-valuetext="indeterminate progress"/);
 		expect(body.match(/data-indeterminate=""/g)).toHaveLength(5);
 		expect(body).not.toMatch(/width: [\d.]+%/);
-		expect(body).not.toMatch(/aria-labelledby/);
+	});
+
+	it("renders the label with its id, and the progress bar named by it", () => {
+		const body = serverHtml();
+		const labelId = body.match(/<span[^>]*id="([^"]+)"[^>]*>Uploading<\/span>/)?.[1];
+		expect(labelId).toBeTruthy();
+		expect(body).toMatch(
+			new RegExp(`<div[^>]*aria-labelledby="${labelId}"[^>]*role="progressbar"`),
+		);
 	});
 });

@@ -1,10 +1,11 @@
 // MeterStore: its range defaults, the value clamped and placed in the range, the formatted value
 // through the platform's locale service, and `aria-valuetext` from `getAriaValueText`.
+import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
 import { MeterStore, type MeterStoreProps } from "../../../src/components/meter/index.js";
 import type { NumberFormatOptions } from "../../../src/foundation/kernel/index.js";
-import { track } from "../../kit/kit-effects.svelte.js";
+import { root, track } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform, type FakePlatform } from "../../kit/kit-fake-platform.js";
 
 type MutableProps = { -readonly [K in keyof MeterStoreProps]: MeterStoreProps[K] };
@@ -33,7 +34,7 @@ function setup(
 	platform: FakePlatform = formattingPlatform().platform,
 ) {
 	const props = $state<MutableProps>({ ...DEFAULTS, ...initial });
-	const store = new MeterStore(() => props, { platform });
+	const store = new MeterStore(() => props, { platform, labelId: "meter-label" });
 	return { props, store };
 }
 
@@ -89,6 +90,14 @@ describe("MeterStore", () => {
 	it("has no state of its own for its parts", () => {
 		const { store } = setup({ value: 30 });
 		expect(store.state).toEqual({});
+	});
+	it("names its reserved label id until connected, and no label once connected without one", () => {
+		const { store } = setup({ value: 30 });
+		expect(store.labelId.current).toBe("meter-label");
+
+		root(() => store.connect());
+		flushSync();
+
 		expect(store.labelId.current).toBeUndefined();
 	});
 });

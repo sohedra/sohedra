@@ -4,6 +4,7 @@
   element.
 -->
 <script lang="ts">
+	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { MeterStore, type MeterRootState } from "@sohedra/primitives-core/meter";
 
 	import { Part, visuallyHidden, webPlatform } from "../../foundation/kernel/index.js";
@@ -23,10 +24,14 @@
 		...rest
 	}: MeterRootProps = $props();
 
+	const uid = $props.id();
+
 	// 2. Store and context
 	const meter = new MeterStore(() => ({ value, min, max, format, locale, getAriaValueText }), {
 		platform: webPlatform,
+		labelId: sohedraId(uid, "label"),
 	});
+	meter.connect();
 	MeterRootContext.set(meter);
 </script>
 

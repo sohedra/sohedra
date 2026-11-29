@@ -1,10 +1,11 @@
 // ProgressStore: indeterminate without a finite value, the status as the value moves, the value
 // clamped and formatted through the platform's locale service, and `aria-valuetext`.
+import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
 import { ProgressStore, type ProgressStoreProps } from "../../../src/components/progress/index.js";
 import type { NumberFormatOptions } from "../../../src/foundation/kernel/index.js";
-import { track } from "../../kit/kit-effects.svelte.js";
+import { root, track } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform, type FakePlatform } from "../../kit/kit-fake-platform.js";
 
 type MutableProps = { -readonly [K in keyof ProgressStoreProps]: ProgressStoreProps[K] };
@@ -30,7 +31,7 @@ function formattingPlatform() {
 /** The store as Progress.Root builds it, its props as `$state`. */
 function setup(initial: Partial<MutableProps>, platform: FakePlatform = formattingPlatform()) {
 	const props = $state<MutableProps>({ ...DEFAULTS, ...initial });
-	const store = new ProgressStore(() => props, { platform });
+	const store = new ProgressStore(() => props, { platform, labelId: "progress-label" });
 	return { props, store };
 }
 
@@ -102,5 +103,14 @@ describe("ProgressStore", () => {
 		expect(store.status).toBe("complete");
 		expect(store.displayedValue).toBe("undefined|percent|1");
 		expect(store.formattedValueArgument).toBe("undefined|percent|1");
+	});
+	it("names its reserved label id until connected, and no label once connected without one", () => {
+		const { store } = setup({ value: 30 });
+		expect(store.labelId.current).toBe("progress-label");
+
+		root(() => store.connect());
+		flushSync();
+
+		expect(store.labelId.current).toBeUndefined();
 	});
 });

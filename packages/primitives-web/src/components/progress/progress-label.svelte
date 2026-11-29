@@ -19,9 +19,8 @@
 	const progress = ProgressRootContext.get("Progress.Label");
 
 	// 3. Shared behaviours
-	// The progress bar's `aria-labelledby` names this id while the element is in the document:
-	// claimed in effect timing, so the attribute appears after hydration and never names a missing
-	// label.
+	// The progress bar's `aria-labelledby` names this id from the first render on (the server's
+	// too), and after mount only while the element is in the document.
 	const claimed = useClaimedId(progress.labelId, () => ({ id }), { defaultId: sohedraId(uid) });
 </script>
 

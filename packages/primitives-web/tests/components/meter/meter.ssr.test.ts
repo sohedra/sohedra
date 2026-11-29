@@ -1,5 +1,5 @@
 // What Meter's server HTML holds: the meter's role and value attributes, the formatted value, the
-// indicator's width, and no label link until the browser claims it.
+// indicator's width, and the label link from the first render on.
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
 
@@ -23,10 +23,13 @@ describe("Meter server render", () => {
 		expect(body).toMatch(/width: 40%/);
 	});
 
-	it("renders the label with its id, and the meter without aria-labelledby", () => {
+	it("renders the label with its id, and the meter named by it", () => {
 		const body = serverHtml();
-		expect(body).toMatch(/<span[^>]*id="[^"]+"[^>]*role="presentation"[^>]*>Storage used<\/span>/);
-		expect(body).not.toMatch(/aria-labelledby/);
+		const labelId = body.match(
+			/<span[^>]*id="([^"]+)"[^>]*role="presentation"[^>]*>Storage used<\/span>/,
+		)?.[1];
+		expect(labelId).toBeTruthy();
+		expect(body).toMatch(new RegExp(`<div[^>]*aria-labelledby="${labelId}"[^>]*role="meter"`));
 	});
 
 	it("renders Meter.Value's children snippet in place of the formatted value", () => {

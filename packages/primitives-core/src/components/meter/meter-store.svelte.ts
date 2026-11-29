@@ -27,6 +27,8 @@ export interface MeterStoreProps {
 export interface MeterStoreDeps<T extends PlatformTypes> {
 	/** The platform, whose locale service formats the value. */
 	readonly platform: Platform<T>;
+	/** The id a Meter.Label takes unless it is given one: named from the first render on. */
+	readonly labelId: string;
 }
 
 const PERCENT: NumberFormatOptions = { style: "percent" };
@@ -38,8 +40,11 @@ export class MeterStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #platform: Platform<T>;
 
 	// 2. Owned objects
-	/** The id of the label naming the meter, claimed by Meter.Label. */
-	readonly labelId: ClaimedValue<string> = new ClaimedValue<string>();
+	/**
+	 * The id of the label naming the meter: claimed by Meter.Label, and assumed in the first render
+	 * (a label renders inside the root).
+	 */
+	readonly labelId: ClaimedValue<string>;
 
 	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor, after these
 	// initialisers.
@@ -83,5 +88,12 @@ export class MeterStore<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => MeterStoreProps, deps: MeterStoreDeps<T>) {
 		this.#props = props;
 		this.#platform = deps.platform;
+		this.labelId = new ClaimedValue({ reserved: deps.labelId, expected: () => true });
+	}
+
+	// 5. Lifetime
+	/** Ends the label's assumption after the first effects. Called once by Meter.Root. */
+	connect(): void {
+		this.labelId.connect();
 	}
 }

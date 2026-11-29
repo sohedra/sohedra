@@ -4,6 +4,7 @@
   Renders a `<div>` element.
 -->
 <script lang="ts">
+	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { ProgressStore, type ProgressRootState } from "@sohedra/primitives-core/progress";
 
 	import { Part, visuallyHidden, webPlatform } from "../../foundation/kernel/index.js";
@@ -24,11 +25,14 @@
 		...rest
 	}: ProgressRootProps = $props();
 
+	const uid = $props.id();
+
 	// 2. Store and context
 	const progress = new ProgressStore(
 		() => ({ value, min, max, format, locale, getAriaValueText }),
-		{ platform: webPlatform },
+		{ platform: webPlatform, labelId: sohedraId(uid, "label") },
 	);
+	progress.connect();
 	ProgressRootContext.set(progress);
 </script>
 

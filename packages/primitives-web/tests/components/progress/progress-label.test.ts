@@ -5,6 +5,7 @@ import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
 import ProgressLabel from "#lib/components/progress/progress-label.svelte";
+import ProgressRoot from "#lib/components/progress/progress-root.svelte";
 
 import ProgressLabelToggle from "./fixtures/progress-label-toggle.svelte";
 
@@ -20,6 +21,12 @@ describe("Progress.Label", () => {
 
 		await userEvent.click(screen.getByRole("button", { name: "Remove label" }));
 		await expect.element(progressbar).not.toHaveAttribute("aria-labelledby");
+	});
+
+	it("names no label once mounted without a Progress.Label", async () => {
+		const screen = await render(ProgressRoot, { value: 30 });
+
+		await expect.element(screen.getByRole("progressbar")).not.toHaveAttribute("aria-labelledby");
 	});
 
 	it("throws a descriptive error when rendered outside Progress.Root", async () => {
