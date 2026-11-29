@@ -1,4 +1,4 @@
-// Kernel: what every web part uses: the web platform, `Part`, props merging, attachments, change details, event facts, DOM helpers, tabbability, the text direction and claimed ids.
+// Kernel: what every web part uses: the web platform, `Part`, props merging, attachments, change details, event facts, DOM helpers, tabbability, the text direction, the Content Security Policy settings and claimed ids.
 export { attachmentProps } from "./kernel-attachment-props.js";
 export {
 	createChangeEventDetails,
@@ -7,7 +7,13 @@ export {
 	type SohedraGenericEventDetails,
 } from "./kernel-change-details.js";
 export { attachClaim, useClaimedId } from "./kernel-claim.svelte.js";
-export { DirectionContext } from "./kernel-direction.js";
+export { CspContext, CspStore } from "./kernel-csp.js";
+export {
+	DirectionContext,
+	DirectionStore,
+	type DirectionValue,
+	useDirection,
+} from "./kernel-direction.js";
 export {
 	getComputedStyle,
 	getNodeName,
@@ -33,7 +39,7 @@ export {
 	stopEvent,
 } from "./kernel-event.js";
 export { enqueueFocus, focusRequestCount } from "./kernel-focus-queue.js";
-export { LTR } from "./kernel-null.js";
+export { DEFAULT_CSP, LTR } from "./kernel-null.js";
 export {
 	mergeClasses,
 	mergeProps,

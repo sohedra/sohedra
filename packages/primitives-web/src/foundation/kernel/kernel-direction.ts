@@ -21,3 +21,22 @@ export class DirectionStore {
 
 /** The text direction a part sits in: a DirectionProvider sets its store. */
 export const DirectionContext = defineContext<DirectionStore>("DirectionProvider");
+
+/** The text direction `useDirection` reads: `current` follows the nearest DirectionProvider. */
+export interface DirectionValue {
+	/** The reading direction of the text, `'ltr'` outside any DirectionProvider. */
+	readonly current: TextDirection;
+}
+
+/**
+ * The text direction the nearest DirectionProvider sets, `'ltr'` outside any. Call it while a
+ * component initializes; `current` follows the provider's `direction`.
+ */
+export function useDirection(): DirectionValue {
+	const store = DirectionContext.getOr(null);
+	return {
+		get current() {
+			return store?.direction ?? "ltr";
+		},
+	};
+}
