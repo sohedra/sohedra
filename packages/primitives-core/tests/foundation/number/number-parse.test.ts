@@ -347,7 +347,7 @@ describe("NumberField parse", () => {
 
 		it("rejects non-digit characters", () => {
 			// Separators, signs, and letters must not read as digits, or input validation would
-			// accept unparseable strings.
+			// accept unparsable strings.
 			for (const char of [".", ",", "-", "+", "%", "٫", "a", " "]) {
 				expect(isNumeralChar(char)).toBe(false);
 			}
