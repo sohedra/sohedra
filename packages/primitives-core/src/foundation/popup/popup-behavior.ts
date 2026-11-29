@@ -57,6 +57,11 @@ export const POPUP_BEHAVIOR = {
 		side: "bottom",
 		trigger: { recordsOpenMethod: true, focusGuards: true },
 	},
+	select: {
+		outsidePress: "sloppy",
+		restoreFocus: true,
+		side: "bottom",
+	},
 } as const satisfies Record<string, PopupBehavior>;
 
 /** A kind of popup that has a row. */
