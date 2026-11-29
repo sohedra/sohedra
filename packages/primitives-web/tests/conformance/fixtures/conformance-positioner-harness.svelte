@@ -6,7 +6,7 @@
 <script lang="ts">
 	import type { Component } from "svelte";
 
-	import { DirectionContext, DirectionStore } from "#lib/foundation/kernel/kernel-direction.js";
+	import { DirectionProvider } from "#lib/components/direction-provider/index.js";
 
 	let {
 		demo: Demo,
@@ -32,22 +32,19 @@
 	// svelte-ignore state_referenced_locally
 	let viewport = $state(initialViewport);
 
-	// svelte-ignore state_referenced_locally
-	if (direction) {
-		DirectionContext.set(new DirectionStore(() => direction ?? "ltr"));
-	}
-
 	/** Opens or closes the popup. */
 	export function setOpen(value: boolean): void {
 		open = value;
 	}
 </script>
 
-{#if style !== undefined}
-	<div {style}><Demo {...toProps(open, viewport)} /></div>
-{:else}
-	<Demo {...toProps(open, viewport)} />
-{/if}
-{#if viewportToggle}
-	<button type="button" onclick={() => (viewport = !viewport)}>Toggle Viewport</button>
-{/if}
+<DirectionProvider direction={direction ?? "ltr"}>
+	{#if style !== undefined}
+		<div {style}><Demo {...toProps(open, viewport)} /></div>
+	{:else}
+		<Demo {...toProps(open, viewport)} />
+	{/if}
+	{#if viewportToggle}
+		<button type="button" onclick={() => (viewport = !viewport)}>Toggle Viewport</button>
+	{/if}
+</DirectionProvider>
