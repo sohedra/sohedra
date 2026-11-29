@@ -50,6 +50,8 @@ suffix. There is no flat `tests/*.spec.ts`.
 | `/apps/settings`  | `tests/apps/settings.kitchen-sink.spec.ts` | A settings page on Sohedra's Form              |
 | `/repro/<name>`   | `tests/repro/<name>.spec.ts`               | One bug's reproduction                         |
 
+- The application pages (`/apps/*`) use `Input`, as an app developer would; the form routes
+  (`/forms/*`) use `Field.Control`, on purpose, so both public paths stay tested.
 - `src/lib/signup.ts`: the signup form every form route renders, so their results compare: a name
   (required, three characters or more), an email, a plan (a required Select), the terms (a required
   Checkbox), a contact method (a RadioGroup) and the newsletter (a Switch). Its messages and its
