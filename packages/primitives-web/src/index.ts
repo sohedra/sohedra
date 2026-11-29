@@ -1,6 +1,31 @@
 // The package entry: every component's exports by name, one statement per component, then the
 // shared types the components' public props and state use, one statement per job that holds them.
 export {
+	Accordion,
+	AccordionHeaderDataAttributes,
+	type AccordionHeaderProps,
+	type AccordionHeaderState,
+	AccordionItemDataAttributes,
+	type AccordionItemChangeEventDetails,
+	type AccordionItemChangeEventReason,
+	type AccordionItemProps,
+	type AccordionItemState,
+	AccordionPanelCssVariables,
+	AccordionPanelDataAttributes,
+	type AccordionPanelProps,
+	type AccordionPanelState,
+	type AccordionRootChangeEventDetails,
+	type AccordionRootChangeEventReason,
+	type AccordionRootComponent,
+	AccordionRootDataAttributes,
+	type AccordionRootProps,
+	type AccordionRootState,
+	AccordionTriggerDataAttributes,
+	type AccordionTriggerProps,
+	type AccordionTriggerState,
+	type AccordionValue,
+} from "./components/accordion/index.js";
+export {
 	Avatar,
 	type AvatarFallbackProps,
 	type AvatarFallbackState,
