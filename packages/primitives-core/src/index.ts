@@ -105,6 +105,15 @@ export {
 	triggerHasFocusGuards,
 } from "./components/popover/index.js";
 export {
+	type RadioGroupChangeEventDetails,
+	type RadioGroupChangeEventReason,
+	type RadioGroupState,
+	RadioGroupStore,
+	type RadioGroupStoreDeps,
+	type RadioGroupStoreProps,
+	type RadioInputView,
+} from "./components/radio-group/index.js";
+export {
 	getMaxScrollOffset,
 	getScrollArrowTarget,
 	type ItemAlignmentMeasures,
