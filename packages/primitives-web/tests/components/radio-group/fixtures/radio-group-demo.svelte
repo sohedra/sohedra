@@ -1,8 +1,9 @@
 <!--
   The canonical RadioGroup: a RadioGroup (`group`) of `radios`, each a Radio.Root sized for a real
-  pointer and placed as its RadioSpec says.
+  pointer and placed as its RadioSpec says, in a DirectionProvider (`direction`).
 -->
 <script lang="ts" module>
+	import type { TextDirection } from "#lib/components/direction-provider/index.js";
 	import type { FieldItemProps } from "#lib/components/field/index.js";
 	import type { RadioIndicatorProps } from "#lib/components/radio/index.js";
 
@@ -30,6 +31,8 @@
 
 	export type RadioGroupDemoProps = {
 		group?: Record<string, unknown>;
+		/** The DirectionProvider's direction. */
+		direction?: TextDirection;
 		radios?: RadioSpec[];
 		/** Binds the group's `value` to a `$state` starting at `initial` (`getValue()` reads it). */
 		binding?: boolean;
@@ -52,12 +55,14 @@
 </script>
 
 <script lang="ts">
+	import { DirectionProvider } from "#lib/components/direction-provider/index.js";
 	import { Field } from "#lib/components/field/index.js";
 	import { RadioGroup } from "#lib/components/radio-group/index.js";
 	import { Radio } from "#lib/components/radio/index.js";
 
 	let {
 		group = {},
+		direction = "ltr",
 		radios = [],
 		binding = false,
 		initial,
@@ -181,21 +186,23 @@
 {#if outside}
 	<input data-testid="before" aria-label="Before" />
 {/if}
-{#if fixedValue !== undefined}
-	<RadioGroup bind:value={() => fixedValue, () => {}} {...group}>{@render content()}</RadioGroup>
-{:else if binding && bindInputRef}
-	<RadioGroup bind:value bind:inputRef={readInputRef, writeInputRef} {...group}>
-		{@render content()}
-	</RadioGroup>
-{:else if binding}
-	<RadioGroup bind:value {...group}>{@render content()}</RadioGroup>
-{:else if bindInputRef}
-	<RadioGroup bind:inputRef={readInputRef, writeInputRef} {...group}>
-		{@render content()}
-	</RadioGroup>
-{:else}
-	<RadioGroup {...group}>{@render content()}</RadioGroup>
-{/if}
+<DirectionProvider {direction}>
+	{#if fixedValue !== undefined}
+		<RadioGroup bind:value={() => fixedValue, () => {}} {...group}>{@render content()}</RadioGroup>
+	{:else if binding && bindInputRef}
+		<RadioGroup bind:value bind:inputRef={readInputRef, writeInputRef} {...group}>
+			{@render content()}
+		</RadioGroup>
+	{:else if binding}
+		<RadioGroup bind:value {...group}>{@render content()}</RadioGroup>
+	{:else if bindInputRef}
+		<RadioGroup bind:inputRef={readInputRef, writeInputRef} {...group}>
+			{@render content()}
+		</RadioGroup>
+	{:else}
+		<RadioGroup {...group}>{@render content()}</RadioGroup>
+	{/if}
+</DirectionProvider>
 {#if outside}
 	<input data-testid="after" aria-label="Outside" />
 {/if}

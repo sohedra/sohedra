@@ -1,6 +1,6 @@
 // RadioGroup's keys: Space chooses the focused radio and Enter doesn't, the arrow keys move focus
-// and choose the radio they reach (wrapping at the ends, along both axes), the arrows a modifier
-// stops, and which radio holds the group's one tab stop.
+// and choose the radio they reach (wrapping at the ends, along both axes, swapped in a
+// right-to-left DirectionProvider), the arrows a modifier stops, and which radio holds the tab stop.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
@@ -124,12 +124,23 @@ describe("RadioGroup", () => {
 			},
 		);
 
-		describe("in a left-to-right group", () => {
-			const horizontalNextKey = "ArrowRight";
-			const horizontalPrevKey = "ArrowLeft";
-
+		describe.each([
+			{
+				direction: "ltr",
+				name: "left-to-right",
+				horizontalNextKey: "ArrowRight",
+				horizontalPrevKey: "ArrowLeft",
+			},
+			{
+				direction: "rtl",
+				name: "right-to-left",
+				horizontalNextKey: "ArrowLeft",
+				horizontalPrevKey: "ArrowRight",
+			},
+		] as const)("in a $name group", ({ direction, horizontalNextKey, horizontalPrevKey }) => {
 			it("move focus along both axes, wrapping at the ends, and Tab leaves and comes back", async () => {
 				const screen = await render(RadioGroupDemo, {
+					direction,
 					outside: true,
 					radios: [radio("a", "a"), radio("b", "b"), radio("c", "c")],
 				});
@@ -181,6 +192,7 @@ describe("RadioGroup", () => {
 
 			it("move focus with Shift held", async () => {
 				const screen = await render(RadioGroupDemo, {
+					direction,
 					radios: [radio("a", "a"), radio("b", "b"), radio("c", "c")],
 				});
 				const a = screen.getByTestId("a");
