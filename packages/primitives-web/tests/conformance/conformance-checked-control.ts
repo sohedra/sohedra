@@ -322,6 +322,18 @@ export function describeCheckedControl(name: string, setup: () => CheckedControl
 			await expect.element(screen.getByRole(setup().role)).not.toHaveAttribute("name");
 		});
 
+		it("pins an unnamed hidden input with no size to the viewport, until it fails validation", async () => {
+			const screen = await render(setup().demo, {});
+			const input = hiddenInput(screen.container, setup().inputType);
+			expect(input.getBoundingClientRect()).toMatchObject({ top: 0, left: 0, width: 0, height: 0 });
+
+			// A field's error reaches its input as a custom validity.
+			input.setCustomValidity("invalid");
+			expect(input.checkValidity()).toBe(false);
+
+			expect(input.getBoundingClientRect()).toMatchObject({ width: 1, height: 1 });
+		});
+
 		describe("disabled", () => {
 			it("sets aria-disabled, not the disabled attribute", async () => {
 				const screen = await render(setup().demo, { disabled: true });

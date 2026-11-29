@@ -13,8 +13,7 @@ import { attachFieldInput, fieldValidationProps, onFormReset } from "../form/ind
 import {
 	attachmentProps,
 	attachRef,
-	visuallyHidden,
-	visuallyHiddenInput,
+	visuallyHiddenInputProps,
 	type WebTypes,
 } from "../kernel/index.js";
 
@@ -172,7 +171,7 @@ export function useListHiddenInput(
 				readonly: store.readOnly,
 				"aria-hidden": "true",
 				tabindex: -1,
-				style: name ? visuallyHiddenInput : visuallyHidden,
+				...visuallyHiddenInputProps(Boolean(name)),
 				...attachments,
 			};
 		},

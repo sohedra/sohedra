@@ -93,4 +93,8 @@ export type {
 	StyleProp,
 } from "./kernel-types.js";
 export { userAgent } from "./kernel-user-agent.js";
-export { visuallyHidden, visuallyHiddenInput } from "./kernel-visually-hidden.js";
+export {
+	visuallyHidden,
+	visuallyHiddenInput,
+	visuallyHiddenInputProps,
+} from "./kernel-visually-hidden.js";

@@ -168,6 +168,16 @@ describe("Select.Root", () => {
 			expect(mainInput).not.toBe(null);
 			expect(mainInput?.value).toBe("");
 		});
+
+		it("sits at the viewport's corner with no size while unnamed, until it fails validation", async () => {
+			const screen = await render(SelectDemo, { rootProps: { required: true } });
+			const input = findHiddenInput(screen.container, "text");
+			expect(input.getBoundingClientRect()).toMatchObject({ top: 0, left: 0, width: 0, height: 0 });
+
+			expect(input.checkValidity()).toBe(false);
+
+			expect(input.getBoundingClientRect()).toMatchObject({ width: 1, height: 1 });
+		});
 	});
 
 	describe("a text set from outside", () => {

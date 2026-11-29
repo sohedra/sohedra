@@ -19,8 +19,7 @@ import {
 	dispatchSyntheticClick,
 	type Props,
 	type SohedraChangeEventDetails,
-	visuallyHidden,
-	visuallyHiddenInput,
+	visuallyHiddenInputProps,
 	type WebTypes,
 } from "../kernel/index.js";
 import { attachFieldInput } from "./form-field-input.js";
@@ -197,7 +196,7 @@ export function useCheckedControl(
 				id: native ? undefined : controlId.value,
 				name,
 				required: store.required,
-				style: name ? visuallyHiddenInput : visuallyHidden,
+				...visuallyHiddenInputProps(Boolean(name)),
 				tabindex: -1,
 				"aria-hidden": "true",
 				// Only when given: a `value` property set to "" would submit "" instead of "on".
