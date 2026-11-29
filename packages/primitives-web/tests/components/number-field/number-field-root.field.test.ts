@@ -1,12 +1,21 @@
 // NumberField.Root in a Field: the field's state attributes on the input, validation in each mode
-// with the number the field holds, disabled from the Field, and the label and description links.
+// with the number the field holds, disabled from the Field, the label and description links, and
+// the text a blur that commits nothing leaves inside and outside a Field.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
 import { tabAway } from "../../kit/kit-keyboard.js";
+import NumberFieldDemo from "./fixtures/number-field-demo.svelte";
 import NumberFieldInField from "./fixtures/number-field-in-field.svelte";
+import NumberFieldInForm from "./fixtures/number-field-in-form.svelte";
 import NumberFieldInSohedraForm from "./fixtures/number-field-in-sohedra-form.svelte";
+
+/** Renders the demo, outside a Field, and returns its input. */
+async function setup(props: Record<string, unknown> = {}) {
+	const screen = await render(NumberFieldDemo, props);
+	return { screen, input: screen.getByRole("textbox") };
+}
 
 describe("NumberField.Root", () => {
 	describe("in a Field", () => {
@@ -354,6 +363,69 @@ describe("NumberField.Root", () => {
 					"aria-describedby",
 					`external-description ${screen.getByTestId("description").element().id}`,
 				);
+		});
+	});
+
+	describe("a blur that commits nothing", () => {
+		const cancel = (_value: number | null, details: { cancel(): void }) => details.cancel();
+		const inField = { name: "quantity" };
+
+		// Inside a Field, the blur renders the root again (touched, focused), which shows the
+		// formatted value again. Outside a Field nothing does, so text that didn't commit stays.
+		it("shows the value again inside a Field when the text doesn't parse", async () => {
+			const screen = await render(NumberFieldInForm, { field: inField, defaultValue: 5 });
+			const input = screen.getByRole("textbox");
+
+			await userEvent.fill(input, "-");
+			await expect.element(input).toHaveValue("-");
+			await tabAway();
+
+			await expect.element(input).toHaveValue("5");
+		});
+
+		it("shows the value again inside a Field when the blur's change is canceled", async () => {
+			const screen = await render(NumberFieldInForm, {
+				field: inField,
+				defaultValue: 0,
+				onValueChange: cancel,
+			});
+			const input = screen.getByRole("textbox");
+
+			await userEvent.fill(input, "1.239");
+			await expect.element(input).toHaveValue("1.239");
+			await tabAway();
+
+			await expect.element(input).toHaveValue("0");
+		});
+
+		it("keeps the text outside a Field", async () => {
+			const { input } = await setup({ defaultValue: 5 });
+
+			await userEvent.fill(input, "-");
+			await tabAway();
+
+			await expect.element(input).toHaveValue("-");
+		});
+
+		it("keeps the text outside a Field when the blur's change is canceled", async () => {
+			const { input } = await setup({ defaultValue: 0, onValueChange: cancel });
+
+			await userEvent.fill(input, "1.239");
+			await tabAway();
+
+			await expect.element(input).toHaveValue("1.239");
+		});
+
+		it("ignores an input event that leaves the text as it was", async () => {
+			const onValueChange = vi.fn();
+			const onValueCommitted = vi.fn();
+			const { input } = await setup({ value: 5, onValueChange, onValueCommitted });
+
+			await userEvent.fill(input, "5");
+			await tabAway();
+
+			expect(onValueChange).not.toHaveBeenCalled();
+			expect(onValueCommitted).not.toHaveBeenCalled();
 		});
 	});
 });

@@ -1,12 +1,6 @@
 <!--
-  A NumberField in a Field.Root (`data-testid="root"`): a Root (every other prop forwarded, its
-  `value` bound) holding the Input, or the whole demo with `full`.
-  - `field`: the Field.Root props, or `false` for the number field without a Field.
-  - `input`: the NumberField.Input props; `mounted: false` leaves the number field out.
-  - `label` / `description`: a Field.Label (`data-testid="label"`) / Field.Description
-    (`data-testid="description"`) after the number field; `errors`: a Field.Error per entry.
-  - `external`: a button (`buttonText`) after the field that sets the value from outside.
-  - `inForm`: the whole field in a Form.
+  A NumberField in a Field.Root (`data-testid="root"`): a Root (every other prop, `value` bound)
+  holding the Input, or the whole demo with `full`; the props below say what else it renders.
 -->
 <script lang="ts" module>
 	import type { ValidityFlag } from "@sohedra/primitives-core/foundation/form";
@@ -40,15 +34,22 @@
 		inForm = false,
 		...rest
 	}: {
+		/** The Field.Root props, or `false` for the number field without a Field. */
 		field?: Field.Root.Props | false;
 		input?: NumberFieldInputProps & Record<string, unknown>;
 		full?: boolean;
+		/** `false` leaves the number field out. */
 		mounted?: boolean;
+		/** A Field.Label (`data-testid="label"`) after the number field. */
 		label?: boolean;
+		/** A Field.Description (`data-testid="description"`) after the number field. */
 		description?: boolean;
+		/** A Field.Error for each entry. */
 		errors?: ErrorSpec[];
+		/** A button (`buttonText`) after the field that sets the value to this from outside. */
 		external?: number | null;
 		buttonText?: string;
+		/** Puts the whole field in a Form. */
 		inForm?: boolean;
 	} & NumberFieldRootProps = $props();
 </script>

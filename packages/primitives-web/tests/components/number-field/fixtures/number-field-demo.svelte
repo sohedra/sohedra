@@ -1,8 +1,6 @@
 <!--
-  The canonical NumberField from all its parts: a Root (every other prop forwarded) holding a Group
-  with the Input, both steppers and a ScrubArea, one props object per part. The app holds `value`,
-  which the field writes back (`getValue()` reads it) unless `valueFixed` (a parent that never takes the field's changes);
-  `external` adds a button (`externalLabel`) that sets the value from outside.
+  The canonical NumberField: a Root (every other prop) with a Group of the Input, both steppers and
+  a ScrubArea, one props object per part. The app holds `value`, which the field writes back.
 -->
 <script lang="ts">
 	import { NumberField } from "#lib/components/number-field/index.js";

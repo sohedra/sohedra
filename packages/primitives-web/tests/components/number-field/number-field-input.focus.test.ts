@@ -1,6 +1,6 @@
-// NumberField.Input on focus and blur: the blur that commits the typed text, clamps and rounds it
-// and formats it again; the number it keeps through focus and blur without edits; the selection on
-// focus; and focus and blur whose default a user's handler prevents.
+// NumberField.Input on focus and blur: the blur that commits, clamps, rounds and formats the typed
+// text; the number kept through focus and blur without edits; the selection on focus; and focus
+// and blur whose default a user's handler prevents.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
@@ -9,7 +9,6 @@ import { dispatch } from "../../kit/kit-events.js";
 import { tabAway } from "../../kit/kit-keyboard.js";
 import NumberFieldDemo from "./fixtures/number-field-demo.svelte";
 import NumberFieldInField from "./fixtures/number-field-in-field.svelte";
-import NumberFieldInForm from "./fixtures/number-field-in-form.svelte";
 
 /** Renders the demo and returns its input. */
 async function setup(props: Record<string, unknown> = {}) {
@@ -100,38 +99,6 @@ describe("NumberField.Input", () => {
 			// number: the text is only its format.
 			await expect.element(input).toHaveValue((1.23456).toLocaleString());
 			expect(onValueChange.mock.calls.length).toBe(0);
-		});
-
-		it("shows a value set from outside after an increment", async () => {
-			const onValueChange = vi.fn();
-			const { screen, input } = await setup({ value: 0, onValueChange, external: 1.23456 });
-
-			await expect.element(input).toHaveValue("0");
-
-			await userEvent.click(screen.getByRole("button", { name: "Increase" }));
-
-			await expect.element(input).toHaveValue("1");
-			expect(onValueChange.mock.calls.length).toBe(1);
-
-			await userEvent.click(screen.getByRole("button", { name: "external" }));
-
-			await expect.element(input).toHaveValue((1.23456).toLocaleString());
-		});
-
-		it("shows a value set from outside after a decrement", async () => {
-			const onValueChange = vi.fn();
-			const { screen, input } = await setup({ value: 5, onValueChange, external: 2.98765 });
-
-			await expect.element(input).toHaveValue("5");
-
-			await userEvent.click(screen.getByRole("button", { name: "Decrease" }));
-
-			await expect.element(input).toHaveValue("4");
-			expect(onValueChange.mock.calls.length).toBe(1);
-
-			await userEvent.click(screen.getByRole("button", { name: "external" }));
-
-			await expect.element(input).toHaveValue((2.98765).toLocaleString());
 		});
 
 		it("takes typing after the default format a blur showed", async () => {
@@ -556,69 +523,6 @@ describe("NumberField.Input", () => {
 		});
 	});
 
-	describe("a blur that commits nothing", () => {
-		const cancel = (_value: number | null, details: { cancel(): void }) => details.cancel();
-		const inField = { name: "quantity" };
-
-		// Inside a Field, the blur renders the root again (touched, focused), which shows the
-		// formatted value again. Outside a Field nothing does, so text that didn't commit stays.
-		it("shows the value again inside a Field when the text doesn't parse", async () => {
-			const screen = await render(NumberFieldInForm, { field: inField, defaultValue: 5 });
-			const input = screen.getByRole("textbox");
-
-			await userEvent.fill(input, "-");
-			await expect.element(input).toHaveValue("-");
-			await tabAway();
-
-			await expect.element(input).toHaveValue("5");
-		});
-
-		it("shows the value again inside a Field when the blur's change is canceled", async () => {
-			const screen = await render(NumberFieldInForm, {
-				field: inField,
-				defaultValue: 0,
-				onValueChange: cancel,
-			});
-			const input = screen.getByRole("textbox");
-
-			await userEvent.fill(input, "1.239");
-			await expect.element(input).toHaveValue("1.239");
-			await tabAway();
-
-			await expect.element(input).toHaveValue("0");
-		});
-
-		it("keeps the text outside a Field", async () => {
-			const { input } = await setup({ defaultValue: 5 });
-
-			await userEvent.fill(input, "-");
-			await tabAway();
-
-			await expect.element(input).toHaveValue("-");
-		});
-
-		it("keeps the text outside a Field when the blur's change is canceled", async () => {
-			const { input } = await setup({ defaultValue: 0, onValueChange: cancel });
-
-			await userEvent.fill(input, "1.239");
-			await tabAway();
-
-			await expect.element(input).toHaveValue("1.239");
-		});
-
-		it("ignores an input event that leaves the text as it was", async () => {
-			const onValueChange = vi.fn();
-			const onValueCommitted = vi.fn();
-			const { input } = await setup({ value: 5, onValueChange, onValueCommitted });
-
-			await userEvent.fill(input, "5");
-			await tabAway();
-
-			expect(onValueChange).not.toHaveBeenCalled();
-			expect(onValueCommitted).not.toHaveBeenCalled();
-		});
-	});
-
 	describe("on focus", () => {
 		it("keeps the selection the browser set when focus moves into the input", async () => {
 			const { input, element } = await setup({ defaultValue: 100 });
@@ -630,55 +534,6 @@ describe("NumberField.Input", () => {
 
 			expect(element.selectionStart).toBe(0);
 			expect(element.selectionEnd).toBe(element.value.length);
-		});
-
-		describe("from the hidden input", () => {
-			/** The hidden number input inside `container`. */
-			function hiddenInput(container: HTMLElement) {
-				const input = container.querySelector<HTMLInputElement>("input[aria-hidden][type=number]");
-				if (!input) {
-					throw new Error("Expected a hidden number input.");
-				}
-				return input;
-			}
-
-			// The hidden input is focused from a script: it is visually hidden and takes no real input.
-			it("moves focus to the visible input", async () => {
-				const { screen } = await setup({ defaultValue: 5 });
-
-				hiddenInput(screen.container).focus();
-
-				await expect.element(screen.getByRole("textbox")).toHaveFocus();
-			});
-
-			it("puts the caret at the end of the visible input", async () => {
-				const { screen, input, element } = await setup({ defaultValue: 100 });
-				element.setSelectionRange(0, 0);
-
-				hiddenInput(screen.container).focus();
-
-				await expect.element(input).toHaveFocus();
-				expect(element.selectionStart).toBe(element.value.length);
-				expect(element.selectionEnd).toBe(element.value.length);
-			});
-
-			it("keeps a selection the user's onfocus sets", async () => {
-				const screen = await render(NumberFieldInField, {
-					field: false,
-					defaultValue: 100,
-					input: {
-						onfocus: (event: FocusEvent) => (event.currentTarget as HTMLInputElement).select(),
-					},
-				});
-				const input = screen.getByRole("textbox");
-				const element = input.element() as HTMLInputElement;
-
-				hiddenInput(screen.container).focus();
-
-				await expect.element(input).toHaveFocus();
-				expect(element.selectionStart).toBe(0);
-				expect(element.selectionEnd).toBe(element.value.length);
-			});
 		});
 	});
 

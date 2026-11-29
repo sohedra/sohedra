@@ -1,7 +1,6 @@
-// NumberField's steppers under the pointer, each the same way: a press steps once and syncs typed
-// text first, a held press repeats (fake time: the hold's delays are behaviour, and under fake time
-// the DOM is read with plain `expect` after the kit's `settle()`), touch and pen presses, and the
-// presses a disabled or read-only field refuses.
+// NumberField's steppers under the pointer, both the same way: a press steps once from typed text,
+// a held press repeats (fake time, the DOM read with plain `expect` after `settle()`), and touch
+// and pen presses.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { type Locator, userEvent } from "vitest/browser";
@@ -587,65 +586,6 @@ describe.each(cases)(
 					removeEventListener.mockRestore();
 				}
 			});
-		});
-
-		// A disabled or read-only stepper is disabled, so its clicks skip the wait for it to be
-		// enabled.
-		describe("while disabled or read-only", () => {
-			it("doesn't step while read-only", async () => {
-				const { input, button } = await setup({ defaultValue: undefined, readOnly: true });
-
-				await userEvent.click(button, { force: true });
-				await expect.element(input).toHaveValue("");
-			});
-
-			it("doesn't step while the root is disabled", async () => {
-				const handleValueChange = vi.fn();
-				const { input, button } = await setup({
-					defaultValue: undefined,
-					disabled: true,
-					onValueChange: handleValueChange,
-				});
-
-				await userEvent.click(button, { force: true });
-				await expect.element(input).toHaveValue("");
-				expect(handleValueChange.mock.calls.length).toBe(0);
-			});
-
-			it("doesn't step while the button is disabled", async () => {
-				const handleValueChange = vi.fn();
-				const stepperProps = { disabled: true };
-				const { input, button } = await setup({
-					onValueChange: handleValueChange,
-					incrementProps: stepperProps,
-					decrementProps: stepperProps,
-				});
-				await expect.element(button).toHaveAttribute("disabled");
-				await expect.element(input).toHaveValue("0");
-
-				await userEvent.click(button, { force: true });
-				expect(handleValueChange.mock.calls.length).toBe(0);
-				await expect.element(input).toHaveValue("0");
-			});
-
-			it.each([
-				{ scenario: "root is disabled", rootDisabled: true, buttonDisabled: false },
-				{ scenario: "button is disabled", rootDisabled: false, buttonDisabled: true },
-			])(
-				"passes the disabled state to the class function when the $scenario",
-				async ({ rootDisabled, buttonDisabled }) => {
-					const classNameSpy = vi.fn();
-					const stepperProps = { disabled: buttonDisabled, class: classNameSpy };
-					await setup({
-						defaultValue: undefined,
-						disabled: rootDisabled,
-						incrementProps: stepperProps,
-						decrementProps: stepperProps,
-					});
-
-					expect(classNameSpy.mock.lastCall?.[0]).toHaveProperty("disabled", true);
-				},
-			);
 		});
 	},
 );

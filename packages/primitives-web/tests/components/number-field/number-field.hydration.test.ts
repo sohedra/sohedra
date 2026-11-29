@@ -19,7 +19,7 @@ const PRICE = {
 	value: 1234.5,
 	max: 10000,
 	locale: "en-US",
-	format: { style: "currency", currency: "USD" },
+	format: { style: "currency", currency: "USD" } as Intl.NumberFormatOptions,
 };
 
 describe("NumberField hydration", () => {

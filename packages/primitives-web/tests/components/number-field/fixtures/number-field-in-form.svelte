@@ -1,10 +1,6 @@
 <!--
-  A number field in a plain `<form data-testid="form">` with Submit and Reset buttons; submitting is
-  prevented and reported through `onFormSubmit`. A second, empty form with the id `other` sits
-  beside it, for a field whose `form` prop names it, with its own "Submit other" button.
-  - The Root takes every other prop and holds the Input, or the whole demo with `full`.
-  - `field`: wraps it in a Field.Root (`data-testid="field"`) with these props and a Field.Error
-    (`data-testid="error"`).
+  A number field (a Root of every other prop with the Input, or the demo with `full`) in a plain
+  `<form data-testid="form">` with Submit and Reset; an empty form `other` beside it for `form`.
 -->
 <script lang="ts">
 	import { Field } from "#lib/components/field/index.js";
@@ -22,6 +18,7 @@
 		onFormSubmit?: (event: SubmitEvent) => void;
 		onOtherSubmit?: (event: SubmitEvent) => void;
 		full?: boolean;
+		/** Wraps the field in a Field.Root (`data-testid="field"`) with a Field.Error (`error`). */
 		field?: Field.Root.Props;
 	} & NumberFieldRootProps = $props();
 

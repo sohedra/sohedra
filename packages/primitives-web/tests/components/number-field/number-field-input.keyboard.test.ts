@@ -1,10 +1,12 @@
-// NumberField.Input's keys: the arrows, Home and End step the value from the right number, and the
-// characters it lets through or blocks as they are typed, per locale and format.
+// NumberField.Input's keys: the arrows, Home and End step the value from the right number, the
+// characters it lets through or blocks as they are typed, and the numerals of other scripts.
+import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { userEvent } from "vitest/browser";
+import { type Locator, userEvent } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
+import { pasteText } from "../../kit/kit-form.js";
 import { tabAway } from "../../kit/kit-keyboard.js";
 import NumberFieldDemo from "./fixtures/number-field-demo.svelte";
 
@@ -14,6 +16,11 @@ async function setup(props: Record<string, unknown> = {}) {
 	const input = screen.getByRole("textbox");
 	await userEvent.click(input);
 	return { screen, input, element: input.element() as HTMLInputElement };
+}
+
+/** Selects the input's text, so a paste replaces it. */
+function selectAll(input: Locator) {
+	(input.element() as HTMLInputElement).select();
 }
 
 describe("NumberField.Input", () => {
@@ -297,6 +304,149 @@ describe("NumberField.Input", () => {
 				element.setSelectionRange(0, element.value.length);
 				expect(pressMinus()).toBe(true);
 			});
+		});
+	});
+
+	describe("numerals and signs of other scripts", () => {
+		it("takes Persian digits typed on the keyboard", async () => {
+			const onValueChange = vi.fn();
+			const { input } = await setup({ value: null, onValueChange });
+
+			await userEvent.type(input, "۱۲۳");
+
+			expect(onValueChange.mock.calls.at(-1)?.[0]).toBe(123);
+		});
+
+		it.each([
+			["Persian", "۱۲۳", 123],
+			["Arabic-Indic", "١٢٣", 123],
+			["fullwidth", "１２３", 123],
+			["Han", "一二三", 123],
+		] as const)("takes pasted %s numerals", async (_label, text, value) => {
+			const onValueChange = vi.fn();
+			const { input } = await setup({ defaultValue: 0, onValueChange });
+
+			selectAll(input);
+			pasteText(input, text);
+
+			await expect.element(input).toHaveValue(text);
+			expect(onValueChange.mock.lastCall?.[0]).toBe(value);
+			expect(onValueChange.mock.lastCall?.[1].reason).toBe(REASONS.inputPaste);
+		});
+
+		it("refuses pasted characters that aren't part of a number", async () => {
+			const onValueChange = vi.fn();
+			const { input } = await setup({ defaultValue: 12, onValueChange });
+
+			selectAll(input);
+			pasteText(input, "abc");
+
+			await expect.element(input).toHaveValue("12");
+			expect(onValueChange).not.toHaveBeenCalled();
+		});
+
+		it("parses Persian digits and separators", async () => {
+			const onValueChange = vi.fn();
+			const { input } = await setup({ value: null, onValueChange });
+
+			// ۱۲٫۳۴ => 12.34
+			await userEvent.fill(input, "۱۲٫۳۴");
+
+			expect(onValueChange.mock.calls.length).toBe(1);
+			expect(onValueChange.mock.calls[0][0]).toBe(12.34);
+		});
+
+		it("parses Persian digits with Arabic group and decimal separators", async () => {
+			const onValueChange = vi.fn();
+			const { input } = await setup({ value: null, onValueChange });
+
+			// ۱۲٬۳۴۵٫۶۷ => 12345.67
+			await userEvent.fill(input, "۱۲٬۳۴۵٫۶۷");
+
+			expect(onValueChange.mock.calls.length).toBe(1);
+			expect(onValueChange.mock.calls[0][0]).toBe(12345.67);
+		});
+
+		it("parses fullwidth digits and punctuation", async () => {
+			const onValueChange = vi.fn();
+			const { input } = await setup({ value: null, onValueChange });
+
+			await userEvent.fill(input, "１，２３４．５６");
+
+			expect(onValueChange.mock.calls.length).toBe(1);
+			expect(onValueChange.mock.calls[0][0]).toBe(1234.56);
+		});
+
+		it("parses percent and permille signs of other scripts in a percent format", async () => {
+			const onValueChange = vi.fn();
+			const { input } = await setup({
+				value: null,
+				format: { style: "percent" },
+				onValueChange,
+			});
+
+			await userEvent.fill(input, "١٢٪");
+
+			expect(onValueChange.mock.calls.length).toBe(1);
+			expect(onValueChange.mock.calls[0][0]).toBe(0.12);
+
+			await userEvent.fill(input, "12؉");
+			expect(onValueChange.mock.calls.length).toBe(2);
+			expect(onValueChange.mock.calls[1][0]).toBe(0.012);
+		});
+
+		it("drops percent and permille signs outside a percent format", async () => {
+			const onValueChange = vi.fn();
+			const { input } = await setup({ onValueChange });
+
+			await userEvent.fill(input, "12");
+			expect(onValueChange.mock.calls.length).toBe(1);
+			expect(onValueChange.mock.calls[0][0]).toBe(12);
+
+			await userEvent.fill(input, "12%");
+			await userEvent.fill(input, "12‰");
+
+			expect(onValueChange.mock.calls.length).toBe(1);
+			await expect.element(input).toHaveValue("12");
+		});
+
+		it("parses a trailing Unicode minus", async () => {
+			const onValueChange = vi.fn();
+			const { input } = await setup({ value: null, onValueChange });
+
+			await userEvent.fill(input, "1234−");
+
+			expect(onValueChange.mock.calls.length).toBe(1);
+			expect(onValueChange.mock.calls[0][0]).toBe(-1234);
+		});
+
+		it("refuses negatives in parentheses", async () => {
+			const onValueChange = vi.fn();
+			const { input } = await setup({ value: null, onValueChange });
+
+			await userEvent.fill(input, "(1,234.5)");
+
+			expect(onValueChange.mock.calls.length).toBe(0);
+			await expect.element(input).toHaveValue("");
+		});
+
+		it("collapses the extra dots of text mixing locales", async () => {
+			const onValueChange = vi.fn();
+			const { input } = await setup({ value: null, onValueChange });
+
+			await userEvent.fill(input, "1.234.567.89");
+
+			expect(onValueChange.mock.calls.length).toBe(1);
+			expect(onValueChange.mock.calls[0][0]).toBe(1234567.89);
+		});
+
+		it("keeps the default of a composition key (IME)", async () => {
+			const { input } = await setup();
+			await userEvent.click(input);
+
+			// keyCode 229 marks a composition key, which no real input sends in the tests. The key
+			// would be blocked otherwise, so only the composition bypass lets it through.
+			expect(dispatch(input, "keydown", { key: "a", keyCode: 229 })).toBe(true);
 		});
 	});
 });
