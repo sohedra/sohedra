@@ -1,4 +1,5 @@
-// IndicatorStore: whether an indicator shows, and its presence through its enter and exit.
+// IndicatorStore: whether an indicator shows, its presence through its enter and exit, and whether
+// it stays mounted while its exit runs.
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 
@@ -7,10 +8,10 @@ import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 
 /** An indicator as its part builds it, connected; the test changes `part.shown`. */
-function setup(shown = false) {
+function setup(shown = false, waitsForExit?: boolean) {
 	const { scheduler } = createFakePlatform();
 	const part = $state({ shown });
-	const indicator = new IndicatorStore(() => part, { scheduler });
+	const indicator = new IndicatorStore(() => part, { scheduler, waitsForExit });
 	root(() => indicator.connect());
 	flushSync();
 	return { indicator, part, scheduler };
@@ -46,5 +47,26 @@ describe("IndicatorStore", () => {
 		expect(indicator.presence.complete()).toBe(true);
 		flushSync();
 		expect(indicator.presence.mounted).toBe(false);
+	});
+
+	describe("mounted", () => {
+		it("follows shown at once by default, as a list item's indicator does", () => {
+			const { indicator, part } = setup(true);
+			expect(indicator.mounted).toBe(true);
+			part.shown = false;
+			flushSync();
+			expect(indicator.mounted).toBe(false);
+			expect(indicator.presence.mounted).toBe(true);
+		});
+
+		it("stays true until the exit completes when the indicator waits for it", () => {
+			const { indicator, part } = setup(true, true);
+			part.shown = false;
+			flushSync();
+			expect(indicator.mounted).toBe(true);
+			indicator.presence.complete();
+			flushSync();
+			expect(indicator.mounted).toBe(false);
+		});
 	});
 });
