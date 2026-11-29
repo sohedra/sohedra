@@ -1,0 +1,323 @@
+// Toolbar.Root: its role, its context, the arrow keys along its orientation and direction with and
+// without wrapping, a disabled toolbar, and the items navigation skips.
+
+import type { Orientation } from "@sohedra/primitives-core/foundation/kernel";
+import { describe, expect, it } from "vitest";
+import { render } from "vitest-browser-svelte";
+import { page, userEvent } from "vitest/browser";
+
+import { Toolbar } from "#lib/components/toolbar/index.js";
+
+import ToolbarFixture, { type ToolbarItemSpec } from "./fixtures/toolbar-demo.svelte";
+import OptionalConsumers from "./fixtures/toolbar-optional-consumers.svelte";
+
+const link = (): ToolbarItemSpec => ({
+	kind: "link",
+	props: { href: "https://example.com" },
+	text: "Link",
+});
+
+describe("Toolbar.Root", () => {
+	describe("ARIA attributes", () => {
+		it('has role="toolbar"', async () => {
+			const screen = await render(Toolbar.Root);
+
+			expect(screen.container.firstElementChild as HTMLElement).toHaveAttribute("role", "toolbar");
+		});
+	});
+
+	describe("context", () => {
+		it("allows optional consumers both outside and inside a toolbar", async () => {
+			await render(OptionalConsumers);
+
+			expect(page.getByText("outside", { exact: true }).element()).toBeVisible();
+			expect(page.getByText("vertical", { exact: true }).element()).toBeVisible();
+		});
+	});
+
+	describe("keyboard navigation", () => {
+		it.each<{
+			direction: "ltr" | "rtl";
+			orientation: Orientation;
+			nextKey: string;
+			prevKey: string;
+		}>([
+			{ direction: "ltr", orientation: "horizontal", nextKey: "ArrowRight", prevKey: "ArrowLeft" },
+			{ direction: "ltr", orientation: "vertical", nextKey: "ArrowDown", prevKey: "ArrowUp" },
+			{ direction: "rtl", orientation: "horizontal", nextKey: "ArrowLeft", prevKey: "ArrowRight" },
+			{ direction: "rtl", orientation: "vertical", nextKey: "ArrowDown", prevKey: "ArrowUp" },
+		])(
+			"$direction, orientation: $orientation",
+			async ({ direction, orientation, nextKey, prevKey }) => {
+				await render(ToolbarFixture, {
+					direction,
+					root: { dir: direction, orientation },
+					items: [
+						{ kind: "button" },
+						link(),
+						{ kind: "group", items: [{ kind: "button" }, { kind: "button" }] },
+						{ kind: "input", props: { defaultValue: "" } },
+					],
+				});
+				const [button1, groupedButton1, groupedButton2] = page.getByRole("button").elements();
+				const linkElement = page.getByText("Link", { exact: true }).element();
+				const input = page.getByRole("textbox").element();
+
+				await userEvent.keyboard("[Tab]");
+				expect(button1).toHaveFocus();
+
+				await userEvent.keyboard(`[${nextKey}]`);
+				expect(linkElement).toHaveFocus();
+
+				await userEvent.keyboard(`[${nextKey}]`);
+				expect(groupedButton1).toHaveFocus();
+
+				await userEvent.keyboard(`[${nextKey}]`);
+				expect(groupedButton2).toHaveFocus();
+
+				await userEvent.keyboard(`[${nextKey}]`);
+				expect(input).toHaveFocus();
+
+				// loop to the beginning
+				await userEvent.keyboard(`[${nextKey}]`);
+				expect(button1).toHaveFocus();
+
+				await userEvent.keyboard(`[${prevKey}]`);
+				expect(input).toHaveFocus();
+
+				await userEvent.keyboard(`[${prevKey}]`);
+				expect(groupedButton2).toHaveFocus();
+			},
+		);
+
+		it("does not wrap focus when loopFocus is false", async () => {
+			await render(ToolbarFixture, {
+				root: { loopFocus: false },
+				items: [
+					{ kind: "button", props: { "data-testid": "first" } },
+					{ kind: "button", props: { "data-testid": "last" } },
+				],
+			});
+			const first = page.getByTestId("first").element();
+			const last = page.getByTestId("last").element();
+
+			await userEvent.keyboard("[Tab]");
+			expect(first).toHaveFocus();
+
+			await userEvent.keyboard("[ArrowLeft]");
+			expect(first).toHaveFocus();
+
+			await userEvent.keyboard("[ArrowRight]");
+			expect(last).toHaveFocus();
+
+			await userEvent.keyboard("[ArrowRight]");
+			expect(last).toHaveFocus();
+		});
+	});
+
+	describe("prop: disabled", () => {
+		it("disables all toolbar items except links", async () => {
+			await render(ToolbarFixture, {
+				root: { disabled: true },
+				items: [
+					{ kind: "button" },
+					link(),
+					{ kind: "input", props: { defaultValue: "" } },
+					{
+						kind: "group",
+						items: [{ kind: "button" }, link(), { kind: "input", props: { defaultValue: "" } }],
+					},
+				],
+			});
+
+			[...page.getByRole("button").elements(), ...page.getByRole("textbox").elements()].forEach(
+				(toolbarItem) => {
+					expect(toolbarItem).toHaveAttribute("aria-disabled", "true");
+					expect(toolbarItem).toHaveAttribute("data-disabled");
+				},
+			);
+
+			expect(page.getByRole("group").element()).toHaveAttribute("data-disabled");
+
+			page
+				.getByText("Link", { exact: true })
+				.elements()
+				.forEach((linkElement) => {
+					expect(linkElement).not.toHaveAttribute("data-disabled");
+					expect(linkElement).not.toHaveAttribute("aria-disabled");
+				});
+		});
+	});
+
+	describe("prop: focusableWhenDisabled", () => {
+		function expectFocusedWhenDisabled(element: Element) {
+			expect(element).toHaveAttribute("data-disabled");
+			expect(element).toHaveAttribute("aria-disabled", "true");
+			expect(element).toHaveFocus();
+		}
+
+		it("toolbar items can be focused when disabled by default", async () => {
+			await render(ToolbarFixture, {
+				items: [
+					{ kind: "button", props: { disabled: true } },
+					{
+						kind: "group",
+						items: [
+							{ kind: "button", props: { disabled: true } },
+							{ kind: "button", props: { disabled: true } },
+						],
+					},
+					{ kind: "input", props: { defaultValue: "", disabled: true } },
+				],
+			});
+
+			const input = page.getByRole("textbox").element();
+			const buttons = page.getByRole("button").elements();
+			[input, ...buttons].forEach((item) => {
+				expect(item).not.toHaveAttribute("disabled");
+			});
+
+			const [button1, groupedButton1, groupedButton2] = buttons;
+
+			await userEvent.keyboard("[Tab]");
+			expect(button1).toHaveFocus();
+
+			await userEvent.keyboard("[ArrowRight]");
+			expectFocusedWhenDisabled(groupedButton1);
+
+			await userEvent.keyboard("[ArrowRight]");
+			expectFocusedWhenDisabled(groupedButton2);
+
+			await userEvent.keyboard("[ArrowRight]");
+			expectFocusedWhenDisabled(input);
+
+			// loop to the beginning
+			await userEvent.keyboard("[ArrowRight]");
+			expect(button1).toHaveAttribute("tabindex", "0");
+
+			await userEvent.keyboard("[ArrowLeft]");
+			expectFocusedWhenDisabled(input);
+
+			await userEvent.keyboard("[ArrowLeft]");
+			expectFocusedWhenDisabled(groupedButton2);
+		});
+
+		it("toolbar items can individually disable focusableWhenDisabled", async () => {
+			await render(ToolbarFixture, {
+				items: [
+					{ kind: "button", props: { disabled: true } },
+					{
+						kind: "group",
+						items: [
+							{ kind: "button", props: { disabled: true } },
+							{ kind: "button", props: { disabled: true, focusableWhenDisabled: false } },
+						],
+					},
+					{ kind: "input", props: { defaultValue: "", disabled: true } },
+				],
+			});
+
+			const input = page.getByRole("textbox").element();
+			const buttons = page.getByRole("button").elements();
+			const focusableWhenDisabledButtons = buttons.filter(
+				(button) => button.getAttribute("data-focusable") != null,
+			);
+			[input, ...focusableWhenDisabledButtons].forEach((item) => {
+				expect(item).not.toHaveAttribute("disabled");
+			});
+
+			const [button1, groupedButton1, groupedButton2] = buttons;
+			expect(groupedButton2).toHaveAttribute("disabled");
+
+			await userEvent.keyboard("[Tab]");
+			expect(button1).toHaveFocus();
+
+			await userEvent.keyboard("[ArrowRight]");
+			expectFocusedWhenDisabled(groupedButton1);
+
+			await userEvent.keyboard("[ArrowRight]");
+			expectFocusedWhenDisabled(input);
+
+			// loop to the beginning
+			await userEvent.keyboard("[ArrowRight]");
+			expect(button1).toHaveAttribute("tabindex", "0");
+
+			await userEvent.keyboard("[ArrowLeft]");
+			expectFocusedWhenDisabled(input);
+
+			await userEvent.keyboard("[ArrowLeft]");
+			expectFocusedWhenDisabled(groupedButton1);
+		});
+
+		it("moves the initial tab stop off a disabled, non-focusable first item", async () => {
+			await render(ToolbarFixture, {
+				items: [
+					{ kind: "button", props: { disabled: true, focusableWhenDisabled: false } },
+					{ kind: "button" },
+					{ kind: "button" },
+				],
+			});
+
+			const [button1, button2, button3] = page.getByRole("button").elements();
+			// a natively disabled first item cannot hold the single roving tab stop
+			expect(button1).toHaveAttribute("disabled");
+			expect(button1).not.toHaveAttribute("tabindex", "0");
+			expect(button2).toHaveAttribute("tabindex", "0");
+
+			await userEvent.keyboard("[Tab]");
+			expect(button2).toHaveFocus();
+
+			await userEvent.keyboard("[ArrowRight]");
+			expect(button3).toHaveFocus();
+
+			// looping back skips the disabled first item
+			await userEvent.keyboard("[ArrowRight]");
+			expect(button2).toHaveFocus();
+		});
+
+		it("keeps an enabled item with focusableWhenDisabled={false} navigable", async () => {
+			await render(ToolbarFixture, {
+				items: [
+					{ kind: "button" },
+					{ kind: "button", props: { focusableWhenDisabled: false } },
+					{ kind: "button" },
+				],
+			});
+
+			const [button1, button2, button3] = page.getByRole("button").elements();
+			expect(button2).not.toHaveAttribute("disabled");
+
+			await userEvent.keyboard("[Tab]");
+			expect(button1).toHaveFocus();
+
+			await userEvent.keyboard("[ArrowRight]");
+			expect(button2).toHaveFocus();
+
+			await userEvent.keyboard("[ArrowRight]");
+			expect(button3).toHaveFocus();
+		});
+
+		it("skips a disabled Toolbar.Input with focusableWhenDisabled={false}", async () => {
+			await render(ToolbarFixture, {
+				items: [
+					{ kind: "button" },
+					{
+						kind: "input",
+						props: { defaultValue: "", disabled: true, focusableWhenDisabled: false },
+					},
+					{ kind: "button" },
+				],
+			});
+
+			const [button1, button2] = page.getByRole("button").elements();
+			const input = page.getByRole("textbox").element();
+
+			await userEvent.keyboard("[Tab]");
+			expect(button1).toHaveFocus();
+
+			await userEvent.keyboard("[ArrowRight]");
+			expect(input).not.toHaveFocus();
+			expect(button2).toHaveFocus();
+		});
+	});
+});
