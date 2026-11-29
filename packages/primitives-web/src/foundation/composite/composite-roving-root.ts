@@ -1,0 +1,74 @@
+import type { RovingFocus } from "@sohedra/primitives-core/foundation/composite";
+import type { Attachment } from "svelte/attachments";
+import type { FocusEventHandler, KeyboardEventHandler } from "svelte/elements";
+
+import { observeOrder } from "../collection/index.js";
+import {
+	attachmentProps,
+	getKeyInput,
+	getTarget,
+	type Props,
+	webScheduler,
+	type WebTypes,
+} from "../kernel/index.js";
+import { isNativeInput, readCaret } from "./composite-caret.js";
+import { scrollIntoViewIfNeeded } from "./composite-scroll.js";
+
+/**
+ * A roving tab stop's root: its arrow keys move the highlight and focus, a text field inside it
+ * selects its text on focus, and the items' changes keep the highlight on its element. `props` go
+ * on the root element. Call it once while the root initialises: it connects the items.
+ */
+export function useRovingFocusRoot(roving: RovingFocus<WebTypes>): { readonly props: Props } {
+	const collection = roving.collection;
+
+	// The root element, for the handlers.
+	let root: HTMLElement | null = null;
+
+	const elementAt = (index: number): HTMLElement | null =>
+		collection.elementAt(index) as HTMLElement | null;
+
+	const scrollToItem = (index: number): void => {
+		scrollIntoViewIfNeeded(root, elementAt(index), roving.rtl ? "rtl" : "ltr");
+	};
+
+	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {
+		if (!root) {
+			return;
+		}
+		const index = roving.keyDown(getKeyInput(event), { textInput: readCaret(getTarget(event)) });
+		if (index === null) {
+			return;
+		}
+		event.stopPropagation();
+		event.preventDefault();
+		scrollToItem(index);
+		// Focuses after a focus manager's return focus, which runs in this task.
+		webScheduler.microtask(() => {
+			elementAt(index)?.focus();
+		});
+	};
+
+	// A text field selects its whole value on focus, so the first arrow key moves its caret before
+	// moving focus.
+	const onfocusin: FocusEventHandler<HTMLElement> = (event) => {
+		const target = getTarget(event);
+		if (!root || !isNativeInput(target)) {
+			return;
+		}
+		target.setSelectionRange(0, target.value.length);
+	};
+
+	const attachRoot: Attachment<HTMLElement> = (element) => {
+		root = element;
+		return () => {
+			if (root === element) {
+				root = null;
+			}
+		};
+	};
+
+	roving.connectItems({ observe: observeOrder, reveal: scrollToItem });
+
+	return { props: { onkeydown, onfocusin, ...attachmentProps(attachRoot) } };
+}
