@@ -3,6 +3,7 @@ import { DEV } from "esm-env";
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 
+import { CompositeRootContext } from "../composite/index.js";
 import {
 	attachmentProps,
 	dispatchSyntheticClick,
@@ -22,7 +23,7 @@ export interface ButtonOptions {
 	/**
 	 * Whether the button is an item of a composite widget (a menu item): Space presses it on
 	 * keydown, and the widget's roving focus owns its tab index.
-	 * @default false
+	 * @default whether a composite widget is around the button
 	 */
 	readonly composite?: boolean | undefined;
 	/** The tab index of a focusable element that isn't a native button. */
@@ -53,7 +54,7 @@ function call(handler: unknown, event: Event): void {
  * `aria-disabled` or the `disabled` attribute, the tab index outside a composite, and a keydown
  * that blocks every key but Tab on a focusable disabled element.
  */
-function focusableWhenDisabledProps(options: ButtonOptions): Props {
+export function focusableWhenDisabledProps(options: ButtonOptions): Props {
 	const { disabled, native, focusableWhenDisabled } = options;
 	const composite = options.composite ?? false;
 	const focusableComposite = composite && focusableWhenDisabled !== false;
@@ -81,12 +82,19 @@ function focusableWhenDisabledProps(options: ButtonOptions): Props {
 
 /**
  * Button semantics, native or not: Enter and Space on non-buttons, disabled handling and
- * focusability; a composite item (a menu item) presses on Space keydown and leaves its tab index
- * to the widget. A held key's auto-repeats press the button only if the key went down on it.
- * `after` goes last in a part's merge chain: it wraps the handlers before it.
+ * focusability; a composite item (a menu item, any button inside a toolbar) presses on Space
+ * keydown and leaves its tab index to the widget. A held key's auto-repeats press the button only
+ * if the key went down on it. `after` goes last in a part's merge chain: it wraps the handlers
+ * before it.
  */
-export function useButton(options: () => ButtonOptions): Button {
+export function useButton(buttonOptions: () => ButtonOptions): Button {
 	const heldKey = new HeldKey();
+	// A button inside a composite widget (a toolbar) is one of its items unless it says otherwise.
+	const inComposite = CompositeRootContext.getOr(null) !== null;
+	const options = (): ButtonOptions => {
+		const given = buttonOptions();
+		return given.composite !== undefined || !inComposite ? given : { ...given, composite: true };
+	};
 
 	function after(external: Props): Props {
 		const {

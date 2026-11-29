@@ -1,3 +1,5 @@
+import type { RovingOrientation } from "@sohedra/primitives-core/foundation/composite";
+
 import { getComputedStyle } from "../kernel/index.js";
 
 function getOffset(ancestor: HTMLElement, element: HTMLElement, side: "left" | "top"): number {
@@ -29,13 +31,14 @@ function getStyles(element: HTMLElement) {
 }
 
 /**
- * Scrolls `scrollContainer` just enough to show `element` along both axes, honoring the
- * container's scroll padding and the element's scroll margin.
+ * Scrolls `scrollContainer` just enough to show `element` along the items' orientation, honoring
+ * the container's scroll padding and the element's scroll margin.
  */
 export function scrollIntoViewIfNeeded(
 	scrollContainer: HTMLElement | null,
 	element: HTMLElement | null,
 	direction: "ltr" | "rtl",
+	orientation: RovingOrientation,
 ): void {
 	if (!scrollContainer || !element || !element.scrollTo) {
 		return;
@@ -45,7 +48,7 @@ export function scrollIntoViewIfNeeded(
 	const isOverflowingX = scrollContainer.clientWidth < scrollContainer.scrollWidth;
 	const isOverflowingY = scrollContainer.clientHeight < scrollContainer.scrollHeight;
 
-	if (isOverflowingX) {
+	if (isOverflowingX && orientation !== "vertical") {
 		const offsetLeft = getOffset(scrollContainer, element, "left");
 		const container = getStyles(scrollContainer);
 		const item = getStyles(element);
@@ -77,7 +80,7 @@ export function scrollIntoViewIfNeeded(
 		}
 	}
 
-	if (isOverflowingY) {
+	if (isOverflowingY && orientation !== "horizontal") {
 		const offsetTop = getOffset(scrollContainer, element, "top");
 		const container = getStyles(scrollContainer);
 		const item = getStyles(element);

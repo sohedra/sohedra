@@ -19,7 +19,9 @@ import { scrollIntoViewIfNeeded } from "./composite-scroll.js";
  * selects its text on focus, and the items' changes keep the highlight on its element. `props` go
  * on the root element. Call it once while the root initialises: it connects the items.
  */
-export function useRovingFocusRoot(roving: RovingFocus<WebTypes>): { readonly props: Props } {
+export function useRovingFocusRoot<Metadata>(roving: RovingFocus<WebTypes, Metadata>): {
+	readonly props: Props;
+} {
 	const collection = roving.collection;
 
 	// The root element, for the handlers.
@@ -29,7 +31,7 @@ export function useRovingFocusRoot(roving: RovingFocus<WebTypes>): { readonly pr
 		collection.elementAt(index) as HTMLElement | null;
 
 	const scrollToItem = (index: number): void => {
-		scrollIntoViewIfNeeded(root, elementAt(index), roving.rtl ? "rtl" : "ltr");
+		scrollIntoViewIfNeeded(root, elementAt(index), roving.rtl ? "rtl" : "ltr", roving.orientation);
 	};
 
 	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {
