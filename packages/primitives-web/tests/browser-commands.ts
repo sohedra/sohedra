@@ -32,8 +32,14 @@ const awaitTesterFrame: BrowserCommand<[]> = async ({ page, testPath }) => {
  * and files of a page, and content rendered under it gets real `mouseover`, `mouseenter` and
  * `mousemove` events (a toast viewport would pause, a menu's input take focus).
  */
-const parkPointer: BrowserCommand<[]> = async ({ page }) => {
+const parkPointer: BrowserCommand<[]> = async ({ page, frame }) => {
 	await page.mouse.move(-1, -1);
+	// Playwright's Firefox moves a pointer sent off the page without waiting for the page to hear
+	// it leave, so the leave could reach the next step. It has left once nothing is hovered.
+	const tester = await frame();
+	await tester.waitForFunction(() => !document.documentElement.matches(":hover"), undefined, {
+		timeout: 5_000,
+	});
 };
 
 /**
