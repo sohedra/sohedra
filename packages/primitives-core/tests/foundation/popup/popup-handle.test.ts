@@ -2,6 +2,8 @@
 // id, and each popup's handle naming itself in its warnings while no root is attached.
 import { afterEach, describe, expect, it, type Mock, vi } from "vitest";
 
+import { createAlertDialogHandle } from "../../../src/components/alert-dialog/index.js";
+import { createDialogHandle } from "../../../src/components/dialog/index.js";
 import { createPopoverHandle } from "../../../src/components/popover/index.js";
 import { createPreviewCardHandle } from "../../../src/components/preview-card/index.js";
 import { createTooltipHandle } from "../../../src/components/tooltip/index.js";
@@ -108,6 +110,12 @@ describe("PopupHandle", () => {
 
 	describe("a popup's own handle", () => {
 		it.each([
+			{
+				component: "AlertDialog",
+				warningName: "Dialog",
+				createHandle: createAlertDialogHandle,
+			},
+			{ component: "Dialog", warningName: "Dialog", createHandle: createDialogHandle },
 			{ component: "Popover", warningName: "Popover", createHandle: createPopoverHandle },
 			{
 				component: "PreviewCard",
