@@ -70,3 +70,22 @@ export function useAncestorsInsideMarker(store: PopupView<WebTypes>): { readonly
 		),
 	};
 }
+
+/**
+ * For the Portal element of a popup that isn't a node of a popup tree (a tooltip), or that starts
+ * its own (an outermost preview card): a press in it is inside the enclosing popup `parentId` of
+ * `tree` and that popup's ancestors.
+ */
+export function useEnclosingInsideMarker(
+	tree: PopupTree<WebTypes> | null,
+	parentId: string | null,
+): { readonly props: Props } {
+	return {
+		props: attachmentProps(
+			attachInsideMarker(() => {
+				const parent = tree?.nodes.find((node) => node.id === parentId);
+				return { tree, nodes: tree && parent ? [parent, ...tree.ancestors(parentId)] : [] };
+			}),
+		),
+	};
+}

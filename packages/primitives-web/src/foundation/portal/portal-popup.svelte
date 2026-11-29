@@ -1,16 +1,15 @@
 <!--
   @component
-  The Portal part of every popup that takes focus: it moves the popup's subtree into another
-  container (`<body>` by default) and manages focus across the move. Renders a `<div>` element,
-  with the outside focus guards around it while a non-modal popup inside is open.
+  The Portal part of every popup: it moves the popup's subtree into another container (`<body>` by
+  default) and, for a popup that takes focus, manages focus across the move. Renders a `<div>`
+  element, with the outside focus guards around it while a non-modal popup inside is open.
 -->
 <script lang="ts" generics="State extends object">
+	import { untrack } from "svelte";
+
 	import { Part, type PartUserProps, type Props as ElementProps } from "../kernel/index.js";
-	import {
-		ownerVisuallyHidden,
-		type PortalContainer,
-		useFocusPortal,
-	} from "./portal-focus.svelte.js";
+	import { ownerVisuallyHidden, useFocusPortal } from "./portal-focus.svelte.js";
+	import { type PortalContainer, usePortalMove } from "./portal-move.svelte.js";
 
 	interface Props {
 		state: State;
@@ -18,6 +17,12 @@
 		mounted: boolean;
 		/** The `container` prop: where the portal element goes. */
 		container: PortalContainer;
+		/**
+		 * Whether focus is managed across the move: for a popup that takes focus. One that never
+		 * does (a tooltip) only moves its element. Read once.
+		 * @default true
+		 */
+		managesFocus?: boolean | undefined;
 		/** The portal element's id: the user's, else the generated one. */
 		id: string;
 		/**
@@ -30,11 +35,21 @@
 	}
 
 	// 1. Props
-	let { state, mounted, container, id, inside, ref = $bindable(null), user }: Props = $props();
+	let {
+		state,
+		mounted,
+		container,
+		managesFocus = true,
+		id,
+		inside,
+		ref = $bindable(null),
+		user,
+	}: Props = $props();
 
 	// 3. Shared behaviours
 	// A popup that takes focus has its portal manage focus across the move.
-	const portal = useFocusPortal(() => ({ container }));
+	const focusPortal = untrack(() => managesFocus) ? useFocusPortal(() => ({ container })) : null;
+	const portal = focusPortal ?? usePortalMove(() => ({ container }));
 </script>
 
 <!--
@@ -43,7 +58,7 @@
   renders beside it.
 -->
 {#if mounted}
-	{#if portal.guarded}<span {...portal.guardBefore}></span><span
+	{#if focusPortal?.guarded}<span {...focusPortal.guardBefore}></span><span
 			aria-owns={id}
 			style={ownerVisuallyHidden}
 		></span>{/if}
@@ -52,5 +67,5 @@
 			<Part tag="div" bind:ref {state} {id} {...portal.props} {...inside} {user} />
 		{/key}
 	{/if}
-	{#if portal.guarded}<span {...portal.guardAfter}></span>{/if}
+	{#if focusPortal?.guarded}<span {...focusPortal.guardAfter}></span>{/if}
 {/if}
