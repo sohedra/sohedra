@@ -35,6 +35,11 @@
 			"svelte": "./src/index.ts",
 			"default": "./src/index.ts"
 		},
+		"./avatar": {
+			"types": "./src/components/avatar/index.ts",
+			"svelte": "./src/components/avatar/index.ts",
+			"default": "./src/components/avatar/index.ts"
+		},
 		"./checkbox": {
 			"types": "./src/components/checkbox/index.ts",
 			"svelte": "./src/components/checkbox/index.ts",
@@ -122,6 +127,11 @@
 				"types": "./dist/index.d.ts",
 				"svelte": "./dist/index.js",
 				"default": "./dist/index.js"
+			},
+			"./avatar": {
+				"types": "./dist/components/avatar/index.d.ts",
+				"svelte": "./dist/components/avatar/index.js",
+				"default": "./dist/components/avatar/index.js"
 			},
 			"./checkbox": {
 				"types": "./dist/components/checkbox/index.d.ts",

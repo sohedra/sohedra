@@ -1,6 +1,17 @@
 // The package entry: every component's exports by name, one statement per component, then the
 // shared types the components' public props and state use, one statement per job that holds them.
 export {
+	Avatar,
+	type AvatarFallbackProps,
+	type AvatarFallbackState,
+	AvatarImageDataAttributes,
+	type AvatarImageProps,
+	type AvatarImageState,
+	type AvatarRootProps,
+	type AvatarRootState,
+	type ImageLoadingStatus,
+} from "./components/avatar/index.js";
+export {
 	Checkbox,
 	CheckboxIndicatorDataAttributes,
 	type CheckboxIndicatorProps,
