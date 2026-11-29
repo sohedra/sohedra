@@ -199,11 +199,12 @@ describe("ListNavigation", () => {
 			expect(navigate).toHaveBeenLastCalledWith(2, "keyboard", keydown);
 		});
 
-		it("closes on Shift+Tab from inside with focus-out", () => {
+		it("closes on Shift+Tab with `focus-out` and returns focus to the trigger", () => {
 			const { nav, setOpen } = setup();
-			expect(nav.popupKeyDown(keyInput("Tab", { shiftKey: true }), INSIDE, keydown).stop).toBe(
-				true,
-			);
+			expect(nav.popupKeyDown(keyInput("Tab", { shiftKey: true }), INSIDE, keydown)).toEqual({
+				stop: true,
+				focus: "anchor",
+			});
 			expect(setOpen).toHaveBeenCalledWith(
 				false,
 				expect.objectContaining({ reason: REASONS.focusOut, event: keydown }),
