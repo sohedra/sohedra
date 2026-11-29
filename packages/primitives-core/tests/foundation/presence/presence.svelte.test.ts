@@ -1,6 +1,6 @@
-// Presence: mounting, the starting and ending statuses with their frames, complete(), mountShown(),
-// reads in an effect teardown, and `step()`, the pure transition from a committed phase to the
-// current `open`. Frames come from the fake platform's scheduler, which the test steps.
+// Presence: mounting, the starting and ending statuses with their frames, the idle state and the
+// deferred ending, complete(), mountShown(), reads in an effect teardown, and the pure `step()`.
+// Frames come from the fake platform's scheduler, which the test steps.
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 
@@ -15,10 +15,17 @@ import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 
 type MutableProps = { -readonly [K in keyof PresenceProps]: PresenceProps[K] };
 
-function setup(initial: MutableProps) {
-	const props = $state<MutableProps>(initial);
+/** The modes a presence is built with, fixed for its lifetime. */
+interface Modes {
+	enableIdleState?: boolean;
+	deferEndingState?: boolean;
+}
+
+function setup(initial: MutableProps & Modes) {
+	const { enableIdleState, deferEndingState, ...rest } = initial;
+	const props = $state<MutableProps>(rest);
 	const { scheduler } = createFakePlatform();
-	const presence = new Presence(() => props, { scheduler });
+	const presence = new Presence(() => props, { scheduler, enableIdleState, deferEndingState });
 	root(() => presence.connect());
 	flushSync();
 	return { props, presence, scheduler };
@@ -144,6 +151,54 @@ describe("Presence", () => {
 		expect(seen).toEqual(["false:none", "true:starting", "true:none", "true:ending", "false:none"]);
 	});
 
+	describe("with enableIdleState and deferEndingState", () => {
+		it("starts idle when open on the first render", () => {
+			const { presence, scheduler } = setup({ open: true, enableIdleState: true });
+			expect(snapshot(presence)).toEqual({ mounted: true, status: "idle" });
+			expect(scheduler.pending.frames).toBe(0);
+		});
+
+		it("settles on idle one frame after opening, and restarts when reopened while ending", () => {
+			const { props, presence, scheduler } = setup({ open: false, enableIdleState: true });
+			props.open = true;
+			flushSync();
+			expect(snapshot(presence)).toEqual({ mounted: true, status: "starting" });
+			scheduler.runFrames();
+			flushSync();
+			expect(snapshot(presence)).toEqual({ mounted: true, status: "idle" });
+			props.open = false;
+			flushSync();
+			expect(presence.transitionStatus).toBe("ending");
+			props.open = true;
+			flushSync();
+			expect(snapshot(presence)).toEqual({ mounted: true, status: "starting" });
+			scheduler.runFrames();
+			expect(presence.transitionStatus).toBe("idle");
+		});
+
+		it("enters ending one frame after closing with deferEndingState", () => {
+			const { props, presence, scheduler } = setup({ open: true, deferEndingState: true });
+			props.open = false;
+			flushSync();
+			expect(snapshot(presence)).toEqual({ mounted: true, status: undefined });
+			scheduler.runFrames();
+			flushSync();
+			expect(snapshot(presence)).toEqual({ mounted: true, status: "ending" });
+			presence.complete();
+			expect(snapshot(presence)).toEqual({ mounted: false, status: undefined });
+		});
+
+		it("cancels the deferred ending when reopened within the frame", () => {
+			const { props, presence, scheduler } = setup({ open: true, deferEndingState: true });
+			props.open = false;
+			flushSync();
+			props.open = true;
+			flushSync();
+			scheduler.runFrames();
+			expect(snapshot(presence)).toEqual({ mounted: true, status: undefined });
+		});
+	});
+
 	describe("complete()", () => {
 		it("reports whether complete() unmounted", () => {
 			const { props, presence } = setup({ open: true });
@@ -239,6 +294,9 @@ const phase = (open: boolean, mounted: boolean, status?: PresencePhase["status"]
 	status,
 });
 
+const idle = { idle: true, defer: false };
+const defer = { idle: false, defer: true };
+
 describe("step", () => {
 	it("returns the committed phase itself while `open` is unchanged", () => {
 		const committed = phase(true, true, "starting");
@@ -256,9 +314,21 @@ describe("step", () => {
 		expect(step(phase(false, true), true)).toEqual(phase(true, true, undefined));
 	});
 
+	it("restarts a reopened element that isn't idle, with enableIdleState", () => {
+		expect(step(phase(false, true, "ending"), true, idle)).toEqual(phase(true, true, "starting"));
+		expect(step(phase(false, true, "idle"), true, idle)).toEqual(phase(true, true, "idle"));
+	});
+
 	it("stays mounted with 'ending' when closed", () => {
 		expect(step(phase(true, true), false)).toEqual(phase(false, true, "ending"));
 		expect(step(phase(true, true, "starting"), false)).toEqual(phase(false, true, "ending"));
+	});
+
+	it("keeps the status when closed with deferEndingState (the frame enters 'ending')", () => {
+		expect(step(phase(true, true), false, defer)).toEqual(phase(false, true, undefined));
+		expect(step(phase(true, true, "starting"), false, defer)).toEqual(
+			phase(false, true, "starting"),
+		);
 	});
 
 	it("stays unmounted when closed while unmounted, dropping a stale 'ending'", () => {
