@@ -218,6 +218,25 @@ describe("CheckboxGroup", () => {
 				expect(handleSubmit.mock.lastCall?.[0].fruits).toEqual(["apple"]);
 			});
 
+			it("keep a group whose checkboxes are each disabled in validation", async () => {
+				const handleSubmit = vi.fn();
+				const validate = vi.fn((_value: unknown, _formValues: Form.Values) => "invalid");
+				await render(CheckboxGroupInForm, {
+					form: { onFormSubmit: handleSubmit },
+					field: { name: "fruits", validate },
+					group: { defaultValue: [] },
+					checkboxes: boxes([
+						{ value: "apple", disabled: true },
+						{ value: "banana", disabled: true },
+					]),
+				});
+
+				await submit();
+
+				expect(validate).toHaveBeenCalledTimes(1);
+				expect(handleSubmit).not.toHaveBeenCalled();
+			});
+
 			it("hold every child but no parent checkbox in the native form data", async () => {
 				const allValues = ["fuji-apple", "gala-apple", "granny-smith-apple"];
 				const onSubmit = vi.fn((event: SubmitEvent) =>

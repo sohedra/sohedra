@@ -78,9 +78,14 @@ export function createValiditySource(options: () => ValiditySourceOptions): Vali
 			owned = [input, ownMessage, displaced];
 		},
 		representative: () => findRepresentativeInput(options()),
+		// Barred by an ancestor (a disabled native fieldset), not by the inputs' own `disabled`: a
+		// field whose controls are each disabled keeps validating.
 		isDisabled() {
 			const inputs = Array.from(options().inputs);
-			return inputs.length > 0 && inputs.every((input) => input.matches(":disabled"));
+			return (
+				inputs.every((input) => input.matches(":disabled")) &&
+				inputs.some((input) => !input.disabled)
+			);
 		},
 		isSubmittable(input) {
 			const element = input as HTMLInputElement;
