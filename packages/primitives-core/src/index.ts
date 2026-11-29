@@ -218,6 +218,7 @@ export {
 	type SelectValueView,
 	settleItemAlignment,
 } from "./components/select/index.js";
+export type { SeparatorState } from "./components/separator/index.js";
 export {
 	type SwitchRootChangeEventDetails,
 	type SwitchRootChangeEventReason,
