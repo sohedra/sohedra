@@ -95,7 +95,7 @@
 <Form bind:this={formComponent} {...form}>
 	{#each fields as spec, index (spec.key ?? index)}
 		{#if spec.portal}
-			{@const portal = spec.portal}
+			{const portal = $derived(spec.portal)}
 			<div {@attach (element) => portal.append(element)}>{@render field(spec)}</div>
 		{:else if spec.nativeFieldset}
 			<fieldset {...spec.nativeFieldset}>{@render field(spec)}</fieldset>
