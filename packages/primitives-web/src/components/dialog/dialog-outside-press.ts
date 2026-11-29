@@ -3,7 +3,7 @@
 import type { DialogStore } from "@sohedra/primitives-core/dialog";
 
 import { PORTAL_ATTRIBUTE } from "../../foundation/focus/index.js";
-import { contains, getTarget, type WebTypes } from "../../foundation/kernel/index.js";
+import { contains, getTarget, isElement, type WebTypes } from "../../foundation/kernel/index.js";
 
 // A press with the main button, or a tap with exactly one finger (on `touchend`, the lifted one).
 function isPrimaryPress(event: MouseEvent | TouchEvent): boolean {
@@ -19,6 +19,15 @@ function isPrimaryPress(event: MouseEvent | TouchEvent): boolean {
 	return true;
 }
 
+// The element a press landed on. A press may target the document itself (Firefox on Windows sends
+// such pointer events), which counts as its root element.
+function targetElement(target: EventTarget | null): Element | null {
+	if (isElement(target)) {
+		return target;
+	}
+	return (target as Node | null)?.nodeType === 9 ? (target as Document).documentElement : null;
+}
+
 /**
  * Whether an outside press dismisses the dialog: the store's answer for where it landed (its own
  * backdrop, or an element around the popup that isn't a portal, such as a Viewport).
@@ -27,14 +36,14 @@ export function isDialogDismissingPress(
 	dialog: DialogStore<unknown, WebTypes>,
 	event: MouseEvent | PointerEvent | TouchEvent,
 ): boolean {
-	// Boundary: an event's target is an element for the presses the dismissal reads.
-	const target = getTarget(event) as Element | null;
+	const target = targetElement(getTarget(event));
 	return dialog.dismissesOnOutsidePress({
 		primary: isPrimaryPress(event),
 		hasBackdrop: dialog.hasBackdrop,
 		onOwnBackdrop:
-			(target != null &&
-				(target === dialog.internalBackdropElement || target === dialog.backdropElement)) ||
-			(contains(target, dialog.popupElement) && !target?.hasAttribute(PORTAL_ATTRIBUTE)),
+			target !== null &&
+			(target === dialog.internalBackdropElement ||
+				target === dialog.backdropElement ||
+				(contains(target, dialog.popupElement) && !target.hasAttribute(PORTAL_ATTRIBUTE))),
 	});
 }
