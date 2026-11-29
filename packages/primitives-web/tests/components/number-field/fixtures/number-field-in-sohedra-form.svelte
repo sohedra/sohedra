@@ -1,11 +1,6 @@
 <!--
-  A number field in a Field.Root (`data-testid="field"`) in Sohedra's Form, with a Field.Error per
-  `errors` entry and a Submit button (`data-testid="submit"`). A submit that gets through is
-  prevented and reported through `onSubmit`.
-  - `formErrors` / `onFormSubmit`: the Form's `errors` / `onFormSubmit`.
-  - `serverError`: on submit, sets the Form's `errors` to this message for the field's name.
-  - `field`: the Field.Root props; `input`: the NumberField.Input props.
-  - `full`: the whole demo instead of a Root holding the Input.
+  A number field (a Root of every other prop with the Input, or the demo with `full`) in a Field.Root
+  (`data-testid="field"`) in Sohedra's Form, with a Field.Error per `errors` entry and a Submit.
 -->
 <script lang="ts">
 	import { Field } from "#lib/components/field/index.js";
@@ -30,9 +25,11 @@
 		errors = [],
 		...rest
 	}: {
+		/** The Form's `errors`. */
 		formErrors?: Form.Props["errors"];
 		onFormSubmit?: Form.Props["onFormSubmit"];
 		onSubmit?: (event: SubmitEvent) => void;
+		/** On submit, sets the Form's `errors` to this message for the field's name. */
 		serverError?: string;
 		field?: Field.Root.Props;
 		input?: NumberFieldInputProps & Record<string, unknown>;

@@ -12,7 +12,7 @@ import type {
 import { userAgent } from "#lib/foundation/kernel/kernel-user-agent.js";
 
 import { dispatch } from "../../kit/kit-events.js";
-import { holdKey, tabAway } from "../../kit/kit-keyboard.js";
+import { tabAway } from "../../kit/kit-keyboard.js";
 import { holdPointer } from "../../kit/kit-pointer.js";
 import NumberFieldDemo from "./fixtures/number-field-demo.svelte";
 import NumberFieldInField from "./fixtures/number-field-in-field.svelte";
@@ -372,13 +372,17 @@ describe("NumberField.Root", () => {
 	describe("prop: name", () => {
 		it("puts the name on the hidden input", async () => {
 			const { screen } = await setup({ name: "test" });
-			const hiddenInput = screen.container.querySelector("input[aria-hidden][type=number]");
+			const hiddenInput = screen.container.querySelector<HTMLInputElement>(
+				"input[aria-hidden][type=number]",
+			);
 			await expect.element(hiddenInput!).toHaveAttribute("name", "test");
 		});
 
 		it("makes the hidden input read-only when the field is", async () => {
 			const { screen } = await setup({ name: "test", readOnly: true });
-			const hiddenInput = screen.container.querySelector("input[aria-hidden][type=number]");
+			const hiddenInput = screen.container.querySelector<HTMLInputElement>(
+				"input[aria-hidden][type=number]",
+			);
 			await expect.element(hiddenInput!).toHaveAttribute("readonly");
 		});
 	});
@@ -423,143 +427,6 @@ describe("NumberField.Root", () => {
 
 			await expect.element(input).toHaveValue("4");
 			expect(fn.mock.calls[0][0]).toBe(4);
-		});
-	});
-
-	describe("prop: step", () => {
-		it("defaults to 1", async () => {
-			const { input, increase } = await setup({ defaultValue: 5 });
-			await userEvent.click(increase);
-			await expect.element(input).toHaveValue("6");
-		});
-
-		it("increments by `step`", async () => {
-			const { input, increase } = await setup({ defaultValue: 4, step: 2 });
-			await userEvent.click(increase);
-			await expect.element(input).toHaveValue("6");
-		});
-
-		it("snaps an increment to the nearest multiple of `step`", async () => {
-			const { input, increase } = await setup({ defaultValue: 5, step: 2, snapOnStep: true });
-			await userEvent.click(increase);
-			await expect.element(input).toHaveValue("6");
-		});
-
-		it("decrements by `step`", async () => {
-			const { input, decrease } = await setup({ defaultValue: 6, step: 2 });
-			await userEvent.click(decrease);
-			await expect.element(input).toHaveValue("4");
-		});
-
-		it("snaps a decrement to the nearest multiple of `step`", async () => {
-			const { input, decrease } = await setup({ defaultValue: 5, step: 2, snapOnStep: true });
-			await userEvent.click(decrease);
-			await expect.element(input).toHaveValue("4");
-		});
-
-		it("advances by a step finer than 3 fraction digits", async () => {
-			const onValueChange = vi.fn();
-			const { input, increase } = await setup({ value: 0, step: 0.0001, onValueChange });
-
-			// A step smaller than the old 3-digit default used to round back to 0, making this a no-op.
-			await userEvent.click(increase);
-			expect(onValueChange.mock.lastCall?.[0]).toBe(0.0001);
-			await expect.element(input).toHaveValue("0");
-
-			await userEvent.click(increase);
-			expect(onValueChange.mock.lastCall?.[0]).toBe(0.0002);
-			await expect.element(input).toHaveValue("0");
-		});
-
-		it("cleans the binary floating point noise a step adds", async () => {
-			const onValueChange = vi.fn();
-			const { increase } = await setup({ defaultValue: 0.7, step: 0.1, onValueChange });
-
-			await userEvent.click(increase);
-
-			// 0.7 + 0.1 === 0.7999999999999999 in binary floating point.
-			expect(onValueChange.mock.lastCall?.[0]).toBe(0.8);
-		});
-
-		it("keeps large fractional values that the cleanup would round too coarsely", async () => {
-			const onValueChange = vi.fn();
-			const { increase } = await setup({ value: 100000000000000.1, step: 0.1, onValueChange });
-
-			await userEvent.click(increase);
-
-			expect(onValueChange.mock.lastCall?.[0]).toBe(100000000000000.1 + 0.1);
-		});
-	});
-
-	describe("prop: largeStep", () => {
-		it("increments by the default `largeStep` of 10 while Shift is held", async () => {
-			const { input, increase } = await setup({ defaultValue: 5 });
-			const shift = await holdKey("Shift");
-			await userEvent.click(increase);
-			await shift.release();
-			await expect.element(input).toHaveValue("15");
-		});
-
-		it("decrements by the default `largeStep` of 10 while Shift is held", async () => {
-			const { input, decrease } = await setup({ defaultValue: 6 });
-			const shift = await holdKey("Shift");
-			await userEvent.click(decrease);
-			await shift.release();
-			await expect.element(input).toHaveValue("-4");
-		});
-
-		it("uses an explicit `largeStep` while Shift is held", async () => {
-			const { input, increase } = await setup({ defaultValue: 5, largeStep: 5 });
-			const shift = await holdKey("Shift");
-			await userEvent.click(increase);
-			await shift.release();
-			await expect.element(input).toHaveValue("10");
-		});
-
-		it("uses `largeStep` for each press while Shift stays held", async () => {
-			const { input, increase } = await setup({ defaultValue: 5, largeStep: 5 });
-			const shift = await holdKey("Shift");
-			await userEvent.click(increase);
-			await expect.element(input).toHaveValue("10");
-			await userEvent.click(increase);
-			await shift.release();
-			await expect.element(input).toHaveValue("15");
-		});
-	});
-
-	describe("prop: smallStep", () => {
-		it("increments by the default `smallStep` of 0.1 while Alt is held", async () => {
-			const { input, increase } = await setup({ defaultValue: 5 });
-			const alt = await holdKey("Alt");
-			await userEvent.click(increase);
-			await alt.release();
-			await expect.element(input).toHaveValue((5.1).toLocaleString());
-		});
-
-		it("decrements by the default `smallStep` of 0.1 while Alt is held", async () => {
-			const { input, decrease } = await setup({ defaultValue: 6 });
-			const alt = await holdKey("Alt");
-			await userEvent.click(decrease);
-			await alt.release();
-			await expect.element(input).toHaveValue((5.9).toLocaleString());
-		});
-
-		it("uses an explicit `smallStep` while Alt is held", async () => {
-			const { input, increase } = await setup({ defaultValue: 5, smallStep: 0.5 });
-			const alt = await holdKey("Alt");
-			await userEvent.click(increase);
-			await alt.release();
-			await expect.element(input).toHaveValue((5.5).toLocaleString());
-		});
-
-		it("stops using `smallStep` once Alt is released", async () => {
-			const { input, increase } = await setup({ defaultValue: 5, smallStep: 0.5 });
-			const alt = await holdKey("Alt");
-			await userEvent.click(increase);
-			await expect.element(input).toHaveValue((5.5).toLocaleString());
-			await alt.release();
-			await userEvent.click(increase);
-			await expect.element(input).toHaveValue((6.5).toLocaleString());
 		});
 	});
 

@@ -1,7 +1,6 @@
-// NumberField.ScrubArea's scrub: pointer movement steps the value by its sensitivity and direction,
-// the cursor follows and wraps, and the scrub ends on release or unmount. A scrub locks the pointer
-// and reads its relative movement (`movementX`/`movementY`), which no real input sends to a page
-// in the tests, so the pointer events are dispatched, the release and later moves on the window.
+// NumberField.ScrubArea's scrub: movement steps the value, the cursor follows and wraps, and the
+// scrub ends on release or unmount. It reads a locked pointer's `movementX`/`movementY`, which no
+// real input sends here, so the pointer events are dispatched (the release on the window).
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { type Locator, page, userEvent } from "vitest/browser";

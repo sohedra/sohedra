@@ -1,6 +1,6 @@
 // NumberField.Root in a form: the value the hidden number input submits and its native validity
 // (step, range), Form's errors and submission, values a browser's autofill sets on the hidden
-// input, and a native form reset.
+// input, the focus it passes on to the visible input, and a native form reset.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
@@ -456,6 +456,48 @@ describe("NumberField.Root", () => {
 
 			await expect.element(input).toHaveValue("8");
 			expect(hiddenInput(screen.container).value).toBe("8");
+		});
+	});
+
+	describe("focus on the hidden input", () => {
+		// The hidden input is focused from a script: it is visually hidden and takes no real input.
+		it("moves focus to the visible input", async () => {
+			const screen = await render(NumberFieldInField, { field: false, defaultValue: 5 });
+
+			hiddenInput(screen.container).focus();
+
+			await expect.element(screen.getByRole("textbox")).toHaveFocus();
+		});
+
+		it("puts the caret at the end of the visible input", async () => {
+			const screen = await render(NumberFieldInField, { field: false, defaultValue: 100 });
+			const input = screen.getByRole("textbox");
+			const element = input.element() as HTMLInputElement;
+			element.setSelectionRange(0, 0);
+
+			hiddenInput(screen.container).focus();
+
+			await expect.element(input).toHaveFocus();
+			expect(element.selectionStart).toBe(element.value.length);
+			expect(element.selectionEnd).toBe(element.value.length);
+		});
+
+		it("keeps a selection the user's onfocus sets", async () => {
+			const screen = await render(NumberFieldInField, {
+				field: false,
+				defaultValue: 100,
+				input: {
+					onfocus: (event: FocusEvent) => (event.currentTarget as HTMLInputElement).select(),
+				},
+			});
+			const input = screen.getByRole("textbox");
+			const element = input.element() as HTMLInputElement;
+
+			hiddenInput(screen.container).focus();
+
+			await expect.element(input).toHaveFocus();
+			expect(element.selectionStart).toBe(0);
+			expect(element.selectionEnd).toBe(element.value.length);
 		});
 	});
 });
