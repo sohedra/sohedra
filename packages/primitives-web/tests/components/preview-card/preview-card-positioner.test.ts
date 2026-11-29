@@ -328,6 +328,43 @@ describe("PreviewCard.Positioner", () => {
 			});
 		});
 
+		it("re-anchors to a newly entered line when the pointer comes back while the card fades out", async () => {
+			globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
+			await render(PreviewCardMultilineTrigger, {
+				css: `[data-testid="popup"][data-ending-style] { transition: opacity 1000ms linear; opacity: 0; }`,
+				trigger: { closeDelay: 0 },
+				popup: { "data-testid": "popup" } as never,
+			});
+			const trigger = page.getByTestId("trigger").element();
+			const [firstLineRect, secondLineRect] = trigger.getClientRects();
+			await hoverAt(
+				trigger,
+				firstLineRect!.left + firstLineRect!.width / 2,
+				firstLineRect!.top + firstLineRect!.height / 2,
+			);
+			const positioner = page.getByTestId("positioner").element();
+			const popup = page.getByTestId("popup").element();
+			await vi.waitFor(() => {
+				expectWithin(positioner.getBoundingClientRect().y, firstLineRect!.bottom + 5);
+			});
+
+			// The leave and the re-entry at the second line are events, as above. The pointer comes
+			// back once the fade shows, long after the first opening was positioned.
+			dispatch(trigger, "mouseleave");
+			await vi.waitFor(() => {
+				expect(Number(getComputedStyle(popup).opacity)).toBeLessThan(0.8);
+			});
+			sendHoverAt(
+				trigger,
+				secondLineRect!.left + secondLineRect!.width / 2,
+				secondLineRect!.top + secondLineRect!.height / 2,
+			);
+
+			await vi.waitFor(() => {
+				expectWithin(positioner.getBoundingClientRect().y, secondLineRect!.bottom + 5);
+			});
+		});
+
 		it("positions the popup relative to the side-aligned rect when open is controlled", async () => {
 			const sideOffset = 5;
 			const inlinePopupHeight = 40;

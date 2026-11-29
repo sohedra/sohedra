@@ -236,6 +236,19 @@ export function usePositioner(
 				}
 			},
 		);
+
+		// Computes again when the popup opens before its exit ended: the subscription above stays,
+		// but what the computation reads can differ (a card's hovered line).
+		watch(
+			[() => popup.open, () => popup.mounted],
+			([open, mounted], [wasOpen, wasMounted]) => {
+				const currentAnchor = anchorElement;
+				if (open && !wasOpen && mounted && wasMounted && currentAnchor) {
+					update(currentAnchor, positionerElement);
+				}
+			},
+			{ lazy: true },
+		);
 	};
 
 	const style = $derived(
