@@ -1,21 +1,34 @@
 // The pure rules of a roving tab stop: the keys it moves with, the modifiers that stop it, a text
-// field keeping its caret's keys, and the step one key makes.
+// field keeping its caret's keys, and the step one key makes along its orientation.
 import {
+	type DisabledIndices,
 	findNonDisabledIndex,
 	getMaxIndex,
 	getMinIndex,
 	isIndexOutOfBounds,
 	type NavigableList,
 } from "../collection/index.js";
-import type { KeyInput, TextDirection } from "../kernel/index.js";
+import type { KeyInput, Orientation, TextDirection } from "../kernel/index.js";
 
 const ARROW_UP = "ArrowUp";
 const ARROW_DOWN = "ArrowDown";
 const ARROW_LEFT = "ArrowLeft";
 const ARROW_RIGHT = "ArrowRight";
+const HOME = "Home";
+const END = "End";
 
-/** The keys a roving tab stop moves with: the arrows, along both axes. */
-const ROVING_KEYS: readonly string[] = [ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT];
+/** The keys a roving tab stop moves with: the arrows, and Home and End where it allows them. */
+export const ROVING_KEYS: readonly string[] = [
+	ARROW_UP,
+	ARROW_DOWN,
+	ARROW_LEFT,
+	ARROW_RIGHT,
+	HOME,
+	END,
+];
+
+/** The axes a roving tab stop's arrows move along: one, or both. */
+export type RovingOrientation = Orientation | "both";
 
 /** The modifier keys that stop a roving tab stop's step unless it allows them. */
 const MODIFIER_KEYS = ["Shift", "Control", "Alt", "Meta"] as const;
@@ -53,6 +66,17 @@ export interface RovingStepOptions {
 	readonly rtl: boolean;
 	/** The modifier keys that don't stop the step while held. */
 	readonly modifierKeys: readonly ModifierKey[];
+	/** The axes the arrows move along. @default "both" */
+	readonly orientation?: RovingOrientation | undefined;
+	/** Whether the arrows wrap around the ends. @default true */
+	readonly loopFocus?: boolean | undefined;
+	/** Whether Home and End move to the first and last item. @default false */
+	readonly homeAndEnd?: boolean | undefined;
+	/**
+	 * The indices the step skips, decided by the component. Given one, items disabled only through
+	 * `aria-disabled` stay reachable.
+	 */
+	readonly disabledIndices?: DisabledIndices | undefined;
 }
 
 /** Whether a modifier the roving tab stop doesn't allow is held. */
@@ -76,6 +100,7 @@ function textInputKeepsKey(
 	field: CaretPosition,
 	forwardKey: string,
 	backwardKey: string,
+	horizontal: boolean,
 ): boolean {
 	const { selectionStart, selectionEnd, length } = field;
 	if (
@@ -88,7 +113,7 @@ function textInputKeepsKey(
 	}
 	let caretForwardKey = forwardKey;
 	let caretBackwardKey = backwardKey;
-	if (length > 0 && (input.key === ARROW_LEFT || input.key === ARROW_RIGHT)) {
+	if (horizontal && length > 0 && (input.key === ARROW_LEFT || input.key === ARROW_RIGHT)) {
 		const direction = field.direction?.() ?? null;
 		if (direction !== null) {
 			caretForwardKey = direction === "rtl" ? ARROW_LEFT : ARROW_RIGHT;
@@ -103,8 +128,9 @@ function textInputKeepsKey(
 
 /**
  * The index a key moves a roving tab stop's highlight to from `highlightedIndex`: the arrows along
- * both axes (Left and Right swap in right-to-left text), wrapping around the ends and skipping the
- * items navigation skips. `null` when the key moves nothing.
+ * its orientation (Left and Right swap in right-to-left text), Home and End where allowed,
+ * wrapping around the ends with `loopFocus` and skipping the items navigation skips. `null` when
+ * the key moves nothing; a key that moves the highlight has its default prevented.
  */
 export function getRovingStep(
 	input: KeyInput,
@@ -114,27 +140,54 @@ export function getRovingStep(
 	source: RovingKeySource,
 ): number | null {
 	const { key } = input;
-	if (ROVING_KEYS.indexOf(key) === -1 || isModifierKeySet(input, options.modifierKeys)) {
-		return null;
-	}
-	const forwardKey = options.rtl ? ARROW_LEFT : ARROW_RIGHT;
-	const backwardKey = options.rtl ? ARROW_RIGHT : ARROW_LEFT;
+	const orientation = options.orientation ?? "both";
+	const homeAndEnd = options.homeAndEnd ?? false;
+	const isHomeOrEnd = key === HOME || key === END;
 	if (
-		source.textInput != null &&
-		textInputKeepsKey(input, source.textInput, forwardKey, backwardKey)
+		ROVING_KEYS.indexOf(key) === -1 ||
+		(isHomeOrEnd && !homeAndEnd) ||
+		isModifierKeySet(input, options.modifierKeys)
 	) {
 		return null;
 	}
-	const isBackwardKey = key === backwardKey || key === ARROW_UP;
-	const minIndex = getMinIndex(list);
-	const maxIndex = getMaxIndex(list);
-	let nextIndex: number;
-	if (!isBackwardKey && highlightedIndex === maxIndex) {
+	const horizontalForwardKey = options.rtl ? ARROW_LEFT : ARROW_RIGHT;
+	const horizontalBackwardKey = options.rtl ? ARROW_RIGHT : ARROW_LEFT;
+	const vertical = orientation === "vertical";
+	if (
+		source.textInput != null &&
+		textInputKeepsKey(
+			input,
+			source.textInput,
+			vertical ? ARROW_DOWN : horizontalForwardKey,
+			vertical ? ARROW_UP : horizontalBackwardKey,
+			!vertical,
+		)
+	) {
+		return null;
+	}
+	const { disabledIndices } = options;
+	const minIndex = getMinIndex(list, disabledIndices);
+	const maxIndex = getMaxIndex(list, disabledIndices);
+	const isForwardKey =
+		(orientation !== "vertical" && key === horizontalForwardKey) ||
+		(orientation !== "horizontal" && key === ARROW_DOWN);
+	const isBackwardKey =
+		(orientation !== "vertical" && key === horizontalBackwardKey) ||
+		(orientation !== "horizontal" && key === ARROW_UP);
+	let nextIndex = highlightedIndex;
+	if (key === HOME) {
 		nextIndex = minIndex;
-	} else if (isBackwardKey && highlightedIndex === minIndex) {
+	} else if (key === END) {
 		nextIndex = maxIndex;
-	} else {
-		nextIndex = findNonDisabledIndex(list, highlightedIndex, isBackwardKey);
+	} else if (isForwardKey || isBackwardKey) {
+		const loopFocus = options.loopFocus ?? true;
+		if (loopFocus && isForwardKey && highlightedIndex === maxIndex) {
+			nextIndex = minIndex;
+		} else if (loopFocus && isBackwardKey && highlightedIndex === minIndex) {
+			nextIndex = maxIndex;
+		} else {
+			nextIndex = findNonDisabledIndex(list, highlightedIndex, isBackwardKey, disabledIndices);
+		}
 	}
 	return nextIndex === highlightedIndex || isIndexOutOfBounds(list.size, nextIndex)
 		? null

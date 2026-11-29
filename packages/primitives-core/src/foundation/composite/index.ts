@@ -10,5 +10,7 @@ export {
 	getRovingStep,
 	type ModifierKey,
 	type RovingKeySource,
+	ROVING_KEYS,
+	type RovingOrientation,
 	type RovingStepOptions,
 } from "./composite-rules.js";

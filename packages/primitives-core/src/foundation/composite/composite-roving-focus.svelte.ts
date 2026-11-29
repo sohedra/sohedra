@@ -1,5 +1,6 @@
 import {
 	CollectionStore,
+	type DisabledIndices,
 	findNonDisabledIndex,
 	isIndexDisabled,
 	isIndexOutOfBounds,
@@ -7,7 +8,12 @@ import {
 	type OrderObserver,
 } from "../collection/index.js";
 import { type KeyInput, type OrderService, type PlatformTypes, watch } from "../kernel/index.js";
-import { getRovingStep, type ModifierKey, type RovingKeySource } from "./composite-rules.js";
+import {
+	getRovingStep,
+	type ModifierKey,
+	type RovingKeySource,
+	type RovingOrientation,
+} from "./composite-rules.js";
 
 /** What a roving tab stop reads, from its props function. */
 export interface RovingFocusProps {
@@ -15,6 +21,17 @@ export interface RovingFocusProps {
 	readonly rtl: boolean;
 	/** Whether the whole group is disabled: no item holds a tab stop. */
 	readonly disabled: boolean;
+	/** The axes the arrows move along. @default "both" */
+	readonly orientation?: RovingOrientation | undefined;
+	/** Whether the arrows wrap around the ends. @default true */
+	readonly loopFocus?: boolean | undefined;
+	/** Whether Home and End move to the first and last item. @default false */
+	readonly homeAndEnd?: boolean | undefined;
+	/**
+	 * The indices navigation skips, decided by the component (Toolbar's items disabled and not
+	 * focusable when disabled). Given one, items disabled only through `aria-disabled` stay reachable.
+	 */
+	readonly disabledIndices?: readonly number[] | undefined;
 }
 
 /** What a roving tab stop is given once. */
@@ -34,7 +51,7 @@ export interface RovingItemsView<T extends PlatformTypes> {
 }
 
 /**
- * A roving tab stop (RadioGroup's radios): its items register with `collection`; the highlighted
+ * A roving tab stop (RadioGroup's radios, Toolbar's items, ToggleGroup's toggles): its items register with `collection`; the highlighted
  * item holds the group's one tab stop, follows focus, and moves with the arrow keys (`keyDown`).
  * The first items seed it from the active item, and later changes keep it on the same element.
  */
@@ -68,6 +85,11 @@ export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unk
 		return this.#props().rtl;
 	}
 
+	/** The axes the arrows move along. */
+	get orientation(): RovingOrientation {
+		return this.#props().orientation ?? "both";
+	}
+
 	/**
 	 * The item's tab index: `0` for the highlighted item, `-1` for the others and for every item of
 	 * a disabled group.
@@ -98,11 +120,19 @@ export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unk
 	 * propagation), or `null`.
 	 */
 	keyDown = (input: KeyInput, source: RovingKeySource): number | null => {
+		const props = this.#props();
 		const index = getRovingStep(
 			input,
 			this.highlightedIndex,
 			this.collection,
-			{ rtl: this.rtl, modifierKeys: this.#modifierKeys },
+			{
+				rtl: props.rtl,
+				modifierKeys: this.#modifierKeys,
+				orientation: props.orientation,
+				loopFocus: props.loopFocus,
+				homeAndEnd: props.homeAndEnd,
+				disabledIndices: props.disabledIndices,
+			},
 			source,
 		);
 		if (index !== null) {
@@ -119,6 +149,7 @@ export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unk
 	 */
 	syncItems(): number {
 		const list = this.collection;
+		const disabledIndices = this.#props().disabledIndices;
 		if (list.size === 0) {
 			return -1;
 		}
@@ -131,8 +162,8 @@ export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unk
 				// A replacement at the same index can keep the tab stop; a missing, hidden or disabled
 				// one can't.
 				const replacement = list.elementAt(highlightedIndex);
-				if (replacement == null || isIndexDisabled(list, highlightedIndex)) {
-					this.highlight(getFallbackIndex(list));
+				if (replacement == null || isIndexDisabled(list, highlightedIndex, disabledIndices)) {
+					this.highlight(getFallbackIndex(list, disabledIndices));
 				} else {
 					this.#highlightedElement = replacement;
 				}
@@ -147,14 +178,18 @@ export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unk
 			this.highlight(active.index);
 			return active.index;
 		}
-		if (isIndexDisabled(list, highlightedIndex)) {
+		if (isIndexDisabled(list, highlightedIndex, disabledIndices)) {
 			// A disabled item shouldn't hold the only tab stop. With every item disabled, it stays.
-			const firstEnabledIndex = findNonDisabledIndex(list, -1, false);
-			if (!isIndexOutOfBounds(list.size, firstEnabledIndex)) {
-				this.highlight(firstEnabledIndex);
-			}
+			this.#highlightFirstEnabled(disabledIndices);
 		}
 		return -1;
+	}
+
+	#highlightFirstEnabled(disabledIndices: DisabledIndices | undefined): void {
+		const firstEnabledIndex = findNonDisabledIndex(this.collection, -1, false, disabledIndices);
+		if (!isIndexOutOfBounds(this.collection.size, firstEnabledIndex)) {
+			this.highlight(firstEnabledIndex);
+		}
 	}
 
 	/**
@@ -175,17 +210,34 @@ export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unk
 				}
 			},
 		);
+		// `disabledIndices` can resolve after the first items (Toolbar reads it from the items'
+		// registrations): a default tab stop left on a skipped item moves to the first enabled one.
+		watch(
+			[() => this.#props().disabledIndices, () => this.highlightedIndex],
+			([disabledIndices, highlightedIndex]) => {
+				if (
+					disabledIndices !== undefined &&
+					this.#seeded &&
+					isIndexDisabled(this.collection, highlightedIndex, disabledIndices)
+				) {
+					this.#highlightFirstEnabled(disabledIndices);
+				}
+			},
+		);
 	}
 }
 
 // The item that should hold the tab stop: the active item when it can take focus, else the first
 // item that can. `0` when none can, so the index stays in range and an item that becomes
 // focusable takes the tab stop.
-function getFallbackIndex(list: NavigableList): number {
+function getFallbackIndex(
+	list: NavigableList,
+	disabledIndices: DisabledIndices | undefined,
+): number {
 	let fallbackIndex = -1;
 	for (let index = 0; index < list.size; index += 1) {
 		const info = list.facts(index);
-		if (info === undefined || isIndexDisabled(list, index)) {
+		if (info === undefined || isIndexDisabled(list, index, disabledIndices)) {
 			continue;
 		}
 		if (info.active ?? false) {
