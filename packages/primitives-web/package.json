@@ -90,6 +90,11 @@
 			"svelte": "./src/components/select/index.ts",
 			"default": "./src/components/select/index.ts"
 		},
+		"./separator": {
+			"types": "./src/components/separator/index.ts",
+			"svelte": "./src/components/separator/index.ts",
+			"default": "./src/components/separator/index.ts"
+		},
 		"./switch": {
 			"types": "./src/components/switch/index.ts",
 			"svelte": "./src/components/switch/index.ts",
@@ -162,6 +167,11 @@
 				"types": "./dist/components/select/index.d.ts",
 				"svelte": "./dist/components/select/index.js",
 				"default": "./dist/components/select/index.js"
+			},
+			"./separator": {
+				"types": "./dist/components/separator/index.d.ts",
+				"svelte": "./dist/components/separator/index.js",
+				"default": "./dist/components/separator/index.js"
 			},
 			"./switch": {
 				"types": "./dist/components/switch/index.d.ts",

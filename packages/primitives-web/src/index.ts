@@ -230,6 +230,12 @@ export {
 	type SelectValueState,
 } from "./components/select/index.js";
 export {
+	Separator,
+	SeparatorDataAttributes,
+	type SeparatorProps,
+	type SeparatorState,
+} from "./components/separator/index.js";
+export {
 	Switch,
 	type SwitchRootChangeEventDetails,
 	type SwitchRootChangeEventReason,
