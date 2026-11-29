@@ -124,6 +124,9 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	// 4. Intents
 	#closeWithDelay(popup: PopupView<T>, event: HoverEvent<T>) {
 		const shared = popup.hover;
+		if (shared === null) {
+			return;
+		}
 		const closeDelay = getDelay(this.#props().delay, "close", shared.pointerType);
 		const close = () => {
 			changeOpen(popup, this.#flush, false, event);
@@ -151,6 +154,9 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 			return;
 		}
 		const shared = this.#popup().hover;
+		if (shared === null) {
+			return;
+		}
 		if (details.open) {
 			this.#hoverCloseActive = false;
 			return;
@@ -164,7 +170,7 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	/** A pointer entered or was pressed on the trigger. */
 	pointerType = (type: PointerType): void => {
 		if (this.#props().enabled) {
-			this.#popup().hover.setPointerType(type);
+			this.#popup().hover?.setPointerType(type);
 		}
 	};
 
@@ -172,6 +178,9 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	enter = (event: HoverEvent<T>, target: HoverTriggerTarget<T>): void => {
 		const popup = this.#popup();
 		const shared = popup.hover;
+		if (shared === null) {
+			return;
+		}
 		const props = this.#props();
 		shared.openChangeTimeout.clear();
 		shared.setMouseMoveBlocked(false);
@@ -221,6 +230,9 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		}
 		const popup = this.#popup();
 		const shared = popup.hover;
+		if (shared === null) {
+			return;
+		}
 		const isOverInactive = target.overInactiveTrigger;
 		const currentOpen = popup.open;
 		if (props.mouseOnly && !isMouseLikePointerType(shared.pointerType)) {
@@ -262,7 +274,7 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	): SafePolygonSession<T> | undefined => {
 		const popup = this.#popup();
 		const shared = popup.hover;
-		if (isPinned(popup)) {
+		if (shared === null || isPinned(popup)) {
 			return undefined;
 		}
 		shared.clearCloseTracker();

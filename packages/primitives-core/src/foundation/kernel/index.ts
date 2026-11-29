@@ -18,6 +18,7 @@ export type {
 	KeyInput,
 	Point,
 	PointerType,
+	Rect,
 } from "./kernel-platform-values.js";
 export {
 	type AnyPlatformEvent,
@@ -39,6 +40,6 @@ export {
 export { REASONS } from "./kernel-reasons.js";
 export { keepShallowEqual } from "./kernel-shallow-equal.js";
 export { Timeout } from "./kernel-timeout.js";
-export type { SohedraEvent, TextDirection, WithSohedraEvent } from "./kernel-types.js";
+export type { Orientation, SohedraEvent, TextDirection, WithSohedraEvent } from "./kernel-types.js";
 export { callUser } from "./kernel-user-callback.js";
 export { watch, type WatchOptions } from "./kernel-watch.svelte.js";

@@ -89,8 +89,11 @@ export interface PopupView<T extends PlatformTypes = PlatformTypes> {
 	readonly popupIdClaim: ClaimedValue<string>;
 
 	// Interactions the store owns
-	/** The popup's hover state: its timers, its pointer and the active safe polygon. */
-	readonly hover: HoverInteraction<T>;
+	/**
+	 * The popup's hover state: its timers, its pointer and the active safe polygon; `null` for a
+	 * kind hover never opens.
+	 */
+	readonly hover: HoverInteraction<T> | null;
 	/** The popup's dismissal: the decisions, and the press being followed. */
 	readonly dismiss: DismissInteraction<T>;
 	/**

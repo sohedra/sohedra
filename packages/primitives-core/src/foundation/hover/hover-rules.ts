@@ -114,5 +114,5 @@ export function hasOpenChild<T extends PlatformTypes>(
 
 /** Whether a click holds the open popup open, which a hover never closes or reopens. */
 export function isPinned<T extends PlatformTypes>(popup: PopupView<T>): boolean {
-	return isPinnedByClick(popup.open, popup.openEventType, popup.hover.interactedInside);
+	return isPinnedByClick(popup.open, popup.openEventType, popup.hover?.interactedInside ?? false);
 }

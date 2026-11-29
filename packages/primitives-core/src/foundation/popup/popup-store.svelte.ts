@@ -85,10 +85,16 @@ export interface PopupHooks<
 	Source extends OpenChangeSource = OpenChangeSource,
 	Popup = unknown,
 > {
-	/** Before an opening, which it may adjust (its details). */
-	open?(request: PopupRequest<Details, Source>): void;
-	/** Before a close, which it may adjust (its details). */
-	close?(request: PopupRequest<Details, Source>): void;
+	/**
+	 * Before an opening, which it may adjust (its details). Returns `false` to refuse it: the kind
+	 * does what it does instead.
+	 */
+	open?(request: PopupRequest<Details, Source>): boolean | void;
+	/**
+	 * Before a close, which it may adjust (its details). Returns `false` to refuse it: the kind
+	 * does what it does instead.
+	 */
+	close?(request: PopupRequest<Details, Source>): boolean | void;
 	/** After an accepted opening. */
 	opened?(popup: Popup, request: PopupRequest<Details, Source>): void;
 	/** After an accepted close. */
@@ -100,6 +106,12 @@ export interface PopupHooks<
 	openChanged?(open: boolean): void;
 	/** The popup unmounted: the opening is over, so the kind forgets what it kept of it. */
 	unmounted?(popup: Popup): void;
+	/**
+	 * Whether the popup's interactions hear of an accepted change through the open-change event
+	 * ({@link PopupStore.announce}). They do when this is absent; a kind returns `false` for a
+	 * change it makes past them.
+	 */
+	announces?(request: PopupRequest<Details, Source>): boolean;
 }
 
 /** What a popup store is given once, from around its Root. */
@@ -455,7 +467,9 @@ export abstract class PopupStore<
 		this.#run(() => {
 			const hooks = this.hooks;
 			const request: PopupRequest<Details, Source> = { next, details, source };
-			(next ? hooks.open : hooks.close)?.call(hooks, request);
+			if ((next ? hooks.open : hooks.close)?.call(hooks, request) === false) {
+				return;
+			}
 			accepted = this.#propose(request);
 			if (accepted) {
 				(next ? hooks.opened : hooks.closed)?.call(hooks, this, request);
@@ -598,7 +612,9 @@ export abstract class PopupStore<
 			callUser(this.#props().onOpenChange, value, eventDetails);
 			if (!eventDetails.isCanceled) {
 				accepted = true;
-				this.announce(value, eventDetails, source);
+				if (this.hooks.announces?.(request) !== false) {
+					this.announce(value, eventDetails, source);
+				}
 			}
 		};
 		this.#open.set(next, details, notify);

@@ -66,12 +66,12 @@ export class HoverPopupStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** A press inside the popup: on an interactive element, `opensPopup` if it opens another one. */
 	pressInside = (interactive: boolean, opensPopup: boolean): void => {
-		this.#popup.hover.setInteractedInside(interactive && opensPopup);
+		this.#popup.hover?.setInteractedInside(interactive && opensPopup);
 	};
 
 	/** The pointer entered the popup. */
 	enter = (): void => {
-		this.#popup.hover.openChangeTimeout.clear();
+		this.#popup.hover?.openChangeTimeout.clear();
 		this.#childClosedTimeout.clear();
 		this.#popup.tree?.events.off("popup.closed", this.#onNodeClosed);
 	};
@@ -83,6 +83,10 @@ export class HoverPopupStore<T extends PlatformTypes = PlatformTypes> {
 		const popup = this.#popup;
 		const shared = popup.hover;
 		const tree = popup.tree;
+		// A popup hover never opens has no hover state to leave.
+		if (shared === null) {
+			return;
+		}
 		if (hasOpenChild(popup) && tree) {
 			tree.events.on("popup.closed", this.#onNodeClosed);
 			return;
