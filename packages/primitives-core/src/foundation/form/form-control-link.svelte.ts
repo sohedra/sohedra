@@ -48,6 +48,17 @@ export class FieldControlLink<
 		return Array.isArray(value) ? value.slice() : value;
 	});
 
+	// Each its own derived: the props function reads every prop, and a reader of one (the field's
+	// form registration reads `formField`) must not rerun when another (the value) changes.
+	/** Whether the control counts as its field's form value; `true` unless the props say not. */
+	readonly formField: boolean = $derived.by(() => this.#props().formField ?? true);
+	/** The control's own name. */
+	readonly name: string | undefined = $derived.by(() => this.#props().name);
+	/** Whether the control holds a value. */
+	readonly filled: boolean = $derived.by(() => this.#props().filled);
+	/** The control's effective disabled state. */
+	readonly disabled: boolean = $derived.by(() => this.#props().disabled);
+
 	/** The control's value as its form submits it, when it differs from `value`; read once. */
 	readonly getFormValue: (() => unknown) | undefined;
 	/** How the field compares two values for dirtiness, when not by identity; read once. */
@@ -66,29 +77,9 @@ export class FieldControlLink<
 		this.sameValue = sameValue;
 	}
 
-	/** Whether the control counts as its field's form value; `true` unless the props say not. */
-	get formField(): boolean {
-		return this.#props().formField ?? true;
-	}
-
 	/** The control's value; an array value is a copy, so changing its items in place is a change. */
 	get value(): unknown {
 		return this.#value;
-	}
-
-	/** The control's own name. */
-	get name(): string | undefined {
-		return this.#props().name;
-	}
-
-	/** Whether the control holds a value. */
-	get filled(): boolean {
-		return this.#props().filled;
-	}
-
-	/** The control's effective disabled state. */
-	get disabled(): boolean {
-		return this.#props().disabled;
 	}
 
 	/** The control's focus target, attached by the platform. */
