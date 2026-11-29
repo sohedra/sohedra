@@ -1,6 +1,6 @@
 // The suite every checked control runs (Switch, Checkbox, Radio): a press, a script's click or set
-// on the hidden input, disabled and readOnly, native labels, ancestors' clicks, a Fieldset,
-// `bind:checked`, the unchecked value, a plain form's events and data, and a form reset.
+// on the hidden input, disabled and readOnly, native labels, ancestors' clicks, a Fieldset, and,
+// for a control that also unchecks, `bind:checked`, the unchecked value, a plain form and a reset.
 import { type Component, flushSync, mount, unmount } from "svelte";
 import { createAttachmentKey } from "svelte/attachments";
 import { describe, expect, it, vi } from "vitest";
@@ -19,6 +19,17 @@ export type CheckedControlSetup = {
 	/** The type of the hidden input the control renders. */
 	inputType: "checkbox" | "radio";
 	/**
+	 * Whether a press only checks the control (a radio): it has no `checked` of its own and never
+	 * unchecks, so the cases that uncheck it, bind `checked`, submit it as a checkbox or read its
+	 * own aria-readonly (its group's) are left out.
+	 */
+	checksOnly?: boolean;
+	/**
+	 * The fixtures' prop that hears a change, called with the new state (or value) and the change's
+	 * details: `onCheckedChange` unless given (a radio's group's `onValueChange`).
+	 */
+	changeProp?: "onValueChange";
+	/**
 	 * The control alone, sized so a real pointer can press it. Nothing else on the page has its
 	 * role or renders text.
 	 */
@@ -27,7 +38,7 @@ export type CheckedControlSetup = {
 	 * The control with `bind:checked` to the parent's `$state`, which starts at `initial` and is
 	 * shown in `data-testid="bound"`.
 	 */
-	bound: Component<Record<string, unknown>>;
+	bound?: Component<Record<string, unknown>>;
 	/**
 	 * The control in a `<form>` with a "Submit" and a "Reset" button. With `binding: "state"`,
 	 * `checked` is bound to a `$state` that starts at `initial` and is shown, outside the form, in
@@ -35,7 +46,7 @@ export type CheckedControlSetup = {
 	 * the control sits outside the form, which takes that id; with `nativeCheckbox`, the form also
 	 * holds a native checkbox of that name.
 	 */
-	inForm: Component<Record<string, unknown>>;
+	inForm?: Component<Record<string, unknown>>;
 	/** The control inside a wrapping `<label data-testid="label">` that ends with `text`. */
 	inLabel: Component<Record<string, unknown>>;
 	/**
@@ -61,6 +72,14 @@ function formEntrySpy(name: string) {
 
 /** Runs the checked-control suite for the control `name` (`"Switch.Root"`). */
 export function describeCheckedControl(name: string, setup: () => CheckedControlSetup): void {
+	// The cases for a control that unchecks are left out for a radio, not reported as skipped.
+	const unchecks = !setup().checksOnly;
+	/** `spy` as the prop that hears a change. */
+	const change = (spy: unknown) => ({ [setup().changeProp ?? "onCheckedChange"]: spy });
+	// Only the cases for a control that unchecks render these.
+	const bound = () => setup().bound!;
+	const inForm = () => setup().inForm!;
+
 	describe(`${name} checked control`, () => {
 		describe("a script's click on the hidden input", () => {
 			// No pointer reaches the visually hidden input: a native label or a script clicks it.
@@ -72,7 +91,7 @@ export function describeCheckedControl(name: string, setup: () => CheckedControl
 
 			it.each([["disabled"], ["readOnly"]] as const)("changes nothing when %s", async (key) => {
 				const onCheckedChange = vi.fn();
-				const screen = await render(setup().demo, { [key]: true, onCheckedChange });
+				const screen = await render(setup().demo, { [key]: true, ...change(onCheckedChange) });
 				const root = screen.getByRole(setup().role);
 
 				clickHiddenInput(screen.container);
@@ -86,7 +105,7 @@ export function describeCheckedControl(name: string, setup: () => CheckedControl
 
 			it("still toggles when it is neither", async () => {
 				const onCheckedChange = vi.fn();
-				const screen = await render(setup().demo, { onCheckedChange });
+				const screen = await render(setup().demo, change(onCheckedChange));
 
 				clickHiddenInput(screen.container);
 
@@ -110,7 +129,7 @@ export function describeCheckedControl(name: string, setup: () => CheckedControl
 			// The case is a click some listener already cancelled, which no real input sends.
 			it("ignores a click on the hidden input cancelled before the control handles it", async () => {
 				const onCheckedChange = vi.fn();
-				const screen = await render(setup().demo, { onCheckedChange });
+				const screen = await render(setup().demo, change(onCheckedChange));
 				const event = new MouseEvent("click", { bubbles: true, cancelable: true });
 				event.preventDefault();
 
@@ -134,34 +153,37 @@ export function describeCheckedControl(name: string, setup: () => CheckedControl
 				}
 			}
 
-			it.each([[["input", "change"]], [["input"]], [["change"]]])(
-				"is taken as a change when announced with %j",
-				async (events) => {
-					const onCheckedChange = vi.fn();
-					const screen = await render(setup().demo, { onCheckedChange });
+			if (unchecks) {
+				it.each([[["input", "change"]], [["input"]], [["change"]]])(
+					"is taken as a change when announced with %j",
+					async (events) => {
+						const onCheckedChange = vi.fn();
+						const screen = await render(setup().demo, change(onCheckedChange));
 
-					setFromOutside(screen.container, events);
+						setFromOutside(screen.container, events);
 
-					await expect
-						.element(screen.getByRole(setup().role))
-						.toHaveAttribute("aria-checked", "true");
-					expect(onCheckedChange).toHaveBeenCalledTimes(1);
-					expect(onCheckedChange.mock.calls[0]![0]).toBe(true);
-				},
-			);
+						await expect
+							.element(screen.getByRole(setup().role))
+							.toHaveAttribute("aria-checked", "true");
+						expect(onCheckedChange).toHaveBeenCalledTimes(1);
+						expect(onCheckedChange.mock.calls[0]![0]).toBe(true);
+					},
+				);
 
-			it("writes the state through bind:checked", async () => {
-				const screen = await render(setup().bound, { initial: false });
+				it("writes the state through bind:checked", async () => {
+					const screen = await render(bound(), { initial: false });
 
-				setFromOutside(screen.container);
+					setFromOutside(screen.container);
 
-				await expect.element(screen.getByTestId("bound")).toHaveTextContent("true");
-			});
+					await expect.element(screen.getByTestId("bound")).toHaveTextContent("true");
+				});
+			}
 
 			it("sets the hidden input back when onCheckedChange cancels", async () => {
-				const screen = await render(setup().demo, {
-					onCheckedChange: (_checked: boolean, details: { cancel: () => void }) => details.cancel(),
-				});
+				const screen = await render(
+					setup().demo,
+					change((_checked: unknown, details: { cancel: () => void }) => details.cancel()),
+				);
 
 				setFromOutside(screen.container);
 
@@ -175,7 +197,7 @@ export function describeCheckedControl(name: string, setup: () => CheckedControl
 				"is refused when %s, and the hidden input is set back",
 				async (key) => {
 					const onCheckedChange = vi.fn();
-					const screen = await render(setup().demo, { [key]: true, onCheckedChange });
+					const screen = await render(setup().demo, { [key]: true, ...change(onCheckedChange) });
 
 					setFromOutside(screen.container);
 
@@ -199,21 +221,23 @@ export function describeCheckedControl(name: string, setup: () => CheckedControl
 				await expect.element(root).toHaveAttribute("aria-checked", "true");
 			});
 
-			it("calls onCheckedChange with the new state", async () => {
-				const handleChange = vi.fn();
-				const screen = await render(setup().demo, { onCheckedChange: handleChange });
+			if (unchecks) {
+				it("calls onCheckedChange with the new state", async () => {
+					const handleChange = vi.fn();
+					const screen = await render(setup().demo, change(handleChange));
 
-				await userEvent.click(screen.getByRole(setup().role));
+					await userEvent.click(screen.getByRole(setup().role));
 
-				expect(handleChange.mock.calls.length).toBe(1);
-				expect(handleChange.mock.calls[0][0]).toBe(true);
-			});
+					expect(handleChange.mock.calls.length).toBe(1);
+					expect(handleChange.mock.calls[0][0]).toBe(true);
+				});
+			}
 
 			it("hands onCheckedChange the event with the modifier keys held", async () => {
 				const handleChange = vi.fn(
 					(_checked: boolean, details: { event: Event }) => details.event as MouseEvent,
 				);
-				const screen = await render(setup().demo, { onCheckedChange: handleChange });
+				const screen = await render(setup().demo, change(handleChange));
 
 				await userEvent.keyboard("{Shift>}");
 				await userEvent.click(screen.getByRole(setup().role));
@@ -263,17 +287,19 @@ export function describeCheckedControl(name: string, setup: () => CheckedControl
 			);
 		});
 
-		it("follows checked when the parent changes it", async () => {
-			const screen = await render(setup().demo, { checked: false });
-			const root = screen.getByRole(setup().role);
-			await expect.element(root).toHaveAttribute("aria-checked", "false");
+		if (unchecks) {
+			it("follows checked when the parent changes it", async () => {
+				const screen = await render(setup().demo, { checked: false });
+				const root = screen.getByRole(setup().role);
+				await expect.element(root).toHaveAttribute("aria-checked", "false");
 
-			await screen.rerender({ checked: true });
-			await expect.element(root).toHaveAttribute("aria-checked", "true");
+				await screen.rerender({ checked: true });
+				await expect.element(root).toHaveAttribute("aria-checked", "true");
 
-			await screen.rerender({ checked: false });
-			await expect.element(root).toHaveAttribute("aria-checked", "false");
-		});
+				await screen.rerender({ checked: false });
+				await expect.element(root).toHaveAttribute("aria-checked", "false");
+			});
+		}
 
 		it("tolerates a script's focus, blur and click before its hidden input mounts", async () => {
 			const screen = await render(setup().demo, {
@@ -342,17 +368,20 @@ export function describeCheckedControl(name: string, setup: () => CheckedControl
 		});
 
 		describe("readOnly", () => {
-			it("sets aria-readonly", async () => {
-				const screen = await render(setup().demo, { readOnly: true });
-				await expect
-					.element(screen.getByRole(setup().role))
-					.toHaveAttribute("aria-readonly", "true");
-			});
+			// A radio's group carries aria-readonly: the radio role doesn't take it.
+			if (unchecks) {
+				it("sets aria-readonly", async () => {
+					const screen = await render(setup().demo, { readOnly: true });
+					await expect
+						.element(screen.getByRole(setup().role))
+						.toHaveAttribute("aria-readonly", "true");
+				});
 
-			it("has no aria-readonly when readOnly is not set", async () => {
-				const screen = await render(setup().demo);
-				await expect.element(screen.getByRole(setup().role)).not.toHaveAttribute("aria-readonly");
-			});
+				it("has no aria-readonly when readOnly is not set", async () => {
+					const screen = await render(setup().demo);
+					await expect.element(screen.getByRole(setup().role)).not.toHaveAttribute("aria-readonly");
+				});
+			}
 
 			it("does not change when pressed while read-only", async () => {
 				const screen = await render(setup().demo, { readOnly: true });
@@ -454,31 +483,33 @@ export function describeCheckedControl(name: string, setup: () => CheckedControl
 			});
 		});
 
-		describe("bind:checked", () => {
-			it("writes the new value through bind:checked", async () => {
-				const screen = await render(setup().bound, { initial: false });
-				await expect.element(screen.getByTestId("bound")).toHaveTextContent("false");
+		if (unchecks) {
+			describe("bind:checked", () => {
+				it("writes the new value through bind:checked", async () => {
+					const screen = await render(bound(), { initial: false });
+					await expect.element(screen.getByTestId("bound")).toHaveTextContent("false");
 
-				await userEvent.click(screen.getByRole(setup().role));
+					await userEvent.click(screen.getByRole(setup().role));
 
-				await expect.element(screen.getByTestId("bound")).toHaveTextContent("true");
-				await expect
-					.element(screen.getByRole(setup().role))
-					.toHaveAttribute("aria-checked", "true");
+					await expect.element(screen.getByTestId("bound")).toHaveTextContent("true");
+					await expect
+						.element(screen.getByRole(setup().role))
+						.toHaveAttribute("aria-checked", "true");
+				});
+
+				it("writes defaultChecked to a bound undefined value", async () => {
+					const screen = await render(bound(), { defaultChecked: true });
+					await expect.element(screen.getByTestId("bound")).toHaveTextContent("true");
+					await expect
+						.element(screen.getByRole(setup().role))
+						.toHaveAttribute("aria-checked", "true");
+				});
 			});
-
-			it("writes defaultChecked to a bound undefined value", async () => {
-				const screen = await render(setup().bound, { defaultChecked: true });
-				await expect.element(screen.getByTestId("bound")).toHaveTextContent("true");
-				await expect
-					.element(screen.getByRole(setup().role))
-					.toHaveAttribute("aria-checked", "true");
-			});
-		});
+		}
 
 		it("calls onCheckedChange with the reason `none`", async () => {
 			const onCheckedChange = vi.fn();
-			const screen = await render(setup().demo, { onCheckedChange });
+			const screen = await render(setup().demo, change(onCheckedChange));
 
 			await userEvent.click(screen.getByRole(setup().role));
 
@@ -486,265 +517,271 @@ export function describeCheckedControl(name: string, setup: () => CheckedControl
 			expect(onCheckedChange.mock.calls[0][1].reason).toBe("none");
 		});
 
-		it("renders the uncheckedValue input only while unchecked", async () => {
-			const screen = await render(setup().demo, { name: "switch-name", uncheckedValue: "off" });
-			const uncheckedInput = () => screen.container.querySelector('input[type="hidden"]');
-			expect(uncheckedInput()).toHaveAttribute("name", "switch-name");
-			expect(uncheckedInput()).toHaveAttribute("value", "off");
-
-			await userEvent.click(screen.getByRole(setup().role));
-
-			await expect.element(screen.getByRole(setup().role)).toHaveAttribute("aria-checked", "true");
-			expect(uncheckedInput()).toBeNull();
-		});
-
-		describe("in a plain form", () => {
-			it("submits its value as a native checkbox does", async () => {
-				const submitSpy = formEntrySpy("test-switch");
-				const screen = await render(setup().inForm, {
-					name: "test-switch",
-					onFormSubmit: submitSpy,
-				});
-				const submit = screen.getByRole("button", { name: "Submit" });
-
-				await userEvent.click(submit);
-
-				expect(submitSpy.mock.calls.length).toBe(1);
-				expect(submitSpy.mock.results.at(-1)?.value).toBe(null);
-
-				await userEvent.click(screen.getByRole(setup().role));
-				await userEvent.click(submit);
-
-				expect(submitSpy.mock.calls.length).toBe(2);
-				expect(submitSpy.mock.results.at(-1)?.value).toBe("on");
-			});
-
-			it("submits the same entries as a native checkbox in the same form", async () => {
-				const submitSpy = vi.fn((event: SubmitEvent) => {
-					const formData = new FormData(event.currentTarget as HTMLFormElement);
-					return {
-						native: { get: formData.get("native"), getAll: formData.getAll("native") },
-						custom: { get: formData.get("custom"), getAll: formData.getAll("custom") },
-					};
-				});
-				const screen = await render(setup().inForm, {
-					name: "custom",
-					nativeCheckbox: "native",
-					onFormSubmit: submitSpy,
-				});
-				const submit = screen.getByRole("button", { name: "Submit" });
-				const native = screen.container.querySelector<HTMLInputElement>('input[name="native"]')!;
-
-				await userEvent.click(submit);
-				expect(submitSpy.mock.results.at(-1)?.value).toEqual({
-					native: { get: null, getAll: [] },
-					custom: { get: null, getAll: [] },
-				});
-
-				await userEvent.click(page.elementLocator(native));
-				await userEvent.click(screen.getByRole(setup().role));
-				await userEvent.click(submit);
-				expect(submitSpy.mock.results.at(-1)?.value).toEqual({
-					native: { get: "on", getAll: ["on"] },
-					custom: { get: "on", getAll: ["on"] },
-				});
-			});
-
-			it("submits uncheckedValue while off, and its value while on", async () => {
-				const submitSpy = formEntrySpy("test-switch");
-				const screen = await render(setup().inForm, {
-					name: "test-switch",
-					uncheckedValue: "off",
-					onFormSubmit: submitSpy,
-				});
-				const root = screen.getByRole(setup().role);
-				const submit = screen.getByRole("button", { name: "Submit" });
-
-				await userEvent.click(submit);
-
-				expect(submitSpy.mock.calls.length).toBe(1);
-				expect(submitSpy.mock.results.at(-1)?.value).toBe("off");
-
-				await userEvent.click(root);
-				await userEvent.click(submit);
-
-				expect(submitSpy.mock.calls.length).toBe(2);
-				expect(submitSpy.mock.results.at(-1)?.value).toBe("on");
-
-				await userEvent.click(root);
-				await userEvent.click(submit);
-
-				expect(submitSpy.mock.calls.length).toBe(3);
-				expect(submitSpy.mock.results.at(-1)?.value).toBe("off");
-			});
-
-			it("submits any uncheckedValue string while off", async () => {
-				const submitSpy = formEntrySpy("test-switch");
-				const screen = await render(setup().inForm, {
-					name: "test-switch",
-					uncheckedValue: "false",
-					onFormSubmit: submitSpy,
-				});
-				const submit = screen.getByRole("button", { name: "Submit" });
-
-				await userEvent.click(submit);
-
-				expect(submitSpy.mock.calls.length).toBe(1);
-				expect(submitSpy.mock.results.at(-1)?.value).toBe("false");
-
-				await userEvent.click(screen.getByRole(setup().role));
-				await userEvent.click(submit);
-
-				expect(submitSpy.mock.calls.length).toBe(2);
-				expect(submitSpy.mock.results.at(-1)?.value).toBe("on");
-			});
-
-			it("submits no uncheckedValue while disabled", async () => {
-				const submitSpy = formEntrySpy("test-switch");
-				const screen = await render(setup().inForm, {
-					name: "test-switch",
-					uncheckedValue: "off",
-					disabled: true,
-					onFormSubmit: submitSpy,
-				});
-
-				await userEvent.click(screen.getByRole("button", { name: "Submit" }));
-
-				expect(submitSpy.mock.calls.length).toBe(1);
-				expect(submitSpy.mock.results.at(-1)?.value).toBe(null);
-			});
-
-			it("sends the form input then change, and its data, after a press and a set from outside", async () => {
-				const screen = await render(setup().inForm, { name: "test-switch" });
-				const form = screen.container.querySelector("form")!;
-				const input = hiddenInput(screen.container, setup().inputType);
-				const events: string[] = [];
-				const record = (event: Event) => events.push(`${event.type} ${input.checked}`);
-				form.addEventListener("input", record);
-				form.addEventListener("change", record);
+		if (unchecks) {
+			it("renders the uncheckedValue input only while unchecked", async () => {
+				const screen = await render(setup().demo, { name: "switch-name", uncheckedValue: "off" });
+				const uncheckedInput = () => screen.container.querySelector('input[type="hidden"]');
+				expect(uncheckedInput()).toHaveAttribute("name", "switch-name");
+				expect(uncheckedInput()).toHaveAttribute("value", "off");
 
 				await userEvent.click(screen.getByRole(setup().role));
 
 				await expect
 					.element(screen.getByRole(setup().role))
 					.toHaveAttribute("aria-checked", "true");
-				expect(events).toEqual(["input true", "change true"]);
-				expect(new FormData(form).get("test-switch")).toBe("on");
-
-				// A script's set on the visually hidden input: no pointer reaches it.
-				input.checked = false;
-				input.dispatchEvent(new Event("input", { bubbles: true }));
-				input.dispatchEvent(new Event("change", { bubbles: true }));
-
-				await expect
-					.element(screen.getByRole(setup().role))
-					.toHaveAttribute("aria-checked", "false");
-				expect(events).toEqual(["input true", "change true", "input false", "change false"]);
-				expect(new FormData(form).get("test-switch")).toBe(null);
+				expect(uncheckedInput()).toBeNull();
 			});
 
-			it("sends the form no input or change when the parent changes checked", async () => {
-				const screen = await render(setup().inForm, { name: "test-switch", checked: false });
-				const form = screen.container.querySelector("form")!;
-				const events: string[] = [];
-				form.addEventListener("input", (event) => events.push(event.type));
-				form.addEventListener("change", (event) => events.push(event.type));
-
-				await screen.rerender({ checked: true });
-
-				await expect
-					.element(screen.getByRole(setup().role))
-					.toHaveAttribute("aria-checked", "true");
-				expect(new FormData(form).get("test-switch")).toBe("on");
-				expect(events).toEqual([]);
-			});
-
-			describe("outside the form it names with form", () => {
-				it("submits its value to that form", async () => {
+			describe("in a plain form", () => {
+				it("submits its value as a native checkbox does", async () => {
 					const submitSpy = formEntrySpy("test-switch");
-					const screen = await render(setup().inForm, {
+					const screen = await render(inForm(), {
 						name: "test-switch",
-						form: "external-form",
 						onFormSubmit: submitSpy,
 					});
+					const submit = screen.getByRole("button", { name: "Submit" });
 
-					await userEvent.click(screen.getByRole(setup().role));
-					await userEvent.click(screen.getByRole("button", { name: "Submit" }));
+					await userEvent.click(submit);
 
 					expect(submitSpy.mock.calls.length).toBe(1);
+					expect(submitSpy.mock.results.at(-1)?.value).toBe(null);
+
+					await userEvent.click(screen.getByRole(setup().role));
+					await userEvent.click(submit);
+
+					expect(submitSpy.mock.calls.length).toBe(2);
 					expect(submitSpy.mock.results.at(-1)?.value).toBe("on");
 				});
 
-				it("submits uncheckedValue to that form while off", async () => {
+				it("submits the same entries as a native checkbox in the same form", async () => {
+					const submitSpy = vi.fn((event: SubmitEvent) => {
+						const formData = new FormData(event.currentTarget as HTMLFormElement);
+						return {
+							native: { get: formData.get("native"), getAll: formData.getAll("native") },
+							custom: { get: formData.get("custom"), getAll: formData.getAll("custom") },
+						};
+					});
+					// A test id: the native checkbox has a checkbox's role too.
+					const screen = await render(inForm(), {
+						name: "custom",
+						nativeCheckbox: "native",
+						onFormSubmit: submitSpy,
+						"data-testid": "custom",
+					});
+					const submit = screen.getByRole("button", { name: "Submit" });
+					const native = screen.container.querySelector<HTMLInputElement>('input[name="native"]')!;
+
+					await userEvent.click(submit);
+					expect(submitSpy.mock.results.at(-1)?.value).toEqual({
+						native: { get: null, getAll: [] },
+						custom: { get: null, getAll: [] },
+					});
+
+					await userEvent.click(page.elementLocator(native));
+					await userEvent.click(screen.getByTestId("custom"));
+					await userEvent.click(submit);
+					expect(submitSpy.mock.results.at(-1)?.value).toEqual({
+						native: { get: "on", getAll: ["on"] },
+						custom: { get: "on", getAll: ["on"] },
+					});
+				});
+
+				it("submits uncheckedValue while off, and its value while on", async () => {
 					const submitSpy = formEntrySpy("test-switch");
-					const screen = await render(setup().inForm, {
+					const screen = await render(inForm(), {
 						name: "test-switch",
-						form: "external-form",
 						uncheckedValue: "off",
+						onFormSubmit: submitSpy,
+					});
+					const root = screen.getByRole(setup().role);
+					const submit = screen.getByRole("button", { name: "Submit" });
+
+					await userEvent.click(submit);
+
+					expect(submitSpy.mock.calls.length).toBe(1);
+					expect(submitSpy.mock.results.at(-1)?.value).toBe("off");
+
+					await userEvent.click(root);
+					await userEvent.click(submit);
+
+					expect(submitSpy.mock.calls.length).toBe(2);
+					expect(submitSpy.mock.results.at(-1)?.value).toBe("on");
+
+					await userEvent.click(root);
+					await userEvent.click(submit);
+
+					expect(submitSpy.mock.calls.length).toBe(3);
+					expect(submitSpy.mock.results.at(-1)?.value).toBe("off");
+				});
+
+				it("submits any uncheckedValue string while off", async () => {
+					const submitSpy = formEntrySpy("test-switch");
+					const screen = await render(inForm(), {
+						name: "test-switch",
+						uncheckedValue: "false",
+						onFormSubmit: submitSpy,
+					});
+					const submit = screen.getByRole("button", { name: "Submit" });
+
+					await userEvent.click(submit);
+
+					expect(submitSpy.mock.calls.length).toBe(1);
+					expect(submitSpy.mock.results.at(-1)?.value).toBe("false");
+
+					await userEvent.click(screen.getByRole(setup().role));
+					await userEvent.click(submit);
+
+					expect(submitSpy.mock.calls.length).toBe(2);
+					expect(submitSpy.mock.results.at(-1)?.value).toBe("on");
+				});
+
+				it("submits no uncheckedValue while disabled", async () => {
+					const submitSpy = formEntrySpy("test-switch");
+					const screen = await render(inForm(), {
+						name: "test-switch",
+						uncheckedValue: "off",
+						disabled: true,
 						onFormSubmit: submitSpy,
 					});
 
 					await userEvent.click(screen.getByRole("button", { name: "Submit" }));
 
 					expect(submitSpy.mock.calls.length).toBe(1);
-					expect(submitSpy.mock.results.at(-1)?.value).toBe("off");
+					expect(submitSpy.mock.results.at(-1)?.value).toBe(null);
 				});
-			});
-		});
 
-		describe("form reset", () => {
-			it("puts the form data back on defaultChecked as soon as the form is reset", async () => {
-				const screen = await render(setup().inForm, { defaultChecked: true, name: "test-switch" });
-				const form = screen.container.querySelector("form")!;
-				await userEvent.click(screen.getByRole(setup().role));
-				expect(new FormData(form).get("test-switch")).toBe(null);
+				it("sends the form input then change, and its data, after a press and a set from outside", async () => {
+					const screen = await render(inForm(), { name: "test-switch" });
+					const form = screen.container.querySelector("form")!;
+					const input = hiddenInput(screen.container, setup().inputType);
+					const events: string[] = [];
+					const record = (event: Event) => events.push(`${event.type} ${input.checked}`);
+					form.addEventListener("input", record);
+					form.addEventListener("change", record);
 
-				form.reset();
+					await userEvent.click(screen.getByRole(setup().role));
 
-				expect(new FormData(form).get("test-switch")).toBe("on");
-			});
-
-			it("writes the reset value through bind:checked", async () => {
-				const screen = await render(setup().inForm, {
-					binding: "state",
-					initial: true,
-					defaultChecked: false,
-				});
-				await expect.element(screen.getByTestId("bound")).toHaveTextContent("true");
-
-				screen.container.querySelector("form")!.reset();
-
-				await expect.element(screen.getByTestId("bound")).toHaveTextContent("false");
-				await expect
-					.element(screen.getByRole(setup().role))
-					.toHaveAttribute("aria-checked", "false");
-				expect(hiddenInput(screen.container, setup().inputType).checked).toBe(false);
-			});
-
-			// `reset` isn't composed: inside a shadow root it never reaches the document.
-			it("resets inside a shadow root", async () => {
-				const host = document.body.appendChild(document.createElement("div"));
-				const root = host.attachShadow({ mode: "open" });
-				const app = mount(setup().inForm, {
-					target: root.appendChild(document.createElement("div")),
-					props: { name: "test-switch" },
-				});
-				flushSync();
-				try {
-					const control = root.querySelector<HTMLElement>(`[role="${setup().role}"]`)!;
-					await userEvent.click(page.elementLocator(control));
 					await expect
-						.element(page.elementLocator(control))
+						.element(screen.getByRole(setup().role))
 						.toHaveAttribute("aria-checked", "true");
+					expect(events).toEqual(["input true", "change true"]);
+					expect(new FormData(form).get("test-switch")).toBe("on");
 
-					await userEvent.click(page.elementLocator(root.querySelector('button[type="reset"]')!));
+					// A script's set on the visually hidden input: no pointer reaches it.
+					input.checked = false;
+					input.dispatchEvent(new Event("input", { bubbles: true }));
+					input.dispatchEvent(new Event("change", { bubbles: true }));
 
-					await expect.poll(() => control.getAttribute("aria-checked")).toBe("false");
-				} finally {
-					void unmount(app);
-					host.remove();
-				}
+					await expect
+						.element(screen.getByRole(setup().role))
+						.toHaveAttribute("aria-checked", "false");
+					expect(events).toEqual(["input true", "change true", "input false", "change false"]);
+					expect(new FormData(form).get("test-switch")).toBe(null);
+				});
+
+				it("sends the form no input or change when the parent changes checked", async () => {
+					const screen = await render(inForm(), { name: "test-switch", checked: false });
+					const form = screen.container.querySelector("form")!;
+					const events: string[] = [];
+					form.addEventListener("input", (event) => events.push(event.type));
+					form.addEventListener("change", (event) => events.push(event.type));
+
+					await screen.rerender({ checked: true });
+
+					await expect
+						.element(screen.getByRole(setup().role))
+						.toHaveAttribute("aria-checked", "true");
+					expect(new FormData(form).get("test-switch")).toBe("on");
+					expect(events).toEqual([]);
+				});
+
+				describe("outside the form it names with form", () => {
+					it("submits its value to that form", async () => {
+						const submitSpy = formEntrySpy("test-switch");
+						const screen = await render(inForm(), {
+							name: "test-switch",
+							form: "external-form",
+							onFormSubmit: submitSpy,
+						});
+
+						await userEvent.click(screen.getByRole(setup().role));
+						await userEvent.click(screen.getByRole("button", { name: "Submit" }));
+
+						expect(submitSpy.mock.calls.length).toBe(1);
+						expect(submitSpy.mock.results.at(-1)?.value).toBe("on");
+					});
+
+					it("submits uncheckedValue to that form while off", async () => {
+						const submitSpy = formEntrySpy("test-switch");
+						const screen = await render(inForm(), {
+							name: "test-switch",
+							form: "external-form",
+							uncheckedValue: "off",
+							onFormSubmit: submitSpy,
+						});
+
+						await userEvent.click(screen.getByRole("button", { name: "Submit" }));
+
+						expect(submitSpy.mock.calls.length).toBe(1);
+						expect(submitSpy.mock.results.at(-1)?.value).toBe("off");
+					});
+				});
 			});
-		});
+
+			describe("form reset", () => {
+				it("puts the form data back on defaultChecked as soon as the form is reset", async () => {
+					const screen = await render(inForm(), { defaultChecked: true, name: "test-switch" });
+					const form = screen.container.querySelector("form")!;
+					await userEvent.click(screen.getByRole(setup().role));
+					expect(new FormData(form).get("test-switch")).toBe(null);
+
+					form.reset();
+
+					expect(new FormData(form).get("test-switch")).toBe("on");
+				});
+
+				it("writes the reset value through bind:checked", async () => {
+					const screen = await render(inForm(), {
+						binding: "state",
+						initial: true,
+						defaultChecked: false,
+					});
+					await expect.element(screen.getByTestId("bound")).toHaveTextContent("true");
+
+					screen.container.querySelector("form")!.reset();
+
+					await expect.element(screen.getByTestId("bound")).toHaveTextContent("false");
+					await expect
+						.element(screen.getByRole(setup().role))
+						.toHaveAttribute("aria-checked", "false");
+					expect(hiddenInput(screen.container, setup().inputType).checked).toBe(false);
+				});
+
+				// `reset` isn't composed: inside a shadow root it never reaches the document.
+				it("resets inside a shadow root", async () => {
+					const host = document.body.appendChild(document.createElement("div"));
+					const root = host.attachShadow({ mode: "open" });
+					const app = mount(inForm(), {
+						target: root.appendChild(document.createElement("div")),
+						props: { name: "test-switch" },
+					});
+					flushSync();
+					try {
+						const control = root.querySelector<HTMLElement>(`[role="${setup().role}"]`)!;
+						await userEvent.click(page.elementLocator(control));
+						await expect
+							.element(page.elementLocator(control))
+							.toHaveAttribute("aria-checked", "true");
+
+						await userEvent.click(page.elementLocator(root.querySelector('button[type="reset"]')!));
+
+						await expect.poll(() => control.getAttribute("aria-checked")).toBe("false");
+					} finally {
+						void unmount(app);
+						host.remove();
+					}
+				});
+			});
+		}
 	});
 }

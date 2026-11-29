@@ -1,4 +1,4 @@
-// The suite every control in a Field runs (Switch, Field.Control, Select, then each value
+// The suite every control in a Field runs (Switch, Checkbox, Field.Control, Select, then each value
 // control): the states it shares with every field part, focus without a blur, each validation mode,
 // a value set on its native input from outside, and its links to Field.Label and Field.Description.
 import type { Component } from "svelte";
@@ -15,7 +15,7 @@ import { hiddenInput } from "../kit/kit-form.js";
  */
 export type FieldControlSetup = {
 	/** The role the control's element has. Nothing else in the fixtures has it. */
-	role: "switch" | "textbox" | "combobox";
+	role: "switch" | "checkbox" | "textbox" | "combobox";
 	/**
 	 * The control in a Field.Root (`data-testid="root"`) with a Field.Label (`data-testid="label"`,
 	 * text "Label") before it and a Field.Description (`data-testid="description"`) and a
