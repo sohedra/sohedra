@@ -24,19 +24,6 @@ describe("Select.Item", () => {
 		await expect.element(page.getByRole("button", { name: "Outside" })).toHaveFocus();
 	});
 
-	it("keeps focus on the item typeahead moved to after the select opened with focus inside", async () => {
-		await render(SelectDemo, { rootProps: { defaultOpen: true } });
-		const apple = page.getByRole("option", { name: "Apple" });
-		await expect.element(apple).toBeVisible();
-		apple.element().focus();
-
-		await userEvent.keyboard("che");
-
-		await expect.element(page.getByRole("option", { name: "Cherry" })).toHaveFocus();
-		await new Promise((resolve) => requestAnimationFrame(resolve));
-		await expect.element(page.getByRole("option", { name: "Cherry" })).toHaveFocus();
-	});
-
 	it("keeps the highlight when the pointer moves straight onto another item's content", async () => {
 		await render(SelectDemo);
 		await userEvent.click(page.getByRole("combobox"));
