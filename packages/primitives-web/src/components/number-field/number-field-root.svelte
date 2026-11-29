@@ -85,6 +85,7 @@
 			disabled,
 			readOnly,
 			name,
+			form,
 			allowWheelScrub,
 			snapOnStep,
 			allowOutOfRange,
@@ -163,7 +164,7 @@
 		oninput: onValueSet,
 		onchange: onValueSet,
 		type: "number",
-		form,
+		form: numberField.form,
 		name: numberField.name,
 		// The server renders the value; in the browser the attachment owns it.
 		...(BROWSER ? undefined : { value: serialize(numberField.value) }),

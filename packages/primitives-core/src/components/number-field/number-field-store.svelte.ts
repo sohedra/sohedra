@@ -66,6 +66,8 @@ export interface NumberFieldStoreProps<T extends PlatformTypes> {
 	readonly readOnly: boolean | undefined;
 	/** The field's own name, used when its Field has none. */
 	readonly name: string | undefined;
+	/** The id of the form the field's inputs belong to, when it isn't the one they sit in. */
+	readonly form?: string | undefined;
 	/** Whether the wheel steps the focused input. */
 	readonly allowWheelScrub: boolean | undefined;
 	/** Whether a step snaps to the step grid. */
@@ -160,6 +162,8 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	readonly required: boolean = $derived.by(() => this.#props().required ?? false);
 	/** The submitted name: the Field's, else the number field's own. */
 	readonly name: string | undefined = $derived.by(() => this.#field.name ?? this.#props().name);
+	/** The id of the form the field's inputs belong to, if not the one they sit in. */
+	readonly form: string | undefined = $derived.by(() => this.#props().form);
 	/** The lowest value, if any. */
 	readonly min: number | undefined = $derived.by(() => this.#props().min);
 	/** The highest value, if any. */

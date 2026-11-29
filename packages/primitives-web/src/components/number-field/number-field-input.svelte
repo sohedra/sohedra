@@ -185,6 +185,7 @@
 	state={numberField.state}
 	attrs={numberFieldStateMapping}
 	id={numberField.controlId.value}
+	form={numberField.form}
 	required={numberField.required}
 	disabled={numberField.disabled}
 	readonly={numberField.readOnly}
