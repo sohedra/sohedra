@@ -11,6 +11,9 @@ clever for its own sake. The rules hold in every package; the primitives add the
   web"; version ranges as "Lynx 4.2 and later". No emoji.
 - File names are kebab-case, Svelte components too (`switch-root.svelte`).
 - `pnpm format` (oxfmt) formats every file: tabs, sorted imports. `pnpm format:check` checks.
+- Local names in markup use declaration tags, never the legacy `{@const}`: `{const x = $derived(y)}`
+  where it must follow `y` (what `{@const}` did), a plain `{const x = …}` or `{let x = $state(…)}`
+  otherwise.
 
 ## Shape
 
