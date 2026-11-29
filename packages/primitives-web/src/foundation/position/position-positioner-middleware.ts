@@ -25,6 +25,8 @@ export interface MiddlewareOptions extends PositionerMiddlewareOptions {
 	readonly adaptiveOrigin: boolean;
 	/** The Arrow part's element. */
 	readonly arrowElement: HTMLElement | null;
+	/** Positions against one line box of a wrapped anchor; runs first. */
+	readonly inline?: Middleware | undefined;
 }
 
 /** The device pixel ratio of the element's window; 1 when it reports none. */
@@ -102,6 +104,7 @@ export function createPositionerMiddleware(
 			// A style read, so it is read only when the transform origin asks.
 			popupRtl: (state) =>
 				(state.platform.isRTL?.(state.elements.floating) as boolean | undefined) === true,
+			first: options.inline,
 			last: options.adaptiveOrigin ? adaptiveOriginMiddleware : null,
 		},
 		measured,

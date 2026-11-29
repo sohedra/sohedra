@@ -80,6 +80,7 @@ export function usePositioner(
 	const rtl = $derived(options().rtl);
 	const keepMounted = $derived(options().keepMounted);
 	const anchor = $derived(options().anchor);
+	const inline = $derived(options().inline);
 	const layout = $derived(options().layout);
 
 	const placement = $derived(requestedPlacement({ side, align, rtl }));
@@ -137,6 +138,9 @@ export function usePositioner(
 		},
 		get arrowElement() {
 			return positioner.arrowElement as HTMLElement | null;
+		},
+		get inline() {
+			return inline;
 		},
 	};
 

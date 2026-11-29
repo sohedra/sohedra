@@ -2,9 +2,9 @@
   @component
   The Viewport part of every anchored popup: it shows the active trigger's content and, while the
   popup moves to another trigger, an inert copy of the previous content on its way out. Renders a
-  `<div>` element; its state is its content store's.
+  `<div>` element; its state is the component's, built from its content store's.
 -->
-<script lang="ts">
+<script lang="ts" generics="State extends object">
 	import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 	import type { AnchoredViewportState, Side } from "@sohedra/primitives-core/foundation/position";
 	import { untrack } from "svelte";
@@ -17,13 +17,13 @@
 	} from "../kernel/index.js";
 	import { useViewport } from "./position-viewport.svelte.js";
 
-	type State = AnchoredViewportState;
-
 	interface Props {
 		/** The Viewport part's public name (`Popover.Viewport`), for its errors. */
 		part: string;
 		/** The viewport's view of the popup: a component passes its store. */
 		popup: PopupView<WebTypes>;
+		/** The Viewport part's state, from its content store's: the component's store says. */
+		state: (viewport: AnchoredViewportState) => State;
 		/** The side the enclosing Positioner placed the popup on. */
 		side: Side;
 		attrs: StateAttributesMapping<State>;
@@ -31,7 +31,7 @@
 		user: PartUserProps<State>;
 	}
 
-	let { part, popup, side, attrs, ref = $bindable(null), user }: Props = $props();
+	let { part, popup, state, side, attrs, ref = $bindable(null), user }: Props = $props();
 
 	// A part's store and name never change while it is mounted.
 	const fixed = untrack(() => ({ popup, part }));
@@ -53,4 +53,4 @@
 	{/key}
 {/snippet}
 
-<Part tag="div" bind:ref state={viewport.state} {attrs} {body} {user} />
+<Part tag="div" bind:ref state={state(viewport.state)} {attrs} {body} {user} />

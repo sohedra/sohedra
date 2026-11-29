@@ -3,13 +3,13 @@
   The Positioner part of every anchored popup: places the popup against its anchor, holds the
   position state the parts inside read, is the popup's tree node, locks the page scroll and is
   `inert` when its store says so. Renders a `<div>` element, after a modal popup's internal
-  backdrop.
+  backdrop. A component's own Positioner hands over its state, built from the measured position.
 -->
-<script lang="ts">
+<script lang="ts" generics="State extends object">
+	import type { Middleware } from "@floating-ui/dom";
 	import type { DefinedContext } from "@sohedra/primitives-core/foundation/kernel";
 	import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 	import {
-		type AnchoredPositionerState,
 		initialPosition,
 		POSITIONER_DEFAULTS,
 		PositionerStore,
@@ -33,9 +33,7 @@
 	import { DISABLED_TRANSITIONS_STYLE, waitForAnimations } from "../presence/index.js";
 	import { useAnchoredScrollLock } from "./position-anchored-scroll-lock.svelte.js";
 	import { usePositioner } from "./position-positioner.svelte.js";
-	import type { AnchoredPositionerPlacement } from "./position-types.js";
-
-	type State = AnchoredPositionerState;
+	import type { AnchoredPositionerPlacement, PositionerAnchor } from "./position-types.js";
 
 	/** What the user passed to the component's Positioner: the placement props and the rest. */
 	type UserProps = PartUserProps<State> & AnchoredPositionerPlacement;
@@ -47,11 +45,23 @@
 		nodeId: string;
 		/** The component's context for this Positioner's state: its Popup, Arrow and Viewport read it. */
 		context: DefinedContext<PositionerStore<WebTypes>>;
+		/** The Positioner part's state, from its measured position: the component's store says. */
+		state: (positioner: PositionerStore<WebTypes>) => State;
 		/** Whether the component's Portal keeps the popup mounted while closed. */
 		keepMounted: boolean;
 		attrs: StateAttributesMapping<State>;
 		/** The side when the user gives none: a fixed answer of the kind of popup. */
 		defaultSide: Side;
+		/**
+		 * What the popup is anchored to when the user gives no `anchor`: the trigger when not given
+		 * (a tooltip that follows the cursor gives the cursor).
+		 */
+		defaultAnchor?: PositionerAnchor | undefined;
+		/**
+		 * A step that places the popup against one line box of a wrapped anchor (a preview card's
+		 * link), run before the others. None when not given.
+		 */
+		inline?: Middleware | undefined;
 		/**
 		 * Whether the internal backdrop of a modal popup is rendered. It sits beside the Positioner's
 		 * element, with the trigger cut out so it stays pressable.
@@ -65,9 +75,12 @@
 		popup,
 		nodeId,
 		context,
+		state,
 		keepMounted,
 		attrs,
 		defaultSide,
+		defaultAnchor,
+		inline,
 		backdrop = false,
 		ref = $bindable(null),
 		user,
@@ -78,10 +91,12 @@
 	const view = fixed.popup;
 	const direction = DirectionContext.getOr(LTR);
 	const parentNodeId = PopupNodeContext.getOr(null);
-	PopupNodeContext.set(fixed.nodeId);
-
-	// The popup's node is in the popup tree while its Positioner is mounted.
-	$effect(() => view.joinPopupTree(fixed.nodeId, parentNodeId));
+	// A popup without a tree (a tooltip) isn't a node: popups nested in it join the enclosing one.
+	if (view.tree) {
+		PopupNodeContext.set(fixed.nodeId);
+		// The popup's node is in the popup tree while its Positioner is mounted.
+		$effect(() => view.joinPopupTree(fixed.nodeId, parentNodeId));
+	}
 
 	// The position state the Popup and the Arrow read, and the sizes and anchoring a Viewport
 	// inside measures.
@@ -129,7 +144,8 @@
 		positioner,
 		() => ({
 			layout,
-			anchor: user.anchor,
+			inline,
+			anchor: user.anchor ?? defaultAnchor ?? undefined,
 			positionMethod: user.positionMethod,
 			side: user.side ?? defaultSide,
 			align: user.align,
@@ -200,7 +216,7 @@
 <Part
 	tag="div"
 	bind:ref
-	state={positioner.state}
+	state={state(positioner)}
 	{attrs}
 	role="presentation"
 	hidden={!view.mounted}

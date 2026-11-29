@@ -19,6 +19,7 @@
 	bind:ref
 	part="Popover.Viewport"
 	popup={popover}
+	state={(viewport) => viewport}
 	side={positioner.side}
 	attrs={viewportStateMapping}
 	user={rest}

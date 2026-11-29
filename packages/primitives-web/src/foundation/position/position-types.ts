@@ -1,4 +1,4 @@
-import type { VirtualElement } from "@floating-ui/dom";
+import type { Middleware, VirtualElement } from "@floating-ui/dom";
 import type {
 	Align,
 	AnchoredViewportState,
@@ -63,6 +63,8 @@ export interface PositionerOptions {
 	readonly layout?: PopupLayoutStore | undefined;
 	/** Whether the Positioner lets pointer input through (`pointer-events: none`). */
 	readonly inert?: boolean | undefined;
+	/** Positions against one line box of a wrapped anchor (a preview card's link). */
+	readonly inline?: Middleware | undefined;
 }
 
 /** The placement props a user sets on a component's Positioner part. */

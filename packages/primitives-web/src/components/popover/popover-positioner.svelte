@@ -30,6 +30,7 @@
 	popup={popover}
 	nodeId={sohedraId(uid)}
 	context={PopoverPositionerContext}
+	state={(positioner) => positioner.state}
 	keepMounted={portal.keepMounted}
 	attrs={popupStateMapping}
 	defaultSide={POPUP_BEHAVIOR.popover.side}
