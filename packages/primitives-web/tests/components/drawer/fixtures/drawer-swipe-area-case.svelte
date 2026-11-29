@@ -1,11 +1,7 @@
 <!--
-  DrawerSwipeArea.test.tsx's trees: a drawer with a SwipeArea and (`withPopup`) a Portal with a
+  The trees: a drawer with a SwipeArea and (`withPopup`) a Portal with a
   Backdrop, a Viewport and a Popup (`popupStyle`, or a 100px square with `sized`); `provider`
-  wraps it in a Drawer.Provider with a Drawer.Indent. `disabled` is a prop so a test can turn the
-  swipe area off mid-gesture. `swipeAreaId` is its `id`; `onStore` receives the drawer's dialog
-  store. `outside` renders an "Outside" button or a fixed 100px "outside-target" strip before the
-  drawer; `swipeAreaStyle`, `popupClass` and `popupProps` go to those parts, and `withClose` puts
-  a Drawer.Close in the popup.
+  wraps it in a Drawer.Provider with a Drawer.Indent.
 -->
 <script lang="ts">
 	import type { DialogStore } from "@sohedra/primitives-core/dialog";

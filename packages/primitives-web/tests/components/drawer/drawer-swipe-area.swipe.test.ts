@@ -248,9 +248,7 @@ describe("Drawer.SwipeArea", () => {
 
 	it("suppresses a trusted release click that arrives without a preceding pointerdown", async () => {
 		// Trusted input runs a microtask checkpoint after each listener, so only it exercises the real
-		// ordering between the release guard (document capture) and the outside press check. The
-		// `pointerdown` is stopped at the window, ahead of document capture, so only the trusted
-		// `click` flows through.
+		// ordering between the release guard (document capture) and the outside press check.
 		const stopPointerDown = (event: Event) => event.stopPropagation();
 		onTestFinished(() => window.removeEventListener("pointerdown", stopPointerDown, true));
 

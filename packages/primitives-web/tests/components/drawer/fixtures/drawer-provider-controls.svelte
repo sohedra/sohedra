@@ -1,4 +1,4 @@
-<!-- DrawerProvider.test.tsx's `ProviderControls`: buttons that write the provider's registry and visual state. -->
+<!-- The `ProviderControls`: buttons that write the provider's registry and visual state. -->
 <script lang="ts">
 	import { DrawerProviderContext } from "#lib/components/drawer/drawer-context.js";
 

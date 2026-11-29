@@ -1,8 +1,7 @@
 <!--
   The trees of the shared dialog root tests, for Dialog or AlertDialog: the parts come in as
-  components and `scenario` picks the tree. The empty `<Popup />` holds a text, since
-  Vitest's browser `toBeVisible` needs a non-empty box (jest-dom's doesn't). The Root's actions are the component's `close()` and
-  `unmount()`; a handle's tree takes the `handle`.
+  components and `scenario` picks the tree. The empty `<Popup />` holds a text, since Vitest's
+  browser `toBeVisible` needs a non-empty box (jest-dom's doesn't).
 -->
 <script lang="ts">
 	import type { Component } from "svelte";

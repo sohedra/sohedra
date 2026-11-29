@@ -1,4 +1,4 @@
-<!-- DrawerProvider.test.tsx's `MultipleDrawers`. -->
+<!-- The `MultipleDrawers`. -->
 <script lang="ts">
 	import { Drawer } from "#lib/components/drawer/index.js";
 

@@ -1,5 +1,5 @@
 <!--
-  DrawerRoot.test.tsx's CloseWatcher `TestDrawer` and `SteppedDrawer`: with `stepped`, each
+  The CloseWatcher `TestDrawer` and `SteppedDrawer`: with `stepped`, each
   cancelable close request steps the content back instead of closing (`controlled` binds `open`).
 -->
 <script lang="ts">

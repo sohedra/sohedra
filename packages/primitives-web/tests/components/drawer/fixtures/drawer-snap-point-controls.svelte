@@ -1,5 +1,5 @@
 <!--
-  DrawerRoot.test.tsx's `SnapPointContextControls`: reads the drawer's active snap point and sets
+  The `SnapPointContextControls`: reads the drawer's active snap point and sets
   it through the Root's context (`setActiveSnapPoint`).
 -->
 <script lang="ts">

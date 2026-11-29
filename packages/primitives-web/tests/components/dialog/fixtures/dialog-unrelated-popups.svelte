@@ -1,8 +1,7 @@
 <!--
-  A Dialog and a Popover that isn't nested in it, as siblings: `first` picks which comes first in
-  the markup, the dialog's popup apart from the popover's. The popover has a Close part, so a modal
-  one traps focus. Both open on mount with
-  `defaultOpen`, or together from the "Open both" button; "Close both" in the dialog closes both.
+  A Dialog and a Popover that isn't nested in it, as siblings: `first` picks which comes first
+  in the markup, the dialog's popup apart from the popover's. The popover has a Close part, so a
+  modal one traps focus.
 -->
 <script lang="ts">
 	import type { DialogRootChangeEventDetails } from "#lib/components/dialog/dialog-types.js";

@@ -1,7 +1,7 @@
 <!--
   The "controlled close is vetoed" tree: a handle-backed Root whose parent only accepts opening.
   An `open={open}` with an `onOpenChange` that sets only `true` is a function binding
-  whose setter declines `false` (D5).
+  whose setter declines `false`.
 -->
 <script lang="ts">
 	import type { AlertDialogHandle } from "#lib/components/alert-dialog/alert-dialog-types.js";

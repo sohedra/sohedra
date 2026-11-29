@@ -1,5 +1,5 @@
 <!--
-  DrawerViewport.test.tsx's `NestedProgressControl`: a button that reports a nested swipe
+  The `NestedProgressControl`: a button that reports a nested swipe
   progress of 0.5 through the drawer it is rendered in (its root context's
   `onNestedSwipeProgressChange`).
 -->

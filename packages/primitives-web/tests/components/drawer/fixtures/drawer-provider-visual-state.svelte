@@ -1,4 +1,4 @@
-<!-- DrawerProvider.test.tsx's `VisualStateCase` (and the registry case without the indent). -->
+<!-- The `VisualStateCase` (and the registry case without the indent). -->
 <script lang="ts">
 	import { Drawer } from "#lib/components/drawer/index.js";
 

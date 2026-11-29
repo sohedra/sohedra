@@ -26,7 +26,7 @@ beforeEach(() => {
 });
 
 describe("Dialog.Root", () => {
-	// React render counting doesn't apply: these keep their behaviour assertions.
+	// Inactive triggers keep their attributes as the popup opens, closes and moves.
 	describe("does not re-render inactive triggers", () => {
 		async function renderDialog() {
 			const handle = Dialog.createHandle();

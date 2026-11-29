@@ -1,8 +1,7 @@
 <!--
-  The Dialog.Root test fixtures in one component: `variant` picks
-  ContainedTriggerDialog, DetachedTriggerDialog or MultipleDetachedTriggersDialog. JSX children
-  become snippets (`popupChildren`, `portalChildren`); `open` is bindable. The Root's actions are
-  the component's `close()` and `unmount()`.
+  The Dialog.Root test fixtures in one component: `variant` picks ContainedTriggerDialog,
+  DetachedTriggerDialog or MultipleDetachedTriggersDialog. Children are snippets
+  (`popupChildren`, `portalChildren`); `open` is bindable.
 -->
 <script lang="ts">
 	import type { Snippet } from "svelte";

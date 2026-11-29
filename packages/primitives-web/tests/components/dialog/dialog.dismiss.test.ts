@@ -290,11 +290,7 @@ describe("Dialog.Root", () => {
 			return new Touch({ identifier, target, ...point });
 		}
 
-		// Simulates a finger tapping outside the dialog: a `touchstart`, a small
-		// (~6px) `touchmove` that marks the press as a dismiss without crossing the
-		// 10px threshold that would dismiss during the move itself, and a `touchend`
-		// whose lifted point is reported in `changedTouches` (`touches` is empty),
-		// mirroring real browsers.
+		// Simulates a finger tapping outside the dialog.
 		function tapOutside(element: HTMLElement) {
 			const start = { clientX: 50, clientY: 50 };
 			const end = { clientX: 50, clientY: 56 };

@@ -1,20 +1,7 @@
 <!--
-  DrawerVirtualKeyboardProvider.test.tsx's trees: an open drawer (`open` a prop; `modal` defaults
-  to false, `onOpenChange` goes to the Root) whose Popup ("popup", `popupStyle`) holds, by
-  `content`:
-  - "scroll": a 420px Drawer.Content scroll container (`padding-bottom: 20px`, `paddingBottom`
-    overrides it) with 900px of filler and a text input after it, and a button below;
-  - "input": an input of `inputType` (`disabled` disables it);
-  - "editable": a contentEditable element;
-  - "nested": an input and an open nested drawer;
-  - "redirect": an input and a button (`other`);
-  - "small-scroll": an input in a scroll container with `padding-bottom: 10px`;
-  - "body": the `body` snippet; "content-body": the `body` snippet in a Drawer.Content "scroll"
-    with `contentStyle`, then the `after` snippet;
-  - "autofocus": an input with `autofocus`;
-  - "direct": fixtures/direct-keyboard-target.svelte and a Drawer.Close.
-  `outsideInput` renders an input before the drawer. `container` is the Portal's container.
-  `provider: false` leaves out Drawer.VirtualKeyboardProvider.
+  The trees: an open drawer (`open` a prop; `modal`
+  defaults to false, `onOpenChange` goes to the Root) whose Popup ("popup", `popupStyle`) holds,
+  by `content`: - "scroll": a 420px Drawer.Content scroll container (`padding-bottom.
 -->
 <script lang="ts">
 	import type { Snippet } from "svelte";

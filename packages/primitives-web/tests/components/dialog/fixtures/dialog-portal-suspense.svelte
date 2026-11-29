@@ -1,6 +1,6 @@
 <!--
-  The `Suspense integration` tree: a `<svelte:boundary>` (React's Suspense) outside an open
-  Dialog.Root whose popup awaits `promise` (React's lazy component). The boundary's `pending`
+  The `Suspense integration` tree: a `<svelte:boundary>` outside an open
+  Dialog.Root whose popup awaits `promise`. The boundary's `pending`
   snippet is the Suspense fallback.
 -->
 <script lang="ts">

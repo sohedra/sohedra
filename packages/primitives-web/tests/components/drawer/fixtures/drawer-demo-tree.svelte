@@ -1,10 +1,7 @@
 <!--
-  The Drawer.Root test cases in one component: a Drawer with a Trigger, a Portal, an
-  optional Backdrop, a Viewport and a Popup with a Close. `open` and `snapPoint` are bindable (the
-  React cases' `useState` pairs); `rejectClose` keeps a controlled drawer open (React's
-  `open={true}` with an `onOpenChange` that ignores closes is a function binding that declines
-  the write), `cancelClose` cancels every close and `cancelSwipeClose` a swipe's. The active snap
-  point renders in `active-snap`.
+  The Drawer.Root test cases in one component: a Drawer with a Trigger, a Portal, an optional
+  Backdrop, a Viewport and a Popup with a Close. `open` and `snapPoint` are bindable (the
+  cases' `useState` pairs).
 -->
 <script lang="ts">
 	import type { Snippet } from "svelte";

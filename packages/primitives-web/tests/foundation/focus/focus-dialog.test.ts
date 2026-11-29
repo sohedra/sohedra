@@ -38,7 +38,7 @@ describe("FocusManager", () => {
 
 			dispatch(page.getByTestId("reference").element(), "click");
 			await settle();
-			// Initial focus lands on a frame (the original's stub runs it at once): check after it.
+			// Initial focus lands on a frame: check after it.
 			await waitFrames(2);
 
 			expect(page.getByTestId("input").element()).toHaveFocus();

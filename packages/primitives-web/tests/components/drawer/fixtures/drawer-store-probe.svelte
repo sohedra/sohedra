@@ -1,4 +1,4 @@
-<!-- DrawerSwipeArea.test.tsx's `StoreProbe`: hands the drawer's dialog store to the test. -->
+<!-- The `StoreProbe`: hands the drawer's dialog store to the test. -->
 <script lang="ts">
 	import type { DialogStore } from "@sohedra/primitives-core/dialog";
 

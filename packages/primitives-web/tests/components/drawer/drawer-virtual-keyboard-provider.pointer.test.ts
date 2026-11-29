@@ -38,7 +38,7 @@ const touchAt = (target: Element, clientX: number, clientY: number) => ({
 	touches: [createTouch(target, { clientX, clientY })],
 });
 
-/** The original's `createNativeTouchEnd`. */
+/** A `touchend` lifting a finger at a point. */
 const touchEndAt = (target: Element, clientX: number, clientY: number) =>
 	createTouchEvent("touchend", {
 		touches: [],

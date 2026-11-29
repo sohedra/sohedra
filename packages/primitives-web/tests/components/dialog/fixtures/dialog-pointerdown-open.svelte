@@ -1,6 +1,6 @@
 <!--
   The `App` in "ignores a native click whose pointerdown opened the dialog": a button that
-  opens a controlled dialog on pointerdown (D5: `bind:open` stands for `open` + `setOpen`).
+  opens a controlled dialog on pointerdown.
 -->
 <script lang="ts">
 	import type { DialogRootChangeEventDetails } from "#lib/components/dialog/dialog-types.js";

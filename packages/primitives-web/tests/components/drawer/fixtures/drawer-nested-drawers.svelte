@@ -1,13 +1,7 @@
 <!--
-  DrawerPopup.test.tsx's nested trees, all in an open non-modal parent drawer:
-  - "open-and-handle": an open nested drawer and a closed handle-backed one after it;
-  - "dialog" / "alert-dialog": an open nested drawer holding a Dialog or an AlertDialog;
-  - "keep-mounted": a nested drawer with a trigger, a kept-mounted Portal and a Close;
-  - "animated": an initially open nested drawer whose popup has the class the test animates out;
-  - "bordered": an open nested drawer with a 100px popup and 2px borders;
-  - "height": the nested height cases' tree: classes on the parent popup, its 160px content and
-    the nested popup (the test's style element sizes them), and a nested drawer with a trigger
-    and a Close.
+  The nested trees, all in an open non-modal parent drawer: - "open-and-
+  handle": an open nested drawer and a closed handle-backed one after it; - "dialog" / "alert-
+  dialog": an open nested drawer holding a Dialog or an AlertDialog; - "keep-mounted".
 -->
 <script lang="ts">
 	import { AlertDialog } from "#lib/components/alert-dialog/index.js";

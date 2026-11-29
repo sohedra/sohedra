@@ -1,4 +1,4 @@
-<!-- Drawer.SwipeArea's conformance tree: a closed Drawer.Root (the original's `<Drawer.Root>{node}</Drawer.Root>`). -->
+<!-- Drawer.SwipeArea's conformance tree: a closed Drawer.Root. -->
 <script lang="ts">
 	import type { Snippet } from "svelte";
 

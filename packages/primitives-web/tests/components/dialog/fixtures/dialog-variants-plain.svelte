@@ -1,6 +1,6 @@
 <!--
   The Dialog.Root test fixtures in one component: `variant` picks ContainedTriggerDialog,
-  DetachedTriggerDialog or MultipleDetachedTriggersDialog. JSX children become snippets
+  DetachedTriggerDialog or MultipleDetachedTriggersDialog. Children are snippets
   (`popupChildren`); `open` is bindable.
 -->
 <script lang="ts">

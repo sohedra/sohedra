@@ -1,5 +1,5 @@
 <!--
-  DrawerRoot.test.tsx's detached-trigger cases: two triggers with a handle and payloads, a Root
+  The detached-trigger cases: two triggers with a handle and payloads, a Root
   rendering the payload, and (`remountable`) buttons that unmount and remount the Root.
 -->
 <script lang="ts">

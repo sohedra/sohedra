@@ -1,22 +1,7 @@
 <!--
-  DrawerViewport.test.tsx's trees: an open drawer (`open` bindable) with a Backdrop, a Viewport
-  and a Popup whose content `content` picks:
-  - "text": selectable text in Drawer.Content; "content": Drawer.Content only;
-  - "button": a button; "swipe-ignore": a button marked `data-sohedra-swipe-ignore`
-    (`ignoreValue` sets its value);
-  - "scroll-y" / "scroll-x": a 40px scroll container with 120px of content;
-  - "range": a range input;
-  - "nested": a nested drawer with a button (its parts `child-*`; `childRootProps`,
-    `childViewportStyle` and `childPopupStyle` go to its parts, `childOpen` opens it, and
-    `childKeepMounted` keeps its Portal mounted; `nestedProgressControl` adds
-    fixtures/nested-progress-control.svelte to the nested popup);
-  - "body": the `body` snippet; "content-body": the `body` snippet in Drawer.Content;
-  - "portaled": Drawer.Content and a "portaled-popup" element moved to the end of the body.
-  `outsideText` renders selectable text before the drawer and `pageHeight` a tall block.
-  `showPopup: false` leaves the Popup out of the Viewport and `showViewport: false` the Viewport
-  out of the Portal; `popupWrapperStyle` puts a "popup-wrapper" element with that style between
-  them. `provider` wraps it in a Drawer.Provider with a Drawer.Indent; `providerControls` puts
-  ProviderControls in the popup.
+  The trees: an open drawer (`open` bindable) with a Backdrop, a Viewport
+  and a Popup whose content `content` picks: - "text": selectable text in Drawer.Content;
+  "content": Drawer.Content only; - "button": a button; "swipe-ignore".
 -->
 <script lang="ts">
 	import type { Snippet } from "svelte";
@@ -91,7 +76,7 @@
 		nestedProgressControl?: boolean;
 	} = $props();
 
-	/** React's `createPortal` into a container appended to the body. */
+	/** Moves the node into a container appended to the body. */
 	function portal(node: HTMLElement) {
 		const container = document.createElement("div");
 		document.body.append(container);

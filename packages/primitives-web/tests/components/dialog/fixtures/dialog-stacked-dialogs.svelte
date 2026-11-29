@@ -1,7 +1,7 @@
 <!--
   The `App` in "does not dismiss previous modal dialog when clicking new modal dialog" and
   "dismisses non-nested dialogs one by one": three sibling TestDialogs, the second and third
-  opened from a button in the previous one (D5: `bind:open` stands for `open` + `onOpenChange`).
+  opened from a button in the previous one.
 -->
 <script lang="ts">
 	import type { ComponentProps } from "svelte";

@@ -1,8 +1,7 @@
 <!--
-  DrawerViewport.test.tsx's shadow-root trees and a keyboard variant: an open drawer whose Portal
-  renders into `container` (a shadow root). `variant` "targets": a target and a
-  `data-sohedra-swipe-ignore` element; "real": a 200px popup at the top left; "keyboard": a
-  non-modal drawer with Drawer.VirtualKeyboardProvider and an input.
+  The shadow-root trees and a keyboard variant: an open drawer whose
+  Portal renders into `container` (a shadow root). `variant` "targets": a target and a `data-
+  sohedra-swipe-ignore` element; "real": a 200px popup at the top left; "keyboard".
 -->
 <script lang="ts">
 	import { Drawer } from "#lib/components/drawer/index.js";

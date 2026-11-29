@@ -105,8 +105,7 @@ describe("Dialog.Root with an unrelated popover", () => {
 		describe.each(["dialog", "popover"] as const)("%s first in the markup", (first) => {
 			// The popup that comes later in the markup takes focus. A modal dialog hides the rest of the
 			// page, but never the subtree holding focus: aria-hidden on focused content is an
-			// accessibility error (axe `aria-hidden-focus`). Documented deviation: the original hides the
-			// focused popover too when the dialog comes first.
+			// accessibility error (axe `aria-hidden-focus`), even when the dialog comes first.
 			it("hides the popover's portal behind a modal dialog unless it holds focus", async () => {
 				await open({ first, dialogModal: true });
 				await vi.waitFor(() => expect(page.getByTestId("popover-popup").query()).not.toBe(null));
@@ -159,7 +158,7 @@ describe("Dialog.Root with an unrelated popover", () => {
 					);
 
 					await vi.waitFor(() => expect(page.getByTestId("dialog-popup").query()).toBe(null));
-					// An outside press, or a focus out first when the dialog held focus (the original too).
+					// An outside press, or a focus out first when the dialog held focus.
 					expect(onDialogOpenChange).toHaveBeenCalledTimes(1);
 					expect(onDialogOpenChange.mock.calls[0][0]).toBe(false);
 					expect([REASONS.outsidePress, REASONS.focusOut]).toContain(
@@ -172,7 +171,7 @@ describe("Dialog.Root with an unrelated popover", () => {
 
 	// Both close from one press and unmount after the same frame (waiting for exit animations);
 	// each returns focus to its trigger, the later in the markup last, so the dialog's trigger
-	// keeps it (the original too). `SOHEDRA_ANIMATIONS_DISABLED` is restored after each test.
+	// keeps it. `SOHEDRA_ANIMATIONS_DISABLED` is restored after each test.
 	it("returns focus to the dialog's trigger when one press closes both", async () => {
 		globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
 		const onPopoverOpenChange = vi.fn();
@@ -205,9 +204,7 @@ describe("Dialog.Root with an unrelated popover", () => {
 	});
 
 	// The popover takes focus (it comes later in the markup), so the reopened dialog leaves it
-	// exposed, as the original does (there because its dialog marks the page before that portal is
-	// placed). Documented deviation: the original leaves it without the inert marker too; here the
-	// marker stays, as for every portal placed in the update.
+	// exposed; its portal keeps the inert marker, as every portal placed in the update does.
 	it("keeps the focused popover exposed when a kept-mounted modal dialog reopens with it", async () => {
 		await render(DialogUnrelatedPopups, { keepMounted: true });
 		await userEvent.click(page.getByRole("button", { name: "Open both", exact: true }).element());

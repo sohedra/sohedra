@@ -1,7 +1,6 @@
 // A drawer's gestures as a page sees them: pointer events with their own `timeStamp` for timed
 // swipes, and touch input as plain events of the touch types carrying plain points (desktop
-// WebKit's `Touch` constructor throws and its `TouchEvent` takes only real touches). Svelte's
-// updates are applied after each event.
+// WebKit's `Touch` constructor throws and its `TouchEvent` takes only real touches).
 import { flushSync } from "svelte";
 
 export interface TimedSwipeStep {
@@ -116,7 +115,7 @@ export interface TouchPoint {
 	readonly clientY: number;
 }
 
-/** The original's `createTouch`. */
+/** A plain touch point on `target`. */
 export function createTouch(
 	target: EventTarget,
 	point: { clientX: number; clientY: number },
@@ -145,7 +144,7 @@ export function fireTouch(
 	return result;
 }
 
-/** A touch event to dispatch yourself (the original's `createNativeTouchMove`). */
+/** A touch event to dispatch yourself. */
 export function createTouchEvent(
 	type: "touchstart" | "touchmove" | "touchend" | "touchcancel",
 	init: {

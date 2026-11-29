@@ -1,8 +1,7 @@
 <!--
   Initially open non-modal Dialogs for the dismiss cases. `nested`: an `outer` dialog holding an
   `inner` one, so the outer one isn't topmost and its Escape dismissal is off (Dialog passes
-  `escapeKey: isTopmost`). `backdrop`: one `floating` dialog with a Dialog.Backdrop, whose outside
-  press is `intentional` for every pointer type.
+  `escapeKey: isTopmost`). `backdrop`.
 -->
 <script lang="ts">
 	import { Dialog } from "#lib/components/dialog/index.js";

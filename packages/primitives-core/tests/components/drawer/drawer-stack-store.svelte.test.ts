@@ -73,7 +73,7 @@ describe("DrawerStackStore", () => {
 		expect(drawer.stack.frontmostHeight).toBe(220);
 	});
 
-	// DrawerPopup.test.tsx's "keeps a fixed height applied while a nested drawer closes" and
+	// The cases "keeps a fixed height applied while a nested drawer closes" and
 	// "restores a fixed height before nested state when reopening a nested drawer" read this
 	// decision through the DOM (drawer-popup.test.ts).
 	it("applies a fixed height while a nested drawer is present or the popup closes", () => {

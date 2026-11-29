@@ -26,10 +26,9 @@ describe("Dialog.Root", () => {
 			document.body.removeAttribute("data-scroll-locked");
 		});
 
-		// Each entry reproduces a real third-party locker's exact DOM mechanism. Their cleanup is
-		// deferred past our own deferred lock, which is what an exit animation does in practice.
-		// Fake time: the overlay unlocks 200ms after the dialog opens, and the case samples the lock
-		// across that moment; the presses are dispatched, as a real one advances fake time.
+		// Each entry is a real third-party locker's DOM mechanism, unlocking 200ms after the dialog opens
+		// (an exit animation). Fake time: the case samples the lock across that moment, and its presses
+		// are dispatched, as a real one advances fake time.
 		describe("when a third-party overlay is still unlocking", () => {
 			useFakeTime();
 

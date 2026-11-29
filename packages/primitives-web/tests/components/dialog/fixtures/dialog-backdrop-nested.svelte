@@ -1,8 +1,7 @@
 <!--
-  The Dialog.Backdrop trees: an open dialog whose Root holds a Backdrop, with `levels - 1`
-  open dialogs nested in each other's popups, each with its own Backdrop, whose test ids are
-  `testIds` (one per level). The nested roots bind `open` (React's `open={x} onOpenChange={setX}`).
-  `forceRender` goes to every backdrop.
+  The Dialog.Backdrop trees: an open dialog whose Root holds a Backdrop, with `levels - 1` open
+  dialogs nested in each other's popups, each with its own Backdrop, whose test ids are
+  `testIds` (one per level). The nested roots bind `open` (`open={x}
 -->
 <script lang="ts">
 	import { Dialog } from "#lib/components/dialog/index.js";

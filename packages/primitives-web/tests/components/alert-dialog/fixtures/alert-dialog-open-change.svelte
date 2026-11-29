@@ -1,9 +1,4 @@
-<!--
-  An alert dialog with a trigger and a Close button in its popup, open by default or not; the
-  trees of `does not close when the backdrop is clicked` and `modality`, and of the shared
-  `onOpenChange` and `actionsRef` cases (`actionsRef` is `bind:this`, whose `close()`
-  and `unmount()` this fixture exports).
--->
+<!-- An alert dialog with a trigger and a Close button in its popup, open by default or not. -->
 <script lang="ts">
 	import type { AlertDialogRootProps } from "#lib/components/alert-dialog/alert-dialog-types.js";
 	import { AlertDialog } from "#lib/components/alert-dialog/index.js";

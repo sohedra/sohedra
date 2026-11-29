@@ -1,9 +1,7 @@
 <!--
-  The original's `SwipeBox` and its variants on Drawer's swipe hook (`useDrawerSwipe`): a
-  `swipe-box` element with the hook's pointer handlers, swiped in `directions`, with the movement
-  variables `--x`/`--y`. `style` is its inline style (the original spreads its drag styles under
-  it; ours writes the drag onto the element itself). `onProgress`, `onRelease` and
-  `onSwipeStart` are the hook's; `withReset` adds a "Reset" button calling its `reset`.
+  A box and its variants on Drawer's swipe hook (`useDrawerSwipe`): a
+  `swipe-box` element with the hook's pointer handlers, swiped in `directions`, with the
+  movement variables `--x`/`--y`.
 -->
 <script lang="ts">
 	import {

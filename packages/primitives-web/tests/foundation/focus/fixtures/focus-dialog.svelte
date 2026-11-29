@@ -1,9 +1,7 @@
 <!--
   The original focus manager tests' `App` and `RadioApp` on a Dialog: a trigger (`reference`),
   the popup (`floating`) and a tabbable `last` element after them. `content` picks the popup's
-  children: `app` is buttons one, two and three (a Dialog.Close, the original's button that
-  closes), `autofocus` adds an `autofocus` input after them, `radios` is a named radio group with
-  a checked second radio, and `empty` renders nothing. `open` is bindable.
+  children.
 -->
 <script lang="ts">
 	import type { DialogPopupProps, DialogRootProps } from "#lib/components/dialog/dialog-types.js";

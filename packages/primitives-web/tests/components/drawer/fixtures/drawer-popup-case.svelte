@@ -1,9 +1,7 @@
 <!--
-  DrawerPopup.test.tsx's single-drawer trees: `variant` "no-viewport" (a Popup straight in the
-  Portal), "focus" (a page input and a non-modal drawer with a trigger and an input),
-  "keys" (an open drawer whose Portal, an ancestor of the popup in the DOM, has a keydown
-  handler: React's wrapper element sees the portalled popup's keys through the React tree),
-  "empty-render" (an open non-modal drawer whose Popup `render` snippet renders nothing).
+  The single-drawer trees: `variant` "no-viewport" (a Popup straight in the
+  Portal), "focus" (a page input and a non-modal drawer with a trigger and an input), "keys" (an
+  open drawer whose Portal, an ancestor of the popup in the DOM, has a keydown handler.
 -->
 <script lang="ts">
 	import type { DrawerPopupProps } from "#lib/components/drawer/drawer-types.js";

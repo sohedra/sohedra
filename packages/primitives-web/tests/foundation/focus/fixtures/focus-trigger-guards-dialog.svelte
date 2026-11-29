@@ -1,9 +1,4 @@
-<!--
-  A non-modal Popover inside a modal Dialog's popup, for the trigger guards inside a focus trap:
-  the popover's "Toggle" trigger (`tabindex="-1"`) and its popup with an "Inside" button, an
-  "Inside dialog" button before it (`forward`) or after it (`backward`), and an "Outside dialog"
-  button outside the dialog. The focus popover fixture has no surrounding dialog.
--->
+<!-- A non-modal Popover inside a modal Dialog's popup, for the trigger guards inside a focus trap. -->
 <script lang="ts">
 	import { Dialog } from "#lib/components/dialog/index.js";
 	import { Popover } from "#lib/components/popover/index.js";

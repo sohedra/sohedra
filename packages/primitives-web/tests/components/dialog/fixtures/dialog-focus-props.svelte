@@ -1,8 +1,7 @@
 <!--
   The `popupFocusPropsTests` tree for Dialog: an input, a dialog (trigger "Open", popup with
-  optional inputs and a "Close" button), and a target input after it. `modal` picks the modal tree
-  (with a Backdrop) or the non-modal one. `initialFocus` and `finalFocus` are factories given the
-  focus targets (refs in the original; here the targets are getters of the bound elements).
+  optional inputs and a "Close" button), and a target input after it. `modal` picks the modal
+  tree (with a Backdrop) or the non-modal one.
 -->
 <script lang="ts" module>
 	import type { FocusTarget } from "#lib/foundation/focus/index.js";

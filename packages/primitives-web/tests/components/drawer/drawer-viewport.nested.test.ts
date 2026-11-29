@@ -391,8 +391,8 @@ describe("Drawer.Viewport", () => {
 		const viewport = page.getByTestId("viewport").element();
 		const restore = pointAt(() => popup);
 		const touchStart = createTouchEvent("touchstart", touchAt(popup, 0, 100));
-		// Svelte's event delegation finds the handlers through `composedPath` (React's walks from
-		// `target`), so the path is `[window]` only for the Viewport's own handler.
+		// Svelte's event delegation finds the handlers through `composedPath`, so the path is
+		// `[window]` only for the Viewport's own handler.
 		const composedPath = touchStart.composedPath.bind(touchStart);
 		let windowPaths = 0;
 		touchStart.composedPath = () => {

@@ -1,5 +1,5 @@
 <!--
-  DrawerVirtualKeyboardProvider.test.tsx's `DirectVirtualKeyboardTouchTarget`: an input whose own
+  The `DirectVirtualKeyboardTouchTarget`: an input whose own
   touch handlers are Drawer.VirtualKeyboardProvider's, called directly instead of through the
   Viewport.
 -->

@@ -1,4 +1,4 @@
-<!-- DrawerIndent.test.tsx's and DrawerIndentBackground.test.tsx's `TestCase`; `provider: false` renders the parts alone. -->
+<!-- The `TestCase`; `provider: false` renders the parts alone. -->
 <script lang="ts">
 	import { Drawer } from "#lib/components/drawer/index.js";
 
