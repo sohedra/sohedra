@@ -94,6 +94,15 @@ export class PopupHandle<Store extends HandleAttachableStore> {
 	}
 
 	/**
+	 * The attached Root's store and the platform's event for a change made now, or `null` while
+	 * no Root is attached: for a kind's own imperative call (a dialog's `openWithPayload`).
+	 */
+	protected attachedChange(): { readonly store: Store; readonly event: unknown } | null {
+		const attached = this.#attached;
+		return attached && { store: attached.store, event: attached.imperativeEvent() };
+	}
+
+	/**
 	 * Attaches a Root's store; the newest takes over. `imperativeEvent` makes the event of this
 	 * handle's changes (the Root's platform passes it: a handle call runs no platform code). Returns
 	 * the detachment, which hands control back to the newest store still attached.

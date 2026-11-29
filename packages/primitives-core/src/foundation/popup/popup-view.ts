@@ -107,6 +107,8 @@ export interface PopupView<T extends PlatformTypes = PlatformTypes> {
 	readonly focusManagerDisabled: boolean;
 	/** Whether the popup traps focus now. */
 	readonly focusManagerModal: boolean;
+	/** Whether focus leaving the popup closes it now; absent, it does. */
+	readonly closeOnFocusOut?: boolean | undefined;
 	/** Whether a hovered popup stays open now. */
 	readonly hoverPopupEnabled: boolean;
 	/** How long a hover close waits once the pointer leaves the popup. */

@@ -87,6 +87,11 @@ export const POPUP_BEHAVIOR = {
 		restoreFocus: true,
 		side: "bottom",
 	},
+	dialog: {
+		outsidePress: { mouse: "intentional", touch: "sloppy" },
+		restoreFocus: "popup",
+		trigger: { recordsOpenMethod: true, opensOnPress: true },
+	},
 } as const satisfies Record<string, PopupBehavior>;
 
 /** A kind of popup that has a row. */

@@ -8,6 +8,7 @@ export {
 export {
 	type CaretPosition,
 	getRovingStep,
+	isCompositeKey,
 	type ModifierKey,
 	type RovingKeySource,
 	ROVING_KEYS,

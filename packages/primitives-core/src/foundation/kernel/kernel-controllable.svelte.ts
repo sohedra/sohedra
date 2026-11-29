@@ -16,6 +16,12 @@ export interface ControllableDeps<T> {
 	name: string;
 	/** The state name in warnings, e.g. `checked`. */
 	state: string;
+	/**
+	 * Whether an unset binding takes the initial value, as a native `bind:checked` does. A value
+	 * the parent reads only through its callback (a drawer's snap point) leaves it alone.
+	 * @default true
+	 */
+	writeInitial?: boolean | undefined;
 }
 
 interface Cancelable {
@@ -52,7 +58,7 @@ export class Controllable<T> {
 		this.#initiallyUncontrolled = given === undefined;
 		const initial = given === undefined ? untrack(deps.default) : given;
 		this.#local = initial;
-		if (given === undefined && initial !== undefined) {
+		if (given === undefined && initial !== undefined && deps.writeInitial !== false) {
 			// Like a native `bind:checked`, an unset binding takes the initial value. An `undefined`
 			// initial value is never written.
 			this.#writeSource(initial, undefined);
