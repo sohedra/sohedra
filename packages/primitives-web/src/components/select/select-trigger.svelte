@@ -181,6 +181,13 @@
 		attachFocusTarget(select.selection.link),
 	);
 
+	// A popup that closes stops waiting for the release of the press that opened it.
+	$effect(() => {
+		if (!select.open) {
+			removeMouseUp?.();
+			removeMouseUp = null;
+		}
+	});
 	// Pending frames and listeners never outlive the trigger.
 	$effect(() => () => {
 		cancelPressFrame?.();

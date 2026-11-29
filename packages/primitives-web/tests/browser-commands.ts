@@ -49,6 +49,16 @@ const releaseKey: BrowserCommand<[key: string]> = async ({ page }, key) => {
 	await page.keyboard.up(key);
 };
 
+/** Presses the main mouse button where the pointer is and holds it until {@link releasePointer}. */
+const pressPointer: BrowserCommand<[]> = async ({ page }) => {
+	await page.mouse.down();
+};
+
+/** Releases the mouse button {@link pressPointer} holds, where the pointer is now. */
+const releasePointer: BrowserCommand<[]> = async ({ page }) => {
+	await page.mouse.up();
+};
+
 /**
  * Renders the component at `component` (a path from the package root, `/tests/…/x.svelte`) with
  * Svelte's server renderer and returns its HTML. The component and `svelte/server` load through
@@ -120,7 +130,9 @@ export const browserCommands = {
 	awaitTesterFrame,
 	parkPointer,
 	pressKey,
+	pressPointer,
 	releaseKey,
+	releasePointer,
 	renderOnServer,
 	renderPartOnServer,
 };
