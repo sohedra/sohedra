@@ -1,5 +1,5 @@
 // Checkbox.Root in a form: native validation and external errors in Sohedra's Form, the values it
-// submits, Enter submitting its form, an external form, and a form reset. The plain-form cases
+// submits, Enter submitting its form, and a form reset. The plain-form and external-form cases
 // every checked control shares run in checkbox.conformance.test.ts.
 import { flushSync, mount, unmount } from "svelte";
 import { describe, expect, it, vi } from "vitest";
@@ -141,54 +141,6 @@ describe("Checkbox.Root", () => {
 
 			expect(submitSpy.mock.calls.length).toBe(2);
 			expect(submitSpy.mock.results.at(-1)?.value).toBe("true");
-		});
-	});
-
-	// The checked-control suite asserts these in a plain form with Switch's names.
-	describe("in a plain form", () => {
-		it("submits no uncheckedValue while disabled", async () => {
-			const submitSpy = formEntrySpy("test-checkbox");
-			const screen = await render(CheckboxInForm, {
-				name: "test-checkbox",
-				uncheckedValue: "off",
-				disabled: true,
-				onFormSubmit: submitSpy,
-			});
-
-			await userEvent.click(screen.getByRole("button", { name: "Submit" }));
-
-			expect(submitSpy.mock.calls.length).toBe(1);
-			expect(submitSpy.mock.results.at(-1)?.value).toBe(null);
-		});
-
-		it("submits its value to the form it names with form", async () => {
-			const submitSpy = formEntrySpy("test-checkbox");
-			const screen = await render(CheckboxInForm, {
-				name: "test-checkbox",
-				form: "external-form",
-				onFormSubmit: submitSpy,
-			});
-
-			await userEvent.click(screen.getByRole("checkbox"));
-			await userEvent.click(screen.getByRole("button", { name: "Submit" }));
-
-			expect(submitSpy.mock.calls.length).toBe(1);
-			expect(submitSpy.mock.results.at(-1)?.value).toBe("on");
-		});
-
-		it("submits uncheckedValue to the form it names with form while unchecked", async () => {
-			const submitSpy = formEntrySpy("test-checkbox");
-			const screen = await render(CheckboxInForm, {
-				name: "test-checkbox",
-				form: "external-form",
-				uncheckedValue: "off",
-				onFormSubmit: submitSpy,
-			});
-
-			await userEvent.click(screen.getByRole("button", { name: "Submit" }));
-
-			expect(submitSpy.mock.calls.length).toBe(1);
-			expect(submitSpy.mock.results.at(-1)?.value).toBe("off");
 		});
 	});
 

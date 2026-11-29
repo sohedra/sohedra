@@ -3,7 +3,7 @@
 // and its native button. What every checked control shares runs in checkbox.conformance.test.ts.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 
 import type { CheckboxRootChangeEventDetails } from "#lib/components/checkbox/checkbox-types.js";
 
@@ -15,7 +15,6 @@ import CheckboxDynamicLabel from "./fixtures/checkbox-dynamic-label.svelte";
 import CheckboxRootBound from "./fixtures/checkbox-root-bound.svelte";
 import CheckboxRootInLabel from "./fixtures/checkbox-root-in-label.svelte";
 import CheckboxRootInParent from "./fixtures/checkbox-root-in-parent.svelte";
-import CheckboxRootWithLabels from "./fixtures/checkbox-root-with-labels.svelte";
 
 // An empty checkbox has no size, and userEvent only clicks visible elements.
 const SIZED = "display: inline-block; width: 16px; height: 16px";
@@ -222,36 +221,6 @@ describe("Checkbox.Root", () => {
 
 		await userEvent.click(checkbox);
 		await expect.element(checkbox).toHaveAttribute("aria-checked", "false");
-	});
-
-	// The checked-control suite asserts these with Switch's names and ids.
-	it("puts the name on the hidden input, not the root", async () => {
-		const screen = await render(CheckboxDemo, { name: "checkbox-name" });
-
-		await expect
-			.element(page.elementLocator(hiddenInput(screen.container)))
-			.toHaveAttribute("name", "checkbox-name");
-		await expect.element(screen.getByRole("checkbox")).not.toHaveAttribute("name");
-	});
-
-	it("puts its id on the native button, and none on the hidden input", async () => {
-		const screen = await render(CheckboxRootWithLabels, {
-			labels: [{ for: "myCheckbox", text: "Toggle" }],
-			id: "myCheckbox",
-			nativeButton: true,
-			renderButton: true,
-			style: SIZED,
-		});
-		const checkbox = screen.getByRole("checkbox");
-		await expect.element(checkbox).toHaveAttribute("id", "myCheckbox");
-
-		const hidden = hiddenInput(screen.container);
-		expect(hidden).not.toBe(undefined);
-		expect(hidden).not.toHaveAttribute("id", "myCheckbox");
-
-		await expect.element(checkbox).toHaveAttribute("aria-checked", "false");
-		await userEvent.click(screen.getByText("Toggle"));
-		await expect.element(checkbox).toHaveAttribute("aria-checked", "true");
 	});
 
 	describe("with native labels", () => {

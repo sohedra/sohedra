@@ -233,6 +233,24 @@ describe("RadioGroup", () => {
 				expect(handleSubmit.mock.calls[0]![0]).toEqual({ choice: "a" });
 			});
 
+			it("leave out a radio disabled through its native fieldset, field and all", async () => {
+				const handleSubmit = vi.fn();
+				const screen = await render(RadioGroupInForm, {
+					form: { onFormSubmit: handleSubmit, "data-testid": "form" },
+					nativeFieldset: { disabled: true },
+					field: { name: "choice" },
+					group: { defaultValue: "a" },
+					radios: [radio("a", "item-a"), radio("b", "item-b")],
+				});
+
+				// The radios' `disabled` property stays false; the fieldset leaves them out.
+				expect(new FormData(formOf()).getAll("choice")).toEqual([]);
+
+				await userEvent.click(screen.getByText("Submit"));
+
+				expect(handleSubmit.mock.calls[0]![0]).toEqual({});
+			});
+
 			it("take a checked radio again once its native fieldset is enabled", async () => {
 				const handleSubmit = vi.fn();
 				const screen = await render(RadioGroupInForm, {
