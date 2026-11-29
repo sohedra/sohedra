@@ -70,6 +70,11 @@
 			"svelte": "./src/components/popover/index.ts",
 			"default": "./src/components/popover/index.ts"
 		},
+		"./radio-group": {
+			"types": "./src/components/radio-group/index.ts",
+			"svelte": "./src/components/radio-group/index.ts",
+			"default": "./src/components/radio-group/index.ts"
+		},
 		"./select": {
 			"types": "./src/components/select/index.ts",
 			"svelte": "./src/components/select/index.ts",
@@ -122,6 +127,11 @@
 				"types": "./dist/components/popover/index.d.ts",
 				"svelte": "./dist/components/popover/index.js",
 				"default": "./dist/components/popover/index.js"
+			},
+			"./radio-group": {
+				"types": "./dist/components/radio-group/index.d.ts",
+				"svelte": "./dist/components/radio-group/index.js",
+				"default": "./dist/components/radio-group/index.js"
 			},
 			"./select": {
 				"types": "./dist/components/select/index.d.ts",

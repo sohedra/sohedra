@@ -113,6 +113,15 @@ export {
 	type PopoverViewportState,
 } from "./components/popover/index.js";
 export {
+	RadioGroup,
+	type RadioGroupChangeEventDetails,
+	type RadioGroupChangeEventReason,
+	type RadioGroupComponent,
+	RadioGroupDataAttributes,
+	type RadioGroupProps,
+	type RadioGroupState,
+} from "./components/radio-group/index.js";
+export {
 	Select,
 	SelectArrowDataAttributes,
 	type SelectArrowProps,
