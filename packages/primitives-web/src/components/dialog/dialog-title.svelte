@@ -18,7 +18,8 @@
 	const dialog = DialogRootContext.get("Dialog.Title");
 
 	// 3. Shared behaviours
-	// The popup's `aria-labelledby` names this id while the element is in the document.
+	// The popup's `aria-labelledby` names this id while the element is in the document, and from the
+	// server render on.
 	const claimed = useClaimedId(dialog.titleId, () => ({ id }), { defaultId: sohedraId(uid) });
 </script>
 

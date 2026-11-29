@@ -5,9 +5,11 @@
 <script lang="ts">
 	import type {
 		DialogBackdropProps,
+		DialogDescriptionProps,
 		DialogPopupProps,
 		DialogPortalProps,
 		DialogRootProps,
+		DialogTitleProps,
 		DialogTriggerProps,
 		DialogViewportProps,
 	} from "#lib/components/dialog/dialog-types.js";
@@ -21,6 +23,8 @@
 		popupProps = {},
 		backdropProps,
 		viewportProps,
+		titleProps = {},
+		descriptionProps = {},
 		title = "Title",
 		description = "Description",
 		close = "Close",
@@ -33,6 +37,8 @@
 		popupProps?: Partial<DialogPopupProps> & Record<`data-${string}`, unknown>;
 		backdropProps?: Partial<DialogBackdropProps> & Record<`data-${string}`, unknown>;
 		viewportProps?: Partial<DialogViewportProps> & Record<`data-${string}`, unknown>;
+		titleProps?: Partial<DialogTitleProps>;
+		descriptionProps?: Partial<DialogDescriptionProps>;
 		title?: string;
 		description?: string;
 		close?: string;
@@ -42,8 +48,8 @@
 
 {#snippet popup()}
 	<Dialog.Popup data-testid="popup" {...popupProps}>
-		<Dialog.Title>{title}</Dialog.Title>
-		<Dialog.Description>{description}</Dialog.Description>
+		<Dialog.Title {...titleProps}>{title}</Dialog.Title>
+		<Dialog.Description {...descriptionProps}>{description}</Dialog.Description>
 		<Dialog.Close>{close}</Dialog.Close>
 	</Dialog.Popup>
 {/snippet}

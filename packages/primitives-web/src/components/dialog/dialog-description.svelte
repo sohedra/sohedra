@@ -18,7 +18,8 @@
 	const dialog = DialogRootContext.get("Dialog.Description");
 
 	// 3. Shared behaviours
-	// The popup's `aria-describedby` names this id while the element is in the document.
+	// The popup's `aria-describedby` names this id while the element is in the document, and from
+	// the server render on.
 	const claimed = useClaimedId(dialog.descriptionId, () => ({ id }), {
 		defaultId: sohedraId(uid),
 	});

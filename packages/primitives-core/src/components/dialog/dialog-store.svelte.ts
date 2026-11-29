@@ -201,8 +201,12 @@ export class DialogStore<
 		this.#parent = deps.parent ?? null;
 		this.#nodeId = deps.nodeId;
 		this.#parentNodeId = deps.parentNodeId;
-		this.titleId = new ClaimedValue<string>();
-		this.descriptionId = new ClaimedValue<string>();
+		const expected = () => true;
+		this.titleId = new ClaimedValue({ reserved: `${deps.defaultPopupId}-title`, expected });
+		this.descriptionId = new ClaimedValue({
+			reserved: `${deps.defaultPopupId}-description`,
+			expected,
+		});
 	}
 
 	/** The popup's role. */
@@ -368,6 +372,8 @@ export class DialogStore<
 	/** Starts the store's effects. Call once, while the Root initialises. */
 	override connect(): void {
 		super.connect();
+		this.titleId.connect();
+		this.descriptionId.connect();
 		// The dialog is a node of the popup tree while its Root is mounted.
 		$effect(() => this.joinPopupTree(this.#nodeId, this.#parentNodeId));
 		// While open, tells the dialog this one is nested in how many dialogs are open from here down.
