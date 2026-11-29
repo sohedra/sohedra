@@ -421,6 +421,26 @@ describe("ListNavigation", () => {
 			expect(navigate).toHaveBeenLastCalledWith(0, undefined, undefined);
 		});
 
+		it("keeps the selected item an opening reaches while its first highlight waits for the items", () => {
+			const { nav, state, navigate, scheduler, addItem } = setup({
+				open: false,
+				mounted: false,
+				items: [],
+			});
+			connect(nav);
+			nav.triggerPointer(true);
+			openPopup(state);
+			for (const item of ITEMS) {
+				addItem(item);
+			}
+			state.props = { selectedIndex: 2 };
+			flushSync();
+			expect(navigate).toHaveBeenLastCalledWith(2, undefined, undefined);
+			scheduler.runMicrotasks();
+			scheduler.runFrames();
+			expect(navigate).toHaveBeenLastCalledWith(2, undefined, undefined);
+		});
+
 		it("drops the pending first highlight when the list goes", () => {
 			const { nav, state, scheduler } = setup({ open: false, mounted: false, items: [] });
 			const destroy = root(() => {

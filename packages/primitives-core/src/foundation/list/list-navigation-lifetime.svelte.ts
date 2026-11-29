@@ -146,7 +146,8 @@ export class ListNavigationLifetime<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	// The first highlight waits until the list has items: at once if possible, else a microtask,
-	// then a frame, never more.
+	// then a frame, never more. A highlight that arrived meanwhile (the selected item, once it
+	// registered) is kept.
 	#waitForListPopulated(): void {
 		this.#cancelPopulateWait?.();
 		let runs = 0;
@@ -161,7 +162,9 @@ export class ListNavigationLifetime<T extends PlatformTypes = PlatformTypes> {
 				runs += 1;
 				return;
 			}
-			this.#highlightInitial();
+			if (this.#popup.activeIndex == null) {
+				this.#highlightInitial();
+			}
 		};
 		attempt();
 	}
