@@ -32,7 +32,7 @@ export {
 	makeEventPreventable,
 	stopEvent,
 } from "./kernel-event.js";
-export { enqueueFocus } from "./kernel-focus-queue.js";
+export { enqueueFocus, focusRequestCount } from "./kernel-focus-queue.js";
 export { LTR } from "./kernel-null.js";
 export {
 	mergeClasses,

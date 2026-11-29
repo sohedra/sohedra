@@ -17,6 +17,7 @@ import {
 	createChangeEventDetails,
 	elementOf,
 	enqueueFocus,
+	focusRequestCount,
 	type FocusableElement,
 	getNextTabbable,
 	getNodeName,
@@ -616,6 +617,7 @@ export function useFocusManager(
 				lastInteractionType = "";
 				const doc = ownerDocument(focusElement);
 				const previouslyFocused = activeElement(doc);
+				const requestsAtOpen = focusRequestCount();
 				// Wait for Svelte's pending updates to land: the tabindex updates, and content behind a
 				// `<svelte:boundary>` whose `await` has already resolved (Svelte 5.59 renders it after the
 				// open's own microtasks). Content still loading is not waited for.
@@ -628,6 +630,11 @@ export function useFocusManager(
 						return;
 					}
 					if (contains(focusElement, previouslyFocused)) {
+						return;
+					}
+					// A focus requested since the open (a list's highlighted item) came after this one:
+					// it wins, as a newer request does.
+					if (focusRequestCount() !== requestsAtOpen) {
 						return;
 					}
 					let focusableElements: FocusableElement[] | null = null;

@@ -13,6 +13,7 @@ interface EnqueueFocusOptions {
 }
 
 let pending: (() => void) | undefined;
+let requests = 0;
 
 // A frame of its own, outside the scheduler's shared one: a queued focus waits for no other
 // frame work.
@@ -30,6 +31,7 @@ export function enqueueFocus(
 	options: EnqueueFocusOptions = {},
 ): () => void {
 	const { preventScroll = false, sync = false, shouldFocus } = options;
+	requests += 1;
 	pending?.();
 	pending = undefined;
 
@@ -52,4 +54,9 @@ export function enqueueFocus(
 			pending = undefined;
 		}
 	};
+}
+
+/** How many focuses were requested on the page so far: a caller compares two reads to tell. */
+export function focusRequestCount(): number {
+	return requests;
 }
