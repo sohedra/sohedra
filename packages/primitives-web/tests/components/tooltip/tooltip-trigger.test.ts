@@ -1,6 +1,6 @@
 // Tooltip.Trigger: its id, the error outside a Root, `data-popup-open` as the tooltip opens and
 // closes, a rendered element with its own id, a trigger that opts back in under a disabled Root,
-// and a trigger rendered as a Popover.Close.
+// a trigger rendered as a Popover.Close, and one rendered as a disabled Toolbar.Button.
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -13,6 +13,7 @@ import { away } from "../../kit/kit-hover.js";
 import TooltipDemo from "./fixtures/tooltip-demo.svelte";
 import TooltipInPopover from "./fixtures/tooltip-in-popover.svelte";
 import TooltipRenderedTrigger from "./fixtures/tooltip-rendered-trigger.svelte";
+import TooltipToolbarButton from "./fixtures/tooltip-toolbar-button.svelte";
 
 describe("Tooltip.Trigger", () => {
 	it("throws a descriptive error when rendered without a root or a handle", async () => {
@@ -163,5 +164,17 @@ describe("Tooltip.Trigger", () => {
 			expect(Math.abs(closingRect.x - initialRect.x)).toBeLessThanOrEqual(1);
 			expect(Math.abs(closingRect.y - initialRect.y)).toBeLessThanOrEqual(1);
 		});
+	});
+
+	it("opens on delayed hover when rendered as a disabled toolbar button", async () => {
+		const screen = await render(TooltipToolbarButton);
+		const trigger = screen.getByTestId("trigger");
+
+		await expect.element(trigger).not.toHaveAttribute("disabled");
+		await expect.element(trigger).toHaveAttribute("aria-disabled", "true");
+
+		await userEvent.hover(trigger, { force: true });
+
+		await expect.element(page.getByTestId("popup")).toBeInTheDocument();
 	});
 });

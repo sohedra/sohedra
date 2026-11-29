@@ -1,12 +1,14 @@
-// What `useButton` does that no part's own test shows, through a Button rendered as a span: Enter
-// from inside a shadow root, a focusable disabled button that only takes focus and blur, and a
-// handler that cancels the press (`preventSohedraHandler`, `preventDefault`).
+// What `useButton` does that no part's own test shows: Enter from inside a shadow root, a focusable
+// disabled button, a handler that cancels the press, and composite buttons (a Toolbar.Button and a
+// part it renders), which Space presses on keydown.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
 import ButtonDemo from "../../components/button/fixtures/button-demo.svelte";
 import { dispatch } from "../../kit/kit-events.js";
+import { focusVisibly } from "../../kit/kit-keyboard.js";
+import ButtonComposite from "./fixtures/button-composite.svelte";
 
 type PreventableEvent = Event & { preventSohedraHandler: () => void };
 
@@ -129,6 +131,107 @@ describe("useButton", () => {
 
 			// Match native buttons: preventing the keyup's default cancels Space activation.
 			await userEvent.keyboard("[Space]");
+			expect(handleClick).toHaveBeenCalledTimes(0);
+		});
+	});
+
+	describe("composite buttons", () => {
+		it("key: Space fires keydown then click on composite buttons", async () => {
+			const handleKeyDown = vi.fn();
+			const handleKeyUp = vi.fn();
+			const handleClick = vi.fn();
+			const screen = await render(ButtonComposite, {
+				scenario: "span",
+				buttonProps: { onkeydown: handleKeyDown, onkeyup: handleKeyUp, onclick: handleClick },
+			});
+			const button = screen.getByRole("button");
+
+			// Focused by script: a Tab's keyup would reach the button.
+			focusVisibly(button.element());
+			await expect.element(button).toHaveFocus();
+
+			await userEvent.keyboard("[Space>]");
+			expect(handleKeyDown).toHaveBeenCalledTimes(1);
+			expect(handleClick).toHaveBeenCalledTimes(1);
+
+			await userEvent.keyboard("[/Space]");
+			expect(handleKeyUp).toHaveBeenCalledTimes(1);
+			expect(handleClick).toHaveBeenCalledTimes(1);
+		});
+
+		it("clicks composite switches when Space is prevented", async () => {
+			const handleClick = vi.fn();
+			const screen = await render(ButtonComposite, {
+				scenario: "switch",
+				buttonProps: {
+					role: "switch",
+					onkeydown: (event: KeyboardEvent) => event.preventDefault(),
+					onclick: handleClick,
+				},
+			});
+
+			await userEvent.keyboard("[Tab]");
+			await expect.element(screen.getByRole("switch")).toHaveFocus();
+
+			await userEvent.keyboard("[Space>]");
+			expect(handleClick).toHaveBeenCalledTimes(1);
+		});
+
+		it.each([{ inner: "switch" as const }, { inner: "checkbox" as const }])(
+			"fires a single click for nested non-native composite buttons ($inner)",
+			async ({ inner }) => {
+				const handleClick = vi.fn();
+				const screen = await render(ButtonComposite, {
+					scenario: inner,
+					buttonProps: { onclick: handleClick },
+				});
+
+				await userEvent.keyboard("[Tab]");
+				await expect.element(screen.getByRole("button")).toHaveFocus();
+
+				await userEvent.keyboard("[Space]");
+				expect(handleClick).toHaveBeenCalledTimes(1);
+				await userEvent.keyboard("[Enter]");
+				expect(handleClick).toHaveBeenCalledTimes(2);
+			},
+		);
+
+		it.each([
+			{ type: "submit" as const, name: "Submit" },
+			{ type: "reset" as const, name: "Reset" },
+		])(
+			"key: Space preserves native $type semantics on composite buttons",
+			async ({ type, name }) => {
+				const handle = vi.fn((event: Event) => event.preventDefault());
+				const screen = await render(ButtonComposite, {
+					scenario: type,
+					...(type === "submit" ? { onSubmit: handle } : { onReset: handle }),
+				});
+
+				await userEvent.keyboard("[Tab]");
+				await expect.element(screen.getByRole("button", { name })).toHaveFocus();
+
+				await userEvent.keyboard("[Space>]");
+				expect(handle).toHaveBeenCalledTimes(1);
+				await userEvent.keyboard("[/Space]");
+				expect(handle).toHaveBeenCalledTimes(1);
+			},
+		);
+
+		it("does not click composite buttons when keydown calls preventSohedraHandler", async () => {
+			const handleClick = vi.fn();
+			const screen = await render(ButtonComposite, {
+				scenario: "span",
+				buttonProps: {
+					onkeydown: (event: PreventableEvent) => event.preventSohedraHandler(),
+					onclick: handleClick,
+				},
+			});
+
+			await userEvent.keyboard("[Tab]");
+			await expect.element(screen.getByRole("button")).toHaveFocus();
+
+			await userEvent.keyboard("[Space>]");
 			expect(handleClick).toHaveBeenCalledTimes(0);
 		});
 	});
