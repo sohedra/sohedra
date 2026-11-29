@@ -45,15 +45,18 @@ most containers are this.
   method, focus guards) is a fixed answer per kind of popup, read from the behavior table
   (`popup/popup-behavior.ts` in core), not a list of `use…` calls in each part. A popup's inner
   wirings take the one `PopupView`.
-- **Members:** Popover, Select, Tooltip and PreviewCard now; Menu, Combobox (and Autocomplete),
-  Dialog (and AlertDialog, Drawer) and NavigationMenu as they move in.
+- **Members:** Popover, Select, Tooltip, PreviewCard, Dialog, AlertDialog and Drawer now; Menu,
+  Combobox (and Autocomplete) and NavigationMenu as they move in.
 - **Differs, by name:** Tooltip joins no popup tree (`tree: "none"`) and PreviewCard joins one only
   inside another card (`"own"` otherwise); Tooltip and PreviewCard take no focus, so their Portals
   only move their element; each component's store gives the state its Positioner and Viewport
   render, which it hands to `AnchoredPositioner` and `AnchoredViewport` (`state`); NavigationMenu
   joins only when nested and holds its dismissal in its List; Menu, Combobox and Dialog pass their
   own outside press test. A Positioner's default anchor, side and collision rules, its `inert` rule
-  and its extra state fields.
+  and its extra state fields. AlertDialog and Drawer are Dialog's store with another variant
+  (`variant` in the deps) and hand out Dialog's own parts for the parts they share; a dialog has no
+  Positioner, so its Root locks the page scroll (`usePageScrollLock`) and its Portal renders a
+  modal's internal backdrop (`before`).
 
 ## Ids, buttons and controls
 
