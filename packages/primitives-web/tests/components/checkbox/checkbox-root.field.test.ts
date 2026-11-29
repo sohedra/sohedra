@@ -6,6 +6,7 @@ import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import { hiddenInput } from "../../kit/kit-form.js";
+import { tabAway } from "../../kit/kit-keyboard.js";
 import CheckboxGroupDemo from "../checkbox-group/fixtures/checkbox-group-demo.svelte";
 import CheckboxGroupInField from "../checkbox-group/fixtures/checkbox-group-in-field.svelte";
 import CheckboxFieldBound from "./fixtures/checkbox-field-bound.svelte";
@@ -143,7 +144,7 @@ describe("Checkbox.Root", () => {
 
 			await userEvent.click(button);
 			(button.element() as HTMLElement).focus();
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.element(button).toHaveAttribute("data-valid", "");
 			await expect.element(button).not.toHaveAttribute("data-invalid");

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
+import { tabAway } from "../../kit/kit-keyboard.js";
 import type { CheckboxSpec } from "./fixtures/checkbox-group-demo.svelte";
 import CheckboxGroupFieldsetAsGroup from "./fixtures/checkbox-group-fieldset-as-group.svelte";
 import CheckboxGroupInField from "./fixtures/checkbox-group-in-field.svelte";
@@ -138,7 +139,7 @@ describe("CheckboxGroup", () => {
 				expect(screen.getByTestId("error").query()).toBe(null);
 
 				(screen.getByTestId("cb-https").element() as HTMLElement).focus();
-				await userEvent.tab();
+				await tabAway();
 				await expect.element(screen.getByTestId("error")).toHaveTextContent("required");
 
 				await userEvent.click(screen.getByTestId("cb-http"));

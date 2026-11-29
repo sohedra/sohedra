@@ -9,6 +9,7 @@ import { type Locator, userEvent } from "vitest/browser";
 import { dispatch } from "../../kit/kit-events.js";
 import { deferredValidator } from "../../kit/kit-form.js";
 import { nextTask } from "../../kit/kit-frames.js";
+import { tabAway } from "../../kit/kit-keyboard.js";
 import FieldBoundInForm from "./fixtures/field-bound-in-form.svelte";
 import FieldDemo from "./fixtures/field-demo.svelte";
 import FieldInForm from "./fixtures/field-in-form.svelte";
@@ -53,7 +54,7 @@ describe("Field.Control", () => {
 
 			await userEvent.click(control);
 			await userEvent.fill(control, "nope");
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.element(root).toHaveAttribute("data-invalid", "");
 			await expect.element(control).toHaveAttribute("aria-invalid", "true");
@@ -118,7 +119,7 @@ describe("Field.Control", () => {
 				});
 
 				await userEvent.click(control);
-				await userEvent.tab();
+				await tabAway();
 				await expect.element(root).toHaveAttribute("data-touched", "");
 
 				await reset();
@@ -197,7 +198,7 @@ describe("Field.Control", () => {
 				await userEvent.click(control);
 				await userEvent.fill(control, "a");
 				await userEvent.clear(control);
-				await userEvent.tab();
+				await tabAway();
 				await expect.element(root).toHaveAttribute("data-invalid");
 				await expect.element(root).toHaveAttribute("data-touched");
 
@@ -212,7 +213,7 @@ describe("Field.Control", () => {
 
 				// `valueMissing` stays quiet until the user changes the value again.
 				await userEvent.click(control);
-				await userEvent.tab();
+				await tabAway();
 				await expect.element(root).not.toHaveAttribute("data-invalid");
 			});
 
@@ -360,7 +361,7 @@ describe("Field.Control", () => {
 			await userEvent.click(control);
 			await userEvent.fill(control, "a");
 			await userEvent.clear(control);
-			await userEvent.tab();
+			await tabAway();
 			await expect.element(control).toHaveAttribute("data-invalid", "");
 
 			input().setCustomValidity("external error");
@@ -383,7 +384,7 @@ describe("Field.Control", () => {
 			await userEvent.click(control);
 			await userEvent.fill(control, "a");
 			await userEvent.clear(control);
-			await userEvent.tab();
+			await tabAway();
 			await expect.element(control).toHaveAttribute("data-invalid", "");
 
 			input().setCustomValidity("external error");

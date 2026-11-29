@@ -12,6 +12,7 @@ import type { FieldValidityState } from "#lib/components/field/index.js";
 
 import { deferredValidator } from "../../kit/kit-form.js";
 import { nextTask } from "../../kit/kit-frames.js";
+import { tabAway } from "../../kit/kit-keyboard.js";
 import FieldDemo from "./fixtures/field-demo.svelte";
 import FieldInForm from "./fixtures/field-in-form.svelte";
 
@@ -37,7 +38,7 @@ async function setup(
 /** Focuses the control and moves focus on, as Tab does. */
 async function focusAndBlur(control: Locator) {
 	await userEvent.click(control);
-	await userEvent.tab();
+	await tabAway();
 }
 
 describe("Field.Root", () => {
@@ -53,7 +54,7 @@ describe("Field.Root", () => {
 			expect(validateSpy.mock.calls.length).toBe(0);
 			expect(screen.getByText("error").query()).toBe(null);
 
-			await userEvent.tab();
+			await tabAway();
 			expect(validateSpy.mock.calls.length).toBe(0);
 			expect(screen.getByText("error").query()).toBe(null);
 		});
@@ -87,7 +88,7 @@ describe("Field.Root", () => {
 				await userEvent.click(control);
 				await userEvent.fill(control, "taken");
 				if (validationMode === "onBlur") {
-					await userEvent.tab();
+					await tabAway();
 				} else if (validationMode === "onSubmit") {
 					await submit();
 				}
@@ -115,7 +116,7 @@ describe("Field.Root", () => {
 				await userEvent.click(control);
 				await userEvent.fill(control, "good");
 				if (validationMode === "onBlur") {
-					await userEvent.tab();
+					await tabAway();
 				}
 
 				await expect.poll(() => resolvers.length).toBe(1);
@@ -153,7 +154,7 @@ describe("Field.Root", () => {
 				await userEvent.click(control);
 				await userEvent.fill(control, "taken");
 				if (validationMode === "onBlur") {
-					await userEvent.tab();
+					await tabAway();
 				}
 
 				await expect.poll(() => resolvers.length).toBe(1);
@@ -294,7 +295,7 @@ describe("Field.Root", () => {
 			await userEvent.click(control);
 			await userEvent.fill(control, "a");
 			await userEvent.clear(control);
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.element(control).toHaveAttribute("data-invalid", "");
 			await expect.element(control).toHaveAttribute("aria-invalid", "true");
@@ -340,7 +341,7 @@ describe("Field.Root", () => {
 			await userEvent.click(control);
 			await userEvent.fill(control, "a");
 			await userEvent.clear(control);
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.element(control).toHaveAttribute("data-invalid", "");
 			await expect.element(label).toHaveAttribute("data-invalid", "");
@@ -348,7 +349,7 @@ describe("Field.Root", () => {
 			await expect.element(error).toHaveAttribute("data-invalid", "");
 
 			await userEvent.fill(control, "value");
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.element(control).toHaveAttribute("data-valid", "");
 			await expect.element(label).toHaveAttribute("data-valid", "");
@@ -365,13 +366,13 @@ describe("Field.Root", () => {
 
 				await userEvent.click(control);
 				await userEvent.fill(control, "t");
-				await userEvent.tab();
+				await tabAway();
 
 				await expect.element(control).not.toHaveAttribute("aria-invalid", "true");
 
 				await userEvent.click(control);
 				await userEvent.clear(control);
-				await userEvent.tab();
+				await tabAway();
 
 				await expect.element(control).toHaveAttribute("aria-invalid");
 			});
@@ -389,17 +390,17 @@ describe("Field.Root", () => {
 				await expect.element(control).not.toHaveAttribute("aria-invalid");
 
 				await userEvent.fill(control, "tt");
-				await userEvent.tab();
+				await tabAway();
 
 				await expect.element(control).toHaveAttribute("aria-invalid", "true");
 
 				await userEvent.clear(control);
-				await userEvent.tab();
+				await tabAway();
 
 				await expect.element(control).toHaveAttribute("aria-invalid", "true");
 
 				await userEvent.fill(control, "email@email.com");
-				await userEvent.tab();
+				await tabAway();
 
 				await expect.element(control).not.toHaveAttribute("aria-invalid");
 			});
@@ -415,7 +416,7 @@ describe("Field.Root", () => {
 				});
 
 				await userEvent.fill(control, "invalid");
-				await userEvent.tab();
+				await tabAway();
 
 				await expect.poll(() => screen.getByTestId("type-error").query()).not.toBe(null);
 				expect(screen.getByTestId("required-error").query()).toBe(null);
@@ -438,7 +439,7 @@ describe("Field.Root", () => {
 
 				await userEvent.fill(control, "a");
 				await userEvent.clear(control);
-				await userEvent.tab();
+				await tabAway();
 
 				await expect.element(control).toHaveAttribute("aria-invalid", "true");
 				expect(error.query()).not.toBe(null);
@@ -450,7 +451,7 @@ describe("Field.Root", () => {
 				await expect.element(control).not.toHaveAttribute("aria-invalid", "true");
 				expect(error.query()).toBe(null);
 
-				await userEvent.tab();
+				await tabAway();
 
 				await expect.element(control).toHaveAttribute("aria-invalid", "true");
 				expect(error.query()).not.toBe(null);
@@ -461,7 +462,7 @@ describe("Field.Root", () => {
 				await expect.element(control).not.toHaveAttribute("aria-invalid", "true");
 				expect(error.query()).toBe(null);
 
-				await userEvent.tab();
+				await tabAway();
 
 				await expect.element(control).not.toHaveAttribute("aria-invalid", "true");
 				expect(error.query()).toBe(null);

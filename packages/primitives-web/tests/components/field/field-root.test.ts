@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
+import { tabAway } from "../../kit/kit-keyboard.js";
 import FieldBound from "./fixtures/field-bound.svelte";
 import FieldDemo from "./fixtures/field-demo.svelte";
 
@@ -113,7 +114,7 @@ describe("Field.Root", () => {
 			});
 
 			await userEvent.click(control);
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.element(control).toHaveAttribute("aria-invalid", "true");
 			await expect.poll(() => error.query()).not.toBe(null);
@@ -128,7 +129,7 @@ describe("Field.Root", () => {
 			await screen.rerender({ root: { validationMode: "onBlur" } });
 
 			await userEvent.click(control);
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.element(control).toHaveAttribute("aria-invalid", "true");
 			await expect.poll(() => error.query()).not.toBe(null);
@@ -141,7 +142,7 @@ describe("Field.Root", () => {
 			});
 
 			await userEvent.click(control);
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.element(control).toHaveAttribute("aria-invalid", "true");
 
@@ -149,7 +150,7 @@ describe("Field.Root", () => {
 			await screen.rerender({ root: { validationMode: "onBlur" } });
 
 			await userEvent.click(control);
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.element(control).not.toHaveAttribute("aria-invalid");
 			await expect.poll(() => error.query()).toBe(null);
@@ -178,7 +179,7 @@ describe("Field.Root", () => {
 			const { root, control } = await setup({ root: { touched: false } });
 
 			await userEvent.click(control);
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.element(root).not.toHaveAttribute("data-touched");
 		});

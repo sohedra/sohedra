@@ -8,6 +8,7 @@ import { type Locator, userEvent } from "vitest/browser";
 
 import { dispatch } from "../kit/kit-events.js";
 import { hiddenInput } from "../kit/kit-form.js";
+import { tabAway } from "../kit/kit-keyboard.js";
 
 /**
  * Describes a control in a Field to the suite: its role, the fixtures that place it in a Field,
@@ -93,7 +94,7 @@ export function describeFieldControl(name: string, setup: () => FieldControlSetu
 			expect(error.query()).toBe(null);
 
 			await focusControl(control);
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.element(root).toHaveAttribute("data-touched", "");
 			await expect.element(control).toHaveAttribute("data-touched", "");
@@ -160,7 +161,7 @@ export function describeFieldControl(name: string, setup: () => FieldControlSetu
 			await expect.element(label).toHaveAttribute("data-focused", "");
 			await expect.element(description).toHaveAttribute("data-focused", "");
 
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.element(root).not.toHaveAttribute("data-focused");
 			await expect.element(control).not.toHaveAttribute("data-focused");
@@ -230,7 +231,7 @@ export function describeFieldControl(name: string, setup: () => FieldControlSetu
 				await setup().fill(control);
 				await expect.element(control).not.toHaveAttribute("data-invalid");
 
-				await userEvent.tab();
+				await tabAway();
 
 				await expect.element(control).toHaveAttribute("data-invalid", "");
 				await expect.element(control).toHaveAttribute("aria-invalid", "true");

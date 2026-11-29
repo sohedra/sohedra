@@ -1,7 +1,8 @@
 // A held key, as a user holds it: one keydown, then the OS's auto-repeats (`repeat` true) at
 // whatever has focus by then, then the keyup. Playwright's keyboard holds the key between steps.
+// And Tab away from the focused element, which leaves it in every engine.
 import { onTestFinished } from "vitest";
-import { commands } from "vitest/browser";
+import { commands, userEvent } from "vitest/browser";
 
 declare module "vitest/browser" {
 	interface BrowserCommands {
@@ -36,4 +37,18 @@ export async function holdKey(key: string): Promise<HeldKey> {
 		},
 		release,
 	};
+}
+
+/**
+ * Presses Tab with a button placed after everything on the page, so focus leaves the focused
+ * element in every engine: Firefox keeps focus on the page's last focusable element when Tab finds
+ * nothing after it, and the element never blurs.
+ */
+export async function tabAway(): Promise<void> {
+	const after = document.createElement("button");
+	after.type = "button";
+	after.textContent = "After";
+	document.body.append(after);
+	onTestFinished(() => after.remove());
+	await userEvent.tab();
 }

@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
+import { tabAway } from "../../kit/kit-keyboard.js";
 import FieldDemo from "./fixtures/field-demo.svelte";
 import FieldInForm from "./fixtures/field-in-form.svelte";
 
@@ -24,7 +25,7 @@ describe("Field.Validity", () => {
 			const input = screen.getByRole("textbox");
 			const establishInvalidState = async () => {
 				if (validationMode === "onBlur") {
-					await userEvent.tab();
+					await tabAway();
 				} else {
 					await userEvent.click(screen.getByRole("button", { name: "Submit" }));
 				}
@@ -76,7 +77,8 @@ describe("Field.Validity", () => {
 		const input = screen.getByRole("spinbutton");
 		const element = input.element() as HTMLInputElement;
 
-		await userEvent.type(input, "1[Tab]");
+		await userEvent.type(input, "1");
+		await tabAway();
 
 		await expect.poll(() => handleValidity.mock.lastCall?.[0].validity.customError).toBe(true);
 		expect(handleValidity.mock.lastCall?.[0].value).toBe("1");
@@ -132,7 +134,7 @@ describe("Field.Validity", () => {
 
 			await userEvent.click(input);
 			await userEvent.fill(input, "test");
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.poll(() => handleValidity.mock.lastCall?.[0].validity.valid).toBe(true);
 			expect(handleValidity.mock.lastCall?.[0].value).toBe("test");
@@ -147,7 +149,7 @@ describe("Field.Validity", () => {
 			});
 
 			await userEvent.click(screen.getByRole("textbox"));
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.poll(() => handleValidity.mock.lastCall?.[0].error).toBe("error");
 			expect(handleValidity.mock.lastCall?.[0].errors).toEqual(["error"]);
@@ -161,7 +163,7 @@ describe("Field.Validity", () => {
 			});
 
 			await userEvent.click(screen.getByRole("textbox"));
-			await userEvent.tab();
+			await tabAway();
 
 			await expect.poll(() => handleValidity.mock.lastCall?.[0].error).toBe("1");
 			expect(handleValidity.mock.lastCall?.[0].errors).toEqual(["1", "2"]);
