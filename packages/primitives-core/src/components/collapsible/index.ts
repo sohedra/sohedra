@@ -6,6 +6,7 @@ export {
 } from "./collapsible-panel-store.svelte.js";
 export {
 	AUTO_DIMENSIONS,
+	collapsibleTriggerState,
 	hasSize,
 	inMotion,
 	isAuto,

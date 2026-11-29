@@ -121,3 +121,14 @@ export function inMotion(
 	}
 	return mounted && status === "ending";
 }
+
+/**
+ * A trigger's state: its collapsible's (or its accordion item's), with the trigger's own
+ * `disabled`, which counts as well as the one it sits in.
+ */
+export function collapsibleTriggerState<State extends { readonly disabled: boolean }>(
+	state: State,
+	disabled: boolean,
+): State {
+	return state.disabled === disabled ? state : { ...state, disabled };
+}

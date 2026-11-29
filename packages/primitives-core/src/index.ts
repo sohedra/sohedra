@@ -62,6 +62,7 @@ export {
 export {
 	AUTO_DIMENSIONS,
 	type CollapsiblePanelState,
+	collapsibleTriggerState,
 	CollapsiblePanelStore,
 	type CollapsiblePanelStoreDeps,
 	type CollapsiblePanelStoreProps,
