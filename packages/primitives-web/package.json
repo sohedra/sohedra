@@ -70,6 +70,11 @@
 			"svelte": "./src/components/popover/index.ts",
 			"default": "./src/components/popover/index.ts"
 		},
+		"./preview-card": {
+			"types": "./src/components/preview-card/index.ts",
+			"svelte": "./src/components/preview-card/index.ts",
+			"default": "./src/components/preview-card/index.ts"
+		},
 		"./radio": {
 			"types": "./src/components/radio/index.ts",
 			"svelte": "./src/components/radio/index.ts",
@@ -137,6 +142,11 @@
 				"types": "./dist/components/popover/index.d.ts",
 				"svelte": "./dist/components/popover/index.js",
 				"default": "./dist/components/popover/index.js"
+			},
+			"./preview-card": {
+				"types": "./dist/components/preview-card/index.d.ts",
+				"svelte": "./dist/components/preview-card/index.js",
+				"default": "./dist/components/preview-card/index.js"
 			},
 			"./radio": {
 				"types": "./dist/components/radio/index.d.ts",
