@@ -100,9 +100,10 @@ most containers are this.
 - **List popup members:** Select now; Combobox (and Autocomplete) as it moves in. Select.Positioner
   doesn't render the shared `AnchoredPositioner`: while its selected item is aligned with the
   trigger, its Popup places it and its side reads `none`.
-- **Claimed id members:** Popover's Title and Description, Field's Label, Description and Error, and
-  Fieldset's Legend now; the Labels and GroupLabels of the list families. An Error claims its id
-  only while it shows (`claimed`); a Description or an Error claims a message slot.
+- **Claimed id members:** Popover's Title and Description, Field's Label, Description and Error,
+  Fieldset's Legend, and the Labels of Meter and Progress now; the Labels and GroupLabels of the
+  list families. An Error claims its id only while it shows (`claimed`); a Description or an Error
+  claims a message slot.
 - **Value control members:** Field.Control (and Input on it) now; NumberField, OTPField and
   Slider.Thumb as they move in. The list hidden input keeps its own wiring: the trigger, not the
   input, is the field's focus target and holds the label link.
