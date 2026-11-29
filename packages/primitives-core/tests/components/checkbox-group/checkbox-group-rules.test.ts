@@ -1,8 +1,13 @@
-// CheckboxGroup's rules as facts in and an outcome out: how two values compare, and what a press on
-// the parent checkbox selects at each step of its cycle, with disabled children kept as they are.
+// CheckboxGroup's rules as facts in and an outcome out: how two values compare, whether the value
+// changed since the parent's proposal, and what a press on the parent checkbox selects at each step
+// of its cycle, with disabled children kept as they are.
 import { describe, expect, it } from "vitest";
 
-import { parentPress, sameItems } from "../../../src/components/checkbox-group/index.js";
+import {
+	changedSinceProposal,
+	parentPress,
+	sameItems,
+} from "../../../src/components/checkbox-group/index.js";
 
 const ALL = ["a", "b", "c"];
 const none = () => false;
@@ -14,6 +19,17 @@ describe("sameItems", () => {
 		expect(sameItems(["a"], ["a", "b"])).toBe(false);
 		expect(sameItems([], null)).toBe(true);
 		expect(sameItems(undefined, ["a"])).toBe(false);
+	});
+});
+
+describe("changedSinceProposal", () => {
+	it.each([
+		{ value: ["a", "b"], proposal: ["b", "a"], changed: false },
+		{ value: [], proposal: [], changed: false },
+		{ value: ["a"], proposal: ["a", "b"], changed: true },
+		{ value: ["a", "c"], proposal: ["a", "b"], changed: true },
+	])("answers $changed for $value after $proposal", ({ value, proposal, changed }) => {
+		expect(changedSinceProposal(value, proposal)).toBe(changed);
 	});
 });
 

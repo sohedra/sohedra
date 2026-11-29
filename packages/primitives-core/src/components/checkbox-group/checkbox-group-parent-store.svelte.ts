@@ -1,7 +1,7 @@
 import { untrack } from "svelte";
 
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
-import { type ParentStatus, parentPress } from "./checkbox-group-rules.js";
+import { changedSinceProposal, type ParentStatus, parentPress } from "./checkbox-group-rules.js";
 import type { CheckboxGroupChangeEventDetails } from "./checkbox-group-types.js";
 
 /** What a parent checkbox reads of its group, live. */
@@ -21,11 +21,6 @@ export interface CheckboxGroupParentStoreDeps<T extends PlatformTypes> {
 }
 
 const EMPTY: readonly string[] = [];
-
-/** Whether two values hold the same items, in any order. */
-function haveSameValues(a: readonly string[], b: readonly string[]): boolean {
-	return a.length === b.length && a.every((value) => b.includes(value));
-}
 
 /**
  * A parent checkbox's coordination with its children: whether it shows checked or mixed, which
@@ -87,7 +82,7 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	toggleParent = (details: CheckboxGroupChangeEventDetails<T>): void => {
 		untrack(() => {
-			if (!haveSameValues(this.#group.value, this.#lastValue)) {
+			if (changedSinceProposal(this.#group.value, this.#lastValue)) {
 				this.#userSelection = this.#group.value;
 				this.#status = "mixed";
 			}

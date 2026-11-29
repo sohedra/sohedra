@@ -4,7 +4,12 @@ export {
 	type CheckboxGroupParentStoreDeps,
 	type CheckboxGroupParentView,
 } from "./checkbox-group-parent-store.svelte.js";
-export { type ParentStatus, parentPress, sameItems } from "./checkbox-group-rules.js";
+export {
+	changedSinceProposal,
+	type ParentStatus,
+	parentPress,
+	sameItems,
+} from "./checkbox-group-rules.js";
 export {
 	CheckboxGroupStore,
 	type CheckboxGroupStoreDeps,

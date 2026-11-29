@@ -1,5 +1,5 @@
-// The pure decisions of a checkbox group: how two values compare, and what a press on the parent
-// checkbox selects.
+// The pure decisions of a checkbox group: how two values compare, whether the value changed since
+// the parent checkbox proposed it, and what a press on the parent checkbox selects.
 
 /** Where a parent checkbox is in its press cycle: all, none, or the user's own selection. */
 export type ParentStatus = "on" | "off" | "mixed";
@@ -11,6 +11,18 @@ export function sameItems(a: unknown, b: unknown): boolean {
 	const left: readonly unknown[] = Array.isArray(a) ? a : NONE;
 	const right: readonly unknown[] = Array.isArray(b) ? b : NONE;
 	return left.length === right.length && left.every((item, index) => item === right[index]);
+}
+
+/**
+ * Whether `value` holds other items than the parent checkbox's last proposal, in any order: the
+ * app changed it since, so the parent's cycle starts again from it.
+ */
+export function changedSinceProposal(
+	value: readonly string[],
+	proposal: readonly string[],
+): boolean {
+	const proposed = new Set(proposal);
+	return value.length !== proposal.length || value.some((item) => !proposed.has(item));
 }
 
 /**
