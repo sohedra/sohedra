@@ -18,6 +18,7 @@ import FieldBoundInForm from "./fixtures/field-bound-in-form.svelte";
 import FieldControlAndSwitch from "./fixtures/field-control-and-switch.svelte";
 import FieldDemo from "./fixtures/field-demo.svelte";
 import FieldInForm from "./fixtures/field-in-form.svelte";
+import FieldNumberField from "./fixtures/field-number-field.svelte";
 
 /** The demo in a Form, with its parts. */
 async function setup(props: ComponentProps<typeof FieldInForm> = {}) {
@@ -33,6 +34,27 @@ async function setup(props: ComponentProps<typeof FieldInForm> = {}) {
 
 describe("Field.Root", () => {
 	describe("in a Form", () => {
+		it("follows the name a NumberField gives its field as it changes", async () => {
+			const handleSubmit = vi.fn();
+			const screen = await render(FieldNumberField, {
+				name: "quantity",
+				defaultValue: 13,
+				onFormSubmit: handleSubmit,
+			});
+			const submit = screen.getByRole("button", { name: "submit" });
+
+			await userEvent.click(submit);
+			expect(handleSubmit.mock.lastCall?.[0]).toEqual({ quantity: 13 });
+
+			await userEvent.click(screen.getByRole("button", { name: "Change name" }));
+			await userEvent.click(submit);
+			expect(handleSubmit.mock.lastCall?.[0]).toEqual({ amount: 13 });
+
+			await userEvent.click(screen.getByRole("button", { name: "Clear name" }));
+			await userEvent.click(submit);
+			expect(handleSubmit.mock.lastCall?.[0]).toEqual({});
+		});
+
 		it("keeps a disabled field with Form errors marked invalid", async () => {
 			const { control } = await setup({
 				form: { errors: { name: "Server error" } },
