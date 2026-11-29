@@ -132,6 +132,11 @@
 			"svelte": "./src/foundation/list/index.ts",
 			"default": "./src/foundation/list/index.ts"
 		},
+		"./foundation/number": {
+			"types": "./src/foundation/number/index.ts",
+			"svelte": "./src/foundation/number/index.ts",
+			"default": "./src/foundation/number/index.ts"
+		},
 		"./foundation/popup": {
 			"types": "./src/foundation/popup/index.ts",
 			"svelte": "./src/foundation/popup/index.ts",
@@ -259,6 +264,11 @@
 				"types": "./dist/foundation/list/index.d.ts",
 				"svelte": "./dist/foundation/list/index.js",
 				"default": "./dist/foundation/list/index.js"
+			},
+			"./foundation/number": {
+				"types": "./dist/foundation/number/index.d.ts",
+				"svelte": "./dist/foundation/number/index.js",
+				"default": "./dist/foundation/number/index.js"
 			},
 			"./foundation/popup": {
 				"types": "./dist/foundation/popup/index.d.ts",
