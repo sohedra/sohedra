@@ -1,0 +1,48 @@
+import type { Attachment } from "svelte/attachments";
+
+import { isShadowRoot, ownerDocument } from "../kernel/index.js";
+
+/** The class that hides an element's native scrollbar while it scrolls by other means. */
+export const DISABLE_SCROLLBAR_CLASS_NAME = "sohedra-disable-scrollbar";
+
+// The marker on the one style element per document or shadow root.
+const DISABLE_SCROLLBAR_ATTRIBUTE = "data-sohedra-disable-scrollbar";
+
+const DISABLE_SCROLLBAR_CSS = `.${DISABLE_SCROLLBAR_CLASS_NAME}{scrollbar-width:none}.${DISABLE_SCROLLBAR_CLASS_NAME}::-webkit-scrollbar{display:none}`;
+
+// The style placed in each container, with how many elements use it.
+const placed = new WeakMap<Node, { style: Element; count: number }>();
+
+/**
+ * Puts the style that hides a list's native scrollbar where the element is (its shadow root, or
+ * its document's head), once per place. It leaves with the last element using it.
+ */
+export function attachDisableScrollbarStyle(): Attachment<Element> {
+	return (node) => {
+		const doc = ownerDocument(node);
+		const root = node.getRootNode();
+		const container = isShadowRoot(root) ? root : doc.head;
+		let entry = placed.get(container);
+		if (!entry) {
+			// A style the server rendered into the head is adopted rather than doubled.
+			let style = container.querySelector(`style[${DISABLE_SCROLLBAR_ATTRIBUTE}]`);
+			if (!style) {
+				style = doc.createElement("style");
+				style.setAttribute(DISABLE_SCROLLBAR_ATTRIBUTE, "");
+				style.textContent = DISABLE_SCROLLBAR_CSS;
+				container.appendChild(style);
+			}
+			entry = { style, count: 0 };
+			placed.set(container, entry);
+		}
+		const current = entry;
+		current.count += 1;
+		return () => {
+			current.count -= 1;
+			if (current.count === 0) {
+				current.style.remove();
+				placed.delete(container);
+			}
+		};
+	};
+}

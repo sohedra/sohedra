@@ -17,7 +17,10 @@ export {
 	NULL_FORM,
 	NULL_LABELABLE,
 } from "./form-context.js";
+export { attachFieldInput } from "./form-field-input.js";
+export { attachFocusTarget } from "./form-focus-target.js";
 export { onFormReset } from "./form-reset.js";
+export { fieldValidationProps } from "./form-validation-props.js";
 export {
 	type FieldValueControl,
 	type FieldValueControlView,

@@ -109,8 +109,8 @@ export function usePopupElement(
 						restoreFocus: behavior.restoreFocus,
 						openInteractionType: store.openMethod,
 					}),
-					// The store is the Tab bridge to the trigger: it keeps the trigger's guards.
-					{ portal, bridge: store },
+					// The store is the Tab bridge to a trigger that renders guards: it keeps them.
+					{ portal, bridge: behavior.trigger?.focusGuards ? store : undefined },
 				);
 
 	const own = attachmentProps(

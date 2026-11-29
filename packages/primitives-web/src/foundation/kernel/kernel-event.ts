@@ -1,5 +1,6 @@
 import type {
 	InteractionEventType,
+	KeyInput,
 	PointerType,
 	SohedraEvent,
 } from "@sohedra/primitives-core/foundation/kernel";
@@ -102,4 +103,16 @@ export function makeEventPreventable<E extends Event>(event: E): SohedraEvent<E>
 		preventable.sohedraHandlerPrevented = true;
 	};
 	return preventable;
+}
+
+/** A key as core reads it. Chrome fires a second key while an input method composes (`which` 229). */
+export function getKeyInput(event: KeyboardEvent): KeyInput {
+	return {
+		key: event.key,
+		shiftKey: event.shiftKey,
+		ctrlKey: event.ctrlKey,
+		metaKey: event.metaKey,
+		altKey: event.altKey,
+		composing: event.which === 229,
+	};
 }

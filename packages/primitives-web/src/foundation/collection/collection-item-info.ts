@@ -1,0 +1,17 @@
+import type { ItemInfo } from "@sohedra/primitives-core/foundation/collection";
+
+import { isElementVisible } from "../kernel/index.js";
+
+/**
+ * What the web knows about an item: hidden (not rendered visibly), disabled (the `disabled`
+ * attribute or `aria-disabled="true"`), natively disabled (`:disabled`), and its label (the given
+ * one, else its text content).
+ */
+export function readItemInfo(element: Element, label: string | undefined): ItemInfo {
+	return {
+		hidden: !isElementVisible(element),
+		disabled: element.hasAttribute("disabled") || element.getAttribute("aria-disabled") === "true",
+		nativelyDisabled: element.matches(":disabled"),
+		label: label ?? element.textContent ?? undefined,
+	};
+}

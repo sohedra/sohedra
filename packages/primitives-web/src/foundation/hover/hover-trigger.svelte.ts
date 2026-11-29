@@ -125,8 +125,13 @@ function trackSafePolygon(
 			}),
 		});
 	};
+	const shared = popup.hover;
+	// A popup hover never opens tracks no pointer.
+	if (shared === null) {
+		return;
+	}
 	let off = () => {};
-	popup.hover.setCloseTracker({
+	shared.setCloseTracker({
 		handler,
 		stop() {
 			off();

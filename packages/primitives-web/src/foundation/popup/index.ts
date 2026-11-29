@@ -13,4 +13,5 @@ export { usePopupElement } from "./popup-element.svelte.js";
 export { PopupLayoutContext, PopupLayoutStore } from "./popup-layout.svelte.js";
 export { usePopupRoot, usePopupRootDeps } from "./popup-root.js";
 export { usePopupUnmount } from "./popup-unmount.svelte.js";
+export { isMouseWithinBounds } from "./popup-pointer-bounds.js";
 export { usePopupTrigger } from "./popup-trigger.svelte.js";

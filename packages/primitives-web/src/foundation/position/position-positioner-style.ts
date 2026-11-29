@@ -106,3 +106,31 @@ export function internalBackdropStyle(cutout: Element | null): string {
 	const rect = cutout.getBoundingClientRect();
 	return `${base}; clip-path: polygon(0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,${rect.left}px ${rect.top}px,${rect.left}px ${rect.bottom}px,${rect.right}px ${rect.bottom}px,${rect.right}px ${rect.top}px,${rect.left}px ${rect.top}px)`;
 }
+
+/**
+ * The Positioner's style while its popup places it itself (a select's item aligned with its
+ * trigger): fixed, keeping the measured CSS variables, and no pointer input while `inert`.
+ */
+export function selfPlacedPositionerStyle(position: MeasuredPosition, inert: boolean): string {
+	const declarations = ["position: fixed"];
+	const variables: [string, number | undefined][] = [
+		[PositionerCssVariables.availableWidth, position.availableWidth],
+		[PositionerCssVariables.availableHeight, position.availableHeight],
+		[PositionerCssVariables.anchorWidth, position.anchorWidth],
+		[PositionerCssVariables.anchorHeight, position.anchorHeight],
+	];
+	for (const [name, value] of variables) {
+		if (value !== undefined) {
+			declarations.push(`${name}: ${value}px`);
+		}
+	}
+	if (position.transformOrigin) {
+		declarations.push(
+			`${PositionerCssVariables.transformOrigin}: ${formatTransformOrigin(position.transformOrigin)}`,
+		);
+	}
+	if (inert) {
+		declarations.push("pointer-events: none");
+	}
+	return declarations.join("; ");
+}

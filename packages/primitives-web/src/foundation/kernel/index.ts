@@ -23,6 +23,7 @@ export {
 export {
 	fallbackEvent,
 	getInteractionEventType,
+	getKeyInput,
 	getPointerType,
 	isMouseEvent,
 	isPointerEvent,
@@ -76,6 +77,7 @@ export {
 	isOutsideEvent,
 	isTabbable,
 	isTypeableCombobox,
+	isTypeableElement,
 	tabbable,
 	TYPEABLE_SELECTOR,
 } from "./kernel-tabbable.js";

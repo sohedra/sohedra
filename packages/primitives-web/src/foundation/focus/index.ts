@@ -9,5 +9,6 @@ export {
 	PORTAL_ATTRIBUTE,
 } from "./focus-markers.js";
 export { useOpenMethod } from "./focus-open-method.js";
+export { getPopupFocusElement } from "./focus-tabbability.js";
 export { useTriggerFocusGuards } from "./focus-trigger-guards.js";
 export type { FocusTarget } from "./focus-types.js";

@@ -2,6 +2,8 @@
 export { default as AnchoredArrow } from "./position-anchored-arrow.svelte";
 export { default as AnchoredPositioner } from "./position-anchored-positioner.svelte";
 export { useAnchoredScrollLock } from "./position-anchored-scroll-lock.svelte.js";
+export { selfPlacedPositionerStyle } from "./position-positioner-style.js";
+export { usePositioner } from "./position-positioner.svelte.js";
 export { default as AnchoredViewport } from "./position-anchored-viewport.svelte";
 export {
 	PopupSizeCssVariables,
