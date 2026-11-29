@@ -28,7 +28,8 @@ describe("Select.Item", () => {
 		await render(SelectDemo);
 		await userEvent.click(page.getByRole("combobox"));
 		const apple = page.getByRole("option", { name: "Apple" });
-		await userEvent.hover(apple);
+		// A move over the item with a movement: Playwright's WebKit reports none for its own moves.
+		dispatch(apple, "mousemove", { movementX: 4, movementY: 2 });
 		await expect.element(apple).toHaveAttribute("data-highlighted");
 
 		// The leave toward another item's text, before any move over it: no real pointer stops there.
