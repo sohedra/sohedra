@@ -122,6 +122,15 @@ export function getNumberLocaleDetails(
 }
 
 /**
+ * Whether the parts of dot-separated digits before the last dot are groups: one to three digits,
+ * then three each, as every locale that groups with a dot writes them.
+ */
+function isGroupedByDots(parts: readonly string[]): boolean {
+	const groups = parts.slice(0, -1);
+	return groups.every((part, index) => (index === 0 ? /^\d{1,3}$/ : /^\d{3}$/).test(part));
+}
+
+/**
  * Parses text formatted for `locales` and `options` (or typed by a user) into a number: group and
  * decimal separators, currency and unit labels, percent and permille signs, exponents, leading
  * or trailing signs, and Arabic-Indic, Persian, fullwidth and Han numerals. `null` when it
@@ -207,13 +216,17 @@ export function parseNumber(
 		}
 	}
 
-	// Mixed-locale input: only the last '.' is the decimal separator.
-	const lastDot = unformatted.lastIndexOf(".");
-	if (lastDot !== -1) {
-		unformatted = `${unformatted.slice(0, lastDot).replace(/\./g, "")}.${unformatted
-			.slice(lastDot + 1)
-			.replace(/\./g, "")}`;
+	// Mixed-locale input (`1.234.567.89` pasted into an en-US field): the last '.' is the decimal
+	// separator and the others are group separators, so they must sit where groups end. A run of
+	// dots is a typo and counts as one.
+	const dotParts = unformatted.replace(/\.{2,}/g, ".").split(".");
+	if (dotParts.length > 2 && !isGroupedByDots(dotParts)) {
+		return null;
 	}
+	unformatted =
+		dotParts.length > 1
+			? `${dotParts.slice(0, -1).join("")}.${dotParts[dotParts.length - 1]}`
+			: unformatted;
 
 	if (/^[-+]?Infinity$/i.test(input) || input.indexOf("∞") !== -1) {
 		return null;
