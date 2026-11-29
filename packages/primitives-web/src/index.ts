@@ -12,6 +12,12 @@ export {
 	type ImageLoadingStatus,
 } from "./components/avatar/index.js";
 export {
+	Button,
+	ButtonDataAttributes,
+	type ButtonProps,
+	type ButtonState,
+} from "./components/button/index.js";
+export {
 	Checkbox,
 	CheckboxIndicatorDataAttributes,
 	type CheckboxIndicatorProps,
