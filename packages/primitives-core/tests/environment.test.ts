@@ -2,7 +2,7 @@
 // and the fake platform refuses questions a test didn't script and steps its scheduler by hand.
 import { describe, expect, it } from "vitest";
 
-import { createFakePlatform } from "./kit-fake-platform.js";
+import { createFakePlatform } from "./kit/kit-fake-platform.js";
 
 // The shared setup sets this global; the web package declares its type, which this package does
 // not see.
