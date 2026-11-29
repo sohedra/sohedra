@@ -640,7 +640,8 @@ export function useFocusManager(
 							? getDefaultFocusElement()
 							: resolveTarget(resolved);
 					elementToFocus = elementToFocus || getDefaultFocusElement();
-					const hadFocusInside = contains(focusElement, activeElement(doc));
+					const focusedAtQueue = activeElement(doc);
+					const hadFocusInside = contains(focusElement, focusedAtQueue);
 					// A screen reader re-syncs focus right after a synthesized press: focus synchronously.
 					const openEvent = popup.openEvent;
 					const openedByVirtualPress =
@@ -665,8 +666,9 @@ export function useFocusManager(
 									}
 									return false;
 								}
+								// Focus already inside moves only while nothing else took it since.
 								if (hadFocusInside) {
-									return true;
+									return activeElement(doc) === focusedAtQueue;
 								}
 								const focused = activeElement(doc);
 								return !(focused !== target && contains(focusElement, focused));
