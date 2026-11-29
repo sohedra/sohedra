@@ -48,7 +48,7 @@ describe("Fieldset hydration", () => {
 	});
 
 	it("drops the legend it named on the server once hydrated without one", async () => {
-		const props = { root: { "data-testid": "fieldset" }, legend: false };
+		const props = { root: { "data-testid": "fieldset" }, legend: false as const };
 		const html = await renderOnServer(DEMO, props);
 
 		// `ssrHydration` throws if hydration logs a warning.
