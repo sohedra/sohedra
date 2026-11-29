@@ -1,5 +1,6 @@
 // The list's focus through a Select: focus follows the highlight from the moment the list opens,
-// and leaves the items alone when the value changes from elsewhere.
+// leaves the items alone when the value changes from elsewhere, and a focused trigger clears the
+// highlight.
 
 import testingUserEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -27,5 +28,18 @@ describe("useListNavigation", () => {
 			.toHaveAttribute("aria-selected", "true");
 
 		await expect.element(reference).toHaveFocus();
+	});
+
+	it("clears the highlight when the open list's trigger receives focus", async () => {
+		await render(ListSelectReference);
+		await userEvent.tab();
+		await userEvent.keyboard("{ArrowDown}");
+		const apple = page.getByRole("option", { name: "Apple" });
+		await expect.element(apple).toHaveFocus();
+
+		// A script's focus: a press on the open trigger closes the list, and Tab leaves it.
+		(page.getByRole("combobox").element() as HTMLElement).focus();
+
+		await expect.element(apple).not.toHaveAttribute("data-highlighted");
 	});
 });
