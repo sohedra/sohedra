@@ -1,6 +1,20 @@
 // The package entry: every component's store, rules, handle and types by name, one statement per
 // component. The shared building blocks are the `./foundation/<job>` entries'.
 export {
+	type CheckboxGroupChangeEventDetails,
+	type CheckboxGroupChangeEventReason,
+	CheckboxGroupParentStore,
+	type CheckboxGroupParentStoreDeps,
+	type CheckboxGroupParentView,
+	type CheckboxGroupState,
+	CheckboxGroupStore,
+	type CheckboxGroupStoreDeps,
+	type CheckboxGroupStoreProps,
+	type ParentStatus,
+	parentPress,
+	sameItems,
+} from "./components/checkbox-group/index.js";
+export {
 	type FieldControlChangeEventDetails,
 	type FieldControlChangeEventReason,
 	type FieldControlEnterSource,
