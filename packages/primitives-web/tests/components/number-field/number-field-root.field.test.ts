@@ -351,6 +351,14 @@ describe("NumberField.Root", () => {
 				.toHaveAttribute("for", screen.getByRole("textbox").element().id);
 		});
 
+		it("names Field.Label in aria-labelledby", async () => {
+			const screen = await render(NumberFieldInField, { label: true });
+
+			await expect
+				.element(screen.getByRole("textbox"))
+				.toHaveAttribute("aria-labelledby", screen.getByTestId("label").element().id);
+		});
+
 		it("is described by Field.Description after its own aria-describedby", async () => {
 			const screen = await render(NumberFieldInField, {
 				input: { "aria-describedby": "external-description" },

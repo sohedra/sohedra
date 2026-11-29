@@ -354,6 +354,11 @@ describe.each(cases)(
 				await rest(CHANGE_VALUE_TICK_DELAY);
 			}
 
+			// Fake time: a real hover lets fake time run on by up to the 60 ms between steps, so the
+			// pointer's leaving and coming back, timed between two steps, are dispatched.
+			const leave = (button: Locator) => dispatch(button, "mouseleave");
+			const enter = (button: Locator) => dispatch(button, "mouseenter");
+
 			/** Presses the button with the real mouse and holds it. */
 			async function press(button: Locator) {
 				await userEvent.hover(button);
@@ -471,7 +476,7 @@ describe.each(cases)(
 				await holdForThreeTicks();
 				expect(input.element()).toHaveValue(steps[4]);
 
-				await userEvent.hover(input);
+				leave(button);
 				await rest(CHANGE_VALUE_TICK_DELAY);
 
 				expect(input.element()).toHaveValue(steps[4]);
@@ -486,11 +491,11 @@ describe.each(cases)(
 				await holdForThreeTicks();
 				expect(input.element()).toHaveValue(steps[4]);
 
-				await userEvent.hover(input);
+				leave(button);
 				await rest(CHANGE_VALUE_TICK_DELAY);
 				expect(input.element()).toHaveValue(steps[4]);
 
-				await userEvent.hover(button);
+				enter(button);
 				await rest(CHANGE_VALUE_TICK_DELAY);
 
 				expect(input.element()).toHaveValue(steps[5]);
@@ -509,11 +514,11 @@ describe.each(cases)(
 				await rest(CHANGE_VALUE_TICK_DELAY);
 				expect(input.element()).toHaveValue(steps[4]);
 
-				await userEvent.hover(input);
+				leave(button);
 				await rest(CHANGE_VALUE_TICK_DELAY);
 				expect(input.element()).toHaveValue(steps[4]);
 
-				await userEvent.hover(button);
+				enter(button);
 				await rest(CHANGE_VALUE_TICK_DELAY);
 
 				expect(input.element()).toHaveValue(steps[4]);

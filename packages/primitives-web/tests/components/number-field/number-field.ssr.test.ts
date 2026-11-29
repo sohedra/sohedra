@@ -24,6 +24,13 @@ describe("NumberField server render", () => {
 		expect(body).toMatch(/<input[^>]*\binputmode="numeric"/);
 	});
 
+	it("names the field's label in the input's aria-labelledby", () => {
+		const { body } = render(NumberFieldPage, { props: PRICE });
+		const labelId = /<label[^>]*\bid="([^"]+)"/.exec(body)?.[1];
+		expect(labelId).toBeTruthy();
+		expect(body).toMatch(new RegExp(`<input[^>]*\\baria-labelledby="${labelId}"`));
+	});
+
 	it("renders the number in the hidden input, under the field's name", () => {
 		const { body } = render(NumberFieldPage, { props: PRICE });
 		expect(body).toMatch(/<input[^>]*\btype="number"[^>]*>/);
