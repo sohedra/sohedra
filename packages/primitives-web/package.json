@@ -40,6 +40,11 @@
 			"svelte": "./src/components/accordion/index.ts",
 			"default": "./src/components/accordion/index.ts"
 		},
+		"./alert-dialog": {
+			"types": "./src/components/alert-dialog/index.ts",
+			"svelte": "./src/components/alert-dialog/index.ts",
+			"default": "./src/components/alert-dialog/index.ts"
+		},
 		"./avatar": {
 			"types": "./src/components/avatar/index.ts",
 			"svelte": "./src/components/avatar/index.ts",
@@ -182,6 +187,11 @@
 				"types": "./dist/components/accordion/index.d.ts",
 				"svelte": "./dist/components/accordion/index.js",
 				"default": "./dist/components/accordion/index.js"
+			},
+			"./alert-dialog": {
+				"types": "./dist/components/alert-dialog/index.d.ts",
+				"svelte": "./dist/components/alert-dialog/index.js",
+				"default": "./dist/components/alert-dialog/index.js"
 			},
 			"./avatar": {
 				"types": "./dist/components/avatar/index.d.ts",
