@@ -1,6 +1,26 @@
 // The package entry: every component's store, rules, handle and types by name, one statement per
 // component. The shared building blocks are the `./foundation/<job>` entries'.
 export {
+	ACCORDION_PANEL_KEEP_MOUNTED_WARNING,
+	type AccordionHeaderState,
+	type AccordionItemChangeEventDetails,
+	type AccordionItemChangeEventReason,
+	type AccordionItemIds,
+	type AccordionItemState,
+	AccordionItemStore,
+	type AccordionItemStoreDeps,
+	type AccordionItemStoreProps,
+	type AccordionPanelState,
+	type AccordionRootChangeEventDetails,
+	type AccordionRootChangeEventReason,
+	type AccordionRootState,
+	AccordionStore,
+	type AccordionStoreDeps,
+	type AccordionStoreProps,
+	type AccordionTriggerState,
+	type AccordionValue,
+} from "./components/accordion/index.js";
+export {
 	type AvatarFallbackState,
 	AvatarFallbackStore,
 	type AvatarFallbackStoreDeps,
