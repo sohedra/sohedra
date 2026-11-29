@@ -112,9 +112,10 @@ most containers are this.
   Error claims a message slot, the first of each the labelable's reserved one. The owner builds its
   slot with `new ClaimedValue({ reserved, expected })` and connects it: `expected` says whether it
   names the part before one renders (one rendered inside the named element: `() => true`).
-- **Value control members:** Field.Control (and Input on it) now; NumberField, OTPField and
-  Slider.Thumb as they move in. The list hidden input keeps its own wiring: the trigger, not the
-  input, is the field's focus target and holds the label link.
+- **Value control members:** Field.Control (and Input on it) now; OTPField and Slider.Thumb as they
+  move in. The list hidden input and NumberField keep their own wiring on the form job's pieces: the
+  trigger or the visible input is the field's focus target and holds the label link, while a hidden
+  input holds the native validity and the form reset.
 
 ## Not a family
 
