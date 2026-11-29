@@ -1,6 +1,6 @@
-// The roving tab stop's step as facts in and an outcome out: the arrows along both axes, wrapping at
-// the ends, Left and Right in right-to-left text, the disabled and hidden items skipped, the
-// modifiers that stop it, and a text field keeping its caret's keys.
+// The roving tab stop's step as facts in and an outcome out: the arrows along both axes or one,
+// wrapping at the ends or not, Home and End, Left and Right in right-to-left text, the disabled,
+// hidden and skipped items, the modifiers that stop it, and a text field keeping its caret's keys.
 import { describe, expect, it } from "vitest";
 
 import type { ItemInfo, NavigableList } from "../../../src/foundation/collection/index.js";
@@ -157,6 +157,42 @@ describe("getRovingStep", () => {
 		it("keeps every key while the caret is inside the text", () => {
 			expect(getRovingStep(key("ArrowRight"), 1, items, RTL, field(2, "ltr"))).toBeNull();
 			expect(getRovingStep(key("ArrowLeft"), 1, items, RTL, field(2, "ltr"))).toBeNull();
+		});
+	});
+
+	describe("options", () => {
+		it("moves along one axis only with an orientation, leaving the other axis's keys alone", () => {
+			const items = list(3);
+			const horizontal = { ...LTR, orientation: "horizontal" as const };
+			const vertical = { ...LTR, orientation: "vertical" as const };
+			expect(getRovingStep(key("ArrowRight"), 0, items, horizontal, NO_FIELD)).toBe(1);
+			expect(getRovingStep(key("ArrowDown"), 0, items, horizontal, NO_FIELD)).toBeNull();
+			expect(getRovingStep(key("ArrowDown"), 0, items, vertical, NO_FIELD)).toBe(1);
+			expect(getRovingStep(key("ArrowRight"), 0, items, vertical, NO_FIELD)).toBeNull();
+		});
+
+		it("stays at the ends without loopFocus", () => {
+			const items = list(3);
+			const options = { ...LTR, loopFocus: false };
+			expect(getRovingStep(key("ArrowRight"), 2, items, options, NO_FIELD)).toBeNull();
+			expect(getRovingStep(key("ArrowLeft"), 0, items, options, NO_FIELD)).toBeNull();
+			expect(getRovingStep(key("ArrowRight"), 1, items, options, NO_FIELD)).toBe(2);
+		});
+
+		it("goes Home and End only when allowed, to the first and last enabled items", () => {
+			const items = list(5, { disabled: [0, 4] });
+			expect(getRovingStep(key("Home"), 2, items, LTR, NO_FIELD)).toBeNull();
+			const options = { ...LTR, homeAndEnd: true };
+			expect(getRovingStep(key("Home"), 2, items, options, NO_FIELD)).toBe(1);
+			expect(getRovingStep(key("End"), 2, items, options, NO_FIELD)).toBe(3);
+		});
+
+		it("skips the indices the component gives, and keeps aria-disabled items reachable then", () => {
+			const items = list(4, { disabled: [1] });
+			const options = { ...LTR, disabledIndices: [2] };
+			expect(getRovingStep(key("ArrowRight"), 0, items, LTR, NO_FIELD)).toBe(2);
+			expect(getRovingStep(key("ArrowRight"), 0, items, options, NO_FIELD)).toBe(1);
+			expect(getRovingStep(key("ArrowRight"), 1, items, options, NO_FIELD)).toBe(3);
 		});
 	});
 });
