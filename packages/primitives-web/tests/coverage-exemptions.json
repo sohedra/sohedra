@@ -1,4 +1,7 @@
 {
+	"csp-provider": {
+		"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in csp-provider.bindings."
+	},
 	"direction-provider": {
 		"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in direction-provider.direction and the direction-aware parts' tests."
 	},
