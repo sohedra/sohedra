@@ -175,6 +175,8 @@ describe("Tooltip.Trigger", () => {
 
 		await userEvent.hover(trigger, { force: true });
 
-		await expect.element(page.getByTestId("popup")).toBeInTheDocument();
+		await vi.waitFor(() => {
+			expect(page.getByTestId("popup").query()).not.toBe(null);
+		});
 	});
 });
