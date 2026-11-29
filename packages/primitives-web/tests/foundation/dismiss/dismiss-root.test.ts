@@ -412,6 +412,9 @@ describe("dismiss", () => {
 			const thirdParty = document.createElement("div");
 			thirdParty.setAttribute("data-testid", "third-party");
 			thirdParty.textContent = "third party";
+			// In the far corner and on top, so the popup never covers it, whatever the fonts' metrics.
+			thirdParty.style.cssText =
+				"position: fixed; right: 0; bottom: 0; width: 120px; height: 40px; z-index: 2147483647";
 			document.body.append(thirdParty);
 			await userEvent.click(thirdParty);
 			await expect.element(popup).toBeInTheDocument();
