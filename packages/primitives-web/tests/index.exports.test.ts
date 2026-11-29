@@ -8,6 +8,11 @@ describe("the package entry", () => {
 	// The entry holds the components the package has so far; the list grows with each one.
 	it("exports the component namespaces and the public utilities at runtime", () => {
 		expect(Object.keys(library).sort()).toEqual([
+			"Checkbox",
+			"CheckboxGroup",
+			"CheckboxGroupDataAttributes",
+			"CheckboxIndicatorDataAttributes",
+			"CheckboxRootDataAttributes",
 			"Field",
 			"FieldControlDataAttributes",
 			"FieldDescriptionDataAttributes",
@@ -30,6 +35,11 @@ describe("the package entry", () => {
 			"PopoverTriggerDataAttributes",
 			"PopoverViewportCssVariables",
 			"PopoverViewportDataAttributes",
+			"Radio",
+			"RadioGroup",
+			"RadioGroupDataAttributes",
+			"RadioIndicatorDataAttributes",
+			"RadioRootDataAttributes",
 			"Select",
 			"SelectArrowDataAttributes",
 			"SelectBackdropDataAttributes",
