@@ -404,6 +404,21 @@ describe("dismiss", () => {
 		});
 	});
 
+	describe("a press on an element added to the page while open", () => {
+		it("is ignored, as a third party's element", async () => {
+			const { popup } = await setup();
+			await expect.element(popup).toBeInTheDocument();
+
+			const thirdParty = document.createElement("div");
+			thirdParty.setAttribute("data-testid", "third-party");
+			thirdParty.textContent = "third party";
+			document.body.append(thirdParty);
+			await userEvent.click(thirdParty);
+			await expect.element(popup).toBeInTheDocument();
+			thirdParty.remove();
+		});
+	});
+
 	// Escape while text is composed closes the composition, not the popup. The composition events
 	// are an input method's, which no real key press here produces, so they are synthetic; the
 	// Escape key is a real one wherever the case allows it. `input` is the field in the popup.
@@ -460,6 +475,23 @@ describe("dismiss", () => {
 			// The field is rewritten and the browser drops the composition: no `compositionend`.
 			await userEvent.keyboard("{Escape}");
 
+			await expect.element(popup).not.toBeInTheDocument();
+		});
+
+		it("dismisses with Escape after closing during a composition", async () => {
+			const { screen, popup } = await setup();
+
+			// The dismissal stays mounted while closed, so a composition that ends after the close
+			// doesn't keep blocking Escape once it reopens.
+			dispatch(screen.getByTestId("input"), "compositionstart");
+			await screen.rerender({ open: false });
+			await expect.element(popup).not.toBeInTheDocument();
+			dispatch(document.body, "compositionend");
+
+			await screen.rerender({ open: true });
+			await expect.element(popup).toBeInTheDocument();
+
+			await userEvent.keyboard("{Escape}");
 			await expect.element(popup).not.toBeInTheDocument();
 		});
 
