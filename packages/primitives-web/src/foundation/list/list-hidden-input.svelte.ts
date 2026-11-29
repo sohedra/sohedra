@@ -96,7 +96,7 @@ export function useListHiddenInput(
 
 	// A text set from outside comes as `input` and `change`; one equal to the value is no change,
 	// and a refused or canceled one is set back.
-	const ontext: FormEventHandler<HTMLInputElement> = (event) => {
+	const onTextSet: FormEventHandler<HTMLInputElement> = (event) => {
 		const input = event.currentTarget;
 		if (input.value === selection.serializedValue) {
 			return;
@@ -157,8 +157,8 @@ export function useListHiddenInput(
 			return {
 				...validation({}),
 				onfocus,
-				oninput: ontext,
-				onchange: ontext,
+				oninput: onTextSet,
+				onchange: onTextSet,
 				id: store.hiddenInputId,
 				form: options().form,
 				name: multiple ? undefined : name,
