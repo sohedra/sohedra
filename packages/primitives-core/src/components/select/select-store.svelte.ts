@@ -110,9 +110,8 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 	readonly labelable: LabelableView;
 
 	/**
-	 * What Select adds to the open pipeline: closing a closed select only reports the request, an
-	 * item press closes past the popup's interactions, and a close by focus out or an outside press
-	 * blurs the field.
+	 * What Select adds to the open pipeline: closing a closed select only reports the request, and
+	 * a close by focus out or an outside press blurs the field.
 	 */
 	protected readonly hooks: PopupHooks<Details<T>, OpenChangeSource, this> = {
 		close: ({ details }) => {
@@ -128,9 +127,6 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 				this.triggerBlurred();
 			}
 		},
-		// An item press closes the select past the popup's interactions: the focus manager records
-		// no close type for it.
-		announces: ({ details }) => details.reason !== REASONS.itemPress,
 		unmounted: () => {
 			this.#activeIndex = null;
 			this.#scrollUpVisible = false;

@@ -111,12 +111,6 @@ export interface PopupHooks<
 	 * only when the kind's behaviour row says `lostTrigger: "close"`.
 	 */
 	lostTrigger?(): boolean;
-	/**
-	 * Whether the popup's interactions hear of an accepted change through the open-change event
-	 * ({@link PopupStore.announce}). They do when this is absent; a kind returns `false` for a
-	 * change it makes past them.
-	 */
-	announces?(request: PopupRequest<Details, Source>): boolean;
 }
 
 /** What a popup store is given once, from around its Root. */
@@ -622,9 +616,7 @@ export abstract class PopupStore<
 			callUser(this.#props().onOpenChange, value, eventDetails);
 			if (!eventDetails.isCanceled) {
 				accepted = true;
-				if (this.hooks.announces?.(request) !== false) {
-					this.announce(value, eventDetails, source);
-				}
+				this.announce(value, eventDetails, source);
 			}
 		};
 		this.#open.set(next, details, notify);

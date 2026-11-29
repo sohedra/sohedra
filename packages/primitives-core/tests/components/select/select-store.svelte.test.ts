@@ -258,7 +258,7 @@ describe("SelectStore", () => {
 	});
 
 	describe("pressItem", () => {
-		it("selects the item and closes, past the popup's interactions", () => {
+		it("selects the item and closes, telling the popup's interactions of the close", () => {
 			const { store, onValueChange, onOpenChange } = setup();
 			const announced = vi.fn();
 			store.events.on("openchange", announced);
@@ -275,7 +275,9 @@ describe("SelectStore", () => {
 				false,
 				expect.objectContaining({ reason: REASONS.itemPress }),
 			);
-			expect(announced).not.toHaveBeenCalled();
+			expect(announced).toHaveBeenCalledExactlyOnceWith(
+				expect.objectContaining({ open: false, reason: REASONS.itemPress }),
+			);
 		});
 
 		it("toggles the item in a multiple select and stays open", () => {

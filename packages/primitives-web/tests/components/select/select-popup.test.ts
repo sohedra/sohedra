@@ -223,9 +223,7 @@ describe("Select.Popup", () => {
 			await openAndCloseWithPointer();
 			await expect.poll(() => isInaccessible(page.getByText("Close").element())).toBe(true);
 			await expect.element(trigger()).toHaveFocus();
-			// An item's press closes the select through its own `setOpen`, which skips the
-			// open-change event that records the way it closed.
-			expect(finalFocusSpy).toHaveBeenNthCalledWith(1, "");
+			expect(finalFocusSpy).toHaveBeenNthCalledWith(1, "mouse");
 
 			await userEvent.click(trigger());
 			await expect.element(option("Close")).toBeVisible();
@@ -234,6 +232,19 @@ describe("Select.Popup", () => {
 			await expect.element(outside()).toHaveFocus();
 			expect(finalFocusSpy).toHaveBeenNthCalledWith(2, "keyboard");
 			expect(finalFocusSpy).toHaveBeenCalledTimes(2);
+		});
+
+		it("passes a function a keyboard close when Enter picks an item", async () => {
+			const finalFocus = vi.fn(() => true);
+			await render(SelectDemo, { items: CLOSE, popupProps: { finalFocus } });
+			await focus(trigger());
+
+			await userEvent.keyboard("{ArrowDown}");
+			await expect.element(option("Close")).toHaveFocus();
+			await userEvent.keyboard("{Enter}");
+
+			await expect.element(trigger()).toHaveAttribute("aria-expanded", "false");
+			expect(finalFocus).toHaveBeenLastCalledWith("keyboard");
 		});
 	});
 });
