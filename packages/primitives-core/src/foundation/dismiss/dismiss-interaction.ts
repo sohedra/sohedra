@@ -1,6 +1,6 @@
-// One popup's dismissal by Escape or a press outside it: the press being followed, its timers and
-// the calls a platform makes with what happened. The platform finds where a press landed; what
-// the press means is decided here, with the functions of `dismiss-rules.ts`.
+// One popup's dismissal by Escape, a press on a trigger or a press outside it: the press being
+// followed, its timers and the calls a platform makes with what happened. The platform finds where
+// a press landed; what the press means is decided here, with the functions of `dismiss-rules.ts`.
 
 import {
 	type ChangeEventDetails,
@@ -29,10 +29,11 @@ import {
 
 type EscapeReason = typeof REASONS.escapeKey;
 type OutsidePressReason = typeof REASONS.outsidePress;
+type TriggerPressReason = typeof REASONS.triggerPress;
 
 /** The change details a dismissal closes with. */
 export type DismissChangeDetails<T extends PlatformTypes> = ChangeEventDetails<
-	EscapeReason | OutsidePressReason,
+	EscapeReason | OutsidePressReason | TriggerPressReason,
 	{},
 	T
 >;
@@ -49,6 +50,11 @@ export interface DismissInteractionProps {
 	 * @default 'sloppy'
 	 */
 	readonly outsidePressEvent?: OutsidePressEvent | undefined;
+	/**
+	 * Whether a press on a trigger closes the popup.
+	 * @default false
+	 */
+	readonly closesOnTriggerPress?: boolean | undefined;
 }
 
 /** An Escape that closed the popup: what the platform does with its event. */
@@ -225,6 +231,15 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 		this.#compositionTimeout.start(settleMs, () => {
 			this.#composing = false;
 		});
+	};
+
+	// A press on a trigger
+
+	/** A trigger was pressed: closes the popup when its kind closes on that. */
+	triggerPress = (event: PlatformEvent<T, TriggerPressReason>): void => {
+		if (this.#props().closesOnTriggerPress) {
+			this.#close(createChangeEventDetails<TriggerPressReason, {}, T>(REASONS.triggerPress, event));
+		}
 	};
 
 	// Presses inside the popup

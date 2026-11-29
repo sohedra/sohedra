@@ -2,9 +2,17 @@
 
 import { untrack } from "svelte";
 
-import { type Bound, CommittedValue, type PlatformTypes } from "../kernel/index.js";
+import { type Bound, CommittedValue, type PlatformTypes, type Scheduler } from "../kernel/index.js";
 import type { PopupTriggerMap } from "./popup-trigger-map.js";
 import type { InstantType } from "./popup-types.js";
+
+/** How a popup closes when its active trigger unmounts while open. */
+export interface LostTriggerClose {
+	/** The popup's clock: the close waits for the current work. */
+	readonly scheduler: Scheduler;
+	/** Closes the popup; returns whether the close went through. */
+	readonly close: () => boolean;
+}
 
 /** What the active-trigger bookkeeping reads: its popup's open state and the Root's props. */
 export interface ActiveTriggerStoreProps {
@@ -222,16 +230,30 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		this.#lastAnchor.commit(null);
 	};
 
+	// Waits for the current work, so a replacement trigger with the same id can register first. A
+	// canceled close keeps the trigger: the open popup isn't claimed by another one.
+	#closeLost(id: string, lost: LostTriggerClose): void {
+		lost.scheduler.microtask(() => {
+			if (this.#props().open && this.id === id && !this.#triggers.getById(id) && lost.close()) {
+				this.set(null, null);
+			}
+		});
+	}
+
 	// 5. Lifetime
 	/**
 	 * Lifetime work: the commit of the last trigger element, and the reconciliation of the active
 	 * trigger with the registered ones, in an effect because registrations happen in attachments and
-	 * the open state and `triggerId` may be controlled. Each run while closed clears the no-trigger flag.
+	 * the open state and `triggerId` may be controlled. With `lost`, an active trigger that was
+	 * registered and went away while open closes the popup.
 	 */
-	connect(): void {
+	connect(lost?: LostTriggerClose): void {
 		// The last trigger element seen while mounted: the anchor, which reads the element first, so
 		// when this commit runs doesn't change the answer.
 		this.#lastAnchor.follow(() => this.#anchor);
+		// The active id once its trigger was seen registered: a later miss is an unmount, not a
+		// trigger that hasn't registered yet.
+		let resolvedId: string | null = null;
 		// Keeps the active trigger in step with the registered ones while the popup is open.
 		$effect(() => {
 			const open = this.#props().open;
@@ -240,12 +262,14 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 			const triggerCount = this.#triggers.size;
 			untrack(() => {
 				if (!open) {
+					resolvedId = null;
 					this.#openedWithoutTrigger = false;
 					return;
 				}
 				if (activeId) {
 					const registered = this.#triggers.getById(activeId);
 					if (registered) {
+						resolvedId = activeId;
 						if (registered !== activeElement) {
 							this.#element = registered;
 						}
@@ -254,13 +278,22 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 					// The active element may be registered under another id (its own element id).
 					const id = this.idOf(activeElement ?? undefined);
 					if (id) {
+						resolvedId = id;
 						this.#id = id;
+					} else if (resolvedId === activeId) {
+						if (lost) {
+							this.#closeLost(activeId, lost);
+						}
+					} else {
+						resolvedId = null;
 					}
 					return;
 				}
+				resolvedId = null;
 				if (!this.#openedWithoutTrigger && triggerCount === 1) {
 					const first = this.#triggers.entries().next();
 					if (!first.done) {
+						resolvedId = first.value[0];
 						this.set(...first.value);
 					}
 				}

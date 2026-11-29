@@ -8,7 +8,12 @@ export {
 	HANDLE_STORE,
 	PopupHandle,
 } from "./popup-handle.svelte.js";
-export { isNestedInPopup, movesToOtherTrigger, pressOpenState } from "./popup-rules.js";
+export {
+	hoverOpenInstantType,
+	isNestedInPopup,
+	movesToOtherTrigger,
+	pressOpenState,
+} from "./popup-rules.js";
 export {
 	type PopupHooks,
 	type PopupRequest,

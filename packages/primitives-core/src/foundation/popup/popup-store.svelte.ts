@@ -107,6 +107,11 @@ export interface PopupHooks<
 	/** The popup unmounted: the opening is over, so the kind forgets what it kept of it. */
 	unmounted?(popup: Popup): void;
 	/**
+	 * Closes the popup because its active trigger unmounted, and returns whether it closed. Asked
+	 * only when the kind's behaviour row says `lostTrigger: "close"`.
+	 */
+	lostTrigger?(): boolean;
+	/**
 	 * Whether the popup's interactions hear of an accepted change through the open-change event
 	 * ({@link PopupStore.announce}). They do when this is absent; a kind returns `false` for a
 	 * change it makes past them.
@@ -423,6 +428,11 @@ export abstract class PopupStore<
 		this.#payload = data.payload;
 	}
 
+	/** Forgets the payload: a kind whose popup opens without a trigger has none then. */
+	protected clearPayload(): void {
+		this.#payload = undefined;
+	}
+
 	/**
 	 * Registers a trigger element under `id`: refreshes the active trigger's element and data, or
 	 * claims an open popup that has no active trigger.
@@ -686,8 +696,12 @@ export abstract class PopupStore<
 			}
 		});
 
-		// The active trigger follows registrations.
-		this.activeTrigger.connect();
+		// The active trigger follows registrations; a kind whose row says so closes when it unmounts.
+		this.activeTrigger.connect(
+			this.behavior.lostTrigger === "close"
+				? { scheduler: this.platform.scheduler, close: () => this.hooks.lostTrigger?.() ?? false }
+				: undefined,
+		);
 
 		// The dismissal's bookkeeping around the platform's listeners. A same-flush close and reopen
 		// never renders closed; only the open-change event sees it.

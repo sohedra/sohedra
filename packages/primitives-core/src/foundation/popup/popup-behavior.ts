@@ -44,8 +44,17 @@ export interface PopupBehavior {
 				readonly recordsOpenMethod?: true | undefined;
 				/** Whether the trigger renders the focus guards that carry Tab into a portalled popup. */
 				readonly focusGuards?: true | undefined;
+				/** Whether keyboard focus on the trigger opens the popup. */
+				readonly opensOnFocus?: true | undefined;
+				/** Whether a press on the trigger may close the popup; its store's dismissal says when. */
+				readonly closesOnPress?: true | undefined;
 		  }
 		| undefined;
+	/**
+	 * What an open popup does when its active trigger unmounts: closes (the store's `lostTrigger`
+	 * hook says with which details). Absent, the popup keeps the trigger's place.
+	 */
+	readonly lostTrigger?: "close" | undefined;
 }
 
 /** The rows, one per kind of popup. */
@@ -56,6 +65,20 @@ export const POPUP_BEHAVIOR = {
 		hover: { mouseOnly: true, delay: "rest" },
 		side: "bottom",
 		trigger: { recordsOpenMethod: true, focusGuards: true },
+	},
+	tooltip: {
+		outsidePress: "sloppy",
+		hover: { mouseOnly: true, delay: "rest" },
+		side: "top",
+		trigger: { opensOnFocus: true, closesOnPress: true },
+		lostTrigger: "close",
+	},
+	previewCard: {
+		outsidePress: "sloppy",
+		hover: { mouseOnly: true, delay: "enter" },
+		side: "bottom",
+		trigger: { opensOnFocus: true },
+		lostTrigger: "close",
 	},
 	select: {
 		outsidePress: "sloppy",

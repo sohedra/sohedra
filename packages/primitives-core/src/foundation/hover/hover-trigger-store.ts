@@ -25,7 +25,7 @@ import type { HoverEvent } from "./hover-types.js";
 /**
  * Commits a hover open change, then lets the platform apply it (a synchronous flush on the web,
  * so running animations see the new state). An open passes its event type, so a later press
- * knows how the popup was opened.
+ * knows how the popup was opened, and what `source` adds to it.
  */
 export function changeOpen<T extends PlatformTypes>(
 	popup: PopupView<T>,
@@ -34,6 +34,7 @@ export function changeOpen<T extends PlatformTypes>(
 	event: HoverEvent<T>,
 	trigger?: T["element"],
 	eventType?: InteractionEventType,
+	source?: object,
 ): void {
 	popup.setOpen(
 		open,
@@ -42,13 +43,13 @@ export function changeOpen<T extends PlatformTypes>(
 			event,
 			trigger,
 		),
-		{ eventType },
+		{ ...source, eventType },
 	);
 	flush();
 }
 
 /** A trigger's hover props. Read when a pointer event arrives, so they may change freely. */
-export interface HoverTriggerStoreProps {
+export interface HoverTriggerStoreProps<T extends PlatformTypes = PlatformTypes> {
 	/** Whether hovering the trigger opens the popup. */
 	readonly enabled: boolean;
 	/** Only mouse-like pointers open on hover. */
@@ -59,6 +60,15 @@ export interface HoverTriggerStoreProps {
 	readonly delay: HoverDelay | undefined;
 	/** Whether the safe polygon keeps the popup open while the pointer travels to it. */
 	readonly safePolygon: boolean;
+	/** Asked before each hover open; `false` vetoes it (a pointer over a nested trigger). */
+	readonly shouldOpen?: (() => boolean) | undefined;
+	/**
+	 * What the platform measured for a hover open from `trigger`, passed with the open change
+	 * besides its event type (a preview card's hovered line). Absent, an open passes only that.
+	 */
+	readonly openSource?:
+		| ((event: HoverEvent<T>, trigger: T["element"]) => object | undefined)
+		| undefined;
 }
 
 /** What the platform knows about a pointer entering or moving over a trigger. */
@@ -107,7 +117,7 @@ export interface HoverTriggerStoreDeps<T extends PlatformTypes = PlatformTypes> 
 export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #popup: () => PopupView<T>;
-	readonly #props: () => HoverTriggerStoreProps;
+	readonly #props: () => HoverTriggerStoreProps<T>;
 	readonly #flush: () => void;
 
 	// 2. Owned objects
@@ -115,7 +125,7 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	#hoverCloseActive = false;
 
 	/** `props` is read when a pointer event arrives, so they may change freely. */
-	constructor(props: () => HoverTriggerStoreProps, deps: HoverTriggerStoreDeps<T>) {
+	constructor(props: () => HoverTriggerStoreProps<T>, deps: HoverTriggerStoreDeps<T>) {
 		this.#popup = deps.popup;
 		this.#props = props;
 		this.#flush = deps.flush;
@@ -145,7 +155,12 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		event: HoverEvent<T>,
 		target: Omit<HoverTriggerTarget<T>, "withinAnchor">,
 	) {
-		changeOpen(popup, this.#flush, true, event, target.trigger, target.eventType);
+		const source = this.#props().openSource?.(event, target.trigger);
+		changeOpen(popup, this.#flush, true, event, target.trigger, target.eventType, source);
+	}
+
+	#mayOpen(): boolean {
+		return this.#props().shouldOpen?.() !== false;
 	}
 
 	/** The popup's open-change event: a close cancels pending delays and the safe polygon. */
@@ -196,7 +211,9 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		if (
 			opensAtOnceOnEnter(isOpen, closingAfterHover, target.overInactiveTrigger, target.withinAnchor)
 		) {
-			this.#open(popup, event, target);
+			if (this.#mayOpen()) {
+				this.#open(popup, event, target);
+			}
 			return;
 		}
 		// With a rest-only delay, the pointer's rest on the trigger opens, not its entering.
@@ -205,11 +222,11 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		}
 		if (openDelay) {
 			shared.openChangeTimeout.start(openDelay, () => {
-				if (opens) {
+				if (opens && this.#mayOpen()) {
 					this.#open(popup, event, target);
 				}
 			});
-		} else if (opens) {
+		} else if (opens && this.#mayOpen()) {
 			this.#open(popup, event, target);
 		}
 	};
@@ -241,6 +258,11 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		if ((currentOpen && !isOverInactive) || props.restMs === 0) {
 			return;
 		}
+		// A move that may not open (over a nested tooltip trigger) doesn't arm the rest timer: a
+		// timer armed then would open later, even after the popup was opened another way.
+		if (!this.#mayOpen()) {
+			return;
+		}
 		if (!isOverInactive && shared.restTimeoutPending && !hasMovedEnough(movementX, movementY)) {
 			return;
 		}
@@ -251,7 +273,7 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 			if (isPinned(popup)) {
 				return;
 			}
-			if (!shared.blockMouseMove && (!popup.open || isOverInactive)) {
+			if (!shared.blockMouseMove && (!popup.open || isOverInactive) && this.#mayOpen()) {
 				this.#open(popup, event, target);
 			}
 		};
