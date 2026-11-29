@@ -24,11 +24,13 @@ copy its shape, names, sections and order. Paths are under `packages/`.
 | A control's store (Checkbox, Radio, Toggle)         | `primitives-core/src/components/switch/switch-store.svelte.ts`                                                   |
 | A popup's store                                     | `primitives-core/src/components/popover/popover-store.svelte.ts`, on `foundation/popup/popup-store.svelte.ts`    |
 | A part's state a shared part holds                  | `primitives-core/src/foundation/popup/popup-trigger-store.svelte.ts`, built in `popover-trigger.svelte`          |
+| An item's store, with its press decisions           | `primitives-core/src/components/select/select-item-store.svelte.ts`, on `foundation/collection`                  |
 | A component's pure decisions                        | `primitives-core/src/components/popover/popover-rules.ts`                                                        |
 | A handle for detached triggers                      | `primitives-core/src/components/popover/popover-handle.ts`, on `foundation/popup/popup-handle.svelte.ts`         |
 | A core building block a store owns                  | `primitives-core/src/foundation/kernel/kernel-controllable.svelte.ts`                                            |
 | A checked control's parts                           | `primitives-web/src/components/switch/`, on `useCheckedControl` (`foundation/form/form-checked-control.ts`)      |
 | A popup's parts                                     | `primitives-web/src/components/popover/`, on the jobs `popup`, `position`, `portal`, `dismiss`, `focus`, `hover` |
+| A list popup's parts                                | `primitives-web/src/components/select/`, on the jobs `list`, `collection`, `popup`, `position`, `portal`         |
 | A part that only reads a context and renders        | `primitives-web/src/components/switch/switch-thumb.svelte`                                                       |
 | A Title, Label or Description another element names | `primitives-web/src/components/popover/popover-title.svelte`, on `useClaimedId`                                  |
 | A control that holds a value in a Field             | `primitives-web/src/components/field/field-control.svelte`, on `useFieldValueControl`                            |

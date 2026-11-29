@@ -45,8 +45,8 @@ most containers are this.
   method, focus guards) is a fixed answer per kind of popup, read from the behavior table
   (`popup/popup-behavior.ts` in core), not a list of `use…` calls in each part. A popup's inner
   wirings take the one `PopupView`.
-- **Members:** Popover now; Tooltip, PreviewCard, Menu, Select, Combobox (and Autocomplete), Dialog
-  (and AlertDialog, Drawer) and NavigationMenu as they move in.
+- **Members:** Popover and Select now; Tooltip, PreviewCard, Menu, Combobox (and Autocomplete),
+  Dialog (and AlertDialog, Drawer) and NavigationMenu as they move in.
 - **Differs, by name:** PreviewCard joins a tree only inside another card; NavigationMenu joins only
   when nested and holds its dismissal in its List; Menu, Combobox and Dialog pass their own outside
   press test. A Positioner's default anchor, side and collision rules, its `inert` rule and its
@@ -54,15 +54,15 @@ most containers are this.
 
 ## Ids, buttons and controls
 
-| Recipe                                  | What it does                                                                                                                                                | Shape                                                                                                                                                 | Status                                      |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| A part whose id another element names   | A Title, Description, Label, GroupLabel, Legend or Error gives its id to its owner while its element is in the document                                     | `useClaimedId(owner.titleId, () => ({ id }), { defaultId })` returns `{ props }`, the claim inside                                                    | Exists: web `kernel/kernel-claim.svelte.ts` |
-| Pressable parts                         | Button semantics: keys, focus, disabled, a native or a non-native button                                                                                    | `useButton(() => ({ disabled, native, composite, focusableWhenDisabled }))` returns `{ after }`                                                       | Exists: web `button/button-semantics.ts`    |
-| Checked control                         | A control whose value is a checked state: its place in a Field, labels, hidden input and its round trip, press forwarding, focus and blur, button semantics | `useCheckedControl(store, () => ({ type, rootId, native, form, value, uncheckedValue, inputRef }))` returns `{ id, props, after, hidden, unchecked }` | Exists: web `form/form-checked-control.ts`  |
-| Indicator with an exit animation        | An indicator that animates out before it unmounts                                                                                                           | One `IndicatorStore` in core, one shared part each member renders with its own state                                                                  | Planned, with Checkbox                      |
-| A control that holds a value in a Field | Registration with the Field, the native reset, its label, its focus state, the text its element shows (typed or set from outside)                           | `useFieldValueControl(store)` returns `{ id, props, after }`                                                                                          | Exists: web `form/form-value-control.ts`    |
-| List popup                              | The hidden inputs, items and trigger of a list in a popup                                                                                                   | `useListHiddenInput(store, () => ({ form, autoComplete, inputRef }))`, `useListItem(item)`, the list trigger                                          | Planned, with Select                        |
-| Collections, composites                 | Item order, roving focus, disclosure                                                                                                                        | `useCollectionItem`, `useRovingFocusRoot`, `useRovingFocusItem`, `DisclosurePanel`, `DisclosureTrigger`                                               | Planned, with Tabs and Collapsible          |
+| Recipe                                  | What it does                                                                                                                                                | Shape                                                                                                                                                                                                                                       | Status                                                               |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| A part whose id another element names   | A Title, Description, Label, GroupLabel, Legend or Error gives its id to its owner while its element is in the document                                     | `useClaimedId(owner.titleId, () => ({ id }), { defaultId })` returns `{ props }`, the claim inside                                                                                                                                          | Exists: web `kernel/kernel-claim.svelte.ts`                          |
+| Pressable parts                         | Button semantics: keys, focus, disabled, a native or a non-native button                                                                                    | `useButton(() => ({ disabled, native, composite, focusableWhenDisabled }))` returns `{ after }`                                                                                                                                             | Exists: web `button/button-semantics.ts`                             |
+| Checked control                         | A control whose value is a checked state: its place in a Field, labels, hidden input and its round trip, press forwarding, focus and blur, button semantics | `useCheckedControl(store, () => ({ type, rootId, native, form, value, uncheckedValue, inputRef }))` returns `{ id, props, after, hidden, unchecked }`                                                                                       | Exists: web `form/form-checked-control.ts`                           |
+| Indicator with an exit animation        | An indicator that animates out before it unmounts                                                                                                           | One `IndicatorStore` in core, one shared part each member renders with its own state                                                                                                                                                        | Exists: core `indicator/`, web `indicator/indicator-presence.svelte` |
+| A control that holds a value in a Field | Registration with the Field, the native reset, its label, its focus state, the text its element shows (typed or set from outside)                           | `useFieldValueControl(store)` returns `{ id, props, after }`                                                                                                                                                                                | Exists: web `form/form-value-control.ts`                             |
+| List popup                              | The hidden inputs, items and trigger of a list in a popup                                                                                                   | `useListHiddenInput(store, () => ({ form, autoComplete, inputRef }))`, `useListItem(list, () => ({ label }), { entry })`, `useListNavigationTrigger(store)` and `useListNavigationPopup(store)`; the item's decisions in its own core store | Exists: web `list/`, core `list/`                                    |
+| Collections, composites                 | Item order, roving focus, disclosure                                                                                                                        | `useCollectionItem`, `useRovingFocusRoot`, `useRovingFocusItem`, `DisclosurePanel`, `DisclosureTrigger`                                                                                                                                     | Planned, with Tabs and Collapsible                                   |
 
 - **Checked control members:** Switch now; Checkbox and Radio. Their stores stay separate and hold
   what the control's labels and ids need (`id`, `labelledBy`, `label`, the input id). What blur does
@@ -87,11 +87,15 @@ most containers are this.
     `required`, `disabled`, `form` and the native constraints. A spread `<input>` also gives
     `defaultChecked` or `defaultValue`, or hydration drops the server's default (see
     [pitfalls.md](pitfalls.md)).
+- **List popup members:** Select now; Combobox (and Autocomplete) as it moves in. Select.Positioner
+  doesn't render the shared `AnchoredPositioner`: while its selected item is aligned with the
+  trigger, its Popup places it and its side reads `none`.
 - **Claimed id members:** Popover's Title and Description, Field's Label, Description and Error, and
   Fieldset's Legend now; the Labels and GroupLabels of the list families. An Error claims its id
   only while it shows (`claimed`); a Description or an Error claims a message slot.
-- **Value control members:** Field.Control (and Input on it) now; NumberField, OTPField,
-  Slider.Thumb and the list hidden inputs as they move in.
+- **Value control members:** Field.Control (and Input on it) now; NumberField, OTPField and
+  Slider.Thumb as they move in. The list hidden input keeps its own wiring: the trigger, not the
+  input, is the field's focus target and holds the label link.
 
 ## Not a family
 

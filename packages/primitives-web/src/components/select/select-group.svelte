@@ -1,0 +1,27 @@
+<!--
+  @component
+  Groups related select items with the corresponding label. Renders a `<div>` element.
+-->
+<script module lang="ts">
+	import type { SelectGroupState } from "./select-types.js";
+
+	const STATE: SelectGroupState = {};
+</script>
+
+<script lang="ts">
+	import { ClaimedValue } from "@sohedra/primitives-core/foundation/kernel";
+
+	import { Part } from "../../foundation/kernel/index.js";
+	import { SelectGroupContext } from "./select-context.js";
+	import type { SelectGroupProps } from "./select-types.js";
+
+	// 1. Props
+	let { ref = $bindable(null), ...rest }: SelectGroupProps = $props();
+
+	// 2. Store and context
+	// The id of the label the group is labelled by, claimed by Select.GroupLabel.
+	const labelId = new ClaimedValue<string>();
+	SelectGroupContext.set(labelId);
+</script>
+
+<Part tag="div" bind:ref state={STATE} role="group" aria-labelledby={labelId.current} user={rest} />

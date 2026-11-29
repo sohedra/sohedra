@@ -1,0 +1,111 @@
+<!--
+  @component
+  An individual option in the select popup. Renders a `<div>` element.
+-->
+<script lang="ts">
+	import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
+	import { SelectItemStore } from "@sohedra/primitives-core/select";
+	import type {
+		KeyboardEventHandler,
+		MouseEventHandler,
+		PointerEventHandler,
+	} from "svelte/elements";
+
+	import { useButton } from "../../foundation/button/index.js";
+	import {
+		isVirtualClick,
+		mergePropsN,
+		Part,
+		type WebTypes,
+	} from "../../foundation/kernel/index.js";
+	import { useListItem } from "../../foundation/list/index.js";
+	import { SelectItemContext, SelectRootContext } from "./select-context.js";
+	import type { SelectItemProps } from "./select-types.js";
+
+	// 1. Props
+	let {
+		value = null,
+		label,
+		disabled = false,
+		nativeButton = false,
+		ref = $bindable(null),
+		...rest
+	}: SelectItemProps = $props();
+
+	// 2. Store and context
+	const select = SelectRootContext.get("Select.Item");
+	const item = new SelectItemStore<WebTypes>(() => ({ value, disabled }), { select });
+	SelectItemContext.set(item);
+
+	// 3. Shared behaviours
+	// The item's registration with the select's list, and the focus and pointer moves that move
+	// the highlight.
+	const listItem = useListItem(
+		select,
+		() => ({ label: label ?? (item.textElement as HTMLElement | null)?.textContent ?? undefined }),
+		{ entry: item.entry },
+	);
+	const button = useButton(() => ({
+		disabled: item.disabled,
+		native: nativeButton,
+		focusableWhenDisabled: true,
+		composite: true,
+	}));
+
+	// 4. Own wiring
+	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {
+		// A Space typed into a typeahead session doesn't press the item.
+		if (item.keyDown(event.key)) {
+			event.preventDefault();
+		}
+	};
+	const onpointerenter: PointerEventHandler<HTMLElement> = (event) =>
+		item.pointerEntered(event.pointerType);
+	const onpointermove: PointerEventHandler<HTMLElement> = (event) => {
+		if (event.pointerType === "mouse" && event.buttons === 1) {
+			item.dragged(event.movementY);
+		}
+	};
+	const onpointerdown: PointerEventHandler<HTMLElement> = (event) =>
+		item.pressStarted(event.pointerType);
+	const onclick: MouseEventHandler<HTMLElement> = (event) => {
+		item.press(
+			{
+				virtual: isVirtualClick(event),
+				pointer: "pointerType" in event,
+			},
+			event,
+		);
+	};
+	// A press that began on the trigger and ends here selects once the select allows it. The
+	// release has no press on the item to focus it, so it takes focus before it is clicked.
+	const onmouseup: MouseEventHandler<HTMLElement> = (event) => {
+		if (item.released()) {
+			const element = event.currentTarget;
+			element.focus({ preventScroll: true });
+			element.click();
+			item.releaseHandled();
+		}
+	};
+
+	// The list's handlers and the item's own handle the same events, so they are merged here, in
+	// this order; `Part` merges the user's props over them.
+	const own = $derived(
+		mergePropsN([
+			listItem.props,
+			{ onkeydown, onclick, onpointerenter, onpointermove, onpointerdown, onmouseup },
+		]),
+	);
+</script>
+
+<Part
+	tag="div"
+	bind:ref
+	state={item.state}
+	{...own}
+	role="option"
+	aria-selected={item.selected}
+	tabindex={item.tabIndex}
+	user={rest}
+	after={button.after}
+/>

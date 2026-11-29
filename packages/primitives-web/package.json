@@ -60,6 +60,11 @@
 			"svelte": "./src/components/popover/index.ts",
 			"default": "./src/components/popover/index.ts"
 		},
+		"./select": {
+			"types": "./src/components/select/index.ts",
+			"svelte": "./src/components/select/index.ts",
+			"default": "./src/components/select/index.ts"
+		},
 		"./switch": {
 			"types": "./src/components/switch/index.ts",
 			"svelte": "./src/components/switch/index.ts",
@@ -97,6 +102,11 @@
 				"types": "./dist/components/popover/index.d.ts",
 				"svelte": "./dist/components/popover/index.js",
 				"default": "./dist/components/popover/index.js"
+			},
+			"./select": {
+				"types": "./dist/components/select/index.d.ts",
+				"svelte": "./dist/components/select/index.js",
+				"default": "./dist/components/select/index.js"
 			},
 			"./switch": {
 				"types": "./dist/components/switch/index.d.ts",
