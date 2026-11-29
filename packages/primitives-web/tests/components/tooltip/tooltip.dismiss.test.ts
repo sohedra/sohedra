@@ -10,6 +10,7 @@ import { page, userEvent } from "vitest/browser";
 import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
 import { fakeHover } from "../../kit/kit-hover.js";
+import { focusVisibly } from "../../kit/kit-keyboard.js";
 import { rest, useFakeTime } from "../../kit/kit-time.js";
 import TooltipDemo from "./fixtures/tooltip-demo.svelte";
 import TooltipInPopover from "./fixtures/tooltip-in-popover.svelte";
@@ -209,7 +210,7 @@ describe("Tooltip dismissal", () => {
 			const log = vi.fn();
 			await render(TooltipInPopover, { log });
 
-			(page.getByTestId("popover-trigger").element() as HTMLElement).focus();
+			focusVisibly(page.getByTestId("popover-trigger").element());
 			await userEvent.keyboard("{Enter}");
 
 			await expect

@@ -12,6 +12,7 @@ import type { TooltipRootChangeEventDetails } from "#lib/components/tooltip/tool
 import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
 import { away } from "../../kit/kit-hover.js";
+import { focusVisibly } from "../../kit/kit-keyboard.js";
 import TooltipDetachedCursorTracking from "./fixtures/tooltip-detached-cursor-tracking.svelte";
 import TooltipDetachedDefaultOpenMigrate from "./fixtures/tooltip-detached-default-open-migrate.svelte";
 import TooltipDetachedDisabledTrigger from "./fixtures/tooltip-detached-disabled-trigger.svelte";
@@ -225,11 +226,11 @@ describe("Tooltip with detached triggers", () => {
 			const trigger2 = page.getByRole("button", { name: "Trigger 2" }).element();
 
 			// Focus handoff keeps the popup open across the switch, so `open`/`triggerCount` do not change.
-			trigger1.focus();
+			focusVisibly(trigger1);
 			await settle();
 			expect(page.getByTestId("content").element().textContent).toBe("1");
 
-			trigger2.focus();
+			focusVisibly(trigger2);
 			await settle();
 			expect(trigger2).toHaveAttribute("data-popup-open");
 			expect(page.getByTestId("content").element().textContent).toBe("2");
@@ -288,11 +289,11 @@ describe("Tooltip with detached triggers", () => {
 			const trigger1 = page.getByRole("button", { name: "Trigger 1" }).element();
 			const trigger2 = page.getByRole("button", { name: "Trigger 2" }).element();
 
-			trigger1.focus();
+			focusVisibly(trigger1);
 			await settle();
 			expect(page.getByTestId("content").element().textContent).toBe("1");
 
-			trigger2.focus();
+			focusVisibly(trigger2);
 			await settle();
 			await vi.waitFor(() => {
 				expect(page.getByTestId("content").query()).toBe(null);

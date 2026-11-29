@@ -1,6 +1,6 @@
 // A held key, as a user holds it: one keydown, then the OS's auto-repeats (`repeat` true) at
 // whatever has focus by then, then the keyup. Playwright's keyboard holds the key between steps.
-// And Tab away from the focused element, which leaves it in every engine.
+// And focus as a keyboard moves it: Tab away from the focused element, and a visible focus.
 import { onTestFinished } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 
@@ -51,4 +51,13 @@ export async function tabAway(): Promise<void> {
 	document.body.append(after);
 	onTestFinished(() => after.remove());
 	await userEvent.tab();
+}
+
+/**
+ * Focuses `element` as a keyboard user's focus: `:focus-visible` matches in every engine. Firefox
+ * decides a script's focus from how focus moved before, not from the last input, so after a mouse
+ * focus it doesn't match even right after a key press.
+ */
+export function focusVisibly(element: Element): void {
+	(element as HTMLElement).focus({ focusVisible: true });
 }

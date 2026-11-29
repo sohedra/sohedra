@@ -8,6 +8,7 @@ import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import { nextFrame } from "../kit/kit-frames.js";
+import { focusVisibly } from "../kit/kit-keyboard.js";
 import ConformanceDetachedOverlap from "./fixtures/conformance-detached-overlap.svelte";
 import ConformanceDetachedTriggersControlled from "./fixtures/conformance-detached-triggers-controlled.svelte";
 import ConformanceDetachedTriggers from "./fixtures/conformance-detached-triggers.svelte";
@@ -109,7 +110,7 @@ export function describeDetachedTriggersConformance(
 			await userEvent.hover(getTrigger(number));
 		} else {
 			// Focus without a click or a key: a press would also toggle the popup.
-			getTrigger(number).element().focus();
+			focusVisibly(getTrigger(number).element());
 			flushSync();
 		}
 	}

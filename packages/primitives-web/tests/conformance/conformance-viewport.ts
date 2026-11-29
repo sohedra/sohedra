@@ -8,6 +8,7 @@ import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import { nextFrame } from "../kit/kit-frames.js";
+import { focusVisibly } from "../kit/kit-keyboard.js";
 
 /** One trigger of the suite's fixture: its key in the `{#each}`, its id, payload and test id. */
 export interface ViewportTestTrigger {
@@ -112,7 +113,7 @@ export function describeViewportConformance(
 		// Focus without a press, which would also toggle the popup; a frame first lets the previous
 		// switch settle.
 		await nextFrame();
-		(page.getByTestId(testId).element() as HTMLElement).focus();
+		focusVisibly(page.getByTestId(testId).element());
 	}
 
 	describe(`${name} viewport conformance`, () => {
