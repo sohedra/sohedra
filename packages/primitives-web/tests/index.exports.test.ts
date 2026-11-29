@@ -8,6 +8,13 @@ describe("the package entry", () => {
 	// The entry holds the components the package has so far; the list grows with each one.
 	it("exports the component namespaces and the public utilities at runtime", () => {
 		expect(Object.keys(library).sort()).toEqual([
+			"Accordion",
+			"AccordionHeaderDataAttributes",
+			"AccordionItemDataAttributes",
+			"AccordionPanelCssVariables",
+			"AccordionPanelDataAttributes",
+			"AccordionRootDataAttributes",
+			"AccordionTriggerDataAttributes",
 			"Avatar",
 			"AvatarImageDataAttributes",
 			"Button",
@@ -18,6 +25,11 @@ describe("the package entry", () => {
 			"CheckboxGroupDataAttributes",
 			"CheckboxIndicatorDataAttributes",
 			"CheckboxRootDataAttributes",
+			"Collapsible",
+			"CollapsiblePanelCssVariables",
+			"CollapsiblePanelDataAttributes",
+			"CollapsibleRootDataAttributes",
+			"CollapsibleTriggerDataAttributes",
 			"DirectionProvider",
 			"Field",
 			"FieldControlDataAttributes",
