@@ -16,6 +16,11 @@ export interface ItemInfo {
 	readonly nativelyDisabled: boolean;
 	/** The text typeahead matches: the item's label, else its text content. */
 	readonly label: string | undefined;
+	/**
+	 * Whether the item is its component's active one (the checked radio): a roving tab stop starts
+	 * on it. Web: it has the active item's marker.
+	 */
+	readonly active?: boolean | undefined;
 }
 
 /**
