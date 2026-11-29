@@ -73,6 +73,19 @@ export {
 	type InputState,
 } from "./components/input/index.js";
 export {
+	Meter,
+	type MeterIndicatorProps,
+	type MeterIndicatorState,
+	type MeterLabelProps,
+	type MeterLabelState,
+	type MeterRootProps,
+	type MeterRootState,
+	type MeterTrackProps,
+	type MeterTrackState,
+	type MeterValueProps,
+	type MeterValueState,
+} from "./components/meter/index.js";
+export {
 	Popover,
 	PopoverArrowDataAttributes,
 	type PopoverArrowProps,

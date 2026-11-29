@@ -65,6 +65,11 @@
 			"svelte": "./src/components/input/index.ts",
 			"default": "./src/components/input/index.ts"
 		},
+		"./meter": {
+			"types": "./src/components/meter/index.ts",
+			"svelte": "./src/components/meter/index.ts",
+			"default": "./src/components/meter/index.ts"
+		},
 		"./popover": {
 			"types": "./src/components/popover/index.ts",
 			"svelte": "./src/components/popover/index.ts",
@@ -142,6 +147,11 @@
 				"types": "./dist/components/input/index.d.ts",
 				"svelte": "./dist/components/input/index.js",
 				"default": "./dist/components/input/index.js"
+			},
+			"./meter": {
+				"types": "./dist/components/meter/index.d.ts",
+				"svelte": "./dist/components/meter/index.js",
+				"default": "./dist/components/meter/index.js"
 			},
 			"./popover": {
 				"types": "./dist/components/popover/index.d.ts",
