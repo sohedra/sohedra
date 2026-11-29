@@ -1,6 +1,6 @@
-// Presence: mounting, the starting and ending statuses with their frames, complete(), reads in an
-// effect teardown, and `step()`, the pure transition from a committed phase to the current `open`.
-// Frames come from the fake platform's scheduler, which the test steps.
+// Presence: mounting, the starting and ending statuses with their frames, complete(), mountShown(),
+// reads in an effect teardown, and `step()`, the pure transition from a committed phase to the
+// current `open`. Frames come from the fake platform's scheduler, which the test steps.
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 
@@ -196,6 +196,39 @@ describe("Presence", () => {
 			props.open = false;
 			flushSync();
 			expect(snapshot(presence)).toEqual({ mounted: true, status: "ending" });
+		});
+	});
+
+	describe("mountShown", () => {
+		it("opens an element mounted as shown without 'starting' or a frame", () => {
+			const { props, presence, scheduler } = setup({ open: false });
+			presence.mountShown();
+			props.open = true;
+			flushSync();
+			expect(snapshot(presence)).toEqual({ mounted: true, status: undefined });
+			expect(scheduler.pending.frames).toBe(0);
+		});
+
+		it("keeps the status of an element that is already mounted", () => {
+			const { props, presence } = setup({ open: false });
+			props.open = true;
+			flushSync();
+			presence.mountShown();
+			expect(snapshot(presence)).toEqual({ mounted: true, status: "starting" });
+		});
+
+		it("leaves later opens animating in once it closed and unmounted", () => {
+			const { props, presence } = setup({ open: false });
+			presence.mountShown();
+			props.open = true;
+			flushSync();
+			props.open = false;
+			flushSync();
+			expect(presence.transitionStatus).toBe("ending");
+			presence.complete();
+			props.open = true;
+			flushSync();
+			expect(snapshot(presence)).toEqual({ mounted: true, status: "starting" });
 		});
 	});
 });
