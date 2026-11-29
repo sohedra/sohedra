@@ -1,0 +1,9 @@
+{
+	// SvelteKit writes its base when it syncs (the `prepare` script, `check`, `dev` and `build`).
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"strict": true,
+		"types": ["$app/types", "node"]
+	},
+	"include": ["src", "tests", "vite.config.ts", "playwright.config.ts"]
+}

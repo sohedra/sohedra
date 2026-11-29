@@ -23,6 +23,8 @@ tools is in [CONTRIBUTING.md](../CONTRIBUTING.md).
 - `packages/primitives-lynx`: the same components on Lynx (not in yet).
 - `modules/lynx-polyfill`: the web's standard APIs and the language on both of Lynx's threads.
 - `playgrounds/lynx`: a Svelte page on Lynx, built with rspeedy, for Lynx Explorer on a phone.
+- `playgrounds/web`: a SvelteKit app that runs the web primitives with form libraries, with
+  JavaScript off and on realistic pages, under Playwright in Chromium and WebKit.
 - `.agents`: the skills for working here and one expert per platform (Svelte, Lynx).
 - `scripts`: the repository's own checks (`pnpm lint` runs them, and each runs alone with
   `node scripts/<check>.ts`), the test slots and the test plan.
