@@ -27,19 +27,28 @@ import type {
 } from "../../foundation/kernel/index.js";
 import type {
 	DialogCloseProps,
-	DialogCloseState,
+	DialogCloseState as DrawerCloseState,
 	DialogDescriptionProps,
-	DialogDescriptionState,
+	DialogDescriptionState as DrawerDescriptionState,
 	DialogPopupProps,
 	DialogPortalProps,
-	DialogPortalState,
+	DialogPortalState as DrawerPortalState,
 	DialogRootActions,
 	DialogRootProps,
 	DialogTitleProps,
-	DialogTitleState,
+	DialogTitleState as DrawerTitleState,
 	DialogTriggerProps,
-	DialogTriggerState,
-} from "../dialog/dialog-types.js";
+	DialogTriggerState as DrawerTriggerState,
+} from "../dialog/index.js";
+
+// The states of the parts borrowed from Dialog, under Drawer's names.
+export type {
+	DrawerTriggerState,
+	DrawerPortalState,
+	DrawerTitleState,
+	DrawerDescriptionState,
+	DrawerCloseState,
+};
 
 export type {
 	DrawerBackdropState,
@@ -133,8 +142,6 @@ export interface DrawerRootComponent {
 	z_$$bindings?: "open" | "snapPoint";
 }
 
-export type DrawerTriggerState = DialogTriggerState;
-
 export interface DrawerTriggerProps<Payload = unknown> extends Omit<
 	DialogTriggerProps<Payload>,
 	"handle"
@@ -161,13 +168,9 @@ export interface DrawerTriggerComponent {
 }
 
 export type DrawerPortalProps = DialogPortalProps;
-export type DrawerPortalState = DialogPortalState;
 export type DrawerTitleProps = DialogTitleProps;
-export type DrawerTitleState = DialogTitleState;
 export type DrawerDescriptionProps = DialogDescriptionProps;
-export type DrawerDescriptionState = DialogDescriptionState;
 export type DrawerCloseProps = DialogCloseProps;
-export type DrawerCloseState = DialogCloseState;
 
 export interface DrawerPopupProps extends SohedraComponentProps<
 	HTMLAttributes<HTMLDivElement>,

@@ -4,31 +4,42 @@ import type { Component, ComponentInternals, SvelteComponent } from "svelte";
 import type { ConstructorOptions } from "../../foundation/kernel/index.js";
 import type {
 	DialogBackdropProps,
-	DialogBackdropState,
+	DialogBackdropState as AlertDialogBackdropState,
 	DialogCloseProps,
-	DialogCloseState,
+	DialogCloseState as AlertDialogCloseState,
 	DialogDescriptionProps,
-	DialogDescriptionState,
+	DialogDescriptionState as AlertDialogDescriptionState,
 	DialogPopupProps,
-	DialogPopupState,
+	DialogPopupState as AlertDialogPopupState,
 	DialogPortalProps,
-	DialogPortalState,
+	DialogPortalState as AlertDialogPortalState,
 	DialogRootActions,
 	DialogRootChangeEventDetails,
 	DialogRootChangeEventReason,
 	DialogRootProps,
 	DialogRootState,
 	DialogTitleProps,
-	DialogTitleState,
+	DialogTitleState as AlertDialogTitleState,
 	DialogTriggerProps,
-	DialogTriggerState,
+	DialogTriggerState as AlertDialogTriggerState,
 	DialogViewportProps,
-	DialogViewportState,
+	DialogViewportState as AlertDialogViewportState,
 } from "../dialog/index.js";
+
+// The states of the parts borrowed from Dialog, under AlertDialog's names.
+export type {
+	AlertDialogBackdropState,
+	AlertDialogCloseState,
+	AlertDialogDescriptionState,
+	AlertDialogPopupState,
+	AlertDialogPortalState,
+	AlertDialogTitleState,
+	AlertDialogViewportState,
+	AlertDialogTriggerState,
+};
 
 export type { AlertDialogHandle };
 
-export type AlertDialogRootState = DialogRootState;
 export type AlertDialogRootChangeEventReason = DialogRootChangeEventReason;
 export type AlertDialogRootChangeEventDetails = DialogRootChangeEventDetails;
 export type AlertDialogRootActions = DialogRootActions;
@@ -76,8 +87,6 @@ export interface AlertDialogTriggerProps<Payload = unknown> extends Omit<
 	handle?: AlertDialogHandle<Payload> | undefined;
 }
 
-export interface AlertDialogTriggerState extends DialogTriggerState {}
-
 /** AlertDialog.Trigger as a component type, generic over the payload. */
 export interface AlertDialogTriggerComponent {
 	new <Payload = unknown>(
@@ -93,16 +102,12 @@ export interface AlertDialogTriggerComponent {
 }
 
 export type AlertDialogBackdropProps = DialogBackdropProps;
-export type AlertDialogBackdropState = DialogBackdropState;
 export type AlertDialogCloseProps = DialogCloseProps;
-export type AlertDialogCloseState = DialogCloseState;
 export type AlertDialogDescriptionProps = DialogDescriptionProps;
-export type AlertDialogDescriptionState = DialogDescriptionState;
 export type AlertDialogPopupProps = DialogPopupProps;
-export type AlertDialogPopupState = DialogPopupState;
 export type AlertDialogPortalProps = DialogPortalProps;
-export type AlertDialogPortalState = DialogPortalState;
 export type AlertDialogTitleProps = DialogTitleProps;
-export type AlertDialogTitleState = DialogTitleState;
 export type AlertDialogViewportProps = DialogViewportProps;
-export type AlertDialogViewportState = DialogViewportState;
+
+/** The state of AlertDialog.Root, which its `render` snippet, `class` and `style` receive. */
+export type AlertDialogRootState = DialogRootState;

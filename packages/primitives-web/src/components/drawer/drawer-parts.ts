@@ -2,19 +2,15 @@
 // Portal, Title, Description and Close are Dialog's parts under its own names.
 import { createDrawerHandle, DrawerHandle } from "@sohedra/primitives-core/drawer";
 
+import * as DialogParts from "../dialog/dialog-parts.js";
 import DrawerBackdrop from "./drawer-backdrop.svelte";
-import DrawerClose from "./drawer-close.svelte";
 import DrawerContent from "./drawer-content.svelte";
-import DrawerDescription from "./drawer-description.svelte";
 import DrawerIndentBackground from "./drawer-indent-background.svelte";
 import DrawerIndent from "./drawer-indent.svelte";
 import DrawerPopup from "./drawer-popup.svelte";
-import DrawerPortal from "./drawer-portal.svelte";
 import DrawerProvider from "./drawer-provider.svelte";
 import DrawerRoot from "./drawer-root.svelte";
 import DrawerSwipeArea from "./drawer-swipe-area.svelte";
-import DrawerTitle from "./drawer-title.svelte";
-import DrawerTrigger from "./drawer-trigger.svelte";
 import type {
 	DrawerBackdropProps,
 	DrawerBackdropState,
@@ -102,7 +98,8 @@ export declare namespace IndentBackground {
 }
 
 /** A button that opens the drawer. Renders a `<button>` element. */
-export const Trigger: DrawerTriggerComponent = DrawerTrigger;
+// Boundary: Svelte's component types are invariant in their props; this one takes Drawer's handle.
+export const Trigger = DialogParts.Trigger as DrawerTriggerComponent;
 export declare namespace Trigger {
 	export type State = DrawerTriggerState;
 	export type Props<Payload = unknown> = DrawerTriggerProps<Payload>;
@@ -112,7 +109,7 @@ export declare namespace Trigger {
  * A portal element that moves the popup to a different part of the DOM. By default, the portal
  * element is appended to `<body>`. Renders a `<div>` element.
  */
-export const Portal = DrawerPortal;
+export const Portal = DialogParts.Portal;
 export declare namespace Portal {
 	export type State = DrawerPortalState;
 	export type Props = DrawerPortalProps;
@@ -162,21 +159,21 @@ export declare namespace Viewport {
 }
 
 /** A heading that labels the drawer. Renders an `<h2>` element. */
-export const Title = DrawerTitle;
+export const Title = DialogParts.Title;
 export declare namespace Title {
 	export type State = DrawerTitleState;
 	export type Props = DrawerTitleProps;
 }
 
 /** A paragraph with additional information about the drawer. Renders a `<p>` element. */
-export const Description = DrawerDescription;
+export const Description = DialogParts.Description;
 export declare namespace Description {
 	export type State = DrawerDescriptionState;
 	export type Props = DrawerDescriptionProps;
 }
 
 /** A button that closes the drawer. Renders a `<button>` element. */
-export const Close = DrawerClose;
+export const Close = DialogParts.Close;
 export declare namespace Close {
 	export type State = DrawerCloseState;
 	export type Props = DrawerCloseProps;
