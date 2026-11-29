@@ -81,7 +81,9 @@ export class ListNavigationLifetime<T extends PlatformTypes = PlatformTypes> {
 		}
 		const cursor = this.#cursor;
 		const items = this.#popup.collection;
+		// A newer item focus replaces the one the list queued before it, which would land late.
 		const runFocus = (item: T["element"]) => {
+			cursor.cancelQueuedFocus?.();
 			cursor.cancelQueuedFocus = focus.focusItem(item, cursor.forceSyncFocus);
 		};
 		const initialItem = items.elementAt(cursor.index);
