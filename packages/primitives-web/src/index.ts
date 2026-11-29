@@ -31,6 +31,11 @@ export {
 	type CheckboxGroupState,
 } from "./components/checkbox-group/index.js";
 export {
+	CSPProvider,
+	type CSPProviderProps,
+	type CSPProviderState,
+} from "./components/csp-provider/index.js";
+export {
 	DirectionProvider,
 	type DirectionProviderProps,
 	type DirectionValue,
