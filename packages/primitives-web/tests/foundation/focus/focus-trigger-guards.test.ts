@@ -1,12 +1,13 @@
-// The focus guards around the trigger of a hover-opened popover, which takes no focus: the trigger
-// renders no guards while a hover holds it open, so Tab follows the document's order instead of
-// stopping on an invisible guard.
+// The focus guards around a popover's trigger: a hover-opened popover's trigger renders none, so
+// Tab follows the document's order instead of stopping on an invisible guard; and inside a modal
+// dialog, leaving the popover by Tab stays in the dialog's focus trap.
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import FocusPopover from "./fixtures/focus-popover.svelte";
+import FocusTriggerGuardsDialog from "./fixtures/focus-trigger-guards-dialog.svelte";
 
 const GUARD = "data-sohedra-focus-guard";
 
@@ -79,5 +80,35 @@ describe("the trigger of a hover-opened popover", () => {
 		await userEvent.tab();
 
 		await expect.element(child).toHaveFocus();
+	});
+});
+
+// The guards outlive `open` by a microtask only while exit animations run.
+describe("the trigger of a popover inside a modal dialog", () => {
+	beforeEach(() => {
+		globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
+	});
+
+	describe.each(["forward", "backward"] as const)("tabbing %s", (direction) => {
+		it("preserves the surrounding modal dialog focus trap", async () => {
+			await render(FocusTriggerGuardsDialog, { direction });
+
+			const destination = page.getByRole("button", { name: "Inside dialog" });
+			await expect.element(destination).toHaveFocus();
+
+			const trigger = page.getByRole("button", { name: "Toggle" });
+			await userEvent.click(trigger);
+			await expect.element(page.getByTestId("inside")).toHaveFocus();
+			// Focus where the coming Tab leaves from.
+			(direction === "backward" ? trigger : page.getByTestId("inside")).element().focus();
+			await userEvent.tab({ shift: direction === "backward" });
+
+			await vi.waitFor(() => {
+				expect(page.getByTestId("popup").query()).toBe(null);
+			});
+			await vi.waitFor(() => {
+				expect(destination.element()).toHaveFocus();
+			});
+		});
 	});
 });
