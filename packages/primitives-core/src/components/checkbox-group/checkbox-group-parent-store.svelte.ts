@@ -22,6 +22,11 @@ export interface CheckboxGroupParentStoreDeps<T extends PlatformTypes> {
 
 const EMPTY: readonly string[] = [];
 
+/** Whether two values hold the same items, in any order. */
+function haveSameValues(a: readonly string[], b: readonly string[]): boolean {
+	return a.length === b.length && a.every((value) => b.includes(value));
+}
+
 /**
  * A parent checkbox's coordination with its children: whether it shows checked or mixed, which
  * values a press on it selects (cycling through all, none and the user's own selection), the ids
@@ -33,8 +38,10 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 
 	// 2. Owned objects
 	// Bookkeeping nothing renders: the selection the user made through the children, restored by
-	// the mixed step of the cycle, and the children's disabled states by value, read on a press.
+	// the mixed step of the cycle, the value the cycle last proposed, and the children's disabled
+	// states by value, read on a press.
 	#userSelection: readonly string[];
+	#lastValue: readonly string[];
 	readonly #disabledStates = new Map<string, boolean>();
 	/** The rendered ids of the children by value, in registration order. */
 	readonly #childIds = new Map<string, readonly string[]>();
@@ -65,6 +72,7 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 	constructor(deps: CheckboxGroupParentStoreDeps<T>) {
 		this.#group = deps.group;
 		this.#userSelection = untrack(() => deps.group.value);
+		this.#lastValue = this.#userSelection;
 	}
 
 	/** Whether the child checkbox `value` is checked. */
@@ -73,9 +81,16 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	// 4. Intents
-	/** A press on the parent checkbox: selects all, none, or the user's own selection. */
+	/**
+	 * A press on the parent checkbox: selects all, none, or the user's own selection. A value set
+	 * from outside since the last press becomes the user's selection, and the cycle starts again.
+	 */
 	toggleParent = (details: CheckboxGroupChangeEventDetails<T>): void => {
 		untrack(() => {
+			if (!haveSameValues(this.#group.value, this.#lastValue)) {
+				this.#userSelection = this.#group.value;
+				this.#status = "mixed";
+			}
 			const disabledStates = this.#disabledStates;
 			const next = parentPress(
 				this.#allValues,
@@ -87,6 +102,7 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 			this.#group.setValue(next.value, details);
 			if (!details.isCanceled) {
 				this.#status = next.status;
+				this.#lastValue = next.value;
 			}
 		});
 	};
@@ -107,6 +123,7 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 			this.#group.setValue(next, details);
 			if (!details.isCanceled) {
 				this.#userSelection = next;
+				this.#lastValue = next;
 				this.#status = "mixed";
 			}
 		});
