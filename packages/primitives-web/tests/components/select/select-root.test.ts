@@ -40,6 +40,7 @@ async function focus(target = trigger()) {
 
 /** Closes the select with Escape and waits for its popup to go. */
 async function close() {
+	await expect.element(listbox()).toBeVisible();
 	await userEvent.keyboard("{Escape}");
 	await expect.poll(() => listbox().query()).toBe(null);
 }
