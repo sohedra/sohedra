@@ -15,6 +15,8 @@
 	import { FOCUSABLE_POPUP_PROPS } from "../../foundation/focus/index.js";
 	import {
 		attachmentProps,
+		CspContext,
+		DEFAULT_CSP,
 		DirectionContext,
 		LTR,
 		mergePropsN,
@@ -43,6 +45,7 @@
 	const select = SelectRootContext.get("Select.Popup");
 	const positioner = SelectPositionerContext.get("Select.Popup");
 	const direction = DirectionContext.getOr(LTR);
+	const csp = CspContext.getOr(DEFAULT_CSP);
 
 	// 3. Shared behaviours
 	const popup = usePopupElement(select, () => ({ id: undefined, finalFocus }));
@@ -81,7 +84,7 @@
 	});
 
 	// The style that hides the popup's native scrollbar while it scrolls itself.
-	const scrollbar = attachmentProps(attachDisableScrollbarStyle());
+	const scrollbar = attachmentProps(attachDisableScrollbarStyle(csp));
 
 	// The shared behaviours and the popup's own props handle the same events and keys
 	// (`onkeydown`, `style`), so they are merged here, in this order.

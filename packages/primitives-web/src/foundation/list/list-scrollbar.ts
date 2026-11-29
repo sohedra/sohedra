@@ -1,6 +1,6 @@
 import type { Attachment } from "svelte/attachments";
 
-import { isShadowRoot, ownerDocument } from "../kernel/index.js";
+import { type CspStore, isShadowRoot, ownerDocument } from "../kernel/index.js";
 
 /** The class that hides an element's native scrollbar while it scrolls by other means. */
 export const DISABLE_SCROLLBAR_CLASS_NAME = "sohedra-disable-scrollbar";
@@ -15,10 +15,14 @@ const placed = new WeakMap<Node, { style: Element; count: number }>();
 
 /**
  * Puts the style that hides a list's native scrollbar where the element is (its shadow root, or
- * its document's head), once per place. It leaves with the last element using it.
+ * its document's head), once per place, with the CSP nonce. It leaves with the last element using
+ * it. Left out when the CSP settings disable style elements.
  */
-export function attachDisableScrollbarStyle(): Attachment<Element> {
+export function attachDisableScrollbarStyle(csp: CspStore): Attachment<Element> {
 	return (node) => {
+		if (csp.disableStyleElements) {
+			return;
+		}
 		const doc = ownerDocument(node);
 		const root = node.getRootNode();
 		const container = isShadowRoot(root) ? root : doc.head;
@@ -29,6 +33,9 @@ export function attachDisableScrollbarStyle(): Attachment<Element> {
 			if (!style) {
 				style = doc.createElement("style");
 				style.setAttribute(DISABLE_SCROLLBAR_ATTRIBUTE, "");
+				if (csp.nonce) {
+					style.setAttribute("nonce", csp.nonce);
+				}
 				style.textContent = DISABLE_SCROLLBAR_CSS;
 				container.appendChild(style);
 			}
