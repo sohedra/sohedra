@@ -1,5 +1,7 @@
-// A control's form side: the visually hidden input a control keeps its value in, and a field
-// validator whose results the test hands back.
+// A control's form side: the visually hidden input a control keeps its value in, a field
+// validator whose results the test hands back, and text pasted into a control.
+import { flushSync } from "svelte";
+import type { Locator } from "vitest/browser";
 
 /**
  * The hidden `<input>` of `type` that a control renders inside `container`: a checked control's
@@ -36,4 +38,21 @@ export function deferredValidator(): {
 			byValue[String(value)] = resolve;
 		});
 	return { validate, resolvers, byValue };
+}
+
+/**
+ * Pastes `text` into `target` as the clipboard gives it, as `text/plain`. No real input carries
+ * clipboard data in the tests, so the `paste` event is dispatched; `null` pastes an event with no
+ * clipboard data. Returns `false` when a listener cancelled it.
+ */
+export function pasteText(target: Element | Locator, text: string | null): boolean {
+	const element = "element" in target ? target.element() : target;
+	const event = new Event("paste", { bubbles: true, cancelable: true });
+	Object.defineProperty(event, "clipboardData", {
+		value:
+			text === null ? null : { getData: (type: string) => (type === "text/plain" ? text : "") },
+	});
+	const result = element.dispatchEvent(event);
+	flushSync();
+	return result;
 }
