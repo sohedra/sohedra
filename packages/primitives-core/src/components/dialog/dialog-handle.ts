@@ -1,3 +1,5 @@
+import { DEV } from "esm-env";
+
 import {
 	type PlatformEvent,
 	type PlatformTypes,
@@ -55,10 +57,12 @@ export class DialogHandle<Payload = unknown> extends PopupHandle<DialogStore<Pay
 	openWithPayload(payload: Payload): void {
 		const attached = this.attachedChange();
 		if (attached === null) {
-			warn(
-				"DialogHandle.openWithPayload() was called while no root using this handle is mounted.",
-				"The call and its payload were ignored; mount a root with this handle before opening it imperatively.",
-			);
+			if (DEV) {
+				warn(
+					"DialogHandle.openWithPayload() was called while no root using this handle is mounted.",
+					"The call and its payload were ignored; mount a root with this handle before opening it imperatively.",
+				);
+			}
 			return;
 		}
 		attached.store.openWithPayload(
