@@ -1,23 +1,7 @@
 // The pure decisions of a list's selection: how item values compare with the selected value, how
 // values and items read as labels and as the strings a form submits.
+import { serializeValue } from "../form/index.js";
 import type { ItemGroup, LabeledItems, LabeledItem } from "./list-selection-types.js";
-
-/** A value as a hidden input submits it: strings as they are, none as `""`, else as JSON. */
-function serializeValue(value: unknown): string {
-	if (value == null) {
-		return "";
-	}
-	if (typeof value === "string") {
-		return value;
-	}
-	try {
-		return JSON.stringify(value);
-	} catch {
-		// A value JSON can't hold (a cycle, a bigint) submits as its own text.
-		// oxlint-disable-next-line typescript/no-base-to-string -- its `toString()` is all it has
-		return String(value);
-	}
-}
 
 function hasOwn(record: object, key: string): boolean {
 	return Object.prototype.hasOwnProperty.call(record, key);

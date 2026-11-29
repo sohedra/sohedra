@@ -105,6 +105,14 @@ export {
 	triggerHasFocusGuards,
 } from "./components/popover/index.js";
 export {
+	type RadioIndicatorState,
+	radioIndicatorState,
+	type RadioRootState,
+	RadioStore,
+	type RadioStoreDeps,
+	type RadioStoreProps,
+} from "./components/radio/index.js";
+export {
 	type RadioGroupChangeEventDetails,
 	type RadioGroupChangeEventReason,
 	type RadioGroupState,

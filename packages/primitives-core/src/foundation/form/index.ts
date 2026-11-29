@@ -3,6 +3,7 @@ export { LabelableControlId, type LabelableControlIdProps } from "./form-control
 export { ControlLabels, type ControlLabelsProps } from "./form-control-labels.svelte.js";
 export { FieldControlLink, type FieldControlLinkProps } from "./form-control-link.svelte.js";
 export { LabelableStore, type LabelableStoreDeps } from "./form-labelable-store.svelte.js";
+export { serializeValue } from "./form-serialized-value.js";
 export {
 	DEFAULT_FIELD_ROOT_STATE,
 	NULL_FIELD,
