@@ -55,8 +55,7 @@ test.describe("the server's HTML", () => {
 		await expect(form.byEmail).toBeChecked();
 	});
 
-	// Bug: the server renders no aria-labelledby from Fieldset.Legend, so the radio group is unnamed until hydration.
-	test.fail("names the radio group by its legend", async ({ page }) => {
+	test("names the radio group by its legend", async ({ page }) => {
 		await page.goto("/forms/remote");
 		await expect(signupForm(page).contact).toBeVisible();
 	});

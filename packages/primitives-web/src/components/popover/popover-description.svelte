@@ -18,9 +18,8 @@
 	const popover = PopoverRootContext.get("Popover.Description");
 
 	// 3. Shared behaviours
-	// The popup's `aria-describedby` names this id while the element is in the document: claimed in
-	// effect timing, so the attribute appears after hydration, and not while the part is still
-	// loading offscreen.
+	// The popup's `aria-describedby` names this id while the element is in the document, and from
+	// the server render on.
 	const claimed = useClaimedId(popover.descriptionId, () => ({ id }), {
 		defaultId: sohedraId(uid),
 	});

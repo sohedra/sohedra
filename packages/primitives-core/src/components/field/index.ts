@@ -20,6 +20,7 @@ export {
 	getFormError,
 	isFormError,
 	labelFocusTargetId,
+	showsFieldError,
 } from "./field-rules.js";
 export { FieldStore, type FieldStoreDeps, type FieldStoreProps } from "./field-store.svelte.js";
 export type {

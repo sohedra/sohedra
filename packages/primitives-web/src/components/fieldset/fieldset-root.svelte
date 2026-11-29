@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { FieldsetStore } from "@sohedra/primitives-core/fieldset";
+	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 
 	import { FieldsetRootContext, NULL_FIELDSET } from "../../foundation/form/index.js";
 	import { Part } from "../../foundation/kernel/index.js";
@@ -12,10 +13,14 @@
 	// 1. Props
 	let { disabled, ref = $bindable(null), ...rest }: FieldsetRootProps = $props();
 
+	const uid = $props.id();
+
 	// 2. Store and context
 	const fieldset = new FieldsetStore(() => ({ disabled }), {
 		parent: FieldsetRootContext.getOr(NULL_FIELDSET),
+		legendId: sohedraId(uid, "legend"),
 	});
+	fieldset.connect();
 	FieldsetRootContext.set(fieldset);
 </script>
 

@@ -5,7 +5,7 @@
   Validate imperatively with `bind:this` and `validate()`.
 -->
 <script lang="ts">
-	import { FieldStore } from "@sohedra/primitives-core/field";
+	import { FieldStore, showsFieldError } from "@sohedra/primitives-core/field";
 	import { LabelableStore } from "@sohedra/primitives-core/foundation/form";
 	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 
@@ -65,12 +65,18 @@
 		},
 	);
 	field.connect();
-	LabelableContext.set(
-		new LabelableStore({
-			defaultId: sohedraId(uid),
-			parent: LabelableContext.getOr(NULL_LABELABLE),
-		}),
-	);
+	const labelable = new LabelableStore({
+		defaultId: sohedraId(uid),
+		parent: LabelableContext.getOr(NULL_LABELABLE),
+		reserved: {
+			label: sohedraId(uid, "label"),
+			description: sohedraId(uid, "description"),
+			error: sohedraId(uid, "error"),
+		},
+		expects: { description: () => true, error: () => showsFieldError(field) },
+	});
+	labelable.connect();
+	LabelableContext.set(labelable);
 	FieldRootContext.set(field);
 
 	// 4. Own wiring

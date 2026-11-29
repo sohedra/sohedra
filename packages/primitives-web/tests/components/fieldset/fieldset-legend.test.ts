@@ -24,6 +24,12 @@ describe("Fieldset.Legend", () => {
 		await expect.element(screen.getByRole("group")).toHaveAttribute("aria-labelledby", "legend-id");
 	});
 
+	it("leaves a fieldset rendered without a legend unnamed", async () => {
+		const screen = await render(FieldsetDemo, { legend: false });
+
+		await expect.element(screen.getByRole("group")).not.toHaveAttribute("aria-labelledby");
+	});
+
 	it("shows data-disabled while the fieldset is disabled", async () => {
 		const screen = await render(FieldsetDemo, { root: { disabled: true } });
 

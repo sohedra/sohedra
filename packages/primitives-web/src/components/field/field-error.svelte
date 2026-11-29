@@ -31,14 +31,14 @@
 
 	// 3. Shared behaviours
 	// The control's `aria-describedby` names this id while the element is in the document and the
-	// error shows: claimed in effect timing, so it appears after hydration. An empty id describes
-	// nothing.
-	const message = {
-		claim: (_token: object, messageId: string) => labelable.addMessageId(messageId),
-	};
-	const claimed = useClaimedId(message, () => ({ id, claimed: error.rendered && id !== "" }), {
-		defaultId: sohedraId(uid),
-	});
+	// error shows, from the server render on. An empty id describes nothing.
+	const claimed = useClaimedId(
+		labelable.errorClaim,
+		() => ({ id, claimed: error.rendered && id !== "" }),
+		{
+			defaultId: sohedraId(uid),
+		},
+	);
 
 	// 4. Own wiring
 	const attachExit = attachPresenceExit(error.presence);

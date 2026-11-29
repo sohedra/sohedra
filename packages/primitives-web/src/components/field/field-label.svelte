@@ -40,10 +40,9 @@
 	const labelable = LabelableContext.getOr(NULL_LABELABLE);
 
 	// 3. Shared behaviours
-	// The control's `aria-labelledby` names this id while the element is in the document: claimed
-	// in effect timing, so the attribute appears after hydration, and not while the part is still
-	// loading inside a pending boundary.
-	const claimed = useClaimedId({ claim: labelable.registerLabelId }, () => ({ id }), {
+	// The control's `aria-labelledby` names this id while the element is in the document, and from
+	// the server render on once the label has rendered.
+	const claimed = useClaimedId(labelable.labelClaim, () => ({ id }), {
 		defaultId: sohedraId(uid),
 	});
 

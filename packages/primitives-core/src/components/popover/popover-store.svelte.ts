@@ -124,10 +124,13 @@ export class PopoverStore<
 	readonly #stickTimeout: Timeout;
 	/** Close parts rendered inside the Popup; a modal popover traps focus only with one. */
 	readonly closeParts: ClosePartCount = closePartCount();
-	/** The id of the Title part in the document, which the popup's `aria-labelledby` names. */
-	readonly titleId: ClaimedValue<string> = new ClaimedValue<string>();
+	/**
+	 * The id of the Title part in the document, which the popup's `aria-labelledby` names. The title
+	 * renders inside the popup, so the popup names it before the first effects run.
+	 */
+	readonly titleId: ClaimedValue<string>;
 	/** The id of the Description part in the document, which the popup's `aria-describedby` names. */
-	readonly descriptionId: ClaimedValue<string> = new ClaimedValue<string>();
+	readonly descriptionId: ClaimedValue<string>;
 	/**
 	 * The focus guards that bridge Tab between the active trigger and the portalled popup (set by
 	 * the trigger and the Popup's focus manager): bookkeeping nothing renders.
@@ -210,6 +213,12 @@ export class PopoverStore<
 		super(props, { ...deps, kind: POPOVER_KIND });
 		this.#props = props;
 		this.#stickTimeout = new Timeout(deps.platform.scheduler);
+		const expected = () => true;
+		this.titleId = new ClaimedValue({ reserved: `${deps.defaultPopupId}-title`, expected });
+		this.descriptionId = new ClaimedValue({
+			reserved: `${deps.defaultPopupId}-description`,
+			expected,
+		});
 	}
 
 	/** Whether the owning trigger is disabled. */
@@ -329,6 +338,8 @@ export class PopoverStore<
 	/** Starts the store's effects. Call once, while the Root initialises. */
 	override connect(): void {
 		super.connect();
+		this.titleId.connect();
+		this.descriptionId.connect();
 		// The stick timer never outlives the Root.
 		$effect(() => this.#stickTimeout.clear);
 	}

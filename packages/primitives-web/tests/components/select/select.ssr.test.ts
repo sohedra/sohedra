@@ -55,8 +55,9 @@ describe("Select server render", () => {
 		expect(html).toMatch(
 			/<div data-open="" data-side="bottom" data-align="center" role="presentation"/,
 		);
-		expect(html).toContain('<div role="group">');
-		expect(html).toMatch(/<div id="[^"]+" aria-hidden="true">Fruits<\/div>/);
+		const groupLabelId = /<div id="([^"]+)" aria-hidden="true">Fruits<\/div>/.exec(html)?.[1];
+		expect(groupLabelId).toBeDefined();
+		expect(html).toContain(`<div role="group" aria-labelledby="${groupLabelId}">`);
 		expect(html).toContain(
 			'<div role="option" aria-selected="false" tabindex="-1"><div>Apple</div>',
 		);

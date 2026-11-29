@@ -1,7 +1,7 @@
 // What fields, fieldsets, forms and labelables share with the controls in them, as types.
 // Each platform defines the contexts that carry these values; their null values are in
 // `form-null.ts`.
-import type { PlatformTypes, Scheduler } from "../kernel/index.js";
+import type { ClaimSlot, PlatformTypes, Scheduler } from "../kernel/index.js";
 import type { FieldValidityData } from "./form-validity.js";
 
 /** The Field state every field part and field-aware control adds to its own state. */
@@ -207,6 +207,12 @@ export interface LabelableView {
 	resetControlId(): void;
 	/** Claims the label id slot for `token`. Returns the release function. */
 	registerLabelId(token: object, id: string): () => void;
+	/** Where Field.Label claims its id. */
+	readonly labelClaim: ClaimSlot<string>;
+	/** Where a Field.Description claims its id. */
+	readonly descriptionClaim: ClaimSlot<string>;
+	/** Where a Field.Error claims its id while it shows. */
+	readonly errorClaim: ClaimSlot<string>;
 	/** Adds a describing message id. Returns the removal function. */
 	addMessageId(id: string): () => void;
 	/** `aria-describedby` for the control: `external` ids, then the parent's and this labelable's. */

@@ -1,5 +1,6 @@
-// Field's rules: the form error for a field's name, whether an error is one, the state of a part a
-// Field.Item disables too, and the control a label press focuses.
+// Field's rules: the form error for a field's name, whether an error is one, whether the field
+// shows an error, the state of a part a Field.Item disables too, and the control a label press
+// focuses.
 
 import { describe, expect, it } from "vitest";
 
@@ -8,8 +9,15 @@ import {
 	getFormError,
 	isFormError,
 	labelFocusTargetId,
+	showsFieldError,
 } from "../../../src/components/field/index.js";
-import { DEFAULT_FIELD_ROOT_STATE } from "../../../src/foundation/form/index.js";
+import {
+	DEFAULT_FIELD_ROOT_STATE,
+	DEFAULT_VALIDITY_STATE,
+	type FieldRootView,
+	type FormErrors,
+	NULL_FIELD,
+} from "../../../src/foundation/form/index.js";
 
 describe("getFormError", () => {
 	it("returns the error under the field's name, or null without a name", () => {
@@ -39,6 +47,38 @@ describe("isFormError", () => {
 			expect(isFormError(error)).toBe(expected);
 		},
 	);
+});
+
+describe("showsFieldError", () => {
+	interface Options {
+		valid?: boolean | null;
+		errors?: FormErrors;
+		disabled?: boolean;
+	}
+
+	/** The null field named `email`, with this validity, form errors and disabled state. */
+	function field(options: Options): FieldRootView {
+		return {
+			...NULL_FIELD,
+			name: "email",
+			state: { ...DEFAULT_FIELD_ROOT_STATE, disabled: options.disabled ?? false },
+			validityData: {
+				...NULL_FIELD.validityData,
+				state: { ...DEFAULT_VALIDITY_STATE, valid: options.valid ?? null },
+			},
+			form: { ...NULL_FIELD.form, errors: options.errors ?? {} },
+		};
+	}
+
+	it.each<{ name: string; options: Options; shows: boolean }>([
+		{ name: "a valid field", options: {}, shows: false },
+		{ name: "an invalid field", options: { valid: false }, shows: true },
+		{ name: "a form error for its name", options: { errors: { email: "taken" } }, shows: true },
+		{ name: "a form error for another name", options: { errors: { other: "x" } }, shows: false },
+		{ name: "a disabled invalid field", options: { valid: false, disabled: true }, shows: false },
+	])("answers $shows for $name", ({ options, shows }) => {
+		expect(showsFieldError(field(options))).toBe(shows);
+	});
 });
 
 describe("fieldItemPartState", () => {

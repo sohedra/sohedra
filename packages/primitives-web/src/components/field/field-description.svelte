@@ -28,12 +28,9 @@
 	const labelable = LabelableContext.getOr(NULL_LABELABLE);
 
 	// 3. Shared behaviours
-	// The control's `aria-describedby` names this id while the element is in the document: claimed
-	// in effect timing, so the attribute appears after hydration. An empty id describes nothing.
-	const message = {
-		claim: (_token: object, messageId: string) => labelable.addMessageId(messageId),
-	};
-	const claimed = useClaimedId(message, () => ({ id, claimed: id !== "" }), {
+	// The control's `aria-describedby` names this id while the element is in the document, and from
+	// the server render on. An empty id describes nothing.
+	const claimed = useClaimedId(labelable.descriptionClaim, () => ({ id, claimed: id !== "" }), {
 		defaultId: sohedraId(uid),
 	});
 </script>

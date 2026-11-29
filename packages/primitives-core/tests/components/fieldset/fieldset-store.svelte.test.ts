@@ -1,16 +1,24 @@
-// FieldsetStore: disabled by its own prop or an enclosing fieldset, and its legend's id.
+// FieldsetStore: disabled by its own prop or an enclosing fieldset, and its legend's id, which it
+// names before its first effects run.
 
+import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 
 import { FieldsetStore, type FieldsetStoreProps } from "../../../src/components/fieldset/index.js";
 import { type FieldsetView, NULL_FIELDSET } from "../../../src/foundation/form/index.js";
+import { root } from "../../kit/kit-effects.svelte.js";
 
 type MutableProps = { -readonly [K in keyof FieldsetStoreProps]: FieldsetStoreProps[K] };
 
-/** The store as Fieldset.Root builds it, over `$state` props, inside `parent` when given. */
+/**
+ * The store as Fieldset.Root builds it, over `$state` props, inside `parent` when given, connected
+ * and past its first effects.
+ */
 function setup(initial: Partial<MutableProps> = {}, parent: FieldsetView = NULL_FIELDSET) {
 	const props = $state<MutableProps>({ disabled: undefined, ...initial });
-	const store = new FieldsetStore(() => props, { parent });
+	const store = new FieldsetStore(() => props, { parent, legendId: "legend" });
+	root(() => store.connect());
+	flushSync();
 	return { store, props };
 }
 
@@ -56,6 +64,19 @@ describe("FieldsetStore", () => {
 		releaseA();
 		expect(store.legendId).toBe("legend-b");
 		releaseB();
+		expect(store.legendId).toBeUndefined();
+	});
+
+	it("names its legend's reserved id until its first effects run", () => {
+		const store = new FieldsetStore(() => ({ disabled: undefined }), {
+			parent: NULL_FIELDSET,
+			legendId: "legend",
+		});
+		expect(store.legendId).toBe("legend");
+
+		root(() => store.connect());
+		flushSync();
+
 		expect(store.legendId).toBeUndefined();
 	});
 });

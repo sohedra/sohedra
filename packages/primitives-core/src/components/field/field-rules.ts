@@ -1,4 +1,9 @@
-import type { FieldItemView, FieldRootState, FormErrors } from "../../foundation/form/index.js";
+import type {
+	FieldItemView,
+	FieldRootState,
+	FieldRootView,
+	FormErrors,
+} from "../../foundation/form/index.js";
 
 /** The form error for `name`, or `null`. Only an own property of `errors` counts. */
 export function getFormError(
@@ -11,6 +16,18 @@ export function getFormError(
 /** Whether `error` is a non-empty form error. */
 export function isFormError(error: string | string[] | null | undefined): boolean {
 	return Boolean(Array.isArray(error) ? error.length : error);
+}
+
+/**
+ * Whether the field shows an error to a Field.Error without `match`: a form error for its name, or
+ * native invalidity, while it is enabled.
+ */
+export function showsFieldError(field: FieldRootView): boolean {
+	return (
+		!field.state.disabled &&
+		(isFormError(getFormError(field.form.errors, field.name)) ||
+			field.validityData.state.valid === false)
+	);
 }
 
 /**

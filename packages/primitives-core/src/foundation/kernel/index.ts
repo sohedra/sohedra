@@ -12,7 +12,12 @@ export { Controllable } from "./kernel-controllable.svelte.js";
 export { HeldKey } from "./kernel-held-key.js";
 export { partId, sohedraId } from "./kernel-id.js";
 export { error, resetLogs, warn } from "./kernel-log.js";
-export { ClaimedValue } from "./kernel-claimed-value.svelte.js";
+export {
+	type ClaimReservation,
+	ClaimedValue,
+	type ClaimedValueReserve,
+	type ClaimSlot,
+} from "./kernel-claimed-value.svelte.js";
 export type {
 	InteractionEventType,
 	KeyInput,

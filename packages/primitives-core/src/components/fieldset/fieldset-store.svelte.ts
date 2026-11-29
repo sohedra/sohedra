@@ -12,6 +12,8 @@ export interface FieldsetStoreProps {
 export interface FieldsetStoreDeps {
 	/** The enclosing fieldset: `NULL_FIELDSET` outside one. */
 	readonly parent: FieldsetView;
+	/** The id its legend takes, which the fieldset names from the server render on. */
+	readonly legendId: string;
 }
 
 /**
@@ -24,8 +26,11 @@ export class FieldsetStore implements FieldsetView {
 	readonly #parent: FieldsetView;
 
 	// 2. Owned objects
-	/** The id of the legend that names the fieldset, claimed by Fieldset.Legend. */
-	readonly #legend = new ClaimedValue<string>();
+	/**
+	 * Where Fieldset.Legend claims its id. The legend renders after the fieldset's element, so the
+	 * fieldset names it before the first effects run.
+	 */
+	readonly legendClaim: ClaimedValue<string>;
 
 	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor.
 	/** `false`: a real fieldset. */
@@ -41,14 +46,21 @@ export class FieldsetStore implements FieldsetView {
 	constructor(props: () => FieldsetStoreProps, deps: FieldsetStoreDeps) {
 		this.#props = props;
 		this.#parent = deps.parent;
+		this.legendClaim = new ClaimedValue({ reserved: deps.legendId, expected: () => true });
 	}
 
-	/** The legend's id, once a Fieldset.Legend has mounted. */
+	/** The legend's id: while a Fieldset.Legend is in the document, and in the first render. */
 	get legendId(): string | undefined {
-		return this.#legend.current;
+		return this.legendClaim.current;
 	}
 
 	// 4. Intents
 	/** Claims the legend's id for `token`. Returns the release function. */
-	registerLegendId = (token: object, id: string): (() => void) => this.#legend.claim(token, id);
+	registerLegendId = (token: object, id: string): (() => void) => this.legendClaim.claim(token, id);
+
+	// 5. Lifetime
+	/** Ends the legend's assumption after the first effects. Called once by Fieldset.Root. */
+	connect(): void {
+		this.legendClaim.connect();
+	}
 }

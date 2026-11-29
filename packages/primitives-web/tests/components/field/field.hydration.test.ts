@@ -2,6 +2,7 @@
 // ids, labels, descriptions and errors kept, focus and text the page held before hydration, and
 // hydration without a mismatch.
 
+import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
@@ -11,11 +12,13 @@ import {
 	serverHtmlOnPage,
 	ssrHydration,
 } from "../../kit/kit-server.js";
+import FieldLabelControlSwap from "./fixtures/field-label-control-swap.svelte";
 import FieldPage from "./fixtures/field-page.svelte";
 import FieldSsrFields from "./fixtures/field-ssr-fields.svelte";
 
 const PAGE = new URL("./fixtures/field-page.svelte", import.meta.url);
 const FIELDS = new URL("./fixtures/field-ssr-fields.svelte", import.meta.url);
+const SWAP = new URL("./fixtures/field-label-control-swap.svelte", import.meta.url);
 
 describe("Field hydration", () => {
 	it("names each control by its label before and after hydration", async () => {
@@ -92,6 +95,47 @@ describe("Field hydration", () => {
 		// after mount, so they appear after hydration.)
 		const ids = (elements: typeof before) => elements.map(({ tag, id }) => `${tag}#${id}`);
 		expect(ids(after)).toEqual(ids(before));
+	});
+
+	it("names and describes only elements in the document once hydrated", async () => {
+		ssrHydration(FieldSsrFields, {}, await renderOnServer(FIELDS), (container) => {
+			const ids = new Set(Array.from(container.querySelectorAll("[id]"), (element) => element.id));
+			const named = Array.from(
+				container.querySelectorAll("[aria-labelledby], [aria-describedby]"),
+				(element) =>
+					`${element.getAttribute("aria-labelledby") ?? ""} ${element.getAttribute("aria-describedby") ?? ""}`,
+			).flatMap((list) => list.split(" ").filter(Boolean));
+			expect(named.length).toBeGreaterThan(0);
+			expect(named.filter((id) => !ids.has(id))).toEqual([]);
+		});
+	});
+
+	it("keeps aria-labelledby valid when toggling from Checkbox.Root to Select.Root after hydration", async () => {
+		const html = await renderOnServer(SWAP);
+		const server = serverHtmlOnPage(html);
+		const serverLabel = server.querySelector<HTMLElement>('[data-testid="label"]')!;
+		expect(serverLabel.id).not.toBe("");
+		expect(server.querySelector('[data-testid="checkbox"]')).toHaveAttribute(
+			"aria-labelledby",
+			serverLabel.id,
+		);
+		server.remove();
+
+		// `ssrHydration` throws if hydration logs a warning.
+		ssrHydration(FieldLabelControlSwap, {}, html, (container) => {
+			const find = (testid: string) => container.querySelector(`[data-testid="${testid}"]`)!;
+			const toggle = container.querySelector<HTMLButtonElement>("button:not([role])")!;
+			const label = find("label");
+			expect(find("checkbox")).toHaveAttribute("aria-labelledby", label.id);
+
+			toggle.click();
+			flushSync();
+			expect(find("trigger")).toHaveAttribute("aria-labelledby", label.id);
+
+			toggle.click();
+			flushSync();
+			expect(find("checkbox")).toHaveAttribute("aria-labelledby", label.id);
+		});
 	});
 
 	// The autofocused field (b) has no Field.Label, so this checks that the label of an unfocused

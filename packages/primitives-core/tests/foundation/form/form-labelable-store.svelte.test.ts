@@ -163,6 +163,58 @@ describe("LabelableStore", () => {
 	});
 });
 
+describe("LabelableStore with reserved ids", () => {
+	const RESERVED = { label: "l", description: "d", error: "e" };
+
+	it("names the description and the error it expects until its first effects run", () => {
+		const showsError = $state({ value: true });
+		const store = new LabelableStore({
+			defaultId: "scope",
+			parent: NULL_LABELABLE,
+			reserved: RESERVED,
+			expects: { description: () => true, error: () => showsError.value },
+		});
+		expect(store.labelId).toBeUndefined();
+		expect(store.describedBy(undefined)).toBe("d e");
+		showsError.value = false;
+		expect(store.describedBy(undefined)).toBe("d");
+
+		root(() => store.connect());
+		flushSync();
+
+		expect(store.describedBy(undefined)).toBeUndefined();
+	});
+
+	it("names a label, description or error once its part takes the reserved id", () => {
+		const store = new LabelableStore({
+			defaultId: "scope",
+			parent: NULL_LABELABLE,
+			reserved: RESERVED,
+		});
+		store.labelClaim.reserve?.();
+		store.errorClaim.reserve?.()?.assume(undefined);
+
+		expect(store.labelId).toBe("l");
+		expect(store.describedBy(undefined)).toBeUndefined();
+	});
+
+	it("keeps claimed messages after the reserved ones, in claim order", () => {
+		const store = new LabelableStore({
+			defaultId: "scope",
+			parent: NULL_LABELABLE,
+			reserved: RESERVED,
+		});
+		root(() => store.connect());
+		flushSync();
+
+		store.descriptionClaim.claim({}, "extra");
+		store.errorClaim.reserve?.()?.claim({}, "e");
+		store.descriptionClaim.reserve?.()?.claim({}, "d");
+
+		expect(store.describedBy(undefined)).toBe("d e extra");
+	});
+});
+
 describe("LabelableControlId", () => {
 	it("renders the scope's id before registering, then its own", () => {
 		const { store, control } = setup();

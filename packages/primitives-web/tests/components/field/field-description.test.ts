@@ -6,6 +6,7 @@ import { render } from "vitest-browser-svelte";
 
 import FieldDemo from "./fixtures/field-demo.svelte";
 import FieldItemState from "./fixtures/field-item-state.svelte";
+import FieldSsrFields from "./fixtures/field-ssr-fields.svelte";
 
 describe("Field.Description", () => {
 	it("follows the control's own aria-describedby", async () => {
@@ -18,6 +19,12 @@ describe("Field.Description", () => {
 		expect(control.element().getAttribute("aria-describedby")).toBe(
 			`external-description ${screen.getByText("Description").element().id}`,
 		);
+	});
+
+	it("describes nothing in a field rendered without a description", async () => {
+		const screen = await render(FieldSsrFields);
+
+		await expect.element(screen.getByTestId("control-b")).not.toHaveAttribute("aria-describedby");
 	});
 
 	it("leaves an empty id out of the control's aria-describedby", async () => {

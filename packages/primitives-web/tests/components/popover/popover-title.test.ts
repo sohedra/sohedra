@@ -6,6 +6,15 @@ import { page } from "vitest/browser";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
 
 describe("Popover.Title", () => {
+	it("leaves a popup rendered without a title or description unnamed and undescribed", async () => {
+		await render(PopoverDemo, { open: true });
+
+		const popup = page.getByRole("dialog");
+		await expect.element(popup).toBeVisible();
+		await expect.element(popup).not.toHaveAttribute("aria-labelledby");
+		await expect.element(popup).not.toHaveAttribute("aria-describedby");
+	});
+
 	describe("prop: id", () => {
 		it.each([undefined, null])(
 			"keeps the generated id the popup is labelled by when it is %s",

@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-	import { ClaimedValue } from "@sohedra/primitives-core/foundation/kernel";
+	import { ClaimedValue, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 
 	import { Part } from "../../foundation/kernel/index.js";
 	import { SelectGroupContext } from "./select-context.js";
@@ -18,9 +18,13 @@
 	// 1. Props
 	let { ref = $bindable(null), ...rest }: SelectGroupProps = $props();
 
+	const uid = $props.id();
+
 	// 2. Store and context
-	// The id of the label the group is labelled by, claimed by Select.GroupLabel.
-	const labelId = new ClaimedValue<string>();
+	// The id of the label the group is labelled by, claimed by Select.GroupLabel, which renders
+	// inside the group.
+	const labelId = new ClaimedValue({ reserved: sohedraId(uid, "label"), expected: () => true });
+	labelId.connect();
 	SelectGroupContext.set(labelId);
 </script>
 

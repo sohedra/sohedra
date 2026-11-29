@@ -28,12 +28,17 @@
 		field: FieldRootContext.get("Field.Item"),
 	});
 	FieldItemContext.set(item);
-	LabelableContext.set(
-		new LabelableStore({
-			defaultId: sohedraId(uid),
-			parent: LabelableContext.getOr(NULL_LABELABLE),
-		}),
-	);
+	const labelable = new LabelableStore({
+		defaultId: sohedraId(uid),
+		parent: LabelableContext.getOr(NULL_LABELABLE),
+		reserved: {
+			label: sohedraId(uid, "label"),
+			description: sohedraId(uid, "description"),
+			error: sohedraId(uid, "error"),
+		},
+	});
+	labelable.connect();
+	LabelableContext.set(labelable);
 </script>
 
 <Part tag="div" bind:ref state={item.state} attrs={fieldStateMapping} user={rest} />

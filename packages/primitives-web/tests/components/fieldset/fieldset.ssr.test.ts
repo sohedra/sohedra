@@ -1,18 +1,22 @@
-// What Fieldset's server HTML holds: a native fieldset, disabled when the root is, with each
-// legend's id; the legend names its fieldset only after hydration.
+// What Fieldset's server HTML holds: a native fieldset, disabled when the root is, named by its
+// legend's id.
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
 
 import FieldsetPage from "./fixtures/fieldset-page.svelte";
 
 describe("Fieldset server render", () => {
-	it("renders native fieldsets and legends with ids, but no aria-labelledby yet", () => {
+	it("renders native fieldsets named by their legends' ids", () => {
 		const { body } = render(FieldsetPage);
 		expect(body.match(/<fieldset/g)).toHaveLength(2);
-		expect(body.match(/<div[^>]*\bid="[^"]+"[^>]*>(?:<!---->)*(?:Billing|Shipping)/g)).toHaveLength(
-			2,
+		const legendIds = [
+			...body.matchAll(/<div[^>]*\bid="([^"]+)"[^>]*>(?:<!---->)*(?:Billing|Shipping)/g),
+		].map((match) => match[1]);
+		expect(legendIds).toHaveLength(2);
+		const labelledBy = [...body.matchAll(/<fieldset[^>]*aria-labelledby="([^"]+)"/g)].map(
+			(match) => match[1],
 		);
-		expect(body).not.toContain("aria-labelledby");
+		expect(labelledBy).toEqual(legendIds);
 	});
 
 	it("disables every fieldset and its fields when the root is disabled", () => {

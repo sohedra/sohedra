@@ -1,7 +1,7 @@
 // What a control sees outside a field, a labelable, a form, a fieldset and a field item: values
 // that do nothing and say `isNull`. A platform hands them to a store when its context holds none;
 // the field's null value carries the form's.
-import { inertPlatform } from "../kernel/index.js";
+import { type ClaimSlot, inertPlatform } from "../kernel/index.js";
 import type {
 	FieldRootView,
 	FieldRootState,
@@ -75,6 +75,9 @@ export const NULL_FIELD: FieldRootView = /* @__PURE__ */ Object.freeze({
 	reset: noop,
 });
 
+/** A claim nothing reads. */
+const NULL_CLAIM: ClaimSlot<string> = /* @__PURE__ */ Object.freeze({ claim: () => noop });
+
 /** The labelable a control sees outside `Field.Root` and `Field.Item`. */
 export const NULL_LABELABLE: LabelableView = /* @__PURE__ */ Object.freeze({
 	isNull: true,
@@ -84,6 +87,9 @@ export const NULL_LABELABLE: LabelableView = /* @__PURE__ */ Object.freeze({
 	registerControlId: noop,
 	resetControlId: noop,
 	registerLabelId: () => noop,
+	labelClaim: NULL_CLAIM,
+	descriptionClaim: NULL_CLAIM,
+	errorClaim: NULL_CLAIM,
 	addMessageId: () => noop,
 	describedBy: (external: string | undefined | null) => external || undefined,
 });

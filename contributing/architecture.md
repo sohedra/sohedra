@@ -305,11 +305,19 @@ its row in the same change: `pnpm lint` fails on a job without one.
 
 - **Accessibility.** Role and state attributes are written on the `<Part>` tag from store state.
   Attributes that link elements (`aria-labelledby`, `aria-controls`) come from the wiring that owns
-  the link, and name an id only while its element is in the document. Ids come from `$props.id()`
-  through `sohedraId(uid, suffix)`; a part renders `partId(id, generated)`, so an `id` prop that is
-  `undefined` or `null` keeps the generated id. Core moves focus only through `platform.focus`. On
-  Lynx, a part sets every stable `accessibility-*` attribute that describes it, also where an engine
-  drops it today.
+  the link, and after the first effects name an id only while its element is in the document.
+- **Claimed ids.** A part whose id another element names (a Title, Label, Description, Legend or
+  Error) claims it on its owner's `ClaimedValue`, which reserves a default id from the owner's own.
+  On the server and in the client's first render, which match, the owner names what it assumes: a
+  part that renders inside the named element (a Legend, a Title, a Description) is assumed there; a
+  Label once it has rendered, so a fallback name (a legend, a native label) still applies without
+  one; an Error while it shows, by the field's state when it renders after its control. The owner's
+  first effects end the assumptions: from then on only claims count, so no attribute names a missing
+  element. A part given its own `id` after its owner rendered is named from hydration on. Ids come
+  from `$props.id()` through `sohedraId(uid, suffix)`; a part renders `partId(id, generated)`, so an
+  `id` prop that is `undefined` or `null` keeps the generated id. Core moves focus only through
+  `platform.focus`. On Lynx, a part sets every stable `accessibility-*` attribute that describes it,
+  also where an engine drops it today.
 - **Styling hooks.** The web exports `<X><Part>DataAttributes` (`data-<state>`) and
   `<X><Part>CssVariables`, each entry with a doc comment, and maps state to them with a
   `…StateMapping` in `<x>-attributes.ts`. Every `data-…` and `--…` name is spelled once, in its
@@ -318,8 +326,8 @@ its row in the same change: `pnpm lint` fails on a job without one.
   attribute. `<x>-attributes.ts` holds styling hooks only, never ARIA. A value that changes every
   frame is a CSS variable on the web and a main-thread value on Lynx, never store state.
 - **Server rendering.** Effects and attachments don't run on the server, so code that needs an
-  element lives in one. Ids match between server and browser. Before hydration, only an attribute
-  naming a claimed id, a Positioner's position and focus guards may differ.
+  element lives in one. Ids match between server and browser, and so do claimed ids' links. Before
+  hydration, only a Positioner's position and focus guards may differ.
 - **Events.** `mergeProps` chains handlers of one event, rightmost first, so `after` runs first,
   then the user's handler, then the part's own: a user calls `event.preventSohedraHandler()` to skip
   ours. A component stops an event's propagation only where its behavior needs it. Core never makes

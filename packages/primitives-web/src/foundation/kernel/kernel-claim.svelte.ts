@@ -1,4 +1,4 @@
-import { type ClaimedValue, partId } from "@sohedra/primitives-core/foundation/kernel";
+import { type ClaimSlot, partId } from "@sohedra/primitives-core/foundation/kernel";
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 
@@ -65,16 +65,27 @@ export interface ClaimedIdOptions {
 
 /**
  * A part whose id another element names (a Title, a Description, a Label): `props` hold its `id`
- * (the prop, else `fixed.defaultId`) with its claim on `slot` as an attachment, so the owner names
- * it only while it is in the document. Spread `props` once on the part's element.
+ * (the prop, else the id the slot reserves for one part, else `fixed.defaultId`) with its claim on
+ * `slot` as an attachment, so the owner names it while it is in the document. Before the slot's
+ * first effects run (on the server too), the owner names what the part assumes: its id while
+ * claimed. Spread `props` once on the part's element.
  */
 export function useClaimedId(
-	slot: Pick<ClaimedValue<string>, "claim">,
+	slot: ClaimSlot<string>,
 	options: () => ClaimedIdOptions,
 	fixed: { readonly defaultId: string },
 ): { readonly props: Props } {
-	const id = $derived(partId(options().id, fixed.defaultId));
+	const reservation = slot.reserve?.();
+	const id = $derived(partId(options().id, reservation?.value ?? fixed.defaultId));
 	const claimed = $derived(options().claimed ?? true);
+	if (reservation) {
+		const initial = options();
+		const assumed = (initial.claimed ?? true) ? partId(initial.id, reservation.value) : undefined;
+		reservation.assume(assumed);
+		// The part is gone: the next one takes the reserved id.
+		$effect(() => reservation.release);
+	}
+	const claim = reservation ?? slot;
 	return {
 		props: {
 			get id() {
@@ -82,7 +93,7 @@ export function useClaimedId(
 			},
 			...attachmentProps(
 				attachClaim(
-					(token, value: string) => slot.claim(token, value),
+					(token, value: string) => claim.claim(token, value),
 					() => (claimed ? id : undefined),
 				),
 			),

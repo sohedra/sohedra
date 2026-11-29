@@ -1,7 +1,7 @@
 import type { FieldRootView, ValidityFlag } from "../../foundation/form/index.js";
 import { type Platform, type PlatformTypes, watch } from "../../foundation/kernel/index.js";
 import { Presence } from "../../foundation/presence/index.js";
-import { getFormError, isFormError } from "./field-rules.js";
+import { getFormError, isFormError, showsFieldError } from "./field-rules.js";
 import type { FieldErrorMessage, FieldErrorState } from "./field-types.js";
 
 /** The Field.Error props the store reads. */
@@ -62,7 +62,7 @@ export class FieldErrorStore<T extends PlatformTypes = PlatformTypes> {
 		if (this.#specificMatch) {
 			return Boolean(this.#field.validityData.state[this.#specificMatch]);
 		}
-		return this.#hasFormError || this.#field.validityData.state.valid === false;
+		return showsFieldError(this.#field);
 	});
 
 	/** The message to show: the current one while rendered, the last rendered one after. */
