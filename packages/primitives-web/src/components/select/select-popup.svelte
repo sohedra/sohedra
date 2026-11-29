@@ -9,7 +9,8 @@
 </script>
 
 <script lang="ts">
-	import type { UIEventHandler } from "svelte/elements";
+	import { ROVING_KEYS } from "@sohedra/primitives-core/foundation/composite";
+	import type { KeyboardEventHandler, UIEventHandler } from "svelte/elements";
 
 	import { useTypeahead } from "../../foundation/collection/index.js";
 	import { FOCUSABLE_POPUP_PROPS } from "../../foundation/focus/index.js";
@@ -30,6 +31,7 @@
 		useListNavigationPopup,
 	} from "../../foundation/list/index.js";
 	import { popupTransitionStateMapping, usePopupElement } from "../../foundation/popup/index.js";
+	import { ToolbarRootContext } from "../toolbar/toolbar-context.js";
 	import {
 		SelectPopupContext,
 		SelectPositionerContext,
@@ -46,6 +48,7 @@
 	const positioner = SelectPositionerContext.get("Select.Popup");
 	const direction = DirectionContext.getOr(LTR);
 	const csp = CspContext.getOr(DEFAULT_CSP);
+	const insideToolbar = ToolbarRootContext.getOr(null) !== null;
 
 	// 3. Shared behaviours
 	const popup = usePopupElement(select, () => ({ id: undefined, finalFocus }));
@@ -61,6 +64,13 @@
 	SelectPopupContext.set(alignment);
 
 	// 4. Own wiring
+	// In a toolbar, the toolbar mustn't move focus with the popup's arrow, Home and End keys.
+	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {
+		if (insideToolbar && ROVING_KEYS.indexOf(event.key) !== -1) {
+			event.stopPropagation();
+		}
+	};
+
 	const onscroll: UIEventHandler<HTMLElement> = (event) => {
 		if (!select.listElement) {
 			alignment.handleScroll(event.currentTarget);
@@ -95,7 +105,7 @@
 			listNavigation.props,
 			popup.props,
 			listbox,
-			{ onscroll },
+			{ onkeydown, onscroll },
 			scrollbar,
 		]),
 	);

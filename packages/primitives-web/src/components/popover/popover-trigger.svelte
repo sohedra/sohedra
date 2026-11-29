@@ -60,11 +60,7 @@
 	const popover = $derived(trigger.popup);
 	// The trigger's state, and whether a press of it opened the popover.
 	const triggerState = new PopupTriggerStore<WebTypes>(() => ({ popup: popover, id, disabled }));
-	const button = useButton(() => ({
-		disabled,
-		native: nativeButton,
-		composite: trigger.inComposite,
-	}));
+	const button = useButton(() => ({ disabled, native: nativeButton }));
 
 	// 4. Own wiring
 	// A press opens the popover, closes it from the trigger that owns it, or pins a hovered one.
