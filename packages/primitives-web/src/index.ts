@@ -1,6 +1,17 @@
 // The package entry: every component's exports by name, one statement per component, then the
 // shared types the components' public props and state use, one statement per job that holds them.
 export {
+	Checkbox,
+	CheckboxIndicatorDataAttributes,
+	type CheckboxIndicatorProps,
+	type CheckboxIndicatorState,
+	type CheckboxRootChangeEventDetails,
+	type CheckboxRootChangeEventReason,
+	CheckboxRootDataAttributes,
+	type CheckboxRootProps,
+	type CheckboxRootState,
+} from "./components/checkbox/index.js";
+export {
 	CheckboxGroup,
 	type CheckboxGroupChangeEventDetails,
 	type CheckboxGroupChangeEventReason,
