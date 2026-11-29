@@ -12,6 +12,7 @@ import type { Form } from "#lib/components/form/index.js";
 import { dispatch } from "../../kit/kit-events.js";
 import { deferredValidator } from "../../kit/kit-form.js";
 import { settle } from "../../kit/kit-frames.js";
+import CheckboxInField from "../checkbox/fixtures/checkbox-in-field.svelte";
 import FormFields, { type FieldSpec } from "../form/fixtures/form-fields.svelte";
 import FieldBoundInForm from "./fixtures/field-bound-in-form.svelte";
 import FieldControlAndSwitch from "./fixtures/field-control-and-switch.svelte";
@@ -377,6 +378,31 @@ describe("Field.Root validationDebounceTime", () => {
 		await rest(1);
 
 		expect(control.element()).toHaveAttribute("aria-invalid", "true");
+		expect(screen.getByText("error").query()).not.toBe(null);
+	});
+
+	it("validates a checkbox once the time has passed since its change", async () => {
+		const validate = vi.fn((value: unknown) => (value ? "error" : null));
+		const screen = await render(CheckboxInField, {
+			root: { validationDebounceTime: 100, validationMode: "onChange", validate },
+		});
+		const checkbox = screen.getByRole("checkbox").element() as HTMLElement;
+
+		// Fake time: a real click advances fake time past the debounce.
+		dispatch(checkbox, "click");
+
+		expect(validate).not.toHaveBeenCalled();
+		expect(checkbox).not.toHaveAttribute("aria-invalid");
+
+		await rest(99);
+
+		expect(validate).not.toHaveBeenCalled();
+		expect(checkbox).not.toHaveAttribute("aria-invalid");
+
+		await rest(1);
+
+		expect(validate).toHaveBeenCalledTimes(1);
+		expect(checkbox).toHaveAttribute("aria-invalid", "true");
 		expect(screen.getByText("error").query()).not.toBe(null);
 	});
 

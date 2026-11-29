@@ -1,8 +1,9 @@
 // Which field Form focuses: the first invalid one when a submit is blocked or when errors arrive
-// after a submit, and none for errors that arrive without one.
+// after a submit, kept as fields change, reorder or sit in shadow roots, and none for errors that
+// arrive without a submit.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import FormFields, { type FieldSpec } from "./fixtures/form-fields.svelte";
 import FormServerErrors from "./fixtures/form-server-errors.svelte";
@@ -94,6 +95,82 @@ describe("Form", () => {
 			await userEvent.fill(name, "John");
 
 			await expect.element(age).not.toHaveFocus();
+		});
+	});
+
+	describe("with checkbox fields", () => {
+		/** A field `name` whose control is a required checkbox with that test id. */
+		const checkboxField = (name: string, extra: Partial<FieldSpec> = {}): FieldSpec => ({
+			root: { name },
+			controls: [{ kind: "checkbox", props: { required: true, "data-testid": name } }],
+			...extra,
+		});
+
+		it("keeps focusing the first invalid field after its control's value changes", async () => {
+			const screen = await render(FormFields, {
+				fields: ["a", "b"].map((name) => checkboxField(name)),
+			});
+			const submit = screen.getByRole("button", { name: "Submit" });
+			const checkboxA = screen.getByTestId("a");
+
+			await userEvent.click(submit);
+			await expect.element(checkboxA).toHaveFocus();
+
+			// Toggling the checkbox updates its field control registration.
+			await userEvent.click(checkboxA);
+			await userEvent.click(checkboxA);
+
+			await userEvent.click(submit);
+			await expect.element(checkboxA).toHaveFocus();
+		});
+
+		// Each field is moved into its own shadow root, so neither is in document order with the other.
+		it("keeps focusing by registration order across fields in separate shadow roots", async () => {
+			const hosts = [document.createElement("div"), document.createElement("div")];
+			const containers = hosts.map((host) => {
+				const container = document.createElement("div");
+				host.attachShadow({ mode: "open" }).append(container);
+				return container;
+			});
+			document.body.append(...hosts);
+
+			try {
+				const screen = await render(FormFields, {
+					fields: [
+						checkboxField("a", { portal: containers[0] }),
+						checkboxField("b", { portal: containers[1] }),
+					],
+				});
+				const firstRoot = hosts[0]!.shadowRoot!;
+				const checkboxA = firstRoot.querySelector<HTMLElement>('[data-testid="a"]')!;
+				const submit = screen.getByRole("button", { name: "Submit" });
+
+				await userEvent.click(submit);
+				await expect.poll(() => firstRoot.activeElement).toBe(checkboxA);
+
+				await userEvent.click(page.elementLocator(checkboxA));
+				await userEvent.click(page.elementLocator(checkboxA));
+				await userEvent.click(submit);
+
+				await expect.poll(() => firstRoot.activeElement).toBe(checkboxA);
+				await screen.unmount();
+			} finally {
+				for (const host of hosts) host.remove();
+			}
+		});
+
+		it("focuses the first invalid field in document order once keyed fields are reordered", async () => {
+			const fieldFor = (name: string): FieldSpec => ({ key: name, ...checkboxField(name) });
+			const screen = await render(FormFields, { fields: [fieldFor("a"), fieldFor("b")] });
+			const first = screen.getByTestId("a").element();
+
+			// A keyed reorder moves the DOM nodes without mounting them again, so the registration
+			// order keeps the first order while the DOM order flips.
+			await screen.rerender({ fields: [fieldFor("b"), fieldFor("a")] });
+			expect(screen.getByTestId("a").element()).toBe(first);
+
+			await userEvent.click(screen.getByRole("button", { name: "Submit" }));
+			await expect.element(screen.getByTestId("b")).toHaveFocus();
 		});
 	});
 

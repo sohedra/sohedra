@@ -6,7 +6,7 @@
 	import type { ValidityFlag } from "@sohedra/primitives-core/foundation/form";
 
 	export type ControlSpec = {
-		kind?: "input" | "switch";
+		kind?: "input" | "switch" | "checkbox";
 		props?: Record<string, unknown>;
 	};
 
@@ -30,6 +30,7 @@
 </script>
 
 <script lang="ts">
+	import CheckboxRoot from "#lib/components/checkbox/checkbox-root.svelte";
 	import { Field } from "#lib/components/field/index.js";
 	import { Fieldset } from "#lib/components/fieldset/index.js";
 	import { Form } from "#lib/components/form/index.js";
@@ -70,6 +71,8 @@
 		{#each spec.controls ?? [{}] as control, index (index)}
 			{#if control.kind === "switch"}
 				<SwitchRoot style="display: inline-block; width: 16px; height: 16px" {...control.props} />
+			{:else if control.kind === "checkbox"}
+				<CheckboxRoot style="display: inline-block; width: 16px; height: 16px" {...control.props} />
 			{:else}
 				<Field.Control {...control.props} />
 			{/if}
