@@ -1,29 +1,51 @@
 <!--
-  The canonical Collapsible: a Root, a Trigger labelled "Toggle" and a Panel with text, each with
-  the props the test passes.
+	The canonical Collapsible: a Root, a Trigger and a Panel. `mode`: the root's own state, `bound`
+	(`bind:open`), `fixed` (a function binding that declines every write) or `external` (`open`
+	toggled only by a separate button).
 -->
 <script lang="ts">
-	import {
-		Collapsible,
-		type CollapsiblePanelProps,
-		type CollapsibleRootProps,
-		type CollapsibleTriggerProps,
-	} from "#lib/components/collapsible/index.js";
+	import { Collapsible } from "#lib/components/collapsible/index.js";
+
+	type FixtureProps = {
+		mode?: "uncontrolled" | "bound" | "fixed" | "external";
+		rootProps?: Record<string, unknown>;
+		triggerProps?: Record<string, unknown>;
+		panelProps?: Record<string, unknown>;
+		triggerText?: string;
+		panelText?: string;
+		/** Whether the panel is rendered. */
+		panelMounted?: boolean;
+	};
 
 	let {
-		open = $bindable(),
+		mode = "uncontrolled",
 		rootProps = {},
 		triggerProps = {},
 		panelProps = {},
-	}: {
-		open?: boolean | undefined;
-		rootProps?: CollapsibleRootProps;
-		triggerProps?: CollapsibleTriggerProps;
-		panelProps?: CollapsiblePanelProps;
-	} = $props();
+		triggerText = "",
+		panelText = "This is panel content",
+		panelMounted = true,
+	}: FixtureProps = $props();
+
+	let open = $state(false);
 </script>
 
-<Collapsible.Root bind:open {...rootProps}>
-	<Collapsible.Trigger {...triggerProps}>Toggle</Collapsible.Trigger>
-	<Collapsible.Panel data-testid="panel" {...panelProps}>Content</Collapsible.Panel>
-</Collapsible.Root>
+{#snippet parts()}
+	<Collapsible.Trigger {...triggerProps}>{triggerText}</Collapsible.Trigger>
+	{#if panelMounted}
+		<Collapsible.Panel {...panelProps}>{panelText}</Collapsible.Panel>
+	{/if}
+{/snippet}
+
+{#if mode === "bound"}
+	<Collapsible.Root {...rootProps} bind:open>{@render parts()}</Collapsible.Root>
+{:else if mode === "fixed"}
+	<Collapsible.Root {...rootProps} bind:open={() => open, () => {}}
+		>{@render parts()}</Collapsible.Root
+	>
+{:else if mode === "external"}
+	<Collapsible.Root {...rootProps} {open}>{@render parts()}</Collapsible.Root>
+	<button type="button" onclick={() => (open = !open)}>toggle</button>
+{:else}
+	<Collapsible.Root {...rootProps}>{@render parts()}</Collapsible.Root>
+{/if}
