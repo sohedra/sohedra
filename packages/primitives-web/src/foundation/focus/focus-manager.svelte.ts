@@ -658,6 +658,7 @@ export function useFocusManager(
 					const focusInitial = (target: FocusableElement, sync: boolean) => {
 						enqueueFocus(target, {
 							sync,
+							initial: true,
 							preventScroll: target === focusElement,
 							shouldFocus() {
 								// Closed meanwhile (tabbing out of a kept-mounted popup): don't pull focus back.

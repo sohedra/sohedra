@@ -10,6 +10,11 @@ interface EnqueueFocusOptions {
 	sync?: boolean | undefined;
 	/** Decides, when the frame runs, whether focus should still move. */
 	shouldFocus?: (() => boolean) | undefined;
+	/**
+	 * Whether this is a popup's initial focus: a later one replaces it, but it doesn't count as a
+	 * newer request that another opening's initial focus stands down for.
+	 */
+	initial?: boolean | undefined;
 }
 
 let pending: (() => void) | undefined;
@@ -30,8 +35,10 @@ export function enqueueFocus(
 	element: FocusableElement | null | undefined,
 	options: EnqueueFocusOptions = {},
 ): () => void {
-	const { preventScroll = false, sync = false, shouldFocus } = options;
-	requests += 1;
+	const { preventScroll = false, sync = false, shouldFocus, initial = false } = options;
+	if (!initial) {
+		requests += 1;
+	}
 	pending?.();
 	pending = undefined;
 
@@ -56,7 +63,10 @@ export function enqueueFocus(
 	};
 }
 
-/** How many focuses were requested on the page so far: a caller compares two reads to tell. */
+/**
+ * How many focuses other than a popup's initial focus were requested on the page so far: a caller
+ * compares two reads to tell.
+ */
 export function focusRequestCount(): number {
 	return requests;
 }
