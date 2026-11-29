@@ -1,5 +1,5 @@
-// Accordion's server HTML: an open item's trigger and panel name each other, items render their
-// index as -1 until they register, and a closed panel is left out unless kept mounted.
+// Accordion's server HTML: an open item's trigger and panel name each other, items render the index
+// they take in render order, and a closed panel is left out unless kept mounted.
 
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
@@ -21,8 +21,15 @@ describe("Accordion server render", () => {
 
 		expect(/aria-controls="([^"]+)"/.exec(trigger)?.[1]).toBe(/ id="([^"]+)"/.exec(panel)?.[1]);
 		expect(/aria-labelledby="([^"]+)"/.exec(panel)?.[1]).toBe(/ id="([^"]+)"/.exec(trigger)?.[1]);
-		expect(trigger).toContain('data-index="-1"');
+		expect(trigger).toContain('data-index="0"');
 		expect(panel).toContain('data-open=""');
+	});
+
+	it("renders each item's index in render order before the items register", () => {
+		const { body } = render(AccordionDemo, { props: { items: [{}, {}] } });
+		const indices = [...body.matchAll(/<button\b[^>]*data-index="(-?\d+)"/g)].map((m) => m[1]);
+
+		expect(indices).toEqual(["0", "1"]);
 	});
 
 	it("leaves a closed panel out, and renders it hidden when the root keeps panels mounted", () => {

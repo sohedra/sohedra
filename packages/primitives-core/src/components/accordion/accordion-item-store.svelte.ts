@@ -80,8 +80,8 @@ export class AccordionItemStore<T extends PlatformTypes = PlatformTypes> {
 	readonly state: AccordionItemState = $derived.by(() => ({
 		...this.#root.state,
 		hidden: !this.open && !this.collapsible.mounted,
-		// `-1` until the item's element registers, so the server renders no guess.
-		index: this.entry.element === null ? -1 : this.entry.index,
+		// Guessed from render order until the item's element registers, so the server knows it too.
+		index: this.entry.index,
 		disabled: this.disabled,
 		open: this.open,
 	}));

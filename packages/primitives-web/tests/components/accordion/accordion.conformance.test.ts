@@ -25,8 +25,6 @@ import AccordionWrapper from "./fixtures/accordion-wrapper.svelte";
 type Part = Component<Record<string, unknown>>;
 
 const open = { on: { open: true }, off: { open: false } };
-// An item's index is `-1` until it registers after mount.
-const settledOnMount = { "data-index": { server: "-1", client: "0" } };
 const source = (file: string) => ({
 	url: new URL(`../../../src/components/accordion/${file}`, import.meta.url).href,
 	name: "default",
@@ -57,7 +55,6 @@ const itemSetup: ConformanceSetup<AccordionItemState> = {
 	part: AccordionItem as Part,
 	wrapper: AccordionRootWrapper,
 	props: { value: "item" },
-	settledOnMount,
 	defaultTag: "div",
 	server: {
 		part: source("accordion-item.svelte"),
@@ -72,7 +69,6 @@ describeConformance("Accordion.Item", () => itemSetup);
 const headerSetup: ConformanceSetup<AccordionHeaderState> = {
 	part: AccordionHeader as Part,
 	wrapper: AccordionWrapper,
-	settledOnMount,
 	defaultTag: "h3",
 	server: { part: source("accordion-header.svelte"), wrapper },
 	state: { attribute: "data-open", ...open, isOn: (state) => state.open },
@@ -84,7 +80,6 @@ describeConformance("Accordion.Header", () => headerSetup);
 const triggerSetup: ConformanceSetup<AccordionTriggerState> = {
 	part: AccordionTrigger as Part,
 	wrapper: AccordionWrapper,
-	settledOnMount,
 	defaultTag: "button",
 	server: { part: source("accordion-trigger.svelte"), wrapper },
 	state: { attribute: "data-panel-open", ...open, isOn: (state) => state.open },
@@ -104,7 +99,6 @@ const panelSetup: ConformanceSetup<AccordionPanelState> = {
 	part: AccordionPanel as Part,
 	wrapper: AccordionWrapper,
 	props: { keepMounted: true },
-	settledOnMount,
 	defaultTag: "div",
 	server: { part: source("accordion-panel.svelte"), wrapper },
 	state: { attribute: "data-open", ...open, isOn: (state) => state.open },
