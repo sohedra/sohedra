@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import { REASONS } from "../../../src/foundation/kernel/index.js";
-import { pressOpenState } from "../../../src/foundation/popup/index.js";
+import { hoverOpenInstantType, pressOpenState } from "../../../src/foundation/popup/index.js";
 import {
 	awaitsUnmount,
 	closesUnheard,
@@ -126,5 +126,21 @@ describe("openValuesToFollow", () => {
 		// session heard of the close.
 		expect(openValuesToFollow(true, false, true)).toEqual([false, true]);
 		expect(openValuesToFollow(false, true, false)).toEqual([true, false]);
+	});
+});
+
+describe("hoverOpenInstantType", () => {
+	it("skips transitions for a focus opening and a press or Escape close", () => {
+		expect(hoverOpenInstantType(true, REASONS.triggerFocus, undefined)).toBe("focus");
+		expect(hoverOpenInstantType(false, REASONS.triggerPress, undefined)).toBe("dismiss");
+		expect(hoverOpenInstantType(false, REASONS.escapeKey, "focus")).toBe("dismiss");
+	});
+
+	it("clears it for a hover change and keeps it for any other change", () => {
+		expect(hoverOpenInstantType(true, REASONS.triggerHover, "focus")).toBe(undefined);
+		expect(hoverOpenInstantType(false, REASONS.triggerHover, "dismiss")).toBe(undefined);
+		expect(hoverOpenInstantType(false, REASONS.triggerFocus, "focus")).toBe("focus");
+		expect(hoverOpenInstantType(true, REASONS.triggerPress, "dismiss")).toBe("dismiss");
+		expect(hoverOpenInstantType(false, REASONS.outsidePress, "focus")).toBe("focus");
 	});
 });

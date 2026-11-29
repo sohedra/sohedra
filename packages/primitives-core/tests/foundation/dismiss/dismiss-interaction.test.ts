@@ -72,6 +72,17 @@ function press(fields: Partial<OutsidePress<FakeTypes>> = {}): OutsidePress<Fake
 }
 
 describe("DismissInteraction", () => {
+	describe("a press on a trigger", () => {
+		it("closes only for a kind that closes on it", () => {
+			const { dismiss, reasons, options } = setup();
+			dismiss.triggerPress(EVENT);
+			expect(reasons).toEqual([]);
+			options.closesOnTriggerPress = true;
+			dismiss.triggerPress(EVENT);
+			expect(reasons).toEqual(["trigger-press"]);
+		});
+	});
+
 	describe("Escape", () => {
 		it("closes and tells the platform to prevent and stop the event", () => {
 			const { dismiss, reasons } = setup();

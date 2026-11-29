@@ -18,7 +18,7 @@ import type { PopupChangeEventDetails } from "../../../src/foundation/popup/popu
 import { initialPosition, PositionerStore } from "../../../src/foundation/position/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform } from "../../kit/kit-fake-platform.js";
+import { createFakePlatform, type FakeScheduler } from "../../kit/kit-fake-platform.js";
 import { element } from "../../kit/kit-stand-ins.js";
 
 type Details = PopupChangeEventDetails<PlatformTypes>;
@@ -81,10 +81,16 @@ function createProps(initial: Partial<MutableProps> = {}) {
 function setup(
 	hooks: Hooks = {},
 	initial: Partial<MutableProps> = {},
-	options: { detached?: boolean; hover?: boolean } = {},
+	options: { detached?: boolean; hover?: boolean; lostTrigger?: "keep" | "close" } = {},
 ) {
 	const props = createProps(initial);
-	const store = new TestStore(props, hooks, options.hover ? HOVERING : PLAIN, options.detached);
+	const behavior = options.hover ? HOVERING : PLAIN;
+	const store = new TestStore(
+		props,
+		hooks,
+		options.lostTrigger === "close" ? { ...behavior, lostTrigger: "close" } : behavior,
+		options.detached,
+	);
 	const shared = store.hover ?? new HoverInteraction({ scheduler: store.platform.scheduler });
 	const hover = {
 		closedFromOutside: vi.spyOn(shared, "closedFromOutside"),
@@ -156,6 +162,24 @@ describe("PopupStore", () => {
 			flushSync();
 			expect(openChanged).toHaveBeenLastCalledWith(false);
 			expect(store.openMethod).toBe(null);
+		});
+
+		it("closes for a lost trigger only when the kind's row says so", () => {
+			const run = (lostTrigger: "keep" | "close") => {
+				const rule = vi.fn(() => true);
+				const { store, scheduler } = setup({ lostTrigger: rule }, {}, { lostTrigger });
+				const trigger = element("t");
+				const unregister = store.activeTrigger.register("t", trigger, () => {});
+				store.setOpen(true, details(REASONS.triggerPress, trigger));
+				flushSync();
+				unregister();
+				flushSync();
+				(scheduler as FakeScheduler).runMicrotasks();
+				return rule;
+			};
+
+			expect(run("close")).toHaveBeenCalledOnce();
+			expect(run("keep")).not.toHaveBeenCalled();
 		});
 
 		it("never changes and announces nothing when detached", () => {
