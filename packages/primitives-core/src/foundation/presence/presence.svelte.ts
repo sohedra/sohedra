@@ -65,7 +65,7 @@ export class Presence {
 	readonly #props: () => PresenceProps;
 	readonly #scheduler: Scheduler;
 	// The phase the last update settled on. Written only by the commit in `connect()`, the frames
-	// that settle a status and `complete()`, never while deriving.
+	// that settle a status, `complete()` and `mountShown()`, never while deriving.
 	readonly #committed: CommittedValue<PresencePhase>;
 
 	/** Whether the element should be shown, from the props. */
@@ -110,6 +110,18 @@ export class Presence {
 				return true;
 			}
 			return false;
+		});
+
+	/**
+	 * Mounts a closed element as already shown, so the open that follows skips `'starting'`: the
+	 * platform painted it before the store knew, as an image that loaded before hydration. Does
+	 * nothing while mounted.
+	 */
+	mountShown = (): void =>
+		untrack(() => {
+			if (!this.#phase.mounted) {
+				this.#committed.commit({ open: this.open, mounted: true, status: undefined });
+			}
 		});
 
 	/**
