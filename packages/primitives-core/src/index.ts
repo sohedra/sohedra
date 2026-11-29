@@ -1,5 +1,6 @@
 // The package entry: every component's store, rules, handle and types by name, one statement per
 // component. The shared building blocks are the `./foundation/<job>` entries'.
+export { AlertDialogHandle, createAlertDialogHandle } from "./components/alert-dialog/index.js";
 export {
 	ACCORDION_PANEL_KEEP_MOUNTED_WARNING,
 	type AccordionHeaderState,

@@ -1,3 +1,5 @@
+// The package entry: every component's exports by name, one statement per component, then the
+// shared types the components' public props and state use, one statement per job that holds them.
 export {
 	Accordion,
 	AccordionHeaderDataAttributes,
@@ -56,8 +58,6 @@ export {
 	type AlertDialogViewportProps,
 	type AlertDialogViewportState,
 } from "./components/alert-dialog/index.js";
-// The package entry: every component's exports by name, one statement per component, then the
-// shared types the components' public props and state use, one statement per job that holds them.
 export {
 	Avatar,
 	type AvatarFallbackProps,
