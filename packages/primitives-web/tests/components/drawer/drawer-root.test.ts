@@ -466,10 +466,10 @@ describe("Drawer.Root", () => {
 	});
 
 	it.each([
-		["dismisses past the final sequential snap point", 160, 1020, true],
-		["dismisses when a slow snap-point drag ends closer to closed", 180, 2010, true],
-		["dismisses a non-sequential snap point when closed is nearest", 180, 2010, false],
-	] as const)("%s", async (_name, endY, moveTime, sequential) => {
+		["past the final sequential snap point", 160, 1020, true],
+		["when a slow snap-point drag ends closer to closed", 180, 2010, true],
+		["a non-sequential snap point when closed is nearest", 180, 2010, false],
+	] as const)("dismisses %s", async (_name, endY, moveTime, sequential) => {
 		await render(DrawerDemoTree, gestureCase("100px", { snapToSequentialPoints: sequential }));
 		await swipe([
 			{ type: "down", x: 100, y: 100, time: 1000 },

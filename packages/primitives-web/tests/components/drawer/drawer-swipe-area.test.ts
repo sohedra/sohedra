@@ -407,9 +407,9 @@ describe("Drawer.SwipeArea", () => {
 	});
 
 	it.each([
-		["an interrupted swipe-open gesture", false],
+		["a swipe-open gesture is interrupted", false],
 		["a context menu interrupts swipe-open", true],
-	])("re-enables outside press dismissal after %s", async (_name, contextMenu) => {
+	])("re-enables outside press dismissal when %s", async (_name, contextMenu) => {
 		await render(DrawerSwipeAreaCase);
 		const swipeArea = page.getByTestId("swipe-area").element();
 		swipeOpen(swipeArea);
