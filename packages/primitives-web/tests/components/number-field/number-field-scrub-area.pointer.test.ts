@@ -1,7 +1,7 @@
 // NumberField.ScrubArea's scrub: movement steps the value, the cursor follows and wraps, and the
-// scrub ends on release or unmount. It reads a locked pointer's `movementX`/`movementY`, which no
-// real input sends here, so the pointer events are dispatched (the release on the window).
-import { describe, expect, it, vi } from "vitest";
+// scrub ends on release or unmount. A locked pointer's movement, which no real input sends here, is
+// dispatched (the release on the window), and the pointer lock is stubbed.
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { type Locator, page, userEvent } from "vitest/browser";
 
@@ -32,6 +32,24 @@ function moveBy(target: Locator | Window, { movementX = 0, movementY = 0 }) {
 /** Releases the pointer, as the window hears it. */
 function release() {
 	dispatch(window, "pointerup");
+}
+
+// Headless Chromium denies the pointer lock on macOS and grants it on Linux, where a test ending
+// mid-scrub would keep the real pointer locked into the next one. Every test meets a denied lock,
+// as on macOS, unless it grants one; WebKit never asks.
+beforeEach(() => {
+	if (isWebKit) {
+		return;
+	}
+	const pointerLock = vi
+		.spyOn(Element.prototype, "requestPointerLock")
+		.mockRejectedValue(new DOMException("Pointer lock denied.", "NotAllowedError"));
+	return () => pointerLock.mockRestore();
+});
+
+/** Grants the pointer lock the file denies, so the cursor shows. */
+function grantPointerLock() {
+	vi.mocked(Element.prototype.requestPointerLock).mockResolvedValue(undefined);
 }
 
 /** The scrub field with its area's test id, starting at 0. */
@@ -121,9 +139,7 @@ describe("NumberField.ScrubArea", () => {
 			const scaleGetter = vi.spyOn(visualViewport, "scale", "get").mockImplementation(() => scale);
 			const addEventListener = vi.spyOn(window, "addEventListener");
 			const removeEventListener = vi.spyOn(window, "removeEventListener");
-			const pointerLock = vi
-				.spyOn(document.body, "requestPointerLock")
-				.mockImplementation(() => Promise.resolve());
+			grantPointerLock();
 
 			try {
 				const { screen, scrubArea } = await setup({
@@ -170,7 +186,6 @@ describe("NumberField.ScrubArea", () => {
 				scaleGetter.mockRestore();
 				addEventListener.mockRestore();
 				removeEventListener.mockRestore();
-				pointerLock.mockRestore();
 			}
 		},
 	);
@@ -347,39 +362,33 @@ describe("NumberField.ScrubArea", () => {
 	// The cursor doesn't render in WebKit, which has no pointer lock.
 	describe.skipIf(isWebKit)("prop: teleportDistance", () => {
 		it("wraps the cursor around the bounds", async () => {
-			// Headless Chromium denies the pointer lock, which would unmount the cursor mid-test.
-			const pointerLock = vi
-				.spyOn(document.body, "requestPointerLock")
-				.mockImplementation(() => Promise.resolve());
+			// A denied lock would unmount the cursor mid-test.
+			grantPointerLock();
 
-			try {
-				const { scrubArea } = await setup({
-					// The area is pinned, so its bounds don't move as the value (and the input) grows.
-					scrubAreaProps: {
-						teleportDistance: 100,
-						style: "position: fixed; left: 100px; top: 100px; width: 20px; height: 20px",
-					},
-					cursorProps: { "data-testid": "cursor" },
-				});
+			const { scrubArea } = await setup({
+				// The area is pinned, so its bounds don't move as the value (and the input) grows.
+				scrubAreaProps: {
+					teleportDistance: 100,
+					style: "position: fixed; left: 100px; top: 100px; width: 20px; height: 20px",
+				},
+				cursorProps: { "data-testid": "cursor" },
+			});
 
-				pressOn(scrubArea);
+			pressOn(scrubArea);
 
-				const cursor = page.getByTestId("cursor");
-				await expect.element(cursor).toBeInTheDocument();
-				const element = cursor.element() as HTMLElement;
-				// The bare cursor has no size, so its wrap coordinates are the bounds themselves.
-				expect(element.offsetWidth).toBe(0);
+			const cursor = page.getByTestId("cursor");
+			await expect.element(cursor).toBeInTheDocument();
+			const element = cursor.element() as HTMLElement;
+			// The bare cursor has no size, so its wrap coordinates are the bounds themselves.
+			expect(element.offsetWidth).toBe(0);
 
-				// Past the right bound (120 + 100 / 2): the cursor comes back at the left one.
-				moveBy(scrubArea, { movementX: 5000 });
-				expect(element.style.transform).toContain("translate3d(50px,");
+			// Past the right bound (120 + 100 / 2): the cursor comes back at the left one.
+			moveBy(scrubArea, { movementX: 5000 });
+			expect(element.style.transform).toContain("translate3d(50px,");
 
-				// And the same past the left bound (100 - 100 / 2).
-				moveBy(scrubArea, { movementX: -5000 });
-				expect(element.style.transform).toContain("translate3d(170px,");
-			} finally {
-				pointerLock.mockRestore();
-			}
+			// And the same past the left bound (100 - 100 / 2).
+			moveBy(scrubArea, { movementX: -5000 });
+			expect(element.style.transform).toContain("translate3d(170px,");
 		});
 	});
 
