@@ -461,7 +461,7 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		file: "src/reactivity/url.js",
 		anchor: "SvelteURL",
 		reliesOn:
-			"only three of Svelte's client and shared files name `URL` or `URLSearchParams`: `src_url_equal` and the two URL classes of `svelte/reactivity`, which only the background loads, for the binding's signal",
+			"only three of Svelte's client and shared files name `URL` or `URLSearchParams`: `src_url_equal` and the two URL classes of `svelte/reactivity`, which the background loads for the binding's signal; the main thread resolves `svelte/reactivity` to Svelte's server build, which declares no class",
 		test: SOURCE,
 	},
 	{
@@ -470,7 +470,7 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		file: "src/reactivity/url.js",
 		anchor: "export class SvelteURL extends URL {",
 		reliesOn:
-			"`SvelteURL` extends the global when its module loads, which `svelte/reactivity` loads for `createSubscriber` too: the background has `URL`, the main thread does not",
+			"`SvelteURL` extends the global when its module loads, which `svelte/reactivity` loads for `createSubscriber` too: the background has lynx-core's `URL` and `URLSearchParams` (lynx-core's `index.card.ts` puts them on its global, and Lynx's `js_realm.cc` copies them into a group's page realm), and the main thread resolves `svelte/reactivity` to the server build, which only reads `globalThis.URL`",
 		test: SOURCE,
 	},
 	{

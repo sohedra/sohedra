@@ -39,8 +39,7 @@ export class DeferredRow {
 	private readonly place: RowPlace;
 	/**
 	 * Whether its contents are asked for: Lynx asked for the row, it renders where it is, or it is
-	 * among its list's initial rows. Made with the row, not as its `{#if}` first reads it: an effect does
-	 * not subscribe to a signal it made itself.
+	 * among its list's initial rows.
 	 */
 	private readonly opened: Signal<boolean> = signal(false);
 	private open: boolean = false;
