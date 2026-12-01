@@ -51,7 +51,7 @@ describe("the size of a thread's script", () => {
 	});
 
 	it("is within budget for a minimal page's background: Svelte, the renderer and the page (123,159 bytes measured)", () => {
-		expect(bytes(scriptsOf(page).background)).toBeLessThanOrEqual(125_600);
+		expect(bytes(scriptsOf(page).background)).toBeLessThanOrEqual(124_300);
 	});
 });
 
