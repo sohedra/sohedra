@@ -24,11 +24,11 @@ afterAll(() => cleanBuild(build));
 /** What the page's background recorded, by name, as plain data. */
 type Records = Map<string, unknown[]>;
 
-/** A started page: what its background recorded, and how to end it. */
+/** A started page: what its background recorded, and how to end it once it has settled. */
 interface PromisePage {
 	device: DevicePage;
 	records: Records;
-	end(): void;
+	end(): Promise<void>;
 }
 
 /**
@@ -53,16 +53,20 @@ async function startPromisePage(): Promise<PromisePage> {
 	};
 	process.removeAllListeners("unhandledRejection");
 	process.on("unhandledRejection", toLynx);
-	const end = () => {
-		device?.page.dispose();
-		process.off("unhandledRejection", toLynx);
-		for (const other of others) process.on("unhandledRejection", other);
+	const end = async () => {
+		try {
+			await device?.page.settle();
+		} finally {
+			device?.page.dispose();
+			process.off("unhandledRejection", toLynx);
+			for (const other of others) process.on("unhandledRejection", other);
+		}
 	};
 	try {
 		device = startDevicePage(scriptsOf(build), { globals: { record } });
 		await order;
 	} catch (error) {
-		end();
+		await end();
 		throw error;
 	}
 	return { device, records, end };
@@ -86,7 +90,7 @@ describe("a page's background script, on threads shaped like a device's", () => 
 			expect(records.get("app")).toEqual([node]);
 			expect(records.get("library")).toEqual([node]);
 		} finally {
-			end();
+			await end();
 		}
 	});
 
@@ -96,7 +100,7 @@ describe("a page's background script, on threads shaped like a device's", () => 
 		try {
 			expect(records.get("order")).toEqual([node]);
 		} finally {
-			end();
+			await end();
 		}
 	});
 
@@ -110,7 +114,7 @@ describe("a page's background script, on threads shaped like a device's", () => 
 			]);
 			expect(records.get("heard")).toEqual(["A queued callback threw."]);
 		} finally {
-			end();
+			await end();
 		}
 	});
 });
