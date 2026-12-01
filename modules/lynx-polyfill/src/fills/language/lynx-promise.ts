@@ -1,8 +1,9 @@
 // `Promise.any`, `Promise.allSettled`, `Promise.withResolvers` and `Promise.try` (ECMA-262 § 27.2.4),
-// and `Promise.prototype.finally` (§ 27.2.5.3), on the `Promise` the background's bundle names.
-// Lynx's runtime wrapper starts the bundle with
-// `var Promise = lynx.Promise`, lynx-core's own (the `then/promise` library), which lacks `any`,
-// `withResolvers` and `try`. It has no `Symbol.species` either, and its `then` throws "not a
+// and `Promise.prototype.finally` (§ 27.2.5.3), on lynx-core's `Promise`, which lynx-core's APIs
+// (`lynx.fetch`) return, and which Lynx's runtime wrapper names in the background's bundle with
+// `var Promise = lynx.Promise` unless the build names the engine's, as Sohedra's does. It is the
+// `then/promise` library, which lacks `any`, `withResolvers` and `try`. It has no
+// `Symbol.species` either, and its `then` throws "not a
 // constructor" when it would read one, so core-js's statics, which check for it, refuse it: these
 // are the specification's steps, which never read `Symbol.species`. `then` on a subclass of it
 // stays a promise of lynx-core's own class. Its `finally` calls what it is given, a function or not
@@ -25,7 +26,7 @@ interface Capability {
 /**
  * Background only: the main thread's bundle names the engine's `Promise`.
  *
- * @workaround lynx-promise-statics kind=lynx-gap delete-when="lynx-core's Promise has any, withResolvers and try, or the runtime wrapper stops replacing the engine's Promise"
+ * @workaround lynx-promise-statics kind=lynx-gap delete-when="lynx-core's Promise has any, withResolvers and try, or neither the runtime wrapper nor lynx-core's APIs hand an app lynx-core's Promise"
  */
 export function fillLynxPromise(readLynx: () => ThreadLynx): void {
 	const lynxPromise = readLynx().Promise;

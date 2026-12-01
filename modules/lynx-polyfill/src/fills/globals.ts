@@ -15,11 +15,14 @@ interface ThreadSystemInfo {
 /** What the fills use of a thread's `lynx`. */
 export interface ThreadLynx {
 	/**
-	 * lynx-core's `Promise`, which the background's bundle names as `Promise`; the main thread has
-	 * none.
+	 * lynx-core's `Promise`, which Lynx's runtime wrapper names `Promise` in the background's bundle
+	 * and lynx-core's APIs return; the main thread has none.
 	 */
 	Promise?: PromiseConstructor;
-	/** The engine's microtask queue: the background has it, the main thread does not. */
+	/**
+	 * The native runner's microtask queue, which runs once the engine's promise jobs are done: the
+	 * background has it, the main thread does not.
+	 */
 	queueMicrotask?(callback: () => void): void;
 	/** Reports an error into Lynx: LogBox shows it, as a warning at `level: "warning"`. */
 	reportError(error: unknown, options?: { level?: "error" | "warning" }): void;
