@@ -51,7 +51,7 @@ export const LOADER_CATALOGUE: Catalogue<LoaderDetails> = {
 	},
 	primjs_regex_moved: {
 		message: ({ file, name }) =>
-			`Svelte's \`${name}\` is not where the build expected it in ${file}, so Lynx's main-thread engine may refuse the file.`,
+			`Svelte's \`${name}\` is not where the build expected it in ${file}, so Lynx's engine may refuse the file.`,
 		fix: () => "Use the Svelte version this @sohedra/lynx was built for, or update @sohedra/lynx.",
 		docs: "primjs_regex_moved",
 	},

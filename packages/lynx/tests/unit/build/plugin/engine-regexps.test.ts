@@ -53,6 +53,27 @@ describe("the regular expressions the engine refuses", () => {
 		]);
 	});
 
+	it("are those with `\\-` in a class and the u flag, in any class or group", () => {
+		expect(found("/[\\-]/u; /[a\\-z]/gu; /[^\\-]/u; /(?<n>[\\-])/u; /[\\w][x\\-]/u;")).toEqual([
+			["/[\\-]/u", "class_dash_escape"],
+			["/[a\\-z]/gu", "class_dash_escape"],
+			["/[^\\-]/u", "class_dash_escape"],
+			["/(?<n>[\\-])/u", "class_dash_escape"],
+			["/[\\w][x\\-]/u", "class_dash_escape"],
+		]);
+		expect(found('new RegExp("[a\\\\-z]", "u")')).toEqual([
+			['new RegExp("[a\\\\-z]", "u")', "class_dash_escape"],
+		]);
+	});
+
+	it("are not those with `\\-` outside a class, an escaped backslash before a dash, or no u flag", () => {
+		expect(found('RegExp("a\\\\-b", "u")')).toEqual([]);
+		// A literal of one is not JavaScript: it does not parse.
+		expect(found("/a\\-b/u")).toEqual([]);
+		expect(found("/a\\\\-b/u; /[\\\\-a]/u; /[\\]-]/u; /[-]/u; /[a-]/u")).toEqual([]);
+		expect(found('/[\\-]/; /[a\\-z]/g; RegExp("[\\\\-]")')).toEqual([]);
+	});
+
 	it("say which are calls, which throw only where they run", () => {
 		expect(refusedRegExps('/x/v; new RegExp("x", "v");', parse).map(({ call }) => call)).toEqual([
 			false,

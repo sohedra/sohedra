@@ -75,7 +75,7 @@ describe("a regular expression Lynx's engine refuses", () => {
 			entry: "./regexps.ts",
 			files: {
 				"regexps.ts":
-					'const word = /(?i:a)b/;\nconst set = /[\\p{L}--[a-z]]/v;\n(globalThis as Record<string, unknown>)["page"] = [word, set];\n',
+					'const word = /(?i:a)b/;\nconst set = /[\\p{L}--[a-z]]/v;\nconst dash = /[a\\-z]/u;\n(globalThis as Record<string, unknown>)["page"] = [word, set, dash];\n',
 			},
 		});
 		expect(build.ok).toBe(false);
@@ -83,13 +83,15 @@ describe("a regular expression Lynx's engine refuses", () => {
 		expect(text).toContain("regexps.ts:1:14");
 		expect(text).toContain("1: const word = /(?i:a)b/;");
 		expect(text).toContain("regexps.ts:2:13");
+		expect(text).toContain("regexps.ts:3:14");
+		expect(text).toContain("3: const dash = /[a\\-z]/u;");
 		expect(text).toContain("https://sohedra.com/e/regexp_refused");
 		// Once, though both threads build the module.
 		expect(text.split("regexps.ts:1:14").length).toBe(2);
 	}, 120_000);
 
 	const guarded =
-		'let flags = "u";\ntry {\n\tnew RegExp("", "v");\n\tflags = "v";\n} catch {}\n(globalThis as Record<string, unknown>)["page"] = flags;\n';
+		'let flags = "u";\ntry {\n\tnew RegExp("", "v");\n\tflags = "v";\n} catch {}\ntry {\n\tnew RegExp("[a\\\\-z]", "u");\n} catch {}\n(globalThis as Record<string, unknown>)["page"] = flags;\n';
 
 	it("builds with a RegExp call, which throws only where it runs, and warns in development", async () => {
 		build = await buildApp("broken", {
@@ -103,6 +105,8 @@ describe("a regular expression Lynx's engine refuses", () => {
 		expect(text).toContain("the call throws a SyntaxError where it runs");
 		expect(text).toContain("https://sohedra.com/e/regexp_refused_call");
 		expect(text.split("guarded.ts:3:2").length).toBe(2);
+		expect(text).toContain("guarded.ts:7:2");
+		expect(text.split("guarded.ts:7:2").length).toBe(2);
 	}, 120_000);
 
 	it("builds with a RegExp call without a word in production", async () => {
