@@ -43,11 +43,7 @@
 	});
 	const dialog = $derived(trigger.popup);
 	const triggerState = new PopupTriggerStore<WebTypes>(() => ({ popup: dialog, id, disabled }));
-	const button = useButton(() => ({
-		disabled,
-		native: nativeButton,
-		composite: trigger.inComposite,
-	}));
+	const button = useButton(() => ({ disabled, native: nativeButton }));
 
 	// 4. Own wiring
 	// A press opens the dialog, or closes it from the trigger that owns it.

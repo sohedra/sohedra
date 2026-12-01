@@ -89,8 +89,6 @@ export interface PopupTrigger<Store> {
 	readonly guarded: boolean;
 	readonly guardBefore: HTMLAttributes<HTMLSpanElement>;
 	readonly guardAfter: HTMLAttributes<HTMLSpanElement>;
-	/** Whether a composite widget around the trigger (a toolbar) owns its tab stop. */
-	readonly inComposite: boolean;
 }
 
 /**
@@ -208,7 +206,5 @@ export function usePopupTrigger<
 		},
 		guardBefore: guards.guardBefore,
 		guardAfter: guards.guardAfter,
-		// The composite widgets set no context the trigger reads yet: none owns its tab stop.
-		inComposite: false,
 	};
 }

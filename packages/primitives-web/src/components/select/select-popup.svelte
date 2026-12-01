@@ -9,10 +9,10 @@
 </script>
 
 <script lang="ts">
-	import { ROVING_KEYS } from "@sohedra/primitives-core/foundation/composite";
-	import type { KeyboardEventHandler, UIEventHandler } from "svelte/elements";
+	import type { UIEventHandler } from "svelte/elements";
 
 	import { useTypeahead } from "../../foundation/collection/index.js";
+	import { createCompositeKeyStop } from "../../foundation/composite/index.js";
 	import { FOCUSABLE_POPUP_PROPS } from "../../foundation/focus/index.js";
 	import {
 		attachmentProps,
@@ -65,11 +65,7 @@
 
 	// 4. Own wiring
 	// In a toolbar, the toolbar mustn't move focus with the popup's arrow, Home and End keys.
-	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {
-		if (insideToolbar && ROVING_KEYS.indexOf(event.key) !== -1) {
-			event.stopPropagation();
-		}
-	};
+	const keyStop = insideToolbar ? createCompositeKeyStop() : {};
 
 	const onscroll: UIEventHandler<HTMLElement> = (event) => {
 		if (!select.listElement) {
@@ -105,7 +101,8 @@
 			listNavigation.props,
 			popup.props,
 			listbox,
-			{ onkeydown, onscroll },
+			keyStop,
+			{ onscroll },
 			scrollbar,
 		]),
 	);

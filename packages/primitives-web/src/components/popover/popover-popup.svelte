@@ -3,10 +3,9 @@
   A container for the popover contents. Renders a `<div>` element.
 -->
 <script lang="ts">
-	import { ROVING_KEYS } from "@sohedra/primitives-core/foundation/composite";
 	import { partId } from "@sohedra/primitives-core/foundation/kernel";
-	import type { KeyboardEventHandler } from "svelte/elements";
 
+	import { createCompositeKeyStop } from "../../foundation/composite/index.js";
 	import { FOCUSABLE_POPUP_PROPS } from "../../foundation/focus/index.js";
 	import { mergePropsN, Part } from "../../foundation/kernel/index.js";
 	import { popupTransitionStateMapping, usePopupElement } from "../../foundation/popup/index.js";
@@ -43,14 +42,10 @@
 
 	// 4. Own wiring
 	// In a toolbar, the popup's arrow, Home and End keys stay in the popup.
-	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {
-		if (insideToolbar && ROVING_KEYS.indexOf(event.key) !== -1) {
-			event.stopPropagation();
-		}
-	};
+	const keyStop = insideToolbar ? createCompositeKeyStop() : {};
 
 	// The popup's keys and the shared behaviour's handle `keydown`, so they are merged here.
-	const own = $derived(mergePropsN([{ onkeydown }, popup.props]));
+	const own = $derived(mergePropsN([keyStop, popup.props]));
 </script>
 
 <!-- The focus guards sit around the Popup's element, with no whitespace between them. -->

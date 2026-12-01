@@ -30,14 +30,6 @@ export const ROVING_KEYS: readonly string[] = [
 /** The axes a roving tab stop's arrows move along: one, or both. */
 export type RovingOrientation = Orientation | "both";
 
-/**
- * Whether a composite widget (a toolbar, a menubar) acts on the key: an arrow, Home or End. A
- * popup inside one keeps these keys from reaching it.
- */
-export function isCompositeKey(key: string): boolean {
-	return ROVING_KEYS.indexOf(key) !== -1 || key === "Home" || key === "End";
-}
-
 /** The modifier keys that stop a roving tab stop's step unless it allows them. */
 const MODIFIER_KEYS = ["Shift", "Control", "Alt", "Meta"] as const;
 /** A modifier key a roving tab stop may allow. */
