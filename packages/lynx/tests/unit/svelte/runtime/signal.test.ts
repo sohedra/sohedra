@@ -42,9 +42,13 @@ describe("a signal", () => {
 
 	it("is written while Svelte computes a derived or builds a block, without an error", () => {
 		const opened = signal(false);
+		const seen: boolean[] = [];
+		const stop = effect_root(() => render_effect(() => void seen.push(opened.read())));
 		const writes = derived(() => opened.write(true));
 		expect(() => get(writes)).not.toThrow();
-		expect(opened.read()).toBe(true);
+		flushSync();
+		stop();
+		expect(seen).toEqual([false, true]);
 	});
 
 	it("gives its value to a read outside an effect, which no write re-runs", () => {
