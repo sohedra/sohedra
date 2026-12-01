@@ -1,5 +1,6 @@
-// Toolbar.Button rendering other parts through its `render` snippet: a Switch, a Select.Trigger and a
-// Popover.Trigger, with their interactions and disabled states.
+// Toolbar.Button rendering other parts through its `render` snippet: a Switch, a Select.Trigger, a
+// Popover.Trigger, a Dialog.Trigger and an AlertDialog.Trigger, with their interactions and disabled
+// states.
 
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -269,6 +270,176 @@ describe("Toolbar.Button", () => {
 				await userEvent.keyboard("[ArrowUp]");
 				await userEvent.keyboard("[ArrowDown]");
 				expect(onOpenChange).toHaveBeenCalledTimes(0);
+			});
+		});
+
+		describe("Dialog", () => {
+			it("renders a dialog trigger", async () => {
+				await render(ToolbarRenderParts, {
+					scenario: "dialog",
+					inner: { "data-testid": "trigger" },
+				});
+
+				expect(page.getByTestId("trigger").element()).toBe(page.getByRole("button").element());
+			});
+
+			it("handles interactions", async () => {
+				const onOpenChange = vi.fn();
+				await render(ToolbarRenderParts, {
+					scenario: "dialog",
+					rootProps: { onOpenChange },
+				});
+
+				expect(page.getByText("title text", { exact: true }).query()).toBe(null);
+
+				const trigger = page.getByRole("button").element();
+				await userEvent.keyboard("[Tab]");
+				await expect.element(trigger).toHaveFocus();
+				expect(onOpenChange).toHaveBeenCalledTimes(0);
+
+				await userEvent.keyboard("[Enter]");
+				expect(page.getByText("title text", { exact: true }).query()).not.toBe(null);
+				expect(onOpenChange).toHaveBeenCalledTimes(1);
+				expect(onOpenChange).toHaveBeenNthCalledWith(1, true, expect.anything());
+
+				await userEvent.keyboard("[Escape]");
+				expect(page.getByText("title text", { exact: true }).query()).toBe(null);
+				expect(onOpenChange).toHaveBeenCalledTimes(2);
+				expect(onOpenChange).toHaveBeenNthCalledWith(2, false, expect.anything());
+
+				await vi.waitFor(() => {
+					expect(trigger).toHaveFocus();
+				});
+			});
+
+			it("disabled state", async () => {
+				const onOpenChange = vi.fn();
+				await render(ToolbarRenderParts, {
+					scenario: "dialog",
+					rootProps: { onOpenChange },
+					button: { disabled: true },
+				});
+
+				expect(page.getByText("title text", { exact: true }).query()).toBe(null);
+
+				const trigger = page.getByRole("button").element();
+				expect(trigger).not.toHaveAttribute("disabled");
+				expect(trigger).toHaveAttribute("data-disabled");
+				expect(trigger).toHaveAttribute("aria-disabled", "true");
+
+				await userEvent.keyboard("[Tab]");
+				await expect.element(trigger).toHaveFocus();
+				expect(onOpenChange).toHaveBeenCalledTimes(0);
+
+				await userEvent.keyboard("[Enter]");
+				await userEvent.keyboard("[Space]");
+				await userEvent.keyboard("[ArrowUp]");
+				await userEvent.keyboard("[ArrowDown]");
+				expect(onOpenChange).toHaveBeenCalledTimes(0);
+			});
+
+			it("prevents composite keydowns from escaping", async () => {
+				await render(ToolbarRenderParts, {
+					scenario: "dialog",
+					text: "dialog",
+					titled: false,
+					empty: true,
+				});
+
+				expect(page.getByRole("dialog").query()).toBe(null);
+
+				const trigger = page.getByRole("button", { name: "dialog" }).element();
+				await userEvent.click(trigger);
+
+				await vi.waitFor(() => {
+					expect(page.getByRole("dialog").query()).toHaveFocus();
+				});
+
+				await userEvent.keyboard("{ArrowRight}");
+
+				expect(page.getByRole("dialog").element()).toHaveFocus();
+				expect(page.getByRole("button", { name: "empty" }).element()).not.toHaveFocus();
+			});
+			it("keeps the keys from the toolbar when the popup is portaled inside it", async () => {
+				await render(ToolbarRenderParts, {
+					scenario: "dialog",
+					text: "dialog",
+					titled: false,
+					empty: true,
+					portalInside: true,
+				});
+
+				await userEvent.click(page.getByRole("button", { name: "dialog" }).element());
+				const dialog = page.getByRole("dialog");
+				await expect.element(dialog).toHaveFocus();
+				expect(page.getByRole("toolbar").element().contains(dialog.element())).toBe(true);
+
+				await userEvent.keyboard("{ArrowRight}");
+
+				expect(dialog.element()).toHaveFocus();
+				expect(page.getByRole("button", { name: "empty" }).element()).not.toHaveFocus();
+			});
+		});
+		describe("AlertDialog", () => {
+			// AlertDialog.Trigger is Dialog.Trigger, so rendering and the disabled state are covered by
+			// the Dialog block. That block uses `modal={false}`, so the modal cases live here: opening
+			// moves focus into a modal popup, and closing must return it to the Toolbar.Button trigger.
+			it("handles interactions", async () => {
+				const onOpenChange = vi.fn();
+				await render(ToolbarRenderParts, {
+					scenario: "alert-dialog",
+					rootProps: { onOpenChange },
+				});
+
+				expect(page.getByText("title text", { exact: true }).query()).toBe(null);
+
+				const trigger = page.getByRole("button").element();
+				await userEvent.keyboard("[Tab]");
+				await expect.element(trigger).toHaveFocus();
+				expect(onOpenChange).toHaveBeenCalledTimes(0);
+
+				await userEvent.keyboard("[Enter]");
+				expect(page.getByText("title text", { exact: true }).query()).not.toBe(null);
+				expect(onOpenChange).toHaveBeenCalledTimes(1);
+				expect(onOpenChange).toHaveBeenNthCalledWith(1, true, expect.anything());
+
+				await vi.waitFor(() => {
+					expect(page.getByRole("alertdialog").element()).toHaveFocus();
+				});
+
+				await userEvent.keyboard("[Escape]");
+				expect(page.getByText("title text", { exact: true }).query()).toBe(null);
+				expect(onOpenChange).toHaveBeenCalledTimes(2);
+				expect(onOpenChange).toHaveBeenNthCalledWith(2, false, expect.anything());
+
+				await vi.waitFor(() => {
+					expect(trigger).toHaveFocus();
+				});
+			});
+
+			it("prevents composite keydowns from escaping", async () => {
+				await render(ToolbarRenderParts, {
+					scenario: "alert-dialog",
+					text: "dialog",
+					titled: false,
+					empty: true,
+				});
+
+				expect(page.getByRole("alertdialog").query()).toBe(null);
+
+				const trigger = page.getByRole("button", { name: "dialog" }).element();
+				await userEvent.click(trigger);
+
+				await vi.waitFor(() => {
+					expect(page.getByRole("alertdialog").query()).toHaveFocus();
+				});
+
+				await userEvent.keyboard("{ArrowRight}");
+
+				expect(page.getByRole("alertdialog").element()).toHaveFocus();
+				expect(
+					page.getByRole("button", { name: "empty", includeHidden: true }).element(),
+				).not.toHaveFocus();
 			});
 		});
 	});

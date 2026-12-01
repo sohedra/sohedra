@@ -4,28 +4,45 @@
 	Toolbar.Button after it.
 -->
 <script lang="ts">
+	import { AlertDialog } from "#lib/components/alert-dialog/index.js";
+	import { Dialog } from "#lib/components/dialog/index.js";
 	import { Popover } from "#lib/components/popover/index.js";
 	import { Select } from "#lib/components/select/index.js";
 	import { Switch } from "#lib/components/switch/index.js";
 	import { Toolbar } from "#lib/components/toolbar/index.js";
 
 	interface Props {
-		scenario: "switch" | "select" | "popover";
+		scenario: "switch" | "select" | "popover" | "dialog" | "alert-dialog";
 		button?: Record<string, unknown>;
 		inner?: Record<string, unknown>;
-		/** Props for the root of the rendered component (Select.Root, Popover.Root). */
+		/** Props for the root of the rendered component (Select.Root, Popover.Root, Dialog.Root…). */
 		rootProps?: Record<string, unknown>;
 		/** The Toolbar.Button's text (the original's children). */
 		text?: string;
 		/** A plain Toolbar.Button with the text "empty" after the rendered part. */
 		empty?: boolean;
+		/** Whether the dialog has a Backdrop and a Title. */
+		titled?: boolean;
+		/** Whether the dialog's Portal moves it into an element inside the toolbar. */
+		portalInside?: boolean;
 	}
 
 	// Some parts type `id` as `string | undefined`, narrower than the render props' `id` (which
 	// allows `null`): an open typing gap, so the spread drops the props' type here.
 	const untyped = (props: object): object => props;
 
-	let { scenario, button = {}, inner = {}, rootProps = {}, text, empty = false }: Props = $props();
+	let {
+		scenario,
+		button = {},
+		inner = {},
+		rootProps = {},
+		text,
+		empty = false,
+		titled = true,
+		portalInside = false,
+	}: Props = $props();
+
+	let inside: HTMLElement | null = $state(null);
 </script>
 
 <Toolbar.Root>
@@ -65,8 +82,43 @@
 				</Popover.Positioner>
 			</Popover.Portal>
 		</Popover.Root>
+	{:else if scenario === "dialog"}
+		<Dialog.Root modal={false} {...rootProps}>
+			<Toolbar.Button {...button}>
+				{#snippet render({ props, children })}
+					<Dialog.Trigger {...untyped(props)} {...inner}>{@render children?.()}</Dialog.Trigger>
+				{/snippet}
+				{text}
+			</Toolbar.Button>
+			<Dialog.Portal container={portalInside ? inside : undefined}>
+				{#if titled}<Dialog.Backdrop />{/if}
+				<Dialog.Popup>
+					{#if titled}<Dialog.Title>title text</Dialog.Title>{/if}
+				</Dialog.Popup>
+			</Dialog.Portal>
+		</Dialog.Root>
+	{:else if scenario === "alert-dialog"}
+		<AlertDialog.Root {...rootProps}>
+			<Toolbar.Button {...button}>
+				{#snippet render({ props, children })}
+					<AlertDialog.Trigger {...untyped(props)} {...inner}
+						>{@render children?.()}</AlertDialog.Trigger
+					>
+				{/snippet}
+				{text}
+			</Toolbar.Button>
+			<AlertDialog.Portal>
+				{#if titled}<AlertDialog.Backdrop />{/if}
+				<AlertDialog.Popup>
+					{#if titled}<AlertDialog.Title>title text</AlertDialog.Title>{/if}
+				</AlertDialog.Popup>
+			</AlertDialog.Portal>
+		</AlertDialog.Root>
 	{/if}
 	{#if empty}
 		<Toolbar.Button>empty</Toolbar.Button>
+	{/if}
+	{#if portalInside}
+		<div bind:this={inside}></div>
 	{/if}
 </Toolbar.Root>
