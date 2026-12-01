@@ -23,9 +23,8 @@ it("calls the method after the ops of the update that tick() waited for", async 
 	expect(handles["class"]).toBe("box wide");
 	// The element had the update when Lynx ran the method.
 	expect(seen).toEqual(["box wide"]);
-	// The update's ops, then the call, in the order they were made. The ops went when Svelte's
-	// update ended, before the code after tick() ran: the call comes in the next patch.
-	expect(page.patches.slice(sent)).toHaveLength(2);
+	// The update's ops, then the call, in the order they were made: in one patch or two, as the
+	// patch goes once the engine's promise jobs are done.
 	const items = page.patches.slice(sent).flatMap((patch) => patch.items.map((item) => item[0]));
 	expect(items).toEqual(["ops", "call"]);
 	expect(page.errors).toEqual([]);

@@ -9,7 +9,6 @@ import { afterEach, describe, expect, it, rs } from "@rstest/core";
 import { deserialize, serialize } from "@ungap/structured-clone";
 
 import { fillEngineGaps } from "../../../src/background/engine-gaps.ts";
-import type { BackgroundGlobals } from "../../../src/background/globals.ts";
 import { installGlobals } from "../../../src/testing/globals.ts";
 
 // In Node, `@ungap/event-target` hands back Node's own `EventTarget`, so these tests check where the
@@ -20,47 +19,31 @@ afterEach(() => {
 	rs.clearAllMocks();
 });
 
-/** A device's background: `lynx` alone has the timers and the microtask queue. */
+/** A device's background: a global object and a strings' prototype without the fills. */
 function device() {
-	const calls: unknown[][] = [];
-	const lynx = {
-		queueMicrotask: (callback: () => void) => calls.push(["queueMicrotask", callback]),
-		setTimeout: (callback: () => void, delay?: number) => {
-			calls.push(["setTimeout", callback, delay]);
-			return 11;
-		},
-		clearTimeout: (id: number) => calls.push(["clearTimeout", id]),
-		setInterval: (callback: () => void, delay?: number) => {
-			calls.push(["setInterval", callback, delay]);
-			return 12;
-		},
-		clearInterval: (id: number) => calls.push(["clearInterval", id]),
-	};
 	const scope: Record<string, unknown> = {};
 	const strings: Record<string, unknown> = {};
-	// Boundary: the fills use only these members of `lynx`.
-	const globals = { lynx } as unknown as BackgroundGlobals;
-	fillEngineGaps({ scope, strings, globals });
-	return { calls, scope, strings };
+	fillEngineGaps({ scope, strings });
+	return { scope, strings };
 }
 
 describe("on a background that lacks them", () => {
-	it("puts a global queueMicrotask that queues on lynx's", () => {
-		const { calls, scope } = device();
-		let ran = 0;
-		(scope["queueMicrotask"] as (callback: () => void) => void)(() => ran++);
-		expect(calls).toEqual([["queueMicrotask", expect.any(Function)]]);
-		(calls[0]![1] as () => void)();
-		expect(ran).toBe(1);
+	it("puts a global queueMicrotask that queues on the engine's microtask queue, with the promise jobs", async () => {
+		const { scope } = device();
+		const order: string[] = [];
+		(scope["queueMicrotask"] as (callback: () => void) => void)(() => order.push("queued"));
+		const promise = Promise.resolve().then(() => order.push("promise"));
+		await promise;
+		expect(order).toEqual(["queued", "promise"]);
 	});
 
-	it("reports what a callback throws, into Lynx and to the page's onError, and throws nothing", () => {
+	it("reports what a callback throws, into Lynx and to the page's onError, and throws nothing", async () => {
 		const reported: unknown[] = [];
 		const restore = installGlobals({
 			lynx: { reportError: (error: unknown) => reported.push(error) },
 		});
 		try {
-			const { calls, scope } = device();
+			const { scope } = device();
 			const failure = new Error("an effect threw");
 			let ran = 0;
 			const queue = scope["queueMicrotask"] as (callback: () => void) => void;
@@ -68,7 +51,7 @@ describe("on a background that lacks them", () => {
 				throw failure;
 			});
 			queue(() => ran++);
-			for (const [, callback] of calls) expect(() => (callback as () => void)()).not.toThrow();
+			await new Promise<void>((resolve) => queue(resolve));
 			expect(reported).toEqual([failure]);
 			expect(ran).toBe(1);
 		} finally {
@@ -218,8 +201,7 @@ describe("on a background that has them", () => {
 		const performance = { now: own };
 		scope["performance"] = performance;
 		const strings = { replaceAll: own };
-		// Boundary: nothing of `lynx` is read when the engine has every global.
-		fillEngineGaps({ scope, strings, globals: {} as BackgroundGlobals });
+		fillEngineGaps({ scope, strings });
 		expect(scope["performance"]).toBe(performance);
 		delete scope["performance"];
 		expect(Object.values(scope).every((value) => value === own)).toBe(true);

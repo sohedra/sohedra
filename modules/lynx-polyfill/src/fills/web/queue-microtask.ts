@@ -33,8 +33,9 @@ function createQueueMicrotask(enqueue: Enqueue): (callback: () => void) => void 
 }
 
 /**
- * The background's queue: lynx-core's `lynx.queueMicrotask`, the engine's microtask queue itself,
- * read when a callback is queued.
+ * The background's queue: lynx-core's `lynx.queueMicrotask`, read when a callback is queued. It is
+ * the native runner's queue, which runs once the engine's promise jobs are done
+ * (js_task_adapter.cc): a callback runs after the turn's promise reactions, not among them.
  */
 export function backgroundQueue(readLynx: () => ThreadLynx): Enqueue {
 	return (run) => {

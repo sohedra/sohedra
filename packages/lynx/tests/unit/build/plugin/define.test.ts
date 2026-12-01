@@ -1,6 +1,10 @@
 // `define` gives constants that differ by thread. The rules of each thread replace them (the
 // rules are checked in tests/build); this is how an option becomes the code that replaces a key.
 
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+
 import { describe, expect, it } from "@rstest/core";
 
 import { defineCode } from "../../../../src/build/plugin/options.ts";
@@ -41,18 +45,42 @@ describe("the plugin's own constants", () => {
 		});
 	});
 
-	it("add the first frame's flag in a build, and are the keys `define` refuses", () => {
+	it("add the first frame's flag in a build, and are the keys `define` refuses on their thread", () => {
 		expect(pluginDefines("background", { development: false, firstFrame: true })).toMatchObject({
 			__FIRST_FRAME__: "true",
 			__BACKGROUND__: "true",
 		});
-		expect(PLUGIN_DEFINE_KEYS.toSorted((a, b) => a.localeCompare(b))).toEqual([
+		const own = [
 			"__BACKGROUND__",
 			"__DEV__",
 			"__FIRST_FRAME__",
 			"__JS__",
 			"__LEPUS__",
 			"__MAIN_THREAD__",
-		]);
+		];
+		const sorted = (keys: readonly string[]) => keys.toSorted((a, b) => a.localeCompare(b));
+		expect(sorted(PLUGIN_DEFINE_KEYS["main-thread"])).toEqual(own);
+		expect(sorted(PLUGIN_DEFINE_KEYS.background)).toEqual(sorted([...own, "Promise", "fetch"]));
+	});
+
+	it("point the background's Promise at the engine's, which async functions return, and leave the main thread's", () => {
+		const flags = { development: false, firstFrame: true };
+		expect(pluginDefines("background", flags)).toMatchObject({ Promise: "globalThis.Promise" });
+		expect(pluginDefines("main-thread", flags)).not.toHaveProperty("Promise");
+	});
+});
+
+describe("the reason for the background's Promise", () => {
+	// A canary: Lynx's runtime wrapper starts every background script with
+	// `var Promise = lynx.Promise`, with no option to keep the engine's
+	// (lynx-family/lynx-stack#4468). When it gets one, or stops, the build's `Promise` can go.
+	it("is that Lynx's runtime wrapper names lynx.Promise in every background script: wrapper-lynx-promise stays", () => {
+		const require = createRequire(import.meta.url);
+		const folder = path.dirname(
+			require.resolve("@lynx-js/runtime-wrapper-webpack-plugin/package.json"),
+		);
+		const source = fs.readFileSync(path.join(folder, "lib/RuntimeWrapperWebpackPlugin.js"), "utf8");
+		expect(source).toContain("overrideRuntimePromise: true,");
+		expect(source).toContain("var Promise = lynx.Promise;");
 	});
 });
