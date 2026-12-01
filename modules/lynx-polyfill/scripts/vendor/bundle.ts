@@ -1,10 +1,11 @@
-// Bundles the npm packages the package uses into src/fills/vendor/, one plain ES module
-// per entry of entries/, so an app runs the code its fills were tested with and installs none of
-// them. Rspack with SWC, as an app's own build: the same lowering, to what Lynx's engines parse;
-// then the regular expressions' Unicode property escapes (`\p{…}`), which SWC keeps and PrimJS
-// refuses, written out as the code points they stand for; then the fixes in PATCHES. Each file starts with the license of every package bundled into it. The output is committed and
-// copied into lib/ at build (copy.ts); a test bundles again and compares, so a package update fails
-// until this runs: `pnpm -F @sohedra/lynx-polyfill vendor`.
+// Bundles the npm packages the package uses into src/fills/vendor/, one plain ES module per entry
+// of entries/, so an app runs the code its fills were tested with and installs none of them. Rspack
+// with SWC, as an app's own build: the same lowering, to what Lynx's engines parse; then the
+// regular expressions' Unicode property escapes (`\p{…}`), which SWC keeps and PrimJS refuses,
+// written out as the code points they stand for; then the fixes in PATCHES. Each file starts with
+// the license of every package bundled into it. The output is committed and copied into lib/ at
+// build (copy.ts); a test bundles again and compares, so a package update fails until this runs:
+// `pnpm -F @sohedra/lynx-polyfill vendor`.
 
 import fs from "node:fs";
 import os from "node:os";
@@ -40,7 +41,8 @@ interface Patch {
 const PATCHES: Record<string, Patch[]> = {
 	normalize: [
 		/**
-		 * unorm takes U+D7A4, one past the last Hangul syllable, for one, and decomposes it.
+		 * unorm's range test counts U+D7A4, one past the last Hangul syllable, as a syllable, and
+		 * decomposes it to U+1113 U+1161.
 		 *
 		 * @workaround unorm-hangul-end kind=tooling delete-when="unorm leaves U+D7A4 as it is in every form"
 		 */
@@ -50,11 +52,17 @@ const PATCHES: Record<string, Patch[]> = {
 
 /** The names of the entries, which are the vendored modules' names. */
 export function vendorNames(): string[] {
-	return fs
+	const names = fs
 		.readdirSync(ENTRIES)
 		.filter((file) => file.endsWith(".js"))
 		.map((file) => file.slice(0, -".js".length))
 		.sort();
+	for (const name of Object.keys(PATCHES))
+		if (!names.includes(name))
+			throw new Error(
+				`PATCHES in scripts/vendor/bundle.ts has fixes for "${name}", which has no entry in scripts/vendor/entries/. Move them to the entry's new name, or delete them.`,
+			);
+	return names;
 }
 
 /** A bundled module: its text, and the npm packages in it. */
@@ -188,7 +196,7 @@ function applyPatches(name: string, code: string): string {
 		const parts = result.split(find);
 		if (parts.length !== 2)
 			throw new Error(
-				`Bundling ${name} found "${find}" ${parts.length - 1} times, where its fix needs it once. Check whether the package still needs the fix, then update or delete it in scripts/vendor/bundle.ts.`,
+				`Bundling ${name} has "${find}" ${parts.length - 1} times, not once, so its fix in PATCHES no longer applies. Check whether the package still needs the fix, then update or delete it in scripts/vendor/bundle.ts.`,
 			);
 		result = parts.join(replace);
 	}
