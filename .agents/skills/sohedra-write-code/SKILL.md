@@ -42,7 +42,7 @@ copy its shape, names, sections and order. Paths are under `packages/`.
 | A trigger-side wiring (the options form)            | `primitives-web/src/foundation/hover/hover-trigger.svelte.ts`                                                    |
 | A shared part                                       | `primitives-web/src/foundation/position/position-anchored-arrow.svelte`                                          |
 | A component's namespace, types, hooks, contexts     | `primitives-web/src/components/switch/switch-{parts,types,attributes,context}.ts` and its `index.ts`             |
-| A package entry                                     | `primitives-web/src/index.ts`, `primitives-core/src/index.ts`: explicit exports, one statement per component     |
+| A package entry                                     | `primitives-web/src/index.ts`, `primitives-core/src/index.ts`: `export *` per component; its `index.ts` decides  |
 | A Lynx part                                         | Its web twin, with Lynx's elements, `ui-<state>` classes and `accessibility-*` attributes                        |
 | A store test                                        | `primitives-core/tests/components/switch/switch-store.svelte.test.ts`                                            |
 | A part test                                         | `primitives-web/tests/components/switch/switch-root.test.ts`, `switch-thumb.test.ts`                             |
