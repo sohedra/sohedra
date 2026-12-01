@@ -5,7 +5,7 @@ import { promiseHooks } from "node:v8";
 
 import { afterEach, describe, expect, it, rs } from "@rstest/core";
 
-import { installGlobals, readGlobal } from "../../../../src/testing/globals.ts";
+import { endTask, installGlobals, readGlobal } from "../../../../src/testing/globals.ts";
 import { startTestPage } from "../../../../src/testing/index.ts";
 import type { BackgroundLynx, MainThreadLynx } from "../../../../src/testing/index.ts";
 
@@ -230,13 +230,14 @@ describe("a test page's threads", () => {
 		expect(page.asBackground(() => readGlobal("__CreateView"))).toBeUndefined();
 	});
 
-	it("run a background microtask as the background, with its lynx", async () => {
+	it("run lynx.queueMicrotask's callback as the background, with its lynx, after the promise jobs", async () => {
 		const page = startTestPage();
 		const seen: unknown[] = [];
 		page.lynx.background.queueMicrotask(() => seen.push(readGlobal("lynx")));
+		void Promise.resolve().then(() => seen.push("promise job"));
 		page.asMainThread(() => undefined);
-		await Promise.resolve();
-		expect(seen).toEqual([page.lynx.background]);
+		await endTask();
+		expect(seen).toEqual(["promise job", page.lynx.background]);
 	});
 
 	it("run a main-thread timer as the main thread, on a later task that settle waits for", async () => {

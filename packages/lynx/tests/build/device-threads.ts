@@ -5,8 +5,8 @@
 // The background: lynx-core loads the script, which registers a factory with `tt.define`, then
 // calls it with `lynx`, the timers and the rest as its parameters (lynx-core's app.ts, `require`).
 // The global object holds none of them, and no `queueMicrotask`; it holds the engine's `SystemInfo`.
-// `lynx.Promise` is lynx-core's own class (lynx-core-promise.ts), and `lynx.queueMicrotask` runs
-// once the engine's promise jobs are done.
+// `lynx.Promise` is lynx-core's own class (lynx-core-promise.ts). A rejection nobody handled in the
+// realm goes to Lynx's error reporting, as a device's engine sends it.
 //
 // The main thread: Lynx's element functions and `lynx` are globals, and so are the timers, as a
 // device showed. It has no `queueMicrotask`. `lynx.SystemInfo` is there; a global `SystemInfo` is
@@ -201,17 +201,6 @@ function mainThreadRealm(given: Given): vm.Context {
 	return made.context;
 }
 
-/**
- * Runs `callback` as `lynx.queueMicrotask` runs it on a device: on the native runner's microtask
- * queue, once the engine's own jobs (every promise reaction and `await`) are done
- * (core/runtime/js/bindings/js_task_adapter.cc, QueueMicrotask). A device showed it: queued before
- * a chain of promise reactions, it ran after the last. Node runs a tick queued from a microtask once
- * its microtask queue is empty.
- */
-function afterEngineJobs(callback: () => void): void {
-	void Promise.resolve().then(() => process.nextTick(callback));
-}
-
 /** What lynx-core's `require` passes the factory after `require`, `module` and `exports`. */
 function wrapperArguments(lynx: BackgroundLynx): unknown[] {
 	const given: Record<string, unknown> = {
@@ -237,6 +226,8 @@ interface ScriptHolder {
 /** The background's realm, and how lynx-core runs a script there: the page's or a bundle's. */
 interface BackgroundRealm {
 	context: vm.Context;
+	/** The engine's `Promise`, the realm's own. */
+	enginePromise: PromiseConstructor;
 	/** Runs a script that registers its factory as lynx-core does, and answers what it exports. */
 	run(holder: ScriptHolder): unknown;
 }
@@ -290,13 +281,9 @@ function runBackground(
 	// lynx-core's `lynx` also has the timers, and its own `Promise`, which the wrapper names
 	// `Promise` in the script (lynx-core's lynx.ts); and loads a script by path, once (its
 	// `requireModule`, `requireModuleAsync`).
-	const queueAsBackground = lynx.queueMicrotask;
-	const queueMicrotask = (callback: () => void): void =>
-		afterEngineJobs(() => queueAsBackground(callback));
 	const deviceLynx = Object.assign(lynx, {
-		queueMicrotask,
 		Promise: lynxCorePromise({
-			nextTick: queueMicrotask,
+			nextTick: lynx.queueMicrotask,
 			// lynx-core reports it as the app's error (lynx-core's app.ts, `onUnhandled`).
 			onUnhandled: (reason) => lynx.reportError(reason),
 		}),
@@ -339,7 +326,8 @@ function runBackground(
 	// lynx-core runs a script's factory with its `tt` (lynx-core's app.ts, `_$executeInit`).
 	const run = (loaded: ScriptHolder): unknown => loaded.init({ tt });
 	evaluate(script, "background.js");
-	return { context, run };
+	// Boundary: the realm's global `Promise` is the engine's constructor.
+	return { context, run, enginePromise: vm.runInContext("Promise", context) as PromiseConstructor };
 }
 
 /** A lazy bundle's sections as the build wrote them, served at a URL. */
@@ -419,6 +407,15 @@ export function startDevicePage(
 			}),
 			...(bundle.styles !== undefined && { styles: bundle.styles }),
 		};
+	let backgroundLynx: BackgroundLynx | undefined;
+	const others = process.listeners("unhandledRejection");
+	const toLynx = (reason: unknown, promise: Promise<unknown>) => {
+		if (background && promise instanceof background.enginePromise)
+			backgroundLynx!.reportError(reason);
+		else for (const other of others) other(reason, promise);
+	};
+	process.removeAllListeners("unhandledRejection");
+	process.on("unhandledRejection", toLynx);
 	const page = startTestPage({
 		document: window.document,
 		...(options.url !== undefined && { url: options.url }),
@@ -430,6 +427,7 @@ export function startDevicePage(
 		},
 		background: () => {
 			const lynx = readGlobal("lynx") as BackgroundLynx;
+			backgroundLynx = lynx;
 			// lynx-core reports a script that throws as it loads ("loadCard failed").
 			try {
 				background = runBackground(scripts.background, lynx, {
@@ -441,5 +439,12 @@ export function startDevicePage(
 			}
 		},
 	});
+	const dispose = page.dispose.bind(page);
+	page.dispose = () => {
+		dispose();
+		if (!process.listeners("unhandledRejection").includes(toLynx)) return;
+		process.off("unhandledRejection", toLynx);
+		for (const other of others) process.on("unhandledRejection", other);
+	};
 	return { page, mainThread: mainThread!, background: background!.context };
 }

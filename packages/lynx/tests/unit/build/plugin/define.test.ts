@@ -74,7 +74,7 @@ describe("the reason for the background's Promise", () => {
 	// A canary: Lynx's runtime wrapper starts every background script with
 	// `var Promise = lynx.Promise`, with no option to keep the engine's
 	// (lynx-family/lynx-stack#4468). When it gets one, or stops, the build's `Promise` can go.
-	it("is that Lynx's runtime wrapper names lynx.Promise in every background script, whatever its options", () => {
+	it("is that Lynx's runtime wrapper names lynx.Promise in every background script: wrapper-lynx-promise stays", () => {
 		const require = createRequire(import.meta.url);
 		const folder = path.dirname(
 			require.resolve("@lynx-js/runtime-wrapper-webpack-plugin/package.json"),

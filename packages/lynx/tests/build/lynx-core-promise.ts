@@ -1,10 +1,6 @@
-// lynx-core's `Promise`, as a device's background gives it to the page's script: `lynx.Promise`,
-// the then/promise library lynx-core builds (lynx-core's util/setup-promise.ts), which Lynx's
-// runtime wrapper names `Promise` in the script (`var Promise = lynx.Promise`). It is not the
-// engine's class, which `async` functions return: it has no `Symbol.toStringTag`, its reactions run
-// on the `nextTick` it is given (`lynx.queueMicrotask` in a page that turns on
-// `enableMicrotaskPromisePolyfill`), it calls a thenable's `then` as it resolves with it, and it hands
-// a rejection nobody handled to lynx-core (`onUnhandled`), which reports it.
+// lynx-core's `Promise` (`lynx.Promise`, the then/promise library its util/setup-promise.ts builds),
+// which Lynx's runtime wrapper names `Promise` in the background's script: not the engine's class,
+// no `Symbol.toStringTag`, reactions on the `nextTick` it is given, and `onUnhandled` for a rejection.
 
 /** What lynx-core builds its `Promise` with. */
 export interface LynxCorePromiseOptions {
@@ -14,12 +10,34 @@ export interface LynxCorePromiseOptions {
 	onUnhandled: (reason: unknown) => void;
 }
 
+/** A reaction a caller hands `then`, or anything else, which `then` passes over. */
+type Handler = ((value: unknown) => unknown) | null | undefined;
+
+/** A promise of lynx-core's class. */
+export interface LynxCorePromise {
+	then(onFulfilled?: Handler, onRejected?: Handler): LynxCorePromise;
+	catch(onRejected?: Handler): LynxCorePromise;
+	finally(onFinally?: unknown): LynxCorePromise;
+}
+
+/** lynx-core's `Promise` class: without the engine's newer statics and its `Symbol.toStringTag`. */
+export interface LynxCorePromiseConstructor {
+	new (executor: Executor): LynxCorePromise;
+	resolve(value?: unknown): LynxCorePromise;
+	reject(reason?: unknown): LynxCorePromise;
+	all(values: Iterable<unknown>): LynxCorePromise;
+	race(values: Iterable<unknown>): LynxCorePromise;
+}
+
 type Settled = { state: "fulfilled"; value: unknown } | { state: "rejected"; value: unknown };
 type Reaction = (settled: Settled) => void;
 type Executor = (resolve: (value?: unknown) => void, reject: (reason?: unknown) => void) => void;
 
 /** Makes lynx-core's `Promise`, as a page's `lynx.Promise`. */
-export function lynxCorePromise({ nextTick, onUnhandled }: LynxCorePromiseOptions): unknown {
+export function lynxCorePromise({
+	nextTick,
+	onUnhandled,
+}: LynxCorePromiseOptions): LynxCorePromiseConstructor {
 	class LynxPromise {
 		#settled: Settled | undefined;
 		#reactions: Reaction[] = [];
@@ -114,7 +132,7 @@ export function lynxCorePromise({ nextTick, onUnhandled }: LynxCorePromiseOption
 		}
 
 		// oxlint-disable-next-line unicorn/no-thenable -- a promise class
-		then(onFulfilled?: unknown, onRejected?: unknown): LynxPromise {
+		then(onFulfilled?: Handler, onRejected?: Handler): LynxPromise {
 			this.#handled = true;
 			return new LynxPromise((resolve, reject) => {
 				const react: Reaction = (settled) => {
@@ -125,7 +143,7 @@ export function lynxCorePromise({ nextTick, onUnhandled }: LynxCorePromiseOption
 						return;
 					}
 					try {
-						resolve((handler as (value: unknown) => unknown)(settled.value));
+						resolve(handler(settled.value));
 					} catch (error) {
 						reject(error);
 					}
@@ -136,12 +154,12 @@ export function lynxCorePromise({ nextTick, onUnhandled }: LynxCorePromiseOption
 			});
 		}
 
-		catch(onRejected?: unknown): LynxPromise {
+		catch(onRejected?: Handler): LynxPromise {
 			return this.then(undefined, onRejected);
 		}
 
 		finally(onFinally?: unknown): LynxPromise {
-			if (typeof onFinally !== "function") return this.then(onFinally, onFinally);
+			if (typeof onFinally !== "function") return this.then();
 			const run = onFinally as () => unknown;
 			return this.then(
 				(value: unknown) => LynxPromise.resolve(run()).then(() => value),

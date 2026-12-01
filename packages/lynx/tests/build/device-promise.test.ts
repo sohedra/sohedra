@@ -4,8 +4,6 @@
 // its `node_modules` and the binding's queue must all see the engine's `Promise`, which `async`
 // functions return, and run their microtasks in the order Node runs the same code.
 
-import vm from "node:vm";
-
 import { afterAll, beforeAll, describe, expect, it } from "@rstest/core";
 
 import { microtaskOrder, promiseFacts } from "../fixtures/build/apps/promise/probes.ts";
@@ -31,11 +29,7 @@ interface PromisePage {
 	end(): Promise<void>;
 }
 
-/**
- * Starts the page, and answers once its background has recorded its order. Until it ends, a
- * rejection nobody handled in the background's realm goes to Lynx, which reports it as a device's
- * engine does: Node would hand it to the test runner as its own.
- */
+/** Starts the page, and answers once its background has recorded its order. */
 async function startPromisePage(): Promise<PromisePage> {
 	const records: Records = new Map();
 	let ordered!: () => void;
@@ -44,37 +38,25 @@ async function startPromisePage(): Promise<PromisePage> {
 		records.set(name, [...(records.get(name) ?? []), JSON.parse(JSON.stringify(value))]);
 		if (name === "order") ordered();
 	};
-	let device: DevicePage | undefined;
-	const others = process.listeners("unhandledRejection");
-	const toLynx = (reason: unknown, promise: Promise<unknown>) => {
-		const engine = device && (vm.runInContext("Promise", device.background) as PromiseConstructor);
-		if (engine && promise instanceof engine) device!.page.errors.push(reason);
-		else for (const other of others) other(reason, promise);
-	};
-	process.removeAllListeners("unhandledRejection");
-	process.on("unhandledRejection", toLynx);
+	const device = startDevicePage(scriptsOf(build), { globals: { record } });
 	const end = async () => {
 		try {
-			await device?.page.settle();
+			await device.page.settle();
 		} finally {
-			device?.page.dispose();
-			process.off("unhandledRejection", toLynx);
-			for (const other of others) process.on("unhandledRejection", other);
+			device.page.dispose();
 		}
 	};
-	try {
-		device = startDevicePage(scriptsOf(build), { globals: { record } });
-		await order;
-	} catch (error) {
-		await end();
-		throw error;
-	}
+	await order;
 	return { device, records, end };
 }
 
 /** The first line of each error's message. */
 const firstLines = (errors: unknown[]): string[] =>
-	errors.map((error) => String((error as Error).message ?? error).split("\n")[0]!);
+	errors.map((error) => {
+		const text =
+			typeof error === "object" && error !== null && "message" in error ? error.message : error;
+		return String(text).split("\n")[0]!;
+	});
 
 describe("a page's background script, on threads shaped like a device's", () => {
 	it("builds", () => {
@@ -104,6 +86,8 @@ describe("a page's background script, on threads shaped like a device's", () => 
 		}
 	});
 
+	// Lynx reports a rejection nobody handled itself, from either Promise: this pins that the
+	// binding leaves it unhandled. Only a device says that the engine's reaches LogBox.
 	it("reports what a queued callback throws into Lynx and to onError, and leaves a rejection nobody handled to Lynx", async () => {
 		const { device, records, end } = await startPromisePage();
 		try {
