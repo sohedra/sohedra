@@ -2,6 +2,8 @@
 // written (checks/script-checks.ts). A package's module is not checked, and neither is one that
 // does not parse: the bundler reports that.
 
+import type { Program } from "acorn";
+
 import { scriptParser } from "../../svelte/build/index.ts";
 import { buildErrors } from "../diagnostics/messages.ts";
 import type { SourceText } from "../diagnostics/messages.ts";
@@ -24,8 +26,8 @@ const SCRIPT = /\.[mc]?[jt]sx?$/;
  */
 export function checkModule(source: SourceText, root: string): ModuleFills {
 	if (!isAppCode(source.file, root) || !SCRIPT.test(source.file)) return NO_FILLS;
-	const parse = scriptParser(root, { jsx: isJsx(source.file) });
-	let program: unknown;
+	const parse = scriptParser({ jsx: isJsx(source.file) });
+	let program: Program;
 	try {
 		program = parse(source.text, isTypeScript(source.file));
 	} catch {

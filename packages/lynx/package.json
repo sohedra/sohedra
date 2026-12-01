@@ -129,8 +129,10 @@
 		"@lynx-js/tasm": "0.0.53",
 		"@lynx-js/template-webpack-plugin": "^0.16.8",
 		"@lynx-js/webpack-dev-transport": "^0.4.1",
+		"@sveltejs/acorn-typescript": "^1.0.13",
 		"@ungap/event-target": "^0.2.4",
 		"@ungap/structured-clone": "^1.4.0",
+		"acorn": "^8.18.0",
 		"es-module-lexer": "^3.0.5"
 	},
 	"devDependencies": {
@@ -147,7 +149,6 @@
 		"@testing-library/jest-dom": "^7.0.1",
 		"@types/node": "^26.6.6",
 		"@types/ungap__structured-clone": "^1.2.0",
-		"acorn": "^8.19.0",
 		"devalue": "^5.9.4",
 		"dts-buddy": "^0.8.3",
 		"fast-check": "^4.10.2",

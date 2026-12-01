@@ -7,7 +7,7 @@ import path from "node:path";
 import { expect } from "@rstest/core";
 
 import type { Checks } from "./check.ts";
-import { SVELTE_ROOT, occurrences, readSvelte } from "./svelte-package.ts";
+import { PACKAGE_ROOT, SVELTE_ROOT, occurrences, readSvelte } from "./svelte-package.ts";
 
 /** The names Svelte's own `VOID_ELEMENT_NAMES` holds (the first frame's parser ends them at their opening tag). */
 const VOID_ELEMENTS = [
@@ -339,20 +339,27 @@ export const checks: Checks = {
 		);
 	},
 
-	"svelte-own-dependencies": () => {
+	"script-parser-ranges": () => {
+		// Boundary: JSON has no type.
+		const svelte = JSON.parse(readSvelte("package.json")) as {
+			dependencies: Record<string, string>;
+		};
+		// Boundary: as above.
+		const binding = JSON.parse(
+			fs.readFileSync(path.join(PACKAGE_ROOT, "package.json"), "utf8"),
+		) as { dependencies: Record<string, string> };
+		for (const name of ["acorn", "@sveltejs/acorn-typescript"]) {
+			expect(binding.dependencies[name], name).toBe(svelte.dependencies[name]);
+		}
+	},
+
+	"esm-env-from-svelte": () => {
 		// Boundary: JSON has no type.
 		const manifest = JSON.parse(readSvelte("package.json")) as {
 			dependencies: Record<string, string>;
 		};
-		for (const name of ["acorn", "@sveltejs/acorn-typescript", "esm-env"]) {
-			expect(Object.keys(manifest.dependencies)).toContain(name);
-		}
-		// The binding reads them from Svelte's own copy, so no app installs them.
+		expect(Object.keys(manifest.dependencies)).toContain("esm-env");
 		const fromSvelte = createRequire(path.join(SVELTE_ROOT, "package.json"));
-		// Boundary: Svelte's own dependencies are loaded by name and have no types here.
-		const acorn = fromSvelte("acorn") as { Parser: { extend: unknown } };
-		const typescript = fromSvelte("@sveltejs/acorn-typescript") as { tsPlugin: unknown };
-		expect(typeof acorn.Parser.extend).toBe("function");
-		expect(typeof typescript.tsPlugin).toBe("function");
+		expect(fromSvelte.resolve("esm-env")).toMatch(/[\\/]esm-env[\\/]/);
 	},
 };
