@@ -13,6 +13,7 @@ import { settle } from "../../kit/kit-frames.js";
 import { liftPopups } from "../../kit/kit-style.js";
 import DialogBasic from "./fixtures/dialog-basic.svelte";
 import DialogDemo from "./fixtures/dialog-demo.svelte";
+import DialogNumberFieldScrub from "./fixtures/dialog-number-field-scrub.svelte";
 import DialogPointerdownRemoval from "./fixtures/dialog-pointerdown-removal.svelte";
 import DialogRightButton from "./fixtures/dialog-right-button.svelte";
 import DialogTouch from "./fixtures/dialog-touch.svelte";
@@ -260,6 +261,31 @@ describe.each([
 				});
 			},
 		);
+
+		// Every variant renders the contained dialog, as the original's case does.
+		it("dismisses on first outside click after NumberField scrub interaction (pointer lock path)", async () => {
+			const pointerLock = vi
+				.spyOn(Element.prototype, "requestPointerLock")
+				.mockImplementation(() => Promise.resolve());
+			onTestFinished(() => pointerLock.mockRestore());
+			await render(DialogNumberFieldScrub);
+
+			const scrubArea = page.getByTestId("scrub-area").element();
+			dispatch(scrubArea, "pointerdown", { pointerType: "mouse", button: 0 });
+			dispatch(scrubArea, "mousedown", { button: 0 });
+			dispatch(document.body, "pointerup", { pointerType: "mouse", button: 0 });
+			dispatch(document.body, "mouseup", { button: 0 });
+			// The outside click is a later task than the press, as a user's is.
+			await settle();
+
+			await userEvent.click(document.body);
+
+			await vi.waitFor(() => {
+				expect(page.getByRole("dialog").query()).toBe(null);
+			});
+			// WebKit takes no pointer lock.
+			expect(pointerLock.mock.calls.length).toBe(server.browser === "webkit" ? 0 : 1);
+		});
 	});
 });
 
