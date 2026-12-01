@@ -1,10 +1,12 @@
 <!--
 	Composite buttons by `scenario`: a Toolbar.Button as a `<span>`, a native one in a form, or one
-	rendering a Switch or Checkbox (composite inside a toolbar). Button's demo has no toolbar.
+	rendering a Switch or Checkbox (composite inside a toolbar), or a Tabs.Tab as a `<span>`. Button's
+	demo has no toolbar.
 -->
 <script lang="ts">
 	import { Checkbox } from "#lib/components/checkbox/index.js";
 	import { Switch } from "#lib/components/switch/index.js";
+	import { Tabs } from "#lib/components/tabs/index.js";
 	import { Toolbar } from "#lib/components/toolbar/index.js";
 
 	let {
@@ -14,7 +16,7 @@
 		onSubmit,
 		onReset,
 	}: {
-		scenario: "span" | "submit" | "reset" | "switch" | "checkbox";
+		scenario: "span" | "submit" | "reset" | "switch" | "checkbox" | "tab";
 		buttonProps?: Record<string, unknown>;
 		innerProps?: Record<string, unknown>;
 		onSubmit?: (event: SubmitEvent) => void;
@@ -26,7 +28,17 @@
 	const SIZE = "display: inline-block; width: 24px; height: 16px";
 </script>
 
-{#if scenario === "submit" || scenario === "reset"}
+{#if scenario === "tab"}
+	<Tabs.Root defaultValue="one">
+		<Tabs.List>
+			<Tabs.Tab value="one" nativeButton={false} {...buttonProps}>
+				{#snippet render({ props })}
+					<span {...props}>One</span>
+				{/snippet}
+			</Tabs.Tab>
+		</Tabs.List>
+	</Tabs.Root>
+{:else if scenario === "submit" || scenario === "reset"}
 	<form onsubmit={onSubmit} onreset={onReset}>
 		<Toolbar.Root>
 			<Toolbar.Button type={scenario} {...buttonProps}

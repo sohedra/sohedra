@@ -1,6 +1,6 @@
 // What `useButton` does that no part's own test shows: Enter from inside a shadow root, a focusable
-// disabled button, a handler that cancels the press, and composite buttons (a Toolbar.Button and a
-// part it renders), which Space presses on keydown.
+// disabled button, a handler that cancels the press, and composite buttons (a Toolbar.Button, a
+// Tabs.Tab and a part it renders), which Space presses on keydown.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
@@ -145,6 +145,29 @@ describe("useButton", () => {
 				buttonProps: { onkeydown: handleKeyDown, onkeyup: handleKeyUp, onclick: handleClick },
 			});
 			const button = screen.getByRole("button");
+
+			// Focused by script: a Tab's keyup would reach the button.
+			focusVisibly(button.element());
+			await expect.element(button).toHaveFocus();
+
+			await userEvent.keyboard("[Space>]");
+			expect(handleKeyDown).toHaveBeenCalledTimes(1);
+			expect(handleClick).toHaveBeenCalledTimes(1);
+
+			await userEvent.keyboard("[/Space]");
+			expect(handleKeyUp).toHaveBeenCalledTimes(1);
+			expect(handleClick).toHaveBeenCalledTimes(1);
+		});
+
+		it("key: Space fires keydown then click when in composite root context", async () => {
+			const handleKeyDown = vi.fn();
+			const handleKeyUp = vi.fn();
+			const handleClick = vi.fn();
+			const screen = await render(ButtonComposite, {
+				scenario: "tab",
+				buttonProps: { onkeydown: handleKeyDown, onkeyup: handleKeyUp, onclick: handleClick },
+			});
+			const button = screen.getByRole("tab");
 
 			// Focused by script: a Tab's keyup would reach the button.
 			focusVisibly(button.element());
