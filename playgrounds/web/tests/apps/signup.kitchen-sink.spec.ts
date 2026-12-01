@@ -58,6 +58,9 @@ test("fills in and submits the whole page with the keyboard alone", async ({
 	await expect(signup.country).toBeFocused();
 	await keyboard.press("ArrowDown");
 	await expect(page.getByRole("listbox")).toBeVisible();
+	// The list shows a frame before its first option takes focus, as a user then sees it; a key
+	// pressed in between moves from no option, so it would stop at the first.
+	await expect(page.getByRole("option", { name: "United States" })).toBeFocused();
 	await keyboard.press("ArrowDown");
 	await expect(page.getByRole("option", { name: "Germany" })).toBeFocused();
 	await keyboard.press("Enter");
