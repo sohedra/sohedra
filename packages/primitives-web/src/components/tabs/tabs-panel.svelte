@@ -40,10 +40,10 @@
 			registration,
 			exit,
 			{
-				role: "tabpanel",
-				id: panel.id,
 				"aria-labelledby": panel.tabId,
 				hidden: panel.hidden,
+				id: panel.id,
+				role: "tabpanel",
 				tabindex: panel.open ? 0 : -1,
 				inert: !panel.open || undefined,
 				[TabsPanelDataAttributes.index]: panel.entry.index,

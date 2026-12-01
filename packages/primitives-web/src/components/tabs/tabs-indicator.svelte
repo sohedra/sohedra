@@ -15,7 +15,7 @@
 		Part,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
-	import { getTabsIndicatorStyle, tabsIndicatorStateMapping } from "./tabs-attributes.js";
+	import { tabsIndicatorCssVariables, tabsIndicatorStateMapping } from "./tabs-attributes.js";
 	import { TabsListContext } from "./tabs-context.js";
 	import { measureActiveTab } from "./tabs-indicator-measure.js";
 	import { prehydrationScriptTag } from "./tabs-indicator-script.js";
@@ -47,9 +47,18 @@
 		});
 	};
 	const measure = attachmentProps(attachMeasure);
-	const style = $derived(
-		getTabsIndicatorStyle(indicator.activeTabPosition, indicator.activeTabSize),
-	);
+	// The active tab's position and size, as CSS variables.
+	const style = $derived.by(() => {
+		const variables = tabsIndicatorCssVariables(
+			indicator.activeTabPosition,
+			indicator.activeTabSize,
+		);
+		return variables
+			? Object.entries(variables)
+					.map(([name, value]) => `${name}: ${value}`)
+					.join("; ")
+			: undefined;
+	});
 </script>
 
 <!--

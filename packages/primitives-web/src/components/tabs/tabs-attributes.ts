@@ -111,22 +111,22 @@ export const TabsIndicatorCssVariables = {
 	activeTabHeight: "--active-tab-height",
 } as const;
 
-/** The active tab's position and size as the indicator's inline style, or `undefined` without one. */
-export function getTabsIndicatorStyle(
+/** The CSS variables for the active tab's position and size, or `null` without one. */
+export function tabsIndicatorCssVariables(
 	position: TabsTabPosition | null,
 	size: TabsTabSize | null,
-): string | undefined {
+): Readonly<Record<string, string>> | null {
 	if (!position || !size) {
-		return undefined;
+		return null;
 	}
-	return [
-		`${TabsIndicatorCssVariables.activeTabLeft}: ${position.left}px`,
-		`${TabsIndicatorCssVariables.activeTabRight}: ${position.right}px`,
-		`${TabsIndicatorCssVariables.activeTabTop}: ${position.top}px`,
-		`${TabsIndicatorCssVariables.activeTabBottom}: ${position.bottom}px`,
-		`${TabsIndicatorCssVariables.activeTabWidth}: ${size.width}px`,
-		`${TabsIndicatorCssVariables.activeTabHeight}: ${size.height}px`,
-	].join("; ");
+	return {
+		[TabsIndicatorCssVariables.activeTabLeft]: `${position.left}px`,
+		[TabsIndicatorCssVariables.activeTabRight]: `${position.right}px`,
+		[TabsIndicatorCssVariables.activeTabTop]: `${position.top}px`,
+		[TabsIndicatorCssVariables.activeTabBottom]: `${position.bottom}px`,
+		[TabsIndicatorCssVariables.activeTabWidth]: `${size.width}px`,
+		[TabsIndicatorCssVariables.activeTabHeight]: `${size.height}px`,
+	};
 }
 
 /** Root, List and Tab: `data-activation-direction` names the direction. */
