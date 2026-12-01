@@ -158,7 +158,12 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 		this.#navigating = true;
 	};
 
-	#syncHighlight(index: number, source: TabsHighlightSource): void {
+	/**
+	 * The tab at `index` (`-1` before it registers) keeps the list's tab stop on itself while
+	 * active, after the value changed from outside the list; a change a key on it made is the
+	 * roving tab stop's own.
+	 */
+	syncHighlight = (index: number, source: TabsHighlightSource): void => {
 		if (this.#navigating) {
 			this.#navigating = false;
 			return;
@@ -166,7 +171,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 		if (this.active && this.#list.takesHighlight(index, this.disabled, source)) {
 			this.#list.roving.highlight(index);
 		}
-	}
+	};
 
 	// 5. Lifetime
 	/**
@@ -182,7 +187,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 				() => this.#list.roving.highlightedIndex,
 				() => this.disabled,
 			],
-			([, index]) => untrack(() => this.#syncHighlight(index, source())),
+			([, index]) => untrack(() => this.syncHighlight(index, source())),
 		);
 	}
 }
