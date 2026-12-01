@@ -2,7 +2,7 @@
 // every Portal part makes, and the portal of a popup that never takes focus.
 
 import { warn } from "@sohedra/primitives-core/foundation/kernel";
-import { DEV } from "esm-env";
+import { BROWSER, DEV } from "esm-env";
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 import { on } from "svelte/events";
@@ -95,8 +95,14 @@ export function movePortalNode(
 	portal: PortalStore,
 	parent: PortalStore | null,
 ): PortalMove {
-	// The container, resolved after mount (never on the server).
-	let container: HTMLElement | ShadowRoot | null = $state.raw(null);
+	// The container: the body during the first client render when the portal has no container of
+	// its own, so a boundary around it renders the content in its first pass; else resolved after
+	// mount (never on the server).
+	let container: HTMLElement | ShadowRoot | null = $state.raw(
+		BROWSER && parent === null && untrack(() => options().container) === undefined
+			? document.body
+			: null,
+	);
 
 	const attachPortal: Attachment<HTMLElement> = (node) => {
 		const target = untrack(() => container);
@@ -124,7 +130,7 @@ export function movePortalNode(
 		};
 	};
 
-	// Resolves the container, which needs the document: after mount.
+	// Resolves the container, which needs the document and the parent portal's element: after mount.
 	$effect(() => {
 		const prop = options().container;
 		if (prop === null) {
