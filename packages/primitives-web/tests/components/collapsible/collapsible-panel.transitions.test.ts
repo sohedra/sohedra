@@ -484,7 +484,8 @@ describe("Collapsible.Panel", () => {
 
 				.closing-animation-panel[data-closed] {
 					overflow: hidden;
-					animation: panel-slide-up 100ms linear;
+					/* Long enough that a loaded run still reads the panel mid-animation. */
+					animation: panel-slide-up 1000ms linear;
 				}
 			`);
 				await render(PanelBasic, {
