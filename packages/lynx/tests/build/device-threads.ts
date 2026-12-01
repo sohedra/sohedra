@@ -244,7 +244,8 @@ function runBackground(
 			bundleSupportLoadScript: true,
 			globDynamicComponentEntry: "__Card__",
 			globComponentRegistPath: "",
-			// lynx-core's own, which Svelte's URL classes extend (lynx-core's index.card.ts).
+			// Node's, standing in for lynx-core's, which Svelte's URL classes extend (lynx-core's
+			// index.card.ts; js_realm.cc copies them into a group's page realm).
 			URL,
 			URLSearchParams,
 		},

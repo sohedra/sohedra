@@ -42,8 +42,8 @@ const onTheTestTree = [
 	"tests/threads/**",
 	"tests/library/**",
 ];
-// Svelte's public modules resolve to its server runtime in Node, so a test of code that imports
-// them runs where they resolve as on the background.
+// The node project bundles `svelte` with the default conditions, which pick its server build, where
+// `createSubscriber` does nothing: a test of code that imports it runs in the page project.
 const onTheBackground = ["tests/unit/svelte/runtime/signal.test.ts"];
 
 const config: RstestConfig = defineConfig({

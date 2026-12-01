@@ -40,7 +40,7 @@ describe("a signal", () => {
 		expect(seen).toEqual([false, true]);
 	});
 
-	it("is written while Svelte computes a derived or builds a block, without an error", () => {
+	it("is written while Svelte computes a derived, without an error", () => {
 		const opened = signal(false);
 		const seen: boolean[] = [];
 		const stop = effect_root(() => render_effect(() => void seen.push(opened.read())));
@@ -51,7 +51,7 @@ describe("a signal", () => {
 		expect(seen).toEqual([false, true]);
 	});
 
-	it("gives its value to a read outside an effect, which no write re-runs", () => {
+	it("gives its value to an untracked read, which no write re-runs", () => {
 		const shown = signal(1);
 		const runs: number[] = [];
 		const stop = effect_root(() => render_effect(() => void runs.push(untrack(shown.read))));
@@ -60,5 +60,42 @@ describe("a signal", () => {
 		stop();
 		expect(runs).toEqual([1]);
 		expect(shown.read()).toBe(2);
+	});
+
+	it("re-runs no reader for a write of the value it holds", () => {
+		const shown = signal(1);
+		const runs: number[] = [];
+		const stop = effect_root(() => render_effect(() => void runs.push(shown.read())));
+		shown.write(1);
+		flushSync();
+		stop();
+		expect(runs).toEqual([1]);
+	});
+
+	it("re-runs every effect that reads it", () => {
+		const shown = signal(1);
+		const runs: string[] = [];
+		const stop = effect_root(() => {
+			render_effect(() => void runs.push(`a${shown.read()}`));
+			render_effect(() => void runs.push(`b${shown.read()}`));
+		});
+		shown.write(2);
+		flushSync();
+		stop();
+		expect(runs).toEqual(["a1", "b1", "a2", "b2"]);
+	});
+
+	it("takes a write once its last reader is gone, and re-runs a reader that comes after", async () => {
+		const shown = signal(1);
+		const stopFirst = effect_root(() => render_effect(() => void shown.read()));
+		stopFirst();
+		await Promise.resolve();
+		expect(() => shown.write(2)).not.toThrow();
+		const runs: number[] = [];
+		const stop = effect_root(() => render_effect(() => void runs.push(shown.read())));
+		shown.write(3);
+		flushSync();
+		stop();
+		expect(runs).toEqual([2, 3]);
 	});
 });
