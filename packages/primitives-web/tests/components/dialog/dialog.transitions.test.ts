@@ -85,8 +85,10 @@ describe.each([
 					transition: opacity 200ms linear;
 				}
 
+				/* A long enter, so the real outside click lands during it under load too. */
 				.animation-test-indicator[data-open] {
 					opacity: 1;
+					transition-duration: 2s;
 				}
 
 				.animation-test-indicator[data-open][data-starting-style] {
