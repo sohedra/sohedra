@@ -7,8 +7,7 @@
 import EventTargetFill from "@ungap/event-target";
 import { deserialize, serialize } from "@ungap/structured-clone";
 
-import type { BackgroundGlobals } from "./globals.ts";
-import { queueOn } from "./queue-microtask.ts";
+import { queueMicrotask } from "./queue-microtask.ts";
 
 /** Where the fills go. */
 export interface FillTargets {
@@ -16,13 +15,11 @@ export interface FillTargets {
 	scope: Record<string, unknown>;
 	/** `String.prototype`. */
 	strings: object;
-	/** The thread's globals, `lynx` read when it is used. */
-	globals: BackgroundGlobals;
 }
 
 /** Fills in what the background's engine lacks, leaving what it has. */
 export function fillEngineGaps(targets: FillTargets): void {
-	fillQueueMicrotask(targets);
+	fillQueueMicrotask(targets.scope);
 	fillReplaceAll(targets.strings);
 	fillEventTarget(targets.scope);
 	fillStructuredClone(targets.scope);
@@ -31,15 +28,14 @@ export function fillEngineGaps(targets: FillTargets): void {
 
 /**
  * Svelte schedules its work with the global `queueMicrotask`, which the background lacks. The build
- * points the page's own uses of the name at the page's own queue (queue-microtask.ts), which pages
- * sharing a realm need; this global, the first page's in a shared realm, is for code the build does
- * not see.
+ * points the page's own uses of the name at the page's own copy (queue-microtask.ts), which reports
+ * to that page, as pages sharing a realm need; this global, the first page's in a shared realm, is
+ * for code the build does not see.
  *
  * @workaround background-queue-microtask kind=lynx-gap delete-when="Lynx's background thread has a global queueMicrotask and gives the binding a hook for what its callbacks throw"
  */
-function fillQueueMicrotask({ scope, globals }: FillTargets): void {
-	if (typeof scope["queueMicrotask"] === "function") return;
-	scope["queueMicrotask"] = (callback: () => void) => queueOn(globals.lynx, callback);
+function fillQueueMicrotask(scope: Record<string, unknown>): void {
+	if (typeof scope["queueMicrotask"] !== "function") scope["queueMicrotask"] = queueMicrotask;
 }
 
 /**

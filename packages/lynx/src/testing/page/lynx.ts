@@ -107,8 +107,9 @@ export interface BackgroundLynx extends SharedLynx {
 	/** The app the engine calls the page's hooks on. */
 	getApp(): TestApp;
 	/**
-	 * Runs `callback` on a microtask (lynx-core's lynx.ts, queueMicrotask, which hands it to the
-	 * engine's own queue).
+	 * Runs `callback` on a microtask. On a device it runs on the native runner's queue, once the
+	 * engine's promise jobs are done (core/runtime/js/bindings/js_task_adapter.cc); here, on the
+	 * process's queue, among them.
 	 */
 	queueMicrotask(callback: () => void): void;
 	/** lynx-core's modules: `GlobalEventEmitter` only. */

@@ -61,6 +61,10 @@ export interface BackgroundGlobals {
 		__globalProps?: Record<string, unknown> | null;
 		/** `level` is `"error"` (the default) or `"warning"`. */
 		reportError(error: unknown, options?: { level?: "error" | "warning" }): void;
+		/**
+		 * The native runner's microtask queue: it runs once the engine's promise jobs are done, before
+		 * the next task (core/runtime/js/bindings/js_task_adapter.cc).
+		 */
 		queueMicrotask(callback: () => void): void;
 		getNativeApp(): NativeApp;
 		getCoreContext(): CoreContext;

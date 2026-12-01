@@ -38,16 +38,30 @@ export function threadDefines(thread: Thread, development: boolean): Record<stri
  */
 const BACKGROUND_FETCH = "(globalThis.fetch || lynx.fetch)";
 
+/**
+ * The background's reads of `Promise`: the engine's, which `async` functions return and `await`
+ * runs on. Lynx's runtime wrapper starts the background's bundle with `var Promise = lynx.Promise`,
+ * lynx-core's own class, and has no option to keep the engine's: an async function's result would
+ * not be `instanceof Promise`, and `await` and `.then` would run out of order.
+ *
+ * @workaround wrapper-lynx-promise kind=lynx-bug upstream=https://github.com/lynx-family/lynx-stack/issues/4468 delete-when="Lynx's runtime wrapper lets an app keep the engine's Promise, or stops replacing it"
+ */
+const BACKGROUND_PROMISE = "globalThis.Promise";
+
 /** The constants of a build: the thread's, and the first frame's flag the runtime reads. */
 export function pluginDefines(thread: Thread, flags: DefineFlags): Record<string, string> {
 	return {
 		...threadDefines(thread, flags.development),
 		__FIRST_FRAME__: String(flags.firstFrame),
-		...(thread === "background" && { fetch: BACKGROUND_FETCH }),
+		...(thread === "background" && { fetch: BACKGROUND_FETCH, Promise: BACKGROUND_PROMISE }),
 	};
 }
 
-/** The constants the plugin sets itself in every build: `define` cannot set them. */
-export const PLUGIN_DEFINE_KEYS: readonly string[] = Object.keys(
-	pluginDefines("main-thread", { development: false, firstFrame: false }),
-);
+const keysOf = (thread: Thread): readonly string[] =>
+	Object.keys(pluginDefines(thread, { development: false, firstFrame: false }));
+
+/** The constants the plugin sets itself in every build, by thread: `define` cannot set them. */
+export const PLUGIN_DEFINE_KEYS: Readonly<Record<Thread, readonly string[]>> = {
+	"main-thread": keysOf("main-thread"),
+	background: keysOf("background"),
+};
