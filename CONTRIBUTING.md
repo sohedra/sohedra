@@ -46,8 +46,7 @@ Windows, clone with symbolic links on (`git clone -c core.symlinks=true`), which
 pnpm install
 ```
 
-`pnpm install` also sets up git hooks: they format and lint the files you commit, and run the checks
-before you push.
+`pnpm install` also sets up a git hook that formats and lints the files you commit.
 
 pnpm refuses a dependency version published less than a day ago. Use an older version; exceptions
 are the maintainer's call.
