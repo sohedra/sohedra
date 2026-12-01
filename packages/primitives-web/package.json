@@ -160,6 +160,11 @@
 			"svelte": "./src/components/switch/index.ts",
 			"default": "./src/components/switch/index.ts"
 		},
+		"./tabs": {
+			"types": "./src/components/tabs/index.ts",
+			"svelte": "./src/components/tabs/index.ts",
+			"default": "./src/components/tabs/index.ts"
+		},
 		"./toggle": {
 			"types": "./src/components/toggle/index.ts",
 			"svelte": "./src/components/toggle/index.ts",
@@ -312,6 +317,11 @@
 				"types": "./dist/components/switch/index.d.ts",
 				"svelte": "./dist/components/switch/index.js",
 				"default": "./dist/components/switch/index.js"
+			},
+			"./tabs": {
+				"types": "./dist/components/tabs/index.d.ts",
+				"svelte": "./dist/components/tabs/index.js",
+				"default": "./dist/components/tabs/index.js"
 			},
 			"./toggle": {
 				"types": "./dist/components/toggle/index.d.ts",

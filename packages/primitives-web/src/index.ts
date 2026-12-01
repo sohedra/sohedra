@@ -25,6 +25,7 @@ export * from "./components/radio/index.js";
 export * from "./components/select/index.js";
 export * from "./components/separator/index.js";
 export * from "./components/switch/index.js";
+export * from "./components/tabs/index.js";
 export * from "./components/toggle-group/index.js";
 export * from "./components/toggle/index.js";
 export * from "./components/toolbar/index.js";
