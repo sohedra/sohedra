@@ -17,5 +17,8 @@
 	},
 	"dialog": {
 		"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the portal-suspense fixture uses."
+	},
+	"tabs": {
+		"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the panel-suspense fixture uses."
 	}
 }
