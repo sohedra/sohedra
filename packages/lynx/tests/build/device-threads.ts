@@ -4,7 +4,8 @@
 //
 // The background: lynx-core loads the script, which registers a factory with `tt.define`, then
 // calls it with `lynx`, the timers and the rest as its parameters (lynx-core's app.ts, `require`).
-// The global object holds none of them, and no `queueMicrotask`; it holds the engine's `SystemInfo`.
+// The global object holds none of them, and no `queueMicrotask`; it holds the engine's `SystemInfo`,
+// and lynx-core's `URL` and `URLSearchParams`.
 //
 // The main thread: Lynx's element functions and `lynx` are globals, and so are the timers, as a
 // device showed. It has no `queueMicrotask`. `lynx.SystemInfo` is there; a global `SystemInfo` is
@@ -243,6 +244,9 @@ function runBackground(
 			bundleSupportLoadScript: true,
 			globDynamicComponentEntry: "__Card__",
 			globComponentRegistPath: "",
+			// lynx-core's own, which Svelte's URL classes extend (lynx-core's index.card.ts).
+			URL,
+			URLSearchParams,
 		},
 		options.given,
 	);
