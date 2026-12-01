@@ -1,8 +1,10 @@
 // NumberField.ScrubArea without a scrub: its role, the presses that start none, and the clicks it
 // passes on.
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
+
+import { userAgent } from "#lib/foundation/kernel/kernel-user-agent.js";
 
 import { dispatch } from "../../kit/kit-events.js";
 import { nextTask } from "../../kit/kit-frames.js";
@@ -58,6 +60,14 @@ describe("NumberField.ScrubArea", () => {
 			});
 			const input = screen.getByRole("textbox");
 			const element = input.element() as HTMLInputElement;
+			// The press scrubs until the test ends: a lock headless Chromium grants on Linux (macOS
+			// denies it) would hold the real pointer into the next test, so it is denied here.
+			if (!userAgent.engine.webkit) {
+				const pointerLock = vi
+					.spyOn(Element.prototype, "requestPointerLock")
+					.mockRejectedValue(new DOMException("Pointer lock denied.", "NotAllowedError"));
+				onTestFinished(() => pointerLock.mockRestore());
+			}
 
 			dispatch(screen.getByTestId("scrub-area"), "pointerdown", { pointerType: "mouse" });
 

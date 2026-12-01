@@ -1,6 +1,6 @@
 // The part contract of each NumberField part, each in a Root whose `disabled` the suite toggles.
 import type { Component } from "svelte";
-import { describe } from "vitest";
+import { beforeEach, describe, vi } from "vitest";
 
 import { NumberField } from "#lib/components/number-field/index.js";
 import type {
@@ -29,6 +29,19 @@ const ROOT_WRAPPER = {
 	url: new URL("./fixtures/number-field-root-wrapper.svelte", import.meta.url).href,
 	name: "default",
 };
+
+// Headless Chromium denies the pointer lock on macOS and grants it on Linux, where a ScrubArea's
+// press (no Input, so no release) keeps it: the next click reaches the lock's element and the next
+// case starts locked. Every case meets a denied lock, as on macOS; WebKit never asks.
+beforeEach(() => {
+	if (userAgent.engine.webkit) {
+		return;
+	}
+	const pointerLock = vi
+		.spyOn(Element.prototype, "requestPointerLock")
+		.mockRejectedValue(new DOMException("Pointer lock denied.", "NotAllowedError"));
+	return () => pointerLock.mockRestore();
+});
 
 const disabledState = {
 	attribute: "data-disabled",
