@@ -29,8 +29,8 @@ export function fillEngineGaps(targets: FillTargets): void {
 /**
  * Svelte schedules its work with the global `queueMicrotask`, which the background lacks. The build
  * points the page's own uses of the name at the page's own copy (queue-microtask.ts), which reports
- * to that page, as pages sharing a realm need; this global, the first page's in a shared realm, is
- * for code the build does not see.
+ * to that page: pages of a `LynxGroup` share one realm (js_realm_manager.cc). This global, the first
+ * page's, is for code the build does not see, and reports to the first page even once it is gone.
  *
  * @workaround background-queue-microtask kind=lynx-gap delete-when="Lynx's background thread has a global queueMicrotask and gives the binding a hook for what its callbacks throw"
  */
