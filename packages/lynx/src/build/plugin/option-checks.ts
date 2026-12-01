@@ -85,10 +85,10 @@ function defineProblems(define: unknown): AnyReport[] {
 		} else if (!isObject(constants)) {
 			found.push(wrongType(`define.${thread}`, "an object of constants", constants));
 		} else {
+			const reserved = PLUGIN_DEFINE_KEYS[thread === "mainThread" ? "main-thread" : thread];
 			for (const [key, value] of Object.entries(constants)) {
 				const name = `define.${thread}.${key}`;
-				if (PLUGIN_DEFINE_KEYS.includes(key))
-					found.push({ code: "define_key_reserved", details: { name } });
+				if (reserved.includes(key)) found.push({ code: "define_key_reserved", details: { name } });
 				else if (!IDENTIFIER.test(key))
 					found.push({ code: "define_key_invalid", details: { name } });
 				else if (value !== null && !["string", "number", "boolean"].includes(typeof value))

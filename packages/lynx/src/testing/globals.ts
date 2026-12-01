@@ -120,19 +120,22 @@ export function removeGlobals(names: readonly string[]): void {
 }
 
 /**
- * Runs `callback` on a microtask, as the thread that queued it: `enter` puts that thread's globals
- * in place and returns what puts back the ones before, so a microtask another thread queued after
- * it finds its own.
+ * Runs `callback` once the process's microtasks are done, as Lynx's native runner runs
+ * `lynx.queueMicrotask`'s after the engine's promise jobs: Node runs a tick queued from a microtask
+ * once its microtask queue is empty. `enter` puts the queuing thread's globals in place and returns
+ * what puts back the ones before.
  */
-export function queueMicrotaskAs(enter: () => () => void, callback: () => void): void {
-	processQueueMicrotask(() => {
-		const leave = enter();
-		try {
-			callback();
-		} finally {
-			leave();
-		}
-	});
+export function afterMicrotasksAs(enter: () => () => void, callback: () => void): void {
+	processQueueMicrotask(() =>
+		nextTick(() => {
+			const leave = enter();
+			try {
+				callback();
+			} finally {
+				leave();
+			}
+		}),
+	);
 }
 
 /** What the test setup needs of the page it cleans up. */

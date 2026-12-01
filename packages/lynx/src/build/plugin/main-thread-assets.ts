@@ -28,7 +28,7 @@ function lazyMainThreadFiles(compilation: Rspack.Compilation): Set<string> {
  * gives them the banner ReactLynx gives them. A lazy bundle's main-thread chunk (`import()`) is
  * marked too, and wrapped so that running its section returns the webpack chunk. Also turns on
  * `enableEventHandleRefactor` in every page config, which the runtime's `__AddEventListener`
- * element events need, and the engine's microtask-based Promise.
+ * element events need, and lynx-core's `Promise` on `lynx.queueMicrotask`.
  */
 export class MainThreadAssetsPlugin {
 	readonly files: string[];
@@ -99,8 +99,8 @@ export class MainThreadAssetsPlugin {
 				MainThreadAssetsPlugin.name,
 				(args) => {
 					args.encodeData.sourceContent.config.enableEventHandleRefactor = true;
-					// The background Promise ticks on setTimeout unless the engine builds it on
-					// lynx.queueMicrotask (a real microtask).
+					// lynx-core's own promises (`lynx.fetch`'s) tick on setTimeout unless the engine
+					// builds them on lynx.queueMicrotask, which runs in the same task.
 					args.encodeData.sourceContent.config.enableMicrotaskPromisePolyfill = true;
 					return args;
 				},

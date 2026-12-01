@@ -9,13 +9,11 @@ import type { BoundFunctions, queries } from "@testing-library/dom";
 import type { Component } from "svelte";
 
 import { fillEngineGaps, mountPage, pageExports } from "../../background/index.ts";
-import type { BackgroundGlobals } from "../../background/index.ts";
 import { startMainThread } from "../../main-thread/index.ts";
 import type { MainThreadRuntime } from "../../main-thread/index.ts";
 import { FIRST_FRAME_COPY_KEY } from "../../wire/index.ts";
 import { testingError } from "../catalogue.ts";
 import { endTask, globalScope, readGlobal } from "../globals.ts";
-import type { BackgroundLynx } from "../page/lynx.ts";
 import { IPHONE, startTestPage } from "../page/page.ts";
 import { testProps } from "./props.ts";
 import { presetName, rendered, setRendered, settle } from "./session.ts";
@@ -129,13 +127,7 @@ export async function render<
 		...(background && {
 			background: () => {
 				// The background's start-up: what it lacks, filled as on a device.
-				const lynx = readGlobal("lynx") as BackgroundLynx;
-				// Boundary: the fill reads only `lynx` of the background's globals.
-				fillEngineGaps({
-					scope: globalScope(),
-					strings: String.prototype,
-					globals: { lynx } as unknown as BackgroundGlobals,
-				});
+				fillEngineGaps({ scope: globalScope(), strings: String.prototype });
 				mountPage(Component, { props: props.props, ...(context && { context }) });
 			},
 		}),

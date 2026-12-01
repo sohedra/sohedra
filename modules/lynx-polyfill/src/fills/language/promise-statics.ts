@@ -1,6 +1,7 @@
 // ES2024's `Promise.withResolvers` and ES2025's `Promise.try` on the engine's `Promise`, by
-// core-js's modules: ECMA-262 § 27.2.4. The background's bundle names lynx-core's `Promise`
-// instead (lynx-promise.ts fills that one); the engine's is the one `async` functions return.
+// core-js's modules: ECMA-262 § 27.2.4. Lynx's runtime wrapper names lynx-core's `Promise` in the
+// background's bundle instead, unless the build names this one, as Sohedra's does (lynx-promise.ts
+// fills lynx-core's); the engine's is the one `async` functions return.
 // Leaves out nothing.
 
 import { globalScope } from "../globals.ts";
