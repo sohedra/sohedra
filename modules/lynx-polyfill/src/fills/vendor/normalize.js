@@ -124,7 +124,7 @@ __webpack_require__.add({
     }
     function fromRuleBasedJamo(next, cp, needFeature) {
         var j;
-        if (cp < LBase || LBase + LCount <= cp && cp < SBase || SBase + SCount < cp) {
+        if (cp < LBase || LBase + LCount <= cp && cp < SBase || SBase + SCount <= cp) {
             return next(cp, needFeature);
         }
         if (LBase <= cp && cp < LBase + LCount) {

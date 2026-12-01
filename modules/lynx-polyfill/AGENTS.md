@@ -25,8 +25,9 @@ credits in `NOTICE`. Private.
   `types` at its file.
 - **Vendored packages:** a dev dependency pinned exactly, an entry in `scripts/vendor/entries/`,
   `pnpm -F @sohedra/lynx-polyfill vendor` to bundle it into `src/fills/vendor/` (committed, never
-  edited by hand), a hand-written `.d.ts` beside it, a line in `NOTICE`, and Renovate's `polyfill`
-  group. `tests/contract/vendor.test.ts` bundles again and compares.
+  edited by hand: a fix to a package's code goes in `PATCHES` in `scripts/vendor/bundle.ts`, with a
+  `@workaround` tag), a hand-written `.d.ts` beside it, a line in `NOTICE`, and Renovate's
+  `polyfill` group. `tests/contract/vendor.test.ts` bundles again and compares.
 - **Tests:** `pnpm -F @sohedra/lynx-polyfill test` runs the unit, contract, package and speed tests.
   `test:primjs` (`test:wpt`, `test:test262`) builds PrimJS from source (a C++ compiler and CMake),
   fetches WPT and test262 into `.cache/`, and runs them on both threads of both engines against the
