@@ -2,10 +2,10 @@
 // and `Promise.prototype.finally` (§ 27.2.5.3), on lynx-core's `Promise`, which lynx-core's APIs
 // (`lynx.fetch`) return, and which Lynx's runtime wrapper names in the background's bundle with
 // `var Promise = lynx.Promise` unless the build names the engine's, as Sohedra's does. It is the
-// `then/promise` library, which lacks `any`, `withResolvers` and `try`. It has no
-// `Symbol.species` either, and its `then` throws "not a
-// constructor" when it would read one, so core-js's statics, which check for it, refuse it: these
-// are the specification's steps, which never read `Symbol.species`. `then` on a subclass of it
+// `then/promise` library, which lacks `any`, `withResolvers` and `try`. It has no `Symbol.species`
+// either, and its `then` throws "not a constructor" when it would read one, so core-js's statics,
+// which check for it, refuse it: these are the specification's steps, which never read
+// `Symbol.species`. `then` on a subclass of it
 // stays a promise of lynx-core's own class. Its `finally` calls what it is given, a function or not
 // (lynx-promise's es6-extensions.js); this one takes `SpeciesConstructor` as the promise's
 // `constructor`, lynx-core's class where that is not a function.
