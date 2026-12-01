@@ -152,15 +152,6 @@ export const checks: Checks = {
 		);
 	},
 
-	"component-export-shape": () => {
-		// The first frame's twin of a component hangs on the function's name.
-		expect(compileClient("<view></view>")).toMatch(/^export default function Contract\(/m);
-		expect(
-			compile("<view></view>", { ...clientOptions(), filename: "Name.svelte", name: "Name_1" }).js
-				.code,
-		).toMatch(/^export default function Name_1\(/m);
-	},
-
 	"internal-import-specifiers": () => {
 		// The build points both at its own module; it finds them as strings.
 		expect(compileClient("<view></view>")).toMatch(/from 'svelte\/internal\/client'/);

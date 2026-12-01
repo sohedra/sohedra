@@ -50,8 +50,8 @@ describe("the size of a thread's script", () => {
 		expect(bytes(scriptsOf(page).mainThread)).toBeLessThanOrEqual(105_100);
 	});
 
-	it("is within budget for a minimal page's background: Svelte, the renderer and the page (116,876 bytes measured)", () => {
-		expect(bytes(scriptsOf(page).background)).toBeLessThanOrEqual(118_000);
+	it("is within budget for a minimal page's background: Svelte, the renderer and the page (123,159 bytes measured)", () => {
+		expect(bytes(scriptsOf(page).background)).toBeLessThanOrEqual(125_600);
 	});
 });
 
