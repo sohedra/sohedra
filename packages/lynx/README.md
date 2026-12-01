@@ -47,10 +47,11 @@ in a `$derived` that the first frame renders still needs `AbortController` on th
 On the background, Lynx's script wrapper names lynx-core's own `Promise` in the bundle. The build
 points every module's `Promise`, the app's and its packages', at the engine's, which `async`
 functions return: an async function's result is `instanceof Promise`, and `await`, `.then` and
-`queueMicrotask` run in the standard's order. lynx-core's own APIs (`lynx.fetch`,
-`lynx.loadDynamicComponent`) and the bundler's `import()` still return its promises: `await` them,
-but don't test them with `instanceof Promise`. The standard `fetch` of `@sohedra/lynx-polyfill`
-returns the engine's.
+`queueMicrotask` run in the standard's order. An `import()` that loads its lazy bundle returns the
+engine's too. lynx-core's own APIs (`lynx.fetch`, `lynx.loadDynamicComponent`) still return its
+promises, and so does an `import()` of a bundle already loaded (the bundler's runtime is not
+compiled with the page's modules): `await` them, but don't test them with `instanceof Promise`. The
+standard `fetch` of `@sohedra/lynx-polyfill` returns the engine's.
 
 Everything else of the web and the language comes from
 [`@sohedra/lynx-polyfill`](../../modules/lynx-polyfill), which an app imports in the first line of
