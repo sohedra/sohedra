@@ -1,7 +1,6 @@
 <!--
-  The `display: contents ancestors` trees: the popup wrapped in a `display: contents` form,
-  between two outside buttons. `variant="initial"`: a closed non-modal dialog with a trigger;
-  `variant="trap"`: a defaultOpen `modal="trap-focus"` dialog.
+  The popup in a `display: contents` form between two outside buttons: `initial`, a closed
+  non-modal dialog; `trap`, an open `trap-focus` one (`tabindex="0"`: WebKit's Tab skips buttons).
 -->
 <script lang="ts">
 	import { Dialog } from "#lib/components/dialog/index.js";
@@ -29,7 +28,7 @@
 				<form style="display: contents">
 					<Dialog.Popup data-testid="dialog-popup">
 						<input data-testid="first-input" />
-						<button type="button" data-testid="second-button">Second</button>
+						<button type="button" tabindex="0" data-testid="second-button">Second</button>
 					</Dialog.Popup>
 				</form>
 			</Dialog.Portal>

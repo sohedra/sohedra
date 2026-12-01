@@ -1,7 +1,7 @@
 <!--
   The original focus manager tests' "preserves tabbable context next to reference element if
   removed" tree on a Dialog: a `remove` button in the popup unmounts the trigger and closes, and a
-  `fallback` button follows.
+  `fallback` button follows, with `tabindex="0"`: WebKit's Tab skips a button without one.
 -->
 <script lang="ts">
 	import { Dialog } from "#lib/components/dialog/index.js";
@@ -26,4 +26,4 @@
 		</Dialog.Popup>
 	</Dialog.Portal>
 </Dialog.Root>
-<button data-testid="fallback">fallback</button>
+<button tabindex="0" data-testid="fallback">fallback</button>

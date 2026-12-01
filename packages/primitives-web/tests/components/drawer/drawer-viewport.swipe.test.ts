@@ -41,8 +41,9 @@ describe("Drawer.Viewport", () => {
 			const popup = page.getByTestId("popup").element() as HTMLElement;
 			defineSize(popup, { offsetHeight: 200 });
 			const restore = pointAt((_x, y) => (y < 100 ? viewport : popup));
-			fireTouch("touchstart", viewport, touchAt(viewport, 0, 0));
-			fireTouch("touchmove", viewport, touchAt(viewport, 0, 120));
+			// Fixed times: the release's velocity doesn't depend on how fast the browser runs.
+			fireTouch("touchstart", viewport, { ...touchAt(viewport, 0, 0), timeStamp: 1000 });
+			fireTouch("touchmove", viewport, { ...touchAt(viewport, 0, 120), timeStamp: 1016 });
 			return { viewport, popup, onOpenChange, restore };
 		}
 
@@ -64,8 +65,8 @@ describe("Drawer.Viewport", () => {
 		it("dismisses when touch starts outside the popup, then continues swiping down inside it", async () => {
 			const { viewport, onOpenChange, restore } = await start();
 			try {
-				fireTouch("touchmove", viewport, touchAt(viewport, 0, 170));
-				fireTouch("touchend", viewport, liftAt(viewport, 0, 170));
+				fireTouch("touchmove", viewport, { ...touchAt(viewport, 0, 170), timeStamp: 1032 });
+				fireTouch("touchend", viewport, { ...liftAt(viewport, 0, 170), timeStamp: 1048 });
 			} finally {
 				restore();
 			}

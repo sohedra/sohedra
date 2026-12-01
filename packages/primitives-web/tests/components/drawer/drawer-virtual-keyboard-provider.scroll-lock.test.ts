@@ -109,13 +109,15 @@ describe("Drawer.VirtualKeyboardProvider", () => {
 			const scrollToSpy = vi.fn();
 			scroll.scrollTo = scrollToSpy as unknown as typeof scroll.scrollTo;
 
-			first.focus();
+			// Without the browser's own scroll into view: WebKit's can land after the test sets
+			// `scrollTop`.
+			first.focus({ preventScroll: true });
 			visualViewport.resize(500);
 			await settle();
 
 			scrollToSpy.mockClear();
 
-			second.focus();
+			second.focus({ preventScroll: true });
 			vi.advanceTimersToNextFrame();
 			vi.advanceTimersToNextFrame();
 			await settle();
@@ -222,7 +224,8 @@ describe("Drawer.VirtualKeyboardProvider", () => {
 
 		visualViewport.resize(500);
 		await settle();
-		input.focus();
+		// Without the browser's own scroll into view: WebKit's can land after the alignment's.
+		input.focus({ preventScroll: true });
 		await settle();
 
 		// Let the first alignment check measure the squeezed geometry, then settle it.
