@@ -46,15 +46,6 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		test: COMPILER,
 	},
 	{
-		id: "component-export-shape",
-		program: "build",
-		file: "src/compiler/phases/3-transform/client/transform-client.js",
-		anchor: "b.export_default",
-		reliesOn:
-			"the output holds `export default function Name(`, so the first-frame copy of a component can find the name",
-		test: COMPILER,
-	},
-	{
 		id: "internal-import-specifiers",
 		program: "build",
 		file: "src/compiler/phases/3-transform/client/transform-client.js",
@@ -329,16 +320,6 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		test: RUNTIME,
 	},
 	{
-		id: "client-state-signals",
-		program: "runtime",
-		file: "src/internal/client/index.js",
-		anchor:
-			"export { mutable_source, mutate, set, state, update, update_pre } from './reactivity/sources.js';",
-		reliesOn:
-			"`svelte/internal/client` exports `state`, `get` and `set`, the signal `$state` compiles to: an effect that `get`s it re-runs when it is `set`, and an untracked `set` is allowed while an effect runs. A deferred row's `{#if}` reads one",
-		test: RUNTIME,
-	},
-	{
 		id: "events-read-current-renderer",
 		program: "runtime",
 		file: "src/internal/client/dom/elements/events.js",
@@ -480,7 +461,7 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		file: "src/reactivity/url.js",
 		anchor: "SvelteURL",
 		reliesOn:
-			"only three of Svelte's client and shared files name `URL` or `URLSearchParams`, so a page that uses neither carries no URL code",
+			"only three of Svelte's client and shared files name `URL` or `URLSearchParams`: `src_url_equal` and the two URL classes of `svelte/reactivity`, which the background loads for the binding's signal; the main thread resolves `svelte/reactivity` to Svelte's server build, which declares no class",
 		test: SOURCE,
 	},
 	{
@@ -489,7 +470,7 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		file: "src/reactivity/url.js",
 		anchor: "export class SvelteURL extends URL {",
 		reliesOn:
-			"`SvelteURL` extends the global when its module loads, which counts as a side effect the build marks away",
+			"`SvelteURL` extends the global when its module loads, which `svelte/reactivity` loads for `createSubscriber` too: the background has lynx-core's `URL` and `URLSearchParams` (lynx-core's `index.card.ts` puts them on its global, and Lynx's `js_realm.cc` copies them into a group's page realm), and the main thread resolves `svelte/reactivity` to the server build, which only reads `globalThis.URL`",
 		test: SOURCE,
 	},
 	{

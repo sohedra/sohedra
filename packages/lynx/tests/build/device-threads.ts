@@ -4,9 +4,10 @@
 //
 // The background: lynx-core loads the script, which registers a factory with `tt.define`, then
 // calls it with `lynx`, the timers and the rest as its parameters (lynx-core's app.ts, `require`).
-// The global object holds none of them, and no `queueMicrotask`; it holds the engine's `SystemInfo`.
-// `lynx.Promise` is lynx-core's own class (lynx-core-promise.ts). A rejection nobody handled in the
-// realm goes to Lynx's error reporting, as a device's engine sends it.
+// The global object holds none of them, and no `queueMicrotask`; it holds the engine's `SystemInfo`,
+// and lynx-core's `URL` and `URLSearchParams`. `lynx.Promise` is lynx-core's own class
+// (lynx-core-promise.ts). A rejection nobody handled in the realm goes to Lynx's error reporting, as
+// a device's engine sends it.
 //
 // The main thread: Lynx's element functions and `lynx` are globals, and so are the timers, as a
 // device showed. It has no `queueMicrotask`. `lynx.SystemInfo` is there; a global `SystemInfo` is
@@ -248,6 +249,10 @@ function runBackground(
 			bundleSupportLoadScript: true,
 			globDynamicComponentEntry: "__Card__",
 			globComponentRegistPath: "",
+			// Node's, standing in for lynx-core's, which Svelte's URL classes extend (lynx-core's
+			// index.card.ts; js_realm.cc copies them into a group's page realm).
+			URL,
+			URLSearchParams,
 		},
 		options.given,
 	);
