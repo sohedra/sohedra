@@ -2,7 +2,6 @@
 // press type each backdrop dismisses on, and presses inside and outside a shadow root.
 
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
-import testingUserEvent from "@testing-library/user-event";
 import { flushSync, mount, unmount } from "svelte";
 import { describe, expect, it, vi, beforeEach, onTestFinished } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -25,9 +24,6 @@ beforeEach(() => {
 });
 
 // A page's styles put each popup above its modal backdrop.
-
-/** Testing Library's simulated input, for the case a real pointer cannot keep (see the case). */
-const simulatedUser = testingUserEvent.setup();
 
 /** `render(…, { container })`: mounts the fixture into `container`. */
 function renderInto(container: Element | ShadowRoot, props: Record<string, unknown>) {
@@ -155,9 +151,10 @@ describe.each([
 				await settle();
 				const outsideButton = shadowRoot.querySelector('[data-testid="outside"]') as HTMLElement;
 
-				// Simulated: a real press focuses the button on its mousedown, which closes a non-modal
-				// dialog by focus-out before the press ends; the case is the outside press.
-				await simulatedUser.click(outsideButton);
+				// A bare click: a press (real or simulated) focuses the button on its mousedown, which
+				// closes a non-modal dialog by focus-out once its initial focus has landed; the case is
+				// the outside press.
+				dispatch(outsideButton, "click");
 
 				await vi.waitFor(() => {
 					expect(shadowRoot.querySelector('[role="dialog"]')).toBe(null);
