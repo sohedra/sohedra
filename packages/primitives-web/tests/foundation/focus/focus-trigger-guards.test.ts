@@ -99,8 +99,9 @@ describe("the trigger of a non-modal popover", () => {
 
 	describe.each(["forward", "backward"] as const)("tabbing %s", (direction) => {
 		/** Puts focus on the element the coming Tab leaves from. */
-		function focusTabOrigin(trigger: HTMLElement) {
-			(direction === "backward" ? trigger : page.getByTestId("inside").element()).focus();
+		function focusTabOrigin(trigger: Element) {
+			const origin = direction === "backward" ? trigger : page.getByTestId("inside").element();
+			(origin as HTMLElement).focus();
 		}
 
 		it.each([
