@@ -157,7 +157,7 @@ describe.each(MODES)("a page built for %s, on threads shaped like a device's", (
 		}
 	});
 
-	it("fills in the background's global queueMicrotask from lynx, and no timers", () => {
+	it("fills in the background's global queueMicrotask, and no timers", () => {
 		const { page, background } = startDevicePage(scripts);
 		try {
 			const kinds = vm.runInContext("[typeof queueMicrotask, typeof setTimeout]", background);

@@ -20,7 +20,7 @@ afterEach(() => {
 	rs.clearAllMocks();
 });
 
-/** A device's background: `lynx` alone has the timers and the microtask queue. */
+/** A device's background: `lynx` alone has the timers and its own microtask queue. */
 function device() {
 	const calls: unknown[][] = [];
 	const lynx = {
@@ -45,22 +45,23 @@ function device() {
 }
 
 describe("on a background that lacks them", () => {
-	it("puts a global queueMicrotask that queues on lynx's", () => {
+	it("puts a global queueMicrotask that queues on the engine's microtask queue, with the promise jobs, not on lynx's", async () => {
 		const { calls, scope } = device();
-		let ran = 0;
-		(scope["queueMicrotask"] as (callback: () => void) => void)(() => ran++);
-		expect(calls).toEqual([["queueMicrotask", expect.any(Function)]]);
-		(calls[0]![1] as () => void)();
-		expect(ran).toBe(1);
+		const order: string[] = [];
+		(scope["queueMicrotask"] as (callback: () => void) => void)(() => order.push("queued"));
+		const promise = Promise.resolve().then(() => order.push("promise"));
+		await promise;
+		expect(order).toEqual(["queued", "promise"]);
+		expect(calls).toEqual([]);
 	});
 
-	it("reports what a callback throws, into Lynx and to the page's onError, and throws nothing", () => {
+	it("reports what a callback throws, into Lynx and to the page's onError, and throws nothing", async () => {
 		const reported: unknown[] = [];
 		const restore = installGlobals({
 			lynx: { reportError: (error: unknown) => reported.push(error) },
 		});
 		try {
-			const { calls, scope } = device();
+			const { scope } = device();
 			const failure = new Error("an effect threw");
 			let ran = 0;
 			const queue = scope["queueMicrotask"] as (callback: () => void) => void;
@@ -68,7 +69,7 @@ describe("on a background that lacks them", () => {
 				throw failure;
 			});
 			queue(() => ran++);
-			for (const [, callback] of calls) expect(() => (callback as () => void)()).not.toThrow();
+			await new Promise<void>((resolve) => queue(resolve));
 			expect(reported).toEqual([failure]);
 			expect(ran).toBe(1);
 		} finally {

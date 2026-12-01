@@ -5,6 +5,8 @@
 // The background: lynx-core loads the script, which registers a factory with `tt.define`, then
 // calls it with `lynx`, the timers and the rest as its parameters (lynx-core's app.ts, `require`).
 // The global object holds none of them, and no `queueMicrotask`; it holds the engine's `SystemInfo`.
+// `lynx.Promise` is lynx-core's own class (lynx-core-promise.ts), and `lynx.queueMicrotask` runs
+// once the engine's promise jobs are done.
 //
 // The main thread: Lynx's element functions and `lynx` are globals, and so are the timers, as a
 // device showed. It has no `queueMicrotask`. `lynx.SystemInfo` is there; a global `SystemInfo` is
@@ -33,6 +35,7 @@ import type { BackgroundLynx, TestBundle, TestPage } from "../../src/testing/ind
 import { LAZY_BUNDLE_METHOD, PATCH_METHOD, RUN_FUNCTION } from "../../src/wire/index.ts";
 import { readTemplate } from "./build-app.ts";
 import type { AppBuild } from "./build-app.ts";
+import { lynxCorePromise } from "./lynx-core-promise.ts";
 
 /** The built-ins seen missing on a device, on both threads, by the object that would hold them. */
 const SEEN_MISSING: Readonly<Record<string, readonly string[]>> = {
@@ -198,6 +201,17 @@ function mainThreadRealm(given: Given): vm.Context {
 	return made.context;
 }
 
+/**
+ * Runs `callback` as `lynx.queueMicrotask` runs it on a device: on the native runner's microtask
+ * queue, once the engine's own jobs (every promise reaction and `await`) are done
+ * (core/runtime/js/bindings/js_task_adapter.cc, QueueMicrotask). A device showed it: queued before
+ * a chain of promise reactions, it ran after the last. Node runs a tick queued from a microtask once
+ * its microtask queue is empty.
+ */
+function afterEngineJobs(callback: () => void): void {
+	void Promise.resolve().then(() => process.nextTick(callback));
+}
+
 /** What lynx-core's `require` passes the factory after `require`, `module` and `exports`. */
 function wrapperArguments(lynx: BackgroundLynx): unknown[] {
 	const given: Record<string, unknown> = {
@@ -273,11 +287,19 @@ function runBackground(
 			throw new Error(`The page's script loaded ${path}, which the build did not write.`);
 		return evaluate(source, path);
 	};
-	// lynx-core's `lynx` also has the timers, and the engine's `Promise`, which the wrapper takes as
-	// the script's own (lynx-core's lynx.ts); and loads a script by path, once (its `requireModule`,
-	// `requireModuleAsync`).
+	// lynx-core's `lynx` also has the timers, and its own `Promise`, which the wrapper names
+	// `Promise` in the script (lynx-core's lynx.ts); and loads a script by path, once (its
+	// `requireModule`, `requireModuleAsync`).
+	const queueAsBackground = lynx.queueMicrotask;
+	const queueMicrotask = (callback: () => void): void =>
+		afterEngineJobs(() => queueAsBackground(callback));
 	const deviceLynx = Object.assign(lynx, {
-		Promise: vm.runInContext("Promise", context),
+		queueMicrotask,
+		Promise: lynxCorePromise({
+			nextTick: queueMicrotask,
+			// lynx-core reports it as the app's error (lynx-core's app.ts, `onUnhandled`).
+			onUnhandled: (reason) => lynx.reportError(reason),
+		}),
 		setTimeout,
 		clearTimeout,
 		setInterval,
