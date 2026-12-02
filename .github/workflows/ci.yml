@@ -317,8 +317,9 @@ jobs:
             playground: true
             run: pnpm -F @sohedra/playground-web test:e2e --project webkit
     runs-on: ubuntu-latest
-    # Each suite takes half a minute on the maintainer's machine; the rest is the install.
-    timeout-minutes: 15
+    # Each suite takes half a minute on the maintainer's machine; the rest is the install. A run that
+    # may fail has 13 minutes of its own (below), after an install that can take minutes.
+    timeout-minutes: ${{ matrix.may-fail && 20 || 15 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
