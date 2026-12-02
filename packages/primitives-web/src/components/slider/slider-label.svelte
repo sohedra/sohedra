@@ -29,8 +29,8 @@
 	const slider = SliderRootContext.get("Slider.Label");
 
 	// 3. Shared behaviours
-	// The slider and the labelable it is in name this id from the first render on, and after mount
-	// only while the element is in the document.
+	// The slider and the labelable it is in name this id once the label mounts (never on the
+	// server), while the element is in the document.
 	const claimed = useClaimedId(slider.labelClaim, () => ({ id: slider.rootLabelId }), {
 		defaultId: slider.rootLabelId,
 	});

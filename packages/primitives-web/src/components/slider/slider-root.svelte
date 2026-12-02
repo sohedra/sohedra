@@ -112,7 +112,6 @@
 			),
 			field: FieldRootContext.getOr(NULL_FIELD),
 			labelable: LabelableContext.getOr(NULL_LABELABLE),
-			labelId: sohedraId(uid, "label"),
 			platform: webPlatform,
 			formEvent,
 		},

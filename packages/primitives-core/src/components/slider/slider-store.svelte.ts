@@ -98,8 +98,6 @@ export interface SliderStoreDeps<T extends PlatformTypes> {
 	readonly field: FieldRootView<T>;
 	/** The labelable the slider is in: `NULL_LABELABLE` outside one. */
 	readonly labelable: LabelableView;
-	/** The id a Slider.Label takes while the root has no `id` prop: named from the first render on. */
-	readonly labelId: string;
 	/** The platform: its document order sorts the thumbs, its locale service formats the values. */
 	readonly platform: Platform<T>;
 	/**
@@ -126,8 +124,8 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	// 2. Owned objects
 	/** The value as given (unsorted, unclamped): the `value` binding, else the store's own. */
 	readonly #value: Controllable<SliderValue>;
-	/** The id of the Slider.Label naming the slider, assumed in the first render. */
-	readonly #labelId: ClaimedValue<string>;
+	/** The id of the Slider.Label naming the slider: linked once the label mounts, never before. */
+	readonly #labelId = new ClaimedValue<string>();
 	/** Where Slider.Label claims its id: for the slider and for the labelable it is in. */
 	readonly labelClaim: ClaimSlot<string>;
 	/** The thumbs, in document order. */
@@ -241,14 +239,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 			name: "Slider",
 			state: "value",
 		});
-		this.#labelId = new ClaimedValue({ reserved: deps.labelId, expected: () => true });
-		this.labelClaim = {
-			claim: (token, id) => this.#claimLabel(token, id),
-			reserve: () => {
-				const reservation = this.#labelId.reserve();
-				return reservation && { ...reservation, claim: (token, id) => this.#claimLabel(token, id) };
-			},
-		};
+		this.labelClaim = { claim: (token, id) => this.#claimLabel(token, id) };
 		this.thumbs = new CollectionStore<T, SliderThumbMetadata>({ order: deps.platform.order });
 		this.drag = new SliderDragStore<T>({ root: this });
 		this.link = new FieldControlLink(
@@ -480,11 +471,10 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	// 5. Lifetime
-	/** Development warnings, the field link and the label's assumption. Called once by Slider.Root. */
+	/** Development warnings and the field link. Called once by Slider.Root. */
 	connect(): void {
 		this.#value.connect();
 		this.link.connect();
-		this.#labelId.connect();
 		// Warns while `max` isn't above `min`.
 		watch(
 			() => this.min >= this.max,
