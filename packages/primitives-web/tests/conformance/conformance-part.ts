@@ -180,7 +180,12 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			// `div`), and from its content too, which a portal may have moved out of the app's root.
 			for (const type of EVENT_TYPES) {
 				const handler = handlers[`on${type}`];
-				const targets = inside && reachesFromInside(type) ? [element, inside] : [element];
+				const input = setup().inputHandlers?.includes(type) ? element.querySelector("input") : null;
+				const targets = input
+					? [input]
+					: inside && reachesFromInside(type)
+						? [element, inside]
+						: [element];
 				for (const target of targets) {
 					const before = handler.mock.calls.length;
 					target.dispatchEvent(createEvent(type));

@@ -1,5 +1,6 @@
-// A control's form side: the visually hidden input a control keeps its value in, a field
-// validator whose results the test hands back, and text pasted into a control.
+// A control's form side: the visually hidden input a control keeps its value in, a value given to
+// an input no real input reaches, a field validator whose results the test hands back, and text
+// pasted into a control.
 import { flushSync } from "svelte";
 import type { Locator } from "vitest/browser";
 
@@ -19,6 +20,19 @@ export function hiddenInput(
 		throw new Error(`No hidden ${type} input is rendered inside the container.`);
 	}
 	return input;
+}
+
+/**
+ * Sets `target`'s value to `value` and dispatches `change`, as assistive technology or a script
+ * changes an input no real input reaches (a slider's visually hidden range input). Returns `false`
+ * when a listener cancelled the event.
+ */
+export function changeValue(target: Element | Locator, value: string | number): boolean {
+	const input = ("element" in target ? target.element() : target) as HTMLInputElement;
+	input.value = String(value);
+	const result = input.dispatchEvent(new Event("change", { bubbles: true }));
+	flushSync();
+	return result;
 }
 
 /**

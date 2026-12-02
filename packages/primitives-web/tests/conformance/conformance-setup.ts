@@ -84,6 +84,12 @@ export type ConformanceSetup<State> = {
 	 */
 	ariaOnInput?: boolean;
 	/**
+	 * For a part whose user handlers of these event types run on the input it renders, not on its
+	 * own element (Slider.Thumb's `onfocus`, `onblur` and `onkeydown`): the suite dispatches those
+	 * events on that input.
+	 */
+	inputHandlers?: readonly string[];
+	/**
 	 * For a part that renders a void element (such as `<input>`) and takes no `children`: the
 	 * harness never passes a children snippet, and the suite skips its children tests.
 	 */
