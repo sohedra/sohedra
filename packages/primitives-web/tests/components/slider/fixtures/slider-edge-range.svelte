@@ -1,6 +1,7 @@
 <!--
   An edge-aligned range slider of `width` px whose thumbs (40px wide) follow `value`, keyed by their
-  index or, with `keyByValue`, by their value. Test ids: `control`, `indicator`, `thumb-<key>`.
+  index or, with `keyByValue`, by their value, which the demo's thumbs can't be. Test ids:
+  `control`, `indicator`, `thumb-<key>`.
 -->
 <script lang="ts">
 	import { Slider } from "#lib/components/slider/index.js";
