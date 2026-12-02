@@ -21,6 +21,7 @@ export {
 } from "./number-parse.js";
 export { clamp, percentInRange, valueToPercent } from "./number-range.js";
 export {
+	getDecimalPrecision,
 	hasNumberFormatRoundingOptions,
 	type NumberValidation,
 	removeFloatingPointErrors,

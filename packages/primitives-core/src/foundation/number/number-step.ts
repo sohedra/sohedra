@@ -140,7 +140,7 @@ export function toValidatedNumber(
 }
 
 /** The number of fraction digits `num` has (`1e-8` has 8). */
-function getDecimalPrecision(num: number): number {
+export function getDecimalPrecision(num: number): number {
 	if (num === 0) {
 		return 0;
 	}
