@@ -232,16 +232,17 @@ describe("OTPField.Input", () => {
 	});
 
 	describe("deleting", () => {
+		// Dispatched: WebKit leaves the page on a real Backspace that nothing handles.
 		it("blocks Delete and Backspace from changing the value in readonly mode", async () => {
 			const { slots, values } = await setup({ defaultValue: "1234", readOnly: true });
 
 			await userEvent.click(slots.nth(1));
 
-			await userEvent.keyboard("{Delete}");
+			dispatch(slots.nth(1), "keydown", { key: "Delete" });
 			await expect.poll(values).toEqual(["1", "2", "3", "4", "", ""]);
 			await expect.poll(() => document.activeElement).toBe(slots.nth(1).element());
 
-			await userEvent.keyboard("{Backspace}");
+			dispatch(slots.nth(1), "keydown", { key: "Backspace" });
 			await expect.poll(values).toEqual(["1", "2", "3", "4", "", ""]);
 			await expect.poll(() => document.activeElement).toBe(slots.nth(1).element());
 		});

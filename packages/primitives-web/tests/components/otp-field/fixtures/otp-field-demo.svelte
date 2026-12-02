@@ -38,7 +38,7 @@
 			nativeLabel?: string;
 			/** A `<span id="label-id">` before the field. */
 			spanLabel?: string;
-			/** A button after the field. */
+			/** A button after the field, which Tab reaches in every engine. */
 			outside?: string;
 			/** A wrapping element listening to `keydown`. */
 			onWrapperKeyDown?: (event: KeyboardEvent) => void;
@@ -89,7 +89,8 @@
 		{@render otp()}
 	{/if}
 	{#if outside !== undefined}
-		<button type="button">{outside}</button>
+		<!-- `tabindex="0"`: WebKit's Tab skips a button without one. -->
+		<button type="button" tabindex="0">{outside}</button>
 	{/if}
 {/snippet}
 
