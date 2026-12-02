@@ -101,7 +101,7 @@ describe("Toast.Positioner", () => {
 		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
 		try {
-			await expect(render(Toast.Positioner as never, { toast })).rejects.toThrow(
+			await expect(render(Toast.Positioner, { toast })).rejects.toThrow(
 				"Sohedra: <Toast.Positioner> must be placed within <Toast.Provider>.",
 			);
 		} finally {

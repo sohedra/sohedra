@@ -107,7 +107,7 @@ describe("createToastManager types", () => {
 		// @ts-expect-error - count is a missing property, the updater returns the whole value
 		typedManager.update("typed", () => ({ data: { id: "typed-update" } }));
 
-		typedManager.promise(Promise.resolve(2), {
+		void typedManager.promise(Promise.resolve(2), {
 			loading: "loading",
 			success: (value) => ({
 				title: `${value}`,
@@ -141,7 +141,7 @@ describe("createToastManager types", () => {
 			data: { id: "legacy", count: (prevToast.data?.count ?? 0) + 1 },
 		}));
 
-		legacyManager.promise<number, ToastPayload>(Promise.resolve(5), {
+		void legacyManager.promise<number, ToastPayload>(Promise.resolve(5), {
 			loading: "loading",
 			success: (value) => ({
 				title: `${value}`,
@@ -164,7 +164,7 @@ describe("createToastManager types", () => {
 			return { data: prevToast.data };
 		});
 
-		callableManager.promise(Promise.resolve(1), {
+		void callableManager.promise(Promise.resolve(1), {
 			loading: { data: () => "loading" },
 			success: { data: () => "done" },
 			error: "failed",
@@ -227,7 +227,7 @@ function useToastManagerTypes() {
 	// @ts-expect-error - count is a missing property, the updater returns the whole value
 	typedManager.update("typed", () => ({ data: { id: "typed-update" } }));
 
-	typedManager.promise(Promise.resolve(2), {
+	void typedManager.promise(Promise.resolve(2), {
 		loading: "loading",
 		success: (value) => ({
 			title: `${value}`,
@@ -261,7 +261,7 @@ function useToastManagerTypes() {
 		data: { id: "legacy", count: (prevToast.data?.count ?? 0) + 1 },
 	}));
 
-	legacyManager.promise<number, ToastPayload>(Promise.resolve(5), {
+	void legacyManager.promise<number, ToastPayload>(Promise.resolve(5), {
 		loading: "loading",
 		success: (value) => ({
 			title: `${value}`,
@@ -284,7 +284,7 @@ function useToastManagerTypes() {
 		return { data: prevToast.data };
 	});
 
-	callableManager.promise(Promise.resolve(1), {
+	void callableManager.promise(Promise.resolve(1), {
 		loading: { data: () => "loading" },
 		success: { data: () => "done" },
 		error: "failed",

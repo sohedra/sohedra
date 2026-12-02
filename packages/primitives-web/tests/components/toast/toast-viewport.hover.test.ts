@@ -566,7 +566,8 @@ describe("<Toast.Viewport />", () => {
 
 				await settle();
 
-				expect(page.getByTestId("root").elements()).toHaveLength(1);
+				// The exit waits a real frame before it reads the animations: wait for the removal.
+				await vi.waitFor(() => expect(page.getByTestId("root").elements()).toHaveLength(1));
 				expect(viewport).not.toHaveAttribute("data-expanded");
 			} finally {
 				globalThis.SOHEDRA_ANIMATIONS_DISABLED = animationsDisabled;

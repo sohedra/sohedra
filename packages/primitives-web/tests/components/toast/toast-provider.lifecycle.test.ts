@@ -100,7 +100,7 @@ describe("useToast", () => {
 						new Promise((res) => {
 							res("test success");
 						}),
-						{ loading: "loading", success: (data) => `${data}`, error: "error" },
+						{ loading: "loading", success: (data) => String(data), error: "error" },
 					),
 				),
 			});

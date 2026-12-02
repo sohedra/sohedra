@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
+import { Toast } from "#lib/components/toast/index.js";
+
 import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
 import { focusVisibly } from "../../kit/kit-keyboard.js";
@@ -40,6 +42,8 @@ describe("<Toast.Viewport />", () => {
 		const button = page.getByRole("button", { name: "add" }).element();
 
 		await userEvent.click(button);
+		// WebKit doesn't focus a clicked button; the focus a click gives elsewhere is set here.
+		button.focus();
 		await userEvent.keyboard("{F6}");
 		await userEvent.tab();
 		await userEvent.tab({ shift: true });
@@ -54,6 +58,8 @@ describe("<Toast.Viewport />", () => {
 
 		await userEvent.click(button);
 		await userEvent.click(button);
+		// WebKit doesn't focus a clicked button; the focus a click gives elsewhere is set here.
+		button.focus();
 
 		await userEvent.keyboard("{F6}");
 		await userEvent.tab(); // first toast

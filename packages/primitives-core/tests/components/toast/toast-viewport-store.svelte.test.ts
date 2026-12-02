@@ -7,7 +7,7 @@ import {
 	ToastStore,
 	type ToastStoreProps,
 } from "../../../src/components/toast/toast-store.svelte.js";
-import { ToastViewportStore } from "../../../src/components/toast/toast-viewport-store.svelte.js";
+import { ToastViewportStore } from "../../../src/components/toast/toast-viewport-store.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 
@@ -20,7 +20,7 @@ function setup(timeout = 1000) {
 	const store = new ToastStore(() => props, { platform });
 	root(() => store.connect());
 	flushSync();
-	const intent = new ToastViewportStore(store);
+	const intent = new ToastViewportStore({ provider: store });
 	return { platform, store, intent, focus };
 }
 

@@ -112,7 +112,7 @@ describe("createToastManager", () => {
 			const toastManager = Toast.createToastManager();
 
 			function add() {
-				toastManager.promise(
+				void toastManager.promise(
 					new Promise((resolve) => {
 						setTimeout(() => {
 							resolve("success");
@@ -143,7 +143,7 @@ describe("createToastManager", () => {
 			const toastManager = Toast.createToastManager();
 
 			function add() {
-				toastManager.promise(
+				void toastManager.promise(
 					new Promise((resolve) => {
 						setTimeout(() => {
 							resolve("success");
@@ -202,9 +202,10 @@ describe("createToastManager", () => {
 
 			const button = page.getByRole("button", { name: "add" }).element();
 			dispatch(button, "click");
-			await settle();
-
-			expect(page.getByTestId("description").element()).toHaveTextContent("error");
+			// The rejection reaches the toast a few microtasks later: wait for its state.
+			await vi.waitFor(() =>
+				expect(page.getByTestId("description").element()).toHaveTextContent("error"),
+			);
 		});
 
 		it("does not reopen a dismissed promise toast when it resolves", async () => {
@@ -218,7 +219,7 @@ describe("createToastManager", () => {
 					resolvePromise = resolve;
 				});
 
-				toastManager.promise(pendingPromise, {
+				void toastManager.promise(pendingPromise, {
 					loading: "loading",
 					success: "success",
 					error: "error",
@@ -277,7 +278,7 @@ describe("createToastManager", () => {
 
 			let toastId: string;
 			const updater = vi.fn((prevToast: ToastObject<{ count: number }>) => ({
-				title: `${prevToast.title} updated`,
+				title: `${String(prevToast.title)} updated`,
 				data: { count: prevToast.data!.count + 1 },
 			}));
 
