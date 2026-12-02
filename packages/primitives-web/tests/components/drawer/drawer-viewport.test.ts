@@ -394,6 +394,21 @@ describe("Drawer.Viewport", () => {
 		expect(page.getByTestId("backdrop").element()).not.toHaveAttribute("data-swiping");
 	});
 
+	it("does not block touchmove on slider thumb range inputs", async () => {
+		await render(DrawerViewportCase, { content: "slider", rootProps: { swipeDirection: "down" } });
+		const sliderInput = page.getByRole("slider").element();
+		fireTouch("touchstart", sliderInput, {
+			touches: [createTouch(sliderInput, { clientX: 0, clientY: 0 })],
+		});
+		const dispatched = fireTouch("touchmove", sliderInput, {
+			touches: [createTouch(sliderInput, { clientX: 20, clientY: 0 })],
+		});
+		await settle();
+
+		expect(dispatched).toBe(true);
+		expect(page.getByTestId("backdrop").element()).not.toHaveAttribute("data-swiping");
+	});
+
 	it("leaves pinch-zoom touchmove to the browser", async () => {
 		await render(DrawerViewportCase, { content: "content" });
 		const popup = page.getByTestId("popup").element();

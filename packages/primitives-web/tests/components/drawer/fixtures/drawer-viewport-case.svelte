@@ -11,6 +11,7 @@
 		DrawerRootProps,
 	} from "#lib/components/drawer/drawer-types.js";
 	import { Drawer } from "#lib/components/drawer/index.js";
+	import { Slider } from "#lib/components/slider/index.js";
 
 	import NestedProgressControl from "./drawer-nested-progress-control.svelte";
 	import ProviderControls from "./drawer-provider-controls.svelte";
@@ -49,6 +50,7 @@
 			| "scroll-y"
 			| "scroll-x"
 			| "range"
+			| "slider"
 			| "nested"
 			| "body"
 			| "content-body"
@@ -115,6 +117,15 @@
 		</div>
 	{:else if content === "range"}
 		<input type="range" data-testid="range" />
+	{:else if content === "slider"}
+		<Slider.Root defaultValue={50}>
+			<Slider.Control>
+				<Slider.Track>
+					<Slider.Indicator />
+					<Slider.Thumb />
+				</Slider.Track>
+			</Slider.Control>
+		</Slider.Root>
 	{:else if content === "body"}
 		{@render body?.()}
 	{:else if content === "content-body"}

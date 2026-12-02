@@ -1,6 +1,6 @@
-// How a Field validates and shows the result on its parts: the validate prop outside a Form, async
-// results and the state while they are pending, and each native constraint in onBlur mode, as
-// the control, label, description and errors show them.
+// How a Field validates and shows the result on its parts (validate outside a Form, async results,
+// each native constraint in onBlur mode), and the values of every control a Form validates and
+// submits.
 
 import type { ComponentProps } from "svelte";
 import { describe, expect, it, vi } from "vitest";
@@ -13,8 +13,10 @@ import type { FieldValidityState } from "#lib/components/field/index.js";
 import { deferredValidator } from "../../kit/kit-form.js";
 import { nextTask } from "../../kit/kit-frames.js";
 import { tabAway } from "../../kit/kit-keyboard.js";
+import FieldAllControls from "./fixtures/field-all-controls.svelte";
 import FieldDemo from "./fixtures/field-demo.svelte";
 import FieldInForm from "./fixtures/field-in-form.svelte";
+import FieldSelectSliderSwap from "./fixtures/field-select-slider-swap.svelte";
 
 /** The demo, or the demo in a Form with `form`, with its parts. */
 async function setup(
@@ -467,6 +469,73 @@ describe("Field.Root", () => {
 				await expect.element(control).not.toHaveAttribute("aria-invalid", "true");
 				expect(error.query()).toBe(null);
 			});
+		});
+	});
+});
+
+describe("Field.Root in a Form", () => {
+	describe("the values a Form sees", () => {
+		it("receives all form values as the 2nd argument", async () => {
+			const validateSpy = vi.fn((_value: unknown, _formValues: Record<string, unknown>) => null);
+			const onsubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
+			const screen = await render(FieldAllControls, { validate: validateSpy, onsubmit });
+
+			await userEvent.click(screen.getByText("submit"));
+
+			expect(validateSpy.mock.calls.length).toBe(1);
+			expect(validateSpy.mock.calls[0]![1]).toEqual({
+				checkbox: true,
+				"checkbox-group": ["apple", "banana"],
+				input: "https://example.com",
+				"number-field": 13,
+				"radio-group": "cats",
+				slider: 12,
+				"range-slider": [25, 70],
+				switch: false,
+			});
+			expect(onsubmit).toHaveBeenCalledTimes(1);
+		});
+
+		it("receives all form values as the 2nd argument, a Select's among them", async () => {
+			const validateSpy = vi.fn((_value: unknown, _formValues: Record<string, unknown>) => null);
+			const onsubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
+			const screen = await render(FieldAllControls, {
+				validate: validateSpy,
+				onsubmit,
+				withSelect: true,
+			});
+
+			await userEvent.click(screen.getByText("submit"));
+
+			expect(validateSpy.mock.calls.length).toBe(1);
+			expect(validateSpy.mock.calls[0]![1]).toEqual({
+				checkbox: true,
+				"checkbox-group": ["apple", "banana"],
+				input: "https://example.com",
+				"number-field": 13,
+				"radio-group": "cats",
+				select: "sans",
+				slider: 12,
+				"range-slider": [25, 70],
+				switch: false,
+			});
+			expect(onsubmit).toHaveBeenCalledTimes(1);
+		});
+
+		it("submits the replacement control value when swapping field-aware controls", async () => {
+			const handleSubmit = vi.fn();
+			const screen = await render(FieldSelectSliderSwap, { onFormSubmit: handleSubmit });
+
+			await userEvent.click(screen.getByText("submit"));
+
+			expect(handleSubmit).toHaveBeenCalledTimes(1);
+			expect(handleSubmit.mock.lastCall?.[0]).toEqual({ value: "sans" });
+
+			await userEvent.click(screen.getByText("Toggle"));
+			await userEvent.click(screen.getByText("submit"));
+
+			expect(handleSubmit).toHaveBeenCalledTimes(2);
+			expect(handleSubmit.mock.lastCall?.[0]).toEqual({ value: 12 });
 		});
 	});
 });
