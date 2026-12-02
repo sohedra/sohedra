@@ -82,7 +82,9 @@ describe("Drawer.VirtualKeyboardProvider", () => {
 			scroll.getBoundingClientRect = () => rectFrom(300, 720);
 			instantScrollTo(scroll);
 
-			first.focus();
+			// No reveal of the browser's own: WebKit's lands a frame or more later and would undo the
+			// alignment under test.
+			first.focus({ preventScroll: true });
 			scroll.scrollTop = 0;
 			visualViewport.resize(500);
 			await settle();

@@ -55,7 +55,9 @@ describe("Drawer.VirtualKeyboardProvider", () => {
 				const scroll = page.getByTestId("scroll").element() as HTMLElement;
 				const input = page.getByTestId("input").element() as HTMLElement;
 				stubScroll(scroll, input, true);
-				input.focus();
+				// No reveal of the browser's own: WebKit's lands a frame or more later and would undo the
+				// alignment under test.
+				input.focus({ preventScroll: true });
 				scroll.scrollTop = 0;
 				visualViewport.resize(500);
 				await settle();

@@ -218,7 +218,9 @@ describe("Drawer.VirtualKeyboardProvider with a resized layout viewport", () => 
 			}) as typeof scroll.scrollTo;
 
 			// The visual viewport shrinks first; the layout viewport follows a frame later.
-			input.focus();
+			// No reveal of the browser's own: WebKit's lands a frame or more later and would undo the
+			// alignment under test.
+			input.focus({ preventScroll: true });
 			scroll.scrollTop = 0;
 			visualViewport.resize(500);
 			vi.advanceTimersToNextFrame();
