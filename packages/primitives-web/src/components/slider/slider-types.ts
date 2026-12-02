@@ -240,8 +240,8 @@ export interface SliderThumbProps extends SohedraComponentProps<
 		| undefined;
 	/**
 	 * The index of the thumb which corresponds to the index of its value in the `value` or
-	 * `defaultValue` array. This prop is required to support server-side rendering for range
-	 * sliders with multiple thumbs.
+	 * `defaultValue` array. Without it, a range's thumb takes its index from its render order, on
+	 * the server too.
 	 */
 	index?: number | undefined;
 	/** The nested `input` element (`bind:inputRef`). */

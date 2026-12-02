@@ -57,6 +57,18 @@ describe("Slider server render", () => {
 		}
 	});
 
+	it("places a range's thumbs from their render order without an index", () => {
+		const { body } = render(SliderDemo, {
+			props: { defaultValue: [20, 60], thumbs: [{ "data-testid": "a" }, { "data-testid": "b" }] },
+		});
+		const [first, second] = rangeInputs(body);
+
+		expect(openingTag(body, 'data-testid="a"')).toMatch(/data-index="0".*inset-inline-start: 20%/);
+		expect(openingTag(body, 'data-testid="b"')).toMatch(/data-index="1".*inset-inline-start: 60%/);
+		expect(first).toContain('value="20"');
+		expect(second).toContain('value="60"');
+	});
+
 	it("renders the thumbs' names, value texts and orientation", () => {
 		const { body } = render(SliderPage, { props: { range: true, orientation: "vertical" } });
 		const [first, second] = rangeInputs(body);

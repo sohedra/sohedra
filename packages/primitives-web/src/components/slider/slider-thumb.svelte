@@ -106,9 +106,9 @@
 	const attachToField = attachFieldInput(field, () => slider.link);
 
 	// 4. Own wiring
-	// The `index` prop, else the thumb's place once registered (`-1` before: the server renders a
-	// range's thumbs unplaced without it).
-	const index = $derived(range ? (indexProp ?? (item.element ? item.index : -1)) : 0);
+	// The `index` prop, else the thumb's place, guessed from render order until it registers: the
+	// server and the first frame place a range's thumbs without `index`.
+	const index = $derived(range ? (indexProp ?? item.index) : 0);
 	const last = $derived(index === slider.values.length - 1);
 	// The slider's state, disabled when the thumb is disabled on its own too.
 	const thumbState: SliderThumbState = $derived({ ...slider.state, disabled });
