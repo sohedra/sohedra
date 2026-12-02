@@ -110,6 +110,8 @@
 	// range's thumbs unplaced without it).
 	const index = $derived(range ? (indexProp ?? (item.element ? item.index : -1)) : 0);
 	const last = $derived(index === slider.values.length - 1);
+	// The slider's state, disabled when the thumb is disabled on its own too.
+	const thumbState: SliderThumbState = $derived({ ...slider.state, disabled });
 	const percent = $derived(valueToPercent(slider.values[index]!, slider.min, slider.max));
 	const thumbValue = $derived(slider.values[index]);
 
@@ -370,7 +372,7 @@
 <Part
 	tag="div"
 	bind:ref
-	state={slider.state}
+	state={thumbState}
 	attrs={sliderStateMapping}
 	id={idProp ?? sohedraId(uid)}
 	{...indexAttribute}

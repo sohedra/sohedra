@@ -39,6 +39,8 @@ export const SliderThumbDataAttributes = {
 	/** Indicates the index of the thumb in range sliders. */
 	index: "data-index",
 	...SLIDER_DATA_ATTRIBUTES,
+	/** Present when the thumb or the slider is disabled. */
+	disabled: "data-disabled",
 } as const;
 
 /** Marks the control whose inset thumbs the server's script places before hydration. */
