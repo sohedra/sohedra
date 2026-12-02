@@ -23,6 +23,8 @@ export interface PluginDetails {
 	svelte_config_option_unsupported: { key: string };
 	iife_ignored: { value: string };
 	main_thread_asset_missing: { file: string };
+	/** `reason`: the parser's message. */
+	main_thread_script_unreadable: { file: string; reason: string };
 	rsbuild_swc_missing: Record<string, never>;
 	/** `packages` are the missing ones, as a list for the install command; `preset` the one run. */
 	test_peers_missing: { packages: string[]; preset: string; root: string };
@@ -107,6 +109,12 @@ export const PLUGIN_CATALOGUE: Catalogue<PluginDetails> = {
 		fix: () =>
 			"Remove `output.filename` and `output.distPath` overrides that rename the page's scripts, or report the setting.",
 		docs: "main_thread_asset_missing",
+	},
+	main_thread_script_unreadable: {
+		message: ({ file, reason }) =>
+			`The main thread's script ${file} can't be read after minifying (${reason}), so its \`0n\` literals can't be written in a form Lynx 4.2 loads.`,
+		fix: () => "Report it with the app's `tools.swc` settings, which shape the script.",
+		docs: "main_thread_script_unreadable",
 	},
 	rsbuild_swc_missing: {
 		message: () => "Rsbuild's JavaScript rule has no SWC loader to build the page's scripts with.",
