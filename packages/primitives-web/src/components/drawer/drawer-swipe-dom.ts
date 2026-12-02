@@ -1,6 +1,6 @@
 import type { SwipeDirection } from "@sohedra/primitives-core/foundation/gesture";
-// DOM facts Drawer's swipe reads and the drag it writes: pointer positions, pointer capture, the
-// element under a point, scroll containers that keep a touch, and the frozen drag styles.
+// DOM facts Drawer's swipe reads and the drag it writes: pointer positions, the element under a
+// point, scroll containers that keep a touch, and the frozen drag styles.
 import type { Point } from "@sohedra/primitives-core/foundation/kernel";
 
 import { findScrollableTouchTarget, type ScrollAxis } from "../../foundation/gesture/index.js";
@@ -49,26 +49,6 @@ export function primaryPosition(event: SwipeMoveEvent): Point | null {
 		return touch ? { x: touch.clientX, y: touch.clientY } : null;
 	}
 	return { x: event.clientX, y: event.clientY };
-}
-
-/** Captures or releases a pointer, ignoring a pointer that is already gone. */
-export function changePointerCapture(
-	element: HTMLElement,
-	pointerId: number,
-	method: "setPointerCapture" | "releasePointerCapture",
-): void {
-	const change = element[method];
-	if (typeof change !== "function") {
-		return;
-	}
-	try {
-		change.call(element, pointerId);
-	} catch (error) {
-		if (error && typeof error === "object" && "name" in error && error.name === "NotFoundError") {
-			return;
-		}
-		throw error;
-	}
 }
 
 /**

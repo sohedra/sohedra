@@ -7,10 +7,9 @@ import type { Point } from "@sohedra/primitives-core/foundation/kernel";
 import { untrack } from "svelte";
 
 import { getElementTransform } from "../../foundation/gesture/index.js";
-import { getTarget } from "../../foundation/kernel/index.js";
+import { changePointerCapture, getTarget } from "../../foundation/kernel/index.js";
 import {
 	axisOf,
-	changePointerCapture,
 	findGestureScrollTarget,
 	isTouchLike,
 	nativeOf,

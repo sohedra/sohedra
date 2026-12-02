@@ -1,4 +1,4 @@
-// Kernel: what every web part uses: the web platform, `Part`, props merging, attachments, change details, event facts, DOM helpers, tabbability, the text direction, the Content Security Policy settings and claimed ids.
+// Kernel: what every web part uses: the web platform, `Part`, props merging, attachments, change details, event facts, pointer capture, DOM helpers, tabbability, the text direction, the Content Security Policy settings and claimed ids.
 export { attachmentProps } from "./kernel-attachment-props.js";
 export {
 	createChangeEventDetails,
@@ -56,6 +56,7 @@ export {
 	webScheduler,
 	type WebTypes,
 } from "./kernel-platform.js";
+export { changePointerCapture } from "./kernel-pointer-capture.js";
 export { attachRef } from "./kernel-ref.js";
 export {
 	activeElement,
