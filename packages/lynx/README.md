@@ -53,6 +53,14 @@ promises, and so does an `import()` of a bundle already loaded (the bundler's ru
 compiled with the page's modules): `await` them, but don't test them with `instanceof Promise`. The
 standard `fetch` of `@sohedra/lynx-polyfill` returns the engine's.
 
+The build makes a class's private fields (`#x`) non-enumerable properties, on both threads, with
+SWC's `privateFieldsAsProperties`. SWC's default keeps them in WeakMaps, and PrimJS never frees an
+entry whose value reaches the instance, which Svelte's blocks' arrow functions do. So
+`Object.getOwnPropertyNames` and a `Proxy` see them, and `#x in value` throws on a device: SWC
+lowers it wrong with this setting. A test run keeps private fields native, so it passes there. An
+app that needs `#x in` sets `tools.swc.jsc.assumptions` to `{ privateFieldsAsProperties: false }`,
+and its unmounted Svelte blocks are then never freed on PrimJS.
+
 Everything else of the web and the language comes from
 [`@sohedra/lynx-polyfill`](../../modules/lynx-polyfill), which an app imports in the first line of
 its entry (`import "@sohedra/lynx-polyfill"`) and which replaces the binding's smaller
