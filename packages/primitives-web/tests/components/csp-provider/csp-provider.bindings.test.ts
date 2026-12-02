@@ -6,6 +6,7 @@ import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 
 import CspProviderDemo from "./fixtures/csp-provider-demo.svelte";
+import CspProviderScrollArea from "./fixtures/csp-provider-scroll-area.svelte";
 
 function queryDisableScrollbarStyle() {
 	const styles = Array.from(document.querySelectorAll("style"));
@@ -15,6 +16,32 @@ function queryDisableScrollbarStyle() {
 }
 
 describe("CSPProvider", () => {
+	it("does not render inline style tags when disableStyleElements is true", async () => {
+		const screen = await render(CspProviderScrollArea, {
+			providerProps: { disableStyleElements: true },
+		});
+		await expect.element(screen.getByTestId("viewport")).toBeInTheDocument();
+
+		expect(queryDisableScrollbarStyle()).toBeNull();
+	});
+
+	it("applies nonce to inline style tags", async () => {
+		const screen = await render(CspProviderScrollArea, { providerProps: { nonce: "test-nonce" } });
+		await expect.element(screen.getByTestId("viewport")).toBeInTheDocument();
+
+		const style = queryDisableScrollbarStyle();
+		expect(style).not.toBeNull();
+		expect(style).toHaveAttribute("nonce", "test-nonce");
+	});
+
+	it("renders inline style tags by default", async () => {
+		const screen = await render(CspProviderScrollArea);
+		await expect.element(screen.getByTestId("viewport")).toBeInTheDocument();
+
+		const style = queryDisableScrollbarStyle();
+		expect(style).not.toBeNull();
+	});
+
 	it("does not render Select inline style tags when disableStyleElements is true", async () => {
 		await render(CspProviderDemo, { providerProps: { disableStyleElements: true } });
 		await expect.element(page.getByRole("option", { name: "a" })).toBeInTheDocument();

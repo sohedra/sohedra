@@ -13,6 +13,7 @@ import { liftPopups } from "../../kit/kit-style.js";
 import DialogBasic from "./fixtures/dialog-basic.svelte";
 import DialogCloseConfirmation from "./fixtures/dialog-close-confirmation.svelte";
 import DialogNonmodalLeak from "./fixtures/dialog-nonmodal-leak.svelte";
+import DialogScrollAreaTrapFocus from "./fixtures/dialog-scroll-area-trap-focus.svelte";
 import DialogUnrelatedPopups from "./fixtures/dialog-unrelated-popups.svelte";
 
 /** Testing Library's simulated input, for the case a real pointer cannot keep (see the case). */
@@ -249,5 +250,31 @@ describe("Dialog.Root with every part", () => {
 		await userEvent.keyboard("{Escape}");
 		await vi.waitFor(() => expect(page.getByRole("dialog").query()).toBe(null));
 		await vi.waitFor(() => expect(trigger).toHaveFocus());
+	});
+});
+
+describe("Dialog.Root with a ScrollArea in its popup", () => {
+	it("keeps focus trapped when dialog content contains a non-scrollable scroll area", async () => {
+		await render(DialogScrollAreaTrapFocus);
+
+		const popup = page.getByRole("dialog").element();
+		const outsideBefore = page.getByTestId("outside-before").element();
+		const outsideAfter = page.getByTestId("outside-after").element();
+
+		await vi.waitFor(() => {
+			expect(popup.contains(document.activeElement)).toBe(true);
+		});
+
+		await userEvent.keyboard("[Tab]");
+		expect(popup.contains(document.activeElement)).toBe(true);
+
+		await userEvent.keyboard("[Tab]");
+		expect(popup.contains(document.activeElement)).toBe(true);
+
+		await userEvent.keyboard("[ShiftLeft>][Tab][/ShiftLeft]");
+		expect(popup.contains(document.activeElement)).toBe(true);
+
+		expect(outsideBefore).not.toHaveFocus();
+		expect(outsideAfter).not.toHaveFocus();
 	});
 });
