@@ -60,7 +60,10 @@ describe("Popover.Trigger with openOnHover", () => {
 			const one = page.getByRole("button", { name: "One" });
 			const two = page.getByRole("button", { name: "Two" });
 
-			await userEvent.click(one);
+			// Dispatched: a real click takes fake time as long as it runs, which can end the
+			// patient-click window.
+			fakeHover(one.element());
+			dispatch(one, "click");
 			await settle();
 
 			expect(page.getByTestId("content").element()).toHaveTextContent("One");
@@ -79,7 +82,10 @@ describe("Popover.Trigger with openOnHover", () => {
 			popupProps: { "data-testid": "popup" },
 		});
 		const trigger = page.getByRole("button", { name: "Toggle" });
-		await userEvent.click(trigger);
+		// Dispatched: a real click takes fake time as long as it runs, which can end the
+		// patient-click window.
+		fakeHover(trigger.element());
+		dispatch(trigger, "click");
 		await settle();
 		expect(popup()).not.toBe(null);
 
@@ -178,9 +184,9 @@ describe("Popover.Trigger with openOnHover", () => {
 			await rest(PATIENT_CLICK_THRESHOLD);
 
 			await away();
-			await userEvent.hover(trigger);
-
-			await userEvent.click(trigger);
+			// Dispatched: real inputs take fake time as long as they run, past the patient-click window.
+			fakeHover(trigger.element());
+			dispatch(trigger, "click");
 			expect(page.getByText("Content").element()).not.toBe(null);
 		});
 	});
@@ -201,10 +207,11 @@ describe("Popover.Trigger with openOnHover", () => {
 
 		/** Clicks `a` open and takes the pointer away; the click holds the popover open. */
 		async function clickOpenAndLeave(a: Locator) {
-			await userEvent.hover(a);
-			await userEvent.click(a);
+			// Dispatched: real inputs take fake time as long as they run, past the patient-click window.
+			fakeHover(a.element());
+			dispatch(a, "click");
 			await settle();
-			await away();
+			fakeLeave(a.element());
 			await rest(CLOSE_DELAY);
 			expect(page.getByTestId("popup").element()).toHaveTextContent("Details for A");
 		}
@@ -330,12 +337,13 @@ describe("Popover with detached hover triggers", () => {
 		});
 		const trigger = page.getByRole("button", { name: "Trigger 1" });
 
-		await userEvent.hover(trigger);
+		// Dispatched: real inputs take fake time as long as they run, past the patient-click window.
+		fakeHover(trigger.element());
 		await settle();
 		expect(page.getByRole("dialog").query()).not.toBe(null);
 
 		// A press inside the patient-click window keeps it open and changes the open reason.
-		await userEvent.click(trigger);
+		dispatch(trigger, "click");
 		await settle();
 		expect(trigger.element()).toHaveAttribute("data-pressed");
 

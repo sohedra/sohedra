@@ -6,8 +6,9 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
+import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
-import { away, fakeHover } from "../../kit/kit-hover.js";
+import { away, fakeHover, fakeLeave } from "../../kit/kit-hover.js";
 import { rest, useFakeTime } from "../../kit/kit-time.js";
 import PopoverAppOpen from "./fixtures/popover-app-open.svelte";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
@@ -37,12 +38,15 @@ describe("Popover.Root closed by the app, with openOnHover", () => {
 	it("opens on hover again after a click-opened popover was closed by the app", async () => {
 		const { trigger } = await setup();
 
-		await userEvent.click(trigger);
+		// Dispatched: a real click takes fake time as long as it runs, which can end the
+		// patient-click window.
+		fakeHover(trigger.element());
+		dispatch(trigger, "click");
 		await settle();
 		expect(popup()).not.toBe(null);
 
 		// Held open by the click: the pointer leaves and it stays.
-		await away();
+		fakeLeave(trigger.element());
 		await rest(DELAY);
 		expect(popup()).not.toBe(null);
 
@@ -65,8 +69,9 @@ describe("Popover.Root closed by the app, with openOnHover", () => {
 		await rest(DELAY);
 		expect(popup()).not.toBe(null);
 
-		// An impatient click keeps it open and pins it.
-		await userEvent.click(trigger);
+		// An impatient click keeps it open and pins it. Dispatched: a real click takes fake time as
+		// long as it runs, which can end the patient-click window.
+		dispatch(trigger, "click");
 		await settle();
 		await away();
 		await rest(DELAY);
@@ -89,10 +94,13 @@ describe("Popover.Root closed by the app, with openOnHover", () => {
 	it("opens on hover after each close by the app, not only the first", async () => {
 		const { trigger, setOpen } = await setup();
 
-		await userEvent.click(trigger);
+		// Dispatched: a real click takes fake time as long as it runs, which can end the
+		// patient-click window.
+		fakeHover(trigger.element());
+		dispatch(trigger, "click");
 		await settle();
 		await setOpen(false);
-		await away();
+		fakeLeave(trigger.element());
 
 		for (let round = 0; round < 2; round += 1) {
 			await userEvent.hover(trigger);
@@ -130,7 +138,8 @@ describe("Popover.Root closed by the app, with openOnHover", () => {
 		expect(onOpenChange).toHaveBeenCalledTimes(1);
 
 		// The pointer leaves: the close waits for its delay. The app closes the popover meanwhile.
-		await away();
+		// Dispatched: a real move takes fake time as long as it runs, past the close delay.
+		fakeLeave(trigger.element());
 		await rest(40);
 		expect(trigger.element()).toHaveAttribute("aria-expanded", "true");
 		await setOpen(false);
@@ -164,14 +173,17 @@ describe("Popover.Root closed by the app, with openOnHover", () => {
 	it("keeps a click-opened popover pinned after the app closed and reopened it", async () => {
 		const { trigger, setOpen } = await setup({ keepMounted: true });
 
-		await userEvent.click(trigger);
+		// Dispatched: a real click takes fake time as long as it runs, which can end the
+		// patient-click window.
+		fakeHover(trigger.element());
+		dispatch(trigger, "click");
 		await settle();
 		await setOpen(false);
 		await setOpen(true);
 		expect(trigger.element()).toHaveAttribute("aria-expanded", "true");
 
 		// Open again and still held by its click: hovering in and out doesn't close it.
-		await away();
+		fakeLeave(trigger.element());
 		await userEvent.hover(trigger);
 		await away();
 		await rest(300);
@@ -254,13 +266,15 @@ describe("Popover timers after the Root unmounts", () => {
 			triggerProps: { openOnHover: true, delay: 0, closeDelay: 100 },
 		});
 
-		await userEvent.hover(page.getByRole("button", { name: "Trigger" }));
+		const trigger = page.getByRole("button", { name: "Trigger" });
+		await userEvent.hover(trigger);
 		await rest(0);
 		expect(onOpenChange).toHaveBeenCalledTimes(1);
 		expect(onOpenChange.mock.lastCall?.[0]).toBe(true);
 
-		// Leaves away from the popup: the safe polygon closes after the close delay.
-		await away();
+		// Leaves away from the popup: the safe polygon closes after the close delay. Dispatched: a
+		// real move takes fake time as long as it runs, past the close delay.
+		fakeLeave(trigger.element());
 		await rest(50);
 		await screen.rerender({ show: false });
 		await rest(200);
