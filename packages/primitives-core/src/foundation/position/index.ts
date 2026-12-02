@@ -11,7 +11,11 @@ export {
 	positionerMiddleware,
 	type PositionerMiddlewareOptions,
 } from "./position-positioner-middleware.js";
-export { PositionerStore, type PositionerStoreProps } from "./position-positioner-store.svelte.js";
+export {
+	type PositionedPopupView,
+	PositionerStore,
+	type PositionerStoreProps,
+} from "./position-positioner-store.svelte.js";
 export {
 	getAlignment,
 	getSide,

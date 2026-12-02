@@ -157,6 +157,11 @@
 			"svelte": "./src/components/tabs/index.ts",
 			"default": "./src/components/tabs/index.ts"
 		},
+		"./toast": {
+			"types": "./src/components/toast/index.ts",
+			"svelte": "./src/components/toast/index.ts",
+			"default": "./src/components/toast/index.ts"
+		},
 		"./toggle": {
 			"types": "./src/components/toggle/index.ts",
 			"svelte": "./src/components/toggle/index.ts",
@@ -389,6 +394,11 @@
 				"types": "./dist/components/tabs/index.d.ts",
 				"svelte": "./dist/components/tabs/index.js",
 				"default": "./dist/components/tabs/index.js"
+			},
+			"./toast": {
+				"types": "./dist/components/toast/index.d.ts",
+				"svelte": "./dist/components/toast/index.js",
+				"default": "./dist/components/toast/index.js"
 			},
 			"./toggle": {
 				"types": "./dist/components/toggle/index.d.ts",

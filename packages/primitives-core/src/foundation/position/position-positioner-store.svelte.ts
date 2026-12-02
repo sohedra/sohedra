@@ -17,12 +17,33 @@ export interface PositionerStoreProps {
 	readonly keepMounted: boolean;
 }
 
+/**
+ * What a Positioner reads of the popup it places: every popup's store, and an anchored toast,
+ * which has no trigger.
+ */
+export interface PositionedPopupView<T extends PlatformTypes = PlatformTypes> extends Pick<
+	PopupView<T>,
+	| "open"
+	| "mounted"
+	| "transitionStatus"
+	| "instantType"
+	| "anchorElement"
+	| "activeTriggerElement"
+	| "positionerElement"
+> {
+	/** The bookkeeping a move to another trigger runs through. */
+	readonly activeTrigger: Pick<
+		PopupView<T>["activeTrigger"],
+		"beginTriggerChange" | "cancelTriggerChange" | "closeTriggerChange" | "forgetLastTrigger"
+	>;
+}
+
 /** What a Positioner's state is given once. */
 export interface PositionerStoreDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The position before the first computation. */
 	readonly initial: MeasuredPosition;
 	/** The popup the Positioner places. */
-	readonly popup: PopupView<T>;
+	readonly popup: PositionedPopupView<T>;
 }
 
 /**
@@ -33,7 +54,7 @@ export interface PositionerStoreDeps<T extends PlatformTypes = PlatformTypes> {
 export class PositionerStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => PositionerStoreProps;
-	readonly #popup: PopupView<T>;
+	readonly #popup: PositionedPopupView<T>;
 
 	// 2. Owned objects
 	#position: MeasuredPosition = $state.raw() as MeasuredPosition;
