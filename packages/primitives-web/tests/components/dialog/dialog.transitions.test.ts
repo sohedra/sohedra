@@ -38,8 +38,9 @@ describe.each([
 					}
 				}
 
+				/* Long: the swap replaces it, so it can't end before the swap in a loaded run. */
 				.animation-test-indicator.animation-a[data-open] {
-					animation: test-enter-a 50ms linear;
+					animation: test-enter-a 60s linear;
 				}
 
 				.animation-test-indicator.animation-b[data-open] {
