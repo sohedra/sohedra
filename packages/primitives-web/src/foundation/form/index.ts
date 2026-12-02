@@ -20,6 +20,7 @@ export {
 } from "./form-context.js";
 export { attachFieldInput } from "./form-field-input.js";
 export { attachFocusTarget } from "./form-focus-target.js";
+export { attachLabelFallback } from "./form-label-fallback.svelte.js";
 export { onFormReset } from "./form-reset.js";
 export { fieldValidationProps } from "./form-validation-props.js";
 export {
