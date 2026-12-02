@@ -2,7 +2,7 @@
 // `keepMounted` its element loading in place. A kept-mounted image the test settles is lazy and far
 // below the viewport (`pending`); its `load` and `error` are synthetic, as no real input sends them.
 import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 
 import { dispatch } from "../../kit/kit-events.js";
@@ -499,10 +499,22 @@ describe("Avatar.Image", () => {
 			});
 
 			// The browser reports `complete === false` synchronously after the source changes,
-			// which is what the reset relies on.
+			// which is what the reset relies on. The local 404 can settle before the awaited
+			// rerender returns, so the image's states are recorded as they change.
+			const image = screen.getByTestId("image").element();
+			const states: string[] = [];
+			const record = () => {
+				for (const state of ["data-loading", "data-error"]) {
+					if (image.hasAttribute(state) && states.at(-1) !== state) states.push(state);
+				}
+			};
+			const observer = new MutationObserver(record);
+			observer.observe(image, { attributes: true });
+			onTestFinished(() => observer.disconnect());
 			await screen.rerender({ imageProps: { ...imageProps, src: "/missing-avatar.png" } });
+			record();
 
-			expect(screen.getByTestId("image").element()).toHaveAttribute("data-loading");
+			expect(states[0]).toBe("data-loading");
 
 			// The 404 is a real request: under a loaded full-suite run it can take over a second.
 			await vi.waitFor(
