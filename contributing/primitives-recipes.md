@@ -90,9 +90,10 @@ most containers are this.
   behaves as a native one both ways:
   - A user's change updates the input and fires bubbling `input` then `change` on it, once. A
     checked control gets them from the browser's own click on its hidden input; a member whose
-    hidden input is never clicked (Slider, the list hidden inputs) dispatches them itself after an
-    accepted change. A change the store refuses or the app cancels fires neither, and a value the
-    app sets fires nothing, as a script's set on a native input does.
+    hidden input is never clicked (the list hidden inputs; Slider's range inputs, which take keys
+    and pointer drags through the store) dispatches them itself after an accepted change. A change
+    the store refuses or the app cancels fires neither, and a value the app sets fires nothing, as a
+    script's set on a native input does.
   - A value set from outside (autofill, a script setting `checked` or `value`, then `input` or
     `change`) goes to the store's intent for it (`inputChecked`, the value control's `input`), with
     the store's refusals: a disabled control, a read-only checked control, a canceled change. The
@@ -116,15 +117,19 @@ most containers are this.
   doesn't render the shared `AnchoredPositioner`: while its selected item is aligned with the
   trigger, its Popup places it and its side reads `none`.
 - **Claimed id members:** Popover's Title and Description, Field's Label, Description and Error,
-  Fieldset's Legend, Select's GroupLabel, and the Labels of Meter and Progress now; the Labels of
-  the list families. An Error claims its id only while it shows (`claimed`); a Description or an
-  Error claims a message slot, the first of each the labelable's reserved one. The owner builds its
-  slot with `new ClaimedValue({ reserved, expected })` and connects it: `expected` says whether it
-  names the part before one renders (one rendered inside the named element: `() => true`).
-- **Value control members:** Field.Control (and Input on it) now; OTPField and Slider.Thumb as they
-  move in. The list hidden input and NumberField keep their own wiring on the form job's pieces: the
-  trigger or the visible input is the field's focus target and holds the label link, while a hidden
-  input holds the native validity and the form reset.
+  Fieldset's Legend, Select's GroupLabel, and the Labels of Meter, Progress and Slider now; the
+  Labels of the list families. Slider's Label reserves nothing (it names the thumbs only once it
+  mounts) and claims the labelable's label slot with the slider's. An Error claims its id only while
+  it shows (`claimed`); a Description or an Error claims a message slot, the first of each the
+  labelable's reserved one. The owner builds its slot with
+  `new ClaimedValue({ reserved, expected })` and connects it: `expected` says whether it names the
+  part before one renders (one rendered inside the named element: `() => true`).
+- **Value control members:** Field.Control (and Input on it) now; OTPField as it moves in. The list
+  hidden input, NumberField and Slider keep their own wiring on the form job's pieces: the trigger
+  or the visible input is the field's focus target and holds the label link, while a hidden input
+  holds the native validity and the form reset. Each Slider.Thumb's range input is all of these for
+  its thumb, and holds the field's focused state with its own token, since the thumbs share one
+  value and one field link.
 
 ## Not a family
 
