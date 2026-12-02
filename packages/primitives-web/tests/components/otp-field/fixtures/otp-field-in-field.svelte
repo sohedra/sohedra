@@ -1,8 +1,6 @@
 <!--
-  The demo in a Field.Root (`field`: its props), with a Field.Label (`fieldLabel`, test id `label`),
-  a Field.Description (`description`, test id `description`) and a Field.Error (`error`, test id
-  `error`); `emailField` puts an always invalid Field named `email` before it, and `form` wraps
-  everything in Sohedra's Form (these props). Every other prop goes to the demo.
+  The demo in a Field.Root, with the Field parts and forms each case asks for (see each prop).
+  Every other prop goes to the demo.
 -->
 <script lang="ts">
 	import { Field } from "#lib/components/field/index.js";
@@ -19,11 +17,17 @@
 		form,
 		...demoProps
 	}: {
+		/** The Field.Root's props. */
 		field?: Field.Root.Props;
+		/** A Field.Label's text (test id `label`). */
 		fieldLabel?: string;
+		/** A Field.Description's text (test id `description`). */
 		description?: string;
+		/** Adds a Field.Error (test id `error`). */
 		error?: boolean;
+		/** Puts an always invalid Field named `email` before it. */
 		emailField?: boolean;
+		/** Wraps everything in Sohedra's Form, with these props. */
 		form?: Record<string, unknown>;
 	} & Record<string, unknown> = $props();
 </script>

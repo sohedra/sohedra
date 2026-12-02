@@ -1,7 +1,6 @@
 // OTPField.Input: one slot's text entry (an IME composition committed on its end, also on Android;
-// a paste, also one the clipboard won't give), and what its slots show of the field's labels, state
-// and warnings. Keys are in otp-field-input.keyboard.test.ts, focus and selection in
-// otp-field-input.focus.test.ts.
+// a paste, also one the clipboard won't give), and what its slots show of the field's labels,
+// state and warnings. Keys and focus have their own files.
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { type Locator, userEvent } from "vitest/browser";
@@ -69,7 +68,7 @@ describe("OTPField.Input", () => {
 
 		try {
 			await expect(render(OTPFieldAlone)).rejects.toThrow(
-				"Sohedra: OTPFieldRootContext is missing. OTPField parts must be placed within <OTPField.Root>.",
+				"Sohedra: <OTPField.Input> must be placed within <OTPField.Root>.",
 			);
 		} finally {
 			errorSpy.mockRestore();

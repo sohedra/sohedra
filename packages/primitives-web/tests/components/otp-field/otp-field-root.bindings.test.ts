@@ -1,7 +1,6 @@
-// What OTPField.Root reports to onValueComplete, and how it follows a value the app controls: one
-// it takes late or never, and focus that waits for the value the change made. The cases with the
-// app accepting a value later run on fake time; there the DOM is read with a plain `expect` after
-// `settle()`, because a retrying `expect.element` would advance the fake clock.
+// What OTPField.Root reports to onValueComplete, and how it follows a value the app takes late or
+// never. The late cases run on fake time, so they read the DOM with a plain `expect` after
+// `settle()`: a retrying `expect.element` would advance the fake clock.
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import type { Component } from "svelte";
 import { describe, expect, it, vi } from "vitest";

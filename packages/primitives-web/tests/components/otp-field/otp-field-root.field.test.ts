@@ -122,7 +122,8 @@ describe("OTPField.Root", () => {
 					"data-testid": "otp",
 				};
 				const { screen, slots } = await setup({ ...props, slots: keyed(true) });
-				const second = slots.nth(1);
+				// The element, not its place: once the first slot unmounts, it is the first.
+				const second = slots.nth(1).element() as HTMLInputElement;
 
 				await userEvent.click(slots.first());
 				await userEvent.click(second);

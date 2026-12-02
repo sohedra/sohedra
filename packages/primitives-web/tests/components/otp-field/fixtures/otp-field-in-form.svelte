@@ -1,8 +1,6 @@
 <!--
-  The demo in a native `<form>` (`nativeForm`: its props, with a Submit button when `submitButton`);
-  `externalForm` adds a `<form id="verification-form">` with a Submit button before it, and
-  `fakeForm` a `<div id="verification-form">`, for the Root's `form` prop to point at. Every other
-  prop goes to the demo.
+  The demo in a native `<form>`, or beside the forms its Root's `form` prop points at (see each
+  prop). Every other prop goes to the demo.
 -->
 <script lang="ts">
 	import OTPFieldDemo from "./otp-field-demo.svelte";
@@ -14,9 +12,13 @@
 		fakeForm = false,
 		...demoProps
 	}: {
+		/** A native `<form>` around the demo, with these props. */
 		nativeForm?: Record<string, unknown>;
+		/** A Submit button in that form. */
 		submitButton?: boolean;
+		/** A `<form id="verification-form">` with a Submit button before the demo. */
 		externalForm?: Record<string, unknown>;
+		/** A `<div id="verification-form">` before the demo. */
 		fakeForm?: boolean;
 	} & Record<string, unknown> = $props();
 </script>

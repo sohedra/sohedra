@@ -213,7 +213,8 @@ describe("OTPField.Root", () => {
 			const onValueChange = vi.fn();
 			const { slots } = await setup({ defaultValue: "1", onValueChange });
 
-			await userEvent.fill(slots.first(), "");
+			// Text emptied with no key, which the keys' own handling would report as `keyboard`.
+			enter(slots.first(), "");
 
 			expect(onValueChange).toHaveBeenCalledTimes(1);
 			expect(onValueChange.mock.calls[0]?.[0]).toBe("");

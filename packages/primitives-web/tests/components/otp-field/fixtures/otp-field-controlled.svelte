@@ -1,8 +1,6 @@
 <!--
-  An OTPField whose value the app holds and the field only proposes to: a function binding that
-  declines the field's writes, starting at `initial`. The demo's value follows the field, so it
-  can't show a value the app accepts late or never. `apply` renders an "Apply value" button that
-  sets the value, and `acceptAfter` sets each proposed value after that many milliseconds.
+  An OTPField whose app holds the value and declines the field's writes, which the demo can't
+  show: a value the app accepts late (`acceptAfter` ms), sets itself (`apply`) or never takes.
 -->
 <script lang="ts">
 	import { OTPField } from "#lib/components/otp-field/index.js";
@@ -16,7 +14,14 @@
 		onValueChange: proposed,
 		...rootProps
 	}: Partial<OTPFieldRootProps> &
-		Record<string, unknown> & { initial?: string; apply?: string; acceptAfter?: number } = $props();
+		Record<string, unknown> & {
+			/** The value the app holds at first. */
+			initial?: string;
+			/** The value an "Apply value" button sets. */
+			apply?: string;
+			/** The milliseconds after which the app accepts each proposed value. */
+			acceptAfter?: number;
+		} = $props();
 
 	// svelte-ignore state_referenced_locally
 	let value = $state(initial);

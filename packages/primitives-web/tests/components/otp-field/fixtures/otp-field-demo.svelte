@@ -1,10 +1,6 @@
 <!--
   The canonical OTPField: a Root (every other prop, `length` six unless given) with one Input per
-  slot. `slots` gives each slot's own props, or leaves it out (`show: false`); `groups` splits the
-  slots in two groups around a Separator; `rtl` puts everything in a right-to-left
-  DirectionProvider; `nativeLabel` and `spanLabel` add a `<label for={id}>` and a
-  `<span id="label-id">` before the field; `outside` a button after it; `onWrapperKeyDown` a
-  wrapping element listening to `keydown`.
+  slot, and what the cases put around it (see each prop).
 -->
 <script lang="ts" module>
 	/** One slot: the props its Input gets, a key for the keyed list, and `show: false` to unmount it. */
@@ -32,12 +28,19 @@
 		...rootProps
 	}: Partial<OTPFieldRootProps> &
 		Record<string, unknown> & {
+			/** Each slot's own props, or `show: false` to leave it out. */
 			slots?: SlotSpec[];
+			/** Splits the slots in two groups around a Separator. */
 			groups?: boolean;
+			/** Puts everything in a right-to-left DirectionProvider. */
 			rtl?: boolean;
+			/** A `<label for={id}>` before the field. */
 			nativeLabel?: string;
+			/** A `<span id="label-id">` before the field. */
 			spanLabel?: string;
+			/** A button after the field. */
 			outside?: string;
+			/** A wrapping element listening to `keydown`. */
 			onWrapperKeyDown?: (event: KeyboardEvent) => void;
 		} = $props();
 
