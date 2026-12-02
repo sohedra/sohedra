@@ -2,7 +2,7 @@
 // while closing, and find-in-page (`hiddenUntilFound`, `beforematch` and its interrupted opens).
 
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, server, userEvent } from "vitest/browser";
 
@@ -268,15 +268,27 @@ describe("Collapsible.Panel", () => {
 
 				expect(getComputedStyle(panel).transitionDuration).toBe("0s");
 
+				// All three hold only for a moment as the close starts, so each change of the panel's
+				// attributes takes one snapshot: a loaded run's polling can miss the moment.
+				const snapshots: object[] = [];
+				const observer = new MutationObserver(() =>
+					snapshots.push({
+						endingStyle: panel.hasAttribute("data-ending-style"),
+						transitionDuration: (panel as HTMLElement).style.transitionDuration,
+						animations: panel.getAnimations().length,
+					}),
+				);
+				observer.observe(panel, { attributes: true });
+				onTestFinished(() => observer.disconnect());
+
 				await userEvent.click(trigger);
 
-				// All three hold only while the closing transition runs, so check them in one snapshot.
 				await vi.waitFor(() => {
-					expect({
-						endingStyle: panel.hasAttribute("data-ending-style"),
-						transitionDuration: panel.style.transitionDuration,
-						animations: panel.getAnimations().length,
-					}).toEqual({ endingStyle: true, transitionDuration: "123ms", animations: 1 });
+					expect(snapshots).toContainEqual({
+						endingStyle: true,
+						transitionDuration: "123ms",
+						animations: 1,
+					});
 				});
 			},
 		);

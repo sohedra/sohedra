@@ -2,7 +2,7 @@
 // interrupted opens and closes, and the mount animation of a panel open from the start.
 
 import { createAttachmentKey } from "svelte/attachments";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, server, userEvent } from "vitest/browser";
 
@@ -484,9 +484,7 @@ describe("Collapsible.Panel", () => {
 
 				.closing-animation-panel[data-closed] {
 					overflow: hidden;
-					/* Paused: it applies and the panel waits for it, but it can't end before a run whose
-					   main thread other files hold reads it. */
-					animation: panel-slide-up 100ms linear paused;
+					animation: panel-slide-up 100ms linear;
 				}
 			`);
 				await render(PanelBasic, {
@@ -501,15 +499,27 @@ describe("Collapsible.Panel", () => {
 					expect(panel.style.getPropertyValue("--collapsible-panel-height")).toBe("auto");
 				});
 
+				// All three hold only while the close starts, so each change of the panel's attributes
+				// takes one snapshot: a loaded run's polling can miss the moment.
+				const snapshots: object[] = [];
+				const observer = new MutationObserver(() =>
+					snapshots.push({
+						endingStyle: panel.hasAttribute("data-ending-style"),
+						height: (panel as HTMLElement).style.getPropertyValue("--collapsible-panel-height"),
+						animations: panel.getAnimations().length,
+					}),
+				);
+				observer.observe(panel, { attributes: true });
+				onTestFinished(() => observer.disconnect());
+
 				await userEvent.click(trigger);
 
-				// All three hold only while the closing animation runs, so check them in one snapshot.
 				await vi.waitFor(() => {
-					expect({
-						endingStyle: panel.hasAttribute("data-ending-style"),
-						height: panel.style.getPropertyValue("--collapsible-panel-height"),
-						animations: panel.getAnimations().length,
-					}).toEqual({ endingStyle: true, height: expect.stringMatching(/px$/), animations: 1 });
+					expect(snapshots).toContainEqual({
+						endingStyle: true,
+						height: expect.stringMatching(/px$/),
+						animations: 1,
+					});
 				});
 			},
 		);
