@@ -5,10 +5,11 @@ import { type CspStore, isShadowRoot, ownerDocument } from "../kernel/index.js";
 /** The class that hides an element's native scrollbar while it scrolls by other means. */
 export const DISABLE_SCROLLBAR_CLASS_NAME = "sohedra-disable-scrollbar";
 
-// The marker on the one style element per document or shadow root.
-const DISABLE_SCROLLBAR_ATTRIBUTE = "data-sohedra-disable-scrollbar";
+/** The marker on the one style element per document or shadow root. */
+export const DISABLE_SCROLLBAR_ATTRIBUTE = "data-sohedra-disable-scrollbar";
 
-const DISABLE_SCROLLBAR_CSS = `.${DISABLE_SCROLLBAR_CLASS_NAME}{scrollbar-width:none}.${DISABLE_SCROLLBAR_CLASS_NAME}::-webkit-scrollbar{display:none}`;
+/** The style's rules, which a server render also writes into the document's head. */
+export const DISABLE_SCROLLBAR_CSS = `.${DISABLE_SCROLLBAR_CLASS_NAME}{scrollbar-width:none}.${DISABLE_SCROLLBAR_CLASS_NAME}::-webkit-scrollbar{display:none}`;
 
 // The style placed in each container, with how many elements use it.
 const placed = new WeakMap<Node, { style: Element; count: number }>();

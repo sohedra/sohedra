@@ -13,4 +13,9 @@ export {
 	useListNavigationPopup,
 	useListNavigationTrigger,
 } from "./list-navigation.js";
-export { attachDisableScrollbarStyle, DISABLE_SCROLLBAR_CLASS_NAME } from "./list-scrollbar.js";
+export {
+	attachDisableScrollbarStyle,
+	DISABLE_SCROLLBAR_ATTRIBUTE,
+	DISABLE_SCROLLBAR_CLASS_NAME,
+	DISABLE_SCROLLBAR_CSS,
+} from "./list-scrollbar.js";

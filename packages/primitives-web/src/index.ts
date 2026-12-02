@@ -23,6 +23,7 @@ export * from "./components/preview-card/index.js";
 export * from "./components/progress/index.js";
 export * from "./components/radio-group/index.js";
 export * from "./components/radio/index.js";
+export * from "./components/scroll-area/index.js";
 export * from "./components/select/index.js";
 export * from "./components/separator/index.js";
 export * from "./components/slider/index.js";

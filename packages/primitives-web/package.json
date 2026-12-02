@@ -150,6 +150,11 @@
 			"svelte": "./src/components/radio-group/index.ts",
 			"default": "./src/components/radio-group/index.ts"
 		},
+		"./scroll-area": {
+			"types": "./src/components/scroll-area/index.ts",
+			"svelte": "./src/components/scroll-area/index.ts",
+			"default": "./src/components/scroll-area/index.ts"
+		},
 		"./select": {
 			"types": "./src/components/select/index.ts",
 			"svelte": "./src/components/select/index.ts",
@@ -317,6 +322,11 @@
 				"types": "./dist/components/radio-group/index.d.ts",
 				"svelte": "./dist/components/radio-group/index.js",
 				"default": "./dist/components/radio-group/index.js"
+			},
+			"./scroll-area": {
+				"types": "./dist/components/scroll-area/index.d.ts",
+				"svelte": "./dist/components/scroll-area/index.js",
+				"default": "./dist/components/scroll-area/index.js"
 			},
 			"./select": {
 				"types": "./dist/components/select/index.d.ts",
