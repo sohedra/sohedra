@@ -484,8 +484,9 @@ describe("Collapsible.Panel", () => {
 
 				.closing-animation-panel[data-closed] {
 					overflow: hidden;
-					/* Long enough that a loaded run still reads the panel mid-animation. */
-					animation: panel-slide-up 1000ms linear;
+					/* Paused: it applies and the panel waits for it, but it can't end before a run whose
+					   main thread other files hold reads it. */
+					animation: panel-slide-up 100ms linear paused;
 				}
 			`);
 				await render(PanelBasic, {
