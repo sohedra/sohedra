@@ -3,7 +3,11 @@ import type { DrawerTouchMoveTrack } from "@sohedra/primitives-core/drawer";
 // text selection the touch would extend, a range input, and the touch's scroll containers.
 import type { Point } from "@sohedra/primitives-core/foundation/kernel";
 
-import { findScrollableTouchTarget, type ScrollAxis } from "../../foundation/gesture/index.js";
+import {
+	findScrollableTouchTarget,
+	type ScrollAxis,
+	SWIPE_IGNORE_ATTRIBUTE,
+} from "../../foundation/gesture/index.js";
 import {
 	activeElement,
 	closest,
@@ -11,7 +15,7 @@ import {
 	isElement,
 	ownerWindow,
 } from "../../foundation/kernel/index.js";
-import { DRAWER_CONTENT_ATTRIBUTE, SWIPE_IGNORE_ATTRIBUTE } from "./drawer-attributes.js";
+import { DRAWER_CONTENT_ATTRIBUTE } from "./drawer-attributes.js";
 
 const SWIPE_IGNORE_SELECTOR = `[${SWIPE_IGNORE_ATTRIBUTE}]`;
 const DRAWER_CONTENT_SELECTOR = `[${DRAWER_CONTENT_ATTRIBUTE}]`;

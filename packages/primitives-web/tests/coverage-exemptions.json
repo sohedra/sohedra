@@ -20,5 +20,11 @@
 	},
 	"tabs": {
 		"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the panel-suspense fixture uses."
+	},
+	"toast": {
+		"part:description": "A Description names nothing of its own: its content and aria-describedby are in toast.labels, its element in toast.conformance.",
+		"part:text": "Not a part: the renderer of a toast's own title, description and action content, which Toast.Title, Toast.Description and Toast.Action use (toast.labels, toast-action).",
+		"part:title": "A Title names nothing of its own: its content and aria-labelledby are in toast.labels, its element in toast.conformance.",
+		"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the suspending-child fixture uses."
 	}
 }

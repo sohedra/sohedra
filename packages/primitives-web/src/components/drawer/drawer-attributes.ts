@@ -17,8 +17,6 @@ import {
 
 /** Marks Drawer.Content: a mouse press inside it doesn't start a swipe. */
 export const DRAWER_CONTENT_ATTRIBUTE = "data-drawer-content";
-/** Keeps a press or touch from swiping the drawer (`"x"` / `"y"` for touches along that axis). */
-export const SWIPE_IGNORE_ATTRIBUTE = "data-sohedra-swipe-ignore";
 
 /** The CSS variables Drawer.Popup sets. */
 export const DrawerPopupCssVariables = {

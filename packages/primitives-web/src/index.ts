@@ -29,6 +29,7 @@ export * from "./components/separator/index.js";
 export * from "./components/slider/index.js";
 export * from "./components/switch/index.js";
 export * from "./components/tabs/index.js";
+export * from "./components/toast/index.js";
 export * from "./components/toggle-group/index.js";
 export * from "./components/toggle/index.js";
 export * from "./components/toolbar/index.js";

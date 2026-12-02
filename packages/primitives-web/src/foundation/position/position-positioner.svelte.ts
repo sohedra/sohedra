@@ -6,12 +6,12 @@ import {
 	type ReferenceElement,
 } from "@floating-ui/dom";
 import { keepShallowEqual, watch } from "@sohedra/primitives-core/foundation/kernel";
-import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import {
 	getAlignment,
 	getSide,
 	logicalSide,
 	POSITIONER_DEFAULTS,
+	type PositionedPopupView,
 	type PositionerStore,
 	type MeasuredPosition,
 	requestedPlacement,
@@ -52,7 +52,7 @@ const measureWithStrategy: Platform = {
 export function usePositioner(
 	positioner: PositionerStore<WebTypes>,
 	options: () => PositionerOptions,
-	fixed: { readonly popup: PopupView<WebTypes> },
+	fixed: { readonly popup: PositionedPopupView<WebTypes> },
 ): Positioner {
 	const popup = fixed.popup;
 	// Compared by value, one derived per option: what reads them (the recompute watch, the
