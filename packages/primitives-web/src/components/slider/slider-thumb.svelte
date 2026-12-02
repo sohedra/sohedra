@@ -153,12 +153,12 @@
 	const attachThumb: Attachment<HTMLElement> = (node) => {
 		element = node;
 		// An inset thumb measures once the control is attached (a sibling attaches after it), and
-		// again when its value moves.
+		// again when its value moves or it becomes the first or the last thumb (a range lost one).
 		$effect(() => {
 			if (!slider.inset) {
 				return;
 			}
-			void percent;
+			void [percent, index, last];
 			untrack(measure);
 			return webScheduler.microtask(measure);
 		});
