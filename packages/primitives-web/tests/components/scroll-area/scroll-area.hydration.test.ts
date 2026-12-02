@@ -26,12 +26,14 @@ describe("ScrollArea hydration", () => {
 		hydrateOnPage(container, ScrollAreaPage, {});
 		const screen = page.elementLocator(container);
 
-		await expect.element(container.querySelector("[tabindex]")!).toHaveAttribute("tabindex", "0");
 		await expect
-			.element(container.querySelector('[data-orientation="vertical"]')!)
+			.element(container.querySelector<HTMLElement>("[tabindex]")!)
+			.toHaveAttribute("tabindex", "0");
+		await expect
+			.element(container.querySelector<HTMLElement>('[data-orientation="vertical"]')!)
 			.toBeInTheDocument();
 		await expect
-			.element(container.querySelector('[data-orientation="horizontal"]')!)
+			.element(container.querySelector<HTMLElement>('[data-orientation="horizontal"]')!)
 			.toBeInTheDocument();
 		await expect.element(screen.getByText("A long list of release notes.")).toBeInTheDocument();
 	});

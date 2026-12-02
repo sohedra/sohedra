@@ -1,8 +1,6 @@
 <!--
-  A scroll area with an optional viewport (`viewportProps`; without it no viewport is mounted),
-  its content (a `<div style={contentStyle}>`, or `snapItems` 200px wide snap points in a flex
-  row), the `scrollbars` (each with a thumb when it has `thumb` props) and an optional corner.
-  The demo cannot do the first: it always mounts a viewport. `rtl` puts it in a DirectionProvider.
+  A scroll area whose viewport mounts only with `viewportProps` (the demo always mounts one), with
+  `snapItems` 200px wide snap points, `scrollbars` (a thumb with `thumb` props) and a corner.
 -->
 <script lang="ts">
 	import { DirectionProvider } from "#lib/components/direction-provider/index.js";

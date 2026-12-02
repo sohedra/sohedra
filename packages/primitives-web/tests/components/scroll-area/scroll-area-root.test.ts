@@ -1,7 +1,6 @@
-// ScrollArea.Root: the scrolling state it shows, how it sizes the thumbs and the corner from
-// the viewport's layout, and the overflow attributes at rest and while scrolled. The scrolling
-// state runs on fake time, where the DOM is read with plain `expect` after `settle()`: a retrying
-// `expect.element` would advance the fake clock.
+// ScrollArea.Root: its scrolling state (on fake time: the DOM read with plain `expect` after
+// `settle()`, since a retrying `expect.element` advances the clock), the thumb and corner sizes
+// from the viewport's layout, and the overflow attributes at rest and while scrolled.
 import { SCROLL_TIMEOUT } from "@sohedra/primitives-core/scroll-area";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";

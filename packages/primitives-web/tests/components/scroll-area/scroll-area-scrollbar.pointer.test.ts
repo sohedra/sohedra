@@ -304,11 +304,9 @@ describe("ScrollArea.Scrollbar", () => {
 		});
 	});
 
-	// A short or heavily padded track drives `maxThumbOffset` to zero or negative once the thumb
-	// hits its minimum size. Dragging the thumb then divides by a non-positive offset, teleporting
-	// the scroll position to an extreme instead of moving proportionally. A 16px track ties the
-	// floored thumb to the track length (offset 0); a 10px track is shorter than the floored
-	// thumb (negative offset).
+	// A 16px track ties the floored thumb to the track (offset 0); a 10px one is shorter than it
+	// (negative offset). Dividing a drag by such an offset would teleport the scroll position to an
+	// extreme instead of moving it in proportion.
 	describe("non-positive thumb offset", () => {
 		async function renderShortTrack(trackHeight: number) {
 			const screen = await render(ScrollAreaScrollbars, {

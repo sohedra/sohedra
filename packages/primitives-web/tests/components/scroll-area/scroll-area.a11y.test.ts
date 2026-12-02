@@ -27,14 +27,14 @@ describe("ScrollArea accessibility tree", () => {
 	it("keeps a viewport with nothing to scroll out of the tab order", async () => {
 		const screen = await render(ScrollAreaPage, { overflow: false });
 		await expect.element(screen.getByText("A long list of release notes.")).toBeInTheDocument();
-		const viewport = screen.locator.element().querySelector("[tabindex]")!;
+		const viewport = screen.locator.element().querySelector<HTMLElement>("[tabindex]")!;
 		await expect.element(viewport).toHaveAttribute("tabindex", "-1");
 	});
 
 	it("makes the viewport a tab stop once its content overflows", async () => {
 		const screen = await render(ScrollAreaPage);
 		await expect.element(screen.getByText("A long list of release notes.")).toBeInTheDocument();
-		const viewport = screen.locator.element().querySelector("[tabindex]")!;
+		const viewport = screen.locator.element().querySelector<HTMLElement>("[tabindex]")!;
 		await expect.element(viewport).toHaveAttribute("tabindex", "0");
 	});
 });

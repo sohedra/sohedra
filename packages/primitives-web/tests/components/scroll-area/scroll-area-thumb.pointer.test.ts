@@ -171,10 +171,8 @@ describe("ScrollArea.Thumb", () => {
 		const continuedScroll = viewport.scrollTop;
 		expect(thumb).toHaveAttribute("data-scrolling");
 
-		// The release never arrived (e.g. pointer capture was lost mid-drag), so
-		// the first buttonless move must end the drag rather than scroll. It must
-		// clear the scrolling state immediately like a real release, not leave it
-		// lingering until the scroll timeout fires.
+		// The release never arrived (capture lost mid-drag): the first buttonless move ends the drag
+		// rather than scroll, and clears the scrolling state at once, as a real release does.
 		dispatch(thumb, "pointermove", { clientY: 100, pointerId: 1, buttons: 0 });
 		expect(viewport.scrollTop).toBe(continuedScroll);
 		expect(viewport.style.scrollSnapType).toBe("y mandatory");

@@ -1,10 +1,6 @@
 <!--
-  The canonical ScrollArea: a Root with a Viewport, the viewport's children (`contentStyle`: a
-  sized `<div>`; `contentProps`: a Content around it), the `scrollbars` (each with a Thumb unless
-  `thumb: false`) and an optional Corner. `display` wraps the tree in a `<div>` with that display;
-  `direction` puts it in a DirectionProvider. `viewportMounted` and `contentMounted` mount and
-  unmount those parts. `onProbeCommit` renders a probe that calls it whenever what it reads from
-  the root's store changes.
+  The canonical ScrollArea: a Root with a Viewport, its children, the `scrollbars` (each with a
+  Thumb unless `thumb: false`) and an optional Corner. Each prop's comment says what it adds.
 -->
 <script lang="ts" module>
 	export interface ScrollbarSpec {
@@ -38,15 +34,21 @@
 		rootProps?: Record<string, unknown>;
 		viewportProps?: Record<string | symbol, unknown>;
 		viewportStyle?: string;
+		/** Mounts and unmounts the Viewport. */
 		viewportMounted?: boolean;
 		/** The style of the `<div>` in the viewport (or in the Content); none without it. */
 		contentStyle?: string;
+		/** Wraps the viewport's `<div>` in a Content with these props. */
 		contentProps?: Record<string | symbol, unknown>;
+		/** Mounts and unmounts the Content. */
 		contentMounted?: boolean;
 		scrollbars?: ScrollbarSpec[];
 		cornerProps?: Record<string, unknown>;
+		/** Wraps the tree in a `<div>` with this display. */
 		display?: string;
+		/** Puts the tree in a DirectionProvider. */
 		direction?: "ltr" | "rtl";
+		/** Renders a probe that calls it whenever what it reads from the root's store changes. */
 		onProbeCommit?: () => void;
 	} = $props();
 </script>
