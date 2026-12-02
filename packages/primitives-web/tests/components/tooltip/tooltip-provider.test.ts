@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
+import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
 import { fakeHover, fakeLeave } from "../../kit/kit-hover.js";
 import { rest, useFakeTime } from "../../kit/kit-time.js";
@@ -178,7 +179,10 @@ describe("Tooltip.Provider", () => {
 			await rest(1000);
 			expect(popup("one").element()).toBeInTheDocument();
 
-			await userEvent.click(page.getByRole("button", { name: "Remove two" }));
+			// Dispatched: a real click takes fake time as long as it runs, past the group's timeout
+			// when loaded.
+			dispatch(page.getByRole("button", { name: "Remove two" }), "click");
+			await settle();
 			expect(page.getByTestId("trigger-two").query()).not.toBeInTheDocument();
 
 			// Fake time: the group opens the next tooltip within a millisecond.
@@ -199,7 +203,10 @@ describe("Tooltip.Provider", () => {
 			await rest(100);
 			expect(popup("one").query()).not.toBeInTheDocument();
 
-			await userEvent.click(page.getByRole("button", { name: "Remove one" }));
+			// Dispatched: a real click takes fake time as long as it runs, past the group's timeout
+			// when loaded.
+			dispatch(page.getByRole("button", { name: "Remove one" }), "click");
+			await settle();
 			expect(page.getByTestId("trigger-one").query()).not.toBeInTheDocument();
 
 			fakeHover(trigger("two"));
