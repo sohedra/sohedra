@@ -2,14 +2,12 @@
 // written as a literal, and throws where one made with `RegExp` runs. The build finds them in each
 // module as the loaders left it (after SWC, which keeps them or turns a `v` literal into a call).
 
-import path from "node:path";
-
 import { describe, expect, it } from "@rstest/core";
 
 import { refusedRegExps } from "../../../../src/build/plugin/engine-regexps.ts";
 import { scriptParser } from "../../../../src/svelte/build/index.ts";
 
-const parse = scriptParser(path.resolve(import.meta.dirname, "../../../.."));
+const parse = scriptParser();
 
 /** What is refused in `code`, as `[text, syntax]` pairs. */
 const found = (code: string) =>

@@ -183,12 +183,21 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		test: SOURCE,
 	},
 	{
-		id: "svelte-own-dependencies",
+		id: "script-parser-ranges",
 		program: "build",
 		file: "package.json",
 		anchor: '"@sveltejs/acorn-typescript"',
 		reliesOn:
-			"Svelte depends on `acorn`, `@sveltejs/acorn-typescript` and `esm-env`, and the binding reads them from Svelte's own copy, so no app installs them",
+			"Svelte reads scripts with `acorn` and `@sveltejs/acorn-typescript`, at the ranges the binding depends on, so the build parses a plain module as Svelte parses a component's script",
+		test: SOURCE,
+	},
+	{
+		id: "esm-env-from-svelte",
+		program: "build",
+		file: "package.json",
+		anchor: '"esm-env"',
+		reliesOn:
+			"Svelte depends on `esm-env`, and the build points every bare `esm-env` import at Svelte's own copy, so the app and Svelte read one module and no app installs it",
 		test: SOURCE,
 	},
 	// Names the first frame and the pages rely on

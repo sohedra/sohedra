@@ -45,9 +45,9 @@ interface CompiledModule {
  *
  * @workaround rune-module-imports-kept-for-first-frame kind=svelte-internal delete-when="Svelte's server compiler keeps the body of an $effect in a module, or the build follows imports another way"
  */
-function keptImports(source: string, root: string): string {
-	// Boundary: the parser gives an ESTree program, read by shape. The source has no types left.
-	const program = scriptParser(root)(source, false) as AnyNode;
+function keptImports(source: string): string {
+	// Boundary: acorn's `Program` has no index signature; the walk reads its nodes by shape.
+	const program = scriptParser()(source, false) as unknown as AnyNode;
 	const names = importedValueReads([program], [program]);
 	return names.length === 0
 		? ""
@@ -75,10 +75,7 @@ export function compileRuneModule(source: string, options: ModuleOptions): Compi
 	// Boundary: Svelte's map is a source map, typed loosely.
 	const map = result.js.map as SourceMap;
 	return {
-		code:
-			thread === "main-thread"
-				? result.js.code + keptImports(source, options.root)
-				: result.js.code,
+		code: thread === "main-thread" ? result.js.code + keptImports(source) : result.js.code,
 		map: options.sourceMap ? compose(map, options.inputMap) : undefined,
 		// The background's compile reports them; the main thread's copy has the same.
 		warnings: thread === "main-thread" ? [] : compileWarnings(result.warnings, text),

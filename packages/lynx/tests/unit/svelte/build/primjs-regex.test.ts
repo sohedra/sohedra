@@ -19,7 +19,7 @@ import {
 
 const require = createRequire(import.meta.url);
 const svelteRoot = path.dirname(require.resolve("svelte/package.json"));
-const parse = scriptParser(path.resolve(import.meta.dirname, "../../../.."));
+const parse = scriptParser();
 
 const utilsFile = path.join(svelteRoot, "src/utils.js");
 const serverFile = path.join(svelteRoot, "src/internal/server/index.js");

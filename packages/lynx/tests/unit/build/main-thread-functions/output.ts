@@ -5,7 +5,6 @@
 import { stripTypeScriptTypes } from "node:module";
 
 import { scriptParser } from "../../../../src/svelte/build/index.ts";
-import { APP_ROOT } from "../app.ts";
 
 // ESTree nodes, walked by shape.
 // oxlint-disable-next-line typescript/no-explicit-any -- AST nodes are read by whichever fields each type has
@@ -113,7 +112,7 @@ export function readOutput(code: string): Output {
 			else if (child && typeof child === "object") visit(child);
 		}
 	};
-	visit(scriptParser(APP_ROOT)(javascript, false));
+	visit(scriptParser()(javascript, false));
 	return output;
 }
 

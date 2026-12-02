@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import type { Rspack } from "@rsbuild/core";
+import type { Program } from "acorn";
 
 import type { ScriptParser } from "../../svelte/build/index.ts";
 import { scriptParser } from "../../svelte/build/index.ts";
@@ -89,7 +90,7 @@ function stringOf(node: Node | undefined): string | undefined {
 /** The regular expressions the engine refuses in `code`: none where it does not parse. */
 export function refusedRegExps(code: string, parse: ScriptParser): RefusedRegExp[] {
 	if (!MAYBE.test(code)) return [];
-	let program: unknown;
+	let program: Program;
 	try {
 		program = parse(code, false);
 	} catch {
@@ -103,7 +104,7 @@ export function refusedRegExps(code: string, parse: ScriptParser): RefusedRegExp
 			return;
 		}
 		if (typeof value !== "object" || value === null) return;
-		// Boundary: the parser's tree is ESTree, untyped here.
+		// Boundary: the walk reaches each node through `Object.entries`, which types none.
 		const node = value as Node;
 		let syntax: RegExpSyntax | undefined;
 		const call =
@@ -162,7 +163,7 @@ export class EngineRegExpsPlugin {
 
 	apply(compiler: Rspack.Compiler): void {
 		const name = `${PACKAGE_NAME}:engine-regexps`;
-		const parse = scriptParser(compiler.context);
+		const parse = scriptParser();
 		compiler.hooks.thisCompilation.tap(name, (compilation) => {
 			compilation.hooks.finishModules.tap(name, (modules) => {
 				const reported = new Set<string>();
