@@ -2,7 +2,7 @@
 // unmounts, and neither on an image that must not animate. Animations are on in these cases.
 import { flushSync } from "svelte";
 import { createAttachmentKey } from "svelte/attachments";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
@@ -141,11 +141,23 @@ describe("Avatar.Image", () => {
 			});
 
 			// The element never unmounts, so an exit animation would run and then reverse itself.
-			// `data-loading` carries the state instead.
+			// `data-loading` carries the state instead. Recorded, as a fast 404 settles before the
+			// rerender returns.
+			const image = screen.getByTestId("image").element();
+			const seen = new Set<string>();
+			const record = () => {
+				for (const state of ["data-loading", "data-ending-style"]) {
+					if (image.hasAttribute(state)) seen.add(state);
+				}
+			};
+			const observer = new MutationObserver(record);
+			observer.observe(image, { attributes: true });
+			onTestFinished(() => observer.disconnect());
 			await screen.rerender({ imageProps: { ...imageProps, src: "/missing-avatar.png" } });
+			record();
 
-			expect(screen.getByTestId("image").element()).not.toHaveAttribute("data-ending-style");
-			expect(screen.getByTestId("image").element()).toHaveAttribute("data-loading");
+			expect(seen.has("data-ending-style")).toBe(false);
+			expect(seen.has("data-loading")).toBe(true);
 		});
 	});
 });
