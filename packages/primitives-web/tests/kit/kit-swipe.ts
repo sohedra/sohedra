@@ -170,3 +170,36 @@ export function createTouchEvent(
 	}
 	return event;
 }
+
+/**
+ * A mouse swipe from `(startX, startY)` to `(endX, endY)`: a press, a first move one pixel along
+ * the way, the move to the end, then a release (or cancel) on `releaseTarget`.
+ */
+export function simulateSwipe(
+	element: Element,
+	startX: number,
+	startY: number,
+	endX: number,
+	endY: number,
+	releaseTarget: Element | Document = element,
+	releaseType: "pointerup" | "pointercancel" = "pointerup",
+) {
+	firePointer(element, "pointerdown", { clientX: startX, clientY: startY, button: 0 });
+	firePointer(element, "pointermove", {
+		clientX: startX + Math.sign(endX - startX),
+		clientY: startY + Math.sign(endY - startY),
+	});
+	firePointer(element, "pointermove", { clientX: endX, clientY: endY });
+	firePointer(releaseTarget as Element, releaseType, { clientX: endX, clientY: endY });
+}
+
+/** Gives `element` no-op `setPointerCapture` (and, by default, `releasePointerCapture`). */
+export function stubPointerCapture(element: Element, release = true) {
+	Object.defineProperty(element, "setPointerCapture", { configurable: true, value: () => {} });
+	if (release) {
+		Object.defineProperty(element, "releasePointerCapture", {
+			configurable: true,
+			value: () => {},
+		});
+	}
+}

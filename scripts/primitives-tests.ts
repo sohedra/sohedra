@@ -35,6 +35,8 @@ export const TOPICS = [
 	"lifecycle",
 	"bindings",
 	"reactivity",
+	"manager",
+	"labels",
 ] as const;
 const QUALIFIERS = ["async", "production", "svelte"];
 const PLATFORM_KINDS: Record<string, string[]> = {
