@@ -8,6 +8,7 @@ import { userEvent } from "vitest/browser";
 import { dispatch } from "../../kit/kit-events.js";
 import { changeValue } from "../../kit/kit-form.js";
 import { settle } from "../../kit/kit-frames.js";
+import { tabTo } from "../../kit/kit-keyboard.js";
 import SliderFieldset from "./fixtures/slider-fieldset.svelte";
 import SliderInField, { type ThumbSpec } from "./fixtures/slider-in-field.svelte";
 
@@ -299,7 +300,7 @@ describe("Slider.Root", () => {
 					root: { defaultValue: 0 },
 				});
 
-				await userEvent.keyboard("[Tab]");
+				tabTo(screen.getByRole("slider").element());
 				await expect.element(screen.getByRole("slider")).toHaveFocus();
 
 				await userEvent.keyboard(`[${ARROW_RIGHT}]`);
@@ -318,7 +319,7 @@ describe("Slider.Root", () => {
 					thumbs: [{ props: { index: 0 } }, { props: { index: 1 } }],
 				});
 
-				await userEvent.keyboard("[Tab]");
+				tabTo(screen.getByRole("slider").elements()[0]!);
 				await expect.element(screen.getByRole("slider").elements()[0]).toHaveFocus();
 
 				await userEvent.keyboard(`[${ARROW_RIGHT}]`);

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
+import { tabTo } from "../../kit/kit-keyboard.js";
 import SliderIndicatorAxes from "./fixtures/slider-indicator-axes.svelte";
 
 const axisCases = ["horizontal-ltr", "horizontal-rtl", "vertical-ltr"].flatMap((axis) =>
@@ -51,7 +52,7 @@ describe("Slider.Indicator", () => {
 			} else if (direction === "rtl") {
 				incrementKey = "ArrowLeft";
 			}
-			await userEvent.keyboard("[Tab]");
+			tabTo(input);
 			await userEvent.keyboard(`[${incrementKey}][PageUp][PageDown][End]`);
 			await expect.element(input).toHaveAttribute("aria-valuenow", range ? "70" : "100");
 			await userEvent.keyboard("[Home]");

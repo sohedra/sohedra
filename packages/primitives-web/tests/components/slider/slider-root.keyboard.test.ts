@@ -4,8 +4,9 @@
 
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
+import { tabTo } from "../../kit/kit-keyboard.js";
 import SliderDemo from "./fixtures/slider-demo.svelte";
 
 const ARROW_RIGHT = "ArrowRight";
@@ -64,7 +65,7 @@ describe("Slider.Root", () => {
 
 					const input = screen.getByRole("slider").element();
 
-					await userEvent.keyboard("[Tab]");
+					tabTo(input);
 					await expect.element(input).toHaveFocus();
 
 					return { input, handleValueChange };
@@ -182,7 +183,7 @@ describe("Slider.Root", () => {
 
 						const [input1, input2] = screen.getByRole("slider").elements();
 
-						await userEvent.keyboard("[Tab]");
+						tabTo(input1!);
 						await expect.element(input1).toHaveFocus();
 
 						await userEvent.keyboard(`[${END}]`);
@@ -191,7 +192,7 @@ describe("Slider.Root", () => {
 						await userEvent.keyboard(`[${END}]`);
 						expect(handleValueChange.mock.calls.length).toBe(1);
 
-						await userEvent.keyboard("[Tab]");
+						tabTo(input2!);
 						await expect.element(input2).toHaveFocus();
 
 						await userEvent.keyboard(`[${END}]`);
@@ -225,8 +226,8 @@ describe("Slider.Root", () => {
 
 						const [input1, input2] = screen.getByRole("slider").elements();
 
-						await userEvent.keyboard("[Tab]");
-						await userEvent.keyboard("[Tab]");
+						tabTo(input1!);
+						tabTo(input2!);
 						await expect.element(input2).toHaveFocus();
 
 						await userEvent.keyboard(`[${HOME}]`);
@@ -235,7 +236,7 @@ describe("Slider.Root", () => {
 						await userEvent.keyboard(`[${HOME}]`);
 						expect(handleValueChange.mock.calls.length).toBe(1);
 
-						await userEvent.keyboard("{Shift>}{Tab}");
+						tabTo(input1!);
 						await expect.element(input1).toHaveFocus();
 
 						await userEvent.keyboard(`[${HOME}]`);
@@ -320,7 +321,7 @@ describe("Slider.Root", () => {
 			const input = screen.getByRole("slider").element();
 
 			await expect.element(input).toHaveAttribute("aria-valuenow", "5.4698");
-			await userEvent.keyboard("[Tab]");
+			tabTo(input);
 			await expect.element(input).toHaveFocus();
 			await userEvent.keyboard(`[${ARROW_RIGHT}]`);
 			await expect.element(input).toHaveAttribute("aria-valuenow", "6");
@@ -340,7 +341,7 @@ describe("Slider.Root", () => {
 				minStepsBetweenValues: 2,
 			});
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(page.getByRole("slider").elements()[0]!);
 
 			await userEvent.keyboard("[ArrowUp]");
 			expect(handleValueChange.mock.calls.length).toBe(1);
@@ -348,7 +349,7 @@ describe("Slider.Root", () => {
 			await userEvent.keyboard("[ArrowUp]");
 			expect(handleValueChange.mock.calls.length).toBe(1);
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(page.getByRole("slider").elements()[1]!);
 
 			await userEvent.keyboard("[ArrowUp]");
 			expect(handleValueChange.mock.calls.length).toBe(2);

@@ -10,6 +10,7 @@ import { userAgent } from "#lib/foundation/kernel/kernel-user-agent.js";
 import { dispatch } from "../../kit/kit-events.js";
 import { changeValue } from "../../kit/kit-form.js";
 import { settle } from "../../kit/kit-frames.js";
+import { tabTo } from "../../kit/kit-keyboard.js";
 import SliderDemo from "./fixtures/slider-demo.svelte";
 
 // Desktop WebKit's `Touch` constructor throws, and its synthetic pointer events don't reach the
@@ -481,7 +482,7 @@ describe("Slider.Root", () => {
 
 			const slider = screen.getByRole("slider").element();
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(slider);
 
 			await userEvent.keyboard("[ArrowRight]");
 			await expect.element(slider).toHaveAttribute("aria-valuenow", "200");
@@ -553,7 +554,7 @@ describe("Slider.Root", () => {
 			const screen = await render(SliderDemo, { defaultValue: 1, step: 1, min: 0 });
 			const slider = screen.getByRole("slider").element();
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(slider);
 
 			await userEvent.keyboard("[ArrowLeft]");
 			await expect.element(slider).toHaveAttribute("aria-valuenow", "0");

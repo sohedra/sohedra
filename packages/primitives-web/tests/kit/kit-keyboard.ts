@@ -1,6 +1,7 @@
-// A held key, as a user holds it: one keydown, then the OS's auto-repeats (`repeat` true) at
-// whatever has focus by then, then the keyup. Playwright's keyboard holds the key between steps.
-// And focus as a keyboard moves it: Tab away from the focused element, and a visible focus.
+// A held key, as a user holds it: one keydown, then the OS's auto-repeats (`repeat` true), then the
+// keyup; Playwright's keyboard holds it between steps. And focus as a keyboard moves it: Tab away,
+// a visible focus, and Tab to a control WebKit's Tab skips.
+import { flushSync } from "svelte";
 import { onTestFinished } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 
@@ -60,4 +61,18 @@ export async function tabAway(): Promise<void> {
  */
 export function focusVisibly(element: Element): void {
 	(element as HTMLElement).focus({ focusVisible: true });
+}
+
+/**
+ * Moves focus to `element` as Tab does, or off the focused element with `null`, for a control
+ * WebKit's Tab skips (range inputs, buttons, links): a visible script focus stands for the key in
+ * every engine.
+ */
+export function tabTo(element: Element | null): void {
+	if (element) {
+		focusVisibly(element);
+	} else {
+		(document.activeElement as HTMLElement | null)?.blur();
+	}
+	flushSync();
 }

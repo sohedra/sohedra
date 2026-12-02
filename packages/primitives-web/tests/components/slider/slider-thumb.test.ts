@@ -8,6 +8,7 @@ import { userEvent } from "vitest/browser";
 import { dispatch } from "../../kit/kit-events.js";
 import { changeValue } from "../../kit/kit-form.js";
 import { settle } from "../../kit/kit-frames.js";
+import { tabTo } from "../../kit/kit-keyboard.js";
 import SliderDemo from "./fixtures/slider-demo.svelte";
 import SliderInputRef from "./fixtures/slider-input-ref.svelte";
 import SliderThumbRender from "./fixtures/slider-thumb-render.svelte";
@@ -345,15 +346,15 @@ describe("Slider.Thumb", () => {
 				screen.getByTestId("thumb-1").element(),
 			];
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(screen.getByRole("slider").elements()[0]!);
 			await expect.element(screen.getByRole("slider").elements()[0]).toHaveFocus();
 			expect(thumb0.style.zIndex).toBe("2");
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(screen.getByRole("slider").elements()[1]!);
 			await expect.element(screen.getByRole("slider").elements()[1]).toHaveFocus();
 			expect(thumb1.style.zIndex).toBe("2");
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(null);
 			await expect.element(document.body).toHaveFocus();
 			expect(thumb1.style.zIndex).toBe("1");
 			expect(thumb0.style.zIndex).toBe("");

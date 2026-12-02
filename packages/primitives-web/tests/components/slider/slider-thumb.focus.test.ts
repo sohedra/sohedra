@@ -1,11 +1,13 @@
 // A thumb's focus and blur: the events a user's handlers get, the field's focused state and
 // validation as focus moves between thumbs or leaves, and focus-visible restored without events.
+// WebKit's Tab skips range inputs and buttons: the kit's tabTo, a visible script focus, stands for it.
 
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
+import { tabTo } from "../../kit/kit-keyboard.js";
 import SliderDemo from "./fixtures/slider-demo.svelte";
 
 /** A 100px wide horizontal control at the page's origin, for a mocked `getBoundingClientRect`. */
@@ -27,7 +29,7 @@ describe("Slider.Thumb", () => {
 			expect(input.tagName).toBe("INPUT");
 			await expect.element(input).toHaveAttribute("type", "range");
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(input);
 			// We assert above that the tabbable elements of the slider are
 			// input[type="range"] because TalkBack doesn't simulate keyboard events for increments
 			// or decrements (proof: https://issues.chromium.org/issues/40816094). Instead, it triggers change events on those native slider inputs.
@@ -35,7 +37,7 @@ describe("Slider.Thumb", () => {
 			expect(focusAndBlurSpy.mock.calls.length).toBe(1);
 			expect(focusAndBlurSpy.mock.results[0]?.value).toBe(input);
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(null);
 			await expect.element(document.body).toHaveFocus();
 			expect(focusAndBlurSpy.mock.calls.length).toBe(2);
 			expect(focusAndBlurSpy.mock.results.at(-1)?.value).toBe(input);
@@ -59,19 +61,19 @@ describe("Slider.Thumb", () => {
 			expect(slider2).toHaveProperty("tagName", "INPUT");
 			await expect.element(slider2).toHaveAttribute("type", "range");
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(slider1!);
 			await expect.element(slider1).toHaveFocus();
 			expect(focusSpy.mock.calls.length).toBe(1);
 			expect(focusSpy.mock.results.at(-1)?.value).toBe(slider1);
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(slider2!);
 			expect(blurSpy.mock.calls.length).toBe(1);
 			expect(blurSpy.mock.results.at(-1)?.value).toBe(slider1);
 			await expect.element(slider2).toHaveFocus();
 			expect(focusSpy.mock.calls.length).toBe(2);
 			expect(focusSpy.mock.results.at(-1)?.value).toBe(slider2);
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(null);
 			expect(blurSpy.mock.calls.length).toBe(2);
 			expect(blurSpy.mock.results.at(-1)?.value).toBe(slider2);
 			await expect.element(document.body).toHaveFocus();
@@ -126,11 +128,11 @@ describe("Slider.Thumb", () => {
 				],
 			});
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(page.getByRole("slider").element());
 			expect(focusSpy).toHaveBeenCalledTimes(1);
 			expect(focusSpy.mock.calls[0]![0]).toHaveProperty("tagName", "INPUT");
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(null);
 			expect(blurSpy).toHaveBeenCalledTimes(1);
 			expect(blurSpy.mock.calls[0]![0]).toHaveProperty("tagName", "INPUT");
 		});
@@ -146,16 +148,16 @@ describe("Slider.Thumb", () => {
 
 			const [thumb0, thumb1] = screen.getByRole("slider").elements();
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(thumb0!);
 			await expect.element(thumb0).toHaveFocus();
 
 			validateSpy.mockClear();
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(thumb1!);
 			await expect.element(thumb1).toHaveFocus();
 			expect(validateSpy).not.toHaveBeenCalled();
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(null);
 			await expect.element(thumb1).not.toHaveFocus();
 			await vi.waitFor(() => {
 				expect(validateSpy).toHaveBeenCalledTimes(1);
@@ -175,15 +177,15 @@ describe("Slider.Thumb", () => {
 
 			const [thumb0, thumb1] = screen.getByRole("slider").elements();
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(thumb0!);
 			await expect.element(thumb0).toHaveFocus();
 			validateSpy.mockClear();
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(thumb1!);
 			await expect.element(thumb1).toHaveFocus();
 			expect(validateSpy).not.toHaveBeenCalled();
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(screen.getByRole("button", { name: "Help" }).element());
 			await expect.element(screen.getByRole("button", { name: "Help" })).toHaveFocus();
 			await vi.waitFor(() => {
 				expect(validateSpy).toHaveBeenCalledTimes(1);
@@ -191,7 +193,7 @@ describe("Slider.Thumb", () => {
 			await expect.element(screen.getByTestId("field")).toHaveAttribute("data-touched");
 			await expect.element(screen.getByTestId("field")).not.toHaveAttribute("data-focused");
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(screen.getByRole("button", { name: "Outside" }).element());
 			await expect.element(screen.getByRole("button", { name: "Outside" })).toHaveFocus();
 			expect(validateSpy).toHaveBeenCalledTimes(1);
 		});

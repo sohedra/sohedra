@@ -6,6 +6,7 @@ import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
+import { tabTo } from "../../kit/kit-keyboard.js";
 import SliderInField from "./fixtures/slider-in-field.svelte";
 import SliderInForm from "./fixtures/slider-in-form.svelte";
 
@@ -46,7 +47,7 @@ describe("Slider.Root", () => {
 			await expect.element(slider).toHaveAttribute("aria-invalid", "true");
 			await expect.element(screen.getByTestId("error")).toHaveTextContent("test");
 
-			await userEvent.keyboard("[Tab]");
+			tabTo(slider);
 			await expect.element(slider).toHaveFocus();
 
 			await userEvent.keyboard(`{Shift>}{ArrowRight}`);
