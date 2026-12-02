@@ -137,6 +137,62 @@ describe("ScrollAreaStore", () => {
 		expect(store.drag).toBeNull();
 	});
 
+	it("reads the parts' states, the scrollbars' rendering and the viewport's tab stop from a measurement", () => {
+		const { store } = setup();
+		expect(store.measuredOnce).toBe(false);
+		expect(store.viewportFocusable).toBe(false);
+		expect(store.scrollbarRendered("vertical", false)).toBe(false);
+		expect(store.scrollbarRendered("vertical", true)).toBe(true);
+
+		store.measured(null, false);
+		expect(store.measuredOnce).toBe(true);
+		expect(store.viewportFocusable).toBe(false);
+
+		const geometry = computeScrollGeometry(
+			{
+				scrollHeight: 400,
+				scrollWidth: 100,
+				clientHeight: 100,
+				clientWidth: 100,
+				scrollTop: 0,
+				scrollLeft: 0,
+				rtl: false,
+				scrollbarY: { crossSize: 10, trackSize: 100, padding: 0 },
+				scrollbarX: null,
+				thumbYMargin: 0,
+				thumbXMargin: null,
+			},
+			store.overflowEdgeThreshold,
+			store.cornerSize,
+		)!;
+		store.measured(geometry, true);
+		expect(store.viewportFocusable).toBe(true);
+		expect(store.scrollbarRendered("vertical", false)).toBe(true);
+		expect(store.scrollbarRendered("horizontal", false)).toBe(false);
+
+		store.hoveredOnMount();
+		store.scrolled({ x: 0, y: 10 });
+		expect(store.scrollbarState("vertical")).toMatchObject({
+			orientation: "vertical",
+			hovering: true,
+			scrolling: true,
+			hasOverflowY: true,
+			overflowYEnd: true,
+		});
+		expect(store.scrollbarState("horizontal").scrolling).toBe(false);
+		expect(store.thumbState("horizontal")).toEqual({ scrolling: false, orientation: "horizontal" });
+	});
+
+	it("keeps each part's element until that part unmounts", () => {
+		const { store } = setup();
+		const viewport = {};
+		store.setElement("viewport", viewport);
+		expect(store.element("viewport")).toBe(viewport);
+		expect(store.element("thumbY")).toBeNull();
+		store.setElement("viewport", null);
+		expect(store.element("viewport")).toBeNull();
+	});
+
 	it("follows the overflowEdgeThreshold prop", () => {
 		const { store, props } = setup();
 		props.overflowEdgeThreshold = 4;
