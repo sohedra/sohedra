@@ -124,12 +124,12 @@ most containers are this.
   labelable's reserved one. The owner builds its slot with
   `new ClaimedValue({ reserved, expected })` and connects it: `expected` says whether it names the
   part before one renders (one rendered inside the named element: `() => true`).
-- **Value control members:** Field.Control (and Input on it) now; OTPField as it moves in. The list
-  hidden input, NumberField and Slider keep their own wiring on the form job's pieces: the trigger
-  or the visible input is the field's focus target and holds the label link, while a hidden input
-  holds the native validity and the form reset. Each Slider.Thumb's range input is all of these for
-  its thumb, and holds the field's focused state with its own token, since the thumbs share one
-  value and one field link.
+- **Value control members:** Field.Control (and Input on it). The list hidden input, NumberField,
+  OTPField and Slider keep their own wiring on the form job's pieces: the trigger, the visible input
+  or OTPField's first slot is the field's focus target and holds the label link, while a hidden
+  input holds the native validity and the form reset (and OTPField's, autofill). Each Slider.Thumb's
+  range input is all of these for its thumb; Slider's thumbs and OTPField's slots each hold the
+  field's focused state with their own token, since they share one value and one field link.
 
 ## Not a family
 
