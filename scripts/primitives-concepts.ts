@@ -1,6 +1,7 @@
 // The checks of contributing/concepts.md: where a settled concept has one way to do its job and a
 // script can see the other ways. No `$derived` of a literal; no class in core that extends another,
-// outside the handle files; no `as unknown as` in the popup job or a popup kind's folder.
+// except a handle class in its handle file; no `as unknown as` in popup code (the jobs a popup
+// owns and the popup kinds' folders).
 //
 //   node scripts/primitives-concepts.ts
 
@@ -13,14 +14,18 @@ import { PRIMITIVES } from "./primitives-layout.ts";
 import { sourceFiles } from "./source-files.ts";
 
 const LITERAL = String.raw`(?:true|false|null|undefined|-?\d[\d_.]*|"[^"\n]*"|'[^'\n]*'|\x60[^\x60$]*\x60|\[\s*\]|\{\s*\})`;
+// The arrow's body: the literal, the literal in parentheses, or a block that returns it.
+const BODY = String.raw`(?:${LITERAL}|\(\s*${LITERAL}\s*\)|\{\s*return\s+${LITERAL}\s*;?\s*\})`;
 const DERIVED_LITERAL = new RegExp(
-	String.raw`\$derived(?:\(\s*|\.by\(\s*\(\)\s*=>\s*)${LITERAL}\s*,?\s*\)`,
+	String.raw`\$derived(?:<[^()]*?>)?(?:\(\s*${LITERAL}|\.by(?:<[^()]*?>)?\(\s*\(\)\s*(?::[^=]+?)?=>\s*${BODY})\s*,?\s*\)`,
 	"g",
 );
-const CLASS = /\bclass\s+([A-Z]\w*)\s*/g;
+const CLASS = /\bclass\b(?:\s+(?!extends\b)([A-Za-z_$][\w$]*))?\s*/g;
 const UNKNOWN_CAST = /\bas\s+unknown\s+as\b/g;
 const HANDLE_FILE = /-handle\.(?:svelte\.)?ts$/;
 const BEHAVIOR_FILE = "packages/primitives-core/src/foundation/popup/popup-behavior.ts";
+// The jobs whose code serves only popups; the `as unknown as` check covers them and the kinds.
+const POPUP_JOBS = new Set(["popup", "dismiss", "hover", "focus", "position", "portal"]);
 
 /** Findings the checks allow by reason, keyed `<file>#<rule>`, or "todo:" for one to fix. */
 const EXEMPTIONS: Record<string, string> = {};
@@ -29,6 +34,11 @@ const EXEMPTIONS: Record<string, string> = {};
 export function checkPrimitivesConcepts(root: string): string[] {
 	const findings: Finding[] = [];
 	const kinds = popupKindFolders(root);
+	if (kinds === undefined) {
+		return [
+			`${BEHAVIOR_FILE}: no rows found in POPUP_BEHAVIOR. Update the parser in scripts/primitives-concepts.ts.`,
+		];
+	}
 	for (const pkg of PRIMITIVES) {
 		const src = join(root, "packages", pkg, "src");
 		if (!existsSync(src)) continue;
@@ -41,17 +51,21 @@ export function checkPrimitivesConcepts(root: string): string[] {
 					message: `${file}:${lineOf(found.index)}: a \`$derived\` of a literal never changes. Make it a plain field or a constant (contributing/architecture.md § Stores).`,
 				});
 			}
-			if (pkg === "primitives-core" && !HANDLE_FILE.test(file)) {
+			if (pkg === "primitives-core") {
 				for (const found of code.matchAll(CLASS)) {
+					const name = found[1];
+					if (HANDLE_FILE.test(file) && name?.endsWith("Handle")) continue;
 					if (!extendsAnother(code, found.index + found[0].length)) continue;
 					findings.push({
 						key: `${file}#extends`,
-						message: `${file}:${lineOf(found.index)}: ${found[1]} extends another class. A store owns what it shares instead; only a handle extends the handle base (contributing/architecture.md § Stores).`,
+						message: `${file}:${lineOf(found.index)}: ${name ?? "A class expression"} extends another class. A store owns what it shares instead; only a handle extends the handle base (contributing/architecture.md § Stores).`,
 					});
 				}
 			}
-			const area = /\/src\/(?:components\/([a-z0-9-]+)|foundation\/(popup))\//.exec(file);
-			if (area !== null && (area[2] !== undefined || kinds.has(area[1]!))) {
+			const area = /\/src\/(components|foundation)\/([a-z0-9-]+)\//.exec(file);
+			const isPopup =
+				area?.[1] === "components" ? kinds.has(area[2]!) : POPUP_JOBS.has(area?.[2] ?? "");
+			if (isPopup) {
 				for (const found of code.matchAll(UNKNOWN_CAST)) {
 					findings.push({
 						key: `${file}#unknown-cast`,
@@ -85,15 +99,16 @@ function extendsAnother(code: string, at: number): boolean {
 
 /**
  * The component folders of the popup kinds: one per row of the behaviour table, and each folder
- * built on one of them (AlertDialog on Dialog).
+ * built on one of them (AlertDialog on Dialog). `undefined` when the table has no row this reads.
  */
-function popupKindFolders(root: string): Set<string> {
+function popupKindFolders(root: string): Set<string> | undefined {
 	const path = join(root, BEHAVIOR_FILE);
 	if (!existsSync(path)) return new Set();
 	const table = /POPUP_BEHAVIOR = \{([\s\S]*?)\n\} as const/.exec(readFileSync(path, "utf8"))?.[1];
 	const rows = [...(table ?? "").matchAll(/^\t(\w+): \{/gm)].map((found) =>
 		found[1]!.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
 	);
+	if (rows.length === 0) return undefined;
 	const kinds = new Set(rows);
 	for (const pkg of PRIMITIVES) {
 		const components = join(root, "packages", pkg, "src/components");
@@ -103,9 +118,10 @@ function popupKindFolders(root: string): Set<string> {
 				under: join(components, folder),
 				names: /\.(?:ts|svelte)$/,
 			});
-			const builtOn = files.some(({ path: file }) =>
-				rows.some((row) => readFileSync(file, "utf8").includes(`from "../${row}/`)),
-			);
+			const builtOn = files.some(({ path: file }) => {
+				const text = readFileSync(file, "utf8");
+				return rows.some((row) => text.includes(`from "../${row}/`));
+			});
 			if (builtOn) kinds.add(folder);
 		}
 	}
