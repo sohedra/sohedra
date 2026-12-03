@@ -383,6 +383,35 @@ describe("OTPField text events", () => {
 		destroy();
 	});
 
+	it("counts each accepted entry as a user change, and no autofill or refused entry", () => {
+		const onValueChange = vi.fn();
+		const { props, store, destroy } = setup({ defaultValue: "12", onValueChange });
+		const backspace = {
+			key: "Backspace",
+			ctrlKey: false,
+			metaKey: false,
+			altKey: false,
+			fullSelection: true,
+		};
+		store.textEntry.input(2, "3", event, typing);
+		store.textEntry.keyDown(2, backspace, event, typing);
+		expect(store.value).toBe("12");
+		expect(store.userChanges).toBe(2);
+
+		// The hidden input announced its autofill; a value the app sets is no user change.
+		store.textEntry.autofill("1234", event);
+		props.value = "12";
+		// Rejected characters change nothing.
+		store.textEntry.input(2, "a", event, typing);
+		expect(store.userChanges).toBe(2);
+
+		onValueChange.mockImplementation((_value, details) => details.cancel());
+		store.textEntry.input(2, "3", event, typing);
+		expect(store.value).toBe("12");
+		expect(store.userChanges).toBe(2);
+		destroy();
+	});
+
 	it("autofill ignores a prevented change", () => {
 		const { store, destroy } = setup();
 		store.textEntry.autofill("1234", event, { prevented: true });

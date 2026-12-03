@@ -20,8 +20,10 @@
 
 	import {
 		attachFieldInput,
+		attachUserChanges,
 		FieldRootContext,
 		fieldValidationProps,
+		isUserChangeEvent,
 		LabelableContext,
 		NULL_FIELD,
 		NULL_LABELABLE,
@@ -112,13 +114,17 @@
 
 	// 4. Own wiring
 	// The hidden number input holds the value for forms and native validation (step, range,
-	// required) and takes a value set from outside (autofill, a script); focusing it focuses the
-	// visible input.
+	// required), announces the user's steps, takes a value set from outside (autofill, a script),
+	// and passes its focus to the visible input.
 	const onfocus: FocusEventHandler<HTMLInputElement> = () => {
 		focusInputAtEnd(untrack(() => numberField.input) as HTMLElement | null);
 	};
 
+	// A value set from outside comes as `input` or `change`; a step the input announces is none.
 	const onValueSet: FormEventHandler<HTMLInputElement> = (event) => {
+		if (isUserChangeEvent(event)) {
+			return;
+		}
 		const input = event.currentTarget;
 		numberField.textEntry.autofill(input.valueAsNumber, event, {
 			prevented: event.defaultPrevented,
@@ -155,6 +161,7 @@
 			() => inputRef,
 		),
 		attachValue,
+		attachUserChanges(() => numberField.userChanges),
 		attachToField,
 	);
 

@@ -140,6 +140,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor.
 	#focused = $state(false);
 	#focusedIndex = $state(0);
+	#userChanges = $state(0);
 	// Nothing renders these: the completion to report once a change's value is applied, the hidden
 	// input a completion submits the form through, the slot that holds the focused state, the slot
 	// to focus once the value is the one a change made, and the root element.
@@ -265,6 +266,11 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		return this.#root;
 	}
 
+	/** How many of the user's entries were accepted: the platform's hidden input announces each. */
+	get userChanges(): number {
+		return this.#userChanges;
+	}
+
 	/** Whether the user may change the value (neither disabled nor read-only). */
 	get interactive(): boolean {
 		return untrack(() => !this.disabled && !this.readOnly);
@@ -305,10 +311,24 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 * Proposes `next`, normalized. `onValueChange` runs first and may cancel. A change that
 	 * completes the value by typing or pasting reports `onValueComplete` once the value is applied;
 	 * a complete paste that leaves the value as it was reports it at once. Returns the value the
-	 * change proposed, or `null` when nothing changed.
+	 * change proposed, or `null` when nothing changed. An accepted change counts as a user change.
 	 */
 	setValue = (next: string, details: OTPFieldRootChangeEventDetails<T>): string | null =>
-		untrack(() => {
+		this.#propose(next, details, true);
+
+	/**
+	 * The platform's hidden input was set to `next` from outside (autofill, a script): proposed as
+	 * {@link setValue} does, but the input already announced it, so it counts as no user change.
+	 */
+	inputValue = (next: string, details: OTPFieldRootChangeEventDetails<T>): string | null =>
+		this.#propose(next, details, false);
+
+	#propose(
+		next: string,
+		details: OTPFieldRootChangeEventDetails<T>,
+		byUser: boolean,
+	): string | null {
+		return untrack(() => {
 			const normalized = this.normalize(next);
 			const reason = details.reason;
 			const length = this.length;
@@ -328,9 +348,12 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 				return null;
 			}
 
-			this.#value.set(normalized, details, this.#props().onValueChange);
+			const written = this.#value.set(normalized, details, this.#props().onValueChange);
 			if (details.isCanceled) {
 				return null;
+			}
+			if (written && byUser) {
+				this.#userChanges += 1;
 			}
 			if (completeDetails) {
 				this.#pendingComplete = { value: normalized, details: completeDetails };
@@ -339,6 +362,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 			}
 			return normalized;
 		});
+	}
 
 	/** Reports text whose characters were rejected to `onValueInvalid`. */
 	reportInvalid = (

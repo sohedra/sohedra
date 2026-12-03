@@ -144,6 +144,9 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	// the last values, kept while a change leaves them equal, so readers re-run only on a real change.
 	#lastChangeReason: SliderRootChangeEventReason = REASONS.none;
 	#lastValues: number[] | null = null;
+	// How many of the user's changes were accepted, and the thumbs the latest one moved.
+	#userChanges = $state(0);
+	#movedThumbs: readonly number[] = [];
 
 	/** Whether the slider ignores user interaction: its Field's or its own prop. */
 	readonly disabled: boolean = $derived.by(
@@ -275,6 +278,19 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 		return this.#lastChangeReason;
 	}
 
+	/**
+	 * How many of the user's changes (a key, a press, a drag) were accepted: the input of each thumb
+	 * one moved announces it. A change made on the input itself is announced by the input.
+	 */
+	get userChanges(): number {
+		return this.#userChanges;
+	}
+
+	/** Whether the user's latest accepted change moved the thumb at `index`. */
+	isMovedByUserChange(index: number): boolean {
+		return this.#movedThumbs.includes(index);
+	}
+
 	/** Slider.Control's element. */
 	get controlElement(): T["element"] | null {
 		return this.#control;
@@ -358,9 +374,15 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 			next,
 			untrack(() => this.name),
 		);
+		const before = untrack(() => this.values);
 		const written = this.#value.set(next, details, props.onValueChange);
 		if (!details.isCanceled) {
 			this.#lastChangeReason = details.reason as SliderRootChangeEventReason;
+		}
+		if (written && details.reason !== REASONS.inputChange) {
+			const after = untrack(() => this.values);
+			this.#movedThumbs = after.flatMap((value, index) => (value === before[index] ? [] : [index]));
+			this.#userChanges += 1;
 		}
 		return written;
 	};

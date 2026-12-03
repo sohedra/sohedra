@@ -1,12 +1,15 @@
 // Slider in a form: the submitted values of a thumb and a range, an external form, external
-// errors cleared on change, and a native reset back to defaultValue.
+// errors cleared on change, a native reset back to defaultValue, and the `input` and `change`
+// events a thumb's range input fires for the user's changes and not otherwise.
 
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page, userEvent } from "vitest/browser";
+import { type Locator, page, userEvent } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
+import { changeValue, recordInputEvents } from "../../kit/kit-form.js";
 import { tabTo } from "../../kit/kit-keyboard.js";
+import { holdPointer } from "../../kit/kit-pointer.js";
 import SliderInField from "./fixtures/slider-in-field.svelte";
 import SliderInForm from "./fixtures/slider-in-form.svelte";
 
@@ -181,6 +184,108 @@ describe("Slider.Root", () => {
 		await expect.element(first).toHaveAttribute("aria-valuenow", "20");
 		expect(formData().getAll("volume")).toEqual(["20", "60"]);
 		expect(onValueChange).toHaveBeenCalledTimes(2);
+	});
+
+	describe("the range input's events", () => {
+		/** A 200px control, so a real press at `x` asks for `x / 2`. */
+		const sized = {
+			controlProps: { "data-testid": "control", style: "width: 200px; height: 20px" },
+		};
+
+		/** Drags with the real mouse on the control from `from` to `to` (px), then lets go. */
+		async function drag(control: Locator, from: number, to: number) {
+			await userEvent.hover(control, { position: { x: from, y: 10 } });
+			const press = await holdPointer();
+			await userEvent.hover(control, { position: { x: to, y: 10 } });
+			await press.release();
+		}
+
+		it("fires input then change, once, when a key moves the thumb", async () => {
+			const screen = await render(SliderInForm, { defaultValue: 50 });
+			const slider = screen.getByRole("slider");
+			const events = recordInputEvents(slider.element() as HTMLInputElement);
+
+			tabTo(slider.element());
+			await userEvent.keyboard("{ArrowRight}");
+
+			await expect.element(slider).toHaveAttribute("aria-valuenow", "51");
+			expect(events).toEqual(["input 51", "change 51"]);
+		});
+
+		it("fires input then change for the press and for each move of a drag", async () => {
+			const screen = await render(SliderInForm, { ...sized, defaultValue: 0 });
+			const slider = screen.getByRole("slider");
+			const events = recordInputEvents(slider.element() as HTMLInputElement);
+
+			await drag(screen.getByTestId("control"), 40, 100);
+
+			await expect.element(slider).toHaveAttribute("aria-valuenow", "50");
+			expect(events).toEqual(["input 20", "change 20", "input 50", "change 50"]);
+		});
+
+		it("fires on the input of each thumb a change moves, and on no other", async () => {
+			const screen = await render(SliderInForm, { thumbs: 2, defaultValue: [20, 80] });
+			const [first, second] = screen.getByRole("slider").elements() as HTMLInputElement[];
+			const firstEvents = recordInputEvents(first!);
+			const secondEvents = recordInputEvents(second!);
+
+			tabTo(first!);
+			await userEvent.keyboard("{ArrowRight}");
+
+			await expect.element(first!).toHaveAttribute("aria-valuenow", "21");
+			expect(firstEvents).toEqual(["input 21", "change 21"]);
+			expect(secondEvents).toEqual([]);
+		});
+
+		it("fires on a thumb's input when a drag pushes that thumb along", async () => {
+			const screen = await render(SliderInForm, { ...sized, thumbs: 2, defaultValue: [20, 25] });
+			const [first, second] = screen.getByRole("slider").elements() as HTMLInputElement[];
+			const firstEvents = recordInputEvents(first!);
+			const secondEvents = recordInputEvents(second!);
+
+			await drag(screen.getByTestId("control"), 40, 100);
+
+			await expect.element(second!).toHaveAttribute("aria-valuenow", "50");
+			expect(firstEvents).toEqual(["input 50", "change 50"]);
+			expect(secondEvents).toEqual(["input 50", "change 50"]);
+		});
+
+		it("fires nothing for a value the app sets", async () => {
+			const screen = await render(SliderInForm, { value: 20 });
+			const slider = screen.getByRole("slider");
+			const events = recordInputEvents(slider.element() as HTMLInputElement);
+
+			await screen.rerender({ value: 30 });
+
+			await expect.element(slider).toHaveAttribute("aria-valuenow", "30");
+			expect(events).toEqual([]);
+		});
+
+		it("fires nothing for a change the app cancels", async () => {
+			const screen = await render(SliderInForm, {
+				defaultValue: 50,
+				onValueChange: (_value, details) => details.cancel(),
+			});
+			const slider = screen.getByRole("slider");
+			const events = recordInputEvents(slider.element() as HTMLInputElement);
+
+			tabTo(slider.element());
+			await userEvent.keyboard("{ArrowRight}");
+
+			await expect.element(slider).toHaveAttribute("aria-valuenow", "50");
+			expect(events).toEqual([]);
+		});
+
+		it("fires nothing more for a change assistive technology makes on the input", async () => {
+			const screen = await render(SliderInForm, { defaultValue: 50 });
+			const slider = screen.getByRole("slider");
+			const events = recordInputEvents(slider.element() as HTMLInputElement);
+
+			changeValue(slider, 60);
+
+			await expect.element(slider).toHaveAttribute("aria-valuenow", "60");
+			expect(events).toEqual(["change 60"]);
+		});
 	});
 
 	it("keeps the value when the reset is prevented", async () => {

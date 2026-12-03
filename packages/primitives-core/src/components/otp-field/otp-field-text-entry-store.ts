@@ -40,6 +40,7 @@ export interface OTPFieldTextEntryView<T extends PlatformTypes = PlatformTypes> 
 	readonly interactive: boolean;
 	readonly rtl: boolean;
 	setValue(next: string, details: OTPFieldRootChangeEventDetails<T>): string | null;
+	inputValue(next: string, details: OTPFieldRootChangeEventDetails<T>): string | null;
 	reportInvalid(
 		raw: string,
 		reason: OTPFieldEntryReason,
@@ -199,7 +200,7 @@ export class OTPFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> {
 			if (rejected) {
 				store.reportInvalid(raw, REASONS.inputChange, event);
 			}
-			const committed = store.setValue(
+			const committed = store.inputValue(
 				normalized,
 				createChangeEventDetails(REASONS.inputChange, event),
 			);

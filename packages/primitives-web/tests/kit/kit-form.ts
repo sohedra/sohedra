@@ -1,6 +1,6 @@
 // A control's form side: the visually hidden input a control keeps its value in, a value given to
-// an input no real input reaches, a field validator whose results the test hands back, and text
-// pasted into a control.
+// an input no real input reaches, the events an input announces, a field validator whose results
+// the test hands back, and text pasted into a control.
 import { flushSync } from "svelte";
 import type { Locator } from "vitest/browser";
 
@@ -33,6 +33,26 @@ export function changeValue(target: Element | Locator, value: string | number): 
 	const result = input.dispatchEvent(new Event("change", { bubbles: true }));
 	flushSync();
 	return result;
+}
+
+/**
+ * Records each `input` and `change` event that bubbles from `input` to its form, as the event's
+ * type and the input's value then (`"input 5"`).
+ */
+export function recordInputEvents(input: HTMLInputElement): string[] {
+	const form = input.form;
+	if (form === null) {
+		throw new Error("The input belongs to no form, so its events can't be heard bubbling.");
+	}
+	const events: string[] = [];
+	const record = (event: Event) => {
+		if (event.target === input) {
+			events.push(`${event.type} ${input.value}`);
+		}
+	};
+	form.addEventListener("input", record);
+	form.addEventListener("change", record);
+	return events;
 }
 
 /**

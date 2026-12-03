@@ -14,8 +14,10 @@
 	import { observeOrder } from "../../foundation/collection/index.js";
 	import {
 		attachFieldInput,
+		attachUserChanges,
 		FieldRootContext,
 		fieldValidationProps,
+		isUserChangeEvent,
 		LabelableContext,
 		NULL_FIELD,
 		NULL_LABELABLE,
@@ -105,13 +107,18 @@
 	const attachToField = attachFieldInput(otpField.field, otpField.link);
 
 	// 4. Own wiring
-	// The hidden text input holds the value for forms and native validation and takes autofill.
-	// The browser focuses it when it reports it invalid: the first slot takes focus instead.
+	// The hidden text input holds the value for forms and native validation, announces the user's
+	// entries and takes autofill. The browser focuses it when it reports it invalid: the first slot
+	// takes focus instead.
 	const onfocus: FocusEventHandler<HTMLInputElement> = () => {
 		otpField.focusSlot(0);
 	};
 
+	// An entry the input announces is no autofill.
 	const onAutofill: FormEventHandler<HTMLInputElement> = (event) => {
+		if (isUserChangeEvent(event)) {
+			return;
+		}
 		const input = event.currentTarget;
 		otpField.textEntry.autofill(input.value, event, { prevented: event.defaultPrevented });
 		// An ignored, rejected or canceled autofill is set back.
@@ -142,6 +149,7 @@
 	const hiddenAttachments = attachmentProps<HTMLInputElement>(
 		otpField.attachHiddenInput,
 		attachValue,
+		attachUserChanges(() => otpField.userChanges),
 		attachToField,
 	);
 

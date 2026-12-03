@@ -117,6 +117,26 @@ describe("SliderStore", () => {
 		});
 	});
 
+	it("counts each accepted user change and the thumbs it moved, but no change on the input", () => {
+		const onValueChange = vi.fn();
+		const { props, store } = setup({ defaultValue: [20, 40], onValueChange });
+		store.inputChange(30, 0, "keyboard", event);
+		expect(store.userChanges).toBe(1);
+		expect([0, 1].map((index) => store.isMovedByUserChange(index))).toEqual([true, false]);
+
+		const drag = { reason: "drag", event, cancel() {}, isCanceled: false } as never;
+		store.setValue([50, 50], drag);
+		expect(store.userChanges).toBe(2);
+		expect([0, 1].map((index) => store.isMovedByUserChange(index))).toEqual([true, true]);
+
+		// The input announced its own change; a value the app sets and a canceled change count none.
+		store.inputChange(45, 0, "input-change", event);
+		props.value = [10, 90];
+		onValueChange.mockImplementation((_value, details) => details.cancel());
+		store.inputChange(20, 0, "keyboard", event);
+		expect(store.userChanges).toBe(2);
+	});
+
 	it("ignores a change that breaks the minimum distance", () => {
 		const onValueChange = vi.fn();
 		const { store } = setup({

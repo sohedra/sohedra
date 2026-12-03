@@ -26,7 +26,9 @@
 	import { attachCollectionItem } from "../../foundation/collection/index.js";
 	import {
 		attachFieldInput,
+		attachUserChanges,
 		fieldValidationProps,
+		isUserChangeEvent,
 		onFormReset,
 	} from "../../foundation/form/index.js";
 	import {
@@ -185,9 +187,9 @@
 		attachThumb,
 	);
 
-	// The thumb's range input: the slider's ARIA, its value for forms, keyboard steps (which bring
-	// back the focus ring a pointer press left off), focus and blur for the active thumb and the
-	// field, and changes from assistive technology or autofill.
+	// The thumb's range input: the slider's ARIA, its value for forms and the user's changes that
+	// move it, keyboard steps (which bring back the focus ring a pointer press left off), focus and
+	// blur for the active thumb and the field, and changes from assistive technology or autofill.
 	const ariaLabel = $derived(
 		typeof getAriaLabel === "function" ? getAriaLabel(index) : ariaLabelProp,
 	);
@@ -198,7 +200,11 @@
 			: (ariaValueTextProp ?? slider.defaultAriaValueText(index)),
 	);
 
+	// A change the input announces is the store's already.
 	const onchange: FormEventHandler<HTMLInputElement> = (event) => {
+		if (isUserChangeEvent(event)) {
+			return;
+		}
 		const input = event.currentTarget;
 		slider.inputChange(input.valueAsNumber, index, REASONS.inputChange, event);
 		// The input shows the thumb's value again: a canceled or ignored change is undone.
@@ -310,6 +316,10 @@
 	const inputAttachments = attachmentProps<HTMLInputElement>(
 		attachInputRef,
 		attachValue,
+		attachUserChanges(
+			() => slider.userChanges,
+			() => slider.isMovedByUserChange(index),
+		),
 		attachFocus,
 		attachToField,
 	);

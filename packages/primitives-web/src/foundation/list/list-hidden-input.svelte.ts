@@ -3,13 +3,18 @@ import type {
 	FieldRootView,
 	LabelableView,
 } from "@sohedra/primitives-core/foundation/form";
-import { type Bound, watch } from "@sohedra/primitives-core/foundation/kernel";
+import type { Bound } from "@sohedra/primitives-core/foundation/kernel";
 import { BROWSER } from "esm-env";
 import { flushSync } from "svelte";
 import type { Attachment } from "svelte/attachments";
 import type { FormEventHandler, HTMLInputAttributes } from "svelte/elements";
 
-import { attachFieldInput, fieldValidationProps, onFormReset } from "../form/index.js";
+import {
+	attachFieldInput,
+	attachUserChanges,
+	fieldValidationProps,
+	onFormReset,
+} from "../form/index.js";
 import {
 	attachmentProps,
 	attachRef,
@@ -115,8 +120,7 @@ export function useListHiddenInput(
 		}
 	};
 
-	// Keeps the input's value and default in step with the store, fires a user change's events,
-	// and follows form resets.
+	// Keeps the input's value and default in step with the store, and follows form resets.
 	const attachValue: Attachment<HTMLInputElement> = (input) => {
 		// Native validity sees a value the app set before the field's change watcher reads it.
 		$effect.pre(() => {
@@ -130,15 +134,6 @@ export function useListHiddenInput(
 				input.value = value;
 			}
 		});
-		// A user's accepted change reaches the input as a native field's does.
-		watch(
-			() => selection.userChanges,
-			() => {
-				input.dispatchEvent(new Event("input", { bubbles: true }));
-				input.dispatchEvent(new Event("change", { bubbles: true }));
-			},
-			{ lazy: true },
-		);
 		return onFormReset(input, () => selection.reset());
 	};
 
@@ -148,6 +143,7 @@ export function useListHiddenInput(
 			() => options().inputRef.value,
 		),
 		attachValue,
+		attachUserChanges(() => selection.userChanges),
 		attachFieldInput(store.field, selection.link),
 	);
 

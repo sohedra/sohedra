@@ -131,6 +131,29 @@ describe("NumberFieldStore", () => {
 		destroy();
 	});
 
+	it("counts each accepted step as a user change, and no direct entry or refused step", () => {
+		const onValueChange = vi.fn();
+		const { props, store, destroy } = setup({ defaultValue: 0, max: 2, onValueChange });
+		store.increment(1, { direction: 1, reason: REASONS.incrementPress, event });
+		store.increment(1, { direction: 1, reason: REASONS.wheel, event });
+		expect(store.userChanges).toBe(2);
+
+		// At the maximum, a step changes nothing.
+		store.increment(1, { direction: 1, reason: REASONS.keyboard, event });
+		// Typed text and autofill are announced by the input that took them.
+		store.setValue(1, change(REASONS.inputChange));
+		store.textEntry.autofill(0, event);
+		// A value the app sets.
+		props.value = 2;
+		expect(store.userChanges).toBe(2);
+
+		onValueChange.mockImplementation((_value, details) => details.cancel());
+		store.increment(1, { direction: -1, reason: REASONS.scrub, event });
+		expect(store.value).toBe(2);
+		expect(store.userChanges).toBe(2);
+		destroy();
+	});
+
 	it("keeps typed text until the input syncs", () => {
 		const { store, destroy } = setup({ defaultValue: 1 });
 		store.holdText("1.");

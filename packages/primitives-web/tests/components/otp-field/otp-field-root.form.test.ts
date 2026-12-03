@@ -1,12 +1,13 @@
-// OTPField.Root in a form: the hidden input that holds its value and native validity, what browser
-// autofill sets on it, automatic submission when the code completes (also from Sohedra's Form and
-// an external form), and a native form reset.
+// OTPField.Root in a form: the hidden input that holds its value and native validity, the `input`
+// and `change` events it fires for the user's entries, what browser autofill sets on it, automatic
+// submission when the code completes (also from Sohedra's Form and an external form), a reset.
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
+import { pasteText, recordInputEvents } from "../../kit/kit-form.js";
 import OTPFieldInField from "./fixtures/otp-field-in-field.svelte";
 import OTPFieldInForm from "./fixtures/otp-field-in-form.svelte";
 
@@ -82,6 +83,74 @@ describe("OTPField.Root", () => {
 			hiddenInput().focus();
 
 			await expect.element(slots.first()).toHaveFocus();
+		});
+	});
+
+	describe("the hidden input's events", () => {
+		/** The demo named `otp` in a native form, and the events its hidden input fires from now on. */
+		async function setupEvents(props: Record<string, unknown> = {}) {
+			const setup = await inForm({ nativeForm: {}, name: "otp", ...props });
+			return { ...setup, events: recordInputEvents(hiddenInput()) };
+		}
+
+		it("fires input then change, once, when the user types a character", async () => {
+			const { slots, joined, events } = await setupEvents();
+
+			await userEvent.click(slots.first());
+			await userEvent.keyboard("1");
+
+			await expect.poll(joined).toBe("1");
+			expect(events).toEqual(["input 1", "change 1"]);
+		});
+
+		it("fires input then change, once, when the user pastes a code", async () => {
+			const { slots, joined, events } = await setupEvents();
+
+			await userEvent.click(slots.first());
+			pasteText(slots.first(), "123456");
+
+			await expect.poll(joined).toBe("123456");
+			expect(events).toEqual(["input 123456", "change 123456"]);
+		});
+
+		it("fires input then change, once, when Backspace deletes a character", async () => {
+			const { slots, joined, events } = await setupEvents({ defaultValue: "12" });
+
+			await userEvent.click(slots.nth(1));
+			await userEvent.keyboard("{Backspace}");
+
+			await expect.poll(joined).toBe("1");
+			expect(events).toEqual(["input 1", "change 1"]);
+		});
+
+		it("fires nothing for a value the app sets", async () => {
+			const { screen, events } = await setupEvents({ value: "12" });
+
+			await screen.rerender({ value: "123" });
+
+			await expect.poll(() => hiddenInput().value).toBe("123");
+			expect(events).toEqual([]);
+		});
+
+		it("fires nothing for an entry the app cancels", async () => {
+			const { slots, joined, events } = await setupEvents({
+				onValueChange: (_value: string, details: { cancel(): void }) => details.cancel(),
+			});
+
+			await userEvent.click(slots.first());
+			await userEvent.keyboard("1");
+
+			await expect.poll(joined).toBe("");
+			expect(events).toEqual([]);
+		});
+
+		it("fires nothing more for a value a browser's autofill sets", async () => {
+			const { joined, events } = await setupEvents();
+
+			autofill("123456");
+
+			await expect.poll(joined).toBe("123456");
+			expect(events).toEqual(["input 123456"]);
 		});
 	});
 
