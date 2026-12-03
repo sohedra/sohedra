@@ -51,6 +51,9 @@ describe("Select.Popup", () => {
 		await userEvent.keyboard("[Enter]");
 		const a = option("a");
 		await expect.element(a).toHaveAttribute("data-highlighted");
+		// The opening focuses the highlighted item a frame or more later in WebKit; moving focus
+		// before it lands would see it taken back.
+		await expect.element(a).toHaveFocus();
 		// A script's focus: WebKit doesn't focus a clicked button.
 		await focus(page.getByRole("button", { name: "Select all" }));
 		await expect.element(a).toHaveAttribute("data-highlighted");
