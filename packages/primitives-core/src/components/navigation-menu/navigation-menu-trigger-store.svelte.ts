@@ -69,7 +69,8 @@ export class NavigationMenuTriggerStore<T extends PlatformTypes = PlatformTypes>
 	/** Whether press and dismiss interactions act (with a Positioner, or while closed). */
 	readonly interactionsEnabled: boolean = $derived.by(
 		() =>
-			(this.#root.positionerElement != null || this.#root.value == null) && !this.#props().disabled,
+			(this.#root.popup.positionerElement != null || this.#root.value == null) &&
+			!this.#props().disabled,
 	);
 	/** Whether hover interactions act (with a popup element to hover, or while closed). */
 	readonly hoverInteractionsEnabled: boolean = $derived.by(
@@ -78,7 +79,7 @@ export class NavigationMenuTriggerStore<T extends PlatformTypes = PlatformTypes>
 	);
 	/** Hovering opens after the rest delay, at once while another item's popup is mounted. */
 	readonly restMs: number = $derived.by(() =>
-		this.#root.mounted && this.#root.positionerElement ? 0 : this.#root.delay,
+		this.#root.popup.mounted && this.#root.popup.positionerElement ? 0 : this.#root.delay,
 	);
 	/** Whether the pointer travelling to the popup blocks pointer input around it (not touch). */
 	readonly blocksPointerEvents: boolean = $derived.by(() => this.#pointerType !== "touch");
@@ -95,7 +96,7 @@ export class NavigationMenuTriggerStore<T extends PlatformTypes = PlatformTypes>
 	) {
 		this.#props = props;
 		this.#root = deps.root;
-		this.#stickTimeout = new Timeout(deps.root.platform.scheduler);
+		this.#stickTimeout = new Timeout(deps.root.popup.platform.scheduler);
 	}
 
 	/** The value of the item the trigger is in. */
@@ -120,7 +121,7 @@ export class NavigationMenuTriggerStore<T extends PlatformTypes = PlatformTypes>
 
 	/** Whether `key` on this trigger opens its content (a top-level trigger only). */
 	opensOnKey(key: string, rtl: boolean): boolean {
-		return !this.#root.nested && isOpenKey(this.#root.orientation, key, rtl);
+		return !this.#root.popup.nested && isOpenKey(this.#root.orientation, key, rtl);
 	}
 
 	/**
@@ -130,11 +131,11 @@ export class NavigationMenuTriggerStore<T extends PlatformTypes = PlatformTypes>
 	 */
 	pressOpen(wasActiveItem: boolean): boolean {
 		const root = this.#root;
-		if (!root.open || !wasActiveItem) {
+		if (!root.popup.open || !wasActiveItem) {
 			return true;
 		}
-		if (root.openEvent !== undefined && this.#stickIfOpen) {
-			return !isClickLikeEventType(root.openEventType);
+		if (root.popup.openEvent !== undefined && this.#stickIfOpen) {
+			return !isClickLikeEventType(root.popup.openEventType);
 		}
 		return false;
 	}
@@ -191,7 +192,7 @@ export class NavigationMenuTriggerStore<T extends PlatformTypes = PlatformTypes>
 		rects: ActivationRects | undefined,
 	): boolean => {
 		const root = this.#root;
-		if (root.mounted && rects) {
+		if (root.popup.mounted && rects) {
 			const direction = activationDirectionBetween(root.orientation, rects);
 			if (direction) {
 				root.setActivationDirection(direction);
@@ -199,7 +200,7 @@ export class NavigationMenuTriggerStore<T extends PlatformTypes = PlatformTypes>
 		}
 		// A press-opened menu switched to by hovering closes when the pointer leaves again.
 		if (eventType !== "click" && root.value != null) {
-			root.forgetOpenEvent();
+			root.popup.forgetOpenEvent();
 		}
 		if (this.#pointerType === "touch" && eventType !== "click") {
 			return false;
@@ -226,7 +227,7 @@ export class NavigationMenuTriggerStore<T extends PlatformTypes = PlatformTypes>
 	// The popup's hover follows this trigger from the opening on, before any effect runs: whether
 	// the pointer travelling to the popup blocks the input around it.
 	#ownHover(): void {
-		this.#root.hover.setBlockPointerEvents(this.blocksPointerEvents);
+		this.#root.popup.hover?.setBlockPointerEvents(this.blocksPointerEvents);
 	}
 
 	// 5. Lifetime
@@ -234,7 +235,7 @@ export class NavigationMenuTriggerStore<T extends PlatformTypes = PlatformTypes>
 	connect(): void {
 		// A closed menu has no patient-click window, and forgets the pointer that opened it.
 		watch(
-			() => this.#root.open,
+			() => this.#root.popup.open,
 			(open) => {
 				if (!open) {
 					this.#stickTimeout.clear();

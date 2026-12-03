@@ -63,7 +63,7 @@
 		initial: untrack(() =>
 			initialPosition({ side, align: align ?? "center", rtl: direction.direction === "rtl" }),
 		),
-		popup: store,
+		popup: store.popup,
 	});
 	positioner.connect();
 	// The popup places itself from its far edges, so a size change grows away from the anchor.
@@ -72,11 +72,11 @@
 	NavigationMenuPositionerContext.set(positioner);
 	PopupLayoutContext.set(layout);
 	const instant = new PositionerInstant(
-		untrack(() => store.open),
-		store.platform.scheduler,
+		untrack(() => store.popup.open),
+		store.popup.platform.scheduler,
 	);
 	const state: NavigationMenuPositionerState = $derived({
-		open: store.open,
+		open: store.popup.open,
 		side: positioner.side,
 		align: positioner.align,
 		anchorHidden: positioner.anchorHidden,
@@ -101,21 +101,21 @@
 			disableAnchorTracking,
 			collisionAvoidance:
 				collisionAvoidance ??
-				(store.nested ? { fallbackAxisSide: "end" } : { fallbackAxisSide: "none" }),
+				(store.popup.nested ? { fallbackAxisSide: "end" } : { fallbackAxisSide: "none" }),
 			shift: { rootBoundary: "layoutViewport" },
 			keepMounted: portal.keepMounted,
 			rtl: direction.direction === "rtl",
 		}),
-		{ popup: store },
+		{ popup: store.popup },
 	);
 
 	// 4. Own wiring
 	// The menu's node is in the popup tree while its Positioner is mounted.
-	$effect(() => store.joinPopupTree(store.treeNodeId, store.parentNodeId));
+	$effect(() => store.popup.joinPopupTree(store.treeNodeId, store.parentNodeId));
 
 	// Focus moving in from outside makes the popup's content focusable; moving out, not again.
 	$effect(() => {
-		const node = store.positionerElement as HTMLElement | null;
+		const node = store.popup.positionerElement as HTMLElement | null;
 		if (!node) {
 			return;
 		}
@@ -134,10 +134,10 @@
 
 	// While open, an initial opening and each window resize skip the transitions for a moment.
 	$effect(() => {
-		if (!store.open) {
+		if (!store.popup.open) {
 			return;
 		}
-		const win = ownerWindow(store.positionerElement as HTMLElement | null);
+		const win = ownerWindow(store.popup.positionerElement as HTMLElement | null);
 		untrack(() => instant.opened());
 		const onResize = () => flushSync(() => instant.resize());
 		win.addEventListener("resize", onResize);
@@ -149,19 +149,19 @@
 
 	// The popup reads this Positioner's measured state while its element is in the document.
 	const attachPositionerClaim = attachClaim(
-		(token, value: PositionerStore<WebTypes>) => store.positionerClaim.claim(token, value),
+		(token, value: PositionerStore<WebTypes>) => store.popup.positionerClaim.claim(token, value),
 		() => positioner,
 	);
 	const attachPositioner = attachRef<HTMLElement>(
-		(element) => store.setPositionerElement(element),
-		() => store.positionerElement as HTMLElement | null,
+		(element) => store.popup.setPositionerElement(element),
+		() => store.popup.positionerElement as HTMLElement | null,
 	);
 
 	// The positioned style, with no transitions on the first frame.
 	const style = $derived(
 		mergeStyles(
 			position.style,
-			store.transitionStatus === "starting" ? DISABLED_TRANSITIONS_STYLE : undefined,
+			store.popup.transitionStatus === "starting" ? DISABLED_TRANSITIONS_STYLE : undefined,
 		),
 	);
 </script>
@@ -172,8 +172,8 @@
 	{state}
 	attrs={popupStateMapping}
 	role="presentation"
-	hidden={!store.mounted}
-	inert={!store.open}
+	hidden={!store.popup.mounted}
+	inert={!store.popup.open}
 	{style}
 	{@attach attachPositioner}
 	{@attach attachPositionerClaim}

@@ -91,11 +91,11 @@
 		composite: true,
 	}));
 	const hover = useHoverTrigger(() => ({
-		popup: store,
+		popup: store.popup,
 		enabled: trigger.hoverInteractionsEnabled,
 		mouseOnly: false,
 		restMs: trigger.restMs,
-		delay: { close: store.closeDelay },
+		delay: { close: store.popup.closeDelay },
 		safePolygon: true,
 		isActiveTrigger: trigger.isActiveItem,
 		triggerElement: element,
@@ -103,7 +103,7 @@
 		// An inline Viewport has no Positioner to tell the safe polygon its side.
 		safePolygonSide: (target) => {
 			const floating = store.floatingElement as Element | null;
-			return store.nested && !store.positionerElement && floating
+			return store.popup.nested && !store.popup.positionerElement && floating
 				? placementBetween(target, floating)
 				: undefined;
 		},
@@ -132,7 +132,7 @@
 			const currentTarget = event.currentTarget as HTMLElement;
 			const previous = store.previousTrigger as Element | null;
 			const rects: ActivationRects | undefined =
-				store.mounted && previous && element
+				store.popup.mounted && previous && element
 					? { previous: rectOf(previous), next: rectOf(element) }
 					: undefined;
 			const valueBefore = store.value;
@@ -144,13 +144,13 @@
 			if (
 				type === "mouseenter" &&
 				trigger.blocksPointerEvents &&
-				(!store.nested || !store.positionerElement) &&
+				(!store.popup.nested || !store.popup.positionerElement) &&
 				floating
 			) {
 				const scope =
-					pointerBlockScope(element, store.nested, store.positionerElement != null) ??
+					pointerBlockScope(element, store.popup.nested, store.popup.positionerElement != null) ??
 					ownerDocument(currentTarget).body;
-				const apply = () => blockPointerEventsOutside(store, scope, currentTarget, floating);
+				const apply = () => blockPointerEventsOutside(store.popup, scope, currentTarget, floating);
 				if (valueBefore != null && valueBefore !== trigger.itemValue) {
 					webScheduler.microtask(apply);
 				} else {
@@ -175,7 +175,7 @@
 		if (!trigger.interactionsEnabled) {
 			return;
 		}
-		store.setOpen(
+		store.popup.setOpen(
 			trigger.pressOpen(wasActiveItem),
 			createChangeEventDetails(REASONS.triggerPress, event, event.currentTarget),
 			{ eventType: "click" },
@@ -188,12 +188,12 @@
 
 	const onpointerdown: PointerEventHandler<HTMLElement> = (event) => {
 		trigger.setPointerType(getPointerType(event));
-		store.hover.clearPointerBlock();
+		store.popup.hover?.clearPointerBlock();
 	};
 
 	const onmouseleave: MouseEventHandler<HTMLElement> = () => {
 		if (store.value == null) {
-			store.hover.clearPointerBlock();
+			store.popup.hover?.clearPointerBlock();
 		}
 	};
 
@@ -212,8 +212,8 @@
 	// Focus leaving the menu closes it.
 	const onfocusout: FocusEventHandler<HTMLElement> = (event) => {
 		if (
-			store.positionerElement &&
-			store.popupElement &&
+			store.popup.positionerElement &&
+			store.popup.popupElement &&
 			isOutsideMenuEvent(
 				store,
 				event.currentTarget as Element,
@@ -240,7 +240,7 @@
 	// unless it is a finger.
 	$effect(() => {
 		if (trigger.isActiveItem) {
-			store.hover.setBlockPointerEvents(trigger.blocksPointerEvents);
+			store.popup.hover?.setBlockPointerEvents(trigger.blocksPointerEvents);
 		}
 	});
 
@@ -263,7 +263,7 @@
 				onpointerdown,
 				onmouseleave,
 				onfocus: trigger.focus,
-				onkeydown: store.nested ? undefined : onkeydown,
+				onkeydown: store.popup.nested ? undefined : onkeydown,
 				onfocusout,
 			},
 		]),
@@ -281,7 +281,7 @@
 	{...own}
 	aria-expanded={trigger.isActiveItem}
 	aria-controls={trigger.isActiveItem
-		? (store.popupElement as HTMLElement | null)?.id || undefined
+		? (store.popup.popupElement as HTMLElement | null)?.id || undefined
 		: undefined}
 	{...{ [NAVIGATION_MENU_TRIGGER_ATTRIBUTE]: "" }}
 	{@attach attachElement}

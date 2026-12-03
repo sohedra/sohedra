@@ -83,18 +83,18 @@ describe("NavigationMenuTriggerStore", () => {
 	it("hands its pointer block to the popup's hover when it opens, except for a finger", () => {
 		const { store, trigger, triggerElement } = setup();
 		trigger.setPointerType("touch");
-		store.setOpen(true, changeDetails(REASONS.triggerPress, "click", triggerElement), {
+		store.popup.setOpen(true, changeDetails(REASONS.triggerPress, "click", triggerElement), {
 			eventType: "click",
 		});
 		flushSync();
-		expect(store.hover.blockPointerEvents).toBe(false);
+		expect(store.popup.hover!.blockPointerEvents).toBe(false);
 		store.setValue(null, changeDetails(REASONS.triggerPress));
 		flushSync();
 		trigger.setPointerType("mouse");
-		store.setOpen(true, changeDetails(REASONS.triggerPress, "click", triggerElement), {
+		store.popup.setOpen(true, changeDetails(REASONS.triggerPress, "click", triggerElement), {
 			eventType: "click",
 		});
 		flushSync();
-		expect(store.hover.blockPointerEvents).toBe(true);
+		expect(store.popup.hover!.blockPointerEvents).toBe(true);
 	});
 });

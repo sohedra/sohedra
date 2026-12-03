@@ -82,33 +82,33 @@ const reason = (value: string) => changeDetails(value, "sohedra");
 function finishClose(store: NavigationMenuStore, platform: FakePlatform) {
 	platform.scheduler.runFrames();
 	flushSync();
-	store.unmount();
+	store.popup.unmount();
 	flushSync();
 }
 
 describe("NavigationMenuStore", () => {
 	it("is open while its value is non-nullish, falsy values included", () => {
 		const { store } = setup();
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 		for (const value of [0, "", false, "item"]) {
 			store.setValue(value, press());
 			flushSync();
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 			expect(store.value).toBe(value);
 		}
 		store.setValue(null, press());
 		flushSync();
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 	});
 
 	it("makes its Positioner inert while closed, and lets pointer input reach it", () => {
 		const { store } = setup();
-		expect(store.positionerInert).toBe(true);
-		expect(store.positionerIgnoresPointer).toBe(false);
+		expect(store.popup.positionerInert).toBe(true);
+		expect(store.popup.positionerIgnoresPointer).toBe(false);
 		store.setValue("a", press());
 		flushSync();
-		expect(store.positionerInert).toBe(false);
-		expect(store.positionerIgnoresPointer).toBe(false);
+		expect(store.popup.positionerInert).toBe(false);
+		expect(store.popup.positionerIgnoresPointer).toBe(false);
 	});
 
 	it("calls onValueChange only when the value changes, and lets it cancel", () => {
@@ -128,7 +128,7 @@ describe("NavigationMenuStore", () => {
 		expect(store.value).toBe("a");
 		props.value = null;
 		flushSync();
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 	});
 
 	it("keeps a closed popup mounted until unmount() after preventUnmountOnClose()", () => {
@@ -145,11 +145,11 @@ describe("NavigationMenuStore", () => {
 		flushSync();
 		store.setValue(null, press());
 		flushSync();
-		expect(store.awaitingUnmount).toBe(false);
-		expect(store.mounted).toBe(true);
-		store.unmount();
+		expect(store.popup.awaitingUnmount).toBe(false);
+		expect(store.popup.mounted).toBe(true);
+		store.popup.unmount();
 		flushSync();
-		expect(store.mounted).toBe(false);
+		expect(store.popup.mounted).toBe(false);
 		expect(onOpenChangeComplete).toHaveBeenCalledWith(false);
 		platform.scheduler.runFrames();
 	});
@@ -181,18 +181,18 @@ describe("NavigationMenuStore", () => {
 		const { store } = setup();
 		const a = addTrigger(store, "a");
 		const b = addTrigger(store, "b");
-		store.setOpen(true, hover(a.element), { eventType: "mouseenter" });
+		store.popup.setOpen(true, hover(a.element), { eventType: "mouseenter" });
 		flushSync();
 		expect(store.value).toBe("a");
 		store.claimContext("id-a", a.element);
 		expect(store.hasActiveContext).toBe(true);
 		// Without a Positioner, an open menu's interactions don't close it (an inline nested menu).
-		store.setOpen(false, hover());
+		store.popup.setOpen(false, hover());
 		flushSync();
 		expect(store.value).toBe("a");
 		// With one, the close is routed to the trigger owning the popup.
-		store.setPositionerElement(element("positioner"));
-		store.setOpen(false, hover());
+		store.popup.setPositionerElement(element("positioner"));
+		store.popup.setOpen(false, hover());
 		flushSync();
 		expect(store.value).toBe(null);
 		expect(store.hasActiveContext).toBe(false);
@@ -204,11 +204,11 @@ describe("NavigationMenuStore", () => {
 		const a = addTrigger(store, "a");
 		const b = addTrigger(store, "b", true);
 		a.trigger.setPointerType("touch" as PointerType);
-		store.setOpen(true, hover(a.element), { eventType: "mouseenter" });
-		store.setOpen(true, press(b.element), { eventType: "click" });
+		store.popup.setOpen(true, hover(a.element), { eventType: "mouseenter" });
+		store.popup.setOpen(true, press(b.element), { eventType: "click" });
 		flushSync();
-		expect(store.open).toBe(false);
-		store.setOpen(true, press(a.element), { eventType: "click" });
+		expect(store.popup.open).toBe(false);
+		store.popup.setOpen(true, press(a.element), { eventType: "click" });
 		flushSync();
 		expect(store.value).toBe("a");
 	});
@@ -217,7 +217,7 @@ describe("NavigationMenuStore", () => {
 		const { store, platform } = setup();
 		const a = addTrigger(store, "a");
 		// The platform's hover opening sets the open event.
-		store.setOpen(true, hover(a.element), { eventType: "mouseenter" });
+		store.popup.setOpen(true, hover(a.element), { eventType: "mouseenter" });
 		flushSync();
 		expect(a.trigger.pressOpen(true)).toBe(true);
 		platform.scheduler.advance(PATIENT_CLICK_THRESHOLD);
@@ -256,11 +256,11 @@ describe("NavigationMenuStore", () => {
 		const { store } = setup();
 		const a = addTrigger(store, "a");
 		const b = addTrigger(store, "b");
-		store.setOpen(true, press(a.element), { eventType: "click" });
+		store.popup.setOpen(true, press(a.element), { eventType: "click" });
 		flushSync();
-		expect(store.openEventType).toBe("click");
+		expect(store.popup.openEventType).toBe("click");
 		b.trigger.activate("mouseenter", { type: "mouseenter" }, undefined);
-		expect(store.openEvent).toBe(undefined);
+		expect(store.popup.openEvent).toBe(undefined);
 	});
 
 	it("closes the menus around a nested one on a link press", () => {
@@ -272,8 +272,8 @@ describe("NavigationMenuStore", () => {
 		flushSync();
 		store.setValue(null, reason(REASONS.linkPress));
 		flushSync();
-		expect(store.open).toBe(false);
-		expect(parent.store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
+		expect(parent.store.popup.open).toBe(false);
 	});
 
 	it("makes an inert inline Viewport reachable again once the value changes", () => {

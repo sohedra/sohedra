@@ -53,8 +53,8 @@
 	// Focus leaving the menu closes it.
 	const onfocusout: FocusEventHandler<HTMLElement> = (event) => {
 		if (
-			store.positionerElement &&
-			store.popupElement &&
+			store.popup.positionerElement &&
+			store.popup.popupElement &&
 			isOutsideMenuEvent(
 				store,
 				event.currentTarget as Element,

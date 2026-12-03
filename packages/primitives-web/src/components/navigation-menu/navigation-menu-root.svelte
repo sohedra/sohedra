@@ -86,7 +86,7 @@
 
 	// 3. Shared behaviours
 	// A closed popup unmounts after its exit animations.
-	usePopupUnmount(store);
+	usePopupUnmount(store.popup);
 
 	// 4. Own wiring
 	// The Positioner's fixed size, read back from its variables.
@@ -102,7 +102,7 @@
 
 	// After a close that returns focus: focuses the trigger when focus was lost or in the popup.
 	function returnFocus({ trigger, focused }: NavigationMenuReturnFocus<WebTypes>) {
-		const popup = store.popupElement as HTMLElement | null;
+		const popup = store.popup.popupElement as HTMLElement | null;
 		const active = activeElement(ownerDocument(store.rootElement as HTMLElement | null));
 		if (
 			isHTMLElement(trigger) &&
@@ -116,9 +116,9 @@
 
 	// A closing popup keeps the size it had, so its exit animation doesn't jump.
 	$effect(() => {
-		const popup = store.popupElement as HTMLElement | null;
-		const positioner = store.positionerElement as HTMLElement | null;
-		if (store.open || !popup || !positioner) {
+		const popup = store.popup.popupElement as HTMLElement | null;
+		const positioner = store.popup.positionerElement as HTMLElement | null;
+		if (store.popup.open || !popup || !positioner) {
 			return;
 		}
 		untrack(() => {
@@ -131,7 +131,7 @@
 
 	// Without a Positioner, a closed popup unmounts after the Viewport's inner animations.
 	$effect(() => {
-		if (!store.awaitingUnmount) {
+		if (!store.popup.awaitingUnmount) {
 			return;
 		}
 		const target = store.viewportTargetElement as HTMLElement | null;
@@ -139,7 +139,7 @@
 		// With animations off, `waitForAnimations` calls back at once, inside this effect.
 		untrack(() => {
 			if (target) {
-				waitForAnimations(target, { signal }, store.unmount);
+				waitForAnimations(target, { signal }, store.popup.unmount);
 			}
 		});
 	});
@@ -162,7 +162,7 @@
 
 	/** Ends the closing phase after an externally controlled closing animation finishes. */
 	export function unmount(): void {
-		store.unmount();
+		store.popup.unmount();
 	}
 </script>
 

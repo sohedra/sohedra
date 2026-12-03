@@ -222,8 +222,8 @@ export function useNavigationMenuSizing(
 	 * the switch, and moves it to the new content's size after.
 	 */
 	function aroundActivation(event: Event, activate: () => void): void {
-		const popup = store.popupElement as HTMLElement | null;
-		const positioner = store.positionerElement as HTMLElement | null;
+		const popup = store.popup.popupElement as HTMLElement | null;
+		const positioner = store.popup.positionerElement as HTMLElement | null;
 		if (!popup || !positioner) {
 			activate();
 			return;
@@ -257,7 +257,7 @@ export function useNavigationMenuSizing(
 
 	// dom: a closed menu drops every pending resize.
 	$effect(() => {
-		if (store.open) {
+		if (store.popup.open) {
 			return;
 		}
 		untrack(() => {
@@ -271,14 +271,14 @@ export function useNavigationMenuSizing(
 
 	// dom: an unmounted popup forgets its last size.
 	$effect(() => {
-		if (!store.mounted) {
+		if (!store.popup.mounted) {
 			prevSize = DEFAULT_SIZE;
 		}
 	});
 
 	// dom: the popup's last rendered size, for a measurement that reads 0.
 	$effect(() => {
-		const popup = store.popupElement as HTMLElement | null;
+		const popup = store.popup.popupElement as HTMLElement | null;
 		if (!popup || typeof ResizeObserver !== "function") {
 			return;
 		}
@@ -291,9 +291,9 @@ export function useNavigationMenuSizing(
 
 	// dom: a window resize re-measures the open item's popup.
 	$effect(() => {
-		const popup = store.popupElement as HTMLElement | null;
-		const positioner = store.positionerElement as HTMLElement | null;
-		if (!store.open || !trigger.isActiveItem || !popup || !positioner) {
+		const popup = store.popup.popupElement as HTMLElement | null;
+		const positioner = store.popup.positionerElement as HTMLElement | null;
+		if (!store.popup.open || !trigger.isActiveItem || !popup || !positioner) {
 			return;
 		}
 		const win = ownerWindow(positioner);
@@ -308,8 +308,8 @@ export function useNavigationMenuSizing(
 	// dom: content that changes while open resizes the popup.
 	$effect(() => {
 		const content = store.currentContent as HTMLElement | null;
-		const popup = store.popupElement as HTMLElement | null;
-		const positioner = store.positionerElement as HTMLElement | null;
+		const popup = store.popup.popupElement as HTMLElement | null;
+		const positioner = store.popup.positionerElement as HTMLElement | null;
 		if (!content || !popup || !positioner || !trigger.isActiveItem) {
 			return;
 		}
@@ -318,7 +318,7 @@ export function useNavigationMenuSizing(
 		}
 		const observer = new MutationObserver(() => {
 			if (
-				untrack(() => store.transitionStatus) === "starting" ||
+				untrack(() => store.popup.transitionStatus) === "starting" ||
 				popup.hasAttribute(TransitionStatusDataAttributes.startingStyle)
 			) {
 				syncCurrentSize(popup, positioner);
@@ -345,10 +345,10 @@ export function useNavigationMenuSizing(
 	// dom: the open item's popup takes its content's size when it opens or settles. After the
 	// flush: the content moves into the Viewport in an attachment of a later part.
 	$effect(() => {
-		const open = store.open;
-		const popup = store.popupElement as HTMLElement | null;
-		const positioner = store.positionerElement as HTMLElement | null;
-		void store.transitionStatus;
+		const open = store.popup.open;
+		const popup = store.popup.popupElement as HTMLElement | null;
+		const positioner = store.popup.positionerElement as HTMLElement | null;
+		void store.popup.transitionStatus;
 		return webScheduler.microtask(() => {
 			if (!isActive() || !open || !popup || !positioner) {
 				return;

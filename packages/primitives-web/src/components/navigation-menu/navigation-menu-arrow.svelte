@@ -24,7 +24,7 @@
 	const store = NavigationMenuRootContext.get("NavigationMenu.Arrow");
 	const positioner = NavigationMenuPositionerContext.get("NavigationMenu.Arrow");
 	const state: NavigationMenuArrowState = $derived({
-		open: store.open,
+		open: store.popup.open,
 		side: positioner.side,
 		align: positioner.align,
 		uncentered: positioner.arrowUncentered,
@@ -36,7 +36,7 @@
 	const style = $derived(
 		mergeStyles(
 			arrowStyle(positioner.position.arrow),
-			store.transitionStatus === "starting" ? DISABLED_TRANSITIONS_STYLE : undefined,
+			store.popup.transitionStatus === "starting" ? DISABLED_TRANSITIONS_STYLE : undefined,
 		),
 	);
 

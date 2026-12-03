@@ -42,10 +42,10 @@ export class NavigationMenuContentStore<T extends PlatformTypes = PlatformTypes>
 	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the popup is mounted on this content's item. */
 	readonly open: boolean = $derived.by(
-		() => this.#root.mounted && this.#root.value === this.#props().itemValue,
+		() => this.#root.popup.mounted && this.#root.value === this.#props().itemValue,
 	);
 	/** Whether the content renders: its presence, while the popup is mounted. */
-	readonly mounted: boolean = $derived.by(() => this.presence.mounted && this.#root.mounted);
+	readonly mounted: boolean = $derived.by(() => this.presence.mounted && this.#root.popup.mounted);
 	/** The previous item's content animating out under the new one. */
 	readonly exiting: boolean = $derived.by(() => !this.open && this.mounted);
 	/** Whether the exiting content takes no input (unless focus is still inside it). */
@@ -80,7 +80,7 @@ export class NavigationMenuContentStore<T extends PlatformTypes = PlatformTypes>
 		this.#props = props;
 		this.#root = deps.root;
 		this.presence = new Presence(() => ({ open: this.open }), {
-			scheduler: deps.root.platform.scheduler,
+			scheduler: deps.root.popup.platform.scheduler,
 		});
 	}
 
@@ -97,7 +97,7 @@ export class NavigationMenuContentStore<T extends PlatformTypes = PlatformTypes>
 		// A popup that unmounted before this content's exit animation finished ends it, so the next
 		// opening enters with `starting` again.
 		watch(
-			() => this.#root.mounted,
+			() => this.#root.popup.mounted,
 			(mounted) => {
 				if (!mounted) {
 					this.presence.complete();

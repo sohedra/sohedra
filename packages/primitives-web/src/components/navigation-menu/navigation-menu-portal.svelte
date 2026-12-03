@@ -29,11 +29,11 @@
 
 	// 2. Store and context
 	const store = NavigationMenuRootContext.get("NavigationMenu.Portal");
-	const portal = new PopupPortalStore<WebTypes>(() => ({ keepMounted }), { popup: store });
+	const portal = new PopupPortalStore<WebTypes>(() => ({ keepMounted }), { popup: store.popup });
 	NavigationMenuPortalContext.set(portal);
 
 	// 3. Shared behaviours
-	const inside = useAncestorsInsideMarker(store);
+	const inside = useAncestorsInsideMarker(store.popup);
 </script>
 
 <!-- The menu moves focus across the portal with its own guards. -->

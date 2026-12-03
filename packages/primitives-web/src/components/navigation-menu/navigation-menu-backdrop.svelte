@@ -16,8 +16,8 @@
 	// 2. Store and context
 	const store = NavigationMenuRootContext.get("NavigationMenu.Backdrop");
 	const state: NavigationMenuBackdropState = $derived({
-		open: store.open,
-		transitionStatus: store.transitionStatus,
+		open: store.popup.open,
+		transitionStatus: store.popup.transitionStatus,
 	});
 </script>
 
@@ -25,7 +25,7 @@
 	bind:ref
 	{state}
 	attrs={popupTransitionStateMapping}
-	mounted={store.mounted}
+	mounted={store.popup.mounted}
 	passPointer={false}
 	user={rest}
 />

@@ -42,7 +42,7 @@
 	const store = NavigationMenuRootContext.get("NavigationMenu.List");
 	const direction = DirectionContext.getOr(LTR);
 	// A top-level list is a roving tab stop; a nested one leaves the arrows to its Content's.
-	const roving = store.nested
+	const roving = store.popup.nested
 		? null
 		: new RovingFocus<WebTypes>(
 				() => ({
@@ -56,32 +56,32 @@
 	if (roving) {
 		CompositeRootContext.set(roving);
 	}
-	const state: NavigationMenuListState = $derived({ open: store.open });
+	const state: NavigationMenuListState = $derived({ open: store.popup.open });
 
 	// 3. Shared behaviours
 	const rovingRoot = roving ? useRovingFocusRoot(roving) : null;
 	// Escape and presses outside close the menu; a press on a trigger is never outside it.
-	useDismissRoot(store, {
+	useDismissRoot(store.popup, {
 		dismissible: (event) =>
 			closest(getTarget(event) as Element | null, `[${NAVIGATION_MENU_TRIGGER_ATTRIBUTE}]`) ===
 			null,
 	});
-	const dismissPopup = useDismissPopup(store);
-	const dismissTrigger = useDismissTrigger(() => ({ popup: store }));
+	const dismissPopup = useDismissPopup(store.popup);
+	const dismissTrigger = useDismissTrigger(() => ({ popup: store.popup }));
 	NavigationMenuDismissContext.set({
 		get props() {
 			return store.hasActiveContext ? dismissTrigger.props : undefined;
 		},
 	});
 	// Hovering the popup keeps it open; the pointer's way to it blocks the list.
-	useHoverPopup(store, () => ({
-		enabled: store.hoverPopupEnabled,
-		closeDelay: store.closeDelay,
+	useHoverPopup(store.popup, () => ({
+		enabled: store.popup.hoverPopupEnabled,
+		closeDelay: store.popup.closeDelay,
 		floatingElement: store.floatingElement,
 		pointerBlockScope: pointerBlockScope(
-			store.anchorElement,
-			store.nested,
-			store.positionerElement != null,
+			store.popup.anchorElement,
+			store.popup.nested,
+			store.popup.positionerElement != null,
 		),
 	}));
 
@@ -97,7 +97,7 @@
 		mergePropsN([
 			rovingRoot?.props,
 			store.hasActiveContext ? dismissPopup.props : undefined,
-			store.nested ? undefined : { onkeydown },
+			store.popup.nested ? undefined : { onkeydown },
 		]),
 	);
 </script>

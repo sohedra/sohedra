@@ -50,7 +50,7 @@
 		if (
 			relatedTarget &&
 			!contains(event.currentTarget as Element, relatedTarget) &&
-			relatedTarget !== store.anchorElement
+			relatedTarget !== store.popup.anchorElement
 		) {
 			store.setViewportInert(true);
 		}

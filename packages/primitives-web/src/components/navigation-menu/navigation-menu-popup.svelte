@@ -33,8 +33,8 @@
 	const positioner = NavigationMenuPositionerContext.get("NavigationMenu.Popup");
 	const direction = DirectionContext.getOr(LTR);
 	const state: NavigationMenuPopupState = $derived({
-		open: store.open,
-		transitionStatus: store.transitionStatus,
+		open: store.popup.open,
+		transitionStatus: store.popup.transitionStatus,
 		side: positioner.side,
 		align: positioner.align,
 		anchorHidden: positioner.anchorHidden,
@@ -55,13 +55,13 @@
 	const style = $derived(
 		mergeStyles(
 			originSideStyle(positioner.side, direction.direction === "rtl"),
-			store.transitionStatus === "starting" ? DISABLED_TRANSITIONS_STYLE : undefined,
+			store.popup.transitionStatus === "starting" ? DISABLED_TRANSITIONS_STYLE : undefined,
 		),
 	);
 
 	const attachPopup = attachRef<HTMLElement>(
-		(element) => store.setPopupElement(element),
-		() => store.popupElement as HTMLElement | null,
+		(element) => store.popup.setPopupElement(element),
+		() => store.popup.popupElement as HTMLElement | null,
 	);
 </script>
 

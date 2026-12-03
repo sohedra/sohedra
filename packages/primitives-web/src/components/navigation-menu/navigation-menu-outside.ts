@@ -10,9 +10,9 @@ export function isOutsideMenuEvent(
 	currentTarget: Element | null,
 	relatedTarget: Element | null,
 ): boolean {
-	const popup = store.popupElement as HTMLElement | null;
+	const popup = store.popup.popupElement as HTMLElement | null;
 	const root = store.rootElement as HTMLElement | null;
-	const tree = store.tree;
+	const tree = store.popup.tree;
 	const inOpenChild = tree
 		? tree
 				.children(store.treeNodeId)

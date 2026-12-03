@@ -61,7 +61,7 @@ export function useTriggerGuards(
 					return;
 				}
 				let nextTabbable = getNextTabbable(trigger);
-				const inline = store.nested && !store.positionerElement;
+				const inline = store.popup.nested && !store.popup.positionerElement;
 				if (inline && floating && nextTabbable && contains(floating, nextTabbable)) {
 					nextTabbable = getTabbableNearElement(guards.afterInside, 1);
 				}

@@ -1,8 +1,6 @@
 import { untrack } from "svelte";
 import { SvelteMap } from "svelte/reactivity";
 
-import type { DismissInteractionProps } from "../../foundation/dismiss/index.js";
-import type { HoverInteraction } from "../../foundation/hover/index.js";
 import {
 	type Bound,
 	bound,
@@ -15,7 +13,6 @@ import {
 	EventEmitter,
 	type OpenChangeSource,
 	POPUP_BEHAVIOR,
-	type PopupHooks,
 	type PopupRequest,
 	PopupStore,
 	type PopupStoreDeps,
@@ -93,17 +90,8 @@ const NAVIGATION_MENU_KIND: PopupStoreKind = {
  * trigger whose interactions own the open popup. Interactions (hover, dismissal) ask through
  * `setOpen`; the trigger they belong to decides, and changes the value with {@link setValue}.
  */
-export class NavigationMenuStore<
-	Value = unknown,
-	T extends PlatformTypes = PlatformTypes,
-> extends PopupStore<unknown, T, Details<T>, OpenChangeSource> {
+export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
-	/** Routes the interactions' requests to their trigger; a value change runs the pipeline. */
-	protected readonly hooks: PopupHooks<Details<T>, OpenChangeSource, this> = {
-		open: (request) => this.#route(request),
-		close: (request) => this.#route(request),
-		unmounted: () => this.#unmounted(),
-	};
 	readonly #props: () => NavigationMenuStoreProps<Value, T>;
 	readonly #parent: NavigationMenuStore<unknown, T> | null;
 	/** The menu's node in the popup tree: popups inside its parts are its children. */
@@ -112,8 +100,8 @@ export class NavigationMenuStore<
 	readonly parentNodeId: string | null;
 
 	// 2. Owned objects
-	/** The navigation menu's hover state: its behaviour row has `hover`. */
-	declare readonly hover: HoverInteraction<T>;
+	/** The menu's popup, open while the value is non-nullish: its pipeline, hover and dismissal. */
+	readonly popup: PopupStore<unknown, T, Details<T>, OpenChangeSource>;
 	readonly #value: Controllable<Value | null>;
 	readonly #proposal: { next: Value | null };
 	readonly #menuTriggers: SvelteMap<string, NavigationMenuTriggerStore<T>>;
@@ -143,20 +131,20 @@ export class NavigationMenuStore<
 	);
 	/** NavigationMenu.Root's state. */
 	readonly state: NavigationMenuRootState = $derived.by(() => ({
-		open: this.open,
-		nested: this.nested,
+		open: this.popup.open,
+		nested: this.popup.nested,
 	}));
 	/** The direction the open content was activated from, while open. */
 	readonly activationDirection: NavigationMenuActivationDirection = $derived.by(() =>
-		this.open ? this.#activationDirection : null,
+		this.popup.open ? this.#activationDirection : null,
 	);
 	/** The element hover treats as the popup: the Positioner, else an inline Viewport. */
 	readonly floatingElement: T["element"] | null = $derived.by(
-		() => this.positionerElement ?? this.#viewportElement,
+		() => this.popup.positionerElement ?? this.#viewportElement,
 	);
 	/** Whether press and dismiss interactions act: with a Positioner, or while closed. */
 	readonly interactionsEnabled: boolean = $derived.by(
-		() => this.positionerElement != null || this.value == null,
+		() => this.popup.positionerElement != null || this.value == null,
 	);
 	/** Whether Escape and outside presses close the menu: while a trigger owns the popup. */
 	readonly dismissEnabled: boolean = $derived.by(
@@ -182,9 +170,11 @@ export class NavigationMenuStore<
 		// While a change runs, the popup's open state holds its previous value: the value is written
 		// from `onOpenChange`, before the change is announced and committed, which reads it.
 		let held: boolean | undefined = $state();
+		// The menu's node is its own: the popup joins the tree only with its Positioner.
+		const { nodeId, parentNodeId, ...popupDeps } = deps;
 		// The popup is open while the value is non-nullish; a change writes the proposed value from
 		// `onOpenChange`, so `onValueChange` sees what `onOpenChange` would and may cancel it.
-		super(
+		this.popup = new PopupStore(
 			() => ({
 				defaultOpen: undefined,
 				triggerId: idOfItem(triggers, value.current),
@@ -201,7 +191,7 @@ export class NavigationMenuStore<
 				onOpenChangeComplete: props().onOpenChangeComplete,
 			}),
 			{
-				...deps,
+				...popupDeps,
 				// Writing the open state ends the hold: the change commits.
 				open: bound(
 					() => held ?? value.current != null,
@@ -210,30 +200,32 @@ export class NavigationMenuStore<
 					},
 				),
 				kind: NAVIGATION_MENU_KIND,
+				// The interactions' requests go to their trigger; a value change runs the pipeline.
+				hooks: {
+					open: (request) => this.#route(request),
+					close: (request) => this.#route(request),
+					unmounted: () => this.#unmounted(),
+				},
+				// The menu dismisses only while a trigger owns the popup.
+				answers: {
+					hoverPopupEnabled: () => this.#hoverPopupEnabled,
+					closeDelay: () => this.#props().closeDelay ?? NAVIGATION_MENU_CLOSE_DELAY,
+					dismissProps: () => ({ enabled: this.dismissEnabled }),
+				},
 			},
 		);
 		this.#props = props;
 		this.#parent = deps.parent;
-		this.treeNodeId = deps.nodeId;
-		this.parentNodeId = deps.parentNodeId;
+		this.treeNodeId = nodeId;
+		this.parentNodeId = parentNodeId;
 		this.#value = value;
 		this.#proposal = proposal;
 		this.#menuTriggers = triggers;
 	}
 
-	/** Whether the popup's hover keeps it open: while a trigger owns it and it can be hovered. */
-	override get hoverPopupEnabled(): boolean {
-		return this.#hoverPopupEnabled;
-	}
-
 	/** The open item's value, `null` while closed. */
 	get value(): Value | null {
 		return this.#value.current;
-	}
-
-	/** How long the menu waits before closing once the pointer left. */
-	override get closeDelay(): number {
-		return this.#props().closeDelay ?? NAVIGATION_MENU_CLOSE_DELAY;
 	}
 
 	/** The navigation menu this one is nested in. */
@@ -281,14 +273,9 @@ export class NavigationMenuStore<
 		return this.#contextTriggerId != null;
 	}
 
-	/** The menu dismisses only while a trigger owns the popup, on a press that ends outside. */
-	protected override get dismissProps(): DismissInteractionProps {
-		return { enabled: this.dismissEnabled, outsidePressEvent: "intentional" };
-	}
-
 	/** Whether the item with `itemValue` is the open one. */
 	isActiveItem(itemValue: unknown): boolean {
-		return this.open && this.value === itemValue;
+		return this.popup.open && this.value === itemValue;
 	}
 
 	/** The registered trigger rendered as `element`, if any. */
@@ -316,15 +303,15 @@ export class NavigationMenuStore<
 		untrack(() => {
 			this.#menuTriggers.set(id, trigger);
 			if (element) {
-				this.triggers.add(id, element);
+				this.popup.triggers.add(id, element);
 			}
 		});
 		return () => {
 			if (this.#menuTriggers.get(id) === trigger) {
 				this.#menuTriggers.delete(id);
 			}
-			if (element && this.triggers.getById(id) === element) {
-				this.triggers.delete(id);
+			if (element && this.popup.triggers.getById(id) === element) {
+				this.popup.triggers.delete(id);
 			}
 		};
 	};
@@ -350,7 +337,7 @@ export class NavigationMenuStore<
 			this.#proposal.next = next;
 			let accepted = false;
 			try {
-				accepted = this.setOpen(next != null, details, source);
+				accepted = this.popup.setOpen(next != null, details, source);
 			} finally {
 				this.#committing = committing;
 			}
@@ -363,7 +350,7 @@ export class NavigationMenuStore<
 			this.#contextTriggerId = null;
 		}
 		const parent = this.#parent;
-		if (this.nested && next == null && details.reason === REASONS.linkPress && parent) {
+		if (this.popup.nested && next == null && details.reason === REASONS.linkPress && parent) {
 			parent.setValue(null, details);
 		}
 	};
@@ -379,7 +366,7 @@ export class NavigationMenuStore<
 	 */
 	claimContext = (id: string, element: T["element"] | null): void => {
 		this.#contextTriggerId = id;
-		this.activeTrigger.set(id, element);
+		this.popup.activeTrigger.set(id, element);
 		if (element) {
 			this.#prevTrigger = element;
 		}
@@ -424,7 +411,7 @@ export class NavigationMenuStore<
 		const { next, details, source } = request;
 		const trigger = (next ? this.triggerFor(details.trigger) : undefined) ?? this.#owner();
 		if (!trigger?.requestOpenChange(next, details, source)) {
-			this.announce(next, details, source);
+			this.popup.announce(next, details, source);
 		}
 		return false;
 	}
@@ -466,8 +453,8 @@ export class NavigationMenuStore<
 
 	// 5. Lifetime
 	/** Starts the store's effects. Call once, while the Root initialises. */
-	override connect(): void {
-		super.connect();
+	connect(): void {
+		this.popup.connect();
 		this.#value.connect();
 		// An inline Viewport that focus left is reachable again once the value changes.
 		watch(
