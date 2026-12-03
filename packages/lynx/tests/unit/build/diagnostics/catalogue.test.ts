@@ -124,6 +124,10 @@ const SAMPLES: { [Code in BuildCode]: BuildDetails[Code] } = {
 	svelte_config_option_unsupported: { key: "accessors" },
 	iife_ignored: { value: "true" },
 	main_thread_asset_missing: { file: ".lynx/main/main-thread.js" },
+	main_thread_script_unreadable: {
+		file: ".lynx/main/main-thread.js",
+		reason: "Unexpected token (1:4)",
+	},
 	rsbuild_swc_missing: {},
 	spread_setter_moved: {
 		file: "/app/node_modules/svelte/src/internal/client/reactivity/props.js",

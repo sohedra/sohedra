@@ -29,7 +29,8 @@ interface Entries {
 		| "snapshot-action"
 		| "device"
 		| "syntax"
-		| "lowering";
+		| "lowering"
+		| "bigint-zero";
 	development: "snapshot" | "device";
 }
 
@@ -47,6 +48,7 @@ const ENTRIES: { [Mode in SharedMode]: Record<Entries[Mode], string> } = {
 		device: "./device/index.ts",
 		syntax: "./syntax/index.ts",
 		lowering: "./lowering/index.ts",
+		"bigint-zero": "./bigint-zero/index.ts",
 	},
 	development: {
 		snapshot: "./snapshot/index.ts",
