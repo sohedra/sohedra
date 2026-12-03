@@ -85,13 +85,6 @@ const LYNX_TEMPLATE_PLUGIN = Symbol.for("LynxTemplatePlugin");
 const SWC_DEFAULTS = {
 	jsc: {
 		parser: { decorators: true },
-		/**
-		 * A lowered private field is an entry of a WeakMap keyed by its instance, and PrimJS never
-		 * frees one whose value reaches its key, as Svelte's blocks' `this`-capturing arrow fields do.
-		 *
-		 * @workaround private-fields-as-properties kind=lynx-bug upstream=https://github.com/lynx-family/primjs/issues/406 delete-when="the oldest Lynx the binding supports ships a PrimJS that frees a WeakMap entry whose value reaches its key"
-		 */
-		assumptions: { privateFieldsAsProperties: true },
 		transform: { useDefineForClassFields: false, optimizer: { simplify: true } },
 	},
 	// Boundary: SWC's type of the parser asks for the syntax, which `detectSyntax` picks per file.

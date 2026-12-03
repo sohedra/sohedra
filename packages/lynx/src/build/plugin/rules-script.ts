@@ -1,7 +1,7 @@
 // Rsbuild's JavaScript rule, split by thread: each thread compiles the page's scripts as it runs
 // them.
 
-import type { ChainIdentifier, RspackChain } from "@rsbuild/core";
+import type { ChainIdentifier, Rspack, RspackChain } from "@rsbuild/core";
 
 import { PACKAGE_NAME } from "../../wire/index.ts";
 import type { Thread } from "../../wire/index.ts";
@@ -37,6 +37,16 @@ const MAIN_THREAD_ENV = {
 		"transform-unicode-property-regex",
 	],
 };
+
+/**
+ * Svelte's private fields become properties, over the app's `tools.swc`: as WeakMap entries, PrimJS
+ * never frees its blocks. Not the app's: SWC lowers `#x in` wrong with this assumption.
+ *
+ * @workaround private-fields-as-properties kind=lynx-bug upstream=https://github.com/lynx-family/primjs/issues/406 delete-when="the oldest Lynx the binding supports ships a PrimJS that frees a WeakMap entry whose value reaches its key"
+ */
+const FIELDS_AS_PROPERTIES = {
+	privateFieldsAsProperties: true,
+} satisfies NonNullable<NonNullable<Rspack.SwcLoaderOptions["jsc"]>["assumptions"]>;
 
 /** `.svelte.` anywhere in the name, as vite-plugin-svelte has it: Svelte's docs name rune test files `*.svelte.test.js`. */
 export const SVELTE_MODULE: RegExp = /\.svelte\.(?:[^\\/]+\.)?[cm]?[jt]s$/;
@@ -90,6 +100,14 @@ function withGlobals(options: SwcOptions, vars: Record<string, string>): SwcOpti
 				},
 			},
 		},
+	};
+}
+
+function withFieldsAsProperties(options: SwcOptions): SwcOptions {
+	const jsc = options.jsc ?? {};
+	return {
+		...options,
+		jsc: { ...jsc, assumptions: { ...jsc.assumptions, ...FIELDS_AS_PROPERTIES } },
 	};
 }
 
@@ -160,17 +178,27 @@ export function splitScriptRule(options: {
 
 	jsMain.uses.clear();
 	for (const rules of threads) {
-		const rule = threadRule(jsMain, rules);
-		if (type !== undefined) rule.type(type);
-		// A copy of each use: `uses.merge` would share Rsbuild's use objects between the layers, and
-		// the last layer's SWC options would win.
-		for (const [name, use] of Object.entries(uses)) {
-			rule
-				.use(name)
-				.loader(use.get("loader"))
-				.options(name === CHAIN_ID.USE.SWC ? swc[rules.thread] : use.get("options"));
+		const own = swc[rules.thread];
+		// Before the thread's branch: a module takes the first branch that matches.
+		const svelte = jsMain
+			.oneOf(`${PACKAGE_NAME}:${rules.thread}:svelte`)
+			.issuerLayer(LAYERS[rules.thread])
+			.descriptionData({ name: /^svelte$/ });
+		for (const [rule, options] of [
+			[svelte, withFieldsAsProperties(own)],
+			[threadRule(jsMain, rules), own],
+		] as const) {
+			if (type !== undefined) rule.type(type);
+			// A copy of each use: `uses.merge` would share Rsbuild's use objects between the layers, and
+			// the last layer's SWC options would win.
+			for (const [name, use] of Object.entries(uses)) {
+				rule
+					.use(name)
+					.loader(use.get("loader"))
+					.options(name === CHAIN_ID.USE.SWC ? options : use.get("options"));
+			}
+			useMainThreadFunctions(rule, rules);
 		}
-		useMainThreadFunctions(rule, rules);
 	}
 	return swc;
 }

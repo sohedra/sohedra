@@ -1,5 +1,5 @@
-// The build lowers private fields to properties (private-fields-as-properties), with SWC's own
-// assumption, which lowers `#x in` wrong. The build's lowering of private fields is checked in
+// The build lowers Svelte's private fields to properties (private-fields-as-properties), not the
+// app's: SWC's assumption lowers `#x in` wrong. The build's lowering is checked in
 // tests/build/plugin/lowering.test.ts.
 
 import vm from "node:vm";
@@ -7,11 +7,11 @@ import vm from "node:vm";
 import { rspack } from "@rsbuild/core";
 import { describe, expect, it } from "@rstest/core";
 
-describe("the reason #x in throws with private fields as properties", () => {
+describe("the reason an app's private fields stay in WeakMaps", () => {
 	// A canary: SWC lowers `#x in` to a call of the field's WeakMap even when the field is a
-	// property, so it calls `has` on the property's name. When SWC lowers it right, check
-	// `Branded.has` in tests/fixtures/build/apps/lowering again, and drop the README's line on it.
-	it("is that SWC lowers it to a WeakMap's has: the README's line on #x in stays", () => {
+	// property, so it calls `has` on the property's name. When SWC lowers it right, the assumption
+	// can take every module, and the README's line on the app's classes can go.
+	it("is that SWC lowers #x in to a WeakMap's has with the assumption", () => {
 		const { code } = rspack.experiments.swc.transformSync(
 			"class Branded { #brand = 1; static has(value) { return #brand in value; } }",
 			{

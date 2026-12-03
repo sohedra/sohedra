@@ -72,7 +72,7 @@ describe("syntax PrimJS refuses or gets wrong", () => {
 	it("keeps its meaning, in the first frame and on the background", async () => {
 		const { page } = startDevicePage(scriptsOf(build));
 		try {
-			const checks = Array.from({ length: 10 }, () => "true").join(" ");
+			const checks = Array.from({ length: 11 }, () => "true").join(" ");
 			expect(page.engine.texts()).toEqual([checks]);
 			await page.settle();
 			expect(page.errors.map(String)).toEqual([]);

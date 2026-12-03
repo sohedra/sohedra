@@ -53,13 +53,14 @@ promises, and so does an `import()` of a bundle already loaded (the bundler's ru
 compiled with the page's modules): `await` them, but don't test them with `instanceof Promise`. The
 standard `fetch` of `@sohedra/lynx-polyfill` returns the engine's.
 
-The build makes a class's private fields (`#x`) non-enumerable properties, on both threads, with
-SWC's `privateFieldsAsProperties`. SWC's default keeps them in WeakMaps, and PrimJS never frees an
-entry whose value reaches the instance, which Svelte's blocks' arrow functions do. So
-`Object.getOwnPropertyNames` and a `Proxy` see them, and `#x in value` throws on a device: SWC
-lowers it wrong with this setting. A test run keeps private fields native, so it passes there. An
-app that needs `#x in` sets `tools.swc.jsc.assumptions` to `{ privateFieldsAsProperties: false }`,
-and its unmounted Svelte blocks are then never freed on PrimJS.
+By default the build lowers a private field (`#x`) to an entry of a WeakMap keyed by the instance,
+and PrimJS never frees an entry whose value reaches its key
+([lynx-family/primjs#406](https://github.com/lynx-family/primjs/issues/406)). Svelte's blocks keep
+arrow functions that use `this` in private fields, so the build makes Svelte's own private fields
+non-enumerable properties instead, on both threads. The app's classes and its packages' keep
+WeakMaps, since SWC lowers `#x in` wrong with properties. So until PrimJS fixes that issue, an
+instance whose private field holds something that reaches it is never freed. That includes a rune
+class with a `$derived` that reads `this`, since Svelte compiles its fields to private ones.
 
 Everything else of the web and the language comes from
 [`@sohedra/lynx-polyfill`](../../modules/lynx-polyfill), which an app imports in the first line of
