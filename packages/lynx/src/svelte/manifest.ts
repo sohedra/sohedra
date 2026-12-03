@@ -73,6 +73,24 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		test: COMPILER,
 	},
 	{
+		id: "dev-element-places",
+		program: "build",
+		file: "src/compiler/phases/3-transform/client/transform-template/index.js",
+		anchor: "'$.add_locations',",
+		reliesOn:
+			"a development build passes `$.add_locations` its template's element places as the last argument, a list of `[line, column, children]` counted from 1 and 0 in the text it compiled, which the build moves back to the component as written",
+		test: COMPILER,
+	},
+	{
+		id: "dev-svelte-element-place",
+		program: "build",
+		file: "src/compiler/phases/3-transform/client/visitors/SvelteElement.js",
+		anchor: "const location = dev && locator(node.start);",
+		reliesOn:
+			"a development build passes `$.element` the place of a `<svelte:element>` as the last argument, `[line, column]`, counted like a template's, which the build moves back the same way",
+		test: COMPILER,
+	},
+	{
 		id: "template-node-shapes",
 		program: "build",
 		file: "src/compiler/phases/1-parse/read/options.js",

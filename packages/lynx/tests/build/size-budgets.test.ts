@@ -10,6 +10,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "@rstest/core";
 
+import { SOURCE_ATTRIBUTE } from "../../src/wire/index.ts";
 import { scanDevText } from "../dev-text/scanner.ts";
 import { buildApp, cleanBuild, scriptsOf } from "./build-app.ts";
 import type { AppBuild } from "./build-app.ts";
@@ -69,5 +70,11 @@ describe("a production build of a thread's script", () => {
 
 	it("holds no text only a development build shows: a page's main thread", () => {
 		expect(developmentText(scriptsOf(page).mainThread)).toEqual([]);
+	});
+
+	// A name, which the scan leaves out: a bundle may have one for other reasons. The background's
+	// runtime alone has no renderer, and a page's background keeps what `DEV` guards (see above).
+	it("reads no element's source: the main thread's runtime never names it", () => {
+		expect(scriptsOf(runtime).mainThread).not.toContain(SOURCE_ATTRIBUTE);
 	});
 });

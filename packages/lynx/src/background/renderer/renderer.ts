@@ -19,11 +19,12 @@ import {
 	OpCode,
 	removedEventSpelling,
 	ROOT_ID,
+	SOURCE_ATTRIBUTE,
 	TEXT_CONTAINERS,
 } from "../../wire/index.ts";
 import type { LynxEventType } from "../../wire/index.ts";
 import { backgroundError } from "../catalogue.ts";
-import { background, DEV } from "../globals.ts";
+import { background, DEV, sourceLocations } from "../globals.ts";
 import { report, reportOnce, warnOnce } from "../report.ts";
 import { branchMarks } from "./branch-marks.ts";
 import { elementClass, svelteListener } from "./element.ts";
@@ -247,6 +248,10 @@ export function createLynxRenderer({ queue, handlers }: RendererState): LynxRend
 		node.attrs?.forEach((value, key) => {
 			if (!isFunction(value)) queue.push([OpCode.SetAttr, id, key, attrValue(key, value)]);
 		});
+		if (DEV && sourceLocations()) {
+			const where = sourceLocation(node);
+			if (where !== undefined) queue.push([OpCode.SetAttr, id, SOURCE_ATTRIBUTE, where]);
+		}
 		// Written again, an input starts from what it holds now.
 		if (again && node.input)
 			queue.push([OpCode.SetAttr, node.lynxId, "default-value", node.input.current]);
