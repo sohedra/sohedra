@@ -9,6 +9,7 @@ tools is in [CONTRIBUTING.md](../CONTRIBUTING.md).
 | [architecture.md](architecture.md)                         | The packages and their imports, the binding's threads, and the primitives: core, platforms, the registry |
 | [code.md](code.md)                                         | How code is written: names, files, shape, design, comments, errors, workarounds                          |
 | [primitives-recipes.md](primitives-recipes.md)             | What several components share, written once: each recipe, its members and its exceptions                 |
+| [concepts.md](concepts.md)                                 | Each job the primitives do one way: the way, the twin to start from and the check that enforces it       |
 | [tests.md](tests.md)                                       | Every kind of test, where it runs and the exact command                                                  |
 | [pitfalls.md](pitfalls.md)                                 | What cost real debugging time: Svelte 5.59, Lynx, browsers, tools                                        |
 | [../.agents/skills/README.md](../.agents/skills/README.md) | The skills for working here, and when to use each                                                        |

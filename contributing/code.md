@@ -228,7 +228,7 @@ Read it as a strict reviewer would, then run `sohedra-unslop`:
 5. Is every derived pure, does every effect say what it is for without copying state, and do
    teardowns read only captured values?
 6. Does the component use its family's recipe ([primitives-recipes.md](primitives-recipes.md)), or
-   is it a listed exception?
+   is it a listed exception? Does every job listed in [concepts.md](concepts.md) go its one way?
 7. Do the files, names and imports follow [architecture.md](architecture.md)?
 8. Does a change to the `Platform` contract only add an optional member, an optional trailing
    parameter or a wider return type?

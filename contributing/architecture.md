@@ -54,6 +54,8 @@ Headless, unstyled, accessible components. Three packages: `primitives-core` dec
 `primitives-web` and `primitives-lynx` render. Components move in on the web and in core first; Lynx
 follows once they are there, with the web as its reference: a Lynx part has every part and prop of
 its web twin that the platform allows, and says in its doc comment why it leaves one out.
+[concepts.md](concepts.md) lists the jobs the primitives do one way, each with its twin and its
+check.
 
 ### Core decides; a platform wires
 
