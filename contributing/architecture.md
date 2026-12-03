@@ -89,10 +89,11 @@ its web twin that the platform allows, and says in its doc comment why it leaves
 A store is a runes class in core: one per component (`SwitchStore`), a `<X><Part>Store` for a part
 that holds state its root doesn't, and in a job, a store for what a shared part holds
 (`PopupTriggerStore`, `PositionerStore`). Every class in a component folder is a `…Store`, or the
-component's `…Handle` (`PopoverHandle`). Building blocks a store owns keep a plain noun and live in
-`foundation/`: `Controllable`, `ClaimedValue`, `CommittedValue`, `Presence`, `Timeout`,
-`DismissInteraction`, `HoverInteraction`, `FieldControlLink`. `PopupStore` is a shared store each
-popup kind owns: the kind declares `readonly popup` and assigns it in its constructor
+component's `…Handle` (`PopoverHandle`). A class is named for what it holds, and only a part's own
+store ends in `Store`: building blocks a store owns keep a plain noun and live in `foundation/`:
+`Controllable`, `ClaimedValue`, `CommittedValue`, `Presence`, `Timeout`, `DismissInteraction`,
+`HoverInteraction`, `FieldControlLink`, `PopupOpenRecord`. `PopupStore` is a shared store each popup
+kind owns: the kind declares `readonly popup` and assigns it in its constructor
 (`this.popup = new PopupStore(props, { ...deps, kind, hooks, answers })`). The open pipeline is
 `PopupStore`'s, and so are the kind's fixed answers, from the kind's row of the behavior table. The
 kind passes hooks for its steps of the pipeline and a plain function for each answer that follows

@@ -25,6 +25,9 @@ clever for its own sake. The rules hold in every package; the primitives add the
   **Primitives:** a store or building block takes `(props, deps)`, a wiring one of the two forms in
   [architecture.md](architecture.md#wiring), and rule functions and intents keep the arguments they
   have.
+- **No boolean flag arguments.** A boolean that picks what a function does is an option, named in an
+  options object: `close({ immediate: true })`, never `close(true)`. A boolean the function takes as
+  its value (`setOpen(next)`, `hear(open)`) is not a flag.
 - **Exported functions state their types** (`isolatedDeclarations`, where a package turns it on).
 - **Type escapes** (`as`, `any`, `@ts-expect-error`) only at boundaries, such as thread entries and
   untyped Svelte or Lynx APIs, each with a one-line comment that starts with `Boundary:` and names
@@ -65,11 +68,14 @@ clever for its own sake. The rules hold in every package; the primitives add the
 
 ## Names (primitives)
 
-A name's first or last word says what it is. The list is closed.
+A name's first or last word says what it is. The list is closed. A class is named for what it holds
+(`Presence`, `ClaimedValue`, `PopupOpenRecord`), and only a part's own store ends in `Store`. Older
+classes that end in `Store` without being one (`PopupStore`, `ActiveTriggerStore`) take a name for
+what they hold when a change reworks their file.
 
 | Word                             | Is                                                                                       |
 | -------------------------------- | ---------------------------------------------------------------------------------------- |
-| `…Store`                         | A core class with state or lifetime work, built by a part or a handle                    |
+| `…Store`                         | A part's own store: the core class with its state and decisions, built by it or a handle |
 | `…StoreProps`, `…StoreDeps`      | The two constructor arguments of a store; a building block's are `…Props` and `…Deps`    |
 | `<x>-rules.ts`                   | Pure decisions                                                                           |
 | `use…`                           | Called once while a part initialises; may read contexts and start effects; returns props |
