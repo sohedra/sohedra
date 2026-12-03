@@ -137,6 +137,27 @@ describe("SliderStore", () => {
 		expect(store.userChanges).toBe(2);
 	});
 
+	it("counts a commit of the user's changes, with the thumbs they moved since the last one", () => {
+		const { store } = setup({ defaultValue: [20, 40] });
+		const drag = { reason: "drag", event, cancel() {}, isCanceled: false } as never;
+		store.setValue([30, 40], drag);
+		store.setValue([50, 50], drag);
+		expect(store.userCommits).toBe(0);
+
+		store.commit([50, 50], "drag", event);
+		expect(store.userCommits).toBe(1);
+		expect([0, 1].map((index) => store.isCommittedByUserChange(index))).toEqual([true, true]);
+
+		// A commit with no accepted user change since the last one counts nothing.
+		store.commit([50, 50], "drag", event);
+		store.inputChange(45, 0, "input-change", event);
+		expect(store.userCommits).toBe(1);
+
+		store.inputChange(40, 0, "keyboard", event);
+		expect(store.userCommits).toBe(2);
+		expect([0, 1].map((index) => store.isCommittedByUserChange(index))).toEqual([true, false]);
+	});
+
 	it("ignores a change that breaks the minimum distance", () => {
 		const onValueChange = vi.fn();
 		const { store } = setup({

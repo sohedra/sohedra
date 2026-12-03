@@ -212,7 +212,7 @@ describe("Slider.Root", () => {
 			expect(events).toEqual(["input 51", "change 51"]);
 		});
 
-		it("fires input then change for the press and for each move of a drag", async () => {
+		it("fires input for the press and each move of a drag, and change once on release", async () => {
 			const screen = await render(SliderInForm, { ...sized, defaultValue: 0 });
 			const slider = screen.getByRole("slider");
 			const events = recordInputEvents(slider.element() as HTMLInputElement);
@@ -220,7 +220,18 @@ describe("Slider.Root", () => {
 			await drag(screen.getByTestId("control"), 40, 100);
 
 			await expect.element(slider).toHaveAttribute("aria-valuenow", "50");
-			expect(events).toEqual(["input 20", "change 20", "input 50", "change 50"]);
+			expect(events).toEqual(["input 20", "input 50", "change 50"]);
+		});
+
+		it("fires no change on release when the press changed nothing", async () => {
+			const screen = await render(SliderInForm, { ...sized, defaultValue: 20 });
+			const slider = screen.getByRole("slider");
+			const events = recordInputEvents(slider.element() as HTMLInputElement);
+
+			await drag(screen.getByTestId("control"), 40, 40);
+
+			await expect.element(slider).toHaveAttribute("aria-valuenow", "20");
+			expect(events).toEqual([]);
 		});
 
 		it("fires on the input of each thumb a change moves, and on no other", async () => {

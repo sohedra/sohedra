@@ -319,6 +319,10 @@
 		attachUserChanges(
 			() => slider.userChanges,
 			() => slider.isMovedByUserChange(index),
+			{
+				count: () => slider.userCommits,
+				moved: () => slider.isCommittedByUserChange(index),
+			},
 		),
 		attachFocus,
 		attachToField,

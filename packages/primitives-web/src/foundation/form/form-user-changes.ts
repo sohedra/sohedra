@@ -14,14 +14,23 @@ export function isUserChangeEvent(event: Event): boolean {
 	return announcements.has(event);
 }
 
+/** A store's count of commits of the user's changes, and whether the latest moved this input. */
+export interface UserCommits {
+	readonly count: () => number;
+	readonly moved: () => boolean;
+}
+
 /**
  * Announces the user's accepted changes on a control's input as a native field's own edits are: each
  * time `changes` (the store's count of them) moves, the input fires bubbling `input` then `change`,
- * unless `moved` says the change left this input alone. A value the app sets fires nothing.
+ * unless `moved` says the change left this input alone. With `commits`, a change fires only `input`
+ * and each commit fires `change`, as a native range input does on release. A value the app sets
+ * fires nothing.
  */
 export function attachUserChanges(
 	changes: () => number,
 	moved: () => boolean = ALWAYS,
+	commits?: UserCommits,
 ): Attachment<HTMLInputElement> {
 	const announce = (input: HTMLInputElement, type: "input" | "change") => {
 		const event = new Event(type, { bubbles: true });
@@ -35,10 +44,24 @@ export function attachUserChanges(
 			() => {
 				if (moved()) {
 					announce(input, "input");
-					announce(input, "change");
+					if (!commits) {
+						announce(input, "change");
+					}
 				}
 			},
 			{ lazy: true },
 		);
+		if (commits) {
+			// The input announces each commit of the user's changes that moved it.
+			watch(
+				commits.count,
+				() => {
+					if (commits.moved()) {
+						announce(input, "change");
+					}
+				},
+				{ lazy: true },
+			);
+		}
 	};
 }
