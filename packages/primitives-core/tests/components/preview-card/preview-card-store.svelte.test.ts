@@ -226,5 +226,14 @@ describe("PreviewCardStore", () => {
 			expect(detached.popup.setOpen(true, hover())).toBe(false);
 			expect(handle.isOpen).toBe(false);
 		});
+
+		it("holds the store while its Root is connected", () => {
+			const handle = createPreviewCardHandle();
+			const { store } = setup({ handle });
+			expect(handle[HANDLE_STORE]).toBe(store);
+			store.popup.setOpen(true, hover());
+			flushSync();
+			expect(handle.isOpen).toBe(true);
+		});
 	});
 });

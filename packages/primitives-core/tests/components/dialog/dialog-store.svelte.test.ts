@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createAlertDialogHandle } from "../../../src/components/alert-dialog/index.js";
 import { createDialogHandle } from "../../../src/components/dialog/index.js";
 import { createChangeEventDetails, REASONS } from "../../../src/foundation/kernel/index.js";
-import { HANDLE_ATTACH } from "../../../src/foundation/popup/index.js";
+import { HANDLE_ATTACH, HANDLE_STORE } from "../../../src/foundation/popup/index.js";
 import { createDialog, type DialogOptions, type DialogProps } from "../../kit/kit-dialog.svelte.js";
 import { element, event } from "../../kit/kit-stand-ins.js";
 
@@ -69,6 +69,16 @@ describe("DialogStore", () => {
 		expect(dialog.popup.defaultInitialFocus("mouse")).toBe(true);
 		expect(drawer.popup.defaultInitialFocus("mouse")).toBe(popup);
 		expect(drawer.popup.defaultInitialFocus("keyboard")).toBe(popup);
+	});
+
+	it("has no Positioner, so its popup element stands in for one", () => {
+		const dialog = setup().store;
+		const drawer = setup({}, { variant: "drawer" }).store;
+		const popup = element("popup");
+		dialog.popup.setPopupElement(popup);
+		drawer.popup.setPopupElement(popup);
+		expect(dialog.popup.positionerElement).toBe(popup);
+		expect(drawer.popup.positionerElement).toBe(popup);
 	});
 
 	describe("outside presses", () => {
@@ -243,6 +253,12 @@ describe("DialogStore", () => {
 			expect(handle.isOpen).toBe(false);
 			expect(warn).toHaveBeenCalledTimes(3);
 			warn.mockRestore();
+		});
+
+		it("holds the store while its Root is connected", () => {
+			const handle = createDialogHandle();
+			const { store } = setup({ handle });
+			expect(handle[HANDLE_STORE]).toBe(store);
 		});
 
 		it("drives an attached store", () => {

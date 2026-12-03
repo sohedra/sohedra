@@ -305,5 +305,11 @@ describe("TooltipStore", () => {
 			expect(detached.popup.open).toBe(false);
 			expect(handle.isOpen).toBe(false);
 		});
+
+		it("holds the store while its Root is connected", () => {
+			const handle = createTooltipHandle();
+			const { store } = setup({ handle });
+			expect(handle[HANDLE_STORE]).toBe(store);
+		});
 	});
 });

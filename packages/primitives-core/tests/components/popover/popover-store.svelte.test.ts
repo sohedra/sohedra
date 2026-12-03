@@ -485,6 +485,12 @@ describe("PopoverStore", () => {
 });
 
 describe("PopoverHandle", () => {
+	it("holds the store while its Root is connected", () => {
+		const handle = createPopoverHandle();
+		const { store } = setup({ handle });
+		expect(handle[HANDLE_STORE]).toBe(store);
+	});
+
 	it("ignores imperative calls while no root is attached, and follows the attached root", () => {
 		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 		const handle = createPopoverHandle();
