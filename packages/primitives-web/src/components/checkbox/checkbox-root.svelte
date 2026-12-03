@@ -123,6 +123,7 @@
 	const attachChildId: Attachment<HTMLElement> = (element) => {
 		// Reports the rendered id to the parent checkbox.
 		$effect(() => {
+			// The element's id isn't reactive: a new part id renders there, and is reported again.
 			void control.id;
 			return checkbox.registerChildId(element.id);
 		});
@@ -133,6 +134,7 @@
 	const attachIndeterminate: Attachment<HTMLInputElement> = (element) => {
 		// Keeps the input's `indeterminate` property in step with the store.
 		$effect(() => {
+			// A native click clears `indeterminate` and changes `checked`, which writes it back.
 			void checkbox.checked;
 			element.indeterminate = checkbox.indeterminate;
 		});

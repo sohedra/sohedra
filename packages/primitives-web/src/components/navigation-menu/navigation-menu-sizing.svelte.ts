@@ -348,6 +348,7 @@ export function useNavigationMenuSizing(
 		const open = store.popup.open;
 		const popup = store.popup.popupElement as HTMLElement | null;
 		const positioner = store.popup.positionerElement as HTMLElement | null;
+		// A transition that settles measures again.
 		void store.popup.transitionStatus;
 		return webScheduler.microtask(() => {
 			if (!isActive() || !open || !popup || !positioner) {

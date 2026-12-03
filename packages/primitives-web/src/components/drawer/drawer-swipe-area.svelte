@@ -269,6 +269,7 @@
 
 	// The render that opens the drawer resets the popup's swipe variables: re-apply the drag.
 	$effect.pre(() => {
+		// The render that mounts the popup, or gives it a new element, resets its swipe variables.
 		void dialog.popup.mounted;
 		void dialog.popup.popupElement;
 		if (active && untrack(() => styles.applied)) {

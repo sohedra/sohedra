@@ -264,9 +264,9 @@ export function usePositioner(
 		),
 	);
 
-	// Computed again on every position update: a trigger that moved while open moves its cut-out
-	// too.
+	// The internal backdrop's cut-out around the active trigger.
 	const backdropStyle = $derived.by(() => {
+		// Every position update: a trigger that moved while open moves its cut-out too.
 		void positioner.position;
 		return internalBackdropStyle(popup.activeTriggerElement);
 	});

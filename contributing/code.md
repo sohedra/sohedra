@@ -125,7 +125,8 @@ adapter). Names are full words; booleans read as questions (`isOpen`).
 - Effects in parts and wiring are for the platform only: native input values, measuring, focus,
   listeners.
 - **Every effect and `watch` has a comment right above it** that says what outside thing it keeps in
-  step, in one line where it can. `pnpm lint` checks it.
+  step, in one line where it can. A `void x` read that only makes a reaction depend on `x` has one
+  too, saying why `x` must re-run it; `void promise` only drops a promise. `pnpm lint` checks both.
 - Deriveds are pure. Teardowns read captured values, never props: a prop read in a teardown can be
   stale (see [pitfalls.md](pitfalls.md)).
 - The library behaves the same with Svelte's `experimental.async` on and off, so a decision is made

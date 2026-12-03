@@ -160,6 +160,7 @@
 			if (!slider.inset) {
 				return;
 			}
+			// The value moves the thumb; becoming the first or the last thumb changes its inset.
 			void [percent, index, last];
 			untrack(measure);
 			return webScheduler.microtask(measure);
@@ -298,6 +299,7 @@
 	const attachValue: Attachment<HTMLInputElement> = (input) => {
 		// The input's value and default follow the thumb's value.
 		$effect.pre(() => {
+			// The range attributes clamp and round the input's value: it is written again after them.
 			void [slider.min, slider.max, slider.step];
 			const value = String(thumbValue ?? "");
 			if (input.value !== value) {

@@ -125,6 +125,7 @@ export function useCursorTracking(
 ): void {
 	// Follows the pointer over the page while the popup is there to follow it.
 	$effect(() => {
+		// The store asks for the pointer to be followed over the page again.
 		void cursor.rejoins;
 		const positioner = popup.positionerElement;
 		if (!cursor.enabled) {

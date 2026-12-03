@@ -127,6 +127,7 @@ export function useCollapsiblePanelMotion<State>(
 		// Each phase of an open or a close, once the update showing it is applied: the rules decide
 		// what the phase needs from how the panel animates; this measures it and tells the store.
 		$effect(() => {
+			// Each phase, read untracked below: the open state, the mount and the transition.
 			void [collapsible.open, collapsible.mounted, collapsible.transitionStatus];
 			const preventOpenAnimation = panel.preventOpenAnimation;
 			return untrack(() => {

@@ -288,6 +288,7 @@ export function useSelectPopupAlignment(
 		const popup = store.popup.popupElement as HTMLElement | null;
 		const list = store.listElement as HTMLElement | null;
 		const aligned = store.alignItemWithTriggerActive;
+		// Placing reads these untracked: a change in either places the popup again.
 		void store.highlightItemOnHover;
 		void options().rtl;
 		if (!open || !trigger || !positionerElement || !popup || (aligned && !positioned)) {

@@ -88,6 +88,7 @@
 	 * measures the toast; a reused root drops the last lifecycle's swipe first.
 	 */
 	const attachLifecycle: Attachment<HTMLElement> = () => {
+		// Another toast, or the same one starting again, is a new lifecycle; the store decides.
 		void [root.toast.id, root.toast.transitionStatus];
 		untrack(() => {
 			const step = root.lifecycle();

@@ -118,6 +118,7 @@
 	// While the popup moves to another trigger, waits for the Positioner's animations, then tells
 	// the popup the move finished. A move to yet another trigger waits afresh.
 	$effect(() => {
+		// A new anchor while the move runs starts the wait again.
 		void view.anchorElement;
 		if (!view.activeTrigger.triggerChanging) {
 			return;

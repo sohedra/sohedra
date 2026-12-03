@@ -39,6 +39,7 @@
 		// Measures the active tab again after every change that can move it: the selection, the
 		// tabs, a resize of the list or a tab.
 		$effect(() => {
+			// A resize of the list or a tab, and a selection's direction beside its value.
 			void list.layoutVersion;
 			void root.tabActivationDirection;
 			const listElement = list.element as HTMLElement | null;

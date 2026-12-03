@@ -284,6 +284,7 @@
 		}
 		const progress =
 			!dialog.popup.open || dialog.nestedInDialog ? 0 : (drawer.snapPointProgress ?? 0);
+		// The frontmost drawer's height goes to the provider with the progress, read untracked.
 		void drawer.stack.frontmostHeight;
 		return webScheduler.microtask(() =>
 			untrack(() => feedback.applyProgress(progress, true, false)),

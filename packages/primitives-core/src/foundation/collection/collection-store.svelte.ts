@@ -68,6 +68,7 @@ export class CollectionStore<
 
 	// 3. State
 	readonly #snapshot: Snapshot<T, Metadata> = $derived.by(() => {
+		// The plain map of registrations isn't reactive: each registration and invalidation bumps it.
 		void this.#version;
 		const next = this.#takeSnapshot();
 		const last = this.#last;

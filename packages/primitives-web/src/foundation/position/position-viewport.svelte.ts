@@ -168,6 +168,7 @@ export function useViewport(
 	// Resizes the popup for new content: measures its natural size, then animates
 	// `--popup-width` and `--popup-height` from the old size to it.
 	$effect(() => {
+		// New content is a new payload: the popup is measured again.
 		void popup.payload;
 		const mounted = popup.mounted;
 		const popupElement = popup.popupElement as HTMLElement | null;

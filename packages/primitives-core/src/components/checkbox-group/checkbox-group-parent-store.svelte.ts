@@ -55,6 +55,7 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 	);
 	/** The children the parent controls, by their rendered ids. */
 	readonly ariaControls: string | undefined = $derived.by(() => {
+		// The plain map of child ids isn't reactive: each report and removal bumps it.
 		void this.#childIdsVersion;
 		const ids: string[] = [];
 		for (const value of this.#allValues) {

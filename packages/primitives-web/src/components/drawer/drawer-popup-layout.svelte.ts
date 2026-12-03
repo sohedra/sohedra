@@ -73,6 +73,7 @@ export function useDrawerPopupLayout(
 	// stack and the snap points.
 	$effect.pre(() => {
 		const element = dialog.popup.popupElement as HTMLElement | null;
+		// A nested drawer that opens or closes changes the popup's height.
 		void dialog.nestedOpenDrawerCount;
 		if (!dialog.popup.mounted) {
 			drawer.stack.clearPopupHeight();

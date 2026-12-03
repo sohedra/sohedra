@@ -1,7 +1,8 @@
 // The comment rules of contributing/code.md that lint can't hold, in the primitives packages:
 // - effect-comment: every `$effect`, `$effect.pre`, `watch` and `watch.pre` call in `src/` has a
 //   comment above it that says what outside thing it keeps in step. One-line `const` captures may
-//   sit between.
+//   sit between. A `void` read that only makes a reaction depend on a value (`void a.b`,
+//   `void [a, b]`, not `void promise()`) has a comment right above it: why that read re-runs it.
 // - comment-length: a comment this branch adds or changes runs three lines at most, counting the
 //   lines with text. Doc comments, `@component` comments and tool directives don't count.
 // - banned-words: no file names the library the primitives started from, uses the words of
@@ -24,6 +25,11 @@ const SOURCE = /\.(?:[cm]?[jt]s|svelte)$/;
 const TEXT = /\.(?:[cm]?[jt]s|svelte|json|jsonc|md|css|html|txt|yml|yaml)$/;
 const EFFECT = /(?:\$effect(?:\.pre)?|(?<![\w.$])watch(?:\.pre)?)\(/;
 const CAPTURE = /^(?:const|let)\s+[\w$]+(?:\s*:\s*[^=]+)?\s*=\s*[^;]*;$/;
+// A read for its dependency alone: member chains, calls without arguments, or an array of them.
+const READ = String.raw`[\w$#]+(?:\(\))?(?:\??\.[\w$#]+(?:\(\))?)*`;
+const VOID_READ = new RegExp(
+	String.raw`^void\s+(?:${READ}|\[\s*${READ}(?:\s*,\s*${READ})*\s*,?\s*\]);$`,
+);
 const TOOL =
 	/^(?:\/\/\/|\/\/\s*(?:oxlint-|eslint-|@ts-|prettier-ignore|svelte-ignore)|<!--\s*svelte-ignore)|@__PURE__|#__NO_SIDE_EFFECTS__/;
 const MARKER = /^\/\/ \d+\. /;
@@ -61,7 +67,7 @@ const WORD_SKIPS = new Set(["NOTICE.txt"]);
 /** Files whose long comments the length rule allows, each with why, or "todo:" to fix. */
 const LENGTH_EXEMPTIONS: Record<string, string> = {};
 
-/** Where an effect in the primitives' `src/` has no comment above it. */
+/** Where an effect, or a `void` read for a dependency, in the primitives' `src/` lacks its comment. */
 export function checkEffectComments(root: string): string[] {
 	const problems: string[] = [];
 	for (const pkg of PRIMITIVES) {
@@ -74,6 +80,15 @@ export function checkEffectComments(root: string): string[] {
 			const lines = code.split("\n");
 			lines.forEach((line, index) => {
 				const statement = line.trim();
+				if (VOID_READ.test(statement)) {
+					const first = !VOID_READ.test(lines[index - 1]?.trim() ?? "");
+					if (first && !commentEnds.has(index)) {
+						problems.push(
+							`${file}:${index + 1}: say in a comment right above this read why it must re-run the reaction it is in.`,
+						);
+					}
+					return;
+				}
 				if (!EFFECT.test(statement) || /^(?:export\s+)?function\s+watch\b/.test(statement)) return;
 				let above = index - 1;
 				while (above >= 0 && CAPTURE.test(lines[above]!.trim())) above--;
