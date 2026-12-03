@@ -14,6 +14,7 @@ import {
 	Controllable,
 	createChangeEventDetails,
 	createGenericEventDetails,
+	keepShallowEqual,
 	type NumberFormatOptions,
 	type Orientation,
 	type Platform,
@@ -144,10 +145,8 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	#lastUsed = $state(-1);
 	#control: T["element"] | null = $state.raw(null);
 	#indicatorPosition: readonly (number | undefined)[] = $state.raw([undefined, undefined]);
-	// Nothing renders these: the reason of the last applied change (a press's commit reports it), and
-	// the last values, kept while a change leaves them equal, so readers re-run only on a real change.
+	// Nothing renders this: the reason of the last applied change (a press's commit reports it).
 	#lastChangeReason: SliderRootChangeEventReason = REASONS.none;
-	#lastValues: number[] | null = null;
 	// How many of the user's changes were accepted, and the thumbs the latest one moved.
 	#userChanges = $state(0);
 	#movedThumbs: readonly number[] = [];
@@ -201,16 +200,10 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	readonly locale: unknown = $derived.by(() => this.#props().locale);
 	/** Whether the value is an array, including a single-thumb array. */
 	readonly isArrayValue: boolean = $derived.by(() => Array.isArray(this.#value.current));
-	/** The thumbs' values, clamped to the range and in ascending order. */
-	readonly values: readonly number[] = $derived.by(() => {
-		const next = toSliderValues(this.#value.current, this.min, this.max);
-		const last = this.#lastValues;
-		if (last && areValuesEqual(last, next)) {
-			return last;
-		}
-		this.#lastValues = next;
-		return next;
-	});
+	/** The thumbs' values, clamped and in ascending order; an equal list keeps its identity. */
+	readonly values: readonly number[] = $derived.by(
+		keepShallowEqual(() => toSliderValues(this.#value.current, this.min, this.max)),
+	);
 	/** The value the field validates and a form submits: the values of a range, else the one. */
 	readonly fieldValue: SliderValue = $derived(this.isArrayValue ? this.values : this.values[0]!);
 	/** Every thumb's value, formatted with the slider's `locale` and `format`. */

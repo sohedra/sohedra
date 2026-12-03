@@ -7,6 +7,7 @@ import {
 	CommittedValue,
 	Controllable,
 	createChangeEventDetails,
+	keepShallowEqual,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
@@ -80,18 +81,6 @@ interface SelectionPhase {
 	readonly values: readonly unknown[];
 }
 
-function sameValues(a: readonly unknown[], b: readonly unknown[]): boolean {
-	if (a.length !== b.length) {
-		return false;
-	}
-	for (let index = 0; index < a.length; index += 1) {
-		if (!Object.is(a[index], b[index])) {
-			return false;
-		}
-	}
-	return true;
-}
-
 /**
  * A select's value and its selection: the controllable value, which item is selected, how it is
  * submitted and how the field sees it. The selected index follows the value while the popup is
@@ -112,9 +101,6 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 		initial: { index: null, values: EMPTY },
 	});
 	readonly #initialValue: unknown;
-	// The last list of values, kept while each new one is equal to it, so readers of `values` re-run
-	// only on a real change.
-	#lastValues: readonly unknown[] | null = null;
 	// How many items the last settled render had (reconciling skips the first), and the pending
 	// check of an emptied list.
 	#rendered = 0;
@@ -136,18 +122,12 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 	readonly items: SelectItems | undefined = $derived.by(() => this.#props().items);
 	/** The value: the binding's, or the select's own while it is unset. */
 	readonly current: unknown = $derived.by(() => this.#value.current);
-	/** The registered items' values by index. */
-	readonly values: readonly unknown[] = $derived.by(() => {
-		const values = this.#select.collection.entries.map(
-			(entry) => entry.registration.metadata?.value,
-		);
-		const last = this.#lastValues;
-		if (last && sameValues(last, values)) {
-			return last;
-		}
-		this.#lastValues = values;
-		return values;
-	});
+	/** The registered items' values by index; an equal list keeps the last one's identity. */
+	readonly values: readonly unknown[] = $derived.by(
+		keepShallowEqual(() =>
+			this.#select.collection.entries.map((entry) => entry.registration.metadata?.value),
+		),
+	);
 	readonly #matchedIndex: number | null = $derived.by(() =>
 		findSelectionIndex(this.values, this.current, this.isItemEqualToValue, this.multiple),
 	);
