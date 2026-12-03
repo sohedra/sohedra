@@ -39,7 +39,8 @@
 	}
 </script>
 
-{#if outsideButtons}<button data-testid="first">first</button>{/if}
+<!-- Links and the outside buttons carry tabindex 0: WebKit's Tab skips them without one. -->
+{#if outsideButtons}<button data-testid="first" tabindex="0">first</button>{/if}
 <NavigationMenu.Root bind:this={root} bind:value {...rootProps}>
 	<NavigationMenu.List style={row ? "display: flex" : undefined}>
 		<NavigationMenu.Item value="item-1">
@@ -47,9 +48,9 @@
 				>Item 1</NavigationMenu.Trigger
 			>
 			<NavigationMenu.Content data-testid="popup-1">
-				<NavigationMenu.Link href="#link-1">Link 1</NavigationMenu.Link>
+				<NavigationMenu.Link tabindex={0} href="#link-1">Link 1</NavigationMenu.Link>
 				{#if !topLevelLink && !disabledTrigger}
-					<NavigationMenu.Link href="#link-2">Link 2</NavigationMenu.Link>
+					<NavigationMenu.Link tabindex={0} href="#link-2">Link 2</NavigationMenu.Link>
 				{/if}
 			</NavigationMenu.Content>
 		</NavigationMenu.Item>
@@ -58,17 +59,17 @@
 				<NavigationMenu.Trigger data-testid="trigger-2">Item 2</NavigationMenu.Trigger>
 				<NavigationMenu.Content data-testid="popup-2">
 					{#if topLevelLink}
-						<NavigationMenu.Link href="#link-2">Link 2</NavigationMenu.Link>
+						<NavigationMenu.Link tabindex={0} href="#link-2">Link 2</NavigationMenu.Link>
 					{:else}
-						<NavigationMenu.Link href="#link-3">Link 3</NavigationMenu.Link>
-						<NavigationMenu.Link href="#link-4">Link 4</NavigationMenu.Link>
+						<NavigationMenu.Link tabindex={0} href="#link-3">Link 3</NavigationMenu.Link>
+						<NavigationMenu.Link tabindex={0} href="#link-4">Link 4</NavigationMenu.Link>
 					{/if}
 				</NavigationMenu.Content>
 			</NavigationMenu.Item>
 		{/if}
 		{#if topLevelLink}
 			<NavigationMenu.Item>
-				<NavigationMenu.Link href="#top-level-link" data-testid="top-level-link"
+				<NavigationMenu.Link tabindex={0} href="#top-level-link" data-testid="top-level-link"
 					>Top level link</NavigationMenu.Link
 				>
 			</NavigationMenu.Item>
@@ -84,4 +85,4 @@
 		</NavigationMenu.Positioner>
 	</NavigationMenu.Portal>
 </NavigationMenu.Root>
-{#if outsideButtons}<button data-testid="last">last</button>{/if}
+{#if outsideButtons}<button data-testid="last" tabindex="0">last</button>{/if}
