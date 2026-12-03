@@ -91,11 +91,12 @@ that holds state its root doesn't, and in a job, a store for what a shared part 
 (`PopupTriggerStore`, `PositionerStore`). Every class in a component folder is a `…Store`, or the
 component's `…Handle` (`PopoverHandle`). Building blocks a store owns keep a plain noun and live in
 `foundation/`: `Controllable`, `ClaimedValue`, `CommittedValue`, `Presence`, `Timeout`,
-`DismissInteraction`, `HoverInteraction`, `FieldControlLink`, `PopupStore`. A popup's kind owns its
-popup (`readonly popup = new PopupStore(props, { ...deps, kind, hooks, answers })`): the open
-pipeline is `PopupStore`'s, and so are the kind's fixed answers, from the kind's row of the behavior
-table. The kind passes hooks for its steps of the pipeline and a plain function for each answer that
-follows its live state; `PopupStore` caches each answer.
+`DismissInteraction`, `HoverInteraction`, `FieldControlLink`. `PopupStore` is a shared store each
+popup kind owns: the kind declares `readonly popup` and assigns it in its constructor
+(`this.popup = new PopupStore(props, { ...deps, kind, hooks, answers })`). The open pipeline is
+`PopupStore`'s, and so are the kind's fixed answers, from the kind's row of the behavior table. The
+kind passes hooks for its steps of the pipeline and a plain function for each answer that follows
+its live state; `PopupStore` caches each answer that takes no arguments.
 
 - **Five numbered sections, in order:** `// 1. Inputs`, `// 2. Owned objects`, `// 3. Public state`,
   `// 4. Intents`, `// 5. Lifetime`. `pnpm lint` checks them.

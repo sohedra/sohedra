@@ -45,19 +45,21 @@ most containers are this.
   method, focus guards) is a fixed answer per kind of popup, read from the behavior table
   (`popup/popup-behavior.ts` in core), not a list of `use…` calls in each part. A popup's inner
   wirings take the one `PopupView`.
-- A kind's store owns its popup:
-  `readonly popup = new PopupStore(props, { ...deps, kind, hooks, answers, applyTriggerData })`.
-  Parts and the shared wiring read shared state from `store.popup` and the kind's own state from the
+- A kind's store owns its popup: it declares `readonly popup` and assigns it in its constructor,
+  `this.popup = new PopupStore(props, { ...deps, kind, hooks, answers, applyTriggerData })`. Parts
+  and the shared wiring read shared state from `store.popup` and the kind's own state from the
   store; a handle reads `store.popup` too.
 - `PopupStore` derives the kind's other fixed answers from its row: whether its Popup manages focus,
   its default initial focus, its Positioner's `inert` and pointer rules while closed, hover's
-  answers, a trigger's focus guards, the instant type an accepted change sets (`instantType`), and
-  closing with no event when its active trigger goes (`lostTrigger`). A kind passes only the answers
-  that follow its live state, each a plain function in `answers` that `PopupStore` caches, its steps
-  of the pipeline in `hooks`, and adds a row or a row field for a new fixed answer instead of a
-  constant, a method or a check of its own name.
-- **Members:** Popover, Select, Tooltip, PreviewCard, Dialog, AlertDialog and Drawer now; Menu,
-  Combobox (and Autocomplete) and NavigationMenu as they move in.
+  answers, a trigger's focus guards, the instant type an accepted change sets (`instantType`),
+  closing with no event when its active trigger goes (`lostTrigger`), dropping the payload of an
+  opening no trigger owns (`payloadWithoutTrigger`), keeping the open method after a close
+  (`openMethod: "kept"`), and placing the popup itself where there is no Positioner (`placedBy`). A
+  kind passes only the answers that follow its live state, each a plain function in `answers` that
+  `PopupStore` caches, its steps of the pipeline in `hooks`, and adds a row or a row field for a new
+  fixed answer instead of a constant, a method or a check of its own name.
+- **Members:** Popover, Select, Tooltip, PreviewCard, NavigationMenu, Dialog, AlertDialog and Drawer
+  now; Menu and Combobox (and Autocomplete) as they move in.
 - **Differs, by name:** Tooltip joins no popup tree (`tree: "none"`) and PreviewCard joins one only
   inside another card (`"own"` otherwise); Tooltip and PreviewCard take no focus, so their Portals
   only move their element; each component's store gives the state its Positioner and Viewport

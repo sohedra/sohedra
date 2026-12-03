@@ -96,11 +96,12 @@ a host or adapter). Names are full words; booleans read as questions (`isOpen`).
 
 ## Classes (primitives)
 
-- Private state is a `#` field; `protected` only for what a subclass passes or overrides.
+- Private state is a `#` field; `protected` only for what a handle subclass passes or overrides
+  (stores own what they share instead of extending it).
 - Public state is a `readonly` field with `$derived`, or a getter over a private field. A user's
   change is an intent, never a public setter: it carries details and can be refused.
-- An intent is an arrow-function field, so a part can hand it over; a method only when a subclass
-  overrides it. Queries and `connect()` are methods.
+- An intent is an arrow-function field, so a part can hand it over; a method only when a handle
+  subclass overrides it. Queries and `connect()` are methods.
 - `$state` only for what something reactive reads; a field nothing renders from is a plain field.
   `$state.raw` for an element, a foreign object, and data that is replaced and never mutated.
 - A constant that depends on nothing in the instance is made once: in `<script module>` when one
