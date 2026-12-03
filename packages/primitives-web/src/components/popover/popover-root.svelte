@@ -56,7 +56,7 @@
 	PopoverRootContext.set(popover as PopoverStore<unknown, WebTypes>);
 
 	// 3. Shared behaviours
-	usePopupRoot(popover);
+	usePopupRoot(popover.popup);
 
 	// 4. Own wiring
 	/** Closes the popover. */
@@ -69,8 +69,8 @@
 	 * `preventUnmountOnClose()` in `onOpenChange` first.
 	 */
 	export function unmount(): void {
-		popover.unmount();
+		popover.popup.unmount();
 	}
 </script>
 
-{@render children?.({ payload: popover.payload })}
+{@render children?.({ payload: popover.popup.payload })}

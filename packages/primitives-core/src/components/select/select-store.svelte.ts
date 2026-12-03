@@ -122,7 +122,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 				return false;
 			}
 		},
-		closed: (_select, { details }) => {
+		closed: ({ details }) => {
 			if (details.reason === REASONS.focusOut || details.reason === REASONS.outsidePress) {
 				this.triggerBlurred();
 			}

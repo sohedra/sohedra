@@ -27,7 +27,7 @@
 
 	// 2. Store and context
 	const tooltip = TooltipRootContext.get("Tooltip.Portal");
-	const portal = new PopupPortalStore<WebTypes>(() => ({ keepMounted }), { popup: tooltip });
+	const portal = new PopupPortalStore<WebTypes>(() => ({ keepMounted }), { popup: tooltip.popup });
 	TooltipPortalContext.set(portal);
 
 	// 3. Shared behaviours

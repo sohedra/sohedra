@@ -24,7 +24,7 @@ describe("SafePolygonSession", () => {
 		const onClose = vi.fn();
 		const session = new SafePolygonSession({
 			polygon: new SafePolygon("bottom", 150, 121, 0),
-			popup: store,
+			popup: store.popup,
 			close: onClose,
 		});
 		session.move(towardsPopup);
@@ -39,7 +39,7 @@ describe("SafePolygonSession", () => {
 		const onClose = vi.fn();
 		const session = new SafePolygonSession({
 			polygon: new SafePolygon("bottom", 150, 121, 0),
-			popup: store,
+			popup: store.popup,
 			close: onClose,
 		});
 		session.move(towardsPopup);
@@ -55,10 +55,10 @@ describe("SafePolygonSession", () => {
 		const removeListener = vi.fn();
 		const session = new SafePolygonSession({
 			polygon: new SafePolygon("bottom", 150, 121, 0),
-			popup: store,
+			popup: store.popup,
 			close: onClose,
 		});
-		store.hover.setCloseTracker({
+		store.popup.hover!.setCloseTracker({
 			handler: () => {},
 			stop() {
 				removeListener();
@@ -66,16 +66,16 @@ describe("SafePolygonSession", () => {
 			},
 		});
 		session.move(towardsPopup);
-		store.hover.clearCloseTracker();
+		store.popup.hover!.clearCloseTracker();
 		scheduler.advance(100);
 		expect(removeListener).toHaveBeenCalledOnce();
 		expect(onClose).not.toHaveBeenCalled();
-		expect(store.hover.handler).toBeUndefined();
+		expect(store.popup.hover!.handler).toBeUndefined();
 	});
 
 	it("stays open while a nested popup is open", () => {
 		const { store, tree, scheduler } = createPopover();
-		store.joinPopupTree("parent", null);
+		store.popup.joinPopupTree("parent", null);
 		tree.addNode({
 			id: "child",
 			parentId: "parent",
@@ -90,7 +90,7 @@ describe("SafePolygonSession", () => {
 		const onClose = vi.fn();
 		const session = new SafePolygonSession({
 			polygon: new SafePolygon("bottom", 150, 121, 0),
-			popup: store,
+			popup: store.popup,
 			close: onClose,
 		});
 		session.move({ ...towardsPopup, clientY: 50 });

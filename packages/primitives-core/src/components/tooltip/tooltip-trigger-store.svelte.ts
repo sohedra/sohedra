@@ -70,7 +70,7 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	/** The Trigger part's state. */
 	readonly state: TooltipTriggerState = $derived.by(() => {
 		const { tooltip, id } = this.#props();
-		return { open: tooltip.activeTrigger.isOpenedBy(id) };
+		return { open: tooltip.popup.activeTrigger.isOpenedBy(id) };
 	});
 
 	/** `props` is read inside the state and when input arrives. */
@@ -96,10 +96,10 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		const wasOverNestedTrigger = this.#overNestedTrigger;
 		this.#overNestedTrigger = over.overNestedTrigger;
 		if (over.overNestedTrigger) {
-			tooltip.hover.cancelPendingOpen();
+			tooltip.popup.hover?.cancelPendingOpen();
 			this.#reopenTimeout.clear();
 			if (tooltip.isHoverOpen) {
-				tooltip.setOpen(false, createChangeEventDetails(REASONS.triggerHover, event));
+				tooltip.popup.setOpen(false, createChangeEventDetails(REASONS.triggerHover, event));
 				this.#flush();
 			}
 			return;
@@ -109,7 +109,7 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 			!wasOverNestedTrigger ||
 			!over.insideTrigger ||
 			disabled ||
-			tooltip.open ||
+			tooltip.popup.open ||
 			!trigger ||
 			!isMouseLikePointerType(this.#pointerType)
 		) {
@@ -117,8 +117,8 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		}
 		const reopen = () => {
 			const current = this.#props();
-			if (!this.#overNestedTrigger && !current.disabled && !current.tooltip.open) {
-				current.tooltip.setOpen(
+			if (!this.#overNestedTrigger && !current.disabled && !current.tooltip.popup.open) {
+				current.tooltip.popup.setOpen(
 					true,
 					createChangeEventDetails(REASONS.triggerHover, event, trigger),
 					{ eventType: "mousemove" },
@@ -159,7 +159,7 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	/** A press on the trigger with `closeOnClick` cancels a pending hover or focus open. */
 	click = (event: PressEvent<T>): void => {
 		const { tooltip, closeOnClick } = this.#props();
-		if (closeOnClick && !tooltip.open) {
+		if (closeOnClick && !tooltip.popup.open) {
 			tooltip.cancelPendingOpen(event);
 		}
 	};

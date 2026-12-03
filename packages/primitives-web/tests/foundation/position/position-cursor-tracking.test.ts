@@ -340,11 +340,11 @@ describe("cursor tracking after the app closed a focus-opened tooltip", () => {
 
 	it("takes the pointer's position over the trigger once the app closed it", async () => {
 		const { reference, setOpen } = await setup();
-		expect(store?.open).toBe(true);
+		expect(store?.popup.open).toBe(true);
 		expect(readRect()).toMatchObject({ x: 10, y: 20, width: 30, height: 40 });
 
 		await setOpen(false);
-		expect(store?.open).toBe(false);
+		expect(store?.popup.open).toBe(false);
 
 		dispatch(reference, "mousemove", { clientX: 300, clientY: 400 });
 		await settle();
@@ -354,7 +354,7 @@ describe("cursor tracking after the app closed a focus-opened tooltip", () => {
 
 	it("leaves a focus-opened tooltip at its trigger while it is open", async () => {
 		const { reference } = await setup();
-		expect(store?.open).toBe(true);
+		expect(store?.popup.open).toBe(true);
 
 		dispatch(reference, "mousemove", { clientX: 300, clientY: 400 });
 		await settle();

@@ -34,7 +34,7 @@
 	PopoverPopupContext.set(popover);
 
 	// 3. Shared behaviours
-	const popup = usePopupElement(popover, () => ({
+	const popup = usePopupElement(popover.popup, () => ({
 		id: id ?? undefined,
 		initialFocus,
 		finalFocus,
@@ -55,7 +55,7 @@
 	state={positioner.popupState}
 	attrs={popupTransitionStateMapping}
 	{...own}
-	id={partId(id, popover.defaultPopupId)}
+	id={partId(id, popover.popup.defaultPopupId)}
 	role="dialog"
 	{...FOCUSABLE_POPUP_PROPS}
 	aria-labelledby={popover.titleId.current}

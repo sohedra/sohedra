@@ -20,14 +20,11 @@ import {
 	type WebTypes,
 } from "../kernel/index.js";
 
-/** What the cursor wiring reads of a popup that follows the cursor: its store has these. */
-export interface CursorTrackingPopupView extends Pick<
+/** What the cursor wiring reads of a popup that follows the cursor. */
+export type CursorTrackingPopupView = Pick<
 	PopupView<WebTypes>,
 	"mounted" | "openEvent" | "openEventType" | "anchorElement" | "positionerElement"
-> {
-	/** The popup's cursor tracking in core, which decides whether a position is taken. */
-	readonly cursor: CursorTracking<WebTypes>;
-}
+>;
 
 /** What `useCursorTrackingTrigger` returns. */
 export interface CursorTrackingTrigger {
@@ -100,6 +97,7 @@ function createVirtualElement(
 /** The reference for the pointer at `x`, `y`, against `element` or the popup's own anchor. */
 function referenceAt(
 	popup: CursorTrackingPopupView,
+	cursor: CursorTracking<WebTypes>,
 	x: number | null,
 	y: number | null,
 	element?: Element | null,
@@ -108,8 +106,8 @@ function referenceAt(
 		createVirtualElement(element ?? popup.anchorElement, {
 			x,
 			y,
-			axis: popup.cursor.axis,
-			pointerType: popup.cursor.pointerType,
+			axis: cursor.axis,
+			pointerType: cursor.pointerType,
 			hoverOpened: () => hoverOpened(popup),
 		});
 }
@@ -117,12 +115,14 @@ function referenceAt(
 /**
  * The Root's side of a popup that follows the cursor: while the popup is there to follow it, the
  * pointer's position over the page becomes the reference its Positioner positions against, until
- * the pointer enters the popup. Call once while the Root initialises; each trigger wires its own
+ * the pointer enters the popup. `cursor` is the popup's cursor tracking in core, which decides
+ * whether a position is taken. Call once while the Root initialises; each trigger wires its own
  * side with {@link useCursorTrackingTrigger}.
  */
-export function useCursorTracking(popup: CursorTrackingPopupView): void {
-	const cursor = popup.cursor;
-
+export function useCursorTracking(
+	popup: CursorTrackingPopupView,
+	cursor: CursorTracking<WebTypes>,
+): void {
 	// Follows the pointer over the page while the popup is there to follow it.
 	$effect(() => {
 		void cursor.rejoins;
@@ -144,7 +144,7 @@ export function useCursorTracking(popup: CursorTrackingPopupView): void {
 		const onMouseMove = (event: MouseEvent) => {
 			if (!contains(positioner, getTarget(event) as Element | null)) {
 				cursor.overPage(
-					referenceAt(popup, event.clientX, event.clientY),
+					referenceAt(popup, cursor, event.clientX, event.clientY),
 					openedWithoutPointer(popup),
 				);
 			} else {
@@ -176,23 +176,27 @@ export function useCursorTracking(popup: CursorTrackingPopupView): void {
  * trigger's popup can change.
  */
 export function useCursorTrackingTrigger(
-	options: () => { readonly popup: CursorTrackingPopupView; readonly enabled: boolean },
+	options: () => {
+		readonly popup: CursorTrackingPopupView;
+		readonly cursor: CursorTracking<WebTypes>;
+		readonly enabled: boolean;
+	},
 ): CursorTrackingTrigger {
 	function onEnterOrMove(event: MouseEvent) {
-		const { popup, enabled } = options();
+		const { popup, cursor, enabled } = options();
 		if (!enabled) {
 			return;
 		}
-		popup.cursor.overTrigger(
-			referenceAt(popup, event.clientX, event.clientY, event.currentTarget as Element),
+		cursor.overTrigger(
+			referenceAt(popup, cursor, event.clientX, event.clientY, event.currentTarget as Element),
 			openedWithoutPointer(popup),
 		);
 	}
 
 	function onPointer(event: PointerEvent) {
-		const { popup, enabled } = options();
+		const { cursor, enabled } = options();
 		if (enabled) {
-			popup.cursor.pointerSeen(getPointerType(event));
+			cursor.pointerSeen(getPointerType(event));
 		}
 	}
 

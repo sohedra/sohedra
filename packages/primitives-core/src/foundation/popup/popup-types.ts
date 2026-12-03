@@ -12,6 +12,7 @@ import type {
 	PointerType,
 	REASONS,
 } from "../kernel/index.js";
+import type { PopupAnswers, PopupStoreKind } from "./popup-behavior.js";
 import type { HANDLE_ATTACH } from "./popup-handle.svelte.js";
 import type { PopupTree } from "./popup-tree.js";
 
@@ -82,7 +83,7 @@ export interface PopupRequest<Details, Source extends OpenChangeSource = OpenCha
 
 /**
  * What a kind of popup adds to the shared open pipeline. A store passes hooks in place of
- * writing its own `setOpen`; every rule is optional. `popup` is the store the hooks belong to.
+ * writing its own `setOpen`; every rule is optional. `popup` is the popup store they belong to.
  */
 export interface PopupHooks<
 	Details,
@@ -100,9 +101,9 @@ export interface PopupHooks<
 	 */
 	close?(request: PopupRequest<Details, Source>): boolean | void;
 	/** After an accepted opening. */
-	opened?(popup: Popup, request: PopupRequest<Details, Source>): void;
+	opened?(request: PopupRequest<Details, Source>, popup: Popup): void;
 	/** After an accepted close. */
-	closed?(popup: Popup, request: PopupRequest<Details, Source>): void;
+	closed?(request: PopupRequest<Details, Source>, popup: Popup): void;
 	/**
 	 * `open` turned true or false, by a request or from outside (a bound `open`). Runs in an
 	 * effect, after the update.
@@ -116,6 +117,20 @@ export interface PopupHooks<
 	 * no event (`none`).
 	 */
 	lostTrigger?(): boolean;
+}
+
+/** What a kind of popup gives the popup store it owns, beside its Root's deps. */
+export interface PopupKindDeps<Details, Source extends OpenChangeSource, Data, Popup> {
+	/** The kind's name and behaviour row. */
+	readonly kind: PopupStoreKind;
+	/** What the kind adds to the open pipeline. */
+	readonly hooks?: PopupHooks<Details, Source, Popup> | undefined;
+	/** The kind's live answers. */
+	readonly answers?: PopupAnswers | undefined;
+	/** Takes what the owning trigger forwards beside the payload, which the popup keeps. */
+	readonly applyTriggerData?: ((data: Data) => void) | undefined;
+	/** What a handle holds while the Root is connected: the kind's store. Absent, the popup. */
+	readonly handleStore?: object | undefined;
 }
 
 /** What a trigger forwards to the popup while it owns it. */

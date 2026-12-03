@@ -1,15 +1,14 @@
-import type { DismissInteractionProps } from "../../foundation/dismiss/index.js";
-import type { HoverInteraction } from "../../foundation/hover/index.js";
 import {
 	createChangeEventDetails,
+	type Platform,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
 	watch,
 } from "../../foundation/kernel/index.js";
 import {
+	type OpenChangeSource,
 	POPUP_BEHAVIOR,
-	type PopupHooks,
 	PopupStore,
 	type PopupStoreDeps,
 	type PopupStoreKind,
@@ -76,25 +75,13 @@ const TOOLTIP_KIND: PopupStoreKind = {
 };
 
 /** A tooltip's state, shared by its parts through the web's `TooltipRootContext`. */
-export class TooltipStore<
-	Payload = unknown,
-	T extends PlatformTypes = PlatformTypes,
-> extends PopupStore<Payload, T, Details<T>> {
+export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => TooltipStoreProps<Payload, T>;
 
-	/** What Tooltip adds to the open pipeline: an opening no trigger owns drops the payload. */
-	protected readonly hooks: PopupHooks<Details<T>> = {
-		opened: () => {
-			if (this.activeTriggerId == null) {
-				this.clearPayload();
-			}
-		},
-	};
-
 	// 2. Owned objects
-	/** The tooltip's hover state, always built: Tooltip's behaviour row has `hover`. */
-	declare readonly hover: HoverInteraction<T>;
+	/** The tooltip's popup: its open state and pipeline, triggers, hover and dismissal. */
+	readonly popup: PopupStore<Payload, T, Details<T>, OpenChangeSource, TooltipTriggerData<Payload>>;
 	/**
 	 * The tooltip following the pointer (`trackCursorAxis`): its Root and its triggers, which may
 	 * be outside the Root, tell it where the pointer is.
@@ -123,10 +110,10 @@ export class TooltipStore<
 	/** Why the tooltip skips its transitions (`data-instant`). */
 	readonly instant: TooltipInstantType = $derived.by(() =>
 		tooltipInstantType(
-			this.transitionStatus === "ending",
-			this.openChangeReason,
+			this.popup.transitionStatus === "ending",
+			this.popup.openChangeReason,
 			this.#instantPhase,
-			this.instantType,
+			this.popup.instantType,
 		),
 	);
 	/** The Positioner's `instant`: `tracking-cursor` while it follows the cursor. */
@@ -134,7 +121,11 @@ export class TooltipStore<
 		tooltipPositionerInstant(this.trackCursorAxis, this.instant),
 	);
 	readonly #positionerIgnoresPointer: boolean = $derived.by(() =>
-		tooltipPositionerIgnoresPointer(this.open, this.trackCursorAxis, this.#disableHoverablePopup),
+		tooltipPositionerIgnoresPointer(
+			this.popup.open,
+			this.trackCursorAxis,
+			this.#disableHoverablePopup,
+		),
 	);
 	/** Whether the safe polygon keeps it open while the pointer travels to the popup. */
 	readonly hoverablePopup: boolean = $derived.by(() =>
@@ -145,50 +136,68 @@ export class TooltipStore<
 	 * now.
 	 */
 	readonly interactionPropsActive: boolean = $derived.by(() =>
-		tooltipInteractionsActive(this.open, this.mounted, this.disabled, this.trackCursorAxis),
+		tooltipInteractionsActive(
+			this.popup.open,
+			this.popup.mounted,
+			this.disabled,
+			this.trackCursorAxis,
+		),
 	);
 	readonly #hoverPopupEnabled: boolean = $derived.by(() => !this.disabled);
 
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => TooltipStoreProps<Payload, T>, deps: TooltipStoreDeps<T>) {
-		super(props, { ...deps, kind: TOOLTIP_KIND });
 		this.#props = props;
+		// A disabled tooltip isn't dismissed and doesn't stay open while hovered; a press on a
+		// trigger closes one with `closeOnClick`.
+		this.popup = new PopupStore(props, {
+			...deps,
+			kind: TOOLTIP_KIND,
+			answers: {
+				positionerIgnoresPointer: () => this.#positionerIgnoresPointer,
+				hoverPopupEnabled: () => this.#hoverPopupEnabled,
+				closeDelay: () => this.#closeDelay,
+				dismissProps: () => ({ enabled: !this.disabled, closesOnTriggerPress: this.#closeOnClick }),
+			},
+			applyTriggerData: (data) => {
+				this.#closeOnClick = data.closeOnClick;
+				this.#closeDelay = data.closeDelay;
+			},
+			handleStore: this,
+		});
 		this.cursor = new CursorTracking<T>(
 			() => ({
 				enabled: !this.disabled && this.trackCursorAxis !== "none",
 				axis: this.trackCursorAxis === "none" ? "both" : this.trackCursorAxis,
 			}),
-			{ popup: this, setReference: this.setPositionReference },
+			{ popup: this.popup, setReference: this.setPositionReference },
 		);
 	}
 
-	/** Whether the Positioner lets pointer input through. */
-	override get positionerIgnoresPointer(): boolean {
-		return this.#positionerIgnoresPointer;
+	// A handle holds the kind's store, and reads these of its popup.
+	/** Whether the tooltip is open. */
+	get open(): boolean {
+		return this.popup.open;
 	}
 
-	/** Whether a hovered tooltip stays open: unless it is disabled. */
-	override get hoverPopupEnabled(): boolean {
-		return this.#hoverPopupEnabled;
+	/** The tooltip's registered triggers. */
+	get triggers(): TooltipStore<Payload, T>["popup"]["triggers"] {
+		return this.popup.triggers;
 	}
 
-	/** A disabled tooltip isn't dismissed; a press on a trigger closes one with `closeOnClick`. */
-	protected override get dismissProps(): DismissInteractionProps {
-		return {
-			...super.dismissProps,
-			enabled: !this.disabled,
-			closesOnTriggerPress: this.#closeOnClick,
-		};
+	/** The platform the tooltip runs on. */
+	get platform(): Platform<T> {
+		return this.popup.platform;
+	}
+
+	/** For a handle: an imperative open change. */
+	get openImperatively(): TooltipStore<Payload, T>["popup"]["openImperatively"] {
+		return this.popup.openImperatively;
 	}
 
 	/** The handle that controls the tooltip and its detached triggers. */
 	get handle(): TooltipHandle<Payload> | undefined {
 		return this.#props().handle;
-	}
-
-	/** The owning trigger's hover close delay, for the popup. */
-	override get closeDelay(): number {
-		return this.#closeDelay;
 	}
 
 	/** The virtual element a cursor-tracking tooltip is positioned against, if any. */
@@ -201,18 +210,18 @@ export class TooltipStore<
 	 * focus or press openings stay.
 	 */
 	get isHoverOpen(): boolean {
-		return this.open && this.openChangeReason === REASONS.triggerHover;
+		return this.popup.open && this.popup.openChangeReason === REASONS.triggerHover;
 	}
 
 	/** Whether the trigger `triggerId` gets the Root's interaction props. */
 	appliesRootTriggerProps(triggerId: string | undefined): boolean {
-		return this.activeTrigger.isMountedBy(triggerId) || this.trackCursorAxis !== "none";
+		return this.popup.activeTrigger.isMountedBy(triggerId) || this.trackCursorAxis !== "none";
 	}
 
 	/** The Positioner part's state, from its measured `positioner`. */
 	positionerState(positioner: PositionerStore<T>): TooltipPositionerState {
 		return {
-			open: this.open,
+			open: this.popup.open,
 			side: positioner.side,
 			align: positioner.align,
 			anchorHidden: positioner.anchorHidden,
@@ -223,18 +232,18 @@ export class TooltipStore<
 	/** The Popup part's state, from its Positioner's measured `positioner`. */
 	popupState(positioner: PositionerStore<T>): TooltipPopupState {
 		return {
-			open: this.open,
+			open: this.popup.open,
 			side: positioner.side,
 			align: positioner.align,
 			instant: this.instant,
-			transitionStatus: this.transitionStatus,
+			transitionStatus: this.popup.transitionStatus,
 		};
 	}
 
 	/** The Arrow part's state, from its Positioner's measured `positioner`. */
 	arrowState(positioner: PositionerStore<T>): TooltipArrowState {
 		return {
-			open: this.open,
+			open: this.popup.open,
 			side: positioner.side,
 			align: positioner.align,
 			uncentered: positioner.arrowUncentered,
@@ -267,35 +276,28 @@ export class TooltipStore<
 		this.#positionReference = reference;
 	};
 
-	/** Applies the owning trigger's forwarded data. */
-	override applyTriggerData(data: TooltipTriggerData<Payload>): void {
-		super.applyTriggerData(data);
-		this.#closeOnClick = data.closeOnClick;
-		this.#closeDelay = data.closeDelay;
-	}
-
 	/**
 	 * A press on a trigger cancels a pending hover or focus open without reporting a change: the
 	 * popup's interactions hear a close.
 	 */
 	cancelPendingOpen = (event: PlatformEvent<T, typeof REASONS.triggerPress>): void => {
-		this.announce(false, createChangeEventDetails(REASONS.triggerPress, event), {});
+		this.popup.announce(false, createChangeEventDetails(REASONS.triggerPress, event), {});
 	};
 
 	/** Closes the tooltip because another one in its delay group opened. */
 	closeForSibling = (): void => {
-		this.closeWithoutEvent(REASONS.none);
+		this.popup.closeWithoutEvent(REASONS.none);
 	};
 
 	// 5. Lifetime. Called once by Tooltip.Root.
 	/** Starts the store's effects. Call once, while the Root initialises. */
-	override connect(): void {
-		super.connect();
+	connect(): void {
+		this.popup.connect();
 		this.cursor.connect();
 		// A Root that becomes disabled while open closes.
-		watch([() => this.open, () => this.disabled], ([open, disabled]) => {
+		watch([() => this.popup.open, () => this.disabled], ([open, disabled]) => {
 			if (open && disabled) {
-				this.closeWithoutEvent(REASONS.disabled);
+				this.popup.closeWithoutEvent(REASONS.disabled);
 			}
 		});
 	}

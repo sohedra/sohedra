@@ -79,10 +79,10 @@ describe("SelectStore", () => {
 	it("never opens or closes on hover, never traps focus and renders no focus guards", () => {
 		const { store } = setup();
 		expect(store.hoverPopupEnabled).toBe(false);
-		expect(store.triggerHoverEnabled()).toBe(false);
+		expect(store.triggerHoverEnabled(false, false)).toBe(false);
 		expect(store.closeDelay).toBe(0);
 		expect(store.focusManagerModal).toBe(false);
-		expect(store.hasTriggerFocusGuards()).toBe(false);
+		expect(store.hasTriggerFocusGuards(undefined)).toBe(false);
 	});
 
 	it("focuses the popup itself first unless given an initial focus", () => {

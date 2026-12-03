@@ -91,7 +91,7 @@ describe("ActiveTriggerStore", () => {
 			const trigger = element("trigger");
 
 			onTestFinished(
-				store.registerTrigger("trigger", trigger, {
+				store.popup.registerTrigger("trigger", trigger, {
 					payload: undefined,
 					disabled: false,
 					openOnHover: false,
@@ -100,14 +100,14 @@ describe("ActiveTriggerStore", () => {
 			);
 			flushSync();
 
-			expect(store.triggers.getById("trigger")).toBe(trigger);
-			expect(store.activeTriggerId).toBe(null);
+			expect(store.popup.triggers.getById("trigger")).toBe(trigger);
+			expect(store.popup.activeTriggerId).toBe(null);
 
 			props.open = true;
 			flushSync();
 
-			expect(store.activeTriggerId).toBe("trigger");
-			expect(store.activeTriggerElement).toBe(trigger);
+			expect(store.popup.activeTriggerId).toBe("trigger");
+			expect(store.popup.activeTriggerElement).toBe(trigger);
 		});
 	});
 
@@ -120,7 +120,7 @@ describe("ActiveTriggerStore", () => {
 			});
 			props.onOpenChange = setOpen;
 			const register = (id: string, trigger: Element) =>
-				store.registerTrigger(id, trigger, TRIGGER_DATA);
+				store.popup.registerTrigger(id, trigger, TRIGGER_DATA);
 			return { props, store, scheduler, setOpen, register };
 		}
 
@@ -135,30 +135,30 @@ describe("ActiveTriggerStore", () => {
 				const replacement = element("replacement");
 
 				props.open = true;
-				store.activeTrigger.set("first", first);
+				store.popup.activeTrigger.set("first", first);
 				const unregisterFirst = register("first", first);
 				flushSync();
 
-				store.triggers.delete("first");
-				store.activeTrigger.set(pendingTriggerId, null);
+				store.popup.triggers.delete("first");
+				store.popup.activeTrigger.set(pendingTriggerId, null);
 				flushSync();
 
 				unregisterFirst();
 				flushSync();
 
-				store.activeTrigger.set("first", null);
+				store.popup.activeTrigger.set("first", null);
 				flushSync();
 
 				scheduler.runMicrotasks();
 
-				expect(store.open).toBe(true);
+				expect(store.popup.open).toBe(true);
 				expect(setOpen).not.toHaveBeenCalled();
 
 				register("first", replacement);
 				flushSync();
 
-				expect(store.triggers.getById("first")).toBe(replacement);
-				expect(store.open).toBe(true);
+				expect(store.popup.triggers.getById("first")).toBe(replacement);
+				expect(store.popup.open).toBe(true);
 				expect(setOpen).not.toHaveBeenCalled();
 			},
 		);
@@ -169,17 +169,17 @@ describe("ActiveTriggerStore", () => {
 			const second = element("second");
 
 			props.open = true;
-			store.activeTrigger.set("first", first);
+			store.popup.activeTrigger.set("first", first);
 			const unregisterFirst = register("first", first);
 			flushSync();
 
 			// Ownership moves to a trigger that has not registered yet: the popup stays open (pending).
-			store.activeTrigger.set("second", null);
+			store.popup.activeTrigger.set("second", null);
 			flushSync();
 
 			scheduler.runMicrotasks();
 
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 			expect(setOpen).not.toHaveBeenCalled();
 
 			// "first" goes and "second" comes in one commit: the trigger count stays the same, and only
@@ -190,9 +190,9 @@ describe("ActiveTriggerStore", () => {
 
 			scheduler.runMicrotasks();
 
-			expect(store.triggers.getById("second")).toBe(second);
-			expect(store.activeTriggerElement).toBe(second);
-			expect(store.open).toBe(true);
+			expect(store.popup.triggers.getById("second")).toBe(second);
+			expect(store.popup.activeTriggerElement).toBe(second);
+			expect(store.popup.open).toBe(true);
 			expect(setOpen).not.toHaveBeenCalled();
 
 			// The now-registered active trigger unmounts: the popup closes.
@@ -206,9 +206,9 @@ describe("ActiveTriggerStore", () => {
 				false,
 				expect.objectContaining({ reason: REASONS.none }),
 			);
-			expect(store.open).toBe(false);
-			expect(store.activeTriggerId).toBe(null);
-			expect(store.activeTriggerElement).toBe(null);
+			expect(store.popup.open).toBe(false);
+			expect(store.popup.activeTriggerId).toBe(null);
+			expect(store.popup.activeTriggerElement).toBe(null);
 		});
 
 		it("keeps the popup open when the active trigger is replaced with the same id", () => {
@@ -218,13 +218,13 @@ describe("ActiveTriggerStore", () => {
 			const second = element("second");
 
 			props.open = true;
-			store.activeTrigger.set("first", first);
+			store.popup.activeTrigger.set("first", first);
 			const unregisterFirst = register("first", first);
 			register("second", second);
 			flushSync();
 
-			expect(store.activeTriggerId).toBe("first");
-			expect(store.activeTriggerElement).toBe(first);
+			expect(store.popup.activeTriggerId).toBe("first");
+			expect(store.popup.activeTriggerElement).toBe(first);
 
 			unregisterFirst();
 			register("first", replacement);
@@ -232,12 +232,12 @@ describe("ActiveTriggerStore", () => {
 
 			scheduler.runMicrotasks();
 
-			expect(store.triggers.getById("first")).toBe(replacement);
-			expect(store.triggers.getById("second")).toBe(second);
-			expect(store.triggers.size).toBe(2);
-			expect(store.activeTriggerId).toBe("first");
-			expect(store.activeTriggerElement).toBe(replacement);
-			expect(store.open).toBe(true);
+			expect(store.popup.triggers.getById("first")).toBe(replacement);
+			expect(store.popup.triggers.getById("second")).toBe(second);
+			expect(store.popup.triggers.size).toBe(2);
+			expect(store.popup.activeTriggerId).toBe("first");
+			expect(store.popup.activeTriggerElement).toBe(replacement);
+			expect(store.popup.open).toBe(true);
 			expect(setOpen).not.toHaveBeenCalled();
 		});
 	});

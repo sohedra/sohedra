@@ -21,7 +21,7 @@ function setup(initial: { openDelay?: number; closeOnClick?: boolean; disabled?:
 	});
 	root(() => trigger.connect());
 	const element_ = element("t");
-	tooltip.registerTrigger("t", element_, TRIGGER_DATA);
+	tooltip.popup.registerTrigger("t", element_, TRIGGER_DATA);
 	flushSync();
 	return { tooltip, trigger, props, scheduler, flush, element: element_ };
 }
@@ -34,7 +34,7 @@ describe("TooltipTriggerStore", () => {
 	it("is open while its tooltip is open from it", () => {
 		const { tooltip, trigger, element: t } = setup();
 		expect(trigger.state).toEqual({ open: false });
-		tooltip.setOpen(true, changeDetails(REASONS.triggerHover, "mouseenter", t));
+		tooltip.popup.setOpen(true, changeDetails(REASONS.triggerHover, "mouseenter", t));
 		flushSync();
 		expect(trigger.state).toEqual({ open: true });
 	});
@@ -42,24 +42,24 @@ describe("TooltipTriggerStore", () => {
 	describe("a nested trigger under the pointer", () => {
 		it("closes a hover-opened tooltip and vetoes hover opening it", () => {
 			const { tooltip, trigger, flush, element: t } = setup();
-			tooltip.setOpen(true, changeDetails(REASONS.triggerHover, "mouseenter", t));
+			tooltip.popup.setOpen(true, changeDetails(REASONS.triggerHover, "mouseenter", t));
 			flushSync();
 
 			trigger.over(hover, nested(t));
 
-			expect(tooltip.open).toBe(false);
+			expect(tooltip.popup.open).toBe(false);
 			expect(flush).toHaveBeenCalledOnce();
 			expect(trigger.mayOpenOnHover).toBe(false);
 		});
 
 		it("leaves a focus-opened tooltip open", () => {
 			const { tooltip, trigger, element: t } = setup();
-			tooltip.setOpen(true, changeDetails(REASONS.triggerFocus, "focusin", t));
+			tooltip.popup.setOpen(true, changeDetails(REASONS.triggerFocus, "focusin", t));
 			flushSync();
 
 			trigger.over(hover, nested(t));
 
-			expect(tooltip.open).toBe(true);
+			expect(tooltip.popup.open).toBe(true);
 		});
 
 		it("opens it again once a mouse comes back onto the trigger's own area", () => {
@@ -67,7 +67,7 @@ describe("TooltipTriggerStore", () => {
 			trigger.pointerEnter("mouse");
 			trigger.over(hover, nested(t));
 			trigger.over(hover, ownArea(t));
-			expect(tooltip.open).toBe(true);
+			expect(tooltip.popup.open).toBe(true);
 			expect(trigger.mayOpenOnHover).toBe(true);
 		});
 
@@ -77,16 +77,16 @@ describe("TooltipTriggerStore", () => {
 			trigger.over(hover, nested(t));
 			trigger.over(hover, ownArea(t));
 			scheduler.advance(99);
-			expect(tooltip.open).toBe(false);
+			expect(tooltip.popup.open).toBe(false);
 			scheduler.advance(1);
-			expect(tooltip.open).toBe(true);
+			expect(tooltip.popup.open).toBe(true);
 
-			tooltip.setOpen(false, changeDetails(REASONS.triggerHover, "mouseleave"));
+			tooltip.popup.setOpen(false, changeDetails(REASONS.triggerHover, "mouseleave"));
 			trigger.over(hover, nested(t));
 			trigger.over(hover, ownArea(t));
 			trigger.leave();
 			scheduler.advance(100);
-			expect(tooltip.open).toBe(false);
+			expect(tooltip.popup.open).toBe(false);
 		});
 
 		it("doesn't reopen for a touch pointer or a disabled trigger", () => {
@@ -94,13 +94,13 @@ describe("TooltipTriggerStore", () => {
 			trigger.pointerEnter("touch");
 			trigger.over(hover, nested(t));
 			trigger.over(hover, ownArea(t));
-			expect(tooltip.open).toBe(false);
+			expect(tooltip.popup.open).toBe(false);
 
 			trigger.pointerEnter("mouse");
 			props.disabled = true;
 			trigger.over(hover, nested(t));
 			trigger.over(hover, ownArea(t));
-			expect(tooltip.open).toBe(false);
+			expect(tooltip.popup.open).toBe(false);
 		});
 	});
 
@@ -108,13 +108,13 @@ describe("TooltipTriggerStore", () => {
 		it("cancels a pending open and gives the tooltip its closeOnClick", () => {
 			const { tooltip, trigger } = setup({ closeOnClick: false });
 			const heard = vi.fn();
-			tooltip.events.on("openchange", heard);
+			tooltip.popup.events.on("openchange", heard);
 
 			trigger.pointerDown(event("pointerdown"), "mouse");
 			expect(heard).not.toHaveBeenCalled();
 
 			const pressing = setup();
-			pressing.tooltip.events.on("openchange", heard);
+			pressing.tooltip.popup.events.on("openchange", heard);
 			pressing.trigger.pointerDown(event("pointerdown"), "mouse");
 			expect(heard).toHaveBeenCalledWith(
 				expect.objectContaining({ open: false, reason: REASONS.triggerPress }),
@@ -123,10 +123,10 @@ describe("TooltipTriggerStore", () => {
 
 		it("cancels nothing once the tooltip is open", () => {
 			const { tooltip, trigger, element: t } = setup();
-			tooltip.setOpen(true, changeDetails(REASONS.triggerHover, "mouseenter", t));
+			tooltip.popup.setOpen(true, changeDetails(REASONS.triggerHover, "mouseenter", t));
 			flushSync();
 			const heard = vi.fn();
-			tooltip.events.on("openchange", heard);
+			tooltip.popup.events.on("openchange", heard);
 			trigger.click(event("click"));
 			expect(heard).not.toHaveBeenCalled();
 		});

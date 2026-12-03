@@ -12,7 +12,7 @@ import { createTooltip } from "../../kit/kit-tooltip.svelte.js";
 /** A tooltip and its focus opening, as Tooltip.Trigger builds it, with `delay`. */
 function setup(delay?: number) {
 	const { store, scheduler } = createTooltip();
-	const intent = new FocusOpenStore(() => ({ delay }), { popup: () => store });
+	const intent = new FocusOpenStore(() => ({ delay }), { popup: () => store.popup });
 	return { store, scheduler, intent, trigger: element("t") };
 }
 
@@ -27,11 +27,11 @@ describe("FocusOpenStore", () => {
 	it("opens on visible focus, and a press blocks reopening that trigger until the pointer leaves", () => {
 		const { store, intent, trigger } = setup();
 		intent.focus(focusIn, { trigger, visible: false, fromOtherTrigger: false });
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 		intent.focus(focusIn, visible(trigger));
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 		flushSync();
-		store.setOpen(false, changeDetails(REASONS.triggerPress, "click", trigger));
+		store.popup.setOpen(false, changeDetails(REASONS.triggerPress, "click", trigger));
 		flushSync();
 		intent.openChanged({
 			open: false,
@@ -41,10 +41,10 @@ describe("FocusOpenStore", () => {
 			trigger: undefined,
 		});
 		intent.focus(focusIn, visible(trigger));
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 		intent.pointerLeft();
 		intent.focus(focusIn, visible(trigger));
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 	});
 
 	it.each([REASONS.listNavigation, REASONS.siblingOpen])(
@@ -52,9 +52,9 @@ describe("FocusOpenStore", () => {
 		(reason) => {
 			const { store, scheduler, intent, trigger } = setup();
 			intent.focus(focusIn, visible(trigger));
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 			flushSync();
-			store.setOpen(false, changeDetails(reason, "click", trigger));
+			store.popup.setOpen(false, changeDetails(reason, "click", trigger));
 			flushSync();
 			intent.openChanged({
 				open: false,
@@ -64,11 +64,11 @@ describe("FocusOpenStore", () => {
 				trigger: undefined,
 			});
 			intent.focus(focusIn, visible(trigger));
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 			// A later focus (arrowing back to the trigger) opens it again.
 			scheduler.advance(0);
 			intent.focus(focusIn, visible(trigger));
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 		},
 	);
 
@@ -76,7 +76,7 @@ describe("FocusOpenStore", () => {
 		const { store, intent, trigger } = setup();
 		intent.focus(focusIn, visible(trigger));
 		flushSync();
-		store.setOpen(false, changeDetails(REASONS.escapeKey, "keydown", trigger));
+		store.popup.setOpen(false, changeDetails(REASONS.escapeKey, "keydown", trigger));
 		flushSync();
 		intent.openChanged({
 			open: false,
@@ -86,7 +86,7 @@ describe("FocusOpenStore", () => {
 			trigger: undefined,
 		});
 		intent.focus(focusIn, visible(element("other")));
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 	});
 
 	it("closes after blur unless focus stayed inside or moved to another trigger", () => {
@@ -94,29 +94,29 @@ describe("FocusOpenStore", () => {
 		intent.focus(focusIn, visible(trigger));
 		intent.blur(event("focusout"), () => ({ leftPage: false, inside: true, intoTrigger: false }));
 		scheduler.advance(0);
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 		intent.blur(event("focusout"), () => ({ leftPage: false, inside: false, intoTrigger: false }));
 		scheduler.advance(0);
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 	});
 
 	it("waits for `delay` before opening on focus", () => {
 		const { store, scheduler, intent, trigger } = setup(300);
 		intent.focus(focusIn, visible(trigger));
 		scheduler.advance(299);
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 		scheduler.advance(1);
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 	});
 
 	it("opens at once for focus from another trigger of the open popup, despite `delay`", () => {
 		const { store, intent, trigger } = setup(300);
-		store.setOpen(true, changeDetails(REASONS.triggerHover, "mouseenter", trigger));
+		store.popup.setOpen(true, changeDetails(REASONS.triggerHover, "mouseenter", trigger));
 		flushSync();
 		const other = element("other");
 		intent.focus(focusIn, visible(other, true));
-		expect(store.activeTriggerElement).toBe(other);
-		expect(store.open).toBe(true);
+		expect(store.popup.activeTriggerElement).toBe(other);
+		expect(store.popup.open).toBe(true);
 	});
 
 	it("drops a pending open once stopped", () => {
@@ -124,17 +124,17 @@ describe("FocusOpenStore", () => {
 		intent.focus(focusIn, visible(trigger));
 		intent.stop();
 		scheduler.advance(300);
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 	});
 
 	it("doesn't open on returning to the page when the window lost focus from the trigger", () => {
 		const { store, intent, trigger } = setup();
-		store.setOpen(true, changeDetails(REASONS.triggerFocus, "focusin", trigger));
+		store.popup.setOpen(true, changeDetails(REASONS.triggerFocus, "focusin", trigger));
 		flushSync();
-		store.setOpen(false, changeDetails(REASONS.outsidePress, "click"));
+		store.popup.setOpen(false, changeDetails(REASONS.outsidePress, "click"));
 		flushSync();
 		intent.windowBlurred(true);
-		intent.focus(focusIn, visible(store.anchorElement as Element));
-		expect(store.open).toBe(false);
+		intent.focus(focusIn, visible(store.popup.anchorElement as Element));
+		expect(store.popup.open).toBe(false);
 	});
 });

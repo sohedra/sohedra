@@ -12,9 +12,9 @@ import { element } from "../../kit/kit-stand-ins.js";
 
 const EVENT = {} as never;
 
-/** A Popover store, connected, for the trigger to register with. */
+/** A Popover store's popup, connected, for the trigger to register with. */
 function createPopoverStore() {
-	return createPopover({ open: false }).store;
+	return createPopover({ open: false }).store.popup;
 }
 
 function data(payload: string): PopoverTriggerData<unknown> {
@@ -25,7 +25,7 @@ function data(payload: string): PopoverTriggerData<unknown> {
  * A trigger part's registration over values a test changes. Each value is raw state, as a part's
  * element is: a deep `$state` would hand the registration a proxy of the stand-in element.
  */
-function createTrigger(initial: PopoverStore) {
+function createTrigger(initial: PopoverStore["popup"]) {
 	let store = $state.raw(initial);
 	let current: Element | null = $state.raw(null);
 	let forwarded = $state.raw(data("one"));
@@ -55,7 +55,7 @@ function createTrigger(initial: PopoverStore) {
 	return { trigger, stop };
 }
 
-function openBy(store: PopoverStore, by: Element) {
+function openBy(store: PopoverStore["popup"], by: Element) {
 	store.setOpen(true, createChangeEventDetails(REASONS.triggerPress, EVENT, by), {
 		eventType: "click",
 	});

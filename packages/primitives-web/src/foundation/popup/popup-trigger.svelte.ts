@@ -78,7 +78,7 @@ export interface PopupTriggerOptions<Data> {
 
 /** What `usePopupTrigger` returns. */
 export interface PopupTrigger<Store> {
-	/** The popup this trigger reads now: its handle's, else its Root's. */
+	/** The store this trigger reads now: its handle's, else its Root's. */
 	readonly popup: Store;
 	/**
 	 * For the trigger element: the handlers of the interactions the popup's kind has, the trigger
@@ -92,19 +92,18 @@ export interface PopupTrigger<Store> {
 }
 
 /**
- * A popup trigger's work: finds its popup (its handle's store while it has a handle, else `root`),
- * registers its element, forwards its data while it owns the popup and wires its kind's hover,
- * opening on focus, open method, focus guards, Escape and press. `fixed.part` names the part in
- * the error without either.
+ * A popup trigger's work: finds its store (its handle's while it has a handle, else `root`) and
+ * the popup `fixed.view` reads of it, registers its element, forwards its data while it owns the
+ * popup and wires its kind's hover, opening on focus, open method, focus guards, Escape and press.
+ * `fixed.part` names the part in the error without either.
  */
-export function usePopupTrigger<
-	Store extends PopupView<WebTypes>,
-	Data extends PopupTriggerData<unknown>,
->(
+export function usePopupTrigger<Store, Data extends PopupTriggerData<unknown>>(
 	root: Store | null,
 	options: () => PopupTriggerOptions<Data>,
 	fixed: {
 		readonly part: string;
+		/** The popup of the kind's store: its own `popup`, or the store, for a kind that extends one. */
+		readonly view: (store: Store) => PopupView<WebTypes>;
 		/**
 		 * The handlers of the kind's own trigger wiring (a tooltip's cursor tracking), merged among
 		 * the shared ones: they run after the dismissal's and before focus and hover.
@@ -118,10 +117,11 @@ export function usePopupTrigger<
 	}
 	// A handle is made at module scope, before any platform: its store is this platform's once a
 	// Root attaches, else an inert one. The one cast of a handle's store is here.
-	const popup: Store = $derived.by(() => {
+	const store: Store = $derived.by(() => {
 		const current = options().handle;
 		return current ? (current[HANDLE_STORE] as Store) : (root as Store);
 	});
+	const popup: PopupView<WebTypes> = $derived(fixed.view(store));
 	// Read once: a popup kind's behavior never changes.
 	const behavior = untrack(() => popup.behavior);
 
@@ -198,7 +198,7 @@ export function usePopupTrigger<
 
 	return {
 		get popup() {
-			return popup;
+			return store;
 		},
 		props,
 		get guarded() {

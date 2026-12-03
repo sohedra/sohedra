@@ -57,10 +57,10 @@ describe("Tooltip.Root when its only trigger unmounts", () => {
 			expect(setOpen).toHaveBeenCalledTimes(1);
 		});
 
-		expect(store!.triggers.getById("trigger")).toBeUndefined();
-		expect(store!.activeTriggerId).toBe(null);
-		expect(store!.activeTriggerElement).toBe(null);
+		expect(store!.popup.triggers.getById("trigger")).toBeUndefined();
+		expect(store!.popup.activeTriggerId).toBe(null);
+		expect(store!.popup.activeTriggerElement).toBe(null);
 		expect(setOpen).toHaveBeenCalledWith(false, expect.objectContaining({ reason: REASONS.none }));
-		expect(store!.open).toBe(false);
+		expect(store!.popup.open).toBe(false);
 	});
 });

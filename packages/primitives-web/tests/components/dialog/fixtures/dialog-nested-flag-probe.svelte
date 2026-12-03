@@ -7,7 +7,7 @@
 
 	const dialog = DialogRootContext.getOr(null);
 	const popover = PopoverRootContext.getOr(null);
-	const store = $derived(kind === "dialog" ? dialog : popover);
+	const store = $derived(kind === "dialog" ? dialog : popover?.popup);
 </script>
 
 <span data-testid={id} data-nested={String(store?.nested)}></span>

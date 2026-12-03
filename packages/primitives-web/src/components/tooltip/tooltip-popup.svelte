@@ -17,7 +17,7 @@
 	const positioner = TooltipPositionerContext.get("Tooltip.Popup");
 
 	// 3. Shared behaviours
-	const popup = usePopupElement(tooltip, () => ({ id: undefined }));
+	const popup = usePopupElement(tooltip.popup, () => ({ id: undefined }));
 </script>
 
 <Part

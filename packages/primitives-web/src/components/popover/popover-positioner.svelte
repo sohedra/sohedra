@@ -27,7 +27,7 @@
 
 <AnchoredPositioner
 	bind:ref
-	popup={popover}
+	popup={popover.popup}
 	nodeId={sohedraId(uid)}
 	context={PopoverPositionerContext}
 	state={(positioner) => positioner.state}

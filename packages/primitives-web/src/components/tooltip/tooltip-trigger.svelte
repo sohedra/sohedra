@@ -60,7 +60,8 @@
 	// 3. Shared behaviours
 	// The pointer over this trigger, for a tooltip that follows the cursor.
 	const cursor = useCursorTrackingTrigger(() => ({
-		popup: tooltip,
+		popup: tooltip.popup,
+		cursor: tooltip.cursor,
 		enabled: rootInteractions,
 	}));
 	// The trigger's tooltip is its handle's while it has one, else its Root's. Getters: they read
@@ -90,7 +91,7 @@
 				return rootInteractions;
 			},
 		}),
-		{ part: "Tooltip.Trigger", kindProps: cursor.props },
+		{ part: "Tooltip.Trigger", kindProps: cursor.props, view: (store) => store.popup },
 	);
 	const tooltip: TooltipStore<unknown, WebTypes> = $derived(trigger.popup);
 	// Disabled when its own `disabled` or the Root's says so: a disabled Root never opens, so a
@@ -119,13 +120,13 @@
 	own.connect();
 	group.connectMember({
 		get id() {
-			return tooltip.defaultPopupId;
+			return tooltip.popup.defaultPopupId;
 		},
 		get open() {
 			return own.state.open;
 		},
 		get popupOpen() {
-			return tooltip.open;
+			return tooltip.popup.open;
 		},
 		setInstantPhase: (value) => tooltip.setInstantPhase(value),
 		capture() {

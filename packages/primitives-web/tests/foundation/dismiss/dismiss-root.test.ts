@@ -38,7 +38,7 @@ function mousePress(target: EventTarget) {
 
 /** The store `setOpen` call a Popover part makes, with no event behind it. */
 function setOpen(store: PopoverStore<unknown, WebTypes>, open: boolean) {
-	store.setOpen(open, createChangeEventDetails(REASONS.none, fallbackEvent()) as never);
+	store.popup.setOpen(open, createChangeEventDetails(REASONS.none, fallbackEvent()) as never);
 }
 
 describe("dismiss", () => {

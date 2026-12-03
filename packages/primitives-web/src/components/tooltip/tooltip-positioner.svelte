@@ -31,7 +31,7 @@
 <!-- Against the user's `anchor`, else the cursor for a cursor-tracking tooltip, else the trigger. -->
 <AnchoredPositioner
 	bind:ref
-	popup={tooltip}
+	popup={tooltip.popup}
 	nodeId={sohedraId(uid)}
 	context={TooltipPositionerContext}
 	state={(positioner) => tooltip.positionerState(positioner)}

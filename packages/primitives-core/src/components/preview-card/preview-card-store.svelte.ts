@@ -83,15 +83,11 @@ export class PreviewCardStore<
 	readonly #enclosingTree: PopupTree<T> | null;
 
 	/**
-	 * What PreviewCard adds to the open pipeline: an opening no trigger owns drops the payload, a
-	 * hover opening anchors to the point it carries, and the card forgets that point when it
-	 * unmounts.
+	 * What PreviewCard adds to the open pipeline: a hover opening anchors to the point it carries,
+	 * and the card forgets that point when it unmounts.
 	 */
 	protected readonly hooks: PopupHooks<Details<T>, Source<T>> = {
-		opened: (_card, request) => {
-			if (this.activeTriggerId == null) {
-				this.clearPayload();
-			}
+		opened: (request) => {
 			const point = request.source.inlinePoint;
 			const trigger = request.details.trigger;
 			if (anchorsHoverPoint(request.details.reason, point, trigger, this.#inlinePoint?.element)) {

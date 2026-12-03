@@ -26,12 +26,12 @@
 
 	// 2. Store and context
 	const popover = PopoverRootContext.get("Popover.Portal");
-	const portal = new PopupPortalStore<WebTypes>(() => ({ keepMounted }), { popup: popover });
+	const portal = new PopupPortalStore<WebTypes>(() => ({ keepMounted }), { popup: popover.popup });
 	PopoverPortalContext.set(portal);
 
 	// 3. Shared behaviours
 	// A press anywhere in the portal is inside the popups this one is nested in.
-	const inside = useAncestorsInsideMarker(popover);
+	const inside = useAncestorsInsideMarker(popover.popup);
 </script>
 
 <PopupPortal

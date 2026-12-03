@@ -15,10 +15,10 @@ describe("HoverTriggerStore", () => {
 	it("opens after the open delay, and flushes the commit", () => {
 		const { store, triggerStore, target, flush, scheduler } = setup({ delay: { open: 100 } });
 		triggerStore.enter(event("mouseenter"), target);
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 		scheduler.advance(100);
-		expect(store.open).toBe(true);
-		expect(store.openChangeReason).toBe(REASONS.triggerHover);
+		expect(store.popup.open).toBe(true);
+		expect(store.popup.openChangeReason).toBe(REASONS.triggerHover);
 		expect(flush).toHaveBeenCalled();
 	});
 
@@ -26,100 +26,102 @@ describe("HoverTriggerStore", () => {
 		const { store, triggerStore, target, scheduler } = setup({ restMs: 50 });
 		triggerStore.enter(event("mouseenter"), target);
 		scheduler.advance(100);
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 		triggerStore.move(event("mousemove"), target, 2, 0);
 		scheduler.advance(49);
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 		// Small moves don't restart a pending rest.
 		triggerStore.move(event("mousemove"), target, 1, 0);
 		scheduler.advance(1);
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 	});
 
 	it("doesn't let a pending rest open override a click open made meanwhile", () => {
 		const { store, triggerStore, target, onOpenChange, scheduler } = setup({ restMs: 50 });
 		triggerStore.enter(event("mouseenter"), target);
 		triggerStore.move(event("mousemove"), target, 2, 0);
-		store.setOpen(true, details(REASONS.triggerPress, "click"), { eventType: "click" });
+		store.popup.setOpen(true, details(REASONS.triggerPress, "click"), { eventType: "click" });
 		scheduler.advance(50);
 		expect(onOpenChange).toHaveBeenCalledTimes(1);
-		expect(store.openEventType).toBe("click");
+		expect(store.popup.openEventType).toBe("click");
 	});
 
 	it("ignores non-mouse pointers when mouse-only", () => {
 		const { store, triggerStore, target } = setup();
 		triggerStore.pointerType("touch");
 		triggerStore.enter(event("mouseenter"), target);
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 	});
 
 	it("closes after the close delay when leaving, and the delay dies with the hover state", () => {
 		const { store, triggerStore, target, leave, scheduler } = setup({ delay: { close: 100 } });
 		triggerStore.enter(event("mouseenter"), target);
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 		triggerStore.leave(event("mouseleave"), leave);
 		scheduler.advance(99);
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 		scheduler.advance(1);
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 
 		triggerStore.enter(event("mouseenter"), target);
 		triggerStore.leave(event("mouseleave"), leave);
-		store.hover.stop();
+		store.popup.hover!.stop();
 		scheduler.advance(200);
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 	});
 
 	it("keeps a touch-hovered popup open when the pointer moves into it", () => {
 		const { store, triggerStore, target, leave } = setup({ mouseOnly: false });
 		triggerStore.pointerType("touch");
 		triggerStore.enter(event("mouseenter"), target);
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 		triggerStore.leave(event("mouseleave"), { ...leave, intoPopup: true });
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 		triggerStore.leave(event("mouseleave"), leave);
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 	});
 
 	it("doesn't close a click-opened popup on leave", () => {
 		const { store, triggerStore, leave } = setup();
-		store.setOpen(true, details(REASONS.triggerPress, "click"), { eventType: "click" });
+		store.popup.setOpen(true, details(REASONS.triggerPress, "click"), { eventType: "click" });
 		triggerStore.leave(event("mouseleave"), leave);
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 	});
 
 	it("reopens at once when re-entering during a hover close", () => {
 		const { store, triggerStore, target, leave } = setup({ restMs: 50 });
-		store.setOpen(true, details(REASONS.triggerHover, "mouseenter"), { eventType: "mouseenter" });
+		store.popup.setOpen(true, details(REASONS.triggerHover, "mouseenter"), {
+			eventType: "mouseenter",
+		});
 		flushSync();
-		store.events.on("openchange", (d) => triggerStore.openChanged(d));
+		store.popup.events.on("openchange", (d) => triggerStore.openChanged(d));
 		triggerStore.leave(event("mouseleave"), leave);
 		flushSync();
-		expect(store.open).toBe(false);
-		expect(store.transitionStatus).toBe("ending");
+		expect(store.popup.open).toBe(false);
+		expect(store.popup.transitionStatus).toBe("ending");
 		triggerStore.enter(event("mouseenter"), target);
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 	});
 
 	it("starts a safe polygon on leave once the Positioner reports a side", () => {
 		const { store, target, leave } = setup();
 		const triggerStore = new HoverTriggerStore(() => config({ safePolygon: true }), {
-			popup: () => store as unknown as PopupView,
+			popup: () => store.popup as unknown as PopupView,
 			flush: () => {},
 		});
 		triggerStore.enter(event("mouseenter"), target);
 		expect(triggerStore.leave(event("mouseleave"), leave)).toBeUndefined();
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 
 		triggerStore.enter(event("mouseenter"), target);
-		store.positionerClaim.claim(
+		store.popup.positionerClaim.claim(
 			{},
 			new PositionerStore(() => ({ keepMounted: false }), {
 				initial: initialPosition({ side: "bottom", align: "center", rtl: false }),
-				popup: store,
+				popup: store.popup,
 			}),
 		);
 		expect(triggerStore.leave(event("mouseleave"), leave)).toBeInstanceOf(SafePolygonSession);
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 	});
 });

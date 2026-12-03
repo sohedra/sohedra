@@ -86,12 +86,12 @@ describe("HoverInteraction", () => {
 
 	it("forgets the pointer and the inside press once closed", () => {
 		const { store } = createPopover({ defaultOpen: true });
-		store.hover.setPointerType("touch");
-		store.hover.setInteractedInside(true);
-		store.setOpen(false, details(REASONS.outsidePress));
+		store.popup.hover!.setPointerType("touch");
+		store.popup.hover!.setInteractedInside(true);
+		store.popup.setOpen(false, details(REASONS.outsidePress));
 		flushSync();
-		expect(store.hover.pointerType).toBeUndefined();
-		expect(store.hover.interactedInside).toBe(false);
+		expect(store.popup.hover!.pointerType).toBeUndefined();
+		expect(store.popup.hover!.interactedInside).toBe(false);
 	});
 });
 
@@ -100,38 +100,38 @@ describe("a close from outside", () => {
 		it("opens again on hover after a click-opened popup was closed from outside", () => {
 			const { store, hover, press, close, leave, triggerStore, scheduler } = setupWithAppOpen();
 			press();
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 			// Pinned by the click: leaving the trigger doesn't close it.
 			triggerStore.leave(event("mouseleave"), leave);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 
 			close();
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 			// The open event is kept: a reopen from outside still relies on it.
-			expect(store.openEventType).toBe("click");
+			expect(store.popup.openEventType).toBe("click");
 
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
-			expect(store.openChangeReason).toBe(REASONS.triggerHover);
-			expect(store.openEventType).toBe("mousemove");
+			expect(store.popup.open).toBe(true);
+			expect(store.popup.openChangeReason).toBe(REASONS.triggerHover);
+			expect(store.popup.openEventType).toBe("mousemove");
 		});
 
 		it("opens again on hover after a click pinned a hover-opened popup", () => {
 			const { store, hover, press, close, scheduler } = setupWithAppOpen();
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 			// A press inside the patient-click window keeps it open and takes over the open event.
 			scheduler.advance(PATIENT_CLICK_THRESHOLD - 1);
 			press();
-			expect(store.open).toBe(true);
-			expect(store.openEventType).toBe("click");
+			expect(store.popup.open).toBe(true);
+			expect(store.popup.openEventType).toBe("click");
 
 			close();
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 		});
 
 		it("opens again on every hover, not only the first one after the close", () => {
@@ -140,11 +140,11 @@ describe("a close from outside", () => {
 			close();
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 			close();
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 		});
 
 		it("lets a hover-opened popup close on leave after an earlier click-open was closed from outside", () => {
@@ -153,9 +153,9 @@ describe("a close from outside", () => {
 			close();
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 			triggerStore.leave(event("mouseleave"), leave);
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 		});
 
 		it("keeps a click-opened popup pinned once it is reopened from outside", () => {
@@ -164,14 +164,14 @@ describe("a close from outside", () => {
 			press();
 			close();
 			reopen();
-			expect(store.open).toBe(true);
-			expect(store.openEventType).toBe("click");
+			expect(store.popup.open).toBe(true);
+			expect(store.popup.openEventType).toBe("click");
 
 			// Open again and still held by its click: hovering in and out changes nothing.
 			triggerStore.enter(event("mouseenter"), target);
 			triggerStore.leave(event("mouseleave"), leave);
 			scheduler.advance(100);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 		});
 
 		it("keeps a hover-opened popup open on a trigger press after a reopen from outside", () => {
@@ -182,10 +182,10 @@ describe("a close from outside", () => {
 			scheduler.advance(PATIENT_CLICK_THRESHOLD);
 			close();
 			// Its exit finished: the next opening starts with a fresh patient-click window.
-			store.unmount();
+			store.popup.unmount();
 			reopen();
 			// The hover that opened it is still on record, so a press keeps it open.
-			expect(store.openEventType).toBe("mousemove");
+			expect(store.popup.openEventType).toBe("mousemove");
 			expect(store.pressOpen(true)).toBe(true);
 		});
 
@@ -199,14 +199,14 @@ describe("a close from outside", () => {
 			scheduler.advance(50);
 			popup.pressInside(true, true);
 			popup.leave(event("mouseleave"), { enabledTrigger: false, descendant: false });
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 
 			close();
 			// Closed: the inside press no longer counts, and the next hover opens.
-			expect(store.hover.interactedInside).toBe(false);
+			expect(store.popup.hover!.interactedInside).toBe(false);
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 		});
 	});
 
@@ -216,7 +216,7 @@ describe("a close from outside", () => {
 				setupWithAppOpen();
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 
 			close();
 			onOpenChange.mockClear();
@@ -225,14 +225,14 @@ describe("a close from outside", () => {
 			scheduler.advance(50);
 			triggerStore.move(event("mousemove"), target, 20, 0);
 			scheduler.advance(50);
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 			expect(onOpenChange).not.toHaveBeenCalled();
 
 			triggerStore.leave(event("mouseleave"), leave);
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
-			expect(store.openChangeReason).toBe(REASONS.triggerHover);
+			expect(store.popup.open).toBe(true);
+			expect(store.popup.openChangeReason).toBe(REASONS.triggerHover);
 		});
 
 		it("keeps a click-opened popup closed until the pointer leaves and enters again", () => {
@@ -241,7 +241,7 @@ describe("a close from outside", () => {
 			// The pointer is on the trigger when it is pressed.
 			triggerStore.enter(event("mouseenter"), target);
 			press();
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 
 			close();
 			onOpenChange.mockClear();
@@ -249,14 +249,14 @@ describe("a close from outside", () => {
 			scheduler.advance(50);
 			triggerStore.move(event("mousemove"), target, 20, 0);
 			scheduler.advance(50);
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 			expect(onOpenChange).not.toHaveBeenCalled();
 
 			triggerStore.leave(event("mouseleave"), leave);
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
-			expect(store.openChangeReason).toBe(REASONS.triggerHover);
+			expect(store.popup.open).toBe(true);
+			expect(store.popup.openChangeReason).toBe(REASONS.triggerHover);
 		});
 	});
 
@@ -268,13 +268,13 @@ describe("a close from outside", () => {
 				});
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 
 			// Escape closes the popup, and before effects run the app sets `open` back.
-			store.setOpen(false, details(REASONS.escapeKey, "keydown"));
+			store.popup.setOpen(false, details(REASONS.escapeKey, "keydown"));
 			writeOpen(true);
 			flushSync();
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 			onOpenChange.mockClear();
 
 			triggerStore.leave(event("mouseleave"), leave);
@@ -298,7 +298,7 @@ describe("a close from outside", () => {
 			close();
 
 			scheduler.advance(200);
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 			expect(onOpenChange).not.toHaveBeenCalled();
 		});
 
@@ -314,7 +314,7 @@ describe("a close from outside", () => {
 			close();
 
 			scheduler.advance(200);
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 			expect(onOpenChange).not.toHaveBeenCalled();
 		});
 
@@ -325,7 +325,7 @@ describe("a close from outside", () => {
 				});
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 			onOpenChange.mockClear();
 
 			triggerStore.leave(event("mouseleave"), leave);
@@ -341,26 +341,26 @@ describe("a close from outside", () => {
 				setupWithAppOpen({
 					safePolygon: true,
 				});
-			store.positionerClaim.claim(
+			store.popup.positionerClaim.claim(
 				{},
 				new PositionerStore(() => ({ keepMounted: false }), {
 					initial: initialPosition({ side: "bottom", align: "center", rtl: false }),
-					popup: store,
+					popup: store.popup,
 				}),
 			);
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 			onOpenChange.mockClear();
 
 			const session = triggerStore.leave(event("mouseleave"), leave);
 			expect(session).toBeInstanceOf(SafePolygonSession);
 			const dispose = vi.fn();
-			store.hover.setCloseTracker({ handler: () => {}, stop: dispose });
+			store.popup.hover!.setCloseTracker({ handler: () => {}, stop: dispose });
 
 			close();
 			expect(dispose).toHaveBeenCalledTimes(1);
-			expect(store.hover.handler).toBeUndefined();
+			expect(store.popup.hover!.handler).toBeUndefined();
 			expect(onOpenChange).not.toHaveBeenCalled();
 		});
 
@@ -372,7 +372,7 @@ describe("a close from outside", () => {
 			});
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 			onOpenChange.mockClear();
 
 			// The pointer is over the popup when the app closes it, then leaves the closed popup.
@@ -388,13 +388,13 @@ describe("a close from outside", () => {
 			press();
 			// A close through the pipeline already told the triggers; the bookkeeping that follows
 			// `open` runs later and must not take the new rest with it.
-			store.setOpen(false, details(REASONS.outsidePress, "pointerdown"));
+			store.popup.setOpen(false, details(REASONS.outsidePress, "pointerdown"));
 			hover();
 			flushSync();
 
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
-			expect(store.openChangeReason).toBe(REASONS.triggerHover);
+			expect(store.popup.open).toBe(true);
+			expect(store.popup.openChangeReason).toBe(REASONS.triggerHover);
 		});
 
 		it("drops a delayed hover close when the app ignored an earlier close request", () => {
@@ -404,10 +404,10 @@ describe("a close from outside", () => {
 				});
 			hover();
 			scheduler.advance(50);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 			// The app keeps the popup open on Escape by leaving `open` as it is.
-			declined(() => store.setOpen(false, details(REASONS.escapeKey, "keydown")));
-			expect(store.open).toBe(true);
+			declined(() => store.popup.setOpen(false, details(REASONS.escapeKey, "keydown")));
+			expect(store.popup.open).toBe(true);
 			onOpenChange.mockClear();
 
 			triggerStore.leave(event("mouseleave"), leave);
@@ -426,13 +426,13 @@ describe("a close from outside", () => {
 			scheduler.advance(40);
 			triggerStore.leave(event("mouseleave"), leave);
 
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 			expect(onOpenChange).toHaveBeenCalledTimes(1);
 			expect(onOpenChange.mock.lastCall?.[0]).toBe(false);
 			expect(onOpenChange.mock.lastCall?.[1].reason).toBe(REASONS.triggerHover);
 			// And the rest it cancelled never opens.
 			scheduler.advance(200);
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 		});
 	});
 });

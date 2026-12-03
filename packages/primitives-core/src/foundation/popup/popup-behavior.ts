@@ -1,8 +1,8 @@
 // How each kind of popup behaves, as plain data: one row per kind, read by a platform's parts and by
 // `PopupStore`, which derives the kind's answers from it. Only fixed answers go in a row; one that
-// depends on live state is a `$derived` in the kind's store (Popover's, while it traps focus).
+// depends on live state is an answer the kind gives its popup (Popover's, while it traps focus).
 
-import type { PressType } from "../dismiss/index.js";
+import type { DismissInteractionProps, PressType } from "../dismiss/index.js";
 import type { Side } from "../position/index.js";
 
 export interface PopupBehavior {
@@ -77,6 +77,11 @@ export interface PopupBehavior {
 	 * hook says with which details). Absent, the popup keeps the trigger's place.
 	 */
 	readonly lostTrigger?: "close" | undefined;
+	/**
+	 * What an accepted opening that no trigger owns does with the payload the last trigger
+	 * forwarded: drops it. Absent, keeps it.
+	 */
+	readonly payloadWithoutTrigger?: "drop" | undefined;
 }
 
 /** The rows, one per kind of popup. */
@@ -97,6 +102,7 @@ export const POPUP_BEHAVIOR = {
 		side: "top",
 		trigger: { opensOnFocus: true, closesOnPress: true },
 		lostTrigger: "close",
+		payloadWithoutTrigger: "drop",
 	},
 	previewCard: {
 		outsidePress: "sloppy",
@@ -106,6 +112,7 @@ export const POPUP_BEHAVIOR = {
 		positioner: { inertWhileClosed: true, passesPointerWhileClosed: true },
 		trigger: { opensOnFocus: true },
 		lostTrigger: "close",
+		payloadWithoutTrigger: "drop",
 	},
 	select: {
 		outsidePress: "sloppy",
@@ -142,4 +149,51 @@ export interface PopupStoreKind {
 	readonly name: string;
 	/** The kind's row of the behaviour table. */
 	readonly behavior: PopupBehavior;
+}
+
+/**
+ * The answers of a kind of popup that follow its live state, asked whenever they are read. A
+ * missing one is the kind's behaviour row's.
+ */
+export interface PopupAnswers {
+	/** Whether the Popup's focus management is off now. */
+	readonly focusManagerDisabled?: (() => boolean) | undefined;
+	/** Whether the Popup traps focus now. */
+	readonly focusManagerModal?: (() => boolean) | undefined;
+	/** Whether the page scroll is locked now. */
+	readonly anchoredScrollLockEnabled?: (() => boolean) | undefined;
+	/** Whether a hovered popup stays open now. */
+	readonly hoverPopupEnabled?: (() => boolean) | undefined;
+	/** Whether the Positioner lets pointer input through now. */
+	readonly positionerIgnoresPointer?: (() => boolean) | undefined;
+	/** How long a hover close waits once the pointer leaves the popup. */
+	readonly closeDelay?: (() => number) | undefined;
+	/** The dismissal's answers, over the row's press type. */
+	readonly dismissProps?: (() => DismissInteractionProps) | undefined;
+	/** Whether an enabled trigger with `openOnHover` opens the popup on hover now. */
+	readonly triggerHoverEnabled?: ((openOnHover: boolean) => boolean) | undefined;
+	/** Whether the trigger with `triggerId` renders the focus guards now. */
+	readonly hasTriggerFocusGuards?: ((triggerId: string | undefined) => boolean) | undefined;
+}
+
+/**
+ * The answers a kind's row gives where the kind gives none, for `popup`: what `PopupStore` falls
+ * back to.
+ */
+export function createRowAnswers(
+	behavior: PopupBehavior,
+	popup: { readonly open: boolean; readonly mounted: boolean },
+): Required<Omit<PopupAnswers, "dismissProps">> {
+	const hover = behavior.hover !== undefined;
+	return {
+		focusManagerDisabled: () => !behavior.restoreFocus || !popup.mounted,
+		focusManagerModal: () => false,
+		anchoredScrollLockEnabled: () => false,
+		hoverPopupEnabled: () => hover,
+		positionerIgnoresPointer: () =>
+			!popup.open && behavior.positioner?.passesPointerWhileClosed === true,
+		closeDelay: () => 0,
+		triggerHoverEnabled: () => hover,
+		hasTriggerFocusGuards: () => behavior.trigger?.focusGuards === true,
+	};
 }

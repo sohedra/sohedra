@@ -109,7 +109,7 @@ describe("PopupStore", () => {
 				open: () => {
 					order.push("rule");
 				},
-				opened: (popup) => order.push(`opened:${popup.open}:${popup.openChangeReason}`),
+				opened: (_request, popup) => order.push(`opened:${popup.open}:${popup.openChangeReason}`),
 			};
 			const { store } = setup(hooks, { onOpenChange: () => order.push("onOpenChange") });
 			store.events.on("openchange", () => order.push(`event:${store.open}`));
@@ -296,7 +296,7 @@ describe("PopupStore", () => {
 	describe("the instant type of a new opening", () => {
 		// A kind that stores `dismiss` for a close by Escape and keeps the type for any other reason.
 		const keepsType: Hooks = {
-			closed: (popup, request) => {
+			closed: (request, popup) => {
 				if (request.details.reason === REASONS.escapeKey) {
 					popup.setInstantType("dismiss");
 				}
@@ -325,7 +325,7 @@ describe("PopupStore", () => {
 			const seen: unknown[] = [];
 			const { store } = setup({
 				...keepsType,
-				opened: (popup) => seen.push(popup.storedInstantType),
+				opened: (_request, popup) => seen.push(popup.storedInstantType),
 			});
 			store.setOpen(true, details(REASONS.triggerPress));
 			store.setInstantType("focus");

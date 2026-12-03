@@ -18,7 +18,7 @@
 <AnchoredViewport
 	bind:ref
 	part="Tooltip.Viewport"
-	popup={tooltip}
+	popup={tooltip.popup}
 	state={(viewport) => tooltip.viewportState(viewport)}
 	side={positioner.side}
 	attrs={viewportStateMapping}

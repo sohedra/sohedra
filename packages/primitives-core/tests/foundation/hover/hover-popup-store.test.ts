@@ -12,33 +12,37 @@ describe("HoverPopupStore", () => {
 	it("closes a hover-opened popup when the pointer leaves it, but not a click-opened one", () => {
 		const { store, scheduler } = setup();
 		const popupStore = new HoverPopupStore(() => ({ enabled: true, closeDelay: 30 }), {
-			popup: store as unknown as PopupView,
+			popup: store.popup as unknown as PopupView,
 			flush: () => {},
 		});
 		const into = { enabledTrigger: false, descendant: false };
-		store.setOpen(true, details(REASONS.triggerHover, "mouseenter"), { eventType: "mouseenter" });
+		store.popup.setOpen(true, details(REASONS.triggerHover, "mouseenter"), {
+			eventType: "mouseenter",
+		});
 		popupStore.leave(event("mouseleave"), into);
 		scheduler.advance(30);
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 
-		store.setOpen(true, details(REASONS.triggerPress, "click"), { eventType: "click" });
+		store.popup.setOpen(true, details(REASONS.triggerPress, "click"), { eventType: "click" });
 		popupStore.leave(event("mouseleave"), into);
 		scheduler.advance(30);
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 	});
 
 	it("treats a press on a popup-opening element inside as click-like", () => {
 		const { store } = setup();
 		const popupStore = new HoverPopupStore(() => ({ enabled: true, closeDelay: 0 }), {
-			popup: store as unknown as PopupView,
+			popup: store.popup as unknown as PopupView,
 			flush: () => {},
 		});
-		store.setOpen(true, details(REASONS.triggerHover, "mouseenter"), { eventType: "mouseenter" });
+		store.popup.setOpen(true, details(REASONS.triggerHover, "mouseenter"), {
+			eventType: "mouseenter",
+		});
 		popupStore.pressInside(true, true);
 		popupStore.leave(event("mouseleave"), { enabledTrigger: false, descendant: false });
-		expect(store.open).toBe(true);
+		expect(store.popup.open).toBe(true);
 		popupStore.pressInside(true, false);
 		popupStore.leave(event("mouseleave"), { enabledTrigger: false, descendant: false });
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 	});
 });

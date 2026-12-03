@@ -37,7 +37,7 @@
 			return;
 		}
 		const reference = document.querySelector<HTMLElement>('[data-testid="reference"]');
-		store?.setOpen(
+		store?.popup.setOpen(
 			true,
 			createChangeEventDetails(
 				REASONS.triggerFocus,

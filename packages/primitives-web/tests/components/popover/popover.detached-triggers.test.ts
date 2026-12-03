@@ -55,8 +55,8 @@ describe("Popover.Root with detached triggers", () => {
 
 		await render(PopoverRenderTriggers, { handle });
 
-		expect(fallbackStore.triggers.size).toBe(0);
-		expect(handle[HANDLE_STORE].triggers.size).toBe(2);
+		expect(fallbackStore.popup.triggers.size).toBe(0);
+		expect(handle[HANDLE_STORE].popup.triggers.size).toBe(2);
 
 		await userEvent.hover(page.getByRole("button", { name: "Trigger 1" }));
 		await expect.element(popup()).toHaveTextContent("1");
@@ -72,8 +72,8 @@ describe("Popover.Root with detached triggers", () => {
 		await render(PopoverSwappedTrigger, { handle });
 
 		const initialTrigger = page.getByRole("button", { name: "Trigger" }).element();
-		expect(fallbackStore.triggers.size).toBe(0);
-		expect(handle[HANDLE_STORE].triggers.getById("trigger")).toBe(initialTrigger);
+		expect(fallbackStore.popup.triggers.size).toBe(0);
+		expect(handle[HANDLE_STORE].popup.triggers.getById("trigger")).toBe(initialTrigger);
 
 		// Replacing the element re-attaches the trigger's ref after the migration.
 		await userEvent.click(page.getByRole("button", { name: "Swap node" }));
@@ -82,15 +82,15 @@ describe("Popover.Root with detached triggers", () => {
 		// Guards the setup: without a real element swap the rest of the test proves nothing.
 		expect(swappedTrigger).not.toBe(initialTrigger);
 		expect(initialTrigger.isConnected).toBe(false);
-		expect(fallbackStore.triggers.size).toBe(0);
-		expect(handle[HANDLE_STORE].triggers.getById("trigger")).toBe(swappedTrigger);
+		expect(fallbackStore.popup.triggers.size).toBe(0);
+		expect(handle[HANDLE_STORE].popup.triggers.getById("trigger")).toBe(swappedTrigger);
 
 		// `open()` searches attached stores first, so a registration left on the wrong store would
 		// anchor the popup to the removed node.
 		handle.open("trigger");
 
 		await expect.element(popup()).toBeVisible();
-		expect(handle[HANDLE_STORE].activeTriggerElement).toBe(swappedTrigger);
+		expect(handle[HANDLE_STORE].popup.activeTriggerElement).toBe(swappedTrigger);
 	});
 
 	it("does not detach the consumer ref when the handle attaches to a root", async () => {
@@ -104,7 +104,7 @@ describe("Popover.Root with detached triggers", () => {
 			},
 		});
 
-		expect(handle[HANDLE_STORE].triggers.getById("trigger")).toBe(
+		expect(handle[HANDLE_STORE].popup.triggers.getById("trigger")).toBe(
 			page.getByRole("button", { name: "Trigger" }).element(),
 		);
 		// Migrating from the fallback store to the root's store must not churn the bound ref, which

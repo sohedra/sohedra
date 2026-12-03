@@ -209,8 +209,8 @@ describe("PreviewCardStore", () => {
 
 		it("opens on hover from any trigger, takes no focus and renders no focus guards", () => {
 			const { store } = setup();
-			expect(store.triggerHoverEnabled()).toBe(true);
-			expect(store.hasTriggerFocusGuards()).toBe(false);
+			expect(store.triggerHoverEnabled(false, false)).toBe(true);
+			expect(store.hasTriggerFocusGuards(undefined)).toBe(false);
 			expect(store.resolveInitialFocus(undefined)).toBe(true);
 			expect(store.enclosingTree).toBe(null);
 		});

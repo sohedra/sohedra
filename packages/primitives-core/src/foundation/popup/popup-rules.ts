@@ -169,3 +169,12 @@ export function isNestedInPopup(
 	}
 	return dialog != null && parentNodeId === dialog.nodeId ? dialog.nested : true;
 }
+
+/** Whether an accepted change drops the payload: an opening no trigger owns, if the row says so. */
+export function dropsPayload(
+	payloadWithoutTrigger: "drop" | undefined,
+	next: boolean,
+	activeTriggerId: string | null,
+): boolean {
+	return next && payloadWithoutTrigger === "drop" && activeTriggerId == null;
+}

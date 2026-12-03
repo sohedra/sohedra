@@ -36,14 +36,14 @@ export function createHoverTrigger(overrides: Partial<HoverTriggerStoreProps> = 
 	const result = createPopover({ onOpenChange });
 	const flush = vi.fn();
 	const trigger = element("trigger");
-	result.store.registerTrigger("t", trigger, {
+	result.store.popup.registerTrigger("t", trigger, {
 		payload: undefined,
 		disabled: false,
 		openOnHover: true,
 		closeDelay: 0,
 	});
 	const triggerStore = new HoverTriggerStore(() => hoverTriggerProps(overrides), {
-		popup: () => result.store as unknown as PopupView,
+		popup: () => result.store.popup as unknown as PopupView,
 		flush,
 	});
 	const target = {
@@ -77,13 +77,13 @@ export function createHoverTriggerWithAppOpen(overrides: Partial<HoverTriggerSto
 	);
 
 	const trigger = element("trigger");
-	store.registerTrigger("t", trigger, {
+	store.popup.registerTrigger("t", trigger, {
 		payload: undefined,
 		disabled: false,
 		openOnHover: true,
 		closeDelay: 0,
 	});
-	const view = store as unknown as PopupView;
+	const view = store.popup as unknown as PopupView;
 	const triggerStore = new HoverTriggerStore(
 		() => hoverTriggerProps({ restMs: 50, ...overrides }),
 		{
@@ -92,7 +92,7 @@ export function createHoverTriggerWithAppOpen(overrides: Partial<HoverTriggerSto
 		},
 	);
 	// The trigger follows the popup's open changes, as the platform wires it.
-	store.events.on("openchange", (change) => triggerStore.openChanged(change));
+	store.popup.events.on("openchange", (change) => triggerStore.openChanged(change));
 
 	const target = {
 		trigger,
@@ -121,7 +121,7 @@ export function createHoverTriggerWithAppOpen(overrides: Partial<HoverTriggerSto
 			triggerStore.move(event("mousemove"), target, 2, 0);
 		},
 		press() {
-			store.setOpen(true, details(REASONS.triggerPress, "click"), { eventType: "click" });
+			store.popup.setOpen(true, details(REASONS.triggerPress, "click"), { eventType: "click" });
 			flushSync();
 		},
 		close() {

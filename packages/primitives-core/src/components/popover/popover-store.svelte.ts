@@ -1,10 +1,9 @@
 import { untrack } from "svelte";
 
-import type { DismissInteractionProps, PressType } from "../../foundation/dismiss/index.js";
-import { TriggerFocusGuards } from "../../foundation/focus/index.js";
-import type { HoverInteraction } from "../../foundation/hover/index.js";
+import type { PressType } from "../../foundation/dismiss/index.js";
 import {
 	ClaimedValue,
+	type Platform,
 	type PlatformTypes,
 	REASONS,
 	Timeout,
@@ -14,7 +13,6 @@ import {
 	closePartCount,
 	type OpenChangeSource,
 	POPUP_BEHAVIOR,
-	type PopupHooks,
 	type PopupRequest,
 	PopupStore,
 	type PopupStoreDeps,
@@ -76,50 +74,19 @@ const POPOVER_KIND: PopupStoreKind = {
 type Request<T extends PlatformTypes> = PopupRequest<Details<T>, PopoverOpenChangeSource>;
 
 /** A popover's state, shared by its parts through the web's `PopoverRootContext`. */
-export class PopoverStore<
-	Payload = unknown,
-	T extends PlatformTypes = PlatformTypes,
-> extends PopupStore<Payload, T, Details<T>, PopoverOpenChangeSource> {
+export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => PopoverStoreProps<Payload, T>;
 
-	/**
-	 * What Popover adds to the open pipeline: a close press without a trigger takes the active
-	 * one, and each accepted change sets the stick flag and the instant type.
-	 */
-	protected readonly hooks: PopupHooks<Details<T>, PopoverOpenChangeSource, this> = {
-		close: (request) => {
-			const { details } = request;
-			const activeTriggerId = this.activeTriggerId;
-			if (
-				closeTakesActiveTrigger(
-					request.next,
-					details.reason,
-					details.trigger != null,
-					activeTriggerId,
-				)
-			) {
-				details.trigger =
-					this.triggers.getById(activeTriggerId as string) ??
-					this.activeTriggerElement ??
-					undefined;
-			}
-		},
-		opened: (_popover, request) => this.#accepted(request),
-		closed: (_popover, request) => this.#accepted(request),
-		openChanged: (open) => {
-			if (!open) {
-				this.#stickTimeout.clear();
-			}
-		},
-		unmounted: () => {
-			this.#stick = true;
-		},
-	};
-
 	// 2. Owned objects
-	/** The popover's hover state, always built: Popover's behaviour row has `hover`. */
-	declare readonly hover: HoverInteraction<T>;
+	/** The popover's popup: its open state and pipeline, triggers, hover and dismissal. */
+	readonly popup: PopupStore<
+		Payload,
+		T,
+		Details<T>,
+		PopoverOpenChangeSource,
+		PopoverTriggerData<Payload>
+	>;
 	readonly #stickTimeout: Timeout;
 	/** Close parts rendered inside the Popup; a modal popover traps focus only with one. */
 	readonly closeParts: ClosePartCount = closePartCount();
@@ -130,11 +97,6 @@ export class PopoverStore<
 	readonly titleId: ClaimedValue<string>;
 	/** The id of the Description part in the document, which the popup's `aria-describedby` names. */
 	readonly descriptionId: ClaimedValue<string>;
-	/**
-	 * The focus guards that bridge Tab between the active trigger and the portalled popup (set by
-	 * the trigger and the Popup's focus manager): bookkeeping nothing renders.
-	 */
-	readonly guards: TriggerFocusGuards<T> = new TriggerFocusGuards<T>();
 
 	/** Whether a press keeps a hovered popover open. Set by a hover opening; reset on unmount. */
 	#stick = true;
@@ -153,21 +115,21 @@ export class PopoverStore<
 	);
 	readonly #hoverPopupEnabled: boolean = $derived.by(() => this.#openOnHover && !this.#disabled);
 	readonly #focusManagerDisabled: boolean = $derived.by(
-		() => !this.mounted || this.openChangeReason === REASONS.triggerHover,
+		() => !this.popup.mounted || this.popup.openChangeReason === REASONS.triggerHover,
 	);
 	/**
 	 * Whether the Positioner renders the internal backdrop: a `modal={true}` popover that wasn't
 	 * opened by hovering.
 	 */
 	readonly hasInternalBackdrop: boolean = $derived.by(
-		() => this.modal === true && this.openChangeReason !== REASONS.triggerHover,
+		() => this.modal === true && this.popup.openChangeReason !== REASONS.triggerHover,
 	);
 	/** Whether the Positioner renders the internal backdrop now: mounted, with one. */
 	readonly internalBackdropMounted: boolean = $derived.by(
-		() => this.mounted && this.hasInternalBackdrop,
+		() => this.popup.mounted && this.hasInternalBackdrop,
 	);
 	readonly #anchoredScrollLockEnabled: boolean = $derived.by(
-		() => this.open && this.hasInternalBackdrop,
+		() => this.popup.open && this.hasInternalBackdrop,
 	);
 	/** How an outside press dismisses the popover: the behaviour row's answer, live for `modal`. */
 	readonly outsidePressEvent: { mouse: PressType; touch: PressType } = $derived.by(() =>
@@ -176,8 +138,8 @@ export class PopoverStore<
 
 	/** The Backdrop part's state. */
 	readonly backdropState: PopoverBackdropState = $derived.by(() => ({
-		open: this.open,
-		transitionStatus: this.transitionStatus,
+		open: this.popup.open,
+		transitionStatus: this.popup.transitionStatus,
 	}));
 	/** The Title part's state: it has no fields. */
 	readonly titleState: PopoverTitleState = {};
@@ -190,13 +152,55 @@ export class PopoverStore<
 	 * popup closes it.
 	 */
 	readonly backdropPassesPointer: boolean = $derived.by(
-		() => this.openChangeReason === REASONS.triggerHover,
+		() => this.popup.openChangeReason === REASONS.triggerHover,
 	);
 
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => PopoverStoreProps<Payload, T>, deps: PopoverStoreDeps<T>) {
-		super(props, { ...deps, kind: POPOVER_KIND });
 		this.#props = props;
+		this.popup = new PopupStore(props, {
+			...deps,
+			kind: POPOVER_KIND,
+			// A close press without a trigger takes the active one; each accepted change sets the
+			// stick flag and the instant type.
+			hooks: {
+				close: (request) => this.#takeActiveTrigger(request),
+				opened: (request) => this.#accepted(request),
+				closed: (request) => this.#accepted(request),
+				openChanged: (open) => {
+					if (!open) {
+						this.#stickTimeout.clear();
+					}
+				},
+				unmounted: () => {
+					this.#stick = true;
+				},
+			},
+			answers: {
+				focusManagerModal: () => this.#focusManagerModal,
+				hoverPopupEnabled: () => this.#hoverPopupEnabled,
+				// Off for a hover-opened popover, which never takes focus.
+				focusManagerDisabled: () => this.#focusManagerDisabled,
+				anchoredScrollLockEnabled: () => this.#anchoredScrollLockEnabled,
+				dismissProps: () => ({ outsidePressEvent: this.outsidePressEvent }),
+				closeDelay: () => this.#closeDelay,
+				// Not after a touch press opened it.
+				triggerHoverEnabled: (openOnHover) => openOnHover && !this.isTouchPressOpen(openOnHover),
+				// Not while a hover holds the popover open.
+				hasTriggerFocusGuards: (triggerId) =>
+					triggerHasFocusGuards(
+						this.popup.activeTrigger.isOpenedBy(triggerId),
+						this.popup.focusManagerModal,
+						this.popup.openChangeReason,
+					),
+			},
+			applyTriggerData: (data) => {
+				this.#disabled = data.disabled;
+				this.#openOnHover = data.openOnHover;
+				this.#closeDelay = data.closeDelay;
+			},
+			handleStore: this,
+		});
 		this.#stickTimeout = new Timeout(deps.platform.scheduler);
 		const expected = () => true;
 		this.titleId = new ClaimedValue({ reserved: `${deps.defaultPopupId}-title`, expected });
@@ -206,37 +210,30 @@ export class PopoverStore<
 		});
 	}
 
-	/** Whether the Popup traps focus: modal, with a Close part inside it. */
-	override get focusManagerModal(): boolean {
-		return this.#focusManagerModal;
+	// A handle holds the kind's store, and reads these of its popup.
+	/** Whether the popover is open. */
+	get open(): boolean {
+		return this.popup.open;
 	}
 
-	/** Whether the Popup keeps a hover-opened popover open while hovered. */
-	override get hoverPopupEnabled(): boolean {
-		return this.#hoverPopupEnabled;
+	/** The popover's registered triggers. */
+	get triggers(): PopoverStore<Payload, T>["popup"]["triggers"] {
+		return this.popup.triggers;
 	}
 
-	/**
-	 * Whether the Popup's focus management is off: while unmounted, and for a hover-opened popover,
-	 * which never takes focus.
-	 */
-	override get focusManagerDisabled(): boolean {
-		return this.#focusManagerDisabled;
+	/** The platform the popover runs on. */
+	get platform(): Platform<T> {
+		return this.popup.platform;
 	}
 
-	/** Whether the page scroll is locked: an open popover with the internal backdrop. */
-	override get anchoredScrollLockEnabled(): boolean {
-		return this.#anchoredScrollLockEnabled;
+	/** For a handle: an imperative open change. */
+	get openImperatively(): PopoverStore<Payload, T>["popup"]["openImperatively"] {
+		return this.popup.openImperatively;
 	}
 
 	/** Whether the owning trigger is disabled. */
 	get disabled(): boolean {
 		return this.#disabled;
-	}
-
-	/** A mouse press outside dismisses differently while the popover traps focus. */
-	protected override get dismissProps(): DismissInteractionProps {
-		return { outsidePressEvent: this.outsidePressEvent };
 	}
 
 	/** Whether the owning trigger opens the popover on hover. */
@@ -249,11 +246,6 @@ export class PopoverStore<
 		return this.#props().handle;
 	}
 
-	/** The owning trigger's hover close delay. */
-	override get closeDelay(): number {
-		return this.#closeDelay;
-	}
-
 	/**
 	 * Whether a trigger press keeps a hover-opened popover open (an impatient click). A fact of
 	 * the opening: only read when a trigger is pressed, so it isn't reactive.
@@ -264,12 +256,7 @@ export class PopoverStore<
 
 	/** Whether a hover-enabled popover was opened by a touch press. */
 	isTouchPressOpen(openOnHover: boolean): boolean {
-		return isTouchPressOpen(openOnHover, this.openMethod, this.openChangeReason);
-	}
-
-	/** Whether a trigger with these options opens on hover (not after a touch press opened it). */
-	override triggerHoverEnabled(openOnHover: boolean, disabled: boolean): boolean {
-		return !disabled && openOnHover && !this.isTouchPressOpen(openOnHover);
+		return isTouchPressOpen(openOnHover, this.popup.openMethod, this.popup.openChangeReason);
 	}
 
 	/**
@@ -278,18 +265,8 @@ export class PopoverStore<
 	 * patient-click threshold.
 	 */
 	pressOpen(isAnchor: boolean): boolean {
-		return untrack(() => pressOpenState(this.open, isAnchor, this.openEventType, this.stickIfOpen));
-	}
-
-	/**
-	 * Whether the trigger renders the focus guards that bridge Tab into a non-modal popup: not
-	 * while a hover holds the popover open.
-	 */
-	override hasTriggerFocusGuards(triggerId: string | undefined): boolean {
-		return triggerHasFocusGuards(
-			this.activeTrigger.isOpenedBy(triggerId),
-			this.focusManagerModal,
-			this.openChangeReason,
+		return untrack(() =>
+			pressOpenState(this.popup.open, isAnchor, this.popup.openEventType, this.stickIfOpen),
 		);
 	}
 
@@ -302,18 +279,22 @@ export class PopoverStore<
 		element: T["element"],
 		details: Omit<Details<T>, "preventUnmountOnClose">,
 		source: PopoverOpenChangeSource,
-	): boolean => this.setOpen(this.pressOpen(this.anchorElement === element), details, source);
+	): boolean =>
+		this.popup.setOpen(this.pressOpen(this.popup.anchorElement === element), details, source);
 
 	/** A close from outside a trigger: a Close part, or `close()` on the Root or the handle. */
 	close = (details: Omit<Details<T>, "preventUnmountOnClose">): boolean =>
-		this.setOpen(false, details);
+		this.popup.setOpen(false, details);
 
-	/** Applies the owning trigger's forwarded data. */
-	override applyTriggerData(data: PopoverTriggerData<Payload>): void {
-		super.applyTriggerData(data);
-		this.#disabled = data.disabled;
-		this.#openOnHover = data.openOnHover;
-		this.#closeDelay = data.closeDelay;
+	/** A close press without a trigger: the change takes the active one. */
+	#takeActiveTrigger({ next, details }: Request<T>): void {
+		const activeTriggerId = this.popup.activeTriggerId;
+		if (closeTakesActiveTrigger(next, details.reason, details.trigger != null, activeTriggerId)) {
+			details.trigger =
+				this.popup.triggers.getById(activeTriggerId as string) ??
+				this.popup.activeTriggerElement ??
+				undefined;
+		}
 	}
 
 	/** An accepted change, after the commit. */
@@ -325,13 +306,15 @@ export class PopoverStore<
 				this.#stick = false;
 			});
 		}
-		this.setInstantType(popoverInstantType(next, details.reason, source.keyboardClick === true));
+		this.popup.setInstantType(
+			popoverInstantType(next, details.reason, source.keyboardClick === true),
+		);
 	}
 
 	// 5. Lifetime. Called once by Popover.Root.
 	/** Starts the store's effects. Call once, while the Root initialises. */
-	override connect(): void {
-		super.connect();
+	connect(): void {
+		this.popup.connect();
 		this.titleId.connect();
 		this.descriptionId.connect();
 		// The stick timer never outlives the Root.

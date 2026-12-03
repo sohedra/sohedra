@@ -55,11 +55,15 @@
 			data: { payload, disabled, openOnHover, closeDelay },
 			hover: { openOnHover, delay, closeDelay },
 		}),
-		{ part: "Popover.Trigger" },
+		{ part: "Popover.Trigger", view: (store) => store.popup },
 	);
 	const popover = $derived(trigger.popup);
 	// The trigger's state, and whether a press of it opened the popover.
-	const triggerState = new PopupTriggerStore<WebTypes>(() => ({ popup: popover, id, disabled }));
+	const triggerState = new PopupTriggerStore<WebTypes>(() => ({
+		popup: popover.popup,
+		id,
+		disabled,
+	}));
 	const button = useButton(() => ({ disabled, native: nativeButton }));
 
 	// 4. Own wiring
@@ -86,8 +90,8 @@
 	{...own}
 	{id}
 	aria-haspopup="dialog"
-	aria-expanded={popover.activeTrigger.isOpenedBy(id)}
-	aria-controls={popover.triggerPopupId(id)}
+	aria-expanded={popover.popup.activeTrigger.isOpenedBy(id)}
+	aria-controls={popover.popup.triggerPopupId(id)}
 	user={rest}
 	after={button.after}
 />{#if trigger.guarded}<span {...trigger.guardAfter}></span>{/if}

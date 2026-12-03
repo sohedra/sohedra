@@ -18,7 +18,7 @@
 	bind:ref
 	state={popover.backdropState}
 	attrs={popupTransitionStateMapping}
-	mounted={popover.mounted}
+	mounted={popover.popup.mounted}
 	passPointer={popover.backdropPassesPointer}
 	user={rest}
 />

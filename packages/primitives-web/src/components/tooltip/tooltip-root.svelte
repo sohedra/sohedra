@@ -63,14 +63,17 @@
 	TooltipRootContext.set(tooltip as TooltipStore<unknown, WebTypes>);
 
 	// 3. Shared behaviours
-	usePopupRoot(tooltip);
+	usePopupRoot(tooltip.popup);
 	// The pointer over the page, for a tooltip that follows the cursor; each trigger wires its side.
-	useCursorTracking(tooltip);
+	useCursorTracking(tooltip.popup, tooltip.cursor);
 
 	// 4. Own wiring
 	/** Closes the tooltip. */
 	export function close(): void {
-		tooltip.setOpen(false, createChangeEventDetails(REASONS.imperativeAction, fallbackEvent()));
+		tooltip.popup.setOpen(
+			false,
+			createChangeEventDetails(REASONS.imperativeAction, fallbackEvent()),
+		);
 	}
 
 	/**
@@ -78,8 +81,8 @@
 	 * `preventUnmountOnClose()` in `onOpenChange` first.
 	 */
 	export function unmount(): void {
-		tooltip.unmount();
+		tooltip.popup.unmount();
 	}
 </script>
 
-{@render children?.({ payload: tooltip.payload })}
+{@render children?.({ payload: tooltip.popup.payload })}

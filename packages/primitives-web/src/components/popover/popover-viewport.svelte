@@ -18,7 +18,7 @@
 <AnchoredViewport
 	bind:ref
 	part="Popover.Viewport"
-	popup={popover}
+	popup={popover.popup}
 	state={(viewport) => viewport}
 	side={positioner.side}
 	attrs={viewportStateMapping}
