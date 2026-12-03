@@ -71,6 +71,12 @@ describe("DialogStore", () => {
 		expect(drawer.popup.defaultInitialFocus("keyboard")).toBe(popup);
 	});
 
+	it("is a node of the popup tree from its Root, under the id its Root gives", () => {
+		const { store } = setup();
+		expect(store.popup.nodeId).toBe("node");
+		expect(store.popup.tree?.nodes.map((node) => node.id)).toEqual(["node"]);
+	});
+
 	it("has no Positioner, so its popup element stands in for one", () => {
 		const dialog = setup().store;
 		const drawer = setup({}, { variant: "drawer" }).store;
