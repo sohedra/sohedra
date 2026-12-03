@@ -233,6 +233,21 @@ describe("ToastStore", () => {
 		expect(store.toasts[0]?.data).toBe(successValue);
 	});
 
+	it("shows a rejected promise's error and rejects in turn", async () => {
+		const { store } = createStore([]);
+		const failure = new Error("offline");
+
+		const pending = store.promiseToast(Promise.reject(failure), {
+			loading: "Saving",
+			success: "Saved",
+			error: (error) => `Failed: ${(error as Error).message}`,
+		});
+		expect(store.toasts[0]).toMatchObject({ type: "loading", description: "Saving" });
+
+		await expect(pending).rejects.toBe(failure);
+		expect(store.toasts[0]).toMatchObject({ type: "error", description: "Failed: offline" });
+	});
+
 	it("does not invoke onRemove for a toast that is no longer in the store", () => {
 		const onRemove = vi.fn();
 		const { store } = createStore([{ id: "a", onRemove }]);
