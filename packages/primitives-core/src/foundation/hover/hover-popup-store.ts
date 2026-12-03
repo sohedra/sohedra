@@ -69,8 +69,9 @@ export class HoverPopupStore<T extends PlatformTypes = PlatformTypes> {
 		this.#popup.hover?.setInteractedInside(interactive && opensPopup);
 	};
 
-	/** The pointer entered the popup. */
+	/** The pointer entered the popup: the pointer block it travelled through lifts. */
 	enter = (): void => {
+		this.#popup.hover?.clearPointerBlock();
 		this.#popup.hover?.openChangeTimeout.clear();
 		this.#childClosedTimeout.clear();
 		this.#popup.tree?.events.off("popup.closed", this.#onNodeClosed);
@@ -100,6 +101,7 @@ export class HoverPopupStore<T extends PlatformTypes = PlatformTypes> {
 			handler(event);
 			return;
 		}
+		shared.clearPointerBlock();
 		// Only an open popup closes when the pointer leaves it: the recorded open event outlives a
 		// close the app makes itself, and that popup has nothing left to close.
 		if (popup.open && isHoverOpenEvent(popup.openEventType) && !isPinned(popup)) {

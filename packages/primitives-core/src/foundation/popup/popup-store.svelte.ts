@@ -412,6 +412,15 @@ export abstract class PopupStore<
 		this.#instant = value;
 	};
 
+	/**
+	 * Forgets the event that opened the popup, so the popup counts as hover-opened again: leaving
+	 * it closes it (a press-opened menu switched to another item by hovering).
+	 */
+	forgetOpenEvent = (): void => {
+		this.#openEvent = undefined;
+		this.#openEventType = undefined;
+	};
+
 	/** Records how the popup is being opened (the trigger calls it before the open change). */
 	setOpenMethod = (method: InteractionType | null): void => {
 		this.#method = method;

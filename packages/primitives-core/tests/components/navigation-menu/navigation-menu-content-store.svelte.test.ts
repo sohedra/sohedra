@@ -50,7 +50,7 @@ describe("NavigationMenuContentStore", () => {
 	it("renders in place while kept mounted without a Viewport, then in the Viewport", () => {
 		const { store } = setup();
 		const props = $state({ itemValue: "a", keepMounted: true });
-		const content = new NavigationMenuContentStore(() => props, { root: store }, store.platform);
+		const content = new NavigationMenuContentStore(() => props, { root: store });
 		root(() => content.connect());
 		flushSync();
 		expect(content.placement).toBe("inline");
@@ -68,7 +68,7 @@ describe("NavigationMenuContentStore", () => {
 		const { store, platform } = setup();
 		store.setViewportElement(element("viewport"));
 		const a = $state({ itemValue: "a", keepMounted: false });
-		const content = new NavigationMenuContentStore(() => a, { root: store }, store.platform);
+		const content = new NavigationMenuContentStore(() => a, { root: store });
 		root(() => content.connect());
 		store.setValue("a", press());
 		flushSync();

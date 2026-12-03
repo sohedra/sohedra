@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
 	NavigationMenuStore,
 	NavigationMenuTriggerStore,
-	PATIENT_CLICK_THRESHOLD,
+	NAVIGATION_MENU_PATIENT_CLICK_THRESHOLD as PATIENT_CLICK_THRESHOLD,
 	PositionerInstant,
 	type NavigationMenuStoreProps,
 } from "../../../src/components/navigation-menu/index.js";
@@ -23,13 +23,11 @@ import { createFakePlatform, type FakePlatform } from "../../kit/kit-fake-platfo
 import { element } from "../../kit/kit-stand-ins.js";
 
 // The props as a function, `value` as a binding, the deps object.
-// oxlint-disable-next-line typescript/no-redundant-type-constituents -- the store does not exist yet; agent 2 removes this
 type Props = NavigationMenuStoreProps<unknown, PlatformTypes> & { value: unknown };
 type MutableProps = { -readonly [K in keyof Props]: Props[K] };
 
 function setup(
 	initial: Partial<MutableProps> = {},
-	// oxlint-disable-next-line typescript/no-redundant-type-constituents -- the store does not exist yet; agent 2 removes this
 	options: { parent?: NavigationMenuStore | null; nested?: boolean } = {},
 ) {
 	const platform = createFakePlatform();
@@ -67,11 +65,7 @@ function addTrigger(store: NavigationMenuStore, itemValue: unknown, disabled = f
 	// Plain: the tests never change a trigger's props, and the element is compared by identity,
 	// which a deep `$state` proxy would change.
 	const triggerProps = { itemValue, disabled, element: triggerElement };
-	const trigger = new NavigationMenuTriggerStore(
-		() => triggerProps,
-		{ root: store },
-		store.platform,
-	);
+	const trigger = new NavigationMenuTriggerStore(() => triggerProps, { root: store });
 	root(() => {
 		trigger.connect();
 		$effect(() => store.addTrigger(`id-${String(itemValue)}`, trigger));
@@ -254,9 +248,9 @@ describe("NavigationMenuStore", () => {
 		const b = addTrigger(store, "b");
 		store.setOpen(true, press(a.element), { eventType: "click" });
 		flushSync();
-		expect(store.data.openEventType).toBe("click");
+		expect(store.openEventType).toBe("click");
 		b.trigger.activate("mouseenter", { type: "mouseenter" }, undefined);
-		expect(store.data.openEvent).toBe(undefined);
+		expect(store.openEvent).toBe(undefined);
 	});
 
 	it("closes the menus around a nested one on a link press", () => {

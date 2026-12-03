@@ -13,6 +13,7 @@ export * from "./components/field/index.js";
 export * from "./components/fieldset/index.js";
 export * from "./components/form/index.js";
 export * from "./components/meter/index.js";
+export * from "./components/navigation-menu/index.js";
 export * from "./components/number-field/index.js";
 export * from "./components/otp-field/index.js";
 export * from "./components/popover/index.js";

@@ -10,6 +10,7 @@ import {
 	REASONS,
 } from "../kernel/index.js";
 import type { OpenChangeDetails, PopupView } from "../popup/index.js";
+import type { PhysicalSide } from "../position/index.js";
 import {
 	getDelay,
 	hasMovedEnough,
@@ -90,6 +91,11 @@ export interface HoverTriggerTarget<T extends PlatformTypes = PlatformTypes> {
 export interface HoverTriggerLeave<T extends PlatformTypes = PlatformTypes> {
 	/** The trigger element the listener is on, if any. */
 	readonly trigger: T["element"] | null;
+	/**
+	 * The side of the trigger the popup sits on, when the platform measured it (a popup no
+	 * Positioner places); else the Positioner's side.
+	 */
+	readonly side?: PhysicalSide | undefined;
 	/** Whether the pointer moved into another enabled trigger. */
 	readonly intoEnabledTrigger: boolean;
 	/** Whether the pointer moved into the popup. */
@@ -296,7 +302,11 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	): SafePolygonSession<T> | undefined => {
 		const popup = this.#popup();
 		const shared = popup.hover;
-		if (shared === null || isPinned(popup)) {
+		if (shared === null) {
+			return undefined;
+		}
+		if (isPinned(popup)) {
+			shared.clearPointerBlock();
 			return undefined;
 		}
 		shared.clearCloseTracker();
@@ -306,7 +316,7 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 			return undefined;
 		}
 		const side = this.#props().safePolygon
-			? popup.positionerClaim.current?.position.physicalSide
+			? (leave.side ?? popup.positionerClaim.current?.position.physicalSide)
 			: undefined;
 		if (side) {
 			const polygon = new SafePolygon(
@@ -319,6 +329,7 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 				polygon,
 				popup,
 				close: () => {
+					shared.clearPointerBlock();
 					shared.clearCloseTracker();
 					if (this.#props().enabled && !isPinned(popup) && leave.trigger === popup.anchorElement) {
 						this.#closeWithDelay(popup, event);

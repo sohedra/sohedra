@@ -92,6 +92,11 @@ export const POPUP_BEHAVIOR = {
 		restoreFocus: "popup",
 		trigger: { recordsOpenMethod: true, opensOnPress: true },
 	},
+	navigationMenu: {
+		outsidePress: "intentional",
+		hover: { mouseOnly: false, delay: "rest" },
+		side: "bottom",
+	},
 } as const satisfies Record<string, PopupBehavior>;
 
 /** A kind of popup that has a row. */

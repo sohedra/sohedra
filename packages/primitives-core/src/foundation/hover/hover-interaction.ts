@@ -32,6 +32,8 @@ export class HoverInteraction<T extends PlatformTypes = PlatformTypes> {
 	/** The pending open once the pointer has rested on a trigger. */
 	readonly restTimeout: Timeout;
 	#tracker: CloseTracker<T> | undefined;
+	#blockPointerEvents = false;
+	#pointerBlock: { dispose(): void } | undefined;
 
 	constructor(deps: HoverInteractionDeps) {
 		this.openChangeTimeout = new Timeout(deps.scheduler);
@@ -58,6 +60,14 @@ export class HoverInteraction<T extends PlatformTypes = PlatformTypes> {
 		return this.#restTimeoutPending;
 	}
 
+	/**
+	 * Whether the active trigger blocks pointer input outside it and the popup while the pointer
+	 * travels to the popup (a navigation menu's trigger), so what it crosses doesn't react.
+	 */
+	get blockPointerEvents(): boolean {
+		return this.#blockPointerEvents;
+	}
+
 	/** The active safe polygon's move handler. */
 	get handler(): ((event: HoverEvent<T>) => void) | undefined {
 		return this.#tracker?.handler;
@@ -81,6 +91,27 @@ export class HoverInteraction<T extends PlatformTypes = PlatformTypes> {
 	/** Whether a rest on a trigger is being timed from now on. */
 	setRestTimeoutPending = (value: boolean): void => {
 		this.#restTimeoutPending = value;
+	};
+
+	/** The active trigger's pointer-blocking choice. */
+	setBlockPointerEvents = (value: boolean): void => {
+		this.#blockPointerEvents = value;
+	};
+
+	/**
+	 * Replaces the platform's pointer block: while the pointer travels from a trigger to the popup,
+	 * only those two take pointer input, so the elements it crosses don't react.
+	 */
+	setPointerBlock = (block: { dispose(): void }): void => {
+		this.clearPointerBlock();
+		this.#pointerBlock = block;
+	};
+
+	/** Lifts the pointer block. */
+	clearPointerBlock = (): void => {
+		const block = this.#pointerBlock;
+		this.#pointerBlock = undefined;
+		block?.dispose();
 	};
 
 	/** Replaces the active safe-polygon tracker. */
@@ -119,17 +150,22 @@ export class HoverInteraction<T extends PlatformTypes = PlatformTypes> {
 		this.#blockMouseMove = true;
 	};
 
-	/** Forgets the pointer and the inside press once the popup closes. */
+	/** Forgets the pointer and the inside press once the popup closes, and lifts the block. */
 	resetAfterClose = (): void => {
 		this.#pointerType = undefined;
 		this.#restTimeoutPending = false;
 		this.#interactedInside = false;
+		this.clearPointerBlock();
 	};
 
-	/** Clears every timer and the safe polygon (the popup, a trigger or the Root went away). */
+	/**
+	 * Clears every timer, the safe polygon and the pointer block (the popup, a trigger or the Root
+	 * went away).
+	 */
 	stop = (): void => {
 		this.openChangeTimeout.clear();
 		this.restTimeout.clear();
 		this.clearCloseTracker();
+		this.clearPointerBlock();
 	};
 }
