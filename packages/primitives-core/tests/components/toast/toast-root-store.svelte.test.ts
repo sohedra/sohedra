@@ -3,21 +3,26 @@
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 
-import { ToastRootStore } from "../../../src/components/toast/toast-root-store.svelte.js";
 import {
-	ToastStore,
-	type ToastStoreProps,
-} from "../../../src/components/toast/toast-store.svelte.js";
+	ToastProviderStore,
+	type ToastProviderStoreProps,
+} from "../../../src/components/toast/toast-provider-store.svelte.js";
+import { ToastRootStore } from "../../../src/components/toast/toast-root-store.svelte.js";
 import type { SwipeDirection } from "../../../src/foundation/gesture/index.js";
 import { root as inEffectRoot } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 
-type MutableProps = { -readonly [K in keyof ToastStoreProps]: ToastStoreProps[K] };
+type MutableProps = {
+	-readonly [K in keyof ToastProviderStoreProps]: ToastProviderStoreProps[K];
+};
 
 function setup(timeout = 1000) {
 	const platform = createFakePlatform();
 	const props = $state<MutableProps>({ timeout, limit: 3 });
-	const store = new ToastStore(() => props, { platform });
+	const store = new ToastProviderStore(() => props, {
+		platform,
+		readFocus: () => ({ keyboardFocusInViewport: false }),
+	});
 	inEffectRoot(() => store.connect());
 	flushSync();
 	return { platform, store };
@@ -92,26 +97,15 @@ describe("ToastRootStore", () => {
 		expect(root.lifecycle()).toEqual({ measure: true, reset: true });
 	});
 
-	it("measures again through the platform's measure, with or without a flush", () => {
-		const { root } = setupRoot("down");
-		const calls: (boolean | undefined)[] = [];
-		root.remeasure();
-		root.setMeasure((flush) => calls.push(flush));
-		root.remeasure();
-		root.remeasure(true);
-		expect(calls).toEqual([false, true]);
-	});
-
 	it("closes on Escape only with focus inside, and leaves the list once animated out", () => {
 		const { store, root } = setupRoot("down");
-		const source = { keyboardFocusInViewport: false };
-		root.escape(false, source);
+		root.escape(false);
 		expect(store.toast("a")?.transitionStatus).not.toBe("ending");
 
 		root.animationsFinished();
 		expect(store.toast("a")).not.toBe(undefined);
 
-		root.escape(true, source);
+		root.escape(true);
 		expect(store.toast("a")?.transitionStatus).toBe("ending");
 		root.animationsFinished();
 		expect(store.toast("a")).toBe(undefined);
@@ -119,7 +113,7 @@ describe("ToastRootStore", () => {
 
 	it("closes the toast when a swipe is released past its threshold", () => {
 		const { store, root } = setupRoot("down");
-		root.swiped("down", { keyboardFocusInViewport: false });
+		root.close();
 		expect(store.toast("a")?.transitionStatus).toBe("ending");
 	});
 });

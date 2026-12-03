@@ -22,7 +22,6 @@ import {
 	type WebTypes,
 } from "../../foundation/kernel/index.js";
 import { TOAST_SWIPE_IGNORE_ATTRIBUTE, ToastRootCssVariables } from "./toast-attributes.js";
-import { toastFocusSource } from "./toast-focus.js";
 
 /** What a press on these never starts a swipe from (their own interactions win). */
 const SWIPE_IGNORE_SELECTOR = `button,a,input,textarea,[role="button"],[${TOAST_SWIPE_IGNORE_ATTRIBUTE}],[${SWIPE_IGNORE_ATTRIBUTE}]`;
@@ -72,6 +71,9 @@ export function useToastSwipe(root: ToastRootStore<WebTypes>): ToastSwipe {
 		style.setProperty(ToastRootCssVariables.swipeMovementY, `${movement.y}px`);
 	}
 
+	// The element's handler and the document's listener both call this: the document hears a
+	// release away from the element (no capture), the element one stopped before it bubbles up.
+	// The second call finds no pointer and returns.
 	function end(event: PointerEvent) {
 		if (event.pointerId !== pointerId || !track) {
 			return;
@@ -88,7 +90,7 @@ export function useToastSwipe(root: ToastRootStore<WebTypes>): ToastSwipe {
 		writeStyles(false);
 		swipe.end(dismissDirection);
 		if (dismissDirection) {
-			root.swiped(dismissDirection, toastFocusSource(root.provider));
+			root.close();
 		}
 	}
 

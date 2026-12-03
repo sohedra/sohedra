@@ -1,22 +1,27 @@
-// ToastStore on the fake platform: the list newest first with each toast's place in the stack,
+// ToastProviderStore on the fake platform: the list newest first with each toast's place in the stack,
 // updates, the limit, the auto-dismiss timers with their pausing, and the focus a timeout hands on.
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
 import {
-	ToastStore,
-	type ToastStoreProps,
-} from "../../../src/components/toast/toast-store.svelte.js";
-import type { ToastObject } from "../../../src/components/toast/toast-types.js";
+	ToastProviderStore,
+	type ToastProviderStoreProps,
+} from "../../../src/components/toast/toast-provider-store.svelte.js";
+import type { ToastFocusSource, ToastObject } from "../../../src/components/toast/toast-types.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform, type FakePlatform } from "../../kit/kit-fake-platform.js";
 
-type MutableProps = { -readonly [K in keyof ToastStoreProps]: ToastStoreProps[K] };
+type MutableProps = {
+	-readonly [K in keyof ToastProviderStoreProps]: ToastProviderStoreProps[K];
+};
 type SeedToast = { id: string; height?: number; [key: string]: unknown };
 
-function setup(platform: FakePlatform = createFakePlatform()) {
+function setup(
+	platform: FakePlatform = createFakePlatform(),
+	focus: ToastFocusSource = { keyboardFocusInViewport: false },
+) {
 	const props = $state<MutableProps>({ timeout: 0, limit: 3 });
-	const store = new ToastStore(() => props, { platform });
+	const store = new ToastProviderStore(() => props, { platform, readFocus: () => focus });
 	root(() => store.connect());
 	flushSync();
 	return { platform, props, store };
@@ -29,14 +34,14 @@ function createStore(toasts: SeedToast[]) {
 	return result;
 }
 
-function seed(store: ToastStore, toasts: SeedToast[]) {
+function seed(store: ToastProviderStore, toasts: SeedToast[]) {
 	for (const { height, ...toast } of [...toasts].reverse()) {
 		store.addToast(toast);
 		store.updateToastInternal(toast.id, { height, transitionStatus: undefined });
 	}
 }
 
-function expectToastMetadataToMatchToasts(store: ToastStore) {
+function expectToastMetadataToMatchToasts(store: ToastProviderStore) {
 	let visibleIndex = 0;
 	let offsetY = 0;
 
@@ -56,7 +61,7 @@ function expectToastMetadataToMatchToasts(store: ToastStore) {
 	});
 }
 
-describe("ToastStore", () => {
+describe("ToastProviderStore", () => {
 	it("keeps toast metadata synchronized after mutations", () => {
 		const { store } = createStore([
 			{ id: "newest", height: 30 },
@@ -75,7 +80,7 @@ describe("ToastStore", () => {
 		expectToastMetadataToMatchToasts(store);
 		expect(store.toast("middle")?.transitionStatus).toBe("ending");
 
-		store.removeToast("middle", true);
+		store.removeToast("middle", { skipOnRemove: true });
 
 		expectToastMetadataToMatchToasts(store);
 
@@ -98,7 +103,7 @@ describe("ToastStore", () => {
 		expect(toast?.transitionStatus).toBe("ending");
 		expect(toast?.height).toBe(0);
 
-		store.removeToast("a", true);
+		store.removeToast("a", { skipOnRemove: true });
 		expect(store.toast("a")).toBe(undefined);
 	});
 
@@ -456,12 +461,13 @@ describe("ToastStore", () => {
 	});
 
 	describe("timeout close", () => {
-		it("hands keyboard focus on with the facts the platform registered", () => {
+		it("hands keyboard focus on as the platform reads it", () => {
 			const focus = vi.fn();
-			const { platform, store } = setup(createFakePlatform({ focus: { focus } }));
+			const { platform, store } = setup(createFakePlatform({ focus: { focus } }), {
+				keyboardFocusInViewport: true,
+			});
 			const button = {};
 			store.setPrevFocusElement(button);
-			store.setFocusFacts(() => ({ keyboardFocusInViewport: true }));
 			store.addToast({ id: "a", timeout: 1000 });
 
 			platform.scheduler.advance(1000);

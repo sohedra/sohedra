@@ -19,8 +19,11 @@
 	} from "../../foundation/kernel/index.js";
 	import { waitForAnimations } from "../../foundation/presence/index.js";
 	import { ToastRootCssVariables, toastRootStateMapping } from "./toast-attributes.js";
-	import { ToastProviderContext, ToastRootContext } from "./toast-context.js";
-	import { toastFocusSource } from "./toast-focus.js";
+	import {
+		ToastProviderContext,
+		ToastRootContext,
+		ToastRootMeasureContext,
+	} from "./toast-context.js";
 	import { useToastSwipe } from "./toast-swipe.svelte.js";
 	import type { ToastRootProps } from "./toast-types.js";
 
@@ -57,7 +60,7 @@
 	 * Measures the toast's natural height (its `height` set to `auto` for a moment) and gives it to
 	 * the stack. `flush`: apply at once, so an observer's re-measure doesn't flicker.
 	 */
-	function recalculateHeight(flush = false) {
+	function measureHeight(options: { readonly flush?: boolean } = {}) {
 		if (!element) {
 			return;
 		}
@@ -66,21 +69,18 @@
 		const height = element.offsetHeight;
 		element.style.height = previous;
 		root.measured(height, toastRef);
-		if (flush) {
+		if (options.flush) {
 			// An observer's re-measure applies the height before the next frame paints.
 			flushSync();
 		}
 	}
-	root.setMeasure(recalculateHeight);
+	ToastRootMeasureContext.set({ remeasure: measureHeight });
 
 	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {
 		if (event.key !== "Escape" || !element) {
 			return;
 		}
-		root.escape(
-			contains(element, activeElement(ownerDocument(element))),
-			toastFocusSource(provider),
-		);
+		root.escape(contains(element, activeElement(ownerDocument(element))));
 	};
 
 	/**
@@ -96,7 +96,7 @@
 				swipe.reset();
 			}
 			if (step.measure) {
-				recalculateHeight();
+				measureHeight();
 			}
 		});
 	};

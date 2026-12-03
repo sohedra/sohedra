@@ -8,7 +8,6 @@
 	import { useButton } from "../../foundation/button/index.js";
 	import { Part } from "../../foundation/kernel/index.js";
 	import { ToastRootContext } from "./toast-context.js";
-	import { toastFocusSource } from "./toast-focus.js";
 	import type { ToastCloseProps } from "./toast-types.js";
 
 	// 1. Props
@@ -29,9 +28,7 @@
 	// Hidden from assistive technology while the stack is collapsed, unless it has focus.
 	let hasFocus = $state(false);
 
-	const onclick: MouseEventHandler<HTMLElement> = () => {
-		root.close(toastFocusSource(root.provider));
-	};
+	const onclick: MouseEventHandler<HTMLElement> = () => root.close();
 
 	const onfocus: FocusEventHandler<HTMLElement> = () => {
 		hasFocus = true;

@@ -10,7 +10,13 @@ export {
 	type ToastRootStoreDeps,
 	type ToastRootStoreProps,
 } from "./toast-root-store.svelte.js";
-export { ToastStore, type ToastStoreDeps, type ToastStoreProps } from "./toast-store.svelte.js";
+export {
+	type ToastInternalUpdateOptions,
+	ToastProviderStore,
+	type ToastProviderStoreDeps,
+	type ToastProviderStoreProps,
+	type ToastRemoveOptions,
+} from "./toast-provider-store.svelte.js";
 export type {
 	StoredToast,
 	ToastActionState,

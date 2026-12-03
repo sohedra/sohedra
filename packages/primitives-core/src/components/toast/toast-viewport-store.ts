@@ -1,7 +1,7 @@
 import { type Platform, type PlatformTypes, Timeout } from "../../foundation/kernel/index.js";
 import type { StoredToast } from "./toast-types.js";
 
-/** What Toast.Viewport's store reads from and asks of the provider's toasts (`ToastStore`). */
+/** What Toast.Viewport's store reads from and asks of the provider's toasts (`ToastProviderStore`). */
 export interface ToastViewportView<T extends PlatformTypes = PlatformTypes> {
 	/** The platform: its clock and its focus. */
 	readonly platform: Platform<T>;
@@ -42,7 +42,7 @@ export interface ToastViewportStoreDeps<T extends PlatformTypes = PlatformTypes>
  */
 export class ToastViewportStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
-	readonly #store: ToastViewportView<T>;
+	readonly #provider: ToastViewportView<T>;
 
 	// 2. Owned objects
 	readonly #windowFocusTimeout: Timeout;
@@ -55,7 +55,7 @@ export class ToastViewportStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** Pure: reads nothing until an intent runs. */
 	constructor(deps: ToastViewportStoreDeps<T>) {
-		this.#store = deps.provider;
+		this.#provider = deps.provider;
 		this.#windowFocusTimeout = new Timeout(deps.provider.platform.scheduler);
 	}
 
@@ -63,8 +63,8 @@ export class ToastViewportStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** The pointer entered or moved over the viewport: the stack expands and its timers pause. */
 	pointerEntered = (): void => {
-		this.#store.pauseTimers();
-		this.#store.setHovering(true);
+		this.#provider.pauseTimers();
+		this.#provider.setHovering(true);
 		this.#readyForPointerLeave = false;
 	};
 
@@ -92,13 +92,13 @@ export class ToastViewportStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** Applies a pointer leave once no toast is animating out and no touch is down. */
 	#flushPointerLeave(): void {
-		const ending = this.#store.toasts.some((toast) => toast.transitionStatus === "ending");
+		const ending = this.#provider.toasts.some((toast) => toast.transitionStatus === "ending");
 		if (ending || this.#touchActive || !this.#readyForPointerLeave) {
 			return;
 		}
-		this.#store.setHovering(false);
-		if (!this.#store.expandedOrOutOfFocus) {
-			this.#store.resumeTimers();
+		this.#provider.setHovering(false);
+		if (!this.#provider.expandedOrOutOfFocus) {
+			this.#provider.resumeTimers();
 		}
 		this.#readyForPointerLeave = false;
 	}
@@ -112,23 +112,23 @@ export class ToastViewportStore<T extends PlatformTypes = PlatformTypes> {
 			this.#handlingFocusGuard = false;
 			return;
 		}
-		if (this.#store.focused) {
+		if (this.#provider.focused) {
 			return;
 		}
 		if (visible) {
-			this.#store.setFocused(true);
-			this.#store.pauseTimers();
+			this.#provider.setFocused(true);
+			this.#provider.pauseTimers();
 		}
 	};
 
 	/** Focus left an element in the viewport; `inside`: for another element in it. */
 	focusLeft = (inside: boolean): void => {
-		if (!this.#store.focused || inside) {
+		if (!this.#provider.focused || inside) {
 			return;
 		}
-		this.#store.setFocused(false);
-		if (!this.#store.expandedOrOutOfFocus) {
-			this.#store.resumeTimers();
+		this.#provider.setFocused(false);
+		if (!this.#provider.expandedOrOutOfFocus) {
+			this.#provider.resumeTimers();
 		}
 	};
 
@@ -140,21 +140,21 @@ export class ToastViewportStore<T extends PlatformTypes = PlatformTypes> {
 	focusGuardEntered = (fromViewport: boolean): void => {
 		this.#handlingFocusGuard = true;
 		const first = fromViewport
-			? this.#store.toasts.find((toast) => toast.transitionStatus !== "ending" && !toast.limited)
+			? this.#provider.toasts.find((toast) => toast.transitionStatus !== "ending" && !toast.limited)
 			: undefined;
 		if (!first) {
-			this.#store.restoreFocusToPrevElement();
+			this.#provider.restoreFocusToPrevElement();
 			return;
 		}
 		const element = first.ref?.current;
 		if (element) {
-			this.#store.platform.focus.focus(element);
+			this.#provider.platform.focus.focus(element);
 		}
 	};
 
 	/** Shift+Tab on the viewport itself goes back where focus was (its blur resumes the timers). */
 	backwardTabFromViewport = (): void => {
-		this.#store.restoreFocusToPrevElement();
+		this.#provider.restoreFocusToPrevElement();
 	};
 
 	/**
@@ -162,19 +162,19 @@ export class ToastViewportStore<T extends PlatformTypes = PlatformTypes> {
 	 * and the stack expands with its timers paused.
 	 */
 	focusShortcut = (activeElement: T["element"] | null): void => {
-		const viewport = this.#store.viewport;
-		this.#store.setPrevFocusElement(activeElement);
+		const viewport = this.#provider.viewport;
+		this.#provider.setPrevFocusElement(activeElement);
 		if (viewport) {
-			this.#store.platform.focus.focus(viewport, { preventScroll: true });
+			this.#provider.platform.focus.focus(viewport, { preventScroll: true });
 		}
-		this.#store.pauseTimers();
-		this.#store.setFocused(true);
+		this.#provider.pauseTimers();
+		this.#provider.setFocused(true);
 	};
 
 	/** The window lost focus: the timers pause until it comes back. */
 	windowBlurred = (): void => {
-		this.#store.setWindowFocused(false);
-		this.#store.pauseTimers();
+		this.#provider.setWindowFocused(false);
+		this.#provider.pauseTimers();
 	};
 
 	/**
@@ -184,9 +184,9 @@ export class ToastViewportStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	windowFocused = (keyboardFocusInViewport: boolean): void => {
 		if (!keyboardFocusInViewport) {
-			this.#store.resumeTimers();
+			this.#provider.resumeTimers();
 		}
-		this.#windowFocusTimeout.start(0, () => this.#store.setWindowFocused(true));
+		this.#windowFocusTimeout.start(0, () => this.#provider.setWindowFocused(true));
 	};
 
 	// 5. Lifetime

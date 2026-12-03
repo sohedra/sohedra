@@ -3,7 +3,6 @@
 import { createToastManager as createToastHandle } from "@sohedra/primitives-core/toast";
 
 import { ToastProviderContext } from "./toast-context.js";
-import { toastFocusSource } from "./toast-focus.js";
 import type { ToastManager, ToastObject, UseToastManagerReturnValue } from "./toast-types.js";
 
 /** Creates a new toast manager. */
@@ -23,15 +22,15 @@ export function useToastManager<
 	// oxlint-disable-next-line typescript/no-explicit-any -- any data, unless a type is given
 	Data extends object = any,
 >(): UseToastManagerReturnValue<Data> {
-	const store = ToastProviderContext.get("useToastManager");
+	const provider = ToastProviderContext.get("useToastManager");
 	// Boundary: the store's methods take core's toast object; the web's narrows its content.
 	return {
 		get toasts() {
-			return store.toasts as unknown as ToastObject<Data>[];
+			return provider.toasts as unknown as ToastObject<Data>[];
 		},
-		add: store.addToast,
-		close: (toastId?: string) => store.closeToast(toastId, toastFocusSource(store)),
-		update: store.updateToast,
-		promise: store.promiseToast,
+		add: provider.addToast,
+		close: (toastId?: string) => provider.closeToast(toastId),
+		update: provider.updateToast,
+		promise: provider.promiseToast,
 	} as unknown as UseToastManagerReturnValue<Data>;
 }

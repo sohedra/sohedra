@@ -4,20 +4,25 @@ import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
 import {
-	ToastStore,
-	type ToastStoreProps,
-} from "../../../src/components/toast/toast-store.svelte.js";
+	ToastProviderStore,
+	type ToastProviderStoreProps,
+} from "../../../src/components/toast/toast-provider-store.svelte.js";
 import { ToastViewportStore } from "../../../src/components/toast/toast-viewport-store.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 
-type MutableProps = { -readonly [K in keyof ToastStoreProps]: ToastStoreProps[K] };
+type MutableProps = {
+	-readonly [K in keyof ToastProviderStoreProps]: ToastProviderStoreProps[K];
+};
 
 function setup(timeout = 1000) {
 	const focus = vi.fn();
 	const platform = createFakePlatform({ focus: { focus } });
 	const props = $state<MutableProps>({ timeout, limit: 3 });
-	const store = new ToastStore(() => props, { platform });
+	const store = new ToastProviderStore(() => props, {
+		platform,
+		readFocus: () => ({ keyboardFocusInViewport: false }),
+	});
 	root(() => store.connect());
 	flushSync();
 	const intent = new ToastViewportStore({ provider: store });
@@ -25,7 +30,7 @@ function setup(timeout = 1000) {
 }
 
 /** The toasts not closing. */
-function toastsLeft(store: ToastStore) {
+function toastsLeft(store: ToastProviderStore) {
 	return store.toasts.filter((toast) => toast.transitionStatus !== "ending").length;
 }
 

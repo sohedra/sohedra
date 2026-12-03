@@ -36,16 +36,16 @@
 	let { ref = $bindable(null), children, ...rest }: ToastViewportProps = $props();
 
 	// 2. Store and context
-	const toasts = ToastProviderContext.get("Toast.Viewport");
-	const viewportStore = new ToastViewportStore<WebTypes>({ provider: toasts });
+	const provider = ToastProviderContext.get("Toast.Viewport");
+	const viewportStore = new ToastViewportStore<WebTypes>({ provider });
 
 	// 4. Own wiring
-	const viewport = () => toasts.viewport as HTMLElement | null;
-	const highPriorityToasts = $derived(toasts.toasts.filter((toast) => toast.priority === "high"));
+	const viewport = () => provider.viewport as HTMLElement | null;
+	const highPriorityToasts = $derived(provider.toasts.filter((toast) => toast.priority === "high"));
 	const hasEndingToasts = $derived(
-		toasts.toasts.some((toast) => toast.transitionStatus === "ending"),
+		provider.toasts.some((toast) => toast.transitionStatus === "ending"),
 	);
-	const showFocusGuards = $derived(!toasts.isEmpty && toasts.prevFocusElement !== null);
+	const showFocusGuards = $derived(!provider.isEmpty && provider.prevFocusElement !== null);
 
 	/** The props of the focus guards around and inside the viewport. */
 	const guard = focusGuardProps((event) =>
@@ -80,12 +80,12 @@
 		viewportStore.focusLeft(contains(viewport(), event.relatedTarget as Element | null));
 	};
 
-	const attachments = attachmentProps(attachRef<HTMLElement>(toasts.setViewport));
+	const attachments = attachmentProps(attachRef<HTMLElement>(provider.setViewport));
 
 	// F6, the window's focus and touches outside, while toasts exist.
 	$effect(() => {
 		const element = viewport();
-		if (!element || toasts.isEmpty) {
+		if (!element || provider.isEmpty) {
 			return;
 		}
 		const win = ownerWindow(element);
@@ -118,7 +118,7 @@
 
 		function onDocumentPointerDown(event: PointerEvent) {
 			if (event.pointerType === "touch" && !contains(element, getTarget(event) as Element | null)) {
-				toasts.touchedOutside();
+				provider.touchedOutside();
 			}
 		}
 
@@ -141,7 +141,7 @@
 	);
 
 	const style = $derived.by(() => {
-		const frontmostHeight = toasts.toasts[0]?.height;
+		const frontmostHeight = provider.toasts[0]?.height;
 		return frontmostHeight
 			? `${ToastViewportCssVariables.frontmostHeight}: ${frontmostHeight}px`
 			: undefined;
@@ -158,7 +158,7 @@
 <Part
 	tag="div"
 	bind:ref
-	state={toasts.viewportState}
+	state={provider.viewportState}
 	tabindex={-1}
 	role="region"
 	aria-live="polite"
@@ -180,7 +180,7 @@
 	{body}
 	user={rest}
 />
-{#if !toasts.focused && highPriorityToasts.length > 0}
+{#if !provider.focused && highPriorityToasts.length > 0}
 	<div style={visuallyHidden}>
 		{#each highPriorityToasts as toast (toast.id)}
 			<div role="alert" aria-atomic="true">

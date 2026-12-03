@@ -6,14 +6,13 @@ import {
 	type PlatformTypes,
 	type PointerType,
 } from "../../foundation/kernel/index.js";
+import type { ToastProviderStore } from "./toast-provider-store.svelte.js";
 import { toastSwipeDirections } from "./toast-rules.js";
-import type { ToastStore } from "./toast-store.svelte.js";
 import type {
 	ToastActionState,
 	ToastCloseState,
 	ToastContentState,
 	ToastDescriptionState,
-	ToastFocusSource,
 	ToastObject,
 	ToastRef,
 	ToastRootState,
@@ -31,7 +30,7 @@ export interface ToastRootStoreProps<T extends PlatformTypes> {
 /** What a toast's root is given once. */
 export interface ToastRootStoreDeps<T extends PlatformTypes> {
 	/** The toasts of the Toast.Provider the root renders in. */
-	readonly provider: ToastStore<T>;
+	readonly provider: ToastProviderStore<T>;
 }
 
 /** What starting a toast's lifecycle on a root means. */
@@ -49,7 +48,7 @@ export interface ToastLifecycleStep {
 export class ToastRootStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => ToastRootStoreProps<T>;
-	readonly #provider: ToastStore<T>;
+	readonly #provider: ToastProviderStore<T>;
 
 	// 2. Owned objects
 	/** The swipe's settled state: whether one runs, and its direction. */
@@ -60,10 +59,8 @@ export class ToastRootStore<T extends PlatformTypes = PlatformTypes> {
 	readonly descriptionId: ClaimedValue<string> = new ClaimedValue<string>();
 
 	// 3. State
-	// Bookkeeping nothing renders: the toast id the root last started a lifecycle for, and the
-	// platform's measurement of the toast's natural height (registered by the root).
+	// Bookkeeping nothing renders: the toast id the root last started a lifecycle for.
 	#lastToastId: string | undefined;
-	#measure: ((flush?: boolean) => void) | null = null;
 
 	/** The toast the root renders. */
 	readonly toast: ToastObject<object, T> = $derived.by(() => this.#props().toast);
@@ -117,7 +114,7 @@ export class ToastRootStore<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	/** The toasts of the provider the root renders in. */
-	get provider(): ToastStore<T> {
+	get provider(): ToastProviderStore<T> {
 		return this.#provider;
 	}
 
@@ -141,14 +138,6 @@ export class ToastRootStore<T extends PlatformTypes = PlatformTypes> {
 			return { measure: true, reset: previous !== undefined };
 		});
 
-	/** The root registers how it measures the toast's height. */
-	setMeasure = (measure: ((flush?: boolean) => void) | null): void => {
-		this.#measure = measure;
-	};
-
-	/** Measures the toast again (its content changed); `flush` applies the result at once. */
-	remeasure = (flush = false): void => this.#measure?.(flush);
-
 	/** The toast's natural height was measured: it is placed in the stack and stops starting. */
 	measured = (height: number, ref: ToastRef<T>): void => {
 		this.#provider.updateToastInternal(
@@ -166,18 +155,14 @@ export class ToastRootStore<T extends PlatformTypes = PlatformTypes> {
 		});
 
 	/** Escape closes the toast while focus is inside it. */
-	escape = (focusInside: boolean, source: ToastFocusSource): void => {
+	escape = (focusInside: boolean): void => {
 		if (focusInside) {
-			this.close(source);
+			this.close();
 		}
 	};
 
-	/** Closes the toast (a close button, Escape, a swipe). */
-	close = (source: ToastFocusSource): void =>
-		this.#provider.closeToast(
-			untrack(() => this.toast.id),
-			source,
-		);
+	/** Closes the toast: a close button, Escape, a swipe released past its threshold. */
+	close = (): void => this.#provider.closeToast(untrack(() => this.toast.id));
 
 	/** A primary press on the toast, before it is known to start a swipe: a touch pauses the timers. */
 	pressed = (pointerType: PointerType): void => {
@@ -190,7 +175,4 @@ export class ToastRootStore<T extends PlatformTypes = PlatformTypes> {
 	swipeStarted = (): void => {
 		this.#provider.setHovering(true);
 	};
-
-	/** A swipe released past its threshold in `direction`: the toast closes. */
-	swiped = (_direction: SwipeDirection, source: ToastFocusSource): void => this.close(source);
 }

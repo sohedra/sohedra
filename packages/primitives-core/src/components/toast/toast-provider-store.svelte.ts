@@ -1,7 +1,6 @@
 import { untrack } from "svelte";
 
 import type { Platform, PlatformTypes } from "../../foundation/kernel/index.js";
-import { watch } from "../../foundation/kernel/index.js";
 import { generateToastId } from "./toast-id.js";
 import { trackToastPromise } from "./toast-promise.js";
 import {
@@ -23,7 +22,7 @@ import type {
 } from "./toast-types.js";
 
 /** The Toast.Provider props the store reads. */
-export interface ToastStoreProps {
+export interface ToastProviderStoreProps {
 	/** The default time (in ms) before a toast closes by itself; `0` never. */
 	readonly timeout: number | undefined;
 	/** How many toasts show at once; older ones are marked limited. */
@@ -31,9 +30,34 @@ export interface ToastStoreProps {
 }
 
 /** What the toasts are given once. */
-export interface ToastStoreDeps<T extends PlatformTypes = PlatformTypes> {
+export interface ToastProviderStoreDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The platform: its clock for the timers and its focus for a closing toast's successor. */
 	readonly platform: Platform<T>;
+	/** The platform's reading of focus as a toast starts closing: is a keyboard user in `viewport`? */
+	readonly readFocus: (viewport: T["element"] | null) => ToastFocusSource;
+}
+
+/** What `updateToastInternal` does besides merging the update. */
+export interface ToastInternalUpdateOptions {
+	/**
+	 * Starts the toast's timer again, as a toast added again with its id does.
+	 * @default false
+	 */
+	readonly restartTimer?: boolean | undefined;
+	/**
+	 * Counts the update in the toast's `updateKey`, as an update the user made does.
+	 * @default false
+	 */
+	readonly markUpdated?: boolean | undefined;
+}
+
+/** What `removeToast` does besides removing the toast. */
+export interface ToastRemoveOptions {
+	/**
+	 * Skips the toast's `onRemove`: it leaves because a toast with its id replaces it.
+	 * @default false
+	 */
+	readonly skipOnRemove?: boolean | undefined;
 }
 
 type InternalUpdate<T extends PlatformTypes> = Partial<
@@ -48,31 +72,35 @@ const DEFAULT_LIMIT = 3;
  * limit, the auto-dismiss timers and their pausing (hover, keyboard focus, an unfocused window),
  * and where focus goes when a toast closes under keyboard focus.
  */
-export class ToastStore<T extends PlatformTypes = PlatformTypes> {
+export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
-	readonly #props: () => ToastStoreProps;
+	readonly #props: () => ToastProviderStoreProps;
 	readonly #platform: Platform<T>;
+	readonly #readFocus: (viewport: T["element"] | null) => ToastFocusSource;
 
 	// 2. Owned objects
 	readonly #timers: ToastTimerStore;
 
 	// 3. State
+	// The toasts as the intents left them; `toasts` marks the ones the limit hides.
 	#toasts: StoredToast<object, T>[] = $state.raw([]);
 	#hovering = $state(false);
 	#focused = $state(false);
 	#windowFocused = $state(true);
 	#viewport: T["element"] | null = $state.raw(null);
 	#prevFocusElement: T["element"] | null = $state.raw(null);
-	// The platform's reading of where focus is, for closes no platform call carries (timeouts).
-	#readFocus: (() => ToastFocusSource) | null = null;
 
 	/** The default time before a toast closes by itself. */
 	readonly timeout: number = $derived.by(() => this.#props().timeout ?? DEFAULT_TIMEOUT);
 	/** How many toasts show at once. */
 	readonly limit: number = $derived.by(() => this.#props().limit ?? DEFAULT_LIMIT);
+	/** The toasts, newest first, those beyond the limit marked `limited`. */
+	readonly toasts: StoredToast<object, T>[] = $derived.by(() =>
+		applyLimited(this.#toasts, this.limit),
+	);
 	/** Each toast's place in the stack, by id. */
 	readonly metadata: Map<string, ToastMetadata<T>> = $derived.by(() =>
-		createToastMetadata(this.#toasts),
+		createToastMetadata(this.toasts),
 	);
 	/** Whether there are no toasts. */
 	readonly isEmpty: boolean = $derived.by(() => this.#toasts.length === 0);
@@ -85,9 +113,10 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 	/** Toast.Viewport's state. */
 	readonly viewportState: ToastViewportState = $derived.by(() => ({ expanded: this.expanded }));
 
-	constructor(props: () => ToastStoreProps, deps: ToastStoreDeps<T>) {
+	constructor(props: () => ToastProviderStoreProps, deps: ToastProviderStoreDeps<T>) {
 		this.#props = props;
 		this.#platform = deps.platform;
+		this.#readFocus = deps.readFocus;
 		this.#timers = new ToastTimerStore({
 			scheduler: deps.platform.scheduler,
 			startPaused: () => this.expandedOrOutOfFocus,
@@ -97,11 +126,6 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 	/** The platform the store was given. */
 	get platform(): Platform<T> {
 		return this.#platform;
-	}
-
-	/** The toasts, newest first. */
-	get toasts(): StoredToast<object, T>[] {
-		return this.#toasts;
 	}
 
 	/** Whether the pointer is over the viewport (or a swipe holds it expanded). */
@@ -181,14 +205,6 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 		this.#prevFocusElement = element;
 	};
 
-	/**
-	 * The platform registers how it reads where focus is. A toast closed by its timeout hands focus
-	 * on as any other close does, and no event brings that reading with the close.
-	 */
-	setFocusFacts = (read: (() => ToastFocusSource) | null): void => {
-		this.#readFocus = read;
-	};
-
 	/** Adds a toast, or updates the one with its `id` in place (restarting its timer). */
 	addToast = <Data extends object>(toast: ToastManagerAddOptions<Data, T>): string =>
 		untrack(() => {
@@ -197,10 +213,10 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 				const existing = this.toast(toast.id);
 				if (existing) {
 					if (existing.transitionStatus === "ending") {
-						this.removeToast(toast.id, true);
+						this.removeToast(toast.id, { skipOnRemove: true });
 					} else {
 						const { id: _id, transitionStatus: _status, ...updates } = toast;
-						this.updateToastInternal(toast.id, updates, true, true);
+						this.updateToastInternal(toast.id, updates, { restartTimer: true, markUpdated: true });
 						return toast.id;
 					}
 				}
@@ -212,11 +228,11 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 				updateKey: 0,
 				transitionStatus: "starting",
 			};
-			this.#setToasts(applyLimited([added, ...this.#toasts], this.limit));
+			this.#setToasts([added, ...this.toasts]);
 
 			const duration = added.timeout ?? this.timeout;
 			if (added.type !== "loading" && duration > 0) {
-				this.#timers.schedule(id, duration, () => this.#closeOnTimeout(id));
+				this.#timers.schedule(id, duration, () => this.closeToast(id));
 			}
 			if (this.expandedOrOutOfFocus) {
 				this.pauseTimers();
@@ -235,8 +251,7 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 			this.updateToastInternal(
 				id,
 				typeof updates === "function" ? updates(previous as ToastObject<Data, T>) : updates,
-				false,
-				true,
+				{ markUpdated: true },
 			);
 		});
 
@@ -247,8 +262,7 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 	updateToastInternal = (
 		id: string,
 		updates: InternalUpdate<T>,
-		resetTimer = false,
-		markUpdated = false,
+		options: ToastInternalUpdateOptions = {},
 	): void =>
 		untrack(() => {
 			const previous = this.toast(id);
@@ -258,9 +272,9 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 			const next: StoredToast<object, T> = {
 				...previous,
 				...updates,
-				...(markUpdated && { updateKey: previous.updateKey + 1 }),
+				...(options.markUpdated && { updateKey: previous.updateKey + 1 }),
 			};
-			this.#setToasts(this.#toasts.map((toast) => (toast.id === id ? next : toast)));
+			this.#setToasts(this.toasts.map((toast) => (toast.id === id ? next : toast)));
 
 			const nextTimeout = next.timeout ?? this.timeout;
 			const previousTimeout = previous.timeout ?? this.timeout;
@@ -278,10 +292,10 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 					previousTimeout !== nextTimeout ||
 					Object.prototype.hasOwnProperty.call(updates, "timeout") ||
 					previous.type === "loading" ||
-					resetTimer)
+					options.restartTimer)
 			) {
 				this.#timers.clear(id);
-				this.#timers.schedule(id, nextTimeout, () => this.#closeOnTimeout(id));
+				this.#timers.schedule(id, nextTimeout, () => this.closeToast(id));
 				if (this.expandedOrOutOfFocus) {
 					this.pauseTimers();
 				}
@@ -290,15 +304,16 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 
 	/**
 	 * Starts closing a toast (all of them without `id`): it animates out before it is removed.
-	 * `onClose` runs for each toast that wasn't closing yet. When keyboard focus is in the viewport
-	 * (`source`), it moves to the next toast that stays, else back where it was before the viewport.
+	 * `onClose` runs for each toast that wasn't closing yet. When keyboard focus was in the viewport
+	 * as the close began, it moves to the next toast that stays, else back where it was before.
 	 */
-	closeToast = (id?: string, source?: ToastFocusSource): void =>
+	closeToast = (id?: string): void =>
 		untrack(() => {
+			const source = this.#readFocus(this.#viewport);
 			const closeAll = id === undefined;
 			let closing: StoredToast<object, T>[];
 			if (closeAll) {
-				closing = this.#toasts;
+				closing = this.toasts;
 				this.#timers.clearAll();
 			} else {
 				const toast = this.toast(id);
@@ -309,15 +324,15 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 				this.#timers.clear(id);
 			}
 
-			const next = applyLimited(
-				this.#toasts.map((toast) =>
-					closeAll || toast.id === id
-						? { ...toast, transitionStatus: "ending" as const, height: 0 }
-						: toast,
-				),
-				this.limit,
+			// A closing toast takes no height in the stack: the ones behind it move up as it leaves.
+			const next = this.toasts.map((toast) =>
+				closeAll || toast.id === id
+					? { ...toast, transitionStatus: "ending" as const, height: 0 }
+					: toast,
 			);
-			this.#setToasts(next, !next.some((toast) => toast.transitionStatus !== "ending"));
+			this.#setToasts(next, {
+				clearInteraction: next.every((toast) => toast.transitionStatus === "ending"),
+			});
 
 			for (const toast of closing) {
 				if (toast.transitionStatus !== "ending") {
@@ -325,14 +340,14 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 				}
 			}
 
-			if (!source?.keyboardFocusInViewport) {
+			if (!source.keyboardFocusInViewport) {
 				return;
 			}
 			if (closeAll) {
 				this.restoreFocusToPrevElement();
 				return;
 			}
-			const successor = findFocusSuccessor(this.#toasts, this.toastIndex(id));
+			const successor = findFocusSuccessor(this.toasts, this.toastIndex(id));
 			const element = successor?.ref?.current;
 			if (successor) {
 				if (element) {
@@ -344,17 +359,17 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 		});
 
 	/** Removes a toast that finished animating out, calling its `onRemove` unless skipped. */
-	removeToast = (id: string, skipOnRemove = false): void =>
+	removeToast = (id: string, options: ToastRemoveOptions = {}): void =>
 		untrack(() => {
 			const index = this.toastIndex(id);
 			if (index === -1) {
 				return;
 			}
-			const toast = this.#toasts[index];
-			if (!skipOnRemove) {
+			const toast = this.toasts[index];
+			if (!options.skipOnRemove) {
 				toast?.onRemove?.();
 			}
-			const next = [...this.#toasts];
+			const next = [...this.toasts];
 			next.splice(index, 1);
 			this.#setToasts(next);
 		});
@@ -392,30 +407,18 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 		this.#focused = false;
 	};
 
-	/** A toast's timeout ran out. */
-	#closeOnTimeout(id: string): void {
-		this.closeToast(id, this.#readFocus?.());
-	}
-
-	#setToasts(next: StoredToast<object, T>[], clearInteraction = next.length === 0): void {
+	// Without `clearInteraction`, an empty list ends the hover and focus that expanded it.
+	#setToasts(next: StoredToast<object, T>[], options: { clearInteraction?: boolean } = {}): void {
 		this.#toasts = next;
-		if (clearInteraction) {
+		if (options.clearInteraction ?? next.length === 0) {
 			this.#hovering = false;
 			this.#focused = false;
 		}
 	}
 
 	// 5. Lifetime
-	/** Recomputes the limited flags when the limit changes; clears the timers on teardown. */
+	/** Clears the timers on teardown. Called once by Toast.Provider. */
 	connect(): void {
-		// A changed limit recomputes the toasts' `limited` flags.
-		watch(
-			() => this.limit,
-			(limit) => {
-				this.#toasts = applyLimited(this.#toasts, limit);
-			},
-			{ lazy: true },
-		);
 		// The timers never outlive the provider.
 		$effect(() => () => this.#timers.clearAll());
 	}

@@ -103,7 +103,8 @@ export interface SliderStoreDeps<T extends PlatformTypes> {
 	readonly platform: Platform<T>;
 	/**
 	 * The event `onValueChange` receives for a change: the platform's event carrying the value and
-	 * name for form libraries (web: a copy whose `target` is `{ value, name }`).
+	 * name for form libraries (web: a copy whose `target` is `{ value, name }`). The change details
+	 * carry this copy from then on, never the original event.
 	 */
 	readonly formEvent: <E>(event: E, value: SliderValue, name: string | undefined) => E;
 }

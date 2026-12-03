@@ -2,17 +2,26 @@
 import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
 import type {
 	ToastPositionerStore,
+	ToastProviderStore,
 	ToastRootStore,
-	ToastStore,
 } from "@sohedra/primitives-core/toast";
 
 import type { WebTypes } from "../../foundation/kernel/index.js";
 
 /** The toasts of the enclosing Toast.Provider: it sets its store. */
-export const ToastProviderContext = defineContext<ToastStore<WebTypes>>("Toast.Provider");
+export const ToastProviderContext = defineContext<ToastProviderStore<WebTypes>>("Toast.Provider");
 
 /** The toast a part sits in: Toast.Root sets its store. */
 export const ToastRootContext = defineContext<ToastRootStore<WebTypes>>("Toast.Root");
+
+/** How Toast.Root measures its toast's height again, for Toast.Content when its content changes. */
+export interface ToastRootMeasure {
+	/** Measures the toast's height again; `flush` applies it before the next frame paints. */
+	remeasure(options?: { readonly flush?: boolean }): void;
+}
+
+/** The toast's height measure: Toast.Root sets it, Toast.Content calls it. */
+export const ToastRootMeasureContext = defineContext<ToastRootMeasure>("Toast.Root");
 
 /** The anchored toast a part sits in: Toast.Positioner sets its store. */
 export const ToastPositionerContext =

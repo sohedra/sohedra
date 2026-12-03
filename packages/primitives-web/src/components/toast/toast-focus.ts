@@ -1,13 +1,8 @@
 // Where focus is, as the toasts need to know it: whether an element shows keyboard focus, and
 // whether keyboard focus is inside the viewport when a toast closes.
-import type { ToastFocusSource, ToastStore } from "@sohedra/primitives-core/toast";
+import type { ToastFocusSource } from "@sohedra/primitives-core/toast";
 
-import {
-	activeElement,
-	contains,
-	ownerDocument,
-	type WebTypes,
-} from "../../foundation/kernel/index.js";
+import { activeElement, contains, ownerDocument } from "../../foundation/kernel/index.js";
 
 /** Whether `element` shows keyboard focus (`:focus-visible`); `true` where it can't be told. */
 export function isFocusVisible(element: Element | null): boolean {
@@ -22,9 +17,8 @@ export function isFocusVisible(element: Element | null): boolean {
 	}
 }
 
-/** Where focus is, as a closing toast needs to know: keyboard focus inside the viewport. */
-export function toastFocusSource(store: ToastStore<WebTypes>): ToastFocusSource {
-	const viewport = store.viewport as HTMLElement | null;
+/** Where focus is, as a closing toast needs to know: keyboard focus inside `viewport`. */
+export function readToastFocus(viewport: Element | null): ToastFocusSource {
 	if (!viewport) {
 		return { keyboardFocusInViewport: false };
 	}

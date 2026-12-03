@@ -42,7 +42,7 @@
 	}: ToastPositionerProps = $props();
 
 	// 2. Store and context
-	const toasts = ToastProviderContext.get("Toast.Positioner");
+	const provider = ToastProviderContext.get("Toast.Positioner");
 	const direction = useDirection();
 
 	// Props not given fall back to the toast's `positionerProps`, then to the defaults.
@@ -99,7 +99,7 @@
 	const style = $derived(
 		mergeStyles(
 			position.style,
-			`${ToastRootCssVariables.index}: ${toasts.toastStackIndex(toast.id)}`,
+			`${ToastRootCssVariables.index}: ${provider.toastStackIndex(toast.id)}`,
 		),
 	);
 	const attachments = attachmentProps(
