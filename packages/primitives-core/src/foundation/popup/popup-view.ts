@@ -9,6 +9,7 @@ import type {
 	AnyPlatformEvent,
 	ChangeEventDetails,
 	ClaimedValue,
+	Emitter,
 	InteractionEventType,
 	PlatformTypes,
 	Scheduler,
@@ -17,7 +18,6 @@ import type { PositionerStore } from "../position/index.js";
 import type { TransitionStatus } from "../presence/index.js";
 import type { ActiveTriggerStore } from "./popup-active-trigger-store.svelte.js";
 import type { PopupBehavior } from "./popup-behavior.js";
-import type { EventEmitter } from "./popup-event-emitter.js";
 import type { PopupTree } from "./popup-tree.js";
 import type { PopupTriggerMap } from "./popup-trigger-map.js";
 import type {
@@ -64,7 +64,7 @@ export interface PopupView<T extends PlatformTypes = PlatformTypes> {
 	/** Why the popup skips its transitions now (`data-instant`). */
 	readonly instantType: InstantType;
 	/** The popup's open changes, with the reason and the event of each. */
-	readonly events: EventEmitter<PopupEvents<T>>;
+	readonly events: Emitter<PopupEvents<T>>;
 
 	// Elements and triggers
 	/** The Popup part's element. */

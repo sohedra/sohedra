@@ -8,6 +8,7 @@ export {
 } from "./kernel-change-details.js";
 export { CommittedValue } from "./kernel-committed-value.svelte.js";
 export { defineContext, type DefinedContext, missingProviderMessage } from "./kernel-context.js";
+export { Emitter } from "./kernel-emitter.js";
 export { Controllable } from "./kernel-controllable.svelte.js";
 export { HeldKey } from "./kernel-held-key.js";
 export { partId, sohedraId } from "./kernel-id.js";

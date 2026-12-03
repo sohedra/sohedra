@@ -139,10 +139,9 @@ export function useFocusOpen(options: () => FocusOpenOptions): FocusOpen {
 		if (!enabled) {
 			return;
 		}
-		const view = popup;
-		const onOpenChange = (details: OpenChangeDetails<WebTypes>) => focus.openChanged(details);
-		view.events.on("openchange", onOpenChange);
-		return () => view.events.off("openchange", onOpenChange);
+		return popup.events.on("openchange", (details: OpenChangeDetails<WebTypes>) =>
+			focus.openChanged(details),
+		);
 	});
 
 	// A pending open or close never outlives the trigger.

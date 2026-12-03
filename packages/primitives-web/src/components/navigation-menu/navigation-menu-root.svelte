@@ -145,10 +145,7 @@
 	});
 
 	// The store asks for focus to return after a close.
-	$effect(() => {
-		store.menuEvents.on("returnfocus", returnFocus);
-		return () => store.menuEvents.off("returnfocus", returnFocus);
-	});
+	$effect(() => store.menuEvents.on("returnfocus", returnFocus));
 
 	const attachRoot = attachRef<HTMLElement>(
 		(element) => store.setRootElement(element),

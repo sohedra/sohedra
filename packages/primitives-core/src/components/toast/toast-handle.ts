@@ -1,6 +1,6 @@
 // The toast manager a user creates outside a component: the providers given it carry out its
 // calls.
-import type { PlatformTypes } from "../../foundation/kernel/index.js";
+import { Emitter, type PlatformTypes } from "../../foundation/kernel/index.js";
 import { generateToastId } from "./toast-id.js";
 import type {
 	ToastManagerAddOptions,
@@ -35,18 +35,12 @@ export function createToastManager<
 	Data extends object = object,
 	T extends PlatformTypes = PlatformTypes,
 >(): ToastHandle<Data, T> {
-	const listeners = new Set<(data: ToastManagerEvent) => void>();
-
-	function emit(data: ToastManagerEvent) {
-		listeners.forEach((listener) => listener(data));
-	}
+	const calls = new Emitter<{ call: ToastManagerEvent }>();
+	const emit = (data: ToastManagerEvent) => calls.emit("call", data);
 
 	return {
 		" subscribe"(listener) {
-			listeners.add(listener);
-			return () => {
-				listeners.delete(listener);
-			};
+			return calls.on("call", listener);
 		},
 		add(options) {
 			const id = options.id || generateToastId();

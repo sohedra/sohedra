@@ -13,7 +13,6 @@
 	$effect(() => {
 		const handler = (details: { open: boolean; reason: string | null | undefined }) =>
 			onOpenChange(details);
-		store.popup.events.on("openchange", handler);
-		return () => store.popup.events.off("openchange", handler);
+		return store.popup.events.on("openchange", handler);
 	});
 </script>

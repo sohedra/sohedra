@@ -563,18 +563,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/** Follows the popup while its Root is connected. */
-	connect(events: PopupView<T>["events"]): void {
-		// Listens to the popup's open-change event: a same-flush close and reopen never renders
-		// closed, and only the event sees it.
-		$effect(() => {
-			const onOpenChange = ({ open }: { open: boolean }) => {
-				if (!open) {
-					this.closed();
-				}
-			};
-			events.on("openchange", onOpenChange);
-			return () => events.off("openchange", onOpenChange);
-		});
+	connect(): void {
 		// The Root unmounted: drops the timers.
 		$effect(() => () => this.stop());
 		// While closed or not dismissing: a close forgets the press, and the inside mark is cleared

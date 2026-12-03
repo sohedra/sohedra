@@ -174,10 +174,9 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 			if (!enabled) {
 				return;
 			}
-			const view = popup;
-			const onOpenChange = (details: OpenChangeDetails<WebTypes>) => hover.openChanged(details);
-			view.events.on("openchange", onOpenChange);
-			return () => view.events.off("openchange", onOpenChange);
+			return popup.events.on("openchange", (details: OpenChangeDetails<WebTypes>) =>
+				hover.openChanged(details),
+			);
 		});
 
 		// The pointer entering and leaving the trigger, on the element itself: neither event

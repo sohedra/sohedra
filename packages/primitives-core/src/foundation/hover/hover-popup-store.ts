@@ -40,6 +40,10 @@ export class HoverPopupStore<T extends PlatformTypes = PlatformTypes> {
 	// 2. Owned objects
 	readonly #childClosedTimeout: Timeout;
 
+	// 3. State
+	// While the popup waits for its last open child to close: the removal of that listener.
+	#removeChildClosedListener: (() => void) | null = null;
+
 	/** `props` is read when a pointer event arrives. */
 	constructor(props: () => HoverPopupStoreProps, deps: HoverPopupStoreDeps<T>) {
 		this.#popup = deps.popup;
@@ -58,7 +62,7 @@ export class HoverPopupStore<T extends PlatformTypes = PlatformTypes> {
 		}
 		// Let the pointer's entering fire first, in case the child closed because it moved here.
 		this.#childClosedTimeout.start(0, () => {
-			tree.events.off("popup.closed", this.#onNodeClosed);
+			this.#stopWaitingForChild();
 			changeOpen(popup, this.#flush, false, event);
 			tree.events.emit("popup.closed", event);
 		});
@@ -74,7 +78,7 @@ export class HoverPopupStore<T extends PlatformTypes = PlatformTypes> {
 		this.#popup.hover?.clearPointerBlock();
 		this.#popup.hover?.openChangeTimeout.clear();
 		this.#childClosedTimeout.clear();
-		this.#popup.tree?.events.off("popup.closed", this.#onNodeClosed);
+		this.#stopWaitingForChild();
 	};
 
 	/**
@@ -89,7 +93,7 @@ export class HoverPopupStore<T extends PlatformTypes = PlatformTypes> {
 			return;
 		}
 		if (hasOpenChild(popup) && tree) {
-			tree.events.on("popup.closed", this.#onNodeClosed);
+			this.#removeChildClosedListener ??= tree.events.on("popup.closed", this.#onNodeClosed);
 			return;
 		}
 		if (into.enabledTrigger || into.descendant) {
@@ -121,7 +125,12 @@ export class HoverPopupStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** The popup's listeners went away: drops the pending child-closed check. */
 	stop = (): void => {
-		this.#popup.tree?.events.off("popup.closed", this.#onNodeClosed);
+		this.#stopWaitingForChild();
 		this.#childClosedTimeout.clear();
 	};
+
+	#stopWaitingForChild(): void {
+		this.#removeChildClosedListener?.();
+		this.#removeChildClosedListener = null;
+	}
 }

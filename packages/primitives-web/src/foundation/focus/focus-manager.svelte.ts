@@ -758,7 +758,7 @@ export function useFocusManager(
 						preventReturnFocus = !isPreventScrollSupported(ownerDocument(focusElement));
 					}
 				};
-				popup.events.on("openchange", onOpenChange);
+				const stopFollowingOpenChanges = popup.events.on("openchange", onOpenChange);
 
 				const getReturnElement = (type: InteractionType) => {
 					const value = returnFocus ?? true;
@@ -788,7 +788,7 @@ export function useFocusManager(
 				};
 
 				return () => {
-					popup.events.off("openchange", onOpenChange);
+					stopFollowingOpenChanges();
 					const activeEl = activeElement(doc);
 					const tree = popup.tree;
 					const isFocusInsidePopupTree =

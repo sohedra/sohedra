@@ -12,6 +12,7 @@ import {
 	callUser,
 	Controllable,
 	createChangeEventDetails,
+	Emitter,
 	type InteractionEventType,
 	ClaimedValue,
 	type Platform,
@@ -24,7 +25,6 @@ import type { PositionerStore } from "../position/index.js";
 import { Presence, type TransitionStatus } from "../presence/index.js";
 import { ActiveTriggerStore } from "./popup-active-trigger-store.svelte.js";
 import { createRowAnswers, type PopupAnswers, type PopupBehavior } from "./popup-behavior.js";
-import { EventEmitter } from "./popup-event-emitter.js";
 import { PopupOpenRecord } from "./popup-open-record.svelte.js";
 import {
 	awaitsUnmount,
@@ -102,7 +102,7 @@ export class PopupStore<
 	/** Which registered trigger the popup belongs to. */
 	readonly activeTrigger: ActiveTriggerStore<T>;
 	/** The popup's own events: open changes, which its interactions follow. */
-	readonly events: EventEmitter<PopupEvents<T>> = new EventEmitter<PopupEvents<T>>();
+	readonly events: Emitter<PopupEvents<T>> = new Emitter<PopupEvents<T>>();
 	/**
 	 * The hover state the trigger and popup hover interactions share, for a kind whose behaviour
 	 * row has `hover`; `null` for one hover never opens.
@@ -485,6 +485,10 @@ export class PopupStore<
 		);
 		const event = details.event as AnyPlatformEvent<T>;
 		this.#record.announce({ open, wasOpen, triggerChanged, event, eventType: source.eventType });
+		// A close and reopen in one update never renders closed: the dismissal hears of it here.
+		if (!open) {
+			this.dismiss.closed();
+		}
 		this.events.emit("openchange", {
 			open,
 			reason: details.reason,
@@ -640,6 +644,6 @@ export class PopupStore<
 		this.activeTrigger.connect(closes ? { scheduler: this.platform.scheduler, close } : undefined);
 
 		// The dismissal's bookkeeping around the platform's listeners.
-		this.dismiss.connect(this.events);
+		this.dismiss.connect();
 	}
 }

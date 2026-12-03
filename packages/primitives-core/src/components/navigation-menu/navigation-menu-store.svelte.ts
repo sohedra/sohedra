@@ -5,12 +5,12 @@ import {
 	type Bound,
 	bound,
 	Controllable,
+	Emitter,
 	type PlatformTypes,
 	REASONS,
 	watch,
 } from "../../foundation/kernel/index.js";
 import {
-	EventEmitter,
 	type OpenChangeSource,
 	POPUP_BEHAVIOR,
 	type PopupRequest,
@@ -106,7 +106,7 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 	readonly #proposal: { next: Value | null };
 	readonly #menuTriggers: SvelteMap<string, NavigationMenuTriggerStore<T>>;
 	/** The menu's own events: focus return after a close. */
-	readonly menuEvents: EventEmitter<NavigationMenuEvents<T>> = new EventEmitter();
+	readonly menuEvents: Emitter<NavigationMenuEvents<T>> = new Emitter();
 
 	#activationDirection: NavigationMenuActivationDirection = $state(null);
 	// The trigger whose interactions own the open popup.

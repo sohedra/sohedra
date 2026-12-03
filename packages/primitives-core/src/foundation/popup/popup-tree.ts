@@ -2,8 +2,7 @@
 // nodes. The platform creates the tree in the outermost popup Root and hands it to each nested
 // popup's store; core never reads a context.
 
-import type { PlatformEvent, PlatformTypes, REASONS } from "../kernel/index.js";
-import { EventEmitter } from "./popup-event-emitter.js";
+import { Emitter, type PlatformEvent, type PlatformTypes, type REASONS } from "../kernel/index.js";
 import type { PopupView } from "./popup-view.js";
 
 /** Events shared by a tree of nested popups (`popup.closed`, from a hover close). */
@@ -29,7 +28,7 @@ export class PopupTree<T extends PlatformTypes = PlatformTypes> {
 	/** The nodes of the tree, in the order they joined. */
 	readonly nodes: PopupNode<T>[] = [];
 	/** The tree's events, which nested popups follow. */
-	readonly events: EventEmitter<PopupTreeEvents<T>> = new EventEmitter<PopupTreeEvents<T>>();
+	readonly events: Emitter<PopupTreeEvents<T>> = new Emitter<PopupTreeEvents<T>>();
 	// The nodes a press inside a popup nested in them is passing through, until the next task.
 	// Read when input arrives and never rendered, so not reactive.
 	readonly #inside = new Set<string>();
