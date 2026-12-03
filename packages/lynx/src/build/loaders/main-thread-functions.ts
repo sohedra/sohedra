@@ -10,10 +10,13 @@
 // costs a text search.
 
 import type { Rspack } from "@rsbuild/core";
+import type { Program } from "acorn";
 
+import { scriptParser } from "../../svelte/build/index.ts";
 import type { Thread } from "../../wire/index.ts";
 import { NO_FILLS, recordFills } from "../checks/fills-store.ts";
-import { checkModule } from "../checks/module-checks.ts";
+import { checkModule, isTypeScript } from "../checks/module-checks.ts";
+import { refusePrivateBrandChecks } from "../compile/private-brand-checks.ts";
 import { hasMainThreadFunction } from "../main-thread-functions/directive.ts";
 import { moduleFunctions } from "../main-thread-functions/script.ts";
 import { compose } from "../source-map/maps.ts";
@@ -22,11 +25,25 @@ import { DECLINE } from "./hot-reload.ts";
 import { isSvelteSource } from "./svelte-skip.ts";
 
 /** What the plugin tells the loader. */
-interface MainThreadFunctionsLoaderOptions {
+export interface MainThreadFunctionsLoaderOptions {
 	thread: Thread;
 	hot?: boolean;
 	/** Check the app's own modules for what fails on Lynx (checks/module-checks.ts). */
 	checks?: boolean;
+	/** A rune module, which Svelte compiles next: its `#x in` is refused, as written. */
+	runeModule?: boolean;
+}
+
+/** Throws at each `#x in` of a rune module, read as written. */
+function refuseInRuneModule(source: string, file: string): void {
+	let program: Program;
+	try {
+		program = scriptParser()(source, isTypeScript(file));
+	} catch {
+		// The pass that strips the module's types reports its syntax error, at its place.
+		return;
+	}
+	refusePrivateBrandChecks({ file, text: source }, [program]);
 }
 
 export default function mainThreadFunctionsLoader(
@@ -36,7 +53,18 @@ export default function mainThreadFunctionsLoader(
 ): void {
 	// Boundary: the bundler types a source map by its own shape.
 	const unchanged = (map ?? undefined) as Rspack.sources.RawSourceMap | undefined;
-	if (this.getOptions().checks === true) {
+	const { thread, hot, checks, runeModule } = this.getOptions();
+	// The background's copy alone, so each place is reported once.
+	if (runeModule === true && thread === "background" && source.includes("#")) {
+		try {
+			refuseInRuneModule(source, this.resourcePath);
+		} catch (error) {
+			// Boundary: the bundler's callback takes an `Error`; a thrown value is any.
+			this.callback(error as Error);
+			return;
+		}
+	}
+	if (checks === true) {
 		try {
 			recordFills(this, checkModule({ file: this.resourcePath, text: source }, this.rootContext));
 		} catch (error) {
@@ -52,7 +80,6 @@ export default function mainThreadFunctionsLoader(
 		return;
 	}
 	try {
-		const { thread, hot } = this.getOptions();
 		const result = moduleFunctions(source, {
 			filename: this.resourcePath,
 			thread,

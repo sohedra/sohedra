@@ -6,6 +6,7 @@ import type { ChainIdentifier, Rspack, RspackChain } from "@rsbuild/core";
 import { PACKAGE_NAME } from "../../wire/index.ts";
 import type { Thread } from "../../wire/index.ts";
 import { buildError } from "../diagnostics/messages.ts";
+import type { MainThreadFunctionsLoaderOptions } from "../loaders/main-thread-functions.ts";
 import { LAYERS, THREADS, loaderPath } from "./layers.ts";
 
 /** SWC loader options, as Rsbuild's JS rule has them. */
@@ -39,8 +40,9 @@ const MAIN_THREAD_ENV = {
 };
 
 /**
- * Svelte's private fields become properties, over the app's `tools.swc`: as WeakMap entries, PrimJS
- * never frees its blocks. Not the app's: SWC lowers `#x in` wrong with this assumption.
+ * Svelte's private fields, and those of every module Svelte compiles, become properties, over the
+ * app's `tools.swc`: as WeakMap entries, PrimJS never frees its blocks and rune classes. Other
+ * modules keep them: SWC lowers `#x in` wrong with this assumption (refused where Svelte compiles).
  *
  * @workaround private-fields-as-properties kind=lynx-bug upstream=https://github.com/lynx-family/primjs/issues/406 delete-when="the oldest Lynx the binding supports ships a PrimJS that frees a WeakMap entry whose value reaches its key"
  */
@@ -103,7 +105,8 @@ function withGlobals(options: SwcOptions, vars: Record<string, string>): SwcOpti
 	};
 }
 
-function withFieldsAsProperties(options: SwcOptions): SwcOptions {
+/** `options` for a module whose private fields become properties (see `FIELDS_AS_PROPERTIES`). */
+export function withFieldsAsProperties(options: SwcOptions): SwcOptions {
 	const jsc = options.jsc ?? {};
 	return {
 		...options,
@@ -114,13 +117,25 @@ function withFieldsAsProperties(options: SwcOptions): SwcOptions {
 /** Main-thread functions of a plain script run first, on the source as written. */
 export function useMainThreadFunctions(
 	rule: Rule,
-	options: { thread: Thread; hot: boolean; checks?: boolean | undefined },
+	options: {
+		thread: Thread;
+		hot: boolean;
+		checks?: boolean | undefined;
+		/** The rule's modules are rune modules, which Svelte compiles next. */
+		runeModule?: boolean;
+	},
 ): void {
-	const { thread, hot, checks } = options;
+	const { thread, hot, checks, runeModule } = options;
+	const loaderOptions: MainThreadFunctionsLoaderOptions = {
+		thread,
+		hot,
+		...(checks === true && { checks }),
+		...(runeModule === true && { runeModule }),
+	};
 	rule
 		.use(`${PACKAGE_NAME}:main-thread-functions`)
 		.loader(loaderPath("main-thread-functions"))
-		.options({ thread, hot, ...(checks === true && { checks }) });
+		.options(loaderOptions);
 }
 
 /**
