@@ -39,9 +39,12 @@
 {#snippet popup(testId?: string)}
 	<NavigationMenu.Portal keepMounted={variant === "sweep"}>
 		<NavigationMenu.Positioner data-testid={testId}>
+			<!-- A fixed line height: the tests measure 18px per link, which a system's default font
+				would change (Linux's WebKit draws a line about 1px taller). -->
 			<NavigationMenu.Popup
 				data-testid={variant === "rapid" ? "popup-root" : undefined}
 				class={variant === "rapid" ? "test-navigation-menu-popup" : undefined}
+				style="font-size: 16px; line-height: 18px"
 			>
 				<NavigationMenu.Viewport />
 			</NavigationMenu.Popup>
