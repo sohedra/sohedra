@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
+import { expectNoAxeViolations } from "../../kit/kit-axe.js";
 import { focusVisibly } from "../../kit/kit-keyboard.js";
 import NavigationMenuPage from "./fixtures/navigation-menu-page.svelte";
 

@@ -1,7 +1,7 @@
 // NavigationMenu.Root with other popups and menus inside its content: a dialog or popover, a nested
 // menu with its own popup, an inline one, and a link that closes every level. The pointer's events run
 // under fake time.
-import { OPEN_DELAY } from "@sohedra/primitives-core/navigation-menu";
+import { NAVIGATION_MENU_OPEN_DELAY as OPEN_DELAY } from "@sohedra/primitives-core/navigation-menu";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";

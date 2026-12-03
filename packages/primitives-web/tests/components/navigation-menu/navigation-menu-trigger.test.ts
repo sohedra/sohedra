@@ -6,7 +6,7 @@ import { page, userEvent } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
 import { nextFrame, settle } from "../../kit/kit-frames.js";
-import { fakeHover } from "../../kit/kit-hover.js";
+import { fakeHover, fakeLeave } from "../../kit/kit-hover.js";
 import { focusVisibly } from "../../kit/kit-keyboard.js";
 import NavigationMenuTriggerCases from "./fixtures/navigation-menu-trigger-cases.svelte";
 
@@ -20,7 +20,7 @@ function getPositionerWidthCalls(calls: Calls) {
 	return calls.filter((call) => call[0] === "--positioner-width").map((call) => call[1]);
 }
 
-function positionerVar(positioner: HTMLElement, name: string) {
+function positionerVar(positioner: HTMLElement | SVGElement, name: string) {
 	return parseInt(getComputedStyle(positioner).getPropertyValue(name), 10);
 }
 
@@ -171,8 +171,9 @@ describe("NavigationMenu.Trigger", () => {
 		});
 
 		const positioner = await vi.waitFor(() => page.getByTestId("positioner").element());
-		const expected = screen
+		const expected = page
 			.getByRole("link", { name: "Styling Sohedra components" })
+			.element()
 			.getBoundingClientRect().width;
 
 		// The original's 183px is the link's width in its test fonts: the positioner takes the content's.
@@ -189,7 +190,9 @@ describe("NavigationMenu.Trigger", () => {
 		const overviewButton = page.getByRole("button", { name: "Overview" }).element();
 		const handbookButton = page.getByRole("button", { name: "Handbook" }).element();
 
-		await userEvent.hover(overviewButton);
+		// Both hovers are sent, as the original's: a real pointer left on the first trigger would
+		// enter it again when the second one's pointer block lifts.
+		fakeHover(overviewButton);
 		await vi.waitFor(() => {
 			expect(page.getByRole("link", { name: "Overview Link" }).element()).toBeVisible();
 		});
@@ -197,7 +200,6 @@ describe("NavigationMenu.Trigger", () => {
 		const positioner = page.getByTestId("positioner").element();
 		const firstLeft = positioner.getBoundingClientRect().left;
 
-		// The open menu's pointer lock keeps the real pointer from the sibling trigger: its events are sent.
 		fakeHover(handbookButton);
 		await vi.waitFor(() => {
 			expect(page.getByRole("link", { name: "Handbook Link" }).element()).toBeVisible();
@@ -212,7 +214,9 @@ describe("NavigationMenu.Trigger", () => {
 	it("does not let a previously hovered trigger reapply popup sizes after a later switch", async () => {
 		await render(NavigationMenuTriggerCases, { variant: "rapid" });
 
-		await userEvent.hover(page.getByRole("button", { name: "Product" }).element());
+		// Both hovers are sent, as the original's: a real hover can outlast the popup's fixed-size
+		// frames, and a real pointer left on Product enters it again when the block lifts.
+		fakeHover(page.getByRole("button", { name: "Product" }).element());
 
 		const popupRoot = await vi.waitFor(() => page.getByTestId("popup-root").element());
 		const setPropertySpy = vi.spyOn(popupRoot.style, "setProperty");
@@ -225,7 +229,6 @@ describe("NavigationMenu.Trigger", () => {
 
 		const callsBeforeSolutionsHover = setPropertySpy.mock.calls.length;
 
-		// The open menu's pointer lock keeps the real pointer from the sibling trigger: its events are sent.
 		fakeHover(page.getByRole("button", { name: "Solutions" }).element());
 
 		await vi.waitFor(() => {
@@ -251,7 +254,9 @@ describe("NavigationMenu.Trigger", () => {
 	it("does not let interrupted mutation resizing reapply popup sizes after a later switch", async () => {
 		await render(NavigationMenuTriggerCases, { variant: "rapid" });
 
-		await userEvent.hover(page.getByRole("button", { name: "Product" }).element());
+		// Both hovers are sent, as the original's: a real hover can outlast the popup's fixed-size
+		// frames, and a real pointer left on Product enters it again when the block lifts.
+		fakeHover(page.getByRole("button", { name: "Product" }).element());
 
 		const popupRoot = await vi.waitFor(() => page.getByTestId("popup-root").element());
 		const positioner = popupRoot.parentElement as HTMLElement;
@@ -291,7 +296,6 @@ describe("NavigationMenu.Trigger", () => {
 		popupHeight = 320;
 		const callsBeforeSolutionsHover = setPositionerPropertySpy.mock.calls.length;
 
-		// The open menu's pointer lock keeps the real pointer from the sibling trigger: its events are sent.
 		fakeHover(page.getByRole("button", { name: "Solutions" }).element());
 
 		await vi.waitFor(() => {
@@ -346,11 +350,11 @@ describe("NavigationMenu.Trigger", () => {
 		const list = page.getByTestId("list").element();
 		const triggerA = page.getByRole("button", { name: "A" }).element();
 
-		// Sweep across the trigger and leave before the rest delay elapses, so the menu never
-		// opens. `mouseenter` applies the safe-polygon pointer-events lock on the list eagerly (the
-		// Portal is `keepMounted`, so the floating element exists while closed).
-		await userEvent.hover(triggerA);
-		await userEvent.unhover(triggerA);
+		// A sweep that leaves before the rest delay (sent: a real one can outlast it). `mouseenter`
+		// applies the pointer-events lock on the list eagerly: the kept-mounted Portal's floating
+		// element exists while closed.
+		fakeHover(triggerA);
+		fakeLeave(triggerA);
 
 		await vi.waitFor(() => {
 			expect(list.style.pointerEvents).toBe("");

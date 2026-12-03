@@ -16,6 +16,7 @@
 		disabledTrigger = false,
 		outsideButtons = false,
 		arrow = false,
+		row = false,
 		...rootProps
 	}: NavigationMenuRootProps & {
 		keepMountedPortal?: boolean;
@@ -23,6 +24,8 @@
 		disabledTrigger?: boolean;
 		outsideButtons?: boolean;
 		arrow?: boolean;
+		/** Lays the triggers out in a row, so the open popup doesn't cover the next one. */
+		row?: boolean;
 	} = $props();
 
 	let root: ReturnType<typeof NavigationMenu.Root> | undefined = $state();
@@ -38,7 +41,7 @@
 
 {#if outsideButtons}<button data-testid="first">first</button>{/if}
 <NavigationMenu.Root bind:this={root} bind:value {...rootProps}>
-	<NavigationMenu.List>
+	<NavigationMenu.List style={row ? "display: flex" : undefined}>
 		<NavigationMenu.Item value="item-1">
 			<NavigationMenu.Trigger data-testid="trigger-1" disabled={disabledTrigger}
 				>Item 1</NavigationMenu.Trigger

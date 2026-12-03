@@ -133,6 +133,9 @@ export function usePositioner(
 		get collisionAvoidance() {
 			return collisionAvoidance;
 		},
+		get shift() {
+			return options().shift;
+		},
 		get adaptiveOrigin() {
 			return layout?.adaptiveOrigin ?? false;
 		},

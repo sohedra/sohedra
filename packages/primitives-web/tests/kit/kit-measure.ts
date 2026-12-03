@@ -24,7 +24,11 @@ export function mockBoundingClientRect(
 }
 
 /** Makes `element.offsetWidth` and `element.offsetHeight` read `width()` and `height()`. */
-export function defineSize(element: HTMLElement, width: () => number, height: () => number): void {
+export function defineSize(
+	element: HTMLElement | SVGElement,
+	width: () => number,
+	height: () => number,
+): void {
 	Object.defineProperty(element, "offsetWidth", { configurable: true, get: width });
 	Object.defineProperty(element, "offsetHeight", { configurable: true, get: height });
 }
@@ -43,7 +47,7 @@ function createAnimation(): MockAnimation {
 }
 
 /** Replaces `element.getAnimations()` with animations the test starts and finishes. */
-export function mockAnimations(element: HTMLElement) {
+export function mockAnimations(element: HTMLElement | SVGElement) {
 	let currentAnimation = createAnimation();
 	let activeAnimations: MockAnimation[] = [];
 
@@ -83,8 +87,8 @@ export function mockResizeObserver(): () => void {
 
 /** The size variables of a popup that settled at `width` by `height`. */
 export function primeOpenPopupSize(
-	popup: HTMLElement,
-	positioner: HTMLElement,
+	popup: HTMLElement | SVGElement,
+	positioner: HTMLElement | SVGElement,
 	width: number,
 	height: number,
 ): void {
@@ -95,7 +99,10 @@ export function primeOpenPopupSize(
 }
 
 /** The size variables a popup and its positioner carry. */
-export function getPopupSizeVars(popup: HTMLElement, positioner: HTMLElement) {
+export function getPopupSizeVars(
+	popup: HTMLElement | SVGElement,
+	positioner: HTMLElement | SVGElement,
+) {
 	return {
 		popupWidth: popup.style.getPropertyValue("--popup-width"),
 		popupHeight: popup.style.getPropertyValue("--popup-height"),

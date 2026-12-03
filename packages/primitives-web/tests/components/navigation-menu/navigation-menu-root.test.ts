@@ -1,6 +1,6 @@
 // NavigationMenu.Root opening by click and touch, switching items, its value (`defaultValue`, `value`,
 // `onValueChange`) and disabled triggers. Under fake time, as the hover cases around it are.
-import { OPEN_DELAY } from "@sohedra/primitives-core/navigation-menu";
+import { NAVIGATION_MENU_OPEN_DELAY as OPEN_DELAY } from "@sohedra/primitives-core/navigation-menu";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";

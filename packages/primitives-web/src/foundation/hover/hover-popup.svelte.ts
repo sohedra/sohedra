@@ -11,6 +11,7 @@ import {
 	TYPEABLE_SELECTOR,
 	type WebTypes,
 } from "../kernel/index.js";
+import { usePointerBlock } from "./hover-pointer-block.svelte.js";
 import { isInsideEnabledTrigger } from "./hover-trigger.svelte.js";
 import type { HoverPopupOptions } from "./hover-types.js";
 
@@ -33,9 +34,21 @@ export function useHoverPopup(popup: PopupView<WebTypes>, options: () => HoverPo
 	// Value-compared: the listeners are installed again only when this changes.
 	const enabled = $derived(options().enabled);
 
+	// The element the pointer enters and leaves as the popup.
+	const floating = $derived(
+		(options().floatingElement ?? popup.positionerElement) as HTMLElement | null,
+	);
+
+	// While a hover opened it, only the popup and its trigger take pointer input around it.
+	usePointerBlock(popup, () => ({
+		enabled,
+		floating,
+		scope: options().pointerBlockScope ?? null,
+	}));
+
 	// The pointer entering, leaving and pressing inside the popup's positioned element.
 	$effect(() => {
-		const positioner = popup.positionerElement as HTMLElement | null;
+		const positioner = floating;
 		if (!enabled || !positioner) {
 			return;
 		}

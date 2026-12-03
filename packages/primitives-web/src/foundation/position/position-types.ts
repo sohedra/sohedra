@@ -5,6 +5,7 @@ import type {
 	CollisionAvoidance,
 	OffsetFunction,
 	Padding,
+	PositionerMiddlewareOptions,
 	Side,
 } from "@sohedra/primitives-core/foundation/position";
 import type { HTMLAttributes } from "svelte/elements";
@@ -65,6 +66,11 @@ export interface PositionerOptions {
 	readonly inert?: boolean | undefined;
 	/** Positions against one line box of a wrapped anchor (a preview card's link). */
 	readonly inline?: Middleware | undefined;
+	/**
+	 * Overrides of the shift collision avoidance sets up (a navigation menu shifts within the
+	 * layout viewport).
+	 */
+	readonly shift?: PositionerMiddlewareOptions["shift"];
 }
 
 /** The placement props a user sets on a component's Positioner part. */

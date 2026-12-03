@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 
+import { renderOnServer, ssrHydration } from "../../kit/kit-server.js";
 import NavigationMenuPage from "./fixtures/navigation-menu-page.svelte";
 
 const PAGE = new URL("./fixtures/navigation-menu-page.svelte", import.meta.url);

@@ -90,7 +90,8 @@
 						<Dialog.Root>
 							<Dialog.Trigger data-testid="dialog-trigger">Open dialog</Dialog.Trigger>
 							<Dialog.Portal>
-								<Dialog.Popup data-testid="dialog-popup" onclick={stop}>
+								<!-- Positioned, so it paints over the internal backdrop a real click would hit. -->
+								<Dialog.Popup data-testid="dialog-popup" onclick={stop} style="position: relative">
 									<button type="button" data-testid="dialog-button">Dialog button</button>
 								</Dialog.Popup>
 							</Dialog.Portal>

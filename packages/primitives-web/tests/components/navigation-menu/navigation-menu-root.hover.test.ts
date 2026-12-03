@@ -1,7 +1,10 @@
 // NavigationMenu.Root opening and closing by hover: the safe polygon's pointer-events lock, the patient
 // click, the delays, and where hover leaves focus. The pointer's events run under fake time with real
 // frames; DOM state is read with a plain `expect` once Svelte has settled.
-import { OPEN_DELAY, PATIENT_CLICK_THRESHOLD } from "@sohedra/primitives-core/navigation-menu";
+import {
+	NAVIGATION_MENU_OPEN_DELAY as OPEN_DELAY,
+	NAVIGATION_MENU_PATIENT_CLICK_THRESHOLD as PATIENT_CLICK_THRESHOLD,
+} from "@sohedra/primitives-core/navigation-menu";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
@@ -249,7 +252,8 @@ describe("NavigationMenu.Root", () => {
 		});
 
 		it("restores hover open after a quick click then trigger switch", async () => {
-			await render(NavigationMenuDemo);
+			// In a row: the real pointer reaches the second trigger, which the popup covers in a column.
+			await render(NavigationMenuDemo, { row: true });
 			const trigger1 = page.getByTestId("trigger-1").element();
 			const trigger2 = page.getByTestId("trigger-2").element();
 

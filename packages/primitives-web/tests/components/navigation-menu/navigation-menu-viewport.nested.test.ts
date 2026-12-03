@@ -1,6 +1,6 @@
 // NavigationMenu.Viewport of a nested menu that has no Positioner: its content shows in the Viewport inside
 // the parent popup. The pointer's events run under fake time; the geometry the safe polygon reads is mocked.
-import { OPEN_DELAY } from "@sohedra/primitives-core/navigation-menu";
+import { NAVIGATION_MENU_OPEN_DELAY as OPEN_DELAY } from "@sohedra/primitives-core/navigation-menu";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
@@ -23,7 +23,7 @@ describe("NavigationMenu.Viewport", () => {
 	useFakeTime();
 
 	describe("in a nested menu without a Positioner", () => {
-		async function hover(element: HTMLElement) {
+		async function hover(element: Element) {
 			dispatch(element, "mouseenter");
 			dispatch(element, "mousemove");
 			await rest(OPEN_DELAY);

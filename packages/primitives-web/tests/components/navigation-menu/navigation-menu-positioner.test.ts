@@ -2,36 +2,34 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 
-import type * as Middleware from "#lib/foundation/position/position-positioner-middleware.js";
+import type * as Positioner from "#lib/foundation/position/position-positioner.svelte.js";
 
 import NavigationMenuPartErrors from "./fixtures/navigation-menu-part-errors.svelte";
 import NavigationMenuPositionerInPortal from "./fixtures/navigation-menu-positioner-in-portal.svelte";
 
-const middlewareSpy = vi.hoisted(() => vi.fn());
+const positionerSpy = vi.hoisted(() => vi.fn());
 
-// The Positioner builds its middleware from its options; the spy records them and calls through.
-vi.mock("#lib/foundation/position/position-positioner-middleware.js", async (importOriginal) => {
-	const actual = await importOriginal<typeof Middleware>();
+// The Positioner's options as the part passes them on; the spy records them and calls through.
+vi.mock("#lib/foundation/position/position-positioner.svelte.js", async (importOriginal) => {
+	const actual = await importOriginal<typeof Positioner>();
 	return {
 		...actual,
-		createPositionerMiddleware: ((
-			...args: Parameters<typeof actual.createPositionerMiddleware>
-		) => {
-			middlewareSpy(args[0]);
-			return actual.createPositionerMiddleware(...args);
-		}) satisfies typeof actual.createPositionerMiddleware,
+		usePositioner: ((...args: Parameters<typeof actual.usePositioner>) => {
+			positionerSpy(args[1]());
+			return actual.usePositioner(...args);
+		}) satisfies typeof actual.usePositioner,
 	};
 });
 
 describe("NavigationMenu.Positioner", () => {
 	beforeEach(() => {
-		middlewareSpy.mockClear();
+		positionerSpy.mockClear();
 	});
 
 	it("uses the layout viewport", async () => {
 		await render(NavigationMenuPositionerInPortal);
 
-		expect(middlewareSpy.mock.lastCall?.[0].shift).toEqual({
+		expect(positionerSpy.mock.lastCall?.[0].shift).toEqual({
 			rootBoundary: "layoutViewport",
 		});
 	});

@@ -1,12 +1,12 @@
 // NavigationMenu.Positioner's size and instant state through a resize, a switch between triggers and an
 // exit: the size variables and `data-instant`. Sizes and animations are mocked.
-import { OPEN_DELAY } from "@sohedra/primitives-core/navigation-menu";
+import { NAVIGATION_MENU_OPEN_DELAY as OPEN_DELAY } from "@sohedra/primitives-core/navigation-menu";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
-import { settle } from "../../kit/kit-frames.js";
+import { nextFrame, settle } from "../../kit/kit-frames.js";
 import { focusVisibly } from "../../kit/kit-keyboard.js";
 import {
 	defineSize,
@@ -27,16 +27,17 @@ describe("NavigationMenu.Positioner", () => {
 	useFakeTime();
 
 	describe("sizing", () => {
-		// Skipped: its mocks hand out a fixed sequence of values per read, tuned to the original's read
-		// order; the opening measurement runs a microtask later here. Covered by the next tests.
-		// oxlint-disable-next-line vitest/no-disabled-tests -- the opening measurement runs a microtask later than the original's, so its mocked reads land on other calls; open issue
-		it.skip("preserves the current size when an interrupted mutation temporarily measures zero", async () => {
+		// Its mocks hand out one value per read, in the original's order: the opening frame ends
+		// before the content changes, as the original's flushed render had it.
+		it("preserves the current size when an interrupted mutation temporarily measures zero", async () => {
 			const originalResizeObserver = globalThis.ResizeObserver;
 			globalThis.ResizeObserver = undefined as unknown as typeof ResizeObserver;
 
 			try {
 				await render(NavigationMenuSizing, { variant: "dynamic", initialContentStage: 1 });
 				dispatch(page.getByTestId("trigger-1"), "click");
+				await settle();
+				await nextFrame();
 				await settle();
 
 				const popupRoot = page.getByTestId("popup-root").element();
@@ -96,7 +97,7 @@ describe("NavigationMenu.Positioner", () => {
 				popupWidth = 500;
 				popupHeight = 180;
 
-				fireEvent(window, new Event("resize"));
+				window.dispatchEvent(new Event("resize"));
 				expect(positioner).toHaveAttribute("data-instant");
 
 				await rest(0);
@@ -182,8 +183,8 @@ describe("NavigationMenu.Positioner", () => {
 
 				async function waitForSettledAnimations() {
 					await settle();
-					await waitForAnimationFrame();
-					await waitForAnimationFrame();
+					await nextFrame();
+					await nextFrame();
 
 					await settle();
 				}
@@ -191,8 +192,8 @@ describe("NavigationMenu.Positioner", () => {
 				async function finishAnimation(animation: Parameters<typeof animations.finish>[0]) {
 					await animations.finish(animation);
 					await settle();
-					await waitForAnimationFrame();
-					await waitForAnimationFrame();
+					await nextFrame();
+					await nextFrame();
 
 					await settle();
 				}
@@ -286,8 +287,9 @@ describe("NavigationMenu.Positioner", () => {
 				});
 				expect(triggerProduct).toHaveAttribute("aria-expanded", "true");
 
-				const productContent = screen
+				const productContent = page
 					.getByText("Product panel")
+					.element()
 					.closest(".test-navigation-menu-content") as HTMLElement;
 				const productContentAnimations = mockAnimations(productContent);
 				const productContentCloseAnimation = productContentAnimations.start();
@@ -311,7 +313,7 @@ describe("NavigationMenu.Positioner", () => {
 				dispatch(triggerLearn, "mousemove");
 				await rest(OPEN_DELAY);
 
-				await waitForAnimationFrame();
+				await nextFrame();
 				await settle();
 
 				await settle();
@@ -351,8 +353,9 @@ describe("NavigationMenu.Positioner", () => {
 			dispatch(triggerProduct, "click");
 			await settle();
 
-			const productContent = screen
+			const productContent = page
 				.getByText("Product panel")
+				.element()
 				.closest(".test-navigation-menu-content") as HTMLElement;
 			const productContentAnimations = mockAnimations(productContent);
 			const productContentCloseAnimation = productContentAnimations.start();
@@ -366,7 +369,7 @@ describe("NavigationMenu.Positioner", () => {
 			expect(triggerProduct).toHaveAttribute("aria-expanded", "false");
 			const popupRoot = page.getByTestId("popup-root").element();
 
-			await waitForAnimationFrame();
+			await nextFrame();
 			await settle();
 			await productContentAnimations.finish(productContentCloseAnimation);
 			await settle();

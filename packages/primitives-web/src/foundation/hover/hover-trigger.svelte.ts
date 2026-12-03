@@ -19,6 +19,7 @@ import {
 	type WebTypes,
 } from "../kernel/index.js";
 import { HoverTriggerDataAttributes } from "./hover-attributes.js";
+import { blockPointerEventsOverTrigger } from "./hover-pointer-block.svelte.js";
 import type { HoverTrigger, HoverTriggerOptions } from "./hover-types.js";
 
 /** Whether `target` is in a registered trigger that isn't disabled. */
@@ -95,17 +96,18 @@ function resolveTarget(
 
 /**
  * Feeds document `mousemove`s (and the `mouseleave` that started it) to a safe-polygon session,
- * measuring the trigger and popup on demand.
+ * measuring the trigger and the element the pointer travels to (`floating`) on demand.
  */
 function trackSafePolygon(
 	popup: PopupView<WebTypes>,
 	session: SafePolygonSession<WebTypes>,
 	leave: MouseEvent,
+	floating: () => Element | null,
 ) {
 	const doc = ownerDocument(popup.anchorElement);
 	const handler = (event: MouseEvent) => {
 		const anchor = popup.anchorElement;
-		const positioner = popup.positionerElement as HTMLElement | null;
+		const positioner = floating() as HTMLElement | null;
 		if (!anchor || !positioner) {
 			session.move(null);
 			return;
@@ -160,6 +162,11 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 	const isActiveTrigger = $derived(options().isActiveTrigger);
 	const triggerElement = $derived(options().triggerElement);
 
+	// The element the pointer travels to: the option's, else the popup's Positioner.
+	function floatingOf(view: PopupView<WebTypes>): Element | null {
+		return (options().floatingElement ?? view.positionerElement) as Element | null;
+	}
+
 	function startEffects(): void {
 		// Follows the popup's open changes while enabled: a close cancels this trigger's pending
 		// delays and the safe polygon.
@@ -189,13 +196,14 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 			function onMouseLeave(event: MouseEvent) {
 				const session = hover.leave(event, {
 					trigger: ownTrigger,
+					side: options().safePolygonSide?.(target),
 					intoEnabledTrigger: isInsideEnabledTrigger(event.relatedTarget, view.triggers),
-					intoPopup: contains(view.positionerElement, elementOf(event.relatedTarget)),
+					intoPopup: contains(floatingOf(view), elementOf(event.relatedTarget)),
 					clientX: event.clientX,
 					clientY: event.clientY,
 				});
 				if (session) {
-					trackSafePolygon(view, session, event);
+					trackSafePolygon(view, session, event, () => floatingOf(view));
 				}
 			}
 			// A store's element is an `Element` on the web; the trigger is an HTML element.
@@ -224,17 +232,28 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 				}
 				const view = popup;
 				const trigger = event.currentTarget as Element;
+				const overInactiveTrigger = isOverInactiveTrigger(
+					view,
+					view.anchorElement,
+					trigger,
+					event.target,
+				);
+				// Another trigger of a popup that blocks pointer input: only it and the popup take input.
+				if (overInactiveTrigger) {
+					const floating = floatingOf(view);
+					blockPointerEventsOverTrigger(
+						view,
+						trigger as HTMLElement,
+						floating as HTMLElement | null,
+						options().mouseOnly,
+					);
+				}
 				hover.move(
 					event,
 					{
 						trigger,
 						eventType: getInteractionEventType(event),
-						overInactiveTrigger: isOverInactiveTrigger(
-							view,
-							view.anchorElement,
-							trigger,
-							event.target,
-						),
+						overInactiveTrigger,
 					},
 					event.movementX,
 					event.movementY,

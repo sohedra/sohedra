@@ -26,5 +26,12 @@
 		"part:text": "Not a part: the renderer of a toast's own title, description and action content, which Toast.Title, Toast.Description and Toast.Action use (toast.labels, toast-action).",
 		"part:title": "A Title names nothing of its own: its content and aria-labelledby are in toast.labels, its element in toast.conformance.",
 		"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the suspending-child fixture uses."
+	},
+	"navigation-menu": {
+		"part:backdrop": "The part contract in navigation-menu.conformance; it has no behaviour beyond rendering while the popup is mounted.",
+		"part:item": "An Item only names its value for the parts inside it: the part contract in navigation-menu.conformance, its value in the trigger, content and icon tests.",
+		"part:popup": "The popup's sizing and transitions are in navigation-menu-popup.transitions, its mounting in navigation-menu-root.lifecycle, the part contract in navigation-menu.conformance.",
+		"part:portal": "The part contract in navigation-menu.conformance; keepMounted is in navigation-menu-popup.transitions and navigation-menu-root.lifecycle.",
+		"part:viewport": "The Viewport's inline case is in navigation-menu-viewport.nested, its content moves in navigation-menu-content, the part contract in navigation-menu.conformance."
 	}
 }

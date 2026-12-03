@@ -3,6 +3,7 @@ import type {
 	HoverTriggerStoreProps,
 } from "@sohedra/primitives-core/foundation/hover";
 import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
+import type { PhysicalSide } from "@sohedra/primitives-core/foundation/position";
 
 import type { Props, WebTypes } from "../kernel/index.js";
 
@@ -14,10 +15,22 @@ export interface HoverTriggerOptions extends HoverTriggerStoreProps<WebTypes> {
 	readonly isActiveTrigger: boolean;
 	/** The trigger element. */
 	readonly triggerElement: Element | null;
+	/**
+	 * The side of the trigger the popup sits on, for the safe polygon, when no Positioner places
+	 * it (a navigation menu's inline Viewport). Absent, the Positioner's side.
+	 */
+	readonly safePolygonSide?: ((trigger: Element) => PhysicalSide | undefined) | undefined;
+	/** The element the popup's pointer block lets through: the Positioner's when absent. */
+	readonly floatingElement?: Element | null | undefined;
 }
 
 /** The Popup's hover options, as a plain object the part builds from its props and store. */
-export type HoverPopupOptions = HoverPopupStoreProps;
+export interface HoverPopupOptions extends HoverPopupStoreProps {
+	/** The element the pointer enters and leaves as the popup: the Positioner's when absent. */
+	readonly floatingElement?: Element | null | undefined;
+	/** Where a pointer block applies (a navigation menu's list): the page when absent. */
+	readonly pointerBlockScope?: HTMLElement | null | undefined;
+}
 
 export interface HoverTrigger {
 	/** Spread on the trigger's element. */

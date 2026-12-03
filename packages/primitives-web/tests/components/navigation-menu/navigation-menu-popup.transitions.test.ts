@@ -24,7 +24,7 @@ type Calls = Array<[property: string, value: string, priority?: string]>;
 /** A spy on an element style's `setProperty`. */
 type SetPropertySpy = { mockRestore(): void; mock: { calls: unknown[][] } };
 
-const positionerHeight = (positioner: HTMLElement) =>
+const positionerHeight = (positioner: HTMLElement | SVGElement) =>
 	parseInt(getComputedStyle(positioner).getPropertyValue("--positioner-height"), 10);
 
 describe("NavigationMenu.Popup", () => {
@@ -116,9 +116,9 @@ describe("NavigationMenu.Popup", () => {
 			});
 		});
 
-		// Skipped: its mocks hand out a fixed sequence of values per read, tuned to the original's read
-		// order; the opening measurement runs a microtask later here. Covered by the next tests.
-		// oxlint-disable-next-line vitest/no-disabled-tests -- the opening measurement runs a microtask later than the original's, so its mocked reads land on other calls; open issue
+		// Skipped: its mocks hand out one height per read in the original's order; here the opening's
+		// measurement reads 120 then 220 and fixes both, even once the opening settled first.
+		// oxlint-disable-next-line vitest/no-disabled-tests -- mocked read order differs from the original's; open issue
 		it.skip("does not animate popup sizing when kept nested default content first moves into the portal", async () => {
 			globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
 			let setPopupPropertySpy: SetPropertySpy | undefined;

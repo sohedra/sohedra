@@ -67,4 +67,7 @@
 		</NavigationMenu.Positioner>
 	</NavigationMenu.Portal>
 </NavigationMenu.Root>
-{#if outsideButton}<button data-testid="outside">outside</button>{/if}
+<!-- Fixed in a corner: the open popup covers the place after the menu, and a real click hits what is on top. -->
+{#if outsideButton}<button data-testid="outside" style="position: fixed; right: 0; bottom: 0"
+		>outside</button
+	>{/if}

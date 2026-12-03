@@ -158,12 +158,28 @@ export class NavigationMenuStore<
 	readonly floatingElement: T["element"] | null = $derived.by(
 		() => this.positionerElement ?? this.#viewportElement,
 	);
+	/** Whether press and dismiss interactions act: with a Positioner, or while closed. */
+	readonly interactionsEnabled: boolean = $derived.by(
+		() => this.positionerElement != null || this.value == null,
+	);
 	/** Whether Escape and outside presses close the menu: while a trigger owns the popup. */
 	readonly dismissEnabled: boolean = $derived.by(
-		() =>
-			this.#contextTriggerId != null &&
-			(this.#menuTriggers.get(this.#contextTriggerId)?.interactionsEnabled ?? false),
+		() => this.interactionsEnabled && this.#contextTriggerId != null,
 	);
+	/** Whether the popup's hover keeps it open: while a trigger owns it and it can be hovered. */
+	readonly hoverPopupEnabled: boolean = $derived.by(
+		() => this.#contextTriggerId != null && (this.floatingElement != null || this.value == null),
+	);
+	/** The Positioner is inert while the menu is closed. */
+	readonly positionerInert: boolean = $derived.by(() => !this.open);
+	/** The menu moves focus with its own guards, not the focus manager. */
+	readonly focusManagerDisabled = true;
+	/** The menu never traps focus. */
+	readonly focusManagerModal = false;
+	/** The menu never locks the page scroll. */
+	readonly anchoredScrollLockEnabled = false;
+	/** The Positioner takes pointer input. */
+	readonly positionerIgnoresPointer = false;
 
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(
@@ -273,6 +289,21 @@ export class NavigationMenuStore<
 	/** The menu dismisses only while a trigger owns the popup, on a press that ends outside. */
 	protected override get dismissProps(): DismissInteractionProps {
 		return { enabled: this.dismissEnabled, outsidePressEvent: "intentional" };
+	}
+
+	/** The menu's triggers open on hover, each by its own rules. */
+	triggerHoverEnabled(): boolean {
+		return true;
+	}
+
+	/** The triggers render their own focus guards. */
+	hasTriggerFocusGuards(): boolean {
+		return false;
+	}
+
+	/** The menu sets no initial focus of its own. */
+	resolveInitialFocus<Target>(initialFocus: Target | undefined): Target | true {
+		return initialFocus ?? true;
 	}
 
 	/** Whether the item with `itemValue` is the open one. */

@@ -1,5 +1,5 @@
 // Focus: a popup's focus on the web: the focus manager, the open method, opening on a trigger's focus, the focus guards and the markers the popup wiring finds elements by.
-export { focusGuardProps } from "./focus-guard.js";
+export { FOCUS_GUARD_ATTRIBUTE, focusGuardProps } from "./focus-guard.js";
 export { useFocusManager } from "./focus-manager.svelte.js";
 export {
 	CLICK_TRIGGER_IDENTIFIER,

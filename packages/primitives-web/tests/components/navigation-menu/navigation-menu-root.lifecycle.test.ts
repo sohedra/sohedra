@@ -141,7 +141,7 @@ describe("NavigationMenu.Root", () => {
 			expect(screen.component.unmount).toBeTypeOf("function");
 			expect(page.getByTestId("popup-root").query()).not.toBe(null);
 
-			await view.rerender({ value: null });
+			await screen.rerender({ value: null });
 			await vi.waitFor(() => {
 				expect(page.getByTestId("popup-root").query()).toBe(null);
 			});
@@ -173,7 +173,7 @@ describe("NavigationMenu.Root", () => {
 			await settle();
 			expect(page.getByTestId("popup-root").query()).not.toBe(null);
 
-			await view.rerender({ value: null });
+			await screen.rerender({ value: null });
 			await settle();
 			expect(page.getByTestId("popup-root").query()).not.toBe(null);
 			expect(onOpenChangeComplete).not.toHaveBeenCalledWith(false);
@@ -301,7 +301,7 @@ describe("NavigationMenu.Root", () => {
 			await settle();
 			expect(page.getByTestId("popup-root").query()).not.toBe(null);
 
-			await view.rerender({ value: null });
+			await screen.rerender({ value: null });
 			await vi.waitFor(() => {
 				expect(page.getByTestId("popup-root").query()).toBe(null);
 			});
@@ -325,7 +325,7 @@ describe("NavigationMenu.Root", () => {
 				const animations = mockAnimations(popupRoot);
 				const closingAnimation = animations.start();
 
-				await view.rerender({ value: null });
+				await screen.rerender({ value: null });
 				await settle();
 
 				expect(popupRoot).toHaveAttribute("data-ending-style");
