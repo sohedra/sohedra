@@ -214,8 +214,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 	readonly portalMounted: boolean = $derived.by(() => this.mounted || this.#forceMount);
 	/** Whether the Positioner renders the internal backdrop: a mounted modal select. */
 	readonly internalBackdropMounted: boolean = $derived.by(() => this.mounted && this.modal);
-	/** Whether the page scroll is locked: an open select that is modal or aligned. */
-	override readonly anchoredScrollLockEnabled: boolean = $derived.by(
+	readonly #anchoredScrollLockEnabled: boolean = $derived.by(
 		() => (this.alignItemWithTriggerActive || this.modal) && this.open,
 	);
 	/** Whether typing jumps to an item: highlighting it while open, selecting it while closed. */
@@ -301,6 +300,11 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 				return untrack(() => select().open);
 			},
 		};
+	}
+
+	/** Whether the page scroll is locked: an open select that is modal or aligned. */
+	override get anchoredScrollLockEnabled(): boolean {
+		return this.#anchoredScrollLockEnabled;
 	}
 
 	/** How the popup was opened, kept while it closes: the focus manager and scroll lock read it. */

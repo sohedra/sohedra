@@ -162,8 +162,7 @@ export class NavigationMenuStore<
 	readonly dismissEnabled: boolean = $derived.by(
 		() => this.interactionsEnabled && this.#contextTriggerId != null,
 	);
-	/** Whether the popup's hover keeps it open: while a trigger owns it and it can be hovered. */
-	override readonly hoverPopupEnabled: boolean = $derived.by(
+	readonly #hoverPopupEnabled: boolean = $derived.by(
 		() => this.#contextTriggerId != null && (this.floatingElement != null || this.value == null),
 	);
 
@@ -220,6 +219,11 @@ export class NavigationMenuStore<
 		this.#value = value;
 		this.#proposal = proposal;
 		this.#menuTriggers = triggers;
+	}
+
+	/** Whether the popup's hover keeps it open: while a trigger owns it and it can be hovered. */
+	override get hoverPopupEnabled(): boolean {
+		return this.#hoverPopupEnabled;
 	}
 
 	/** The open item's value, `null` while closed. */

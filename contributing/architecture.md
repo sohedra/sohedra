@@ -120,8 +120,9 @@ behavior table, and a kind's store overrides only the ones that follow its live 
 - Controlled and uncontrolled values go through `Controllable` with a `Bound`. Nobody hand-writes
   `value`, `defaultValue` and `onValueChange` handling.
 - One level of inheritance at most (`PopoverStore extends PopupStore`). Public fields state their
-  type; private state is a `#` field. A field a subclass overrides is a `$derived` or a getter in
-  the base, never a plain field: a plain field is an own property and hides the subclass's.
+  type; private state is a `#` field. An answer a subclass may replace is a getter in the base
+  (`get focusManagerModal() { return false; }`); a subclass whose answer follows live state
+  overrides it with a getter over a private `$derived`. Never a `$derived` of a constant.
 
 ### Contexts
 

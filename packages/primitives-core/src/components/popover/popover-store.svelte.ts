@@ -148,19 +148,11 @@ export class PopoverStore<
 	// initialisers.
 	/** The `modal` prop: whether the popover is modal, or only traps focus. */
 	readonly modal: boolean | "trap-focus" = $derived.by(() => this.#props().modal ?? false);
-	/** Whether the Popup traps focus: modal, with a Close part inside it. */
-	override readonly focusManagerModal: boolean = $derived.by(
+	readonly #focusManagerModal: boolean = $derived.by(
 		() => this.modal !== false && this.closeParts.count > 0,
 	);
-	/** Whether the Popup keeps a hover-opened popover open while hovered. */
-	override readonly hoverPopupEnabled: boolean = $derived.by(
-		() => this.#openOnHover && !this.#disabled,
-	);
-	/**
-	 * Whether the Popup's focus management is off: while unmounted, and for a hover-opened popover,
-	 * which never takes focus.
-	 */
-	override readonly focusManagerDisabled: boolean = $derived.by(
+	readonly #hoverPopupEnabled: boolean = $derived.by(() => this.#openOnHover && !this.#disabled);
+	readonly #focusManagerDisabled: boolean = $derived.by(
 		() => !this.mounted || this.openChangeReason === REASONS.triggerHover,
 	);
 	/**
@@ -174,8 +166,7 @@ export class PopoverStore<
 	readonly internalBackdropMounted: boolean = $derived.by(
 		() => this.mounted && this.hasInternalBackdrop,
 	);
-	/** Whether the page scroll is locked: an open popover with the internal backdrop. */
-	override readonly anchoredScrollLockEnabled: boolean = $derived.by(
+	readonly #anchoredScrollLockEnabled: boolean = $derived.by(
 		() => this.open && this.hasInternalBackdrop,
 	);
 	/** How an outside press dismisses the popover: the behaviour row's answer, live for `modal`. */
@@ -213,6 +204,29 @@ export class PopoverStore<
 			reserved: `${deps.defaultPopupId}-description`,
 			expected,
 		});
+	}
+
+	/** Whether the Popup traps focus: modal, with a Close part inside it. */
+	override get focusManagerModal(): boolean {
+		return this.#focusManagerModal;
+	}
+
+	/** Whether the Popup keeps a hover-opened popover open while hovered. */
+	override get hoverPopupEnabled(): boolean {
+		return this.#hoverPopupEnabled;
+	}
+
+	/**
+	 * Whether the Popup's focus management is off: while unmounted, and for a hover-opened popover,
+	 * which never takes focus.
+	 */
+	override get focusManagerDisabled(): boolean {
+		return this.#focusManagerDisabled;
+	}
+
+	/** Whether the page scroll is locked: an open popover with the internal backdrop. */
+	override get anchoredScrollLockEnabled(): boolean {
+		return this.#anchoredScrollLockEnabled;
 	}
 
 	/** Whether the owning trigger is disabled. */

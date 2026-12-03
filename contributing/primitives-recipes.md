@@ -49,8 +49,9 @@ most containers are this.
   its default initial focus, its Positioner's `inert` and pointer rules while closed, hover's
   answers, a trigger's focus guards, the instant type an accepted change sets (`instantType`), and
   closing with no event when its active trigger goes (`lostTrigger`). A kind's store declares only
-  the answers that follow its live state, as an `override` `$derived`, and adds a row or a row field
-  for a new fixed answer instead of a constant, a method or a check of its own name.
+  the answers that follow its live state, as an `override get` over a private `$derived`, and adds a
+  row or a row field for a new fixed answer instead of a constant, a method or a check of its own
+  name.
 - **Members:** Popover, Select, Tooltip, PreviewCard, Dialog, AlertDialog and Drawer now; Menu,
   Combobox (and Autocomplete) and NavigationMenu as they move in.
 - **Differs, by name:** Tooltip joins no popup tree (`tree: "none"`) and PreviewCard joins one only

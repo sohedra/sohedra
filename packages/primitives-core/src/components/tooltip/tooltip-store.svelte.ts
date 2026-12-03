@@ -133,8 +133,7 @@ export class TooltipStore<
 	readonly positionerInstant: string | undefined = $derived.by(() =>
 		tooltipPositionerInstant(this.trackCursorAxis, this.instant),
 	);
-	/** Whether the Positioner lets pointer input through. */
-	override readonly positionerIgnoresPointer: boolean = $derived.by(() =>
+	readonly #positionerIgnoresPointer: boolean = $derived.by(() =>
 		tooltipPositionerIgnoresPointer(this.open, this.trackCursorAxis, this.#disableHoverablePopup),
 	);
 	/** Whether the safe polygon keeps it open while the pointer travels to the popup. */
@@ -148,8 +147,7 @@ export class TooltipStore<
 	readonly interactionPropsActive: boolean = $derived.by(() =>
 		tooltipInteractionsActive(this.open, this.mounted, this.disabled, this.trackCursorAxis),
 	);
-	/** Whether a hovered tooltip stays open: unless it is disabled. */
-	override readonly hoverPopupEnabled: boolean = $derived.by(() => !this.disabled);
+	readonly #hoverPopupEnabled: boolean = $derived.by(() => !this.disabled);
 
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => TooltipStoreProps<Payload, T>, deps: TooltipStoreDeps<T>) {
@@ -162,6 +160,16 @@ export class TooltipStore<
 			}),
 			{ popup: this, setReference: this.setPositionReference },
 		);
+	}
+
+	/** Whether the Positioner lets pointer input through. */
+	override get positionerIgnoresPointer(): boolean {
+		return this.#positionerIgnoresPointer;
+	}
+
+	/** Whether a hovered tooltip stays open: unless it is disabled. */
+	override get hoverPopupEnabled(): boolean {
+		return this.#hoverPopupEnabled;
 	}
 
 	/** A disabled tooltip isn't dismissed; a press on a trigger closes one with `closeOnClick`. */

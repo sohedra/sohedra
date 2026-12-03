@@ -176,28 +176,6 @@ export abstract class PopupStore<
 		() => this.popupIdClaim.current ?? (this.defaultPopupId || undefined),
 	);
 
-	// The kind's answers its wiring reads, from its row. A kind whose answer follows live state
-	// declares its own `$derived` in its place, so each is a `$derived` here too: a plain field
-	// would be an own property, which hides the kind's.
-	/** Whether the Popup's focus management is off: for a kind that manages none, and unmounted. */
-	readonly focusManagerDisabled: boolean = $derived.by(
-		() => !this.behavior.restoreFocus || !this.mounted,
-	);
-	/** Whether the Popup traps focus: never, unless the kind's live answer says so. */
-	readonly focusManagerModal: boolean = $derived(false);
-	/** Whether the page scroll is locked: never, unless the kind's live answer says so. */
-	readonly anchoredScrollLockEnabled: boolean = $derived(false);
-	/** Whether a hovered popup stays open: for a kind hover opens. */
-	readonly hoverPopupEnabled: boolean = $derived.by(() => this.hover !== null);
-	/** Whether the Positioner lets pointer input through: while closed, if the row says so. */
-	readonly positionerIgnoresPointer: boolean = $derived.by(
-		() => !this.open && this.behavior.positioner?.passesPointerWhileClosed === true,
-	);
-	/** Whether the Positioner is `inert`: while closed, if the row says so. */
-	readonly positionerInert: boolean = $derived.by(
-		() => !this.open && this.behavior.positioner?.inertWhileClosed === true,
-	);
-
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(
 		props: () => PopupStoreProps<Details>,
@@ -318,6 +296,38 @@ export abstract class PopupStore<
 	 */
 	protected get dismissProps(): DismissInteractionProps {
 		return { outsidePressEvent: this.behavior.outsidePress };
+	}
+
+	// The kind's answers its wiring reads, from its row. A kind whose answer follows live state
+	// overrides the getter.
+	/** Whether the Popup's focus management is off: for a kind that manages none, and unmounted. */
+	get focusManagerDisabled(): boolean {
+		return !this.behavior.restoreFocus || !this.mounted;
+	}
+
+	/** Whether the Popup traps focus: never, unless the kind says. */
+	get focusManagerModal(): boolean {
+		return false;
+	}
+
+	/** Whether the page scroll is locked: never, unless the kind says. */
+	get anchoredScrollLockEnabled(): boolean {
+		return false;
+	}
+
+	/** Whether a hovered popup stays open: for a kind hover opens. */
+	get hoverPopupEnabled(): boolean {
+		return this.hover !== null;
+	}
+
+	/** Whether the Positioner lets pointer input through: while closed, if the row says so. */
+	get positionerIgnoresPointer(): boolean {
+		return !this.open && this.behavior.positioner?.passesPointerWhileClosed === true;
+	}
+
+	/** Whether the Positioner is `inert`: while closed, if the row says so. */
+	get positionerInert(): boolean {
+		return !this.open && this.behavior.positioner?.inertWhileClosed === true;
 	}
 
 	/** How long a hover close waits once the pointer leaves the popup: none, unless the kind says. */

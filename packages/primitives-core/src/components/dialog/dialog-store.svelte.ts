@@ -146,8 +146,7 @@ export class DialogStore<
 	);
 	/** Whether no dialog nested in this one is open: only the topmost dialog is dismissed. */
 	readonly isTopmost: boolean = $derived.by(() => this.#nestedOpenDialogs === 0);
-	/** Whether the Popup traps focus and hides the page from assistive technology. */
-	override readonly focusManagerModal: boolean = $derived.by(() => this.modal !== false);
+	readonly #focusManagerModal: boolean = $derived.by(() => this.modal !== false);
 	/** Whether focus moving out of a non-modal dialog closes it. */
 	readonly closeOnFocusOut: boolean = $derived.by(() => !this.disablePointerDismissal);
 	/** Whether the page scroll is locked: an open `modal={true}` dialog. */
@@ -203,6 +202,11 @@ export class DialogStore<
 			reserved: `${deps.defaultPopupId}-description`,
 			expected,
 		});
+	}
+
+	/** Whether the Popup traps focus and hides the page from assistive technology. */
+	override get focusManagerModal(): boolean {
+		return this.#focusManagerModal;
 	}
 
 	/** The popup's role. */
