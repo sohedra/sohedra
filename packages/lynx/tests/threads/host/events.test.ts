@@ -56,11 +56,14 @@ describe("the host's events", () => {
 		// The emitter keeps the page's one listener while one of the page's is left: lynx-core
 		// hears of no removal until the last.
 		offOne();
+		await page.settle();
 		expect(page.hostEvents.keyboardDetection).toEqual([true]);
 		offTwo();
+		await page.settle();
 		expect(page.hostEvents.keyboardDetection).toEqual([true, false]);
 		expect(page.hostEvents.listeners("keyboardstatuschanged")).toBe(0);
 		offTwo();
+		await page.settle();
 		expect(page.hostEvents.keyboardDetection).toEqual([true, false]);
 	});
 
@@ -92,7 +95,8 @@ describe("the host's events", () => {
 		page.emitHostEvent("cartchanged", []);
 		await page.settle();
 		expect(calls).toBe(1);
-		host.removeEventListener("cartchanged", hear);
+		page.asBackground(() => host.removeEventListener("cartchanged", hear));
+		await page.settle();
 		expect(page.hostEvents.listeners("cartchanged")).toBe(0);
 	});
 
@@ -128,6 +132,43 @@ describe("the host's events", () => {
 		page.emitHostEvent("cartchanged", []);
 		await page.settle();
 		expect(heard).toEqual(["once", "always", "always"]);
+	});
+
+	it("lets the emitter's next listener hear an event whose last listener of the page leaves", async () => {
+		const page = startSveltePage(Counter);
+		await page.settle();
+		const heard: string[] = [];
+		page.asBackground(() => {
+			const off = on(host, "cartchanged", () => {
+				heard.push("page");
+				off();
+			});
+			page.lynx.background
+				.getJSModule("GlobalEventEmitter")
+				.addListener("cartchanged", () => heard.push("other"));
+		});
+		page.emitHostEvent("cartchanged", []);
+		page.emitHostEvent("cartchanged", []);
+		await page.settle();
+		expect(heard).toEqual(["page", "other", "other"]);
+		expect(page.hostEvents.listeners("cartchanged")).toBe(1);
+		expect(page.errors).toEqual([]);
+	});
+
+	it("lets the emitter's next listener hear an event while another stops the page's last listener", async () => {
+		const page = startSveltePage(Counter);
+		await page.settle();
+		const heard: string[] = [];
+		page.asBackground(() => {
+			const off = on(host, "cartchanged", () => heard.push("page"));
+			const emitter = page.lynx.background.getJSModule("GlobalEventEmitter");
+			emitter.addListener("cartchanged", () => off());
+			emitter.addListener("cartchanged", () => heard.push("other"));
+		});
+		page.emitHostEvent("cartchanged", []);
+		await page.settle();
+		expect(heard).toEqual(["page", "other"]);
+		expect(page.hostEvents.listeners("cartchanged")).toBe(2);
 	});
 
 	it("stops a listener of an effect when the effect runs again, and listens to the new name", async () => {

@@ -16,13 +16,15 @@ describe("the engine's calls on the main thread", () => {
 		expect(page.errors).toEqual([]);
 	});
 
-	it("find updateGlobalProps, which flushes the tree with the options it is given", async () => {
+	it("find updateGlobalProps once the page's end has removed its listener, and flush nothing", async () => {
 		const page = startSveltePage(Counter);
+		await page.settle();
+		page.destroy();
 		await page.settle();
 		const flushes = page.engine.flushes.length;
 		page.engine.lifecycle.updateGlobalProps({ theme: "dark" });
 		expect(page.errors).toEqual([]);
-		expect(page.engine.flushes.length).toBe(flushes + 1);
+		expect(page.engine.flushes.length).toBe(flushes);
 	});
 
 	it("find getPageData, which has no data of the page to give", async () => {

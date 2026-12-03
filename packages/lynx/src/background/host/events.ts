@@ -3,7 +3,8 @@
 // while anything listens to it, which runs the page's listeners itself:
 //   - a listener that throws is reported, and the others still run: lynx-core's emitter would stop
 //     at it;
-//   - a listener removed while another of its name is left never reaches the emitter;
+//   - a listener removed while another of its name is left never reaches the emitter, and the last
+//     one leaves it on a microtask, after any event the emitter is sending;
 //   - the page's end removes what is left.
 // A page that never listens never asks lynx-core for the emitter. Adding a `keyboardstatuschanged`
 // listener starts Android's keyboard detection; removing one sends a stop that Android ignores.
@@ -117,11 +118,22 @@ export const host: Host = {
 		const at = channel.listeners.indexOf(listener);
 		if (at === -1) return;
 		channel.listeners.splice(at, 1);
-		if (channel.listeners.length > 0) return;
-		channels.delete(type);
-		channel.emitter.removeListener(type, channel.listener);
+		if (channel.listeners.length === 0)
+			background.lynx.queueMicrotask(() => closeChannel(type, channel));
 	},
 };
+
+/**
+ * Removes the emitter's listener of a channel left empty, unless the page listened again meanwhile
+ * or has ended.
+ *
+ * @workaround host-event-deferred-detach kind=lynx-bug delete-when="lynx-core's GlobalEventEmitter emits to a copy of its listeners, so a removal during an emit skips none"
+ */
+function closeChannel(type: string, channel: Channel): void {
+	if (channel.listeners.length > 0 || channels.get(type) !== channel) return;
+	channels.delete(type);
+	channel.emitter.removeListener(type, channel.listener);
+}
 
 /** A page starts: the host's events can be heard. */
 export function openHostEvents(): void {
