@@ -532,4 +532,29 @@ describe("PopupStore", () => {
 			expect(hover.resetAfterClose).toHaveBeenCalled();
 		});
 	});
+
+	describe("its dismissal", () => {
+		it("hears of a close and reopen in one update: a press seen before it is not a new press", () => {
+			const props = createProps();
+			const { popup: store } = createKind(props, {}, { outsidePress: "intentional" });
+			root(() => store.connect());
+			store.setOpen(true, details(REASONS.triggerPress));
+			flushSync();
+			store.dismiss.pressSeen({ button: 0, pointerType: "mouse" });
+
+			// The popup never renders closed, so only the close's announcement reaches the dismissal.
+			store.setOpen(false, details(REASONS.escapeKey));
+			store.setOpen(true, details(REASONS.triggerPress));
+			flushSync();
+			store.dismiss.press({
+				event: {} as never,
+				eventType: "click",
+				inOwnElements: false,
+				pressBacked: true,
+				spared: false,
+			});
+
+			expect(store.open).toBe(true);
+		});
+	});
 });
