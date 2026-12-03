@@ -45,7 +45,7 @@ export function usePressAndHold<E>(
 		pressAndHold.mouseEnter(fixed.wrap(event));
 	};
 	const onmouseleave: MouseEventHandler<HTMLElement> = () => pressAndHold.mouseLeave();
-	// A local fallback for the window's `pointerup`, which an ancestor may stop from reaching it.
+	// A local fallback for the window's `pointerup`, which another window listener may stop first.
 	const onmouseup: MouseEventHandler<HTMLElement> = () => pressAndHold.mouseUp();
 
 	// A hold stops when its button becomes disabled.

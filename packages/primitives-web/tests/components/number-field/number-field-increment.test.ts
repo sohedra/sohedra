@@ -6,6 +6,8 @@ import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
+import { settle } from "../../kit/kit-frames.js";
+import { holdPointer } from "../../kit/kit-pointer.js";
 import { rest, useFakeTime } from "../../kit/kit-time.js";
 import NumberFieldDemo from "./fixtures/number-field-demo.svelte";
 
@@ -54,6 +56,26 @@ describe("NumberField.Increment", () => {
 
 			dispatch(button, "pointerup", { pointerType: "mouse" });
 			dispatch(button, "mouseup");
+
+			await rest(START_AUTO_CHANGE_DELAY);
+			await rest(CHANGE_VALUE_TICK_DELAY);
+			await rest(CHANGE_VALUE_TICK_DELAY);
+
+			expect(input.element()).toHaveValue("1");
+		});
+
+		it("ends a real held press on release when an ancestor stops pointerup from bubbling", async () => {
+			const { screen, input, button } = await setup();
+			screen.container.addEventListener("pointerup", (event) => event.stopPropagation());
+
+			await userEvent.hover(button);
+			const held = await holdPointer();
+			await settle();
+
+			expect(input.element()).toHaveValue("1");
+
+			await held.release();
+			await settle();
 
 			await rest(START_AUTO_CHANGE_DELAY);
 			await rest(CHANGE_VALUE_TICK_DELAY);
