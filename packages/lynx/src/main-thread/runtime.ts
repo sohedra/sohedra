@@ -561,10 +561,10 @@ export function startMainThread(): MainThreadRuntime {
 	}
 
 	/** New global props, which the background holds: the tree is only flushed, as ReactLynx does. */
-	function onUpdateGlobalProps(event: EngineMessage): void {
+	function onUpdateGlobalProps(): void {
 		try {
-			const [, given] = argsOf(event);
-			if (state.element) mainThread.__FlushElementTree(state.element, isRecord(given) ? given : {});
+			// The engine sends no flush options (core/renderer/template_assembler.cc).
+			if (state.element) mainThread.__FlushElementTree(state.element, {});
 		} catch (error) {
 			report(error);
 		}

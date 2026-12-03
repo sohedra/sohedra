@@ -132,7 +132,11 @@ export const host: Host = {
 function closeChannel(type: string, channel: Channel): void {
 	if (channel.listeners.length > 0 || channels.get(type) !== channel) return;
 	channels.delete(type);
-	channel.emitter.removeListener(type, channel.listener);
+	try {
+		channel.emitter.removeListener(type, channel.listener);
+	} catch (error) {
+		reportError(error);
+	}
 }
 
 /** A page starts: the host's events can be heard. */

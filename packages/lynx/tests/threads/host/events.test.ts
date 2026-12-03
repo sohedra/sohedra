@@ -171,6 +171,23 @@ describe("the host's events", () => {
 		expect(page.hostEvents.listeners("cartchanged")).toBe(2);
 	});
 
+	it("reports a removal the emitter refuses, and onError hears it", async () => {
+		const heard: unknown[] = [];
+		const page = startSveltePage(Counter, { onError: (error) => void heard.push(error) });
+		await page.settle();
+		const failure = new Error("switchKeyBoardDetect failed");
+		page.asBackground(() => {
+			const off = on(host, "keyboardstatuschanged", () => {});
+			page.lynx.background.getJSModule("GlobalEventEmitter").removeListener = () => {
+				throw failure;
+			};
+			off();
+		});
+		await page.settle();
+		expect(page.errors).toEqual([failure]);
+		expect(heard).toEqual([failure]);
+	});
+
 	it("stops a listener of an effect when the effect runs again, and listens to the new name", async () => {
 		const log: unknown[][] = [];
 		const page = startSveltePage(HostListener, {
