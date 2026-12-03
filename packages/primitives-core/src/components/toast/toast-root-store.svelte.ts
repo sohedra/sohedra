@@ -59,7 +59,7 @@ export class ToastRootStore<T extends PlatformTypes = PlatformTypes> {
 	/** The id of the Toast.Description that shows something, which describes the toast. */
 	readonly descriptionId: ClaimedValue<string> = new ClaimedValue<string>();
 
-	// 3. Public state
+	// 3. State
 	// Bookkeeping nothing renders: the toast id the root last started a lifecycle for, and the
 	// platform's measurement of the toast's natural height (registered by the root).
 	#lastToastId: string | undefined;

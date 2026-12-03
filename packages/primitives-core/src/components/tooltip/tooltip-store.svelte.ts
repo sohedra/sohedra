@@ -96,7 +96,7 @@ export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	// The virtual element a cursor-tracking tooltip is positioned against: opaque here.
 	#positionReference: object | null = $state.raw(null);
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor, after these
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor, after these
 	// initialisers.
 	/** The `disabled` prop. */
 	readonly disabled: boolean = $derived.by(() => this.#props().disabled ?? false);

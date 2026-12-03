@@ -38,7 +38,7 @@ export class TabsPanelStore<T extends PlatformTypes = PlatformTypes> {
 	/** The panel's place among the root's panels. */
 	readonly entry: CollectionItem<T>;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the panel's tab is active. */
 	readonly open: boolean = $derived.by(() => this.#props().value === this.#root.value);
 	/** Whether the panel stays rendered while hidden. */

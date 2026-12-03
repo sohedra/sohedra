@@ -77,7 +77,7 @@ export class ScrollAreaStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #scrollYTimeout: Timeout;
 	readonly #scrollEndTimeout: Timeout;
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor.
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	#hovering = $state(false);
 	#scrollingX = $state(false);
 	#scrollingY = $state(false);

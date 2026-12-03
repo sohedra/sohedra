@@ -56,7 +56,7 @@ export class ToastStore<T extends PlatformTypes = PlatformTypes> {
 	// 2. Owned objects
 	readonly #timers: ToastTimerStore;
 
-	// 3. Public state
+	// 3. State
 	#toasts: StoredToast<object, T>[] = $state.raw([]);
 	#hovering = $state(false);
 	#focused = $state(false);

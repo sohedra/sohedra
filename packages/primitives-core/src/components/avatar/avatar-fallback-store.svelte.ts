@@ -25,7 +25,7 @@ export class AvatarFallbackStore {
 	// 2. Owned objects
 	readonly #timeout: Timeout;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor, after these
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor, after these
 	// initialisers.
 	/** Whether the delay has passed. Once passed, it stays passed. */
 	#delayPassed: boolean = $state(false);

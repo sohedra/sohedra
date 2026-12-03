@@ -52,7 +52,7 @@ export class AccordionItemStore<T extends PlatformTypes = PlatformTypes> {
 	/** The item's place among the accordion's items, which gives its index. */
 	readonly entry: CollectionItem<T>;
 
-	// 3. Public state
+	// 3. State
 	/**
 	 * The trigger's id as registered: `undefined` falls back to the generated id, `null` means the
 	 * trigger unmounted.

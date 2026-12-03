@@ -38,7 +38,7 @@ export class ToolbarStore<T extends PlatformTypes = PlatformTypes> {
 	/** The roving tab stop between the items, which register with its collection. */
 	readonly roving: RovingFocus<T, ToolbarRootItemMetadata>;
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor.
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	/** Whether the toolbar's items ignore user interaction. */
 	readonly disabled: boolean = $derived.by(() => this.#props().disabled ?? false);
 	/** The axis the arrow keys move along. */

@@ -35,7 +35,7 @@ export class SelectMouseUpStore {
 	#allowUnselected = false;
 	#dragY = 0;
 
-	// 3. Public state
+	// 3. State
 	constructor(props: () => SelectMouseUpStoreProps, deps: SelectMouseUpStoreDeps) {
 		this.#props = props;
 		this.#timeout = new Timeout(deps.scheduler);

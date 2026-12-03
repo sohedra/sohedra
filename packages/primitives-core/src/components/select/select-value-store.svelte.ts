@@ -121,7 +121,7 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 	#cancelEmpty: (() => void) | null = null;
 	#userChanges = $state(0);
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the value is a list of item values. */
 	readonly multiple: boolean = $derived.by(() => this.#props().multiple ?? false);
 	/** Whether an item value matches the selected value. */

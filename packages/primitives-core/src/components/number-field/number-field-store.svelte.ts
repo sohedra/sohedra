@@ -139,7 +139,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	/** Text entry in the input and autofill of the hidden input. */
 	readonly textEntry: NumberFieldTextEntryStore<T>;
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor.
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	#scrubbing = $state(false);
 	#input = $state.raw<T["element"] | null>(null);
 	// The input's text: text that replaces the formatted value (`null` shows the value), whether

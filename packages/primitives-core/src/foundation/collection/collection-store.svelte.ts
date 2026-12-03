@@ -66,7 +66,7 @@ export class CollectionStore<
 	// answer.
 	#last: Snapshot<T, Metadata> | null = null;
 
-	// 3. Public state
+	// 3. State
 	readonly #snapshot: Snapshot<T, Metadata> = $derived.by(() => {
 		void this.#version;
 		const next = this.#takeSnapshot();

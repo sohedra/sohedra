@@ -93,7 +93,7 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 	// Whether Drawer.SwipeArea is drawing the popup while it opens: bookkeeping read on open.
 	#swipeAreaActive = false;
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor.
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	readonly swipeDirection: SwipeDirection = $derived.by(
 		() => this.#props().swipeDirection ?? "down",
 	);

@@ -80,7 +80,7 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 	/** The panels, for their index. */
 	readonly panels: CollectionStore<T>;
 
-	// 3. Public state
+	// 3. State
 	/** The list whose tabs the root reads. */
 	#tabSource: TabsTabSource<T> | null = $state.raw(null);
 	/** The value and direction of the last committed selection. */

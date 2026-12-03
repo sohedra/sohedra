@@ -67,7 +67,7 @@ export class NumberFieldStepperStore<T extends PlatformTypes = PlatformTypes> {
 	/** The press-and-hold gesture; the platform reports its pointer and mouse input to it. */
 	readonly pressAndHold: PressAndHold<StepperInput<T>>;
 
-	// 3. Public state
+	// 3. State
 	// Nothing renders it: the number the next step starts from (typed text just applied), else the
 	// value.
 	#stepFrom: number | null = null;

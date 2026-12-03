@@ -55,7 +55,7 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	// update, never while deriving.
 	readonly #lastAnchor = new CommittedValue<T["element"] | null>({ initial: null });
 
-	// 3. Public state
+	// 3. State
 	/** The active trigger's id: the controlled `triggerId`, else the store's own. */
 	readonly id: string | null = $derived.by(() => this.#props().triggerId ?? this.#id);
 

@@ -73,7 +73,7 @@ export class TooltipDelayGroupStore {
 		this.hasProvider = deps.hasProvider ?? true;
 	}
 
-	// 3. Public state
+	// 3. State
 	/** The id of the member keeping the group active, if any. */
 	get activeId(): string | null {
 		return this.#currentId;

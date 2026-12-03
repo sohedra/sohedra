@@ -55,7 +55,7 @@ export class TabsIndicatorStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #list: TabsListStore<T>;
 
-	// 3. Public state
+	// 3. State
 	/** The last measurement of the active tab; `null` while no tab is active or measured. */
 	#measurement: TabsIndicatorMeasurement | null = $state.raw(null);
 

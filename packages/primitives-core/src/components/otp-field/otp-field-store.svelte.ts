@@ -137,7 +137,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	/** The wait after a slot lost focus without saying where focus went (see `slotFocusOut`). */
 	readonly #leaveTimeout: Timeout;
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor.
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	#focused = $state(false);
 	#focusedIndex = $state(0);
 	#userChanges = $state(0);

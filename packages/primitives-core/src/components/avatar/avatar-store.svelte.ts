@@ -13,7 +13,7 @@ export class AvatarStore {
 	/** The image the avatar shows, claimed by Avatar.Image while it is mounted. */
 	readonly image: ClaimedValue<AvatarImageView> = new ClaimedValue<AvatarImageView>();
 
-	// 3. Public state
+	// 3. State
 	/** The status the image reports; `'idle'` while there is no image. */
 	readonly imageLoadingStatus: ImageLoadingStatus = $derived(
 		this.image.current?.imageLoadingStatus ?? "idle",

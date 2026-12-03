@@ -69,7 +69,7 @@ export class ToggleGroupStore<
 	/** The roving tab stop between the toggles, or `null` inside a toolbar, which owns it. */
 	readonly roving: RovingFocus<T> | null;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the group ignores user interaction: its own prop, or its toolbar's. */
 	readonly disabled: boolean = $derived.by(
 		() => (this.#toolbar?.disabled ?? false) || (this.#props().disabled ?? false),

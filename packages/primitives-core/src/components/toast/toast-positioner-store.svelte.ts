@@ -32,7 +32,7 @@ export class ToastPositionerStore<
 	/** The measured position the Positioner and the Arrow derive their state from. */
 	readonly positioner: PositionerStore<T>;
 
-	// 3. Public state
+	// 3. State
 	#positionerElement: T["element"] | null = $state.raw(null);
 
 	/** Always open: the positioning follows the anchor for the toast's whole life. */

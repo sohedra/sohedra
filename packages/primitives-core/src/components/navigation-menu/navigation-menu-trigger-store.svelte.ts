@@ -61,7 +61,7 @@ export class NavigationMenuTriggerStore<T extends PlatformTypes = PlatformTypes>
 	#stickIfOpen = $state(true);
 	#pointerType: PointerType = $state("");
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the menu is open on this trigger's item. */
 	readonly isActiveItem: boolean = $derived.by(() =>
 		this.#root.isActiveItem(this.#props().itemValue),

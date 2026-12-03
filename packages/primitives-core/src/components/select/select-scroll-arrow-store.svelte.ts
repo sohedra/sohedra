@@ -31,7 +31,7 @@ export class SelectScrollArrowStore<T extends PlatformTypes = PlatformTypes> {
 	/** Whether the arrow is mounted and where its transition is. */
 	readonly presence: Presence;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the arrow shows: the list can scroll its way, and the popup wasn't opened by touch. */
 	readonly visible: boolean = $derived.by(
 		() =>

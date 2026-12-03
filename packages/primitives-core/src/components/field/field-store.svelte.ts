@@ -107,7 +107,7 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 		initialValue: null,
 	});
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor.
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	readonly #dirtyProp = $derived.by(() => this.#props().dirty);
 	readonly #touchedProp = $derived.by(() => this.#props().touched);
 	/** The attached control while it is enabled: the one that takes part in validation. */

@@ -140,7 +140,7 @@ export class PopupStore<
 	#changing = false;
 	#pendingUnmount = false;
 
-	// 3. Public state. `$derived.by` because the owned objects are built in the constructor, after
+	// 3. State. `$derived.by` because the owned objects are built in the constructor, after
 	// these initialisers.
 	/** Whether the popup is mounted: while open, and while its exit runs. */
 	readonly mounted: boolean = $derived.by(() => this.presence.mounted);

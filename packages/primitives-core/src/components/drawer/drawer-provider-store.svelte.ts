@@ -25,7 +25,7 @@ export class DrawerProviderStore {
 		(a, b) => a.swipeProgress === b.swipeProgress && a.frontmostHeight === b.frontmostHeight,
 	);
 
-	// 3. Public state. The drawers that report themselves open: bookkeeping, read only to update
+	// 3. State. The drawers that report themselves open: bookkeeping, read only to update
 	// `active`.
 	readonly #openDrawers = new Set<object>();
 	#active = $state(false);

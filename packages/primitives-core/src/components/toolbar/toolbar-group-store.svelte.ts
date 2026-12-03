@@ -20,7 +20,7 @@ export class ToolbarGroupStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #props: () => ToolbarGroupStoreProps;
 	readonly #root: ToolbarStore<T>;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the group's items ignore user interaction: its toolbar's or its own. */
 	readonly disabled: boolean = $derived.by(
 		() => this.#root.disabled || (this.#props().disabled ?? false),

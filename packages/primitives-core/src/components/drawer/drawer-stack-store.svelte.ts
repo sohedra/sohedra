@@ -23,7 +23,7 @@ export class DrawerStackStore {
 	/** A nested drawer's swipe progress, written every frame of its swipe. */
 	readonly nestedSwipeProgress = new FrameChannel(0);
 
-	// 3. Public state
+	// 3. State
 	#popupHeight = $state(0);
 	#frontmostHeight = $state(0);
 	#hasNestedDrawer = $state(false);

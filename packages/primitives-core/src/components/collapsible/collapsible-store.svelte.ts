@@ -48,7 +48,7 @@ export class CollapsibleStore<T extends PlatformTypes = PlatformTypes> {
 	/** Mounted while open and while the panel animates out; `'idle'` once settled open. */
 	readonly presence: Presence;
 
-	// 3. Public state
+	// 3. State
 	/**
 	 * The panel's id as registered: `undefined` falls back to the generated id, `null` means the
 	 * panel unmounted.

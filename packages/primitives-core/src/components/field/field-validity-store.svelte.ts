@@ -27,7 +27,7 @@ export class FieldValidityStore<T extends PlatformTypes = PlatformTypes> {
 	/** Where the transition of the invalid state is. */
 	readonly presence: Presence;
 
-	// 3. Public state. `$derived.by` because `#field` is assigned in the constructor.
+	// 3. State. `$derived.by` because `#field` is assigned in the constructor.
 	readonly #combined: FieldValidityData = $derived.by(() =>
 		getCombinedFieldValidityData(this.#field.validityData, this.#field.invalid),
 	);

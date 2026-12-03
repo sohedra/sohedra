@@ -98,7 +98,7 @@ popup kind owns: the kind declares `readonly popup` and assigns it in its constr
 kind passes hooks for its steps of the pipeline and a plain function for each answer that follows
 its live state; `PopupStore` caches each answer that takes no arguments.
 
-- **Five numbered sections, in order:** `// 1. Inputs`, `// 2. Owned objects`, `// 3. Public state`,
+- **Five numbered sections, in order:** `// 1. Inputs`, `// 2. Owned objects`, `// 3. State`,
   `// 4. Intents`, `// 5. Lifetime`. `pnpm lint` checks them.
 - **Built one way:** `new XStore(props, deps)`. `props` is one function returning everything that
   can change, called inside deriveds and intents, never copied. `deps` is one object with what is

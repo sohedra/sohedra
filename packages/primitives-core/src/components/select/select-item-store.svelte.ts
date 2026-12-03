@@ -40,7 +40,7 @@ export class SelectItemStore<T extends PlatformTypes = PlatformTypes> {
 	#pointerType = "mouse";
 	#pressBeganHere = false;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** The item's index in the select's collection. */
 	readonly index: number = $derived.by(() => this.entry.index);
 	/** Whether the item ignores user interaction: its own prop, or its select's. */

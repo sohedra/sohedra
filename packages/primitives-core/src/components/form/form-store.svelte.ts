@@ -44,7 +44,7 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 	#submitted = false;
 	#element: T["element"] | null = $state.raw(null);
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor.
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	// A re-provided `errors` object (a re-spread) isn't a new value, so it doesn't bring back
 	// errors `clearErrors` removed.
 	readonly #errorsProp = $derived.by(() => this.#props().errors);

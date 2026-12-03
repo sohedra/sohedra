@@ -104,7 +104,7 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 	/** Cancels the validation a blur schedules for after the blur handlers ran. */
 	#cancelRecommit: (() => void) | undefined;
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor.
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	readonly #defaultValue = $derived.by(() => this.#props().defaultValue);
 
 	/** Whether the control ignores user interaction: its field's or its own prop. */

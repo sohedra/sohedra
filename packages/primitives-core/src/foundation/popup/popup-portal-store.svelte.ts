@@ -23,7 +23,7 @@ export class PopupPortalStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #props: () => PopupPortalStoreProps;
 	readonly #popup: PopupPortalStoreDeps<T>["popup"];
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor, after these
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor, after these
 	// initialisers.
 	/** The Portal part's state: it has no fields. */
 	readonly state: PopupPortalState = {};

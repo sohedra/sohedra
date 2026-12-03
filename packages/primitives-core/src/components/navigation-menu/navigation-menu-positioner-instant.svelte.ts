@@ -21,7 +21,7 @@ export class PositionerInstant {
 		this.#resize = new Timeout(scheduler);
 	}
 
-	// 3. Public state
+	// 3. State
 	/** Whether the Positioner skips its transitions now. */
 	get instant(): boolean {
 		return this.#instant;

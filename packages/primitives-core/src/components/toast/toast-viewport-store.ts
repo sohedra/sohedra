@@ -47,7 +47,7 @@ export class ToastViewportStore<T extends PlatformTypes = PlatformTypes> {
 	// 2. Owned objects
 	readonly #windowFocusTimeout: Timeout;
 
-	// 3. Public state. Nothing renders it: a guard just moved focus (the focus that follows isn't
+	// 3. State. Nothing renders it: a guard just moved focus (the focus that follows isn't
 	// the user's), the pointer left (the stack collapses once nothing holds it), a touch is down.
 	#handlingFocusGuard = false;
 	#readyForPointerLeave = false;

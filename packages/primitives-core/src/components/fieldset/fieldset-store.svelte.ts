@@ -32,7 +32,7 @@ export class FieldsetStore implements FieldsetView {
 	 */
 	readonly legendClaim: ClaimedValue<string>;
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor.
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	/** `false`: a real fieldset. */
 	readonly isNull = false;
 	/** Whether the fieldset is disabled: its own prop or an enclosing fieldset's. */

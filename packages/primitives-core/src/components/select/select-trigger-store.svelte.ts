@@ -29,7 +29,7 @@ export class SelectTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	/** The trigger's own `id` in its labelable: a Field's label names it. */
 	readonly controlId: LabelableControlId;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the trigger ignores user interaction: its own prop, or its select's. */
 	readonly disabled: boolean = $derived.by(() => this.#select.disabled || this.#props().disabled);
 	/** The trigger's id: the `id` prop, else the select's. */

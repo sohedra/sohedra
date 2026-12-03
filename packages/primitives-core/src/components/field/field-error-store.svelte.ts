@@ -34,7 +34,7 @@ export class FieldErrorStore<T extends PlatformTypes = PlatformTypes> {
 	// `connect()`.
 	#lastRendered: FieldErrorMessage = $state.raw(null);
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	readonly #formError = $derived.by(() => getFormError(this.#field.form.errors, this.#field.name));
 	readonly #hasFormError = $derived.by(() => isFormError(this.#formError));
 	readonly #specificMatch = $derived.by(() => {

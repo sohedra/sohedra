@@ -42,7 +42,7 @@ export class AvatarImageStore {
 	/** Mounted once the image loaded; animates out when it no longer is. */
 	readonly presence: Presence;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor, after these
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor, after these
 	// initialisers.
 	#status: ImageLoadingStatus = $state("idle");
 	/** Whether the rendered element has reported its status once (`keepMounted`). */

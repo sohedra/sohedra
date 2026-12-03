@@ -74,7 +74,7 @@ export class CheckboxGroupStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	readonly #controlId: LabelableControlId;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** The values of the checkboxes ticked after a form reset. */
 	readonly defaultValue: readonly string[] = $derived.by(() => this.#props().defaultValue ?? EMPTY);
 	/** Whether the group ignores user interaction: its own prop, its field's or its fieldset's. */

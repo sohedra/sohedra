@@ -89,7 +89,7 @@ export class PreviewCardStore<Payload = unknown, T extends PlatformTypes = Platf
 	// the platform positions; nothing renders from it.
 	#inlinePoint: InlineRectCoords<T["element"]> | undefined = undefined;
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor, after these
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor, after these
 	// initialisers.
 	/** Why the card skips its transitions (`data-instant`). */
 	readonly instant: PreviewCardInstantType = $derived.by(() =>

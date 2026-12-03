@@ -88,7 +88,7 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 	/** The radio's place in its group's roving tab stop; `null` outside a group. */
 	readonly entry: CollectionItem<T> | null;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the radio ignores user interaction: its own prop or its surroundings'. */
 	readonly disabled: boolean = $derived.by(
 		() =>

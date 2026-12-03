@@ -35,7 +35,7 @@ export class ToolbarItemStore<T extends PlatformTypes = PlatformTypes> {
 	/** The item's place in the toolbar's roving tab stop. */
 	readonly entry: CollectionItem<T, ToolbarRootItemMetadata>;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the item ignores user interaction: its toolbar's, its group's or its own. */
 	readonly disabled: boolean = $derived.by(
 		() =>

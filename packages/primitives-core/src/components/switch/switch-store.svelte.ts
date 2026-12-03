@@ -73,7 +73,7 @@ export class SwitchStore<T extends PlatformTypes = PlatformTypes> {
 	/** The switch's `aria-labelledby`. */
 	readonly labels: ControlLabels;
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor, after these
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor, after these
 	// initialisers (deriveds are lazy; TS rejects a plain `$derived(this.#props()…)` with TS2729).
 	/** Whether the switch is initially on. */
 	readonly defaultChecked: boolean = $derived.by(() => Boolean(this.#props().defaultChecked));

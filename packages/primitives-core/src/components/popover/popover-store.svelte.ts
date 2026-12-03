@@ -106,7 +106,7 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	#openOnHover = $state(false);
 	#closeDelay = $state(0);
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor, after these
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor, after these
 	// initialisers.
 	/** The `modal` prop: whether the popover is modal, or only traps focus. */
 	readonly modal: boolean | "trap-focus" = $derived.by(() => this.#props().modal ?? false);

@@ -32,7 +32,7 @@ export class IndicatorStore {
 	/** Whether the indicator is mounted and where its transition is. */
 	readonly presence: Presence;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the indicator shows. */
 	readonly shown: boolean = $derived.by(() => this.#props().shown);
 	/** Whether the indicator's element is in the document, unless `keepMounted` keeps it there. */

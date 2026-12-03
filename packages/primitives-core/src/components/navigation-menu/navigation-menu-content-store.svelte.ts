@@ -39,7 +39,7 @@ export class NavigationMenuContentStore<T extends PlatformTypes = PlatformTypes>
 	// `placement` reads the current answer too.
 	#reachedViewport = $state(false);
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the popup is mounted on this content's item. */
 	readonly open: boolean = $derived.by(
 		() => this.#root.popup.mounted && this.#root.value === this.#props().itemValue,

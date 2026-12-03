@@ -43,7 +43,7 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 	#childIdsVersion = $state(0);
 	#status: ParentStatus = $state("mixed");
 
-	// 3. Public state. `$derived.by` because `#group` is assigned in the constructor.
+	// 3. State. `$derived.by` because `#group` is assigned in the constructor.
 	readonly #allValues = $derived.by(() => this.#group.allValues ?? EMPTY);
 	/** Whether every child is checked. */
 	readonly checked: boolean = $derived.by(

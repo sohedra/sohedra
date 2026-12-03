@@ -46,7 +46,7 @@ export class MeterStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	readonly labelId: ClaimedValue<string>;
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor, after these
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor, after these
 	// initialisers.
 	/** The state every part renders: a meter has none. */
 	readonly state: MeterRootState = {};

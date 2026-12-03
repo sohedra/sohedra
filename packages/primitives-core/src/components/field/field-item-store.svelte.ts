@@ -20,7 +20,7 @@ export class FieldItemStore<T extends PlatformTypes = PlatformTypes> implements 
 	readonly #props: () => FieldItemStoreProps;
 	readonly #field: FieldRootView<T>;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the item is disabled: its field's or its own prop. */
 	readonly disabled: boolean = $derived.by(
 		() => this.#field.disabled || (this.#props().disabled ?? false),

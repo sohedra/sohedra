@@ -100,7 +100,7 @@ export class RadioGroupStore<T extends PlatformTypes = PlatformTypes, Value = un
 	#rootElement: T["element"] | null = null;
 	#releaseFocus: (() => void) | null = null;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the group ignores user interaction: its own prop, its field's or its fieldset's. */
 	readonly disabled: boolean = $derived.by(
 		() => this.#field.disabled || this.#fieldset.disabled || (this.#props().disabled ?? false),

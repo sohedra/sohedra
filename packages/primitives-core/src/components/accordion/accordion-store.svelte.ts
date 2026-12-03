@@ -70,7 +70,7 @@ export class AccordionStore<T extends PlatformTypes = PlatformTypes, Value = unk
 	/** The items, in document order. */
 	readonly collection: CollectionStore<T>;
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor.
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	/** The platform's frames, which the items' collapsibles take. */
 	readonly scheduler: Scheduler;
 	/** Whether the accordion ignores user interaction. */

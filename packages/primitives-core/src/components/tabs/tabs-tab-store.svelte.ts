@@ -46,7 +46,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 	/** The tab's place in its list's roving tab stop. */
 	readonly entry: CollectionItem<T, TabsTabMetadata>;
 
-	// 3. Public state
+	// 3. State
 	// Bookkeeping nothing renders: a key went down on the tab (a highlight change that follows is
 	// the roving tab stop's own), and a pointer press in progress, by the main button or not.
 	#navigating = false;

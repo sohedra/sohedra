@@ -84,7 +84,7 @@ export class CollapsiblePanelStore<T extends PlatformTypes = PlatformTypes> {
 	/** The size phase the last update settled on. */
 	readonly #committed: CommittedValue<PanelSizePhase>;
 
-	// 3. Public state
+	// 3. State
 	/** Every size measured, merged. */
 	#kept: PanelDimensions = $state.raw(AUTO_DIMENSIONS);
 	/** Set by an open that has no motion: the panel shows `'idle'` while the root still starts. */

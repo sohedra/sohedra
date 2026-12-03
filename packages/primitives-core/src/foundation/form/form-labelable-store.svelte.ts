@@ -41,7 +41,7 @@ export class LabelableStore implements LabelableView {
 	#controlId: string | null | undefined = $state();
 	#messageIds: readonly string[] = $state.raw([]);
 
-	// 3. Public state
+	// 3. State
 	/** `false`: a real labelable. */
 	readonly isNull = false;
 

@@ -105,7 +105,7 @@ export class SliderDragStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #root: SliderDragView<T>;
 
-	// 3. Public state
+	// 3. State
 	#dragging = $state(false);
 
 	// Nothing renders these: the pressed thumb (a thumb's press sets it before the control's), the

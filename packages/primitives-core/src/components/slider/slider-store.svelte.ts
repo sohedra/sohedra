@@ -135,7 +135,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	/** The slider as its field sees it. */
 	readonly link: FieldControlLink<T>;
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor.
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	#active = $state(-1);
 	#lastUsed = $state(-1);
 	#control: T["element"] | null = $state.raw(null);

@@ -66,7 +66,7 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	#overNestedTrigger = false;
 	#pointerType: PointerType | undefined = undefined;
 
-	// 3. Public state. `$derived.by` because `#props` is set in the constructor.
+	// 3. State. `$derived.by` because `#props` is set in the constructor.
 	/** The Trigger part's state. */
 	readonly state: TooltipTriggerState = $derived.by(() => {
 		const { tooltip, id } = this.#props();

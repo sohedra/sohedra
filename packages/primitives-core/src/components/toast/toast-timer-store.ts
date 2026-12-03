@@ -31,7 +31,7 @@ export class ToastTimerStore {
 	// 2. Owned objects
 	readonly #timers = new Map<string, TimerEntry>();
 
-	// 3. Public state. Nothing renders it.
+	// 3. State. Nothing renders it.
 	#paused = false;
 
 	constructor(deps: ToastTimerStoreDeps) {

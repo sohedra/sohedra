@@ -112,7 +112,7 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 	#backdropElement: T["element"] | null = $state.raw(null);
 	#internalBackdropElement: T["element"] | null = $state.raw(null);
 
-	// 3. Public state. `$derived.by` because `#props` and `#variant` are assigned in the
+	// 3. State. `$derived.by` because `#props` and `#variant` are assigned in the
 	// constructor, after these initialisers.
 	/** `true` and `'trap-focus'` trap focus; only `true` also locks scroll and blocks the page. */
 	readonly modal: boolean | "trap-focus" = $derived.by(() =>

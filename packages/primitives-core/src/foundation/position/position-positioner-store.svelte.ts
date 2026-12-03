@@ -60,7 +60,7 @@ export class PositionerStore<T extends PlatformTypes = PlatformTypes> {
 	#position: MeasuredPosition = $state.raw() as MeasuredPosition;
 	#arrowElement: T["element"] | null = $state.raw(null);
 
-	// 3. Public state
+	// 3. State
 	// Compared by value: a part's state is derived again when one of these changes, not on every
 	// new position.
 	/** The side the popup is placed on, logical (`inline-start`) where asked so. */

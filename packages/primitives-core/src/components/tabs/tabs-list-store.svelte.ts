@@ -45,7 +45,7 @@ export class TabsListStore<T extends PlatformTypes = PlatformTypes> {
 	/** The roving tab stop between the tabs. */
 	readonly roving: RovingFocus<T, TabsTabMetadata>;
 
-	// 3. Public state
+	// 3. State
 	/** The list's element, which the indicator measures against. */
 	#element: T["element"] | null = $state.raw(null);
 	/** Bumped when the list or a tab resizes, for parts that measure them (the indicator). */

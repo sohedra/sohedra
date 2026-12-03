@@ -75,7 +75,7 @@ export class ToggleStore<T extends PlatformTypes = PlatformTypes> {
 	/** The toggle's place in its roving tab stop; `null` outside a group in one. */
 	readonly entry: CollectionItem<T> | null;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the toggle ignores user interaction: its own prop, or its group's. */
 	readonly disabled: boolean = $derived.by(
 		() => (this.#props().disabled ?? false) || (this.#group?.disabled ?? false),

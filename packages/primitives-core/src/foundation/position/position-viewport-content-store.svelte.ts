@@ -47,7 +47,7 @@ export class ViewportContentStore<T extends PlatformTypes = PlatformTypes> {
 	#previousOffset: TriggerOffset | null = $state.raw(null);
 	#previousShown = $state(false);
 
-	// 3. Public state
+	// 3. State
 	// Derived, so the key changes in the same update as the trigger or payload, before anything
 	// renders with it. A re-run with older values (an effect teardown) changes nothing.
 	// `$derived.by` because `#popup` is set in the constructor, after these initialisers.

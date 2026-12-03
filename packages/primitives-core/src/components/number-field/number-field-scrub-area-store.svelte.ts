@@ -31,7 +31,7 @@ export class NumberFieldScrubAreaStore<T extends PlatformTypes = PlatformTypes> 
 	readonly #props: () => NumberFieldScrubAreaStoreProps;
 	readonly #root: NumberFieldStore<T>;
 
-	// 3. Public state
+	// 3. State
 	#scrubbing = $state(false);
 	#touchInput = $state(false);
 	#pointerLockDenied = $state(false);

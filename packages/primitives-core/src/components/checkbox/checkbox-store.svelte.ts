@@ -103,7 +103,7 @@ export class CheckboxStore<T extends PlatformTypes = PlatformTypes> {
 	/** The checkbox's `aria-labelledby`. */
 	readonly labels: ControlLabels;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** The group, while it has a parent checkbox (`allValues`). */
 	readonly #parentGroup = $derived.by(() =>
 		this.#group?.allValues === undefined ? null : this.#group,

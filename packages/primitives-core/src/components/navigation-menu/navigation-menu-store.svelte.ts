@@ -122,7 +122,7 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 	#prevTrigger: T["element"] | null = null;
 	#committing = false;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** How long the pointer rests on a trigger before its content opens. */
 	readonly delay: number = $derived.by(() => this.#props().delay ?? NAVIGATION_MENU_OPEN_DELAY);
 	/** The axis the items are laid out along. */

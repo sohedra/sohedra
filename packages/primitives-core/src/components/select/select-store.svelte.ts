@@ -134,7 +134,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	// Bookkeeping nothing renders: whether a typeahead session is in progress.
 	#typing = false;
 
-	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
+	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the select ignores user interaction: its own prop or its field's. */
 	readonly disabled: boolean = $derived.by(
 		() => this.field.disabled || (this.#props().disabled ?? false),

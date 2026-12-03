@@ -56,7 +56,7 @@ export class ProgressStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	readonly labelId: ClaimedValue<string>;
 
-	// 3. Public state. `$derived.by` because `#props` is assigned in the constructor, after these
+	// 3. State. `$derived.by` because `#props` is assigned in the constructor, after these
 	// initialisers.
 	/** The lowest value of the range. */
 	readonly min: number = $derived.by(() => this.#props().min ?? 0);
