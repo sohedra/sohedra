@@ -64,12 +64,12 @@
 	PreviewCardRootContext.set(card as PreviewCardStore<unknown, WebTypes>);
 
 	// 3. Shared behaviours
-	usePopupRoot(card);
+	usePopupRoot(card.popup);
 
 	// 4. Own wiring
 	/** Closes the preview card. */
 	export function close(): void {
-		card.setOpen(false, createChangeEventDetails(REASONS.imperativeAction, fallbackEvent()));
+		card.popup.setOpen(false, createChangeEventDetails(REASONS.imperativeAction, fallbackEvent()));
 	}
 
 	/**
@@ -77,8 +77,8 @@
 	 * `preventUnmountOnClose()` in `onOpenChange` first.
 	 */
 	export function unmount(): void {
-		card.unmount();
+		card.popup.unmount();
 	}
 </script>
 
-{@render children?.({ payload: card.payload })}
+{@render children?.({ payload: card.popup.payload })}

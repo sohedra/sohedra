@@ -57,7 +57,7 @@
 				return card.interactionPropsActive;
 			},
 		}),
-		{ part: "PreviewCard.Trigger", view: (store) => store },
+		{ part: "PreviewCard.Trigger", view: (store) => store.popup },
 	);
 	const card = $derived(trigger.popup);
 

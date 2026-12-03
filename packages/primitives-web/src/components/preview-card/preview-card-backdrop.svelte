@@ -19,7 +19,7 @@
 	bind:ref
 	state={card.backdropState}
 	attrs={popupTransitionStateMapping}
-	mounted={card.mounted}
+	mounted={card.popup.mounted}
 	passPointer={true}
 	user={rest}
 />

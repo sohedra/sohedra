@@ -1,9 +1,13 @@
-import type { HoverInteraction } from "../../foundation/hover/index.js";
-import type { PlatformEvent, PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
+import type {
+	Platform,
+	PlatformEvent,
+	PlatformTypes,
+	REASONS,
+} from "../../foundation/kernel/index.js";
 import {
 	type OpenChangeSource,
 	POPUP_BEHAVIOR,
-	type PopupHooks,
+	type PopupRequest,
 	PopupStore,
 	type PopupStoreDeps,
 	type PopupStoreKind,
@@ -74,34 +78,14 @@ const PREVIEW_CARD_KIND: PopupStoreKind = {
 };
 
 /** A preview card's state, shared by its parts through the web's `PreviewCardRootContext`. */
-export class PreviewCardStore<
-	Payload = unknown,
-	T extends PlatformTypes = PlatformTypes,
-> extends PopupStore<Payload, T, Details<T>, Source<T>> {
+export class PreviewCardStore<Payload = unknown, T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => PreviewCardStoreProps<Payload, T>;
 	readonly #enclosingTree: PopupTree<T> | null;
 
-	/**
-	 * What PreviewCard adds to the open pipeline: a hover opening anchors to the point it carries,
-	 * and the card forgets that point when it unmounts.
-	 */
-	protected readonly hooks: PopupHooks<Details<T>, Source<T>> = {
-		opened: (request) => {
-			const point = request.source.inlinePoint;
-			const trigger = request.details.trigger;
-			if (anchorsHoverPoint(request.details.reason, point, trigger, this.#inlinePoint?.element)) {
-				this.#inlinePoint = point;
-			}
-		},
-		unmounted: () => {
-			this.#inlinePoint = undefined;
-		},
-	};
-
 	// 2. Owned objects
-	/** The card's hover state, always built: PreviewCard's behaviour row has `hover`. */
-	declare readonly hover: HoverInteraction<T>;
+	/** The card's popup: its open state and pipeline, triggers, hover and dismissal. */
+	readonly popup: PopupStore<Payload, T, Details<T>, Source<T>, PreviewCardTriggerData<Payload>>;
 
 	// Forwarded from the trigger that owns the card.
 	#closeDelay = $state(PREVIEW_CARD_CLOSE_DELAY);
@@ -113,26 +97,66 @@ export class PreviewCardStore<
 	// initialisers.
 	/** Why the card skips its transitions (`data-instant`). */
 	readonly instant: PreviewCardInstantType = $derived.by(() =>
-		previewCardInstantType(this.instantType),
+		previewCardInstantType(this.popup.instantType),
 	);
 	/**
 	 * Whether the Root's interactions reach the triggers and the popup: while open or mounted, and
 	 * always with a handle (detached triggers then get stable props).
 	 */
 	readonly interactionPropsActive: boolean = $derived.by(() =>
-		previewCardInteractionsActive(this.open, this.mounted, this.#props().handle != null),
+		previewCardInteractionsActive(
+			this.popup.open,
+			this.popup.mounted,
+			this.#props().handle != null,
+		),
 	);
 	/** The Backdrop part's state. */
 	readonly backdropState: PreviewCardBackdropState = $derived.by(() => ({
-		open: this.open,
-		transitionStatus: this.transitionStatus,
+		open: this.popup.open,
+		transitionStatus: this.popup.transitionStatus,
 	}));
 
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => PreviewCardStoreProps<Payload, T>, deps: PreviewCardStoreDeps<T>) {
-		super(props, { ...deps, kind: PREVIEW_CARD_KIND });
 		this.#props = props;
 		this.#enclosingTree = deps.enclosingTree ?? null;
+		// A hover opening anchors to the point it carries; the card forgets it when it unmounts.
+		this.popup = new PopupStore(props, {
+			...deps,
+			kind: PREVIEW_CARD_KIND,
+			hooks: {
+				opened: (request) => this.#anchorHoverPoint(request),
+				unmounted: () => {
+					this.#inlinePoint = undefined;
+				},
+			},
+			answers: { closeDelay: () => this.#closeDelay },
+			applyTriggerData: (data) => {
+				this.#closeDelay = data.closeDelay;
+			},
+			handleStore: this,
+		});
+	}
+
+	// A handle holds the kind's store, and reads these of its popup.
+	/** Whether the card is open. */
+	get open(): boolean {
+		return this.popup.open;
+	}
+
+	/** The card's registered triggers. */
+	get triggers(): PreviewCardStore<Payload, T>["popup"]["triggers"] {
+		return this.popup.triggers;
+	}
+
+	/** The platform the card runs on. */
+	get platform(): Platform<T> {
+		return this.popup.platform;
+	}
+
+	/** For a handle: an imperative open change. */
+	get openImperatively(): PreviewCardStore<Payload, T>["popup"]["openImperatively"] {
+		return this.popup.openImperatively;
 	}
 
 	/** The popup tree the card is rendered in (see the `enclosingTree` dep). */
@@ -145,11 +169,6 @@ export class PreviewCardStore<
 		return this.#props().handle;
 	}
 
-	/** The owning trigger's hover close delay, for the popup. */
-	override get closeDelay(): number {
-		return this.#closeDelay;
-	}
-
 	/** Where on a wrapped trigger the card anchors: the hovered point and line, if any. */
 	get inlinePoint(): InlineRectCoords<T["element"]> | undefined {
 		return this.#inlinePoint;
@@ -157,13 +176,13 @@ export class PreviewCardStore<
 
 	/** The state of the Trigger part with `triggerId`. */
 	triggerState(triggerId: string): PreviewCardTriggerState {
-		return { open: this.activeTrigger.isOpenedBy(triggerId) };
+		return { open: this.popup.activeTrigger.isOpenedBy(triggerId) };
 	}
 
 	/** The Positioner part's state, from its measured `positioner`. */
 	positionerState(positioner: PositionerStore<T>): PreviewCardPositionerState {
 		return {
-			open: this.open,
+			open: this.popup.open,
 			side: positioner.side,
 			align: positioner.align,
 			anchorHidden: positioner.anchorHidden,
@@ -174,11 +193,11 @@ export class PreviewCardStore<
 	/** The Popup part's state, from its Positioner's measured `positioner`. */
 	popupState(positioner: PositionerStore<T>): PreviewCardPopupState {
 		return {
-			open: this.open,
+			open: this.popup.open,
 			side: positioner.side,
 			align: positioner.align,
 			instant: this.instant,
-			transitionStatus: this.transitionStatus,
+			transitionStatus: this.popup.transitionStatus,
 		};
 	}
 
@@ -200,7 +219,7 @@ export class PreviewCardStore<
 		triggerId: string | undefined,
 		point: InlineRectCoords<T["element"]> | undefined,
 	): void => {
-		if (!this.activeTrigger.isOpenedBy(triggerId)) {
+		if (!this.popup.activeTrigger.isOpenedBy(triggerId)) {
 			this.#inlinePoint = point;
 		}
 	};
@@ -210,9 +229,17 @@ export class PreviewCardStore<
 		this.#inlinePoint = undefined;
 	};
 
-	/** Applies the owning trigger's forwarded data. */
-	override applyTriggerData(data: PreviewCardTriggerData<Payload>): void {
-		super.applyTriggerData(data);
-		this.#closeDelay = data.closeDelay;
+	/** An accepted opening by hover anchors to the point it carries. */
+	#anchorHoverPoint({ details, source }: PopupRequest<Details<T>, Source<T>>): void {
+		const point = source.inlinePoint;
+		if (anchorsHoverPoint(details.reason, point, details.trigger, this.#inlinePoint?.element)) {
+			this.#inlinePoint = point;
+		}
+	}
+
+	// 5. Lifetime. Called once by PreviewCard.Root.
+	/** Starts the store's effects. Call once, while the Root initialises. */
+	connect(): void {
+		this.popup.connect();
 	}
 }

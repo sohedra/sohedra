@@ -18,7 +18,7 @@
 <AnchoredViewport
 	bind:ref
 	part="PreviewCard.Viewport"
-	popup={card}
+	popup={card.popup}
 	state={(viewport) => card.viewportState(viewport)}
 	side={positioner.side}
 	attrs={viewportStateMapping}

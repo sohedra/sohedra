@@ -58,19 +58,19 @@ describe("PreviewCardStore", () => {
 		it("anchors a hover opening to the point measured for its trigger", () => {
 			const { store } = setup();
 			const trigger = element("a");
-			store.registerTrigger("a", trigger, data());
+			store.popup.registerTrigger("a", trigger, data());
 			const point = { x: 5, y: 25, lineIndex: 1, element: trigger };
-			store.setOpen(true, hover(trigger), { eventType: "mouseenter", inlinePoint: point });
+			store.popup.setOpen(true, hover(trigger), { eventType: "mouseenter", inlinePoint: point });
 			expect(store.inlinePoint).toBe(point);
 		});
 
 		it("keeps a point the trigger already recorded, and ignores moves over the opening trigger", () => {
 			const { store } = setup();
 			const trigger = element("a");
-			store.registerTrigger("a", trigger, data());
+			store.popup.registerTrigger("a", trigger, data());
 			const tracked = { x: 1, y: 1, lineIndex: 0, element: trigger };
 			store.trackInlinePoint("a", tracked);
-			store.setOpen(true, hover(trigger), {
+			store.popup.setOpen(true, hover(trigger), {
 				inlinePoint: { x: 9, y: 9, lineIndex: 1, element: trigger },
 			});
 			flushSync();
@@ -84,15 +84,15 @@ describe("PreviewCardStore", () => {
 		it("forgets the point once the card unmounts", () => {
 			const { store } = setup();
 			const trigger = element("a");
-			store.registerTrigger("a", trigger, data());
+			store.popup.registerTrigger("a", trigger, data());
 			const point = { x: 5, y: 25, lineIndex: 1, element: trigger };
-			store.setOpen(true, hover(trigger), { inlinePoint: point });
+			store.popup.setOpen(true, hover(trigger), { inlinePoint: point });
 			flushSync();
-			store.setOpen(false, hover());
+			store.popup.setOpen(false, hover());
 			flushSync();
 			expect(store.inlinePoint).toBe(point);
 			// The platform reports the end of the exit.
-			store.unmount();
+			store.popup.unmount();
 			flushSync();
 			expect(store.inlinePoint).toBe(undefined);
 		});
@@ -102,29 +102,29 @@ describe("PreviewCardStore", () => {
 		it("drops the payload of an opening without a trigger", () => {
 			const { store } = setup();
 			const trigger = element("a");
-			store.registerTrigger("a", trigger, data("A"));
-			store.registerTrigger("b", element("b"), data("B"));
-			store.setOpen(true, hover(trigger));
+			store.popup.registerTrigger("a", trigger, data("A"));
+			store.popup.registerTrigger("b", element("b"), data("B"));
+			store.popup.setOpen(true, hover(trigger));
 			flushSync();
 			// The owning trigger forwards its data while it owns the mounted card.
-			store.forwardTriggerData("a", trigger, data("A"));
-			expect(store.payload).toBe("A");
-			store.setOpen(false, hover());
-			store.setOpen(true, hover());
-			expect(store.payload).toBe(undefined);
+			store.popup.forwardTriggerData("a", trigger, data("A"));
+			expect(store.popup.payload).toBe("A");
+			store.popup.setOpen(false, hover());
+			store.popup.setOpen(true, hover());
+			expect(store.popup.payload).toBe(undefined);
 		});
 
 		it("skips transitions for a focus open and a dismiss close, and takes the trigger's close delay", () => {
 			const { store } = setup();
-			expect(store.closeDelay).toBe(PREVIEW_CARD_CLOSE_DELAY);
+			expect(store.popup.closeDelay).toBe(PREVIEW_CARD_CLOSE_DELAY);
 			const trigger = element("a");
-			store.registerTrigger("a", trigger, data());
-			store.setOpen(true, changeDetails(REASONS.triggerFocus, "focusin", trigger));
+			store.popup.registerTrigger("a", trigger, data());
+			store.popup.setOpen(true, changeDetails(REASONS.triggerFocus, "focusin", trigger));
 			flushSync();
 			expect(store.instant).toBe("focus");
-			store.forwardTriggerData("a", trigger, { payload: undefined, closeDelay: 40 });
-			expect(store.closeDelay).toBe(40);
-			store.setOpen(false, changeDetails(REASONS.escapeKey, "keydown"));
+			store.popup.forwardTriggerData("a", trigger, { payload: undefined, closeDelay: 40 });
+			expect(store.popup.closeDelay).toBe(40);
+			store.popup.setOpen(false, changeDetails(REASONS.escapeKey, "keydown"));
 			expect(store.instant).toBe("dismiss");
 		});
 	});
@@ -133,7 +133,7 @@ describe("PreviewCardStore", () => {
 		it("lets the Root's interaction props through only while open or mounted", () => {
 			const { store } = setup();
 			expect(store.interactionPropsActive).toBe(false);
-			store.setOpen(true, hover());
+			store.popup.setOpen(true, hover());
 			expect(store.interactionPropsActive).toBe(true);
 		});
 
@@ -148,8 +148,8 @@ describe("PreviewCardStore", () => {
 			const onOpenChange = vi.fn();
 			const { store, scheduler } = setup({ onOpenChange });
 			const trigger = element("a");
-			const unregister = store.registerTrigger("a", trigger, data());
-			store.setOpen(true, hover(trigger));
+			const unregister = store.popup.registerTrigger("a", trigger, data());
+			store.popup.setOpen(true, hover(trigger));
 			flushSync();
 			unregister();
 			flushSync();
@@ -166,14 +166,14 @@ describe("PreviewCardStore", () => {
 		it("gives the Trigger, Positioner, Popup, Backdrop and Viewport the open state", () => {
 			const { store } = setup();
 			const trigger = element("a");
-			store.registerTrigger("a", trigger, data());
-			expect(store.positionerInert).toBe(true);
-			expect(store.positionerIgnoresPointer).toBe(true);
-			store.setOpen(true, hover(trigger));
+			store.popup.registerTrigger("a", trigger, data());
+			expect(store.popup.positionerInert).toBe(true);
+			expect(store.popup.positionerIgnoresPointer).toBe(true);
+			store.popup.setOpen(true, hover(trigger));
 			flushSync();
 			const measured = new PositionerStore(() => ({ keepMounted: false }), {
 				initial: initialPosition({ side: "bottom", align: "center", rtl: false }),
-				popup: store,
+				popup: store.popup,
 			});
 			expect(store.triggerState("a")).toEqual({ open: true });
 			expect(store.triggerState("b")).toEqual({ open: false });
@@ -189,9 +189,12 @@ describe("PreviewCardStore", () => {
 				side: "bottom",
 				align: "center",
 				instant: undefined,
-				transitionStatus: store.transitionStatus,
+				transitionStatus: store.popup.transitionStatus,
 			});
-			expect(store.backdropState).toEqual({ open: true, transitionStatus: store.transitionStatus });
+			expect(store.backdropState).toEqual({
+				open: true,
+				transitionStatus: store.popup.transitionStatus,
+			});
 			expect(
 				store.viewportState({
 					activationDirection: "right",
@@ -203,15 +206,15 @@ describe("PreviewCardStore", () => {
 				transitioning: true,
 				instant: undefined,
 			});
-			expect(store.positionerInert).toBe(false);
-			expect(store.positionerIgnoresPointer).toBe(false);
+			expect(store.popup.positionerInert).toBe(false);
+			expect(store.popup.positionerIgnoresPointer).toBe(false);
 		});
 
 		it("opens on hover from any trigger, takes no focus and renders no focus guards", () => {
 			const { store } = setup();
-			expect(store.triggerHoverEnabled(false, false)).toBe(true);
-			expect(store.hasTriggerFocusGuards(undefined)).toBe(false);
-			expect(store.resolveInitialFocus(undefined)).toBe(true);
+			expect(store.popup.triggerHoverEnabled(false, false)).toBe(true);
+			expect(store.popup.hasTriggerFocusGuards(undefined)).toBe(false);
+			expect(store.popup.resolveInitialFocus(undefined)).toBe(true);
 			expect(store.enclosingTree).toBe(null);
 		});
 	});
@@ -220,7 +223,7 @@ describe("PreviewCardStore", () => {
 		it("exposes an inert store that never opens while no Root is attached", () => {
 			const handle = createPreviewCardHandle();
 			const detached = handle[HANDLE_STORE];
-			expect(detached.setOpen(true, hover())).toBe(false);
+			expect(detached.popup.setOpen(true, hover())).toBe(false);
 			expect(handle.isOpen).toBe(false);
 		});
 	});

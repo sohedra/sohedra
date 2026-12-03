@@ -17,7 +17,7 @@
 	const positioner = PreviewCardPositionerContext.get("PreviewCard.Popup");
 
 	// 3. Shared behaviours
-	const popup = usePopupElement(card, () => ({ id: undefined }));
+	const popup = usePopupElement(card.popup, () => ({ id: undefined }));
 </script>
 
 <Part

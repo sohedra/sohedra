@@ -32,7 +32,7 @@
 
 <AnchoredPositioner
 	bind:ref
-	popup={card}
+	popup={card.popup}
 	nodeId={sohedraId(uid)}
 	context={PreviewCardPositionerContext}
 	state={(positioner) => card.positionerState(positioner)}

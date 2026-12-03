@@ -27,7 +27,7 @@
 
 	// 2. Store and context
 	const card = PreviewCardRootContext.get("PreviewCard.Portal");
-	const portal = new PopupPortalStore<WebTypes>(() => ({ keepMounted }), { popup: card });
+	const portal = new PopupPortalStore<WebTypes>(() => ({ keepMounted }), { popup: card.popup });
 	PreviewCardPortalContext.set(portal);
 
 	// 3. Shared behaviours
