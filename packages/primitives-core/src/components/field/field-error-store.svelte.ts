@@ -1,5 +1,9 @@
 import type { FieldRootView, ValidityFlag } from "../../foundation/form/index.js";
-import { type Platform, type PlatformTypes, watch } from "../../foundation/kernel/index.js";
+import {
+	CommittedValue,
+	type Platform,
+	type PlatformTypes,
+} from "../../foundation/kernel/index.js";
 import { Presence } from "../../foundation/presence/index.js";
 import { getFormError, isFormError, showsFieldError } from "./field-rules.js";
 import type { FieldErrorMessage, FieldErrorState } from "./field-types.js";
@@ -30,9 +34,8 @@ export class FieldErrorStore<T extends PlatformTypes = PlatformTypes> {
 	// 2. Owned objects
 	/** Whether the error is mounted, and where its enter or exit transition is. */
 	readonly presence: Presence;
-	// The message of the last update that rendered the error; written only by the commit in
-	// `connect()`.
-	#lastRendered: FieldErrorMessage = $state.raw(null);
+	/** The message the error last showed, which it keeps while it animates out. */
+	readonly #shown = new CommittedValue<FieldErrorMessage>({ initial: null });
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	readonly #formError = $derived.by(() => getFormError(this.#field.form.errors, this.#field.name));
@@ -66,7 +69,7 @@ export class FieldErrorStore<T extends PlatformTypes = PlatformTypes> {
 	});
 
 	/** The message to show: the current one while rendered, the last rendered one after. */
-	readonly message: FieldErrorMessage = $derived(this.rendered ? this.#error : this.#lastRendered);
+	readonly message: FieldErrorMessage = $derived(this.rendered ? this.#error : this.#shown.current);
 
 	/** Field.Error's state. */
 	readonly state: FieldErrorState = $derived.by(() => ({
@@ -84,14 +87,10 @@ export class FieldErrorStore<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	// 5. Lifetime
-	/** The presence, and the commit of the rendered message. Called once by Field.Error. */
+	/** The presence, and the commit of the shown message. Called once by Field.Error. */
 	connect(): void {
 		this.presence.connect();
 		// The message shown while rendered is kept for the exit animation.
-		watch.pre([() => this.rendered, () => this.#error], ([rendered, error]) => {
-			if (rendered) {
-				this.#lastRendered = error;
-			}
-		});
+		this.#shown.follow(() => this.message);
 	}
 }

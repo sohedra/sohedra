@@ -136,7 +136,11 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	readonly link: FieldControlLink<T>;
 
 	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
-	#active = $state(-1);
+	#active: number = $derived.by(() => {
+		// Read so that no thumb is active again whenever `disabled` changes; `setActive` writes it.
+		void this.disabled;
+		return -1;
+	});
 	#lastUsed = $state(-1);
 	#control: T["element"] | null = $state.raw(null);
 	#indicatorPosition: readonly (number | undefined)[] = $state.raw([undefined, undefined]);
@@ -366,7 +370,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	// 4. Intents
 	/** The thumb at `index` became active (focused or pressed), or none did (`-1`). */
 	setActive = (index: number): void => {
-		this.#active = index;
+		this.#active = this.disabled ? -1 : index;
 		if (index !== -1) {
 			this.#lastUsed = index;
 		}
@@ -529,15 +533,6 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 			(invalid) => {
 				if (invalid) {
 					warn("Slider `max` must be greater than `min`.");
-				}
-			},
-		);
-		// A disabled slider has no active thumb.
-		watch(
-			() => this.disabled && this.#active !== -1,
-			(deactivate) => {
-				if (deactivate) {
-					this.setActive(-1);
 				}
 			},
 		);

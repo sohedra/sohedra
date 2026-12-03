@@ -4,6 +4,7 @@ import { type CollectionEntry, CollectionStore } from "../../foundation/collecti
 import {
 	type Bound,
 	callUser,
+	CommittedValue,
 	Controllable,
 	createChangeEventDetails,
 	type OrderService,
@@ -63,6 +64,12 @@ export interface TabsTabSource<T extends PlatformTypes> {
 
 const NO_TABS: readonly never[] = Object.freeze([]);
 
+/** The value and direction of a committed selection. */
+interface CommittedSelection {
+	readonly previousValue: TabsTabValue;
+	readonly direction: TabsTabActivationDirection;
+}
+
 /**
  * A tabs widget's state: the selected value (with the automatic fallback of an uncontrolled root
  * when its tab is disabled or missing), the direction the selection moved in, and the links
@@ -79,15 +86,12 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #value: Controllable<TabsTabValue>;
 	/** The panels, for their index. */
 	readonly panels: CollectionStore<T>;
+	/** The value and direction of the last committed selection. */
+	readonly #committed: CommittedValue<CommittedSelection>;
 
 	// 3. State
 	/** The list whose tabs the root reads. */
 	#tabSource: TabsTabSource<T> | null = $state.raw(null);
-	/** The value and direction of the last committed selection. */
-	#committed: { previousValue: TabsTabValue; direction: TabsTabActivationDirection } = $state.raw({
-		previousValue: undefined,
-		direction: "none",
-	});
 	/** The mounted panels' ids by value. */
 	#panelIds: ReadonlyMap<TabsTabValue, string> = $state.raw(new Map());
 	// Bookkeeping nothing renders: the automatic selection's history.
@@ -118,7 +122,7 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 	 * see it in the same update; committed once the update has run.
 	 */
 	readonly tabActivationDirection: TabsTabActivationDirection = $derived.by(() => {
-		const { previousValue, direction } = this.#committed;
+		const { previousValue, direction } = this.#committed.current;
 		const value = this.value;
 		return previousValue === value ? direction : this.#direction(previousValue, value);
 	});
@@ -148,7 +152,9 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 			name: "Tabs",
 			state: "value",
 		});
-		this.#committed = { previousValue: untrack(() => this.#value.current), direction: "none" };
+		this.#committed = new CommittedValue<CommittedSelection>({
+			initial: { previousValue: untrack(() => this.#value.current), direction: "none" },
+		});
 		this.panels = new CollectionStore<T>({ order: deps.order });
 	}
 
@@ -231,7 +237,7 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 	// direction resets, and `onValueChange` hears of it with details it can't cancel.
 	#commitAutomatic(value: TabsTabValue, reason: TabsRootChangeEventReason): void {
 		this.#value.assign(value);
-		this.#committed = { previousValue: value, direction: "none" };
+		this.#committed.commit({ previousValue: value, direction: "none" });
 		this.#notify(value, reason);
 		this.#notifyInitial = false;
 	}
@@ -305,24 +311,19 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 		);
 		// The direction is committed after each update. A tab added and selected in one update may
 		// not be registered yet: the previous value stays until it is.
-		watch(
-			[() => this.value, () => this.tabActivationDirection, () => this.tabs],
-			([value, direction]) => {
-				const { previousValue } = this.#committed;
-				const incomplete =
-					previousValue !== value &&
-					previousValue != null &&
-					value != null &&
-					this.tabElement(value) == null;
-				const nextPreviousValue = incomplete ? previousValue : value;
-				if (
-					previousValue !== nextPreviousValue ||
-					untrack(() => this.#committed.direction) !== direction
-				) {
-					this.#committed = { previousValue: nextPreviousValue, direction };
-				}
-			},
-			{ lazy: true },
-		);
+		this.#committed.follow(() => {
+			const committed = this.#committed.current;
+			const value = this.value;
+			const direction = this.tabActivationDirection;
+			const incomplete =
+				committed.previousValue !== value &&
+				committed.previousValue != null &&
+				value != null &&
+				this.tabElement(value) == null;
+			const previousValue = incomplete ? committed.previousValue : value;
+			const unchanged =
+				previousValue === committed.previousValue && direction === committed.direction;
+			return unchanged ? committed : { previousValue, direction };
+		});
 	}
 }
