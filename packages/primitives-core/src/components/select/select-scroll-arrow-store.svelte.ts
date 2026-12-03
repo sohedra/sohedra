@@ -37,7 +37,7 @@ export class SelectScrollArrowStore<T extends PlatformTypes = PlatformTypes> {
 		() =>
 			(this.direction === "up"
 				? this.#select.scrollUpArrowVisible
-				: this.#select.scrollDownArrowVisible) && this.#select.renderedOpenMethod !== "touch",
+				: this.#select.scrollDownArrowVisible) && this.#select.popup.openMethod !== "touch",
 	);
 	/** The scroll arrow parts' state. */
 	readonly state: SelectScrollArrowState = $derived.by(() => ({

@@ -39,7 +39,7 @@ export class SelectTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		const select = this.#select;
 		return {
 			...select.field.state,
-			open: select.open,
+			open: select.popup.open,
 			disabled: this.disabled,
 			value: select.selection.current,
 			readOnly: select.readOnly,

@@ -14,7 +14,6 @@ import {
 	type Bound,
 	callUser,
 	ClaimedValue,
-	CommittedValue,
 	createChangeEventDetails,
 	type KeyInput,
 	type PlatformEvent,
@@ -25,10 +24,8 @@ import {
 } from "../../foundation/kernel/index.js";
 import { ListNavigation, type ListPopupView } from "../../foundation/list/index.js";
 import {
-	type InteractionType,
 	type OpenChangeSource,
 	POPUP_BEHAVIOR,
-	type PopupHooks,
 	PopupStore,
 	type PopupStoreDeps,
 	type PopupStoreKind,
@@ -96,12 +93,7 @@ const SELECT_KIND: PopupStoreKind = { name: "Select", behavior: POPUP_BEHAVIOR.s
  * the elements its parts measure each other with, the scroll arrows and item-aligned placement,
  * and its field.
  */
-export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupStore<
-	unknown,
-	T,
-	Details<T>,
-	OpenChangeSource
-> {
+export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => SelectStoreProps<T>;
 	/** The field the select is in. */
@@ -109,33 +101,9 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 	/** The labelable the select is in: a Field's label and description ids. */
 	readonly labelable: LabelableView;
 
-	/**
-	 * What Select adds to the open pipeline: closing a closed select only reports the request, and
-	 * a close by focus out or an outside press blurs the field.
-	 */
-	protected readonly hooks: PopupHooks<Details<T>, OpenChangeSource, this> = {
-		close: ({ details }) => {
-			// A press released outside after an outside press closed it: reported, nothing committed.
-			if (!this.open) {
-				details.preventUnmountOnClose = () => {};
-				callUser(this.#props().onOpenChange, false, details);
-				return false;
-			}
-		},
-		closed: ({ details }) => {
-			if (details.reason === REASONS.focusOut || details.reason === REASONS.outsidePress) {
-				this.triggerBlurred();
-			}
-		},
-		unmounted: () => {
-			this.#activeIndex = null;
-			this.#scrollUpVisible = false;
-			this.#scrollDownVisible = false;
-			this.#alignFallback = false;
-		},
-	};
-
 	// 2. Owned objects
+	/** The select's popup: its open state and pipeline, triggers and dismissal. */
+	readonly popup: PopupStore<unknown, T, Details<T>, OpenChangeSource>;
 	/** The items of the popup, in document order, with their values. */
 	readonly collection: CollectionStore<T, SelectItemMetadata<T>>;
 	/** The value and the selection. */
@@ -153,8 +121,6 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 	readonly #typeahead: Typeahead;
 	readonly #typeaheadList: TypeaheadList;
 	readonly #focusTimeout: Timeout;
-	// How the popup was last opened, kept while it closes.
-	readonly #lastOpenMethod = new CommittedValue<InteractionType | null>({ initial: null });
 
 	#activeIndex: number | null = $state(null);
 	#forceMount = $state(false);
@@ -187,46 +153,44 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 	readonly formName: string | undefined = $derived.by(() => this.field.name ?? this.#props().name);
 	/** The select's id. */
 	readonly id: string = $derived.by(() => this.rootId.value);
-	/** How the popup was opened, kept while it closes. */
-	readonly renderedOpenMethod: InteractionType | null = $derived.by(
-		() => super.openMethod ?? this.#lastOpenMethod.current,
-	);
 	/**
 	 * Whether the selected item is lined up over the trigger: asked by the Positioner, not opened
 	 * by touch, and not fallen back to normal positioning in this opening.
 	 */
 	readonly alignItemWithTriggerActive: boolean = $derived.by(
 		() =>
-			this.mounted &&
+			this.popup.mounted &&
 			(this.alignItemWithTriggerClaim.current ?? false) &&
 			!this.#alignFallback &&
-			this.renderedOpenMethod !== "touch",
+			this.popup.openMethod !== "touch",
 	);
 	/** The side the popup is placed on, while it is mounted and positioned. */
 	readonly popupSide: Side | null = $derived.by(() =>
-		this.mounted && this.positionerElement ? (this.positionerClaim.current?.side ?? null) : null,
+		this.popup.mounted && this.popup.positionerElement
+			? (this.popup.positionerClaim.current?.side ?? null)
+			: null,
 	);
 	/** The trigger's `aria-labelledby`: a Field's label, else Select.Label. */
 	readonly labelledBy: string | undefined = $derived.by(
 		() => this.labelable.labelId ?? this.labelId.current,
 	);
 	/** Whether the Portal renders: mounted, or force-mounted so closed typeahead finds the items. */
-	readonly portalMounted: boolean = $derived.by(() => this.mounted || this.#forceMount);
+	readonly portalMounted: boolean = $derived.by(() => this.popup.mounted || this.#forceMount);
 	/** Whether the Positioner renders the internal backdrop: a mounted modal select. */
-	readonly internalBackdropMounted: boolean = $derived.by(() => this.mounted && this.modal);
+	readonly internalBackdropMounted: boolean = $derived.by(() => this.popup.mounted && this.modal);
 	readonly #anchoredScrollLockEnabled: boolean = $derived.by(
-		() => (this.alignItemWithTriggerActive || this.modal) && this.open,
+		() => (this.alignItemWithTriggerActive || this.modal) && this.popup.open,
 	);
 	/** Whether typing jumps to an item: highlighting it while open, selecting it while closed. */
 	readonly typeaheadEnabled: boolean = $derived.by(
-		() => !this.disabled && (this.open || (!this.readOnly && !this.selection.multiple)),
+		() => !this.disabled && (this.popup.open || (!this.readOnly && !this.selection.multiple)),
 	);
 	/** Whether scroll arrows are rendered (the list then hides its own scrollbar). */
 	readonly hasScrollArrows: boolean = $derived(this.#scrollArrows > 0);
 	/** The Backdrop part's state. */
 	readonly backdropState: SelectBackdropState = $derived.by(() => ({
-		open: this.open,
-		transitionStatus: this.transitionStatus,
+		open: this.popup.open,
+		transitionStatus: this.popup.transitionStatus,
 	}));
 	/** The Value part's state. */
 	readonly valueState: SelectValueState = $derived.by(() => ({
@@ -234,24 +198,53 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 		placeholder: !this.selection.hasSelectedValue,
 	}));
 	/** The Icon part's state. */
-	readonly iconState: SelectIconState = $derived.by(() => ({ open: this.open }));
+	readonly iconState: SelectIconState = $derived.by(() => ({ open: this.popup.open }));
 
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => SelectStoreProps<T>, deps: SelectStoreDeps<T>) {
-		super(props, { ...deps, kind: SELECT_KIND });
 		const scheduler = deps.platform.scheduler;
 		this.#props = props;
+		this.popup = new PopupStore(props, {
+			...deps,
+			kind: SELECT_KIND,
+			hooks: {
+				close: ({ details }) => this.#closeClosed(details),
+				// A close by focus out or an outside press blurs the field.
+				closed: ({ details }) => {
+					if (details.reason === REASONS.focusOut || details.reason === REASONS.outsidePress) {
+						this.triggerBlurred();
+					}
+				},
+				unmounted: () => {
+					this.#activeIndex = null;
+					this.#scrollUpVisible = false;
+					this.#scrollDownVisible = false;
+					this.#alignFallback = false;
+				},
+			},
+			answers: { anchoredScrollLockEnabled: () => this.#anchoredScrollLockEnabled },
+		});
 		this.field = deps.field;
 		this.labelable = deps.labelable;
 		this.#focusTimeout = new Timeout(scheduler);
-		this.mouseUp = new SelectMouseUpStore(() => ({ open: this.open }), { scheduler });
+		this.mouseUp = new SelectMouseUpStore(() => ({ open: this.popup.open }), { scheduler });
 		const collection = new CollectionStore<T, SelectItemMetadata<T>>({
 			order: deps.platform.order,
 		});
 		this.collection = collection;
+		// The getters below live in object literals, with their own `this`.
+		const select = () => this;
 		this.selection = new SelectValueStore<T>(props, {
 			value: deps.value,
-			select: this,
+			select: {
+				get open() {
+					return select().popup.open;
+				},
+				get disabled() {
+					return select().disabled;
+				},
+				collection,
+			},
 			field: deps.field,
 			scheduler,
 		});
@@ -265,9 +258,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 				focusItemOnHover: this.highlightItemOnHover,
 				selectedIndex: this.selection.selectedIndex,
 			}),
-			// Boundary: `Omit` over the open details' reason union loses that list navigation's two
-			// reasons are among the select's, so `setOpen` doesn't match `ListPopupView`'s.
-			{ popup: this as unknown as ListPopupView<T>, scheduler },
+			{ popup: this.#listPopup(collection), scheduler },
 		);
 		// Typeahead skips the items disabled by attribute.
 		this.#typeahead = new Typeahead(
@@ -280,8 +271,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 			{ scheduler },
 		);
 		// It matches the hidden, force-mounted items of a closed select too, so it ignores
-		// visibility and native state. The getters live in an object literal, with its own `this`.
-		const select = () => this;
+		// visibility and native state.
 		this.#typeaheadList = {
 			get size() {
 				return collection.size;
@@ -297,19 +287,9 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 				return select().selection.selectedIndex;
 			},
 			get open() {
-				return untrack(() => select().open);
+				return untrack(() => select().popup.open);
 			},
 		};
-	}
-
-	/** Whether the page scroll is locked: an open select that is modal or aligned. */
-	override get anchoredScrollLockEnabled(): boolean {
-		return this.#anchoredScrollLockEnabled;
-	}
-
-	/** How the popup was opened, kept while it closes: the focus manager and scroll lock read it. */
-	override get openMethod(): InteractionType | null {
-		return this.renderedOpenMethod;
 	}
 
 	/** The highlighted item's index. */
@@ -381,7 +361,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 	/** The Positioner part's state, from its measured `positioner`. */
 	positionerState(positioner: PositionerStore<T>): SelectPositionerState {
 		return {
-			open: this.open,
+			open: this.popup.open,
 			side: this.renderedSide(positioner.side),
 			align: positioner.align,
 			anchorHidden: positioner.anchorHidden,
@@ -391,8 +371,8 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 	/** The Popup part's state, from its Positioner's measured `positioner`. */
 	popupState(positioner: PositionerStore<T>): SelectPopupState {
 		return {
-			open: this.open,
-			transitionStatus: this.transitionStatus,
+			open: this.popup.open,
+			transitionStatus: this.popup.transitionStatus,
 			side: this.renderedSide(positioner.side),
 			align: positioner.align,
 		};
@@ -401,7 +381,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 	/** The Arrow part's state, from its Positioner's measured `positioner`. */
 	arrowState(positioner: PositionerStore<T>): SelectArrowState {
 		return {
-			open: this.open,
+			open: this.popup.open,
 			side: this.renderedSide(positioner.side),
 			align: positioner.align,
 			uncentered: positioner.arrowUncentered,
@@ -414,7 +394,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 	 */
 	pressOpen(press: SelectTriggerPress): boolean {
 		return untrack(() =>
-			selectPressOpen(this.open, press.isAnchor, this.openEventType, press.press),
+			selectPressOpen(this.popup.open, press.isAnchor, this.popup.openEventType, press.press),
 		);
 	}
 
@@ -462,7 +442,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 
 	/** List navigation moved the highlight; a closing popup keeps its highlight while it animates. */
 	navigate = (index: number | null): void => {
-		if (index === null && !untrack(() => this.open)) {
+		if (index === null && !untrack(() => this.popup.open)) {
 			return;
 		}
 		this.#activeIndex = index;
@@ -480,7 +460,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 		if (result.match === null) {
 			return result.stop;
 		}
-		if (untrack(() => this.open)) {
+		if (untrack(() => this.popup.open)) {
 			this.#activeIndex = result.match;
 		} else {
 			const value = this.selection.valueAt(result.match);
@@ -528,8 +508,8 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 	 * task later, so the focus doesn't render them).
 	 */
 	triggerFocused = (event: PlatformEvent<T, typeof REASONS.none>): void => {
-		if (untrack(() => this.open && this.alignItemWithTriggerActive)) {
-			this.setOpen(false, createChangeEventDetails(REASONS.none, event));
+		if (untrack(() => this.popup.open && this.alignItemWithTriggerActive)) {
+			this.popup.setOpen(false, createChangeEventDetails(REASONS.none, event));
 		}
 		this.#focusTimeout.start(0, this.forceMountItems);
 	};
@@ -548,7 +528,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 			createChangeEventDetails(REASONS.itemPress, event),
 		);
 		if (!untrack(() => this.selection.multiple)) {
-			this.setOpen(false, createChangeEventDetails(REASONS.itemPress, event));
+			this.popup.setOpen(false, createChangeEventDetails(REASONS.itemPress, event));
 		}
 		return changed;
 	};
@@ -583,23 +563,51 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 
 	/** Closes the popup from outside its parts: `close()` on the Root. */
 	close = (event: PlatformEvent<T, typeof REASONS.imperativeAction>): void => {
-		if (untrack(() => this.open)) {
-			this.setOpen(false, createChangeEventDetails(REASONS.imperativeAction, event));
+		if (untrack(() => this.popup.open)) {
+			this.popup.setOpen(false, createChangeEventDetails(REASONS.imperativeAction, event));
 		}
 	};
 
+	/** A press released outside after an outside press closed it: reported, nothing committed. */
+	#closeClosed(details: Details<T>): boolean | void {
+		if (!this.popup.open) {
+			details.preventUnmountOnClose = () => {};
+			callUser(this.#props().onOpenChange, false, details);
+			return false;
+		}
+	}
+
+	/** The popup as the list's navigation reads it: the select's highlight and items on its popup. */
+	#listPopup(collection: CollectionStore<T, SelectItemMetadata<T>>): ListPopupView<T> {
+		const popup = this.popup;
+		const select = () => this;
+		return {
+			get open() {
+				return popup.open;
+			},
+			get positionerElement() {
+				return popup.positionerElement;
+			},
+			get activeIndex() {
+				return select().activeIndex;
+			},
+			collection,
+			navigate: this.navigate,
+			setOpen: (open, details, source) => popup.setOpen(open, details, source),
+		};
+	}
+
 	// 5. Lifetime
 	/** Starts the store's effects. Called once by Select.Root. */
-	override connect(): void {
-		super.connect();
+	connect(): void {
+		this.popup.connect();
 		this.selection.connect();
 		this.rootId.connect();
 		this.mouseUp.connect();
 		this.listNavigation.connect();
-		this.#lastOpenMethod.follow(() => this.renderedOpenMethod);
 		// A typing session ends when the popup opens or closes, or the selection changes; a closed
 		// select with a selection keeps typing from it.
-		watch([() => this.open, () => this.selection.selectedIndex], ([open, selectedIndex]) =>
+		watch([() => this.popup.open, () => this.selection.selectedIndex], ([open, selectedIndex]) =>
 			this.#typeahead.openChanged(open, selectedIndex),
 		);
 		// Pending timers never outlive the select.

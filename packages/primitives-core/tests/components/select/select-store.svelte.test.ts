@@ -28,15 +28,15 @@ type Select = ReturnType<typeof setup>["store"];
 
 /** Opens the select by a press on its trigger. */
 function open(store: Select, eventType: "click" | "mousedown" | "keydown" = "click") {
-	store.setOpen(true, changeDetails(REASONS.triggerPress, eventType), { eventType });
+	store.popup.setOpen(true, changeDetails(REASONS.triggerPress, eventType), { eventType });
 	flushSync();
 }
 
 /** Closes the select for `reason`, then ends its exit as the platform does. */
 function close(store: Select, reason: string = REASONS.triggerPress) {
-	store.setOpen(false, changeDetails(reason));
+	store.popup.setOpen(false, changeDetails(reason));
 	flushSync();
-	store.unmount();
+	store.popup.unmount();
 	flushSync();
 }
 
@@ -46,7 +46,7 @@ const itemClick = () => event("click") as PlatformTypes["events"]["item-press"];
 function positioner(store: Select, side: "top" | "bottom" = "bottom") {
 	return new PositionerStore(() => ({ keepMounted: false }), {
 		initial: initialPosition({ side, align: "start", rtl: false }),
-		popup: store,
+		popup: store.popup,
 	});
 }
 
@@ -62,7 +62,7 @@ const fieldLabelable = {
 describe("SelectStore", () => {
 	it("applies the defaults", () => {
 		const { store } = setup();
-		expect(store.open).toBe(false);
+		expect(store.popup.open).toBe(false);
 		expect(store.disabled).toBe(false);
 		expect(store.readOnly).toBe(false);
 		expect(store.required).toBe(false);
@@ -78,18 +78,18 @@ describe("SelectStore", () => {
 
 	it("never opens or closes on hover, never traps focus and renders no focus guards", () => {
 		const { store } = setup();
-		expect(store.hoverPopupEnabled).toBe(false);
-		expect(store.triggerHoverEnabled(false, false)).toBe(false);
-		expect(store.closeDelay).toBe(0);
-		expect(store.focusManagerModal).toBe(false);
-		expect(store.hasTriggerFocusGuards(undefined)).toBe(false);
+		expect(store.popup.hoverPopupEnabled).toBe(false);
+		expect(store.popup.triggerHoverEnabled(false, false)).toBe(false);
+		expect(store.popup.closeDelay).toBe(0);
+		expect(store.popup.focusManagerModal).toBe(false);
+		expect(store.popup.hasTriggerFocusGuards(undefined)).toBe(false);
 	});
 
 	it("focuses the popup itself first unless given an initial focus", () => {
 		const { store } = setup();
 		const target = element("target");
-		expect(store.resolveInitialFocus(undefined)).toBe(true);
-		expect(store.resolveInitialFocus(target)).toBe(target);
+		expect(store.popup.resolveInitialFocus(undefined)).toBe(true);
+		expect(store.popup.resolveInitialFocus(target)).toBe(target);
 	});
 
 	describe("ids", () => {
@@ -144,7 +144,7 @@ describe("SelectStore", () => {
 				const { field } = fieldStandIn();
 				const { store } = setup({}, { field });
 				open(store);
-				store.setOpen(false, changeDetails(reason));
+				store.popup.setOpen(false, changeDetails(reason));
 				expect(field.setTouched).toHaveBeenCalledWith(true);
 			},
 		);
@@ -153,7 +153,7 @@ describe("SelectStore", () => {
 			const { field } = fieldStandIn();
 			const { store } = setup({}, { field });
 			open(store);
-			store.setOpen(false, changeDetails(REASONS.escapeKey));
+			store.popup.setOpen(false, changeDetails(REASONS.escapeKey));
 			expect(field.setTouched).not.toHaveBeenCalled();
 		});
 	});
@@ -166,9 +166,9 @@ describe("SelectStore", () => {
 				true,
 				expect.objectContaining({ reason: REASONS.triggerPress }),
 			);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 			expect(props.open).toBe(true);
-			expect(store.mounted).toBe(true);
+			expect(store.popup.mounted).toBe(true);
 			expect(store.portalMounted).toBe(true);
 			expect(store.iconState).toEqual({ open: true });
 		});
@@ -176,9 +176,9 @@ describe("SelectStore", () => {
 		it("only reports a close of a closed select, without committing it", () => {
 			const { store, onOpenChange } = setup();
 			const details = changeDetails(REASONS.outsidePress);
-			expect(store.setOpen(false, details)).toBe(false);
+			expect(store.popup.setOpen(false, details)).toBe(false);
 			expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false, details);
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 		});
 
 		it("closes from close(), and does nothing while closed", () => {
@@ -187,7 +187,7 @@ describe("SelectStore", () => {
 			expect(onOpenChange).not.toHaveBeenCalled();
 			open(store);
 			store.close(event());
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 			expect(onOpenChange).toHaveBeenLastCalledWith(
 				false,
 				expect.objectContaining({ reason: REASONS.imperativeAction }),
@@ -197,13 +197,13 @@ describe("SelectStore", () => {
 		it("keeps how it was opened while it closes", () => {
 			const { store } = setup();
 			open(store);
-			store.setOpenMethod("touch");
+			store.popup.setOpenMethod("touch");
 			flushSync();
-			expect(store.openMethod).toBe("touch");
-			store.setOpen(false, changeDetails());
+			expect(store.popup.openMethod).toBe("touch");
+			store.popup.setOpen(false, changeDetails());
 			flushSync();
-			expect(store.renderedOpenMethod).toBe("touch");
-			expect(store.openMethod).toBe("touch");
+			expect(store.popup.openMethod).toBe("touch");
+			expect(store.popup.openMethod).toBe("touch");
 		});
 
 		it("forgets the highlight, the scroll arrows and a fallback once unmounted", () => {
@@ -223,20 +223,20 @@ describe("SelectStore", () => {
 
 		it("follows the open state for its parts: backdrop, pointer, inert and focus manager", () => {
 			const { store, props } = setup();
-			expect(store.positionerIgnoresPointer).toBe(true);
-			expect(store.positionerInert).toBe(true);
-			expect(store.focusManagerDisabled).toBe(true);
+			expect(store.popup.positionerIgnoresPointer).toBe(true);
+			expect(store.popup.positionerInert).toBe(true);
+			expect(store.popup.focusManagerDisabled).toBe(true);
 			expect(store.internalBackdropMounted).toBe(false);
 			open(store);
-			expect(store.positionerIgnoresPointer).toBe(false);
-			expect(store.positionerInert).toBe(false);
-			expect(store.focusManagerDisabled).toBe(false);
+			expect(store.popup.positionerIgnoresPointer).toBe(false);
+			expect(store.popup.positionerInert).toBe(false);
+			expect(store.popup.focusManagerDisabled).toBe(false);
 			expect(store.internalBackdropMounted).toBe(true);
-			expect(store.anchoredScrollLockEnabled).toBe(true);
+			expect(store.popup.anchoredScrollLockEnabled).toBe(true);
 			expect(store.backdropState).toEqual({ open: true, transitionStatus: "starting" });
 			props.modal = false;
 			expect(store.internalBackdropMounted).toBe(false);
-			expect(store.anchoredScrollLockEnabled).toBe(false);
+			expect(store.popup.anchoredScrollLockEnabled).toBe(false);
 		});
 	});
 
@@ -261,7 +261,7 @@ describe("SelectStore", () => {
 		it("selects the item and closes, telling the popup's interactions of the close", () => {
 			const { store, onValueChange, onOpenChange } = setup();
 			const announced = vi.fn();
-			store.events.on("openchange", announced);
+			store.popup.events.on("openchange", announced);
 			open(store);
 			announced.mockClear();
 			expect(store.pressItem("b", itemClick())).toBe(true);
@@ -270,7 +270,7 @@ describe("SelectStore", () => {
 				expect.objectContaining({ reason: REASONS.itemPress }),
 			);
 			expect(store.selection.current).toBe("b");
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 			expect(onOpenChange).toHaveBeenLastCalledWith(
 				false,
 				expect.objectContaining({ reason: REASONS.itemPress }),
@@ -288,7 +288,7 @@ describe("SelectStore", () => {
 			expect(store.selection.current).toEqual(["a", "c"]);
 			expect(store.pressItem("a", itemClick())).toBe(true);
 			expect(store.selection.current).toEqual(["c"]);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 		});
 
 		it.each([["disabled"], ["readOnly"]] as const)("refuses a press while %s", (key) => {
@@ -296,7 +296,7 @@ describe("SelectStore", () => {
 			expect(store.pressItem("b", itemClick())).toBe(false);
 			expect(onValueChange).not.toHaveBeenCalled();
 			expect(store.selection.current).toBe(null);
-			expect(store.open).toBe(true);
+			expect(store.popup.open).toBe(true);
 		});
 
 		it("closes but reports no change when onValueChange cancels", () => {
@@ -306,7 +306,7 @@ describe("SelectStore", () => {
 			open(store);
 			expect(store.pressItem("b", itemClick())).toBe(false);
 			expect(store.selection.current).toBe(null);
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 		});
 	});
 
@@ -351,7 +351,7 @@ describe("SelectStore", () => {
 			open(store);
 			store.navigate(2);
 			expect(store.activeIndex).toBe(2);
-			store.setOpen(false, changeDetails());
+			store.popup.setOpen(false, changeDetails());
 			store.navigate(null);
 			expect(store.activeIndex).toBe(2);
 		});
@@ -375,9 +375,9 @@ describe("SelectStore", () => {
 				event("keydown"),
 			);
 			flushSync();
-			expect(store.open).toBe(true);
-			expect(store.openEventType).toBe("keydown");
-			store.setPositionerElement(element("positioner"));
+			expect(store.popup.open).toBe(true);
+			expect(store.popup.openEventType).toBe("keydown");
+			store.popup.setPositionerElement(element("positioner"));
 			flushSync();
 			expect(store.activeIndex).toBe(0);
 		});
@@ -446,7 +446,7 @@ describe("SelectStore", () => {
 			const { store } = aligned();
 			expect(store.alignItemWithTriggerActive).toBe(true);
 			expect(store.renderedSide("bottom")).toBe("none");
-			expect(store.anchoredScrollLockEnabled).toBe(true);
+			expect(store.popup.anchoredScrollLockEnabled).toBe(true);
 			store.fallBackToAnchoredPosition();
 			expect(store.alignItemWithTriggerActive).toBe(false);
 			expect(store.renderedSide("bottom")).toBe("bottom");
@@ -454,13 +454,13 @@ describe("SelectStore", () => {
 
 		it("doesn't align an opening by touch", () => {
 			const { store } = aligned();
-			store.setOpenMethod("touch");
+			store.popup.setOpenMethod("touch");
 			expect(store.alignItemWithTriggerActive).toBe(false);
 		});
 
 		it("locks the page scroll while aligned, also when not modal", () => {
 			const { store } = aligned({ modal: false });
-			expect(store.anchoredScrollLockEnabled).toBe(true);
+			expect(store.popup.anchoredScrollLockEnabled).toBe(true);
 		});
 
 		it("highlights the first item once placed, with nothing selected or highlighted", () => {
@@ -481,7 +481,7 @@ describe("SelectStore", () => {
 		it("closes when the trigger it covers takes focus", () => {
 			const { store } = aligned();
 			store.triggerFocused(event("focus"));
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 		});
 	});
 
@@ -512,7 +512,7 @@ describe("SelectStore", () => {
 			});
 			expect(store.popupState(measured)).toEqual({
 				open: true,
-				transitionStatus: store.transitionStatus,
+				transitionStatus: store.popup.transitionStatus,
 				side: "top",
 				align: "start",
 			});
@@ -527,10 +527,10 @@ describe("SelectStore", () => {
 		it("gives the trigger the popup's side while mounted and positioned", () => {
 			const { store } = setup();
 			const measured = positioner(store, "top");
-			const release = store.positionerClaim.claim({}, measured);
+			const release = store.popup.positionerClaim.claim({}, measured);
 			expect(store.popupSide).toBe(null);
 			open(store);
-			store.setPositionerElement(element("positioner"));
+			store.popup.setPositionerElement(element("positioner"));
 			expect(store.popupSide).toBe("top");
 			release();
 		});
@@ -547,7 +547,7 @@ describe("SelectStore", () => {
 				details.cancel(),
 		});
 		open(store);
-		expect(store.open).toBe(false);
-		expect(store.mounted).toBe(false);
+		expect(store.popup.open).toBe(false);
+		expect(store.popup.mounted).toBe(false);
 	});
 });

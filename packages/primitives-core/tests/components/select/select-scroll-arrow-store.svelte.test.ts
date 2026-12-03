@@ -13,10 +13,10 @@ import { createSelect } from "../../kit/kit-select.svelte.js";
 /** An open select's scroll arrow for `direction`, as its part builds it, connected. */
 function setup(direction: "up" | "down") {
 	const select = createSelect();
-	select.store.setOpen(true, changeDetails(REASONS.triggerPress), { eventType: "click" });
+	select.store.popup.setOpen(true, changeDetails(REASONS.triggerPress), { eventType: "click" });
 	const positioner = new PositionerStore(() => ({ keepMounted: false }), {
 		initial: initialPosition({ side: "bottom", align: "start", rtl: false }),
-		popup: select.store,
+		popup: select.store.popup,
 	});
 	const arrow = new SelectScrollArrowStore({
 		select: select.store,
@@ -44,7 +44,7 @@ describe("SelectScrollArrowStore", () => {
 	it("never shows for a select opened by touch", () => {
 		const { arrow, store } = setup("down");
 		store.measureScrollArrows(300, 100, 0);
-		store.setOpenMethod("touch");
+		store.popup.setOpenMethod("touch");
 		expect(arrow.visible).toBe(false);
 	});
 

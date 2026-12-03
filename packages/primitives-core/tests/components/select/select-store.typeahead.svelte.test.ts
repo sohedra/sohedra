@@ -42,7 +42,7 @@ describe("SelectStore", () => {
 				"banana",
 				expect.objectContaining({ reason: REASONS.none, event: keydown }),
 			);
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 		});
 
 		it("matches a closed select's hidden items, which its force-mounted list holds", () => {
@@ -71,7 +71,7 @@ describe("SelectStore", () => {
 				expect(store.typeaheadEnabled).toBe(false);
 				expect(type("b")).toBe(false);
 				expect(onValueChange).not.toHaveBeenCalled();
-				store.setOpen(true, changeDetails(REASONS.triggerPress), { eventType: "click" });
+				store.popup.setOpen(true, changeDetails(REASONS.triggerPress), { eventType: "click" });
 				flushSync();
 				expect(props.open).toBe(true);
 				expect(store.typeaheadEnabled).toBe(true);
@@ -94,7 +94,7 @@ describe("SelectStore", () => {
 				const { store, type } = setup({ defaultOpen: true });
 				type("a");
 				expect(store.typing).toBe(true);
-				store.setOpen(false, changeDetails(REASONS.escapeKey));
+				store.popup.setOpen(false, changeDetails(REASONS.escapeKey));
 				flushSync();
 				expect(store.typing).toBe(false);
 			});

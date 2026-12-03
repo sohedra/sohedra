@@ -60,7 +60,7 @@
 	aria-readonly={select.readOnly || undefined}
 	{onscroll}
 	style={select.alignItemWithTriggerActive ? SCROLLING_STYLE : undefined}
-	class={select.hasScrollArrows && select.openMethod !== "touch"
+	class={select.hasScrollArrows && select.popup.openMethod !== "touch"
 		? DISABLE_SCROLLBAR_CLASS_NAME
 		: undefined}
 	{...own}

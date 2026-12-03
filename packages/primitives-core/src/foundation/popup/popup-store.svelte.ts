@@ -52,6 +52,7 @@ import type {
 	PopupHooks,
 	PopupKindDeps,
 	PopupRequest,
+	PopupRequestDetails,
 	PopupStoreDeps,
 	PopupStoreProps,
 	PopupTriggerData,
@@ -137,7 +138,7 @@ export class PopupStore<
 	#reason: string | null = $state(null);
 	/** Whether a close waits for `unmount()`. Set by a close; cleared by an opening, unmount. */
 	#preventUnmount = $state(false);
-	/** The input that opened it. Set by the trigger before it opens; cleared when it closes. */
+	/** The input that opened it. Set by its trigger before it opens; cleared on close unless kept. */
 	#method: InteractionType | null = $state(null);
 	/** Why transitions are skipped, as stored. Set by changes and parts; cleared by an opening. */
 	#instant: InstantType = $state();
@@ -236,8 +237,7 @@ export class PopupStore<
 		this.dismiss = new DismissInteraction<T>(() => this.dismissProps, {
 			popup: this,
 			// A generic `Details` hides that the dismissal's reasons are among the store's.
-			close: (details: DismissChangeDetails<T>) =>
-				this.setOpen(false, details as unknown as Omit<Details, "preventUnmountOnClose">),
+			close: (details: DismissChangeDetails<T>) => this.setOpen(false, details),
 		});
 	}
 
@@ -294,7 +294,7 @@ export class PopupStore<
 		return this.#reason;
 	}
 
-	/** How the popup was opened, while it is open. */
+	/** How the popup was opened, while it is open (also after, if the row keeps it). */
 	get openMethod(): InteractionType | null {
 		return this.#method;
 	}
@@ -451,7 +451,7 @@ export class PopupStore<
 	 */
 	setOpen = (
 		next: boolean,
-		eventDetails: Omit<Details, "preventUnmountOnClose">,
+		eventDetails: PopupRequestDetails<Details, T>,
 		source: Source = {} as Source,
 	): boolean => {
 		if (this.#detached) {
@@ -495,14 +495,10 @@ export class PopupStore<
 			event,
 			trigger,
 		);
-		this.setOpen(
-			open,
-			details as unknown as Omit<Details, "preventUnmountOnClose">,
-			{
-				triggerId,
-				eventType: REASONS.imperativeAction,
-			} as Source,
-		);
+		this.setOpen(open, details, {
+			triggerId,
+			eventType: REASONS.imperativeAction,
+		} as Source);
 	};
 
 	/**
@@ -590,7 +586,7 @@ export class PopupStore<
 		const event = this.#changeEvent() as PlatformEvent<T, typeof reason>;
 		const details = createChangeEventDetails<typeof reason, {}, T>(reason, event);
 		// A generic `Details` hides that both reasons are among the store's.
-		this.setOpen(false, details as unknown as Omit<Details, "preventUnmountOnClose">);
+		this.setOpen(false, details);
 		return !details.isCanceled;
 	};
 
@@ -682,7 +678,9 @@ export class PopupStore<
 				this.dismiss.opened();
 			} else {
 				// On `open` alone: a trigger that registers while closed keeps a just-recorded method.
-				this.#method = null;
+				if (this.behavior.openMethod !== "kept") {
+					this.#method = null;
+				}
 				if (fromOutside) {
 					hover?.closedFromOutside();
 				}

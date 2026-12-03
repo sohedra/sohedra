@@ -96,7 +96,7 @@
 	SelectRootContext.set(select);
 
 	// 3. Shared behaviours
-	usePopupRoot(select);
+	usePopupRoot(select.popup);
 	useListNavigation(select);
 	const input = bound(
 		() => inputRef,
@@ -115,7 +115,7 @@
 	 * `preventUnmountOnClose()` in `onOpenChange` first.
 	 */
 	export function unmount(): void {
-		select.unmount();
+		select.popup.unmount();
 	}
 </script>
 

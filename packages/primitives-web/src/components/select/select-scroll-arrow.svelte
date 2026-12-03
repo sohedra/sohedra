@@ -58,7 +58,7 @@
 	let element: HTMLElement | null = null;
 
 	function scrollNextItem() {
-		const scroller = (select.listElement ?? select.popupElement) as HTMLElement | null;
+		const scroller = (select.listElement ?? select.popup.popupElement) as HTMLElement | null;
 		if (!scroller) {
 			return;
 		}

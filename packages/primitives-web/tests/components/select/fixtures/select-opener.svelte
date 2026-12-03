@@ -18,7 +18,7 @@
 			invoked = true;
 			onInvoke();
 			// Boundary: an opaque event, as a part would pass its own.
-			store.setOpen(true, createChangeEventDetails(REASONS.none, new Event("none") as never));
+			store.popup.setOpen(true, createChangeEventDetails(REASONS.none, new Event("none") as never));
 		}
 	};
 </script>

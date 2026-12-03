@@ -27,7 +27,7 @@
 
 	// 3. Shared behaviours
 	// A press anywhere in the portal is inside the popups this one is nested in.
-	const inside = useAncestorsInsideMarker(select);
+	const inside = useAncestorsInsideMarker(select.popup);
 </script>
 
 <!-- It renders while the popup is mounted, or force-mounted (hidden) so closed typeahead and

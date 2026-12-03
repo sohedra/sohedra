@@ -7,8 +7,8 @@ import { contains, getKeyInput, stopEvent } from "../kernel/index.js";
 export interface TypeaheadView {
 	/** The trigger: focus moving between it and the popup keeps a typing session going. */
 	readonly triggerElement: Element | null;
-	/** The popup's positioned element. */
-	readonly positionerElement: Element | null;
+	/** The popup, by its positioned element. */
+	readonly popup: { readonly positionerElement: Element | null };
 	/** A key went down on the trigger or the popup: returns whether to stop it. */
 	typeaheadKeyDown(input: KeyInput, event: KeyboardEvent): boolean;
 	/** Focus left the trigger or the popup; `staysInside`: it moved to the other one. */
@@ -33,7 +33,7 @@ export function useTypeahead(store: TypeaheadView): {
 	const onblur: FocusEventHandler<HTMLElement> = (event) => {
 		const next = event.relatedTarget as Element | null;
 		store.typeaheadFocusOut(
-			contains(store.triggerElement, next) || contains(store.positionerElement, next),
+			contains(store.triggerElement, next) || contains(store.popup.positionerElement, next),
 		);
 	};
 	return { props: { onkeydown, onblur } };

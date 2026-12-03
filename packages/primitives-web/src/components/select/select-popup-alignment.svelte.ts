@@ -146,8 +146,8 @@ export function useSelectPopupAlignment(
 
 	/** The list (or the popup without one) scrolled. */
 	function handleScroll(scroller: HTMLElement) {
-		const positionerElement = store.positionerElement as HTMLElement | null;
-		if (!positionerElement || !store.popupElement || !initialPlaced) {
+		const positionerElement = store.popup.positionerElement as HTMLElement | null;
+		if (!positionerElement || !store.popup.popupElement || !initialPlaced) {
 			return;
 		}
 		const isTop = positionerElement.style.top === "0px";
@@ -159,7 +159,7 @@ export function useSelectPopupAlignment(
 		const scale = getScale(positionerElement);
 		const win = ownerWindow(positionerElement);
 		const styles = win.getComputedStyle(positionerElement);
-		const popupStyles = win.getComputedStyle(store.popupElement as HTMLElement);
+		const popupStyles = win.getComputedStyle(store.popup.popupElement as HTMLElement);
 		const viewportHeight =
 			ownerDocument(positionerElement).documentElement.clientHeight -
 			parseFloat(styles.marginTop) -
@@ -269,8 +269,8 @@ export function useSelectPopupAlignment(
 
 	// A closed popup that isn't aligned forgets this opening and gets its styles back.
 	$effect(() => {
-		const positionerElement = store.positionerElement as HTMLElement | null;
-		if (store.open || store.alignItemWithTriggerActive) {
+		const positionerElement = store.popup.positionerElement as HTMLElement | null;
+		if (store.popup.open || store.alignItemWithTriggerActive) {
 			return;
 		}
 		untrack(() => {
@@ -282,10 +282,10 @@ export function useSelectPopupAlignment(
 
 	// Measures and places the open popup once Floating UI has positioned it.
 	$effect(() => {
-		const open = store.open;
+		const open = store.popup.open;
 		const trigger = store.triggerElement as HTMLElement | null;
-		const positionerElement = store.positionerElement as HTMLElement | null;
-		const popup = store.popupElement as HTMLElement | null;
+		const positionerElement = store.popup.positionerElement as HTMLElement | null;
+		const popup = store.popup.popupElement as HTMLElement | null;
 		const list = store.listElement as HTMLElement | null;
 		const aligned = store.alignItemWithTriggerActive;
 		void store.highlightItemOnHover;
@@ -293,7 +293,7 @@ export function useSelectPopupAlignment(
 		if (!open || !trigger || !positionerElement || !popup || (aligned && !positioned)) {
 			return;
 		}
-		if (untrack(() => store.transitionStatus) === "ending") {
+		if (untrack(() => store.popup.transitionStatus) === "ending") {
 			return;
 		}
 		initialPlaced = true;
@@ -307,13 +307,13 @@ export function useSelectPopupAlignment(
 
 	// An aligned popup closes on a window resize, which would misplace it.
 	$effect(() => {
-		const positionerElement = store.positionerElement as HTMLElement | null;
-		if (!store.alignItemWithTriggerActive || !positionerElement || !store.open) {
+		const positionerElement = store.popup.positionerElement as HTMLElement | null;
+		if (!store.alignItemWithTriggerActive || !positionerElement || !store.popup.open) {
 			return;
 		}
 		const win = ownerWindow(positionerElement);
 		return on(win, "resize", (event) =>
-			store.setOpen(false, createChangeEventDetails(REASONS.windowResize, event)),
+			store.popup.setOpen(false, createChangeEventDetails(REASONS.windowResize, event)),
 		);
 	});
 

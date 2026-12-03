@@ -18,7 +18,7 @@
 	bind:ref
 	state={select.backdropState}
 	attrs={popupTransitionStateMapping}
-	mounted={select.mounted}
+	mounted={select.popup.mounted}
 	passPointer={false}
 	user={rest}
 />

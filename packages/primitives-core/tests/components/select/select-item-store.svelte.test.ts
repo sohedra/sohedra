@@ -48,7 +48,7 @@ describe("SelectItemStore", () => {
 		store.setActiveIndex(1);
 		expect(b.store.highlighted).toBe(true);
 		expect(b.store.tabIndex).toBe(0);
-		store.setOpen(false, changeDetails());
+		store.popup.setOpen(false, changeDetails());
 		flushSync();
 		expect(b.store.tabIndex).toBe(-1);
 	});
@@ -84,7 +84,7 @@ describe("SelectItemStore", () => {
 				"b",
 				expect.objectContaining({ reason: REASONS.itemPress }),
 			);
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 		});
 
 		it("ignores a mouse click whose press began elsewhere, as the opening put it under the pointer", () => {

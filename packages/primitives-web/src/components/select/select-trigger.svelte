@@ -64,14 +64,14 @@
 
 	// 3. Shared behaviours
 	useTriggerRegistration<WebTypes, typeof NO_PAYLOAD>(() => ({
-		popup: select,
+		popup: select.popup,
 		id: trigger.id,
 		element: select.triggerElement,
 		data: NO_PAYLOAD,
 	}));
 	const button = useButton(() => ({ disabled: trigger.disabled, native: nativeButton }));
-	const openMethod = useOpenMethod(() => ({ popup: select }));
-	const dismiss = useDismissTrigger(() => ({ popup: select }));
+	const openMethod = useOpenMethod(() => ({ popup: select.popup }));
+	const dismiss = useDismissTrigger(() => ({ popup: select.popup }));
 	// Typing jumps to an item; the keys open the list and move its highlight.
 	const typeahead = useTypeahead(select);
 	const listNavigation = useListNavigationTrigger(select);
@@ -92,12 +92,12 @@
 		if (
 			!element ||
 			contains(element, target) ||
-			contains(select.positionerElement as Element | null, target) ||
+			contains(select.popup.positionerElement as Element | null, target) ||
 			isMouseWithinBounds(event, element)
 		) {
 			return;
 		}
-		select.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, event));
+		select.popup.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, event));
 	}
 
 	// Presses open on `mousedown`; a click without a pointer (a key, a program) on `click`.
@@ -112,7 +112,7 @@
 		const element = event.currentTarget;
 		const next = select.pressOpen({
 			press: "mousedown",
-			isAnchor: select.anchorElement === element,
+			isAnchor: select.popup.anchorElement === element,
 		});
 		const target = getTarget(event) as Element | null;
 		const typeable = isTypeableElement(target);
@@ -123,14 +123,14 @@
 		);
 		const source = { eventType: getInteractionEventType(event) };
 		if (typeable || pressType === "virtual") {
-			select.setOpen(next, details, source);
+			select.popup.setOpen(next, details, source);
 			return;
 		}
 		// Waits for focus to land on the trigger instead of preventing it (no `:focus-visible`).
 		cancelPressFrame?.();
 		cancelPressFrame = webScheduler.frame(() => {
 			cancelPressFrame = null;
-			select.setOpen(next, details, source);
+			select.popup.setOpen(next, details, source);
 		});
 	};
 	const onclick: MouseEventHandler<HTMLElement> = (event) => {
@@ -140,8 +140,8 @@
 			return;
 		}
 		const element = event.currentTarget;
-		select.setOpen(
-			select.pressOpen({ press: "click", isAnchor: select.anchorElement === element }),
+		select.popup.setOpen(
+			select.pressOpen({ press: "click", isAnchor: select.popup.anchorElement === element }),
 			createChangeEventDetails(REASONS.triggerPress, event, element),
 			{ eventType: getInteractionEventType(event) },
 		);
@@ -157,12 +157,14 @@
 	};
 	const onblur: FocusEventHandler<HTMLElement> = (event) => {
 		// Focus moving into the popup isn't a blur of the select.
-		if (!contains(select.positionerElement as Element | null, event.relatedTarget as Element)) {
+		if (
+			!contains(select.popup.positionerElement as Element | null, event.relatedTarget as Element)
+		) {
 			select.triggerBlurred();
 		}
 	};
 	const onmousedown: MouseEventHandler<HTMLElement> = (event) => {
-		if (select.open) {
+		if (select.popup.open) {
 			return;
 		}
 		const doc = ownerDocument(event.currentTarget);
@@ -183,7 +185,7 @@
 
 	// A popup that closes stops waiting for the release of the press that opened it.
 	$effect(() => {
-		if (!select.open) {
+		if (!select.popup.open) {
 			removeMouseUp?.();
 			removeMouseUp = null;
 		}
@@ -208,9 +210,9 @@
 		]),
 	);
 	const popupId = $derived(
-		select.open
+		select.popup.open
 			? ((select.listElement as HTMLElement | null)?.id ??
-					getPopupFocusElement(select.positionerElement as HTMLElement | null)?.id ??
+					getPopupFocusElement(select.popup.positionerElement as HTMLElement | null)?.id ??
 					undefined)
 			: undefined,
 	);
@@ -224,7 +226,7 @@
 	{...own}
 	id={trigger.id}
 	role="combobox"
-	aria-expanded={select.open}
+	aria-expanded={select.popup.open}
 	aria-haspopup="listbox"
 	aria-controls={popupId}
 	aria-labelledby={select.labelledBy}

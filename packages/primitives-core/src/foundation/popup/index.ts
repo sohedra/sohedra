@@ -32,6 +32,7 @@ export type {
 	PopupHooks,
 	PopupPortalState,
 	PopupRequest,
+	PopupRequestDetails,
 	PopupStoreDeps,
 	PopupStoreProps,
 	PopupTriggerData,

@@ -82,6 +82,11 @@ export interface PopupBehavior {
 	 * forwarded: drops it. Absent, keeps it.
 	 */
 	readonly payloadWithoutTrigger?: "drop" | undefined;
+	/**
+	 * What the popup does with the input that opened it once it closes: keeps it, for parts that
+	 * render it through the exit and after (`kept`). Absent, forgets it.
+	 */
+	readonly openMethod?: "kept" | undefined;
 }
 
 /** The rows, one per kind of popup. */
@@ -119,6 +124,7 @@ export const POPUP_BEHAVIOR = {
 		restoreFocus: true,
 		side: "bottom",
 		positioner: { inertWhileClosed: true, passesPointerWhileClosed: true },
+		openMethod: "kept",
 	},
 	dialog: {
 		outsidePress: { mouse: "intentional", touch: "sloppy" },

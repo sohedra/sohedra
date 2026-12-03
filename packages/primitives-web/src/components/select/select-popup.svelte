@@ -51,7 +51,7 @@
 	const insideToolbar = ToolbarRootContext.getOr(null) !== null;
 
 	// 3. Shared behaviours
-	const popup = usePopupElement(select, () => ({ id: undefined, finalFocus }));
+	const popup = usePopupElement(select.popup, () => ({ id: undefined, finalFocus }));
 	// Item-aligned placement: the selected item's text over the trigger's value.
 	const alignment = useSelectPopupAlignment(
 		select,

@@ -72,6 +72,14 @@ export interface PopupStoreDeps<T extends PlatformTypes = PlatformTypes> {
 	readonly changeEvent?: (() => PlatformEvent<T, typeof REASONS.none>) | undefined;
 }
 
+/**
+ * The details an open change is asked with: the kind's own, or those a shared interaction makes
+ * with one of core's reasons (a dismissal, a handle, a list's navigation).
+ */
+export type PopupRequestDetails<Details, T extends PlatformTypes> =
+	| Omit<Details, "preventUnmountOnClose">
+	| ChangeEventDetails<(typeof REASONS)[keyof typeof REASONS], {}, T>;
+
 /** One request to open or close a popup. */
 export interface PopupRequest<Details, Source extends OpenChangeSource = OpenChangeSource> {
 	readonly next: boolean;

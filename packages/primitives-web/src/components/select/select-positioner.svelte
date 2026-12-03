@@ -77,7 +77,7 @@
 				rtl,
 			}),
 		),
-		popup: select,
+		popup: select.popup,
 	});
 	positioner.connect();
 	SelectPositionerContext.set(positioner);
@@ -102,20 +102,20 @@
 			collisionAvoidance: collisionAvoidance ?? DROPDOWN_COLLISION_AVOIDANCE,
 			keepMounted: true,
 			rtl,
-			inert: select.positionerIgnoresPointer,
+			inert: select.popup.positionerIgnoresPointer,
 		}),
-		{ popup: select },
+		{ popup: select.popup },
 	);
 	useAnchoredScrollLock(() => ({
-		enabled: select.anchoredScrollLockEnabled,
-		touchOpen: select.openMethod === "touch",
-		positionerElement: select.positionerElement as HTMLElement | null,
+		enabled: select.popup.anchoredScrollLockEnabled,
+		touchOpen: select.popup.openMethod === "touch",
+		positionerElement: select.popup.positionerElement as HTMLElement | null,
 		triggerElement: select.triggerElement as HTMLElement | null,
 	}));
 
 	// 4. Own wiring
 	// The popup's node is in the popup tree while its Positioner is mounted.
-	$effect(() => select.joinPopupTree(nodeId, parentNodeId));
+	$effect(() => select.popup.joinPopupTree(nodeId, parentNodeId));
 	// The items keep their order when they move without remounting.
 	select.collection.connectOrder(observeOrder);
 	// The registered items changed: core decides whether the value is reconciled with them, and an
@@ -124,10 +124,10 @@
 		() => select.collection.entries,
 		(entries) => {
 			const reconciled = select.selection.itemsRendered(entries.length, fallbackEvent());
-			if (reconciled && select.open && select.alignItemWithTriggerActive) {
+			if (reconciled && select.popup.open && select.alignItemWithTriggerActive) {
 				select.hideScrollArrows();
-				(select.positionerElement as HTMLElement | null)?.style.setProperty("height", "");
-				(select.popupElement as HTMLElement | null)?.style.setProperty("height", "");
+				(select.popup.positionerElement as HTMLElement | null)?.style.setProperty("height", "");
+				(select.popup.popupElement as HTMLElement | null)?.style.setProperty("height", "");
 			}
 		},
 	);
@@ -135,11 +135,11 @@
 	// The popup reads this Positioner's measured state while its element is in the document.
 	const own = attachmentProps(
 		attachRef<HTMLElement>(
-			(element) => select.setPositionerElement(element),
-			() => select.positionerElement as HTMLElement | null,
+			(element) => select.popup.setPositionerElement(element),
+			() => select.popup.positionerElement as HTMLElement | null,
 		),
 		attachClaim(
-			(token, value: PositionerStore<WebTypes>) => select.positionerClaim.claim(token, value),
+			(token, value: PositionerStore<WebTypes>) => select.popup.positionerClaim.claim(token, value),
 			() => positioner,
 		),
 	);
@@ -152,9 +152,9 @@
 	const style = $derived(
 		mergeStyles(
 			select.alignItemWithTriggerActive
-				? selfPlacedPositionerStyle(positioner.position, select.positionerIgnoresPointer)
+				? selfPlacedPositionerStyle(positioner.position, select.popup.positionerIgnoresPointer)
 				: position.style,
-			select.transitionStatus === "starting" ? DISABLED_TRANSITIONS_STYLE : undefined,
+			select.popup.transitionStatus === "starting" ? DISABLED_TRANSITIONS_STYLE : undefined,
 		),
 	);
 </script>
@@ -164,7 +164,7 @@
 	<div
 		role="presentation"
 		{...{ [INERT_MARKER]: "" }}
-		inert={!select.open}
+		inert={!select.popup.open}
 		style={position.backdropStyle}
 	></div>
 {/if}
@@ -174,8 +174,8 @@
 	state={select.positionerState(positioner)}
 	attrs={popupStateMapping}
 	role="presentation"
-	hidden={!select.mounted}
-	inert={select.positionerInert}
+	hidden={!select.popup.mounted}
+	inert={select.popup.positionerInert}
 	{style}
 	{...own}
 	{...position.props}

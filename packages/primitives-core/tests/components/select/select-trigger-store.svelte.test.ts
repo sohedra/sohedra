@@ -51,7 +51,7 @@ describe("SelectTriggerStore", () => {
 	it("follows the select's value, open and read-only state", () => {
 		const { trigger, store, props } = setup({}, { readOnly: true });
 		store.selection.setValue("b", changeDetails(REASONS.itemPress));
-		store.setOpen(true, changeDetails(REASONS.triggerPress), { eventType: "click" });
+		store.popup.setOpen(true, changeDetails(REASONS.triggerPress), { eventType: "click" });
 		flushSync();
 		expect(props.value).toBe("b");
 		expect(trigger.state).toMatchObject({

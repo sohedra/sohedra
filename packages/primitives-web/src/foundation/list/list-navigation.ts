@@ -28,10 +28,11 @@ export interface ListView {
 	readonly listNavigation: ListNavigation<WebTypes>;
 	/** The items. */
 	readonly collection: Pick<CollectionStore<WebTypes>, "elements" | "indexOf">;
-	/** The popup element, whose focus element takes focus when no item holds it. */
-	readonly popupElement: Element | null;
-	/** The trigger the popup is anchored to. */
-	readonly anchorElement: Element | null;
+	/**
+	 * The list's popup: its element, whose focus element takes focus when no item holds it, and
+	 * the trigger it is anchored to.
+	 */
+	readonly popup: { readonly popupElement: Element | null; readonly anchorElement: Element | null };
 }
 
 // WebKit fires zero-delta pointer moves when the list scrolls under a still pointer.
@@ -46,8 +47,8 @@ function applyKeyResult(store: ListView, result: ListKeyResult, event: KeyboardE
 	}
 	if (result.focus === "item") {
 		store.listNavigation.focusItem();
-	} else if (result.focus === "anchor" && isHTMLElement(store.anchorElement)) {
-		store.anchorElement.focus();
+	} else if (result.focus === "anchor" && isHTMLElement(store.popup.anchorElement)) {
+		store.popup.anchorElement.focus();
 	}
 }
 
@@ -114,7 +115,7 @@ export function useListNavigationPopup(store: ListView): {
 				const currentTarget = event.currentTarget;
 				const focused = activeElement(ownerDocument(currentTarget));
 				const target = getTarget(event) as Element | null;
-				const popupFocus = getPopupFocusElement(store.popupElement as HTMLElement | null);
+				const popupFocus = getPopupFocusElement(store.popup.popupElement as HTMLElement | null);
 				const result = nav.popupKeyDown(
 					getKeyInput(event),
 					{
@@ -167,7 +168,7 @@ export function useListNavigationItem(store: ListView): {
 					event,
 				);
 				// Focus goes back to the popup only while it is inside the popup.
-				const popupFocus = getPopupFocusElement(store.popupElement as HTMLElement | null);
+				const popupFocus = getPopupFocusElement(store.popup.popupElement as HTMLElement | null);
 				if (
 					result !== null &&
 					popupFocus &&
