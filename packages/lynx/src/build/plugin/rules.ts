@@ -12,7 +12,7 @@ import { EngineRegExpsPlugin } from "./engine-regexps.ts";
 import { loaderPath, RUNTIME_FILES } from "./layers.ts";
 import { MissingFillsPlugin } from "./missing-fills.ts";
 import { configureCssRules, keepSelectorListsApart } from "./rules-css.ts";
-import { splitScriptRule, threadsOf } from "./rules-script.ts";
+import { splitScriptRule, threadsOf, withFieldsAsProperties } from "./rules-script.ts";
 import { patchSvelteSource, splitSvelteRules } from "./rules-svelte.ts";
 import type { SvelteRuleOptions } from "./rules-svelte.ts";
 import { pluginDefines } from "./thread-defines.ts";
@@ -41,7 +41,14 @@ export function configureBuildRules(options: BuildRuleOptions): void {
 	const swc = splitScriptRule({ chain, CHAIN_ID, threads });
 	configureCssRules(chain, CHAIN_ID);
 	keepSelectorListsApart(chain, CHAIN_ID);
-	splitSvelteRules({ ...options, swc, threads });
+	splitSvelteRules({
+		...options,
+		swc: {
+			"main-thread": withFieldsAsProperties(swc["main-thread"]),
+			background: withFieldsAsProperties(swc.background),
+		},
+		threads,
+	});
 	patchSvelteSource(chain);
 	chain.plugin(`${PACKAGE_NAME}:engine-regexps`).use(EngineRegExpsPlugin, [{ development }]);
 	chain.plugin(`${PACKAGE_NAME}:missing-fills`).use(MissingFillsPlugin);

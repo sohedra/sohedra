@@ -178,3 +178,41 @@ describe("a thread flag read outside an {#if} test", () => {
 		expect(text.match(/Flag\.svelte:5:9/g)).toHaveLength(1);
 	}, 120_000);
 });
+
+describe("#x in, in a module Svelte compiles", () => {
+	const brand =
+		"class Branded {\n\t#brand = 1;\n\tstatic has(value) {\n\t\treturn #brand in value;\n\t}\n}\n";
+
+	it("fails the build at its place in a component", async () => {
+		build = await buildApp("broken", {
+			entry: "./brand.ts",
+			files: {
+				"brand.ts":
+					'import Brand from "./Brand.svelte";\n(globalThis as Record<string, unknown>)["page"] = Brand;\n',
+				"Brand.svelte": `<script>\n${brand}</script>\n\n<text>{Branded.has({})}</text>\n`,
+			},
+		});
+		expect(build.ok).toBe(false);
+		const text = build.error + build.messages;
+		expect(text).toContain("Brand.svelte:5:10");
+		expect(text).toContain("5: \t\treturn #brand in value;");
+		expect(text).toContain("https://sohedra.com/e/private_brand_check");
+		expect(text.split("Brand.svelte:5:10").length).toBe(2);
+	}, 120_000);
+
+	it("fails the build at its place in a rune module", async () => {
+		build = await buildApp("broken", {
+			entry: "./brand.ts",
+			files: {
+				"brand.ts":
+					'import { Branded } from "./brand.svelte.ts";\n(globalThis as Record<string, unknown>)["page"] = Branded;\n',
+				"brand.svelte.ts": `type Value = unknown;\nexport ${brand.replace("has(value)", "has(value: Value)")}`,
+			},
+		});
+		expect(build.ok).toBe(false);
+		const text = build.error + build.messages;
+		expect(text).toContain("brand.svelte.ts:5:10");
+		expect(text).toContain("https://sohedra.com/e/private_brand_check");
+		expect(text.split("brand.svelte.ts:5:10").length).toBe(2);
+	}, 120_000);
+});

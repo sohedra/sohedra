@@ -577,6 +577,18 @@ Use the Svelte version this @sohedra/lynx was built for, or update @sohedra/lynx
 https://sohedra.com/e/primjs_regex_moved"
 `;
 
+exports[`the build's catalogue > private_brand_check: the message 1`] = `
+"\`#brand in\` would throw a TypeError on Lynx in a component or a \`.svelte.js\` or \`.svelte.ts\` module, whose private fields the build keeps as properties so that Lynx's engine frees them.
+/app/src/App.svelte:2:3
+
+1: <script>
+2:   let a = 1;
+     ^
+
+Test the value with instanceof, or move the class to a plain JavaScript or TypeScript module, outside the files Svelte compiles. If the module is a package's, report it to the package.
+https://sohedra.com/e/private_brand_check"
+`;
+
 exports[`the build's catalogue > regexp_refused for /(?<y>a)|(?<y>b)/: the message 1`] = `
 "The regular expression \`/(?<y>a)|(?<y>b)/\` uses two groups of the same name, which Lynx's engine refuses: the thread's whole script would fail to load.
 
