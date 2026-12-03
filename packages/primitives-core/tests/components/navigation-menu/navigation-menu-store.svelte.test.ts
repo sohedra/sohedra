@@ -101,6 +101,16 @@ describe("NavigationMenuStore", () => {
 		expect(store.open).toBe(false);
 	});
 
+	it("makes its Positioner inert while closed, and lets pointer input reach it", () => {
+		const { store } = setup();
+		expect(store.positionerInert).toBe(true);
+		expect(store.positionerIgnoresPointer).toBe(false);
+		store.setValue("a", press());
+		flushSync();
+		expect(store.positionerInert).toBe(false);
+		expect(store.positionerIgnoresPointer).toBe(false);
+	});
+
 	it("calls onValueChange only when the value changes, and lets it cancel", () => {
 		const onValueChange = vi.fn();
 		const { store } = setup({ onValueChange });

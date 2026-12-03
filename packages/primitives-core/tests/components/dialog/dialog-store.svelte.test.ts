@@ -58,6 +58,19 @@ describe("DialogStore", () => {
 		expect(store.dismissesOnOutsidePress(PRIMARY)).toBe(false);
 	});
 
+	it("focuses the popup first when a touch opened it, and always for a drawer", () => {
+		const dialog = setup().store;
+		const drawer = setup({}, { variant: "drawer" }).store;
+		const popup = element("popup");
+		dialog.setPopupElement(popup);
+		drawer.setPopupElement(popup);
+		expect(dialog.resolveInitialFocus(undefined)).toBe(dialog.defaultInitialFocus);
+		expect(dialog.defaultInitialFocus("touch")).toBe(popup);
+		expect(dialog.defaultInitialFocus("mouse")).toBe(true);
+		expect(drawer.defaultInitialFocus("mouse")).toBe(popup);
+		expect(drawer.defaultInitialFocus("keyboard")).toBe(popup);
+	});
+
 	describe("outside presses", () => {
 		it("dismisses on a main-button press only", () => {
 			const { store } = setup({ defaultOpen: true });
