@@ -252,13 +252,29 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			labelable: deps.labelable,
 			defaultId: deps.defaultId,
 		});
+		// The popup as the list's navigation reads it: the select's highlight and items on its popup.
+		const popup = this.popup;
+		const listPopup: ListPopupView<T> = {
+			get open() {
+				return popup.open;
+			},
+			get positionerElement() {
+				return popup.positionerElement;
+			},
+			get activeIndex() {
+				return select().activeIndex;
+			},
+			collection,
+			navigate: this.navigate,
+			setOpen: (open, details, source) => popup.setOpen(open, details, source),
+		};
 		this.listNavigation = new ListNavigation<T>(
 			() => ({
 				enabled: !this.disabled,
 				focusItemOnHover: this.highlightItemOnHover,
 				selectedIndex: this.selection.selectedIndex,
 			}),
-			{ popup: this.#listPopup(collection), scheduler },
+			{ popup: listPopup, scheduler },
 		);
 		// Typeahead skips the items disabled by attribute.
 		this.#typeahead = new Typeahead(
@@ -575,26 +591,6 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			callUser(this.#props().onOpenChange, false, details);
 			return false;
 		}
-	}
-
-	/** The popup as the list's navigation reads it: the select's highlight and items on its popup. */
-	#listPopup(collection: CollectionStore<T, SelectItemMetadata<T>>): ListPopupView<T> {
-		const popup = this.popup;
-		const select = () => this;
-		return {
-			get open() {
-				return popup.open;
-			},
-			get positionerElement() {
-				return popup.positionerElement;
-			},
-			get activeIndex() {
-				return select().activeIndex;
-			},
-			collection,
-			navigate: this.navigate,
-			setOpen: (open, details, source) => popup.setOpen(open, details, source),
-		};
 	}
 
 	// 5. Lifetime

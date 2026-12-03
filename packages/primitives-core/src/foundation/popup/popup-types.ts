@@ -86,13 +86,9 @@ export interface PopupRequest<Details, Source extends OpenChangeSource = OpenCha
 
 /**
  * What a kind of popup adds to the shared open pipeline. A store passes hooks in place of
- * writing its own `setOpen`; every rule is optional. `popup` is the popup store they belong to.
+ * writing its own `setOpen`; every rule is optional.
  */
-export interface PopupHooks<
-	Details,
-	Source extends OpenChangeSource = OpenChangeSource,
-	Popup = unknown,
-> {
+export interface PopupHooks<Details, Source extends OpenChangeSource = OpenChangeSource> {
 	/**
 	 * Before an opening, which it may adjust (its details). Returns `false` to refuse it: the kind
 	 * does what it does instead.
@@ -104,16 +100,16 @@ export interface PopupHooks<
 	 */
 	close?(request: PopupRequest<Details, Source>): boolean | void;
 	/** After an accepted opening. */
-	opened?(request: PopupRequest<Details, Source>, popup: Popup): void;
+	opened?(request: PopupRequest<Details, Source>): void;
 	/** After an accepted close. */
-	closed?(request: PopupRequest<Details, Source>, popup: Popup): void;
+	closed?(request: PopupRequest<Details, Source>): void;
 	/**
 	 * `open` turned true or false, by a request or from outside (a bound `open`). Runs in an
 	 * effect, after the update.
 	 */
 	openChanged?(open: boolean): void;
 	/** The popup unmounted: the opening is over, so the kind forgets what it kept of it. */
-	unmounted?(popup: Popup): void;
+	unmounted?(): void;
 	/**
 	 * Closes the popup because its active trigger unmounted, and returns whether it closed. Asked
 	 * only when the kind's behaviour row says `lostTrigger: "close"`; absent, the popup closes with
@@ -123,15 +119,15 @@ export interface PopupHooks<
 }
 
 /** What a kind of popup gives the popup store it owns, beside its Root's deps. */
-export interface PopupKindDeps<Details, Source extends OpenChangeSource, Data, Popup> {
+export interface PopupKindDeps<Details, Source extends OpenChangeSource, Data> {
 	/** The kind's name and behaviour row. */
 	readonly kind: PopupStoreKind;
 	/** What the kind adds to the open pipeline. */
-	readonly hooks?: PopupHooks<Details, Source, Popup> | undefined;
+	readonly hooks?: PopupHooks<Details, Source> | undefined;
 	/** The kind's live answers. */
 	readonly answers?: PopupAnswers | undefined;
-	/** The popup's node in the tree, for a kind that joins it from its Root (a dialog). */
-	readonly nodeId?: string | undefined;
+	/** The popup's node in the tree from the start, for a kind that joins it from its Root (a dialog). */
+	readonly fixedNodeId?: string | undefined;
 	/** Takes what the owning trigger forwards beside the payload, which the popup keeps. */
 	readonly applyTriggerData?: ((data: Data) => void) | undefined;
 }

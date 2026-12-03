@@ -264,7 +264,7 @@ describe("DialogStore", () => {
 		it("drives an attached store", () => {
 			const { store } = setup();
 			const handle = createDialogHandle();
-			const detach = handle[HANDLE_ATTACH](store, () => event("imperative-action"));
+			const detach = handle[HANDLE_ATTACH](store);
 			handle.open(null);
 			flushSync();
 			expect(handle.isOpen).toBe(true);

@@ -203,7 +203,6 @@ describe("SelectStore", () => {
 			store.popup.setOpen(false, changeDetails());
 			flushSync();
 			expect(store.popup.openMethod).toBe("touch");
-			expect(store.popup.openMethod).toBe("touch");
 		});
 
 		it("forgets the highlight, the scroll arrows and a fallback once unmounted", () => {

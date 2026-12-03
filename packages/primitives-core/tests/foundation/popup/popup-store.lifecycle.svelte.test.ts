@@ -22,7 +22,10 @@ import { createFakePlatform, type FakeScheduler } from "../../kit/kit-fake-platf
 import { element } from "../../kit/kit-stand-ins.js";
 
 type Details = PopupChangeEventDetails<PlatformTypes>;
-type Hooks = PopupHooks<Details, OpenChangeSource, TestStore>;
+type Hooks = PopupHooks<Details, OpenChangeSource>;
+type TestPopup = PopupStore<unknown, PlatformTypes, Details>;
+/** A kind's hooks, or a function building them that reads the popup once it exists. */
+type KindHooks = Hooks | ((popup: () => TestPopup) => Hooks);
 type Props = PopupStoreProps<Details> & { open: boolean | undefined };
 type MutableProps = { -readonly [K in keyof Props]: Props[K] };
 
@@ -35,32 +38,39 @@ const HOVERING: PopupBehavior = {
 	hover: { mouseOnly: true, delay: "rest" },
 };
 
-/** A kind of popup with the hooks a test gives it, and one field of its own for each opening. */
-class TestStore extends PopupStore<unknown, PlatformTypes, Details> {
-	/** The kind's own field of one opening: forgotten when the popup unmounts. */
-	visits = 0;
-
-	constructor(props: MutableProps, hooks: Hooks, behavior: PopupBehavior, detached?: boolean) {
-		super(() => props, {
-			open: bound(
-				() => props.open,
-				(next) => (props.open = next),
-			),
-			defaultPopupId: "popup",
-			tree: null,
-			nested: false,
-			platform: createFakePlatform(),
-			detached,
-			kind: { name: "Test", behavior },
-			hooks: {
-				...hooks,
-				unmounted: (popup: TestStore) => {
-					popup.visits = 0;
-					hooks.unmounted?.(popup);
-				},
+/**
+ * A kind of popup with the hooks a test gives it, and one field of its own for each opening
+ * (`kind.visits`, forgotten when the popup unmounts).
+ */
+function createKind(
+	props: MutableProps,
+	hooks: KindHooks,
+	behavior: PopupBehavior,
+	detached?: boolean,
+) {
+	const kind = { visits: 0 };
+	// The hooks read the popup only once it exists: when the pipeline runs.
+	const own = typeof hooks === "function" ? hooks(() => popup) : hooks;
+	const popup: TestPopup = new PopupStore(() => props, {
+		open: bound(
+			() => props.open,
+			(next) => (props.open = next),
+		),
+		defaultPopupId: "popup",
+		tree: null,
+		nested: false,
+		platform: createFakePlatform(),
+		detached,
+		kind: { name: "Test", behavior },
+		hooks: {
+			...own,
+			unmounted: () => {
+				kind.visits = 0;
+				own.unmounted?.();
 			},
-		});
-	}
+		},
+	});
+	return { kind, popup };
 }
 
 function createProps(initial: Partial<MutableProps> = {}) {
@@ -78,13 +88,13 @@ function createProps(initial: Partial<MutableProps> = {}) {
 
 /** A popup store on its own, with the hooks a test gives it; `hover` spies on its hover state. */
 function setup(
-	hooks: Hooks = {},
+	hooks: KindHooks = {},
 	initial: Partial<MutableProps> = {},
 	options: { detached?: boolean; hover?: boolean; lostTrigger?: "keep" | "close" } = {},
 ) {
 	const props = createProps(initial);
 	const behavior = options.hover ? HOVERING : PLAIN;
-	const store = new TestStore(
+	const { kind, popup: store } = createKind(
 		props,
 		hooks,
 		options.lostTrigger === "close" ? { ...behavior, lostTrigger: "close" } : behavior,
@@ -97,19 +107,19 @@ function setup(
 	};
 	root(() => store.connect());
 	flushSync();
-	return { props, store, hover, scheduler: store.platform.scheduler };
+	return { props, store, kind, hover, scheduler: store.platform.scheduler };
 }
 
 describe("PopupStore", () => {
 	describe("its hooks", () => {
 		it("runs the rule, onOpenChange, the open-change event, the commit, then the hook", () => {
 			const order: string[] = [];
-			const hooks: Hooks = {
+			const hooks = (popup: () => TestPopup): Hooks => ({
 				open: () => {
 					order.push("rule");
 				},
-				opened: (_request, popup) => order.push(`opened:${popup.open}:${popup.openChangeReason}`),
-			};
+				opened: () => order.push(`opened:${popup().open}:${popup().openChangeReason}`),
+			});
 			const { store } = setup(hooks, { onOpenChange: () => order.push("onOpenChange") });
 			store.events.on("openchange", () => order.push(`event:${store.open}`));
 
@@ -199,19 +209,19 @@ describe("PopupStore", () => {
 	describe("its open session", () => {
 		it("keeps the reason and the store's extra fields until unmount, and the instant type after it", () => {
 			const unmounted = vi.fn();
-			const { store } = setup({ unmounted }, { defaultOpen: true });
-			store.visits = 3;
+			const { store, kind } = setup({ unmounted }, { defaultOpen: true });
+			kind.visits = 3;
 			store.setInstantType("dismiss");
 
 			store.setOpen(false, details(REASONS.escapeKey));
 			expect(store.openChangeReason).toBe(REASONS.escapeKey);
-			expect(store.visits).toBe(3);
+			expect(kind.visits).toBe(3);
 
 			store.unmount();
 			expect(store.openChangeReason).toBe(null);
-			expect(store.visits).toBe(0);
+			expect(kind.visits).toBe(0);
 			expect(store.storedInstantType).toBe("dismiss");
-			expect(unmounted).toHaveBeenCalledExactlyOnceWith(store);
+			expect(unmounted).toHaveBeenCalledOnce();
 		});
 
 		it("forgets the open event on an accepted close, and keeps it when `open` is cleared from outside", () => {
@@ -294,13 +304,13 @@ describe("PopupStore", () => {
 
 	describe("the instant type of a new opening", () => {
 		// A kind that stores `dismiss` for a close by Escape and keeps the type for any other reason.
-		const keepsType: Hooks = {
-			closed: (request, popup) => {
+		const keepsType = (popup: () => TestPopup): Hooks => ({
+			closed: (request) => {
 				if (request.details.reason === REASONS.escapeKey) {
-					popup.setInstantType("dismiss");
+					popup().setInstantType("dismiss");
 				}
 			},
-		};
+		});
 
 		it("shows no type an earlier close stored when `open` is set from outside, and clears it", () => {
 			const { props, store } = setup(keepsType);
@@ -322,10 +332,10 @@ describe("PopupStore", () => {
 
 		it("drops the stored type before the hook of an accepted opening from closed runs", () => {
 			const seen: unknown[] = [];
-			const { store } = setup({
-				...keepsType,
-				opened: (_request, popup) => seen.push(popup.storedInstantType),
-			});
+			const { store } = setup((popup) => ({
+				...keepsType(popup),
+				opened: () => seen.push(popup().storedInstantType),
+			}));
 			store.setOpen(true, details(REASONS.triggerPress));
 			store.setInstantType("focus");
 			store.setOpen(false, details(REASONS.escapeKey));

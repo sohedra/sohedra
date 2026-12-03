@@ -56,7 +56,7 @@ export interface HandleAttachableStore {
 
 /** A handle as a Root's store attaches to it. */
 export interface AttachableHandle {
-	[HANDLE_ATTACH](store: never, imperativeEvent: () => unknown): () => void;
+	[HANDLE_ATTACH](store: never): () => void;
 }
 
 /**
@@ -70,9 +70,8 @@ export function connectHandle(
 ): void {
 	// Compared by value: the store attaches again only when the handle changes.
 	const current = $derived(handle());
-	const imperativeEvent = store.popup.imperativeEvent;
 	// Boundary: a handle names its store for any platform; this Root's store is for its own.
-	$effect.pre(() => current?.[HANDLE_ATTACH](store as never, imperativeEvent));
+	$effect.pre(() => current?.[HANDLE_ATTACH](store as never));
 }
 
 /** What a handle is given once. */
@@ -87,8 +86,6 @@ export interface PopupHandleDeps<Store> {
 
 interface Attachment<Store> {
 	readonly store: Store;
-	/** The platform's event for an imperative change (a handle call runs no platform code). */
-	readonly imperativeEvent: () => unknown;
 }
 
 /**
@@ -124,16 +121,16 @@ export class PopupHandle<Store extends HandleAttachableStore> {
 	 */
 	protected attachedChange(): { readonly store: Store; readonly event: unknown } | null {
 		const attached = this.#attached;
-		return attached && { store: attached.store, event: attached.imperativeEvent() };
+		return attached && { store: attached.store, event: attached.store.popup.imperativeEvent() };
 	}
 
 	/**
-	 * Attaches a Root's store; the newest takes over. `imperativeEvent` makes the event of this
-	 * handle's changes (the Root's platform passes it: a handle call runs no platform code). Returns
-	 * the detachment, which hands control back to the newest store still attached.
+	 * Attaches a Root's store; the newest takes over. Its popup's `imperativeEvent` makes the event
+	 * of this handle's changes (a handle call runs no platform code). Returns the detachment, which
+	 * hands control back to the newest store still attached.
 	 */
-	[HANDLE_ATTACH] = (store: Store, imperativeEvent: () => unknown): (() => void) => {
-		const attachment: Attachment<Store> = { store, imperativeEvent };
+	[HANDLE_ATTACH] = (store: Store): (() => void) => {
+		const attachment: Attachment<Store> = { store };
 		this.#attachments.push(attachment);
 		this.#attached = attachment;
 		if (DEV && this.#attachments.length > 1) {
@@ -191,7 +188,7 @@ export class PopupHandle<Store extends HandleAttachableStore> {
 		}
 		attached.store.popup.openImperatively(
 			true,
-			attached.imperativeEvent(),
+			attached.store.popup.imperativeEvent(),
 			trigger,
 			trigger ? (triggerId ?? undefined) : undefined,
 		);
@@ -206,6 +203,6 @@ export class PopupHandle<Store extends HandleAttachableStore> {
 			);
 			return;
 		}
-		attached.store.popup.openImperatively(false, attached.imperativeEvent(), undefined);
+		attached.store.popup.openImperatively(false, attached.store.popup.imperativeEvent(), undefined);
 	}
 }

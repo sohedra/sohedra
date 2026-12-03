@@ -417,25 +417,23 @@ describe("PopupStore", () => {
 
 	const plain: PopupBehavior = { outsidePress: "sloppy", side: "bottom" };
 
-	/** A kind whose behaviour row has no `hover`. */
-	class PlainStore extends PopupStore {
-		constructor(props: PopoverProps) {
-			super(() => props, {
-				open: bound(
-					() => props.open,
-					(next) => (props.open = next),
-				),
-				defaultPopupId: "popup",
-				tree: new PopupTree(),
-				nested: false,
-				platform: createFakePlatform(),
-				kind: { name: "Plain", behavior: plain },
-			});
-		}
+	/** The popup of a kind whose behaviour row has no `hover`. */
+	function createPlainPopup(props: PopoverProps) {
+		return new PopupStore(() => props, {
+			open: bound(
+				() => props.open,
+				(next) => (props.open = next),
+			),
+			defaultPopupId: "popup",
+			tree: new PopupTree(),
+			nested: false,
+			platform: createFakePlatform(),
+			kind: { name: "Plain", behavior: plain },
+		});
 	}
 
 	it("builds hover state only for a kind whose behaviour row has hover", () => {
-		const store = new PlainStore(createProps());
+		const store = createPlainPopup(createProps());
 		root(() => store.connect());
 		flushSync();
 		expect(store.hover).toBe(null);

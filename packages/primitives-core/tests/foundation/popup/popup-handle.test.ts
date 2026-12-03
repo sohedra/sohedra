@@ -25,12 +25,14 @@ interface FakeStore {
 	openImperatively: Mock<OpenImperatively>;
 }
 
+const imperativeEvent = () => ({ type: "sohedra" });
+
 function createStore(scheduler: FakeScheduler): FakeStore {
 	const store: FakeStore = {
 		get popup() {
 			return store;
 		},
-		imperativeEvent: () => undefined,
+		imperativeEvent,
 		triggers: new PopupTriggerMap(),
 		open: false,
 		platform: { scheduler },
@@ -53,8 +55,6 @@ class TestHandle extends PopupHandle<FakeStore> {
 		this.openByTrigger(triggerId);
 	}
 }
-
-const imperativeEvent = () => ({ type: "sohedra" });
 
 function registerTrigger(store: FakeStore, id: string): Element {
 	const trigger = element(id);
@@ -84,8 +84,8 @@ describe("PopupHandle", () => {
 			const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {});
 			const handle = new TestHandle(scheduler);
 
-			handle[HANDLE_ATTACH](createStore(scheduler), imperativeEvent);
-			handle[HANDLE_ATTACH](createStore(scheduler), imperativeEvent);
+			handle[HANDLE_ATTACH](createStore(scheduler));
+			handle[HANDLE_ATTACH](createStore(scheduler));
 			// The check waits a frame, so a transient overlap does not warn at once.
 			expect(consoleWarn).not.toHaveBeenCalled();
 
@@ -101,8 +101,8 @@ describe("PopupHandle", () => {
 			const handle = new TestHandle(scheduler);
 			const previousStore = createStore(scheduler);
 			const activeStore = createStore(scheduler);
-			handle[HANDLE_ATTACH](previousStore, imperativeEvent);
-			handle[HANDLE_ATTACH](activeStore, imperativeEvent);
+			handle[HANDLE_ATTACH](previousStore);
+			handle[HANDLE_ATTACH](activeStore);
 			registerTrigger(handle.fallback, "trigger");
 			registerTrigger(previousStore, "trigger");
 			const activeTrigger = registerTrigger(activeStore, "trigger");

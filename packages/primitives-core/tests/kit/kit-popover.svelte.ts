@@ -21,6 +21,8 @@ export interface PopoverOptions {
 	accepts?: () => boolean;
 	/** False leaves the store unconnected; by default it connects in an effect root, as the Root does. */
 	connect?: boolean;
+	/** The platform's event for a change a handle asks for, as the Root's platform gives it. */
+	imperativeEvent?: () => unknown;
 }
 
 /**
@@ -53,6 +55,7 @@ export function createPopover(initial: Partial<PopoverProps> = {}, options: Popo
 		tree,
 		nested: false,
 		platform,
+		imperativeEvent: options.imperativeEvent,
 	});
 	const disconnect = options.connect === false ? () => {} : root(() => store.connect());
 	flushSync();

@@ -167,8 +167,6 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 		// While a change runs, the popup's open state holds its previous value: the value is written
 		// from `onOpenChange`, before the change is announced and committed, which reads it.
 		let held: boolean | undefined = $state();
-		// The menu's node is its own: the popup joins the tree only with its Positioner.
-		const { nodeId, parentNodeId, ...popupDeps } = deps;
 		// The popup is open while the value is non-nullish; a change writes the proposed value from
 		// `onOpenChange`, so `onValueChange` sees what `onOpenChange` would and may cancel it.
 		this.popup = new PopupStore(
@@ -188,7 +186,7 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 				onOpenChangeComplete: props().onOpenChangeComplete,
 			}),
 			{
-				...popupDeps,
+				...deps,
 				// Writing the open state ends the hold: the change commits.
 				open: bound(
 					() => held ?? value.current != null,
@@ -203,19 +201,19 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 					close: (request) => this.#route(request),
 					unmounted: () => this.#unmounted(),
 				},
-				// The menu dismisses only while a trigger owns the popup.
 				answers: {
 					hoverPopupEnabled: () =>
 						this.#contextTriggerId != null && (this.floatingElement != null || this.value == null),
 					closeDelay: () => this.#props().closeDelay ?? NAVIGATION_MENU_CLOSE_DELAY,
+					// The menu dismisses only while a trigger owns the popup.
 					dismissProps: () => ({ enabled: this.dismissEnabled }),
 				},
 			},
 		);
 		this.#props = props;
 		this.#parent = deps.parent;
-		this.treeNodeId = nodeId;
-		this.parentNodeId = parentNodeId;
+		this.treeNodeId = deps.nodeId;
+		this.parentNodeId = deps.parentNodeId;
 		this.#value = value;
 		this.#proposal = proposal;
 		this.#menuTriggers = triggers;

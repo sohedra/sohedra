@@ -91,8 +91,6 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 	readonly #props: () => DialogStoreProps<Payload, T>;
 	readonly #variant: DialogVariant;
 	readonly #parent: DialogParentView | null;
-	/** The dialog's node in the popup tree, fixed when its Root is built. */
-	readonly nodeId: string;
 	readonly #parentNodeId: string | null;
 
 	// 2. Owned objects
@@ -170,12 +168,12 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 		this.#props = props;
 		this.#variant = variant;
 		this.#parent = deps.parent ?? null;
-		this.nodeId = deps.nodeId;
 		this.#parentNodeId = deps.parentNodeId;
 		// A close without a trigger takes the active one; an unmounted dialog forgets its nested
 		// dialogs. The press type follows the backdrop and `modal`.
 		this.popup = new PopupStore(props, {
 			...deps,
+			fixedNodeId: deps.nodeId,
 			kind,
 			hooks: {
 				close: ({ next, details }) => {
@@ -332,7 +330,7 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 		this.titleId.connect();
 		this.descriptionId.connect();
 		// The dialog is a node of the popup tree while its Root is mounted.
-		$effect(() => this.popup.joinPopupTree(this.nodeId, this.#parentNodeId));
+		$effect(() => this.popup.joinPopupTree(this.popup.nodeId!, this.#parentNodeId));
 		// While open, tells the dialog this one is nested in how many dialogs are open from here down.
 		$effect(() => {
 			const parent = this.#parent;

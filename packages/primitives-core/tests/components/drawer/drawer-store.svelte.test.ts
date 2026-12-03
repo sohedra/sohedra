@@ -30,7 +30,7 @@ describe("DrawerStore", () => {
 	describe("snap points", () => {
 		it("resets the active snap point when closing", () => {
 			const { drawer, dialog, props } = setup({ snapPoints: ["100px", "300px", 1], snapPoint: 1 });
-			dialog.popup.setOpen(false, close() as never);
+			dialog.popup.setOpen(false, close());
 			flushSync();
 			expect(props.snapPoint).toBe("100px");
 			expect(drawer.activeSnapPoint).toBe("100px");
@@ -43,7 +43,7 @@ describe("DrawerStore", () => {
 			});
 			expect(drawer.activeSnapPoint).toBe("300px");
 			drawer.setActiveSnapPoint(1, none());
-			dialog.popup.setOpen(false, close() as never);
+			dialog.popup.setOpen(false, close());
 			flushSync();
 			expect(drawer.activeSnapPoint).toBe("300px");
 		});
@@ -55,7 +55,7 @@ describe("DrawerStore", () => {
 				snapPoint: 1,
 				onSnapPointChange,
 			});
-			dialog.popup.setOpen(false, close() as never);
+			dialog.popup.setOpen(false, close());
 			expect(onSnapPointChange).toHaveBeenCalledWith(
 				"100px",
 				expect.objectContaining({ reason: REASONS.closePress }),
@@ -72,7 +72,7 @@ describe("DrawerStore", () => {
 					}
 				},
 			});
-			dialog.popup.setOpen(false, close() as never);
+			dialog.popup.setOpen(false, close());
 			flushSync();
 			expect(dialog.popup.open).toBe(true);
 			expect(drawer.activeSnapPoint).toBe(1);

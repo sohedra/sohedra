@@ -23,7 +23,7 @@
 	const dialog = drawer.dialog;
 	DialogPortalContext.get("Drawer.Popup");
 	// Popups rendered in the Popup are the drawer's children in the popup tree.
-	PopupNodeContext.set(dialog.nodeId);
+	PopupNodeContext.set(dialog.popup.nodeId!);
 
 	// 3. Shared behaviours
 	const popup = usePopupElement(dialog.popup, () => ({

@@ -165,8 +165,9 @@ export interface PopupStoreKind {
 }
 
 /**
- * The answers of a kind of popup that follow its live state, asked whenever they are read. A
- * missing one is the kind's behaviour row's.
+ * The answers of a kind of popup that follow its live state. `PopupStore` caches each one without
+ * arguments, so it is asked again when its inputs change; `dismissProps` is asked at each dismissal
+ * and the others with each call. A missing one is the kind's behaviour row's.
  */
 export interface PopupAnswers {
 	/** Whether the Popup's focus management is off now. */

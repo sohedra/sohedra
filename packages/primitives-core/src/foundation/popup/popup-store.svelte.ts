@@ -70,7 +70,7 @@ export class PopupStore<
 > {
 	// 1. Inputs
 	/** The kind's hooks for the open pipeline. */
-	readonly #hooks: PopupHooks<Details, Source, this>;
+	readonly #hooks: PopupHooks<Details, Source>;
 	/** The kind's live answers over its row's, asked by the cached answers below. */
 	readonly #answers: PopupAnswers & ReturnType<typeof createRowAnswers>;
 	readonly #applyKindData: ((data: Data) => void) | undefined;
@@ -207,14 +207,13 @@ export class PopupStore<
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(
 		props: () => PopupStoreProps<Details>,
-		deps: PopupStoreDeps<T> &
-			PopupKindDeps<Details, Source, Data, PopupStore<Payload, T, Details, Source, Data>>,
+		deps: PopupStoreDeps<T> & PopupKindDeps<Details, Source, Data>,
 	) {
 		const { kind, platform } = deps;
 		this.#hooks = deps.hooks ?? {};
 		this.#answers = { ...createRowAnswers(kind.behavior, this), ...deps.answers };
 		this.#applyKindData = deps.applyTriggerData;
-		this.#nodeId = deps.nodeId;
+		this.#nodeId = deps.fixedNodeId;
 		this.#props = props;
 		this.#detached = deps.detached ?? false;
 		this.imperativeEvent = deps.imperativeEvent ?? (() => undefined);
@@ -397,10 +396,10 @@ export class PopupStore<
 	};
 
 	/** Applies the owning trigger's forwarded data: the payload, then the kind's own. */
-	applyTriggerData(data: Data): void {
+	applyTriggerData = (data: Data): void => {
 		this.#payload = data.payload;
 		this.#applyKindData?.(data);
-	}
+	};
 
 	/**
 	 * Registers a trigger element under `id`: refreshes the active trigger's element and data, or
@@ -450,7 +449,7 @@ export class PopupStore<
 				if (dropsPayload(this.behavior.payloadWithoutTrigger, next, this.activeTriggerId)) {
 					this.#payload = undefined;
 				}
-				(next ? hooks.opened : hooks.closed)?.call(hooks, request, this);
+				(next ? hooks.opened : hooks.closed)?.call(hooks, request);
 			}
 		});
 		return accepted;
@@ -542,7 +541,7 @@ export class PopupStore<
 			this.activeTrigger.set(null, null);
 			this.#reason = null;
 			this.#preventUnmount = false;
-			this.#hooks.unmounted?.(this);
+			this.#hooks.unmounted?.();
 			callUser(this.#props().onOpenChangeComplete, false);
 		});
 	};
