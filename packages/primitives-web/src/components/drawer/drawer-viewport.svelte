@@ -289,6 +289,7 @@
 			untrack(() => feedback.applyProgress(progress, true, false)),
 		);
 	});
+	// An opening starts from a clean swipe: no leftover swipe variables or release.
 	watch.pre(
 		() => dialog.popup.open,
 		(open) => {
@@ -301,7 +302,6 @@
 			}
 			feedback.clearRelease();
 		},
-		{ lazy: false },
 	);
 	// A Viewport that goes away leaves no swipe progress or swiping mark behind.
 	$effect.pre(

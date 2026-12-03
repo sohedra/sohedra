@@ -1,6 +1,7 @@
 // The comment rules of contributing/code.md that lint can't hold, in the primitives packages:
-// - effect-comment: every `$effect`, `$effect.pre` and `watch` call in `src/` has a comment above
-//   it that says what outside thing it keeps in step. One-line `const` captures may sit between.
+// - effect-comment: every `$effect`, `$effect.pre`, `watch` and `watch.pre` call in `src/` has a
+//   comment above it that says what outside thing it keeps in step. One-line `const` captures may
+//   sit between.
 // - comment-length: a comment this branch adds or changes runs three lines at most, counting the
 //   lines with text. Doc comments, `@component` comments and tool directives don't count.
 // - banned-words: no file names the library the primitives started from, uses the words of
@@ -21,7 +22,7 @@ import { sourceFiles } from "./source-files.ts";
 const MAX_LINES = 3;
 const SOURCE = /\.(?:[cm]?[jt]s|svelte)$/;
 const TEXT = /\.(?:[cm]?[jt]s|svelte|json|jsonc|md|css|html|txt|yml|yaml)$/;
-const EFFECT = /(?:\$effect(?:\.pre)?|(?<![\w.$])watch)\(/;
+const EFFECT = /(?:\$effect(?:\.pre)?|(?<![\w.$])watch(?:\.pre)?)\(/;
 const CAPTURE = /^(?:const|let)\s+[\w$]+(?:\s*:\s*[^=]+)?\s*=\s*[^;]*;$/;
 const TOOL =
 	/^(?:\/\/\/|\/\/\s*(?:oxlint-|eslint-|@ts-|prettier-ignore|svelte-ignore)|<!--\s*svelte-ignore)|@__PURE__|#__NO_SIDE_EFFECTS__/;

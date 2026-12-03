@@ -338,10 +338,10 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 		}
 		// A drawer that goes away no longer counts as open in the provider.
 		$effect.pre(() => () => provider.removeDrawer(this));
+		// The provider knows whether the drawer is open.
 		watch.pre(
 			() => this.dialog.popup.open,
 			(open) => provider.setDrawerOpen(this, open),
-			{ lazy: false },
 		);
 	}
 }
