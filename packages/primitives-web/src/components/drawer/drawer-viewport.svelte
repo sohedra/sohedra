@@ -55,7 +55,7 @@
 	const nestedDrawerOpen = $derived(dialog.nestedOpenDrawerCount > 0);
 	const axis = $derived(drawer.vertical ? ("vertical" as const) : ("horizontal" as const));
 	const crossAxis = $derived(drawer.vertical ? ("horizontal" as const) : ("vertical" as const));
-	const popup = () => dialog.popupElement as HTMLElement | null;
+	const popup = () => dialog.popup.popupElement as HTMLElement | null;
 
 	// What the swipe shows outside the popup's own drag, and its release.
 	const feedback = new DrawerViewportFeedback(drawer, provider);
@@ -72,7 +72,7 @@
 	// The swipe to dismiss (pointer and touch, with snap points and nested drawers).
 	const swipe = useDrawerSwipe(drawer.swipe, {
 		get enabled() {
-			return dialog.mounted && !nestedDrawerOpen;
+			return dialog.popup.mounted && !nestedDrawerOpen;
 		},
 		get directions() {
 			return drawer.swipeDirections;
@@ -132,7 +132,7 @@
 
 	// 4. Own wiring
 	// While closing, the viewport lets pointer input through to the page.
-	const style = $derived(dialog.open ? undefined : "pointer-events: none");
+	const style = $derived(dialog.popup.open ? undefined : "pointer-events: none");
 
 	function pointerEnd(event: PointerEvent): boolean {
 		lastPointerType = "";
@@ -153,7 +153,7 @@
 	function onpointerdown(event: PointerEvent) {
 		lastPointerType = event.pointerType;
 		ignoreNextTouchStartFromPen = event.pointerType === "pen";
-		if (!dialog.open || !dialog.mounted || nestedDrawerOpen) {
+		if (!dialog.popup.open || !dialog.popup.mounted || nestedDrawerOpen) {
 			return;
 		}
 		const current = event.currentTarget as HTMLElement;
@@ -189,7 +189,7 @@
 			resetTouch(false);
 			return;
 		}
-		if (!dialog.open || !dialog.mounted || nestedDrawerOpen) {
+		if (!dialog.popup.open || !dialog.popup.mounted || nestedDrawerOpen) {
 			resetTouch(false);
 			return;
 		}
@@ -243,7 +243,7 @@
 
 	// The document's touch moves while the drawer is open, claimed before they reach the page.
 	function attachTouchMove(root: HTMLElement) {
-		if (!dialog.open || !dialog.mounted) {
+		if (!dialog.popup.open || !dialog.popup.mounted) {
 			return;
 		}
 		return connectViewportTouchMove(root, {
@@ -282,14 +282,15 @@
 		if (!range || drawer.swipe.swiping) {
 			return;
 		}
-		const progress = !dialog.open || dialog.nestedInDialog ? 0 : (drawer.snapPointProgress ?? 0);
+		const progress =
+			!dialog.popup.open || dialog.nestedInDialog ? 0 : (drawer.snapPointProgress ?? 0);
 		void drawer.stack.frontmostHeight;
 		return webScheduler.microtask(() =>
 			untrack(() => feedback.applyProgress(progress, true, false)),
 		);
 	});
 	watch.pre(
-		() => dialog.open,
+		() => dialog.popup.open,
 		(open) => {
 			if (!open) {
 				return;
@@ -322,7 +323,7 @@
 		state={dialog.viewportState}
 		attrs={drawerViewportStateMapping}
 		role="presentation"
-		hidden={!dialog.mounted}
+		hidden={!dialog.popup.mounted}
 		{style}
 		{onpointerdown}
 		{onpointermove}

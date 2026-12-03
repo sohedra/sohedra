@@ -3,6 +3,7 @@ import { untrack } from "svelte";
 import { type SwipeDirection, SwipeInteraction } from "../../foundation/gesture/index.js";
 import {
 	callUser,
+	type ChangeEventDetails,
 	createChangeEventDetails,
 	type PlatformTypes,
 	type Bound,
@@ -25,6 +26,7 @@ import type {
 	DrawerContentState,
 	DrawerPopupState,
 	DrawerRootChangeEventDetails,
+	DrawerRootChangeEventReason,
 	DrawerRootSnapPointChangeEventDetails,
 	DrawerSnapPoint,
 } from "./drawer-types.js";
@@ -173,15 +175,16 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 	/** `--drawer-height`: the measured height while a nested drawer is present or it closes. */
 	readonly popupHeightVar: number | null = $derived.by(() => {
 		const height = this.stack.popupHeight;
-		const autoHeight = !this.stack.hasNestedDrawer && this.dialog.transitionStatus !== "ending";
+		const autoHeight =
+			!this.stack.hasNestedDrawer && this.dialog.popup.transitionStatus !== "ending";
 		return height && !autoHeight ? height : null;
 	});
 
 	/** The Popup part's state. */
 	readonly popupState: DrawerPopupState = $derived.by(() => ({
-		open: this.dialog.open,
+		open: this.dialog.popup.open,
 		nested: this.dialog.nestedInDialog,
-		transitionStatus: this.dialog.transitionStatus,
+		transitionStatus: this.dialog.popup.transitionStatus,
 		expanded: this.expanded,
 		nestedDrawerOpen: this.dialog.nestedOpenDrawerCount > 0,
 		nestedDrawerSwiping: this.stack.nestedSwiping,
@@ -236,7 +239,7 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** Whether the drawer hears the system's close requests: the topmost open drawer. */
 	get hearsCloseRequests(): boolean {
-		return this.dialog.open && this.dialog.isTopmost;
+		return this.dialog.popup.open && this.dialog.isTopmost;
 	}
 
 	/** Whether the Viewport's swipe is running (`data-swiping`). */
@@ -251,12 +254,9 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	setOpen = (
 		next: boolean,
-		details: Omit<DrawerRootChangeEventDetails<T>, "preventUnmountOnClose">,
+		details: ChangeEventDetails<DrawerRootChangeEventReason, {}, T>,
 	): void => {
-		this.dialog.setOpen(
-			next,
-			details as unknown as Parameters<DialogStore<unknown, T>["setOpen"]>[1],
-		);
+		this.dialog.popup.setOpen(next, details);
 	};
 
 	/**
@@ -265,10 +265,10 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 	 * canceled, so the platform keeps listening for the next request.
 	 */
 	requestClose = (
-		details: Omit<DrawerRootChangeEventDetails<T>, "preventUnmountOnClose">,
+		details: ChangeEventDetails<DrawerRootChangeEventReason, {}, T>,
 		cancelable: boolean,
 	): boolean => {
-		if (!untrack(() => this.dialog.open)) {
+		if (!untrack(() => this.dialog.popup.open)) {
 			return false;
 		}
 		if (!cancelable) {
@@ -331,7 +331,7 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	connect(): void {
 		this.#snapPoint.connect();
-		this.stack.connect(this.dialog);
+		this.stack.connect(this.dialog.popup);
 		const provider = this.#provider;
 		if (!provider) {
 			return;
@@ -339,7 +339,7 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 		// A drawer that goes away no longer counts as open in the provider.
 		$effect.pre(() => () => provider.removeDrawer(this));
 		watch.pre(
-			() => this.dialog.open,
+			() => this.dialog.popup.open,
 			(open) => provider.setDrawerOpen(this, open),
 			{ lazy: false },
 		);

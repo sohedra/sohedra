@@ -26,7 +26,7 @@
 	PopupNodeContext.set(dialog.nodeId);
 
 	// 3. Shared behaviours
-	const popup = usePopupElement(dialog, () => ({
+	const popup = usePopupElement(dialog.popup, () => ({
 		id: id ?? undefined,
 		initialFocus,
 		finalFocus,
@@ -47,12 +47,12 @@
 	state={drawer.popupState}
 	attrs={drawerPopupStateMapping}
 	{...own}
-	id={partId(id, dialog.defaultPopupId)}
+	id={partId(id, dialog.popup.defaultPopupId)}
 	role={dialog.role}
 	{...FOCUSABLE_POPUP_PROPS}
 	aria-labelledby={dialog.titleId.current}
 	aria-describedby={dialog.descriptionId.current}
-	hidden={!dialog.mounted}
+	hidden={!dialog.popup.mounted}
 	{style}
 	user={rest}
 />{#if popup.guarded}<span {...popup.guardAfter}></span>{/if}

@@ -197,6 +197,7 @@ export class PopupStore<
 		this.hooks = deps.hooks ?? {};
 		this.#answers = { ...createRowAnswers(kind.behavior, this), ...deps.answers };
 		this.#kind = deps;
+		this.#nodeId = deps.nodeId;
 		this.#props = props;
 		this.#detached = deps.detached ?? false;
 		this.#imperativeEvent = deps.imperativeEvent ?? (() => undefined);
@@ -279,9 +280,9 @@ export class PopupStore<
 		return this.#popupElement;
 	}
 
-	/** The Positioner's element: the positioned element that holds the popup. */
+	/** The Positioner's element: the positioned element that holds the popup (see `placedBy`). */
 	get positionerElement(): T["element"] | null {
-		return this.#positionerElement;
+		return this.behavior.placedBy === "popup" ? this.#popupElement : this.#positionerElement;
 	}
 
 	/** The payload of the trigger that opened the popup. */
@@ -321,6 +322,11 @@ export class PopupStore<
 	/** Whether the Popup traps focus: never, unless the kind says. */
 	get focusManagerModal(): boolean {
 		return this.#answers.focusManagerModal();
+	}
+
+	/** Whether focus leaving the popup closes it: always, unless the kind says. */
+	get closeOnFocusOut(): boolean {
+		return this.#answers.closeOnFocusOut();
 	}
 
 	/** Whether the page scroll is locked: never, unless the kind says. */

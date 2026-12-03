@@ -103,14 +103,14 @@
 	dialog.connect();
 	drawer.connect();
 	DialogRootContext.set(store);
-	PopupDialogContext.set(store);
+	PopupDialogContext.set(store.popup);
 	DrawerRootContext.set(drawer);
 
 	// 3. Shared behaviours
-	usePopupRoot(dialog, { dismissible: (event) => isDialogDismissingPress(store, event) });
+	usePopupRoot(dialog.popup, { dismissible: (event) => isDialogDismissingPress(store, event) });
 	usePageScrollLock(() => ({
 		enabled: dialog.scrollLockEnabled,
-		element: dialog.popupElement,
+		element: dialog.popup.popupElement,
 	}));
 	// Android's back gesture closes the topmost open drawer.
 	useDrawerCloseWatcher(drawer);
@@ -126,8 +126,8 @@
 	 * `preventUnmountOnClose()` in `onOpenChange` first.
 	 */
 	export function unmount(): void {
-		dialog.unmount();
+		dialog.popup.unmount();
 	}
 </script>
 
-{@render children?.({ payload: dialog.payload })}
+{@render children?.({ payload: dialog.popup.payload })}

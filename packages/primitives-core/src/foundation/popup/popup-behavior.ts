@@ -87,6 +87,11 @@ export interface PopupBehavior {
 	 * render it through the exit and after (`kept`). Absent, forgets it.
 	 */
 	readonly openMethod?: "kept" | undefined;
+	/**
+	 * Which element is placed on the page: the popup itself (`popup`), for a popup with no
+	 * Positioner (a dialog), whose element stands for the Positioner's. Absent, its Positioner.
+	 */
+	readonly placedBy?: "popup" | undefined;
 }
 
 /** The rows, one per kind of popup. */
@@ -131,12 +136,14 @@ export const POPUP_BEHAVIOR = {
 		restoreFocus: "popup",
 		initialFocus: "popup-on-touch",
 		trigger: { recordsOpenMethod: true, opensOnPress: true },
+		placedBy: "popup",
 	},
 	drawer: {
 		outsidePress: { mouse: "intentional", touch: "sloppy" },
 		restoreFocus: "popup",
 		initialFocus: "popup",
 		trigger: { recordsOpenMethod: true, opensOnPress: true },
+		placedBy: "popup",
 	},
 	navigationMenu: {
 		outsidePress: "intentional",
@@ -166,6 +173,8 @@ export interface PopupAnswers {
 	readonly focusManagerDisabled?: (() => boolean) | undefined;
 	/** Whether the Popup traps focus now. */
 	readonly focusManagerModal?: (() => boolean) | undefined;
+	/** Whether focus leaving the popup closes it now. */
+	readonly closeOnFocusOut?: (() => boolean) | undefined;
 	/** Whether the page scroll is locked now. */
 	readonly anchoredScrollLockEnabled?: (() => boolean) | undefined;
 	/** Whether a hovered popup stays open now. */
@@ -194,6 +203,7 @@ export function createRowAnswers(
 	return {
 		focusManagerDisabled: () => !behavior.restoreFocus || !popup.mounted,
 		focusManagerModal: () => false,
+		closeOnFocusOut: () => true,
 		anchoredScrollLockEnabled: () => false,
 		hoverPopupEnabled: () => hover,
 		positionerIgnoresPointer: () =>

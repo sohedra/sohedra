@@ -483,10 +483,10 @@ describe("Drawer.SwipeArea", () => {
 			onStore: (value: DialogStore<unknown, WebTypes>) => (store = value),
 		});
 		const swipeArea = page.getByTestId("swipe-area").element();
-		expect(store!.triggers.getById("first")).toBe(swipeArea);
+		expect(store!.popup.triggers.getById("first")).toBe(swipeArea);
 		await screen.rerender({ swipeAreaId: "second" });
-		expect(store!.triggers.getById("first")).toBeUndefined();
-		expect(store!.triggers.getById("second")).toBe(swipeArea);
-		expect(store!.triggers.size).toBe(1);
+		expect(store!.popup.triggers.getById("first")).toBeUndefined();
+		expect(store!.popup.triggers.getById("second")).toBe(swipeArea);
+		expect(store!.popup.triggers.size).toBe(1);
 	});
 });

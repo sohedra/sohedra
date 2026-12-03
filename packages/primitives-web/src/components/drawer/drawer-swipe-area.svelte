@@ -60,7 +60,7 @@
 	);
 	const dismissDirection = $derived(OPPOSITE_SWIPE_DIRECTION[openDirection]);
 	let active = $state(false);
-	const enabled = $derived(!disabled && (!dialog.open || active));
+	const enabled = $derived(!disabled && (!dialog.popup.open || active));
 
 	// What the area draws on the popup, the backdrop and the provider while it is swiped open.
 	const styles = new SwipeAreaStyles(drawer, provider);
@@ -107,8 +107,8 @@
 
 	// Draws the popup following the finger.
 	function applyMovement() {
-		const popup = dialog.popupElement as HTMLElement | null;
-		if (!popup || !dialog.open || !dialog.mounted) {
+		const popup = dialog.popup.popupElement as HTMLElement | null;
+		if (!popup || !dialog.popup.open || !dialog.popup.mounted) {
 			return;
 		}
 		if (closedOffset == null) {
@@ -181,7 +181,7 @@
 				if (!openedBySwipe && displacement < MIN_SWIPE_START_DISTANCE) {
 					return;
 				}
-				if (!openedBySwipe && !dialog.open) {
+				if (!openedBySwipe && !dialog.popup.open) {
 					openedBySwipe = true;
 					setOpen(true, startEvent);
 				}
@@ -193,14 +193,14 @@
 				const opens = swipeAreaOpens({
 					...release,
 					openDirection,
-					threshold: swipeOpenThreshold(popupSize(dialog.popupElement as HTMLElement | null)),
+					threshold: swipeOpenThreshold(popupSize(dialog.popup.popupElement as HTMLElement | null)),
 					disabled,
 				});
 				if (opens) {
-					if (!dialog.open) {
+					if (!dialog.popup.open) {
 						setOpen(true, release.event);
 					}
-				} else if (openedBySwipe && dialog.open) {
+				} else if (openedBySwipe && dialog.popup.open) {
 					setOpen(false, release.event);
 				}
 				finish();
@@ -213,7 +213,7 @@
 	// 4. Own wiring
 	// Named apart from `$state`, which this script also uses.
 	const areaState: DrawerSwipeAreaState = $derived({
-		open: dialog.open,
+		open: dialog.popup.open,
 		swiping: swipe.swiping,
 		swipeDirection: openDirection,
 		disabled,
@@ -258,7 +258,7 @@
 	// Registration as one of the drawer's triggers, and the gesture's element.
 	function attachSwipeArea(node: HTMLElement) {
 		element = node;
-		const unregister = dialog.registerTrigger(id, node, { payload: undefined });
+		const unregister = dialog.popup.registerTrigger(id, node, { payload: undefined });
 		return () => {
 			unregister();
 			if (element === node) {
@@ -269,8 +269,8 @@
 
 	// The render that opens the drawer resets the popup's swipe variables: re-apply the drag.
 	$effect.pre(() => {
-		void dialog.mounted;
-		void dialog.popupElement;
+		void dialog.popup.mounted;
+		void dialog.popup.popupElement;
 		if (active && untrack(() => styles.applied)) {
 			untrack(applyMovement);
 		}

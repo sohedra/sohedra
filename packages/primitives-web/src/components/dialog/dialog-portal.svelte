@@ -27,12 +27,12 @@
 
 	// 2. Store and context
 	const dialog = DialogRootContext.get("Dialog.Portal");
-	const portal = new PopupPortalStore<WebTypes>(() => ({ keepMounted }), { popup: dialog });
+	const portal = new PopupPortalStore<WebTypes>(() => ({ keepMounted }), { popup: dialog.popup });
 	DialogPortalContext.set(portal);
 
 	// 3. Shared behaviours
 	// A press anywhere in the portal is inside the popups this one is nested in.
-	const inside = useAncestorsInsideMarker(dialog);
+	const inside = useAncestorsInsideMarker(dialog.popup);
 
 	// 4. Own wiring
 	// The internal backdrop's element: an outside press on it dismisses the dialog.
@@ -48,7 +48,7 @@
 		<div
 			role="presentation"
 			{...internalBackdrop}
-			inert={!dialog.open}
+			inert={!dialog.popup.open}
 			style="position: fixed; inset: 0; user-select: none; -webkit-user-select: none"
 			{@attach attachInternalBackdrop}
 		></div>

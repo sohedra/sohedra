@@ -72,9 +72,9 @@ export function useDrawerPopupLayout(
 	// The popup's height while mounted (measured again when a nested drawer opens), for the nested
 	// stack and the snap points.
 	$effect.pre(() => {
-		const element = dialog.popupElement as HTMLElement | null;
+		const element = dialog.popup.popupElement as HTMLElement | null;
 		void dialog.nestedOpenDrawerCount;
-		if (!dialog.mounted) {
+		if (!dialog.popup.mounted) {
 			drawer.stack.clearPopupHeight();
 			return;
 		}
@@ -98,7 +98,7 @@ export function useDrawerPopupLayout(
 			return;
 		}
 		const viewport = drawer.viewportElement as HTMLElement | null;
-		const html = ownerDocument(viewport ?? dialog.popupElement).documentElement;
+		const html = ownerDocument(viewport ?? dialog.popup.popupElement).documentElement;
 		const measure = () => {
 			const fontSize = Number.parseFloat(getComputedStyle(html).fontSize);
 			drawer.measureViewport(viewport ? viewport.offsetHeight : html.clientHeight, fontSize);

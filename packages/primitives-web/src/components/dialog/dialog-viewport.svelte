@@ -18,7 +18,7 @@
 
 	// 4. Own wiring
 	// While closing, the viewport lets pointer input through to the page.
-	const style = $derived(dialog.open ? undefined : "pointer-events: none");
+	const style = $derived(dialog.popup.open ? undefined : "pointer-events: none");
 </script>
 
 {#if portal.mounted}
@@ -28,7 +28,7 @@
 		state={dialog.viewportState}
 		attrs={dialogPopupStateMapping}
 		role="presentation"
-		hidden={!dialog.mounted}
+		hidden={!dialog.popup.mounted}
 		{style}
 		user={rest}
 	/>

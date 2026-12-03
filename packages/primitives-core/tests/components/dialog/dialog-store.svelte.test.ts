@@ -26,22 +26,22 @@ describe("DialogStore", () => {
 		const { store } = setup({ defaultOpen: true });
 		expect(store.modal).toBe(true);
 		expect(store.role).toBe("dialog");
-		expect(store.focusManagerModal).toBe(true);
+		expect(store.popup.focusManagerModal).toBe(true);
 		expect(store.scrollLockEnabled).toBe(true);
 		expect(store.internalBackdropMounted).toBe(true);
-		expect(store.closeOnFocusOut).toBe(true);
+		expect(store.popup.closeOnFocusOut).toBe(true);
 	});
 
 	it("traps focus without locking scroll or blocking the page for modal='trap-focus'", () => {
 		const { store } = setup({ defaultOpen: true, modal: "trap-focus" });
-		expect(store.focusManagerModal).toBe(true);
+		expect(store.popup.focusManagerModal).toBe(true);
 		expect(store.scrollLockEnabled).toBe(false);
 		expect(store.internalBackdropMounted).toBe(false);
 	});
 
 	it("neither traps focus nor locks scroll when modal={false}", () => {
 		const { store } = setup({ defaultOpen: true, modal: false });
-		expect(store.focusManagerModal).toBe(false);
+		expect(store.popup.focusManagerModal).toBe(false);
 		expect(store.scrollLockEnabled).toBe(false);
 		expect(store.internalBackdropMounted).toBe(false);
 	});
@@ -54,7 +54,7 @@ describe("DialogStore", () => {
 		expect(store.role).toBe("alertdialog");
 		expect(store.modal).toBe(true);
 		expect(store.disablePointerDismissal).toBe(true);
-		expect(store.closeOnFocusOut).toBe(false);
+		expect(store.popup.closeOnFocusOut).toBe(false);
 		expect(store.dismissesOnOutsidePress(PRIMARY)).toBe(false);
 	});
 
@@ -62,13 +62,13 @@ describe("DialogStore", () => {
 		const dialog = setup().store;
 		const drawer = setup({}, { variant: "drawer" }).store;
 		const popup = element("popup");
-		dialog.setPopupElement(popup);
-		drawer.setPopupElement(popup);
-		expect(dialog.resolveInitialFocus(undefined)).toBe(dialog.defaultInitialFocus);
-		expect(dialog.defaultInitialFocus("touch")).toBe(popup);
-		expect(dialog.defaultInitialFocus("mouse")).toBe(true);
-		expect(drawer.defaultInitialFocus("mouse")).toBe(popup);
-		expect(drawer.defaultInitialFocus("keyboard")).toBe(popup);
+		dialog.popup.setPopupElement(popup);
+		drawer.popup.setPopupElement(popup);
+		expect(dialog.popup.resolveInitialFocus(undefined)).toBe(dialog.popup.defaultInitialFocus);
+		expect(dialog.popup.defaultInitialFocus("touch")).toBe(popup);
+		expect(dialog.popup.defaultInitialFocus("mouse")).toBe(true);
+		expect(drawer.popup.defaultInitialFocus("mouse")).toBe(popup);
+		expect(drawer.popup.defaultInitialFocus("keyboard")).toBe(popup);
 	});
 
 	describe("outside presses", () => {
@@ -102,7 +102,7 @@ describe("DialogStore", () => {
 		it("never dismisses with disablePointerDismissal", () => {
 			const { store } = setup({ defaultOpen: true, disablePointerDismissal: true });
 			expect(store.dismissesOnOutsidePress(PRIMARY)).toBe(false);
-			expect(store.closeOnFocusOut).toBe(false);
+			expect(store.popup.closeOnFocusOut).toBe(false);
 		});
 
 		it("dismisses on the click with a backdrop; trap-focus dismisses on a mouse press start", () => {
@@ -125,8 +125,8 @@ describe("DialogStore", () => {
 			const { store } = setup();
 			expect(store.pressOpen(true)).toBe(true);
 			const trigger = element("t");
-			store.triggers.add("t", trigger);
-			store.setOpen(true, press(trigger), { eventType: "click" });
+			store.popup.triggers.add("t", trigger);
+			store.popup.setOpen(true, press(trigger), { eventType: "click" });
 			expect(store.pressOpen(true)).toBe(false);
 			expect(store.pressOpen(false)).toBe(true);
 		});
@@ -136,10 +136,10 @@ describe("DialogStore", () => {
 		const onOpenChange = vi.fn();
 		const { store } = setup({ onOpenChange });
 		const trigger = element("t");
-		store.triggers.add("t", trigger);
-		store.setOpen(true, press(trigger), { eventType: "click" });
+		store.popup.triggers.add("t", trigger);
+		store.popup.setOpen(true, press(trigger), { eventType: "click" });
 		flushSync();
-		store.setOpen(false, escape());
+		store.popup.setOpen(false, escape());
 		expect(onOpenChange).toHaveBeenLastCalledWith(
 			false,
 			expect.objectContaining({ trigger, reason: REASONS.escapeKey }),
@@ -155,23 +155,23 @@ describe("DialogStore", () => {
 			expect(child.store.nestedInDialog).toBe(true);
 			expect(parent.store.nestedInDialog).toBe(false);
 
-			child.store.setOpen(true, press(), { eventType: "click" });
+			child.store.popup.setOpen(true, press(), { eventType: "click" });
 			flushSync();
 			expect(parent.store.nestedOpenDialogCount).toBe(1);
 			expect(parent.store.isTopmost).toBe(false);
 			expect(child.store.isTopmost).toBe(true);
 
-			grandchild.store.setOpen(true, press(), { eventType: "click" });
+			grandchild.store.popup.setOpen(true, press(), { eventType: "click" });
 			flushSync();
 			expect(child.store.nestedOpenDialogCount).toBe(1);
 			expect(parent.store.nestedOpenDialogCount).toBe(2);
 
-			grandchild.store.setOpen(false, escape());
+			grandchild.store.popup.setOpen(false, escape());
 			flushSync();
 			expect(child.store.nestedOpenDialogCount).toBe(0);
 			expect(parent.store.nestedOpenDialogCount).toBe(1);
 
-			child.store.setOpen(false, escape());
+			child.store.popup.setOpen(false, escape());
 			flushSync();
 			expect(parent.store.nestedOpenDialogCount).toBe(0);
 			expect(parent.store.isTopmost).toBe(true);
@@ -180,13 +180,13 @@ describe("DialogStore", () => {
 		it("keeps its nested dialogs while closing and forgets them once it unmounts", () => {
 			const parent = setup({ defaultOpen: true });
 			parent.store.reportNestedOpen(2, 0);
-			parent.store.setOpen(false, escape());
+			parent.store.popup.setOpen(false, escape());
 			flushSync();
-			expect(parent.store.mounted).toBe(true);
+			expect(parent.store.popup.mounted).toBe(true);
 			expect(parent.store.nestedOpenDialogCount).toBe(2);
-			parent.store.unmount();
+			parent.store.popup.unmount();
 			flushSync();
-			expect(parent.store.mounted).toBe(false);
+			expect(parent.store.popup.mounted).toBe(false);
 			expect(parent.store.nestedOpenDialogCount).toBe(0);
 		});
 
@@ -195,20 +195,20 @@ describe("DialogStore", () => {
 			const drawer = setup({}, { parent: parent.store, variant: "drawer" });
 			const dialog = setup({}, { parent: drawer.store });
 
-			drawer.store.setOpen(true, press(), { eventType: "click" });
+			drawer.store.popup.setOpen(true, press(), { eventType: "click" });
 			flushSync();
 			expect(parent.store.nestedOpenDialogCount).toBe(1);
 			expect(parent.store.nestedOpenDrawerCount).toBe(1);
 
 			// A plain dialog inside the drawer counts as a dialog, not a drawer.
-			dialog.store.setOpen(true, press(), { eventType: "click" });
+			dialog.store.popup.setOpen(true, press(), { eventType: "click" });
 			flushSync();
 			expect(drawer.store.nestedOpenDialogCount).toBe(1);
 			expect(drawer.store.nestedOpenDrawerCount).toBe(0);
 			expect(parent.store.nestedOpenDialogCount).toBe(2);
 			expect(parent.store.nestedOpenDrawerCount).toBe(1);
 
-			drawer.store.setOpen(false, escape());
+			drawer.store.popup.setOpen(false, escape());
 			flushSync();
 			expect(parent.store.nestedOpenDialogCount).toBe(0);
 			expect(parent.store.nestedOpenDrawerCount).toBe(0);
@@ -224,13 +224,13 @@ describe("DialogStore", () => {
 	describe("handle", () => {
 		it("opens with a payload and no trigger, and doesn't claim a lone trigger", () => {
 			const { store } = setup();
-			store.triggers.add("t", element("t"));
+			store.popup.triggers.add("t", element("t"));
 			store.openWithPayload({ id: 1 }, event("imperative-action"));
 			flushSync();
-			expect(store.open).toBe(true);
-			expect(store.payload).toEqual({ id: 1 });
-			expect(store.activeTriggerId).toBe(null);
-			expect(store.openChangeReason).toBe(REASONS.imperativeAction);
+			expect(store.popup.open).toBe(true);
+			expect(store.popup.payload).toEqual({ id: 1 });
+			expect(store.popup.activeTriggerId).toBe(null);
+			expect(store.popup.openChangeReason).toBe(REASONS.imperativeAction);
 		});
 
 		it("is inert while no Root is attached", () => {

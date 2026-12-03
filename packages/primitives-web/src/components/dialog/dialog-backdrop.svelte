@@ -29,7 +29,7 @@
 		bind:ref
 		state={dialog.backdropState}
 		attrs={popupTransitionStateMapping}
-		mounted={dialog.mounted}
+		mounted={dialog.popup.mounted}
 		passPointer={false}
 		{own}
 		user={rest}

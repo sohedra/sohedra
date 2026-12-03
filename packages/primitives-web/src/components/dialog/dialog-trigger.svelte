@@ -40,10 +40,14 @@
 	// The trigger's dialog is its handle's while it has one, else its Root's.
 	const trigger = usePopupTrigger(root, () => ({ handle, id, disabled, data: { payload } }), {
 		part: "Dialog.Trigger",
-		view: (store) => store,
+		view: (store) => store.popup,
 	});
 	const dialog = $derived(trigger.popup);
-	const triggerState = new PopupTriggerStore<WebTypes>(() => ({ popup: dialog, id, disabled }));
+	const triggerState = new PopupTriggerStore<WebTypes>(() => ({
+		popup: dialog.popup,
+		id,
+		disabled,
+	}));
 	const button = useButton(() => ({ disabled, native: nativeButton }));
 
 	// 4. Own wiring
@@ -69,8 +73,8 @@
 	{...own}
 	{id}
 	aria-haspopup="dialog"
-	aria-expanded={dialog.activeTrigger.isOpenedBy(id)}
-	aria-controls={dialog.triggerPopupId(id)}
+	aria-expanded={dialog.popup.activeTrigger.isOpenedBy(id)}
+	aria-controls={dialog.popup.triggerPopupId(id)}
 	user={rest}
 	after={button.after}
 />

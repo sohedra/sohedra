@@ -78,7 +78,7 @@ export class DialogHandle<Payload = unknown> extends PopupHandle<DialogStore<Pay
 
 	/** Whether the dialog is currently open; `false` while no root is attached. */
 	get isOpen(): boolean {
-		return this.attachedStore?.open ?? false;
+		return this.attachedStore?.popup.open ?? false;
 	}
 }
 

@@ -58,7 +58,7 @@
 	// Keeps the focused field above the software keyboard while the drawer is open in a Viewport.
 	$effect(() => {
 		const element = root;
-		if (!dialog.mounted || !dialog.open || !element) {
+		if (!dialog.popup.mounted || !dialog.popup.open || !element) {
 			return;
 		}
 		const modal = dialog.modal;
@@ -89,7 +89,14 @@
 		},
 		onTouchEnd(event) {
 			const element = root;
-			if (!dialog.open || !dialog.mounted || nestedDrawerOpen || !element || !touchStart || moved) {
+			if (
+				!dialog.popup.open ||
+				!dialog.popup.mounted ||
+				nestedDrawerOpen ||
+				!element ||
+				!touchStart ||
+				moved
+			) {
 				resetTouch();
 				return;
 			}

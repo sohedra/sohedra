@@ -38,7 +38,10 @@ describe("DrawerStackStore", () => {
 		const child = setup({}, { parent: parent.drawer, open: false });
 		expect(parent.drawer.stack.hasNestedDrawer).toBe(false);
 
-		child.dialog.setOpen(true, createChangeEventDetails(REASONS.triggerPress, event()) as never);
+		child.dialog.popup.setOpen(
+			true,
+			createChangeEventDetails(REASONS.triggerPress, event()) as never,
+		);
 		flushSync();
 		child.drawer.stack.measurePopup(200);
 		flushSync();
@@ -46,12 +49,12 @@ describe("DrawerStackStore", () => {
 		expect(parent.drawer.stack.frontmostHeight).toBe(200);
 		expect(parent.dialog.nestedOpenDrawerCount).toBe(1);
 
-		child.dialog.setOpen(false, close() as never);
+		child.dialog.popup.setOpen(false, close() as never);
 		flushSync();
 		// Closing: still present until it unmounts, but no longer the frontmost.
 		expect(parent.drawer.stack.hasNestedDrawer).toBe(true);
 		expect(parent.drawer.stack.frontmostHeight).toBe(300);
-		child.dialog.unmount();
+		child.dialog.popup.unmount();
 		flushSync();
 		expect(parent.drawer.stack.hasNestedDrawer).toBe(false);
 	});
@@ -84,31 +87,37 @@ describe("DrawerStackStore", () => {
 		expect(parent.drawer.popupHeightVar).toBe(null);
 		const child = setup({}, { parent: parent.drawer, open: false });
 
-		child.dialog.setOpen(true, createChangeEventDetails(REASONS.triggerPress, event()) as never);
+		child.dialog.popup.setOpen(
+			true,
+			createChangeEventDetails(REASONS.triggerPress, event()) as never,
+		);
 		flushSync();
 		expect(parent.drawer.popupHeightVar).toBe(300);
 
-		child.dialog.setOpen(false, close() as never);
+		child.dialog.popup.setOpen(false, close() as never);
 		flushSync();
 		// The nested drawer is still present while it closes.
 		expect(parent.drawer.popupHeightVar).toBe(300);
-		child.dialog.unmount();
+		child.dialog.popup.unmount();
 		flushSync();
 		expect(parent.drawer.popupHeightVar).toBe(null);
 
 		// Reopening applies the height again as soon as the nested drawer is present.
-		child.dialog.setOpen(true, createChangeEventDetails(REASONS.triggerPress, event()) as never);
+		child.dialog.popup.setOpen(
+			true,
+			createChangeEventDetails(REASONS.triggerPress, event()) as never,
+		);
 		flushSync();
 		expect(parent.drawer.popupHeightVar).toBe(300);
-		child.dialog.setOpen(false, close() as never);
+		child.dialog.popup.setOpen(false, close() as never);
 		flushSync();
-		child.dialog.unmount();
+		child.dialog.popup.unmount();
 		flushSync();
 
 		// The popup itself closing keeps its height for the exit.
-		parent.dialog.setOpen(false, close() as never);
+		parent.dialog.popup.setOpen(false, close() as never);
 		flushSync();
-		expect(parent.dialog.transitionStatus).toBe("ending");
+		expect(parent.dialog.popup.transitionStatus).toBe("ending");
 		expect(parent.drawer.popupHeightVar).toBe(300);
 	});
 

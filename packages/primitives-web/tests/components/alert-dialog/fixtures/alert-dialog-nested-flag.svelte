@@ -5,4 +5,4 @@
 	const dialog = DialogRootContext.get("AlertDialog.Popup");
 </script>
 
-<output data-testid="nested-flag">{dialog.nested}</output>
+<output data-testid="nested-flag">{dialog.popup.nested}</output>

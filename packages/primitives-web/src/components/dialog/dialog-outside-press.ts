@@ -44,6 +44,6 @@ export function isDialogDismissingPress(
 			target !== null &&
 			(target === dialog.internalBackdropElement ||
 				target === dialog.backdropElement ||
-				(contains(target, dialog.popupElement) && !target.hasAttribute(PORTAL_ATTRIBUTE))),
+				(contains(target, dialog.popup.popupElement) && !target.hasAttribute(PORTAL_ATTRIBUTE))),
 	});
 }

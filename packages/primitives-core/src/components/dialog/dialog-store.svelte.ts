@@ -1,8 +1,9 @@
 import { untrack } from "svelte";
 
-import type { DismissInteractionProps, PressType } from "../../foundation/dismiss/index.js";
+import type { PressType } from "../../foundation/dismiss/index.js";
 import {
 	ClaimedValue,
+	type Platform,
 	type PlatformEvent,
 	type PlatformTypes,
 	type REASONS,
@@ -11,12 +12,10 @@ import {
 	type OpenChangeSource,
 	POPUP_BEHAVIOR,
 	type PopupBehavior,
-	type PopupHooks,
 	PopupStore,
 	type PopupStoreDeps,
 	type PopupStoreKind,
 	type PopupStoreProps,
-	type PopupTriggerData,
 	pressOpenState,
 } from "../../foundation/popup/index.js";
 import type { DialogHandle } from "./dialog-handle.js";
@@ -87,37 +86,18 @@ const DIALOG_BEHAVIOR: Readonly<Record<DialogVariant, PopupBehavior>> = {
 };
 
 /** A dialog's state, shared by its parts through the web's `DialogRootContext`. */
-export class DialogStore<
-	Payload = unknown,
-	T extends PlatformTypes = PlatformTypes,
-> extends PopupStore<Payload, T, Details<T>> {
+export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => DialogStoreProps<Payload, T>;
 	readonly #variant: DialogVariant;
 	readonly #parent: DialogParentView | null;
-	readonly #nodeId: string;
+	/** The dialog's node in the popup tree, fixed when its Root is built. */
+	readonly nodeId: string;
 	readonly #parentNodeId: string | null;
 
-	/**
-	 * What Dialog adds to the open pipeline: a close without a trigger takes the active one, and an
-	 * unmounted dialog forgets its nested dialogs.
-	 */
-	protected readonly hooks: PopupHooks<Details<T>, {}, this> = {
-		close: (request) => {
-			const { details } = request;
-			if (
-				dialogCloseTakesActiveTrigger(request.next, details.trigger != null, this.activeTriggerId)
-			) {
-				details.trigger = this.activeTriggerElement ?? undefined;
-			}
-		},
-		unmounted: () => {
-			this.#nestedOpenDialogs = 0;
-			this.#nestedOpenDrawers = 0;
-		},
-	};
-
 	// 2. Owned objects
+	/** The dialog's popup: its open state and pipeline, triggers, dismissal and tree node. */
+	readonly popup: PopupStore<Payload, T, Details<T>>;
 	/** The id of the Title part in the document, which the popup's `aria-labelledby` names. */
 	readonly titleId: ClaimedValue<string>;
 	/** The id of the Description part in the document, which the popup's `aria-describedby` names. */
@@ -147,13 +127,12 @@ export class DialogStore<
 	/** Whether no dialog nested in this one is open: only the topmost dialog is dismissed. */
 	readonly isTopmost: boolean = $derived.by(() => this.#nestedOpenDialogs === 0);
 	readonly #focusManagerModal: boolean = $derived.by(() => this.modal !== false);
-	/** Whether focus moving out of a non-modal dialog closes it. */
-	readonly closeOnFocusOut: boolean = $derived.by(() => !this.disablePointerDismissal);
+	readonly #closeOnFocusOut: boolean = $derived.by(() => !this.disablePointerDismissal);
 	/** Whether the page scroll is locked: an open `modal={true}` dialog. */
-	readonly scrollLockEnabled: boolean = $derived.by(() => this.open && this.modal === true);
+	readonly scrollLockEnabled: boolean = $derived.by(() => this.popup.open && this.modal === true);
 	/** Whether the Portal renders the internal backdrop that blocks the page: a mounted modal. */
 	readonly internalBackdropMounted: boolean = $derived.by(
-		() => this.mounted && this.modal === true,
+		() => this.popup.mounted && this.modal === true,
 	);
 	/** Whether the dialog renders a backdrop: its Backdrop part, or the internal one of a modal. */
 	readonly hasBackdrop: boolean = $derived.by(
@@ -166,17 +145,17 @@ export class DialogStore<
 
 	/** The Popup part's state. */
 	readonly popupState: DialogPopupState = $derived.by(() => ({
-		open: this.open,
+		open: this.popup.open,
 		nested: this.nestedInDialog,
-		transitionStatus: this.transitionStatus,
+		transitionStatus: this.popup.transitionStatus,
 		nestedDialogOpen: this.#nestedOpenDialogs > 0,
 	}));
 	/** The Viewport part's state. */
 	readonly viewportState: DialogViewportState = $derived.by(() => this.popupState);
 	/** The Backdrop part's state. */
 	readonly backdropState: DialogBackdropState = $derived.by(() => ({
-		open: this.open,
-		transitionStatus: this.transitionStatus,
+		open: this.popup.open,
+		transitionStatus: this.popup.transitionStatus,
 	}));
 	/** The Title part's state: it has no fields. */
 	readonly titleState: DialogTitleState = {};
@@ -190,12 +169,35 @@ export class DialogStore<
 			name: DIALOG_NAMES[variant],
 			behavior: DIALOG_BEHAVIOR[variant],
 		};
-		super(props, { ...deps, kind });
 		this.#props = props;
 		this.#variant = variant;
 		this.#parent = deps.parent ?? null;
-		this.#nodeId = deps.nodeId;
+		this.nodeId = deps.nodeId;
 		this.#parentNodeId = deps.parentNodeId;
+		// A close without a trigger takes the active one; an unmounted dialog forgets its nested
+		// dialogs. The press type follows the backdrop and `modal`.
+		this.popup = new PopupStore(props, {
+			...deps,
+			kind,
+			hooks: {
+				close: ({ next, details }) => {
+					const activeId = this.popup.activeTriggerId;
+					if (dialogCloseTakesActiveTrigger(next, details.trigger != null, activeId)) {
+						details.trigger = this.popup.activeTriggerElement ?? undefined;
+					}
+				},
+				unmounted: () => {
+					this.#nestedOpenDialogs = 0;
+					this.#nestedOpenDrawers = 0;
+				},
+			},
+			answers: {
+				focusManagerModal: () => this.#focusManagerModal,
+				closeOnFocusOut: () => this.#closeOnFocusOut,
+				dismissProps: () => ({ outsidePressEvent: this.outsidePressEvent }),
+			},
+			handleStore: this,
+		});
 		const expected = () => true;
 		this.titleId = new ClaimedValue({ reserved: `${deps.defaultPopupId}-title`, expected });
 		this.descriptionId = new ClaimedValue({
@@ -204,24 +206,30 @@ export class DialogStore<
 		});
 	}
 
-	/** Whether the Popup traps focus and hides the page from assistive technology. */
-	override get focusManagerModal(): boolean {
-		return this.#focusManagerModal;
+	// A handle holds the kind's store, and reads these of its popup.
+	/** Whether the dialog is open. */
+	get open(): boolean {
+		return this.popup.open;
+	}
+
+	/** The dialog's registered triggers. */
+	get triggers(): DialogStore<Payload, T>["popup"]["triggers"] {
+		return this.popup.triggers;
+	}
+
+	/** The platform the dialog runs on. */
+	get platform(): Platform<T> {
+		return this.popup.platform;
+	}
+
+	/** For a handle: an imperative open change. */
+	get openImperatively(): DialogStore<Payload, T>["popup"]["openImperatively"] {
+		return this.popup.openImperatively;
 	}
 
 	/** The popup's role. */
 	get role(): "dialog" | "alertdialog" {
 		return this.#variant === "alert-dialog" ? "alertdialog" : "dialog";
-	}
-
-	/** The dialog's node in the popup tree, fixed when its Root is built. */
-	override get nodeId(): string {
-		return this.#nodeId;
-	}
-
-	/** A dialog is placed by its own styles: its popup is the element focus and presses are read in. */
-	override get positionerElement(): T["element"] | null {
-		return this.popupElement;
 	}
 
 	/** The handle that controls the dialog and its detached triggers. */
@@ -254,11 +262,6 @@ export class DialogStore<
 		return this.#internalBackdropElement;
 	}
 
-	/** The press type follows the backdrop and `modal`. */
-	protected override get dismissProps(): DismissInteractionProps {
-		return { outsidePressEvent: this.outsidePressEvent };
-	}
-
 	/** Whether the Backdrop part renders: a nested dialog's only with `forceRender`. */
 	rendersBackdrop(forceRender: boolean): boolean {
 		return forceRender || !this.nestedInDialog;
@@ -279,7 +282,7 @@ export class DialogStore<
 	 * trigger, and closes it from the owning trigger.
 	 */
 	pressOpen(isAnchor: boolean): boolean {
-		return untrack(() => pressOpenState(this.open, isAnchor, this.openEventType, true));
+		return untrack(() => pressOpenState(this.popup.open, isAnchor, this.popup.openEventType, true));
 	}
 
 	// 4. Intents
@@ -291,15 +294,16 @@ export class DialogStore<
 		element: T["element"],
 		details: Omit<Details<T>, "preventUnmountOnClose">,
 		source: OpenChangeSource,
-	): boolean => this.setOpen(this.pressOpen(this.anchorElement === element), details, source);
+	): boolean =>
+		this.popup.setOpen(this.pressOpen(this.popup.anchorElement === element), details, source);
 
 	/** A close from outside a trigger: `close()` on the Root or the handle. */
 	close = (details: Omit<Details<T>, "preventUnmountOnClose">): boolean =>
-		this.setOpen(false, details);
+		this.popup.setOpen(false, details);
 
 	/** A press on a Close part: closes an open dialog; refused while it is closed. */
 	pressClose = (details: Omit<Details<T>, "preventUnmountOnClose">): boolean =>
-		untrack(() => this.open) && this.setOpen(false, details);
+		untrack(() => this.popup.open) && this.popup.setOpen(false, details);
 
 	/** Records the Backdrop part's element (or `null` when it goes away). */
 	setBackdropElement = (element: T["element"] | null): void => {
@@ -327,7 +331,7 @@ export class DialogStore<
 	 */
 	reportNestedOpen = (count: number, drawerCount: number): void => {
 		untrack(() => {
-			if (!this.open && !this.mounted) {
+			if (!this.popup.open && !this.popup.mounted) {
 				return;
 			}
 			this.#nestedOpenDialogs = count;
@@ -340,22 +344,22 @@ export class DialogStore<
 		payload: Payload,
 		event: PlatformEvent<T, typeof REASONS.imperativeAction>,
 	): void => {
-		this.applyTriggerData({ payload } as PopupTriggerData<Payload>);
-		this.openImperatively(true, event, undefined);
+		this.popup.applyTriggerData({ payload });
+		this.popup.openImperatively(true, event, undefined);
 	};
 
 	// 5. Lifetime. Called once by the Root.
 	/** Starts the store's effects. Call once, while the Root initialises. */
-	override connect(): void {
-		super.connect();
+	connect(): void {
+		this.popup.connect();
 		this.titleId.connect();
 		this.descriptionId.connect();
 		// The dialog is a node of the popup tree while its Root is mounted.
-		$effect(() => this.joinPopupTree(this.#nodeId, this.#parentNodeId));
+		$effect(() => this.popup.joinPopupTree(this.nodeId, this.#parentNodeId));
 		// While open, tells the dialog this one is nested in how many dialogs are open from here down.
 		$effect(() => {
 			const parent = this.#parent;
-			if (!parent || !this.open) {
+			if (!parent || !this.popup.open) {
 				return;
 			}
 			parent.reportNestedOpen(

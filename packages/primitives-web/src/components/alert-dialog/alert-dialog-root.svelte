@@ -67,13 +67,13 @@
 	// A context holds one store whatever its payload type, so readers see the payload as unknown.
 	const store = dialog as DialogStore<unknown, WebTypes>;
 	DialogRootContext.set(store);
-	PopupDialogContext.set(store);
+	PopupDialogContext.set(store.popup);
 
 	// 3. Shared behaviours
-	usePopupRoot(dialog, { dismissible: (event) => isDialogDismissingPress(store, event) });
+	usePopupRoot(dialog.popup, { dismissible: (event) => isDialogDismissingPress(store, event) });
 	usePageScrollLock(() => ({
 		enabled: dialog.scrollLockEnabled,
-		element: dialog.popupElement,
+		element: dialog.popup.popupElement,
 	}));
 
 	// 4. Own wiring
@@ -87,8 +87,8 @@
 	 * `preventUnmountOnClose()` in `onOpenChange` first.
 	 */
 	export function unmount(): void {
-		dialog.unmount();
+		dialog.popup.unmount();
 	}
 </script>
 
-{@render children?.({ payload: dialog.payload })}
+{@render children?.({ payload: dialog.popup.payload })}

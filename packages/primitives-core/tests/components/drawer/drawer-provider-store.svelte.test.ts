@@ -42,7 +42,7 @@ describe("DrawerProviderStore", () => {
 		const first = setup({}, { provider });
 		const second = setup({}, { provider });
 		expect(provider.active).toBe(true);
-		first.dialog.setOpen(false, close() as never);
+		first.dialog.popup.setOpen(false, close() as never);
 		flushSync();
 		expect(provider.active).toBe(true);
 		provider.removeDrawer(second.drawer);

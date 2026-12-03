@@ -135,6 +135,8 @@ export interface PopupKindDeps<Details, Source extends OpenChangeSource, Data, P
 	readonly hooks?: PopupHooks<Details, Source, Popup> | undefined;
 	/** The kind's live answers. */
 	readonly answers?: PopupAnswers | undefined;
+	/** The popup's node in the tree, for a kind that joins it from its Root (a dialog). */
+	readonly nodeId?: string | undefined;
 	/** Takes what the owning trigger forwards beside the payload, which the popup keeps. */
 	readonly applyTriggerData?: ((data: Data) => void) | undefined;
 	/** What a handle holds while the Root is connected: the kind's store. Absent, the popup. */

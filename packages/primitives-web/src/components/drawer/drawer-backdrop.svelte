@@ -20,7 +20,7 @@
 	// While closing, the backdrop lets pointer input through to the page. The swipe writes its
 	// progress and strength onto it every frame; they start at rest.
 	const style = $derived(
-		`${dialog.open ? "" : "pointer-events: none; "}user-select: none; ` +
+		`${dialog.popup.open ? "" : "pointer-events: none; "}user-select: none; ` +
 			`-webkit-user-select: none; ${DrawerBackdropCssVariables.swipeProgress}: 0; ` +
 			`${DrawerPopupCssVariables.swipeStrength}: 1`,
 	);
@@ -40,7 +40,7 @@
 		state={dialog.backdropState}
 		attrs={popupTransitionStateMapping}
 		role="presentation"
-		hidden={!dialog.mounted}
+		hidden={!dialog.popup.mounted}
 		{style}
 		{@attach attachBackdrop}
 		user={rest}

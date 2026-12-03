@@ -45,7 +45,7 @@ export function createViewportRelease(
 
 	function onRelease(release: DrawerSwipeRelease): boolean | undefined {
 		return untrack(() => {
-			const popup = store.dialog.popupElement as HTMLElement | null;
+			const popup = store.dialog.popup.popupElement as HTMLElement | null;
 			if (!popup) {
 				feedback.clearRelease();
 				return undefined;
@@ -114,12 +114,12 @@ export function createViewportRelease(
 				feedback.clearRelease();
 				return;
 			}
-			if (store.dialog.open) {
+			if (store.dialog.popup.open) {
 				// A controlled `open` may not have followed yet: check once the change has settled.
 				cancelFrame?.();
 				cancelFrame = webScheduler.frame(() => {
 					cancelFrame = null;
-					if (store.dialog.open) {
+					if (store.dialog.popup.open) {
 						restorePending(event);
 						feedback.clearRelease();
 						resetSwipe();
