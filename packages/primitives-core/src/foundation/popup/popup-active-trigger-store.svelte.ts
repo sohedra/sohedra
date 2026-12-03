@@ -2,9 +2,9 @@
 
 import { untrack } from "svelte";
 
-import { type Bound, CommittedValue, type PlatformTypes, type Scheduler } from "../kernel/index.js";
+import { CommittedValue, type PlatformTypes, type Scheduler } from "../kernel/index.js";
 import type { PopupTriggerMap } from "./popup-trigger-map.js";
-import type { InstantType } from "./popup-types.js";
+import type { TriggerChangeStep } from "./popup-types.js";
 
 /** How a popup closes when its active trigger unmounts while open. */
 export interface LostTriggerClose {
@@ -30,8 +30,8 @@ export interface ActiveTriggerStoreProps {
 export interface ActiveTriggerStoreDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The popup's registered triggers. */
 	readonly triggers: PopupTriggerMap<T>;
-	/** The popup's stored instant type, which a move to another trigger sets. */
-	readonly instant: Bound<InstantType>;
+	/** Tells the popup each step of a move to another trigger, which sets its instant type. */
+	readonly reportTriggerChange: (step: TriggerChangeStep) => void;
 }
 
 /**
@@ -43,7 +43,7 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => ActiveTriggerStoreProps;
 	readonly #triggers: PopupTriggerMap<T>;
-	readonly #instant: Bound<InstantType>;
+	readonly #reportTriggerChange: (step: TriggerChangeStep) => void;
 
 	// 2. Owned objects
 	#id: string | null = $state(null);
@@ -65,7 +65,7 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => ActiveTriggerStoreProps, deps: ActiveTriggerStoreDeps<T>) {
 		this.#props = props;
 		this.#triggers = deps.triggers;
-		this.#instant = deps.instant;
+		this.#reportTriggerChange = deps.reportTriggerChange;
 		this.#id = props().defaultTriggerId ?? null;
 	}
 
@@ -191,10 +191,10 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 
 	/**
 	 * The open popup moved to another trigger: its transitions run once more (it repositions), so
-	 * the instant type is cleared until {@link finishTriggerChange}.
+	 * the popup skips none until {@link finishTriggerChange}.
 	 */
 	beginTriggerChange = (): void => {
-		this.#instant.value = undefined;
+		this.#reportTriggerChange("began");
 		this.#triggerChanging = true;
 	};
 
@@ -208,7 +208,7 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		}
 		this.#triggerChanging = false;
 		if (this.#props().open) {
-			this.#instant.value = "trigger-change";
+			this.#reportTriggerChange("finished");
 		}
 	};
 
@@ -220,9 +220,7 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	/** The popup closed: a pending move is over, and an applied `trigger-change` is dropped. */
 	closeTriggerChange = (): void => {
 		this.#triggerChanging = false;
-		if (this.#instant.value === "trigger-change") {
-			this.#instant.value = undefined;
-		}
+		this.#reportTriggerChange("closed");
 	};
 
 	/** Forgets the last trigger element (a kept-mounted popup that closed). */

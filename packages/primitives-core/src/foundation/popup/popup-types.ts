@@ -143,6 +143,12 @@ export type InteractionType = PointerType | "keyboard";
 /** Why a popup skips its CSS transitions (`data-instant`). */
 export type InstantType = "dismiss" | "click" | "focus" | "group" | "trigger-change" | undefined;
 
+/**
+ * A step of an open popup's move to another trigger: it began, its transitions finished, or the
+ * popup closed.
+ */
+export type TriggerChangeStep = "began" | "finished" | "closed";
+
 /** A popup Portal part's state: it has no fields. */
 export interface PopupPortalState {}
 

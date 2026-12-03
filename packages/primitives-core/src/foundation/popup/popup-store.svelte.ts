@@ -9,7 +9,6 @@ import { TriggerFocusGuards } from "../focus/index.js";
 import { HoverInteraction } from "../hover/index.js";
 import {
 	type AnyPlatformEvent,
-	bound,
 	callUser,
 	Controllable,
 	createChangeEventDetails,
@@ -32,7 +31,6 @@ import {
 	closesUnheard,
 	dropsPayload,
 	hoverOpenInstantType,
-	keepsOpenEvent,
 	namesOtherTrigger,
 	opensPopupFirst,
 	openValuesToFollow,
@@ -95,7 +93,7 @@ export class PopupStore<
 
 	// 2. Owned objects
 	readonly #open: Controllable<boolean>;
-	/** What the popup knows about its current opening: its reason, method, event and instant type. */
+	/** What the popup knows about its current or last opening. */
 	readonly #record: PopupOpenRecord<T>;
 	/** Whether the popup is mounted and where its transition is. */
 	readonly presence: Presence;
@@ -230,10 +228,7 @@ export class PopupStore<
 			}),
 			{
 				triggers: this.triggers,
-				instant: bound(
-					() => this.#record.instant,
-					(value) => this.#record.setInstant(value),
-				),
+				reportTriggerChange: (step) => this.#record.triggerChanged(step),
 			},
 		);
 		this.hover = kind.behavior.hover
@@ -488,17 +483,12 @@ export class PopupStore<
 				triggers.id,
 			),
 		);
-		if (!keepsOpenEvent(open, wasOpen, source.eventType, triggerChanged)) {
-			if (open) {
-				this.#record.setOpenEvent(details.event as AnyPlatformEvent<T>, source.eventType);
-			} else {
-				this.#record.forgetOpenEvent();
-			}
-		}
+		const event = details.event as AnyPlatformEvent<T>;
+		this.#record.announce({ open, wasOpen, triggerChanged, event, eventType: source.eventType });
 		this.events.emit("openchange", {
 			open,
 			reason: details.reason,
-			event: details.event as AnyPlatformEvent<T>,
+			event,
 			nested: this.nested,
 			trigger: details.trigger,
 		});

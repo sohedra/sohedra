@@ -4,13 +4,12 @@
 import { flushSync } from "svelte";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
-import { bound, REASONS } from "../../../src/foundation/kernel/index.js";
+import { REASONS } from "../../../src/foundation/kernel/index.js";
 import {
 	ActiveTriggerStore,
 	type ActiveTriggerStoreProps,
 } from "../../../src/foundation/popup/popup-active-trigger-store.svelte.js";
 import { PopupTriggerMap } from "../../../src/foundation/popup/popup-trigger-map.js";
-import type { InstantType } from "../../../src/foundation/popup/popup-types.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createPopover } from "../../kit/kit-popover.svelte.js";
 import { element } from "../../kit/kit-stand-ins.js";
@@ -25,13 +24,9 @@ function setup() {
 		triggerId: undefined,
 		defaultTriggerId: undefined,
 	});
-	let instant: InstantType = $state();
 	const store = new ActiveTriggerStore(() => props, {
 		triggers: new PopupTriggerMap(),
-		instant: bound(
-			() => instant,
-			(value) => (instant = value),
-		),
+		reportTriggerChange: () => {},
 	});
 	root(() => store.connect());
 	flushSync();

@@ -1,7 +1,7 @@
 import type { AnyPlatformEvent, InteractionEventType, PlatformTypes } from "../kernel/index.js";
 import type { PopupBehavior } from "./popup-behavior.js";
-import { opensUnheard } from "./popup-rules.js";
-import type { InstantType, InteractionType } from "./popup-types.js";
+import { keepsOpenEvent, opensUnheard } from "./popup-rules.js";
+import type { InstantType, InteractionType, TriggerChangeStep } from "./popup-types.js";
 
 /** What a popup's open record is given once. */
 export interface PopupOpenRecordDeps {
@@ -21,11 +21,25 @@ export interface PopupAcceptedChange {
 	readonly preventUnmount: boolean;
 }
 
+/** An accepted open change as it reaches the popup's interactions, for its open event. */
+export interface PopupAnnouncedChange<T extends PlatformTypes = PlatformTypes> {
+	/** The value the change proposed. */
+	readonly open: boolean;
+	/** Whether the popup was open before the change. */
+	readonly wasOpen: boolean;
+	/** Whether the change names another trigger than the active one. */
+	readonly triggerChanged: boolean;
+	/** The platform's event of the change. */
+	readonly event: AnyPlatformEvent<T>;
+	/** The event's type, in core's words. */
+	readonly eventType: InteractionEventType | undefined;
+}
+
 /**
- * What a popup knows about its current opening, until it unmounts: why it last changed, how and by
- * which event it opened, why it skips its transitions, whether a close waits for `unmount()`, and
- * the open value its store has heard of. `PopupStore` tells it each step of its pipeline; the
- * record decides what each step keeps and what it clears.
+ * What a popup knows about its current or last opening: why it last changed, how and by which
+ * event it opened, why it skips its transitions, whether a close waits for `unmount()`, and the
+ * open value its store has heard of. `PopupStore` tells it each step of its pipeline; the record
+ * decides what each step keeps and what it clears.
  */
 export class PopupOpenRecord<T extends PlatformTypes = PlatformTypes> {
 	readonly #keepsMethod: boolean;
@@ -52,17 +66,26 @@ export class PopupOpenRecord<T extends PlatformTypes = PlatformTypes> {
 		return this.#preventUnmount;
 	}
 
-	/** The input that opened the popup. Set by its trigger before it opens; cleared on close unless kept. */
+	/**
+	 * The input that opened the popup. Set by its trigger before it opens; cleared on close, unless
+	 * the row keeps it.
+	 */
 	get method(): InteractionType | null {
 		return this.#method;
 	}
 
-	/** Why transitions are skipped, as stored. Set by changes and parts; cleared by an unheard opening. */
+	/**
+	 * Why the popup skips its transitions, as stored. Set by changes, parts and trigger moves;
+	 * cleared by an opening the store had not heard of.
+	 */
 	get instant(): InstantType {
 		return this.#instant;
 	}
 
-	/** The event that opened the popup. Set by an accepted opening that doesn't keep the one before. */
+	/**
+	 * The event that opened the popup. Set by an accepted opening that doesn't keep the one before;
+	 * cleared on close.
+	 */
 	get openEvent(): AnyPlatformEvent<T> | undefined {
 		return this.#openEvent;
 	}
@@ -74,7 +97,8 @@ export class PopupOpenRecord<T extends PlatformTypes = PlatformTypes> {
 
 	/**
 	 * The open value the store last heard of: committed by an accepted change, or seen by its watch
-	 * on `open` after a change from outside. A close not heard of when the watch runs came from outside.
+	 * on `open` after a change from outside. A close not heard of when the watch runs came from
+	 * outside.
 	 */
 	get heardOpen(): boolean {
 		return this.#heardOpen;
@@ -90,13 +114,31 @@ export class PopupOpenRecord<T extends PlatformTypes = PlatformTypes> {
 		this.#instant = value;
 	}
 
-	/** Records the event that opened the popup, with its type. */
-	setOpenEvent(
-		event: AnyPlatformEvent<T> | undefined,
-		type: InteractionEventType | undefined,
-	): void {
-		this.#openEvent = event;
-		this.#openEventType = type;
+	/**
+	 * An accepted change reaches the interactions: an opening records its event, unless a click-like
+	 * one opened the popup and this change keeps it open with the same trigger; a close forgets it.
+	 */
+	announce(change: PopupAnnouncedChange<T>): void {
+		const { open, wasOpen, eventType, triggerChanged } = change;
+		if (keepsOpenEvent(open, wasOpen, eventType, triggerChanged)) {
+			return;
+		}
+		this.#openEvent = open ? change.event : undefined;
+		this.#openEventType = open ? eventType : undefined;
+	}
+
+	/**
+	 * The open popup's move to another trigger: its transitions run again while it moves, and skip
+	 * once it finished (`trigger-change`); a close drops that type.
+	 */
+	triggerChanged(step: TriggerChangeStep): void {
+		if (step === "began") {
+			this.#instant = undefined;
+		} else if (step === "finished") {
+			this.#instant = "trigger-change";
+		} else if (this.#instant === "trigger-change") {
+			this.#instant = undefined;
+		}
 	}
 
 	/** Forgets the event that opened the popup. */
