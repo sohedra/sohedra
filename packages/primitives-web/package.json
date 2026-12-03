@@ -430,7 +430,7 @@
 		"vitest-browser-svelte": "^3.1.0"
 	},
 	"peerDependencies": {
-		"svelte": "^5.57.0"
+		"svelte": "^5.59.0"
 	},
 	"sohedra": {
 		"runsOn": [

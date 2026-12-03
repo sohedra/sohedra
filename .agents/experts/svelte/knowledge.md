@@ -2,9 +2,9 @@
 
 What the Svelte expert knows. Part 1 is Svelte itself, part 2 is how the primitives are built, part
 3 is the checklist a review walks. Pinned to what the repository installs: Svelte 5.59.0 in every
-package (`svelte` `~5.59.0` as a dev dependency). The primitives' peer range is `svelte ^5.57.0`:
-anything newer than 5.57 that they use needs the floor raised, which is the maintainer's call. Lynx
-packages pin `~5.59.0`, because custom renderers are experimental.
+package (`svelte` `~5.59.0` as a dev dependency). The primitives' peer range is `svelte ^5.59.0`
+(raised from 5.57 on 2026-12-03, since the code relies on 5.59 timing). Lynx packages pin `~5.59.0`,
+because custom renderers are experimental.
 
 Last checked: 2026-11-28, against `node_modules/svelte` 5.59.0 (exports checked: `createContext`,
 `getAbortSignal`, `fork`, `settled`, `hydratable`, `createRawSnippet`, `flushSync`, `tick`,
