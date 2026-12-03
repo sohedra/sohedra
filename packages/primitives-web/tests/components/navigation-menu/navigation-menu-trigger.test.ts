@@ -8,6 +8,7 @@ import { dispatch } from "../../kit/kit-events.js";
 import { nextFrame, settle } from "../../kit/kit-frames.js";
 import { fakeHover, fakeLeave } from "../../kit/kit-hover.js";
 import { focusVisibly } from "../../kit/kit-keyboard.js";
+import NavigationMenuDemo from "./fixtures/navigation-menu-demo.svelte";
 import NavigationMenuTriggerCases from "./fixtures/navigation-menu-trigger-cases.svelte";
 
 type Calls = Array<[property: string, value: string, priority?: string]>;
@@ -32,6 +33,20 @@ describe("NavigationMenu.Trigger", () => {
 
 		dispatch(page.getByText("enable", { exact: true }), "click");
 		expect(trigger).not.toHaveAttribute("data-disabled");
+	});
+
+	it("points aria-controls at the popup only while its item is open", async () => {
+		await render(NavigationMenuDemo);
+		const trigger1 = page.getByTestId("trigger-1").element();
+		const trigger2 = page.getByTestId("trigger-2").element();
+		expect(trigger1).not.toHaveAttribute("aria-controls");
+
+		dispatch(trigger1, "click");
+		const popup = await vi.waitFor(() => page.getByTestId("popup-root").element());
+
+		expect(popup.id).not.toBe("");
+		expect(trigger1).toHaveAttribute("aria-controls", popup.id);
+		expect(trigger2).not.toHaveAttribute("aria-controls");
 	});
 
 	it("opens a vertical menu with the mirrored arrow key in RTL mode", async () => {
