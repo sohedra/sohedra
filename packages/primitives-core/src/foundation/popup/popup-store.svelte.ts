@@ -26,6 +26,7 @@ import { Presence, type TransitionStatus } from "../presence/index.js";
 import { ActiveTriggerStore } from "./popup-active-trigger-store.svelte.js";
 import { createRowAnswers, type PopupAnswers, type PopupBehavior } from "./popup-behavior.js";
 import { EventEmitter } from "./popup-event-emitter.js";
+import { PopupOpenRecord } from "./popup-open-record.svelte.js";
 import {
 	awaitsUnmount,
 	closesUnheard,
@@ -34,7 +35,6 @@ import {
 	keepsOpenEvent,
 	namesOtherTrigger,
 	opensPopupFirst,
-	opensUnheard,
 	openValuesToFollow,
 	visibleInstantType,
 } from "./popup-rules.js";
@@ -95,6 +95,8 @@ export class PopupStore<
 
 	// 2. Owned objects
 	readonly #open: Controllable<boolean>;
+	/** What the popup knows about its current opening: its reason, method, event and instant type. */
+	readonly #record: PopupOpenRecord<T>;
 	/** Whether the popup is mounted and where its transition is. */
 	readonly presence: Presence;
 	/** The popup's registered triggers. */
@@ -131,28 +133,12 @@ export class PopupStore<
 	#positionerElement: T["element"] | null = $state.raw(null);
 	#payload: Payload | undefined = $state.raw();
 
-	/** Why it last opened or closed. Written by each accepted change; cleared on unmount. */
-	#reason: string | null = $state(null);
-	/** Whether a close waits for `unmount()`. Set by a close; cleared by an opening, unmount. */
-	#preventUnmount = $state(false);
-	/** The input that opened it. Set by its trigger before it opens; cleared on close unless kept. */
-	#method: InteractionType | null = $state(null);
-	/** Why transitions are skipped, as stored. Set by changes and parts; cleared by an opening. */
-	#instant: InstantType = $state();
-	/** The event that opened it. Set by an accepted opening (`keepsOpenEvent`); cleared on close. */
-	#openEvent: AnyPlatformEvent<T> | undefined = undefined;
-	/** That event's type, in core's words. Set and cleared with the open event. */
-	#openEventType: InteractionEventType | undefined = undefined;
 	/** The popup's node in the popup tree. Set when its Positioner joins the tree. */
 	#nodeId: string | undefined = undefined;
 
 	// An open change is running; an unmount asked for during it waits for its commit.
 	#changing = false;
 	#pendingUnmount = false;
-	// The open value the store last heard of: committed by an accepted change, or seen by the
-	// watch on `open` after a change from outside, which is when an opening must not show what an
-	// earlier one stored. A close not heard of when the watch runs came from outside.
-	#heardOpen = $state(false);
 
 	// 3. Public state. `$derived.by` because the owned objects are built in the constructor, after
 	// these initialisers.
@@ -173,11 +159,11 @@ export class PopupStore<
 	readonly anchorElement: T["element"] | null = $derived.by(() => this.activeTrigger.anchor);
 	/** Why the popup skips its transitions (`data-instant`). */
 	readonly instantType: InstantType = $derived.by(() =>
-		visibleInstantType(this.#instant, this.open, this.#heardOpen),
+		visibleInstantType(this.#record.instant, this.open, this.#record.heardOpen),
 	);
 	/** Whether a closed popup is waiting for its exit animations before unmounting. */
 	readonly awaitingUnmount: boolean = $derived.by(() =>
-		awaitsUnmount(this.open, this.presence.mounted, this.#preventUnmount),
+		awaitsUnmount(this.open, this.presence.mounted, this.#record.preventsUnmount),
 	);
 	/** The popup element's id: the one its part claims, else the generated one. */
 	readonly popupId: string | undefined = $derived.by(
@@ -230,7 +216,10 @@ export class PopupStore<
 			name: kind.name,
 			state: "open",
 		});
-		this.#heardOpen = this.#open.current;
+		this.#record = new PopupOpenRecord<T>({
+			heardOpen: this.#open.current,
+			openMethod: kind.behavior.openMethod,
+		});
 		this.presence = new Presence(() => this, { scheduler: platform.scheduler });
 		this.activeTrigger = new ActiveTriggerStore<T>(
 			() => ({
@@ -242,8 +231,8 @@ export class PopupStore<
 			{
 				triggers: this.triggers,
 				instant: bound(
-					() => this.#instant,
-					(value) => (this.#instant = value),
+					() => this.#record.instant,
+					(value) => this.#record.setInstant(value),
 				),
 			},
 		);
@@ -273,22 +262,22 @@ export class PopupStore<
 	 * `open` changed from outside, until the store's watch hears of it.
 	 */
 	get heardOpen(): boolean {
-		return this.#heardOpen;
+		return this.#record.heardOpen;
 	}
 
 	/** Why the popup skips its transitions, as stored: also a stale `trigger-change` while closed. */
 	get storedInstantType(): InstantType {
-		return this.#instant;
+		return this.#record.instant;
 	}
 
 	/** The event that opened the popup; a click-like one isn't replaced by a later hover one. */
 	get openEvent(): AnyPlatformEvent<T> | undefined {
-		return this.#openEvent;
+		return this.#record.openEvent;
 	}
 
 	/** {@link openEvent}'s type, in core's vocabulary (the change's `eventType`). */
 	get openEventType(): InteractionEventType | undefined {
-		return this.#openEventType;
+		return this.#record.openEventType;
 	}
 
 	/** The popup's node in the popup tree, once its Positioner joins it. */
@@ -313,17 +302,17 @@ export class PopupStore<
 
 	/** The reason of the last accepted open change, until the popup unmounts. */
 	get openChangeReason(): string | null {
-		return this.#reason;
+		return this.#record.reason;
 	}
 
 	/** How the popup was opened, while it is open (also after, if the row keeps it). */
 	get openMethod(): InteractionType | null {
-		return this.#method;
+		return this.#record.method;
 	}
 
 	/** Whether closing waits for {@link unmount} instead of unmounting on its own. */
 	get preventUnmountingOnClose(): boolean {
-		return this.#preventUnmount;
+		return this.#record.preventsUnmount;
 	}
 
 	/** Whether the Positioner is `inert`: while closed, if the row says so. */
@@ -378,7 +367,7 @@ export class PopupStore<
 
 	/** Why the popup skips its transitions (`data-instant`). */
 	setInstantType = (value: InstantType): void => {
-		this.#instant = value;
+		this.#record.setInstant(value);
 	};
 
 	/**
@@ -386,13 +375,12 @@ export class PopupStore<
 	 * it closes it (a press-opened menu switched to another item by hovering).
 	 */
 	forgetOpenEvent = (): void => {
-		this.#openEvent = undefined;
-		this.#openEventType = undefined;
+		this.#record.forgetOpenEvent();
 	};
 
 	/** Records how the popup is being opened (the trigger calls it before the open change). */
 	setOpenMethod = (method: InteractionType | null): void => {
-		this.#method = method;
+		this.#record.setMethod(method);
 	};
 
 	/** Applies the owning trigger's forwarded data: the payload, then the kind's own. */
@@ -444,7 +432,8 @@ export class PopupStore<
 			accepted = this.#propose(request);
 			if (accepted) {
 				if (this.behavior.instantType === "hover") {
-					this.#instant = hoverOpenInstantType(next, details.reason, this.#instant);
+					const instant = hoverOpenInstantType(next, details.reason, this.#record.instant);
+					this.#record.setInstant(instant);
 				}
 				if (dropsPayload(this.behavior.payloadWithoutTrigger, next, this.activeTriggerId)) {
 					this.#payload = undefined;
@@ -500,8 +489,11 @@ export class PopupStore<
 			),
 		);
 		if (!keepsOpenEvent(open, wasOpen, source.eventType, triggerChanged)) {
-			this.#openEvent = open ? (details.event as AnyPlatformEvent<T>) : undefined;
-			this.#openEventType = open ? source.eventType : undefined;
+			if (open) {
+				this.#record.setOpenEvent(details.event as AnyPlatformEvent<T>, source.eventType);
+			} else {
+				this.#record.forgetOpenEvent();
+			}
 		}
 		this.events.emit("openchange", {
 			open,
@@ -539,8 +531,7 @@ export class PopupStore<
 				return;
 			}
 			this.activeTrigger.set(null, null);
-			this.#reason = null;
-			this.#preventUnmount = false;
+			this.#record.unmounted();
 			this.#hooks.unmounted?.();
 			callUser(this.#props().onOpenChangeComplete, false);
 		});
@@ -605,28 +596,10 @@ export class PopupStore<
 		if (!accepted) {
 			return false;
 		}
-		// An opening starts a new cycle; a close may keep the popup mounted until `unmount()`.
-		if (next) {
-			this.#preventUnmount = false;
-		} else if (preventUnmount) {
-			this.#preventUnmount = true;
-		}
-		this.#reason = details.reason;
-		this.#hear(this.open);
+		this.#record.accept({ open: next, reason: details.reason, preventUnmount });
+		this.#record.hear(this.open);
 		this.activeTrigger.commit(next, details.trigger, source.triggerId);
 		return true;
-	}
-
-	/**
-	 * The store hears of the open value: an accepted change at once, one from outside in the watch
-	 * on `open`. A new opening drops the stored instant type, so it never inherits an earlier one;
-	 * a hook that runs after sets the opening's own.
-	 */
-	#hear(open: boolean): void {
-		if (opensUnheard(open, this.#heardOpen)) {
-			this.#instant = undefined;
-		}
-		this.#heardOpen = open;
 	}
 
 	// 5. Lifetime: dev warnings, transition status frames, and the bookkeeping that follows open
@@ -646,17 +619,16 @@ export class PopupStore<
 		// watched too: a request and the app can cancel out in one update (`openValuesToFollow`).
 		let followed: boolean | undefined;
 		const follow = (open: boolean) => {
-			const fromOutside = closesUnheard(open, this.#heardOpen);
-			this.#hear(open);
+			const record = this.#record;
+			const fromOutside = closesUnheard(open, record.heardOpen);
+			record.hear(open);
 			if (open) {
 				// A new opening starts a new close cycle, and stacks above the popups open now.
-				this.#preventUnmount = false;
+				record.opened();
 				this.dismiss.opened();
 			} else {
 				// On `open` alone: a trigger that registers while closed keeps a just-recorded method.
-				if (this.behavior.openMethod !== "kept") {
-					this.#method = null;
-				}
+				record.closed();
 				if (fromOutside) {
 					hover?.closedFromOutside();
 				}
@@ -666,7 +638,7 @@ export class PopupStore<
 			followed = open;
 		};
 		// `open` and `heardOpen`, followed in the order `openValuesToFollow` gives.
-		watch([() => this.open, () => this.#heardOpen], ([open, heard]) => {
+		watch([() => this.open, () => this.#record.heardOpen], ([open, heard]) => {
 			for (const value of openValuesToFollow(open, heard, followed)) {
 				follow(value);
 			}
