@@ -11,6 +11,10 @@ one when something bites.
   written locally and read through a `$derived` in a teardown is stale too. Teardowns read values
   captured when the effect ran; `attachRef` reads the bound ref a microtask after detaching, as
   `bind:this` does.
+- **A keyed `{#each}` throws on a duplicate key, in every build.** Svelte raises
+  `each_key_duplicate` in production too, not only in dev. Key by identity (an id, a stable object),
+  never by text a user or a server can repeat, and leave a list of plain strings unkeyed. A key of
+  `index` is the same as no key: leave it out.
 - **An already-resolved `await` inside a `<svelte:boundary>` renders after a microtask.** Focus
   queued with one microtask runs before that content exists. Wait for `tick()` before focusing
   something that may sit in a boundary.

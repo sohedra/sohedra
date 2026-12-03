@@ -49,7 +49,7 @@
 	{:else if display.placeholder}
 		{@render label(placeholder)}
 	{:else}
-		{#each display.labels as item, index (index)}{index > 0 ? ", " : ""}{@render label(item)}{/each}
+		{#each display.labels as item, index}{index > 0 ? ", " : ""}{@render label(item)}{/each}
 	{/if}
 {/snippet}
 

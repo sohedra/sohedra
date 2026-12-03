@@ -207,6 +207,19 @@ describe("Field.Error", () => {
 			expect(text("Username is too short")).not.toBe(null);
 		});
 
+		it("shows the same message twice as two list items", async () => {
+			const { screen } = await setup({
+				form: { errors: { username: ["Username is reserved", "Username is reserved"] } },
+				root: { name: "username" },
+				control: { defaultValue: "admin" },
+				errors: [{ testid: "default-error" }],
+			});
+			const error = screen.getByTestId("default-error");
+			await expect.element(error).toBeInTheDocument();
+
+			expect(error.element().querySelectorAll("li")).toHaveLength(2);
+		});
+
 		it("shows an array of one as text", async () => {
 			const { screen } = await setup({
 				form: { errors: { username: ["Username is reserved"] } },

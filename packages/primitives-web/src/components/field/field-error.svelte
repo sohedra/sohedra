@@ -49,7 +49,7 @@
 	{#if Array.isArray(error.message)}
 		{#if error.message.length > 1}
 			<ul>
-				{#each error.message as item (item)}
+				{#each error.message as item}
 					<li>{item}</li>
 				{/each}
 			</ul>
