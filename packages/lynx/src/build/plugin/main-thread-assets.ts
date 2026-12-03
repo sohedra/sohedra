@@ -29,8 +29,9 @@ function lazyMainThreadFiles(compilation: Rspack.Compilation): Set<string> {
 /**
  * Marks main-thread scripts so the template plugin encodes them as main-thread (lepus) code, and
  * gives them the banner ReactLynx gives them. A lazy bundle's main-thread chunk (`import()`) is
- * marked too, and wrapped so that running its section returns the webpack chunk. Every main-thread
- * script makes `0n` as `BigInt(0)` (bigint-zero.ts). Also turns on `enableEventHandleRefactor` in every page config, which the runtime's `__AddEventListener`
+ * marked too, and wrapped so that running its section returns the webpack chunk. Rewrites each
+ * `0n` in a main-thread script as `BigInt(0)` (bigint-zero.ts). Also turns on
+ * `enableEventHandleRefactor` in every page config, which the runtime's `__AddEventListener`
  * element events need, and lynx-core's `Promise` on `lynx.queueMicrotask`.
  */
 export class MainThreadAssetsPlugin {
