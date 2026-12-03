@@ -27,7 +27,9 @@ clever for its own sake. The rules hold in every package; the primitives add the
   have.
 - **No boolean flag arguments.** A boolean that picks what a function does is an option, named in an
   options object: `close({ immediate: true })`, never `close(true)`. A boolean the function takes as
-  its value (`setOpen(next)`, `hear(open)`) is not a flag.
+  its value (`setOpen(next)`, `hear(open)`) is not a flag. `pnpm lint` fails on an optional or
+  defaulted boolean parameter; a required one is review only, since only its meaning tells a flag
+  from a value.
 - **Exported functions state their types** (`isolatedDeclarations`, where a package turns it on).
 - **Type escapes** (`as`, `any`, `@ts-expect-error`) only at boundaries, such as thread entries and
   untyped Svelte or Lynx APIs, each with a one-line comment that starts with `Boundary:` and names

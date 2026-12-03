@@ -1,7 +1,8 @@
 // The checks of contributing/concepts.md: where a settled concept has one way to do its job and a
 // script can see the other ways. No `$derived` of a literal; no class in core that extends another,
 // except a handle class in its handle file; no `as unknown as` in popup code (the jobs a popup
-// owns and the popup kinds' folders).
+// owns and the popup kinds' folders); no set of listener functions outside the kernel's `Emitter`
+// and `FrameChannel`; no optional or defaulted boolean parameter (a flag) on a function.
 //
 //   node scripts/primitives-concepts.ts
 
@@ -26,9 +27,42 @@ const HANDLE_FILE = /-handle\.(?:svelte\.)?ts$/;
 const BEHAVIOR_FILE = "packages/primitives-core/src/foundation/popup/popup-behavior.ts";
 // The jobs whose code serves only popups; the `as unknown as` check covers them and the kinds.
 const POPUP_JOBS = new Set(["popup", "dismiss", "hover", "focus", "position", "portal"]);
+// A set of functions is a listener list: only the kernel's two notification objects keep one.
+const LISTENER_SET = /\bSet<\s*\(/g;
+const NOTIFIERS = new Set([
+	"packages/primitives-core/src/foundation/kernel/kernel-emitter.ts",
+	"packages/primitives-core/src/foundation/gesture/gesture-frame-channel.ts",
+]);
+// A parameter that is an optional boolean or defaults to one; `flagParameter` checks it is one.
+const FLAG = /[\w$]+\s*(?:\?\s*:\s*boolean\b|(?::\s*boolean\s*)?=\s*(?:true|false)\b)(?=\s*[,)])/g;
 
 /** Findings the checks allow by reason, keyed `<file>#<rule>`, or "todo:" for one to fix. */
-const EXEMPTIONS: Record<string, string> = {};
+const EXEMPTIONS: Record<string, string> = {
+	"packages/primitives-core/src/foundation/dismiss/dismiss-interaction.svelte.ts#flag":
+		"`composing` is a fact about the key event the platform read, the function's value, not a mode.",
+	"packages/primitives-core/src/foundation/popup/popup-rules.ts#flag":
+		"`triggerChanged` is a fact about the change a pure rule decides on, not a mode.",
+	"packages/primitives-core/src/foundation/position/position-rules.ts#flag":
+		"`capRaised` is a fact about this placement a pure rule decides on, not a mode.",
+	"packages/primitives-web/src/foundation/form/form-label-fallback.svelte.ts#listener-set":
+		"The set also counts the controls in one tree, so its shared observer stops with the last one.",
+	"packages/primitives-core/src/components/field/field-validation-store.ts#flag":
+		"todo: a named options object (findings row F33, quality pass).",
+	"packages/primitives-core/src/foundation/hover/hover-rules.ts#flag":
+		"todo: a named options object (findings row F33, quality pass).",
+	"packages/primitives-core/src/foundation/popup/popup-tree.ts#flag":
+		"todo: a named options object (findings row F33, quality pass).",
+	"packages/primitives-web/src/components/collapsible/collapsible-panel-measure.ts#flag":
+		"todo: a named options object (findings row F33, quality pass).",
+	"packages/primitives-web/src/components/collapsible/collapsible-panel-motion.svelte.ts#flag":
+		"todo: a named options object (findings row F33, quality pass).",
+	"packages/primitives-web/src/components/drawer/drawer-swipe.ts#flag":
+		"todo: a named options object (findings row F33, quality pass).",
+	"packages/primitives-web/src/components/navigation-menu/navigation-menu-sizing.svelte.ts#flag":
+		"todo: a named options object (findings row F33, quality pass).",
+	"packages/primitives-web/src/foundation/gesture/gesture-scrollable.ts#flag":
+		"todo: a named options object (findings row F33, quality pass).",
+};
 
 /** Where the primitives packages of `root` do a settled concept's job another way. */
 export function checkPrimitivesConcepts(root: string): string[] {
@@ -61,6 +95,21 @@ export function checkPrimitivesConcepts(root: string): string[] {
 						message: `${file}:${lineOf(found.index)}: ${name ?? "A class expression"} extends another class. A store owns what it shares instead; only a handle extends the handle base (contributing/architecture.md § Stores).`,
 					});
 				}
+			}
+			if (!NOTIFIERS.has(file)) {
+				for (const found of code.matchAll(LISTENER_SET)) {
+					findings.push({
+						key: `${file}#listener-set`,
+						message: `${file}:${lineOf(found.index)}: a set of listeners. Notify through the kernel's \`Emitter\`, whose \`on\` returns the removal (contributing/concepts.md, "Notifications between objects").`,
+					});
+				}
+			}
+			for (const found of code.matchAll(FLAG)) {
+				if (!flagParameter(code, found.index + found[0].length)) continue;
+				findings.push({
+					key: `${file}#flag`,
+					message: `${file}:${lineOf(found.index)}: a boolean flag parameter. Take a named options object instead (contributing/code.md § Shape).`,
+				});
 			}
 			const area = /\/src\/(components|foundation)\/([a-z0-9-]+)\//.exec(file);
 			const isPopup =
@@ -95,6 +144,25 @@ function extendsAnother(code: string, at: number): boolean {
 		index++;
 	}
 	return /^\s*extends\b/.test(code.slice(index, index + 40));
+}
+
+/**
+ * Whether the parameter that ends at `at` in `code` belongs to a function: the first bracket left
+ * open around it is a `(` whose `)` is followed by an optional return type and `=>` or `{`.
+ */
+function flagParameter(code: string, at: number): boolean {
+	let depth = 0;
+	for (let index = at; index < code.length; index++) {
+		const char = code[index]!;
+		if ("([{<".includes(char)) depth++;
+		else if (char === ">" && code[index - 1] === "=") continue;
+		else if (")]}>".includes(char) && depth-- === 0) {
+			return (
+				char === ")" && /^\s*(?::[^={;]+?)?\s*(?:=>|\{)/.test(code.slice(index + 1, index + 200))
+			);
+		}
+	}
+	return false;
 }
 
 /**
