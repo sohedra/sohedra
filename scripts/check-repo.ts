@@ -18,6 +18,7 @@ import { checkDeadExports } from "./dead-exports.ts";
 import { checkDocComments } from "./doc-comments.ts";
 import { readLabels } from "./labels.ts";
 import { checkMissingGlobals } from "./missing-globals.ts";
+import { checkPrimitivesConcepts } from "./primitives-concepts.ts";
 import { checkPrimitivesLayout } from "./primitives-layout.ts";
 import { checkPrimitivesNames } from "./primitives-names.ts";
 import { checkPrimitivesTests } from "./primitives-tests.ts";
@@ -331,6 +332,9 @@ if (base !== undefined) {
 
 // 19. No exported value in the primitives goes unused.
 problems.push(...checkDeadExports("."));
+
+// 20. The primitives do each settled concept's job its one way, where a script can see it.
+problems.push(...checkPrimitivesConcepts("."));
 
 if (problems.length > 0) {
 	console.error(["Repository check failed:", ...problems].join("\n- "));
