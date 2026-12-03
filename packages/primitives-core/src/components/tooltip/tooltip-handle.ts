@@ -46,7 +46,7 @@ export class TooltipHandle<Payload = unknown> extends PopupHandle<TooltipStore<P
 
 	/** Whether the tooltip is currently open; `false` while no root is attached. */
 	get isOpen(): boolean {
-		return this.attachedStore?.open ?? false;
+		return this.attachedStore?.popup.open ?? false;
 	}
 }
 

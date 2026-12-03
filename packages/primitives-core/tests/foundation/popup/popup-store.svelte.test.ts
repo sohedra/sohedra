@@ -419,8 +419,6 @@ describe("PopupStore", () => {
 
 	/** A kind whose behaviour row has no `hover`. */
 	class PlainStore extends PopupStore {
-		protected readonly hooks = {};
-
 		constructor(props: PopoverProps) {
 			super(() => props, {
 				open: bound(

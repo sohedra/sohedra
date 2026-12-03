@@ -41,7 +41,7 @@ export class PopoverHandle<Payload = unknown> extends PopupHandle<PopoverStore<P
 
 	/** Whether the popover is currently open; `false` while no root is attached. */
 	get isOpen(): boolean {
-		return this.attachedStore?.open ?? false;
+		return this.attachedStore?.popup.open ?? false;
 	}
 }
 

@@ -154,7 +154,7 @@ describe("PreviewCardStore", () => {
 			unregister();
 			flushSync();
 			scheduler.runMicrotasks();
-			expect(store.open).toBe(false);
+			expect(store.popup.open).toBe(false);
 			expect(onOpenChange).toHaveBeenLastCalledWith(
 				false,
 				expect.objectContaining({ reason: REASONS.none }),

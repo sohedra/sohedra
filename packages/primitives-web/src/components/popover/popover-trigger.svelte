@@ -55,9 +55,9 @@
 			data: { payload, disabled, openOnHover, closeDelay },
 			hover: { openOnHover, delay, closeDelay },
 		}),
-		{ part: "Popover.Trigger", view: (store) => store.popup },
+		{ part: "Popover.Trigger" },
 	);
-	const popover = $derived(trigger.popup);
+	const popover = $derived(trigger.store);
 	// The trigger's state, and whether a press of it opened the popover.
 	const triggerState = new PopupTriggerStore<WebTypes>(() => ({
 		popup: popover.popup,

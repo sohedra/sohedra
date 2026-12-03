@@ -178,9 +178,6 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	readonly portalMounted: boolean = $derived.by(() => this.popup.mounted || this.#forceMount);
 	/** Whether the Positioner renders the internal backdrop: a mounted modal select. */
 	readonly internalBackdropMounted: boolean = $derived.by(() => this.popup.mounted && this.modal);
-	readonly #anchoredScrollLockEnabled: boolean = $derived.by(
-		() => (this.alignItemWithTriggerActive || this.modal) && this.popup.open,
-	);
 	/** Whether typing jumps to an item: highlighting it while open, selecting it while closed. */
 	readonly typeaheadEnabled: boolean = $derived.by(
 		() => !this.disabled && (this.popup.open || (!this.readOnly && !this.selection.multiple)),
@@ -222,7 +219,10 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 					this.#alignFallback = false;
 				},
 			},
-			answers: { anchoredScrollLockEnabled: () => this.#anchoredScrollLockEnabled },
+			answers: {
+				anchoredScrollLockEnabled: () =>
+					(this.alignItemWithTriggerActive || this.modal) && this.popup.open,
+			},
 		});
 		this.field = deps.field;
 		this.labelable = deps.labelable;

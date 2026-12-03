@@ -37,7 +37,6 @@ const HOVERING: PopupBehavior = {
 
 /** A kind of popup with the hooks a test gives it, and one field of its own for each opening. */
 class TestStore extends PopupStore<unknown, PlatformTypes, Details> {
-	protected readonly hooks: Hooks;
 	/** The kind's own field of one opening: forgotten when the popup unmounts. */
 	visits = 0;
 
@@ -53,14 +52,14 @@ class TestStore extends PopupStore<unknown, PlatformTypes, Details> {
 			platform: createFakePlatform(),
 			detached,
 			kind: { name: "Test", behavior },
-		});
-		this.hooks = {
-			...hooks,
-			unmounted: (popup) => {
-				this.visits = 0;
-				hooks.unmounted?.(popup);
+			hooks: {
+				...hooks,
+				unmounted: (popup: TestStore) => {
+					popup.visits = 0;
+					hooks.unmounted?.(popup);
+				},
 			},
-		};
+		});
 	}
 }
 

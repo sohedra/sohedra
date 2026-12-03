@@ -1,6 +1,5 @@
 import {
 	createChangeEventDetails,
-	type Platform,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
@@ -8,6 +7,7 @@ import {
 } from "../../foundation/kernel/index.js";
 import {
 	type OpenChangeSource,
+	connectHandle,
 	POPUP_BEHAVIOR,
 	PopupStore,
 	type PopupStoreDeps,
@@ -120,13 +120,6 @@ export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	readonly positionerInstant: string | undefined = $derived.by(() =>
 		tooltipPositionerInstant(this.trackCursorAxis, this.instant),
 	);
-	readonly #positionerIgnoresPointer: boolean = $derived.by(() =>
-		tooltipPositionerIgnoresPointer(
-			this.popup.open,
-			this.trackCursorAxis,
-			this.#disableHoverablePopup,
-		),
-	);
 	/** Whether the safe polygon keeps it open while the pointer travels to the popup. */
 	readonly hoverablePopup: boolean = $derived.by(() =>
 		isTooltipPopupHoverable(this.#disableHoverablePopup, this.trackCursorAxis),
@@ -143,7 +136,6 @@ export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformT
 			this.trackCursorAxis,
 		),
 	);
-	readonly #hoverPopupEnabled: boolean = $derived.by(() => !this.disabled);
 
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => TooltipStoreProps<Payload, T>, deps: TooltipStoreDeps<T>) {
@@ -154,8 +146,13 @@ export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformT
 			...deps,
 			kind: TOOLTIP_KIND,
 			answers: {
-				positionerIgnoresPointer: () => this.#positionerIgnoresPointer,
-				hoverPopupEnabled: () => this.#hoverPopupEnabled,
+				positionerIgnoresPointer: () =>
+					tooltipPositionerIgnoresPointer(
+						this.popup.open,
+						this.trackCursorAxis,
+						this.#disableHoverablePopup,
+					),
+				hoverPopupEnabled: () => !this.disabled,
 				closeDelay: () => this.#closeDelay,
 				dismissProps: () => ({ enabled: !this.disabled, closesOnTriggerPress: this.#closeOnClick }),
 			},
@@ -163,7 +160,6 @@ export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformT
 				this.#closeOnClick = data.closeOnClick;
 				this.#closeDelay = data.closeDelay;
 			},
-			handleStore: this,
 		});
 		this.cursor = new CursorTracking<T>(
 			() => ({
@@ -172,27 +168,6 @@ export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformT
 			}),
 			{ popup: this.popup, setReference: this.setPositionReference },
 		);
-	}
-
-	// A handle holds the kind's store, and reads these of its popup.
-	/** Whether the tooltip is open. */
-	get open(): boolean {
-		return this.popup.open;
-	}
-
-	/** The tooltip's registered triggers. */
-	get triggers(): TooltipStore<Payload, T>["popup"]["triggers"] {
-		return this.popup.triggers;
-	}
-
-	/** The platform the tooltip runs on. */
-	get platform(): Platform<T> {
-		return this.popup.platform;
-	}
-
-	/** For a handle: an imperative open change. */
-	get openImperatively(): TooltipStore<Payload, T>["popup"]["openImperatively"] {
-		return this.popup.openImperatively;
 	}
 
 	/** The handle that controls the tooltip and its detached triggers. */
@@ -293,6 +268,7 @@ export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	/** Starts the store's effects. Call once, while the Root initialises. */
 	connect(): void {
 		this.popup.connect();
+		connectHandle(this, () => this.handle);
 		this.cursor.connect();
 		// A Root that becomes disabled while open closes.
 		watch([() => this.popup.open, () => this.disabled], ([open, disabled]) => {

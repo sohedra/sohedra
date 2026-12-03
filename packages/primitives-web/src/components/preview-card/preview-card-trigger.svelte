@@ -57,9 +57,9 @@
 				return card.interactionPropsActive;
 			},
 		}),
-		{ part: "PreviewCard.Trigger", view: (store) => store.popup },
+		{ part: "PreviewCard.Trigger" },
 	);
-	const card = $derived(trigger.popup);
+	const card = $derived(trigger.store);
 
 	// 4. Own wiring
 	// The pointer's point over a wrapped link, which the card keeps unless it is open from this

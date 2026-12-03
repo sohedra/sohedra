@@ -1,4 +1,3 @@
-/* oxlint-disable max-lines -- One idea, the shared open pipeline; over only while kinds still extend it, through the protected hooks and dismissal answers. */
 import { untrack } from "svelte";
 
 import {
@@ -27,7 +26,6 @@ import { Presence, type TransitionStatus } from "../presence/index.js";
 import { ActiveTriggerStore } from "./popup-active-trigger-store.svelte.js";
 import { createRowAnswers, type PopupAnswers, type PopupBehavior } from "./popup-behavior.js";
 import { EventEmitter } from "./popup-event-emitter.js";
-import { HANDLE_ATTACH } from "./popup-handle.svelte.js";
 import {
 	awaitsUnmount,
 	closesUnheard,
@@ -45,7 +43,6 @@ import { PopupTriggerMap } from "./popup-trigger-map.js";
 import type {
 	InstantType,
 	InteractionType,
-	OpenChangeDetails,
 	OpenChangeSource,
 	PopupChangeEventDetails,
 	PopupEvents,
@@ -72,16 +69,14 @@ export class PopupStore<
 	Data extends PopupTriggerData<Payload> = PopupTriggerData<Payload>,
 > {
 	// 1. Inputs
-	/** The kind's hooks for the open pipeline. A field: a change reads it when it runs. */
-	protected readonly hooks: PopupHooks<Details, Source, this>;
+	/** The kind's hooks for the open pipeline. */
+	readonly #hooks: PopupHooks<Details, Source, this>;
+	/** The kind's live answers over its row's, asked by the cached answers below. */
 	readonly #answers: PopupAnswers & ReturnType<typeof createRowAnswers>;
-	readonly #kind: PopupKindDeps<Details, Source, Data, this>;
+	readonly #applyKindData: ((data: Data) => void) | undefined;
 	readonly #props: () => PopupStoreProps<Details>;
 	readonly #detached: boolean;
-	readonly #imperativeEvent: () => unknown;
 	readonly #changeEvent: () => PlatformEvent<T, typeof REASONS.none> | undefined;
-	// Compared by value: the store attaches to its handle again only when the handle changes.
-	readonly #handle = $derived.by(() => this.#props().handle);
 
 	/** The component name in warnings, e.g. `Popover`. */
 	readonly name: string;
@@ -95,6 +90,8 @@ export class PopupStore<
 	readonly nested: boolean;
 	/** The platform the popup runs on; its helpers and child stores use it too. */
 	readonly platform: Platform<T>;
+	/** The platform's event for a change a handle asks for: a handle call runs no platform code. */
+	readonly imperativeEvent: () => unknown;
 
 	// 2. Owned objects
 	readonly #open: Controllable<boolean>;
@@ -187,6 +184,26 @@ export class PopupStore<
 		() => this.popupIdClaim.current ?? (this.defaultPopupId || undefined),
 	);
 
+	// The kind's answers its wiring reads: the kind's live answer, else the row's, each cached.
+	/** Whether the Popup's focus management is off: for a kind that manages none, and unmounted. */
+	readonly focusManagerDisabled: boolean = $derived.by(() => this.#answers.focusManagerDisabled());
+	/** Whether the Popup traps focus: never, unless the kind says. */
+	readonly focusManagerModal: boolean = $derived.by(() => this.#answers.focusManagerModal());
+	/** Whether focus leaving the popup closes it: always, unless the kind says. */
+	readonly closeOnFocusOut: boolean = $derived.by(() => this.#answers.closeOnFocusOut());
+	/** Whether the page scroll is locked: never, unless the kind says. */
+	readonly anchoredScrollLockEnabled: boolean = $derived.by(() =>
+		this.#answers.anchoredScrollLockEnabled(),
+	);
+	/** Whether a hovered popup stays open: for a kind hover opens. */
+	readonly hoverPopupEnabled: boolean = $derived.by(() => this.#answers.hoverPopupEnabled());
+	/** Whether the Positioner lets pointer input through: while closed, if the row says so. */
+	readonly positionerIgnoresPointer: boolean = $derived.by(() =>
+		this.#answers.positionerIgnoresPointer(),
+	);
+	/** How long a hover close waits once the pointer leaves the popup: none, unless the kind says. */
+	readonly closeDelay: number = $derived.by(() => this.#answers.closeDelay());
+
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(
 		props: () => PopupStoreProps<Details>,
@@ -194,13 +211,13 @@ export class PopupStore<
 			PopupKindDeps<Details, Source, Data, PopupStore<Payload, T, Details, Source, Data>>,
 	) {
 		const { kind, platform } = deps;
-		this.hooks = deps.hooks ?? {};
+		this.#hooks = deps.hooks ?? {};
 		this.#answers = { ...createRowAnswers(kind.behavior, this), ...deps.answers };
-		this.#kind = deps;
+		this.#applyKindData = deps.applyTriggerData;
 		this.#nodeId = deps.nodeId;
 		this.#props = props;
 		this.#detached = deps.detached ?? false;
-		this.#imperativeEvent = deps.imperativeEvent ?? (() => undefined);
+		this.imperativeEvent = deps.imperativeEvent ?? (() => undefined);
 		this.#changeEvent = deps.changeEvent ?? (() => undefined);
 		this.name = kind.name;
 		this.behavior = kind.behavior;
@@ -235,7 +252,12 @@ export class PopupStore<
 			? new HoverInteraction<T>({ scheduler: platform.scheduler })
 			: null;
 		this.guards = kind.behavior.trigger?.focusGuards ? new TriggerFocusGuards<T>() : undefined;
-		this.dismiss = new DismissInteraction<T>(() => this.dismissProps, {
+		// The dismissal's answers, asked whenever one is decided: the row's press type, under the kind's.
+		const dismissProps = (): DismissInteractionProps => ({
+			outsidePressEvent: kind.behavior.outsidePress,
+			...this.#answers.dismissProps?.(),
+		});
+		this.dismiss = new DismissInteraction<T>(dismissProps, {
 			popup: this,
 			// A generic `Details` hides that the dismissal's reasons are among the store's.
 			close: (details: DismissChangeDetails<T>) => this.setOpen(false, details),
@@ -305,53 +327,9 @@ export class PopupStore<
 		return this.#preventUnmount;
 	}
 
-	/**
-	 * The kind's answers for its dismissal, asked whenever one is decided: the row's press type,
-	 * under the kind's live answers.
-	 */
-	protected get dismissProps(): DismissInteractionProps {
-		return { outsidePressEvent: this.behavior.outsidePress, ...this.#answers.dismissProps?.() };
-	}
-
-	// The kind's answers its wiring reads: the kind's live answer, else the row's.
-	/** Whether the Popup's focus management is off: for a kind that manages none, and unmounted. */
-	get focusManagerDisabled(): boolean {
-		return this.#answers.focusManagerDisabled();
-	}
-
-	/** Whether the Popup traps focus: never, unless the kind says. */
-	get focusManagerModal(): boolean {
-		return this.#answers.focusManagerModal();
-	}
-
-	/** Whether focus leaving the popup closes it: always, unless the kind says. */
-	get closeOnFocusOut(): boolean {
-		return this.#answers.closeOnFocusOut();
-	}
-
-	/** Whether the page scroll is locked: never, unless the kind says. */
-	get anchoredScrollLockEnabled(): boolean {
-		return this.#answers.anchoredScrollLockEnabled();
-	}
-
-	/** Whether a hovered popup stays open: for a kind hover opens. */
-	get hoverPopupEnabled(): boolean {
-		return this.#answers.hoverPopupEnabled();
-	}
-
-	/** Whether the Positioner lets pointer input through: while closed, if the row says so. */
-	get positionerIgnoresPointer(): boolean {
-		return this.#answers.positionerIgnoresPointer();
-	}
-
 	/** Whether the Positioner is `inert`: while closed, if the row says so. */
 	get positionerInert(): boolean {
 		return !this.open && this.behavior.positioner?.inertWhileClosed === true;
-	}
-
-	/** How long a hover close waits once the pointer leaves the popup: none, unless the kind says. */
-	get closeDelay(): number {
-		return this.#answers.closeDelay();
 	}
 
 	/** Whether a trigger opens the popup on hover: for a kind hover opens, unless it is disabled. */
@@ -421,7 +399,7 @@ export class PopupStore<
 	/** Applies the owning trigger's forwarded data: the payload, then the kind's own. */
 	applyTriggerData(data: Data): void {
 		this.#payload = data.payload;
-		this.#kind.applyTriggerData?.(data);
+		this.#applyKindData?.(data);
 	}
 
 	/**
@@ -429,11 +407,8 @@ export class PopupStore<
 	 * claims an open popup that has no active trigger.
 	 * Returns the unregistration, which leaves a replacement registered under the same id alone.
 	 */
-	registerTrigger = (
-		id: string,
-		element: T["element"],
-		data: Parameters<this["applyTriggerData"]>[0],
-	): (() => void) => this.activeTrigger.register(id, element, () => this.applyTriggerData(data));
+	registerTrigger = (id: string, element: T["element"], data: Data): (() => void) =>
+		this.activeTrigger.register(id, element, () => this.applyTriggerData(data));
 
 	/**
 	 * A trigger reads this popup until the returned leave: it unmounts, or its handle gives it
@@ -442,11 +417,7 @@ export class PopupStore<
 	joinTrigger = (): (() => void) => () => this.hover?.stop();
 
 	/** While the trigger `id` owns the mounted popup, its element and data are the popup's. */
-	forwardTriggerData = (
-		id: string,
-		element: T["element"] | null,
-		data: Parameters<this["applyTriggerData"]>[0],
-	): void => {
+	forwardTriggerData = (id: string, element: T["element"] | null, data: Data): void => {
 		this.activeTrigger.forward(id, element, () => this.applyTriggerData(data));
 	};
 
@@ -466,7 +437,7 @@ export class PopupStore<
 		const details = eventDetails as Details;
 		let accepted = false;
 		this.#run(() => {
-			const hooks = this.hooks;
+			const hooks = this.#hooks;
 			const request: PopupRequest<Details, Source> = { next, details, source };
 			if ((next ? hooks.open : hooks.close)?.call(hooks, request) === false) {
 				return;
@@ -571,7 +542,7 @@ export class PopupStore<
 			this.activeTrigger.set(null, null);
 			this.#reason = null;
 			this.#preventUnmount = false;
-			this.hooks.unmounted?.(this);
+			this.#hooks.unmounted?.(this);
 			callUser(this.#props().onOpenChangeComplete, false);
 		});
 	};
@@ -692,7 +663,7 @@ export class PopupStore<
 				}
 				hover?.resetAfterClose();
 			}
-			this.hooks.openChanged?.(open);
+			this.#hooks.openChanged?.(open);
 			followed = open;
 		};
 		// `open` and `heardOpen`, followed in the order `openValuesToFollow` gives.
@@ -703,41 +674,11 @@ export class PopupStore<
 		});
 
 		// The active trigger follows registrations; a kind whose row says so closes when it unmounts.
-		const close = () => this.hooks.lostTrigger?.() ?? this.closeWithoutEvent(REASONS.none);
+		const close = () => this.#hooks.lostTrigger?.() ?? this.closeWithoutEvent(REASONS.none);
 		const closes = this.behavior.lostTrigger === "close";
 		this.activeTrigger.connect(closes ? { scheduler: this.platform.scheduler, close } : undefined);
 
-		// The dismissal's bookkeeping around the platform's listeners. A same-flush close and reopen
-		// never renders closed; only the open-change event sees it.
-		const dismiss = this.dismiss;
-		$effect(() => {
-			const onOpenChange = (details: OpenChangeDetails<T>) => {
-				if (!details.open) {
-					dismiss.closed();
-				}
-			};
-			this.events.on("openchange", onOpenChange);
-			return () => this.events.off("openchange", onOpenChange);
-		});
-		// The Root unmounted: drops the dismissal's timers.
-		$effect(() => () => dismiss.stop());
-		// While closed or not dismissing: a close forgets the press, and the inside mark is cleared
-		// when this ends, not now (a close made while focus moves out, by a trigger's focus guard,
-		// leaves the focus behaviour's pending focus-out check to read it).
-		watch([() => this.open, () => dismiss.enabled], ([open, enabled]) => {
-			if (open && enabled) {
-				return;
-			}
-			if (!open) {
-				dismiss.reset();
-			}
-			return dismiss.clearInside;
-		});
-
-		// The handle holds this store while it is connected. Attached before the parts inside
-		// initialise (a pre-effect runs first), so they can use the handle in their first effects.
-		const imperativeEvent = this.#imperativeEvent;
-		const handleStore = this.#kind.handleStore ?? this;
-		$effect.pre(() => this.#handle?.[HANDLE_ATTACH](handleStore as never, imperativeEvent));
+		// The dismissal's bookkeeping around the platform's listeners.
+		this.dismiss.connect(this.events);
 	}
 }

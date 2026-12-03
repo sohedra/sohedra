@@ -91,9 +91,9 @@
 				return rootInteractions;
 			},
 		}),
-		{ part: "Tooltip.Trigger", kindProps: cursor.props, view: (store) => store.popup },
+		{ part: "Tooltip.Trigger", kindProps: cursor.props },
 	);
-	const tooltip: TooltipStore<unknown, WebTypes> = $derived(trigger.popup);
+	const tooltip: TooltipStore<unknown, WebTypes> = $derived(trigger.store);
 	// Disabled when its own `disabled` or the Root's says so: a disabled Root never opens, so a
 	// trigger that opened it would only report an opening and its undoing.
 	const disabled: boolean = $derived(disabledProp || tooltip.disabled);

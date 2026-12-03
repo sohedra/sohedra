@@ -3,13 +3,13 @@ import { untrack } from "svelte";
 import type { PressType } from "../../foundation/dismiss/index.js";
 import {
 	ClaimedValue,
-	type Platform,
 	type PlatformEvent,
 	type PlatformTypes,
 	type REASONS,
 } from "../../foundation/kernel/index.js";
 import {
 	type OpenChangeSource,
+	connectHandle,
 	POPUP_BEHAVIOR,
 	type PopupBehavior,
 	PopupStore,
@@ -126,8 +126,6 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 	);
 	/** Whether no dialog nested in this one is open: only the topmost dialog is dismissed. */
 	readonly isTopmost: boolean = $derived.by(() => this.#nestedOpenDialogs === 0);
-	readonly #focusManagerModal: boolean = $derived.by(() => this.modal !== false);
-	readonly #closeOnFocusOut: boolean = $derived.by(() => !this.disablePointerDismissal);
 	/** Whether the page scroll is locked: an open `modal={true}` dialog. */
 	readonly scrollLockEnabled: boolean = $derived.by(() => this.popup.open && this.modal === true);
 	/** Whether the Portal renders the internal backdrop that blocks the page: a mounted modal. */
@@ -192,11 +190,10 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 				},
 			},
 			answers: {
-				focusManagerModal: () => this.#focusManagerModal,
-				closeOnFocusOut: () => this.#closeOnFocusOut,
+				focusManagerModal: () => this.modal !== false,
+				closeOnFocusOut: () => !this.disablePointerDismissal,
 				dismissProps: () => ({ outsidePressEvent: this.outsidePressEvent }),
 			},
-			handleStore: this,
 		});
 		const expected = () => true;
 		this.titleId = new ClaimedValue({ reserved: `${deps.defaultPopupId}-title`, expected });
@@ -204,27 +201,6 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 			reserved: `${deps.defaultPopupId}-description`,
 			expected,
 		});
-	}
-
-	// A handle holds the kind's store, and reads these of its popup.
-	/** Whether the dialog is open. */
-	get open(): boolean {
-		return this.popup.open;
-	}
-
-	/** The dialog's registered triggers. */
-	get triggers(): DialogStore<Payload, T>["popup"]["triggers"] {
-		return this.popup.triggers;
-	}
-
-	/** The platform the dialog runs on. */
-	get platform(): Platform<T> {
-		return this.popup.platform;
-	}
-
-	/** For a handle: an imperative open change. */
-	get openImperatively(): DialogStore<Payload, T>["popup"]["openImperatively"] {
-		return this.popup.openImperatively;
 	}
 
 	/** The popup's role. */
@@ -352,6 +328,7 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 	/** Starts the store's effects. Call once, while the Root initialises. */
 	connect(): void {
 		this.popup.connect();
+		connectHandle(this, () => this.handle);
 		this.titleId.connect();
 		this.descriptionId.connect();
 		// The dialog is a node of the popup tree while its Root is mounted.

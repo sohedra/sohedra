@@ -43,7 +43,7 @@ export class PreviewCardHandle<Payload = unknown> extends PopupHandle<PreviewCar
 
 	/** Whether the preview card is currently open; `false` while no root is attached. */
 	get isOpen(): boolean {
-		return this.attachedStore?.open ?? false;
+		return this.attachedStore?.popup.open ?? false;
 	}
 }
 

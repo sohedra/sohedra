@@ -13,10 +13,12 @@ import { PopupTriggerMap } from "../../../src/foundation/popup/popup-trigger-map
 import { createFakePlatform, type FakeScheduler } from "../../kit/kit-fake-platform.js";
 import { element } from "../../kit/kit-stand-ins.js";
 
-type OpenImperatively = HandleAttachableStore["openImperatively"];
+type OpenImperatively = HandleAttachableStore["popup"]["openImperatively"];
 
 /** What a handle reads of a Root's store, on `scheduler`, with a spy for its imperative open. */
 interface FakeStore {
+	readonly popup: FakeStore;
+	readonly imperativeEvent: () => unknown;
 	readonly triggers: PopupTriggerMap;
 	readonly open: boolean;
 	readonly platform: { readonly scheduler: FakeScheduler };
@@ -24,12 +26,17 @@ interface FakeStore {
 }
 
 function createStore(scheduler: FakeScheduler): FakeStore {
-	return {
+	const store: FakeStore = {
+		get popup() {
+			return store;
+		},
+		imperativeEvent: () => undefined,
 		triggers: new PopupTriggerMap(),
 		open: false,
 		platform: { scheduler },
 		openImperatively: vi.fn<OpenImperatively>(),
 	};
+	return store;
 }
 
 /** A handle of a kind named `Test`, with its fallback store in view. */

@@ -5,5 +5,5 @@ export {
 	type DismissInteractionProps,
 	type EscapeOutcome,
 	type OutsidePress,
-} from "./dismiss-interaction.js";
+} from "./dismiss-interaction.svelte.js";
 export type { OutsidePressEvent, PressType } from "./dismiss-rules.js";

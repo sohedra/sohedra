@@ -32,22 +32,47 @@ export const HANDLE_STORE = Symbol("handle store");
 /** The key of a handle's attachment of a Root's store, which the Root calls. Not public API. */
 export const HANDLE_ATTACH = Symbol("handle attach");
 
-/** What a handle needs from a Root's store. */
+/** What a handle needs from a Root's store: its popup's triggers, state and imperative change. */
 export interface HandleAttachableStore {
-	readonly triggers: PopupTriggerMap;
-	readonly open: boolean;
-	/** The store's platform: an attached Root's, or the inert one of a detached store. */
-	readonly platform: Pick<Platform, "scheduler">;
-	/**
-	 * Opens or closes imperatively. `event` is the platform's event for a change with no native
-	 * one; `trigger` is the element to associate, if any.
-	 */
-	openImperatively(
-		open: boolean,
-		event: unknown,
-		trigger: object | undefined,
-		triggerId?: string,
-	): void;
+	readonly popup: {
+		readonly triggers: PopupTriggerMap;
+		readonly open: boolean;
+		/** The popup's platform: an attached Root's, or the inert one of a detached store. */
+		readonly platform: Pick<Platform, "scheduler">;
+		/** The platform's event for a change a handle asks for. */
+		readonly imperativeEvent: () => unknown;
+		/**
+		 * Opens or closes imperatively. `event` is the platform's event for a change with no native
+		 * one; `trigger` is the element to associate, if any.
+		 */
+		openImperatively(
+			open: boolean,
+			event: unknown,
+			trigger: object | undefined,
+			triggerId?: string,
+		): void;
+	};
+}
+
+/** A handle as a Root's store attaches to it. */
+export interface AttachableHandle {
+	[HANDLE_ATTACH](store: never, imperativeEvent: () => unknown): () => void;
+}
+
+/**
+ * Attaches `store` to the handle its Root is given while the Root is connected, and again when the
+ * handle changes. Attached before the parts inside initialise (a pre-effect runs first), so they
+ * can use the handle in their first effects. A kind's `connect()` calls it after its popup's.
+ */
+export function connectHandle(
+	store: HandleAttachableStore,
+	handle: () => AttachableHandle | undefined,
+): void {
+	// Compared by value: the store attaches again only when the handle changes.
+	const current = $derived(handle());
+	const imperativeEvent = store.popup.imperativeEvent;
+	// Boundary: a handle names its store for any platform; this Root's store is for its own.
+	$effect.pre(() => current?.[HANDLE_ATTACH](store as never, imperativeEvent));
 }
 
 /** What a handle is given once. */
@@ -113,7 +138,7 @@ export class PopupHandle<Store extends HandleAttachableStore> {
 		this.#attached = attachment;
 		if (DEV && this.#attachments.length > 1) {
 			// An overlap is usually a transient route transition; warn only if it outlives a frame.
-			store.platform.scheduler.frame(() => {
+			store.popup.platform.scheduler.frame(() => {
 				if (this.#attachments.length > 1) {
 					warn(
 						"A handle is attached to more than one mounted root at the same time.",
@@ -146,9 +171,9 @@ export class PopupHandle<Store extends HandleAttachableStore> {
 		let trigger: object | undefined;
 		if (triggerId) {
 			for (let i = this.#attachments.length - 1; i >= 0 && !trigger; i -= 1) {
-				trigger = this.#attachments[i].store.triggers.getById(triggerId);
+				trigger = this.#attachments[i].store.popup.triggers.getById(triggerId);
 			}
-			trigger ??= this.#fallback.triggers.getById(triggerId);
+			trigger ??= this.#fallback.popup.triggers.getById(triggerId);
 		}
 		if (triggerId && !trigger) {
 			if (this.#throwOnMissingTrigger) {
@@ -164,7 +189,7 @@ export class PopupHandle<Store extends HandleAttachableStore> {
 				"The popup will open, but the trigger will not be associated with it.",
 			);
 		}
-		attached.store.openImperatively(
+		attached.store.popup.openImperatively(
 			true,
 			attached.imperativeEvent(),
 			trigger,
@@ -181,6 +206,6 @@ export class PopupHandle<Store extends HandleAttachableStore> {
 			);
 			return;
 		}
-		attached.store.openImperatively(false, attached.imperativeEvent(), undefined);
+		attached.store.popup.openImperatively(false, attached.imperativeEvent(), undefined);
 	}
 }

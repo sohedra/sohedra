@@ -150,9 +150,6 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 	readonly dismissEnabled: boolean = $derived.by(
 		() => this.interactionsEnabled && this.#contextTriggerId != null,
 	);
-	readonly #hoverPopupEnabled: boolean = $derived.by(
-		() => this.#contextTriggerId != null && (this.floatingElement != null || this.value == null),
-	);
 
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(
@@ -208,7 +205,8 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 				},
 				// The menu dismisses only while a trigger owns the popup.
 				answers: {
-					hoverPopupEnabled: () => this.#hoverPopupEnabled,
+					hoverPopupEnabled: () =>
+						this.#contextTriggerId != null && (this.floatingElement != null || this.value == null),
 					closeDelay: () => this.#props().closeDelay ?? NAVIGATION_MENU_CLOSE_DELAY,
 					dismissProps: () => ({ enabled: this.dismissEnabled }),
 				},

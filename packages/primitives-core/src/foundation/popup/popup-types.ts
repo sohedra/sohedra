@@ -13,7 +13,6 @@ import type {
 	REASONS,
 } from "../kernel/index.js";
 import type { PopupAnswers, PopupStoreKind } from "./popup-behavior.js";
-import type { HANDLE_ATTACH } from "./popup-handle.svelte.js";
 import type { PopupTree } from "./popup-tree.js";
 
 /** Change details every popup's `onOpenChange` receives (`preventUnmountOnClose` included). */
@@ -46,10 +45,6 @@ export interface PopupStoreProps<Details> {
 	readonly onOpenChange: ((open: boolean, details: Details) => void) | undefined;
 	/** Called once the popup's enter or exit animations finished. */
 	readonly onOpenChangeComplete: ((open: boolean) => void) | undefined;
-	/** The handle that holds the store while it is connected, if any. */
-	readonly handle?:
-		| { [HANDLE_ATTACH](store: never, imperativeEvent: () => unknown): () => void }
-		| undefined;
 }
 
 /** What a popup store is given once, from around its Root. */
@@ -139,8 +134,6 @@ export interface PopupKindDeps<Details, Source extends OpenChangeSource, Data, P
 	readonly nodeId?: string | undefined;
 	/** Takes what the owning trigger forwards beside the payload, which the popup keeps. */
 	readonly applyTriggerData?: ((data: Data) => void) | undefined;
-	/** What a handle holds while the Root is connected: the kind's store. Absent, the popup. */
-	readonly handleStore?: object | undefined;
 }
 
 /** What a trigger forwards to the popup while it owns it. */

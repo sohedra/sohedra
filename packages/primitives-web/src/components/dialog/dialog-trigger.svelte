@@ -40,9 +40,8 @@
 	// The trigger's dialog is its handle's while it has one, else its Root's.
 	const trigger = usePopupTrigger(root, () => ({ handle, id, disabled, data: { payload } }), {
 		part: "Dialog.Trigger",
-		view: (store) => store.popup,
 	});
-	const dialog = $derived(trigger.popup);
+	const dialog = $derived(trigger.store);
 	const triggerState = new PopupTriggerStore<WebTypes>(() => ({
 		popup: dialog.popup,
 		id,

@@ -4,6 +4,8 @@ export { EventEmitter } from "./popup-event-emitter.js";
 export { type ClosePartCount, closePartCount, useClosePart } from "./popup-close-parts.svelte.js";
 export { type PopupNode, PopupTree } from "./popup-tree.js";
 export {
+	type AttachableHandle,
+	connectHandle,
 	detachedPopupDeps,
 	HANDLE_ATTACH,
 	HANDLE_STORE,

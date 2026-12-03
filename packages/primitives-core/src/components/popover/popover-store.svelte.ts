@@ -3,7 +3,6 @@ import { untrack } from "svelte";
 import type { PressType } from "../../foundation/dismiss/index.js";
 import {
 	ClaimedValue,
-	type Platform,
 	type PlatformTypes,
 	REASONS,
 	Timeout,
@@ -12,6 +11,7 @@ import {
 	type ClosePartCount,
 	closePartCount,
 	type OpenChangeSource,
+	connectHandle,
 	POPUP_BEHAVIOR,
 	type PopupRequest,
 	PopupStore,
@@ -110,13 +110,6 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	// initialisers.
 	/** The `modal` prop: whether the popover is modal, or only traps focus. */
 	readonly modal: boolean | "trap-focus" = $derived.by(() => this.#props().modal ?? false);
-	readonly #focusManagerModal: boolean = $derived.by(
-		() => this.modal !== false && this.closeParts.count > 0,
-	);
-	readonly #hoverPopupEnabled: boolean = $derived.by(() => this.#openOnHover && !this.#disabled);
-	readonly #focusManagerDisabled: boolean = $derived.by(
-		() => !this.popup.mounted || this.popup.openChangeReason === REASONS.triggerHover,
-	);
 	/**
 	 * Whether the Positioner renders the internal backdrop: a `modal={true}` popover that wasn't
 	 * opened by hovering.
@@ -127,9 +120,6 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	/** Whether the Positioner renders the internal backdrop now: mounted, with one. */
 	readonly internalBackdropMounted: boolean = $derived.by(
 		() => this.popup.mounted && this.hasInternalBackdrop,
-	);
-	readonly #anchoredScrollLockEnabled: boolean = $derived.by(
-		() => this.popup.open && this.hasInternalBackdrop,
 	);
 	/** How an outside press dismisses the popover: the behaviour row's answer, live for `modal`. */
 	readonly outsidePressEvent: { mouse: PressType; touch: PressType } = $derived.by(() =>
@@ -177,11 +167,12 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 				},
 			},
 			answers: {
-				focusManagerModal: () => this.#focusManagerModal,
-				hoverPopupEnabled: () => this.#hoverPopupEnabled,
+				focusManagerModal: () => this.modal !== false && this.closeParts.count > 0,
+				hoverPopupEnabled: () => this.#openOnHover && !this.#disabled,
 				// Off for a hover-opened popover, which never takes focus.
-				focusManagerDisabled: () => this.#focusManagerDisabled,
-				anchoredScrollLockEnabled: () => this.#anchoredScrollLockEnabled,
+				focusManagerDisabled: () =>
+					!this.popup.mounted || this.popup.openChangeReason === REASONS.triggerHover,
+				anchoredScrollLockEnabled: () => this.popup.open && this.hasInternalBackdrop,
 				dismissProps: () => ({ outsidePressEvent: this.outsidePressEvent }),
 				closeDelay: () => this.#closeDelay,
 				// Not after a touch press opened it.
@@ -199,7 +190,6 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 				this.#openOnHover = data.openOnHover;
 				this.#closeDelay = data.closeDelay;
 			},
-			handleStore: this,
 		});
 		this.#stickTimeout = new Timeout(deps.platform.scheduler);
 		const expected = () => true;
@@ -208,27 +198,6 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 			reserved: `${deps.defaultPopupId}-description`,
 			expected,
 		});
-	}
-
-	// A handle holds the kind's store, and reads these of its popup.
-	/** Whether the popover is open. */
-	get open(): boolean {
-		return this.popup.open;
-	}
-
-	/** The popover's registered triggers. */
-	get triggers(): PopoverStore<Payload, T>["popup"]["triggers"] {
-		return this.popup.triggers;
-	}
-
-	/** The platform the popover runs on. */
-	get platform(): Platform<T> {
-		return this.popup.platform;
-	}
-
-	/** For a handle: an imperative open change. */
-	get openImperatively(): PopoverStore<Payload, T>["popup"]["openImperatively"] {
-		return this.popup.openImperatively;
 	}
 
 	/** Whether the owning trigger is disabled. */
@@ -315,6 +284,7 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	/** Starts the store's effects. Call once, while the Root initialises. */
 	connect(): void {
 		this.popup.connect();
+		connectHandle(this, () => this.handle);
 		this.titleId.connect();
 		this.descriptionId.connect();
 		// The stick timer never outlives the Root.

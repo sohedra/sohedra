@@ -209,10 +209,7 @@ export class NavigationMenuTriggerStore<T extends PlatformTypes = PlatformTypes>
 		if (root.value != null && eventType !== "keydown") {
 			this.#ownHover();
 			const reason = eventType === "mouseenter" ? REASONS.triggerHover : REASONS.triggerPress;
-			root.setValue(
-				this.itemValue,
-				createChangeEventDetails<string, {}, T>(reason, event) as unknown as EventDetails<T>,
-			);
+			root.setValue(this.itemValue, createChangeEventDetails(reason, event));
 		}
 		return true;
 	};

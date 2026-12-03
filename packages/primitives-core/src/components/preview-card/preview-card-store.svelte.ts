@@ -1,11 +1,7 @@
-import type {
-	Platform,
-	PlatformEvent,
-	PlatformTypes,
-	REASONS,
-} from "../../foundation/kernel/index.js";
+import type { PlatformEvent, PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
 import {
 	type OpenChangeSource,
+	connectHandle,
 	POPUP_BEHAVIOR,
 	type PopupRequest,
 	PopupStore,
@@ -134,29 +130,7 @@ export class PreviewCardStore<Payload = unknown, T extends PlatformTypes = Platf
 			applyTriggerData: (data) => {
 				this.#closeDelay = data.closeDelay;
 			},
-			handleStore: this,
 		});
-	}
-
-	// A handle holds the kind's store, and reads these of its popup.
-	/** Whether the card is open. */
-	get open(): boolean {
-		return this.popup.open;
-	}
-
-	/** The card's registered triggers. */
-	get triggers(): PreviewCardStore<Payload, T>["popup"]["triggers"] {
-		return this.popup.triggers;
-	}
-
-	/** The platform the card runs on. */
-	get platform(): Platform<T> {
-		return this.popup.platform;
-	}
-
-	/** For a handle: an imperative open change. */
-	get openImperatively(): PreviewCardStore<Payload, T>["popup"]["openImperatively"] {
-		return this.popup.openImperatively;
 	}
 
 	/** The popup tree the card is rendered in (see the `enclosingTree` dep). */
@@ -241,5 +215,6 @@ export class PreviewCardStore<Payload = unknown, T extends PlatformTypes = Platf
 	/** Starts the store's effects. Call once, while the Root initialises. */
 	connect(): void {
 		this.popup.connect();
+		connectHandle(this, () => this.handle);
 	}
 }
