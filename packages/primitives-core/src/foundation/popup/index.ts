@@ -1,5 +1,5 @@
 // Popup: what every popup shares: its store and open pipeline, the behaviour rows, trigger registration, the Portal's and a trigger's state, the handle base, the popup tree and the open-change details.
-export { POPUP_BEHAVIOR, type PopupBehavior } from "./popup-behavior.js";
+export { POPUP_BEHAVIOR, type PopupBehavior, type PopupStoreKind } from "./popup-behavior.js";
 export { EventEmitter } from "./popup-event-emitter.js";
 export { type ClosePartCount, closePartCount, useClosePart } from "./popup-close-parts.svelte.js";
 export { type PopupNode, PopupTree } from "./popup-tree.js";
@@ -16,14 +16,7 @@ export {
 	movesToOtherTrigger,
 	pressOpenState,
 } from "./popup-rules.js";
-export {
-	type PopupHooks,
-	type PopupRequest,
-	PopupStore,
-	type PopupStoreDeps,
-	type PopupStoreKind,
-	type PopupStoreProps,
-} from "./popup-store.svelte.js";
+export { PopupStore } from "./popup-store.svelte.js";
 export {
 	PopupPortalStore,
 	type PopupPortalStoreDeps,
@@ -36,7 +29,11 @@ export type {
 	InteractionType,
 	OpenChangeDetails,
 	OpenChangeSource,
+	PopupHooks,
 	PopupPortalState,
+	PopupRequest,
+	PopupStoreDeps,
+	PopupStoreProps,
 	PopupTriggerData,
 	PopupTriggerState,
 } from "./popup-types.js";

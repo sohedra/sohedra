@@ -215,7 +215,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 	/** Whether the Positioner renders the internal backdrop: a mounted modal select. */
 	readonly internalBackdropMounted: boolean = $derived.by(() => this.mounted && this.modal);
 	/** Whether the page scroll is locked: an open select that is modal or aligned. */
-	readonly anchoredScrollLockEnabled: boolean = $derived.by(
+	override readonly anchoredScrollLockEnabled: boolean = $derived.by(
 		() => (this.alignItemWithTriggerActive || this.modal) && this.open,
 	);
 	/** Whether typing jumps to an item: highlighting it while open, selecting it while closed. */
@@ -224,18 +224,6 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 	);
 	/** Whether scroll arrows are rendered (the list then hides its own scrollbar). */
 	readonly hasScrollArrows: boolean = $derived(this.#scrollArrows > 0);
-	/** Whether the Popup's focus management is off: while unmounted. */
-	readonly focusManagerDisabled: boolean = $derived.by(() => !this.mounted);
-	/** Whether the Positioner lets pointer input through: while closed. */
-	readonly positionerIgnoresPointer: boolean = $derived.by(() => !this.open);
-	/** Whether the Positioner is `inert`: while closed, so a closing select takes no focus. */
-	readonly positionerInert: boolean = $derived.by(() => !this.open);
-	/** A select's popup never traps focus. */
-	readonly focusManagerModal = false;
-	/** Hovering never opens a select. */
-	readonly hoverPopupEnabled = false;
-	/** Hovering never closes a select. */
-	readonly closeDelay = 0;
 	/** The Backdrop part's state. */
 	readonly backdropState: SelectBackdropState = $derived.by(() => ({
 		open: this.open,
@@ -424,21 +412,6 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> extends PopupS
 		return untrack(() =>
 			selectPressOpen(this.open, press.isAnchor, this.openEventType, press.press),
 		);
-	}
-
-	/** Hovering never opens a select. */
-	triggerHoverEnabled(): boolean {
-		return false;
-	}
-
-	/** A select's trigger renders no focus guards. */
-	hasTriggerFocusGuards(): boolean {
-		return false;
-	}
-
-	/** The Popup's initial focus: the popup's first tabbable element, or the popup itself. */
-	resolveInitialFocus<Target>(initialFocus: Target | undefined): Target | true {
-		return initialFocus === undefined ? true : initialFocus;
 	}
 
 	// 4. Intents

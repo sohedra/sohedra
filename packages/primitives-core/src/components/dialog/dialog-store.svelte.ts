@@ -8,9 +8,9 @@ import {
 	type REASONS,
 } from "../../foundation/kernel/index.js";
 import {
-	type InteractionType,
 	type OpenChangeSource,
 	POPUP_BEHAVIOR,
+	type PopupBehavior,
 	type PopupHooks,
 	PopupStore,
 	type PopupStoreDeps,
@@ -79,6 +79,13 @@ export interface DialogStoreDeps<
 
 type Details<T extends PlatformTypes> = DialogRootChangeEventDetails<T>;
 
+/** Each variant's row of the behaviour table: an alert dialog behaves as a dialog does. */
+const DIALOG_BEHAVIOR: Readonly<Record<DialogVariant, PopupBehavior>> = {
+	dialog: POPUP_BEHAVIOR.dialog,
+	"alert-dialog": POPUP_BEHAVIOR.dialog,
+	drawer: POPUP_BEHAVIOR.drawer,
+};
+
 /** A dialog's state, shared by its parts through the web's `DialogRootContext`. */
 export class DialogStore<
 	Payload = unknown,
@@ -140,9 +147,7 @@ export class DialogStore<
 	/** Whether no dialog nested in this one is open: only the topmost dialog is dismissed. */
 	readonly isTopmost: boolean = $derived.by(() => this.#nestedOpenDialogs === 0);
 	/** Whether the Popup traps focus and hides the page from assistive technology. */
-	readonly focusManagerModal: boolean = $derived.by(() => this.modal !== false);
-	/** Whether the Popup's focus management is off: while unmounted. */
-	readonly focusManagerDisabled: boolean = $derived.by(() => !this.mounted);
+	override readonly focusManagerModal: boolean = $derived.by(() => this.modal !== false);
 	/** Whether focus moving out of a non-modal dialog closes it. */
 	readonly closeOnFocusOut: boolean = $derived.by(() => !this.disablePointerDismissal);
 	/** Whether the page scroll is locked: an open `modal={true}` dialog. */
@@ -179,22 +184,13 @@ export class DialogStore<
 	/** The Description part's state: it has no fields. */
 	readonly descriptionState: DialogDescriptionState = {};
 
-	// A dialog has no Positioner and no hover: the answers its shared wiring reads.
-	/** Hovering never keeps a dialog open. */
-	readonly hoverPopupEnabled = false;
-	/** A dialog has no hover close delay. */
-	readonly closeDelay = 0;
-	/** A dialog locks the page scroll itself, not through a Positioner. */
-	readonly anchoredScrollLockEnabled = false;
-	/** A dialog has no Positioner to let pointer input through. */
-	readonly positionerIgnoresPointer = false;
-	/** A dialog has no Positioner to make inert. */
-	readonly positionerInert = false;
-
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => DialogStoreProps<Payload, T>, deps: DialogStoreDeps<T>) {
 		const variant = deps.variant ?? "dialog";
-		const kind: PopupStoreKind = { name: DIALOG_NAMES[variant], behavior: POPUP_BEHAVIOR.dialog };
+		const kind: PopupStoreKind = {
+			name: DIALOG_NAMES[variant],
+			behavior: DIALOG_BEHAVIOR[variant],
+		};
 		super(props, { ...deps, kind });
 		this.#props = props;
 		this.#variant = variant;
@@ -272,30 +268,6 @@ export class DialogStore<
 			disablePointerDismissal: this.disablePointerDismissal,
 			modal: this.modal,
 		});
-	}
-
-	/** Hovering never opens a dialog. */
-	triggerHoverEnabled(): boolean {
-		return false;
-	}
-
-	/** A dialog's trigger renders no focus guards. */
-	hasTriggerFocusGuards(): boolean {
-		return false;
-	}
-
-	/**
-	 * The Popup's default initial focus: the popup itself for a drawer, and when opened by touch
-	 * (so the virtual keyboard doesn't open); else its first tabbable element (`true`).
-	 */
-	defaultInitialFocus = (interactionType: InteractionType): T["element"] | null | true =>
-		this.#variant === "drawer" || interactionType === "touch" ? this.popupElement : true;
-
-	/** The Popup's initial focus: its `initialFocus` prop when given, else the default. */
-	resolveInitialFocus<Target>(
-		initialFocus: Target | undefined,
-	): Target | ((interactionType: InteractionType) => T["element"] | null | true) {
-		return initialFocus === undefined ? this.defaultInitialFocus : initialFocus;
 	}
 
 	/**

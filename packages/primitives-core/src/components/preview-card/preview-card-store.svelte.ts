@@ -1,16 +1,9 @@
 import type { HoverInteraction } from "../../foundation/hover/index.js";
+import type { PlatformEvent, PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
 import {
-	createChangeEventDetails,
-	type PlatformEvent,
-	type PlatformTypes,
-	REASONS,
-} from "../../foundation/kernel/index.js";
-import {
-	hoverOpenInstantType,
 	type OpenChangeSource,
 	POPUP_BEHAVIOR,
 	type PopupHooks,
-	type PopupRequest,
 	PopupStore,
 	type PopupStoreDeps,
 	type PopupStoreKind,
@@ -87,29 +80,27 @@ export class PreviewCardStore<
 > extends PopupStore<Payload, T, Details<T>, Source<T>> {
 	// 1. Inputs
 	readonly #props: () => PreviewCardStoreProps<Payload, T>;
-	readonly #changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
 	readonly #enclosingTree: PopupTree<T> | null;
 
 	/**
-	 * What PreviewCard adds to the open pipeline: each accepted change sets the instant type it
-	 * implies and drops the payload of an opening no trigger owns, a hover opening anchors to the
-	 * point it carries, the card forgets that point when it unmounts, and an active trigger that
-	 * unmounts closes it.
+	 * What PreviewCard adds to the open pipeline: an opening no trigger owns drops the payload, a
+	 * hover opening anchors to the point it carries, and the card forgets that point when it
+	 * unmounts.
 	 */
 	protected readonly hooks: PopupHooks<Details<T>, Source<T>> = {
 		opened: (_card, request) => {
-			this.#accepted(request);
+			if (this.activeTriggerId == null) {
+				this.clearPayload();
+			}
 			const point = request.source.inlinePoint;
 			const trigger = request.details.trigger;
 			if (anchorsHoverPoint(request.details.reason, point, trigger, this.#inlinePoint?.element)) {
 				this.#inlinePoint = point;
 			}
 		},
-		closed: (_card, request) => this.#accepted(request),
 		unmounted: () => {
 			this.#inlinePoint = undefined;
 		},
-		lostTrigger: () => this.#closeWithoutEvent(),
 	};
 
 	// 2. Owned objects
@@ -140,24 +131,11 @@ export class PreviewCardStore<
 		open: this.open,
 		transitionStatus: this.transitionStatus,
 	}));
-	/** Whether the Positioner lets pointer input through: while closed. */
-	readonly positionerIgnoresPointer: boolean = $derived.by(() => !this.open);
-	/** A hovered card stays open. */
-	readonly hoverPopupEnabled = true;
-	/** A card takes no focus: its Popup manages none. */
-	readonly focusManagerDisabled = true;
-	/** A card never traps focus. */
-	readonly focusManagerModal = false;
-	/** A card never locks the page scroll. */
-	readonly anchoredScrollLockEnabled = false;
-	/** Whether the Positioner is `inert`: while closed, so a closing card takes no focus. */
-	readonly positionerInert: boolean = $derived.by(() => !this.open);
 
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => PreviewCardStoreProps<Payload, T>, deps: PreviewCardStoreDeps<T>) {
 		super(props, { ...deps, kind: PREVIEW_CARD_KIND });
 		this.#props = props;
-		this.#changeEvent = deps.changeEvent;
 		this.#enclosingTree = deps.enclosingTree ?? null;
 	}
 
@@ -172,28 +150,13 @@ export class PreviewCardStore<
 	}
 
 	/** The owning trigger's hover close delay, for the popup. */
-	get closeDelay(): number {
+	override get closeDelay(): number {
 		return this.#closeDelay;
 	}
 
 	/** Where on a wrapped trigger the card anchors: the hovered point and line, if any. */
 	get inlinePoint(): InlineRectCoords<T["element"]> | undefined {
 		return this.#inlinePoint;
-	}
-
-	/** Every trigger of a card opens it on hover. */
-	triggerHoverEnabled(): boolean {
-		return true;
-	}
-
-	/** A card's trigger renders no focus guards. */
-	hasTriggerFocusGuards(): boolean {
-		return false;
-	}
-
-	/** A card takes no focus: the prop is the only initial focus. */
-	resolveInitialFocus<Target>(initialFocus: Target | undefined): Target | true {
-		return initialFocus ?? true;
 	}
 
 	/** The state of the Trigger part with `triggerId`. */
@@ -255,25 +218,5 @@ export class PreviewCardStore<
 	override applyTriggerData(data: PreviewCardTriggerData<Payload>): void {
 		super.applyTriggerData(data);
 		this.#closeDelay = data.closeDelay;
-	}
-
-	/** An accepted change, after the commit. */
-	#accepted({ next, details }: PopupRequest<Details<T>, Source<T>>): void {
-		// An open popup without a trigger has no payload.
-		if (next && this.activeTriggerId == null) {
-			this.clearPayload();
-		}
-		this.setInstantType(hoverOpenInstantType(next, details.reason, this.storedInstantType));
-	}
-
-	/** Closes the card for a change no native event caused, and returns whether it closed. */
-	#closeWithoutEvent(): boolean {
-		const details = createChangeEventDetails<typeof REASONS.none, {}, T>(
-			REASONS.none,
-			this.#changeEvent(),
-		);
-		// A generic `Details` hides that `none` is one of the store's reasons.
-		this.setOpen(false, details as Omit<Details<T>, "preventUnmountOnClose">);
-		return !details.isCanceled;
 	}
 }

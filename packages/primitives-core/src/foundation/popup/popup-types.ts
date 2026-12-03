@@ -1,13 +1,19 @@
-// The types every popup shares: what an open change carries in and out, what a trigger forwards,
-// the Portal's and a trigger's part state, and the popup's own events.
+// The types every popup shares: what its store is built from, what an open change carries in and
+// out, what a kind adds to the pipeline, what a trigger forwards, part states and its events.
 
 import type {
 	AnyPlatformEvent,
+	Bound,
 	ChangeEventDetails,
 	InteractionEventType,
+	Platform,
+	PlatformEvent,
 	PlatformTypes,
 	PointerType,
+	REASONS,
 } from "../kernel/index.js";
+import type { HANDLE_ATTACH } from "./popup-handle.svelte.js";
+import type { PopupTree } from "./popup-tree.js";
 
 /** Change details every popup's `onOpenChange` receives (`preventUnmountOnClose` included). */
 export type PopupChangeEventDetails<
@@ -25,6 +31,91 @@ export interface OpenChangeSource {
 	readonly eventType?: InteractionEventType | undefined;
 	/** The trigger's id when the store may not know the element (a handle's other root). */
 	readonly triggerId?: string | undefined;
+}
+
+/** The popup Root props every popup store reads. The `open` binding is one of the deps. */
+export interface PopupStoreProps<Details> {
+	/** The `defaultOpen` prop: whether the popup is first open. */
+	readonly defaultOpen: boolean | undefined;
+	/** The controlled id of the trigger the popup belongs to. */
+	readonly triggerId: string | null | undefined;
+	/** The `defaultTriggerId` prop: the trigger the popup first belongs to. */
+	readonly defaultTriggerId: string | null | undefined;
+	/** Called when the popup is about to open or close; it may cancel the change. */
+	readonly onOpenChange: ((open: boolean, details: Details) => void) | undefined;
+	/** Called once the popup's enter or exit animations finished. */
+	readonly onOpenChangeComplete: ((open: boolean) => void) | undefined;
+	/** The handle that holds the store while it is connected, if any. */
+	readonly handle?:
+		| { [HANDLE_ATTACH](store: never, imperativeEvent: () => unknown): () => void }
+		| undefined;
+}
+
+/** What a popup store is given once, from around its Root. */
+export interface PopupStoreDeps<T extends PlatformTypes = PlatformTypes> {
+	/** The `open` binding. */
+	readonly open: Bound<boolean | undefined>;
+	/** The popup element's generated id. */
+	readonly defaultPopupId: string;
+	/** The tree of nested popups, shared with ancestors. */
+	readonly tree: PopupTree<T> | null;
+	/** Whether the popup is nested in another popup. */
+	readonly nested: boolean;
+	/** The platform the popup runs on; its helpers and child stores use it too. */
+	readonly platform: Platform<T>;
+	/** An inert store for a handle without a Root: it never opens. */
+	readonly detached?: boolean | undefined;
+	/** The platform's event for a change a handle asks for: a handle call runs no platform code. */
+	readonly imperativeEvent?: (() => unknown) | undefined;
+	/** The platform's event for a change no native event caused (a trigger unmounting). */
+	readonly changeEvent?: (() => PlatformEvent<T, typeof REASONS.none>) | undefined;
+}
+
+/** One request to open or close a popup. */
+export interface PopupRequest<Details, Source extends OpenChangeSource = OpenChangeSource> {
+	readonly next: boolean;
+	/** The change details `onOpenChange` receives. A `close` rule may fill in its `trigger`. */
+	readonly details: Details;
+	/** What the platform knows about the change. */
+	readonly source: Source;
+}
+
+/**
+ * What a kind of popup adds to the shared open pipeline. A store passes hooks in place of
+ * writing its own `setOpen`; every rule is optional. `popup` is the store the hooks belong to.
+ */
+export interface PopupHooks<
+	Details,
+	Source extends OpenChangeSource = OpenChangeSource,
+	Popup = unknown,
+> {
+	/**
+	 * Before an opening, which it may adjust (its details). Returns `false` to refuse it: the kind
+	 * does what it does instead.
+	 */
+	open?(request: PopupRequest<Details, Source>): boolean | void;
+	/**
+	 * Before a close, which it may adjust (its details). Returns `false` to refuse it: the kind
+	 * does what it does instead.
+	 */
+	close?(request: PopupRequest<Details, Source>): boolean | void;
+	/** After an accepted opening. */
+	opened?(popup: Popup, request: PopupRequest<Details, Source>): void;
+	/** After an accepted close. */
+	closed?(popup: Popup, request: PopupRequest<Details, Source>): void;
+	/**
+	 * `open` turned true or false, by a request or from outside (a bound `open`). Runs in an
+	 * effect, after the update.
+	 */
+	openChanged?(open: boolean): void;
+	/** The popup unmounted: the opening is over, so the kind forgets what it kept of it. */
+	unmounted?(popup: Popup): void;
+	/**
+	 * Closes the popup because its active trigger unmounted, and returns whether it closed. Asked
+	 * only when the kind's behaviour row says `lostTrigger: "close"`; absent, the popup closes with
+	 * no event (`none`).
+	 */
+	lostTrigger?(): boolean;
 }
 
 /** What a trigger forwards to the popup while it owns it. */

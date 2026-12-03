@@ -137,10 +137,6 @@ export class NavigationMenuStore<
 	// 3. Public state. `$derived.by` because the inputs are assigned in the constructor.
 	/** How long the pointer rests on a trigger before its content opens. */
 	readonly delay: number = $derived.by(() => this.#props().delay ?? NAVIGATION_MENU_OPEN_DELAY);
-	/** How long the menu waits before closing once the pointer left. */
-	readonly closeDelay: number = $derived.by(
-		() => this.#props().closeDelay ?? NAVIGATION_MENU_CLOSE_DELAY,
-	);
 	/** The axis the items are laid out along. */
 	readonly orientation: NavigationMenuOrientation = $derived.by(
 		() => this.#props().orientation ?? "horizontal",
@@ -167,19 +163,9 @@ export class NavigationMenuStore<
 		() => this.interactionsEnabled && this.#contextTriggerId != null,
 	);
 	/** Whether the popup's hover keeps it open: while a trigger owns it and it can be hovered. */
-	readonly hoverPopupEnabled: boolean = $derived.by(
+	override readonly hoverPopupEnabled: boolean = $derived.by(
 		() => this.#contextTriggerId != null && (this.floatingElement != null || this.value == null),
 	);
-	/** The Positioner is inert while the menu is closed. */
-	readonly positionerInert: boolean = $derived.by(() => !this.open);
-	/** The menu moves focus with its own guards, not the focus manager. */
-	readonly focusManagerDisabled = true;
-	/** The menu never traps focus. */
-	readonly focusManagerModal = false;
-	/** The menu never locks the page scroll. */
-	readonly anchoredScrollLockEnabled = false;
-	/** The Positioner takes pointer input. */
-	readonly positionerIgnoresPointer = false;
 
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(
@@ -241,6 +227,11 @@ export class NavigationMenuStore<
 		return this.#value.current;
 	}
 
+	/** How long the menu waits before closing once the pointer left. */
+	override get closeDelay(): number {
+		return this.#props().closeDelay ?? NAVIGATION_MENU_CLOSE_DELAY;
+	}
+
 	/** The navigation menu this one is nested in. */
 	get parent(): NavigationMenuStore<unknown, T> | null {
 		return this.#parent;
@@ -289,21 +280,6 @@ export class NavigationMenuStore<
 	/** The menu dismisses only while a trigger owns the popup, on a press that ends outside. */
 	protected override get dismissProps(): DismissInteractionProps {
 		return { enabled: this.dismissEnabled, outsidePressEvent: "intentional" };
-	}
-
-	/** The menu's triggers open on hover, each by its own rules. */
-	triggerHoverEnabled(): boolean {
-		return true;
-	}
-
-	/** The triggers render their own focus guards. */
-	hasTriggerFocusGuards(): boolean {
-		return false;
-	}
-
-	/** The menu sets no initial focus of its own. */
-	resolveInitialFocus<Target>(initialFocus: Target | undefined): Target | true {
-		return initialFocus ?? true;
 	}
 
 	/** Whether the item with `itemValue` is the open one. */

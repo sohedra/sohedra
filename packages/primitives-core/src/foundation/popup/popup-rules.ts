@@ -2,7 +2,7 @@
 // and no platform, so any thread can import them.
 
 import { type InteractionEventType, REASONS } from "../kernel/index.js";
-import type { InstantType } from "./popup-types.js";
+import type { InstantType, InteractionType } from "./popup-types.js";
 
 /** Whether an event of this type is a press or a key. */
 export function isClickLikeEventType(type: InteractionEventType | undefined): boolean {
@@ -81,6 +81,20 @@ export function hoverOpenInstantType(
 		return "dismiss";
 	}
 	return reason === REASONS.triggerHover ? undefined : current;
+}
+
+/**
+ * Whether a popup's default initial focus is the popup itself, from its row's `initialFocus`:
+ * always (`popup`), or when a touch opened it (`popup-on-touch`), so the virtual keyboard stays
+ * closed. Otherwise focus goes to its first tabbable element.
+ */
+export function opensPopupFirst(
+	initialFocus: "popup" | "popup-on-touch" | undefined,
+	interactionType: InteractionType,
+): boolean {
+	return (
+		initialFocus === "popup" || (initialFocus === "popup-on-touch" && interactionType === "touch")
+	);
 }
 
 /**

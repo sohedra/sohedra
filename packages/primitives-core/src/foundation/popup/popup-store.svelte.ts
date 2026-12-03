@@ -4,12 +4,10 @@ import {
 	type DismissChangeDetails,
 	DismissInteraction,
 	type DismissInteractionProps,
-	type OutsidePressEvent,
 } from "../dismiss/index.js";
 import { HoverInteraction } from "../hover/index.js";
 import {
 	type AnyPlatformEvent,
-	type Bound,
 	bound,
 	callUser,
 	Controllable,
@@ -25,14 +23,16 @@ import {
 import type { PositionerStore } from "../position/index.js";
 import { Presence, type TransitionStatus } from "../presence/index.js";
 import { ActiveTriggerStore } from "./popup-active-trigger-store.svelte.js";
-import type { PopupBehavior } from "./popup-behavior.js";
+import type { PopupBehavior, PopupStoreKind } from "./popup-behavior.js";
 import { EventEmitter } from "./popup-event-emitter.js";
 import { HANDLE_ATTACH } from "./popup-handle.svelte.js";
 import {
 	awaitsUnmount,
 	closesUnheard,
+	hoverOpenInstantType,
 	keepsOpenEvent,
 	namesOtherTrigger,
+	opensPopupFirst,
 	opensUnheard,
 	openValuesToFollow,
 	visibleInstantType,
@@ -46,98 +46,12 @@ import type {
 	OpenChangeSource,
 	PopupChangeEventDetails,
 	PopupEvents,
+	PopupHooks,
+	PopupRequest,
+	PopupStoreDeps,
+	PopupStoreProps,
 	PopupTriggerData,
 } from "./popup-types.js";
-
-/** The popup Root props every popup store reads. The `open` binding is one of the deps. */
-export interface PopupStoreProps<Details> {
-	/** The `defaultOpen` prop: whether the popup is first open. */
-	readonly defaultOpen: boolean | undefined;
-	/** The controlled id of the trigger the popup belongs to. */
-	readonly triggerId: string | null | undefined;
-	/** The `defaultTriggerId` prop: the trigger the popup first belongs to. */
-	readonly defaultTriggerId: string | null | undefined;
-	/** Called when the popup is about to open or close; it may cancel the change. */
-	readonly onOpenChange: ((open: boolean, details: Details) => void) | undefined;
-	/** Called once the popup's enter or exit animations finished. */
-	readonly onOpenChangeComplete: ((open: boolean) => void) | undefined;
-	/** The handle that holds the store while it is connected, if any. */
-	readonly handle?:
-		| { [HANDLE_ATTACH](store: never, imperativeEvent: () => unknown): () => void }
-		| undefined;
-}
-
-/** One request to open or close a popup. */
-export interface PopupRequest<Details, Source extends OpenChangeSource = OpenChangeSource> {
-	readonly next: boolean;
-	/** The change details `onOpenChange` receives. A `close` rule may fill in its `trigger`. */
-	readonly details: Details;
-	/** What the platform knows about the change. */
-	readonly source: Source;
-}
-
-/**
- * What a kind of popup adds to the shared open pipeline. A store passes hooks in place of
- * writing its own `setOpen`; every rule is optional. `popup` is the store the hooks belong to.
- */
-export interface PopupHooks<
-	Details,
-	Source extends OpenChangeSource = OpenChangeSource,
-	Popup = unknown,
-> {
-	/**
-	 * Before an opening, which it may adjust (its details). Returns `false` to refuse it: the kind
-	 * does what it does instead.
-	 */
-	open?(request: PopupRequest<Details, Source>): boolean | void;
-	/**
-	 * Before a close, which it may adjust (its details). Returns `false` to refuse it: the kind
-	 * does what it does instead.
-	 */
-	close?(request: PopupRequest<Details, Source>): boolean | void;
-	/** After an accepted opening. */
-	opened?(popup: Popup, request: PopupRequest<Details, Source>): void;
-	/** After an accepted close. */
-	closed?(popup: Popup, request: PopupRequest<Details, Source>): void;
-	/**
-	 * `open` turned true or false, by a request or from outside (a bound `open`). Runs in an
-	 * effect, after the update.
-	 */
-	openChanged?(open: boolean): void;
-	/** The popup unmounted: the opening is over, so the kind forgets what it kept of it. */
-	unmounted?(popup: Popup): void;
-	/**
-	 * Closes the popup because its active trigger unmounted, and returns whether it closed. Asked
-	 * only when the kind's behaviour row says `lostTrigger: "close"`.
-	 */
-	lostTrigger?(): boolean;
-}
-
-/** What a popup store is given once, from around its Root. */
-export interface PopupStoreDeps<T extends PlatformTypes = PlatformTypes> {
-	/** The `open` binding. */
-	readonly open: Bound<boolean | undefined>;
-	/** The popup element's generated id. */
-	readonly defaultPopupId: string;
-	/** The tree of nested popups, shared with ancestors. */
-	readonly tree: PopupTree<T> | null;
-	/** Whether the popup is nested in another popup. */
-	readonly nested: boolean;
-	/** The platform the popup runs on; its helpers and child stores use it too. */
-	readonly platform: Platform<T>;
-	/** An inert store for a handle without a Root: it never opens. */
-	readonly detached?: boolean | undefined;
-	/** The platform's event for a change a handle asks for: a handle call runs no platform code. */
-	readonly imperativeEvent?: (() => unknown) | undefined;
-}
-
-/** What a kind of popup fixes about its store. */
-export interface PopupStoreKind {
-	/** The component name in warnings, e.g. `Popover`. */
-	readonly name: string;
-	/** The kind's row of the behaviour table. */
-	readonly behavior: PopupBehavior;
-}
 
 /**
  * What every popup's parts and interactions share: the open state and its one pipeline, the
@@ -156,6 +70,7 @@ export abstract class PopupStore<
 	readonly #props: () => PopupStoreProps<Details>;
 	readonly #detached: boolean;
 	readonly #imperativeEvent: () => unknown;
+	readonly #changeEvent: () => PlatformEvent<T, typeof REASONS.none> | undefined;
 	// Compared by value: the store attaches to its handle again only when the handle changes.
 	readonly #handle = $derived.by(() => this.#props().handle);
 
@@ -204,7 +119,6 @@ export abstract class PopupStore<
 		outsidePress: true,
 	};
 
-	readonly #outsidePress: OutsidePressEvent;
 	#popupElement: T["element"] | null = $state.raw(null);
 	#positionerElement: T["element"] | null = $state.raw(null);
 	#payload: Payload | undefined = $state.raw();
@@ -262,6 +176,28 @@ export abstract class PopupStore<
 		() => this.popupIdClaim.current ?? (this.defaultPopupId || undefined),
 	);
 
+	// The kind's answers its wiring reads, from its row. A kind whose answer follows live state
+	// declares its own `$derived` in its place, so each is a `$derived` here too: a plain field
+	// would be an own property, which hides the kind's.
+	/** Whether the Popup's focus management is off: for a kind that manages none, and unmounted. */
+	readonly focusManagerDisabled: boolean = $derived.by(
+		() => !this.behavior.restoreFocus || !this.mounted,
+	);
+	/** Whether the Popup traps focus: never, unless the kind's live answer says so. */
+	readonly focusManagerModal: boolean = $derived(false);
+	/** Whether the page scroll is locked: never, unless the kind's live answer says so. */
+	readonly anchoredScrollLockEnabled: boolean = $derived(false);
+	/** Whether a hovered popup stays open: for a kind hover opens. */
+	readonly hoverPopupEnabled: boolean = $derived.by(() => this.hover !== null);
+	/** Whether the Positioner lets pointer input through: while closed, if the row says so. */
+	readonly positionerIgnoresPointer: boolean = $derived.by(
+		() => !this.open && this.behavior.positioner?.passesPointerWhileClosed === true,
+	);
+	/** Whether the Positioner is `inert`: while closed, if the row says so. */
+	readonly positionerInert: boolean = $derived.by(
+		() => !this.open && this.behavior.positioner?.inertWhileClosed === true,
+	);
+
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(
 		props: () => PopupStoreProps<Details>,
@@ -271,13 +207,13 @@ export abstract class PopupStore<
 		this.#props = props;
 		this.#detached = deps.detached ?? false;
 		this.#imperativeEvent = deps.imperativeEvent ?? (() => undefined);
+		this.#changeEvent = deps.changeEvent ?? (() => undefined);
 		this.name = kind.name;
 		this.behavior = kind.behavior;
 		this.defaultPopupId = deps.defaultPopupId;
 		this.tree = deps.tree;
 		this.nested = deps.nested;
 		this.platform = platform;
-		this.#outsidePress = kind.behavior.outsidePress;
 		this.#open = new Controllable<boolean>({
 			source: deps.open,
 			default: () => props().defaultOpen ?? false,
@@ -381,7 +317,34 @@ export abstract class PopupStore<
 	 * its state.
 	 */
 	protected get dismissProps(): DismissInteractionProps {
-		return { outsidePressEvent: this.#outsidePress };
+		return { outsidePressEvent: this.behavior.outsidePress };
+	}
+
+	/** How long a hover close waits once the pointer leaves the popup: none, unless the kind says. */
+	get closeDelay(): number {
+		return 0;
+	}
+
+	/** Whether a trigger opens the popup on hover: for a kind hover opens, unless it is disabled. */
+	triggerHoverEnabled(_openOnHover?: boolean, disabled?: boolean): boolean {
+		return this.hover !== null && !disabled;
+	}
+
+	/** Whether the trigger with `triggerId` renders the focus guards: if the row says so. */
+	hasTriggerFocusGuards(_triggerId?: string): boolean {
+		return this.behavior.trigger?.focusGuards === true;
+	}
+
+	/** The Popup's default initial focus, from the row: the popup itself, or its first tabbable element (`true`). */
+	defaultInitialFocus = (interactionType: InteractionType): T["element"] | null | true =>
+		opensPopupFirst(this.behavior.initialFocus, interactionType) ? this.popupElement : true;
+
+	/** The Popup's initial focus: its `initialFocus` prop when given, else the kind's default. */
+	resolveInitialFocus<Target>(
+		initialFocus: Target | undefined,
+	): Target | true | ((interactionType: InteractionType) => T["element"] | null | true) {
+		const fallback = this.behavior.initialFocus ? this.defaultInitialFocus : true;
+		return initialFocus === undefined ? fallback : initialFocus;
 	}
 
 	/** The popup id for the trigger that owns the open popup, or for the only trigger. */
@@ -485,6 +448,9 @@ export abstract class PopupStore<
 			}
 			accepted = this.#propose(request);
 			if (accepted) {
+				if (this.behavior.instantType === "hover") {
+					this.#instant = hoverOpenInstantType(next, details.reason, this.#instant);
+				}
 				(next ? hooks.opened : hooks.closed)?.call(hooks, this, request);
 			}
 		});
@@ -594,6 +560,19 @@ export abstract class PopupStore<
 	};
 
 	/**
+	 * Closes the popup for a reason no native event carries (`none`, `disabled`), and returns
+	 * whether `onOpenChange` let it.
+	 */
+	protected closeWithoutEvent(reason: typeof REASONS.none | typeof REASONS.disabled): boolean {
+		// A generic `T` hides that the platform's event for both reasons is its event for `none`.
+		const event = this.#changeEvent() as PlatformEvent<T, typeof reason>;
+		const details = createChangeEventDetails<typeof reason, {}, T>(reason, event);
+		// A generic `Details` hides that both reasons are among the store's.
+		this.setOpen(false, details as unknown as Omit<Details, "preventUnmountOnClose">);
+		return !details.isCanceled;
+	}
+
+	/**
 	 * Runs an open change untracked, since a handle's `open()` may be called in an effect. An
 	 * {@link unmount} called during it (from `onOpenChange`, before the close is committed) waits
 	 * for the outermost change to finish.
@@ -698,11 +677,9 @@ export abstract class PopupStore<
 		});
 
 		// The active trigger follows registrations; a kind whose row says so closes when it unmounts.
-		this.activeTrigger.connect(
-			this.behavior.lostTrigger === "close"
-				? { scheduler: this.platform.scheduler, close: () => this.hooks.lostTrigger?.() ?? false }
-				: undefined,
-		);
+		const close = () => this.hooks.lostTrigger?.() ?? this.closeWithoutEvent(REASONS.none);
+		const closes = this.behavior.lostTrigger === "close";
+		this.activeTrigger.connect(closes ? { scheduler: this.platform.scheduler, close } : undefined);
 
 		// The dismissal's bookkeeping around the platform's listeners. A same-flush close and reopen
 		// never renders closed; only the open-change event sees it.

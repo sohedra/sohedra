@@ -5,8 +5,8 @@
 import { DEV } from "esm-env";
 
 import { bound, inertPlatform, type Platform, type PlatformTypes, warn } from "../kernel/index.js";
-import type { PopupStoreDeps } from "./popup-store.svelte.js";
 import type { PopupTriggerMap } from "./popup-trigger-map.js";
+import type { PopupStoreDeps } from "./popup-types.js";
 
 /**
  * The deps of the inert store a handle exposes while no Root is attached: it never opens, has no

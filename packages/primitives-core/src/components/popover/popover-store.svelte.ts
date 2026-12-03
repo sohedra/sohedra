@@ -12,7 +12,6 @@ import {
 import {
 	type ClosePartCount,
 	closePartCount,
-	type InteractionType,
 	type OpenChangeSource,
 	POPUP_BEHAVIOR,
 	type PopupHooks,
@@ -150,16 +149,18 @@ export class PopoverStore<
 	/** The `modal` prop: whether the popover is modal, or only traps focus. */
 	readonly modal: boolean | "trap-focus" = $derived.by(() => this.#props().modal ?? false);
 	/** Whether the Popup traps focus: modal, with a Close part inside it. */
-	readonly focusManagerModal: boolean = $derived.by(
+	override readonly focusManagerModal: boolean = $derived.by(
 		() => this.modal !== false && this.closeParts.count > 0,
 	);
 	/** Whether the Popup keeps a hover-opened popover open while hovered. */
-	readonly hoverPopupEnabled: boolean = $derived.by(() => this.#openOnHover && !this.#disabled);
+	override readonly hoverPopupEnabled: boolean = $derived.by(
+		() => this.#openOnHover && !this.#disabled,
+	);
 	/**
 	 * Whether the Popup's focus management is off: while unmounted, and for a hover-opened popover,
 	 * which never takes focus.
 	 */
-	readonly focusManagerDisabled: boolean = $derived.by(
+	override readonly focusManagerDisabled: boolean = $derived.by(
 		() => !this.mounted || this.openChangeReason === REASONS.triggerHover,
 	);
 	/**
@@ -174,16 +175,9 @@ export class PopoverStore<
 		() => this.mounted && this.hasInternalBackdrop,
 	);
 	/** Whether the page scroll is locked: an open popover with the internal backdrop. */
-	readonly anchoredScrollLockEnabled: boolean = $derived.by(
+	override readonly anchoredScrollLockEnabled: boolean = $derived.by(
 		() => this.open && this.hasInternalBackdrop,
 	);
-	/**
-	 * Whether the Positioner lets pointer input through: while closed (closing, or kept mounted),
-	 * so it doesn't block the page.
-	 */
-	readonly positionerIgnoresPointer: boolean = $derived.by(() => !this.open);
-	/** Whether the Positioner is `inert`: while closed, so a closing popover takes no focus. */
-	readonly positionerInert: boolean = $derived.by(() => !this.open);
 	/** How an outside press dismisses the popover: the behaviour row's answer, live for `modal`. */
 	readonly outsidePressEvent: { mouse: PressType; touch: PressType } = $derived.by(() =>
 		popoverOutsidePress(this.modal),
@@ -242,7 +236,7 @@ export class PopoverStore<
 	}
 
 	/** The owning trigger's hover close delay. */
-	get closeDelay(): number {
+	override get closeDelay(): number {
 		return this.#closeDelay;
 	}
 
@@ -260,22 +254,8 @@ export class PopoverStore<
 	}
 
 	/** Whether a trigger with these options opens on hover (not after a touch press opened it). */
-	triggerHoverEnabled(openOnHover: boolean, disabled: boolean): boolean {
+	override triggerHoverEnabled(openOnHover: boolean, disabled: boolean): boolean {
 		return !disabled && openOnHover && !this.isTouchPressOpen(openOnHover);
-	}
-
-	/**
-	 * The Popup's default initial focus: the popup itself when opened by touch (so the virtual
-	 * keyboard doesn't open), else its first tabbable element (`true`).
-	 */
-	defaultInitialFocus = (interactionType: InteractionType): T["element"] | null | true =>
-		interactionType === "touch" ? this.popupElement : true;
-
-	/** The Popup's initial focus: its `initialFocus` prop when given, else the default. */
-	resolveInitialFocus<Target>(
-		initialFocus: Target | undefined,
-	): Target | ((interactionType: InteractionType) => T["element"] | null | true) {
-		return initialFocus === undefined ? this.defaultInitialFocus : initialFocus;
 	}
 
 	/**
@@ -291,7 +271,7 @@ export class PopoverStore<
 	 * Whether the trigger renders the focus guards that bridge Tab into a non-modal popup: not
 	 * while a hover holds the popover open.
 	 */
-	hasTriggerFocusGuards(triggerId: string | undefined): boolean {
+	override hasTriggerFocusGuards(triggerId: string | undefined): boolean {
 		return triggerHasFocusGuards(
 			this.activeTrigger.isOpenedBy(triggerId),
 			this.focusManagerModal,
