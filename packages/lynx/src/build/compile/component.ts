@@ -27,6 +27,7 @@ import { escapeRegExp, stringLiteral } from "../string-literal.ts";
 import { lynxCss } from "./lynx-css.ts";
 import { runPasses } from "./passes.ts";
 import type { PassesResult } from "./passes.ts";
+import { svelteRootDir } from "./root-dir.ts";
 
 /** What compiling a component reads. */
 export interface ComponentOptions {
@@ -120,9 +121,7 @@ function compileOptions(
 	const mainThread = options.thread === "main-thread";
 	return {
 		...user,
-		// Svelte's default is the folder the build runs in, and it strips the folder's name as text:
-		// with no separator after it, `app` would also strip the start of `app-ui/`.
-		rootDir: user.rootDir ?? options.root + path.sep,
+		rootDir: svelteRootDir(options.root, user.rootDir),
 		filename: options.filename,
 		name: componentName(options.filename),
 		generate: mainThread ? "server" : "client",

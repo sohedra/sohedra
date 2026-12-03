@@ -1,6 +1,8 @@
 // Rune modules (`.svelte.js`, `.svelte.ts`) compile once per thread; what Svelte warns about them
 // is reported once.
 
+import path from "node:path";
+
 import { describe, expect, it } from "@rstest/core";
 
 import { compileRuneModule } from "../../../../src/build/index.ts";
@@ -52,6 +54,24 @@ describe("a rune module", () => {
 		expect(background.warnings[0]!.code).toBe("state_referenced_locally");
 		expect(background.warnings[0]!.message).toContain("counter.svelte.js:2:");
 		expect(mainThread.warnings).toEqual([]);
+	});
+
+	it("counts the paths of its warnings from the app's folder, as a component does", () => {
+		const filenames: (string | undefined)[] = [];
+		const compileIn = (filename: string) =>
+			compileRuneModule("let count = $state(0);\nexport const initial = count;\n", {
+				filename,
+				thread: "background",
+				root: inApp(),
+				development: false,
+				sourceMap: false,
+				compilerOptions: { warningFilter: (warning) => filenames.push(warning.filename) > 0 },
+			});
+		// A folder whose name starts with the app's keeps its whole path.
+		const sibling = path.join(`${inApp()}-ui`, "counter.svelte.js");
+		compileIn(inApp("counter.svelte.js"));
+		compileIn(sibling);
+		expect(filenames).toEqual(["counter.svelte.js", sibling.replaceAll("\\", "/")]);
 	});
 
 	it("gives a map to the file, only when asked", () => {
