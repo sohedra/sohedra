@@ -91,9 +91,11 @@ that holds state its root doesn't, and in a job, a store for what a shared part 
 (`PopupTriggerStore`, `PositionerStore`). Every class in a component folder is a `…Store`, or the
 component's `…Handle` (`PopoverHandle`). Building blocks a store owns keep a plain noun and live in
 `foundation/`: `Controllable`, `ClaimedValue`, `CommittedValue`, `Presence`, `Timeout`,
-`DismissInteraction`, `HoverInteraction`, `FieldControlLink`. A popup's open pipeline is
-`PopupStore`'s own, and so are the kind's fixed answers: it derives them from the kind's row of the
-behavior table, and a kind's store overrides only the ones that follow its live state.
+`DismissInteraction`, `HoverInteraction`, `FieldControlLink`, `PopupStore`. A popup's kind owns its
+popup (`readonly popup = new PopupStore(props, { ...deps, kind, hooks, answers })`): the open
+pipeline is `PopupStore`'s, and so are the kind's fixed answers, from the kind's row of the behavior
+table. The kind passes hooks for its steps of the pipeline and a plain function for each answer that
+follows its live state; `PopupStore` caches each answer.
 
 - **Five numbered sections, in order:** `// 1. Inputs`, `// 2. Owned objects`, `// 3. Public state`,
   `// 4. Intents`, `// 5. Lifetime`. `pnpm lint` checks them.
@@ -101,16 +103,17 @@ behavior table, and a kind's store overrides only the ones that follow its live 
   can change, called inside deriveds and intents, never copied. `deps` is one object with what is
   fixed: each `$bindable` as a `Bound` under the prop's name (`checked: bound(get, set)`), contexts
   and peer stores, ids made once (`defaultPopupId`), the platform, a fixed variant. A store with no
-  props takes `(deps)`; one that needs nothing takes no argument. A popup's store calls
-  `super(props, { ...deps, kind })`. A building block takes `(props, deps)` too, named `…Props` and
-  `…Deps`; a value class (`SafePolygon`, `Timeout`) takes its values in order.
+  props takes `(deps)`; one that needs nothing takes no argument. A popup's store builds its
+  `PopupStore` with `(props, { ...deps, kind, hooks, answers })`. A building block takes
+  `(props, deps)` too, named `…Props` and `…Deps`; a value class (`SafePolygon`, `Timeout`) takes
+  its values in order.
 - **The constructor is pure.** It reads no context and starts no effect, so a handle can build a
   store at module scope. `connect()` holds the lifetime work (effects, `watch`es, registrations);
   the part that builds the store calls it once, and a store connects what it owns.
-- **Intents are the only writers.** An intent is an arrow-function field (a method only when a
-  subclass overrides it). Its arguments are the value it proposes, the change details, then the
-  source facts. One that can be refused returns `boolean`. An intent refuses a user's change on a
-  control that is not interactive, so a part never decides that.
+- **Intents are the only writers.** An intent is an arrow-function field. Its arguments are the
+  value it proposes, the change details, then the source facts. One that can be refused returns
+  `boolean`. An intent refuses a user's change on a control that is not interactive, so a part never
+  decides that.
 - **Pure decisions** live in `<x>-rules.ts`: plain values in, plain values out. Rule functions keep
   the arguments they have.
 - **State comes from core.** A part's public state is `store.state`, a `$derived` named
@@ -119,10 +122,11 @@ behavior table, and a kind's store overrides only the ones that follow its live 
   same object.
 - Controlled and uncontrolled values go through `Controllable` with a `Bound`. Nobody hand-writes
   `value`, `defaultValue` and `onValueChange` handling.
-- One level of inheritance at most (`PopoverStore extends PopupStore`). Public fields state their
-  type; private state is a `#` field. An answer a subclass may replace is a getter in the base
-  (`get focusManagerModal() { return false; }`); a subclass whose answer follows live state
-  overrides it with a getter over a private `$derived`. Never a `$derived` of a constant.
+- A store owns what it shares with other stores instead of extending it: no store extends another
+  (handles keep their one base). Public fields state their type; private state is a `#` field. An
+  answer that follows live state is a plain function the owner passes
+  (`hoverPopupEnabled: () => !this.disabled`), cached by the object that reads it; no private
+  `$derived` whose only reader is that function. Never a `$derived` of a constant.
 
 ### Contexts
 
@@ -142,7 +146,7 @@ then one `<Part>` (or, for a part built on a shared part, that component as its 
 | ------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------- |
 | `// 1. Props`             | `$props()` with `$bindable` props, `ref = $bindable(null)`, `...rest`; `$props.id()`            | Logic                         |
 | `// 2. Store and context` | `Context.get()`, or `new XStore(…)`, `store.connect()`, `Context.set(store)`                    | Effects                       |
-| `// 3. Shared behaviours` | `use…` calls and the one-line values they take or give (`bound(…)`, `$derived(trigger.popup)`)  | A behavior `if`               |
+| `// 3. Shared behaviours` | `use…` calls and the one-line values they take or give (`bound(…)`, `$derived(trigger.store)`)  | A behavior `if`               |
 | `// 4. Own wiring`        | Handlers, the part's own attachments, one merged `own` props object, functions the root exports | A decision about what happens |
 
 - A section with nothing in it is left out; the others keep their numbers. `pnpm lint` checks the
@@ -252,7 +256,7 @@ its row in the same change: `pnpm lint` fails on a job without one.
 | `kernel`     | What every store and every part uses                                                            | Core: contexts, ids, logging, change details and reasons, `Bound`, `Controllable`, `ClaimedValue`, `CommittedValue`, `watch`, `keepShallowEqual`, `Timeout`, `HeldKey` (a held key's auto-repeats), calling a user's callback, the Platform contract and the facts a platform passes in (pointer types, event types, key input). Web: the web platform and the page's shared values, `Part`, props merging, attachment props, refs, styles, state attributes, server-safe props, change details, event facts, pointer capture, synthetic clicks, DOM and shadow-DOM queries, tabbability, the focus queue, the user agent, visually hidden styles, the text direction (`useDirection`), the Content Security Policy settings, claimed ids (`attachClaim`, `useClaimedId`) |
 | `form`       | What a form control shares with its field, fieldset, form and labelable                         | Core: the field link, control id, control labels, validity, the labelable store, null contexts, the value a hidden input submits. Web: the form contexts, `useCheckedControl`, `useFieldValueControl`, the input registration, focus target, validation props and native reset they share, the label fallback, the validity's styling hooks                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `button`     | Web only (button semantics are DOM keyboard and focus work): pressable parts                    | `useButton`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `popup`      | What every popup shares                                                                         | Core: `PopupStore` with its open pipeline and the kind's answers it derives from its row, `PopupView`, the behavior rows, `ActiveTriggerStore` and the trigger map, trigger registration, `PopupTriggerStore`, `PopupPortalStore`, the Close-part count, the handle base, the popup tree, the event emitter, popup rules and types. Web: `usePopupRootDeps`, `usePopupRoot`, `usePopupUnmount`, `usePopupTrigger`, `usePopupElement`, the shared `PopupBackdrop` part, the tree, node and dialog contexts, `PopupLayoutStore` and its context, popup styling hooks; the dialog context every popup Root reads (`PopupDialogContext`)                                                                                                                                      |
+| `popup`      | What every popup shares                                                                         | Core: `PopupStore` (each kind's store owns one) with its open pipeline and the kind's answers it caches over the kind's functions and its row, `PopupView`, the behavior rows, `ActiveTriggerStore` and the trigger map, trigger registration, `PopupTriggerStore`, `PopupPortalStore`, the Close-part count, the handle base, the popup tree, the event emitter, popup rules and types. Web: `usePopupRootDeps`, `usePopupRoot`, `usePopupUnmount`, `usePopupTrigger`, `usePopupElement`, the shared `PopupBackdrop` part, the tree, node and dialog contexts, `PopupLayoutStore` and its context, popup styling hooks; the dialog context every popup Root reads (`PopupDialogContext`)                                                                                 |
 | `dismiss`    | Closing a popup with Escape, a trigger press or a press outside it                              | Core: `DismissInteraction`, the dismiss rules and the layers open popups stack in. Web: the Root's document listeners, the trigger's and the popup's handlers, Escape, where a press began, the inside markers (of a popup's ancestors, or of the popup a tooltip is rendered in)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `focus`      | A popup's focus                                                                                 | Core: the trigger focus guards, opening a popup on its trigger's keyboard focus (`FocusOpenStore`). Web: the focus manager, the open method, `useFocusOpen`, the trigger guards, focus guards, focus history, marking outside elements, tabbability of a popup, the markers the popup wiring finds elements by                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `hover`      | Opening and closing a popup by hovering                                                         | Core: `HoverInteraction`, `HoverTriggerStore`, `HoverPopupStore`, the hover rules, the safe polygon. Web: `useHoverTrigger` and `useHoverPopup`, the styling hook of a trigger hover never opens from                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |

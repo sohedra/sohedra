@@ -22,7 +22,7 @@ copy its shape, names, sections and order. Paths are under `packages/`.
 | You're writing                                      | Start from                                                                                                       |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | A control's store (Checkbox, Radio, Toggle)         | `primitives-core/src/components/switch/switch-store.svelte.ts`                                                   |
-| A popup's store                                     | `primitives-core/src/components/popover/popover-store.svelte.ts`, on `foundation/popup/popup-store.svelte.ts`    |
+| A popup's store                                     | `primitives-core/src/components/popover/popover-store.svelte.ts`, owning a `foundation/popup` `PopupStore`       |
 | A part's state a shared part holds                  | `primitives-core/src/foundation/popup/popup-trigger-store.svelte.ts`, built in `popover-trigger.svelte`          |
 | An item's store, with its press decisions           | `primitives-core/src/components/select/select-item-store.svelte.ts`, on `foundation/collection`                  |
 | A group with a roving tab stop, and its item        | `primitives-core/src/components/radio-group/`, `radio/`, on `foundation/composite` (`RovingFocus`)               |
