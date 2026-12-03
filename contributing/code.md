@@ -69,9 +69,10 @@ clever for its own sake. The rules hold in every package; the primitives add the
 ## Names (primitives)
 
 A name's first or last word says what it is. The list is closed. A class is named for what it holds
-(`Presence`, `ClaimedValue`, `PopupOpenRecord`), and only a part's own store ends in `Store`. Older
-classes that end in `Store` without being one (`PopupStore`, `ActiveTriggerStore`) take a name for
-what they hold when a change reworks their file.
+(`Presence`, `ClaimedValue`, `PopupOpenRecord`). Only a part's own store ends in `Store`: the class
+a part builds and renders its state from (`SwitchStore`, `PopupTriggerStore`). Older classes such as
+`PopupStore`, `ActiveTriggerStore`, `CollectionStore` and `HoverTriggerStore` end in `Store` without
+being one; each takes a name for what it holds when a change reworks its file.
 
 | Word                             | Is                                                                                       |
 | -------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -90,15 +91,16 @@ what they hold when a change reworks their file.
 | `…Handle`                        | The object a user creates to drive a component from outside                              |
 | `connect()`                      | A store's lifetime method. Never a free function                                         |
 
-Not used: `…Intent` (a class with state is a `…Store`), `…ContextValue` (a context holds a store or
-a `…View`), `…Config`, `…Manager`, `…Facts`, `…Host`, `…Scope`, `…Helper`, `…Util`. `pnpm lint`
-checks the endings and `…State` (`scripts/primitives-names.ts`). One name per idea: `anchorElement`,
-`popup` (not floating), `claim`, change details `{ event, trigger }`, "trigger change". One meaning
-per word: a _part_ is one public piece (not a slot), a _store_ holds state and decisions (not a
-model or machine), an _intent_ proposes a change (not an action or setter), a _rule_ decides (not a
-helper or policy), a _fact_ is a plain value a platform passes (not a payload), a _handle_ drives a
-component from outside (not a controller), the _platform_ is what core gets from where it runs (not
-a host or adapter). Names are full words; booleans read as questions (`isOpen`).
+Not used: `…Intent` (a class is named for what it holds; an intent is a change it proposes),
+`…ContextValue` (a context holds a store or a `…View`), `…Config`, `…Manager`, `…Facts`, `…Host`,
+`…Scope`, `…Helper`, `…Util`. `pnpm lint` checks the endings and `…State`
+(`scripts/primitives-names.ts`). One name per idea: `anchorElement`, `popup` (not floating),
+`claim`, change details `{ event, trigger }`, "trigger change". One meaning per word: a _part_ is
+one public piece (not a slot), a _store_ is a part's own state and decisions (not a model or
+machine), an _intent_ proposes a change (not an action or setter), a _rule_ decides (not a helper or
+policy), a _fact_ is a plain value a platform passes (not a payload), a _handle_ drives a component
+from outside (not a controller), the _platform_ is what core gets from where it runs (not a host or
+adapter). Names are full words; booleans read as questions (`isOpen`).
 
 ## Classes (primitives)
 

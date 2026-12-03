@@ -7,14 +7,78 @@ that settles a concept adds its row here, converts every place that does the job
 adds the check where a script can see the other ways.
 
 Paths are under `packages/`. "Review only" means no script can see the other ways yet: a reviewer
-checks them.
+checks them. The details of each row follow the table.
 
-| Concept           | Job                                                                                                                                                                                | The one way                                                                                                                                                                                                                                                                                                                                                                                                                                  | Twin                                                                                                                                   | Check                                                                                                                                                                                  |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Popup kinds       | Open and close a popup through one pipeline, with the interactions its kind has                                                                                                    | The kind's store owns a `PopupStore`, built in its constructor with the kind's row of the behavior table (`POPUP_BEHAVIOR`), `hooks` for its steps of the pipeline and `answers`, plain functions for what follows its live state. A fixed answer is a row field, never a constant or a check of the kind's name. No store extends `PopupStore`; only handles extend their base                                                              | `primitives-core/src/components/popover/popover-store.svelte.ts`; the rows in `primitives-core/src/foundation/popup/popup-behavior.ts` | `scripts/primitives-concepts.ts`: no `class … extends` in core outside the handle files; no `as unknown as` in `foundation/popup` or a popup kind's folder; no `$derived` of a literal |
-| Controlled values | A value a user can bind, start from a default and hear change, which a change callback can refuse                                                                                  | `Controllable` with the `Bound` from the store's deps; an intent writes it with its change details                                                                                                                                                                                                                                                                                                                                           | `primitives-core/src/components/switch/switch-store.svelte.ts`                                                                         | Review only                                                                                                                                                                            |
-| Presence          | Whether a part is mounted, and where its enter or exit transition is                                                                                                               | A `Presence` the store owns, over its `open`; on the web, `attachPresenceExit` or `usePopupUnmount` waits for the exit animations                                                                                                                                                                                                                                                                                                            | `primitives-core/src/foundation/indicator/indicator-store.svelte.ts`, `primitives-web/src/foundation/presence/presence-exit.svelte.ts` | Review only                                                                                                                                                                            |
-| Parts             | Render one public piece of a component                                                                                                                                             | One `.svelte` file with its numbered sections that renders one `Part`, with its state from core and its handlers each calling one intent                                                                                                                                                                                                                                                                                                     | `primitives-web/src/components/switch/switch-thumb.svelte`, `switch-root.svelte`                                                       | `scripts/primitives-layout.ts` (sections, names), `scripts/styling-hooks.ts`, `scripts/primitives-tests.ts`                                                                            |
-| Dismissal         | Close a popup on Escape, a press on its trigger or a press outside it, the topmost popup first                                                                                     | The `DismissInteraction` its `PopupStore` owns; a kind gives `dismissProps` in its `answers`, and open popups stack in `dismiss-layers.ts`. On the web, `usePopupRoot` and `usePopupElement` hand it what happened                                                                                                                                                                                                                           | `primitives-core/src/components/dialog/dialog-store.svelte.ts` (`dismissProps`), `primitives-core/src/foundation/dismiss/`             | Review only                                                                                                                                                                            |
-| Hover             | Open and close a popup by hovering, with its delays and the safe polygon                                                                                                           | The `HoverInteraction` its `PopupStore` owns when the row has `hover`; the trigger's and the popup's sides are `HoverTriggerStore` and `HoverPopupStore`, which `useHoverTrigger` and `useHoverPopup` build                                                                                                                                                                                                                                  | `primitives-web/src/components/tooltip/`, `primitives-web/src/foundation/hover/hover-trigger.svelte.ts`                                | Review only                                                                                                                                                                            |
-| The open record   | What a popup knows about its current opening: the reason of its last change, how and by which event it opened, why it skips its transitions, whether a close waits for `unmount()` | The `PopupOpenRecord` its `PopupStore` owns. The pipeline tells it each step (`accept`, `hear`, `opened`, `closed`, `unmounted`) and it decides what each step clears; parts and wiring read `PopupStore`'s getters (`openChangeReason`, `openMethod`, `openEvent`, `openEventType`); the record stays private, since these are the popup's own facts and its writers belong to the pipeline. A new fact about an opening goes in the record | `primitives-core/src/foundation/popup/popup-open-record.svelte.ts`                                                                     | Review only                                                                                                                                                                            |
+| Concept           | Job                                                                     | The one way                                               | Twin                                                                 | Check                                            |
+| ----------------- | ----------------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------ |
+| Popup kinds       | Open and close a popup with the interactions its kind has               | The kind's store owns a `PopupStore` built from its row   | `primitives-core/src/components/popover/popover-store.svelte.ts`     | `scripts/primitives-concepts.ts`: extends, casts |
+| Store state       | Hold what a store's parts read                                          | `$derived` over the inputs; a fixed value is a plain one  | `primitives-core/src/components/switch/switch-store.svelte.ts`       | `scripts/primitives-concepts.ts`: literals       |
+| Controlled values | Hold a value a user binds or defaults; its callback can refuse a change | `Controllable` with the `Bound` from the store's deps     | `primitives-core/src/components/switch/switch-store.svelte.ts`       | Review only                                      |
+| Presence          | Know whether a part is mounted and where its transition is              | A `Presence` the store owns, over its `open`              | `primitives-core/src/foundation/indicator/indicator-store.svelte.ts` | Review only                                      |
+| Parts             | Render one public piece of a component                                  | One `.svelte` file that renders one `Part`                | `primitives-web/src/components/switch/switch-thumb.svelte`           | `scripts/primitives-layout.ts` and others        |
+| Dismissal         | Close a popup on Escape, a trigger press or a press outside             | The `DismissInteraction` its `PopupStore` owns            | `primitives-core/src/components/dialog/dialog-store.svelte.ts`       | Review only                                      |
+| Hover             | Open and close a popup by hovering                                      | The `HoverInteraction` its `PopupStore` owns              | `primitives-web/src/foundation/hover/hover-trigger.svelte.ts`        | Review only                                      |
+| The open record   | Know what a popup knows about its current or last opening               | The `PopupOpenRecord` its `PopupStore` owns, kept private | `primitives-core/src/foundation/popup/popup-open-record.svelte.ts`   | Review only                                      |
+
+## Popup kinds
+
+- The kind's store builds its `PopupStore` in its constructor with the kind's row of the behavior
+  table (`POPUP_BEHAVIOR` in `primitives-core/src/foundation/popup/popup-behavior.ts`), `hooks` for
+  its steps of the pipeline and `answers`, plain functions for what follows its live state.
+- A fixed answer is a row field, never a constant or a check of the kind's name.
+- No store extends `PopupStore`. The check fails on a class in core that extends another, except a
+  `…Handle` class in its handle file.
+- No `as unknown as` in popup code: the check covers the popup kinds' folders (one per row, and the
+  folders built on one, such as AlertDialog) and the jobs a popup owns (`popup`, `dismiss`, `hover`,
+  `focus`, `position`, `portal`). Give the value a type that fits, such as the pipeline's own
+  details type.
+
+## Store state
+
+- A value that follows the inputs is a `$derived`; a value that never changes is a plain field or a
+  constant. The check fails on a `$derived` of a literal, in any form (`$derived<T>(…)`,
+  `$derived.by(() => …)` with a typed arrow, parentheses or a block that returns it).
+
+## Controlled values
+
+- An intent writes the value with its change details; the change callback runs first and can cancel.
+  Nobody hand-writes `value`, `defaultValue` and `onValueChange` handling.
+
+## Presence
+
+- On the web, `attachPresenceExit`
+  (`primitives-web/src/foundation/presence/presence-exit.svelte.ts`) or `usePopupUnmount` waits for
+  the exit animations.
+
+## Parts
+
+- The script keeps its numbered sections, the state comes from core, and each handler calls one
+  intent. `switch-root.svelte` is the twin for a part with wiring.
+- Checks: `scripts/primitives-layout.ts` (sections, names), `scripts/styling-hooks.ts`,
+  `scripts/primitives-tests.ts`.
+
+## Dismissal
+
+- A kind gives `dismissProps` in its `answers`; open popups stack in
+  `primitives-core/src/foundation/dismiss/dismiss-layers.ts`.
+- On the web, `usePopupRoot` and `usePopupElement` hand it what happened.
+
+## Hover
+
+- `PopupStore` owns a `HoverInteraction` when the kind's row has `hover`.
+- The trigger's and the popup's sides are `HoverTriggerStore` and `HoverPopupStore`, which
+  `useHoverTrigger` and `useHoverPopup` build. The Tooltip
+  (`primitives-web/src/components/tooltip/`) is the twin for a whole hover popup.
+
+## The open record
+
+- It holds the reason of the last change, the open method, the open event and its type, the stored
+  instant type, whether a close waits for `unmount()`, and the open value the store has heard of.
+- The pipeline tells it each step: `accept`, `hear`, `announce`, `opened`, `closed`, `unmounted`,
+  and the steps of a move to another trigger (`triggerChanged`, reported by `ActiveTriggerStore`).
+  The record decides what each step keeps and what it clears.
+- Parts and wiring write through `PopupStore`'s intents (`setOpenMethod`, `setInstantType`,
+  `forgetOpenEvent`) and read its getters (`openChangeReason`, `openMethod`, `openEvent`,
+  `openEventType`, `storedInstantType`, `preventUnmountingOnClose`, `heardOpen`), and the
+  `instantType` and `awaitingUnmount` it derives from the record.
+- A new fact about an opening goes in the record. Nothing else holds a `Bound` into it.
