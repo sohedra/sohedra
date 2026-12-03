@@ -45,6 +45,12 @@ most containers are this.
   method, focus guards) is a fixed answer per kind of popup, read from the behavior table
   (`popup/popup-behavior.ts` in core), not a list of `use…` calls in each part. A popup's inner
   wirings take the one `PopupView`.
+- `PopupStore` derives the kind's other fixed answers from its row: whether its Popup manages focus,
+  its default initial focus, its Positioner's `inert` and pointer rules while closed, hover's
+  answers, a trigger's focus guards, the instant type an accepted change sets (`instantType`), and
+  closing with no event when its active trigger goes (`lostTrigger`). A kind's store declares only
+  the answers that follow its live state, as an `override` `$derived`, and adds a row or a row field
+  for a new fixed answer instead of a constant, a method or a check of its own name.
 - **Members:** Popover, Select, Tooltip, PreviewCard, Dialog, AlertDialog and Drawer now; Menu,
   Combobox (and Autocomplete) and NavigationMenu as they move in.
 - **Differs, by name:** Tooltip joins no popup tree (`tree: "none"`) and PreviewCard joins one only
@@ -52,11 +58,11 @@ most containers are this.
   only move their element; each component's store gives the state its Positioner and Viewport
   render, which it hands to `AnchoredPositioner` and `AnchoredViewport` (`state`); NavigationMenu
   joins only when nested and holds its dismissal in its List; Menu, Combobox and Dialog pass their
-  own outside press test. A Positioner's default anchor, side and collision rules, its `inert` rule
-  and its extra state fields. AlertDialog and Drawer are Dialog's store with another variant
-  (`variant` in the deps) and hand out Dialog's own parts for the parts they share; a dialog has no
-  Positioner, so its Root locks the page scroll (`usePageScrollLock`) and its Portal renders a
-  modal's internal backdrop (`before`).
+  own outside press test. A Positioner's default anchor, side and collision rules, and its extra
+  state fields. AlertDialog and Drawer are Dialog's store with another variant (`variant` in the
+  deps; Drawer has its own row) and hand out Dialog's own parts for the parts they share; a dialog
+  has no Positioner, so its Root locks the page scroll (`usePageScrollLock`) and its Portal renders
+  a modal's internal backdrop (`before`).
 
 ## Ids, buttons and controls
 
