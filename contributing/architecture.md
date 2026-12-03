@@ -173,6 +173,16 @@ then one `<Part>` (or, for a part built on a shared part, that component as its 
 - Both platforms use the same Svelte features: an attachment for an element, `on` from
   `svelte/events` for a listener (except where § Wiring keeps a native one), `bind:` only for what
   the user binds.
+- **No element `bind:value` or `bind:checked`, on the web too.** A change callback needs the event
+  and its details, and a refused change must revert at once, where Svelte's binding reverts after a
+  `tick()`. So the control wiring (`primitives-web/src/foundation/form/form-value-control.ts`,
+  `form-checked-control.ts`) does what the binding would: it reverts a refused change and follows a
+  form reset, and a part writes `value` only into the server HTML, so text typed before hydration
+  stays.
+- **Server-only exceptions, web only:** `{@html}` for a script that runs before hydration
+  (`tabs-indicator.svelte`, `slider-thumb.svelte`) and `<svelte:head>` for a style the server sends
+  until the browser places its own (`scroll-area-root.svelte`). Lynx has no server and neither
+  feature; nothing else uses them.
 - No DOM while a part initialises. Parts render on the server.
 
 ### Wiring

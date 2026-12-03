@@ -39,6 +39,11 @@ one when something bites.
 - **Svelte's `autofocus` focuses a microtask after the element is created** (when the body has
   focus), after that update's effects ran: a style an effect changes is in place by then. A popup's
   Positioner keeps the `fixed` that stops the focus from scrolling until its first measurement.
+- **A server-only `{#if !BROWSER}` branch is removed by the if-block's mismatch recovery,** not by a
+  documented API: hydration finds the condition false and clears what the server rendered inside.
+  Keep a hydration test that the content is gone on each: the pre-hydration scripts of
+  `tabs-indicator.svelte` and `slider-thumb.svelte`, and the server style of
+  `scroll-area-root.svelte`.
 - **A component beside an element adds a `<!---->` marker** to the server HTML. Markup beside a
   part's element is a plain element with a spread; a part whose only node is one component adds
   none.
