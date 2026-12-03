@@ -9,10 +9,11 @@
 
 import path from "node:path";
 
-import { svelteCompiler } from "../../svelte/build/index.ts";
+import { moveElementPlaces, svelteCompiler } from "../../svelte/build/index.ts";
 import type {
 	CompileOptions,
 	ComponentAst,
+	ElementPlace,
 	PreprocessorGroup,
 	SvelteCompiler,
 } from "../../svelte/build/index.ts";
@@ -26,6 +27,7 @@ import { escapeRegExp, stringLiteral } from "../string-literal.ts";
 import { lynxCss } from "./lynx-css.ts";
 import { runPasses } from "./passes.ts";
 import type { PassesResult } from "./passes.ts";
+import { svelteRootDir } from "./root-dir.ts";
 
 /** What compiling a component reads. */
 export interface ComponentOptions {
@@ -119,6 +121,7 @@ function compileOptions(
 	const mainThread = options.thread === "main-thread";
 	return {
 		...user,
+		rootDir: svelteRootDir(options.root, user.rootDir),
 		filename: options.filename,
 		name: componentName(options.filename),
 		generate: mainThread ? "server" : "client",
@@ -135,6 +138,33 @@ function compileOptions(
 		experimental: mainThread
 			? { ...user.experimental }
 			: { ...user.experimental, customRenderer: options.renderer },
+	};
+}
+
+/** The offset of the first character of each line of `text`. */
+function lineStarts(text: string): number[] {
+	const starts = [0];
+	for (let at = text.indexOf("\n"); at !== -1; at = text.indexOf("\n", at + 1)) starts.push(at + 1);
+	return starts;
+}
+
+/**
+ * Moves a place Svelte counted in the edited component to the same place in `preprocessed`, the
+ * component before the passes, which may have added or taken away lines above it.
+ */
+function placeBeforePasses(
+	preprocessed: string,
+	edited: PassesResult,
+): (place: ElementPlace) => ElementPlace {
+	const editedStarts = lineStarts(edited.code);
+	const starts = lineStarts(preprocessed);
+	return ([line, column]) => {
+		const editedStart = editedStarts[line - 1];
+		// A line the edited component lacks is no place of Svelte's: it stays as written.
+		if (editedStart === undefined) return [line, column];
+		const offset = edited.locate(editedStart + column);
+		const index = starts.findLastIndex((start) => start <= offset);
+		return [index + 1, offset - (starts[index] ?? 0)];
 	};
 }
 
@@ -218,6 +248,8 @@ export async function compileComponent(
 	}
 
 	let output = result.js.code;
+	if (options.development && edited.code !== code)
+		output = moveElementPlaces(output, placeBeforePasses(code, edited));
 	if (options.clientInternals !== undefined)
 		output = withInternals(output, "svelte/internal/client", options.clientInternals);
 	const css = result.css && result.css.code.trim() ? lynxCss(result.css.code) : undefined;

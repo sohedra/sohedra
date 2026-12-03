@@ -115,6 +115,13 @@ comment above an element also silences its attributes, each on a line of its own
 development build warns once for a `<scroll-view>` that holds more than 200 elements directly, which
 a `<list>` draws faster.
 
+In a development build, each element Svelte makes from a component's markup carries its place, as
+`data-svelte-source="src/App.svelte:12:4"`: the file, the line, and the column from 0. The path
+counts from the app's folder, and a file outside it keeps its absolute path; the line and column are
+where the element is written unless a preprocessor changes the file's lines. Lynx DevTool's element
+panel shows it with the element's attributes. It is a dataset entry, so an event's `dataset` holds
+it too; a production build and a test run add none.
+
 Without the polyfill, your code sees the binding's fills, and `EventTarget` and `structuredClone`
 are smaller than the web's:
 

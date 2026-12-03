@@ -32,6 +32,13 @@ export const DEFER = "defer";
  */
 export const DEFERRED_ROW = "sohedra-lynx-row";
 
+/**
+ * The `data-*` attribute that holds, in a development build, where in a component Svelte made an
+ * element (`src/App.svelte:12:4`), for Lynx's DevTool. Lynx keeps it in the dataset, which leaves a
+ * view layout-only where an attribute would not.
+ */
+export const SOURCE_ATTRIBUTE = "data-svelte-source";
+
 /** The `custom-list-name` of Lynx's list that takes a cell after `componentAtIndex` returns. */
 export const ASYNC_LIST = "list-container";
 

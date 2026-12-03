@@ -4,6 +4,8 @@ import { expect } from "@rstest/core";
 import { compile, parse } from "svelte/compiler";
 import type { AST } from "svelte/compiler";
 
+import { moveElementPlaces } from "../../../src/svelte/build/index.ts";
+import type { ElementPlace } from "../../../src/svelte/build/index.ts";
 import { CSS_PROPS_HOLDERS } from "../../../src/svelte/runtime/index.ts";
 import type { Checks } from "./check.ts";
 import { clientOptions, compileClient, compileServer } from "./compile.ts";
@@ -18,6 +20,22 @@ function thrown(run: () => unknown): (Error & { code?: string }) | undefined {
 		return error as Error & { code?: string };
 	}
 	return undefined;
+}
+
+/**
+ * The element places `moveElementPlaces` finds in `markup` compiled for development, after it
+ * moved each and moved it back to what Svelte wrote.
+ */
+function movedPlaces(markup: string): ElementPlace[] {
+	const code = compileClient(markup, {}, { dev: true });
+	const places: ElementPlace[] = [];
+	const moved = moveElementPlaces(code, (place) => {
+		places.push(place);
+		return [place[0] + 100, place[1]];
+	});
+	expect(moved).not.toBe(code);
+	expect(moveElementPlaces(moved, ([line, column]) => [line - 100, column])).toBe(code);
+	return places;
 }
 
 /** Every feature Svelte refuses under a custom renderer, how it is written, and how Svelte names it. */
@@ -137,6 +155,18 @@ export const checks: Checks = {
 		expect(flag["browser"]).toBe(flag["svelte-custom-renderer"]);
 		expect(flag["default"]).not.toBe(flag["browser"]);
 		expect(readSvelte(flag["browser"]!)).toContain("enable_custom_renderers_flag();");
+	},
+
+	"dev-element-places": () => {
+		const places = movedPlaces("\n<view>\n\t<text></text>\n</view>");
+		expect(places).toEqual([
+			[2, 0],
+			[3, 1],
+		]);
+	},
+
+	"dev-svelte-element-place": () => {
+		expect(movedPlaces('\n\n<svelte:element this={"view"}></svelte:element>')).toEqual([[3, 0]]);
 	},
 
 	"hot-reload-footer": () => {

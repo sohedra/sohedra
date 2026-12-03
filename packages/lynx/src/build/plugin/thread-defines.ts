@@ -53,7 +53,11 @@ export function pluginDefines(thread: Thread, flags: DefineFlags): Record<string
 	return {
 		...threadDefines(thread, flags.development),
 		__FIRST_FRAME__: String(flags.firstFrame),
-		...(thread === "background" && { fetch: BACKGROUND_FETCH, Promise: BACKGROUND_PROMISE }),
+		...(thread === "background" && {
+			__SOURCE_LOCATIONS__: String(flags.development),
+			fetch: BACKGROUND_FETCH,
+			Promise: BACKGROUND_PROMISE,
+		}),
 	};
 }
 
