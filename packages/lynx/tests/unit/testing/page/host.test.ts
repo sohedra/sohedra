@@ -85,18 +85,17 @@ describe("the host's global props", () => {
 			globalProps: { theme: "light", locale: "en" },
 			mainThread: () =>
 				installGlobals({
-					updateGlobalProps: (props: unknown, options: unknown) =>
-						calls.push(["main thread", props, options]),
+					updateGlobalProps: (...args: unknown[]) => calls.push(["main thread", ...args]),
 				}),
 		});
 		page.app["updateGlobalProps"] = (props: unknown) => calls.push(["background", props]);
 		page.updateGlobalProps({ theme: "dark" });
 		const merged = { theme: "dark", locale: "en" };
 		expect(page.lynx.mainThread.__globalProps).toEqual(merged);
-		expect(calls).toEqual([["main thread", merged, {}]]);
+		expect(calls).toEqual([["main thread", merged]]);
 		await page.settle();
 		expect(calls).toEqual([
-			["main thread", merged, {}],
+			["main thread", merged],
 			["background", merged],
 		]);
 	});

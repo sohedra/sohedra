@@ -25,6 +25,7 @@ describe("a counter page", () => {
 		const page = await counter();
 		expect(page.engine.lifecycle.count("__RenderPage")).toBe(1);
 		expect(page.engine.lifecycle.count("__UpdatePage")).toBe(1);
+		expect(page.engine.lifecycle.count("__UpdateGlobalProps")).toBe(1);
 		page.asMainThread(() => {
 			expect(typeof readGlobal(PATCH_METHOD)).toBe("function");
 			expect((readGlobal("processData") as (data: unknown) => unknown)({ a: 1 })).toEqual({ a: 1 });
@@ -114,6 +115,7 @@ describe("a counter page", () => {
 		expect(page.engine.listenerCount()).toBe(0);
 		expect(page.engine.lifecycle.count("__RenderPage")).toBe(0);
 		expect(page.engine.lifecycle.count("__UpdatePage")).toBe(0);
+		expect(page.engine.lifecycle.count("__UpdateGlobalProps")).toBe(0);
 		expect(page.errors).toEqual([]);
 	});
 });

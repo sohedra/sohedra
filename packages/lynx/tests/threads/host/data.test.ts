@@ -101,6 +101,25 @@ describe("globalProps", () => {
 		expect(page.errors).toEqual([]);
 	});
 
+	for (const other of [false, true])
+		it(`flushes the tree once for the host's update${other ? ", with another listener on the engine" : ""}`, async () => {
+			const page = hostData();
+			await page.settle();
+			const heard: unknown[] = [];
+			if (other)
+				page.lynx.mainThread
+					.getEngine()
+					.addEventListener("__UpdateGlobalProps", (event) => heard.push(event.data));
+			const flushes = page.engine.flushes.length;
+			page.updateGlobalProps({ theme: "dark" });
+			// The engine gives the update no options of its own (core/renderer/template_assembler.cc).
+			expect(page.engine.flushes.slice(flushes)).toEqual([{}]);
+			expect(heard).toEqual(other ? [[{ theme: "dark" }]] : []);
+			await page.settle();
+			expect(page.engine.text(page.byClass("theme"))).toBe("dark");
+			expect(page.errors).toEqual([]);
+		});
+
 	it("keeps the props the update did not name", async () => {
 		const page = hostData({ globalProps: { theme: "light", locale: "en" } });
 		await page.settle();

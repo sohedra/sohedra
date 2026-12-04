@@ -82,8 +82,9 @@ export interface TestPage {
 	updateData(data: Record<string, unknown>, options?: { type?: number }): void;
 	/**
 	 * The host updates its global props, which the platform merges into the ones it has: the engine
-	 * gives the main thread all of them and calls its `updateGlobalProps`, then posts them to the
-	 * app's `updateGlobalProps` (lynx-core's app.ts, `__NotifyGlobalPropsUpdated`).
+	 * sends the main thread all of them, as `__UpdateGlobalProps` on `lynx.getEngine()` or, when
+	 * nothing listens there, through its `updateGlobalProps`, then posts them to the app's
+	 * `updateGlobalProps` (lynx-core's app.ts, `__NotifyGlobalPropsUpdated`).
 	 */
 	updateGlobalProps(props: Record<string, unknown>): void;
 	/**
@@ -302,9 +303,7 @@ export function startTestPage(options: TestPageOptions = {}): TestPage {
 			const merged = { ...lynx.mainThread.__globalProps, ...props };
 			enter("main-thread");
 			lynx.mainThread.__globalProps = merged;
-			// The engine calls the main thread's function by name (core/renderer/template_assembler.cc).
-			const update = readGlobal("updateGlobalProps");
-			if (typeof update === "function") update(merged, {});
+			engine.lifecycle.updateGlobalProps(merged);
 			toBackground("updateGlobalProps", merged);
 		},
 		emitHostEvent(name, args) {
