@@ -9,11 +9,10 @@ import { dirname, join, relative } from "node:path";
 
 import { codeText } from "./code-text.ts";
 import { type Finding, unexempted } from "./exemptions.ts";
+import { PLATFORM_PACKAGES } from "./platforms.ts";
 import { PRIMITIVES } from "./primitives-layout.ts";
 import { sourceFiles } from "./source-files.ts";
 
-/** The platform packages, whose entries are the public API users import. */
-const PLATFORMS = new Set(["primitives-web", "primitives-lynx"]);
 const SPECIFIER = String.raw`["']([^"']+)["']`;
 const NAMED = new RegExp(
 	String.raw`\b(import|export)\s+(?:type\s+)?\{([^}]*)\}\s*from\s*${SPECIFIER}`,
@@ -224,7 +223,7 @@ function specifierResolver(root: string): (from: string, specifier: string) => s
 /** The files each platform package's `exports` map points at: what users import. */
 function publicEntries(root: string): string[] {
 	const entries: string[] = [];
-	for (const pkg of PLATFORMS) {
+	for (const pkg of PLATFORM_PACKAGES) {
 		const path = join(root, "packages", pkg, "package.json");
 		if (!existsSync(path)) continue;
 		// Boundary: JSON has no type; only `exports` is read.

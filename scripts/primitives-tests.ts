@@ -10,6 +10,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import type { PlatformPackage } from "./platforms.ts";
 import { PRIMITIVES } from "./primitives-layout.ts";
 
 /** The closed list of topics a test file name may carry (contributing/tests.md § File names). */
@@ -42,11 +43,11 @@ const QUALIFIERS = ["async", "production", "svelte"];
 const PLATFORM_KINDS: Record<string, string[]> = {
 	"primitives-web": ["conformance", "a11y", "ssr", "hydration", "exports"],
 	"primitives-lynx": ["conformance"],
-};
+} satisfies Record<PlatformPackage, string[]>;
 const PLATFORM_FIXTURES: Record<string, string[]> = {
 	"primitives-web": ["demo", "page"],
 	"primitives-lynx": ["demo"],
-};
+} satisfies Record<PlatformPackage, string[]>;
 const MAX_LINES = 600;
 const EXEMPTIONS = "tests/coverage-exemptions.json";
 

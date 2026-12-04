@@ -246,7 +246,7 @@ for (const pattern of workspace.packages ?? []) {
 	}
 }
 
-// 7. A package that runs on both the web and Lynx never imports `@sohedra/lynx`.
+// 7. A package that runs on more than one platform never imports a binding.
 problems.push(...checkSharedPackages("."));
 
 // 8. Workaround tags are complete, and the committed list, if there is one, matches them.
@@ -303,7 +303,7 @@ for (const file of allFiles.filter(
 // 11. Workflows keep AGENTS.md's rules, and CI runs every Node.js line a package claims.
 problems.push(...checkWorkflows("."));
 
-// 12. Renovate keeps every peer of @sohedra/lynx on the Dependency Dashboard.
+// 12. Renovate keeps every peer of each binding on the Dependency Dashboard.
 problems.push(...checkRenovate("."));
 
 // 13. The binding's missing-global hints name what @sohedra/lynx-polyfill's entries install.

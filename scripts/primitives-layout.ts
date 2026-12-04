@@ -11,9 +11,10 @@ import { join } from "node:path";
 
 import { codeText } from "./code-text.ts";
 import { type Finding, unexempted } from "./exemptions.ts";
+import { PLATFORM_PACKAGES } from "./platforms.ts";
 
 /** The packages that follow the layout. A package that doesn't exist yet is skipped. */
-export const PRIMITIVES = ["primitives-core", "primitives-web", "primitives-lynx"] as const;
+export const PRIMITIVES: readonly string[] = ["primitives-core", ...PLATFORM_PACKAGES];
 const BUCKETS = ["components", "foundation"];
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FILE = /^(?<base>[a-z0-9]+(?:-[a-z0-9]+)*)(?<ext>\.svelte\.ts|\.svelte|\.ts)$/;
