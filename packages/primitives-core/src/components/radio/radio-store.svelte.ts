@@ -1,11 +1,13 @@
 import { CollectionItem } from "../../foundation/collection/index.js";
 import {
-	ControlLabels,
-	FieldControlLink,
+	CheckedControl,
+	type CheckedControlOwnProps,
+	type ControlLabels,
+	type FieldControlLink,
 	type FieldItemView,
 	type FieldRootView,
 	type InputRegistration,
-	LabelableControlId,
+	type LabelableControlId,
 	type LabelableView,
 	serializeValue,
 } from "../../foundation/form/index.js";
@@ -18,7 +20,7 @@ import type {
 import type { RadioRootState } from "./radio-types.js";
 
 /** The Radio.Root props the store reads. */
-export interface RadioStoreProps<Value> {
+export interface RadioStoreProps<Value> extends CheckedControlOwnProps {
 	/** The radio's value in its group. */
 	readonly value: Value;
 	/** Whether the radio ignores user interaction. */
@@ -27,14 +29,6 @@ export interface RadioStoreProps<Value> {
 	readonly readOnly: boolean | undefined;
 	/** Whether a value must be chosen before a form submits. */
 	readonly required: boolean | undefined;
-	/** The `id` prop: the labelable control's id, unless its labelable gives one. */
-	readonly id?: string | undefined;
-	/** Whether the visible element is a native button, and so the labelable control itself. */
-	readonly nativeButton?: boolean | undefined;
-	/** The ids of the elements the user names the radio with (web: `aria-labelledby`). */
-	readonly labelledBy?: string | null | undefined;
-	/** The user's own label text (web: `aria-label`). A non-blank one wins over associated labels. */
-	readonly label?: string | null | undefined;
 }
 
 /** What a radio is given once, when it is built. */
@@ -70,6 +64,8 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 	#input: T["element"] | null = null;
 
 	// 2. Owned objects
+	// The radio's field link, labelable control id and labels.
+	readonly #control: CheckedControl<T>;
 	/**
 	 * The radio as its field sees it, for its focus target and focused state only: the group is
 	 * the field's control, and a radio outside a group isn't one.
@@ -163,31 +159,20 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 		this.#fieldItem = deps.fieldItem;
 		const group = deps.group;
 		this.#group = group;
-		this.link = new FieldControlLink(
-			() => ({
-				value: this.checked,
-				name: undefined,
-				filled: this.checked,
-				disabled: this.disabled,
-			}),
-			{ field: deps.field },
+		this.labelable = deps.labelable;
+		// The radio's link is never connected: the group is its field's control.
+		this.#control = new CheckedControl(
+			() => ({ ...props(), name: undefined, checked: this.checked, disabled: this.disabled }),
+			{
+				field: deps.field,
+				labelable: deps.labelable,
+				inputId: deps.inputId,
+				linksField: false,
+			},
 		);
-		const labelable = deps.labelable;
-		this.labelable = labelable;
-		this.controlId = new LabelableControlId(() => ({ id: props().id }), {
-			labelable,
-			defaultId: deps.inputId ?? "",
-		});
-		this.labels = new ControlLabels(() => {
-			const { labelledBy, label, nativeButton } = props();
-			return {
-				explicit: labelledBy ?? undefined,
-				labelId: labelable.labelId,
-				label: label ?? undefined,
-				enableFallback: !nativeButton,
-				sourceId: nativeButton ? undefined : this.controlId.value,
-			};
-		});
+		this.link = this.#control.link;
+		this.controlId = this.#control.controlId;
+		this.labels = this.#control.labels;
 		this.entry = group
 			? new CollectionItem<T>(() => ({ metadata: null }), {
 					collection: group.roving.collection,
@@ -341,7 +326,7 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 	 * that is checked, enabled or disabled after mount. Called once by Radio.Root.
 	 */
 	connect(): void {
-		this.controlId.connect();
+		this.#control.connect();
 		const group = this.#group;
 		if (!group) {
 			return;

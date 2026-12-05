@@ -120,7 +120,7 @@ export interface FieldStandInOptions {
 
 /**
  * A field as its parts and controls see it: `state` holds what the test may change (disabled,
- * name, touched, invalid, validity), its intents are spies, and `attachControl` returns `release`.
+ * name, touched, invalid, validity), its intents are spies, and `registerControl` returns `release`.
  * Its scheduler is a fake platform's.
  */
 export function fieldStandIn(initial: FieldStandInOptions = {}) {
@@ -154,7 +154,7 @@ export function fieldStandIn(initial: FieldStandInOptions = {}) {
 		},
 		validationMode: initial.validationMode ?? "onSubmit",
 		form: initial.form ?? NULL_FORM,
-		attachControl: vi.fn((_token: object, _control: FieldControlRegistration) => release),
+		registerControl: vi.fn((_token: object, _control: FieldControlRegistration) => release),
 		valueChanged: vi.fn(),
 		reset: vi.fn(),
 		setTouched: vi.fn(),

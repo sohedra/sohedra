@@ -39,6 +39,11 @@ function setup() {
 	return { group, state };
 }
 
+/** A child checkbox's view, as a child registers it. */
+function child(value: string, { disabled = false, id }: { disabled?: boolean; id?: string }) {
+	return { value: () => value, disabled: () => disabled, renderedId: () => id };
+}
+
 describe("CheckboxGroupParentStore", () => {
 	describe("a value set from outside", () => {
 		it("starts the cycle again from that value: all, none, then that value", () => {
@@ -107,7 +112,7 @@ describe("CheckboxGroupParentStore", () => {
 
 		it("forgets a child's disabled state once the child lets go of it", () => {
 			const { parent, group } = parentOver();
-			const release = parent.setChildDisabled("a", true);
+			const release = parent.registerChild(child("a", { disabled: true }));
 			parent.toggleParent(changeDetails());
 			expect(group.value).toEqual(["b"]);
 
@@ -119,9 +124,9 @@ describe("CheckboxGroupParentStore", () => {
 
 		it("names its children's ids in the order of allValues, and drops a released one", () => {
 			const { parent } = parentOver();
-			const releaseB = parent.registerChildId("b", "id-b");
-			const releaseA = parent.registerChildId("a", "id-a");
-			const releaseA2 = parent.registerChildId("a", "id-a2");
+			const releaseB = parent.registerChild(child("b", { id: "id-b" }));
+			const releaseA = parent.registerChild(child("a", { id: "id-a" }));
+			const releaseA2 = parent.registerChild(child("a", { id: "id-a2" }));
 			expect(parent.ariaControls).toBe("id-a id-a2 id-b");
 
 			releaseA();

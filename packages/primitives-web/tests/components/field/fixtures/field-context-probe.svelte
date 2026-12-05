@@ -1,6 +1,6 @@
 <!--
   Reaches the surrounding Field.Root's context, for what no rendered part shows: `counts` counts its
-  attachControl, focus and blur calls (place the probe before the control), and `onCommit` receives
+  registerControl, focus and blur calls (place the probe before the control), and `onCommit` receives
   its validation `commit`.
 -->
 <script lang="ts">
@@ -19,7 +19,7 @@
 	// svelte-ignore state_referenced_locally
 	if (counts) {
 		const calls = field as unknown as Record<string, (...args: unknown[]) => unknown>;
-		for (const key of ["attachControl", "focus", "blur"]) {
+		for (const key of ["registerControl", "focus", "blur"]) {
 			const original = calls[key]!;
 			calls[key] = (...args: unknown[]) => {
 				counts[key] = (counts[key] ?? 0) + 1;

@@ -5,7 +5,6 @@
 -->
 <script lang="ts">
 	import { CollectionItem } from "@sohedra/primitives-core/foundation/collection";
-	import { LabelableControlId } from "@sohedra/primitives-core/foundation/form";
 	import { REASONS, sohedraId, watch } from "@sohedra/primitives-core/foundation/kernel";
 	import { valueToPercent } from "@sohedra/primitives-core/foundation/number";
 	import {
@@ -83,20 +82,18 @@
 	const slider = SliderRootContext.get("Slider.Thumb");
 	const csp = CSPContext.current();
 	const field = slider.field;
-	const range = $derived(slider.values.length > 1);
-	// Only a single thumb names the labelable's control (a Field's label points at it).
-	const controlId = new LabelableControlId(() => ({ id: undefined }), {
-		labelable: slider.labelable,
-		defaultId: defaultInputId,
+	const thumb = new SliderThumbStore<WebTypes>(() => ({ disabled: disabledProp }), {
+		slider,
+		defaultInputId,
 	});
-	controlId.connect();
-	const inputId = $derived(range ? defaultInputId : controlId.value);
+	thumb.connect();
+	const range = $derived(thumb.range);
+	const inputId = $derived(thumb.inputId);
 	// The thumb's place among the slider's thumbs, in document order.
 	const item = new CollectionItem<WebTypes, SliderThumbMetadata>(
 		() => ({ metadata: { inputId } }),
 		{ collection: slider.thumbs },
 	);
-	const thumb = new SliderThumbStore<WebTypes>(() => ({ disabled: disabledProp }), { slider });
 
 	// 3. Shared behaviours
 	// Last in the input's merge chain: the field's descriptions and validity.

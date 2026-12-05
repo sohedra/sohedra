@@ -1,4 +1,4 @@
-import type { PlatformTypes } from "../../foundation/kernel/index.js";
+import { type PlatformTypes, RegisteredViews } from "../../foundation/kernel/index.js";
 import { changedSinceProposal, type ParentStatus, parentPress } from "./checkbox-group-rules.js";
 import type { CheckboxGroupChangeEventDetails } from "./checkbox-group-types.js";
 
@@ -10,6 +10,16 @@ export interface CheckboxGroupParentView<T extends PlatformTypes> {
 	readonly value: readonly string[];
 	/** Proposes a new group value; the details say whether it was canceled. */
 	setValue(value: string[], details: CheckboxGroupChangeEventDetails<T>): boolean;
+}
+
+/** What a parent checkbox reads of a child checkbox, live. */
+export interface CheckboxChildView {
+	/** The child's value: what identifies it in the group. */
+	value(): string | undefined;
+	/** Whether the child is disabled: a press on the parent leaves it as it is. */
+	disabled(): boolean;
+	/** The id the child's element renders with, which the parent controls; none for the parent. */
+	renderedId(): string | undefined;
 }
 
 /** What a parent checkbox's coordination is given once. */
@@ -30,15 +40,12 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #group: CheckboxGroupParentView<T>;
 
 	// 2. Owned objects
+	// The child checkboxes, which register their views.
+	readonly #children = new RegisteredViews<CheckboxChildView>();
 	// Bookkeeping nothing renders: the selection the user made through the children, restored by
-	// the mixed step of the cycle, the value the cycle last proposed, and the children's disabled
-	// states by value, read on a press.
+	// the mixed step of the cycle, and the value the cycle last proposed.
 	#userSelection: readonly string[];
 	#lastValue: readonly string[];
-	readonly #disabledStates = new Map<string, boolean>();
-	/** The rendered ids of the children by value, in registration order. */
-	readonly #childIds = new Map<string, readonly string[]>();
-	#childIdsVersion = $state(0);
 	#status: ParentStatus = $state("mixed");
 
 	// 3. State. `$derived.by` because `#group` is assigned in the constructor.
@@ -53,11 +60,14 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 	);
 	/** The children the parent controls, by their rendered ids. */
 	readonly ariaControls: string | undefined = $derived.by(() => {
-		// The plain map of child ids isn't reactive: each report and removal bumps it.
-		void this.#childIdsVersion;
 		const ids: string[] = [];
 		for (const value of this.#allValues) {
-			ids.push(...(this.#childIds.get(value) ?? EMPTY));
+			for (const child of this.#children.all) {
+				const id = child.renderedId();
+				if (id && child.value() === value) {
+					ids.push(id);
+				}
+			}
 		}
 		return ids.join(" ") || undefined;
 	});
@@ -84,13 +94,13 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 			this.#userSelection = this.#group.value;
 			this.#status = "mixed";
 		}
-		const disabledStates = this.#disabledStates;
+		const children = this.#children.all;
 		const next = parentPress(
 			this.#allValues,
 			this.#userSelection,
 			this.#group.value,
 			this.#status,
-			(value) => Boolean(disabledStates.get(value)),
+			(value) => children.some((child) => child.value() === value && child.disabled()),
 		);
 		this.#group.setValue(next.value, details);
 		if (!details.isCanceled) {
@@ -119,28 +129,6 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 		}
 	};
 
-	/** Records whether the child `value` is disabled. Returns the removal function. */
-	setChildDisabled = (value: string, disabled: boolean): (() => void) => {
-		const states = this.#disabledStates;
-		states.set(value, disabled);
-		return () => {
-			states.delete(value);
-		};
-	};
-
-	/** Reports the id of the element the child `value` renders. Returns the removal function. */
-	registerChildId = (value: string, id: string): (() => void) => {
-		const childIds = this.#childIds;
-		childIds.set(value, (childIds.get(value) ?? EMPTY).concat(id));
-		this.#childIdsVersion = this.#childIdsVersion + 1;
-		return () => {
-			const next = (childIds.get(value) ?? EMPTY).filter((item) => item !== id);
-			if (next.length === 0) {
-				childIds.delete(value);
-			} else {
-				childIds.set(value, next);
-			}
-			this.#childIdsVersion = this.#childIdsVersion + 1;
-		};
-	};
+	/** A child checkbox registers its view; returns its release. */
+	registerChild = (view: CheckboxChildView): (() => void) => this.#children.register(view);
 }

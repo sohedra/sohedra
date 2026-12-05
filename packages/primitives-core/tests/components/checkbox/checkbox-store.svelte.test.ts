@@ -469,11 +469,17 @@ describe("CheckboxStore", () => {
 			expect(parent.inputOwner).toBe(null);
 			expect(parent.ariaControls).toBe(undefined);
 
-			const release = a.registerChildId("child-a");
+			root(() => {
+				parent.connect();
+				a.connect();
+			});
+			flushSync();
+			const release = a.renderedId.claim({}, "child-a");
 			expect(parent.ariaControls).toBe("child-a");
-			expect(parent.registerChildId("parent")).toBe(undefined);
+			parent.renderedId.claim({}, "parent");
+			expect(parent.ariaControls).toBe("child-a");
 
-			release?.();
+			release();
 			expect(parent.ariaControls).toBe(undefined);
 		});
 

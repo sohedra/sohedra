@@ -351,7 +351,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	#claimLabel(token: object, id: string): () => void {
-		const releaseLabelable = this.labelable.registerLabelId(token, id);
+		const releaseLabelable = this.labelable.labelClaim.claim(token, id);
 		const releaseSlider = this.#labelId.claim(token, id);
 		return () => {
 			releaseLabelable();

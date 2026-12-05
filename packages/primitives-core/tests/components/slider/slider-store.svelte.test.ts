@@ -323,12 +323,12 @@ describe("SliderStore", () => {
 			const releaseLabelable = vi.fn();
 			const labelable = {
 				...NULL_LABELABLE,
-				registerLabelId: vi.fn(() => releaseLabelable),
+				labelClaim: { claim: vi.fn(() => releaseLabelable) },
 			};
 			const { store } = setup({}, { labelable });
 			const token = {};
 			const release = store.labelClaim.claim(token, "slider-label");
-			expect(labelable.registerLabelId).toHaveBeenCalledWith(token, "slider-label");
+			expect(labelable.labelClaim.claim).toHaveBeenCalledWith(token, "slider-label");
 			release();
 			expect(releaseLabelable).toHaveBeenCalledOnce();
 		});

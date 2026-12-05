@@ -155,7 +155,7 @@ export class FieldControlLink<
 	/** Attaches to the field and watches for programmatic changes. Call once during init. */
 	connect(): void {
 		// The control stays attached to its field while it lives; the release runs at teardown.
-		$effect(() => untrack(() => this.#field.attachControl(this, this)));
+		$effect(() => untrack(() => this.#field.registerControl(this, this)));
 		// A value the field hasn't seen yet is a programmatic change; a user change was seen first.
 		watch(
 			() => this.#value,

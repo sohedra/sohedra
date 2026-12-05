@@ -6,7 +6,8 @@
 // `disabled` combined, or `interactive` worked out, outside a core store's derived; no context
 // default written where the context is read, and no store cast to fit a context. In core, no
 // intent named like a handler (`on…`), and no effect cleanup that takes back what a child pushed
-// into its parent: the child registers a view and the cleanup is the release.
+// into its parent: the child registers a view and the cleanup is the release. No id slot written
+// by hand in core (a `ClaimedValue` holds it), and no core building block built outside core.
 //
 //   node scripts/primitives-concepts.ts
 
@@ -66,6 +67,11 @@ const PUSH_UNDONE = new RegExp(
 	String.raw`(?:return|=>)\s*\(\)\s*=>\s*[\w$#]+(?:\.[\w$#]+)*\.[\w$]+\(\s*(?:this\b|${LITERAL})`,
 	"g",
 );
+// An id slot written by hand: `undefined` for the default and `null` for none.
+const ID_SLOT = /:\s*string\s*\|\s*null\s*\|\s*undefined\s*=\s*\$state\(/g;
+// A core building block a platform builds: the store it belongs to owns it.
+const BLOCK_BUILT =
+	/\bnew\s+(ClaimedValue|LabelableControlId|ControlLabels|FieldControlLink|CheckedControl|RegisteredViews)\b/g;
 // A parameter that is an optional boolean or defaults to one; `flagParameter` checks it is one.
 const FLAG =
 	/([\w$]+)\s*(?:\?\s*:\s*boolean\b(?:\s*\|\s*undefined\b)?|(?::\s*boolean\b(?:\s*\|\s*undefined\b)?\s*)?=\s*(?:true|false)\b)(?=\s*[,)])/g;
@@ -89,6 +95,14 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: the composite's item view, with one item metadata type for composites (findings row F48, unit 6).",
 	"packages/primitives-core/src/components/drawer/drawer-store.svelte.ts#push-undone":
 		"todo: Drawer.Provider's keyed registry (`setDrawerOpen`, `removeDrawer`) is what its copied tests drive; a view registration changes them (refactor unit 4 report).",
+	"packages/primitives-core/src/components/collapsible/collapsible-store.svelte.ts#id-slot":
+		"todo: a `ClaimedValue` names its reserved id again after a release; this slot names none once its panel unmounts (refactor unit 5 report).",
+	"packages/primitives-core/src/components/accordion/accordion-item-store.svelte.ts#id-slot":
+		"todo: a `ClaimedValue` names its reserved id again after a release; this slot names none once its trigger unmounts (refactor unit 5 report).",
+	"packages/primitives-core/src/foundation/form/form-labelable-store.svelte.ts#id-slot":
+		"The control id is what the controls' registrations decide, not one part's claim: `null` tells the label to omit `for`.",
+	"packages/primitives-web/src/components/select/select-group.svelte#block-built":
+		"todo: Select.Group has no store to own its label slot (refactor unit 5 report).",
 	"packages/primitives-core/src/components/field/field-validation.ts#flag:revalidate":
 		"todo: a named options object (findings row F33, quality pass).",
 	"packages/primitives-core/src/components/field/field-validation.ts#flag:cancelPending":
@@ -183,6 +197,12 @@ export function checkPrimitivesConcepts(root: string): string[] {
 				}
 			}
 			if (pkg !== "primitives-core") {
+				for (const found of code.matchAll(BLOCK_BUILT)) {
+					findings.push({
+						key: `${file}#block-built`,
+						message: `${file}:${lineOf(found.index)}: a ${found[1]} built in a platform. The store it belongs to builds it (contributing/concepts.md, "A child joining its parent").`,
+					});
+				}
 				for (const found of code.matchAll(DISABLED_COMBINE)) {
 					findings.push({
 						key: `${file}#disabled-combine`,
@@ -213,6 +233,12 @@ export function checkPrimitivesConcepts(root: string): string[] {
 					findings.push({
 						key: `${file}#handler-intent`,
 						message: `${file}:${lineOf(found.index)}: ${found[1]} is named like a handler. Name an intent for the change it proposes (contributing/code.md § Names (primitives)).`,
+					});
+				}
+				for (const found of code.matchAll(ID_SLOT)) {
+					findings.push({
+						key: `${file}#id-slot`,
+						message: `${file}:${lineOf(found.index)}: an id slot written by hand. Hold it in a \`ClaimedValue\` its part claims (contributing/concepts.md, "A child joining its parent").`,
 					});
 				}
 				for (const found of code.matchAll(PUSH_UNDONE)) {

@@ -55,7 +55,7 @@ describe("FieldStore", () => {
 	it("takes its name from its prop, else from the active control", () => {
 		const { props, field } = setup();
 		const control = controlStandIn({ name: "own" });
-		field.attachControl({}, control);
+		field.registerControl({}, control);
 		expect(field.name).toBe("own");
 		control.disabled = true;
 		expect(field.name).toBeUndefined();
@@ -67,7 +67,7 @@ describe("FieldStore", () => {
 	it("is filled when its control is, even while the control is disabled", () => {
 		const { field } = setup();
 		const control = controlStandIn({ filled: true, disabled: true });
-		field.attachControl({}, control);
+		field.registerControl({}, control);
 		expect(field.filled).toBe(true);
 	});
 
@@ -75,7 +75,7 @@ describe("FieldStore", () => {
 		const { field } = setup();
 		const element = new FakeElement() as unknown as HTMLElement;
 		const control = controlStandIn({ value: "v", element });
-		field.attachControl({}, control);
+		field.registerControl({}, control);
 		expect(field.getValue()).toBe("v");
 		expect(field.controlElement).toBe(element);
 		control.disabled = true;
@@ -125,7 +125,7 @@ describe("FieldStore", () => {
 				willValidate: true,
 			});
 			const control = controlStandIn({ value: "" });
-			field.attachControl({}, control);
+			field.registerControl({}, control);
 			expect(field.markedDirty).toBe(false);
 			field.validate();
 			expect(field.markedDirty).toBe(true);
@@ -151,7 +151,7 @@ describe("FieldStore", () => {
 			const { field } = setup({ props: { validate } });
 			// The control is `$state`, so this array is a deep proxy.
 			const control = controlStandIn({ value: ["a", "b"] });
-			field.attachControl({}, control);
+			field.registerControl({}, control);
 
 			field.validate();
 
@@ -165,7 +165,7 @@ describe("FieldStore", () => {
 			const validate = vi.fn(() => null);
 			const { field } = setup({ props: { validate } });
 			const control = controlStandIn({ value: "a" });
-			field.attachControl({}, control);
+			field.registerControl({}, control);
 			let runs = 0;
 			root(() => {
 				// A user's effect that validates the field once.
@@ -191,7 +191,7 @@ describe("FieldStore", () => {
 				return null;
 			});
 			const { field } = setup({ props: { validate } });
-			field.attachControl({}, controlStandIn({ value: country }));
+			field.registerControl({}, controlStandIn({ value: country }));
 
 			field.validate();
 
@@ -258,7 +258,7 @@ describe("FieldStore", () => {
 				props: { validate, validationMode: "onChange" },
 				connect: true,
 			});
-			field.attachControl({}, controlStandIn({ value: "x" }));
+			field.registerControl({}, controlStandIn({ value: "x" }));
 			flushSync();
 			field.valueChanged("y", false);
 			expect(field.dirty).toBe(true);
@@ -284,7 +284,7 @@ describe("FieldStore", () => {
 				props: { name: "f", validate, validationMode: "onChange", validationDebounceTime: 100 },
 				connect: true,
 			});
-			field.attachControl({}, controlStandIn({ value: "init" }));
+			field.registerControl({}, controlStandIn({ value: "init" }));
 			flushSync();
 			await field.commit("bad");
 			field.setTouched(true);
@@ -316,7 +316,7 @@ describe("FieldStore", () => {
 
 		it("is dirty after a reset to a value other than the baseline", () => {
 			const { field } = setup({ connect: true });
-			field.attachControl({}, controlStandIn({ value: "init" }));
+			field.registerControl({}, controlStandIn({ value: "init" }));
 			flushSync();
 			field.reset("other");
 			expect(field.dirty).toBe(true);
@@ -343,8 +343,8 @@ describe("FieldStore", () => {
 	describe("control attachment", () => {
 		it("is owned by the newest attachment; a stale release is ignored", () => {
 			const { field } = setup();
-			const releaseA = field.attachControl({}, controlStandIn({ name: "a" }));
-			const releaseB = field.attachControl({}, controlStandIn({ name: "b" }));
+			const releaseA = field.registerControl({}, controlStandIn({ name: "a" }));
+			const releaseB = field.registerControl({}, controlStandIn({ name: "b" }));
 			expect(field.name).toBe("b");
 			releaseA();
 			expect(field.name).toBe("b");
@@ -355,7 +355,7 @@ describe("FieldStore", () => {
 		it("captures the initial value once, from the first active control", () => {
 			const { field } = setup({ connect: true });
 			const first = controlStandIn({ value: "a" });
-			const release = field.attachControl({}, first);
+			const release = field.registerControl({}, first);
 			flushSync();
 			expect(field.validityData.initialValue).toBe("a");
 
@@ -365,7 +365,7 @@ describe("FieldStore", () => {
 
 			release();
 			flushSync();
-			field.attachControl({}, controlStandIn({ value: "b" }));
+			field.registerControl({}, controlStandIn({ value: "b" }));
 			flushSync();
 			expect(field.validityData.initialValue).toBe("a");
 		});
@@ -373,7 +373,7 @@ describe("FieldStore", () => {
 		it("does not capture the initial value from a disabled control", () => {
 			const { field } = setup({ connect: true });
 			const control = controlStandIn({ value: "a", disabled: true });
-			field.attachControl({}, control);
+			field.registerControl({}, control);
 			flushSync();
 			expect(field.validityData.initialValue).toBeNull();
 			control.value = "b";
@@ -395,10 +395,10 @@ describe("FieldStore", () => {
 
 			it("is dropped when the active control changes", () => {
 				const { props, field, scheduler } = debounced();
-				field.attachControl({}, controlStandIn({ value: "a" }));
+				field.registerControl({}, controlStandIn({ value: "a" }));
 				flushSync();
 				field.valueChanged("x", true);
-				field.attachControl({}, controlStandIn({ value: "b" }));
+				field.registerControl({}, controlStandIn({ value: "b" }));
 				flushSync();
 				scheduler.advance(100);
 				expect(props.validate).not.toHaveBeenCalled();
@@ -406,7 +406,7 @@ describe("FieldStore", () => {
 
 			it("is dropped when the active control detaches", () => {
 				const { props, field, scheduler } = debounced();
-				const release = field.attachControl({}, controlStandIn({ value: "a" }));
+				const release = field.registerControl({}, controlStandIn({ value: "a" }));
 				flushSync();
 				field.valueChanged("x", true);
 				release();
@@ -418,7 +418,7 @@ describe("FieldStore", () => {
 			it("is kept on the first attachment", () => {
 				const { props, field, scheduler } = debounced();
 				field.valueChanged("x", true);
-				field.attachControl({}, controlStandIn({ value: "a" }));
+				field.registerControl({}, controlStandIn({ value: "a" }));
 				flushSync();
 				scheduler.advance(100);
 				expect(props.validate).toHaveBeenCalledOnce();
@@ -449,11 +449,11 @@ describe("FieldStore", () => {
 			const unregisterB = field.registerInput(b, inputB);
 			expect([...field.inputs]).toEqual([]);
 
-			field.attachControl(a, a);
+			field.registerControl(a, a);
 			expect([...field.inputs]).toEqual([inputA]);
 
 			// A replacement attaches before the outgoing control tears down (an outro).
-			field.attachControl(b, b);
+			field.registerControl(b, b);
 			expect([...field.inputs]).toEqual([inputB]);
 
 			unregisterA();
@@ -468,7 +468,7 @@ describe("FieldStore", () => {
 			const inputB = {} as HTMLInputElement;
 			const rootA = new FakeElement();
 			const rootB = new FakeElement();
-			field.attachControl(group, group);
+			field.registerControl(group, group);
 			field.registerInput(group, inputA, { value: "a", control: rootA });
 			field.registerInput(group, inputB, { value: "b", control: rootB });
 
@@ -481,7 +481,7 @@ describe("FieldStore", () => {
 			const { field } = setup();
 			const group = controlStandIn({ value: [] });
 			const input = {} as HTMLInputElement;
-			field.attachControl(group, group);
+			field.registerControl(group, group);
 			const releaseFirst = field.registerInput(group, input, { value: "a" });
 			field.registerInput(group, input, { value: "b" });
 			releaseFirst();

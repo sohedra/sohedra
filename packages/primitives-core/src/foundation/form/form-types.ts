@@ -87,7 +87,7 @@ export interface FieldRootView<T extends PlatformTypes = PlatformTypes> {
 	 * Attaches the field's control. The newest attachment owns the field; a release only detaches
 	 * while `token` still owns it. Returns the release function.
 	 */
-	attachControl(token: object, control: FieldControlRegistration<T>): () => void;
+	registerControl(token: object, control: FieldControlRegistration<T>): () => void;
 	/**
 	 * Registers a native input of the control `owner` (its attachment token); while that control is
 	 * active, the input's validity represents the field. A group registers its inputs under its own
@@ -205,9 +205,7 @@ export interface LabelableView {
 	readonly messageIds: readonly string[];
 	registerControlId(source: symbol, id: string | null | undefined): void;
 	resetControlId(): void;
-	/** Claims the label id slot for `token`. Returns the release function. */
-	registerLabelId(token: object, id: string): () => void;
-	/** Where Field.Label claims its id. */
+	/** Where a label (Field.Label, a control's own label part) claims its id. */
 	readonly labelClaim: ClaimSlot<string>;
 	/** Where a Field.Description claims its id. */
 	readonly descriptionClaim: ClaimSlot<string>;

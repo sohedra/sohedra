@@ -1,25 +1,29 @@
+import { untrack } from "svelte";
+
 import {
-	ControlLabels,
-	FieldControlLink,
+	CheckedControl,
+	type CheckedControlOwnProps,
+	type ControlLabels,
+	type FieldControlLink,
 	type FieldItemView,
 	type FieldRootView,
 	type FieldsetView,
 	type InputRegistration,
-	LabelableControlId,
+	type LabelableControlId,
 	type LabelableView,
 } from "../../foundation/form/index.js";
 import {
 	type Bound,
 	callUser,
+	ClaimedValue,
 	Controllable,
 	type PlatformTypes,
-	watch,
 } from "../../foundation/kernel/index.js";
-import type { CheckboxGroupStore } from "../checkbox-group/index.js";
+import type { CheckboxChildView, CheckboxGroupStore } from "../checkbox-group/index.js";
 import type { CheckboxRootChangeEventDetails, CheckboxRootState } from "./checkbox-types.js";
 
 /** The Checkbox.Root props the store reads. */
-export interface CheckboxStoreProps<T extends PlatformTypes> {
+export interface CheckboxStoreProps<T extends PlatformTypes> extends CheckedControlOwnProps {
 	/** Whether the checkbox is initially ticked. */
 	readonly defaultChecked: boolean | undefined;
 	/** Called with a proposed checked state, before it is written. */
@@ -42,14 +46,6 @@ export interface CheckboxStoreProps<T extends PlatformTypes> {
 	readonly parent: boolean | undefined;
 	/** The value a form gets while the checkbox is unticked. */
 	readonly uncheckedValue: string | undefined;
-	/** The `id` prop: the labelable control's id, unless its labelable gives one. */
-	readonly id?: string | undefined;
-	/** Whether the visible element is a native button, and so the labelable control itself. */
-	readonly nativeButton?: boolean | undefined;
-	/** The ids of the elements the user names the checkbox with (web: `aria-labelledby`). */
-	readonly labelledBy?: string | null | undefined;
-	/** The user's own label text (web: `aria-label`). A non-blank one wins over associated labels. */
-	readonly label?: string | null | undefined;
 }
 
 /** What a checkbox is given once, when it is built. */
@@ -87,6 +83,10 @@ export class CheckboxStore<T extends PlatformTypes = PlatformTypes> {
 	// 2. Owned objects
 	/** The checked state outside a group's control: the `checked` binding, else the store's own. */
 	readonly #own: Controllable<boolean>;
+	// The checkbox's field link, labelable control id and labels.
+	readonly #control: CheckedControl<T>;
+	/** The id the checkbox's element renders with, which a parent checkbox controls. */
+	readonly renderedId = new ClaimedValue<string>();
 	/**
 	 * The checkbox as its field sees it. A checkbox in a group isn't its field's control (the group
 	 * is), but its element is the focus target its hidden input registers.
@@ -230,32 +230,26 @@ export class CheckboxStore<T extends PlatformTypes = PlatformTypes> {
 			name: "Checkbox",
 			state: "checked",
 		});
-		this.link = new FieldControlLink(
-			() => ({
-				value: this.checked,
-				name: props().name,
-				filled: this.checked,
-				disabled: this.disabled,
-			}),
-			{ field: deps.field },
-		);
-		const labelable = deps.labelable;
-		this.labelable = labelable;
+		this.labelable = deps.labelable;
 		// An empty `id` falls back to the labelable's control id.
-		this.controlId = new LabelableControlId(
-			() => ({ id: props().id || undefined, enabled: this.ownsControlId }),
-			{ labelable, defaultId: deps.inputId ?? "" },
+		this.#control = new CheckedControl(
+			() => ({
+				...props(),
+				id: props().id || undefined,
+				checked: this.checked,
+				disabled: this.disabled,
+				ownsControlId: this.ownsControlId,
+			}),
+			{
+				field: deps.field,
+				labelable: deps.labelable,
+				inputId: deps.inputId,
+				linksField: deps.group === null,
+			},
 		);
-		this.labels = new ControlLabels(() => {
-			const { labelledBy, label, nativeButton } = props();
-			return {
-				explicit: labelledBy ?? undefined,
-				labelId: labelable.labelId,
-				label: label ?? undefined,
-				enableFallback: !nativeButton,
-				sourceId: nativeButton ? undefined : this.controlId.value,
-			};
-		});
+		this.link = this.#control.link;
+		this.controlId = this.#control.controlId;
+		this.labels = this.#control.labels;
 	}
 
 	/** The field the checkbox is in. */
@@ -376,38 +370,24 @@ export class CheckboxStore<T extends PlatformTypes = PlatformTypes> {
 		this.link.blur(this.validationValue);
 	};
 
-	/**
-	 * Reports `id`, the rendered element's, to the parent checkbox while this is a child with a
-	 * value. Returns the removal function.
-	 */
-	registerChildId = (id: string | undefined): (() => void) | undefined => {
-		const parentGroup = this.#parentGroup;
-		const value = this.value;
-		if (!parentGroup || this.isParent || value === undefined || !id) {
-			return undefined;
-		}
-		return parentGroup.parent.registerChildId(value, id);
-	};
-
 	// 5. Lifetime
 	/**
 	 * Development warnings, the field link (outside a group: inside one, the group is the field's
-	 * control), the control's id, and the disabled state a parent checkbox reads. Called once by
+	 * control), the control's id, and the view a parent checkbox reads. Called once by
 	 * Checkbox.Root.
 	 */
 	connect(): void {
 		this.#own.connect();
-		if (!this.#group) {
-			this.link.connect();
-		}
-		this.controlId.connect();
-		// A child tells the parent checkbox whether it is disabled.
-		watch(
-			[() => this.#parentGroup, () => this.value, () => this.disabled],
-			([parentGroup, value, disabled]) =>
-				parentGroup && value !== undefined
-					? parentGroup.parent.setChildDisabled(value, disabled)
-					: undefined,
-		);
+		this.#control.connect();
+		const view: CheckboxChildView = {
+			value: () => this.value,
+			disabled: () => this.disabled,
+			renderedId: () => (this.isParent ? undefined : this.renderedId.current),
+		};
+		// A parent checkbox reads its children while its group has one.
+		$effect(() => {
+			const parentGroup = this.#parentGroup;
+			return parentGroup ? untrack(() => parentGroup.parent.registerChild(view)) : undefined;
+		});
 	}
 }

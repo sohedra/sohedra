@@ -1,16 +1,18 @@
 import {
-	ControlLabels,
-	FieldControlLink,
+	CheckedControl,
+	type CheckedControlOwnProps,
+	type ControlLabels,
+	type FieldControlLink,
 	type FieldRootView,
 	type FieldsetView,
-	LabelableControlId,
+	type LabelableControlId,
 	type LabelableView,
 } from "../../foundation/form/index.js";
 import { type Bound, Controllable, type PlatformTypes } from "../../foundation/kernel/index.js";
 import type { SwitchRootChangeEventDetails, SwitchRootState } from "./switch-types.js";
 
 /** The Switch.Root props the store reads. */
-export interface SwitchStoreProps<T extends PlatformTypes> {
+export interface SwitchStoreProps<T extends PlatformTypes> extends CheckedControlOwnProps {
 	/** Whether the switch is initially on. */
 	readonly defaultChecked: boolean | undefined;
 	/** Called with a proposed checked state, before it is written. */
@@ -27,14 +29,6 @@ export interface SwitchStoreProps<T extends PlatformTypes> {
 	readonly name: string | undefined;
 	/** The value a form gets while the switch is off. */
 	readonly uncheckedValue: string | undefined;
-	/** The `id` prop: the labelable control's id, unless its labelable gives one. */
-	readonly id?: string | undefined;
-	/** Whether the visible element is a native button, and so the labelable control itself. */
-	readonly nativeButton?: boolean | undefined;
-	/** The ids of the elements the user names the switch with (web: `aria-labelledby`). */
-	readonly labelledBy?: string | null | undefined;
-	/** The user's own label text (web: `aria-label`). A non-blank one wins over associated labels. */
-	readonly label?: string | null | undefined;
 }
 
 /** What a switch is given once, when it is built. */
@@ -61,6 +55,8 @@ export class SwitchStore<T extends PlatformTypes = PlatformTypes> {
 	// 2. Owned objects
 	/** The checked state: the `checked` binding when controlled, else the store's own. */
 	readonly #checked: Controllable<boolean>;
+	// The switch's field link, labelable control id and labels.
+	readonly #control: CheckedControl<T>;
 	/** The switch as its field sees it: value, name, filled, disabled. */
 	readonly link: FieldControlLink<T>;
 	/** The labelable the switch is in. */
@@ -113,31 +109,14 @@ export class SwitchStore<T extends PlatformTypes = PlatformTypes> {
 			name: "Switch",
 			state: "checked",
 		});
-		this.link = new FieldControlLink(
-			() => ({
-				value: this.checked,
-				name: props().name,
-				filled: this.checked,
-				disabled: this.disabled,
-			}),
-			{ field: deps.field },
+		this.labelable = deps.labelable;
+		this.#control = new CheckedControl(
+			() => ({ ...props(), checked: this.checked, disabled: this.disabled }),
+			{ field: deps.field, labelable: deps.labelable, inputId: deps.inputId, linksField: true },
 		);
-		const labelable = deps.labelable;
-		this.labelable = labelable;
-		this.controlId = new LabelableControlId(() => ({ id: props().id }), {
-			labelable,
-			defaultId: deps.inputId ?? "",
-		});
-		this.labels = new ControlLabels(() => {
-			const { labelledBy, label, nativeButton } = props();
-			return {
-				explicit: labelledBy ?? undefined,
-				labelId: labelable.labelId,
-				label: label ?? undefined,
-				enableFallback: !nativeButton,
-				sourceId: nativeButton ? undefined : this.controlId.value,
-			};
-		});
+		this.link = this.#control.link;
+		this.controlId = this.#control.controlId;
+		this.labels = this.#control.labels;
 	}
 
 	/** The field the switch is in. */
@@ -196,7 +175,6 @@ export class SwitchStore<T extends PlatformTypes = PlatformTypes> {
 	/** Development warnings, the field link and the control's id. Called once by Switch.Root. */
 	connect(): void {
 		this.#checked.connect();
-		this.link.connect();
-		this.controlId.connect();
+		this.#control.connect();
 	}
 }

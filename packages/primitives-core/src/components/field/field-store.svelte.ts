@@ -273,7 +273,7 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 	}
 
 	/** Attaches the field's control; the newest attachment owns the field. Returns the release. */
-	attachControl = (token: object, control: FieldControlRegistration<T>): (() => void) =>
+	registerControl = (token: object, control: FieldControlRegistration<T>): (() => void) =>
 		this.#control.claim(token, control);
 
 	/** Registers a native input of the control `owner`. Returns the unregister function. */

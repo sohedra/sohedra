@@ -1,5 +1,6 @@
 // CheckboxGroup's stores, rules and types, as the platforms import them.
 export {
+	type CheckboxChildView,
 	CheckboxGroupParentStore,
 	type CheckboxGroupParentStoreDeps,
 	type CheckboxGroupParentView,

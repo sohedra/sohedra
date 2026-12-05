@@ -108,7 +108,7 @@ describe("FieldStore", () => {
 			expect(form.registerField).not.toHaveBeenCalled();
 
 			const control = controlStandIn({ value: "a" });
-			const release = field.attachControl({}, control);
+			const release = field.registerControl({}, control);
 			flushSync();
 			expect(form.registerField).toHaveBeenCalledOnce();
 			expect(registered.has(field)).toBe(true);
@@ -135,7 +135,7 @@ describe("FieldStore", () => {
 
 		it("unregisters from the form when destroyed", () => {
 			const { field, registered, disconnect } = setup({ connect: true });
-			field.attachControl({}, controlStandIn());
+			field.registerControl({}, controlStandIn());
 			flushSync();
 			expect(registered.size).toBe(1);
 			disconnect();
@@ -145,7 +145,7 @@ describe("FieldStore", () => {
 		it("registers with its form only while the active control is a form field", () => {
 			const { field, form } = setup({ connect: true });
 			const group = controlStandIn({ value: [], formField: false });
-			field.attachControl(group, group);
+			field.registerControl(group, group);
 			flushSync();
 			expect(form.registerField).not.toHaveBeenCalled();
 
@@ -177,7 +177,7 @@ describe("FieldStore", () => {
 				getFormValue: () => ["form"],
 				sameValue: (a, b) => JSON.stringify(a) === JSON.stringify(b),
 			});
-			field.attachControl(group, group);
+			field.registerControl(group, group);
 			flushSync();
 
 			expect(field.getValue()).toEqual(["form"]);

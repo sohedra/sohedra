@@ -129,9 +129,6 @@ export class LabelableStore implements LabelableView {
 		}
 	};
 
-	/** Claims the label id for `token`. Returns the release function. */
-	registerLabelId = (token: object, id: string): (() => void) => this.#label.claim(token, id);
-
 	/** A message's claim: the part that took `first`'s reserved id claims it, the others the list. */
 	#messageClaim(first: ClaimedValue<string>): ClaimSlot<string> {
 		return {

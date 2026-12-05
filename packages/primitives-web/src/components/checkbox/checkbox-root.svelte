@@ -116,14 +116,15 @@
 	};
 
 	// The parent checkbox's `aria-controls` names the id each child's element renders with (a
-	// `render` snippet may give its own), registered again when the part's id changes.
+	// `render` snippet may give its own), claimed again when the part's id changes.
 	const attachChildId: Attachment<HTMLElement> = (element) => {
-		// Reports the rendered id to the parent checkbox.
+		// Claims the rendered id for the parent checkbox to read.
 		$effect(() => {
-			// The element's id isn't reactive: a new part id renders there, and is reported again;
-			// so is the child's value, or its becoming the parent.
-			void [control.id, checkbox.value, checkbox.isParent];
-			return untrack(() => checkbox.registerChildId(element.id));
+			// The element's id isn't reactive: a new part id renders there, and is claimed again.
+			void control.id;
+			return untrack(() =>
+				element.id ? checkbox.renderedId.claim(element, element.id) : undefined,
+			);
 		});
 	};
 

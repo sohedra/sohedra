@@ -112,10 +112,10 @@ describe("Field.Root", () => {
 			const counts: Record<string, number> = {};
 			const screen = await render(FieldReprovided, { counts });
 			const control = screen.getByRole("textbox");
-			expect(counts.attachControl).toBe(1);
+			expect(counts.registerControl).toBe(1);
 
 			await userEvent.click(control);
-			expect(counts).toMatchObject({ attachControl: 1, focus: 1 });
+			expect(counts).toMatchObject({ registerControl: 1, focus: 1 });
 			const blurs = counts.blur ?? 0;
 
 			// A real click on the button would move focus to it and back: the re-render alone is the
@@ -126,7 +126,7 @@ describe("Field.Root", () => {
 			(control.element() as HTMLInputElement).focus();
 			await expect.element(control).toHaveFocus();
 
-			expect(counts).toMatchObject({ attachControl: 1, focus: 1 });
+			expect(counts).toMatchObject({ registerControl: 1, focus: 1 });
 			expect(counts.blur ?? 0).toBe(blurs);
 			await expect.element(screen.getByTestId("root")).toHaveAttribute("data-focused");
 		});

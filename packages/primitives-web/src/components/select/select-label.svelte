@@ -52,7 +52,7 @@
 	// too) while the label is in the document.
 	const attachLabelId = attachClaim(
 		(token, value: string) => {
-			const releaseLabelable = select.labelable.registerLabelId(token, value);
+			const releaseLabelable = select.labelable.labelClaim.claim(token, value);
 			const releaseSelect = select.labelId.claim(token, value);
 			return () => {
 				releaseLabelable();

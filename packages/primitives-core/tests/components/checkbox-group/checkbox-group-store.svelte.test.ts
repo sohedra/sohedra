@@ -171,7 +171,7 @@ describe("CheckboxGroupStore", () => {
 			const { store } = setup({}, field);
 			root(() => store.connect());
 			flushSync();
-			expect(field.attachControl).toHaveBeenCalledExactlyOnceWith(store.link, store.link);
+			expect(field.registerControl).toHaveBeenCalledExactlyOnceWith(store.link, store.link);
 			expect(store.field).toBe(field);
 		});
 	});

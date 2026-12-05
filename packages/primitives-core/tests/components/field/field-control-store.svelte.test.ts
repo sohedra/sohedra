@@ -190,12 +190,12 @@ describe("FieldControlStore", () => {
 		it("attaches its link to the field with itself as owner token", () => {
 			const { field, release } = fieldStandIn();
 			const { store, disconnect } = setup({}, { field, connect: true });
-			expect(field.attachControl).toHaveBeenCalledOnce();
-			expect(field.attachControl).toHaveBeenCalledWith(store.link, store.link);
+			expect(field.registerControl).toHaveBeenCalledOnce();
+			expect(field.registerControl).toHaveBeenCalledWith(store.link, store.link);
 			disconnect();
 			expect(release).toHaveBeenCalledOnce();
 			// Tearing down attaches nothing more.
-			expect(field.attachControl).toHaveBeenCalledOnce();
+			expect(field.registerControl).toHaveBeenCalledOnce();
 		});
 
 		it("reports a programmatic value change to the field with validation", () => {

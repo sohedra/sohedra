@@ -14,6 +14,7 @@ function setup(initial: { slider?: boolean; thumb?: boolean } = {}) {
 	});
 	const thumb = new SliderThumbStore(() => ({ disabled: props.thumb }), {
 		slider: slider as never,
+		defaultInputId: "thumb-input",
 	});
 	return { props, slider, thumb };
 }

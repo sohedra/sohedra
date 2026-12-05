@@ -112,9 +112,9 @@ describe("LabelableStore", () => {
 	describe("label and messages", () => {
 		it("keeps the newest label's id; a stale release is ignored", () => {
 			const { store } = setup();
-			const releaseA = store.registerLabelId({}, "label-a");
+			const releaseA = store.labelClaim.claim({}, "label-a");
 			expect(store.labelId).toBe("label-a");
-			const releaseB = store.registerLabelId({}, "label-b");
+			const releaseB = store.labelClaim.claim({}, "label-b");
 			releaseA();
 			expect(store.labelId).toBe("label-b");
 			releaseB();
