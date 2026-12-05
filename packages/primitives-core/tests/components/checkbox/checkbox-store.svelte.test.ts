@@ -483,6 +483,15 @@ describe("CheckboxStore", () => {
 			expect(parent.ariaControls).toBe(undefined);
 		});
 
+		it("never names its own element among the children it controls", () => {
+			const { group } = createGroup({ allValues: ["a", "b"] });
+			const parent = setup({ parent: true, value: "a" }, { group }).store;
+			root(() => parent.connect());
+			flushSync();
+			parent.renderedId.claim({}, "parent");
+			expect(parent.ariaControls).toBe(undefined);
+		});
+
 		it("leaves a child's disabled state for the cycle to keep it", () => {
 			const { group } = createGroup({ allValues: ["a", "b"] });
 			const parent = setup({ parent: true }, { group }).store;
