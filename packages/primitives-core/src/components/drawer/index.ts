@@ -39,7 +39,11 @@ export {
 	swipeOpenThreshold,
 	type TouchAxisArbitration,
 } from "./drawer-rules.js";
-export { type DrawerDialogView, DrawerStackStore } from "./drawer-stack-store.svelte.js";
+export {
+	type DrawerDialogView,
+	type DrawerNestedView,
+	DrawerStackStore,
+} from "./drawer-stack-store.svelte.js";
 export {
 	DrawerSwipeAreaStore,
 	type DrawerSwipeAreaStoreDeps,

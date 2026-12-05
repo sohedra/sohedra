@@ -6,6 +6,8 @@ import {
 	type PlatformEvent,
 	type PlatformTypes,
 	type REASONS,
+	RegisteredViews,
+	watch,
 } from "../../foundation/kernel/index.js";
 import {
 	type OpenChangeSource,
@@ -50,13 +52,28 @@ export interface DialogStoreProps<Payload, T extends PlatformTypes> extends Popu
 	readonly handle?: DialogHandle<Payload> | undefined;
 }
 
+/** What a dialog's parent reads of it: how many dialogs, and drawers, are open from it down. */
+export interface DialogNestedView {
+	/** The open dialogs from this one down, itself included (0 while it is closed). */
+	openDialogs(): number;
+	/** How many of them are drawers. */
+	openDrawers(): number;
+	/** The parent's {@link DialogParentView.nestedSession} when this one opened. */
+	session(): number | null;
+}
+
 /**
- * The dialog a dialog is nested in (rendered inside its Root), as the nested one sees it: it
- * reports there how many dialogs are open from it down.
+ * The dialog a dialog is nested in (rendered inside its Root), as the nested one sees it: the
+ * nested one registers its view there, which counts it.
  */
 export interface DialogParentView {
-	/** A nested dialog reports how many dialogs, and how many drawers, are open from it down. */
-	reportNestedOpen(count: number, drawerCount: number): void;
+	/** Registers a nested dialog's view; returns its release. */
+	registerNested(view: DialogNestedView): () => void;
+	/**
+	 * Which opening a nested dialog that opens now belongs to: it counts only within it. `null`
+	 * while closed and unmounted, so a dialog that opens then never counts.
+	 */
+	readonly nestedSession: number | null;
 }
 
 /** What a dialog is given once, from around its Root. The `open` binding is one of them. */
@@ -98,13 +115,11 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 	readonly popup: PopupStore<Payload, T, Details<T>>;
 	/** The id of the Title part in the document, which the popup's `aria-labelledby` names. */
 	readonly titleId: ClaimedValue<string>;
+	// The dialogs nested in this one, which register their views.
+	readonly #nested = new RegisteredViews<DialogNestedView>();
 	/** The id of the Description part in the document, which the popup's `aria-describedby` names. */
 	readonly descriptionId: ClaimedValue<string>;
 
-	// Dialogs nested in this one that are open (and how many of them are drawers), counted by their
-	// own stores.
-	#nestedOpenDialogs = $state(0);
-	#nestedOpenDrawers = $state(0);
 	// Whether outside presses may dismiss: a drawer's swipe-area gesture turns them off until the
 	// press after its release. Bookkeeping read on each press; nothing renders it.
 	#outsidePressSuspended = false;
@@ -114,6 +129,21 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 
 	// 3. State. `$derived.by` because `#props` and `#variant` are assigned in the
 	// constructor, after these initialisers.
+	// The open dialogs nested in this one (and the drawers among them), from the views of those
+	// that opened in this opening: a handle-backed Root stays connected while closed.
+	readonly #nestedOpenDialogs: number = $derived.by(() => this.#nestedSum((v) => v.openDialogs()));
+	readonly #nestedOpenDrawers: number = $derived.by(() => this.#nestedSum((v) => v.openDrawers()));
+	// What the dialog this one is nested in reads of it.
+	readonly #asNested: DialogNestedView = {
+		openDialogs: () => (this.popup.open ? this.#nestedOpenDialogs + 1 : 0),
+		openDrawers: () =>
+			this.popup.open ? this.#nestedOpenDrawers + (this.#variant === "drawer" ? 1 : 0) : 0,
+		session: () => this.#parentSession,
+	};
+	// The parent's session when this dialog last opened.
+	#parentSession: number | null = $state(null);
+	// Counts this dialog's openings from unmounted; nested dialogs from an earlier one don't count.
+	#session = $state(0);
 	/** `true` and `'trap-focus'` trap focus; only `true` also locks scroll and blocks the page. */
 	readonly modal: boolean | "trap-focus" = $derived.by(() =>
 		dialogModal(this.#variant, this.#props().modal),
@@ -171,8 +201,8 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 		this.#variant = variant;
 		this.#parent = deps.parent ?? null;
 		this.#parentNodeId = deps.parentNodeId;
-		// A close without a trigger takes the active one; an unmounted dialog forgets its nested
-		// dialogs. The press type follows the backdrop and `modal`.
+		// A close without a trigger takes the active one; an unmounted dialog starts a new session,
+		// so its nested dialogs stop counting. The press type follows the backdrop and `modal`.
 		this.popup = new PopupStore(props, {
 			...deps,
 			fixedNodeId: deps.nodeId,
@@ -185,8 +215,7 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 					}
 				},
 				unmounted: () => {
-					this.#nestedOpenDialogs = 0;
-					this.#nestedOpenDrawers = 0;
+					this.#session += 1;
 				},
 			},
 			answers: {
@@ -236,6 +265,20 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 	/** The internal backdrop's element, while a modal dialog renders it. */
 	get internalBackdropElement(): T["element"] | null {
 		return this.#internalBackdropElement;
+	}
+
+	// The sum of one count over the registered nested dialogs, while this one is open or mounted.
+	#nestedSum(count: (view: DialogNestedView) => number): number {
+		const session = this.nestedSession;
+		return this.#nested.all.reduce(
+			(sum, view) => (view.session() === session && session !== null ? sum + count(view) : sum),
+			0,
+		);
+	}
+
+	/** Which opening a nested dialog that opens now belongs to (see {@link DialogParentView}). */
+	get nestedSession(): number | null {
+		return this.popup.open || this.popup.mounted ? this.#session : null;
 	}
 
 	/** Whether the Backdrop part renders: a nested dialog's only with `forceRender`. */
@@ -299,19 +342,8 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 		this.#outsidePressSuspended = suspended;
 	};
 
-	/**
-	 * A dialog nested in this one reports how many dialogs (and how many drawers) are open from it
-	 * down (itself included), or `0` when it closes. Ignored while this dialog is closed and
-	 * unmounted (a handle-backed Root stays connected), so the counts don't carry into the next
-	 * opening.
-	 */
-	reportNestedOpen = (count: number, drawerCount: number): void => {
-		if (!this.popup.open && !this.popup.mounted) {
-			return;
-		}
-		this.#nestedOpenDialogs = count;
-		this.#nestedOpenDrawers = drawerCount;
-	};
+	/** A dialog nested in this one registers its view, which counts it; returns its release. */
+	registerNested = (view: DialogNestedView): (() => void) => this.#nested.register(view);
 
 	/** For a handle: opens without a trigger, with `payload` for the Root's `children`. */
 	openWithPayload = (
@@ -331,16 +363,19 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 		this.descriptionId.connect();
 		// The dialog is a node of the popup tree while its Root is mounted.
 		$effect(() => this.popup.joinPopupTree(this.popup.nodeId!, this.#parentNodeId));
-		// While open, tells the dialog this one is nested in how many dialogs are open from here down.
-		$effect(() => {
-			const parent = this.#parent;
-			if (!parent || !this.popup.open) {
-				return;
-			}
-			const dialogs = this.#nestedOpenDialogs + 1;
-			const drawers = this.#nestedOpenDrawers + (this.#variant === "drawer" ? 1 : 0);
-			untrack(() => parent.reportNestedOpen(dialogs, drawers));
-			return () => parent.reportNestedOpen(0, 0);
-		});
+		const parent = this.#parent;
+		if (parent) {
+			// The dialog this one is nested in counts it while it is connected.
+			$effect(() => untrack(() => parent.registerNested(this.#asNested)));
+			// Each opening records the parent's opening it happens in, which it counts within.
+			watch.pre(
+				() => this.popup.open,
+				(open) => {
+					if (open) {
+						this.#parentSession = parent.nestedSession;
+					}
+				},
+			);
+		}
 	}
 }

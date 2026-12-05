@@ -50,6 +50,7 @@ export {
 	type Scheduler,
 } from "./kernel-platform.js";
 export { REASONS } from "./kernel-reasons.js";
+export { RegisteredViews } from "./kernel-registered-views.svelte.js";
 export { keepShallowEqual } from "./kernel-shallow-equal.js";
 export { Timeout } from "./kernel-timeout.js";
 export type { Orientation, SohedraEvent, TextDirection, WithSohedraEvent } from "./kernel-types.js";

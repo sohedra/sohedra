@@ -11,6 +11,7 @@ export {
 	dismissesOnOutsidePress,
 } from "./dialog-rules.js";
 export {
+	type DialogNestedView,
 	type DialogParentView,
 	DialogStore,
 	type DialogStoreDeps,

@@ -20,13 +20,13 @@ describe("DrawerStackStore", () => {
 		const parent = setup();
 		const onChange = vi.fn();
 		parent.drawer.stack.nestedSwipeProgress.subscribe(onChange);
-		parent.drawer.stack.onNestedSwipeProgressChange(0.5);
+		parent.drawer.stack.moveNestedSwipe(0.5);
 		expect(parent.drawer.stack.nestedSwipeProgress.value).toBe(0.5);
 		expect(onChange).toHaveBeenCalledTimes(1);
 		onChange.mockClear();
-		parent.drawer.stack.onNestedSwipeProgressChange(0.5);
+		parent.drawer.stack.moveNestedSwipe(0.5);
 		expect(onChange).not.toHaveBeenCalled();
-		parent.drawer.stack.onNestedSwipeProgressChange(Number.NaN);
+		parent.drawer.stack.moveNestedSwipe(Number.NaN);
 		expect(parent.drawer.stack.nestedSwipeProgress.value).toBe(0);
 		expect(onChange).toHaveBeenCalledTimes(1);
 	});
@@ -58,16 +58,22 @@ describe("DrawerStackStore", () => {
 
 	it("keeps the last measured popup height while nested content stretches it", () => {
 		const { drawer } = setup();
+		const nested = $state({ present: false, height: 0 });
+		drawer.stack.registerNested({
+			present: () => nested.present,
+			frontmostHeight: () => nested.height,
+			swiping: () => false,
+		});
 		drawer.stack.measurePopup(200);
-		drawer.stack.onNestedDrawerPresenceChange(true);
+		nested.present = true;
 		drawer.stack.measurePopup(260);
 		expect(drawer.stack.popupHeight).toBe(200);
-		drawer.stack.onNestedDrawerPresenceChange(false);
-		drawer.stack.onNestedFrontmostHeightChange(400);
+		nested.present = false;
+		nested.height = 400;
 		// Stretched to the taller nested drawer: still the last height.
 		drawer.stack.measurePopup(400);
 		expect(drawer.stack.popupHeight).toBe(200);
-		drawer.stack.onNestedFrontmostHeightChange(0);
+		nested.height = 0;
 		drawer.stack.measurePopup(220);
 		expect(drawer.stack.popupHeight).toBe(220);
 		expect(drawer.stack.frontmostHeight).toBe(220);

@@ -25,6 +25,7 @@ checks them. The details of each row follow the table.
 | Contexts                      | Hand a part what it sits in                                             | `defineContext` on the platform; a fallback, or a `…View` for a generic store | `primitives-web/src/foundation/form/form-context.ts`                              | `scripts/primitives-concepts.ts`: context defaults, casts         |
 | A part's state                | What a part's styling hooks and children read                           | its store's `state`, `<part>State`, `<part>State(other)` or a core rule       | `primitives-core/src/components/select/select-store.svelte.ts`                    | `scripts/primitives-concepts.ts`: part state                      |
 | Listeners                     | Hear an event outside the part's element                                | `on` from `svelte/events`; native only with a comment saying why              | `primitives-web/src/components/navigation-menu/navigation-menu-positioner.svelte` | `scripts/primitives-concepts.ts`: native listeners, `flushSync`   |
+| A child joining its parent    | Let a parent read the children rendered in it                           | The child registers in its `connect()`: `register(view)` returns the release  | `primitives-core/src/components/drawer/drawer-stack-store.svelte.ts`              | `scripts/primitives-concepts.ts`: pushes undone, handler names    |
 
 ## Popup kinds
 
@@ -167,3 +168,16 @@ checks them. The details of each row follow the table.
   targets that are no element (an `AbortSignal`, a `CloseWatcher`).
 - A `flushSync` has a comment within the 3 lines above saying why the update can't wait.
 - The check fails on an `addEventListener` without such a comment and on a bare `flushSync`.
+
+## A child joining its parent
+
+- A child joins its parent from its own `connect()`, once, and gets a release back. A view goes
+  through `register(view)`, which the parent keeps in a kernel `RegisteredViews`; the parent derives
+  its counts, heights and flags from the views (a Dialog's nested counts, a Drawer's stack).
+- A child never writes its parent's state from an effect, and never takes back in a cleanup what it
+  wrote. An event-ordered fact, such as which opening a nested dialog opened in, is a value the
+  child records in its own state and its view exposes.
+- A value written every frame (a swipe's progress) stays a call into the parent's `FrameChannel`.
+- Intents are named for the change they propose, never like a handler (`on…Change`).
+- The check fails, in core, on a member named `on…` and on an effect cleanup that calls another
+  object with a fixed value or `this`.

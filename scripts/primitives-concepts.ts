@@ -4,7 +4,9 @@
 // owns and the popup kinds' folders); no set of listener functions outside the kernel's `Emitter`
 // and `FrameChannel`; no optional or defaulted boolean parameter (a flag) on a function; no
 // `disabled` combined, or `interactive` worked out, outside a core store's derived; no context
-// default written where the context is read, and no store cast to fit a context.
+// default written where the context is read, and no store cast to fit a context. In core, no
+// intent named like a handler (`on…`), and no effect cleanup that takes back what a child pushed
+// into its parent: the child registers a view and the cleanup is the release.
 //
 //   node scripts/primitives-concepts.ts
 
@@ -57,6 +59,13 @@ const NATIVE_REASON = /\bnative\b/i;
 const NATIVE_REASON_LINES = 12;
 const FLUSH_SYNC = /\bflushSync\(/g;
 const FLUSH_REASON_LINES = 3;
+// A core member named like a handler: an intent is named for the change it proposes.
+const HANDLER_INTENT = /^[ \t]+(?:readonly[ \t]+)?(on[A-Z][\w$]*)[ \t]*(?:=[ \t]*\(|\()/gm;
+// An effect's cleanup that undoes a push into another object with a fixed value.
+const PUSH_UNDONE = new RegExp(
+	String.raw`(?:return|=>)\s*\(\)\s*=>\s*[\w$#]+(?:\.[\w$#]+)*\.[\w$]+\(\s*(?:this\b|${LITERAL})`,
+	"g",
+);
 // A parameter that is an optional boolean or defaults to one; `flagParameter` checks it is one.
 const FLAG =
 	/([\w$]+)\s*(?:\?\s*:\s*boolean\b(?:\s*\|\s*undefined\b)?|(?::\s*boolean\b(?:\s*\|\s*undefined\b)?\s*)?=\s*(?:true|false)\b)(?=\s*[,)])/g;
@@ -78,6 +87,8 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: the composite's item view, with one item metadata type for composites (findings row F48, unit 6).",
 	"packages/primitives-web/src/components/toolbar/toolbar-root.svelte#context-cast":
 		"todo: the composite's item view, with one item metadata type for composites (findings row F48, unit 6).",
+	"packages/primitives-core/src/components/drawer/drawer-store.svelte.ts#push-undone":
+		"todo: Drawer.Provider's keyed registry (`setDrawerOpen`, `removeDrawer`) is what its copied tests drive; a view registration changes them (refactor unit 4 report).",
 	"packages/primitives-core/src/components/field/field-validation.ts#flag:revalidate":
 		"todo: a named options object (findings row F33, quality pass).",
 	"packages/primitives-core/src/components/field/field-validation.ts#flag:cancelPending":
@@ -196,6 +207,20 @@ export function checkPrimitivesConcepts(root: string): string[] {
 					key: `${file}#interactive`,
 					message: `${file}:${lineOf(found.index)}: \`interactive\` worked out again. Read the store's \`interactive\` derived (contributing/concepts.md, "Disabled and interactive").`,
 				});
+			}
+			if (pkg === "primitives-core") {
+				for (const found of code.matchAll(HANDLER_INTENT)) {
+					findings.push({
+						key: `${file}#handler-intent`,
+						message: `${file}:${lineOf(found.index)}: ${found[1]} is named like a handler. Name an intent for the change it proposes (contributing/code.md § Names (primitives)).`,
+					});
+				}
+				for (const found of code.matchAll(PUSH_UNDONE)) {
+					findings.push({
+						key: `${file}#push-undone`,
+						message: `${file}:${lineOf(found.index)}: a cleanup that takes back what an effect pushed into another object. Register a view and return its release (contributing/concepts.md, "A child joining its parent").`,
+					});
+				}
 			}
 			for (const found of code.matchAll(FLAG)) {
 				if (!flagParameter(code, found.index + found[0].length)) continue;

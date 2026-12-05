@@ -195,7 +195,12 @@ describe("DialogStore", () => {
 
 		it("keeps its nested dialogs while closing and forgets them once it unmounts", () => {
 			const parent = setup({ defaultOpen: true });
-			parent.store.reportNestedOpen(2, 0);
+			const session = parent.store.nestedSession;
+			parent.store.registerNested({
+				openDialogs: () => 2,
+				openDrawers: () => 0,
+				session: () => session,
+			});
 			parent.store.popup.setOpen(false, escape());
 			flushSync();
 			expect(parent.store.popup.mounted).toBe(true);
@@ -232,7 +237,12 @@ describe("DialogStore", () => {
 
 		it("ignores nested dialogs that open while it is closed and unmounted", () => {
 			const parent = setup();
-			parent.store.reportNestedOpen(1, 0);
+			const session = parent.store.nestedSession;
+			parent.store.registerNested({
+				openDialogs: () => 1,
+				openDrawers: () => 0,
+				session: () => session,
+			});
 			expect(parent.store.nestedOpenDialogCount).toBe(0);
 		});
 	});
