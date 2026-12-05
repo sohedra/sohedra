@@ -99,3 +99,23 @@ describe("a package's rune class", () => {
 		}
 	}, 180_000);
 });
+
+describe("a subclass of Svelte's class", () => {
+	it("keeps its own private fields when the app inlines SWC's helpers", async () => {
+		const own = await buildApp("lowering", {
+			entry: "./subclass-fields.ts",
+			rsbuild: { tools: { swc: { jsc: { externalHelpers: false } } } },
+		});
+		const { page } = startDevicePage(scriptsOf(own));
+		try {
+			expect(own.error + own.messages).toBe("");
+			expect(page.engine.texts()).toEqual(["1 mine"]);
+			await page.settle();
+			expect(page.errors.map(String)).toEqual([]);
+			expect(page.engine.texts()).toEqual(["1 mine"]);
+		} finally {
+			page.dispose();
+			cleanBuild(own);
+		}
+	}, 180_000);
+});

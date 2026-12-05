@@ -105,12 +105,20 @@ function withGlobals(options: SwcOptions, vars: Record<string, string>): SwcOpti
 	};
 }
 
-/** `options` for a module whose private fields become properties (see `FIELDS_AS_PROPERTIES`). */
+/**
+ * `options` for a module whose private fields become properties (see `FIELDS_AS_PROPERTIES`). The
+ * helpers stay external over the app's `tools.swc`: each inlined copy would number private keys
+ * from 0, so a subclass and its base in two modules would share a field.
+ */
 export function withFieldsAsProperties(options: SwcOptions): SwcOptions {
 	const jsc = options.jsc ?? {};
 	return {
 		...options,
-		jsc: { ...jsc, assumptions: { ...jsc.assumptions, ...FIELDS_AS_PROPERTIES } },
+		jsc: {
+			...jsc,
+			externalHelpers: true,
+			assumptions: { ...jsc.assumptions, ...FIELDS_AS_PROPERTIES },
+		},
 	};
 }
 

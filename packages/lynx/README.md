@@ -60,9 +60,10 @@ arrow functions that use `this` in private fields, and so does a rune class whos
 `this` (Svelte compiles its fields to private ones). So in Svelte's package and every module Svelte
 compiles (components and `.svelte.js` or `.svelte.ts` modules, the app's and its packages'), the
 build makes private fields non-enumerable properties instead, on both threads. SWC lowers `#x in`
-wrong for those, so the build refuses `#x in` there. Classes of plain `.js` and `.ts` modules keep
-WeakMaps: until PrimJS fixes that issue, one whose private field holds something that reaches the
-instance is never freed.
+wrong for those, so the build refuses `#x in` there. A class there that freezes or seals its
+instance can't write its private fields afterward: on Lynx the write throws, where the web allows
+it. Classes of plain `.js` and `.ts` modules keep WeakMaps: until PrimJS fixes that issue, one whose
+private field holds something that reaches the instance is never freed.
 
 Everything else of the web and the language comes from
 [`@sohedra/lynx-polyfill`](../../modules/lynx-polyfill), which an app imports in the first line of
