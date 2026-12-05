@@ -20,6 +20,7 @@ import {
 	type PlatformTypes,
 	REASONS,
 	type TextDirection,
+	UserChanges,
 	warn,
 	watch,
 } from "../../foundation/kernel/index.js";
@@ -122,6 +123,12 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	readonly platform: Platform<T>;
 
 	// 2. Owned objects
+	/**
+	 * The user's accepted changes (a key, a press, a drag) and their commits (a key, the end of a
+	 * press or drag): the input of each thumb one moved announces it, as a native range input does.
+	 * A change made on the input itself is announced by the input.
+	 */
+	readonly userChanges = new UserChanges({ commits: true });
 	/** The value as given (unsorted, unclamped): the `value` binding, else the store's own. */
 	readonly #value: Controllable<SliderValue>;
 	/** The id of the Slider.Label naming the slider: linked once the label mounts, never before. */
@@ -146,14 +153,6 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	#indicatorPosition: readonly (number | undefined)[] = $state.raw([undefined, undefined]);
 	// Nothing renders this: the reason of the last applied change (a press's commit reports it).
 	#lastChangeReason: SliderRootChangeEventReason = REASONS.none;
-	// How many of the user's changes were accepted, and the thumbs the latest one moved.
-	#userChanges = $state(0);
-	#movedThumbs: readonly number[] = [];
-	// How many commits carried accepted user changes, the thumbs those changes moved since the last
-	// such commit, and the thumbs the latest one carried.
-	#userCommits = $state(0);
-	#uncommittedThumbs = new Set<number>();
-	#committedThumbs: readonly number[] = [];
 
 	/** Whether the slider ignores user interaction: its Field's or its own prop. */
 	readonly disabled: boolean = $derived.by(
@@ -279,32 +278,6 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 		return this.#lastChangeReason;
 	}
 
-	/**
-	 * How many of the user's changes (a key, a press, a drag) were accepted: the input of each thumb
-	 * one moved announces it. A change made on the input itself is announced by the input.
-	 */
-	get userChanges(): number {
-		return this.#userChanges;
-	}
-
-	/** Whether the user's latest accepted change moved the thumb at `index`. */
-	isMovedByUserChange(index: number): boolean {
-		return this.#movedThumbs.includes(index);
-	}
-
-	/**
-	 * How many commits (a key, the end of a press or drag) carried accepted user changes: the input
-	 * of each thumb they moved announces the commit, as a native range input's `change` on release.
-	 */
-	get userCommits(): number {
-		return this.#userCommits;
-	}
-
-	/** Whether the latest commit of user changes moved the thumb at `index`. */
-	isCommittedByUserChange(index: number): boolean {
-		return this.#committedThumbs.includes(index);
-	}
-
 	/** Slider.Control's element. */
 	get controlElement(): T["element"] | null {
 		return this.#control;
@@ -385,11 +358,9 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 		}
 		if (written && details.reason !== REASONS.inputChange) {
 			const after = this.values;
-			this.#movedThumbs = after.flatMap((value, index) => (value === before[index] ? [] : [index]));
-			for (const index of this.#movedThumbs) {
-				this.#uncommittedThumbs.add(index);
-			}
-			this.#userChanges += 1;
+			this.userChanges.record(
+				after.flatMap((value, index) => (value === before[index] ? [] : [index])),
+			);
 		}
 		return written;
 	};
@@ -401,11 +372,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 		event: PlatformEvent<T, SliderRootChangeEventReason>,
 	): void => {
 		callUser(this.#props().onValueCommitted, value, createGenericEventDetails(reason, event));
-		if (this.#uncommittedThumbs.size > 0) {
-			this.#committedThumbs = [...this.#uncommittedThumbs];
-			this.#uncommittedThumbs.clear();
-			this.#userCommits += 1;
-		}
+		this.userChanges.commit();
 	};
 
 	/**
@@ -518,5 +485,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 				}
 			},
 		);
+		// The thumbs keep their order when they move without remounting.
+		this.thumbs.connect();
 	}
 }

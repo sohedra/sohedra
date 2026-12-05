@@ -1,7 +1,7 @@
 import { DEV } from "esm-env";
 
 import { CollectionItem } from "../../foundation/collection/index.js";
-import type { RovingFocus } from "../../foundation/composite/index.js";
+import type { CompositeItemMetadata, RovingFocus } from "../../foundation/composite/index.js";
 import {
 	type Bound,
 	callUser,
@@ -54,7 +54,7 @@ export interface ToggleStoreDeps<T extends PlatformTypes> {
 	 * The roving tab stop a toggle in a group is an item of (the group's, or its toolbar's), or
 	 * `null`.
 	 */
-	readonly roving: RovingFocus<T> | null;
+	readonly roving: RovingFocus<T, CompositeItemMetadata> | null;
 	/** The value of a toggle without one (or with `""`) in a group: a generated id. */
 	readonly fallbackValue: string;
 }
@@ -73,7 +73,7 @@ export class ToggleStore<T extends PlatformTypes = PlatformTypes> {
 	/** The pressed state outside a group: the `pressed` binding when controlled, else its own. */
 	readonly #own: Controllable<boolean>;
 	/** The toggle's place in its roving tab stop; `null` outside a group in one. */
-	readonly entry: CollectionItem<T> | null;
+	readonly entry: CollectionItem<T, CompositeItemMetadata> | null;
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the toggle ignores user interaction: its own prop, or its group's. */
@@ -113,7 +113,7 @@ export class ToggleStore<T extends PlatformTypes = PlatformTypes> {
 		});
 		this.entry =
 			deps.group && deps.roving
-				? new CollectionItem<T>(() => ({ metadata: this.metadata }), {
+				? new CollectionItem<T, CompositeItemMetadata>(() => ({ metadata: this.metadata }), {
 						collection: deps.roving.collection,
 					})
 				: null;

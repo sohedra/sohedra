@@ -43,6 +43,7 @@ export {
 	type DrawerDialogView,
 	type DrawerNestedView,
 	DrawerStackStore,
+	type DrawerStackStoreDeps,
 } from "./drawer-stack-store.svelte.js";
 export {
 	DrawerSwipeAreaStore,

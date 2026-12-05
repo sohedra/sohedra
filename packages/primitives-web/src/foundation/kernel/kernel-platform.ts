@@ -10,6 +10,8 @@ import type {
 	Scheduler,
 } from "@sohedra/primitives-core/foundation/kernel";
 
+import { observeOrder } from "./kernel-order.js";
+
 // One `requestAnimationFrame` runs every frame callback requested before it, in request order,
 // so that what the callbacks change (popups unmounting after their exit
 // animations) lands before any microtask one of them queues runs. A canceled callback is skipped.
@@ -173,7 +175,7 @@ export function pageShared<V extends object>(page: object, key: string, create: 
  */
 export const webPlatform: Platform<WebTypes> = /* @__PURE__ */ Object.freeze({
 	scheduler: webScheduler,
-	order: /* @__PURE__ */ Object.freeze({ compare }),
+	order: /* @__PURE__ */ Object.freeze({ compare, observe: observeOrder }),
 	focus: /* @__PURE__ */ Object.freeze({ focus }),
 	locale: /* @__PURE__ */ Object.freeze({ numberFormat, collator }),
 	form: /* @__PURE__ */ Object.freeze({ requestSubmit }),

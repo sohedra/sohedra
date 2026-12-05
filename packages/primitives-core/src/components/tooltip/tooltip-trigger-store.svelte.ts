@@ -8,6 +8,10 @@ import {
 	type Scheduler,
 	Timeout,
 } from "../../foundation/kernel/index.js";
+import type {
+	TooltipDelayGroupMember,
+	TooltipDelayGroupStore,
+} from "./tooltip-delay-group-store.js";
 import type { TooltipStore } from "./tooltip-store.svelte.js";
 import type { TooltipTriggerState } from "./tooltip-types.js";
 
@@ -34,6 +38,8 @@ export interface TooltipTriggerStoreDeps {
 	 * animations see the new state.
 	 */
 	readonly flush: () => void;
+	/** The delay group the trigger takes part in: its Provider's, or the one tooltips share. */
+	readonly group: TooltipDelayGroupStore;
 }
 
 /** What the platform knows about the pointer moving over the trigger or something inside it. */
@@ -58,6 +64,7 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => TooltipTriggerStoreProps<T>;
 	readonly #flush: () => void;
+	readonly #group: TooltipDelayGroupStore;
 
 	// 2. Owned objects
 	readonly #reopenTimeout: Timeout;
@@ -84,6 +91,7 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => TooltipTriggerStoreProps<T>, deps: TooltipTriggerStoreDeps) {
 		this.#props = props;
 		this.#flush = deps.flush;
+		this.#group = deps.group;
 		this.#reopenTimeout = new Timeout(deps.scheduler);
 	}
 
@@ -172,9 +180,36 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	// 5. Lifetime
-	/** Starts the store's effects. Call once, while the Trigger initialises. */
+	/**
+	 * Starts the store's effects and takes part in the delay group while connected. Call once,
+	 * while the Trigger initialises.
+	 */
 	connect(): void {
 		// The pending reopen never outlives the trigger.
 		$effect(() => this.#reopenTimeout.clear);
+		const props = this.#props;
+		const trigger = () => this;
+		const member: TooltipDelayGroupMember = {
+			get id() {
+				return props().tooltip.popup.defaultPopupId;
+			},
+			get open() {
+				return trigger().state.open;
+			},
+			get popupOpen() {
+				return props().tooltip.popup.open;
+			},
+			setInstantPhase: (value) => props().tooltip.setInstantPhase(value),
+			capture() {
+				const current = props().tooltip;
+				return {
+					setInstantPhase: current.setInstantPhase,
+					closeForSibling: current.closeForSibling,
+				};
+			},
+		};
+		const release = this.#group.register(member);
+		// The delay group keeps the trigger while it is mounted.
+		$effect(() => release);
 	}
 }

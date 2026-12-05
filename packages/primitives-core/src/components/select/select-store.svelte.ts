@@ -22,7 +22,7 @@ import {
 	Timeout,
 	watch,
 } from "../../foundation/kernel/index.js";
-import { ListNavigation, type ListPopupView } from "../../foundation/list/index.js";
+import { type ListFocus, ListNavigation, type ListPopupView } from "../../foundation/list/index.js";
 import {
 	type OpenChangeSource,
 	POPUP_BEHAVIOR,
@@ -75,6 +75,8 @@ export interface SelectStoreDeps<T extends PlatformTypes> extends PopupStoreDeps
 	readonly labelable: LabelableView;
 	/** The select's id when neither the `id` prop nor a Field gives one. */
 	readonly defaultId: string;
+	/** How the platform moves focus to an item of the list and brings it into view. */
+	readonly listFocus: ListFocus<T>;
 }
 
 /** What the platform saw of a press on the trigger. */
@@ -278,7 +280,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 				focusItemOnHover: this.highlightItemOnHover,
 				selectedIndex: this.selection.selectedIndex,
 			}),
-			{ popup: listPopup, scheduler },
+			{ popup: listPopup, scheduler, focus: deps.listFocus },
 		);
 		// Typeahead skips the items disabled by attribute.
 		this.#typeahead = new Typeahead(
@@ -600,7 +602,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 		this.selection.connect();
 		this.rootId.connect();
 		this.mouseUp.connect();
-		this.listNavigation.connect();
+		this.collection.connect();
 		// A typing session ends when the popup opens or closes, or the selection changes; a closed
 		// select with a selection keeps typing from it.
 		watch([() => this.popup.open, () => this.selection.selectedIndex], ([open, selectedIndex]) =>
@@ -611,5 +613,6 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			this.#focusTimeout.clear();
 			this.#typeahead.stop();
 		});
+		this.listNavigation.connect();
 	}
 }

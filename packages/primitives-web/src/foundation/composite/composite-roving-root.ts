@@ -2,7 +2,6 @@ import type { RovingFocus } from "@sohedra/primitives-core/foundation/composite"
 import type { Attachment } from "svelte/attachments";
 import type { FocusEventHandler, KeyboardEventHandler } from "svelte/elements";
 
-import { observeOrder } from "../collection/index.js";
 import {
 	attachmentProps,
 	getKeyInput,
@@ -61,16 +60,19 @@ export function useRovingFocusRoot<Metadata>(roving: RovingFocus<WebTypes, Metad
 		target.setSelectionRange(0, target.value.length);
 	};
 
+	// An active item among the first items comes into view while the root is attached.
 	const attachRoot: Attachment<HTMLElement> = (element) => {
 		root = element;
+		const stopRevealing = roving.events.on("reveal", scrollToItem);
 		return () => {
+			stopRevealing();
 			if (root === element) {
 				root = null;
 			}
 		};
 	};
 
-	roving.connectItems({ observe: observeOrder, reveal: scrollToItem });
+	roving.connect();
 
 	return { props: { onkeydown, onfocusin, ...attachmentProps(attachRoot) } };
 }

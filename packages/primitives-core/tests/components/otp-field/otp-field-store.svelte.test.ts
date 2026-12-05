@@ -396,19 +396,19 @@ describe("OTPField text events", () => {
 		store.textEntry.input(2, "3", event, typing);
 		store.textEntry.keyDown(2, backspace, event, typing);
 		expect(store.value).toBe("12");
-		expect(store.userChanges).toBe(2);
+		expect(store.userChanges.count).toBe(2);
 
 		// The hidden input announced its autofill; a value the app sets is no user change.
 		store.textEntry.autofill("1234", event);
 		props.value = "12";
 		// Rejected characters change nothing.
 		store.textEntry.input(2, "a", event, typing);
-		expect(store.userChanges).toBe(2);
+		expect(store.userChanges.count).toBe(2);
 
 		onValueChange.mockImplementation((_value, details) => details.cancel());
 		store.textEntry.input(2, "3", event, typing);
 		expect(store.value).toBe("12");
-		expect(store.userChanges).toBe(2);
+		expect(store.userChanges.count).toBe(2);
 		destroy();
 	});
 

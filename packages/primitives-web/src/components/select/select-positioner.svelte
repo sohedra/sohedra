@@ -15,7 +15,6 @@
 	import { initialPosition, PositionerStore } from "@sohedra/primitives-core/foundation/position";
 	import { untrack } from "svelte";
 
-	import { observeOrder } from "../../foundation/collection/index.js";
 	import { INERT_MARKER } from "../../foundation/focus/index.js";
 	import {
 		attachClaim,
@@ -115,8 +114,6 @@
 	// 4. Own wiring
 	// The popup's node is in the popup tree while its Positioner is mounted.
 	$effect(() => select.popup.joinPopupTree(nodeId, parentNodeId));
-	// The items keep their order when they move without remounting.
-	select.collection.connectOrder(observeOrder);
 	// The registered items changed: core decides whether the value is reconciled with them, and an
 	// open aligned popup is then measured afresh.
 	watch(

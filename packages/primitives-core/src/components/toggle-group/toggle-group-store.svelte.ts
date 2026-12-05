@@ -1,4 +1,4 @@
-import { RovingFocus } from "../../foundation/composite/index.js";
+import { type CompositeItemMetadata, RovingFocus } from "../../foundation/composite/index.js";
 import {
 	type Bound,
 	Controllable,
@@ -71,7 +71,7 @@ export class ToggleGroupStore<
 	/** The pressed values: the `value` binding when controlled, else the store's own. */
 	readonly #value: Controllable<readonly Value[]>;
 	/** The roving tab stop between the toggles, or `null` inside a toolbar, which owns it. */
-	readonly roving: RovingFocus<T> | null;
+	readonly roving: RovingFocus<T, CompositeItemMetadata> | null;
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the group ignores user interaction: its own prop, its toolbar's or its toolbar group's. */
@@ -116,7 +116,7 @@ export class ToggleGroupStore<
 		});
 		this.roving = deps.toolbar
 			? null
-			: new RovingFocus<T>(
+			: new RovingFocus<T, CompositeItemMetadata>(
 					() => ({
 						rtl: props().direction === "rtl",
 						disabled: false,

@@ -29,5 +29,5 @@ export type {
 	CollectionRegistration,
 	ItemInfo,
 	NavigableList,
-	OrderObserver,
 } from "./collection-types.js";
+export type { OrderObserver } from "../kernel/index.js";

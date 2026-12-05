@@ -50,7 +50,7 @@ function field(caret: number, direction?: TextDirection | null) {
 			selectionStart: caret,
 			selectionEnd: caret,
 			length: 4,
-			direction: direction === undefined ? undefined : () => direction,
+			direction,
 		},
 	};
 }

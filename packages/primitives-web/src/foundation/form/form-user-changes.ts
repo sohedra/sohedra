@@ -1,7 +1,5 @@
-import { watch } from "@sohedra/primitives-core/foundation/kernel";
+import { type UserChanges, watch } from "@sohedra/primitives-core/foundation/kernel";
 import type { Attachment } from "svelte/attachments";
-
-const ALWAYS = () => true;
 
 // The events inputs fire to announce the user's changes, so their own listeners skip them.
 const announcements = new WeakSet<Event>();
@@ -14,23 +12,16 @@ export function isUserChangeEvent(event: Event): boolean {
 	return announcements.has(event);
 }
 
-/** A store's count of commits of the user's changes, and whether the latest moved this input. */
-export interface UserCommits {
-	readonly count: () => number;
-	readonly moved: () => boolean;
-}
-
 /**
  * Announces the user's accepted changes on a control's input as a native field's own edits are: each
- * time `changes` (the store's count of them) moves, the input fires bubbling `input` then `change`,
- * unless `moved` says the change left this input alone. With `commits`, a change fires only `input`
- * and each commit fires `change`, as a native range input does on release. A value the app sets
- * fires nothing.
+ * change `changes` records fires bubbling `input` then `change` on the input, unless the input at
+ * `index()` (of a control with several) isn't one it moved. Changes with commits fire only `input`,
+ * and each commit that carried a change of the input fires `change`, as a native range input does
+ * on release. A value the app sets fires nothing.
  */
 export function attachUserChanges(
-	changes: () => number,
-	moved: () => boolean = ALWAYS,
-	commits?: UserCommits,
+	changes: UserChanges,
+	index?: () => number,
 ): Attachment<HTMLInputElement> {
 	const announce = (input: HTMLInputElement, type: "input" | "change") => {
 		const event = new Event(type, { bubbles: true });
@@ -40,23 +31,23 @@ export function attachUserChanges(
 	return (input) => {
 		// The input announces each accepted user change, after its value follows the store's.
 		watch(
-			changes,
+			() => changes.count,
 			() => {
-				if (moved()) {
+				if (index === undefined || changes.isMoved(index())) {
 					announce(input, "input");
-					if (!commits) {
+					if (!changes.hasCommits) {
 						announce(input, "change");
 					}
 				}
 			},
 			{ lazy: true },
 		);
-		if (commits) {
+		if (changes.hasCommits) {
 			// The input announces each commit of the user's changes that moved it.
 			watch(
-				commits.count,
+				() => changes.commits,
 				() => {
-					if (commits.moved()) {
+					if (index === undefined || changes.isCommitted(index())) {
 						announce(input, "change");
 					}
 				},

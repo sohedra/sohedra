@@ -14,8 +14,8 @@ import {
 	type PlatformTypes,
 	REASONS,
 	type Scheduler,
+	watch,
 } from "../kernel/index.js";
-import { type ListCursor, ListNavigationLifetime } from "./list-navigation-lifetime.svelte.js";
 import type {
 	HighlightInput,
 	ListFocus,
@@ -32,9 +32,32 @@ export interface ListNavigationDeps<T extends PlatformTypes = PlatformTypes> {
 	readonly popup: ListPopupView<T>;
 	/** The platform's scheduler: an opening's first highlight waits for the items. */
 	readonly scheduler: Scheduler;
+	/** How the platform moves focus to an item and brings it into view. */
+	readonly focus: ListFocus<T>;
 }
 
 const NOTHING: ListKeyResult = { stop: false };
+
+// The bookkeeping the intents and the lifetime share. Nothing renders it.
+interface ListCursor {
+	// TODO(refactor): this index beside the popup's `activeIndex` is two indexes for one highlight;
+	// they merge into one the store owns, with the rules "an opening starts fresh" and "the
+	// component may refuse a move", once Menu and Combobox share this navigation.
+	/** The index navigation is at; `-1` for none. */
+	index: number;
+	/** The key that opened the list, until its first highlight. */
+	key: string | null;
+	/** Whether the last input was a pointer (scrolling into view only follows the keyboard). */
+	pointerModality: boolean;
+	/** Whether the next focus move happens now instead of on the next frame. */
+	forceSyncFocus: boolean;
+	/** Whether the next focus move scrolls the item into view whatever the input. */
+	forceScrollIntoView: boolean;
+	/** Whether this opening highlights an item: by the opening's input (`auto`), or always. */
+	focusItemOnOpen: boolean | "auto";
+	/** Cancels the item focus the platform has queued. */
+	cancelQueuedFocus: (() => void) | null;
+}
 
 // `aria-disabled` items stay reachable: the list names no disabled indices of its own.
 const NO_DISABLED_INDICES: readonly number[] = Object.freeze([]);
@@ -44,13 +67,20 @@ const NO_DISABLED_INDICES: readonly number[] = Object.freeze([]);
  * and hovering highlight, what the trigger's keys open, the first highlight on opening, and when
  * focus follows the highlight. Its intents decide, report the highlight to the popup and open or
  * close through it; the platform applies the focus target a key returns, and moves focus through
- * the view it gives {@link connectFocus}. Its lifetime half shares its cursor.
+ * the `focus` it gives in the deps.
  */
 export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	readonly #props: () => ListNavigationProps;
 	readonly #popup: ListPopupView<T>;
+	readonly #scheduler: Scheduler;
+	readonly #focus: ListFocus<T>;
 	readonly #cursor: ListCursor;
-	readonly #lifetime: ListNavigationLifetime<T>;
+	// Bookkeeping nothing renders: the open and mounted values the last update settled on, the
+	// pending first highlight and the deferred focus.
+	#previousOpen = false;
+	#previousMounted = false;
+	#cancelPopulateWait: (() => void) | null = null;
+	#cancelFocusFrame: (() => void) | null = null;
 
 	/** Whether the navigation answers keys and the pointer. */
 	readonly enabled: boolean = $derived.by(() => this.#props().enabled ?? true);
@@ -59,6 +89,8 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => ListNavigationProps, deps: ListNavigationDeps<T>) {
 		this.#props = props;
 		this.#popup = deps.popup;
+		this.#scheduler = deps.scheduler;
+		this.#focus = deps.focus;
 		this.#cursor = {
 			index: props().selectedIndex ?? -1,
 			key: null,
@@ -68,11 +100,12 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 			focusItemOnOpen: "auto",
 			cancelQueuedFocus: null,
 		};
-		this.#lifetime = new ListNavigationLifetime<T>(this.#cursor, props, deps);
 	}
 
+	// Reports the cursor to the popup, with the input that moved it.
 	#navigate(input: HighlightInput, event: AnyPlatformEvent<T> | undefined): void {
-		this.#lifetime.navigate(input, event);
+		const index = this.#cursor.index;
+		this.#popup.navigate(index === -1 ? null : index, input, event);
 	}
 
 	/** The trigger itself took focus while the list is open: the highlight is cleared. */
@@ -236,7 +269,39 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 
 	/** Moves focus to the highlighted item: the platform applies a key's `"item"` target with it. */
 	focusItem = (): void => {
-		this.#lifetime.focusItem();
+		// A synchronous navigation supersedes a deferred focus from an earlier update.
+		this.#cancelFocusFrame?.();
+		this.#cancelFocusFrame = null;
+		const focus = this.#focus;
+		const cursor = this.#cursor;
+		const items = this.#popup.collection;
+		// A newer item focus replaces the one the list queued before it, which would land late.
+		const runFocus = (item: T["element"]) => {
+			cursor.cancelQueuedFocus?.();
+			cursor.cancelQueuedFocus = focus.focusItem(item, cursor.forceSyncFocus);
+		};
+		const initialItem = items.elementAt(cursor.index);
+		const forceScrollIntoView = cursor.forceScrollIntoView;
+		if (initialItem) {
+			runFocus(initialItem);
+		}
+		const afterFocus = () => {
+			const waitedItem = items.elementAt(cursor.index) || initialItem;
+			if (!waitedItem) {
+				return;
+			}
+			if (!initialItem) {
+				runFocus(waitedItem);
+			}
+			if (forceScrollIntoView || !cursor.pointerModality) {
+				focus.scrollItem(waitedItem);
+			}
+		};
+		if (cursor.forceSyncFocus) {
+			afterFocus();
+		} else {
+			this.#cancelFocusFrame = this.#scheduler.frame(afterFocus);
+		}
 	};
 
 	// A navigation the component declined (it keeps its own active index) leaves the cursor where
@@ -297,20 +362,143 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		return { stop: true };
 	}
 
-	/**
-	 * What the open state and the selected index mean before the update renders: an opening starts
-	 * at the selected index, and a close forgets the highlight. Called once by the popup's store.
-	 */
-	connect(): void {
-		this.#lifetime.connect();
+	// The list opened and mounted, or closed or unmounted after being mounted: an opening starts
+	// at the selected index, a close forgets the highlight.
+	#syncSelected(openAndMounted: boolean, wasMounted: boolean): void {
+		const cursor = this.#cursor;
+		const selectedIndex = this.#props().selectedIndex ?? null;
+		if (openAndMounted) {
+			cursor.index = selectedIndex ?? -1;
+			if (cursor.focusItemOnOpen && selectedIndex != null) {
+				cursor.forceScrollIntoView = true;
+				this.#navigate(undefined, undefined);
+			}
+		} else if (wasMounted) {
+			cursor.index = -1;
+			this.#navigate(undefined, undefined);
+		}
+	}
+
+	// Whether an opening without an active index highlights its first (or last) item once the
+	// list has items: on a key that opened it, or always for an opening that asks for it.
+	#wantsInitialHighlight(firstOpen: boolean): boolean {
+		const { key, focusItemOnOpen } = this.#cursor;
+		return firstOpen && Boolean(focusItemOnOpen) && (key != null || focusItemOnOpen === true);
+	}
+
+	// The first highlight of an opening: the first item, or the last when the opening key moves
+	// toward the start. Attribute-disabled items are skipped.
+	#highlightInitial(): void {
+		const cursor = this.#cursor;
+		const list = this.#popup.collection;
+		cursor.index =
+			cursor.key == null || isToEndKey(cursor.key) ? getMinIndex(list) : getMaxIndex(list);
+		cursor.key = null;
+		this.#navigate(undefined, undefined);
+	}
+
+	// The first highlight waits until the list has items: at once if possible, else a microtask,
+	// then a frame, never more. A highlight that arrived meanwhile (the selected item, once it
+	// registered) is kept.
+	#waitForListPopulated(): void {
+		this.#cancelPopulateWait?.();
+		let runs = 0;
+		const attempt = () => {
+			this.#cancelPopulateWait = null;
+			if (this.#popup.collection.elementAt(0) == null) {
+				if (runs < 2) {
+					this.#cancelPopulateWait = runs
+						? this.#scheduler.frame(attempt)
+						: this.#scheduler.microtask(attempt);
+				}
+				runs += 1;
+				return;
+			}
+			if (this.#popup.activeIndex == null) {
+				this.#highlightInitial();
+			}
+		};
+		attempt();
+	}
+
+	// The active index while open: focus follows it; an opening highlights its first item.
+	#followActiveIndex(open: boolean, mounted: boolean, activeIndex: number | null): void {
+		const cursor = this.#cursor;
+		if (!open) {
+			cursor.forceSyncFocus = false;
+			return;
+		}
+		if (!mounted) {
+			return;
+		}
+		if (activeIndex == null) {
+			cursor.forceSyncFocus = false;
+			if (this.#props().selectedIndex != null) {
+				return;
+			}
+			// Reset while open (the list changed).
+			if (this.#previousMounted) {
+				cursor.index = -1;
+				this.focusItem();
+			}
+			if (this.#wantsInitialHighlight(!this.#previousOpen || !this.#previousMounted)) {
+				this.#waitForListPopulated();
+			}
+		} else if (!isIndexOutOfBounds(this.#popup.collection.size, activeIndex)) {
+			// An index the list doesn't hold (yet) moves nothing.
+			cursor.index = activeIndex;
+			this.focusItem();
+			cursor.forceScrollIntoView = false;
+		}
 	}
 
 	/**
-	 * What the open state and the active index mean once the update rendered: focus follows the
-	 * active index, and an opening first waits for items to highlight. `focus` is how the platform
-	 * moves focus. Called once by the Root's wiring, after {@link connect}.
+	 * What the open state and the selected index mean before the update renders (an opening starts
+	 * at the selected index, a close forgets the highlight), and once it rendered (focus follows the
+	 * active index, and an opening first waits for items to highlight). Called once by the popup's
+	 * store.
 	 */
-	connectFocus(focus: ListFocus<T>): void {
-		this.#lifetime.connectFocus(focus);
+	connect(): void {
+		const popup = this.#popup;
+		const enabled = () => this.#props().enabled ?? true;
+		this.#previousOpen = popup.open;
+		this.#previousMounted = popup.positionerElement != null;
+		// A close forgets the opening's key and its `focusItemOnOpen`.
+		watch.pre(
+			() => popup.open,
+			(open) => {
+				if (!open) {
+					this.#cursor.key = null;
+					this.#cursor.focusItemOnOpen = "auto";
+				}
+			},
+		);
+		// The selected index on opening; a close or unmount forgets the highlight.
+		watch.pre(
+			[enabled, () => popup.open, () => popup.positionerElement, () => this.#props().selectedIndex],
+			([isEnabled, open, positioner]) => {
+				if (isEnabled) {
+					this.#syncSelected(open && positioner != null, this.#previousMounted);
+				}
+			},
+		);
+		// Focus follows the highlight, then the values this update settled on become the previous
+		// ones.
+		watch(
+			[enabled, () => popup.open, () => popup.positionerElement, () => popup.activeIndex],
+			([isEnabled, open, positioner, activeIndex]) => {
+				const mounted = positioner != null;
+				if (isEnabled) {
+					this.#followActiveIndex(open, mounted, activeIndex);
+				}
+				this.#previousOpen = open;
+				this.#previousMounted = mounted;
+			},
+		);
+		// The pending first highlight and the deferred focus never outlive the list.
+		$effect(() => () => {
+			this.#cancelPopulateWait?.();
+			this.#cancelFocusFrame?.();
+		});
 	}
 }

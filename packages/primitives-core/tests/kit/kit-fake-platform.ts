@@ -115,7 +115,11 @@ export function createFakePlatform(
 ): FakePlatform {
 	return {
 		scheduler: createScheduler(),
-		order: { compare: script.order?.compare ?? (() => unscripted("order.compare")) },
+		order: {
+			compare: script.order?.compare ?? (() => unscripted("order.compare")),
+			// An unscripted platform observes no tree: the order follows the registrations.
+			observe: script.order?.observe,
+		},
 		focus: { focus: script.focus?.focus ?? (() => unscripted("focus.focus")) },
 		locale: {
 			numberFormat: script.locale?.numberFormat ?? (() => unscripted("locale.numberFormat")),

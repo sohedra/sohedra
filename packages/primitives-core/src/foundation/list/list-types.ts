@@ -97,8 +97,8 @@ export interface ListItemLeaveSource {
 }
 
 /**
- * How the platform moves focus for a list's navigation, given once by the Root's wiring. Core
- * decides which item, when, and whether to scroll.
+ * How the platform moves focus for a list's navigation, in the deps of the store that owns it.
+ * Core decides which item, when, and whether to scroll.
  */
 export interface ListFocus<T extends PlatformTypes = PlatformTypes> {
 	/** Moves focus to `element`, now (`sync`) or as the platform queues it. Returns a cancel. */

@@ -144,7 +144,8 @@ describe("RovingFocus", () => {
 		it("seeds once its items connect, and brings the active item into view once", () => {
 			const { store, add } = setup();
 			const reveal = vi.fn();
-			root(() => store.connectItems({ reveal }));
+			store.events.on("reveal", reveal);
+			root(() => store.connect());
 			add(["a", "b"], { facts: [{}, { active: true }] });
 			expect(reveal).toHaveBeenCalledExactlyOnceWith(1);
 			expect(store.highlightedIndex).toBe(1);
@@ -208,7 +209,7 @@ describe("RovingFocus", () => {
 
 		it("follows the items once connected, keeping the tab stop on its element", () => {
 			const { store, add } = setup();
-			root(() => store.connectItems({}));
+			root(() => store.connect());
 			add(["b", "c"]);
 			store.highlight(1);
 			add(["a"], { at: 0 });

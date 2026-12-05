@@ -6,8 +6,8 @@ import type { ItemInfo } from "./collection-types.js";
 
 /** What an item's registration reads of its part. */
 export interface CollectionItemProps<Metadata> {
-	/** What the item registers beside its element. */
-	readonly metadata: Metadata;
+	/** What the item registers beside its element; `null` for none. */
+	readonly metadata: Metadata | null;
 }
 
 /** What an item's registration is given once. */

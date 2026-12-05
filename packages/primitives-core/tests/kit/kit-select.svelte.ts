@@ -86,6 +86,8 @@ export function createSelect(initial: Partial<SelectProps> = {}, options: Select
 		field: options.field ?? NULL_FIELD,
 		labelable: options.labelable ?? NULL_LABELABLE,
 		defaultId: "select",
+		// The platform's focus moves nothing here.
+		listFocus: { focusItem: () => () => {}, scrollItem: () => {} },
 		defaultPopupId: "popup",
 		tree: new PopupTree(),
 		nested: false,

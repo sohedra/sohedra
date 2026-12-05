@@ -38,6 +38,8 @@ interface SetupOptions {
 	mounted?: boolean;
 	/** The items; the test may add some later. */
 	items?: ListItem[];
+	/** How the platform moves focus: spies by default. */
+	focus?: ListFocus;
 }
 
 /**
@@ -82,13 +84,14 @@ function setup(options: SetupOptions = {}) {
 		setOpen,
 	};
 	const { scheduler } = createFakePlatform();
-	const nav = new ListNavigation(() => state.props, { popup, scheduler });
+	const focus = options.focus ?? recordingFocus();
+	const nav = new ListNavigation(() => state.props, { popup, scheduler, focus });
 	/** Adds an item, as one that registers after the opening. */
 	const addItem = (item: ListItem) => {
 		items.push(item);
 		elements.push(element(item.label));
 	};
-	return { nav, state, navigate, setOpen, scheduler, elements, addItem };
+	return { nav, state, navigate, setOpen, scheduler, elements, addItem, focus };
 }
 
 /** Spies for how the platform moves focus. */
@@ -99,14 +102,10 @@ function recordingFocus() {
 	};
 }
 
-/** Connects `nav` as the Root and its wiring do, with `focus` moving focus. */
-function connect(nav: ListNavigation, focus: ListFocus = recordingFocus()) {
-	root(() => {
-		nav.connect();
-		nav.connectFocus(focus);
-	});
+/** Connects `nav` as the select's store does. */
+function connect(nav: ListNavigation) {
+	root(() => nav.connect());
 	flushSync();
-	return focus;
 }
 
 /** Opens and mounts the popup, as an accepted opening renders it. */
@@ -444,10 +443,7 @@ describe("ListNavigation", () => {
 
 		it("drops the pending first highlight when the list goes", () => {
 			const { nav, state, scheduler } = setup({ open: false, mounted: false, items: [] });
-			const destroy = root(() => {
-				nav.connect();
-				nav.connectFocus(recordingFocus());
-			});
+			const destroy = root(() => nav.connect());
 			flushSync();
 			nav.triggerMouse(true);
 			openPopup(state);
@@ -457,12 +453,12 @@ describe("ListNavigation", () => {
 		});
 
 		it("follows nothing while disabled", () => {
-			const { nav, state, navigate } = setup({
+			const { nav, state, navigate, focus } = setup({
 				props: { selectedIndex: 2, enabled: false },
 				open: false,
 				mounted: false,
 			});
-			const focus = connect(nav);
+			connect(nav);
 			openPopup(state);
 			state.activeIndex = 0;
 			flushSync();
@@ -473,8 +469,8 @@ describe("ListNavigation", () => {
 
 	describe("focus", () => {
 		it("moves focus to the highlighted item, now after a key and on a frame otherwise", () => {
-			const { nav, state, elements, scheduler } = setup({ activeIndex: null });
-			const view = connect(nav);
+			const { nav, state, elements, scheduler, focus: view } = setup({ activeIndex: null });
+			connect(nav);
 			nav.popupKeyDown(keyInput("ArrowDown"), INSIDE, keydown);
 			flushSync();
 			expect(view.focusItem).toHaveBeenLastCalledWith(elements[0], true);
@@ -493,12 +489,18 @@ describe("ListNavigation", () => {
 		});
 
 		it("scrolls the selected item into view on an opening, even for the pointer", () => {
-			const { nav, state, elements, scheduler } = setup({
+			const {
+				nav,
+				state,
+				elements,
+				scheduler,
+				focus: view,
+			} = setup({
 				props: { selectedIndex: 2 },
 				open: false,
 				mounted: false,
 			});
-			const view = connect(nav);
+			connect(nav);
 			openPopup(state);
 			expect(view.focusItem).toHaveBeenLastCalledWith(elements[2], false);
 			scheduler.runFrames();
@@ -506,8 +508,8 @@ describe("ListNavigation", () => {
 		});
 
 		it("focuses the highlighted item again when the platform applies a key's item target", () => {
-			const { nav, state, elements } = setup();
-			const view = connect(nav);
+			const { nav, state, elements, focus: view } = setup();
+			connect(nav);
 			state.activeIndex = 2;
 			flushSync();
 			nav.focusItem();
@@ -516,24 +518,27 @@ describe("ListNavigation", () => {
 		});
 
 		it("moves no focus to an index the list doesn't hold", () => {
-			const { nav, state } = setup();
-			const view = connect(nav);
+			const { nav, state, focus: view } = setup();
+			connect(nav);
 			state.activeIndex = 7;
 			flushSync();
 			expect(view.focusItem).not.toHaveBeenCalled();
 		});
 
 		it("cancels the item focus it queued before queuing focus on another item", () => {
-			const { nav, state } = setup({ items: [{ label: "One" }, { label: "Two" }] });
 			const log: string[] = [];
-			connect(nav, {
-				focusItem(item, sync) {
-					const name = (item as unknown as { name: string }).name;
-					log.push(`${sync ? "focus" : "queue"} ${name}`);
-					return () => log.push(`cancel ${name}`);
+			const { nav, state } = setup({
+				items: [{ label: "One" }, { label: "Two" }],
+				focus: {
+					focusItem(item, sync) {
+						const name = (item as unknown as { name: string }).name;
+						log.push(`${sync ? "focus" : "queue"} ${name}`);
+						return () => log.push(`cancel ${name}`);
+					},
+					scrollItem: () => {},
 				},
-				scrollItem: () => {},
 			});
+			connect(nav);
 			state.activeIndex = 0;
 			flushSync();
 			state.activeIndex = 1;
@@ -544,10 +549,7 @@ describe("ListNavigation", () => {
 
 		it("drops the deferred focus when the list goes", () => {
 			const { nav, state, scheduler } = setup();
-			const destroy = root(() => {
-				nav.connect();
-				nav.connectFocus(recordingFocus());
-			});
+			const destroy = root(() => nav.connect());
 			flushSync();
 			state.activeIndex = 2;
 			flushSync();

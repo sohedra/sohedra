@@ -316,5 +316,7 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 				previousValue === committed.previousValue && direction === committed.direction;
 			return unchanged ? committed : { previousValue, direction };
 		});
+		// The panels keep their order when they move without remounting.
+		this.panels.connect();
 	}
 }

@@ -1,3 +1,4 @@
+// Watching a collection's elements for a move: the web platform's order observer.
 function commonAncestor(first: Element, last: Element): Element | null {
 	let ancestor = first.parentElement;
 	while (ancestor && !ancestor.contains(last)) {
@@ -20,8 +21,8 @@ function hasMovedNode(entries: MutationRecord[]): boolean {
 /**
  * Watches a collection's elements for a move without remounting (a keyed list reordering its
  * nodes): observes the common parents of adjacent elements and calls `moved` once a node was
- * removed and added back out of order, then stops. Returns the stop. A part passes it to its
- * collection's `connectOrder`.
+ * removed and added back out of order, then stops. Returns the stop. The web platform's order
+ * observer: a collection runs it while its store is connected.
  */
 export function observeOrder(nodes: readonly Element[], moved: () => void): () => void {
 	const observer = new MutationObserver((entries) => {

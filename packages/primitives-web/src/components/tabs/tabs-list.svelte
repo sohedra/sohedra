@@ -3,10 +3,9 @@
   Groups the individual tab buttons. Renders a `<div>` element.
 -->
 <script lang="ts">
-	import type { RovingFocus } from "@sohedra/primitives-core/foundation/composite";
 	import { TabsListStore } from "@sohedra/primitives-core/tabs";
 
-	import { CompositeRootContext, useRovingFocusRoot } from "../../foundation/composite/index.js";
+	import { InCompositeContext, useRovingFocusRoot } from "../../foundation/composite/index.js";
 	import {
 		attachmentProps,
 		DirectionContext,
@@ -31,8 +30,8 @@
 	);
 	list.connect();
 	TabsListContext.set(list);
-	// Boundary: the context holds one roving type; the tabs' metadata is their own.
-	CompositeRootContext.set(list.roving as unknown as RovingFocus<WebTypes>);
+	// The buttons inside the list are composite items; the tabs are the only roving items.
+	InCompositeContext.set(true);
 
 	// 3. Shared behaviours
 	const roving = useRovingFocusRoot(list.roving);

@@ -187,10 +187,10 @@ describe("SelectValueStore", () => {
 		it("counts an accepted press as a user change, and a change from the input as none", () => {
 			const { store } = setup();
 			expect(store.setValue("b", press())).toBe(true);
-			expect(store.userChanges).toBe(1);
+			expect(store.userChanges.count).toBe(1);
 			expect(store.inputValue("c", changeDetails(REASONS.none, "change"))).toBe(true);
 			expect(store.current).toBe("c");
-			expect(store.userChanges).toBe(1);
+			expect(store.userChanges.count).toBe(1);
 		});
 	});
 
@@ -282,7 +282,7 @@ describe("SelectValueStore", () => {
 				"b",
 				expect.objectContaining({ reason: REASONS.none, event: autofilled }),
 			);
-			expect(store.userChanges).toBe(0);
+			expect(store.userChanges.count).toBe(0);
 		});
 	});
 

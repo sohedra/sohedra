@@ -7,7 +7,8 @@
 // default written where the context is read, and no store cast to fit a context. In core, no
 // intent named like a handler (`on…`), and no effect cleanup that takes back what a child pushed
 // into its parent: the child registers a view and the cleanup is the release. No id slot written
-// by hand in core (a `ClaimedValue` holds it), and no core building block built outside core.
+// by hand in core (a `ClaimedValue` holds it), no core building block built outside core, and no
+// lifetime entry point in core but one `connect()` without arguments.
 //
 //   node scripts/primitives-concepts.ts
 
@@ -69,6 +70,10 @@ const PUSH_UNDONE = new RegExp(
 );
 // An id slot written by hand: `undefined` for the default and `null` for none.
 const ID_SLOT = /:\s*string\s*\|\s*null\s*\|\s*undefined\s*=\s*\$state\(/g;
+// A second lifetime entry point in core: a class member named `connect…`, or a `connect` taking an
+// argument. A store's late inputs are deps; the platform's order observer is on the `Platform`.
+const CONNECT_ENTRY =
+	/^\t(?:readonly[ \t]+)?(?:(connect[A-Z][\w$]*)[ \t]*(?:=[ \t]*)?\(|(connect)[ \t]*\((?!\s*\)))/gm;
 // A core building block a platform builds: the store it belongs to owns it.
 const BLOCK_BUILT =
 	/\bnew\s+(ClaimedValue|LabelableControlId|ControlLabels|FieldControlLink|CheckedControl|RegisteredViews)\b/g;
@@ -89,10 +94,8 @@ const EXEMPTIONS: Record<string, string> = {
 		"`capRaised` is a fact about this placement a pure rule decides on, not a mode.",
 	"packages/primitives-web/src/foundation/form/form-label-fallback.svelte.ts#listener-set":
 		"The set also counts the controls in one tree, so its shared observer stops with the last one.",
-	"packages/primitives-web/src/components/tabs/tabs-list.svelte#context-cast":
-		"todo: the composite's item view, with one item metadata type for composites (findings row F48, unit 6).",
-	"packages/primitives-web/src/components/toolbar/toolbar-root.svelte#context-cast":
-		"todo: the composite's item view, with one item metadata type for composites (findings row F48, unit 6).",
+	"packages/primitives-core/src/components/tooltip/tooltip-delay-group-store.ts#store-name":
+		"todo: holds no runes since its members register from their stores; the exported class's new name is the owner's (refactor unit 6 report).",
 	"packages/primitives-core/src/components/drawer/drawer-store.svelte.ts#push-undone":
 		"todo: Drawer.Provider's keyed registry (`setDrawerOpen`, `removeDrawer`) is what its copied tests drive; a view registration changes them (refactor unit 4 report).",
 	"packages/primitives-core/src/components/collapsible/collapsible-store.svelte.ts#id-slot":
@@ -239,6 +242,12 @@ export function checkPrimitivesConcepts(root: string): string[] {
 					findings.push({
 						key: `${file}#id-slot`,
 						message: `${file}:${lineOf(found.index)}: an id slot written by hand. Hold it in a \`ClaimedValue\` its part claims (contributing/concepts.md, "A child joining its parent").`,
+					});
+				}
+				for (const found of code.matchAll(CONNECT_ENTRY)) {
+					findings.push({
+						key: `${file}#connect-entry`,
+						message: `${file}:${lineOf(found.index)}: ${found[1] ?? "a `connect` with an argument"} is a second lifetime entry point. Give its input in the deps and start it from the one \`connect()\` (contributing/concepts.md, "Store lifetime").`,
 					});
 				}
 				for (const found of code.matchAll(PUSH_UNDONE)) {

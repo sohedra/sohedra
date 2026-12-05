@@ -159,7 +159,7 @@
 			() => inputRef,
 		),
 		attachValue,
-		attachUserChanges(() => numberField.userChanges),
+		attachUserChanges(numberField.userChanges),
 		attachToField,
 	);
 

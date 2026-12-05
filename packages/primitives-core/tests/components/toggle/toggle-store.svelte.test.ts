@@ -9,7 +9,10 @@ import {
 	ToggleStore,
 	type ToggleStoreProps,
 } from "../../../src/components/toggle/index.js";
-import { RovingFocus } from "../../../src/foundation/composite/index.js";
+import {
+	type CompositeItemMetadata,
+	RovingFocus,
+} from "../../../src/foundation/composite/index.js";
 import { bound, type PlatformTypes } from "../../../src/foundation/kernel/index.js";
 import { changeDetails as details } from "../../kit/kit-details.js";
 import { root } from "../../kit/kit-effects.svelte.js";
@@ -120,10 +123,13 @@ describe("ToggleStore", () => {
 	});
 
 	it("takes its place in its group's roving tab stop, and none outside a group", () => {
-		const roving = new RovingFocus(() => ({ rtl: false, disabled: false }), {
-			order: createFakePlatform().order,
-			modifierKeys: [],
-		});
+		const roving = new RovingFocus<PlatformTypes, CompositeItemMetadata>(
+			() => ({ rtl: false, disabled: false }),
+			{
+				order: createFakePlatform().order,
+				modifierKeys: [],
+			},
+		);
 		const props = {
 			defaultPressed: undefined,
 			onPressedChange: undefined,

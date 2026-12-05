@@ -9,7 +9,6 @@ import { NULL_LABELABLE } from "../../../src/foundation/form/index.js";
 import { type PlatformTypes, REASONS } from "../../../src/foundation/kernel/index.js";
 import { initialPosition, PositionerStore } from "../../../src/foundation/position/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
-import { root } from "../../kit/kit-effects.svelte.js";
 import { fieldStandIn } from "../../kit/kit-form.svelte.js";
 import { keyInput } from "../../kit/kit-list.js";
 import { createSelect, type SelectOptions, type SelectProps } from "../../kit/kit-select.svelte.js";
@@ -365,9 +364,6 @@ describe("SelectStore", () => {
 
 		it("opens on an arrow on the trigger and highlights the first item once positioned", () => {
 			const { store } = setup();
-			root(() =>
-				store.listNavigation.connectFocus({ focusItem: () => () => {}, scrollItem: () => {} }),
-			);
 			store.listNavigation.triggerKeyDown(
 				keyInput("ArrowDown"),
 				{ trigger: element("trigger"), focusInside: true },

@@ -10,7 +10,6 @@
 	import type { Attachment } from "svelte/attachments";
 	import type { FocusEventHandler, FormEventHandler, HTMLInputAttributes } from "svelte/elements";
 
-	import { observeOrder } from "../../foundation/collection/index.js";
 	import {
 		attachFieldInput,
 		attachUserChanges,
@@ -96,7 +95,6 @@
 		},
 	);
 	otpField.connect();
-	otpField.slots.connectOrder(observeOrder);
 	OTPFieldRootContext.set(otpField);
 
 	// 3. Shared behaviours
@@ -146,7 +144,7 @@
 	const hiddenAttachments = attachmentProps<HTMLInputElement>(
 		otpField.attachHiddenInput,
 		attachValue,
-		attachUserChanges(() => otpField.userChanges),
+		attachUserChanges(otpField.userChanges),
 		attachToField,
 	);
 

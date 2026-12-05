@@ -20,6 +20,7 @@ import {
 	REASONS,
 	type TextDirection,
 	Timeout,
+	UserChanges,
 	warn,
 	watch,
 } from "../../foundation/kernel/index.js";
@@ -119,6 +120,8 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	readonly platform: Platform<T>;
 
 	// 2. Owned objects
+	/** The user's accepted entries: the platform's hidden input announces each. */
+	readonly userChanges = new UserChanges();
 	/** The value: the `value` binding when controlled, else the store's own. */
 	readonly #value: Controllable<string>;
 	/** The slots, in document order. */
@@ -139,7 +142,6 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	#focused = $state(false);
 	#focusedIndex = $state(0);
-	#userChanges = $state(0);
 	// Nothing renders these: the completion to report once a change's value is applied, the hidden
 	// input a completion submits the form through, the slot that holds the focused state, the slot
 	// to focus once the value is the one a change made, and the root element.
@@ -267,11 +269,6 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		return this.#root;
 	}
 
-	/** How many of the user's entries were accepted: the platform's hidden input announces each. */
-	get userChanges(): number {
-		return this.#userChanges;
-	}
-
 	/** The slots' `aria-labelledby`: the root's label, unless the root has its own. */
 	get inputAriaLabelledBy(): string | undefined {
 		return this.#props().ariaLabelledBy == null ? this.labels.value : undefined;
@@ -348,7 +345,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 			return null;
 		}
 		if (written && byUser) {
-			this.#userChanges += 1;
+			this.userChanges.record();
 		}
 		if (completeDetails) {
 			this.#pendingComplete = { value: normalized, details: completeDetails };
@@ -548,6 +545,8 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		if (DEV) {
 			this.#warnAboutLength();
 		}
+		// The slots keep their order when they move without remounting.
+		this.slots.connect();
 	}
 
 	/** `length` must be a positive integer, and match the number of slots once they mount. */

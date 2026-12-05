@@ -9,7 +9,7 @@ import { page, userEvent } from "vitest/browser";
 
 import ListSelectReference from "./fixtures/list-select-reference.svelte";
 
-describe("useListNavigation", () => {
+describe("webListFocus", () => {
 	it("focuses the highlighted item over the popup's first button, and keeps it on a value change", async () => {
 		await render(ListSelectReference);
 

@@ -1,4 +1,4 @@
-// Kernel: what every store uses: contexts, ids, logging, events, reactivity, timers, the held press key and the Platform contract with the facts a platform passes in.
+// Kernel: what every store uses: contexts, ids, logging, events, reactivity, timers, the held press key, the user's accepted changes and the Platform contract with the facts a platform passes in.
 export { type Bound, bound } from "./kernel-bound.js";
 export {
 	type ChangeEventDetails,
@@ -43,6 +43,7 @@ export {
 	type LocaleService,
 	type NumberFormatOptions,
 	type NumberFormatter,
+	type OrderObserver,
 	type OrderService,
 	type Platform,
 	type PlatformEvent,
@@ -55,4 +56,5 @@ export { keepShallowEqual } from "./kernel-shallow-equal.js";
 export { Timeout } from "./kernel-timeout.js";
 export type { Orientation, SohedraEvent, TextDirection, WithSohedraEvent } from "./kernel-types.js";
 export { callUser } from "./kernel-user-callback.js";
+export { UserChanges, type UserChangesOptions } from "./kernel-user-changes.svelte.js";
 export { watch, type WatchOptions } from "./kernel-watch.svelte.js";

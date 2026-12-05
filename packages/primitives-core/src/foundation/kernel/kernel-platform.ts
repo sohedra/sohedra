@@ -54,7 +54,19 @@ export interface OrderService<T extends PlatformTypes> {
 	 * without synchronous tree queries answers from an order it recorded at registration.
 	 */
 	readonly compare: (a: T["element"], b: T["element"]) => number;
+	/**
+	 * Watches registered elements for a change of order without a registration (a keyed list
+	 * reordering its nodes) and calls `moved` once it sees one. Returns the stop. A platform that
+	 * can't observe its tree has none, and the order then follows the next registration.
+	 */
+	readonly observe?: OrderObserver<T> | undefined;
 }
+
+/** How a platform watches elements for a move: see {@link OrderService.observe}. */
+export type OrderObserver<T extends PlatformTypes = PlatformTypes> = (
+	elements: readonly T["element"][],
+	moved: () => void,
+) => () => void;
 
 /** How a focus move is made. */
 export interface FocusOptions {

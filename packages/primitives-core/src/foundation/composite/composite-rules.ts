@@ -48,10 +48,10 @@ export interface CaretPosition {
 	readonly length: number;
 	/**
 	 * The field's own text direction, which can differ from the group's (a left-to-right email
-	 * field in a right-to-left group); read only when an arrow along a row could move the caret.
-	 * `null` when the field resolves its direction per paragraph, or unset: the group's then counts.
+	 * field in a right-to-left group). `null` when the field resolves its direction per paragraph,
+	 * or unset: the group's then counts.
 	 */
-	readonly direction?: (() => TextDirection | null) | undefined;
+	readonly direction?: TextDirection | null | undefined;
 }
 
 /** What the platform knows about a key on a roving tab stop, passed with it. */
@@ -114,7 +114,7 @@ function textInputKeepsKey(
 	let caretForwardKey = forwardKey;
 	let caretBackwardKey = backwardKey;
 	if (horizontal && length > 0 && (input.key === ARROW_LEFT || input.key === ARROW_RIGHT)) {
-		const direction = field.direction?.() ?? null;
+		const direction = field.direction ?? null;
 		if (direction !== null) {
 			caretForwardKey = direction === "rtl" ? ARROW_LEFT : ARROW_RIGHT;
 			caretBackwardKey = direction === "rtl" ? ARROW_RIGHT : ARROW_LEFT;

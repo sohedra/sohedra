@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
 	import { CollectionItem } from "@sohedra/primitives-core/foundation/collection";
+	import type { CompositeItemMetadata } from "@sohedra/primitives-core/foundation/composite";
 	import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 	import type { FocusEventHandler, MouseEventHandler } from "svelte/elements";
 
@@ -33,7 +34,7 @@
 	// 2. Store and context
 	const store = NavigationMenuRootContext.get("NavigationMenu.Link");
 	const roving = CompositeRootContext.get("NavigationMenu.Link");
-	const entry = new CollectionItem<WebTypes, unknown>(() => ({ metadata: undefined }), {
+	const entry = new CollectionItem<WebTypes, CompositeItemMetadata>(() => ({ metadata: null }), {
 		collection: roving.collection,
 	});
 	const state: NavigationMenuLinkState = $derived({ active });

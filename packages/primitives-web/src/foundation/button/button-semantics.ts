@@ -3,7 +3,7 @@ import { DEV } from "esm-env";
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 
-import { CompositeRootContext } from "../composite/index.js";
+import { CompositeRootContext, InCompositeContext } from "../composite/index.js";
 import {
 	attachmentProps,
 	dispatchSyntheticClick,
@@ -90,7 +90,7 @@ export function focusableWhenDisabledProps(options: ButtonOptions): Props {
 export function useButton(buttonOptions: () => ButtonOptions): Button {
 	const heldKey = new HeldKey();
 	// A button inside a composite widget (a toolbar) is one of its items unless it says otherwise.
-	const inComposite = CompositeRootContext.getOr(null) !== null;
+	const inComposite = InCompositeContext.current() || CompositeRootContext.getOr(null) !== null;
 	const options = (): ButtonOptions => {
 		const given = buttonOptions();
 		return given.composite !== undefined || !inComposite ? given : { ...given, composite: true };

@@ -8,7 +8,7 @@ import {
 	CollectionStore,
 	type CollectionRegistration,
 } from "../../../src/foundation/collection/index.js";
-import type { PlatformTypes } from "../../../src/foundation/kernel/index.js";
+import type { OrderObserver, PlatformTypes } from "../../../src/foundation/kernel/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 import { itemFacts } from "../../kit/kit-list.js";
@@ -24,9 +24,9 @@ function registration<Metadata>(metadata: Metadata): CollectionRegistration<Meta
 }
 
 /** A collection whose elements are in document order by their `order`. */
-function setup() {
+function setup(observe?: OrderObserver) {
 	const platform = createFakePlatform({
-		order: { compare: (a, b) => (a as Ordered).order - (b as Ordered).order },
+		order: { compare: (a, b) => (a as Ordered).order - (b as Ordered).order, observe },
 	});
 	return new CollectionStore<PlatformTypes, string | null>({ order: platform.order });
 }
@@ -157,12 +157,12 @@ describe("CollectionStore", () => {
 		expect([store.createOwner(), store.createOwner()]).toEqual([0, 1]);
 	});
 
-	describe("connectOrder", () => {
+	describe("connect", () => {
 		function connected() {
-			const store = setup();
 			const stop = vi.fn();
 			const observe = vi.fn((_elements: readonly object[], _moved: () => void) => stop);
-			root(() => store.connectOrder(observe));
+			const store = setup(observe);
+			root(() => store.connect());
 			flushSync();
 			return { store, observe, stop };
 		}

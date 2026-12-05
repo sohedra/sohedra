@@ -29,7 +29,7 @@ export function readCaret(target: EventTarget | null): CaretPosition | null {
 		selectionStart: target.selectionStart,
 		selectionEnd: target.selectionEnd,
 		length: target.value.length,
-		direction: () => readTextDirection(target),
+		direction: readTextDirection(target),
 	};
 }
 

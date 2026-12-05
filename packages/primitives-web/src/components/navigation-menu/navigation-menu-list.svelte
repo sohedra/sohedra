@@ -3,7 +3,10 @@
   Contains a list of navigation menu items. Renders a `<ul>` element.
 -->
 <script lang="ts">
-	import { RovingFocus } from "@sohedra/primitives-core/foundation/composite";
+	import {
+		type CompositeItemMetadata,
+		RovingFocus,
+	} from "@sohedra/primitives-core/foundation/composite";
 	import { isOrientationKey } from "@sohedra/primitives-core/navigation-menu";
 	import type { KeyboardEventHandler } from "svelte/elements";
 
@@ -43,7 +46,7 @@
 	// A top-level list is a roving tab stop; a nested one leaves the arrows to its Content's.
 	const roving = store.popup.nested
 		? null
-		: new RovingFocus<WebTypes>(
+		: new RovingFocus<WebTypes, CompositeItemMetadata>(
 				() => ({
 					rtl: direction.direction === "rtl",
 					disabled: false,

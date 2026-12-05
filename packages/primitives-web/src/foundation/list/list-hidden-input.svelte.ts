@@ -3,7 +3,7 @@ import type {
 	FieldRootView,
 	LabelableView,
 } from "@sohedra/primitives-core/foundation/form";
-import type { Bound } from "@sohedra/primitives-core/foundation/kernel";
+import type { Bound, UserChanges } from "@sohedra/primitives-core/foundation/kernel";
 import { BROWSER } from "esm-env";
 import { flushSync } from "svelte";
 import type { Attachment } from "svelte/attachments";
@@ -33,8 +33,8 @@ export interface ListHiddenInputSelection {
 	readonly serializedDefaultValue: string;
 	/** The values a multiple list submits, one input each. */
 	readonly serializedValues: readonly string[];
-	/** Counts the user's accepted changes: each one fires `input` and `change` on the input. */
-	readonly userChanges: number;
+	/** The user's accepted changes: each one fires `input` and `change` on the input. */
+	readonly userChanges: UserChanges;
 	/** A form reset: back to the default without the change callback. */
 	reset(): void;
 }
@@ -143,7 +143,7 @@ export function useListHiddenInput(
 			() => options().inputRef.value,
 		),
 		attachValue,
-		attachUserChanges(() => selection.userChanges),
+		attachUserChanges(selection.userChanges),
 		attachFieldInput(store.field, selection.link),
 	);
 

@@ -23,6 +23,8 @@ export interface TabsTabStoreProps {
 export interface TabsTabStoreDeps<T extends PlatformTypes> {
 	/** The list the tab is in. */
 	readonly list: TabsListStore<T>;
+	/** Whether focus is inside the list now, read when the tab becomes active from outside it. */
+	readonly highlightSource: () => TabsHighlightSource;
 }
 
 /**
@@ -34,6 +36,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => TabsTabStoreProps;
 	readonly #list: TabsListStore<T>;
+	readonly #highlightSource: () => TabsHighlightSource;
 	/**
 	 * Whether the tab was the first enabled one to render: it holds the tab stop before it registers
 	 * (on the server, and until hydration) while no tab is selected.
@@ -89,6 +92,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => TabsTabStoreProps, deps: TabsTabStoreDeps<T>) {
 		this.#props = props;
 		this.#list = deps.list;
+		this.#highlightSource = deps.highlightSource;
 		this.entry = new CollectionItem<T, TabsTabMetadata>(() => ({ metadata: this.metadata }), {
 			collection: deps.list.roving.collection,
 		});
@@ -173,10 +177,10 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 
 	// 5. Lifetime
 	/**
-	 * The tab stop follows the active tab when the value changes from outside the list; `source`
-	 * says whether focus is inside the list then. Called once by Tabs.Tab.
+	 * The tab stop follows the active tab when the value changes from outside the list. Called once
+	 * by Tabs.Tab.
 	 */
-	connect(source: () => TabsHighlightSource): void {
+	connect(): void {
 		// The list's tab stop moves to this tab when it becomes active from outside the list.
 		watch(
 			[
@@ -185,7 +189,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 				() => this.#list.roving.highlightedIndex,
 				() => this.disabled,
 			],
-			([, index]) => this.syncHighlight(index, source()),
+			([, index]) => this.syncHighlight(index, this.#highlightSource()),
 		);
 	}
 }

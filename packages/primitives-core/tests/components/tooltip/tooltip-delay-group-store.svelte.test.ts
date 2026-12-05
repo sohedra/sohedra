@@ -43,7 +43,10 @@ function member(groupStore: TooltipDelayGroupStore, id: string) {
 			closeForSibling: close,
 		}),
 	};
-	const disconnect = root(() => groupStore.connectMember(value));
+	const disconnect = root(() => {
+		const release = groupStore.register(value);
+		$effect(() => release);
+	});
 	flushSync();
 	return { ...value, disconnect };
 }

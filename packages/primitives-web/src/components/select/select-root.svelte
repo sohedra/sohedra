@@ -11,7 +11,7 @@
 
 	import { FieldRootContext, LabelableContext } from "../../foundation/form/index.js";
 	import { fallbackEvent, type WebTypes } from "../../foundation/kernel/index.js";
-	import { useListHiddenInput, useListNavigation } from "../../foundation/list/index.js";
+	import { useListHiddenInput, webListFocus } from "../../foundation/list/index.js";
 	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
 	import { SelectRootContext } from "./select-context.js";
 	import type { SelectRootProps } from "./select-types.js";
@@ -84,6 +84,7 @@
 			field: FieldRootContext.current(),
 			labelable: LabelableContext.current(),
 			defaultId: sohedraId(uid),
+			listFocus: webListFocus,
 			...usePopupRootDeps(sohedraId(uid, "popup")),
 		},
 	);
@@ -92,7 +93,6 @@
 
 	// 3. Shared behaviours
 	usePopupRoot(select.popup);
-	useListNavigation(select);
 	const input = bound(
 		() => inputRef,
 		(element) => (inputRef = element),

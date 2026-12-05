@@ -26,6 +26,9 @@ checks them. The details of each row follow the table.
 | A part's state                | What a part's styling hooks and children read                           | its store's `state`, `<part>State`, `<part>State(other)` or a core rule                                                          | `primitives-core/src/components/select/select-store.svelte.ts`                    | `scripts/primitives-concepts.ts`: part state                                           |
 | Listeners                     | Hear an event outside the part's element                                | `on` from `svelte/events`; native only with a comment saying why                                                                 | `primitives-web/src/components/navigation-menu/navigation-menu-positioner.svelte` | `scripts/primitives-concepts.ts`: native listeners, `flushSync`                        |
 | A child joining its parent    | Let a parent read the children rendered in it                           | From the child's `connect()`: an id through a `ClaimSlot`, an ordered member through `CollectionItem`, the rest `register(view)` | `primitives-core/src/components/drawer/drawer-stack-store.svelte.ts`              | `scripts/primitives-concepts.ts`: pushes undone, handler names, id slots, blocks built |
+| Store lifetime                | Start a store's effects once its part initialises                       | One `connect()` without arguments; late inputs are deps, the order observer is the `Platform`'s                                  | `primitives-core/src/components/drawer/drawer-stack-store.svelte.ts`              | `scripts/primitives-concepts.ts`: lifetime entry points                                |
+| Keyboard navigation           | Move a highlight through a list of items                                | `RovingFocus` for a composite's tab stop, `ListNavigation` for a list in a popup; both own or read a `CollectionStore`           | `primitives-core/src/foundation/list/list-navigation.svelte.ts`                   | Review only                                                                            |
+| User changes                  | Announce a control's accepted user changes on its native inputs         | A `UserChanges` the store owns; the web's `attachUserChanges` reads it                                                           | `primitives-core/src/components/slider/slider-store.svelte.ts`                    | Review only                                                                            |
 
 ## Popup kinds
 
@@ -190,3 +193,32 @@ checks them. The details of each row follow the table.
 - The check fails, in core, on a member named `on…`, on an effect cleanup that calls another object
   with a fixed value or `this`, and on an id slot written by hand (`string | null | undefined`
   state); outside core, on a building block built in a part.
+
+## Store lifetime
+
+- A store's constructor is pure; its part calls `connect()` once, which starts its effects and the
+  `connect()` of what it owns (a `CollectionStore`, a `ListNavigation`, a `RovingFocus`).
+- An input that arrives from the platform (how focus moves, whether focus is inside a list, a
+  dialog's view) is a dep given at construction. The order observer is `Platform.order.observe`, an
+  optional member: a platform without it keeps registration order.
+- A child that joins a parent registers from its own store's `connect()` and keeps the release
+  (`TooltipTriggerStore` joining its delay group).
+- The check fails, in core, on a class member named `connect…` and on a `connect` that takes an
+  argument.
+
+## Keyboard navigation
+
+- A composite widget (Toolbar, Tabs.List, ToggleGroup, RadioGroup, NavigationMenu's lists) owns a
+  `RovingFocus`; its items register `CompositeItemMetadata` (or none) through
+  `CompositeRootContext`. Tabs.List sets `InCompositeContext` instead, so buttons inside it know
+  they are composite items.
+- A list in a popup (Select) owns one `ListNavigation`: its intents and its lifetime are one class,
+  given the platform's `ListFocus` in its deps.
+- A roving tab stop tells the platform which item to reveal through its `events` emitter.
+
+## User changes
+
+- A value control's store owns a `UserChanges` and records each accepted user change (with the
+  inputs it moved, where it has several); a control whose changes commit (Slider) also commits.
+- On the web, `attachUserChanges(store.userChanges, index)` fires `input` and `change` on the native
+  input; nothing else counts user changes.

@@ -309,14 +309,7 @@
 	const inputAttachments = attachmentProps<HTMLInputElement>(
 		attachInputRef,
 		attachValue,
-		attachUserChanges(
-			() => slider.userChanges,
-			() => slider.isMovedByUserChange(index),
-			{
-				count: () => slider.userCommits,
-				moved: () => slider.isCommittedByUserChange(index),
-			},
-		),
+		attachUserChanges(slider.userChanges, () => index),
 		attachFocus,
 		attachToField,
 	);

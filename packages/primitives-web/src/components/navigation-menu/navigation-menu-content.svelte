@@ -4,7 +4,10 @@
   item is active. Renders a `<div>` element.
 -->
 <script lang="ts">
-	import { RovingFocus } from "@sohedra/primitives-core/foundation/composite";
+	import {
+		type CompositeItemMetadata,
+		RovingFocus,
+	} from "@sohedra/primitives-core/foundation/composite";
 	import { NavigationMenuContentStore } from "@sohedra/primitives-core/navigation-menu";
 	import { untrack } from "svelte";
 	import type { Attachment } from "svelte/attachments";
@@ -46,7 +49,7 @@
 	);
 	content.connect();
 	// The content's links and triggers are a roving tab stop of their own.
-	const roving = new RovingFocus<WebTypes>(
+	const roving = new RovingFocus<WebTypes, CompositeItemMetadata>(
 		() => ({ rtl: direction.direction === "rtl", disabled: false }),
 		{ order: webPlatform.order, modifierKeys: [] },
 	);

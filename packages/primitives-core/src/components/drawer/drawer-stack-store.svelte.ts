@@ -20,6 +20,14 @@ export interface DrawerNestedView {
 	swiping(): boolean;
 }
 
+/** What a drawer's stack is given once. */
+export interface DrawerStackStoreDeps {
+	/** The stack of the drawer this one is nested in, or `null`. */
+	readonly parent: DrawerStackStore | null;
+	/** This drawer's dialog, whose open state and transition it reports to the parent. */
+	readonly dialog: DrawerDialogView;
+}
+
 /**
  * A drawer's place in a stack of nested drawers: its popup's measured height, the frontmost open
  * drawer's height, whether a nested drawer is present or being swiped, and a nested swipe's
@@ -29,6 +37,7 @@ export interface DrawerNestedView {
 export class DrawerStackStore {
 	// 1. Inputs
 	readonly #parent: DrawerStackStore | null;
+	readonly #dialog: DrawerDialogView;
 
 	// 2. Owned objects
 	/** A nested drawer's swipe progress, written every frame of its swipe. */
@@ -65,8 +74,9 @@ export class DrawerStackStore {
 		this.#nested.all.some((view) => view.swiping()),
 	);
 
-	constructor(parent: DrawerStackStore | null) {
-		this.#parent = parent;
+	constructor(deps: DrawerStackStoreDeps) {
+		this.#parent = deps.parent;
+		this.#dialog = deps.dialog;
 	}
 
 	/** Whether this drawer is nested in another drawer. */
@@ -135,8 +145,9 @@ export class DrawerStackStore {
 	 * while open and whether it is swiped. Leaves no swipe progress there once it closes or goes.
 	 * Call once during the Root's init.
 	 */
-	connect(dialog: DrawerDialogView): void {
+	connect(): void {
 		const parent = this.#parent;
+		const dialog = this.#dialog;
 		if (!parent) {
 			return;
 		}

@@ -6,7 +6,6 @@
 	import { AccordionStore } from "@sohedra/primitives-core/accordion";
 	import { bound } from "@sohedra/primitives-core/foundation/kernel";
 
-	import { observeOrder } from "../../foundation/collection/index.js";
 	import { Part, webPlatform, type WebTypes } from "../../foundation/kernel/index.js";
 	import { accordionRootStateMapping } from "./accordion-attributes.js";
 	import { AccordionRootContext } from "./accordion-context.js";
@@ -50,10 +49,6 @@
 	);
 	accordion.connect();
 	AccordionRootContext.set(accordion);
-
-	// 3. Shared behaviours
-	// The items' order follows the document when they move without remounting.
-	accordion.collection.connectOrder(observeOrder);
 </script>
 
 <Part tag="div" bind:ref state={accordion.state} attrs={accordionRootStateMapping} user={rest} />

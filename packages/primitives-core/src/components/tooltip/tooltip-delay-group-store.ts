@@ -150,9 +150,11 @@ export class TooltipDelayGroupStore {
 		}
 	}
 
-	// 5. Lifetime
-	/** Takes part in the group while connected. Called once by the Trigger part. */
-	connectMember(member: TooltipDelayGroupMember): void {
+	/**
+	 * Takes part in the group until the returned release, which an unmounting member calls. Called
+	 * once by a trigger's store, from its `connect()`.
+	 */
+	register(member: TooltipDelayGroupMember): () => void {
 		// The member's open state as the watch last saw it. The unmount teardown reads this, never
 		// `member.open`: a teardown read of state derived from an unbound `$bindable` `open`, in the
 		// flush that wrote it, leaves that state stale (sveltejs/svelte#19099).
@@ -174,7 +176,7 @@ export class TooltipDelayGroupStore {
 		);
 
 		// An unmounting member releases the group, and resets it if it was open.
-		$effect(() => () => {
+		return () => {
 			afterClose?.(lastOpen);
 			afterClose = undefined;
 			if (this.#currentId !== member.id) {
@@ -186,7 +188,7 @@ export class TooltipDelayGroupStore {
 			}
 			this.#currentId = null;
 			this.#timeout.clear();
-		});
+		};
 	}
 }
 

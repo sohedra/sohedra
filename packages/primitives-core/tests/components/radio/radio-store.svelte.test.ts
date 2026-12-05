@@ -81,7 +81,7 @@ function setup(
 			},
 		);
 		group.connect();
-		group.roving.connectItems({});
+		group.roving.connect();
 		radios = radioProps.map((props) => {
 			const radio = new RadioStore<FakeTypes, string>(() => props, {
 				field,

@@ -16,7 +16,6 @@
 	import { bound } from "@sohedra/primitives-core/foundation/kernel";
 	import { TabsStore } from "@sohedra/primitives-core/tabs";
 
-	import { observeOrder } from "../../foundation/collection/index.js";
 	import {
 		fallbackEvent,
 		Part,
@@ -49,9 +48,6 @@
 	});
 	tabs.connect();
 	TabsRootContext.set(tabs);
-
-	// 3. Shared behaviours
-	tabs.panels.connectOrder(observeOrder);
 </script>
 
 <Part tag="div" bind:ref state={tabs.state} attrs={tabsStateMapping} user={rest} />

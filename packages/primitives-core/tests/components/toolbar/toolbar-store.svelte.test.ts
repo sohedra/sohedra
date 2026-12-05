@@ -29,7 +29,7 @@ function setupToolbar(initial: Partial<MutableProps> = {}) {
 		order: { compare: (a, b) => (a as Element).order - (b as Element).order },
 	});
 	const store = new ToolbarStore<FakeTypes>(() => props, { order: platform.order });
-	root(() => store.roving.connectItems({}));
+	root(() => store.roving.connect());
 	flushSync();
 	const facts = () => ({ hidden: false, disabled: false, nativelyDisabled: false, label: "" });
 	return {

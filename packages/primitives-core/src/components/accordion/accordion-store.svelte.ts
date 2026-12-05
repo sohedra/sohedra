@@ -176,5 +176,7 @@ export class AccordionStore<
 				}
 			});
 		}
+		// The items keep their order when they move without remounting.
+		this.collection.connect();
 	}
 }

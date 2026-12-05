@@ -5,9 +5,14 @@ import {
 	isIndexDisabled,
 	isIndexOutOfBounds,
 	type NavigableList,
-	type OrderObserver,
 } from "../collection/index.js";
-import { type KeyInput, type OrderService, type PlatformTypes, watch } from "../kernel/index.js";
+import {
+	Emitter,
+	type KeyInput,
+	type OrderService,
+	type PlatformTypes,
+	watch,
+} from "../kernel/index.js";
 import {
 	getRovingStep,
 	type ModifierKey,
@@ -42,13 +47,22 @@ export interface RovingFocusDeps<T extends PlatformTypes = PlatformTypes> {
 	readonly modifierKeys: readonly ModifierKey[];
 }
 
-/** What the platform gives the items' lifetime: how it watches their order, how it shows one. */
-export interface RovingItemsView<T extends PlatformTypes> {
-	/** Watches the items' order; none on a platform that can't observe its tree. */
-	readonly observe?: OrderObserver<T> | undefined;
-	/** Brings the item at `index` into view: the active item, once the first items seed from it. */
-	readonly reveal?: ((index: number) => void) | undefined;
+/**
+ * What an item of a composite widget registers (a toolbar's items, a group's toggles, a navigation
+ * menu's links, which register none): a disabled item stays reachable only if focusable.
+ */
+export interface CompositeItemMetadata {
+	/** Whether the item is disabled. */
+	readonly disabled: boolean;
+	/** Whether the item stays focusable while disabled. */
+	readonly focusableWhenDisabled: boolean;
 }
+
+/** What a roving tab stop tells the platform. */
+export type RovingFocusEvents = {
+	/** Bring the item at this index into view: the active item, once the first items seed from it. */
+	readonly reveal: number;
+};
 
 /**
  * A roving tab stop (RadioGroup's radios, Toolbar's items, ToggleGroup's toggles): its items register with `collection`; the highlighted
@@ -67,6 +81,8 @@ export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unk
 
 	/** The items, indexed by document order. */
 	readonly collection: CollectionStore<T, Metadata>;
+	/** What the platform shows: the item to bring into view. */
+	readonly events = new Emitter<RovingFocusEvents>();
 
 	/** Pure: reads no context. Builds its own collection on the platform's document order. */
 	constructor(props: () => RovingFocusProps, deps: RovingFocusDeps<T>) {
@@ -193,20 +209,18 @@ export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unk
 	}
 
 	/**
-	 * The items' order, then the highlight following the items: the first items seed it, and
-	 * `view.reveal` brings the active item into view. Called once by the platform's root wiring.
+	 * The items' order, then the highlight following the items: the first items seed it, and an
+	 * active item among them is revealed (`events`). Called once by the platform's root wiring.
 	 */
-	connectItems(view: RovingItemsView<T>): void {
-		if (view.observe) {
-			this.collection.connectOrder(view.observe);
-		}
+	connect(): void {
+		this.collection.connect();
 		// The highlight follows the items: seeded by the first, kept on its element after.
 		watch(
 			() => this.collection.entries,
 			() => {
 				const revealIndex = this.syncItems();
 				if (revealIndex !== -1) {
-					view.reveal?.(revealIndex);
+					this.events.emit("reveal", revealIndex);
 				}
 			},
 		);

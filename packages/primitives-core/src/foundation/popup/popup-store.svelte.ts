@@ -237,6 +237,14 @@ export class PopupStore<
 			{
 				triggers: this.triggers,
 				reportTriggerChange: (step) => this.#record.triggerChanged(step),
+				// A kind whose row says so closes when its active trigger unmounts.
+				lost:
+					kind.behavior.lostTrigger === "close"
+						? {
+								scheduler: platform.scheduler,
+								close: () => this.#hooks.lostTrigger?.() ?? this.closeWithoutEvent(REASONS.none),
+							}
+						: undefined,
 			},
 		);
 		this.hover = kind.behavior.hover
@@ -645,10 +653,8 @@ export class PopupStore<
 			}
 		});
 
-		// The active trigger follows registrations; a kind whose row says so closes when it unmounts.
-		const close = () => this.#hooks.lostTrigger?.() ?? this.closeWithoutEvent(REASONS.none);
-		const closes = this.behavior.lostTrigger === "close";
-		this.activeTrigger.connect(closes ? { scheduler: this.platform.scheduler, close } : undefined);
+		// The active trigger follows registrations.
+		this.activeTrigger.connect();
 
 		// The dismissal's bookkeeping around the platform's listeners.
 		this.dismiss.connect();

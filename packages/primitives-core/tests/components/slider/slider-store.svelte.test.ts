@@ -121,20 +121,20 @@ describe("SliderStore", () => {
 		const onValueChange = vi.fn();
 		const { props, store } = setup({ defaultValue: [20, 40], onValueChange });
 		store.inputChange(30, 0, "keyboard", event);
-		expect(store.userChanges).toBe(1);
-		expect([0, 1].map((index) => store.isMovedByUserChange(index))).toEqual([true, false]);
+		expect(store.userChanges.count).toBe(1);
+		expect([0, 1].map((index) => store.userChanges.isMoved(index))).toEqual([true, false]);
 
 		const drag = { reason: "drag", event, cancel() {}, isCanceled: false } as never;
 		store.setValue([50, 50], drag);
-		expect(store.userChanges).toBe(2);
-		expect([0, 1].map((index) => store.isMovedByUserChange(index))).toEqual([true, true]);
+		expect(store.userChanges.count).toBe(2);
+		expect([0, 1].map((index) => store.userChanges.isMoved(index))).toEqual([true, true]);
 
 		// The input announced its own change; a value the app sets and a canceled change count none.
 		store.inputChange(45, 0, "input-change", event);
 		props.value = [10, 90];
 		onValueChange.mockImplementation((_value, details) => details.cancel());
 		store.inputChange(20, 0, "keyboard", event);
-		expect(store.userChanges).toBe(2);
+		expect(store.userChanges.count).toBe(2);
 	});
 
 	it("counts a commit of the user's changes, with the thumbs they moved since the last one", () => {
@@ -142,20 +142,20 @@ describe("SliderStore", () => {
 		const drag = { reason: "drag", event, cancel() {}, isCanceled: false } as never;
 		store.setValue([30, 40], drag);
 		store.setValue([50, 50], drag);
-		expect(store.userCommits).toBe(0);
+		expect(store.userChanges.commits).toBe(0);
 
 		store.commit([50, 50], "drag", event);
-		expect(store.userCommits).toBe(1);
-		expect([0, 1].map((index) => store.isCommittedByUserChange(index))).toEqual([true, true]);
+		expect(store.userChanges.commits).toBe(1);
+		expect([0, 1].map((index) => store.userChanges.isCommitted(index))).toEqual([true, true]);
 
 		// A commit with no accepted user change since the last one counts nothing.
 		store.commit([50, 50], "drag", event);
 		store.inputChange(45, 0, "input-change", event);
-		expect(store.userCommits).toBe(1);
+		expect(store.userChanges.commits).toBe(1);
 
 		store.inputChange(40, 0, "keyboard", event);
-		expect(store.userCommits).toBe(2);
-		expect([0, 1].map((index) => store.isCommittedByUserChange(index))).toEqual([true, false]);
+		expect(store.userChanges.commits).toBe(2);
+		expect([0, 1].map((index) => store.userChanges.isCommitted(index))).toEqual([true, false]);
 	});
 
 	it("ignores a change that breaks the minimum distance", () => {

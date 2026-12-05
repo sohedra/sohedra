@@ -4,7 +4,6 @@
   `<div>` element.
 -->
 <script lang="ts">
-	import type { RovingFocus } from "@sohedra/primitives-core/foundation/composite";
 	import { ToolbarStore } from "@sohedra/primitives-core/toolbar";
 
 	import { CompositeRootContext, useRovingFocusRoot } from "../../foundation/composite/index.js";
@@ -33,8 +32,7 @@
 		{ order: webPlatform.order },
 	);
 	ToolbarRootContext.set(toolbar);
-	// Boundary: the context holds one roving type; the toolbar's items metadata is its own.
-	CompositeRootContext.set(toolbar.roving as unknown as RovingFocus<WebTypes>);
+	CompositeRootContext.set(toolbar.roving);
 
 	// 3. Shared behaviours
 	const roving = useRovingFocusRoot(toolbar.roving);

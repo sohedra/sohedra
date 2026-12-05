@@ -1,7 +1,11 @@
-// A popup list's navigation on the web: the Root gives core how focus moves, and the trigger, the
-// popup and each item translate their events for it.
+// A popup list's navigation on the web: how focus moves, which the Root gives its store, and the
+// trigger, the popup and each item translating their events for it.
 import type { CollectionStore } from "@sohedra/primitives-core/foundation/collection";
-import type { ListKeyResult, ListNavigation } from "@sohedra/primitives-core/foundation/list";
+import type {
+	ListFocus,
+	ListKeyResult,
+	ListNavigation,
+} from "@sohedra/primitives-core/foundation/list";
 import type { MouseEventHandler, PointerEventHandler } from "svelte/elements";
 
 import { getPopupFocusElement } from "../focus/index.js";
@@ -52,18 +56,13 @@ function applyKeyResult(store: ListView, result: ListKeyResult, event: KeyboardE
 	}
 }
 
-/**
- * A popup list's navigation in the Root: gives core how focus moves (the page's pending focus,
- * scrolling an item into view). Call once while the Root initialises, after its store connected.
- */
-export function useListNavigation(store: ListView): void {
-	store.listNavigation.connectFocus({
-		focusItem: (element, sync) =>
-			enqueueFocus(element as HTMLElement, { sync, preventScroll: true }),
-		scrollItem: (element) =>
-			(element as HTMLElement).scrollIntoView?.({ block: "nearest", inline: "nearest" }),
-	});
-}
+/** How a popup list's navigation moves focus on the web: the page's pending focus, and scrolling. */
+export const webListFocus: ListFocus<WebTypes> = Object.freeze({
+	focusItem: (element: Element, sync: boolean) =>
+		enqueueFocus(element as HTMLElement, { sync, preventScroll: true }),
+	scrollItem: (element: Element) =>
+		(element as HTMLElement).scrollIntoView?.({ block: "nearest", inline: "nearest" }),
+});
 
 /**
  * A popup list's trigger: its keys open the list or move its highlight, focusing it clears the

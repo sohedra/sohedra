@@ -1,4 +1,4 @@
-// List: a list in a popup on the web: the navigation of its Root, trigger, popup and items, an item's registration, its hidden inputs, and the style that hides its scrollbar.
+// List: a list in a popup on the web: how its navigation moves focus, the navigation of its trigger, popup and items, an item's registration, its hidden inputs, and the style that hides its scrollbar.
 export {
 	type ListHiddenInput,
 	type ListHiddenInputOptions,
@@ -9,9 +9,9 @@ export {
 export { type ListItemOptions, useListItem } from "./list-item.js";
 export {
 	type ListView,
-	useListNavigation,
 	useListNavigationPopup,
 	useListNavigationTrigger,
+	webListFocus,
 } from "./list-navigation.js";
 export {
 	attachDisableScrollbarStyle,

@@ -6,7 +6,7 @@ export {
 	TooltipDelayGroupStore,
 	type TooltipDelayGroupStoreDeps,
 	type TooltipDelayGroupStoreProps,
-} from "./tooltip-delay-group-store.svelte.js";
+} from "./tooltip-delay-group-store.js";
 export { createTooltipHandle, TooltipHandle } from "./tooltip-handle.js";
 export {
 	groupCloseDelay,

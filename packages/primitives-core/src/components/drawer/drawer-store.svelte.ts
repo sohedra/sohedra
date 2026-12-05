@@ -209,7 +209,10 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 		this.#props = props;
 		this.dialog = deps.dialog;
 		this.#provider = deps.provider;
-		this.stack = new DrawerStackStore(deps.parent?.stack ?? null);
+		this.stack = new DrawerStackStore({
+			parent: deps.parent?.stack ?? null,
+			dialog: deps.dialog.popup,
+		});
 		this.#snapPointControlled = deps.snapPoint.value !== undefined;
 		this.#snapPoint = new Controllable({
 			source: deps.snapPoint,
@@ -329,7 +332,7 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	connect(): void {
 		this.#snapPoint.connect();
-		this.stack.connect(this.dialog.popup);
+		this.stack.connect();
 		const provider = this.#provider;
 		if (!provider) {
 			return;

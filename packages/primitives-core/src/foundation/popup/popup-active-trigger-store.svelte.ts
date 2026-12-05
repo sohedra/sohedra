@@ -32,6 +32,8 @@ export interface ActiveTriggerStoreDeps<T extends PlatformTypes = PlatformTypes>
 	readonly triggers: PopupTriggerMap<T>;
 	/** Tells the popup each step of a move to another trigger, which sets its instant type. */
 	readonly reportTriggerChange: (step: TriggerChangeStep) => void;
+	/** How the popup closes when its active trigger unmounts while open; none keeps it open. */
+	readonly lost?: LostTriggerClose | undefined;
 }
 
 /**
@@ -44,6 +46,7 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #props: () => ActiveTriggerStoreProps;
 	readonly #triggers: PopupTriggerMap<T>;
 	readonly #reportTriggerChange: (step: TriggerChangeStep) => void;
+	readonly #lost: LostTriggerClose | undefined;
 
 	// 2. Owned objects
 	#id: string | null = $state(null);
@@ -66,6 +69,7 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		this.#props = props;
 		this.#triggers = deps.triggers;
 		this.#reportTriggerChange = deps.reportTriggerChange;
+		this.#lost = deps.lost;
 		this.#id = props().defaultTriggerId ?? null;
 	}
 
@@ -238,10 +242,11 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	/**
 	 * Lifetime work: the commit of the last trigger element, and the reconciliation of the active
 	 * trigger with the registered ones, in an effect because registrations happen in attachments and
-	 * the open state and `triggerId` may be controlled. With `lost`, an active trigger that was
-	 * registered and went away while open closes the popup.
+	 * the open state and `triggerId` may be controlled. With `lost` in the deps, an active trigger
+	 * that was registered and went away while open closes the popup.
 	 */
-	connect(lost?: LostTriggerClose): void {
+	connect(): void {
+		const lost = this.#lost;
 		// The last trigger element seen while mounted: the anchor, which reads the element first, so
 		// when this commit runs doesn't change the answer.
 		this.#lastAnchor.follow(() => this.#anchor);

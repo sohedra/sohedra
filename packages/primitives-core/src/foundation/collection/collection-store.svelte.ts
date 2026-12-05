@@ -6,7 +6,6 @@ import type {
 	CollectionRegistration,
 	ItemInfo,
 	NavigableList,
-	OrderObserver,
 } from "./collection-types.js";
 
 /** What a collection is given once. */
@@ -46,7 +45,7 @@ function sameEntries<T extends PlatformTypes, Metadata>(
  * position in document order. A registration bumps a version the ordered snapshot is derived from,
  * so readers of an item's index re-run once per change, after the items of one update have all
  * registered. A move without a registration (a keyed list reordering its nodes) is noticed by the
- * platform's observer ({@link connectOrder}).
+ * platform's order observer, while the store that owns the collection is connected.
  */
 export class CollectionStore<
 	T extends PlatformTypes = PlatformTypes,
@@ -186,7 +185,7 @@ export class CollectionStore<
 
 	/** The items' order may have changed without a registration: they are sorted again. */
 	invalidate = (): void => {
-		// An order observer may report a move while it starts, inside `connectOrder`'s effect.
+		// An order observer may report a move while it starts, inside `connect`'s effect.
 		untrack(() => {
 			this.#version += 1;
 		});
@@ -194,10 +193,14 @@ export class CollectionStore<
 
 	// 5. Lifetime
 	/**
-	 * Keeps the order when items move without remounting: `observe` watches the registered
-	 * elements and reports a move. Call once while the part that holds the items initialises.
+	 * Keeps the order when items move without remounting, where the platform observes its tree.
+	 * Called once by the store that owns the collection, from its own `connect()`.
 	 */
-	connectOrder(observe: OrderObserver<T>): void {
+	connect(): void {
+		const observe = this.#order.observe;
+		if (!observe) {
+			return;
+		}
 		// The observer follows the registered elements, and stops when they change or the part goes.
 		$effect(() => {
 			// The version too: an invalidation that leaves the items as they were keeps `entries`,

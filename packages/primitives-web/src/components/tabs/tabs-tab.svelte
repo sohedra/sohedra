@@ -46,15 +46,19 @@
 	const list = TabsListContext.get("Tabs.Tab");
 	const tab = new TabsTabStore<WebTypes>(
 		() => ({ value, disabled, id: partId(id, sohedraId(uid)) }),
-		{ list },
+		{
+			list,
+			highlightSource: () => {
+				const listElement = list.element;
+				const focused = listElement ? activeElement(ownerDocument(listElement)) : null;
+				return {
+					focusWithinList:
+						listElement !== null && focused !== null && contains(listElement, focused),
+				};
+			},
+		},
 	);
-	tab.connect(() => {
-		const listElement = list.element;
-		const focused = listElement ? activeElement(ownerDocument(listElement)) : null;
-		return {
-			focusWithinList: listElement !== null && focused !== null && contains(listElement, focused),
-		};
-	});
+	tab.connect();
 
 	// 3. Shared behaviours
 	const item = useRovingFocusItem({ roving: list.roving, entry: tab.entry });

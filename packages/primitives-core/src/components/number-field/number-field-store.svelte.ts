@@ -15,6 +15,7 @@ import {
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
+	UserChanges,
 } from "../../foundation/kernel/index.js";
 import {
 	formatNumber,
@@ -124,6 +125,11 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	readonly platform: Platform<T>;
 
 	// 2. Owned objects
+	/**
+	 * The user's accepted steps (a stepper, a key, the wheel, a scrub): the platform's hidden input
+	 * announces each. Typed text is announced by the input it's typed in.
+	 */
+	readonly userChanges = new UserChanges();
 	/** The value: the `value` binding when controlled, else the store's own. */
 	readonly #value: Controllable<number | null | undefined>;
 	/** The field as its Field sees it: value, name, filled, disabled. */
@@ -149,7 +155,6 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	// change is waiting for its commit.
 	#lastChangedValue: number | null = null;
 	#hasPendingCommit = false;
-	#userChanges = $state(0);
 
 	/** Whether the field ignores user interaction: its Field's or its own prop. */
 	readonly disabled: boolean = $derived.by(
@@ -284,14 +289,6 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 		return this.#holding;
 	}
 
-	/**
-	 * How many of the user's steps (a stepper, a key, the wheel, a scrub) were accepted: the
-	 * platform's hidden input announces each. Typed text is announced by the input it's typed in.
-	 */
-	get userChanges(): number {
-		return this.#userChanges;
-	}
-
 	/** Whether a change is waiting for its commit. */
 	get hasPendingCommit(): boolean {
 		return this.#hasPendingCommit;
@@ -358,7 +355,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 			}
 			this.#hasPendingCommit = true;
 			if (written && !isInputReason) {
-				this.#userChanges += 1;
+				this.userChanges.record();
 			}
 		}
 		// The change went through: the formatted value shows, unless the user is typing.

@@ -23,16 +23,6 @@ export interface ItemInfo {
 	readonly active?: boolean | undefined;
 }
 
-/**
- * Watches registered elements for a change of order without a registration (a keyed list
- * reordering its nodes) and calls `moved` once it sees one. Returns the stop. A platform that
- * can't observe its tree passes none, and the order then follows the next registration.
- */
-export type OrderObserver<T extends PlatformTypes = PlatformTypes> = (
-	elements: readonly T["element"][],
-	moved: () => void,
-) => () => void;
-
 /** What an item registers with its collection. */
 export interface CollectionRegistration<Metadata = unknown> {
 	readonly metadata: Metadata | null;

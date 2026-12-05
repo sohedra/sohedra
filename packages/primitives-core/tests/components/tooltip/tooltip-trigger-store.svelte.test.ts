@@ -3,7 +3,10 @@
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
-import { TooltipTriggerStore } from "../../../src/components/tooltip/index.js";
+import {
+	TooltipDelayGroupStore,
+	TooltipTriggerStore,
+} from "../../../src/components/tooltip/index.js";
 import { REASONS } from "../../../src/foundation/kernel/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
 import { root } from "../../kit/kit-effects.svelte.js";
@@ -15,9 +18,15 @@ function setup(initial: { openDelay?: number; closeOnClick?: boolean; disabled?:
 	const { store: tooltip, scheduler } = createTooltip();
 	const props = $state({ openDelay: 0, closeOnClick: true, disabled: false, ...initial });
 	const flush = vi.fn();
+	// The group of tooltips outside a Provider, which every trigger takes part in.
+	const group = new TooltipDelayGroupStore(
+		() => ({ delay: undefined, closeDelay: undefined, timeout: 0 }),
+		{ scheduler, hasProvider: false },
+	);
 	const trigger = new TooltipTriggerStore(() => ({ tooltip, id: "t", ...props }), {
 		scheduler,
 		flush,
+		group,
 	});
 	root(() => trigger.connect());
 	const element_ = element("t");

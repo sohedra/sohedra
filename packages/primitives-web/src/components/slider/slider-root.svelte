@@ -24,7 +24,6 @@
 	import { SliderStore } from "@sohedra/primitives-core/slider";
 	import type { Attachment } from "svelte/attachments";
 
-	import { observeOrder } from "../../foundation/collection/index.js";
 	import {
 		FieldRootContext,
 		fieldValidationProps,
@@ -115,7 +114,6 @@
 		},
 	);
 	slider.connect();
-	slider.thumbs.connectOrder(observeOrder);
 	SliderRootContext.set(slider);
 
 	// 3. Shared behaviours

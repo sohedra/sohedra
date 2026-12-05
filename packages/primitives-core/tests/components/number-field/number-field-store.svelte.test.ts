@@ -136,7 +136,7 @@ describe("NumberFieldStore", () => {
 		const { props, store, destroy } = setup({ defaultValue: 0, max: 2, onValueChange });
 		store.increment(1, { direction: 1, reason: REASONS.incrementPress, event });
 		store.increment(1, { direction: 1, reason: REASONS.wheel, event });
-		expect(store.userChanges).toBe(2);
+		expect(store.userChanges.count).toBe(2);
 
 		// At the maximum, a step changes nothing.
 		store.increment(1, { direction: 1, reason: REASONS.keyboard, event });
@@ -145,12 +145,12 @@ describe("NumberFieldStore", () => {
 		store.textEntry.autofill(0, event);
 		// A value the app sets.
 		props.value = 2;
-		expect(store.userChanges).toBe(2);
+		expect(store.userChanges.count).toBe(2);
 
 		onValueChange.mockImplementation((_value, details) => details.cancel());
 		store.increment(1, { direction: -1, reason: REASONS.scrub, event });
 		expect(store.value).toBe(2);
-		expect(store.userChanges).toBe(2);
+		expect(store.userChanges.count).toBe(2);
 		destroy();
 	});
 

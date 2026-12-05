@@ -111,28 +111,9 @@
 				return openDelay();
 			},
 		}),
-		{ scheduler: webScheduler, flush: flushSync },
+		{ scheduler: webScheduler, flush: flushSync, group },
 	);
 	own.connect();
-	group.connectMember({
-		get id() {
-			return tooltip.popup.defaultPopupId;
-		},
-		get open() {
-			return own.state.open;
-		},
-		get popupOpen() {
-			return tooltip.popup.open;
-		},
-		setInstantPhase: (value) => tooltip.setInstantPhase(value),
-		capture() {
-			const current = tooltip;
-			return {
-				setInstantPhase: current.setInstantPhase,
-				closeForSibling: current.closeForSibling,
-			};
-		},
-	});
 
 	// 4. Own wiring
 	// Whether `target` is in an enabled tooltip trigger nested in `element`, this trigger.

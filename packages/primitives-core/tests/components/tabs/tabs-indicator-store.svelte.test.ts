@@ -50,7 +50,10 @@ function setup(listProps: { activateOnFocus?: boolean } = {}) {
 			{ root, order: platform.order },
 		);
 		list.connect();
-		tab = new TabsTabStore<FakeTypes>(() => tabProps, { list });
+		tab = new TabsTabStore<FakeTypes>(() => tabProps, {
+			list,
+			highlightSource: () => ({ focusWithinList: false }),
+		});
 		indicator = new TabsIndicatorStore<FakeTypes>({ list });
 	});
 	flushSync();
