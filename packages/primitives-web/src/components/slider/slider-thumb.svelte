@@ -4,33 +4,20 @@
   nested `<input type="range">`.
 -->
 <script lang="ts">
-	import { CollectionItem } from "@sohedra/primitives-core/foundation/collection";
-	import { REASONS, sohedraId, watch } from "@sohedra/primitives-core/foundation/kernel";
+	import { REASONS, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { valueToPercent } from "@sohedra/primitives-core/foundation/number";
-	import {
-		isCompositeKey,
-		isSliderKey,
-		type SliderThumbMetadata,
-		SliderThumbStore,
-	} from "@sohedra/primitives-core/slider";
+	import { isCompositeKey, isSliderKey, SliderThumbStore } from "@sohedra/primitives-core/slider";
 	import { BROWSER } from "esm-env";
 	import { flushSync, untrack } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 	import type {
-		FormEventHandler,
 		HTMLInputAttributes,
 		KeyboardEventHandler,
 		PointerEventHandler,
 	} from "svelte/elements";
 
 	import { attachCollectionItem } from "../../foundation/collection/index.js";
-	import {
-		attachFieldInput,
-		attachUserChanges,
-		fieldValidationProps,
-		isUserChangeEvent,
-		onFormReset,
-	} from "../../foundation/form/index.js";
+	import { attachFocusTarget, useFieldNativeInput } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
 		attachRef,
@@ -40,7 +27,6 @@
 		ownerWindow,
 		Part,
 		type Props,
-		treeRoot,
 		webScheduler,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
@@ -81,33 +67,47 @@
 	// 2. Store and context
 	const slider = SliderRootContext.get("Slider.Thumb");
 	const csp = CSPContext.current();
-	const field = slider.field;
-	const thumb = new SliderThumbStore<WebTypes>(() => ({ disabled: disabledProp }), {
-		slider,
-		defaultInputId,
-	});
+	const thumb = new SliderThumbStore<WebTypes>(
+		() => ({ disabled: disabledProp, index: indexProp }),
+		{ slider, defaultInputId },
+	);
 	thumb.connect();
 	const range = $derived(thumb.range);
 	const inputId = $derived(thumb.inputId);
-	// The thumb's place among the slider's thumbs, in document order.
-	const item = new CollectionItem<WebTypes, SliderThumbMetadata>(
-		() => ({ metadata: { inputId } }),
-		{ collection: slider.thumbs },
-	);
 
 	// 3. Shared behaviours
-	// Last in the input's merge chain: the field's descriptions and validity.
-	const validation = fieldValidationProps(field, slider.labelable, {
-		get disabled() {
-			return thumb.disabled;
+	// The range input is the thumb's focus target and native input: it holds the field's focused
+	// state with the thumb's own token, mirrors the thumb's value, announces the user's changes that
+	// move it and takes a change from assistive technology or autofill.
+	const attachFocus = attachFocusTarget(slider.link, thumb);
+	const native = useFieldNativeInput(
+		{
+			field: slider.field,
+			labelable: slider.labelable,
+			link: slider.link,
+			get disabled() {
+				return thumb.disabled;
+			},
+			reset: slider.reset,
 		},
-	});
-	const attachToField = attachFieldInput(field, () => slider.link);
+		{
+			value: () => {
+				// The range attributes clamp and round the input's value: it is written again after them.
+				void [slider.min, slider.max, slider.step];
+				return String(thumbValue ?? "");
+			},
+			changes: slider.userChanges,
+			index: () => index,
+			set: (input, event) => {
+				slider.inputChange(input.valueAsNumber, index, REASONS.inputChange, event);
+				// The input shows the thumb's value again: a canceled or ignored change is undone.
+				flushSync();
+			},
+		},
+	);
 
 	// 4. Own wiring
-	// The `index` prop, else the thumb's place, guessed from render order until it registers: the
-	// server and the first frame place a range's thumbs without `index`.
-	const index = $derived(range ? (indexProp ?? item.index) : 0);
+	const index = $derived(thumb.index);
 	const last = $derived(index === slider.values.length - 1);
 	const percent = $derived(valueToPercent(slider.values[index]!, slider.min, slider.max));
 	const thumbValue = $derived(slider.values[index]);
@@ -122,11 +122,10 @@
 		return range && slider.lastUsedThumbIndex === index ? 1 : undefined;
 	});
 
-	// The element, for measuring; whether a blur and focus restore the focus ring (they are
-	// internal, and the user's handlers don't see them); and the thumb's own focus token.
+	// The element, for measuring; and whether a blur and focus restore the focus ring (they are
+	// internal, and the user's handlers don't see them).
 	let element: HTMLElement | null = null;
 	let restoringFocusVisible = false;
-	const focusOwner = {};
 
 	function measure() {
 		const control = slider.controlElement as HTMLElement | null;
@@ -179,7 +178,7 @@
 		};
 	};
 	const thumbAttachments = attachmentProps(
-		attachCollectionItem(item, () => undefined),
+		attachCollectionItem(thumb.entry, () => undefined),
 		attachThumb,
 	);
 
@@ -196,25 +195,10 @@
 			: (ariaValueTextProp ?? slider.defaultAriaValueText(index)),
 	);
 
-	// A change the input announces is the store's already.
-	const onchange: FormEventHandler<HTMLInputElement> = (event) => {
-		if (isUserChangeEvent(event)) {
-			return;
-		}
-		const input = event.currentTarget;
-		slider.inputChange(input.valueAsNumber, index, REASONS.inputChange, event);
-		// The input shows the thumb's value again: a canceled or ignored change is undone.
-		flushSync();
-		const value = String(thumbValue ?? "");
-		if (input.value !== value) {
-			input.value = value;
-		}
-	};
-
 	function onfocus(event: FocusEvent) {
 		const wasRestoring = restoringFocusVisible;
 		restoringFocusVisible = false;
-		slider.thumbFocused(index, focusOwner, thumb.disabled);
+		slider.thumbFocused(index, thumb);
 		if (wasRestoring) {
 			event.stopPropagation();
 		}
@@ -228,7 +212,7 @@
 		// Focus moving to another thumb of the slider keeps the field focused and doesn't validate.
 		const next = event.relatedTarget as Element | null;
 		const toAnotherThumb = slider.thumbs.elements.some((thumb) => contains(thumb as Element, next));
-		slider.thumbBlurred(index, focusOwner, toAnotherThumb);
+		slider.thumbBlurred(index, thumb, toAnotherThumb);
 	}
 
 	const onkeydown: KeyboardEventHandler<HTMLInputElement> = (event) => {
@@ -267,52 +251,10 @@
 		() => inputRef,
 	);
 
-	/** The element a form focuses, holding the field's focused state while focused and enabled. */
-	const attachFocus: Attachment<HTMLInputElement> = (input) => {
-		const releaseElement = slider.link.attachElement(input);
-		// Disabling or unmounting the focused input moves focus without a `blur`: it lets go then.
-		watch(
-			() => thumb.disabled,
-			(isDisabled) => {
-				if (treeRoot(input)?.activeElement === input) {
-					slider.holdFocus(focusOwner, isDisabled);
-				}
-				return () => slider.releaseFocus(focusOwner);
-			},
-		);
-		return releaseElement;
+	const inputAttachments = {
+		...attachmentProps<HTMLInputElement>(attachInputRef, attachFocus),
+		...native.attachments,
 	};
-
-	/**
-	 * Keeps the input's value and default on the thumb's value, after the range attributes, and
-	 * follows a native form reset.
-	 */
-	const attachValue: Attachment<HTMLInputElement> = (input) => {
-		// The input's value and default follow the thumb's value.
-		$effect.pre(() => {
-			// The range attributes clamp and round the input's value: it is written again after them.
-			void [slider.min, slider.max, slider.step];
-			const value = String(thumbValue ?? "");
-			if (input.value !== value) {
-				input.value = value;
-			}
-			// The default follows the value, so the browser's own reset keeps it until the store
-			// restores `defaultValue`.
-			if (input.defaultValue !== value) {
-				input.defaultValue = value;
-			}
-		});
-		// A native form reset restores `defaultValue` without `onValueChange`.
-		return onFormReset(input, slider.reset);
-	};
-
-	const inputAttachments = attachmentProps<HTMLInputElement>(
-		attachInputRef,
-		attachValue,
-		attachUserChanges(slider.userChanges, () => index),
-		attachFocus,
-		attachToField,
-	);
 
 	const userHandlers = {
 		onfocus: forwardFocus(() => onfocusProp),
@@ -337,8 +279,8 @@
 				max: slider.max,
 				min: slider.min,
 				name: slider.name,
-				oninput: onchange,
-				onchange,
+				oninput: native.onValueSet,
+				onchange: native.onValueSet,
 				onfocus,
 				onblur,
 				onkeydown,
@@ -349,7 +291,7 @@
 				// The server renders the value; in the browser the attachment owns it.
 				...(BROWSER ? undefined : { value: thumbValue ?? "" }),
 			},
-			validation,
+			native.after,
 			userHandlers as Props,
 		) as HTMLInputAttributes,
 	);

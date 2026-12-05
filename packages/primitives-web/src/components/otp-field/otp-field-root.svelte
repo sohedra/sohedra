@@ -7,17 +7,12 @@
 	import { bound, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { OTPFieldStore } from "@sohedra/primitives-core/otp-field";
 	import { BROWSER } from "esm-env";
-	import type { Attachment } from "svelte/attachments";
-	import type { FocusEventHandler, FormEventHandler, HTMLInputAttributes } from "svelte/elements";
+	import type { FocusEventHandler, HTMLInputAttributes } from "svelte/elements";
 
 	import {
-		attachFieldInput,
-		attachUserChanges,
 		FieldRootContext,
-		fieldValidationProps,
-		isUserChangeEvent,
 		LabelableContext,
-		onFormReset,
+		useFieldNativeInput,
 	} from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
@@ -98,60 +93,33 @@
 	OTPFieldRootContext.set(otpField);
 
 	// 3. Shared behaviours
-	const validation = fieldValidationProps(otpField.field, otpField.labelable, otpField);
-	const attachToField = attachFieldInput(otpField.field, otpField.link);
+	// The hidden text input holds the value for forms and native validation, announces the user's
+	// entries and takes autofill.
+	const native = useFieldNativeInput(otpField, {
+		value: () => otpField.value,
+		changes: otpField.userChanges,
+		set: (input, event) => {
+			otpField.textEntry.autofill(input.value, event, { prevented: event.defaultPrevented });
+		},
+	});
 
 	// 4. Own wiring
-	// The hidden text input holds the value for forms and native validation, announces the user's
-	// entries and takes autofill. The browser focuses it when it reports it invalid: the first slot
-	// takes focus instead.
+	// The browser focuses the hidden input when it reports it invalid: the first slot takes focus
+	// instead.
 	const onfocus: FocusEventHandler<HTMLInputElement> = () => {
 		otpField.focusSlot(0);
 	};
 
-	// An entry the input announces is no autofill.
-	const onAutofill: FormEventHandler<HTMLInputElement> = (event) => {
-		if (isUserChangeEvent(event)) {
-			return;
-		}
-		const input = event.currentTarget;
-		otpField.textEntry.autofill(input.value, event, { prevented: event.defaultPrevented });
-		// An ignored, rejected or canceled autofill is set back.
-		const current = otpField.value;
-		if (input.value !== current) {
-			input.value = current;
-		}
-	};
-
-	/** Keeps the hidden input's value and default in step with the store, and follows form resets. */
-	const attachValue: Attachment<HTMLInputElement> = (input) => {
-		// Native validity sees a value the app set before the field's change watcher reads it.
-		$effect.pre(() => {
-			const current = otpField.value;
-			if (input.value !== current) {
-				input.value = current;
-			}
-			// The default follows the value, so the browser's own reset keeps it until the store
-			// restores `defaultValue`.
-			if (input.defaultValue !== current) {
-				input.defaultValue = current;
-			}
-		});
-		return onFormReset(input, otpField.reset);
-	};
-
 	const rootAttachments = attachmentProps(otpField.attachRoot);
-	const hiddenAttachments = attachmentProps<HTMLInputElement>(
-		otpField.attachHiddenInput,
-		attachValue,
-		attachUserChanges(otpField.userChanges),
-		attachToField,
-	);
+	const hiddenAttachments = {
+		...attachmentProps<HTMLInputElement>(otpField.attachHiddenInput),
+		...native.attachments,
+	};
 
 	const hidden: HTMLInputAttributes = $derived({
-		...validation({}),
+		...native.after({}),
 		onfocus,
-		oninput: onAutofill,
+		oninput: native.onValueSet,
 		type: "text",
 		// Only without a name, which identifies the input otherwise.
 		id: otpField.name == null ? `${otpField.controlId.value}-hidden-input` : undefined,

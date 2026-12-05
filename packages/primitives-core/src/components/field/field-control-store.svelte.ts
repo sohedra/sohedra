@@ -90,8 +90,6 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #value: Controllable<FieldControlValue | undefined>;
 	/** The control as its field sees it: value, name, filled, disabled. */
 	readonly link: FieldControlLink<T>;
-	/** The token the field's focused state is held by: the link, as for every control. */
-	readonly focusOwner: object;
 	/** The labelable the control is in. */
 	readonly labelable: LabelableView;
 	/** The control's id in its labelable. */
@@ -164,7 +162,6 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 			}),
 			{ field: deps.field },
 		);
-		this.focusOwner = this.link;
 		const labelable = deps.labelable;
 		this.labelable = labelable;
 		this.controlId = new LabelableControlId(() => ({ id: props().id }), {
@@ -221,9 +218,7 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** The control took focus: the field is focused, unless the control is disabled. */
 	focusIn = (): void => {
-		if (!this.disabled) {
-			this.#field.focus(this.focusOwner);
-		}
+		this.link.focus();
 	};
 
 	/**
@@ -234,7 +229,7 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 	focusOut = (text: string): void => {
 		const field = this.#field;
 		field.setTouched(true);
-		field.blur(this.focusOwner);
+		this.link.releaseFocus();
 		if (field.validationMode !== "onBlur") {
 			return;
 		}

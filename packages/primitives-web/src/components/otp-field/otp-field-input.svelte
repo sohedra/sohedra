@@ -3,9 +3,8 @@
   An individual OTP character input. Renders an `<input>` element.
 -->
 <script lang="ts">
-	import { CollectionItem } from "@sohedra/primitives-core/foundation/collection";
 	import { warn, watch } from "@sohedra/primitives-core/foundation/kernel";
-	import type { OTPFieldSlotUpdate } from "@sohedra/primitives-core/otp-field";
+	import { OTPFieldInputStore, type OTPFieldSlotUpdate } from "@sohedra/primitives-core/otp-field";
 	import { BROWSER, DEV } from "esm-env";
 	import type { Attachment } from "svelte/attachments";
 	import type {
@@ -42,23 +41,19 @@
 	// 2. Store and context
 	const otpField = OTPFieldRootContext.get("OTPField.Input");
 	const entry = otpField.textEntry;
-	// The slot's place among the field's slots: render order until it registers, then document order.
-	const item = new CollectionItem<WebTypes>(() => ({ metadata: null }), {
-		collection: otpField.slots,
-	});
+	// The slot's place among the field's slots, and its token for the field's focused state.
+	const slot = new OTPFieldInputStore<WebTypes>({ otpField });
 
 	// 3. Shared behaviours
 	const attachLabelSource = attachLabelFallback(otpField.labels);
 
 	// 4. Own wiring
-	const index = $derived(item.index);
+	const index = $derived(slot.index);
 	const slotValue = $derived(otpField.value[index] ?? "");
 	// The first slot ignores its own `aria-label`: the field's label names it.
 	const ariaLabel = $derived(index === 0 ? undefined : (ariaLabelProp ?? undefined));
 	const inputState = $derived(otpField.slotState(index));
 
-	// The slot's token for the field's focused state.
-	const owner = {};
 	// Safari reports the text an input method composes through `input`, growing (`d`, `dd`, `ddd`):
 	// it is only shown here, and entered once on `compositionend`.
 	let composing: string | null = $state(null);
@@ -91,7 +86,7 @@
 	};
 
 	const onfocus: FocusEventHandler<HTMLInputElement> = (event) => {
-		if (otpField.slotFocusIn(owner, slotIndex(), { prevented: event.defaultPrevented })) {
+		if (otpField.slotFocusIn(slot, slotIndex(), { prevented: event.defaultPrevented })) {
 			event.currentTarget.select();
 		}
 	};
@@ -190,9 +185,9 @@
 			() => otpField.disabled,
 			() => {
 				if (treeRoot(input)?.activeElement === input) {
-					otpField.setSlotFocused(owner, true);
+					otpField.setSlotFocused(slot, true);
 				}
-				return () => otpField.setSlotFocused(owner, false);
+				return () => otpField.setSlotFocused(slot, false);
 			},
 		);
 	};
@@ -213,7 +208,7 @@
 	};
 
 	const attachments = attachmentProps<HTMLInputElement>(
-		attachCollectionItem(item, () => undefined),
+		attachCollectionItem(slot.entry, () => undefined),
 		attachValue,
 		attachFocus,
 	);

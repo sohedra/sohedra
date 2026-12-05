@@ -144,12 +144,12 @@ describe("SliderStore", () => {
 		store.setValue([50, 50], drag);
 		expect(store.userChanges.commits).toBe(0);
 
-		store.commit([50, 50], "drag", event);
+		store.commitValue([50, 50], "drag", event);
 		expect(store.userChanges.commits).toBe(1);
 		expect([0, 1].map((index) => store.userChanges.isCommitted(index))).toEqual([true, true]);
 
 		// A commit with no accepted user change since the last one counts nothing.
-		store.commit([50, 50], "drag", event);
+		store.commitValue([50, 50], "drag", event);
 		store.inputChange(45, 0, "input-change", event);
 		expect(store.userChanges.commits).toBe(1);
 
@@ -271,19 +271,19 @@ describe("SliderStore", () => {
 		it("lets a focused thumb hold the field's focus while enabled", () => {
 			const { field } = fieldStandIn();
 			const { store } = setup({ defaultValue: [20, 40] }, { field });
-			const owner = {};
-			store.thumbFocused(1, owner, false);
+			const owner = { disabled: false };
+			store.thumbFocused(1, owner);
 			expect(store.active).toBe(1);
-			store.thumbFocused(0, {}, true);
+			store.thumbFocused(0, { disabled: true });
 			expect(field.focus).toHaveBeenCalledExactlyOnceWith(owner);
-			store.releaseFocus(owner);
+			store.link.releaseFocus(owner);
 			expect(field.blur).toHaveBeenCalledWith(owner);
 		});
 
 		it("changes nothing more when focus moves to another of its thumbs", () => {
 			const { field } = fieldStandIn();
 			const { store } = setup({ defaultValue: [20, 40] }, { field });
-			store.thumbFocused(0, {}, false);
+			store.thumbFocused(0, {});
 			store.thumbBlurred(0, {}, true);
 			expect(store.active).toBe(-1);
 			expect(field.setTouched).not.toHaveBeenCalled();

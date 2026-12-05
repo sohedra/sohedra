@@ -279,7 +279,7 @@ export function pickPressedThumb(
 }
 
 /** Where a pointer put the thumbs: the new value, the thumb that moved, and whether it swapped. */
-export interface SliderFinger {
+export interface SliderProposal {
 	readonly value: number | number[];
 	readonly thumbIndex: number;
 	readonly didSwap: boolean;
@@ -360,7 +360,7 @@ export interface ThumbCollisionInput {
  * - `swap`: past a neighbour, the neighbour takes its place and the pointer drives the neighbour;
  * - `none`: it stops at its neighbours.
  */
-export function resolveThumbCollision(input: ThumbCollisionInput): SliderFinger {
+export function resolveThumbCollision(input: ThumbCollisionInput): SliderProposal {
 	const { behavior, values, pressedIndex, nextValue, min, max, step, minStepsBetweenValues } =
 		input;
 	const activeValues = input.currentValues ?? values;
@@ -418,7 +418,7 @@ function swapThumbs(
 	candidateValues: number[],
 	pressedValueAfterClamp: number,
 	minValueDifference: number,
-): SliderFinger {
+): SliderProposal {
 	const { pressedIndex, nextValue, min, max, step, minStepsBetweenValues } = input;
 	const previousNeighbor = activeValues[pressedIndex - 1];
 	const nextNeighbor = activeValues[pressedIndex + 1];

@@ -371,7 +371,7 @@ describe("FieldControlStore", () => {
 			const { field } = textField();
 			const { store, props } = setup({}, { field });
 			store.focusIn();
-			expect(field.focus).toHaveBeenCalledWith(store.focusOwner);
+			expect(field.focus).toHaveBeenCalledWith(store.link);
 			expect(field.focus).toHaveBeenCalledOnce();
 			props.disabled = true;
 			store.focusIn();
@@ -385,7 +385,7 @@ describe("FieldControlStore", () => {
 			const { store } = setup({}, { field });
 			store.focusOut("text");
 			expect(field.setTouched).toHaveBeenCalledWith(true);
-			expect(field.blur).toHaveBeenCalledWith(store.focusOwner);
+			expect(field.blur).toHaveBeenCalledWith(store.link);
 			expect(field.commit).not.toHaveBeenCalled();
 			expect(scheduler.pending.microtasks).toBe(0);
 		});

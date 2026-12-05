@@ -6,15 +6,9 @@ import type {
 import type { Bound, UserChanges } from "@sohedra/primitives-core/foundation/kernel";
 import { BROWSER } from "esm-env";
 import { flushSync } from "svelte";
-import type { Attachment } from "svelte/attachments";
-import type { FormEventHandler, HTMLInputAttributes } from "svelte/elements";
+import type { HTMLInputAttributes } from "svelte/elements";
 
-import {
-	attachFieldInput,
-	attachUserChanges,
-	fieldValidationProps,
-	onFormReset,
-} from "../form/index.js";
+import { useFieldNativeInput } from "../form/index.js";
 import {
 	attachmentProps,
 	attachRef,
@@ -94,68 +88,61 @@ export function useListHiddenInput(
 	options: () => ListHiddenInputOptions,
 ): ListHiddenInput {
 	const selection = store.selection;
-	const validation = fieldValidationProps(store.field, store.labelable, store);
+	// The single input holds the value for forms and native validation, announces the user's
+	// changes and takes a text set from outside: one equal to the value is no change.
+	const native = useFieldNativeInput(
+		{
+			field: store.field,
+			labelable: store.labelable,
+			link: selection.link,
+			get disabled() {
+				return store.disabled;
+			},
+			reset: () => selection.reset(),
+		},
+		{
+			value: () => selection.serializedValue,
+			defaultValue: () => selection.serializedDefaultValue,
+			changes: selection.userChanges,
+			set: (input, event) => {
+				if (input.value === selection.serializedValue) {
+					return;
+				}
+				if (!event.defaultPrevented && !store.disabled && !store.readOnly) {
+					// The items mount (hidden) so their labels can be matched: flushed to read them now.
+					store.forceMountItems();
+					flushSync();
+					store.inputText(input.value, (index) => store.collection.label(index), event);
+				}
+				// Flushed so the input's value can be compared with the store's now.
+				flushSync();
+			},
+		},
+	);
 
 	const onfocus = () => {
 		(store.triggerElement as HTMLElement | null)?.focus({ focusVisible: true } as FocusOptions);
 	};
 
-	// A text set from outside comes as `input` and `change`; one equal to the value is no change,
-	// and a refused or canceled one is set back.
-	const onTextSet: FormEventHandler<HTMLInputElement> = (event) => {
-		const input = event.currentTarget;
-		if (input.value === selection.serializedValue) {
-			return;
-		}
-		if (!event.defaultPrevented && !store.disabled && !store.readOnly) {
-			// The items mount (hidden) so their labels can be matched: flushed to read them now.
-			store.forceMountItems();
-			flushSync();
-			store.inputText(input.value, (index) => store.collection.label(index), event);
-		}
-		// Flushed so the input's value can be compared with the store's now.
-		flushSync();
-		if (input.value !== selection.serializedValue) {
-			input.value = selection.serializedValue;
-		}
-	};
-
-	// Keeps the input's value and default in step with the store, and follows form resets.
-	const attachValue: Attachment<HTMLInputElement> = (input) => {
-		// Native validity sees a value the app set before the field's change watcher reads it.
-		$effect.pre(() => {
-			// Before the value: while the input is untouched, its value follows its default.
-			const defaultValue = selection.serializedDefaultValue;
-			if (input.defaultValue !== defaultValue) {
-				input.defaultValue = defaultValue;
-			}
-			const value = selection.serializedValue;
-			if (input.value !== value) {
-				input.value = value;
-			}
-		});
-		return onFormReset(input, () => selection.reset());
-	};
-
-	const attachments = attachmentProps<HTMLInputElement>(
-		attachRef<HTMLInputElement>(
-			(element) => (options().inputRef.value = element),
-			() => options().inputRef.value,
+	const attachments = {
+		...attachmentProps<HTMLInputElement>(
+			attachRef<HTMLInputElement>(
+				(element) => (options().inputRef.value = element),
+				() => options().inputRef.value,
+			),
 		),
-		attachValue,
-		attachUserChanges(selection.userChanges),
-		attachFieldInput(store.field, selection.link),
-	);
+		...native.attachments,
+	};
 
 	return {
 		get input(): HTMLInputAttributes {
 			const multiple = selection.multiple;
 			const name = store.formName;
 			return {
-				...validation({}),
+				...native.after({}),
 				onfocus,
-				oninput: onTextSet,
-				onchange: onTextSet,
+				oninput: native.onValueSet,
+				onchange: native.onValueSet,
 				id: store.hiddenInputId,
 				form: options().form,
 				name: multiple ? undefined : name,

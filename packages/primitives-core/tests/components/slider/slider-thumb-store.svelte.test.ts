@@ -1,22 +1,27 @@
-// SliderThumbStore: disabled with its slider or on its own, and its state.
+// SliderThumbStore: disabled with its slider or on its own, its state, and its index.
 import { describe, expect, it } from "vitest";
 
 import { SliderThumbStore } from "../../../src/components/slider/slider-thumb-store.svelte.js";
+import { CollectionStore } from "../../../src/foundation/collection/index.js";
+import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 
-function setup(initial: { slider?: boolean; thumb?: boolean } = {}) {
-	const props = $state({ thumb: initial.thumb });
+function setup(initial: { slider?: boolean; thumb?: boolean; values?: number[] } = {}) {
+	const props: { thumb: boolean | undefined; index?: number } = $state({ thumb: initial.thumb });
 	// The slider fields the thumb reads.
 	const slider = $state({
 		disabled: initial.slider ?? false,
+		values: initial.values ?? [50],
+		thumbs: new CollectionStore({ order: createFakePlatform().order }),
 		get state() {
 			return { disabled: this.disabled, orientation: "horizontal", values: [50] };
 		},
 	});
-	const thumb = new SliderThumbStore(() => ({ disabled: props.thumb }), {
-		slider: slider as never,
-		defaultInputId: "thumb-input",
-	});
-	return { props, slider, thumb };
+	const thumb = () =>
+		new SliderThumbStore(() => ({ disabled: props.thumb, index: props.index }), {
+			slider: slider as never,
+			defaultInputId: "thumb-input",
+		});
+	return { props, slider, thumb: thumb(), thumb2: thumb };
 }
 
 describe("SliderThumbStore", () => {
@@ -34,5 +39,17 @@ describe("SliderThumbStore", () => {
 		expect(thumb.state).toMatchObject({ disabled: true, orientation: "horizontal" });
 		props.thumb = undefined;
 		expect(thumb.disabled).toBe(false);
+	});
+
+	it("takes the `index` prop in a range, else its place in render order; a single thumb is 0", () => {
+		const { props, thumb, thumb2 } = setup({ values: [20, 60] });
+		const second = thumb2();
+		expect(thumb.index).toBe(0);
+		expect(second.index).toBe(1);
+		props.index = 1;
+		expect(thumb.index).toBe(1);
+		const single = setup({ values: [50] });
+		single.props.index = 3;
+		expect(single.thumb.index).toBe(0);
 	});
 });

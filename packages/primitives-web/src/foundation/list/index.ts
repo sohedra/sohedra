@@ -5,7 +5,7 @@ export {
 	type ListHiddenInputSelection,
 	type ListHiddenInputView,
 	useListHiddenInput,
-} from "./list-hidden-input.svelte.js";
+} from "./list-hidden-input.js";
 export { type ListItemOptions, useListItem } from "./list-item.js";
 export {
 	type ListView,

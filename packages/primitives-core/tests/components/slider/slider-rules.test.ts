@@ -12,7 +12,7 @@ import {
 	type MeasuredTrack,
 	pickPressedThumb,
 	resolveThumbCollision,
-	type SliderFinger,
+	type SliderProposal,
 	type SliderKeyInput,
 	trackFraction,
 } from "../../../src/components/slider/slider-rules.js";
@@ -58,7 +58,7 @@ function resolve(
 	max: number,
 	step: number,
 	minStepsBetweenValues: number,
-): SliderFinger {
+): SliderProposal {
 	return resolveThumbCollision({
 		behavior,
 		values,

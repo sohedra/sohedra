@@ -19,7 +19,7 @@ export {
 	type MeasuredTrack,
 	pickPressedThumb,
 	resolveThumbCollision,
-	type SliderFinger,
+	type SliderProposal,
 	type SliderKeyInput,
 	type ThumbCollisionInput,
 	toSliderValues,

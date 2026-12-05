@@ -76,7 +76,14 @@ const CONNECT_ENTRY =
 	/^\t(?:readonly[ \t]+)?(?:(connect[A-Z][\w$]*)[ \t]*(?:=[ \t]*)?\(|(connect)[ \t]*\((?!\s*\)))/gm;
 // A core building block a platform builds: the store it belongs to owns it.
 const BLOCK_BUILT =
-	/\bnew\s+(ClaimedValue|LabelableControlId|ControlLabels|FieldControlLink|CheckedControl|RegisteredViews)\b/g;
+	/\bnew\s+(ClaimedValue|LabelableControlId|ControlLabels|FieldControlLink|CheckedControl|RegisteredViews|CollectionItem)\b/g;
+// The pieces of a control's native input, outside the form job that composes them into its halves.
+const NATIVE_INPUT_PIECE =
+	/\b(onFormReset|attachFieldInput|attachUserChanges|isUserChangeEvent)\(/g;
+const FORM_JOB = "packages/primitives-web/src/foundation/form/";
+// The field's focused state, held other than through a control's link.
+const FIELD_FOCUS = /\bfield\.(focus|blur)\(/g;
+const CONTROL_LINK = "packages/primitives-core/src/foundation/form/form-control-link.svelte.ts";
 // A parameter that is an optional boolean or defaults to one; `flagParameter` checks it is one.
 const FLAG =
 	/([\w$]+)\s*(?:\?\s*:\s*boolean\b(?:\s*\|\s*undefined\b)?|(?::\s*boolean\b(?:\s*\|\s*undefined\b)?\s*)?=\s*(?:true|false)\b)(?=\s*[,)])/g;
@@ -104,6 +111,12 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: a `ClaimedValue` names its reserved id again after a release; this slot names none once its trigger unmounts (refactor unit 5 report).",
 	"packages/primitives-core/src/foundation/form/form-labelable-store.svelte.ts#id-slot":
 		"The control id is what the controls' registrations decide, not one part's claim: `null` tells the label to omit `for`.",
+	"packages/primitives-web/src/components/navigation-menu/navigation-menu-link.svelte#block-built":
+		"todo: NavigationMenu.Link has no store to own its `CollectionItem` (refactor unit 8 report).",
+	"packages/primitives-web/src/components/navigation-menu/navigation-menu-trigger.svelte#block-built":
+		"todo: NavigationMenu.Trigger's store doesn't own its `CollectionItem` yet (refactor unit 8 report).",
+	"packages/primitives-web/src/components/toolbar/toolbar-link.svelte#block-built":
+		"Toolbar.Link is a listed exception with no store (contributing/primitives-recipes.md); its item stays in the part.",
 	"packages/primitives-web/src/components/select/select-group.svelte#block-built":
 		"todo: Select.Group has no store to own its label slot (refactor unit 5 report).",
 	"packages/primitives-core/src/components/field/field-validation.ts#flag:revalidate":
@@ -199,11 +212,23 @@ export function checkPrimitivesConcepts(root: string): string[] {
 					});
 				}
 			}
+			for (const found of file === CONTROL_LINK ? [] : code.matchAll(FIELD_FOCUS)) {
+				findings.push({
+					key: `${file}#focus-holder`,
+					message: `${file}:${lineOf(found.index)}: the field's focused state held with \`field.${found[1]}\`. Go through the control's link: \`link.focus(holder)\` and \`link.releaseFocus(holder)\` (contributing/concepts.md, "Value controls").`,
+				});
+			}
 			if (pkg !== "primitives-core") {
 				for (const found of code.matchAll(BLOCK_BUILT)) {
 					findings.push({
 						key: `${file}#block-built`,
 						message: `${file}:${lineOf(found.index)}: a ${found[1]} built in a platform. The store it belongs to builds it (contributing/concepts.md, "A child joining its parent").`,
+					});
+				}
+				for (const found of file.startsWith(FORM_JOB) ? [] : code.matchAll(NATIVE_INPUT_PIECE)) {
+					findings.push({
+						key: `${file}#native-input`,
+						message: `${file}:${lineOf(found.index)}: a native input wired by hand with \`${found[1]}\`. Use the form job's halves: \`attachFocusTarget\` and \`useFieldNativeInput\` (contributing/concepts.md, "Value controls").`,
 					});
 				}
 				for (const found of code.matchAll(DISABLED_COMBINE)) {

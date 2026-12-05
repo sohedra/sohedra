@@ -144,7 +144,7 @@ describe("SliderDragStore", () => {
 			const result = store.drag.press({ ...press(70, [30]), ...pointer });
 			flushSync();
 			expect(result).toEqual({
-				finger: { value: 70, thumbIndex: 0, didSwap: false },
+				proposal: { value: 70, thumbIndex: 0, didSwap: false },
 				focus: "next-frame",
 				jump: true,
 			});

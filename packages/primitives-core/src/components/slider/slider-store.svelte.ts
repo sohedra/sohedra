@@ -2,6 +2,7 @@ import { CollectionStore } from "../../foundation/collection/index.js";
 import {
 	FieldControlLink,
 	type FieldRootView,
+	type FocusHolder,
 	type LabelableView,
 } from "../../foundation/form/index.js";
 import {
@@ -249,6 +250,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 			() => ({
 				value: this.fieldValue,
 				name: props().name,
+				// A slider always holds a value, so it never marks its field filled.
 				filled: false,
 				disabled: this.disabled,
 				sameValue: (a: unknown, b: unknown) => areValuesEqual(a as SliderValue, b as SliderValue),
@@ -366,7 +368,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/** Calls `onValueCommitted` with `value`, and counts a commit of the user's changes since the last. */
-	commit = (
+	commitValue = (
 		value: SliderValue,
 		reason: SliderRootChangeEventReason,
 		event: PlatformEvent<T, SliderRootChangeEventReason>,
@@ -396,43 +398,31 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 		);
 		this.#field.setTouched(true);
 		if (applied) {
-			this.commit(next, reason, event);
+			this.commitValue(next, reason, event);
 		}
 	};
 
 	/**
-	 * A thumb took focus: it is active, and the field is focused by `owner` (the thumb's own token,
+	 * A thumb took focus: it is active, and the field is focused by `holder` (the thumb's own token,
 	 * so a thumb disabled while another is focused lets go of nothing) unless it is disabled.
 	 */
-	thumbFocused = (index: number, owner: object, disabled: boolean): void => {
+	thumbFocused = (index: number, holder: FocusHolder): void => {
 		this.setActive(index);
-		this.holdFocus(owner, disabled);
-	};
-
-	/** The focused thumb (`owner`) holds the field's focused state while it is enabled. */
-	holdFocus = (owner: object, disabled: boolean): void => {
-		if (!disabled) {
-			this.#field.focus(owner);
-		}
-	};
-
-	/** The thumb (`owner`) lets go of the field's focused state without a blur: disabled or gone. */
-	releaseFocus = (owner: object): void => {
-		this.#field.blur(owner);
+		this.link.focus(holder);
 	};
 
 	/**
 	 * A thumb lost focus. Focus moving to another of the slider's thumbs changes nothing more;
-	 * otherwise the field is touched, no longer focused by `owner` and, in `onBlur` mode, validates
+	 * otherwise the field is touched, no longer focused by `holder` and, in `onBlur` mode, validates
 	 * the value with the thumb's own value.
 	 */
-	thumbBlurred = (index: number, owner: object, toAnotherThumb: boolean): void => {
+	thumbBlurred = (index: number, holder: FocusHolder, toAnotherThumb: boolean): void => {
 		this.setActive(-1);
 		if (toAnotherThumb) {
 			return;
 		}
 		this.#field.setTouched(true);
-		this.#field.blur(owner);
+		this.link.releaseFocus(holder);
 		if (this.#field.validationMode !== "onBlur") {
 			return;
 		}

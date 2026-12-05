@@ -5,6 +5,7 @@ import {
 	ControlLabels,
 	FieldControlLink,
 	type FieldRootView,
+	type FocusHolder,
 	LabelableControlId,
 	type LabelableView,
 	type TextInputSource,
@@ -150,7 +151,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		readonly details: OTPFieldRootCompleteEventDetails<T>;
 	} | null = null;
 	#hiddenInput: T["element"] | null = null;
-	#owner: object | null = null;
+	#owner: FocusHolder | null = null;
 	#pendingFocus: { readonly index: number; readonly value: string } | null = null;
 	#root: T["element"] | null = null;
 
@@ -396,16 +397,16 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 * Marks the field focused by the slot `owner`, or releases it while `owner` holds it. A
 	 * disabled field doesn't take the focused state.
 	 */
-	setSlotFocused = (owner: object, focused: boolean): void => {
+	setSlotFocused = (owner: FocusHolder, focused: boolean): void => {
 		if (focused ? this.disabled : this.#owner !== owner) {
 			return;
 		}
 		this.#owner = focused ? owner : null;
 		this.#focused = focused;
 		if (focused) {
-			this.#field.focus(owner);
+			this.link.focus(owner);
 		} else {
-			this.#field.blur(owner);
+			this.link.releaseFocus(owner);
 		}
 	};
 
@@ -427,7 +428,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 * prevented or disabled, the field is focused and the slot becomes the active one. Returns
 	 * whether the platform selects the slot's character (`false` when the slot handed focus on).
 	 */
-	slotFocusIn = (owner: object, index: number, source: TextInputSource): boolean => {
+	slotFocusIn = (owner: FocusHolder, index: number, source: TextInputSource): boolean => {
 		// Focus is still inside the field: a slot that lost it without saying where has not left.
 		this.#leaveTimeout.clear();
 		if (source.prevented || this.disabled) {
@@ -459,7 +460,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		field.setTouched(true);
 		this.#focused = false;
 		if (this.#owner) {
-			field.blur(this.#owner);
+			this.link.releaseFocus(this.#owner);
 		}
 		if (field.validationMode === "onBlur") {
 			void field.commit(this.value);

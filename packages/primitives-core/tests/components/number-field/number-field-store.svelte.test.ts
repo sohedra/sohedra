@@ -401,7 +401,7 @@ describe("NumberField text events", () => {
 		store.inputFocusIn({ prevented: true });
 		expect(field.focus).not.toHaveBeenCalled();
 		store.inputFocusIn({ prevented: false });
-		expect(field.focus).toHaveBeenCalledWith(store.focusOwner);
+		expect(field.focus).toHaveBeenCalledWith(store.link);
 		destroy();
 	});
 
@@ -425,7 +425,7 @@ describe("NumberField text events", () => {
 		expect(onValueCommitted).not.toHaveBeenCalled();
 		store.inputFocusOut(event, { prevented: false });
 		expect(field.setTouched).toHaveBeenCalledWith(true);
-		expect(field.blur).toHaveBeenCalledWith(store.focusOwner);
+		expect(field.blur).toHaveBeenCalledWith(store.link);
 		expect(onValueCommitted).toHaveBeenLastCalledWith(7, { reason: "input-blur", event });
 		destroy();
 	});

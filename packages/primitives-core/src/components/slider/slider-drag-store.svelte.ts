@@ -10,7 +10,7 @@ import {
 	type MeasuredTrack,
 	pickPressedThumb,
 	resolveThumbCollision,
-	type SliderFinger,
+	type SliderProposal,
 	trackFraction,
 	validateMinimumDistance,
 	valueFromFraction,
@@ -49,10 +49,10 @@ export interface SliderPressInput extends SliderPressPosition {
 
 /**
  * What a press asks of the platform: the thumb it drives, when that thumb takes focus, and
- * whether the value jumps to the pointer (`apply` the finger as a `track-press`).
+ * whether the value jumps to the pointer (`apply` the proposal as a `track-press`).
  */
 export interface SliderPress {
-	readonly finger: SliderFinger;
+	readonly proposal: SliderProposal;
 	readonly jump: boolean;
 	/**
 	 * `now`, or `next-frame` (after the press settles), or `keep`: the thumb has focus already, and
@@ -82,7 +82,7 @@ export interface SliderDragView<T extends PlatformTypes = PlatformTypes> {
 	readonly thumbs: { elementAt(index: number): T["element"] | null };
 	setActive(index: number): void;
 	setValue(next: SliderValue, details: SliderRootChangeEventDetails<T>): boolean;
-	commit(
+	commitValue(
 		value: SliderValue,
 		reason: SliderRootChangeEventReason,
 		event: PlatformEvent<T, SliderRootChangeEventReason>,
@@ -144,7 +144,7 @@ export class SliderDragStore<T extends PlatformTypes = PlatformTypes> {
 	 * Where the pointer would put the thumbs, for the pressed thumb: `null` without a control or a
 	 * pressed thumb.
 	 */
-	finger(position: SliderPointerPosition): SliderFinger | null {
+	proposal(position: SliderPointerPosition): SliderProposal | null {
 		const root = this.#root;
 		const thumbIndex = this.#pressedIndex;
 		const values = root.values;
@@ -222,7 +222,7 @@ export class SliderDragStore<T extends PlatformTypes = PlatformTypes> {
 	 * A press on the control started a gesture: picks the thumb it drives and measures the track's
 	 * inset. Returns where the pointer puts the thumbs, or `null` when no thumb can move.
 	 */
-	start = (position: SliderPressPosition): SliderFinger | null => {
+	start = (position: SliderPressPosition): SliderProposal | null => {
 		const root = this.#root;
 		const values = root.values;
 		this.#pressedValues = values.length > 1 ? values.slice() : null;
@@ -239,7 +239,7 @@ export class SliderDragStore<T extends PlatformTypes = PlatformTypes> {
 		if (root.inset && thumb) {
 			this.#insetOffset = thumb.size / 2;
 		}
-		return this.finger(position);
+		return this.proposal(position);
 	};
 
 	/**
@@ -248,13 +248,13 @@ export class SliderDragStore<T extends PlatformTypes = PlatformTypes> {
 	 * press waits for the drag threshold and always jumps. `null` when no thumb can move.
 	 */
 	press = (input: SliderPressInput): SliderPress | null => {
-		const finger = this.start(input);
-		if (finger == null) {
+		const proposal = this.start(input);
+		if (proposal == null) {
 			return null;
 		}
 		const thumbFocused =
 			typeof input.thumbFocused === "function"
-				? input.thumbFocused(finger.thumbIndex)
+				? input.thumbFocused(proposal.thumbIndex)
 				: input.thumbFocused;
 		let focus: SliderPress["focus"] = "now";
 		if (input.kind === "pointer") {
@@ -262,7 +262,7 @@ export class SliderDragStore<T extends PlatformTypes = PlatformTypes> {
 			this.#dragging = true;
 		}
 		this.#moves = 0;
-		return { finger, focus, jump: input.kind === "touch" || !this.pressedOnThumb };
+		return { proposal, focus, jump: input.kind === "touch" || !this.pressedOnThumb };
 	};
 
 	/**
@@ -270,20 +270,20 @@ export class SliderDragStore<T extends PlatformTypes = PlatformTypes> {
 	 * pressed one's place (the caller moves focus to it). Returns whether the value was applied.
 	 */
 	apply = (
-		finger: SliderFinger,
+		proposal: SliderProposal,
 		reason: PointerReason,
 		event: PlatformEvent<T, PointerReason>,
 	): boolean => {
 		const applied = this.#root.setValue(
-			finger.value,
-			createChangeEventDetails(reason, event, undefined, { activeThumbIndex: finger.thumbIndex }),
+			proposal.value,
+			createChangeEventDetails(reason, event, undefined, { activeThumbIndex: proposal.thumbIndex }),
 		);
 		if (applied) {
-			this.#interactionValue = finger.value;
-			this.#setLatest(Array.isArray(finger.value) ? finger.value : [finger.value]);
+			this.#interactionValue = proposal.value;
+			this.#setLatest(Array.isArray(proposal.value) ? proposal.value : [proposal.value]);
 			// Only an applied swap moves the gesture: a canceled one keeps the pressed thumb.
-			if (finger.didSwap) {
-				this.#updatePressedThumb(finger.thumbIndex);
+			if (proposal.didSwap) {
+				this.#updatePressedThumb(proposal.thumbIndex);
 			}
 		}
 		return applied;
@@ -291,23 +291,26 @@ export class SliderDragStore<T extends PlatformTypes = PlatformTypes> {
 
 	/**
 	 * The pointer moved: after a couple of moves the gesture is a drag, and the value follows the
-	 * pointer within the minimum distance. Returns the applied finger (the caller focuses a thumb
+	 * pointer within the minimum distance. Returns the applied proposal (the caller focuses a thumb
 	 * it swapped to), or `null`.
 	 */
 	move = (
 		position: SliderPointerPosition,
 		event: PlatformEvent<T, typeof REASONS.drag>,
-	): SliderFinger | null => {
+	): SliderProposal | null => {
 		this.#moves += 1;
-		const finger = this.finger(position);
+		const proposal = this.proposal(position);
 		const root = this.#root;
-		if (!finger || !validateMinimumDistance(finger.value, root.step, root.minStepsBetweenValues)) {
+		if (
+			!proposal ||
+			!validateMinimumDistance(proposal.value, root.step, root.minStepsBetweenValues)
+		) {
 			return null;
 		}
 		if (!this.#dragging && this.#moves > INTENTIONAL_DRAG_COUNT_THRESHOLD) {
 			this.#dragging = true;
 		}
-		return this.apply(finger, REASONS.drag, event) ? finger : null;
+		return this.apply(proposal, REASONS.drag, event) ? proposal : null;
 	};
 
 	/**
@@ -323,7 +326,7 @@ export class SliderDragStore<T extends PlatformTypes = PlatformTypes> {
 		if (Array.isArray(value) && value.length !== root.values.length) {
 			this.#interactionValue = null;
 		} else if (value != null) {
-			root.commit(value, root.lastChangeReason, event);
+			root.commitValue(value, root.lastChangeReason, event);
 		}
 		this.#pressedIndex = -1;
 	};

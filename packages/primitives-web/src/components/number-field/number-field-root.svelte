@@ -15,17 +15,12 @@
 	import { NumberFieldStore } from "@sohedra/primitives-core/number-field";
 	import { BROWSER } from "esm-env";
 	import { flushSync } from "svelte";
-	import type { Attachment } from "svelte/attachments";
-	import type { FocusEventHandler, FormEventHandler, HTMLInputAttributes } from "svelte/elements";
+	import type { FocusEventHandler, HTMLInputAttributes } from "svelte/elements";
 
 	import {
-		attachFieldInput,
-		attachUserChanges,
 		FieldRootContext,
-		fieldValidationProps,
-		isUserChangeEvent,
 		LabelableContext,
-		onFormReset,
+		useFieldNativeInput,
 	} from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
@@ -107,67 +102,42 @@
 	NumberFieldRootContext.set(numberField);
 
 	// 3. Shared behaviours
-	const validation = fieldValidationProps(numberField.field, numberField.labelable, numberField);
-	const attachToField = attachFieldInput(numberField.field, numberField.link);
+	// The hidden number input holds the value for forms and native validation (step, range,
+	// required), announces the user's steps and takes a value set from outside (autofill, a script).
+	const native = useFieldNativeInput(numberField, {
+		value: () => serialize(numberField.value),
+		changes: numberField.userChanges,
+		set: (input, event) => {
+			numberField.textEntry.autofill(input.valueAsNumber, event, {
+				prevented: event.defaultPrevented,
+			});
+			// Flushed so the input's value can be compared with the store's now: an ignored or
+			// canceled value is set back.
+			flushSync();
+		},
+	});
 
 	// 4. Own wiring
-	// The hidden number input holds the value for forms and native validation (step, range,
-	// required), announces the user's steps, takes a value set from outside (autofill, a script),
-	// and passes its focus to the visible input.
+	// The hidden input passes its focus to the visible input.
 	const onfocus: FocusEventHandler<HTMLInputElement> = () => {
 		focusInputAtEnd(numberField.input as HTMLElement | null);
 	};
 
-	// A value set from outside comes as `input` or `change`; a step the input announces is none.
-	const onValueSet: FormEventHandler<HTMLInputElement> = (event) => {
-		if (isUserChangeEvent(event)) {
-			return;
-		}
-		const input = event.currentTarget;
-		numberField.textEntry.autofill(input.valueAsNumber, event, {
-			prevented: event.defaultPrevented,
-		});
-		// Flushed so the input's value can be compared with the store's now: an ignored or canceled
-		// value is set back.
-		flushSync();
-		const text = serialize(numberField.value);
-		if (input.value !== text) {
-			input.value = text;
-		}
-	};
-
-	/** Keeps the hidden input's value and default in step with the store, and follows form resets. */
-	const attachValue: Attachment<HTMLInputElement> = (input) => {
-		// Native validity sees a value the app set before the field's change watcher reads it.
-		$effect.pre(() => {
-			const text = serialize(numberField.value);
-			if (input.value !== text) {
-				input.value = text;
-			}
-			// The default follows the value, so the browser's own reset keeps it until the store
-			// restores `defaultValue`.
-			if (input.defaultValue !== text) {
-				input.defaultValue = text;
-			}
-		});
-		return onFormReset(input, numberField.reset);
-	};
-
-	const attachments = attachmentProps<HTMLInputElement>(
-		attachRef<HTMLInputElement>(
-			(element) => (inputRef = element),
-			() => inputRef,
+	const attachments = {
+		...attachmentProps<HTMLInputElement>(
+			attachRef<HTMLInputElement>(
+				(element) => (inputRef = element),
+				() => inputRef,
+			),
 		),
-		attachValue,
-		attachUserChanges(numberField.userChanges),
-		attachToField,
-	);
+		...native.attachments,
+	};
 
 	const hidden: HTMLInputAttributes = $derived({
-		...validation({}),
+		...native.after({}),
 		onfocus,
-		oninput: onValueSet,
-		onchange: onValueSet,
+		oninput: native.onValueSet,
+		onchange: native.onValueSet,
 		type: "number",
 		form: numberField.form,
 		name: numberField.name,

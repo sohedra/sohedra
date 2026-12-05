@@ -28,7 +28,7 @@
 <script lang="ts">
 	import { REASONS, watch } from "@sohedra/primitives-core/foundation/kernel";
 	import { isTouchLikePointerType } from "@sohedra/primitives-core/foundation/press";
-	import type { MeasuredTrack, SliderFinger, SliderPress } from "@sohedra/primitives-core/slider";
+	import type { MeasuredTrack, SliderProposal, SliderPress } from "@sohedra/primitives-core/slider";
 	import type { Attachment } from "svelte/attachments";
 	import type { PointerEventHandler } from "svelte/elements";
 	import { on } from "svelte/events";
@@ -36,6 +36,7 @@
 	import {
 		activeElement,
 		attachmentProps,
+		changePointerCapture,
 		contains,
 		getTarget,
 		isElement,
@@ -118,7 +119,7 @@
 
 	/** Moves focus to the pressed thumb as the press asks (a pointer's waits a frame). */
 	function focusPressedThumb(pressed: SliderPress) {
-		const index = pressed.finger.thumbIndex;
+		const index = pressed.proposal.thumbIndex;
 		if (pressed.focus === "now") {
 			focusThumb(index);
 		} else if (pressed.focus === "next-frame") {
@@ -135,13 +136,13 @@
 	}
 
 	/** Applies a pointer's value; an applied swap moves focus to the thumb now driven. */
-	function applyFinger(
-		finger: SliderFinger,
+	function applyProposal(
+		proposal: SliderProposal,
 		reason: typeof REASONS.trackPress | typeof REASONS.drag,
 		event: PointerEvent | TouchEvent,
 	) {
-		if (drag.apply(finger, reason, event) && finger.didSwap) {
-			focusThumb(finger.thumbIndex);
+		if (drag.apply(proposal, reason, event) && proposal.didSwap) {
+			focusThumb(proposal.thumbIndex);
 		}
 	}
 
@@ -155,9 +156,9 @@
 			handleEnd(event);
 			return;
 		}
-		const finger = drag.move({ point, track: measureTrack() }, event);
-		if (finger?.didSwap) {
-			focusThumb(finger.thumbIndex);
+		const proposal = drag.move({ point, track: measureTrack() }, event);
+		if (proposal?.didSwap) {
+			focusThumb(proposal.thumbIndex);
 		}
 	}
 
@@ -220,7 +221,7 @@
 			}
 			focusPressedThumb(pressed);
 			if (pressed.jump) {
-				applyFinger(pressed.finger, REASONS.trackPress, event);
+				applyProposal(pressed.proposal, REASONS.trackPress, event);
 			}
 		}
 		// Native, not `on()`: the moves after this touch must be heard at once.
@@ -258,10 +259,10 @@
 		}
 		focusPressedThumb(pressed);
 		if (pressed.jump) {
-			applyFinger(pressed.finger, REASONS.trackPress, event);
+			applyProposal(pressed.proposal, REASONS.trackPress, event);
 		}
 		if (event.pointerId) {
-			control.setPointerCapture(event.pointerId);
+			changePointerCapture(control, event.pointerId, "setPointerCapture");
 		}
 		// A touch or pen press can be followed by a compatibility `touchstart` (Apple Pencil).
 		pointerGesture = isTouchLikePointerType(event.pointerType as "touch" | "pen" | "mouse" | "");

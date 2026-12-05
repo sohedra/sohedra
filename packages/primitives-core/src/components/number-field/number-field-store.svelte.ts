@@ -134,8 +134,6 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #value: Controllable<number | null | undefined>;
 	/** The field as its Field sees it: value, name, filled, disabled. */
 	readonly link: FieldControlLink<T>;
-	/** The token the field's focused state is held by: the link, as for every control. */
-	readonly focusOwner: object;
 	/** The labelable the number field is in. */
 	readonly labelable: LabelableView;
 	/** The input's id in its labelable (a Field's label points at it). */
@@ -260,7 +258,6 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 			}),
 			{ field: deps.field },
 		);
-		this.focusOwner = this.link;
 		this.labelable = deps.labelable;
 		this.controlId = new LabelableControlId(() => ({ id: props().id }), {
 			labelable: deps.labelable,
@@ -402,7 +399,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 		if (source.prevented || this.disabled) {
 			return;
 		}
-		this.#field.focus(this.focusOwner);
+		this.link.focus();
 	};
 
 	/**
@@ -417,7 +414,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 			return;
 		}
 		this.#field.setTouched(true);
-		this.#field.blur(this.focusOwner);
+		this.link.releaseFocus();
 		this.textEntry.blur(event);
 	};
 

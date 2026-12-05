@@ -11,6 +11,7 @@ export {
 	replaceOTPValue,
 	stripOTPWhitespace,
 } from "./otp-field-rules.js";
+export { OTPFieldInputStore, type OTPFieldInputStoreDeps } from "./otp-field-input-store.svelte.js";
 export {
 	type OTPFieldSlotBlurSource,
 	OTPFieldStore,

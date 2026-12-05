@@ -5,14 +5,11 @@ import type {
 	LabelableView,
 	TextInputSource,
 } from "@sohedra/primitives-core/foundation/form";
-import type { Attachment } from "svelte/attachments";
 import type { FormEventHandler } from "svelte/elements";
 
 import { attachmentProps, type Props, type WebTypes } from "../kernel/index.js";
-import { attachFieldInput } from "./form-field-input.js";
 import { attachFocusTarget } from "./form-focus-target.js";
-import { onFormReset } from "./form-reset.js";
-import { fieldValidationProps } from "./form-validation-props.js";
+import { useFieldNativeInput } from "./form-native-input.svelte.js";
 
 /** What the wiring reads of a control that holds a value in a Field (Field.Control). */
 export interface FieldValueControlView {
@@ -52,19 +49,17 @@ export interface FieldValueControl {
 }
 
 /**
- * A control that holds a value in a Field (Field.Control): its id and label, the text its element
+ * A control that holds a value in a Field (Field.Control), whose one element is both the focus
+ * target and the native input: its id and label, the text its element
  * shows (typed, or set from outside with `input` or `change`), its native input registered with
  * the field, the element a form focuses, and the native form reset, which restores the default
  * without the change callback.
  */
 export function useFieldValueControl(store: FieldValueControlView): FieldValueControl {
-	const { field, labelable, controlId } = store;
-	const attachReset: Attachment<HTMLElement> = (element) => onFormReset(element, store.reset);
-	const attachments = attachmentProps(
-		attachFocusTarget(store.link),
-		attachFieldInput(field, store.link),
-		attachReset,
-	);
+	const { labelable, controlId } = store;
+	// One element is both halves: the focus target and the native input.
+	const native = useFieldNativeInput(store);
+	const attachments = { ...attachmentProps(attachFocusTarget(store.link)), ...native.attachments };
 
 	// Typing sends `input`; autofill or a script may send `change` alone. A canceled or declined
 	// change, or a disabled control, shows the store's value again.
@@ -87,6 +82,6 @@ export function useFieldValueControl(store: FieldValueControlView): FieldValueCo
 				...attachments,
 			};
 		},
-		after: fieldValidationProps(field, labelable, store),
+		after: native.after,
 	};
 }

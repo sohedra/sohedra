@@ -28,6 +28,14 @@ export interface FieldControlLinkProps<T extends PlatformTypes = PlatformTypes> 
 }
 
 /**
+ * The token a field's focused state is held by: a control's link, or a part that shares one (each
+ * of a slider's thumbs, each OTP slot), whose own `disabled` keeps it from taking the state.
+ */
+export interface FocusHolder {
+	readonly disabled?: boolean | undefined;
+}
+
+/**
  * Connects a control to its field under an owner token and turns value changes into the field's
  * dirty and validation state. A change the field hasn't seen is programmatic and validates as a
  * controlled value; a user change is bracketed by `beginUserChange` and `endUserChange`.
@@ -116,19 +124,25 @@ export class FieldControlLink<
 		this.#field.valueChanged(this.#seen, validate);
 	};
 
-	/** The control took focus: its field is focused, unless the control is disabled. */
-	focus = (): void => {
-		if (!this.disabled) {
-			this.#field.focus(this);
+	/**
+	 * The control took focus: its field is focused by `holder`, unless the control or the holder is
+	 * disabled. The holder is the link, or a part that shares it (a slider's thumb, an OTP slot).
+	 */
+	focus = (holder: FocusHolder = this): void => {
+		if (this.canFocus(holder)) {
+			this.#field.focus(holder);
 		}
 	};
 
+	/** Whether `holder` may hold the field's focused state: neither it nor the control is disabled. */
+	canFocus = (holder: FocusHolder = this): boolean => !this.disabled && !holder.disabled;
+
 	/**
 	 * The control no longer holds focus, without a blur the field counts: it was disabled or
-	 * unmounted while focused. The field lets go of the focused state this link holds.
+	 * unmounted while focused. The field lets go of the focused state `holder` holds.
 	 */
-	releaseFocus = (): void => {
-		this.#field.blur(this);
+	releaseFocus = (holder: FocusHolder = this): void => {
+		this.#field.blur(holder);
 	};
 
 	/**
