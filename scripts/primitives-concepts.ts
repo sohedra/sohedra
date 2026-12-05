@@ -50,6 +50,13 @@ const CONTEXT_CAST = /\b\w+Context\.set\([^;]*?\bas\s+unknown\s+as\b/g;
 // object literal named for a state that reads a store. Core computes it; a part's own props pass.
 const PART_STATE_BUILT =
 	/\bstate=\{[^}]*?(?:\?|\|\|)|\b[\w$]*(?:State|state)\b\s*(?::[^=;]+)?=\s*\$derived(?:\.by)?\(\s*(?:\(\)\s*=>\s*\(?\s*)?\{[^}]*\./g;
+// A native listener, kept only with a comment above saying why `on` won't do (architecture.md
+// § Wiring); a `flushSync`, only with a comment saying why it can't wait (code.md).
+const NATIVE_LISTENER = /\.addEventListener\(/g;
+const NATIVE_REASON = /\bnative\b/i;
+const NATIVE_REASON_LINES = 12;
+const FLUSH_SYNC = /\bflushSync\(/g;
+const FLUSH_REASON_LINES = 3;
 // A parameter that is an optional boolean or defaults to one; `flagParameter` checks it is one.
 const FLAG =
 	/([\w$]+)\s*(?:\?\s*:\s*boolean\b(?:\s*\|\s*undefined\b)?|(?::\s*boolean\b(?:\s*\|\s*undefined\b)?\s*)?=\s*(?:true|false)\b)(?=\s*[,)])/g;
@@ -104,8 +111,25 @@ export function checkPrimitivesConcepts(root: string): string[] {
 		const src = join(root, "packages", pkg, "src");
 		if (!existsSync(src)) continue;
 		for (const { file, path } of sourceFiles(root, { under: src, names: /\.(?:ts|svelte)$/ })) {
-			const { code } = codeText(readFileSync(path, "utf8"), file, { strings: true });
+			const { code, comments } = codeText(readFileSync(path, "utf8"), file, { strings: true });
 			const lineOf = (index: number): number => code.slice(0, index).split("\n").length;
+			// Whether a comment matching `text` ends on `line` or within `lines` lines above it.
+			const commented = (line: number, lines: number, text: RegExp = /./): boolean =>
+				comments.some((c) => c.end <= line && c.end >= line - lines && text.test(c.text));
+			for (const found of code.matchAll(NATIVE_LISTENER)) {
+				if (commented(lineOf(found.index), NATIVE_REASON_LINES, NATIVE_REASON)) continue;
+				findings.push({
+					key: `${file}#native-listener`,
+					message: `${file}:${lineOf(found.index)}: a native listener with no comment saying why. Use \`on\` from \`svelte/events\`, or say above why it stays native (contributing/architecture.md § Wiring).`,
+				});
+			}
+			for (const found of code.matchAll(FLUSH_SYNC)) {
+				if (commented(lineOf(found.index), FLUSH_REASON_LINES)) continue;
+				findings.push({
+					key: `${file}#flush-sync`,
+					message: `${file}:${lineOf(found.index)}: a \`flushSync\` with no comment saying why the update can't wait (contributing/code.md).`,
+				});
+			}
 			for (const found of code.matchAll(DERIVED_LITERAL)) {
 				findings.push({
 					key: `${file}#derived-literal`,

@@ -42,6 +42,7 @@ export function useDismissPopup(popup: PopupView<WebTypes>): DismissPopup {
 		};
 		const listenerOf = (type: string) =>
 			type === "mousedown" || type === "pointerdown" ? onPress : mark;
+		// Native, as said above.
 		for (const type of PRESS_EVENTS) {
 			element.addEventListener(type, listenerOf(type), true);
 		}

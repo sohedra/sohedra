@@ -6,6 +6,7 @@ import type {
 	NavigationMenuTriggerStore,
 } from "@sohedra/primitives-core/navigation-menu";
 import { untrack } from "svelte";
+import { on } from "svelte/events";
 
 import { ownerWindow, webScheduler, type WebTypes } from "../../foundation/kernel/index.js";
 import { getCssDimensions } from "../../foundation/position/index.js";
@@ -298,10 +299,10 @@ export function useNavigationMenuSizing(
 		}
 		const win = ownerWindow(positioner);
 		const onResize = () => resizeFrame.request(() => syncCurrentSize(popup, positioner));
-		win.addEventListener("resize", onResize);
+		const offResize = on(win, "resize", onResize);
 		return () => {
 			resizeFrame.cancel();
-			win.removeEventListener("resize", onResize);
+			offResize();
 		};
 	});
 

@@ -113,6 +113,7 @@ export function useToastSwipe(root: ToastRootStore<WebTypes>): ToastSwipe {
 		stopListening?.abort();
 		stopListening = new AbortController();
 		const doc = ownerDocument(current);
+		// Native: `on` would add these pointer listeners a microtask late, after a quick release.
 		doc.addEventListener("pointerup", end, { signal: stopListening.signal });
 		doc.addEventListener("pointercancel", end, { signal: stopListening.signal });
 		changePointerCapture(current, event.pointerId, "setPointerCapture");

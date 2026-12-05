@@ -73,6 +73,7 @@ export function waitForAnimations(
 
 	const nextFrame = () => {
 		const cancel = webScheduler.frame(exec);
+		// Native: an AbortSignal is no element, so Svelte's event handling has no part in it.
 		signal.addEventListener("abort", cancel, { once: true });
 	};
 
@@ -90,6 +91,7 @@ export function waitForAnimations(
 			}
 		});
 		observer.observe(element, { attributes: true, attributeFilter: [attribute] });
+		// Native: an AbortSignal is no element.
 		signal.addEventListener("abort", () => observer.disconnect(), { once: true });
 		return;
 	}

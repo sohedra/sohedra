@@ -147,6 +147,7 @@
 	function release(event: PointerEvent) {
 		exitPointerLock();
 		const didMove = scrub.end(event);
+		// The scrub's end renders before this handler returns, ahead of the click that may follow.
 		flushSync();
 		// A press that didn't move is a click. While the pointer is locked the browser clicks the
 		// lock element instead; without a lock the native click arrives after `pointerup` in the

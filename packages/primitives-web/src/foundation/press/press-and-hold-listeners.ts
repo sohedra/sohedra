@@ -1,4 +1,5 @@
 import type { PressAndHoldListeners } from "@sohedra/primitives-core/foundation/press";
+import { on } from "svelte/events";
 
 import { ownerWindow } from "../kernel/index.js";
 
@@ -22,9 +23,7 @@ export function pressAndHoldListeners<E>(
 		},
 		blockContextMenu() {
 			const win = ownerWindow(getElement());
-			const listener = (event: Event) => event.preventDefault();
-			win.addEventListener("contextmenu", listener);
-			return () => win.removeEventListener("contextmenu", listener);
+			return on(win, "contextmenu", (event) => event.preventDefault());
 		},
 	};
 }

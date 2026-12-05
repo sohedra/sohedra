@@ -552,15 +552,16 @@ export function useFocusManager(
 				removals?.observe(positioner, { childList: true, subtree: true });
 			}
 			const offWindowBlur = on(ownerWindow(doc), "blur", handleWindowBlur);
-			if (positioner && portal) {
-				positioner.addEventListener("focusout", markInsideTree, true);
-			}
+			const offInsideTree =
+				positioner && portal
+					? on(positioner, "focusout", markInsideTree, { capture: true })
+					: undefined;
 			return () => {
 				anchorElement?.removeEventListener("focusout", handleFocusOutside);
 				anchorElement?.removeEventListener("pointerdown", markPointerDown);
 				positioner?.removeEventListener("focusin", handleFocusIn);
 				positioner?.removeEventListener("focusout", handleFocusOutside);
-				positioner?.removeEventListener("focusout", markInsideTree, true);
+				offInsideTree?.();
 				removals?.disconnect();
 				offWindowBlur();
 				cancelRestoreFocus?.();

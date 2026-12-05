@@ -56,6 +56,7 @@ export function useTriggerGuards(
 				const floating = floatingOf(store);
 				const trigger = triggerElement();
 				if (floating && isOutsideEvent(event, floating)) {
+					// The viewport stops being inert now: `focus()` can't land in an inert subtree.
 					flushSync(() => store.setViewportInert(false));
 					(guards.afterInside ?? trigger)?.focus();
 					return;

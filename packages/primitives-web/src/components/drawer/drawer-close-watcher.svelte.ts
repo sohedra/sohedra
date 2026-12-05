@@ -43,6 +43,7 @@ export function useDrawerCloseWatcher(drawer: DrawerStore<WebTypes>): void {
 		};
 		// The browser destroys the watcher before `close`: the request is handled from `cancel`.
 		const watcher = new CloseWatcherCtor();
+		// Native: a CloseWatcher is no element, so Svelte's event handling has no part in it.
 		watcher.addEventListener("cancel", onCancel);
 		return () => {
 			watcher.removeEventListener("cancel", onCancel);

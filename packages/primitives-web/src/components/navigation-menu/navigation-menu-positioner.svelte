@@ -6,6 +6,7 @@
 	import { initialPosition, PositionerStore } from "@sohedra/primitives-core/foundation/position";
 	import { PositionerInstant } from "@sohedra/primitives-core/navigation-menu";
 	import { flushSync, untrack } from "svelte";
+	import { on } from "svelte/events";
 
 	import {
 		attachClaim,
@@ -119,11 +120,11 @@
 				(event.type === "focusin" ? enableFocusInside : disableFocusInside)(node);
 			}
 		};
-		node.addEventListener("focusin", onFocus, true);
-		node.addEventListener("focusout", onFocus, true);
+		const offFocusIn = on(node, "focusin", onFocus, { capture: true });
+		const offFocusOut = on(node, "focusout", onFocus, { capture: true });
 		return () => {
-			node.removeEventListener("focusin", onFocus, true);
-			node.removeEventListener("focusout", onFocus, true);
+			offFocusIn();
+			offFocusOut();
 		};
 	});
 
@@ -134,9 +135,8 @@
 		}
 		const win = ownerWindow(store.popup.positionerElement as HTMLElement | null);
 		untrack(() => instant.opened());
-		const onResize = () => flushSync(() => instant.resize());
-		win.addEventListener("resize", onResize);
-		return () => win.removeEventListener("resize", onResize);
+		// `data-instant` must be on the element before the resized layout paints, or it animates.
+		return on(win, "resize", () => flushSync(() => instant.resize()));
 	});
 
 	// The instant timers never outlive the Positioner.
