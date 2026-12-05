@@ -9,12 +9,7 @@
 	import { bound, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { SelectStore, type SelectStoreProps } from "@sohedra/primitives-core/select";
 
-	import {
-		FieldRootContext,
-		LabelableContext,
-		NULL_FIELD,
-		NULL_LABELABLE,
-	} from "../../foundation/form/index.js";
+	import { FieldRootContext, LabelableContext } from "../../foundation/form/index.js";
 	import { fallbackEvent, type WebTypes } from "../../foundation/kernel/index.js";
 	import { useListHiddenInput, useListNavigation } from "../../foundation/list/index.js";
 	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
@@ -86,8 +81,8 @@
 				// Boundary: the store writes back a value of the type it was given.
 				(next) => (value = next as typeof value),
 			),
-			field: FieldRootContext.getOr(NULL_FIELD),
-			labelable: LabelableContext.getOr(NULL_LABELABLE),
+			field: FieldRootContext.current(),
+			labelable: LabelableContext.current(),
 			defaultId: sohedraId(uid),
 			...usePopupRootDeps(sohedraId(uid, "popup")),
 		},

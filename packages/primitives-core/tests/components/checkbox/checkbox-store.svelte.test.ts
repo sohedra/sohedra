@@ -17,6 +17,7 @@ import {
 	type FieldRootView,
 	type LabelableView,
 	NULL_FIELD,
+	NULL_FIELDSET,
 	NULL_LABELABLE,
 } from "../../../src/foundation/form/index.js";
 import { bound, type PlatformTypes, REASONS } from "../../../src/foundation/kernel/index.js";
@@ -60,6 +61,7 @@ function createGroup(initial: Partial<MutableGroupProps> = {}) {
 			(next) => (props.value = next),
 		),
 		field: NULL_FIELD,
+		fieldset: NULL_FIELDSET,
 		labelable: NULL_LABELABLE,
 	});
 	return { props, group };
@@ -85,7 +87,7 @@ function setup(
 			(next) => (props.checked = next),
 		),
 		field: deps.field ?? NULL_FIELD,
-		fieldset: deps.fieldset,
+		fieldset: deps.fieldset ?? NULL_FIELDSET,
 		fieldItem: { disabled: deps.itemDisabled ?? false },
 		group: deps.group ?? null,
 		labelable: deps.labelable ?? NULL_LABELABLE,

@@ -16,7 +16,6 @@
 		contains,
 		DirectionContext,
 		getTarget,
-		LTR,
 		mergePropsN,
 		Part,
 		webPlatform,
@@ -40,7 +39,7 @@
 	// 2. Store and context
 	const store = NavigationMenuRootContext.get("NavigationMenu.Content");
 	const item = NavigationMenuItemContext.get("NavigationMenu.Content");
-	const direction = DirectionContext.getOr(LTR);
+	const direction = DirectionContext.current();
 	const content = new NavigationMenuContentStore<WebTypes>(
 		() => ({ itemValue: item.value, keepMounted }),
 		{ root: store },

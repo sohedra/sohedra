@@ -5,7 +5,11 @@
 import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
 import type { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
 import type { PositionerStore } from "@sohedra/primitives-core/foundation/position";
-import type { TooltipDelayGroupStore, TooltipStore } from "@sohedra/primitives-core/tooltip";
+import {
+	DEFAULT_DELAY_GROUP,
+	type TooltipDelayGroupStore,
+	type TooltipStore,
+} from "@sohedra/primitives-core/tooltip";
 
 import type { WebTypes } from "../../foundation/kernel/index.js";
 
@@ -23,4 +27,6 @@ export const TooltipPositionerContext =
 export const TooltipPortalContext = defineContext<PopupPortalStore<WebTypes>>("Tooltip.Portal");
 
 /** The delay group of a Tooltip.Provider; tooltips outside one share the default group. */
-export const TooltipProviderContext = defineContext<TooltipDelayGroupStore>("Tooltip.Provider");
+export const TooltipProviderContext = defineContext<TooltipDelayGroupStore>("Tooltip.Provider", {
+	fallback: DEFAULT_DELAY_GROUP,
+});

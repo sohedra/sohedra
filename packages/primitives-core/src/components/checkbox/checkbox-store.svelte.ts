@@ -7,8 +7,6 @@ import {
 	type InputRegistration,
 	LabelableControlId,
 	type LabelableView,
-	NULL_FIELD_ITEM,
-	NULL_LABELABLE,
 } from "../../foundation/form/index.js";
 import {
 	type Bound,
@@ -60,14 +58,14 @@ export interface CheckboxStoreDeps<T extends PlatformTypes> {
 	readonly checked: Bound<boolean | undefined>;
 	/** The field the checkbox is in: `NULL_FIELD` outside a Field. */
 	readonly field: FieldRootView<T>;
-	/** The fieldset around the checkbox: disabling it disables the checkbox. Absent means not. */
-	readonly fieldset?: FieldsetView | undefined;
-	/** The Field.Item the checkbox is in: disabling it disables the checkbox. Absent means none. */
-	readonly fieldItem?: FieldItemView | undefined;
+	/** The fieldset around the checkbox: disabling it disables the checkbox. `NULL_FIELDSET` outside one. */
+	readonly fieldset: FieldsetView;
+	/** The Field.Item the checkbox is in: disabling it disables the checkbox. `NULL_FIELD_ITEM` outside one. */
+	readonly fieldItem: FieldItemView;
 	/** The CheckboxGroup the checkbox is in, or `null`. */
 	readonly group: CheckboxGroupStore<T> | null;
-	/** The labelable the checkbox is in. Absent means none. */
-	readonly labelable?: LabelableView | undefined;
+	/** The labelable the checkbox is in. `NULL_LABELABLE` outside one. */
+	readonly labelable: LabelableView;
 	/** The hidden input's id when neither the `id` prop nor the labelable gives one. */
 	readonly inputId?: string | undefined;
 }
@@ -82,7 +80,7 @@ export class CheckboxStore<T extends PlatformTypes = PlatformTypes> {
 	/** The `checked` binding as given: `undefined` while the checkbox is uncontrolled. */
 	readonly #binding: Bound<boolean | undefined>;
 	readonly #field: FieldRootView<T>;
-	readonly #fieldset: FieldsetView | undefined;
+	readonly #fieldset: FieldsetView;
 	readonly #fieldItem: FieldItemView;
 	readonly #group: CheckboxGroupStore<T> | null;
 
@@ -117,7 +115,7 @@ export class CheckboxStore<T extends PlatformTypes = PlatformTypes> {
 	readonly disabled: boolean = $derived.by(
 		() =>
 			this.#field.disabled ||
-			(this.#fieldset?.disabled ?? false) ||
+			this.#fieldset.disabled ||
 			this.#fieldItem.disabled ||
 			(this.#group?.disabled ?? false) ||
 			(this.#props().disabled ?? false),
@@ -224,7 +222,7 @@ export class CheckboxStore<T extends PlatformTypes = PlatformTypes> {
 		this.#binding = deps.checked;
 		this.#field = deps.field;
 		this.#fieldset = deps.fieldset;
-		this.#fieldItem = deps.fieldItem ?? NULL_FIELD_ITEM;
+		this.#fieldItem = deps.fieldItem;
 		this.#group = deps.group;
 		this.#own = new Controllable<boolean>({
 			source: deps.checked,
@@ -241,7 +239,7 @@ export class CheckboxStore<T extends PlatformTypes = PlatformTypes> {
 			}),
 			{ field: deps.field },
 		);
-		const labelable = deps.labelable ?? NULL_LABELABLE;
+		const labelable = deps.labelable;
 		this.labelable = labelable;
 		// An empty `id` falls back to the labelable's control id.
 		this.controlId = new LabelableControlId(

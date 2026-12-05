@@ -5,7 +5,6 @@ import {
 	type FieldsetView,
 	LabelableControlId,
 	type LabelableView,
-	NULL_LABELABLE,
 } from "../../foundation/form/index.js";
 import { type Bound, Controllable, type PlatformTypes } from "../../foundation/kernel/index.js";
 import type { SwitchRootChangeEventDetails, SwitchRootState } from "./switch-types.js";
@@ -44,10 +43,10 @@ export interface SwitchStoreDeps<T extends PlatformTypes> {
 	readonly checked: Bound<boolean | undefined>;
 	/** The field the switch is in: `NULL_FIELD` outside a Field. */
 	readonly field: FieldRootView<T>;
-	/** The fieldset around the switch: disabling it disables the switch. Absent means not disabled. */
-	readonly fieldset?: FieldsetView | undefined;
-	/** The labelable the switch is in. Absent means none. */
-	readonly labelable?: LabelableView | undefined;
+	/** The fieldset around the switch: disabling it disables the switch. `NULL_FIELDSET` outside one. */
+	readonly fieldset: FieldsetView;
+	/** The labelable the switch is in. `NULL_LABELABLE` outside one. */
+	readonly labelable: LabelableView;
 	/** The hidden input's id when neither the `id` prop nor the labelable gives one. */
 	readonly inputId?: string | undefined;
 }
@@ -57,7 +56,7 @@ export class SwitchStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => SwitchStoreProps<T>;
 	readonly #field: FieldRootView<T>;
-	readonly #fieldset: FieldsetView | undefined;
+	readonly #fieldset: FieldsetView;
 
 	// 2. Owned objects
 	/** The checked state: the `checked` binding when controlled, else the store's own. */
@@ -77,10 +76,7 @@ export class SwitchStore<T extends PlatformTypes = PlatformTypes> {
 	readonly defaultChecked: boolean = $derived.by(() => Boolean(this.#props().defaultChecked));
 	/** Whether the switch ignores user interaction: its own prop, its field's or its fieldset's. */
 	readonly disabled: boolean = $derived.by(
-		() =>
-			this.#field.disabled ||
-			(this.#fieldset?.disabled ?? false) ||
-			(this.#props().disabled ?? false),
+		() => this.#field.disabled || this.#fieldset.disabled || (this.#props().disabled ?? false),
 	);
 	/** Whether the user may not change the switch. */
 	readonly readOnly: boolean = $derived.by(() => this.#props().readOnly ?? false);
@@ -126,7 +122,7 @@ export class SwitchStore<T extends PlatformTypes = PlatformTypes> {
 			}),
 			{ field: deps.field },
 		);
-		const labelable = deps.labelable ?? NULL_LABELABLE;
+		const labelable = deps.labelable;
 		this.labelable = labelable;
 		this.controlId = new LabelableControlId(() => ({ id: props().id }), {
 			labelable,

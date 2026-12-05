@@ -6,11 +6,7 @@
 	import { FieldErrorStore } from "@sohedra/primitives-core/field";
 	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 
-	import {
-		FieldRootContext,
-		LabelableContext,
-		NULL_LABELABLE,
-	} from "../../foundation/form/index.js";
+	import { FieldRootContext, LabelableContext } from "../../foundation/form/index.js";
 	import { Part, useClaimedId, webPlatform, type WebTypes } from "../../foundation/kernel/index.js";
 	import { attachPresenceExit } from "../../foundation/presence/index.js";
 	import { fieldErrorStateMapping } from "./field-attributes.js";
@@ -22,7 +18,7 @@
 	const uid = $props.id();
 
 	// 2. Store and context
-	const labelable = LabelableContext.getOr(NULL_LABELABLE);
+	const labelable = LabelableContext.current();
 	const error = new FieldErrorStore<WebTypes>(() => ({ match }), {
 		field: FieldRootContext.get("Field.Error"),
 		platform: webPlatform,

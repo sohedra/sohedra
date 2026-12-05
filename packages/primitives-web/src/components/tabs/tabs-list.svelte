@@ -10,7 +10,6 @@
 	import {
 		attachmentProps,
 		DirectionContext,
-		LTR,
 		mergePropsN,
 		Part,
 		webPlatform,
@@ -25,7 +24,7 @@
 	let { activateOnFocus, loopFocus, ref = $bindable(null), ...rest }: TabsListProps = $props();
 
 	// 2. Store and context
-	const direction = DirectionContext.getOr(LTR);
+	const direction = DirectionContext.current();
 	const list = new TabsListStore<WebTypes>(
 		() => ({ activateOnFocus, loopFocus, direction: direction.direction }),
 		{ root: TabsRootContext.get("Tabs.List"), order: webPlatform.order },

@@ -32,7 +32,7 @@
 		finalFocus,
 	}));
 	// The Popup inside a Drawer.Viewport, which runs its swipe, or alone.
-	const layout = useDrawerPopupLayout(drawer, { inViewport: DrawerViewportContext.getOr(false) });
+	const layout = useDrawerPopupLayout(drawer, { inViewport: DrawerViewportContext.current() });
 
 	// 4. Own wiring
 	// The dismissal's handlers and the composite keys kept inside handle the same events.

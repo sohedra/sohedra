@@ -54,12 +54,35 @@ export interface AccordionStoreDeps<T extends PlatformTypes, Value> {
 export const ACCORDION_PANEL_KEEP_MOUNTED_WARNING =
 	"The `keepMounted={false}` prop on an `Accordion.Panel` is ignored when `hiddenUntilFound` is enabled on the panel or root, since the panel must remain mounted while closed.";
 
+/** What an accordion's items and panels read of it, whatever its value type. */
+export interface AccordionRootView<T extends PlatformTypes = PlatformTypes> {
+	/** The items in document order, which gives each its index. */
+	readonly collection: CollectionStore<T>;
+	/** The platform's frames, which time the items' presence. */
+	readonly scheduler: Scheduler;
+	/** Whether the accordion ignores user interaction. */
+	readonly disabled: boolean;
+	/** Whether closed panels stay in the document. */
+	readonly keepMounted: boolean;
+	/** Whether closed panels stay in the document for find-in-page. */
+	readonly hiddenUntilFound: boolean;
+	/** Accordion.Root's state. */
+	readonly state: AccordionRootState;
+	/** Whether the item with `value` is open. */
+	isOpen(value: unknown): boolean;
+	/** The item with `value` asks to open or close; returns `false` when refused. */
+	setItemOpen(value: unknown, open: boolean, details: AccordionRootChangeEventDetails<T>): boolean;
+}
+
 /**
  * An accordion: which items are open (the values of the open items), whether several may be open
  * at once, and what its items inherit (disabled, how closed panels stay in the document). Its
  * items register in `collection`, which gives each its index.
  */
-export class AccordionStore<T extends PlatformTypes = PlatformTypes, Value = unknown> {
+export class AccordionStore<
+	T extends PlatformTypes = PlatformTypes,
+	Value = unknown,
+> implements AccordionRootView<T> {
 	// 1. Inputs
 	readonly #props: () => AccordionStoreProps<T, Value>;
 

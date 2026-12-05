@@ -12,7 +12,6 @@ import type { Attachment } from "svelte/attachments";
 import {
 	attachmentProps,
 	DirectionContext,
-	LTR,
 	ownerDocument,
 	webScheduler,
 	type WebTypes,
@@ -69,7 +68,7 @@ export function useViewport(
 	options: () => ViewportOptions,
 	fixed: { readonly part: string },
 ): Viewport {
-	const direction = DirectionContext.getOr(LTR);
+	const direction = DirectionContext.current();
 	const layout = PopupLayoutContext.get(fixed.part);
 	// The trigger change's offset is measured while core derives it, in the update that changes the
 	// trigger, so the new container renders with its starting style and `data-activation-direction`

@@ -19,8 +19,10 @@ export class DirectionStore {
 	}
 }
 
-/** The text direction a part sits in: a DirectionProvider sets its store. */
-export const DirectionContext = defineContext<DirectionStore>("DirectionProvider");
+/** The text direction a part sits in: a DirectionProvider sets its store. `ltr` outside one. */
+export const DirectionContext = defineContext<DirectionStore>("DirectionProvider", {
+	fallback: /* @__PURE__ */ new DirectionStore(() => "ltr"),
+});
 
 /** The text direction `useDirection` reads: `current` follows the nearest DirectionProvider. */
 export interface DirectionValue {
@@ -33,10 +35,10 @@ export interface DirectionValue {
  * component initializes; `current` follows the provider's `direction`.
  */
 export function useDirection(): DirectionValue {
-	const store = DirectionContext.getOr(null);
+	const store = DirectionContext.current();
 	return {
 		get current() {
-			return store?.direction ?? "ltr";
+			return store.direction;
 		},
 	};
 }

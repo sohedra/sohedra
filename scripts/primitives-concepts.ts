@@ -3,7 +3,8 @@
 // except a handle class in its handle file; no `as unknown as` in popup code (the jobs a popup
 // owns and the popup kinds' folders); no set of listener functions outside the kernel's `Emitter`
 // and `FrameChannel`; no optional or defaulted boolean parameter (a flag) on a function; no
-// `disabled` combined, or `interactive` worked out, outside a core store's derived.
+// `disabled` combined, or `interactive` worked out, outside a core store's derived; no context
+// default written where the context is read, and no store cast to fit a context.
 //
 //   node scripts/primitives-concepts.ts
 
@@ -41,6 +42,10 @@ const DISABLED_COMBINE =
 // `interactive` worked out again: it is one `$derived` on the control's store.
 const INTERACTIVE_AGAIN =
 	/\bget\s+interactive\s*\(|\.disabled\s*\|\|\s*[\w$.#]*\.readOnly\b|\.readOnly\s*\|\|\s*[\w$.#]*\.disabled\b/g;
+// A context read with a default other than `null`: the context carries its fallback.
+const CONTEXT_DEFAULT = /\.getOr\((?!\s*null\s*\))/g;
+// A store forced into a context: a store with a value generic publishes a view for its parts.
+const CONTEXT_CAST = /\b\w+Context\.set\([^;]*?\bas\s+unknown\s+as\b/g;
 // A parameter that is an optional boolean or defaults to one; `flagParameter` checks it is one.
 const FLAG =
 	/([\w$]+)\s*(?:\?\s*:\s*boolean\b(?:\s*\|\s*undefined\b)?|(?::\s*boolean\b(?:\s*\|\s*undefined\b)?\s*)?=\s*(?:true|false)\b)(?=\s*[,)])/g;
@@ -58,6 +63,10 @@ const EXEMPTIONS: Record<string, string> = {
 		"`capRaised` is a fact about this placement a pure rule decides on, not a mode.",
 	"packages/primitives-web/src/foundation/form/form-label-fallback.svelte.ts#listener-set":
 		"The set also counts the controls in one tree, so its shared observer stops with the last one.",
+	"packages/primitives-web/src/components/tabs/tabs-list.svelte#context-cast":
+		"todo: the composite's item view, with one item metadata type for composites (findings row F48, unit 6).",
+	"packages/primitives-web/src/components/toolbar/toolbar-root.svelte#context-cast":
+		"todo: the composite's item view, with one item metadata type for composites (findings row F48, unit 6).",
 	"packages/primitives-core/src/components/field/field-validation-store.ts#flag:revalidate":
 		"todo: a named options object (findings row F33, quality pass).",
 	"packages/primitives-core/src/components/field/field-validation-store.ts#flag:cancelPending":
@@ -125,6 +134,18 @@ export function checkPrimitivesConcepts(root: string): string[] {
 						message: `${file}:${lineOf(found.index)}: \`disabled\` combined in a platform. The control's store combines its own prop with its parents' (contributing/concepts.md, "Disabled and interactive").`,
 					});
 				}
+			}
+			for (const found of code.matchAll(CONTEXT_DEFAULT)) {
+				findings.push({
+					key: `${file}#context-default`,
+					message: `${file}:${lineOf(found.index)}: a context's default written where it is read. Define the context with its \`fallback\` and read \`current()\` (contributing/architecture.md § Contexts).`,
+				});
+			}
+			for (const found of code.matchAll(CONTEXT_CAST)) {
+				findings.push({
+					key: `${file}#context-cast`,
+					message: `${file}:${lineOf(found.index)}: a store cast to fit its context. Type the context with a \`…View\` the store implements (contributing/architecture.md § Contexts).`,
+				});
 			}
 			for (const found of code.matchAll(INTERACTIVE_AGAIN)) {
 				findings.push({

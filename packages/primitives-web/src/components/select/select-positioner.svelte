@@ -23,7 +23,6 @@
 		attachRef,
 		DirectionContext,
 		fallbackEvent,
-		LTR,
 		mergeStyles,
 		Part,
 		type WebTypes,
@@ -61,7 +60,7 @@
 
 	// 2. Store and context
 	const select = SelectRootContext.get("Select.Positioner");
-	const direction = DirectionContext.getOr(LTR);
+	const direction = DirectionContext.current();
 	const parentNodeId = PopupNodeContext.getOr(null);
 	// This Positioner is the popup's node in the popup tree; popups nested in it are its children.
 	const nodeId = sohedraId(uid);

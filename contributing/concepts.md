@@ -9,19 +9,20 @@ adds the check where a script can see the other ways.
 Paths are under `packages/`. "Review only" means no script can see the other ways yet: a reviewer
 checks them. The details of each row follow the table.
 
-| Concept                       | Job                                                                     | The one way                                                           | Twin                                                                 | Check                                                             |
-| ----------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Popup kinds                   | Open and close a popup with the interactions its kind has               | The kind's store owns a `PopupStore` built from its row               | `primitives-core/src/components/popover/popover-store.svelte.ts`     | `scripts/primitives-concepts.ts`: extends, casts                  |
-| Store state                   | Hold what a store's parts read                                          | `$derived` over the inputs; a fixed value is a plain one              | `primitives-core/src/components/switch/switch-store.svelte.ts`       | `scripts/primitives-concepts.ts`: literals                        |
-| Controlled values             | Hold a value a user binds or defaults; its callback can refuse a change | `Controllable` with the `Bound` from the store's deps                 | `primitives-core/src/components/switch/switch-store.svelte.ts`       | Review only                                                       |
-| Presence                      | Know whether a part is mounted and where its transition is              | A `Presence` the store owns, over its `open`                          | `primitives-core/src/foundation/indicator/indicator-store.svelte.ts` | Review only                                                       |
-| Parts                         | Render one public piece of a component                                  | One `.svelte` file that renders one `Part`                            | `primitives-web/src/components/switch/switch-thumb.svelte`           | `scripts/primitives-layout.ts` and others                         |
-| Dismissal                     | Close a popup on Escape, a trigger press or a press outside             | The `DismissInteraction` its `PopupStore` owns                        | `primitives-core/src/components/dialog/dialog-store.svelte.ts`       | Review only                                                       |
-| Hover                         | Open and close a popup by hovering                                      | The `HoverInteraction` its `PopupStore` owns                          | `primitives-web/src/foundation/hover/hover-trigger.svelte.ts`        | Review only                                                       |
-| The open record               | Know what a popup knows about its current or last opening               | The `PopupOpenRecord` its `PopupStore` owns, kept private             | `primitives-core/src/foundation/popup/popup-open-record.svelte.ts`   | Review only                                                       |
-| Notifications between objects | Tell other objects of an event: an open change, a close, a manager call | An `Emitter` the sender owns; `on` returns the removal                | `primitives-core/src/foundation/kernel/kernel-emitter.ts`            | `scripts/primitives-concepts.ts`: listener sets                   |
-| Reactivity: tracking          | Keep a reaction from depending on what it only reads once or writes     | The reaction wraps the call it makes in `untrack`; intents stay plain | `primitives-core/src/components/tabs/tabs-panel-store.svelte.ts`     | `scripts/primitives-tracking.ts`: constructors, `watch` callbacks |
-| Disabled and interactive      | Know whether a control takes user input                                 | Its store's `disabled` and `interactive` deriveds; intents refuse     | `primitives-core/src/components/switch/switch-store.svelte.ts`       | `scripts/primitives-concepts.ts`: combines, `interactive`         |
+| Concept                       | Job                                                                     | The one way                                                                   | Twin                                                                 | Check                                                             |
+| ----------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Popup kinds                   | Open and close a popup with the interactions its kind has               | The kind's store owns a `PopupStore` built from its row                       | `primitives-core/src/components/popover/popover-store.svelte.ts`     | `scripts/primitives-concepts.ts`: extends, casts                  |
+| Store state                   | Hold what a store's parts read                                          | `$derived` over the inputs; a fixed value is a plain one                      | `primitives-core/src/components/switch/switch-store.svelte.ts`       | `scripts/primitives-concepts.ts`: literals                        |
+| Controlled values             | Hold a value a user binds or defaults; its callback can refuse a change | `Controllable` with the `Bound` from the store's deps                         | `primitives-core/src/components/switch/switch-store.svelte.ts`       | Review only                                                       |
+| Presence                      | Know whether a part is mounted and where its transition is              | A `Presence` the store owns, over its `open`                                  | `primitives-core/src/foundation/indicator/indicator-store.svelte.ts` | Review only                                                       |
+| Parts                         | Render one public piece of a component                                  | One `.svelte` file that renders one `Part`                                    | `primitives-web/src/components/switch/switch-thumb.svelte`           | `scripts/primitives-layout.ts` and others                         |
+| Dismissal                     | Close a popup on Escape, a trigger press or a press outside             | The `DismissInteraction` its `PopupStore` owns                                | `primitives-core/src/components/dialog/dialog-store.svelte.ts`       | Review only                                                       |
+| Hover                         | Open and close a popup by hovering                                      | The `HoverInteraction` its `PopupStore` owns                                  | `primitives-web/src/foundation/hover/hover-trigger.svelte.ts`        | Review only                                                       |
+| The open record               | Know what a popup knows about its current or last opening               | The `PopupOpenRecord` its `PopupStore` owns, kept private                     | `primitives-core/src/foundation/popup/popup-open-record.svelte.ts`   | Review only                                                       |
+| Notifications between objects | Tell other objects of an event: an open change, a close, a manager call | An `Emitter` the sender owns; `on` returns the removal                        | `primitives-core/src/foundation/kernel/kernel-emitter.ts`            | `scripts/primitives-concepts.ts`: listener sets                   |
+| Reactivity: tracking          | Keep a reaction from depending on what it only reads once or writes     | The reaction wraps the call it makes in `untrack`; intents stay plain         | `primitives-core/src/components/tabs/tabs-panel-store.svelte.ts`     | `scripts/primitives-tracking.ts`: constructors, `watch` callbacks |
+| Disabled and interactive      | Know whether a control takes user input                                 | Its store's `disabled` and `interactive` deriveds; intents refuse             | `primitives-core/src/components/switch/switch-store.svelte.ts`       | `scripts/primitives-concepts.ts`: combines, `interactive`         |
+| Contexts                      | Hand a part what it sits in                                             | `defineContext` on the platform; a fallback, or a `…View` for a generic store | `primitives-web/src/foundation/form/form-context.ts`                 | `scripts/primitives-concepts.ts`: context defaults, casts         |
 
 ## Popup kinds
 
@@ -127,3 +128,17 @@ checks them. The details of each row follow the table.
   fields and never combine them.
 - The check fails on two `disabled` or `readOnly` values combined with `||` or `??` outside core,
   and on a `get interactive()` or a `disabled || readOnly` anywhere.
+
+## Contexts
+
+- A context the platform defines with `defineContext` holds a store, a null store, a building block,
+  a `…View` or a plain id; core never reads one.
+- A context that has a value outside any provider is defined with it:
+  `defineContext(provider, { fallback })` (a null field, the `ltr` direction, the default delay
+  group), and a part that may sit outside reads `current()`. `getOr(null)` stays for an optional
+  parent; no part writes a default where it reads.
+- A store with a value generic publishes a `…View` that it implements, typed without the value
+  (`AccordionRootView`, `RadioGroupView`, `ToggleGroupView`), and its context holds that view. Core
+  deps that come from a context are required: the part passes the context's fallback.
+- The check fails on `getOr(` with anything but `null`, and on a `…Context.set(` whose argument is
+  cast with `as unknown as`.

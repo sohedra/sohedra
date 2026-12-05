@@ -12,7 +12,6 @@
 		FieldItemContext,
 		FieldRootContext,
 		LabelableContext,
-		NULL_LABELABLE,
 	} from "../../foundation/form/index.js";
 	import { Part, type WebTypes } from "../../foundation/kernel/index.js";
 	import { fieldStateMapping } from "./field-attributes.js";
@@ -30,7 +29,7 @@
 	FieldItemContext.set(item);
 	const labelable = new LabelableStore({
 		defaultId: sohedraId(uid),
-		parent: LabelableContext.getOr(NULL_LABELABLE),
+		parent: LabelableContext.current(),
 		reserved: {
 			label: sohedraId(uid, "label"),
 			description: sohedraId(uid, "description"),

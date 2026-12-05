@@ -10,7 +10,6 @@
 	import { CompositeRootContext, useRovingFocusRoot } from "../../foundation/composite/index.js";
 	import {
 		DirectionContext,
-		LTR,
 		Part,
 		webPlatform,
 		type WebTypes,
@@ -28,7 +27,7 @@
 	}: ToolbarRootProps = $props();
 
 	// 2. Store and context
-	const direction = DirectionContext.getOr(LTR);
+	const direction = DirectionContext.current();
 	const toolbar = new ToolbarStore<WebTypes>(
 		() => ({ disabled, orientation, loopFocus, direction: direction.direction }),
 		{ order: webPlatform.order },

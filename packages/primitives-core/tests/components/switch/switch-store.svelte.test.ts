@@ -13,6 +13,8 @@ import {
 	type FieldRootView,
 	type FieldsetView,
 	NULL_FIELD,
+	NULL_FIELDSET,
+	NULL_LABELABLE,
 } from "../../../src/foundation/form/index.js";
 import { bound, type PlatformTypes, REASONS } from "../../../src/foundation/kernel/index.js";
 import { changeDetails as details } from "../../kit/kit-details.js";
@@ -46,7 +48,8 @@ function setup(
 			(next) => (props.checked = next),
 		),
 		field: deps.field ?? NULL_FIELD,
-		fieldset: deps.fieldset,
+		fieldset: deps.fieldset ?? NULL_FIELDSET,
+		labelable: NULL_LABELABLE,
 	});
 	return { store, props, onCheckedChange };
 }

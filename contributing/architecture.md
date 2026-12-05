@@ -139,10 +139,13 @@ its live state; `PopupStore` caches each answer that takes no arguments.
 
 Defined with `defineContext` in the platform's `<x>-context.ts`, named `<X><Part>Context`; core
 never reads one. The root calls `Context.set(store)`, the others `Context.get("<X>.<Part>")`, which
-names the part in its error, or `Context.getOr(fallback)` when the context is optional. A context
-holds a store, a null store, a building block (`PopupTree`), a `…View` (an interface of getters)
-where a group hands its items less than a store, or a plain id (a popup node's). A context two
-components read lives in the `foundation/<job>/` of its idea.
+names the part in its error, or `Context.getOr(null)` for an optional parent. A context that has a
+value outside any provider (a null field, the `ltr` direction) carries it:
+`defineContext(provider, { fallback })`, read with `Context.current()`; no reader writes a default.
+A context holds a store, a null store, a building block (`PopupTree`), a `…View` (an interface of
+getters) where a group hands its items less than a store, or a plain id (a popup node's). A store
+whose parts read it through a context and that has a value generic publishes a non-generic `…View`
+for them. A context two components read lives in the `foundation/<job>/` of its idea.
 
 ### Parts
 

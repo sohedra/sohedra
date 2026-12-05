@@ -4,8 +4,6 @@ import {
 	type FieldRootView,
 	type FieldsetView,
 	type LabelableView,
-	NULL_FIELDSET,
-	NULL_LABELABLE,
 } from "../../foundation/form/index.js";
 import {
 	type Bound,
@@ -45,10 +43,10 @@ export interface RadioGroupStoreDeps<T extends PlatformTypes, Value> {
 	readonly value: Bound<Value | null | undefined>;
 	/** The field the group is in: `NULL_FIELD` outside a Field. */
 	readonly field: FieldRootView<T>;
-	/** The fieldset around the group: its legend names the group. Absent means none. */
-	readonly fieldset?: FieldsetView | undefined;
-	/** The labelable the group is in. Absent means none. */
-	readonly labelable?: LabelableView | undefined;
+	/** The fieldset around the group: its legend names the group. `NULL_FIELDSET` outside one. */
+	readonly fieldset: FieldsetView;
+	/** The labelable the group is in. `NULL_LABELABLE` outside one. */
+	readonly labelable: LabelableView;
 	/** The platform's document order, which sorts the radios. */
 	readonly order: OrderService<T>;
 }
@@ -61,6 +59,44 @@ export interface RadioInputView {
 	readonly disabled: boolean;
 }
 
+/** What a group's radios read of it, whatever its value type. */
+export interface RadioGroupView<T extends PlatformTypes = PlatformTypes> {
+	/** Whether the group ignores user interaction. */
+	readonly disabled: boolean;
+	/** Whether the user may not select another radio. */
+	readonly readOnly: boolean;
+	/** Whether a radio must be selected before a form submits. */
+	readonly required: boolean;
+	/** The submitted name. */
+	readonly name: string | undefined;
+	/** The `form` attribute of the radios' inputs. */
+	readonly form: string | undefined;
+	/** The roving tab stop between the radios. */
+	readonly roving: RovingFocus<T>;
+	/** The group as its field's control. */
+	readonly link: FieldControlLink<T>;
+	/** The value of the checked radio; `undefined` (or `null`) while none is checked. */
+	readonly checkedValue: unknown;
+	/** The value a form reset restores. */
+	readonly defaultValue: unknown;
+	/** Whether the radio that takes focus next selects itself (an arrow key moved focus). */
+	readonly selectOnFocus: boolean;
+	/** Proposes a new value; returns `false` when it canceled or the binding declined. */
+	setValue(next: unknown, details: RadioGroupChangeEventDetails<T>): boolean;
+	/** Restores the value a form reset gives. */
+	reset(): boolean;
+	/** The radio that took focus selected itself. */
+	selectedOnFocus(): void;
+	/** A radio took focus; `release` lets the group's focus go. */
+	radioFocused(release: () => void): void;
+	/** The radio at `index` was activated. */
+	radioActivated(index: number): void;
+	/** A radio's hidden input joined the group; returns its removal. */
+	addInput(input: T["element"], view: RadioInputView): () => void;
+	/** A radio's hidden input may become the group's input. */
+	offerInput(input: T["element"]): void;
+}
+
 // The arrow keys move between radios with Shift held too.
 const MODIFIER_KEYS: readonly ModifierKey[] = ["Shift"];
 
@@ -69,7 +105,10 @@ const MODIFIER_KEYS: readonly ModifierKey[] = ["Shift"];
  * radio taking it), and the group as its field's control (the field validates the value; the
  * radios' inputs carry the native validity).
  */
-export class RadioGroupStore<T extends PlatformTypes = PlatformTypes, Value = unknown> {
+export class RadioGroupStore<
+	T extends PlatformTypes = PlatformTypes,
+	Value = unknown,
+> implements RadioGroupView<T> {
 	// 1. Inputs
 	readonly #props: () => RadioGroupStoreProps<T, Value>;
 	readonly #field: FieldRootView<T>;
@@ -130,8 +169,8 @@ export class RadioGroupStore<T extends PlatformTypes = PlatformTypes, Value = un
 	constructor(props: () => RadioGroupStoreProps<T, Value>, deps: RadioGroupStoreDeps<T, Value>) {
 		this.#props = props;
 		this.#field = deps.field;
-		this.#fieldset = deps.fieldset ?? NULL_FIELDSET;
-		this.#labelable = deps.labelable ?? NULL_LABELABLE;
+		this.#fieldset = deps.fieldset;
+		this.#labelable = deps.labelable;
 		const value = deps.value;
 		// An empty value follows a native `bind:group`: once the parent has given a value, setting it
 		// to `undefined` clears the selection (read as `null`). The store's own writes don't count:

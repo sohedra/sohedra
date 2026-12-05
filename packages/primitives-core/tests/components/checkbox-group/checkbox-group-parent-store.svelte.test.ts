@@ -9,7 +9,7 @@ import {
 	CheckboxGroupParentStore,
 	CheckboxGroupStore,
 } from "../../../src/components/checkbox-group/index.js";
-import { NULL_FIELD } from "../../../src/foundation/form/index.js";
+import { NULL_FIELD, NULL_FIELDSET, NULL_LABELABLE } from "../../../src/foundation/form/index.js";
 import type { PlatformTypes } from "../../../src/foundation/kernel/index.js";
 import { bound } from "../../../src/foundation/kernel/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
@@ -31,6 +31,8 @@ function setup() {
 				(next) => (state.value = next ?? []),
 			),
 			field: NULL_FIELD,
+			fieldset: NULL_FIELDSET,
+			labelable: NULL_LABELABLE,
 		},
 	);
 	root(() => group.connect());

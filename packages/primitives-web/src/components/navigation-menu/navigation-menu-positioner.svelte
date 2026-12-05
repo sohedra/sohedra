@@ -14,7 +14,6 @@
 		disableFocusInside,
 		enableFocusInside,
 		isOutsideEvent,
-		LTR,
 		mergeStyles,
 		ownerWindow,
 		Part,
@@ -58,7 +57,7 @@
 	// 2. Store and context
 	const store = NavigationMenuRootContext.get("NavigationMenu.Positioner");
 	const portal = NavigationMenuPortalContext.get("NavigationMenu.Positioner");
-	const direction = DirectionContext.getOr(LTR);
+	const direction = DirectionContext.current();
 	const positioner = new PositionerStore<WebTypes>(() => ({ keepMounted: portal.keepMounted }), {
 		initial: untrack(() =>
 			initialPosition({ side, align: align ?? "center", rtl: direction.direction === "rtl" }),

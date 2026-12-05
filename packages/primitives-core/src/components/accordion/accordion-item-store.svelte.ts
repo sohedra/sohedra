@@ -1,7 +1,7 @@
 import { CollectionItem } from "../../foundation/collection/index.js";
 import { bound, callUser, type PlatformTypes } from "../../foundation/kernel/index.js";
 import { type CollapsibleRootChangeEventDetails, CollapsibleStore } from "../collapsible/index.js";
-import type { AccordionStore } from "./accordion-store.svelte.js";
+import type { AccordionRootView } from "./accordion-store.svelte.js";
 import type { AccordionItemChangeEventDetails, AccordionItemState } from "./accordion-types.js";
 
 /** The Accordion.Item props the store reads. */
@@ -29,7 +29,7 @@ export interface AccordionItemIds {
 /** What an item is given once, when it is built. */
 export interface AccordionItemStoreDeps<T extends PlatformTypes> {
 	/** The accordion the item belongs to. */
-	readonly root: AccordionStore<T>;
+	readonly root: AccordionRootView<T>;
 	/** The ids the item generated once. */
 	readonly ids: AccordionItemIds;
 }
@@ -41,7 +41,7 @@ export interface AccordionItemStoreDeps<T extends PlatformTypes> {
 export class AccordionItemStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => AccordionItemStoreProps<T>;
-	readonly #root: AccordionStore<T>;
+	readonly #root: AccordionRootView<T>;
 	readonly #fallbackValue: string;
 
 	// 2. Owned objects
@@ -108,7 +108,7 @@ export class AccordionItemStore<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	/** The accordion the item belongs to. */
-	get root(): AccordionStore<T> {
+	get root(): AccordionRootView<T> {
 		return this.#root;
 	}
 

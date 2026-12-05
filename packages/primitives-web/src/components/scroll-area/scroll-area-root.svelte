@@ -12,7 +12,6 @@
 		attachmentProps,
 		contains,
 		CspContext,
-		DEFAULT_CSP,
 		elementOf,
 		getPointerType,
 		Part,
@@ -39,7 +38,7 @@
 	});
 	scrollArea.connect();
 	ScrollAreaRootContext.set(scrollArea);
-	const csp = CspContext.getOr(DEFAULT_CSP);
+	const csp = CspContext.current();
 
 	// 3. Shared behaviours
 	// The style that hides the viewport's native scrollbar, where the scroll area is.

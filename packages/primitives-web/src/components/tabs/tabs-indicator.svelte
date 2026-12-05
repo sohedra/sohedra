@@ -11,7 +11,6 @@
 	import {
 		attachmentProps,
 		CspContext,
-		DEFAULT_CSP,
 		Part,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
@@ -31,7 +30,7 @@
 	// 2. Store and context
 	const list = TabsListContext.get("Tabs.Indicator");
 	const root = list.root;
-	const csp = CspContext.getOr(DEFAULT_CSP);
+	const csp = CspContext.current();
 	const indicator = new TabsIndicatorStore<WebTypes>({ list });
 
 	// 4. Own wiring

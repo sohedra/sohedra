@@ -39,7 +39,6 @@ export {
 	stopEvent,
 } from "./kernel-event.js";
 export { enqueueFocus, focusRequestCount } from "./kernel-focus-queue.js";
-export { DEFAULT_CSP, LTR } from "./kernel-null.js";
 export {
 	mergeClasses,
 	mergeProps,

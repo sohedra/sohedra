@@ -7,14 +7,12 @@ import {
 	type InputRegistration,
 	LabelableControlId,
 	type LabelableView,
-	NULL_FIELD_ITEM,
-	NULL_LABELABLE,
 	serializeValue,
 } from "../../foundation/form/index.js";
 import { type PlatformTypes, watch } from "../../foundation/kernel/index.js";
 import type {
 	RadioGroupChangeEventDetails,
-	RadioGroupStore,
+	RadioGroupView,
 	RadioInputView,
 } from "../radio-group/index.js";
 import type { RadioRootState } from "./radio-types.js";
@@ -43,12 +41,12 @@ export interface RadioStoreProps<Value> {
 export interface RadioStoreDeps<T extends PlatformTypes> {
 	/** The field the radio is in: `NULL_FIELD` outside a Field. */
 	readonly field: FieldRootView<T>;
-	/** The Field.Item the radio is in: disabling it disables the radio. Absent means none. */
-	readonly fieldItem?: FieldItemView | undefined;
+	/** The Field.Item the radio is in: disabling it disables the radio. `NULL_FIELD_ITEM` outside one. */
+	readonly fieldItem: FieldItemView;
 	/** The RadioGroup the radio is in, or `null`. */
-	readonly group: RadioGroupStore<T> | null;
-	/** The labelable the radio is in. Absent means none. */
-	readonly labelable?: LabelableView | undefined;
+	readonly group: RadioGroupView<T> | null;
+	/** The labelable the radio is in. `NULL_LABELABLE` outside one. */
+	readonly labelable: LabelableView;
 	/** The hidden input's id when neither the `id` prop nor the labelable gives one. */
 	readonly inputId?: string | undefined;
 }
@@ -62,7 +60,7 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 	readonly #props: () => RadioStoreProps<Value>;
 	readonly #field: FieldRootView<T>;
 	readonly #fieldItem: FieldItemView;
-	readonly #group: RadioGroupStore<T> | null;
+	readonly #group: RadioGroupView<T> | null;
 	/**
 	 * Whether the radio was the first enabled one of its group to render: it holds the tab stop
 	 * before it registers (on the server, and until hydration) while nothing is checked.
@@ -162,7 +160,7 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 	constructor(props: () => RadioStoreProps<Value>, deps: RadioStoreDeps<T>) {
 		this.#props = props;
 		this.#field = deps.field;
-		this.#fieldItem = deps.fieldItem ?? NULL_FIELD_ITEM;
+		this.#fieldItem = deps.fieldItem;
 		const group = deps.group;
 		this.#group = group;
 		this.link = new FieldControlLink(
@@ -174,7 +172,7 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 			}),
 			{ field: deps.field },
 		);
-		const labelable = deps.labelable ?? NULL_LABELABLE;
+		const labelable = deps.labelable;
 		this.labelable = labelable;
 		this.controlId = new LabelableControlId(() => ({ id: props().id }), {
 			labelable,
@@ -204,7 +202,7 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 	}
 
 	/** The RadioGroup the radio is in, or `null`. */
-	get group(): RadioGroupStore<T> | null {
+	get group(): RadioGroupView<T> | null {
 		return this.#group;
 	}
 

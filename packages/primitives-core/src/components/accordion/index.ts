@@ -7,6 +7,7 @@ export {
 } from "./accordion-item-store.svelte.js";
 export {
 	ACCORDION_PANEL_KEEP_MOUNTED_WARNING,
+	type AccordionRootView,
 	AccordionStore,
 	type AccordionStoreDeps,
 	type AccordionStoreProps,

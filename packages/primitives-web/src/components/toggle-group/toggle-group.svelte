@@ -9,7 +9,6 @@
 	import { CompositeRootContext, useRovingFocusRoot } from "../../foundation/composite/index.js";
 	import {
 		DirectionContext,
-		LTR,
 		Part,
 		webPlatform,
 		type WebTypes,
@@ -32,7 +31,7 @@
 	}: ToggleGroupProps<Value> = $props();
 
 	// 2. Store and context
-	const direction = DirectionContext.getOr(LTR);
+	const direction = DirectionContext.current();
 	const toolbarRoot = ToolbarRootContext.getOr(null);
 	const toolbarGroup = ToolbarGroupContext.getOr(null);
 	const group = new ToggleGroupStore<WebTypes, Value>(
@@ -57,8 +56,7 @@
 		},
 	);
 	group.connect();
-	// Boundary: the context holds one store type; the group's value type never reaches its toggles.
-	ToggleGroupContext.set(group as unknown as ToggleGroupStore<WebTypes>);
+	ToggleGroupContext.set(group);
 	if (group.roving) {
 		CompositeRootContext.set(group.roving);
 	}

@@ -6,7 +6,7 @@
 	import { FieldsetStore } from "@sohedra/primitives-core/fieldset";
 	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 
-	import { FieldsetRootContext, NULL_FIELDSET } from "../../foundation/form/index.js";
+	import { FieldsetRootContext } from "../../foundation/form/index.js";
 	import { Part } from "../../foundation/kernel/index.js";
 	import type { FieldsetRootProps } from "./fieldset-types.js";
 
@@ -17,7 +17,7 @@
 
 	// 2. Store and context
 	const fieldset = new FieldsetStore(() => ({ disabled }), {
-		parent: FieldsetRootContext.getOr(NULL_FIELDSET),
+		parent: FieldsetRootContext.current(),
 		legendId: sohedraId(uid, "legend"),
 	});
 	fieldset.connect();

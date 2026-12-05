@@ -10,9 +10,6 @@
 		FieldRootContext,
 		FieldsetRootContext,
 		LabelableContext,
-		NULL_FIELD,
-		NULL_FIELDSET,
-		NULL_LABELABLE,
 		useCheckedControl,
 	} from "../../foundation/form/index.js";
 	import { Part, type WebTypes } from "../../foundation/kernel/index.js";
@@ -62,9 +59,9 @@
 				() => checked,
 				(next) => (checked = next),
 			),
-			field: FieldRootContext.getOr(NULL_FIELD),
-			fieldset: FieldsetRootContext.getOr(NULL_FIELDSET),
-			labelable: LabelableContext.getOr(NULL_LABELABLE),
+			field: FieldRootContext.current(),
+			fieldset: FieldsetRootContext.current(),
+			labelable: LabelableContext.current(),
 			inputId: sohedraId(uid, "input"),
 		},
 	);

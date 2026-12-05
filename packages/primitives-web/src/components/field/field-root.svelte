@@ -14,9 +14,6 @@
 		FieldsetRootContext,
 		FormContext,
 		LabelableContext,
-		NULL_FIELDSET,
-		NULL_FORM,
-		NULL_LABELABLE,
 	} from "../../foundation/form/index.js";
 	import { Part, webPlatform, type WebTypes } from "../../foundation/kernel/index.js";
 	import { fieldStateMapping } from "./field-attributes.js";
@@ -40,7 +37,7 @@
 	const uid = $props.id();
 
 	// 2. Store and context
-	const form = FormContext.getOr(NULL_FORM);
+	const form = FormContext.current();
 	const field: FieldStore<WebTypes> = new FieldStore<WebTypes>(
 		() => ({
 			disabled,
@@ -53,7 +50,7 @@
 			touched,
 		}),
 		{
-			fieldset: FieldsetRootContext.getOr(NULL_FIELDSET),
+			fieldset: FieldsetRootContext.current(),
 			form,
 			// Boundary: the field's controls register `<input>` elements, and a Form's element is a
 			// `<form>`.
@@ -67,7 +64,7 @@
 	field.connect();
 	const labelable = new LabelableStore({
 		defaultId: sohedraId(uid),
-		parent: LabelableContext.getOr(NULL_LABELABLE),
+		parent: LabelableContext.current(),
 		reserved: {
 			label: sohedraId(uid, "label"),
 			description: sohedraId(uid, "description"),

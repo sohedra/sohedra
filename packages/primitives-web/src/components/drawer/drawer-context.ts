@@ -26,5 +26,5 @@ export const DrawerVirtualKeyboardContext = defineContext<DrawerVirtualKeyboard>
 	"Drawer.VirtualKeyboardProvider",
 );
 
-/** Set by Drawer.Viewport: its Popup runs the Viewport's swipe. */
-export const DrawerViewportContext = defineContext<boolean>("Drawer.Viewport");
+/** Set by Drawer.Viewport: its Popup runs the Viewport's swipe. `false` outside one. */
+export const DrawerViewportContext = defineContext<boolean>("Drawer.Viewport", { fallback: false });

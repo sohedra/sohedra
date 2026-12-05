@@ -22,7 +22,6 @@
 		attachClaim,
 		attachRef,
 		DirectionContext,
-		LTR,
 		mergeStyles,
 		Part,
 		type PartUserProps,
@@ -89,7 +88,7 @@
 	// A part's store, node id and context never change while it is mounted.
 	const fixed = untrack(() => ({ popup, nodeId, context }));
 	const view = fixed.popup;
-	const direction = DirectionContext.getOr(LTR);
+	const direction = DirectionContext.current();
 	const parentNodeId = PopupNodeContext.getOr(null);
 	// A popup without a tree (a tooltip) isn't a node: popups nested in it join the enclosing one.
 	if (view.tree) {

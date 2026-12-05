@@ -7,7 +7,13 @@ export {
 	type GenericEventDetails,
 } from "./kernel-change-details.js";
 export { CommittedValue } from "./kernel-committed-value.svelte.js";
-export { defineContext, type DefinedContext, missingProviderMessage } from "./kernel-context.js";
+export {
+	type DefaultedContext,
+	defineContext,
+	type DefinedContext,
+	type DefinedContextOptions,
+	missingProviderMessage,
+} from "./kernel-context.js";
 export { Emitter } from "./kernel-emitter.js";
 export { Controllable } from "./kernel-controllable.svelte.js";
 export { HeldKey } from "./kernel-held-key.js";

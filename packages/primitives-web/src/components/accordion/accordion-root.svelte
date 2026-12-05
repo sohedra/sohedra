@@ -49,9 +49,7 @@
 		},
 	);
 	accordion.connect();
-	// Boundary: a context holds one store type; the items read the value only through `isOpen`,
-	// whatever its type.
-	AccordionRootContext.set(accordion as unknown as AccordionStore<WebTypes>);
+	AccordionRootContext.set(accordion);
 
 	// 3. Shared behaviours
 	// The items' order follows the document when they move without remounting.

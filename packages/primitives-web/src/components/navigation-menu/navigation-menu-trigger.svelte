@@ -27,7 +27,6 @@
 		createChangeEventDetails,
 		DirectionContext,
 		getPointerType,
-		LTR,
 		mergePropsN,
 		ownerDocument,
 		Part,
@@ -71,7 +70,7 @@
 	const item = NavigationMenuItemContext.get("NavigationMenu.Trigger");
 	const roving = CompositeRootContext.get("NavigationMenu.Trigger");
 	const dismiss = NavigationMenuDismissContext.getOr(null);
-	const direction = DirectionContext.getOr(LTR);
+	const direction = DirectionContext.current();
 	let element: HTMLElement | null = $state.raw(null);
 	const trigger = new NavigationMenuTriggerStore<WebTypes>(
 		() => ({ itemValue: item.value, disabled, element }),

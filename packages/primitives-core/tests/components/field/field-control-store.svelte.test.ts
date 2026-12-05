@@ -14,6 +14,7 @@ import {
 	type FieldRootView,
 	NULL_FIELD,
 	NULL_FORM,
+	NULL_LABELABLE,
 	NULL_VALIDITY_SOURCE,
 } from "../../../src/foundation/form/index.js";
 import { bound, type PlatformTypes, REASONS } from "../../../src/foundation/kernel/index.js";
@@ -50,6 +51,7 @@ function setup(
 			(next) => (props.value = next),
 		),
 		field: deps.field ?? NULL_FIELD,
+		labelable: NULL_LABELABLE,
 		flush: deps.flush,
 	});
 	let disconnect = () => {};

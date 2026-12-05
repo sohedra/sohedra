@@ -15,8 +15,6 @@
 		FieldItemContext,
 		FieldRootContext,
 		LabelableContext,
-		NULL_FIELD_ITEM,
-		NULL_LABELABLE,
 	} from "../../foundation/form/index.js";
 	import {
 		closest,
@@ -36,8 +34,8 @@
 
 	// 2. Store and context
 	const field = FieldRootContext.get("Field.Label");
-	const item = FieldItemContext.getOr(NULL_FIELD_ITEM);
-	const labelable = LabelableContext.getOr(NULL_LABELABLE);
+	const item = FieldItemContext.current();
+	const labelable = LabelableContext.current();
 
 	// 3. Shared behaviours
 	// The control's `aria-labelledby` names this id while the element is in the document, and from

@@ -11,9 +11,6 @@
 		FieldsetRootContext,
 		fieldValidityMapping,
 		LabelableContext,
-		NULL_FIELD,
-		NULL_FIELDSET,
-		NULL_LABELABLE,
 	} from "../../foundation/form/index.js";
 	import { Part, type Props, type WebTypes } from "../../foundation/kernel/index.js";
 	import { CheckboxGroupContext } from "./checkbox-group-context.js";
@@ -39,9 +36,9 @@
 				() => value,
 				(next) => (value = next),
 			),
-			field: FieldRootContext.getOr(NULL_FIELD),
-			fieldset: FieldsetRootContext.getOr(NULL_FIELDSET),
-			labelable: LabelableContext.getOr(NULL_LABELABLE),
+			field: FieldRootContext.current(),
+			fieldset: FieldsetRootContext.current(),
+			labelable: LabelableContext.current(),
 		},
 	);
 	group.connect();

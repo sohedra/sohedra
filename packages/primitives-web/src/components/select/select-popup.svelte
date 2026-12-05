@@ -17,9 +17,7 @@
 	import {
 		attachmentProps,
 		CspContext,
-		DEFAULT_CSP,
 		DirectionContext,
-		LTR,
 		mergePropsN,
 		mergeStyles,
 		Part,
@@ -46,8 +44,8 @@
 	// 2. Store and context
 	const select = SelectRootContext.get("Select.Popup");
 	const positioner = SelectPositionerContext.get("Select.Popup");
-	const direction = DirectionContext.getOr(LTR);
-	const csp = CspContext.getOr(DEFAULT_CSP);
+	const direction = DirectionContext.current();
+	const csp = CspContext.current();
 	const insideToolbar = ToolbarRootContext.getOr(null) !== null;
 
 	// 3. Shared behaviours

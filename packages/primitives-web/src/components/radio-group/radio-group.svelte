@@ -15,16 +15,12 @@
 		fieldValidationProps,
 		fieldValidityMapping,
 		LabelableContext,
-		NULL_FIELD,
-		NULL_FIELDSET,
-		NULL_LABELABLE,
 	} from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
 		contains,
 		DirectionContext,
 		elementOf,
-		LTR,
 		mergePropsN,
 		Part,
 		webPlatform,
@@ -50,7 +46,7 @@
 	}: RadioGroupProps<Value> = $props();
 
 	// 2. Store and context
-	const direction = DirectionContext.getOr(LTR);
+	const direction = DirectionContext.current();
 	const group = new RadioGroupStore<WebTypes, Value>(
 		() => ({
 			defaultValue,
@@ -67,15 +63,14 @@
 				() => value,
 				(next) => (value = next),
 			),
-			field: FieldRootContext.getOr(NULL_FIELD),
-			fieldset: FieldsetRootContext.getOr(NULL_FIELDSET),
-			labelable: LabelableContext.getOr(NULL_LABELABLE),
+			field: FieldRootContext.current(),
+			fieldset: FieldsetRootContext.current(),
+			labelable: LabelableContext.current(),
 			order: webPlatform.order,
 		},
 	);
 	group.connect();
-	// Boundary: the context holds one store type; the group's value type never reaches its radios.
-	RadioGroupContext.set(group as unknown as RadioGroupStore<WebTypes>);
+	RadioGroupContext.set(group);
 
 	// 3. Shared behaviours
 	const roving = useRovingFocusRoot(group.roving);

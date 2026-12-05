@@ -15,9 +15,6 @@
 		FieldItemContext,
 		FieldRootContext,
 		LabelableContext,
-		NULL_FIELD,
-		NULL_FIELD_ITEM,
-		NULL_LABELABLE,
 		useCheckedControl,
 	} from "../../foundation/form/index.js";
 	import { mergePropsN, Part, type WebTypes } from "../../foundation/kernel/index.js";
@@ -56,10 +53,10 @@
 			label: rest["aria-label"],
 		}),
 		{
-			field: FieldRootContext.getOr(NULL_FIELD),
-			fieldItem: FieldItemContext.getOr(NULL_FIELD_ITEM),
+			field: FieldRootContext.current(),
+			fieldItem: FieldItemContext.current(),
 			group,
-			labelable: LabelableContext.getOr(NULL_LABELABLE),
+			labelable: LabelableContext.current(),
 			inputId: sohedraId(uid, "input"),
 		},
 	);

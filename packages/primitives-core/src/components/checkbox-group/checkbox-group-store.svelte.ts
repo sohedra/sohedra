@@ -4,7 +4,6 @@ import {
 	type FieldsetView,
 	LabelableControlId,
 	type LabelableView,
-	NULL_LABELABLE,
 } from "../../foundation/form/index.js";
 import { type Bound, Controllable, type PlatformTypes } from "../../foundation/kernel/index.js";
 import { CheckboxGroupParentStore } from "./checkbox-group-parent-store.svelte.js";
@@ -34,13 +33,13 @@ export interface CheckboxGroupStoreDeps<T extends PlatformTypes> {
 	readonly value: Bound<string[] | undefined>;
 	/** The field the group is in: `NULL_FIELD` outside a Field. */
 	readonly field: FieldRootView<T>;
-	/** The fieldset around the group: disabling it disables the group. Absent means not disabled. */
-	readonly fieldset?: FieldsetView | undefined;
+	/** The fieldset around the group: disabling it disables the group. `NULL_FIELDSET` outside one. */
+	readonly fieldset: FieldsetView;
 	/**
 	 * The labelable the group is in: its checkboxes in the same labelable don't claim the field's
-	 * control id. Absent means none.
+	 * control id. `NULL_LABELABLE` outside one.
 	 */
-	readonly labelable?: LabelableView | undefined;
+	readonly labelable: LabelableView;
 }
 
 // Frozen: shared by every group, so no consumer can mutate it.
@@ -55,7 +54,7 @@ export class CheckboxGroupStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => CheckboxGroupStoreProps<T>;
 	readonly #field: FieldRootView<T>;
-	readonly #fieldset: FieldsetView | undefined;
+	readonly #fieldset: FieldsetView;
 
 	// 2. Owned objects
 	/** The values of the checked checkboxes: the `value` binding when controlled, else its own. */
@@ -77,10 +76,7 @@ export class CheckboxGroupStore<T extends PlatformTypes = PlatformTypes> {
 	readonly defaultValue: readonly string[] = $derived.by(() => this.#props().defaultValue ?? EMPTY);
 	/** Whether the group ignores user interaction: its own prop, its field's or its fieldset's. */
 	readonly disabled: boolean = $derived.by(
-		() =>
-			this.#field.disabled ||
-			(this.#fieldset?.disabled ?? false) ||
-			(this.#props().disabled ?? false),
+		() => this.#field.disabled || this.#fieldset.disabled || (this.#props().disabled ?? false),
 	);
 	/** Every checkbox value, for a parent checkbox; `undefined` without one. */
 	readonly allValues: readonly string[] | undefined = $derived.by(() => this.#props().allValues);
@@ -159,7 +155,7 @@ export class CheckboxGroupStore<T extends PlatformTypes = PlatformTypes> {
 			}),
 			{ field },
 		);
-		const labelable = deps.labelable ?? NULL_LABELABLE;
+		const labelable = deps.labelable;
 		this.labelable = labelable;
 		this.#controlId = new LabelableControlId(() => ({ id: null }), { labelable, defaultId: "" });
 	}

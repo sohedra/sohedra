@@ -25,8 +25,6 @@
 		fieldValidationProps,
 		isUserChangeEvent,
 		LabelableContext,
-		NULL_FIELD,
-		NULL_LABELABLE,
 		onFormReset,
 	} from "../../foundation/form/index.js";
 	import {
@@ -99,8 +97,8 @@
 				() => value,
 				(next) => (value = next),
 			),
-			field: FieldRootContext.getOr(NULL_FIELD),
-			labelable: LabelableContext.getOr(NULL_LABELABLE),
+			field: FieldRootContext.current(),
+			labelable: LabelableContext.current(),
 			defaultId: sohedraId(uid),
 			platform: webPlatform,
 		},

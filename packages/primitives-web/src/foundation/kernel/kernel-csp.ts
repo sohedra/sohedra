@@ -30,5 +30,10 @@ export class CspStore {
 	}
 }
 
-/** The Content Security Policy settings a part sits in: a CSPProvider sets its store. */
-export const CspContext = defineContext<CspStore>("CSPProvider");
+/**
+ * The Content Security Policy settings a part sits in: a CSPProvider sets its store. Outside one:
+ * no nonce, style elements rendered.
+ */
+export const CspContext = defineContext<CspStore>("CSPProvider", {
+	fallback: /* @__PURE__ */ new CspStore(() => ({})),
+});

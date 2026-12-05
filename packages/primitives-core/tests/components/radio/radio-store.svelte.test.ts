@@ -10,6 +10,7 @@ import {
 	type FieldRootView,
 	type LabelableView,
 	NULL_FIELD,
+	NULL_FIELD_ITEM,
 	NULL_FIELDSET,
 	NULL_LABELABLE,
 } from "../../../src/foundation/form/index.js";
@@ -86,7 +87,7 @@ function setup(
 				field,
 				fieldItem: { disabled: false },
 				group: group as unknown as RadioGroupStore<FakeTypes>,
-				labelable: options.labelable,
+				labelable: options.labelable ?? NULL_LABELABLE,
 				inputId: `${props.value}-input`,
 			});
 			radio.connect();
@@ -344,7 +345,12 @@ describe("RadioStore", () => {
 				readOnly: undefined,
 				required: undefined,
 			});
-			const radio = new RadioStore<FakeTypes, string>(() => props, { field, group: null });
+			const radio = new RadioStore<FakeTypes, string>(() => props, {
+				field,
+				fieldItem: NULL_FIELD_ITEM,
+				group: null,
+				labelable: NULL_LABELABLE,
+			});
 			return { radio, props };
 		}
 

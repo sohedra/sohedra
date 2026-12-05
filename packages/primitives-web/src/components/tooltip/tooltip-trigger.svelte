@@ -10,7 +10,6 @@
 <script lang="ts" generics="Payload = unknown">
 	import { partId, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import {
-		DEFAULT_DELAY_GROUP,
 		TOOLTIP_OPEN_DELAY,
 		type TooltipStore,
 		TooltipTriggerStore,
@@ -55,7 +54,7 @@
 	// 2. Store and context
 	const root = TooltipRootContext.getOr(null);
 	// The delay group of the enclosing Tooltip.Provider, or the one every other tooltip shares.
-	const group = TooltipProviderContext.getOr(DEFAULT_DELAY_GROUP);
+	const group = TooltipProviderContext.current();
 
 	// 3. Shared behaviours
 	// The pointer over this trigger, for a tooltip that follows the cursor.

@@ -3,7 +3,6 @@ import {
 	type FieldRootView,
 	LabelableControlId,
 	type LabelableView,
-	NULL_LABELABLE,
 	type TextInputSource,
 } from "../../foundation/form/index.js";
 import {
@@ -52,8 +51,8 @@ export interface FieldControlStoreDeps<T extends PlatformTypes> {
 	readonly value: Bound<FieldControlValue | undefined>;
 	/** The field the control is in: `NULL_FIELD` outside a Field. */
 	readonly field: FieldRootView<T>;
-	/** The labelable the control is in. Absent means none. */
-	readonly labelable?: LabelableView | undefined;
+	/** The labelable the control is in. `NULL_LABELABLE` outside one. */
+	readonly labelable: LabelableView;
 	/** The control's id when neither the `id` prop nor the labelable gives one. */
 	readonly defaultId?: string | undefined;
 	/**
@@ -166,7 +165,7 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 			{ field: deps.field },
 		);
 		this.focusOwner = this.link;
-		const labelable = deps.labelable ?? NULL_LABELABLE;
+		const labelable = deps.labelable;
 		this.labelable = labelable;
 		this.controlId = new LabelableControlId(() => ({ id: props().id }), {
 			labelable,

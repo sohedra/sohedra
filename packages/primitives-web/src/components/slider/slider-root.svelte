@@ -29,8 +29,6 @@
 		FieldRootContext,
 		fieldValidationProps,
 		LabelableContext,
-		NULL_FIELD,
-		NULL_LABELABLE,
 	} from "../../foundation/form/index.js";
 	import {
 		activeElement,
@@ -110,8 +108,8 @@
 				() => value,
 				(next) => (value = next as Value),
 			),
-			field: FieldRootContext.getOr(NULL_FIELD),
-			labelable: LabelableContext.getOr(NULL_LABELABLE),
+			field: FieldRootContext.current(),
+			labelable: LabelableContext.current(),
 			platform: webPlatform,
 			formEvent,
 		},

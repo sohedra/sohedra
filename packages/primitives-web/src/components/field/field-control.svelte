@@ -16,8 +16,6 @@
 	import {
 		FieldRootContext,
 		LabelableContext,
-		NULL_FIELD,
-		NULL_LABELABLE,
 		useFieldValueControl,
 	} from "../../foundation/form/index.js";
 	import { Part, type WebTypes } from "../../foundation/kernel/index.js";
@@ -54,8 +52,8 @@
 				() => value,
 				(next) => (value = next),
 			),
-			field: FieldRootContext.getOr(NULL_FIELD),
-			labelable: LabelableContext.getOr(NULL_LABELABLE),
+			field: FieldRootContext.current(),
+			labelable: LabelableContext.current(),
 			defaultId: sohedraId(uid),
 			flush: flushSync,
 		},

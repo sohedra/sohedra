@@ -18,7 +18,6 @@
 		closest,
 		DirectionContext,
 		getTarget,
-		LTR,
 		mergePropsN,
 		Part,
 		webPlatform,
@@ -40,7 +39,7 @@
 
 	// 2. Store and context
 	const store = NavigationMenuRootContext.get("NavigationMenu.List");
-	const direction = DirectionContext.getOr(LTR);
+	const direction = DirectionContext.current();
 	// A top-level list is a roving tab stop; a nested one leaves the arrows to its Content's.
 	const roving = store.popup.nested
 		? null

@@ -5,13 +5,7 @@
 <script lang="ts">
 	import { partId, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 
-	import {
-		attachRef,
-		DirectionContext,
-		LTR,
-		mergeStyles,
-		Part,
-	} from "../../foundation/kernel/index.js";
+	import { attachRef, DirectionContext, mergeStyles, Part } from "../../foundation/kernel/index.js";
 	import { popupTransitionStateMapping } from "../../foundation/popup/index.js";
 	import { DISABLED_TRANSITIONS_STYLE } from "../../foundation/presence/index.js";
 	import {
@@ -31,7 +25,7 @@
 	// 2. Store and context
 	const store = NavigationMenuRootContext.get("NavigationMenu.Popup");
 	const positioner = NavigationMenuPositionerContext.get("NavigationMenu.Popup");
-	const direction = DirectionContext.getOr(LTR);
+	const direction = DirectionContext.current();
 	const state: NavigationMenuPopupState = $derived({
 		open: store.popup.open,
 		transitionStatus: store.popup.transitionStatus,

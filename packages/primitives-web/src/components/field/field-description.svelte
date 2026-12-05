@@ -10,8 +10,6 @@
 		FieldItemContext,
 		FieldRootContext,
 		LabelableContext,
-		NULL_FIELD_ITEM,
-		NULL_LABELABLE,
 	} from "../../foundation/form/index.js";
 	import { Part, useClaimedId } from "../../foundation/kernel/index.js";
 	import { fieldStateMapping } from "./field-attributes.js";
@@ -24,8 +22,8 @@
 
 	// 2. Store and context
 	const field = FieldRootContext.get("Field.Description");
-	const item = FieldItemContext.getOr(NULL_FIELD_ITEM);
-	const labelable = LabelableContext.getOr(NULL_LABELABLE);
+	const item = FieldItemContext.current();
+	const labelable = LabelableContext.current();
 
 	// 3. Shared behaviours
 	// The control's `aria-describedby` names this id while the element is in the document, and from

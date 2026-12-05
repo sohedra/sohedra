@@ -12,6 +12,7 @@ import {
 	type FieldRootView,
 	type FieldsetView,
 	NULL_FIELD,
+	NULL_FIELDSET,
 	NULL_LABELABLE,
 } from "../../../src/foundation/form/index.js";
 import { bound, type PlatformTypes } from "../../../src/foundation/kernel/index.js";
@@ -45,7 +46,7 @@ function setup(
 			(next) => (props.value = next),
 		),
 		field,
-		fieldset,
+		fieldset: fieldset ?? NULL_FIELDSET,
 		labelable: NULL_LABELABLE,
 	});
 	return { props, store };
