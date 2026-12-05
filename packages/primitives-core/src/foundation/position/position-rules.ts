@@ -61,6 +61,12 @@ export const POSITIONER_DEFAULTS = {
 	arrowPadding: number;
 };
 
+/**
+ * The collision avoidance of a list popup that drops down from its trigger: it flips to the other
+ * side of the trigger, never to the cross axis.
+ */
+export const DROPDOWN_COLLISION_AVOIDANCE: CollisionAvoidance = { fallbackAxisSide: "none" };
+
 /** The physical side a requested (possibly logical) side resolves to. */
 export function physicalSide(side: Side, rtl: boolean): PhysicalSide {
 	switch (side) {

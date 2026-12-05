@@ -2,17 +2,14 @@
   @component
   Positions the select popup. Renders a `<div>` element.
 -->
-<script module lang="ts">
-	import type { CollisionAvoidance } from "@sohedra/primitives-core/foundation/position";
-
-	// A dropdown flips to the other side, never along the other axis.
-	const DROPDOWN_COLLISION_AVOIDANCE: CollisionAvoidance = { fallbackAxisSide: "none" };
-</script>
-
 <script lang="ts">
 	import { REASONS, sohedraId, watch } from "@sohedra/primitives-core/foundation/kernel";
 	import { POPUP_BEHAVIOR } from "@sohedra/primitives-core/foundation/popup";
-	import { initialPosition, PositionerStore } from "@sohedra/primitives-core/foundation/position";
+	import {
+		DROPDOWN_COLLISION_AVOIDANCE,
+		initialPosition,
+		PositionerStore,
+	} from "@sohedra/primitives-core/foundation/position";
 	import { untrack } from "svelte";
 
 	import { INERT_MARKER } from "../../foundation/focus/index.js";

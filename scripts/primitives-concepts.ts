@@ -81,6 +81,9 @@ const BLOCK_BUILT =
 const NATIVE_INPUT_PIECE =
 	/\b(onFormReset|attachFieldInput|attachUserChanges|isUserChangeEvent)\(/g;
 const FORM_JOB = "packages/primitives-web/src/foundation/form/";
+// A list popup's listbox props or trigger press written in a component: the list job writes them.
+const LISTBOX_ROLE = /\brole\s*[=:]\s*["']listbox["']/g;
+const PRESS_RELEASE = /\bisMouseWithinBounds\(/g;
 // The field's focused state, held other than through a control's link.
 const FIELD_FOCUS = /\bfield\.(focus|blur)\(/g;
 const CONTROL_LINK = "packages/primitives-core/src/foundation/form/form-control-link.svelte.ts";
@@ -223,6 +226,21 @@ export function checkPrimitivesConcepts(root: string): string[] {
 					findings.push({
 						key: `${file}#block-built`,
 						message: `${file}:${lineOf(found.index)}: a ${found[1]} built in a platform. The store it belongs to builds it (contributing/concepts.md, "A child joining its parent").`,
+					});
+				}
+				const inComponent = file.includes("/src/components/");
+				// With its strings, which hold the role.
+				const withStrings = inComponent ? codeText(readFileSync(path, "utf8"), file).code : "";
+				for (const found of withStrings.matchAll(LISTBOX_ROLE)) {
+					findings.push({
+						key: `${file}#listbox`,
+						message: `${file}:${lineOf(found.index)}: a listbox's props written in a part. Use the list job's \`listboxProps\` (contributing/concepts.md, "List popups").`,
+					});
+				}
+				for (const found of inComponent ? code.matchAll(PRESS_RELEASE) : []) {
+					findings.push({
+						key: `${file}#list-press`,
+						message: `${file}:${lineOf(found.index)}: a trigger press's release wired in a part. Use the list job's \`useListTriggerPress\` (contributing/concepts.md, "List popups").`,
 					});
 				}
 				for (const found of file.startsWith(FORM_JOB) ? [] : code.matchAll(NATIVE_INPUT_PIECE)) {

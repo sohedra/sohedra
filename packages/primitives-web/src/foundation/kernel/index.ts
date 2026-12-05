@@ -1,4 +1,4 @@
-// Kernel: what every web part uses: the web platform, `Part`, props merging, attachments, change details, event facts, pointer capture, DOM helpers, tabbability, the text direction, the Content Security Policy settings and claimed ids.
+// Kernel: what every web part uses: the web platform, `Part`, props merging, attachments, change details, event facts, pointer capture, DOM helpers, tabbability, the text direction, the Content Security Policy settings, the style that hides a native scrollbar and claimed ids.
 export { attachmentProps } from "./kernel-attachment-props.js";
 export {
 	createChangeEventDetails,
@@ -67,6 +67,12 @@ export {
 	getTargetElement,
 	treeRoot,
 } from "./kernel-shadow-dom.js";
+export {
+	attachDisableScrollbarStyle,
+	DISABLE_SCROLLBAR_ATTRIBUTE,
+	DISABLE_SCROLLBAR_CLASS_NAME,
+	DISABLE_SCROLLBAR_CSS,
+} from "./kernel-scrollbar.js";
 export { ssrSafeProps } from "./kernel-ssr-safe-props.js";
 export { getStateAttributesProps, type StateAttributesMapping } from "./kernel-state-attributes.js";
 export { attachStyle } from "./kernel-style.js";

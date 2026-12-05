@@ -133,7 +133,7 @@ export interface ToastMetadata<T extends PlatformTypes = PlatformTypes> {
 	/** The toast. */
 	readonly value: StoredToast<object, T>;
 	/** Its index among all toasts, newest first. */
-	readonly domIndex: number;
+	readonly listIndex: number;
 	/** Its index among the toasts not animating out (`-1` while it does). */
 	readonly visibleIndex: number;
 	/** The sum of the heights of the toasts in front of it. */

@@ -30,6 +30,7 @@ checks them. The details of each row follow the table.
 | Keyboard navigation           | Move a highlight through a list of items                                                                                                | `RovingFocus` for a composite's tab stop, `ListNavigation` for a list in a popup; both own or read a `CollectionStore`                                                   | `primitives-core/src/foundation/list/list-navigation.svelte.ts`                   | Review only                                                                            |
 | User changes                  | Announce a control's accepted user changes on its native inputs                                                                         | A `UserChanges` the store owns; the web's native-input mirror reads it                                                                                                   | `primitives-core/src/components/slider/slider-store.svelte.ts`                    | Review only                                                                            |
 | Value controls                | Join a control that holds a value to its field: the element a form focuses, and the native input that holds validity and the form reset | Two halves: `attachFocusTarget(link, holder)` and `useFieldNativeInput(view, mirror)`; a part sharing the field's focused state holds it with its own store as the token | `primitives-web/src/components/number-field/number-field-root.svelte`             | `scripts/primitives-concepts.ts`: native input, focus holder                           |
+| List popups                   | Open a list in a popup from its trigger and render its listbox                                                                          | The list job: `listPressOpen` in core; `useListTriggerPress`, `listboxProps` and `useListHiddenInput` on the web; the position job's `DROPDOWN_COLLISION_AVOIDANCE`      | `primitives-web/src/components/select/select-trigger.svelte`                      | `scripts/primitives-concepts.ts`: listbox, list press                                  |
 
 ## Popup kinds
 
@@ -245,3 +246,15 @@ checks them. The details of each row follow the table.
   and the list hidden input put them on two elements.
 - The check fails on `onFormReset`, `attachFieldInput`, `attachUserChanges` or `isUserChangeEvent`
   called outside the form job, and on a `field.focus(` or `field.blur(` outside `FieldControlLink`.
+
+## List popups
+
+- A press on the trigger asks core's `listPressOpen` for the open state; on the web,
+  `useListTriggerPress` opens on `mousedown` (on `click` without a pointer) and closes what a press
+  opened on a release outside the trigger and the popup. Its `press` props go in only while the
+  trigger is enabled.
+- The element holding the items takes `listboxProps`: role, ARIA, id, the scrolling style while
+  aligned and the class that hides its native scrollbar, which the kernel's
+  `attachDisableScrollbarStyle` puts in place. The store decides when each element hides it.
+- None of these name Select: Combobox and Menu take them as they move in.
+- The check fails on a `role` of `listbox` or an `isMouseWithinBounds(` in a part.

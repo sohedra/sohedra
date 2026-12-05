@@ -160,7 +160,7 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** The toast's index among all toasts, newest first; `-1` when it isn't in the list. */
 	toastIndex(id: string): number {
-		return this.metadata.get(id)?.domIndex ?? -1;
+		return this.metadata.get(id)?.listIndex ?? -1;
 	}
 
 	/** The toast's index among the toasts not animating out. */

@@ -17,6 +17,7 @@ export {
 	type PositionerStoreProps,
 } from "./position-positioner-store.svelte.js";
 export {
+	DROPDOWN_COLLISION_AVOIDANCE,
 	getAlignment,
 	getSide,
 	initialPosition,

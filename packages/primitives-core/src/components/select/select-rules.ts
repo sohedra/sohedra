@@ -1,6 +1,6 @@
-// Select's pure decisions: what a trigger press asks for, what Select.Value shows, where a
-// scroller's edges are and where a scroll arrow scrolls, and item-aligned placement.
-import type { InteractionEventType, Rect } from "../../foundation/kernel/index.js";
+// Select's pure decisions: what Select.Value shows, where a scroller's edges are and where a scroll
+// arrow scrolls, and item-aligned placement.
+import type { Rect } from "../../foundation/kernel/index.js";
 import {
 	hasNullItemLabel,
 	resolveMultipleLabels,
@@ -10,29 +10,6 @@ import type { TransitionStatus } from "../../foundation/presence/index.js";
 import type { SelectItemIndicatorState, SelectItems } from "./select-types.js";
 
 type ToString = ((item: unknown) => string) | undefined;
-
-/**
- * The open state a press on the trigger asks for: opens a closed popup (or one another element
- * anchors); closes one opened by a press, or, for a `click` (a keyboard or programmatic one), by a
- * key. A popup opened otherwise (an arrow key, for a `mousedown`) stays open.
- */
-export function selectPressOpen(
-	open: boolean,
-	isAnchor: boolean,
-	openEventType: InteractionEventType | undefined,
-	press: "mousedown" | "click",
-): boolean {
-	if (!open || !isAnchor) {
-		return true;
-	}
-	if (openEventType === undefined) {
-		return false;
-	}
-	const keyOpen = openEventType === "keydown" || openEventType === "keyup";
-	const clickLike =
-		openEventType === "click" || openEventType === "mousedown" || (press === "click" && keyOpen);
-	return !clickLike;
-}
 
 /** What Select.Value shows without `children`: its placeholder, or the selected labels. */
 export type SelectValueDisplay =
@@ -151,9 +128,15 @@ export function getScrollArrowTarget(
 		: maxScrollTop;
 }
 
-const PADDING_LEFT = 5;
-const PADDING_RIGHT = 5;
-const TRIGGER_COLLISION_THRESHOLD = 20;
+// The least room, in pixels, between an item-aligned popup and the viewport's left and right edges.
+const VIEWPORT_PADDING_LEFT = 5;
+const VIEWPORT_PADDING_RIGHT = 5;
+// In pixels: a trigger nearer than this to the top or the bottom of the room inside the margins
+// leaves no room to align, so the popup falls back to normal positioning.
+const TRIGGER_EDGE_THRESHOLD = 20;
+// In pixels, for a computed margin or minimum height that is `0` or doesn't parse.
+const DEFAULT_MARGIN = 10;
+const DEFAULT_MIN_HEIGHT = 100;
 
 function clamp(value: number, min: number, max: number): number {
 	return Math.max(min, Math.min(value, max));
@@ -165,7 +148,7 @@ const right = (rect: Rect) => rect.x + rect.width;
 /**
  * What item-aligned positioning measures before placing the popup, in CSS pixels. A computed
  * style that doesn't parse is `NaN`: the margins and the minimum height then take their defaults
- * (10, 10 and 100, as a literal `0` does).
+ * (`DEFAULT_MARGIN` and `DEFAULT_MIN_HEIGHT`, as a literal `0` does).
  */
 export interface ItemAlignmentMeasures {
 	readonly rtl: boolean;
@@ -204,16 +187,17 @@ export interface ItemAlignmentPlan {
 }
 
 /**
- * Where the popup goes so the selected item's text sits over the trigger's value: its left edge, its height down to the viewport's bottom margin,
- * and the scroll that keeps the text in line.
+ * Where the popup goes so the selected item's text sits over the trigger's value: its left edge,
+ * its height down to the viewport's bottom margin, and the scroll that keeps the text in line.
  */
 export function planItemAlignment(facts: ItemAlignmentMeasures): ItemAlignmentPlan {
 	const { trigger, positioner, value, text } = facts;
-	const marginTop = facts.marginTop || 10;
-	const marginBottom = facts.marginBottom || 10;
-	const minHeight = facts.minHeight || 100;
+	const marginTop = facts.marginTop || DEFAULT_MARGIN;
+	const marginBottom = facts.marginBottom || DEFAULT_MARGIN;
+	const minHeight = facts.minHeight || DEFAULT_MIN_HEIGHT;
 	const viewportHeight = facts.viewportHeight - marginTop - marginBottom;
-	const availableBelow = viewportHeight - bottom(trigger) + trigger.height;
+	// The room from the trigger's top down to the bottom margin.
+	const belowTriggerTop = viewportHeight - bottom(trigger) + trigger.height;
 
 	let alignedLeft = facts.rtl ? right(trigger) - positioner.width : trigger.x;
 	let offsetY = 0;
@@ -224,16 +208,21 @@ export function planItemAlignment(facts: ItemAlignmentMeasures): ItemAlignmentPl
 		offsetY = textCenter - valueCenter;
 	}
 
-	const idealHeight = availableBelow + offsetY + marginBottom + facts.popupBorderBottom;
+	const idealHeight = belowTriggerTop + offsetY + marginBottom + facts.popupBorderBottom;
 	const height = Math.min(viewportHeight, idealHeight);
 	return {
-		left: clamp(alignedLeft, PADDING_LEFT, facts.viewportWidth - PADDING_RIGHT - positioner.width),
+		left: clamp(
+			alignedLeft,
+			VIEWPORT_PADDING_LEFT,
+			facts.viewportWidth - VIEWPORT_PADDING_RIGHT - positioner.width,
+		),
 		height,
 		marginTop,
 		marginBottom,
 		scrollTop: idealHeight - height,
 		idealHeight,
 		viewportHeight,
+		// The margins come off a second time: `viewportHeight` already excludes them.
 		maxHeight: viewportHeight - marginTop - marginBottom,
 		minHeight,
 	};
@@ -276,8 +265,8 @@ export function settleItemAlignment(
 		height = Math.min(plan.viewportHeight, positioner.height) - (plan.scrollTop - maxScrollTop);
 	}
 	const fallback =
-		trigger.y < TRIGGER_COLLISION_THRESHOLD ||
-		bottom(trigger) > plan.viewportHeight - TRIGGER_COLLISION_THRESHOLD ||
+		trigger.y < TRIGGER_EDGE_THRESHOLD ||
+		bottom(trigger) > plan.viewportHeight - TRIGGER_EDGE_THRESHOLD ||
 		Math.ceil(height) + SCROLL_EDGE_TOLERANCE_PX < Math.min(facts.scrollHeight, plan.minHeight);
 	if (fallback || pinchZoomed) {
 		return { fallback: true };

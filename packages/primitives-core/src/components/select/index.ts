@@ -27,7 +27,6 @@ export {
 	type ScrollGrowth,
 	type ScrollGrowthMeasures,
 	scrollArrowVisibility,
-	selectPressOpen,
 	type SelectValueDisplay,
 	settleItemAlignment,
 } from "./select-rules.js";
@@ -35,12 +34,7 @@ export {
 	SelectScrollArrowStore,
 	type SelectScrollArrowStoreDeps,
 } from "./select-scroll-arrow-store.svelte.js";
-export {
-	SelectStore,
-	type SelectStoreDeps,
-	type SelectStoreProps,
-	type SelectTriggerPress,
-} from "./select-store.svelte.js";
+export { SelectStore, type SelectStoreDeps, type SelectStoreProps } from "./select-store.svelte.js";
 export {
 	type SelectPressReleaseSource,
 	SelectTriggerStore,

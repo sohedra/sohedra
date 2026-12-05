@@ -1,4 +1,4 @@
-// List: a list in a popup: its highlight under the keys and the pointer, and the rules of its selection and labels.
+// List: a list in a popup: its highlight under the keys and the pointer, what a press on its trigger asks for, and the rules of its selection and labels.
 export { ListNavigation, type ListNavigationDeps } from "./list-navigation.svelte.js";
 export {
 	compareItemEquality,
@@ -8,6 +8,7 @@ export {
 	hasNullItemLabel,
 	isSelectedValueDirty,
 	type ItemEqualityComparer,
+	matchItemText,
 	removeItem,
 	resolveMultipleLabels,
 	resolveSelectedLabel,
@@ -15,6 +16,7 @@ export {
 	stringifyAsValue,
 } from "./list-selection-rules.js";
 export type { ItemGroup, LabeledItem, LabeledItems } from "./list-selection-types.js";
+export { listPressOpen, type ListTriggerPress } from "./list-trigger-rules.js";
 export type {
 	HighlightInput,
 	ListFocus,

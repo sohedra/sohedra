@@ -14,12 +14,12 @@
 
 	import {
 		attachmentProps,
+		DISABLE_SCROLLBAR_CLASS_NAME,
 		Part,
 		useDirection,
 		userAgent,
 		webScheduler,
 	} from "../../foundation/kernel/index.js";
-	import { DISABLE_SCROLLBAR_CLASS_NAME } from "../../foundation/list/index.js";
 	import { SCROLL_AREA_ID_ATTRIBUTE, scrollAreaStateMapping } from "./scroll-area-attributes.js";
 	import { ScrollAreaRootContext, ScrollAreaViewportContext } from "./scroll-area-context.js";
 	import {

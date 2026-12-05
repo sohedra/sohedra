@@ -256,3 +256,31 @@ export function resolveMultipleLabels(
 ): unknown[] {
 	return values.map((value) => resolveSelectedLabel(value, items, itemToStringLabel));
 }
+
+/**
+ * The index of the item a text set from outside (autofill, a script) names: the first whose
+ * serialized value or label it is, else the first whose rendered label (`labelAt`) it is,
+ * ignoring case; `-1` for none.
+ */
+export function matchItemText(
+	text: string,
+	values: readonly unknown[],
+	strings: {
+		readonly itemToStringValue?: ToString;
+		readonly itemToStringLabel?: ToString;
+		readonly labelAt: (index: number) => string | null | undefined;
+	},
+): number {
+	const lower = text.toLowerCase();
+	let match = values.findIndex(
+		(candidate) =>
+			stringifyAsValue(candidate, strings.itemToStringValue).toLowerCase() === lower ||
+			stringifyAsLabel(candidate, strings.itemToStringLabel).toLowerCase() === lower,
+	);
+	for (let index = 0; index < values.length && match === -1; index += 1) {
+		if (strings.labelAt(index)?.toLowerCase() === lower) {
+			match = index;
+		}
+	}
+	return match;
+}

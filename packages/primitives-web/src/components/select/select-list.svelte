@@ -6,19 +6,19 @@
 	import type { SelectListState } from "./select-types.js";
 
 	const STATE: SelectListState = {};
-	// The list scrolls instead of the popup while the selected item is aligned with the trigger.
-	const SCROLLING_STYLE =
-		"position: relative; max-height: 100%; overflow-x: hidden; overflow-y: auto";
 </script>
 
 <script lang="ts">
 	import type { UIEventHandler } from "svelte/elements";
 
-	import { attachmentProps, attachRef, CSPContext, Part } from "../../foundation/kernel/index.js";
 	import {
 		attachDisableScrollbarStyle,
-		DISABLE_SCROLLBAR_CLASS_NAME,
-	} from "../../foundation/list/index.js";
+		attachmentProps,
+		attachRef,
+		CSPContext,
+		Part,
+	} from "../../foundation/kernel/index.js";
+	import { listboxProps } from "../../foundation/list/index.js";
 	import { SelectPopupContext, SelectRootContext } from "./select-context.js";
 	import type { SelectListProps } from "./select-types.js";
 
@@ -33,8 +33,17 @@
 	// 4. Own wiring
 	const onscroll: UIEventHandler<HTMLElement> = (event) => popup.handleScroll(event.currentTarget);
 
-	// The list scrolls instead of the popup while it is rendered, and hides its native scrollbar
-	// while scroll arrows show.
+	// The list scrolls instead of the popup while it is rendered (itself while aligned), and hides
+	// its native scrollbar while scroll arrows show.
+	const listbox = $derived(
+		listboxProps({
+			listId: select.listId,
+			multiple: select.selection.multiple,
+			readOnly: select.readOnly,
+			scrolling: select.alignItemWithTriggerActive,
+			hidesScrollbar: select.listHidesScrollbar,
+		}),
+	);
 	const own = attachmentProps(
 		attachRef<HTMLElement>(
 			(element) => select.setListElement(element),
@@ -44,19 +53,4 @@
 	);
 </script>
 
-<Part
-	tag="div"
-	bind:ref
-	state={STATE}
-	id={select.listId}
-	role="listbox"
-	aria-multiselectable={select.selection.multiple || undefined}
-	aria-readonly={select.readOnly || undefined}
-	{onscroll}
-	style={select.alignItemWithTriggerActive ? SCROLLING_STYLE : undefined}
-	class={select.hasScrollArrows && select.popup.openMethod !== "touch"
-		? DISABLE_SCROLLBAR_CLASS_NAME
-		: undefined}
-	{...own}
-	user={rest}
-/>
+<Part tag="div" bind:ref state={STATE} {...listbox} {onscroll} {...own} user={rest} />

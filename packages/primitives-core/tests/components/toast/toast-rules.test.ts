@@ -23,9 +23,9 @@ describe("createToastMetadata", () => {
 			toast("b", { height: 20, transitionStatus: "ending" }),
 			toast("c", { height: 30 }),
 		]);
-		expect(metadata.get("a")).toMatchObject({ domIndex: 0, visibleIndex: 0, offsetY: 0 });
-		expect(metadata.get("b")).toMatchObject({ domIndex: 1, visibleIndex: -1, offsetY: 10 });
-		expect(metadata.get("c")).toMatchObject({ domIndex: 2, visibleIndex: 1, offsetY: 30 });
+		expect(metadata.get("a")).toMatchObject({ listIndex: 0, visibleIndex: 0, offsetY: 0 });
+		expect(metadata.get("b")).toMatchObject({ listIndex: 1, visibleIndex: -1, offsetY: 10 });
+		expect(metadata.get("c")).toMatchObject({ listIndex: 2, visibleIndex: 1, offsetY: 30 });
 	});
 });
 

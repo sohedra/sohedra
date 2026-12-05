@@ -10,11 +10,11 @@ export function createToastMetadata<T extends PlatformTypes>(
 	const metadata = new Map<string, ToastMetadata<T>>();
 	let visibleIndex = 0;
 	let offsetY = 0;
-	toasts.forEach((toast, domIndex) => {
+	toasts.forEach((toast, listIndex) => {
 		const ending = toast.transitionStatus === "ending";
 		metadata.set(toast.id, {
 			value: toast,
-			domIndex,
+			listIndex,
 			visibleIndex: ending ? -1 : visibleIndex,
 			offsetY,
 		});
@@ -90,7 +90,7 @@ export function toastStackIndex(metadata: ToastMetadata | undefined): number {
 	if (!metadata) {
 		return -1;
 	}
-	return metadata.value.transitionStatus === "ending" ? metadata.domIndex : metadata.visibleIndex;
+	return metadata.value.transitionStatus === "ending" ? metadata.listIndex : metadata.visibleIndex;
 }
 
 /** The directions a toast swipes away in: none while it is anchored to an element. */

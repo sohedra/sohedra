@@ -11,6 +11,7 @@ import {
 	hasNullItemLabel,
 	isGroupedItems,
 	isSelectedValueDirty,
+	matchItemText,
 	removeItem,
 	resolveMultipleLabels,
 	resolveSelectedLabel,
@@ -268,5 +269,25 @@ describe("resolveSelectedLabel", () => {
 describe("resolveMultipleLabels", () => {
 	it("resolves each selected value's label in order", () => {
 		expect(resolveMultipleLabels(["b", "a"], { a: "A", b: "B" })).toEqual(["B", "A"]);
+	});
+});
+
+describe("matchItemText", () => {
+	const values = [{ id: "fr", name: "France" }, { id: "de", name: "Germany" }, "it"];
+	const strings = {
+		itemToStringValue: (item: unknown) => (item as { id: string }).id ?? String(item),
+		itemToStringLabel: (item: unknown) => (item as { name: string }).name ?? String(item),
+		labelAt: (index: number) => ["Le pays", "Deutschland", "Italia"][index],
+	};
+
+	it("matches a serialized value or a label, ignoring case, before a rendered label", () => {
+		expect(matchItemText("DE", values, strings)).toBe(1);
+		expect(matchItemText("france", values, strings)).toBe(0);
+		expect(matchItemText("deutschland", values, strings)).toBe(1);
+		expect(matchItemText("italia", values, strings)).toBe(2);
+	});
+
+	it("returns -1 for a text that names no item", () => {
+		expect(matchItemText("Spain", values, strings)).toBe(-1);
 	});
 });

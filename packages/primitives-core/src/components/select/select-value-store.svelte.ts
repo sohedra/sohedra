@@ -19,8 +19,8 @@ import {
 	findSelectionIndex,
 	isSelectedValueDirty,
 	type ItemEqualityComparer,
+	matchItemText,
 	removeItem,
-	stringifyAsLabel,
 	stringifyAsValue,
 } from "../../foundation/list/index.js";
 import type {
@@ -279,18 +279,12 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 		if (this.multiple) {
 			return false;
 		}
-		const lower = text.toLowerCase();
 		const values = this.values;
-		let match = values.findIndex(
-			(candidate) =>
-				stringifyAsValue(candidate, this.itemToStringValue).toLowerCase() === lower ||
-				stringifyAsLabel(candidate, this.itemToStringLabel).toLowerCase() === lower,
-		);
-		for (let index = 0; index < values.length && match === -1; index += 1) {
-			if (labelAt(index)?.toLowerCase() === lower) {
-				match = index;
-			}
-		}
+		const match = matchItemText(text, values, {
+			itemToStringValue: this.itemToStringValue,
+			itemToStringLabel: this.itemToStringLabel,
+			labelAt,
+		});
 		const value = match === -1 ? undefined : values[match];
 		return value != null && this.inputValue(value, createChangeEventDetails(REASONS.none, event));
 	};

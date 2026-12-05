@@ -1,4 +1,4 @@
-// List: a list in a popup on the web: how its navigation moves focus, the navigation of its trigger, popup and items, an item's registration, its hidden inputs, and the style that hides its scrollbar.
+// List: a list in a popup on the web: how its navigation moves focus, the navigation of its trigger, popup and items, its trigger's press, an item's registration, its hidden inputs, and its listbox props.
 export {
 	type ListHiddenInput,
 	type ListHiddenInputOptions,
@@ -6,6 +6,12 @@ export {
 	type ListHiddenInputView,
 	useListHiddenInput,
 } from "./list-hidden-input.js";
+export { listboxProps, type ListboxView } from "./list-listbox.js";
+export {
+	type ListTriggerPressProps,
+	type ListTriggerPressView,
+	useListTriggerPress,
+} from "./list-trigger-press.svelte.js";
 export { type ListItemOptions, useListItem } from "./list-item.js";
 export {
 	type ListView,
@@ -13,9 +19,3 @@ export {
 	useListNavigationTrigger,
 	webListFocus,
 } from "./list-navigation.js";
-export {
-	attachDisableScrollbarStyle,
-	DISABLE_SCROLLBAR_ATTRIBUTE,
-	DISABLE_SCROLLBAR_CLASS_NAME,
-	DISABLE_SCROLLBAR_CSS,
-} from "./list-scrollbar.js";

@@ -22,7 +22,13 @@ import {
 	Timeout,
 	watch,
 } from "../../foundation/kernel/index.js";
-import { type ListFocus, ListNavigation, type ListPopupView } from "../../foundation/list/index.js";
+import {
+	type ListFocus,
+	ListNavigation,
+	type ListPopupView,
+	listPressOpen,
+	type ListTriggerPress,
+} from "../../foundation/list/index.js";
 import {
 	type OpenChangeSource,
 	POPUP_BEHAVIOR,
@@ -33,7 +39,7 @@ import {
 } from "../../foundation/popup/index.js";
 import type { PositionerStore, Side } from "../../foundation/position/index.js";
 import { SelectMouseUpStore } from "./select-mouse-up-store.svelte.js";
-import { scrollArrowVisibility, selectPressOpen } from "./select-rules.js";
+import { scrollArrowVisibility } from "./select-rules.js";
 import type {
 	SelectArrowState,
 	SelectBackdropState,
@@ -77,14 +83,6 @@ export interface SelectStoreDeps<T extends PlatformTypes> extends PopupStoreDeps
 	readonly defaultId: string;
 	/** How the platform moves focus to an item of the list and brings it into view. */
 	readonly listFocus: ListFocus<T>;
-}
-
-/** What the platform saw of a press on the trigger. */
-export interface SelectTriggerPress {
-	/** `mousedown` for a pointer press, `click` for one without a pointer (a key, a program). */
-	readonly press: "mousedown" | "click";
-	/** Whether the pressed element is the trigger the popup is anchored to. */
-	readonly isAnchor: boolean;
 }
 
 const SELECT_KIND: PopupStoreKind = { name: "Select", behavior: POPUP_BEHAVIOR.select };
@@ -190,6 +188,12 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	);
 	/** Whether scroll arrows are rendered (the list then hides its own scrollbar). */
 	readonly hasScrollArrows: boolean = $derived(this.#scrollArrows > 0);
+	/** Whether the Popup hides its native scrollbar: while it scrolls itself, aligned with the trigger. */
+	readonly popupHidesScrollbar: boolean = $derived.by(() => this.alignItemWithTriggerActive);
+	/** Whether Select.List hides its native scrollbar: while scroll arrows show, unless a touch opened the popup. */
+	readonly listHidesScrollbar: boolean = $derived.by(
+		() => this.hasScrollArrows && this.popup.openMethod !== "touch",
+	);
 	/** The Backdrop part's state. */
 	readonly backdropState: SelectBackdropState = $derived.by(() => ({
 		open: this.popup.open,
@@ -354,7 +358,10 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 		return this.#scrollDownVisible;
 	}
 
-	/** The hidden input's id: only an unnamed single select's, so a native label can find it. */
+	/**
+	 * The single hidden input's id while it has no name (always in multiple mode, where the values
+	 * submit through their own inputs), so a native label can find it.
+	 */
 	get hiddenInputId(): string | undefined {
 		const name = this.selection.multiple ? undefined : this.formName;
 		return name == null ? `${this.id}-hidden-input` : undefined;
@@ -412,10 +419,10 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 
 	/**
 	 * The open state a press on the trigger asks for: opens the popup, or closes it when a press
-	 * opened it (see {@link selectPressOpen}). Read when the press starts.
+	 * opened it (see {@link listPressOpen}). Read when the press starts.
 	 */
-	pressOpen(press: SelectTriggerPress): boolean {
-		return selectPressOpen(this.popup.open, press.isAnchor, this.popup.openEventType, press.press);
+	pressOpen(press: ListTriggerPress): boolean {
+		return listPressOpen(this.popup.open, press.isAnchor, this.popup.openEventType, press.press);
 	}
 
 	// 4. Intents

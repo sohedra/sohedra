@@ -9,20 +9,18 @@
 	import type { PointerEventHandler } from "svelte/elements";
 
 	import {
+		attachDisableScrollbarStyle,
 		attachmentProps,
 		contains,
 		CSPContext,
+		DISABLE_SCROLLBAR_ATTRIBUTE,
+		DISABLE_SCROLLBAR_CSS,
 		elementOf,
 		getPointerType,
 		Part,
 		webPlatform,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
-	import {
-		attachDisableScrollbarStyle,
-		DISABLE_SCROLLBAR_ATTRIBUTE,
-		DISABLE_SCROLLBAR_CSS,
-	} from "../../foundation/list/index.js";
 	import { ScrollAreaRootCssVariables, scrollAreaStateMapping } from "./scroll-area-attributes.js";
 	import { ScrollAreaRootContext } from "./scroll-area-context.js";
 	import type { ScrollAreaRootProps } from "./scroll-area-types.js";

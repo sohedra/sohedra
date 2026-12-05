@@ -1,6 +1,6 @@
-// Select's rules as measures in and an outcome out: what a trigger press asks for, what Select.Value
-// shows, a scroller's edges and where a scroll arrow scrolls, item-aligned placement and how a
-// pinned popup grows, and the item indicator's state.
+// Select's rules as measures in and an outcome out: what Select.Value shows, a scroller's edges and
+// where a scroll arrow scrolls, item-aligned placement and how a pinned popup grows, and the item
+// indicator's state.
 import { describe, expect, it } from "vitest";
 
 import {
@@ -14,30 +14,9 @@ import {
 	resolveValueDisplay,
 	SCROLL_EDGE_TOLERANCE_PX,
 	scrollArrowVisibility,
-	selectPressOpen,
 	settleItemAlignment,
 } from "../../../src/components/select/index.js";
 import { hasNullItemLabel } from "../../../src/foundation/list/index.js";
-
-describe("selectPressOpen", () => {
-	it("opens a closed popup and toggles one opened by a press", () => {
-		expect(selectPressOpen(false, true, undefined, "mousedown")).toBe(true);
-		expect(selectPressOpen(true, false, "click", "mousedown")).toBe(true);
-		expect(selectPressOpen(true, true, "mousedown", "mousedown")).toBe(false);
-	});
-
-	it("keeps a key-opened popup open on mousedown but closes it on a click", () => {
-		expect(selectPressOpen(true, true, "keydown", "mousedown")).toBe(true);
-		expect(selectPressOpen(true, true, "keydown", "click")).toBe(false);
-	});
-
-	it("closes a popup with no open event, and keeps one a key-up or hover opened", () => {
-		expect(selectPressOpen(true, true, undefined, "mousedown")).toBe(false);
-		expect(selectPressOpen(true, true, "keyup", "click")).toBe(false);
-		expect(selectPressOpen(true, true, "keyup", "mousedown")).toBe(true);
-		expect(selectPressOpen(true, true, "mouseenter", "click")).toBe(true);
-	});
-});
 
 describe("resolveValueDisplay", () => {
 	it("shows the placeholder only while nothing is selected and items don't label null", () => {

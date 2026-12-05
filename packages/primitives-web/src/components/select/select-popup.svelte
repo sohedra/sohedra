@@ -2,12 +2,6 @@
   @component
   A container for the select list. Renders a `<div>` element.
 -->
-<script module lang="ts">
-	// The popup scrolls itself while its selected item is aligned with the trigger.
-	const SCROLLING_STYLE =
-		"position: relative; max-height: 100%; overflow-x: hidden; overflow-y: auto";
-</script>
-
 <script lang="ts">
 	import type { UIEventHandler } from "svelte/elements";
 
@@ -15,6 +9,7 @@
 	import { createCompositeKeyStop } from "../../foundation/composite/index.js";
 	import { FOCUSABLE_POPUP_PROPS } from "../../foundation/focus/index.js";
 	import {
+		attachDisableScrollbarStyle,
 		attachmentProps,
 		CSPContext,
 		DirectionContext,
@@ -23,11 +18,7 @@
 		Part,
 		type Props,
 	} from "../../foundation/kernel/index.js";
-	import {
-		attachDisableScrollbarStyle,
-		DISABLE_SCROLLBAR_CLASS_NAME,
-		useListNavigationPopup,
-	} from "../../foundation/list/index.js";
+	import { listboxProps, useListNavigationPopup } from "../../foundation/list/index.js";
 	import { popupTransitionStateMapping, usePopupElement } from "../../foundation/popup/index.js";
 	import { ToolbarRootContext } from "../toolbar/toolbar-context.js";
 	import {
@@ -71,20 +62,19 @@
 		}
 	};
 
-	// The listbox role, unless a rendered Select.List takes it; the scrolling style while aligned.
+	// The listbox, unless a rendered Select.List takes it; it scrolls itself while aligned.
 	const listbox = $derived.by((): Props => {
 		const aligned = select.alignItemWithTriggerActive;
 		if (select.listElement !== null) {
 			return { role: "presentation", style: aligned ? "height: 100%" : undefined };
 		}
-		return {
-			role: "listbox",
-			"aria-multiselectable": select.selection.multiple || undefined,
-			"aria-readonly": select.readOnly || undefined,
-			id: select.listId,
-			style: aligned ? SCROLLING_STYLE : undefined,
-			class: aligned ? DISABLE_SCROLLBAR_CLASS_NAME : undefined,
-		};
+		return listboxProps({
+			listId: select.listId,
+			multiple: select.selection.multiple,
+			readOnly: select.readOnly,
+			scrolling: aligned,
+			hidesScrollbar: select.popupHidesScrollbar,
+		});
 	});
 
 	// The style that hides the popup's native scrollbar while it scrolls itself.

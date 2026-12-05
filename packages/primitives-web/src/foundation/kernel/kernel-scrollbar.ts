@@ -1,6 +1,9 @@
+// The style that hides an element's native scrollbar, for a list or a scroll area that scrolls by
+// other means.
 import type { Attachment } from "svelte/attachments";
 
-import { type CSPSettings, isShadowRoot, ownerDocument } from "../kernel/index.js";
+import type { CSPSettings } from "./kernel-csp.js";
+import { isShadowRoot, ownerDocument } from "./kernel-dom.js";
 
 /** The class that hides an element's native scrollbar while it scrolls by other means. */
 export const DISABLE_SCROLLBAR_CLASS_NAME = "sohedra-disable-scrollbar";
@@ -15,7 +18,7 @@ export const DISABLE_SCROLLBAR_CSS = `.${DISABLE_SCROLLBAR_CLASS_NAME}{scrollbar
 const placed = new WeakMap<Node, { style: Element; count: number }>();
 
 /**
- * Puts the style that hides a list's native scrollbar where the element is (its shadow root, or
+ * Puts the style that hides an element's native scrollbar where the element is (its shadow root, or
  * its document's head), once per place, with the CSP nonce. It leaves with the last element using
  * it. Left out when the CSP settings disable style elements.
  */
