@@ -23,12 +23,7 @@
 	// 2. Store and context
 	const store = NavigationMenuRootContext.get("NavigationMenu.Arrow");
 	const positioner = NavigationMenuPositionerContext.get("NavigationMenu.Arrow");
-	const state: NavigationMenuArrowState = $derived({
-		open: store.popup.open,
-		side: positioner.side,
-		align: positioner.align,
-		uncentered: positioner.arrowUncentered,
-	});
+	const state: NavigationMenuArrowState = $derived(store.arrowState(positioner));
 
 	// 4. Own wiring
 	// The anchored arrow's place, with no transitions on the popup's first frame (a kept-mounted

@@ -58,10 +58,7 @@
 	});
 
 	// 4. Own wiring
-	const state: AccordionPanelState = $derived({
-		...item.state,
-		transitionStatus: panel.transitionStatus,
-	});
+	const state: AccordionPanelState = $derived(item.panelState(panel.transitionStatus));
 </script>
 
 <!-- A region labelled by the item's trigger. -->

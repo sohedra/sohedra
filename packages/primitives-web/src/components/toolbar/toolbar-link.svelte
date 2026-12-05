@@ -24,7 +24,7 @@
 		() => ({ metadata: TOOLBAR_LINK_METADATA }),
 		{ collection: root.roving.collection },
 	);
-	const state: ToolbarLinkState = $derived({ orientation: root.orientation });
+	const state: ToolbarLinkState = $derived(root.linkState);
 
 	// 3. Shared behaviours
 	// The link is an item of the toolbar's roving tab stop, one navigation never skips.

@@ -3,14 +3,9 @@
 	A wrapper for the app content that is indented while a drawer within the provider is open, and
 	follows the frontmost drawer's swipe. Renders a `<div>` element.
 -->
-<script module lang="ts">
-	import type { DrawerIndentState } from "@sohedra/primitives-core/drawer";
-
-	/** The state of an Indent outside any Drawer.Provider: never active. */
-	const INACTIVE: DrawerIndentState = { active: false };
-</script>
-
 <script lang="ts">
+	import { drawerIndentState } from "@sohedra/primitives-core/drawer";
+
 	import { Part } from "../../foundation/kernel/index.js";
 	import {
 		DrawerBackdropCssVariables,
@@ -59,7 +54,7 @@
 <Part
 	tag="div"
 	bind:ref
-	state={provider?.indentState ?? INACTIVE}
+	state={drawerIndentState(provider)}
 	attrs={drawerIndentStateMapping}
 	style={`${DrawerBackdropCssVariables.swipeProgress}: 0`}
 	{@attach attachVisualState}

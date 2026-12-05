@@ -125,8 +125,9 @@ its live state; `PopupStore` caches each answer that takes no arguments.
   the arguments they have.
 - **State comes from core.** A part's public state is `store.state`, a `$derived` named
   `store.<part>State` (`popover.titleState`, `positioner.arrowState`), the `state` of a store the
-  part builds (`PopupTriggerStore`), or a rule when it reads two stores. The web and Lynx render the
-  same object.
+  part builds (`PopupTriggerStore`), or, when it reads two stores, a store method taking the other
+  (`select.popupState(positioner)`) or a rule. The part builds none of it (concepts.md, "A part's
+  state"). The web and Lynx render the same object.
 - Controlled and uncontrolled values go through `Controllable` with a `Bound`. Nobody hand-writes
   `value`, `defaultValue` and `onValueChange` handling.
 - A store owns what it shares with other stores instead of extending it: no store extends another

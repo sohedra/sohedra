@@ -2,6 +2,7 @@ import { RovingFocus } from "../../foundation/composite/index.js";
 import type { OrderService, PlatformTypes, TextDirection } from "../../foundation/kernel/index.js";
 import { getSkippedIndices } from "./toolbar-rules.js";
 import type {
+	ToolbarLinkState,
 	ToolbarRootItemMetadata,
 	ToolbarRootOrientation,
 	ToolbarRootState,
@@ -50,6 +51,8 @@ export class ToolbarStore<T extends PlatformTypes = PlatformTypes> {
 		disabled: this.disabled,
 		orientation: this.orientation,
 	}));
+	/** Toolbar.Link's state. */
+	readonly linkState: ToolbarLinkState = $derived.by(() => ({ orientation: this.orientation }));
 	/** The indices navigation skips: items disabled and not focusable when disabled. */
 	readonly disabledIndices: readonly number[] = $derived.by(() =>
 		getSkippedIndices(this.roving.collection.entries),

@@ -55,7 +55,7 @@
 	if (roving) {
 		CompositeRootContext.set(roving);
 	}
-	const state: NavigationMenuListState = $derived({ open: store.popup.open });
+	const state: NavigationMenuListState = $derived(store.listState);
 
 	// 3. Shared behaviours
 	const rovingRoot = roving ? useRovingFocusRoot(roving) : null;

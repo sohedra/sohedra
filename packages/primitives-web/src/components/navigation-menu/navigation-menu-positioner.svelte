@@ -74,13 +74,9 @@
 		untrack(() => store.popup.open),
 		store.popup.platform.scheduler,
 	);
-	const state: NavigationMenuPositionerState = $derived({
-		open: store.popup.open,
-		side: positioner.side,
-		align: positioner.align,
-		anchorHidden: positioner.anchorHidden,
-		instant: instant.instant,
-	});
+	const state: NavigationMenuPositionerState = $derived(
+		store.positionerState(positioner, instant.instant),
+	);
 
 	// 3. Shared behaviours
 	const position = usePositioner(

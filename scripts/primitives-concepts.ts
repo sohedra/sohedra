@@ -46,6 +46,10 @@ const INTERACTIVE_AGAIN =
 const CONTEXT_DEFAULT = /\.getOr\((?!\s*null\s*\))/g;
 // A store forced into a context: a store with a value generic publishes a view for its parts.
 const CONTEXT_CAST = /\b\w+Context\.set\([^;]*?\bas\s+unknown\s+as\b/g;
+// A part's state put together in the part: a default or a condition in `state={…}`, or a derived
+// object literal named for a state that reads a store. Core computes it; a part's own props pass.
+const PART_STATE_BUILT =
+	/\bstate=\{[^}]*?(?:\?|\|\|)|\b[\w$]*(?:State|state)\b\s*(?::[^=;]+)?=\s*\$derived(?:\.by)?\(\s*(?:\(\)\s*=>\s*\(?\s*)?\{[^}]*\./g;
 // A parameter that is an optional boolean or defaults to one; `flagParameter` checks it is one.
 const FLAG =
 	/([\w$]+)\s*(?:\?\s*:\s*boolean\b(?:\s*\|\s*undefined\b)?|(?::\s*boolean\b(?:\s*\|\s*undefined\b)?\s*)?=\s*(?:true|false)\b)(?=\s*[,)])/g;
@@ -124,6 +128,14 @@ export function checkPrimitivesConcepts(root: string): string[] {
 					findings.push({
 						key: `${file}#listener-set`,
 						message: `${file}:${lineOf(found.index)}: a set of listeners. Notify through the kernel's \`Emitter\`, whose \`on\` returns the removal (contributing/concepts.md, "Notifications between objects").`,
+					});
+				}
+			}
+			if (pkg !== "primitives-core" && file.endsWith(".svelte")) {
+				for (const found of code.matchAll(PART_STATE_BUILT)) {
+					findings.push({
+						key: `${file}#part-state`,
+						message: `${file}:${lineOf(found.index)}: a part's state put together in the part. Its store computes it; read \`store.state\`, \`store.<part>State\` or a core rule (contributing/concepts.md, "A part's state").`,
 					});
 				}
 			}

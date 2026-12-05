@@ -26,13 +26,7 @@
 	const store = NavigationMenuRootContext.get("NavigationMenu.Popup");
 	const positioner = NavigationMenuPositionerContext.get("NavigationMenu.Popup");
 	const direction = DirectionContext.current();
-	const state: NavigationMenuPopupState = $derived({
-		open: store.popup.open,
-		transitionStatus: store.popup.transitionStatus,
-		side: positioner.side,
-		align: positioner.align,
-		anchorHidden: positioner.anchorHidden,
-	});
+	const state: NavigationMenuPopupState = $derived(store.popupState(positioner));
 
 	// 4. Own wiring
 	// On the top or physical-left side, the popup grows away from the anchor: it is pinned to the

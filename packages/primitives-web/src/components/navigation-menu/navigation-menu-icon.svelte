@@ -20,7 +20,7 @@
 	// 2. Store and context
 	const store = NavigationMenuRootContext.get("NavigationMenu.Icon");
 	const item = NavigationMenuItemContext.get("NavigationMenu.Icon");
-	const state: NavigationMenuIconState = $derived({ open: store.isActiveItem(item.value) });
+	const state: NavigationMenuIconState = $derived(store.iconState(item.value));
 </script>
 
 <!-- The user's `children`, else a down arrow. -->

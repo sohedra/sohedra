@@ -10,6 +10,12 @@ export interface DrawerSwipeVisual {
 }
 
 const REST: DrawerSwipeVisual = { swipeProgress: 0, frontmostHeight: 0 };
+const INACTIVE: DrawerIndentState = { active: false };
+
+/** The state of Drawer.Indent and Drawer.IndentBackground: never active outside a provider. */
+export function drawerIndentState(provider: DrawerProviderStore | null): DrawerIndentState {
+	return provider ? provider.indentState : INACTIVE;
+}
 
 /**
  * Drawer.Provider's state: whether any drawer inside it is open (`active`, for Drawer.Indent and

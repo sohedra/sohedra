@@ -1,6 +1,10 @@
 // Drawer's stores, rules, handle and types, as the platforms import them. A drawer's store wraps the dialog it is.
 export { createDrawerHandle, DrawerHandle } from "./drawer-handle.js";
-export { DrawerProviderStore, type DrawerSwipeVisual } from "./drawer-provider-store.svelte.js";
+export {
+	drawerIndentState,
+	DrawerProviderStore,
+	type DrawerSwipeVisual,
+} from "./drawer-provider-store.svelte.js";
 export {
 	arbitrateTouchAxis,
 	closestSnapPointIndex,
@@ -36,6 +40,11 @@ export {
 	type TouchAxisArbitration,
 } from "./drawer-rules.js";
 export { type DrawerDialogView, DrawerStackStore } from "./drawer-stack-store.svelte.js";
+export {
+	DrawerSwipeAreaStore,
+	type DrawerSwipeAreaStoreDeps,
+	type DrawerSwipeAreaStoreProps,
+} from "./drawer-swipe-area-store.svelte.js";
 export { DrawerStore, type DrawerStoreDeps, type DrawerStoreProps } from "./drawer-store.svelte.js";
 export type {
 	DrawerBackdropState,

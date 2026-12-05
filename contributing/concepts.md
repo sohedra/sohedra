@@ -23,6 +23,7 @@ checks them. The details of each row follow the table.
 | Reactivity: tracking          | Keep a reaction from depending on what it only reads once or writes     | The reaction wraps the call it makes in `untrack`; intents stay plain         | `primitives-core/src/components/tabs/tabs-panel-store.svelte.ts`     | `scripts/primitives-tracking.ts`: constructors, `watch` callbacks |
 | Disabled and interactive      | Know whether a control takes user input                                 | Its store's `disabled` and `interactive` deriveds; intents refuse             | `primitives-core/src/components/switch/switch-store.svelte.ts`       | `scripts/primitives-concepts.ts`: combines, `interactive`         |
 | Contexts                      | Hand a part what it sits in                                             | `defineContext` on the platform; a fallback, or a `…View` for a generic store | `primitives-web/src/foundation/form/form-context.ts`                 | `scripts/primitives-concepts.ts`: context defaults, casts         |
+| A part's state                | What a part's styling hooks and children read                           | its store's `state`, `<part>State`, `<part>State(other)` or a core rule       | `primitives-core/src/components/select/select-store.svelte.ts`       | `scripts/primitives-concepts.ts`: part state                      |
 
 ## Popup kinds
 
@@ -142,3 +143,15 @@ checks them. The details of each row follow the table.
   deps that come from a context are required: the part passes the context's fallback.
 - The check fails on `getOr(` with anything but `null`, and on a `…Context.set(` whose argument is
   cast with `as unknown as`.
+
+## A part's state
+
+- Core computes every part's state; a part reads one value and builds nothing. In order of
+  preference: the part's own store's `state` (`thumb.state`), its parent store's `<part>State`
+  derived (`root.linkState`), a store method taking the other store when the part reads two
+  (`select.popupState(positioner)`), or a core rule over store states
+  (`radioIndicatorState(radio.state, indicator.transitionStatus)`).
+- A part whose state is only its own props (`{ orientation }`, `{ disabled }`) writes that literal;
+  a part with no state uses a constant.
+- The check fails on a default or a condition inside `state={…}` and on a `…State = $derived({…})`
+  literal in a part that reads a store.

@@ -17,6 +17,7 @@ import {
 	type PopupStoreDeps,
 	type PopupStoreKind,
 } from "../../foundation/popup/index.js";
+import type { PositionerStore } from "../../foundation/position/index.js";
 import {
 	NAVIGATION_MENU_CLOSE_DELAY,
 	NAVIGATION_MENU_OPEN_DELAY,
@@ -25,7 +26,13 @@ import {
 import type { NavigationMenuTriggerStore } from "./navigation-menu-trigger-store.svelte.js";
 import type {
 	NavigationMenuActivationDirection,
+	NavigationMenuArrowState,
+	NavigationMenuBackdropState,
+	NavigationMenuIconState,
+	NavigationMenuListState,
 	NavigationMenuOrientation,
+	NavigationMenuPopupState,
+	NavigationMenuPositionerState,
 	NavigationMenuRootChangeEventDetails,
 	NavigationMenuRootState,
 } from "./navigation-menu-types.js";
@@ -132,6 +139,13 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 	readonly state: NavigationMenuRootState = $derived.by(() => ({
 		open: this.popup.open,
 		nested: this.popup.nested,
+	}));
+	/** NavigationMenu.List's state. */
+	readonly listState: NavigationMenuListState = $derived.by(() => ({ open: this.popup.open }));
+	/** NavigationMenu.Backdrop's state. */
+	readonly backdropState: NavigationMenuBackdropState = $derived.by(() => ({
+		open: this.popup.open,
+		transitionStatus: this.popup.transitionStatus,
 	}));
 	/** The direction the open content was activated from, while open. */
 	readonly activationDirection: NavigationMenuActivationDirection = $derived.by(() =>
@@ -271,6 +285,43 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 	/** Whether the item with `itemValue` is the open one. */
 	isActiveItem(itemValue: unknown): boolean {
 		return this.popup.open && this.value === itemValue;
+	}
+
+	/** The Icon's state in the item with `itemValue`. */
+	iconState(itemValue: unknown): NavigationMenuIconState {
+		return { open: this.isActiveItem(itemValue) };
+	}
+
+	/** The Positioner's state, from its measured position; `instant` while it skips transitions. */
+	positionerState(positioner: PositionerStore<T>, instant: boolean): NavigationMenuPositionerState {
+		return {
+			open: this.popup.open,
+			side: positioner.side,
+			align: positioner.align,
+			anchorHidden: positioner.anchorHidden,
+			instant,
+		};
+	}
+
+	/** The Popup's state, from its Positioner's measured position. */
+	popupState(positioner: PositionerStore<T>): NavigationMenuPopupState {
+		return {
+			open: this.popup.open,
+			transitionStatus: this.popup.transitionStatus,
+			side: positioner.side,
+			align: positioner.align,
+			anchorHidden: positioner.anchorHidden,
+		};
+	}
+
+	/** The Arrow's state, from its Positioner's measured position. */
+	arrowState(positioner: PositionerStore<T>): NavigationMenuArrowState {
+		return {
+			open: this.popup.open,
+			side: positioner.side,
+			align: positioner.align,
+			uncentered: positioner.arrowUncentered,
+		};
 	}
 
 	/** The registered trigger rendered as `element`, if any. */

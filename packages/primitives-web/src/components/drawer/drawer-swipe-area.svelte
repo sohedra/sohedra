@@ -5,20 +5,15 @@
 -->
 <script lang="ts">
 	import {
-		type DrawerSwipeAreaState,
+		DrawerSwipeAreaStore,
 		isHorizontalSwipe,
 		MIN_SWIPE_START_DISTANCE,
-		OPPOSITE_SWIPE_DIRECTION,
 		resolveClosedOffset,
 		swipeAreaMovement,
 		swipeAreaOpens,
 		swipeOpenThreshold,
 	} from "@sohedra/primitives-core/drawer";
-	import {
-		getDisplacement,
-		type SwipeDirection,
-		SwipeInteraction,
-	} from "@sohedra/primitives-core/foundation/gesture";
+	import { getDisplacement } from "@sohedra/primitives-core/foundation/gesture";
 	import { REASONS, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { untrack } from "svelte";
 	import { on } from "svelte/events";
@@ -29,6 +24,7 @@
 		createChangeEventDetails,
 		isVirtualClick,
 		Part,
+		type WebTypes,
 	} from "../../foundation/kernel/index.js";
 	import { DrawerPopupCssVariables, drawerSwipeAreaStateMapping } from "./drawer-attributes.js";
 	import { DrawerProviderContext, DrawerRootContext } from "./drawer-context.js";
@@ -53,14 +49,8 @@
 	const provider = DrawerProviderContext.getOr(null);
 	const id = $derived(idProp ?? sohedraId(uid));
 
-	// The area's own swipe: whether it runs and its direction.
-	const swipe = new SwipeInteraction();
-	const openDirection: SwipeDirection = $derived(
-		swipeDirection ?? OPPOSITE_SWIPE_DIRECTION[drawer.swipeDirection],
-	);
-	const dismissDirection = $derived(OPPOSITE_SWIPE_DIRECTION[openDirection]);
-	let active = $state(false);
-	const enabled = $derived(!disabled && (!dialog.popup.open || active));
+	// The area's own swipe, its directions and whether it takes swipes.
+	const area = new DrawerSwipeAreaStore<WebTypes>(() => ({ disabled, swipeDirection }), { drawer });
 
 	// What the area draws on the popup, the backdrop and the provider while it is swiped open.
 	const styles = new SwipeAreaStyles(drawer, provider);
@@ -76,7 +66,7 @@
 		if (!popup) {
 			return null;
 		}
-		const size = isHorizontalSwipe(dismissDirection) ? popup.offsetWidth : popup.offsetHeight;
+		const size = isHorizontalSwipe(area.dismissDirection) ? popup.offsetWidth : popup.offsetHeight;
 		return size > 0 ? size : null;
 	};
 
@@ -113,11 +103,11 @@
 		}
 		if (closedOffset == null) {
 			const transform = getElementTransform(popup);
-			const horizontal = isHorizontalSwipe(dismissDirection);
+			const horizontal = isHorizontalSwipe(area.dismissDirection);
 			closedOffset = resolveClosedOffset(popupSize(popup), horizontal ? transform.x : transform.y);
 		}
 		if (closedOffset !== null) {
-			styles.apply(popup, swipeAreaMovement(openDirection, delta.x, delta.y, closedOffset));
+			styles.apply(popup, swipeAreaMovement(area.openDirection, delta.x, delta.y, closedOffset));
 		}
 	}
 
@@ -134,7 +124,7 @@
 		startEvent = null;
 		openedBySwipe = false;
 		closedOffset = null;
-		active = false;
+		area.swipeEnded();
 	}
 
 	function finish() {
@@ -146,12 +136,12 @@
 
 	// 3. Shared behaviours
 	// The swipe: a swipe towards the drawer opens it, and the release keeps it open or closes it.
-	const gesture = useDrawerSwipe(swipe, {
+	const gesture = useDrawerSwipe(area.swipe, {
 		get enabled() {
-			return enabled;
+			return area.enabled;
 		},
 		get directions() {
-			return [openDirection];
+			return [area.openDirection];
 		},
 		get element() {
 			return element;
@@ -165,7 +155,7 @@
 			suspendDismiss();
 			startEvent = event;
 			openedBySwipe = false;
-			active = true;
+			area.swipeStarted();
 			delta = { x: 0, y: 0 };
 		},
 		onProgress(_progress, details) {
@@ -173,10 +163,10 @@
 				return;
 			}
 			delta = { x: details.deltaX, y: details.deltaY };
-			if (details.direction !== openDirection) {
+			if (details.direction !== area.openDirection) {
 				return;
 			}
-			const displacement = getDisplacement(openDirection, details.deltaX, details.deltaY);
+			const displacement = getDisplacement(area.openDirection, details.deltaX, details.deltaY);
 			if (!openedBySwipe && displacement < MIN_SWIPE_START_DISTANCE) {
 				return;
 			}
@@ -189,7 +179,7 @@
 		onRelease(release) {
 			const opens = swipeAreaOpens({
 				...release,
-				openDirection,
+				openDirection: area.openDirection,
 				threshold: swipeOpenThreshold(popupSize(dialog.popup.popupElement as HTMLElement | null)),
 				disabled,
 			});
@@ -207,17 +197,10 @@
 	});
 
 	// 4. Own wiring
-	// Named apart from `$state`, which this script also uses.
-	const areaState: DrawerSwipeAreaState = $derived({
-		open: dialog.popup.open,
-		swiping: swipe.swiping,
-		swipeDirection: openDirection,
-		disabled,
-	});
 	// A disabled area lets pointer input through; touches pan along the other axis natively.
 	const style = $derived(
-		`${enabled ? "" : "pointer-events: none; "}touch-action: ${
-			isHorizontalSwipe(openDirection) ? "pan-y" : "pan-x"
+		`${area.enabled ? "" : "pointer-events: none; "}touch-action: ${
+			isHorizontalSwipe(area.openDirection) ? "pan-y" : "pan-x"
 		}`,
 	);
 
@@ -271,18 +254,18 @@
 		// The render that mounts the popup, or gives it a new element, resets its swipe variables.
 		void dialog.popup.mounted;
 		void dialog.popup.popupElement;
-		if (active && untrack(() => styles.applied)) {
+		if (area.active && untrack(() => styles.applied)) {
 			untrack(applyMovement);
 		}
 	});
 	// A disabled area (or one whose drawer opened another way) ends its gesture and clears what it
 	// drew.
 	$effect.pre(() => {
-		if (enabled) {
+		if (area.enabled) {
 			return;
 		}
 		untrack(() => {
-			if (active) {
+			if (area.active) {
 				resumeDismissAfterRelease();
 			}
 			gesture.reset();
@@ -301,7 +284,7 @@
 <Part
 	tag="div"
 	bind:ref
-	state={areaState}
+	state={area.state}
 	attrs={drawerSwipeAreaStateMapping}
 	role="presentation"
 	aria-hidden={true}

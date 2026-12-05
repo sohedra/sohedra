@@ -1,8 +1,13 @@
 import { CollectionItem } from "../../foundation/collection/index.js";
 import { bound, callUser, type PlatformTypes } from "../../foundation/kernel/index.js";
+import type { TransitionStatus } from "../../foundation/presence/index.js";
 import { type CollapsibleRootChangeEventDetails, CollapsibleStore } from "../collapsible/index.js";
 import type { AccordionRootView } from "./accordion-store.svelte.js";
-import type { AccordionItemChangeEventDetails, AccordionItemState } from "./accordion-types.js";
+import type {
+	AccordionItemChangeEventDetails,
+	AccordionItemState,
+	AccordionPanelState,
+} from "./accordion-types.js";
 
 /** The Accordion.Item props the store reads. */
 export interface AccordionItemStoreProps<T extends PlatformTypes> {
@@ -110,6 +115,11 @@ export class AccordionItemStore<T extends PlatformTypes = PlatformTypes> {
 	/** The accordion the item belongs to. */
 	get root(): AccordionRootView<T> {
 		return this.#root;
+	}
+
+	/** Accordion.Panel's state: the item's, with the panel's transition status. */
+	panelState(transitionStatus: TransitionStatus): AccordionPanelState {
+		return { ...this.state, transitionStatus };
 	}
 
 	// 4. Intents
