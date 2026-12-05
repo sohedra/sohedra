@@ -27,40 +27,47 @@ const HANDLE_FILE = /-handle\.(?:svelte\.)?ts$/;
 const BEHAVIOR_FILE = "packages/primitives-core/src/foundation/popup/popup-behavior.ts";
 // The jobs whose code serves only popups; the `as unknown as` check covers them and the kinds.
 const POPUP_JOBS = new Set(["popup", "dismiss", "hover", "focus", "position", "portal"]);
-// A set of functions is a listener list: only the kernel's two notification objects keep one.
-const LISTENER_SET = /\bSet<\s*\(/g;
+// A set of functions is a listener list: only the kernel's two notification objects keep one. A
+// set of a named function type counts when the name says so (`Set<Listener>`).
+const LISTENER_SET = /\bSet<\s*(?:\(|[\w$]*(?:Listener|Callback|Handler)\s*>)/g;
 const NOTIFIERS = new Set([
 	"packages/primitives-core/src/foundation/kernel/kernel-emitter.ts",
 	"packages/primitives-core/src/foundation/gesture/gesture-frame-channel.ts",
 ]);
 // A parameter that is an optional boolean or defaults to one; `flagParameter` checks it is one.
-const FLAG = /[\w$]+\s*(?:\?\s*:\s*boolean\b|(?::\s*boolean\s*)?=\s*(?:true|false)\b)(?=\s*[,)])/g;
+const FLAG =
+	/([\w$]+)\s*(?:\?\s*:\s*boolean\b(?:\s*\|\s*undefined\b)?|(?::\s*boolean\b(?:\s*\|\s*undefined\b)?\s*)?=\s*(?:true|false)\b)(?=\s*[,)])/g;
 
-/** Findings the checks allow by reason, keyed `<file>#<rule>`, or "todo:" for one to fix. */
+/**
+ * Findings the checks allow by reason, keyed `<file>#<rule>` (`<file>#flag:<parameter>` for a
+ * flag), or "todo:" for one to fix.
+ */
 const EXEMPTIONS: Record<string, string> = {
-	"packages/primitives-core/src/foundation/dismiss/dismiss-interaction.svelte.ts#flag":
+	"packages/primitives-core/src/foundation/dismiss/dismiss-interaction.svelte.ts#flag:composing":
 		"`composing` is a fact about the key event the platform read, the function's value, not a mode.",
-	"packages/primitives-core/src/foundation/popup/popup-rules.ts#flag":
+	"packages/primitives-core/src/foundation/popup/popup-rules.ts#flag:triggerChanged":
 		"`triggerChanged` is a fact about the change a pure rule decides on, not a mode.",
-	"packages/primitives-core/src/foundation/position/position-rules.ts#flag":
+	"packages/primitives-core/src/foundation/position/position-rules.ts#flag:capRaised":
 		"`capRaised` is a fact about this placement a pure rule decides on, not a mode.",
 	"packages/primitives-web/src/foundation/form/form-label-fallback.svelte.ts#listener-set":
 		"The set also counts the controls in one tree, so its shared observer stops with the last one.",
-	"packages/primitives-core/src/components/field/field-validation-store.ts#flag":
+	"packages/primitives-core/src/components/field/field-validation-store.ts#flag:revalidate":
 		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-core/src/foundation/hover/hover-rules.ts#flag":
+	"packages/primitives-core/src/components/field/field-validation-store.ts#flag:cancelPending":
 		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-core/src/foundation/popup/popup-tree.ts#flag":
+	"packages/primitives-core/src/foundation/hover/hover-rules.ts#flag:strict":
 		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-web/src/components/collapsible/collapsible-panel-measure.ts#flag":
+	"packages/primitives-core/src/foundation/popup/popup-tree.ts#flag:onlyOpenChildren":
 		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-web/src/components/collapsible/collapsible-panel-motion.svelte.ts#flag":
+	"packages/primitives-web/src/components/collapsible/collapsible-panel-measure.ts#flag:important":
 		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-web/src/components/drawer/drawer-swipe.ts#flag":
+	"packages/primitives-web/src/components/collapsible/collapsible-panel-motion.svelte.ts#flag:important":
 		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-web/src/components/navigation-menu/navigation-menu-sizing.svelte.ts#flag":
+	"packages/primitives-web/src/components/drawer/drawer-swipe.ts#flag:ignoreScrollable":
 		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-web/src/foundation/gesture/gesture-scrollable.ts#flag":
+	"packages/primitives-web/src/components/navigation-menu/navigation-menu-sizing.svelte.ts#flag:force":
+		"todo: a named options object (findings row F33, quality pass).",
+	"packages/primitives-web/src/foundation/gesture/gesture-scrollable.ts#flag:allowOverflowIntent":
 		"todo: a named options object (findings row F33, quality pass).",
 };
 
@@ -107,7 +114,7 @@ export function checkPrimitivesConcepts(root: string): string[] {
 			for (const found of code.matchAll(FLAG)) {
 				if (!flagParameter(code, found.index + found[0].length)) continue;
 				findings.push({
-					key: `${file}#flag`,
+					key: `${file}#flag:${found[1]}`,
 					message: `${file}:${lineOf(found.index)}: a boolean flag parameter. Take a named options object instead (contributing/code.md § Shape).`,
 				});
 			}

@@ -25,8 +25,9 @@ const SOURCE = /\.(?:[cm]?[jt]s|svelte)$/;
 const TEXT = /\.(?:[cm]?[jt]s|svelte|json|jsonc|md|css|html|txt|yml|yaml)$/;
 const EFFECT = /(?:\$effect(?:\.pre)?|(?<![\w.$])watch(?:\.pre)?)\(/;
 const CAPTURE = /^(?:const|let)\s+[\w$]+(?:\s*:\s*[^=]+)?\s*=\s*[^;]*;$/;
-// A read for its dependency alone: member chains, calls without arguments, or an array of them.
-const READ = String.raw`[\w$#]+(?:\(\))?(?:\??\.[\w$#]+(?:\(\))?)*`;
+// A read for its dependency alone: a member chain, or an array of them. A call without arguments
+// may sit inside the chain, never at its end: `void tick()` only drops a promise.
+const READ = String.raw`[\w$#]+(?:(?:\(\))?\??\.[\w$#]+)*`;
 const VOID_READ = new RegExp(
 	String.raw`^void\s+(?:${READ}|\[\s*${READ}(?:\s*,\s*${READ})*\s*,?\s*\]);$`,
 );
