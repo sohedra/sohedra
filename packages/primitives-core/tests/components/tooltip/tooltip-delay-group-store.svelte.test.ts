@@ -1,4 +1,4 @@
-// TooltipDelayGroupStore: the delays it gives a trigger, the instant opening of the next tooltip
+// TooltipDelayGroup: the delays it gives a trigger, the instant opening of the next tooltip
 // and the close of the previous one, its timeout, a member unmounting, and a group without a
 // Provider.
 import { flushSync } from "svelte";
@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
 	DEFAULT_DELAY_GROUP,
 	TOOLTIP_OPEN_DELAY as OPEN_DELAY,
-	TooltipDelayGroupStore,
+	TooltipDelayGroup,
 } from "../../../src/components/tooltip/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
@@ -17,14 +17,14 @@ function group(timeout = 400) {
 	const scheduler = createFakePlatform().scheduler;
 	return {
 		scheduler,
-		store: new TooltipDelayGroupStore(() => ({ delay: 700, closeDelay: 50, timeout }), {
+		store: new TooltipDelayGroup(() => ({ delay: 700, closeDelay: 50, timeout }), {
 			scheduler,
 		}),
 	};
 }
 
 /** A tooltip in the group, as its trigger connects it; `state` opens it, `close` is its sibling close. */
-function member(groupStore: TooltipDelayGroupStore, id: string) {
+function member(group: TooltipDelayGroup, id: string) {
 	const state = $state({ open: false, instant: false });
 	const close = vi.fn(() => (state.open = false));
 	const value = {
@@ -44,14 +44,14 @@ function member(groupStore: TooltipDelayGroupStore, id: string) {
 		}),
 	};
 	const disconnect = root(() => {
-		const release = groupStore.register(value);
+		const release = group.register(value);
 		$effect(() => release);
 	});
 	flushSync();
 	return { ...value, disconnect };
 }
 
-describe("TooltipDelayGroupStore", () => {
+describe("TooltipDelayGroup", () => {
 	it("uses the trigger's delay, then the Provider's, then the default", () => {
 		const { store } = group();
 		expect(store.openDelay(100, OPEN_DELAY)).toBe(100);
@@ -126,7 +126,7 @@ describe("TooltipDelayGroupStore", () => {
 	});
 
 	it("without a Provider, still closes the previous tooltip but keeps the delays", () => {
-		const store = new TooltipDelayGroupStore(
+		const store = new TooltipDelayGroup(
 			() => ({ delay: undefined, closeDelay: undefined, timeout: 0 }),
 			{ scheduler: createFakePlatform().scheduler, hasProvider: false },
 		);

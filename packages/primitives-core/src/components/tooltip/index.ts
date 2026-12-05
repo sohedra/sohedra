@@ -3,10 +3,10 @@ export {
 	DEFAULT_DELAY_GROUP,
 	type TooltipDelayGroupCurrent,
 	type TooltipDelayGroupMember,
-	TooltipDelayGroupStore,
-	type TooltipDelayGroupStoreDeps,
-	type TooltipDelayGroupStoreProps,
-} from "./tooltip-delay-group-store.js";
+	TooltipDelayGroup,
+	type TooltipDelayGroupDeps,
+	type TooltipDelayGroupProps,
+} from "./tooltip-delay-group.js";
 export { createTooltipHandle, TooltipHandle } from "./tooltip-handle.js";
 export {
 	groupCloseDelay,

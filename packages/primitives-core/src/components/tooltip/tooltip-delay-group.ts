@@ -2,7 +2,7 @@ import { inertPlatform, type Scheduler, Timeout, watch } from "../../foundation/
 import { groupCloseDelay, groupOpenDelay } from "./tooltip-rules.js";
 
 /** The Tooltip.Provider props the group reads. */
-export interface TooltipDelayGroupStoreProps {
+export interface TooltipDelayGroupProps {
 	/** The open delay of the group's tooltips. */
 	readonly delay: number | undefined;
 	/** The close delay of the group's tooltips. */
@@ -12,7 +12,7 @@ export interface TooltipDelayGroupStoreProps {
 }
 
 /** What a delay group is given once. */
-export interface TooltipDelayGroupStoreDeps {
+export interface TooltipDelayGroupDeps {
 	/** The platform's clock, which times the group's instant phase. */
 	readonly scheduler: Scheduler;
 	/**
@@ -52,9 +52,9 @@ export interface TooltipDelayGroupCurrent {
  * (the instant phase) and closes the first, until `timeout` after the last one closed. Tooltips
  * outside a Provider share one group with no timeout, so opening one still closes another.
  */
-export class TooltipDelayGroupStore {
+export class TooltipDelayGroup {
 	// 1. Inputs
-	readonly #props: () => TooltipDelayGroupStoreProps;
+	readonly #props: () => TooltipDelayGroupProps;
 	/** Whether the group comes from a Tooltip.Provider. */
 	readonly hasProvider: boolean;
 
@@ -65,7 +65,7 @@ export class TooltipDelayGroupStore {
 	#current: TooltipDelayGroupCurrent | null = null;
 
 	/** Pure: reads no context. `props` is called when a delay is asked for. */
-	constructor(props: () => TooltipDelayGroupStoreProps, deps: TooltipDelayGroupStoreDeps) {
+	constructor(props: () => TooltipDelayGroupProps, deps: TooltipDelayGroupDeps) {
 		this.#props = props;
 		this.#timeout = new Timeout(deps.scheduler);
 		this.hasProvider = deps.hasProvider ?? true;
@@ -193,7 +193,7 @@ export class TooltipDelayGroupStore {
 }
 
 // The props of the group no Provider gave any: its own delays only, and no instant phase.
-const NO_PROVIDER: TooltipDelayGroupStoreProps = {
+const NO_PROVIDER: TooltipDelayGroupProps = {
 	delay: undefined,
 	closeDelay: undefined,
 	timeout: 0,
@@ -203,7 +203,7 @@ const NO_PROVIDER: TooltipDelayGroupStoreProps = {
  * The group of tooltips outside any Provider. Module-level: every such tooltip on the page shares
  * it. It has no timeout, so its timer never runs.
  */
-export const DEFAULT_DELAY_GROUP: TooltipDelayGroupStore = new TooltipDelayGroupStore(
-	() => NO_PROVIDER,
-	{ scheduler: inertPlatform.scheduler, hasProvider: false },
-);
+export const DEFAULT_DELAY_GROUP: TooltipDelayGroup = new TooltipDelayGroup(() => NO_PROVIDER, {
+	scheduler: inertPlatform.scheduler,
+	hasProvider: false,
+});

@@ -5,7 +5,7 @@
   element.
 -->
 <script lang="ts">
-	import { TOOLTIP_GROUP_TIMEOUT, TooltipDelayGroupStore } from "@sohedra/primitives-core/tooltip";
+	import { TOOLTIP_GROUP_TIMEOUT, TooltipDelayGroup } from "@sohedra/primitives-core/tooltip";
 
 	import { webScheduler } from "../../foundation/kernel/index.js";
 	import { TooltipProviderContext } from "./tooltip-context.js";
@@ -21,7 +21,7 @@
 
 	// 2. Store and context
 	TooltipProviderContext.set(
-		new TooltipDelayGroupStore(() => ({ delay, closeDelay, timeout }), { scheduler: webScheduler }),
+		new TooltipDelayGroup(() => ({ delay, closeDelay, timeout }), { scheduler: webScheduler }),
 	);
 </script>
 

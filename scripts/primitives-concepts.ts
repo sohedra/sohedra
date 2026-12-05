@@ -120,8 +120,6 @@ const EXEMPTIONS: Record<string, string> = {
 		"`capRaised` is a fact about this placement a pure rule decides on, not a mode.",
 	"packages/primitives-web/src/foundation/form/form-label-fallback.svelte.ts#listener-set":
 		"The set also counts the controls in one tree, so its shared observer stops with the last one.",
-	"packages/primitives-core/src/components/tooltip/tooltip-delay-group-store.ts#store-name":
-		"todo: holds no runes since its members register from their stores; the exported class's new name is the owner's (refactor unit 6 report).",
 	"packages/primitives-core/src/components/drawer/drawer-store.svelte.ts#push-undone":
 		"todo: Drawer.Provider's keyed registry (`setDrawerOpen`, `removeDrawer`) is what its copied tests drive; a view registration changes them (refactor unit 4 report).",
 	"packages/primitives-core/src/components/collapsible/collapsible-store.svelte.ts#id-slot":

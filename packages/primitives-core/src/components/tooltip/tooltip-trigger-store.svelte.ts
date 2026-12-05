@@ -8,10 +8,7 @@ import {
 	type Scheduler,
 	Timeout,
 } from "../../foundation/kernel/index.js";
-import type {
-	TooltipDelayGroupMember,
-	TooltipDelayGroupStore,
-} from "./tooltip-delay-group-store.js";
+import type { TooltipDelayGroupMember, TooltipDelayGroup } from "./tooltip-delay-group.js";
 import type { TooltipStore } from "./tooltip-store.svelte.js";
 import type { TooltipTriggerState } from "./tooltip-types.js";
 
@@ -39,7 +36,7 @@ export interface TooltipTriggerStoreDeps {
 	 */
 	readonly flush: () => void;
 	/** The delay group the trigger takes part in: its Provider's, or the one tooltips share. */
-	readonly group: TooltipDelayGroupStore;
+	readonly group: TooltipDelayGroup;
 }
 
 /** What the platform knows about the pointer moving over the trigger or something inside it. */
@@ -64,7 +61,7 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => TooltipTriggerStoreProps<T>;
 	readonly #flush: () => void;
-	readonly #group: TooltipDelayGroupStore;
+	readonly #group: TooltipDelayGroup;
 
 	// 2. Owned objects
 	readonly #reopenTimeout: Timeout;
