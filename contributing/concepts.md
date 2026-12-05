@@ -32,6 +32,7 @@ checks them. The details of each row follow the table.
 | Value controls                | Join a control that holds a value to its field: the element a form focuses, and the native input that holds validity and the form reset | Two halves: `attachFocusTarget(link, holder)` and `useFieldNativeInput(view, mirror)`; a part sharing the field's focused state holds it with its own store as the token | `primitives-web/src/components/number-field/number-field-root.svelte`             | `scripts/primitives-concepts.ts`: native input, focus holder                           |
 | List popups                   | Open a list in a popup from its trigger and render its listbox                                                                          | The list job: `listPressOpen` in core; `useListTriggerPress`, `listboxProps` and `useListHiddenInput` on the web; the position job's `DROPDOWN_COLLISION_AVOIDANCE`      | `primitives-web/src/components/select/select-trigger.svelte`                      | `scripts/primitives-concepts.ts`: listbox, list press                                  |
 | Positioning                   | Place a popup against its anchor with the defaults of its kind                                                                          | The web's `AnchoredPositioner`; a kind's defaults come from its row (`side`, `placement`); its public props extend `AnchoredPositionerProps`                             | `primitives-web/src/components/popover/popover-positioner.svelte`                 | `scripts/primitives-concepts.ts`: positioner props                                     |
+| Focus                         | Decide where focus goes when a popup opens, where it returns when it closes, and when it stays put                                      | The rules in `focus-return-rules.ts` over what the platform measures; the platform keeps the listeners, the timing, the guards, the trap and `.focus()`                  | `primitives-core/src/foundation/focus/focus-return-rules.ts`                      | `scripts/primitives-concepts.ts`: reason decisions                                     |
 
 ## Popup kinds
 
@@ -285,3 +286,21 @@ checks them. The details of each row follow the table.
   anchor); they place with `usePositioner` too, and their props still extend the shared type.
 - The check fails on a placement prop such as `sideOffset` declared in a component's props whose
   interface doesn't extend a Positioner's props.
+
+## Focus
+
+- The rules in `primitives-core/src/foundation/focus/focus-return-rules.ts` decide, from facts the
+  platform passes: what a focus option chooses (`focusChoice`), the element focused on open
+  (`initialFocusTarget`), the element remembered before it (`focusedBeforeOpen`), the input that
+  closed the popup (`closeInputType`), the open changes that skip the return
+  (`suppressesReturnFocus`), the return target (`returnFocusTarget`), whether focus returns
+  (`returnsFocus`), and the history fallback for a hidden target (`returnsToHistory`).
+- Focus that moved elsewhere after the open stays there: `focusMovedAway` is the one test, for
+  popups and for NavigationMenu's return to its trigger.
+- The web's focus manager (`primitives-web/src/foundation/focus/focus-manager.svelte.ts`) measures
+  (what is tabbable, connected, visible or focused, what kind of event closed the popup), applies
+  the outcome, and keeps the guards and the modal trap. A close that moves focus itself (a guard or
+  a focus-out) records it there; the rule reads it as `suppressed`.
+- A kind's own reasons for no return stay in its rules, such as NavigationMenu's
+  `returnsFocusAfter`.
+- The check fails on a change's `reason` compared in a platform package: pass it to a core rule.

@@ -101,6 +101,8 @@ const PLACEMENT_PROP =
 // The field's focused state, held other than through a control's link.
 const FIELD_FOCUS = /\bfield\.(focus|blur)\(/g;
 const CONTROL_LINK = "packages/primitives-core/src/foundation/form/form-control-link.svelte.ts";
+// A change's reason compared on a platform: what follows from a reason is a core rule's decision.
+const REASON_DECISION = /\.reason\s*[!=]==|[!=]==\s*[\w$.?]*\.reason\b|\bREASONS\.\w+\s*[!=]==/g;
 // A parameter that is an optional boolean or defaults to one; `flagParameter` checks it is one.
 const FLAG =
 	/([\w$]+)\s*(?:\?\s*:\s*boolean\b(?:\s*\|\s*undefined\b)?|(?::\s*boolean\b(?:\s*\|\s*undefined\b)?\s*)?=\s*(?:true|false)\b)(?=\s*[,)])/g;
@@ -307,6 +309,14 @@ export function checkPrimitivesConcepts(root: string): string[] {
 					key: `${file}#interactive`,
 					message: `${file}:${lineOf(found.index)}: \`interactive\` worked out again. Read the store's \`interactive\` derived (contributing/concepts.md, "Disabled and interactive").`,
 				});
+			}
+			if (pkg !== "primitives-core") {
+				for (const found of code.matchAll(REASON_DECISION)) {
+					findings.push({
+						key: `${file}#reason-decision`,
+						message: `${file}:${lineOf(found.index)}: a change's reason decided on in a platform package. Pass the reason and what the platform measures to a core rule (contributing/concepts.md, "Focus").`,
+					});
+				}
 			}
 			if (pkg === "primitives-core") {
 				for (const found of code.matchAll(HANDLER_INTENT)) {
