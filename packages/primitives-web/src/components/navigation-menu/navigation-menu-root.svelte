@@ -6,6 +6,7 @@
   Close or unmount it imperatively with `bind:this` and `close()` / `unmount()`.
 -->
 <script lang="ts" generics="Value = any">
+	import { focusMovedAway } from "@sohedra/primitives-core/foundation/focus";
 	import { bound, REASONS, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { isNestedInPopup } from "@sohedra/primitives-core/foundation/popup";
 	import {
@@ -103,14 +104,17 @@
 		return width > 0 && height > 0 ? { width, height } : null;
 	}
 
-	// After a close that returns focus: focuses the trigger when focus was lost or in the popup.
+	// After a close that returns focus: focuses the trigger unless focus moved elsewhere.
 	function returnFocus({ trigger, focused }: NavigationMenuReturnFocus<WebTypes>) {
 		const popup = store.popup.popupElement as HTMLElement | null;
 		const active = activeElement(ownerDocument(store.rootElement as HTMLElement | null));
 		if (
 			isHTMLElement(trigger) &&
 			popup &&
-			(active === ownerDocument(popup).body || contains(popup, active))
+			!focusMovedAway({
+				onBody: active === ownerDocument(popup).body,
+				inside: contains(popup, active),
+			})
 		) {
 			trigger.focus({ preventScroll: true });
 			focused();
