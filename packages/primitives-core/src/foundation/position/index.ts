@@ -21,6 +21,8 @@ export {
 	getAlignment,
 	getSide,
 	initialPosition,
+	keepsPlacement,
+	type LazyFlip,
 	logicalSide,
 	measureFromFarEdges,
 	POSITIONER_DEFAULTS,

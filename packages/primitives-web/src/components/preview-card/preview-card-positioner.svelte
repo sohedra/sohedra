@@ -4,7 +4,6 @@
 -->
 <script lang="ts">
 	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
-	import { POPUP_BEHAVIOR } from "@sohedra/primitives-core/foundation/popup";
 
 	import { popupStateMapping } from "../../foundation/popup/index.js";
 	import { AnchoredPositioner } from "../../foundation/position/index.js";
@@ -38,7 +37,6 @@
 	state={(positioner) => card.positionerState(positioner)}
 	keepMounted={portal.keepMounted}
 	attrs={popupStateMapping}
-	defaultSide={POPUP_BEHAVIOR.previewCard.side}
 	{inline}
 	user={rest}
 />

@@ -30,13 +30,8 @@ import type {
 } from "../../foundation/kernel/index.js";
 import type { PortalContainer } from "../../foundation/portal/index.js";
 import type {
-	Align,
-	Boundary,
+	AnchoredPositionerProps,
 	CollisionAvoidance,
-	OffsetFunction,
-	Padding,
-	PositionerAnchor,
-	Side,
 } from "../../foundation/position/index.js";
 
 export type {
@@ -236,73 +231,7 @@ export interface NavigationMenuPortalProps extends SohedraComponentProps<
 }
 
 /** The props of NavigationMenu.Positioner. */
-export interface NavigationMenuPositionerProps extends SohedraComponentProps<
-	HTMLAttributes<HTMLDivElement>,
-	NavigationMenuPositionerState,
-	HTMLDivElement
-> {
-	/**
-	 * An element to position the popup against. By default, the popup is positioned against the
-	 * trigger.
-	 */
-	anchor?: PositionerAnchor | undefined;
-	/**
-	 * Determines which CSS `position` property to use.
-	 * @default 'absolute'
-	 */
-	positionMethod?: "absolute" | "fixed" | undefined;
-	/**
-	 * Which side of the anchor element to align the popup against. May automatically change to
-	 * avoid collisions.
-	 * @default 'bottom'
-	 */
-	side?: Side | undefined;
-	/**
-	 * Distance between the anchor and the popup in pixels. Also accepts a function that returns
-	 * the distance to read the dimensions of the anchor and positioner elements, along with its
-	 * side and alignment.
-	 * @default 0
-	 */
-	sideOffset?: number | OffsetFunction | undefined;
-	/**
-	 * How to align the popup relative to the specified side.
-	 * @default 'center'
-	 */
-	align?: Align | undefined;
-	/**
-	 * Additional offset along the alignment axis in pixels. Also accepts a function that returns
-	 * the offset to read the dimensions of the anchor and positioner elements, along with its side
-	 * and alignment.
-	 * @default 0
-	 */
-	alignOffset?: number | OffsetFunction | undefined;
-	/**
-	 * An element or a rectangle that delimits the area that the popup is confined to.
-	 * @default 'clipping-ancestors'
-	 */
-	collisionBoundary?: Boundary | undefined;
-	/**
-	 * Additional space to maintain from the edge of the collision boundary.
-	 * @default 5
-	 */
-	collisionPadding?: Padding | undefined;
-	/**
-	 * Whether to maintain the popup in the viewport after the anchor element was scrolled out of
-	 * view.
-	 * @default false
-	 */
-	sticky?: boolean | undefined;
-	/**
-	 * Minimum distance to maintain between the arrow and the edges of the popup. Use it to
-	 * prevent the arrow element from hanging out of the rounded corners of a popup.
-	 * @default 5
-	 */
-	arrowPadding?: number | undefined;
-	/**
-	 * Whether to disable the popup from tracking any layout shift of its positioning anchor.
-	 * @default false
-	 */
-	disableAnchorTracking?: boolean | undefined;
+export interface NavigationMenuPositionerProps extends AnchoredPositionerProps<NavigationMenuPositionerState> {
 	/**
 	 * Determines how to handle collisions when positioning the popup.
 	 * @default { fallbackAxisSide: 'none' } (nested: { fallbackAxisSide: 'end' })

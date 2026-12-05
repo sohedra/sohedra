@@ -31,6 +31,7 @@ checks them. The details of each row follow the table.
 | User changes                  | Announce a control's accepted user changes on its native inputs                                                                         | A `UserChanges` the store owns; the web's native-input mirror reads it                                                                                                   | `primitives-core/src/components/slider/slider-store.svelte.ts`                    | Review only                                                                            |
 | Value controls                | Join a control that holds a value to its field: the element a form focuses, and the native input that holds validity and the form reset | Two halves: `attachFocusTarget(link, holder)` and `useFieldNativeInput(view, mirror)`; a part sharing the field's focused state holds it with its own store as the token | `primitives-web/src/components/number-field/number-field-root.svelte`             | `scripts/primitives-concepts.ts`: native input, focus holder                           |
 | List popups                   | Open a list in a popup from its trigger and render its listbox                                                                          | The list job: `listPressOpen` in core; `useListTriggerPress`, `listboxProps` and `useListHiddenInput` on the web; the position job's `DROPDOWN_COLLISION_AVOIDANCE`      | `primitives-web/src/components/select/select-trigger.svelte`                      | `scripts/primitives-concepts.ts`: listbox, list press                                  |
+| Positioning                   | Place a popup against its anchor with the defaults of its kind                                                                          | The web's `AnchoredPositioner`; a kind's defaults come from its row (`side`, `placement`); its public props extend `AnchoredPositionerProps`                             | `primitives-web/src/components/popover/popover-positioner.svelte`                 | `scripts/primitives-concepts.ts`: positioner props                                     |
 
 ## Popup kinds
 
@@ -258,3 +259,21 @@ checks them. The details of each row follow the table.
   `attachDisableScrollbarStyle` puts in place. The store decides when each element hides it.
 - None of these name Select: Combobox and Menu take them as they move in.
 - The check fails on a `role` of `listbox` or an `isMouseWithinBounds(` in a part.
+
+## Positioning
+
+- An anchored popup's Positioner part renders `AnchoredPositioner`
+  (`primitives-web/src/foundation/position/position-anchored-positioner.svelte`). It reads the
+  kind's defaults from its row of the behaviour table: `side`, and `placement` for an `align`,
+  `collisionAvoidance` or `positionMethod` that differs from every popup's. A part passes no
+  default.
+- The part's props type extends `AnchoredPositionerProps<State>`
+  (`primitives-web/src/foundation/position/position-types.ts`) and declares again only a member
+  whose default differs, with its own `@default` (Tooltip's `side`).
+- Lazy flipping (`lazyFlip` on `usePositioner`) keeps a flipped placement while the popup is
+  mounted: core's `requestedPlacement` and `keepsPlacement` decide it.
+- Select, NavigationMenu and Toast keep their own Positioner parts (Select aligns its item with the
+  trigger, NavigationMenu shifts within the layout viewport, Toast positions against its own
+  anchor); they place with `usePositioner` too, and their props still extend the shared type.
+- The check fails on a placement prop such as `sideOffset` declared in a component's props whose
+  interface doesn't extend a Positioner's props.

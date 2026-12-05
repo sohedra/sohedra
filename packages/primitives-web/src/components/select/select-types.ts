@@ -40,11 +40,11 @@ import type {
 import type { PortalContainer } from "../../foundation/portal/index.js";
 import type {
 	Align,
+	AnchoredPositionerProps,
 	Boundary,
 	CollisionAvoidance,
 	OffsetFunction,
 	Padding,
-	PositionerAnchor,
 	Side,
 } from "../../foundation/position/index.js";
 
@@ -275,31 +275,7 @@ export interface SelectBackdropProps extends SohedraComponentProps<
 > {}
 
 /** The props of Select.Positioner. */
-export interface SelectPositionerProps extends SohedraComponentProps<
-	HTMLAttributes<HTMLDivElement>,
-	SelectPositionerState,
-	HTMLDivElement
-> {
-	/** An element to position the popup against. By default, the popup is positioned against the trigger. */
-	anchor?: PositionerAnchor | undefined;
-	/** Determines which CSS `position` property to use. @default 'absolute' */
-	positionMethod?: "absolute" | "fixed" | undefined;
-	/** Which side of the anchor element to align the popup against. @default 'bottom' */
-	side?: Side | undefined;
-	/** Distance between the anchor and the popup in pixels, or a function returning it. @default 0 */
-	sideOffset?: number | OffsetFunction | undefined;
-	/** How to align the popup relative to the specified side. @default 'center' */
-	align?: Align | undefined;
-	/** Additional offset along the alignment axis in pixels, or a function returning it. @default 0 */
-	alignOffset?: number | OffsetFunction | undefined;
-	/** An element or a rectangle that delimits the area the popup is confined to. @default 'clipping-ancestors' */
-	collisionBoundary?: Boundary | undefined;
-	/** Additional space to maintain from the edge of the collision boundary. @default 5 */
-	collisionPadding?: Padding | undefined;
-	/** Whether to keep the popup in the viewport after the anchor scrolled out of view. @default false */
-	sticky?: boolean | undefined;
-	/** Minimum distance to maintain between the arrow and the edges of the popup. @default 5 */
-	arrowPadding?: number | undefined;
+export interface SelectPositionerProps extends AnchoredPositionerProps<SelectPositionerState> {
 	/**
 	 * Whether to disable the popup from tracking any layout shift of its positioning anchor.
 	 * @default false (true while the selected item is aligned with the trigger)

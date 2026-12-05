@@ -20,6 +20,7 @@ export {
 } from "./position-attributes.js";
 export type {
 	Align,
+	AnchoredPositionerProps,
 	Boundary,
 	CollisionAvoidance,
 	OffsetFunction,

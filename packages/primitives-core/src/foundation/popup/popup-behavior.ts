@@ -3,7 +3,7 @@
 // depends on live state is an answer the kind gives its popup (Popover's, while it traps focus).
 
 import type { DismissInteractionProps, PressType } from "../dismiss/index.js";
-import type { Side } from "../position/index.js";
+import type { Align, CollisionAvoidance, Side } from "../position/index.js";
 
 export interface PopupBehavior {
 	/**
@@ -45,6 +45,17 @@ export interface PopupBehavior {
 	readonly instantType?: "hover" | undefined;
 	/** The side of the anchor the popup is placed on by default. Absent for a popup with no anchor. */
 	readonly side?: Side | undefined;
+	/**
+	 * The defaults of the kind's Positioner where they differ from every popup's, for the user's
+	 * `align`, `collisionAvoidance` and `positionMethod` props. Absent, the shared defaults.
+	 */
+	readonly placement?:
+		| {
+				readonly align?: Align | undefined;
+				readonly collisionAvoidance?: CollisionAvoidance | undefined;
+				readonly positionMethod?: "absolute" | "fixed" | undefined;
+		  }
+		| undefined;
 	/** What the Positioner does while the popup is closed (closing, or kept mounted). Absent, neither. */
 	readonly positioner?:
 		| {

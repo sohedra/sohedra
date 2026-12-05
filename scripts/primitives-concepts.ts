@@ -8,7 +8,8 @@
 // intent named like a handler (`on…`), and no effect cleanup that takes back what a child pushed
 // into its parent: the child registers a view and the cleanup is the release. No id slot written
 // by hand in core (a `ClaimedValue` holds it), no core building block built outside core, and no
-// lifetime entry point in core but one `connect()` without arguments.
+// lifetime entry point in core but one `connect()` without arguments. No Positioner placement prop
+// declared in a component's props unless they extend `AnchoredPositionerProps`.
 //
 //   node scripts/primitives-concepts.ts
 
@@ -84,6 +85,9 @@ const FORM_JOB = "packages/primitives-web/src/foundation/form/";
 // A list popup's listbox props or trigger press written in a component: the list job writes them.
 const LISTBOX_ROLE = /\brole\s*[=:]\s*["']listbox["']/g;
 const PRESS_RELEASE = /\bisMouseWithinBounds\(/g;
+// A Positioner's placement prop declared in a component: its props extend `AnchoredPositionerProps`.
+const PLACEMENT_PROP =
+	/^\t(sideOffset|alignOffset|collisionBoundary|collisionPadding|arrowPadding|disableAnchorTracking|collisionAvoidance|positionMethod)\?:/gm;
 // The field's focused state, held other than through a control's link.
 const FIELD_FOCUS = /\bfield\.(focus|blur)\(/g;
 const CONTROL_LINK = "packages/primitives-core/src/foundation/form/form-control-link.svelte.ts";
@@ -235,6 +239,14 @@ export function checkPrimitivesConcepts(root: string): string[] {
 					findings.push({
 						key: `${file}#listbox`,
 						message: `${file}:${lineOf(found.index)}: a listbox's props written in a part. Use the list job's \`listboxProps\` (contributing/concepts.md, "List popups").`,
+					});
+				}
+				for (const found of inComponent ? code.matchAll(PLACEMENT_PROP) : []) {
+					const head = code.slice(code.lastIndexOf("interface ", found.index), found.index);
+					if (/\bextends\b[^{]*PositionerProps\b/.test(head.slice(0, head.indexOf("{")))) continue;
+					findings.push({
+						key: `${file}#positioner-props`,
+						message: `${file}:${lineOf(found.index)}: a Positioner's \`${found[1]}\` declared again. Extend \`AnchoredPositionerProps\` and declare only a member whose default differs (contributing/concepts.md, "Positioning").`,
 					});
 				}
 				for (const found of inComponent ? code.matchAll(PRESS_RELEASE) : []) {

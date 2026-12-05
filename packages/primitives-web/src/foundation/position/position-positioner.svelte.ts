@@ -9,6 +9,7 @@ import { keepShallowEqual, watch } from "@sohedra/primitives-core/foundation/ker
 import {
 	getAlignment,
 	getSide,
+	keepsPlacement,
 	logicalSide,
 	POSITIONER_DEFAULTS,
 	type PositionedPopupView,
@@ -82,8 +83,12 @@ export function usePositioner(
 	const anchor = $derived(options().anchor);
 	const inline = $derived(options().inline);
 	const layout = $derived(options().layout);
+	const lazyFlip = $derived(options().lazyFlip ?? false);
 
-	const placement = $derived(requestedPlacement({ side, align, rtl }));
+	// A flipped placement kept for the rest of the opening (lazy flipping).
+	let kept: string | null = $state.raw(null);
+
+	const placement = $derived(requestedPlacement({ side, align, rtl }, kept, lazyFlip));
 
 	// The anchor the popup is positioned against: the `anchor` option, else the active trigger.
 	const anchorElement = $derived.by((): ReferenceElement | null => {
@@ -153,8 +158,9 @@ export function usePositioner(
 	function update(currentAnchor: ReferenceElement, positionerElement: HTMLElement) {
 		const current = ++generation;
 		const measured: Measured = {};
+		const requested = placement;
 		void computePosition(currentAnchor, positionerElement, {
-			placement,
+			placement: requested,
 			strategy: positionMethod,
 			platform: measureWithStrategy,
 			middleware: createPositionerMiddleware(middlewareOptions, measured),
@@ -179,6 +185,13 @@ export function usePositioner(
 				...measured,
 				sides: (data.middlewareData.adaptiveOrigin as MeasuredPosition["sides"]) ?? undefined,
 			};
+			if (
+				next.isPositioned &&
+				popup.mounted &&
+				keepsPlacement(lazyFlip, requested, data.placement)
+			) {
+				kept = data.placement;
+			}
 			if (!samePosition(positioner.position, next)) {
 				positioner.setPosition(next);
 				// Applied now, not a microtask later, so the styles land before the next paint.
@@ -194,6 +207,10 @@ export function usePositioner(
 			const currentAnchor = anchorElement;
 			const mounted = popup.mounted;
 			const disableTracking = disableAnchorTracking;
+			if (!mounted) {
+				// An unmounted popup forgets a placement lazy flipping kept.
+				kept = null;
+			}
 			if (!mounted || !currentAnchor) {
 				return;
 			}

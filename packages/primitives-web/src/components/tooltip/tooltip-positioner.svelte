@@ -5,7 +5,6 @@
 <script lang="ts">
 	import type { VirtualElement } from "@floating-ui/dom";
 	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
-	import { POPUP_BEHAVIOR } from "@sohedra/primitives-core/foundation/popup";
 
 	import { popupStateMapping } from "../../foundation/popup/index.js";
 	import { AnchoredPositioner } from "../../foundation/position/index.js";
@@ -37,7 +36,6 @@
 	state={(positioner) => tooltip.positionerState(positioner)}
 	keepMounted={portal.keepMounted}
 	attrs={popupStateMapping}
-	defaultSide={POPUP_BEHAVIOR.tooltip.side}
 	defaultAnchor={cursorAnchor}
 	user={rest}
 />

@@ -1,13 +1,23 @@
-// Tooltip.Positioner: the errors outside a Root and outside a Portal. Its placement runs in the
-// positioner suite (tooltip.conformance.test.ts) and in tooltip.position.test.ts.
+// Tooltip.Positioner: its default side, and the errors outside a Root and outside a Portal. Its
+// placement runs in the positioner suite (tooltip.conformance.test.ts) and tooltip.position.test.ts.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 
 import { Tooltip } from "#lib/components/tooltip/index.js";
 
+import TooltipDemo from "./fixtures/tooltip-demo.svelte";
 import TooltipMisplaced from "./fixtures/tooltip-misplaced.svelte";
 
 describe("Tooltip.Positioner", () => {
+	it("places the popup on the top side when no side is given", async () => {
+		const screen = await render(TooltipDemo, {
+			open: true,
+			positionerProps: { collisionAvoidance: { side: "none" } },
+		});
+
+		await expect.element(screen.getByTestId("positioner")).toHaveAttribute("data-side", "top");
+	});
+
 	it("throws a descriptive error when rendered outside Tooltip.Root", async () => {
 		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 

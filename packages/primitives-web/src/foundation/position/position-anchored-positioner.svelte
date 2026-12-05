@@ -13,7 +13,6 @@
 		initialPosition,
 		POSITIONER_DEFAULTS,
 		PositionerStore,
-		type Side,
 	} from "@sohedra/primitives-core/foundation/position";
 	import { getAbortSignal, untrack } from "svelte";
 
@@ -49,8 +48,6 @@
 		/** Whether the component's Portal keeps the popup mounted while closed. */
 		keepMounted: boolean;
 		attrs: StateAttributesMapping<State>;
-		/** The side when the user gives none: a fixed answer of the kind of popup. */
-		defaultSide: Side;
 		/**
 		 * What the popup is anchored to when the user gives no `anchor`: the trigger when not given
 		 * (a tooltip that follows the cursor gives the cursor).
@@ -77,7 +74,6 @@
 		state,
 		keepMounted,
 		attrs,
-		defaultSide,
 		defaultAnchor,
 		inline,
 		backdrop = false,
@@ -88,6 +84,9 @@
 	// A part's store, node id and context never change while it is mounted.
 	const fixed = untrack(() => ({ popup, nodeId, context }));
 	const view = fixed.popup;
+	// The kind's defaults for what the user leaves out, from its row of the behaviour table.
+	const side = $derived(user.side ?? view.behavior.side ?? "bottom");
+	const align = $derived(user.align ?? view.behavior.placement?.align ?? POSITIONER_DEFAULTS.align);
 	const direction = DirectionContext.current();
 	const parentNodeId = PopupNodeContext.getOr(null);
 	// A popup without a tree (a tooltip) isn't a node: popups nested in it join the enclosing one.
@@ -102,8 +101,8 @@
 	const positioner = new PositionerStore<WebTypes>(() => ({ keepMounted }), {
 		initial: untrack(() =>
 			initialPosition({
-				side: user.side ?? defaultSide,
-				align: user.align ?? "center",
+				side,
+				align,
 				rtl: direction.direction === "rtl",
 			}),
 		),
@@ -146,9 +145,9 @@
 			layout,
 			inline,
 			anchor: user.anchor ?? defaultAnchor ?? undefined,
-			positionMethod: user.positionMethod,
-			side: user.side ?? defaultSide,
-			align: user.align,
+			positionMethod: user.positionMethod ?? view.behavior.placement?.positionMethod,
+			side,
+			align,
 			sideOffset: user.sideOffset,
 			alignOffset: user.alignOffset,
 			collisionBoundary: user.collisionBoundary,
@@ -156,7 +155,10 @@
 			arrowPadding: user.arrowPadding,
 			sticky: user.sticky,
 			disableAnchorTracking: user.disableAnchorTracking,
-			collisionAvoidance: user.collisionAvoidance ?? POSITIONER_DEFAULTS.collisionAvoidance,
+			collisionAvoidance:
+				user.collisionAvoidance ??
+				view.behavior.placement?.collisionAvoidance ??
+				POSITIONER_DEFAULTS.collisionAvoidance,
 			keepMounted,
 			rtl: direction.direction === "rtl",
 			inert: view.positionerIgnoresPointer,
