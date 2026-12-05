@@ -1,5 +1,5 @@
 // The pure rules of moving through a collection's items: which items a step skips, where a step
-// lands, and which keys move along a vertical list or type a character.
+// lands, and which keys move along a list, open or close a nested one, or type a character.
 import type { KeyInput } from "../kernel/index.js";
 import type { NavigableList } from "./collection-types.js";
 
@@ -79,6 +79,90 @@ export function getNextIndex(
 		? Math.max(getMinIndex(list, disabledIndices), step)
 		: Math.min(getMaxIndex(list, disabledIndices), step);
 	return isIndexOutOfBounds(list.size, index) ? -1 : index;
+}
+
+/** How a step moves: backward or forward, and whether it wraps around the ends. */
+export interface ListStepOptions {
+	/** Whether the step moves toward the start. */
+	readonly decrement: boolean;
+	/** Whether a step past an end wraps to the other end. @default false */
+	readonly loop?: boolean | undefined;
+	/** The indices the step skips, decided by the component. */
+	readonly disabledIndices?: DisabledIndices | undefined;
+}
+
+/**
+ * The index one arrow step moves to from `current`: clamped to the navigable ends, or, with
+ * `loop`, wrapped to the other end from an end (or from outside the list). `-1` when the list has
+ * no navigable item.
+ */
+export function stepIndex(list: NavigableList, current: number, options: ListStepOptions): number {
+	const { decrement, loop, disabledIndices } = options;
+	if (loop) {
+		const minIndex = getMinIndex(list, disabledIndices);
+		const maxIndex = getMaxIndex(list, disabledIndices);
+		if (decrement ? current <= minIndex : current >= maxIndex) {
+			const index = decrement ? maxIndex : minIndex;
+			return isIndexOutOfBounds(list.size, index) ? -1 : index;
+		}
+	}
+	return getNextIndex(list, current, decrement, disabledIndices);
+}
+
+/** The axes a list's arrows move along. */
+export type ListOrientation = "vertical" | "horizontal" | "both";
+
+// Whether a key matches the list's axes: the vertical match, the horizontal one, or either.
+function onAxis(orientation: ListOrientation, vertical: boolean, horizontal: boolean): boolean {
+	if (orientation === "vertical") {
+		return vertical;
+	}
+	return orientation === "horizontal" ? horizontal : vertical || horizontal;
+}
+
+/** Whether `key` moves along a list of `orientation`. */
+export function isMainAxisKey(key: string, orientation: ListOrientation): boolean {
+	const vertical = key === "ArrowUp" || key === "ArrowDown";
+	const horizontal = key === "ArrowLeft" || key === "ArrowRight";
+	return onAxis(orientation, vertical, horizontal);
+}
+
+/**
+ * Whether `key` moves toward the end of a list of `orientation` (and the keys that open a list at
+ * its start). Right moves toward the end, Left in right-to-left text.
+ */
+export function isMainAxisToEndKey(
+	key: string,
+	orientation: ListOrientation,
+	rtl: boolean,
+): boolean {
+	const horizontal = key === (rtl ? "ArrowLeft" : "ArrowRight");
+	const opens = key === "Enter" || key === " " || key === "";
+	return onAxis(orientation, key === "ArrowDown", horizontal) || opens;
+}
+
+/** Whether `key` opens a nested list from its trigger in a parent list of `orientation`. */
+export function isCrossAxisOpenKey(
+	key: string,
+	orientation: ListOrientation,
+	rtl: boolean,
+): boolean {
+	return onAxis(orientation, key === (rtl ? "ArrowLeft" : "ArrowRight"), key === "ArrowDown");
+}
+
+/**
+ * Whether `key` closes a nested list of `orientation` back to its trigger: the arrow away from
+ * where it opened, or Escape for a list on both axes, which has no free arrow.
+ */
+export function isCrossAxisCloseKey(
+	key: string,
+	orientation: ListOrientation,
+	rtl: boolean,
+): boolean {
+	if (orientation === "both") {
+		return key === "Escape";
+	}
+	return onAxis(orientation, key === (rtl ? "ArrowRight" : "ArrowLeft"), key === "ArrowUp");
 }
 
 /** Whether `key` moves along a vertical list. */

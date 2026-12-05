@@ -213,7 +213,10 @@ checks them. The details of each row follow the table.
   `CompositeRootContext`. Tabs.List sets `InCompositeContext` instead, so buttons inside it know
   they are composite items.
 - A list in a popup (Select) owns one `ListNavigation`: its intents and its lifetime are one class,
-  given the platform's `ListFocus` in its deps.
+  given the platform's `ListFocus` in its deps. Its props carry the options a menu needs
+  (orientation, direction, `loop`, a nested list and its parent's orientation, `closeOnTab`,
+  `openOnArrowKeyDown`); the key rules they read are the collection's (`isMainAxisKey`,
+  `stepIndex`).
 - A roving tab stop tells the platform which item to reveal through its `events` emitter.
 
 ## User changes

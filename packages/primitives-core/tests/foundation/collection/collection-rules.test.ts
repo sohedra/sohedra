@@ -1,5 +1,5 @@
 // The collection's rules as a list in and an index out: which items a step skips, where a step
-// lands, and which keys move along a vertical list or type a character.
+// lands, and which keys move along a list, open or close a nested one, or type a character.
 import { describe, expect, it } from "vitest";
 
 import {
@@ -8,10 +8,15 @@ import {
 	getMinIndex,
 	getNextIndex,
 	isCharacterKey,
+	isCrossAxisCloseKey,
+	isCrossAxisOpenKey,
 	isIndexDisabled,
 	isIndexOutOfBounds,
+	isMainAxisKey,
+	isMainAxisToEndKey,
 	isToEndKey,
 	isVerticalKey,
+	stepIndex,
 } from "../../../src/foundation/collection/index.js";
 import { keyInput, navigableList } from "../../kit/kit-list.js";
 
@@ -66,7 +71,41 @@ describe("getNextIndex", () => {
 	});
 });
 
+describe("stepIndex", () => {
+	it("wraps when looping, and clamps otherwise", () => {
+		expect(stepIndex(items, 4, { decrement: false, loop: true })).toBe(1);
+		expect(stepIndex(items, 1, { decrement: true, loop: true })).toBe(4);
+		expect(stepIndex(items, -1, { decrement: true, loop: true })).toBe(4);
+		expect(stepIndex(items, 1, { decrement: false, loop: true })).toBe(4);
+		expect(stepIndex(items, 4, { decrement: false })).toBe(4);
+		expect(stepIndex(items, 1, { decrement: true })).toBe(1);
+		const none = navigableList([{ label: "a", disabled: true }]);
+		expect(stepIndex(none, -1, { decrement: false, loop: true })).toBe(-1);
+	});
+});
+
 describe("navigation keys", () => {
+	it("classifies keys by orientation and direction", () => {
+		expect(isMainAxisKey("ArrowDown", "vertical")).toBe(true);
+		expect(isMainAxisKey("ArrowRight", "vertical")).toBe(false);
+		expect(isMainAxisKey("ArrowRight", "horizontal")).toBe(true);
+		expect(isMainAxisKey("ArrowUp", "horizontal")).toBe(false);
+		expect(isMainAxisKey("ArrowLeft", "both")).toBe(true);
+		expect(isMainAxisToEndKey("ArrowRight", "horizontal", false)).toBe(true);
+		expect(isMainAxisToEndKey("ArrowLeft", "horizontal", true)).toBe(true);
+		expect(isMainAxisToEndKey("ArrowDown", "horizontal", false)).toBe(false);
+		expect(isMainAxisToEndKey("Enter", "horizontal", false)).toBe(true);
+		expect(isCrossAxisOpenKey("ArrowRight", "vertical", false)).toBe(true);
+		expect(isCrossAxisOpenKey("ArrowLeft", "vertical", true)).toBe(true);
+		expect(isCrossAxisOpenKey("ArrowDown", "horizontal", false)).toBe(true);
+		expect(isCrossAxisOpenKey("ArrowDown", "vertical", false)).toBe(false);
+		expect(isCrossAxisCloseKey("ArrowLeft", "vertical", false)).toBe(true);
+		expect(isCrossAxisCloseKey("ArrowRight", "vertical", true)).toBe(true);
+		expect(isCrossAxisCloseKey("ArrowUp", "horizontal", false)).toBe(true);
+		expect(isCrossAxisCloseKey("ArrowLeft", "both", false)).toBe(false);
+		expect(isCrossAxisCloseKey("Escape", "both", false)).toBe(true);
+	});
+
 	it("moves along a vertical list with the up and down arrows", () => {
 		expect(isVerticalKey("ArrowDown")).toBe(true);
 		expect(isVerticalKey("ArrowUp")).toBe(true);

@@ -11,10 +11,17 @@ export {
 	getMinIndex,
 	getNextIndex,
 	isCharacterKey,
+	isCrossAxisCloseKey,
+	isCrossAxisOpenKey,
 	isIndexDisabled,
 	isIndexOutOfBounds,
+	isMainAxisKey,
+	isMainAxisToEndKey,
 	isToEndKey,
 	isVerticalKey,
+	type ListOrientation,
+	type ListStepOptions,
+	stepIndex,
 } from "./collection-rules.js";
 export { CollectionStore, type CollectionStoreDeps } from "./collection-store.svelte.js";
 export {

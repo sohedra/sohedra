@@ -1,10 +1,13 @@
 import {
 	getMaxIndex,
 	getMinIndex,
-	getNextIndex,
+	isCrossAxisCloseKey,
+	isCrossAxisOpenKey,
 	isIndexOutOfBounds,
-	isToEndKey,
-	isVerticalKey,
+	isMainAxisKey,
+	isMainAxisToEndKey,
+	type ListOrientation,
+	stepIndex,
 } from "../collection/index.js";
 import {
 	type AnyPlatformEvent,
@@ -19,6 +22,7 @@ import {
 import type {
 	HighlightInput,
 	ListFocus,
+	ListFocusTarget,
 	ListItemLeaveSource,
 	ListKeyResult,
 	ListNavigationProps,
@@ -36,7 +40,7 @@ export interface ListNavigationDeps<T extends PlatformTypes = PlatformTypes> {
 	readonly focus: ListFocus<T>;
 }
 
-const NOTHING: ListKeyResult = { stop: false };
+const NOTHING: ListKeyResult<never> = { stop: false };
 
 // The bookkeeping the intents and the lifetime share. Nothing renders it.
 interface ListCursor {
@@ -84,6 +88,14 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 
 	/** Whether the navigation answers keys and the pointer. */
 	readonly enabled: boolean = $derived.by(() => this.#props().enabled ?? true);
+
+	get #orientation(): ListOrientation {
+		return this.#props().orientation ?? "vertical";
+	}
+
+	get #rtl(): boolean {
+		return this.#props().rtl ?? false;
+	}
 
 	/** Pure: reads the props once, for the cursor. */
 	constructor(props: () => ListNavigationProps, deps: ListNavigationDeps<T>) {
@@ -195,77 +207,116 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/**
-	 * A key on the popup. Shift+Tab from inside the open list closes it (focus returns to the
-	 * trigger); the other keys navigate.
+	 * A key on the popup. Shift+Tab (and Tab with `closeOnTab`) from inside the open list closes it
+	 * (focus returns to the trigger); the other keys navigate.
 	 */
 	popupKeyDown = (
 		input: KeyInput,
 		source: ListPopupKeySource,
 		event: PlatformEvent<T, typeof REASONS.listNavigation>,
-	): ListKeyResult => {
+	): ListKeyResult<T> => {
 		if (!this.enabled) {
 			return NOTHING;
 		}
-		if (input.key === "Tab" && input.shiftKey && this.#popup.open && source.targetInPopup) {
+		const closesOnTab = input.shiftKey || (this.#props().closeOnTab ?? false);
+		if (input.key === "Tab" && closesOnTab && this.#popup.open && source.targetInPopup) {
 			const details = createChangeEventDetails<typeof REASONS.focusOut, {}, T>(
 				REASONS.focusOut,
 				event as PlatformEvent<T, typeof REASONS.focusOut>,
 			);
 			this.#popup.setOpen(false, details);
-			return details.isCanceled ? { stop: true } : { stop: true, focus: "anchor" };
+			return details.isCanceled ? { stop: true } : { stop: true, focus: this.#returnFocus() };
 		}
 		return this.#listKeyDown(input, source, event);
 	};
 
 	/**
 	 * A key on the trigger. `focusInside` says whether focus rests in the trigger rather than on an
-	 * item. An arrow, Enter or Space that opens the list opens it through the popup.
+	 * item. A main-axis arrow, Enter or Space that opens the list opens it through the popup; a
+	 * nested list opens on its parent's cross-axis key instead.
 	 */
 	triggerKeyDown = (
 		input: KeyInput,
 		source: { readonly trigger: T["element"]; readonly focusInside: boolean },
 		event: PlatformEvent<T, typeof REASONS.listNavigation>,
-	): ListKeyResult => {
+	): ListKeyResult<T> => {
 		if (!this.enabled) {
 			return NOTHING;
 		}
+		const props = this.#props();
 		const open = this.#popup.open;
-		const isMainKey = isVerticalKey(input.key);
+		const nested = props.nested ?? false;
+		const parentOrientation = props.parentOrientation ?? "vertical";
 		this.#cursor.pointerModality = false;
-		if (isMainKey || input.key === "Enter" || input.key.trim() === "") {
-			this.#cursor.key = input.key;
+		// A list that doesn't open on arrows doesn't highlight while closed either.
+		if (!open && !(props.openOnArrowKeyDown ?? true) && input.key.indexOf("Arrow") === 0) {
+			return NOTHING;
+		}
+		const isMainKey = isMainAxisKey(input.key, this.#orientation);
+		const isParentCrossKey = isCrossAxisOpenKey(input.key, parentOrientation, this.#rtl);
+		if (
+			(nested ? isParentCrossKey : isMainKey) ||
+			input.key === "Enter" ||
+			input.key.trim() === ""
+		) {
+			// The parent's own axis key isn't the nested list's opening key.
+			const isParentMainKey = nested && isMainAxisKey(input.key, parentOrientation);
+			this.#cursor.key = isParentMainKey ? null : input.key;
+		}
+		if (nested) {
+			if (!isParentCrossKey) {
+				return NOTHING;
+			}
+			if (open) {
+				this.#cursor.index = getMinIndex(this.#popup.collection);
+				this.#navigate("keyboard", event);
+			} else {
+				this.#openFromKey(source.trigger, event);
+			}
+			return { stop: true };
 		}
 		if (!isMainKey) {
 			return NOTHING;
 		}
-		const selectedIndex = this.#props().selectedIndex ?? null;
+		const selectedIndex = props.selectedIndex ?? null;
 		if (selectedIndex != null) {
 			this.#cursor.index = selectedIndex;
 		}
-		let result: ListKeyResult;
-		if (open) {
-			const fromTrigger: ListPopupKeySource = {
-				fromInside: source.focusInside,
-				focusOutsideItems: true,
-				onPopupFocusElement: false,
-				targetInPopup: false,
-			};
-			result = { ...this.#listKeyDown(input, fromTrigger, event), stop: true };
-			this.#navigate("keyboard", event);
-		} else {
-			this.#popup.setOpen(
-				true,
-				createChangeEventDetails<typeof REASONS.listNavigation, {}, T>(
-					REASONS.listNavigation,
-					event,
-					source.trigger,
-				),
-				{ eventType: "keydown" },
-			);
-			result = { stop: true };
+		if (!open) {
+			this.#openFromKey(source.trigger, event);
+			return { stop: true };
 		}
+		const fromTrigger: ListPopupKeySource = {
+			fromInside: source.focusInside,
+			focusOutsideItems: true,
+			onPopupFocusElement: false,
+			targetInPopup: false,
+		};
+		const result = { ...this.#listKeyDown(input, fromTrigger, event), stop: true };
+		this.#navigate("keyboard", event);
 		return result;
 	};
+
+	#openFromKey(
+		trigger: T["element"],
+		event: PlatformEvent<T, typeof REASONS.listNavigation>,
+	): void {
+		this.#popup.setOpen(
+			true,
+			createChangeEventDetails<typeof REASONS.listNavigation, {}, T>(
+				REASONS.listNavigation,
+				event,
+				trigger,
+			),
+			{ eventType: "keydown" },
+		);
+	}
+
+	// Where focus returns when the list closes by a key: the popup's return target, else the anchor.
+	#returnFocus(): ListFocusTarget<T> {
+		const target = this.#popup.returnFocusTarget;
+		return target != null ? { element: target } : "anchor";
+	}
 
 	/** Moves focus to the highlighted item: the platform applies a key's `"item"` target with it. */
 	focusItem = (): void => {
@@ -322,7 +373,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		input: KeyInput,
 		source: ListPopupKeySource,
 		event: PlatformEvent<T, typeof REASONS.listNavigation>,
-	): ListKeyResult {
+	): ListKeyResult<T> {
 		const cursor = this.#cursor;
 		cursor.pointerModality = false;
 		cursor.forceSyncFocus = true;
@@ -335,6 +386,14 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		if (!popup.open && source.onPopupFocusElement) {
 			return NOTHING;
 		}
+		const props = this.#props();
+		const orientation = this.#orientation;
+		const rtl = this.#rtl;
+		if ((props.nested ?? false) && isCrossAxisCloseKey(input.key, orientation, rtl)) {
+			// The list it sits in moves on its own axis key; any other close key stops here.
+			const toParent = isMainAxisKey(input.key, props.parentOrientation ?? "vertical");
+			return this.#closeNested(toParent, input, event);
+		}
 		const list = popup.collection;
 		this.#reconcile();
 		const minIndex = getMinIndex(list, NO_DISABLED_INDICES);
@@ -345,21 +404,50 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 			cursor.index = input.key === "Home" ? minIndex : maxIndex;
 			this.#navigate("keyboard", event);
 		}
-		if (!isVerticalKey(input.key)) {
+		if (!isMainAxisKey(input.key, orientation)) {
 			return { stop };
 		}
 		// Focus on a container in the popup (not an item): the key enters the list at its end.
 		if (popup.open && source.fromInside && source.focusOutsideItems) {
-			cursor.index = isToEndKey(input.key) ? minIndex : maxIndex;
+			cursor.index = isMainAxisToEndKey(input.key, orientation, rtl) ? minIndex : maxIndex;
 			// An unchanged highlight moves no focus by itself: the item is focused here. A changed
 			// one is focused by the sync that follows the new index.
 			const unchanged = popup.activeIndex === cursor.index;
 			this.#navigate("keyboard", event);
 			return unchanged ? { stop: true, focus: "item" } : { stop: true };
 		}
-		cursor.index = getNextIndex(list, cursor.index, !isToEndKey(input.key), NO_DISABLED_INDICES);
+		cursor.index = stepIndex(list, cursor.index, {
+			decrement: !isMainAxisToEndKey(input.key, orientation, rtl),
+			loop: props.loop ?? false,
+			disabledIndices: NO_DISABLED_INDICES,
+		});
 		this.#navigate("keyboard", event);
 		return { stop: true };
+	}
+
+	// A nested list's close key: the list closes, then the key goes on to the list it sits in when
+	// it is that list's own axis key; otherwise focus returns to the trigger.
+	#closeNested(
+		toParent: boolean,
+		input: KeyInput,
+		event: PlatformEvent<T, typeof REASONS.listNavigation>,
+	): ListKeyResult<T> {
+		const popup = this.#popup;
+		const trigger = popup.anchorElement ?? null;
+		popup.setOpen(
+			false,
+			createChangeEventDetails<typeof REASONS.listNavigation, {}, T>(REASONS.listNavigation, event),
+		);
+		if (!toParent) {
+			return { stop: true, focus: this.#returnFocus() };
+		}
+		const answer = popup.handToParent?.(trigger, input.key, event) ?? false;
+		if (answer === true) {
+			return { stop: false };
+		}
+		return answer === false
+			? { stop: false, focus: this.#returnFocus() }
+			: { stop: false, focus: { item: answer } };
 	}
 
 	// The list opened and mounted, or closed or unmounted after being mounted: an opening starts
@@ -391,8 +479,12 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	#highlightInitial(): void {
 		const cursor = this.#cursor;
 		const list = this.#popup.collection;
-		cursor.index =
-			cursor.key == null || isToEndKey(cursor.key) ? getMinIndex(list) : getMaxIndex(list);
+		const props = this.#props();
+		const toStart =
+			cursor.key == null ||
+			(props.nested ?? false) ||
+			isMainAxisToEndKey(cursor.key, this.#orientation, this.#rtl);
+		cursor.index = toStart ? getMinIndex(list) : getMaxIndex(list);
 		cursor.key = null;
 		this.#navigate(undefined, undefined);
 	}
@@ -419,6 +511,14 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 			}
 		};
 		attempt();
+	}
+
+	// A nested list that unmounted while the pointer led returns focus to the list it sits in, so
+	// its arrows keep working.
+	#returnToParent(): void {
+		if ((this.#props().nested ?? false) && this.#cursor.pointerModality) {
+			this.#focus.returnToParent?.();
+		}
 	}
 
 	// The active index while open: focus follows it; an opening highlights its first item.
@@ -482,14 +582,18 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 				}
 			},
 		);
-		// Focus follows the highlight, then the values this update settled on become the previous
-		// ones.
+		// Focus follows the highlight, then a nested list's return, then the values this update
+		// settled on become the previous ones.
 		watch(
 			[enabled, () => popup.open, () => popup.positionerElement, () => popup.activeIndex],
-			([isEnabled, open, positioner, activeIndex]) => {
+			([isEnabled, open, positioner, activeIndex], [wasEnabled, , wasPositioner]) => {
 				const mounted = positioner != null;
 				if (isEnabled) {
 					this.#followActiveIndex(open, mounted, activeIndex);
+				}
+				const changed = isEnabled !== wasEnabled || positioner !== wasPositioner;
+				if (changed && isEnabled && !mounted && this.#previousMounted) {
+					this.#returnToParent();
 				}
 				this.#previousOpen = open;
 				this.#previousMounted = mounted;

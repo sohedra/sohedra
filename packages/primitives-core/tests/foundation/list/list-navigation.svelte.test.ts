@@ -40,6 +40,8 @@ interface SetupOptions {
 	items?: ListItem[];
 	/** How the platform moves focus: spies by default. */
 	focus?: ListFocus;
+	/** What a nested list's popup adds: its anchor, a return target, the parent's hand-off. */
+	popup?: Pick<ListPopupView, "anchorElement" | "returnFocusTarget" | "handToParent">;
 }
 
 /**
@@ -82,6 +84,7 @@ function setup(options: SetupOptions = {}) {
 		},
 		navigate,
 		setOpen,
+		...options.popup,
 	};
 	const { scheduler } = createFakePlatform();
 	const focus = options.focus ?? recordingFocus();
@@ -556,6 +559,167 @@ describe("ListNavigation", () => {
 			expect(scheduler.pending.frames).toBe(1);
 			destroy();
 			expect(scheduler.pending.frames).toBe(0);
+		});
+	});
+
+	describe("options", () => {
+		const THREE: ListItem[] = [{ label: "a" }, { label: "b" }, { label: "c" }];
+
+		it("moves along a horizontal list with Left and Right, swapped in right-to-left text", () => {
+			const { nav, navigate } = setup({
+				props: { orientation: "horizontal" },
+				activeIndex: 0,
+				items: THREE,
+			});
+			expect(nav.popupKeyDown(keyInput("ArrowRight"), INSIDE, keydown)).toEqual({ stop: true });
+			expect(navigate).toHaveBeenLastCalledWith(1, "keyboard", keydown);
+			navigate.mockClear();
+			expect(nav.popupKeyDown(keyInput("ArrowDown"), INSIDE, keydown)).toEqual({ stop: false });
+			expect(navigate).not.toHaveBeenCalled();
+
+			const rtl = setup({
+				props: { orientation: "horizontal", rtl: true },
+				activeIndex: 0,
+				items: THREE,
+			});
+			rtl.nav.popupKeyDown(keyInput("ArrowLeft"), INSIDE, keydown);
+			expect(rtl.navigate).toHaveBeenLastCalledWith(1, "keyboard", keydown);
+		});
+
+		it("steps over disabled items, wraps with loop, and reports the keyboard", () => {
+			const { nav, navigate, state } = setup({
+				props: { loop: true },
+				activeIndex: 2,
+				items: [{ label: "a" }, { label: "b", nativelyDisabled: true }, { label: "c" }],
+			});
+			nav.popupKeyDown(keyInput("ArrowDown"), INSIDE, keydown);
+			expect(navigate).toHaveBeenLastCalledWith(0, "keyboard", keydown);
+			nav.popupKeyDown(keyInput("ArrowUp"), INSIDE, keydown);
+			expect(navigate).toHaveBeenLastCalledWith(2, "keyboard", keydown);
+			state.activeIndex = 0;
+			nav.popupKeyDown(keyInput("ArrowDown"), INSIDE, keydown);
+			// `b` is natively disabled: the step goes over it.
+			expect(navigate).toHaveBeenLastCalledWith(2, "keyboard", keydown);
+		});
+
+		it("closes on Tab too with `closeOnTab`, and leaves Tab alone without it", () => {
+			const { nav, setOpen } = setup({ props: { closeOnTab: true } });
+			expect(nav.popupKeyDown(keyInput("Tab"), INSIDE, keydown)).toEqual({
+				stop: true,
+				focus: "anchor",
+			});
+			expect(setOpen).toHaveBeenCalledWith(
+				false,
+				expect.objectContaining({ reason: REASONS.focusOut, event: keydown }),
+			);
+
+			const plain = setup();
+			expect(plain.nav.popupKeyDown(keyInput("Tab"), INSIDE, keydown)).toEqual({ stop: false });
+			expect(plain.setOpen).not.toHaveBeenCalled();
+		});
+
+		it("returns focus to the popup's return target instead of the anchor", () => {
+			const target = element("return target");
+			const { nav } = setup({ popup: { returnFocusTarget: target } });
+			expect(nav.popupKeyDown(keyInput("Tab", { shiftKey: true }), INSIDE, keydown)).toEqual({
+				stop: true,
+				focus: { element: target },
+			});
+		});
+
+		it("doesn't open on an arrow when the list opens only otherwise", () => {
+			const { nav, state, setOpen, navigate } = setup({
+				props: { openOnArrowKeyDown: false },
+				open: false,
+				mounted: false,
+			});
+			connect(nav);
+			expect(nav.triggerKeyDown(keyInput("ArrowDown"), TRIGGER_SOURCE, keydown)).toEqual({
+				stop: false,
+			});
+			expect(setOpen).not.toHaveBeenCalled();
+			// The arrow left no opening key: an opening by other means highlights nothing.
+			openPopup(state);
+			expect(navigate).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("a nested list", () => {
+		const anchor = element("submenu trigger");
+
+		it("opens with its parent's cross-axis key, and highlights its first item when open", () => {
+			const { nav, setOpen, navigate, state } = setup({
+				props: { nested: true },
+				open: false,
+				mounted: false,
+			});
+			expect(nav.triggerKeyDown(keyInput("ArrowDown"), TRIGGER_SOURCE, keydown)).toEqual({
+				stop: false,
+			});
+			expect(nav.triggerKeyDown(keyInput("ArrowRight"), TRIGGER_SOURCE, keydown)).toEqual({
+				stop: true,
+			});
+			expect(setOpen).toHaveBeenCalledExactlyOnceWith(
+				true,
+				expect.objectContaining({ reason: REASONS.listNavigation, event: keydown, trigger }),
+				{ eventType: "keydown" },
+			);
+			state.open = true;
+			nav.triggerKeyDown(keyInput("ArrowRight"), TRIGGER_SOURCE, keydown);
+			expect(navigate).toHaveBeenLastCalledWith(0, "keyboard", keydown);
+
+			const rtl = setup({ props: { nested: true, rtl: true }, open: false, mounted: false });
+			rtl.nav.triggerKeyDown(keyInput("ArrowLeft"), TRIGGER_SOURCE, keydown);
+			expect(rtl.setOpen).toHaveBeenCalledOnce();
+		});
+
+		it("closes with its cross-axis key through the owner, and focus returns to the trigger", () => {
+			const { nav, setOpen } = setup({ props: { nested: true }, popup: { anchorElement: anchor } });
+			expect(nav.popupKeyDown(keyInput("ArrowLeft"), INSIDE, keydown)).toEqual({
+				stop: true,
+				focus: "anchor",
+			});
+			expect(setOpen).toHaveBeenCalledWith(
+				false,
+				expect.objectContaining({ reason: REASONS.listNavigation, event: keydown }),
+			);
+		});
+
+		it("hands its close key to the parent when it is the parent's main-axis key", () => {
+			const item = element("next menubar item");
+			const answers: (boolean | object)[] = [true, item, false];
+			const handToParent = vi.fn(() => answers.shift()!);
+			const { nav, setOpen } = setup({
+				props: { nested: true, parentOrientation: "horizontal" },
+				popup: { anchorElement: anchor, handToParent },
+			});
+			const close = () => nav.popupKeyDown(keyInput("ArrowLeft"), INSIDE, keydown);
+			expect(close()).toEqual({ stop: false });
+			expect(handToParent).toHaveBeenLastCalledWith(anchor, "ArrowLeft", keydown);
+			expect(close()).toEqual({ stop: false, focus: { item } });
+			expect(close()).toEqual({ stop: false, focus: "anchor" });
+			expect(setOpen).toHaveBeenCalledTimes(3);
+		});
+
+		it("tells a closed nested list's platform to return focus to the parent", () => {
+			const returnToParent = vi.fn();
+			const { nav, state } = setup({
+				props: { nested: true },
+				focus: { ...recordingFocus(), returnToParent },
+			});
+			connect(nav);
+			state.open = false;
+			state.positioner = null;
+			flushSync();
+			expect(returnToParent).toHaveBeenCalledOnce();
+
+			// After a key, the keyboard leads: focus stays where the key put it.
+			openPopup(state);
+			nav.popupKeyDown(keyInput("ArrowDown"), INSIDE, keydown);
+			state.open = false;
+			state.positioner = null;
+			flushSync();
+			expect(returnToParent).toHaveBeenCalledOnce();
 		});
 	});
 });

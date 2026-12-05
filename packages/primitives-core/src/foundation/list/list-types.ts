@@ -1,6 +1,6 @@
 // What a popup list's navigation reads and returns: its props, the view of the popup that owns it,
 // what the platform knows about a key, and what a key did.
-import type { NavigableList } from "../collection/index.js";
+import type { ListOrientation, NavigableList } from "../collection/index.js";
 import type {
 	AnyPlatformEvent,
 	ChangeEventDetails,
@@ -27,6 +27,23 @@ export interface ListNavigationProps {
 	readonly focusItemOnHover?: boolean | undefined;
 	/** The selected index, which the list highlights on opening. @default null */
 	readonly selectedIndex?: number | null | undefined;
+	/** The axes the arrows move along. @default "vertical" */
+	readonly orientation?: ListOrientation | undefined;
+	/** Whether the text runs right to left: Left and Right swap. @default false */
+	readonly rtl?: boolean | undefined;
+	/** Whether the arrows wrap around the ends. @default false */
+	readonly loop?: boolean | undefined;
+	/**
+	 * Whether the list is nested in another (a submenu): its parent's cross-axis key opens it, and
+	 * its own closes it back to its trigger. @default false
+	 */
+	readonly nested?: boolean | undefined;
+	/** The axes of the list a nested list sits in. @default "vertical" */
+	readonly parentOrientation?: ListOrientation | undefined;
+	/** Whether Tab closes the open list as Shift+Tab does. @default false */
+	readonly closeOnTab?: boolean | undefined;
+	/** Whether an arrow on the trigger opens the list. @default true */
+	readonly openOnArrowKeyDown?: boolean | undefined;
 }
 
 /** The items of a popup list as navigation reads them: what is known of each, and where it is. */
@@ -60,17 +77,38 @@ export interface ListPopupView<T extends PlatformTypes = PlatformTypes> {
 	): void;
 	/** Opens or closes the popup. */
 	setOpen(open: boolean, details: ListOpenChangeDetails<T>, source?: OpenChangeSource): boolean;
+	/** The trigger the popup is anchored to: a nested list hands its close key on from it. */
+	readonly anchorElement?: T["element"] | null | undefined;
+	/** Where focus returns when the list closes by a key, instead of the anchor. */
+	readonly returnFocusTarget?: T["element"] | null | undefined;
+	/**
+	 * A nested list closed with a key that also steps the list it sits in: that list moves on from
+	 * `trigger`. Returns `false` when it didn't take the key (focus returns), `true` when it did with
+	 * nothing to focus, or the item to focus.
+	 */
+	handToParent?(
+		trigger: T["element"] | null,
+		key: string,
+		event: AnyPlatformEvent<T>,
+	): boolean | T["element"];
 }
 
-/** Where focus goes after a key: the highlighted item, or the element the popup is anchored to. */
-export type ListFocusTarget = "item" | "anchor";
+/**
+ * Where focus goes after a key: the highlighted item, the element the popup is anchored to, an
+ * element focus returns to, or an item of the list a nested list handed its key to.
+ */
+export type ListFocusTarget<T extends PlatformTypes = PlatformTypes> =
+	| "item"
+	| "anchor"
+	| { readonly element: T["element"] }
+	| { readonly item: T["element"] };
 
 /** What a key on the list did, for the platform to apply. */
-export interface ListKeyResult {
+export interface ListKeyResult<T extends PlatformTypes = PlatformTypes> {
 	/** Whether to stop the event (prevent its default and its propagation). */
 	readonly stop: boolean;
-	/** Where focus goes: the highlighted item although the index didn't change, or the anchor. */
-	readonly focus?: ListFocusTarget | undefined;
+	/** Where focus goes: the highlighted item although the index didn't change, or another target. */
+	readonly focus?: ListFocusTarget<T> | undefined;
 }
 
 /** What the platform knows about a key on the popup. */
@@ -105,4 +143,9 @@ export interface ListFocus<T extends PlatformTypes = PlatformTypes> {
 	focusItem(element: T["element"], sync: boolean): () => void;
 	/** Brings `element` into view. */
 	scrollItem(element: T["element"]): void;
+	/**
+	 * A nested list closed while the pointer led: focus goes back to the list it sits in, so its
+	 * arrows keep working. None for a list that isn't nested.
+	 */
+	returnToParent?(): void;
 }
