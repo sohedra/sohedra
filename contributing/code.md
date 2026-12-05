@@ -110,6 +110,8 @@ adapter). Names are full words; booleans read as questions (`isOpen`).
   (stores own what they share instead of extending it).
 - Public state is a `readonly` field with `$derived`, or a getter over a private field. A user's
   change is an intent, never a public setter: it carries details and can be refused.
+- A public field that only re-reads another reactive field is a getter, not a `$derived`; a
+  `$derived` that picks one field of an object-valued derived stays.
 - An intent is an arrow-function field, so a part can hand it over; a method only when a handle
   subclass overrides it. Queries and `connect()` are methods.
 - `$state` only for what something reactive reads; a field nothing renders from is a plain field.
@@ -134,13 +136,20 @@ adapter). Names are full words; booleans read as questions (`isOpen`).
 - The library behaves the same with Svelte's `experimental.async` on and off, so a decision is made
   in the handler or intent, not in an effect that hopes to run first.
 - **`untrack` only where a reaction is running.** A read becomes a dependency exactly when a
-  reaction is on the stack and no `untrack` is around it. That is inside `$derived`, `$effect`,
-  template expressions and attachment bodies, and in anything they call synchronously: intents a
-  reaction calls, and our own DOM listeners for events a reaction can fire synchronously
-  (`el.focus()`, `el.click()`, `dispatchEvent`, a removal that fires `blur`). `untrack` does nothing
-  in teardowns, in handlers Svelte attaches, in constructors called from component setup, and in
-  promise, timer and frame callbacks: leave it out there. `$effect.tracking()` tells you which case
-  you are in. Never use `untrack` to silence a loop.
+  reaction is on the stack and no `untrack` is around it: inside `$derived`, `$effect`, template
+  expressions and attachment bodies, and in anything they call synchronously. `untrack` does nothing
+  in teardowns, in handlers Svelte attaches, in component setup and the constructors called there,
+  and in promise, timer and frame callbacks: leave it out there. In a part's script it may still
+  mark a one-time read of a prop, which Svelte otherwise warns about. `$effect.tracking()` tells you
+  which case you are in. Never use `untrack` to silence a loop.
+- **The reaction owns its `untrack`:** an effect or attachment that calls an intent wraps the call.
+  A `watch` callback is already untracked. Building blocks called from anywhere, and our listeners
+  for synchronously fired events (`el.focus()`, `el.click()`, `dispatchEvent`, a removal that fires
+  `blur`), untrack their own reads; so does a public call a user's effect may make, saying so.
+  `pnpm lint` checks constructors and `watch` callbacks.
+- **`watch` facts:** the callback runs untracked; its cleanup runs before the next callback (and on
+  destroy), not on every re-run of the sources. `getAbortSignal()` in `$effect`, never in a `watch`
+  callback: return a cleanup.
 - `flushSync` only on a platform, where an event handler must see the DOM updated before it returns,
   with a comment.
 

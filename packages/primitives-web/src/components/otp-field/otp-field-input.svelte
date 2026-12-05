@@ -7,7 +7,6 @@
 	import { warn, watch } from "@sohedra/primitives-core/foundation/kernel";
 	import type { OTPFieldSlotUpdate } from "@sohedra/primitives-core/otp-field";
 	import { BROWSER, DEV } from "esm-env";
-	import { untrack } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 	import type {
 		ClipboardEventHandler,
@@ -66,7 +65,7 @@
 
 	/** The slot's index when an event arrives. */
 	function slotIndex(): number {
-		return untrack(() => index);
+		return index;
 	}
 
 	/** Applies what the store decided for the slot after a text event. */
@@ -75,7 +74,7 @@
 			composing = input.value;
 			return;
 		}
-		const text = untrack(() => composing ?? slotValue);
+		const text = composing ?? slotValue;
 		if (input.value !== text) {
 			input.value = text;
 		}
@@ -108,7 +107,7 @@
 		// Some Android keyboards report all text as composing: Android enters it on `input`.
 		// @workaround android-always-composing kind=browser-bug delete-when="Android keyboards end a composition per character"
 		if (!userAgent.os.android) {
-			composing = untrack(() => slotValue);
+			composing = slotValue;
 		}
 	};
 

@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import {
 	FieldControlLink,
 	type FieldRootView,
@@ -135,7 +133,7 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 		// Empty values follow a native `bind:value`: an empty binding takes `defaultValue` at first;
 		// once the parent gave it a value, `null` or `undefined` clears the control. The store's own
 		// writes don't count: a parent's re-spread drops an unbound prop's local value.
-		let parentGaveValue = untrack(() => value.value) != null;
+		let parentGaveValue = value.value != null;
 		let written: unknown = undefined;
 		this.#value = new Controllable<FieldControlValue | undefined>({
 			source: {
@@ -206,10 +204,10 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 		event: PlatformEvent<T, FieldControlChangeEventReason>,
 		source: TextInputSource,
 	): boolean => {
-		if (untrack(() => this.disabled)) {
+		if (this.disabled) {
 			return false;
 		}
-		if (this.#props().echoesWrites && text === untrack(() => this.serialized)) {
+		if (this.#props().echoesWrites && text === this.serialized) {
 			// The platform reporting a written value back: no change.
 			return true;
 		}
@@ -224,7 +222,7 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** The control took focus: the field is focused, unless the control is disabled. */
 	focusIn = (): void => {
-		if (!untrack(() => this.disabled)) {
+		if (!this.disabled) {
 			this.#field.focus(this.focusOwner);
 		}
 	};
@@ -246,8 +244,8 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 		this.#cancelRecommit = field.scheduler.microtask(() => {
 			this.#cancelRecommit = undefined;
 			this.#flush();
-			const next = untrack(() => this.serialized);
-			const initial = untrack(() => field.validityData.initialValue) ?? "";
+			const next = this.serialized;
+			const initial = field.validityData.initialValue ?? "";
 			if (next !== text && next !== initial) {
 				void field.commit(next);
 			}

@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { CollectionStore } from "../../foundation/collection/index.js";
 import {
 	FieldControlLink,
@@ -375,28 +373,18 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	 * name; returns `false` when the value is `NaN` or unchanged, or the change was canceled.
 	 */
 	setValue = (next: SliderValue, details: SliderRootChangeEventDetails<T>): boolean => {
-		if (
-			Number.isNaN(next) ||
-			areValuesEqual(
-				next,
-				untrack(() => this.#value.current),
-			)
-		) {
+		if (Number.isNaN(next) || areValuesEqual(next, this.#value.current)) {
 			return false;
 		}
 		const props = this.#props();
-		details.event = this.#formEvent(
-			details.event,
-			next,
-			untrack(() => this.name),
-		);
-		const before = untrack(() => this.values);
+		details.event = this.#formEvent(details.event, next, this.name);
+		const before = this.values;
 		const written = this.#value.set(next, details, props.onValueChange);
 		if (!details.isCanceled) {
 			this.#lastChangeReason = details.reason as SliderRootChangeEventReason;
 		}
 		if (written && details.reason !== REASONS.inputChange) {
-			const after = untrack(() => this.values);
+			const after = this.values;
 			this.#movedThumbs = after.flatMap((value, index) => (value === before[index] ? [] : [index]));
 			for (const index of this.#movedThumbs) {
 				this.#uncommittedThumbs.add(index);
@@ -500,7 +488,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	setControlElement = (element: T["element"]): (() => void) => {
 		this.#control = element;
 		return () => {
-			if (untrack(() => this.#control) === element) {
+			if (this.#control === element) {
 				this.#control = null;
 			}
 		};
@@ -508,10 +496,10 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** An inset thumb measured its position; the first and the last place the indicator. */
 	setThumbPosition = (index: number, percent: number | undefined): void => {
-		const [start, end] = untrack(() => this.#indicatorPosition);
+		const [start, end] = this.#indicatorPosition;
 		if (index === 0) {
 			this.#indicatorPosition = [percent, end];
-		} else if (index === untrack(() => this.values.length) - 1) {
+		} else if (index === this.values.length - 1) {
 			this.#indicatorPosition = [start, percent];
 		}
 	};

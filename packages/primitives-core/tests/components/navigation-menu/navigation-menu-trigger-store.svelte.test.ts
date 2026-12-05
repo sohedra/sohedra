@@ -1,6 +1,6 @@
 // NavigationMenuTriggerStore on the fake platform: its state, the keys that open its item, when its
 // interactions act, and the pointer block its opening hands to the popup's hover.
-import { flushSync } from "svelte";
+import { flushSync, untrack } from "svelte";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -47,7 +47,10 @@ function setup(nested = false) {
 	root(() => {
 		store.connect();
 		trigger.connect();
-		$effect(() => store.addTrigger("id-a", trigger));
+		$effect(() => {
+			void trigger.element;
+			return untrack(() => store.addTrigger("id-a", trigger));
+		});
 	});
 	flushSync();
 	return { store, trigger, triggerProps, triggerElement };

@@ -9,7 +9,7 @@
 	import { FieldControlStore } from "@sohedra/primitives-core/field";
 	import { bound, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { BROWSER } from "esm-env";
-	import { flushSync } from "svelte";
+	import { flushSync, untrack } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 	import type { FocusEventHandler, KeyboardEventHandler } from "svelte/elements";
 
@@ -84,7 +84,7 @@
 		// Text typed before hydration differs from the server-rendered default: keep it, as a native
 		// `bind:value` does.
 		if ("defaultValue" in input && input.value !== input.defaultValue) {
-			control.adopt(input.value);
+			untrack(() => control.adopt(input.value));
 		}
 		// The element holds a value set from outside before the field's change watcher reads native
 		// validity, or validation would see the old value.

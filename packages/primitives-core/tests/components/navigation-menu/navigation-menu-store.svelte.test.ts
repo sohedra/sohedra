@@ -1,7 +1,7 @@
 // NavigationMenuStore on the fake platform: the open value, the close cycle and focus return, the
 // trigger an open change is routed to, patient clicks, item switches, nested link presses, and the
 // positioner's instant window.
-import { flushSync } from "svelte";
+import { flushSync, untrack } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -68,7 +68,10 @@ function addTrigger(store: NavigationMenuStore, itemValue: unknown, disabled = f
 	const trigger = new NavigationMenuTriggerStore(() => triggerProps, { root: store });
 	root(() => {
 		trigger.connect();
-		$effect(() => store.addTrigger(`id-${String(itemValue)}`, trigger));
+		$effect(() => {
+			void trigger.element;
+			return untrack(() => store.addTrigger(`id-${String(itemValue)}`, trigger));
+		});
 	});
 	flushSync();
 	return { trigger, element: triggerElement, props: triggerProps };

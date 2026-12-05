@@ -225,7 +225,11 @@
 	};
 
 	// The trigger is one of the menu's.
-	$effect(() => store.addTrigger(id, trigger));
+	$effect(() => {
+		// Registered again when its element changes.
+		void trigger.element;
+		return untrack(() => store.addTrigger(id, trigger));
+	});
 
 	// The open item's trigger owns the popup's interactions and anchors it.
 	$effect(() => {

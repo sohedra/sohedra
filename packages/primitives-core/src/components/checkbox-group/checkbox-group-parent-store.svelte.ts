@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import { changedSinceProposal, type ParentStatus, parentPress } from "./checkbox-group-rules.js";
 import type { CheckboxGroupChangeEventDetails } from "./checkbox-group-types.js";
@@ -67,7 +65,7 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 	/** Pure: reads no context. `deps.group` is a live view of the group that owns the store. */
 	constructor(deps: CheckboxGroupParentStoreDeps<T>) {
 		this.#group = deps.group;
-		this.#userSelection = untrack(() => deps.group.value);
+		this.#userSelection = deps.group.value;
 		this.#lastValue = this.#userSelection;
 	}
 
@@ -82,25 +80,23 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 	 * from outside since the last press becomes the user's selection, and the cycle starts again.
 	 */
 	toggleParent = (details: CheckboxGroupChangeEventDetails<T>): void => {
-		untrack(() => {
-			if (changedSinceProposal(this.#group.value, this.#lastValue)) {
-				this.#userSelection = this.#group.value;
-				this.#status = "mixed";
-			}
-			const disabledStates = this.#disabledStates;
-			const next = parentPress(
-				this.#allValues,
-				this.#userSelection,
-				this.#group.value,
-				this.#status,
-				(value) => Boolean(disabledStates.get(value)),
-			);
-			this.#group.setValue(next.value, details);
-			if (!details.isCanceled) {
-				this.#status = next.status;
-				this.#lastValue = next.value;
-			}
-		});
+		if (changedSinceProposal(this.#group.value, this.#lastValue)) {
+			this.#userSelection = this.#group.value;
+			this.#status = "mixed";
+		}
+		const disabledStates = this.#disabledStates;
+		const next = parentPress(
+			this.#allValues,
+			this.#userSelection,
+			this.#group.value,
+			this.#status,
+			(value) => Boolean(disabledStates.get(value)),
+		);
+		this.#group.setValue(next.value, details);
+		if (!details.isCanceled) {
+			this.#status = next.status;
+			this.#lastValue = next.value;
+		}
 	};
 
 	/** A press on the child checkbox `value`. */
@@ -109,20 +105,18 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 		checked: boolean,
 		details: CheckboxGroupChangeEventDetails<T>,
 	): void => {
-		untrack(() => {
-			const next = this.#group.value.slice();
-			if (checked) {
-				next.push(value);
-			} else {
-				next.splice(next.indexOf(value), 1);
-			}
-			this.#group.setValue(next, details);
-			if (!details.isCanceled) {
-				this.#userSelection = next;
-				this.#lastValue = next;
-				this.#status = "mixed";
-			}
-		});
+		const next = this.#group.value.slice();
+		if (checked) {
+			next.push(value);
+		} else {
+			next.splice(next.indexOf(value), 1);
+		}
+		this.#group.setValue(next, details);
+		if (!details.isCanceled) {
+			this.#userSelection = next;
+			this.#lastValue = next;
+			this.#status = "mixed";
+		}
 	};
 
 	/** Records whether the child `value` is disabled. Returns the removal function. */
@@ -138,7 +132,7 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 	registerChildId = (value: string, id: string): (() => void) => {
 		const childIds = this.#childIds;
 		childIds.set(value, (childIds.get(value) ?? EMPTY).concat(id));
-		this.#childIdsVersion = untrack(() => this.#childIdsVersion) + 1;
+		this.#childIdsVersion = this.#childIdsVersion + 1;
 		return () => {
 			const next = (childIds.get(value) ?? EMPTY).filter((item) => item !== id);
 			if (next.length === 0) {
@@ -146,7 +140,7 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 			} else {
 				childIds.set(value, next);
 			}
-			this.#childIdsVersion = untrack(() => this.#childIdsVersion) + 1;
+			this.#childIdsVersion = this.#childIdsVersion + 1;
 		};
 	};
 }

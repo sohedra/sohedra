@@ -22,6 +22,7 @@ import { checkPrimitivesConcepts } from "./primitives-concepts.ts";
 import { checkPrimitivesLayout } from "./primitives-layout.ts";
 import { checkPrimitivesNames } from "./primitives-names.ts";
 import { checkPrimitivesTests } from "./primitives-tests.ts";
+import { checkPrimitivesTracking } from "./primitives-tracking.ts";
 import { checkRenovate } from "./renovate.ts";
 import { checkSharedPackages } from "./shared-packages.ts";
 import { checkStylingHooks } from "./styling-hooks.ts";
@@ -334,7 +335,7 @@ if (base !== undefined) {
 problems.push(...checkDeadExports("."));
 
 // 20. The primitives do each settled concept's job its one way, where a script can see it.
-problems.push(...checkPrimitivesConcepts("."));
+problems.push(...checkPrimitivesConcepts("."), ...checkPrimitivesTracking("."));
 
 if (problems.length > 0) {
 	console.error(["Repository check failed:", ...problems].join("\n- "));

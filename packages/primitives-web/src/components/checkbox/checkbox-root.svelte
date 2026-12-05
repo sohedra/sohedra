@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { CheckboxStore } from "@sohedra/primitives-core/checkbox";
 	import { bound, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
+	import { untrack } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 	import type { KeyboardEventHandler } from "svelte/elements";
 
@@ -123,9 +124,10 @@
 	const attachChildId: Attachment<HTMLElement> = (element) => {
 		// Reports the rendered id to the parent checkbox.
 		$effect(() => {
-			// The element's id isn't reactive: a new part id renders there, and is reported again.
-			void control.id;
-			return checkbox.registerChildId(element.id);
+			// The element's id isn't reactive: a new part id renders there, and is reported again;
+			// so is the child's value, or its becoming the parent.
+			void [control.id, checkbox.value, checkbox.isParent];
+			return untrack(() => checkbox.registerChildId(element.id));
 		});
 	};
 

@@ -13,7 +13,7 @@
 		NumberFieldScrubAreaStore,
 		wrapCursorCoordinate,
 	} from "@sohedra/primitives-core/number-field";
-	import { flushSync, untrack } from "svelte";
+	import { flushSync } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 	import type { MouseEventHandler, PointerEventHandler } from "svelte/elements";
 	import { on } from "svelte/events";
@@ -62,7 +62,7 @@
 	const syntheticClickTimeout = new Timeout(webScheduler);
 
 	function cursorElement(): HTMLElement | null {
-		return untrack(() => scrub.cursor) as HTMLElement | null;
+		return scrub.cursor as HTMLElement | null;
 	}
 
 	/** Renders the scrubbing state now, then centers the cursor on the pointer. */
@@ -82,10 +82,7 @@
 		if (!cursor || !area) {
 			return;
 		}
-		const rect = getViewportRect(
-			untrack(() => teleportDistance),
-			area,
-		);
+		const rect = getViewportRect(teleportDistance, area);
 		const halfWidth = cursor.offsetWidth / 2;
 		const halfHeight = cursor.offsetHeight / 2;
 		cursorX = wrapCursorCoordinate(
@@ -122,7 +119,7 @@
 		const isTouch = event.pointerType === "touch";
 		if (event.pointerType === "mouse") {
 			event.preventDefault();
-			focusInputAtEnd(untrack(() => numberField.input) as HTMLElement | null);
+			focusInputAtEnd(numberField.input as HTMLElement | null);
 		}
 		scrub.start(isTouch);
 		nativeClickReceived = false;
@@ -156,7 +153,7 @@
 		// same task, so a synthetic one follows only if it didn't.
 		const target = pressTarget;
 		pressTarget = null;
-		const input = untrack(() => numberField.input) as HTMLElement | null;
+		const input = numberField.input as HTMLElement | null;
 		if (didMove || target == null || !input) {
 			return;
 		}

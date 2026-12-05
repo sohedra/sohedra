@@ -7,7 +7,6 @@
 	import { bound, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { OTPFieldStore } from "@sohedra/primitives-core/otp-field";
 	import { BROWSER } from "esm-env";
-	import { untrack } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 	import type { FocusEventHandler, FormEventHandler, HTMLInputAttributes } from "svelte/elements";
 
@@ -122,7 +121,7 @@
 		const input = event.currentTarget;
 		otpField.textEntry.autofill(input.value, event, { prevented: event.defaultPrevented });
 		// An ignored, rejected or canceled autofill is set back.
-		const current = untrack(() => otpField.value);
+		const current = otpField.value;
 		if (input.value !== current) {
 			input.value = current;
 		}

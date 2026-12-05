@@ -40,7 +40,9 @@ export class IndicatorStore {
 		this.#waitsForExit ? this.presence.mounted : this.shown,
 	);
 	/** Where the indicator's enter or exit transition is. */
-	readonly transitionStatus: TransitionStatus = $derived.by(() => this.presence.transitionStatus);
+	get transitionStatus(): TransitionStatus {
+		return this.presence.transitionStatus;
+	}
 
 	/** Pure: reads no context. */
 	constructor(props: () => IndicatorStoreProps, deps: IndicatorStoreDeps) {

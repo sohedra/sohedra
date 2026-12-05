@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import {
 	createChangeEventDetails,
 	type PlatformEvent,
@@ -137,12 +135,12 @@ export class NumberFieldStepperStore<T extends PlatformTypes = PlatformTypes> {
 		this.#stepFrom = null;
 		if (!root.hasManualInput) {
 			// Nothing typed: a canceled step must not commit a value left from an earlier change.
-			root.resetLastChanged(untrack(() => root.value));
+			root.resetLastChanged(root.value);
 			return;
 		}
-		const text = untrack(() => root.inputValue);
+		const text = root.inputValue;
 		root.releaseText();
-		const parsed = untrack(() => parseNumber(root.platform.locale, text, root.locale, root.format));
+		const parsed = parseNumber(root.platform.locale, text, root.locale, root.format);
 		if (parsed !== null) {
 			const details = createChangeEventDetails(this.reason, event);
 			root.setValue(parsed, details);
@@ -158,12 +156,12 @@ export class NumberFieldStepperStore<T extends PlatformTypes = PlatformTypes> {
 	 * touch hold synthesizes, is skipped; a keyboard or assistive click steps once and commits.
 	 */
 	click = (input: StepperInput<T>, source: StepperClickSource): void => {
-		if (!untrack(() => this.interactive) || this.pressAndHold.shouldSkipClick(source)) {
+		if (!this.interactive || this.pressAndHold.shouldSkipClick(source)) {
 			return;
 		}
 		const root = this.root;
 		this.#applyTypedText(input.event);
-		const previous = this.#stepFrom ?? untrack(() => root.value);
+		const previous = this.#stepFrom ?? root.value;
 		this.#step(input);
 		const committed = root.committedValue;
 		if (committed !== previous) {
@@ -177,7 +175,7 @@ export class NumberFieldStepperStore<T extends PlatformTypes = PlatformTypes> {
 	 * as it would open the software keyboard. Then the hold starts. Returns whether it did.
 	 */
 	pointerDown = (input: StepperInput<T>, press: PointerPress, focusInput: () => void): boolean => {
-		if (!untrack(() => this.interactive)) {
+		if (!this.interactive) {
 			return false;
 		}
 		const root = this.root;

@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import {
 	ControlLabels,
 	FieldControlLink,
@@ -175,11 +173,11 @@ export class SwitchStore<T extends PlatformTypes = PlatformTypes> {
 	 * `setChecked`, with its refusals. Returns `false` when the input must show `checked` again.
 	 */
 	inputChecked = (next: boolean, details: SwitchRootChangeEventDetails<T>): boolean =>
-		next === untrack(() => this.checked) || this.setChecked(next, details);
+		next === this.checked || this.setChecked(next, details);
 
 	/** A press: proposes the opposite of `checked` through `setChecked`, with its refusals. */
 	toggle = (details: SwitchRootChangeEventDetails<T>): boolean =>
-		this.setChecked(!untrack(() => this.checked), details);
+		this.setChecked(!this.checked, details);
 
 	/**
 	 * A form reset: back to `defaultChecked` without calling `onCheckedChange`, since a reset is not

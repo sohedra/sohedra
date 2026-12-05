@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { RovingFocus } from "../../foundation/composite/index.js";
 import type { OrderService, PlatformTypes, TextDirection } from "../../foundation/kernel/index.js";
 import type { TabsStore } from "./tabs-store.svelte.js";
@@ -55,7 +53,9 @@ export class TabsListStore<T extends PlatformTypes = PlatformTypes> {
 	/** Whether a tab that takes focus from the arrow keys becomes active. */
 	readonly activateOnFocus: boolean = $derived.by(() => this.#props().activateOnFocus ?? false);
 	/** Tabs.List's state. */
-	readonly state: TabsListState = $derived.by(() => this.#root.state);
+	get state(): TabsListState {
+		return this.#root.state;
+	}
 
 	/** Pure: reads no context. */
 	constructor(props: () => TabsListStoreProps, deps: TabsListStoreDeps<T>) {
@@ -106,7 +106,7 @@ export class TabsListStore<T extends PlatformTypes = PlatformTypes> {
 	attachElement = (element: T["element"]): (() => void) => {
 		this.#element = element;
 		return () => {
-			if (untrack(() => this.#element) === element) {
+			if (this.#element === element) {
 				this.#element = null;
 			}
 		};

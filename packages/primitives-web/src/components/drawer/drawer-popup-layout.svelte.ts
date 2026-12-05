@@ -3,6 +3,7 @@
 import type { DrawerStore } from "@sohedra/primitives-core/drawer";
 import { error } from "@sohedra/primitives-core/foundation/kernel";
 import { DEV } from "esm-env";
+import { untrack } from "svelte";
 
 import {
 	attachmentProps,
@@ -84,7 +85,7 @@ export function useDrawerPopupLayout(
 		}
 		registerSwipeVariables();
 		const measure = () => drawer.stack.measurePopup(element.offsetHeight);
-		measure();
+		untrack(measure);
 		if (typeof ResizeObserver !== "function") {
 			return;
 		}

@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { CollectionItem } from "../../foundation/collection/index.js";
 import {
 	ControlLabels,
@@ -254,23 +252,22 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 	 * changes nothing; otherwise the group's value becomes this radio's, `onValueChange` first.
 	 * Returns `false` when the change didn't take, so the caller can undo the native check.
 	 */
-	setChecked = (next: boolean, details: RadioGroupChangeEventDetails<T>): boolean =>
-		untrack(() => {
-			if (!next || this.checked) {
-				return next === this.checked;
-			}
-			const group = this.#group;
-			const value = this.#props().value;
-			if (!group || !this.interactive || value === undefined) {
-				return false;
-			}
-			const taken = group.setValue(value, details);
-			if (details.isCanceled) {
-				return false;
-			}
-			this.#field.setTouched(true);
-			return taken;
-		});
+	setChecked = (next: boolean, details: RadioGroupChangeEventDetails<T>): boolean => {
+		if (!next || this.checked) {
+			return next === this.checked;
+		}
+		const group = this.#group;
+		const value = this.#props().value;
+		if (!group || !this.interactive || value === undefined) {
+			return false;
+		}
+		const taken = group.setValue(value, details);
+		if (details.isCanceled) {
+			return false;
+		}
+		this.#field.setTouched(true);
+		return taken;
+	};
 
 	/**
 	 * The platform's input shows `next`, set from outside the radio (autofill, a script) or
@@ -278,7 +275,7 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 	 * `setChecked`, with its refusals. Returns `false` when the input must show `checked` again.
 	 */
 	inputChecked = (next: boolean, details: RadioGroupChangeEventDetails<T>): boolean =>
-		next === untrack(() => this.checked) || this.setChecked(next, details);
+		next === this.checked || this.setChecked(next, details);
 
 	/** A form reset: the group goes back to its `defaultValue` (outside a group, nothing changes). */
 	reset = (): boolean => this.#group?.reset() ?? true;
@@ -356,7 +353,7 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 			() => this.active,
 			(active) => {
 				if (active) {
-					group.radioActivated(untrack(() => this.#registeredIndex()));
+					group.radioActivated(this.#registeredIndex());
 				}
 			},
 		);

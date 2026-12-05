@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { type PlatformEvent, type PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
 import { type ScrubDirection, scrubMove } from "./number-field-rules.js";
 import type { NumberFieldStore } from "./number-field-store.svelte.js";
@@ -118,8 +116,8 @@ export class NumberFieldScrubAreaStore<T extends PlatformTypes = PlatformTypes> 
 			this.#cumulative,
 			movementX,
 			movementY,
-			untrack(() => this.direction),
-			untrack(() => this.#props().pixelSensitivity) ?? 2,
+			this.direction,
+			this.#props().pixelSensitivity ?? 2,
 		);
 		this.#cumulative = cumulative;
 		if (steps === null) {
@@ -173,7 +171,7 @@ export class NumberFieldScrubAreaStore<T extends PlatformTypes = PlatformTypes> 
 	attachCursor = (element: T["element"]): (() => void) => {
 		this.#cursor = element;
 		return () => {
-			if (untrack(() => this.#cursor) === element) {
+			if (this.#cursor === element) {
 				this.#cursor = null;
 			}
 		};

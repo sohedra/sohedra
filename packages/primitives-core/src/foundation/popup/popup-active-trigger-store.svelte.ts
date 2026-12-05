@@ -138,19 +138,17 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	 * the unregistration, which leaves a replacement registered under the same id alone.
 	 */
 	register = (id: string, element: T["element"], takeData: () => void): (() => void) => {
-		untrack(() => {
-			this.#triggers.add(id, element);
-			const activeId = this.id;
-			if (activeId === id) {
-				this.#element = element;
-				if (this.#props().open) {
-					takeData();
-				}
-			} else if (activeId == null && this.#props().open && !this.#openedWithoutTrigger) {
-				this.set(id, element);
+		this.#triggers.add(id, element);
+		const activeId = this.id;
+		if (activeId === id) {
+			this.#element = element;
+			if (this.#props().open) {
 				takeData();
 			}
-		});
+		} else if (activeId == null && this.#props().open && !this.#openedWithoutTrigger) {
+			this.set(id, element);
+			takeData();
+		}
 		return () => {
 			if (this.#triggers.getById(id) === element) {
 				this.#triggers.delete(id);
@@ -160,12 +158,10 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** While the trigger `id` owns the mounted popup, its element is the popup's (and its data). */
 	forward = (id: string, element: T["element"] | null, takeData: () => void): void => {
-		untrack(() => {
-			if (this.isMountedBy(id)) {
-				this.#element = element;
-				takeData();
-			}
-		});
+		if (this.isMountedBy(id)) {
+			this.#element = element;
+			takeData();
+		}
 	};
 
 	/**

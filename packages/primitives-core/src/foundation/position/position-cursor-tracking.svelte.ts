@@ -2,8 +2,6 @@
 // whether the pointer's position becomes the popup's reference. The platform listens and builds
 // the reference for a position (opaque here); this decides whether it is taken.
 
-import { untrack } from "svelte";
-
 import { isMouseLikePointerType } from "../hover/index.js";
 import { type PlatformTypes, type PointerType, watch } from "../kernel/index.js";
 import type { PopupView } from "../popup/index.js";
@@ -75,12 +73,12 @@ export class CursorTracking<T extends PlatformTypes = PlatformTypes> {
 
 	/** The tracked axis, as it is when a reference is built. */
 	get axis(): CursorTrackingAxis {
-		return untrack(() => this.#props().axis);
+		return this.#props().axis;
 	}
 
 	/** The type of the pointer last seen on a trigger, as it is when a reference is built. */
 	get pointerType(): PointerType | undefined {
-		return untrack(() => this.#pointerType);
+		return this.#pointerType;
 	}
 
 	/** Changes when the platform should follow the pointer over the page again. */

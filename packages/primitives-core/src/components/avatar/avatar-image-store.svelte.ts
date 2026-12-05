@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { callUser, type Scheduler } from "../../foundation/kernel/index.js";
 import { Presence } from "../../foundation/presence/index.js";
 import type { AvatarStore } from "./avatar-store.svelte.js";
@@ -99,7 +97,7 @@ export class AvatarImageStore {
 	// 4. Intents
 	/** The image's status changed: reports it to `onLoadingStatusChange`. */
 	setStatus = (status: ImageLoadingStatus): void => {
-		if (untrack(() => this.#status) === status) {
+		if (this.#status === status) {
 			return;
 		}
 		this.#status = status;

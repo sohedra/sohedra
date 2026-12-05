@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import {
 	type Orientation,
 	type Platform,
@@ -291,18 +289,16 @@ export class ScrollAreaStore<T extends PlatformTypes = PlatformTypes> {
 	 * the current one changes nothing.
 	 */
 	measured = (geometry: ScrollGeometry | null, hasCorner: boolean): void => {
-		untrack(() => {
-			this.#measuredOnce = true;
-			if (!geometry) {
-				return;
-			}
-			this.#thumbSize = pick(this.#thumbSize, geometry.thumbSize);
-			if (hasCorner) {
-				this.#cornerSize = pick(this.#cornerSize, geometry.cornerSize);
-			}
-			this.#hidden = pick(this.#hidden, geometry.hidden);
-			this.#overflowEdges = pick(this.#overflowEdges, geometry.overflowEdges);
-		});
+		this.#measuredOnce = true;
+		if (!geometry) {
+			return;
+		}
+		this.#thumbSize = pick(this.#thumbSize, geometry.thumbSize);
+		if (hasCorner) {
+			this.#cornerSize = pick(this.#cornerSize, geometry.cornerSize);
+		}
+		this.#hidden = pick(this.#hidden, geometry.hidden);
+		this.#overflowEdges = pick(this.#overflowEdges, geometry.overflowEdges);
 	};
 
 	/**

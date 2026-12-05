@@ -1,4 +1,3 @@
-import { untrack } from "svelte";
 import { SvelteMap } from "svelte/reactivity";
 
 import {
@@ -176,7 +175,7 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 				defaultTriggerId: undefined,
 				onOpenChange: (_open: boolean, details: Details<T>) => {
 					const next = proposal.next;
-					const current = untrack(() => value.current);
+					const current = value.current;
 					held = current != null;
 					value.set(next, details, next !== current ? props().onValueChange : undefined);
 					if (details.isCanceled) {
@@ -279,14 +278,12 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 		if (!element) {
 			return undefined;
 		}
-		return untrack(() => {
-			for (const trigger of this.#menuTriggers.values()) {
-				if (trigger.element === element) {
-					return trigger;
-				}
+		for (const trigger of this.#menuTriggers.values()) {
+			if (trigger.element === element) {
+				return trigger;
 			}
-			return undefined;
-		});
+		}
+		return undefined;
 	}
 
 	// 4. Intents
@@ -296,12 +293,10 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 	 */
 	addTrigger = (id: string, trigger: NavigationMenuTriggerStore<T>): (() => void) => {
 		const element = trigger.element;
-		untrack(() => {
-			this.#menuTriggers.set(id, trigger);
-			if (element) {
-				this.popup.triggers.add(id, element);
-			}
-		});
+		this.#menuTriggers.set(id, trigger);
+		if (element) {
+			this.popup.triggers.add(id, element);
+		}
 		return () => {
 			if (this.#menuTriggers.get(id) === trigger) {
 				this.#menuTriggers.delete(id);
@@ -327,7 +322,7 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 		}
 		// A redundant close (a blur after an imperative close) calls nothing, so it can't opt out
 		// again and must not discard the recorded opt-out.
-		if (next != null || untrack(() => this.value) != null) {
+		if (next != null || this.value != null) {
 			const committing = this.#committing;
 			this.#committing = true;
 			this.#proposal.next = next;
@@ -414,18 +409,16 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 
 	// The trigger owning the popup, else the one whose item is open.
 	#owner(): NavigationMenuTriggerStore<T> | undefined {
-		return untrack(() => {
-			const id = this.#contextTriggerId;
-			if (id != null) {
-				return this.#menuTriggers.get(id);
+		const id = this.#contextTriggerId;
+		if (id != null) {
+			return this.#menuTriggers.get(id);
+		}
+		for (const trigger of this.#menuTriggers.values()) {
+			if (trigger.isActiveItem) {
+				return trigger;
 			}
-			for (const trigger of this.#menuTriggers.values()) {
-				if (trigger.isActiveItem) {
-					return trigger;
-				}
-			}
-			return undefined;
-		});
+		}
+		return undefined;
 	}
 
 	// After the exit animations: returns focus unless the close came from leaving the menu.

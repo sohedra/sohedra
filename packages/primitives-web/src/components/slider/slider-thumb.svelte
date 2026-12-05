@@ -210,7 +210,7 @@
 		slider.inputChange(input.valueAsNumber, index, REASONS.inputChange, event);
 		// The input shows the thumb's value again: a canceled or ignored change is undone.
 		flushSync();
-		const value = String(untrack(() => thumbValue) ?? "");
+		const value = String(thumbValue ?? "");
 		if (input.value !== value) {
 			input.value = value;
 		}
@@ -219,11 +219,7 @@
 	function onfocus(event: FocusEvent) {
 		const wasRestoring = restoringFocusVisible;
 		restoringFocusVisible = false;
-		slider.thumbFocused(
-			index,
-			focusOwner,
-			untrack(() => disabled),
-		);
+		slider.thumbFocused(index, focusOwner, disabled);
 		if (wasRestoring) {
 			event.stopPropagation();
 		}

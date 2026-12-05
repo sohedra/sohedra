@@ -53,10 +53,10 @@ export class Controllable<T> {
 	constructor(deps: ControllableDeps<T>) {
 		this.#source = deps.source;
 		this.#options = deps;
-		// A store can be built inside a reaction (a handle made in a `$derived`): it must not track.
+		// Untracked: a store can be built inside a reaction (a handle made in a `$derived`).
 		const given = untrack(() => deps.source.value);
-		this.#initiallyUncontrolled = given === undefined;
 		const initial = given === undefined ? untrack(deps.default) : given;
+		this.#initiallyUncontrolled = given === undefined;
 		this.#local = initial;
 		if (given === undefined && initial !== undefined && deps.writeInitial !== false) {
 			// Like a native `bind:checked`, an unset binding takes the initial value. An `undefined`

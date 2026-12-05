@@ -86,17 +86,16 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 	 * The values of the registered named fields; a later field wins a shared name. A plain object of
 	 * snapshots: user code (`onFormSubmit`, a validator) never receives a `$state` proxy.
 	 */
-	getValues = (): FormValues =>
-		untrack(() => {
-			const values: FormValues = {};
-			for (const field of this.#submittableFields()) {
-				const name = field.name;
-				if (name) {
-					values[name] = $state.snapshot(field.getValue());
-				}
+	getValues = (): FormValues => {
+		const values: FormValues = {};
+		for (const field of this.#submittableFields()) {
+			const name = field.name;
+			if (name) {
+				values[name] = $state.snapshot(field.getValue());
 			}
-			return values;
-		});
+		}
+		return values;
+	};
 
 	/** The registered fields that take part in a submit now, in registration order. */
 	#submittableFields(): FormField<T>[] {
@@ -111,7 +110,7 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 	attachElement = (element: T["element"]): (() => void) => {
 		this.#element = element;
 		return () => {
-			if (untrack(() => this.#element) === element) {
+			if (this.#element === element) {
 				this.#element = null;
 			}
 		};
@@ -122,7 +121,7 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 		if (!name) {
 			return;
 		}
-		const errors = untrack(() => this.#errors);
+		const errors = this.#errors;
 		if (!Object.prototype.hasOwnProperty.call(errors, name)) {
 			return;
 		}
@@ -141,6 +140,7 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 
 	/** Validates every field, or the first field named `fieldName`. */
 	validate = (fieldName?: string): void => {
+		// Form's `validate()` may run in a user's effect.
 		untrack(() => {
 			if (fieldName) {
 				this.#submittableFields()
@@ -160,26 +160,25 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 	 * Returns whether any field is invalid, with or without a control to focus: submission stays
 	 * blocked while an invalid field's controls are unmounted or disabled.
 	 */
-	focusFirstInvalid = (): boolean =>
-		untrack(() => {
-			let hasInvalid = false;
-			let first: T["element"] | null = null;
-			for (const field of this.#submittableFields()) {
-				if (field.combinedValidityData.state.valid !== false) {
-					continue;
-				}
-				hasInvalid = true;
-				const control = field.controlElement;
-				if (control && (!first || this.#platform.order.compare(control, first) < 0)) {
-					first = control;
-				}
+	focusFirstInvalid = (): boolean => {
+		let hasInvalid = false;
+		let first: T["element"] | null = null;
+		for (const field of this.#submittableFields()) {
+			if (field.combinedValidityData.state.valid !== false) {
+				continue;
 			}
-			if (first) {
-				this.#platform.focus.focus(first, { select: true });
-				return true;
+			hasInvalid = true;
+			const control = field.controlElement;
+			if (control && (!first || this.#platform.order.compare(control, first) < 0)) {
+				first = control;
 			}
-			return hasInvalid;
-		});
+		}
+		if (first) {
+			this.#platform.focus.focus(first, { select: true });
+			return true;
+		}
+		return hasInvalid;
+	};
 
 	/**
 	 * A submit: counts it, validates every field synchronously, and decides. Returns `false` when

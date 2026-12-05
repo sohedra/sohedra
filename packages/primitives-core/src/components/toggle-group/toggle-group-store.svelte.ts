@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { RovingFocus } from "../../foundation/composite/index.js";
 import {
 	type Bound,
@@ -96,7 +94,7 @@ export class ToggleGroupStore<
 	constructor(props: () => ToggleGroupStoreProps<T, Value>, deps: ToggleGroupStoreDeps<T, Value>) {
 		this.#props = props;
 		this.#toolbar = deps.toolbar;
-		this.#valueGiven = untrack(() => deps.value.value) !== undefined;
+		this.#valueGiven = deps.value.value !== undefined;
 		// The store's own empty default, one array so the default reads the same every time; an
 		// unset binding is written with it and may mutate it, so it isn't frozen.
 		const empty: Value[] = [];

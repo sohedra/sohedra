@@ -257,7 +257,7 @@ export function useViewport(
 	// trigger-change effect that takes the snapshot, or the container's attachment. A copy, so
 	// showing it twice is harmless.
 	function fillPrevious() {
-		const snapshot = untrack(() => previousContent);
+		const snapshot = previousContent;
 		if (snapshot && previousContainer) {
 			previousContainer.replaceChildren(
 				...Array.from(snapshot.childNodes, (node) => node.cloneNode(true)),
@@ -281,7 +281,7 @@ export function useViewport(
 
 	const attachPrevious: Attachment<HTMLElement> = (element) => {
 		previousContainer = element;
-		fillPrevious();
+		untrack(fillPrevious);
 		return () => {
 			if (previousContainer === element) {
 				previousContainer = null;

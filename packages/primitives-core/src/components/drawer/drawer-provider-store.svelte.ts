@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { FrameChannel, finiteOrZero } from "../../foundation/gesture/index.js";
 import type { DrawerIndentState } from "./drawer-types.js";
 
@@ -50,7 +48,7 @@ export class DrawerProviderStore {
 			this.#openDrawers.delete(drawer);
 		}
 		const active = this.#openDrawers.size > 0;
-		if (untrack(() => this.#active) !== active) {
+		if (this.#active !== active) {
 			this.#active = active;
 		}
 	}

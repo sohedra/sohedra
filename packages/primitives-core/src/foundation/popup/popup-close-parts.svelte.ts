@@ -10,20 +10,19 @@ export interface ClosePartCount {
 	register(): () => void;
 }
 
-/** A count of Close parts. Close parts register from an effect, which must not depend on it. */
+/** A count of Close parts. */
 export function closePartCount(): ClosePartCount {
 	let count = $state(0);
 	return {
 		get count() {
 			return count;
 		},
-		register: () =>
-			untrack(() => {
-				count += 1;
-				return () => {
-					count = Math.max(0, count - 1);
-				};
-			}),
+		register: () => {
+			count += 1;
+			return () => {
+				count = Math.max(0, count - 1);
+			};
+		},
 	};
 }
 
@@ -33,5 +32,5 @@ export function closePartCount(): ClosePartCount {
  */
 export function useClosePart(popup: { readonly closeParts: ClosePartCount } | null): void {
 	// The Close part is counted by the Popup it is in while it is mounted.
-	$effect(() => popup?.closeParts.register());
+	$effect(() => untrack(() => popup?.closeParts.register()));
 }

@@ -66,19 +66,17 @@ export class DrawerStackStore {
 	 * the frontmost drawer's, or a nested drawer is open, the last height stays.
 	 */
 	measurePopup(offsetHeight: number): void {
-		untrack(() => {
-			const last = this.#popupHeight;
-			if (last > 0 && this.#frontmostHeight > last && offsetHeight > last) {
-				return;
-			}
-			if (last > 0 && this.#hasNestedDrawer) {
-				this.#setPopupHeight(last);
-				return;
-			}
-			if (offsetHeight !== last) {
-				this.#setPopupHeight(offsetHeight);
-			}
-		});
+		const last = this.#popupHeight;
+		if (last > 0 && this.#frontmostHeight > last && offsetHeight > last) {
+			return;
+		}
+		if (last > 0 && this.#hasNestedDrawer) {
+			this.#setPopupHeight(last);
+			return;
+		}
+		if (offsetHeight !== last) {
+			this.#setPopupHeight(offsetHeight);
+		}
 	}
 
 	/** The popup unmounted: no height until it is measured again. */
@@ -95,17 +93,15 @@ export class DrawerStackStore {
 
 	/** A nested drawer reports its stack's frontmost height (0 when it closes). */
 	onNestedFrontmostHeightChange(height: number): void {
-		untrack(() => {
-			if (height > 0) {
-				this.#nestedDrawerOpen = true;
-				this.#frontmostHeight = height;
-				return;
-			}
-			this.#nestedDrawerOpen = false;
-			if (this.#popupHeight > 0) {
-				this.#frontmostHeight = this.#popupHeight;
-			}
-		});
+		if (height > 0) {
+			this.#nestedDrawerOpen = true;
+			this.#frontmostHeight = height;
+			return;
+		}
+		this.#nestedDrawerOpen = false;
+		if (this.#popupHeight > 0) {
+			this.#frontmostHeight = this.#popupHeight;
+		}
 	}
 
 	/** A nested drawer reports whether it is present (open or closing). */
@@ -150,7 +146,8 @@ export class DrawerStackStore {
 			if (!dialog.open) {
 				return;
 			}
-			parent.onNestedFrontmostHeightChange(this.#frontmostHeight);
+			const height = this.#frontmostHeight;
+			untrack(() => parent.onNestedFrontmostHeightChange(height));
 			return () => parent.onNestedFrontmostHeightChange(0);
 		});
 		// The drawer this one is nested in knows whether this one is present (open or closing).

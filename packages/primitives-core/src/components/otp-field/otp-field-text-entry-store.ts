@@ -1,5 +1,4 @@
 import { DEV } from "esm-env";
-import { untrack } from "svelte";
 
 import type { TextInputSource } from "../../foundation/form/index.js";
 import {
@@ -133,47 +132,38 @@ export class OTPFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> {
 		event: PlatformEvent<T, OTPFieldEntryReason>,
 	): boolean => {
 		const store = this.#store;
-		return untrack(() => {
-			const length = store.length;
-			const [characters, rejected] = normalizeOTPValueWithDetails(
-				raw,
-				length,
-				store.validationType,
-				store.normalizeValue,
-			);
-			if (rejected) {
-				store.reportInvalid(raw, reason, event);
+		const length = store.length;
+		const [characters, rejected] = normalizeOTPValueWithDetails(
+			raw,
+			length,
+			store.validationType,
+			store.normalizeValue,
+		);
+		if (rejected) {
+			store.reportInvalid(raw, reason, event);
+		}
+		const value = store.value;
+		if (characters === "") {
+			if (reason !== REASONS.inputChange) {
+				return false;
 			}
-			const value = store.value;
-			if (characters === "") {
-				if (reason !== REASONS.inputChange) {
-					return false;
-				}
-				if (raw === "") {
-					store.setValue(
-						removeOTPCharacter(value, index),
-						createChangeEventDetails(REASONS.inputClear, event),
-					);
-					return false;
-				}
-				return (value[index] ?? "") !== "";
+			if (raw === "") {
+				store.setValue(
+					removeOTPCharacter(value, index),
+					createChangeEventDetails(REASONS.inputClear, event),
+				);
+				return false;
 			}
-			const committed = store.setValue(
-				replaceOTPValue(
-					value,
-					index,
-					characters,
-					length,
-					store.validationType,
-					store.normalizeValue,
-				),
-				createChangeEventDetails(reason, event),
-			);
-			if (committed !== null) {
-				store.queueFocus(Math.min(index + characters.length, length - 1), committed);
-			}
-			return false;
-		});
+			return (value[index] ?? "") !== "";
+		}
+		const committed = store.setValue(
+			replaceOTPValue(value, index, characters, length, store.validationType, store.normalizeValue),
+			createChangeEventDetails(reason, event),
+		);
+		if (committed !== null) {
+			store.queueFocus(Math.min(index + characters.length, length - 1), committed);
+		}
+		return false;
 	};
 
 	/**
@@ -190,24 +180,22 @@ export class OTPFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> {
 		if (source.prevented || !store.interactive) {
 			return;
 		}
-		untrack(() => {
-			const [normalized, rejected] = normalizeOTPValueWithDetails(
-				raw,
-				store.length,
-				store.validationType,
-				store.normalizeValue,
-			);
-			if (rejected) {
-				store.reportInvalid(raw, REASONS.inputChange, event);
-			}
-			const committed = store.inputValue(
-				normalized,
-				createChangeEventDetails(REASONS.inputChange, event),
-			);
-			if (committed) {
-				store.queueFocus(committed.length - 1, committed);
-			}
-		});
+		const [normalized, rejected] = normalizeOTPValueWithDetails(
+			raw,
+			store.length,
+			store.validationType,
+			store.normalizeValue,
+		);
+		if (rejected) {
+			store.reportInvalid(raw, REASONS.inputChange, event);
+		}
+		const committed = store.inputValue(
+			normalized,
+			createChangeEventDetails(REASONS.inputChange, event),
+		);
+		if (committed) {
+			store.queueFocus(committed.length - 1, committed);
+		}
 	};
 
 	/**
@@ -226,34 +214,32 @@ export class OTPFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> {
 		if (source.prevented || source.composing) {
 			return false;
 		}
-		return untrack(() => {
-			if (store.disabled) {
-				return false;
-			}
-			const action = getOTPKeyAction(key, {
-				index,
-				length: store.length,
-				value: store.value,
-				rtl: store.rtl,
-				readOnly: store.readOnly,
-			});
-			if (!action) {
-				return false;
-			}
-			if (action.type === "focus") {
-				if (action.index !== null) {
-					store.focusSlot(action.index);
-				}
-				return true;
-			}
-			const committed = store.setValue(
-				action.value,
-				createChangeEventDetails(REASONS.keyboard, event),
-			);
-			if (committed !== null) {
-				store.queueFocus(action.focus, committed);
+		if (store.disabled) {
+			return false;
+		}
+		const action = getOTPKeyAction(key, {
+			index,
+			length: store.length,
+			value: store.value,
+			rtl: store.rtl,
+			readOnly: store.readOnly,
+		});
+		if (!action) {
+			return false;
+		}
+		if (action.type === "focus") {
+			if (action.index !== null) {
+				store.focusSlot(action.index);
 			}
 			return true;
-		});
+		}
+		const committed = store.setValue(
+			action.value,
+			createChangeEventDetails(REASONS.keyboard, event),
+		);
+		if (committed !== null) {
+			store.queueFocus(action.focus, committed);
+		}
+		return true;
 	};
 }

@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { CollectionItem } from "../../foundation/collection/index.js";
 import { bound, callUser, type PlatformTypes } from "../../foundation/kernel/index.js";
 import { type CollapsibleRootChangeEventDetails, CollapsibleStore } from "../collapsible/index.js";
@@ -121,10 +119,9 @@ export class AccordionItemStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	registerTrigger = (id: string | undefined): (() => void) => {
 		this.#registeredTriggerId =
-			id ??
-			(untrack(() => this.#registeredTriggerId) === null ? undefined : this.#registeredTriggerId);
+			id ?? (this.#registeredTriggerId === null ? undefined : this.#registeredTriggerId);
 		return () => {
-			if (untrack(() => this.#registeredTriggerId) === id) {
+			if (this.#registeredTriggerId === id) {
 				this.#registeredTriggerId = null;
 			}
 		};
@@ -136,11 +133,7 @@ export class AccordionItemStore<T extends PlatformTypes = PlatformTypes> {
 		if (details.isCanceled) {
 			return;
 		}
-		this.#root.setItemOpen(
-			untrack(() => this.value),
-			open,
-			details,
-		);
+		this.#root.setItemOpen(this.value, open, details);
 	};
 
 	// 5. Lifetime

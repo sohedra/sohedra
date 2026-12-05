@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { CollectionItem } from "../../foundation/collection/index.js";
 import { type PlatformTypes, watch } from "../../foundation/kernel/index.js";
 import type { TabsHighlightSource, TabsListStore } from "./tabs-list-store.svelte.js";
@@ -125,21 +123,21 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 	// 4. Intents
 	/** A click on the tab selects it, unless it is active or disabled. Returns whether it did. */
 	click = (details: TabsRootChangeEventDetails<T>): boolean =>
-		untrack(() => this.clickActivates) && this.root.select(this.#props().value, details);
+		this.clickActivates && this.root.select(this.#props().value, details);
 
 	/**
 	 * The tab took focus: with `activateOnFocus` it selects itself, unless a secondary-button press
 	 * focused it. Returns whether it did.
 	 */
 	focus = (details: TabsRootChangeEventDetails<T>): boolean =>
-		untrack(() => this.focusActivates) && this.root.select(this.#props().value, details);
+		this.focusActivates && this.root.select(this.#props().value, details);
 
 	/**
 	 * A pointer press began on the tab with `button`. Returns whether the press is tracked (the
 	 * platform then reports its end with `pressEnded`).
 	 */
 	pressStarted = (button: number): boolean => {
-		if (!untrack(() => this.clickActivates)) {
+		if (!this.clickActivates) {
 			return false;
 		}
 		this.#pressing = true;
@@ -187,7 +185,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 				() => this.#list.roving.highlightedIndex,
 				() => this.disabled,
 			],
-			([, index]) => untrack(() => this.syncHighlight(index, source())),
+			([, index]) => this.syncHighlight(index, source()),
 		);
 	}
 }

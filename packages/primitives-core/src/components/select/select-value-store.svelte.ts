@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import type { CollectionStore } from "../../foundation/collection/index.js";
 import { FieldControlLink, type FieldRootView } from "../../foundation/form/index.js";
 import {
@@ -121,7 +119,9 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 	/** The `items` prop. */
 	readonly items: SelectItems | undefined = $derived.by(() => this.#props().items);
 	/** The value: the binding's, or the select's own while it is unset. */
-	readonly current: unknown = $derived.by(() => this.#value.current);
+	get current(): unknown {
+		return this.#value.current;
+	}
 	/** The registered items' values by index; an equal list keeps the last one's identity. */
 	readonly values: readonly unknown[] = $derived.by(
 		keepShallowEqual(() =>
@@ -194,7 +194,7 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 			name: "Select",
 			state: "value",
 		});
-		this.#initialValue = untrack(() => this.#value.current);
+		this.#initialValue = this.#value.current;
 		const select = deps.select;
 		this.link = new FieldControlLink<T>(
 			() => ({
@@ -202,13 +202,8 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 				name: props().name,
 				filled: this.hasSelectedValue,
 				disabled: select.disabled,
-				getFormValue: () => untrack(() => this.formValue),
-				sameValue: (a, b) =>
-					!isSelectedValueDirty(
-						a,
-						b,
-						untrack(() => this.isItemEqualToValue),
-					),
+				getFormValue: () => this.formValue,
+				sameValue: (a, b) => !isSelectedValueDirty(a, b, this.isItemEqualToValue),
 			}),
 			{ field: deps.field },
 		);
@@ -234,21 +229,19 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** The item value at `index`, as registered. */
 	valueAt(index: number): unknown {
-		return untrack(() => this.values[index]);
+		return this.values[index];
 	}
 
 	/** The value an item press asks for: toggled in multiple mode, else the item's value. */
 	pressedValue(itemValue: unknown): unknown {
-		return untrack(() => {
-			if (!this.multiple) {
-				return itemValue;
-			}
-			const value = this.current;
-			const list = Array.isArray(value) ? value : [];
-			return this.isSelected(itemValue)
-				? removeItem(list, itemValue, this.isItemEqualToValue)
-				: [...list, itemValue];
-		});
+		if (!this.multiple) {
+			return itemValue;
+		}
+		const value = this.current;
+		const list = Array.isArray(value) ? value : [];
+		return this.isSelected(itemValue)
+			? removeItem(list, itemValue, this.isItemEqualToValue)
+			: [...list, itemValue];
 	}
 
 	// 4. Intents
@@ -272,7 +265,7 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 		this.#propose(next, details);
 
 	#propose(next: unknown, details: SelectRootChangeEventDetails<T>): boolean {
-		return untrack(() => this.#value.set(next, details, this.#props().onValueChange));
+		return this.#value.set(next, details, this.#props().onValueChange);
 	}
 
 	/**
@@ -285,26 +278,25 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 		text: string,
 		labelAt: (index: number) => string | null | undefined,
 		event: PlatformEvent<T, typeof REASONS.none>,
-	): boolean =>
-		untrack(() => {
-			if (this.multiple) {
-				return false;
+	): boolean => {
+		if (this.multiple) {
+			return false;
+		}
+		const lower = text.toLowerCase();
+		const values = this.values;
+		let match = values.findIndex(
+			(candidate) =>
+				stringifyAsValue(candidate, this.itemToStringValue).toLowerCase() === lower ||
+				stringifyAsLabel(candidate, this.itemToStringLabel).toLowerCase() === lower,
+		);
+		for (let index = 0; index < values.length && match === -1; index += 1) {
+			if (labelAt(index)?.toLowerCase() === lower) {
+				match = index;
 			}
-			const lower = text.toLowerCase();
-			const values = this.values;
-			let match = values.findIndex(
-				(candidate) =>
-					stringifyAsValue(candidate, this.itemToStringValue).toLowerCase() === lower ||
-					stringifyAsLabel(candidate, this.itemToStringLabel).toLowerCase() === lower,
-			);
-			for (let index = 0; index < values.length && match === -1; index += 1) {
-				if (labelAt(index)?.toLowerCase() === lower) {
-					match = index;
-				}
-			}
-			const value = match === -1 ? undefined : values[match];
-			return value != null && this.inputValue(value, createChangeEventDetails(REASONS.none, event));
-		});
+		}
+		const value = match === -1 ? undefined : values[match];
+		return value != null && this.inputValue(value, createChangeEventDetails(REASONS.none, event));
+	};
 
 	/**
 	 * The registered items changed to `count`, after the first render that had items (the value
@@ -319,7 +311,7 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 			if (this.#rendered !== 0) {
 				this.#cancelEmpty = this.#scheduler.microtask(() => {
 					this.#cancelEmpty = null;
-					if (untrack(() => this.#select.collection.size) === 0) {
+					if (this.#select.collection.size === 0) {
 						this.#rendered = 0;
 						this.itemsChanged(this.#initialValue, event);
 					}
@@ -341,24 +333,21 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 	 * item still holds it) or `null`; a multiple value drops the values no item holds.
 	 */
 	itemsChanged = (initialValue: unknown, event: PlatformEvent<T, typeof REASONS.none>): void => {
-		untrack(() => {
-			const values = this.values;
-			const value = this.current;
-			const comparer = this.isItemEqualToValue;
-			const details = () =>
-				createChangeEventDetails<typeof REASONS.none, {}, T>(REASONS.none, event);
-			if (!this.multiple && value !== null && findItemIndex(values, value, comparer) === -1) {
-				const hasInitial =
-					initialValue != null && findItemIndex(values, initialValue, comparer) !== -1;
-				this.#propose(hasInitial ? initialValue : null, details());
+		const values = this.values;
+		const value = this.current;
+		const comparer = this.isItemEqualToValue;
+		const details = () => createChangeEventDetails<typeof REASONS.none, {}, T>(REASONS.none, event);
+		if (!this.multiple && value !== null && findItemIndex(values, value, comparer) === -1) {
+			const hasInitial =
+				initialValue != null && findItemIndex(values, initialValue, comparer) !== -1;
+			this.#propose(hasInitial ? initialValue : null, details());
+		}
+		if (this.multiple && Array.isArray(value)) {
+			const next = value.filter((item) => findItemIndex(values, item, comparer) !== -1);
+			if (next.length !== value.length) {
+				this.#propose(next, details());
 			}
-			if (this.multiple && Array.isArray(value)) {
-				const next = value.filter((item) => findItemIndex(values, item, comparer) !== -1);
-				if (next.length !== value.length) {
-					this.#propose(next, details());
-				}
-			}
-		});
+		}
 	};
 
 	/**

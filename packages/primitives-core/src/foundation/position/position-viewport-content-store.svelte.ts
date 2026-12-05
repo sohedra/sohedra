@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { CommittedValue, type PlatformTypes } from "../kernel/index.js";
 import type { PopupView } from "../popup/index.js";
 import type { AnchoredViewportState } from "./position-types.js";
@@ -105,9 +103,7 @@ export class ViewportContentStore<T extends PlatformTypes = PlatformTypes> {
 	 * A closed popup shows no trigger's content, so reopening is never a trigger change.
 	 */
 	settle = (): void => {
-		untrack(() => {
-			this.#shown = this.#popup.open ? this.#popup.activeTriggerElement : null;
-		});
+		this.#shown = this.#popup.open ? this.#popup.activeTriggerElement : null;
 	};
 
 	/** The platform shows the content shown before the trigger change moved by `offset`. */

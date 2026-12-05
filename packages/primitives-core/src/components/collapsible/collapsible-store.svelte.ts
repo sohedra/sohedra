@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import {
 	type Bound,
 	Controllable,
@@ -112,7 +110,7 @@ export class CollapsibleStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** A trigger press: proposes the opposite of the current state. */
 	toggle = (details: CollapsibleRootChangeEventDetails<T>): boolean =>
-		this.setOpen(!untrack(() => this.open), details);
+		this.setOpen(!this.open, details);
 
 	/**
 	 * A panel mounted with `id` (`undefined`: the generated one). Returns its release, which marks
@@ -120,9 +118,9 @@ export class CollapsibleStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	registerPanel = (id: string | undefined): (() => void) => {
 		this.#registeredPanelId =
-			id ?? (untrack(() => this.#registeredPanelId) === null ? undefined : this.#registeredPanelId);
+			id ?? (this.#registeredPanelId === null ? undefined : this.#registeredPanelId);
 		return () => {
-			if (untrack(() => this.#registeredPanelId) === id) {
+			if (this.#registeredPanelId === id) {
 				this.#registeredPanelId = null;
 			}
 		};

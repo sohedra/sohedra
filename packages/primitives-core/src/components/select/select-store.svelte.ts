@@ -152,7 +152,9 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	/** The submitted name: the Field's, else the select's own. */
 	readonly formName: string | undefined = $derived.by(() => this.field.name ?? this.#props().name);
 	/** The select's id. */
-	readonly id: string = $derived.by(() => this.rootId.value);
+	get id(): string {
+		return this.rootId.value;
+	}
 	/**
 	 * Whether the selected item is lined up over the trigger: asked by the Positioner, not opened
 	 * by touch, and not fallen back to normal positioning in this opening.
@@ -303,7 +305,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 				return select().selection.selectedIndex;
 			},
 			get open() {
-				return untrack(() => select().popup.open);
+				return select().popup.open;
 			},
 		};
 	}
@@ -409,9 +411,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	 * opened it (see {@link selectPressOpen}). Read when the press starts.
 	 */
 	pressOpen(press: SelectTriggerPress): boolean {
-		return untrack(() =>
-			selectPressOpen(this.popup.open, press.isAnchor, this.popup.openEventType, press.press),
-		);
+		return selectPressOpen(this.popup.open, press.isAnchor, this.popup.openEventType, press.press);
 	}
 
 	// 4. Intents
@@ -445,9 +445,9 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** A scroll arrow mounted. Returns its unregistration. */
 	registerScrollArrow = (): (() => void) => {
-		untrack(() => (this.#scrollArrows += 1));
+		this.#scrollArrows += 1;
 		return () => {
-			this.#scrollArrows = Math.max(0, untrack(() => this.#scrollArrows) - 1);
+			this.#scrollArrows = Math.max(0, this.#scrollArrows - 1);
 		};
 	};
 
@@ -458,7 +458,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** List navigation moved the highlight; a closing popup keeps its highlight while it animates. */
 	navigate = (index: number | null): void => {
-		if (index === null && !untrack(() => this.popup.open)) {
+		if (index === null && !this.popup.open) {
 			return;
 		}
 		this.#activeIndex = index;
@@ -469,14 +469,14 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	 * open and selecting it while closed. Returns whether to stop the key.
 	 */
 	typeaheadKeyDown = (input: KeyInput, event: PlatformEvent<T, typeof REASONS.none>): boolean => {
-		if (!untrack(() => this.typeaheadEnabled)) {
+		if (!this.typeaheadEnabled) {
 			return false;
 		}
 		const result = this.#typeahead.keyDown(input, this.#typeaheadList);
 		if (result.match === null) {
 			return result.stop;
 		}
-		if (untrack(() => this.popup.open)) {
+		if (this.popup.open) {
 			this.#activeIndex = result.match;
 		} else {
 			const value = this.selection.valueAt(result.match);
@@ -487,7 +487,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** Focus left the trigger or the popup; `staysInside`: it moved to the other one. */
 	typeaheadFocusOut = (staysInside: boolean): void => {
-		if (untrack(() => this.typeaheadEnabled)) {
+		if (this.typeaheadEnabled) {
 			this.#typeahead.focusOut(staysInside);
 		}
 	};
@@ -507,16 +507,14 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	 * item is highlighted (when hovering highlights), as the pointer may already rest on it.
 	 */
 	alignedOpened = (): void => {
-		untrack(() => {
-			if (
-				this.highlightItemOnHover &&
-				this.selection.selectedIndex === null &&
-				this.#activeIndex === null &&
-				this.collection.elementAt(0) != null
-			) {
-				this.#activeIndex = 0;
-			}
-		});
+		if (
+			this.highlightItemOnHover &&
+			this.selection.selectedIndex === null &&
+			this.#activeIndex === null &&
+			this.collection.elementAt(0) != null
+		) {
+			this.#activeIndex = 0;
+		}
 	};
 
 	/**
@@ -524,7 +522,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	 * task later, so the focus doesn't render them).
 	 */
 	triggerFocused = (event: PlatformEvent<T, typeof REASONS.none>): void => {
-		if (untrack(() => this.popup.open && this.alignItemWithTriggerActive)) {
+		if (this.popup.open && this.alignItemWithTriggerActive) {
 			this.popup.setOpen(false, createChangeEventDetails(REASONS.none, event));
 		}
 		this.#focusTimeout.start(0, this.forceMountItems);
@@ -535,7 +533,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	 * while disabled or read-only (a forced-open popup still receives presses).
 	 */
 	pressItem = (itemValue: unknown, event: PlatformEvent<T, typeof REASONS.itemPress>): boolean => {
-		if (untrack(() => this.disabled || this.readOnly)) {
+		if (this.disabled || this.readOnly) {
 			return false;
 		}
 		const next = this.selection.pressedValue(itemValue);
@@ -543,7 +541,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			next,
 			createChangeEventDetails(REASONS.itemPress, event),
 		);
-		if (!untrack(() => this.selection.multiple)) {
+		if (!this.selection.multiple) {
 			this.popup.setOpen(false, createChangeEventDetails(REASONS.itemPress, event));
 		}
 		return changed;
@@ -560,10 +558,10 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 		event: PlatformEvent<T, typeof REASONS.none>,
 	): boolean => {
 		const selection = this.selection;
-		if (text === untrack(() => selection.serializedValue)) {
+		if (text === selection.serializedValue) {
 			return true;
 		}
-		if (untrack(() => this.disabled || this.readOnly)) {
+		if (this.disabled || this.readOnly) {
 			return false;
 		}
 		return selection.autofill(text, labelAt, event);
@@ -574,10 +572,10 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	 * validates in `onBlur` mode.
 	 */
 	triggerBlurred = (): void => {
-		untrack(() => this.selection.link.blur(this.selection.current));
+		this.selection.link.blur(this.selection.current);
 	};
 
-	/** Closes the popup from outside its parts: `close()` on the Root. */
+	/** Closes the popup from outside its parts: `close()` on the Root, which may run in an effect. */
 	close = (event: PlatformEvent<T, typeof REASONS.imperativeAction>): void => {
 		if (untrack(() => this.popup.open)) {
 			this.popup.setOpen(false, createChangeEventDetails(REASONS.imperativeAction, event));

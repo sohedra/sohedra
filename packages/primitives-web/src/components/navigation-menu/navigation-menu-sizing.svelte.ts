@@ -105,10 +105,10 @@ export function useNavigationMenuSizing(
 	const resizeFrame = frameRequest();
 	const sizeFrame = frameRequest();
 
-	const isActive = () => untrack(() => trigger.isActiveItem);
+	const isActive = () => trigger.isActiveItem;
 
 	function cancelAutoSizeReset(force = false) {
-		if (!force && reset.owner !== untrack(() => trigger.itemValue)) {
+		if (!force && reset.owner !== trigger.itemValue) {
 			return;
 		}
 		reset.controller?.abort();
@@ -120,7 +120,7 @@ export function useNavigationMenuSizing(
 		cancelAutoSizeReset(true);
 		const controller = new AbortController();
 		reset.controller = controller;
-		reset.owner = untrack(() => trigger.itemValue);
+		reset.owner = trigger.itemValue;
 		waitForAnimations(popup, { signal: controller.signal }, () => {
 			reset.controller = null;
 			reset.owner = null;
@@ -318,7 +318,7 @@ export function useNavigationMenuSizing(
 		}
 		const observer = new MutationObserver(() => {
 			if (
-				untrack(() => store.popup.transitionStatus) === "starting" ||
+				store.popup.transitionStatus === "starting" ||
 				popup.hasAttribute(TransitionStatusDataAttributes.startingStyle)
 			) {
 				syncCurrentSize(popup, positioner);

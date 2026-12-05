@@ -14,7 +14,7 @@
 	import { bound, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { NumberFieldStore } from "@sohedra/primitives-core/number-field";
 	import { BROWSER } from "esm-env";
-	import { flushSync, untrack } from "svelte";
+	import { flushSync } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 	import type { FocusEventHandler, FormEventHandler, HTMLInputAttributes } from "svelte/elements";
 
@@ -117,7 +117,7 @@
 	// required), announces the user's steps, takes a value set from outside (autofill, a script),
 	// and passes its focus to the visible input.
 	const onfocus: FocusEventHandler<HTMLInputElement> = () => {
-		focusInputAtEnd(untrack(() => numberField.input) as HTMLElement | null);
+		focusInputAtEnd(numberField.input as HTMLElement | null);
 	};
 
 	// A value set from outside comes as `input` or `change`; a step the input announces is none.
@@ -132,7 +132,7 @@
 		// Flushed so the input's value can be compared with the store's now: an ignored or canceled
 		// value is set back.
 		flushSync();
-		const text = serialize(untrack(() => numberField.value));
+		const text = serialize(numberField.value);
 		if (input.value !== text) {
 			input.value = text;
 		}

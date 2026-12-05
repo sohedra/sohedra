@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { type ModifierKey, RovingFocus } from "../../foundation/composite/index.js";
 import {
 	FieldControlLink,
@@ -138,7 +136,7 @@ export class RadioGroupStore<T extends PlatformTypes = PlatformTypes, Value = un
 		// An empty value follows a native `bind:group`: once the parent has given a value, setting it
 		// to `undefined` clears the selection (read as `null`). The store's own writes don't count:
 		// a parent re-spreading its props drops an unbound prop's local value.
-		let parentGaveValue = untrack(() => value.value) !== undefined;
+		let parentGaveValue = value.value !== undefined;
 		let written: { value: Value | null | undefined } | null = null;
 		this.#value = new Controllable<Value | null | undefined>({
 			source: {
@@ -276,7 +274,7 @@ export class RadioGroupStore<T extends PlatformTypes = PlatformTypes, Value = un
 		if (index === -1 || this.#releaseFocus !== null) {
 			return;
 		}
-		if (untrack(() => this.roving.highlightedIndex) !== index) {
+		if (this.roving.highlightedIndex !== index) {
 			this.roving.highlight(index);
 		}
 	};
@@ -288,7 +286,7 @@ export class RadioGroupStore<T extends PlatformTypes = PlatformTypes, Value = un
 		this.#selectOnFocus = false;
 		this.#field.setTouched(true);
 		if (this.#field.validationMode === "onBlur") {
-			void this.#field.commit(untrack(() => this.checkedValue));
+			void this.#field.commit(this.checkedValue);
 		}
 	};
 
@@ -314,7 +312,7 @@ export class RadioGroupStore<T extends PlatformTypes = PlatformTypes, Value = un
 			if (this.#firstEnabledInput === input) {
 				this.#firstEnabledInput = null;
 			}
-			if (untrack(() => this.#forwardedInput) === input) {
+			if (this.#forwardedInput === input) {
 				this.#forwardedInput = null;
 			}
 		};
@@ -326,17 +324,13 @@ export class RadioGroupStore<T extends PlatformTypes = PlatformTypes, Value = un
 	 */
 	offerInput = (input: T["element"]): void => {
 		const view = this.#inputs.get(input);
-		if (!view || untrack(() => view.disabled)) {
+		if (!view || view.disabled) {
 			return;
 		}
 		this.#firstEnabledInput ??= input;
-		const current = untrack(() => this.#forwardedInput);
+		const current = this.#forwardedInput;
 		const currentView = current === null ? undefined : this.#inputs.get(current);
-		if (
-			untrack(() => view.checked) ||
-			currentView === undefined ||
-			untrack(() => currentView.disabled)
-		) {
+		if (view.checked || currentView === undefined || currentView.disabled) {
 			this.#forwardedInput = input;
 		}
 	};

@@ -103,12 +103,12 @@ export class FieldControlLink<
 
 	/** A user change was committed: the field must not treat it as programmatic. */
 	beginUserChange = (): void => {
-		this.#seen = untrack(() => this.#value);
+		this.#seen = this.#value;
 	};
 
 	/** Takes the current value as seen, without reporting a change (hydration, a new default). */
 	markSeen = (): void => {
-		this.#seen = untrack(() => this.#value);
+		this.#seen = this.#value;
 	};
 
 	/** Reports the user change after the flush; `validate` is `false` for a prevented event. */
@@ -118,7 +118,7 @@ export class FieldControlLink<
 
 	/** The control took focus: its field is focused, unless the control is disabled. */
 	focus = (): void => {
-		if (!untrack(() => this.disabled)) {
+		if (!this.disabled) {
 			this.#field.focus(this);
 		}
 	};
@@ -148,7 +148,7 @@ export class FieldControlLink<
 	 * a freshly loaded form.
 	 */
 	reset = (): void => {
-		this.#seen = untrack(() => this.#value);
+		this.#seen = this.#value;
 		this.#field.reset(this.#seen);
 	};
 

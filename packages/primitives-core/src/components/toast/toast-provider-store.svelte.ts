@@ -207,6 +207,7 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** Adds a toast, or updates the one with its `id` in place (restarting its timer). */
 	addToast = <Data extends object>(toast: ToastManagerAddOptions<Data, T>): string =>
+		// The toast manager's calls may run in a user's effect.
 		untrack(() => {
 			const id = toast.id || generateToastId();
 			if (toast.id) {
@@ -242,6 +243,7 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** Updates a toast that isn't closing; a function update runs only then. */
 	updateToast = <Data extends object>(id: string, updates: ToastUpdate<Data, T>): void =>
+		// The toast manager's calls may run in a user's effect.
 		untrack(() => {
 			const previous = this.toast(id);
 			if (!previous || previous.transitionStatus === "ending") {
@@ -263,44 +265,43 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 		id: string,
 		updates: InternalUpdate<T>,
 		options: ToastInternalUpdateOptions = {},
-	): void =>
-		untrack(() => {
-			const previous = this.toast(id);
-			if (!previous || previous.transitionStatus === "ending") {
-				return;
-			}
-			const next: StoredToast<object, T> = {
-				...previous,
-				...updates,
-				...(options.markUpdated && { updateKey: previous.updateKey + 1 }),
-			};
-			this.#setToasts(this.toasts.map((toast) => (toast.id === id ? next : toast)));
+	): void => {
+		const previous = this.toast(id);
+		if (!previous || previous.transitionStatus === "ending") {
+			return;
+		}
+		const next: StoredToast<object, T> = {
+			...previous,
+			...updates,
+			...(options.markUpdated && { updateKey: previous.updateKey + 1 }),
+		};
+		this.#setToasts(this.toasts.map((toast) => (toast.id === id ? next : toast)));
 
-			const nextTimeout = next.timeout ?? this.timeout;
-			const previousTimeout = previous.timeout ?? this.timeout;
-			const shouldHaveTimer =
-				next.transitionStatus !== "ending" && next.type !== "loading" && nextTimeout > 0;
-			const hasTimer = this.#timers.has(id);
+		const nextTimeout = next.timeout ?? this.timeout;
+		const previousTimeout = previous.timeout ?? this.timeout;
+		const shouldHaveTimer =
+			next.transitionStatus !== "ending" && next.type !== "loading" && nextTimeout > 0;
+		const hasTimer = this.#timers.has(id);
 
-			if (!shouldHaveTimer && hasTimer) {
-				this.#timers.clear(id);
-				return;
+		if (!shouldHaveTimer && hasTimer) {
+			this.#timers.clear(id);
+			return;
+		}
+		if (
+			shouldHaveTimer &&
+			(!hasTimer ||
+				previousTimeout !== nextTimeout ||
+				Object.prototype.hasOwnProperty.call(updates, "timeout") ||
+				previous.type === "loading" ||
+				options.restartTimer)
+		) {
+			this.#timers.clear(id);
+			this.#timers.schedule(id, nextTimeout, () => this.closeToast(id));
+			if (this.expandedOrOutOfFocus) {
+				this.pauseTimers();
 			}
-			if (
-				shouldHaveTimer &&
-				(!hasTimer ||
-					previousTimeout !== nextTimeout ||
-					Object.prototype.hasOwnProperty.call(updates, "timeout") ||
-					previous.type === "loading" ||
-					options.restartTimer)
-			) {
-				this.#timers.clear(id);
-				this.#timers.schedule(id, nextTimeout, () => this.closeToast(id));
-				if (this.expandedOrOutOfFocus) {
-					this.pauseTimers();
-				}
-			}
-		});
+		}
+	};
 
 	/**
 	 * Starts closing a toast (all of them without `id`): it animates out before it is removed.
@@ -308,6 +309,7 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	 * as the close began, it moves to the next toast that stays, else back where it was before.
 	 */
 	closeToast = (id?: string): void =>
+		// The toast manager's calls may run in a user's effect.
 		untrack(() => {
 			const source = this.#readFocus(this.#viewport);
 			const closeAll = id === undefined;
@@ -359,20 +361,19 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 		});
 
 	/** Removes a toast that finished animating out, calling its `onRemove` unless skipped. */
-	removeToast = (id: string, options: ToastRemoveOptions = {}): void =>
-		untrack(() => {
-			const index = this.toastIndex(id);
-			if (index === -1) {
-				return;
-			}
-			const toast = this.toasts[index];
-			if (!options.skipOnRemove) {
-				toast?.onRemove?.();
-			}
-			const next = [...this.toasts];
-			next.splice(index, 1);
-			this.#setToasts(next);
-		});
+	removeToast = (id: string, options: ToastRemoveOptions = {}): void => {
+		const index = this.toastIndex(id);
+		if (index === -1) {
+			return;
+		}
+		const toast = this.toasts[index];
+		if (!options.skipOnRemove) {
+			toast?.onRemove?.();
+		}
+		const next = [...this.toasts];
+		next.splice(index, 1);
+		this.#setToasts(next);
+	};
 
 	/**
 	 * A loading toast that becomes a success or error toast when `promise` settles. Returns the
@@ -391,7 +392,7 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** Moves focus back to where it was before the viewport took it. */
 	restoreFocusToPrevElement = (): void => {
-		const element = untrack(() => this.#prevFocusElement);
+		const element = this.#prevFocusElement;
 		if (element) {
 			this.#platform.focus.focus(element, { preventScroll: true });
 		}

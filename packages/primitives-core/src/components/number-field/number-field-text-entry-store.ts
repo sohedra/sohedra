@@ -1,5 +1,4 @@
 import { DEV } from "esm-env";
-import { untrack } from "svelte";
 
 import type {
 	FieldControlLink,
@@ -110,18 +109,18 @@ export class NumberFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> 
 	/** The locale, format and range typed characters are checked against. */
 	get typingContext(): TypingContext {
 		const store = this.#store;
-		return untrack(() => ({
+		return {
 			locale: store.platform.locale,
 			locales: store.locale,
 			format: store.format,
 			minWithDefault: store.minWithDefault,
 			allowOutOfRange: store.allowOutOfRange,
-		}));
+		};
 	}
 
 	#parse(text: string): number | null {
 		const store = this.#store;
-		return untrack(() => parseNumber(store.platform.locale, text, store.locale, store.format));
+		return parseNumber(store.platform.locale, text, store.locale, store.format);
 	}
 
 	// 4. Intents
@@ -137,7 +136,7 @@ export class NumberFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> 
 		source: TextInputSource = NOT_PREVENTED,
 	): void => {
 		const store = this.#store;
-		if (source.prevented || text === untrack(() => store.inputValue)) {
+		if (source.prevented || text === store.inputValue) {
 			return;
 		}
 		if (text.trim() === "") {
@@ -146,7 +145,7 @@ export class NumberFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> 
 			return;
 		}
 		if (!isValidCharacterString(text, allowedNonNumericKeys(this.typingContext))) {
-			store.holdText(untrack(() => store.inputValue));
+			store.holdText(store.inputValue);
 			return;
 		}
 		const parsed = this.#parse(text);
@@ -169,7 +168,7 @@ export class NumberFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> 
 		if (!store.interactive) {
 			return null;
 		}
-		const text = untrack(() => store.inputValue);
+		const text = store.inputValue;
 		const start = target.selectionStart ?? text.length;
 		const end = target.selectionEnd ?? start;
 		const next = text.slice(0, start) + pasted + text.slice(end);
@@ -227,8 +226,8 @@ export class NumberFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> 
 		// Navigation keys leave the typed text alone: only a step or a jump syncs the display.
 		const hadManualInput = store.hasManualInput;
 		const action = resolveKey(key, target, this.typingContext, {
-			min: untrack(() => store.min),
-			max: untrack(() => store.max),
+			min: store.min,
+			max: store.max,
 		});
 		if (action.type === "native") {
 			return false;
@@ -238,14 +237,14 @@ export class NumberFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> 
 		}
 		// Steps start from the typed text while it isn't synced; parsing a synced (rounded) display
 		// would lose precision, so then they start from the value.
-		const currentValue = hadManualInput ? this.#parse(untrack(() => store.inputValue)) : null;
+		const currentValue = hadManualInput ? this.#parse(store.inputValue) : null;
 		store.releaseText();
 
 		let changed: boolean;
 		if (action.type === "step") {
 			if (!hadManualInput) {
 				// A canceled step must not commit a value left from an earlier change.
-				store.resetLastChanged(untrack(() => store.value));
+				store.resetLastChanged(store.value);
 			}
 			changed = store.increment(store.stepAmount(key), {
 				direction: action.direction,
@@ -278,7 +277,7 @@ export class NumberFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> 
 		if (source.zoom || !source.focused) {
 			return false;
 		}
-		if (!store.interactive || !untrack(() => store.allowWheelScrub)) {
+		if (!store.interactive || !store.allowWheelScrub) {
 			return false;
 		}
 		const direction = wheelDirection(deltaX, deltaY, modifiers.shiftKey ?? false);
@@ -309,7 +308,7 @@ export class NumberFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> 
 	 */
 	blur = (event: Event<T, typeof REASONS.inputBlur>): void => {
 		const store = this.#store;
-		if (untrack(() => store.readOnly)) {
+		if (store.readOnly) {
 			return;
 		}
 		this.#commitBlur(event);
@@ -321,8 +320,8 @@ export class NumberFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> 
 	#commitBlur(event: Event<T, typeof REASONS.inputBlur>): void {
 		const store = this.#store;
 		const field = store.field;
-		const value = untrack(() => store.value);
-		const text = untrack(() => store.inputValue);
+		const value = store.value;
+		const text = store.inputValue;
 		const hadManualInput = store.hasManualInput;
 		const hadPendingProgrammaticChange = store.hasPendingCommit;
 		// The display follows the value again; text that doesn't commit stays until the value moves.
@@ -348,7 +347,7 @@ export class NumberFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> 
 		if (parsed === null) {
 			return;
 		}
-		const format = untrack(() => store.format);
+		const format = store.format;
 		const hasRoundingOptions = hasNumberFormatRoundingOptions(format);
 		let committed: number | null;
 		if (!hadManualInput && !hasRoundingOptions) {
@@ -380,10 +379,8 @@ export class NumberFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> 
 		}
 		// The display is now the formatted committed value (it may differ from the stored one when
 		// a parent declined the change).
-		const canonical = untrack(() =>
-			formatNumber(store.platform.locale, committedValue, store.locale, format),
-		);
-		if (untrack(() => store.inputValue) !== canonical) {
+		const canonical = formatNumber(store.platform.locale, committedValue, store.locale, format);
+		if (store.inputValue !== canonical) {
 			store.releaseText(canonical);
 		}
 	}
@@ -395,18 +392,12 @@ export class NumberFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> 
 	#settleBlurChange(previous: number | null) {
 		const store = this.#store;
 		const field = store.field;
-		if (
-			Object.is(
-				untrack(() => store.value),
-				previous,
-			) ||
-			field.shouldValidateOnChange()
-		) {
+		if (Object.is(store.value, previous) || field.shouldValidateOnChange()) {
 			return;
 		}
 		store.link.beginUserChange();
 		store.link.endUserChange(false);
-		field.form.clearErrors(untrack(() => store.name));
+		field.form.clearErrors(store.name);
 	}
 
 	/**
@@ -431,7 +422,7 @@ export class NumberFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> 
 			return;
 		}
 		const field = store.field;
-		field.form.clearErrors(untrack(() => store.name));
+		field.form.clearErrors(store.name);
 		if (field.shouldValidateOnChange()) {
 			void field.commit(parsed);
 		}

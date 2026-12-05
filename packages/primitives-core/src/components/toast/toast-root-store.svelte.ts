@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { type SwipeDirection, SwipeInteraction } from "../../foundation/gesture/index.js";
 import {
 	ClaimedValue,
@@ -71,7 +69,9 @@ export class ToastRootStore<T extends PlatformTypes = PlatformTypes> {
 	/** The sum of the heights of the toasts in front of it. */
 	readonly offsetY: number = $derived.by(() => this.#provider.toastOffsetY(this.toast.id));
 	/** Whether the toasts are expanded. */
-	readonly expanded: boolean = $derived.by(() => this.#provider.expanded);
+	get expanded(): boolean {
+		return this.#provider.expanded;
+	}
 	/** The index the stacking variable shows. */
 	readonly stackIndex: number = $derived.by(() => this.#provider.toastStackIndex(this.toast.id));
 	/** The directions the toast swipes away in: none for an anchored toast. */
@@ -124,35 +124,30 @@ export class ToastRootStore<T extends PlatformTypes = PlatformTypes> {
 	 * The toast the root shows changed (or it mounted): a toast just added, or a different toast in
 	 * a reused root, starts a new lifecycle. The ending update of the same toast doesn't.
 	 */
-	lifecycle = (): ToastLifecycleStep =>
-		untrack(() => {
-			const { id, transitionStatus } = this.toast;
-			const previous = this.#lastToastId;
-			if (transitionStatus !== "starting" && previous === id) {
-				return { measure: false, reset: false };
-			}
-			this.#lastToastId = id;
-			if (previous !== undefined) {
-				this.swipe.reset();
-			}
-			return { measure: true, reset: previous !== undefined };
-		});
+	lifecycle = (): ToastLifecycleStep => {
+		const { id, transitionStatus } = this.toast;
+		const previous = this.#lastToastId;
+		if (transitionStatus !== "starting" && previous === id) {
+			return { measure: false, reset: false };
+		}
+		this.#lastToastId = id;
+		if (previous !== undefined) {
+			this.swipe.reset();
+		}
+		return { measure: true, reset: previous !== undefined };
+	};
 
 	/** The toast's natural height was measured: it is placed in the stack and stops starting. */
 	measured = (height: number, ref: ToastRef<T>): void => {
-		this.#provider.updateToastInternal(
-			untrack(() => this.toast.id),
-			{ ref, height, transitionStatus: undefined },
-		);
+		this.#provider.updateToastInternal(this.toast.id, { ref, height, transitionStatus: undefined });
 	};
 
 	/** The toast's exit animations finished: it leaves the list. */
-	animationsFinished = (): void =>
-		untrack(() => {
-			if (this.toast.transitionStatus === "ending") {
-				this.#provider.removeToast(this.toast.id);
-			}
-		});
+	animationsFinished = (): void => {
+		if (this.toast.transitionStatus === "ending") {
+			this.#provider.removeToast(this.toast.id);
+		}
+	};
 
 	/** Escape closes the toast while focus is inside it. */
 	escape = (focusInside: boolean): void => {
@@ -162,7 +157,7 @@ export class ToastRootStore<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/** Closes the toast: a close button, Escape, a swipe released past its threshold. */
-	close = (): void => this.#provider.closeToast(untrack(() => this.toast.id));
+	close = (): void => this.#provider.closeToast(this.toast.id);
 
 	/** A primary press on the toast, before it is known to start a swipe: a touch pauses the timers. */
 	pressed = (pointerType: PointerType): void => {

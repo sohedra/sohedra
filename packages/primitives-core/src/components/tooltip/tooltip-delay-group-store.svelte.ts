@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { inertPlatform, type Scheduler, Timeout, watch } from "../../foundation/kernel/index.js";
 import { groupCloseDelay, groupOpenDelay } from "./tooltip-rules.js";
 
@@ -158,7 +156,7 @@ export class TooltipDelayGroupStore {
 		// The member's open state as the watch last saw it. The unmount teardown reads this, never
 		// `member.open`: a teardown read of state derived from an unbound `$bindable` `open`, in the
 		// flush that wrote it, leaves that state stale (sveltejs/svelte#19099).
-		let lastOpen = untrack(() => member.open);
+		let lastOpen = member.open;
 		let afterClose: ((open: boolean) => void) | undefined;
 		// The group follows the member's open state.
 		watch(

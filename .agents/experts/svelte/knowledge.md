@@ -31,9 +31,9 @@ parser).
   `interface Props` (here, a named `<X><Part>Props` type) declared above.
 - `$bindable()` marks a prop the parent can `bind:`. Without `bind:`, the parent's value only flows
   down, and a local write diverges until the parent passes a new value.
-- Runes classes: `$state` and `$derived` fields are Svelte's own way to share reactive state. A
-  field initialiser runs before the constructor body, so a derived that reads a constructor argument
-  is `$derived.by(() => this.#props()…)`.
+- Runes classes: `$state` and `$derived` fields are Svelte's own way to share reactive state.
+  Deriveds are lazy: `$derived(this.#x…)` runs only when read, after the constructor. TypeScript
+  (TS2729), not Svelte, rejects it when `#x` is assigned in the constructor, below the field.
 - Declaration tags (5.56): `{const label = $derived(labelOf(id))}` inside a block, replacing
   `{@const}`.
 
@@ -54,6 +54,12 @@ A read becomes a dependency exactly when a reaction is running and no `untrack` 
 
 `untrack(fn)` only turns tracking off around `fn`, and `$effect.tracking()` is the same condition,
 so it tells you exactly whether an `untrack` at that spot does anything.
+
+Our `watch` (`primitives-core/src/foundation/kernel/kernel-watch.svelte.ts`) reads its sources
+tracked and runs its callback inside `untrack`, so nothing a callback calls needs one. The cleanup a
+callback returns runs before the next callback and on destroy, not on every re-run of the sources.
+`getAbortSignal()` in a callback is the watch's own effect's signal, which aborts whenever a source
+re-runs it, even when the callback is skipped: return a cleanup instead.
 
 ### Bindings
 

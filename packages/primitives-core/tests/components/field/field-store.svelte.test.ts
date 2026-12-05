@@ -161,6 +161,28 @@ describe("FieldStore", () => {
 			expect(control.value).toEqual(["a", "b"]);
 		});
 
+		it("depends on nothing it reads when a user's effect calls it", () => {
+			const validate = vi.fn(() => null);
+			const { field } = setup({ props: { validate } });
+			const control = controlStandIn({ value: "a" });
+			field.attachControl({}, control);
+			let runs = 0;
+			root(() => {
+				// A user's effect that validates the field once.
+				$effect(() => {
+					runs += 1;
+					field.validate();
+				});
+			});
+			flushSync();
+
+			control.value = "b";
+			field.setTouched(true);
+			flushSync();
+
+			expect(runs).toBe(1);
+		});
+
 		it("hands the validator a class instance value itself", () => {
 			const country = new Country("US");
 			let received: unknown;

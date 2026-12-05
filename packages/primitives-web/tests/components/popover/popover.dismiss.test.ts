@@ -227,6 +227,23 @@ describe("Popover dismissal across stacked popovers", () => {
 			},
 		);
 
+		it("closes the popover when an effect of the page focuses the frame, and that effect runs once", async () => {
+			const onOpenChange = vi.fn();
+			const onFrameFocused = vi.fn();
+			const view = await render(PopoverFrame, { onOpenChange, onFrameFocused });
+			await userEvent.click(page.getByRole("button", { name: "Toggle" }));
+			await expect.element(page.getByRole("button", { name: "Inside" })).toHaveFocus();
+
+			await view.rerender({ onOpenChange, onFrameFocused, focusFrame: true });
+
+			await expect.poll(() => page.getByTestId("popup").query()).toBe(null);
+			expect(onOpenChange.mock.calls).toEqual([
+				[true, "trigger-press"],
+				[false, "focus-out"],
+			]);
+			expect(onFrameFocused).toHaveBeenCalledTimes(1);
+		});
+
 		it("leaves the popover open when the frame is inside its popup", async () => {
 			const onOpenChange = await pressInFrame({ frame: "inside" });
 

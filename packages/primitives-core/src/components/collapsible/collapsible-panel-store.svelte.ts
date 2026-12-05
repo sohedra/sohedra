@@ -161,7 +161,7 @@ export class CollapsiblePanelStore<T extends PlatformTypes = PlatformTypes> {
 		this.#measuresAtOnce = deps.measuresAtOnce ?? true;
 		this.#keepMountedWarning = deps.keepMountedWarning ?? KEEP_MOUNTED_WARNING;
 		this.#sizeWait = new Timeout(deps.scheduler);
-		const open = untrack(() => deps.root.open);
+		const open = deps.root.open;
 		this.#preventMountAnimation = open;
 		this.#committed = new CommittedValue<PanelSizePhase>({
 			initial: { open, size: AUTO_DIMENSIONS, waiting: false, shows: null, finishes: false },
@@ -190,63 +190,60 @@ export class CollapsiblePanelStore<T extends PlatformTypes = PlatformTypes> {
 	 * published), else only kept. An empty size at `'ending'` finishes the close at once; a size an
 	 * open or close waits for ends the wait.
 	 */
-	sizeMeasured = (size: Partial<PanelDimensions>): void =>
-		untrack(() => {
-			const kept = mergeSize(this.#kept, size);
-			this.#kept = kept;
-			const status = this.transitionStatus;
-			if (status === "ending" && !hasSize(size)) {
-				this.#root.presence.complete();
-				return;
-			}
-			const root = this.#root;
-			if (this.#phase.waiting) {
-				// A close goes on showing the panel as it stands for a frame (see `connect()`).
-				this.#commit(
-					root.open ? { size: kept, waiting: false, shows: null } : { size: kept, waiting: false },
-				);
-				return;
-			}
-			if (publishesSize(root.open, root.mounted, status, this.#phase.size)) {
-				this.#commit({ size: kept });
-			}
-		});
+	sizeMeasured = (size: Partial<PanelDimensions>): void => {
+		const kept = mergeSize(this.#kept, size);
+		this.#kept = kept;
+		const status = this.transitionStatus;
+		if (status === "ending" && !hasSize(size)) {
+			this.#root.presence.complete();
+			return;
+		}
+		const root = this.#root;
+		if (this.#phase.waiting) {
+			// A close goes on showing the panel as it stands for a frame (see `connect()`).
+			this.#commit(
+				root.open ? { size: kept, waiting: false, shows: null } : { size: kept, waiting: false },
+			);
+			return;
+		}
+		if (publishesSize(root.open, root.mounted, status, this.#phase.size)) {
+			this.#commit({ size: kept });
+		}
+	};
 
 	/**
 	 * The motion the platform was handed ended, or none started. Ignored unless it is the current
 	 * one. Open: the size goes back to `auto` (content can grow). Closing: the panel unmounts.
 	 */
-	motionSettled = (motion: PanelMotion | null): void =>
-		untrack(() => {
-			if (motion === null || motion !== this.motion) {
-				return;
-			}
-			if (this.#root.open) {
-				this.#commit({ size: AUTO_DIMENSIONS });
-			} else {
-				this.#finishClose();
-			}
-		});
+	motionSettled = (motion: PanelMotion | null): void => {
+		if (motion === null || motion !== this.motion) {
+			return;
+		}
+		if (this.#root.open) {
+			this.#commit({ size: AUTO_DIMENSIONS });
+		} else {
+			this.#finishClose();
+		}
+	};
 
 	/**
 	 * The phase that begins has no motion, as a platform that reads how the panel animates knows
 	 * beforehand. An open shows `'idle'` at once (its size stays until its motion settles); a close
 	 * finishes at once.
 	 */
-	skipMotion = (): void =>
-		untrack(() => {
-			const root = this.#root;
-			if (root.open) {
-				if (root.transitionStatus === "starting") {
-					this.#forceIdle = true;
-					this.#skipNextOpen = false;
-				}
-				return;
+	skipMotion = (): void => {
+		const root = this.#root;
+		if (root.open) {
+			if (root.transitionStatus === "starting") {
+				this.#forceIdle = true;
+				this.#skipNextOpen = false;
 			}
-			if (root.mounted) {
-				this.#finishClose();
-			}
-		});
+			return;
+		}
+		if (root.mounted) {
+			this.#finishClose();
+		}
+	};
 
 	/**
 	 * Find-in-page revealed the closed panel: opens it, skipping that open's motion. Returns `false`
@@ -267,7 +264,7 @@ export class CollapsiblePanelStore<T extends PlatformTypes = PlatformTypes> {
 	 * goes back to hidden: only while still closed. An unused motion skip is dropped then.
 	 */
 	dropReveal = (skippedMotion: boolean): boolean => {
-		if (untrack(() => this.#root.open)) {
+		if (this.#root.open) {
 			return false;
 		}
 		if (skippedMotion) {
@@ -284,7 +281,7 @@ export class CollapsiblePanelStore<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	#commit(changes: Partial<PanelSizePhase>): void {
-		this.#committed.commit({ ...untrack(() => this.#phase), ...changes });
+		this.#committed.commit({ ...this.#phase, ...changes });
 	}
 
 	// 5. Lifetime
@@ -335,7 +332,7 @@ export class CollapsiblePanelStore<T extends PlatformTypes = PlatformTypes> {
 					return;
 				}
 				return this.#scheduler.frame(() => {
-					if (untrack(() => this.#phase) === held) {
+					if (this.#phase === held) {
 						this.#commit({ shows: null });
 					}
 				});

@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import {
 	FieldControlLink,
 	type FieldRootView,
@@ -105,7 +103,7 @@ export class CheckboxGroupStore<T extends PlatformTypes = PlatformTypes> {
 		// Empty values follow a native `bind:value`: an empty binding takes `defaultValue` at first;
 		// once the parent has given a value, `null` or `undefined` empties the group. The store's own
 		// writes don't count: a parent re-spreading its props drops an unbound prop's local value.
-		let parentGaveValue = untrack(() => value.value) != null;
+		let parentGaveValue = value.value != null;
 		let written: string[] | undefined = undefined;
 		this.#value = new Controllable<string[]>({
 			source: {

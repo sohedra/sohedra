@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { type ClaimSlot, ClaimedValue } from "../kernel/index.js";
 import type { LabelableView } from "./form-types.js";
 
@@ -111,7 +109,7 @@ export class LabelableStore implements LabelableView {
 			// Nothing claims the label any more: it keeps pointing where it did.
 			return;
 		}
-		const previous = untrack(() => this.#controlId);
+		const previous = this.#controlId;
 		let next: string | null | undefined;
 		for (const id of registrations.values()) {
 			if (id === previous) {
@@ -144,9 +142,9 @@ export class LabelableStore implements LabelableView {
 
 	/** Adds a describing message's id. Returns the removal function. */
 	addMessageId = (id: string): (() => void) => {
-		this.#messageIds = [...untrack(() => this.#messageIds), id];
+		this.#messageIds = [...this.#messageIds, id];
 		return () => {
-			this.#messageIds = untrack(() => this.#messageIds).filter((item) => item !== id);
+			this.#messageIds = this.#messageIds.filter((item) => item !== id);
 		};
 	};
 

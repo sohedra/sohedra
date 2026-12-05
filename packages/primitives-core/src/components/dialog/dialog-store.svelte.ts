@@ -147,7 +147,9 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 		nestedDialogOpen: this.#nestedOpenDialogs > 0,
 	}));
 	/** The Viewport part's state. */
-	readonly viewportState: DialogViewportState = $derived.by(() => this.popupState);
+	get viewportState(): DialogViewportState {
+		return this.popupState;
+	}
 	/** The Backdrop part's state. */
 	readonly backdropState: DialogBackdropState = $derived.by(() => ({
 		open: this.popup.open,
@@ -256,7 +258,7 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 	 * trigger, and closes it from the owning trigger.
 	 */
 	pressOpen(isAnchor: boolean): boolean {
-		return untrack(() => pressOpenState(this.popup.open, isAnchor, this.popup.openEventType, true));
+		return pressOpenState(this.popup.open, isAnchor, this.popup.openEventType, true);
 	}
 
 	// 4. Intents
@@ -277,7 +279,7 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 
 	/** A press on a Close part: closes an open dialog; refused while it is closed. */
 	pressClose = (details: Omit<Details<T>, "preventUnmountOnClose">): boolean =>
-		untrack(() => this.popup.open) && this.popup.setOpen(false, details);
+		this.popup.open && this.popup.setOpen(false, details);
 
 	/** Records the Backdrop part's element (or `null` when it goes away). */
 	setBackdropElement = (element: T["element"] | null): void => {
@@ -304,13 +306,11 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 	 * opening.
 	 */
 	reportNestedOpen = (count: number, drawerCount: number): void => {
-		untrack(() => {
-			if (!this.popup.open && !this.popup.mounted) {
-				return;
-			}
-			this.#nestedOpenDialogs = count;
-			this.#nestedOpenDrawers = drawerCount;
-		});
+		if (!this.popup.open && !this.popup.mounted) {
+			return;
+		}
+		this.#nestedOpenDialogs = count;
+		this.#nestedOpenDrawers = drawerCount;
 	};
 
 	/** For a handle: opens without a trigger, with `payload` for the Root's `children`. */
@@ -337,10 +337,9 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 			if (!parent || !this.popup.open) {
 				return;
 			}
-			parent.reportNestedOpen(
-				this.#nestedOpenDialogs + 1,
-				this.#nestedOpenDrawers + (this.#variant === "drawer" ? 1 : 0),
-			);
+			const dialogs = this.#nestedOpenDialogs + 1;
+			const drawers = this.#nestedOpenDrawers + (this.#variant === "drawer" ? 1 : 0);
+			untrack(() => parent.reportNestedOpen(dialogs, drawers));
 			return () => parent.reportNestedOpen(0, 0);
 		});
 	}

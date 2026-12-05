@@ -1,5 +1,4 @@
 import { DEV } from "esm-env";
-import { untrack } from "svelte";
 
 import { CollectionStore } from "../../foundation/collection/index.js";
 import {
@@ -127,9 +126,9 @@ export class AccordionStore<T extends PlatformTypes = PlatformTypes, Value = unk
 		open: boolean,
 		details: AccordionRootChangeEventDetails<T>,
 	): boolean => {
-		const current = untrack(() => this.value);
+		const current = this.value;
 		let next: AccordionValue<Value>;
-		if (!untrack(() => this.multiple)) {
+		if (!this.multiple) {
 			next = current[0] === value ? [] : [value];
 		} else if (open) {
 			// Not `concat`: an item value can itself be an array, which `concat` would flatten.

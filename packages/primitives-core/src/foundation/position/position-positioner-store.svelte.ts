@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { type PlatformTypes, watch } from "../kernel/index.js";
 import { movesToOtherTrigger, type PopupView } from "../popup/index.js";
 import type {
@@ -121,7 +119,7 @@ export class PositionerStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** The next opening starts unpositioned (a kept-mounted popup that closed). */
 	markUnpositioned = (): void => {
-		const position = untrack(() => this.#position);
+		const position = this.#position;
 		if (position.isPositioned) {
 			this.#position = { ...position, isPositioned: false };
 		}

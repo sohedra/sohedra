@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import {
 	FieldControlLink,
 	type FieldRootView,
@@ -221,7 +219,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 		// Empty values follow a native `bind:value`: an unset binding takes `defaultValue` at first;
 		// once the parent has given a value, `undefined` clears the field as `null` does. The store's
 		// own writes don't count: a parent's re-spread drops an unbound prop's local value.
-		let parentGaveValue = untrack(() => value.value) !== undefined;
+		let parentGaveValue = value.value !== undefined;
 		let written: unknown;
 		this.#value = new Controllable<number | null | undefined>({
 			source: {
@@ -281,7 +279,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** Whether the input shows text the user typed (not yet synced with the value). */
 	get hasManualInput(): boolean {
-		return untrack(() => this.#holding);
+		return this.#holding;
 	}
 
 	/**
@@ -299,23 +297,23 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** Whether the user may change the value (neither disabled nor read-only). */
 	get interactive(): boolean {
-		return untrack(() => !this.disabled && !this.readOnly);
+		return !this.disabled && !this.readOnly;
 	}
 
 	/** The value to commit: the last value a change stored, else the current value. */
 	get committedValue(): number | null {
-		return this.#lastChangedValue ?? untrack(() => this.value);
+		return this.#lastChangedValue ?? this.value;
 	}
 
 	/** The amount a step moves by with these modifiers: alt `smallStep`, shift `largeStep`. */
 	stepAmount(modifiers?: StepModifiers): number {
 		if (modifiers?.altKey) {
-			return untrack(() => this.#props().smallStep) ?? 0.1;
+			return this.#props().smallStep ?? 0.1;
 		}
 		if (modifiers?.shiftKey) {
-			return untrack(() => this.#props().largeStep) ?? 10;
+			return this.#props().largeStep ?? 10;
 		}
-		return untrack(() => this.step);
+		return this.step;
 	}
 
 	// 4. Intents
@@ -328,60 +326,58 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 		unvalidated: number | null,
 		details: NumberFieldRootChangeEventDetails<T>,
 		modifiers?: StepModifiers,
-	): boolean =>
-		untrack(() => {
-			const direction = details.direction;
-			// Direct text entry (typing, pasting, clearing, autofill) behaves natively; steps clamp.
-			const isInputReason =
-				details.reason.indexOf("input-") === 0 || details.reason === REASONS.none;
-			const shouldClamp = !this.allowOutOfRange || !isInputReason;
+	): boolean => {
+		const direction = details.direction;
+		// Direct text entry (typing, pasting, clearing, autofill) behaves natively; steps clamp.
+		const isInputReason = details.reason.indexOf("input-") === 0 || details.reason === REASONS.none;
+		const shouldClamp = !this.allowOutOfRange || !isInputReason;
 
-			const validated = toValidatedNumber(this.platform.locale, unvalidated, {
-				step: direction ? this.stepAmount(modifiers) * direction : undefined,
-				minWithDefault: this.minWithDefault,
-				maxWithDefault: this.maxWithDefault,
-				minWithZeroDefault: this.min ?? 0,
-				format: this.format,
-				snapOnStep: this.#props().snapOnStep ?? false,
-				small: modifiers?.altKey ?? false,
-				shouldClamp,
-			});
-
-			// Direct entry reports a change even when the number is unchanged: the typed text may
-			// clamp or snap back to the current value.
-			const value = this.value;
-			const shouldFireChange =
-				validated !== value || (isInputReason && (unvalidated !== value || this.#holding));
-
-			if (shouldFireChange) {
-				const written = this.#value.set(
-					validated,
-					details,
-					this.#props().onValueChange as ValueCallback<T>,
-				);
-				if (details.isCanceled) {
-					// A vetoed change isn't applied, so callers don't commit it.
-					return false;
-				}
-				this.#hasPendingCommit = true;
-				if (written && !isInputReason) {
-					this.#userChanges += 1;
-				}
-			}
-			// The change went through: the formatted value shows, unless the user is typing.
-			if (!this.#holding) {
-				this.#text = null;
-			}
-			this.#lastChangedValue = validated;
-			return shouldFireChange;
+		const validated = toValidatedNumber(this.platform.locale, unvalidated, {
+			step: direction ? this.stepAmount(modifiers) * direction : undefined,
+			minWithDefault: this.minWithDefault,
+			maxWithDefault: this.maxWithDefault,
+			minWithZeroDefault: this.min ?? 0,
+			format: this.format,
+			snapOnStep: this.#props().snapOnStep ?? false,
+			small: modifiers?.altKey ?? false,
+			shouldClamp,
 		});
+
+		// Direct entry reports a change even when the number is unchanged: the typed text may
+		// clamp or snap back to the current value.
+		const value = this.value;
+		const shouldFireChange =
+			validated !== value || (isInputReason && (unvalidated !== value || this.#holding));
+
+		if (shouldFireChange) {
+			const written = this.#value.set(
+				validated,
+				details,
+				this.#props().onValueChange as ValueCallback<T>,
+			);
+			if (details.isCanceled) {
+				// A vetoed change isn't applied, so callers don't commit it.
+				return false;
+			}
+			this.#hasPendingCommit = true;
+			if (written && !isInputReason) {
+				this.#userChanges += 1;
+			}
+		}
+		// The change went through: the formatted value shows, unless the user is typing.
+		if (!this.#holding) {
+			this.#text = null;
+		}
+		this.#lastChangedValue = validated;
+		return shouldFireChange;
+	};
 
 	/**
 	 * Steps the value by `amount` in `direction`. An empty field is seeded with 0 instead (clamped
 	 * into range, not snapped: the seed isn't a step).
 	 */
 	increment = (amount: number, params: IncrementParams<T>): boolean => {
-		const previous = params.currentValue ?? untrack(() => this.value);
+		const previous = params.currentValue ?? this.value;
 		if (previous === null) {
 			return this.setValue(0, createChangeEventDetails(params.reason, params.event));
 		}
@@ -409,7 +405,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 * changes nothing (a read-only input is still focusable).
 	 */
 	inputFocusIn = (source: TextInputSource): void => {
-		if (source.prevented || untrack(() => this.disabled)) {
+		if (source.prevented || this.disabled) {
 			return;
 		}
 		this.#field.focus(this.focusOwner);
@@ -423,7 +419,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 		event: PlatformEvent<T, typeof REASONS.inputBlur>,
 		source: TextInputSource,
 	): void => {
-		if (source.prevented || untrack(() => this.disabled)) {
+		if (source.prevented || this.disabled) {
 			return;
 		}
 		this.#field.setTouched(true);
@@ -456,7 +452,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 			this.#text = text;
 		}
 		this.#holding = false;
-		this.#releasedAt = untrack(() => this.value);
+		this.#releasedAt = this.value;
 	};
 
 	/** Shows the formatted value again. */
@@ -469,7 +465,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	attachInput = (element: T["element"]): (() => void) => {
 		this.#input = element;
 		return () => {
-			if (untrack(() => this.#input) === element) {
+			if (this.#input === element) {
 				this.#input = null;
 			}
 		};

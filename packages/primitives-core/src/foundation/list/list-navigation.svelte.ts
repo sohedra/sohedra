@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import {
 	getMaxIndex,
 	getMinIndex,
@@ -57,12 +55,12 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	/** Whether the navigation answers keys and the pointer. */
 	readonly enabled: boolean = $derived.by(() => this.#props().enabled ?? true);
 
-	/** Pure: reads the props once, untracked, for the cursor. */
+	/** Pure: reads the props once, for the cursor. */
 	constructor(props: () => ListNavigationProps, deps: ListNavigationDeps<T>) {
 		this.#props = props;
 		this.#popup = deps.popup;
 		this.#cursor = {
-			index: untrack(props).selectedIndex ?? -1,
+			index: props().selectedIndex ?? -1,
 			key: null,
 			pointerModality: true,
 			forceSyncFocus: false,

@@ -169,45 +169,41 @@
 			delta = { x: 0, y: 0 };
 		},
 		onProgress(_progress, details) {
-			untrack(() => {
-				if (!details || !startEvent) {
-					return;
-				}
-				delta = { x: details.deltaX, y: details.deltaY };
-				if (details.direction !== openDirection) {
-					return;
-				}
-				const displacement = getDisplacement(openDirection, details.deltaX, details.deltaY);
-				if (!openedBySwipe && displacement < MIN_SWIPE_START_DISTANCE) {
-					return;
-				}
-				if (!openedBySwipe && !dialog.popup.open) {
-					openedBySwipe = true;
-					setOpen(true, startEvent);
-				}
-				applyMovement();
-			});
+			if (!details || !startEvent) {
+				return;
+			}
+			delta = { x: details.deltaX, y: details.deltaY };
+			if (details.direction !== openDirection) {
+				return;
+			}
+			const displacement = getDisplacement(openDirection, details.deltaX, details.deltaY);
+			if (!openedBySwipe && displacement < MIN_SWIPE_START_DISTANCE) {
+				return;
+			}
+			if (!openedBySwipe && !dialog.popup.open) {
+				openedBySwipe = true;
+				setOpen(true, startEvent);
+			}
+			applyMovement();
 		},
 		onRelease(release) {
-			untrack(() => {
-				const opens = swipeAreaOpens({
-					...release,
-					openDirection,
-					threshold: swipeOpenThreshold(popupSize(dialog.popup.popupElement as HTMLElement | null)),
-					disabled,
-				});
-				if (opens) {
-					if (!dialog.popup.open) {
-						setOpen(true, release.event);
-					}
-				} else if (openedBySwipe && dialog.popup.open) {
-					setOpen(false, release.event);
-				}
-				finish();
+			const opens = swipeAreaOpens({
+				...release,
+				openDirection,
+				threshold: swipeOpenThreshold(popupSize(dialog.popup.popupElement as HTMLElement | null)),
+				disabled,
 			});
+			if (opens) {
+				if (!dialog.popup.open) {
+					setOpen(true, release.event);
+				}
+			} else if (openedBySwipe && dialog.popup.open) {
+				setOpen(false, release.event);
+			}
+			finish();
 			return false;
 		},
-		onCancel: () => untrack(finish),
+		onCancel: finish,
 	});
 
 	// 4. Own wiring
@@ -258,7 +254,10 @@
 	// Registration as one of the drawer's triggers, and the gesture's element.
 	function attachSwipeArea(node: HTMLElement) {
 		element = node;
-		const unregister = dialog.popup.registerTrigger(id, node, { payload: undefined });
+		const [popup, triggerId] = [dialog.popup, id];
+		const unregister = untrack(() =>
+			popup.registerTrigger(triggerId, node, { payload: undefined }),
+		);
 		return () => {
 			unregister();
 			if (element === node) {

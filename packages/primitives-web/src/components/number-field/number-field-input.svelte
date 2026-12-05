@@ -27,7 +27,7 @@
 </script>
 
 <script lang="ts">
-	import { flushSync, untrack } from "svelte";
+	import { flushSync } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 	import type {
 		ClipboardEventHandler,
@@ -66,7 +66,7 @@
 	const oninput: FormEventHandler<HTMLInputElement> = (event) => {
 		const input = event.currentTarget;
 		entry.change(input.value, event, { prevented: event.defaultPrevented });
-		const text = untrack(() => numberField.inputValue);
+		const text = numberField.inputValue;
 		if (input.value !== text) {
 			input.value = text;
 		}
@@ -85,7 +85,7 @@
 		const key = getKeyInput(event);
 		// Safari's `isComposing` is unreliable; 229 is the composition key code.
 		const composing = key.composing || event.keyCode === 229;
-		const text = untrack(() => numberField.inputValue);
+		const text = numberField.inputValue;
 		const handled = entry.keyDown({ ...key, composing }, selectionOf(input, text), event, {
 			prevented: event.defaultPrevented,
 		});
@@ -105,7 +105,7 @@
 		} catch {
 			pasted = null;
 		}
-		const text = untrack(() => numberField.inputValue);
+		const text = numberField.inputValue;
 		const caret = entry.clipboardPaste(
 			pasted,
 			selectionOf(input, text),

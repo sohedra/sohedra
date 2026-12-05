@@ -1,5 +1,4 @@
 import { DEV } from "esm-env";
-import { untrack } from "svelte";
 
 import { CollectionStore } from "../../foundation/collection/index.js";
 import {
@@ -248,7 +247,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		}));
 		this.textEntry = new OTPFieldTextEntryStore<T>({ root: this });
 		this.#leaveTimeout = new Timeout(deps.platform.scheduler);
-		this.#focusedIndex = untrack(() => Math.min(this.value.length, this.length - 1));
+		this.#focusedIndex = Math.min(this.value.length, this.length - 1);
 	}
 
 	/** The field the OTP field is in. */
@@ -273,7 +272,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** Whether the user may change the value (neither disabled nor read-only). */
 	get interactive(): boolean {
-		return untrack(() => !this.disabled && !this.readOnly);
+		return !this.disabled && !this.readOnly;
 	}
 
 	/** The slots' `aria-labelledby`: the root's label, unless the root has its own. */
@@ -328,40 +327,38 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		details: OTPFieldRootChangeEventDetails<T>,
 		byUser: boolean,
 	): string | null {
-		return untrack(() => {
-			const normalized = this.normalize(next);
-			const reason = details.reason;
-			const length = this.length;
-			const current = this.value;
-			const completes =
-				(reason === REASONS.inputChange || reason === REASONS.inputPaste) &&
-				normalized.length === length &&
-				(current.length !== length || reason === REASONS.inputPaste);
-			const completeDetails: OTPFieldRootCompleteEventDetails<T> | null = completes
-				? createGenericEventDetails(reason, details.event as PlatformEvent<T, OTPFieldEntryReason>)
-				: null;
+		const normalized = this.normalize(next);
+		const reason = details.reason;
+		const length = this.length;
+		const current = this.value;
+		const completes =
+			(reason === REASONS.inputChange || reason === REASONS.inputPaste) &&
+			normalized.length === length &&
+			(current.length !== length || reason === REASONS.inputPaste);
+		const completeDetails: OTPFieldRootCompleteEventDetails<T> | null = completes
+			? createGenericEventDetails(reason, details.event as PlatformEvent<T, OTPFieldEntryReason>)
+			: null;
 
-			if (normalized === current) {
-				if (completeDetails) {
-					this.#complete(normalized, completeDetails);
-				}
-				return null;
-			}
-
-			const written = this.#value.set(normalized, details, this.#props().onValueChange);
-			if (details.isCanceled) {
-				return null;
-			}
-			if (written && byUser) {
-				this.#userChanges += 1;
-			}
+		if (normalized === current) {
 			if (completeDetails) {
-				this.#pendingComplete = { value: normalized, details: completeDetails };
-			} else if (normalized.length !== length) {
-				this.#pendingComplete = null;
+				this.#complete(normalized, completeDetails);
 			}
-			return normalized;
-		});
+			return null;
+		}
+
+		const written = this.#value.set(normalized, details, this.#props().onValueChange);
+		if (details.isCanceled) {
+			return null;
+		}
+		if (written && byUser) {
+			this.#userChanges += 1;
+		}
+		if (completeDetails) {
+			this.#pendingComplete = { value: normalized, details: completeDetails };
+		} else if (normalized.length !== length) {
+			this.#pendingComplete = null;
+		}
+		return normalized;
 	}
 
 	/** Reports text whose characters were rejected to `onValueInvalid`. */
@@ -375,7 +372,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** Focuses and selects the slot at `index`, clamped to the slots there are. */
 	focusSlot = (index: number): void => {
-		const elements = untrack(() => this.slots.elements);
+		const elements = this.slots.elements;
 		const target = elements[Math.min(Math.max(index, 0), Math.max(elements.length - 1, 0))];
 		if (target) {
 			this.platform.focus.focus(target, { select: true });
@@ -392,9 +389,9 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 * and returns `false`; otherwise it becomes the active slot.
 	 */
 	slotFocused = (index: number): boolean => {
-		const end = untrack(() => this.value.length);
+		const end = this.value.length;
 		if (index > end) {
-			this.focusSlot(Math.min(end, untrack(() => this.length) - 1));
+			this.focusSlot(Math.min(end, this.length - 1));
 			return false;
 		}
 		this.#focusedIndex = index;
@@ -406,7 +403,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 * disabled field doesn't take the focused state.
 	 */
 	setSlotFocused = (owner: object, focused: boolean): void => {
-		if (focused ? untrack(() => this.disabled) : this.#owner !== owner) {
+		if (focused ? this.disabled : this.#owner !== owner) {
 			return;
 		}
 		this.#owner = focused ? owner : null;
@@ -424,7 +421,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 * `true`), so a press never leaves the caret inside the slot.
 	 */
 	slotPress = (index: number, source: TextInputSource): boolean => {
-		if (source.prevented || untrack(() => this.disabled)) {
+		if (source.prevented || this.disabled) {
 			return false;
 		}
 		this.focusSlot(index);
@@ -439,7 +436,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	slotFocusIn = (owner: object, index: number, source: TextInputSource): boolean => {
 		// Focus is still inside the field: a slot that lost it without saying where has not left.
 		this.#leaveTimeout.clear();
-		if (source.prevented || untrack(() => this.disabled)) {
+		if (source.prevented || this.disabled) {
 			return false;
 		}
 		this.setSlotFocused(owner, true);
@@ -471,7 +468,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 			field.blur(this.#owner);
 		}
 		if (field.validationMode === "onBlur") {
-			void field.commit(untrack(() => this.value));
+			void field.commit(this.value);
 		}
 	};
 
@@ -508,11 +505,11 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 
 	#complete(value: string, details: OTPFieldRootCompleteEventDetails<T>): void {
 		callUser(this.#props().onValueComplete, value, details);
-		if (!untrack(() => this.#props().autoSubmit)) {
+		if (!this.#props().autoSubmit) {
 			return;
 		}
 		// The hidden input renders only for a valid `length`; the slots always do.
-		const control = this.#hiddenInput ?? untrack(() => this.slots.elementAt(0));
+		const control = this.#hiddenInput ?? this.slots.elementAt(0);
 		if (control) {
 			this.platform.form.requestSubmit(control);
 		}

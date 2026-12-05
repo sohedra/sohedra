@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import type { PressType } from "../../foundation/dismiss/index.js";
 import {
 	ClaimedValue,
@@ -234,9 +232,7 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	 * patient-click threshold.
 	 */
 	pressOpen(isAnchor: boolean): boolean {
-		return untrack(() =>
-			pressOpenState(this.popup.open, isAnchor, this.popup.openEventType, this.stickIfOpen),
-		);
+		return pressOpenState(this.popup.open, isAnchor, this.popup.openEventType, this.stickIfOpen);
 	}
 
 	// 4. Intents

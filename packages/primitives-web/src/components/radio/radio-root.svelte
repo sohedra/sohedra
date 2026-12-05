@@ -5,6 +5,7 @@
 <script lang="ts" generics="Value = unknown">
 	import { bound, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { RadioStore } from "@sohedra/primitives-core/radio";
+	import { untrack } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 	import type { FocusEventHandler, KeyboardEventHandler } from "svelte/elements";
 
@@ -101,7 +102,8 @@
 		}
 	};
 
-	const attachGroupInput: Attachment<HTMLInputElement> = (element) => radio.addInput(element);
+	const attachGroupInput: Attachment<HTMLInputElement> = (element) =>
+		untrack(() => radio.addInput(element));
 
 	// The roving item's tab stop and focus tracking come first; in a group, the radio's tab index
 	// also covers the server render, before the item registers.

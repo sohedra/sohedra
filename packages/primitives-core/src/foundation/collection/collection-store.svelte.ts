@@ -156,6 +156,7 @@ export class CollectionStore<
 		registration: CollectionRegistration<Metadata>,
 		owner: number,
 	): (() => void) => {
+		// Items register from their effects and attachments.
 		untrack(() => {
 			const next = (this.#map.get(element) ?? []).filter((entry) => entry.owner !== owner);
 			let at = 0;
@@ -185,6 +186,7 @@ export class CollectionStore<
 
 	/** The items' order may have changed without a registration: they are sorted again. */
 	invalidate = (): void => {
+		// An order observer may report a move while it starts, inside `connectOrder`'s effect.
 		untrack(() => {
 			this.#version += 1;
 		});

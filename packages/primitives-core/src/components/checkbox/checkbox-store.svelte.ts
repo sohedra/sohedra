@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import {
 	ControlLabels,
 	FieldControlLink,
@@ -316,35 +314,33 @@ export class CheckboxStore<T extends PlatformTypes = PlatformTypes> {
 		if (!group) {
 			return this.#own.set(next, details, this.#props().onCheckedChange);
 		}
-		return untrack(() => {
-			callUser(this.#props().onCheckedChange, next, details);
+		callUser(this.#props().onCheckedChange, next, details);
+		if (details.isCanceled) {
+			return false;
+		}
+		const parentGroup = this.#parentGroup;
+		const value = this.value;
+		if (parentGroup) {
+			if (this.isParent) {
+				parentGroup.parent.toggleParent(details);
+			} else if (value !== undefined) {
+				parentGroup.parent.toggleChild(value, next, details);
+			}
 			if (details.isCanceled) {
 				return false;
 			}
-			const parentGroup = this.#parentGroup;
-			const value = this.value;
-			if (parentGroup) {
-				if (this.isParent) {
-					parentGroup.parent.toggleParent(details);
-				} else if (value !== undefined) {
-					parentGroup.parent.toggleChild(value, next, details);
-				}
-				if (details.isCanceled) {
-					return false;
-				}
-			}
-			if (!this.#groupControlled && !(parentGroup && this.isParent)) {
-				this.#own.assign(next);
-			}
-			if (value !== undefined && !this.isParent && !parentGroup) {
-				const current = group.value;
-				group.setValue(
-					next ? [...current, value] : current.filter((item) => item !== value),
-					details,
-				);
-			}
-			return this.checked === next;
-		});
+		}
+		if (!this.#groupControlled && !(parentGroup && this.isParent)) {
+			this.#own.assign(next);
+		}
+		if (value !== undefined && !this.isParent && !parentGroup) {
+			const current = group.value;
+			group.setValue(
+				next ? [...current, value] : current.filter((item) => item !== value),
+				details,
+			);
+		}
+		return this.checked === next;
 	};
 
 	/**
@@ -353,7 +349,7 @@ export class CheckboxStore<T extends PlatformTypes = PlatformTypes> {
 	 * `setChecked`, with its refusals. Returns `false` when the input must show `checked` again.
 	 */
 	inputChecked = (next: boolean, details: CheckboxRootChangeEventDetails<T>): boolean =>
-		next === untrack(() => this.checked) || this.setChecked(next, details);
+		next === this.checked || this.setChecked(next, details);
 
 	/**
 	 * A press: proposes the opposite of `checked` through `setChecked`, with its refusals. While
@@ -362,7 +358,7 @@ export class CheckboxStore<T extends PlatformTypes = PlatformTypes> {
 	 * children are, so a press while some are proposes `true`; its group decides which change.
 	 */
 	toggle = (details: CheckboxRootChangeEventDetails<T>): boolean =>
-		this.setChecked(!untrack(() => this.checked), details);
+		this.setChecked(!this.checked, details);
 
 	/**
 	 * A form reset: back to `defaultChecked` (in a group, the group back to its `defaultValue`)
@@ -392,7 +388,7 @@ export class CheckboxStore<T extends PlatformTypes = PlatformTypes> {
 		if (!parentGroup || this.isParent || value === undefined || !id) {
 			return undefined;
 		}
-		return untrack(() => parentGroup.parent.registerChildId(value, id));
+		return parentGroup.parent.registerChildId(value, id);
 	};
 
 	// 5. Lifetime

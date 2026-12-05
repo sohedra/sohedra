@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { collapsibleTriggerState } from "@sohedra/primitives-core/collapsible";
+	import { untrack } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 
 	import { attachmentProps, Part } from "../../foundation/kernel/index.js";
@@ -37,7 +38,10 @@
 	// An empty id counts as none.
 	const registeredId = $derived(id || undefined);
 	// The panel's `aria-labelledby` names the trigger's id while the trigger is attached.
-	const attachTriggerId: Attachment = () => item.registerTrigger(registeredId);
+	const attachTriggerId: Attachment = () => {
+		const triggerId = registeredId;
+		return untrack(() => item.registerTrigger(triggerId));
+	};
 	const registration = attachmentProps(attachTriggerId);
 	const own = $derived({
 		...toggle.props,

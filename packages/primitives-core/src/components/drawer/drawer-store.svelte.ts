@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { type SwipeDirection, SwipeInteraction } from "../../foundation/gesture/index.js";
 import {
 	callUser,
@@ -212,7 +210,7 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 		this.dialog = deps.dialog;
 		this.#provider = deps.provider;
 		this.stack = new DrawerStackStore(deps.parent?.stack ?? null);
-		this.#snapPointControlled = untrack(() => deps.snapPoint.value) !== undefined;
+		this.#snapPointControlled = deps.snapPoint.value !== undefined;
 		this.#snapPoint = new Controllable({
 			source: deps.snapPoint,
 			default: () => this.defaultSnapPoint,
@@ -268,7 +266,7 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 		details: ChangeEventDetails<DrawerRootChangeEventReason, {}, T>,
 		cancelable: boolean,
 	): boolean => {
-		if (!untrack(() => this.dialog.popup.open)) {
+		if (!this.dialog.popup.open) {
 			return false;
 		}
 		if (!cancelable) {
@@ -292,11 +290,11 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	handleOpenChange = (next: boolean, details: DrawerRootChangeEventDetails<T>): void => {
 		callUser(this.#props().onOpenChange, next, details);
-		if (details.isCanceled || next || !untrack(() => this.hasSnapPoints)) {
+		if (details.isCanceled || next || !this.hasSnapPoints) {
 			return;
 		}
 		this.setActiveSnapPoint(
-			untrack(() => this.defaultSnapPoint),
+			this.defaultSnapPoint,
 			createChangeEventDetails(details.reason, details.event, details.trigger),
 		);
 	};

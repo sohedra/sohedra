@@ -7,7 +7,6 @@
 	import { getBaseSwipeThreshold } from "@sohedra/primitives-core/drawer";
 	import { isAtSwipeStartEdge } from "@sohedra/primitives-core/foundation/gesture";
 	import { watch } from "@sohedra/primitives-core/foundation/kernel";
-	import { untrack } from "svelte";
 
 	import { getElementAtPoint, getScrollMetrics } from "../../foundation/gesture/index.js";
 	import {
@@ -124,7 +123,7 @@
 			);
 		},
 		onProgress(progress, details) {
-			untrack(() => feedback.onSwipeProgress(progress, details, swiping));
+			feedback.onSwipeProgress(progress, details, swiping);
 		},
 		onRelease: release.onRelease,
 		onDismiss: release.onDismiss,
@@ -248,13 +247,13 @@
 		}
 		return connectViewportTouchMove(root, {
 			get nestedDrawerOpen() {
-				return untrack(() => nestedDrawerOpen);
+				return nestedDrawerOpen;
 			},
 			get axis() {
-				return untrack(() => axis);
+				return axis;
 			},
 			get direction() {
-				return untrack(() => drawer.swipeDirection);
+				return drawer.swipeDirection;
 			},
 			get touch() {
 				return touch;
@@ -284,11 +283,10 @@
 		}
 		const progress =
 			!dialog.popup.open || dialog.nestedInDialog ? 0 : (drawer.snapPointProgress ?? 0);
-		// The frontmost drawer's height goes to the provider with the progress, read untracked.
+		// The frontmost drawer's height goes to the provider with the progress: read here, since
+		// the microtask reads it untracked.
 		void drawer.stack.frontmostHeight;
-		return webScheduler.microtask(() =>
-			untrack(() => feedback.applyProgress(progress, true, false)),
-		);
+		return webScheduler.microtask(() => feedback.applyProgress(progress, true, false));
 	});
 	// An opening starts from a clean swipe: no leftover swipe variables or release.
 	watch.pre(
@@ -305,14 +303,11 @@
 		},
 	);
 	// A Viewport that goes away leaves no swipe progress or swiping mark behind.
-	$effect.pre(
-		() => () =>
-			untrack(() => {
-				provider?.setVisualState({ swipeProgress: 0, frontmostHeight: 0 });
-				feedback.setBackdropSwiping(false);
-				feedback.finishNestedSwipe();
-			}),
-	);
+	$effect.pre(() => () => {
+		provider?.setVisualState({ swipeProgress: 0, frontmostHeight: 0 });
+		feedback.setBackdropSwiping(false);
+		feedback.finishNestedSwipe();
+	});
 	// A pending check of a controlled close never outlives the Viewport.
 	$effect(() => () => release.destroy());
 </script>

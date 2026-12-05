@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { type CollectionEntry, CollectionStore } from "../../foundation/collection/index.js";
 import {
 	type Bound,
@@ -119,7 +117,7 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 	});
 	/**
 	 * The direction the selection moved in. Computed as soon as the value changes, so the parts
-	 * see it in the same update; committed once the update has run.
+	 * see it in the same update; committed after each update, before the platform draws.
 	 */
 	readonly tabActivationDirection: TabsTabActivationDirection = $derived.by(() => {
 		const { previousValue, direction } = this.#committed.current;
@@ -137,8 +135,8 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 		this.#props = props;
 		this.#placement = deps.placement;
 		this.#changeEvent = deps.changeEvent;
-		const given = untrack(() => deps.value.value);
-		const defaultValue = untrack(() => props().defaultValue);
+		const given = deps.value.value;
+		const defaultValue = props().defaultValue;
 		this.#controlled = given !== undefined;
 		this.#notifyInitial = defaultValue === undefined;
 		this.#honorDisabledDefault = defaultValue !== undefined;
@@ -153,7 +151,7 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 			state: "value",
 		});
 		this.#committed = new CommittedValue<CommittedSelection>({
-			initial: { previousValue: untrack(() => this.#value.current), direction: "none" },
+			initial: { previousValue: this.#value.current, direction: "none" },
 		});
 		this.panels = new CollectionStore<T>({ order: deps.order });
 	}
@@ -183,17 +181,16 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 	 * The user selected a tab: the details get the direction the selection moves in, then
 	 * `onValueChange` runs first and may cancel. Returns whether the value changed.
 	 */
-	select = (next: TabsTabValue, details: TabsRootChangeEventDetails<T>): boolean =>
-		untrack(() => {
-			details.activationDirection = this.#direction(this.value, next);
-			return this.#value.set(next, details, this.#props().onValueChange);
-		});
+	select = (next: TabsTabValue, details: TabsRootChangeEventDetails<T>): boolean => {
+		details.activationDirection = this.#direction(this.value, next);
+		return this.#value.set(next, details, this.#props().onValueChange);
+	};
 
 	/** The list whose tabs the root reads. Returns the release function. */
 	attachTabs = (source: TabsTabSource<T>): (() => void) => {
 		this.#tabSource = source;
 		return () => {
-			if (untrack(() => this.#tabSource) === source) {
+			if (this.#tabSource === source) {
 				this.#tabSource = null;
 			}
 		};
@@ -204,20 +201,16 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 	 * panel with the same value alone.
 	 */
 	registerPanel = (value: TabsTabValue, id: string): (() => void) => {
-		untrack(() => {
-			const next = new Map(this.#panelIds);
-			next.set(value, id);
-			this.#panelIds = next;
-		});
+		const next = new Map(this.#panelIds);
+		next.set(value, id);
+		this.#panelIds = next;
 		return () => {
-			untrack(() => {
-				if (this.#panelIds.get(value) !== id) {
-					return;
-				}
-				const next = new Map(this.#panelIds);
-				next.delete(value);
-				this.#panelIds = next;
-			});
+			if (this.#panelIds.get(value) !== id) {
+				return;
+			}
+			const next = new Map(this.#panelIds);
+			next.delete(value);
+			this.#panelIds = next;
 		};
 	};
 
@@ -301,16 +294,14 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 	// 5. Lifetime
 	/**
 	 * Development warnings, the automatic selection of an uncontrolled root, and committing the
-	 * activation direction after each update. Called once by Tabs.Root.
+	 * activation direction after each update, before the platform draws. Called once by Tabs.Root.
 	 */
 	connect(): void {
 		this.#value.connect();
 		// An uncontrolled root's selection follows its tabs: the automatic fallback.
-		watch([() => this.tabs, () => this.value], ([tabs, value]) =>
-			untrack(() => this.#reconcile(tabs, value)),
-		);
-		// The direction is committed after each update. A tab added and selected in one update may
-		// not be registered yet: the previous value stays until it is.
+		watch([() => this.tabs, () => this.value], ([tabs, value]) => this.#reconcile(tabs, value));
+		// The direction is committed after each update, before the platform draws. A tab added and
+		// selected in one update may not be registered yet: the previous value stays until it is.
 		this.#committed.follow(() => {
 			const committed = this.#committed.current;
 			const value = this.value;

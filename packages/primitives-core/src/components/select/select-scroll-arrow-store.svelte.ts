@@ -1,3 +1,5 @@
+import { untrack } from "svelte";
+
 import type { PlatformTypes, Scheduler } from "../../foundation/kernel/index.js";
 import type { PositionerStore } from "../../foundation/position/index.js";
 import { Presence } from "../../foundation/presence/index.js";
@@ -60,6 +62,6 @@ export class SelectScrollArrowStore<T extends PlatformTypes = PlatformTypes> {
 	connect(): void {
 		this.presence.connect();
 		// The select knows scroll arrows are rendered (its list hides its scrollbar then).
-		$effect(() => this.#select.registerScrollArrow());
+		$effect(() => untrack(() => this.#select.registerScrollArrow()));
 	}
 }

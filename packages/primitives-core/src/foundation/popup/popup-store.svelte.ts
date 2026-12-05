@@ -138,23 +138,31 @@ export class PopupStore<
 	#changing = false;
 	#pendingUnmount = false;
 
-	// 3. State. `$derived.by` because the owned objects are built in the constructor, after
-	// these initialisers.
+	// 3. State. Getters forward the owned objects' fields; the rest are `$derived.by`, because the
+	// owned objects are built in the constructor, after these initialisers.
 	/** Whether the popup is mounted: while open, and while its exit runs. */
-	readonly mounted: boolean = $derived.by(() => this.presence.mounted);
+	get mounted(): boolean {
+		return this.presence.mounted;
+	}
 	/** Where the popup's enter or exit transition is. */
-	readonly transitionStatus: TransitionStatus = $derived.by(() => this.presence.transitionStatus);
+	get transitionStatus(): TransitionStatus {
+		return this.presence.transitionStatus;
+	}
 	/** The id of the trigger the popup belongs to: the controlled `triggerId`, else its own. */
-	readonly activeTriggerId: string | null = $derived.by(() => this.activeTrigger.id);
+	get activeTriggerId(): string | null {
+		return this.activeTrigger.id;
+	}
 	/** The active trigger element, while the popup is mounted. */
-	readonly activeTriggerElement: T["element"] | null = $derived.by(
-		() => this.activeTrigger.element,
-	);
+	get activeTriggerElement(): T["element"] | null {
+		return this.activeTrigger.element;
+	}
 	/**
 	 * The element the popup is anchored to and returns focus to: the active trigger, or the last
 	 * one while unmounted.
 	 */
-	readonly anchorElement: T["element"] | null = $derived.by(() => this.activeTrigger.anchor);
+	get anchorElement(): T["element"] | null {
+		return this.activeTrigger.anchor;
+	}
 	/** Why the popup skips its transitions (`data-instant`). */
 	readonly instantType: InstantType = $derived.by(() =>
 		visibleInstantType(this.#record.instant, this.open, this.#record.heardOpen),
@@ -474,14 +482,12 @@ export class PopupStore<
 		if (this.#detached) {
 			return;
 		}
-		const wasOpen = untrack(() => this.open);
+		const wasOpen = this.open;
 		// The trigger the request names, resolved the way the commit that follows resolves it.
 		const triggers = this.activeTrigger;
-		const triggerChanged = untrack(() =>
-			namesOtherTrigger(
-				triggers.idOf(details.trigger) ?? (details.trigger ? (source.triggerId ?? null) : null),
-				triggers.id,
-			),
+		const triggerChanged = namesOtherTrigger(
+			triggers.idOf(details.trigger) ?? (details.trigger ? (source.triggerId ?? null) : null),
+			triggers.id,
 		);
 		const event = details.event as AnyPlatformEvent<T>;
 		this.#record.announce({ open, wasOpen, triggerChanged, event, eventType: source.eventType });
@@ -515,6 +521,7 @@ export class PopupStore<
 	 * already unmounted, so calling it after the automatic unmount doesn't complete twice.
 	 */
 	unmount = (): void => {
+		// A Root's `actions.unmount()` may run in a user's effect.
 		untrack(() => {
 			// Called during an open change that may close: decided once it commits.
 			if (this.open && this.#changing) {
@@ -533,7 +540,7 @@ export class PopupStore<
 
 	/** The enter animations finished: reports a finished opening. */
 	completeOpen = (): void => {
-		if (untrack(() => this.open)) {
+		if (this.open) {
 			callUser(this.#props().onOpenChangeComplete, true);
 		}
 	};

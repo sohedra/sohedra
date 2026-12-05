@@ -1,3 +1,5 @@
+import { untrack } from "svelte";
+
 import { CollectionItem } from "../../foundation/collection/index.js";
 import type { PlatformTypes, Scheduler } from "../../foundation/kernel/index.js";
 import { Presence } from "../../foundation/presence/index.js";
@@ -85,7 +87,8 @@ export class TabsPanelStore<T extends PlatformTypes = PlatformTypes> {
 			if (this.hidden && !this.keepMounted) {
 				return;
 			}
-			return this.#root.registerPanel(this.#props().value, this.#id);
+			const value = this.#props().value;
+			return untrack(() => this.#root.registerPanel(value, this.#id));
 		});
 	}
 }

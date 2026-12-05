@@ -170,7 +170,7 @@ export interface OpenChangeDetails<T extends PlatformTypes = PlatformTypes> {
 	trigger: T["element"] | undefined;
 }
 
-/** A popup's own events: open changes, which its dismiss, focus and hover interactions follow. */
+/** A popup's own events: open changes, which its focus and hover interactions follow. */
 export type PopupEvents<T extends PlatformTypes = PlatformTypes> = {
 	openchange: OpenChangeDetails<T>;
 };

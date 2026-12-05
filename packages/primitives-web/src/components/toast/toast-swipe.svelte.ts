@@ -81,7 +81,7 @@ export function useToastSwipe(root: ToastRootStore<WebTypes>): ToastSwipe {
 		pointerId = null;
 		stopListening?.abort();
 		stopListening = null;
-		const directions = untrack(() => root.swipeDirections);
+		const directions = root.swipeDirections;
 		const dismissDirection = releaseSwipe(track, directions, event.type === "pointercancel");
 		if (!dismissDirection) {
 			// Back to where it rested.
@@ -133,7 +133,7 @@ export function useToastSwipe(root: ToastRootStore<WebTypes>): ToastSwipe {
 				movementX: event.movementX,
 				movementY: event.movementY,
 			},
-			untrack(() => root.swipeDirections),
+			root.swipeDirections,
 		);
 		if (track.direction !== previous) {
 			swipe.directionChanged(track.direction);

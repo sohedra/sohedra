@@ -99,9 +99,7 @@ export function movePortalNode(
 	// its own, so a boundary around it renders the content in its first pass; else resolved after
 	// mount (never on the server).
 	let container: HTMLElement | ShadowRoot | null = $state.raw(
-		BROWSER && parent === null && untrack(() => options().container) === undefined
-			? document.body
-			: null,
+		BROWSER && parent === null && options().container === undefined ? document.body : null,
 	);
 
 	const attachPortal: Attachment<HTMLElement> = (node) => {

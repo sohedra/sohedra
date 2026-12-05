@@ -1,5 +1,3 @@
-import { untrack } from "svelte";
-
 import { getMaxIndex, getMinIndex, isIndexOutOfBounds, isToEndKey } from "../collection/index.js";
 import {
 	type AnyPlatformEvent,
@@ -204,8 +202,8 @@ export class ListNavigationLifetime<T extends PlatformTypes = PlatformTypes> {
 	connect(): void {
 		const popup = this.#popup;
 		const enabled = () => this.#props().enabled ?? true;
-		this.#previousOpen = untrack(() => popup.open);
-		this.#previousMounted = untrack(() => popup.positionerElement != null);
+		this.#previousOpen = popup.open;
+		this.#previousMounted = popup.positionerElement != null;
 		// A close forgets the opening's key and its `focusItemOnOpen`.
 		watch.pre(
 			() => popup.open,

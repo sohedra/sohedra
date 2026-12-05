@@ -226,7 +226,7 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 
 	/** The focus target of the representative input among the active control's inputs. */
 	inputControl = (): T["element"] | null => {
-		const control = untrack(() => this.#activeControl);
+		const control = this.#activeControl;
 		const input = this.#source.representative?.();
 		if (!control || !input) {
 			return null;
@@ -301,7 +301,7 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 
 	/** Marks the field touched, unless the `touched` prop controls it. */
 	setTouched = (touched: boolean): void => {
-		if (untrack(() => this.#touchedProp) !== undefined) {
+		if (this.#touchedProp !== undefined) {
 			return;
 		}
 		this.#touched = touched;
@@ -309,7 +309,7 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 
 	/** Marks the field dirty, unless the `dirty` prop controls it. */
 	setDirty = (dirty: boolean): void => {
-		if (untrack(() => this.#dirtyProp) !== undefined) {
+		if (this.#dirtyProp !== undefined) {
 			return;
 		}
 		if (dirty) {
@@ -338,25 +338,24 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 
 	/** The control's value changed: updates dirty and, with `validate`, runs change validation. */
 	valueChanged = (value: unknown, validate: boolean): void => {
-		untrack(() => {
-			// Dirty first: change validation reads `markedDirty`.
-			this.setDirty(!this.#isInitialValue(value));
-			if (!validate) {
-				return;
-			}
-			// Validation before clearing the form error: a revalidation must still see the field
-			// invalid.
-			this.#validation.change(value);
-			this.#form.clearErrors(this.name);
-		});
+		// Dirty first: change validation reads `markedDirty`.
+		this.setDirty(!this.#isInitialValue(value));
+		if (!validate) {
+			return;
+		}
+		// Validation before clearing the form error: a revalidation must still see the field
+		// invalid.
+		this.#validation.change(value);
+		this.#form.clearErrors(this.name);
 	};
 
 	/** Validates `value` now. */
-	commit = (value: unknown): Promise<void> => untrack(() => this.#validation.commit(value));
+	commit = (value: unknown): Promise<void> => this.#validation.commit(value);
 
 	/** Validates the active control's value, or the last validated value without one. */
 	validate = (): void => {
 		this.#markDirty(true);
+		// Field.Root's `validate()` may run in a user's effect.
 		untrack(() => {
 			const control = this.#activeControl;
 			void this.#validation.commit(control ? control.value : this.#validityData.value);
@@ -365,20 +364,18 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 
 	/** A native form reset restored the control to `value`: validity goes back to neutral. */
 	reset = (value: unknown): void => {
-		untrack(() => {
-			this.#validation.change(undefined, true);
-			this.#source.clearCustomError();
-			this.#markDirty(this.#dirtyProp ?? false);
-			this.#validityData = {
-				state: DEFAULT_VALIDITY_STATE,
-				error: "",
-				errors: [],
-				value,
-				initialValue: this.#validityData.initialValue,
-			};
-			this.setDirty(!this.#isInitialValue(value));
-			this.#form.clearErrors(this.name);
-		});
+		this.#validation.change(undefined, true);
+		this.#source.clearCustomError();
+		this.#markDirty(this.#dirtyProp ?? false);
+		this.#validityData = {
+			state: DEFAULT_VALIDITY_STATE,
+			error: "",
+			errors: [],
+			value,
+			initialValue: this.#validityData.initialValue,
+		};
+		this.setDirty(!this.#isInitialValue(value));
+		this.#form.clearErrors(this.name);
 	};
 
 	/** Whether `value` is the field's baseline, compared as the attached control compares values. */

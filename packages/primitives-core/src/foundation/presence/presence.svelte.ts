@@ -134,6 +134,7 @@ export class Presence {
 	 * whether it unmounted.
 	 */
 	complete = (): boolean =>
+		// Platforms call it from effects and callbacks alike.
 		untrack(() => {
 			if (!this.open && this.#phase.mounted) {
 				this.#committed.commit({ open: false, mounted: false, status: undefined });
@@ -148,6 +149,7 @@ export class Presence {
 	 * nothing while mounted.
 	 */
 	mountShown = (): void =>
+		// Platforms call it from effects and callbacks alike.
 		untrack(() => {
 			if (!this.#phase.mounted) {
 				this.#committed.commit({

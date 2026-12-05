@@ -39,11 +39,8 @@ export function useTriggerRegistration<
 		if (!element) {
 			return;
 		}
-		return popup.registerTrigger(
-			id,
-			element,
-			untrack(() => options().data),
-		);
+		const [target, triggerId, node] = [popup, id, element];
+		return untrack(() => target.registerTrigger(triggerId, node, options().data));
 	});
 
 	// While this trigger owns the mounted popup, its element and data are the popup's. The payload
@@ -52,7 +49,7 @@ export function useTriggerRegistration<
 	$effect(() => {
 		const { popup, id, element, data } = options();
 		if (popup.activeTrigger.isMountedBy(id)) {
-			popup.forwardTriggerData(id, element, data);
+			untrack(() => popup.forwardTriggerData(id, element, data));
 		}
 	});
 }

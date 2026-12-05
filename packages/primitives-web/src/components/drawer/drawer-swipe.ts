@@ -4,7 +4,6 @@ import {
 	swipeMovement,
 } from "@sohedra/primitives-core/foundation/gesture";
 import type { Point } from "@sohedra/primitives-core/foundation/kernel";
-import { untrack } from "svelte";
 
 import { getElementTransform } from "../../foundation/gesture/index.js";
 import { changePointerCapture, getTarget } from "../../foundation/kernel/index.js";
@@ -45,14 +44,13 @@ export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOpti
 	let swiping = false;
 	let sawPrimaryButtons = false;
 
-	const read = <V>(get: () => V): V => untrack(get);
-	const directions = () => read(() => options.directions);
+	const directions = () => options.directions;
 	const primaryDirection = () => primaryDirectionOf(directions());
 	const scrollAxis = () => axisOf(directions());
-	const element = () => read(() => options.element);
-	const trackDrag = () => read(() => options.trackDrag ?? true);
+	const element = () => options.element;
+	const trackDrag = () => options.trackDrag ?? true;
 	const defaultThreshold = () => {
-		const value = read(() => options.swipeThreshold);
+		const value = options.swipeThreshold;
 		return Math.max(0, typeof value === "number" ? value : 40);
 	};
 
@@ -70,11 +68,7 @@ export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOpti
 	}
 
 	function resolveThreshold(direction: SwipeDirection | undefined) {
-		session.resolveThreshold(
-			read(() => options.swipeThreshold),
-			element(),
-			direction,
-		);
+		session.resolveThreshold(options.swipeThreshold, element(), direction);
 	}
 
 	function writeDrag(active: boolean) {
@@ -93,8 +87,8 @@ export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOpti
 		const check = checkSwipeStart(event, position, node, {
 			axis: scrollAxis(),
 			ignoreScrollable,
-			ignoreSelectorWhenTouch: read(() => options.ignoreSelectorWhenTouch ?? true),
-			ignoreScrollableAncestors: read(() => options.ignoreScrollableAncestors ?? false),
+			ignoreSelectorWhenTouch: options.ignoreSelectorWhenTouch ?? true,
+			ignoreScrollableAncestors: options.ignoreScrollableAncestors ?? false,
 		});
 		session.fromScrollable = check.fromScrollable;
 		if (!check.allowed) {
@@ -140,7 +134,7 @@ export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOpti
 	}
 
 	function moveCore(event: SwipeMoveEvent, position: Point, movement: Point) {
-		if (!read(() => options.enabled) || !swiping || !session.track) {
+		if (!options.enabled || !swiping || !session.track) {
 			return;
 		}
 		if (isTouchLike(event) && !session.fromScrollable) {
@@ -171,7 +165,7 @@ export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOpti
 	}
 
 	function end(event: PointerEvent | TouchEvent) {
-		if (!read(() => options.enabled)) {
+		if (!options.enabled) {
 			return;
 		}
 		const releaseDetails = session.details();
@@ -278,7 +272,7 @@ export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOpti
 
 	function start(event: SwipeStartEvent) {
 		// A press a part's own handler prevented isn't a swipe.
-		if (!read(() => options.enabled) || event.defaultPrevented) {
+		if (!options.enabled || event.defaultPrevented) {
 			return;
 		}
 		if (!("touches" in event) && event.button !== 0) {
