@@ -21,6 +21,12 @@ export {
 	type CollapsibleStoreDeps,
 	type CollapsibleStoreProps,
 } from "./collapsible-store.svelte.js";
+export {
+	CollapsibleTriggerStore,
+	type CollapsibleTriggerStoreDeps,
+	type CollapsibleTriggerStoreProps,
+	type CollapsibleTriggerView,
+} from "./collapsible-trigger-store.svelte.js";
 export type {
 	CollapsiblePanelState,
 	CollapsibleRootChangeEventDetails,

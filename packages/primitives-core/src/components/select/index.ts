@@ -42,6 +42,7 @@ export {
 	type SelectTriggerPress,
 } from "./select-store.svelte.js";
 export {
+	type SelectPressReleaseSource,
 	SelectTriggerStore,
 	type SelectTriggerStoreDeps,
 	type SelectTriggerStoreProps,

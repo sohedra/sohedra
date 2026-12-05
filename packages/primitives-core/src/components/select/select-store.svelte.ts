@@ -141,6 +141,8 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	);
 	/** Whether the user may not choose another item. */
 	readonly readOnly: boolean = $derived.by(() => this.#props().readOnly ?? false);
+	/** Whether the user may choose another item: the select is neither disabled nor read-only. */
+	readonly interactive: boolean = $derived(!this.disabled && !this.readOnly);
 	/** Whether a value must be chosen before a form submits. */
 	readonly required: boolean = $derived.by(() => this.#props().required ?? false);
 	/** Whether the open select locks the page scroll and blocks outside presses. */
@@ -533,7 +535,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	 * while disabled or read-only (a forced-open popup still receives presses).
 	 */
 	pressItem = (itemValue: unknown, event: PlatformEvent<T, typeof REASONS.itemPress>): boolean => {
-		if (this.disabled || this.readOnly) {
+		if (!this.interactive) {
 			return false;
 		}
 		const next = this.selection.pressedValue(itemValue);
@@ -561,7 +563,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 		if (text === selection.serializedValue) {
 			return true;
 		}
-		if (this.disabled || this.readOnly) {
+		if (!this.interactive) {
 			return false;
 		}
 		return selection.autofill(text, labelAt, event);

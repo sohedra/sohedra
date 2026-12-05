@@ -40,6 +40,7 @@ function setup(initial: Partial<MutableProps> = {}, toolbar: ToggleGroupToolbarV
 			(next) => (props.value = next),
 		),
 		toolbar,
+		toolbarGroup: null,
 		order: platform.order,
 	});
 	root(() => store.connect());

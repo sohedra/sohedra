@@ -173,7 +173,7 @@
 
 		// Listens to the window only while scrubbing, so unrelated releases don't commit.
 		$effect(() => {
-			if (!scrub.scrubbing || numberField.disabled || numberField.readOnly || !numberField.input) {
+			if (!scrub.scrubbing || !numberField.interactive || !numberField.input) {
 				return;
 			}
 			const win = ownerWindow(element);
@@ -219,7 +219,7 @@
 
 		// A single touch scrubs instead of scrolling; pinch-zoom stays the browser's.
 		$effect(() => {
-			if (numberField.disabled || numberField.readOnly) {
+			if (!numberField.interactive) {
 				return;
 			}
 			return on(

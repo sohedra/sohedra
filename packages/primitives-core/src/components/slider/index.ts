@@ -29,6 +29,11 @@ export {
 	valueFromFraction,
 } from "./slider-rules.js";
 export { SliderStore, type SliderStoreDeps, type SliderStoreProps } from "./slider-store.svelte.js";
+export {
+	SliderThumbStore,
+	type SliderThumbStoreDeps,
+	type SliderThumbStoreProps,
+} from "./slider-thumb-store.svelte.js";
 export type {
 	SliderControlState,
 	SliderIndicatorState,

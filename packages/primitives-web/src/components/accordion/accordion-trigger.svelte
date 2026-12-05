@@ -3,11 +3,11 @@
   A button that opens and closes the corresponding panel. Renders a `<button>` element.
 -->
 <script lang="ts">
-	import { collapsibleTriggerState } from "@sohedra/primitives-core/collapsible";
+	import { AccordionTriggerStore } from "@sohedra/primitives-core/accordion";
 	import { untrack } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 
-	import { attachmentProps, Part } from "../../foundation/kernel/index.js";
+	import { attachmentProps, Part, type WebTypes } from "../../foundation/kernel/index.js";
 	import { useCollapsibleToggle } from "../collapsible/collapsible-toggle.js";
 	import { accordionTriggerStateMapping } from "./accordion-attributes.js";
 	import { AccordionItemContext } from "./accordion-context.js";
@@ -24,15 +24,10 @@
 
 	// 2. Store and context
 	const item = AccordionItemContext.get("Accordion.Trigger");
+	const trigger = new AccordionTriggerStore<WebTypes>(() => ({ disabled }), { item });
 
 	// 3. Shared behaviours
-	// Disabled when the trigger or its item is.
-	const triggerDisabled = $derived(Boolean(disabled) || item.disabled);
-	const toggle = useCollapsibleToggle(item.collapsible, () => ({
-		disabled: triggerDisabled,
-		native: nativeButton,
-	}));
-	const state = $derived(collapsibleTriggerState(item.state, triggerDisabled));
+	const toggle = useCollapsibleToggle(trigger, () => ({ native: nativeButton }));
 
 	// 4. Own wiring
 	// An empty id counts as none.
@@ -53,7 +48,7 @@
 <Part
 	tag="button"
 	bind:ref
-	{state}
+	state={trigger.state}
 	attrs={accordionTriggerStateMapping}
 	{...own}
 	user={rest}

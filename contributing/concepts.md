@@ -21,6 +21,7 @@ checks them. The details of each row follow the table.
 | The open record               | Know what a popup knows about its current or last opening               | The `PopupOpenRecord` its `PopupStore` owns, kept private             | `primitives-core/src/foundation/popup/popup-open-record.svelte.ts`   | Review only                                                       |
 | Notifications between objects | Tell other objects of an event: an open change, a close, a manager call | An `Emitter` the sender owns; `on` returns the removal                | `primitives-core/src/foundation/kernel/kernel-emitter.ts`            | `scripts/primitives-concepts.ts`: listener sets                   |
 | Reactivity: tracking          | Keep a reaction from depending on what it only reads once or writes     | The reaction wraps the call it makes in `untrack`; intents stay plain | `primitives-core/src/components/tabs/tabs-panel-store.svelte.ts`     | `scripts/primitives-tracking.ts`: constructors, `watch` callbacks |
+| Disabled and interactive      | Know whether a control takes user input                                 | Its store's `disabled` and `interactive` deriveds; intents refuse     | `primitives-core/src/components/switch/switch-store.svelte.ts`       | `scripts/primitives-concepts.ts`: combines, `interactive`         |
 
 ## Popup kinds
 
@@ -109,3 +110,20 @@ checks them. The details of each row follow the table.
   with "Untracked:" (a store built inside a `$derived`), and on an `untrack(` or a
   `getAbortSignal()` in a `watch` callback. An intent's `untrack` is for review: it names its
   caller.
+
+## Disabled and interactive
+
+- A control's store derives `disabled`: its own prop `||` the `disabled` of each part it sits in
+  (its group, item, toolbar, Field). A part that adds its own `disabled` to its parent's has a store
+  for it (`CollapsibleTriggerStore`, `SliderThumbStore`).
+- The one exception is Collapsible.Trigger: its own `disabled`, when set, replaces its root's
+  (`??`), so `disabled={false}` enables it under a disabled root. Accordion.Trigger and
+  Tooltip.Trigger add theirs (`||`).
+- A Field's `disabled` includes its Fieldset's. Outside a Field, Switch, Checkbox, RadioGroup and
+  CheckboxGroup read the Fieldset too; the value controls (NumberField, OTPField, Slider, Select,
+  Field.Control) don't.
+- A control with `readOnly` derives `interactive = $derived(!this.disabled && !this.readOnly)`, and
+  each intent that takes a user's change refuses when it is false. Parts and wiring read the two
+  fields and never combine them.
+- The check fails on two `disabled` or `readOnly` values combined with `||` or `??` outside core,
+  and on a `get interactive()` or a `disabled || readOnly` anywhere.

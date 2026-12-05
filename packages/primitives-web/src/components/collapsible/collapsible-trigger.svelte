@@ -3,9 +3,9 @@
   A button that opens and closes the collapsible panel. Renders a `<button>` element.
 -->
 <script lang="ts">
-	import { collapsibleTriggerState } from "@sohedra/primitives-core/collapsible";
+	import { CollapsibleTriggerStore } from "@sohedra/primitives-core/collapsible";
 
-	import { Part } from "../../foundation/kernel/index.js";
+	import { Part, type WebTypes } from "../../foundation/kernel/index.js";
 	import { collapsibleTriggerStateMapping } from "./collapsible-attributes.js";
 	import { CollapsibleRootContext } from "./collapsible-context.js";
 	import { useCollapsibleToggle } from "./collapsible-toggle.js";
@@ -20,22 +20,18 @@
 	}: CollapsibleTriggerProps = $props();
 
 	// 2. Store and context
-	const collapsible = CollapsibleRootContext.get("Collapsible.Trigger");
+	const trigger = new CollapsibleTriggerStore<WebTypes>(() => ({ disabled }), {
+		collapsible: CollapsibleRootContext.get("Collapsible.Trigger"),
+	});
 
 	// 3. Shared behaviours
-	// The trigger's own `disabled` wins over the root's.
-	const triggerDisabled = $derived(disabled ?? collapsible.disabled);
-	const toggle = useCollapsibleToggle(collapsible, () => ({
-		disabled: triggerDisabled,
-		native: nativeButton,
-	}));
-	const state = $derived(collapsibleTriggerState(collapsible.state, triggerDisabled));
+	const toggle = useCollapsibleToggle(trigger, () => ({ native: nativeButton }));
 </script>
 
 <Part
 	tag="button"
 	bind:ref
-	{state}
+	state={trigger.state}
 	attrs={collapsibleTriggerStateMapping}
 	{...toggle.props}
 	user={rest}

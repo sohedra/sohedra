@@ -158,6 +158,8 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	);
 	/** Whether the user can't change the value. */
 	readonly readOnly: boolean = $derived.by(() => this.#props().readOnly ?? false);
+	/** Whether the user may change the value: it is neither disabled nor read-only. */
+	readonly interactive: boolean = $derived(!this.disabled && !this.readOnly);
 	/** Whether a form needs a value. */
 	readonly required: boolean = $derived.by(() => this.#props().required ?? false);
 	/** The submitted name: the Field's, else the OTP field's own. */
@@ -268,11 +270,6 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	/** How many of the user's entries were accepted: the platform's hidden input announces each. */
 	get userChanges(): number {
 		return this.#userChanges;
-	}
-
-	/** Whether the user may change the value (neither disabled nor read-only). */
-	get interactive(): boolean {
-		return !this.disabled && !this.readOnly;
 	}
 
 	/** The slots' `aria-labelledby`: the root's label, unless the root has its own. */

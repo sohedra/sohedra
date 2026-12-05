@@ -1,5 +1,11 @@
 import { LabelableControlId } from "../../foundation/form/index.js";
-import { partId, type PlatformTypes } from "../../foundation/kernel/index.js";
+import {
+	createChangeEventDetails,
+	partId,
+	type PlatformEvent,
+	type PlatformTypes,
+	REASONS,
+} from "../../foundation/kernel/index.js";
 import type { SelectStore } from "./select-store.svelte.js";
 import type { SelectTriggerState } from "./select-types.js";
 
@@ -17,6 +23,12 @@ export interface SelectTriggerStoreDeps<T extends PlatformTypes> {
 	readonly select: SelectStore<T>;
 	/** The trigger's generated id, which its labelable names when the `id` prop is unset. */
 	readonly defaultId: string;
+}
+
+/** What the platform saw of the release of a press that opened the select. */
+export interface SelectPressReleaseSource {
+	/** Whether the release landed outside the trigger, its bounds and the popup. */
+	readonly outside: boolean;
 }
 
 /** A select trigger's id, its place in its labelable, and its state. */
@@ -57,6 +69,18 @@ export class SelectTriggerStore<T extends PlatformTypes = PlatformTypes> {
 			defaultId: deps.defaultId,
 		});
 	}
+
+	// 4. Intents
+	/**
+	 * The press that opened the select was released: released outside, it cancels the opening.
+	 * Returns whether the select closed.
+	 */
+	releasePress = (
+		event: PlatformEvent<T, typeof REASONS.cancelOpen>,
+		source: SelectPressReleaseSource,
+	): boolean =>
+		source.outside &&
+		this.#select.popup.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, event));
 
 	// 5. Lifetime
 	/** Registers the trigger's id with its labelable. Called once by Select.Trigger. */

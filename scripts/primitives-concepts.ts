@@ -2,7 +2,8 @@
 // script can see the other ways. No `$derived` of a literal; no class in core that extends another,
 // except a handle class in its handle file; no `as unknown as` in popup code (the jobs a popup
 // owns and the popup kinds' folders); no set of listener functions outside the kernel's `Emitter`
-// and `FrameChannel`; no optional or defaulted boolean parameter (a flag) on a function.
+// and `FrameChannel`; no optional or defaulted boolean parameter (a flag) on a function; no
+// `disabled` combined, or `interactive` worked out, outside a core store's derived.
 //
 //   node scripts/primitives-concepts.ts
 
@@ -34,6 +35,12 @@ const NOTIFIERS = new Set([
 	"packages/primitives-core/src/foundation/kernel/kernel-emitter.ts",
 	"packages/primitives-core/src/foundation/gesture/gesture-frame-channel.ts",
 ]);
+// A platform combining two `disabled` (or `readOnly`) values: core's stores combine them.
+const DISABLED_COMBINE =
+	/(?:[\w$.]*(?:disabled|Disabled|readOnly)[\w$]*\)?|\?\?\s*false\))\s*(?:\|\||\?\?)\s*\(?[\w$.?]*\.(?:disabled|readOnly)\b/g;
+// `interactive` worked out again: it is one `$derived` on the control's store.
+const INTERACTIVE_AGAIN =
+	/\bget\s+interactive\s*\(|\.disabled\s*\|\|\s*[\w$.#]*\.readOnly\b|\.readOnly\s*\|\|\s*[\w$.#]*\.disabled\b/g;
 // A parameter that is an optional boolean or defaults to one; `flagParameter` checks it is one.
 const FLAG =
 	/([\w$]+)\s*(?:\?\s*:\s*boolean\b(?:\s*\|\s*undefined\b)?|(?::\s*boolean\b(?:\s*\|\s*undefined\b)?\s*)?=\s*(?:true|false)\b)(?=\s*[,)])/g;
@@ -110,6 +117,20 @@ export function checkPrimitivesConcepts(root: string): string[] {
 						message: `${file}:${lineOf(found.index)}: a set of listeners. Notify through the kernel's \`Emitter\`, whose \`on\` returns the removal (contributing/concepts.md, "Notifications between objects").`,
 					});
 				}
+			}
+			if (pkg !== "primitives-core") {
+				for (const found of code.matchAll(DISABLED_COMBINE)) {
+					findings.push({
+						key: `${file}#disabled-combine`,
+						message: `${file}:${lineOf(found.index)}: \`disabled\` combined in a platform. The control's store combines its own prop with its parents' (contributing/concepts.md, "Disabled and interactive").`,
+					});
+				}
+			}
+			for (const found of code.matchAll(INTERACTIVE_AGAIN)) {
+				findings.push({
+					key: `${file}#interactive`,
+					message: `${file}:${lineOf(found.index)}: \`interactive\` worked out again. Read the store's \`interactive\` derived (contributing/concepts.md, "Disabled and interactive").`,
+				});
 			}
 			for (const found of code.matchAll(FLAG)) {
 				if (!flagParameter(code, found.index + found[0].length)) continue;

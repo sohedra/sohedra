@@ -43,7 +43,7 @@ export function useNumberFieldStepper(
 ): NumberFieldStepper {
 	const root = stepper.root;
 	// Read-only steppers are unavailable as buttons; `data-readonly` stays for styling.
-	const locked = () => stepper.disabled || root.readOnly;
+	const locked = () => !stepper.interactive;
 
 	const pressAndHold = usePressAndHold(stepper.pressAndHold, () => ({ disabled: locked() }), {
 		wrap: stepperInput,

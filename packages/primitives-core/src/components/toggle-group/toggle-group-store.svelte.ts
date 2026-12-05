@@ -30,9 +30,12 @@ export interface ToggleGroupStoreProps<T extends PlatformTypes, Value extends st
 	readonly direction: TextDirection;
 }
 
-/** The toolbar a group renders in: the group's toggles join its roving tab stop and its disabled state. */
+/**
+ * A toolbar or toolbar group a group renders in: the group's toggles join the toolbar's roving tab
+ * stop, and are disabled with either.
+ */
 export interface ToggleGroupToolbarView {
-	/** Whether the toolbar, or the toolbar group the toggle group sits in, is disabled. */
+	/** Whether the toolbar, or the toolbar group, is disabled. */
 	readonly disabled: boolean;
 }
 
@@ -42,6 +45,8 @@ export interface ToggleGroupStoreDeps<T extends PlatformTypes, Value extends str
 	readonly value: Bound<readonly Value[] | undefined>;
 	/** The enclosing toolbar, or `null`. */
 	readonly toolbar: ToggleGroupToolbarView | null;
+	/** The toolbar group the toggle group sits in, or `null`. */
+	readonly toolbarGroup: ToggleGroupToolbarView | null;
 	/** The platform's document order, which sorts the toggles. */
 	readonly order: OrderService<T>;
 }
@@ -58,6 +63,7 @@ export class ToggleGroupStore<
 	// 1. Inputs
 	readonly #props: () => ToggleGroupStoreProps<T, Value>;
 	readonly #toolbar: ToggleGroupToolbarView | null;
+	readonly #toolbarGroup: ToggleGroupToolbarView | null;
 	/** Whether the parent gave a `value` at init, before the default is written to its binding. */
 	readonly #valueGiven: boolean;
 
@@ -68,9 +74,12 @@ export class ToggleGroupStore<
 	readonly roving: RovingFocus<T> | null;
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
-	/** Whether the group ignores user interaction: its own prop, or its toolbar's. */
+	/** Whether the group ignores user interaction: its own prop, its toolbar's or its toolbar group's. */
 	readonly disabled: boolean = $derived.by(
-		() => (this.#toolbar?.disabled ?? false) || (this.#props().disabled ?? false),
+		() =>
+			(this.#toolbar?.disabled ?? false) ||
+			(this.#toolbarGroup?.disabled ?? false) ||
+			(this.#props().disabled ?? false),
 	);
 	/** Whether several toggles can be pressed at once. */
 	readonly multiple: boolean = $derived.by(() => this.#props().multiple ?? false);
@@ -94,6 +103,7 @@ export class ToggleGroupStore<
 	constructor(props: () => ToggleGroupStoreProps<T, Value>, deps: ToggleGroupStoreDeps<T, Value>) {
 		this.#props = props;
 		this.#toolbar = deps.toolbar;
+		this.#toolbarGroup = deps.toolbarGroup;
 		this.#valueGiven = deps.value.value !== undefined;
 		// The store's own empty default, one array so the default reads the same every time; an
 		// unset binding is written with it and may mutate it, so it isn't frozen.

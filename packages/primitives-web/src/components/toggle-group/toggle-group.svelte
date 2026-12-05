@@ -50,12 +50,9 @@
 				() => value,
 				(next) => (value = next),
 			),
-			// In a toolbar, the group's toggles are its items, disabled with it or its group.
-			toolbar: toolbarRoot && {
-				get disabled() {
-					return toolbarRoot.disabled || (toolbarGroup?.disabled ?? false);
-				},
-			},
+			// In a toolbar, the group's toggles are its items.
+			toolbar: toolbarRoot,
+			toolbarGroup,
 			order: webPlatform.order,
 		},
 	);

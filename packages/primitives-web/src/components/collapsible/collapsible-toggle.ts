@@ -1,4 +1,4 @@
-import type { CollapsibleStore } from "@sohedra/primitives-core/collapsible";
+import type { CollapsibleTriggerView } from "@sohedra/primitives-core/collapsible";
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import type { MouseEventHandler } from "svelte/elements";
 
@@ -11,8 +11,6 @@ import {
 
 /** What `useCollapsibleToggle` reads of its trigger. */
 export interface CollapsibleToggleOptions {
-	/** Whether the trigger ignores presses. */
-	readonly disabled: boolean;
 	/** Whether the element is a native `<button>`. */
 	readonly native: boolean;
 }
@@ -23,15 +21,16 @@ export interface CollapsibleToggleOptions {
  * element, `after` is `Part`'s.
  */
 export function useCollapsibleToggle(
-	collapsible: CollapsibleStore<WebTypes>,
+	trigger: CollapsibleTriggerView<WebTypes>,
 	options: () => CollapsibleToggleOptions,
 ): { readonly props: Props; readonly after: (merged: Props) => Props } {
-	const button = useButton(() => ({ disabled: options().disabled, native: options().native }));
+	const button = useButton(() => ({ disabled: trigger.disabled, native: options().native }));
 	const onclick: MouseEventHandler<HTMLElement> = (event) => {
-		collapsible.toggle(createChangeEventDetails(REASONS.triggerPress, event));
+		trigger.toggle(createChangeEventDetails(REASONS.triggerPress, event));
 	};
 	return {
 		get props() {
+			const collapsible = trigger.collapsible;
 			return {
 				"aria-controls": collapsible.open ? collapsible.panelId : undefined,
 				"aria-expanded": collapsible.open,

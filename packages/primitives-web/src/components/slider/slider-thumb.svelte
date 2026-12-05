@@ -12,6 +12,7 @@
 		isCompositeKey,
 		isSliderKey,
 		type SliderThumbMetadata,
+		SliderThumbStore,
 	} from "@sohedra/primitives-core/slider";
 	import { BROWSER } from "esm-env";
 	import { flushSync, untrack } from "svelte";
@@ -96,13 +97,13 @@
 		() => ({ metadata: { inputId } }),
 		{ collection: slider.thumbs },
 	);
+	const thumb = new SliderThumbStore<WebTypes>(() => ({ disabled: disabledProp }), { slider });
 
 	// 3. Shared behaviours
-	const disabled = $derived(Boolean(disabledProp) || slider.disabled);
 	// Last in the input's merge chain: the field's descriptions and validity.
 	const validation = fieldValidationProps(field, slider.labelable, {
 		get disabled() {
-			return disabled;
+			return thumb.disabled;
 		},
 	});
 	const attachToField = attachFieldInput(field, () => slider.link);
@@ -112,8 +113,6 @@
 	// server and the first frame place a range's thumbs without `index`.
 	const index = $derived(range ? (indexProp ?? item.index) : 0);
 	const last = $derived(index === slider.values.length - 1);
-	// The slider's state, disabled when the thumb is disabled on its own too.
-	const thumbState: SliderThumbState = $derived({ ...slider.state, disabled });
 	const percent = $derived(valueToPercent(slider.values[index]!, slider.min, slider.max));
 	const thumbValue = $derived(slider.values[index]);
 
@@ -145,7 +144,7 @@
 
 	// A press on the thumb tells the control which thumb it drives; a disabled thumb leaves none.
 	const onpointerdown: PointerEventHandler<HTMLDivElement> = (event) => {
-		if (disabled) {
+		if (thumb.disabled) {
 			return;
 		}
 		const midpoint = getMidpoint(event.currentTarget, slider.vertical);
@@ -219,7 +218,7 @@
 	function onfocus(event: FocusEvent) {
 		const wasRestoring = restoringFocusVisible;
 		restoringFocusVisible = false;
-		slider.thumbFocused(index, focusOwner, disabled);
+		slider.thumbFocused(index, focusOwner, thumb.disabled);
 		if (wasRestoring) {
 			event.stopPropagation();
 		}
@@ -277,7 +276,7 @@
 		const releaseElement = slider.link.attachElement(input);
 		// Disabling or unmounting the focused input moves focus without a `blur`: it lets go then.
 		watch(
-			() => disabled,
+			() => thumb.disabled,
 			(isDisabled) => {
 				if (treeRoot(input)?.activeElement === input) {
 					slider.holdFocus(focusOwner, isDisabled);
@@ -343,7 +342,7 @@
 				"aria-orientation": slider.orientation,
 				"aria-valuenow": thumbValue,
 				"aria-valuetext": ariaValueText ?? undefined,
-				disabled,
+				disabled: thumb.disabled,
 				form: slider.form,
 				id: inputId,
 				max: slider.max,
@@ -384,7 +383,7 @@
 <Part
 	tag="div"
 	bind:ref
-	state={thumbState}
+	state={thumb.state}
 	attrs={sliderStateMapping}
 	id={idProp ?? sohedraId(uid)}
 	{...indexAttribute}

@@ -11,6 +11,11 @@ export {
 	type AccordionStoreDeps,
 	type AccordionStoreProps,
 } from "./accordion-store.svelte.js";
+export {
+	AccordionTriggerStore,
+	type AccordionTriggerStoreDeps,
+	type AccordionTriggerStoreProps,
+} from "./accordion-trigger-store.svelte.js";
 export type {
 	AccordionHeaderState,
 	AccordionItemChangeEventDetails,

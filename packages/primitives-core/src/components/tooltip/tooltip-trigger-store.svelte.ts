@@ -17,8 +17,8 @@ export interface TooltipTriggerStoreProps<T extends PlatformTypes> {
 	readonly tooltip: TooltipStore<unknown, T>;
 	/** The trigger's id. */
 	readonly id: string;
-	/** Whether the trigger is disabled: by its `disabled` prop or its Root's. */
-	readonly disabled: boolean;
+	/** The `disabled` prop: the trigger is disabled with it or with its tooltip. */
+	readonly disabled: boolean | undefined;
 	/** The `closeOnClick` prop. */
 	readonly closeOnClick: boolean;
 	/** The hover open delay in the trigger's delay group, in ms. */
@@ -67,6 +67,13 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	#pointerType: PointerType | undefined = undefined;
 
 	// 3. State. `$derived.by` because `#props` is set in the constructor.
+	/**
+	 * Whether the trigger is disabled: its own `disabled` or its tooltip's. A disabled tooltip never
+	 * opens, so a trigger that opened it would only report an opening and its undoing.
+	 */
+	readonly disabled: boolean = $derived.by(
+		() => (this.#props().disabled ?? false) || this.#props().tooltip.disabled,
+	);
 	/** The Trigger part's state. */
 	readonly state: TooltipTriggerState = $derived.by(() => {
 		const { tooltip, id } = this.#props();
@@ -92,7 +99,7 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	 * back from one onto the trigger's own area, which fires no enter, it opens again.
 	 */
 	over = (event: HoverEvent<T>, over: TooltipTriggerOver<T>): void => {
-		const { tooltip, disabled, openDelay } = this.#props();
+		const { tooltip, openDelay } = this.#props();
 		const wasOverNestedTrigger = this.#overNestedTrigger;
 		this.#overNestedTrigger = over.overNestedTrigger;
 		if (over.overNestedTrigger) {
@@ -108,7 +115,7 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		if (
 			!wasOverNestedTrigger ||
 			!over.insideTrigger ||
-			disabled ||
+			this.disabled ||
 			tooltip.popup.open ||
 			!trigger ||
 			!isMouseLikePointerType(this.#pointerType)
@@ -117,7 +124,7 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		}
 		const reopen = () => {
 			const current = this.#props();
-			if (!this.#overNestedTrigger && !current.disabled && !current.tooltip.popup.open) {
+			if (!this.#overNestedTrigger && !this.disabled && !current.tooltip.popup.open) {
 				current.tooltip.popup.setOpen(
 					true,
 					createChangeEventDetails(REASONS.triggerHover, event, trigger),

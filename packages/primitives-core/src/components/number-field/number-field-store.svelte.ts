@@ -157,6 +157,8 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	);
 	/** Whether the user can't change the value. */
 	readonly readOnly: boolean = $derived.by(() => this.#props().readOnly ?? false);
+	/** Whether the user may change the value: it is neither disabled nor read-only. */
+	readonly interactive: boolean = $derived(!this.disabled && !this.readOnly);
 	/** Whether a form needs a value. */
 	readonly required: boolean = $derived.by(() => this.#props().required ?? false);
 	/** The submitted name: the Field's, else the number field's own. */
@@ -293,11 +295,6 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	/** Whether a change is waiting for its commit. */
 	get hasPendingCommit(): boolean {
 		return this.#hasPendingCommit;
-	}
-
-	/** Whether the user may change the value (neither disabled nor read-only). */
-	get interactive(): boolean {
-		return !this.disabled && !this.readOnly;
 	}
 
 	/** The value to commit: the last value a change stored, else the current value. */

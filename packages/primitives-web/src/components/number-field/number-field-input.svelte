@@ -146,7 +146,7 @@
 	const attachWheel: Attachment<HTMLElement> = (element) => {
 		// The wheel listener exists while wheel scrubbing is allowed and the field is interactive.
 		$effect(() => {
-			if (!numberField.allowWheelScrub || numberField.disabled || numberField.readOnly) {
+			if (!numberField.allowWheelScrub || !numberField.interactive) {
 				return;
 			}
 			// Not passive: the page must not scroll while the wheel steps.

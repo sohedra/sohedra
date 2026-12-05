@@ -84,20 +84,18 @@
 	let cancelPressFrame: (() => void) | null = null;
 	let removeMouseUp: (() => void) | null = null;
 
-	// A press that opened the popup and is released outside the trigger and the popup cancels it.
+	// The release of a press that opened the popup.
 	function onDocumentMouseUp(event: MouseEvent) {
 		removeMouseUp = null;
 		const element = select.triggerElement as HTMLElement | null;
 		const target = getTarget(event) as Element | null;
-		if (
-			!element ||
-			contains(element, target) ||
-			contains(select.popup.positionerElement as Element | null, target) ||
-			isMouseWithinBounds(event, element)
-		) {
-			return;
-		}
-		select.popup.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, event));
+		trigger.releasePress(event, {
+			outside:
+				element !== null &&
+				!contains(element, target) &&
+				!contains(select.popup.positionerElement as Element | null, target) &&
+				!isMouseWithinBounds(event, element),
+		});
 	}
 
 	// Presses open on `mousedown`; a click without a pointer (a key, a program) on `click`.

@@ -40,7 +40,7 @@
 	let {
 		handle,
 		payload,
-		disabled: disabledProp,
+		disabled,
 		delay,
 		closeOnClick = true,
 		closeDelay,
@@ -72,7 +72,7 @@
 			handle,
 			id,
 			get disabled(): boolean {
-				return disabled;
+				return own.disabled;
 			},
 			data: { payload, closeOnClick, closeDelay: closeDelay ?? 0 },
 			hover: {
@@ -94,9 +94,6 @@
 		{ part: "Tooltip.Trigger", kindProps: cursor.props },
 	);
 	const tooltip: TooltipStore<unknown, WebTypes> = $derived(trigger.store);
-	// Disabled when its own `disabled` or the Root's says so: a disabled Root never opens, so a
-	// trigger that opened it would only report an opening and its undoing.
-	const disabled: boolean = $derived(disabledProp || tooltip.disabled);
 	// The group's state isn't reactive: its delay is asked when the pointer arrives.
 	const openDelay = (): number => group.openDelay(delay, TOOLTIP_OPEN_DELAY);
 	// The Root's dismissal and cursor tracking reach the trigger while it owns the tooltip (or the
@@ -179,8 +176,8 @@
 	);
 	// The trigger's own markers: an attribute name held in a constant can't be written on the tag.
 	const markers = $derived({
-		[TooltipTriggerDataAttributes.triggerDisabled]: disabled ? "" : undefined,
-		[TOOLTIP_TRIGGER_ATTRIBUTE]: disabled ? undefined : "",
+		[TooltipTriggerDataAttributes.triggerDisabled]: own.disabled ? "" : undefined,
+		[TOOLTIP_TRIGGER_ATTRIBUTE]: own.disabled ? undefined : "",
 	});
 </script>
 
