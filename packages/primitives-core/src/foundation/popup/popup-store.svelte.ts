@@ -1,9 +1,11 @@
 import { untrack } from "svelte";
 
 import {
+	type BubbleAnswers,
 	type DismissChangeDetails,
 	DismissInteraction,
 	type DismissInteractionProps,
+	normalizeBubbles,
 } from "../dismiss/index.js";
 import { TriggerFocusGuards } from "../focus/index.js";
 import { HoverInteraction } from "../hover/index.js";
@@ -121,11 +123,6 @@ export class PopupStore<
 	>();
 	/** The popup element's id: the Popup part's (it may be the user's), else `defaultPopupId`. */
 	readonly popupIdClaim: ClaimedValue<string> = new ClaimedValue<string>();
-	/** Whether Escape and outside presses inside the popup also reach its ancestors. */
-	readonly dismissBubbles: { readonly escapeKey: boolean; readonly outsidePress: boolean } = {
-		escapeKey: false,
-		outsidePress: true,
-	};
 
 	#popupElement: T["element"] | null = $state.raw(null);
 	#positionerElement: T["element"] | null = $state.raw(null);
@@ -195,6 +192,10 @@ export class PopupStore<
 	);
 	/** How long a hover close waits once the pointer leaves the popup: none, unless the kind says. */
 	readonly closeDelay: number = $derived.by(() => this.#answers.closeDelay());
+	/** Whether Escape and outside presses inside the popup also reach its ancestors. */
+	readonly dismissBubbles: BubbleAnswers = $derived.by(() =>
+		normalizeBubbles(this.#answers.dismissBubbles()),
+	);
 
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(
@@ -226,7 +227,10 @@ export class PopupStore<
 			heardOpen: this.#open.current,
 			openMethod: kind.behavior.openMethod,
 		});
-		this.presence = new Presence(() => this, { scheduler: platform.scheduler });
+		this.presence = new Presence(() => this, {
+			scheduler: platform.scheduler,
+			animateInitialOpen: deps.animateInitialOpen,
+		});
 		this.activeTrigger = new ActiveTriggerStore<T>(
 			() => ({
 				open: this.open,

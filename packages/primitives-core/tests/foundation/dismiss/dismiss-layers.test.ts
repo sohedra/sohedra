@@ -18,11 +18,15 @@ function popup(
 	tree: PopupTree | null = null,
 	nodeId = "popup",
 ) {
-	const view: { open: boolean } & Pick<PopupView<FakeTypes>, "tree" | "nodeId" | "platform"> = {
+	const view: { open: boolean } & Pick<
+		PopupView<FakeTypes>,
+		"tree" | "nodeId" | "platform" | "dismissBubbles"
+	> = {
 		open: true,
 		tree,
 		nodeId,
 		platform: createFakePlatform(),
+		dismissBubbles: { escapeKey: false, outsidePress: true },
 	};
 	const reasons: string[] = [];
 	const dismiss = new DismissInteraction<FakeTypes>(() => options, {

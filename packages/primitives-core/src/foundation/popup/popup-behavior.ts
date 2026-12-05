@@ -2,7 +2,7 @@
 // `PopupStore`, which derives the kind's answers from it. Only fixed answers go in a row; one that
 // depends on live state is an answer the kind gives its popup (Popover's, while it traps focus).
 
-import type { DismissInteractionProps, PressType } from "../dismiss/index.js";
+import type { DismissBubbles, DismissInteractionProps, PressType } from "../dismiss/index.js";
 import type { Align, CollisionAvoidance, Side } from "../position/index.js";
 
 export interface PopupBehavior {
@@ -197,6 +197,11 @@ export interface PopupAnswers {
 	readonly closeDelay?: (() => number) | undefined;
 	/** The dismissal's answers, over the row's press type. */
 	readonly dismissProps?: (() => DismissInteractionProps) | undefined;
+	/**
+	 * Whether Escape and outside presses inside the popup also reach its ancestors now (a
+	 * submenu's `closeParentOnEsc`). The row's: Escape stops, outside presses bubble.
+	 */
+	readonly dismissBubbles?: (() => DismissBubbles) | undefined;
 	/** Whether an enabled trigger with `openOnHover` opens the popup on hover now. */
 	readonly triggerHoverEnabled?: ((openOnHover: boolean) => boolean) | undefined;
 	/** Whether the trigger with `triggerId` renders the focus guards now. */
@@ -221,6 +226,7 @@ export function createRowAnswers(
 		positionerIgnoresPointer: () =>
 			!popup.open && behavior.positioner?.passesPointerWhileClosed === true,
 		closeDelay: () => 0,
+		dismissBubbles: () => undefined,
 		triggerHoverEnabled: () => hover,
 		hasTriggerFocusGuards: () => behavior.trigger?.focusGuards === true,
 	};

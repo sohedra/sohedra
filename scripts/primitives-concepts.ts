@@ -9,7 +9,8 @@
 // into its parent: the child registers a view and the cleanup is the release. No id slot written
 // by hand in core (a `ClaimedValue` holds it), no core building block built outside core, and no
 // lifetime entry point in core but one `connect()` without arguments. No Positioner placement prop
-// declared in a component's props unless they extend `AnchoredPositionerProps`.
+// declared in a component's props unless they extend `AnchoredPositionerProps`. No exit-animation
+// wait written out, and no dismiss bubbling written as a fixed object.
 //
 //   node scripts/primitives-concepts.ts
 
@@ -85,6 +86,15 @@ const FORM_JOB = "packages/primitives-web/src/foundation/form/";
 // A list popup's listbox props or trigger press written in a component: the list job writes them.
 const LISTBOX_ROLE = /\brole\s*[=:]\s*["']listbox["']/g;
 const PRESS_RELEASE = /\bisMouseWithinBounds\(/g;
+// A wait for exit animations that unmounts or completes, written out: `usePopupUnmount` and
+// `attachPresenceExit` are the two ways (contributing/concepts.md, "Presence").
+const EXIT_WAIT = /\bwaitForAnimations\([^;]*?\b(?:unmount|complete)\b/g;
+const EXIT_WAITERS = new Set([
+	"packages/primitives-web/src/foundation/popup/popup-unmount.svelte.ts",
+	"packages/primitives-web/src/foundation/presence/presence-exit.svelte.ts",
+]);
+// Dismiss bubbling written as a fixed object: it is a kind's answer, derived in `PopupStore`.
+const BUBBLES_OBJECT = /\bdismissBubbles\b[^=\n]*=\s*\{/g;
 // A Positioner's placement prop declared in a component: its props extend `AnchoredPositionerProps`.
 const PLACEMENT_PROP =
 	/^\t(sideOffset|alignOffset|collisionBoundary|collisionPadding|arrowPadding|disableAnchorTracking|collisionAvoidance|positionMethod)\?:/gm;
@@ -241,6 +251,12 @@ export function checkPrimitivesConcepts(root: string): string[] {
 						message: `${file}:${lineOf(found.index)}: a listbox's props written in a part. Use the list job's \`listboxProps\` (contributing/concepts.md, "List popups").`,
 					});
 				}
+				for (const found of EXIT_WAITERS.has(file) ? [] : code.matchAll(EXIT_WAIT)) {
+					findings.push({
+						key: `${file}#exit-wait`,
+						message: `${file}:${lineOf(found.index)}: an exit-animation wait written out. Use \`usePopupUnmount\` (with its \`element\` option) or \`attachPresenceExit\` (contributing/concepts.md, "Presence").`,
+					});
+				}
 				for (const found of inComponent ? code.matchAll(PLACEMENT_PROP) : []) {
 					const head = code.slice(code.lastIndexOf("interface ", found.index), found.index);
 					if (/\bextends\b[^{]*PositionerProps\b/.test(head.slice(0, head.indexOf("{")))) continue;
@@ -267,6 +283,12 @@ export function checkPrimitivesConcepts(root: string): string[] {
 						message: `${file}:${lineOf(found.index)}: \`disabled\` combined in a platform. The control's store combines its own prop with its parents' (contributing/concepts.md, "Disabled and interactive").`,
 					});
 				}
+			}
+			for (const found of code.matchAll(BUBBLES_OBJECT)) {
+				findings.push({
+					key: `${file}#bubbles`,
+					message: `${file}:${lineOf(found.index)}: dismiss bubbling written as a fixed object. A kind answers \`dismissBubbles\` in its \`answers\`; \`PopupStore\` derives it (contributing/concepts.md, "Dismissal").`,
+				});
 			}
 			for (const found of code.matchAll(CONTEXT_DEFAULT)) {
 				findings.push({

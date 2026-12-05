@@ -65,6 +65,8 @@ export interface PopupStoreDeps<T extends PlatformTypes = PlatformTypes> {
 	readonly imperativeEvent?: (() => unknown) | undefined;
 	/** The platform's event for a change no native event caused (a trigger unmounting). */
 	readonly changeEvent?: (() => PlatformEvent<T, typeof REASONS.none>) | undefined;
+	/** Whether a popup open on the first render still animates in (a menu's). @default false */
+	readonly animateInitialOpen?: boolean | undefined;
 }
 
 /**

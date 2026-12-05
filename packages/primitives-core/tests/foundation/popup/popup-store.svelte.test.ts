@@ -9,9 +9,11 @@ import {
 	type PopoverRootChangeEventReason,
 	type PopoverStore,
 } from "../../../src/components/popover/index.js";
+import type { DismissBubbles } from "../../../src/foundation/dismiss/index.js";
 import { HoverInteraction } from "../../../src/foundation/hover/index.js";
 import { bound, createChangeEventDetails, REASONS } from "../../../src/foundation/kernel/index.js";
 import { PopupTree, type PopupBehavior, PopupStore } from "../../../src/foundation/popup/index.js";
+import type { PopupAnswers } from "../../../src/foundation/popup/popup-behavior.js";
 import { changeDetails as details } from "../../kit/kit-details.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
@@ -418,7 +420,7 @@ describe("PopupStore", () => {
 	const plain: PopupBehavior = { outsidePress: "sloppy", side: "bottom" };
 
 	/** The popup of a kind whose behaviour row has no `hover`. */
-	function createPlainPopup(props: PopoverProps) {
+	function createPlainPopup(props: PopoverProps, answers?: PopupAnswers) {
 		return new PopupStore(() => props, {
 			open: bound(
 				() => props.open,
@@ -429,8 +431,21 @@ describe("PopupStore", () => {
 			nested: false,
 			platform: createFakePlatform(),
 			kind: { name: "Plain", behavior: plain },
+			answers,
 		});
 	}
+
+	it("tells the tree whether its dismissals reach its ancestors", () => {
+		expect(createPlainPopup(createProps()).dismissBubbles).toEqual({
+			escapeKey: false,
+			outsidePress: true,
+		});
+		const kind = $state<{ bubbles: DismissBubbles }>({ bubbles: { escapeKey: true } });
+		const store = createPlainPopup(createProps(), { dismissBubbles: () => kind.bubbles });
+		expect(store.dismissBubbles).toEqual({ escapeKey: true, outsidePress: true });
+		kind.bubbles = false;
+		expect(store.dismissBubbles).toEqual({ escapeKey: false, outsidePress: false });
+	});
 
 	it("builds hover state only for a kind whose behaviour row has hover", () => {
 		const store = createPlainPopup(createProps());

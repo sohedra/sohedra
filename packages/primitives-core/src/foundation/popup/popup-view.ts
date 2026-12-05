@@ -2,7 +2,7 @@
 // view, which a popup store satisfies as it is. A building block that reads less names the
 // members it reads (`Pick<PopupView<T>, …>`).
 
-import type { DismissInteraction } from "../dismiss/index.js";
+import type { BubbleAnswers, DismissInteraction } from "../dismiss/index.js";
 import type { TriggerFocusGuards } from "../focus/index.js";
 import type { HoverInteraction } from "../hover/index.js";
 import type {
@@ -43,7 +43,7 @@ export interface PopupView<T extends PlatformTypes = PlatformTypes> {
 	readonly nodeId: string | undefined;
 	readonly platform: { readonly scheduler: Scheduler };
 	/** Whether Escape and outside presses inside the popup also reach its ancestors. */
-	readonly dismissBubbles: { readonly escapeKey: boolean; readonly outsidePress: boolean };
+	readonly dismissBubbles: BubbleAnswers;
 
 	// Open state
 	readonly open: boolean;

@@ -19,13 +19,19 @@ type MutableProps = { -readonly [K in keyof PresenceProps]: PresenceProps[K] };
 interface Modes {
 	enableIdleState?: boolean;
 	deferEndingState?: boolean;
+	animateInitialOpen?: boolean;
 }
 
 function setup(initial: MutableProps & Modes) {
-	const { enableIdleState, deferEndingState, ...rest } = initial;
+	const { enableIdleState, deferEndingState, animateInitialOpen, ...rest } = initial;
 	const props = $state<MutableProps>(rest);
 	const { scheduler } = createFakePlatform();
-	const presence = new Presence(() => props, { scheduler, enableIdleState, deferEndingState });
+	const presence = new Presence(() => props, {
+		scheduler,
+		enableIdleState,
+		deferEndingState,
+		animateInitialOpen,
+	});
 	root(() => presence.connect());
 	flushSync();
 	return { props, presence, scheduler };
@@ -129,6 +135,19 @@ describe("Presence", () => {
 		expect(snapshot(presence)).toEqual({ mounted: true, status: "starting" });
 		scheduler.runFrames();
 		expect(presence.transitionStatus).toBeUndefined();
+	});
+
+	it("goes through starting on the first render with animateInitialOpen", () => {
+		const { presence, scheduler } = setup({ open: true, animateInitialOpen: true });
+		expect(snapshot(presence)).toEqual({ mounted: true, status: "starting" });
+		scheduler.runFrames();
+		expect(snapshot(presence)).toEqual({ mounted: true, status: undefined });
+	});
+
+	it("ignores animateInitialOpen for an element that starts closed", () => {
+		const { presence, scheduler } = setup({ open: false, animateInitialOpen: true });
+		expect(snapshot(presence)).toEqual({ mounted: false, status: undefined });
+		expect(scheduler.pending.frames).toBe(0);
 	});
 
 	it("re-derives status for a reader effect", () => {

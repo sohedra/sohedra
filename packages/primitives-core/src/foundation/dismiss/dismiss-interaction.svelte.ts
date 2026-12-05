@@ -17,6 +17,7 @@ import {
 import type { PopupView } from "../popup/index.js";
 import { claimLayer, isClaimedAbove, nextLayer } from "./dismiss-layers.js";
 import {
+	escapeStopsHere,
 	hasBlockingChild,
 	isIgnoredOutsidePress,
 	isTrailingClick,
@@ -98,7 +99,7 @@ export interface DismissInteractionDeps<T extends PlatformTypes = PlatformTypes>
 	 * The popup it dismisses, which builds it: an open child in its tree may answer a dismissal
 	 * before it.
 	 */
-	readonly popup: Pick<PopupView<T>, "open" | "tree" | "nodeId" | "platform">;
+	readonly popup: Pick<PopupView<T>, "open" | "tree" | "nodeId" | "platform" | "dismissBubbles">;
 	/** Closes the popup with the dismissal's details. */
 	readonly close: (details: DismissChangeDetails<T>) => void;
 }
@@ -177,7 +178,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	 */
 	claimEscape = (event: PlatformEvent<T, EscapeReason>): void => {
 		const view = this.#view;
-		if (view.open && this.enabled && !hasBlockingChild(view.tree, view.nodeId, "escapeKey")) {
+		if (view.open && this.enabled && !this.#childAnswersEscape()) {
 			claimLayer(event, this.#layer);
 		}
 	};
@@ -206,17 +207,22 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 		if (this.#composing || composing) {
 			return null;
 		}
-		// An open popup nested in this one answers Escape first.
-		if (hasBlockingChild(view.tree, view.nodeId, "escapeKey")) {
+		if (this.#childAnswersEscape()) {
 			return null;
 		}
 		const details = createChangeEventDetails<EscapeReason, {}, T>(REASONS.escapeKey, event);
 		this.#close(details);
 		return {
 			preventDefault: !details.isCanceled,
-			stopPropagation: !details.isPropagationAllowed,
+			stopPropagation: escapeStopsHere(view.dismissBubbles, details.isPropagationAllowed),
 		};
 	};
+
+	// An open popup nested in this one answers Escape first, unless this one lets Escape bubble.
+	#childAnswersEscape(): boolean {
+		const view = this.#view;
+		return !view.dismissBubbles.escapeKey && hasBlockingChild(view.tree, view.nodeId, "escapeKey");
+	}
 
 	/**
 	 * A text composition ended. `settleMs` keeps it counted that long: a platform that reports the

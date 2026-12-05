@@ -12,7 +12,7 @@
 		type NavigationMenuReturnFocus,
 		NavigationMenuStore,
 	} from "@sohedra/primitives-core/navigation-menu";
-	import { getAbortSignal, untrack } from "svelte";
+	import { untrack } from "svelte";
 
 	import {
 		activeElement,
@@ -31,7 +31,6 @@
 		usePopupRootDeps,
 		usePopupUnmount,
 	} from "../../foundation/popup/index.js";
-	import { waitForAnimations } from "../../foundation/presence/index.js";
 	import { NavigationMenuPositionerCssVariables } from "./navigation-menu-attributes.js";
 	import {
 		NavigationMenuGuardsContext,
@@ -87,6 +86,10 @@
 	// 3. Shared behaviours
 	// A closed popup unmounts after its exit animations.
 	usePopupUnmount(store.popup);
+	// Without a Positioner, a closed popup unmounts after the Viewport's inner animations.
+	usePopupUnmount(store.popup, () => ({
+		element: store.viewportTargetElement as HTMLElement | null,
+	}));
 
 	// 4. Own wiring
 	// The Positioner's fixed size, read back from its variables.
@@ -125,21 +128,6 @@
 			const size = positionerFixedSize(positioner);
 			if (size) {
 				setSharedFixedSize(popup, positioner, size.width, size.height);
-			}
-		});
-	});
-
-	// Without a Positioner, a closed popup unmounts after the Viewport's inner animations.
-	$effect(() => {
-		if (!store.popup.awaitingUnmount) {
-			return;
-		}
-		const target = store.viewportTargetElement as HTMLElement | null;
-		const signal = getAbortSignal();
-		// With animations off, `waitForAnimations` calls back at once, inside this effect.
-		untrack(() => {
-			if (target) {
-				waitForAnimations(target, { signal }, store.popup.unmount);
 			}
 		});
 	});

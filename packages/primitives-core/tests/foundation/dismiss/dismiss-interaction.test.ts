@@ -15,7 +15,7 @@ import { createFakePlatform, type FakeTypes } from "../../kit/kit-fake-platform.
 const EVENT = {} as never;
 
 /** What the dismissal reads of its popup. */
-type View = Pick<PopupView<FakeTypes>, "open" | "tree" | "nodeId" | "platform">;
+type View = Pick<PopupView<FakeTypes>, "open" | "tree" | "nodeId" | "platform" | "dismissBubbles">;
 
 function setup(options: DismissInteractionProps = {}, tree: PopupTree | null = null) {
 	const platform = createFakePlatform();
@@ -24,6 +24,7 @@ function setup(options: DismissInteractionProps = {}, tree: PopupTree | null = n
 		tree,
 		nodeId: "popup",
 		platform,
+		dismissBubbles: { escapeKey: false, outsidePress: true },
 	};
 	const live = { ...options };
 	const reasons: string[] = [];
@@ -133,6 +134,15 @@ describe("DismissInteraction", () => {
 			expect(dismiss.escape(EVENT)).toBeNull();
 			child.open = false;
 			expect(dismiss.escape(EVENT)).not.toBeNull();
+		});
+
+		it("lets Escape go on to its ancestors when its kind lets it bubble", () => {
+			const tree = new PopupTree();
+			const { dismiss, view } = setup({}, tree);
+			view.dismissBubbles = { escapeKey: true, outsidePress: true };
+			tree.addNode({ id: "popup", parentId: null, context: treeContext() });
+			tree.addNode({ id: "child", parentId: "popup", context: treeContext() });
+			expect(dismiss.escape(EVENT)).toEqual({ preventDefault: true, stopPropagation: false });
 		});
 	});
 

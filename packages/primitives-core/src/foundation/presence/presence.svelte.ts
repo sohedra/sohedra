@@ -8,7 +8,8 @@ export type TransitionStatus = "starting" | "ending" | "idle" | undefined;
 export interface PresenceProps {
 	/**
 	 * Whether the element should be shown. An element open on the first render doesn't go through
-	 * `'starting'`, so server-rendered or initially open content doesn't animate in.
+	 * `'starting'` unless `animateInitialOpen`, so server-rendered or initially open content
+	 * doesn't animate in.
 	 */
 	readonly open: boolean;
 }
@@ -24,6 +25,8 @@ export interface PresenceDeps {
 	readonly enableIdleState?: boolean | undefined;
 	/** Whether closing waits one frame before `'ending'`, so the closed state paints first. */
 	readonly deferEndingState?: boolean | undefined;
+	/** Whether an element open on the first render still goes through `'starting'`. */
+	readonly animateInitialOpen?: boolean | undefined;
 }
 
 /** The fixed modes {@link step} follows. */
@@ -114,8 +117,14 @@ export class Presence {
 		const idle = deps.enableIdleState ?? false;
 		this.#options = { idle, defer: deps.deferEndingState ?? false };
 		const open = props().open;
+		let status: TransitionStatus;
+		if (open && deps.animateInitialOpen) {
+			status = "starting";
+		} else if (open && idle) {
+			status = "idle";
+		}
 		this.#committed = new CommittedValue<PresencePhase>({
-			initial: { open, mounted: open, status: open && idle ? "idle" : undefined },
+			initial: { open, mounted: open, status },
 		});
 	}
 

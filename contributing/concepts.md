@@ -14,9 +14,9 @@ checks them. The details of each row follow the table.
 | Popup kinds                   | Open and close a popup with the interactions its kind has                                                                               | The kind's store owns a `PopupStore` built from its row                                                                                                                  | `primitives-core/src/components/popover/popover-store.svelte.ts`                  | `scripts/primitives-concepts.ts`: extends, casts                                       |
 | Store state                   | Hold what a store's parts read                                                                                                          | `$derived` over the inputs; a fixed value is a plain one                                                                                                                 | `primitives-core/src/components/switch/switch-store.svelte.ts`                    | `scripts/primitives-concepts.ts`: literals                                             |
 | Controlled values             | Hold a value a user binds or defaults; its callback can refuse a change                                                                 | `Controllable` with the `Bound` from the store's deps                                                                                                                    | `primitives-core/src/components/switch/switch-store.svelte.ts`                    | Review only                                                                            |
-| Presence                      | Know whether a part is mounted and where its transition is                                                                              | A `Presence` the store owns, over its `open`                                                                                                                             | `primitives-core/src/foundation/indicator/indicator-store.svelte.ts`              | Review only                                                                            |
+| Presence                      | Know whether a part is mounted and where its transition is                                                                              | A `Presence` the store owns, over its `open`                                                                                                                             | `primitives-core/src/foundation/indicator/indicator-store.svelte.ts`              | `scripts/primitives-concepts.ts`: exit wait                                            |
 | Parts                         | Render one public piece of a component                                                                                                  | One `.svelte` file that renders one `Part`                                                                                                                               | `primitives-web/src/components/switch/switch-thumb.svelte`                        | `scripts/primitives-layout.ts` and others                                              |
-| Dismissal                     | Close a popup on Escape, a trigger press or a press outside                                                                             | The `DismissInteraction` its `PopupStore` owns                                                                                                                           | `primitives-core/src/components/dialog/dialog-store.svelte.ts`                    | Review only                                                                            |
+| Dismissal                     | Close a popup on Escape, a trigger press or a press outside                                                                             | The `DismissInteraction` its `PopupStore` owns                                                                                                                           | `primitives-core/src/components/dialog/dialog-store.svelte.ts`                    | `scripts/primitives-concepts.ts`: bubbles                                              |
 | Hover                         | Open and close a popup by hovering                                                                                                      | The `HoverInteraction` its `PopupStore` owns                                                                                                                             | `primitives-web/src/foundation/hover/hover-trigger.svelte.ts`                     | Review only                                                                            |
 | The open record               | Know what a popup knows about its current or last opening                                                                               | The `PopupOpenRecord` its `PopupStore` owns, kept private                                                                                                                | `primitives-core/src/foundation/popup/popup-open-record.svelte.ts`                | Review only                                                                            |
 | Notifications between objects | Tell other objects of an event: an open change, a close, a manager call                                                                 | An `Emitter` the sender owns; `on` returns the removal                                                                                                                   | `primitives-core/src/foundation/kernel/kernel-emitter.ts`                         | `scripts/primitives-concepts.ts`: listener sets                                        |
@@ -61,7 +61,12 @@ checks them. The details of each row follow the table.
 
 - On the web, `attachPresenceExit`
   (`primitives-web/src/foundation/presence/presence-exit.svelte.ts`) or `usePopupUnmount` waits for
-  the exit animations.
+  the exit animations. A popup whose animations run on another element than its popup gives
+  `usePopupUnmount` that `element` (NavigationMenu's Viewport). Toast waits on its own: its trigger
+  is list data, not a `Presence`.
+- A part that animates in when open on the first render passes `animateInitialOpen` in the
+  presence's deps (`PopupStoreDeps.animateInitialOpen` for a popup).
+- The check fails on a `waitForAnimations` that unmounts or completes outside those two.
 
 ## Parts
 
@@ -75,6 +80,9 @@ checks them. The details of each row follow the table.
 - A kind gives `dismissProps` in its `answers`; open popups stack in
   `primitives-core/src/foundation/dismiss/dismiss-layers.ts`.
 - On the web, `usePopupRoot` and `usePopupElement` hand it what happened.
+- Whether Escape and outside presses inside the popup also reach its ancestors is the kind's
+  `dismissBubbles` answer; `PopupStore` derives it (`normalizeBubbles`), and the tree and the
+  dismissal read it. The check fails on `dismissBubbles` written as a fixed object.
 
 ## Hover
 
