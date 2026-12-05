@@ -106,6 +106,27 @@ describe("Dialog.Popup", () => {
 			expect(nestedDialogs("popup0")).toBe("0");
 		});
 
+		it("adds up two sibling nested dialogs open at once, and keeps the one still open", async () => {
+			const screen = await render(DialogPopupNestedCount, { variant: "siblings" });
+			const parent = page.getByTestId("popup0");
+			await expect.element(parent).not.toHaveAttribute("data-nested-dialog-open");
+
+			await screen.rerender({ variant: "siblings", openA: true, openB: true });
+			await expect.element(page.getByTestId("popupB")).toBeInTheDocument();
+			await vi.waitFor(() => expect(nestedDialogs("popup0")).toBe("2"));
+			await expect.element(parent).toHaveAttribute("data-nested-dialog-open");
+
+			await screen.rerender({ variant: "siblings", openA: false, openB: true });
+			await expect.element(page.getByTestId("popupA")).not.toBeInTheDocument();
+			expect(nestedDialogs("popup0")).toBe("1");
+			await expect.element(parent).toHaveAttribute("data-nested-dialog-open");
+
+			await screen.rerender({ variant: "siblings", openA: false, openB: false });
+			await expect.element(page.getByTestId("popupB")).not.toBeInTheDocument();
+			expect(nestedDialogs("popup0")).toBe("0");
+			await expect.element(parent).not.toHaveAttribute("data-nested-dialog-open");
+		});
+
 		it("increments for nested alert dialog and decrements on close (cross-type)", async () => {
 			await render(DialogPopupNestedCount, { variant: "alert" });
 
