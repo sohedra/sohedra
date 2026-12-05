@@ -1,3 +1,14 @@
+import {
+	type ClosingEvent,
+	closeInputType,
+	focusChoice,
+	focusedBeforeOpen,
+	initialFocusTarget,
+	returnFocusTarget,
+	returnsFocus,
+	returnsToHistory,
+	suppressesReturnFocus,
+} from "@sohedra/primitives-core/foundation/focus";
 import { HeldKey, REASONS, Timeout } from "@sohedra/primitives-core/foundation/kernel";
 import type {
 	InteractionType,
@@ -53,16 +64,22 @@ import {
 import { focusedOtherPortal, markOutside, type OutsideMarking } from "./focus-mark-outside.js";
 import { CLICK_TRIGGER_IDENTIFIER, FOCUS_GUARD_TYPE_ATTRIBUTE } from "./focus-markers.js";
 import { getPopupFocusElement, handleTabIndex } from "./focus-tabbability.js";
-import type { FocusManagerFixed, FocusManagerGuards, FocusManagerOptions } from "./focus-types.js";
+import type {
+	FocusManagerFixed,
+	FocusManagerGuards,
+	FocusManagerOptions,
+	FocusTarget,
+} from "./focus-types.js";
 
 /** Whether `element` is an iframe: focus inside its document makes it the focused element here. */
 function isFrameElement(element: Element | null): boolean {
 	return element != null && getNodeName(element) === "iframe";
 }
 
-/** A resolved focus target, when it is an element. */
-function resolveTarget(target: HTMLElement | null | undefined | boolean | void) {
-	return isHTMLElement(target) ? target : null;
+/** What a focus option's value chooses for `type`: nowhere, the default, or an element. */
+function choiceOf(value: FocusTarget, type: InteractionType) {
+	const resolved = typeof value === "function" ? value(type) : value;
+	return focusChoice(resolved, isHTMLElement(resolved) ? resolved : null);
 }
 
 function getFirstTabbableElement(container: Element | null): Element | null {
@@ -75,27 +92,27 @@ function getFirstTabbableElement(container: Element | null): Element | null {
 	return tabbable(container)[0] || container;
 }
 
-/** The kind of input behind the event that closed the popup. */
-function getEventType(event: Event, lastInteractionType?: InteractionType): InteractionType {
+/** What the event that closed the popup tells of its input. */
+function closingEvent(event: Event, lastInteractionType: InteractionType): ClosingEvent {
 	const win = ownerWindow(elementOf(getTarget(event)));
 	if (event instanceof win.KeyboardEvent) {
-		return "keyboard";
+		return { kind: "keyboard", lastInteractionType };
 	}
 	if (event instanceof win.FocusEvent) {
-		return lastInteractionType || "keyboard";
+		return { kind: "focus", lastInteractionType };
 	}
 	if (isPointerEvent(event)) {
-		return (
-			getPointerType(event) || (isVirtualClick(event) ? "keyboard" : lastInteractionType || "mouse")
-		);
+		const pointerType = getPointerType(event);
+		const virtualClick = isVirtualClick(event);
+		return { kind: "pointer", pointerType, virtualClick, lastInteractionType };
 	}
 	if ("touches" in event) {
-		return "touch";
+		return { kind: "touch", lastInteractionType };
 	}
 	if (isMouseEvent(event)) {
-		return lastInteractionType || (event.detail === 0 ? "keyboard" : "mouse");
+		return { kind: "mouse", clickCount: event.detail, lastInteractionType };
 	}
-	return "";
+	return { kind: "other", lastInteractionType };
 }
 
 // Return focus on an outside press only where `focus({ preventScroll })` works.
@@ -633,30 +650,21 @@ export function useFocusManager(
 				// open's own microtasks). Content still loading is not waited for.
 				void tick().then(() => {
 					const current = options();
-					const value = current.initialFocus ?? true;
-					const resolved =
-						typeof value === "function" ? value(current.openInteractionType || "") : value;
-					if (resolved === undefined || resolved === false) {
-						return;
-					}
-					if (focusedInsideAtOpen || contains(focusElement, previouslyFocused)) {
-						return;
-					}
-					// A focus requested since the open (a list's highlighted item) came after this one:
-					// it wins, as a newer request does.
-					if (focusRequestCount() !== requestsAtOpen) {
-						return;
-					}
 					let focusableElements: FocusableElement[] | null = null;
-					const getDefaultFocusElement = () => {
+					const getDefaultFocusElement = (): FocusableElement => {
 						focusableElements ??= tabbableContent(focusElement);
 						return focusableElements[0] || focusElement;
 					};
-					let elementToFocus: FocusableElement | null | undefined =
-						resolved === true || resolved === null
-							? getDefaultFocusElement()
-							: resolveTarget(resolved);
-					elementToFocus = elementToFocus || getDefaultFocusElement();
+					const elementToFocus = initialFocusTarget<FocusableElement>({
+						choice: choiceOf(current.initialFocus ?? true, current.openInteractionType || ""),
+						focusedInside: focusedInsideAtOpen || contains(focusElement, previouslyFocused),
+						// A focus requested since the open (a list's highlighted item) came after this one.
+						newerRequest: focusRequestCount() !== requestsAtOpen,
+						fallback: getDefaultFocusElement,
+					});
+					if (!elementToFocus) {
+						return;
+					}
 					// A screen reader re-syncs focus right after a synthesized press: focus synchronously.
 					const openEvent = popup.openEvent;
 					const openedByVirtualPress =
@@ -722,70 +730,43 @@ export function useFocusManager(
 				}
 				const doc = ownerDocument(focusElement);
 				const elementFocusedBeforeOpen = activeElement(doc);
+				const focusedElement =
+					elementFocusedBeforeOpen && getNodeName(elementFocusedBeforeOpen) !== "body"
+						? elementFocusedBeforeOpen
+						: null;
 				// Only an explicit `null` interaction type is a programmatic open.
 				const preferPreviousFocus = options().openInteractionType == null;
-				// A press leaves a button without focus in some browsers. The trigger is remembered
-				// then, so a popup opened from inside this one can still return focus to it.
-				const pressedWithoutFocus =
-					!preferPreviousFocus &&
-					anchor != null &&
-					(!elementFocusedBeforeOpen || getNodeName(elementFocusedBeforeOpen) === "body");
-				addPreviouslyFocusedElement(pressedWithoutFocus ? anchor : elementFocusedBeforeOpen);
+				addPreviouslyFocusedElement(
+					focusedBeforeOpen({ programmatic: preferPreviousFocus, anchor, focused: focusedElement }),
+				);
 
 				const onOpenChange = (details: OpenChangeDetails<WebTypes>) => {
 					if (!details.open) {
-						closeType = getEventType(details.event, lastInteractionType);
+						closeType = closeInputType(closingEvent(details.event, lastInteractionType));
 					}
-					// Focus guards move focus themselves; a hover-out never returns focus.
-					if (
-						(details.reason === REASONS.focusOut &&
-							details.trigger?.hasAttribute(FOCUS_GUARD_ATTRIBUTE)) ||
-						(details.reason === REASONS.triggerHover && details.event.type === "mouseleave")
-					) {
-						preventReturnFocus = true;
-					}
-					if (details.reason !== REASONS.outsidePress) {
-						return;
-					}
-					if (details.nested) {
-						preventReturnFocus = false;
-					} else if (
-						(isMouseEvent(details.event) && isVirtualClick(details.event)) ||
-						(isPointerEvent(details.event) && isVirtualPointerEvent(details.event))
-					) {
-						preventReturnFocus = false;
-					} else {
-						preventReturnFocus = !isPreventScrollSupported(ownerDocument(focusElement));
-					}
+					const event = details.event;
+					preventReturnFocus = suppressesReturnFocus({
+						suppressed: preventReturnFocus,
+						reason: details.reason,
+						fromFocusGuard: details.trigger?.hasAttribute(FOCUS_GUARD_ATTRIBUTE) === true,
+						pointerLeft: event.type === "mouseleave",
+						nested: details.nested,
+						virtualPress:
+							(isMouseEvent(event) && isVirtualClick(event)) ||
+							(isPointerEvent(event) && isVirtualPointerEvent(event)),
+						preventScrollSupported: () => isPreventScrollSupported(ownerDocument(focusElement)),
+					});
 				};
 				const stopFollowingOpenChanges = popup.events.on("openchange", onOpenChange);
 
-				const getReturnElement = (type: InteractionType) => {
-					const value = returnFocus ?? true;
-					let resolved = typeof value === "function" ? value(type) : value;
-					if (resolved === undefined || resolved === false) {
-						return null;
-					}
-					if (resolved === null) {
-						resolved = true;
-					}
-					const anchorReturn = anchor?.isConnected ? anchor : null;
-					const previousReturn =
-						elementFocusedBeforeOpen?.isConnected &&
-						getNodeName(elementFocusedBeforeOpen) !== "body"
-							? elementFocusedBeforeOpen
-							: null;
-					let defaultReturn = preferPreviousFocus
-						? previousReturn || anchorReturn
-						: anchorReturn || previousReturn;
-					if (!defaultReturn) {
-						defaultReturn = getPreviouslyFocusedElement() || null;
-					}
-					if (typeof resolved === "boolean") {
-						return defaultReturn;
-					}
-					return resolveTarget(resolved) || defaultReturn || null;
-				};
+				const getReturnElement = (type: InteractionType) =>
+					returnFocusTarget<Element>({
+						choice: choiceOf(returnFocus ?? true, type),
+						preferPrevious: preferPreviousFocus,
+						anchor: anchor?.isConnected ? anchor : null,
+						previous: focusedElement?.isConnected ? focusedElement : null,
+						history: () => getPreviouslyFocusedElement() || null,
+					});
 
 				return () => {
 					stopFollowingOpenChanges();
@@ -811,19 +792,18 @@ export function useFocusManager(
 						if (pendingReturnFocus === job) {
 							pendingReturnFocus = null;
 						}
-						const tabbableReturnElement = getFirstTabbableElement(returnElement);
-						const hasExplicitReturnFocus = typeof returnValue !== "boolean";
+						const first = getFirstTabbableElement(returnElement);
+						const tabbableReturnElement = isHTMLElement(first) ? first : null;
 						if (
-							!job.cancelled &&
-							returnValue &&
-							!preventReturnFocus &&
-							isHTMLElement(tabbableReturnElement) &&
-							// Focus that moved elsewhere after opening is respected.
-							(!hasExplicitReturnFocus &&
-							tabbableReturnElement !== activeEl &&
-							activeEl !== doc.body
-								? isFocusInsidePopupTree
-								: true)
+							tabbableReturnElement &&
+							returnsFocus({
+								cancelled: job.cancelled,
+								suppressed: preventReturnFocus,
+								explicit: typeof returnValue !== "boolean",
+								onTarget: tabbableReturnElement === activeEl,
+								onBody: activeEl === doc.body,
+								inside: isFocusInsidePopupTree,
+							})
 						) {
 							const focusOptions: FocusOptions & { focusVisible?: boolean } = {
 								preventScroll: true,
@@ -837,9 +817,12 @@ export function useFocusManager(
 							// before a popup opened that can take it, unless focus moved on since the close.
 							const focused = activeElement(doc);
 							if (
-								focused !== tabbableReturnElement &&
-								!isElementVisible(tabbableReturnElement) &&
-								(!focused || focused === doc.body || contains(positioner, focused))
+								returnsToHistory({
+									targetTookFocus: focused === tabbableReturnElement,
+									targetVisible: isElementVisible(tabbableReturnElement),
+									onBody: !focused || focused === doc.body,
+									inside: contains(positioner, focused),
+								})
 							) {
 								const fallback = getFirstTabbableElement(
 									getFocusablePreviouslyFocusedElement() ?? null,
