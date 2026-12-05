@@ -1,9 +1,9 @@
-// FocusOpenStore on a tooltip: opening on visible focus after `delay`, a press or a hand-over
+// FocusOpenInteraction on a tooltip: opening on visible focus after `delay`, a press or a hand-over
 // blocking the next focus, the close after a blur, the window losing focus, and a stop.
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 
-import { FocusOpenStore } from "../../../src/foundation/focus/index.js";
+import { FocusOpenInteraction } from "../../../src/foundation/focus/index.js";
 import { REASONS } from "../../../src/foundation/kernel/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
 import { element, event } from "../../kit/kit-stand-ins.js";
@@ -12,7 +12,7 @@ import { createTooltip } from "../../kit/kit-tooltip.svelte.js";
 /** A tooltip and its focus opening, as Tooltip.Trigger builds it, with `delay`. */
 function setup(delay?: number) {
 	const { store, scheduler } = createTooltip();
-	const intent = new FocusOpenStore(() => ({ delay }), { popup: () => store.popup });
+	const intent = new FocusOpenInteraction(() => ({ delay }), { popup: () => store.popup });
 	return { store, scheduler, intent, trigger: element("t") };
 }
 
@@ -23,7 +23,7 @@ const visible = (trigger: Element, fromOtherTrigger = false) => ({
 	fromOtherTrigger,
 });
 
-describe("FocusOpenStore", () => {
+describe("FocusOpenInteraction", () => {
 	it("opens on visible focus, and a press blocks reopening that trigger until the pointer leaves", () => {
 		const { store, intent, trigger } = setup();
 		intent.focus(focusIn, { trigger, visible: false, fromOtherTrigger: false });

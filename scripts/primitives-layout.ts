@@ -158,11 +158,14 @@ function checkFolder(
 	return findings;
 }
 
-/** Whether a class or wiring's name holds every idea word of its file, a plural matching too. */
+/**
+ * Whether a class or wiring's name holds every idea word of its file, a plural matching too, in
+ * any case: an acronym (`CSPSettings`) is one word.
+ */
 function carriesIdea(name: string, ideaWords: string[]): boolean {
 	const words = name
 		.replace(/^(?:use|attach)(?=[A-Z])/, "")
-		.split(/(?=[A-Z])/)
+		.split(/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/)
 		.map((word) => word.toLowerCase());
 	return ideaWords.every((idea) =>
 		words.some((word) => word === idea || `${word}s` === idea || word === `${idea}s`),

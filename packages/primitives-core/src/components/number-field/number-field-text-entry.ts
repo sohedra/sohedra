@@ -88,7 +88,7 @@ export interface NumberFieldTextEntryView<T extends PlatformTypes = PlatformType
 }
 
 /** What a number field's text entry is given once, when it is built. */
-export interface NumberFieldTextEntryStoreDeps<T extends PlatformTypes> {
+export interface NumberFieldTextEntryDeps<T extends PlatformTypes> {
 	/** The number field the text is entered into. */
 	readonly root: NumberFieldTextEntryView<T>;
 }
@@ -97,12 +97,12 @@ export interface NumberFieldTextEntryStoreDeps<T extends PlatformTypes> {
  * Text entry in NumberField.Input: typing, pasting, keys, the wheel, blur, and browser autofill
  * of the hidden input. Each method is an intent the platform calls with the facts of its event.
  */
-export class NumberFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> {
+export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #store: NumberFieldTextEntryView<T>;
 
 	/** Pure: reads nothing until an intent runs. */
-	constructor(deps: NumberFieldTextEntryStoreDeps<T>) {
+	constructor(deps: NumberFieldTextEntryDeps<T>) {
 		this.#store = deps.root;
 	}
 

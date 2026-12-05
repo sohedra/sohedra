@@ -50,7 +50,7 @@ export function changeOpen<T extends PlatformTypes>(
 }
 
 /** A trigger's hover props. Read when a pointer event arrives, so they may change freely. */
-export interface HoverTriggerStoreProps<T extends PlatformTypes = PlatformTypes> {
+export interface HoverTriggerInteractionProps<T extends PlatformTypes = PlatformTypes> {
 	/** Whether hovering the trigger opens the popup. */
 	readonly enabled: boolean;
 	/** Only mouse-like pointers open on hover. */
@@ -105,7 +105,7 @@ export interface HoverTriggerLeave<T extends PlatformTypes = PlatformTypes> {
 }
 
 /** What a trigger's hover store is given once. */
-export interface HoverTriggerStoreDeps<T extends PlatformTypes = PlatformTypes> {
+export interface HoverTriggerInteractionDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The popup it opens and closes: a function, since a handle can give the trigger another. */
 	readonly popup: () => PopupView<T>;
 	/**
@@ -120,10 +120,10 @@ export interface HoverTriggerStoreDeps<T extends PlatformTypes = PlatformTypes> 
  * closes the popup. Its `popup` is a function because a trigger attached through a handle can be
  * given another popup.
  */
-export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
+export class HoverTriggerInteraction<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #popup: () => PopupView<T>;
-	readonly #props: () => HoverTriggerStoreProps<T>;
+	readonly #props: () => HoverTriggerInteractionProps<T>;
 	readonly #flush: () => void;
 
 	// 2. Owned objects
@@ -131,7 +131,7 @@ export class HoverTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	#hoverCloseActive = false;
 
 	/** `props` is read when a pointer event arrives, so they may change freely. */
-	constructor(props: () => HoverTriggerStoreProps<T>, deps: HoverTriggerStoreDeps<T>) {
+	constructor(props: () => HoverTriggerInteractionProps<T>, deps: HoverTriggerInteractionDeps<T>) {
 		this.#popup = deps.popup;
 		this.#props = props;
 		this.#flush = deps.flush;

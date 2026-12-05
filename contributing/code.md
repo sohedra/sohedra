@@ -73,8 +73,8 @@ clever for its own sake. The rules hold in every package; the primitives add the
 A name's first or last word says what it is. The list is closed. A class is named for what it holds
 (`Presence`, `ClaimedValue`, `PopupOpenRecord`). Only a part's own store ends in `Store`: the class
 a part builds and renders its state from (`SwitchStore`, `PopupTriggerStore`). Older classes such as
-`PopupStore`, `ActiveTriggerStore`, `CollectionStore` and `HoverTriggerStore` end in `Store` without
-being one; each takes a name for what it holds when a change reworks its file.
+`PopupStore`, `ActiveTriggerStore` and `CollectionStore` end in `Store` without being one; each
+takes a name for what it holds when a change reworks its file.
 
 | Word                             | Is                                                                                       |
 | -------------------------------- | ---------------------------------------------------------------------------------------- |

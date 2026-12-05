@@ -14,7 +14,7 @@
 <script lang="ts">
 	import type { UIEventHandler } from "svelte/elements";
 
-	import { attachmentProps, attachRef, CspContext, Part } from "../../foundation/kernel/index.js";
+	import { attachmentProps, attachRef, CSPContext, Part } from "../../foundation/kernel/index.js";
 	import {
 		attachDisableScrollbarStyle,
 		DISABLE_SCROLLBAR_CLASS_NAME,
@@ -28,7 +28,7 @@
 	// 2. Store and context
 	const select = SelectRootContext.get("Select.List");
 	const popup = SelectPopupContext.get("Select.List");
-	const csp = CspContext.current();
+	const csp = CSPContext.current();
 
 	// 4. Own wiring
 	const onscroll: UIEventHandler<HTMLElement> = (event) => popup.handleScroll(event.currentTarget);

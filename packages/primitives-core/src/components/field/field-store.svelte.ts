@@ -24,7 +24,7 @@ import {
 } from "../../foundation/kernel/index.js";
 import { getFormError, isFormError } from "./field-rules.js";
 import type { FieldValidate } from "./field-types.js";
-import { FieldValidationStore, type FieldValidationView } from "./field-validation-store.js";
+import { FieldValidation, type FieldValidationView } from "./field-validation.js";
 
 /** The Field.Root props the store reads. */
 export interface FieldStoreProps {
@@ -85,7 +85,7 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 	readonly #scheduler: Scheduler;
 
 	// 2. Owned objects
-	readonly #validation: FieldValidationStore;
+	readonly #validation: FieldValidation;
 	/** Native inputs keyed by the control (owner token) that registered them; opaque to core. */
 	readonly #inputs = new Map<object, Map<T["element"], InputRegistration<T>>>();
 	readonly #control = new ClaimedValue<FieldControlRegistration<T>>();
@@ -176,7 +176,7 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 		this.#form = deps.form;
 		this.#source = deps.validitySource;
 		this.#scheduler = deps.platform.scheduler;
-		this.#validation = new FieldValidationStore({ field: this, scheduler: this.#scheduler });
+		this.#validation = new FieldValidation({ field: this, scheduler: this.#scheduler });
 		this.#markedDirty = props().dirty ?? false;
 	}
 

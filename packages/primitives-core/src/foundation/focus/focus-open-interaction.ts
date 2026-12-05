@@ -19,13 +19,13 @@ export type FocusOpenView<T extends PlatformTypes = PlatformTypes> = Pick<
 >;
 
 /** A trigger's focus props. Read when focus arrives, so they may change freely. */
-export interface FocusOpenStoreProps {
+export interface FocusOpenInteractionProps {
 	/** Waits this long after focus before opening, in ms. */
 	readonly delay?: number | undefined;
 }
 
 /** What a trigger's focus opening is given once. */
-export interface FocusOpenStoreDeps<T extends PlatformTypes = PlatformTypes> {
+export interface FocusOpenInteractionDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The popup it opens and closes: a function, since a handle can give the trigger another. */
 	readonly popup: () => FocusOpenView<T>;
 }
@@ -61,9 +61,9 @@ type FocusEvent<T extends PlatformTypes> = PlatformEvent<T, typeof REASONS.trigg
  * press or Escape blocks its reopening on focus until the pointer leaves or focus moves away; so
  * does leaving the window with the trigger focused while closed.
  */
-export class FocusOpenStore<T extends PlatformTypes = PlatformTypes> {
+export class FocusOpenInteraction<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
-	readonly #props: () => FocusOpenStoreProps;
+	readonly #props: () => FocusOpenInteractionProps;
 	readonly #popup: () => FocusOpenView<T>;
 
 	// 2. Owned objects
@@ -74,7 +74,7 @@ export class FocusOpenStore<T extends PlatformTypes = PlatformTypes> {
 	#blockedTrigger: T["element"] | null = null;
 
 	/** `props` is read when focus arrives, so they may change freely. */
-	constructor(props: () => FocusOpenStoreProps, deps: FocusOpenStoreDeps<T>) {
+	constructor(props: () => FocusOpenInteractionProps, deps: FocusOpenInteractionDeps<T>) {
 		this.#props = props;
 		this.#popup = deps.popup;
 		// A detached trigger's popup changes when a Root attaches: time comes from the current one.

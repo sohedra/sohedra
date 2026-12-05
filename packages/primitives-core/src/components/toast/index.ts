@@ -42,7 +42,7 @@ export type {
 	ToastViewportState,
 } from "./toast-types.js";
 export {
-	ToastViewportStore,
-	type ToastViewportStoreDeps,
+	ToastViewportInteraction,
+	type ToastViewportInteractionDeps,
 	type ToastViewportView,
-} from "./toast-viewport-store.js";
+} from "./toast-viewport-interaction.js";

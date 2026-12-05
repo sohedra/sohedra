@@ -4,11 +4,11 @@
 import { type PlatformTypes, Timeout } from "../kernel/index.js";
 import type { PopupView } from "../popup/index.js";
 import { getDelay, hasOpenChild, isHoverOpenEvent, isPinned } from "./hover-rules.js";
-import { changeOpen } from "./hover-trigger-store.js";
+import { changeOpen } from "./hover-trigger-interaction.js";
 import type { HoverEvent } from "./hover-types.js";
 
 /** The popup element's hover props. Read when a pointer event arrives. */
-export interface HoverPopupStoreProps {
+export interface HoverPopupInteractionProps {
 	/** Whether hovering the popup keeps it open. */
 	readonly enabled: boolean;
 	/** How long to wait before closing once the pointer leaves, in ms. */
@@ -16,7 +16,7 @@ export interface HoverPopupStoreProps {
 }
 
 /** What the popup's hover store is given once. */
-export interface HoverPopupStoreDeps<T extends PlatformTypes = PlatformTypes> {
+export interface HoverPopupInteractionDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The popup it keeps open and closes. */
 	readonly popup: PopupView<T>;
 	/**
@@ -31,10 +31,10 @@ export interface HoverPopupStoreDeps<T extends PlatformTypes = PlatformTypes> {
  * when the pointer leaves, unless it moved into a trigger, a nested popup or the safe polygon,
  * or the popup was opened by a click.
  */
-export class HoverPopupStore<T extends PlatformTypes = PlatformTypes> {
+export class HoverPopupInteraction<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #popup: PopupView<T>;
-	readonly #props: () => HoverPopupStoreProps;
+	readonly #props: () => HoverPopupInteractionProps;
 	readonly #flush: () => void;
 
 	// 2. Owned objects
@@ -45,7 +45,7 @@ export class HoverPopupStore<T extends PlatformTypes = PlatformTypes> {
 	#removeChildClosedListener: (() => void) | null = null;
 
 	/** `props` is read when a pointer event arrives. */
-	constructor(props: () => HoverPopupStoreProps, deps: HoverPopupStoreDeps<T>) {
+	constructor(props: () => HoverPopupInteractionProps, deps: HoverPopupInteractionDeps<T>) {
 		this.#popup = deps.popup;
 		this.#props = props;
 		this.#flush = deps.flush;

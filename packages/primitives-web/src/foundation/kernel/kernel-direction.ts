@@ -6,7 +6,7 @@ import { defineContext, type TextDirection } from "@sohedra/primitives-core/foun
 export type { TextDirection };
 
 /** Holds the text direction a DirectionProvider sets for its descendants. */
-export class DirectionStore {
+export class DirectionSetting {
 	#get: () => TextDirection;
 
 	constructor(get: () => TextDirection) {
@@ -20,8 +20,8 @@ export class DirectionStore {
 }
 
 /** The text direction a part sits in: a DirectionProvider sets its store. `ltr` outside one. */
-export const DirectionContext = defineContext<DirectionStore>("DirectionProvider", {
-	fallback: /* @__PURE__ */ new DirectionStore(() => "ltr"),
+export const DirectionContext = defineContext<DirectionSetting>("DirectionProvider", {
+	fallback: /* @__PURE__ */ new DirectionSetting(() => "ltr"),
 });
 
 /** The text direction `useDirection` reads: `current` follows the nearest DirectionProvider. */

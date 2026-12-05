@@ -38,6 +38,8 @@ export const TOPICS = [
 	"reactivity",
 	"manager",
 	"labels",
+	"validation",
+	"viewport",
 ] as const;
 const QUALIFIERS = ["async", "production", "svelte"];
 const PLATFORM_KINDS: Record<string, string[]> = {

@@ -1,6 +1,6 @@
 import type {
-	HoverPopupStoreProps,
-	HoverTriggerStoreProps,
+	HoverPopupInteractionProps,
+	HoverTriggerInteractionProps,
 } from "@sohedra/primitives-core/foundation/hover";
 import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import type { PhysicalSide } from "@sohedra/primitives-core/foundation/position";
@@ -8,7 +8,7 @@ import type { PhysicalSide } from "@sohedra/primitives-core/foundation/position"
 import type { Props, WebTypes } from "../kernel/index.js";
 
 /** A trigger's hover options, as a plain object the part builds from its props and store. */
-export interface HoverTriggerOptions extends HoverTriggerStoreProps<WebTypes> {
+export interface HoverTriggerOptions extends HoverTriggerInteractionProps<WebTypes> {
 	/** The popup the trigger reads now: a handle's store changes when a Root attaches. */
 	readonly popup: PopupView<WebTypes>;
 	/** Whether this trigger is the popup's active one. */
@@ -25,7 +25,7 @@ export interface HoverTriggerOptions extends HoverTriggerStoreProps<WebTypes> {
 }
 
 /** The Popup's hover options, as a plain object the part builds from its props and store. */
-export interface HoverPopupOptions extends HoverPopupStoreProps {
+export interface HoverPopupOptions extends HoverPopupInteractionProps {
 	/** The element the pointer enters and leaves as the popup: the Positioner's when absent. */
 	readonly floatingElement?: Element | null | undefined;
 	/** Where a pointer block applies (a navigation menu's list): the page when absent. */

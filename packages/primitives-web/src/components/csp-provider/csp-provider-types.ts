@@ -1,9 +1,7 @@
 import type { Snippet } from "svelte";
 
 /** The state of CSPProvider, which renders no element. */
-interface CspProviderState {}
-
-export type { CspProviderState as CSPProviderState };
+export interface CSPProviderState {}
 
 /** The props of CSPProvider. */
 export interface CSPProviderProps {

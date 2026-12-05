@@ -78,9 +78,9 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: the composite's item view, with one item metadata type for composites (findings row F48, unit 6).",
 	"packages/primitives-web/src/components/toolbar/toolbar-root.svelte#context-cast":
 		"todo: the composite's item view, with one item metadata type for composites (findings row F48, unit 6).",
-	"packages/primitives-core/src/components/field/field-validation-store.ts#flag:revalidate":
+	"packages/primitives-core/src/components/field/field-validation.ts#flag:revalidate":
 		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-core/src/components/field/field-validation-store.ts#flag:cancelPending":
+	"packages/primitives-core/src/components/field/field-validation.ts#flag:cancelPending":
 		"todo: a named options object (findings row F33, quality pass).",
 	"packages/primitives-core/src/foundation/hover/hover-rules.ts#flag:strict":
 		"todo: a named options object (findings row F33, quality pass).",
@@ -134,6 +134,14 @@ export function checkPrimitivesConcepts(root: string): string[] {
 				findings.push({
 					key: `${file}#derived-literal`,
 					message: `${file}:${lineOf(found.index)}: a \`$derived\` of a literal never changes. Make it a plain field or a constant (contributing/architecture.md § Stores).`,
+				});
+			}
+			for (const found of code.matchAll(CLASS)) {
+				const name = found[1];
+				if (!name?.endsWith("Store") || file.endsWith(".svelte.ts")) continue;
+				findings.push({
+					key: `${file}#store-name`,
+					message: `${file}:${lineOf(found.index)}: ${name} holds no runes. Only a class with reactive state is a \`…Store\`; name it for what it holds (contributing/architecture.md § Stores).`,
 				});
 			}
 			if (pkg === "primitives-core") {

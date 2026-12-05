@@ -66,7 +66,11 @@ export function checkPrimitivesNames(root: string): string[] {
 						message: `${file}: ${name} ends in "${ending}", which the word list leaves out: ${BANNED_ENDINGS[ending]}.`,
 					});
 				}
-				if (name.endsWith("State") && name !== "State" && !parts.has(name.slice(0, -5))) {
+				if (
+					name.endsWith("State") &&
+					name !== "State" &&
+					!parts.has(name.slice(0, -5).toLowerCase())
+				) {
 					findings.push({
 						key,
 						message: `${file}: ${name} isn't a part's public state (<Component><Part>State). Name a view \`…View\`, constructor inputs \`…Props\`/\`…Deps\`, a call's options \`…Options\`.`,
@@ -78,7 +82,10 @@ export function checkPrimitivesNames(root: string): string[] {
 	return unexempted(findings, EXEMPTIONS, "scripts/primitives-names.ts");
 }
 
-/** Every `<Component><Part>` the platform packages render, from their part files. */
+/**
+ * Every `<Component><Part>` the platform packages render, from their part files, lowercased: an
+ * acronym (`CSPProvider`) matches its kebab words (`csp-provider`) in any case.
+ */
 function partNames(root: string): Set<string> {
 	const names = new Set<string>();
 	const pascal = (kebab: string): string =>
@@ -91,8 +98,8 @@ function partNames(root: string): Set<string> {
 			if (!existsSync(dir)) continue;
 			for (const file of readdirSync(dir)) {
 				const part = new RegExp(`^${component}-([a-z0-9-]+)\\.svelte$`).exec(file)?.[1];
-				if (part !== undefined) names.add(pascal(component) + pascal(part));
-				if (file === `${component}.svelte`) names.add(pascal(component));
+				if (part !== undefined) names.add((pascal(component) + pascal(part)).toLowerCase());
+				if (file === `${component}.svelte`) names.add(pascal(component).toLowerCase());
 			}
 		}
 	}

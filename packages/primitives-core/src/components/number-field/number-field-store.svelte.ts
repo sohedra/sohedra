@@ -21,7 +21,7 @@ import {
 	type NumberFormatOptionsWithRounding,
 	toValidatedNumber,
 } from "../../foundation/number/index.js";
-import { NumberFieldTextEntryStore } from "./number-field-text-entry-store.js";
+import { NumberFieldTextEntry } from "./number-field-text-entry.js";
 import type {
 	NumberFieldDirection,
 	NumberFieldDirectionalChangeReason,
@@ -135,7 +135,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	/** The input's id in its labelable (a Field's label points at it). */
 	readonly controlId: LabelableControlId;
 	/** Text entry in the input and autofill of the hidden input. */
-	readonly textEntry: NumberFieldTextEntryStore<T>;
+	readonly textEntry: NumberFieldTextEntry<T>;
 
 	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	#scrubbing = $state(false);
@@ -261,7 +261,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 			labelable: deps.labelable,
 			defaultId: deps.defaultId,
 		});
-		this.textEntry = new NumberFieldTextEntryStore<T>({ root: this });
+		this.textEntry = new NumberFieldTextEntry<T>({ root: this });
 	}
 
 	/** The field the number field is in. */

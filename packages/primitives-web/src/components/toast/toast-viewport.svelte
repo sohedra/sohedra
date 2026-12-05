@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import { watch } from "@sohedra/primitives-core/foundation/kernel";
-	import { ToastViewportStore } from "@sohedra/primitives-core/toast";
+	import { ToastViewportInteraction } from "@sohedra/primitives-core/toast";
 	import type {
 		FocusEventHandler,
 		KeyboardEventHandler,
@@ -37,7 +37,7 @@
 
 	// 2. Store and context
 	const provider = ToastProviderContext.get("Toast.Viewport");
-	const viewportStore = new ToastViewportStore<WebTypes>({ provider });
+	const viewportStore = new ToastViewportInteraction<WebTypes>({ provider });
 
 	// 4. Own wiring
 	const viewport = () => provider.viewport as HTMLElement | null;

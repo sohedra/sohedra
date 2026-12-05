@@ -1,6 +1,6 @@
 // Opening a popup while its trigger has keyboard focus, on the web: the trigger's focus and blur,
 // with where focus came from and went, forwarded to the focus opening in core.
-import { FocusOpenStore } from "@sohedra/primitives-core/foundation/focus";
+import { FocusOpenInteraction } from "@sohedra/primitives-core/foundation/focus";
 import type { OpenChangeDetails, PopupView } from "@sohedra/primitives-core/foundation/popup";
 import { on } from "svelte/events";
 
@@ -58,7 +58,7 @@ function matchesFocusVisible(element: Element): boolean {
 export function useFocusOpen(options: () => FocusOpenOptions): FocusOpen {
 	const popup = $derived(options().popup);
 	const enabled = $derived(options().enabled);
-	const focus = new FocusOpenStore<WebTypes>(() => ({ delay: options().delay }), {
+	const focus = new FocusOpenInteraction<WebTypes>(() => ({ delay: options().delay }), {
 		popup: () => popup,
 	});
 

@@ -12,7 +12,7 @@ interface TimerEntry {
 }
 
 /** What the toasts' timers are given once. */
-export interface ToastTimerStoreDeps {
+export interface ToastTimersDeps {
 	/** The platform's clock and timers. */
 	readonly scheduler: Scheduler;
 	/** Whether a timer scheduled now waits for a resume: the stack holds the user's attention. */
@@ -23,7 +23,7 @@ export interface ToastTimerStoreDeps {
  * The toasts' auto-dismiss timers, paused and resumed together: a pause keeps each timer's time
  * left, and a timer scheduled while the stack holds the user's attention starts paused.
  */
-export class ToastTimerStore {
+export class ToastTimers {
 	// 1. Inputs
 	readonly #scheduler: Scheduler;
 	readonly #startPaused: () => boolean;
@@ -34,7 +34,7 @@ export class ToastTimerStore {
 	// 3. State. Nothing renders it.
 	#paused = false;
 
-	constructor(deps: ToastTimerStoreDeps) {
+	constructor(deps: ToastTimersDeps) {
 		this.#scheduler = deps.scheduler;
 		this.#startPaused = deps.startPaused;
 	}

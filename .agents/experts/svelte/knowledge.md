@@ -151,7 +151,8 @@ Read `contributing/architecture.md`, then Switch (`primitives-core/src/component
   its attachment inside the props, under a key made once. `Props` reaches `Part`; Svelte's element
   attribute types type what spreads on a plain element.
 - **Contexts** come from `defineContext` (over `createContext`); a root sets the store, others get
-  it with their part's name (`get("Popover.Title")`), or `getOr(NULL_…)` when it's optional.
+  it with their part's name (`get("Popover.Title")`), `current()` when the context carries a
+  fallback (a null field, `ltr`), or `getOr(null)` for an optional parent.
 - **State comes from core:** a part renders `store.state`, `store.<part>State` or the state of a
   store it builds (`PopupTriggerStore`), never an object of its own.
 - **Refs** go through `attachRef` (`primitives-web/src/foundation/kernel/kernel-ref.ts`), which

@@ -19,10 +19,10 @@ export {
 } from "./otp-field-store.svelte.js";
 export {
 	type OTPFieldSlotUpdate,
-	OTPFieldTextEntryStore,
-	type OTPFieldTextEntryStoreDeps,
+	OTPFieldTextEntry,
+	type OTPFieldTextEntryDeps,
 	type OTPFieldTextEntryView,
-} from "./otp-field-text-entry-store.js";
+} from "./otp-field-text-entry.js";
 export type {
 	OTPFieldEntryReason,
 	OTPFieldInputState,

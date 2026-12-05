@@ -1,11 +1,11 @@
-// FieldValidationStore: native constraints and the user's validator, sync and async, revalidation
+// FieldValidation: native constraints and the user's validator, sync and async, revalidation
 // while the user fixes a field, debounce on the fake clock, and stale results dropped.
 
 import { describe, expect, it, type Mock, vi } from "vitest";
 
 import {
 	type FieldValidateResult,
-	FieldValidationStore,
+	FieldValidation,
 	type FieldValidationView,
 } from "../../../src/components/field/index.js";
 import {
@@ -115,7 +115,7 @@ function setup() {
 		}),
 	};
 	const { scheduler } = createFakePlatform();
-	const runner = new FieldValidationStore({ field: host, scheduler });
+	const runner = new FieldValidation({ field: host, scheduler });
 	return { source, host, runner, scheduler };
 }
 
@@ -132,7 +132,7 @@ function deferred<T>() {
 
 const lastPublished = (host: FakeField) => host.publish.mock.lastCall?.[0] as FieldValidityData;
 
-describe("FieldValidationStore", () => {
+describe("FieldValidation", () => {
 	describe("commit", () => {
 		it("publishes native errors without calling validate outside onChange validation", async () => {
 			const { source, host, runner } = setup();

@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { PATIENT_CLICK_THRESHOLD } from "../../../src/components/popover/index.js";
 import {
 	HoverInteraction,
-	HoverPopupStore,
+	HoverPopupInteraction,
 	SafePolygonSession,
 } from "../../../src/foundation/hover/index.js";
 import { REASONS } from "../../../src/foundation/kernel/index.js";
@@ -191,7 +191,7 @@ describe("a close from outside", () => {
 
 		it("doesn't close a popup pinned from inside when the pointer leaves it, only while open", () => {
 			const { store, view, hover, close, scheduler } = setupWithAppOpen();
-			const popup = new HoverPopupStore(() => ({ enabled: true, closeDelay: 0 }), {
+			const popup = new HoverPopupInteraction(() => ({ enabled: true, closeDelay: 0 }), {
 				popup: view,
 				flush: flushSync,
 			});
@@ -366,7 +366,7 @@ describe("a close from outside", () => {
 
 		it("reports no hover close when the pointer leaves the popup after a close from outside", () => {
 			const { store, view, hover, close, onOpenChange, scheduler } = setupWithAppOpen();
-			const popup = new HoverPopupStore(() => ({ enabled: true, closeDelay: 30 }), {
+			const popup = new HoverPopupInteraction(() => ({ enabled: true, closeDelay: 30 }), {
 				popup: view,
 				flush: flushSync,
 			});

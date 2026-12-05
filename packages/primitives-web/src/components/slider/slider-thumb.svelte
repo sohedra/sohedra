@@ -36,7 +36,7 @@
 		attachmentProps,
 		attachRef,
 		contains,
-		CspContext,
+		CSPContext,
 		mergeProps,
 		ownerWindow,
 		Part,
@@ -81,7 +81,7 @@
 
 	// 2. Store and context
 	const slider = SliderRootContext.get("Slider.Thumb");
-	const csp = CspContext.current();
+	const csp = CSPContext.current();
 	const field = slider.field;
 	const range = $derived(slider.values.length > 1);
 	// Only a single thumb names the labelable's control (a Field's label points at it).

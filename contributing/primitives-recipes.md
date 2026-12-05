@@ -123,8 +123,8 @@ most containers are this.
   the disabled half (`focusableWhenDisabledProps`). Button's state is `{ disabled }`, made in its
   script.
 - **Providers** (DirectionProvider, CSPProvider) render no element: each sets a kernel context
-  (`DirectionContext`, `CspContext`) that the parts read with `getOr` and a null object (`LTR`,
-  `DEFAULT_CSP`). A part that renders an inline `<style>` or `<script>` takes the CSP settings'
+  (`DirectionContext`, `CSPContext`) whose fallback (`ltr`, no nonce) the parts read outside one
+  with `current()`. A part that renders an inline `<style>` or `<script>` takes the CSP settings'
   nonce and leaves the style out when they disable style elements.
 - **List popup members:** Select now; Combobox (and Autocomplete) as it moves in. Select.Positioner
   doesn't render the shared `AnchoredPositioner`: while its selected item is aligned with the

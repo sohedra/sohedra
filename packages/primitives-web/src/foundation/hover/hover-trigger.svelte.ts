@@ -1,6 +1,6 @@
 import {
 	type HoverTriggerTarget,
-	HoverTriggerStore,
+	HoverTriggerInteraction,
 	type SafePolygonSession,
 } from "@sohedra/primitives-core/foundation/hover";
 import type { OpenChangeDetails, PopupView } from "@sohedra/primitives-core/foundation/popup";
@@ -154,7 +154,7 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 	// Value-compared views of the options an effect depends on: the effect re-runs when the value
 	// changes, not when any signal the options object reads does.
 	const popup = $derived(options().popup);
-	const hover = new HoverTriggerStore<WebTypes>(options, {
+	const hover = new HoverTriggerInteraction<WebTypes>(options, {
 		popup: () => popup,
 		flush: flushSync,
 	});

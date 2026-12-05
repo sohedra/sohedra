@@ -16,7 +16,7 @@
 	import { FOCUSABLE_POPUP_PROPS } from "../../foundation/focus/index.js";
 	import {
 		attachmentProps,
-		CspContext,
+		CSPContext,
 		DirectionContext,
 		mergePropsN,
 		mergeStyles,
@@ -45,7 +45,7 @@
 	const select = SelectRootContext.get("Select.Popup");
 	const positioner = SelectPositionerContext.get("Select.Popup");
 	const direction = DirectionContext.current();
-	const csp = CspContext.current();
+	const csp = CSPContext.current();
 	const insideToolbar = ToolbarRootContext.getOr(null) !== null;
 
 	// 3. Shared behaviours

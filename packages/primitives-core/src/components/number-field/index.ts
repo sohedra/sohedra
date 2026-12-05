@@ -19,11 +19,11 @@ export {
 	type NumberFieldStoreProps,
 } from "./number-field-store.svelte.js";
 export {
-	NumberFieldTextEntryStore,
-	type NumberFieldTextEntryStoreDeps,
+	NumberFieldTextEntry,
+	type NumberFieldTextEntryDeps,
 	type NumberFieldTextEntryView,
 	type NumberFieldWheelSource,
-} from "./number-field-text-entry-store.js";
+} from "./number-field-text-entry.js";
 export type {
 	NumberFieldChangeEventCustomProperties,
 	NumberFieldDecrementState,

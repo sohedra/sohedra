@@ -9,7 +9,7 @@ import {
 	findFocusSuccessor,
 	toastStackIndex,
 } from "./toast-rules.js";
-import { ToastTimerStore } from "./toast-timer-store.js";
+import { ToastTimers } from "./toast-timers.js";
 import type {
 	StoredToast,
 	ToastFocusSource,
@@ -79,7 +79,7 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #readFocus: (viewport: T["element"] | null) => ToastFocusSource;
 
 	// 2. Owned objects
-	readonly #timers: ToastTimerStore;
+	readonly #timers: ToastTimers;
 
 	// 3. State
 	// The toasts as the intents left them; `toasts` marks the ones the limit hides.
@@ -117,7 +117,7 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 		this.#props = props;
 		this.#platform = deps.platform;
 		this.#readFocus = deps.readFocus;
-		this.#timers = new ToastTimerStore({
+		this.#timers = new ToastTimers({
 			scheduler: deps.platform.scheduler,
 			startPaused: () => this.expandedOrOutOfFocus,
 		});

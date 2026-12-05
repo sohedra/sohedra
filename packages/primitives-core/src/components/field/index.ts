@@ -38,8 +38,8 @@ export type {
 	FieldValidityState,
 } from "./field-types.js";
 export {
-	FieldValidationStore,
-	type FieldValidationStoreDeps,
+	FieldValidation,
+	type FieldValidationDeps,
 	type FieldValidationView,
-} from "./field-validation-store.js";
+} from "./field-validation.js";
 export { FieldValidityStore, type FieldValidityStoreDeps } from "./field-validity-store.svelte.js";

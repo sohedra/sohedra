@@ -186,8 +186,9 @@ primitives-lynx   <x>-<part>.test.ts  <x>.<topic>.test.ts  <x>.conformance.test.
   `selection`, `swipe`, `detached-triggers`, `lifecycle` (a popup's open pipeline over time),
   `bindings` (what only Svelte has: `bind:`, snippets, context, attachments), `reactivity` (effect
   and listener counts, teardown), `manager` (the toast manager's calls: add, update, close,
-  promise), `labels` (label parts naming their root). A new topic is added here and in
-  `scripts/primitives-tests.ts` in the same change.
+  promise), `labels` (label parts naming their root), `validation` (a field's validation: native
+  constraints, the validator, revalidation), `viewport` (what the toast viewport's interactions do
+  to the stack). A new topic is added here and in `scripts/primitives-tests.ts` in the same change.
 - **Qualifiers,** after the topic: `.async` (async mode only), `.production` (its own `esm-env`
   mock), `.svelte` (runes in the file).
 - **Every test folder** holds its test files flat and one flat `fixtures/` with its `.svelte`

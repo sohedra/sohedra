@@ -7,10 +7,10 @@ export {
 	type SohedraGenericEventDetails,
 } from "./kernel-change-details.js";
 export { attachClaim, useClaimedId } from "./kernel-claim.svelte.js";
-export { CspContext, CspStore } from "./kernel-csp.js";
+export { CSPContext, CSPSettings } from "./kernel-csp.js";
 export {
 	DirectionContext,
-	DirectionStore,
+	DirectionSetting,
 	type DirectionValue,
 	useDirection,
 } from "./kernel-direction.js";

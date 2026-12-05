@@ -24,7 +24,7 @@ import {
 	watch,
 } from "../../foundation/kernel/index.js";
 import { getOTPValidation, normalizeOTPValue, type OTPValidationType } from "./otp-field-rules.js";
-import { OTPFieldTextEntryStore } from "./otp-field-text-entry-store.js";
+import { OTPFieldTextEntry } from "./otp-field-text-entry.js";
 import type {
 	OTPFieldEntryReason,
 	OTPFieldInputState,
@@ -132,7 +132,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	/** The root's `aria-labelledby`: its own, the Field's label, or the first slot's native label. */
 	readonly labels: ControlLabels;
 	/** Typing, pasting, autofill and keys in the slots. */
-	readonly textEntry: OTPFieldTextEntryStore<T>;
+	readonly textEntry: OTPFieldTextEntry<T>;
 	/** The wait after a slot lost focus without saying where focus went (see `slotFocusOut`). */
 	readonly #leaveTimeout: Timeout;
 
@@ -247,7 +247,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 			enableFallback: true,
 			sourceId: this.controlId.value,
 		}));
-		this.textEntry = new OTPFieldTextEntryStore<T>({ root: this });
+		this.textEntry = new OTPFieldTextEntry<T>({ root: this });
 		this.#leaveTimeout = new Timeout(deps.platform.scheduler);
 		this.#focusedIndex = Math.min(this.value.length, this.length - 1);
 	}

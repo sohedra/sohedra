@@ -50,7 +50,7 @@ export interface OTPFieldTextEntryView<T extends PlatformTypes = PlatformTypes> 
 }
 
 /** What an OTP field's text entry is given once, when it is built. */
-export interface OTPFieldTextEntryStoreDeps<T extends PlatformTypes> {
+export interface OTPFieldTextEntryDeps<T extends PlatformTypes> {
 	/** The OTP field the text is entered into. */
 	readonly root: OTPFieldTextEntryView<T>;
 }
@@ -61,12 +61,12 @@ export interface OTPFieldTextEntryStoreDeps<T extends PlatformTypes> {
  * autofill of the hidden input replaces the whole value. Each change that goes through queues
  * focus on the slot it leads to. Each method is an intent the platform calls with its event's facts.
  */
-export class OTPFieldTextEntryStore<T extends PlatformTypes = PlatformTypes> {
+export class OTPFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #store: OTPFieldTextEntryView<T>;
 
 	/** Pure: reads nothing until an intent runs. */
-	constructor(deps: OTPFieldTextEntryStoreDeps<T>) {
+	constructor(deps: OTPFieldTextEntryDeps<T>) {
 		this.#store = deps.root;
 	}
 

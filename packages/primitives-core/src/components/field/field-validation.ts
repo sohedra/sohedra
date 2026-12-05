@@ -38,7 +38,7 @@ export interface FieldValidationView {
 }
 
 /** What a field's validation is given once. */
-export interface FieldValidationStoreDeps {
+export interface FieldValidationDeps {
 	/** The field it validates. */
 	readonly field: FieldValidationView;
 	/** The platform's clock, for the debounce. */
@@ -50,7 +50,7 @@ export interface FieldValidationStoreDeps {
  * user's `validate`, synchronous or async, with debounce. Each run and each cancel starts a new
  * generation, so a stale async result is dropped; the only `await` is on the user's validator.
  */
-export class FieldValidationStore {
+export class FieldValidation {
 	// 1. Inputs
 	readonly #field: FieldValidationView;
 
@@ -59,7 +59,7 @@ export class FieldValidationStore {
 	#generation = 0;
 
 	/** Pure: reads no context and starts nothing. */
-	constructor(deps: FieldValidationStoreDeps) {
+	constructor(deps: FieldValidationDeps) {
 		this.#field = deps.field;
 		this.#debounce = new Timeout(deps.scheduler);
 	}

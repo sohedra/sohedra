@@ -72,8 +72,8 @@ checks them. The details of each row follow the table.
 ## Hover
 
 - `PopupStore` owns a `HoverInteraction` when the kind's row has `hover`.
-- The trigger's and the popup's sides are `HoverTriggerStore` and `HoverPopupStore`, which
-  `useHoverTrigger` and `useHoverPopup` build. The Tooltip
+- The trigger's and the popup's sides are `HoverTriggerInteraction` and `HoverPopupInteraction`,
+  which `useHoverTrigger` and `useHoverPopup` build. The Tooltip
   (`primitives-web/src/components/tooltip/`) is the twin for a whole hover popup.
 
 ## The open record

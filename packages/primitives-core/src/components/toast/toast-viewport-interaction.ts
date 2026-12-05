@@ -30,7 +30,7 @@ export interface ToastViewportView<T extends PlatformTypes = PlatformTypes> {
 }
 
 /** What Toast.Viewport's store is given once. */
-export interface ToastViewportStoreDeps<T extends PlatformTypes = PlatformTypes> {
+export interface ToastViewportInteractionDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The toasts of the Toast.Provider the viewport renders in. */
 	readonly provider: ToastViewportView<T>;
 }
@@ -40,7 +40,7 @@ export interface ToastViewportStoreDeps<T extends PlatformTypes = PlatformTypes>
  * and pause its timers, a pointer leave waits for exits and touches, F6 and the focus guards move
  * keyboard focus in and out. The platform calls each intent with the facts only it can read.
  */
-export class ToastViewportStore<T extends PlatformTypes = PlatformTypes> {
+export class ToastViewportInteraction<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #provider: ToastViewportView<T>;
 
@@ -54,7 +54,7 @@ export class ToastViewportStore<T extends PlatformTypes = PlatformTypes> {
 	#touchActive = false;
 
 	/** Pure: reads nothing until an intent runs. */
-	constructor(deps: ToastViewportStoreDeps<T>) {
+	constructor(deps: ToastViewportInteractionDeps<T>) {
 		this.#provider = deps.provider;
 		this.#windowFocusTimeout = new Timeout(deps.provider.platform.scheduler);
 	}
