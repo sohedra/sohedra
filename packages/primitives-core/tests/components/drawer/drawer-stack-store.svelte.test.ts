@@ -56,6 +56,32 @@ describe("DrawerStackStore", () => {
 		expect(parent.drawer.stack.hasNestedDrawer).toBe(false);
 	});
 
+	it("reads the most recently opened of two sibling nested drawers, then the next still open", () => {
+		const parent = setup();
+		parent.drawer.stack.measurePopup(300);
+		const first = setup({}, { parent: parent.drawer, open: false });
+		const second = setup({}, { parent: parent.drawer, open: false });
+		const open = (child: ReturnType<typeof setup>, height: number) => {
+			child.dialog.popup.setOpen(true, createChangeEventDetails(REASONS.triggerPress, event()));
+			flushSync();
+			child.drawer.stack.measurePopup(height);
+			flushSync();
+		};
+
+		open(first, 200);
+		open(second, 150);
+		expect(parent.drawer.stack.frontmostHeight).toBe(150);
+
+		second.dialog.popup.setOpen(false, close());
+		flushSync();
+		expect(parent.drawer.stack.frontmostHeight).toBe(200);
+
+		// Opened again, the second is on top once more, over the first still open below it.
+		second.dialog.popup.setOpen(true, createChangeEventDetails(REASONS.triggerPress, event()));
+		flushSync();
+		expect(parent.drawer.stack.frontmostHeight).toBe(150);
+	});
+
 	it("keeps the last measured popup height while nested content stretches it", () => {
 		const { drawer } = setup();
 		const nested = $state({ present: false, height: 0 });

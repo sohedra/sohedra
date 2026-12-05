@@ -1,7 +1,6 @@
 <!--
-  The nested trees, all in an open non-modal parent drawer: - "open-and-
-  handle": an open nested drawer and a closed handle-backed one after it; - "dialog" / "alert-
-  dialog": an open nested drawer holding a Dialog or an AlertDialog; - "keep-mounted".
+  The nested trees, all in an open non-modal parent drawer. "siblings": two nested side by side,
+  100px ("first") and 60px ("second") tall, opened by `openFirst` and `openSecond`.
 -->
 <script lang="ts">
 	import { AlertDialog } from "#lib/components/alert-dialog/index.js";
@@ -10,7 +9,11 @@
 
 	let {
 		variant,
+		openFirst = false,
+		openSecond = false,
 	}: {
+		openFirst?: boolean;
+		openSecond?: boolean;
 		variant:
 			| "open-and-handle"
 			| "dialog"
@@ -18,7 +21,8 @@
 			| "keep-mounted"
 			| "animated"
 			| "bordered"
-			| "height";
+			| "height"
+			| "siblings";
 	} = $props();
 
 	const handle = Drawer.createHandle();
@@ -41,6 +45,21 @@
 									<div class="animation-test-child-content"></div>
 									<Drawer.Close>Close nested drawer</Drawer.Close>
 								</Drawer.Popup>
+							</Drawer.Viewport>
+						</Drawer.Portal>
+					</Drawer.Root>
+				{:else if variant === "siblings"}
+					<Drawer.Root open={openFirst} modal={false}>
+						<Drawer.Portal>
+							<Drawer.Viewport>
+								<Drawer.Popup data-testid="first-popup" style="height: 100px">First</Drawer.Popup>
+							</Drawer.Viewport>
+						</Drawer.Portal>
+					</Drawer.Root>
+					<Drawer.Root open={openSecond} modal={false}>
+						<Drawer.Portal>
+							<Drawer.Viewport>
+								<Drawer.Popup data-testid="second-popup" style="height: 60px">Second</Drawer.Popup>
 							</Drawer.Viewport>
 						</Drawer.Portal>
 					</Drawer.Root>

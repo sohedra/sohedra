@@ -131,6 +131,21 @@ describe("Drawer.Popup", () => {
 		expect(childPopup.offsetHeight).toBeGreaterThan(childPopup.scrollHeight);
 	});
 
+	it("reads the most recently opened sibling nested drawer's height, then the one still open", async () => {
+		const screen = await render(DrawerNestedDrawers, { variant: "siblings" });
+		const parentPopup = page.getByTestId("parent-popup").element() as HTMLElement;
+		const frontmost = () => parentPopup.style.getPropertyValue("--drawer-frontmost-height");
+
+		await screen.rerender({ variant: "siblings", openFirst: true });
+		await vi.waitFor(() => expect(frontmost()).toBe("100px"));
+
+		await screen.rerender({ variant: "siblings", openFirst: true, openSecond: true });
+		await vi.waitFor(() => expect(frontmost()).toBe("60px"));
+
+		await screen.rerender({ variant: "siblings", openFirst: true, openSecond: false });
+		await vi.waitFor(() => expect(frontmost()).toBe("100px"));
+	});
+
 	it("keeps the parent nested state when a closed handle-backed nested drawer mounts", async () => {
 		await render(DrawerNestedDrawers, { variant: "open-and-handle" });
 		const parentPopup = page.getByTestId("parent-popup").element() as HTMLElement;

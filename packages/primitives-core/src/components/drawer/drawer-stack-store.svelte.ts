@@ -51,15 +51,22 @@ export class DrawerStackStore {
 	#ownHeight = $state(0);
 	// Whether this drawer's own swipe counts as a nested swipe for the drawer it is in.
 	#swiping = $state(false);
-	// The frontmost height an open nested drawer reports (0 while none is open).
+	// The nested drawers in the order they last opened, the most recent last.
+	#openings: readonly DrawerNestedView[] = $state.raw([]);
+	// The frontmost height the most recently opened open nested drawer reports (0 while none is
+	// open); one that never reported an opening ranks below, the first registered first.
 	readonly #nestedFrontmostHeight: number = $derived.by(() => {
+		let frontmost = 0;
+		let rank = -2;
 		for (const view of this.#nested.all) {
 			const height = view.frontmostHeight();
-			if (height > 0) {
-				return height;
+			const opened = this.#openings.indexOf(view);
+			if (height > 0 && opened > rank) {
+				frontmost = height;
+				rank = opened;
 			}
 		}
-		return 0;
+		return frontmost;
 	});
 	/** The height (px) of the frontmost open drawer in this drawer's stack. */
 	readonly frontmostHeight: number = $derived.by(() =>
@@ -123,6 +130,15 @@ export class DrawerStackStore {
 	/** A drawer nested in this one registers its view; returns its release. */
 	registerNested = (view: DrawerNestedView): (() => void) => this.#nested.register(view);
 
+	// A nested drawer opened: it is now the most recent.
+	#nestedOpened(view: DrawerNestedView): void {
+		this.#openings = [...this.#forgetOpening(view), view];
+	}
+
+	#forgetOpening(view: DrawerNestedView): readonly DrawerNestedView[] {
+		return this.#openings.filter((opened) => opened !== view);
+	}
+
 	/** A nested drawer's swipe moved: its progress, passed on up the stack. */
 	moveNestedSwipe = (progress: number): void => {
 		this.nestedSwipeProgress.set(finiteOrZero(progress));
@@ -162,13 +178,18 @@ export class DrawerStackStore {
 			const release = untrack(() => parent.registerNested(view));
 			return () => {
 				release();
+				parent.#openings = parent.#forgetOpening(view);
 				parent.moveNestedSwipe(0);
 			};
 		});
-		// Closing or opening again leaves no swipe progress on the drawer it is nested in.
+		// Opening puts it above the drawers nested beside it; closing or opening again leaves no
+		// swipe progress on the drawer it is nested in.
 		watch(
 			() => dialog.open,
 			(open, previous) => {
+				if (open) {
+					parent.#nestedOpened(view);
+				}
 				if (!open || previous === false) {
 					parent.moveNestedSwipe(0);
 				}
