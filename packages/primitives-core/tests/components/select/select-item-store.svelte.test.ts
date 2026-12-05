@@ -28,7 +28,6 @@ describe("SelectItemStore", () => {
 		const { b, c } = setup({ defaultValue: "b" });
 		expect(b.store.index).toBe(1);
 		expect(b.store.selected).toBe(true);
-		expect(b.store.selectedByIndex).toBe(true);
 		expect(c.store.selected).toBe(false);
 		expect(b.store.state).toEqual({ disabled: false, selected: true, highlighted: false });
 	});

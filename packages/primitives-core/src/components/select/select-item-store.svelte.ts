@@ -57,10 +57,6 @@ export class SelectItemStore<T extends PlatformTypes = PlatformTypes> {
 	readonly tabIndex: 0 | -1 = $derived.by(() =>
 		this.#select.popup.open && this.highlighted ? 0 : -1,
 	);
-	/** Whether the item is the select's selected index, which item-aligned placement lines up. */
-	readonly selectedByIndex: boolean = $derived.by(
-		() => this.#select.selection.selectedIndex === this.index,
-	);
 	/** The Item part's state. */
 	readonly state: SelectItemState = $derived.by(() => ({
 		disabled: this.disabled,
