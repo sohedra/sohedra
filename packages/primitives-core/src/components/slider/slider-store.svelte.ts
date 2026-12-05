@@ -2,6 +2,7 @@ import { CollectionStore } from "../../foundation/collection/index.js";
 import {
 	FieldControlLink,
 	type FieldRootView,
+	type FieldsetView,
 	type FocusHolder,
 	type LabelableView,
 } from "../../foundation/form/index.js";
@@ -97,6 +98,8 @@ export interface SliderStoreDeps<T extends PlatformTypes> {
 	readonly value: Bound<SliderValue | undefined>;
 	/** The field the slider is in: `NULL_FIELD` outside a Field. */
 	readonly field: FieldRootView<T>;
+	/** The fieldset around the slider: disabling it disables the slider. `NULL_FIELDSET` outside one. */
+	readonly fieldset: FieldsetView;
 	/** The labelable the slider is in: `NULL_LABELABLE` outside one. */
 	readonly labelable: LabelableView;
 	/** The platform: its document order sorts the thumbs, its locale service formats the values. */
@@ -117,6 +120,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => SliderStoreProps<T>;
 	readonly #field: FieldRootView<T>;
+	readonly #fieldset: FieldsetView;
 	readonly #formEvent: SliderStoreDeps<T>["formEvent"];
 	/** The labelable the slider is in. */
 	readonly labelable: LabelableView;
@@ -155,9 +159,9 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	// Nothing renders this: the reason of the last applied change (a press's commit reports it).
 	#lastChangeReason: SliderRootChangeEventReason = REASONS.none;
 
-	/** Whether the slider ignores user interaction: its Field's or its own prop. */
+	/** Whether the slider ignores user interaction: its own prop, its field's or its fieldset's. */
 	readonly disabled: boolean = $derived.by(
-		() => this.#field.disabled || (this.#props().disabled ?? false),
+		() => this.#field.disabled || this.#fieldset.disabled || (this.#props().disabled ?? false),
 	);
 	/** The lowest value. */
 	readonly min: number = $derived.by(() => this.#props().min ?? 0);
@@ -234,6 +238,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => SliderStoreProps<T>, deps: SliderStoreDeps<T>) {
 		this.#props = props;
 		this.#field = deps.field;
+		this.#fieldset = deps.fieldset;
 		this.#formEvent = deps.formEvent;
 		this.labelable = deps.labelable;
 		this.platform = deps.platform;

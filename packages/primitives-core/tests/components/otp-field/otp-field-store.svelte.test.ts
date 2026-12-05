@@ -10,7 +10,9 @@ import {
 } from "../../../src/components/otp-field/otp-field-store.svelte.js";
 import {
 	type FieldRootView,
+	type FieldsetView,
 	NULL_FIELD,
+	NULL_FIELDSET,
 	NULL_LABELABLE,
 } from "../../../src/foundation/form/index.js";
 import {
@@ -57,7 +59,11 @@ function createSlots(count: number) {
 
 function setup(
 	initial: Partial<MutableProps> = {},
-	options: { declineWrites?: boolean; field?: FieldRootView<PlatformTypes> } = {},
+	options: {
+		declineWrites?: boolean;
+		field?: FieldRootView<PlatformTypes>;
+		fieldset?: FieldsetView;
+	} = {},
 ) {
 	const props = $state<MutableProps>({ ...defaults, ...initial });
 	const elements = createSlots(props.length);
@@ -77,6 +83,7 @@ function setup(
 				options.declineWrites ? () => {} : (next) => (props.value = next),
 			),
 			field: options.field ?? NULL_FIELD,
+			fieldset: options.fieldset ?? NULL_FIELDSET,
 			labelable: NULL_LABELABLE,
 			defaultId: "generated",
 			platform,
@@ -235,6 +242,15 @@ describe("OTPFieldStore", () => {
 		store.setSlotFocused({}, true);
 		expect(store.state.focused).toBe(false);
 		destroy();
+	});
+
+	it("is disabled by a disabled fieldset outside a Field", () => {
+		const off = setup({}, { fieldset: { isNull: false, disabled: false } });
+		expect(off.store.disabled).toBe(false);
+		off.destroy();
+		const on = setup({}, { fieldset: { isNull: false, disabled: true } });
+		expect(on.store.disabled).toBe(true);
+		on.destroy();
 	});
 
 	it("restores defaultValue on a form reset without onValueChange", () => {

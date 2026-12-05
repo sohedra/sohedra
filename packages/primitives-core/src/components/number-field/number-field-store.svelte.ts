@@ -1,6 +1,7 @@
 import {
 	FieldControlLink,
 	type FieldRootView,
+	type FieldsetView,
 	LabelableControlId,
 	type LabelableView,
 	type TextInputSource,
@@ -85,6 +86,8 @@ export interface NumberFieldStoreDeps<T extends PlatformTypes> {
 	readonly value: Bound<number | null | undefined>;
 	/** The field the number field is in: `NULL_FIELD` outside a Field. */
 	readonly field: FieldRootView<T>;
+	/** The fieldset around the number field: disabling it disables the number field. `NULL_FIELDSET` outside one. */
+	readonly fieldset: FieldsetView;
 	/** The labelable the number field is in: `NULL_LABELABLE` outside one. */
 	readonly labelable: LabelableView;
 	/** The input's id when neither the `id` prop nor the labelable gives one. */
@@ -121,6 +124,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => NumberFieldStoreProps<T>;
 	readonly #field: FieldRootView<T>;
+	readonly #fieldset: FieldsetView;
 	/** The platform: its locale service formats and parses, its scheduler times the steppers. */
 	readonly platform: Platform<T>;
 
@@ -154,9 +158,9 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	#lastChangedValue: number | null = null;
 	#hasPendingCommit = false;
 
-	/** Whether the field ignores user interaction: its Field's or its own prop. */
+	/** Whether the field ignores user interaction: its own prop, its field's or its fieldset's. */
 	readonly disabled: boolean = $derived.by(
-		() => this.#field.disabled || (this.#props().disabled ?? false),
+		() => this.#field.disabled || this.#fieldset.disabled || (this.#props().disabled ?? false),
 	);
 	/** Whether the user can't change the value. */
 	readonly readOnly: boolean = $derived.by(() => this.#props().readOnly ?? false);
@@ -219,6 +223,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => NumberFieldStoreProps<T>, deps: NumberFieldStoreDeps<T>) {
 		this.#props = props;
 		this.#field = deps.field;
+		this.#fieldset = deps.fieldset;
 		this.platform = deps.platform;
 		const value = deps.value;
 		// Empty values follow a native `bind:value`: an unset binding takes `defaultValue` at first;

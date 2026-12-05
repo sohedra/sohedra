@@ -8,6 +8,7 @@ import { userEvent } from "vitest/browser";
 import { tabAway } from "../../kit/kit-keyboard.js";
 import NumberFieldDemo from "./fixtures/number-field-demo.svelte";
 import NumberFieldInField from "./fixtures/number-field-in-field.svelte";
+import NumberFieldInFieldset from "./fixtures/number-field-in-fieldset.svelte";
 import NumberFieldInForm from "./fixtures/number-field-in-form.svelte";
 import NumberFieldInSohedraForm from "./fixtures/number-field-in-sohedra-form.svelte";
 
@@ -435,5 +436,31 @@ describe("NumberField.Root", () => {
 			expect(onValueChange).not.toHaveBeenCalled();
 			expect(onValueCommitted).not.toHaveBeenCalled();
 		});
+	});
+});
+
+describe("NumberField.Root in a Fieldset", () => {
+	it("is disabled in a disabled Fieldset, outside a Field", async () => {
+		const screen = await render(NumberFieldInFieldset, { disabled: true });
+		const input = screen.getByRole("textbox");
+
+		await expect.element(screen.getByTestId("group")).toHaveAttribute("data-disabled");
+		await expect.element(input).toHaveAttribute("data-disabled");
+		await expect.element(input).toHaveAttribute("disabled");
+
+		await userEvent.click(screen.getByRole("button", { name: "Increase" }), { force: true });
+
+		await expect.element(input).toHaveValue("5");
+	});
+
+	it("stays enabled in an enabled Fieldset", async () => {
+		const screen = await render(NumberFieldInFieldset, { disabled: false });
+		const input = screen.getByRole("textbox");
+
+		await expect.element(input).not.toHaveAttribute("data-disabled");
+
+		await userEvent.click(screen.getByRole("button", { name: "Increase" }));
+
+		await expect.element(input).toHaveValue("6");
 	});
 });

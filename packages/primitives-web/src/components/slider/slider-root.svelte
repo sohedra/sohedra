@@ -26,6 +26,7 @@
 
 	import {
 		FieldRootContext,
+		FieldsetRootContext,
 		fieldValidationProps,
 		LabelableContext,
 	} from "../../foundation/form/index.js";
@@ -108,6 +109,7 @@
 				(next) => (value = next as Value),
 			),
 			field: FieldRootContext.current(),
+			fieldset: FieldsetRootContext.current(),
 			labelable: LabelableContext.current(),
 			platform: webPlatform,
 			formEvent,

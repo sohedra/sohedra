@@ -9,6 +9,7 @@ import { userEvent } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
 import FieldBound from "./fixtures/field-bound.svelte";
+import FieldControlInFieldset from "./fixtures/field-control-in-fieldset.svelte";
 import FieldDemo from "./fixtures/field-demo.svelte";
 
 /** The demo, with its parts. */
@@ -271,5 +272,26 @@ describe("Field.Control", () => {
 				await expect.element(screen.getByTestId("label")).toHaveAttribute("for", controlId);
 			},
 		);
+	});
+});
+
+describe("Field.Control in a Fieldset", () => {
+	it("is disabled in a disabled Fieldset, outside a Field", async () => {
+		const screen = await render(FieldControlInFieldset, { disabled: true });
+		const control = screen.getByRole("textbox");
+
+		await expect.element(control).toHaveAttribute("data-disabled");
+		await expect.element(control).toHaveAttribute("disabled");
+	});
+
+	it("stays enabled in an enabled Fieldset", async () => {
+		const screen = await render(FieldControlInFieldset, { disabled: false });
+		const control = screen.getByRole("textbox");
+
+		await expect.element(control).not.toHaveAttribute("data-disabled");
+
+		await userEvent.type(control, "a");
+
+		await expect.element(control).toHaveValue("a");
 	});
 });

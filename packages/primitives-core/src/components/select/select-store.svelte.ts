@@ -7,6 +7,7 @@ import {
 } from "../../foundation/collection/index.js";
 import {
 	type FieldRootView,
+	type FieldsetView,
 	LabelableControlId,
 	type LabelableView,
 } from "../../foundation/form/index.js";
@@ -77,6 +78,8 @@ export interface SelectStoreDeps<T extends PlatformTypes> extends PopupStoreDeps
 	readonly value: Bound<unknown>;
 	/** The field the select is in: `NULL_FIELD` outside a Field. */
 	readonly field: FieldRootView<T>;
+	/** The fieldset around the select: disabling it disables the select. `NULL_FIELDSET` outside one. */
+	readonly fieldset: FieldsetView;
 	/** The labelable the select is in: `NULL_LABELABLE` outside one. */
 	readonly labelable: LabelableView;
 	/** The select's id when neither the `id` prop nor a Field gives one. */
@@ -98,6 +101,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #props: () => SelectStoreProps<T>;
 	/** The field the select is in. */
 	readonly field: FieldRootView<T>;
+	readonly #fieldset: FieldsetView;
 	/** The labelable the select is in: a Field's label and description ids. */
 	readonly labelable: LabelableView;
 
@@ -135,9 +139,9 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	#typing = false;
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
-	/** Whether the select ignores user interaction: its own prop or its field's. */
+	/** Whether the select ignores user interaction: its own prop, its field's or its fieldset's. */
 	readonly disabled: boolean = $derived.by(
-		() => this.field.disabled || (this.#props().disabled ?? false),
+		() => this.field.disabled || this.#fieldset.disabled || (this.#props().disabled ?? false),
 	);
 	/** Whether the user may not choose another item. */
 	readonly readOnly: boolean = $derived.by(() => this.#props().readOnly ?? false);
@@ -235,6 +239,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			},
 		});
 		this.field = deps.field;
+		this.#fieldset = deps.fieldset;
 		this.labelable = deps.labelable;
 		this.#focusTimeout = new Timeout(scheduler);
 		this.mouseUp = new SelectMouseUpStore(() => ({ open: this.popup.open }), { scheduler });

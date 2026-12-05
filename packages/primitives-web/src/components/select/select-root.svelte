@@ -9,7 +9,11 @@
 	import { bound, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { SelectStore, type SelectStoreProps } from "@sohedra/primitives-core/select";
 
-	import { FieldRootContext, LabelableContext } from "../../foundation/form/index.js";
+	import {
+		FieldRootContext,
+		FieldsetRootContext,
+		LabelableContext,
+	} from "../../foundation/form/index.js";
 	import { fallbackEvent, type WebTypes } from "../../foundation/kernel/index.js";
 	import { useListHiddenInput, webListFocus } from "../../foundation/list/index.js";
 	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
@@ -82,6 +86,7 @@
 				(next) => (value = next as typeof value),
 			),
 			field: FieldRootContext.current(),
+			fieldset: FieldsetRootContext.current(),
 			labelable: LabelableContext.current(),
 			defaultId: sohedraId(uid),
 			listFocus: webListFocus,

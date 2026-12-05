@@ -9,7 +9,9 @@ import {
 } from "../../../src/components/number-field/number-field-store.svelte.js";
 import {
 	type FieldRootView,
+	type FieldsetView,
 	NULL_FIELD,
+	NULL_FIELDSET,
 	NULL_LABELABLE,
 } from "../../../src/foundation/form/index.js";
 import {
@@ -32,6 +34,7 @@ type MutableProps = { -readonly [K in keyof Props]: Props[K] } & {
 function setup(
 	initial: Partial<MutableProps> = {},
 	field: FieldRootView<PlatformTypes> = NULL_FIELD,
+	fieldset: FieldsetView = NULL_FIELDSET,
 ) {
 	const props = $state<MutableProps>({
 		id: undefined,
@@ -64,6 +67,7 @@ function setup(
 				(next) => (props.value = next),
 			),
 			field,
+			fieldset,
 			labelable: NULL_LABELABLE,
 			defaultId: "input",
 			platform,
@@ -95,6 +99,15 @@ describe("NumberFieldStore", () => {
 		store.increment(1, { direction: 1, reason: REASONS.keyboard, event });
 		expect(store.value).toBe(10);
 		destroy();
+	});
+
+	it("is disabled by a disabled fieldset outside a Field", () => {
+		const off = setup({}, NULL_FIELD, { isNull: false, disabled: false });
+		expect(off.store.disabled).toBe(false);
+		off.destroy();
+		const on = setup({}, NULL_FIELD, { isNull: false, disabled: true });
+		expect(on.store.disabled).toBe(true);
+		on.destroy();
 	});
 
 	it("snaps steps to the grid from min with snapOnStep", () => {

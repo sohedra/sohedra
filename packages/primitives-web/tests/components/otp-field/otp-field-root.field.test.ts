@@ -7,6 +7,7 @@ import { userEvent } from "vitest/browser";
 
 import type { SlotSpec } from "./fixtures/otp-field-demo.svelte";
 import OTPFieldInField from "./fixtures/otp-field-in-field.svelte";
+import OTPFieldInFieldset from "./fixtures/otp-field-in-fieldset.svelte";
 
 /** Renders the demo in a Field and returns its slots. */
 async function setup(props: Record<string, unknown> = {}) {
@@ -167,5 +168,27 @@ describe("OTPField.Root", () => {
 				warnSpy.mockRestore();
 			}
 		});
+	});
+});
+
+describe("OTPField.Root in a Fieldset", () => {
+	it("is disabled in a disabled Fieldset, outside a Field", async () => {
+		const screen = await render(OTPFieldInFieldset, { disabled: true });
+		const first = screen.getByRole("textbox").first();
+
+		await expect.element(screen.getByTestId("root")).toHaveAttribute("data-disabled");
+		await expect.element(first).toHaveAttribute("data-disabled");
+		await expect.element(first).toHaveAttribute("disabled");
+	});
+
+	it("stays enabled in an enabled Fieldset", async () => {
+		const screen = await render(OTPFieldInFieldset, { disabled: false });
+		const first = screen.getByRole("textbox").first();
+
+		await expect.element(screen.getByTestId("root")).not.toHaveAttribute("data-disabled");
+
+		await userEvent.type(first, "1");
+
+		await expect.element(first).toHaveValue("1");
 	});
 });

@@ -128,6 +128,13 @@ describe("SelectStore", () => {
 			expect(store.disabled).toBe(true);
 		});
 
+		it("is disabled by a disabled fieldset outside a Field", () => {
+			expect(setup({}, { fieldset: { isNull: false, disabled: true } }).store.disabled).toBe(true);
+			expect(setup({}, { fieldset: { isNull: false, disabled: false } }).store.disabled).toBe(
+				false,
+			);
+		});
+
 		it("touches its field and validates on blur in onBlur mode", () => {
 			const { field } = fieldStandIn({ validationMode: "onBlur" });
 			const { store } = setup({ defaultValue: "b" }, { field });

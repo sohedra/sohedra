@@ -8,7 +8,7 @@ import {
 	NumberFieldStore,
 	type NumberFieldStoreProps,
 } from "../../../src/components/number-field/index.js";
-import { NULL_FIELD, NULL_LABELABLE } from "../../../src/foundation/form/index.js";
+import { NULL_FIELD, NULL_FIELDSET, NULL_LABELABLE } from "../../../src/foundation/form/index.js";
 import { bound, type PlatformTypes } from "../../../src/foundation/kernel/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
@@ -36,6 +36,7 @@ function setup(
 				(next) => (props.value = next),
 			),
 			field: NULL_FIELD,
+			fieldset: NULL_FIELDSET,
 			labelable: NULL_LABELABLE,
 			defaultId: "input",
 			platform,

@@ -5,6 +5,7 @@ import {
 	ControlLabels,
 	FieldControlLink,
 	type FieldRootView,
+	type FieldsetView,
 	type FocusHolder,
 	LabelableControlId,
 	type LabelableView,
@@ -90,6 +91,8 @@ export interface OTPFieldStoreDeps<T extends PlatformTypes> {
 	readonly value: Bound<string | undefined>;
 	/** The field the OTP field is in: `NULL_FIELD` outside a Field. */
 	readonly field: FieldRootView<T>;
+	/** The fieldset around the OTP field: disabling it disables the OTP field. `NULL_FIELDSET` outside one. */
+	readonly fieldset: FieldsetView;
 	/** The labelable the OTP field is in: `NULL_LABELABLE` outside one. */
 	readonly labelable: LabelableView;
 	/** The first slot's id when neither the `id` prop nor the labelable gives one. */
@@ -117,6 +120,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => OTPFieldStoreProps<T>;
 	readonly #field: FieldRootView<T>;
+	readonly #fieldset: FieldsetView;
 	/** The platform: the slots' order, focus, the leave wait and form submission. */
 	readonly platform: Platform<T>;
 
@@ -155,9 +159,9 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	#pendingFocus: { readonly index: number; readonly value: string } | null = null;
 	#root: T["element"] | null = null;
 
-	/** Whether the field ignores user interaction: its Field's or its own prop. */
+	/** Whether the field ignores user interaction: its own prop, its field's or its fieldset's. */
 	readonly disabled: boolean = $derived.by(
-		() => this.#field.disabled || (this.#props().disabled ?? false),
+		() => this.#field.disabled || this.#fieldset.disabled || (this.#props().disabled ?? false),
 	);
 	/** Whether the user can't change the value. */
 	readonly readOnly: boolean = $derived.by(() => this.#props().readOnly ?? false);
@@ -220,6 +224,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => OTPFieldStoreProps<T>, deps: OTPFieldStoreDeps<T>) {
 		this.#props = props;
 		this.#field = deps.field;
+		this.#fieldset = deps.fieldset;
 		this.platform = deps.platform;
 		this.#value = new Controllable<string>({
 			source: deps.value,

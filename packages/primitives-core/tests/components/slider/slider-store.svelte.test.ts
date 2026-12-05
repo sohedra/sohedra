@@ -12,8 +12,10 @@ import {
 import type { SliderValue } from "../../../src/components/slider/slider-types.js";
 import {
 	type FieldRootView,
+	type FieldsetView,
 	type LabelableView,
 	NULL_FIELD,
+	NULL_FIELDSET,
 	NULL_LABELABLE,
 } from "../../../src/foundation/form/index.js";
 import { bound, type PlatformTypes } from "../../../src/foundation/kernel/index.js";
@@ -31,6 +33,7 @@ type MutableProps = { -readonly [K in keyof Props]: Props[K] } & {
 
 interface SetupOptions {
 	field?: FieldRootView<PlatformTypes>;
+	fieldset?: FieldsetView;
 	labelable?: LabelableView;
 	/** Runs `connect()`, as Slider.Root does. */
 	connect?: boolean;
@@ -70,6 +73,7 @@ function setup(initial: Partial<MutableProps> = {}, options: SetupOptions = {}) 
 				(next) => (props.value = next),
 			),
 			field: options.field ?? NULL_FIELD,
+			fieldset: options.fieldset ?? NULL_FIELDSET,
 			labelable: options.labelable ?? NULL_LABELABLE,
 			platform,
 			formEvent: formEvent as SliderStoreDeps<PlatformTypes>["formEvent"],
@@ -259,6 +263,13 @@ describe("SliderStore", () => {
 			expect(store.name).toBe("field-name");
 			state.disabled = true;
 			expect(store.disabled).toBe(true);
+		});
+
+		it("is disabled by a disabled fieldset outside a Field", () => {
+			expect(setup({}, { fieldset: { isNull: false, disabled: true } }).store.disabled).toBe(true);
+			expect(setup({}, { fieldset: { isNull: false, disabled: false } }).store.disabled).toBe(
+				false,
+			);
 		});
 
 		it("touches the field on a key or input change", () => {

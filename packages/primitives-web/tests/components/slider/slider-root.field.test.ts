@@ -1,7 +1,7 @@
 // Slider in a Field: name and disabled from the Field, the field's touched, dirty and focused
 // state, validation in each mode, the labels and description, and a Fieldset that disables it.
 
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
@@ -11,6 +11,7 @@ import { settle } from "../../kit/kit-frames.js";
 import { tabTo } from "../../kit/kit-keyboard.js";
 import SliderFieldset from "./fixtures/slider-fieldset.svelte";
 import SliderInField, { type ThumbSpec } from "./fixtures/slider-in-field.svelte";
+import SliderInFieldset from "./fixtures/slider-in-fieldset.svelte";
 
 const ARROW_RIGHT = "ArrowRight";
 
@@ -498,6 +499,36 @@ describe("Slider.Root", () => {
 			const screen = await render(SliderFieldset);
 
 			await expect.element(screen.getByTestId("slider-control")).toHaveAttribute("data-disabled");
+		});
+
+		it("disables a Slider in it, outside a Field: no press on the track moves it", async () => {
+			// Dispatched pointer events have no pointer the browser could capture.
+			const spies = [
+				vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {}),
+				vi.spyOn(Element.prototype, "hasPointerCapture").mockReturnValue(false),
+				vi.spyOn(Element.prototype, "releasePointerCapture").mockImplementation(() => {}),
+			];
+			onTestFinished(() => spies.forEach((spy) => spy.mockRestore()));
+			const onValueChange = vi.fn();
+			const screen = await render(SliderInFieldset, { disabled: true, onValueChange });
+			const control = screen.getByTestId("control").element();
+			vi.spyOn(control, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 10));
+
+			await expect.element(screen.getByTestId("root")).toHaveAttribute("data-disabled");
+			await expect.element(screen.getByTestId("thumb")).toHaveAttribute("data-disabled");
+			await expect.element(screen.getByRole("slider")).toHaveAttribute("disabled");
+
+			dispatch(control, "pointerdown", { buttons: 1, clientX: 80 });
+			dispatch(control, "pointerup", { buttons: 1, clientX: 80 });
+
+			expect(onValueChange).not.toHaveBeenCalled();
+			await expect.element(screen.getByRole("slider")).toHaveAttribute("aria-valuenow", "20");
+		});
+
+		it("leaves a Slider in an enabled one enabled", async () => {
+			const screen = await render(SliderInFieldset, { disabled: false });
+
+			await expect.element(screen.getByTestId("root")).not.toHaveAttribute("data-disabled");
 		});
 	});
 });

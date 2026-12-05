@@ -9,8 +9,10 @@ import {
 } from "../../src/components/select/index.js";
 import {
 	type FieldRootView,
+	type FieldsetView,
 	type LabelableView,
 	NULL_FIELD,
+	NULL_FIELDSET,
 	NULL_LABELABLE,
 } from "../../src/foundation/form/index.js";
 import { bound, type PlatformTypes } from "../../src/foundation/kernel/index.js";
@@ -52,6 +54,8 @@ const DEFAULTS: SelectProps = {
 export interface SelectOptions {
 	/** The field around the select: `NULL_FIELD` unless given. */
 	field?: FieldRootView;
+	/** The fieldset around the select: `NULL_FIELDSET` unless given. */
+	fieldset?: FieldsetView;
 	/** The labelable around the select: `NULL_LABELABLE` unless given. */
 	labelable?: LabelableView;
 	/** False leaves the store unconnected; by default it connects in an effect root, as the Root does. */
@@ -84,6 +88,7 @@ export function createSelect(initial: Partial<SelectProps> = {}, options: Select
 			(next) => (props.value = next),
 		),
 		field: options.field ?? NULL_FIELD,
+		fieldset: options.fieldset ?? NULL_FIELDSET,
 		labelable: options.labelable ?? NULL_LABELABLE,
 		defaultId: "select",
 		// The platform's focus moves nothing here.

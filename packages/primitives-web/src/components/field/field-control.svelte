@@ -15,6 +15,7 @@
 
 	import {
 		FieldRootContext,
+		FieldsetRootContext,
 		LabelableContext,
 		useFieldValueControl,
 	} from "../../foundation/form/index.js";
@@ -53,6 +54,7 @@
 				(next) => (value = next),
 			),
 			field: FieldRootContext.current(),
+			fieldset: FieldsetRootContext.current(),
 			labelable: LabelableContext.current(),
 			defaultId: sohedraId(uid),
 			flush: flushSync,

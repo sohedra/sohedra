@@ -12,7 +12,9 @@ import {
 } from "../../../src/components/field/index.js";
 import {
 	type FieldRootView,
+	type FieldsetView,
 	NULL_FIELD,
+	NULL_FIELDSET,
 	NULL_FORM,
 	NULL_LABELABLE,
 	NULL_VALIDITY_SOURCE,
@@ -41,7 +43,12 @@ const details = () => changeDetails(REASONS.none, "input");
 /** The store as Field.Control builds it, in `field` when given; connected when `deps.connect`. */
 function setup(
 	initial: Partial<MutableProps> = {},
-	deps: { field?: FieldRootView; flush?: () => void; connect?: boolean } = {},
+	deps: {
+		field?: FieldRootView;
+		fieldset?: FieldsetView;
+		flush?: () => void;
+		connect?: boolean;
+	} = {},
 ) {
 	const onValueChange = vi.fn();
 	const props = $state<MutableProps>({ ...DEFAULTS, onValueChange, ...initial });
@@ -51,6 +58,7 @@ function setup(
 			(next) => (props.value = next),
 		),
 		field: deps.field ?? NULL_FIELD,
+		fieldset: deps.fieldset ?? NULL_FIELDSET,
 		labelable: NULL_LABELABLE,
 		flush: deps.flush,
 	});
@@ -167,6 +175,13 @@ describe("FieldControlStore", () => {
 			props.disabled = true;
 			expect(store.disabled).toBe(true);
 			expect(store.state).toEqual({ ...NULL_FIELD.state, disabled: true });
+		});
+
+		it("is disabled by a disabled fieldset outside a Field", () => {
+			expect(setup({}, { fieldset: { isNull: false, disabled: true } }).store.disabled).toBe(true);
+			expect(setup({}, { fieldset: { isNull: false, disabled: false } }).store.disabled).toBe(
+				false,
+			);
 		});
 
 		it("takes its name from the field, else its own prop", () => {

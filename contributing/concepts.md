@@ -138,9 +138,9 @@ checks them. The details of each row follow the table.
 - The one exception is Collapsible.Trigger: its own `disabled`, when set, replaces its root's
   (`??`), so `disabled={false}` enables it under a disabled root. Accordion.Trigger and
   Tooltip.Trigger add theirs (`||`).
-- A Field's `disabled` includes its Fieldset's. Outside a Field, Switch, Checkbox, RadioGroup and
-  CheckboxGroup read the Fieldset too; the value controls (NumberField, OTPField, Slider, Select,
-  Field.Control) don't.
+- A Field's `disabled` includes its Fieldset's. Every control that joins a Field reads the Fieldset
+  too, so a disabled Fieldset disables it outside a Field: `field || fieldset || own`, the Fieldset
+  a `fieldset` dep (`NULL_FIELDSET` outside one). A Radio reads it through its RadioGroup.
 - A control with `readOnly` derives `interactive = $derived(!this.disabled && !this.readOnly)`, and
   each intent that takes a user's change refuses when it is false. Parts and wiring read the two
   fields and never combine them.

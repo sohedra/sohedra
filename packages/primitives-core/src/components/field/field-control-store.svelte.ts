@@ -1,6 +1,7 @@
 import {
 	FieldControlLink,
 	type FieldRootView,
+	type FieldsetView,
 	LabelableControlId,
 	type LabelableView,
 	type TextInputSource,
@@ -51,6 +52,8 @@ export interface FieldControlStoreDeps<T extends PlatformTypes> {
 	readonly value: Bound<FieldControlValue | undefined>;
 	/** The field the control is in: `NULL_FIELD` outside a Field. */
 	readonly field: FieldRootView<T>;
+	/** The fieldset around the control: disabling it disables the control. `NULL_FIELDSET` outside one. */
+	readonly fieldset: FieldsetView;
 	/** The labelable the control is in. `NULL_LABELABLE` outside one. */
 	readonly labelable: LabelableView;
 	/** The control's id when neither the `id` prop nor the labelable gives one. */
@@ -83,6 +86,7 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => FieldControlStoreProps<T>;
 	readonly #field: FieldRootView<T>;
+	readonly #fieldset: FieldsetView;
 	readonly #flush: () => void;
 
 	// 2. Owned objects
@@ -102,9 +106,9 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	readonly #defaultValue = $derived.by(() => this.#props().defaultValue);
 
-	/** Whether the control ignores user interaction: its field's or its own prop. */
+	/** Whether the control ignores user interaction: its own prop, its field's or its fieldset's. */
 	readonly disabled: boolean = $derived.by(
-		() => this.#field.disabled || (this.#props().disabled ?? false),
+		() => this.#field.disabled || this.#fieldset.disabled || (this.#props().disabled ?? false),
 	);
 	/** The submitted name: the field's, else the control's own. */
 	readonly name: string | undefined = $derived.by(() => this.#field.name ?? this.#props().name);
@@ -124,6 +128,7 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => FieldControlStoreProps<T>, deps: FieldControlStoreDeps<T>) {
 		this.#props = props;
 		this.#field = deps.field;
+		this.#fieldset = deps.fieldset;
 		this.#flush = deps.flush ?? noop;
 		this.#enterTimeout = new Timeout(deps.field.scheduler);
 		const value = deps.value;

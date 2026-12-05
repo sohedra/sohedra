@@ -19,6 +19,7 @@
 
 	import {
 		FieldRootContext,
+		FieldsetRootContext,
 		LabelableContext,
 		useFieldNativeInput,
 	} from "../../foundation/form/index.js";
@@ -93,6 +94,7 @@
 				(next) => (value = next),
 			),
 			field: FieldRootContext.current(),
+			fieldset: FieldsetRootContext.current(),
 			labelable: LabelableContext.current(),
 			defaultId: sohedraId(uid),
 			platform: webPlatform,

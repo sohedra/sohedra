@@ -9,6 +9,7 @@ import { page, userEvent } from "vitest/browser";
 
 import { hiddenInput } from "../../kit/kit-form.js";
 import SelectInField from "./fixtures/select-in-field.svelte";
+import SelectInFieldset from "./fixtures/select-in-fieldset.svelte";
 import SelectInForm from "./fixtures/select-in-form.svelte";
 
 const SELECT_OPTION = [
@@ -447,5 +448,30 @@ describe("Select.Trigger", () => {
 			await expect.element(trigger()).not.toHaveAttribute("aria-invalid");
 			expect(page.getByTestId("error").query()).toBe(null);
 		});
+	});
+});
+
+describe("Select in a Fieldset", () => {
+	it("is disabled in a disabled Fieldset, outside a Field", async () => {
+		const screen = await render(SelectInFieldset, { disabled: true });
+		const trigger = screen.getByTestId("trigger");
+
+		await expect.element(trigger).toHaveAttribute("data-disabled");
+		await expect.element(trigger).toHaveAttribute("disabled");
+
+		await userEvent.click(trigger, { force: true });
+
+		await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+	});
+
+	it("stays enabled in an enabled Fieldset", async () => {
+		const screen = await render(SelectInFieldset, { disabled: false });
+		const trigger = screen.getByTestId("trigger");
+
+		await expect.element(trigger).not.toHaveAttribute("data-disabled");
+
+		await userEvent.click(trigger);
+
+		await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
 	});
 });
