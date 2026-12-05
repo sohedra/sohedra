@@ -1,8 +1,6 @@
 <!--
-  The `nested dialog count` trees. `variant`: - `three`: three dialogs nested in each other's
-  popups (triggers "Trigger 0/1/2", closes "Close 1/2"); - `unmount-open`: a nested dialog
-  removed by a "toggle" button outside the dialogs while open; - `unmount-closed`; - `siblings`:
-  two dialogs nested side by side in an open one ("popup0"), opened by `openA` and `openB`.
+  The `nested dialog count` trees: `three` nested in each other, `unmount-open` and `unmount-closed`
+  (a "toggle" removes the nested one), `siblings` (two side by side, opened by `openA`, `openB`).
 -->
 <script lang="ts">
 	import { AlertDialog } from "#lib/components/alert-dialog/index.js";
