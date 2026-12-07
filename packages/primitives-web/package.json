@@ -13,7 +13,7 @@
 	],
 	"homepage": "https://github.com/sohedra/sohedra#readme",
 	"bugs": "https://github.com/sohedra/sohedra/issues",
-	"license": "MIT",
+	"license": "Apache-2.0",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/sohedra/sohedra.git",
