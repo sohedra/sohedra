@@ -2,6 +2,11 @@
   @component
   A container for the select list. Renders a `<div>` element.
 -->
+<script module lang="ts">
+	// A filterable popup is a dialog whatever the user's props say: Select.List is the listbox.
+	const DIALOG = { role: "dialog" };
+</script>
+
 <script lang="ts">
 	import type { UIEventHandler } from "svelte/elements";
 
@@ -26,6 +31,7 @@
 		SelectPositionerContext,
 		SelectRootContext,
 	} from "./select-context.js";
+	import { useFilterRenderedLabel, useSelectFilterPopup } from "./select-filter.svelte.js";
 	import { useSelectPopupAlignment } from "./select-popup-alignment.svelte.js";
 	import type { SelectPopupProps } from "./select-types.js";
 
@@ -39,8 +45,21 @@
 	const csp = CSPContext.current();
 	const insideToolbar = ToolbarRootContext.getOr(null) !== null;
 
+	const filter = select.filter;
+
 	// 3. Shared behaviours
-	const popup = usePopupElement(select.popup, () => ({ id: undefined, finalFocus }));
+	// A filterable popup focuses its input, which holds focus; a tap that isn't a screen reader's
+	// press focuses nothing, so no on-screen keyboard rises.
+	const initialFocus = () => {
+		const method = select.popup.openMethod;
+		const touchOpen = (method === "touch" || method === "pen") && !filter?.virtualPress;
+		return touchOpen ? false : ((filter?.inputElement as HTMLElement | null) ?? false);
+	};
+	const popup = usePopupElement(select.popup, () => ({
+		id: undefined,
+		finalFocus,
+		initialFocus: filter ? initialFocus : undefined,
+	}));
 	// Item-aligned placement: the selected item's text over the trigger's value.
 	const alignment = useSelectPopupAlignment(
 		select,
@@ -51,6 +70,9 @@
 	const listNavigation = useListNavigationPopup(select);
 	const typeahead = useTypeahead(select);
 	SelectPopupContext.set(alignment);
+	const filterPopup =
+		filter && useSelectFilterPopup(select, filter, () => direction.direction === "rtl");
+	const renderedLabel = useFilterRenderedLabel();
 
 	// 4. Own wiring
 	// In a toolbar, the toolbar mustn't move focus with the popup's arrow, Home and End keys.
@@ -62,8 +84,18 @@
 		}
 	};
 
-	// The listbox, unless a rendered Select.List takes it; it scrolls itself while aligned.
+	// The listbox, unless a rendered Select.List takes it; it scrolls itself while aligned. A
+	// filterable popup is a dialog holding the input and the list, named by the select's label.
 	const listbox = $derived.by((): Props => {
+		if (filter) {
+			const labelledBy =
+				select.labelledBy ?? ((select.triggerElement as HTMLElement | null)?.id || undefined);
+			return {
+				id: select.popup.popupId,
+				"aria-labelledby": renderedLabel.labelled ? undefined : labelledBy,
+				...renderedLabel.props,
+			};
+		}
 		const aligned = select.alignItemWithTriggerActive;
 		if (select.listElement !== null) {
 			return { role: "presentation", style: aligned ? "height: 100%" : undefined };
@@ -85,13 +117,15 @@
 	const own = $derived(
 		mergePropsN([
 			FOCUSABLE_POPUP_PROPS,
-			typeahead.props,
+			// The input owns typing in a filterable popup.
+			filter ? undefined : typeahead.props,
 			listNavigation.props,
 			popup.props,
 			listbox,
 			keyStop,
 			{ onscroll },
 			scrollbar,
+			filterPopup?.props,
 		]),
 	);
 </script>
@@ -105,4 +139,5 @@
 	{...own}
 	style={mergeStyles(own.style as string | undefined, popup.style)}
 	user={rest}
+	after={filter ? DIALOG : undefined}
 />{#if popup.guarded}<span {...popup.guardAfter}></span>{/if}

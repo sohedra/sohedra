@@ -1,5 +1,5 @@
 // The shared suites Select runs: the part contract of each part with behaviour of its own, the
-// field-control suite for Select.Trigger, and the popup, list and positioner suites.
+// field-control suite for Select.Trigger, and the popup, list, positioner and filterable-popup suites.
 
 import type { Component } from "svelte";
 import { expect } from "vitest";
@@ -7,11 +7,14 @@ import { type Locator, page, userEvent } from "vitest/browser";
 
 import { Select } from "#lib/components/select/index.js";
 import type {
+	SelectClearState,
+	SelectEmptyState,
 	SelectGroupLabelState,
 	SelectGroupState,
 	SelectItemIndicatorState,
 	SelectItemState,
 	SelectItemTextState,
+	SelectInputState,
 	SelectPopupState,
 	SelectPositionerState,
 	SelectTriggerState,
@@ -19,6 +22,7 @@ import type {
 } from "#lib/components/select/select-types.js";
 
 import { describeFieldControl } from "../../conformance/conformance-field-control.js";
+import { describeFilterablePopupConformance } from "../../conformance/conformance-filterable-popup.js";
 import { describeListConformance } from "../../conformance/conformance-list.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import { describePopupConformance } from "../../conformance/conformance-popup.js";
@@ -29,6 +33,9 @@ import type {
 } from "../../conformance/conformance-setup.js";
 import { hiddenInput } from "../../kit/kit-form.js";
 import SelectDemo from "./fixtures/select-demo.svelte";
+import SelectFilterInputWrapper from "./fixtures/select-filter-input-wrapper.svelte";
+import SelectFilterPartWrapper from "./fixtures/select-filter-part-wrapper.svelte";
+import SelectFilterable from "./fixtures/select-filterable.svelte";
 import SelectGroupLabelWrapper from "./fixtures/select-group-label-wrapper.svelte";
 import SelectInField from "./fixtures/select-in-field.svelte";
 import SelectInForm from "./fixtures/select-in-form.svelte";
@@ -320,4 +327,110 @@ describePositionerConformance("Select", () => ({
 		popupProps: popup,
 	}),
 	axe: { popupProps: { "aria-label": "Options" } },
+}));
+
+/**
+ * Select.Input as the conformance suite sees it: in the Popup of a filterable, open Root. It renders
+ * an `<input>`, which takes no children; the Portal renders after mount only.
+ */
+const inputSetup: ConformanceSetup<SelectInputState> = {
+	part: Select.Input as Component<Record<string, unknown>>,
+	wrapper: SelectFilterInputWrapper as Component<ConformanceWrapperProps>,
+	defaultTag: "input",
+	server: {
+		part: { url: SELECT, name: "Select.Input" },
+		wrapper: {
+			url: new URL("./fixtures/select-filter-input-wrapper.svelte", import.meta.url).href,
+			name: "default",
+		},
+	},
+	childless: true,
+	clientOnly: true,
+	axe: { props: { "aria-label": "Filter" } },
+};
+
+describeConformance("Select.Input", () => inputSetup);
+
+/**
+ * Select.Clear as the conformance suite sees it: beside the Input of a filterable, open Root whose
+ * query isn't empty, so it renders. The Portal renders after mount only.
+ */
+const clearSetup: ConformanceSetup<SelectClearState> = {
+	part: Select.Clear as Component<Record<string, unknown>>,
+	wrapper: SelectFilterPartWrapper as Component<ConformanceWrapperProps>,
+	defaultTag: "button",
+	server: {
+		part: { url: SELECT, name: "Select.Clear" },
+		wrapper: {
+			url: new URL("./fixtures/select-filter-part-wrapper.svelte", import.meta.url).href,
+			name: "default",
+		},
+	},
+	state: {
+		attribute: "data-disabled",
+		on: { disabled: true },
+		off: { disabled: false },
+		isOn: (state) => state.disabled,
+	},
+	clientOnly: true,
+};
+
+describeConformance("Select.Clear", () => clearSetup);
+
+/**
+ * Select.Empty as the conformance suite sees it: in a filterable, open Root whose query matches no
+ * item, so it renders. The Portal renders after mount only.
+ */
+const emptySetup: ConformanceSetup<SelectEmptyState> = {
+	part: Select.Empty as Component<Record<string, unknown>>,
+	wrapper: SelectFilterPartWrapper as Component<ConformanceWrapperProps>,
+	defaultTag: "div",
+	server: {
+		part: { url: SELECT, name: "Select.Empty" },
+		wrapper: {
+			url: new URL("./fixtures/select-filter-part-wrapper.svelte", import.meta.url).href,
+			name: "default",
+		},
+	},
+	clientOnly: true,
+};
+
+describeConformance("Select.Empty", () => emptySetup);
+
+describeFilterablePopupConformance("Select", () => ({
+	demo: SelectFilterable,
+	// The suite's letters, an input named "Filter", and no Clear or Empty beside it.
+	props: ({
+		root,
+		open,
+		openFixed,
+		provider,
+		popup,
+		list,
+		renderedLabel,
+		onInputFocus,
+		onAlphaClick,
+		form,
+		onSubmit,
+	}) => ({
+		open,
+		openFixed,
+		rootProps: root ?? {},
+		providerProps: provider ?? {},
+		popupProps: popup ?? {},
+		listProps: list ?? {},
+		renderedLabel,
+		label: "Letter",
+		clear: false,
+		empty: null,
+		inputProps: { "aria-label": "Filter", onfocus: onInputFocus },
+		items: [
+			{ value: "alpha", label: "Alpha", props: { onclick: onAlphaClick } },
+			{ value: "beta", label: "Beta" },
+			{ value: "gamma", label: "Gamma" },
+		],
+		form,
+		onsubmit: onSubmit,
+	}),
+	itemRole: "option",
 }));

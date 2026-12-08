@@ -4,6 +4,7 @@ import { flushSync } from "svelte";
 
 import {
 	SelectItemStore,
+	type SelectFilterProviderPort,
 	SelectStore,
 	type SelectStoreProps,
 } from "../../src/components/select/index.js";
@@ -19,6 +20,7 @@ import { bound, type PlatformTypes } from "../../src/foundation/kernel/index.js"
 import { PopupTree } from "../../src/foundation/popup/index.js";
 import { root } from "./kit-effects.svelte.js";
 import { createFakePlatform } from "./kit-fake-platform.js";
+import { intlLocale } from "./kit-intl-locale.js";
 import { itemFacts, type ListItem } from "./kit-list.js";
 import { element, event } from "./kit-stand-ins.js";
 
@@ -61,6 +63,8 @@ export interface SelectOptions {
 	labelable?: LabelableView;
 	/** False leaves the store unconnected; by default it connects in an effect root, as the Root does. */
 	connect?: boolean;
+	/** The Select.FilterProvider around the Root, which makes the select filterable. */
+	filter?: SelectFilterProviderPort<PlatformTypes>;
 }
 
 /** An item of a test's select: its value, and the facts its element reports. */
@@ -78,6 +82,8 @@ export function createSelect(initial: Partial<SelectProps> = {}, options: Select
 	const order: object[] = [];
 	const platform = createFakePlatform({
 		order: { compare: (a, b) => order.indexOf(a) - order.indexOf(b) },
+		// A filterable select matches its items with the runtime's collator.
+		locale: { collator: intlLocale.collator },
 	});
 	const store = new SelectStore(() => props, {
 		open: bound(
@@ -95,6 +101,7 @@ export function createSelect(initial: Partial<SelectProps> = {}, options: Select
 		// The platform's focus moves nothing here.
 		listFocus: { focusItem: () => () => {}, scrollItem: () => {} },
 		changeEvent: () => event("none"),
+		filter: options.filter ?? null,
 		defaultPopupId: "popup",
 		tree: new PopupTree(),
 		nested: false,

@@ -202,6 +202,11 @@
 			"svelte": "./src/foundation/dismiss/index.ts",
 			"default": "./src/foundation/dismiss/index.ts"
 		},
+		"./foundation/filter": {
+			"types": "./src/foundation/filter/index.ts",
+			"svelte": "./src/foundation/filter/index.ts",
+			"default": "./src/foundation/filter/index.ts"
+		},
 		"./foundation/focus": {
 			"types": "./src/foundation/focus/index.ts",
 			"svelte": "./src/foundation/focus/index.ts",
@@ -444,6 +449,11 @@
 				"types": "./dist/foundation/dismiss/index.d.ts",
 				"svelte": "./dist/foundation/dismiss/index.js",
 				"default": "./dist/foundation/dismiss/index.js"
+			},
+			"./foundation/filter": {
+				"types": "./dist/foundation/filter/index.d.ts",
+				"svelte": "./dist/foundation/filter/index.js",
+				"default": "./dist/foundation/filter/index.js"
 			},
 			"./foundation/focus": {
 				"types": "./dist/foundation/focus/index.d.ts",

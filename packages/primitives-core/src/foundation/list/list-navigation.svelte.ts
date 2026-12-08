@@ -27,6 +27,7 @@ import type {
 	ListKeyResult,
 	ListNavigationProps,
 	ListPopupKeySource,
+	ListCursor,
 	ListPopupView,
 } from "./list-types.js";
 
@@ -41,27 +42,6 @@ export interface ListNavigationDeps<T extends PlatformTypes = PlatformTypes> {
 }
 
 const NOTHING: ListKeyResult<never> = { stop: false };
-
-// The bookkeeping the intents and the lifetime share. Nothing renders it.
-interface ListCursor {
-	// TODO(refactor): this index beside the popup's `activeIndex` is two indexes for one highlight;
-	// they merge into one the store owns, with the rules "an opening starts fresh" and "the
-	// component may refuse a move", once Menu and Combobox share this navigation.
-	/** The index navigation is at; `-1` for none. */
-	index: number;
-	/** The key that opened the list, until its first highlight. */
-	key: string | null;
-	/** Whether the last input was a pointer (scrolling into view only follows the keyboard). */
-	pointerModality: boolean;
-	/** Whether the next focus move happens now instead of on the next frame. */
-	forceSyncFocus: boolean;
-	/** Whether the next focus move scrolls the item into view whatever the input. */
-	forceScrollIntoView: boolean;
-	/** Whether this opening highlights an item: by the opening's input (`auto`), or always. */
-	focusItemOnOpen: boolean | "auto";
-	/** Cancels the item focus the platform has queued. */
-	cancelQueuedFocus: (() => void) | null;
-}
 
 // `aria-disabled` items stay reachable: the list names no disabled indices of its own.
 const NO_DISABLED_INDICES: readonly number[] = Object.freeze([]);
@@ -97,6 +77,15 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		return this.#props().rtl ?? false;
 	}
 
+	// Whether focus stays outside the items (a filter input) while the highlight moves.
+	get #virtual(): boolean {
+		return this.#props().virtual ?? false;
+	}
+
+	get #focusItemOnOpen(): boolean | "auto" {
+		return this.#props().focusItemOnOpen ?? "auto";
+	}
+
 	/** Pure: reads the props once, for the cursor. */
 	constructor(props: () => ListNavigationProps, deps: ListNavigationDeps<T>) {
 		this.#props = props;
@@ -109,7 +98,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 			pointerModality: true,
 			forceSyncFocus: false,
 			forceScrollIntoView: false,
-			focusItemOnOpen: "auto",
+			focusItemOnOpen: props().focusItemOnOpen ?? "auto",
 			cancelQueuedFocus: null,
 		};
 	}
@@ -120,9 +109,12 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		this.#popup.navigate(index === -1 ? null : index, input, event);
 	}
 
-	/** The trigger itself took focus while the list is open: the highlight is cleared. */
+	/**
+	 * The trigger itself took focus while the list is open: the highlight is cleared, unless focus
+	 * is virtual.
+	 */
 	triggerFocus = (event: AnyPlatformEvent<T>): void => {
-		if (this.enabled && this.#popup.open) {
+		if (this.enabled && this.#popup.open && !this.#virtual) {
 			this.#cursor.index = -1;
 			this.#navigate(undefined, event);
 		}
@@ -134,14 +126,19 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	 */
 	triggerPointer = (virtualPress: boolean): void => {
 		if (this.enabled) {
-			this.#cursor.focusItemOnOpen = virtualPress ? true : "auto";
+			const focusItemOnOpen = this.#focusItemOnOpen;
+			this.#cursor.focusItemOnOpen =
+				(focusItemOnOpen === "auto" && virtualPress) || focusItemOnOpen;
 		}
 	};
 
-	/** A mouse press or click on the trigger: a virtual click highlights an item on opening. */
+	/**
+	 * A mouse press or click on the trigger: a virtual click highlights an item on opening, unless
+	 * focus is virtual (the input keeps it).
+	 */
 	triggerMouse = (virtualClick: boolean): void => {
-		if (this.enabled && virtualClick) {
-			this.#cursor.focusItemOnOpen = true;
+		if (this.enabled && virtualClick && this.#focusItemOnOpen === "auto") {
+			this.#cursor.focusItemOnOpen = !this.#virtual;
 		}
 	};
 
@@ -177,8 +174,9 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/**
-	 * The pointer left an item. When that clears the highlight, the pending item focus is canceled
-	 * and focus goes back to the popup: the platform moves it there while focus is inside it.
+	 * The pointer left an item. When that clears the highlight (`resetOnPointerLeave`), the pending
+	 * item focus is canceled and focus goes back to the popup: the platform moves it there while
+	 * focus is inside it. Virtual focus stays where it is.
 	 */
 	itemPointerLeave = (
 		source: ListItemLeaveSource,
@@ -189,14 +187,16 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 			return null;
 		}
 		cursor.forceSyncFocus = true;
-		if (!(this.#props().focusItemOnHover ?? true) || source.intoItem) {
+		const props = this.#props();
+		const resets = (props.resetOnPointerLeave ?? true) && (props.focusItemOnHover ?? true);
+		if (!resets || source.intoItem) {
 			return null;
 		}
-		cursor.index = -1;
-		this.#navigate("pointer", event);
 		cursor.cancelQueuedFocus?.();
 		cursor.cancelQueuedFocus = null;
-		return { focus: "popup" };
+		cursor.index = -1;
+		this.#navigate("pointer", event);
+		return this.#virtual ? null : { focus: "popup" };
 	};
 
 	/** The pointer moved over the popup: hovering leads again. */
@@ -208,7 +208,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 
 	/**
 	 * A key on the popup. Shift+Tab (and Tab with `closeOnTab`) from inside the open list closes it
-	 * (focus returns to the trigger); the other keys navigate.
+	 * (focus returns to the trigger), unless focus is virtual; the other keys navigate.
 	 */
 	popupKeyDown = (
 		input: KeyInput,
@@ -218,8 +218,8 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		if (!this.enabled) {
 			return NOTHING;
 		}
-		const closesOnTab = input.shiftKey || (this.#props().closeOnTab ?? false);
-		if (input.key === "Tab" && closesOnTab && this.#popup.open && source.targetInPopup) {
+		const closes = input.key === "Tab" && (input.shiftKey || (this.#props().closeOnTab ?? false));
+		if (closes && this.#popup.open && source.targetInPopup && !this.#virtual) {
 			const details = createChangeEventDetails<typeof REASONS.focusOut, {}, T>(
 				REASONS.focusOut,
 				event as PlatformEvent<T, typeof REASONS.focusOut>,
@@ -233,7 +233,8 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	/**
 	 * A key on the trigger. `focusInside` says whether focus rests in the trigger rather than on an
 	 * item. A main-axis arrow, Enter or Space that opens the list opens it through the popup; a
-	 * nested list opens on its parent's cross-axis key instead.
+	 * nested list opens on its parent's cross-axis key instead. With virtual focus, the keys on the
+	 * element holding focus (a filter input) navigate the open list.
 	 */
 	triggerKeyDown = (
 		input: KeyInput,
@@ -248,6 +249,15 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		const nested = props.nested ?? false;
 		const parentOrientation = props.parentOrientation ?? "vertical";
 		this.#cursor.pointerModality = false;
+		if (this.#virtual && open && !nested) {
+			const fromFocus: ListPopupKeySource = {
+				fromInside: source.focusInside,
+				focusOutsideItems: true,
+				onPopupFocusElement: false,
+				targetInPopup: false,
+			};
+			return this.#listKeyDown(input, fromFocus, event);
+		}
 		// A list that doesn't open on arrows doesn't highlight while closed either.
 		if (!open && !(props.openOnArrowKeyDown ?? true) && input.key.indexOf("Arrow") === 0) {
 			return NOTHING;
@@ -326,8 +336,12 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		const focus = this.#focus;
 		const cursor = this.#cursor;
 		const items = this.#popup.collection;
+		const virtual = this.#virtual;
 		// A newer item focus replaces the one the list queued before it, which would land late.
 		const runFocus = (item: T["element"]) => {
+			if (virtual) {
+				return;
+			}
 			cursor.cancelQueuedFocus?.();
 			cursor.cancelQueuedFocus = focus.focusItem(item, cursor.forceSyncFocus);
 		};
@@ -408,7 +422,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 			return { stop };
 		}
 		// Focus on a container in the popup (not an item): the key enters the list at its end.
-		if (popup.open && source.fromInside && source.focusOutsideItems) {
+		if (popup.open && !this.#virtual && source.fromInside && source.focusOutsideItems) {
 			cursor.index = isMainAxisToEndKey(input.key, orientation, rtl) ? minIndex : maxIndex;
 			// An unchanged highlight moves no focus by itself: the item is focused here. A changed
 			// one is focused by the sync that follows the new index.
@@ -419,6 +433,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		cursor.index = stepIndex(list, cursor.index, {
 			decrement: !isMainAxisToEndKey(input.key, orientation, rtl),
 			loop: props.loop ?? false,
+			allowEscape: props.allowEscape ?? false,
 			disabledIndices: NO_DISABLED_INDICES,
 		});
 		this.#navigate("keyboard", event);
@@ -516,7 +531,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	// A nested list that unmounted while the pointer led returns focus to the list it sits in, so
 	// its arrows keep working.
 	#returnToParent(): void {
-		if ((this.#props().nested ?? false) && this.#cursor.pointerModality) {
+		if ((this.#props().nested ?? false) && !this.#virtual && this.#cursor.pointerModality) {
 			this.#focus.returnToParent?.();
 		}
 	}
@@ -563,16 +578,16 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		const enabled = () => this.#props().enabled ?? true;
 		this.#previousOpen = popup.open;
 		this.#previousMounted = popup.positionerElement != null;
-		// A close forgets the opening's key and its `focusItemOnOpen`.
-		watch.pre(
-			() => popup.open,
-			(open) => {
-				if (!open) {
-					this.#cursor.key = null;
-					this.#cursor.focusItemOnOpen = "auto";
-				}
-			},
-		);
+		// A close forgets the opening's key; `focusItemOnOpen` follows its prop, except that an
+		// opening keeps what its input asked for over `auto`.
+		watch.pre([() => popup.open, () => this.#focusItemOnOpen], ([open, focusItemOnOpen]) => {
+			if (!open) {
+				this.#cursor.key = null;
+			}
+			if (!open || focusItemOnOpen !== "auto") {
+				this.#cursor.focusItemOnOpen = focusItemOnOpen;
+			}
+		});
 		// The selected index on opening; a close or unmount forgets the highlight.
 		watch.pre(
 			[enabled, () => popup.open, () => popup.positionerElement, () => this.#props().selectedIndex],

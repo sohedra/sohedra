@@ -1,8 +1,10 @@
 // Select's pure decisions: what Select.Value shows, why the popup skips its transitions, where a
-// scroller's edges are and where a scroll arrow scrolls, and item-aligned placement.
+// scroller's edges are and where a scroll arrow scrolls, item-aligned placement, and how its list
+// is navigated.
 import type { Rect } from "../../foundation/kernel/index.js";
 import {
 	hasNullItemLabel,
+	type ListNavigationProps,
 	resolveMultipleLabels,
 	resolveSelectedLabel,
 } from "../../foundation/list/index.js";
@@ -368,4 +370,41 @@ export function itemIndicatorState(
 	transitionStatus: TransitionStatus,
 ): SelectItemIndicatorState {
 	return { selected, transitionStatus };
+}
+
+/** What a select's list navigation follows. */
+export interface SelectNavigationFacts {
+	readonly disabled: boolean;
+	readonly highlightItemOnHover: boolean;
+	readonly selectedIndex: number | null;
+	/** A filterable select's filter; `null` for a plain select. */
+	readonly filter: {
+		/** Whether the list starts at the selected item: no query typed in this opening. */
+		readonly navigateFromSelected: boolean;
+		readonly keyboardOpen: boolean;
+		readonly autoHighlight: boolean | "always";
+	} | null;
+}
+
+/**
+ * How a select's list is navigated. A filterable select keeps focus on its input, which stays in
+ * the arrows' loop; it opens on the selected item, else a keyboard opening highlights the first
+ * item (the last with ArrowUp).
+ */
+export function selectListNavigation(facts: SelectNavigationFacts): ListNavigationProps {
+	const { filter } = facts;
+	const common = { enabled: !facts.disabled, focusItemOnHover: facts.highlightItemOnHover };
+	if (filter === null) {
+		return { ...common, selectedIndex: facts.selectedIndex };
+	}
+	const selectedIndex = filter.navigateFromSelected ? facts.selectedIndex : null;
+	return {
+		...common,
+		selectedIndex,
+		virtual: true,
+		loop: true,
+		focusItemOnOpen: filter.keyboardOpen || selectedIndex !== null,
+		allowEscape: !filter.autoHighlight,
+		resetOnPointerLeave: filter.autoHighlight !== "always",
+	};
 }

@@ -180,6 +180,18 @@ export const SelectSeparatorDataAttributes = {
 	orientation: "data-orientation",
 } as const;
 
+/** The data attributes Select.Input renders. */
+export const SelectInputDataAttributes = {
+	/** Present while the input shows its focus ring. Cleared when keyboard navigation highlights an item. */
+	highlighted: "data-highlighted",
+} as const;
+
+/** The data attributes Select.Clear renders. */
+export const SelectClearDataAttributes = {
+	/** Present when the button is disabled. */
+	disabled: "data-disabled",
+} as const;
+
 const PRESSED_OPEN = {
 	[SelectTriggerDataAttributes.popupOpen]: "",
 	[SelectTriggerDataAttributes.pressed]: "",

@@ -2,7 +2,9 @@
 export {
 	SelectArrowDataAttributes,
 	SelectBackdropDataAttributes,
+	SelectClearDataAttributes,
 	SelectIconDataAttributes,
+	SelectInputDataAttributes,
 	SelectItemDataAttributes,
 	SelectItemIndicatorDataAttributes,
 	SelectPopupDataAttributes,

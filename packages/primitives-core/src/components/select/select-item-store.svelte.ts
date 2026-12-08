@@ -1,7 +1,7 @@
 import { CollectionItem } from "../../foundation/collection/index.js";
-import type { PlatformEvent, PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
+import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import type { SelectStore } from "./select-store.svelte.js";
-import type { SelectItemMetadata, SelectItemState } from "./select-types.js";
+import type { SelectItemMetadata, SelectItemPressEvent, SelectItemState } from "./select-types.js";
 
 /** The Select.Item props the store reads. */
 export interface SelectItemStoreProps {
@@ -123,13 +123,16 @@ export class SelectItemStore<T extends PlatformTypes = PlatformTypes> {
 
 	/**
 	 * A click. A mouse click selects only when its press began on the item, since opening can put
-	 * an item under the pointer; a virtual click selects when it names a pointer or the item is
-	 * highlighted. Returns whether the value changed.
+	 * an item under the pointer (except in a filterable select); a virtual click selects when it
+	 * names a pointer or the item is highlighted. Returns whether the value changed.
 	 */
-	press = (click: SelectItemClick, event: PlatformEvent<T, typeof REASONS.itemPress>): boolean => {
+	press = (click: SelectItemClick, event: SelectItemPressEvent<T>): boolean => {
 		const mouse = this.#pointerType !== "touch";
 		const virtualPress = mouse && click.virtual && (click.pointer || this.highlighted);
-		const strayMouseClick = mouse && !virtualPress && !this.#pressBeganHere;
+		// A filterable popup never covers the trigger, and a screen reader's cursor presses an item
+		// without highlighting it.
+		const strayMouseClick =
+			mouse && !virtualPress && !this.#pressBeganHere && this.#select.filter === null;
 		this.#pressBeganHere = false;
 		if (this.disabled || strayMouseClick) {
 			return false;

@@ -42,13 +42,15 @@ import {
 	type PopupStoreProps,
 } from "../../foundation/popup/index.js";
 import type { PositionerStore, Side } from "../../foundation/position/index.js";
+import { SelectFilterMode, type SelectFilterProviderPort } from "./select-filter-mode.svelte.js";
 import { SelectMouseUpStore } from "./select-mouse-up-store.svelte.js";
-import { scrollArrowVisibility, selectInstantType } from "./select-rules.js";
+import { scrollArrowVisibility, selectInstantType, selectListNavigation } from "./select-rules.js";
 import type {
 	SelectArrowState,
 	SelectBackdropState,
 	SelectIconState,
 	SelectItemMetadata,
+	SelectItemPressEvent,
 	SelectPopupState,
 	SelectPositionerState,
 	SelectValueState,
@@ -95,6 +97,8 @@ export interface SelectStoreDeps<T extends PlatformTypes> extends PopupStoreDeps
 	readonly listFocus: ListFocus<T>;
 	/** The platform's event for a change no event caused: the highlight an opening sets. */
 	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
+	/** The Select.FilterProvider around the Root, which makes the select filterable; `null` for none. */
+	readonly filter: SelectFilterProviderPort<T> | null;
 }
 
 const SELECT_KIND: PopupStoreKind = { name: "Select", behavior: POPUP_BEHAVIOR.select };
@@ -133,6 +137,8 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	readonly listNavigation: ListNavigation<T>;
 	/** Tells the app which item is highlighted (`onItemHighlighted`). */
 	readonly highlightReport: ListHighlightReport<T>;
+	/** The filter of a select inside Select.FilterProvider; `null` for a plain select. */
+	readonly filter: SelectFilterMode<T> | null;
 	readonly #typeahead: Typeahead;
 	readonly #typeaheadList: TypeaheadList;
 	readonly #focusTimeout: Timeout;
@@ -174,10 +180,12 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	}
 	/**
 	 * Whether the selected item is lined up over the trigger: asked by the Positioner, not opened
-	 * by touch, and not fallen back to normal positioning in this opening.
+	 * by touch, not fallen back to normal positioning in this opening, and not filterable (the
+	 * input sits above the list).
 	 */
 	readonly alignItemWithTriggerActive: boolean = $derived.by(
 		() =>
+			this.filter === null &&
 			this.popup.mounted &&
 			(this.alignItemWithTriggerClaim.current ?? false) &&
 			!this.#alignFallback &&
@@ -197,9 +205,12 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	readonly portalMounted: boolean = $derived.by(() => this.popup.mounted || this.#forceMount);
 	/** Whether the Positioner renders the internal backdrop: a mounted modal select. */
 	readonly internalBackdropMounted: boolean = $derived.by(() => this.popup.mounted && this.modal);
-	/** Whether typing jumps to an item: highlighting it while open, selecting it while closed. */
-	readonly typeaheadEnabled: boolean = $derived.by(
-		() => !this.disabled && (this.popup.open || (!this.readOnly && !this.selection.multiple)),
+	/**
+	 * Whether typing jumps to an item: highlighting it while open (unless the filter's input owns
+	 * typing), selecting it while closed.
+	 */
+	readonly typeaheadEnabled: boolean = $derived.by(() =>
+		this.popup.open ? !this.disabled && !this.filter : this.interactive && !this.selection.multiple,
 	);
 	/** Whether scroll arrows are rendered (the list then hides its own scrollbar). */
 	readonly hasScrollArrows: boolean = $derived(this.#scrollArrows > 0);
@@ -234,6 +245,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			...deps,
 			kind: SELECT_KIND,
 			hooks: {
+				opened: ({ details, source }) => this.filter?.opened(details.reason, source),
 				// A close by focus out or an outside press blurs the field.
 				closed: ({ details }) => {
 					if (details.reason === REASONS.focusOut || details.reason === REASONS.outsidePress) {
@@ -312,12 +324,17 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 				changeEvent: deps.changeEvent,
 			},
 		);
+		this.filter = deps.filter
+			? new SelectFilterMode<T>(deps.filter, { ...deps, select: this })
+			: null;
 		this.listNavigation = new ListNavigation<T>(
-			() => ({
-				enabled: !this.disabled,
-				focusItemOnHover: this.highlightItemOnHover,
-				selectedIndex: this.selection.selectedIndex,
-			}),
+			() =>
+				selectListNavigation({
+					disabled: this.disabled,
+					highlightItemOnHover: this.highlightItemOnHover,
+					selectedIndex: this.selection.selectedIndex,
+					filter: this.filter,
+				}),
 			{ popup: listPopup, scheduler, focus: deps.listFocus },
 		);
 		// Typeahead skips the items disabled by attribute.
@@ -595,19 +612,21 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	pressItem = (
 		itemValue: unknown,
-		event: PlatformEvent<T, typeof REASONS.itemPress>,
+		event: SelectItemPressEvent<T>,
 		source: OpenChangeSource = {},
 	): boolean => {
 		if (!this.interactive) {
 			return false;
 		}
 		const next = this.selection.pressedValue(itemValue);
-		const changed = this.selection.setValue(
-			next,
-			createChangeEventDetails(REASONS.itemPress, event),
-		);
+		const press: PlatformEvent<T, typeof REASONS.itemPress> = event;
+		const details = createChangeEventDetails(REASONS.itemPress, press);
+		const changed = this.selection.setValue(next, details);
 		if (!this.selection.multiple) {
 			this.popup.setOpen(false, createChangeEventDetails(REASONS.itemPress, event), source);
+		} else if (!details.isCanceled) {
+			// A multiple select clears its query when an item is toggled.
+			this.filter?.itemToggled(itemValue, event);
 		}
 		return changed;
 	};
@@ -656,6 +675,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 		this.mouseUp.connect();
 		this.collection.connect();
 		this.highlightReport.connect();
+		this.filter?.connect();
 		// A typing session ends when the popup opens or closes, or the selection changes; a closed
 		// select with a selection keeps typing from it.
 		watch([() => this.popup.open, () => this.selection.selectedIndex], ([open, selectedIndex]) =>

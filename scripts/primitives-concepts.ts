@@ -201,6 +201,8 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: its keys become moves from the move unit, with each platform's key map.",
 	"packages/primitives-core/src/foundation/composite/composite-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
+	"packages/primitives-core/src/foundation/filter/filter-key-rules.ts#key-name":
+		"todo: its keys become moves from the move unit, with each platform's key map.",
 	"packages/primitives-core/src/foundation/kernel/kernel-held-key.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
 	"packages/primitives-core/src/foundation/list/list-navigation.svelte.ts#key-name":

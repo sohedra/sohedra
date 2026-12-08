@@ -113,10 +113,14 @@
 	// The popup's node is in the popup tree while its Positioner is mounted.
 	$effect(() => select.popup.joinPopupTree(nodeId, parentNodeId));
 	// The registered items changed: core decides whether the value is reconciled with them, and an
-	// open aligned popup is then measured afresh.
+	// open aligned popup is then measured afresh. Filtering unmounts items without removing them
+	// from the select: the value stays, and Select.Value resolves its label from `items`.
 	watch(
 		() => select.collection.entries,
 		(entries) => {
+			if (select.filter) {
+				return;
+			}
 			const reconciled = select.selection.itemsRendered(entries.length, fallbackEvent());
 			if (reconciled && select.popup.open && select.alignItemWithTriggerActive) {
 				select.hideScrollArrows();

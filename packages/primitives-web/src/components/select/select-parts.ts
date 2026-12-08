@@ -1,8 +1,12 @@
 import SelectArrow from "./select-arrow.svelte";
 import SelectBackdrop from "./select-backdrop.svelte";
+import SelectClear from "./select-clear.svelte";
+import SelectEmpty from "./select-empty.svelte";
+import SelectFilterProvider from "./select-filter-provider.svelte";
 import SelectGroupLabel from "./select-group-label.svelte";
 import SelectGroup from "./select-group.svelte";
 import SelectIcon from "./select-icon.svelte";
+import SelectInput from "./select-input.svelte";
 import SelectItemIndicator from "./select-item-indicator.svelte";
 import SelectItemText from "./select-item-text.svelte";
 import SelectItem from "./select-item.svelte";
@@ -21,12 +25,22 @@ import type {
 	SelectArrowState,
 	SelectBackdropProps,
 	SelectBackdropState,
+	SelectClearProps,
+	SelectClearState,
+	SelectEmptyProps,
+	SelectEmptyState,
+	SelectFilterProviderChangeEventDetails,
+	SelectFilterProviderChangeEventReason,
+	SelectFilterProviderProps,
+	SelectFilterProviderState,
 	SelectGroupLabelProps,
 	SelectGroupLabelState,
 	SelectGroupProps,
 	SelectGroupState,
 	SelectIconProps,
 	SelectIconState,
+	SelectInputProps,
+	SelectInputState,
 	SelectItemIndicatorProps,
 	SelectItemIndicatorState,
 	SelectItemProps,
@@ -206,3 +220,52 @@ export declare namespace Separator {
 	export type State = SelectSeparatorState;
 	export type Props = SelectSeparatorProps;
 }
+
+/**
+ * Enables filtering for the select it wraps. Add `Select.Input` to the popup and place its items in
+ * `Select.List`. Doesn't render its own HTML element.
+ */
+export const FilterProvider = SelectFilterProvider;
+export declare namespace FilterProvider {
+	export type State = SelectFilterProviderState;
+	export type Props = SelectFilterProviderProps;
+	export type ChangeEventReason = SelectFilterProviderChangeEventReason;
+	export type ChangeEventDetails = SelectFilterProviderChangeEventDetails;
+}
+
+/**
+ * A search field that filters the select items. Requires the select to be wrapped in
+ * `Select.FilterProvider`. Renders an `<input>` element.
+ */
+export const Input = SelectInput;
+export declare namespace Input {
+	export type State = SelectInputState;
+	export type Props = SelectInputProps;
+}
+
+/**
+ * A button that clears the input text, not the selected value. It's hidden from assistive
+ * technology and isn't focusable. Requires the select to be wrapped in `Select.FilterProvider`.
+ * Renders a `<button>` element when the input has text.
+ */
+export const Clear = SelectClear;
+export declare namespace Clear {
+	export type State = SelectClearState;
+	export type Props = SelectClearProps;
+}
+
+/**
+ * A message shown when the select has no matching items. Requires the select to be wrapped in
+ * `Select.FilterProvider`. Renders a `<div>` element.
+ */
+export const Empty = SelectEmpty;
+export declare namespace Empty {
+	export type State = SelectEmptyState;
+	export type Props = SelectEmptyProps;
+}
+
+/**
+ * Returns text filters for a filterable select's `filter`: by default they ignore case, accents
+ * and punctuation.
+ */
+export { useFilter } from "./select-filter.svelte.js";

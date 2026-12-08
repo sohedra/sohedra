@@ -2,9 +2,15 @@ import type { Orientation, REASONS } from "@sohedra/primitives-core/foundation/k
 import type {
 	SelectArrowState,
 	SelectBackdropState,
+	SelectClearState,
+	SelectEmptyState,
+	SelectFilterProviderChangeEventDetails as PlatformSelectFilterProviderChangeEventDetails,
+	SelectFilterProviderChangeEventReason,
+	SelectFilterProviderState,
 	SelectGroupLabelState,
 	SelectGroupState,
 	SelectIconState,
+	SelectInputState,
 	SelectItemGroup,
 	SelectItemIndicatorState,
 	SelectItems,
@@ -57,9 +63,14 @@ export type {
 	Padding,
 	SelectArrowState,
 	SelectBackdropState,
+	SelectClearState,
+	SelectEmptyState,
+	SelectFilterProviderChangeEventReason,
+	SelectFilterProviderState,
 	SelectGroupLabelState,
 	SelectGroupState,
 	SelectIconState,
+	SelectInputState,
 	SelectItemGroup,
 	SelectItemIndicatorState,
 	SelectItems,
@@ -156,8 +167,8 @@ export interface SelectRootProps<Value = unknown, Multiple extends boolean | und
 	 * - `'keyboard'`: the highlight changed due to keyboard navigation or typeahead.
 	 * - `'pointer'`: the highlight changed due to pointer hovering. The event may be a `MouseEvent`
 	 *   rather than a `PointerEvent`.
-	 * - `'none'`: the highlight changed for another reason, such as the item list changing, or the
-	 *   popup opening or closing.
+	 * - `'none'`: the highlight changed for another reason, such as filtering, the item list
+	 *   changing, or the popup opening or closing.
 	 */
 	onItemHighlighted?:
 		| ((itemValue: Value | undefined, eventDetails: SelectRootHighlightEventDetails) => void)
@@ -326,6 +337,7 @@ export interface SelectPositionerProps extends AnchoredPositionerProps<SelectPos
 	 * Whether the positioner overlaps the trigger so the selected item's text is aligned with the
 	 * trigger's value text. This only applies to mouse input and is automatically disabled if there
 	 * is not enough space.
+	 * Ignored in a filterable select.
 	 * @default true
 	 */
 	alignItemWithTrigger?: boolean | undefined;
@@ -365,7 +377,9 @@ export interface SelectItemProps
 	/** Whether the component should ignore user interaction. @default false */
 	disabled?: boolean | undefined;
 	/**
-	 * Specifies the text label to use when the item is matched during keyboard text navigation.
+	 * Overrides the text used for keyboard text navigation and filtering inside
+	 * `Select.FilterProvider`.
+	 *
 	 * Defaults to the item text content if not provided.
 	 */
 	label?: string | undefined;
@@ -435,4 +449,98 @@ export interface SelectSeparatorProps extends SohedraComponentProps<
 > {
 	/** The orientation of the separator. @default 'horizontal' */
 	orientation?: Orientation | undefined;
+}
+
+/**
+ * The details of a filter query change, with `cancel()` to refuse it. `isItemPress`: when `reason`
+ * is `input-clear` in multiple mode, whether an item press caused the clear.
+ */
+export type SelectFilterProviderChangeEventDetails =
+	PlatformSelectFilterProviderChangeEventDetails<WebTypes>;
+
+/** The props of Select.FilterProvider. */
+export interface SelectFilterProviderProps {
+	/**
+	 * Function used to match items against the query. Receives each item's `label` (or its rendered
+	 * text) and the trimmed query, and keeps the item when it returns `true`. By default, items
+	 * match when they contain the query, ignoring case, accents, and punctuation. Pass `null` when
+	 * rendering filtered items yourself.
+	 */
+	filter?: ((text: string, query: string) => boolean) | null | undefined;
+	/**
+	 * Whether filtering highlights the first matching item automatically.
+	 * - `true`: highlight it while the query is not empty.
+	 * - `'always'`: highlight it even when the query is empty.
+	 *
+	 * Opening the select from the keyboard highlights the selected item either way, or, when none
+	 * is selected, the first item (the last with ArrowUp). With either value, the arrow keys wrap
+	 * within the list rather than returning to the input, and with `'always'` a pointer highlight
+	 * stays when the pointer leaves.
+	 * @default false
+	 */
+	autoHighlight?: boolean | "always" | undefined;
+	/** The locale the default `filter` uses for string comparison. Defaults to the user's runtime locale. */
+	locale?: Intl.LocalesArgument | undefined;
+	/**
+	 * The uncontrolled filter query when the select is initially rendered. To render a controlled
+	 * query, use the `value` prop instead.
+	 */
+	defaultValue?: string | undefined;
+	/**
+	 * The filter query, not the selected value (`value` on `<Select.Root>`). Use when controlled.
+	 * Once the popup finishes closing, `onValueChange` is called with an empty query; to keep the
+	 * query, call `eventDetails.cancel()` when the reason is `popup-close`.
+	 */
+	value?: string | undefined;
+	/** Event handler called when the filter query changes. */
+	onValueChange?:
+		| ((value: string, eventDetails: SelectFilterProviderChangeEventDetails) => void)
+		| undefined;
+	/** The `<Select.Root>` to make filterable. */
+	children?: Snippet | undefined;
+}
+
+/** The props of Select.Input. It always renders its own `name` and `form`. */
+export interface SelectInputProps extends Omit<
+	SohedraComponentProps<HTMLInputAttributes, SelectInputState, HTMLInputElement>,
+	"name" | "form"
+> {}
+
+/** The props of Select.Clear. */
+export interface SelectClearProps extends SohedraComponentProps<
+	HTMLButtonAttributes,
+	SelectClearState,
+	HTMLButtonElement
+> {
+	/**
+	 * Whether the component renders a native `<button>` element when replacing it via the `render`
+	 * snippet. Set to `false` if the rendered element is not a button (e.g. `<div>`).
+	 * @default true
+	 */
+	nativeButton?: boolean | undefined;
+	/** Whether the component should ignore user interaction. @default false */
+	disabled?: boolean | undefined;
+}
+
+/** The props of Select.Empty. */
+export interface SelectEmptyProps extends SohedraComponentProps<
+	HTMLAttributes<HTMLDivElement>,
+	SelectEmptyState,
+	HTMLDivElement
+> {}
+
+/** The text filters `Select.useFilter` returns, for a filterable select's `filter`. */
+export interface SelectFilter {
+	/** Returns whether the item matches the query anywhere. */
+	contains: <Item>(item: Item, query: string, itemToString?: (item: Item) => string) => boolean;
+	/** Returns whether the item starts with the query. */
+	startsWith: <Item>(item: Item, query: string, itemToString?: (item: Item) => string) => boolean;
+	/** Returns whether the item ends with the query. */
+	endsWith: <Item>(item: Item, query: string, itemToString?: (item: Item) => string) => boolean;
+}
+
+/** The options of `Select.useFilter`: the collator's, and its locale. */
+export interface SelectFilterOptions extends Intl.CollatorOptions {
+	/** The locale to use for string comparison. Defaults to the user's runtime locale. */
+	locale?: Intl.LocalesArgument | undefined;
 }

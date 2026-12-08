@@ -44,6 +44,20 @@ export interface ListNavigationProps {
 	readonly closeOnTab?: boolean | undefined;
 	/** Whether an arrow on the trigger opens the list. @default true */
 	readonly openOnArrowKeyDown?: boolean | undefined;
+	/**
+	 * Whether focus stays where it is (a filter input) while the highlight moves: items are
+	 * scrolled into view but never focused, and the popup never takes focus back. @default false
+	 */
+	readonly virtual?: boolean | undefined;
+	/** With `loop`, whether an arrow past an end clears the highlight before it wraps. @default false */
+	readonly allowEscape?: boolean | undefined;
+	/** Whether the pointer leaving an item clears the highlight. @default true */
+	readonly resetOnPointerLeave?: boolean | undefined;
+	/**
+	 * Whether an opening highlights an item: by its input (`auto`: a key or a screen reader's press
+	 * does), or always, or never. @default "auto"
+	 */
+	readonly focusItemOnOpen?: boolean | "auto" | undefined;
 }
 
 /** The items of a popup list as navigation reads them: what is known of each, and where it is. */
@@ -148,4 +162,25 @@ export interface ListFocus<T extends PlatformTypes = PlatformTypes> {
 	 * arrows keep working. None for a list that isn't nested.
 	 */
 	returnToParent?(): void;
+}
+
+/** A list navigation's bookkeeping, which its intents and its lifetime share. Nothing renders it. */
+export interface ListCursor {
+	// TODO(refactor): this index beside the popup's `activeIndex` is two indexes for one highlight;
+	// they merge into one the store owns, with the rules "an opening starts fresh" and "the
+	// component may refuse a move", once Menu and Combobox share this navigation.
+	/** The index navigation is at; `-1` for none. */
+	index: number;
+	/** The key that opened the list, until its first highlight. */
+	key: string | null;
+	/** Whether the last input was a pointer (scrolling into view only follows the keyboard). */
+	pointerModality: boolean;
+	/** Whether the next focus move happens now instead of on the next frame. */
+	forceSyncFocus: boolean;
+	/** Whether the next focus move scrolls the item into view whatever the input. */
+	forceScrollIntoView: boolean;
+	/** Whether this opening highlights an item: by the opening's input (`auto`), or always. */
+	focusItemOnOpen: boolean | "auto";
+	/** Cancels the item focus the platform has queued. */
+	cancelQueuedFocus: (() => void) | null;
 }

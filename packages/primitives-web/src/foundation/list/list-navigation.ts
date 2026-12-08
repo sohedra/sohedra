@@ -65,6 +65,23 @@ export const webListFocus: ListFocus<WebTypes> = Object.freeze({
 });
 
 /**
+ * A key on a popup list's trigger, or on the element that holds focus for a virtually navigated
+ * list (a filter input): it opens the list or moves its highlight.
+ */
+export function listTriggerKeyDown(
+	store: ListView,
+	event: KeyboardEvent & { currentTarget: HTMLElement },
+): void {
+	const trigger = event.currentTarget;
+	const result = store.listNavigation.triggerKeyDown(
+		getKeyInput(event),
+		{ trigger, focusInside: contains(trigger, activeElement(ownerDocument(trigger))) },
+		event,
+	);
+	applyKeyResult(store, result, event);
+}
+
+/**
  * A popup list's trigger: its keys open the list or move its highlight, focusing it clears the
  * highlight, and how a press arrives tells the next opening whether to highlight an item.
  */
@@ -79,13 +96,7 @@ export function useListNavigationTrigger(store: ListView): {
 	return {
 		props: {
 			onkeydown(event: KeyboardEvent & { currentTarget: HTMLElement }) {
-				const trigger = event.currentTarget;
-				const result = nav.triggerKeyDown(
-					getKeyInput(event),
-					{ trigger, focusInside: contains(trigger, activeElement(ownerDocument(trigger))) },
-					event,
-				);
-				applyKeyResult(store, result, event);
+				listTriggerKeyDown(store, event);
 			},
 			onfocus(event: FocusEvent) {
 				if (event.target === event.currentTarget) {

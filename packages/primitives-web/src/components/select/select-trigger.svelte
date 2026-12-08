@@ -32,6 +32,7 @@
 	import { useListNavigationTrigger, useListTriggerPress } from "../../foundation/list/index.js";
 	import { selectTriggerStateMapping } from "./select-attributes.js";
 	import { SelectRootContext } from "./select-context.js";
+	import { useSelectFilterTrigger } from "./select-filter.svelte.js";
 	import type { SelectTriggerProps } from "./select-types.js";
 
 	// 1. Props
@@ -75,6 +76,8 @@
 		releasePress: trigger.releasePress,
 	});
 	const validation = fieldValidationProps(select.field, select.labelable, trigger);
+	// A filterable select's popup is a dialog holding the input, which takes the trigger's keys.
+	const filterTrigger = select.filter && useSelectFilterTrigger(select, select.filter);
 
 	// 4. Own wiring
 	const onfocus: FocusEventHandler<HTMLElement> = (event) => {
@@ -110,15 +113,19 @@
 			{ onfocus, onblur },
 			listPress.release,
 			attachments,
+			filterTrigger?.props,
 		]),
 	);
-	const popupId = $derived(
-		select.popup.open
-			? ((select.listElement as HTMLElement | null)?.id ??
-					getPopupFocusElement(select.popup.positionerElement as HTMLElement | null)?.id ??
-					undefined)
-			: undefined,
-	);
+	const popupFocusId = () =>
+		getPopupFocusElement(select.popup.positionerElement as HTMLElement | null)?.id ?? undefined;
+	const popupId = $derived.by(() => {
+		if (!select.popup.open) {
+			return undefined;
+		}
+		return select.filter
+			? popupFocusId()
+			: ((select.listElement as HTMLElement | null)?.id ?? popupFocusId());
+	});
 </script>
 
 <Part
@@ -130,7 +137,7 @@
 	id={trigger.id}
 	role="combobox"
 	aria-expanded={select.popup.open}
-	aria-haspopup="listbox"
+	aria-haspopup={select.filter ? "dialog" : "listbox"}
 	aria-controls={popupId}
 	aria-labelledby={select.labelledBy}
 	aria-readonly={select.readOnly || undefined}

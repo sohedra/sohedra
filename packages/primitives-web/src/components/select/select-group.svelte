@@ -12,7 +12,7 @@
 	import { ClaimedValue, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 
 	import { Part } from "../../foundation/kernel/index.js";
-	import { SelectGroupContext } from "./select-context.js";
+	import { SelectGroupContext, SelectRootContext } from "./select-context.js";
 	import type { SelectGroupProps } from "./select-types.js";
 
 	// 1. Props
@@ -26,6 +26,19 @@
 	const labelId = new ClaimedValue({ reserved: sohedraId(uid, "label"), expected: () => true });
 	labelId.connect();
 	SelectGroupContext.set(labelId);
+	const filter = SelectRootContext.getOr(null)?.filter ?? null;
+
+	// 4. Own wiring
+	// In a filterable select, a group the query left no items in hides, its label included.
+	const hidden = $derived(filter?.matches.isGroupHidden(labelId) || rest.hidden || undefined);
 </script>
 
-<Part tag="div" bind:ref state={STATE} role="group" aria-labelledby={labelId.current} user={rest} />
+<Part
+	tag="div"
+	bind:ref
+	state={STATE}
+	role="group"
+	aria-labelledby={labelId.current}
+	user={rest}
+	after={{ hidden }}
+/>

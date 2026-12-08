@@ -1,7 +1,12 @@
+import type {
+	FilterQueryChangeDetails,
+	FilterQueryChangeReason,
+} from "../../foundation/filter/index.js";
 import type { FieldRootState } from "../../foundation/form/index.js";
 import type {
 	ChangeEventDetails,
 	Orientation,
+	PlatformEvent,
 	PlatformTypes,
 	REASONS,
 } from "../../foundation/kernel/index.js";
@@ -31,6 +36,16 @@ export type SelectRootChangeEventDetails<T extends PlatformTypes> = ChangeEventD
 	{},
 	T
 >;
+
+/**
+ * The event of an item press: in a multiple filterable select it also clears the query, so it is
+ * the platform's event for both.
+ */
+export type SelectItemPressEvent<T extends PlatformTypes> = PlatformEvent<
+	T,
+	typeof REASONS.itemPress
+> &
+	PlatformEvent<T, typeof REASONS.inputClear>;
 
 /** The details of an open change, with `preventUnmountOnClose()`. */
 export type SelectRootOpenChangeEventDetails<T extends PlatformTypes> = ChangeEventDetails<
@@ -176,3 +191,25 @@ export interface SelectSeparatorState {
 	/** The orientation of the separator. */
 	orientation: Orientation;
 }
+
+/** The state of Select.FilterProvider, which renders no element. */
+export interface SelectFilterProviderState {}
+
+/** Why the filter query changed. */
+export type SelectFilterProviderChangeEventReason = FilterQueryChangeReason;
+
+/** The details of a filter query change, with `cancel()` to refuse it. */
+export type SelectFilterProviderChangeEventDetails<T extends PlatformTypes> =
+	FilterQueryChangeDetails<T>;
+
+export interface SelectInputState {
+	/** Whether the input shows its focus ring. Cleared when keyboard navigation highlights an item. */
+	highlighted: boolean;
+}
+
+export interface SelectClearState {
+	/** Whether the component should ignore user interaction. */
+	disabled: boolean;
+}
+
+export interface SelectEmptyState {}

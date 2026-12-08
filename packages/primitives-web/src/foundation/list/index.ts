@@ -16,6 +16,7 @@ export { type ListItemOptions, useListItem } from "./list-item.js";
 export {
 	type ListView,
 	useListNavigationPopup,
+	listTriggerKeyDown,
 	useListNavigationTrigger,
 	webListFocus,
 } from "./list-navigation.js";

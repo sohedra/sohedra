@@ -28,9 +28,18 @@ export {
 	type ScrollGrowthMeasures,
 	scrollArrowVisibility,
 	selectInstantType,
+	selectListNavigation,
+	type SelectNavigationFacts,
 	type SelectValueDisplay,
 	settleItemAlignment,
 } from "./select-rules.js";
+export {
+	SelectFilterMode,
+	type SelectFilterModeDeps,
+	type SelectFilterModeSelectPort,
+	type SelectFilterProps,
+	type SelectFilterProviderPort,
+} from "./select-filter-mode.svelte.js";
 export {
 	SelectScrollArrowStore,
 	type SelectScrollArrowStoreDeps,
@@ -45,12 +54,19 @@ export {
 export type {
 	SelectArrowState,
 	SelectBackdropState,
+	SelectClearState,
+	SelectEmptyState,
+	SelectFilterProviderChangeEventDetails,
+	SelectFilterProviderChangeEventReason,
+	SelectFilterProviderState,
 	SelectGroupLabelState,
 	SelectGroupState,
 	SelectIconState,
+	SelectInputState,
 	SelectItemGroup,
 	SelectItemIndicatorState,
 	SelectItemMetadata,
+	SelectItemPressEvent,
 	SelectItems,
 	SelectItemState,
 	SelectItemTextState,

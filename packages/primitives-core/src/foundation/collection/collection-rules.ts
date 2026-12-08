@@ -87,21 +87,31 @@ export interface ListStepOptions {
 	readonly decrement: boolean;
 	/** Whether a step past an end wraps to the other end. @default false */
 	readonly loop?: boolean | undefined;
+	/**
+	 * With `loop`, whether a step past an end leaves the list (`-1`) before it wraps; a step from
+	 * outside the list enters it at the far end. @default false
+	 */
+	readonly allowEscape?: boolean | undefined;
 	/** The indices the step skips, decided by the component. */
 	readonly disabledIndices?: DisabledIndices | undefined;
 }
 
 /**
  * The index one arrow step moves to from `current`: clamped to the navigable ends, or, with
- * `loop`, wrapped to the other end from an end (or from outside the list). `-1` when the list has
+ * `loop`, wrapped to the other end from an end (or from outside the list), or off the list with
+ * `allowEscape`. `-1` when the list has
  * no navigable item.
  */
 export function stepIndex(list: NavigableList, current: number, options: ListStepOptions): number {
-	const { decrement, loop, disabledIndices } = options;
+	const { decrement, loop, allowEscape, disabledIndices } = options;
 	if (loop) {
 		const minIndex = getMinIndex(list, disabledIndices);
 		const maxIndex = getMaxIndex(list, disabledIndices);
 		if (decrement ? current <= minIndex : current >= maxIndex) {
+			// Escaping is only possible from inside the list.
+			if (allowEscape && current !== (decrement ? -1 : list.size)) {
+				return -1;
+			}
 			const index = decrement ? maxIndex : minIndex;
 			return isIndexOutOfBounds(list.size, index) ? -1 : index;
 		}

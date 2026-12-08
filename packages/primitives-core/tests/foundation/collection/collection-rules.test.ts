@@ -82,6 +82,15 @@ describe("stepIndex", () => {
 		const none = navigableList([{ label: "a", disabled: true }]);
 		expect(stepIndex(none, -1, { decrement: false, loop: true })).toBe(-1);
 	});
+
+	it("steps off an end before wrapping with allowEscape, and enters from outside at the far end", () => {
+		const escape = { loop: true, allowEscape: true };
+		expect(stepIndex(items, 4, { decrement: false, ...escape })).toBe(-1);
+		expect(stepIndex(items, 1, { decrement: true, ...escape })).toBe(-1);
+		expect(stepIndex(items, -1, { decrement: true, ...escape })).toBe(4);
+		expect(stepIndex(items, -1, { decrement: false, ...escape })).toBe(1);
+		expect(stepIndex(items, 1, { decrement: false, ...escape })).toBe(4);
+	});
 });
 
 describe("navigation keys", () => {
