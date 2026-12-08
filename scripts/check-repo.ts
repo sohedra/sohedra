@@ -16,6 +16,7 @@ import {
 import { lowered, readCoverageBaseline } from "./coverage-baseline.ts";
 import { checkDeadExports } from "./dead-exports.ts";
 import { checkDocComments } from "./doc-comments.ts";
+import { checkDocsReferences } from "./docs-references.ts";
 import { readLabels } from "./labels.ts";
 import { checkMissingGlobals } from "./missing-globals.ts";
 import { checkPrimitivesConcepts } from "./primitives-concepts.ts";
@@ -311,7 +312,8 @@ problems.push(...checkRenovate("."));
 problems.push(...checkMissingGlobals("."));
 
 // 14. The primitives' layout: folders, file names after their main export, one class per file,
-// index lines, `.svelte.ts` for runes, the numbered sections of parts and stores.
+// index lines, `.svelte.ts` for runes, the numbered sections of parts and stores, and the layers
+// each unit imports from.
 problems.push(...checkPrimitivesLayout("."));
 
 // 15. Each primitive component has its kinds of tests, named by the scheme, or a listed exemption.
@@ -334,8 +336,12 @@ if (base !== undefined) {
 // 19. No exported value in the primitives goes unused.
 problems.push(...checkDeadExports("."));
 
-// 20. The primitives do each settled concept's job its one way, where a script can see it.
+// 20. The primitives do each rule's job its one way, where a script can see it.
 problems.push(...checkPrimitivesConcepts("."), ...checkPrimitivesTracking("."));
+
+// 21. Every file, script and command the agent instructions, contributing docs and skills name
+// exists.
+problems.push(...checkDocsReferences("."));
 
 if (problems.length > 0) {
 	console.error(["Repository check failed:", ...problems].join("\n- "));

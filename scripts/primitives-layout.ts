@@ -1,8 +1,9 @@
 // The primitives packages keep one layout (contributing/architecture.md § Folders and files): `src/`
-// holds `components/<name>/` and `foundation/<job>/`, both flat; every file starts with its folder's
+// holds `components/<name>/` and `foundation/<unit>/`, both flat; every file starts with its folder's
 // name and is named after the idea of its main export; one class per file; each folder has an
 // `index.ts` whose first line says what it is for; `.svelte.ts` exactly when a file uses runes;
-// parts and stores keep their numbered sections.
+// parts and stores keep their numbered sections; a unit imports only units in lower layers, read
+// from the unit map's Layer column.
 //
 //   node scripts/primitives-layout.ts
 
@@ -36,7 +37,36 @@ const EXEMPTIONS: Record<string, string> = {
 	"packages/primitives-web/src/foundation/kernel/kernel-claim.svelte.ts#useClaimedId":
 		"A claim's second side: `attachClaim` makes the claim and `useClaimedId` hands out the claimed id, one idea in one file.",
 	"packages/primitives-core/src/foundation/presence/presence.svelte.ts#prefix":
-		"A job's namesake building block: `Presence`, a plain noun as building blocks are, in the file named after its job.",
+		"A unit's namesake block: `Presence`, a plain noun as plain blocks are, in the file named after its unit.",
+	// Layers (architecture.md § Units), keyed `<unit folder>-><unit it imports>`.
+	"packages/primitives-core/src/foundation/dismiss->popup":
+		"todo: dismiss declares the popup port it needs, and popup implements it.",
+	"packages/primitives-core/src/foundation/focus->popup":
+		"todo: a popup's focus moves to focus-scope, opening on focus to focus-open.",
+	"packages/primitives-core/src/foundation/hover->popup":
+		"todo: hover declares the popup port it needs, and the popup change types move to kernel.",
+	"packages/primitives-core/src/foundation/hover->position":
+		"todo: the geometry types (sides, rects) move to kernel.",
+	"packages/primitives-core/src/foundation/position->hover":
+		"todo: the pointer checks move to kernel.",
+	"packages/primitives-core/src/foundation/position->popup":
+		"todo: position declares the popup port it needs, and popup implements it.",
+	"packages/primitives-web/src/foundation/button->composite":
+		"todo: button joins press, which declares its inside-a-composite port for composite to provide.",
+	"packages/primitives-web/src/foundation/dismiss->popup":
+		"todo: dismiss declares the popup port it needs, and popup implements it.",
+	"packages/primitives-web/src/foundation/focus->popup":
+		"todo: a popup's focus moves to focus-scope, opening on focus to focus-open.",
+	"packages/primitives-web/src/foundation/focus->hover":
+		"todo: opening on focus moves to focus-open, beside hover.",
+	"packages/primitives-web/src/foundation/focus->portal":
+		"todo: a popup's focus moves to focus-scope, which sits beside portal.",
+	"packages/primitives-web/src/foundation/hover->popup":
+		"todo: hover declares the popup port it needs, and the popup change types move to kernel.",
+	"packages/primitives-web/src/foundation/hover->position":
+		"todo: the geometry types (sides, rects) move to kernel.",
+	"packages/primitives-web/src/foundation/position->popup":
+		"todo: position declares the popup port it needs, and popup implements it.",
 };
 
 /** What breaks the layout in the primitives packages of `root`. */
@@ -63,7 +93,7 @@ export function checkPrimitivesLayout(root: string): string[] {
 				if (!folder.isDirectory()) {
 					findings.push({
 						key: where,
-						message: `${where}: put it in a ${bucket === "components" ? "component" : "job"} folder.`,
+						message: `${where}: put it in a ${bucket === "components" ? "component" : "unit"} folder.`,
 					});
 					continue;
 				}
@@ -77,6 +107,9 @@ export function checkPrimitivesLayout(root: string): string[] {
 					});
 				}
 				findings.push(...checkFolder(join(dir, folder.name), where, folder.name, bucket, name));
+				if (bucket === "foundation" && mapped !== undefined) {
+					findings.push(...checkLayers(join(dir, folder.name), where, folder.name, mapped));
+				}
 			}
 		}
 	}
@@ -236,13 +269,53 @@ function sectionsOf(
 	});
 }
 
-/** The units in the first column of the unit map, or undefined when the file isn't there. */
-function unitsInUnitMap(root: string): Set<string> | undefined {
+/**
+ * Each unit of the unit map with its layer, from its first two columns, or undefined when the file
+ * isn't there.
+ */
+function unitsInUnitMap(root: string): Map<string, number> | undefined {
 	const path = join(root, MAP_FILE);
 	if (!existsSync(path)) return undefined;
 	const section =
 		/^### Unit map$([\s\S]*?)(?=^#{1,3} )/m.exec(readFileSync(path, "utf8"))?.[1] ?? "";
-	return new Set([...section.matchAll(/^\| `([a-z0-9-]+)`\s+\|/gm)].map((match) => match[1]!));
+	return new Map(
+		[...section.matchAll(/^\| `([a-z0-9-]+)`\s+\|\s*(\d+)\s*\|/gm)].map((match) => [
+			match[1]!,
+			Number(match[2]),
+		]),
+	);
+}
+
+/** A unit named by an import: another unit of this package, or of core's foundation. */
+const UNIT_IMPORT =
+	/\bfrom\s+["'](?:\.\.\/([a-z0-9-]+)\/|@sohedra\/primitives-core\/foundation\/([a-z0-9-]+))/g;
+
+/**
+ * A unit imports only units in lower layers, types included (architecture.md § Units). Keyed
+ * `<unit folder>-><unit>`, one finding per unit it imports wrongly.
+ */
+function checkLayers(
+	dir: string,
+	where: string,
+	unit: string,
+	layers: Map<string, number>,
+): Finding[] {
+	const layer = layers.get(unit);
+	if (layer === undefined) return [];
+	const wrong = new Map<string, string[]>();
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		if (!entry.isFile()) continue;
+		for (const match of readFileSync(join(dir, entry.name), "utf8").matchAll(UNIT_IMPORT)) {
+			const other = match[1] ?? match[2]!;
+			const otherLayer = layers.get(other);
+			if (other === unit || otherLayer === undefined || otherLayer < layer) continue;
+			wrong.set(other, [...new Set([...(wrong.get(other) ?? []), entry.name])]);
+		}
+	}
+	return [...wrong].map(([other, files]) => ({
+		key: `${where}->${other}`,
+		message: `${where} (layer ${layer}) imports ${other} (layer ${layers.get(other)}) in ${files.join(", ")}. A unit imports only lower layers: move what it needs down, or declare a port the other unit implements (contributing/architecture.md § Ports).`,
+	}));
 }
 
 if (import.meta.main) {
