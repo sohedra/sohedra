@@ -175,6 +175,9 @@
 	export function unmount(): void {
 		root?.unmount();
 	}
+
+	/** The Root's `close()` and `unmount()`, for the popup suites. */
+	export const rootActions = { close, unmount };
 </script>
 
 {#snippet formatted(current: unknown)}{format?.(current)}{/snippet}

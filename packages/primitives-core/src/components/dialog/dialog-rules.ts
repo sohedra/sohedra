@@ -87,15 +87,3 @@ export function dismissesOnOutsidePress(
 	}
 	return true;
 }
-
-/**
- * Whether a close takes the active trigger as its `trigger`: one that carried none, while a
- * trigger owns the dialog, so a controlled close doesn't lose it too early.
- */
-export function dialogCloseTakesActiveTrigger(
-	next: boolean,
-	hasTrigger: boolean,
-	activeTriggerId: string | null,
-): boolean {
-	return !next && !hasTrigger && activeTriggerId != null;
-}

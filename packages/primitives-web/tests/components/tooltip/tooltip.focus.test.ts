@@ -1,6 +1,6 @@
-// Tooltip opening on its trigger's keyboard focus and closing on blur, and inside a popover whose
-// initial focus lands on the trigger. WebKit's Tab skips buttons, so a key press (for
-// `:focus-visible`) and a script focus stand for it.
+// Tooltip opening on its trigger's keyboard focus and closing on blur or Escape (not reopening when
+// the window gets focus back), and inside a popover whose initial focus lands on the trigger.
+// WebKit's Tab skips buttons, so a key press (for `:focus-visible`) and a script focus stand for it.
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
@@ -58,6 +58,38 @@ describe("Tooltip.Trigger on focus", () => {
 
 		await userEvent.keyboard("{Escape}");
 		await expect.poll(content).toBe(null);
+	});
+
+	it("marks the kept-mounted popup instant `dismiss` when Escape closes it", async () => {
+		await userEvent.keyboard("{Escape}");
+		await render(TooltipDemo, { triggerProps: { delay: 0 }, portalProps: { keepMounted: true } });
+
+		(page.getByRole("button", { name: "Toggle" }).element() as HTMLElement).focus();
+		await expect.element(page.getByTestId("popup")).toHaveAttribute("data-open");
+		await userEvent.keyboard("{Escape}");
+
+		await expect.element(page.getByTestId("popup")).not.toHaveAttribute("data-open");
+		await expect.element(page.getByTestId("popup")).toHaveAttribute("data-instant", "dismiss");
+	});
+
+	it("stays closed when focus comes back to its trigger after the window lost it", async () => {
+		await userEvent.keyboard("{Escape}");
+		await render(TooltipDemo);
+		const trigger = page.getByRole("button", { name: "Toggle" }).element() as HTMLElement;
+		trigger.focus();
+		await page.getByText("Content", { exact: true }).findElement();
+		await userEvent.keyboard("{Escape}");
+		await expect.poll(content).toBe(null);
+
+		// Synthetic: leaving the window blurs the trigger, then the window, while the trigger stays
+		// the active element; coming back focuses the window, then the trigger.
+		trigger.dispatchEvent(new FocusEvent("blur"));
+		window.dispatchEvent(new FocusEvent("blur"));
+		window.dispatchEvent(new FocusEvent("focus"));
+		trigger.dispatchEvent(new FocusEvent("focus"));
+		await settle();
+
+		expect(content()).toBe(null);
 	});
 
 	describe("inside a Popover opened with the keyboard", () => {

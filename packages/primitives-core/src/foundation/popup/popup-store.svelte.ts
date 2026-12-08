@@ -27,6 +27,7 @@ import type { PositionerStore } from "../position/index.js";
 import { Presence, type TransitionStatus } from "../presence/index.js";
 import { ActiveTriggerStore } from "./popup-active-trigger-store.svelte.js";
 import { createRowAnswers, type PopupAnswers, type PopupBehavior } from "./popup-behavior.js";
+import { PopupOpenPipeline } from "./popup-open-pipeline.js";
 import { PopupOpenRecord } from "./popup-open-record.svelte.js";
 import {
 	awaitsUnmount,
@@ -48,7 +49,6 @@ import type {
 	PopupEvents,
 	PopupHooks,
 	PopupKindDeps,
-	PopupRequest,
 	PopupRequestDetails,
 	PopupStoreDeps,
 	PopupStoreProps,
@@ -56,10 +56,10 @@ import type {
 } from "./popup-types.js";
 
 /**
- * What every popup's parts and interactions share: the open state and its one pipeline, the
- * presence, the triggers and their payload, the elements and the tree node. A kind's store owns
- * one, built with the kind's hooks and answers; the platform calls {@link completeOpen} and
- * {@link unmount}.
+ * What every popup's parts and interactions share: the open state and its one pipeline
+ * (`PopupOpenPipeline`), the presence, the triggers and their payload, the elements and the tree
+ * node. A kind's store owns one, built with the kind's hooks and answers; the platform calls
+ * {@link completeOpen} and {@link unmount}.
  */
 export class PopupStore<
 	Payload = unknown,
@@ -97,6 +97,8 @@ export class PopupStore<
 	readonly #open: Controllable<boolean>;
 	/** What the popup knows about its current or last opening. */
 	readonly #record: PopupOpenRecord<T>;
+	/** Runs every open change through its steps. */
+	readonly #pipeline: PopupOpenPipeline<Details, Source, T>;
 	/** Whether the popup is mounted and where its transition is. */
 	readonly presence: Presence;
 	/** The popup's registered triggers. */
@@ -131,10 +133,6 @@ export class PopupStore<
 	/** The popup's node in the popup tree. Set when its Positioner joins the tree. */
 	#nodeId: string | undefined = undefined;
 
-	// An open change is running; an unmount asked for during it waits for its commit.
-	#changing = false;
-	#pendingUnmount = false;
-
 	// 3. State. Getters forward the owned objects' fields; the rest are `$derived.by`, because the
 	// owned objects are built in the constructor, after these initialisers.
 	/** Whether the popup is mounted: while open, and while its exit runs. */
@@ -164,9 +162,11 @@ export class PopupStore<
 	readonly instantType: InstantType = $derived.by(() =>
 		visibleInstantType(this.#record.instant, this.open, this.#record.heardOpen),
 	);
+	/** Whether the popup shows: while open, unless the kind's `disabled` answer hides it. */
+	readonly #shown: boolean = $derived.by(() => this.open && !this.#answers.disabled());
 	/** Whether a closed popup is waiting for its exit animations before unmounting. */
 	readonly awaitingUnmount: boolean = $derived.by(() =>
-		awaitsUnmount(this.open, this.presence.mounted, this.#record.preventsUnmount),
+		awaitsUnmount(this.#shown, this.presence.mounted, this.#record.preventsUnmount),
 	);
 	/** The popup element's id: the one its part claims, else the generated one. */
 	readonly popupId: string | undefined = $derived.by(
@@ -226,8 +226,27 @@ export class PopupStore<
 		this.#record = new PopupOpenRecord<T>({
 			heardOpen: this.#open.current,
 			openMethod: kind.behavior.openMethod,
+			instantType: kind.behavior.instantType,
 		});
-		this.presence = new Presence(() => this, {
+		this.#pipeline = new PopupOpenPipeline<Details, Source, T>(props, {
+			open: this.#open,
+			record: this.#record,
+			hooks: this.#hooks,
+			dropped: () => this.hover?.closedFromOutside(),
+			closeTrigger: () => this.activeTrigger.closeTrigger(),
+			announce: this.announce,
+			commit: ({ next, details, source }) => {
+				this.activeTrigger.commit(next, details.trigger, source.triggerId);
+				if (kind.behavior.instantType === "hover") {
+					this.#record.setInstant(hoverOpenInstantType(next, details.reason, this.#record.instant));
+				}
+				if (dropsPayload(kind.behavior.payloadWithoutTrigger, next, this.activeTriggerId)) {
+					this.#payload = undefined;
+				}
+			},
+			unmount: this.unmount,
+		});
+		this.presence = new Presence(() => ({ open: this.#shown }), {
 			scheduler: platform.scheduler,
 			animateInitialOpen: deps.animateInitialOpen,
 		});
@@ -424,40 +443,15 @@ export class PopupStore<
 	};
 
 	/**
-	 * Opens or closes the popup: the kind's `open` or `close` hook, `onOpenChange` (may cancel),
-	 * the open-change event, the commit, then the `opened` or `closed` hook. `source` is what the
-	 * platform knows of the change. Returns whether the change went through.
+	 * Opens or closes the popup through its pipeline: a close while closed is dropped, then the
+	 * kind's hook, `onOpenChange` (may cancel), the open-change event, the commit and the kind's
+	 * after-hook. `source` is what the platform knows of the change. Returns whether it went through.
 	 */
 	setOpen = (
 		next: boolean,
 		eventDetails: PopupRequestDetails<Details, T>,
 		source: Source = {} as Source,
-	): boolean => {
-		if (this.#detached) {
-			return false;
-		}
-		const details = eventDetails as Details;
-		let accepted = false;
-		this.#run(() => {
-			const hooks = this.#hooks;
-			const request: PopupRequest<Details, Source> = { next, details, source };
-			if ((next ? hooks.open : hooks.close)?.call(hooks, request) === false) {
-				return;
-			}
-			accepted = this.#propose(request);
-			if (accepted) {
-				if (this.behavior.instantType === "hover") {
-					const instant = hoverOpenInstantType(next, details.reason, this.#record.instant);
-					this.#record.setInstant(instant);
-				}
-				if (dropsPayload(this.behavior.payloadWithoutTrigger, next, this.activeTriggerId)) {
-					this.#payload = undefined;
-				}
-				(next ? hooks.opened : hooks.closed)?.call(hooks, request);
-			}
-		});
-		return accepted;
-	};
+	): boolean => !this.#detached && this.#pipeline.setOpen(next, eventDetails, source);
 
 	/**
 	 * For a handle: an imperative open change. `event` is the platform's event for a change with no
@@ -536,14 +530,16 @@ export class PopupStore<
 		// A Root's `actions.unmount()` may run in a user's effect.
 		untrack(() => {
 			// Called during an open change that may close: decided once it commits.
-			if (this.open && this.#changing) {
-				this.#pendingUnmount = true;
+			if (this.open && this.#pipeline.waitsToUnmount()) {
 				return;
 			}
-			if (this.open || !this.presence.complete()) {
+			if (this.#shown || !this.presence.complete()) {
 				return;
 			}
-			this.activeTrigger.set(null, null);
+			// A popup kept open while hidden (a disabled tooltip) keeps its trigger for when it shows.
+			if (!this.open) {
+				this.activeTrigger.set(null, null);
+			}
 			this.#record.unmounted();
 			this.#hooks.unmounted?.();
 			callUser(this.#props().onOpenChangeComplete, false);
@@ -570,51 +566,6 @@ export class PopupStore<
 		return !details.isCanceled;
 	};
 
-	/**
-	 * Runs an open change untracked, since a handle's `open()` may be called in an effect. An
-	 * {@link unmount} called during it (from `onOpenChange`, before the close is committed) waits
-	 * for the outermost change to finish.
-	 */
-	#run(change: () => void): void {
-		const outer = this.#changing;
-		this.#changing = true;
-		try {
-			untrack(change);
-		} finally {
-			this.#changing = outer;
-		}
-		if (!outer && this.#pendingUnmount) {
-			this.#pendingUnmount = false;
-			// Unmounts only if the popup really closed; a call during a declined close is dropped.
-			this.unmount();
-		}
-	}
-
-	/** `onOpenChange`, the open-change event, then the commit. */
-	#propose(request: PopupRequest<Details, Source>): boolean {
-		const { next, details, source } = request;
-		let preventUnmount = false;
-		(details as PopupChangeEventDetails<T>).preventUnmountOnClose = () => {
-			preventUnmount = true;
-		};
-		let accepted = false;
-		const notify = (value: boolean, eventDetails: Details) => {
-			callUser(this.#props().onOpenChange, value, eventDetails);
-			if (!eventDetails.isCanceled) {
-				accepted = true;
-				this.announce(value, eventDetails, source);
-			}
-		};
-		this.#open.set(next, details, notify);
-		if (!accepted) {
-			return false;
-		}
-		this.#record.accept({ open: next, reason: details.reason, preventUnmount });
-		this.#record.hear(this.open);
-		this.activeTrigger.commit(next, details.trigger, source.triggerId);
-		return true;
-	}
-
 	// 5. Lifetime: dev warnings, transition status frames, and the bookkeeping that follows open
 	// state. Called once by the Root part.
 	/** Starts the store's effects. Call once, while the Root initialises. */
@@ -634,7 +585,7 @@ export class PopupStore<
 		const follow = (open: boolean) => {
 			const record = this.#record;
 			const fromOutside = closesUnheard(open, record.heardOpen);
-			record.hear(open);
+			record.follow(open);
 			if (open) {
 				// A new opening starts a new close cycle, and stacks above the popups open now.
 				record.opened();

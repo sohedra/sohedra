@@ -1,9 +1,8 @@
 // Dialog's rules as tables of facts and outcomes: modality per variant, pointer dismissal, which
-// press dismisses, whether an outside press closes the dialog, and the trigger a close takes.
+// press dismisses, and whether an outside press closes the dialog.
 import { describe, expect, it } from "vitest";
 
 import {
-	dialogCloseTakesActiveTrigger,
 	dialogModal,
 	dialogOutsidePress,
 	dialogPointerDismissalDisabled,
@@ -97,20 +96,6 @@ describe("dismissesOnOutsidePress", () => {
 		const onBackdrop = { ...PRESS, hasBackdrop: true };
 		expect(dismissesOnOutsidePress(onBackdrop, { ...DIALOG, modal: false })).toBe(true);
 	});
-});
-
-describe("dialogCloseTakesActiveTrigger", () => {
-	it.each([
-		[false, false, "t", true],
-		[false, true, "t", false],
-		[false, false, null, false],
-		[true, false, "t", false],
-	] as const)(
-		"open=%s with a trigger=%s and active trigger %s takes it: %s",
-		(next, hasTrigger, activeTriggerId, expected) => {
-			expect(dialogCloseTakesActiveTrigger(next, hasTrigger, activeTriggerId)).toBe(expected);
-		},
-	);
 });
 
 describe("DIALOG_NAMES", () => {

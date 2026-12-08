@@ -8,6 +8,7 @@
 		DrawerBackdropProps,
 		DrawerPopupProps,
 		DrawerPortalProps,
+		DrawerRootActions,
 		DrawerRootProps,
 		DrawerTriggerProps,
 		DrawerViewportProps,
@@ -39,10 +40,18 @@
 		close?: string;
 		outsideButton?: string;
 	} = $props();
+
+	let root: DrawerRootActions | undefined = $state();
+
+	/** The Root's `close()` and `unmount()`, for the popup suites. */
+	export const rootActions = {
+		close: () => root?.close(),
+		unmount: () => root?.unmount(),
+	};
 </script>
 
 <button type="button" style="width: 80px; height: 32px">{outsideButton}</button>
-<Drawer.Root bind:open {...rootProps}>
+<Drawer.Root bind:this={root} bind:open {...rootProps}>
 	<Drawer.Trigger style="width: 80px; height: 32px" {...triggerProps}>Open</Drawer.Trigger>
 	<Drawer.Portal {...portalProps}>
 		{#if backdropProps}<Drawer.Backdrop data-testid="backdrop" {...backdropProps} />{/if}

@@ -1,4 +1,4 @@
-// Dialog.Popup: the part contract, keepMounted, the initial and final focus of a modal and a
+// Dialog.Popup: the part contract, its id, keepMounted, the initial and final focus of a modal and a
 // non-modal popup, display: contents ancestors and its style hooks.
 
 import { isInaccessible } from "@testing-library/dom";
@@ -19,6 +19,7 @@ import type {
 import { dispatch } from "../../kit/kit-events.js";
 import { settle, nextFrame } from "../../kit/kit-frames.js";
 import { liftPopups } from "../../kit/kit-style.js";
+import DialogDemo from "./fixtures/dialog-demo.svelte";
 import PartFocusPropsDialog, {
 	type FocusPropFactory,
 	type FocusTargets,
@@ -77,6 +78,21 @@ describe("Dialog.Popup", () => {
 		} finally {
 			errorSpy.mockRestore();
 		}
+	});
+
+	describe("prop: id", () => {
+		it("keeps the generated id the trigger controls when it is undefined", async () => {
+			await render(DialogDemo, { popupProps: { id: undefined } });
+
+			await userEvent.click(page.getByRole("button", { name: "Open" }));
+			const popup = page.getByRole("dialog");
+			await expect.element(popup).toHaveAttribute("id");
+			const id = popup.element().id;
+			expect(id).not.toBe("");
+			await expect
+				.element(page.getByRole("button", { name: "Open", includeHidden: true }))
+				.toHaveAttribute("aria-controls", id);
+		});
 	});
 
 	describe("prop: keepMounted", () => {

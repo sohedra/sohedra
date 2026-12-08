@@ -116,6 +116,15 @@ export class ActiveTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		return triggerId !== undefined && this.id === triggerId && this.#props().mounted;
 	}
 
+	/**
+	 * The trigger a close that names none reports: the element registered under the active id now,
+	 * or none once it unregistered. Without an id, the unregistered element the popup is open from.
+	 */
+	closeTrigger(): T["element"] | undefined {
+		const id = this.id;
+		return id == null ? (this.element ?? undefined) : this.#triggers.getById(id);
+	}
+
 	/** The id a registered trigger element has, or `null` for any other element. */
 	idOf(element: T["element"] | undefined): string | null {
 		if (!element) {

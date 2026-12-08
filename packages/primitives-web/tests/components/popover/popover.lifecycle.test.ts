@@ -1,6 +1,6 @@
-// Popover over time once the app closes it or the Root unmounts: hover opens it again, and no timer
-// acts late. Fake timers with real frames (async mode needs them); DOM state is read with a plain
-// `expect` after `settle()`, since `expect.element` retries by advancing fake time.
+// Popover over time: closed by the app or a Root that unmounts (no timer acts late; fake timers with
+// real frames, DOM read with a plain `expect` after `settle()`), the trigger a later opening keeps,
+// `data-instant` under an app-owned `open`, and `unmount()` called while closing.
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -12,6 +12,7 @@ import { away, fakeHover, fakeLeave } from "../../kit/kit-hover.js";
 import { rest, useFakeTime } from "../../kit/kit-time.js";
 import PopoverAppOpen from "./fixtures/popover-app-open.svelte";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
+import PopoverUnmountOnClose from "./fixtures/popover-unmount-on-close.svelte";
 
 const DELAY = 100;
 
@@ -280,5 +281,198 @@ describe("Popover timers after the Root unmounts", () => {
 		await rest(200);
 
 		expect(onOpenChange).toHaveBeenCalledTimes(1);
+	});
+
+	it("cancels a pending hover open when the `close` action is called", async () => {
+		const onOpenChange = vi.fn();
+		const screen = await render(PopoverDemo, {
+			rootProps: { onOpenChange },
+			triggers: ["Trigger"],
+			triggerProps: { openOnHover: true, delay: DELAY },
+		});
+
+		fakeHover(page.getByRole("button", { name: "Trigger" }).element());
+		screen.component.rootActions.close();
+		await rest(DELAY * 2);
+
+		expect(onOpenChange).not.toHaveBeenCalled();
+		expect(popup()).toBe(null);
+	});
+});
+
+describe("Popover.Root after a close", () => {
+	const button = (name: string) => page.getByRole("button", { name, exact: true });
+
+	it("closes when its last trigger is pressed after the app opened it without a trigger", async () => {
+		const screen = await render(PopoverDemo, {
+			triggers: ["Trigger A", "Trigger B"],
+			popupProps: { "data-testid": "popup" },
+		});
+
+		await userEvent.click(button("Trigger A"));
+		await expect.element(page.getByTestId("popup")).toBeInTheDocument();
+		await userEvent.click(button("Trigger A"));
+		await expect.element(page.getByTestId("popup")).not.toBeInTheDocument();
+
+		await screen.rerender({ open: true });
+		await expect.element(page.getByTestId("popup")).toBeInTheDocument();
+
+		await userEvent.click(button("Trigger A"));
+		await expect.element(page.getByTestId("popup")).not.toBeInTheDocument();
+	});
+
+	it("returns focus to its last trigger after the app opened it with focus on the page", async () => {
+		const screen = await render(PopoverDemo, {
+			triggers: ["Trigger A", "Trigger B"],
+			popupProps: { "data-testid": "popup" },
+		});
+		await render(PopoverDemo, {
+			triggers: ["Other popover"],
+			popupProps: { "data-testid": "other-popup" },
+		});
+
+		await userEvent.click(button("Trigger A"));
+		await expect.element(page.getByTestId("popup")).toBeInTheDocument();
+		await userEvent.click(button("Trigger A"));
+		await expect.element(page.getByTestId("popup")).not.toBeInTheDocument();
+		// Another popover is the last one opened from a focused element.
+		await userEvent.click(button("Other popover"));
+		await expect.element(page.getByTestId("other-popup")).toBeInTheDocument();
+		await userEvent.click(button("Other popover"));
+		await expect.element(page.getByTestId("other-popup")).not.toBeInTheDocument();
+		(document.activeElement as HTMLElement).blur();
+		expect(document.activeElement).toBe(document.body);
+
+		await screen.rerender({ open: true });
+		await expect.element(page.getByTestId("popup")).toHaveFocus();
+		await userEvent.keyboard("{Escape}");
+
+		await expect.element(page.getByTestId("popup")).not.toBeInTheDocument();
+		await expect.element(button("Trigger A")).toHaveFocus();
+	});
+
+	it("forgets the trigger when `unmount` is called right after the app closes it", async () => {
+		const screen = await render(PopoverDemo, {
+			triggers: ["Trigger 1", "Trigger 2"],
+			popupProps: { "data-testid": "popup" },
+		});
+
+		await userEvent.click(button("Trigger 1"));
+		await expect.element(button("Trigger 1")).toHaveAttribute("aria-expanded", "true");
+
+		await screen.rerender({ open: false });
+		screen.component.rootActions.unmount();
+		await expect.element(page.getByTestId("popup")).not.toBeInTheDocument();
+		await screen.rerender({ open: true });
+		await expect.element(page.getByTestId("popup")).toBeInTheDocument();
+
+		await expect.element(button("Trigger 1")).toHaveAttribute("aria-expanded", "false");
+	});
+});
+
+describe("Popover.Root's data-instant with an app-owned `open`", () => {
+	/** Opened by Enter on its trigger, which skips the transition (`click`). */
+	async function renderOpenedByKey() {
+		const screen = await render(PopoverDemo, {
+			triggers: ["Trigger"],
+			portalProps: { keepMounted: true },
+			popupProps: { "data-testid": "popup" },
+		});
+		(page.getByRole("button", { name: "Trigger" }).element() as HTMLElement).focus();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(page.getByTestId("popup")).toHaveAttribute("data-open");
+		await expect.element(page.getByTestId("popup")).toHaveAttribute("data-instant", "click");
+		return screen;
+	}
+
+	it("keeps the instant type of a close the app accepts", async () => {
+		await renderOpenedByKey();
+
+		await userEvent.keyboard("{Escape}");
+
+		await expect.element(page.getByTestId("popup")).not.toHaveAttribute("data-open");
+		await expect.element(page.getByTestId("popup")).toHaveAttribute("data-instant", "dismiss");
+	});
+
+	it("drops the instant type of the opening when the app closes the popup itself", async () => {
+		const screen = await renderOpenedByKey();
+
+		await screen.rerender({ open: false });
+
+		await expect.element(page.getByTestId("popup")).not.toHaveAttribute("data-open");
+		await expect.element(page.getByTestId("popup")).not.toHaveAttribute("data-instant");
+	});
+
+	it("drops the instant type of a dismissal when the app opens the popup again", async () => {
+		const screen = await renderOpenedByKey();
+		await userEvent.keyboard("{Escape}");
+		await expect.element(page.getByTestId("popup")).not.toHaveAttribute("data-open");
+
+		await screen.rerender({ open: true });
+
+		await expect.element(page.getByTestId("popup")).toHaveAttribute("data-open");
+		await expect.element(page.getByTestId("popup")).not.toHaveAttribute("data-instant");
+	});
+});
+
+describe("Popover.Root's `unmount` called while it closes", () => {
+	const closes = (spy: { mock: { calls: unknown[][] } }) =>
+		spy.mock.calls.filter(([open]) => open === false).length;
+
+	it("completes closing once when the popup's content calls it on a close by the app", async () => {
+		const onOpenChangeComplete = vi.fn();
+		const screen = await render(PopoverUnmountOnClose, {
+			initialOpen: true,
+			rootProps: { onOpenChangeComplete },
+		});
+		await expect.element(page.getByTestId("popup")).toBeInTheDocument();
+
+		screen.component.setOpen(false);
+
+		await expect.element(page.getByTestId("popup")).not.toBeInTheDocument();
+		await settle();
+		expect(closes(onOpenChangeComplete)).toBe(1);
+	});
+
+	it("completes closing once when the content calls it after a `close` and an `unmount`", async () => {
+		const onOpenChangeComplete = vi.fn();
+		const screen = await render(PopoverUnmountOnClose, {
+			initialOpen: true,
+			rootProps: { onOpenChangeComplete },
+		});
+		await expect.element(page.getByTestId("popup")).toBeInTheDocument();
+
+		screen.component.rootActions.close();
+		screen.component.rootActions.unmount();
+
+		await expect.element(page.getByTestId("popup")).not.toBeInTheDocument();
+		await settle();
+		expect(closes(onOpenChangeComplete)).toBe(1);
+	});
+
+	it("is dropped when the app refuses the close", async () => {
+		const onOpenChangeComplete = vi.fn();
+		const holder: { unmount?: () => void } = {};
+		const screen = await render(PopoverUnmountOnClose, {
+			initialOpen: true,
+			refuseClose: true,
+			rootProps: {
+				onOpenChangeComplete,
+				onOpenChange: (open, eventDetails) => {
+					if (!open) {
+						eventDetails.preventUnmountOnClose();
+						holder.unmount?.();
+					}
+				},
+			},
+		});
+		holder.unmount = screen.component.rootActions.unmount;
+		await expect.element(page.getByTestId("popup")).toBeVisible();
+
+		screen.component.rootActions.close();
+		await settle();
+
+		await expect.element(page.getByTestId("popup")).toBeVisible();
+		expect(onOpenChangeComplete).not.toHaveBeenCalledWith(false);
 	});
 });

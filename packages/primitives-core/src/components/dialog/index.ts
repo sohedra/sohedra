@@ -1,7 +1,6 @@
 // Dialog's store, rules, handle and types, as the platforms import them. AlertDialog and Drawer build on them.
 export { createDialogHandle, DialogHandle } from "./dialog-handle.js";
 export {
-	dialogCloseTakesActiveTrigger,
 	DIALOG_NAMES,
 	dialogModal,
 	type DialogOutsidePress,

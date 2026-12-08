@@ -284,10 +284,13 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 ### The open record
 
 - It holds the reason of the last change, the open method, the open event and its type, the stored
-  instant type, whether a close waits for `unmount()`, and the open value the store has heard of.
-- The pipeline tells it each step: `accept`, `hear`, `announce`, `opened`, `closed`, `unmounted`,
-  and the steps of a move to another trigger (`triggerChanged`, reported by `ActiveTriggerStore`).
-  The record decides what each step keeps and what it clears.
+  instant type, whether a close waits for `unmount()`, the open value the store has heard of, the
+  one the last request asked for (`requested`: a close while both are closed is dropped), and the
+  open session a late `preventUnmountOnClose()` belongs to.
+- The pipeline (`PopupOpenPipeline`, which `PopupStore` owns) tells it each step: `accept`, `hear`,
+  `follow` (an `open` the app changed alone drops the request), `announce`, `opened`, `closed`,
+  `unmounted`, `preventUnmountFrom`, and the steps of a move to another trigger (`triggerChanged`,
+  reported by `ActiveTriggerStore`). The record decides what each step keeps and what it clears.
 - Parts and wiring write through `PopupStore`'s intents (`setOpenMethod`, `setInstantType`,
   `forgetOpenEvent`) and read its getters (`openChangeReason`, `openMethod`, `openEvent`,
   `openEventType`, `storedInstantType`, `preventUnmountingOnClose`, `heardOpen`), and the

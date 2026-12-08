@@ -1,9 +1,8 @@
-// Popover's rules as facts in and an outcome out: the instant type of a change, the trigger a close
-// press takes, a touch press, the outside press per modal mode, and the trigger focus guards.
+// Popover's rules as facts in and an outcome out: the instant type of a change, a touch press, the
+// outside press per modal mode, and the trigger focus guards.
 import { describe, expect, it } from "vitest";
 
 import {
-	closeTakesActiveTrigger,
 	isTouchPressOpen,
 	popoverInstantType,
 	popoverOutsidePress,
@@ -20,16 +19,6 @@ describe("popoverInstantType", () => {
 		expect(popoverInstantType(true, REASONS.escapeKey, false)).toBeUndefined();
 		expect(popoverInstantType(false, REASONS.focusOut, false)).toBe("focus");
 		expect(popoverInstantType(false, REASONS.outsidePress, false)).toBeUndefined();
-	});
-});
-
-describe("closeTakesActiveTrigger", () => {
-	it("gives a close press the active trigger only when it carried none", () => {
-		expect(closeTakesActiveTrigger(false, REASONS.closePress, false, "t")).toBe(true);
-		expect(closeTakesActiveTrigger(false, REASONS.closePress, true, "t")).toBe(false);
-		expect(closeTakesActiveTrigger(false, REASONS.closePress, false, null)).toBe(false);
-		expect(closeTakesActiveTrigger(false, REASONS.escapeKey, false, "t")).toBe(false);
-		expect(closeTakesActiveTrigger(true, REASONS.closePress, false, "t")).toBe(false);
 	});
 });
 

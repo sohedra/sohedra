@@ -8,6 +8,7 @@
 		AlertDialogBackdropProps,
 		AlertDialogPopupProps,
 		AlertDialogPortalProps,
+		AlertDialogRootActions,
 		AlertDialogRootProps,
 		AlertDialogTriggerProps,
 		AlertDialogViewportProps,
@@ -39,6 +40,14 @@
 		close?: string;
 		outsideButton?: string;
 	} = $props();
+
+	let root: AlertDialogRootActions | undefined = $state();
+
+	/** The Root's `close()` and `unmount()`, for the popup suites. */
+	export const rootActions = {
+		close: () => root?.close(),
+		unmount: () => root?.unmount(),
+	};
 </script>
 
 {#snippet popup()}
@@ -50,7 +59,7 @@
 {/snippet}
 
 <button type="button" style="width: 80px; height: 32px">{outsideButton}</button>
-<AlertDialog.Root bind:open {...rootProps}>
+<AlertDialog.Root bind:this={root} bind:open {...rootProps}>
 	<AlertDialog.Trigger style="width: 80px; height: 32px" {...triggerProps}>Open</AlertDialog.Trigger
 	>
 	<AlertDialog.Portal {...portalProps}>

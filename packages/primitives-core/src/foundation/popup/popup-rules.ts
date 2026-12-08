@@ -30,6 +30,15 @@ export function pressOpenState(
 }
 
 /**
+ * Whether a close request is dropped before `onOpenChange` hears of it: the popup is closed, and
+ * so is the last request since the app last changed `open` (`requested`). Under a bound `open`
+ * the app hasn't applied yet, the request still counts, so its close is reported.
+ */
+export function dropsClose(next: boolean, open: boolean, requested: boolean): boolean {
+	return !next && !open && !requested;
+}
+
+/**
  * Whether an open request names a trigger other than the one the popup belongs to. A request
  * without a trigger names none.
  */

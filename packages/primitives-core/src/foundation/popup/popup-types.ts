@@ -80,7 +80,10 @@ export type PopupRequestDetails<Details, T extends PlatformTypes> =
 /** One request to open or close a popup. */
 export interface PopupRequest<Details, Source extends OpenChangeSource = OpenChangeSource> {
 	readonly next: boolean;
-	/** The change details `onOpenChange` receives. A `close` rule may fill in its `trigger`. */
+	/**
+	 * The change details `onOpenChange` receives. A close that names no `trigger` names the one the
+	 * popup is open from, after the kind's `close` hook.
+	 */
 	readonly details: Details;
 	/** What the platform knows about the change. */
 	readonly source: Source;
@@ -98,7 +101,8 @@ export interface PopupHooks<Details, Source extends OpenChangeSource = OpenChang
 	open?(request: PopupRequest<Details, Source>): boolean | void;
 	/**
 	 * Before a close, which it may adjust (its details). Returns `false` to refuse it: the kind
-	 * does what it does instead.
+	 * does what it does instead. A close while the popup is closed and requested closed never
+	 * reaches it.
 	 */
 	close?(request: PopupRequest<Details, Source>): boolean | void;
 	/** After an accepted opening. */

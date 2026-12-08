@@ -11,6 +11,7 @@ import { page, userEvent } from "vitest/browser";
 import { expectNoAxeViolations, type AxeOptions } from "../kit/kit-axe.js";
 import { nextFrame } from "../kit/kit-frames.js";
 import { injectStyle } from "../kit/kit-style.js";
+import { describePopupCloseConformance } from "./conformance-popup-close.js";
 
 /**
  * Describes a popup to the suite: the fixture it renders the popup with, how the parts' props map
@@ -231,10 +232,11 @@ export function describePopupConformance(name: string, setup: () => PopupConform
 				await userEvent.keyboard("{Escape}");
 				await expectPopupClosed();
 				expect(handleOpenChange).toHaveBeenCalledTimes(2);
+				// A close that names no trigger reports the one the popup is open from.
 				expect(handleOpenChange).toHaveBeenNthCalledWith(
 					2,
 					false,
-					expect.objectContaining({ reason: REASONS.escapeKey }),
+					expect.objectContaining({ reason: REASONS.escapeKey, trigger: trigger().element() }),
 				);
 			});
 
@@ -461,4 +463,6 @@ export function describePopupConformance(name: string, setup: () => PopupConform
 			);
 		});
 	});
+
+	describePopupCloseConformance(name, setup, propsFor);
 }

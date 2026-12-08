@@ -22,7 +22,6 @@ import {
 } from "../../foundation/popup/index.js";
 import type { DialogHandle } from "./dialog-handle.js";
 import {
-	dialogCloseTakesActiveTrigger,
 	DIALOG_NAMES,
 	dialogModal,
 	type DialogOutsidePress,
@@ -208,12 +207,6 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 			fixedNodeId: deps.nodeId,
 			kind,
 			hooks: {
-				close: ({ next, details }) => {
-					const activeId = this.popup.activeTriggerId;
-					if (dialogCloseTakesActiveTrigger(next, details.trigger != null, activeId)) {
-						details.trigger = this.popup.activeTriggerElement ?? undefined;
-					}
-				},
 				unmounted: () => {
 					this.#session += 1;
 				},

@@ -93,6 +93,8 @@ export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	#closeDelay = $state(0);
 	// Set by the delay group of the trigger that opened it.
 	#instantPhase = $state(false);
+	// Another tooltip of the group opened while this one was closing: its exit skips the rest.
+	#closedForSibling = $state(false);
 	// The virtual element a cursor-tracking tooltip is positioned against: opaque here.
 	#positionReference: object | null = $state.raw(null);
 
@@ -111,7 +113,7 @@ export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	readonly instant: TooltipInstantType = $derived.by(() =>
 		tooltipInstantType(
 			this.popup.transitionStatus === "ending",
-			this.popup.openChangeReason,
+			this.#closedForSibling ? REASONS.none : this.popup.openChangeReason,
 			this.#instantPhase,
 			this.popup.instantType,
 		),
@@ -140,12 +142,23 @@ export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => TooltipStoreProps<Payload, T>, deps: TooltipStoreDeps<T>) {
 		this.#props = props;
-		// A disabled tooltip isn't dismissed and doesn't stay open while hovered; a press on a
-		// trigger closes one with `closeOnClick`.
+		// A disabled tooltip is hidden, isn't dismissed and doesn't stay open while hovered; a press
+		// on a trigger closes one with `closeOnClick`.
 		this.popup = new PopupStore(props, {
 			...deps,
 			kind: TOOLTIP_KIND,
+			hooks: {
+				openChanged: (open) => {
+					if (open) {
+						this.#closedForSibling = false;
+					}
+				},
+				unmounted: () => {
+					this.#closedForSibling = false;
+				},
+			},
 			answers: {
+				disabled: () => this.disabled,
 				positionerIgnoresPointer: () =>
 					tooltipPositionerIgnoresPointer(
 						this.popup.open,
@@ -259,8 +272,14 @@ export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformT
 		this.popup.announce(false, createChangeEventDetails(REASONS.triggerPress, event), {});
 	};
 
-	/** Closes the tooltip because another one in its delay group opened. */
+	/**
+	 * Closes the tooltip because another one in its delay group opened. One already closing skips
+	 * the rest of its exit transition instead.
+	 */
 	closeForSibling = (): void => {
+		if (!this.popup.open && this.popup.mounted) {
+			this.#closedForSibling = true;
+		}
 		this.popup.closeWithoutEvent(REASONS.none);
 	};
 

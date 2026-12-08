@@ -179,11 +179,11 @@ describe("SelectStore", () => {
 			expect(store.iconState).toEqual({ open: true });
 		});
 
-		it("only reports a close of a closed select, without committing it", () => {
+		it("drops a close of a closed select before onOpenChange", () => {
 			const { store, onOpenChange } = setup();
 			const details = changeDetails(REASONS.outsidePress);
 			expect(store.popup.setOpen(false, details)).toBe(false);
-			expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false, details);
+			expect(onOpenChange).not.toHaveBeenCalled();
 			expect(store.popup.open).toBe(false);
 		});
 

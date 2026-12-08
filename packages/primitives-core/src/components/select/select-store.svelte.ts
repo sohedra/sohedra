@@ -13,7 +13,6 @@ import {
 } from "../../foundation/form/index.js";
 import {
 	type Bound,
-	callUser,
 	ClaimedValue,
 	createChangeEventDetails,
 	type KeyInput,
@@ -219,7 +218,6 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			...deps,
 			kind: SELECT_KIND,
 			hooks: {
-				close: ({ details }) => this.#closeClosed(details),
 				// A close by focus out or an outside press blurs the field.
 				closed: ({ details }) => {
 					if (details.reason === REASONS.focusOut || details.reason === REASONS.outsidePress) {
@@ -597,15 +595,6 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			this.popup.setOpen(false, createChangeEventDetails(REASONS.imperativeAction, event));
 		}
 	};
-
-	/** A press released outside after an outside press closed it: reported, nothing committed. */
-	#closeClosed(details: Details<T>): boolean | void {
-		if (!this.popup.open) {
-			details.preventUnmountOnClose = () => {};
-			callUser(this.#props().onOpenChange, false, details);
-			return false;
-		}
-	}
 
 	// 5. Lifetime
 	/** Starts the store's effects. Called once by Select.Root. */

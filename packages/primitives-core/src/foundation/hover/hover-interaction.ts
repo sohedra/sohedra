@@ -141,9 +141,10 @@ export class HoverInteraction<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/**
-	 * The app closed the popup itself, so no open-change event told the triggers. Does what each
-	 * does on a close: drops what is pending and ignores pointer moves over a trigger until the
-	 * pointer enters one again, so the popup stays closed under a resting pointer.
+	 * A close no open-change event told the triggers of: the app closed the popup itself, or a close
+	 * request while closed was dropped. Does what each trigger does on a close: drops what is pending
+	 * (a delayed open too) and ignores pointer moves over a trigger until the pointer enters one
+	 * again, so the popup stays closed under a resting pointer.
 	 */
 	closedFromOutside = (): void => {
 		this.cancelPending();

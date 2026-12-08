@@ -206,6 +206,11 @@ export interface PopupAnswers {
 	readonly triggerHoverEnabled?: ((openOnHover: boolean) => boolean) | undefined;
 	/** Whether the trigger with `triggerId` renders the focus guards now. */
 	readonly hasTriggerFocusGuards?: ((triggerId: string | undefined) => boolean) | undefined;
+	/**
+	 * Whether the popup is hidden now whatever its open state (a disabled tooltip): it unmounts, and
+	 * shows again once this turns false while it is still open.
+	 */
+	readonly disabled?: (() => boolean) | undefined;
 }
 
 /**
@@ -229,5 +234,6 @@ export function createRowAnswers(
 		dismissBubbles: () => undefined,
 		triggerHoverEnabled: () => hover,
 		hasTriggerFocusGuards: () => behavior.trigger?.focusGuards === true,
+		disabled: () => false,
 	};
 }

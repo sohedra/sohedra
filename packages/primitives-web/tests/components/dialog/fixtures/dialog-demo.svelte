@@ -8,6 +8,7 @@
 		DialogDescriptionProps,
 		DialogPopupProps,
 		DialogPortalProps,
+		DialogRootActions,
 		DialogRootProps,
 		DialogTitleProps,
 		DialogTriggerProps,
@@ -44,6 +45,14 @@
 		close?: string;
 		outsideButton?: string;
 	} = $props();
+
+	let root: DialogRootActions | undefined = $state();
+
+	/** The Root's `close()` and `unmount()`, for the popup suites. */
+	export const rootActions = {
+		close: () => root?.close(),
+		unmount: () => root?.unmount(),
+	};
 </script>
 
 {#snippet popup()}
@@ -55,7 +64,7 @@
 {/snippet}
 
 <button type="button" style="width: 80px; height: 32px">{outsideButton}</button>
-<Dialog.Root bind:open {...rootProps}>
+<Dialog.Root bind:this={root} bind:open {...rootProps}>
 	<Dialog.Trigger style="width: 80px; height: 32px" {...triggerProps}>Open</Dialog.Trigger>
 	<Dialog.Portal {...portalProps}>
 		{#if backdropProps}<Dialog.Backdrop data-testid="backdrop" {...backdropProps} />{/if}

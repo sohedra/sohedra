@@ -9,6 +9,8 @@ export interface PopupOpenRecordDeps {
 	readonly heardOpen: boolean;
 	/** Whether a close keeps the open method (`"kept"`), from the kind's row. */
 	readonly openMethod: PopupBehavior["openMethod"];
+	/** How the kind's instant type follows its changes (`"hover"`), from the kind's row. */
+	readonly instantType: PopupBehavior["instantType"];
 }
 
 /** An open change `onOpenChange` accepted, as the record keeps it. */
@@ -37,12 +39,14 @@ export interface PopupAnnouncedChange<T extends PlatformTypes = PlatformTypes> {
 
 /**
  * What a popup knows about its current or last opening: why it last changed, how and by which
- * event it opened, why it skips its transitions, whether a close waits for `unmount()`, and the
- * open value its store has heard of. `PopupStore` tells it each step of its pipeline; the record
- * decides what each step keeps and what it clears.
+ * event it opened, why it skips its transitions, whether a close waits for `unmount()`, the open
+ * value its store has heard of and the one its last request asked for, and the open session.
+ * `PopupStore` tells it each step of its pipeline; the record decides what each step keeps and
+ * what it clears.
  */
 export class PopupOpenRecord<T extends PlatformTypes = PlatformTypes> {
 	readonly #keepsMethod: boolean;
+	readonly #hoverInstant: boolean;
 	#reason: string | null = $state(null);
 	#preventUnmount = $state(false);
 	#method: InteractionType | null = $state(null);
@@ -50,10 +54,14 @@ export class PopupOpenRecord<T extends PlatformTypes = PlatformTypes> {
 	#openEvent: AnyPlatformEvent<T> | undefined = undefined;
 	#openEventType: InteractionEventType | undefined = undefined;
 	#heardOpen = $state(false);
+	#requested: boolean;
+	#session: object = {};
 
 	constructor(deps: PopupOpenRecordDeps) {
 		this.#heardOpen = deps.heardOpen;
+		this.#requested = deps.heardOpen;
 		this.#keepsMethod = deps.openMethod === "kept";
+		this.#hoverInstant = deps.instantType === "hover";
 	}
 
 	/** Why the popup last opened or closed. Written by each accepted change; cleared on unmount. */
@@ -104,6 +112,19 @@ export class PopupOpenRecord<T extends PlatformTypes = PlatformTypes> {
 		return this.#heardOpen;
 	}
 
+	/**
+	 * The open value the last accepted request asked for, since the app last changed `open` itself.
+	 * A bound `open` the app hasn't applied it to yet still counts it.
+	 */
+	get requested(): boolean {
+		return this.#requested;
+	}
+
+	/** The current open session: a new one each time the popup opens. */
+	get session(): object {
+		return this.#session;
+	}
+
 	/** Records how the popup is being opened. */
 	setMethod(method: InteractionType | null): void {
 		this.#method = method;
@@ -147,25 +168,56 @@ export class PopupOpenRecord<T extends PlatformTypes = PlatformTypes> {
 		this.#openEventType = undefined;
 	}
 
-	/** Records an accepted change: an opening starts a new cycle, a close may wait for `unmount()`. */
+	/**
+	 * Records an accepted change, the last request: an opening starts a new cycle, a close may wait
+	 * for `unmount()`.
+	 */
 	accept(change: PopupAcceptedChange): void {
 		if (change.open) {
 			this.opened();
 		} else if (change.preventUnmount) {
 			this.#preventUnmount = true;
 		}
+		this.#requested = change.open;
 		this.#reason = change.reason;
 	}
 
 	/**
 	 * The store hears of the open value: an accepted change at once, one from outside in the watch
-	 * on `open`. A new opening drops the stored instant type, so it never inherits an earlier one.
+	 * on `open`. A new opening starts a new session and drops the stored instant type, so it never
+	 * inherits an earlier one.
 	 */
 	hear(open: boolean): void {
 		if (opensUnheard(open, this.#heardOpen)) {
 			this.#instant = undefined;
+			this.#session = {};
 		}
 		this.#heardOpen = open;
+	}
+
+	/**
+	 * The watch on `open` saw it change. A value that matches the last request is that request
+	 * applied; any other came from the app alone, which drops the request and, for a popup whose
+	 * instant type no hover rule sets, the instant type it left.
+	 */
+	follow(open: boolean): void {
+		if (open !== this.#requested) {
+			this.#requested = false;
+			if (!this.#hoverInstant) {
+				this.#instant = undefined;
+			}
+		}
+		this.hear(open);
+	}
+
+	/**
+	 * A close committed in `session` asks to wait for `unmount()`, after the fact (past an `await`
+	 * in `onOpenChange`): it applies until the popup opens again.
+	 */
+	preventUnmountFrom(session: object): void {
+		if (session === this.#session) {
+			this.#preventUnmount = true;
+		}
 	}
 
 	/** The popup opened, however it changed: a close no longer waits for `unmount()`. */

@@ -13,6 +13,7 @@
 		PopoverPopupProps,
 		PopoverPortalProps,
 		PopoverPositionerProps,
+		PopoverRootActions,
 		PopoverRootProps,
 		PopoverTitleProps,
 		PopoverTriggerProps,
@@ -72,6 +73,13 @@
 	// svelte-ignore state_referenced_locally
 	const handle = givenHandle ?? (variant === "detached" ? Popover.createHandle() : undefined);
 	const detached = $derived(variant === "detached");
+	let root: PopoverRootActions | undefined = $state();
+
+	/** The Root's `close()` and `unmount()`, for the popup suites. */
+	export const rootActions = {
+		close: () => root?.close(),
+		unmount: () => root?.unmount(),
+	};
 </script>
 
 {#snippet span({ props, children }: RenderSnippetProps<PopoverTriggerState>)}
@@ -95,7 +103,7 @@
 {/snippet}
 
 {#snippet popover()}
-	<Popover.Root bind:open handle={detached ? handle : undefined} {...rootProps}>
+	<Popover.Root bind:this={root} bind:open handle={detached ? handle : undefined} {...rootProps}>
 		{#if !detached}{@render triggerList()}{/if}
 		{#if portal}
 			<Popover.Portal {...portalProps}>

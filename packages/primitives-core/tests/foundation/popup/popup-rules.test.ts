@@ -1,6 +1,6 @@
-// The popup rules as facts in and an outcome out: click-like events, the open event to keep, a
-// request naming or moving to another trigger, the press toggle, the instant type to show or set,
-// the exit gate, and what a session follows of an `open` set from outside.
+// The popup rules as facts in and an outcome out: click-like events, a dropped close, the open event
+// to keep, a request naming or moving to another trigger, the press toggle, the instant type to
+// show or set, the exit gate, and what a session follows of an `open` set from outside.
 import { describe, expect, it } from "vitest";
 
 import { REASONS } from "../../../src/foundation/kernel/index.js";
@@ -8,6 +8,7 @@ import { hoverOpenInstantType, pressOpenState } from "../../../src/foundation/po
 import {
 	awaitsUnmount,
 	closesUnheard,
+	dropsClose,
 	isClickLikeEventType,
 	keepsOpenEvent,
 	movesToOtherTrigger,
@@ -44,6 +45,15 @@ describe("keepsOpenEvent", () => {
 		// The trigger the popup belongs to: as without the fourth fact.
 		expect(keepsOpenEvent(true, true, "mouseenter", false)).toBe(true);
 		expect(keepsOpenEvent(true, true, "click", false)).toBe(false);
+	});
+});
+
+describe("dropsClose", () => {
+	it("drops a close only while the popup and its last request are both closed", () => {
+		expect(dropsClose(false, false, false)).toBe(true);
+		expect(dropsClose(false, true, false)).toBe(false);
+		expect(dropsClose(false, false, true)).toBe(false);
+		expect(dropsClose(true, false, false)).toBe(false);
 	});
 });
 

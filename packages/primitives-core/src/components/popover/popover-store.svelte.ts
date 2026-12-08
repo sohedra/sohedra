@@ -21,7 +21,6 @@ import {
 } from "../../foundation/popup/index.js";
 import type { PopoverHandle } from "./popover-handle.js";
 import {
-	closeTakesActiveTrigger,
 	isTouchPressOpen,
 	PATIENT_CLICK_THRESHOLD,
 	popoverInstantType,
@@ -149,10 +148,8 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 		this.popup = new PopupStore(props, {
 			...deps,
 			kind: POPOVER_KIND,
-			// A close press without a trigger takes the active one; each accepted change sets the
-			// stick flag and the instant type.
+			// Each accepted change sets the stick flag and the instant type.
 			hooks: {
-				close: (request) => this.#takeActiveTrigger(request),
 				opened: (request) => this.#accepted(request),
 				closed: (request) => this.#accepted(request),
 				openChanged: (open) => {
@@ -250,17 +247,6 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	/** A close from outside a trigger: a Close part, or `close()` on the Root or the handle. */
 	close = (details: Omit<Details<T>, "preventUnmountOnClose">): boolean =>
 		this.popup.setOpen(false, details);
-
-	/** A close press without a trigger: the change takes the active one. */
-	#takeActiveTrigger({ next, details }: Request<T>): void {
-		const activeTriggerId = this.popup.activeTriggerId;
-		if (closeTakesActiveTrigger(next, details.reason, details.trigger != null, activeTriggerId)) {
-			details.trigger =
-				this.popup.triggers.getById(activeTriggerId as string) ??
-				this.popup.activeTriggerElement ??
-				undefined;
-		}
-	}
 
 	/** An accepted change, after the commit. */
 	#accepted({ next, details, source }: Request<T>): void {

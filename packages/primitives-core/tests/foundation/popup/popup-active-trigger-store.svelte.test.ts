@@ -1,6 +1,6 @@
 // ActiveTriggerStore's anchor: the active trigger, or the last one after the popup unmounts, also
-// when an effect teardown reads it; and, on a popup's store, the trigger it claims and the
-// unmounting trigger a Tooltip closes for.
+// when an effect teardown reads it; the trigger a close reports; and, on a popup's store, the
+// trigger it claims and the unmounting trigger a Tooltip closes for.
 import { flushSync } from "svelte";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
@@ -77,6 +77,41 @@ describe("ActiveTriggerStore", () => {
 			flushSync();
 			expect(seen).toContain(a);
 			expect(store.anchor).toBe(b);
+		});
+	});
+
+	describe("closeTrigger", () => {
+		function setupRegistered() {
+			const triggers = new PopupTriggerMap();
+			const store = new ActiveTriggerStore(
+				() => ({ open: true, mounted: true, triggerId: undefined, defaultTriggerId: undefined }),
+				{ triggers, reportTriggerChange: () => {} },
+			);
+			return { triggers, store };
+		}
+
+		it("is the element registered under the active id, not the one the id was set with", () => {
+			const { triggers, store } = setupRegistered();
+			const replacement = { name: "a, again" };
+			store.set("a", { name: "a" });
+			triggers.add("a", replacement);
+
+			expect(store.closeTrigger()).toBe(replacement);
+		});
+
+		it("is none once the active trigger unregistered", () => {
+			const { store } = setupRegistered();
+			store.set("a", { name: "a" });
+
+			expect(store.closeTrigger()).toBeUndefined();
+		});
+
+		it("is the unregistered element the popup is open from, without an active id", () => {
+			const { store } = setupRegistered();
+			const anchor = { name: "anchor" };
+			store.set(null, anchor);
+
+			expect(store.closeTrigger()).toBe(anchor);
 		});
 	});
 

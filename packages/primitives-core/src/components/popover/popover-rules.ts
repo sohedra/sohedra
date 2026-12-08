@@ -32,19 +32,6 @@ export function popoverInstantType(
 	return reason === REASONS.focusOut ? "focus" : undefined;
 }
 
-/**
- * Whether a close takes the active trigger as its `trigger`: a Close part's press that carried
- * none, while a trigger owns the popover.
- */
-export function closeTakesActiveTrigger(
-	next: boolean,
-	reason: string | null | undefined,
-	hasTrigger: boolean,
-	activeTriggerId: string | null,
-): boolean {
-	return !next && reason === REASONS.closePress && !hasTrigger && activeTriggerId != null;
-}
-
 /** Whether a hover-enabled popover was opened by a touch press. */
 export function isTouchPressOpen(
 	openOnHover: boolean,

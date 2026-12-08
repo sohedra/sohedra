@@ -1,5 +1,5 @@
-// TooltipStore: the instant types its changes imply, a disabled Root closing, the active trigger
-// unmounting, a pending open cancelled, the parts' state and the handle's inert store.
+// TooltipStore: the instant types its changes imply, a disabled Root closing or hiding, the active
+// trigger unmounting, a pending open cancelled, the parts' state and the handle's inert store.
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
@@ -86,6 +86,22 @@ describe("TooltipStore", () => {
 			expect(store.instant).toBe("delay");
 		});
 
+		it("reports `delay` once a sibling opens while it is already closing, reporting no close", () => {
+			const onOpenChange = vi.fn();
+			const { store } = setup({ onOpenChange });
+			store.popup.setOpen(true, details(REASONS.triggerFocus));
+			flushSync();
+			store.popup.setOpen(false, details(REASONS.escapeKey));
+			flushSync();
+			expect(store.instant).toBe("dismiss");
+			onOpenChange.mockClear();
+
+			store.closeForSibling();
+
+			expect(store.instant).toBe("delay");
+			expect(onOpenChange).not.toHaveBeenCalled();
+		});
+
 		it("gives the Positioner `tracking-cursor` while it follows the cursor", () => {
 			const { props, store } = setup();
 			store.popup.setOpen(true, details(REASONS.triggerFocus));
@@ -107,6 +123,30 @@ describe("TooltipStore", () => {
 				false,
 				expect.objectContaining({ reason: REASONS.disabled }),
 			);
+		});
+
+		it("hides while disabled when the app cancels the close, and shows again once enabled", () => {
+			const { props, store } = setup({
+				onOpenChange: (_open, eventDetails) => {
+					if (eventDetails.reason === REASONS.disabled) {
+						eventDetails.cancel();
+					}
+				},
+			});
+			store.popup.setOpen(true, details(REASONS.triggerHover));
+			flushSync();
+
+			props.disabled = true;
+			flushSync();
+			expect(store.popup.open).toBe(true);
+			expect(store.popup.awaitingUnmount).toBe(true);
+			store.popup.unmount();
+			flushSync();
+			expect(store.popup.mounted).toBe(false);
+
+			props.disabled = false;
+			flushSync();
+			expect(store.popup.mounted).toBe(true);
 		});
 
 		it("stops its hover and its triggers' Root props, unless it follows the cursor", () => {

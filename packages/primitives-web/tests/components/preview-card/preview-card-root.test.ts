@@ -442,6 +442,20 @@ describe("PreviewCard.Root", () => {
 			await userEvent.keyboard("{Escape}");
 			await expect.poll(() => page.getByText("Content", { exact: true }).query()).toBe(null);
 		});
+
+		it("marks the kept-mounted popup instant `dismiss` when Escape closes it", async () => {
+			await render(PreviewCardDemo, {
+				triggerProps: { href: "#", delay: 0 },
+				portalProps: { keepMounted: true },
+			});
+
+			(page.getByTestId("trigger").element() as HTMLElement).focus();
+			await expect.element(page.getByTestId("popup")).toHaveAttribute("data-open");
+			await userEvent.keyboard("{Escape}");
+
+			await expect.element(page.getByTestId("popup")).not.toHaveAttribute("data-open");
+			await expect.element(page.getByTestId("popup")).toHaveAttribute("data-instant", "dismiss");
+		});
 	});
 
 	describe("the default delays", () => {

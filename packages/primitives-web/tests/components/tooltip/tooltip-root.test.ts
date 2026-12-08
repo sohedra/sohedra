@@ -224,9 +224,10 @@ describe("Tooltip.Root", () => {
 			});
 
 			it("keeps the tooltip disabled when the root is disabled and the trigger opts back in", async () => {
+				const onOpenChange = vi.fn();
 				await render(TooltipDemo, {
 					variant,
-					rootProps: { disabled: true },
+					rootProps: { disabled: true, onOpenChange },
 					triggerProps: { disabled: false, delay: 0 },
 				});
 
@@ -236,6 +237,32 @@ describe("Tooltip.Root", () => {
 				await settle();
 
 				expect(content()).toBe(null);
+				expect(onOpenChange).not.toHaveBeenCalled();
+			});
+
+			it("reopens when enabled again if the close for `disabled` was canceled", async () => {
+				const rootProps = {
+					defaultOpen: true,
+					onOpenChange: (open: boolean, details: { reason: string; cancel: () => void }) => {
+						if (!open && details.reason === REASONS.disabled) {
+							details.cancel();
+						}
+					},
+				};
+				const screen = await render(TooltipDemo, {
+					variant,
+					rootProps,
+					triggerProps: { delay: 0 },
+				});
+				expect(content()).not.toBe(null);
+
+				await screen.rerender({ rootProps: { ...rootProps, disabled: true } });
+				await settle();
+				expect(content()).toBe(null);
+
+				await screen.rerender({ rootProps: { ...rootProps, disabled: false } });
+				await settle();
+				expect(content()).not.toBe(null);
 			});
 		});
 

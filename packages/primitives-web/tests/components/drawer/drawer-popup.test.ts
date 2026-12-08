@@ -1,5 +1,5 @@
-// Drawer.Popup: its initial focus, the keys it keeps, its snap point offset, the height and state it
-// reports to the drawer it is nested in, and the height a nested drawer holds.
+// Drawer.Popup: its id, its initial focus, the keys it keeps, its snap point offset, the height and
+// state it reports to the drawer it is nested in, and the height a nested drawer holds.
 
 import type { Component } from "svelte";
 import { describe, expect, it, vi, onTestFinished } from "vitest";
@@ -18,6 +18,7 @@ import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
 import { setupSwipeTestEnv, simulateTimedDownSwipe } from "../../kit/kit-swipe.js";
 import DrawerDemoTree from "./fixtures/drawer-demo-tree.svelte";
+import DrawerDemo from "./fixtures/drawer-demo.svelte";
 import DrawerNestedDrawers from "./fixtures/drawer-nested-drawers.svelte";
 import DrawerPopupCase from "./fixtures/drawer-popup-case.svelte";
 import DrawerWrapperViewport from "./fixtures/drawer-wrapper-viewport.svelte";
@@ -55,6 +56,32 @@ const popupSetup: ConformanceSetup<DrawerPopupState> = {
 describeConformance("Drawer.Popup", () => popupSetup);
 
 describe("Drawer.Popup", () => {
+	describe("prop: id", () => {
+		it("sets a custom id that the trigger controls", async () => {
+			await render(DrawerDemo, { popupProps: { id: "custom-popup" } });
+
+			await userEvent.click(page.getByRole("button", { name: "Open" }));
+
+			await expect.element(page.getByRole("dialog")).toHaveAttribute("id", "custom-popup");
+			await expect
+				.element(page.getByRole("button", { name: "Open", includeHidden: true }))
+				.toHaveAttribute("aria-controls", "custom-popup");
+		});
+
+		it("keeps the generated id the trigger controls when it is undefined", async () => {
+			await render(DrawerDemo, { popupProps: { id: undefined } });
+
+			await userEvent.click(page.getByRole("button", { name: "Open" }));
+			const popup = page.getByRole("dialog");
+			await expect.element(popup).toHaveAttribute("id");
+			const id = popup.element().id;
+			expect(id).not.toBe("");
+			await expect
+				.element(page.getByRole("button", { name: "Open", includeHidden: true }))
+				.toHaveAttribute("aria-controls", id);
+		});
+	});
+
 	it("warns in development when not rendered within a viewport", async () => {
 		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 		try {

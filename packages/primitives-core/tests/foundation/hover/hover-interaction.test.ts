@@ -418,7 +418,7 @@ describe("a close from outside", () => {
 			expect(onOpenChange).not.toHaveBeenCalled();
 		});
 
-		it("still reports a hover close when the pointer leaves before the rest ends", () => {
+		it("reports nothing when the pointer leaves before the rest ends", () => {
 			const { store, hover, triggerStore, leave, onOpenChange, scheduler } = setupWithAppOpen({
 				restMs: 100,
 			});
@@ -427,9 +427,7 @@ describe("a close from outside", () => {
 			triggerStore.leave(event("mouseleave"), leave);
 
 			expect(store.popup.open).toBe(false);
-			expect(onOpenChange).toHaveBeenCalledTimes(1);
-			expect(onOpenChange.mock.lastCall?.[0]).toBe(false);
-			expect(onOpenChange.mock.lastCall?.[1].reason).toBe(REASONS.triggerHover);
+			expect(onOpenChange).not.toHaveBeenCalled();
 			// And the rest it cancelled never opens.
 			scheduler.advance(200);
 			expect(store.popup.open).toBe(false);
