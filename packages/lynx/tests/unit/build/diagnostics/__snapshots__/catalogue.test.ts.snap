@@ -480,6 +480,18 @@ Set it on an element the background renders the same way as the first frame, out
 https://sohedra.com/e/main_thread_handler_in_thread_branch"
 `;
 
+exports[`the build's catalogue > main_thread_script_unreadable: the message 1`] = `
+"The main thread's script .lynx/main/main-thread.js can't be read after minifying (Unexpected token (1:4)), so its \`0n\` literals can't be written in a form Lynx 4.2 loads.
+/app/src/App.svelte:2:3
+
+1: <script>
+2:   let a = 1;
+     ^
+
+Report it with the app's \`tools.swc\` settings, which shape the script.
+https://sohedra.com/e/main_thread_script_unreadable"
+`;
+
 exports[`the build's catalogue > media_query_imported: the message 1`] = `
 "\`MediaQuery\` is imported from "svelte/reactivity", whose \`MediaQuery\` calls the web's \`matchMedia\`, which Lynx doesn't have, so making one throws.
 /app/src/App.svelte:2:3

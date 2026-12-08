@@ -1,10 +1,10 @@
 <script lang="ts">
-	// Loaded lazily: its CSS and its main-thread function travel in its bundle.
+	// Loaded lazily: its CSS and its main-thread function, with a `0n`, travel in its bundle.
 	let { label = "heavy" }: { label?: string } = $props();
 
 	function onHeavyTap() {
 		"main thread";
-		console.log("heavy-main-thread-tap");
+		console.log("heavy-main-thread-tap", 0n);
 	}
 </script>
 
