@@ -4,15 +4,16 @@ Everything you need to work on Sohedra, for people and agents alike. Start with 
 `AGENTS.md`, then read what your task needs. How to report a bug, open a pull request and use AI
 tools is in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-| File                                                       | What's in it                                                                                             |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| [architecture.md](architecture.md)                         | The packages and their imports, the binding's threads, and the primitives: core, platforms, the registry |
-| [code.md](code.md)                                         | How code is written: names, files, shape, design, comments, errors, workarounds                          |
-| [primitives-recipes.md](primitives-recipes.md)             | What several components share, written once: each recipe, its members and its exceptions                 |
-| [concepts.md](concepts.md)                                 | Each job the primitives do one way: the way, the twin to start from and the check that enforces it       |
-| [tests.md](tests.md)                                       | Every kind of test, where it runs and the exact command                                                  |
-| [pitfalls.md](pitfalls.md)                                 | What cost real debugging time: Svelte 5.59, Lynx, browsers, tools                                        |
-| [../.agents/skills/README.md](../.agents/skills/README.md) | The skills for working here, and when to use each                                                        |
+| File                                                       | What's in it                                                                                           |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [architecture.md](architecture.md)                         | The packages and their imports, the binding's threads, and the primitives in one page: units, flows    |
+| [code.md](code.md)                                         | How code is written: names, files, shape, design, comments, errors, workarounds                        |
+| [primitives-recipes.md](primitives-recipes.md)             | What several components share, written once: each recipe, its members and its exceptions               |
+| [glossary.md](glossary.md)                                 | One word, one meaning: the layers, units, kinds of block and member, and every name ending             |
+| [concepts.md](concepts.md)                                 | The rules, by flow and by unit: each job's one way, the twin to start from and the check that holds it |
+| [tests.md](tests.md)                                       | Every kind of test, where it runs and the exact command                                                |
+| [pitfalls.md](pitfalls.md)                                 | What cost real debugging time: Svelte 5.59, Lynx, browsers, tools                                      |
+| [../.agents/skills/README.md](../.agents/skills/README.md) | The skills for working here, and when to use each                                                      |
 
 ## The repo
 

@@ -1,136 +1,109 @@
-# Concepts
+# Rules
 
-A concept is one job the primitives do, wherever it appears: opening a popup, holding a value a user
-can bind, mounting a part while it animates out. Each settled concept has one way to do its job.
+A rule is how one flow or one unit does its job, wherever the job appears: opening a popup, holding
+a value a user can bind, mounting a part while it animates out. Each rule has one way to do its job.
 Before you write code that does one of these jobs, use that way and start from its twin. A change
-that settles a concept adds its row here, converts every place that does the job another way, and
-adds the check where a script can see the other ways.
+that settles a rule adds its row here, converts every place that does the job another way, and adds
+the check where a script can see the other ways. The words are in [glossary.md](glossary.md), and
+the flows and units in [architecture.md](architecture.md#the-ten-flows).
 
 Paths are under `packages/`. "Review only" means no script can see the other ways yet: a reviewer
-checks them. The details of each row follow the table.
+checks them. The details of each rule follow the tables.
 
-| Concept                       | Job                                                                                                                                     | The one way                                                                                                                                                              | Twin                                                                              | Check                                                                                  |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Popup kinds                   | Open and close a popup with the interactions its kind has                                                                               | The kind's store owns a `PopupStore` built from its row                                                                                                                  | `primitives-core/src/components/popover/popover-store.svelte.ts`                  | `scripts/primitives-concepts.ts`: extends, casts                                       |
-| Store state                   | Hold what a store's parts read                                                                                                          | `$derived` over the inputs; a fixed value is a plain one                                                                                                                 | `primitives-core/src/components/switch/switch-store.svelte.ts`                    | `scripts/primitives-concepts.ts`: literals                                             |
-| Controlled values             | Hold a value a user binds or defaults; its callback can refuse a change                                                                 | `Controllable` with the `Bound` from the store's deps                                                                                                                    | `primitives-core/src/components/switch/switch-store.svelte.ts`                    | Review only                                                                            |
-| Presence                      | Know whether a part is mounted and where its transition is                                                                              | A `Presence` the store owns, over its `open`                                                                                                                             | `primitives-core/src/foundation/indicator/indicator-store.svelte.ts`              | `scripts/primitives-concepts.ts`: exit wait                                            |
-| Parts                         | Render one public piece of a component                                                                                                  | One `.svelte` file that renders one `Part`                                                                                                                               | `primitives-web/src/components/switch/switch-thumb.svelte`                        | `scripts/primitives-layout.ts` and others                                              |
-| Dismissal                     | Close a popup on Escape, a trigger press or a press outside                                                                             | The `DismissInteraction` its `PopupStore` owns                                                                                                                           | `primitives-core/src/components/dialog/dialog-store.svelte.ts`                    | `scripts/primitives-concepts.ts`: bubbles                                              |
-| Hover                         | Open and close a popup by hovering                                                                                                      | The `HoverInteraction` its `PopupStore` owns                                                                                                                             | `primitives-web/src/foundation/hover/hover-trigger.svelte.ts`                     | Review only                                                                            |
-| The open record               | Know what a popup knows about its current or last opening                                                                               | The `PopupOpenRecord` its `PopupStore` owns, kept private                                                                                                                | `primitives-core/src/foundation/popup/popup-open-record.svelte.ts`                | Review only                                                                            |
-| Notifications between objects | Tell other objects of an event: an open change, a close, a manager call                                                                 | An `Emitter` the sender owns; `on` returns the removal                                                                                                                   | `primitives-core/src/foundation/kernel/kernel-emitter.ts`                         | `scripts/primitives-concepts.ts`: listener sets                                        |
-| Reactivity: tracking          | Keep a reaction from depending on what it only reads once or writes                                                                     | The reaction wraps the call it makes in `untrack`; intents stay plain                                                                                                    | `primitives-core/src/components/tabs/tabs-panel-store.svelte.ts`                  | `scripts/primitives-tracking.ts`: constructors, `watch` callbacks                      |
-| Disabled and interactive      | Know whether a control takes user input                                                                                                 | Its store's `disabled` and `interactive` deriveds; intents refuse                                                                                                        | `primitives-core/src/components/switch/switch-store.svelte.ts`                    | `scripts/primitives-concepts.ts`: combines, `interactive`                              |
-| Contexts                      | Hand a part what it sits in                                                                                                             | `defineContext` on the platform; a fallback, or a `…View` for a generic store                                                                                            | `primitives-web/src/foundation/form/form-context.ts`                              | `scripts/primitives-concepts.ts`: context defaults, casts                              |
-| A part's state                | What a part's styling hooks and children read                                                                                           | its store's `state`, `<part>State`, `<part>State(other)` or a core rule                                                                                                  | `primitives-core/src/components/select/select-store.svelte.ts`                    | `scripts/primitives-concepts.ts`: part state                                           |
-| Listeners                     | Hear an event outside the part's element                                                                                                | `on` from `svelte/events`; native only with a comment saying why                                                                                                         | `primitives-web/src/components/navigation-menu/navigation-menu-positioner.svelte` | `scripts/primitives-concepts.ts`: native listeners, `flushSync`                        |
-| A child joining its parent    | Let a parent read the children rendered in it                                                                                           | From the child's `connect()`: an id through a `ClaimSlot`, an ordered member through `CollectionItem`, the rest `register(view)`                                         | `primitives-core/src/components/drawer/drawer-stack-store.svelte.ts`              | `scripts/primitives-concepts.ts`: pushes undone, handler names, id slots, blocks built |
-| Store lifetime                | Start a store's effects once its part initialises                                                                                       | One `connect()` without arguments; late inputs are deps, the order observer is the `Platform`'s                                                                          | `primitives-core/src/components/drawer/drawer-stack-store.svelte.ts`              | `scripts/primitives-concepts.ts`: lifetime entry points                                |
-| Keyboard navigation           | Move a highlight through a list of items                                                                                                | `RovingFocus` for a composite's tab stop, `ListNavigation` for a list in a popup; both own or read a `CollectionStore`                                                   | `primitives-core/src/foundation/list/list-navigation.svelte.ts`                   | Review only                                                                            |
-| User changes                  | Announce a control's accepted user changes on its native inputs                                                                         | A `UserChanges` the store owns; the web's native-input mirror reads it                                                                                                   | `primitives-core/src/components/slider/slider-store.svelte.ts`                    | Review only                                                                            |
-| Value controls                | Join a control that holds a value to its field: the element a form focuses, and the native input that holds validity and the form reset | Two halves: `attachFocusTarget(link, holder)` and `useFieldNativeInput(view, mirror)`; a part sharing the field's focused state holds it with its own store as the token | `primitives-web/src/components/number-field/number-field-root.svelte`             | `scripts/primitives-concepts.ts`: native input, focus holder                           |
-| List popups                   | Open a list in a popup from its trigger and render its listbox                                                                          | The list job: `listPressOpen` in core; `useListTriggerPress`, `listboxProps` and `useListHiddenInput` on the web; the position job's `DROPDOWN_COLLISION_AVOIDANCE`      | `primitives-web/src/components/select/select-trigger.svelte`                      | `scripts/primitives-concepts.ts`: listbox, list press                                  |
-| Positioning                   | Place a popup against its anchor with the defaults of its kind                                                                          | The web's `AnchoredPositioner`; a kind's defaults come from its row (`side`, `placement`); its public props extend `AnchoredPositionerProps`                             | `primitives-web/src/components/popover/popover-positioner.svelte`                 | `scripts/primitives-concepts.ts`: positioner props                                     |
-| Focus                         | Decide where focus goes when a popup opens, where it returns when it closes, and when it stays put                                      | The rules in `focus-return-rules.ts` over what the platform measures; the platform keeps the listeners, the timing, the guards, the trap and `.focus()`                  | `primitives-core/src/foundation/focus/focus-return-rules.ts`                      | `scripts/primitives-concepts.ts`: reason decisions                                     |
+## By flow
 
-## Popup kinds
+Flows F2 (a fact), F8 (a frame), F9 (a move) and F10 (an announcement) get their rules as the units
+that carry them convert: `scroll` and `text` for pushed facts, `gesture` for frames, `move` for
+moves. Until then, F8 follows [code.md](code.md) § Performance, and key names stay in the rules of
+`collection`, `composite`, `list` and four components.
 
-- The kind's store builds its `PopupStore` in its constructor with the kind's row of the behavior
-  table (`POPUP_BEHAVIOR` in `primitives-core/src/foundation/popup/popup-behavior.ts`), `hooks` for
-  its steps of the pipeline and `answers`, plain functions for what follows its live state.
-- A fixed answer is a row field, never a constant or a check of the kind's name.
-- No store extends `PopupStore`. The check fails on a class in core that extends another, except a
-  `…Handle` class in its handle file.
-- No `as unknown as` in popup code: the check covers the popup kinds' folders (one per row, and the
-  folders built on one, such as AlertDialog) and the jobs a popup owns (`popup`, `dismiss`, `hover`,
-  `focus`, `position`, `portal`). Give the value a type that fits, such as the pipeline's own
-  details type.
+### F1 intent: a user's change
 
-## Store state
+| Rule                     | Job                                                                     | The one way                                                            | Twin                                                           | Check                                                     |
+| ------------------------ | ----------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------- |
+| Controlled values        | Hold a value a user binds or defaults; its callback can refuse a change | `Controllable` with the `Bound` from the store's deps                  | `primitives-core/src/components/switch/switch-store.svelte.ts` | Review only                                               |
+| Disabled and interactive | Know whether a control takes user input                                 | Its store's `disabled` and `interactive` deriveds; intents refuse      | `primitives-core/src/components/switch/switch-store.svelte.ts` | `scripts/primitives-concepts.ts`: combines, `interactive` |
+| User changes             | Announce a control's accepted user changes on its native inputs         | A `UserChanges` the store owns; the web's native-input mirror reads it | `primitives-core/src/components/slider/slider-store.svelte.ts` | Review only                                               |
 
-- A value that follows the inputs is a `$derived`; a value that never changes is a plain field or a
-  constant. The check fails on a `$derived` of a literal, in any form (`$derived<T>(…)`,
-  `$derived.by(() => …)` with a typed arrow, parentheses or a block that returns it).
+### F3 effect: core asks the platform to act
 
-## Controlled values
+| Rule  | Job                                                                                                | The one way                                                                                                                                             | Twin                                                         | Check                                              |
+| ----- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------- |
+| Focus | Decide where focus goes when a popup opens, where it returns when it closes, and when it stays put | The rules in `focus-return-rules.ts` over what the platform measures; the platform keeps the listeners, the timing, the guards, the trap and `.focus()` | `primitives-core/src/foundation/focus/focus-return-rules.ts` | `scripts/primitives-concepts.ts`: reason decisions |
+
+### F4 membership: a child joins its parent
+
+| Rule                       | Job                                           | The one way                                                                                                                      | Twin                                                                 | Check                                                                                  |
+| -------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| A child joining its parent | Let a parent read the children rendered in it | From the child's `connect()`: an id through a `ClaimSlot`, an ordered member through `CollectionItem`, the rest `register(view)` | `primitives-core/src/components/drawer/drawer-stack-store.svelte.ts` | `scripts/primitives-concepts.ts`: pushes undone, handler names, id slots, blocks built |
+
+### F5 reaction: a store follows a changing input
+
+| Rule                 | Job                                                                 | The one way                                                                                     | Twin                                                                 | Check                                                             |
+| -------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Store lifetime       | Start a store's effects once its part initialises                   | One `connect()` without arguments; late inputs are deps, the order observer is the `Platform`'s | `primitives-core/src/components/drawer/drawer-stack-store.svelte.ts` | `scripts/primitives-concepts.ts`: lifetime entry points           |
+| Reactivity: tracking | Keep a reaction from depending on what it only reads once or writes | The reaction wraps the call it makes in `untrack`; intents stay plain                           | `primitives-core/src/components/tabs/tabs-panel-store.svelte.ts`     | `scripts/primitives-tracking.ts`: constructors, `watch` callbacks |
+
+### F6 notification: one tells many
+
+| Rule                          | Job                                                                     | The one way                                            | Twin                                                      | Check                                           |
+| ----------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- | ----------------------------------------------- |
+| Notifications between objects | Tell other objects of an event: an open change, a close, a manager call | An `Emitter` the sender owns; `on` returns the removal | `primitives-core/src/foundation/kernel/kernel-emitter.ts` | `scripts/primitives-concepts.ts`: listener sets |
+
+### F7 transition: mounting and exiting
+
+| Rule     | Job                                                        | The one way                                  | Twin                                                                 | Check                                       |
+| -------- | ---------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------- |
+| Presence | Know whether a part is mounted and where its transition is | A `Presence` the store owns, over its `open` | `primitives-core/src/foundation/indicator/indicator-store.svelte.ts` | `scripts/primitives-concepts.ts`: exit wait |
+
+## By unit
+
+### Parts: what every part and store does
+
+| Rule           | Job                                           | The one way                                                                  | Twin                                                                              | Check                                                           |
+| -------------- | --------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Parts          | Render one public piece of a component        | One `.svelte` file that renders one `Part`                                   | `primitives-web/src/components/switch/switch-thumb.svelte`                        | `scripts/primitives-layout.ts` and others                       |
+| Store state    | Hold what a store's parts read                | `$derived` over the inputs; a fixed value is a plain one                     | `primitives-core/src/components/switch/switch-store.svelte.ts`                    | `scripts/primitives-concepts.ts`: literals                      |
+| A part's state | What a part's styling hooks and children read | its store's `state`, `<part>State`, `<part>State(other)` or a core rule      | `primitives-core/src/components/select/select-store.svelte.ts`                    | `scripts/primitives-concepts.ts`: part state                    |
+| Contexts       | Hand a part what it sits in                   | `defineContext` on the platform, holding a port; a fallback where it has one | `primitives-web/src/foundation/form/form-context.ts`                              | `scripts/primitives-concepts.ts`: context defaults, casts       |
+| Listeners      | Hear an event outside the part's element      | `on` from `svelte/events`; native only with a comment saying why             | `primitives-web/src/components/navigation-menu/navigation-menu-positioner.svelte` | `scripts/primitives-concepts.ts`: native listeners, `flushSync` |
+
+### `popup`, `dismiss` and `hover`
+
+| Rule            | Job                                                         | The one way                                               | Twin                                                               | Check                                            |
+| --------------- | ----------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------ |
+| Popup kinds     | Open and close a popup with the interactions its kind has   | The kind's store owns a `PopupStore` built from its row   | `primitives-core/src/components/popover/popover-store.svelte.ts`   | `scripts/primitives-concepts.ts`: extends, casts |
+| The open record | Know what a popup knows about its current or last opening   | The `PopupOpenRecord` its `PopupStore` owns, kept private | `primitives-core/src/foundation/popup/popup-open-record.svelte.ts` | Review only                                      |
+| Dismissal       | Close a popup on Escape, a trigger press or a press outside | The `DismissInteraction` its `PopupStore` owns            | `primitives-core/src/components/dialog/dialog-store.svelte.ts`     | `scripts/primitives-concepts.ts`: bubbles        |
+| Hover           | Open and close a popup by hovering                          | The `HoverInteraction` its `PopupStore` owns              | `primitives-web/src/foundation/hover/hover-trigger.svelte.ts`      | Review only                                      |
+
+### `position`
+
+| Rule        | Job                                                            | The one way                                                                                                                                  | Twin                                                              | Check                                              |
+| ----------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------- |
+| Positioning | Place a popup against its anchor with the defaults of its kind | The web's `AnchoredPositioner`; a kind's defaults come from its row (`side`, `placement`); its public props extend `AnchoredPositionerProps` | `primitives-web/src/components/popover/popover-positioner.svelte` | `scripts/primitives-concepts.ts`: positioner props |
+
+### `composite` and `list`
+
+| Rule                | Job                                                            | The one way                                                                                                                                                         | Twin                                                            | Check                                                 |
+| ------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- |
+| Keyboard navigation | Move a highlight through a list of items                       | `RovingFocus` for a composite's tab stop, `ListNavigation` for a list in a popup; both own or read a `CollectionStore`                                              | `primitives-core/src/foundation/list/list-navigation.svelte.ts` | Review only                                           |
+| List popups         | Open a list in a popup from its trigger and render its listbox | The list job: `listPressOpen` in core; `useListTriggerPress`, `listboxProps` and `useListHiddenInput` on the web; the position job's `DROPDOWN_COLLISION_AVOIDANCE` | `primitives-web/src/components/select/select-trigger.svelte`    | `scripts/primitives-concepts.ts`: listbox, list press |
+
+### `form`
+
+| Rule           | Job                                                                                                                                     | The one way                                                                                                                                                              | Twin                                                                  | Check                                                        |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Value controls | Join a control that holds a value to its field: the element a form focuses, and the native input that holds validity and the form reset | Two halves: `attachFocusTarget(link, holder)` and `useFieldNativeInput(view, mirror)`; a part sharing the field's focused state holds it with its own store as the token | `primitives-web/src/components/number-field/number-field-root.svelte` | `scripts/primitives-concepts.ts`: native input, focus holder |
+
+## The rules
+
+### Controlled values
 
 - An intent writes the value with its change details; the change callback runs first and can cancel.
   Nobody hand-writes `value`, `defaultValue` and `onValueChange` handling.
 
-## Presence
-
-- On the web, `attachPresenceExit`
-  (`primitives-web/src/foundation/presence/presence-exit.svelte.ts`) or `usePopupUnmount` waits for
-  the exit animations. A popup whose animations run on another element than its popup gives
-  `usePopupUnmount` that `element` (NavigationMenu's Viewport). Toast waits on its own: its trigger
-  is list data, not a `Presence`.
-- A part that animates in when open on the first render passes `animateInitialOpen` in the
-  presence's deps (`PopupStoreDeps.animateInitialOpen` for a popup).
-- The check fails on a `waitForAnimations` that unmounts or completes outside those two.
-
-## Parts
-
-- The script keeps its numbered sections, the state comes from core, and each handler calls one
-  intent. `switch-root.svelte` is the twin for a part with wiring.
-- Checks: `scripts/primitives-layout.ts` (sections, names), `scripts/styling-hooks.ts`,
-  `scripts/primitives-tests.ts`.
-
-## Dismissal
-
-- A kind gives `dismissProps` in its `answers`; open popups stack in
-  `primitives-core/src/foundation/dismiss/dismiss-layers.ts`.
-- On the web, `usePopupRoot` and `usePopupElement` hand it what happened.
-- Whether Escape and outside presses inside the popup also reach its ancestors is the kind's
-  `dismissBubbles` answer; `PopupStore` derives it (`normalizeBubbles`), and the tree and the
-  dismissal read it. The check fails on `dismissBubbles` written as a fixed object.
-
-## Hover
-
-- `PopupStore` owns a `HoverInteraction` when the kind's row has `hover`.
-- The trigger's and the popup's sides are `HoverTriggerInteraction` and `HoverPopupInteraction`,
-  which `useHoverTrigger` and `useHoverPopup` build. The Tooltip
-  (`primitives-web/src/components/tooltip/`) is the twin for a whole hover popup.
-
-## The open record
-
-- It holds the reason of the last change, the open method, the open event and its type, the stored
-  instant type, whether a close waits for `unmount()`, and the open value the store has heard of.
-- The pipeline tells it each step: `accept`, `hear`, `announce`, `opened`, `closed`, `unmounted`,
-  and the steps of a move to another trigger (`triggerChanged`, reported by `ActiveTriggerStore`).
-  The record decides what each step keeps and what it clears.
-- Parts and wiring write through `PopupStore`'s intents (`setOpenMethod`, `setInstantType`,
-  `forgetOpenEvent`) and read its getters (`openChangeReason`, `openMethod`, `openEvent`,
-  `openEventType`, `storedInstantType`, `preventUnmountingOnClose`, `heardOpen`), and the
-  `instantType` and `awaitingUnmount` it derives from the record.
-- A new fact about an opening goes in the record. Nothing else holds a `Bound` into it.
-
-## Notifications between objects
-
-- The sender owns an `Emitter` typed by its events and emits each one. A listener keeps what `on`
-  returns and calls it to stop: an effect returns it, a teardown calls it. There is no `off`.
-- `FrameChannel` (`primitives-core/src/foundation/gesture/gesture-frame-channel.ts`) is not a
-  notification: it carries one value per frame to whoever reads it.
-- The check fails on a set of functions outside those two files: an inline function type (`Set<(`)
-  or one whose name ends in `Listener`, `Callback` or `Handler`. A store never listens to its own
-  emitter: it calls the step itself, as `PopupStore.announce` tells its dismissal of a close.
-
-## Reactivity: tracking
-
-- A read is a dependency only while a reaction runs: a `$derived`, an `$effect`, a template
-  expression, an attachment, and what they call synchronously. The reaction that calls an intent
-  wraps the call, reading first what should re-run it (Tabs.Panel's registration).
-- A `watch` callback already runs untracked; so do component setup, teardowns, the handlers Svelte
-  attaches, and promise, timer and frame callbacks. None of them needs `untrack`.
-- Building blocks called from anywhere (`Controllable`, `Presence`, collections, `attachRef`), our
-  own listeners for events a reaction fires synchronously, and a public call a user's effect may
-  make (a Root's `close()`, the toast manager) keep their own `untrack`, each saying why.
-- The check fails on an `untrack(` directly in a constructor body unless a comment above it starts
-  with "Untracked:" (a store built inside a `$derived`), and on an `untrack(` or a
-  `getAbortSignal()` in a `watch` callback. An intent's `untrack` is for review: it names its
-  caller.
-
-## Disabled and interactive
+### Disabled and interactive
 
 - A control's store derives `disabled`: its own prop `||` the `disabled` of each part it sits in
   (its group, item, toolbar, Field). A part that adds its own `disabled` to its parent's has a store
@@ -147,44 +120,32 @@ checks them. The details of each row follow the table.
 - The check fails on two `disabled` or `readOnly` values combined with `||` or `??` outside core,
   and on a `get interactive()` or a `disabled || readOnly` anywhere.
 
-## Contexts
+### User changes
 
-- A context the platform defines with `defineContext` holds a store, a null store, a building block,
-  a `…View` or a plain id; core never reads one.
-- A context that has a value outside any provider is defined with it:
-  `defineContext(provider, { fallback })` (a null field, the `ltr` direction, the default delay
-  group), and a part that may sit outside reads `current()`. `getOr(null)` stays for an optional
-  parent; no part writes a default where it reads.
-- A store with a value generic publishes a `…View` that it implements, typed without the value
-  (`AccordionRootView`, `RadioGroupView`, `ToggleGroupView`), and its context holds that view. Core
-  deps that come from a context are required: the part passes the context's fallback.
-- The check fails on `getOr(` with anything but `null`, and on a `…Context.set(` whose argument is
-  cast with `as unknown as`.
+- A value control's store owns a `UserChanges` and records each accepted user change (with the
+  inputs it moved, where it has several); a control whose changes commit (Slider) also commits.
+- On the web, the native-input half's mirror (`useFieldNativeInput`) fires `input` and `change` on
+  the native input; nothing else counts user changes.
 
-## A part's state
+### Focus
 
-- Core computes every part's state; a part reads one value and builds nothing. In order of
-  preference: the part's own store's `state` (`thumb.state`), its parent store's `<part>State`
-  derived (`root.linkState`), a store method taking the other store when the part reads two
-  (`select.popupState(positioner)`), or a core rule over store states
-  (`radioIndicatorState(radio.state, indicator.transitionStatus)`).
-- A part whose state is only its own props (`{ orientation }`, `{ disabled }`) writes that literal;
-  a part with no state uses a constant.
-- The check fails on a default or a condition inside `state={…}` and on a `…State = $derived({…})`
-  literal in a part that reads a store.
+- The rules in `primitives-core/src/foundation/focus/focus-return-rules.ts` decide, from facts the
+  platform passes: what a focus option chooses (`focusChoice`), the element focused on open
+  (`initialFocusTarget`), the element remembered before it (`focusedBeforeOpen`), the input that
+  closed the popup (`closeInputType`), the open changes that skip the return
+  (`suppressesReturnFocus`), the return target (`returnFocusTarget`), whether focus returns
+  (`returnsFocus`), and the history fallback for a hidden target (`returnsToHistory`).
+- Focus that moved elsewhere after the open stays there: `focusMovedAway` is the one test, for
+  popups and for NavigationMenu's return to its trigger.
+- The web's focus manager (`primitives-web/src/foundation/focus/focus-manager.svelte.ts`) measures
+  (what is tabbable, connected, visible or focused, what kind of event closed the popup), applies
+  the outcome, and keeps the guards and the modal trap. A close that moves focus itself (a guard or
+  a focus-out) records it there; the rule reads it as `suppressed`.
+- A kind's own reasons for no return stay in its rules, such as NavigationMenu's
+  `returnsFocusAfter`.
+- The check fails on a change's `reason` compared in a platform package: pass it to a core rule.
 
-## Listeners
-
-- A wiring listens outside its element with `on` from `svelte/events`, in an effect or an
-  attachment, and returns the removal `on` gives.
-- `addEventListener` stays only where `on` is unsafe or has no part, with a comment within the 12
-  lines above that says why and names it native: pointer, touch and wheel listeners that must be
-  live at once, non-capture listeners on an element a portal renders outside the app root, and
-  targets that are no element (an `AbortSignal`, a `CloseWatcher`).
-- A `flushSync` has a comment within the 3 lines above saying why the update can't wait.
-- The check fails on an `addEventListener` without such a comment and on a bare `flushSync`.
-
-## A child joining its parent
+### A child joining its parent
 
 - A child joins its parent from its own `connect()`, once, and gets a release back. There are three
   ways, by what joins:
@@ -206,7 +167,7 @@ checks them. The details of each row follow the table.
   with a fixed value or `this`, and on an id slot written by hand (`string | null | undefined`
   state); outside core, on a building block built in a part.
 
-## Store lifetime
+### Store lifetime
 
 - A store's constructor is pure; its part calls `connect()` once, which starts its effects and the
   `connect()` of what it owns (a `CollectionStore`, a `ListNavigation`, a `RovingFocus`).
@@ -218,58 +179,138 @@ checks them. The details of each row follow the table.
 - The check fails, in core, on a class member named `connect…` and on a `connect` that takes an
   argument.
 
-## Keyboard navigation
+### Reactivity: tracking
 
-- A composite widget (Toolbar, Tabs.List, ToggleGroup, RadioGroup, NavigationMenu's lists) owns a
-  `RovingFocus`; its items register `CompositeItemMetadata` (or none) through
-  `CompositeRootContext`. Tabs.List sets `InCompositeContext` instead, so buttons inside it know
-  they are composite items.
-- A list in a popup (Select) owns one `ListNavigation`: its intents and its lifetime are one class,
-  given the platform's `ListFocus` in its deps. Its props carry the options a menu needs
-  (orientation, direction, `loop`, a nested list and its parent's orientation, `closeOnTab`,
-  `openOnArrowKeyDown`); the key rules they read are the collection's (`isMainAxisKey`,
-  `stepIndex`).
-- A roving tab stop tells the platform which item to reveal through its `events` emitter.
+- A read is a dependency only while a reaction runs: a `$derived`, an `$effect`, a template
+  expression, an attachment, and what they call synchronously. The reaction that calls an intent
+  wraps the call, reading first what should re-run it (Tabs.Panel's registration).
+- A `watch` callback already runs untracked; so do component setup, teardowns, the handlers Svelte
+  attaches, and promise, timer and frame callbacks. None of them needs `untrack`.
+- Building blocks called from anywhere (`Controllable`, `Presence`, collections, `attachRef`), our
+  own listeners for events a reaction fires synchronously, and a public call a user's effect may
+  make (a Root's `close()`, the toast manager) keep their own `untrack`, each saying why.
+- The check fails on an `untrack(` directly in a constructor body unless a comment above it starts
+  with "Untracked:" (a store built inside a `$derived`), and on an `untrack(` or a
+  `getAbortSignal()` in a `watch` callback. An intent's `untrack` is for review: it names its
+  caller.
 
-## User changes
+### Notifications between objects
 
-- A value control's store owns a `UserChanges` and records each accepted user change (with the
-  inputs it moved, where it has several); a control whose changes commit (Slider) also commits.
-- On the web, the native-input half's mirror (`useFieldNativeInput`) fires `input` and `change` on
-  the native input; nothing else counts user changes.
+- The sender owns an `Emitter` typed by its events and emits each one. A listener keeps what `on`
+  returns and calls it to stop: an effect returns it, a teardown calls it. There is no `off`.
+- `FrameChannel` (`primitives-core/src/foundation/gesture/gesture-frame-channel.ts`) is not a
+  notification: it carries one value per frame to whoever reads it.
+- The check fails on a set of functions outside those two files: an inline function type (`Set<(`)
+  or one whose name ends in `Listener`, `Callback` or `Handler`. A store never listens to its own
+  emitter: it calls the step itself, as `PopupStore.announce` tells its dismissal of a close.
 
-## Value controls
+### Presence
 
-- The focus-target half, `attachFocusTarget(link, holder)`
-  (`primitives-web/src/foundation/form/form-focus-target.ts`), goes on the element a form focuses:
-  the visible input, the trigger, a slider's range input. It holds the field's focused state for
-  `holder` while focused and enabled. `holder` is the control's `FieldControlLink`, or the store of
-  a part that shares it (`SliderThumbStore`, `OTPFieldInputStore`): `link.focus(holder)` and
-  `link.releaseFocus(holder)` are the only way to the field's focused state.
-- The native-input half, `useFieldNativeInput(view, mirror)`
-  (`primitives-web/src/foundation/form/form-native-input.svelte.ts`), goes on the input that holds
-  the field's native validity: it registers it with the field, follows a native form reset and ends
-  the merge chain with the field's ARIA (`after`). A `mirror` input (a hidden input, a thumb's range
-  input) also shows the store's value, announces the user's changes, and passes a value set from
-  outside to the member's `set`, then shows the store's value again.
-- Field.Control's one element is both halves (`useFieldValueControl`). NumberField, OTPField, Slider
-  and the list hidden input put them on two elements.
-- The check fails on `onFormReset`, `attachFieldInput`, `attachUserChanges` or `isUserChangeEvent`
-  called outside the form job, and on a `field.focus(` or `field.blur(` outside `FieldControlLink`.
+- On the web, `attachPresenceExit`
+  (`primitives-web/src/foundation/presence/presence-exit.svelte.ts`) or `usePopupUnmount` waits for
+  the exit animations. A popup whose animations run on another element than its popup gives
+  `usePopupUnmount` that `element` (NavigationMenu's Viewport). Toast waits on its own: its trigger
+  is list data, not a `Presence`.
+- A part that animates in when open on the first render passes `animateInitialOpen` in the
+  presence's deps (`PopupStoreDeps.animateInitialOpen` for a popup).
+- The check fails on a `waitForAnimations` that unmounts or completes outside those two.
 
-## List popups
+### Parts
 
-- A press on the trigger asks core's `listPressOpen` for the open state; on the web,
-  `useListTriggerPress` opens on `mousedown` (on `click` without a pointer) and closes what a press
-  opened on a release outside the trigger and the popup. Its `press` props go in only while the
-  trigger is enabled.
-- The element holding the items takes `listboxProps`: role, ARIA, id, the scrolling style while
-  aligned and the class that hides its native scrollbar, which the kernel's
-  `attachDisableScrollbarStyle` puts in place. The store decides when each element hides it.
-- None of these name Select: Combobox and Menu take them as they move in.
-- The check fails on a `role` of `listbox` or an `isMouseWithinBounds(` in a part.
+- The script keeps its numbered sections, the state comes from core, and each handler calls one
+  intent. `switch-root.svelte` is the twin for a part with wiring.
+- Checks: `scripts/primitives-layout.ts` (sections, names), `scripts/styling-hooks.ts`,
+  `scripts/primitives-tests.ts`.
 
-## Positioning
+### Store state
+
+- A value that follows the inputs is a `$derived`; a value that never changes is a plain field or a
+  constant. The check fails on a `$derived` of a literal, in any form (`$derived<T>(…)`,
+  `$derived.by(() => …)` with a typed arrow, parentheses or a block that returns it).
+
+### A part's state
+
+- Core computes every part's state; a part reads one value and builds nothing. In order of
+  preference: the part's own store's `state` (`thumb.state`), its parent store's `<part>State`
+  derived (`root.linkState`), a store method taking the other store when the part reads two
+  (`select.popupState(positioner)`), or a core rule over store states
+  (`radioIndicatorState(radio.state, indicator.transitionStatus)`).
+- A part whose state is only its own props (`{ orientation }`, `{ disabled }`) writes that literal;
+  a part with no state uses a constant.
+- The check fails on a default or a condition inside `state={…}` and on a `…State = $derived({…})`
+  literal in a part that reads a store.
+
+### Contexts
+
+- A context the platform defines with `defineContext` holds a port, or a plain id (a popup node's);
+  core never reads one. The port is the one its readers declared, and its inert default is the
+  context's fallback where the part may sit outside a provider.
+- A context that has a value outside any provider is defined with it:
+  `defineContext(provider, { fallback })` (a null field, the `ltr` direction, the default delay
+  group), and a part that may sit outside reads `current()`. `getOr(null)` stays for an optional
+  parent; no part writes a default where it reads.
+- A port has no value generic, so a generic store needs no second copy of its type for a context.
+  Until its unit converts, a store with a value generic publishes a `…View` it implements, typed
+  without the value (`AccordionRootView`, `RadioGroupView`, `ToggleGroupView`), and its context
+  holds that. Core deps that come from a context are required: the part passes the context's
+  fallback.
+- The check fails on `getOr(` with anything but `null`, and on a `…Context.set(` whose argument is
+  cast with `as unknown as`.
+
+### Listeners
+
+- A wiring listens outside its element with `on` from `svelte/events`, in an effect or an
+  attachment, and returns the removal `on` gives.
+- `addEventListener` stays only where `on` is unsafe or has no part, with a comment within the 12
+  lines above that says why and names it native: pointer, touch and wheel listeners that must be
+  live at once, non-capture listeners on an element a portal renders outside the app root, and
+  targets that are no element (an `AbortSignal`, a `CloseWatcher`).
+- A `flushSync` has a comment within the 3 lines above saying why the update can't wait.
+- The check fails on an `addEventListener` without such a comment and on a bare `flushSync`.
+
+### Popup kinds
+
+- The kind's store builds its `PopupStore` in its constructor with the kind's row of the behavior
+  table (`POPUP_BEHAVIOR` in `primitives-core/src/foundation/popup/popup-behavior.ts`), `hooks` for
+  its steps of the pipeline and `answers`, plain functions for what follows its live state.
+- A fixed answer is a row field, never a constant or a check of the kind's name.
+- No store extends `PopupStore`. The check fails on a class in core that extends another, except a
+  `…Handle` class in its handle file.
+- No `as unknown as` in popup code: the check covers the popup kinds' folders (one per row, and the
+  folders built on one, such as AlertDialog) and the jobs a popup owns (`popup`, `dismiss`, `hover`,
+  `focus`, `position`, `portal`). Give the value a type that fits, such as the pipeline's own
+  details type.
+
+### The open record
+
+- It holds the reason of the last change, the open method, the open event and its type, the stored
+  instant type, whether a close waits for `unmount()`, and the open value the store has heard of.
+- The pipeline tells it each step: `accept`, `hear`, `announce`, `opened`, `closed`, `unmounted`,
+  and the steps of a move to another trigger (`triggerChanged`, reported by `ActiveTriggerStore`).
+  The record decides what each step keeps and what it clears.
+- Parts and wiring write through `PopupStore`'s intents (`setOpenMethod`, `setInstantType`,
+  `forgetOpenEvent`) and read its getters (`openChangeReason`, `openMethod`, `openEvent`,
+  `openEventType`, `storedInstantType`, `preventUnmountingOnClose`, `heardOpen`), and the
+  `instantType` and `awaitingUnmount` it derives from the record.
+- A new fact about an opening goes in the record. Nothing else holds a `Bound` into it.
+
+### Dismissal
+
+- A kind gives `dismissProps` in its `answers`; open popups stack in
+  `primitives-core/src/foundation/dismiss/dismiss-layers.ts`.
+- On the web, `usePopupRoot` and `usePopupElement` hand it what happened.
+- Whether Escape and outside presses inside the popup also reach its ancestors is the kind's
+  `dismissBubbles` answer; `PopupStore` derives it (`normalizeBubbles`), and the tree and the
+  dismissal read it. The check fails on `dismissBubbles` written as a fixed object.
+
+### Hover
+
+- `PopupStore` owns a `HoverInteraction` when the kind's row has `hover`.
+- The trigger's and the popup's sides are `HoverTriggerInteraction` and `HoverPopupInteraction`,
+  which `useHoverTrigger` and `useHoverPopup` build. The Tooltip
+  (`primitives-web/src/components/tooltip/`) is the twin for a whole hover popup.
+
+### Positioning
 
 - An anchored popup's Positioner part renders `AnchoredPositioner`
   (`primitives-web/src/foundation/position/position-anchored-positioner.svelte`). It reads the
@@ -287,20 +328,46 @@ checks them. The details of each row follow the table.
 - The check fails on a placement prop such as `sideOffset` declared in a component's props whose
   interface doesn't extend a Positioner's props.
 
-## Focus
+### Keyboard navigation
 
-- The rules in `primitives-core/src/foundation/focus/focus-return-rules.ts` decide, from facts the
-  platform passes: what a focus option chooses (`focusChoice`), the element focused on open
-  (`initialFocusTarget`), the element remembered before it (`focusedBeforeOpen`), the input that
-  closed the popup (`closeInputType`), the open changes that skip the return
-  (`suppressesReturnFocus`), the return target (`returnFocusTarget`), whether focus returns
-  (`returnsFocus`), and the history fallback for a hidden target (`returnsToHistory`).
-- Focus that moved elsewhere after the open stays there: `focusMovedAway` is the one test, for
-  popups and for NavigationMenu's return to its trigger.
-- The web's focus manager (`primitives-web/src/foundation/focus/focus-manager.svelte.ts`) measures
-  (what is tabbable, connected, visible or focused, what kind of event closed the popup), applies
-  the outcome, and keeps the guards and the modal trap. A close that moves focus itself (a guard or
-  a focus-out) records it there; the rule reads it as `suppressed`.
-- A kind's own reasons for no return stay in its rules, such as NavigationMenu's
-  `returnsFocusAfter`.
-- The check fails on a change's `reason` compared in a platform package: pass it to a core rule.
+- A composite widget (Toolbar, Tabs.List, ToggleGroup, RadioGroup, NavigationMenu's lists) owns a
+  `RovingFocus`; its items register `CompositeItemMetadata` (or none) through
+  `CompositeRootContext`. Tabs.List sets `InCompositeContext` instead, so buttons inside it know
+  they are composite items.
+- A list in a popup (Select) owns one `ListNavigation`: its intents and its lifetime are one class,
+  given the platform's `ListFocus` in its deps. Its props carry the options a menu needs
+  (orientation, direction, `loop`, a nested list and its parent's orientation, `closeOnTab`,
+  `openOnArrowKeyDown`); the key rules they read are the collection's (`isMainAxisKey`,
+  `stepIndex`).
+- A roving tab stop tells the platform which item to reveal through its `events` emitter.
+
+### List popups
+
+- A press on the trigger asks core's `listPressOpen` for the open state; on the web,
+  `useListTriggerPress` opens on `mousedown` (on `click` without a pointer) and closes what a press
+  opened on a release outside the trigger and the popup. Its `press` props go in only while the
+  trigger is enabled.
+- The element holding the items takes `listboxProps`: role, ARIA, id, the scrolling style while
+  aligned and the class that hides its native scrollbar, which the kernel's
+  `attachDisableScrollbarStyle` puts in place. The store decides when each element hides it.
+- None of these name Select: Combobox and Menu take them as they move in.
+- The check fails on a `role` of `listbox` or an `isMouseWithinBounds(` in a part.
+
+### Value controls
+
+- The focus-target half, `attachFocusTarget(link, holder)`
+  (`primitives-web/src/foundation/form/form-focus-target.ts`), goes on the element a form focuses:
+  the visible input, the trigger, a slider's range input. It holds the field's focused state for
+  `holder` while focused and enabled. `holder` is the control's `FieldControlLink`, or the store of
+  a part that shares it (`SliderThumbStore`, `OTPFieldInputStore`): `link.focus(holder)` and
+  `link.releaseFocus(holder)` are the only way to the field's focused state.
+- The native-input half, `useFieldNativeInput(view, mirror)`
+  (`primitives-web/src/foundation/form/form-native-input.svelte.ts`), goes on the input that holds
+  the field's native validity: it registers it with the field, follows a native form reset and ends
+  the merge chain with the field's ARIA (`after`). A `mirror` input (a hidden input, a thumb's range
+  input) also shows the store's value, announces the user's changes, and passes a value set from
+  outside to the member's `set`, then shows the store's value again.
+- Field.Control's one element is both halves (`useFieldValueControl`). NumberField, OTPField, Slider
+  and the list hidden input put them on two elements.
+- The check fails on `onFormReset`, `attachFieldInput`, `attachUserChanges` or `isUserChangeEvent`
+  called outside the form job, and on a `field.focus(` or `field.blur(` outside `FieldControlLink`.

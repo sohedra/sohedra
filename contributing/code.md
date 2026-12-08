@@ -70,39 +70,11 @@ clever for its own sake. The rules hold in every package; the primitives add the
 
 ## Names (primitives)
 
-A name's first or last word says what it is. The list is closed. A class is named for what it holds
-(`Presence`, `ClaimedValue`, `PopupOpenRecord`). Only a part's own store ends in `Store`: the class
-a part builds and renders its state from (`SwitchStore`, `PopupTriggerStore`). Older classes such as
-`PopupStore`, `ActiveTriggerStore` and `CollectionStore` end in `Store` without being one; each
-takes a name for what it holds when a change reworks its file.
-
-| Word                             | Is                                                                                       |
-| -------------------------------- | ---------------------------------------------------------------------------------------- |
-| `…Store`                         | A part's own store: the core class with its state and decisions, built by it or a handle |
-| `…StoreProps`, `…StoreDeps`      | The two constructor arguments of a store; a building block's are `…Props` and `…Deps`    |
-| `<x>-rules.ts`                   | Pure decisions                                                                           |
-| `use…`                           | Called once while a part initialises; may read contexts and start effects; returns props |
-| `attach…`                        | Returns an attachment                                                                    |
-| `define…`                        | Makes a definition at module scope, with no effect (`defineContext`)                     |
-| `create…`                        | Returns a new object and starts nothing (`createChangeEventDetails`)                     |
-| `is…`, `has…`, `can…`            | Answers yes or no, with no effect                                                        |
-| `…Context`, `…View`              | A defined context; an interface of what a wiring or an owned object reads of a store     |
-| `…Options`                       | A call's options: what a `use…` function's options function returns, or an argument      |
-| `…State`, `…Props`               | A part's public state, and nothing else; a part's public props                           |
-| `…Details`, `…Reason`, `…Source` | A change's details, its reason, the facts the platform saw                               |
-| `…Handle`                        | The object a user creates to drive a component from outside                              |
-| `connect()`                      | A store's lifetime method. Never a free function                                         |
-
-Not used: `…Intent` (a class is named for what it holds; an intent is a change it proposes),
-`…ContextValue` (a context holds a store or a `…View`), `…Config`, `…Manager`, `…Facts`, `…Host`,
-`…Scope`, `…Helper`, `…Util`. `pnpm lint` checks the endings and `…State`
-(`scripts/primitives-names.ts`). One name per idea: `anchorElement`, `popup` (not floating),
-`claim`, change details `{ event, trigger }`, "trigger change". One meaning per word: a _part_ is
-one public piece (not a slot), a _store_ is a part's own state and decisions (not a model or
-machine), an _intent_ proposes a change (not an action or setter), a _rule_ decides (not a helper or
-policy), a _fact_ is a plain value a platform passes (not a payload), a _handle_ drives a component
-from outside (not a controller), the _platform_ is what core gets from where it runs (not a host or
-adapter). Names are full words; booleans read as questions (`isOpen`).
+Names follow [glossary.md](glossary.md): a name's first or last word says what it is, from a closed
+list. A class's last word is its kind (`…Store`, `…Behavior`, `…Session`, or a plain noun for what
+it holds), and a port is named `<Needer><Provider>Port`. `pnpm lint` checks the endings and `…State`
+(`scripts/primitives-names.ts`). Older classes keep a retired name (`PopupStore`,
+`DismissInteraction`, a `…View`) until their unit converts.
 
 ## Classes (primitives)
 
@@ -112,8 +84,8 @@ adapter). Names are full words; booleans read as questions (`isOpen`).
   change is an intent, never a public setter: it carries details and can be refused.
 - A public field that only re-reads another reactive field is a getter, not a `$derived`; a
   `$derived` that picks one field of an object-valued derived stays.
-- An intent is an arrow-function field, so a part can hand it over; a method only when a handle
-  subclass overrides it. Queries and `connect()` are methods.
+- An intent or a command is an arrow-function field, so it can be handed over; a method only when a
+  handle subclass overrides it. Queries and `connect()` are methods.
 - `$state` only for what something reactive reads; a field nothing renders from is a plain field.
   `$state.raw` for an element, a foreign object, and data that is replaced and never mutated.
 - A constant that depends on nothing in the instance is made once: in `<script module>` when one

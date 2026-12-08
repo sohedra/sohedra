@@ -42,7 +42,7 @@ const EXEMPTIONS: Record<string, string> = {
 /** What breaks the layout in the primitives packages of `root`. */
 export function checkPrimitivesLayout(root: string): string[] {
 	const findings: Finding[] = [];
-	const mapped = jobsInFolderMap(root);
+	const mapped = unitsInUnitMap(root);
 	for (const name of PRIMITIVES) {
 		const src = join(root, "packages", name, "src");
 		if (!existsSync(src)) continue;
@@ -73,7 +73,7 @@ export function checkPrimitivesLayout(root: string): string[] {
 				if (bucket === "foundation" && mapped !== undefined && !mapped.has(folder.name)) {
 					findings.push({
 						key: where,
-						message: `${where}: add the job's row to the folder map in ${MAP_FILE} in the same change.`,
+						message: `${where}: add the unit's row to the unit map in ${MAP_FILE} in the same change.`,
 					});
 				}
 				findings.push(...checkFolder(join(dir, folder.name), where, folder.name, bucket, name));
@@ -236,12 +236,12 @@ function sectionsOf(
 	});
 }
 
-/** The jobs in the first column of the folder map, or undefined when the file isn't there. */
-function jobsInFolderMap(root: string): Set<string> | undefined {
+/** The units in the first column of the unit map, or undefined when the file isn't there. */
+function unitsInUnitMap(root: string): Set<string> | undefined {
 	const path = join(root, MAP_FILE);
 	if (!existsSync(path)) return undefined;
 	const section =
-		/^### Folder map$([\s\S]*?)(?=^#{1,3} )/m.exec(readFileSync(path, "utf8"))?.[1] ?? "";
+		/^### Unit map$([\s\S]*?)(?=^#{1,3} )/m.exec(readFileSync(path, "utf8"))?.[1] ?? "";
 	return new Set([...section.matchAll(/^\| `([a-z0-9-]+)`\s+\|/gm)].map((match) => match[1]!));
 }
 

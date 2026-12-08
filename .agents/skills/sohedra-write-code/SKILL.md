@@ -56,8 +56,8 @@ copy its shape, names, sections and order. Paths are under `packages/`.
 | Binding code                                        | The nearest file in the same program folder of `lynx/src/`, after `lynx/AGENTS.md`                               |
 | A repository check                                  | `scripts/styling-hooks.ts`: returns problems, with its reasoned exemptions; called from `scripts/check-repo.ts`  |
 
-- Read `contributing/concepts.md` first: code that does a job listed there does it the concept's one
-  way, from the concept's twin.
+- Read `contributing/concepts.md` first: code that does a job listed there does it the rule's one
+  way, from the rule's twin.
 - The family recipes in `contributing/primitives-recipes.md` say which shared wiring or part a new
   component's family uses. A recipe that exists is called, never copied.
 - If two twins disagree, the shape is wrong in one of them. Say so instead of picking one.
