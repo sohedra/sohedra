@@ -23,6 +23,7 @@ import { eventSpellings } from "./event-spellings.ts";
 import { firstFrameEvents } from "./first-frame-events.ts";
 import { listItemKeys } from "./list-item-keys.ts";
 import type { Pass, PassContext } from "./pass.ts";
+import { privateBrandChecks } from "./private-brand-checks.ts";
 import { copiedTypeScript, nodeTypeStripper, stripMainThreadTypes } from "./strip-types.ts";
 import { svelteOptions } from "./svelte-options.ts";
 import { threadBranchHandlers } from "./thread-branch-handlers.ts";
@@ -77,6 +78,7 @@ const PASSES: readonly Pass[] = [
 	effectImports,
 	listItemKeys,
 	appChecks,
+	privateBrandChecks,
 	threadBranchHandlers,
 	threadFlagReads,
 	threadBranches,

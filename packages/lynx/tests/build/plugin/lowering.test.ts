@@ -5,7 +5,7 @@
 import { beforeAll, describe, expect, it } from "@rstest/core";
 import * as acorn from "acorn";
 
-import { scriptsOf } from "../build-app.ts";
+import { buildApp, cleanBuild, scriptsOf } from "../build-app.ts";
 import type { AppBuild } from "../build-app.ts";
 import { startDevicePage } from "../device-threads.ts";
 import { sharedBuild } from "../shared-build.ts";
@@ -72,7 +72,7 @@ describe("syntax PrimJS refuses or gets wrong", () => {
 	it("keeps its meaning, in the first frame and on the background", async () => {
 		const { page } = startDevicePage(scriptsOf(build));
 		try {
-			const checks = Array.from({ length: 10 }, () => "true").join(" ");
+			const checks = Array.from({ length: 12 }, () => "true").join(" ");
 			expect(page.engine.texts()).toEqual([checks]);
 			await page.settle();
 			expect(page.errors.map(String)).toEqual([]);
@@ -81,4 +81,41 @@ describe("syntax PrimJS refuses or gets wrong", () => {
 			page.dispose();
 		}
 	});
+});
+
+describe("a package's rune class", () => {
+	it("keeps no private field in a WeakMap, in the first frame and on the background", async () => {
+		const own = await buildApp("lowering", { entry: "./package-runes.ts", packages: ["rune-lib"] });
+		const { page } = startDevicePage(scriptsOf(own));
+		try {
+			expect(own.error + own.messages).toBe("");
+			expect(page.engine.texts()).toEqual(["2 true"]);
+			await page.settle();
+			expect(page.errors.map(String)).toEqual([]);
+			expect(page.engine.texts()).toEqual(["2 true"]);
+		} finally {
+			page.dispose();
+			cleanBuild(own);
+		}
+	}, 180_000);
+});
+
+describe("a subclass of Svelte's class", () => {
+	it("keeps its own private fields when the app inlines SWC's helpers", async () => {
+		const own = await buildApp("lowering", {
+			entry: "./subclass-fields.ts",
+			rsbuild: { tools: { swc: { jsc: { externalHelpers: false } } } },
+		});
+		const { page } = startDevicePage(scriptsOf(own));
+		try {
+			expect(own.error + own.messages).toBe("");
+			expect(page.engine.texts()).toEqual(["1 mine"]);
+			await page.settle();
+			expect(page.errors.map(String)).toEqual([]);
+			expect(page.engine.texts()).toEqual(["1 mine"]);
+		} finally {
+			page.dispose();
+			cleanBuild(own);
+		}
+	}, 180_000);
 });

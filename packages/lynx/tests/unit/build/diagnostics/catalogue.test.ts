@@ -46,6 +46,7 @@ const SAMPLES: { [Code in BuildCode]: BuildDetails[Code] } = {
 	shared_import_needed: { written: "report", name: "reportError" },
 	thread_function_unclear: { written: "toBackground", name: "runOnBackground" },
 	script_syntax_error: { reason: "Unexpected token" },
+	private_brand_check: { name: "#brand" },
 	regexp_refused: { regexp: "/(?i:a)b/", syntax: "modifier" },
 	regexp_refused_call: { regexp: 'new RegExp("[\\\\p{L}--[a-z]]", "v")', syntax: "v_flag" },
 	event_attribute_renamed: { attribute: "bindtap", replacement: "ontap", spelling: "bind" },

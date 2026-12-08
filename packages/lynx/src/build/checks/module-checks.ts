@@ -13,7 +13,7 @@ import type { ModuleFills } from "./fills-store.ts";
 import { checkScripts } from "./script-checks.ts";
 
 /** Whether a module is written in TypeScript, by its file name. */
-const isTypeScript = (file: string): boolean => /\.[mc]?tsx?$/.test(file);
+export const isTypeScript = (file: string): boolean => /\.[mc]?tsx?$/.test(file);
 /** Whether a module may hold JSX, by its file name. */
 const isJsx = (file: string): boolean => /\.[jt]sx$/.test(file);
 /** The scripts the checks read. */

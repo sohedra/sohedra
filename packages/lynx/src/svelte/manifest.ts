@@ -165,6 +165,15 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		test: SOURCE,
 	},
 	{
+		id: "no-private-brand-checks",
+		program: "build",
+		file: "src/internal/client/dom/blocks/branches.js",
+		anchor: "export class BranchManager {",
+		reliesOn:
+			"Svelte's source has no `#x in`, which SWC lowers wrong when private fields are properties, as the build makes Svelte's: so that the `this`-capturing arrows in `BranchManager`'s and `Boundary`'s private fields are not WeakMap entries, which PrimJS never frees",
+		test: SOURCE,
+	},
+	{
 		id: "valid-tag-name-regex",
 		program: "build",
 		file: "src/utils.js",

@@ -111,7 +111,7 @@ function useSvelteLoaders(
 				transform: { useDefineForClassFields: true },
 			},
 		});
-	useMainThreadFunctions(runeModule, { thread, hot, checks });
+	useMainThreadFunctions(runeModule, { thread, hot, checks, runeModule: true });
 }
 
 /**

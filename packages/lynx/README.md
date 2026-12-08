@@ -53,6 +53,18 @@ promises, and so does an `import()` of a bundle already loaded (the bundler's ru
 compiled with the page's modules): `await` them, but don't test them with `instanceof Promise`. The
 standard `fetch` of `@sohedra/lynx-polyfill` returns the engine's.
 
+By default the build lowers a private field (`#x`) to an entry of a WeakMap keyed by the instance,
+and PrimJS never frees an entry whose value reaches its key
+([lynx-family/primjs#406](https://github.com/lynx-family/primjs/issues/406)). Svelte's blocks keep
+arrow functions that use `this` in private fields, and so does a rune class whose `$derived` reads
+`this` (Svelte compiles its fields to private ones). So in Svelte's package and every module Svelte
+compiles (components and `.svelte.js` or `.svelte.ts` modules, the app's and its packages'), the
+build makes private fields non-enumerable properties instead, on both threads. SWC lowers `#x in`
+wrong for those, so the build refuses `#x in` there. A class there that freezes or seals its
+instance can't write its private fields afterward: on Lynx the write throws, where the web allows
+it. Classes of plain `.js` and `.ts` modules keep WeakMaps: until PrimJS fixes that issue, one whose
+private field holds something that reaches the instance is never freed.
+
 Everything else of the web and the language comes from
 [`@sohedra/lynx-polyfill`](../../modules/lynx-polyfill), which an app imports in the first line of
 its entry (`import "@sohedra/lynx-polyfill"`) and which replaces the binding's smaller

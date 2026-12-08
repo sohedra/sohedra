@@ -45,14 +45,16 @@ const WINDOW_VALUES = [
 
 const byName = (a: string, b: string): number => a.localeCompare(b);
 
-/** The files of Svelte's source under `folder`, relative to the package, that contain `text`. */
-function filesWith(folder: string, text: string): string[] {
+/** Svelte's source files under `folder`, relative to the package, that contain or match `text`. */
+function filesWith(folder: string, text: string | RegExp): string[] {
 	const found: string[] = [];
+	const has = (source: string): boolean =>
+		typeof text === "string" ? source.includes(text) : text.test(source);
 	const walk = (relative: string): void => {
 		for (const entry of fs.readdirSync(path.join(SVELTE_ROOT, relative), { withFileTypes: true })) {
 			const child = path.posix.join(relative, entry.name);
 			if (entry.isDirectory()) walk(child);
-			else if (entry.name.endsWith(".js") && readSvelte(child).includes(text)) found.push(child);
+			else if (entry.name.endsWith(".js") && has(readSvelte(child))) found.push(child);
 		}
 	};
 	walk(folder);
@@ -99,6 +101,10 @@ export const checks: Checks = {
 		expect(props).toMatch(
 			/set\(target, key, value\) \{\n\t\tlet i = target\.props\.length;\n\t\twhile \(i--\) \{\n\t\t\tlet p = target\.props\[i\];\n\t\t\tif \(is_function\(p\)\) p = p\(\);\n\t\t\tconst desc = get_descriptor\(p, key\);\n\t\t\tif \(desc && desc\.set\) \{/,
 		);
+	},
+
+	"no-private-brand-checks": () => {
+		expect(filesWith("src", /#[\w$]+\s+in\b/)).toEqual([]);
 	},
 
 	"valid-tag-name-regex": () => {
