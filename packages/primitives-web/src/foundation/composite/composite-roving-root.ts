@@ -11,12 +11,14 @@ import {
 	type WebTypes,
 } from "../kernel/index.js";
 import { isNativeInput, readCaret } from "./composite-caret.js";
+import { COMPOSITE_ROOT_ATTRIBUTE } from "./composite-markers.js";
 import { scrollIntoViewIfNeeded } from "./composite-scroll.js";
 
 /**
  * A roving tab stop's root: its arrow keys move the highlight and focus, a text field inside it
  * selects its text on focus, and the items' changes keep the highlight on its element. `props` go
- * on the root element. Call it once while the root initialises: it connects the items.
+ * on the root element, which they mark as a composite root. Call it once while the root initialises:
+ * it connects the items.
  */
 export function useRovingFocusRoot<Metadata>(roving: RovingFocus<WebTypes, Metadata>): {
 	readonly props: Props;
@@ -74,5 +76,12 @@ export function useRovingFocusRoot<Metadata>(roving: RovingFocus<WebTypes, Metad
 
 	roving.connect();
 
-	return { props: { onkeydown, onfocusin, ...attachmentProps(attachRoot) } };
+	return {
+		props: {
+			[COMPOSITE_ROOT_ATTRIBUTE]: "",
+			onkeydown,
+			onfocusin,
+			...attachmentProps(attachRoot),
+		},
+	};
 }

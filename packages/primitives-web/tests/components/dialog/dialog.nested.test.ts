@@ -226,8 +226,8 @@ describe("Dialog.Root", () => {
 		);
 
 		describe("a dialog nested in a popover", () => {
-			async function openBoth(viewport: boolean) {
-				const result = await render(DialogNestedDialogInPopover, { viewport });
+			async function openBoth(viewport: boolean, props: Record<string, unknown> = {}) {
+				const result = await render(DialogNestedDialogInPopover, { viewport, ...props });
 				await userEvent.click(
 					page.getByRole("button", { name: "Open popover", exact: true }).element(),
 				);
@@ -247,6 +247,24 @@ describe("Dialog.Root", () => {
 				await vi.waitFor(() => expect(page.getByTestId("dialog-popup").query()).toBe(null));
 				await nextFrame();
 				expect(page.getByTestId("popover-popup").query()).not.toBe(null);
+			});
+
+			it("keeps the popover open when an Escape on the page closes the dialog after a backdrop press", async () => {
+				const onPopoverOpenChange = vi.fn();
+				await openBoth(false, { disablePointerDismissal: true, onPopoverOpenChange });
+				onPopoverOpenChange.mockClear();
+
+				// The dialog stays open, but the press moves focus to the page.
+				await userEvent.click(page.getByTestId("dialog-backdrop").element());
+				expect(document.activeElement).toBe(document.body);
+				expect(page.getByTestId("dialog-popup").query()).not.toBe(null);
+
+				await userEvent.keyboard("[Escape]");
+
+				await vi.waitFor(() => expect(page.getByTestId("dialog-popup").query()).toBe(null));
+				await nextFrame();
+				expect(page.getByTestId("popover-popup").query()).not.toBe(null);
+				expect(onPopoverOpenChange).not.toHaveBeenCalled();
 			});
 
 			it("closes only the dialog when its Backdrop is pressed", async () => {

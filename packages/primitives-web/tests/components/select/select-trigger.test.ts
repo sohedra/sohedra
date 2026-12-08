@@ -1,8 +1,8 @@
 // Select.Trigger: the error outside a root, focus landing on it while the popup is open, the release
-// of a press that opened the select, the disabled trigger, the placeholder state, the attributes
-// that follow the popup, and aria-required.
+// of a press that opened the select (in a shadow root too), the disabled trigger, the placeholder
+// state, the attributes that follow the popup, and aria-required.
 
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
@@ -113,6 +113,30 @@ describe("Select.Trigger", () => {
 
 			await expect.element(listbox()).toBeVisible();
 			expect(onOpenChange).not.toHaveBeenCalled();
+		});
+
+		it("keeps the popup open when the press is released inside a popup in a shadow root", async () => {
+			const host = document.createElement("div");
+			document.body.append(host);
+			onTestFinished(() => host.remove());
+			const shadowRoot = host.attachShadow({ mode: "open" });
+			await render(SelectDemo, {
+				portalProps: { container: shadowRoot },
+				positionerProps: { alignItemWithTrigger: false },
+				items: [{ value: "a", label: "a" }],
+			});
+			// A held press: its release is sent where the case needs it, which a real pointer can't
+			// aim inside a shadow root.
+			dispatch(trigger(), "pointerdown", { pointerType: "mouse", button: 0 });
+			dispatch(trigger(), "mousedown", { button: 0 });
+			await expect.element(trigger()).toHaveAttribute("aria-expanded", "true");
+			const popup = shadowRoot.querySelector('[role="listbox"]');
+			expect(popup).not.toBe(null);
+
+			dispatch(popup!, "mouseup", { button: 0, clientX: 500, clientY: 500 });
+			await nextTask();
+
+			await expect.element(trigger()).toHaveAttribute("aria-expanded", "true");
 		});
 
 		describe("when released off the trigger", () => {

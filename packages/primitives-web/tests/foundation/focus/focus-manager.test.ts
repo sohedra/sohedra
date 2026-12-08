@@ -6,7 +6,7 @@ import type { PopoverStore } from "@sohedra/primitives-core/popover";
 import testingUserEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import type { PopoverRootChangeEventDetails } from "#lib/components/popover/popover-types.js";
 import type { WebTypes } from "#lib/foundation/kernel/index.js";
@@ -124,6 +124,24 @@ describe("FocusManager", () => {
 			await simulatedUser.click(close.element());
 			await nextFrame();
 			await expect.element(close).toHaveFocus();
+		});
+
+		// The popup's elements still exist when it asks: one in it can name where focus goes.
+		it("asks a `finalFocus` function while the popup's elements are still in it", async () => {
+			const { screen } = await openWithClick({
+				last: true,
+				popupProps: {
+					finalFocus: () =>
+						page.getByTestId("child").query()
+							? (page.getByTestId("last").element() as HTMLElement)
+							: true,
+				},
+			});
+			await expect.element(screen.getByTestId("child")).toHaveFocus();
+
+			await userEvent.keyboard("{Escape}");
+
+			await expect.element(screen.getByTestId("last")).toHaveFocus();
 		});
 	});
 

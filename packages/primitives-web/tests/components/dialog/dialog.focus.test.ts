@@ -1,6 +1,6 @@
-// Where focus goes as a dialog closes (back into a dialog when its close confirmation closes,
-// never into a field of an unrelated non-modal popup), and a dialog opened together with an
-// unrelated popover: which one is hidden, which press closes which, and where focus returns.
+// Where focus goes as a dialog closes (into its close confirmation, never an unrelated field,
+// nowhere when its popup unmounts with focus outside), and a dialog opened with an unrelated
+// popover: which one is hidden, which press closes which, and where focus returns.
 
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import testingUserEvent from "@testing-library/user-event";
@@ -14,6 +14,7 @@ import DialogBasic from "./fixtures/dialog-basic.svelte";
 import DialogCloseConfirmation from "./fixtures/dialog-close-confirmation.svelte";
 import DialogNonmodalLeak from "./fixtures/dialog-nonmodal-leak.svelte";
 import DialogScrollAreaTrapFocus from "./fixtures/dialog-scroll-area-trap-focus.svelte";
+import DialogUnmountedWithFocusOutside from "./fixtures/dialog-unmounted-with-focus-outside.svelte";
 import DialogUnrelatedPopups from "./fixtures/dialog-unrelated-popups.svelte";
 
 /** Testing Library's simulated input, for the case a real pointer cannot keep (see the case). */
@@ -81,6 +82,63 @@ describe("Dialog.Root", () => {
 		await settle();
 		expect(field).not.toHaveFocus();
 	});
+});
+
+describe("Dialog.Root whose popup unmounts while focus is outside it", () => {
+	const fields = [
+		{ name: "a field that takes focus", autoFocus: true },
+		{ name: "a field that doesn't take focus", autoFocus: false },
+	];
+
+	/** Opens the dialog, then waits for focus to land in it. */
+	async function openDialog() {
+		await userEvent.click(page.getByRole("button", { name: "Open dialog" }));
+		// The unrelated popover's popup is a dialog too.
+		const dialog = page.getByTestId("dialog");
+		await vi.waitFor(() => expect(dialog.element().contains(document.activeElement)).toBe(true));
+		return dialog;
+	}
+
+	it.each(fields)(
+		"returns no focus when the unmount also replaces a focused element outside with $name",
+		async ({ autoFocus }) => {
+			await render(DialogUnmountedWithFocusOutside, { scenario: "replaced", autoFocus });
+			const dialog = await openDialog();
+			const edit = page.getByRole("button", { name: "Edit" });
+			(edit.element() as HTMLElement).focus();
+			await expect.element(edit).toHaveFocus();
+			await expect.element(dialog).toBeInTheDocument();
+
+			await userEvent.keyboard("{Enter}");
+
+			await expect.poll(() => dialog.query()).toBe(null);
+			await settle();
+			expect(document.activeElement).toBe(
+				autoFocus ? page.getByRole("textbox", { name: "Editor" }).element() : document.body,
+			);
+		},
+	);
+
+	it.each(fields)(
+		"returns no focus when the unmount comes with an unrelated popover's close, mounting $name",
+		async ({ autoFocus }) => {
+			await render(DialogUnmountedWithFocusOutside, { scenario: "popover", autoFocus });
+			const dialog = await openDialog();
+			await userEvent.click(page.getByRole("button", { name: "Actions" }));
+			const edit = page.getByRole("button", { name: "Edit" });
+			(edit.element() as HTMLElement).focus();
+			await expect.element(edit).toHaveFocus();
+			await expect.element(dialog).toBeInTheDocument();
+
+			await userEvent.keyboard("{Enter}");
+
+			const editor = page.getByRole("textbox", { name: "Editor" });
+			await expect.element(editor).toBeInTheDocument();
+			await expect.poll(() => edit.query()).toBe(null);
+			await settle();
+			expect(document.activeElement).toBe(autoFocus ? editor.element() : document.body);
+		},
+	);
 });
 
 describe("Dialog.Root with an unrelated popover", () => {

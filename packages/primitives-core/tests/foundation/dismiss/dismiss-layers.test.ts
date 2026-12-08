@@ -17,6 +17,7 @@ function popup(
 	options: DismissInteractionProps = {},
 	tree: PopupTree | null = null,
 	nodeId = "popup",
+	escapeBubbles = false,
 ) {
 	const view: { open: boolean } & Pick<
 		PopupView<FakeTypes>,
@@ -26,7 +27,7 @@ function popup(
 		tree,
 		nodeId,
 		platform: createFakePlatform(),
-		dismissBubbles: { escapeKey: false, outsidePress: true },
+		dismissBubbles: { escapeKey: escapeBubbles, outsidePress: true },
 	};
 	const reasons: string[] = [];
 	const dismiss = new DismissInteraction<FakeTypes>(() => options, {
@@ -56,7 +57,7 @@ function outside(
 	};
 }
 
-/** Both popups claim `key` the way each platform listener does, before any of them answers. */
+/** Each popup claims `key` the way its platform listener does, before any of them answers. */
 function claimEscape(key: never, ...popups: { dismiss: DismissInteraction<FakeTypes> }[]) {
 	for (const { dismiss } of popups) {
 		dismiss.claimEscape(key);
@@ -118,6 +119,39 @@ describe("DismissInteraction layers", () => {
 			expect(parent.dismiss.pageEscape(key)).toBeNull();
 			expect(child.dismiss.pageEscape(key)).not.toBeNull();
 			expect([parent.reasons, child.reasons]).toEqual([[], ["escape-key"]]);
+		});
+
+		it("closes the popup underneath too when the one above lets Escape bubble", () => {
+			const older = popup();
+			const newer = popup({}, null, "popup", true);
+			older.dismiss.opened();
+			newer.dismiss.opened();
+			const key = event();
+			claimEscape(key, older, newer);
+
+			expect(older.dismiss.pageEscape(key)).not.toBeNull();
+			expect(newer.dismiss.pageEscape(key)).not.toBeNull();
+			expect([older.reasons, newer.reasons]).toEqual([["escape-key"], ["escape-key"]]);
+		});
+
+		it("closes down to the first popup that doesn't let Escape bubble", () => {
+			const bottom = popup();
+			const middle = popup();
+			const top = popup({}, null, "popup", true);
+			bottom.dismiss.opened();
+			middle.dismiss.opened();
+			top.dismiss.opened();
+			const key = event();
+			claimEscape(key, bottom, middle, top);
+
+			expect(bottom.dismiss.pageEscape(key)).toBeNull();
+			expect(middle.dismiss.pageEscape(key)).not.toBeNull();
+			expect(top.dismiss.pageEscape(key)).not.toBeNull();
+			expect([bottom.reasons, middle.reasons, top.reasons]).toEqual([
+				[],
+				["escape-key"],
+				["escape-key"],
+			]);
 		});
 
 		it("doesn't limit an Escape on a popup's own element to the highest layer", () => {

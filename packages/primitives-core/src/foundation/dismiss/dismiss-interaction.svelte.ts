@@ -173,12 +173,18 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	// Escape
 
 	/**
-	 * An Escape is on its way to the page. The popup claims it when it would answer it, so only the
-	 * highest layer that would answers it once it reaches the page.
+	 * An Escape is on its way to the page. The popup claims it when it would answer it and not let it
+	 * bubble, so once it reaches the page the highest such layer answers it, with any layers above
+	 * it that let it bubble.
 	 */
 	claimEscape = (event: PlatformEvent<T, EscapeReason>): void => {
 		const view = this.#view;
-		if (view.open && this.enabled && !this.#childAnswersEscape()) {
+		if (
+			view.open &&
+			this.enabled &&
+			!view.dismissBubbles.escapeKey &&
+			!this.#childAnswersEscape()
+		) {
 			claimLayer(event, this.#layer);
 		}
 	};

@@ -1,5 +1,5 @@
-// Drawer.Popup: its id, its initial focus, the keys it keeps, its snap point offset, the height and
-// state it reports to the drawer it is nested in, and the height a nested drawer holds.
+// Drawer.Popup: its id, its initial focus, the keys it passes on, its snap point offset, the height
+// and state it reports to the drawer it is nested in, and the height a nested drawer holds.
 
 import type { Component } from "svelte";
 import { describe, expect, it, vi, onTestFinished } from "vitest";
@@ -9,6 +9,7 @@ import { page, userEvent } from "vitest/browser";
 import type { DrawerPopupState } from "#lib/components/drawer/drawer-types.js";
 import { Drawer } from "#lib/components/drawer/index.js";
 
+import { describeDialogKeysConformance } from "../../conformance/conformance-dialog-keys.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import type {
 	ConformanceSetup,
@@ -54,6 +55,8 @@ const popupSetup: ConformanceSetup<DrawerPopupState> = {
 };
 
 describeConformance("Drawer.Popup", () => popupSetup);
+
+describeDialogKeysConformance("Drawer", () => ({ parts: Drawer }));
 
 describe("Drawer.Popup", () => {
 	describe("prop: id", () => {
@@ -115,17 +118,6 @@ describe("Drawer.Popup", () => {
 		await userEvent.click(trigger);
 		await vi.waitFor(() => expect(page.getByRole("dialog").element()).toBeVisible());
 		expect(trigger).toHaveFocus();
-	});
-
-	it("stops composite navigation keys from escaping the popup", async () => {
-		const onWrapperKeyDown = vi.fn();
-		await render(DrawerPopupCase, { variant: "keys", onWrapperKeyDown });
-		const field = page.getByRole("textbox", { name: "Field", exact: true }).element();
-		field.focus();
-		dispatch(field, "keydown", { key: "ArrowDown" });
-		expect(onWrapperKeyDown).not.toHaveBeenCalled();
-		dispatch(field, "keydown", { key: "a" });
-		expect(onWrapperKeyDown).toHaveBeenCalled();
 	});
 
 	it("applies a negative snap point offset to upward drawers", async () => {

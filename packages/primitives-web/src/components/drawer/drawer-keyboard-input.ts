@@ -7,6 +7,7 @@ import {
 	closest,
 	getParentNode,
 	isHTMLElement,
+	isInteractiveElement,
 	ownerDocument,
 	ownerWindow,
 } from "../../foundation/kernel/index.js";
@@ -21,9 +22,6 @@ const KEYBOARD_INPUT_TYPES = new Set([
 	"text",
 	"url",
 ]);
-const INTERACTIVE_SELECTOR =
-	'button,a[href],[role="button"],select,[tabindex]:not([tabindex="-1"]),' +
-	"input:not([type='hidden']):not([disabled]),[contenteditable]:not([contenteditable='false']),textarea:not([disabled])";
 
 /** A tap that opens the keyboard: the field to focus, and the element the tap clicks. */
 export interface KeyboardTouchTarget {
@@ -82,10 +80,6 @@ export function resolveKeyboardTouchTarget(target: EventTarget | null): Keyboard
 	return focusTarget ? { focusTarget, clickTarget: target } : null;
 }
 
-function isInteractive(element: Element | null): boolean {
-	return closest(element, INTERACTIVE_SELECTOR) != null;
-}
-
 /**
  * The keyboard target at a tap's lift point, probing a little around it (iOS retargets taps while
  * the page reacts to the keyboard), unless the point is on another interactive element.
@@ -102,7 +96,7 @@ export function resolveKeyboardTouchTargetFromPoint(
 			return { focusTarget, clickTarget: exact };
 		}
 	}
-	if (isInteractive(exact) || closest(exact, "label") != null) {
+	if (isInteractiveElement(exact) || closest(exact, "label") != null) {
 		return KEYBOARD_TAP_BLOCKED;
 	}
 	for (const [dx, dy] of [

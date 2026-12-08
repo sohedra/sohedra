@@ -1,9 +1,14 @@
 // The element an event's target is or sits in, which `contains`, `closest` and `matches` take: an
-// element, a text node's parent, an iframe's element, and nothing for a document or a window; and
-// the document or shadow root a node is in, none while it is detached.
+// element, a text node's parent, an iframe's element, and nothing for a document or a window; the
+// closest match inside a boundary; and the document or shadow root a node is in.
 import { describe, expect, it, onTestFinished } from "vitest";
 
-import { elementOf, getTargetElement, treeRoot } from "#lib/foundation/kernel/index.js";
+import {
+	closestWithin,
+	elementOf,
+	getTargetElement,
+	treeRoot,
+} from "#lib/foundation/kernel/index.js";
 
 function mounted(html: string) {
 	const host = document.createElement("div");
@@ -53,6 +58,30 @@ describe("getTargetElement", () => {
 		document.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
 		expect(seen).toEqual([paragraph, null]);
+	});
+});
+
+describe("closestWithin", () => {
+	it("finds a match inside the boundary, never the boundary itself or an element around it", () => {
+		const host = mounted(
+			'<div id="outer" class="match"><div id="boundary" class="match"><p class="match"><span>Text</span></p><em>Other</em></div></div>',
+		);
+		const boundary = host.querySelector("#boundary")!;
+		const paragraph = host.querySelector("p")!;
+
+		expect(closestWithin(host.querySelector("span"), ".match", boundary)).toBe(paragraph);
+		expect(closestWithin(host.querySelector("em"), ".match", boundary)).toBe(null);
+		expect(closestWithin(boundary, ".match", boundary)).toBe(null);
+		expect(closestWithin(host.querySelector("#outer"), ".match", boundary)).toBe(null);
+	});
+
+	it("finds a match inside the boundary across a shadow root", () => {
+		const boundary = mounted("");
+		const host = boundary.appendChild(document.createElement("div"));
+		host.className = "match";
+		const inner = host.attachShadow({ mode: "open" }).appendChild(document.createElement("span"));
+
+		expect(closestWithin(inner, ".match", boundary)).toBe(host);
 	});
 });
 

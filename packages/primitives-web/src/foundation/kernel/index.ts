@@ -60,6 +60,7 @@ export { attachRef } from "./kernel-ref.js";
 export {
 	activeElement,
 	closest,
+	closestWithin,
 	contains,
 	elementOf,
 	getElementByIdFrom,
@@ -86,6 +87,7 @@ export {
 	getPreviousTabbable,
 	getTabbableNearElement,
 	isElementVisible,
+	isInteractiveElement,
 	isOutsideEvent,
 	isTabbable,
 	isTypeableCombobox,

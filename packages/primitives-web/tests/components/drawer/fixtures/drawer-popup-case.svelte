@@ -1,7 +1,7 @@
 <!--
-  The single-drawer trees: `variant` "no-viewport" (a Popup straight in the
-  Portal), "focus" (a page input and a non-modal drawer with a trigger and an input), "keys" (an
-  open drawer whose Portal, an ancestor of the popup in the DOM, has a keydown handler.
+  The single-drawer trees: `variant` "no-viewport" (a Popup straight in the Portal), "focus" (a
+  page input and a non-modal drawer with a trigger and an input), "empty-render" (a Popup whose
+  `render` snippet renders nothing).
 -->
 <script lang="ts">
 	import type { DrawerPopupProps } from "#lib/components/drawer/drawer-types.js";
@@ -10,11 +10,9 @@
 	let {
 		variant,
 		popupProps = {},
-		onWrapperKeyDown,
 	}: {
-		variant: "no-viewport" | "focus" | "keys" | "empty-render";
+		variant: "no-viewport" | "focus" | "empty-render";
 		popupProps?: Partial<DrawerPopupProps>;
-		onWrapperKeyDown?: (event: KeyboardEvent) => void;
 	} = $props();
 </script>
 
@@ -34,7 +32,7 @@
 			</Drawer.Viewport>
 		</Drawer.Portal>
 	</Drawer.Root>
-{:else if variant === "empty-render"}
+{:else}
 	<Drawer.Root open modal={false}>
 		<Drawer.Portal>
 			<Drawer.Viewport>
@@ -42,14 +40,6 @@
 					{#snippet render()}{/snippet}
 					Drawer
 				</Drawer.Popup>
-			</Drawer.Viewport>
-		</Drawer.Portal>
-	</Drawer.Root>
-{:else}
-	<Drawer.Root open modal={false}>
-		<Drawer.Portal onkeydown={onWrapperKeyDown}>
-			<Drawer.Viewport>
-				<Drawer.Popup><input aria-label="Field" /></Drawer.Popup>
 			</Drawer.Viewport>
 		</Drawer.Portal>
 	</Drawer.Root>

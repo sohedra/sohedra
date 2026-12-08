@@ -4,12 +4,31 @@
 import { ROVING_KEYS } from "@sohedra/primitives-core/foundation/composite";
 import type { KeyboardEventHandler } from "svelte/elements";
 
-import type { Props } from "../kernel/index.js";
+import { closest, type Props } from "../kernel/index.js";
+import { COMPOSITE_ROOT_ATTRIBUTE } from "./composite-markers.js";
 
 /** For a popup element: keeps the composite widget's keys from reaching a widget around it. */
 export function createCompositeKeyStop(): Props {
 	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {
 		if (ROVING_KEYS.indexOf(event.key) !== -1) {
+			event.stopPropagation();
+		}
+	};
+	return { onkeydown };
+}
+
+/**
+ * For a dialog's popup element: keeps the composite widget's keys from a composite root around
+ * the element in the document, and lets them reach the page's listeners everywhere else.
+ */
+export function createEnclosedCompositeKeyStop(): Props {
+	// TODO(refactor): a popup inside a Menu stops the keys too, once Menu exists: a menu handles
+	// keys from the popups it portals.
+	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {
+		if (
+			ROVING_KEYS.indexOf(event.key) !== -1 &&
+			closest(event.currentTarget, `[${COMPOSITE_ROOT_ATTRIBUTE}]`) !== null
+		) {
 			event.stopPropagation();
 		}
 	};

@@ -1,5 +1,5 @@
-// Dialog.Popup: the part contract, its id, keepMounted, the initial and final focus of a modal and a
-// non-modal popup, display: contents ancestors and its style hooks.
+// Dialog.Popup: the part contract, the keys it passes on, its id, keepMounted, the initial and final
+// focus of a modal and a non-modal popup, display: contents ancestors and its style hooks.
 
 import { isInaccessible } from "@testing-library/dom";
 import type { Component } from "svelte";
@@ -11,6 +11,7 @@ import type { DialogPopupState } from "#lib/components/dialog/dialog-types.js";
 import { Dialog } from "#lib/components/dialog/index.js";
 import type { InteractionType } from "#lib/index.js";
 
+import { describeDialogKeysConformance } from "../../conformance/conformance-dialog-keys.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import type {
 	ConformanceSetup,
@@ -66,6 +67,8 @@ const popupSetup: ConformanceSetup<DialogPopupState> = {
 };
 
 describeConformance("Dialog.Popup", () => popupSetup);
+
+describeDialogKeysConformance("Dialog", () => ({ parts: Dialog }));
 
 describe("Dialog.Popup", () => {
 	it("throws a descriptive error when rendered outside <Dialog.Root>", async () => {

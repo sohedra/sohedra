@@ -58,6 +58,34 @@ describe("Dialog", () => {
 				expect.objectContaining({ reason: "outside-press" }),
 			);
 		});
+
+		// Synthetic, as above: the press ends on the document itself.
+		it("ignores only the click of a press that starts inside and ends on the document", async () => {
+			const onOpenChange = vi.fn();
+			await render(DialogDemo, { rootProps: { defaultOpen: true, onOpenChange } });
+			const popup = page.getByTestId("popup");
+			await expect.element(popup).toBeVisible();
+
+			dispatch(popup, "pointerdown", { pointerType: "mouse", button: 0 });
+			dispatch(popup, "mousedown", { button: 0 });
+			dispatch(document, "pointerup", { pointerType: "mouse", button: 0 });
+			dispatch(document, "mouseup", { button: 0 });
+			dispatch(document, "click", { button: 0, detail: 1 });
+			await settle();
+
+			await expect.element(popup).toBeInTheDocument();
+			expect(onOpenChange).not.toHaveBeenCalled();
+
+			dispatch(document, "pointerdown", { pointerType: "mouse", button: 0 });
+			dispatch(document, "mousedown", { button: 0 });
+			dispatch(document, "pointerup", { pointerType: "mouse", button: 0 });
+			dispatch(document, "mouseup", { button: 0 });
+			dispatch(document, "click", { button: 0, detail: 1 });
+
+			await expect.poll(() => popup.query()).toBe(null);
+			expect(onOpenChange).toHaveBeenCalledTimes(1);
+			expect(onOpenChange.mock.lastCall?.[1].reason).toBe(REASONS.outsidePress);
+		});
 	});
 });
 

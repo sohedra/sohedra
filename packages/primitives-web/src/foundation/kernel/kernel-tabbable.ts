@@ -5,7 +5,7 @@ import {
 	isShadowRoot,
 	ownerDocument,
 } from "./kernel-dom.js";
-import { activeElement, contains, elementOf } from "./kernel-shadow-dom.js";
+import { activeElement, closest, closestWithin, contains, elementOf } from "./kernel-shadow-dom.js";
 
 export type FocusableElement = HTMLElement | SVGElement;
 
@@ -16,6 +16,18 @@ const CANDIDATE_SELECTOR =
 export const TYPEABLE_SELECTOR =
 	"input:not([type='hidden']):not([disabled])," +
 	"[contenteditable]:not([contenteditable='false']),textarea:not([disabled])";
+
+const INTERACTIVE_SELECTOR = `button,a[href],[role="button"],select,[tabindex]:not([tabindex="-1"]),${TYPEABLE_SELECTOR}`;
+
+/**
+ * Whether `element` is, or sits inside, something a press activates or a user types into. With
+ * `boundary`, only such an element inside it counts, not `boundary` itself or its ancestors.
+ */
+export function isInteractiveElement(element: Element | null, boundary?: Element | null): boolean {
+	return boundary
+		? closestWithin(element, INTERACTIVE_SELECTOR, boundary) !== null
+		: closest(element, INTERACTIVE_SELECTOR) !== null;
+}
 
 /** Whether `element` is one a user types into (a text field, a content-editable element). */
 export function isTypeableElement(element: Element | null): boolean {

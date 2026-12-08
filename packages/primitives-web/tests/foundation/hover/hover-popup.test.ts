@@ -1,6 +1,6 @@
-// The popup side of hover opening (`useHoverPopup`), through a PreviewCard: entering the popup
-// before the close delay keeps it open, and leaving it starts the delay again. Fake time: the
-// pointer's events are sent at the fake times the case counts.
+// The popup side of hover opening (`useHoverPopup`), through a PreviewCard: entering the popup keeps
+// it open, leaving it starts the close delay, and only its own nested trigger's press pins it. Fake
+// time: the pointer's events are sent at the fake times the case counts.
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
@@ -9,6 +9,7 @@ import PreviewCardDemo from "../../components/preview-card/fixtures/preview-card
 import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
 import { rest, useFakeTime } from "../../kit/kit-time.js";
+import HoverPopupInInteractive from "./fixtures/hover-popup-in-interactive.svelte";
 
 describe("useHoverPopup", () => {
 	useFakeTime();
@@ -39,4 +40,28 @@ describe("useHoverPopup", () => {
 		await rest(1);
 		expect(page.getByTestId("popup").query()).not.toBeInTheDocument();
 	});
+
+	// The popup sits in a focusable element that opens a popup itself: neither is the popup's own.
+	it.each([
+		{ name: "text in the popup", target: "content" },
+		{ name: "an ordinary button in the popup", target: "action" },
+		{ name: "text in the popup that says it opens one", target: "labelled" },
+	])(
+		"closes on leave after a press on $name inside an element that opens a popup",
+		async ({ target }) => {
+			await render(HoverPopupInInteractive);
+			const trigger = page.getByTestId("trigger").element();
+			dispatch(trigger, "mouseenter");
+			await settle();
+			const positioner = page.getByTestId("positioner").element();
+
+			dispatch(trigger, "mouseleave", { relatedTarget: positioner });
+			dispatch(positioner, "mouseenter");
+			dispatch(page.getByTestId(target).element(), "pointerdown");
+			dispatch(positioner, "mouseleave");
+			await rest(100);
+
+			expect(page.getByTestId("popup").query()).not.toBeInTheDocument();
+		},
+	);
 });

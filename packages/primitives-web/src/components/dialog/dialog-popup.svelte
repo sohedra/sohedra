@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { partId } from "@sohedra/primitives-core/foundation/kernel";
 
-	import { createCompositeKeyStop } from "../../foundation/composite/index.js";
+	import { createEnclosedCompositeKeyStop } from "../../foundation/composite/index.js";
 	import { FOCUSABLE_POPUP_PROPS } from "../../foundation/focus/index.js";
 	import { mergeProps, mergeStyles, Part } from "../../foundation/kernel/index.js";
 	import { PopupNodeContext, usePopupElement } from "../../foundation/popup/index.js";
@@ -31,7 +31,7 @@
 
 	// 4. Own wiring
 	// The dismissal's handlers and the composite keys kept inside handle the same events.
-	const own = mergeProps(popup.props, createCompositeKeyStop());
+	const own = mergeProps(popup.props, createEnclosedCompositeKeyStop());
 	const style = $derived(
 		mergeStyles(
 			popup.style,

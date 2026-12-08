@@ -18,11 +18,11 @@ export type OutsidePressEvent =
 	| { mouse: PressType; touch: PressType }
 	| (() => PressType | { mouse: PressType; touch: PressType });
 
-/** Whether Escape and outside presses inside a popup also dismiss its ancestors. */
-export type DismissBubbles =
-	| boolean
-	| { escapeKey?: boolean | undefined; outsidePress?: boolean | undefined }
-	| undefined;
+/**
+ * Whether Escape and outside presses inside a popup also dismiss its ancestors. A boolean answers
+ * both; otherwise outside presses bubble, and Escape bubbles only when `escapeKey` is `true`.
+ */
+export type DismissBubbles = boolean | { escapeKey?: boolean | undefined } | undefined;
 
 /** {@link DismissBubbles} with both answers filled in: Escape stops, outside presses bubble. */
 export interface BubbleAnswers {
@@ -34,7 +34,7 @@ export interface BubbleAnswers {
 export function normalizeBubbles(bubbles: DismissBubbles): BubbleAnswers {
 	return {
 		escapeKey: typeof bubbles === "boolean" ? bubbles : (bubbles?.escapeKey ?? false),
-		outsidePress: typeof bubbles === "boolean" ? bubbles : (bubbles?.outsidePress ?? true),
+		outsidePress: bubbles !== false,
 	};
 }
 

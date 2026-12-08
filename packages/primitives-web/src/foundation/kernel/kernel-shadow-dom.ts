@@ -18,6 +18,19 @@ export function closest(node: Node | null | undefined, selector: string): Elemen
 	return null;
 }
 
+/**
+ * The closest element matching `selector` from `node` up, as {@link closest} finds it, when it
+ * sits inside `boundary`; `null` when it is `boundary` itself or outside it.
+ */
+export function closestWithin(
+	node: Node | null | undefined,
+	selector: string,
+	boundary: Element,
+): Element | null {
+	const match = closest(node, selector);
+	return match !== boundary && contains(boundary, match) ? match : null;
+}
+
 /** The focused element, looking into open shadow roots. */
 export function activeElement(doc: Document): Element | null {
 	let element = doc.activeElement;
