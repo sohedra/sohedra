@@ -16,6 +16,7 @@ export {
 	type FieldItemStoreProps,
 } from "./field-item-store.svelte.js";
 export {
+	errorEntriesMessage,
 	fieldItemPartState,
 	getFormError,
 	isFormError,
@@ -29,6 +30,7 @@ export type {
 	FieldControlState,
 	FieldControlValue,
 	FieldDescriptionState,
+	FieldErrorEntry,
 	FieldErrorMessage,
 	FieldErrorState,
 	FieldItemState,

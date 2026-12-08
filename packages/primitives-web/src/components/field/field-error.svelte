@@ -13,13 +13,13 @@
 	import type { FieldErrorProps, FieldErrorState } from "./field-types.js";
 
 	// 1. Props
-	let { id, match, ref = $bindable(null), ...rest }: FieldErrorProps = $props();
+	let { id, match, errors, ref = $bindable(null), ...rest }: FieldErrorProps = $props();
 
 	const uid = $props.id();
 
 	// 2. Store and context
 	const labelable = LabelableContext.current();
-	const error = new FieldErrorStore<WebTypes>(() => ({ match }), {
+	const error = new FieldErrorStore<WebTypes>(() => ({ match, errors }), {
 		field: FieldRootContext.get("Field.Error"),
 		platform: webPlatform,
 	});

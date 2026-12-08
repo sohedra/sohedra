@@ -41,6 +41,12 @@ export interface FieldErrorState extends FieldRootState {
 /** The message(s) an error shows: a string, or a list for several messages. */
 export type FieldErrorMessage = string | string[] | null;
 
+/**
+ * One message Field.Error's `errors` takes: a string, or an object with a `message`, the shape form
+ * libraries give. An empty or missing message is skipped.
+ */
+export type FieldErrorEntry = string | { readonly message?: string | undefined } | undefined;
+
 /** The state of Field.Item: the field's, disabled also by its own prop. */
 export interface FieldItemState extends FieldRootState {}
 

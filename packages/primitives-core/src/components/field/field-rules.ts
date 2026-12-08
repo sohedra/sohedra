@@ -4,6 +4,7 @@ import type {
 	FieldRootView,
 	FormErrors,
 } from "../../foundation/form/index.js";
+import type { FieldErrorEntry, FieldErrorMessage } from "./field-types.js";
 
 /** The form error for `name`, or `null`. Only an own property of `errors` counts. */
 export function getFormError(
@@ -16,6 +17,21 @@ export function getFormError(
 /** Whether `error` is a non-empty form error. */
 export function isFormError(error: string | string[] | null | undefined): boolean {
 	return Boolean(Array.isArray(error) ? error.length : error);
+}
+
+/**
+ * The messages of Field.Error's `errors`, as the error shows them: one as text, several as a list,
+ * none as `null`. Empty and missing messages are skipped.
+ */
+export function errorEntriesMessage(entries: readonly FieldErrorEntry[]): FieldErrorMessage {
+	const messages: string[] = [];
+	for (const entry of entries) {
+		const message = typeof entry === "string" ? entry : entry?.message;
+		if (message) {
+			messages.push(message);
+		}
+	}
+	return messages.length > 1 ? messages : (messages[0] ?? null);
 }
 
 /**

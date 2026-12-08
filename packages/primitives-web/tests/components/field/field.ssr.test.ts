@@ -53,6 +53,18 @@ describe("Field server render", () => {
 		expect(input).toContain('aria-invalid="true"');
 	});
 
+	// The control renders before the error, so only an error its Field.Root foresees (its form's or
+	// its validity's) names it on the server; one given through `errors` names it once hydrated.
+	it("renders an error given through errors, without a starting style", () => {
+		const { body } = render(FieldInForm, {
+			props: { error: { errors: [{ message: "Taken" }] } },
+		});
+		const error = /<div[^>]*data-testid="error"[^>]*>/.exec(body)?.[0];
+		expect(error).toBeDefined();
+		expect(error).not.toContain("data-starting-style");
+		expect(body).toContain("Taken");
+	});
+
 	it("names no error of a valid field", () => {
 		const { body } = render(FieldPage);
 		expect(body).not.toMatch(/aria-describedby="[^"]*-error/);

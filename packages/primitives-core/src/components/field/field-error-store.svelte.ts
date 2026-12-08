@@ -5,13 +5,18 @@ import {
 	type PlatformTypes,
 } from "../../foundation/kernel/index.js";
 import { Presence } from "../../foundation/presence/index.js";
-import { getFormError, isFormError, showsFieldError } from "./field-rules.js";
-import type { FieldErrorMessage, FieldErrorState } from "./field-types.js";
+import { errorEntriesMessage, getFormError, isFormError, showsFieldError } from "./field-rules.js";
+import type { FieldErrorEntry, FieldErrorMessage, FieldErrorState } from "./field-types.js";
 
 /** The Field.Error props the store reads. */
 export interface FieldErrorStoreProps {
 	/** When the error shows: always (`true`), for one validity flag, or whenever invalid. */
 	readonly match: boolean | ValidityFlag | undefined;
+	/**
+	 * Messages from outside the field. When given, the error shows them while there is at least one
+	 * and the field is enabled, and `match` is ignored.
+	 */
+	readonly errors?: readonly FieldErrorEntry[] | undefined;
 }
 
 /** What an error is given once, when it is built. */
@@ -38,6 +43,11 @@ export class FieldErrorStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #shown = new CommittedValue<FieldErrorMessage>({ initial: null });
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
+	/** The message of the `errors` prop, or `undefined` when it isn't given. */
+	readonly #givenError: FieldErrorMessage | undefined = $derived.by(() => {
+		const errors = this.#props().errors;
+		return errors === undefined ? undefined : errorEntriesMessage(errors);
+	});
 	readonly #formError = $derived.by(() => getFormError(this.#field.form.errors, this.#field.name));
 	readonly #hasFormError = $derived.by(() => isFormError(this.#formError));
 	readonly #specificMatch = $derived.by(() => {
@@ -45,6 +55,9 @@ export class FieldErrorStore<T extends PlatformTypes = PlatformTypes> {
 		return typeof match === "string" ? match : undefined;
 	});
 	readonly #error: FieldErrorMessage = $derived.by(() => {
+		if (this.#givenError !== undefined) {
+			return this.#givenError;
+		}
 		if (!this.#specificMatch && this.#hasFormError) {
 			return this.#formError;
 		}
@@ -56,6 +69,9 @@ export class FieldErrorStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** Whether the error is shown (it may still be mounted while animating out). */
 	readonly rendered: boolean = $derived.by(() => {
+		if (this.#givenError !== undefined) {
+			return this.#givenError !== null && !this.#field.state.disabled;
+		}
 		if (this.#props().match === true) {
 			return true;
 		}

@@ -4,6 +4,7 @@ import type {
 	FieldControlState,
 	FieldControlValue,
 	FieldDescriptionState,
+	FieldErrorEntry,
 	FieldErrorState,
 	FieldItemState,
 	FieldLabelState,
@@ -26,6 +27,7 @@ export type {
 	FieldControlState,
 	FieldControlValue,
 	FieldDescriptionState,
+	FieldErrorEntry,
 	FieldErrorState,
 	FieldItemState,
 	FieldLabelState,
@@ -160,6 +162,13 @@ export interface FieldErrorProps extends SohedraComponentProps<
 	 * the visibility.
 	 */
 	match?: boolean | ValidityFlag | undefined;
+	/**
+	 * Messages from outside the field, such as a form library's or the server's: strings, or objects
+	 * with a `message`. When given, the error shows while there is at least one non-empty message,
+	 * and animates in and out like the field's own errors. One message renders as text, several as a
+	 * list. `match` is ignored while `errors` is given.
+	 */
+	errors?: readonly FieldErrorEntry[] | undefined;
 }
 
 /** The props of Field.Validity. */

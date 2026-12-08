@@ -1,11 +1,12 @@
-// Field's rules: the form error for a field's name, whether an error is one, whether the field
-// shows an error, the state of a part a Field.Item disables too, and the control a label press
-// focuses.
+// Field's rules: the messages of `errors`, a name's form error and whether it is one, whether the
+// field shows an error, the state of a part a Field.Item disables too, and the control a label
+// press focuses.
 
 import { describe, expect, it } from "vitest";
 
 import {
 	fieldItemPartState,
+	errorEntriesMessage,
 	getFormError,
 	isFormError,
 	labelFocusTargetId,
@@ -18,6 +19,22 @@ import {
 	type FormErrors,
 	NULL_FIELD,
 } from "../../../src/foundation/form/index.js";
+
+describe("errorEntriesMessage", () => {
+	it("gives one message as text, several as a list and none as null", () => {
+		expect(errorEntriesMessage(["Taken"])).toBe("Taken");
+		expect(errorEntriesMessage(["Taken", { message: "Too short" }])).toEqual([
+			"Taken",
+			"Too short",
+		]);
+		expect(errorEntriesMessage([])).toBeNull();
+	});
+
+	it("skips empty and missing messages", () => {
+		expect(errorEntriesMessage(["", undefined, {}, { message: "" }])).toBeNull();
+		expect(errorEntriesMessage([undefined, { message: "Taken" }, ""])).toBe("Taken");
+	});
+});
 
 describe("getFormError", () => {
 	it("returns the error under the field's name, or null without a name", () => {

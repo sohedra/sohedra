@@ -1,10 +1,11 @@
 // FieldErrorStore: the message while the error is rendered, and the last rendered one while it
-// animates out, over a field stand-in in a form stand-in whose errors the tests change.
+// animates out, over a field stand-in in a form stand-in whose errors the tests change; and the
+// messages given through `errors`.
 
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 
-import { FieldErrorStore } from "../../../src/components/field/index.js";
+import { type FieldErrorEntry, FieldErrorStore } from "../../../src/components/field/index.js";
 import { DEFAULT_VALIDITY_STATE } from "../../../src/foundation/form/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
@@ -64,6 +65,50 @@ describe("FieldErrorStore", () => {
 			flushSync();
 			expect(seen).toContain("Required");
 			expect(store.message).toBe("Too short");
+		});
+	});
+
+	describe("errors", () => {
+		/** The store with `errors` from `props`, in a field the form gives "Server error". */
+		function setupGiven() {
+			const form = formStandIn();
+			form.state.errors = { email: "Server error" };
+			const { field } = fieldStandIn({
+				name: "email",
+				validityData: { state: { ...DEFAULT_VALIDITY_STATE, valid: null }, error: "", errors: [] },
+				form: form.form,
+			});
+			const props = $state<{ errors: FieldErrorEntry[] | undefined }>({ errors: [] });
+			const store = new FieldErrorStore(() => ({ match: true, errors: props.errors }), {
+				field,
+				platform: createFakePlatform(),
+			});
+			root(() => store.connect());
+			flushSync();
+			return { props, store };
+		}
+
+		it("shows the given messages instead of match and the form's errors", () => {
+			const { props, store } = setupGiven();
+			expect(store.rendered).toBe(false);
+			props.errors = [{ message: "Taken" }];
+			flushSync();
+			expect(store.rendered).toBe(true);
+			expect(store.message).toBe("Taken");
+			props.errors = undefined;
+			flushSync();
+			expect(store.message).toBe("Server error");
+		});
+
+		it("keeps the last given message while the error animates out", () => {
+			const { props, store } = setupGiven();
+			props.errors = ["Taken", "Too short"];
+			flushSync();
+			expect(store.message).toEqual(["Taken", "Too short"]);
+			props.errors = [];
+			flushSync();
+			expect(store.rendered).toBe(false);
+			expect(store.message).toEqual(["Taken", "Too short"]);
 		});
 	});
 });

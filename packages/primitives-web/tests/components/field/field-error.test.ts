@@ -1,10 +1,13 @@
 // Field.Error: the control's aria-describedby, which errors show for `match`, the Form's errors
-// and the client's, lists of errors, and the enter and exit animations.
+// and the client's, messages given through `errors`, lists of errors, and the enter and exit
+// animations.
 
 import type { ComponentProps } from "svelte";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
+
+import type { FieldErrorProps } from "#lib/components/field/index.js";
 
 import { injectStyle } from "../../kit/kit-style.js";
 import FieldDemo from "./fixtures/field-demo.svelte";
@@ -351,6 +354,199 @@ describe("Field.Error", () => {
 			await expect.element(error).toHaveAttribute("data-ending-style");
 
 			await expect.poll(() => error.query()).toBe(null);
+		});
+	});
+
+	describe("prop: errors", () => {
+		/**
+		 * Records, for each error element the page gains, whether it had `data-starting-style` when it
+		 * was inserted, and whether any error element ever had `data-ending-style`.
+		 */
+		function watchErrors() {
+			const inserted: boolean[] = [];
+			let ended = false;
+			const observer = new MutationObserver((records) => {
+				for (const record of records) {
+					for (const node of record.addedNodes) {
+						if (!(node instanceof HTMLElement)) {
+							continue;
+						}
+						const errors = node.matches("[data-testid=error]")
+							? [node]
+							: node.querySelectorAll("[data-testid=error]");
+						for (const error of errors) {
+							inserted.push(error.hasAttribute("data-starting-style"));
+						}
+					}
+					if (
+						record.type === "attributes" &&
+						record.attributeName === "data-ending-style" &&
+						(record.target as HTMLElement).hasAttribute("data-ending-style")
+					) {
+						ended = true;
+					}
+				}
+			});
+			observer.observe(document.body, {
+				subtree: true,
+				childList: true,
+				attributes: true,
+				attributeFilter: ["data-ending-style"],
+			});
+			return {
+				inserted,
+				ended: () => ended,
+				stop: () => observer.disconnect(),
+			};
+		}
+
+		const transitionStyle = `
+			.errors-test-error {
+				transition: opacity 50ms;
+			}
+
+			.errors-test-error[data-starting-style],
+			.errors-test-error[data-ending-style] {
+				opacity: 0;
+			}
+		`;
+		const withErrors = (errors: FieldErrorProps["errors"], props: FieldErrorProps = {}) => ({
+			error: { class: "errors-test-error", errors, ...props },
+		});
+
+		it("enters from data-starting-style when its first message arrives", async () => {
+			globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
+			injectStyle(transitionStyle);
+			const screen = await render(FieldDemo, withErrors([]));
+			const error = screen.getByTestId("error");
+			expect(error.query()).toBe(null);
+			const watch = watchErrors();
+
+			await screen.rerender(withErrors([{ message: "Taken" }]));
+
+			await expect.element(error).toHaveTextContent("Taken");
+			expect(watch.inserted).toEqual([true]);
+			await expect.element(error).not.toHaveAttribute("data-starting-style");
+			watch.stop();
+		});
+
+		it("keeps its last message under data-ending-style until it unmounts", async () => {
+			globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
+			injectStyle(transitionStyle);
+			const screen = await render(FieldDemo, withErrors(["Taken"]));
+			const error = screen.getByTestId("error");
+			await expect.element(error).toHaveTextContent("Taken");
+
+			await screen.rerender(withErrors([]));
+
+			await expect.element(error).toHaveAttribute("data-ending-style");
+			await expect.element(error).toHaveTextContent("Taken");
+			await expect.poll(() => error.query()).toBe(null);
+		});
+
+		it("doesn't enter when it mounts with a message", async () => {
+			globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
+			injectStyle(transitionStyle);
+			const watch = watchErrors();
+
+			const screen = await render(FieldDemo, withErrors(["Taken"]));
+
+			await expect.element(screen.getByTestId("error")).toHaveTextContent("Taken");
+			// The error is seen once inside each inserted ancestor.
+			expect(watch.inserted.length).toBeGreaterThan(0);
+			expect(watch.inserted).not.toContain(true);
+			watch.stop();
+		});
+
+		it("changes its text in place when one message replaces another", async () => {
+			globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
+			injectStyle(transitionStyle);
+			const screen = await render(FieldDemo, withErrors(["Taken"]));
+			const error = screen.getByTestId("error");
+			await expect.element(error).toHaveTextContent("Taken");
+			const element = error.element();
+			const watch = watchErrors();
+
+			await screen.rerender(withErrors([{ message: "Too short" }]));
+
+			await expect.element(error).toHaveTextContent("Too short");
+			expect(error.element()).toBe(element);
+			expect(watch.ended()).toBe(false);
+			expect(watch.inserted).toEqual([]);
+			watch.stop();
+		});
+
+		it("shows several messages as a list, skipping empty ones", async () => {
+			const screen = await render(
+				FieldDemo,
+				withErrors(["Taken", "", undefined, {}, { message: "" }, { message: "Too short" }]),
+			);
+
+			const items = screen.getByTestId("error").getByRole("listitem");
+			await expect.element(items.nth(0)).toHaveTextContent("Taken");
+			await expect.element(items.nth(1)).toHaveTextContent("Too short");
+			expect(items.elements()).toHaveLength(2);
+		});
+
+		it("shows one non-empty message as text", async () => {
+			const screen = await render(FieldDemo, withErrors([undefined, { message: "Taken" }, ""]));
+
+			const error = screen.getByTestId("error");
+			await expect.element(error).toHaveTextContent("Taken");
+			expect(error.getByRole("list").query()).toBe(null);
+		});
+
+		it("describes the control while it shows, and not once it's gone", async () => {
+			const screen = await render(FieldDemo, withErrors(["Taken"]));
+			const control = screen.getByRole("textbox");
+			const errorId = screen.getByTestId("error").element().id;
+			await expect
+				.element(control)
+				.toHaveAttribute(
+					"aria-describedby",
+					`${screen.getByText("Description").element().id} ${errorId}`,
+				);
+
+			await screen.rerender(withErrors([]));
+
+			await expect.poll(() => screen.getByTestId("error").query()).toBe(null);
+			await expect
+				.element(control)
+				.toHaveAttribute("aria-describedby", screen.getByText("Description").element().id);
+		});
+
+		it("ignores match while it's given", async () => {
+			const screen = await render(FieldDemo, withErrors(["Taken"], { match: "valueMissing" }));
+			await expect.element(screen.getByTestId("error")).toHaveTextContent("Taken");
+
+			await screen.rerender(withErrors([], { match: true }));
+			await expect.poll(() => screen.getByTestId("error").query()).toBe(null);
+		});
+
+		it("shows the given messages instead of the Form's errors", async () => {
+			const { screen } = await setup({
+				form: { errors: { email: "Server says no" } },
+				root: { name: "email" },
+				...withErrors([]),
+			});
+			expect(screen.getByText("Server says no").query()).toBe(null);
+
+			await screen.rerender({
+				form: { errors: { email: "Server says no" } },
+				root: { name: "email" },
+				...withErrors(["Taken"]),
+			});
+			await expect.element(screen.getByTestId("error")).toHaveTextContent("Taken");
+			expect(screen.getByText("Server says no").query()).toBe(null);
+		});
+
+		it("hides while the field is disabled", async () => {
+			const screen = await render(FieldDemo, {
+				root: { disabled: true },
+				...withErrors(["Taken"]),
+			});
+
+			expect(screen.getByTestId("error").query()).toBe(null);
 		});
 	});
 
