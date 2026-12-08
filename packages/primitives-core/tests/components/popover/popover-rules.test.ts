@@ -1,26 +1,13 @@
-// Popover's rules as facts in and an outcome out: the instant type of a change, a touch press, the
-// outside press per modal mode, and the trigger focus guards.
+// Popover's rules as facts in and an outcome out: a touch press, the outside press per modal mode,
+// and the trigger focus guards.
 import { describe, expect, it } from "vitest";
 
 import {
 	isTouchPressOpen,
-	popoverInstantType,
 	popoverOutsidePress,
 	triggerHasFocusGuards,
 } from "../../../src/components/popover/index.js";
 import { REASONS } from "../../../src/foundation/kernel/index.js";
-
-describe("popoverInstantType", () => {
-	it("skips transitions for a keyboard press, a dismissal and a focus-out", () => {
-		expect(popoverInstantType(true, REASONS.triggerPress, true)).toBe("click");
-		expect(popoverInstantType(true, REASONS.triggerPress, false)).toBeUndefined();
-		expect(popoverInstantType(false, REASONS.escapeKey, false)).toBe("dismiss");
-		expect(popoverInstantType(false, undefined, false)).toBe("dismiss");
-		expect(popoverInstantType(true, REASONS.escapeKey, false)).toBeUndefined();
-		expect(popoverInstantType(false, REASONS.focusOut, false)).toBe("focus");
-		expect(popoverInstantType(false, REASONS.outsidePress, false)).toBeUndefined();
-	});
-});
 
 describe("isTouchPressOpen", () => {
 	it("tells a touch press on a hover-enabled trigger", () => {

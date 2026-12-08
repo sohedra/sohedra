@@ -103,6 +103,8 @@ export interface SelectPositionerState {
 	align: Align;
 	/** Whether the anchor element is hidden. */
 	anchorHidden: boolean;
+	/** Whether CSS transitions should be disabled. */
+	instant: "click" | "dismiss" | undefined;
 }
 
 export interface SelectPopupState {
@@ -114,6 +116,8 @@ export interface SelectPopupState {
 	open: boolean;
 	/** The transition status of the component. */
 	transitionStatus: TransitionStatus;
+	/** Whether transitions should be skipped. */
+	instant: "click" | "dismiss" | undefined;
 }
 
 export interface SelectListState {}

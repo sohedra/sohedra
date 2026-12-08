@@ -4,12 +4,10 @@ export {
 	isTouchPressOpen,
 	OPEN_DELAY,
 	PATIENT_CLICK_THRESHOLD,
-	popoverInstantType,
 	popoverOutsidePress,
 	triggerHasFocusGuards,
 } from "./popover-rules.js";
 export {
-	type PopoverOpenChangeSource,
 	PopoverStore,
 	type PopoverStoreDeps,
 	type PopoverStoreProps,

@@ -15,6 +15,7 @@
 	import {
 		isVirtualClick,
 		mergePropsN,
+		ownerWindow,
 		Part,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
@@ -73,17 +74,24 @@
 			{
 				virtual: isVirtualClick(event),
 				pointer: "pointerType" in event,
+				keyboardClick: event.detail === 0,
 			},
 			event,
 		);
 	};
 	// A press that began on the trigger and ends here selects once the select allows it. The
-	// release has no press on the item to focus it, so it takes focus before it is clicked.
+	// release has no press on the item to focus it, so it takes focus before it is clicked, with a
+	// mouse click (`detail` 1) so the close keeps its transitions.
 	const onmouseup: MouseEventHandler<HTMLElement> = (event) => {
 		if (item.released()) {
 			const element = event.currentTarget;
 			element.focus({ preventScroll: true });
-			element.click();
+			const { altKey, ctrlKey, metaKey, shiftKey } = event;
+			const init = { bubbles: true, cancelable: true, detail: 1, pointerType: "mouse" };
+			const PointerEventConstructor = ownerWindow(element).PointerEvent;
+			element.dispatchEvent(
+				new PointerEventConstructor("click", { ...init, altKey, ctrlKey, metaKey, shiftKey }),
+			);
 			item.releaseHandled();
 		}
 	};

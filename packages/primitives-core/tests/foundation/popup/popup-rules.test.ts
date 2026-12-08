@@ -4,7 +4,11 @@
 import { describe, expect, it } from "vitest";
 
 import { REASONS } from "../../../src/foundation/kernel/index.js";
-import { hoverOpenInstantType, pressOpenState } from "../../../src/foundation/popup/index.js";
+import {
+	hoverOpenInstantType,
+	pressOpenInstantType,
+	pressOpenState,
+} from "../../../src/foundation/popup/index.js";
 import {
 	awaitsUnmount,
 	closesUnheard,
@@ -152,5 +156,28 @@ describe("hoverOpenInstantType", () => {
 		expect(hoverOpenInstantType(false, REASONS.triggerFocus, "focus")).toBe("focus");
 		expect(hoverOpenInstantType(true, REASONS.triggerPress, "dismiss")).toBe("dismiss");
 		expect(hoverOpenInstantType(false, REASONS.outsidePress, "focus")).toBe("focus");
+	});
+});
+
+describe("pressOpenInstantType", () => {
+	it("is click for a press without a pointer gesture on the trigger or an item", () => {
+		expect(pressOpenInstantType(true, REASONS.triggerPress, true)).toBe("click");
+		expect(pressOpenInstantType(false, REASONS.itemPress, true)).toBe("click");
+		expect(pressOpenInstantType(true, REASONS.triggerPress, false)).toBeUndefined();
+		expect(pressOpenInstantType(false, REASONS.itemPress, false)).toBeUndefined();
+		expect(pressOpenInstantType(false, REASONS.outsidePress, true)).toBeUndefined();
+	});
+
+	it("is click for an arrow key that opens, and dismiss for one that closes", () => {
+		expect(pressOpenInstantType(true, REASONS.listNavigation, false)).toBe("click");
+		expect(pressOpenInstantType(false, REASONS.listNavigation, false)).toBe("dismiss");
+	});
+
+	it("is dismiss for a close by Escape or without a reason, and none for other closes", () => {
+		expect(pressOpenInstantType(false, REASONS.escapeKey, false)).toBe("dismiss");
+		expect(pressOpenInstantType(false, null, false)).toBe("dismiss");
+		expect(pressOpenInstantType(true, REASONS.escapeKey, false)).toBeUndefined();
+		expect(pressOpenInstantType(false, REASONS.focusOut, false)).toBeUndefined();
+		expect(pressOpenInstantType(false, REASONS.outsidePress, false)).toBeUndefined();
 	});
 });

@@ -23,6 +23,8 @@ export interface SelectItemClick {
 	readonly virtual: boolean;
 	/** Whether the click names a pointer type. */
 	readonly pointer: boolean;
+	/** Whether no pointer gesture made the click (a key, assistive technology or a script). */
+	readonly keyboardClick: boolean;
 }
 
 /** One item of a select: its place in the list, its state, and which presses select it. */
@@ -132,7 +134,9 @@ export class SelectItemStore<T extends PlatformTypes = PlatformTypes> {
 		if (this.disabled || strayMouseClick) {
 			return false;
 		}
-		return this.#select.pressItem(this.#props().value, event);
+		return this.#select.pressItem(this.#props().value, event, {
+			keyboardClick: click.keyboardClick,
+		});
 	};
 
 	/**

@@ -1,13 +1,14 @@
-// Select's pure decisions: what Select.Value shows, where a scroller's edges are and where a scroll
-// arrow scrolls, and item-aligned placement.
+// Select's pure decisions: what Select.Value shows, why the popup skips its transitions, where a
+// scroller's edges are and where a scroll arrow scrolls, and item-aligned placement.
 import type { Rect } from "../../foundation/kernel/index.js";
 import {
 	hasNullItemLabel,
 	resolveMultipleLabels,
 	resolveSelectedLabel,
 } from "../../foundation/list/index.js";
+import type { InstantType } from "../../foundation/popup/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
-import type { SelectItemIndicatorState, SelectItems } from "./select-types.js";
+import type { SelectItemIndicatorState, SelectItems, SelectPopupState } from "./select-types.js";
 
 type ToString = ((item: unknown) => string) | undefined;
 
@@ -35,6 +36,11 @@ export function resolveValueDisplay(
 		? resolveMultipleLabels(value, items, itemToStringLabel)
 		: [resolveSelectedLabel(value, items, itemToStringLabel)];
 	return { placeholder: false, labels };
+}
+
+/** Why the popup skips its transitions: the stored type when it is one a select shows. */
+export function selectInstantType(stored: InstantType): SelectPopupState["instant"] {
+	return stored === "click" || stored === "dismiss" ? stored : undefined;
 }
 
 /** How far from an edge (in pixels) a scroll position still counts as at that edge. */

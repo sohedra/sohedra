@@ -23,7 +23,6 @@ import type { PopoverHandle } from "./popover-handle.js";
 import {
 	isTouchPressOpen,
 	PATIENT_CLICK_THRESHOLD,
-	popoverInstantType,
 	popoverOutsidePress,
 	triggerHasFocusGuards,
 } from "./popover-rules.js";
@@ -55,12 +54,6 @@ export interface PopoverTriggerData<Payload> extends PopupTriggerData<Payload> {
 	readonly closeDelay: number;
 }
 
-/** What the platform knows about a popover open change, passed with {@link PopoverStore.setOpen}. */
-export interface PopoverOpenChangeSource extends OpenChangeSource {
-	/** A trigger press without a pointer (Enter or Space): skips transitions (`instant: 'click'`). */
-	readonly keyboardClick?: boolean | undefined;
-}
-
 type Details<T extends PlatformTypes> = PopoverRootChangeEventDetails<T>;
 
 /** Popover's kind of popup: its name and its behaviour row. */
@@ -68,7 +61,7 @@ const POPOVER_KIND: PopupStoreKind = {
 	name: "Popover",
 	behavior: POPUP_BEHAVIOR.popover,
 };
-type Request<T extends PlatformTypes> = PopupRequest<Details<T>, PopoverOpenChangeSource>;
+type Request<T extends PlatformTypes> = PopupRequest<Details<T>, OpenChangeSource>;
 
 /** A popover's state, shared by its parts through the web's `PopoverRootContext`. */
 export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformTypes> {
@@ -77,13 +70,7 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 
 	// 2. Owned objects
 	/** The popover's popup: its open state and pipeline, triggers, hover and dismissal. */
-	readonly popup: PopupStore<
-		Payload,
-		T,
-		Details<T>,
-		PopoverOpenChangeSource,
-		PopoverTriggerData<Payload>
-	>;
+	readonly popup: PopupStore<Payload, T, Details<T>, OpenChangeSource, PopoverTriggerData<Payload>>;
 	readonly #stickTimeout: Timeout;
 	/** Close parts rendered inside the Popup; a modal popover traps focus only with one. */
 	readonly closeParts: ClosePartCount = closePartCount();
@@ -240,7 +227,7 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	pressTrigger = (
 		element: T["element"],
 		details: Omit<Details<T>, "preventUnmountOnClose">,
-		source: PopoverOpenChangeSource,
+		source: OpenChangeSource,
 	): boolean =>
 		this.popup.setOpen(this.pressOpen(this.popup.anchorElement === element), details, source);
 
@@ -248,8 +235,8 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	close = (details: Omit<Details<T>, "preventUnmountOnClose">): boolean =>
 		this.popup.setOpen(false, details);
 
-	/** An accepted change, after the commit. */
-	#accepted({ next, details, source }: Request<T>): void {
+	/** An accepted change, after the commit: the row set its instant type, unless focus left. */
+	#accepted({ details }: Request<T>): void {
 		if (details.reason === REASONS.triggerHover) {
 			// Only a "patient" click closes a hover-opened popover: one within the threshold sticks.
 			this.#stick = true;
@@ -257,9 +244,9 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 				this.#stick = false;
 			});
 		}
-		this.popup.setInstantType(
-			popoverInstantType(next, details.reason, source.keyboardClick === true),
-		);
+		if (details.reason === REASONS.focusOut) {
+			this.popup.setInstantType("focus");
+		}
 	}
 
 	// 5. Lifetime. Called once by Popover.Root.

@@ -12,8 +12,8 @@ import { createSelect, type SelectProps } from "../../kit/kit-select.svelte.js";
 import { element, event } from "../../kit/kit-stand-ins.js";
 
 const click = event("click") as PlatformTypes["events"]["item-press"];
-const MOUSE = { virtual: false, pointer: true };
-const VIRTUAL = { virtual: true, pointer: false };
+const MOUSE = { virtual: false, pointer: true, keyboardClick: false };
+const VIRTUAL = { virtual: true, pointer: false, keyboardClick: true };
 
 /** An open select with the items `a`, `b` and `c`, as Select.Item builds them. */
 function setup(initial: Partial<SelectProps> = {}) {
@@ -102,7 +102,7 @@ describe("SelectItemStore", () => {
 
 		it("selects on a virtual click that names a pointer, or on the highlighted item", () => {
 			const { a, b, store } = setup({ multiple: true });
-			expect(a.store.press({ virtual: true, pointer: true }, click)).toBe(true);
+			expect(a.store.press({ ...VIRTUAL, pointer: true }, click)).toBe(true);
 			expect(b.store.press(VIRTUAL, click)).toBe(false);
 			store.setActiveIndex(1);
 			expect(b.store.press(VIRTUAL, click)).toBe(true);

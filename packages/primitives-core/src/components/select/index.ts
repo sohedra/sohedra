@@ -27,6 +27,7 @@ export {
 	type ScrollGrowth,
 	type ScrollGrowthMeasures,
 	scrollArrowVisibility,
+	selectInstantType,
 	type SelectValueDisplay,
 	settleItemAlignment,
 } from "./select-rules.js";

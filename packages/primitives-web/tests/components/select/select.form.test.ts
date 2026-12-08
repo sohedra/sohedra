@@ -98,7 +98,8 @@ describe("Select.Root", () => {
 
 		it("takes the root's id with a suffix when the select has no name", async () => {
 			const screen = await render(SelectDemo, { rootProps: { id: "test-id" } });
-			const input = findHiddenInput(screen.container, "text");
+			// Any type: unnamed and outside a form, the input is `type="hidden"`, which has no role.
+			const input = screen.container.querySelector('input[aria-hidden="true"]');
 
 			expect(input).toHaveAttribute("id", "test-id-hidden-input");
 			expect(input).not.toHaveAttribute("name");

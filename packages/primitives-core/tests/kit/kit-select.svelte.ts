@@ -20,7 +20,7 @@ import { PopupTree } from "../../src/foundation/popup/index.js";
 import { root } from "./kit-effects.svelte.js";
 import { createFakePlatform } from "./kit-fake-platform.js";
 import { itemFacts, type ListItem } from "./kit-list.js";
-import { element } from "./kit-stand-ins.js";
+import { element, event } from "./kit-stand-ins.js";
 
 type Props = SelectStoreProps<PlatformTypes> & { open: boolean | undefined; value: unknown };
 
@@ -45,6 +45,7 @@ const DEFAULTS: SelectProps = {
 	modal: undefined,
 	multiple: undefined,
 	highlightItemOnHover: undefined,
+	onItemHighlighted: undefined,
 	items: undefined,
 	itemToStringLabel: undefined,
 	itemToStringValue: undefined,
@@ -93,6 +94,7 @@ export function createSelect(initial: Partial<SelectProps> = {}, options: Select
 		defaultId: "select",
 		// The platform's focus moves nothing here.
 		listFocus: { focusItem: () => () => {}, scrollItem: () => {} },
+		changeEvent: () => event("none"),
 		defaultPopupId: "popup",
 		tree: new PopupTree(),
 		nested: false,

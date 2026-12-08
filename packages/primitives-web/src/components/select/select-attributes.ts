@@ -92,6 +92,8 @@ export const SelectPositionerDataAttributes = {
 	side: PopupDataAttributes.side,
 	/** How the popup is aligned relative to the specified side. */
 	align: PopupDataAttributes.align,
+	/** Present if animations should be instant. */
+	instant: PopupDataAttributes.instant,
 } as const;
 
 /** The data attributes Select.Popup renders. */
@@ -108,6 +110,8 @@ export const SelectPopupDataAttributes = {
 	side: PopupDataAttributes.side,
 	/** How the popup is aligned relative to the specified side. */
 	align: PopupDataAttributes.align,
+	/** Present if animations should be instant. */
+	instant: PopupDataAttributes.instant,
 } as const;
 
 /** The data attributes Select.Item renders. */

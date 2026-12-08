@@ -129,6 +129,34 @@ describe("SelectValueStore", () => {
 			expect(store.selectedIndex).toBe(0);
 		});
 
+		it("stays on what it located while open when the value's item was already there", () => {
+			const { props, registry, select, store } = setup({ defaultValue: "c" });
+			select.open = true;
+			flushSync();
+			props.value = "b";
+			registry.values = ["a", "b"];
+			flushSync();
+			// "c" went, and no new item holds "b": the index locates "c" still.
+			expect(store.selectedIndex).toBe(null);
+
+			select.open = false;
+			flushSync();
+			expect(store.selectedIndex).toBe(1);
+		});
+
+		it("locates again with the comparer and mode the app changes while open", () => {
+			const { props, select, store } = setup({ defaultValue: "B" }, ["a", "b"]);
+			select.open = true;
+			flushSync();
+			expect(store.selectedIndex).toBe(null);
+
+			props.isItemEqualToValue = (item, value) =>
+				String(item).toLowerCase() === String(value).toLowerCase();
+			flushSync();
+
+			expect(store.selectedIndex).toBe(1);
+		});
+
 		it("is null while no item holds the value", () => {
 			const { store } = setup({ defaultValue: "z" });
 			expect(store.selectedIndex).toBe(null);

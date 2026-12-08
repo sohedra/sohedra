@@ -1,5 +1,5 @@
-// Where Select's popup sits: aligned with the trigger while the pointer or keys move through it,
-// back at its start once its items are replaced, and placed by touch through a close and reopen.
+// Where Select's popup sits: aligned with the trigger while the pointer or keys move through it or
+// its item values are made anew, back at its start once its items are replaced, and placed by touch.
 
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -9,6 +9,7 @@ import { moveOnto, touchPress } from "../../kit/kit-events.js";
 import { nextFrame } from "../../kit/kit-frames.js";
 import { injectStyle } from "../../kit/kit-style.js";
 import SelectDemo from "./fixtures/select-demo.svelte";
+import SelectInlineValues from "./fixtures/select-inline-values.svelte";
 import SelectNearBottom from "./fixtures/select-near-bottom.svelte";
 
 const trigger = () => page.getByRole("combobox");
@@ -36,6 +37,26 @@ function popupGeometry() {
 
 describe("Select.Positioner", () => {
 	describe("aligned with the trigger", () => {
+		it("keeps its height when choosing an item makes every item's value anew", async () => {
+			await render(SelectInlineValues, {
+				ids: Array.from({ length: 60 }, (_, index) => `opt-${index}`),
+				multiple: true,
+				value: [{ id: "opt-30" }],
+				style: "padding-top: 120px; padding-left: 32px",
+			});
+			await userEvent.click(page.getByTestId("trigger"));
+			const positioner = page.getByTestId("positioner");
+			await expect.element(positioner).toHaveAttribute("data-side", "none");
+			await expect.poll(() => (positioner.element() as HTMLElement).style.height).not.toBe("");
+			const height = (positioner.element() as HTMLElement).style.height;
+			await expect.element(option("opt-30")).toHaveFocus();
+
+			await userEvent.keyboard("{Enter}");
+			await expect.element(option("opt-30")).toHaveAttribute("aria-selected", "false");
+
+			expect((positioner.element() as HTMLElement).style.height).toBe(height);
+		});
+
 		it("doesn't move the popup or its list as the pointer highlights the edge items", async () => {
 			await render(SelectDemo, {
 				style: "padding-top: 240px",

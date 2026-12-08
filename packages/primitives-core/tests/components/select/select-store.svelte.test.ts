@@ -354,18 +354,18 @@ describe("SelectStore", () => {
 		it("keeps the highlight of a closing select when navigation clears it", () => {
 			const { store } = setup();
 			open(store);
-			store.navigate(2);
+			store.navigate(2, undefined, undefined);
 			expect(store.activeIndex).toBe(2);
 			store.popup.setOpen(false, changeDetails());
-			store.navigate(null);
+			store.navigate(null, undefined, undefined);
 			expect(store.activeIndex).toBe(2);
 		});
 
 		it("clears the highlight of an open select when navigation does", () => {
 			const { store } = setup();
 			open(store);
-			store.navigate(2);
-			store.navigate(null);
+			store.navigate(2, undefined, undefined);
+			store.navigate(null, undefined, undefined);
 			expect(store.activeIndex).toBe(null);
 		});
 

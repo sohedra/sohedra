@@ -44,6 +44,7 @@
 		itemToStringValue,
 		isItemEqualToValue,
 		highlightItemOnHover,
+		onItemHighlighted,
 		children,
 	}: SelectRootProps<Value, Multiple> = $props();
 
@@ -70,6 +71,7 @@
 				modal,
 				multiple,
 				highlightItemOnHover,
+				onItemHighlighted,
 				items,
 				itemToStringLabel,
 				itemToStringValue,
@@ -90,6 +92,7 @@
 			labelable: LabelableContext.current(),
 			defaultId: sohedraId(uid),
 			listFocus: webListFocus,
+			changeEvent: fallbackEvent,
 			...usePopupRootDeps(sohedraId(uid, "popup")),
 		},
 	);

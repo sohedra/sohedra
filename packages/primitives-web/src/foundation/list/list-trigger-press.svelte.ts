@@ -83,7 +83,7 @@ export function useListTriggerPress(view: ListTriggerPressView): ListTriggerPres
 			event,
 			(typeable ? target : element) as HTMLElement,
 		);
-		const source = { eventType: getInteractionEventType(event) };
+		const source = { eventType: getInteractionEventType(event), keyboardClick: event.detail === 0 };
 		if (typeable || pressType === "virtual") {
 			// A screen reader moves focus to its cursor only after the press: without this, the popup
 			// remembers the element focused before as where focus returns.
@@ -110,7 +110,7 @@ export function useListTriggerPress(view: ListTriggerPressView): ListTriggerPres
 		popup.setOpen(
 			view.pressOpen({ press: "click", isAnchor: popup.anchorElement === element }),
 			createChangeEventDetails(REASONS.triggerPress, event, element),
-			{ eventType: getInteractionEventType(event) },
+			{ eventType: getInteractionEventType(event), keyboardClick: event.detail === 0 },
 		);
 	};
 	const onkeydown = () => {

@@ -20,6 +20,7 @@ import {
 	isSelectedValueDirty,
 	type ItemEqualityComparer,
 	matchItemText,
+	openSelectionAnchor,
 	removeItem,
 	stringifyAsValue,
 } from "../../foundation/list/index.js";
@@ -78,13 +79,18 @@ const EMPTY: readonly unknown[] = Object.freeze([]);
 interface SelectionPhase {
 	readonly index: number | null;
 	readonly values: readonly unknown[];
+	/** The value the index locates. */
+	readonly anchor: unknown;
+	readonly comparer: ItemEqualityComparer;
+	readonly multiple: boolean;
 }
 
 /**
  * A select's value and its selection: the controllable value, which item is selected, how it is
  * submitted and how the field sees it. The selected index follows the value while the popup is
- * closed and the items while it is open, so toggling items of an open multiple select doesn't move
- * its highlight. A value no rendered item holds any more is reconciled with the items.
+ * closed; while open it moves only to an item that newly holds the value, so a selection or a
+ * value the app sets doesn't move its highlight. A value no rendered item holds any more is
+ * reconciled with the items.
  */
 export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
@@ -99,7 +105,13 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 	/** The value as the field sees it. */
 	readonly link: FieldControlLink<T>;
 	readonly #committed = new CommittedValue<SelectionPhase>({
-		initial: { index: null, values: EMPTY },
+		initial: {
+			index: null,
+			values: EMPTY,
+			anchor: undefined,
+			comparer: defaultItemEquality,
+			multiple: false,
+		},
 	});
 	readonly #initialValue: unknown;
 	// How many items the last settled render had (reconciling skips the first), and the pending
@@ -130,19 +142,29 @@ export class SelectValueStore<T extends PlatformTypes = PlatformTypes> {
 			this.#select.collection.entries.map((entry) => entry.registration.metadata?.value),
 		),
 	);
-	readonly #matchedIndex: number | null = $derived.by(() =>
-		findSelectionIndex(this.values, this.current, this.isItemEqualToValue, this.multiple),
-	);
-	// A pure step from the committed phase: follow the value while closed, the items while open.
-	// It returns the committed phase itself when nothing changed, so committing it is a fixed point.
+	// A pure step from the committed phase: the index locates the value while closed, and while open
+	// the anchor items newly holding the value move it to. It returns the committed phase itself
+	// when nothing changed, so committing it is a fixed point.
 	readonly #phase: SelectionPhase = $derived.by(() => {
 		const committed = this.#committed.current;
-		const values = this.values;
-		if (this.#select.open && committed.values === values) {
+		const { values, isItemEqualToValue: comparer, multiple } = this;
+		let anchor = this.current;
+		if (this.#select.open) {
+			anchor =
+				committed.values === values
+					? committed.anchor
+					: openSelectionAnchor({ previous: committed, values, value: anchor, comparer, multiple });
+		}
+		if (
+			Object.is(anchor, committed.anchor) &&
+			values === committed.values &&
+			comparer === committed.comparer &&
+			multiple === committed.multiple
+		) {
 			return committed;
 		}
-		const index = this.#matchedIndex;
-		return committed.index === index && committed.values === values ? committed : { index, values };
+		const index = findSelectionIndex(values, anchor, comparer, multiple);
+		return { index, values, anchor, comparer, multiple };
 	});
 	/** The selected item's index (the first selected one in multiple mode), or `null`. */
 	readonly selectedIndex: number | null = $derived(this.#phase.index);

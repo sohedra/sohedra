@@ -123,6 +123,34 @@ export function findSelectionIndex<Item, Value>(
 	return index === -1 ? null : index;
 }
 
+/** What an open list's selection anchor follows when its items change. */
+export interface OpenSelectionFacts {
+	/** The item values before the change, and the value the selected index located then. */
+	readonly previous: { readonly values: readonly unknown[]; readonly anchor: unknown };
+	/** The item values now. */
+	readonly values: readonly unknown[];
+	/** The value now. */
+	readonly value: unknown;
+	readonly comparer: ItemEqualityComparer;
+	readonly multiple: boolean;
+}
+
+/**
+ * The value an open list's selected index locates: the value, once an item new at its index holds
+ * it (the selected item mounted after the value changed); else the one it located before, so a
+ * selection or a value set while open doesn't move the list's navigation.
+ */
+export function openSelectionAnchor(facts: OpenSelectionFacts): unknown {
+	const { previous, values, value, comparer, multiple } = facts;
+	const selectsNewItem = values.some(
+		(itemValue, index) =>
+			(index >= previous.values.length ||
+				!compareItemEquality(itemValue, previous.values[index], comparer)) &&
+			findSelectionIndex([itemValue], value, comparer, multiple) !== null,
+	);
+	return selectsNewItem ? value : previous.anchor;
+}
+
 /** `selectedValues` without the values matching `itemValue`. */
 export function removeItem<Item, Value>(
 	selectedValues: readonly Item[],
@@ -147,16 +175,14 @@ export function isGroupedItems(
 	return isGroup(items?.[0]);
 }
 
-/** The labelled items of a flat or grouped `items` array. */
-function flattenLeafItems(
+// Stops at the first match, so a group after it is never read.
+function someLabeledItem(
 	items: readonly LabeledItem[] | readonly ItemGroup<LabeledItem>[],
-): readonly LabeledItem[] {
+	predicate: (item: LabeledItem) => boolean,
+): boolean {
 	return isGroupedItems(items)
-		? (items as readonly ItemGroup<LabeledItem>[]).reduce<LabeledItem[]>(
-				(all, group) => all.concat(group.items),
-				[],
-			)
-		: (items as readonly LabeledItem[]);
+		? items.some((group) => group.items.some(predicate))
+		: (items as readonly LabeledItem[]).some(predicate);
 }
 
 /** Whether `items` give the `null` value a label (it then replaces the placeholder). */
@@ -164,8 +190,10 @@ export function hasNullItemLabel(items: LabeledItems | undefined): boolean {
 	if (!Array.isArray(items)) {
 		return items != null && "null" in items;
 	}
-	const leaves = flattenLeafItems(items as readonly LabeledItem[]);
-	return leaves.some((item) => item != null && item.value == null && item.label != null);
+	return someLabeledItem(
+		items as readonly LabeledItem[],
+		(item) => item != null && item.value == null && item.label != null,
+	);
 }
 
 /**
@@ -229,23 +257,40 @@ export function resolveSelectedLabel(
 		const label = hasOwn(record, key) ? record[key] : undefined;
 		return label ?? fallback();
 	}
-	// Items as an array, flat or grouped.
-	if (Array.isArray(items)) {
-		const leaves = flattenLeafItems(items as readonly LabeledItem[]);
-		if (value == null || typeof value !== "object") {
-			const match = leaves.find((item) => item.value === value);
-			return match && match.label != null ? match.label : fallback();
-		}
-		// An object without an explicit label: match by its `value` property.
-		if ("value" in value) {
-			const inner = (value as LabeledItem).value;
-			const match = leaves.find((item) => item && item.value === inner);
-			if (match && match.label != null) {
-				return match.label;
+	// Items as an array, flat or grouped; an object without an explicit label matches by `value`.
+	if (Array.isArray(items) && (value == null || typeof value !== "object" || "value" in value)) {
+		const itemValue =
+			value != null && typeof value === "object" ? (value as LabeledItem).value : value;
+		let label: unknown;
+		someLabeledItem(items as readonly LabeledItem[], (item) => {
+			if (item == null || item.value !== itemValue) {
+				return false;
 			}
-		}
+			label = item.label;
+			return true;
+		});
+		return label ?? fallback();
 	}
 	return fallback();
+}
+
+/** What decides whether a list's hidden input takes part in forms. */
+export interface HiddenInputFacts {
+	/** The list is inside a field, which validates through the input. */
+	readonly inField: boolean;
+	/** The name the input submits under. */
+	readonly name: string | undefined;
+	/** The `autoComplete` the input asks the browser to fill. */
+	readonly autoComplete: string | undefined;
+	readonly required: boolean;
+}
+
+/**
+ * Whether a list's hidden input is needed for a form: to submit, validate or be autofilled.
+ * Otherwise it can be an input password managers skip instead of scanning it as a form field.
+ */
+export function isHiddenInputNeeded(facts: HiddenInputFacts): boolean {
+	return facts.inField || Boolean(facts.name) || Boolean(facts.autoComplete) || facts.required;
 }
 
 /** The labels of every selected value in order (the part joins them with `, `). */

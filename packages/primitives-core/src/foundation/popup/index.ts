@@ -12,6 +12,7 @@ export {
 } from "./popup-handle.svelte.js";
 export {
 	hoverOpenInstantType,
+	pressOpenInstantType,
 	isClickLikeEventType,
 	isNestedInPopup,
 	movesToOtherTrigger,

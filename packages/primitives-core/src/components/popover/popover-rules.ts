@@ -2,35 +2,13 @@
 
 import type { PressType } from "../../foundation/dismiss/index.js";
 import { REASONS } from "../../foundation/kernel/index.js";
-import {
-	type InstantType,
-	type InteractionType,
-	POPUP_BEHAVIOR,
-} from "../../foundation/popup/index.js";
+import { type InteractionType, POPUP_BEHAVIOR } from "../../foundation/popup/index.js";
 
 /** A click this soon after a hover-open keeps it open. */
 export const PATIENT_CLICK_THRESHOLD = 500;
 
 /** How long the pointer rests on a trigger before a hover opens it. */
 export const OPEN_DELAY = 300;
-
-/**
- * Why an accepted open change skips transitions: a trigger press without a pointer (Enter or
- * Space), a dismissal (Escape, or a close without a reason), or focus leaving the popover.
- */
-export function popoverInstantType(
-	next: boolean,
-	reason: string | null | undefined,
-	keyboardClick: boolean,
-): InstantType {
-	if (reason === REASONS.triggerPress && keyboardClick) {
-		return "click";
-	}
-	if (!next && (reason === REASONS.escapeKey || reason == null)) {
-		return "dismiss";
-	}
-	return reason === REASONS.focusOut ? "focus" : undefined;
-}
 
 /** Whether a hover-enabled popover was opened by a touch press. */
 export function isTouchPressOpen(

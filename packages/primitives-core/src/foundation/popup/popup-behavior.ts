@@ -40,9 +40,10 @@ export interface PopupBehavior {
 		| undefined;
 	/**
 	 * The instant type an accepted open change sets: `hover` follows `hoverOpenInstantType`, for a
-	 * popup its triggers open by hovering or focusing them. Absent, the kind sets its own.
+	 * popup its triggers open by hovering or focusing them; `press` follows `pressOpenInstantType`,
+	 * for a popup that opens on press. Absent, the kind sets its own.
 	 */
-	readonly instantType?: "hover" | undefined;
+	readonly instantType?: "hover" | "press" | undefined;
 	/** The side of the anchor the popup is placed on by default. Absent for a popup with no anchor. */
 	readonly side?: Side | undefined;
 	/**
@@ -112,6 +113,7 @@ export const POPUP_BEHAVIOR = {
 		restoreFocus: "popup",
 		initialFocus: "popup-on-touch",
 		hover: { mouseOnly: true, delay: "rest" },
+		instantType: "press",
 		side: "bottom",
 		positioner: { inertWhileClosed: true, passesPointerWhileClosed: true },
 		trigger: { recordsOpenMethod: true, focusGuards: true, opensOnPress: true },
@@ -138,6 +140,7 @@ export const POPUP_BEHAVIOR = {
 	select: {
 		outsidePress: "sloppy",
 		restoreFocus: true,
+		instantType: "press",
 		side: "bottom",
 		positioner: { inertWhileClosed: true, passesPointerWhileClosed: true },
 		openMethod: "kept",

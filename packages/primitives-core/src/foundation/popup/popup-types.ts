@@ -31,6 +31,11 @@ export interface OpenChangeSource {
 	readonly eventType?: InteractionEventType | undefined;
 	/** The trigger's id when the store may not know the element (a handle's other root). */
 	readonly triggerId?: string | undefined;
+	/**
+	 * Whether a press came without a pointer gesture (a key, assistive technology or a script): a
+	 * popup that opens on press skips its transitions for it.
+	 */
+	readonly keyboardClick?: boolean | undefined;
 }
 
 /** The popup Root props every popup store reads. The `open` binding is one of the deps. */

@@ -10,8 +10,10 @@ import {
 	findSelectionIndex,
 	hasNullItemLabel,
 	isGroupedItems,
+	isHiddenInputNeeded,
 	isSelectedValueDirty,
 	matchItemText,
+	openSelectionAnchor,
 	removeItem,
 	resolveMultipleLabels,
 	resolveSelectedLabel,
@@ -222,6 +224,21 @@ describe("resolveSelectedLabel", () => {
 		expect(resolveSelectedLabel("a", groups)).toBe("Apple");
 	});
 
+	it("stops at the first grouped item that matches, even when its label is null", () => {
+		const readLaterItems = vi.fn(() => [{ value: "a", label: "Later label" }]);
+		const items = [
+			{ items: [{ value: "a", label: null }] },
+			{
+				get items() {
+					return readLaterItems();
+				},
+			},
+		];
+
+		expect(resolveSelectedLabel("a", items as unknown as SelectItems)).toBe("a");
+		expect(readLaterItems).not.toHaveBeenCalled();
+	});
+
 	it("resolves a flat item's label when the item has an unrelated items field", () => {
 		const items = [{ value: "a", label: "A", items: "metadata" }];
 
@@ -269,6 +286,59 @@ describe("resolveSelectedLabel", () => {
 describe("resolveMultipleLabels", () => {
 	it("resolves each selected value's label in order", () => {
 		expect(resolveMultipleLabels(["b", "a"], { a: "A", b: "B" })).toEqual(["B", "A"]);
+	});
+});
+
+describe("openSelectionAnchor", () => {
+	const facts = {
+		previous: { values: ["a", "b", "c"], anchor: "c" },
+		comparer: defaultItemEquality,
+		multiple: false,
+	};
+
+	it("moves to the value once an item new at its index holds it", () => {
+		expect(openSelectionAnchor({ ...facts, values: ["a", "b", "c", "d"], value: "d" })).toBe("d");
+		expect(openSelectionAnchor({ ...facts, values: ["d", "b"], value: "d" })).toBe("d");
+	});
+
+	it("stays when the value's item was already there, or no item holds it", () => {
+		expect(openSelectionAnchor({ ...facts, values: ["a", "b"], value: "b" })).toBe("c");
+		expect(openSelectionAnchor({ ...facts, values: ["a", "b", "x"], value: "z" })).toBe("c");
+	});
+
+	it("compares items with the comparer, and reads a list value in multiple mode", () => {
+		const byId = (a: unknown, b: unknown) => (a as { id: string }).id === (b as { id: string }).id;
+		expect(
+			openSelectionAnchor({
+				previous: { values: [{ id: "a" }], anchor: null },
+				values: [{ id: "a" }],
+				value: { id: "a" },
+				comparer: byId,
+				multiple: false,
+			}),
+		).toBe(null);
+		const value = ["d"];
+		expect(
+			openSelectionAnchor({ ...facts, multiple: true, values: ["a", "b", "c", "d"], value }),
+		).toBe(value);
+	});
+});
+
+describe("isHiddenInputNeeded", () => {
+	const none = { inField: false, name: undefined, autoComplete: undefined, required: false };
+
+	it("is false when the list takes no part in a form", () => {
+		expect(isHiddenInputNeeded(none)).toBe(false);
+		expect(isHiddenInputNeeded({ ...none, name: "", autoComplete: "" })).toBe(false);
+	});
+
+	it.each([
+		{ fact: "inField", facts: { inField: true } },
+		{ fact: "name", facts: { name: "fruit" } },
+		{ fact: "autoComplete", facts: { autoComplete: "country" } },
+		{ fact: "required", facts: { required: true } },
+	])("is true with $fact", ({ facts }) => {
+		expect(isHiddenInputNeeded({ ...none, ...facts })).toBe(true);
 	});
 });
 

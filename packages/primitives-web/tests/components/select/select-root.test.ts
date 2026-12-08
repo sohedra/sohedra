@@ -7,6 +7,7 @@ import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import SelectDemo from "./fixtures/select-demo.svelte";
+import SelectEnabledInEffect from "./fixtures/select-enabled-in-effect.svelte";
 
 const AB = [
 	{ value: "a", label: "a" },
@@ -337,6 +338,17 @@ describe("Select.Root", () => {
 			await userEvent.click(trigger());
 
 			await expect.poll(() => handleOpenChange.mock.calls.length).toBe(1);
+		});
+
+		it("enables the trigger before an effect of the app's in the same update runs", async () => {
+			const onEnabled = vi.fn();
+			await render(SelectEnabledInEffect, { onEnabled });
+			await expect.element(trigger()).toBeDisabled();
+
+			await userEvent.click(page.getByRole("button", { name: "enable" }));
+
+			await expect.element(trigger()).toHaveFocus();
+			expect(onEnabled.mock.calls).toEqual([[{ disabled: false, tabIndex: 0 }]]);
 		});
 	});
 

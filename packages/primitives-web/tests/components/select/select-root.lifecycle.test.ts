@@ -1,6 +1,6 @@
 // Select.Root's popup over its closing: `preventUnmountOnClose()` keeping it mounted until the
-// `unmount()` action, the `close()` action, a controlled open the app applies itself, and what a
-// popup kept mounted still offers.
+// `unmount()` action, the `close()` action, a controlled open the app applies itself, a close
+// before the popup attached, and what a popup kept mounted still offers.
 
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { describe, expect, it, vi } from "vitest";
@@ -8,6 +8,7 @@ import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import { nextFrame, settle } from "../../kit/kit-frames.js";
+import SelectClosesInEffect from "./fixtures/select-closes-in-effect.svelte";
 import SelectDemo from "./fixtures/select-demo.svelte";
 import SelectOwnedOpen from "./fixtures/select-owned-open.svelte";
 
@@ -287,6 +288,34 @@ describe("Select.Root", () => {
 
 			expect(onOpenChange).not.toHaveBeenCalled();
 			await expect.element(trigger()).toHaveAttribute("aria-expanded", "false");
+		});
+	});
+
+	describe("closed by the app before the popup attached", () => {
+		/** Whether the listbox, mounted or not, is left closing. */
+		const leftClosing = () =>
+			page
+				.getByRole("listbox", { includeHidden: true })
+				.query()
+				?.hasAttribute("data-ending-style") ?? false;
+
+		it("finishes closing when an effect closes it on mount", async () => {
+			const onOpenChangeComplete = vi.fn();
+			await render(SelectClosesInEffect, { open: true, onOpenChangeComplete });
+
+			await expect.poll(() => onOpenChangeComplete.mock.lastCall).toEqual([false]);
+			expect(leftClosing()).toBe(false);
+		});
+
+		it("finishes closing when an effect closes it right after a press opens it", async () => {
+			const onOpenChangeComplete = vi.fn();
+			await render(SelectClosesInEffect, { onOpenChangeComplete });
+
+			await userEvent.click(trigger());
+
+			await expect.poll(() => onOpenChangeComplete.mock.lastCall).toEqual([false]);
+			// The press mounts the list while closed so its items can register; it isn't left closing.
+			expect(leftClosing()).toBe(false);
 		});
 	});
 

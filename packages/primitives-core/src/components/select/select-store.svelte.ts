@@ -12,6 +12,7 @@ import {
 	type LabelableView,
 } from "../../foundation/form/index.js";
 import {
+	type AnyPlatformEvent,
 	type Bound,
 	ClaimedValue,
 	createChangeEventDetails,
@@ -23,7 +24,10 @@ import {
 	watch,
 } from "../../foundation/kernel/index.js";
 import {
+	type HighlightInput,
 	type ListFocus,
+	type ListHighlightDetails,
+	ListHighlightReport,
 	ListNavigation,
 	type ListPopupView,
 	listPressOpen,
@@ -39,7 +43,7 @@ import {
 } from "../../foundation/popup/index.js";
 import type { PositionerStore, Side } from "../../foundation/position/index.js";
 import { SelectMouseUpStore } from "./select-mouse-up-store.svelte.js";
-import { scrollArrowVisibility } from "./select-rules.js";
+import { scrollArrowVisibility, selectInstantType } from "./select-rules.js";
 import type {
 	SelectArrowState,
 	SelectBackdropState,
@@ -69,6 +73,10 @@ export interface SelectStoreProps<T extends PlatformTypes>
 	readonly modal: boolean | undefined;
 	/** Whether moving the pointer over items highlights them. */
 	readonly highlightItemOnHover: boolean | undefined;
+	/** Called with the highlighted item's value (`undefined` for none) each time it changes. */
+	readonly onItemHighlighted:
+		| ((itemValue: unknown, details: ListHighlightDetails<T>) => void)
+		| undefined;
 }
 
 /** What a select is given once, from around its Root. */
@@ -85,6 +93,8 @@ export interface SelectStoreDeps<T extends PlatformTypes> extends PopupStoreDeps
 	readonly defaultId: string;
 	/** How the platform moves focus to an item of the list and brings it into view. */
 	readonly listFocus: ListFocus<T>;
+	/** The platform's event for a change no event caused: the highlight an opening sets. */
+	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
 }
 
 const SELECT_KIND: PopupStoreKind = { name: "Select", behavior: POPUP_BEHAVIOR.select };
@@ -121,6 +131,8 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	readonly mouseUp: SelectMouseUpStore;
 	/** Arrow-key and pointer navigation of the items. */
 	readonly listNavigation: ListNavigation<T>;
+	/** Tells the app which item is highlighted (`onItemHighlighted`). */
+	readonly highlightReport: ListHighlightReport<T>;
 	readonly #typeahead: Typeahead;
 	readonly #typeaheadList: TypeaheadList;
 	readonly #focusTimeout: Timeout;
@@ -196,6 +208,10 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	/** Whether Select.List hides its native scrollbar: while scroll arrows show, unless a touch opened the popup. */
 	readonly listHidesScrollbar: boolean = $derived.by(
 		() => this.hasScrollArrows && this.popup.openMethod !== "touch",
+	);
+	/** Why the popup skips its transitions (`data-instant`). */
+	readonly instant: SelectPopupState["instant"] = $derived.by(() =>
+		selectInstantType(this.popup.instantType),
 	);
 	/** The Backdrop part's state. */
 	readonly backdropState: SelectBackdropState = $derived.by(() => ({
@@ -281,6 +297,21 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			navigate: this.navigate,
 			setOpen: (open, details, source) => popup.setOpen(open, details, source),
 		};
+		this.highlightReport = new ListHighlightReport<T>(
+			() => ({
+				onHighlight: props().onItemHighlighted,
+				isItemEqualToValue: this.selection.isItemEqualToValue,
+			}),
+			{
+				list: {
+					get activeIndex() {
+						return select().activeIndex;
+					},
+					valueAt: (index) => this.selection.valueAt(index),
+				},
+				changeEvent: deps.changeEvent,
+			},
+		);
 		this.listNavigation = new ListNavigation<T>(
 			() => ({
 				enabled: !this.disabled,
@@ -397,6 +428,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			side: this.renderedSide(positioner.side),
 			align: positioner.align,
 			anchorHidden: positioner.anchorHidden,
+			instant: this.instant,
 		};
 	}
 
@@ -407,6 +439,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			transitionStatus: this.popup.transitionStatus,
 			side: this.renderedSide(positioner.side),
 			align: positioner.align,
+			instant: this.instant,
 		};
 	}
 
@@ -470,10 +503,20 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 		this.#activeIndex = index;
 	};
 
-	/** List navigation moved the highlight; a closing popup keeps its highlight while it animates. */
-	navigate = (index: number | null): void => {
+	/**
+	 * List navigation moved the highlight by `input`; a closing popup keeps its highlight while it
+	 * animates.
+	 */
+	navigate = (
+		index: number | null,
+		input: HighlightInput,
+		event: AnyPlatformEvent<T> | undefined,
+	): void => {
 		if (index === null && !this.popup.open) {
 			return;
+		}
+		if (index !== this.#activeIndex) {
+			this.highlightReport.moved(input, event);
 		}
 		this.#activeIndex = index;
 	};
@@ -491,6 +534,9 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			return result.stop;
 		}
 		if (this.popup.open) {
+			if (result.match !== this.#activeIndex) {
+				this.highlightReport.moved("keyboard", event);
+			}
 			this.#activeIndex = result.match;
 		} else {
 			const value = this.selection.valueAt(result.match);
@@ -544,9 +590,14 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 
 	/**
 	 * An item was pressed: toggles it in a multiple select, else selects it and closes. Refused
-	 * while disabled or read-only (a forced-open popup still receives presses).
+	 * while disabled or read-only (a forced-open popup still receives presses). `source` tells a
+	 * press without a pointer gesture, whose close skips the transitions.
 	 */
-	pressItem = (itemValue: unknown, event: PlatformEvent<T, typeof REASONS.itemPress>): boolean => {
+	pressItem = (
+		itemValue: unknown,
+		event: PlatformEvent<T, typeof REASONS.itemPress>,
+		source: OpenChangeSource = {},
+	): boolean => {
 		if (!this.interactive) {
 			return false;
 		}
@@ -556,7 +607,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			createChangeEventDetails(REASONS.itemPress, event),
 		);
 		if (!this.selection.multiple) {
-			this.popup.setOpen(false, createChangeEventDetails(REASONS.itemPress, event));
+			this.popup.setOpen(false, createChangeEventDetails(REASONS.itemPress, event), source);
 		}
 		return changed;
 	};
@@ -604,6 +655,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 		this.rootId.connect();
 		this.mouseUp.connect();
 		this.collection.connect();
+		this.highlightReport.connect();
 		// A typing session ends when the popup opens or closes, or the selection changes; a closed
 		// select with a selection keeps typing from it.
 		watch([() => this.popup.open, () => this.selection.selectedIndex], ([open, selectedIndex]) =>

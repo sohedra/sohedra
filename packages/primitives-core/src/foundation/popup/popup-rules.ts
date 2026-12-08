@@ -93,6 +93,29 @@ export function hoverOpenInstantType(
 }
 
 /**
+ * The instant type an accepted open change implies for a popup that opens on press: `click` for a
+ * press on its trigger or an item without a pointer gesture (`keyboardClick`), or an arrow key that
+ * opens it; `dismiss` for a close by Escape, an arrow key or no reason; else none.
+ */
+export function pressOpenInstantType(
+	open: boolean,
+	reason: string | null,
+	keyboardClick: boolean,
+): InstantType {
+	const press = reason === REASONS.triggerPress || reason === REASONS.itemPress;
+	if ((press && keyboardClick) || (open && reason === REASONS.listNavigation)) {
+		return "click";
+	}
+	if (
+		!open &&
+		(reason === REASONS.escapeKey || reason === REASONS.listNavigation || reason == null)
+	) {
+		return "dismiss";
+	}
+	return undefined;
+}
+
+/**
  * Whether a popup's default initial focus is the popup itself, from its row's `initialFocus`:
  * always (`popup`), or when a touch opened it (`popup-on-touch`), so the virtual keyboard stays
  * closed. Otherwise focus goes to its first tabbable element.

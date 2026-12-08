@@ -34,6 +34,7 @@ import {
 	closesUnheard,
 	dropsPayload,
 	hoverOpenInstantType,
+	pressOpenInstantType,
 	namesOtherTrigger,
 	opensPopupFirst,
 	openValuesToFollow,
@@ -237,8 +238,12 @@ export class PopupStore<
 			announce: this.announce,
 			commit: ({ next, details, source }) => {
 				this.activeTrigger.commit(next, details.trigger, source.triggerId);
-				if (kind.behavior.instantType === "hover") {
+				const instantType = kind.behavior.instantType;
+				if (instantType === "hover") {
 					this.#record.setInstant(hoverOpenInstantType(next, details.reason, this.#record.instant));
+				} else if (instantType === "press") {
+					const keyboardClick = source.keyboardClick === true;
+					this.#record.setInstant(pressOpenInstantType(next, details.reason, keyboardClick));
 				}
 				if (dropsPayload(kind.behavior.payloadWithoutTrigger, next, this.activeTriggerId)) {
 					this.#payload = undefined;

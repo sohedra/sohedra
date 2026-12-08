@@ -1,4 +1,4 @@
-import type { Orientation } from "@sohedra/primitives-core/foundation/kernel";
+import type { Orientation, REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import type {
 	SelectArrowState,
 	SelectBackdropState,
@@ -35,6 +35,7 @@ import type {
 	ConstructorOptions,
 	NonNativeButtonProps,
 	SohedraComponentProps,
+	SohedraGenericEventDetails,
 	WebTypes,
 } from "../../foundation/kernel/index.js";
 import type { PortalContainer } from "../../foundation/portal/index.js";
@@ -86,6 +87,31 @@ export type SelectRootChangeEventDetails = PlatformSelectRootChangeEventDetails<
 /** The details of an open change, with `preventUnmountOnClose()`. */
 export type SelectRootOpenChangeEventDetails = PlatformSelectRootOpenChangeEventDetails<WebTypes>;
 
+/** Why the highlighted item changed: a key or typeahead, the pointer, or another reason. */
+export type SelectRootHighlightEventReason =
+	| typeof REASONS.keyboard
+	| typeof REASONS.pointer
+	| typeof REASONS.none;
+
+interface SelectRootHighlightIndex {
+	/** The index of the highlighted item among the rendered items, or `-1` when none is highlighted. */
+	index: number;
+}
+
+/**
+ * The details of a highlight change: why it changed, its event, and the highlighted item's index.
+ * A pointer's event may be a `MouseEvent` rather than a `PointerEvent`.
+ */
+export type SelectRootHighlightEventDetails =
+	| ({
+			reason: typeof REASONS.pointer;
+			event: MouseEvent | PointerEvent;
+	  } & SelectRootHighlightIndex)
+	| SohedraGenericEventDetails<
+			typeof REASONS.keyboard | typeof REASONS.none,
+			SelectRootHighlightIndex
+	  >;
+
 /** What the select's value is given as: a list in multiple mode. */
 type SelectInputValue<Value, Multiple extends boolean | undefined> = Multiple extends true
 	? readonly Value[]
@@ -123,6 +149,19 @@ export interface SelectRootProps<Value = unknown, Multiple extends boolean | und
 	 * @default true
 	 */
 	highlightItemOnHover?: boolean | undefined;
+	/**
+	 * Callback fired when an item is highlighted or unhighlighted. Receives the highlighted item
+	 * value (or `undefined` if no item is highlighted) and event details with a `reason` property
+	 * describing why the highlight changed. The `reason` can be:
+	 * - `'keyboard'`: the highlight changed due to keyboard navigation or typeahead.
+	 * - `'pointer'`: the highlight changed due to pointer hovering. The event may be a `MouseEvent`
+	 *   rather than a `PointerEvent`.
+	 * - `'none'`: the highlight changed for another reason, such as the item list changing, or the
+	 *   popup opening or closing.
+	 */
+	onItemHighlighted?:
+		| ((itemValue: Value | undefined, eventDetails: SelectRootHighlightEventDetails) => void)
+		| undefined;
 	/**
 	 * Whether the select popup is initially open. To render a controlled select popup, use the
 	 * `open` prop instead.

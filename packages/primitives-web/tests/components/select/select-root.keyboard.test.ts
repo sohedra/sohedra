@@ -1,11 +1,13 @@
 // Select.Root's arrow, Home and End keys through its items: opening on the selected item and
-// choosing another, across groups, past items removed while it opens, and an ArrowUp opening that a
-// later pointer opening doesn't repeat.
+// choosing another, across groups, past items removed while it opens, an ArrowUp opening that a later
+// pointer opening doesn't repeat, and `onItemHighlighted` reporting each highlight with its reason.
 
-import { describe, expect, it } from "vitest";
+import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
+import { dispatch, moveOnto } from "../../kit/kit-events.js";
 import { nextFrame } from "../../kit/kit-frames.js";
 import SelectDemo from "./fixtures/select-demo.svelte";
 
@@ -100,5 +102,65 @@ describe("Select.Root", () => {
 		await nextFrame();
 
 		await expect.element(option("c")).not.toHaveAttribute("data-highlighted");
+	});
+
+	describe("onItemHighlighted", () => {
+		/** Each call's highlighted value, its reason and its index. */
+		const reports = (spy: ReturnType<typeof vi.fn>) =>
+			spy.mock.calls.map(([value, details]) => [value, details.reason, details.index]);
+
+		it("reports the highlighted value and index with the reason for each change", async () => {
+			const onItemHighlighted = vi.fn();
+			await render(SelectDemo, { rootProps: { onItemHighlighted }, items: named("a", "b", "c") });
+			await focusTrigger();
+
+			await userEvent.keyboard("{ArrowDown}");
+			await expect.element(option("a")).toHaveFocus();
+			await userEvent.keyboard("{ArrowDown}");
+			await expect.element(option("b")).toHaveFocus();
+			// The pointer's moves are sent, with a movement: Playwright's hover in WebKit is a
+			// motionless move, which list navigation ignores.
+			moveOnto(option("c"));
+			dispatch(option("c"), "pointermove", { pointerType: "mouse", movementX: 1, movementY: 1 });
+			await expect.element(option("c")).toHaveAttribute("data-highlighted");
+			dispatch(option("c"), "pointerleave", { pointerType: "mouse" });
+			await expect.element(option("c")).not.toHaveAttribute("data-highlighted");
+			await userEvent.keyboard("{ArrowUp}");
+			await expect.element(option("c")).toHaveAttribute("data-highlighted");
+			await userEvent.keyboard("{Escape}");
+			await expect.element(trigger()).toHaveAttribute("aria-expanded", "false");
+
+			await expect
+				.poll(() => reports(onItemHighlighted))
+				.toEqual([
+					["a", REASONS.none, 0],
+					["b", REASONS.keyboard, 1],
+					["c", REASONS.pointer, 2],
+					[undefined, REASONS.pointer, -1],
+					["c", REASONS.keyboard, 2],
+					[undefined, REASONS.none, -1],
+				]);
+		});
+
+		it("reports a typeahead match as a keyboard highlight", async () => {
+			const onItemHighlighted = vi.fn();
+			await render(SelectDemo, {
+				rootProps: { onItemHighlighted },
+				items: [
+					{ value: "apple", label: "Apple" },
+					{ value: "banana", label: "Banana" },
+				],
+			});
+			await focusTrigger();
+			await userEvent.keyboard("{ArrowDown}");
+			await expect.element(option("Apple")).toHaveFocus();
+			onItemHighlighted.mockClear();
+
+			await userEvent.keyboard("b");
+
+			await expect.poll(() => onItemHighlighted.mock.calls.length).toBe(1);
+			expect(onItemHighlighted.mock.calls[0][0]).toBe("banana");
+			expect(onItemHighlighted.mock.calls[0][1].reason).toBe(REASONS.keyboard);
+		});
 	});
 });

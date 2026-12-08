@@ -1,6 +1,6 @@
-// Select's rules as measures in and an outcome out: what Select.Value shows, a scroller's edges and
-// where a scroll arrow scrolls, item-aligned placement and how a pinned popup grows, and the item
-// indicator's state.
+// Select's rules as measures in and an outcome out: what Select.Value shows, the instant type the
+// popup shows, a scroller's edges and where a scroll arrow scrolls, item-aligned placement and how a
+// pinned popup grows, and the item indicator's state.
 import { describe, expect, it } from "vitest";
 
 import {
@@ -14,9 +14,20 @@ import {
 	resolveValueDisplay,
 	SCROLL_EDGE_TOLERANCE_PX,
 	scrollArrowVisibility,
+	selectInstantType,
 	settleItemAlignment,
 } from "../../../src/components/select/index.js";
 import { hasNullItemLabel } from "../../../src/foundation/list/index.js";
+
+describe("selectInstantType", () => {
+	it("shows a click or a dismissal, and no other stored type", () => {
+		expect(selectInstantType("click")).toBe("click");
+		expect(selectInstantType("dismiss")).toBe("dismiss");
+		expect(selectInstantType("focus")).toBeUndefined();
+		expect(selectInstantType("trigger-change")).toBeUndefined();
+		expect(selectInstantType(undefined)).toBeUndefined();
+	});
+});
 
 describe("resolveValueDisplay", () => {
 	it("shows the placeholder only while nothing is selected and items don't label null", () => {

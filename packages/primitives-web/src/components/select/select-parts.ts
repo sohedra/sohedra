@@ -47,6 +47,8 @@ import type {
 	SelectRootChangeEventDetails,
 	SelectRootChangeEventReason,
 	SelectRootComponent,
+	SelectRootHighlightEventDetails,
+	SelectRootHighlightEventReason,
 	SelectRootOpenChangeEventDetails,
 	SelectRootProps,
 	SelectRootState,
@@ -75,6 +77,8 @@ export declare namespace Root {
 	export type ChangeEventReason = SelectRootChangeEventReason;
 	export type ChangeEventDetails = SelectRootChangeEventDetails;
 	export type OpenChangeEventDetails = SelectRootOpenChangeEventDetails;
+	export type HighlightEventReason = SelectRootHighlightEventReason;
+	export type HighlightEventDetails = SelectRootHighlightEventDetails;
 }
 
 /** An accessible label that is automatically associated with the select trigger. Renders a `<div>` element. */
