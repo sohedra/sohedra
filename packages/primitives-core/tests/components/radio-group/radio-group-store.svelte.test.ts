@@ -1,6 +1,6 @@
 // RadioGroupStore: its value and its change callback, clearing a bound value, a form reset, what
 // its field and fieldset give it (disabled, name, its label), the form value, the select-on-focus
-// flag, focus leaving the group, the input `inputRef` forwards, and its roving tab stop's direction.
+// flag, focus leaving the group, the input `inputRef` forwards, and its roving tab stop.
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
@@ -268,14 +268,33 @@ describe("RadioGroupStore", () => {
 			expect(store.roving.tabIndex(0)).toBe(-1);
 		});
 
-		it("moves to an activated radio's index, unless it holds it or focus is in the group", () => {
+		it("moves to the checked radio when a radio changes, unless focus is in the group", () => {
 			const { store } = setup();
-			store.radioActivated(-1);
-			expect(store.roving.highlightedIndex).toBe(0);
-			store.radioActivated(2);
+			const collection = store.roving.collection;
+			let checked = "c";
+			for (const value of ["a", "b", "c"]) {
+				collection.register(
+					element(value),
+					{
+						metadata: null,
+						facts: () => ({
+							label: value,
+							hidden: false,
+							disabled: false,
+							nativelyDisabled: false,
+							active: value === checked,
+						}),
+					},
+					collection.createOwner(),
+				);
+			}
+			flushSync();
+			store.radioChanged();
 			expect(store.roving.highlightedIndex).toBe(2);
+
 			store.radioFocused(() => {});
-			store.radioActivated(1);
+			checked = "b";
+			store.radioChanged();
 			expect(store.roving.highlightedIndex).toBe(2);
 		});
 	});

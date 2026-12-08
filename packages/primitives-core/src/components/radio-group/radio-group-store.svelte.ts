@@ -89,8 +89,8 @@ export interface RadioGroupView<T extends PlatformTypes = PlatformTypes> {
 	selectedOnFocus(): void;
 	/** A radio took focus; `release` lets the group's focus go. */
 	radioFocused(release: () => void): void;
-	/** The radio at `index` was activated. */
-	radioActivated(index: number): void;
+	/** A registered radio was checked, enabled or disabled, or moved. */
+	radioChanged(): void;
 	/** A radio's hidden input joined the group; returns its removal. */
 	addInput(input: T["element"], view: RadioInputView): () => void;
 	/** A radio's hidden input may become the group's input. */
@@ -305,16 +305,13 @@ export class RadioGroupStore<
 	};
 
 	/**
-	 * The radio at `index` became checked and enabled after mount: it takes the tab stop, unless
-	 * focus is inside the group, where the tab stop stays on the focused radio so the arrow keys
-	 * move from it.
+	 * A registered radio was checked, enabled or disabled, or moved: the tab stop goes to the radio
+	 * that should hold it, the checked one unless it is disabled. While focus is inside the group,
+	 * it stays on the focused radio so the arrow keys move from it.
 	 */
-	radioActivated = (index: number): void => {
-		if (index === -1 || this.#releaseFocus !== null) {
-			return;
-		}
-		if (this.roving.highlightedIndex !== index) {
-			this.roving.highlight(index);
+	radioChanged = (): void => {
+		if (this.#releaseFocus === null) {
+			this.roving.syncTabStop();
 		}
 	};
 

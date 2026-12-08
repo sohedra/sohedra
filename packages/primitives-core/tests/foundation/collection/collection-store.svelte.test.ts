@@ -202,5 +202,23 @@ describe("CollectionStore", () => {
 			expect(store.elements).toEqual([b, a]);
 			expect(observe).toHaveBeenCalledTimes(2);
 		});
+
+		it("re-sorts on a move reported after an item registered again in place", () => {
+			const { store, observe } = connected();
+			const a = { order: 1 };
+			const b = { order: 2 };
+			const owner = store.createOwner();
+			store.register(a, registration("before"), owner);
+			store.register(b, registration(null), store.createOwner());
+			flushSync();
+			store.register(a, registration("after"), owner);
+			flushSync();
+			expect(store.metadata(0)).toBe("after");
+
+			a.order = 3;
+			observe.mock.lastCall?.[1]();
+			flushSync();
+			expect(store.elements).toEqual([b, a]);
+		});
 	});
 });

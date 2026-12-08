@@ -1,5 +1,6 @@
 // Tabs.Root: its children and the tab/panel links, the selected value and its types, the fallback
-// past disabled tabs, orientation, and pointer selection.
+// past disabled tabs and the tab stop on a disabled selected tab, orientation, and pointer
+// selection.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -281,6 +282,32 @@ describe("<Tabs.Root />", () => {
 			expect(tabs[0]).toHaveAttribute("aria-selected", "true");
 			expect(tabs[1]).toHaveAttribute("aria-selected", "false");
 			expect(tabs[2]).toHaveAttribute("aria-selected", "false");
+		});
+
+		it("keeps the tab stop on a disabled selected tab, since disabled tabs stay focusable", async () => {
+			await render(TabsFixture, {
+				root: { defaultValue: 1 },
+				tabs: texts(3, "Tab", [0, 1]),
+				panels: texts(3, "Panel"),
+			});
+
+			const tabs = page.getByRole("tab").elements() as HTMLElement[];
+			await expect.element(tabs[1]!).toHaveAttribute("tabindex", "0");
+			expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+			expect(tabs[0]).toHaveAttribute("tabindex", "-1");
+			expect(tabs[2]).toHaveAttribute("tabindex", "-1");
+		});
+
+		it("keeps the tab stop on the selected tab when every tab is disabled", async () => {
+			await render(TabsFixture, {
+				root: { defaultValue: 1 },
+				tabs: texts(2, "Tab", [0, 1]),
+				panels: texts(2, "Panel"),
+			});
+
+			const tabs = page.getByRole("tab").elements() as HTMLElement[];
+			await expect.element(tabs[1]!).toHaveAttribute("tabindex", "0");
+			expect(tabs[0]).toHaveAttribute("tabindex", "-1");
 		});
 
 		it("continues honoring an initially disabled explicit defaultValue after defaultValue changes", async () => {

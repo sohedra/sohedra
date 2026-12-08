@@ -1,6 +1,6 @@
-// RovingFocus: the one tab stop of a group's items, seeded from the active item or off a disabled
-// one, kept on its element as items come and go, moved by the arrow keys, none for a disabled group,
-// and the first item to ask taking it before the items register.
+// RovingFocus: the one tab stop of a group's items, seeded from the active item (unless disabled) or
+// off a disabled one, kept on its element as items come and go, moved by the arrow keys, none for a
+// disabled group, and the first item to ask taking it before the items register.
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
@@ -141,6 +141,63 @@ describe("RovingFocus", () => {
 			expect(all.store.highlightedIndex).toBe(0);
 		});
 
+		it("seeds off a disabled active item onto the first item that can hold the tab stop", () => {
+			const { store, add, sync } = setup();
+			add(["a", "b", "c"], {
+				facts: [{ disabled: true }, { disabled: true, active: true }, {}],
+			});
+			sync();
+			expect(store.highlightedIndex).toBe(2);
+		});
+
+		it("seeds from a disabled active item when every item is disabled", () => {
+			const { store, add, sync } = setup();
+			add(["a", "b"], { facts: [{ disabled: true }, { disabled: true, active: true }] });
+			sync();
+			expect(store.highlightedIndex).toBe(1);
+		});
+
+		it("counts only the items hidden themselves while the group's root is hidden", () => {
+			const { store, add } = setup();
+			let rootHidden = true;
+			store.attachRoot(() => rootHidden);
+			root(() => store.connect());
+			add(["a", "b", "c"], {
+				facts: [
+					{ hidden: true, disabled: true, active: true },
+					{ hidden: true, hiddenItself: true },
+					{ hidden: true },
+				],
+			});
+			expect(store.highlightedIndex).toBe(2);
+
+			rootHidden = false;
+			store.syncTabStop();
+			expect(store.highlightedIndex).toBe(0);
+		});
+
+		it("counts the root as shown once it detaches", () => {
+			const { store, add, sync } = setup();
+			const detach = store.attachRoot(() => true);
+			add(["a", "b"], {
+				facts: [{ hidden: true, disabled: true, active: true }, { hidden: true }],
+			});
+			detach();
+			sync();
+			expect(store.highlightedIndex).toBe(0);
+		});
+
+		it("moves a tab stop left on a skipped item once disabledIndices resolve after seeding", () => {
+			const { store, props, add } = setup();
+			root(() => store.connect());
+			add(["a", "b"]);
+			expect(store.highlightedIndex).toBe(0);
+
+			props.disabledIndices = [0];
+			flushSync();
+			expect(store.highlightedIndex).toBe(1);
+		});
+
 		it("seeds once its items connect, and brings the active item into view once", () => {
 			const { store, add } = setup();
 			const reveal = vi.fn();
@@ -152,6 +209,32 @@ describe("RovingFocus", () => {
 
 			add(["c"]);
 			expect(reveal).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	describe("syncing the tab stop after seeding", () => {
+		it("moves to the active item, and past it while it is disabled", () => {
+			const { store, add, item, sync } = setup();
+			add(["a", "b", "c"]);
+			sync();
+			item("c").active = true;
+			expect(store.syncTabStop()).toBe(2);
+			expect(store.highlightedIndex).toBe(2);
+
+			item("c").facts = { disabled: true };
+			store.syncTabStop();
+			expect(store.highlightedIndex).toBe(0);
+		});
+
+		it("leaves the tab stop to the items' change while the highlighted item has just left", () => {
+			const { store, add, remove, item, sync } = setup();
+			add(["a", "b"]);
+			sync();
+			store.highlight(1);
+			item("a").active = true;
+			remove("b");
+			expect(store.syncTabStop()).toBe(-1);
+			expect(store.highlightedIndex).toBe(1);
 		});
 	});
 

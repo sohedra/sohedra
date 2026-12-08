@@ -6,6 +6,7 @@ import {
 	attachmentProps,
 	getKeyInput,
 	getTarget,
+	isElementVisible,
 	type Props,
 	webScheduler,
 	type WebTypes,
@@ -62,12 +63,15 @@ export function useRovingFocusRoot<Metadata>(roving: RovingFocus<WebTypes, Metad
 		target.setSelectionRange(0, target.value.length);
 	};
 
-	// An active item among the first items comes into view while the root is attached.
+	// An active item among the first items comes into view while the root is attached, and the
+	// tab stop reads whether the root is rendered visibly.
 	const attachRoot: Attachment<HTMLElement> = (element) => {
 		root = element;
 		const stopRevealing = roving.events.on("reveal", scrollToItem);
+		const detach = roving.attachRoot(() => !isElementVisible(element));
 		return () => {
 			stopRevealing();
+			detach();
 			if (root === element) {
 				root = null;
 			}

@@ -1,6 +1,6 @@
 // Select.Item: choosing it with a click or a key, its focus and highlight as keys and the pointer
 // move, the disabled item, a null value in a multiple select, a selection kept while items move,
-// where focus stays after a click, and its data-highlighted and data-selected.
+// where focus is after a click or its handler moved it, and its data-highlighted and data-selected.
 
 import type { ComponentProps } from "svelte";
 import { describe, expect, it, vi } from "vitest";
@@ -165,6 +165,59 @@ describe("Select.Item", () => {
 				.element(page.getByRole("option", { name: "Banana" }))
 				.toHaveAttribute("aria-selected", "true");
 			await expect.element(page.getByRole("button", { name: "Outside" })).toHaveFocus();
+		});
+
+		it.each([{ press: "a click" }, { press: "Enter" }])(
+			"keeps focus its own click handler moved as the popup closes after $press",
+			async ({ press }) => {
+				const outside = page.getByRole("button", { name: "Outside" });
+				await setup({
+					popupProps: { finalFocus: false },
+					items: [
+						{ value: "one", label: "one" },
+						{ value: "two", label: "two", props: { onclick: () => outside.element().focus() } },
+					],
+				});
+				await userEvent.click(trigger());
+				await expect.poll(() => listbox().query()).not.toBe(null);
+
+				if (press === "Enter") {
+					await focus(option("two"));
+					await userEvent.keyboard("{Enter}");
+				} else {
+					await userEvent.click(option("two"));
+				}
+
+				await expect.poll(() => listbox().query()).toBe(null);
+				await expect.element(outside).toHaveFocus();
+			},
+		);
+
+		it("has focus on the item by its release and its click, the press's own focus", async () => {
+			let focusedAtMouseUp: Element | null = null;
+			let focusedAtClick: Element | null = null;
+			await setup({
+				rootProps: { multiple: true, highlightItemOnHover: false },
+				items: [
+					{
+						value: "one",
+						label: "one",
+						props: {
+							onmouseup: () => (focusedAtMouseUp = document.activeElement),
+							onclick: () => (focusedAtClick = document.activeElement),
+						},
+					},
+				],
+			});
+			await userEvent.click(trigger());
+			await expect.poll(() => listbox().query()).not.toBe(null);
+			await expect.element(option("one")).not.toHaveFocus();
+
+			await userEvent.click(option("one"));
+
+			await expect.element(option("one")).toHaveAttribute("aria-selected", "true");
+			expect(focusedAtMouseUp).toBe(option("one").element());
+			expect(focusedAtClick).toBe(option("one").element());
 		});
 	});
 

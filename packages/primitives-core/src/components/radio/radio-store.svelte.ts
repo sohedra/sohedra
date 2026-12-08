@@ -106,11 +106,6 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 	readonly checked: boolean = $derived.by(() =>
 		this.#group ? this.#group.checkedValue === this.#props().value : this.#props().value === "",
 	);
-	/**
-	 * Whether the radio is its group's active item: checked and enabled. A disabled checked radio
-	 * can't hold the group's tab stop, which then falls back to the first enabled radio.
-	 */
-	readonly active: boolean = $derived(this.checked && !this.disabled);
 	/** Whether the radio is selected after a form reset. */
 	readonly defaultChecked: boolean = $derived.by(() =>
 		this.#group ? this.#group.defaultValue === this.#props().value : this.#props().value === "",
@@ -137,7 +132,7 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 		if (group.disabled) {
 			return -1;
 		}
-		const holds = group.checkedValue != null ? this.active : this.#firstEnabled;
+		const holds = group.checkedValue != null ? this.checked && !this.disabled : this.#firstEnabled;
 		return holds ? 0 : -1;
 	});
 	/** Radio.Root's state. */
@@ -189,6 +184,14 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 	/** The RadioGroup the radio is in, or `null`. */
 	get group(): RadioGroupView<T> | null {
 		return this.#group;
+	}
+
+	/**
+	 * Whether the radio is its group's active item: it is checked, disabled or not. The group's tab
+	 * stop goes to it, or past it to the first radio that can hold it while it is disabled.
+	 */
+	get active(): boolean {
+		return this.checked;
 	}
 
 	/** The radios' input name: the group's (its Field's, else its own). */
@@ -331,12 +334,12 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 		if (!group) {
 			return;
 		}
-		// The group's tab stop follows a radio that becomes checked and enabled.
+		// The group's tab stop follows a radio that is checked, enabled or disabled once registered.
 		watch(
-			() => this.active,
-			(active) => {
-				if (active) {
-					group.radioActivated(this.#registeredIndex());
+			[() => this.checked, () => this.disabled, () => this.#registeredIndex()],
+			([, , index]) => {
+				if (index !== -1) {
+					group.radioChanged();
 				}
 			},
 		);

@@ -7,6 +7,11 @@ import type { PlatformTypes } from "../kernel/index.js";
 export interface ItemInfo {
 	/** Whether the item isn't rendered visibly (skipped by navigation and typeahead). */
 	readonly hidden: boolean;
+	/**
+	 * Whether the item is hidden itself, whatever its ancestors (web: its `hidden` attribute): what
+	 * a roving tab stop counts while the whole group is hidden.
+	 */
+	readonly hiddenItself?: boolean | undefined;
 	/** Whether the item is disabled natively or through `aria-disabled`. */
 	readonly disabled: boolean;
 	/**
@@ -17,8 +22,8 @@ export interface ItemInfo {
 	/** The text typeahead matches: the item's label, else its text content. */
 	readonly label: string | undefined;
 	/**
-	 * Whether the item is its component's active one (the checked radio): a roving tab stop starts
-	 * on it. Web: it has the active item's marker.
+	 * Whether the item is its component's active one (the checked radio, the selected tab): a roving
+	 * tab stop moves to it unless it is disabled. Web: it has the active item's marker.
 	 */
 	readonly active?: boolean | undefined;
 }

@@ -1,5 +1,6 @@
 // Toolbar.Root: its role, its context, the arrow keys along its orientation and direction with and
-// without wrapping, a disabled toolbar, and the items navigation skips.
+// without wrapping, the tab stop an item focused as it mounts keeps, a disabled toolbar, and the
+// items navigation skips.
 
 import type { Orientation } from "@sohedra/primitives-core/foundation/kernel";
 import { describe, expect, it } from "vitest";
@@ -8,7 +9,9 @@ import { page, userEvent } from "vitest/browser";
 
 import { Toolbar } from "#lib/components/toolbar/index.js";
 
+import { nextFrame } from "../../kit/kit-frames.js";
 import ToolbarFixture, { type ToolbarItemSpec } from "./fixtures/toolbar-demo.svelte";
+import ToolbarFocusedOnMount from "./fixtures/toolbar-focused-on-mount.svelte";
 import OptionalConsumers from "./fixtures/toolbar-optional-consumers.svelte";
 
 const link = (): ToolbarItemSpec => ({
@@ -112,6 +115,41 @@ describe("Toolbar.Root", () => {
 
 			await userEvent.keyboard("[ArrowRight]");
 			await expect.element(last).toHaveFocus();
+		});
+	});
+
+	describe("the tab stop", () => {
+		const button = (name: string) => page.getByRole("button", { name, exact: true });
+
+		it.each([{ focus: "effect" as const }, { focus: "autofocus" as const }])(
+			"stays on an item focused as it mounts ($focus)",
+			async ({ focus }) => {
+				await render(ToolbarFocusedOnMount, { focus });
+
+				await expect.element(button("Second")).toHaveFocus();
+				await expect.element(button("Second")).toHaveAttribute("tabindex", "0");
+				// WebKit can apply the native `autofocus` a frame later, taking focus back from Before.
+				await nextFrame();
+
+				(button("Before").element() as HTMLElement).focus();
+				await userEvent.keyboard("[Tab]");
+				await expect.element(button("Second")).toHaveFocus();
+			},
+		);
+
+		it("moves to an item that mounts later with autofocus", async () => {
+			const screen = await render(ToolbarFocusedOnMount, { showSecond: false });
+			await expect.element(button("First")).toHaveAttribute("tabindex", "0");
+
+			await screen.rerender({ showSecond: true });
+
+			await expect.element(button("Second")).toHaveFocus();
+			await expect.element(button("Second")).toHaveAttribute("tabindex", "0");
+			await expect.element(button("First")).toHaveAttribute("tabindex", "-1");
+
+			(button("Before").element() as HTMLElement).focus();
+			await userEvent.keyboard("[Tab]");
+			await expect.element(button("Second")).toHaveFocus();
 		});
 	});
 

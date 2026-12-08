@@ -274,14 +274,14 @@ describe("RadioStore", () => {
 	});
 
 	describe("the tab stop", () => {
-		it("is the group's active item only while checked and enabled, read-only or not", () => {
+		it("is the group's active item only while checked, read-only or disabled", () => {
 			const { radios, allProps } = setup(["a", "b"], { defaultValue: "b" });
 			const b = radios[1]!;
 			expect(b.active).toBe(true);
 			allProps[1]!.readOnly = true;
 			expect(b.active).toBe(true);
 			allProps[1]!.disabled = true;
-			expect(b.active).toBe(false);
+			expect(b.active).toBe(true);
 			expect(radios[0]!.active).toBe(false);
 		});
 
@@ -310,6 +310,28 @@ describe("RadioStore", () => {
 			allProps[1]!.disabled = false;
 			flushSync();
 			expect(group.roving.highlightedIndex).toBe(0);
+		});
+
+		it("leaves the checked radio once it is disabled, and comes back once it is enabled", () => {
+			const { group, allProps, register } = setup(["a", "b"], { defaultValue: "b" });
+			register();
+			expect(group.roving.highlightedIndex).toBe(1);
+
+			allProps[1]!.disabled = true;
+			flushSync();
+			expect(group.roving.highlightedIndex).toBe(0);
+
+			allProps[1]!.disabled = false;
+			flushSync();
+			expect(group.roving.highlightedIndex).toBe(1);
+		});
+
+		it("stays on the checked radio while every radio is disabled", () => {
+			const { group, allProps, register } = setup(["a", "b"], { defaultValue: "b" });
+			allProps[0]!.disabled = true;
+			allProps[1]!.disabled = true;
+			register();
+			expect(group.roving.highlightedIndex).toBe(1);
 		});
 
 		it("is guessed before the radio registers: the checked radio, else the first enabled", () => {

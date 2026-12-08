@@ -29,6 +29,12 @@ const tabStops = () =>
 		.elements()
 		.filter((element) => element.getAttribute("tabindex") === "0");
 
+/** The `tabindex` of each radio by test id, hidden ones included. */
+const tabIndexes = (...testids: string[]) =>
+	testids.map((testid) =>
+		document.querySelector(`[data-testid="${testid}"]`)?.getAttribute("tabindex"),
+	);
+
 describe("RadioGroup", () => {
 	describe("Space and Enter", () => {
 		it("chooses the focused radio with Space, on its keyup", async () => {
@@ -335,14 +341,144 @@ describe("RadioGroup", () => {
 			});
 		});
 
-		it("stays on the first radio alone when every radio is disabled", async () => {
+		it("stays on the checked radio alone when every radio is disabled", async () => {
 			const screen = await render(RadioGroupDemo, {
 				group: { defaultValue: "b" },
 				radios: [radio("a", "a", { disabled: true }), radio("b", "b", { disabled: true })],
 			});
 
-			await expect.element(screen.getByTestId("a")).toHaveAttribute("tabindex", "0");
-			await expect.element(screen.getByTestId("b")).toHaveAttribute("tabindex", "-1");
+			await expect.element(screen.getByTestId("a")).toHaveAttribute("tabindex", "-1");
+			await expect.element(screen.getByTestId("b")).toHaveAttribute("tabindex", "0");
+		});
+
+		it("follows the checked radio as radios become disabled and enabled", async () => {
+			const radios = (enabled: string[]) =>
+				["a", "b"].map((value) => radio(value, value, { disabled: !enabled.includes(value) }));
+			const screen = await render(RadioGroupDemo, {
+				group: { defaultValue: "b" },
+				radios: radios([]),
+			});
+			await expect.poll(() => tabIndexes("a", "b")).toEqual(["-1", "0"]);
+
+			await screen.rerender({ radios: radios(["a"]) });
+			await expect.poll(() => tabIndexes("a", "b")).toEqual(["0", "-1"]);
+
+			await screen.rerender({ radios: radios(["a", "b"]) });
+			await expect.poll(() => tabIndexes("a", "b")).toEqual(["-1", "0"]);
+
+			await screen.rerender({ radios: radios(["a"]) });
+			await expect.poll(() => tabIndexes("a", "b")).toEqual(["0", "-1"]);
+		});
+
+		it("lets Tab reach the first enabled radio past a disabled checked native button", async () => {
+			const screen = await render(RadioGroupDemo, {
+				outside: true,
+				group: { defaultValue: "b" },
+				radios: [
+					buttonRadio("a", "a", { disabled: true }),
+					buttonRadio("b", "b", { disabled: true }),
+					buttonRadio("c", "c"),
+				],
+			});
+			await expect.poll(() => tabIndexes("a", "b", "c")).toEqual(["-1", "-1", "0"]);
+
+			focus("before");
+			await userEvent.tab();
+
+			await expect.element(screen.getByTestId("c")).toHaveFocus();
+			await expect.element(screen.getByTestId("b")).toHaveAttribute("aria-checked", "true");
+		});
+
+		it("moves off a disabled checked radio to an enabled one while the group has no box", async () => {
+			await render(RadioGroupDemo, {
+				group: { defaultValue: "a", style: "display: contents" },
+				radios: [
+					radio("a", "a", { disabled: true }),
+					radio("b", "b", { style: "display: none" }),
+					radio("c", "c"),
+				],
+			});
+
+			await expect.poll(() => tabIndexes("a", "b", "c")).toEqual(["-1", "-1", "0"]);
+		});
+
+		it("skips disabled and hidden radios while the whole group is hidden", async () => {
+			await render(RadioGroupDemo, {
+				group: { defaultValue: "a", hidden: true },
+				radios: [
+					radio("a", "a", { disabled: true }),
+					radio("b", "b", { hidden: true }),
+					radio("c", "c"),
+				],
+			});
+
+			await expect.poll(() => tabIndexes("a", "b", "c")).toEqual(["-1", "-1", "0"]);
+		});
+
+		it("stays on a radio focused as it mounts, over the checked one", async () => {
+			const screen = await render(RadioGroupDemo, {
+				group: { defaultValue: "a" },
+				radios: [radio("a", "a"), radio("b", "b", { autofocus: true })],
+			});
+
+			await expect.element(screen.getByTestId("b")).toHaveFocus();
+			await expect.poll(() => tabIndexes("a", "b")).toEqual(["-1", "0"]);
+		});
+
+		describe("when the value changes from outside the group", () => {
+			it("moves to the newly checked radio", async () => {
+				const screen = await render(RadioGroupDemo, {
+					outside: true,
+					group: { value: "a" },
+					radios: [radio("a", "a"), radio("b", "b")],
+				});
+				await expect.element(screen.getByTestId("a")).toHaveAttribute("tabindex", "0");
+
+				await screen.rerender({ group: { value: "b" } });
+				focus("before");
+				await userEvent.tab();
+
+				await expect.element(screen.getByTestId("b")).toHaveFocus();
+			});
+
+			it.each([
+				{ name: "first", from: ["a", "c"], to: ["b", "c"] },
+				{ name: "last", from: ["c", "a"], to: ["c", "b"] },
+			])(
+				"moves to a newly mounted checked radio that replaces the $name radio",
+				async ({ from, to }) => {
+					const keyed = (values: string[]) =>
+						values.map((value) => ({ key: value, ...radio(value, value) }));
+					const screen = await render(RadioGroupDemo, {
+						outside: true,
+						group: { value: "a" },
+						radios: keyed(from),
+					});
+					await expect.element(screen.getByTestId("a")).toHaveAttribute("tabindex", "0");
+
+					await screen.rerender({ group: { value: "b" }, radios: keyed(to) });
+					focus("before");
+					await userEvent.tab();
+
+					await expect.element(screen.getByTestId("b")).toHaveFocus();
+				},
+			);
+
+			it("stays on the focused radio", async () => {
+				const screen = await render(RadioGroupDemo, {
+					outside: true,
+					group: { value: "b" },
+					radios: [radio("a", "a"), radio("b", "b")],
+				});
+				focus("before");
+				await userEvent.tab();
+				await expect.element(screen.getByTestId("b")).toHaveFocus();
+
+				await screen.rerender({ group: { value: "a" } });
+
+				await expect.element(screen.getByTestId("a")).toHaveAttribute("aria-checked", "true");
+				expect(tabIndexes("a", "b")).toEqual(["-1", "0"]);
+			});
 		});
 
 		it("stays on a checked radio that is read-only", async () => {
