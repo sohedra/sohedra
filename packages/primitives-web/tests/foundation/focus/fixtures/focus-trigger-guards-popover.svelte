@@ -1,5 +1,6 @@
 <!--
-	A non-modal Popover that Tab leaves: `final-focus` animates out between `before` and `after`;
+	A non-modal Popover that Tab leaves: `final-focus` animates out between `before` and `after`
+	(`exit` too, returning focus to its trigger; `after` has `tabindex="0"`, which WebKit's Tab needs);
 	`adjacent` changes a "Candidate" button beside a `target` (by `change`) while the popup closes.
 -->
 <script lang="ts">
@@ -14,7 +15,7 @@
 		finalFocusType = "ref",
 		change = "disabled",
 	}: {
-		scenario: "final-focus" | "adjacent";
+		scenario: "final-focus" | "exit" | "adjacent";
 		direction?: "forward" | "backward";
 		tabindex?: number;
 		finalFocusType?: "ref" | "function";
@@ -52,7 +53,7 @@
 				<Popover.Popup
 					class={className}
 					data-testid="popup"
-					finalFocus={scenario === "adjacent"
+					finalFocus={scenario !== "final-focus"
 						? undefined
 						: finalFocusType === "ref"
 							? finalFocusElement
@@ -79,7 +80,7 @@
 	{/each}
 {/snippet}
 
-{#if scenario === "final-focus"}
+{#if scenario !== "adjacent"}
 	<style>
 		.popup {
 			transition: opacity 200ms;
@@ -90,7 +91,7 @@
 	</style>
 	<button data-testid="before">Before</button>
 	{@render popover("popup")}
-	<button data-testid="after">After</button>
+	<button tabindex="0" data-testid="after">After</button>
 	<button {@attach attachFinalFocus}>Final focus</button>
 {:else}
 	{#if direction === "backward"}{@render adjacentControls()}{/if}

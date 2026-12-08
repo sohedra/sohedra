@@ -1,6 +1,6 @@
 // Where focus goes as a dialog closes (into its close confirmation, never an unrelated field,
-// nowhere when its popup unmounts with focus outside), and a dialog opened with an unrelated
-// popover: which one is hidden, which press closes which, and where focus returns.
+// nowhere when its popup unmounts with focus outside, past hidden targets after a popup opened it),
+// and a dialog opened with an unrelated popover: which is hidden, which press closes which.
 
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import testingUserEvent from "@testing-library/user-event";
@@ -10,9 +10,12 @@ import { page, userEvent } from "vitest/browser";
 
 import { settle, nextFrame } from "../../kit/kit-frames.js";
 import { liftPopups } from "../../kit/kit-style.js";
+import SelectOpensDialog from "../select/fixtures/select-opens-dialog.svelte";
+import DialogAfterDefaultOpenPopover from "./fixtures/dialog-after-default-open-popover.svelte";
 import DialogBasic from "./fixtures/dialog-basic.svelte";
 import DialogCloseConfirmation from "./fixtures/dialog-close-confirmation.svelte";
 import DialogNonmodalLeak from "./fixtures/dialog-nonmodal-leak.svelte";
+import DialogPopoverHidesTrigger from "./fixtures/dialog-popover-hides-trigger.svelte";
 import DialogScrollAreaTrapFocus from "./fixtures/dialog-scroll-area-trap-focus.svelte";
 import DialogUnmountedWithFocusOutside from "./fixtures/dialog-unmounted-with-focus-outside.svelte";
 import DialogUnrelatedPopups from "./fixtures/dialog-unrelated-popups.svelte";
@@ -284,6 +287,68 @@ describe("Dialog.Root with an unrelated popover", () => {
 		expect(popoverPortal.getAttribute("aria-hidden")).toBe(null);
 		expect(popoverPortal.hasAttribute("data-sohedra-inert")).toBe(true);
 	});
+});
+
+// The element focused before the dialog opened can be hidden by then, as an item of a closed
+// popup is: focus returns to the newest earlier element that can take it, never to one hidden or
+// behind a modal popup, and never to a trigger that was never focused.
+describe("Dialog.Root opened from a popup", () => {
+	it.each([
+		{ name: "", keepMountedDialog: false },
+		{ name: " (the dialog kept mounted)", keepMountedDialog: true },
+	])(
+		"returns focus to the trigger of the select whose item opened it$name",
+		async ({ keepMountedDialog }) => {
+			await render(SelectOpensDialog, { keepMountedDialog });
+			const sourceTrigger = page.getByTestId("source-trigger");
+
+			await userEvent.click(sourceTrigger);
+			await userEvent.click(page.getByRole("option", { name: "Custom" }));
+			const close = page.getByRole("button", { name: "Close" });
+			await expect.element(close).toHaveFocus();
+
+			await userEvent.keyboard("{Escape}");
+
+			await expect.element(sourceTrigger).toHaveFocus();
+		},
+	);
+
+	it("leaves the trigger of a popover open on mount without focus when it closes", async () => {
+		const screen = await render(DialogAfterDefaultOpenPopover);
+		await userEvent.click(page.getByRole("button", { name: "Got it" }));
+		await expect.element(page.getByRole("button", { name: "Got it" })).not.toBeInTheDocument();
+		(document.activeElement as HTMLElement | null)?.blur();
+
+		screen.component.openDialog();
+		await expect.element(page.getByRole("button", { name: "Close" })).toHaveFocus();
+		await userEvent.keyboard("{Escape}");
+
+		await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+		await settle();
+		await expect.element(page.getByRole("button", { name: "Tip" })).not.toHaveFocus();
+	});
+
+	it.each([
+		{ name: "its trigger", live: false },
+		// A live region stays exposed to assistive technology behind a modal popup.
+		{ name: "its trigger in a live region", live: true },
+	])(
+		"doesn't move focus behind it to $name when a popover in it hides its own trigger",
+		async ({ live }) => {
+			await render(DialogPopoverHidesTrigger, { live });
+			// Hidden too: behind the open dialog, the trigger outside a live region is aria-hidden.
+			const dialogTrigger = page.getByRole("button", { name: "Create", includeHidden: true });
+			await userEvent.click(dialogTrigger);
+			await userEvent.click(page.getByRole("button", { name: "Template" }));
+
+			await userEvent.click(page.getByRole("button", { name: "Blank" }));
+
+			await expect.element(page.getByRole("button", { name: "Blank" })).not.toBeInTheDocument();
+			await settle();
+			await expect.element(page.getByRole("dialog")).toBeInTheDocument();
+			await expect.element(dialogTrigger).not.toHaveFocus();
+		},
+	);
 });
 
 describe("Dialog.Root with every part", () => {

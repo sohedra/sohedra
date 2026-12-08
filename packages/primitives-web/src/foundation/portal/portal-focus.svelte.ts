@@ -59,16 +59,19 @@ export function useFocusPortal(options: () => PortalOptions): FocusPortal {
 			return;
 		}
 		const onFocus = (event: FocusEvent) => {
-			if (event.relatedTarget && isOutsideEvent(event)) {
-				if (event.type === "focusin") {
-					if (focusInsideDisabled) {
-						enableFocusInside(node);
-						focusInsideDisabled = false;
-					}
-				} else {
-					disableFocusInside(node);
-					focusInsideDisabled = true;
+			if (!isOutsideEvent(event)) {
+				return;
+			}
+			// Focus can enter with no related target, as when a popup in a sibling portal returns it
+			// after its focused element was removed.
+			if (event.type === "focusin") {
+				if (focusInsideDisabled) {
+					enableFocusInside(node);
+					focusInsideDisabled = false;
 				}
+			} else if (event.relatedTarget) {
+				disableFocusInside(node);
+				focusInsideDisabled = true;
 			}
 		};
 		const offs = [

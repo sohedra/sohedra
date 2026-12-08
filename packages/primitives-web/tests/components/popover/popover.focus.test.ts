@@ -1,6 +1,6 @@
 // Popover's focus: Tab out of the popup, untabbable content after an outside press, where focus
-// returns when the popup closes, a closing popup out of the focus order, and a focusout to the
-// window.
+// returns when the popup closes (a field that focuses itself as the trigger hides keeps it), a
+// closing popup out of the focus order, and a focusout to the window.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
@@ -13,6 +13,7 @@ import PopoverClosing from "./fixtures/popover-closing.svelte";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
 import PopoverDisappearingTrigger from "./fixtures/popover-disappearing-trigger.svelte";
 import PopoverProgrammaticOpen from "./fixtures/popover-programmatic-open.svelte";
+import PopoverRenameOnClose from "./fixtures/popover-rename-on-close.svelte";
 
 /** Two frames, so queued focus handling and frame callbacks have run. */
 async function twoFrames() {
@@ -163,6 +164,38 @@ describe("Popover focus", () => {
 			await userEvent.click(page.getByRole("button", { name: "Close" }));
 			await expect.poll(() => page.getByTestId("content").query()).toBe(null);
 			await expect.element(fallback).toHaveFocus();
+		});
+	});
+
+	describe("with a trigger that hides after the close", () => {
+		/** Opens and closes "Other" (left in the focus history), then renames from "Actions". */
+		async function renameAfterOther() {
+			await userEvent.click(page.getByRole("button", { name: "Other" }));
+			await expect.element(page.getByRole("button", { name: "Item" })).toBeVisible();
+			await userEvent.keyboard("{Escape}");
+			await expect.element(page.getByRole("button", { name: "Item" })).not.toBeInTheDocument();
+
+			await userEvent.click(page.getByRole("button", { name: "Actions" }));
+			await userEvent.click(page.getByRole("button", { name: "Rename" }));
+			await expect.element(page.getByRole("textbox", { name: "Name" })).toBeInTheDocument();
+			await expect.element(page.getByRole("button", { name: "Rename" })).not.toBeInTheDocument();
+			await twoFrames();
+		}
+
+		// A field focuses itself in the trigger's place: focus stays on the field, not on an element
+		// focused before an earlier popover opened.
+		it("leaves focus on a field that focuses itself", async () => {
+			await render(PopoverRenameOnClose);
+			await renameAfterOther();
+
+			await expect.element(page.getByRole("textbox", { name: "Name" })).toHaveFocus();
+		});
+
+		it("focuses the trigger of an earlier popover when nothing else took focus", async () => {
+			await render(PopoverRenameOnClose, { autofocus: false });
+			await renameAfterOther();
+
+			await expect.element(page.getByRole("button", { name: "Other" })).toHaveFocus();
 		});
 	});
 

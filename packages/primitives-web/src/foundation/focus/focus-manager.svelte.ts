@@ -812,25 +812,27 @@ export function useFocusManager(
 								focusOptions.focusVisible = true;
 							}
 							tabbableReturnElement.focus(focusOptions);
-							// A target in the document can be hidden (a control of a closed popup that stays
-							// mounted), and focusing it does nothing: focus goes to the newest element focused
-							// before a popup opened that can take it, unless focus moved on since the close.
-							const focused = activeElement(doc);
-							if (
-								returnsToHistory({
-									targetTookFocus: focused === tabbableReturnElement,
-									targetVisible: isElementVisible(tabbableReturnElement),
-									onBody: !focused || focused === doc.body,
-									inside: contains(positioner, focused),
-								})
-							) {
-								const fallback = getFirstTabbableElement(
-									getFocusablePreviouslyFocusedElement() ?? null,
-								);
-								if (isHTMLElement(fallback)) {
-									fallback.focus(focusOptions);
+							// A hidden target takes no focus: it goes to the newest element focused before a
+							// popup opened that can take it, unless focus moved on since the close. Checked a
+							// microtask later, after a field the closing update added focused itself.
+							webScheduler.microtask(() => {
+								const focused = activeElement(doc);
+								if (
+									returnsToHistory({
+										targetTookFocus: focused === tabbableReturnElement,
+										targetVisible: isElementVisible(tabbableReturnElement),
+										onBody: !focused || focused === doc.body,
+										inside: contains(positioner, focused),
+									})
+								) {
+									const fallback = getFirstTabbableElement(
+										getFocusablePreviouslyFocusedElement() ?? null,
+									);
+									if (isHTMLElement(fallback)) {
+										fallback.focus(focusOptions);
+									}
 								}
-							}
+							});
 						}
 						// A cancelled return must also clear suppression before the next close.
 						preventReturnFocus = false;

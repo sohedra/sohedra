@@ -282,6 +282,49 @@ describe("markOthers", () => {
 		expect(liveSibling).not.toHaveAttribute("aria-hidden");
 	});
 
+	// `aria-live="off"` makes no live region: its content is hidden like the rest of the page.
+	it('hides aria-live="off" regions, in any letter case', () => {
+		const keep = document.createElement("div");
+		const offRegion = document.createElement("div");
+		offRegion.setAttribute("aria-live", "off");
+		offRegion.append(document.createElement("button"));
+		const upperCaseOffRegion = document.createElement("div");
+		upperCaseOffRegion.setAttribute("aria-live", "OFF");
+		upperCaseOffRegion.append(document.createElement("button"));
+		document.body.append(keep, offRegion, upperCaseOffRegion);
+
+		const cleanup = markOthers([keep], { ariaHidden: true, mark: false });
+
+		expect(offRegion).toHaveAttribute("aria-hidden", "true");
+		expect(upperCaseOffRegion).toHaveAttribute("aria-hidden", "true");
+
+		cleanup();
+
+		expect(offRegion).not.toHaveAttribute("aria-hidden");
+		expect(upperCaseOffRegion).not.toHaveAttribute("aria-hidden");
+	});
+
+	it('leaves a live region inside an aria-live="off" region exposed, and hides its siblings', () => {
+		const keep = document.createElement("div");
+		const offRegion = document.createElement("div");
+		offRegion.setAttribute("aria-live", "off");
+		const nestedLiveRegion = document.createElement("div");
+		nestedLiveRegion.setAttribute("aria-live", "polite");
+		const offSibling = document.createElement("button");
+		offRegion.append(nestedLiveRegion, offSibling);
+		document.body.append(keep, offRegion);
+
+		const cleanup = markOthers([keep], { ariaHidden: true, mark: false });
+
+		expect(offRegion).not.toHaveAttribute("aria-hidden");
+		expect(nestedLiveRegion).not.toHaveAttribute("aria-hidden");
+		expect(offSibling).toHaveAttribute("aria-hidden", "true");
+
+		cleanup();
+
+		expect(offSibling).not.toHaveAttribute("aria-hidden");
+	});
+
 	it("does not recurse forever for a target inside an anchor in a shadow root", () => {
 		const host = document.createElement("div");
 		document.body.appendChild(host);

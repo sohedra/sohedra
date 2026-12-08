@@ -85,7 +85,10 @@ function release(element: Element, attribute: MarkedAttribute, locks: AttributeL
 }
 
 interface MarkOthersOptions {
-	/** Whether outside elements get `aria-hidden`. */
+	/**
+	 * Whether outside elements get `aria-hidden`. Live regions stay exposed, but not
+	 * `aria-live="off"` ones: that value makes no live region.
+	 */
 	ariaHidden?: boolean | undefined;
 	/** Whether outside elements get the inert marker. */
 	mark?: boolean | undefined;
@@ -160,7 +163,10 @@ export function markOthers(avoidElements: Element[], options: MarkOthersOptions 
 	};
 
 	if (ariaHidden) {
-		const ariaLive = correctElements(body, Array.from(body.querySelectorAll("[aria-live]")));
+		const ariaLive = correctElements(
+			body,
+			Array.from(body.querySelectorAll('[aria-live]:not([aria-live="off" i])')),
+		);
 		const control = avoid.concat(ariaLive);
 		collectOutsideElements(body, buildKeepSet(control), new Set(control)).forEach((node) => {
 			take(node, ARIA_HIDDEN, locks.ariaHidden);

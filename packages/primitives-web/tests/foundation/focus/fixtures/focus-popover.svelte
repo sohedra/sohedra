@@ -1,7 +1,7 @@
 <!--
   A click-opened Popover for the focus manager's cases, with `content` and `withClose` in its
-  popup and buttons outside it that set the bound `open`, which the demo doesn't have. The buttons
-  Tab moves through carry `tabindex="0"`: WebKit's Tab skips a button without one.
+  popup, buttons outside it that set the bound `open`, and a second trigger, which the demo
+  doesn't have. The buttons Tab moves through carry `tabindex="0"`: WebKit's Tab skips the rest.
 -->
 <script lang="ts">
 	import type { PopoverStore } from "@sohedra/primitives-core/popover";
@@ -33,6 +33,7 @@
 		outsideClose = false,
 		controlled = false,
 		reopenOnClose = false,
+		secondTrigger = false,
 		onStore,
 	}: {
 		open?: boolean;
@@ -49,6 +50,8 @@
 		outsideClose?: boolean;
 		controlled?: boolean;
 		reopenOnClose?: boolean;
+		/** A second trigger (`data-testid="second-anchor"`) after the first. */
+		secondTrigger?: boolean;
 		onStore?: (store: PopoverStore<unknown, WebTypes>) => void;
 	} = $props();
 
@@ -75,6 +78,7 @@
 <Popover.Root bind:open {...rootProps}>
 	{#if onStore}<StoreProbe {onStore} />{/if}
 	<Popover.Trigger data-testid="anchor" {...triggerProps}>anchor</Popover.Trigger>
+	{#if secondTrigger}<Popover.Trigger data-testid="second-anchor">second</Popover.Trigger>{/if}
 	<Popover.Portal {...portalProps}>
 		<Popover.Positioner>
 			<Popover.Popup data-testid="popup" {...popupProps}>

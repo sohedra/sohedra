@@ -1,6 +1,6 @@
 // Select.Trigger: the error outside a root, focus landing on it while the popup is open, the release
-// of a press that opened the select (in a shadow root too), the disabled trigger, the placeholder
-// state, the attributes that follow the popup, and aria-required.
+// of a press that opened the select (in a shadow root too), a screen reader's press, the disabled
+// trigger, the placeholder state, the attributes that follow the popup, and aria-required.
 
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -8,10 +8,11 @@ import { page, userEvent } from "vitest/browser";
 
 import { Select } from "#lib/components/select/index.js";
 
-import { dispatch } from "../../kit/kit-events.js";
+import { dispatch, screenReaderPress } from "../../kit/kit-events.js";
 import { nextTask } from "../../kit/kit-frames.js";
 import { holdPointer } from "../../kit/kit-pointer.js";
 import SelectDemo from "./fixtures/select-demo.svelte";
+import SelectOpensDialog from "./fixtures/select-opens-dialog.svelte";
 
 const AB = [
 	{ value: "a", label: "a" },
@@ -179,6 +180,54 @@ describe("Select.Trigger", () => {
 
 				await expect.element(trigger()).toHaveAttribute("aria-expanded", "false");
 			});
+		});
+	});
+
+	// A screen reader moves focus to its cursor only after the press: the trigger takes focus first,
+	// so the popup doesn't remember the control focused before as where focus returns.
+	describe("a screen reader's press", () => {
+		const outside = () => page.getByRole("button", { name: "Outside" });
+
+		it("focuses the trigger before it opens the popup", async () => {
+			const onfocus = vi.fn();
+			await render(SelectDemo, { triggerProps: { onfocus } });
+			(outside().element() as HTMLElement).focus();
+
+			screenReaderPress(trigger());
+
+			await expect.element(listbox()).toBeVisible();
+			expect(onfocus).toHaveBeenCalledOnce();
+		});
+
+		it("leaves focus where it is when the press's default was prevented", async () => {
+			const onfocus = vi.fn();
+			await render(SelectDemo, {
+				triggerProps: { onfocus, onmousedown: (event) => event.preventDefault() },
+			});
+			(outside().element() as HTMLElement).focus();
+
+			screenReaderPress(trigger());
+
+			await expect.element(listbox()).toBeVisible();
+			expect(onfocus).not.toHaveBeenCalled();
+		});
+
+		it("returns focus to the trigger from a dialog an item opened, all pressed with a screen reader", async () => {
+			await render(SelectOpensDialog);
+			const sourceTrigger = page.getByTestId("source-trigger");
+			// The reader's cursor moves to the trigger and leaves DOM focus on the control before it.
+			(page.getByRole("button", { name: "Before" }).element() as HTMLElement).focus();
+
+			screenReaderPress(sourceTrigger);
+			const item = page.getByRole("option", { name: "Custom" });
+			await expect.element(item).toHaveFocus();
+			screenReaderPress(item);
+			const close = page.getByRole("button", { name: "Close" });
+			await expect.element(close).toHaveFocus();
+			screenReaderPress(close);
+
+			await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+			await expect.element(sourceTrigger).toHaveFocus();
 		});
 	});
 

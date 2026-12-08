@@ -3,6 +3,7 @@
 // state: focus is one per document.
 
 import { getNodeName, isElementVisible } from "../kernel/index.js";
+import { INERT_MARKER } from "./focus-markers.js";
 
 const LIST_LIMIT = 20;
 let previouslyFocusedElements: WeakRef<Element>[] = [];
@@ -32,11 +33,14 @@ export function getPreviouslyFocusedElement(): Element | undefined {
 }
 
 /**
- * Whether `element` can take focus now: it is shown, and not in content that an open popup or
- * the app has made inert or hidden from assistive technology.
+ * Whether `element` can take focus now: it is shown, and not in content that the app has made
+ * inert or hidden from assistive technology, or that lies outside an open popup.
  */
 function canTakeFocus(element: Element): boolean {
-	return isElementVisible(element) && !element.closest('[inert], [aria-hidden="true"]');
+	return (
+		isElementVisible(element) &&
+		!element.closest(`[inert], [aria-hidden="true"], [${INERT_MARKER}]`)
+	);
 }
 
 /**

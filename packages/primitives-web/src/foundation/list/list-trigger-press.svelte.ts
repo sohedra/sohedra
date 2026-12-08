@@ -40,6 +40,7 @@ export interface ListTriggerPressProps {
 /**
  * A list popup's trigger press. A mouse press waits a frame for focus to land on the trigger
  * before it opens (no `:focus-visible`), unless it is on a text field or a screen reader's; a
+ * screen reader's press that opens focuses the trigger first, unless its default was prevented. A
  * click without a pointer (a key, a program) opens on `click`. Pending frames and listeners never
  * outlive the trigger.
  */
@@ -84,6 +85,11 @@ export function useListTriggerPress(view: ListTriggerPressView): ListTriggerPres
 		);
 		const source = { eventType: getInteractionEventType(event) };
 		if (typeable || pressType === "virtual") {
+			// A screen reader moves focus to its cursor only after the press: without this, the popup
+			// remembers the element focused before as where focus returns.
+			if (!popup.open && !typeable && !event.defaultPrevented) {
+				element.focus({ preventScroll: true });
+			}
 			popup.setOpen(next, details, source);
 			return;
 		}

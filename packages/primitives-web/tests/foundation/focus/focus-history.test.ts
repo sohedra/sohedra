@@ -7,6 +7,7 @@ import {
 	addPreviouslyFocusedElement,
 	getFocusablePreviouslyFocusedElement,
 } from "#lib/foundation/focus/focus-history.js";
+import { INERT_MARKER } from "#lib/foundation/focus/index.js";
 
 const added: Element[] = [];
 
@@ -55,6 +56,17 @@ describe("getFocusablePreviouslyFocusedElement", () => {
 		addPreviouslyFocusedElement(shown);
 		addPreviouslyFocusedElement(behindModal);
 		addPreviouslyFocusedElement(inert);
+
+		expect(getFocusablePreviouslyFocusedElement()).toBe(shown);
+	});
+
+	// A live region behind a modal popup stays exposed to assistive technology, but carries the
+	// marker every open popup sets outside it.
+	it("passes over elements outside an open popup, which carry its marker", () => {
+		const shown = button();
+		const behindPopup = button({ [INERT_MARKER]: "" });
+		addPreviouslyFocusedElement(shown);
+		addPreviouslyFocusedElement(behindPopup);
 
 		expect(getFocusablePreviouslyFocusedElement()).toBe(shown);
 	});

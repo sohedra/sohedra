@@ -13,11 +13,11 @@ import FocusTriggerGuardsPopover from "./fixtures/focus-trigger-guards-popover.s
 const GUARD = "data-sohedra-focus-guard";
 
 describe("the trigger of a hover-opened popover", () => {
-	async function setup() {
+	async function setup(triggerProps: { tabindex?: number } = {}) {
 		const onOpenChange = vi.fn();
 		const screen = await render(FocusPopover, {
 			rootProps: { onOpenChange },
-			triggerProps: { openOnHover: true, delay: 0 },
+			triggerProps: { openOnHover: true, delay: 0, ...triggerProps },
 			before: true,
 			after: true,
 		});
@@ -61,6 +61,22 @@ describe("the trigger of a hover-opened popover", () => {
 		expect(popup.query()).not.toBe(null);
 		expect(onOpenChange).not.toHaveBeenCalled();
 	});
+
+	it.each([
+		{ tabindex: 0, result: "onto the trigger", destination: "anchor" },
+		{ tabindex: -1, result: "past a trigger out of the tab order", destination: "after" },
+	])(
+		"lets Tab go from the element before the trigger $result",
+		async ({ tabindex, destination }) => {
+			const { screen, popup } = await setup({ tabindex });
+			screen.getByTestId("before").element().focus();
+
+			await userEvent.tab();
+
+			await expect.element(screen.getByTestId(destination)).toHaveFocus();
+			expect(popup.query()).not.toBe(null);
+		},
+	);
 
 	it("renders no focus guards around the trigger", async () => {
 		const { trigger } = await setup();
@@ -159,6 +175,24 @@ describe("the trigger of a non-modal popover", () => {
 			},
 		);
 	});
+
+	// The closing popup is inert and focus is back on its trigger as the close starts, so Tab moves
+	// on from the trigger; the guards after the trigger are gone by then.
+	it("moves focus past the trigger when Tab is pressed during the exit animation", async () => {
+		await render(FocusTriggerGuardsPopover, { scenario: "exit", tabindex: 0 });
+		await openPopup();
+		await userEvent.keyboard("{Escape}");
+		await expect.element(page.getByTestId("popup")).toHaveAttribute("data-ending-style");
+
+		await userEvent.tab();
+
+		const after = page.getByTestId("after").element();
+		expect(after).toHaveFocus();
+		await vi.waitFor(() => {
+			expect(page.getByTestId("popup").query()).toBe(null);
+		});
+		expect(after).toHaveFocus();
+	});
 });
 
 describe("the trigger of a popover inside a modal dialog", () => {
@@ -187,5 +221,39 @@ describe("the trigger of a popover inside a modal dialog", () => {
 				expect(destination.element()).toHaveFocus();
 			});
 		});
+	});
+});
+
+// Opened by the app, a popover with two triggers has no trigger that owns it, so no guards render
+// around either: Tab out of the popup goes on through the guards around its portal.
+describe("a non-modal popover the app opened, with no trigger that owns it", () => {
+	async function setup() {
+		const screen = await render(FocusPopover, {
+			controlled: true,
+			secondTrigger: true,
+			before: true,
+			after: true,
+		});
+		await userEvent.click(screen.getByTestId("controlled-open"));
+		await expect.element(screen.getByTestId("child")).toHaveFocus();
+		// A trigger's guards are the ones without a side: the popup's and the portal's have one.
+		expect(document.querySelectorAll(`[${GUARD}]:not([data-type])`)).toHaveLength(0);
+		return screen;
+	}
+
+	it("lets Tab go on to the element after the popover's place in the page", async () => {
+		const screen = await setup();
+
+		await userEvent.tab();
+
+		await expect.element(screen.getByTestId("controlled-open")).toHaveFocus();
+	});
+
+	it("lets Shift+Tab go back to the trigger before the popover's place in the page", async () => {
+		const screen = await setup();
+
+		await userEvent.tab({ shift: true });
+
+		await expect.element(screen.getByTestId("second-anchor")).toHaveFocus();
 	});
 });

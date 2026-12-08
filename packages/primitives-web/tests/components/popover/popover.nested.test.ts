@@ -1,6 +1,6 @@
 // A Popover with a popup nested in its own: a popover in its tree (kept mounted, unmounted while
-// open, opened on hover), and a preview card or tooltip from another tree. Hover moves are
-// sent as the original sends them, from element to element.
+// open, opened on hover), a select whose close keeps the content tabbable, and a preview card or
+// tooltip from another tree. Hover moves are sent as the original sends them.
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
@@ -9,6 +9,7 @@ import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
 import { fakeHover } from "../../kit/kit-hover.js";
 import PopoverNested from "./fixtures/popover-nested.svelte";
+import PopoverSelectInDialog from "./fixtures/popover-select-in-dialog.svelte";
 
 const parent = () => page.getByTestId("parent");
 const child = () => page.getByTestId("child");
@@ -163,5 +164,34 @@ describe("Popover with a popup from another tree nested in it", () => {
 
 		// A tooltip joins no tree, so its popup isn't part of the popover.
 		await expect.element(parent()).not.toBeInTheDocument();
+	});
+});
+
+// Focus left the popover's portal for the select's, so the popover's content left the tab order;
+// it comes back when focus returns, also when the select's focused item was removed first.
+describe("Popover with a select nested in it, both in one container", () => {
+	it.each([
+		{ name: "Escape", key: "{Escape}" },
+		{ name: "choosing an item", key: "{Enter}" },
+	])("keeps the popover's content tabbable after the select closes with $name", async ({ key }) => {
+		await render(PopoverSelectInDialog);
+		(page.getByRole("button", { name: "Toggle" }).element() as HTMLElement).focus();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(page.getByTestId("popover-popup")).toBeVisible();
+
+		const selectTrigger = page.getByRole("combobox", { name: "Open nested" });
+		(selectTrigger.element() as HTMLElement).focus();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(page.getByRole("option", { name: "Item" })).toHaveFocus();
+
+		await userEvent.keyboard(key);
+
+		await expect.element(selectTrigger).toHaveAttribute("aria-expanded", "false");
+		await expect.element(selectTrigger).toHaveFocus();
+		await expect.element(selectTrigger).not.toHaveAttribute("tabindex", "-1");
+
+		await userEvent.tab();
+
+		await expect.element(page.getByTestId("focus-target")).toHaveFocus();
 	});
 });

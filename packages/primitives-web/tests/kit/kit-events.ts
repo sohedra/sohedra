@@ -73,3 +73,16 @@ export function moveOnto(target: EventTarget | Locator): void {
 	}
 	dispatch(target, "mousemove", { movementX: 1, movementY: 1 });
 }
+
+/**
+ * A screen reader's press on `target` as Chromium reports it (TalkBack, VoiceOver, NVDA): a 1×1
+ * mouse press with no pressure and no buttons, then a click with `detail: 0`. Focus stays put.
+ */
+export function screenReaderPress(target: EventTarget | Locator): void {
+	const pointer = { pointerType: "mouse", width: 1, height: 1, pressure: 0 };
+	dispatch(target, "pointerdown", { ...pointer, detail: 0, buttons: 0 });
+	dispatch(target, "mousedown", { detail: 0 });
+	dispatch(target, "pointerup", pointer);
+	dispatch(target, "mouseup", { detail: 0 });
+	dispatch(target, "click", { detail: 0 });
+}
