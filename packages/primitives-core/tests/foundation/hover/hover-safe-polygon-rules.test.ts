@@ -158,6 +158,37 @@ describe("SafePolygon", () => {
 		},
 	);
 
+	it.each([
+		{
+			placement: "right",
+			anchor: box(0, 0, 100, 30),
+			popup: box(120, 0, 100, 200),
+			leave: [100, 15],
+			inside: [110, 100],
+			outside: [110, 115],
+		},
+		{
+			placement: "bottom",
+			anchor: box(0, 0, 30, 100),
+			popup: box(0, 120, 200, 100),
+			leave: [15, 100],
+			inside: [100, 110],
+			outside: [115, 110],
+		},
+	] as const)(
+		"stays inside the diagonal polygon and closes just outside it on $placement placement",
+		({ placement, anchor, popup, leave, inside, outside }) => {
+			const at = (point: readonly [number, number]) =>
+				move(point[0], point[1], { measure: () => ({ anchor, popup }), now: 10 });
+			const polygon = new SafePolygon(placement, leave[0], leave[1], 0);
+
+			// Both points are outside the rectangular trough: only the diagonal polygon holds the
+			// first one.
+			expect(polygon.decide(at(inside))).not.toBe("close");
+			expect(polygon.decide(at(outside))).toBe("close");
+		},
+	);
+
 	it.each(["top", "bottom", "left", "right"] as const)(
 		"closes when moving away from corridor on %s placement",
 		(placement) => {

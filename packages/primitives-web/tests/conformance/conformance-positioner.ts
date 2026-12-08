@@ -1,6 +1,6 @@
 // The suite every popup's Positioner runs (Select first): `sideOffset` and `alignOffset`, what an
-// offset function reads after a flip and right to left, the rest at `collisionPadding`, transform
-// positioning (top/left in a Viewport), and axe while positioned.
+// offset function reads after a flip and right to left, the rest at `collisionPadding`, the default
+// side and collision avoidance, transform positioning (top/left in a Viewport), and axe.
 import type {
 	Align,
 	CollisionAvoidance,
@@ -54,7 +54,20 @@ export type PositionerConformanceSetup = {
 	 * `top`/`left` instead of a transform.
 	 */
 	viewport?: boolean;
+	/** The side the Positioner places the popup on when `side` isn't set. Default `"bottom"`. */
+	defaultSide?: Side;
+	/**
+	 * The `collisionAvoidance` the Positioner uses when it isn't set: `"popup"` falls back to the
+	 * perpendicular axis when neither side fits, `"dropdown"` doesn't. Default `"dropdown"`.
+	 */
+	defaultCollisionAvoidance?: "popup" | "dropdown";
 };
+
+/** What each `collisionAvoidance` default does to a popup that fits only beside its anchor. */
+const collisionDefaults = {
+	popup: { collisionAvoidance: { fallbackAxisSide: "end" }, side: /^right$/ },
+	dropdown: { collisionAvoidance: { fallbackAxisSide: "none" }, side: /^(top|bottom)$/ },
+} as const;
 
 // The anchor sits at the viewport origin and the popup is centered below it, so the positioner
 // starts at x = (anchorWidth - popupWidth) / 2 and y = anchorHeight.
@@ -239,6 +252,41 @@ export function describePositionerConformance(
 			await expect
 				.poll(() => Math.round(positioner().element().getBoundingClientRect().top))
 				.toBe(collisionPadding);
+		});
+
+		it("places the popup on the default side when it fits", async () => {
+			await renderPositioner({ style: "position: fixed; top: 200px; left: 200px" });
+
+			await expect.poll(() => positioner().element().style.opacity).not.toBe("0");
+			expect(positioner().element()).toHaveAttribute("data-side", setup().defaultSide ?? "bottom");
+		});
+
+		describe("prop: collisionAvoidance", () => {
+			// The popup fits neither above nor below the anchor, but beside it: only a fallback to the
+			// perpendicular axis moves it to the side.
+			const renderTallPopup = (collisionAvoidance?: CollisionAvoidance) =>
+				renderPositioner({
+					positioner: { side: "bottom", ...(collisionAvoidance && { collisionAvoidance }) },
+					popup: { style: `width: ${popupWidth}px; height: 75vh` },
+					style: "position: fixed; top: 50%; left: 16px",
+				});
+
+			it("uses the component's default when the prop is not set", async () => {
+				const fallback = collisionDefaults[setup().defaultCollisionAvoidance ?? "dropdown"];
+				await renderTallPopup();
+
+				await expect.poll(() => positioner().element().style.opacity).not.toBe("0");
+				expect(positioner().element().getAttribute("data-side")).toMatch(fallback.side);
+			});
+
+			it("uses the prop over the default", async () => {
+				const other =
+					collisionDefaults[setup().defaultCollisionAvoidance === "popup" ? "dropdown" : "popup"];
+				await renderTallPopup(other.collisionAvoidance);
+
+				await expect.poll(() => positioner().element().style.opacity).not.toBe("0");
+				expect(positioner().element().getAttribute("data-side")).toMatch(other.side);
+			});
 		});
 
 		it("uses transform positioning without Viewport", async () => {

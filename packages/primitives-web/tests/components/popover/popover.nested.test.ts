@@ -1,0 +1,167 @@
+// A Popover with a popup nested in its own: a popover in its tree (kept mounted, unmounted while
+// open, opened on hover), and a preview card or tooltip from another tree. Hover moves are
+// sent as the original sends them, from element to element.
+import { describe, expect, it } from "vitest";
+import { render } from "vitest-browser-svelte";
+import { page, userEvent } from "vitest/browser";
+
+import { dispatch } from "../../kit/kit-events.js";
+import { settle } from "../../kit/kit-frames.js";
+import { fakeHover } from "../../kit/kit-hover.js";
+import PopoverNested from "./fixtures/popover-nested.svelte";
+
+const parent = () => page.getByTestId("parent");
+const child = () => page.getByTestId("child");
+const parentPositioner = () => page.getByTestId("parent-positioner").element();
+
+/** The pointer leaves `from` for `to`, and enters `to`. */
+function moveInto(from: Element, to: Element) {
+	dispatch(from, "mouseleave", { relatedTarget: to });
+	dispatch(to, "mouseenter");
+}
+
+/** Opens the parent on hover and moves the pointer into its positioner. */
+async function hoverParentOpen() {
+	const trigger = page.getByRole("button", { name: "Parent" }).element();
+	fakeHover(trigger);
+	await settle();
+	moveInto(trigger, parentPositioner());
+	await settle();
+}
+
+/** Focuses the parent's own button, outside every nested popup and trigger. */
+async function focusInsideParent() {
+	(page.getByRole("button", { name: "Inside parent" }).element() as HTMLElement).focus();
+	await settle();
+}
+
+describe("Popover nested in a popover", () => {
+	it("closes on Escape and on an outside press while a kept-mounted popover nested in it is closed", async () => {
+		await render(PopoverNested, { childKeepMounted: true, outside: true });
+		const trigger = page.getByRole("button", { name: "Parent" });
+
+		await userEvent.click(trigger);
+		await expect.element(parent()).toBeVisible();
+		expect(child().element()).not.toBeVisible();
+
+		await userEvent.keyboard("{Escape}");
+		await expect.element(parent()).not.toBeInTheDocument();
+
+		await userEvent.click(trigger);
+		await expect.element(parent()).toBeVisible();
+
+		await userEvent.click(page.getByRole("button", { name: "Outside" }));
+		await expect.element(parent()).not.toBeInTheDocument();
+	});
+
+	it("closes on Escape once a nested popover closed after its portal unmounted while open", async () => {
+		const screen = await render(PopoverNested, {
+			parentDefaultOpen: true,
+			childOpen: true,
+		});
+		await expect.element(child()).toBeVisible();
+
+		// The nested popover's portal unmounts while it is open, and then the popover closes.
+		await screen.rerender({ childOpen: true, childPortal: false });
+		await screen.rerender({ childOpen: false, childPortal: false });
+
+		await focusInsideParent();
+		await userEvent.keyboard("{Escape}");
+
+		await expect.element(parent()).not.toBeInTheDocument();
+	});
+
+	it("closes only an open kept-mounted nested popover on Escape from the parent, then the parent", async () => {
+		await render(PopoverNested, { childKeepMounted: true });
+
+		await userEvent.click(page.getByRole("button", { name: "Parent" }));
+		await expect.element(parent()).toBeVisible();
+		expect(child().element()).not.toBeVisible();
+
+		await userEvent.click(page.getByRole("button", { name: "Child" }));
+		await expect.element(child()).toBeVisible();
+		// Focus leaving the child's trigger before it reaches the child's popup closes the child.
+		await expect.element(child()).toHaveFocus();
+		await focusInsideParent();
+		expect(child().element()).toBeVisible();
+
+		await userEvent.keyboard("{Escape}");
+		await expect.element(child()).not.toBeVisible();
+		expect(parent().element()).toBeVisible();
+
+		await userEvent.keyboard("{Escape}");
+		await expect.element(parent()).not.toBeInTheDocument();
+	});
+
+	describe("opened on hover", () => {
+		it("closes on leave while a kept-mounted popover nested in it is closed", async () => {
+			await render(PopoverNested, { parentHover: true, childKeepMounted: true });
+
+			await hoverParentOpen();
+			expect(parent().element()).toBeVisible();
+			// The nested popover stays mounted while closed.
+			expect(child().element()).not.toBeVisible();
+
+			dispatch(parentPositioner(), "mouseleave", { relatedTarget: document.body });
+
+			await expect.element(parent()).not.toBeInTheDocument();
+		});
+
+		it("stays open when the pointer leaves it for an open popover nested in it", async () => {
+			await render(PopoverNested, { parentHover: true, childHover: true });
+
+			await hoverParentOpen();
+			const childTrigger = page.getByRole("button", { name: "Child" }).element();
+			fakeHover(childTrigger);
+			await expect.element(child()).toBeInTheDocument();
+			expect(parent().element()).toBeVisible();
+
+			const childPositioner = page.getByTestId("child-positioner").element();
+			dispatch(childTrigger, "mouseleave", { relatedTarget: childPositioner });
+			moveInto(parentPositioner(), childPositioner);
+			await settle();
+
+			expect(parent().element()).toBeVisible();
+			expect(child().element()).toBeVisible();
+		});
+	});
+});
+
+// These pin what upstream does today, limits included, so that a change to it is a decision.
+describe("Popover with a popup from another tree nested in it", () => {
+	it("closes along with a hover-opened preview card in it on Escape from the popover", async () => {
+		await render(PopoverNested, { inner: "preview-card" });
+
+		await userEvent.click(page.getByRole("button", { name: "Parent" }));
+		await expect.element(parent()).toBeVisible();
+		await focusInsideParent();
+
+		fakeHover(page.getByText("Card").element());
+		await expect.element(page.getByTestId("card-popup")).toBeInTheDocument();
+		// Focus stays in the popover, outside the preview card and its trigger.
+		expect(page.getByRole("button", { name: "Inside parent" }).element()).toHaveFocus();
+
+		await userEvent.keyboard("{Escape}");
+
+		// The preview card is in another tree, so it doesn't keep the Escape from the popover.
+		await expect.element(page.getByTestId("card-popup")).not.toBeInTheDocument();
+		await expect.element(parent()).not.toBeInTheDocument();
+	});
+
+	it("closes when opened on hover and the pointer leaves it for a tooltip opened in it", async () => {
+		await render(PopoverNested, { inner: "tooltip", parentHover: true });
+
+		await hoverParentOpen();
+		const tooltipTrigger = page.getByRole("button", { name: "Tooltip" }).element();
+		fakeHover(tooltipTrigger);
+		await expect.element(page.getByTestId("tooltip-popup")).toBeInTheDocument();
+		expect(parent().element()).toBeVisible();
+
+		const tooltipPopup = page.getByTestId("tooltip-popup").element();
+		dispatch(tooltipTrigger, "mouseleave", { relatedTarget: tooltipPopup });
+		moveInto(parentPositioner(), tooltipPopup);
+
+		// A tooltip joins no tree, so its popup isn't part of the popover.
+		await expect.element(parent()).not.toBeInTheDocument();
+	});
+});

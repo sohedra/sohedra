@@ -8,8 +8,10 @@ import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import { nextFrame } from "../kit/kit-frames.js";
+import { fakeHover, fakeLeave } from "../kit/kit-hover.js";
 import { focusVisibly } from "../kit/kit-keyboard.js";
 import { liftPopups } from "../kit/kit-style.js";
+import { rest, useFakeTime } from "../kit/kit-time.js";
 import ConformanceDetachedOverlap from "./fixtures/conformance-detached-overlap.svelte";
 import ConformanceDetachedTriggersControlled from "./fixtures/conformance-detached-triggers-controlled.svelte";
 import ConformanceDetachedTriggers from "./fixtures/conformance-detached-triggers.svelte";
@@ -83,6 +85,8 @@ interface FixtureProps {
 	nesting?: number;
 	positionerProps?: Record<string, unknown>;
 	withViewport?: boolean;
+	/** Props for every trigger, over the setup's `triggerProps`. */
+	triggerProps?: Record<string, unknown>;
 }
 
 const getTrigger = (number: number) => page.getByTestId(`trigger-${number}`);
@@ -116,6 +120,7 @@ export function describeDetachedTriggersConformance(
 			...parts(),
 			...props,
 			rootProps: { ...setup().rootProps, ...props.rootProps },
+			triggerProps: { ...setup().triggerProps, ...props.triggerProps },
 		});
 
 	async function openWith(interaction: OpenInteraction, number: number) {
@@ -477,6 +482,33 @@ export function describeDetachedTriggersConformance(
 					} finally {
 						consoleWarn.mockRestore();
 					}
+				});
+
+				describe.runIf(setup().openInteractions.includes("hover"))("with a hover delay", () => {
+					useFakeTime();
+
+					it("drops a hover open pending when the root mounts and opens on the next hover", async () => {
+						const delay = 50;
+						const screen = await renderFixture({
+							mode: "detached",
+							handle: setup().createHandle(),
+							rootMounted: false,
+							triggerProps: { delay },
+						});
+						const trigger = getTrigger(1).element();
+
+						// Fake time: the case times the delay, so the pointer's events are sent.
+						fakeHover(trigger);
+						await screen.rerender({ rootMounted: true });
+						await rest(delay * 2);
+						expect(popup().query()).toBe(null);
+
+						fakeLeave(trigger);
+						fakeHover(trigger);
+						await rest(delay);
+						expect(content().element().textContent).toBe("1");
+						await expectActiveTrigger(1);
+					});
 				});
 
 				it("registers a detached trigger declared after the root", async () => {

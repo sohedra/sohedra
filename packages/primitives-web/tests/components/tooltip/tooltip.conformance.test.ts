@@ -198,6 +198,8 @@ describePositionerConformance("Tooltip", () => ({
 		content: "Popup",
 	}),
 	viewport: true,
+	defaultSide: "top",
+	defaultCollisionAvoidance: "popup",
 }));
 
 describeViewportConformance("Tooltip", () => ({ demo: TooltipViewport, activate: "focus" }));

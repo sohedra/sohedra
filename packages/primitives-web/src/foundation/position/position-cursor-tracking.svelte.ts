@@ -23,7 +23,7 @@ import {
 /** What the cursor wiring reads of a popup that follows the cursor. */
 export type CursorTrackingPopupView = Pick<
 	PopupView<WebTypes>,
-	"mounted" | "openEvent" | "openEventType" | "anchorElement" | "positionerElement"
+	"openEvent" | "openEventType" | "anchorElement" | "positionerElement" | "positionerClaim"
 >;
 
 /** What `useCursorTrackingTrigger` returns. */
@@ -113,11 +113,11 @@ function referenceAt(
 }
 
 /**
- * The Root's side of a popup that follows the cursor: while the popup is there to follow it, the
- * pointer's position over the page becomes the reference its Positioner positions against, until
- * the pointer enters the popup. `cursor` is the popup's cursor tracking in core, which decides
- * whether a position is taken. Call once while the Root initialises; each trigger wires its own
- * side with {@link useCursorTrackingTrigger}.
+ * The Root's side of a popup that follows the cursor: while its Positioner is in the document
+ * (a kept-mounted popup's while closed too), the pointer's position over the page becomes the
+ * reference the Positioner positions against, until the pointer enters the popup. `cursor` is the
+ * popup's cursor tracking in core, which decides whether a position is taken. Call once while the
+ * Root initialises; each trigger wires its own side with {@link useCursorTrackingTrigger}.
  */
 export function useCursorTracking(
 	popup: CursorTrackingPopupView,
@@ -132,9 +132,9 @@ export function useCursorTracking(
 			untrack(() => cursor.release());
 			return;
 		}
-		// An unmounted popup's Positioner element is cleared a microtask late: the page isn't
-		// followed from the close on.
-		if (!cursor.followsPage || !popup.mounted) {
+		// A Positioner's element is cleared a microtask after it leaves the document, its claim at
+		// once: the page is followed while a Positioner is there (kept mounted while closed too).
+		if (!cursor.followsPage || popup.positionerClaim.current === undefined) {
 			return;
 		}
 		if (untrack(() => openedWithoutPointer(popup))) {

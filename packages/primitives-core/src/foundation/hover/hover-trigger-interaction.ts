@@ -217,6 +217,9 @@ export class HoverTriggerInteraction<T extends PlatformTypes = PlatformTypes> {
 		if (
 			opensAtOnceOnEnter(isOpen, closingAfterHover, target.overInactiveTrigger, target.withinAnchor)
 		) {
+			// A rest open still pending from another trigger would move the popup back to it: a
+			// click-like open keeps it on leave.
+			shared.cancelPendingOpen();
 			if (this.#mayOpen()) {
 				this.#open(popup, event, target);
 			}

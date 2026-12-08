@@ -1,6 +1,6 @@
 // Tooltip.Trigger: its id, the error outside a Root, `data-popup-open` as the tooltip opens and
 // closes, a rendered element with its own id, a trigger that opts back in under a disabled Root,
-// a trigger rendered as a Popover.Close, and one rendered as a disabled Toolbar.Button.
+// one rendered as a Popover.Close or a disabled Toolbar.Button, and a hover on an app-held open.
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -10,6 +10,7 @@ import { Tooltip } from "#lib/components/tooltip/index.js";
 
 import { settle } from "../../kit/kit-frames.js";
 import { away } from "../../kit/kit-hover.js";
+import { rest, useFakeTime } from "../../kit/kit-time.js";
 import TooltipDemo from "./fixtures/tooltip-demo.svelte";
 import TooltipInPopover from "./fixtures/tooltip-in-popover.svelte";
 import TooltipRenderedTrigger from "./fixtures/tooltip-rendered-trigger.svelte";
@@ -177,6 +178,38 @@ describe("Tooltip.Trigger", () => {
 
 		await vi.waitFor(() => {
 			expect(page.getByTestId("popup").query()).not.toBe(null);
+		});
+	});
+	describe("while the app holds the tooltip open with no trigger", () => {
+		useFakeTime();
+
+		it("requests no opening when its previously active trigger is hovered", async () => {
+			const onOpenChange = vi.fn();
+			await userEvent.keyboard("{Escape}");
+			const screen = await render(TooltipDemo, {
+				variant: "multiple",
+				open: false,
+				triggerProps: { delay: 50 },
+				rootProps: { onOpenChange },
+			});
+			const trigger = page.getByRole("button", { name: "Toggle", exact: true });
+
+			(trigger.element() as HTMLElement).focus();
+			await settle();
+			expect(page.getByTestId("popup").query()).not.toBe(null);
+			(trigger.element() as HTMLElement).blur();
+			await rest(0);
+			expect(page.getByTestId("popup").query()).toBe(null);
+
+			await screen.rerender({ open: true });
+			await settle();
+			expect(page.getByTestId("popup").query()).not.toBe(null);
+			onOpenChange.mockClear();
+
+			await userEvent.hover(trigger);
+			await rest(100);
+
+			expect(onOpenChange).not.toHaveBeenCalled();
 		});
 	});
 });

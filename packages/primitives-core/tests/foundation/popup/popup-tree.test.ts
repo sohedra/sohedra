@@ -20,4 +20,21 @@ describe("getNodeChildren and getNodeAncestors", () => {
 		tree.removeNode(nodes[1]);
 		expect(tree.children("a")).toEqual([]);
 	});
+
+	it("finds open descendants behind a node with no context", () => {
+		const tree = new PopupTree();
+		tree.addNode(node("a", null, true));
+		tree.addNode({ id: "b", parentId: "a", context: null });
+		tree.addNode(node("c", "b", true));
+		expect(tree.children("a").map((n) => n.id)).toEqual(["c"]);
+		expect(tree.ancestors("c").map((n) => n.id)).toEqual(["b", "a"]);
+	});
+
+	it("keeps a node whose parent is in another tree, with no ancestors here", () => {
+		const tree = new PopupTree();
+		tree.addNode(node("menu", "outside", true));
+		tree.addNode(node("submenu", "menu", true));
+		expect(tree.nodes.map((n) => n.id)).toEqual(["menu", "submenu"]);
+		expect(tree.ancestors("submenu").map((n) => n.id)).toEqual(["menu"]);
+	});
 });

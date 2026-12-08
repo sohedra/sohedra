@@ -57,6 +57,29 @@ describe("hasBlockingChild", () => {
 		bubbling.addNode(node("child", "parent", true, true));
 		expect(hasBlockingChild(bubbling, "parent", "escapeKey")).toBe(false);
 	});
+
+	it("ignores closed descendants", () => {
+		const tree = new PopupTree();
+		tree.addNode(node("parent", null, true));
+		tree.addNode(node("child", "parent", false));
+		expect(hasBlockingChild(tree, "parent", "escapeKey")).toBe(false);
+	});
+
+	it("finds an open blocking descendant below a closed child", () => {
+		const tree = new PopupTree();
+		tree.addNode(node("parent", null, true));
+		tree.addNode(node("child", "parent", false));
+		tree.addNode(node("grandchild", "child", true));
+		expect(hasBlockingChild(tree, "parent", "escapeKey")).toBe(true);
+	});
+
+	it("ignores a blocking node in a sibling subtree", () => {
+		const tree = new PopupTree();
+		tree.addNode(node("root", null, true));
+		tree.addNode(node("left", "root", true, true));
+		tree.addNode(node("right", "root", true));
+		expect(hasBlockingChild(tree, "left", "escapeKey")).toBe(false);
+	});
 });
 
 describe("isTrailingClick", () => {

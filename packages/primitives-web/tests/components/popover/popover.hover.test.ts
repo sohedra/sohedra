@@ -17,6 +17,7 @@ import PopoverAppOpen from "./fixtures/popover-app-open.svelte";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
 import PopoverHandleMove from "./fixtures/popover-handle-move.svelte";
 import PopoverHoverTriggers from "./fixtures/popover-hover-triggers.svelte";
+import PopoverMenuButton from "./fixtures/popover-menu-button.svelte";
 
 const popup = () => page.getByTestId("popup").query();
 
@@ -290,6 +291,65 @@ describe("Popover.Trigger with openOnHover", () => {
 
 			await away();
 			await rest(CLOSE_DELAY);
+			expect(popup()).toBe(null);
+		});
+
+		it("doesn't move back to the clicked trigger when its hover delay ends after the other took over", async () => {
+			const onOpenChange = vi.fn();
+			await render(PopoverHoverTriggers, {
+				triggerProps: { delay: 300, closeDelay: 0 },
+				onOpenChange,
+			});
+			const a = page.getByRole("button", { name: "A" }).element();
+			const b = page.getByRole("button", { name: "B" }).element();
+
+			// Dispatched: real inputs take fake time as long as they run, and the case times them.
+			fakeHover(a);
+			await rest(100);
+			dispatch(a, "click");
+			await settle();
+			expect(page.getByTestId("popup").element()).toHaveTextContent("Details for A");
+
+			fakeLeave(a);
+			fakeHover(b);
+			await settle();
+			expect(page.getByTestId("popup").element()).toHaveTextContent("Details for B");
+			onOpenChange.mockClear();
+
+			// Past A's hover delay, with the pointer still over B.
+			await rest(300);
+
+			expect(onOpenChange).not.toHaveBeenCalled();
+			expect(page.getByTestId("popup").element()).toHaveTextContent("Details for B");
+		});
+	});
+
+	describe("across openings", () => {
+		it("closes a later hover opening on leave after a press inside an earlier one", async () => {
+			await render(PopoverMenuButton);
+			const trigger = page.getByRole("button", { name: "Toggle" }).element();
+
+			// Dispatched: the original moves a synthetic pointer, and the case times its leaves.
+			fakeHover(trigger);
+			await settle();
+			expect(popup()).not.toBe(null);
+
+			// A press on a button inside that opens a menu holds the popover open.
+			dispatch(page.getByRole("button", { name: "More" }), "pointerdown", { pointerType: "mouse" });
+			fakeLeave(trigger);
+			await rest(100);
+			expect(popup()).not.toBe(null);
+
+			dispatch(document.activeElement ?? document.body, "keydown", { key: "Escape" });
+			await rest(100);
+			expect(popup()).toBe(null);
+
+			fakeHover(trigger);
+			await settle();
+			expect(popup()).not.toBe(null);
+
+			fakeLeave(trigger);
+			await rest(100);
 			expect(popup()).toBe(null);
 		});
 	});

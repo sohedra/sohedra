@@ -1,7 +1,7 @@
 <!--
-  The canonical Popover: a Root, its triggers, and Portal > Positioner > Popup, each part with its
-  own props object; `variant: "detached"` puts the triggers outside the Root on `handle`. `open` is
-  bindable and the way to set it: a spread `rootProps.open` doesn't override the binding.
+  The canonical Popover: Root, triggers, Portal > Positioner > Popup, a props object per part;
+  "detached" puts the triggers outside on `handle`; `viewportProps` adds a Viewport. Set `open`
+  through its binding: a spread `rootProps.open` doesn't override it.
 -->
 <script lang="ts">
 	import { Popover } from "#lib/components/popover/index.js";
@@ -18,6 +18,7 @@
 		PopoverTitleProps,
 		PopoverTriggerProps,
 		PopoverTriggerState,
+		PopoverViewportProps,
 	} from "#lib/components/popover/popover-types.js";
 	import type { RenderSnippetProps } from "#lib/foundation/kernel/index.js";
 
@@ -34,6 +35,7 @@
 		arrowProps,
 		titleProps = {},
 		descriptionProps = {},
+		viewportProps,
 		triggers = ["Toggle"],
 		triggerAs,
 		content = "Content",
@@ -57,6 +59,7 @@
 		arrowProps?: Partial<PopoverArrowProps>;
 		titleProps?: Partial<PopoverTitleProps>;
 		descriptionProps?: Partial<PopoverDescriptionProps>;
+		viewportProps?: Partial<PopoverViewportProps>;
 		triggers?: string[];
 		triggerAs?: "span" | "div";
 		content?: string;
@@ -115,7 +118,11 @@
 						{#if description !== undefined}
 							<Popover.Description {...descriptionProps}>{description}</Popover.Description>
 						{/if}
-						{content}
+						{#if viewportProps}
+							<Popover.Viewport {...viewportProps}>{content}</Popover.Viewport>
+						{:else}
+							{content}
+						{/if}
 						{#if close !== undefined}<Popover.Close>{close}</Popover.Close>{/if}
 					</Popover.Popup>
 				</Popover.Positioner>

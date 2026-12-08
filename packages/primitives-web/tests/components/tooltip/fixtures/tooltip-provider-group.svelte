@@ -1,22 +1,29 @@
 <!--
   A Tooltip.Provider (`providerProps`) around one tooltip per `names` entry, which the demo can't
-  repeat: trigger `trigger-<name>`, popup `popup-<name>` reading "Content <name>"; `triggerDelay`,
-  `popupClass`, and a "Remove <removable>" button that unmounts that tooltip.
+  repeat (`trigger-<name>`, `popup-<name>`): `triggerDelay`, `closeDelays` and `onOpenChange` by
+  name, `popupClass`, and a "Remove <removable>" button that unmounts that tooltip.
 -->
 <script lang="ts">
 	import { Tooltip } from "#lib/components/tooltip/index.js";
-	import type { TooltipProviderProps } from "#lib/components/tooltip/tooltip-types.js";
+	import type {
+		TooltipProviderProps,
+		TooltipRootChangeEventDetails,
+	} from "#lib/components/tooltip/tooltip-types.js";
 
 	let {
 		providerProps = {},
 		names = [""],
 		triggerDelay,
+		closeDelays = {},
+		onOpenChange,
 		popupClass,
 		removable,
 	}: {
 		providerProps?: Partial<TooltipProviderProps>;
 		names?: string[];
 		triggerDelay?: number;
+		closeDelays?: Record<string, number>;
+		onOpenChange?: (name: string, open: boolean, details: TooltipRootChangeEventDetails) => void;
 		popupClass?: string;
 		removable?: string;
 	} = $props();
@@ -27,9 +34,11 @@
 <Tooltip.Provider {...providerProps}>
 	{#each names as name (name)}
 		{#if !(removed && name === removable)}
-			<Tooltip.Root>
-				<Tooltip.Trigger data-testid={`trigger-${name}`} delay={triggerDelay}
-					>{name}</Tooltip.Trigger
+			<Tooltip.Root onOpenChange={(open, details) => onOpenChange?.(name, open, details)}>
+				<Tooltip.Trigger
+					data-testid={`trigger-${name}`}
+					delay={triggerDelay}
+					closeDelay={closeDelays[name]}>{name}</Tooltip.Trigger
 				>
 				<Tooltip.Portal>
 					<Tooltip.Positioner>

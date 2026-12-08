@@ -1,9 +1,10 @@
-// The shared suites Popover runs: the part contract for each part, the popup suite, and the
-// detached-triggers suite.
+// The shared suites Popover runs: the part contract for each part, the popup suite, the
+// detached-triggers suite and the positioner suite.
 import type { Component } from "svelte";
 
 import { Popover } from "#lib/components/popover/index.js";
 import type {
+	PopoverRootChangeEventDetails,
 	PopoverArrowState,
 	PopoverBackdropState,
 	PopoverCloseState,
@@ -19,6 +20,7 @@ import type {
 import { describeDetachedTriggersConformance } from "../../conformance/conformance-detached-triggers.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import { describePopupConformance } from "../../conformance/conformance-popup.js";
+import { describePositionerConformance } from "../../conformance/conformance-positioner.js";
 import type {
 	ConformanceSetup,
 	ConformanceWrapperProps,
@@ -321,4 +323,29 @@ describeDetachedTriggersConformance("Popover", () => ({
 	openInteractions: ["click"],
 	ariaExpanded: true,
 	throwOnMissingTrigger: true,
+}));
+
+describePositionerConformance("Popover", () => ({
+	demo: PopoverDemo,
+	// The Root refuses every change the suite doesn't make, so the press on the harness's "Toggle
+	// Viewport" button leaves the popover open.
+	props: ({ root, trigger, positioner, popup, viewport }) => ({
+		open: root.open,
+		rootProps: {
+			onOpenChange: (next: boolean, details: PopoverRootChangeEventDetails) => {
+				if (next !== root.open) {
+					details.cancel();
+				}
+			},
+		},
+		triggerProps: trigger,
+		positionerProps: positioner,
+		popupProps: popup,
+		viewportProps: viewport ? {} : undefined,
+		content: "Popup",
+	}),
+	// The demo's popup has no Title to name it.
+	axe: { popupProps: { "aria-label": "Popover" } },
+	viewport: true,
+	defaultCollisionAvoidance: "popup",
 }));

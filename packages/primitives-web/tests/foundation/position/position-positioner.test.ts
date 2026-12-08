@@ -1,11 +1,12 @@
 // usePositioner through an open Popover: a capped popup whose content grows while open (default
-// 5-pixel collision padding), and lazy flipping, which keeps a flipped side, or with "placement"
-// also a flipped alignment, once the popup shrinks.
+// 5-pixel collision padding), an Arrow that mounts or unmounts once it is positioned, and lazy
+// flipping, which keeps a flipped side, or with "placement" also its alignment, once it shrinks.
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import CappedGrowingPopover from "./fixtures/position-capped-growing.svelte";
+import LateArrow from "./fixtures/position-late-arrow.svelte";
 import LazyFlip from "./fixtures/position-lazy-flip.svelte";
 
 const PADDING = 5;
@@ -84,6 +85,58 @@ describe("usePositioner", () => {
 
 			await expect.element(positioner).toHaveAttribute("data-side", "top");
 			expect(Math.abs(popupRect().height - height)).toBeLessThan(1.5);
+		});
+	});
+
+	describe("an Arrow that mounts or unmounts once the popup is positioned", () => {
+		const positionerRect = () => page.getByTestId("positioner").element().getBoundingClientRect();
+
+		/** Waits until the popup has been positioned once: off the page's corner and visible. */
+		async function positioned() {
+			await expect
+				.poll(() => (page.getByTestId("positioner").element() as HTMLElement).style.opacity)
+				.not.toBe("0");
+		}
+
+		it("centers an arrow that mounts after the popup is positioned", async () => {
+			const screen = await render(LateArrow);
+			await positioned();
+
+			screen.component.toggleArrow();
+
+			const anchorRect = page.getByTestId("anchor").element().getBoundingClientRect();
+			const anchorCenter = anchorRect.left + anchorRect.width / 2;
+			await expect
+				.poll(() => {
+					const arrowRect = page.getByTestId("arrow").element().getBoundingClientRect();
+					return Math.abs(arrowRect.left + arrowRect.width / 2 - anchorCenter);
+				})
+				.toBeLessThan(0.5);
+		});
+
+		it("positions against the new anchor when the arrow mounts as the anchor changes", async () => {
+			const screen = await render(LateArrow, { switchAnchor: true });
+			await positioned();
+			expect(positionerRect().bottom).toBeLessThan(0);
+
+			screen.component.toggleArrow();
+
+			const anchorTop = page.getByTestId("anchor").element().getBoundingClientRect().top;
+			await expect.poll(() => Math.abs(positionerRect().bottom - anchorTop)).toBeLessThan(0.5);
+		});
+
+		it("repositions when the arrow unmounts after the popup is positioned", async () => {
+			// The anchor's right edge sits at 5px, so the arrow's shift limit holds the popup at -5px
+			// while the arrow is mounted, and the collision padding moves it to 5px once it's gone.
+			const screen = await render(LateArrow, { anchorLeft: -35 });
+			await positioned();
+
+			screen.component.toggleArrow();
+			await expect.poll(() => Math.abs(positionerRect().left + 5)).toBeLessThan(0.5);
+
+			screen.component.toggleArrow();
+			await expect.element(page.getByTestId("arrow")).not.toBeInTheDocument();
+			await expect.poll(() => Math.abs(positionerRect().left - 5)).toBeLessThan(0.5);
 		});
 	});
 

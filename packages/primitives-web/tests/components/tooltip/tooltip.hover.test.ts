@@ -111,8 +111,11 @@ describe("Tooltip.Trigger on hover", () => {
 		});
 	});
 
-	it("does not open once the hovered trigger has unmounted", async () => {
-		const screen = await render(TooltipDemo);
+	it.each([
+		{ name: "contained", variant: "contained" as const },
+		{ name: "detached", variant: "detached" as const },
+	])("does not open once the hovered $name trigger has unmounted", async ({ variant }) => {
+		const screen = await render(TooltipDemo, { variant });
 
 		await userEvent.hover(trigger());
 		await rest(1);

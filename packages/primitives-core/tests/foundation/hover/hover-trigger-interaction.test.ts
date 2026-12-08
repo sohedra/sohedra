@@ -11,7 +11,7 @@ import { REASONS } from "../../../src/foundation/kernel/index.js";
 import { initialPosition, PositionerStore } from "../../../src/foundation/position/index.js";
 import { changeDetails as details } from "../../kit/kit-details.js";
 import { createHoverTrigger as setup, hoverTriggerProps as config } from "../../kit/kit-hover.js";
-import { event } from "../../kit/kit-stand-ins.js";
+import { element, event } from "../../kit/kit-stand-ins.js";
 
 describe("HoverTriggerInteraction", () => {
 	it("opens after the open delay, and flushes the commit", () => {
@@ -46,6 +46,42 @@ describe("HoverTriggerInteraction", () => {
 		scheduler.advance(50);
 		expect(onOpenChange).toHaveBeenCalledTimes(1);
 		expect(store.popup.openEventType).toBe("click");
+	});
+
+	it("drops a clicked trigger's pending rest open when another trigger takes over", () => {
+		const { store, trigger, triggerStore, target, leave, onOpenChange, scheduler } = setup({
+			restMs: 300,
+		});
+		const other = element("other");
+		store.popup.registerTrigger("u", other, {
+			payload: undefined,
+			disabled: false,
+			openOnHover: true,
+			closeDelay: 0,
+		});
+		const otherStore = new HoverTriggerInteraction(() => config({ restMs: 300 }), {
+			popup: () => store.popup,
+			flush: () => {},
+		});
+		triggerStore.enter(event("mouseenter"), target);
+		triggerStore.move(event("mousemove"), { ...target, overInactiveTrigger: true }, 2, 0);
+		scheduler.advance(100);
+		store.popup.setOpen(true, details(REASONS.triggerPress, "click", trigger), {
+			eventType: "click",
+		});
+		triggerStore.leave(event("mouseleave"), leave);
+		otherStore.enter(event("mouseenter"), {
+			trigger: other,
+			eventType: "mouseenter",
+			overInactiveTrigger: true,
+			withinAnchor: false,
+		});
+		expect(store.popup.anchorElement).toBe(other);
+		onOpenChange.mockClear();
+
+		scheduler.advance(300);
+		expect(onOpenChange).not.toHaveBeenCalled();
+		expect(store.popup.anchorElement).toBe(other);
 	});
 
 	it("ignores non-mouse pointers when mouse-only", () => {

@@ -1,8 +1,9 @@
-// Tooltip.Provider: the delay, close delay and timeout its tooltips share, and its group when a member
-// unmounts. Fake clocks, the DOM read after `settle()`; a case counting a delay to the millisecond
-// sends the pointer's events itself (`fakeHover`), since a real move takes fake time of its own.
+// Tooltip.Provider: the delay, close delay and timeout its tooltips share, and its group when a
+// member unmounts or opens. Fake clocks, the DOM read after `settle()`; a case counting a delay to
+// the millisecond sends the pointer's events itself (`fakeHover`): a real move takes fake time.
+import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { TOOLTIP_OPEN_DELAY as OPEN_DELAY } from "@sohedra/primitives-core/tooltip";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
@@ -212,6 +213,34 @@ describe("Tooltip.Provider", () => {
 			fakeHover(trigger("two"));
 			await rest(1);
 			expect(popup("two").element()).toBeInTheDocument();
+		});
+	});
+	describe("when another member opens", () => {
+		it("closes a tooltip its close delay still keeps open", async () => {
+			const onOpenChange = vi.fn();
+			await render(TooltipProviderGroup, {
+				names: ["First", "Second"],
+				triggerDelay: 0,
+				closeDelays: { First: 10000 },
+				onOpenChange,
+			});
+
+			await userEvent.hover(trigger("First"));
+			await settle();
+			expect(text("Content First")).not.toBe(null);
+			// The close delay keeps the first tooltip open after the pointer leaves.
+			fakeLeave(trigger("First"));
+			await settle();
+			expect(text("Content First")).not.toBe(null);
+
+			await userEvent.hover(trigger("Second"));
+			await rest(0);
+
+			expect(text("Content Second")).not.toBe(null);
+			expect(text("Content First")).toBe(null);
+			const firstCalls = onOpenChange.mock.calls.filter(([name]) => name === "First");
+			expect(firstCalls.at(-1)?.[1]).toBe(false);
+			expect(firstCalls.at(-1)?.[2].reason).toBe(REASONS.none);
 		});
 	});
 });

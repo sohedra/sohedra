@@ -221,6 +221,7 @@ describePositionerConformance("PreviewCard", () => ({
 		content: "Popup",
 	}),
 	viewport: true,
+	defaultCollisionAvoidance: "popup",
 }));
 
 describeViewportConformance("PreviewCard", () => ({
