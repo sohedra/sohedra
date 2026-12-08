@@ -60,7 +60,21 @@ describe("the plugin's own constants", () => {
 		];
 		const sorted = (keys: readonly string[]) => keys.toSorted((a, b) => a.localeCompare(b));
 		expect(sorted(PLUGIN_DEFINE_KEYS["main-thread"])).toEqual(own);
-		expect(sorted(PLUGIN_DEFINE_KEYS.background)).toEqual(sorted([...own, "Promise", "fetch"]));
+		expect(sorted(PLUGIN_DEFINE_KEYS.background)).toEqual(
+			sorted([...own, "Promise", "fetch", "__SOURCE_LOCATIONS__"]),
+		);
+	});
+
+	it("turn on elements' sources in a development build's background, and leave the main thread without", () => {
+		expect(pluginDefines("background", { development: true, firstFrame: true })).toMatchObject({
+			__SOURCE_LOCATIONS__: "true",
+		});
+		expect(pluginDefines("background", { development: false, firstFrame: true })).toMatchObject({
+			__SOURCE_LOCATIONS__: "false",
+		});
+		expect(
+			pluginDefines("main-thread", { development: true, firstFrame: true }),
+		).not.toHaveProperty("__SOURCE_LOCATIONS__");
 	});
 
 	it("point the background's Promise at the engine's, which async functions return, and leave the main thread's", () => {

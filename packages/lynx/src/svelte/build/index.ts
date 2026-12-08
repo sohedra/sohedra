@@ -27,6 +27,8 @@ export type {
 	SvelteCompiler,
 	Warning,
 } from "./compiler.ts";
+export { moveElementPlaces } from "./element-places.ts";
+export type { ElementPlace } from "./element-places.ts";
 export { bannedFeature, isDiagnostic, splitLink } from "./errors.ts";
 export type { Diagnostic } from "./errors.ts";
 export { scriptParser } from "./script-parser.ts";

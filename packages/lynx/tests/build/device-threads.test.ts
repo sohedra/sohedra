@@ -68,6 +68,19 @@ describe.each(MODES)("a page built for %s, on threads shaped like a device's", (
 		}
 	});
 
+	it("gives each element its place in the app's source, from the app's folder, in development only", async () => {
+		const { page } = startDevicePage(scripts);
+		try {
+			await page.settle();
+			expect(page.errors.map(String)).toEqual([]);
+			expect(page.engine.state(byClass(page, "page")).dataset).toEqual(
+				mode === "development" ? { "svelte-source": "device/App.svelte:54:0" } : {},
+			);
+		} finally {
+			page.dispose();
+		}
+	});
+
 	it("runs a tap on the background, and the main thread draws what it changed", async () => {
 		const { page } = startDevicePage(scripts);
 		try {

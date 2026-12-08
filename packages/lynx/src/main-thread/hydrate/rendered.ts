@@ -1,7 +1,14 @@
 // The page as the background rendered it: the tree that the first patch's rendered items describe
 // (`Patch.rendered`), before any effect ran. Hydration matches the first frame against it.
 
-import { decodeCell, OpCode, ROOT_ID, unknownKind, unknownKindError } from "../../wire/index.ts";
+import {
+	decodeCell,
+	OpCode,
+	ROOT_ID,
+	SOURCE_ATTRIBUTE,
+	unknownKind,
+	unknownKindError,
+} from "../../wire/index.ts";
 import type { AttrValue, CallItem, Op, PatchItem } from "../../wire/index.ts";
 import { DEV } from "../globals.ts";
 
@@ -16,7 +23,7 @@ export interface RenderedNode {
 	text: string;
 	/** Its attributes as rendered. */
 	attrs: Map<string, AttrValue>;
-	/** Its other ops, in order: events, styles from code, attributes set again. */
+	/** Its other ops, in order: events, styles from code, attributes set again, its source. */
 	ops: Op[];
 	children: number[];
 	parent: number;
@@ -105,7 +112,9 @@ function readOps(nodes: Map<number, RenderedNode>, ops: Op[]): void {
 				break;
 			case OpCode.SetAttr: {
 				const node = made(nodes, op[1], op);
-				if (op[3] === null) node.attrs.delete(op[2]);
+				// The first frame has no source: it is written over the element, never compared.
+				if (DEV && op[2] === SOURCE_ATTRIBUTE) node.ops.push(op);
+				else if (op[3] === null) node.attrs.delete(op[2]);
 				else node.attrs.set(op[2], op[3]);
 				break;
 			}

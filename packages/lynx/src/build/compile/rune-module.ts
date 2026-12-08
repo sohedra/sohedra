@@ -10,6 +10,7 @@ import type { BuildWarning } from "../diagnostics/messages.ts";
 import { compileError, compileWarnings } from "../diagnostics/svelte-errors.ts";
 import { compose } from "../source-map/maps.ts";
 import type { InputMap, SourceMap } from "../source-map/maps.ts";
+import { svelteRootDir } from "./root-dir.ts";
 import { importedValueReads } from "./value-reads.ts";
 
 /** What compiling a rune module reads. */
@@ -63,6 +64,7 @@ export function compileRuneModule(source: string, options: ModuleOptions): Compi
 	try {
 		result = compileModule(source, {
 			...options.compilerOptions,
+			rootDir: svelteRootDir(options.root, options.compilerOptions?.rootDir),
 			filename,
 			generate: thread === "main-thread" ? "server" : "client",
 			// As a component's: the main thread's copy runs only for the first frame.
