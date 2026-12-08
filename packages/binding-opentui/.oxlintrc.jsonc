@@ -1,0 +1,17 @@
+{
+	"$schema": "../../node_modules/oxlint/configuration_schema.json",
+	// The root's rules, then this package's. oxlint reads every glob here relative to this folder.
+	"extends": ["../../.oxlintrc.jsonc"],
+	"overrides": [
+		{
+			"files": ["src/**"],
+			"rules": {
+				// A switch over a union names every member or has a default branch.
+				"typescript/switch-exhaustiveness-check": [
+					"error",
+					{ "considerDefaultExhaustiveForUnions": true },
+				],
+			},
+		},
+	],
+}
