@@ -1,6 +1,6 @@
-// Select.Popup aligned with its trigger: kept aligned at browser zoom, after reopening and near its
-// min-height, resized as its list scrolls against max-height and the available height, and closed
-// on a window resize. Cases that need exact sizes stub the geometry.
+// Select.Popup aligned with its trigger: kept aligned at browser zoom, after reopening, on a
+// scrolled page and near its min-height, resized as its list scrolls against max-height and the
+// available height, and closed on a window resize. Cases that need exact sizes stub the geometry.
 
 import { createAttachmentKey } from "svelte/attachments";
 import { afterEach, describe, expect, it, onTestFinished } from "vitest";
@@ -148,6 +148,57 @@ describe("Select.Popup", () => {
 
 			await userEvent.click(trigger());
 			await expectItemAligned("Banana");
+		});
+
+		describe("on a scrolled page", () => {
+			/** Scrolls the page so the trigger is `top` pixels below the viewport's top. */
+			async function renderScrolled(top: number) {
+				await render(SelectDemo, {
+					style: "padding-block: 1500px",
+					value: "banana",
+					valueProps: { "data-testid": "value" },
+					popupProps: { style: "max-height: none" },
+				});
+				window.scrollTo(0, window.scrollY + trigger().element().getBoundingClientRect().top - top);
+				onTestFinished(() => window.scrollTo(0, 0));
+				expect(window.scrollY).toBeGreaterThan(1000);
+			}
+
+			it("opens and reopens with the selected item's text over the value", async () => {
+				await renderScrolled(200);
+
+				for (let opening = 0; opening < 2; opening++) {
+					await userEvent.click(trigger());
+					await expect.element(page.getByTestId("positioner")).toHaveAttribute("data-side", "none");
+					await expect
+						.poll(() => {
+							const text = option("Banana").element().firstElementChild!.getBoundingClientRect();
+							const value = page.getByTestId("value").element().getBoundingClientRect();
+							return Math.abs(text.top + text.height / 2 - value.top - value.height / 2);
+						})
+						.toBeLessThan(1);
+
+					await userEvent.keyboard("{Escape}");
+					await expect.element(trigger()).toHaveAttribute("aria-expanded", "false");
+				}
+			});
+
+			it("opens beside a trigger too near the viewport's edge to align with", async () => {
+				await renderScrolled(2);
+
+				await userEvent.click(trigger());
+
+				await expect.element(page.getByTestId("positioner")).toHaveAttribute("data-side", "bottom");
+				await expect.poll(() => getComputedStyle(positioner()).position).toBe("absolute");
+				await expect
+					.poll(() =>
+						Math.abs(
+							positioner().getBoundingClientRect().top -
+								trigger().element().getBoundingClientRect().bottom,
+						),
+					)
+					.toBeLessThan(1);
+			});
 		});
 
 		it("keeps growing as its list scrolls at browser zoom once it fills the available height", async () => {

@@ -84,7 +84,8 @@
 		positioner,
 		() => ({
 			anchor: anchor ?? select.triggerElement,
-			positionMethod,
+			// Aligned, the Positioner is `fixed`: measuring must not make it `absolute`.
+			positionMethod: select.alignItemWithTriggerActive ? "fixed" : positionMethod,
 			side: side ?? POPUP_BEHAVIOR.select.side,
 			align: align ?? "center",
 			sideOffset,
