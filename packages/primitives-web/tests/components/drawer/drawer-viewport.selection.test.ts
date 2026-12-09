@@ -1,6 +1,6 @@
-// Drawer.Viewport and what the browser does with a touch: native scrolling in portaled
-// descendants, legacy swipe-ignore, pen input, a scrollable ancestor and the page's scroll edge,
-// and the selection handles a long press shows.
+// Drawer.Viewport and what the browser does with a touch: native scrolling in and presses from
+// portaled descendants, legacy swipe-ignore, pen input, a scrollable ancestor and the page's scroll
+// edge, and the selection handles a long press shows.
 
 import { createRawSnippet } from "svelte";
 import { describe, expect, it, vi, onTestFinished } from "vitest";
@@ -9,7 +9,7 @@ import { page } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
-import { createTouch, createTouchEvent, fireTouch } from "../../kit/kit-swipe.js";
+import { createTouch, createTouchEvent, firePointer, fireTouch } from "../../kit/kit-swipe.js";
 import DrawerViewportCase from "./fixtures/drawer-viewport-case.svelte";
 
 const html = (markup: string) => createRawSnippet(() => ({ render: () => markup.trim() }));
@@ -62,6 +62,68 @@ describe("Drawer.Viewport", () => {
 		} finally {
 			restore();
 		}
+	});
+
+	it.each(["mouse", "pen"])(
+		"does not start a %s swipe when dragging from a portaled descendant onto the drawer",
+		async (pointerType) => {
+			const onOpenChange = vi.fn();
+			await render(DrawerViewportCase, { content: "portaled", onOpenChange });
+			const portaledPopup = page.getByTestId("portaled-popup").element();
+			const popup = page.getByTestId("popup").element();
+			const backdrop = page.getByTestId("backdrop").element();
+			defineSize(popup, { offsetHeight: 200 });
+			let atPoint: Element = portaledPopup;
+			onTestFinished(pointAt(() => atPoint));
+			const init = { pointerId: 1, pointerType, clientX: 0 };
+
+			firePointer(portaledPopup, "pointerdown", {
+				...init,
+				button: 0,
+				buttons: 1,
+				clientY: 0,
+				timeStamp: 1000,
+			});
+			atPoint = popup;
+			firePointer(popup, "pointermove", { ...init, buttons: 1, clientY: 20, timeStamp: 1020 });
+			firePointer(popup, "pointermove", { ...init, buttons: 1, clientY: 140, timeStamp: 1040 });
+
+			expect(backdrop).not.toHaveAttribute("data-swiping");
+
+			firePointer(popup, "pointerup", {
+				...init,
+				button: 0,
+				buttons: 0,
+				clientY: 140,
+				timeStamp: 1060,
+			});
+
+			expect(onOpenChange).not.toHaveBeenCalled();
+		},
+	);
+
+	it("does not ignore a touch swipe on the drawer after a pen pointerdown in a portaled descendant", async () => {
+		await render(DrawerViewportCase, { content: "portaled" });
+		const portaledPopup = page.getByTestId("portaled-popup").element();
+		const popup = page.getByTestId("popup").element();
+		const backdrop = page.getByTestId("backdrop").element();
+		let atPoint: Element = portaledPopup;
+		onTestFinished(pointAt(() => atPoint));
+		expect(backdrop).not.toHaveAttribute("data-swiping");
+
+		firePointer(portaledPopup, "pointerdown", {
+			pointerId: 1,
+			pointerType: "pen",
+			button: 0,
+			buttons: 1,
+			clientX: 0,
+			clientY: 0,
+			timeStamp: 1000,
+		});
+		atPoint = popup;
+		fireTouch("touchstart", popup, touchAt(popup, 0, 0));
+
+		expect(backdrop).toHaveAttribute("data-swiping", "");
 	});
 
 	it("still allows touch swipes from elements with legacy data-swipe-ignore", async () => {

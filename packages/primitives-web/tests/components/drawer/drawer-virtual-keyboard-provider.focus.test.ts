@@ -1,19 +1,30 @@
-// Drawer.VirtualKeyboardProvider and focus: a tapped input that redirects focus, and the
-// Chrome-on-iOS layout viewport that resizes for the keyboard.
+// Drawer.VirtualKeyboardProvider and focus: a tapped input that redirects focus, the layout
+// viewport that resizes for the keyboard (Chrome on iOS, Android), and sub-pixel overlaps.
 
+import { createRawSnippet } from "svelte";
 import { describe, expect, it, vi, onTestFinished } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 
+import { userAgent } from "#lib/foundation/kernel/index.js";
+
 import { settle } from "../../kit/kit-frames.js";
 import { createTouch, createTouchEvent, fireTouch } from "../../kit/kit-swipe.js";
 import {
+	defineScrollSize,
+	instantScrollTo,
 	mockResizableInnerHeight,
 	mockSmallViewportHeight,
 	mockVisualViewport,
 	mockWindowInnerHeight,
+	rectFrom,
 } from "../../kit/kit-viewport.js";
 import DrawerKeyboardCase from "./fixtures/drawer-keyboard-case.svelte";
+
+const FIELD_BELOW_SPACER = createRawSnippet(() => ({
+	render: () =>
+		`<div style="display: contents"><div style="height: 900px"></div><input data-testid="input" type="text" /></div>`,
+}));
 
 const flushAnimationFrames = async (count: number) => {
 	for (let index = 0; index < count; index += 1) {
@@ -405,6 +416,112 @@ describe("Drawer.VirtualKeyboardProvider with a resized layout viewport", () => 
 
 			expect((await tap()).defaultPrevented).toBe(true);
 			expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+		});
+	});
+
+	describe("layout viewport resized for the keyboard (Android)", () => {
+		/** Real frames, a layout and a visual viewport of 800px, and Android as `android` says. */
+		function setupAndroid(android: boolean) {
+			const spy = vi.spyOn(userAgent.os, "android", "get").mockReturnValue(android);
+			const innerHeight = mockResizableInnerHeight(800);
+			const visualViewport = mockVisualViewport(800);
+			onTestFinished(() => {
+				visualViewport.restore();
+				innerHeight.restore();
+				spy.mockRestore();
+			});
+			return { innerHeight, visualViewport };
+		}
+
+		/** A 420px Drawer.Content whose bottom is at `bottom`, a field 650px down its content. */
+		async function renderField(bottom = 720) {
+			await render(DrawerKeyboardCase, {
+				content: "content-body",
+				contentStyle: "height: 420px; overflow-y: auto",
+				body: FIELD_BELOW_SPACER,
+			});
+			const scroll = page.getByTestId("scroll").element() as HTMLElement;
+			const input = page.getByTestId("input").element() as HTMLElement;
+			defineScrollSize(scroll, 420, 1200);
+			scroll.getBoundingClientRect = () => rectFrom(bottom - 420, bottom);
+			input.getBoundingClientRect = () => rectFrom(650 - scroll.scrollTop, 690 - scroll.scrollTop);
+			// Each alignment scroll, applied at once.
+			instantScrollTo(scroll);
+			const scrollTo = vi.spyOn(scroll, "scrollTo");
+			const tops = () => scrollTo.mock.calls.map(([options]) => options);
+			return { scroll, input, tops };
+		}
+
+		it.each([
+			{
+				name: "reveals a covered field when the keyboard shrinks the layout viewport on Android",
+				android: true,
+				expected: [206],
+			},
+			{
+				name: "does not treat a shrinking layout viewport as the keyboard elsewhere",
+				android: false,
+				expected: [],
+			},
+		])("$name", async ({ android, expected }) => {
+			const { innerHeight, visualViewport } = setupAndroid(android);
+			const { input, tops } = await renderField();
+
+			input.focus({ preventScroll: true });
+			// `interactive-widget=resizes-content`: both viewports shrink together.
+			innerHeight.resize(500);
+			visualViewport.resize(500);
+			await flushAnimationFrames(10);
+
+			expect(tops()).toEqual(expected.map((top) => expect.objectContaining({ top })));
+		});
+
+		it("does not treat a rotation as the keyboard on Android", async () => {
+			const { innerHeight, visualViewport } = setupAndroid(true);
+			const width = Object.getOwnPropertyDescriptor(window, "innerWidth");
+			onTestFinished(() => {
+				if (width) {
+					Object.defineProperty(window, "innerWidth", width);
+				}
+			});
+			const { input, tops } = await renderField();
+
+			input.focus({ preventScroll: true });
+			Object.defineProperty(window, "innerWidth", {
+				configurable: true,
+				value: window.innerWidth + 400,
+			});
+			innerHeight.resize(500);
+			visualViewport.resize(500);
+			await flushAnimationFrames(10);
+
+			expect(tops()).toEqual([]);
+		});
+
+		// A sub-pixel overlap is rounding, not the keyboard covering anything.
+		it.each([
+			{ name: "adds no scroll slack for a sub-pixel overlap", bottom: 500.4, expected: "" },
+			{ name: "adds scroll slack for an overlap above a pixel", bottom: 502, expected: "18px" },
+			{
+				name: "adds no scroll slack for a sub-pixel overlap of a keyboard over the page",
+				bottom: 500.4,
+				expected: "",
+				overlays: true,
+			},
+		])("$name", async ({ bottom, expected, overlays = false }) => {
+			const { innerHeight, visualViewport } = setupAndroid(true);
+			const { scroll, input } = await renderField(bottom);
+			expect(scroll.style.paddingBottom).toBe("");
+
+			input.focus({ preventScroll: true });
+			// A keyboard over the page leaves the layout viewport as it is.
+			if (!overlays) {
+				innerHeight.resize(500);
+			}
+			visualViewport.resize(500);
+			await flushAnimationFrames(10);
+
+			expect(scroll.style.paddingBottom).toBe(expected);
 		});
 	});
 });

@@ -1,14 +1,25 @@
 // Drawer.VirtualKeyboardProvider: the scroll slack, inset and release around a virtual keyboard, the
-// taps it leaves native, contentEditable, and no visual viewport.
+// taps it leaves native, contentEditable, no visual viewport, and the alignment on Android.
 
-import { describe, expect, it, vi } from "vitest";
+import { createRawSnippet } from "svelte";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 
+import { userAgent } from "#lib/foundation/kernel/index.js";
+
 import { settle } from "../../kit/kit-frames.js";
 import { firePointer, createTouch, createTouchEvent, fireTouch } from "../../kit/kit-swipe.js";
-import { mockVisualViewport, mockWindowInnerHeight } from "../../kit/kit-viewport.js";
+import {
+	defineScrollSize,
+	instantScrollTo,
+	mockVisualViewport,
+	mockWindowInnerHeight,
+	rectFrom,
+} from "../../kit/kit-viewport.js";
 import DrawerKeyboardCase from "./fixtures/drawer-keyboard-case.svelte";
+
+const html = (markup: string) => createRawSnippet(() => ({ render: () => markup.trim() }));
 
 const flushAnimationFrames = async (count: number) => {
 	for (let index = 0; index < count; index += 1) {
@@ -365,6 +376,118 @@ describe("Drawer.VirtualKeyboardProvider", () => {
 					Object.defineProperty(window, "visualViewport", original);
 				}
 			}
+		});
+	});
+
+	describe("alignment on Android", () => {
+		/** An 800px layout and visual viewport, and Android as `android` says; restored after. */
+		function setupAndroid(android: boolean) {
+			const spy = vi.spyOn(userAgent.os, "android", "get").mockReturnValue(android);
+			const restoreInnerHeight = mockWindowInnerHeight(800);
+			const visualViewport = mockVisualViewport(800);
+			onTestFinished(() => {
+				visualViewport.restore();
+				restoreInnerHeight();
+				spy.mockRestore();
+			});
+			return visualViewport;
+		}
+
+		/** A 420px Drawer.Content from 300 to 720 with a field `inputTop` px down its content. */
+		async function renderAlignmentDrawer(inputTop: number, textareaHeight?: number) {
+			const field =
+				textareaHeight === undefined
+					? `<input data-testid="input" type="text" />`
+					: `<textarea data-testid="input"></textarea>`;
+			await render(DrawerKeyboardCase, {
+				content: "content-body",
+				contentStyle: "height: 420px; overflow-y: auto",
+				body: html(
+					`<div style="display: contents"><div style="height: 900px"></div>${field}</div>`,
+				),
+			});
+			const scroll = page.getByTestId("scroll").element() as HTMLElement;
+			const input = page.getByTestId("input").element() as HTMLElement;
+			const height = textareaHeight ?? 40;
+			defineScrollSize(scroll, 420, 1200);
+			scroll.getBoundingClientRect = () => rectFrom(300, 720);
+			input.getBoundingClientRect = () =>
+				rectFrom(inputTop - scroll.scrollTop, inputTop + height - scroll.scrollTop);
+			return { scroll, input };
+		}
+
+		/** Each alignment scroll's options so far; the scrolls apply at once. */
+		function recordScrolls(scroll: HTMLElement) {
+			instantScrollTo(scroll);
+			const scrollTo = vi.spyOn(scroll, "scrollTo");
+			return () => scrollTo.mock.calls.map(([options]) => options);
+		}
+
+		// The visible band above a 500px keyboard: from 300 to 500.
+		it.each([
+			{ name: "leaves a visible field in place on Android", android: true, expected: [] },
+			{ name: "centers a visible field elsewhere", android: false, expected: [50] },
+			{
+				name: "reveals a covered field by the minimum distance on Android",
+				android: true,
+				inputTop: 650,
+				expected: [206],
+			},
+			{ name: "centers a covered field elsewhere", android: false, inputTop: 650, expected: [270] },
+			{
+				name: "leaves a tall textarea that fits the visible band in place on Android",
+				android: true,
+				inputTop: 320,
+				textareaHeight: 175,
+				expected: [],
+			},
+			{
+				name: "reveals a covered tall textarea without hiding its bottom on Android",
+				android: true,
+				inputTop: 350,
+				textareaHeight: 190,
+				expected: [45],
+			},
+			{
+				name: "aligns the top of a textarea taller than the visible band on Android",
+				android: true,
+				inputTop: 350,
+				textareaHeight: 300,
+				expected: [50],
+			},
+		])("$name", async ({ android, inputTop = 430, textareaHeight, expected }) => {
+			const visualViewport = setupAndroid(android);
+			const { scroll, input } = await renderAlignmentDrawer(inputTop, textareaHeight);
+			const scrolls = recordScrolls(scroll);
+
+			input.focus({ preventScroll: true });
+			visualViewport.resize(500);
+			await flushAnimationFrames(10);
+
+			expect(scrolls()).toEqual(expected.map((top) => expect.objectContaining({ top })));
+		});
+
+		it("re-issues a canceled alignment scroll within a few frames", async () => {
+			const visualViewport = setupAndroid(true);
+			vi.useFakeTimers();
+			onTestFinished(() => {
+				vi.useRealTimers();
+			});
+			const { scroll, input } = await renderAlignmentDrawer(650);
+			// It never moves: a smooth scroll canceled by Chrome's own reveal of the focused field.
+			const scrollToSpy = vi.spyOn(scroll, "scrollTo").mockImplementation(() => {});
+
+			input.focus({ preventScroll: true });
+			visualViewport.resize(500);
+			vi.advanceTimersToNextFrame();
+			vi.advanceTimersToNextFrame();
+			expect(scrollToSpy).toHaveBeenCalledTimes(1);
+
+			for (let index = 0; index < 4; index += 1) {
+				vi.advanceTimersToNextFrame();
+			}
+			expect(scrollToSpy).toHaveBeenCalledTimes(2);
+			expect(scrollToSpy).toHaveBeenLastCalledWith(expect.objectContaining({ top: 206 }));
 		});
 	});
 });

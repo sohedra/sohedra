@@ -3,8 +3,18 @@ import type { SwipeDirection } from "@sohedra/primitives-core/foundation/gesture
 // point, scroll containers that keep a touch, and the frozen drag styles.
 import type { Point } from "@sohedra/primitives-core/foundation/kernel";
 
-import { findScrollableTouchTarget, type ScrollAxis } from "../../foundation/gesture/index.js";
-import { ownerDocument } from "../../foundation/kernel/index.js";
+import {
+	findScrollableTouchTarget,
+	type ScrollAxis,
+	SWIPE_IGNORE_ATTRIBUTE,
+} from "../../foundation/gesture/index.js";
+import { closest, ownerDocument } from "../../foundation/kernel/index.js";
+
+/** Elements that hand touch drags along one axis to themselves. */
+export const AXIS_SWIPE_IGNORE_SELECTORS: Readonly<Record<ScrollAxis, string>> = {
+	horizontal: `[${SWIPE_IGNORE_ATTRIBUTE}="x"]`,
+	vertical: `[${SWIPE_IGNORE_ATTRIBUTE}="y"]`,
+};
 
 /** A touch move the Viewport claimed in a capture listener, fed to the swipe directly. */
 export interface NativeTouchMove {
@@ -63,4 +73,20 @@ export function findGestureScrollTarget(
 	const scrollTarget = findScrollableTouchTarget(target, root, axis);
 	const doc = ownerDocument(scrollTarget);
 	return scrollTarget === doc.body || scrollTarget === doc.documentElement ? null : scrollTarget;
+}
+
+/**
+ * Whether a touch competes with a gesture along `crossAxis`: a scroll container of `target` within
+ * `root` along it, or that axis's swipe-ignore value at the point.
+ */
+export function hasCrossAxisGestureTarget(
+	target: EventTarget | null,
+	elementAtPoint: Element | null,
+	root: HTMLElement,
+	crossAxis: ScrollAxis,
+): boolean {
+	return (
+		findGestureScrollTarget(target, root, crossAxis) != null ||
+		closest(elementAtPoint, AXIS_SWIPE_IGNORE_SELECTORS[crossAxis]) != null
+	);
 }

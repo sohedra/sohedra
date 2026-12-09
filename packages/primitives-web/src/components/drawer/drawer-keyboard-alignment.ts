@@ -1,7 +1,13 @@
 import { clamp } from "@sohedra/primitives-core/foundation/number";
 import { on } from "svelte/events";
 
-import { webScheduler, activeElement, contains, getTarget } from "../../foundation/kernel/index.js";
+import {
+	webScheduler,
+	activeElement,
+	contains,
+	getTarget,
+	userAgent,
+} from "../../foundation/kernel/index.js";
 import { DrawerViewportCssVariables } from "./drawer-attributes.js";
 import { KEYBOARD_VISIBILITY_MARGIN, KeyboardScrollSlack } from "./drawer-keyboard-scroll-slack.js";
 import { type KeyboardVisualViewport, KeyboardViewportReader } from "./drawer-keyboard-viewport.js";
@@ -16,6 +22,10 @@ import {
 const KEYBOARD_REALIGN_INTERVAL = 150;
 const KEYBOARD_REALIGN_MAX_PASSES = 4;
 const KEYBOARD_SETTLE_FRAME_LIMIT = 60;
+/** Frames an issued scroll may stand still before it counts as canceled, on Android. */
+const KEYBOARD_SCROLL_STALL_FRAMES = 3;
+/** How many times a canceled scroll is issued again, on Android. */
+const KEYBOARD_SCROLL_MAX_REISSUES = 3;
 
 /** What the alignment and the tap path share. */
 export interface KeyboardSession {
@@ -53,6 +63,8 @@ export function connectKeyboardAlignment(
 	let scrollDestination = 0;
 	let scrollChecks = 0;
 	let scrollObserved = -1;
+	let scrollStalledFrames = 0;
+	let scrollReissues = 0;
 	const slack = new KeyboardScrollSlack();
 	let cancelFrame: (() => void) | null = null;
 	let cancelRealign: (() => void) | null = null;
@@ -115,26 +127,32 @@ export function connectKeyboardAlignment(
 			return;
 		}
 		const scrollRect = scrollTarget.getBoundingClientRect();
+		const clippedTop = Math.max(scrollRect.top, keyboard.top);
 		const clippedBottom = Math.min(scrollRect.bottom, keyboard.bottom);
-		slack.set(scrollTarget, Math.max(0, scrollRect.bottom - keyboard.bottom));
+		// A sub-pixel overlap is rounding, not the keyboard covering anything.
+		const overlap = scrollRect.bottom - keyboard.bottom;
+		slack.set(scrollTarget, overlap > 1 ? overlap : 0);
 		const maxScrollTop = Math.max(0, scrollTarget.scrollHeight - scrollTarget.clientHeight);
 		if (maxScrollTop <= 0) {
 			return;
 		}
-		const visibleTop = Math.max(scrollRect.top, keyboard.top) + KEYBOARD_VISIBILITY_MARGIN;
+		const visibleTop = clippedTop + KEYBOARD_VISIBILITY_MARGIN;
 		const visibleBottom = clippedBottom - KEYBOARD_VISIBILITY_MARGIN;
 		if (visibleBottom <= visibleTop) {
 			return;
 		}
+		// Android scroll views reveal a covered field by the least distance and leave a visible one
+		// in place; centering there scrolls again on every focus move and suggestion strip.
+		const android = userAgent.os.android;
 		const targetRect = target.getBoundingClientRect();
-		const destination = Math.round(
-			clamp(
-				scrollTarget.scrollTop +
-					(targetRect.top + targetRect.bottom - visibleTop - visibleBottom) / 2,
-				0,
-				maxScrollTop,
-			),
-		);
+		const offset = android
+			? revealOffset(targetRect, clippedTop, clippedBottom)
+			: (targetRect.top + targetRect.bottom - visibleTop - visibleBottom) / 2;
+		const destination = Math.round(clamp(scrollTarget.scrollTop + offset, 0, maxScrollTop));
+		if (android && Math.abs(scrollTarget.scrollTop - destination) <= 1) {
+			scrollElement = null;
+			return;
+		}
 		const settled =
 			scrollElement === scrollTarget &&
 			!keyboard.resizing &&
@@ -146,6 +164,7 @@ export function connectKeyboardAlignment(
 			scrollDestination = destination;
 			scrollChecks = checks;
 			scrollObserved = -1;
+			scrollReissues = 0;
 			if (checks <= KEYBOARD_SETTLE_FRAME_LIMIT) {
 				schedule();
 				return;
@@ -153,20 +172,43 @@ export function connectKeyboardAlignment(
 		} else if (scrollObserved >= 0) {
 			// A scroll is out: leave it while it arrives or progresses; re-issue only once it stalls.
 			const current = scrollTarget.scrollTop;
-			if (Math.abs(current - destination) <= 1) {
-				return;
-			}
-			if (current !== scrollObserved) {
-				scrollObserved = current;
-				return;
+			if (!android) {
+				if (Math.abs(current - destination) <= 1) {
+					return;
+				}
+				if (current !== scrollObserved) {
+					scrollObserved = current;
+					return;
+				}
+			} else {
+				// Chrome cancels it for its own reveal of the focused field: watch it every frame.
+				if (current !== scrollObserved) {
+					scrollObserved = current;
+					scrollStalledFrames = 0;
+					schedule();
+					return;
+				}
+				scrollStalledFrames += 1;
+				if (scrollStalledFrames < KEYBOARD_SCROLL_STALL_FRAMES) {
+					schedule();
+					return;
+				}
+				if (scrollReissues >= KEYBOARD_SCROLL_MAX_REISSUES) {
+					return;
+				}
+				scrollReissues += 1;
 			}
 		}
 		scrollElement = scrollTarget;
 		scrollDestination = destination;
 		scrollChecks = 0;
 		scrollObserved = scrollTarget.scrollTop;
+		scrollStalledFrames = 0;
 		const reduced = win.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 		scrollTarget.scrollTo({ top: destination, behavior: reduced ? "auto" : "smooth" });
+		if (android) {
+			schedule();
+		}
 	};
 
 	function schedule() {
@@ -317,4 +359,24 @@ export function connectKeyboardAlignment(
 		reader.destroy();
 		root.style.removeProperty(DrawerViewportCssVariables.keyboardInset);
 	};
+}
+
+/**
+ * How far to scroll a field into the band from `clippedTop` to `clippedBottom` by the least
+ * distance: 0 while it is inside, its top aligned when it is taller than the band. The margin
+ * shrinks to the room a tall field leaves, so its far edge stays in view.
+ */
+function revealOffset(field: DOMRect, clippedTop: number, clippedBottom: number): number {
+	const margin = clamp(
+		(clippedBottom - clippedTop - field.height) / 2,
+		0,
+		KEYBOARD_VISIBILITY_MARGIN,
+	);
+	if (field.top < clippedTop) {
+		return field.top - clippedTop - margin;
+	}
+	if (field.bottom > clippedBottom) {
+		return Math.min(field.bottom - clippedBottom + margin, field.top - clippedTop - margin);
+	}
+	return 0;
 }

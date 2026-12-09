@@ -1,10 +1,12 @@
 // Drawer.VirtualKeyboardProvider and taps: lift points, labels and their redirection, the hit-slop
-// probe and the tap threshold.
+// probe, the tap threshold, and the refocus that brings back a natively dismissed keyboard.
 
 import { createRawSnippet } from "svelte";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
+
+import { userAgent } from "#lib/foundation/kernel/index.js";
 
 import { settle } from "../../kit/kit-frames.js";
 import { createTouch, createTouchEvent, fireTouch } from "../../kit/kit-swipe.js";
@@ -201,7 +203,75 @@ describe("Drawer.VirtualKeyboardProvider", () => {
 
 		expect(touchEnd.defaultPrevented).toBe(true);
 		expect(blurSpy).toHaveBeenCalledTimes(1);
-		expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+		// iOS 27 shows a keyboard it dismissed natively again only for a refocus of the focused
+		// input, so the blur and focus are followed by one.
+		expect(focusSpy).toHaveBeenCalledTimes(2);
+		expect(focusSpy).toHaveBeenLastCalledWith({ preventScroll: true });
+		expect(input).toHaveFocus();
+	});
+
+	it("refocuses a tapped input after focus moves from another input while the keyboard is closed", async () => {
+		keyboardViewport(800);
+		await render(DrawerKeyboardCase, {
+			content: "body",
+			body: html(`
+				<div style="display: contents">
+					<input data-testid="first" type="text" />
+					<input data-testid="second" type="text" />
+				</div>
+			`),
+		});
+
+		const first = page.getByTestId("first").element();
+		const second = page.getByTestId("second").element();
+		// The keyboard was dismissed natively, leaving the first field focused.
+		first.focus();
+		await settle();
+		const focusedDuringCall: boolean[] = [];
+		const focus = second.focus.bind(second);
+		const focusSpy = vi.spyOn(second, "focus").mockImplementation((options) => {
+			focusedDuringCall.push(document.activeElement === second);
+			focus(options);
+		});
+		const onFocus = vi.fn();
+		second.addEventListener("focus", onFocus);
+		pointAt(() => second);
+
+		const touchEnd = await tap(second, [0, 0]);
+
+		expect(touchEnd.defaultPrevented).toBe(true);
+		expect(focusedDuringCall).toEqual([false, true]);
+		expect(focusSpy).toHaveBeenLastCalledWith({ preventScroll: true });
+		expect(onFocus).toHaveBeenCalledTimes(1);
+		expect(second).toHaveFocus();
+	});
+
+	it("preserves native taps on a focused input on Android when no keyboard is detected", async () => {
+		// A keyboard that resizes the layout viewport shrinks `innerHeight` with the visual
+		// viewport, so it is never detected; Android shows a dismissed keyboard on a native tap.
+		const android = vi.spyOn(userAgent.os, "android", "get").mockReturnValue(true);
+		onTestFinished(() => android.mockRestore());
+		const restoreInnerHeight = mockWindowInnerHeight(500);
+		const visualViewport = mockVisualViewport(500);
+		onTestFinished(() => {
+			visualViewport.restore();
+			restoreInnerHeight();
+		});
+		await render(DrawerKeyboardCase, { content: "input" });
+
+		const input = page.getByTestId("input").element();
+		input.focus();
+		await settle();
+		const focusSpy = vi.spyOn(input, "focus");
+		const blurSpy = vi.spyOn(input, "blur");
+		pointAt(() => input);
+
+		const touchEnd = await tap(input, [0, 0]);
+
+		expect(touchEnd.defaultPrevented).toBe(false);
+		expect(blurSpy).not.toHaveBeenCalled();
+		expect(focusSpy).not.toHaveBeenCalled();
+		expect(input).toHaveFocus();
 	});
 
 	it.each(["explicit", "implicit"])(

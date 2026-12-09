@@ -373,3 +373,116 @@ describe("Drawer.SwipeArea", () => {
 		expect(popup.style.getPropertyValue("--drawer-swipe-movement-y")).toBe("120px");
 	});
 });
+
+describe("Drawer.SwipeArea in a scroll container", () => {
+	const touchesAt = (target: Element, clientX: number, clientY: number) => ({
+		touches: [createTouch(target, { clientX, clientY })],
+	});
+
+	/** A touch on the swipe area: a start at the first point, then a move to each later one. */
+	function touchDrag(points: readonly (readonly [number, number])[]) {
+		const swipeArea = page.getByTestId("swipe-area").element();
+		const [[startX, startY], ...moves] = points;
+		fireTouch("touchstart", swipeArea, touchesAt(swipeArea, startX, startY));
+		for (const [x, y] of moves) {
+			fireTouch("touchmove", swipeArea, touchesAt(swipeArea, x, y));
+		}
+		return swipeArea;
+	}
+
+	describe("touch arbitration", () => {
+		it("starts a swipe over a cross-axis scroller once the swipe axis passes the slop", async () => {
+			await render(DrawerSwipeAreaCase, {
+				withPopup: false,
+				scroller: "x",
+				swipeDirection: "down",
+				swipeAreaStyle: "height: 200px",
+			});
+
+			const swipeArea = touchDrag([
+				[100, 100],
+				[101, 103],
+			]);
+			expect(swipeArea).not.toHaveAttribute("data-swiping");
+
+			fireTouch("touchmove", swipeArea, touchesAt(swipeArea, 101, 120));
+			expect(swipeArea).toHaveAttribute("data-swiping", "");
+		});
+
+		it("does not start a swipe when a cross-axis drag over a cross-axis scroller wins the gesture", async () => {
+			await render(DrawerSwipeAreaCase, {
+				withPopup: false,
+				scroller: "x",
+				swipeDirection: "down",
+				swipeAreaStyle: "height: 200px",
+			});
+
+			const swipeArea = touchDrag([
+				[100, 100],
+				[120, 101],
+				[140, 130],
+			]);
+
+			expect(swipeArea).not.toHaveAttribute("data-swiping");
+		});
+
+		it("starts the swipe from the start edge of a same-axis scroller on a move toward it", async () => {
+			await render(DrawerSwipeAreaCase, {
+				withPopup: false,
+				scroller: "y",
+				swipeDirection: "down",
+				swipeAreaStyle: "height: 200px",
+			});
+			expect(page.getByTestId("scroll").element().scrollTop).toBe(0);
+
+			const swipeArea = touchDrag([[100, 100]]);
+			expect(swipeArea).not.toHaveAttribute("data-swiping");
+
+			fireTouch("touchmove", swipeArea, touchesAt(swipeArea, 100, 130));
+			expect(swipeArea).toHaveAttribute("data-swiping", "");
+		});
+
+		it("does not start the swipe over a same-axis scroller away from its start edge", async () => {
+			await render(DrawerSwipeAreaCase, {
+				withPopup: false,
+				scroller: "y",
+				swipeDirection: "down",
+				swipeAreaStyle: "height: 200px",
+			});
+			const scroll = page.getByTestId("scroll").element();
+			scroll.scrollTop = 50;
+			expect(scroll.scrollTop).toBe(50);
+
+			const swipeArea = touchDrag([
+				[100, 100],
+				[100, 130],
+				[100, 160],
+			]);
+
+			expect(swipeArea).not.toHaveAttribute("data-swiping");
+		});
+	});
+
+	it.each([true, false])(
+		"opens on a single touch move flick inside a cross-axis scroll container (cancelable: %s)",
+		async (cancelable) => {
+			await render(DrawerSwipeAreaCase, {
+				withPopup: false,
+				scroller: "x",
+				swipeAreaStyle: "height: 200px",
+			});
+			const scroll = page.getByTestId("scroll").element();
+			expect(scroll.scrollWidth).toBeGreaterThan(scroll.clientWidth);
+
+			const swipeArea = touchDrag([[10, 120]]);
+			fireTouch("touchmove", swipeArea, { ...touchesAt(swipeArea, 10, 40), cancelable });
+			fireTouch("touchend", swipeArea, {
+				touches: [],
+				changedTouches: [createTouch(swipeArea, { clientX: 10, clientY: 40 })],
+			});
+			await Promise.resolve();
+
+			expect(swipeArea).toHaveAttribute("data-open", "");
+		},
+	);
+});

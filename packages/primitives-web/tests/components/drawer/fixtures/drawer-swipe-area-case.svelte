@@ -1,7 +1,6 @@
 <!--
-  The trees: a drawer with a SwipeArea and (`withPopup`) a Portal with a
-  Backdrop, a Viewport and a Popup (`popupStyle`, or a 100px square with `sized`); `provider`
-  wraps it in a Drawer.Provider with a Drawer.Indent.
+  A drawer with a SwipeArea (in a "scroll" container along `scroller`'s axis) and, with `withPopup`,
+  a Portal with a Backdrop, a Viewport and a Popup; `provider` adds a Provider and an Indent.
 -->
 <script lang="ts">
 	import type { DialogStore } from "@sohedra/primitives-core/dialog";
@@ -32,6 +31,7 @@
 		popupClass,
 		popupProps = {},
 		withClose = false,
+		scroller,
 	}: {
 		rootProps?: Partial<DrawerRootProps>;
 		onOpenChange?: (open: boolean, details: DrawerRootChangeEventDetails) => void;
@@ -47,19 +47,34 @@
 		popupClass?: string;
 		popupProps?: Partial<DrawerPopupProps>;
 		withClose?: boolean;
+		scroller?: "x" | "y";
 	} = $props();
 </script>
+
+{#snippet swipeArea()}
+	<Drawer.SwipeArea
+		data-testid="swipe-area"
+		id={swipeAreaId}
+		style={swipeAreaStyle}
+		{swipeDirection}
+		{disabled}
+	/>
+{/snippet}
 
 {#snippet drawer()}
 	<Drawer.Root {onOpenChange} {...rootProps}>
 		{#if onStore}<StoreProbe {onStore} />{/if}
-		<Drawer.SwipeArea
-			data-testid="swipe-area"
-			id={swipeAreaId}
-			style={swipeAreaStyle}
-			{swipeDirection}
-			{disabled}
-		/>
+		{#if scroller === "x"}
+			<div data-testid="scroll" style="width: 200px; overflow-x: auto">
+				<div style="width: 1000px">{@render swipeArea()}</div>
+			</div>
+		{:else if scroller === "y"}
+			<div data-testid="scroll" style="height: 200px; overflow-y: auto">
+				<div style="height: 1000px">{@render swipeArea()}</div>
+			</div>
+		{:else}
+			{@render swipeArea()}
+		{/if}
 		{#if withPopup}
 			<Drawer.Portal>
 				<Drawer.Backdrop data-testid="backdrop" />

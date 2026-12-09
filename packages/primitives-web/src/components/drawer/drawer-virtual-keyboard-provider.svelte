@@ -15,6 +15,7 @@
 		getTarget,
 		ownerDocument,
 		ownerWindow,
+		userAgent,
 	} from "../../foundation/kernel/index.js";
 	import {
 		DrawerRootContext,
@@ -124,10 +125,11 @@
 				resetTouch();
 				return;
 			}
-			// Already focused with the keyboard up: the native tap moves the caret.
+			// Already focused with the keyboard up: the native tap moves the caret. Android shows a
+			// dismissed keyboard again on a native tap, so the tap stays native there.
 			if (
 				activeElement(ownerDocument(focusTarget)) === focusTarget &&
-				(!win.visualViewport || session.getKeyboardViewport?.() != null)
+				(userAgent.os.android || !win.visualViewport || session.getKeyboardViewport?.() != null)
 			) {
 				resetTouch();
 				return;
@@ -142,11 +144,9 @@
 			}
 			// The prevented touchend sends no click: send one at the tap's point.
 			dispatchKeyboardClick(clickTarget, touch);
-			// A label's activation refocuses its control without `preventScroll`: reapply it.
-			if (
-				clickTarget !== focusTarget &&
-				activeElement(ownerDocument(focusTarget)) === focusTarget
-			) {
+			// A refocus of the focused field brings back a keyboard iOS dismissed natively, and
+			// reapplies the `preventScroll` a label's activation drops.
+			if (activeElement(ownerDocument(focusTarget)) === focusTarget) {
 				focusTarget.focus({ preventScroll: true });
 			}
 			resetTouch();

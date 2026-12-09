@@ -1,11 +1,12 @@
-// DrawerStore: its swipe directions, and its snap points: the active one, its reset on close, a
-// canceled change, and where it sits once the viewport and the popup are measured.
+// DrawerStore: its swipe directions, the release's swipe strength, and its snap points: the active
+// one, its reset on close, a canceled change, and where it sits once the viewport and the popup are
+// measured.
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
 import { createChangeEventDetails, REASONS } from "../../../src/foundation/kernel/index.js";
 import { createDrawer, type DrawerOptions, type DrawerProps } from "../../kit/kit-dialog.svelte.js";
-import { event } from "../../kit/kit-stand-ins.js";
+import { element, event } from "../../kit/kit-stand-ins.js";
 
 const close = (reason: "close-press" | "escape-key" = "close-press") =>
 	createChangeEventDetails(reason, event());
@@ -25,6 +26,19 @@ describe("DrawerStore", () => {
 		expect(snapping.drawer.swipeDirections).toEqual(["up", "down"]);
 		const horizontal = setup({ swipeDirection: "right", snapPoints: ["100px", 1] });
 		expect(horizontal.drawer.swipeDirections).toEqual(["right"]);
+	});
+
+	it.each([
+		{ name: "takes a dismissing release's strength in a Viewport", strength: 0.4, expected: 0.4 },
+		{ name: "keeps the full duration for an invalid strength", strength: 0, expected: 1 },
+		{ name: "keeps the full duration once the strength is cleared", strength: null, expected: 1 },
+	])("$name", ({ strength, expected }) => {
+		const { drawer } = setup();
+		drawer.setSwipeStrength(0.4);
+		expect(drawer.popupSwipeStrength).toBe(1);
+		drawer.setViewportElement(element("viewport"));
+		drawer.setSwipeStrength(strength);
+		expect(drawer.popupSwipeStrength).toBe(expected);
 	});
 
 	describe("snap points", () => {

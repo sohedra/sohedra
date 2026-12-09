@@ -192,8 +192,8 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 	/** The Content part's state: it has no fields. */
 	readonly contentState: DrawerContentState = {};
 	/**
-	 * `--drawer-swipe-strength` on the Popup: how fast a dismissing release finishes, `1` (the
-	 * full duration) without a Viewport or a valid strength.
+	 * `--drawer-swipe-strength` on the Popup and the Backdrop: how fast a dismissing release
+	 * finishes, `1` (the full duration) without a Viewport or a valid strength.
 	 */
 	readonly popupSwipeStrength: number = $derived.by(() => {
 		const strength = this.#viewportElement === null ? null : this.#swipeStrength;

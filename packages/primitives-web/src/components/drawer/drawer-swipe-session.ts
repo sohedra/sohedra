@@ -55,6 +55,12 @@ export interface DrawerSwipeOptions {
 	readonly ignoreSelectorWhenTouch?: boolean | undefined;
 	/** Whether the element follows the drag. @default true */
 	readonly trackDrag?: boolean | undefined;
+	/**
+	 * Whether a touch over a gesture along the other axis (a cross-axis scroller) waits for the
+	 * swipe's axis to win it. Off for a part that decides its touch moves itself and feeds them
+	 * through `moveNative`. @default true
+	 */
+	readonly arbitrateTouches?: boolean | undefined;
 	/** Called when a press starts a swipe. */
 	readonly onSwipeStart?: ((event: PointerEvent | TouchEvent) => void) | undefined;
 	/** Called on every move with how far the swipe has gone towards dismissing, from 0 to 1. */

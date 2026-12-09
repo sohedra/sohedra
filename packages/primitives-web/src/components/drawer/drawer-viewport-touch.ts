@@ -16,14 +16,10 @@ import {
 	ownerWindow,
 } from "../../foundation/kernel/index.js";
 import { DRAWER_CONTENT_ATTRIBUTE } from "./drawer-attributes.js";
+import { AXIS_SWIPE_IGNORE_SELECTORS, hasCrossAxisGestureTarget } from "./drawer-swipe-dom.js";
 
 const SWIPE_IGNORE_SELECTOR = `[${SWIPE_IGNORE_ATTRIBUTE}]`;
 const DRAWER_CONTENT_SELECTOR = `[${DRAWER_CONTENT_ATTRIBUTE}]`;
-/** Elements that hand touch drags along one axis to themselves. */
-const AXIS_SWIPE_IGNORE_SELECTORS: Readonly<Record<ScrollAxis, string>> = {
-	horizontal: `[${SWIPE_IGNORE_ATTRIBUTE}="x"]`,
-	vertical: `[${SWIPE_IGNORE_ATTRIBUTE}="y"]`,
-};
 
 /** A touch on the Viewport, from its start. */
 export interface DrawerTouchTrack extends DrawerTouchMoveTrack {
@@ -67,15 +63,17 @@ export function startTouchState(
 	atSwipeStartEdge: (scrollTarget: HTMLElement) => boolean,
 ): DrawerTouchTrack {
 	const scrollTarget = findScrollableTouchTarget(target, root, axes.axis);
-	const hasCrossAxisGestureTarget =
-		findScrollableTouchTarget(target, root, axes.crossAxis) != null ||
-		closest(elementAtPoint, AXIS_SWIPE_IGNORE_SELECTORS[axes.crossAxis]) != null;
 	return {
 		start: point,
 		last: point,
 		startedInPopup: contains(popup, elementAtPoint),
 		scrollTarget,
-		hasCrossAxisGestureTarget,
+		hasCrossAxisGestureTarget: hasCrossAxisGestureTarget(
+			target,
+			elementAtPoint,
+			root,
+			axes.crossAxis,
+		),
 		allowSwipe: scrollTarget && !atSwipeStartEdge(scrollTarget) ? false : null,
 		preserveNativeCrossAxisScroll: false,
 		drawerAxisAttributed: false,

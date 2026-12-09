@@ -1,3 +1,4 @@
+import { arbitrateTouchAxis, type DrawerTouchAxisTrack } from "@sohedra/primitives-core/drawer";
 import {
 	type SwipeDirection,
 	type SwipeInteraction,
@@ -5,11 +6,12 @@ import {
 } from "@sohedra/primitives-core/foundation/gesture";
 import type { Point } from "@sohedra/primitives-core/foundation/kernel";
 
-import { getElementTransform } from "../../foundation/gesture/index.js";
-import { changePointerCapture, getTarget } from "../../foundation/kernel/index.js";
+import { getElementAtPoint, getElementTransform } from "../../foundation/gesture/index.js";
+import { changePointerCapture, getTarget, ownerDocument } from "../../foundation/kernel/index.js";
 import {
 	axisOf,
 	findGestureScrollTarget,
+	hasCrossAxisGestureTarget,
 	isTouchLike,
 	nativeOf,
 	primaryDirectionOf,
@@ -33,9 +35,10 @@ export type {
 
 /**
  * The swipe wiring Drawer.Viewport and Drawer.SwipeArea share: pointer and touch handlers that
- * start a gesture (possibly pending until `canStart` or a scroll edge allows it), feed every move
- * to core's swipe math, write the drag onto the element and report its progress, and decide the
- * release with `onRelease` or the threshold. `swipe` holds the settled state.
+ * start a gesture (possibly pending until `canStart`, a scroll edge or the swipe's axis winning a
+ * touch over a cross-axis gesture target allows it), feed every move to core's swipe math, write
+ * the drag onto the element and report its progress, and decide the release with `onRelease` or
+ * the threshold. `swipe` holds the settled state.
  */
 export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOptions) {
 	// Local bookkeeping: the gesture, read and written by the handlers only.
@@ -43,6 +46,7 @@ export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOpti
 	const styles = new SwipeStyleWriter();
 	let swiping = false;
 	let sawPrimaryButtons = false;
+	let touchAxis: DrawerTouchAxisTrack | null = null;
 
 	const directions = () => options.directions;
 	const primaryDirection = () => primaryDirectionOf(directions());
@@ -115,7 +119,24 @@ export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOpti
 		return true;
 	}
 
+	/** A touch's arbitration against a gesture along the other axis, from where it started. */
+	function startTouchAxis(event: TouchEvent, position: Point): DrawerTouchAxisTrack {
+		const node = element();
+		const body = ownerDocument(node).body;
+		const atPoint = getElementAtPoint(node?.getRootNode(), position.x, position.y);
+		const crossAxis = scrollAxis() === "vertical" ? "horizontal" : "vertical";
+		return {
+			start: position,
+			hasCrossAxisGestureTarget:
+				body !== null && hasCrossAxisGestureTarget(getTarget(event), atPoint, body, crossAxis),
+			allowSwipe: null,
+			preserveNativeCrossAxisScroll: false,
+			drawerAxisAttributed: false,
+		};
+	}
+
 	function cancel(event: PointerEvent) {
+		touchAxis = null;
 		session.resetPending();
 		if (!swiping) {
 			return;
@@ -168,6 +189,7 @@ export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOpti
 		if (!options.enabled) {
 			return;
 		}
+		touchAxis = null;
 		const releaseDetails = session.details();
 		const track = session.track;
 		if (!swiping || !track) {
@@ -225,7 +247,8 @@ export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOpti
 			return;
 		}
 		session.clearPending();
-		if (start && fromEdge) {
+		// With no element following the drag, a touch keeps its travel from the start too.
+		if (start && (fromEdge || (isTouchLike(event) && !trackDrag()))) {
 			// Keeps the travel between the touch and the move that started the swipe (a quick flick).
 			session.anchor(start);
 			session.lastMove = start;
@@ -238,6 +261,20 @@ export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOpti
 		const position = primaryPosition(event);
 		if (!position) {
 			return;
+		}
+		// Over a cross-axis gesture target, the swipe waits until its own axis wins the touch.
+		if (touchAxis && !swiping && "touches" in event) {
+			// A passive listener can't tell a move the browser committed to a native scroll.
+			const arbitration = arbitrateTouchAxis(
+				touchAxis,
+				position,
+				true,
+				scrollAxis() === "vertical",
+			);
+			touchAxis = arbitration.state;
+			if (arbitration.yieldMove) {
+				return;
+			}
 		}
 		let endAfterMove = false;
 		if (!("touches" in event)) {
@@ -286,7 +323,14 @@ export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOpti
 		session.pendingStart = position;
 		session.fromScrollable = false;
 		sawPrimaryButtons = !("touches" in event);
+		touchAxis =
+			"touches" in event && (options.arbitrateTouches ?? true)
+				? startTouchAxis(event, position)
+				: null;
 		if (options.canStart && !options.canStart(position, event)) {
+			return;
+		}
+		if (touchAxis?.hasCrossAxisGestureTarget) {
 			return;
 		}
 		if (startAt(event, position)) {
@@ -310,6 +354,7 @@ export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOpti
 		},
 		/** Returns the element and the gesture to rest. */
 		reset() {
+			touchAxis = null;
 			setSwiping(false);
 			swipe.reset();
 			updateProgress(0);

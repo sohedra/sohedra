@@ -81,6 +81,8 @@
 		},
 		ignoreSelectorWhenTouch: false,
 		ignoreScrollableAncestors: true,
+		// Its document listener arbitrates the touch moves it feeds (`decideTouchMove`).
+		arbitrateTouches: false,
 		movementCssVars: {
 			x: DrawerPopupCssVariables.swipeMovementX,
 			y: DrawerPopupCssVariables.swipeMovementY,

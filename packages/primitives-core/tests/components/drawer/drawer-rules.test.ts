@@ -250,6 +250,13 @@ describe("Drawer snap point composition", () => {
 		).toBe(99.5);
 	});
 
+	it("compares a height only with the later snap points that were kept", () => {
+		expect(resolveSnapPoints([102, "101px", "100px"], measurements)).toEqual([
+			{ value: 102, height: 102, offset: 198 },
+			{ value: "100px", height: 100, offset: 200 },
+		]);
+	});
+
 	it("uses fractional and pixel snap points and resolves null or invalid active values as closed", () => {
 		const resolved = resolveSnapPoints([0.5, 200, "2rem"], measurements);
 		expect(resolveActiveSnapPoint(200, resolved, measurements)?.offset).toBe(100);

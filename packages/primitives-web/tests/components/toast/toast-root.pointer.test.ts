@@ -5,7 +5,7 @@ import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
-import { simulateSwipe } from "../../kit/kit-swipe.js";
+import { firePointer, simulateSwipe } from "../../kit/kit-swipe.js";
 import ToastDrag from "./fixtures/toast-drag.svelte";
 import ToastWithProvider from "./fixtures/toast-with-provider.svelte";
 
@@ -43,9 +43,19 @@ describe("<Toast.Root />", () => {
 			dispatch(page.getByRole("button", { name: "add toast" }), "click");
 
 			const toastElement = page.getByTestId("toast-root").element();
+			const init = { pointerId: 1, clientY: 100 };
 
-			simulateSwipe(toastElement, 300, 100, -5000, 100, document, "pointercancel");
+			firePointer(toastElement, "pointerdown", { ...init, button: 0, clientX: 100 });
+			firePointer(toastElement, "pointermove", { ...init, clientX: 101 });
+			firePointer(toastElement, "pointermove", { ...init, clientX: 200 });
 
+			expect(toastElement).toHaveAttribute("data-swiping");
+			expect(toastElement).toHaveAttribute("data-swipe-direction", "right");
+
+			// A release here would dismiss; a cancel snaps back.
+			firePointer(document.documentElement, "pointercancel", { ...init, clientX: 200 });
+
+			expect(page.getByTestId("toast-root").query()).not.toBe(null);
 			expect(toastElement).not.toHaveAttribute("data-swiping");
 			expect(toastElement).not.toHaveAttribute("data-swipe-direction");
 			expect(toastElement.style.getPropertyValue("--toast-swipe-movement-x")).toBe("0px");

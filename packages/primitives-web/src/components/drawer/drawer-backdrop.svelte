@@ -18,11 +18,11 @@
 
 	// 4. Own wiring
 	// While closing, the backdrop lets pointer input through to the page. The swipe writes its
-	// progress and strength onto it every frame; they start at rest.
+	// progress onto it every frame, from rest; a dismissing release's strength is the popup's.
 	const style = $derived(
 		`${dialog.popup.open ? "" : "pointer-events: none; "}user-select: none; ` +
 			`-webkit-user-select: none; ${DrawerBackdropCssVariables.swipeProgress}: 0; ` +
-			`${DrawerPopupCssVariables.swipeStrength}: 1`,
+			`${DrawerPopupCssVariables.swipeStrength}: ${drawer.popupSwipeStrength}`,
 	);
 
 	// The drawer's own backdrop: an outside press on it dismisses the drawer, and a swipe writes its
