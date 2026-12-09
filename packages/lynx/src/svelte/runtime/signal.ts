@@ -1,14 +1,9 @@
-// A value Svelte's effects react to, for state the binding keeps in plain code: Svelte's own
-// signal, as `$state` compiles to. `svelte/reactivity`'s `createSubscriber` would do it publicly,
-// but its module loads Svelte's URL classes, which extend globals a Lynx thread may lack.
+// A value Svelte's effects react to, for state the binding keeps in plain code, on Svelte's public
+// `createSubscriber`. Its module loads Svelte's URL classes, which extend `URL` and
+// `URLSearchParams` as it loads: the background has both, and only the background imports this.
 
-import {
-	get as svelteGet,
-	set as svelteSet,
-	state as svelteState,
-	untrack,
-	// @ts-expect-error -- Svelte publishes no types for its internal modules; the casts below give these ones'.
-} from "svelte/internal/client";
+import { untrack } from "svelte";
+import { createSubscriber } from "svelte/reactivity";
 
 /** A value an effect that reads it re-runs for, when it is written. */
 export interface Signal<Value> {
@@ -17,18 +12,26 @@ export interface Signal<Value> {
 	write(value: Value): void;
 }
 
-// Boundary: Svelte's signal functions, typed by what they do.
-const make = svelteState as <Value>(value: Value) => object;
-const get = svelteGet as <Value>(signal: object) => Value;
-const set = svelteSet as <Value>(signal: object, value: Value) => void;
-const untracked = untrack as (run: () => void) => void;
-
 /** A signal holding `value`. */
 export function signal<Value>(value: Value): Signal<Value> {
-	const source = make(value);
+	let current = value;
+	let changed: (() => void) | undefined;
+	const subscribe = createSubscriber((update) => {
+		changed = update;
+		return () => {
+			changed = undefined;
+		};
+	});
 	return {
-		read: () => get<Value>(source),
-		// Untracked: a write while an effect builds the page is allowed, as from an event.
-		write: (next) => untracked(() => set(source, next)),
+		read() {
+			subscribe();
+			return current;
+		},
+		write(next) {
+			if (next === current) return;
+			current = next;
+			// Untracked: a write while an effect builds the page is allowed, as from an event.
+			if (changed) untrack(changed);
+		},
 	};
 }

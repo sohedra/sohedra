@@ -2,14 +2,12 @@
 // written as a literal, and throws where one made with `RegExp` runs. The build finds them in each
 // module as the loaders left it (after SWC, which keeps them or turns a `v` literal into a call).
 
-import path from "node:path";
-
 import { describe, expect, it } from "@rstest/core";
 
 import { refusedRegExps } from "../../../../src/build/plugin/engine-regexps.ts";
 import { scriptParser } from "../../../../src/svelte/build/index.ts";
 
-const parse = scriptParser(path.resolve(import.meta.dirname, "../../../.."));
+const parse = scriptParser();
 
 /** What is refused in `code`, as `[text, syntax]` pairs. */
 const found = (code: string) =>
@@ -51,6 +49,27 @@ describe("the regular expressions the engine refuses", () => {
 		expect(found('new RegExp("(?<y>a)|(?<y>b)")')).toEqual([
 			['new RegExp("(?<y>a)|(?<y>b)")', "duplicate_group"],
 		]);
+	});
+
+	it("are those with `\\-` in a class and the u flag, in any class or group", () => {
+		expect(found("/[\\-]/u; /[a\\-z]/gu; /[^\\-]/u; /(?<n>[\\-])/u; /[\\w][x\\-]/u;")).toEqual([
+			["/[\\-]/u", "class_dash_escape"],
+			["/[a\\-z]/gu", "class_dash_escape"],
+			["/[^\\-]/u", "class_dash_escape"],
+			["/(?<n>[\\-])/u", "class_dash_escape"],
+			["/[\\w][x\\-]/u", "class_dash_escape"],
+		]);
+		expect(found('new RegExp("[a\\\\-z]", "u")')).toEqual([
+			['new RegExp("[a\\\\-z]", "u")', "class_dash_escape"],
+		]);
+	});
+
+	it("are not those with `\\-` outside a class, an escaped backslash before a dash, or no u flag", () => {
+		expect(found('RegExp("a\\\\-b", "u")')).toEqual([]);
+		// A literal of one is not JavaScript: it does not parse.
+		expect(found("/a\\-b/u")).toEqual([]);
+		expect(found("/a\\\\-b/u; /[\\\\-a]/u; /[\\]-]/u; /[-]/u; /[a-]/u")).toEqual([]);
+		expect(found('/[\\-]/; /[a\\-z]/g; RegExp("[\\\\-]")')).toEqual([]);
 	});
 
 	it("say which are calls, which throw only where they run", () => {

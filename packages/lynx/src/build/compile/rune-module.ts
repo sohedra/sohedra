@@ -10,6 +10,7 @@ import type { BuildWarning } from "../diagnostics/messages.ts";
 import { compileError, compileWarnings } from "../diagnostics/svelte-errors.ts";
 import { compose } from "../source-map/maps.ts";
 import type { InputMap, SourceMap } from "../source-map/maps.ts";
+import { svelteRootDir } from "./root-dir.ts";
 import { importedValueReads } from "./value-reads.ts";
 
 /** What compiling a rune module reads. */
@@ -45,9 +46,9 @@ interface CompiledModule {
  *
  * @workaround rune-module-imports-kept-for-first-frame kind=svelte-internal delete-when="Svelte's server compiler keeps the body of an $effect in a module, or the build follows imports another way"
  */
-function keptImports(source: string, root: string): string {
-	// Boundary: the parser gives an ESTree program, read by shape. The source has no types left.
-	const program = scriptParser(root)(source, false) as AnyNode;
+function keptImports(source: string): string {
+	// Boundary: acorn's `Program` has no index signature; the walk reads its nodes by shape.
+	const program = scriptParser()(source, false) as unknown as AnyNode;
 	const names = importedValueReads([program], [program]);
 	return names.length === 0
 		? ""
@@ -63,6 +64,7 @@ export function compileRuneModule(source: string, options: ModuleOptions): Compi
 	try {
 		result = compileModule(source, {
 			...options.compilerOptions,
+			rootDir: svelteRootDir(options.root, options.compilerOptions?.rootDir),
 			filename,
 			generate: thread === "main-thread" ? "server" : "client",
 			// As a component's: the main thread's copy runs only for the first frame.
@@ -75,10 +77,7 @@ export function compileRuneModule(source: string, options: ModuleOptions): Compi
 	// Boundary: Svelte's map is a source map, typed loosely.
 	const map = result.js.map as SourceMap;
 	return {
-		code:
-			thread === "main-thread"
-				? result.js.code + keptImports(source, options.root)
-				: result.js.code,
+		code: thread === "main-thread" ? result.js.code + keptImports(source) : result.js.code,
 		map: options.sourceMap ? compose(map, options.inputMap) : undefined,
 		// The background's compile reports them; the main thread's copy has the same.
 		warnings: thread === "main-thread" ? [] : compileWarnings(result.warnings, text),

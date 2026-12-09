@@ -145,6 +145,7 @@ changes lynx-core's own `fetch` too: without this package's `/fetch`, a streamed
 | `Float16Array`                                                                            | A typed array's elements need the engine: use `Math.f16round` with a `Uint16Array` and `DataView`'s float16 methods.                                                                  |
 | Resizable `ArrayBuffer`, `transfer` and `detached`, `Atomics`, symbols as `WeakMap` keys  | Not fillable in JavaScript.                                                                                                                                                           |
 | RegExp's `v` and `d` flags, modifiers (`(?i:…)`) and duplicate named groups               | PrimJS refuses them; Sohedra's build stops at each literal with what to write instead, and a development build warns at each `RegExp` call that makes one.                            |
+| `\-` in a character class of a `/u` RegExp                                                | PrimJS refuses it; Sohedra's build stops at each literal with what to write instead, and a development build warns at each `RegExp` call that makes one.                              |
 
 ## Known limits
 
@@ -182,9 +183,14 @@ changes lynx-core's own `fetch` too: without this package's `/fetch`, a streamed
 - **Unicode property escapes** (`\p{…}`) in a regular expression built at run time
   (`new RegExp("\\p{L}", "u")`) fail: PrimJS has no Unicode property tables. Sohedra's build lowers
   the ones written in your code.
-- **lynx-core's `Promise`** on the background has no `Symbol.species`: `/language` gives it `any`,
-  `allSettled`, `withResolvers`, `try` and a working `finally` without it, and a subclass's `then`
-  still returns lynx-core's `Promise`.
+- **lynx-core's `Promise`** on the background, which Lynx's script wrapper names `Promise` in the
+  bundle and lynx-core's APIs (`lynx.fetch`) return, has no `Symbol.species`: `/language` gives it
+  `any`, `allSettled`, `withResolvers`, `try` and a working `finally` without it, and a subclass's
+  `then` still returns lynx-core's `Promise`. Sohedra's build points your code's `Promise` at the
+  engine's.
+- **`queueMicrotask` on the background** runs on `lynx.queueMicrotask`, which runs once the engine's
+  promise jobs are done: after the turn's promise reactions and `await` continuations, not among
+  them. Sohedra's binding puts its own first, on the engine's queue.
 - **PrimJS's `JSON`**: `JSON.parse` cuts a string at an escaped `\u0000` and refuses an escaped lone
   surrogate (`"\ud800"`); `JSON.stringify` gives `"0"` for a number of magnitude `1e-15` or less,
   doesn't throw on a `BigInt`, and goes through `Array.prototype`'s setters as it works, so a page

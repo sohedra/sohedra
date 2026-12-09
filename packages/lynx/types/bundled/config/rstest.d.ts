@@ -60,8 +60,9 @@ interface PluginSvelteLynxOptions {
 	/**
 	 * Constants that differ by thread: each key is replaced by its value at build time in that
 	 * thread's code. A key is a plain identifier (`__API__`, not `process.env.API`); the plugin's
-	 * own (`__MAIN_THREAD__`, `__BACKGROUND__`, `__LEPUS__`, `__JS__`, `__DEV__`, `__FIRST_FRAME__`)
-	 * cannot be set.
+	 * own (`__MAIN_THREAD__`, `__BACKGROUND__`, `__LEPUS__`, `__JS__`, `__DEV__`, `__FIRST_FRAME__`,
+	 * and on the background `__SOURCE_LOCATIONS__`, and `Promise` and `fetch`, which it points at
+	 * the global object's) cannot be set.
 	 *
 	 * ```ts
 	 * pluginSvelteLynx({

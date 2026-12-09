@@ -480,6 +480,18 @@ Set it on an element the background renders the same way as the first frame, out
 https://sohedra.com/e/main_thread_handler_in_thread_branch"
 `;
 
+exports[`the build's catalogue > main_thread_script_unreadable: the message 1`] = `
+"The main thread's script .lynx/main/main-thread.js can't be read after minifying (Unexpected token (1:4)), so its \`0n\` literals can't be written in a form Lynx 4.2 loads.
+/app/src/App.svelte:2:3
+
+1: <script>
+2:   let a = 1;
+     ^
+
+Report it with the app's \`tools.swc\` settings, which shape the script.
+https://sohedra.com/e/main_thread_script_unreadable"
+`;
+
 exports[`the build's catalogue > media_query_imported: the message 1`] = `
 "\`MediaQuery\` is imported from "svelte/reactivity", whose \`MediaQuery\` calls the web's \`matchMedia\`, which Lynx doesn't have, so making one throws.
 /app/src/App.svelte:2:3
@@ -566,7 +578,7 @@ https://sohedra.com/e/preprocess_failed"
 `;
 
 exports[`the build's catalogue > primjs_regex_moved: the message 1`] = `
-"Svelte's \`REGEX_VALID_TAG_NAME\` is not where the build expected it in /app/node_modules/svelte/src/utils.js, so Lynx's main-thread engine may refuse the file.
+"Svelte's \`REGEX_VALID_TAG_NAME\` is not where the build expected it in /app/node_modules/svelte/src/utils.js, so Lynx's engine may refuse the file.
 /app/src/App.svelte:2:3
 
 1: <script>
@@ -577,29 +589,48 @@ Use the Svelte version this @sohedra/lynx was built for, or update @sohedra/lynx
 https://sohedra.com/e/primjs_regex_moved"
 `;
 
+exports[`the build's catalogue > private_brand_check: the message 1`] = `
+"\`#brand in\` would throw a TypeError on Lynx in a component or a \`.svelte.js\` or \`.svelte.ts\` module, whose private fields the build keeps as properties so that Lynx's engine frees them.
+/app/src/App.svelte:2:3
+
+1: <script>
+2:   let a = 1;
+     ^
+
+Test the value with instanceof, or move the class to a plain JavaScript or TypeScript module, outside the files Svelte compiles. If the module is a package's, report it to the package.
+https://sohedra.com/e/private_brand_check"
+`;
+
 exports[`the build's catalogue > regexp_refused for /(?<y>a)|(?<y>b)/: the message 1`] = `
-"The regular expression \`/(?<y>a)|(?<y>b)/\` uses two groups of the same name, which Lynx's engine does not have: the thread's whole script would fail to load.
+"The regular expression \`/(?<y>a)|(?<y>b)/\` uses two groups of the same name, which Lynx's engine refuses: the thread's whole script would fail to load.
 
 Give each group a name of its own, and read the one that matched.
 https://sohedra.com/e/regexp_refused"
 `;
 
 exports[`the build's catalogue > regexp_refused for /[\\p{L}--[a-z]]/v: the message 1`] = `
-"The regular expression \`/[\\p{L}--[a-z]]/v\` uses the \`v\` flag, which Lynx's engine does not have: the thread's whole script would fail to load.
+"The regular expression \`/[\\p{L}--[a-z]]/v\` uses the \`v\` flag, which Lynx's engine refuses: the thread's whole script would fail to load.
 
 Use the \`u\` flag, and write a class's set operations (\`--\`, \`&&\`) out as the characters they leave, or as a lookahead: \`(?![a-z])\\p{L}\`.
 https://sohedra.com/e/regexp_refused"
 `;
 
+exports[`the build's catalogue > regexp_refused for /[a\\-z]/u: the message 1`] = `
+"The regular expression \`/[a\\-z]/u\` uses \`\\-\` in a character class with the \`u\` flag, which Lynx's engine refuses: the thread's whole script would fail to load.
+
+Put the dash first or last in the class (\`[-az]\` for \`[a\\-z]\`), or, in a literal, write it as \`\\u002D\`.
+https://sohedra.com/e/regexp_refused"
+`;
+
 exports[`the build's catalogue > regexp_refused for /x/d: the message 1`] = `
-"The regular expression \`/x/d\` uses the \`d\` flag, which Lynx's engine does not have: the thread's whole script would fail to load.
+"The regular expression \`/x/d\` uses the \`d\` flag, which Lynx's engine refuses: the thread's whole script would fail to load.
 
 Leave out the \`d\` flag, and work out a group's place from \`match.index\` and the lengths of the groups before it.
 https://sohedra.com/e/regexp_refused"
 `;
 
 exports[`the build's catalogue > regexp_refused: the message 1`] = `
-"The regular expression \`/(?i:a)b/\` uses a modifier group (\`(?i:…)\`), which Lynx's engine does not have: the thread's whole script would fail to load.
+"The regular expression \`/(?i:a)b/\` uses a modifier group (\`(?i:…)\`), which Lynx's engine refuses: the thread's whole script would fail to load.
 /app/src/App.svelte:2:3
 
 1: <script>
@@ -611,7 +642,7 @@ https://sohedra.com/e/regexp_refused"
 `;
 
 exports[`the build's catalogue > regexp_refused_call: the message 1`] = `
-"\`new RegExp("[\\\\p{L}--[a-z]]", "v")\` makes a regular expression with the \`v\` flag, which Lynx's engine does not have: the call throws a SyntaxError where it runs.
+"\`new RegExp("[\\\\p{L}--[a-z]]", "v")\` makes a regular expression with the \`v\` flag, which Lynx's engine refuses: the call throws a SyntaxError where it runs.
 /app/src/App.svelte:2:3
 
 1: <script>

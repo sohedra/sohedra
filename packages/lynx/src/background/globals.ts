@@ -61,6 +61,10 @@ export interface BackgroundGlobals {
 		__globalProps?: Record<string, unknown> | null;
 		/** `level` is `"error"` (the default) or `"warning"`. */
 		reportError(error: unknown, options?: { level?: "error" | "warning" }): void;
+		/**
+		 * The native runner's microtask queue: it runs once the engine's promise jobs are done, before
+		 * the next task (core/runtime/js/bindings/js_task_adapter.cc).
+		 */
 		queueMicrotask(callback: () => void): void;
 		getNativeApp(): NativeApp;
 		getCoreContext(): CoreContext;
@@ -135,6 +139,14 @@ export function finalizationRegistry<T>(
 }
 
 declare const __DEV__: boolean;
+declare const __SOURCE_LOCATIONS__: boolean | undefined;
 
 /** `true` in a development build: the build replaces it, and drops what it guards otherwise. */
 export const DEV: boolean = __DEV__;
+
+/**
+ * Whether the page's elements carry where Svelte made them: a development build's do. A test run
+ * leaves the constant unset, so its elements hold none, unless the test sets it.
+ */
+export const sourceLocations = (): boolean =>
+	typeof __SOURCE_LOCATIONS__ !== "undefined" && __SOURCE_LOCATIONS__;

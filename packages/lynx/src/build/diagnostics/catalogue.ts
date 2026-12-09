@@ -21,7 +21,12 @@ interface Refused {
 }
 
 /** Why Lynx's engine refuses a regular expression. */
-export type RegExpSyntax = "v_flag" | "d_flag" | "modifier" | "duplicate_group";
+export type RegExpSyntax =
+	| "v_flag"
+	| "d_flag"
+	| "modifier"
+	| "duplicate_group"
+	| "class_dash_escape";
 
 /** What each refused syntax is, and how to write the expression without it. */
 const REGEXP_SYNTAX: Record<RegExpSyntax, { what: string; instead: string }> = {
@@ -42,6 +47,11 @@ const REGEXP_SYNTAX: Record<RegExpSyntax, { what: string; instead: string }> = {
 	duplicate_group: {
 		what: "two groups of the same name",
 		instead: "Give each group a name of its own, and read the one that matched.",
+	},
+	class_dash_escape: {
+		what: "`\\-` in a character class with the `u` flag",
+		instead:
+			"Put the dash first or last in the class (`[-az]` for `[a\\-z]`), or, in a literal, write it as `\\u002D`.",
 	},
 };
 
@@ -86,6 +96,8 @@ export interface BuildDetails extends SetupDetails, LoaderDetails, PluginDetails
 	/** `written` is the call as written; `name`, the binding's function it may be. */
 	thread_function_unclear: { written: string; name: string };
 	script_syntax_error: { reason: string };
+	/** `name` is the private name as written: `#brand`. */
+	private_brand_check: { name: string };
 	/** `regexp` is the expression as the code has it: a literal, or a `RegExp` call. */
 	regexp_refused: { regexp: string; syntax: RegExpSyntax };
 	/** `regexp`: a `RegExp` call, as the loaders left it. */
@@ -264,15 +276,22 @@ export const BUILD_CATALOGUE: Catalogue<BuildDetails> = {
 		fix: () => "Fix the syntax at this place.",
 		docs: "script_syntax_error",
 	},
+	private_brand_check: {
+		message: ({ name }) =>
+			`\`${name} in\` would throw a TypeError on Lynx in a component or a \`.svelte.js\` or \`.svelte.ts\` module, whose private fields the build keeps as properties so that Lynx's engine frees them.`,
+		fix: () =>
+			"Test the value with instanceof, or move the class to a plain JavaScript or TypeScript module, outside the files Svelte compiles. If the module is a package's, report it to the package.",
+		docs: "private_brand_check",
+	},
 	regexp_refused: {
 		message: ({ regexp, syntax }) =>
-			`The regular expression \`${regexp}\` uses ${syntaxOf(syntax).what}, which Lynx's engine does not have: the thread's whole script would fail to load.`,
+			`The regular expression \`${regexp}\` uses ${syntaxOf(syntax).what}, which Lynx's engine refuses: the thread's whole script would fail to load.`,
 		fix: ({ syntax }) => syntaxOf(syntax).instead,
 		docs: "regexp_refused",
 	},
 	regexp_refused_call: {
 		message: ({ regexp, syntax }) =>
-			`\`${regexp}\` makes a regular expression with ${syntaxOf(syntax).what}, which Lynx's engine does not have: the call throws a SyntaxError where it runs.`,
+			`\`${regexp}\` makes a regular expression with ${syntaxOf(syntax).what}, which Lynx's engine refuses: the call throws a SyntaxError where it runs.`,
 		fix: ({ syntax }) =>
 			`If the code checks for it and catches the error, leave it. Otherwise: ${syntaxOf(syntax).instead}`,
 		docs: "regexp_refused_call",

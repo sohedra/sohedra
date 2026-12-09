@@ -46,8 +46,7 @@ Windows, clone with symbolic links on (`git clone -c core.symlinks=true`), which
 pnpm install
 ```
 
-`pnpm install` also sets up git hooks: they format and lint the files you commit, and run the checks
-before you push.
+`pnpm install` also sets up a git hook that formats and lints the files you commit.
 
 pnpm refuses a dependency version published less than a day ago. Use an older version; exceptions
 are the maintainer's call.
@@ -116,10 +115,35 @@ Commits on your branch use the same style.
 
 ### Description
 
-The template has three sections: **Why** (the problem, its cause, and `Closes #12`), **How** (what
-changed and what else you considered) and **Test plan** (what you ran, on which device or simulator,
-and the result, with screenshots for visible changes on each platform). Leave out checklists: the
-description stays in the history.
+Reviewers read the whole description, and it stays in the history, so keep it short:
+
+- **Why:** one or two sentences: the problem as a user meets it, and its cause. Link the issue:
+  `Closes #12`.
+- **Changes:** one line per bullet, five at most. Name an option you rejected only if a reviewer
+  would ask about it.
+- **Test plan:** one line per bullet: what you ran, on which device, simulator or browser, and the
+  result. Say once that the new tests fail without the change; don't list the checks CI runs.
+  Screenshots for visible changes on each platform.
+- **Evidence,** only if a reviewer would want to check it (a run that fails without the change, a
+  measurement): a collapsed `<details>` block after the test plan.
+
+Leave out file paths with line numbers, commit hashes, engine internals and how you found the
+problem, unless the pull request is about them; they belong in the issue. No checklists.
+
+```markdown
+## Why
+
+A listener that stopped during a host event made lynx-core's emitter skip the next listener.
+
+## Changes
+
+- The binding lets go of a host event a microtask later, after the emitter finishes.
+
+## Test plan
+
+- A thread test where the first listener stops during the event; it fails without the change.
+- Android, Lynx Explorer: the playground opens and its buttons work.
+```
 
 ## AI tools
 
@@ -130,8 +154,8 @@ instructions and skills are public. These rules protect review time:
 - **Write in your own words.** Don't paste model output into issues, pull requests or comments.
 - **A person sends every message.** Don't let an agent open issues or pull requests, or post reviews
   or comments, on its own. Don't mass-submit.
-- **Say how you used AI** in one line in your pull request's How section. Don't add tool trailers
-  such as `Co-Authored-By` for an AI tool.
+- **Say how you used AI** in one bullet of your pull request's Changes. Don't add tool trailers such
+  as `Co-Authored-By` for an AI tool.
 - **Keep the license clean.** Don't submit output that copies third-party code unless its license is
   compatible and you credit it, and use only tools whose terms let you license the output under
   Apache-2.0.

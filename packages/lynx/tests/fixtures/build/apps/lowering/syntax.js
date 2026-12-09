@@ -8,7 +8,7 @@ falsy ||= 2;
 let truthy = 1;
 truthy &&= 3;
 
-class Branded {
+export class Branded {
 	// oxlint-disable-next-line no-unused-private-class-members -- read by `#brand in`, the syntax under test
 	#brand = 1;
 	static ready = false;

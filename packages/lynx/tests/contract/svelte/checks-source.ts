@@ -7,7 +7,7 @@ import path from "node:path";
 import { expect } from "@rstest/core";
 
 import type { Checks } from "./check.ts";
-import { SVELTE_ROOT, occurrences, readSvelte } from "./svelte-package.ts";
+import { PACKAGE_ROOT, SVELTE_ROOT, occurrences, readSvelte } from "./svelte-package.ts";
 
 /** The names Svelte's own `VOID_ELEMENT_NAMES` holds (the first frame's parser ends them at their opening tag). */
 const VOID_ELEMENTS = [
@@ -45,14 +45,16 @@ const WINDOW_VALUES = [
 
 const byName = (a: string, b: string): number => a.localeCompare(b);
 
-/** The files of Svelte's source under `folder`, relative to the package, that contain `text`. */
-function filesWith(folder: string, text: string): string[] {
+/** Svelte's source files under `folder`, relative to the package, that contain or match `text`. */
+function filesWith(folder: string, text: string | RegExp): string[] {
 	const found: string[] = [];
+	const has = (source: string): boolean =>
+		typeof text === "string" ? source.includes(text) : text.test(source);
 	const walk = (relative: string): void => {
 		for (const entry of fs.readdirSync(path.join(SVELTE_ROOT, relative), { withFileTypes: true })) {
 			const child = path.posix.join(relative, entry.name);
 			if (entry.isDirectory()) walk(child);
-			else if (entry.name.endsWith(".js") && readSvelte(child).includes(text)) found.push(child);
+			else if (entry.name.endsWith(".js") && has(readSvelte(child))) found.push(child);
 		}
 	};
 	walk(folder);
@@ -101,17 +103,16 @@ export const checks: Checks = {
 		);
 	},
 
-	"valid-tag-name-regex": () => {
-		const utils = readSvelte("src/utils.js");
-		// A `/u` regex with an astral escape, which Lynx's main-thread engine cannot compile.
-		expect(utils).toMatch(
-			/REGEX_VALID_TAG_NAME\s*=\s*\/\^\[a-zA-Z\][\s\S]*?\\u\{10000\}[\s\S]*?\/u;/,
-		);
+	"no-private-brand-checks": () => {
+		expect(filesWith("src", /#[\w$]+\s+in\b/)).toEqual([]);
 	},
 
-	"invalid-attribute-name-regex": () => {
-		const server = readSvelte("src/internal/server/index.js");
-		expect(server).toMatch(/INVALID_ATTR_NAME_CHAR_REGEX\s*=\s*\/\[[\s\S]*?\\u\{10FFFF\}\]\/u;/);
+	"valid-tag-name-regex": () => {
+		const utils = readSvelte("src/utils.js");
+		// A `/u` regex with one `\-` in a class, which Lynx's engine refuses.
+		const regex = /REGEX_VALID_TAG_NAME\s*=\s*(\/\^\[a-zA-Z\][\s\S]*?\/u);/.exec(utils)?.[1];
+		expect(regex).toContain("[a-zA-Z0-9.\\-_");
+		expect(regex?.split("\\-").length).toBe(2);
 	},
 
 	"attribute-functions-only-as-events": () => {
@@ -344,20 +345,27 @@ export const checks: Checks = {
 		);
 	},
 
-	"svelte-own-dependencies": () => {
+	"script-parser-ranges": () => {
+		// Boundary: JSON has no type.
+		const svelte = JSON.parse(readSvelte("package.json")) as {
+			dependencies: Record<string, string>;
+		};
+		// Boundary: as above.
+		const binding = JSON.parse(
+			fs.readFileSync(path.join(PACKAGE_ROOT, "package.json"), "utf8"),
+		) as { dependencies: Record<string, string> };
+		for (const name of ["acorn", "@sveltejs/acorn-typescript"]) {
+			expect(binding.dependencies[name], name).toBe(svelte.dependencies[name]);
+		}
+	},
+
+	"esm-env-from-svelte": () => {
 		// Boundary: JSON has no type.
 		const manifest = JSON.parse(readSvelte("package.json")) as {
 			dependencies: Record<string, string>;
 		};
-		for (const name of ["acorn", "@sveltejs/acorn-typescript", "esm-env"]) {
-			expect(Object.keys(manifest.dependencies)).toContain(name);
-		}
-		// The binding reads them from Svelte's own copy, so no app installs them.
+		expect(Object.keys(manifest.dependencies)).toContain("esm-env");
 		const fromSvelte = createRequire(path.join(SVELTE_ROOT, "package.json"));
-		// Boundary: Svelte's own dependencies are loaded by name and have no types here.
-		const acorn = fromSvelte("acorn") as { Parser: { extend: unknown } };
-		const typescript = fromSvelte("@sveltejs/acorn-typescript") as { tsPlugin: unknown };
-		expect(typeof acorn.Parser.extend).toBe("function");
-		expect(typeof typescript.tsPlugin).toBe("function");
+		expect(fromSvelte.resolve("esm-env")).toMatch(/[\\/]esm-env[\\/]/);
 	},
 };

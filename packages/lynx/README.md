@@ -44,6 +44,27 @@ has. The binding installs these where a thread has none, never over the engine's
 ([`@ungap/structured-clone`](https://github.com/ungap/structured-clone)) on both. `getAbortSignal()`
 in a `$derived` that the first frame renders still needs `AbortController` on the main thread.
 
+On the background, Lynx's script wrapper names lynx-core's own `Promise` in the bundle. The build
+points every module's `Promise`, the app's and its packages', at the engine's, which `async`
+functions return: an async function's result is `instanceof Promise`, and `await`, `.then` and
+`queueMicrotask` run in the standard's order. An `import()` that loads its lazy bundle returns the
+engine's too. lynx-core's own APIs (`lynx.fetch`, `lynx.loadDynamicComponent`) still return its
+promises, and so does an `import()` of a bundle already loaded (the bundler's runtime is not
+compiled with the page's modules): `await` them, but don't test them with `instanceof Promise`. The
+standard `fetch` of `@sohedra/lynx-polyfill` returns the engine's.
+
+By default the build lowers a private field (`#x`) to an entry of a WeakMap keyed by the instance,
+and PrimJS never frees an entry whose value reaches its key
+([lynx-family/primjs#406](https://github.com/lynx-family/primjs/issues/406)). Svelte's blocks keep
+arrow functions that use `this` in private fields, and so does a rune class whose `$derived` reads
+`this` (Svelte compiles its fields to private ones). So in Svelte's package and every module Svelte
+compiles (components and `.svelte.js` or `.svelte.ts` modules, the app's and its packages'), the
+build makes private fields non-enumerable properties instead, on both threads. SWC lowers `#x in`
+wrong for those, so the build refuses `#x in` there. A class there that freezes or seals its
+instance can't write its private fields afterward: on Lynx the write throws, where the web allows
+it. Classes of plain `.js` and `.ts` modules keep WeakMaps: until PrimJS fixes that issue, one whose
+private field holds something that reaches the instance is never freed.
+
 Everything else of the web and the language comes from
 [`@sohedra/lynx-polyfill`](../../modules/lynx-polyfill), which an app imports in the first line of
 its entry (`import "@sohedra/lynx-polyfill"`) and which replaces the binding's smaller
@@ -105,6 +126,13 @@ a comment with its code on that line or the one above: `// sohedra-ignore dom_no
 comment above an element also silences its attributes, each on a line of its own. As it runs, a
 development build warns once for a `<scroll-view>` that holds more than 200 elements directly, which
 a `<list>` draws faster.
+
+In a development build, each element Svelte makes from a component's markup carries its place, as
+`data-svelte-source="src/App.svelte:12:4"`: the file, the line, and the column from 0. The path
+counts from the app's folder, and a file outside it keeps its absolute path; the line and column are
+where the element is written unless a preprocessor changes the file's lines. Lynx DevTool's element
+panel shows it with the element's attributes. It is a dataset entry, so an event's `dataset` holds
+it too; a production build and a test run add none.
 
 Without the polyfill, your code sees the binding's fills, and `EventTarget` and `structuredClone`
 are smaller than the web's:

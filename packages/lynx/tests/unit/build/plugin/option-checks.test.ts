@@ -139,6 +139,15 @@ describe("define", () => {
 				]);
 	});
 
+	it("refuses the background's Promise and fetch, which the plugin points at the global object's, and takes the main thread's", () => {
+		for (const key of ["Promise", "fetch"]) {
+			expect(sentences({ define: { background: { [key]: "1" } } }), key).toEqual([
+				`\`define.background.${key}\` is set by the plugin.`,
+			]);
+			expect(rejection({ define: { mainThread: { [key]: "1" } } }), key).toBeUndefined();
+		}
+	});
+
 	it("takes strings, numbers, booleans and null for values, and plain identifiers for keys", () => {
 		expect(
 			rejection({

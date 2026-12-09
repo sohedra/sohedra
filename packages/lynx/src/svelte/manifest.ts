@@ -46,15 +46,6 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		test: COMPILER,
 	},
 	{
-		id: "component-export-shape",
-		program: "build",
-		file: "src/compiler/phases/3-transform/client/transform-client.js",
-		anchor: "b.export_default",
-		reliesOn:
-			"the output holds `export default function Name(`, so the first-frame copy of a component can find the name",
-		test: COMPILER,
-	},
-	{
 		id: "internal-import-specifiers",
 		program: "build",
 		file: "src/compiler/phases/3-transform/client/transform-client.js",
@@ -79,6 +70,24 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		anchor: "import.meta.hot.accept",
 		reliesOn:
 			"`hmr: true` ends a component with the exact `import.meta.hot` footer that the build rewrites for a bundler that is not Vite",
+		test: COMPILER,
+	},
+	{
+		id: "dev-element-places",
+		program: "build",
+		file: "src/compiler/phases/3-transform/client/transform-template/index.js",
+		anchor: "'$.add_locations',",
+		reliesOn:
+			"a development build passes `$.add_locations` its template's element places as the last argument, a list of `[line, column, children]` counted from 1 and 0 in the text it compiled, which the build moves back to the component as written",
+		test: COMPILER,
+	},
+	{
+		id: "dev-svelte-element-place",
+		program: "build",
+		file: "src/compiler/phases/3-transform/client/visitors/SvelteElement.js",
+		anchor: "const location = dev && locator(node.start);",
+		reliesOn:
+			"a development build passes `$.element` the place of a `<svelte:element>` as the last argument, `[line, column]`, counted like a template's, which the build moves back the same way",
 		test: COMPILER,
 	},
 	{
@@ -156,21 +165,21 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		test: SOURCE,
 	},
 	{
+		id: "no-private-brand-checks",
+		program: "build",
+		file: "src/internal/client/dom/blocks/branches.js",
+		anchor: "export class BranchManager {",
+		reliesOn:
+			"Svelte's source has no `#x in`, which SWC lowers wrong when private fields are properties, as the build makes Svelte's: so that the `this`-capturing arrows in `BranchManager`'s and `Boundary`'s private fields are not WeakMap entries, which PrimJS never frees",
+		test: SOURCE,
+	},
+	{
 		id: "valid-tag-name-regex",
 		program: "build",
 		file: "src/utils.js",
 		anchor: "export const REGEX_VALID_TAG_NAME =",
 		reliesOn:
-			"the tag-name regex is a `/u` regex with an astral escape, which Lynx's main-thread engine cannot compile, so the build rewrites it",
-		test: SOURCE,
-	},
-	{
-		id: "invalid-attribute-name-regex",
-		program: "build",
-		file: "src/internal/server/index.js",
-		anchor: "const INVALID_ATTR_NAME_CHAR_REGEX =",
-		reliesOn:
-			"the attribute-name regex of the server runtime (the first frame) is a `/u` regex with astral escapes, which the build rewrites",
+			"the tag-name regex is a `/u` regex with one `\\-` in a class, which Lynx's engine refuses, so the build writes it as `\\u002D`",
 		test: SOURCE,
 	},
 	{
@@ -201,12 +210,21 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		test: SOURCE,
 	},
 	{
-		id: "svelte-own-dependencies",
+		id: "script-parser-ranges",
 		program: "build",
 		file: "package.json",
 		anchor: '"@sveltejs/acorn-typescript"',
 		reliesOn:
-			"Svelte depends on `acorn`, `@sveltejs/acorn-typescript` and `esm-env`, and the binding reads them from Svelte's own copy, so no app installs them",
+			"Svelte reads scripts with `acorn` and `@sveltejs/acorn-typescript`, at the ranges the binding depends on, so the build parses a plain module as Svelte parses a component's script",
+		test: SOURCE,
+	},
+	{
+		id: "esm-env-from-svelte",
+		program: "build",
+		file: "package.json",
+		anchor: '"esm-env"',
+		reliesOn:
+			"Svelte depends on `esm-env`, and the build points every bare `esm-env` import at Svelte's own copy, so the app and Svelte read one module and no app installs it",
 		test: SOURCE,
 	},
 	// Names the first frame and the pages rely on
@@ -335,16 +353,6 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		anchor: "export function is_crossing(renderer)",
 		reliesOn:
 			"a compiled component whose renderer is not the current one crosses into it, which needs the renderer's `embed` or the current one's `host`, and throws without them: the page's renderer has neither, so it must be current wherever a component starts, as `mount` and the components it builds make it",
-		test: RUNTIME,
-	},
-	{
-		id: "client-state-signals",
-		program: "runtime",
-		file: "src/internal/client/index.js",
-		anchor:
-			"export { mutable_source, mutate, set, state, update, update_pre } from './reactivity/sources.js';",
-		reliesOn:
-			"`svelte/internal/client` exports `state`, `get` and `set`, the signal `$state` compiles to: an effect that `get`s it re-runs when it is `set`, and an untracked `set` is allowed while an effect runs. A deferred row's `{#if}` reads one",
 		test: RUNTIME,
 	},
 	{
@@ -489,7 +497,7 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		file: "src/reactivity/url.js",
 		anchor: "SvelteURL",
 		reliesOn:
-			"only three of Svelte's client and shared files name `URL` or `URLSearchParams`, so a page that uses neither carries no URL code",
+			"only three of Svelte's client and shared files name `URL` or `URLSearchParams`: `src_url_equal` and the two URL classes of `svelte/reactivity`, which the background loads for the binding's signal; the main thread resolves `svelte/reactivity` to Svelte's server build, which declares no class",
 		test: SOURCE,
 	},
 	{
@@ -498,7 +506,7 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		file: "src/reactivity/url.js",
 		anchor: "export class SvelteURL extends URL {",
 		reliesOn:
-			"`SvelteURL` extends the global when its module loads, which counts as a side effect the build marks away",
+			"`SvelteURL` extends the global when its module loads, which `svelte/reactivity` loads for `createSubscriber` too: the background has lynx-core's `URL` and `URLSearchParams` (lynx-core's `index.card.ts` puts them on its global, and Lynx's `js_realm.cc` copies them into a group's page realm), and the main thread resolves `svelte/reactivity` to the server build, which only reads `globalThis.URL`",
 		test: SOURCE,
 	},
 	{

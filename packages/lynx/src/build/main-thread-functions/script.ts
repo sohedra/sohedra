@@ -180,9 +180,9 @@ const isJsx = (filename: string): boolean => /\.[jt]sx$/.test(filename);
  * and has no directive where a function's body starts only mentions it: `undefined`, to leave it
  * as it is.
  */
-function parseModule(source: SourceText, root: string): Node {
+function parseModule(source: SourceText): Node {
 	try {
-		return scriptParser(root, { jsx: isJsx(source.file) })(source.text, isTypeScript(source.file));
+		return scriptParser({ jsx: isJsx(source.file) })(source.text, isTypeScript(source.file));
 	} catch (error) {
 		// Boundary: a thrown value is unknown; the parser's errors carry a position and a message.
 		const { pos, message } = error as { pos?: number; message: string };
@@ -207,9 +207,9 @@ export function moduleFunctions(
 ): ModuleFunctions {
 	const unchanged: ModuleFunctions = { code: source, map: undefined, ids: [] };
 	if (!hasMainThreadFunction(source)) return unchanged;
-	const { filename, root } = options;
+	const { filename } = options;
 	const text: SourceText = { file: filename, text: source };
-	const program = parseModule(text, root);
+	const program = parseModule(text);
 	if (program === undefined) return unchanged;
 	const fail = failIn(text);
 	const functions = findFunctions({ program, instance: false, fail });

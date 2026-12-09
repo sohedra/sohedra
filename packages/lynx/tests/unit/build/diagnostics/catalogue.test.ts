@@ -46,6 +46,7 @@ const SAMPLES: { [Code in BuildCode]: BuildDetails[Code] } = {
 	shared_import_needed: { written: "report", name: "reportError" },
 	thread_function_unclear: { written: "toBackground", name: "runOnBackground" },
 	script_syntax_error: { reason: "Unexpected token" },
+	private_brand_check: { name: "#brand" },
 	regexp_refused: { regexp: "/(?i:a)b/", syntax: "modifier" },
 	regexp_refused_call: { regexp: 'new RegExp("[\\\\p{L}--[a-z]]", "v")', syntax: "v_flag" },
 	event_attribute_renamed: { attribute: "bindtap", replacement: "ontap", spelling: "bind" },
@@ -124,6 +125,10 @@ const SAMPLES: { [Code in BuildCode]: BuildDetails[Code] } = {
 	svelte_config_option_unsupported: { key: "accessors" },
 	iife_ignored: { value: "true" },
 	main_thread_asset_missing: { file: ".lynx/main/main-thread.js" },
+	main_thread_script_unreadable: {
+		file: ".lynx/main/main-thread.js",
+		reason: "Unexpected token (1:4)",
+	},
 	rsbuild_swc_missing: {},
 	spread_setter_moved: {
 		file: "/app/node_modules/svelte/src/internal/client/reactivity/props.js",
@@ -188,6 +193,7 @@ describe("the build's catalogue", () => {
 		["/[\\p{L}--[a-z]]/v", "v_flag"],
 		["/x/d", "d_flag"],
 		["/(?<y>a)|(?<y>b)/", "duplicate_group"],
+		["/[a\\-z]/u", "class_dash_escape"],
 	] as const)("regexp_refused for %s: the message", (regexp, syntax) => {
 		expect(
 			describeMessage({ code: "regexp_refused", details: { regexp, syntax } }),

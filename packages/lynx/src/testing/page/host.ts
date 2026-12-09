@@ -57,8 +57,9 @@ export function createHostEvents(): {
 			if (name === KEYBOARD) keyboardDetection.push(false);
 		},
 		emit(name, args) {
-			// lynx-core walks the list itself: a listener removed meanwhile may shift the walk.
-			for (const { listener, context } of events.get(name) ?? []) listener.apply(context, args);
+			// lynx-core walks the list itself: a listener removed meanwhile may shift the walk, and one
+			// added meanwhile is not called.
+			events.get(name)?.forEach(({ listener, context }) => listener.apply(context, args));
 		},
 	};
 	return {

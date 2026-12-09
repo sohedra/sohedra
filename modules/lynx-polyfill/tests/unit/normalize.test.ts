@@ -55,6 +55,14 @@ const UNITS = [
 ];
 const FORMS = ["NFC", "NFD", "NFKC", "NFKD"] as const;
 
+/** `text` as its code units, `U+D7A4 U+11A8`. */
+function codeUnits(text: string): string {
+	return Array.from(
+		{ length: text.length },
+		(_, at) => `U+${text.charCodeAt(at).toString(16).toUpperCase()}`,
+	).join(" ");
+}
+
 describe("on strings without it", () => {
 	it("puts one in its place, not enumerable, as the built-in is", () => {
 		expect(normalize).toBeTypeOf("function");
@@ -76,6 +84,23 @@ describe("the normalize it gives", () => {
 			}),
 			{ numRuns: 2000 },
 		);
+	});
+
+	it("leaves U+D7A4, one past the last Hangul syllable, as it is", () => {
+		for (const text of ["힣", "힤", "힤ᆨ"])
+			for (const form of FORMS)
+				expect(normalize.call(text, form), `${codeUnits(text)} ${form}`).toBe(own.call(text, form));
+	});
+
+	it("gives each form as V8's does for every Hangul syllable and the code points around them", () => {
+		const wrong: string[] = [];
+		for (let code = 0xabff; code <= 0xd7a4; code++) {
+			const text = String.fromCharCode(code);
+			for (const form of FORMS)
+				if (normalize.call(text, form) !== own.call(text, form))
+					wrong.push(`${codeUnits(text)} ${form}`);
+		}
+		expect(wrong).toEqual([]);
 	});
 
 	it("reads its receiver and form as V8's does, and refuses what V8's refuses", () => {

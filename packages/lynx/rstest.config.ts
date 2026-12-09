@@ -42,13 +42,16 @@ const onTheTestTree = [
 	"tests/threads/**",
 	"tests/library/**",
 ];
+// The node project bundles `svelte` with the default conditions, which pick its server build, where
+// `createSubscriber` does nothing: a test of code that imports it runs in the page project.
+const onTheBackground = ["tests/unit/svelte/runtime/signal.test.ts"];
 
 const config: RstestConfig = defineConfig({
 	projects: [
 		{
 			name: "page",
 			extends: withSvelteLynx(),
-			include: onTheTestTree.map((folder) => `${folder}/*.test.ts`),
+			include: [...onTheTestTree.map((folder) => `${folder}/*.test.ts`), ...onTheBackground],
 			exclude: ["tests/threads/async/**"],
 		},
 		{
@@ -75,6 +78,7 @@ const config: RstestConfig = defineConfig({
 			// fixture app's tests in the app that scripts/consumer.ts installs.
 			exclude: [
 				...onTheTestTree.map((folder) => `${folder}/*.test.ts`),
+				...onTheBackground,
 				"tests/vitest/**",
 				"tests/fixtures/**",
 			],

@@ -38,6 +38,9 @@ describe("a lazy bundle", () => {
 		expect(main.startsWith("(function (globDynamicComponentEntry) {")).toBe(true);
 		expect(main).toMatch(/return module\.exports;\s*\}\)/);
 		expect(main).toContain("heavy-main-thread-tap");
+		// The engine of Lynx 4.2 can't load a `0n` from a main-thread section.
+		expect(main).toContain("BigInt(0)");
+		expect(main).not.toMatch(/\b0n\b/);
 		expect(sections["background"]!.content).toContain('.define("background.js"');
 		expect(JSON.stringify(sections["CSS"]!.content)).toContain("#2b6cb0");
 		// Nothing of it is left in the page's own background scripts.

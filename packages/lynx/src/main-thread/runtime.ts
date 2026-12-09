@@ -560,6 +560,16 @@ export function startMainThread(): MainThreadRuntime {
 		}
 	}
 
+	/** New global props, which the background holds: the tree is only flushed, as ReactLynx does. */
+	function onUpdateGlobalProps(): void {
+		try {
+			// The engine sends no flush options (core/renderer/template_assembler.cc).
+			if (state.element) mainThread.__FlushElementTree(state.element, {});
+		} catch (error) {
+			report(error);
+		}
+	}
+
 	function onDestroyLifetime(): void {
 		try {
 			state.generation++;
@@ -567,6 +577,7 @@ export function startMainThread(): MainThreadRuntime {
 			state.functions.silence();
 			engine.removeEventListener("__RenderPage", onRenderPage);
 			engine.removeEventListener("__UpdatePage", onUpdatePage);
+			engine.removeEventListener("__UpdateGlobalProps", onUpdateGlobalProps);
 			native.removeEventListener("__DestroyLifetime", onDestroyLifetime);
 			state.frame?.stop();
 			state.frame = undefined;
@@ -599,6 +610,9 @@ export function startMainThread(): MainThreadRuntime {
 
 	engine.addEventListener("__RenderPage", onRenderPage);
 	engine.addEventListener("__UpdatePage", onUpdatePage);
+	// Not the global `updateGlobalProps`: the engine calls it only when nothing listens here, so
+	// another library's listener would take it away.
+	engine.addEventListener("__UpdateGlobalProps", onUpdateGlobalProps);
 	// The page's end comes from the native side (core/shell/lynx_shell.cc), not from the engine.
 	native.addEventListener("__DestroyLifetime", onDestroyLifetime);
 	setGlobalFunction(PATCH_METHOD, onPatch);
@@ -609,14 +623,10 @@ export function startMainThread(): MainThreadRuntime {
 	installLazyBundles();
 	// The functions the engine calls by name when nothing listens for its event
 	// (core/renderer/template_assembler.cc): `removeComponents` at a reload, before the page is
-	// updated with `reloadTemplate`; `updateGlobalProps` with new global props, which the
-	// background holds, so the tree is only flushed, as ReactLynx does; `getPageData` for the
-	// host's `getCurrentData()`, whose data lives on the background.
+	// updated with `reloadTemplate`; `updateGlobalProps` once the page's end has removed its
+	// listener; `getPageData` for the host's `getCurrentData()`, whose data lives on the background.
 	setGlobalFunction("removeComponents", () => {});
-	setGlobalFunction("updateGlobalProps", (_data: unknown, options?: unknown) => {
-		if (state.element)
-			mainThread.__FlushElementTree(state.element, isRecord(options) ? options : {});
-	});
+	setGlobalFunction("updateGlobalProps", () => {});
 	setGlobalFunction("getPageData", () => null);
 	// The engine runs the page's data through this before each render and update
 	// (core/renderer/template_assembler.cc, ProcessTemplateDataForFiber); the page keeps it as is.

@@ -277,12 +277,18 @@ importers:
       '@lynx-js/webpack-dev-transport':
         specifier: ^0.4.1
         version: 0.4.1
+      '@sveltejs/acorn-typescript':
+        specifier: ^1.0.13
+        version: 1.0.13(acorn@8.19.0)
       '@ungap/event-target':
         specifier: ^0.2.4
         version: 0.2.4
       '@ungap/structured-clone':
         specifier: ^1.4.0
         version: 1.4.0
+      acorn:
+        specifier: ^8.18.0
+        version: 8.19.0
       es-module-lexer:
         specifier: ^3.0.5
         version: 3.0.5
@@ -326,9 +332,6 @@ importers:
       '@types/ungap__structured-clone':
         specifier: ^1.2.0
         version: 1.2.0
-      acorn:
-        specifier: ^8.19.0
-        version: 8.19.0
       devalue:
         specifier: ^5.9.4
         version: 5.9.4

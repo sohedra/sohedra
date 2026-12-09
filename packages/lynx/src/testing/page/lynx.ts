@@ -4,7 +4,7 @@
 // crosses the page's bridge as a copy, made when it is sent, as a device converts it.
 
 import type { Lifecycle, LifecycleProxy } from "../engine/lifecycle.ts";
-import { afterDelay, queueMicrotaskAs, readGlobal } from "../globals.ts";
+import { afterDelay, afterMicrotasksAs, readGlobal } from "../globals.ts";
 import type { Bridge } from "./bridge.ts";
 import type { createBundles, FetchAnswer } from "./bundles.ts";
 import type { TestEmitter } from "./host.ts";
@@ -107,8 +107,8 @@ export interface BackgroundLynx extends SharedLynx {
 	/** The app the engine calls the page's hooks on. */
 	getApp(): TestApp;
 	/**
-	 * Runs `callback` on a microtask (lynx-core's lynx.ts, queueMicrotask, which hands it to the
-	 * engine's own queue).
+	 * Runs `callback` on the native runner's microtask queue, once the engine's promise jobs are done
+	 * (core/runtime/js/bindings/js_task_adapter.cc).
 	 */
 	queueMicrotask(callback: () => void): void;
 	/** lynx-core's modules: `GlobalEventEmitter` only. */
@@ -326,7 +326,7 @@ export function createLynx(options: {
 			// A main-thread promise's reaction queued before this one ran finds the main thread's
 			// globals after it, as it would on its own thread.
 			queueMicrotask: (callback) =>
-				queueMicrotaskAs(
+				afterMicrotasksAs(
 					() => {
 						const before = enter("background");
 						return () => {
