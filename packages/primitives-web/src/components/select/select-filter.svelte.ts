@@ -9,12 +9,10 @@ import {
 } from "@sohedra/primitives-core/foundation/kernel";
 import type { SelectFilterMode, SelectStore } from "@sohedra/primitives-core/select";
 import { DEV } from "esm-env";
-import type { Attachment } from "svelte/attachments";
 
 import { isRefocusingOwner, refocusOwner } from "../../foundation/filter/index.js";
 import {
 	activeElement,
-	attachmentProps,
 	contains,
 	dispatchSyntheticClick,
 	getKeyInput,
@@ -357,27 +355,4 @@ export function useSelectFilterList(
 export function useFilter(options: SelectFilterOptions = {}): SelectFilter {
 	const { locale, ...collatorOptions } = options;
 	return localeTextFilter(webPlatform.locale, locale, collatorOptions);
-}
-
-/**
- * Whether the part's element carries an `aria-label`, its user's or one its `render` snippet puts
- * after the part's props (which the part can't see): a labelled element needs no `aria-labelledby`.
- */
-export function useFilterRenderedLabel(): { readonly labelled: boolean; readonly props: Props } {
-	let labelled = $state(false);
-	const attach: Attachment<HTMLElement> = (element) => {
-		const read = () => {
-			labelled = element.hasAttribute("aria-label");
-		};
-		read();
-		const observer = new MutationObserver(read);
-		observer.observe(element, { attributes: true, attributeFilter: ["aria-label"] });
-		return () => observer.disconnect();
-	};
-	return {
-		get labelled() {
-			return labelled;
-		},
-		props: attachmentProps(attach),
-	};
 }

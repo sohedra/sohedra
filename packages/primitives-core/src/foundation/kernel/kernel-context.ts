@@ -34,17 +34,20 @@ export interface DefinedContextOptions<F> {
 	readonly fallback: F;
 }
 
+// The parts every popup family has, which a family-wide context names without its component.
+const FAMILY_PARTS: readonly string[] = ["Root", "Portal", "Positioner"];
+
 /**
  * The error of a part rendered outside the part it must be placed within. `provider` is a public
- * name (`Dialog.Root`), or a family-wide part's name inside the reader's component (`Root`);
- * `alternative` ends the sentence for a part with another way in (`given a handle`).
+ * name (`Dialog.Root`, `Menubar`), or a family-wide part's name inside the reader's component
+ * (`Root`); `alternative` ends the sentence for a part with another way in (`given a handle`).
  */
 export function missingProviderMessage(
 	part: string,
 	provider: string,
 	alternative?: string,
 ): string {
-	const within = provider.includes(".") ? provider : `${part.split(".")[0]}.${provider}`;
+	const within = FAMILY_PARTS.includes(provider) ? `${part.split(".")[0]}.${provider}` : provider;
 	return `Sohedra: <${part}> must be placed within <${within}>${alternative ? ` or ${alternative}` : ""}.`;
 }
 

@@ -49,6 +49,38 @@ const DECLARATION =
  * component's parts list holds. "todo:" marks a name to change.
  */
 const EXEMPTIONS: Record<string, string> = {
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuArrowState":
+		"The public state of ContextMenu.Arrow, which renders Menu.Arrow under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuBackdropState":
+		"The public state of ContextMenu.Backdrop, which renders Menu.Backdrop under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuCheckboxItemIndicatorState":
+		"The public state of ContextMenu.CheckboxItemIndicator, which renders Menu.CheckboxItemIndicator under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuCheckboxItemState":
+		"The public state of ContextMenu.CheckboxItem, which renders Menu.CheckboxItem under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuGroupLabelState":
+		"The public state of ContextMenu.GroupLabel, which renders Menu.GroupLabel under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuGroupState":
+		"The public state of ContextMenu.Group, which renders Menu.Group under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuItemState":
+		"The public state of ContextMenu.Item, which renders Menu.Item under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuLinkItemState":
+		"The public state of ContextMenu.LinkItem, which renders Menu.LinkItem under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuPopupState":
+		"The public state of ContextMenu.Popup, which renders Menu.Popup under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuPortalState":
+		"The public state of ContextMenu.Portal, which renders Menu.Portal under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuPositionerState":
+		"The public state of ContextMenu.Positioner, which renders Menu.Positioner under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuRadioGroupState":
+		"The public state of ContextMenu.RadioGroup, which renders Menu.RadioGroup under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuRadioItemIndicatorState":
+		"The public state of ContextMenu.RadioItemIndicator, which renders Menu.RadioItemIndicator under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuRadioItemState":
+		"The public state of ContextMenu.RadioItem, which renders Menu.RadioItem under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuSubmenuRootState":
+		"The public state of ContextMenu.SubmenuRoot, which renders Menu.SubmenuRoot under ContextMenu's name.",
+	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuSubmenuTriggerState":
+		"The public state of ContextMenu.SubmenuTrigger, which renders Menu.SubmenuTrigger under ContextMenu's name.",
 	"packages/primitives-core/src/foundation/position/position-types.ts#AnchoredPositionerState":
 		"The public state of the shared part AnchoredPositioner, which each popup's Positioner renders.",
 	"packages/primitives-core/src/foundation/position/position-types.ts#AnchoredPopupState":

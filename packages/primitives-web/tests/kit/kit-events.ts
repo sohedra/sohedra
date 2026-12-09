@@ -75,6 +75,23 @@ export function moveOnto(target: EventTarget | Locator): void {
 }
 
 /**
+ * A mouse click on `target` as the originals' user-event makes it, with no hit test: `pointerdown`,
+ * `mousedown`, focus, `pointerup`, `mouseup`, then `click`. For a target a real pointer can't reach
+ * (under a modal popup's backdrop) where the original clicked it by script.
+ */
+export function scriptedClick(target: EventTarget | Locator): void {
+	const element = "element" in target ? target.element() : target;
+	dispatch(element, "pointerdown", { pointerType: "mouse", button: 0, buttons: 1 });
+	dispatch(element, "mousedown", { button: 0, buttons: 1, detail: 1 });
+	if (element instanceof HTMLElement) {
+		element.focus();
+	}
+	dispatch(element, "pointerup", { pointerType: "mouse", button: 0 });
+	dispatch(element, "mouseup", { button: 0, detail: 1 });
+	dispatch(element, "click", { button: 0, detail: 1 });
+}
+
+/**
  * A screen reader's press on `target` as Chromium reports it (TalkBack, VoiceOver, NVDA): a 1×1
  * mouse press with no pressure and no buttons, then a click with `detail: 0`. Focus stays put.
  */

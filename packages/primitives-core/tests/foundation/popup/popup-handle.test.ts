@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, type Mock, vi } from "vitest";
 
 import { createAlertDialogHandle } from "../../../src/components/alert-dialog/index.js";
 import { createDialogHandle } from "../../../src/components/dialog/index.js";
+import { createMenuHandle } from "../../../src/components/menu/index.js";
 import { createPopoverHandle } from "../../../src/components/popover/index.js";
 import { createPreviewCardHandle } from "../../../src/components/preview-card/index.js";
 import { createTooltipHandle } from "../../../src/components/tooltip/index.js";
@@ -122,14 +123,31 @@ describe("PopupHandle", () => {
 				warningName: "Dialog",
 				createHandle: createAlertDialogHandle,
 			},
-			{ component: "Dialog", warningName: "Dialog", createHandle: createDialogHandle },
-			{ component: "Popover", warningName: "Popover", createHandle: createPopoverHandle },
+			{
+				component: "Dialog",
+				warningName: "Dialog",
+				createHandle: createDialogHandle,
+			},
+			{
+				component: "Menu",
+				warningName: "Menu",
+				createHandle: createMenuHandle,
+			},
+			{
+				component: "Popover",
+				warningName: "Popover",
+				createHandle: createPopoverHandle,
+			},
 			{
 				component: "PreviewCard",
 				warningName: "PreviewCard",
 				createHandle: createPreviewCardHandle,
 			},
-			{ component: "Tooltip", warningName: "Tooltip", createHandle: createTooltipHandle },
+			{
+				component: "Tooltip",
+				warningName: "Tooltip",
+				createHandle: createTooltipHandle,
+			},
 		])(
 			"$component handle is closed and names itself in warnings while no root is attached",
 			({ warningName, createHandle }) => {

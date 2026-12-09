@@ -30,6 +30,7 @@ function setup(
 			valueAt: (index) => list.values[index],
 		},
 		changeEvent: () => NONE_EVENT,
+		extra: (index) => ({ index: index ?? -1 }),
 	});
 	root(() => report.connect());
 	flushSync();
@@ -126,7 +127,10 @@ describe("ListHighlightReport", () => {
 	it("moves on without a callback", () => {
 		const list = $state({ activeIndex: null as number | null });
 		const report = new ListHighlightReport(
-			() => ({ onHighlight: undefined, isItemEqualToValue: defaultItemEquality }),
+			() => ({
+				onHighlight: undefined,
+				isItemEqualToValue: defaultItemEquality,
+			}),
 			{
 				list: {
 					get activeIndex() {
@@ -135,6 +139,7 @@ describe("ListHighlightReport", () => {
 					valueAt: () => "a",
 				},
 				changeEvent: () => NONE_EVENT,
+				extra: (index) => ({ index: index ?? -1 }),
 			},
 		);
 		root(() => report.connect());

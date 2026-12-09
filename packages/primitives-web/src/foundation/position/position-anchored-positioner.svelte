@@ -7,7 +7,6 @@
 -->
 <script lang="ts" generics="State extends object">
 	import type { Middleware } from "@floating-ui/dom";
-	import type { DefinedContext } from "@sohedra/primitives-core/foundation/kernel";
 	import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 	import {
 		initialPosition,
@@ -19,6 +18,7 @@
 	import { INERT_MARKER } from "../focus/index.js";
 	import {
 		attachClaim,
+		attachmentProps,
 		attachRef,
 		DirectionContext,
 		mergeStyles,
@@ -31,7 +31,11 @@
 	import { DISABLED_TRANSITIONS_STYLE, waitForAnimations } from "../presence/index.js";
 	import { useAnchoredScrollLock } from "./position-anchored-scroll-lock.svelte.js";
 	import { usePositioner } from "./position-positioner.svelte.js";
-	import type { AnchoredPositionerPlacement, PositionerAnchor } from "./position-types.js";
+	import type {
+		AnchoredPositionerPlacement,
+		PositionerAnchor,
+		PositionerOptions,
+	} from "./position-types.js";
 
 	/** What the user passed to the component's Positioner: the placement props and the rest. */
 	type UserProps = PartUserProps<State> & AnchoredPositionerPlacement;
@@ -41,8 +45,11 @@
 		popup: PopupView<WebTypes>;
 		/** The Positioner's node id in the popup tree, fixed for its life (`$props.id()`). */
 		nodeId: string;
-		/** The component's context for this Positioner's state: its Popup, Arrow and Viewport read it. */
-		context: DefinedContext<PositionerStore<WebTypes>>;
+		/**
+		 * The component's context for this Positioner's state: its Popup, Arrow and Viewport read it,
+		 * the whole store or the members they read.
+		 */
+		context: { set(positioner: PositionerStore<WebTypes>): unknown };
 		/** The Positioner part's state, from its measured position: the component's store says. */
 		state: (positioner: PositionerStore<WebTypes>) => State;
 		/** Whether the component's Portal keeps the popup mounted while closed. */
@@ -63,6 +70,19 @@
 		 * element, with the trigger cut out so it stays pressable.
 		 */
 		backdrop?: boolean | undefined;
+		/** The element the internal backdrop cuts out: the active trigger when not given. */
+		backdropCutout?: Element | null | undefined;
+		/** Told of the internal backdrop element, and of `null` once it is gone (a context menu's). */
+		backdropRef?: ((element: HTMLElement | null) => void) | undefined;
+		/**
+		 * Adds the popup's node to its tree while the Positioner is mounted, returning the removal:
+		 * the popup's own `joinPopupTree` when not given (a menu places its node itself).
+		 */
+		join?: ((nodeId: string, parentNodeId: string | null) => () => void) | undefined;
+		/** Overrides of the shift collision avoidance sets up (a menu at the pointer). */
+		shift?: PositionerOptions["shift"];
+		/** Keeps a flipped placement while mounted (a filterable menu's resizing list). */
+		lazyFlip?: PositionerOptions["lazyFlip"];
 		ref?: HTMLDivElement | null | undefined;
 		user: UserProps;
 	}
@@ -77,12 +97,17 @@
 		defaultAnchor,
 		inline,
 		backdrop = false,
+		backdropCutout,
+		backdropRef,
+		join,
+		shift,
+		lazyFlip,
 		ref = $bindable(null),
 		user,
 	}: Props = $props();
 
 	// A part's store, node id and context never change while it is mounted.
-	const fixed = untrack(() => ({ popup, nodeId, context }));
+	const fixed = untrack(() => ({ popup, nodeId, context, join }));
 	const view = fixed.popup;
 	// The kind's defaults for what the user leaves out, from its row of the behaviour table.
 	const side = $derived(user.side ?? view.behavior.side ?? "bottom");
@@ -93,7 +118,7 @@
 	if (view.tree) {
 		PopupNodeContext.set(fixed.nodeId);
 		// The popup's node is in the popup tree while its Positioner is mounted.
-		$effect(() => view.joinPopupTree(fixed.nodeId, parentNodeId));
+		$effect(() => (fixed.join ?? view.joinPopupTree)(fixed.nodeId, parentNodeId));
 	}
 
 	// The position state the Popup and the Arrow read, and the sizes and anchoring a Viewport
@@ -162,6 +187,9 @@
 			keepMounted,
 			rtl: direction.direction === "rtl",
 			inert: view.positionerIgnoresPointer,
+			backdropCutout,
+			shift,
+			lazyFlip,
 		}),
 		{ popup: view },
 	);
@@ -200,6 +228,9 @@
 		return rest;
 	});
 
+	const attachBackdrop = attachmentProps(
+		attachRef<HTMLElement>((element) => untrack(() => backdropRef)?.(element)),
+	);
 	const attachPositioner = attachRef<HTMLElement>(
 		(element) => view.setPositionerElement(element),
 		() => view.positionerElement as HTMLElement | null,
@@ -213,6 +244,7 @@
 		{...{ [INERT_MARKER]: "" }}
 		inert={!view.open}
 		style={position.backdropStyle}
+		{...attachBackdrop}
 	></div>
 {/if}
 <Part

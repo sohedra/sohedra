@@ -10,6 +10,7 @@
 	import { mergePropsN, mergeStyles, Part } from "../../foundation/kernel/index.js";
 	import { PopupNodeContext, usePopupElement } from "../../foundation/popup/index.js";
 	import { DialogPortalContext } from "../dialog/dialog-context.js";
+	import { MenuPositionerContext } from "../menu/menu-context.js";
 	import { drawerPopupStateMapping } from "./drawer-attributes.js";
 	import { DrawerRootContext, DrawerViewportContext } from "./drawer-context.js";
 	import { useDrawerPopupLayout } from "./drawer-popup-layout.svelte.js";
@@ -25,6 +26,9 @@
 	// Popups rendered in the Popup are the drawer's children in the popup tree.
 	PopupNodeContext.set(dialog.popup.nodeId!);
 
+	// A dialog inside a menu keeps the menu's keys from it.
+	const insideMenu = MenuPositionerContext.getOr(null) !== null;
+
 	// 3. Shared behaviours
 	const popup = usePopupElement(dialog.popup, () => ({
 		id: id ?? undefined,
@@ -36,7 +40,11 @@
 
 	// 4. Own wiring
 	// The dismissal's handlers and the composite keys kept inside handle the same events.
-	const own = mergePropsN([popup.props, createEnclosedCompositeKeyStop(), layout.props]);
+	const own = mergePropsN([
+		popup.props,
+		createEnclosedCompositeKeyStop({ insideMenu }),
+		layout.props,
+	]);
 	const style = $derived(mergeStyles(popup.style, layout.style));
 </script>
 

@@ -6,16 +6,17 @@
 <script lang="ts">
 	import { AlertDialog } from "#lib/components/alert-dialog/index.js";
 	import { Dialog } from "#lib/components/dialog/index.js";
+	import { Menu } from "#lib/components/menu/index.js";
 	import { Popover } from "#lib/components/popover/index.js";
 	import { Select } from "#lib/components/select/index.js";
 	import { Switch } from "#lib/components/switch/index.js";
 	import { Toolbar } from "#lib/components/toolbar/index.js";
 
 	interface Props {
-		scenario: "switch" | "select" | "popover" | "dialog" | "alert-dialog";
+		scenario: "switch" | "menu" | "select" | "popover" | "dialog" | "alert-dialog";
 		button?: Record<string, unknown>;
 		inner?: Record<string, unknown>;
-		/** Props for the root of the rendered component (Select.Root, Popover.Root, Dialog.Root…). */
+		/** Props for the root of the rendered component (Menu.Root, Select.Root, Dialog.Root…). */
 		rootProps?: Record<string, unknown>;
 		/** The Toolbar.Button's text (the original's children). */
 		text?: string;
@@ -53,6 +54,23 @@
 				<Switch.Root {...untyped(props)} {...inner} />
 			{/snippet}
 		</Toolbar.Button>
+	{:else if scenario === "menu"}
+		<Menu.Root {...rootProps}>
+			<Toolbar.Button {...button}>
+				{#snippet render({ props })}
+					<Menu.Trigger {...untyped(props)} {...inner}>Toggle</Menu.Trigger>
+				{/snippet}
+			</Toolbar.Button>
+			<Menu.Portal>
+				<Menu.Positioner>
+					<Menu.Popup>
+						<Menu.Item data-testid="item-1">1</Menu.Item>
+						<Menu.Item data-testid="item-2">2</Menu.Item>
+						<Menu.Item data-testid="item-3">3</Menu.Item>
+					</Menu.Popup>
+				</Menu.Positioner>
+			</Menu.Portal>
+		</Menu.Root>
 	{:else if scenario === "select"}
 		<Select.Root defaultValue="a" {...rootProps}>
 			<Toolbar.Button {...button}>

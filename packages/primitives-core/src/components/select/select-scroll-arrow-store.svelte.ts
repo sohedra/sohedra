@@ -38,8 +38,8 @@ export class SelectScrollArrowStore<T extends PlatformTypes = PlatformTypes> {
 	readonly visible: boolean = $derived.by(
 		() =>
 			(this.direction === "up"
-				? this.#select.scrollUpArrowVisible
-				: this.#select.scrollDownArrowVisible) && this.#select.popup.openMethod !== "touch",
+				? this.#select.scrollArrows.upVisible
+				: this.#select.scrollArrows.downVisible) && this.#select.popup.openMethod !== "touch",
 	);
 	/** The scroll arrow parts' state. */
 	readonly state: SelectScrollArrowState = $derived.by(() => ({
@@ -62,6 +62,6 @@ export class SelectScrollArrowStore<T extends PlatformTypes = PlatformTypes> {
 	connect(): void {
 		this.presence.connect();
 		// The select knows scroll arrows are rendered (its list hides its scrollbar then).
-		$effect(() => untrack(() => this.#select.registerScrollArrow()));
+		$effect(() => untrack(() => this.#select.scrollArrows.register()));
 	}
 }

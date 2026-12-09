@@ -35,6 +35,11 @@
 		 * backdrop, which blocks the page).
 		 */
 		before?: Snippet | undefined;
+		/**
+		 * The role of the hidden `aria-owns` owner: `group` under a parent whose role allows only
+		 * some children (a menu's or a menubar's). Absent, it has none.
+		 */
+		ownerRole?: string | undefined;
 		ref?: HTMLDivElement | null | undefined;
 		user: PartUserProps<State>;
 	}
@@ -48,6 +53,7 @@
 		id,
 		inside,
 		before,
+		ownerRole,
 		ref = $bindable(null),
 		user,
 	}: Props = $props();
@@ -70,6 +76,7 @@
 -->
 {#if mounted}
 	{#if focusPortal?.guarded}<span {...focusPortal.guardBefore}></span><span
+			role={ownerRole}
 			aria-owns={id}
 			style={ownerVisuallyHidden}
 		></span>{/if}

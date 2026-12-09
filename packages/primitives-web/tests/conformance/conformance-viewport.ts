@@ -2,7 +2,7 @@
 // its own popover-viewport.test.ts): the `current` container, the popup's anchoring per side and
 // direction, and the morphing containers while the popup moves between triggers.
 import type { Side } from "@sohedra/primitives-core/foundation/position";
-import type { Component } from "svelte";
+import { flushSync, type Component } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
@@ -42,6 +42,11 @@ export type ViewportConformanceSetup = {
 	demo: Component<any>;
 	/** How a trigger opens the popup and moves it between triggers. */
 	activate: "click" | "focus";
+	/**
+	 * Whether the open popup's modal backdrop covers the other triggers (a menu): a script then
+	 * presses them, which no real pointer reaches.
+	 */
+	coveredTriggers?: boolean;
 };
 
 const morphTransitionStyles = `
@@ -106,6 +111,11 @@ export function describeViewportConformance(
 	setup: () => ViewportConformanceSetup,
 ): void {
 	async function activate(testId: string) {
+		if (setup().activate === "click" && setup().coveredTriggers) {
+			(page.getByTestId(testId).element() as HTMLElement).click();
+			flushSync();
+			return;
+		}
 		if (setup().activate === "click") {
 			await userEvent.click(page.getByTestId(testId));
 			return;

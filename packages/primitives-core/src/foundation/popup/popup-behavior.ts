@@ -36,6 +36,11 @@ export interface PopupBehavior {
 				 * `getHoverTiming` turns it into a trigger's hover options.
 				 */
 				readonly delay: "rest" | "enter";
+				/**
+				 * Whether a hover change waits for the platform's next update instead of applying at
+				 * once (a menu's): a listener after the trigger's sees the popup unchanged.
+				 */
+				readonly batched?: true | undefined;
 		  }
 		| undefined;
 	/**
@@ -144,6 +149,15 @@ export const POPUP_BEHAVIOR = {
 		side: "bottom",
 		positioner: { inertWhileClosed: true, passesPointerWhileClosed: true },
 		openMethod: "kept",
+	},
+	menu: {
+		outsidePress: "sloppy",
+		restoreFocus: true,
+		hover: { mouseOnly: true, delay: "rest", batched: true },
+		instantType: "press",
+		side: "bottom",
+		positioner: { inertWhileClosed: true, passesPointerWhileClosed: true },
+		trigger: { focusGuards: true, recordsOpenMethod: true, opensOnPress: true },
 	},
 	dialog: {
 		outsidePress: { mouse: "intentional", touch: "sloppy" },

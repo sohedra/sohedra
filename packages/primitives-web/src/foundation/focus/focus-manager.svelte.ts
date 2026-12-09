@@ -147,6 +147,7 @@ export function useFocusManager(
 	const closeOnFocusOut = $derived(options().closeOnFocusOut ?? true);
 	const restoreFocus = $derived(options().restoreFocus ?? false);
 	const returnFocusOption = $derived(options().returnFocus);
+	const explicitReturnFocusOption = $derived(options().explicitReturnFocus ?? true);
 	const popupFocusElement = $derived(
 		getPopupFocusElement(popup.positionerElement as HTMLElement | null),
 	);
@@ -704,12 +705,14 @@ export function useFocusManager(
 		// state derived from an unbound `$bindable` `open`, in the flush that wrote it, is stale
 		// (sveltejs/svelte#19099).
 		let returnFocus = returnFocusOption;
+		let explicitReturnFocus = explicitReturnFocusOption;
 		// Copies the return-focus options before the DOM updates, while mounted.
 		$effect.pre(() => {
 			if (!popup.mounted) {
 				return;
 			}
 			returnFocus = returnFocusOption;
+			explicitReturnFocus = explicitReturnFocusOption;
 		});
 
 		// Remembers where focus was before the popup opened and returns it as the close starts, not
@@ -759,12 +762,17 @@ export function useFocusManager(
 				};
 				const stopFollowingOpenChanges = popup.events.on("openchange", onOpenChange);
 
+				// An element of the popup itself (focused as a trigger rendered after the open re-armed
+				// this) is no candidate: the closing popup is inert, then leaves the document.
 				const getReturnElement = (type: InteractionType) =>
 					returnFocusTarget<Element>({
 						choice: choiceOf(returnFocus ?? true, type),
 						preferPrevious: preferPreviousFocus,
 						anchor: anchor?.isConnected ? anchor : null,
-						previous: focusedElement?.isConnected ? focusedElement : null,
+						previous:
+							focusedElement?.isConnected && !contains(positioner, focusedElement)
+								? focusedElement
+								: null,
 						history: () => getPreviouslyFocusedElement() || null,
 					});
 
@@ -799,7 +807,7 @@ export function useFocusManager(
 							returnsFocus({
 								cancelled: job.cancelled,
 								suppressed: preventReturnFocus,
-								explicit: typeof returnValue !== "boolean",
+								explicit: explicitReturnFocus && typeof returnValue !== "boolean",
 								onTarget: tabbableReturnElement === activeEl,
 								onBody: activeEl === doc.body,
 								inside: isFocusInsidePopupTree,

@@ -161,6 +161,8 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 	const enabled = $derived(options().enabled);
 	const isActiveTrigger = $derived(options().isActiveTrigger);
 	const triggerElement = $derived(options().triggerElement);
+	const enterOnMove = $derived(options().enterOnMove ?? false);
+	const cancelOnMouseOut = $derived(options().cancelOnMouseOut ?? false);
 
 	// The element the pointer travels to: the option's, else the popup's Positioner.
 	function floatingOf(view: PopupView<WebTypes>): Element | null {
@@ -208,6 +210,18 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 			// A store's element is an `Element` on the web; the trigger is an HTML element.
 			const target = trigger as HTMLElement;
 			const offs = [on(target, "mouseenter", onMouseEnter), on(target, "mouseleave", onMouseLeave)];
+			if (enterOnMove) {
+				offs.push(on(target, "mousemove", onMouseEnter, { once: true }));
+			}
+			if (cancelOnMouseOut) {
+				offs.push(
+					on(target, "mouseout", (event) => {
+						if (!contains(target, elementOf(event.relatedTarget))) {
+							view.hover?.cancelPendingOpen();
+						}
+					}),
+				);
+			}
 			return () => {
 				for (const off of offs) {
 					off();

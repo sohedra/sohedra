@@ -36,6 +36,8 @@ export interface OpenChangeSource {
 	 * popup that opens on press skips its transitions for it.
 	 */
 	readonly keyboardClick?: boolean | undefined;
+	/** The pointer type of the `click` that caused the change (`touch` for a tap's), if one did. */
+	readonly pointerType?: string | undefined;
 }
 
 /** The popup Root props every popup store reads. The `open` binding is one of the deps. */

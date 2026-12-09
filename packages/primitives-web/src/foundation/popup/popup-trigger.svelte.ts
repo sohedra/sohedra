@@ -54,6 +54,15 @@ export interface PopupTriggerOptions<Data> {
 				readonly delay: number;
 				readonly closeDelay: number;
 				/**
+				 * Whether `delay` also runs from the pointer entering, beside the rest the row asks for:
+				 * a submenu opens after it even while the pointer keeps moving.
+				 */
+				readonly delayFromEnter?: boolean | undefined;
+				/** Whether the pointer's first move over the trigger counts as entering it. */
+				readonly enterOnMove?: boolean | undefined;
+				/** Whether the pointer leaving through `mouseout` drops a pending open. */
+				readonly cancelOnMouseOut?: boolean | undefined;
+				/**
 				 * Whether the safe polygon keeps the popup open while the pointer travels to it.
 				 * @default true
 				 */
@@ -150,11 +159,15 @@ export function usePopupTrigger<
 		});
 		hover = useHoverTrigger(() => {
 			const { hover: own, id } = options();
+			const timing = getHoverTiming(hoverRow, own?.delay ?? 0, own?.closeDelay ?? 0);
 			return {
 				popup,
 				enabled: hoverEnabled,
-				...getHoverTiming(hoverRow, own?.delay ?? 0, own?.closeDelay ?? 0),
+				...timing,
+				delay: own?.delayFromEnter ? { open: own.delay, close: own.closeDelay } : timing.delay,
 				safePolygon: own?.safePolygon ?? true,
+				enterOnMove: own?.enterOnMove,
+				cancelOnMouseOut: own?.cancelOnMouseOut,
 				shouldOpen: own?.shouldOpen,
 				openSource: own?.openSource,
 				isActiveTrigger: popup.activeTrigger.isActive(id),

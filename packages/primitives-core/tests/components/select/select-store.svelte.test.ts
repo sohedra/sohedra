@@ -70,7 +70,7 @@ describe("SelectStore", () => {
 		expect(store.activeIndex).toBe(null);
 		expect(store.typing).toBe(false);
 		expect(store.portalMounted).toBe(false);
-		expect(store.hasScrollArrows).toBe(false);
+		expect(store.scrollArrows.rendered).toBe(false);
 		expect(store.valueState).toEqual({ value: null, placeholder: true });
 		expect(store.iconState).toEqual({ open: false });
 	});
@@ -215,12 +215,12 @@ describe("SelectStore", () => {
 			const { store } = setup();
 			open(store);
 			store.setActiveIndex(1);
-			store.measureScrollArrows(300, 100, 100);
+			store.scrollArrows.measure(300, 100, 100);
 			store.fallBackToAnchoredPosition();
 			close(store);
 			expect(store.activeIndex).toBe(null);
-			expect(store.scrollUpArrowVisible).toBe(false);
-			expect(store.scrollDownArrowVisible).toBe(false);
+			expect(store.scrollArrows.upVisible).toBe(false);
+			expect(store.scrollArrows.downVisible).toBe(false);
 			store.alignItemWithTriggerClaim.claim({}, true);
 			open(store);
 			expect(store.alignItemWithTriggerActive).toBe(true);
@@ -414,24 +414,24 @@ describe("SelectStore", () => {
 	describe("the scroll arrows", () => {
 		it("shows the arrows its scroller's position calls for, and hides them until measured", () => {
 			const { store } = setup();
-			store.measureScrollArrows(300, 100, 100);
-			expect(store.scrollUpArrowVisible).toBe(true);
-			expect(store.scrollDownArrowVisible).toBe(true);
-			store.hideScrollArrows();
-			expect(store.scrollUpArrowVisible).toBe(false);
-			expect(store.scrollDownArrowVisible).toBe(false);
+			store.scrollArrows.measure(300, 100, 100);
+			expect(store.scrollArrows.upVisible).toBe(true);
+			expect(store.scrollArrows.downVisible).toBe(true);
+			store.scrollArrows.hide();
+			expect(store.scrollArrows.upVisible).toBe(false);
+			expect(store.scrollArrows.downVisible).toBe(false);
 		});
 
 		it("knows arrows are rendered while one is registered", () => {
 			const { store } = setup();
-			const unregisterUp = store.registerScrollArrow();
-			const unregisterDown = store.registerScrollArrow();
-			expect(store.hasScrollArrows).toBe(true);
+			const unregisterUp = store.scrollArrows.register();
+			const unregisterDown = store.scrollArrows.register();
+			expect(store.scrollArrows.rendered).toBe(true);
 			unregisterUp();
-			expect(store.hasScrollArrows).toBe(true);
+			expect(store.scrollArrows.rendered).toBe(true);
 			unregisterDown();
 			unregisterDown();
-			expect(store.hasScrollArrows).toBe(false);
+			expect(store.scrollArrows.rendered).toBe(false);
 		});
 	});
 

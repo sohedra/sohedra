@@ -12,6 +12,7 @@
 
 	import { useTypeahead } from "../../foundation/collection/index.js";
 	import { createCompositeKeyStop } from "../../foundation/composite/index.js";
+	import { useRenderedLabel } from "../../foundation/filter/index.js";
 	import { FOCUSABLE_POPUP_PROPS } from "../../foundation/focus/index.js";
 	import {
 		attachDisableScrollbarStyle,
@@ -31,7 +32,7 @@
 		SelectPositionerContext,
 		SelectRootContext,
 	} from "./select-context.js";
-	import { useFilterRenderedLabel, useSelectFilterPopup } from "./select-filter.svelte.js";
+	import { useSelectFilterPopup } from "./select-filter.svelte.js";
 	import { useSelectPopupAlignment } from "./select-popup-alignment.svelte.js";
 	import type { SelectPopupProps } from "./select-types.js";
 
@@ -72,7 +73,7 @@
 	SelectPopupContext.set(alignment);
 	const filterPopup =
 		filter && useSelectFilterPopup(select, filter, () => direction.direction === "rtl");
-	const renderedLabel = useFilterRenderedLabel();
+	const renderedLabel = useRenderedLabel();
 
 	// 4. Own wiring
 	// In a toolbar, the toolbar mustn't move focus with the popup's arrow, Home and End keys.

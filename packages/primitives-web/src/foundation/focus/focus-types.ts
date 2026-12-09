@@ -37,6 +37,12 @@ export interface FocusManagerOptions {
 	 */
 	readonly returnFocus?: FocusTarget | undefined;
 	/**
+	 * Whether a `returnFocus` that isn't a boolean is explicit. A part's own default target passes
+	 * `false`, so focus that already moved away stays where it is.
+	 * @default true
+	 */
+	readonly explicitReturnFocus?: boolean | undefined;
+	/**
 	 * Where focus goes when the focused element inside is removed.
 	 * @default false
 	 */

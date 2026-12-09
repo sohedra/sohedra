@@ -20,8 +20,8 @@
 		/** The component's Arrow state: its fields differ between components. */
 		state: State;
 		attrs: StateAttributesMapping<State>;
-		/** The state of the Positioner the Arrow sits in. */
-		positioner: PositionerStore<WebTypes>;
+		/** The Positioner the Arrow sits in, which takes the Arrow's element. */
+		positioner: Pick<PositionerStore<WebTypes>, "arrowElement" | "position" | "setArrowElement">;
 		ref?: HTMLDivElement | null | undefined;
 		user: PartUserProps<State>;
 	}

@@ -77,6 +77,11 @@ export interface PositionerOptions {
 	 * `true` keeps the side, `'placement'` the alignment too. @default false
 	 */
 	readonly lazyFlip?: LazyFlip | undefined;
+	/**
+	 * The element the internal backdrop cuts out, so it stays pressable (a menubar's menu cuts out
+	 * the menubar). The active trigger when not given.
+	 */
+	readonly backdropCutout?: Element | null | undefined;
 }
 
 /**

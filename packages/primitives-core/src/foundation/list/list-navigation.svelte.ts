@@ -73,6 +73,10 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		return this.#props().orientation ?? "vertical";
 	}
 
+	get #triggerOrientation(): ListOrientation {
+		return this.#props().triggerOrientation ?? this.#orientation;
+	}
+
 	get #rtl(): boolean {
 		return this.#props().rtl ?? false;
 	}
@@ -262,7 +266,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		if (!open && !(props.openOnArrowKeyDown ?? true) && input.key.indexOf("Arrow") === 0) {
 			return NOTHING;
 		}
-		const isMainKey = isMainAxisKey(input.key, this.#orientation);
+		const isMainKey = isMainAxisKey(input.key, open ? this.#orientation : this.#triggerOrientation);
 		const isParentCrossKey = isCrossAxisOpenKey(input.key, parentOrientation, this.#rtl);
 		if (
 			(nested ? isParentCrossKey : isMainKey) ||
@@ -498,7 +502,8 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		const toStart =
 			cursor.key == null ||
 			(props.nested ?? false) ||
-			isMainAxisToEndKey(cursor.key, this.#orientation, this.#rtl);
+			// The key came from the trigger: it reads on the trigger's orientation.
+			isMainAxisToEndKey(cursor.key, this.#triggerOrientation, this.#rtl);
 		cursor.index = toStart ? getMinIndex(list) : getMaxIndex(list);
 		cursor.key = null;
 		this.#navigate(undefined, undefined);

@@ -85,8 +85,6 @@ export class PopupStore<
 	readonly behavior: PopupBehavior;
 	/** The popup element's generated id. */
 	readonly defaultPopupId: string;
-	/** The tree of nested popups, shared with ancestors. */
-	readonly tree: PopupTree<T> | null;
 	/** Whether the popup is nested in another popup. */
 	readonly nested: boolean;
 	/** The platform the popup runs on; its helpers and child stores use it too. */
@@ -133,6 +131,15 @@ export class PopupStore<
 
 	/** The popup's node in the popup tree. Set when its Positioner joins the tree. */
 	#nodeId: string | undefined = undefined;
+	// Bookkeeping nothing renders: the open session whose finished opening was reported.
+	#completedSession: object | null = null;
+	/** The tree the popup's node is in, and the node while it is joined. */
+	#tree: PopupTree<T> | null = $state.raw(null);
+	#node: {
+		readonly id: string;
+		parentId: string | null;
+		context: PopupNode<T>["context"];
+	} | null = null;
 
 	// 3. State. Getters forward the owned objects' fields; the rest are `$derived.by`, because the
 	// owned objects are built in the constructor, after these initialisers.
@@ -205,7 +212,10 @@ export class PopupStore<
 	) {
 		const { kind, platform } = deps;
 		this.#hooks = deps.hooks ?? {};
-		this.#answers = { ...createRowAnswers(kind.behavior, this), ...deps.answers };
+		this.#answers = {
+			...createRowAnswers(kind.behavior, this),
+			...deps.answers,
+		};
 		this.#applyKindData = deps.applyTriggerData;
 		this.#nodeId = deps.fixedNodeId;
 		this.#props = props;
@@ -215,7 +225,7 @@ export class PopupStore<
 		this.name = kind.name;
 		this.behavior = kind.behavior;
 		this.defaultPopupId = deps.defaultPopupId;
-		this.tree = deps.tree;
+		this.#tree = deps.tree;
 		this.nested = deps.nested;
 		this.platform = platform;
 		this.#open = new Controllable<boolean>({
@@ -317,6 +327,14 @@ export class PopupStore<
 	/** {@link openEvent}'s type, in core's vocabulary (the change's `eventType`). */
 	get openEventType(): InteractionEventType | undefined {
 		return this.#record.openEventType;
+	}
+
+	/**
+	 * The tree of nested popups, shared with ancestors: the Root's, unless the kind moved its node
+	 * to another ({@link moveNode}).
+	 */
+	get tree(): PopupTree<T> | null {
+		return this.#tree;
 	}
 
 	/** The popup's node in the popup tree, once its Positioner joins it. */
@@ -501,7 +519,13 @@ export class PopupStore<
 			triggers.id,
 		);
 		const event = details.event as AnyPlatformEvent<T>;
-		this.#record.announce({ open, wasOpen, triggerChanged, event, eventType: source.eventType });
+		this.#record.announce({
+			open,
+			wasOpen,
+			triggerChanged,
+			event,
+			eventType: source.eventType,
+		});
 		// A close and reopen in one update never renders closed: the dismissal hears of it here.
 		if (!open) {
 			this.dismiss.closed();
@@ -520,11 +544,32 @@ export class PopupStore<
 	 * are its children. Returns the removal. The Positioner's wiring calls it while it is mounted.
 	 */
 	joinPopupTree = (id: string, parentId: string | null): (() => void) => {
-		const tree = this.tree;
-		const node: PopupNode<T> = { id, parentId, context: this };
-		tree?.addNode(node);
+		const node = { id, parentId, context: this };
+		this.#tree?.addNode(node);
+		this.#node = node;
 		this.#nodeId = id;
-		return () => tree?.removeNode(node);
+		return () => {
+			this.#tree?.removeNode(node);
+			if (this.#node === node) {
+				this.#node = null;
+			}
+		};
+	};
+
+	/**
+	 * Moves the popup into `tree` under `parentId`: the node it joined with, if any, leaves its tree
+	 * for `tree` as the same object (a menu follows the tree of the trigger it is open from).
+	 */
+	moveNode = (tree: PopupTree<T> | null, parentId: string | null): void => {
+		const node = this.#node;
+		if (node && tree !== this.#tree) {
+			this.#tree?.removeNode(node);
+			tree?.addNode(node);
+		}
+		this.#tree = tree;
+		if (node) {
+			node.parentId = parentId;
+		}
 	};
 
 	/**
@@ -542,7 +587,9 @@ export class PopupStore<
 				return;
 			}
 			// A popup kept open while hidden (a disabled tooltip) keeps its trigger for when it shows.
-			if (!this.open) {
+			// So does an opening requested since the close that a bound `open` hasn't applied yet
+			// (a trigger pressed during the exit): it keeps the trigger it named.
+			if (!this.open && !this.#record.requested) {
 				this.activeTrigger.set(null, null);
 			}
 			this.#record.unmounted();
@@ -551,9 +598,14 @@ export class PopupStore<
 		});
 	};
 
-	/** The enter animations finished: reports a finished opening. */
+	/**
+	 * The enter animations finished: reports a finished opening, once per opening (a popup element
+	 * that remounts while open, as in a replaced portal container, reports nothing more).
+	 */
 	completeOpen = (): void => {
-		if (this.open) {
+		const session = this.#record.session;
+		if (this.open && this.#completedSession !== session) {
+			this.#completedSession = session;
 			callUser(this.#props().onOpenChangeComplete, true);
 		}
 	};

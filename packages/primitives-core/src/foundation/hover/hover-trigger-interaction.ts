@@ -25,8 +25,8 @@ import type { HoverEvent } from "./hover-types.js";
 
 /**
  * Commits a hover open change, then lets the platform apply it (a synchronous flush on the web,
- * so running animations see the new state). An open passes its event type, so a later press
- * knows how the popup was opened, and what `source` adds to it.
+ * so running animations see the new state) unless the popup's hover is batched. An open passes its
+ * event type, so a later press knows how the popup was opened, and what `source` adds to it.
  */
 export function changeOpen<T extends PlatformTypes>(
 	popup: PopupView<T>,
@@ -46,7 +46,9 @@ export function changeOpen<T extends PlatformTypes>(
 		),
 		{ ...source, eventType },
 	);
-	flush();
+	if (!popup.behavior.hover?.batched) {
+		flush();
+	}
 }
 
 /** A trigger's hover props. Read when a pointer event arrives, so they may change freely. */

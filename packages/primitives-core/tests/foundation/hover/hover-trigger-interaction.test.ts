@@ -1,7 +1,7 @@
 // HoverTriggerInteraction: a trigger's hover opening and closing a popup with its delays, rest and safe
 // polygon.
 import { flushSync } from "svelte";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
 	HoverTriggerInteraction,
@@ -11,6 +11,7 @@ import { REASONS } from "../../../src/foundation/kernel/index.js";
 import { initialPosition, PositionerStore } from "../../../src/foundation/position/index.js";
 import { changeDetails as details } from "../../kit/kit-details.js";
 import { createHoverTrigger as setup, hoverTriggerProps as config } from "../../kit/kit-hover.js";
+import { createMenu } from "../../kit/kit-menu.svelte.js";
 import { element, event } from "../../kit/kit-stand-ins.js";
 
 describe("HoverTriggerInteraction", () => {
@@ -22,6 +23,32 @@ describe("HoverTriggerInteraction", () => {
 		expect(store.popup.open).toBe(true);
 		expect(store.popup.openChangeReason).toBe(REASONS.triggerHover);
 		expect(flush).toHaveBeenCalled();
+	});
+
+	it("leaves a batched popup's hover commit to the platform's next update (a menu's)", () => {
+		const { store } = createMenu();
+		const trigger = element("trigger");
+		store.popup.registerTrigger("t", trigger, {
+			payload: undefined,
+			disabled: false,
+			openOnHover: true,
+			delay: 0,
+			closeDelay: 0,
+			treeLocation: { tree: null, parentNodeId: null },
+		});
+		const flush = vi.fn();
+		const triggerStore = new HoverTriggerInteraction(() => config({ delay: { open: 0 } }), {
+			popup: () => store.popup,
+			flush,
+		});
+		triggerStore.enter(event("mouseenter"), {
+			trigger,
+			eventType: "mouseenter",
+			overInactiveTrigger: false,
+			withinAnchor: true,
+		});
+		expect(store.popup.open).toBe(true);
+		expect(flush).not.toHaveBeenCalled();
 	});
 
 	it("opens only after the pointer rests with a rest-only delay", () => {

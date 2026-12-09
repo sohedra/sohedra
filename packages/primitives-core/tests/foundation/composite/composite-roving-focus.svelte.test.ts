@@ -1,6 +1,6 @@
-// RovingFocus: the one tab stop of a group's items, seeded from the active item (unless disabled) or
-// off a disabled one, kept on its element as items come and go, moved by the arrow keys, none for a
-// disabled group, and the first item to ask taking it before the items register.
+// RovingFocus: the one tab stop of a group's items, seeded from the active item or off a disabled
+// one, kept on its element as items come and go, moved by the arrow keys and by the pointer when
+// items highlight on hover, none for a disabled group, and the first item to ask taking it early.
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
@@ -35,9 +35,13 @@ function key(value: string, modifiers: Partial<KeyInput> = {}): KeyInput {
 function setup(initial: Partial<RovingFocusProps> = {}) {
 	const document: Item[] = [];
 	const platform = createFakePlatform({
-		order: { compare: (a, b) => document.indexOf(a as Item) - document.indexOf(b as Item) },
+		order: {
+			compare: (a, b) => document.indexOf(a as Item) - document.indexOf(b as Item),
+		},
 	});
-	const props = $state<{ -readonly [K in keyof RovingFocusProps]: RovingFocusProps[K] }>({
+	const props = $state<{
+		-readonly [K in keyof RovingFocusProps]: RovingFocusProps[K];
+	}>({
 		rtl: false,
 		disabled: false,
 		...initial,
@@ -62,7 +66,10 @@ function setup(initial: Partial<RovingFocusProps> = {}) {
 		props,
 		/** Inserts items at `at` in document order and registers them. */
 		add(names: string[], options: { at?: number; facts?: Partial<ItemInfo>[] } = {}) {
-			const added = names.map((name, i) => ({ name, facts: options.facts?.[i] ?? {} }));
+			const added = names.map((name, i) => ({
+				name,
+				facts: options.facts?.[i] ?? {},
+			}));
 			document.splice(options.at ?? document.length, 0, ...added);
 			for (const item of added) {
 				unregister.set(
@@ -152,7 +159,9 @@ describe("RovingFocus", () => {
 
 		it("seeds from a disabled active item when every item is disabled", () => {
 			const { store, add, sync } = setup();
-			add(["a", "b"], { facts: [{ disabled: true }, { disabled: true, active: true }] });
+			add(["a", "b"], {
+				facts: [{ disabled: true }, { disabled: true, active: true }],
+			});
 			sync();
 			expect(store.highlightedIndex).toBe(1);
 		});
@@ -261,7 +270,9 @@ describe("RovingFocus", () => {
 
 		it("moves the tab stop to the active item, skipping items that can't hold it", () => {
 			const { store, add, remove, item, sync } = setup();
-			add(["a", "b", "c", "d"], { facts: [{ hidden: true }, { disabled: true }] });
+			add(["a", "b", "c", "d"], {
+				facts: [{ hidden: true }, { disabled: true }],
+			});
 			item("c").active = true;
 			sync();
 			expect(store.highlightedIndex).toBe(2);
@@ -321,10 +332,24 @@ describe("RovingFocus", () => {
 		it("moves with the modifiers it allows held, and nothing with others or other keys", () => {
 			const { store, add } = setup();
 			add(["a", "b"]);
-			expect(store.keyDown(key("ArrowDown", { shiftKey: true }), { textInput: null })).toBe(1);
+			expect(
+				store.keyDown(key("ArrowDown", { shiftKey: true }), {
+					textInput: null,
+				}),
+			).toBe(1);
 			expect(store.keyDown(key("ArrowDown", { ctrlKey: true }), { textInput: null })).toBe(null);
 			expect(store.keyDown(key("Tab"), { textInput: null })).toBe(null);
 			expect(store.highlightedIndex).toBe(1);
 		});
+	});
+
+	it("focuses an item the pointer moves over only when items highlight on hover", () => {
+		const { store, props, add } = setup();
+		add(["a", "b"]);
+		expect(store.highlightsOnHover(1, false)).toBe(false);
+		props.highlightItemOnHover = true;
+		expect(store.highlightsOnHover(1, false)).toBe(true);
+		expect(store.highlightsOnHover(1, true)).toBe(false);
+		expect(store.highlightsOnHover(0, false)).toBe(false);
 	});
 });

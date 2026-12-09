@@ -1,5 +1,5 @@
 // Emitter: listeners per event, called in the order they were added, each removed by what `on`
-// returned.
+// returned or by `off`.
 import { describe, expect, it } from "vitest";
 
 import { Emitter } from "../../../src/foundation/kernel/index.js";
@@ -32,5 +32,19 @@ describe("Emitter", () => {
 		emitter.emit("change", 2);
 
 		expect(heard).toEqual(["first 1", "second 1", "second 2"]);
+	});
+
+	it("removes a listener by `off` as by what `on` returned, and ignores one it doesn't have", () => {
+		const emitter = new Emitter<{ change: number }>();
+		const heard: number[] = [];
+		const listener = (value: number) => heard.push(value);
+		emitter.on("change", listener);
+		emitter.off("change", () => {});
+
+		emitter.emit("change", 1);
+		emitter.off("change", listener);
+		emitter.emit("change", 2);
+
+		expect(heard).toEqual([1]);
 	});
 });

@@ -47,6 +47,7 @@ function createKind(
 	hooks: KindHooks,
 	behavior: PopupBehavior,
 	detached?: boolean,
+	appliesOpen = true,
 ) {
 	const kind = { visits: 0 };
 	// The hooks read the popup only once it exists: when the pipeline runs.
@@ -54,7 +55,11 @@ function createKind(
 	const popup: TestPopup = new PopupStore(() => props, {
 		open: bound(
 			() => props.open,
-			(next) => (props.open = next),
+			(next) => {
+				if (appliesOpen) {
+					props.open = next;
+				}
+			},
 		),
 		defaultPopupId: "popup",
 		tree: null,
@@ -90,7 +95,13 @@ function createProps(initial: Partial<MutableProps> = {}) {
 function setup(
 	hooks: KindHooks = {},
 	initial: Partial<MutableProps> = {},
-	options: { detached?: boolean; hover?: boolean; lostTrigger?: "keep" | "close" } = {},
+	options: {
+		detached?: boolean;
+		hover?: boolean;
+		lostTrigger?: "keep" | "close";
+		/** False makes the bound `open` an app that hears every change but applies none yet. */
+		appliesOpen?: boolean;
+	} = {},
 ) {
 	const props = createProps(initial);
 	const behavior = options.hover ? HOVERING : PLAIN;
@@ -99,6 +110,7 @@ function setup(
 		hooks,
 		options.lostTrigger === "close" ? { ...behavior, lostTrigger: "close" } : behavior,
 		options.detached,
+		options.appliesOpen,
 	);
 	const shared = store.hover ?? new HoverInteraction({ scheduler: store.platform.scheduler });
 	const hover = {
@@ -207,6 +219,22 @@ describe("PopupStore", () => {
 	});
 
 	describe("its open session", () => {
+		it("reports a finished opening once per opening", () => {
+			const onOpenChangeComplete = vi.fn();
+			const { store } = setup({}, { onOpenChangeComplete });
+
+			store.setOpen(true, details(REASONS.triggerPress));
+			store.completeOpen();
+			// The popup element remounted while open (a replaced portal container).
+			store.completeOpen();
+			expect(onOpenChangeComplete).toHaveBeenCalledExactlyOnceWith(true);
+
+			store.setOpen(false, details(REASONS.escapeKey));
+			store.setOpen(true, details(REASONS.triggerPress));
+			store.completeOpen();
+			expect(onOpenChangeComplete.mock.calls).toEqual([[true], [true]]);
+		});
+
 		it("keeps the reason and the store's extra fields until unmount, and the instant type after it", () => {
 			const unmounted = vi.fn();
 			const { store, kind } = setup({ unmounted }, { defaultOpen: true });
@@ -241,6 +269,35 @@ describe("PopupStore", () => {
 			store.setOpen(false, details(REASONS.outsidePress));
 			expect(store.openEventType).toBeUndefined();
 			expect(store.openEvent).toBeUndefined();
+		});
+
+		it("keeps the trigger of an opening requested during the exit that `open` hasn't applied yet", () => {
+			const { props, store } = setup({}, { open: false }, { appliesOpen: false });
+			const a = element("a");
+			const b = element("b");
+			store.activeTrigger.register("a", a, () => {});
+			store.activeTrigger.register("b", b, () => {});
+			props.open = true;
+			flushSync();
+			store.setOpen(true, details(REASONS.triggerPress, a));
+			flushSync();
+			expect(store.activeTrigger.id).toBe("a");
+
+			// The app closes it, then a press on b asks to reopen before the exit ends.
+			props.open = false;
+			flushSync();
+			store.setOpen(true, details(REASONS.triggerPress, b));
+			flushSync();
+			store.unmount();
+			expect(store.activeTrigger.id).toBe("b");
+
+			// Without a request since the close, the exit's end forgets the trigger.
+			props.open = true;
+			flushSync();
+			props.open = false;
+			flushSync();
+			store.unmount();
+			expect(store.activeTrigger.id).toBe(null);
 		});
 
 		it("records the hover that moves an open popup to another trigger, not one on its own trigger", () => {

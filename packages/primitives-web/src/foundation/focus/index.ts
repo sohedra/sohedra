@@ -7,6 +7,8 @@ export {
 	FOCUSABLE_POPUP_PROPS,
 	INERT_MARKER,
 	PORTAL_ATTRIBUTE,
+	ROOT_OWNER_ATTRIBUTE,
+	rootOwnerIdOf,
 } from "./focus-markers.js";
 export { useFocusOpen } from "./focus-open.svelte.js";
 export { useOpenMethod } from "./focus-open-method.js";

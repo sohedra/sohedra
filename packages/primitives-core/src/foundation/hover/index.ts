@@ -4,7 +4,12 @@ export {
 	HoverPopupInteraction,
 	type HoverPopupInteractionProps,
 } from "./hover-popup-interaction.js";
-export { getHoverTiming, isHoverOpenEvent, isMouseLikePointerType } from "./hover-rules.js";
+export {
+	getHoverTiming,
+	isClickLikeOpenEvent,
+	isHoverOpenEvent,
+	isMouseLikePointerType,
+} from "./hover-rules.js";
 export { SafePolygonSession } from "./hover-safe-polygon-session.js";
 export {
 	type HoverTriggerInteractionProps,

@@ -1,6 +1,6 @@
-// Toolbar.Button rendering other parts through its `render` snippet: a Switch, a Select.Trigger, a
-// Popover.Trigger, a Dialog.Trigger and an AlertDialog.Trigger, with their interactions and disabled
-// states.
+// Toolbar.Button rendering other parts through its `render` snippet: a Switch, a Menu.Trigger, a
+// Select.Trigger, a Popover.Trigger, a Dialog.Trigger and an AlertDialog.Trigger, with their
+// interactions and disabled states.
 
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -50,7 +50,10 @@ describe("Toolbar.Button", () => {
 				await render(ToolbarRenderParts, {
 					scenario: "switch",
 					button: { onclick: handleClick },
-					inner: { defaultChecked: false, onCheckedChange: handleCheckedChange },
+					inner: {
+						defaultChecked: false,
+						onCheckedChange: handleCheckedChange,
+					},
 				});
 
 				expect(console.error).toHaveBeenCalledTimes(1);
@@ -114,6 +117,102 @@ describe("Toolbar.Button", () => {
 				await userEvent.click(switchElement, { force: true });
 				expect(handleCheckedChange).toHaveBeenCalledTimes(0);
 				expect(handleClick).toHaveBeenCalledTimes(0);
+			});
+		});
+
+		describe("Menu", () => {
+			it("renders a menu trigger", async () => {
+				await render(ToolbarRenderParts, {
+					scenario: "menu",
+					button: { "data-testid": "button" },
+				});
+
+				expect(page.getByTestId("button").element()).toHaveAttribute("aria-haspopup", "menu");
+			});
+
+			it("handles interactions", async () => {
+				const handleOpenChange = vi.fn();
+				const handleClick = vi.fn();
+				await render(ToolbarRenderParts, {
+					scenario: "menu",
+					rootProps: { onOpenChange: handleOpenChange },
+					button: { "data-testid": "button", onclick: handleClick },
+				});
+
+				expect(page.getByRole("menu").query()).toBe(null);
+
+				const trigger = page.getByRole("button", { name: "Toggle" }).element();
+
+				await userEvent.keyboard("[Tab]");
+				await expect.element(trigger).toHaveFocus();
+
+				await userEvent.keyboard("[Enter]");
+				expect(handleClick).toHaveBeenCalledTimes(1);
+				expect(handleOpenChange).toHaveBeenCalledTimes(1);
+				expect(page.getByRole("menu").query()).not.toBe(null);
+
+				await vi.waitFor(() => {
+					expect(page.getByTestId("item-1").element()).toHaveFocus();
+				});
+
+				await userEvent.keyboard("[ArrowDown]");
+				await vi.waitFor(() => {
+					expect(page.getByTestId("item-2").element()).toHaveFocus();
+				});
+
+				await userEvent.keyboard("[ArrowDown]");
+				await vi.waitFor(() => {
+					expect(page.getByTestId("item-3").element()).toHaveFocus();
+				});
+
+				await userEvent.keyboard("[ArrowUp]");
+				await vi.waitFor(() => {
+					expect(page.getByTestId("item-2").element()).toHaveFocus();
+				});
+
+				await userEvent.keyboard("[Escape]");
+				await vi.waitFor(() => {
+					expect(page.getByRole("menu").query()).toBe(null);
+				});
+
+				expect(handleOpenChange).toHaveBeenCalledTimes(2);
+
+				await vi.waitFor(() => {
+					expect(trigger).toHaveFocus();
+				});
+			});
+
+			it("disabled state", async () => {
+				const handleOpenChange = vi.fn();
+				const handleClick = vi.fn();
+				await render(ToolbarRenderParts, {
+					scenario: "menu",
+					rootProps: { onOpenChange: handleOpenChange },
+					button: {
+						"data-testid": "button",
+						disabled: true,
+						onclick: handleClick,
+					},
+				});
+
+				const trigger = page.getByRole("button", { name: "Toggle" }).element();
+				expect(trigger).not.toHaveAttribute("disabled");
+				expect(trigger).toHaveAttribute("data-disabled");
+				expect(trigger).toHaveAttribute("aria-disabled", "true");
+
+				expect(page.getByRole("menu").query()).toBe(null);
+
+				await userEvent.keyboard("[Tab]");
+				await expect.element(trigger).toHaveFocus();
+
+				await userEvent.keyboard("[Enter]");
+				await userEvent.keyboard("[Space]");
+				await userEvent.keyboard("[ArrowUp]");
+				await userEvent.keyboard("[ArrowDown]");
+
+				expect(handleClick).toHaveBeenCalledTimes(0);
+				expect(handleOpenChange).toHaveBeenCalledTimes(0);
+				expect(page.getByRole("menu").query()).toBe(null);
 			});
 		});
 

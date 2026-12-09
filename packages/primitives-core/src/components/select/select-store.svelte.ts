@@ -44,7 +44,8 @@ import {
 import type { PositionerStore, Side } from "../../foundation/position/index.js";
 import { SelectFilterMode, type SelectFilterProviderPort } from "./select-filter-mode.svelte.js";
 import { SelectMouseUpStore } from "./select-mouse-up-store.svelte.js";
-import { scrollArrowVisibility, selectInstantType, selectListNavigation } from "./select-rules.js";
+import { selectInstantType, selectListNavigation } from "./select-rules.js";
+import { SelectScrollArrows } from "./select-scroll-arrows.svelte.js";
 import type {
 	SelectArrowState,
 	SelectBackdropState,
@@ -101,7 +102,10 @@ export interface SelectStoreDeps<T extends PlatformTypes> extends PopupStoreDeps
 	readonly filter: SelectFilterProviderPort<T> | null;
 }
 
-const SELECT_KIND: PopupStoreKind = { name: "Select", behavior: POPUP_BEHAVIOR.select };
+const SELECT_KIND: PopupStoreKind = {
+	name: "Select",
+	behavior: POPUP_BEHAVIOR.select,
+};
 
 /**
  * A select's state, shared by its parts through the web's `SelectRootContext`: the open pipeline,
@@ -131,6 +135,8 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	readonly labelId: ClaimedValue<string> = new ClaimedValue<string>();
 	/** The Positioner's `alignItemWithTrigger`, claimed while it is mounted. */
 	readonly alignItemWithTriggerClaim: ClaimedValue<boolean> = new ClaimedValue<boolean>();
+	/** The scroll arrows: how many are mounted, and which the scroll position shows. */
+	readonly scrollArrows: SelectScrollArrows = new SelectScrollArrows();
 	/** Whether a mouse release over an item selects it. */
 	readonly mouseUp: SelectMouseUpStore;
 	/** Arrow-key and pointer navigation of the items. */
@@ -149,9 +155,6 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	#triggerElement: T["element"] | null = $state.raw(null);
 	#valueElement: T["element"] | null = $state.raw(null);
 	#listElement: T["element"] | null = $state.raw(null);
-	#scrollUpVisible = $state(false);
-	#scrollDownVisible = $state(false);
-	#scrollArrows = $state(0);
 	// Bookkeeping nothing renders: whether a typeahead session is in progress.
 	#typing = false;
 
@@ -212,13 +215,11 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	readonly typeaheadEnabled: boolean = $derived.by(() =>
 		this.popup.open ? !this.disabled && !this.filter : this.interactive && !this.selection.multiple,
 	);
-	/** Whether scroll arrows are rendered (the list then hides its own scrollbar). */
-	readonly hasScrollArrows: boolean = $derived(this.#scrollArrows > 0);
 	/** Whether the Popup hides its native scrollbar: while it scrolls itself, aligned with the trigger. */
 	readonly popupHidesScrollbar: boolean = $derived.by(() => this.alignItemWithTriggerActive);
 	/** Whether Select.List hides its native scrollbar: while scroll arrows show, unless a touch opened the popup. */
 	readonly listHidesScrollbar: boolean = $derived.by(
-		() => this.hasScrollArrows && this.popup.openMethod !== "touch",
+		() => this.scrollArrows.rendered && this.popup.openMethod !== "touch",
 	);
 	/** Why the popup skips its transitions (`data-instant`). */
 	readonly instant: SelectPopupState["instant"] = $derived.by(() =>
@@ -235,7 +236,9 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 		placeholder: !this.selection.hasSelectedValue,
 	}));
 	/** The Icon part's state. */
-	readonly iconState: SelectIconState = $derived.by(() => ({ open: this.popup.open }));
+	readonly iconState: SelectIconState = $derived.by(() => ({
+		open: this.popup.open,
+	}));
 
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => SelectStoreProps<T>, deps: SelectStoreDeps<T>) {
@@ -254,8 +257,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 				},
 				unmounted: () => {
 					this.#activeIndex = null;
-					this.#scrollUpVisible = false;
-					this.#scrollDownVisible = false;
+					this.scrollArrows.hide();
 					this.#alignFallback = false;
 				},
 			},
@@ -268,7 +270,9 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 		this.#fieldset = deps.fieldset;
 		this.labelable = deps.labelable;
 		this.#focusTimeout = new Timeout(scheduler);
-		this.mouseUp = new SelectMouseUpStore(() => ({ open: this.popup.open }), { scheduler });
+		this.mouseUp = new SelectMouseUpStore(() => ({ open: this.popup.open }), {
+			scheduler,
+		});
 		const collection = new CollectionStore<T, SelectItemMetadata<T>>({
 			order: deps.platform.order,
 		});
@@ -322,6 +326,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 					valueAt: (index) => this.selection.valueAt(index),
 				},
 				changeEvent: deps.changeEvent,
+				extra: (index) => ({ index: index ?? -1 }),
 			},
 		);
 		this.filter = deps.filter
@@ -397,16 +402,6 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	/** Select.List's element, when rendered (it then scrolls instead of the popup). */
 	get listElement(): T["element"] | null {
 		return this.#listElement;
-	}
-
-	/** Whether the up scroll arrow shows. */
-	get scrollUpArrowVisible(): boolean {
-		return this.#scrollUpVisible;
-	}
-
-	/** Whether the down scroll arrow shows. */
-	get scrollDownArrowVisible(): boolean {
-		return this.#scrollDownVisible;
 	}
 
 	/**
@@ -492,27 +487,6 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	/** Select.List's element, or `null` once it is gone. */
 	setListElement = (element: T["element"] | null): void => {
 		this.#listElement = element;
-	};
-
-	/** The scroller measured these sizes at `scrollTop`: the scroll arrows its position calls for. */
-	measureScrollArrows = (scrollHeight: number, clientHeight: number, scrollTop: number): void => {
-		const { up, down } = scrollArrowVisibility(scrollHeight, clientHeight, scrollTop);
-		this.#scrollUpVisible = up;
-		this.#scrollDownVisible = down;
-	};
-
-	/** The registered items changed while aligned: the scroll arrows hide until measured again. */
-	hideScrollArrows = (): void => {
-		this.#scrollUpVisible = false;
-		this.#scrollDownVisible = false;
-	};
-
-	/** A scroll arrow mounted. Returns its unregistration. */
-	registerScrollArrow = (): (() => void) => {
-		this.#scrollArrows += 1;
-		return () => {
-			this.#scrollArrows = Math.max(0, this.#scrollArrows - 1);
-		};
 	};
 
 	/** Highlights the item at `index` (or none). */

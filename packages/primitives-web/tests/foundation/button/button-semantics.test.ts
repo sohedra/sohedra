@@ -1,6 +1,6 @@
 // What `useButton` does that no part's own test shows: Enter from inside a shadow root, a focusable
 // disabled button, a handler that cancels the press, and composite buttons (a Toolbar.Button, a
-// Tabs.Tab and a part it renders), which Space presses on keydown.
+// Tabs.Tab and a part it renders, a Menu.Trigger too), which Space presses on keydown.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
@@ -142,7 +142,11 @@ describe("useButton", () => {
 			const handleClick = vi.fn();
 			const screen = await render(ButtonComposite, {
 				scenario: "span",
-				buttonProps: { onkeydown: handleKeyDown, onkeyup: handleKeyUp, onclick: handleClick },
+				buttonProps: {
+					onkeydown: handleKeyDown,
+					onkeyup: handleKeyUp,
+					onclick: handleClick,
+				},
 			});
 			const button = screen.getByRole("button");
 
@@ -165,7 +169,11 @@ describe("useButton", () => {
 			const handleClick = vi.fn();
 			const screen = await render(ButtonComposite, {
 				scenario: "tab",
-				buttonProps: { onkeydown: handleKeyDown, onkeyup: handleKeyUp, onclick: handleClick },
+				buttonProps: {
+					onkeydown: handleKeyDown,
+					onkeyup: handleKeyUp,
+					onclick: handleClick,
+				},
 			});
 			const button = screen.getByRole("tab");
 
@@ -214,6 +222,29 @@ describe("useButton", () => {
 
 				await userEvent.keyboard("[Space]");
 				expect(handleClick).toHaveBeenCalledTimes(1);
+				await userEvent.keyboard("[Enter]");
+				expect(handleClick).toHaveBeenCalledTimes(2);
+			},
+		);
+
+		it.each([{ inner: "menu" as const }])(
+			"fires a single click for nested non-native composite buttons ($inner)",
+			async ({ inner }) => {
+				const handleClick = vi.fn();
+				const screen = await render(ButtonComposite, {
+					scenario: inner,
+					buttonProps: { onclick: handleClick },
+				});
+				const button = screen.getByRole("button");
+
+				await userEvent.keyboard("[Tab]");
+				await expect.element(button).toHaveFocus();
+
+				await userEvent.keyboard("[Space]");
+				expect(handleClick).toHaveBeenCalledTimes(1);
+				// The opened menu took focus: Escape closes it and returns focus to the button.
+				await userEvent.keyboard("[Escape]");
+				await expect.element(button).toHaveFocus();
 				await userEvent.keyboard("[Enter]");
 				expect(handleClick).toHaveBeenCalledTimes(2);
 			},

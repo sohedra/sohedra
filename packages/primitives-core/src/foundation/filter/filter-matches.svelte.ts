@@ -13,6 +13,8 @@ export interface FilterItemFacts {
 	text(): string | undefined;
 	/** The group the item is in, which hides once none of its items match; `null` for none. */
 	readonly group: object | null;
+	/** Whether the item stays rendered though the query drops it, keeping its group shown. */
+	retained?(): boolean;
 }
 
 /** The filter props the matches read. */
@@ -120,7 +122,7 @@ export class FilterMatches {
 		let members = 0;
 		for (const item of this.#items) {
 			if (item.group === group) {
-				if (this.isVisible(item)) {
+				if (this.isVisible(item) || item.retained?.()) {
 					return false;
 				}
 				members += 1;
@@ -137,6 +139,16 @@ export class FilterMatches {
 			return text;
 		}
 		return this.#texts.get(item);
+	}
+
+	// The items' reactive texts as one key: an explicit label is read reactively, rendered text
+	// isn't. `\u0000` separates them, as no label holds it.
+	#labels(): string {
+		let key = "";
+		for (const item of this.#items) {
+			key += `${item.text() ?? ""}\u0000`;
+		}
+		return key;
 	}
 
 	// The query or the items changed: the matches are worked out again, and a highlight they
@@ -241,7 +253,8 @@ export class FilterMatches {
 	 * items. Called once by the owner's `connect()`.
 	 */
 	connect(): void {
-		// The results follow the query, the match and the items joining or leaving.
+		// The results follow the query, the match, the items joining or leaving, and an item's
+		// label changing, hidden or not.
 		watch(
 			[
 				() => this.#props().open,
@@ -249,6 +262,7 @@ export class FilterMatches {
 				() => this.#match,
 				() => this.autoHighlightEnabled,
 				() => this.#joins,
+				() => this.#labels(),
 			],
 			() => this.#rematch(),
 		);

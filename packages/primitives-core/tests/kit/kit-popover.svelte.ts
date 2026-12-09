@@ -8,7 +8,9 @@ import { PopupTree } from "../../src/foundation/popup/index.js";
 import { root } from "./kit-effects.svelte.js";
 import { createFakePlatform } from "./kit-fake-platform.js";
 
-type Props = PopoverStoreProps<unknown, PlatformTypes> & { open: boolean | undefined };
+type Props = PopoverStoreProps<unknown, PlatformTypes> & {
+	open: boolean | undefined;
+};
 
 /** Popover.Root's props as `$state`, the way the component exposes them, with the binding. */
 export type PopoverProps = { -readonly [K in keyof Props]: Props[K] };
@@ -23,11 +25,13 @@ export interface PopoverOptions {
 	connect?: boolean;
 	/** The platform's event for a change a handle asks for, as the Root's platform gives it. */
 	imperativeEvent?: () => unknown;
+	/** The tree the Root renders in (a menu's, for a popover nested in it); its own unless given. */
+	tree?: PopupTree;
 }
 
 /**
  * A PopoverStore over `$state` props with `open` bound to them, on a fake platform and a tree of
- * its own. `disconnect` tears down what `connect()` set up; it also runs when the test finishes.
+ * its own unless given. `disconnect` tears down what `connect()` set up; it also runs when the test finishes.
  */
 export function createPopover(initial: Partial<PopoverProps> = {}, options: PopoverOptions = {}) {
 	const props = $state<PopoverProps>({
@@ -41,7 +45,7 @@ export function createPopover(initial: Partial<PopoverProps> = {}, options: Popo
 		...initial,
 	});
 	const platform = createFakePlatform();
-	const tree = new PopupTree();
+	const tree = options.tree ?? new PopupTree();
 	const store = new PopoverStore(() => props, {
 		open: bound(
 			() => props.open,
@@ -53,7 +57,7 @@ export function createPopover(initial: Partial<PopoverProps> = {}, options: Popo
 		),
 		defaultPopupId: "popup",
 		tree,
-		nested: false,
+		nested: options.tree !== undefined,
 		platform,
 		imperativeEvent: options.imperativeEvent,
 	});

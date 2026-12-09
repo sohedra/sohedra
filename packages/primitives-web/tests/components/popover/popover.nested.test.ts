@@ -1,13 +1,14 @@
 // A Popover with a popup nested in its own: a popover in its tree (kept mounted, unmounted while
-// open, opened on hover), a select whose close keeps the content tabbable, and a preview card or
-// tooltip from another tree. Hover moves are sent as the original sends them.
-import { describe, expect, it } from "vitest";
+// open, opened on hover), a menu whose triggers it holds, a select or menu whose close keeps the
+// content tabbable, and a preview card or tooltip from another tree.
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
-import { dispatch } from "../../kit/kit-events.js";
+import { dispatch, scriptedClick } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
 import { fakeHover } from "../../kit/kit-hover.js";
+import PopoverMenuTriggers from "./fixtures/popover-menu-triggers.svelte";
 import PopoverNested from "./fixtures/popover-nested.svelte";
 import PopoverSelectInDialog from "./fixtures/popover-select-in-dialog.svelte";
 
@@ -96,14 +97,19 @@ describe("Popover nested in a popover", () => {
 
 	describe("opened on hover", () => {
 		it("closes on leave while a kept-mounted popover nested in it is closed", async () => {
-			await render(PopoverNested, { parentHover: true, childKeepMounted: true });
+			await render(PopoverNested, {
+				parentHover: true,
+				childKeepMounted: true,
+			});
 
 			await hoverParentOpen();
 			expect(parent().element()).toBeVisible();
 			// The nested popover stays mounted while closed.
 			expect(child().element()).not.toBeVisible();
 
-			dispatch(parentPositioner(), "mouseleave", { relatedTarget: document.body });
+			dispatch(parentPositioner(), "mouseleave", {
+				relatedTarget: document.body,
+			});
 
 			await expect.element(parent()).not.toBeInTheDocument();
 		});
@@ -125,6 +131,47 @@ describe("Popover nested in a popover", () => {
 			expect(parent().element()).toBeVisible();
 			expect(child().element()).toBeVisible();
 		});
+	});
+});
+
+describe("Popover holding the triggers of a nested menu", () => {
+	it("stays open while pressing between the triggers of a nested menu", async () => {
+		const handlePopoverOpenChange = vi.fn();
+		await render(PopoverMenuTriggers, {
+			onOpenChange: handlePopoverOpenChange,
+		});
+		const menuTrigger1 = page.getByRole("button", { name: "Menu 1" });
+		const menuTrigger2 = page.getByRole("button", { name: "Menu 2" });
+
+		await userEvent.click(menuTrigger1);
+		await expect.element(page.getByRole("menuitem", { name: "Item 1" })).toBeInTheDocument();
+		await expect.element(menuTrigger1).toHaveAttribute("aria-expanded", "true");
+
+		// The open menu's backdrop covers the other trigger, so the press goes to it as the
+		// original's does, unchecked for what lies on top.
+		scriptedClick(menuTrigger2);
+		await expect.element(page.getByRole("menuitem", { name: "Item 2" })).toBeInTheDocument();
+
+		await expect.element(menuTrigger2).toHaveAttribute("aria-expanded", "true");
+		await expect.element(menuTrigger1).toHaveAttribute("aria-expanded", "false");
+		await expect.element(page.getByTestId("popover-popup")).toBeVisible();
+		expect(handlePopoverOpenChange).not.toHaveBeenCalled();
+	});
+
+	it("closes on Escape after a nested menu that switched triggers has closed", async () => {
+		await render(PopoverMenuTriggers);
+
+		await userEvent.click(page.getByRole("button", { name: "Menu 1" }));
+		await expect.element(page.getByRole("menuitem", { name: "Item 1" })).toBeInTheDocument();
+		scriptedClick(page.getByRole("button", { name: "Menu 2" }));
+		await expect.element(page.getByRole("menuitem", { name: "Item 2" })).toBeInTheDocument();
+
+		await userEvent.keyboard("{Escape}");
+		await expect.element(page.getByTestId("menu-popup")).not.toBeInTheDocument();
+		await expect.element(page.getByTestId("popover-popup")).toBeVisible();
+
+		await userEvent.keyboard("{Escape}");
+		await expect.element(page.getByTestId("popover-popup")).not.toBeInTheDocument();
 	});
 });
 
@@ -167,9 +214,9 @@ describe("Popover with a popup from another tree nested in it", () => {
 	});
 });
 
-// Focus left the popover's portal for the select's, so the popover's content left the tab order;
-// it comes back when focus returns, also when the select's focused item was removed first.
-describe("Popover with a select nested in it, both in one container", () => {
+// Focus left the popover's portal for the select's or menu's, so the popover's content left the tab
+// order; it comes back when focus returns, also when the focused item was removed first.
+describe("Popover with a select or menu nested in it, both in one container", () => {
 	it.each([
 		{ name: "Escape", key: "{Escape}" },
 		{ name: "choosing an item", key: "{Enter}" },
@@ -194,4 +241,32 @@ describe("Popover with a select nested in it, both in one container", () => {
 
 		await expect.element(page.getByTestId("focus-target")).toHaveFocus();
 	});
+
+	it.each([
+		{ name: "Escape", key: "{Escape}" },
+		{ name: "choosing an item", key: "{Enter}" },
+	])(
+		"keeps the popover's content tabbable after a nested menu closes with $name",
+		async ({ key }) => {
+			await render(PopoverSelectInDialog, { nested: "menu" });
+			(page.getByRole("button", { name: "Toggle" }).element() as HTMLElement).focus();
+			await userEvent.keyboard("{Enter}");
+			await expect.element(page.getByTestId("popover-popup")).toBeVisible();
+
+			const nestedTrigger = page.getByRole("button", { name: "Open nested" });
+			(nestedTrigger.element() as HTMLElement).focus();
+			await userEvent.keyboard("{Enter}");
+			await expect.element(page.getByRole("menuitem", { name: "Item" })).toHaveFocus();
+
+			await userEvent.keyboard(key);
+
+			await expect.element(page.getByTestId("menu-popup")).not.toBeInTheDocument();
+			await expect.element(nestedTrigger).toHaveFocus();
+			await expect.element(nestedTrigger).not.toHaveAttribute("tabindex", "-1");
+
+			await userEvent.tab();
+
+			await expect.element(page.getByTestId("focus-target")).toHaveFocus();
+		},
+	);
 });

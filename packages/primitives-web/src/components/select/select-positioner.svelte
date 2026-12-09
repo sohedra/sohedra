@@ -123,7 +123,7 @@
 			}
 			const reconciled = select.selection.itemsRendered(entries.length, fallbackEvent());
 			if (reconciled && select.popup.open && select.alignItemWithTriggerActive) {
-				select.hideScrollArrows();
+				select.scrollArrows.hide();
 				(select.popup.positionerElement as HTMLElement | null)?.style.setProperty("height", "");
 				(select.popup.popupElement as HTMLElement | null)?.style.setProperty("height", "");
 			}

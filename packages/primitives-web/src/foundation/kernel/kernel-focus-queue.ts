@@ -20,14 +20,26 @@ interface EnqueueFocusOptions {
 let pending: (() => void) | undefined;
 let requests = 0;
 
-// A frame of its own, outside the scheduler's shared one: a queued focus waits for no other
-// frame work.
+// A frame of its own, outside the scheduler's shared one. A handle is canceled only through the
+// `requestAnimationFrame` that gave it: a stand-in's handle (a test's), canceled natively, would
+// cancel another frame.
 function requestOwnFrame(callback: () => void): () => void {
 	if (typeof globalThis.requestAnimationFrame !== "function") {
 		return webScheduler.frame(callback);
 	}
-	const handle = globalThis.requestAnimationFrame(() => callback());
-	return () => globalThis.cancelAnimationFrame(handle);
+	const request = globalThis.requestAnimationFrame;
+	let canceled = false;
+	const handle = request(() => {
+		if (!canceled) {
+			callback();
+		}
+	});
+	return () => {
+		canceled = true;
+		if (globalThis.requestAnimationFrame === request) {
+			globalThis.cancelAnimationFrame(handle);
+		}
+	};
 }
 
 /** Focuses `element` on the next frame (one pending focus at a time), or now with `sync`. */

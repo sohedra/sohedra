@@ -252,6 +252,23 @@ describe("ListNavigation", () => {
 			expect(navigate).toHaveBeenLastCalledWith(2, undefined, undefined);
 		});
 
+		it("opens a horizontal list on its trigger's own orientation, and highlights by it", () => {
+			const { nav, setOpen, state, navigate } = setup({
+				open: false,
+				mounted: false,
+				props: { orientation: "horizontal", triggerOrientation: "vertical" },
+			});
+			connect(nav);
+			expect(nav.triggerKeyDown(keyInput("ArrowRight"), TRIGGER_SOURCE, keydown)).toEqual({
+				stop: false,
+			});
+			expect(setOpen).not.toHaveBeenCalled();
+			nav.triggerKeyDown(keyInput("ArrowDown"), TRIGGER_SOURCE, keydown);
+			expect(setOpen).toHaveBeenCalledOnce();
+			openPopup(state);
+			expect(navigate).toHaveBeenLastCalledWith(0, undefined, undefined);
+		});
+
 		it("highlights the first item after an opening by ArrowDown", () => {
 			const { nav, state, navigate } = setup({ open: false, mounted: false });
 			connect(nav);

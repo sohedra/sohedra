@@ -22,6 +22,16 @@ export interface HoverTriggerOptions extends HoverTriggerInteractionProps<WebTyp
 	readonly safePolygonSide?: ((trigger: Element) => PhysicalSide | undefined) | undefined;
 	/** The element the popup's pointer block lets through: the Positioner's when absent. */
 	readonly floatingElement?: Element | null | undefined;
+	/**
+	 * Whether the pointer's first move over the trigger counts as entering it: a pointer already
+	 * over the trigger as the popup around it opens.
+	 */
+	readonly enterOnMove?: boolean | undefined;
+	/**
+	 * Whether the pointer leaving the trigger's subtree through `mouseout` drops a pending open: a
+	 * fast sweep can lose the `mouseleave`. Only for a trigger that alone opens its popup on hover.
+	 */
+	readonly cancelOnMouseOut?: boolean | undefined;
 }
 
 /** The Popup's hover options, as a plain object the part builds from its props and store. */

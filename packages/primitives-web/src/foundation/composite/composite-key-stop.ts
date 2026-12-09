@@ -19,15 +19,17 @@ export function createCompositeKeyStop(): Props {
 
 /**
  * For a dialog's popup element: keeps the composite widget's keys from a composite root around
- * the element in the document, and lets them reach the page's listeners everywhere else.
+ * the element in the document, and from the menu the dialog sits in (`insideMenu`: a menu handles
+ * keys from the popups it portals), and lets them reach the page's listeners everywhere else.
  */
-export function createEnclosedCompositeKeyStop(): Props {
-	// TODO(refactor): a popup inside a Menu stops the keys too, once Menu exists: a menu handles
-	// keys from the popups it portals.
+export function createEnclosedCompositeKeyStop(
+	options: { readonly insideMenu?: boolean | undefined } = {},
+): Props {
+	const insideMenu = options.insideMenu ?? false;
 	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {
 		if (
 			ROVING_KEYS.indexOf(event.key) !== -1 &&
-			closest(event.currentTarget, `[${COMPOSITE_ROOT_ATTRIBUTE}]`) !== null
+			(insideMenu || closest(event.currentTarget, `[${COMPOSITE_ROOT_ATTRIBUTE}]`) !== null)
 		) {
 			event.stopPropagation();
 		}

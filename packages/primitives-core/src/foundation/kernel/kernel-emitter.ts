@@ -24,8 +24,11 @@ export class Emitter<Events extends Record<string, unknown>> {
 		}
 		const added = listener as Listener;
 		listeners.add(added);
-		return () => {
-			this.#map.get(event)?.delete(added);
-		};
+		return () => this.off(event, listener);
+	}
+
+	/** Removes `listener` for `event`; removing one it doesn't have changes nothing. */
+	off<K extends keyof Events>(event: K, listener: (data: Events[K]) => void): void {
+		this.#map.get(event)?.delete(listener as Listener);
 	}
 }

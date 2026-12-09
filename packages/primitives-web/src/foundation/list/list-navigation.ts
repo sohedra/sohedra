@@ -49,10 +49,26 @@ function applyKeyResult(store: ListView, result: ListKeyResult, event: KeyboardE
 	if (result.stop) {
 		stopEvent(event);
 	}
-	if (result.focus === "item") {
+	const focus = result.focus;
+	if (focus === undefined) {
+		return;
+	}
+	if (focus === "item") {
 		store.listNavigation.focusItem();
-	} else if (result.focus === "anchor" && isHTMLElement(store.popup.anchorElement)) {
-		store.popup.anchorElement.focus();
+	} else if (focus === "anchor") {
+		if (isHTMLElement(store.popup.anchorElement)) {
+			store.popup.anchorElement.focus();
+		}
+	} else if ("item" in focus) {
+		// The parent's item a nested list's close key moved to: revealed to the nearest edge, as
+		// the parent's own keys reveal it.
+		if (isHTMLElement(focus.item)) {
+			focus.item.focus({ preventScroll: true });
+			webListFocus.scrollItem(focus.item);
+		}
+	} else if (isHTMLElement(focus.element)) {
+		// The element a virtually focused parent keeps focus on.
+		focus.element.focus();
 	}
 }
 
@@ -88,11 +104,11 @@ export function listTriggerKeyDown(
 export function useListNavigationTrigger(store: ListView): {
 	readonly props: Props;
 } {
-	const nav = store.listNavigation;
+	// The store's navigation is read at each event: a handle's Root may attach after the trigger.
 	const onPointer: PointerEventHandler<HTMLElement> = (event) =>
-		nav.triggerPointer(isVirtualPointerEvent(event));
+		store.listNavigation.triggerPointer(isVirtualPointerEvent(event));
 	const onMouse: MouseEventHandler<HTMLElement> = (event) =>
-		nav.triggerMouse(isVirtualClick(event));
+		store.listNavigation.triggerMouse(isVirtualClick(event));
 	return {
 		props: {
 			onkeydown(event: KeyboardEvent & { currentTarget: HTMLElement }) {
@@ -100,7 +116,7 @@ export function useListNavigationTrigger(store: ListView): {
 			},
 			onfocus(event: FocusEvent) {
 				if (event.target === event.currentTarget) {
-					nav.triggerFocus(event);
+					store.listNavigation.triggerFocus(event);
 				}
 			},
 			onpointerdown: onPointer,

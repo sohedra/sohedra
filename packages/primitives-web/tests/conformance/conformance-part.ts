@@ -187,6 +187,13 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 						? [element, inside]
 						: [element];
 				for (const target of targets) {
+					// A focus event comes to the element that has focus. A list item focuses itself on one,
+					// which would add a real event where nothing focused it before (WebKit ignores a
+					// mousemove that doesn't move, the one that focuses it elsewhere).
+					if (type === "focus" && target instanceof HTMLElement) {
+						target.focus();
+						flushSync();
+					}
 					const before = handler.mock.calls.length;
 					target.dispatchEvent(createEvent(type));
 					flushSync();

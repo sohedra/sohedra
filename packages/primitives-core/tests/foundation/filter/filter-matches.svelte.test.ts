@@ -22,7 +22,9 @@ function item(text: string, group: object | null = null) {
 
 /** Matches over a list whose highlight and rendered items the test holds, connected. */
 /** The props as the test changes them. */
-type Props = { -readonly [K in keyof FilterMatchesProps]: FilterMatchesProps[K] };
+type Props = {
+	-readonly [K in keyof FilterMatchesProps]: FilterMatchesProps[K];
+};
 
 function setup(initial: Partial<Props> = {}) {
 	const props = $state<Props>({
@@ -118,6 +120,36 @@ describe("FilterMatches", () => {
 		expect(matches.empty).toBe(true);
 	});
 
+	it("is empty again once the last item leaves", () => {
+		const { matches, join } = setup();
+		const leaves = join(item("a"), item("b"));
+		expect(matches.empty).toBe(false);
+
+		for (const leave of leaves) {
+			leave?.();
+		}
+		flushSync();
+
+		expect(matches.empty).toBe(true);
+	});
+
+	it("matches again when an item's text changes, hidden or shown", () => {
+		const { matches, props, join } = setup({ query: "rename" });
+		const archive = item("Archive");
+		const rename = item("Rename");
+		join(archive, rename);
+		expect(matches.isVisible(archive.facts)).toBe(false);
+
+		archive.state.text = "Rename all";
+		flushSync();
+		expect(matches.isVisible(archive.facts)).toBe(true);
+
+		rename.state.text = "Delete";
+		flushSync();
+		expect(matches.isVisible(rename.facts)).toBe(false);
+		expect(props.query).toBe("rename");
+	});
+
 	it("matches a filtered-out item by the text it rendered last", () => {
 		const { matches, props, join } = setup();
 		const japan = item("Japan");
@@ -147,7 +179,9 @@ describe("FilterMatches", () => {
 	});
 
 	it("uses the app's match, and none with `filter: null`", () => {
-		const { matches, props, join } = setup({ filter: (text, query) => text.endsWith(query) });
+		const { matches, props, join } = setup({
+			filter: (text, query) => text.endsWith(query),
+		});
 		const france = item("France");
 		join(france);
 		props.query = "ce";
@@ -176,6 +210,22 @@ describe("FilterMatches", () => {
 		expect(matches.isGroupHidden(europe)).toBe(false);
 		expect(matches.isGroupHidden(asia)).toBe(true);
 		expect(matches.isGroupHidden({})).toBe(false);
+	});
+
+	it("keeps a group shown while one of its items is retained", () => {
+		const { matches, props, join } = setup();
+		const asia = {};
+		const kept = $state({ retained: false });
+		join(item("Japan", asia), {
+			facts: { text: () => "Korea", group: asia, retained: () => kept.retained },
+		});
+
+		props.query = "fr";
+		flushSync();
+		expect(matches.isGroupHidden(asia)).toBe(true);
+
+		kept.retained = true;
+		expect(matches.isGroupHidden(asia)).toBe(false);
 	});
 
 	describe("the highlight", () => {

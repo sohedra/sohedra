@@ -30,6 +30,8 @@ export interface PopupElementOptions {
 	readonly initialFocus?: FocusTarget;
 	/** The `finalFocus` prop. */
 	readonly finalFocus?: FocusTarget;
+	/** Whether `finalFocus` is the user's target rather than the part's own default. */
+	readonly explicitFinalFocus?: boolean;
 }
 
 /** What `usePopupElement` returns. */
@@ -107,6 +109,7 @@ export function usePopupElement(
 						closeOnFocusOut: store.closeOnFocusOut,
 						initialFocus: store.resolveInitialFocus(options().initialFocus) as FocusTarget,
 						returnFocus: options().finalFocus,
+						explicitReturnFocus: options().explicitFinalFocus,
 						restoreFocus: behavior.restoreFocus,
 						openInteractionType: store.openMethod,
 					}),

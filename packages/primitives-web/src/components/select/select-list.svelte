@@ -11,6 +11,7 @@
 <script lang="ts">
 	import type { UIEventHandler } from "svelte/elements";
 
+	import { useRenderedLabel } from "../../foundation/filter/index.js";
 	import {
 		attachDisableScrollbarStyle,
 		attachmentProps,
@@ -20,11 +21,7 @@
 	} from "../../foundation/kernel/index.js";
 	import { listboxProps } from "../../foundation/list/index.js";
 	import { SelectPopupContext, SelectRootContext } from "./select-context.js";
-	import {
-		highlightedItemId,
-		useFilterRenderedLabel,
-		useSelectFilterList,
-	} from "./select-filter.svelte.js";
+	import { highlightedItemId, useSelectFilterList } from "./select-filter.svelte.js";
 	import type { SelectListProps } from "./select-types.js";
 
 	// 1. Props
@@ -38,7 +35,7 @@
 
 	// 3. Shared behaviours
 	const filterList = filter && useSelectFilterList(select, filter);
-	const renderedLabel = useFilterRenderedLabel();
+	const renderedLabel = useRenderedLabel();
 
 	// 4. Own wiring
 	const onscroll: UIEventHandler<HTMLElement> = (event) => popup.handleScroll(event.currentTarget);

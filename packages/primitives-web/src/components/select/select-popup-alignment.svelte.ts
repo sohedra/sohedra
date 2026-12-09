@@ -123,7 +123,7 @@ export function useSelectPopupAlignment(
 	let saved: Map<string, string> | null = null;
 
 	const updateArrows = (scroller: HTMLElement) =>
-		store.measureScrollArrows(scroller.scrollHeight, scroller.clientHeight, scroller.scrollTop);
+		store.scrollArrows.measure(scroller.scrollHeight, scroller.clientHeight, scroller.scrollTop);
 
 	function saveStyles(element: HTMLElement) {
 		if (saved) {

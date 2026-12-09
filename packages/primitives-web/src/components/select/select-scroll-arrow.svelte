@@ -63,7 +63,7 @@
 			return;
 		}
 		select.setActiveIndex(null);
-		select.measureScrollArrows(scroller.scrollHeight, scroller.clientHeight, scroller.scrollTop);
+		select.scrollArrows.measure(scroller.scrollHeight, scroller.clientHeight, scroller.scrollTop);
 		const up = arrow.direction === "up";
 		const max = getMaxScrollOffset(scroller.scrollHeight, scroller.clientHeight);
 		const scrollTop = normalizeScrollOffset(scroller.scrollTop, max);

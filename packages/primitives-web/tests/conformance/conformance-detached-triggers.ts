@@ -58,8 +58,9 @@ export type DetachedTriggersConformanceSetup = {
 	 */
 	rootProps?: Record<string, unknown>;
 	/**
-	 * Whether the popup's backdrop covers the triggers while it is open and can't be turned off (an
-	 * alert dialog): a script then presses the triggers, which no real pointer reaches.
+	 * Whether the popup's backdrop covers the triggers while it is open (an alert dialog, a modal
+	 * menu): a script then presses the triggers and the outside button, which no real pointer
+	 * reaches.
 	 */
 	coveredTriggers?: boolean;
 	/** Interactions that open the popup from a trigger. The first one is the primary one. */
@@ -346,6 +347,10 @@ export function describeDetachedTriggersConformance(
 							await vi.waitFor(() => {
 								expect(openTrigger2).toHaveFocus();
 							});
+						} else if (setup().coveredTriggers) {
+							(closeExternally as HTMLElement).click();
+							flushSync();
+							await waitForPopupClosed();
 						} else {
 							await userEvent.click(closeExternally);
 							await waitForPopupClosed();

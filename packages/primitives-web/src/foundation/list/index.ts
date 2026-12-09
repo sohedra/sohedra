@@ -9,6 +9,7 @@ export {
 export { listboxProps, type ListboxView } from "./list-listbox.js";
 export {
 	type ListTriggerPressProps,
+	type ListTriggerPressGesture,
 	type ListTriggerPressView,
 	useListTriggerPress,
 } from "./list-trigger-press.svelte.js";

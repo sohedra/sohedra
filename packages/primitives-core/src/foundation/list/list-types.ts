@@ -29,6 +29,11 @@ export interface ListNavigationProps {
 	readonly selectedIndex?: number | null | undefined;
 	/** The axes the arrows move along. @default "vertical" */
 	readonly orientation?: ListOrientation | undefined;
+	/**
+	 * The axes the trigger's arrows open the closed list along, when they differ from the list's own
+	 * (a filterable menu's input sits above its list, whatever its orientation). @default orientation
+	 */
+	readonly triggerOrientation?: ListOrientation | undefined;
 	/** Whether the text runs right to left: Left and Right swap. @default false */
 	readonly rtl?: boolean | undefined;
 	/** Whether the arrows wrap around the ends. @default false */

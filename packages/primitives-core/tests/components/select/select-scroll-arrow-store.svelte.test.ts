@@ -33,17 +33,17 @@ describe("SelectScrollArrowStore", () => {
 	it("shows while the list can scroll its way", () => {
 		const up = setup("up");
 		const down = setup("down");
-		up.store.measureScrollArrows(300, 100, 0);
-		down.store.measureScrollArrows(300, 100, 0);
+		up.store.scrollArrows.measure(300, 100, 0);
+		down.store.scrollArrows.measure(300, 100, 0);
 		expect(up.arrow.visible).toBe(false);
 		expect(down.arrow.visible).toBe(true);
-		up.store.measureScrollArrows(300, 100, 200);
+		up.store.scrollArrows.measure(300, 100, 200);
 		expect(up.arrow.visible).toBe(true);
 	});
 
 	it("never shows for a select opened by touch", () => {
 		const { arrow, store } = setup("down");
-		store.measureScrollArrows(300, 100, 0);
+		store.scrollArrows.measure(300, 100, 0);
 		store.popup.setOpenMethod("touch");
 		expect(arrow.visible).toBe(false);
 	});
@@ -56,7 +56,7 @@ describe("SelectScrollArrowStore", () => {
 			side: "bottom",
 			transitionStatus: undefined,
 		});
-		store.measureScrollArrows(300, 100, 0);
+		store.scrollArrows.measure(300, 100, 0);
 		flushSync();
 		expect(arrow.presence.mounted).toBe(true);
 		expect(arrow.state).toMatchObject({ visible: true, transitionStatus: "starting" });
@@ -67,8 +67,8 @@ describe("SelectScrollArrowStore", () => {
 
 	it("tells its select that scroll arrows are rendered while it is", () => {
 		const { store, destroy } = setup("up");
-		expect(store.hasScrollArrows).toBe(true);
+		expect(store.scrollArrows.rendered).toBe(true);
 		destroy();
-		expect(store.hasScrollArrows).toBe(false);
+		expect(store.scrollArrows.rendered).toBe(false);
 	});
 });

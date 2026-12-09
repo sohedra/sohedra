@@ -70,6 +70,11 @@
 			"svelte": "./src/components/collapsible/index.ts",
 			"default": "./src/components/collapsible/index.ts"
 		},
+		"./context-menu": {
+			"types": "./src/components/context-menu/index.ts",
+			"svelte": "./src/components/context-menu/index.ts",
+			"default": "./src/components/context-menu/index.ts"
+		},
 		"./csp-provider": {
 			"types": "./src/components/csp-provider/index.ts",
 			"svelte": "./src/components/csp-provider/index.ts",
@@ -109,6 +114,16 @@
 			"types": "./src/components/input/index.ts",
 			"svelte": "./src/components/input/index.ts",
 			"default": "./src/components/input/index.ts"
+		},
+		"./menu": {
+			"types": "./src/components/menu/index.ts",
+			"svelte": "./src/components/menu/index.ts",
+			"default": "./src/components/menu/index.ts"
+		},
+		"./menubar": {
+			"types": "./src/components/menubar/index.ts",
+			"svelte": "./src/components/menubar/index.ts",
+			"default": "./src/components/menubar/index.ts"
 		},
 		"./meter": {
 			"types": "./src/components/meter/index.ts",
@@ -253,6 +268,11 @@
 				"svelte": "./dist/components/collapsible/index.js",
 				"default": "./dist/components/collapsible/index.js"
 			},
+			"./context-menu": {
+				"types": "./dist/components/context-menu/index.d.ts",
+				"svelte": "./dist/components/context-menu/index.js",
+				"default": "./dist/components/context-menu/index.js"
+			},
 			"./csp-provider": {
 				"types": "./dist/components/csp-provider/index.d.ts",
 				"svelte": "./dist/components/csp-provider/index.js",
@@ -292,6 +312,16 @@
 				"types": "./dist/components/input/index.d.ts",
 				"svelte": "./dist/components/input/index.js",
 				"default": "./dist/components/input/index.js"
+			},
+			"./menu": {
+				"types": "./dist/components/menu/index.d.ts",
+				"svelte": "./dist/components/menu/index.js",
+				"default": "./dist/components/menu/index.js"
+			},
+			"./menubar": {
+				"types": "./dist/components/menubar/index.d.ts",
+				"svelte": "./dist/components/menubar/index.js",
+				"default": "./dist/components/menubar/index.js"
 			},
 			"./meter": {
 				"types": "./dist/components/meter/index.d.ts",

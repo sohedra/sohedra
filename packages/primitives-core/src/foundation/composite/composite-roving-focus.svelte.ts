@@ -39,6 +39,8 @@ export interface RovingFocusProps {
 	 * focusable when disabled). Given one, items disabled only through `aria-disabled` stay reachable.
 	 */
 	readonly disabledIndices?: readonly number[] | undefined;
+	/** Whether moving the pointer over an item focuses it (a menubar with a menu open). @default false */
+	readonly highlightItemOnHover?: boolean | undefined;
 }
 
 /** What a roving tab stop is given once. */
@@ -115,6 +117,16 @@ export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unk
 	 */
 	tabIndex(index: number): 0 | -1 {
 		return this.highlightedIndex === index && !this.#props().disabled ? 0 : -1;
+	}
+
+	/**
+	 * Whether the pointer moving over the item at `index` focuses it: when items highlight on
+	 * hover, unless it is `disabled` or already highlighted.
+	 */
+	highlightsOnHover(index: number, disabled: boolean): boolean {
+		return (
+			(this.#props().highlightItemOnHover ?? false) && !disabled && index !== this.highlightedIndex
+		);
 	}
 
 	/**

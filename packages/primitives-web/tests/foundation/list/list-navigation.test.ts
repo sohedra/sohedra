@@ -1,12 +1,17 @@
-// The list's focus through a Select: focus follows the highlight from the moment the list opens,
-// leaves the items alone when the value changes from elsewhere, and a focused trigger clears the
-// highlight.
+// The list's focus through a Select (following the highlight, leaving value changes alone, a
+// focused trigger clearing it), then through a Menu and a ContextMenu: hidden items, a nested
+// list's close key, a context trigger that arrows don't open, a hover focus left before it lands.
 
 import testingUserEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
+import { dispatch } from "../../kit/kit-events.js";
+import { holdFrames, settle } from "../../kit/kit-frames.js";
+import ListContextMenu from "./fixtures/list-context-menu.svelte";
+import ListMenu from "./fixtures/list-menu.svelte";
+import ListScrollingParentMenu from "./fixtures/list-scrolling-parent-menu.svelte";
 import ListSelectReference from "./fixtures/list-select-reference.svelte";
 
 describe("webListFocus", () => {
@@ -41,5 +46,80 @@ describe("webListFocus", () => {
 		(page.getByRole("combobox").element() as HTMLElement).focus();
 
 		await expect.element(apple).not.toHaveAttribute("data-highlighted");
+	});
+});
+
+describe("list navigation through a Menu", () => {
+	it("skips visibility:hidden items in navigation", async () => {
+		await render(ListMenu, {
+			items: [{ label: "one", style: "visibility: hidden" }, { label: "two" }, { label: "three" }],
+		});
+
+		dispatch(page.getByRole("button", { name: "Toggle" }), "keydown", {
+			key: "ArrowDown",
+		});
+		await expect.element(page.getByRole("menu")).toBeInTheDocument();
+		await expect.element(page.getByTestId("item-1")).toHaveFocus();
+	});
+
+	it("scrolls the parent's item to the nearest edge when a nested list hands back its close key", async () => {
+		await render(ListScrollingParentMenu, { count: 12 });
+		const parent = page.getByTestId("parent-menu").element();
+		const more = page.getByRole("menuitem", { name: "More" });
+		await expect.element(more).toBeInTheDocument();
+		(more.element() as HTMLElement).focus();
+		await userEvent.keyboard("{ArrowRight}");
+		await expect.element(page.getByRole("menuitem", { name: "Alpha" })).toHaveFocus();
+
+		// The previous item is out of view below the scrolled-up list.
+		parent.scrollTop = 0;
+		await userEvent.keyboard("{ArrowUp}");
+		const previous = page.getByRole("menuitem", { name: "Item 11" });
+		await expect.element(previous).toHaveFocus();
+		await expect.element(page.getByTestId("submenu")).not.toBeInTheDocument();
+		// Revealed to the nearest edge: the item's bottom meets the parent's bottom.
+		const gap =
+			previous.element().getBoundingClientRect().bottom - parent.getBoundingClientRect().bottom;
+		expect(Math.abs(gap)).toBeLessThanOrEqual(1);
+	});
+
+	describe("a context menu's trigger", () => {
+		it("does not open on ArrowDown", async () => {
+			await render(ListContextMenu);
+			dispatch(page.getByTestId("trigger"), "keydown", { key: "ArrowDown" });
+			await settle();
+			await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+		});
+
+		it("does not open on ArrowUp", async () => {
+			await render(ListContextMenu);
+			dispatch(page.getByTestId("trigger"), "keydown", { key: "ArrowUp" });
+			await settle();
+			await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+		});
+	});
+
+	it("cancels a pending item focus when the pointer leaves before focus lands", async () => {
+		const frames = holdFrames();
+		const highlighted = vi.fn();
+		await render(ListMenu, {
+			rootProps: { onItemHighlighted: (item) => highlighted(item) },
+		});
+
+		dispatch(page.getByRole("button", { name: "Toggle" }), "click");
+		await settle();
+		const item = page.getByTestId("item-0");
+		await expect.element(item).toHaveAttribute("data-highlighted");
+		await expect.element(item).not.toHaveFocus();
+
+		dispatch(item, "pointerleave", {
+			pointerType: "mouse",
+			relatedTarget: document.body,
+		});
+		frames.runAll();
+
+		await expect.element(item).not.toHaveFocus();
+		await expect.element(item).not.toHaveAttribute("data-highlighted");
+		expect(highlighted).toHaveBeenLastCalledWith(undefined);
 	});
 });
