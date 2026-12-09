@@ -7,6 +7,7 @@ import { userEvent } from "vitest/browser";
 import ProgressLabel from "#lib/components/progress/progress-label.svelte";
 import ProgressRoot from "#lib/components/progress/progress-root.svelte";
 
+import ProgressLabelRender from "./fixtures/progress-label-render.svelte";
 import ProgressLabelToggle from "./fixtures/progress-label-toggle.svelte";
 
 describe("Progress.Label", () => {
@@ -39,5 +40,23 @@ describe("Progress.Label", () => {
 		} finally {
 			errorSpy.mockRestore();
 		}
+	});
+
+	describe("prop: render", () => {
+		it("labels the progress bar with the id of its render element", async () => {
+			const screen = await render(ProgressLabelRender, { id: "custom" });
+
+			await expect.element(screen.getByText("Downloading")).toHaveAttribute("id", "custom");
+			await expect
+				.element(screen.getByRole("progressbar"))
+				.toHaveAttribute("aria-labelledby", "custom");
+		});
+
+		it("doesn't reference a missing id when the render element removes it", async () => {
+			const screen = await render(ProgressLabelRender, { removeId: true });
+
+			await expect.element(screen.getByText("Downloading")).not.toHaveAttribute("id");
+			await expect.element(screen.getByRole("progressbar")).not.toHaveAttribute("aria-labelledby");
+		});
 	});
 });

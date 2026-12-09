@@ -52,6 +52,33 @@ export function attachClaim<T>(
 	};
 }
 
+/**
+ * Calls `onId` with the id the element renders with, once it is in the document and again each
+ * time it changes; `onId` returns the release of what it did with that id. A part whose id another
+ * element names reads it here, since its `render` snippet may give the element its own id or none.
+ */
+export function attachRenderedId(onId: (id: string) => (() => void) | undefined): Attachment {
+	return (element) =>
+		untrack(() =>
+			whenConnected(element, () => {
+				let id = element.id;
+				let release = onId(id);
+				const observer = new MutationObserver(() => {
+					if (element.id !== id) {
+						release?.();
+						id = element.id;
+						release = onId(id);
+					}
+				});
+				observer.observe(element, { attributes: true, attributeFilter: ["id"] });
+				return () => {
+					observer.disconnect();
+					release?.();
+				};
+			}),
+		);
+}
+
 /** What `useClaimedId` reads, from the part's options function. */
 export interface ClaimedIdOptions {
 	/** The `id` prop. */
@@ -65,10 +92,10 @@ export interface ClaimedIdOptions {
 
 /**
  * A part whose id another element names (a Title, a Description, a Label): `props` hold its `id`
- * (the prop, else the id the slot reserves for one part, else `fixed.defaultId`) with its claim on
- * `slot` as an attachment, so the owner names it while it is in the document. Before the slot's
- * first effects run (on the server too), the owner names what the part assumes: its id while
- * claimed. Spread `props` once on the part's element.
+ * (the prop, else the id the slot reserves for one part, else `fixed.defaultId`) and claim on
+ * `slot` the id its element renders with, while in the document. Before the slot's first effects
+ * run (on the server too), the owner names what the part assumes: its id while claimed. Spread
+ * `props` once on the part's element.
  */
 export function useClaimedId(
 	slot: ClaimSlot<string>,
@@ -86,17 +113,15 @@ export function useClaimedId(
 		$effect(() => reservation.release);
 	}
 	const claim = reservation ?? slot;
+	const claimRenderedId = attachRenderedId((renderedId) =>
+		renderedId ? claim.claim({}, renderedId) : undefined,
+	);
 	return {
 		props: {
 			get id() {
 				return id;
 			},
-			...attachmentProps(
-				attachClaim(
-					(token, value: string) => claim.claim(token, value),
-					() => (claimed ? id : undefined),
-				),
-			),
+			...attachmentProps((element) => (claimed ? claimRenderedId(element) : undefined)),
 		},
 	};
 }

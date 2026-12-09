@@ -1,6 +1,6 @@
-// NavigationMenu.Root with other popups and menus inside its content: a dialog or popover, a nested
-// menu with its own popup, an inline one, and a link that closes every level. The pointer's events run
-// under fake time.
+// NavigationMenu.Root with other popups around and inside it: a dialog or popover in its content, a
+// menu inside a popover or preview card, a nested menu with its own popup, an inline one, and a link
+// that closes every level. The pointer's events run under fake time.
 import { NAVIGATION_MENU_OPEN_DELAY as OPEN_DELAY } from "@sohedra/primitives-core/navigation-menu";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -9,6 +9,7 @@ import { page, userEvent } from "vitest/browser";
 import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
 import { rest, useFakeTime } from "../../kit/kit-time.js";
+import NavigationMenuInPopup from "./fixtures/navigation-menu-in-popup.svelte";
 import NavigationMenuInlineNested from "./fixtures/navigation-menu-inline-nested.svelte";
 import NavigationMenuNested from "./fixtures/navigation-menu-nested.svelte";
 import NavigationMenuVariants from "./fixtures/navigation-menu-variants.svelte";
@@ -71,13 +72,34 @@ describe("NavigationMenu.Root", () => {
 		);
 	});
 
+	describe("inside another popup", () => {
+		it.each(["popover", "preview-card"] as const)(
+			"renders a navigation landmark with working links inside a %s",
+			async (container) => {
+				const onLinkClick = vi.fn((event: MouseEvent) => event.preventDefault());
+				await render(NavigationMenuInPopup, { container, onLinkClick });
+
+				const nav = page.getByRole("navigation");
+				await expect.element(nav).toBeInTheDocument();
+				expect(nav.element().tagName).toBe("NAV");
+				const link = nav.getByRole("link", { name: "Destination" });
+				await expect.element(link).toHaveAttribute("href", "#destination");
+
+				await userEvent.click(link);
+
+				expect(onLinkClick).toHaveBeenCalledTimes(1);
+			},
+		);
+	});
+
 	describe("nested menus", () => {
-		it("opens nested menu on hover and stays open when hovering over nested popup", async () => {
+		it("renders a nested menu as a div and keeps it open on hover", async () => {
 			await render(NavigationMenuNested);
 			const trigger1 = await hoverOpen();
 
 			const popup1 = page.getByTestId("popup-1").element();
 			expect(trigger1).toHaveAttribute("aria-expanded", "true");
+			expect(page.elementLocator(popup1).getByTestId("nested-root").element().tagName).toBe("DIV");
 
 			const nestedTrigger1 = page.elementLocator(popup1).getByTestId("nested-trigger-1").element();
 			dispatch(nestedTrigger1, "mouseenter");

@@ -1,5 +1,5 @@
-// TabsTabStore: when a click, a focus or a press activates a tab, and when the selected tab takes
-// the list's tab stop.
+// TabsTabStore: the id it registers, when a click, a focus or a press activates a tab, and when the
+// selected tab takes the list's tab stop.
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 
@@ -61,6 +61,18 @@ function setup(listProps: { activateOnFocus?: boolean } = {}) {
 }
 
 describe("TabsTabStore", () => {
+	it("registers the id its element renders with, its own id before the first effects", () => {
+		const { tab } = setup();
+		expect(tab.metadata.id).toBe("t1");
+		effectRoot(() => tab.connect());
+		flushSync();
+		expect(tab.metadata.id).toBe(undefined);
+		const release = tab.renderedId.claim({}, "custom");
+		expect(tab.metadata.id).toBe("custom");
+		release();
+		expect(tab.metadata.id).toBe(undefined);
+	});
+
 	describe("activation", () => {
 		it("activates on click unless active or disabled", () => {
 			const { tab, rootProps, tabProps } = setup();

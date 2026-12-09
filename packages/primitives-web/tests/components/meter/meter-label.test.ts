@@ -7,6 +7,7 @@ import { userEvent } from "vitest/browser";
 import MeterLabel from "#lib/components/meter/meter-label.svelte";
 import MeterRoot from "#lib/components/meter/meter-root.svelte";
 
+import MeterLabelRender from "./fixtures/meter-label-render.svelte";
 import MeterLabelToggle from "./fixtures/meter-label-toggle.svelte";
 
 describe("Meter.Label", () => {
@@ -39,5 +40,21 @@ describe("Meter.Label", () => {
 		} finally {
 			errorSpy.mockRestore();
 		}
+	});
+
+	describe("prop: render", () => {
+		it("labels the meter with the id of its render element", async () => {
+			const screen = await render(MeterLabelRender, { id: "custom" });
+
+			await expect.element(screen.getByText("Battery")).toHaveAttribute("id", "custom");
+			await expect.element(screen.getByRole("meter")).toHaveAttribute("aria-labelledby", "custom");
+		});
+
+		it("doesn't reference a missing id when the render element removes it", async () => {
+			const screen = await render(MeterLabelRender, { removeId: true });
+
+			await expect.element(screen.getByText("Battery")).not.toHaveAttribute("id");
+			await expect.element(screen.getByRole("meter")).not.toHaveAttribute("aria-labelledby");
+		});
 	});
 });

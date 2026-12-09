@@ -6,6 +6,7 @@ import { render } from "vitest-browser-svelte";
 
 import FieldDemo from "./fixtures/field-demo.svelte";
 import FieldItemState from "./fixtures/field-item-state.svelte";
+import FieldLabelRender from "./fixtures/field-label-render.svelte";
 import FieldSsrFields from "./fixtures/field-ssr-fields.svelte";
 
 describe("Field.Description", () => {
@@ -57,5 +58,23 @@ describe("Field.Description", () => {
 					.toHaveAttribute("aria-describedby", descriptionId);
 			},
 		);
+	});
+
+	describe("prop: render", () => {
+		it("describes the control with the id of its render element", async () => {
+			const screen = await render(FieldLabelRender, { part: "description", id: "custom" });
+
+			await expect.element(screen.getByText("Message")).toHaveAttribute("id", "custom");
+			await expect
+				.element(screen.getByRole("textbox"))
+				.toHaveAttribute("aria-describedby", "custom");
+		});
+
+		it("doesn't reference a missing id when the render element removes it", async () => {
+			const screen = await render(FieldLabelRender, { part: "description", removeId: true });
+
+			await expect.element(screen.getByText("Message")).not.toHaveAttribute("id");
+			await expect.element(screen.getByRole("textbox")).not.toHaveAttribute("aria-describedby");
+		});
 	});
 });

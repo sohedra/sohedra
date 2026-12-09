@@ -73,16 +73,14 @@ describe("Combobox.GroupLabel", () => {
 	});
 
 	describe("prop: render", () => {
-		// oxlint-disable-next-line vitest/no-disabled-tests -- held for S9 (owner question 42)
-		it.skip("labels the group with the id of the render element", async () => {
+		it("labels the group with the id of the render element", async () => {
 			await render(ComboboxLabelRender, { part: "group-label", id: "custom" });
 
 			await expect.element(page.getByText("Test group")).toHaveAttribute("id", "custom");
 			await expect.element(page.getByRole("group")).toHaveAttribute("aria-labelledby", "custom");
 		});
 
-		// oxlint-disable-next-line vitest/no-disabled-tests -- held for S9 (owner question 42)
-		it.skip("does not reference a missing id when the render element removes it", async () => {
+		it("does not reference a missing id when the render element removes it", async () => {
 			await render(ComboboxLabelRender, { part: "group-label", removeId: true });
 
 			await expect.element(page.getByText("Test group")).not.toHaveAttribute("id");

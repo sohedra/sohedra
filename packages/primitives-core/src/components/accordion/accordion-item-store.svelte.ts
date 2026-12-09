@@ -58,7 +58,7 @@ export class AccordionItemStore<T extends PlatformTypes = PlatformTypes> {
 	// 3. State
 	/**
 	 * The trigger's id as registered: `undefined` falls back to the generated id, `null` means the
-	 * trigger unmounted.
+	 * trigger unmounted or renders no id.
 	 */
 	#registeredTriggerId: string | null | undefined = $state(undefined);
 
@@ -124,12 +124,16 @@ export class AccordionItemStore<T extends PlatformTypes = PlatformTypes> {
 
 	// 4. Intents
 	/**
-	 * A trigger mounted with `id` (`undefined`: the generated one). Returns its release, which marks
-	 * the trigger unmounted unless another registered since.
+	 * A trigger mounted with `id` (`undefined`: the generated one; `null`: its element renders no
+	 * id, so the panel names none). Returns its release, which marks the trigger unmounted unless
+	 * another registered since.
 	 */
-	registerTrigger = (id: string | undefined): (() => void) => {
-		this.#registeredTriggerId =
-			id ?? (this.#registeredTriggerId === null ? undefined : this.#registeredTriggerId);
+	registerTrigger = (id: string | null | undefined): (() => void) => {
+		if (id !== undefined) {
+			this.#registeredTriggerId = id;
+		} else if (this.#registeredTriggerId === null) {
+			this.#registeredTriggerId = undefined;
+		}
 		return () => {
 			if (this.#registeredTriggerId === id) {
 				this.#registeredTriggerId = null;

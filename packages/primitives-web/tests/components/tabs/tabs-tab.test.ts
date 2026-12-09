@@ -11,6 +11,7 @@ import TabsTab from "#lib/components/tabs/tabs-tab.svelte";
 import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
 import TabsFixture, { type PartSpec } from "./fixtures/tabs-demo.svelte";
+import TabsTabRender from "./fixtures/tabs-tab-render.svelte";
 import TabStateProbe from "./fixtures/tabs-tab-state-probe.svelte";
 
 const tab = (value: unknown, props: Record<string, unknown> = {}, text?: string): PartSpec => ({
@@ -200,5 +201,21 @@ describe("<Tabs.Tab />", () => {
 
 	it("is exported as Tabs.Tab", () => {
 		expect(Tabs.Tab).toBe(TabsTab);
+	});
+
+	describe("prop: render", () => {
+		it("labels the panel with the id of its render element", async () => {
+			await render(TabsTabRender, { id: "custom" });
+
+			await expect.element(page.getByRole("tab")).toHaveAttribute("id", "custom");
+			await expect.element(page.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", "custom");
+		});
+
+		it("doesn't reference a missing id when the render element removes it", async () => {
+			await render(TabsTabRender, { removeId: true });
+
+			await expect.element(page.getByRole("tab")).not.toHaveAttribute("id");
+			await expect.element(page.getByRole("tabpanel")).not.toHaveAttribute("aria-labelledby");
+		});
 	});
 });

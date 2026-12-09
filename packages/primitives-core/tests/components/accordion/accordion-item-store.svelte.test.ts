@@ -143,4 +143,15 @@ describe("AccordionItemStore", () => {
 		a.registerTrigger(undefined);
 		expect(a.triggerId).toBe("trigger");
 	});
+
+	it("names no trigger while its trigger renders no id, the generated one after it renders that", () => {
+		const { item } = setup();
+		const a = item("a");
+		const release = a.registerTrigger(null);
+		expect(a.triggerId).toBe(undefined);
+		release();
+		expect(a.triggerId).toBe(undefined);
+		a.registerTrigger(undefined);
+		expect(a.triggerId).toBe("trigger");
+	});
 });

@@ -1,6 +1,9 @@
 <!--
   @component
   A container for the content of the scroll area. Renders a `<div>` element.
+
+  Wrap the content in it: it updates the scrollbars when the content changes size, and keeps
+  scrolling fast in Safari when the scroll area contains many elements.
 -->
 <script lang="ts">
 	import type { Attachment } from "svelte/attachments";
@@ -8,6 +11,7 @@
 	import { attachmentProps, Part } from "../../foundation/kernel/index.js";
 	import { scrollAreaStateMapping } from "./scroll-area-attributes.js";
 	import { ScrollAreaRootContext, ScrollAreaViewportContext } from "./scroll-area-context.js";
+	import { SCROLL_AREA_CONTENT_CLASS_NAME } from "./scroll-area-measure.js";
 	import type { ScrollAreaContentProps } from "./scroll-area-types.js";
 
 	// 1. Props
@@ -49,6 +53,7 @@
 	state={scrollArea.state}
 	attrs={scrollAreaStateMapping}
 	role="presentation"
+	class={SCROLL_AREA_CONTENT_CLASS_NAME}
 	style="min-width: fit-content"
 	{...attachments}
 	user={rest}

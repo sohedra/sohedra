@@ -5,7 +5,6 @@
 <script lang="ts">
 	import { CheckboxStore } from "@sohedra/primitives-core/checkbox";
 	import { bound, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
-	import { untrack } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 	import type { KeyboardEventHandler } from "svelte/elements";
 
@@ -18,6 +17,7 @@
 	} from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
+		attachRenderedId,
 		makeEventPreventable,
 		Part,
 		type Props,
@@ -115,18 +115,10 @@
 		}
 	};
 
-	// The parent checkbox's `aria-controls` names the id each child's element renders with (a
-	// `render` snippet may give its own), claimed again when the part's id changes.
-	const attachChildId: Attachment<HTMLElement> = (element) => {
-		// Claims the rendered id for the parent checkbox to read.
-		$effect(() => {
-			// The element's id isn't reactive: a new part id renders there, and is claimed again.
-			void control.id;
-			return untrack(() =>
-				element.id ? checkbox.renderedId.claim(element, element.id) : undefined,
-			);
-		});
-	};
+	// The parent checkbox's `aria-controls` names the id each child's element renders with.
+	const attachChildId = attachRenderedId((renderedId) =>
+		renderedId ? checkbox.renderedId.claim({}, renderedId) : undefined,
+	);
 
 	// A native click on the input clears `indeterminate`, so it is written again whenever
 	// `checked` changes.

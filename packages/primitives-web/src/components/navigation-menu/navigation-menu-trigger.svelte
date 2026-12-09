@@ -43,7 +43,6 @@
 		NavigationMenuGuardsContext,
 		NavigationMenuItemContext,
 		NavigationMenuRootContext,
-		NavigationMenuSizeResetContext,
 	} from "./navigation-menu-context.js";
 	import { useTriggerGuards } from "./navigation-menu-guards.js";
 	import {
@@ -51,7 +50,6 @@
 		placementBetween,
 		pointerBlockScope,
 	} from "./navigation-menu-outside.js";
-	import { useNavigationMenuSizing } from "./navigation-menu-sizing.svelte.js";
 	import type { NavigationMenuTriggerProps } from "./navigation-menu-types.js";
 
 	// 1. Props
@@ -108,11 +106,6 @@
 				: undefined;
 		},
 	}));
-	const sizing = useNavigationMenuSizing(
-		store,
-		trigger,
-		NavigationMenuSizeResetContext.get("NavigationMenu.Trigger"),
-	);
 	const guards = useTriggerGuards(
 		store,
 		NavigationMenuGuardsContext.get("NavigationMenu.Trigger"),
@@ -125,8 +118,8 @@
 		return { x: rect.left, y: rect.top };
 	}
 
-	// Measured and committed synchronously, so the switch's direction and size are in place before
-	// the browser paints. A pointer travelling to the popup blocks the list around it.
+	// Measured and committed synchronously, so the switch's direction is in place before the
+	// browser paints. A pointer travelling to the popup blocks the list around it.
 	function activate(event: MouseEvent | KeyboardEvent) {
 		flushSync(() => {
 			const currentTarget = event.currentTarget as HTMLElement;
@@ -164,7 +157,7 @@
 		if (trigger.disabled) {
 			return;
 		}
-		sizing.aroundActivation(event, () => activate(event));
+		activate(event);
 	}
 
 	// A press opens the menu, closes the open item, or keeps a just-hovered one open.

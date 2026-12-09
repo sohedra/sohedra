@@ -28,7 +28,7 @@ type MutableProps = { -readonly [K in keyof Props]: Props[K] };
 
 function setup(
 	initial: Partial<MutableProps> = {},
-	options: { parent?: NavigationMenuStore | null; nested?: boolean } = {},
+	options: { parent?: NavigationMenuStore | null; parentNodeId?: string } = {},
 ) {
 	const platform = createFakePlatform();
 	const props = $state<MutableProps>({
@@ -48,11 +48,10 @@ function setup(
 		),
 		defaultPopupId: "menu",
 		tree: null,
-		nested: options.nested ?? false,
 		platform,
 		parent: options.parent ?? null,
 		nodeId: "node",
-		parentNodeId: null,
+		parentNodeId: options.parentNodeId ?? null,
 	});
 	root(() => store.connect());
 	flushSync();
@@ -124,6 +123,20 @@ describe("NavigationMenuStore", () => {
 		store.setValue("b", press());
 		flushSync();
 		expect(store.value).toBe("a");
+	});
+
+	it("reports no trigger for a close that names no element", () => {
+		const onValueChange = vi.fn();
+		const { store } = setup({ onValueChange });
+		const a = addTrigger(store, "a");
+		store.setValue("a", press(a.element));
+		flushSync();
+		expect(store.popup.activeTriggerElement).toBe(a.element);
+		store.setValue(null, reason(REASONS.escapeKey));
+		expect(onValueChange).toHaveBeenLastCalledWith(
+			null,
+			expect.objectContaining({ reason: REASONS.escapeKey, trigger: undefined }),
+		);
 	});
 
 	it("follows a controlled value", () => {
@@ -266,11 +279,18 @@ describe("NavigationMenuStore", () => {
 		expect(store.popup.openEvent).toBe(undefined);
 	});
 
+	it("is nested only inside another navigation menu, not inside another popup", () => {
+		const parent = setup();
+		expect(parent.store.state.nested).toBe(false);
+		expect(setup({}, { parentNodeId: "popover" }).store.state.nested).toBe(false);
+		expect(setup({}, { parent: parent.store, parentNodeId: "node" }).store.state.nested).toBe(true);
+	});
+
 	it("closes the menus around a nested one on a link press", () => {
 		const parent = setup();
 		parent.store.setValue("outer", press());
 		flushSync();
-		const { store } = setup({}, { parent: parent.store, nested: true });
+		const { store } = setup({}, { parent: parent.store });
 		store.setValue("inner", press());
 		flushSync();
 		store.setValue(null, reason(REASONS.linkPress));

@@ -153,6 +153,23 @@ describe("NavigationMenu.Root", () => {
 			expect(onValueChange.mock.lastCall?.[0]).toBe("item-2");
 		});
 
+		it("reports no trigger when Escape closes the menu", async () => {
+			const onValueChange = vi.fn();
+			await render(NavigationMenuDemo, { onValueChange });
+			const trigger = page.getByTestId("trigger-1").element();
+
+			dispatch(trigger, "click");
+			await settle();
+			expect(onValueChange.mock.lastCall?.[0]).toBe("item-1");
+
+			dispatch(trigger, "keydown", { key: "Escape" });
+			await settle();
+
+			expect(onValueChange.mock.lastCall?.[0]).toBe(null);
+			expect(onValueChange.mock.lastCall?.[1]).toMatchObject({ reason: "escape-key" });
+			expect(onValueChange.mock.lastCall?.[1].trigger).toBeUndefined();
+		});
+
 		it("does not open when onValueChange cancels the interaction", async () => {
 			const onValueChange = vi.fn((_nextValue, eventDetails: { cancel: () => void }) => {
 				eventDetails.cancel();

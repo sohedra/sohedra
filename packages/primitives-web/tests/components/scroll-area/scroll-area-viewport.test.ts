@@ -1,11 +1,12 @@
-// ScrollArea.Viewport: its tab stop, a scroll callback that unmounts it, the scrolling state it
-// shows (which scrolls count as the user's, on fake time, where the DOM is read with plain
-// `expect`: a retrying `expect.element` would advance the fake clock), and its overflow attributes.
+// ScrollArea.Viewport: its tab stop and native scrollbar, a scroll callback that unmounts it, the
+// scrolling state it shows (on fake time, the DOM read with plain `expect`: a retrying
+// `expect.element` would advance the fake clock), and its overflow attributes.
 import { SCROLL_TIMEOUT } from "@sohedra/primitives-core/scroll-area";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 
 import { ScrollArea } from "#lib/components/scroll-area/index.js";
+import { DISABLE_SCROLLBAR_ATTRIBUTE } from "#lib/foundation/kernel/index.js";
 
 import { dispatch } from "../../kit/kit-events.js";
 import { scrollWithEvent } from "../../kit/kit-scroll.js";
@@ -13,6 +14,31 @@ import { rest, useFakeTime } from "../../kit/kit-time.js";
 import ScrollAreaDemo from "./fixtures/scroll-area-demo.svelte";
 
 describe("ScrollArea.Viewport", () => {
+	// Where `scrollbar-width` works, WebKit would restyle the subtree of an element styled by
+	// `::-webkit-scrollbar` on every change of the overflow variables it inherits.
+	it("hides the native scrollbar with ::-webkit-scrollbar only where scrollbar-width doesn't work", async () => {
+		const screen = await render(ScrollAreaDemo);
+
+		const viewport = screen.getByTestId("viewport").element();
+		expect(getComputedStyle(viewport).scrollbarWidth).toBe("none");
+
+		/** The selectors of the rules that apply in this browser, inside `@supports` too. */
+		const applying = (rules: CSSRuleList): string[] =>
+			Array.from(rules).flatMap((rule) => {
+				if (rule instanceof CSSSupportsRule) {
+					return CSS.supports(rule.conditionText) ? applying(rule.cssRules) : [];
+				}
+				return rule instanceof CSSStyleRule ? [rule.selectorText] : [];
+			});
+		const style = document.querySelector(`style[${DISABLE_SCROLLBAR_ATTRIBUTE}]`);
+		const selectors =
+			style instanceof HTMLStyleElement && style.sheet ? applying(style.sheet.cssRules) : [];
+		expect(selectors).not.toEqual([]);
+		expect(selectors.some((selector) => selector.includes("::-webkit-scrollbar"))).toBe(
+			!CSS.supports("scrollbar-width", "none"),
+		);
+	});
+
 	it("does not use a presentational role on the focusable viewport", async () => {
 		const screen = await render(ScrollAreaDemo, {
 			viewportStyle: "",

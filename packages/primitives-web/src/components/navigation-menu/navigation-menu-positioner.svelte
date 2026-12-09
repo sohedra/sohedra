@@ -32,6 +32,7 @@
 		NavigationMenuPositionerContext,
 		NavigationMenuRootContext,
 	} from "./navigation-menu-context.js";
+	import { useNavigationMenuSizing } from "./navigation-menu-sizing.svelte.js";
 	import type {
 		NavigationMenuPositionerProps,
 		NavigationMenuPositionerState,
@@ -106,6 +107,9 @@
 	);
 
 	// 4. Own wiring
+	// The size variables of this Positioner and the popup inside it.
+	useNavigationMenuSizing(store);
+
 	// The menu's node is in the popup tree while its Positioner is mounted.
 	$effect(() => store.popup.joinPopupTree(store.treeNodeId, store.parentNodeId));
 

@@ -1,10 +1,7 @@
 // The popup's size on the web while its content changes: fixed sizes the CSS transitions animate
-// between, measured around an activation, a content mutation and a window resize, then back to
-// automatic once the animations end. One per trigger; the active one does the work.
-import type {
-	NavigationMenuStore,
-	NavigationMenuTriggerStore,
-} from "@sohedra/primitives-core/navigation-menu";
+// between, measured when the open value switches, the content mutates or the window resizes, then
+// back to automatic once the animations end. The Positioner owns it, one transition at a time.
+import type { NavigationMenuStore } from "@sohedra/primitives-core/navigation-menu";
 import { untrack } from "svelte";
 import { on } from "svelte/events";
 
@@ -18,25 +15,38 @@ import {
 	NavigationMenuPopupCssVariables,
 	NavigationMenuPositionerCssVariables,
 } from "./navigation-menu-attributes.js";
-import type { NavigationMenuSizeReset } from "./navigation-menu-context.js";
 
 const { popupWidth, popupHeight } = NavigationMenuPopupCssVariables;
 const { positionerWidth, positionerHeight } = NavigationMenuPositionerCssVariables;
 
-/** Fixes the popup's and the Positioner's size variables to one size. */
-export function setSharedFixedSize(
+interface Size {
+	width: number;
+	height: number;
+}
+
+const EMPTY_SIZE: Size = { width: 0, height: 0 };
+
+function setPopupSize(popup: HTMLElement, width: number, height: number): void {
+	popup.style.setProperty(popupWidth, `${width}px`);
+	popup.style.setProperty(popupHeight, `${height}px`);
+}
+
+function setPositionerSize(positioner: HTMLElement, width: number, height: number): void {
+	positioner.style.setProperty(positionerWidth, `${width}px`);
+	positioner.style.setProperty(positionerHeight, `${height}px`);
+}
+
+function setSharedFixedSize(
 	popup: HTMLElement,
 	positioner: HTMLElement,
 	width: number,
 	height: number,
 ): void {
-	popup.style.setProperty(popupWidth, `${width}px`);
-	popup.style.setProperty(popupHeight, `${height}px`);
-	positioner.style.setProperty(positionerWidth, `${width}px`);
-	positioner.style.setProperty(positionerHeight, `${height}px`);
+	setPopupSize(popup, width, height);
+	setPositionerSize(positioner, width, height);
 }
 
-function setAutoSizes(popup: HTMLElement): void {
+function setAutoSize(popup: HTMLElement): void {
 	popup.style.setProperty(popupWidth, "auto");
 	popup.style.setProperty(popupHeight, "auto");
 }
@@ -48,26 +58,31 @@ function clearFixedSizes(popup: HTMLElement, positioner: HTMLElement): void {
 	positioner.style.removeProperty(positionerHeight);
 }
 
-function setSizes(
-	popup: HTMLElement,
-	positioner: HTMLElement,
-	popupSize: { width: number; height: number },
-	positionerSize: { width: number; height: number },
-): void {
-	popup.style.setProperty(popupWidth, `${popupSize.width}px`);
-	popup.style.setProperty(popupHeight, `${popupSize.height}px`);
-	positioner.style.setProperty(positionerWidth, `${positionerSize.width}px`);
-	positioner.style.setProperty(positionerHeight, `${positionerSize.height}px`);
+function measureWithoutFixedSizes(popup: HTMLElement, positioner: HTMLElement): Size {
+	clearFixedSizes(popup, positioner);
+	return getCssDimensions(popup);
 }
 
-interface Size {
-	width: number;
-	height: number;
+function hasFixedPopupSize(popup: HTMLElement): boolean {
+	const width = popup.style.getPropertyValue(popupWidth);
+	const height = popup.style.getPropertyValue(popupHeight);
+	return width !== "" && width !== "auto" && height !== "" && height !== "auto";
 }
 
-const DEFAULT_SIZE: Size = { width: 0, height: 0 };
+/**
+ * The size a transition starts from: the size on screen while one runs (the popup has fixed
+ * sizes), else the size before the content was replaced, when it was.
+ */
+function currentSize(popup: HTMLElement, sizeBeforeContentChange: Size | null): Size {
+	const canMeasure =
+		hasFixedPopupSize(popup) ||
+		sizeBeforeContentChange == null ||
+		sizeBeforeContentChange.width === 0 ||
+		sizeBeforeContentChange.height === 0;
+	return canMeasure ? getCssDimensions(popup) : sizeBeforeContentChange;
+}
 
-/** One pending animation frame; requesting again replaces it (the original's `useAnimationFrame`). */
+/** One pending animation frame; requesting again replaces it. */
 function frameRequest() {
 	let cancelPending: (() => void) | undefined;
 	const cancel = (): void => {
@@ -87,96 +102,75 @@ function frameRequest() {
 }
 
 /**
- * The popup's size while a trigger's item is the open one (the original's trigger sizing): the popup
- * and the Positioner are fixed at the size they had and moved to the new content's measured size
- * on the next frame, so CSS can transition `--popup-width/height` and
- * `--positioner-width/height`, then let go once the popup's animations finish. Content that
- * changes while open, and window resizes, do the same. Measuring is a DOM fact, so this is
- * wiring; call once during the trigger's init.
+ * Owns the popup's and the Positioner's size variables (`--popup-width/height`,
+ * `--positioner-width/height`), so CSS can transition between panels: a new transition (a value
+ * switch, a content mutation, a window resize or a close) cancels the previous one's pending work.
+ * Measuring is a DOM fact, so this is wiring; call once during the Positioner's init.
  */
-export function useNavigationMenuSizing(
-	store: NavigationMenuStore<unknown, WebTypes>,
-	trigger: NavigationMenuTriggerStore<WebTypes>,
-	reset: NavigationMenuSizeReset,
-) {
-	// Local bookkeeping nothing renders.
-	let prevSize = DEFAULT_SIZE;
-	let skipAutoSizeSync = false;
+export function useNavigationMenuSizing(store: NavigationMenuStore<unknown, WebTypes>): void {
+	// Local bookkeeping nothing renders. The size the popup last rendered, kept by a
+	// ResizeObserver: once the content was replaced, it is the size to animate from.
+	let renderedSize = EMPTY_SIZE;
+	// The value whose content the popup was last sized for.
+	let sizedValue: unknown = null;
+	let autoSizeReset: AbortController | null = null;
+	const sizeFrame = frameRequest();
 	const mutationFrame = frameRequest();
 	const resizeFrame = frameRequest();
-	const sizeFrame = frameRequest();
 
-	const isActive = () => trigger.isActiveItem;
+	const popupElement = () => store.popup.popupElement as HTMLElement | null;
+	const positionerElement = () => store.popup.positionerElement as HTMLElement | null;
 
-	function cancelAutoSizeReset(force = false) {
-		if (!force && reset.owner !== trigger.itemValue) {
-			return;
-		}
-		reset.controller?.abort();
-		reset.controller = null;
-		reset.owner = null;
+	function cancelPendingWork() {
+		sizeFrame.cancel();
+		mutationFrame.cancel();
+		autoSizeReset?.abort();
+		autoSizeReset = null;
 	}
 
 	function scheduleAutoSizeReset(popup: HTMLElement) {
-		cancelAutoSizeReset(true);
 		const controller = new AbortController();
-		reset.controller = controller;
-		reset.owner = trigger.itemValue;
+		autoSizeReset = controller;
 		waitForAnimations(popup, { signal: controller.signal }, () => {
-			reset.controller = null;
-			reset.owner = null;
-			setAutoSizes(popup);
+			autoSizeReset = null;
+			setAutoSize(popup);
 		});
 	}
 
 	// From the size the popup had to the size of the content it shows now.
-	function handleValueChange(popup: HTMLElement, positioner: HTMLElement, current: Size) {
-		cancelAutoSizeReset(true);
-		clearFixedSizes(popup, positioner);
-		const { width, height } = getCssDimensions(popup);
-		const measured = {
-			width: width || prevSize.width,
-			height: height || prevSize.height,
+	function transitionToContentSize(popup: HTMLElement, positioner: HTMLElement, from: Size) {
+		cancelPendingWork();
+		const measured = measureWithoutFixedSizes(popup, positioner);
+		const target = {
+			width: measured.width || renderedSize.width,
+			height: measured.height || renderedSize.height,
 		};
-		const from = current.width === 0 || current.height === 0 ? measured : current;
-		setSizes(popup, positioner, from, measured);
+		const start = from.width === 0 || from.height === 0 ? target : from;
+		setPopupSize(popup, start.width, start.height);
+		setPositionerSize(positioner, target.width, target.height);
 		sizeFrame.request(() => {
-			if (!isActive()) {
-				return;
-			}
-			popup.style.setProperty(popupWidth, `${measured.width}px`);
-			popup.style.setProperty(popupHeight, `${measured.height}px`);
+			setPopupSize(popup, target.width, target.height);
 			scheduleAutoSizeReset(popup);
 		});
 	}
 
 	// Content changed again mid-transition: continue from the size on screen.
-	function handleInterruptedMutationResize(
-		popup: HTMLElement,
-		positioner: HTMLElement,
-		current: Size,
-	) {
-		sizeFrame.cancel();
-		mutationFrame.cancel();
-		cancelAutoSizeReset(true);
-		if (current.width === 0 || current.height === 0) {
+	function transitionInterruptedMutation(popup: HTMLElement, positioner: HTMLElement, from: Size) {
+		cancelPendingWork();
+		if (from.width === 0 || from.height === 0) {
 			return;
 		}
-		setSharedFixedSize(popup, positioner, current.width, current.height);
+		setSharedFixedSize(popup, positioner, from.width, from.height);
 		mutationFrame.request(() => {
 			mutationFrame.request(() => {
-				clearFixedSizes(popup, positioner);
-				const { width, height } = getCssDimensions(popup);
-				const measured = {
-					width: width || current.width,
-					height: height || current.height,
+				const measured = measureWithoutFixedSizes(popup, positioner);
+				const target = {
+					width: measured.width || from.width,
+					height: measured.height || from.height,
 				};
-				setSharedFixedSize(popup, positioner, current.width, current.height);
+				setSharedFixedSize(popup, positioner, from.width, from.height);
 				sizeFrame.request(() => {
-					if (!isActive()) {
-						return;
-					}
-					setSharedFixedSize(popup, positioner, measured.width, measured.height);
+					setSharedFixedSize(popup, positioner, target.width, target.height);
 					scheduleAutoSizeReset(popup);
 				});
 			});
@@ -184,122 +178,98 @@ export function useNavigationMenuSizing(
 	}
 
 	// The popup follows its content; the Positioner takes its current size.
-	function syncCurrentSize(popup: HTMLElement, positioner: HTMLElement) {
-		sizeFrame.cancel();
-		cancelAutoSizeReset(true);
-		clearFixedSizes(popup, positioner);
-		const { width, height } = getCssDimensions(popup);
-		if (width === 0 || height === 0) {
+	function syncToContentSize(popup: HTMLElement, positioner: HTMLElement) {
+		cancelPendingWork();
+		const measured = measureWithoutFixedSizes(popup, positioner);
+		if (measured.width === 0 || measured.height === 0) {
 			return;
 		}
-		prevSize = { width, height };
-		setAutoSizes(popup);
-		positioner.style.setProperty(positionerWidth, `${width}px`);
-		positioner.style.setProperty(positionerHeight, `${height}px`);
-	}
-
-	// Where a content change starts from: the size on screen while a size transition runs.
-	function getMutationBaseline(popup: HTMLElement): {
-		size: Size;
-		syncPositioner: boolean;
-	} {
-		const width = popup.style.getPropertyValue(popupWidth);
-		const height = popup.style.getPropertyValue(popupHeight);
-		const isResizing = width !== "" && width !== "auto" && height !== "" && height !== "auto";
-		if (!isResizing) {
-			return { size: prevSize, syncPositioner: false };
-		}
-		return {
-			size: {
-				width: popup.offsetWidth || prevSize.width,
-				height: popup.offsetHeight || prevSize.height,
-			},
-			syncPositioner: true,
-		};
-	}
-
-	/**
-	 * Around an activation (a hover, press or key on the trigger): measures the popup's size before
-	 * the switch, and moves it to the new content's size after.
-	 */
-	function aroundActivation(event: Event, activate: () => void): void {
-		const popup = store.popup.popupElement as HTMLElement | null;
-		const positioner = store.popup.positionerElement as HTMLElement | null;
-		if (!popup || !positioner) {
-			activate();
-			return;
-		}
-		const current = getCssDimensions(popup);
-		const value = store.value;
-		const shouldSkipAutoSizeSync =
-			value != null &&
-			value !== trigger.itemValue &&
-			(event.type === "click" || trigger.pointerType !== "touch");
-		activate();
-		if (shouldSkipAutoSizeSync) {
-			skipAutoSizeSync = true;
-		}
-		handleValueChange(popup, positioner, current);
+		renderedSize = measured;
+		setAutoSize(popup);
+		setPositionerSize(positioner, measured.width, measured.height);
 	}
 
 	// Lifetime work.
 
-	// dom: an item that stops being the open one drops its pending resizes.
+	// dom: an unmounted popup forgets its last size, and a kept-mounted one lets go of the size
+	// its exit held, which the next opening would otherwise start from.
 	$effect(() => {
-		if (trigger.isActiveItem) {
+		const popup = popupElement();
+		const positioner = positionerElement();
+		if (store.popup.mounted) {
 			return;
 		}
-		untrack(() => {
-			mutationFrame.cancel();
-			sizeFrame.cancel();
-			cancelAutoSizeReset();
-		});
-	});
-
-	// dom: a closed menu drops every pending resize.
-	$effect(() => {
-		if (store.popup.open) {
-			return;
-		}
-		untrack(() => {
-			mutationFrame.cancel();
-			resizeFrame.cancel();
-			sizeFrame.cancel();
-			cancelAutoSizeReset(true);
-			skipAutoSizeSync = false;
-		});
-	});
-
-	// dom: an unmounted popup forgets its last size.
-	$effect(() => {
-		if (!store.popup.mounted) {
-			prevSize = DEFAULT_SIZE;
+		renderedSize = EMPTY_SIZE;
+		if (popup && positioner) {
+			clearFixedSizes(popup, positioner);
 		}
 	});
 
-	// dom: the popup's last rendered size, for a measurement that reads 0.
+	// dom: the popup's last rendered size.
 	$effect(() => {
-		const popup = store.popup.popupElement as HTMLElement | null;
+		const popup = popupElement();
 		if (!popup || typeof ResizeObserver !== "function") {
 			return;
 		}
 		const observer = new ResizeObserver(() => {
-			prevSize = { width: popup.offsetWidth, height: popup.offsetHeight };
+			renderedSize = { width: popup.offsetWidth, height: popup.offsetHeight };
 		});
 		observer.observe(popup);
 		return () => observer.disconnect();
 	});
 
-	// dom: a window resize re-measures the open item's popup.
+	// dom: the popup takes its content's size when it opens, its value switches or its transition
+	// settles. After the flush: the content moves into the Viewport in a later part's attachment.
 	$effect(() => {
-		const popup = store.popup.popupElement as HTMLElement | null;
-		const positioner = store.popup.positionerElement as HTMLElement | null;
-		if (!store.popup.open || !trigger.isActiveItem || !popup || !positioner) {
+		const open = store.popup.open;
+		const value = store.value;
+		const popup = popupElement();
+		const positioner = positionerElement();
+		// A transition that settles measures again.
+		void store.popup.transitionStatus;
+		if (!open || !popup || !positioner) {
+			sizedValue = null;
 			return;
 		}
-		const win = ownerWindow(positioner);
-		const onResize = () => resizeFrame.request(() => syncCurrentSize(popup, positioner));
-		const offResize = on(win, "resize", onResize);
+		const contentReplaced = sizedValue != null && sizedValue !== value;
+		sizedValue = value;
+		return webScheduler.microtask(() => {
+			transitionToContentSize(
+				popup,
+				positioner,
+				currentSize(popup, contentReplaced ? renderedSize : null),
+			);
+		});
+	});
+
+	// dom: a closing popup keeps the size it had, so its exit transition doesn't jump; read from the
+	// Positioner, since a popup in its exit render can measure 0.
+	$effect(() => {
+		const popup = popupElement();
+		const positioner = positionerElement();
+		if (store.popup.open || !popup || !positioner) {
+			return;
+		}
+		untrack(() => {
+			cancelPendingWork();
+			const width = parseFloat(positioner.style.getPropertyValue(positionerWidth));
+			const height = parseFloat(positioner.style.getPropertyValue(positionerHeight));
+			if (width > 0 && height > 0) {
+				setSharedFixedSize(popup, positioner, width, height);
+			}
+		});
+	});
+
+	// dom: a window resize re-measures the open popup.
+	$effect(() => {
+		const popup = popupElement();
+		const positioner = positionerElement();
+		if (!store.popup.open || !popup || !positioner) {
+			return;
+		}
+		const offResize = on(ownerWindow(positioner), "resize", () =>
+			resizeFrame.request(() => syncToContentSize(popup, positioner)),
+		);
 		return () => {
 			resizeFrame.cancel();
 			offResize();
@@ -309,9 +279,9 @@ export function useNavigationMenuSizing(
 	// dom: content that changes while open resizes the popup.
 	$effect(() => {
 		const content = store.currentContent as HTMLElement | null;
-		const popup = store.popup.popupElement as HTMLElement | null;
-		const positioner = store.popup.positionerElement as HTMLElement | null;
-		if (!content || !popup || !positioner || !trigger.isActiveItem) {
+		const popup = popupElement();
+		const positioner = positionerElement();
+		if (!store.popup.open || !content || !popup || !positioner) {
 			return;
 		}
 		if (typeof MutationObserver !== "function") {
@@ -322,15 +292,17 @@ export function useNavigationMenuSizing(
 				store.popup.transitionStatus === "starting" ||
 				popup.hasAttribute(TransitionStatusDataAttributes.startingStyle)
 			) {
-				syncCurrentSize(popup, positioner);
+				syncToContentSize(popup, positioner);
 				return;
 			}
-			const { size, syncPositioner } = getMutationBaseline(popup);
-			if (syncPositioner) {
-				handleInterruptedMutationResize(popup, positioner, size);
-				return;
+			if (hasFixedPopupSize(popup)) {
+				transitionInterruptedMutation(popup, positioner, {
+					width: popup.offsetWidth || renderedSize.width,
+					height: popup.offsetHeight || renderedSize.height,
+				});
+			} else {
+				transitionToContentSize(popup, positioner, renderedSize);
 			}
-			handleValueChange(popup, positioner, size);
 		});
 		// A kept-mounted content switch toggles `hidden` instead of inserting nodes.
 		observer.observe(content, {
@@ -343,25 +315,8 @@ export function useNavigationMenuSizing(
 		return () => observer.disconnect();
 	});
 
-	// dom: the open item's popup takes its content's size when it opens or settles. After the
-	// flush: the content moves into the Viewport in an attachment of a later part.
-	$effect(() => {
-		const open = store.popup.open;
-		const popup = store.popup.popupElement as HTMLElement | null;
-		const positioner = store.popup.positionerElement as HTMLElement | null;
-		// A transition that settles measures again.
-		void store.popup.transitionStatus;
-		return webScheduler.microtask(() => {
-			if (!isActive() || !open || !popup || !positioner) {
-				return;
-			}
-			if (skipAutoSizeSync) {
-				skipAutoSizeSync = false;
-				return;
-			}
-			handleValueChange(popup, positioner, getCssDimensions(popup));
-		});
+	// dom: no size work outlives the Positioner.
+	$effect(() => () => {
+		cancelPendingWork();
 	});
-
-	return { aroundActivation };
 }

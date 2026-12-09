@@ -4,10 +4,13 @@
 -->
 <script lang="ts">
 	import { AccordionTriggerStore } from "@sohedra/primitives-core/accordion";
-	import { untrack } from "svelte";
-	import type { Attachment } from "svelte/attachments";
 
-	import { attachmentProps, Part, type WebTypes } from "../../foundation/kernel/index.js";
+	import {
+		attachmentProps,
+		attachRenderedId,
+		Part,
+		type WebTypes,
+	} from "../../foundation/kernel/index.js";
 	import { useCollapsibleToggle } from "../collapsible/collapsible-toggle.js";
 	import { accordionTriggerStateMapping } from "./accordion-attributes.js";
 	import { AccordionItemContext } from "./accordion-context.js";
@@ -30,17 +33,16 @@
 	const toggle = useCollapsibleToggle(trigger, () => ({ native: nativeButton }));
 
 	// 4. Own wiring
-	// An empty id counts as none.
-	const registeredId = $derived(id || undefined);
-	// The panel's `aria-labelledby` names the trigger's id while the trigger is attached.
-	const attachTriggerId: Attachment = () => {
-		const triggerId = registeredId;
-		return untrack(() => item.registerTrigger(triggerId));
-	};
-	const registration = attachmentProps(attachTriggerId);
+	// The panel's `aria-labelledby` names the id the trigger renders with while it is in the
+	// document (an empty id counts as none).
+	const registration = attachmentProps(
+		attachRenderedId((renderedId) =>
+			item.registerTrigger(renderedId === item.defaultTriggerId ? undefined : renderedId || null),
+		),
+	);
 	const own = $derived({
 		...toggle.props,
-		id: registeredId ?? item.defaultTriggerId,
+		id: id || item.defaultTriggerId,
 		...registration,
 	});
 </script>

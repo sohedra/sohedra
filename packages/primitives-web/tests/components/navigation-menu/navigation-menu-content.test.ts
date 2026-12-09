@@ -1,4 +1,5 @@
-// NavigationMenu.Content: kept mounted or not, and moving into the Viewport when a trigger is used.
+// NavigationMenu.Content: kept mounted or not, moving into the Viewport when a trigger is used, and
+// keeping arrow keys pressed inside it from the List.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
@@ -69,5 +70,23 @@ describe("NavigationMenu.Content", () => {
 		});
 
 		expect(viewport.contains(page.getByTestId("content-1").element())).toBe(true);
+	});
+
+	// The Viewport holds the Content, outside the List: with one link, the Content's own composite
+	// can't move focus, so only the List could take the key.
+	it("doesn't move focus to the next trigger with arrow keys pressed inside the content", async () => {
+		await render(NavigationMenuContentCases, { twoItems: true });
+
+		await userEvent.click(page.getByRole("button", { name: "Item 1" }));
+		const link = page.getByRole("link", { name: "Link 1" });
+		await expect.element(link).toBeInTheDocument();
+		link.element().focus();
+		await expect.element(link).toHaveFocus();
+
+		await userEvent.keyboard("{ArrowRight}");
+		await settle();
+
+		await expect.element(link).toHaveFocus();
+		await expect.element(page.getByRole("button", { name: "Item 2" })).not.toHaveFocus();
 	});
 });

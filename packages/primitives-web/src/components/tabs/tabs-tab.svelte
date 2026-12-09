@@ -19,6 +19,8 @@
 	import { useRovingFocusItem } from "../../foundation/composite/index.js";
 	import {
 		activeElement,
+		attachmentProps,
+		attachRenderedId,
 		contains,
 		createChangeEventDetails,
 		mergePropsN,
@@ -106,6 +108,13 @@
 		tab.keyDown();
 	};
 
+	// The panel's `aria-labelledby` names the id the tab renders with.
+	const claimRenderedId = attachmentProps(
+		attachRenderedId((renderedId) =>
+			renderedId ? tab.renderedId.claim({}, renderedId) : undefined,
+		),
+	);
+
 	// The roving item's focus tracking comes first; the tab's tab index also covers the server
 	// render, before the item registers.
 	const own = $derived(
@@ -123,6 +132,7 @@
 				onkeydowncapture,
 				[ACTIVE_COMPOSITE_ITEM]: tab.active ? "" : undefined,
 			},
+			claimRenderedId,
 		]),
 	);
 </script>

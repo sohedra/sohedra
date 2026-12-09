@@ -1,6 +1,6 @@
 <!--
   `TestNestedNavigationMenu`: the first item's content holds a nested menu with its own
-  portalled popup on the right. With `closeOnClick`, the links close on click and the nested link
+  portalled popup on the right (`nested-root`). With `closeOnClick`, the links close on click and the nested link
   has a test id (`TestNestedNavigationMenuWithCloseOnClick`, which has no second item).
 -->
 <script lang="ts">
@@ -19,7 +19,7 @@
 			<NavigationMenu.Trigger data-testid="trigger-1">Item 1</NavigationMenu.Trigger>
 			<NavigationMenu.Content data-testid="popup-1">
 				<NavigationMenu.Link href="#link-1" {closeOnClick}>Link 1</NavigationMenu.Link>
-				<NavigationMenu.Root>
+				<NavigationMenu.Root data-testid="nested-root">
 					<NavigationMenu.List>
 						<NavigationMenu.Item value="nested-item-1">
 							<NavigationMenu.Trigger data-testid="nested-trigger-1"

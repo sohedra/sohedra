@@ -37,16 +37,6 @@ export interface NavigationMenuGuards {
 export const NavigationMenuGuardsContext =
 	defineContext<NavigationMenuGuards>("NavigationMenu.Root");
 
-/** The popup's pending return to its automatic size, shared by the triggers that resize it. */
-export interface NavigationMenuSizeReset {
-	controller: AbortController | null;
-	owner: unknown;
-}
-
-/** The Root's size reset: NavigationMenu.Root sets it; the triggers share it. */
-export const NavigationMenuSizeResetContext =
-	defineContext<NavigationMenuSizeReset>("NavigationMenu.Root");
-
 /** The List's dismissal props for its triggers, while a trigger owns the open popup. */
 export const NavigationMenuDismissContext = defineContext<{ readonly props: Props | undefined }>(
 	"NavigationMenu.List",

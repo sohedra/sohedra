@@ -7,7 +7,7 @@
 	import type { MouseEventHandler, PointerEventHandler } from "svelte/elements";
 
 	import {
-		attachClaim,
+		attachRenderedId,
 		closest,
 		getElementByIdFrom,
 		getTargetElement,
@@ -48,19 +48,20 @@
 	};
 	const onpointerdown: PointerEventHandler<HTMLElement> = (event) => event.preventDefault();
 
-	// The label's id, claimed for the select and for its labelable (a Field's controls name it
-	// too) while the label is in the document.
-	const attachLabelId = attachClaim(
-		(token, value: string) => {
-			const releaseLabelable = select.labelable.labelClaim.claim(token, value);
-			const releaseSelect = select.labelId.claim(token, value);
-			return () => {
-				releaseLabelable();
-				releaseSelect();
-			};
-		},
-		() => id,
-	);
+	// The id the label renders with, claimed for the select and for its labelable (a Field's
+	// controls name it too) while the label is in the document.
+	const attachLabelId = attachRenderedId((renderedId) => {
+		if (!renderedId) {
+			return undefined;
+		}
+		const token = {};
+		const releaseLabelable = select.labelable.labelClaim.claim(token, renderedId);
+		const releaseSelect = select.labelId.claim(token, renderedId);
+		return () => {
+			releaseLabelable();
+			releaseSelect();
+		};
+	});
 </script>
 
 <Part

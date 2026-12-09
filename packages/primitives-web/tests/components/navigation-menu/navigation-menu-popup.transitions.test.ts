@@ -1,7 +1,8 @@
-// NavigationMenu.Popup's size while its content changes and while it opens: the size variables, the
-// animations that carry them, and the transitions a kept portal turns off while it opens. Sizes and
-// animations are mocked.
-import { describe, expect, it, vi } from "vitest";
+// NavigationMenu.Popup's size while its content changes, while it opens and as it moves between
+// panels: the size variables, the animations that carry them, and the transitions a kept portal
+// turns off while it opens. Sizes and animations are mocked, except where panels switch.
+import { NAVIGATION_MENU_OPEN_DELAY as OPEN_DELAY } from "@sohedra/primitives-core/navigation-menu";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 
@@ -14,9 +15,10 @@ import {
 	mockResizeObserver,
 	primeOpenPopupSize,
 } from "../../kit/kit-measure.js";
-import { useFakeTime } from "../../kit/kit-time.js";
+import { rest, useFakeTime } from "../../kit/kit-time.js";
 import NavigationMenuDemo from "./fixtures/navigation-menu-demo.svelte";
 import NavigationMenuInlineNested from "./fixtures/navigation-menu-inline-nested.svelte";
+import NavigationMenuPanelSizes from "./fixtures/navigation-menu-panel-sizes.svelte";
 import NavigationMenuSizing from "./fixtures/navigation-menu-sizing.svelte";
 
 type Calls = Array<[property: string, value: string, priority?: string]>;
@@ -339,6 +341,78 @@ describe("NavigationMenu.Popup", () => {
 				);
 			});
 			expect(getComputedStyle(page.getByTestId("arrow").element()).transition).not.toBe("none");
+		});
+	});
+
+	// Real layout: the popup's width follows `--popup-width`, with a transition.
+	describe("size transitions between panels", () => {
+		/** The `--popup-width` values written on `popup` from now on. */
+		function popupWidthWrites(popup: HTMLElement | SVGElement) {
+			const spy = vi.spyOn(popup.style, "setProperty");
+			onTestFinished(() => spy.mockRestore());
+			return () =>
+				spy.mock.calls
+					.filter(([property]) => property === "--popup-width")
+					.map(([, value]) => value);
+		}
+
+		async function hover(name: string) {
+			const trigger = page.getByRole("button", { name }).element();
+			dispatch(trigger, "mouseenter");
+			dispatch(trigger, "mousemove");
+			await rest(OPEN_DELAY);
+		}
+
+		/** Waits for the popup to show the wide panel at its own size, and returns the popup. */
+		async function wideShown() {
+			const popup = await vi.waitFor(() => page.getByTestId("popup").element());
+			await vi.waitFor(() => expect(popup.style.getPropertyValue("--popup-width")).toBe("auto"));
+			expect(popup instanceof HTMLElement && popup.offsetWidth).toBe(700);
+			return popup;
+		}
+
+		/** Waits for the narrow panel and for the popup to let go of its fixed width. */
+		async function narrowShown(writes: () => unknown[]) {
+			await vi.waitFor(() => expect(page.getByText("Narrow panel").element()).toBeVisible());
+			await vi.waitFor(() => expect(writes()).toContain("auto"));
+		}
+
+		it("transitions from the previous panel size when switching items by hover", async () => {
+			await render(NavigationMenuPanelSizes);
+			await hover("Wide");
+			const writes = popupWidthWrites(await wideShown());
+
+			await hover("Narrow");
+			await narrowShown(writes);
+
+			expect(writes()[0]).toBe("700px");
+		});
+
+		it("transitions from the previous panel size when the controlled value switches", async () => {
+			const screen = await render(NavigationMenuPanelSizes, { rootProps: { value: "wide" } });
+			const writes = popupWidthWrites(await wideShown());
+
+			await screen.rerender({ rootProps: { value: "narrow" } });
+			await narrowShown(writes);
+
+			expect(writes()[0]).toBe("700px");
+		});
+
+		it("doesn't start from the closed panel size when reopening a kept-mounted popup", async () => {
+			const screen = await render(NavigationMenuPanelSizes, {
+				rootProps: { value: "wide" },
+				keepMountedPortal: true,
+			});
+			const popup = await wideShown();
+
+			await screen.rerender({ rootProps: { value: null } });
+			await vi.waitFor(() => expect(page.getByTestId("positioner").element()).not.toBeVisible());
+			const writes = popupWidthWrites(popup);
+
+			await screen.rerender({ rootProps: { value: "narrow" } });
+			await narrowShown(writes);
+
+			expect(writes()).not.toContain("700px");
 		});
 	});
 });

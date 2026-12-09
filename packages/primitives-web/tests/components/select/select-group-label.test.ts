@@ -8,6 +8,7 @@ import { page } from "vitest/browser";
 import { Select } from "#lib/components/select/index.js";
 
 import SelectGroupLabels from "./fixtures/select-group-labels.svelte";
+import SelectLabelRender from "./fixtures/select-label-render.svelte";
 
 const group = () => page.getByRole("group");
 
@@ -87,5 +88,21 @@ describe("Select.GroupLabel", () => {
 
 		await screen.rerender({ labels: [] });
 		await expect.element(group()).not.toHaveAttribute("aria-labelledby");
+	});
+
+	describe("prop: render", () => {
+		it("labels the group with the id of its render element", async () => {
+			await render(SelectLabelRender, { part: "group-label", id: "custom" });
+
+			await expect.element(page.getByText("Test group")).toHaveAttribute("id", "custom");
+			await expect.element(group()).toHaveAttribute("aria-labelledby", "custom");
+		});
+
+		it("doesn't reference a missing id when the render element removes it", async () => {
+			await render(SelectLabelRender, { part: "group-label", removeId: true });
+
+			await expect.element(page.getByText("Test group")).not.toHaveAttribute("id");
+			await expect.element(group()).not.toHaveAttribute("aria-labelledby");
+		});
 	});
 });

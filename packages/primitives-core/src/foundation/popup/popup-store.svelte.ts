@@ -246,7 +246,8 @@ export class PopupStore<
 			record: this.#record,
 			hooks: this.#hooks,
 			dropped: () => this.hover?.closedFromOutside(),
-			closeTrigger: () => this.activeTrigger.closeTrigger(),
+			closeTrigger: () =>
+				kind.behavior.closeTrigger === "none" ? undefined : this.activeTrigger.closeTrigger(),
 			announce: this.announce,
 			commit: ({ next, details, source }) => {
 				this.activeTrigger.commit(next, details.trigger, source.triggerId);

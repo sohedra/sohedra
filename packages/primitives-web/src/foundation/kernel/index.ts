@@ -6,7 +6,7 @@ export {
 	type SohedraChangeEventDetails,
 	type SohedraGenericEventDetails,
 } from "./kernel-change-details.js";
-export { attachClaim, useClaimedId } from "./kernel-claim.svelte.js";
+export { attachClaim, attachRenderedId, useClaimedId } from "./kernel-claim.svelte.js";
 export { CSPContext, CSPSettings } from "./kernel-csp.js";
 export {
 	DirectionContext,
@@ -69,11 +69,12 @@ export {
 	getTargetElement,
 	treeRoot,
 } from "./kernel-shadow-dom.js";
+export { attachPlacedStyle, type PlacedStyle } from "./kernel-placed-style.js";
 export {
 	attachDisableScrollbarStyle,
 	DISABLE_SCROLLBAR_ATTRIBUTE,
 	DISABLE_SCROLLBAR_CLASS_NAME,
-	DISABLE_SCROLLBAR_CSS,
+	DISABLE_SCROLLBAR_STYLE,
 } from "./kernel-scrollbar.js";
 export { ssrSafeProps } from "./kernel-ssr-safe-props.js";
 export { getStateAttributesProps, type StateAttributesMapping } from "./kernel-state-attributes.js";

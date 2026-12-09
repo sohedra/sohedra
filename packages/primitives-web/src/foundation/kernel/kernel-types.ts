@@ -42,7 +42,8 @@ export type SohedraComponentProps<
 	/**
 	 * Replaces the part's element. Spread `props` onto exactly one element; `state` is the part's
 	 * state, and `children` renders the part's content (the `children` snippet, or the part's own
-	 * content such as Field.Error's message): `<p {...props}>{@render children?.()}</p>`.
+	 * content such as Field.Error's message): `<p {...props}>{@render children?.()}</p>`. An
+	 * id the render snippet sets is named once it renders in the browser.
 	 */
 	render?: Snippet<[RenderSnippetProps<State>]> | undefined;
 	/** The part's content, given the part's state. */

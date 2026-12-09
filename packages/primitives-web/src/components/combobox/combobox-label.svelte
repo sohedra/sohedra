@@ -8,7 +8,7 @@
 	import type { MouseEventHandler, PointerEventHandler } from "svelte/elements";
 
 	import {
-		attachClaim,
+		attachRenderedId,
 		closest,
 		getElementByIdFrom,
 		getTargetElement,
@@ -52,19 +52,20 @@
 	};
 	const onpointerdown: PointerEventHandler<HTMLElement> = (event) => event.preventDefault();
 
-	// The label's id, claimed for the combobox and for its labelable (a Field's controls name it
-	// too) while the label is in the document.
-	const attachLabelId = attachClaim(
-		(token, value: string) => {
-			const releaseLabelable = combobox.labelable.labelClaim.claim(token, value);
-			const releaseCombobox = combobox.labelId.claim(token, value);
-			return () => {
-				releaseLabelable();
-				releaseCombobox();
-			};
-		},
-		() => id,
-	);
+	// The id the label renders with, claimed for the combobox and for its labelable (a Field's
+	// controls name it too) while the label is in the document.
+	const attachLabelId = attachRenderedId((renderedId) => {
+		if (!renderedId) {
+			return undefined;
+		}
+		const token = {};
+		const releaseLabelable = combobox.labelable.labelClaim.claim(token, renderedId);
+		const releaseCombobox = combobox.labelId.claim(token, renderedId);
+		return () => {
+			releaseLabelable();
+			releaseCombobox();
+		};
+	});
 
 	// Errors in development while an input outside the popup is the form control, which this
 	// label doesn't name.

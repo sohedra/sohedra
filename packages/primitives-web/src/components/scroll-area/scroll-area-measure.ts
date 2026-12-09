@@ -10,7 +10,12 @@ import type {
 	TrackMetrics,
 } from "@sohedra/primitives-core/scroll-area";
 
-import { isHTMLElement, ownerWindow, type WebTypes } from "../../foundation/kernel/index.js";
+import {
+	isHTMLElement,
+	ownerWindow,
+	type PlacedStyle,
+	type WebTypes,
+} from "../../foundation/kernel/index.js";
 import {
 	ScrollAreaScrollbarCssVariables,
 	ScrollAreaViewportCssVariables,
@@ -165,7 +170,7 @@ let overflowVariablesRegistered = false;
 /**
  * Registers the overflow edge variables as non-inheriting, once per page: it speeds up rendering
  * of deep subtrees (children opt in with `inherit`). Skipped in WebKit, where `inherit` doesn't
- * work on a non-inheriting registered property.
+ * work on a non-inheriting registered property: there `SCROLL_AREA_CONTENT_STYLE` stops them.
  */
 export function registerOverflowEdgeVariables(webkit: boolean): void {
 	if (overflowVariablesRegistered || webkit) {
@@ -182,3 +187,18 @@ export function registerOverflowEdgeVariables(webkit: boolean): void {
 	}
 	overflowVariablesRegistered = true;
 }
+
+/** The class ScrollArea.Content carries, which `SCROLL_AREA_CONTENT_STYLE` selects. */
+export const SCROLL_AREA_CONTENT_CLASS_NAME = "sohedra-scroll-area-content";
+
+const SCROLL_AREA_CONTENT_ATTRIBUTE = "data-sohedra-scroll-area-content";
+
+/**
+ * In WebKit (the `@supports` query), resets the overflow variables to `initial` on the Content, so
+ * a scroll doesn't restyle its whole subtree and `var()` fallbacks apply inside. In a layer, so a
+ * page's own `inherit` wins.
+ */
+export const SCROLL_AREA_CONTENT_STYLE: PlacedStyle = {
+	attribute: SCROLL_AREA_CONTENT_ATTRIBUTE,
+	css: `@supports (-webkit-backdrop-filter:none){@layer{.${SCROLL_AREA_CONTENT_CLASS_NAME}{${OVERFLOW_EDGE_VARIABLES.map((name) => `${name}:initial`).join(";")}}}}`,
+};

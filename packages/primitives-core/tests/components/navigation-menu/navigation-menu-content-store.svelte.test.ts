@@ -32,7 +32,6 @@ function setup() {
 			),
 			defaultPopupId: "menu",
 			tree: null,
-			nested: false,
 			platform,
 			parent: null,
 			nodeId: "node",

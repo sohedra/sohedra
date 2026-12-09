@@ -12,6 +12,7 @@ import type { FieldErrorProps } from "#lib/components/field/index.js";
 import { injectStyle } from "../../kit/kit-style.js";
 import FieldDemo from "./fixtures/field-demo.svelte";
 import FieldInForm from "./fixtures/field-in-form.svelte";
+import FieldLabelRender from "./fixtures/field-label-render.svelte";
 
 /** The demo in a Form, with its control and a submit. */
 async function setup(props: ComponentProps<typeof FieldInForm>) {
@@ -571,5 +572,23 @@ describe("Field.Error", () => {
 					);
 			},
 		);
+	});
+
+	describe("prop: render", () => {
+		it("describes the control with the id of its render element", async () => {
+			const screen = await render(FieldLabelRender, { part: "error", id: "custom" });
+
+			await expect.element(screen.getByText("Message")).toHaveAttribute("id", "custom");
+			await expect
+				.element(screen.getByRole("textbox"))
+				.toHaveAttribute("aria-describedby", "custom");
+		});
+
+		it("doesn't reference a missing id when the render element removes it", async () => {
+			const screen = await render(FieldLabelRender, { part: "error", removeId: true });
+
+			await expect.element(screen.getByText("Message")).not.toHaveAttribute("id");
+			await expect.element(screen.getByRole("textbox")).not.toHaveAttribute("aria-describedby");
+		});
 	});
 });

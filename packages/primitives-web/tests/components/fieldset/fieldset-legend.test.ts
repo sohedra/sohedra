@@ -6,6 +6,7 @@ import { render } from "vitest-browser-svelte";
 import FieldsetLegend from "#lib/components/fieldset/fieldset-legend.svelte";
 
 import FieldsetDemo from "./fixtures/fieldset-demo.svelte";
+import FieldsetLegendRender from "./fixtures/fieldset-legend-render.svelte";
 
 describe("Fieldset.Legend", () => {
 	it("names the fieldset through aria-labelledby with its generated id", async () => {
@@ -77,5 +78,21 @@ describe("Fieldset.Legend", () => {
 					.toHaveAttribute("aria-labelledby", legendId);
 			},
 		);
+	});
+
+	describe("prop: render", () => {
+		it("labels the fieldset with the id of its render element", async () => {
+			const screen = await render(FieldsetLegendRender, { id: "custom" });
+
+			await expect.element(screen.getByText("Legend")).toHaveAttribute("id", "custom");
+			await expect.element(screen.getByRole("group")).toHaveAttribute("aria-labelledby", "custom");
+		});
+
+		it("doesn't reference a missing id when the render element removes it", async () => {
+			const screen = await render(FieldsetLegendRender, { removeId: true });
+
+			await expect.element(screen.getByText("Legend")).not.toHaveAttribute("id");
+			await expect.element(screen.getByRole("group")).not.toHaveAttribute("aria-labelledby");
+		});
 	});
 });

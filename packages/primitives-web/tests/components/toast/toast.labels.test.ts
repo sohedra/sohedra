@@ -8,6 +8,7 @@ import { page, userEvent } from "vitest/browser";
 import ToastDemo from "./fixtures/toast-demo.svelte";
 import ToastLabelClear from "./fixtures/toast-label-clear.svelte";
 import ToastLabelInRoot from "./fixtures/toast-label-in-root.svelte";
+import ToastLabelRender from "./fixtures/toast-label-render.svelte";
 import ToastLabelSwap from "./fixtures/toast-label-swap.svelte";
 import ToastLateRender from "./fixtures/toast-late-render.svelte";
 import ToastListApp from "./fixtures/toast-list-app.svelte";
@@ -138,6 +139,20 @@ describe.each(cases)("<$name />", ({ name, part, field, attribute, root }) => {
 			await expect.element(page.getByTestId("root")).toBeInTheDocument();
 			expect(page.getByTestId("part-render").query()).toBe(null);
 		});
+
+		it(`wires ${attribute} to the id of its render element`, async () => {
+			await render(ToastLabelRender, { part, id: "custom" });
+
+			await expect.element(page.getByText("render prop content")).toHaveAttribute("id", "custom");
+			await expect.element(page.getByTestId("root")).toHaveAttribute(attribute, "custom");
+		});
+
+		it(`doesn't add ${attribute} when the render element removes the id`, async () => {
+			await render(ToastLabelRender, { part, removeId: true });
+
+			await expect.element(page.getByText("render prop content")).not.toHaveAttribute("id");
+			await expect.element(page.getByTestId("root")).not.toHaveAttribute(attribute);
+		});
 	});
 
 	it(`clears ${attribute} from the root when the content is removed`, async () => {
@@ -162,6 +177,17 @@ describe.each(cases)("<$name />", ({ name, part, field, attribute, root }) => {
 		await expect.element(rootElement).toHaveAttribute(attribute, "new-part");
 
 		await screen.rerender({ parts: "new" });
+		await expect.element(rootElement).toHaveAttribute(attribute, "new-part");
+	});
+
+	it("doesn't let an older part without an id clear a newer part", async () => {
+		const screen = await render(ToastLabelRender, { part, two: true });
+
+		const rootElement = page.getByTestId("root").element();
+		await expect.element(rootElement).toHaveAttribute(attribute, "new-part");
+
+		await screen.rerender({ oldRender: true, removeId: true });
+		await expect.element(page.getByText("Old")).not.toHaveAttribute("id");
 		await expect.element(rootElement).toHaveAttribute(attribute, "new-part");
 	});
 });

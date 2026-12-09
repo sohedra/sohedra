@@ -30,16 +30,14 @@ describe("Combobox.Label", () => {
 	it.skip("does not run the development warning in production", () => {});
 
 	describe("prop: render", () => {
-		// oxlint-disable-next-line vitest/no-disabled-tests -- held for S9 (owner question 42)
-		it.skip("labels the trigger with the id of the render element", async () => {
+		it("labels the trigger with the id of the render element", async () => {
 			await render(ComboboxLabelRender, { part: "label", id: "custom" });
 
 			await expect.element(page.getByText("Fruit")).toHaveAttribute("id", "custom");
 			await expect.element(page.getByRole("combobox")).toHaveAttribute("aria-labelledby", "custom");
 		});
 
-		// oxlint-disable-next-line vitest/no-disabled-tests -- held for S9 (owner question 42)
-		it.skip("does not reference a missing id when the render element removes it", async () => {
+		it("does not reference a missing id when the render element removes it", async () => {
 			await render(ComboboxLabelRender, { part: "label", removeId: true });
 
 			await expect.element(page.getByText("Fruit")).not.toHaveAttribute("id");

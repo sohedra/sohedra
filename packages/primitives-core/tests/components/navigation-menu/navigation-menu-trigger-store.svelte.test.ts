@@ -13,9 +13,11 @@ import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 import { element } from "../../kit/kit-stand-ins.js";
 
-function setup(nested = false) {
-	const props = $state({ value: undefined as unknown, orientation: "horizontal" as const });
-	const store = new NavigationMenuStore(
+function menu(
+	props: { value: unknown; orientation: "horizontal" },
+	parent: NavigationMenuStore | null,
+) {
+	return new NavigationMenuStore(
 		() => ({
 			defaultValue: undefined,
 			onValueChange: undefined,
@@ -31,13 +33,18 @@ function setup(nested = false) {
 			),
 			defaultPopupId: "menu",
 			tree: null,
-			nested,
 			platform: createFakePlatform(),
-			parent: null,
+			parent,
 			nodeId: "node",
 			parentNodeId: null,
 		},
 	);
+}
+
+function setup(nested = false) {
+	const props = $state({ value: undefined as unknown, orientation: "horizontal" as const });
+	const outer = { value: undefined, orientation: "horizontal" as const };
+	const store = menu(props, nested ? menu(outer, null) : null);
 	const triggerProps = $state({ itemValue: "a" as unknown, disabled: false });
 	const triggerElement = element("trigger");
 	const trigger = new NavigationMenuTriggerStore(

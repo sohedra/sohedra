@@ -532,16 +532,17 @@ Added only when needed: `<x>-rules.ts`, `<x>-<part>-store.svelte.ts` and `<x>-ha
   the link, and after the first effects name an id only while its element is in the document.
 - **Claimed ids.** A part whose id another element names (a Title, Label, Description, Legend or
   Error) claims it on its owner's `ClaimedValue`, which reserves a default id from the owner's own.
-  On the server and in the client's first render, which match, the owner names what it assumes: a
-  part that renders inside the named element (a Legend, a Title, a Description) is assumed there; a
-  Label once it has rendered, so a fallback name (a legend, a native label) still applies without
-  one; an Error while it shows, by the field's state when it renders after its control. The owner's
-  first effects end the assumptions: from then on only claims count, so no attribute names a missing
-  element. A part given its own `id` after its owner rendered is named from hydration on. Ids come
-  from `$props.id()` through `sohedraId(uid, suffix)`; a part renders `partId(id, generated)`, so an
-  `id` prop that is `undefined` or `null` keeps the generated id. Core moves focus only through
-  `platform.focus`. On Lynx, a part sets every stable `accessibility-*` attribute that describes it,
-  also where an engine drops it today.
+  It claims the id its element renders with, read in the browser (`attachRenderedId`): a `render`
+  snippet may set its own id, or none. On the server and in the client's first render, which match,
+  the owner names what it assumes: a part that renders inside the named element (a Legend, a Title,
+  a Description) is assumed there; a Label once it has rendered, so a fallback name (a legend, a
+  native label) still applies without one; an Error while it shows, by the field's state when it
+  renders after its control. The owner's first effects end the assumptions: from then on only claims
+  count, so no attribute names a missing element. A part given its own `id` after its owner rendered
+  is named from hydration on. Ids come from `$props.id()` through `sohedraId(uid, suffix)`; a part
+  renders `partId(id, generated)`, so an `id` prop that is `undefined` or `null` keeps the generated
+  id. Core moves focus only through `platform.focus`. On Lynx, a part sets every stable
+  `accessibility-*` attribute that describes it, also where an engine drops it today.
 - **Styling hooks.** The web exports `<X><Part>DataAttributes` (`data-<state>`) and
   `<X><Part>CssVariables`, each entry with a doc comment, and maps state to them with a
   `…StateMapping` in `<x>-attributes.ts`. Every `data-…` and `--…` name is spelled once, in its

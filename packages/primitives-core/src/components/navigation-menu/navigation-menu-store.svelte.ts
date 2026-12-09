@@ -58,11 +58,14 @@ export interface NavigationMenuStoreProps<Value, T extends PlatformTypes> {
 /** What a navigation menu is given once, from around its Root. */
 export interface NavigationMenuStoreDeps<Value, T extends PlatformTypes> extends Omit<
 	PopupStoreDeps<T>,
-	"open"
+	"open" | "nested"
 > {
 	/** The `value` binding. */
 	readonly value: Bound<Value | null | undefined>;
-	/** The navigation menu this one is nested in (a Root inside another one's Content). */
+	/**
+	 * The navigation menu this one is nested in (a Root inside another one's Content). Only such a
+	 * menu is nested; one inside another kind of popup is a top-level menu.
+	 */
 	readonly parent: NavigationMenuStore<unknown, T> | null;
 	/** The menu's node in the popup tree: popups inside its parts are its children. */
 	readonly nodeId: string;
@@ -200,6 +203,7 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 			}),
 			{
 				...deps,
+				nested: deps.parent !== null,
 				// Writing the open state ends the hold: the change commits.
 				open: bound(
 					() => held ?? value.current != null,
@@ -391,9 +395,8 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 			this.#activationDirection = null;
 			this.#contextTriggerId = null;
 		}
-		const parent = this.#parent;
-		if (this.popup.nested && next == null && details.reason === REASONS.linkPress && parent) {
-			parent.setValue(null, details);
+		if (this.#parent && next == null && details.reason === REASONS.linkPress) {
+			this.#parent.setValue(null, details);
 		}
 	};
 

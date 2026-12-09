@@ -1,12 +1,12 @@
-// The viewport measures again once the animations in its subtree have finished, since a transform
-// animation moves the content without resizing it; it lets go of what a finished animation
-// targeted, and ignores an animation that ends after the viewport has gone.
+// The viewport measures again once its subtree's animations finish (a transform moves the content
+// without resizing it), lets go of a finished animation's target, ignores one that ends after the
+// viewport has gone, and does without the Web Animations API.
 import { createAttachmentKey } from "svelte/attachments";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { server } from "vitest/browser";
 
-import { nextFrame, settle } from "../../kit/kit-frames.js";
+import { nextFrame, nextTask, settle } from "../../kit/kit-frames.js";
 import ScrollAreaDemo from "./fixtures/scroll-area-demo.svelte";
 
 /** A callback ref on the Viewport, as an attachment in its props. */
@@ -145,6 +145,33 @@ describe("ScrollArea.Viewport", () => {
 			resolveAnimation();
 			await finished;
 			await settle();
+		});
+	});
+
+	describe("without the Web Animations API", () => {
+		it("doesn't throw after mount", async () => {
+			const errors: unknown[] = [];
+			const onError = (event: ErrorEvent) => errors.push(event.error);
+			window.addEventListener("error", onError);
+			onTestFinished(() => window.removeEventListener("error", onError));
+			let checked = false;
+
+			await render(ScrollAreaDemo, {
+				viewportStyle: "",
+				viewportProps: viewportRef((node) => {
+					Object.defineProperty(node, "getAnimations", {
+						configurable: true,
+						get: () => {
+							checked = true;
+							return undefined;
+						},
+					});
+				}),
+			});
+			await vi.waitFor(() => expect(checked).toBe(true));
+			await nextTask();
+
+			expect(errors).toEqual([]);
 		});
 	});
 });

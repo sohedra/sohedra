@@ -1,5 +1,5 @@
 import { CollectionItem } from "../../foundation/collection/index.js";
-import { type PlatformTypes, watch } from "../../foundation/kernel/index.js";
+import { ClaimedValue, type PlatformTypes, watch } from "../../foundation/kernel/index.js";
 import type { TabsHighlightSource, TabsListStore } from "./tabs-list-store.svelte.js";
 import type { TabsStore } from "./tabs-store.svelte.js";
 import type {
@@ -46,6 +46,11 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 	// 2. Owned objects
 	/** The tab's place in its list's roving tab stop. */
 	readonly entry: CollectionItem<T, TabsTabMetadata>;
+	/**
+	 * The id the tab's element renders with, which its panel names: before the first effects run
+	 * (on the server too), the id it was built with.
+	 */
+	readonly renderedId: ClaimedValue<string>;
 
 	// 3. State
 	// Bookkeeping nothing renders: a key went down on the tab (a highlight change that follows is
@@ -62,7 +67,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 	/** What the tab registers with its list. */
 	readonly metadata: TabsTabMetadata = $derived.by(() => ({
 		disabled: this.disabled,
-		id: this.#props().id,
+		id: this.renderedId.current,
 		value: this.#props().value,
 	}));
 	/** The id of the mounted panel the tab controls. */
@@ -93,6 +98,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 		this.#props = props;
 		this.#list = deps.list;
 		this.#highlightSource = deps.highlightSource;
+		this.renderedId = new ClaimedValue<string>({ reserved: props().id, expected: () => true });
 		this.entry = new CollectionItem<T, TabsTabMetadata>(() => ({ metadata: this.metadata }), {
 			collection: deps.list.roving.collection,
 		});
@@ -181,6 +187,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 	 * by Tabs.Tab.
 	 */
 	connect(): void {
+		this.renderedId.connect();
 		// The list's tab stop moves to this tab when it becomes active from outside the list.
 		watch(
 			[

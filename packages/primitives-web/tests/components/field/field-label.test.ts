@@ -9,6 +9,7 @@ import { userEvent } from "vitest/browser";
 
 import FieldDemo from "./fixtures/field-demo.svelte";
 import FieldLabelControls from "./fixtures/field-label-controls.svelte";
+import FieldLabelRender from "./fixtures/field-label-render.svelte";
 
 /**
  * Mounts `component` in a shadow root `depth` levels deep, unmounted when the test ends, and
@@ -325,5 +326,55 @@ describe("Field.Label", () => {
 					.toHaveAttribute("aria-labelledby", labelId);
 			},
 		);
+
+		it("labels the control with the new id when the id changes", async () => {
+			const screen = await render(FieldDemo, { label: { id: "first" } });
+
+			await expect.element(screen.getByRole("textbox")).toHaveAttribute("aria-labelledby", "first");
+
+			await screen.rerender({ label: { id: "second" } });
+
+			await expect.element(screen.getByTestId("label")).toHaveAttribute("id", "second");
+			await expect
+				.element(screen.getByRole("textbox"))
+				.toHaveAttribute("aria-labelledby", "second");
+		});
+	});
+
+	describe("prop: render", () => {
+		it("labels the control with the id of its render element", async () => {
+			const screen = await render(FieldLabelRender, { part: "label", id: "custom" });
+
+			await expect.element(screen.getByText("Label")).toHaveAttribute("id", "custom");
+			await expect
+				.element(screen.getByRole("textbox"))
+				.toHaveAttribute("aria-labelledby", "custom");
+		});
+
+		it("doesn't reference a missing id when the render element removes it", async () => {
+			const screen = await render(FieldLabelRender, { part: "label", removeId: true });
+
+			await expect.element(screen.getByText("Label")).not.toHaveAttribute("id");
+			await expect.element(screen.getByRole("textbox")).not.toHaveAttribute("aria-labelledby");
+		});
+
+		it("labels the control with the id prop when the render element's id goes away", async () => {
+			const screen = await render(FieldLabelRender, {
+				part: "label",
+				partId: "fallback",
+				id: "temporary",
+			});
+
+			await expect
+				.element(screen.getByRole("textbox"))
+				.toHaveAttribute("aria-labelledby", "temporary");
+
+			await screen.rerender({ id: undefined });
+
+			await expect.element(screen.getByText("Label")).toHaveAttribute("id", "fallback");
+			await expect
+				.element(screen.getByRole("textbox"))
+				.toHaveAttribute("aria-labelledby", "fallback");
+		});
 	});
 });

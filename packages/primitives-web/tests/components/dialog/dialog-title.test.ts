@@ -15,6 +15,7 @@ import type {
 	ConformanceWrapperProps,
 } from "../../conformance/conformance-setup.js";
 import DialogDemo from "./fixtures/dialog-demo.svelte";
+import DialogLabelRender from "./fixtures/dialog-label-render.svelte";
 import DialogRootTriggerWrapper from "./fixtures/dialog-root-trigger-wrapper.svelte";
 
 /** The dialog entry, where the server finds each part. */
@@ -55,5 +56,45 @@ describe("Dialog.Title", () => {
 		await expect
 			.element(page.getByRole("dialog"))
 			.toHaveAttribute("aria-labelledby", "custom-title");
+	});
+
+	describe("prop: render", () => {
+		it("labels the popup with the id of its render element", async () => {
+			await render(DialogLabelRender, { part: "title", id: "custom" });
+
+			await expect.element(page.getByText("Title")).toHaveAttribute("id", "custom");
+			await expect.element(page.getByRole("dialog")).toHaveAttribute("aria-labelledby", "custom");
+		});
+
+		it("doesn't reference a missing id when the render element removes it", async () => {
+			await render(DialogLabelRender, { part: "title", removeId: true });
+
+			await expect.element(page.getByText("Title")).not.toHaveAttribute("id");
+			await expect.element(page.getByRole("dialog")).not.toHaveAttribute("aria-labelledby");
+		});
+	});
+
+	describe("with two titles", () => {
+		it("doesn't let an older title without an id clear the newer title", async () => {
+			const screen = await render(DialogLabelRender, { part: "title", two: true });
+
+			const popup = page.getByRole("dialog");
+			await expect.element(popup).toHaveAttribute("aria-labelledby", "new-title");
+
+			await screen.rerender({ oldRender: true, removeId: true });
+			await expect.element(page.getByText("Old")).not.toHaveAttribute("id");
+			await expect.element(popup).toHaveAttribute("aria-labelledby", "new-title");
+		});
+
+		it("doesn't let an older title that unmounts clear the newer title", async () => {
+			const screen = await render(DialogLabelRender, { part: "title", two: true });
+
+			const popup = page.getByRole("dialog");
+			await expect.element(popup).toHaveAttribute("aria-labelledby", "new-title");
+
+			await screen.rerender({ withOld: false });
+			await expect.element(page.getByText("Old")).not.toBeInTheDocument();
+			await expect.element(popup).toHaveAttribute("aria-labelledby", "new-title");
+		});
 	});
 });

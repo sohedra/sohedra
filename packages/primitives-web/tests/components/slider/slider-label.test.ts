@@ -8,6 +8,7 @@ import { page, userEvent } from "vitest/browser";
 
 import { settle } from "../../kit/kit-frames.js";
 import SliderLabelInField from "./fixtures/slider-label-in-field.svelte";
+import SliderLabelRender from "./fixtures/slider-label-render.svelte";
 
 describe("Slider.Label", () => {
 	it("focuses the registered thumb when composed within a Field", async () => {
@@ -105,5 +106,21 @@ describe("Slider.Label", () => {
 			window.removeEventListener("error", handleError);
 			await unmount(app);
 		}
+	});
+
+	describe("prop: render", () => {
+		it("labels the thumb with the id of its render element", async () => {
+			await render(SliderLabelRender, { id: "custom" });
+
+			await expect.element(page.getByText("Volume")).toHaveAttribute("id", "custom");
+			await expect.element(page.getByRole("slider")).toHaveAttribute("aria-labelledby", "custom");
+		});
+
+		it("doesn't reference a missing id when the render element removes it", async () => {
+			await render(SliderLabelRender, { removeId: true });
+
+			await expect.element(page.getByText("Volume")).not.toHaveAttribute("id");
+			await expect.element(page.getByRole("slider")).not.toHaveAttribute("aria-labelledby");
+		});
 	});
 });

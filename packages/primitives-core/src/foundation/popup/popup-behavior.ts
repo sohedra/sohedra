@@ -95,6 +95,11 @@ export interface PopupBehavior {
 	 */
 	readonly lostTrigger?: "close" | undefined;
 	/**
+	 * What a close that names no element (Escape, an outside press) reports as its trigger: none
+	 * (`none`). Absent, the trigger the popup is open from, while it is still registered.
+	 */
+	readonly closeTrigger?: "none" | undefined;
+	/**
 	 * What an accepted opening that no trigger owns does with the payload the last trigger
 	 * forwarded: drops it. Absent, keeps it.
 	 */
@@ -187,6 +192,7 @@ export const POPUP_BEHAVIOR = {
 		hover: { mouseOnly: false, delay: "rest" },
 		side: "bottom",
 		positioner: { inertWhileClosed: true },
+		closeTrigger: "none",
 	},
 } as const satisfies Record<string, PopupBehavior>;
 

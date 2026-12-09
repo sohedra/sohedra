@@ -36,6 +36,8 @@ const EXEMPTIONS: Record<string, string> = {
 		"The pressable-part wiring is named for the element it makes, a button; the file for what it holds, button semantics.",
 	"packages/primitives-web/src/foundation/kernel/kernel-claim.svelte.ts#useClaimedId":
 		"A claim's second side: `attachClaim` makes the claim and `useClaimedId` hands out the claimed id, one idea in one file.",
+	"packages/primitives-web/src/foundation/kernel/kernel-claim.svelte.ts#attachRenderedId":
+		"What a part whose id another element names claims: the id its element renders with, read while it is in the document as `attachClaim` holds a claim; one idea in one file.",
 	"packages/primitives-core/src/foundation/presence/presence.svelte.ts#prefix":
 		"A unit's namesake block: `Presence`, a plain noun as plain blocks are, in the file named after its unit.",
 	// Layers (architecture.md § Units), keyed `<unit folder>-><unit it imports>`.

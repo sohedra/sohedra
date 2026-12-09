@@ -7,6 +7,7 @@ import { page, userEvent } from "vitest/browser";
 import type { Accordion } from "#lib/components/accordion/index.js";
 
 import AccordionDemo from "./fixtures/accordion-demo.svelte";
+import AccordionTriggerRender from "./fixtures/accordion-trigger-render.svelte";
 
 describe("Accordion.Trigger", () => {
 	it("renders the disabled attribute when disabled", async () => {
@@ -102,5 +103,23 @@ describe("Accordion.Trigger", () => {
 		await expect.element(trigger).toBeDisabled();
 		await expect.element(trigger).toHaveAttribute("data-disabled");
 		expect(seen).toBe(true);
+	});
+
+	describe("prop: render", () => {
+		it("labels the panel with the id of its render element", async () => {
+			await render(AccordionTriggerRender, { id: "custom" });
+
+			await expect
+				.element(page.getByRole("button", { name: "Trigger" }))
+				.toHaveAttribute("id", "custom");
+			await expect.element(page.getByText("Panel")).toHaveAttribute("aria-labelledby", "custom");
+		});
+
+		it("doesn't reference a missing id when the render element removes it", async () => {
+			await render(AccordionTriggerRender, { removeId: true });
+
+			await expect.element(page.getByRole("button", { name: "Trigger" })).not.toHaveAttribute("id");
+			await expect.element(page.getByText("Panel")).not.toHaveAttribute("aria-labelledby");
+		});
 	});
 });

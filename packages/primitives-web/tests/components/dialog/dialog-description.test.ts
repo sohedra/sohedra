@@ -15,6 +15,7 @@ import type {
 	ConformanceWrapperProps,
 } from "../../conformance/conformance-setup.js";
 import DialogDemo from "./fixtures/dialog-demo.svelte";
+import DialogLabelRender from "./fixtures/dialog-label-render.svelte";
 import DialogRootTriggerWrapper from "./fixtures/dialog-root-trigger-wrapper.svelte";
 
 /** The dialog entry, where the server finds each part. */
@@ -55,5 +56,45 @@ describe("Dialog.Description", () => {
 		await expect
 			.element(page.getByRole("dialog"))
 			.toHaveAttribute("aria-describedby", "custom-description");
+	});
+
+	describe("prop: render", () => {
+		it("describes the popup with the id of its render element", async () => {
+			await render(DialogLabelRender, { part: "description", id: "custom" });
+
+			await expect.element(page.getByText("Description")).toHaveAttribute("id", "custom");
+			await expect.element(page.getByRole("dialog")).toHaveAttribute("aria-describedby", "custom");
+		});
+
+		it("doesn't reference a missing id when the render element removes it", async () => {
+			await render(DialogLabelRender, { part: "description", removeId: true });
+
+			await expect.element(page.getByText("Description")).not.toHaveAttribute("id");
+			await expect.element(page.getByRole("dialog")).not.toHaveAttribute("aria-describedby");
+		});
+	});
+
+	describe("with two descriptions", () => {
+		it("doesn't let an older description without an id clear the newer description", async () => {
+			const screen = await render(DialogLabelRender, { part: "description", two: true });
+
+			const popup = page.getByRole("dialog");
+			await expect.element(popup).toHaveAttribute("aria-describedby", "new-description");
+
+			await screen.rerender({ oldRender: true, removeId: true });
+			await expect.element(page.getByText("Old")).not.toHaveAttribute("id");
+			await expect.element(popup).toHaveAttribute("aria-describedby", "new-description");
+		});
+
+		it("doesn't let an older description that unmounts clear the newer description", async () => {
+			const screen = await render(DialogLabelRender, { part: "description", two: true });
+
+			const popup = page.getByRole("dialog");
+			await expect.element(popup).toHaveAttribute("aria-describedby", "new-description");
+
+			await screen.rerender({ withOld: false });
+			await expect.element(page.getByText("Old")).not.toBeInTheDocument();
+			await expect.element(popup).toHaveAttribute("aria-describedby", "new-description");
+		});
 	});
 });

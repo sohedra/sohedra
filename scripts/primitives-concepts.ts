@@ -158,8 +158,6 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: a named options object (findings row F33, quality pass).",
 	"packages/primitives-web/src/components/drawer/drawer-swipe.ts#flag:ignoreScrollable":
 		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-web/src/components/navigation-menu/navigation-menu-sizing.svelte.ts#flag:force":
-		"todo: a named options object (findings row F33, quality pass).",
 	"packages/primitives-web/src/foundation/gesture/gesture-scrollable.ts#flag:allowOverflowIntent":
 		"todo: a named options object (findings row F33, quality pass).",
 	// Moves (F9) and the platform shape, from the restructure's dry run.
