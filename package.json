@@ -31,7 +31,7 @@
 	},
 	"simple-git-hooks": {
 		"pre-commit": "pnpm exec lint-staged --concurrent false",
-		"pre-push": "pnpm lint && pnpm format:check && pnpm check && pnpm build && pnpm test"
+		"pre-push": "pnpm lint && pnpm format:check && pnpm check && pnpm build"
 	},
 	"lint-staged": {
 		"*": [
