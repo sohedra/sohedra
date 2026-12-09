@@ -43,9 +43,10 @@ function enableAnimations() {
 
 const items = (...texts: string[]) => texts.map((text) => ({ text }));
 
-// WebKit on macOS moves no caret on Home and End (they scroll), so its caret stays put there; in
-// every engine the key's default action isn't prevented.
-const homeEndMoveCaret = server.browser !== "webkit";
+// WebKit on macOS moves no caret on Home and End (they scroll), so its caret stays put there; WebKit
+// elsewhere moves it as the other engines do. In every engine the key's default action isn't
+// prevented.
+const homeEndMoveCaret = server.browser !== "webkit" || server.platform !== "darwin";
 
 /** Whether the last key press's default action was prevented, read once it reached the window. */
 function trackKeyDefaults(): () => boolean {

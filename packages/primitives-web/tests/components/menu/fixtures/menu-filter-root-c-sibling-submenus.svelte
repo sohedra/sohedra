@@ -7,6 +7,9 @@
 	import { Menu } from "#lib/components/menu/index.js";
 
 	let { onRootInputFocus }: { onRootInputFocus?: () => void } = $props();
+
+	// A set width, so a submenu fits beside the menu whatever width an engine gives a text input.
+	const inputStyle = "width: 10rem";
 </script>
 
 {#snippet submenu(label: string, delay: number)}
@@ -16,7 +19,7 @@
 			<Menu.Portal>
 				<Menu.Positioner>
 					<Menu.Popup>
-						<Menu.Input aria-label={`Filter ${label}`} />
+						<Menu.Input aria-label={`Filter ${label}`} style={inputStyle} />
 						<Menu.List>
 							<Menu.Item>Option</Menu.Item>
 						</Menu.List>
@@ -33,7 +36,11 @@
 		<Menu.Portal>
 			<Menu.Positioner>
 				<Menu.Popup>
-					<Menu.Input aria-label="Filter actions" onfocus={() => onRootInputFocus?.()} />
+					<Menu.Input
+						aria-label="Filter actions"
+						style={inputStyle}
+						onfocus={() => onRootInputFocus?.()}
+					/>
 					<Menu.List>
 						{@render submenu("Move to folder", 0)}
 						{@render submenu("Share", 50)}

@@ -14,6 +14,8 @@
 		...menubarProps
 	}: MenubarProps & { variant?: "contained" | "detached" | "multiple" } = $props();
 
+	// As wide as its triggers: an open menu's backdrop covers all but the menubar's own box.
+	const style = "display: flex; width: max-content";
 	const handle = Menu.createHandle<MenuDefinition>();
 	const entries = Object.entries(menuContents);
 </script>
@@ -29,7 +31,7 @@
 {/snippet}
 
 {#if variant === "contained"}
-	<Menubar {...menubarProps} style="max-width: 25vw; display: flex">
+	<Menubar {...menubarProps} {style}>
 		{#each entries as [key, menu] (key)}
 			<Menu.Root>
 				<Menu.Trigger data-testid={menu.triggerTestId}>{menu.label}</Menu.Trigger>
@@ -38,7 +40,7 @@
 		{/each}
 	</Menubar>
 {:else if variant === "detached"}
-	<Menubar {...menubarProps} style="max-width: 25vw; display: flex">
+	<Menubar {...menubarProps} {style}>
 		{#each entries as [key, menu] (key)}
 			<Menu.Trigger {handle} payload={menu} data-testid={menu.triggerTestId}
 				>{menu.label}</Menu.Trigger
@@ -51,7 +53,7 @@
 		{/snippet}
 	</Menu.Root>
 {:else}
-	<Menubar {...menubarProps} style="max-width: 25vw; display: flex">
+	<Menubar {...menubarProps} {style}>
 		<Menu.Root>
 			{#snippet children({ payload })}
 				{#each entries as [key, menu] (key)}
