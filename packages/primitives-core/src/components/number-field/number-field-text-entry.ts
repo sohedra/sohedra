@@ -33,6 +33,7 @@ import type { IncrementParams } from "./number-field-store.svelte.js";
 import type {
 	NumberFieldRootChangeEventDetails,
 	NumberFieldRootCommitEventReason,
+	NumberFieldStep,
 	StepModifiers,
 } from "./number-field-types.js";
 
@@ -73,7 +74,7 @@ export interface NumberFieldTextEntryView<T extends PlatformTypes = PlatformType
 	setValue(
 		unvalidated: number | null,
 		details: NumberFieldRootChangeEventDetails<T>,
-		modifiers?: StepModifiers,
+		step?: NumberFieldStep,
 	): boolean;
 	increment(amount: number, params: IncrementParams<T>): boolean;
 	commit(

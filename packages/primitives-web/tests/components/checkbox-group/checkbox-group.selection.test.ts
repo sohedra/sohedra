@@ -1,6 +1,6 @@
-// CheckboxGroup's value: its element, which checkboxes its value checks, onValueChange and its
-// cancel, defaultValue (two groups' defaults kept apart), and disabled. The parent checkbox's
-// presses are in checkbox/checkbox-root.selection.test.ts.
+// CheckboxGroup's value: its element, which checkboxes it checks, onValueChange and its cancel,
+// defaultValue (two groups' kept apart), disabled, and the parent's cycle with `indeterminate`
+// forced, around a nested group and in a Field. Other presses: checkbox-root.selection.test.ts.
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
@@ -9,6 +9,8 @@ import type { CheckboxGroupChangeEventDetails } from "#lib/components/checkbox-g
 import CheckboxGroup from "#lib/components/checkbox-group/checkbox-group.svelte";
 
 import CheckboxGroupDemo, { type CheckboxSpec } from "./fixtures/checkbox-group-demo.svelte";
+import CheckboxGroupInField from "./fixtures/checkbox-group-in-field.svelte";
+import CheckboxGroupNested from "./fixtures/checkbox-group-nested.svelte";
 
 /** Checkboxes with these props, each in a Field.Item when `item`. */
 const boxes = (list: Array<Record<string, unknown>>, extra: Partial<CheckboxSpec> = {}) =>
@@ -283,6 +285,174 @@ describe("CheckboxGroup", () => {
 			for (const id of ["red", "green", "blue"]) {
 				await expect.element(screen.getByTestId(id)).toHaveAttribute("aria-disabled", "true");
 			}
+		});
+	});
+
+	describe("with a parent checkbox whose indeterminate the app forces", () => {
+		const allValues = ["a", "b", "c"];
+		const cancel = (_: string[], details: CheckboxGroupChangeEventDetails) => details.cancel();
+
+		/** The parent (`indeterminate` as given) and a child per value, `disabled` ones disabled. */
+		const specs = (indeterminate: boolean, disabled = ""): CheckboxSpec[] => [
+			{ key: "parent", props: { parent: true, indeterminate, "data-testid": "parent" } },
+			...allValues.map((value) => ({
+				key: value,
+				props: { value, disabled: value === disabled, "data-testid": value },
+			})),
+		];
+
+		/** The values of the children shown checked. */
+		const checked = () =>
+			allValues.filter(
+				(value) => page.getByTestId(value).element().getAttribute("aria-checked") === "true",
+			);
+
+		/** The group bound to an empty value, its children cycled to none from the mixed ["a"]. */
+		async function cycledToNone() {
+			const screen = await render(CheckboxGroupDemo, {
+				binding: true,
+				initial: [],
+				group: { allValues },
+				checkboxes: specs(false),
+			});
+			const parent = screen.getByTestId("parent");
+			await userEvent.click(screen.getByTestId("a"));
+			await userEvent.click(parent);
+			await expect.poll(checked).toEqual(allValues);
+			await userEvent.click(parent);
+			await expect.poll(checked).toEqual([]);
+			await screen.rerender({ checkboxes: specs(true) });
+			await expect.element(parent).toHaveAttribute("aria-checked", "mixed");
+			return { screen, parent };
+		}
+
+		it("returns to the mixed value once no longer forced after a full cycle", async () => {
+			const { screen, parent } = await cycledToNone();
+
+			await screen.rerender({ checkboxes: specs(false) });
+			await expect.element(parent).toHaveAttribute("aria-checked", "false");
+			await userEvent.click(parent);
+
+			await expect.poll(checked).toEqual(["a"]);
+		});
+
+		it("checks every child while forced indeterminate after a full cycle", async () => {
+			const { parent } = await cycledToNone();
+
+			await userEvent.click(parent);
+
+			await expect.poll(checked).toEqual(allValues);
+		});
+
+		it("keeps the mixed value when a press while forced indeterminate is canceled", async () => {
+			const { screen, parent } = await cycledToNone();
+
+			await screen.rerender({ group: { allValues, onValueChange: cancel } });
+			await userEvent.click(parent);
+			await expect.poll(checked).toEqual([]);
+
+			await screen.rerender({ group: { allValues }, checkboxes: specs(false) });
+			await expect.element(parent).toHaveAttribute("aria-checked", "false");
+			await userEvent.click(parent);
+
+			await expect.poll(checked).toEqual(["a"]);
+		});
+
+		it("keeps the cycle when forced indeterminate while already mixed", async () => {
+			// An unchecked disabled child keeps the group mixed once all the others are checked.
+			const screen = await render(CheckboxGroupDemo, {
+				binding: true,
+				initial: [],
+				group: { allValues },
+				checkboxes: specs(false, "a"),
+			});
+			const parent = screen.getByTestId("parent");
+			await userEvent.click(screen.getByTestId("b"));
+			await userEvent.click(parent);
+			await expect.element(parent).toHaveAttribute("aria-checked", "mixed");
+			await expect.poll(checked).toEqual(["b", "c"]);
+
+			await screen.rerender({ checkboxes: specs(true, "a") });
+			await userEvent.click(parent);
+			await expect.poll(checked).toEqual([]);
+
+			await screen.rerender({ checkboxes: specs(false, "a") });
+			await userEvent.click(parent);
+			await expect.poll(checked).toEqual(["b"]);
+		});
+	});
+
+	describe("with a nested group whose parent forces the outer parent's indeterminate", () => {
+		const leaves = ["x", "y", "n1", "n2"];
+
+		/** The leaves shown checked. */
+		const checked = () =>
+			leaves.filter(
+				(value) => page.getByTestId(value).element().getAttribute("aria-checked") === "true",
+			);
+
+		it.each([
+			{
+				name: "returns the outer parent to the value the nested parent set",
+				clicked: ["nested-parent"],
+				before: ["n1", "n2"],
+				expected: [leaves, [], ["n1", "n2"]],
+			},
+			{
+				// Checking all lands on the value the outer parent last proposed.
+				name: "checks all from the outer parent after a nested child is unchecked twice",
+				clicked: ["outer-parent", "n1", "outer-parent", "n1"],
+				before: ["x", "y", "n2"],
+				expected: [leaves],
+			},
+			{
+				// The nested group appends its value, so the outer value comes back in another order.
+				name: "returns the outer parent to its mixed value after a nested child goes and comes back",
+				clicked: ["x", "outer-parent", "n1", "n1"],
+				before: leaves,
+				expected: [[], ["x"]],
+			},
+			{
+				name: "checks all from the outer parent after a nested child is checked after a full cycle",
+				clicked: ["x", "outer-parent", "outer-parent", "n1"],
+				before: ["n1"],
+				expected: [leaves, [], leaves],
+			},
+		])("$name", async ({ clicked, before, expected }) => {
+			const screen = await render(CheckboxGroupNested);
+
+			for (const id of clicked) {
+				await userEvent.click(screen.getByTestId(id));
+			}
+			await expect.poll(checked).toEqual(before);
+
+			for (const leavesChecked of expected) {
+				await userEvent.click(screen.getByTestId("outer-parent"));
+				await expect.poll(checked).toEqual(leavesChecked);
+			}
+		});
+	});
+
+	describe("with a parent checkbox in a Field", () => {
+		it("drops data-dirty once the parent returns to the initial value", async () => {
+			const screen = await render(CheckboxGroupInField, {
+				field: { name: "fruits" },
+				group: { defaultValue: ["banana", "apple"], allValues: ["apple", "banana", "cherry"] },
+				checkboxes: [
+					{ props: { parent: true, "data-testid": "parent" } },
+					...["apple", "banana", "cherry"].map((value) => ({ props: { value }, item: true })),
+				],
+			});
+			const group = screen.getByRole("group");
+			const parent = screen.getByTestId("parent");
+
+			await userEvent.click(parent);
+			await userEvent.click(parent);
+			await expect.element(group).toHaveAttribute("data-dirty", "");
+
+			await userEvent.click(parent);
+
+			await expect.element(group).not.toHaveAttribute("data-dirty");
 		});
 	});
 });

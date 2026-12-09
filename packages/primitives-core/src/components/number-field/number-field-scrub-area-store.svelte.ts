@@ -124,13 +124,16 @@ export class NumberFieldScrubAreaStore<T extends PlatformTypes = PlatformTypes> 
 			return;
 		}
 		this.#didMove = true;
-		const amount = steps * root.stepAmount(modifiers);
+		const stepAmount = root.stepAmount(modifiers);
+		const amount = steps * stepAmount;
 		if (amount === 0) {
 			return;
 		}
 		root.releaseText();
-		root.increment(Math.abs(amount), {
-			direction: amount >= 0 ? 1 : -1,
+		const direction = amount >= 0 ? 1 : -1;
+		root.increment(stepAmount, {
+			direction,
+			steps: steps * direction,
 			event,
 			reason: REASONS.scrub,
 			modifiers,

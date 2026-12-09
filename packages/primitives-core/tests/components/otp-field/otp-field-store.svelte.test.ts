@@ -503,3 +503,51 @@ describe("OTPField text events", () => {
 		expect(field.setTouched).toHaveBeenCalledOnce();
 	});
 });
+
+describe("OTPFieldStore, a value that shrinks from outside", () => {
+	const typing = { prevented: false };
+
+	/** A controlled field of four slots holding "1234", with slot `index` focused. */
+	function focusedAt(index: number) {
+		const context = setup({ value: "1234" });
+		context.store.slotFocusIn({}, index, typing);
+		context.focus.mockClear();
+		return context;
+	}
+
+	it.each([
+		{ name: "cleared", next: "", index: 0 },
+		{ name: "shortened", next: "12", index: 2 },
+	])("moves focus to the first empty slot when it is $name past the focused slot", (row) => {
+		const { props, store, elements, focus, destroy } = focusedAt(3);
+
+		props.value = row.next;
+		flushSync();
+
+		expect(focus).toHaveBeenCalledExactlyOnceWith(elements[row.index], { select: true });
+		expect(store.activeIndex).toBe(row.index);
+		destroy();
+	});
+
+	it("leaves focus on a slot the shorter value still reaches", () => {
+		const { props, store, focus, destroy } = focusedAt(1);
+
+		props.value = "12";
+		flushSync();
+
+		expect(focus).not.toHaveBeenCalled();
+		expect(store.activeIndex).toBe(1);
+		destroy();
+	});
+
+	it("moves no focus while no slot is focused", () => {
+		const { props, store, focus, destroy } = setup({ value: "1234" });
+
+		props.value = "";
+		flushSync();
+
+		expect(focus).not.toHaveBeenCalled();
+		expect(store.activeIndex).toBe(0);
+		destroy();
+	});
+});

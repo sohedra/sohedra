@@ -1,4 +1,4 @@
-// CollapsibleTriggerStore: its own `disabled` replaces its collapsible's when set, its state, and a
+// CollapsibleTriggerStore: disabled by its own `disabled` or by its collapsible's, its state, and a
 // press refused while disabled.
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
@@ -46,15 +46,20 @@ describe("CollapsibleTriggerStore", () => {
 		expect(trigger.disabled).toBe(false);
 	});
 
-	it("replaces its collapsible's disabled state with its own once set", () => {
-		const { props, trigger, collapsible } = setup({ root: true, trigger: false });
-		expect(trigger.disabled).toBe(false);
-		expect(trigger.state.disabled).toBe(false);
-		expect(collapsible.state.disabled).toBe(true);
-		props.root = false;
-		props.trigger = true;
+	it("stays disabled while its collapsible is, even with its own disabled set to false", () => {
+		const { trigger, collapsible } = setup({ root: true, trigger: false });
 		expect(trigger.disabled).toBe(true);
 		expect(trigger.state.disabled).toBe(true);
+		expect(collapsible.state.disabled).toBe(true);
+	});
+
+	it("is disabled by its own disabled while its collapsible isn't", () => {
+		const { props, trigger, collapsible } = setup({ root: false, trigger: true });
+		expect(trigger.disabled).toBe(true);
+		expect(trigger.state.disabled).toBe(true);
+		expect(collapsible.state.disabled).toBe(false);
+		props.trigger = false;
+		expect(trigger.disabled).toBe(false);
 	});
 
 	it("toggles the collapsible on a press, and refuses one while disabled", () => {

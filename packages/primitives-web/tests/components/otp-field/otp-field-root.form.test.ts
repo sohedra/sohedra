@@ -1,6 +1,6 @@
-// OTPField.Root in a form: the hidden input that holds its value and native validity, the `input`
-// and `change` events it fires for the user's entries, what browser autofill sets on it, automatic
-// submission when the code completes (also from Sohedra's Form and an external form), a reset.
+// OTPField.Root in a form: the hidden input that holds its value and native validity, its size, the
+// `input` and `change` events it fires for the user's entries, what browser autofill sets on it,
+// automatic submission when the code completes (also from Sohedra's Form and other forms), a reset.
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -10,6 +10,7 @@ import { dispatch } from "../../kit/kit-events.js";
 import { pasteText, recordInputEvents } from "../../kit/kit-form.js";
 import OTPFieldInField from "./fixtures/otp-field-in-field.svelte";
 import OTPFieldInForm from "./fixtures/otp-field-in-form.svelte";
+import OTPFieldTwoForms from "./fixtures/otp-field-two-forms.svelte";
 
 /** Renders the demo (in a native form or a Field) and returns its slots and what they show. */
 async function setup(Fixture: typeof OTPFieldInForm, props: Record<string, unknown> = {}) {
@@ -86,6 +87,18 @@ describe("OTPField.Root", () => {
 		});
 	});
 
+	describe("the hidden input's size", () => {
+		it("sits at the viewport's corner with no size while unnamed, until it fails validation", async () => {
+			await inForm({ required: true });
+			const input = document.querySelector<HTMLInputElement>('input[aria-hidden="true"]')!;
+			expect(input.getBoundingClientRect()).toMatchObject({ top: 0, left: 0, width: 0, height: 0 });
+
+			expect(input.checkValidity()).toBe(false);
+
+			expect(input.getBoundingClientRect()).toMatchObject({ width: 1, height: 1 });
+		});
+	});
+
 	describe("the hidden input's events", () => {
 		/** The demo named `otp` in a native form, and the events its hidden input fires from now on. */
 		async function setupEvents(props: Record<string, unknown> = {}) {
@@ -155,7 +168,7 @@ describe("OTPField.Root", () => {
 	});
 
 	describe("hidden input autofill", () => {
-		it("accepts valid hidden-input autofill and preserves focus when autofill is cleared", async () => {
+		it("accepts valid hidden-input autofill and moves focus to the first slot when autofill is cleared", async () => {
 			const onValueChange = vi.fn();
 			const onValueInvalid = vi.fn();
 			const { slots, joined } = await inForm({ name: "otp", onValueChange, onValueInvalid });
@@ -169,7 +182,9 @@ describe("OTPField.Root", () => {
 			autofill("");
 
 			await expect.poll(joined).toBe("");
-			await expect.element(slots.nth(5)).toHaveFocus();
+			await expect.element(slots.first()).toHaveFocus();
+			await expect.element(slots.first()).toHaveAttribute("tabindex", "0");
+			await expect.element(slots.nth(5)).toHaveAttribute("tabindex", "-1");
 			expect(onValueChange.mock.calls.map((call) => call[0])).toEqual(["123456", ""]);
 			expect(onValueInvalid).not.toHaveBeenCalled();
 		});
@@ -392,6 +407,17 @@ describe("OTPField.Root", () => {
 
 			await expect.element(emailInput).toHaveAttribute("aria-invalid", "true");
 			await expect.element(emailInput).toHaveFocus();
+		});
+
+		it("submits its own form when an Input outside a Field mounts later in another form", async () => {
+			const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
+			const onOtherSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
+			const screen = await render(OTPFieldTwoForms, { onSubmit, onOtherSubmit });
+
+			await userEvent.fill(screen.getByRole("textbox").first(), "123456");
+
+			await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+			expect(onOtherSubmit).not.toHaveBeenCalled();
 		});
 
 		it("does not submit the owning form before the OTP becomes complete when enabled", async () => {

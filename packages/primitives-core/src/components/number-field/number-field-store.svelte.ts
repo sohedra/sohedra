@@ -31,6 +31,7 @@ import type {
 	NumberFieldRootCommitEventDetails,
 	NumberFieldRootCommitEventReason,
 	NumberFieldRootState,
+	NumberFieldStep,
 	StepModifiers,
 } from "./number-field-types.js";
 
@@ -108,6 +109,8 @@ export interface IncrementParams<T extends PlatformTypes> {
 	readonly currentValue?: number | null | undefined;
 	/** The modifier keys held: alt steps by `smallStep`, shift by `largeStep`. */
 	readonly modifiers?: StepModifiers | undefined;
+	/** How many steps of `amount` the change makes: any amount for a scrub. @default 1 */
+	readonly steps?: number | undefined;
 }
 
 type ValueCallback<T extends PlatformTypes> =
@@ -314,29 +317,31 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 
 	// 4. Intents
 	/**
-	 * Proposes `unvalidated`: snapped (for a step with `snapOnStep`), clamped (except direct text
-	 * entry with `allowOutOfRange`) and rounded, then `onValueChange` runs and the value is stored
-	 * unless it canceled. Returns whether the change went through.
+	 * Proposes `unvalidated`: for a `step`, moved from its previous value by whole steps in exact
+	 * decimals or snapped (with `snapOnStep`); clamped (except direct text entry with
+	 * `allowOutOfRange`) and rounded. Then `onValueChange` runs and the value is stored unless it
+	 * canceled. Returns whether the change went through.
 	 */
 	setValue = (
 		unvalidated: number | null,
 		details: NumberFieldRootChangeEventDetails<T>,
-		modifiers?: StepModifiers,
+		step?: NumberFieldStep,
 	): boolean => {
-		const direction = details.direction;
 		// Direct text entry (typing, pasting, clearing, autofill) behaves natively; steps clamp.
 		const isInputReason = details.reason.indexOf("input-") === 0 || details.reason === REASONS.none;
 		const shouldClamp = !this.allowOutOfRange || !isInputReason;
 
 		const validated = toValidatedNumber(this.platform.locale, unvalidated, {
-			step: direction ? this.stepAmount(modifiers) * direction : undefined,
+			step: step?.step,
 			minWithDefault: this.minWithDefault,
 			maxWithDefault: this.maxWithDefault,
 			minWithZeroDefault: this.min ?? 0,
 			format: this.format,
 			snapOnStep: this.#props().snapOnStep ?? false,
-			small: modifiers?.altKey ?? false,
+			small: step?.small ?? false,
 			shouldClamp,
+			previousValue: step?.previousValue,
+			steps: step?.steps,
 		});
 
 		// Direct entry reports a change even when the number is unchanged: the typed text may
@@ -369,20 +374,22 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/**
-	 * Steps the value by `amount` in `direction`. An empty field is seeded with 0 instead (clamped
-	 * into range, not snapped: the seed isn't a step).
+	 * Steps the value by `steps` times `amount` in `direction`. An empty field is seeded with 0
+	 * instead (clamped into range, not snapped: the seed isn't a step).
 	 */
 	increment = (amount: number, params: IncrementParams<T>): boolean => {
-		const previous = params.currentValue ?? this.value;
-		if (previous === null) {
+		const previousValue = params.currentValue ?? this.value;
+		if (previousValue === null) {
 			return this.setValue(0, createChangeEventDetails(params.reason, params.event));
 		}
+		const step = amount * params.direction;
+		const steps = params.steps ?? 1;
 		return this.setValue(
-			previous + amount * params.direction,
+			previousValue + step * steps,
 			createChangeEventDetails(params.reason, params.event, undefined, {
 				direction: params.direction,
 			}),
-			params.modifiers,
+			{ previousValue, step, steps, small: params.modifiers?.altKey ?? false },
 		);
 	};
 

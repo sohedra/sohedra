@@ -46,6 +46,25 @@ export function renderPartOnServer<State>(setup: ConformanceSetup<State>): Promi
 	});
 }
 
+/**
+ * `html` as a server would render it whose runtime formats numbers as `server` where this page
+ * formats them as `browser`: every text and attribute value that is exactly `browser`.
+ */
+export function formattedOnServerAs(html: string, browser: string, server: string): string {
+	return html.replaceAll(`>${browser}<`, `>${server}<`).replaceAll(`="${browser}"`, `="${server}"`);
+}
+
+/** The element in `container` whose whole text is `text`, with no child elements. */
+export function elementWithText(container: ParentNode, text: string): Element {
+	const found = Array.from(container.querySelectorAll("*")).find(
+		(element) => element.childElementCount === 0 && element.textContent === text,
+	);
+	if (!found) {
+		throw new Error(`Expected an element with the text "${text}".`);
+	}
+	return found;
+}
+
 /** A container on the page holding `html`, as the browser parsed it. Removed when the test ends. */
 export function serverHtmlOnPage(html: string): HTMLElement {
 	const container = document.body.appendChild(document.createElement("div"));

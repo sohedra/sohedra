@@ -39,5 +39,6 @@ export type {
 	NumberFieldRootState,
 	NumberFieldScrubAreaCursorState,
 	NumberFieldScrubAreaState,
+	NumberFieldStep,
 	StepModifiers,
 } from "./number-field-types.js";

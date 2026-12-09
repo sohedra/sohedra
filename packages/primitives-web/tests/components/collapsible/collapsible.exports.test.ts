@@ -28,7 +28,10 @@ describe("Collapsible exports", () => {
 		};
 		expect(entry.CollapsibleRootDataAttributes).toEqual(openClosed);
 		expect(entry.CollapsiblePanelDataAttributes).toEqual(openClosed);
-		expect(entry.CollapsibleTriggerDataAttributes).toEqual({ panelOpen: "data-panel-open" });
+		expect(entry.CollapsibleTriggerDataAttributes).toEqual({
+			panelOpen: "data-panel-open",
+			disabled: "data-disabled",
+		});
 		expect(entry.CollapsiblePanelCssVariables).toEqual({
 			collapsiblePanelHeight: "--collapsible-panel-height",
 			collapsiblePanelWidth: "--collapsible-panel-width",

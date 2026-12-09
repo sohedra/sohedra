@@ -515,12 +515,19 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		}
 	}
 
-	/** The value changed to `value`: applies the focus queued for it, and drops a stale one. */
+	/**
+	 * The value changed to `value`: applies the focus queued for it, and drops a stale one. With
+	 * none queued, a value that shrank past the focused slot moves focus and the tab stop to its end.
+	 */
 	#settleFocus(value: string): void {
 		const pending = this.#pendingFocus;
 		this.#pendingFocus = null;
 		if (pending && pending.value === value) {
 			this.focusSlot(pending.index);
+		} else if (this.#focused && this.#focusedIndex > value.length) {
+			// Set directly: slots that unmount with the change may not have their new indexes yet.
+			this.#focusedIndex = value.length;
+			this.focusSlot(value.length);
 		}
 	}
 

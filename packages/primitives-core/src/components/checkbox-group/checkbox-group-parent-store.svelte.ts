@@ -1,5 +1,9 @@
 import { type PlatformTypes, RegisteredViews } from "../../foundation/kernel/index.js";
-import { changedSinceProposal, type ParentStatus, parentPress } from "./checkbox-group-rules.js";
+import {
+	type CheckboxGroupLastChange,
+	parentCycleRestarts,
+	parentPress,
+} from "./checkbox-group-rules.js";
 import type { CheckboxGroupChangeEventDetails } from "./checkbox-group-types.js";
 
 /** What a parent checkbox reads of its group, live. */
@@ -32,8 +36,8 @@ const EMPTY: readonly string[] = [];
 
 /**
  * A parent checkbox's coordination with its children: whether it shows checked or mixed, which
- * values a press on it selects (cycling through all, none and the user's own selection), the ids
- * it controls, and the children's disabled states.
+ * values a press on it selects (cycling through all, none and the mixed selection it remembers),
+ * the ids it controls, and the children's disabled states.
  */
 export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
@@ -42,11 +46,8 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 	// 2. Owned objects
 	// The child checkboxes, which register their views.
 	readonly #children = new RegisteredViews<CheckboxChildView>();
-	// Bookkeeping nothing renders: the selection the user made through the children, restored by
-	// the mixed step of the cycle, and the value the cycle last proposed.
-	#userSelection: readonly string[];
-	#lastValue: readonly string[];
-	#status: ParentStatus = $state("mixed");
+	// Nothing renders it: the last change the group made, which the cycle advances from.
+	#lastChange: CheckboxGroupLastChange | null = null;
 
 	// 3. State. `$derived.by` because `#group` is assigned in the constructor.
 	readonly #allValues = $derived.by(() => this.#group.allValues ?? EMPTY);
@@ -75,8 +76,6 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 	/** Pure: reads no context. `deps.group` is a live view of the group that owns the store. */
 	constructor(deps: CheckboxGroupParentStoreDeps<T>) {
 		this.#group = deps.group;
-		this.#userSelection = deps.group.value;
-		this.#lastValue = this.#userSelection;
 	}
 
 	/** Whether the child checkbox `value` is checked. */
@@ -86,27 +85,27 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 
 	// 4. Intents
 	/**
-	 * A press on the parent checkbox: selects all, none, or the user's own selection. A value set
-	 * from outside since the last press becomes the user's selection, and the cycle starts again.
+	 * A press on the parent checkbox: selects all, none, or the mixed selection, leaving disabled
+	 * children as they are. A value set from outside, or `forcedIndeterminate` (the parent's own
+	 * `indeterminate`) while the group isn't mixed, starts the cycle again from the value.
 	 */
-	toggleParent = (details: CheckboxGroupChangeEventDetails<T>): void => {
-		if (changedSinceProposal(this.#group.value, this.#lastValue)) {
-			this.#userSelection = this.#group.value;
-			this.#status = "mixed";
-		}
+	toggleParent = (
+		details: CheckboxGroupChangeEventDetails<T>,
+		forcedIndeterminate: boolean,
+	): void => {
+		const value = this.#group.value;
+		const lastChange = parentCycleRestarts(
+			value,
+			this.#lastChange,
+			forcedIndeterminate && !this.indeterminate,
+		)
+			? null
+			: this.#lastChange;
 		const children = this.#children.all;
-		const next = parentPress(
-			this.#allValues,
-			this.#userSelection,
-			this.#group.value,
-			this.#status,
-			(value) => children.some((child) => child.value() === value && child.disabled()),
+		const next = parentPress(this.#allValues, value, lastChange, (item) =>
+			children.some((child) => child.value() === item && child.disabled()),
 		);
-		this.#group.setValue(next.value, details);
-		if (!details.isCanceled) {
-			this.#status = next.status;
-			this.#lastValue = next.value;
-		}
+		this.#change(next.value, next.mixed, details, value);
 	};
 
 	/** A press on the child checkbox `value`. */
@@ -121,13 +120,28 @@ export class CheckboxGroupParentStore<T extends PlatformTypes = PlatformTypes> {
 		} else {
 			next.splice(next.indexOf(value), 1);
 		}
-		this.#group.setValue(next, details);
-		if (!details.isCanceled) {
-			this.#userSelection = next;
-			this.#lastValue = next;
-			this.#status = "mixed";
-		}
+		this.#change(next, next, details, undefined);
 	};
+
+	/** Proposes `next` and, unless canceled, remembers the change and the value it landed as. */
+	#change(
+		next: string[],
+		mixed: readonly string[],
+		details: CheckboxGroupChangeEventDetails<T>,
+		from: readonly string[] | undefined,
+	): void {
+		this.#group.setValue(next, details);
+		if (details.isCanceled) {
+			return;
+		}
+		this.#lastChange = {
+			proposed: next,
+			// A full selection isn't a mixed one to return to, even once `allValues` grows.
+			mixed: mixed.length < this.#allValues.length ? mixed : EMPTY,
+			from,
+			stored: this.#group.value,
+		};
+	}
 
 	/** A child checkbox registers its view; returns its release. */
 	registerChild = (view: CheckboxChildView): (() => void) => this.#children.register(view);

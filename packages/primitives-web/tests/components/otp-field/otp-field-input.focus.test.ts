@@ -1,12 +1,13 @@
 // Where focus and the selection go in an OTPField.Input: after typing and pasting (also when the
-// change is canceled or invalid), when a later empty slot is focused, on a press, and with the focus
-// and blur handlers an app composes onto a slot.
-import { describe, expect, it } from "vitest";
+// change is canceled or invalid), when a later empty slot is focused or the value shrinks from
+// outside, on a press, and with the focus and blur handlers an app composes onto a slot.
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { type Locator, userEvent } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
 import { pasteText } from "../../kit/kit-form.js";
+import OTPFieldControlled from "./fixtures/otp-field-controlled.svelte";
 import OTPFieldDemo, { type SlotSpec } from "./fixtures/otp-field-demo.svelte";
 
 /** Renders the demo and returns its slots and what they show. */
@@ -80,6 +81,100 @@ describe("OTPField.Input", () => {
 
 			await expect.poll(values).toEqual(["1", "2", "9", "9", "5", "6"]);
 			await expect.poll(focused).toBe(slots.nth(4).element());
+		});
+	});
+
+	describe("when the value shrinks from outside", () => {
+		it.each([
+			{ name: "cleared", next: "", index: 0 },
+			{ name: "shortened", next: "12", index: 2 },
+		])("moves focus to the first empty slot when the value is $name", async (row) => {
+			const { screen, slots } = await setup({ value: "111111" });
+			const last = slots.nth(5).element();
+			last.focus();
+			await expect.poll(focused).toBe(last);
+
+			await screen.rerender({ value: row.next });
+
+			const target = slots.nth(row.index).element();
+			await expect.poll(focused).toBe(target);
+			expect(target).toHaveAttribute("tabindex", "0");
+			expect(last).toHaveAttribute("tabindex", "-1");
+		});
+
+		it("keeps focus on the tab stop when leading slots unmount as the value is cleared", async () => {
+			const keyed = (keys: string[]) => keys.map((key) => ({ key }));
+			const { screen, slots } = await setup({
+				value: "123456",
+				slots: keyed(["0", "1", "2", "3", "4", "5"]),
+			});
+			const last = slots.nth(5).element();
+			last.focus();
+			await expect.poll(focused).toBe(last);
+			// The slot-count warning can lag one update behind a `length` change.
+			vi.spyOn(console, "warn").mockImplementation(() => {});
+
+			await screen.rerender({ length: 3, value: "", slots: keyed(["3", "4", "5"]) });
+
+			await expect.poll(() => slots.elements().length).toBe(3);
+			const [first, , third] = slots.elements();
+			await expect.poll(focused).toBe(first);
+			expect(first).toHaveAttribute("tabindex", "0");
+			expect(third).toHaveAttribute("tabindex", "-1");
+		});
+
+		it("keeps focus on a slot the shorter value still reaches", async () => {
+			const { screen, slots } = await setup({ value: "111111" });
+			const second = slots.nth(1).element();
+			second.focus();
+			await expect.poll(focused).toBe(second);
+
+			await screen.rerender({ value: "111" });
+
+			await expect.element(slots.nth(3)).toHaveValue("");
+			expect(focused()).toBe(second);
+		});
+
+		it("doesn't move focus into the field when the value is cleared while focus is outside", async () => {
+			const screen = await render(OTPFieldControlled, { initial: "111111", apply: "" });
+			const slots = screen.getByRole("textbox");
+			const button = screen.getByRole("button", { name: "Apply value" });
+			button.element().focus();
+
+			// The app clears the value: a click that moves no focus.
+			dispatch(button, "click");
+
+			await expect.element(slots.first()).toHaveValue("");
+			expect(focused()).toBe(button.element());
+		});
+
+		it("takes typing and Backspace after the app clears the value while a slot is focused", async () => {
+			const screen = await render(OTPFieldControlled, { acceptAfter: 0, apply: "" });
+			const slots = screen.getByRole("textbox");
+			const slotInputs = () =>
+				document.querySelectorAll<HTMLInputElement>('input:not([aria-hidden="true"])');
+			const joined = () => Array.from(slotInputs(), (input) => input.value).join("");
+			await userEvent.fill(slots.first(), "111111");
+			await expect.poll(joined).toBe("111111");
+			await expect.poll(focused).toBe(slots.nth(5).element());
+
+			// The app clears the value: a click that moves no focus.
+			dispatch(screen.getByRole("button", { name: "Apply value" }), "click");
+
+			await expect.poll(joined).toBe("");
+			await expect.poll(focused).toBe(slots.first().element());
+
+			await userEvent.keyboard("9");
+			await expect.poll(focused).toBe(slots.nth(1).element());
+			await userEvent.keyboard("8");
+			await expect.poll(joined).toBe("98");
+			await expect.poll(focused).toBe(slots.nth(2).element());
+
+			await userEvent.keyboard("{Backspace}");
+			await expect.poll(focused).toBe(slots.nth(1).element());
+			await userEvent.keyboard("{Backspace}");
+			await expect.poll(joined).toBe("");
+			await expect.poll(focused).toBe(slots.first().element());
 		});
 	});
 

@@ -31,6 +31,18 @@ export interface StepModifiers {
 	readonly shiftKey?: boolean | undefined;
 }
 
+/** The step a change makes: from which value, by how much and how many times. */
+export interface NumberFieldStep {
+	/** The value the step moves from. */
+	readonly previousValue: number;
+	/** One step's signed amount. */
+	readonly step: number;
+	/** How many steps the change makes: any amount for a scrub. */
+	readonly steps: number;
+	/** Whether it is a small (alt) step, which snaps to the nearest grid point. */
+	readonly small: boolean;
+}
+
 /** Why the value changed. */
 export type NumberFieldRootChangeEventReason =
 	| typeof REASONS.inputChange

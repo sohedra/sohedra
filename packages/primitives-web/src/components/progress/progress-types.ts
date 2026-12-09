@@ -40,7 +40,8 @@ export interface ProgressRootProps extends SohedraComponentProps<
 	getAriaValueText?: ((formattedValue: string, value: number | null) => string) | undefined;
 	/**
 	 * The locale used by `Intl.NumberFormat` when formatting the value.
-	 * Defaults to the user's runtime locale.
+	 * Defaults to the user's runtime locale. When server rendering, pass the page's locale, so the
+	 * server's text matches what the browser shows.
 	 */
 	locale?: Intl.LocalesArgument | undefined;
 	/**

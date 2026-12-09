@@ -1,4 +1,5 @@
 import type { LocaleService } from "../kernel/index.js";
+import { getDecimalPrecision, shiftDecimal } from "./number-decimal.js";
 import { parseNumber } from "./number-parse.js";
 import { clamp } from "./number-range.js";
 import type { NumberFormatOptionsWithRounding } from "./number-types.js";
@@ -21,6 +22,13 @@ export function hasNumberFormatRoundingOptions(format?: NumberFormatOptionsWithR
 	);
 }
 
+/** `rounded` in place of `value` when they differ by no more than `tolerance` and the cap. */
+function cleanWithinTolerance(value: number, tolerance: number, rounded: number): number {
+	return Math.abs(rounded - value) <= Math.min(tolerance, MAX_FLOATING_POINT_CLEANUP_DELTA)
+		? rounded
+		: value;
+}
+
 /**
  * `value` without binary floating-point noise (`0.1 + 0.2`). With rounding options in `format`,
  * the value as that format rounds it; without, a delta-bounded cleanup to 15 significant digits
@@ -36,15 +44,13 @@ export function removeFloatingPointErrors(
 	}
 
 	if (!format || !hasNumberFormatRoundingOptions(format)) {
-		const roundedValue = parseFloat(value.toPrecision(15));
-		const cleanupDelta = Math.abs(roundedValue - value);
 		// The relative epsilon alone is too permissive at large magnitudes: from the 2^19 binade up,
 		// a single ULP exceeds the absolute cap, so noise there is left rather than risk real digits.
-		const cleanupTolerance = Math.min(
+		return cleanWithinTolerance(
+			value,
 			Number.EPSILON * Math.max(1, Math.abs(value)),
-			MAX_FLOATING_POINT_CLEANUP_DELTA,
+			Number(value.toPrecision(15)),
 		);
-		return cleanupDelta <= cleanupTolerance ? roundedValue : value;
 	}
 
 	const formatter = locale.numberFormat("en-US", {
@@ -64,44 +70,101 @@ export function removeFloatingPointErrors(
 	return formatter.format(roundedValue) === roundedText ? roundedValue : value;
 }
 
-/**
- * Snaps `value` to the grid `base + k * |step|`: to the nearest point with `nearest`, else in
- * `step`'s direction (up for a positive step, down for a negative one).
- */
-function snapToStep(value: number, base: number, step: number, nearest: boolean): number {
-	const stepSize = Math.abs(step);
-	const direction = Math.sign(step);
-	const tolerance = stepSize * STEP_EPSILON_FACTOR * direction;
-	const rawSteps = value - base + tolerance;
+// The positive remainder: a point's place within a tick, even below the grid's origin.
+function modulo(value: number, size: number): number {
+	const remainder = value % size;
+	return remainder < 0 ? remainder + size : remainder;
+}
 
-	if (nearest) {
-		return base + Math.round(rawSteps / step) * step;
+// An app may hold 7 * 0.1 as 0.7000000000000001: the shorter decimal comes back only when the
+// difference is floating-point noise, negligible next to the step.
+function stepOperand(value: number, step: number, places: number, snap: boolean): number {
+	if (getDecimalPrecision(value) <= places) {
+		return value;
+	}
+	const tolerance = Math.abs(step) * STEP_EPSILON_FACTOR;
+	if (snap) {
+		// A price difference can lose digits to cancellation: recover the decimal at the grid's
+		// precision before the extra places force an unsafe integer scale.
+		const rounded = shiftDecimal(Math.round(shiftDecimal(value, places)), -places);
+		return cleanWithinTolerance(value, tolerance, rounded);
+	}
+	return cleanWithinTolerance(
+		value,
+		Math.min(Number.EPSILON * Math.abs(value), tolerance),
+		Number(value.toPrecision(15)),
+	);
+}
+
+// The signed step makes the snap directional, and breaks a nearest tie in the step's direction.
+function snapDistance(distance: number, step: number, nearest: boolean): number {
+	return (nearest ? Math.round : Math.floor)(distance / step) * step;
+}
+
+/**
+ * `steps` whole steps of `step` from `previousValue` in decimal (integers with the decimal point
+ * shifted), snapped to the grid at `base` when there is one; `undefined` when one isn't safe.
+ */
+function stepExactly(
+	previousValue: number,
+	steps: number,
+	step: number,
+	base: number | undefined,
+	nearest: boolean,
+): number | undefined {
+	const stepPlaces = getDecimalPrecision(step);
+	const gridBase = stepOperand(base ?? 0, step, stepPlaces, false);
+	const gridPlaces = Math.max(stepPlaces, getDecimalPrecision(gridBase));
+	const previous = stepOperand(previousValue, step, gridPlaces, base !== undefined && !nearest);
+	const places = Math.max(getDecimalPrecision(previous), gridPlaces);
+
+	const start = shiftDecimal(previous, places);
+	const stride = shiftDecimal(step, places);
+	const origin = shiftDecimal(gridBase, places);
+	const delta = steps * stride;
+	let result = start + delta;
+	if (![start, stride, origin, delta, result].every(Number.isSafeInteger)) {
+		return undefined;
 	}
 
-	const snappedSteps =
-		direction > 0 ? Math.floor(rawSteps / stepSize) : Math.ceil(rawSteps / stepSize);
-	return base + snappedSteps * stepSize;
+	if (base !== undefined) {
+		const size = Math.abs(stride);
+		// Both are reduced first: the distance between two safe integers can be unsafe.
+		const offset = modulo(result, size) - modulo(origin, size);
+		result += snapDistance(offset, stride, nearest) - offset;
+	}
+	return Number.isSafeInteger(result) ? shiftDecimal(result, -places) : undefined;
 }
 
 /** What {@link toValidatedNumber} applies to a value. */
 export interface NumberValidation {
 	/** The signed step that produced the value, or `undefined` for a value that wasn't stepped. */
 	readonly step: number | undefined;
+	/** The lowest value, or the lowest safe integer. */
 	readonly minWithDefault: number;
+	/** The highest value, or the highest safe integer. */
 	readonly maxWithDefault: number;
-	/** The snapping base when there is no `min`: `min`, else `0`. */
+	/** The snapping base: `min`, else `0`. */
 	readonly minWithZeroDefault: number;
+	/** The format whose rounding options round the value. */
 	readonly format: NumberFormatOptionsWithRounding | undefined;
+	/** Whether a step snaps to the grid of `step` from the snapping base. */
 	readonly snapOnStep: boolean;
 	/** A small (alt-key) step: snaps to the nearest grid point instead of directionally. */
 	readonly small: boolean;
+	/** Whether the value is clamped to the range. */
 	readonly shouldClamp: boolean;
+	/** The value the step moved from: whole steps from it move in exact decimals. */
+	readonly previousValue?: number | undefined;
+	/** How many steps of `step` moved from `previousValue`: any amount for a scrub. @default 1 */
+	readonly steps?: number | undefined;
 }
 
 /**
- * A proposed value made valid: snapped to the step grid (with `snapOnStep`), clamped to the
- * range (with `shouldClamp`) and, for stepped values or a rounding format, cleaned of
- * floating-point noise. `null` stays `null`.
+ * A proposed value made valid. A value stepped from `previousValue` by whole steps moves there in
+ * exact decimals; otherwise it snaps to the step grid (with `snapOnStep`) in floating point. Then
+ * it is clamped to the range (with `shouldClamp`) and, after a floating-point step or for a
+ * rounding format, cleaned of floating-point noise. `null` stays `null`.
  */
 export function toValidatedNumber(
 	locale: LocaleService,
@@ -111,18 +174,19 @@ export function toValidatedNumber(
 	if (value === null) {
 		return value;
 	}
-	const { step, minWithDefault, maxWithDefault, format, shouldClamp } = validation;
+	const { step, minWithDefault, maxWithDefault, format, shouldClamp, small } = validation;
+	const previousValue = validation.previousValue;
+	const steps = validation.steps ?? 1;
+	const base = validation.snapOnStep ? validation.minWithZeroDefault : undefined;
+	const wholeMove = previousValue !== undefined && Number.isInteger(steps);
+	const exactValue =
+		step && wholeMove ? stepExactly(previousValue, steps, step, base, small) : undefined;
 
-	let nextValue = value;
-
-	if (step != null && validation.snapOnStep && step !== 0) {
-		const base =
-			validation.small || minWithDefault === Number.MIN_SAFE_INTEGER
-				? validation.minWithZeroDefault
-				: minWithDefault;
-		// Snap before clamping, so a boundary off the grid stays reachable.
-		nextValue = snapToStep(nextValue, base, step, validation.small);
-	}
+	let nextValue =
+		exactValue ??
+		(step && base !== undefined
+			? base + snapDistance(value - base + step * STEP_EPSILON_FACTOR, step, small)
+			: value);
 
 	// Clamp before rounding (a value just outside a fractional bound comes in first), and again
 	// after, in case rounding nudged it back out.
@@ -130,28 +194,23 @@ export function toValidatedNumber(
 		nextValue = clamp(nextValue, minWithDefault, maxWithDefault);
 	}
 
-	// A value that wasn't stepped carries no arithmetic noise: keep every digit.
-	if (step == null && !hasNumberFormatRoundingOptions(format)) {
+	// Only a floating-point step adds noise: cleaning an exact one can drop real digits.
+	const explicitRounding = hasNumberFormatRoundingOptions(format);
+	if ((step == null || exactValue !== undefined) && !explicitRounding) {
 		return nextValue;
 	}
+	nextValue = removeFloatingPointErrors(locale, nextValue, format);
 
-	const roundedValue = removeFloatingPointErrors(locale, nextValue, format);
-	return shouldClamp ? clamp(roundedValue, minWithDefault, maxWithDefault) : roundedValue;
-}
-
-/** The number of fraction digits `num` has (`1e-8` has 8). */
-export function getDecimalPrecision(num: number): number {
-	if (num === 0) {
-		return 0;
+	// Beyond the safe integer scale, snapping or cleanup can erase or reverse a whole step: the
+	// representable move stays. Explicit rounding and the range still win.
+	if (
+		wholeMove &&
+		!explicitRounding &&
+		Math.sign(nextValue - previousValue) !== Math.sign(value - previousValue)
+	) {
+		nextValue = value;
 	}
-	// Small numbers stringify in exponent notation (0.00000001 is "1e-8").
-	if (Math.abs(num) < 1) {
-		const parts = num.toExponential().split("e-");
-		const mantissaDecimalPart = parts[0]!.split(".")[1];
-		return (mantissaDecimalPart ? mantissaDecimalPart.length : 0) + parseInt(parts[1]!, 10);
-	}
-	const decimalPart = num.toString().split(".")[1];
-	return decimalPart ? decimalPart.length : 0;
+	return shouldClamp ? clamp(nextValue, minWithDefault, maxWithDefault) : nextValue;
 }
 
 /** `value` rounded to the nearest point of the grid `min + k * step`, at the grid's precision. */

@@ -1,8 +1,5 @@
-// The pure decisions of a checkbox group: how two values compare, whether the value changed since
-// the parent checkbox proposed it, and what a press on the parent checkbox selects.
-
-/** Where a parent checkbox is in its press cycle: all, none, or the user's own selection. */
-export type ParentStatus = "on" | "off" | "mixed";
+// The pure decisions of a checkbox group: how two values compare, when the parent checkbox's cycle
+// starts again, and what a press on the parent checkbox selects.
 
 const NONE: readonly unknown[] = [];
 
@@ -13,44 +10,68 @@ export function sameItems(a: unknown, b: unknown): boolean {
 	return left.length === right.length && left.every((item, index) => item === right[index]);
 }
 
-/**
- * Whether `value` holds other items than the parent checkbox's last proposal, in any order: the
- * app changed it since, so the parent's cycle starts again from it.
- */
-export function changedSinceProposal(
-	value: readonly string[],
-	proposal: readonly string[],
-): boolean {
-	const proposed = new Set(proposal);
-	return value.length !== proposal.length || value.some((item) => !proposed.has(item));
+/** Whether two values hold the same items, in any order. */
+export function sameValues(a: readonly string[], b: readonly string[]): boolean {
+	return a === b || (a.length === b.length && a.every((item) => b.includes(item)));
+}
+
+/** The last change the group made through its parent checkbox or a child, which the cycle reads. */
+export interface CheckboxGroupLastChange {
+	/** The value the change proposed. */
+	readonly proposed: readonly string[];
+	/** The mixed selection the parent returns to: empty once it holds every value. */
+	readonly mixed: readonly string[];
+	/** The value a parent press changed from; `undefined` for a child's change. */
+	readonly from: readonly string[] | undefined;
+	/** The value once the change landed, which the app may have stored differently or not yet. */
+	readonly stored: readonly string[];
 }
 
 /**
- * What a press on the parent checkbox selects, and the status the cycle moves to. While the user's
- * own selection is all or none of what can be ticked, a press toggles between all and none (the
- * status stays); otherwise it cycles through all, none and the user's selection. A disabled child
- * keeps its state: "all" leaves an unticked one out, "none" keeps a ticked one.
+ * Whether a parent press starts the cycle again from `value`: nothing was changed yet, the value
+ * was set from outside (it is neither what the last change stored nor what it proposed), or the
+ * parent is forced mixed (its own `indeterminate`, as a nested group's) while the group isn't.
+ */
+export function parentCycleRestarts(
+	value: readonly string[],
+	lastChange: CheckboxGroupLastChange | null,
+	forcedMixed: boolean,
+): boolean {
+	return (
+		lastChange === null ||
+		forcedMixed ||
+		(!sameValues(value, lastChange.stored) && !sameValues(value, lastChange.proposed))
+	);
+}
+
+/**
+ * What a press on the parent checkbox selects, and the mixed selection the cycle keeps. Enabled
+ * children go from the last proposal to all, then none, then the mixed selection (all again when
+ * there is none); disabled ones keep their state. A parent change the app kept as it was is
+ * proposed again. The mixed selection comes back in its own order, as a new array.
  */
 export function parentPress(
 	allValues: readonly string[],
-	selection: readonly string[],
 	value: readonly string[],
-	status: ParentStatus,
+	lastChange: CheckboxGroupLastChange | null,
 	isDisabled: (value: string) => boolean,
-): { value: string[]; status: ParentStatus } {
-	// None except the disabled ones that are checked, which can't be changed.
-	const none = allValues.filter((v) => isDisabled(v) && selection.includes(v));
-	// All that can be: the enabled ones, and the disabled ones that are checked.
-	const all = allValues.filter((v) => !isDisabled(v) || selection.includes(v));
+): { value: string[]; mixed: readonly string[] } {
+	const mixed = lastChange?.mixed ?? value;
+	const proposed =
+		lastChange && (!lastChange.from || !sameValues(value, lastChange.from))
+			? lastChange.proposed
+			: value;
+	const isProposed = (item: string) => proposed.includes(item);
+	const isMixed = (item: string) => mixed.includes(item);
+	const enabled = allValues.filter((item) => !isDisabled(item));
+	const allChecked = enabled.every(isProposed);
+	const restoreMixed = !allChecked && !enabled.some(isProposed) && enabled.some(isMixed);
 
-	if (selection.length === all.length || selection.length === 0) {
-		return { value: value.length === all.length ? none : all, status };
-	}
-	if (status === "mixed") {
-		return { value: all, status: "on" };
-	}
-	if (status === "on") {
-		return { value: none, status: "off" };
-	}
-	return { value: selection.slice(), status: "mixed" };
+	const next = allValues.filter((item) =>
+		isDisabled(item) ? value.includes(item) : !allChecked && (!restoreMixed || isMixed(item)),
+	);
+	return {
+		value: next.length === mixed.length && next.every(isMixed) ? mixed.slice() : next,
+		mixed,
+	};
 }

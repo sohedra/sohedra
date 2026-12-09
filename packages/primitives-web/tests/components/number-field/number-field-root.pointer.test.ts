@@ -80,7 +80,8 @@ describe("NumberField.Root", () => {
 
 			await userEvent.click(increase);
 
-			expect(onValueChange.mock.lastCall?.[0]).toBe(100000000000000.1 + 0.1);
+			// 100000000000000.1 + 0.1 === 100000000000000.19 in binary floating point.
+			expect(onValueChange.mock.lastCall?.[0]).toBe(100000000000000.2);
 		});
 	});
 

@@ -1,7 +1,7 @@
 // Collapsible.Trigger: outside a root, disabled by its root or by itself, out of the tab order
 // as a disabled non-native button, and its id.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
@@ -70,6 +70,23 @@ describe("Collapsible.Trigger", () => {
 		await expect.element(trigger).toBeDisabled();
 		await expect.element(trigger).toHaveAttribute("data-disabled");
 		expect(seen).toBe(true);
+	});
+
+	it("stays disabled while the root is, even with its own disabled set to false", async () => {
+		const onOpenChange = vi.fn();
+		await render(CollapsibleDemo, {
+			rootProps: { disabled: true, onOpenChange },
+			triggerProps: { disabled: false },
+			triggerText: "Trigger",
+		});
+		const trigger = page.getByRole("button", { name: "Trigger" });
+		await expect.element(trigger).toBeDisabled();
+		await expect.element(trigger).toHaveAttribute("data-disabled");
+
+		// `force`: a disabled button takes no real click otherwise.
+		await userEvent.click(trigger, { force: true });
+
+		expect(onOpenChange).not.toHaveBeenCalled();
 	});
 
 	it("follows the root's disabled when it sets none", async () => {

@@ -314,7 +314,7 @@ export class CheckboxStore<T extends PlatformTypes = PlatformTypes> {
 		const value = this.value;
 		if (parentGroup) {
 			if (this.isParent) {
-				parentGroup.parent.toggleParent(details);
+				parentGroup.parent.toggleParent(details, this.#props().indeterminate ?? false);
 			} else if (value !== undefined) {
 				parentGroup.parent.toggleChild(value, next, details);
 			}

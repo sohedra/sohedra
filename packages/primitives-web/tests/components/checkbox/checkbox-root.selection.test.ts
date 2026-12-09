@@ -410,6 +410,11 @@ describe("Checkbox.Root", () => {
 				await userEvent.click(parent);
 				await expect.element(checkboxA).toHaveAttribute("aria-checked", "true");
 				await expect.element(checkboxB).toHaveAttribute("aria-checked", "false");
+
+				// Only the disabled child is checked, which is as unchecked as the group gets.
+				await userEvent.click(parent);
+				await expect.element(checkboxA).toHaveAttribute("aria-checked", "true");
+				await expect.element(checkboxB).toHaveAttribute("aria-checked", "true");
 			});
 		});
 

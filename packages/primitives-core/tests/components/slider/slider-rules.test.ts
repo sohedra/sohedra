@@ -374,6 +374,16 @@ describe("resolveThumbCollision", () => {
 		});
 	});
 
+	it("keeps the thumbs past the swap when a controlled range grows by two during it", () => {
+		const result = resolve("swap", [20, 40], [20, 40, 60, 80], [20, 40], 1, 70, 0, 100, 1, 0);
+
+		expect(result).toEqual({
+			value: [20, 60, 70, 80],
+			thumbIndex: 2,
+			didSwap: true,
+		});
+	});
+
 	it("returns a scalar when the live values shrink to one item during an interaction", () => {
 		const result = resolve("push", [20, 40], [20], [20, 40], 0, 30, 0, 100, 1, 0);
 

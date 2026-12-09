@@ -50,11 +50,11 @@ describe("CheckboxGroupParentStore", () => {
 			const { group, state } = setup();
 			state.value = ["a"];
 
-			group.parent.toggleParent(changeDetails());
+			group.parent.toggleParent(changeDetails(), false);
 			expect(state.value).toEqual(["a", "b", "c"]);
-			group.parent.toggleParent(changeDetails());
+			group.parent.toggleParent(changeDetails(), false);
 			expect(state.value).toEqual([]);
-			group.parent.toggleParent(changeDetails());
+			group.parent.toggleParent(changeDetails(), false);
 			expect(state.value).toEqual(["a"]);
 		});
 	});
@@ -105,20 +105,20 @@ describe("CheckboxGroupParentStore", () => {
 
 		it("proposes the same step again after a press the group cancelled", () => {
 			const { parent, group } = parentOver([], { cancel: true });
-			parent.toggleParent(changeDetails());
-			parent.toggleParent(changeDetails());
+			parent.toggleParent(changeDetails(), false);
+			parent.toggleParent(changeDetails(), false);
 			expect(group.value).toEqual([]);
 		});
 
 		it("forgets a child's disabled state once the child lets go of it", () => {
 			const { parent, group } = parentOver();
 			const release = parent.registerChild(child("a", { disabled: true }));
-			parent.toggleParent(changeDetails());
+			parent.toggleParent(changeDetails(), false);
 			expect(group.value).toEqual(["b"]);
 
 			release();
 			group.value = [];
-			parent.toggleParent(changeDetails());
+			parent.toggleParent(changeDetails(), false);
 			expect(group.value).toEqual(["a", "b"]);
 		});
 

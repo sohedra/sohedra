@@ -80,6 +80,14 @@ describe("NumberFieldScrubAreaStore", () => {
 		expect(props.value).toBe(2);
 	});
 
+	it("steps by the move's own movement exactly from the value it had", () => {
+		const { props, scrub } = setup({ value: 0.3, step: 0.1 }, { pixelSensitivity: 1 });
+		scrub.start(false);
+		// 0.3 - 3 * 0.1 === -5.551115123125783e-17 in binary floating point.
+		scrub.move(-3, 0, {}, event);
+		expect(props.value).toBe(0);
+	});
+
 	it("ignores moves without a press", () => {
 		const { props, scrub } = setup({ value: 0 }, { pixelSensitivity: 1 });
 		scrub.move(5, 0, {}, event);

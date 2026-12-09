@@ -146,7 +146,7 @@ describe("allowedNonNumericKeys", () => {
 			locale: {
 				numberFormat: (_locales, options) => ({
 					format: () => "",
-					formatToParts: () => parts(options === undefined),
+					formatToParts: () => parts(options?.maximumFractionDigits === undefined),
 				}),
 			},
 		});
@@ -221,8 +221,8 @@ describe("resolveKey", () => {
 			expect(resolve("−", target("-5", 0, 1))).toEqual(NATIVE);
 			expect(resolve("-", target("5-", 1, 2))).toEqual(NATIVE);
 			expect(resolve("+", target("+5", 0, 1))).toEqual(NATIVE);
-			// As in the original, a selected sign counts as replaced only by a sign of its own kind.
-			expect(resolve("+", target("-5", 0, 1))).toEqual(BLOCK);
+			// A sign of the other kind replaces a selected sign too.
+			expect(resolve("+", target("-5", 0, 1))).toEqual(NATIVE);
 			// A selection that doesn't cover the sign.
 			expect(resolve("+", target("-5", 1, 2))).toEqual(BLOCK);
 		});

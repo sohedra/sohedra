@@ -452,6 +452,20 @@ describe("CheckboxStore", () => {
 			expect(group.value).toEqual(["a"]);
 		});
 
+		it("starts the cycle again from the value while its own indeterminate is forced", () => {
+			const { group } = createGroup({ allValues: ["a", "b", "c"] });
+			const { store: parent, props } = setup({ parent: true }, { group });
+			setup({ value: "a" }, { group }).store.setChecked(true, details());
+			parent.setChecked(true, details());
+			parent.setChecked(false, details());
+			expect(group.value).toEqual([]);
+
+			props.indeterminate = true;
+			parent.setChecked(true, details());
+
+			expect(group.value).toEqual(["a", "b", "c"]);
+		});
+
 		it("proposes checked when mixed, which then ticks every child", () => {
 			const { group } = createGroup({ defaultValue: ["a"], allValues: ["a", "b"] });
 			const { store, onCheckedChange } = setup({ parent: true }, { group });

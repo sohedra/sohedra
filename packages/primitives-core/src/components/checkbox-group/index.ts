@@ -6,10 +6,11 @@ export {
 	type CheckboxGroupParentView,
 } from "./checkbox-group-parent-store.svelte.js";
 export {
-	changedSinceProposal,
-	type ParentStatus,
+	type CheckboxGroupLastChange,
+	parentCycleRestarts,
 	parentPress,
 	sameItems,
+	sameValues,
 } from "./checkbox-group-rules.js";
 export {
 	CheckboxGroupStore,

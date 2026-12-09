@@ -1,16 +1,23 @@
-// CheckboxGroup's rules as facts in and an outcome out: how two values compare, whether the value
-// changed since the parent's proposal, and what a press on the parent checkbox selects at each step
-// of its cycle, with disabled children kept as they are.
+// CheckboxGroup's rules as facts in and an outcome out: how two values compare, when the parent
+// checkbox's cycle starts again, and what a press on the parent checkbox selects at each step of
+// its cycle, with disabled children kept as they are.
 import { describe, expect, it } from "vitest";
 
 import {
-	changedSinceProposal,
+	type CheckboxGroupLastChange,
+	parentCycleRestarts,
 	parentPress,
 	sameItems,
+	sameValues,
 } from "../../../src/components/checkbox-group/index.js";
 
 const ALL = ["a", "b", "c"];
 const none = () => false;
+
+/** A change that landed as it was proposed. */
+function landed(proposed: string[], mixed: string[], from?: string[]): CheckboxGroupLastChange {
+	return { proposed, mixed, from, stored: proposed };
+}
 
 describe("sameItems", () => {
 	it("compares item by item, in order, a value that isn't an array as empty", () => {
@@ -22,44 +29,64 @@ describe("sameItems", () => {
 	});
 });
 
-describe("changedSinceProposal", () => {
+describe("sameValues", () => {
 	it.each([
-		{ value: ["a", "b"], proposal: ["b", "a"], changed: false },
-		{ value: [], proposal: [], changed: false },
-		{ value: ["a"], proposal: ["a", "b"], changed: true },
-		{ value: ["a", "c"], proposal: ["a", "b"], changed: true },
-	])("answers $changed for $value after $proposal", ({ value, proposal, changed }) => {
-		expect(changedSinceProposal(value, proposal)).toBe(changed);
+		{ a: ["a", "b"], b: ["b", "a"], same: true },
+		{ a: [], b: [], same: true },
+		{ a: ["a"], b: ["a", "b"], same: false },
+		{ a: ["a", "c"], b: ["a", "b"], same: false },
+	])("answers $same for $a and $b", ({ a, b, same }) => {
+		expect(sameValues(a, b)).toBe(same);
+	});
+});
+
+describe("parentCycleRestarts", () => {
+	const change: CheckboxGroupLastChange = {
+		proposed: ["a", "b"],
+		mixed: ["a"],
+		from: ["a"],
+		stored: ["a"],
+	};
+
+	it.each([
+		{ name: "before any change", value: ["a"], last: null, forced: false, restarts: true },
+		{ name: "on the stored value", value: ["a"], last: change, forced: false, restarts: false },
+		{ name: "on the proposal", value: ["b", "a"], last: change, forced: false, restarts: false },
+		{ name: "on another value", value: ["c"], last: change, forced: false, restarts: true },
+		{ name: "while forced mixed", value: ["a"], last: change, forced: true, restarts: true },
+	])("answers $restarts $name", ({ value, last, forced, restarts }) => {
+		expect(parentCycleRestarts(value, last, forced)).toBe(restarts);
 	});
 });
 
 describe("parentPress", () => {
-	it("toggles between all and none while the user's selection is all or none", () => {
-		expect(parentPress(ALL, [], [], "mixed", none)).toEqual({ value: ALL, status: "mixed" });
-		expect(parentPress(ALL, [], ALL, "mixed", none)).toEqual({ value: [], status: "mixed" });
-		expect(parentPress(ALL, ALL, ALL, "on", none)).toEqual({ value: [], status: "on" });
+	it("toggles between all and none while there is no mixed selection", () => {
+		expect(parentPress(ALL, [], null, none)).toEqual({ value: ALL, mixed: [] });
+		expect(parentPress(ALL, ALL, landed(ALL, []), none).value).toEqual([]);
+		expect(parentPress(ALL, [], landed([], [], ALL), none).value).toEqual(ALL);
 	});
 
-	it("cycles a partial selection through all, none and back to it", () => {
-		const selection = ["a"];
-		const first = parentPress(ALL, selection, selection, "mixed", none);
-		expect(first).toEqual({ value: ALL, status: "on" });
-		const second = parentPress(ALL, selection, first.value, first.status, none);
-		expect(second).toEqual({ value: [], status: "off" });
-		const third = parentPress(ALL, selection, second.value, second.status, none);
-		expect(third).toEqual({ value: ["a"], status: "mixed" });
+	it("cycles a mixed selection through all, none and back to it, in its own order", () => {
+		const selection = ["c", "a"];
+		const first = parentPress(ALL, selection, null, none);
+		expect(first).toEqual({ value: ALL, mixed: selection });
+		const second = parentPress(ALL, ALL, landed(ALL, selection, selection), none);
+		expect(second.value).toEqual([]);
+		const third = parentPress(ALL, [], landed([], selection, ALL), none);
+		expect(third.value).toEqual(["c", "a"]);
 		expect(third.value).not.toBe(selection);
 	});
 
-	it("leaves an unchecked disabled child out of all, and a checked one in none", () => {
+	it("proposes a parent change again when the app kept the value it changed from", () => {
+		expect(parentPress(ALL, ["a"], { ...landed(ALL, ["a"], ["a"]), stored: ["a"] }, none)).toEqual({
+			value: ALL,
+			mixed: ["a"],
+		});
+	});
+
+	it("leaves a disabled child as it is: out of all when unchecked, in none when checked", () => {
 		const isDisabled = (value: string) => value === "a";
-		expect(parentPress(ALL, [], [], "mixed", isDisabled)).toEqual({
-			value: ["b", "c"],
-			status: "mixed",
-		});
-		expect(parentPress(ALL, ["a", "b"], ["a", "b"], "on", isDisabled)).toEqual({
-			value: ["a"],
-			status: "off",
-		});
+		expect(parentPress(ALL, [], null, isDisabled).value).toEqual(["b", "c"]);
+		expect(parentPress(ALL, ["a", "b", "c"], landed(ALL, []), isDisabled).value).toEqual(["a"]);
 	});
 });

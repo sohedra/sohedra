@@ -15,9 +15,9 @@ describe("NumberField parse", () => {
 			const details = getNumberLocaleDetails(intlLocale, "en-US");
 			expect(details.decimal).toBe(".");
 			expect(details.group).toBe(",");
-			expect(details.currency).toBe(undefined);
-			expect(details.percent).toBe(undefined);
-			expect(details.unit).toBe(undefined);
+			expect(details.symbols.currency).toBe(undefined);
+			expect(details.symbols.percent).toBe(undefined);
+			expect(details.symbols.unit).toBe(undefined);
 		});
 	});
 

@@ -119,6 +119,16 @@ describe("NumberFieldStore", () => {
 		destroy();
 	});
 
+	it("steps exactly from the value it had, by the number of steps given", () => {
+		const { store, destroy } = setup({ defaultValue: 10.1, step: 10 });
+		// 10.1 - 10 === 0.09999999999999964 in binary floating point.
+		store.increment(10, { direction: -1, reason: REASONS.keyboard, event });
+		expect(store.value).toBe(0.1);
+		store.increment(0.1, { direction: 1, reason: REASONS.scrub, event, steps: 2 });
+		expect(store.value).toBe(0.3);
+		destroy();
+	});
+
 	it("seeds an empty field with 0 clamped into range", () => {
 		const { store, destroy } = setup({ min: 5 });
 		store.increment(1, { direction: 1, reason: REASONS.incrementPress, event });

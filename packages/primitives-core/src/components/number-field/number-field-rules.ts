@@ -3,20 +3,11 @@
 import type { KeyInput, LocaleService } from "../../foundation/kernel/index.js";
 import {
 	ANY_MINUS_DETECT_RE,
-	ANY_MINUS_RE,
-	ANY_PLUS_DETECT_RE,
-	ANY_PLUS_RE,
-	BASE_NON_NUMERIC_SYMBOLS,
 	FORMAT_CONTROL_DETECT_RE,
-	getFormatParts,
 	getNumberLocaleDetails,
 	isNumeralChar,
-	MINUS_SIGNS_WITH_ASCII,
 	type NumberFormatOptionsWithRounding,
-	PERCENTAGES,
-	PERMILLE,
-	PLUS_SIGNS_WITH_ASCII,
-	SPACE_SEPARATOR_RE,
+	SIGN_RE,
 } from "../../foundation/number/index.js";
 import type { NumberFieldDirection } from "./number-field-types.js";
 
@@ -34,56 +25,14 @@ export interface TypingContext {
 /**
  * The non-digit characters the field accepts: separators, every non-digit symbol the format
  * renders (currency, units, literals, exponent), percent and permille variants for percent
- * formats, plus signs, and minus signs when negatives can be entered.
+ * formats, plus signs, and minus signs (and an accounting format's parentheses) when negatives can
+ * be entered or out-of-range entry may underflow natively.
  */
-export function allowedNonNumericKeys(context: TypingContext): Set<string> {
-	const { locale, locales, format } = context;
-	const parts = getFormatParts(locale, locales, format);
-	const keys = new Set<string>(BASE_NON_NUMERIC_SYMBOLS);
-	const addAll = (chars: readonly string[]) => chars.forEach((char) => keys.add(char));
-
-	// Integer formats render no decimal: the locale's must stay typeable anyway.
-	let decimal: string | undefined;
-	for (const part of parts) {
-		if (part.type === "decimal") {
-			decimal = part.value;
-			break;
-		}
-	}
-	keys.add(decimal ?? getNumberLocaleDetails(locale, locales, format).decimal);
-
-	// Every character of every non-digit part, one by one, as the input is checked per character.
-	// Compact suffixes (K, M) are left out: the parser can't reverse them.
-	for (const part of parts) {
-		if (
-			part.type === "integer" ||
-			part.type === "fraction" ||
-			part.type === "exponentInteger" ||
-			part.type === "compact"
-		) {
-			continue;
-		}
-		addAll(Array.from(part.value));
-		if (SPACE_SEPARATOR_RE.test(part.value)) {
-			keys.add(" ");
-		}
-	}
-
-	const style = format?.style;
-	// Variants users may type or paste although the formatter doesn't emit them.
-	if (style === "percent" || (style === "unit" && format?.unit === "percent")) {
-		addAll(PERCENTAGES);
-	}
-	if (style === "percent" || (style === "unit" && format?.unit === "permille")) {
-		addAll(PERMILLE);
-	}
-
-	// Plus always; minus when negatives are valid, or out-of-range entry may underflow natively.
-	addAll(PLUS_SIGNS_WITH_ASCII);
-	if (context.minWithDefault < 0 || context.allowOutOfRange) {
-		addAll(MINUS_SIGNS_WITH_ASCII);
-	}
-	return keys;
+export function allowedNonNumericKeys(context: TypingContext): ReadonlySet<string> {
+	const details = getNumberLocaleDetails(context.locale, context.locales, context.format);
+	return new Set(
+		context.minWithDefault < 0 || context.allowOutOfRange ? details.signedKeys : details.keys,
+	);
 }
 
 /** Whether every character of `text` may be typed into the field. */
@@ -131,44 +80,27 @@ export function resolveKey(
 ): KeyAction {
 	const allowed = allowedNonNumericKeys(context);
 	const { text, selectionStart, selectionEnd } = target;
-	let isAllowedNonNumericKey = allowed.has(key.key);
+	let isAllowedNonNumericKey = key.key.length === 1 && allowed.has(key.key);
 
-	const { decimal, currency, percentSign } = getNumberLocaleDetails(
+	// A sign or a symbol the format shows once is typed only where none is yet, or over the
+	// existing one in the selection.
+	const { decimal, symbols } = getNumberLocaleDetails(
 		context.locale,
 		context.locales,
 		context.format,
 	);
-
-	const isAllSelected = selectionStart === 0 && selectionEnd === text.length;
-	const selectionContainsIndex = (index: number) =>
-		selectionStart != null &&
-		selectionEnd != null &&
-		index >= selectionStart &&
-		index < selectionEnd;
-
-	// One sign only: allowed with no sign yet, with everything selected, or over the existing sign.
-	const signGroups = [
-		[ANY_MINUS_DETECT_RE, ANY_MINUS_RE],
-		[ANY_PLUS_DETECT_RE, ANY_PLUS_RE],
-	] as const;
-	for (const [detect, global] of signGroups) {
-		if (detect.test(key.key) && Array.from(allowed).some((char) => detect.test(char))) {
-			const existingIndex = text.search(global);
-			const isReplacingExisting = existingIndex !== -1 && selectionContainsIndex(existingIndex);
-			isAllowedNonNumericKey =
-				!(ANY_MINUS_DETECT_RE.test(text) || ANY_PLUS_DETECT_RE.test(text)) ||
-				isAllSelected ||
-				isReplacingExisting;
-		}
-	}
-
-	// One of each symbol.
-	for (const symbol of [decimal, currency, percentSign]) {
-		if (symbol !== undefined && key.key === symbol) {
-			const symbolIndex = text.indexOf(symbol);
-			isAllowedNonNumericKey =
-				symbolIndex === -1 || isAllSelected || selectionContainsIndex(symbolIndex);
-		}
+	const isSign = SIGN_RE.test(key.key);
+	if (
+		isAllowedNonNumericKey &&
+		(isSign || [decimal, symbols.currency, symbols.percentSign].indexOf(key.key) !== -1)
+	) {
+		const index = isSign ? text.search(SIGN_RE) : text.indexOf(key.key);
+		isAllowedNonNumericKey =
+			index < 0 ||
+			(selectionStart != null &&
+				selectionEnd != null &&
+				selectionStart <= index &&
+				index < selectionEnd);
 	}
 
 	// Alt+ArrowUp/ArrowDown steps by `smallStep`: alt isn't a bypass for the step keys.

@@ -1,10 +1,12 @@
 // Slider's server HTML on the page and its hydration: thumbs placed before hydration, the edge
-// alignment's pre-hydration script with the last thumb, the server's ids kept, and the label
-// linked and a key moving the value once hydrated.
+// alignment's pre-hydration script with the last thumb, the server's ids kept, the label linked, a
+// key moving the value and the page's own number format once hydrated.
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import {
+	elementWithText,
+	formattedOnServerAs,
 	hydrateOnPage,
 	renderOnServer,
 	serverHtmlOnPage,
@@ -98,5 +100,26 @@ describe("Slider hydration", () => {
 		await userEvent.keyboard("{ArrowRight}");
 		await expect.element(slider).toHaveAttribute("aria-valuenow", "41");
 		expect(input.value).toBe("41");
+	});
+
+	it("shows the page's own format of a value a server formatted in another locale", async () => {
+		const format = { maximumFractionDigits: 1 };
+		const props = { defaultValue: 1000, max: 2000, format };
+		const browser = new Intl.NumberFormat(undefined, format).format(1000);
+		const server = new Intl.NumberFormat("de-DE", format).format(1000);
+		const html = await renderOnServer(PAGE, props);
+		// The test server formats as the page does; the HTML is made to read as a German server's.
+		expect(html).toContain(`>${browser}<`);
+		const container = serverHtmlOnPage(formattedOnServerAs(html, browser, server));
+		const value = elementWithText(container, server);
+
+		hydrateOnPage(container, SliderPage, props);
+
+		// The server's text node is kept, and shows the page's format.
+		await expect.poll(() => value.textContent).toBe(browser);
+		expect(container.contains(value)).toBe(true);
+		await expect
+			.element(page.elementLocator(container).getByRole("slider"))
+			.toHaveAttribute("aria-valuetext", browser);
 	});
 });

@@ -18,7 +18,7 @@ export interface CollapsibleTriggerView<T extends PlatformTypes = PlatformTypes>
 
 /** The Collapsible.Trigger props the store reads. */
 export interface CollapsibleTriggerStoreProps {
-	/** The `disabled` prop: when set, it replaces the collapsible's. */
+	/** The `disabled` prop: disables the trigger on its own, beside its collapsible's. */
 	readonly disabled: boolean | null | undefined;
 }
 
@@ -38,9 +38,9 @@ export class CollapsibleTriggerStore<
 	readonly collapsible: CollapsibleStore<T>;
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
-	/** Whether the trigger ignores presses: its own `disabled` when set, else its collapsible's. */
+	/** Whether the trigger ignores presses: its own `disabled` or its collapsible's. */
 	readonly disabled: boolean = $derived.by(
-		() => this.#props().disabled ?? this.collapsible.disabled,
+		() => (this.#props().disabled ?? false) || this.collapsible.disabled,
 	);
 	/** The Trigger part's state. */
 	readonly state: CollapsibleTriggerState = $derived.by(() =>

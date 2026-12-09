@@ -24,6 +24,8 @@ export const CollapsibleRootDataAttributes = {
 export const CollapsibleTriggerDataAttributes = {
 	/** Present when the collapsible panel is open. */
 	panelOpen: "data-panel-open",
+	/** Present when the trigger or the collapsible is disabled. */
+	disabled: "data-disabled",
 } as const;
 
 /** The data attributes Collapsible.Panel renders. */

@@ -1,6 +1,7 @@
-// NumberField in a form: the form its inputs belong to, and the `input` and `change` events the
-// hidden number input fires for the user's steps (button, key, wheel, scrub) and not otherwise.
-import { describe, expect, it, vi } from "vitest";
+// NumberField in a form: the form its inputs belong to, the unnamed hidden input's size, and the
+// `input` and `change` events the hidden number input fires for the user's steps (button, key,
+// wheel, scrub) and not otherwise.
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
@@ -27,6 +28,11 @@ async function setup(props: Record<string, unknown> = {}) {
 	};
 }
 
+/** The visible text input of the only number field on the page. */
+function visibleInput() {
+	return document.querySelector<HTMLInputElement>("input:not([aria-hidden])")!;
+}
+
 describe("NumberField.Root", () => {
 	describe("with a form named by `form`", () => {
 		it("gives the visible input that form, so it doesn't block the form it sits in", async () => {
@@ -41,6 +47,73 @@ describe("NumberField.Root", () => {
 			await expect.element(screen.getByRole("textbox")).toHaveAttribute("form", "other");
 			await userEvent.click(screen.getByRole("button", { name: "Submit" }));
 			await vi.waitFor(() => expect(onFormSubmit).toHaveBeenCalledTimes(1));
+		});
+
+		it("lets the Input's own `form` win over the one the Root gives it", async () => {
+			const inputForm = document.body.appendChild(document.createElement("form"));
+			inputForm.id = "input-form";
+			onTestFinished(() => inputForm.remove());
+			// The full demo passes `inputProps` on to its Input.
+			const props: Record<string, unknown> = {
+				full: true,
+				form: "other",
+				inputProps: { form: "input-form" },
+			};
+			await render(NumberFieldInForm, props);
+
+			expect(visibleInput().form).toBe(inputForm);
+		});
+
+		it("blocks only the form it names, and submits its value there once valid", async () => {
+			const onFormSubmit = vi.fn();
+			const onOtherSubmit = vi.fn(() =>
+				new FormData(document.querySelector<HTMLFormElement>("#other")!).getAll("quantity"),
+			);
+			const screen = await render(NumberFieldInForm, {
+				form: "other",
+				name: "quantity",
+				required: true,
+				onFormSubmit,
+				onOtherSubmit,
+			});
+
+			await userEvent.click(screen.getByRole("button", { name: "Submit", exact: true }));
+			await vi.waitFor(() => expect(onFormSubmit).toHaveBeenCalledOnce());
+
+			await userEvent.click(screen.getByRole("button", { name: "Submit other" }));
+			expect(onOtherSubmit).not.toHaveBeenCalled();
+
+			await userEvent.type(screen.getByRole("textbox"), "12");
+			await userEvent.click(screen.getByRole("button", { name: "Submit other" }));
+			await vi.waitFor(() => expect(onOtherSubmit).toHaveBeenCalledOnce());
+			expect(onOtherSubmit).toHaveReturnedWith(["12"]);
+		});
+
+		it("moves both inputs to the form `form` names, and back to their own once it is removed", async () => {
+			const screen = await render(NumberFieldInForm, { full: true, form: "other" });
+			const input = visibleInput();
+			const hidden = document.querySelector<HTMLInputElement>("input[aria-hidden][type=number]")!;
+			const other = document.getElementById("other");
+			expect(input.form).toBe(other);
+			expect(hidden.form).toBe(other);
+
+			await screen.rerender({ form: undefined });
+
+			const own = screen.getByTestId("form").element();
+			await vi.waitFor(() => expect(input.form).toBe(own));
+			expect(hidden.form).toBe(own);
+		});
+	});
+
+	describe("the hidden input's size", () => {
+		it("sits at the viewport's corner with no size while unnamed, until it fails validation", async () => {
+			await render(NumberFieldInForm, { required: true });
+			const input = document.querySelector<HTMLInputElement>("input[aria-hidden][type=number]")!;
+			expect(input.getBoundingClientRect()).toMatchObject({ top: 0, left: 0, width: 0, height: 0 });
+
+			expect(input.checkValidity()).toBe(false);
+
+			expect(input.getBoundingClientRect()).toMatchObject({ width: 1, height: 1 });
 		});
 	});
 
