@@ -3,7 +3,7 @@
 // list's close key, a context trigger that arrows don't open, a hover focus left before it lands.
 
 import testingUserEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
@@ -73,6 +73,10 @@ describe("list navigation through a Menu", () => {
 
 		// The previous item is out of view below the scrolled-up list.
 		parent.scrollTop = 0;
+		const keys: KeyboardEvent[] = [];
+		const record = (event: KeyboardEvent) => keys.push(event);
+		document.addEventListener("keydown", record, { capture: true });
+		onTestFinished(() => document.removeEventListener("keydown", record, { capture: true }));
 		await userEvent.keyboard("{ArrowUp}");
 		const previous = page.getByRole("menuitem", { name: "Item 11" });
 		await expect.element(previous).toHaveFocus();
@@ -81,6 +85,9 @@ describe("list navigation through a Menu", () => {
 		const gap =
 			previous.element().getBoundingClientRect().bottom - parent.getBoundingClientRect().bottom;
 		expect(Math.abs(gap)).toBeLessThanOrEqual(1);
+		// Stopped: its default, a smooth line scroll of the parent focus moved to, would carry the
+		// item back out of view a few frames later.
+		expect(keys.map((event) => event.defaultPrevented)).toEqual([true]);
 	});
 
 	describe("a context menu's trigger", () => {

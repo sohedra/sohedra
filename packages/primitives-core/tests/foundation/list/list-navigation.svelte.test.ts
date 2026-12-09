@@ -713,7 +713,7 @@ describe("ListNavigation", () => {
 			const close = () => nav.popupKeyDown(keyInput("ArrowLeft"), INSIDE, keydown);
 			expect(close()).toEqual({ stop: false });
 			expect(handToParent).toHaveBeenLastCalledWith(anchor, "ArrowLeft", keydown);
-			expect(close()).toEqual({ stop: false, focus: { item } });
+			expect(close()).toEqual({ stop: true, focus: { item } });
 			expect(close()).toEqual({ stop: false, focus: "anchor" });
 			expect(setOpen).toHaveBeenCalledTimes(3);
 		});

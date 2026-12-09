@@ -435,7 +435,8 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	// A nested list's close key: the list closes, then the key goes on to the list it sits in when
-	// it is that list's own axis key; otherwise focus returns to the trigger.
+	// it is that list's own axis key; otherwise focus returns to the trigger. A key that moved
+	// the parent to an item stops, or its default scrolls the parent on past that item.
 	#closeNested(
 		toParent: boolean,
 		input: KeyInput,
@@ -456,7 +457,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		}
 		return answer === false
 			? { stop: false, focus: this.#returnFocus() }
-			: { stop: false, focus: { item: answer } };
+			: { stop: true, focus: { item: answer } };
 	}
 
 	// The list opened and mounted, or closed or unmounted after being mounted: an opening starts

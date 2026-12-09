@@ -45,7 +45,7 @@ describe("Select.Root", () => {
 			await renderSelect({ items: letters("apple", "banana", "avocado") });
 			await focus();
 			await userEvent.keyboard("b");
-			expect(shown()).toBe("banana");
+			await expect.poll(shown).toBe("banana");
 
 			// Leaving and returning within the timeout doesn't continue the "b" search. Focus moves
 			// by script: WebKit's Tab skips buttons.
@@ -53,7 +53,7 @@ describe("Select.Root", () => {
 			await focus();
 			await userEvent.keyboard("a");
 
-			expect(shown()).toBe("avocado");
+			await expect.poll(shown).toBe("avocado");
 		});
 
 		it("skips a disabled item and selects the next match", async () => {
@@ -69,7 +69,7 @@ describe("Select.Root", () => {
 
 			await userEvent.keyboard("a");
 
-			expect(shown()).toBe("avocado");
+			await expect.poll(shown).toBe("avocado");
 		});
 
 		it("selects a match when the root is given items", async () => {
@@ -86,7 +86,7 @@ describe("Select.Root", () => {
 
 			await userEvent.keyboard("c");
 
-			expect(shown()).toBe("Cherry");
+			await expect.poll(shown).toBe("Cherry");
 		});
 
 		it("selects nothing when the only match is disabled", async () => {
@@ -117,17 +117,17 @@ describe("Select.Root", () => {
 			await focus();
 
 			await userEvent.keyboard("a");
-			expect(shown()).toBe("apple");
+			await expect.poll(shown).toBe("apple");
 			await userEvent.keyboard("a");
 
-			expect(shown()).toBe("avocado");
+			await expect.poll(shown).toBe("avocado");
 		});
 
 		it("starts from the first match after the app resets the value", async () => {
 			const screen = await renderSelect({ value: null, items: letters("a1", "a2") });
 			await focus();
 			await userEvent.keyboard("a");
-			expect(shown()).toBe("a1");
+			await expect.poll(shown).toBe("a1");
 
 			// The app resets the value from a button the user pressed.
 			await userEvent.click(page.getByRole("button", { name: "Outside" }));
@@ -135,7 +135,7 @@ describe("Select.Root", () => {
 			await focus();
 			await userEvent.keyboard("a");
 
-			expect(shown()).toBe("a1");
+			await expect.poll(shown).toBe("a1");
 		});
 
 		it("searches from the value the app sets while closed", async () => {
@@ -148,10 +148,10 @@ describe("Select.Root", () => {
 			await expect.poll(shown).toBe("car");
 			await focus();
 			await userEvent.keyboard("c");
-			expect(shown()).toBe("cat");
+			await expect.poll(shown).toBe("cat");
 			await userEvent.keyboard("a");
 
-			expect(shown()).toBe("cat");
+			await expect.poll(shown).toBe("cat");
 		});
 
 		it("selects nothing while the root is readOnly", async () => {
