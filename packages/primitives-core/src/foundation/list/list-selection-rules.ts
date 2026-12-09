@@ -169,10 +169,23 @@ function isGroup(item: unknown): item is ItemGroup {
 }
 
 /** Whether `items` are groups: a group carries an actual `items` array. */
-export function isGroupedItems(
-	items: readonly unknown[] | undefined,
-): items is readonly ItemGroup[] {
+export function isGroupedItems<Item>(
+	items: readonly Item[] | readonly ItemGroup<Item>[] | undefined,
+): items is readonly ItemGroup<Item>[] {
 	return isGroup(items?.[0]);
+}
+
+function isLabeledItem(item: unknown): item is LabeledItem {
+	return typeof item === "object" && item !== null && "value" in item && "label" in item;
+}
+
+/** Whether every item of `items` is a `{ value, label }`, flat or in groups, so it labels values. */
+export function isLabeledItemList(
+	items: readonly unknown[],
+): items is readonly LabeledItem[] | readonly ItemGroup<LabeledItem>[] {
+	return items.every((item) =>
+		isGroup(item) ? item.items.every(isLabeledItem) : isLabeledItem(item),
+	);
 }
 
 // Stops at the first match, so a group after it is never read.
@@ -182,7 +195,7 @@ function someLabeledItem(
 ): boolean {
 	return isGroupedItems(items)
 		? items.some((group) => group.items.some(predicate))
-		: (items as readonly LabeledItem[]).some(predicate);
+		: items.some(predicate);
 }
 
 /** Whether `items` give the `null` value a label (it then replaces the placeholder). */
@@ -328,4 +341,29 @@ export function matchItemText(
 		}
 	}
 	return match;
+}
+
+/** What a list's Value part shows without `children`: its placeholder, or the selected labels. */
+export type ListValueDisplay =
+	| { readonly placeholder: true }
+	| { readonly placeholder: false; readonly labels: readonly unknown[] };
+
+/**
+ * What a list's Value part shows without `children`: the placeholder while nothing is selected,
+ * unless `items` label the `null` value; else the label of each selected value.
+ */
+export function resolveValueDisplay(
+	value: unknown,
+	hasSelectedValue: boolean,
+	hasPlaceholder: boolean,
+	items: LabeledItems | undefined,
+	itemToStringLabel?: ToString,
+): ListValueDisplay {
+	if (!hasSelectedValue && hasPlaceholder && !hasNullItemLabel(items)) {
+		return { placeholder: true };
+	}
+	const labels = Array.isArray(value)
+		? resolveMultipleLabels(value, items, itemToStringLabel)
+		: [resolveSelectedLabel(value, items, itemToStringLabel)];
+	return { placeholder: false, labels };
 }

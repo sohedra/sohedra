@@ -22,7 +22,6 @@ export {
 	normalizeScrollOffset,
 	planItemAlignment,
 	planScrollGrowth,
-	resolveValueDisplay,
 	SCROLL_EDGE_TOLERANCE_PX,
 	type ScrollGrowth,
 	type ScrollGrowthMeasures,
@@ -30,7 +29,6 @@ export {
 	selectInstantType,
 	selectListNavigation,
 	type SelectNavigationFacts,
-	type SelectValueDisplay,
 	settleItemAlignment,
 } from "./select-rules.js";
 export {
@@ -88,8 +86,7 @@ export type {
 	SelectValueState,
 } from "./select-types.js";
 export {
-	SelectValueStore,
-	type SelectValueStoreDeps,
-	type SelectValueStoreProps,
-	type SelectValueView,
-} from "./select-value-store.svelte.js";
+	SelectSelectedIndex,
+	type SelectSelectedIndexDeps,
+	type SelectSelectedIndexValue,
+} from "./select-selected-index.svelte.js";

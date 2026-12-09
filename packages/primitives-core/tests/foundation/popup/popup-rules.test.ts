@@ -102,6 +102,14 @@ describe("visibleInstantType", () => {
 		expect(visibleInstantType("trigger-change", false)).toBeUndefined();
 		expect(visibleInstantType("dismiss", false)).toBe("dismiss");
 	});
+
+	it("drops a stored type in a close from outside, unless a hover rule keeps it", () => {
+		expect(
+			visibleInstantType("click", false, true, { keepsOnOutsideClose: false }),
+		).toBeUndefined();
+		expect(visibleInstantType("click", false, true, { keepsOnOutsideClose: true })).toBe("click");
+		expect(visibleInstantType("click", false, false, { keepsOnOutsideClose: false })).toBe("click");
+	});
 });
 
 describe("awaitsUnmount", () => {

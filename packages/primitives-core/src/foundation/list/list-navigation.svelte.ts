@@ -19,6 +19,8 @@ import {
 	type Scheduler,
 	watch,
 } from "../kernel/index.js";
+import { gridVerticalStep } from "./list-grid-rules.js";
+import { ListItemFocus } from "./list-item-focus.js";
 import type {
 	HighlightInput,
 	ListFocus,
@@ -59,12 +61,12 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	readonly #scheduler: Scheduler;
 	readonly #focus: ListFocus<T>;
 	readonly #cursor: ListCursor;
-	// Bookkeeping nothing renders: the open and mounted values the last update settled on, the
-	// pending first highlight and the deferred focus.
+	// Bookkeeping nothing renders: the open and mounted values the last update settled on, and the
+	// pending first highlight.
 	#previousOpen = false;
 	#previousMounted = false;
 	#cancelPopulateWait: (() => void) | null = null;
-	#cancelFocusFrame: (() => void) | null = null;
+	readonly #itemFocus: ListItemFocus<T>;
 
 	/** Whether the navigation answers keys and the pointer. */
 	readonly enabled: boolean = $derived.by(() => this.#props().enabled ?? true);
@@ -105,6 +107,13 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 			focusItemOnOpen: props().focusItemOnOpen ?? "auto",
 			cancelQueuedFocus: null,
 		};
+		this.#itemFocus = new ListItemFocus<T>({
+			popup: deps.popup,
+			scheduler: deps.scheduler,
+			focus: deps.focus,
+			cursor: this.#cursor,
+			virtual: () => this.#virtual,
+		});
 	}
 
 	// Reports the cursor to the popup, with the input that moved it.
@@ -334,43 +343,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 
 	/** Moves focus to the highlighted item: the platform applies a key's `"item"` target with it. */
 	focusItem = (): void => {
-		// A synchronous navigation supersedes a deferred focus from an earlier update.
-		this.#cancelFocusFrame?.();
-		this.#cancelFocusFrame = null;
-		const focus = this.#focus;
-		const cursor = this.#cursor;
-		const items = this.#popup.collection;
-		const virtual = this.#virtual;
-		// A newer item focus replaces the one the list queued before it, which would land late.
-		const runFocus = (item: T["element"]) => {
-			if (virtual) {
-				return;
-			}
-			cursor.cancelQueuedFocus?.();
-			cursor.cancelQueuedFocus = focus.focusItem(item, cursor.forceSyncFocus);
-		};
-		const initialItem = items.elementAt(cursor.index);
-		const forceScrollIntoView = cursor.forceScrollIntoView;
-		if (initialItem) {
-			runFocus(initialItem);
-		}
-		const afterFocus = () => {
-			const waitedItem = items.elementAt(cursor.index) || initialItem;
-			if (!waitedItem) {
-				return;
-			}
-			if (!initialItem) {
-				runFocus(waitedItem);
-			}
-			if (forceScrollIntoView || !cursor.pointerModality) {
-				focus.scrollItem(waitedItem);
-			}
-		};
-		if (cursor.forceSyncFocus) {
-			afterFocus();
-		} else {
-			this.#cancelFocusFrame = this.#scheduler.frame(afterFocus);
-		}
+		this.#itemFocus.run();
 	};
 
 	// A navigation the component declined (it keeps its own active index) leaves the cursor where
@@ -417,10 +390,27 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		const minIndex = getMinIndex(list, NO_DISABLED_INDICES);
 		const maxIndex = getMaxIndex(list, NO_DISABLED_INDICES);
 		let stop = false;
-		if (input.key === "Home" || input.key === "End") {
+		if ((props.homeEnd ?? true) && (input.key === "Home" || input.key === "End")) {
 			stop = true;
 			cursor.index = input.key === "Home" ? minIndex : maxIndex;
 			this.#navigate("keyboard", event);
+		}
+		const gridRowOf = props.gridRowOf;
+		if (gridRowOf && (input.key === "ArrowUp" || input.key === "ArrowDown")) {
+			const next = gridVerticalStep(input.key === "ArrowUp" ? "up" : "down", {
+				index: cursor.index,
+				count: list.size,
+				rowOf: gridRowOf,
+				isDisabled: () => false,
+				minIndex,
+				maxIndex,
+				loop: props.loop ?? false,
+			});
+			if (next !== undefined) {
+				cursor.index = next;
+				this.#navigate("keyboard", event);
+			}
+			return { stop: true };
 		}
 		if (!isMainAxisKey(input.key, orientation)) {
 			return { stop };
@@ -622,7 +612,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		// The pending first highlight and the deferred focus never outlive the list.
 		$effect(() => () => {
 			this.#cancelPopulateWait?.();
-			this.#cancelFocusFrame?.();
+			this.#itemFocus.cancel();
 		});
 	}
 }

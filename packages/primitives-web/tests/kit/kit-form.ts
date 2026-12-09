@@ -1,16 +1,17 @@
-// A control's form side: the visually hidden input a control keeps its value in, a value given to
-// an input no real input reaches, the events an input announces, a field validator whose results
-// the test hands back, and text pasted into a control.
+// A control's form side: its hidden input, inputs by value or name, values and edits no real input
+// makes, the events an input announces, a form's submitted entries, a field validator whose
+// results the test hands back, and text pasted into a control.
 import { flushSync } from "svelte";
+import { vi } from "vitest";
 import type { Locator } from "vitest/browser";
 
 /**
  * The hidden `<input>` of `type` that a control renders inside `container`: a checked control's
- * checkbox or radio, or a list's text input.
+ * checkbox or radio, or a list's text input (`hidden` while it takes no part in a form).
  */
 export function hiddenInput(
 	container: ParentNode,
-	type: "checkbox" | "radio" | "text" = "checkbox",
+	type: "checkbox" | "radio" | "text" | "hidden" = "checkbox",
 ): HTMLInputElement {
 	const input =
 		Array.from(container.querySelectorAll<HTMLInputElement>('input[aria-hidden="true"]')).find(
@@ -22,6 +23,43 @@ export function hiddenInput(
 	return input;
 }
 
+/** Every `<input>` in the document whose current value is `value`, hidden ones included. */
+export function inputsByValue(value: string): HTMLInputElement[] {
+	return Array.from(document.querySelectorAll("input")).filter((input) => input.value === value);
+}
+
+/** The one `<input>` in the document whose current value is `value`, hidden or not. */
+export function inputByValue(value: string): HTMLInputElement {
+	const inputs = inputsByValue(value);
+	const [input] = inputs;
+	if (input === undefined || inputs.length > 1) {
+		throw new Error(`Expected one input with the value "${value}", found ${inputs.length}.`);
+	}
+	return input;
+}
+
+/** The one `<input>` in the document named `name`, hidden or not. */
+export function namedInput(name: string): HTMLInputElement {
+	const inputs = document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`);
+	const [input] = inputs;
+	if (input === undefined || inputs.length > 1) {
+		throw new Error(`Expected one input named "${name}", found ${inputs.length}.`);
+	}
+	return input;
+}
+
+/**
+ * An `onsubmit` handler that cancels the submission and returns the form's entry named `name`, so
+ * `spy.mock.results` holds what each submission carried.
+ */
+export function formDataSpy(name: string) {
+	return vi.fn((event: SubmitEvent) => {
+		event.preventDefault();
+		const form = event.currentTarget;
+		return form instanceof HTMLFormElement ? new FormData(form).get(name) : null;
+	});
+}
+
 /**
  * Sets `target`'s value to `value` and dispatches `change`, as assistive technology or a script
  * changes an input no real input reaches (a slider's visually hidden range input). Returns `false`
@@ -31,6 +69,27 @@ export function changeValue(target: Element | Locator, value: string | number): 
 	const input = ("element" in target ? target.element() : target) as HTMLInputElement;
 	input.value = String(value);
 	const result = input.dispatchEvent(new Event("change", { bubbles: true }));
+	flushSync();
+	return result;
+}
+
+/**
+ * Sets `target`'s value to `value` and dispatches a bubbling `input` event with `init`, as an edit
+ * no keystroke makes (a paste, an autocorrection). Returns `false` when a listener cancelled it.
+ */
+export function enterValue(
+	target: Element | Locator,
+	value: string,
+	init: InputEventInit = {},
+): boolean {
+	const input = "element" in target ? target.element() : target;
+	if (!(input instanceof HTMLInputElement)) {
+		throw new TypeError(`Expected an <input>, got <${input.localName}>.`);
+	}
+	input.value = value;
+	const result = input.dispatchEvent(
+		new InputEvent("input", { bubbles: true, composed: true, ...init }),
+	);
 	flushSync();
 	return result;
 }

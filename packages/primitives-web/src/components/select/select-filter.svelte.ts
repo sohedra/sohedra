@@ -1,7 +1,7 @@
 import { isCrossAxisCloseKey } from "@sohedra/primitives-core/foundation/collection";
 // A filterable select on the web: the guard of its filter parts, the keys its input routes, and
 // what its trigger, popup and list add while the input holds focus.
-import { isTypingKey, localeTextFilter } from "@sohedra/primitives-core/foundation/filter";
+import { isTypingKey } from "@sohedra/primitives-core/foundation/filter";
 import {
 	createChangeEventDetails,
 	REASONS,
@@ -24,12 +24,10 @@ import {
 	ownerDocument,
 	type Props,
 	stopEvent,
-	webPlatform,
 	type WebTypes,
 } from "../../foundation/kernel/index.js";
 import { listTriggerKeyDown } from "../../foundation/list/index.js";
 import { SelectRootContext } from "./select-context.js";
-import type { SelectFilter, SelectFilterOptions } from "./select-types.js";
 
 // The root of a popup that a menu nests inside another popup.
 const ROOT_OWNER_ATTRIBUTE = "data-rootownerid";
@@ -346,13 +344,4 @@ export function useSelectFilterList(
 			},
 		},
 	};
-}
-
-/**
- * Returns the text filters a filterable select's `filter` can use: by default they ignore case,
- * accents and punctuation.
- */
-export function useFilter(options: SelectFilterOptions = {}): SelectFilter {
-	const { locale, ...collatorOptions } = options;
-	return localeTextFilter(webPlatform.locale, locale, collatorOptions);
 }

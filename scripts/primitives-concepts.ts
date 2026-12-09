@@ -278,6 +278,8 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: its contexts hold ports.",
 	"packages/primitives-web/src/components/collapsible/collapsible-context.ts#context-class":
 		"todo: its contexts hold ports.",
+	"packages/primitives-web/src/components/combobox/combobox-context.ts#context-class":
+		"todo: its contexts hold ports.",
 	"packages/primitives-web/src/components/dialog/dialog-context.ts#context-class":
 		"todo: its contexts hold ports.",
 	"packages/primitives-web/src/components/drawer/drawer-context.ts#context-class":

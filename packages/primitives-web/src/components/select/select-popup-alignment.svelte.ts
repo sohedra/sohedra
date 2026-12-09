@@ -201,7 +201,7 @@ export function useSelectPopupAlignment(
 		saveStyles(positionerElement);
 		const restoreTransforms = unsetTransforms(popup);
 		try {
-			let text = store.textElementAt(store.selection.selectedIndex) as HTMLElement | null;
+			let text = store.textElementAt(store.selectedIndex) as HTMLElement | null;
 			if (!text?.isConnected) {
 				const first = store.textElementAt(0) as HTMLElement | null;
 				text = !store.selection.hasSelectedValue && first?.isConnected ? first : null;

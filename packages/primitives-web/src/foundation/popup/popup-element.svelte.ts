@@ -32,6 +32,8 @@ export interface PopupElementOptions {
 	readonly finalFocus?: FocusTarget;
 	/** Whether `finalFocus` is the user's target rather than the part's own default. */
 	readonly explicitFinalFocus?: boolean;
+	/** Elements outside the popup the focus manager counts as inside it. */
+	readonly insideElements?: () => readonly (Element | null)[];
 }
 
 /** What `usePopupElement` returns. */
@@ -114,7 +116,11 @@ export function usePopupElement(
 						openInteractionType: store.openMethod,
 					}),
 					// The store is the Tab bridge to a trigger that renders guards: it keeps them.
-					{ portal, bridge: behavior.trigger?.focusGuards ? store : undefined },
+					{
+						portal,
+						bridge: behavior.trigger?.focusGuards ? store : undefined,
+						insideElements: () => options().insideElements?.() ?? [],
+					},
 				);
 
 	const own = attachmentProps(

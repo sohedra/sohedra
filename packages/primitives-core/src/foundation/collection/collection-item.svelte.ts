@@ -8,6 +8,11 @@ import type { ItemInfo } from "./collection-types.js";
 export interface CollectionItemProps<Metadata> {
 	/** What the item registers beside its element; `null` for none. */
 	readonly metadata: Metadata | null;
+	/**
+	 * A fixed index in place of the item's place in document order; a negative one leaves the item
+	 * out of the list. Read when the item registers.
+	 */
+	readonly index?: number | undefined;
 }
 
 /** What an item's registration is given once. */
@@ -28,8 +33,15 @@ export class CollectionItem<T extends PlatformTypes = PlatformTypes, Metadata = 
 	readonly #guess: number;
 	#element: T["element"] | null = $state.raw(null);
 
-	/** The item's index: its place in document order, its guess until it registers. */
+	/**
+	 * The item's index: its fixed index (`-1` out of the list), else its place in document order,
+	 * its guess until it registers.
+	 */
 	readonly index: number = $derived.by(() => {
+		const fixed = this.#props().index;
+		if (fixed !== undefined) {
+			return fixed < 0 ? -1 : fixed;
+		}
 		const registered = this.#collection.indexOf(this.#element);
 		return registered === -1 ? this.#guess : registered;
 	});
@@ -49,12 +61,13 @@ export class CollectionItem<T extends PlatformTypes = PlatformTypes, Metadata = 
 
 	/**
 	 * Registers `element`, whose facts the platform reads with `facts`. Call it again to register
-	 * new metadata. Returns the unregistration, which forgets the element only while it is this one.
+	 * new metadata or a new fixed index. Returns the unregistration, which forgets the element only
+	 * while it is this one.
 	 */
 	register = (element: T["element"], facts: () => ItemInfo): (() => void) => {
 		this.#element = element;
-		const metadata = this.#props().metadata;
-		const unregister = this.#collection.register(element, { metadata, facts }, this.#owner);
+		const { metadata, index } = this.#props();
+		const unregister = this.#collection.register(element, { metadata, facts, index }, this.#owner);
 		return () => {
 			unregister();
 			if (untrack(() => this.#element) === element) {

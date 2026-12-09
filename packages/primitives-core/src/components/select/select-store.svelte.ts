@@ -32,6 +32,8 @@ import {
 	type ListPopupView,
 	listPressOpen,
 	type ListTriggerPress,
+	ListValueStore,
+	type ListValueStoreProps,
 } from "../../foundation/list/index.js";
 import {
 	type OpenChangeSource,
@@ -46,24 +48,28 @@ import { SelectFilterMode, type SelectFilterProviderPort } from "./select-filter
 import { SelectMouseUpStore } from "./select-mouse-up-store.svelte.js";
 import { selectInstantType, selectListNavigation } from "./select-rules.js";
 import { SelectScrollArrows } from "./select-scroll-arrows.svelte.js";
+import { SelectSelectedIndex } from "./select-selected-index.svelte.js";
 import type {
 	SelectArrowState,
 	SelectBackdropState,
 	SelectIconState,
 	SelectItemMetadata,
 	SelectItemPressEvent,
+	SelectItems,
 	SelectPopupState,
 	SelectPositionerState,
 	SelectValueState,
+	SelectRootChangeEventDetails,
 	SelectRootOpenChangeEventDetails,
 } from "./select-types.js";
-import { SelectValueStore, type SelectValueStoreProps } from "./select-value-store.svelte.js";
 
 type Details<T extends PlatformTypes> = SelectRootOpenChangeEventDetails<T>;
 
 /** The Select.Root props the store reads. The `open` and `value` bindings are deps. */
 export interface SelectStoreProps<T extends PlatformTypes>
-	extends PopupStoreProps<Details<T>>, SelectValueStoreProps<T> {
+	extends PopupStoreProps<Details<T>>, ListValueStoreProps<SelectRootChangeEventDetails<T>> {
+	/** The items the Value part reads labels from. */
+	readonly items: SelectItems | undefined;
 	/** The `id` prop: the select's id, unless its Field gives one. */
 	readonly id: string | undefined;
 	/** Whether the select ignores user interaction. */
@@ -127,8 +133,9 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	readonly popup: PopupStore<unknown, T, Details<T>, OpenChangeSource>;
 	/** The items of the popup, in document order, with their values. */
 	readonly collection: CollectionStore<T, SelectItemMetadata<T>>;
-	/** The value and the selection. */
-	readonly selection: SelectValueStore<T>;
+	/** The value: which items hold it, how it submits, what the field sees. */
+	readonly selection: ListValueStore<T, SelectRootChangeEventDetails<T>>;
+	readonly #selectedIndex: SelectSelectedIndex;
 	/** The select's id: a Field's control id, the prop, or generated. */
 	readonly rootId: LabelableControlId;
 	/** Select.Label's id, which it claims while in the document. */
@@ -177,6 +184,12 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	);
 	/** The submitted name: the Field's, else the select's own. */
 	readonly formName: string | undefined = $derived.by(() => this.field.name ?? this.#props().name);
+	/** The `items` prop. */
+	readonly items: SelectItems | undefined = $derived.by(() => this.#props().items);
+	/** The selected item's index (the first selected one in multiple mode), or `null`. */
+	get selectedIndex(): number | null {
+		return this.#selectedIndex.current;
+	}
 	/** The select's id. */
 	get id(): string {
 		return this.rootId.value;
@@ -279,12 +292,10 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 		this.collection = collection;
 		// The getters below live in object literals, with their own `this`.
 		const select = () => this;
-		this.selection = new SelectValueStore<T>(props, {
+		this.selection = new ListValueStore<T, SelectRootChangeEventDetails<T>>(props, {
+			name: "Select",
 			value: deps.value,
-			select: {
-				get open() {
-					return select().popup.open;
-				},
+			list: {
 				get disabled() {
 					return select().disabled;
 				},
@@ -292,7 +303,9 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			},
 			field: deps.field,
 			scheduler,
+			noneDetails: (event) => createChangeEventDetails(REASONS.none, event),
 		});
+		this.#selectedIndex = new SelectSelectedIndex({ popup: this.popup, value: this.selection });
 		this.rootId = new LabelableControlId(() => ({ id: props().id }), {
 			labelable: deps.labelable,
 			defaultId: deps.defaultId,
@@ -337,7 +350,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 				selectListNavigation({
 					disabled: this.disabled,
 					highlightItemOnHover: this.highlightItemOnHover,
-					selectedIndex: this.selection.selectedIndex,
+					selectedIndex: this.selectedIndex,
 					filter: this.filter,
 				}),
 			{ popup: listPopup, scheduler, focus: deps.listFocus },
@@ -366,7 +379,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 				return select().activeIndex;
 			},
 			get selectedIndex() {
-				return select().selection.selectedIndex;
+				return select().selectedIndex;
 			},
 			get open() {
 				return select().popup.open;
@@ -560,7 +573,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	alignedOpened = (): void => {
 		if (
 			this.highlightItemOnHover &&
-			this.selection.selectedIndex === null &&
+			this.selectedIndex === null &&
 			this.#activeIndex === null &&
 			this.collection.elementAt(0) != null
 		) {
@@ -645,6 +658,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	connect(): void {
 		this.popup.connect();
 		this.selection.connect();
+		this.#selectedIndex.connect();
 		this.rootId.connect();
 		this.mouseUp.connect();
 		this.collection.connect();
@@ -652,7 +666,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 		this.filter?.connect();
 		// A typing session ends when the popup opens or closes, or the selection changes; a closed
 		// select with a selection keeps typing from it.
-		watch([() => this.popup.open, () => this.selection.selectedIndex], ([open, selectedIndex]) =>
+		watch([() => this.popup.open, () => this.selectedIndex], ([open, selectedIndex]) =>
 			this.#typeahead.openChanged(open, selectedIndex),
 		);
 		// Pending timers never outlive the select.

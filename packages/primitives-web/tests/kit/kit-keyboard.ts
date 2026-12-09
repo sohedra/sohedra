@@ -1,9 +1,9 @@
 // A held key, as a user holds it: one keydown, then the OS's auto-repeats (`repeat` true), then the
 // keyup; Playwright's keyboard holds it between steps. And focus as a keyboard moves it: Tab away,
-// a visible focus, and Tab to a control WebKit's Tab skips.
+// a visible focus, and Tab to a control WebKit's Tab skips (by script, or after the key).
 import { flushSync } from "svelte";
 import { onTestFinished } from "vitest";
-import { commands, userEvent } from "vitest/browser";
+import { commands, server, userEvent } from "vitest/browser";
 
 declare module "vitest/browser" {
 	interface BrowserCommands {
@@ -75,4 +75,21 @@ export function tabTo(element: Element | null): void {
 		(document.activeElement as HTMLElement | null)?.blur();
 	}
 	flushSync();
+}
+
+/**
+ * Presses Tab (Shift+Tab with `backward`) toward `next`, a control WebKit's Tab skips. WebKit's key
+ * would take focus out of the page instead, so there a dispatched Tab keydown at the focused element
+ * and a visible script focus on `next` stand for it. Other engines get the real key.
+ */
+export async function tabOnto(next: Element, { backward = false } = {}): Promise<void> {
+	if (server.browser !== "webkit") {
+		await userEvent.keyboard(backward ? "{Shift>}{Tab}{/Shift}" : "{Tab}");
+		return;
+	}
+	const init = { key: "Tab", shiftKey: backward, bubbles: true, cancelable: true };
+	const pressed = document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", init));
+	if (pressed !== false) {
+		tabTo(next);
+	}
 }

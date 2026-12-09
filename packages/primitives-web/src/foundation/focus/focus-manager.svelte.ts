@@ -186,7 +186,8 @@ export function useFocusManager(
 	/** The elements treated as inside the popup although rendered elsewhere. */
 	function insideElements(): Element[] {
 		const guard = bridge?.guards?.guardBeforeTrigger;
-		return guard ? [guard] : [];
+		const own = fixed.insideElements?.() ?? [];
+		return [guard, ...own].filter((element): element is Element => element != null);
 	}
 
 	/** The element Tab goes to when leaving the popup backwards: the trigger. */
@@ -319,6 +320,13 @@ export function useFocusManager(
 		);
 	}
 
+	/** The `<label>`s of a text input or textarea. */
+	function inputLabels(element: Element | null): Element[] {
+		const isTextControl =
+			element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement;
+		return isTextControl ? Array.from(element.labels ?? []) : [];
+	}
+
 	/** Everything outside the popup's tree, marked. Runs after the flush, untracked. */
 	function hideOutside(
 		positioner: Element,
@@ -342,6 +350,8 @@ export function useFocusManager(
 			previousFocusable(),
 			nextFocusable(),
 			untrapped ? anchor : null,
+			// The input's `<label>`s stay exposed, so it keeps its accessible name.
+			...(untrapped ? inputLabels(anchor) : []),
 		].filter((element): element is Element => element != null);
 		return markOutside(positioner, {
 			portalNode,

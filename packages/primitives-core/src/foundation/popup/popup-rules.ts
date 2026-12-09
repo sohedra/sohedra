@@ -165,15 +165,20 @@ export function openValuesToFollow(
 
 /**
  * The instant type the parts render from the stored one: none in an opening the store has not
- * heard of yet (a bound `open` set from outside, until the store hears of it), and
- * `trigger-change` only means something while open, so a closing popup never reports it.
+ * heard of yet (a bound `open` set from outside, until the store hears of it), none in such a close
+ * unless a hover rule keeps it (`keepsOnOutsideClose`), and `trigger-change` only means something
+ * while open, so a closing popup never reports it.
  */
 export function visibleInstantType(
 	stored: InstantType,
 	open: boolean,
 	heardOpen: boolean = open,
+	{ keepsOnOutsideClose = true }: { readonly keepsOnOutsideClose?: boolean } = {},
 ): InstantType {
 	if (opensUnheard(open, heardOpen)) {
+		return undefined;
+	}
+	if (!keepsOnOutsideClose && closesUnheard(open, heardOpen)) {
 		return undefined;
 	}
 	return stored === "trigger-change" && !open ? undefined : stored;

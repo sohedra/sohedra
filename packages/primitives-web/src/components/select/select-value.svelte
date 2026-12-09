@@ -3,7 +3,7 @@
   A text label of the currently selected item. Renders a `<span>` element.
 -->
 <script lang="ts">
-	import { resolveValueDisplay } from "@sohedra/primitives-core/select";
+	import { resolveValueDisplay } from "@sohedra/primitives-core/foundation/list";
 	import type { Snippet } from "svelte";
 
 	import { attachRef, Part } from "../../foundation/kernel/index.js";
@@ -24,7 +24,7 @@
 			selection.current,
 			selection.hasSelectedValue,
 			placeholder != null,
-			selection.items,
+			select.items,
 			selection.itemToStringLabel,
 		),
 	);

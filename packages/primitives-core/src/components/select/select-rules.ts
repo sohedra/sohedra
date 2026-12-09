@@ -1,44 +1,10 @@
-// Select's pure decisions: what Select.Value shows, why the popup skips its transitions, where a
-// scroller's edges are and where a scroll arrow scrolls, item-aligned placement, and how its list
-// is navigated.
+// Select's pure decisions: why the popup skips its transitions, where a scroller's edges are and
+// where a scroll arrow scrolls, item-aligned placement, and how its list is navigated.
 import type { Rect } from "../../foundation/kernel/index.js";
-import {
-	hasNullItemLabel,
-	type ListNavigationProps,
-	resolveMultipleLabels,
-	resolveSelectedLabel,
-} from "../../foundation/list/index.js";
+import type { ListNavigationProps } from "../../foundation/list/index.js";
 import type { InstantType } from "../../foundation/popup/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
-import type { SelectItemIndicatorState, SelectItems, SelectPopupState } from "./select-types.js";
-
-type ToString = ((item: unknown) => string) | undefined;
-
-/** What Select.Value shows without `children`: its placeholder, or the selected labels. */
-export type SelectValueDisplay =
-	| { readonly placeholder: true }
-	| { readonly placeholder: false; readonly labels: readonly unknown[] };
-
-/**
- * What Select.Value shows without `children`: the placeholder while
- * nothing is selected, unless `items` label the `null` value; else the label of each selected
- * value.
- */
-export function resolveValueDisplay(
-	value: unknown,
-	hasSelectedValue: boolean,
-	hasPlaceholder: boolean,
-	items: SelectItems | undefined,
-	itemToStringLabel?: ToString,
-): SelectValueDisplay {
-	if (!hasSelectedValue && hasPlaceholder && !hasNullItemLabel(items)) {
-		return { placeholder: true };
-	}
-	const labels = Array.isArray(value)
-		? resolveMultipleLabels(value, items, itemToStringLabel)
-		: [resolveSelectedLabel(value, items, itemToStringLabel)];
-	return { placeholder: false, labels };
-}
+import type { SelectItemIndicatorState, SelectPopupState } from "./select-types.js";
 
 /** Why the popup skips its transitions: the stored type when it is one a select shows. */
 export function selectInstantType(stored: InstantType): SelectPopupState["instant"] {

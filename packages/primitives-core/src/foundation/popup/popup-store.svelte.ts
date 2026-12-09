@@ -168,7 +168,9 @@ export class PopupStore<
 	}
 	/** Why the popup skips its transitions (`data-instant`). */
 	readonly instantType: InstantType = $derived.by(() =>
-		visibleInstantType(this.#record.instant, this.open, this.#record.heardOpen),
+		visibleInstantType(this.#record.instant, this.open, this.#record.heardOpen, {
+			keepsOnOutsideClose: this.behavior.instantType === "hover",
+		}),
 	);
 	/** Whether the popup shows: while open, unless the kind's `disabled` answer hides it. */
 	readonly #shown: boolean = $derived.by(() => this.open && !this.#answers.disabled());

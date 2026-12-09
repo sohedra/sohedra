@@ -268,4 +268,4 @@ export declare namespace Empty {
  * Returns text filters for a filterable select's `filter`: by default they ignore case, accents
  * and punctuation.
  */
-export { useFilter } from "./select-filter.svelte.js";
+export { useTextFilter as useFilter } from "../../foundation/filter/index.js";

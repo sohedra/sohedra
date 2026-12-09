@@ -17,6 +17,7 @@ import {
 	removeItem,
 	resolveMultipleLabels,
 	resolveSelectedLabel,
+	resolveValueDisplay,
 	selectedValueIncludes,
 	stringifyAsLabel,
 	stringifyAsValue,
@@ -137,7 +138,7 @@ describe("stringifyAsLabel and stringifyAsValue", () => {
 });
 
 describe("isGroupedItems", () => {
-	it.each([
+	it.each<[string, readonly unknown[], boolean]>([
 		["an undefined items field", [{ value: "a", items: undefined }], false],
 		["a non-array items field", [{ value: "a", items: 3 }], false],
 		["an array items field", [{ value: "group", items: [] }], true],
@@ -359,5 +360,30 @@ describe("matchItemText", () => {
 
 	it("returns -1 for a text that names no item", () => {
 		expect(matchItemText("Spain", values, strings)).toBe(-1);
+	});
+});
+
+describe("resolveValueDisplay", () => {
+	it("shows the placeholder only while nothing is selected and items don't label null", () => {
+		expect(resolveValueDisplay(null, false, true, undefined)).toEqual({ placeholder: true });
+		expect(hasNullItemLabel({ null: "None" })).toBe(true);
+		expect(resolveValueDisplay(null, false, true, [{ value: null, label: "None" }])).toEqual({
+			placeholder: false,
+			labels: ["None"],
+		});
+		expect(resolveValueDisplay(["a", "b"], true, true, { a: "A", b: "B" })).toEqual({
+			placeholder: false,
+			labels: ["A", "B"],
+		});
+	});
+
+	it("shows the value's label without a placeholder, through itemToStringLabel when given", () => {
+		expect(resolveValueDisplay(null, false, false, undefined)).toEqual({
+			placeholder: false,
+			labels: [""],
+		});
+		expect(resolveValueDisplay("a", true, true, undefined, (value) => `#${String(value)}`)).toEqual(
+			{ placeholder: false, labels: ["#a"] },
+		);
 	});
 });

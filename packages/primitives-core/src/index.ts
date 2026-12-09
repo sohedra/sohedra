@@ -7,6 +7,7 @@ export * from "./components/button/index.js";
 export * from "./components/checkbox-group/index.js";
 export * from "./components/checkbox/index.js";
 export * from "./components/collapsible/index.js";
+export * from "./components/combobox/index.js";
 export * from "./components/context-menu/index.js";
 export * from "./components/dialog/index.js";
 export * from "./components/drawer/index.js";

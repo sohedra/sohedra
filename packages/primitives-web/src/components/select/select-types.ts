@@ -1,3 +1,4 @@
+import type { TextFilter } from "@sohedra/primitives-core/foundation/filter";
 import type { Orientation, REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import type {
 	SelectArrowState,
@@ -36,6 +37,7 @@ import type {
 import type { Component, ComponentInternals, Snippet, SvelteComponent } from "svelte";
 import type { HTMLAttributes, HTMLButtonAttributes, HTMLInputAttributes } from "svelte/elements";
 
+import type { TextFilterOptions } from "../../foundation/filter/index.js";
 import type { FocusTarget } from "../../foundation/focus/index.js";
 import type {
 	ConstructorOptions,
@@ -529,18 +531,11 @@ export interface SelectEmptyProps extends SohedraComponentProps<
 	HTMLDivElement
 > {}
 
-/** The text filters `Select.useFilter` returns, for a filterable select's `filter`. */
-export interface SelectFilter {
-	/** Returns whether the item matches the query anywhere. */
-	contains: <Item>(item: Item, query: string, itemToString?: (item: Item) => string) => boolean;
-	/** Returns whether the item starts with the query. */
-	startsWith: <Item>(item: Item, query: string, itemToString?: (item: Item) => string) => boolean;
-	/** Returns whether the item ends with the query. */
-	endsWith: <Item>(item: Item, query: string, itemToString?: (item: Item) => string) => boolean;
-}
+/**
+ * The text filters `Select.useFilter` returns, for a filterable select's `filter`: whether an item
+ * holds the query anywhere (`contains`), at its start (`startsWith`) or at its end (`endsWith`).
+ */
+export type SelectFilter = TextFilter;
 
 /** The options of `Select.useFilter`: the collator's, and its locale. */
-export interface SelectFilterOptions extends Intl.CollatorOptions {
-	/** The locale to use for string comparison. Defaults to the user's runtime locale. */
-	locale?: Intl.LocalesArgument | undefined;
-}
+export type SelectFilterOptions = TextFilterOptions;

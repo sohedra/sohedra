@@ -24,6 +24,9 @@ interface Snapshot<T extends PlatformTypes, Metadata> {
 	readonly entries: readonly CollectionEntry<T, Metadata>[];
 	readonly elements: readonly T["element"][];
 	readonly indexByElement: ReadonlyMap<T["element"], number>;
+	// The element at each index: fixed indices can leave an index without one.
+	readonly byIndex: ReadonlyMap<number, T["element"]>;
+	readonly size: number;
 }
 
 function sameEntries<T extends PlatformTypes, Metadata>(
@@ -34,6 +37,7 @@ function sameEntries<T extends PlatformTypes, Metadata>(
 		a.entries.length === b.entries.length &&
 		a.entries.every(
 			(entry, index) =>
+				entry.index === b.entries[index]!.index &&
 				entry.element === b.entries[index]!.element &&
 				entry.registration === b.entries[index]!.registration,
 		)
@@ -42,7 +46,8 @@ function sameEntries<T extends PlatformTypes, Metadata>(
 
 /**
  * The items of a list: each registers its element while it is mounted, and its index is its
- * position in document order. A registration bumps a version the ordered snapshot is derived from,
+ * position in document order, or the fixed index it registers with (the others fill the indices
+ * around it). A registration bumps a version the ordered snapshot is derived from,
  * so readers of an item's index re-run once per change, after the items of one update have all
  * registered. A move without a registration (a keyed list reordering its nodes) is noticed by the
  * platform's order observer, while the store that owns the collection is connected.
@@ -87,14 +92,14 @@ export class CollectionStore<
 		return this.#snapshot.entries;
 	}
 
-	/** The elements by index. */
+	/** The registered elements in index order: by index, unless fixed indices leave gaps. */
 	get elements(): readonly T["element"][] {
 		return this.#snapshot.elements;
 	}
 
-	/** The number of items. */
+	/** The number of indices: the items, and the gaps fixed indices leave. */
 	get size(): number {
-		return this.#snapshot.elements.length;
+		return this.#snapshot.size;
 	}
 
 	/** The index of `element`, or `-1` while it isn't registered. */
@@ -104,7 +109,7 @@ export class CollectionStore<
 
 	/** The element at `index`, if any. */
 	elementAt(index: number | null | undefined): T["element"] | null {
-		return index == null || index < 0 ? null : (this.#snapshot.elements[index] ?? null);
+		return index == null || index < 0 ? null : (this.#snapshot.byIndex.get(index) ?? null);
 	}
 
 	/** What the platform knows about the item at `index` now. */
@@ -217,18 +222,38 @@ export class CollectionStore<
 
 	#takeSnapshot(): Snapshot<T, Metadata> {
 		const sorted: { element: T["element"]; registration: CollectionRegistration<Metadata> }[] = [];
+		const entries: CollectionEntry<T, Metadata>[] = [];
+		const reserved = new Set<number>();
 		this.#map.forEach((owned, element) => {
-			sorted.push({ element, registration: owned[0]!.registration });
+			const registration = owned[0]!.registration;
+			const fixed = registration.index;
+			if (fixed === undefined) {
+				sorted.push({ element, registration });
+			} else if (fixed >= 0) {
+				reserved.add(fixed);
+				entries.push({ index: fixed, element, registration });
+			}
 		});
 		sorted.sort((a, b) => this.#order.compare(a.element, b.element));
-		const entries: CollectionEntry<T, Metadata>[] = [];
+		// The items in document order take the indices the fixed ones leave.
+		let next = 0;
+		for (const { element, registration } of sorted) {
+			while (reserved.has(next)) {
+				next += 1;
+			}
+			entries.push({ index: next, element, registration });
+			next += 1;
+		}
+		entries.sort((a, b) => a.index - b.index);
 		const elements: T["element"][] = [];
 		const indexByElement = new Map<T["element"], number>();
-		sorted.forEach(({ element, registration }, index) => {
-			entries.push({ index, element, registration });
+		const byIndex = new Map<number, T["element"]>();
+		for (const { index, element } of entries) {
 			elements.push(element);
 			indexByElement.set(element, index);
-		});
-		return { entries, elements, indexByElement };
+			byIndex.set(index, element);
+		}
+		const size = entries.length === 0 ? 0 : entries[entries.length - 1]!.index + 1;
+		return { entries, elements, indexByElement, byIndex, size };
 	}
 }

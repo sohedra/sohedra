@@ -45,12 +45,20 @@ export interface ListHiddenInputView {
 	readonly required: boolean;
 	/** The submitted name. */
 	readonly formName: string | undefined;
+	/**
+	 * The list's own name when another input submits the value under it (an autocomplete's): the
+	 * single input stays form-ready for it. `formName` when unset.
+	 */
+	readonly ownName?: string | undefined;
 	/** The single input's id, for a native label. */
 	readonly hiddenInputId: string | undefined;
 	/** The trigger, which takes the focus a form gives the input. */
 	readonly triggerElement: Element | null;
-	/** Mounts the items, hidden, so a text set from outside can be matched against their labels. */
-	forceMountItems(): void;
+	/**
+	 * Mounts the items, hidden, so `text`, set from outside, can be matched against their labels.
+	 * A list may skip it when its data already names the text.
+	 */
+	forceMountItems(text: string): void;
 	/**
 	 * A text was set on the input from outside: `false` when the input must show the store's
 	 * value again. `labelAt` reads an item's rendered label.
@@ -113,7 +121,7 @@ export function useListHiddenInput(
 				}
 				if (!event.defaultPrevented && !store.disabled && !store.readOnly) {
 					// The items mount (hidden) so their labels can be matched: flushed to read them now.
-					store.forceMountItems();
+					store.forceMountItems(input.value);
 					flushSync();
 					store.inputText(input.value, (index) => store.collection.label(index), event);
 				}
@@ -154,7 +162,7 @@ export function useListHiddenInput(
 			const autoComplete = options().autoComplete;
 			const needed = isHiddenInputNeeded({
 				inField: !store.field.isNull,
-				name,
+				name: store.ownName ?? name,
 				autoComplete: autoComplete ?? undefined,
 				required: store.required,
 			});

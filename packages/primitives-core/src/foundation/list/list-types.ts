@@ -56,6 +56,13 @@ export interface ListNavigationProps {
 	readonly virtual?: boolean | undefined;
 	/** With `loop`, whether an arrow past an end clears the highlight before it wraps. @default false */
 	readonly allowEscape?: boolean | undefined;
+	/**
+	 * The row of the item at an index, for a list laid out as a grid: Up and Down then move to the
+	 * same column of the next row (`undefined` for an item not rendered). @default undefined
+	 */
+	readonly gridRowOf?: ((index: number) => unknown) | undefined;
+	/** Whether Home and End move the highlight (a typeable reference keeps them for its caret). @default true */
+	readonly homeEnd?: boolean | undefined;
 	/** Whether the pointer leaving an item clears the highlight. @default true */
 	readonly resetOnPointerLeave?: boolean | undefined;
 	/**

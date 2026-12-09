@@ -27,7 +27,7 @@ function create(type: string, init: Init): Event {
 	}
 	if (type.startsWith("key")) return new KeyboardEvent(type, options);
 	if (type.startsWith("composition")) return new CompositionEvent(type, options);
-	if (type.startsWith("focus")) return new FocusEvent(type, options);
+	if (type.startsWith("focus") || type === "blur") return new FocusEvent(type, options);
 	// WebKit on the desktop has no TouchEvent: a plain event there.
 	if (type.startsWith("touch") && typeof TouchEvent === "function") {
 		return new TouchEvent(type, options);

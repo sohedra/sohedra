@@ -29,6 +29,11 @@ export interface ListTriggerPressView {
 	/** The open state a press asks for, read when it starts. */
 	pressOpen(press: ListTriggerPress): boolean;
 	/**
+	 * The element an open change names as its trigger: the pressed trigger when unset. A combobox
+	 * names its reference element, which its popup is registered and anchored to.
+	 */
+	changeTrigger?(pressed: HTMLElement): Element | null;
+	/**
 	 * The release of a press that opened the popup: `outside` the trigger, its bounds and the
 	 * popup. Unused with a `gesture`, which hears releases itself.
 	 */
@@ -160,7 +165,7 @@ export function useListTriggerPress(view: ListTriggerPressView): ListTriggerPres
 		const details = createChangeEventDetails(
 			REASONS.triggerPress,
 			event,
-			(typeable ? target : element) as HTMLElement,
+			(typeable ? target : (view.changeTrigger?.(element) ?? element)) as HTMLElement,
 		);
 		const source = { eventType: getInteractionEventType(event), keyboardClick: event.detail === 0 };
 		if (typeable || pressType === "virtual") {
@@ -193,7 +198,11 @@ export function useListTriggerPress(view: ListTriggerPressView): ListTriggerPres
 		const element = event.currentTarget;
 		view.popup.setOpen(
 			view.pressOpen({ press: "click", isAnchor: view.popup.anchorElement === element }),
-			createChangeEventDetails(REASONS.triggerPress, event, element),
+			createChangeEventDetails(
+				REASONS.triggerPress,
+				event,
+				view.changeTrigger?.(element) ?? element,
+			),
 			{
 				eventType: getInteractionEventType(event),
 				keyboardClick: event.detail === 0,

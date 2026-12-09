@@ -9,6 +9,7 @@ import { page, server, userEvent } from "vitest/browser";
 import { type AxeOptions, expectNoAxeViolations } from "../kit/kit-axe.js";
 import { dispatch, moveOnto } from "../kit/kit-events.js";
 import { nextFrame, settle } from "../kit/kit-frames.js";
+import { tabOnto } from "../kit/kit-keyboard.js";
 import ConformanceListDialog from "./fixtures/conformance-list-dialog.svelte";
 import ConformanceListForm from "./fixtures/conformance-list-form.svelte";
 
@@ -52,8 +53,26 @@ export type ListConformanceSetup = {
 	restingFocus: "popup" | "trigger";
 	/** Whether the open popup keeps the pointer from the rest of the page. */
 	modal: boolean;
-	/** What the arrow keys do past the first or last item: `stop` there, or `wrap` to the other end. */
-	listEnd: "stop" | "wrap";
+	/**
+	 * What the arrow keys do past the first or last item: `stop` there, `wrap` to the other end, or
+	 * `escape` the list, highlighting nothing.
+	 */
+	listEnd: "stop" | "wrap" | "escape";
+	/**
+	 * Where focus goes with the highlight: onto the item (`dom`), or it stays on the trigger, which
+	 * points at the item through `aria-activedescendant` (`virtual`). @default "dom"
+	 */
+	focusModel?: "dom" | "virtual";
+	/** Whether Home and End move the highlight (a text input keeps them for its caret). @default true */
+	homeEnd?: boolean;
+	/** Whether Space activates the highlighted item (a text input types it). @default true */
+	spaceActivates?: boolean;
+	/** Whether Enter and Space open the closed list. @default true */
+	enterSpaceOpen?: boolean;
+	/** Whether typing a label highlights its item (a text input filters instead). @default true */
+	typeahead?: boolean;
+	/** Whether clicking the trigger of the open list closes it. @default true */
+	triggerClickCloses?: boolean;
 	/** Rules the fixture can't satisfy in the axe check, each with the reason. */
 	axe?: AxeOptions;
 };
@@ -64,7 +83,19 @@ const LIST_HEIGHT = 100;
 
 /** Runs the list suite for the list popup `name` (`"Select"`). */
 export function describeListConformance(name: string, setup: () => ListConformanceSetup): void {
-	const { itemRole, selectable, restingFocus, modal, listEnd } = setup();
+	const {
+		itemRole,
+		selectable,
+		restingFocus,
+		modal,
+		listEnd,
+		focusModel = "dom",
+		homeEnd = true,
+		spaceActivates = true,
+		enterSpaceOpen = true,
+		typeahead = true,
+		triggerClickCloses = true,
+	} = setup();
 
 	type RenderOptions = Partial<Omit<ListConformanceParts, "listStyle" | "itemStyle">> & {
 		/** Puts the list in a form with a submit button; its submit calls this. */
@@ -90,7 +121,9 @@ export function describeListConformance(name: string, setup: () => ListConforman
 	}
 
 	const trigger = () => page.getByTestId("trigger");
-	const outside = () => page.getByRole("button", { name: setup().outside });
+	// Found when an open popup hides the page from assistive technology (a typeable combobox).
+	const outside = () => page.getByRole("button", { name: setup().outside, includeHidden: true });
+	const before = () => page.getByRole("button", { name: "Before", includeHidden: true });
 	const item = (index: number) => page.getByRole(itemRole, { name: ITEMS[index], exact: true });
 	const items = () => page.getByRole(itemRole).elements();
 
@@ -162,18 +195,30 @@ export function describeListConformance(name: string, setup: () => ListConforman
 		return highlightedIndex();
 	}
 
-	/** Focus is on the item at `index`. */
+	/** Focus is on the item at `index`, or stays on the trigger, which points at the item. */
 	async function expectFocusOnItem(index: number) {
-		await expect.element(item(index)).toHaveFocus();
+		if (focusModel === "dom") {
+			await expect.element(item(index)).toHaveFocus();
+			return;
+		}
+		const id = item(index).element().id;
+		await expect.element(trigger()).toHaveAttribute("aria-activedescendant", id);
+		await expect.element(trigger()).toHaveFocus();
 	}
 
-	/** No item is highlighted. */
+	/** No item is highlighted, and none is announced as the active descendant either. */
 	async function expectNoHighlight() {
 		await expect.poll(() => highlightedIndex()).toBe(-1);
+		if (focusModel === "virtual") {
+			await expect.element(trigger()).not.toHaveAttribute("aria-activedescendant");
+		}
 	}
 
 	/** Where the highlight lands after moving past an end of a list of `count` items. */
 	function pastEnd(edge: "first" | "last", count: number) {
+		if (listEnd === "escape") {
+			return -1;
+		}
 		if (listEnd === "wrap") {
 			return edge === "first" ? count - 1 : 0;
 		}
@@ -475,7 +520,7 @@ export function describeListConformance(name: string, setup: () => ListConforman
 				expect(start).toBe(1);
 			});
 
-			it.each([
+			it.skipIf(!enterSpaceOpen).each([
 				["Enter", "{Enter}"],
 				["Space", " "],
 			])("opens with %s without activating an item", async (_name, key) => {
@@ -564,10 +609,14 @@ export function describeListConformance(name: string, setup: () => ListConforman
 				await expectFocusOnItem(start);
 			});
 
-			it.each([
-				["Enter", "{Enter}"],
-				["Space", " "],
-			])("activates the highlighted item once with %s", async (_name, key) => {
+			it.each(
+				spaceActivates
+					? [
+							["Enter", "{Enter}"],
+							["Space", " "],
+						]
+					: [["Enter", "{Enter}"]],
+			)("activates the highlighted item once with %s", async (_name, key) => {
 				const spies = createSpies();
 				await renderList(spies.options);
 				const start = await openWithKeyboard();
@@ -592,11 +641,13 @@ export function describeListConformance(name: string, setup: () => ListConforman
 				await openWithPointer();
 				await userEvent.keyboard("{Escape}");
 				await waitForClosed();
-				await focusTrigger();
-				await userEvent.keyboard("{Enter}");
-				await waitForOpen();
-				await userEvent.keyboard("{Escape}");
-				await waitForClosed();
+				if (enterSpaceOpen) {
+					await focusTrigger();
+					await userEvent.keyboard("{Enter}");
+					await waitForOpen();
+					await userEvent.keyboard("{Escape}");
+					await waitForClosed();
+				}
 				const start = await openWithKeyboard();
 				await navigateTo(start, start + 1);
 				await userEvent.keyboard("{Enter}");
@@ -618,29 +669,35 @@ export function describeListConformance(name: string, setup: () => ListConforman
 				await expect.poll(() => highlightedIndex()).toBe(1);
 			});
 
-			it("moves the highlight to the last and first items with End and Home", async () => {
-				await renderList();
-				await openWithKeyboard();
+			it.skipIf(!homeEnd)(
+				"moves the highlight to the last and first items with End and Home",
+				async () => {
+					await renderList();
+					await openWithKeyboard();
 
-				await userEvent.keyboard("{End}");
-				await expect.poll(() => highlightedIndex()).toBe(ITEMS.length - 1);
+					await userEvent.keyboard("{End}");
+					await expect.poll(() => highlightedIndex()).toBe(ITEMS.length - 1);
 
-				await userEvent.keyboard("{Home}");
-				await expect.poll(() => highlightedIndex()).toBe(0);
-			});
+					await userEvent.keyboard("{Home}");
+					await expect.poll(() => highlightedIndex()).toBe(0);
+				},
+			);
 
-			it("scrolls the last and first items into view with End and Home", async () => {
-				await renderList();
-				await openWithKeyboard();
+			it.skipIf(!homeEnd)(
+				"scrolls the last and first items into view with End and Home",
+				async () => {
+					await renderList();
+					await openWithKeyboard();
 
-				await userEvent.keyboard("{End}");
-				await expect.poll(() => isFullyVisible(item(ITEMS.length - 1).element())).toBe(true);
+					await userEvent.keyboard("{End}");
+					await expect.poll(() => isFullyVisible(item(ITEMS.length - 1).element())).toBe(true);
 
-				await userEvent.keyboard("{Home}");
-				await expect.poll(() => isFullyVisible(item(0).element())).toBe(true);
-			});
+					await userEvent.keyboard("{Home}");
+					await expect.poll(() => isFullyVisible(item(0).element())).toBe(true);
+				},
+			);
 
-			it("moves to disabled ends with End and Home", async () => {
+			it.skipIf(!homeEnd)("moves to disabled ends with End and Home", async () => {
 				await renderList({ disabledItems: [ITEMS[0]!, ITEMS[ITEMS.length - 1]!] });
 				await openWithKeyboard();
 
@@ -674,7 +731,7 @@ export function describeListConformance(name: string, setup: () => ListConforman
 				await expect.poll(() => isFullyVisible(item(2).element())).toBe(true);
 			});
 
-			it("reveals an item reached by typing its label", async () => {
+			it.skipIf(!typeahead)("reveals an item reached by typing its label", async () => {
 				await renderList();
 				await openWithKeyboard();
 
@@ -684,7 +741,7 @@ export function describeListConformance(name: string, setup: () => ListConforman
 				await expect.poll(() => isFullyVisible(item(9).element())).toBe(true);
 			});
 
-			it("starts a new typeahead search after a pause", async () => {
+			it.skipIf(!typeahead)("starts a new typeahead search after a pause", async () => {
 				await renderList({ items: ["Alpha", "Bravo", "Charlie"] });
 				await focusTrigger();
 				await userEvent.keyboard("{ArrowDown}");
@@ -716,7 +773,9 @@ export function describeListConformance(name: string, setup: () => ListConforman
 				await renderList();
 				await expectFocusOnItem(await openWithKeyboard());
 
-				for (const key of ["ArrowDown", "ArrowUp", "End", "Home"]) {
+				for (const key of homeEnd
+					? ["ArrowDown", "ArrowUp", "End", "Home"]
+					: ["ArrowDown", "ArrowUp"]) {
 					const target = document.activeElement ?? document.body;
 					// Dispatched: only a dispatched event tells whether a listener cancelled it.
 					expect(dispatch(target, "keydown", { key })).toBe(false);
@@ -725,7 +784,7 @@ export function describeListConformance(name: string, setup: () => ListConforman
 		});
 
 		describe("list boundaries", () => {
-			const pastEndVerb = { wrap: "wraps", stop: "stops" }[listEnd];
+			const pastEndVerb = { wrap: "wraps", stop: "stops", escape: "leaves the list" }[listEnd];
 
 			it(`${pastEndVerb} past the first item`, async () => {
 				await renderList();
@@ -772,7 +831,8 @@ export function describeListConformance(name: string, setup: () => ListConforman
 
 				await userEvent.keyboard("{ArrowDown}");
 				await expect.poll(() => highlightedIndex()).toBe(pastEnd("last", 1));
-				await userEvent.keyboard("{ArrowUp}");
+				// Past the end the highlight left the list: the next key brings it back.
+				await userEvent.keyboard(listEnd === "escape" ? "{ArrowDown}" : "{ArrowUp}");
 				await expect.poll(() => highlightedIndex()).toBe(0);
 
 				await userEvent.keyboard("{Enter}");
@@ -845,7 +905,12 @@ export function describeListConformance(name: string, setup: () => ListConforman
 				const start = await openWithKeyboard();
 				await navigateTo(start, start + 1);
 
-				await userEvent.keyboard("{Tab}");
+				// A virtually focused list's input keeps focus, so the key goes to the page's Tab order.
+				if (focusModel === "dom") {
+					await userEvent.keyboard("{Tab}");
+				} else {
+					await tabOnto(outside().element());
+				}
 
 				await waitForClosed();
 				await expect.element(outside()).toHaveFocus();
@@ -858,11 +923,20 @@ export function describeListConformance(name: string, setup: () => ListConforman
 				const start = await openWithKeyboard();
 				await navigateTo(start, start + 1);
 
-				await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+				// A virtually focused list's input sits after the suite's Before button.
+				if (focusModel === "dom") {
+					await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+				} else {
+					await tabOnto(before().element(), { backward: true });
+				}
 
 				await waitForClosed();
-				// The popup follows the trigger in focus order.
-				await expect.element(trigger()).toHaveFocus();
+				// The popup follows the trigger in focus order, unless focus never left the trigger.
+				if (focusModel === "dom") {
+					await expect.element(trigger()).toHaveFocus();
+				} else {
+					await expect.poll(() => focusOwner()).toBe("outside");
+				}
 				spies.expectNothingCommitted();
 			});
 
@@ -898,7 +972,7 @@ export function describeListConformance(name: string, setup: () => ListConforman
 				expect(onOutsideClick).toHaveBeenCalledTimes(modal ? 0 : 1);
 			});
 
-			it("closes when the trigger is clicked again", async () => {
+			it.skipIf(!triggerClickCloses)("closes when the trigger is clicked again", async () => {
 				await renderList();
 				await openWithPointer();
 

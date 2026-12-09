@@ -1,29 +1,35 @@
-// SelectValueStore: the select's value and which item is selected, a press and its cancel, how the
-// value is submitted, autofill, what happens when the items change, a form reset, and what its
-// field is told. The items register through a stand-in collection the test fills.
+// ListValueStore: a list's value as Select builds it, a press and its cancel, how the value is
+// submitted, autofill, what happens when the items change, a form reset, and what its field is
+// told. The items register through a stand-in collection the test fills.
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-	type SelectItemMetadata,
-	type SelectRootChangeEventDetails,
-	SelectValueStore,
-	type SelectValueStoreProps,
-	type SelectValueView,
-} from "../../../src/components/select/index.js";
+import type { SelectRootChangeEventDetails } from "../../../src/components/select/index.js";
 import type { CollectionStore } from "../../../src/foundation/collection/index.js";
 import { NULL_FIELD } from "../../../src/foundation/form/index.js";
-import { bound, type PlatformTypes, REASONS } from "../../../src/foundation/kernel/index.js";
+import {
+	bound,
+	createChangeEventDetails,
+	type PlatformTypes,
+	REASONS,
+} from "../../../src/foundation/kernel/index.js";
+import {
+	type ListValueItemMetadata,
+	ListValueStore,
+	type ListValueStoreProps,
+	type ListValueView,
+} from "../../../src/foundation/list/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 import { event } from "../../kit/kit-stand-ins.js";
 
-/** Select.Root's props as `$state`, with the `value` binding. */
-type Props = SelectValueStoreProps<PlatformTypes> & { value: unknown };
+type Details = SelectRootChangeEventDetails<PlatformTypes>;
+/** The Root's props as `$state`, with the `value` binding. */
+type Props = ListValueStoreProps<Details> & { value: unknown };
 type MutableProps = { -readonly [K in keyof Props]: Props[K] };
 type View = {
-	-readonly [K in keyof SelectValueView<PlatformTypes>]: SelectValueView<PlatformTypes>[K];
+	-readonly [K in keyof ListValueView<PlatformTypes>]: ListValueView<PlatformTypes>[K];
 };
 
 const DEFAULTS: MutableProps = {
@@ -32,7 +38,6 @@ const DEFAULTS: MutableProps = {
 	onValueChange: undefined,
 	name: undefined,
 	multiple: undefined,
-	items: undefined,
 	itemToStringLabel: undefined,
 	itemToStringValue: undefined,
 	isItemEqualToValue: undefined,
@@ -42,10 +47,14 @@ const press = () => changeDetails(REASONS.itemPress);
 const autofilled = event("change");
 
 /**
- * The store as the select builds it, connected, over a select whose items hold `itemValues`: the
- * test changes `registry.values` as items register, and `select.open`.
+ * The store as Select builds it, connected, over a list whose items hold `itemValues`: the test
+ * changes `registry.values` as items register, and `list.disabled`.
  */
-function setup(initial: Partial<MutableProps> = {}, itemValues: unknown[] = ["a", "b", "c"]) {
+function setup(
+	initial: Partial<MutableProps> = {},
+	itemValues: unknown[] = ["a", "b", "c"],
+	anyValueSelects?: boolean,
+) {
 	const props = $state<MutableProps>({ ...DEFAULTS, ...initial });
 	const registry = $state({ values: itemValues });
 	// Boundary: the store reads only the collection's size and entries, which the stand-in has.
@@ -56,34 +65,32 @@ function setup(initial: Partial<MutableProps> = {}, itemValues: unknown[] = ["a"
 		get entries() {
 			return registry.values.map((value, index) => ({
 				index,
-				registration: { metadata: { value, textElement: null } },
+				registration: { metadata: { value } },
 			}));
 		},
-	} as unknown as CollectionStore<PlatformTypes, SelectItemMetadata<PlatformTypes>>;
-	const select = $state<View>({
-		open: false,
-		disabled: false,
-		collection,
-	});
+	} as unknown as CollectionStore<PlatformTypes, ListValueItemMetadata>;
+	const list = $state<View>({ disabled: false, collection });
 	const { scheduler } = createFakePlatform();
-	const store = new SelectValueStore(() => props, {
+	const store = new ListValueStore<PlatformTypes, Details>(() => props, {
+		name: "Select",
 		value: bound(
 			() => props.value,
 			(next) => (props.value = next),
 		),
-		select,
+		list,
 		field: NULL_FIELD,
 		scheduler,
+		noneDetails: (event) => createChangeEventDetails(REASONS.none, event),
+		anyValueSelects,
 	});
 	const disconnect = root(() => store.connect());
 	flushSync();
-	return { props, registry, select, store, scheduler, disconnect };
+	return { props, registry, list, store, scheduler, disconnect };
 }
 
-const cancelAll = (_value: unknown, details: SelectRootChangeEventDetails<PlatformTypes>) =>
-	details.cancel();
+const cancelAll = (_value: unknown, details: Details) => details.cancel();
 
-describe("SelectValueStore", () => {
+describe("ListValueStore", () => {
 	it("defaults to null, or a stable empty list in multiple mode", () => {
 		expect(setup().store.current).toBe(null);
 		const { store } = setup({ multiple: true });
@@ -92,84 +99,12 @@ describe("SelectValueStore", () => {
 		expect(store.hasSelectedValue).toBe(false);
 	});
 
-	it("starts from defaultValue and follows the binding once it is set", () => {
-		const { store, props } = setup({ defaultValue: "a" });
-		expect(store.current).toBe("a");
-		expect(props.value).toBe("a");
-		props.value = "c";
-		expect(store.current).toBe("c");
-		expect(store.selectedIndex).toBe(2);
-	});
-
-	describe("the selected index", () => {
-		it("follows the value while closed and holds the index while open", () => {
-			const { props, select, store } = setup({ multiple: true, defaultValue: ["b"] });
-			expect(store.selectedIndex).toBe(1);
-
-			select.open = true;
-			flushSync();
-			store.setValue(["b", "a"], press());
-			flushSync();
-			// Toggling items of an open multiple select doesn't move the anchor.
-			expect(store.selectedIndex).toBe(1);
-
-			select.open = false;
-			flushSync();
-			expect(store.selectedIndex).toBe(0);
-			expect(props.value).toEqual(["b", "a"]);
-		});
-
-		it("re-anchors an open select when the items change", () => {
-			const { registry, select, store } = setup({ defaultValue: "c" });
-			select.open = true;
-			flushSync();
-			expect(store.selectedIndex).toBe(2);
-			registry.values = ["c", "a", "b"];
-			flushSync();
-			expect(store.selectedIndex).toBe(0);
-		});
-
-		it("stays on what it located while open when the value's item was already there", () => {
-			const { props, registry, select, store } = setup({ defaultValue: "c" });
-			select.open = true;
-			flushSync();
-			props.value = "b";
-			registry.values = ["a", "b"];
-			flushSync();
-			// "c" went, and no new item holds "b": the index locates "c" still.
-			expect(store.selectedIndex).toBe(null);
-
-			select.open = false;
-			flushSync();
-			expect(store.selectedIndex).toBe(1);
-		});
-
-		it("locates again with the comparer and mode the app changes while open", () => {
-			const { props, select, store } = setup({ defaultValue: "B" }, ["a", "b"]);
-			select.open = true;
-			flushSync();
-			expect(store.selectedIndex).toBe(null);
-
-			props.isItemEqualToValue = (item, value) =>
-				String(item).toLowerCase() === String(value).toLowerCase();
-			flushSync();
-
-			expect(store.selectedIndex).toBe(1);
-		});
-
-		it("is null while no item holds the value", () => {
-			const { store } = setup({ defaultValue: "z" });
-			expect(store.selectedIndex).toBe(null);
-			expect(store.valueAt(1)).toBe("b");
-		});
-
-		it("keeps the list of values while re-registered items hold the same ones", () => {
-			const { registry, store } = setup();
-			const values = store.values;
-			registry.values = ["a", "b", "c"];
-			flushSync();
-			expect(store.values).toBe(values);
-		});
+	it("keeps the list of values while re-registered items hold the same ones", () => {
+		const { registry, store } = setup();
+		const values = store.values;
+		registry.values = ["a", "b", "c"];
+		flushSync();
+		expect(store.values).toBe(values);
 	});
 
 	describe("a press", () => {
@@ -256,6 +191,11 @@ describe("SelectValueStore", () => {
 			expect(setup({ multiple: true, defaultValue: ["a"] }).store.hasSelectedValue).toBe(true);
 		});
 
+		it("holds an empty string when any value selects", () => {
+			expect(setup({ defaultValue: "" }, undefined, true).store.hasSelectedValue).toBe(true);
+			expect(setup({ defaultValue: null }, undefined, true).store.hasSelectedValue).toBe(false);
+		});
+
 		it("submits no list for a multiple value that isn't one", () => {
 			const { store, props } = setup({ multiple: true });
 			props.value = "a";
@@ -264,12 +204,12 @@ describe("SelectValueStore", () => {
 		});
 
 		it("tells its field its value, name, filled state and how two values compare", () => {
-			const { store, select } = setup({ name: "fruit", defaultValue: "a" });
+			const { store, list } = setup({ name: "fruit", defaultValue: "a" });
 			expect(store.link.value).toBe("a");
 			expect(store.link.name).toBe("fruit");
 			expect(store.link.filled).toBe(true);
 			expect(store.link.disabled).toBe(false);
-			select.disabled = true;
+			list.disabled = true;
 			expect(store.link.disabled).toBe(true);
 			expect(store.link.getFormValue?.()).toBe("a");
 			expect(store.link.sameValue?.(["a"], ["a"])).toBe(true);

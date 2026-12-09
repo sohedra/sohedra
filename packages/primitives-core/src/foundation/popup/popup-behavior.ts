@@ -173,6 +173,15 @@ export const POPUP_BEHAVIOR = {
 		trigger: { recordsOpenMethod: true, opensOnPress: true },
 		placedBy: "popup",
 	},
+	combobox: {
+		// The software keyboard shrinks the visual viewport: a touch outside may be a scroll.
+		outsidePress: { mouse: "sloppy", touch: "intentional" },
+		restoreFocus: true,
+		initialFocus: "popup-on-touch",
+		instantType: "press",
+		side: "bottom",
+		positioner: { inertWhileClosed: true, passesPointerWhileClosed: true },
+	},
 	navigationMenu: {
 		outsidePress: "intentional",
 		hover: { mouseOnly: false, delay: "rest" },

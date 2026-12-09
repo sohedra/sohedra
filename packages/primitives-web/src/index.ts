@@ -2,11 +2,13 @@
 // shared types the components' public props and state use, one statement per job that holds them.
 export * from "./components/accordion/index.js";
 export * from "./components/alert-dialog/index.js";
+export * from "./components/autocomplete/index.js";
 export * from "./components/avatar/index.js";
 export * from "./components/button/index.js";
 export * from "./components/checkbox-group/index.js";
 export * from "./components/checkbox/index.js";
 export * from "./components/collapsible/index.js";
+export * from "./components/combobox/index.js";
 export * from "./components/context-menu/index.js";
 export * from "./components/csp-provider/index.js";
 export * from "./components/dialog/index.js";

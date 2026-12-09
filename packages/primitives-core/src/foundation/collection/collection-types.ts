@@ -33,6 +33,11 @@ export interface CollectionRegistration<Metadata = unknown> {
 	readonly metadata: Metadata | null;
 	/** What the platform knows about the item, read when navigation or typeahead needs it. */
 	readonly facts: () => ItemInfo;
+	/**
+	 * A fixed index in place of the item's place in document order (a virtualized list renders a
+	 * window of its items); a negative one leaves the item out of the list.
+	 */
+	readonly index?: number | undefined;
 }
 
 /** A registered item at its index. */

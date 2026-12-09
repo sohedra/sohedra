@@ -56,6 +56,7 @@ export {
 	type WebTypes,
 } from "./kernel-platform.js";
 export { changePointerCapture } from "./kernel-pointer-capture.js";
+export { attachLiveRegionMarker } from "./kernel-live-region.js";
 export { attachRef } from "./kernel-ref.js";
 export {
 	activeElement,

@@ -12,6 +12,7 @@ export {
 	FieldsetRootContext,
 	FormContext,
 	LabelableContext,
+	NULL_WEB_FIELD,
 } from "./form-context.js";
 export { attachFieldInput } from "./form-field-input.js";
 export { attachFocusTarget } from "./form-focus-target.js";

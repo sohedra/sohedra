@@ -49,6 +49,44 @@ const DECLARATION =
  * component's parts list holds. "todo:" marks a name to change.
  */
 const EXEMPTIONS: Record<string, string> = {
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteArrowState":
+		"The public state of Autocomplete.Arrow, which renders Combobox.Arrow under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteBackdropState":
+		"The public state of Autocomplete.Backdrop, which renders Combobox.Backdrop under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteClearState":
+		"The public state of Autocomplete.Clear, which renders Combobox.Clear under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteCollectionState":
+		"The public state of Autocomplete.Collection, which renders Combobox.Collection under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteEmptyState":
+		"The public state of Autocomplete.Empty, which renders Combobox.Empty under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteGroupLabelState":
+		"The public state of Autocomplete.GroupLabel, which renders Combobox.GroupLabel under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteGroupState":
+		"The public state of Autocomplete.Group, which renders Combobox.Group under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteIconState":
+		"The public state of Autocomplete.Icon, which renders Combobox.Icon under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteInputGroupState":
+		"The public state of Autocomplete.InputGroup, which renders Combobox.InputGroup under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteInputState":
+		"The public state of Autocomplete.Input, which renders Combobox.Input under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteItemState":
+		"The public state of Autocomplete.Item, which renders Combobox.Item under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteListState":
+		"The public state of Autocomplete.List, which renders Combobox.List under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompletePopupState":
+		"The public state of Autocomplete.Popup, which renders Combobox.Popup under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompletePortalState":
+		"The public state of Autocomplete.Portal, which renders Combobox.Portal under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompletePositionerState":
+		"The public state of Autocomplete.Positioner, which renders Combobox.Positioner under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteRowState":
+		"The public state of Autocomplete.Row, which renders Combobox.Row under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteSeparatorState":
+		"The public state of Autocomplete.Separator, which renders Combobox.Separator under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteStatusState":
+		"The public state of Autocomplete.Status, which renders Combobox.Status under Autocomplete's name.",
+	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteTriggerState":
+		"The public state of Autocomplete.Trigger, which renders Combobox.Trigger under Autocomplete's name.",
 	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuArrowState":
 		"The public state of ContextMenu.Arrow, which renders Menu.Arrow under ContextMenu's name.",
 	"packages/primitives-web/src/components/context-menu/context-menu-types.ts#ContextMenuBackdropState":
@@ -101,13 +139,11 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: becomes a `…Behavior`, with the thumb drag moving to gesture.",
 	"packages/primitives-core/src/components/select/select-mouse-up-store.svelte.ts#kind:SelectMouseUpStore":
 		"todo: becomes a `…Behavior`.",
-	"packages/primitives-core/src/foundation/collection/collection-store.svelte.ts#kind:CollectionStore":
-		"todo: a plain block named for what it holds.",
 	"packages/primitives-core/src/foundation/popup/popup-active-trigger-store.svelte.ts#kind:ActiveTriggerStore":
 		"todo: a plain block named for what it holds.",
 	"packages/primitives-core/src/components/drawer/drawer-stack-store.svelte.ts#kind:DrawerStackStore":
 		"todo: a plain block named for what it holds.",
-	"packages/primitives-core/src/components/select/select-value-store.svelte.ts#kind:SelectValueStore":
+	"packages/primitives-core/src/foundation/list/list-value-store.svelte.ts#kind:ListValueStore":
 		"todo: a plain block named for what it holds, moving to selection.",
 	"packages/primitives-core/src/components/checkbox-group/checkbox-group-parent-store.svelte.ts#kind:CheckboxGroupParentStore":
 		"todo: a plain block named for what it holds.",

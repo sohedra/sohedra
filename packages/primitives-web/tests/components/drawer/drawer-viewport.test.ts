@@ -394,6 +394,42 @@ describe("Drawer.Viewport", () => {
 		expect(page.getByTestId("backdrop").element()).not.toHaveAttribute("data-swiping");
 	});
 
+	it("allows touch gestures on a portaled combobox popup without starting drawer swipe", async () => {
+		const onOpenChange = vi.fn();
+		await render(DrawerViewportCase, { content: "combobox", onOpenChange });
+		const listbox = await page.getByRole("listbox").findElement();
+		await vi.waitFor(() => expect(listbox.scrollHeight).toBeGreaterThan(listbox.clientHeight));
+		const restore = pointAt(listbox);
+
+		try {
+			const rect = listbox.getBoundingClientRect();
+			const clientX = rect.left + rect.width / 2;
+			// Dispatched: no real input touches. A finger drags up the list, as the original's
+			// user-event `TouchA` pointer does.
+			const touch = { pointerId: 1, pointerType: "touch", isPrimary: true, clientX };
+			dispatch(listbox, "pointerdown", {
+				...touch,
+				button: 0,
+				buttons: 1,
+				clientY: rect.bottom - 8,
+			});
+			dispatch(listbox, "pointermove", {
+				...touch,
+				buttons: 1,
+				clientY: rect.top + rect.height / 2,
+			});
+			dispatch(listbox, "pointermove", { ...touch, buttons: 1, clientY: rect.top + 8 });
+			dispatch(listbox, "pointerup", { ...touch, button: 0, clientY: rect.top + 8 });
+			await settle();
+
+			expect(page.getByTestId("backdrop").element()).not.toHaveAttribute("data-swiping");
+			expect(onOpenChange).not.toHaveBeenCalled();
+			expect(listbox).toBeVisible();
+		} finally {
+			restore();
+		}
+	});
+
 	it("does not block touchmove on slider thumb range inputs", async () => {
 		await render(DrawerViewportCase, { content: "slider", rootProps: { swipeDirection: "down" } });
 		const sliderInput = page.getByRole("slider").element();

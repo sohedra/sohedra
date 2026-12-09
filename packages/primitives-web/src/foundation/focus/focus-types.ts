@@ -65,6 +65,11 @@ export interface FocusManagerFixed {
 	 * portalled popup (its store, which keeps the guards).
 	 */
 	readonly bridge?: PopupView<WebTypes> | undefined;
+	/**
+	 * Elements rendered outside the popup that count as inside it, read when needed (a
+	 * combobox's hidden dismiss buttons). Absent, none.
+	 */
+	readonly insideElements?: (() => readonly (Element | null)[]) | undefined;
 }
 
 export interface FocusManagerGuards {

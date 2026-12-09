@@ -19,11 +19,14 @@ import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
 import type { WebTypes } from "../kernel/index.js";
 
 /**
- * The field a control sits in: Field.Root sets its store. Outside one, the null field: core's is
- * typed for any platform, holds no element and calls nothing, so it is the web's too.
+ * The null field on the web: core's is typed for any platform, holds no element and calls nothing,
+ * so it is the web's too.
  */
+export const NULL_WEB_FIELD = NULL_FIELD as FieldRootView<WebTypes>;
+
+/** The field a control sits in: Field.Root sets its store. Outside one, the null field. */
 export const FieldRootContext = defineContext<FieldRootView<WebTypes>>("Field.Root", {
-	fallback: NULL_FIELD as FieldRootView<WebTypes>,
+	fallback: NULL_WEB_FIELD,
 });
 
 /** The labelable a control sits in: Field.Root and Field.Item set their stores. */

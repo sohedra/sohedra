@@ -1,11 +1,12 @@
 <!--
-  The trees: an open drawer (`open` bindable) with a Backdrop, a Viewport
-  and a Popup whose content `content` picks: - "text": selectable text in Drawer.Content;
-  "content": Drawer.Content only; - "button": a button; "swipe-ignore".
+  The trees: an open drawer (`open` bindable) with a Backdrop, a Viewport and a Popup whose content
+  `content` picks: "text" (selectable), "content", "button", "swipe-ignore", or "combobox" (an open
+  Combobox whose 40px list scrolls ten items), among others.
 -->
 <script lang="ts">
 	import type { Snippet } from "svelte";
 
+	import { Combobox } from "#lib/components/combobox/index.js";
 	import type {
 		DrawerRootChangeEventDetails,
 		DrawerRootProps,
@@ -51,6 +52,7 @@
 			| "scroll-x"
 			| "range"
 			| "slider"
+			| "combobox"
 			| "nested"
 			| "body"
 			| "content-body"
@@ -77,6 +79,19 @@
 		childKeepMounted?: boolean;
 		nestedProgressControl?: boolean;
 	} = $props();
+
+	const COMBOBOX_ITEMS = [
+		"Apple",
+		"Banana",
+		"Cherry",
+		"Date",
+		"Elderberry",
+		"Fig",
+		"Grape",
+		"Honeydew",
+		"Kiwi",
+		"Lime",
+	];
 
 	/** Moves the node into a container appended to the body. */
 	function portal(node: HTMLElement) {
@@ -126,6 +141,25 @@
 				</Slider.Track>
 			</Slider.Control>
 		</Slider.Root>
+	{:else if content === "combobox"}
+		<Drawer.Content>
+			<Combobox.Root defaultOpen items={COMBOBOX_ITEMS}>
+				<Combobox.Input />
+				<Combobox.Portal>
+					<Combobox.Positioner>
+						<Combobox.Popup>
+							<Combobox.List style="max-height: 40px; overflow: auto">
+								<Combobox.Collection>
+									{#snippet children(item: string)}
+										<Combobox.Item value={item}>{item}</Combobox.Item>
+									{/snippet}
+								</Combobox.Collection>
+							</Combobox.List>
+						</Combobox.Popup>
+					</Combobox.Positioner>
+				</Combobox.Portal>
+			</Combobox.Root>
+		</Drawer.Content>
 	{:else if content === "body"}
 		{@render body?.()}
 	{:else if content === "content-body"}

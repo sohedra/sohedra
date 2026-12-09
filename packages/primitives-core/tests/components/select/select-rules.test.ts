@@ -11,13 +11,11 @@ import {
 	normalizeScrollOffset,
 	planItemAlignment,
 	planScrollGrowth,
-	resolveValueDisplay,
 	SCROLL_EDGE_TOLERANCE_PX,
 	scrollArrowVisibility,
 	selectInstantType,
 	settleItemAlignment,
 } from "../../../src/components/select/index.js";
-import { hasNullItemLabel } from "../../../src/foundation/list/index.js";
 
 describe("selectInstantType", () => {
 	it("shows a click or a dismissal, and no other stored type", () => {
@@ -26,31 +24,6 @@ describe("selectInstantType", () => {
 		expect(selectInstantType("focus")).toBeUndefined();
 		expect(selectInstantType("trigger-change")).toBeUndefined();
 		expect(selectInstantType(undefined)).toBeUndefined();
-	});
-});
-
-describe("resolveValueDisplay", () => {
-	it("shows the placeholder only while nothing is selected and items don't label null", () => {
-		expect(resolveValueDisplay(null, false, true, undefined)).toEqual({ placeholder: true });
-		expect(hasNullItemLabel({ null: "None" })).toBe(true);
-		expect(resolveValueDisplay(null, false, true, [{ value: null, label: "None" }])).toEqual({
-			placeholder: false,
-			labels: ["None"],
-		});
-		expect(resolveValueDisplay(["a", "b"], true, true, { a: "A", b: "B" })).toEqual({
-			placeholder: false,
-			labels: ["A", "B"],
-		});
-	});
-
-	it("shows the value's label without a placeholder, through itemToStringLabel when given", () => {
-		expect(resolveValueDisplay(null, false, false, undefined)).toEqual({
-			placeholder: false,
-			labels: [""],
-		});
-		expect(resolveValueDisplay("a", true, true, undefined, (value) => `#${String(value)}`)).toEqual(
-			{ placeholder: false, labels: ["#a"] },
-		);
 	});
 });
 
