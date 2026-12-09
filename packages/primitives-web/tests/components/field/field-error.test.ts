@@ -9,6 +9,7 @@ import { userEvent } from "vitest/browser";
 
 import type { FieldErrorProps } from "#lib/components/field/index.js";
 
+import { nextFrame } from "../../kit/kit-frames.js";
 import { injectStyle } from "../../kit/kit-style.js";
 import FieldDemo from "./fixtures/field-demo.svelte";
 import FieldInForm from "./fixtures/field-in-form.svelte";
@@ -437,6 +438,10 @@ describe("Field.Error", () => {
 			const screen = await render(FieldDemo, withErrors(["Taken"]));
 			const error = screen.getByTestId("error");
 			await expect.element(error).toHaveTextContent("Taken");
+			// A frame styles the message after its callbacks, so it waits two: removed unstyled, the
+			// message has no style to transition from and unmounts a frame later, often unseen.
+			await nextFrame();
+			await nextFrame();
 
 			await screen.rerender(withErrors([]));
 

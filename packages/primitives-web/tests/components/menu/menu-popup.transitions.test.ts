@@ -409,6 +409,9 @@ describe("Menu enter transition", () => {
 			const submenuPopup = page.getByTestId("submenu-popup");
 			await expect.element(submenuPopup).toHaveAttribute("data-open");
 			await expect.element(submenuPopup).toHaveAttribute("data-instant", "click");
+			// Focus enters the submenu a frame after it opens; a key sent before that goes to the
+			// trigger, where ArrowLeft does nothing.
+			await expect.element(page.getByRole("menuitem", { name: "Sub item" })).toHaveFocus();
 
 			await userEvent.keyboard("[ArrowLeft]");
 
