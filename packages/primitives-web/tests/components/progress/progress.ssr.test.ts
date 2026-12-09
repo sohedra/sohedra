@@ -3,11 +3,12 @@
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
 
+import { withoutHydrationMarkers } from "../../kit/kit-markup.js";
 import ProgressPage from "./fixtures/progress-page.svelte";
 
 /** The page's server HTML without Svelte's hydration markers. */
 function serverHtml(props: { value?: number | null } = {}) {
-	return render(ProgressPage, { props }).body.replace(/<!--.*?-->/g, "");
+	return withoutHydrationMarkers(render(ProgressPage, { props }).body);
 }
 
 describe("Progress server render", () => {

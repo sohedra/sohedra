@@ -3,12 +3,13 @@
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
 
+import { withoutHydrationMarkers } from "../../kit/kit-markup.js";
 import MeterDemo from "./fixtures/meter-demo.svelte";
 import MeterPage from "./fixtures/meter-page.svelte";
 
 /** The page's server HTML without Svelte's hydration markers. */
 function serverHtml(props: { value?: number } = {}) {
-	return render(MeterPage, { props }).body.replace(/<!--.*?-->/g, "");
+	return withoutHydrationMarkers(render(MeterPage, { props }).body);
 }
 
 describe("Meter server render", () => {
@@ -39,7 +40,7 @@ describe("Meter server render", () => {
 				onValueChildren: (_formatted: string, value: number) => `${value} of 100`,
 			},
 		});
-		expect(body.replace(/<!--.*?-->/g, "")).toMatch(
+		expect(withoutHydrationMarkers(body)).toMatch(
 			/<span[^>]*aria-hidden="true"[^>]*>\s*30 of 100\s*<\/span>/,
 		);
 	});

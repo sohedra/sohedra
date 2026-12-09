@@ -4,6 +4,7 @@
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
 
+import { withoutHydrationMarkers } from "../../kit/kit-markup.js";
 import SliderDemo from "./fixtures/slider-demo.svelte";
 import SliderPage from "./fixtures/slider-page.svelte";
 import SliderServerLayout from "./fixtures/slider-server-layout.svelte";
@@ -82,7 +83,7 @@ describe("Slider server render", () => {
 		const { body } = render(SliderPage, { props: { range: true } });
 		const output = /(<output[^>]*>)(.*?)<\/output>/s.exec(body);
 		expect(output?.[1]).toContain('aria-live="off"');
-		expect(output?.[2]?.replace(/<!--.*?-->/g, "")).toBe("20 – 60");
+		expect(withoutHydrationMarkers(output?.[2] ?? "")).toBe("20 – 60");
 	});
 
 	it("renders a disabled slider's state on its parts and inputs", () => {

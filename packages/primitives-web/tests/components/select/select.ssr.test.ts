@@ -5,6 +5,7 @@
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
 
+import { withoutHydrationMarkers } from "../../kit/kit-markup.js";
 import SelectPage from "./fixtures/select-page.svelte";
 import SelectServerParts from "./fixtures/select-server-parts.svelte";
 
@@ -46,7 +47,7 @@ describe("Select server render", () => {
 
 	it("renders every part of an open select outside a portal with its role and state", () => {
 		const { body } = render(SelectServerParts);
-		const html = body.replaceAll(/<!--[^>]*-->/g, "");
+		const html = withoutHydrationMarkers(body);
 
 		expect(html).toMatch(/<div id="[^"]+-label">Fruit<\/div>/);
 		expect(html).toMatch(/<button [^>]*data-popup-open=""[^>]*aria-expanded="true"/);

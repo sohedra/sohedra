@@ -3,13 +3,14 @@
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
 
+import { withoutHydrationMarkers } from "../../kit/kit-markup.js";
 import AvatarCached from "./fixtures/avatar-cached.svelte";
 
 const SRC = "avatar.png";
 
 /** The avatar's server HTML without Svelte's hydration markers. */
 function serverHtml(keepMounted: boolean) {
-	return render(AvatarCached, { props: { keepMounted, src: SRC } }).body.replace(/<!--.*?-->/g, "");
+	return withoutHydrationMarkers(render(AvatarCached, { props: { keepMounted, src: SRC } }).body);
 }
 
 describe("Avatar server render", () => {
