@@ -224,6 +224,9 @@ export type WebEvents = {
 	[REASONS.initial]: Event;
 	[REASONS.imperativeAction]: Event;
 
+	[REASONS.formSubmit]: SubmitEvent;
+	[REASONS.formReset]: Event;
+
 	[REASONS.windowResize]: UIEvent;
 };
 

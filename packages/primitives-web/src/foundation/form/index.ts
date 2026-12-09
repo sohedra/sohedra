@@ -7,6 +7,8 @@ export {
 	useCheckedControl,
 } from "./form-checked-control.js";
 export {
+	FieldControlOwnerContext,
+	type FieldControlOwnerView,
 	FieldItemContext,
 	FieldRootContext,
 	FieldsetRootContext,
@@ -30,4 +32,4 @@ export {
 	type FieldValueControl,
 	type FieldValueControlView,
 	useFieldValueControl,
-} from "./form-value-control.js";
+} from "./form-value-control.svelte.js";

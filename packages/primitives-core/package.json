@@ -127,6 +127,11 @@
 			"svelte": "./src/components/otp-field/index.ts",
 			"default": "./src/components/otp-field/index.ts"
 		},
+		"./password-field": {
+			"types": "./src/components/password-field/index.ts",
+			"svelte": "./src/components/password-field/index.ts",
+			"default": "./src/components/password-field/index.ts"
+		},
 		"./popover": {
 			"types": "./src/components/popover/index.ts",
 			"svelte": "./src/components/popover/index.ts",
@@ -394,6 +399,11 @@
 				"types": "./dist/components/otp-field/index.d.ts",
 				"svelte": "./dist/components/otp-field/index.js",
 				"default": "./dist/components/otp-field/index.js"
+			},
+			"./password-field": {
+				"types": "./dist/components/password-field/index.d.ts",
+				"svelte": "./dist/components/password-field/index.js",
+				"default": "./dist/components/password-field/index.js"
 			},
 			"./popover": {
 				"types": "./dist/components/popover/index.d.ts",

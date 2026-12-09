@@ -1,4 +1,4 @@
-// Kernel: what every web part uses: the web platform, `Part`, props merging, attachments, change details, event facts, pointer capture, DOM helpers, tabbability, the text direction, the Content Security Policy settings, the style that hides a native scrollbar and claimed ids.
+// Kernel: what every web part uses: the web platform, `Part`, props merging, attachments, change details, event facts, pointer capture, DOM helpers, tabbability, the text direction, the Content Security Policy settings, the styles that hide a native scrollbar and a password input's own reveal button, and claimed ids.
 export { attachmentProps } from "./kernel-attachment-props.js";
 export {
 	createChangeEventDetails,
@@ -69,6 +69,7 @@ export {
 	getTargetElement,
 	treeRoot,
 } from "./kernel-shadow-dom.js";
+export { HIDE_NATIVE_REVEAL_CLASS_NAME, HIDE_NATIVE_REVEAL_STYLE } from "./kernel-native-reveal.js";
 export { attachPlacedStyle, type PlacedStyle } from "./kernel-placed-style.js";
 export {
 	attachDisableScrollbarStyle,

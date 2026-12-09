@@ -10,6 +10,7 @@
 	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 
 	import {
+		FieldControlOwnerContext,
 		FieldRootContext,
 		FieldsetRootContext,
 		FormContext,
@@ -75,6 +76,8 @@
 	labelable.connect();
 	LabelableContext.set(labelable);
 	FieldRootContext.set(field);
+	// A control in this field is its own, even inside another control's `render` snippet.
+	FieldControlOwnerContext.set(null);
 
 	// 4. Own wiring
 	/** Validates the field. */

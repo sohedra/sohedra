@@ -1,9 +1,10 @@
 // The form contexts a control reads, typed for the web, with the null values a part outside a
 // provider reads. Core never reads a context. Form sets the form's, Field.Root the field's, Field.Root and Field.Item the labelable's,
-// Field.Item the item's, and Fieldset.Root sets and reads the fieldset's.
+// Field.Item the item's, Fieldset.Root sets and reads the fieldset's, and PasswordField.Input its control's.
 import type { FieldsetStore } from "@sohedra/primitives-core/fieldset";
 import {
 	type FieldItemView,
+	type FieldRootState,
 	type FieldRootView,
 	type FieldsetView,
 	type FormView,
@@ -48,3 +49,19 @@ export const FormContext = defineContext<FormView<WebTypes>>("Form", {
 export const FieldItemContext = defineContext<FieldItemView>("Field.Item", {
 	fallback: NULL_FIELD_ITEM,
 });
+
+/** What a control rendered as another text control's element reads of that owner. */
+export interface FieldControlOwnerView {
+	/** The owner's state, which the rendered control's `class` and `style` functions receive. */
+	readonly state: FieldRootState;
+}
+
+/**
+ * The text control a Field.Control renders for, as the element of PasswordField.Input's `render`:
+ * the rendered control passes the owner's props through and registers nothing. Field.Root sets
+ * `null`, so a separate Field in the snippet has its own controls.
+ */
+export const FieldControlOwnerContext = defineContext<FieldControlOwnerView | null>(
+	"PasswordField.Input",
+	{ fallback: null },
+);

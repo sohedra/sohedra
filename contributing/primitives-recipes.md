@@ -79,7 +79,7 @@ most containers are this.
 | Pressable parts                         | Button semantics: keys, focus, disabled, a native or a non-native button                                                                                    | `useButton(() => ({ disabled, native, composite, focusableWhenDisabled }))` returns `{ after }`                                                                                                                                                                                                | Exists: web `button/button-semantics.ts`                                                  |
 | Checked control                         | A control whose value is a checked state: its place in a Field, labels, hidden input and its round trip, press forwarding, focus and blur, button semantics | `useCheckedControl(store, () => ({ type, rootId, native, form, name, value, uncheckedValue, inputRef }))` returns `{ id, props, after, hidden, unchecked, input }`                                                                                                                             | Exists: web `form/form-checked-control.ts`                                                |
 | Indicator with an exit animation        | An indicator that animates out before it unmounts                                                                                                           | One `IndicatorStore` in core, one shared part each member renders with its own state                                                                                                                                                                                                           | Exists: core `indicator/`, web `indicator/indicator-presence.svelte`                      |
-| A control that holds a value in a Field | Registration with the Field, the native reset, its label, its focus state, the text its element shows (typed or set from outside)                           | `useFieldValueControl(store)` returns `{ id, props, after }`, from `attachFocusTarget(link, holder)` and `useFieldNativeInput(view, mirror)`                                                                                                                                                   | Exists: web `form/form-value-control.ts`                                                  |
+| A control that holds a value in a Field | Registration with the Field, the native reset, its label, its focus state, the text its element shows (typed or set from outside), blur and Enter           | `useFieldValueControl(store)` returns `{ id, props, after }`, from `attachFocusTarget(link, holder)` and `useFieldNativeInput(view, mirror)`                                                                                                                                                   | Exists: web `form/form-value-control.svelte.ts`                                           |
 | List popup                              | The hidden inputs, items and trigger of a list in a popup                                                                                                   | `useListHiddenInput(store, () => ({ form, autoComplete, inputRef }))`, `useListItem(list, () => ({ label }), { entry })`, `useListNavigationTrigger(store)`, `useListNavigationPopup(store)`, `useListTriggerPress(view)` and `listboxProps(view)`; the item's decisions in its own core store | Exists: web `list/`, core `list/`                                                         |
 | Collections, composites                 | Item order, roving focus                                                                                                                                    | `useCollectionItem`, `useRovingFocusRoot(roving)`, `useRovingFocusItem({ roving, entry })` with the item's `CollectionItem` in its core store                                                                                                                                                  | Roving focus exists for RadioGroup, Toolbar and ToggleGroup (web and core `composite/`)   |
 | Disclosure                              | A trigger that opens and closes a panel, and the panel's size and motion                                                                                    | Core's `CollapsibleStore` and `CollapsiblePanelStore`; on the web `useCollapsibleToggle(collapsible, () => ({ disabled, native }))` and `useCollapsiblePanelMotion(panel, () => ({ style }), { sizeVariables })`                                                                               | Exists: core and web `components/collapsible/` (Collapsible, and each Accordion item)     |
@@ -90,8 +90,10 @@ most containers are this.
   checkbox, Radio its roving item and selecting itself on an arrow key's focus. What differs is
   passed by name: the input's name, a group's field link (`inputOwner`), a radio's `readonly` input
   without the field's ARIA (`inputValidation: false`) and `skipsPrevented`.
-- **Indicator members:** Select.ItemIndicator, Checkbox.Indicator and Radio.Indicator. A list item's
-  is decorative and leaves at once; a control's waits for its exit (`waitsForExit`).
+- **Indicator members:** Select.ItemIndicator, Checkbox.Indicator, Radio.Indicator and
+  PasswordField.ToggleIndicator. A list item's is decorative and leaves at once; a control's waits
+  for its exit (`waitsForExit`). The password toggle's is hidden from assistive technology with no
+  content of its own (`ariaHidden`), since the toggle announces its pressed state.
 - **Roving focus members:** RadioGroup, Toolbar and ToggleGroup (outside a toolbar; inside one its
   toggles are the toolbar's items). Toolbar and ToggleGroup set `CompositeRootContext`, which their
   items read; a button inside one is composite (`useButton` reads it). What differs is passed by
@@ -119,13 +121,15 @@ most containers are this.
     `defaultChecked` or `defaultValue`, or hydration drops the server's default (see
     [pitfalls.md](pitfalls.md)).
 - **Pressable parts members:** Button (`focusableWhenDisabled` and `nativeButton` its props),
-  Toggle, Toolbar.Button, and the Close parts and triggers of the popups. Toolbar.Input takes only
-  the disabled half (`focusableWhenDisabledProps`). Button's state is `{ disabled }`, made in its
-  script.
+  Toggle, Toolbar.Button, PasswordField.Toggle, and the Close parts and triggers of the popups.
+  Toolbar.Input takes only the disabled half (`focusableWhenDisabledProps`). Button's state is
+  `{ disabled }`, made in its script.
 - **Providers** (DirectionProvider, CSPProvider) render no element: each sets a kernel context
   (`DirectionContext`, `CSPContext`) whose fallback (`ltr`, no nonce) the parts read outside one
   with `current()`. A part that renders an inline `<style>` or `<script>` takes the CSP settings'
-  nonce and leaves the style out when they disable style elements.
+  nonce and leaves the style out when they disable style elements: ScrollArea.Root and Select's list
+  place the style that hides a native scrollbar, PasswordField.Input the one that hides the
+  browser's own reveal button (`attachPlacedStyle`).
 - **List popup members:** Select now; Combobox (and Autocomplete) as it moves in. Select.Positioner
   doesn't render the shared `AnchoredPositioner`: while its selected item is aligned with the
   trigger, its Popup places it and its side reads `none`.
@@ -137,13 +141,17 @@ most containers are this.
   labelable's reserved one. The owner builds its slot with
   `new ClaimedValue({ reserved, expected })` and connects it: `expected` says whether it names the
   part before one renders (one rendered inside the named element: `() => true`).
-- **Value control members:** Field.Control (and Input on it) carries both halves on its one element
-  through `useFieldValueControl`. The list hidden input, NumberField, OTPField and Slider put them
-  on two elements: the trigger, the visible input, OTPField's slots or each Slider.Thumb's range
-  input is the field's focus target (`attachFocusTarget`), while a hidden input, or the thumb's
-  range input, is the native input (`useFieldNativeInput` with a mirror). Slider's thumbs and
-  OTPField's slots each hold the field's focused state with their own store as the token, since they
-  share one value and one field link (see [concepts.md](concepts.md), "Value controls").
+- **Value control members:** Field.Control (and Input on it) and PasswordField.Input carry both
+  halves on their one element through `useFieldValueControl`, with its text, focus, blur and Enter
+  handling; PasswordField.Input owns a `FieldControlStore`. An Input rendered as
+  PasswordField.Input's element is that input's: `FieldControlOwnerContext` tells it to pass the
+  given props through and register nothing, and Field.Root clears it. The list hidden input,
+  NumberField, OTPField and Slider put them on two elements: the trigger, the visible input,
+  OTPField's slots or each Slider.Thumb's range input is the field's focus target
+  (`attachFocusTarget`), while a hidden input, or the thumb's range input, is the native input
+  (`useFieldNativeInput` with a mirror). Slider's thumbs and OTPField's slots each hold the field's
+  focused state with their own store as the token, since they share one value and one field link
+  (see [concepts.md](concepts.md), "Value controls").
 
 ## Not a family
 

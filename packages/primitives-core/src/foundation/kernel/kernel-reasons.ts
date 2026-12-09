@@ -42,6 +42,9 @@ export const REASONS = {
 	imperativeAction: "imperative-action",
 	swipe: "swipe",
 
+	formSubmit: "form-submit",
+	formReset: "form-reset",
+
 	windowResize: "window-resize",
 } as const;
 

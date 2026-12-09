@@ -23,6 +23,11 @@
 		 * technology, it shows a check mark unless the user gives children.
 		 */
 		decorative?: boolean | undefined;
+		/**
+		 * Whether the indicator is hidden from assistive technology and shows only the user's
+		 * `children`: an icon in a control that announces the state itself.
+		 */
+		ariaHidden?: boolean | undefined;
 		ref?: HTMLSpanElement | null | undefined;
 		user: PartUserProps<State>;
 	}
@@ -33,6 +38,7 @@
 		attrs,
 		keepMounted,
 		decorative = false,
+		ariaHidden = false,
 		ref = $bindable(null),
 		user,
 	}: Props = $props();
@@ -52,7 +58,7 @@
 		bind:ref
 		{state}
 		{attrs}
-		aria-hidden={decorative ? "true" : undefined}
+		aria-hidden={decorative || ariaHidden ? "true" : undefined}
 		{@attach attachExit}
 		{user}
 		body={decorative ? content : undefined}

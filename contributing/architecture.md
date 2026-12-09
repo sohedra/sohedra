@@ -396,10 +396,10 @@ then one `<Part>` (or, for a part built on a shared part, that component as its 
   the user binds.
 - **No element `bind:value` or `bind:checked`, on the web too.** A change callback needs the event
   and its details, and a refused change must revert at once, where Svelte's binding reverts after a
-  `tick()`. So the control wiring (`primitives-web/src/foundation/form/form-value-control.ts`,
-  `form-checked-control.ts`) does what the binding would: it reverts a refused change and follows a
-  form reset, and a part writes `value` only into the server HTML, so text typed before hydration
-  stays.
+  `tick()`. So the control wiring
+  (`primitives-web/src/foundation/form/form-value-control.svelte.ts`, `form-checked-control.ts`)
+  does what the binding would: it reverts a refused change and follows a form reset, and a part
+  writes `value` only into the server HTML, so text typed before hydration stays.
 - **Server-only exceptions, web only:** `{@html}` for a script that runs before hydration
   (`tabs-indicator.svelte`, `slider-thumb.svelte`) and `<svelte:head>` for a style the server sends
   until the browser places its own (`scroll-area-root.svelte`). Lynx has no server and neither
@@ -498,9 +498,10 @@ Added only when needed: `<x>-rules.ts`, `<x>-<part>-store.svelte.ts` and `<x>-ha
 - **Imports point down:** components → foundation; a platform → core; never back.
 - **A component imports another only from a written list:** one built on another (AlertDialog and
   Drawer on Dialog; ContextMenu and Menubar on Menu, and Menu on them; Autocomplete on Combobox;
-  Accordion on Collapsible; Input on Field), a control and its group or container (Checkbox, Radio
-  and Toggle with their groups; Menu, Popover, Select and ToggleGroup in a Toolbar), and Separator
-  as it is. An idea two components share that isn't on the list moves to a unit.
+  Accordion on Collapsible; Input on Field; PasswordField on Field and Input), a control and its
+  group or container (Checkbox, Radio and Toggle with their groups; Menu, Popover, Select and
+  ToggleGroup in a Toolbar), and Separator as it is. An idea two components share that isn't on the
+  list moves to a unit.
 
 ### The public API
 
