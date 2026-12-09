@@ -1,6 +1,6 @@
-// OTPField.Root as a user meets it: the value its slots show, the validation type and
-// normalization applied to typed and pasted text, what it reports to onValueChange and
-// onValueInvalid, its disabled, read-only and mask props, its ARIA wiring, and its warnings.
+// OTPField.Root as a user meets it: the value its slots show, what it reports to onValueChange and
+// onValueInvalid, its disabled, read-only and mask props, its ARIA wiring, and its warnings. The
+// validation type and normalization are in otp-field-root.validation.test.ts.
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -72,128 +72,6 @@ describe("OTPField.Root", () => {
 			await expect.element(root).toContainElement(screen.getByTestId("second-group").element());
 			await expect.element(screen.getByText("-")).toBeVisible();
 			await expect.poll(values).toEqual(["1", "2", "3", "4", "5", "6"]);
-		});
-	});
-
-	describe("prop: validationType", () => {
-		describe("built-in filtering", () => {
-			it("supports alphabetic values when set to `alpha`", async () => {
-				const { values } = await setup({ defaultValue: "1a2b3Cd4", validationType: "alpha" });
-
-				await expect.poll(values).toEqual(["a", "b", "C", "d", "", ""]);
-			});
-
-			it("supports typing alphabetic values when set to `alpha`", async () => {
-				const { slots, joined } = await setup({ validationType: "alpha" });
-
-				await userEvent.fill(slots.first(), "1a2b3C");
-
-				await expect.poll(joined).toBe("abC");
-			});
-
-			it("supports alphanumeric values when set to `alphanumeric`", async () => {
-				const { slots, joined } = await setup({ validationType: "alphanumeric" });
-
-				// Seven characters: more than the first slot's `maxlength` lets a key type.
-				enter(slots.first(), "A1-B2c3");
-
-				await expect.poll(joined).toBe("A1B2c3");
-			});
-
-			it("applies single-character validation to each visible slot", async () => {
-				const { slots } = await setup({ validationType: "alphanumeric" });
-
-				await expect.element(slots.first()).toHaveAttribute("pattern", "[a-zA-Z0-9]{1}");
-			});
-		});
-
-		describe("hidden validation input", () => {
-			it("omits the hidden validation pattern when set to `none`", async () => {
-				await setup({ name: "otp", validationType: "none" });
-
-				expect(hiddenInput()).not.toBeNull();
-				await expect.element(hiddenInput()).not.toHaveAttribute("pattern");
-			});
-
-			it("allows a custom inputMode when validation is set to `none`", async () => {
-				const { slots } = await setup({
-					name: "otp",
-					validationType: "none",
-					inputMode: "numeric",
-				});
-
-				await expect.element(slots.first()).toHaveAttribute("inputmode", "numeric");
-				await expect.element(hiddenInput()).toHaveAttribute("inputmode", "numeric");
-			});
-
-			it("allows overriding the built-in inputMode when needed", async () => {
-				const { slots } = await setup({
-					name: "otp",
-					validationType: "numeric",
-					inputMode: "text",
-				});
-
-				await expect.element(slots.first()).toHaveAttribute("inputmode", "text");
-				await expect.element(hiddenInput()).toHaveAttribute("inputmode", "text");
-			});
-		});
-	});
-
-	describe("prop: normalizeValue", () => {
-		it("supports custom normalization when `validationType` is `none`", async () => {
-			const { slots, joined } = await setup({
-				validationType: "none",
-				normalizeValue: (value: string) => value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase(),
-			});
-
-			// Eight characters: more than the first slot's `maxlength` lets a key type.
-			enter(slots.first(), "ab-12 cd");
-
-			await expect.poll(joined).toBe("AB12CD");
-		});
-
-		it("composes with built-in validation and advances focus", async () => {
-			const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-
-			try {
-				const { slots, joined } = await setup({
-					validationType: "alphanumeric",
-					normalizeValue: (value: string) => value.toUpperCase(),
-				});
-
-				await userEvent.fill(slots.first(), "a!");
-
-				await expect.poll(joined).toBe("A");
-				await expect.element(slots.nth(1)).toHaveFocus();
-				expect(warnSpy).not.toHaveBeenCalled();
-			} finally {
-				warnSpy.mockRestore();
-			}
-		});
-
-		it("composes built-in validation and custom normalization for pasted values", async () => {
-			const { slots, joined } = await setup({
-				validationType: "alphanumeric",
-				normalizeValue: (value: string) => value.toUpperCase(),
-			});
-
-			pasteText(slots.first(), "ab-12 cd!");
-
-			await expect.poll(joined).toBe("AB12CD");
-		});
-
-		it("composes built-in validation and custom normalization from a non-first slot", async () => {
-			const { slots, joined } = await setup({
-				defaultValue: "12",
-				validationType: "alphanumeric",
-				normalizeValue: (value: string) => value.toUpperCase(),
-			});
-
-			await userEvent.click(slots.nth(2));
-			await userEvent.fill(slots.nth(2), "a!");
-
-			await expect.poll(joined).toBe("12A");
-			await expect.element(slots.nth(3)).toHaveFocus();
 		});
 	});
 

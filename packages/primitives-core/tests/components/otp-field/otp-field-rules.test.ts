@@ -47,12 +47,39 @@ describe("otp utils", () => {
 		).toBe("AB12CD");
 	});
 
-	it("applies custom normalization after built-in validation", () => {
+	it("applies custom normalization before built-in validation, after whitespace is removed", () => {
 		const normalizeValue = vi.fn((value: string) => value.toUpperCase());
 
 		expect(normalizeOTPValue("ab-12 cd!", 6, "alphanumeric", normalizeValue)).toBe("AB12CD");
 		expect(normalizeValue).toHaveBeenCalledTimes(1);
-		expect(normalizeValue).toHaveBeenCalledWith("ab12cd");
+		expect(normalizeValue).toHaveBeenCalledWith("ab-12cd!");
+	});
+
+	it("lets custom normalization convert digits the numeric validation rejects", () => {
+		const toLatinDigits = (value: string) =>
+			value.replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (digit) =>
+				String((digit.codePointAt(0) ?? 0) & 0xf),
+			);
+
+		expect(normalizeOTPValue("١٢٣٤٥٦", 6, "numeric", toLatinDigits)).toBe("123456");
+		expect(normalizeOTPValue("۱۲۳۴۵۶", 6, "numeric", toLatinDigits)).toBe("123456");
+	});
+
+	it("lets custom normalization uppercase a dotless i into a letter the validation accepts", () => {
+		expect(normalizeOTPValue("a7kı29", 6, "alphanumeric", (value) => value.toUpperCase())).toBe(
+			"A7KI29",
+		);
+	});
+
+	it("reports characters rejected by custom normalization or by the validation after it", () => {
+		expect(
+			normalizeOTPValueWithDetails("12a", 6, "numeric", (value) => value.replace("2", "")),
+		).toEqual(["1", true]);
+		expect(normalizeOTPValueWithDetails("١٢", 6, "numeric")).toEqual(["", true]);
+		expect(normalizeOTPValueWithDetails("12", 6, "numeric", (value) => value)).toEqual([
+			"12",
+			false,
+		]);
 	});
 
 	it("filters custom normalization output through built-in validation", () => {

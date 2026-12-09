@@ -87,11 +87,12 @@ export interface OTPFieldRootProps extends Omit<
 	 */
 	validationType?: OTPFieldRootValidationType | undefined;
 	/**
-	 * Function that normalizes the OTP value after whitespace and `validationType` filtering.
-	 * It runs whenever OTP Field normalizes a value, including initial/default values, controlled
-	 * values, and user edits.
+	 * Function that normalizes the OTP value after whitespace is removed and before `validationType`
+	 * filtering, so it can convert characters the filter would drop (other scripts' digits, a
+	 * dotless i). It runs whenever OTP Field normalizes a value, including initial/default values,
+	 * controlled values, and user edits.
 	 *
-	 * The returned value is filtered by `validationType` again, then clamped to `length`.
+	 * The returned value is filtered by `validationType`, then clamped to `length`.
 	 * It should be idempotent because OTP Field may normalize the same value more than once while
 	 * handling edits, storing state, and rendering controlled or uncontrolled values. Non-idempotent
 	 * normalizers can compound across those normalization passes. Characters rejected while

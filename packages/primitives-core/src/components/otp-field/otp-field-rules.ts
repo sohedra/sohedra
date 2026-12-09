@@ -55,9 +55,10 @@ function applyOTPValidation(value: string, validation: OTPValidation | null): st
 }
 
 /**
- * Normalizes user-entered OTP text by stripping whitespace, applying validation and custom
- * normalization, and clamping the final value to the configured slot count. Also says whether
- * any character was rejected on the way.
+ * Normalizes user-entered OTP text by stripping whitespace, applying custom normalization and then
+ * validation, and clamping the final value to the configured slot count. Also says whether any
+ * character was rejected on the way. Custom normalization runs first, so it can convert characters
+ * the validation would drop, such as other scripts' digits.
  */
 export function normalizeOTPValueWithDetails(
 	value: string | null | undefined,
@@ -66,16 +67,14 @@ export function normalizeOTPValueWithDetails(
 	normalizeValue?: (value: string) => string,
 ): readonly [value: string, didRejectCharacters: boolean] {
 	const strippedValue = stripOTPWhitespace(value);
-	const validation = getOTPValidation(validationType);
-	let normalizedValue = applyOTPValidation(strippedValue, validation);
-	let didRejectCharacters = strippedValue.length > normalizedValue.length;
-
-	if (normalizeValue) {
-		const customNormalizedValue = normalizeValue(normalizedValue);
-		didRejectCharacters ||= normalizedValue.length > customNormalizedValue.length;
-		normalizedValue = applyOTPValidation(customNormalizedValue, validation);
-		didRejectCharacters ||= customNormalizedValue.length > normalizedValue.length;
-	}
+	const customNormalizedValue = normalizeValue ? normalizeValue(strippedValue) : strippedValue;
+	const normalizedValue = applyOTPValidation(
+		customNormalizedValue,
+		getOTPValidation(validationType),
+	);
+	const didRejectCharacters =
+		strippedValue.length > customNormalizedValue.length ||
+		customNormalizedValue.length > normalizedValue.length;
 
 	// Sliced by code points, so a character outside the BMP never splits across slots.
 	const maxLength = length < 0 ? 0 : length;
