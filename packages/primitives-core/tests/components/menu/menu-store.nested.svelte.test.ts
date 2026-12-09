@@ -143,7 +143,7 @@ describe("MenuStore", () => {
 			const { parent, submenu, first, result } = setup(false);
 			expect(submenu.store.popup.open).toBe(false);
 			expect(parent.store.activeIndex).toBe(0);
-			expect(result).toEqual({ stop: false, focus: { item: first } });
+			expect(result).toEqual({ stop: true, focus: { item: first } });
 		});
 
 		it("moves a filterable parent's highlight on, and focus returns to its input", () => {
