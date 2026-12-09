@@ -55,11 +55,23 @@ describe("resolvePromiseOptions", () => {
 });
 
 describe("findFocusSuccessor", () => {
-	it("takes the next toast not ending, else the previous one, else none", () => {
-		const list = [toast("a"), toast("b"), toast("c", { transitionStatus: "ending" })];
-		expect(findFocusSuccessor(list, 0)?.id).toBe("b");
-		expect(findFocusSuccessor(list, 1)?.id).toBe("a");
-		expect(findFocusSuccessor([toast("a")], 0)).toBe(null);
+	/** A toast with an element, named after it, as the matchers compare elements by value. */
+	function mounted(id: string, overrides: Partial<StoredToast> = {}): StoredToast {
+		return toast(id, { ref: { current: { name: id } }, ...overrides });
+	}
+
+	it("takes the next toast's element not ending, else the previous one's, else none", () => {
+		const list = [mounted("a"), mounted("b"), mounted("c", { transitionStatus: "ending" })];
+		expect(findFocusSuccessor(list, 0, list)).toEqual({ name: "b" });
+		expect(findFocusSuccessor(list, 1, list)).toEqual({ name: "a" });
+		expect(findFocusSuccessor([mounted("a")], 0, [])).toBe(null);
+	});
+
+	it("skips a toast with no element yet, and one the list before the close limited", () => {
+		const list = [mounted("a"), mounted("b"), toast("c"), mounted("d")];
+		const before = [mounted("a"), mounted("b"), mounted("d", { limited: true })];
+		expect(findFocusSuccessor(list, 1, before)).toEqual({ name: "a" });
+		expect(findFocusSuccessor(list, 1, list)).toEqual({ name: "d" });
 	});
 });
 

@@ -1,5 +1,5 @@
 // ToastProviderStore on the fake platform: the list newest first with each toast's place in the stack,
-// updates, the limit, the auto-dismiss timers with their pausing, and the focus a timeout hands on.
+// updates, the limit, the auto-dismiss timers with their pausing, and where a close hands focus.
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
@@ -18,10 +18,14 @@ type SeedToast = { id: string; height?: number; [key: string]: unknown };
 
 function setup(
 	platform: FakePlatform = createFakePlatform(),
-	focus: ToastFocusSource = { keyboardFocusInViewport: false },
+	focus: ToastFocusSource = { element: null, inside: false, visible: false },
 ) {
 	const props = $state<MutableProps>({ timeout: 0, limit: 3 });
-	const store = new ToastProviderStore(() => props, { platform, readFocus: () => focus });
+	const store = new ToastProviderStore(() => props, {
+		platform,
+		readFocus: () => focus,
+		returnFocus: (element) => platform.focus.focus(element, { preventScroll: true }),
+	});
 	root(() => store.connect());
 	flushSync();
 	return { platform, props, store };
@@ -220,6 +224,30 @@ describe("ToastProviderStore", () => {
 
 		store.addToast({ id: "a", title: "Still uploading" });
 		expect(store.toast("a")?.data).toEqual({ status: "ok" });
+	});
+
+	it("updates the toast with the loading id while the promise is pending", async () => {
+		const { store } = createStore([{ id: "custom-id", title: "Previous" }]);
+		let resolve: (value: string) => void = () => {};
+		const promise = new Promise<string>((done) => {
+			resolve = done;
+		});
+
+		const pending = store.promiseToast(promise, {
+			loading: { id: "custom-id", title: "Saving" },
+			success: { title: "Saved" },
+			error: "Failed",
+		});
+
+		expect(store.toasts).toHaveLength(1);
+		expect(store.toast("custom-id")).toMatchObject({ title: "Saving", type: "loading" });
+
+		store.updateToast("custom-id", { title: "Still saving" });
+		expect(store.toast("custom-id")?.title).toBe("Still saving");
+
+		resolve("done");
+		await pending;
+		expect(store.toast("custom-id")).toMatchObject({ title: "Saved", type: "success" });
 	});
 
 	it("stores a function passed as custom data on a promise toast", async () => {
@@ -460,13 +488,62 @@ describe("ToastProviderStore", () => {
 		});
 	});
 
+	describe("closing under keyboard focus", () => {
+		function setupFocused() {
+			const focus = vi.fn();
+			const result = setup(createFakePlatform({ focus: { focus } }), {
+				element: null,
+				inside: true,
+				visible: true,
+			});
+			const origin = { name: "origin" };
+			result.store.setPrevFocusElement(origin);
+			return { ...result, focus, origin };
+		}
+
+		it("returns focus to where it was when the next toast has no element yet", () => {
+			const { store, focus, origin } = setupFocused();
+			store.addToast({ id: "first", onClose: () => store.addToast({ id: "replacement" }) });
+			store.updateToastInternal("first", { ref: { current: { name: "first" } } });
+
+			store.closeToast("first");
+
+			expect(focus).toHaveBeenCalledTimes(1);
+			expect(focus).toHaveBeenCalledWith(origin, { preventScroll: true });
+		});
+
+		it("hands focus to a toast that was shown, not to one the close stops limiting", () => {
+			const { store, focus, props } = setupFocused();
+			props.limit = 2;
+			flushSync();
+			// Named, as the spy compares its arguments by value.
+			const elements = {
+				oldest: { name: "oldest" },
+				middle: { name: "middle" },
+				newest: { name: "newest" },
+			};
+			for (const id of ["oldest", "middle", "newest"] as const) {
+				store.addToast({ id });
+				store.updateToastInternal(id, { ref: { current: elements[id] } });
+			}
+			expect(store.toast("oldest")?.limited).toBe(true);
+
+			store.closeToast("middle");
+
+			expect(focus).toHaveBeenCalledTimes(1);
+			expect(focus).toHaveBeenCalledWith(elements.newest);
+		});
+	});
+
 	describe("timeout close", () => {
 		it("hands keyboard focus on as the platform reads it", () => {
 			const focus = vi.fn();
 			const { platform, store } = setup(createFakePlatform({ focus: { focus } }), {
-				keyboardFocusInViewport: true,
+				element: null,
+				inside: true,
+				visible: true,
 			});
-			const button = {};
+			const button = { name: "button" };
 			store.setPrevFocusElement(button);
 			store.addToast({ id: "a", timeout: 1000 });
 

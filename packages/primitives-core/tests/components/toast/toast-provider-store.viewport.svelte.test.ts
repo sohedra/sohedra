@@ -21,7 +21,8 @@ function setup(timeout = 1000) {
 	const props = $state<MutableProps>({ timeout, limit: 3 });
 	const store = new ToastProviderStore(() => props, {
 		platform,
-		readFocus: () => ({ keyboardFocusInViewport: false }),
+		readFocus: () => ({ element: null, inside: false, visible: false }),
+		returnFocus: (element) => platform.focus.focus(element, { preventScroll: true }),
 	});
 	root(() => store.connect());
 	flushSync();
@@ -64,7 +65,7 @@ describe("ToastViewportInteraction", () => {
 		expect(store.expanded).toBe(false);
 
 		intent.pointerEntered();
-		intent.touchStarted();
+		intent.pointerPressed(true);
 		intent.pointerLeft();
 		expect(store.expanded).toBe(true);
 		intent.touchEnded();
@@ -87,44 +88,59 @@ describe("ToastViewportInteraction", () => {
 		expect(store.focused).toBe(false);
 	});
 
-	it("takes focus to the viewport on F6, remembering where it was", () => {
+	it("takes keyboard focus to the viewport on F6, remembering where it was", () => {
 		const { store, intent, focus } = setup();
-		const viewport = {};
-		const button = {};
+		const viewport = { name: "viewport" };
+		const button = { name: "button" };
 		store.setViewport(viewport);
 		store.addToast({ id: "a" });
 
 		intent.focusShortcut(button);
 
-		expect(focus).toHaveBeenCalledWith(viewport, { preventScroll: true });
+		expect(focus).toHaveBeenCalledWith(viewport, { preventScroll: true, focusVisible: true });
 		expect(store.prevFocusElement).toBe(button);
+		// The stack expands with the keyboard focus that arrives, not with the key itself.
+		expect(store.focused).toBe(false);
+		intent.focusEntered(true);
 		expect(store.focused).toBe(true);
+	});
+
+	it("leaves the stack collapsed and running when F6's focus doesn't arrive", () => {
+		const { platform, store, intent } = setup();
+		store.setViewport({});
+		store.addToast({ id: "a" });
+
+		intent.focusShortcut({});
+
+		expect(store.expanded).toBe(false);
+		platform.scheduler.advance(1000);
+		expect(toastsLeft(store)).toBe(0);
 	});
 
 	it("leads focus from the viewport's guard to the first toast that can hold it", () => {
 		const { store, intent, focus } = setup(0);
-		const first = {};
-		const limitedOut = {};
+		const first = { name: "first" };
+		const limitedOut = { name: "limitedOut" };
 		store.addToast({ id: "old" });
 		store.updateToastInternal("old", { ref: { current: limitedOut } });
 		store.addToast({ id: "new" });
 		store.updateToastInternal("new", { ref: { current: first } });
 		store.closeToast("new");
 		store.addToast({ id: "newest" });
-		const newest = {};
+		const newest = { name: "newest" };
 		store.updateToastInternal("newest", { ref: { current: newest } });
 
 		intent.focusGuardEntered(true);
 		expect(focus).toHaveBeenLastCalledWith(newest);
 
-		// The focus the guard moved isn't the user's: it doesn't expand the stack.
+		// Tab reached the guard, so the toast's focus is keyboard focus: it expands the stack.
 		intent.focusEntered(true);
-		expect(store.focused).toBe(false);
+		expect(store.focused).toBe(true);
 	});
 
 	it("sends focus from a guard back where it was when no toast can hold it", () => {
 		const { store, intent, focus } = setup(0);
-		const button = {};
+		const button = { name: "button" };
 		store.setPrevFocusElement(button);
 		store.addToast({ id: "a" });
 
@@ -133,7 +149,7 @@ describe("ToastViewportInteraction", () => {
 		expect(focus).toHaveBeenCalledWith(button, { preventScroll: true });
 	});
 
-	it("pauses while the window is blurred and resumes when it comes back without keyboard focus inside", () => {
+	it("pauses while the window is blurred and resumes a task after it comes back", () => {
 		const { platform, store, intent } = setup();
 		store.addToast({ id: "a" });
 
@@ -142,22 +158,71 @@ describe("ToastViewportInteraction", () => {
 		platform.scheduler.advance(2000);
 		expect(toastsLeft(store)).toBe(1);
 
-		intent.windowFocused(true);
+		intent.windowFocused();
+		expect(store.windowFocused).toBe(false);
 		platform.scheduler.advance(0);
+		expect(store.windowFocused).toBe(true);
+		platform.scheduler.advance(1000);
+		expect(toastsLeft(store)).toBe(0);
+	});
+
+	it("keeps the timers paused when the window comes back while keyboard focus is inside", () => {
+		const { platform, store, intent } = setup();
+		store.addToast({ id: "a" });
+		intent.focusEntered(true);
+
+		intent.windowBlurred();
+		intent.windowFocused();
+		platform.scheduler.advance(0);
+
 		expect(store.windowFocused).toBe(true);
 		platform.scheduler.advance(2000);
 		expect(toastsLeft(store)).toBe(1);
+	});
+
+	it("keeps the timers paused when the window comes back while the pointer is over the stack", () => {
+		const { platform, store, intent } = setup();
+		store.addToast({ id: "a" });
+		intent.pointerEntered();
 
 		intent.windowBlurred();
-		intent.windowFocused(false);
+		intent.windowFocused();
+		platform.scheduler.advance(0);
+
+		platform.scheduler.advance(2000);
+		expect(toastsLeft(store)).toBe(1);
+	});
+
+	it("runs the timer of a toast added between the window's return and its settling", () => {
+		const { platform, store, intent } = setup();
+
+		intent.windowBlurred();
+		intent.windowFocused();
+		store.addToast({ id: "a" });
+		platform.scheduler.advance(0);
+
 		platform.scheduler.advance(1000);
 		expect(toastsLeft(store)).toBe(0);
+	});
+
+	it("stays blurred when the window blurs again before its return settles", () => {
+		const { platform, store, intent } = setup();
+		store.addToast({ id: "a" });
+
+		intent.windowBlurred();
+		intent.windowFocused();
+		intent.windowBlurred();
+		platform.scheduler.advance(0);
+
+		expect(store.windowFocused).toBe(false);
+		platform.scheduler.advance(2000);
+		expect(toastsLeft(store)).toBe(1);
 	});
 
 	it("drops a pending window focus update on disconnect", () => {
 		const { platform, store, intent } = setup();
 		intent.windowBlurred();
-		intent.windowFocused(false);
+		intent.windowFocused();
 		intent.disconnect();
 		platform.scheduler.advance(10);
 		expect(store.windowFocused).toBe(false);

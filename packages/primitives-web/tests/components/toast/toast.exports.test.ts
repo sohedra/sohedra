@@ -85,6 +85,12 @@ describe("createToastManager types", () => {
 			},
 		});
 
+		typedManager.add({
+			title: "internal-state",
+			// @ts-expect-error - transitionStatus is managed internally
+			transitionStatus: "ending",
+		});
+
 		typedManager.update("typed", {
 			data: {
 				id: "typed-update",
@@ -108,7 +114,14 @@ describe("createToastManager types", () => {
 		typedManager.update("typed", () => ({ data: { id: "typed-update" } }));
 
 		void typedManager.promise(Promise.resolve(2), {
-			loading: "loading",
+			loading: {
+				id: "typed",
+				title: "loading",
+				data: {
+					id: "typed-loading",
+					count: 0,
+				},
+			},
 			success: (value) => ({
 				title: `${value}`,
 				data: {
@@ -117,6 +130,14 @@ describe("createToastManager types", () => {
 				},
 			}),
 			error: "error",
+		});
+
+		void typedManager.promise(Promise.resolve(2), {
+			loading: "loading",
+			// @ts-expect-error - id is only accepted on loading
+			success: { id: "typed", title: "success" },
+			// @ts-expect-error - id is only accepted on loading
+			error: { id: "typed", title: "error" },
 		});
 
 		const legacyManager = Toast.createToastManager();
@@ -142,7 +163,7 @@ describe("createToastManager types", () => {
 		}));
 
 		void legacyManager.promise<number, ToastPayload>(Promise.resolve(5), {
-			loading: "loading",
+			loading: { id: "legacy", title: "loading" },
 			success: (value) => ({
 				title: `${value}`,
 				data: {
@@ -205,6 +226,12 @@ function useToastManagerTypes() {
 		},
 	});
 
+	typedManager.add({
+		title: "internal-state",
+		// @ts-expect-error - transitionStatus is managed internally
+		transitionStatus: "ending",
+	});
+
 	typedManager.update("typed", {
 		data: {
 			id: "typed-update",
@@ -228,7 +255,14 @@ function useToastManagerTypes() {
 	typedManager.update("typed", () => ({ data: { id: "typed-update" } }));
 
 	void typedManager.promise(Promise.resolve(2), {
-		loading: "loading",
+		loading: {
+			id: "typed",
+			title: "loading",
+			data: {
+				id: "typed-loading",
+				count: 0,
+			},
+		},
 		success: (value) => ({
 			title: `${value}`,
 			data: {
@@ -237,6 +271,14 @@ function useToastManagerTypes() {
 			},
 		}),
 		error: "error",
+	});
+
+	void typedManager.promise(Promise.resolve(2), {
+		loading: "loading",
+		// @ts-expect-error - id is only accepted on loading
+		success: { id: "typed", title: "success" },
+		// @ts-expect-error - id is only accepted on loading
+		error: { id: "typed", title: "error" },
 	});
 
 	const legacyManager = Toast.useToastManager();
@@ -262,7 +304,7 @@ function useToastManagerTypes() {
 	}));
 
 	void legacyManager.promise<number, ToastPayload>(Promise.resolve(5), {
-		loading: "loading",
+		loading: { id: "legacy", title: "loading" },
 		success: (value) => ({
 			title: `${value}`,
 			data: {

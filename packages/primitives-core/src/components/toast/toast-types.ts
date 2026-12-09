@@ -76,7 +76,10 @@ export type StoredToast<
 export interface ToastManagerAddOptions<
 	Data extends object,
 	T extends PlatformTypes = PlatformTypes,
-> extends Omit<ToastObject<Data, T>, "id" | "height" | "ref" | "limited" | "updateKey"> {
+> extends Omit<
+	ToastObject<Data, T>,
+	"id" | "transitionStatus" | "height" | "ref" | "limited" | "updateKey"
+> {
 	/**
 	 * The unique identifier for the toast. Adding a toast with an existing ID
 	 * updates it in place and refreshes its auto-dismiss timer.
@@ -98,8 +101,8 @@ export interface ToastManagerPromiseOptions<
 	Data extends object,
 	T extends PlatformTypes = PlatformTypes,
 > {
-	/** The toast while the promise is pending: a description, or its fields. */
-	loading: string | ToastManagerUpdateOptions<Data, T>;
+	/** The toast while the promise is pending: a description, or its fields (an `id` too). */
+	loading: string | ToastManagerAddOptions<Data, T>;
 	/** The toast once the promise resolves, or a function of the result giving it. */
 	success:
 		| string
@@ -140,10 +143,14 @@ export interface ToastMetadata<T extends PlatformTypes = PlatformTypes> {
 	readonly offsetY: number;
 }
 
-/** What the platform knows about focus when a toast closes. */
-export interface ToastFocusSource {
-	/** Whether focus is inside the viewport and focus-visible (a keyboard user is in the stack). */
-	readonly keyboardFocusInViewport: boolean;
+/** Where focus is, as the platform reads it against one element of the toasts. */
+export interface ToastFocusSource<T extends PlatformTypes = PlatformTypes> {
+	/** The focused element: the document's body (or `null`) while no other element has focus. */
+	readonly element: T["element"] | null;
+	/** Whether focus is on the element read, or inside it. */
+	readonly inside: boolean;
+	/** Whether the focus shows as keyboard focus (`true` where the platform can't tell). */
+	readonly visible: boolean;
 }
 
 export interface ToastViewportState {

@@ -39,6 +39,9 @@ describe("<Toast.Viewport />", () => {
 		const removeWindowListener = vi.spyOn(iframeWindow, "removeEventListener");
 		const addDocumentListener = vi.spyOn(iframeDocument, "addEventListener");
 		const removeDocumentListener = vi.spyOn(iframeDocument, "removeEventListener");
+		const liveWindowListeners = (type: string) =>
+			addWindowListener.mock.calls.filter((call) => call[0] === type).length -
+			removeWindowListener.mock.calls.filter((call) => call[0] === type).length;
 
 		try {
 			await render(ToastAlternateDocument, { portalContainer });
@@ -52,8 +55,8 @@ describe("<Toast.Viewport />", () => {
 			);
 
 			expect(addWindowListener.mock.calls.filter(([type]) => type === "keydown")).toHaveLength(1);
-			expect(addWindowListener.mock.calls.filter(([type]) => type === "blur")).toHaveLength(1);
-			expect(addWindowListener.mock.calls.filter(([type]) => type === "focus")).toHaveLength(1);
+			expect(liveWindowListeners("blur")).toBe(1);
+			expect(liveWindowListeners("focus")).toBe(1);
 			expect(
 				addDocumentListener.mock.calls.filter(([type]) => type === "pointerdown"),
 			).toHaveLength(1);
@@ -72,8 +75,9 @@ describe("<Toast.Viewport />", () => {
 			expect(removeWindowListener.mock.calls.filter(([type]) => type === "keydown")).toHaveLength(
 				1,
 			);
-			expect(removeWindowListener.mock.calls.filter(([type]) => type === "blur")).toHaveLength(1);
-			expect(removeWindowListener.mock.calls.filter(([type]) => type === "focus")).toHaveLength(1);
+			// The window's focus stays tracked while the viewport is empty.
+			expect(liveWindowListeners("blur")).toBe(1);
+			expect(liveWindowListeners("focus")).toBe(1);
 			expect(
 				removeDocumentListener.mock.calls.filter(([type]) => type === "pointerdown"),
 			).toHaveLength(1);
@@ -83,8 +87,8 @@ describe("<Toast.Viewport />", () => {
 				expect(iframeDocument.querySelector('[data-testid="root"]')).not.toBe(null),
 			);
 			expect(addWindowListener.mock.calls.filter(([type]) => type === "keydown")).toHaveLength(2);
-			expect(addWindowListener.mock.calls.filter(([type]) => type === "blur")).toHaveLength(2);
-			expect(addWindowListener.mock.calls.filter(([type]) => type === "focus")).toHaveLength(2);
+			expect(liveWindowListeners("blur")).toBe(1);
+			expect(liveWindowListeners("focus")).toBe(1);
 			expect(
 				addDocumentListener.mock.calls.filter(([type]) => type === "pointerdown"),
 			).toHaveLength(2);

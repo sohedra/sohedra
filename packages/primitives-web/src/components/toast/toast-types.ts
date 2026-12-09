@@ -108,7 +108,7 @@ export interface ToastManagerPositionerProps extends Omit<
 
 export interface ToastManagerAddOptions<Data extends object> extends Omit<
 	ToastObject<Data>,
-	"id" | "animation" | "height" | "ref" | "limited" | "updateKey"
+	"id" | "transitionStatus" | "height" | "ref" | "limited" | "updateKey"
 > {
 	/**
 	 * The unique identifier for the toast. Adding a toast with an existing ID
@@ -122,8 +122,8 @@ export interface ToastManagerUpdateOptions<Data extends object> extends Partial<
 > {}
 
 export interface ToastManagerPromiseOptions<Value, Data extends object> {
-	/** The toast while the promise is pending: a description, or its fields. */
-	loading: string | ToastManagerUpdateOptions<Data>;
+	/** The toast while the promise is pending: a description, or its fields (an `id` too). */
+	loading: string | ToastManagerAddOptions<Data>;
 	/** The toast once the promise resolves, or a function of the result giving it. */
 	success:
 		| string

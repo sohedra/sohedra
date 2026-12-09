@@ -33,8 +33,10 @@ export interface ToastProviderStoreProps {
 export interface ToastProviderStoreDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The platform: its clock for the timers and its focus for a closing toast's successor. */
 	readonly platform: Platform<T>;
-	/** The platform's reading of focus as a toast starts closing: is a keyboard user in `viewport`? */
-	readonly readFocus: (viewport: T["element"] | null) => ToastFocusSource;
+	/** The platform's reading of where focus is against `element` (the viewport, or a toast). */
+	readonly readFocus: (element: T["element"] | null) => ToastFocusSource<T>;
+	/** Moves focus back to `element`, where it was before the toasts took it, without scrolling. */
+	readonly returnFocus: (element: T["element"]) => void;
 }
 
 /** What `updateToastInternal` does besides merging the update. */
@@ -70,13 +72,14 @@ const DEFAULT_LIMIT = 3;
 /**
  * The toasts of a Toast.Provider: the list newest first with each one's place in the stack, the
  * limit, the auto-dismiss timers and their pausing (hover, keyboard focus, an unfocused window),
- * and where focus goes when a toast closes under keyboard focus.
+ * and where focus goes when a toast holding it closes.
  */
 export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => ToastProviderStoreProps;
 	readonly #platform: Platform<T>;
-	readonly #readFocus: (viewport: T["element"] | null) => ToastFocusSource;
+	readonly #readFocus: (element: T["element"] | null) => ToastFocusSource<T>;
+	readonly #returnFocus: (element: T["element"]) => void;
 
 	// 2. Owned objects
 	readonly #timers: ToastTimers;
@@ -89,6 +92,9 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	#windowFocused = $state(true);
 	#viewport: T["element"] | null = $state.raw(null);
 	#prevFocusElement: T["element"] | null = $state.raw(null);
+	// Where focus was before a press moved it into a toast. Unlike `prevFocusElement`, it renders no
+	// focus guards.
+	#pointerFocusOrigin: T["element"] | null = null;
 
 	/** The default time before a toast closes by itself. */
 	readonly timeout: number = $derived.by(() => this.#props().timeout ?? DEFAULT_TIMEOUT);
@@ -117,6 +123,7 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 		this.#props = props;
 		this.#platform = deps.platform;
 		this.#readFocus = deps.readFocus;
+		this.#returnFocus = deps.returnFocus;
 		this.#timers = new ToastTimers({
 			scheduler: deps.platform.scheduler,
 			startPaused: () => this.expandedOrOutOfFocus,
@@ -205,8 +212,13 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 		this.#prevFocusElement = element;
 	};
 
-	/** Adds a toast, or updates the one with its `id` in place (restarting its timer). */
-	addToast = <Data extends object>(toast: ToastManagerAddOptions<Data, T>): string =>
+	/**
+	 * Adds a toast, or updates the one with its `id` in place (restarting its timer). A toast
+	 * manager's toast comes with its `transitionStatus`, which an update ignores.
+	 */
+	addToast = <Data extends object>(
+		toast: ToastManagerAddOptions<Data, T> & Pick<ToastObject<Data, T>, "transitionStatus">,
+	): string =>
 		// The toast manager's calls may run in a user's effect.
 		untrack(() => {
 			const id = toast.id || generateToastId();
@@ -306,16 +318,18 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	/**
 	 * Starts closing a toast (all of them without `id`): it animates out before it is removed.
 	 * `onClose` runs for each toast that wasn't closing yet. When keyboard focus was in the viewport
-	 * as the close began, it moves to the next toast that stays, else back where it was before.
+	 * as the close began, it moves to the next toast that stays, else back to the F6 origin; focus
+	 * a press put in a closing toast goes back where it was before the press.
 	 */
 	closeToast = (id?: string): void =>
 		// The toast manager's calls may run in a user's effect.
 		untrack(() => {
-			const source = this.#readFocus(this.#viewport);
+			const focus = this.#readFocus(this.#viewport);
+			const before = this.toasts;
 			const closeAll = id === undefined;
 			let closing: StoredToast<object, T>[];
 			if (closeAll) {
-				closing = this.toasts;
+				closing = before;
 				this.#timers.clearAll();
 			} else {
 				const toast = this.toast(id);
@@ -325,9 +339,13 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 				closing = [toast];
 				this.#timers.clear(id);
 			}
+			const pressedFocusCloses =
+				focus.inside &&
+				!focus.visible &&
+				(closeAll || this.#readFocus(closing[0]?.ref?.current ?? null).inside);
 
 			// A closing toast takes no height in the stack: the ones behind it move up as it leaves.
-			const next = this.toasts.map((toast) =>
+			const next = before.map((toast) =>
 				closeAll || toast.id === id
 					? { ...toast, transitionStatus: "ending" as const, height: 0 }
 					: toast,
@@ -342,19 +360,25 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 				}
 			}
 
-			if (!source.keyboardFocusInViewport) {
-				return;
-			}
-			if (closeAll) {
-				this.restoreFocusToPrevElement();
-				return;
-			}
-			const successor = findFocusSuccessor(this.toasts, this.toastIndex(id));
-			const element = successor?.ref?.current;
-			if (successor) {
-				if (element) {
-					this.#platform.focus.focus(element);
+			if (pressedFocusCloses) {
+				const origin = this.#pointerFocusOrigin;
+				this.#pointerFocusOrigin = null;
+				if (origin) {
+					this.#returnFocus(origin);
+				} else {
+					// The toast was reached with F6 before the press.
+					this.restoreFocusToPrevElement();
 				}
+				return;
+			}
+			if (!focus.inside || !focus.visible) {
+				return;
+			}
+			const successor = closeAll
+				? null
+				: findFocusSuccessor(this.toasts, this.toastIndex(id), before);
+			if (successor) {
+				this.#platform.focus.focus(successor);
 			} else {
 				this.restoreFocusToPrevElement();
 			}
@@ -390,11 +414,32 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	/** Resumes every timer with the time it had left (the full delay if none). */
 	resumeTimers = (): void => this.#timers.resume();
 
-	/** Moves focus back to where it was before the viewport took it. */
-	restoreFocusToPrevElement = (): void => {
+	/**
+	 * Moves focus back to where it was before F6 took it, and forgets that place once focus has left
+	 * the viewport; until then the focus guards that send focus back stay. Returns whether it left.
+	 */
+	restoreFocusToPrevElement = (): boolean => {
 		const element = this.#prevFocusElement;
 		if (element) {
-			this.#platform.focus.focus(element, { preventScroll: true });
+			this.#returnFocus(element);
+		}
+		const left = !this.#readFocus(this.#viewport).inside;
+		if (left) {
+			this.#prevFocusElement = null;
+		}
+		return left;
+	};
+
+	/**
+	 * A pointer went down in the viewport, before focus moves: from outside, where focus was is
+	 * remembered for the close of the toast the press focuses; keyboard focus inside forgets it.
+	 */
+	viewportPressed = (): void => {
+		const focus = this.#readFocus(this.#viewport);
+		if (!focus.inside) {
+			this.#pointerFocusOrigin = focus.element;
+		} else if (focus.visible) {
+			this.#pointerFocusOrigin = null;
 		}
 	};
 

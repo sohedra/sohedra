@@ -322,34 +322,6 @@ describe("<Toast.Viewport />", () => {
 			expect(page.getByTestId("root").query()).toBe(null);
 		});
 
-		it("keeps timers paused when shift+Tab returns focus inside the viewport", async () => {
-			await render(ToastDemo, {});
-
-			const button = page.getByRole("button", { name: "add" }).element();
-
-			focusVisibly(button);
-			await settle();
-			dispatch(button, "click");
-
-			// Pressing F6 from a control inside the toast makes the restore target
-			// itself live inside the viewport.
-			const close = document.querySelector('[aria-label="close-press"]') as HTMLElement;
-			focusVisibly(close);
-			await settle();
-			dispatch(close, "keydown", { key: "F6" });
-
-			const viewport = page.getByTestId("viewport").element();
-			expect(viewport).toHaveFocus();
-
-			dispatch(viewport, "keydown", { key: "Tab", shiftKey: true });
-
-			expect(close).toHaveFocus();
-
-			await rest(5001);
-			// Focus never left the viewport, so the toast must stay put.
-			expect(page.getByTestId("root").query()).not.toBe(null);
-		});
-
 		it("keeps the viewport focused when Tab is pressed without shift", async () => {
 			await render(ToastDemo, {});
 

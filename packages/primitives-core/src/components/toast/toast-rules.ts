@@ -1,7 +1,7 @@
 // Toast's own decisions about its list: each toast's place in the stack, which toasts the limit
 // hides, what a promise toast shows for each phase, and where focus goes when a toast closes.
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
-import type { StoredToast, ToastManagerUpdateOptions, ToastMetadata } from "./toast-types.js";
+import type { StoredToast, ToastManagerAddOptions, ToastMetadata } from "./toast-types.js";
 
 /** Each toast's index (overall and among the ones not leaving) and its offset in the stack. */
 export function createToastMetadata<T extends PlatformTypes>(
@@ -49,10 +49,10 @@ export function applyLimited<T extends PlatformTypes>(
 export function resolvePromiseOptions<Value, Data extends object, T extends PlatformTypes>(
 	options:
 		| string
-		| ToastManagerUpdateOptions<Data, T>
-		| ((result: Value) => string | ToastManagerUpdateOptions<Data, T>),
+		| ToastManagerAddOptions<Data, T>
+		| ((result: Value) => string | ToastManagerAddOptions<Data, T>),
 	result?: Value,
-): ToastManagerUpdateOptions<Data, T> {
+): ToastManagerAddOptions<Data, T> {
 	if (typeof options === "string") {
 		return { description: options };
 	}
@@ -64,17 +64,22 @@ export function resolvePromiseOptions<Value, Data extends object, T extends Plat
 }
 
 /**
- * The toast focus moves to when the one at `index` closes: the next one not leaving, else the
- * previous one. `null` when none is left.
+ * The element focus moves to when the toast at `index` closes: the next toast's that can take
+ * focus, else the previous one's; `null` when none can. A toast can't while it animates out, before
+ * it has an element, or when `before` (the list as the close began) limits it: it is still inert.
  */
 export function findFocusSuccessor<T extends PlatformTypes>(
 	toasts: readonly StoredToast<object, T>[],
 	index: number,
-): StoredToast<object, T> | null {
+	before: readonly StoredToast<object, T>[],
+): T["element"] | null {
+	const inert = new Set(before.filter((toast) => toast.limited).map((toast) => toast.id));
 	const scan = (from: number, step: number) => {
 		for (let i = from; i >= 0 && i < toasts.length; i += step) {
-			if (toasts[i]!.transitionStatus !== "ending") {
-				return toasts[i]!;
+			const toast = toasts[i]!;
+			const element = toast.ref?.current;
+			if (toast.transitionStatus !== "ending" && element && !inert.has(toast.id)) {
+				return element;
 			}
 		}
 		return null;

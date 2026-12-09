@@ -13,6 +13,8 @@ export interface ToastViewportView<T extends PlatformTypes = PlatformTypes> {
 	readonly expandedOrOutOfFocus: boolean;
 	/** The viewport's element. */
 	readonly viewport: T["element"] | null;
+	/** Where focus was before F6 took it to the viewport. */
+	readonly prevFocusElement: T["element"] | null;
 	/** Pauses every timer. */
 	pauseTimers(): void;
 	/** Resumes every timer. */
@@ -25,8 +27,10 @@ export interface ToastViewportView<T extends PlatformTypes = PlatformTypes> {
 	setWindowFocused(focused: boolean): void;
 	/** Where focus was before the viewport took it. */
 	setPrevFocusElement(element: T["element"] | null): void;
-	/** Moves focus back to where it was before the viewport took it. */
-	restoreFocusToPrevElement(): void;
+	/** Moves focus back to where it was before F6 took it; returns whether it left the viewport. */
+	restoreFocusToPrevElement(): boolean;
+	/** A pointer went down in the viewport, before focus moves. */
+	viewportPressed(): void;
 }
 
 /** What Toast.Viewport's store is given once. */
@@ -36,9 +40,10 @@ export interface ToastViewportInteractionDeps<T extends PlatformTypes = Platform
 }
 
 /**
- * What the viewport's interactions mean for the stack: hover, focus and a blurred window expand it
- * and pause its timers, a pointer leave waits for exits and touches, F6 and the focus guards move
- * keyboard focus in and out. The platform calls each intent with the facts only it can read.
+ * What the viewport's interactions mean for the stack: hover and keyboard focus expand it and pause
+ * its timers, as a blurred window does; a pointer leave waits for exits and touches; F6, Shift+Tab
+ * and the focus guards move keyboard focus in and out. The platform calls each intent with the facts
+ * only it can read.
  */
 export class ToastViewportInteraction<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
@@ -47,9 +52,8 @@ export class ToastViewportInteraction<T extends PlatformTypes = PlatformTypes> {
 	// 2. Owned objects
 	readonly #windowFocusTimeout: Timeout;
 
-	// 3. State. Nothing renders it: a guard just moved focus (the focus that follows isn't
-	// the user's), the pointer left (the stack collapses once nothing holds it), a touch is down.
-	#handlingFocusGuard = false;
+	// 3. State. Nothing renders it: the pointer left (the stack collapses once nothing holds it),
+	// a touch is down.
 	#readyForPointerLeave = false;
 	#touchActive = false;
 
@@ -74,9 +78,15 @@ export class ToastViewportInteraction<T extends PlatformTypes = PlatformTypes> {
 		this.#flushPointerLeave();
 	};
 
-	/** A touch went down on the viewport. */
-	touchStarted = (): void => {
-		this.#touchActive = true;
+	/**
+	 * A pointer went down on the viewport (`touch`: a touch), before focus moves: the provider notes
+	 * where focus was, and a touch holds a pointer leave back until it ends.
+	 */
+	pointerPressed = (touch: boolean): void => {
+		this.#provider.viewportPressed();
+		if (touch) {
+			this.#touchActive = true;
+		}
 	};
 
 	/** A touch on the viewport ended: a pointer leave it held back applies. */
@@ -97,25 +107,19 @@ export class ToastViewportInteraction<T extends PlatformTypes = PlatformTypes> {
 			return;
 		}
 		this.#provider.setHovering(false);
-		if (!this.#provider.expandedOrOutOfFocus) {
-			this.#provider.resumeTimers();
-		}
+		this.#resumeUnlessHeld();
 		this.#readyForPointerLeave = false;
 	}
 
 	/**
-	 * Focus came into the viewport (or a press inside it). Only keyboard focus (`visible`) expands
-	 * the stack: a click inside doesn't keep it expanded. Focus a guard moved is skipped.
+	 * Focus came into the viewport (or a press inside it). Only keyboard focus that is still inside
+	 * (`keyboardFocusInside`) expands the stack: a click inside doesn't keep it expanded.
 	 */
-	focusEntered = (visible: boolean): void => {
-		if (this.#handlingFocusGuard) {
-			this.#handlingFocusGuard = false;
-			return;
-		}
+	focusEntered = (keyboardFocusInside: boolean): void => {
 		if (this.#provider.focused) {
 			return;
 		}
-		if (visible) {
+		if (keyboardFocusInside) {
 			this.#provider.setFocused(true);
 			this.#provider.pauseTimers();
 		}
@@ -127,9 +131,7 @@ export class ToastViewportInteraction<T extends PlatformTypes = PlatformTypes> {
 			return;
 		}
 		this.#provider.setFocused(false);
-		if (!this.#provider.expandedOrOutOfFocus) {
-			this.#provider.resumeTimers();
-		}
+		this.#resumeUnlessHeld();
 	};
 
 	/**
@@ -138,7 +140,6 @@ export class ToastViewportInteraction<T extends PlatformTypes = PlatformTypes> {
 	 * it was before the viewport took it.
 	 */
 	focusGuardEntered = (fromViewport: boolean): void => {
-		this.#handlingFocusGuard = true;
 		const first = fromViewport
 			? this.#provider.toasts.find((toast) => toast.transitionStatus !== "ending" && !toast.limited)
 			: undefined;
@@ -152,42 +153,50 @@ export class ToastViewportInteraction<T extends PlatformTypes = PlatformTypes> {
 		}
 	};
 
-	/** Shift+Tab on the viewport itself goes back where focus was (its blur resumes the timers). */
-	backwardTabFromViewport = (): void => {
-		this.#provider.restoreFocusToPrevElement();
-	};
+	/**
+	 * F6 or Shift+Tab on the viewport's element: focus F6 brought in goes back where it was. Returns
+	 * whether focus left, so the platform prevents the key; otherwise the key stays the platform's.
+	 */
+	returnKeyPressed = (): boolean =>
+		this.#provider.prevFocusElement !== null && this.#provider.restoreFocusToPrevElement();
 
 	/**
-	 * F6 from outside the viewport: keyboard focus moves to the viewport, remembering where it was,
-	 * and the stack expands with its timers paused.
+	 * F6 pressed anywhere but in the viewport: keyboard focus moves to the viewport, remembering
+	 * where it was. Set before focusing, as the focus may close the toasts; the focus that arrives
+	 * expands the stack.
 	 */
 	focusShortcut = (activeElement: T["element"] | null): void => {
 		const viewport = this.#provider.viewport;
 		this.#provider.setPrevFocusElement(activeElement);
 		if (viewport) {
-			this.#provider.platform.focus.focus(viewport, { preventScroll: true });
+			this.#provider.platform.focus.focus(viewport, { preventScroll: true, focusVisible: true });
 		}
-		this.#provider.pauseTimers();
-		this.#provider.setFocused(true);
 	};
 
 	/** The window lost focus: the timers pause until it comes back. */
 	windowBlurred = (): void => {
+		this.#windowFocusTimeout.clear();
 		this.#provider.setWindowFocused(false);
 		this.#provider.pauseTimers();
 	};
 
 	/**
-	 * The window got focus back. The timers resume unless keyboard focus came back inside the
-	 * viewport (`keyboardFocusInViewport`); the window counts as focused after the viewport's own
-	 * focus handling.
+	 * The window got focus back. It counts after a task, once the viewport has handled the focus
+	 * that came with it, and the timers then resume unless something else holds them.
 	 */
-	windowFocused = (keyboardFocusInViewport: boolean): void => {
-		if (!keyboardFocusInViewport) {
+	windowFocused = (): void => {
+		this.#windowFocusTimeout.start(0, () => {
+			this.#provider.setWindowFocused(true);
+			this.#resumeUnlessHeld();
+		});
+	};
+
+	/** Resumes the timers unless hover, keyboard focus or a blurred window still holds them. */
+	#resumeUnlessHeld(): void {
+		if (!this.#provider.expandedOrOutOfFocus) {
 			this.#provider.resumeTimers();
 		}
-		this.#windowFocusTimeout.start(0, () => this.#provider.setWindowFocused(true));
-	};
+	}
 
 	// 5. Lifetime
 	/** The viewport's listeners stopped: a pending window focus update is dropped. */

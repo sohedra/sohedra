@@ -21,7 +21,8 @@ function setup(timeout = 1000) {
 	const props = $state<MutableProps>({ timeout, limit: 3 });
 	const store = new ToastProviderStore(() => props, {
 		platform,
-		readFocus: () => ({ keyboardFocusInViewport: false }),
+		readFocus: () => ({ element: null, inside: false, visible: false }),
+		returnFocus: () => {},
 	});
 	inEffectRoot(() => store.connect());
 	flushSync();

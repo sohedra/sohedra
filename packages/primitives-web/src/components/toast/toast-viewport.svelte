@@ -53,17 +53,23 @@
 	);
 
 	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {
-		if (event.key === "Tab" && event.shiftKey && getTarget(event) === viewport()) {
+		if (event.defaultPrevented) {
+			return;
+		}
+		const f6 = event.key === "F6";
+		if (f6) {
+			// Keeps F6 pressed in here from the page-wide F6 listeners, which would take focus back in.
+			event.stopPropagation();
+		}
+		const backwardTab = event.key === "Tab" && event.shiftKey && getTarget(event) === viewport();
+		if ((f6 || backwardTab) && viewportStore.returnKeyPressed()) {
 			event.preventDefault();
-			viewportStore.backwardTabFromViewport();
 		}
 	};
 
-	const onpointerdown: PointerEventHandler<HTMLElement> = (event) => {
-		if (event.pointerType === "touch") {
-			viewportStore.touchStarted();
-		}
-	};
+	// The browser moves focus after `pointerdown`: the store still reads where focus was.
+	const onpointerdown: PointerEventHandler<HTMLElement> = (event) =>
+		viewportStore.pointerPressed(event.pointerType === "touch");
 
 	const onPointerEnd: PointerEventHandler<HTMLElement> = (event) => {
 		if (event.pointerType === "touch") {
@@ -71,8 +77,10 @@
 		}
 	};
 
-	const onFocus = () =>
-		viewportStore.focusEntered(isFocusVisible(activeElement(ownerDocument(viewport()))));
+	const onFocus = () => {
+		const active = activeElement(ownerDocument(viewport()));
+		viewportStore.focusEntered(contains(viewport(), active) && isFocusVisible(active));
+	};
 
 	const onclick: MouseEventHandler<HTMLElement> = onFocus;
 
@@ -82,21 +90,13 @@
 
 	const attachments = attachmentProps(attachRef<HTMLElement>(provider.setViewport));
 
-	// F6, the window's focus and touches outside, while toasts exist.
+	// The window's focus, while the viewport is mounted: a toast added in the background waits.
 	$effect(() => {
 		const element = viewport();
-		if (!element || provider.isEmpty) {
+		if (!element) {
 			return;
 		}
 		const win = ownerWindow(element);
-		const doc = ownerDocument(element);
-
-		function onGlobalKeyDown(event: KeyboardEvent) {
-			if (event.key === "F6" && getTarget(event) !== element) {
-				event.preventDefault();
-				viewportStore.focusShortcut(activeElement(doc));
-			}
-		}
 
 		function onWindowBlur(event: FocusEvent) {
 			if (getTarget(event) === win) {
@@ -104,16 +104,38 @@
 			}
 		}
 
+		// Element focus reaches this capture listener too, as when a press focuses a toast while
+		// nothing had focus.
 		function onWindowFocus(event: FocusEvent) {
-			if (event.relatedTarget) {
-				return;
+			if (!event.relatedTarget) {
+				viewportStore.windowFocused();
 			}
-			const target = getTarget(event);
-			viewportStore.windowFocused(
-				target !== win &&
-					contains(element, target as Element | null) &&
-					isFocusVisible(activeElement(doc)),
-			);
+		}
+
+		const offs = [
+			on(win, "blur", onWindowBlur, { capture: true }),
+			on(win, "focus", onWindowFocus, { capture: true }),
+		];
+		return () => {
+			offs.forEach((off) => off());
+			viewportStore.disconnect();
+		};
+	});
+
+	// F6 and touches outside, while toasts exist.
+	$effect(() => {
+		const element = viewport();
+		if (!element || provider.isEmpty) {
+			return;
+		}
+		const doc = ownerDocument(element);
+
+		// A press another viewport (or the app) already handled is skipped.
+		function onGlobalKeyDown(event: KeyboardEvent) {
+			if (event.key === "F6" && !event.defaultPrevented) {
+				event.preventDefault();
+				viewportStore.focusShortcut(activeElement(doc));
+			}
 		}
 
 		function onDocumentPointerDown(event: PointerEvent) {
@@ -123,15 +145,10 @@
 		}
 
 		const offs = [
-			on(win, "keydown", onGlobalKeyDown),
-			on(win, "blur", onWindowBlur, { capture: true }),
-			on(win, "focus", onWindowFocus, { capture: true }),
+			on(ownerWindow(element), "keydown", onGlobalKeyDown),
 			on(doc, "pointerdown", onDocumentPointerDown, { capture: true }),
 		];
-		return () => {
-			offs.forEach((off) => off());
-			viewportStore.disconnect();
-		};
+		return () => offs.forEach((off) => off());
 	});
 
 	// A pointer leave held back while toasts animated out applies once they're gone.

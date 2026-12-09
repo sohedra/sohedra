@@ -188,7 +188,13 @@ describe("useToast", () => {
 					{
 						label: "upsert",
 						onclick: ({ add }: Manager) => {
-							add({ id: "save", title: "Saved", timeout: 0, transitionStatus: "ending" });
+							add({
+								id: "save",
+								title: "Saved",
+								timeout: 0,
+								// @ts-expect-error - transitionStatus is managed internally
+								transitionStatus: "ending",
+							});
 						},
 					},
 				],

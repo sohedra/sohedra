@@ -1,8 +1,15 @@
-// Where focus is, as the toasts need to know it: whether an element shows keyboard focus, and
-// whether keyboard focus is inside the viewport when a toast closes.
+// Where focus is, as the toasts need to know it: whether an element shows keyboard focus, where
+// focus is against an element of the toasts, and how focus goes back where it was.
 import type { ToastFocusSource } from "@sohedra/primitives-core/toast";
 
-import { activeElement, contains, ownerDocument } from "../../foundation/kernel/index.js";
+import {
+	activeElement,
+	contains,
+	isHTMLElement,
+	ownerDocument,
+	webPlatform,
+	type WebTypes,
+} from "../../foundation/kernel/index.js";
 
 /** Whether `element` shows keyboard focus (`:focus-visible`); `true` where it can't be told. */
 export function isFocusVisible(element: Element | null): boolean {
@@ -17,11 +24,21 @@ export function isFocusVisible(element: Element | null): boolean {
 	}
 }
 
-/** Where focus is, as a closing toast needs to know: keyboard focus inside `viewport`. */
-export function readToastFocus(viewport: Element | null): ToastFocusSource {
-	if (!viewport) {
-		return { keyboardFocusInViewport: false };
+/** Where focus is against `element` (the viewport, or a toast). */
+export function readToastFocus(element: Element | null): ToastFocusSource<WebTypes> {
+	const active = activeElement(ownerDocument(element));
+	return { element: active, inside: contains(element, active), visible: isFocusVisible(active) };
+}
+
+/** Moves focus back to `element` without scrolling; to the body by blurring what has focus. */
+export function returnToastFocus(element: Element): void {
+	const doc = ownerDocument(element);
+	if (element !== doc.body) {
+		webPlatform.focus.focus(element, { preventScroll: true });
+		return;
 	}
-	const active = activeElement(ownerDocument(viewport));
-	return { keyboardFocusInViewport: contains(viewport, active) && isFocusVisible(active) };
+	const active = activeElement(doc);
+	if (isHTMLElement(active)) {
+		active.blur();
+	}
 }
