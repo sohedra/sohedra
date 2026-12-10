@@ -126,7 +126,8 @@ jobs:
       - run: pnpm format:check
       - run: pnpm check
       - run: pnpm build
-      - run: pnpm test
+      # primitives-web's browser tests need Playwright's browsers; they run in the primitives jobs.
+      - run: pnpm -r --filter '!@sohedra/primitives-web' test
 
   generated:
     name: Generated pages
@@ -270,12 +271,13 @@ jobs:
           --tarball "$RUNNER_TEMP/pack"
 
   # The primitives' tests in every mode, each in its own job so one mode's failure or slowness
-  # hides no other's, on a push to a port branch. Firefox doesn't launch on the maintainer's machine,
-  # so this is where it runs; it may fail until its findings are fixed. The playground's Firefox
-  # project is configured off in its playwright.config.ts, so it has no entry here.
+  # hides no other's, on every push to main or a port branch. Firefox doesn't launch on the
+  # maintainer's machine, so this is where it runs; it may fail until its findings are fixed. The
+  # playground's Firefox project is configured off in its playwright.config.ts, so it has no entry
+  # here.
   primitives:
     name: Primitives (${{ matrix.entry }})
-    if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+    if: github.event_name == 'push'
     strategy:
       fail-fast: false
       matrix:
