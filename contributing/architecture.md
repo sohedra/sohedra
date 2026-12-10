@@ -71,7 +71,6 @@ limit.
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MUST     | Core names no DOM type and no platform; a rules file reaches no runes; the public API is Base UI's; `.svelte.ts` exactly when a file uses runes                                                                      |
 | SHOULD   | Imports point down, with no cycle, types included; a component imports another only from the written list; a block names the platform services it uses; folders stay flat; every other rule unless it says otherwise |
-| MAY      | Subfolders in a unit that mirrors a Base UI module; a narrower `…View` or `…Port` that several units share                                                                                                           |
 
 ### The library in one page
 
@@ -274,10 +273,10 @@ it uses, and fact functions.
 
 - **A block names the platform services it uses** (`scheduler`, `focus`), never the whole `Platform`
   and never through a parent. A fact it pulls is a named function returning plain values.
-- **A part's store takes its root's store,** as Base UI's parts read their root's (`TabsTabStore`
-  takes `TabsListStore`). Where a reader needs less than the store, or the store's value generic
-  gets in the way, the provider publishes a narrower interface, a `…View` or `…Port`
-  (`AccordionRootView`, `RadioGroupView`), and its context holds that.
+- **A part's store takes its root's store** (`TabsTabStore` takes `TabsListStore`). Where a reader
+  needs less than the store, or the store's value generic gets in the way, the provider publishes a
+  narrower interface, a `…View` or `…Port` (`AccordionRootView`, `RadioGroupView`), and its context
+  holds that.
 - A provider a part may sit outside has a null object for it (`form-null.ts`).
 
 ### Contexts
