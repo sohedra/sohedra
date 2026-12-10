@@ -19,6 +19,7 @@ export interface BubbleAnswers {
 export interface PopupNodeView<T extends PlatformTypes = PlatformTypes> {
 	readonly open: boolean;
 	readonly positionerElement: T["element"] | null;
+	readonly popupElement: T["element"] | null;
 	readonly anchorElement: T["element"] | null;
 	readonly dismissBubbles: BubbleAnswers;
 }

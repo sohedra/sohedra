@@ -1,4 +1,5 @@
 // The states and the platform's facts of ContextMenu's own parts; the rest are Menu's.
+import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import type { MenuRootState, MenuTriggerState } from "../menu/index.js";
 
 /** The state of ContextMenu.Root. */
@@ -26,9 +27,9 @@ export interface ContextMenuItemReleaseSource {
 }
 
 /** What the platform knows about the release that ends the right click that opened the menu. */
-export interface ContextMenuReleaseSource {
-	/** Whether the release is inside the menu's positioner. */
-	readonly insidePositioner: boolean;
+export interface ContextMenuReleaseSource<T extends PlatformTypes = PlatformTypes> {
+	/** The element the release landed on, or `null`. */
+	readonly target: T["element"] | null;
 	/** The menu tree (`data-rootownerid`) of the popup the release is in, if any. */
 	readonly rootOwnerId: string | null;
 }

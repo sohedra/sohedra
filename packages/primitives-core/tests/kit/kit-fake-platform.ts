@@ -8,6 +8,7 @@ import type {
 	Platform,
 	PlatformTypes,
 	Scheduler,
+	TreeService,
 } from "../../src/foundation/kernel/index.js";
 
 /** Any object is an element and any value an event: core never reads either. */
@@ -96,6 +97,26 @@ function createScheduler(): FakeScheduler {
 	};
 }
 
+/** An element of the fake tree: `parent` links it in, and `tree.contains` walks the links. */
+export interface FakeElement {
+	readonly name: string;
+	readonly parent: FakeElement | null;
+}
+
+/** An element named `name` inside `parent`. */
+export function fakeElement(name: string, parent: FakeElement | null = null): FakeElement {
+	return { name, parent };
+}
+
+function containsByParents(ancestor: object | null | undefined, node: object | null | undefined) {
+	for (let current = node as FakeElement | null | undefined; current; current = current.parent) {
+		if (current === ancestor) {
+			return true;
+		}
+	}
+	return false;
+}
+
 function unscripted(name: string): never {
 	throw new Error(`Unexpected platform call: ${name}. Script it in createFakePlatform().`);
 }
@@ -108,6 +129,7 @@ export interface FakePlatform extends Platform<FakeTypes> {
 export function createFakePlatform(
 	script: {
 		order?: Partial<OrderService<FakeTypes>>;
+		tree?: Partial<TreeService<FakeTypes>>;
 		focus?: Partial<FocusService<FakeTypes>>;
 		locale?: Partial<LocaleService>;
 		form?: Partial<FormService<FakeTypes>>;
@@ -120,6 +142,8 @@ export function createFakePlatform(
 			// An unscripted platform observes no tree: the order follows the registrations.
 			observe: script.order?.observe,
 		},
+		// Elements made with `fakeElement` form the tree; any other object contains only itself.
+		tree: { contains: script.tree?.contains ?? containsByParents },
 		focus: { focus: script.focus?.focus ?? (() => unscripted("focus.focus")) },
 		locale: {
 			numberFormat: script.locale?.numberFormat ?? (() => unscripted("locale.numberFormat")),

@@ -11,12 +11,29 @@ import {
 } from "../../../src/foundation/dismiss/index.js";
 import { PopupTree } from "../../../src/foundation/popup-base/index.js";
 import type { PopupView } from "../../../src/foundation/popup/index.js";
-import { createFakePlatform, type FakeTypes } from "../../kit/kit-fake-platform.js";
+import { PopupTriggerMap } from "../../../src/foundation/popup/popup-trigger-map.js";
+import { createFakePlatform, fakeElement, type FakeTypes } from "../../kit/kit-fake-platform.js";
 
 const EVENT = {} as never;
 
+// The page: the popup's positioner with an element inside, its anchor, and an element outside.
+const POSITIONER = fakeElement("positioner");
+const INSIDE = fakeElement("inside", POSITIONER);
+const ANCHOR = fakeElement("anchor");
+const OUTSIDE = fakeElement("outside");
+
 /** What the dismissal reads of its popup. */
-type View = Pick<PopupView<FakeTypes>, "open" | "tree" | "nodeId" | "platform" | "dismissBubbles">;
+type View = Pick<
+	PopupView<FakeTypes>,
+	| "open"
+	| "tree"
+	| "nodeId"
+	| "platform"
+	| "dismissBubbles"
+	| "positionerElement"
+	| "anchorElement"
+	| "triggers"
+>;
 
 function setup(options: DismissInteractionProps = {}, tree: PopupTree | null = null) {
 	const platform = createFakePlatform();
@@ -26,6 +43,9 @@ function setup(options: DismissInteractionProps = {}, tree: PopupTree | null = n
 		nodeId: "popup",
 		platform,
 		dismissBubbles: { escapeKey: false, outsidePress: true },
+		positionerElement: POSITIONER,
+		anchorElement: ANCHOR,
+		triggers: new PopupTriggerMap(),
 	};
 	const live = { ...options };
 	const reasons: string[] = [];
@@ -56,6 +76,7 @@ function treeContext(fields: { outsidePress?: boolean } = {}) {
 	return {
 		open: true,
 		positionerElement: null,
+		popupElement: null,
 		anchorElement: null,
 		dismissBubbles: { escapeKey: false, outsidePress: fields.outsidePress ?? true },
 	};
@@ -66,9 +87,9 @@ function press(fields: Partial<OutsidePress<FakeTypes>> = {}): OutsidePress<Fake
 	return {
 		event: EVENT,
 		eventType: undefined,
-		inOwnElements: false,
+		target: OUTSIDE,
 		pressBacked: true,
-		spared: false,
+		ignored: false,
 		...fields,
 	};
 }
@@ -160,17 +181,38 @@ describe("DismissInteraction", () => {
 		it("doesn't close for a press on its own elements, a spared one or a finger's", () => {
 			const { dismiss, reasons } = setup({ outsidePressEvent: "sloppy" });
 			dismiss.pressSeen({ button: 0, pointerType: "mouse" });
-			dismiss.pointerPress(press({ inOwnElements: true }), false);
-			dismiss.pointerPress(press({ spared: true }), false);
+			dismiss.pointerPress(press({ target: INSIDE }), false);
+			dismiss.pointerPress(press({ ignored: true }), false);
 			// A finger's press is followed as a touch instead.
 			dismiss.pointerPress(press(), true);
 			expect(reasons).toEqual([]);
 		});
 
+		it("decides from the target: the anchor, a trigger and an open nested popup are spared", () => {
+			const tree = new PopupTree();
+			const { dismiss, reasons, view } = setup({ outsidePressEvent: "sloppy" }, tree);
+			const trigger = fakeElement("trigger");
+			view.triggers.add("t", trigger);
+			const childPositioner = fakeElement("child-positioner");
+			tree.addNode({ id: "popup", parentId: null, context: treeContext() });
+			tree.addNode({
+				id: "child",
+				parentId: "popup",
+				context: { ...treeContext(), positionerElement: childPositioner },
+			});
+			dismiss.pressSeen({ button: 0, pointerType: "mouse" });
+			dismiss.pointerPress(press({ target: fakeElement("icon", ANCHOR) }), false);
+			dismiss.pointerPress(press({ target: fakeElement("label", trigger) }), false);
+			dismiss.pointerPress(press({ target: fakeElement("item", childPositioner) }), false);
+			expect(reasons).toEqual([]);
+			dismiss.pointerPress(press(), false);
+			expect(reasons).toEqual(["outside-press"]);
+		});
+
 		it("follows a touch: its end dismisses once it moved, a far move at once", () => {
 			const moved = setup({ outsidePressEvent: "sloppy" });
 			moved.dismiss.touchSeen();
-			moved.dismiss.touchStart({ x: 10, y: 10 }, false);
+			moved.dismiss.touchStart({ x: 10, y: 10 }, OUTSIDE);
 			moved.dismiss.touchMove({ x: 17, y: 10 }, press());
 			expect(moved.reasons).toEqual([]);
 			moved.dismiss.touchEnd(press());
@@ -178,13 +220,13 @@ describe("DismissInteraction", () => {
 
 			const scrolled = setup({ outsidePressEvent: "sloppy" });
 			scrolled.dismiss.touchSeen();
-			scrolled.dismiss.touchStart({ x: 10, y: 10 }, false);
+			scrolled.dismiss.touchStart({ x: 10, y: 10 }, OUTSIDE);
 			scrolled.dismiss.touchMove({ x: 10, y: 30 }, press());
 			expect(scrolled.reasons).toEqual(["outside-press"]);
 
 			const still = setup({ outsidePressEvent: "sloppy" });
 			still.dismiss.touchSeen();
-			still.dismiss.touchStart({ x: 10, y: 10 }, false);
+			still.dismiss.touchStart({ x: 10, y: 10 }, OUTSIDE);
 			still.dismiss.touchEnd(press());
 			expect(still.reasons).toEqual([]);
 		});
@@ -192,10 +234,10 @@ describe("DismissInteraction", () => {
 		it("drops the mouse press of a touch that lasted too long", () => {
 			const { dismiss, scheduler } = setup({ outsidePressEvent: "sloppy" });
 			dismiss.touchSeen();
-			dismiss.touchStart({ x: 10, y: 10 }, false);
+			dismiss.touchStart({ x: 10, y: 10 }, OUTSIDE);
 			expect(dismiss.pressSeen({ button: 0, compatibility: true })).toBe(true);
 
-			dismiss.touchStart({ x: 10, y: 10 }, false);
+			dismiss.touchStart({ x: 10, y: 10 }, OUTSIDE);
 			scheduler.advance(LONG_TOUCH_MS);
 			expect(dismiss.pressSeen({ button: 0, compatibility: true })).toBe(false);
 		});
@@ -244,8 +286,8 @@ describe("DismissInteraction", () => {
 
 		it("absorbs one outside click after a press that was dragged out of the popup", () => {
 			const { dismiss, reasons } = setup({ outsidePressEvent: "intentional" });
-			dismiss.pressStart(0, true);
-			dismiss.pressEnd({ canceled: false, endedInTree: false });
+			dismiss.pressStart(0, INSIDE);
+			dismiss.pressEnd({ canceled: false, target: OUTSIDE });
 			dismiss.press(press({ eventType: "click", pressBacked: false }));
 			expect(reasons).toEqual([]);
 			dismiss.press(press({ eventType: "click", pressBacked: false }));
@@ -254,15 +296,15 @@ describe("DismissInteraction", () => {
 
 		it("absorbs only an immediate click when the press's start was prevented", () => {
 			const { dismiss, reasons, scheduler } = setup({ outsidePressEvent: "intentional" });
-			dismiss.pressStart(0, true);
+			dismiss.pressStart(0, INSIDE);
 			dismiss.pressStartPrevented();
-			dismiss.pressEnd({ canceled: false, endedInTree: false });
+			dismiss.pressEnd({ canceled: false, target: OUTSIDE });
 			dismiss.press(press({ eventType: "click", pressBacked: false }));
 			expect(reasons).toEqual([]);
 
-			dismiss.pressStart(0, true);
+			dismiss.pressStart(0, INSIDE);
 			dismiss.pressStartPrevented();
-			dismiss.pressEnd({ canceled: true, endedInTree: false });
+			dismiss.pressEnd({ canceled: true, target: OUTSIDE });
 			scheduler.advance(0);
 			dismiss.press(press({ eventType: "click", pressBacked: false }));
 			expect(reasons).toEqual(["outside-press"]);
@@ -275,9 +317,9 @@ describe("DismissInteraction", () => {
 				({
 					event: EVENT,
 					eventType,
-					inOwnElements: false,
+					target: OUTSIDE,
 					pressBacked: true,
-					get spared() {
+					get ignored() {
 						return spared();
 					},
 				}) satisfies OutsidePress<FakeTypes>;
@@ -329,14 +371,14 @@ describe("DismissInteraction", () => {
 
 		it("records the pointer that made it", () => {
 			const { dismiss } = setup({ outsidePressEvent: { mouse: "intentional", touch: "sloppy" } });
-			dismiss.wholePress(press({ inOwnElements: true }), "touch");
+			dismiss.wholePress(press({ target: INSIDE }), "touch");
 			expect(dismiss.pressType).toBe("sloppy");
 		});
 
 		it("does nothing for a press in the popup's own elements or where one never dismisses", () => {
 			const { dismiss, reasons } = setup();
-			dismiss.wholePress(press({ inOwnElements: true }), "touch");
-			dismiss.wholePress(press({ spared: true }), "touch");
+			dismiss.wholePress(press({ target: INSIDE }), "touch");
+			dismiss.wholePress(press({ ignored: true }), "touch");
 			expect(reasons).toEqual([]);
 		});
 

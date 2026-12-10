@@ -606,9 +606,9 @@ describe("PopupStore", () => {
 			store.dismiss.press({
 				event: {} as never,
 				eventType: "click",
-				inOwnElements: false,
+				target: null,
 				pressBacked: true,
-				spared: false,
+				ignored: false,
 			});
 
 			expect(store.open).toBe(true);

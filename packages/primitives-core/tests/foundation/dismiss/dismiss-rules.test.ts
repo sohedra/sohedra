@@ -3,15 +3,19 @@
 import { describe, expect, it } from "vitest";
 
 import {
+	focusStaysInPopupTree,
 	hasBlockingChild,
 	isIgnoredOutsidePress,
 	isTrailingClick,
+	landedInPopup,
 	normalizeBubbles,
 	pressEndOutcome,
 	resolvePressType,
 	touchMoveOutcome,
 } from "../../../src/foundation/dismiss/dismiss-rules.js";
 import { PopupTree } from "../../../src/foundation/popup-base/index.js";
+import { PopupTriggerMap } from "../../../src/foundation/popup/popup-trigger-map.js";
+import { createFakePlatform, fakeElement, type FakeTypes } from "../../kit/kit-fake-platform.js";
 import { popupNode as node } from "../../kit/kit-popup-tree.js";
 
 describe("normalizeBubbles", () => {
@@ -115,5 +119,48 @@ describe("pressEndOutcome", () => {
 			pressEndOutcome({ ...end, canceled: true, startPrevented: true, endedInTree: false }),
 		).toBe("suppress-immediate");
 		expect(pressEndOutcome({ ...end, pressType: "sloppy", endedInTree: false })).toBe("none");
+	});
+});
+
+describe("where an input landed", () => {
+	const { contains } = createFakePlatform().tree;
+	const page = fakeElement("page");
+	const anchor = fakeElement("anchor", page);
+	const positioner = fakeElement("positioner", page);
+	const inPopup = fakeElement("item", positioner);
+	const outside = fakeElement("outside", page);
+	const trigger = fakeElement("other trigger", page);
+	const childPositioner = fakeElement("child positioner", page);
+	const inChild = fakeElement("child item", childPositioner);
+
+	function popup() {
+		const tree = new PopupTree<FakeTypes>();
+		tree.addNode({ id: "popup", parentId: null, context: null });
+		const child = node("child", "popup", true);
+		tree.addNode({ ...child, context: { ...child.context!, positionerElement: childPositioner } });
+		const triggers = new PopupTriggerMap<FakeTypes>();
+		triggers.add("other", trigger);
+		return {
+			positionerElement: positioner,
+			anchorElement: anchor,
+			tree,
+			nodeId: "popup",
+			triggers,
+		};
+	}
+
+	it("landedInPopup: in the popup's own subtree, not outside it or nowhere", () => {
+		expect(landedInPopup(contains, popup(), inPopup)).toBe(true);
+		expect(landedInPopup(contains, popup(), outside)).toBe(false);
+		expect(landedInPopup(contains, popup(), null)).toBe(false);
+	});
+
+	it("focusStaysInPopupTree: the anchor, the popup, a trigger and a nested popup keep focus in", () => {
+		expect(focusStaysInPopupTree(contains, popup(), anchor)).toBe(true);
+		expect(focusStaysInPopupTree(contains, popup(), inPopup)).toBe(true);
+		expect(focusStaysInPopupTree(contains, popup(), trigger)).toBe(true);
+		expect(focusStaysInPopupTree(contains, popup(), inChild)).toBe(true);
+		expect(focusStaysInPopupTree(contains, popup(), outside)).toBe(false);
+		expect(focusStaysInPopupTree(contains, popup(), null)).toBe(false);
 	});
 });

@@ -2,8 +2,14 @@
 // press type per pointer, which event of a press dismisses, what a touch that moves does, what
 // the end of a press that began inside means, and which popup of a nested set answers.
 
-import type { InteractionEventType, PlatformTypes, PointerType } from "../kernel/index.js";
+import type {
+	InteractionEventType,
+	PlatformTypes,
+	PointerType,
+	TreeService,
+} from "../kernel/index.js";
 import type { BubbleAnswers, PopupTree } from "../popup-base/index.js";
+import type { DismissPopupView } from "./dismiss-types.js";
 
 /**
  * How an outside press is detected: `intentional` dismisses on an outside `click` whose press
@@ -138,4 +144,102 @@ export function pressEndOutcome(end: PressEnd): "none" | "suppress-immediate" | 
 	}
 	// A prevented press start may make no click, but a browser can still emit one: absorb it.
 	return end.startPrevented ? "suppress-immediate" : "suppress-next";
+}
+
+// Where an input landed, relative to a popup. The platform reports the target; these decide.
+
+/** The elements of a popup that the containment rules read. */
+export type PopupPlace<T extends PlatformTypes> = Pick<
+	DismissPopupView<T>,
+	"positionerElement" | "anchorElement" | "tree" | "nodeId"
+>;
+
+type Contains<T extends PlatformTypes> = TreeService<T>["contains"];
+
+/** Whether `target` is in the popup's own subtree (not a popup nested in it). */
+export function landedInPopup<T extends PlatformTypes>(
+	contains: Contains<T>,
+	popup: PopupPlace<T>,
+	target: T["element"] | null,
+): boolean {
+	return contains(popup.positionerElement, target);
+}
+
+/** Whether `target` is in the popup or the element it is anchored to. */
+export function landedInOwnElements<T extends PlatformTypes>(
+	contains: Contains<T>,
+	popup: PopupPlace<T>,
+	target: T["element"] | null,
+): boolean {
+	return contains(popup.positionerElement, target) || contains(popup.anchorElement, target);
+}
+
+/** Whether `target` is in the popup, its anchor, or an open popup nested in it. */
+export function landedInPopupTree<T extends PlatformTypes>(
+	contains: Contains<T>,
+	popup: PopupPlace<T>,
+	target: T["element"] | null,
+): boolean {
+	if (landedInOwnElements(contains, popup, target)) {
+		return true;
+	}
+	const tree = popup.tree;
+	return (
+		tree != null &&
+		tree.children(popup.nodeId).some((node) => contains(node.context?.positionerElement, target))
+	);
+}
+
+/** Whether `target` is one of the popup's triggers or inside one. */
+export function landedOnTrigger<T extends PlatformTypes>(
+	contains: Contains<T>,
+	triggers: DismissPopupView<T>["triggers"],
+	target: T["element"] | null,
+): boolean {
+	return (
+		target != null &&
+		(triggers.hasElement(target) ||
+			triggers.hasMatchingElement((trigger) => contains(trigger, target)))
+	);
+}
+
+/**
+ * Whether focus moving to `to` stays in the popup's tree: its anchor, the popup or what holds it,
+ * a trigger, an open popup nested in it (or that popup's anchor), or an ancestor popup's own
+ * element or anchor.
+ */
+export function focusStaysInPopupTree<T extends PlatformTypes>(
+	contains: Contains<T>,
+	popup: PopupPlace<T> & Pick<DismissPopupView<T>, "triggers">,
+	to: T["element"] | null,
+): boolean {
+	if (
+		contains(popup.anchorElement, to) ||
+		contains(popup.positionerElement, to) ||
+		contains(to, popup.positionerElement) ||
+		landedOnTrigger(contains, popup.triggers, to)
+	) {
+		return true;
+	}
+	const tree = popup.tree;
+	if (tree == null || to == null) {
+		return false;
+	}
+	return (
+		tree
+			.children(popup.nodeId)
+			.some(
+				(node) =>
+					contains(node.context?.positionerElement, to) ||
+					contains(node.context?.anchorElement, to),
+			) ||
+		tree
+			.ancestors(popup.nodeId)
+			.some(
+				(node) =>
+					node.context?.positionerElement === to ||
+					node.context?.popupElement === to ||
+					node.context?.anchorElement === to,
+			)
+	);
 }

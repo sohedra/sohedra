@@ -49,6 +49,7 @@ export {
 	type NumberFormatter,
 	type OrderObserver,
 	type OrderService,
+	type TreeService,
 	type Platform,
 	type PlatformEvent,
 	type PlatformTypes,

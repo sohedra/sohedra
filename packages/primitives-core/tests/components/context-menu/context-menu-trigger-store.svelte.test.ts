@@ -10,14 +10,15 @@ import {
 	ContextMenuTriggerStore,
 } from "../../../src/components/context-menu/index.js";
 import { REASONS } from "../../../src/foundation/kernel/index.js";
-import { createFakePlatform } from "../../kit/kit-fake-platform.js";
+import { createFakePlatform, fakeElement } from "../../kit/kit-fake-platform.js";
 
-const outside = { insidePositioner: false, rootOwnerId: null };
+const POSITIONER = fakeElement("positioner");
+const outside = { target: fakeElement("outside"), rootOwnerId: null };
 const event = { type: "mouseup" } as never;
 const details = { reason: REASONS.triggerPress } as never;
 
 function setup(disabled = false) {
-	const { scheduler } = createFakePlatform();
+	const { scheduler, tree } = createFakePlatform();
 	const setOpen = vi.fn(() => true);
 	const popup = $state({ open: false });
 	const menu = {
@@ -25,6 +26,7 @@ function setup(disabled = false) {
 			get open() {
 				return popup.open;
 			},
+			positionerElement: POSITIONER,
 			setOpen,
 		},
 		disabled,
@@ -33,7 +35,7 @@ function setup(disabled = false) {
 		closeTree: vi.fn(),
 	};
 	const contextMenu = { openAt: vi.fn() };
-	const store = new ContextMenuTriggerStore({ menu, contextMenu, scheduler });
+	const store = new ContextMenuTriggerStore({ menu, contextMenu, scheduler, tree });
 	const cleanup = $effect.root(() => store.connect());
 	onTestFinished(cleanup);
 	flushSync();
@@ -78,10 +80,12 @@ describe("ContextMenuTriggerStore", () => {
 		const { scheduler, menu, store } = setup();
 		store.open({ x: 0, y: 0 }, false, details, {});
 		scheduler.advance(CONTEXT_MENU_LONG_PRESS_DELAY);
-		expect(store.released({ insidePositioner: true, rootOwnerId: null }, event)).toBe(false);
+		expect(
+			store.released({ target: fakeElement("item", POSITIONER), rootOwnerId: null }, event),
+		).toBe(false);
 		store.open({ x: 0, y: 0 }, false, details, {});
 		scheduler.advance(CONTEXT_MENU_LONG_PRESS_DELAY);
-		expect(store.released({ insidePositioner: false, rootOwnerId: "root" }, event)).toBe(false);
+		expect(store.released({ target: null, rootOwnerId: "root" }, event)).toBe(false);
 		expect(menu.closeTree).not.toHaveBeenCalled();
 	});
 

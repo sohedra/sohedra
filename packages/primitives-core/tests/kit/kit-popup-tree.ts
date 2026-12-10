@@ -17,6 +17,7 @@ export function popupNode(
 		context: {
 			open,
 			positionerElement: null,
+			popupElement: null,
 			anchorElement: null,
 			dismissBubbles: { escapeKey, outsidePress: true },
 		},

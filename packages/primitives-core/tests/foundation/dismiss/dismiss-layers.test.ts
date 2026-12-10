@@ -10,8 +10,17 @@ import {
 } from "../../../src/foundation/dismiss/index.js";
 import { PopupTree } from "../../../src/foundation/popup-base/index.js";
 import type { PopupView } from "../../../src/foundation/popup/index.js";
-import { createFakePlatform, type FakeTypes } from "../../kit/kit-fake-platform.js";
+import { PopupTriggerMap } from "../../../src/foundation/popup/popup-trigger-map.js";
+import { createFakePlatform, fakeElement, type FakeTypes } from "../../kit/kit-fake-platform.js";
 import { popupNode } from "../../kit/kit-popup-tree.js";
+
+/** An element in no popup. */
+const OUTSIDE = fakeElement("outside");
+
+/** An element inside `layer`'s popup. */
+function inside(layer: { view: Pick<PopupView<FakeTypes>, "positionerElement"> }) {
+	return fakeElement("inside", layer.view.positionerElement as ReturnType<typeof fakeElement>);
+}
 
 /** One popup's dismissal, open, with the reasons it closed for. */
 function popup(
@@ -22,13 +31,22 @@ function popup(
 ) {
 	const view: { open: boolean } & Pick<
 		PopupView<FakeTypes>,
-		"tree" | "nodeId" | "platform" | "dismissBubbles"
+		| "tree"
+		| "nodeId"
+		| "platform"
+		| "dismissBubbles"
+		| "positionerElement"
+		| "anchorElement"
+		| "triggers"
 	> = {
 		open: true,
 		tree,
 		nodeId,
 		platform: createFakePlatform(),
 		dismissBubbles: { escapeKey: escapeBubbles, outsidePress: true },
+		positionerElement: fakeElement(`${nodeId}-positioner`),
+		anchorElement: null,
+		triggers: new PopupTriggerMap(),
 	};
 	const reasons: string[] = [];
 	const dismiss = new DismissInteraction<FakeTypes>(() => options, {
@@ -51,9 +69,9 @@ function outside(
 	return {
 		event: pressEvent as never,
 		eventType: undefined,
-		inOwnElements: false,
+		target: OUTSIDE,
 		pressBacked: true,
-		spared: false,
+		ignored: false,
 		...fields,
 	};
 }
@@ -182,8 +200,9 @@ describe("DismissInteraction layers", () => {
 			/** The press event passes through the target on its way: each platform listener claims it. */
 			const through = () => {
 				const pressEvent = event();
-				target.dismiss.claimPress(pressEvent, true);
-				other.dismiss.claimPress(pressEvent, false);
+				const landing = inside(target);
+				target.dismiss.claimPress(pressEvent, landing);
+				other.dismiss.claimPress(pressEvent, landing);
 				return pressEvent;
 			};
 			return { other, target, through };
@@ -218,7 +237,7 @@ describe("DismissInteraction layers", () => {
 				mode: "sloppy" as const,
 				press: ({ other, through }: ReturnType<typeof stack>) => {
 					other.dismiss.touchSeen();
-					other.dismiss.touchStart({ x: 0, y: 0 }, false);
+					other.dismiss.touchStart({ x: 0, y: 0 }, OUTSIDE);
 					other.dismiss.touchMove({ x: 6, y: 0 }, outside(through()));
 					other.dismiss.touchEnd(outside(through()));
 				},
@@ -228,7 +247,7 @@ describe("DismissInteraction layers", () => {
 				mode: "sloppy" as const,
 				press: ({ other, through }: ReturnType<typeof stack>) => {
 					other.dismiss.touchSeen();
-					other.dismiss.touchStart({ x: 0, y: 0 }, false);
+					other.dismiss.touchStart({ x: 0, y: 0 }, OUTSIDE);
 					other.dismiss.touchMove({ x: 12, y: 0 }, outside(through()));
 				},
 			},
@@ -254,7 +273,7 @@ describe("DismissInteraction layers", () => {
 		newer.dismiss.opened();
 		newer.view.open = false;
 		const pressEvent = event();
-		newer.dismiss.claimPress(pressEvent, true);
+		newer.dismiss.claimPress(pressEvent, inside(newer));
 		older.dismiss.press(outside(pressEvent, { eventType: "click", pressBacked: false }));
 		expect(older.reasons).toEqual(["outside-press"]);
 	});
