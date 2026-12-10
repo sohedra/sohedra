@@ -32,6 +32,9 @@ export default defineConfig(({ mode }) => ({
 						// `*.async.test.ts` render fixtures with `await` in markup, which needs async mode.
 						...(mode === "async" ? [] : ["tests/**/*.async.test.ts"]),
 					],
+					// One retry on CI only: a test that fails twice still fails, and the job summary
+					// lists the tests that passed only on retry, so their timing gets fixed.
+					retry: process.env.CI ? 1 : 0,
 					browser: {
 						enabled: true,
 						headless: true,

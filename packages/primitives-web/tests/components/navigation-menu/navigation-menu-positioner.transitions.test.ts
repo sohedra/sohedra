@@ -386,7 +386,20 @@ describe("NavigationMenu.Positioner", () => {
 			focusVisibly(triggerLearn);
 			await settle();
 
-			const closeStart = performance.now();
+			// The close completes once the popup's animations finish: record each one it waits for. The
+			// short path is the exit style's 150ms fade and scale; the long one waits for 350ms
+			// transitions. The original bounds the close at 325ms instead, which a slow runner misses.
+			const awaited = new Set<string>();
+			const getAnimations = popupRoot.getAnimations.bind(popupRoot);
+			vi.spyOn(popupRoot, "getAnimations").mockImplementation((options) => {
+				const animations = getAnimations(options);
+				for (const animation of animations) {
+					const property = animation instanceof CSSTransition ? animation.transitionProperty : "";
+					awaited.add(`${property} ${String(animation.effect?.getTiming().duration)}`);
+				}
+				return animations;
+			});
+
 			dispatch(triggerLearn, "keydown", { key: "Escape" });
 			await settle();
 
@@ -394,7 +407,7 @@ describe("NavigationMenu.Positioner", () => {
 				expect(onOpenChangeComplete.mock.calls).toEqual([[false]]);
 			});
 
-			expect(performance.now() - closeStart).toBeLessThan(325);
+			expect([...awaited].sort()).toEqual(["opacity 150", "transform 150"]);
 		});
 
 		it("does not collapse auto-sized popup to zero on close if measurement temporarily returns 0", async () => {

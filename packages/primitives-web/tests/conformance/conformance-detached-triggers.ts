@@ -7,7 +7,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
-import { nextFrame } from "../kit/kit-frames.js";
 import { fakeHover, fakeLeave } from "../kit/kit-hover.js";
 import { focusVisibly } from "../kit/kit-keyboard.js";
 import { liftPopups } from "../kit/kit-style.js";
@@ -328,9 +327,14 @@ export function describeDetachedTriggersConformance(
 						await waitForContent("1");
 						await expectActiveTrigger(1);
 						await expectPositionerAlignedWith(1);
-						// The popup moves focus in a frame after it opens. Focusing the button before that frame
-						// lets the popup take focus back, and the Enter below presses inside the popup.
-						await nextFrame();
+						// A click-opened popup takes focus after Svelte's updates and a frame, over a frame in async
+						// mode (Tooltip and PreviewCard never do). Focusing the button sooner lets the popup take
+						// focus back, and the Enter below presses inside the popup.
+						if (primaryInteraction() === "click") {
+							await expect
+								.poll(() => popup().element().contains(document.activeElement))
+								.toBe(true);
+						}
 
 						// A keyboard press, so the button holds focus as the popup opens: WebKit doesn't focus a
 						// pressed button.
