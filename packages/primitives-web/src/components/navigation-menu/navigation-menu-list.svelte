@@ -10,6 +10,7 @@
 	import { isOrientationKey } from "@sohedra/primitives-core/navigation-menu";
 	import type { KeyboardEventHandler } from "svelte/elements";
 
+	import { InCompositeContext } from "../../foundation/button/index.js";
 	import { CompositeRootContext, useRovingFocusRoot } from "../../foundation/composite/index.js";
 	import {
 		useDismissPopup,
@@ -57,6 +58,7 @@
 			);
 	if (roving) {
 		CompositeRootContext.set(roving);
+		InCompositeContext.set(true);
 	}
 	const state: NavigationMenuListState = $derived(store.listState);
 

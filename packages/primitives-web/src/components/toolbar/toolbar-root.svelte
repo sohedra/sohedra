@@ -6,6 +6,7 @@
 <script lang="ts">
 	import { ToolbarStore } from "@sohedra/primitives-core/toolbar";
 
+	import { InCompositeContext } from "../../foundation/button/index.js";
 	import { CompositeRootContext, useRovingFocusRoot } from "../../foundation/composite/index.js";
 	import {
 		DirectionContext,
@@ -33,6 +34,7 @@
 	);
 	ToolbarRootContext.set(toolbar);
 	CompositeRootContext.set(toolbar.roving);
+	InCompositeContext.set(true);
 
 	// 3. Shared behaviours
 	const roving = useRovingFocusRoot(toolbar.roving);

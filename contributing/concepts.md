@@ -332,8 +332,8 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 
 - A composite widget (Toolbar, Tabs.List, ToggleGroup, RadioGroup, NavigationMenu's lists) owns a
   `RovingFocus`; its items register `CompositeItemMetadata` (or none) through
-  `CompositeRootContext`. Tabs.List sets `InCompositeContext` instead, so buttons inside it know
-  they are composite items.
+  `CompositeRootContext`. Each of them, Tabs.List included, also sets the button unit's
+  `InCompositeContext`, so buttons inside know they are composite items.
 - A list in a popup (Select) owns one `ListNavigation`: its intents and its lifetime are one class,
   given the platform's `ListFocus` in its deps. Its props carry the options a menu needs
   (orientation, direction, `loop`, a nested list and its parent's orientation, `closeOnTab`,

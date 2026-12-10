@@ -40,9 +40,6 @@ const EXEMPTIONS: Record<string, string> = {
 		"What a part whose id another element names claims: the id its element renders with, read while it is in the document as `attachClaim` holds a claim; one idea in one file.",
 	"packages/primitives-core/src/foundation/presence/presence.svelte.ts#prefix":
 		"A unit's namesake block: `Presence`, a plain noun as plain blocks are, in the file named after its unit.",
-	// Layers (architecture.md § Units), keyed `<unit folder>-><unit it imports>`.
-	"packages/primitives-web/src/foundation/button->composite":
-		"todo: button joins press, which declares its inside-a-composite port for composite to provide.",
 };
 
 /** What breaks the layout in the primitives packages of `root`. */

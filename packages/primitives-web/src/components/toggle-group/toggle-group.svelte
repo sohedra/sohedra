@@ -6,6 +6,7 @@
 	import { bound } from "@sohedra/primitives-core/foundation/kernel";
 	import { ToggleGroupStore } from "@sohedra/primitives-core/toggle-group";
 
+	import { InCompositeContext } from "../../foundation/button/index.js";
 	import { CompositeRootContext, useRovingFocusRoot } from "../../foundation/composite/index.js";
 	import {
 		DirectionContext,
@@ -59,6 +60,7 @@
 	ToggleGroupContext.set(group);
 	if (group.roving) {
 		CompositeRootContext.set(group.roving);
+		InCompositeContext.set(true);
 	}
 
 	// 3. Shared behaviours

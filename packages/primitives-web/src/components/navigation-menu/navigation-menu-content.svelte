@@ -13,6 +13,7 @@
 	import type { Attachment } from "svelte/attachments";
 	import type { FocusEventHandler } from "svelte/elements";
 
+	import { InCompositeContext } from "../../foundation/button/index.js";
 	import { CompositeRootContext, useRovingFocusRoot } from "../../foundation/composite/index.js";
 	import { FOCUS_GUARD_ATTRIBUTE } from "../../foundation/focus/index.js";
 	import {
@@ -54,6 +55,7 @@
 		{ order: webPlatform.order, modifierKeys: [] },
 	);
 	CompositeRootContext.set(roving);
+	InCompositeContext.set(true);
 
 	// 3. Shared behaviours
 	const rovingRoot = useRovingFocusRoot(roving);
