@@ -339,7 +339,17 @@ jobs:
           BROWSER: ${{ matrix.browser }}
           PACKAGE:
             ${{ matrix.playground && '@sohedra/playground-web' || '@sohedra/primitives-web' }}
-        run: pnpm -F "$PACKAGE" exec playwright install --with-deps "$BROWSER"
+        # The runner's package lists can be stale ("Package … is not available"): refresh them,
+        # and try the install three times before the job fails.
+        run: |
+          sudo apt-get update -q
+          for attempt in 1 2 3; do
+            pnpm -F "$PACKAGE" exec playwright install --with-deps "$BROWSER" && exit 0
+            echo "Install attempt $attempt failed; refreshing the package lists."
+            sleep 15
+            sudo apt-get update -q
+          done
+          exit 1
       # A job stopped by its own timeout counts as cancelled, which fails `ci-passed` even where
       # failures are allowed; so a run that may fail gets a shorter limit of its own and fails.
       - name: Test
