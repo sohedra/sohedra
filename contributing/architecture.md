@@ -61,6 +61,18 @@ and its check.
 a place that doesn't follow it yet is in the check's list of known failures, with a reason or
 "todo:"; the list only shrinks.
 
+**Rule strength.** A rule is a **MUST**, a **SHOULD** or a **MAY**. A MUST bends only for something
+outside our control (a platform limit, Base UI's behavior), named in its check's list. A SHOULD is
+the default: code may depart from it when that buys something real, with the reason in the check's
+list or the code. A MAY is allowed, not required. A number in a rule is a signal to look, not a
+limit.
+
+| Strength | Rules                                                                                                                                                                                                                |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MUST     | Core names no DOM type and no platform; a rules file reaches no runes; the public API is Base UI's; `.svelte.ts` exactly when a file uses runes                                                                      |
+| SHOULD   | Imports point down, with no cycle, types included; a component imports another only from the written list; a block names the platform services it uses; folders stay flat; every other rule unless it says otherwise |
+| MAY      | Subfolders in a unit that mirrors a Base UI module; a narrower `…View` or `…Port` that several units share                                                                                                           |
+
 ### The library in one page
 
 - **Core decides, a platform renders.** `primitives-core` holds state and every decision and knows
@@ -96,7 +108,7 @@ a place that doesn't follow it yet is in the check's list of known failures, wit
 7. **The platform decides what it owns.** Where a platform already recognizes something (a long
    press, gesture ownership, a native presentation), it reports the result as a fact, and core
    doesn't decide it again.
-8. **No silent exceptions,** and **rules land with checks.**
+8. **No silent exceptions,** and **rules land with checks,** each with its strength.
 
 **Scope.** Primitives are components and the units under them. Routing belongs to the router; URLs,
 sharing and media capture to the registry or the app.
