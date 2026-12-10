@@ -22,13 +22,13 @@ import type {
 import type { PopupTree, OpenChangeSource } from "../../foundation/popup-base/index.js";
 import {
 	connectHandle,
-	POPUP_BEHAVIOR,
 	PopupStore,
 	type PopupRequest,
 	type PopupStoreDeps,
 	type PopupStoreKind,
 	type PopupStoreProps,
 } from "../../foundation/popup/index.js";
+import { MENU_BEHAVIOR } from "./menu-behavior.js";
 import { MenuFilterMode, type MenuFilterProviderPort } from "./menu-filter-mode.svelte.js";
 import type { MenuHandle } from "./menu-handle.js";
 import { MenuNavigation } from "./menu-navigation.svelte.js";
@@ -108,7 +108,7 @@ export interface MenuStoreDeps<T extends PlatformTypes> extends Omit<PopupStoreD
 
 const MENU_KIND: PopupStoreKind = {
 	name: "Menu",
-	behavior: POPUP_BEHAVIOR.menu,
+	behavior: MENU_BEHAVIOR,
 };
 
 /** What a repeated open request is compared with: what the Root last rendered. */

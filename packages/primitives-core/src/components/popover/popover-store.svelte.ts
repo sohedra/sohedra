@@ -10,7 +10,6 @@ import {
 	type ClosePartCount,
 	closePartCount,
 	connectHandle,
-	POPUP_BEHAVIOR,
 	type PopupRequest,
 	PopupStore,
 	type PopupStoreDeps,
@@ -19,6 +18,7 @@ import {
 	type PopupTriggerData,
 	pressOpenState,
 } from "../../foundation/popup/index.js";
+import { POPOVER_BEHAVIOR } from "./popover-behavior.js";
 import type { PopoverHandle } from "./popover-handle.js";
 import {
 	isTouchPressOpen,
@@ -59,7 +59,7 @@ type Details<T extends PlatformTypes> = PopoverRootChangeEventDetails<T>;
 /** Popover's kind of popup: its name and its behaviour row. */
 const POPOVER_KIND: PopupStoreKind = {
 	name: "Popover",
-	behavior: POPUP_BEHAVIOR.popover,
+	behavior: POPOVER_BEHAVIOR,
 };
 type Request<T extends PlatformTypes> = PopupRequest<Details<T>, OpenChangeSource>;
 

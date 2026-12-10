@@ -11,13 +11,13 @@ import {
 } from "../../foundation/kernel/index.js";
 import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
 import {
-	POPUP_BEHAVIOR,
 	type PopupRequest,
 	PopupStore,
 	type PopupStoreDeps,
 	type PopupStoreKind,
 } from "../../foundation/popup/index.js";
 import type { PositionerStore } from "../../foundation/position/index.js";
+import { NAVIGATION_MENU_BEHAVIOR } from "./navigation-menu-behavior.js";
 import {
 	NAVIGATION_MENU_CLOSE_DELAY,
 	NAVIGATION_MENU_OPEN_DELAY,
@@ -90,7 +90,7 @@ type EventDetails<T extends PlatformTypes> = Omit<Details<T>, "preventUnmountOnC
 
 const NAVIGATION_MENU_KIND: PopupStoreKind = {
 	name: "NavigationMenu",
-	behavior: POPUP_BEHAVIOR.navigationMenu,
+	behavior: NAVIGATION_MENU_BEHAVIOR,
 };
 
 /**

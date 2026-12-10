@@ -42,9 +42,9 @@ most containers are this.
 | Handles         | The object for detached triggers and calls from outside                                                                                                                                      | One handle base in core; each `<x>-handle.ts` names its store class and public type. Its store sits behind symbol keys                                                                                                    | Exists: core `popup/popup-handle.svelte.ts`      |
 
 - Which interactions a trigger and a popup element have (hover, opening on focus, recording the open
-  method, focus guards) is a fixed answer per kind of popup, read from the behavior table
-  (`popup/popup-behavior.ts` in core), not a list of `use…` calls in each part. A popup's inner
-  wirings take the one `PopupView`.
+  method, focus guards) is a fixed answer per kind of popup, read from the kind's behavior row
+  (`components/<name>/<name>-behavior.ts` in core), not a list of `use…` calls in each part. A
+  popup's inner wirings take the one `PopupView`.
 - A kind's store owns its popup: it declares `readonly popup` and assigns it in its constructor,
   `this.popup = new PopupStore(props, { ...deps, kind, hooks, answers, applyTriggerData })`. Parts
   and the shared wiring read shared state from `store.popup` and the kind's own state from the

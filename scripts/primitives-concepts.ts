@@ -33,7 +33,6 @@ const DERIVED_LITERAL = new RegExp(
 const CLASS = /\bclass\b(?:\s+(?!extends\b)([A-Za-z_$][\w$]*))?\s*/g;
 const UNKNOWN_CAST = /\bas\s+unknown\s+as\b/g;
 const HANDLE_FILE = /-handle\.(?:svelte\.)?ts$/;
-const BEHAVIOR_FILE = "packages/primitives-core/src/foundation/popup/popup-behavior.ts";
 // The jobs whose code serves only popups; the `as unknown as` check covers them and the kinds.
 const POPUP_JOBS = new Set(["popup", "dismiss", "hover", "focus", "position", "portal"]);
 // A set of functions is a listener list: only the kernel's two notification objects keep one. A
@@ -216,7 +215,7 @@ export function checkPrimitivesConcepts(root: string): string[] {
 	const kinds = popupKindFolders(root);
 	if (kinds === undefined) {
 		return [
-			`${BEHAVIOR_FILE}: no rows found in POPUP_BEHAVIOR. Update the parser in scripts/primitives-concepts.ts.`,
+			"packages/primitives-core/src/components: no component has a <name>-behavior.ts row. Update popupKindFolders in scripts/primitives-concepts.ts.",
 		];
 	}
 	for (const pkg of PRIMITIVES) {
@@ -479,15 +478,15 @@ function flagParameter(code: string, at: number): boolean {
 }
 
 /**
- * The component folders of the popup kinds: one per row of the behaviour table, and each folder
- * built on one of them (AlertDialog on Dialog). `undefined` when the table has no row this reads.
+ * The component folders of the popup kinds: each core component with its own behavior row
+ * (`<name>-behavior.ts`), and each folder built on one of them (AlertDialog on Dialog).
+ * `undefined` when no component has a row.
  */
 function popupKindFolders(root: string): Set<string> | undefined {
-	const path = join(root, BEHAVIOR_FILE);
-	if (!existsSync(path)) return new Set();
-	const table = /POPUP_BEHAVIOR = \{([\s\S]*?)\n\} as const/.exec(readFileSync(path, "utf8"))?.[1];
-	const rows = [...(table ?? "").matchAll(/^\t(\w+): \{/gm)].map((found) =>
-		found[1]!.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
+	const core = join(root, "packages/primitives-core/src/components");
+	if (!existsSync(core)) return new Set();
+	const rows = readdirSync(core).filter((folder) =>
+		existsSync(join(core, folder, `${folder}-behavior.ts`)),
 	);
 	if (rows.length === 0) return undefined;
 	const kinds = new Set(rows);

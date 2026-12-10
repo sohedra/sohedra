@@ -267,9 +267,9 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 
 ### Popup kinds
 
-- The kind's store builds its `PopupStore` in its constructor with the kind's row of the behavior
-  table (`POPUP_BEHAVIOR` in `primitives-core/src/foundation/popup/popup-behavior.ts`), `hooks` for
-  its steps of the pipeline and `answers`, plain functions for what follows its live state.
+- The kind's store builds its `PopupStore` in its constructor with the kind's behavior row (its own
+  `components/<name>/<name>-behavior.ts`, typed by `PopupBehavior`), `hooks` for its steps of the
+  pipeline and `answers`, plain functions for what follows its live state.
 - A fixed answer is a row field, never a constant or a check of the kind's name.
 - No store extends `PopupStore`. The check fails on a class in core that extends another, except a
   `…Handle` class in its handle file.
@@ -314,7 +314,7 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 
 - An anchored popup's Positioner part renders `AnchoredPositioner`
   (`primitives-web/src/foundation/position/position-anchored-positioner.svelte`). It reads the
-  kind's defaults from its row of the behaviour table: `side`, and `placement` for an `align`,
+  kind's defaults from its behavior row: `side`, and `placement` for an `align`,
   `collisionAvoidance` or `positionMethod` that differs from every popup's. A part passes no
   default.
 - The part's props type extends `AnchoredPositionerProps<State>`
