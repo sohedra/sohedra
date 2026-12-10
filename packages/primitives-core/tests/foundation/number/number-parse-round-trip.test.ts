@@ -106,11 +106,12 @@ const supportedLocales = Intl.NumberFormat.supportedLocalesOf(
 	{ localeMatcher: "lookup" },
 );
 
-// Thirty locales a case: about thirty cases a table, each bounded in time whatever the host's
-// locale inventory.
 // A batch takes about 0.3 s, but the first one loads the locales' data, which took over 5 s on a
 // slow CI runner: each batch gets its own limit.
 const BATCH_TIMEOUT = 30_000;
+
+// Thirty locales a case: about thirty cases a table, each bounded in time whatever the host's
+// locale inventory.
 const batches = Array.from({ length: Math.ceil(supportedLocales.length / 30) }, (_, index) => {
 	const locales = supportedLocales.slice(index * 30, (index + 1) * 30);
 	return { name: locales[0], locales };
