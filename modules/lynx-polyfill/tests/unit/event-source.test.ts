@@ -206,19 +206,23 @@ describe("reconnection", () => {
 	});
 
 	it("follows the end of the stream after the retry time, sending the last event ID", async () => {
+		// Fake timers: on a slow host the real 100 ms retry fired before the first assertion.
+		rs.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 		const { scope, connection } = thread();
 		const source = new (createEventSource(scope))("https://api.example/stream");
 		const log = heard(source, ["open", "message", "error"]);
+		await rs.advanceTimersByTimeAsync(0);
 		const first = await connection();
 		first.send("retry: 100\nid: 7\ndata: one\n\n");
 		first.end();
-		await settle();
+		await rs.advanceTimersByTimeAsync(0);
 		expect(log).toEqual(["open", "message: one", "error"]);
 		expect(source.readyState).toBe(source.CONNECTING);
+		await rs.advanceTimersByTimeAsync(100);
 		const second = await connection();
 		expect(second.headers.get("last-event-id")).toBe("7");
 		second.send("data: two\n\n");
-		await settle();
+		await rs.advanceTimersByTimeAsync(0);
 		expect(log).toEqual(["open", "message: one", "error", "open", "message: two"]);
 		expect(source.readyState).toBe(source.OPEN);
 		source.close();

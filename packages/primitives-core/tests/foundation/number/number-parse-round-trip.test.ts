@@ -106,6 +106,10 @@ const supportedLocales = Intl.NumberFormat.supportedLocalesOf(
 	{ localeMatcher: "lookup" },
 );
 
+// A batch takes about 0.3 s, but the first one loads the locales' data, which took over 5 s on a
+// slow CI runner: each batch gets its own limit.
+const BATCH_TIMEOUT = 30_000;
+
 // Thirty locales a case: about thirty cases a table, each bounded in time whatever the host's
 // locale inventory.
 const batches = Array.from({ length: Math.ceil(supportedLocales.length / 30) }, (_, index) => {
@@ -192,46 +196,51 @@ describe("parseNumber", () => {
 
 				expect(failures).toEqual([]);
 			},
+			BATCH_TIMEOUT,
 		);
 
-		it.each(batches)("reads grouped clipboard amounts across display formats ($name)", (row) => {
-			const failures: string[] = [];
+		it.each(batches)(
+			"reads grouped clipboard amounts across display formats ($name)",
+			(row) => {
+				const failures: string[] = [];
 
-			for (const [locale, format] of row.locales.flatMap((l) =>
-				FORMATS.map((f) => [l, f] as const),
-			)) {
-				// A spreadsheet can supply standard notation even when the field uses compact or
-				// scientific notation; several groups make an alternate decimal unambiguous.
-				const clipboards = [
-					new Intl.NumberFormat(locale, { ...format, notation: "standard", useGrouping: true }),
-				];
-				// Currency and ordinary numbers can use different punctuation in the same locale.
-				if (format.style === "currency") {
-					clipboards.push(new Intl.NumberFormat(locale, { useGrouping: true }));
-				}
+				for (const [locale, format] of row.locales.flatMap((l) =>
+					FORMATS.map((f) => [l, f] as const),
+				)) {
+					// A spreadsheet can supply standard notation even when the field uses compact or
+					// scientific notation; several groups make an alternate decimal unambiguous.
+					const clipboards = [
+						new Intl.NumberFormat(locale, { ...format, notation: "standard", useGrouping: true }),
+					];
+					// Currency and ordinary numbers can use different punctuation in the same locale.
+					if (format.style === "currency") {
+						clipboards.push(new Intl.NumberFormat(locale, { useGrouping: true }));
+					}
 
-				for (const clipboard of clipboards) {
-					const values =
-						format.style === "percent"
-							? [9.99, 10, 12.34, -12.34, 123456789.125, -123456789.125]
-							: [123456789.125, -123456789.125];
-					for (const value of values) {
-						const input = clipboard.format(value);
-						const expected = displayedNumber(clipboard, value);
-						for (const display of [format, { ...format, useGrouping: false }]) {
-							const parsed = parse(input, locale, display);
-							if (parsed !== expected) {
-								failures.push(
-									`${locale} ${JSON.stringify(display)} ${input}: ${parsed} (expected ${expected})`,
-								);
+					for (const clipboard of clipboards) {
+						const values =
+							format.style === "percent"
+								? [9.99, 10, 12.34, -12.34, 123456789.125, -123456789.125]
+								: [123456789.125, -123456789.125];
+						for (const value of values) {
+							const input = clipboard.format(value);
+							const expected = displayedNumber(clipboard, value);
+							for (const display of [format, { ...format, useGrouping: false }]) {
+								const parsed = parse(input, locale, display);
+								if (parsed !== expected) {
+									failures.push(
+										`${locale} ${JSON.stringify(display)} ${input}: ${parsed} (expected ${expected})`,
+									);
+								}
 							}
 						}
 					}
 				}
-			}
 
-			expect(failures).toEqual([]);
-		});
+				expect(failures).toEqual([]);
+			},
+			BATCH_TIMEOUT,
+		);
 
 		it.each(batches)(
 			"reads back formatted values with and without a typed minus sign ($name)",
@@ -268,6 +277,7 @@ describe("parseNumber", () => {
 
 				expect(failures).toEqual([]);
 			},
+			BATCH_TIMEOUT,
 		);
 	});
 });

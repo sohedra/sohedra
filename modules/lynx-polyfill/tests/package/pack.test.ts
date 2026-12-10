@@ -96,7 +96,8 @@ describe("the packed package", () => {
 		}
 	});
 
-	it("passes publint", async () => {
+	// publint reads every file of the package, which took over 5 s on a Windows CI runner.
+	it("passes publint", { timeout: 30_000 }, async () => {
 		const { messages, pkg } = await publint({ pkgDir: unpacked, pack: false, level: "suggestion" });
 		expect(messages.map((message) => formatMessage(message, pkg))).toEqual([]);
 	});
