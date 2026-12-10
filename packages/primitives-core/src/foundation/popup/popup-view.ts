@@ -5,8 +5,8 @@
 import type { DismissInteraction, DismissPopupView } from "../dismiss/index.js";
 import type { FocusPopupView } from "../focus/index.js";
 import type { HoverPopupView } from "../hover/index.js";
-import type { ClaimedValue, PlatformTypes } from "../kernel/index.js";
-import type { PositionPopupView } from "../position/index.js";
+import type { ClaimedValue, OpenChangeDetails, PlatformTypes } from "../kernel/index.js";
+import type { PositionerStore, PositionPopupView } from "../position/index.js";
 import type { ActiveTriggerStore } from "./popup-active-trigger-store.svelte.js";
 import type { PopupBehavior } from "./popup-behavior.js";
 import type { PopupTriggerMap } from "./popup-trigger-map.js";
@@ -49,7 +49,18 @@ export interface PopupView<T extends PlatformTypes = PlatformTypes>
 	/** The initial focus: the part's prop when given, else the kind's default. */
 	resolveInitialFocus<Target>(initialFocus: Target | undefined): unknown;
 
+	/** Whether the trigger with `triggerId` opened the popup: its `aria-expanded`. */
+	isOpenedBy(triggerId: string | undefined): boolean;
+	/** Calls `listener` with each open change; returns the removal. */
+	followOpenChanges(listener: (details: OpenChangeDetails<T>) => void): () => void;
+
 	// Intents
+	/** Blocks pointer input outside a hover-opened popup, or frees it. */
+	setPointerBlock(block: boolean): void;
+	/** Frees the pointer input a hover block holds. */
+	clearPointerBlock(): void;
+	/** Makes `value` the popup's mounted Positioner until the returned release. */
+	claimPositioner(token: object, value: PositionerStore<T>): () => void;
 	setPopupElement(element: T["element"] | null): void;
 	/** Reports a finished opening. */
 	completeOpen(): void;

@@ -166,7 +166,7 @@
 	// pointer travels to a hover-opened menu, unless the trigger is in a menubar.
 	$effect(() => {
 		if (mountedByThis) {
-			menu.popup.hover?.setBlockPointerEvents(store.rules.blockPointerEvents);
+			menu.popup.setPointerBlock(store.rules.blockPointerEvents);
 		}
 	});
 	// The pointer over the owning trigger lets hover into its menu; in a menubar with a menu open,

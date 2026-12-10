@@ -23,6 +23,7 @@ import {
 	watch,
 	type InstantType,
 	type InteractionType,
+	type OpenChangeDetails,
 } from "../kernel/index.js";
 import type {
 	BubbleAnswers,
@@ -414,7 +415,31 @@ export class PopupStore<
 		return onlyTrigger ? this.popupId : undefined;
 	}
 
+	/** Whether the trigger with `triggerId` opened the popup: its `aria-expanded`. */
+	isOpenedBy(triggerId: string | undefined): boolean {
+		return this.activeTrigger.isOpenedBy(triggerId);
+	}
+
+	/** Calls `listener` with each open change, with its reason and event; returns the removal. */
+	followOpenChanges(listener: (details: OpenChangeDetails<T>) => void): () => void {
+		return this.events.on("openchange", listener);
+	}
+
 	// 4. Intents
+	/** Blocks pointer input outside a hover-opened popup, or frees it; a popup hover never opens has none. */
+	setPointerBlock = (block: boolean): void => {
+		this.hover?.setBlockPointerEvents(block);
+	};
+
+	/** Frees the pointer input a hover block holds. */
+	clearPointerBlock = (): void => {
+		this.hover?.clearPointerBlock();
+	};
+
+	/** Makes `value` the popup's mounted Positioner until the returned release. */
+	claimPositioner = (token: object, value: PositionerStore<T>): (() => void) =>
+		this.positionerClaim.claim(token, value);
+
 	/** The Popup part's element; `null` once it is gone, and the popup's hover goes with it. */
 	setPopupElement = (element: T["element"] | null): void => {
 		this.#popupElement = element;

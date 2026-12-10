@@ -181,12 +181,12 @@
 
 	const onpointerdown: PointerEventHandler<HTMLElement> = (event) => {
 		trigger.setPointerType(getPointerType(event));
-		store.popup.hover?.clearPointerBlock();
+		store.popup.clearPointerBlock();
 	};
 
 	const onmouseleave: MouseEventHandler<HTMLElement> = () => {
 		if (store.value == null) {
-			store.popup.hover?.clearPointerBlock();
+			store.popup.clearPointerBlock();
 		}
 	};
 
@@ -237,7 +237,7 @@
 	// unless it is a finger.
 	$effect(() => {
 		if (trigger.isActiveItem) {
-			store.popup.hover?.setBlockPointerEvents(trigger.blocksPointerEvents);
+			store.popup.setPointerBlock(trigger.blocksPointerEvents);
 		}
 	});
 

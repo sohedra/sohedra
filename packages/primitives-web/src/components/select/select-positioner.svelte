@@ -137,7 +137,7 @@
 			() => select.popup.positionerElement as HTMLElement | null,
 		),
 		attachClaim(
-			(token, value: PositionerStore<WebTypes>) => select.popup.positionerClaim.claim(token, value),
+			(token, value: PositionerStore<WebTypes>) => select.popup.claimPositioner(token, value),
 			() => positioner,
 		),
 	);

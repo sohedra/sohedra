@@ -148,7 +148,7 @@
 
 	// The popup reads this Positioner's measured state while its element is in the document.
 	const attachPositionerClaim = attachClaim(
-		(token, value: PositionerStore<WebTypes>) => store.popup.positionerClaim.claim(token, value),
+		(token, value: PositionerStore<WebTypes>) => store.popup.claimPositioner(token, value),
 		() => positioner,
 	);
 	const attachPositioner = attachRef<HTMLElement>(

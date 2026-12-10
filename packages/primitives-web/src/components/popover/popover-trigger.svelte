@@ -90,7 +90,7 @@
 	{...own}
 	{id}
 	aria-haspopup="dialog"
-	aria-expanded={popover.popup.activeTrigger.isOpenedBy(id)}
+	aria-expanded={popover.popup.isOpenedBy(id)}
 	aria-controls={popover.popup.triggerPopupId(id)}
 	user={rest}
 	after={button.after}
