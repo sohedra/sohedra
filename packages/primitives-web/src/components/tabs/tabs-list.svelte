@@ -5,7 +5,8 @@
 <script lang="ts">
 	import { TabsListStore } from "@sohedra/primitives-core/tabs";
 
-	import { InCompositeContext, useRovingFocusRoot } from "../../foundation/composite/index.js";
+	import { InCompositeContext } from "../../foundation/button/index.js";
+	import { useRovingFocusRoot } from "../../foundation/composite/index.js";
 	import {
 		attachmentProps,
 		DirectionContext,
