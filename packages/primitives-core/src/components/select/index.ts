@@ -1,4 +1,5 @@
 // Select's stores, rules and types, as the platforms import them.
+export { SELECT_BEHAVIOR } from "./select-behavior.js";
 export {
 	type SelectItemClick,
 	SelectItemStore,

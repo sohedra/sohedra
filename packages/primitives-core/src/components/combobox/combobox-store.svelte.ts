@@ -30,7 +30,6 @@ import {
 } from "../../foundation/list/index.js";
 import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
 import {
-	POPUP_BEHAVIOR,
 	PopupStore,
 	useTriggerRegistration,
 	type PopupStoreKind,
@@ -38,6 +37,7 @@ import {
 import type { PositionerStore, Side } from "../../foundation/position/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
 import { ComboboxAutocompleteValue } from "./combobox-autocomplete-value.svelte.js";
+import { COMBOBOX_BEHAVIOR } from "./combobox-behavior.js";
 import { ComboboxElements } from "./combobox-elements.svelte.js";
 import { ComboboxForceMount } from "./combobox-force-mount.svelte.js";
 import { ComboboxForm } from "./combobox-form.svelte.js";
@@ -366,7 +366,7 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 		this.platformView = deps.platformView;
 		const kind: PopupStoreKind = {
 			name: deps.variant === "autocomplete" ? "Autocomplete" : "Combobox",
-			behavior: POPUP_BEHAVIOR.combobox,
+			behavior: COMBOBOX_BEHAVIOR,
 		};
 		// The popup's one trigger is named by the combobox's id, which it reads from the start.
 		this.rootId = new LabelableControlId(() => ({ id: props().id }), {

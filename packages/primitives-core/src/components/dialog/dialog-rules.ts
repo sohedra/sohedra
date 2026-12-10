@@ -1,7 +1,7 @@
 // Dialog's own decisions, as pure functions: facts in, outcome out.
 
 import type { PressType } from "../../foundation/dismiss/index.js";
-import { POPUP_BEHAVIOR } from "../../foundation/popup/index.js";
+import { DIALOG_BEHAVIOR } from "./dialog-behavior.js";
 import type { DialogVariant } from "./dialog-types.js";
 
 /** The component name each variant warns with. */
@@ -65,7 +65,7 @@ export function dialogOutsidePress(
 	if (hasBackdrop) {
 		return "intentional";
 	}
-	const { mouse, touch } = POPUP_BEHAVIOR.dialog.outsidePress;
+	const { mouse, touch } = DIALOG_BEHAVIOR.outsidePress;
 	return { mouse: modal === "trap-focus" ? "sloppy" : mouse, touch };
 }
 

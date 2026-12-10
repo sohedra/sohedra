@@ -37,13 +37,13 @@ import {
 } from "../../foundation/list/index.js";
 import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
 import {
-	POPUP_BEHAVIOR,
 	PopupStore,
 	type PopupStoreDeps,
 	type PopupStoreKind,
 	type PopupStoreProps,
 } from "../../foundation/popup/index.js";
 import type { PositionerStore, Side } from "../../foundation/position/index.js";
+import { SELECT_BEHAVIOR } from "./select-behavior.js";
 import { SelectFilterMode, type SelectFilterProviderPort } from "./select-filter-mode.svelte.js";
 import { SelectMouseUpStore } from "./select-mouse-up-store.svelte.js";
 import { selectInstantType, selectListNavigation } from "./select-rules.js";
@@ -110,7 +110,7 @@ export interface SelectStoreDeps<T extends PlatformTypes> extends PopupStoreDeps
 
 const SELECT_KIND: PopupStoreKind = {
 	name: "Select",
-	behavior: POPUP_BEHAVIOR.select,
+	behavior: SELECT_BEHAVIOR,
 };
 
 /**

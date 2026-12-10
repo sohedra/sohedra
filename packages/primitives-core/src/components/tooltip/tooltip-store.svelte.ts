@@ -8,7 +8,6 @@ import {
 import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
 import {
 	connectHandle,
-	POPUP_BEHAVIOR,
 	PopupStore,
 	type PopupStoreDeps,
 	type PopupStoreKind,
@@ -20,6 +19,7 @@ import {
 	CursorTracking,
 	type PositionerStore,
 } from "../../foundation/position/index.js";
+import { TOOLTIP_BEHAVIOR } from "./tooltip-behavior.js";
 import type { TooltipHandle } from "./tooltip-handle.js";
 import {
 	isTooltipPopupHoverable,
@@ -71,7 +71,7 @@ type Details<T extends PlatformTypes> = TooltipRootChangeEventDetails<T>;
 /** Tooltip's kind of popup: its name and its behaviour row. */
 const TOOLTIP_KIND: PopupStoreKind = {
 	name: "Tooltip",
-	behavior: POPUP_BEHAVIOR.tooltip,
+	behavior: TOOLTIP_BEHAVIOR,
 };
 
 /** A tooltip's state, shared by its parts through the web's `TooltipRootContext`. */

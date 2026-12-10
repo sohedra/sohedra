@@ -2,7 +2,6 @@ import type { PlatformEvent, PlatformTypes, REASONS } from "../../foundation/ker
 import type { PopupTree, OpenChangeSource } from "../../foundation/popup-base/index.js";
 import {
 	connectHandle,
-	POPUP_BEHAVIOR,
 	type PopupRequest,
 	PopupStore,
 	type PopupStoreDeps,
@@ -11,6 +10,7 @@ import {
 	type PopupTriggerData,
 } from "../../foundation/popup/index.js";
 import type { AnchoredViewportState, PositionerStore } from "../../foundation/position/index.js";
+import { PREVIEW_CARD_BEHAVIOR } from "./preview-card-behavior.js";
 import type { PreviewCardHandle } from "./preview-card-handle.js";
 import {
 	anchorsHoverPoint,
@@ -69,7 +69,7 @@ type Source<T extends PlatformTypes> = PreviewCardOpenChangeSource<T>;
 /** PreviewCard's kind of popup: its name and its behaviour row. */
 const PREVIEW_CARD_KIND: PopupStoreKind = {
 	name: "PreviewCard",
-	behavior: POPUP_BEHAVIOR.previewCard,
+	behavior: PREVIEW_CARD_BEHAVIOR,
 };
 
 /** A preview card's state, shared by its parts through the web's `PreviewCardRootContext`. */

@@ -12,7 +12,6 @@ import {
 import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
 import {
 	connectHandle,
-	POPUP_BEHAVIOR,
 	type PopupBehavior,
 	PopupStore,
 	type PopupStoreDeps,
@@ -20,6 +19,7 @@ import {
 	type PopupStoreProps,
 	pressOpenState,
 } from "../../foundation/popup/index.js";
+import { DIALOG_BEHAVIOR, DRAWER_BEHAVIOR } from "./dialog-behavior.js";
 import type { DialogHandle } from "./dialog-handle.js";
 import {
 	DIALOG_NAMES,
@@ -94,11 +94,11 @@ export interface DialogStoreDeps<
 
 type Details<T extends PlatformTypes> = DialogRootChangeEventDetails<T>;
 
-/** Each variant's row of the behaviour table: an alert dialog behaves as a dialog does. */
-const DIALOG_BEHAVIOR: Readonly<Record<DialogVariant, PopupBehavior>> = {
-	dialog: POPUP_BEHAVIOR.dialog,
-	"alert-dialog": POPUP_BEHAVIOR.dialog,
-	drawer: POPUP_BEHAVIOR.drawer,
+/** Each variant's behavior row: an alert dialog behaves as a dialog does. */
+const VARIANT_BEHAVIOR: Readonly<Record<DialogVariant, PopupBehavior>> = {
+	dialog: DIALOG_BEHAVIOR,
+	"alert-dialog": DIALOG_BEHAVIOR,
+	drawer: DRAWER_BEHAVIOR,
 };
 
 /** A dialog's state, shared by its parts through the web's `DialogRootContext`. */
@@ -194,7 +194,7 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 		const variant = deps.variant ?? "dialog";
 		const kind: PopupStoreKind = {
 			name: DIALOG_NAMES[variant],
-			behavior: DIALOG_BEHAVIOR[variant],
+			behavior: VARIANT_BEHAVIOR[variant],
 		};
 		this.#props = props;
 		this.#variant = variant;

@@ -4,12 +4,12 @@
 -->
 <script lang="ts">
 	import { REASONS, sohedraId, watch } from "@sohedra/primitives-core/foundation/kernel";
-	import { POPUP_BEHAVIOR } from "@sohedra/primitives-core/foundation/popup";
 	import {
 		DROPDOWN_COLLISION_AVOIDANCE,
 		initialPosition,
 		PositionerStore,
 	} from "@sohedra/primitives-core/foundation/position";
+	import { SELECT_BEHAVIOR } from "@sohedra/primitives-core/select";
 	import { untrack } from "svelte";
 
 	import {
@@ -67,7 +67,7 @@
 	const positioner = new PositionerStore<WebTypes>(() => ({ keepMounted: true }), {
 		initial: untrack(() =>
 			initialPosition({
-				side: side ?? POPUP_BEHAVIOR.select.side,
+				side: side ?? SELECT_BEHAVIOR.side,
 				align: align ?? "center",
 				rtl,
 			}),
@@ -86,7 +86,7 @@
 			anchor: anchor ?? select.triggerElement,
 			// Aligned, the Positioner is `fixed`: measuring must not make it `absolute`.
 			positionMethod: select.alignItemWithTriggerActive ? "fixed" : positionMethod,
-			side: side ?? POPUP_BEHAVIOR.select.side,
+			side: side ?? SELECT_BEHAVIOR.side,
 			align: align ?? "center",
 			sideOffset,
 			alignOffset,

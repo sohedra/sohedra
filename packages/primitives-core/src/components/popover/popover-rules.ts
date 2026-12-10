@@ -2,7 +2,7 @@
 
 import type { PressType } from "../../foundation/dismiss/index.js";
 import { REASONS, type InteractionType } from "../../foundation/kernel/index.js";
-import { POPUP_BEHAVIOR } from "../../foundation/popup/index.js";
+import { POPOVER_BEHAVIOR } from "./popover-behavior.js";
 
 /** A click this soon after a hover-open keeps it open. */
 export const PATIENT_CLICK_THRESHOLD = 500;
@@ -40,6 +40,6 @@ export function popoverOutsidePress(modal: boolean | "trap-focus"): {
 	mouse: PressType;
 	touch: PressType;
 } {
-	const { mouse, touch } = POPUP_BEHAVIOR.popover.outsidePress;
+	const { mouse, touch } = POPOVER_BEHAVIOR.outsidePress;
 	return { mouse: modal === "trap-focus" ? "sloppy" : mouse, touch };
 }
