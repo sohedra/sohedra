@@ -321,13 +321,14 @@ store's constructor and Lynx's `Platform` must build there, as on a server.
 
 `foundation/kernel/kernel-platform.ts` in core. It is everything core gets from where it runs:
 
-| Service     | Gives                                                                     |
-| ----------- | ------------------------------------------------------------------------- |
-| `scheduler` | `timeout`, `frame`, `microtask`, `now`. Core takes time from nothing else |
-| `order`     | `compare(a, b)`: reading order of two element handles                     |
-| `focus`     | `focus(target, options)`                                                  |
-| `locale`    | Number formatters and collators                                           |
-| `form`      | What a form submission needs                                              |
+| Service     | Gives                                                                                                                                                                                                                             |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scheduler` | `timeout`, `frame`, `microtask`, `now`. Core takes time from nothing else                                                                                                                                                         |
+| `order`     | `compare(a, b)`: reading order of two element handles                                                                                                                                                                             |
+| `tree`      | `contains(ancestor, node)`: whether one element handle is inside another, crossing what the platform nests (shadow roots on the web). Core decides where an input landed (a popup, its anchor, a trigger, a nested popup) from it |
+| `focus`     | `focus(target, options)`                                                                                                                                                                                                          |
+| `locale`    | Number formatters and collators                                                                                                                                                                                                   |
+| `form`      | What a form submission needs                                                                                                                                                                                                      |
 
 Planned: `scroll`, with the `scroll` unit, and `announce`, for F10.
 

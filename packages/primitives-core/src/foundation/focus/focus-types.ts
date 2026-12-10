@@ -17,6 +17,8 @@ export interface FocusPopupView<T extends PlatformTypes = PlatformTypes> extends
 		readonly insideTree: boolean;
 		enterInside(): void;
 		leaveInside(): void;
+		/** Whether focus moving to `target` stays in the popup's tree, which keeps it open. */
+		focusStaysInTree(target: T["element"] | null): boolean;
 	};
 	/** The active trigger element, while the popup is mounted. */
 	readonly activeTriggerElement: T["element"] | null;
