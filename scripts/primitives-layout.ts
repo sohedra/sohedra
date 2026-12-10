@@ -8,7 +8,7 @@
 //   node scripts/primitives-layout.ts
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, normalize } from "node:path";
 
 import { codeText } from "./code-text.ts";
 import { type Finding, unexempted } from "./exemptions.ts";
@@ -86,6 +86,7 @@ export function checkPrimitivesLayout(root: string): string[] {
 			}
 		}
 	}
+	findings.push(...checkRulesRunes(root));
 	return unexempted(findings, EXEMPTIONS, "scripts/primitives-layout.ts");
 }
 
@@ -289,6 +290,72 @@ function checkLayers(
 		key: `${where}->${other}`,
 		message: `${where} (layer ${layer}) imports ${other} (layer ${layers.get(other)}) in ${files.join(", ")}. A unit imports only lower layers: move what it needs down, or declare a view of what it reads, which the other unit satisfies (contributing/architecture.md § Deps).`,
 	}));
+}
+
+/** A value import (`import type` and inline-type-only imports are erased), with its specifier. */
+const VALUE_IMPORT = /\b(?:import|export)\s+(type\s+)?(?:([^;]*?)\s*from\s*)?["']([^"'\n]+)["']/g;
+
+/** The specifiers a module imports values from. */
+function valueImports(text: string, file: string): string[] {
+	const code = codeText(text, file).code;
+	return [...code.matchAll(VALUE_IMPORT)].flatMap(([whole, typeWord, clause = "", spec]) => {
+		if (typeWord !== undefined || (whole.startsWith("export") && clause === "")) return [];
+		const items = /^\{([\s\S]*)\}$/
+			.exec(clause.trim())?.[1]
+			?.split(",")
+			.map((item) => item.trim())
+			.filter(Boolean);
+		return items !== undefined &&
+			items.length > 0 &&
+			items.every((item) => item.startsWith("type "))
+			? []
+			: [spec!];
+	});
+}
+
+/**
+ * A rules file in core reaches no runes, because Lynx's main thread loads it (MUST): following its
+ * value imports, it reaches no `.svelte.ts` file and nothing of `svelte`. Keyed `<file>#runes`.
+ */
+function checkRulesRunes(root: string): Finding[] {
+	const src = join(root, "packages/primitives-core/src");
+	if (!existsSync(src)) return [];
+	const rulesFiles = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((path) =>
+		path.endsWith("-rules.ts"),
+	);
+	const findings: Finding[] = [];
+	for (const rules of rulesFiles) {
+		const seen = new Set<string>([rules]);
+		const queue: string[][] = [[rules]];
+		let reached: string[] | undefined;
+		while (queue.length > 0 && reached === undefined) {
+			const chain = queue.shift()!;
+			const at = chain.at(-1)!;
+			for (const spec of valueImports(readFileSync(join(src, at), "utf8"), at)) {
+				if (spec === "svelte" || spec.startsWith("svelte/")) {
+					reached = [...chain, spec];
+					break;
+				}
+				if (!spec.startsWith(".")) continue;
+				const target = normalize(join(dirname(at), spec)).replace(/\.js$/, ".ts");
+				if (target.endsWith(".svelte.ts") || target.endsWith(".svelte")) {
+					reached = [...chain, target];
+					break;
+				}
+				if (seen.has(target) || !existsSync(join(src, target))) continue;
+				seen.add(target);
+				queue.push([...chain, target]);
+			}
+		}
+		if (reached) {
+			const file = `packages/primitives-core/src/${rules}`;
+			findings.push({
+				key: `${file}#runes`,
+				message: `${file} reaches runes through ${reached.slice(1).join(" → ")}. A rules file reaches no runes, because Lynx's main thread loads it: import the pure file by name, not its unit's index.js (contributing/architecture.md § Unit anatomy).`,
+			});
+		}
+	}
+	return findings;
 }
 
 if (import.meta.main) {

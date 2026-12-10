@@ -1,9 +1,11 @@
 // Slider's decisions, as pure functions over plain values: its values, what a key does to a thumb,
 // where a pointer is along the control, which thumb a press drives, and what a dragged thumb does to
 // its neighbours. The pointer math runs on every pointer move.
-import { ROVING_KEYS } from "../../foundation/composite/index.js";
+import { ROVING_KEYS } from "../../foundation/composite/composite-rules.js";
 import type { Point, Rect } from "../../foundation/kernel/index.js";
-import { clamp, getDecimalPrecision, roundValueToStep } from "../../foundation/number/index.js";
+import { getDecimalPrecision } from "../../foundation/number/number-decimal.js";
+import { clamp } from "../../foundation/number/number-range.js";
+import { roundValueToStep } from "../../foundation/number/number-step.js";
 import type { SliderThumbCollisionBehavior, SliderValue } from "./slider-types.js";
 
 /** Ascending numeric order, for `sort`. */

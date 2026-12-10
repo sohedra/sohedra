@@ -2,7 +2,6 @@
 // out. No effects, no Svelte and no platform.
 
 import type { InteractionEventType, PlatformTypes, PointerType } from "../kernel/index.js";
-// oxlint-disable-next-line no-restricted-imports -- a rules file reaches no runes, and kernel's index holds them
 import { isMouseLikePointerType } from "../kernel/kernel-platform-values.js";
 import type { HoverPopupView } from "./hover-types.js";
 

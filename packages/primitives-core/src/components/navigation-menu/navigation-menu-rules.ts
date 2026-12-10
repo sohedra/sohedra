@@ -1,6 +1,7 @@
 // NavigationMenu's pure decisions: its delays, the direction a switch between items moves in, the
 // keys that open an item or move along the list, and the closes that return focus.
-import { type Rect, REASONS } from "../../foundation/kernel/index.js";
+import type { Rect } from "../../foundation/kernel/index.js";
+import { REASONS } from "../../foundation/kernel/kernel-reasons.js";
 import type {
 	NavigationMenuActivationDirection,
 	NavigationMenuOrientation,

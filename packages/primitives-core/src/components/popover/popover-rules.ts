@@ -1,7 +1,8 @@
 // Popover's own decisions, as pure functions: facts in, outcome out.
 
 import type { PressType } from "../../foundation/dismiss/index.js";
-import { REASONS, type InteractionType } from "../../foundation/kernel/index.js";
+import type { InteractionType } from "../../foundation/kernel/index.js";
+import { REASONS } from "../../foundation/kernel/kernel-reasons.js";
 import { POPOVER_BEHAVIOR } from "./popover-behavior.js";
 
 /** A click this soon after a hover-open keeps it open. */

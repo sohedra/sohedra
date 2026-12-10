@@ -2,12 +2,12 @@
 // menu's parent implies for it (a submenu, a menubar's menu, a context menu's), and what the
 // menubar a trigger sits in implies for the trigger.
 
-import {
-	type InteractionEventType,
-	type PlatformTypes,
-	REASONS,
-	type InstantType,
+import type {
+	InteractionEventType,
+	PlatformTypes,
+	InstantType,
 } from "../../foundation/kernel/index.js";
+import { REASONS } from "../../foundation/kernel/kernel-reasons.js";
 import type { Align, Side } from "../../foundation/position/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
 import type {
