@@ -38,7 +38,7 @@ export class DrawerViewportFeedback {
 	}
 
 	get #popup(): HTMLElement | null {
-		return this.#store.dialog.popup.popupElement as HTMLElement | null;
+		return this.#store.popupElement as HTMLElement | null;
 	}
 
 	get #backdrop(): HTMLElement | null {
@@ -155,7 +155,7 @@ export class DrawerViewportFeedback {
 	 */
 	applyProgress(progress: number, track: boolean, notifyParent: boolean): void {
 		const store = this.#store;
-		const open = store.dialog.popup.open;
+		const open = store.open;
 		const active = open && !store.dialog.nestedInDialog && track;
 		const swipeProgress = active ? progress : 0;
 		const nestedProgress = open && track ? progress : 0;

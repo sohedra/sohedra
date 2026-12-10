@@ -176,7 +176,7 @@ export function useMenuFilterSubmenu(
 		{ lazy: true },
 	);
 	// Each open change decides where the keyboard entered from.
-	$effect(() => submenu.popup.events.on("openchange", openChanged));
+	$effect(() => submenu.popup.followOpenChanges(openChanged));
 
 	return {
 		returnElement,

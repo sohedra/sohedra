@@ -145,7 +145,7 @@
 	// As the pointer travels to a hover-opened submenu, only it and its trigger take pointer input
 	// in the parent menu.
 	$effect(() => {
-		submenu!.popup.hover?.setBlockPointerEvents(true);
+		submenu!.popup.setPointerBlock(true);
 	});
 	// Bookkeeping nothing renders: the press's pointer type, and its pending open.
 	let pressType: string | undefined;

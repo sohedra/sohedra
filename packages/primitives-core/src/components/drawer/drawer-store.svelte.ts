@@ -92,6 +92,16 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 	#swipeAreaActive = false;
 
 	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
+	/** Whether the drawer is open: its dialog's open state. */
+	get open(): boolean {
+		return this.dialog.popup.open;
+	}
+
+	/** The drawer's Popup element: its dialog's. */
+	get popupElement(): T["element"] | null {
+		return this.dialog.popup.popupElement;
+	}
+
 	readonly swipeDirection: SwipeDirection = $derived.by(
 		() => this.#props().swipeDirection ?? "down",
 	);

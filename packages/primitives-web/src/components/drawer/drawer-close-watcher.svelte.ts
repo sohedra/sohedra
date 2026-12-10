@@ -27,7 +27,7 @@ export function useDrawerCloseWatcher(drawer: DrawerStore<WebTypes>): void {
 			return;
 		}
 		// Boundary: `CloseWatcher` isn't in TypeScript's DOM library yet.
-		const win = ownerWindow(drawer.dialog.popup.popupElement) as Window & {
+		const win = ownerWindow(drawer.popupElement) as Window & {
 			CloseWatcher?: new () => CloseWatcherLike;
 		};
 		const CloseWatcherCtor = win.CloseWatcher;
