@@ -84,7 +84,7 @@ describe("a package that runs on the web and on Lynx", () => {
 			},
 		});
 		expect(checkSharedPackages(root)).toEqual([
-			"packages/primitives-core/src/lib/index.ts imports @sohedra/lynx, but packages/primitives-core runs on the web and on Lynx. Use Svelte's own APIs and esm-env.",
+			"packages/primitives-core/src/lib/index.ts imports @sohedra/lynx, but packages/primitives-core runs on web, lynx. Use Svelte's own APIs and esm-env.",
 		]);
 	});
 });

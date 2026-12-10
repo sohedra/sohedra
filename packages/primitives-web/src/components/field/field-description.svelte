@@ -1,0 +1,43 @@
+<!--
+  @component
+  A paragraph with additional information about the field. Renders a `<p>` element.
+-->
+<script lang="ts">
+	import { fieldItemPartState } from "@sohedra/primitives-core/field";
+	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
+
+	import {
+		FieldItemContext,
+		FieldRootContext,
+		LabelableContext,
+	} from "../../foundation/form/index.js";
+	import { Part, useClaimedId } from "../../foundation/kernel/index.js";
+	import { fieldStateMapping } from "./field-attributes.js";
+	import type { FieldDescriptionProps } from "./field-types.js";
+
+	// 1. Props
+	let { id, ref = $bindable(null), ...rest }: FieldDescriptionProps = $props();
+
+	const uid = $props.id();
+
+	// 2. Store and context
+	const field = FieldRootContext.get("Field.Description");
+	const item = FieldItemContext.current();
+	const labelable = LabelableContext.current();
+
+	// 3. Shared behaviours
+	// The control's `aria-describedby` names this id while the element is in the document, and from
+	// the server render on. An empty id describes nothing.
+	const claimed = useClaimedId(labelable.descriptionClaim, () => ({ id, claimed: id !== "" }), {
+		defaultId: sohedraId(uid),
+	});
+</script>
+
+<Part
+	tag="p"
+	bind:ref
+	state={fieldItemPartState(field.state, item)}
+	attrs={fieldStateMapping}
+	{...claimed.props}
+	user={rest}
+/>

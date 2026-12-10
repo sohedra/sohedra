@@ -1,0 +1,162 @@
+// MenuStore: the event an opening keeps while open, the outside-press grace of a context menu's own
+// menu after it opens, the pointer's movement it forgets on unmount, a reasonless close, the
+// keyboard a declined opening leaves, and the part a trigger's aria-controls names.
+
+import { flushSync } from "svelte";
+import { describe, expect, it, onTestFinished } from "vitest";
+
+import { ContextMenuStore } from "../../../src/components/context-menu/index.js";
+import { createChangeEventDetails, REASONS } from "../../../src/foundation/kernel/index.js";
+import { createMenu } from "../../kit/kit-menu.svelte.js";
+import { element, event } from "../../kit/kit-stand-ins.js";
+
+describe("MenuStore", () => {
+	describe("openEvent", () => {
+		it("keeps the event of a click open when a hover open follows", () => {
+			const { store } = createMenu();
+			const mousedown = event("mousedown");
+			store.popup.setOpen(true, createChangeEventDetails(REASONS.triggerPress, mousedown));
+			flushSync();
+			expect(store.popup.openEvent).toBe(mousedown);
+
+			store.popup.setOpen(
+				true,
+				createChangeEventDetails(REASONS.triggerHover, event("mouseenter")),
+			);
+			flushSync();
+
+			expect(store.popup.openEvent).toBe(mousedown);
+		});
+
+		it("clears the event when the menu closes", () => {
+			const { store } = createMenu();
+			store.popup.setOpen(true, createChangeEventDetails(REASONS.triggerPress, event("mousedown")));
+			flushSync();
+			store.popup.setOpen(false, createChangeEventDetails(REASONS.escapeKey, event("keydown")));
+			flushSync();
+
+			expect(store.popup.openEvent).toBe(undefined);
+		});
+	});
+
+	describe("outside presses", () => {
+		it("always allows outside presses outside a context menu", () => {
+			const { store } = createMenu();
+			store.popup.setOpen(true, createChangeEventDetails(REASONS.triggerPress, event("mousedown")));
+			flushSync();
+
+			expect(store.outsidePressAllowed).toBe(true);
+		});
+
+		it("ignores outside presses for a moment after a context menu opens, unless a right click opened it", () => {
+			const contextMenu = new ContextMenuStore();
+			const { store, scheduler } = createMenu(
+				{},
+				{ parent: { type: "context-menu", contextMenu } },
+			);
+			// A long press (no right click) opens it.
+			contextMenu.openAt({ x: 0, y: 0 }, true);
+			store.popup.setOpen(true, createChangeEventDetails(REASONS.triggerPress, event("touchend")));
+			flushSync();
+			expect(store.outsidePressAllowed).toBe(false);
+			scheduler.advance(500);
+			expect(store.outsidePressAllowed).toBe(true);
+
+			store.popup.setOpen(false, createChangeEventDetails(REASONS.escapeKey, event("keydown")));
+			flushSync();
+			expect(store.outsidePressAllowed).toBe(false);
+
+			// A right click opens it: outside presses close it at once.
+			contextMenu.openAt({ x: 0, y: 0 }, false);
+			store.popup.setOpen(
+				true,
+				createChangeEventDetails(REASONS.triggerPress, event("contextmenu")),
+			);
+			flushSync();
+			expect(store.outsidePressAllowed).toBe(true);
+
+			store.popup.setOpen(false, createChangeEventDetails(REASONS.escapeKey, event("keydown")));
+			flushSync();
+			expect(store.outsidePressAllowed).toBe(false);
+		});
+	});
+
+	describe("open change requests", () => {
+		it("forgets the pointer's movement once the menu unmounts after closing", () => {
+			const { store } = createMenu();
+			store.popup.setOpen(true, createChangeEventDetails(REASONS.imperativeAction, event("none")));
+			flushSync();
+			store.pointerMoved(false);
+			expect(store.allowMouseEnter).toBe(true);
+
+			store.popup.setOpen(false, createChangeEventDetails(REASONS.imperativeAction, event("none")));
+			flushSync();
+			store.popup.unmount();
+			flushSync();
+
+			expect(store.allowMouseEnter).toBe(false);
+		});
+
+		it("marks a close without a reason as a dismissal", () => {
+			const { store } = createMenu();
+			store.popup.setOpen(true, createChangeEventDetails(REASONS.imperativeAction, event("none")));
+			flushSync();
+
+			store.popup.setOpen(
+				false,
+				createChangeEventDetails(undefined as unknown as typeof REASONS.none, event("none")),
+			);
+			flushSync();
+
+			expect(store.popup.open).toBe(false);
+			expect(store.popup.storedInstantType).toBe("dismiss");
+		});
+	});
+	describe("a keyboard opening", () => {
+		it("forgets the keyboard once an opening the app declined leaves the menu closed", () => {
+			const { store, scheduler } = createMenu({ open: false }, { appliesOpen: false });
+			store.popup.setOpen(true, createChangeEventDetails(REASONS.listNavigation, event("keydown")));
+			flushSync();
+			expect(store.popup.open).toBe(false);
+			expect(store.keyboardOpen).toBe(true);
+
+			scheduler.advance(0);
+			expect(store.keyboardOpen).toBe(false);
+		});
+
+		it("keeps the keyboard of an opening the app applies", () => {
+			const { store, scheduler } = createMenu({ open: false });
+			store.popup.setOpen(true, createChangeEventDetails(REASONS.listNavigation, event("keydown")));
+			flushSync();
+			scheduler.advance(0);
+			expect(store.popup.open).toBe(true);
+			expect(store.keyboardOpen).toBe(true);
+		});
+	});
+
+	describe("the part a trigger points at", () => {
+		it("points aria-controls at a plain menu's list while there is one, else the popup", () => {
+			const { store } = createMenu({ defaultOpen: true });
+			const trigger = element("trigger");
+			onTestFinished(
+				store.popup.registerTrigger("t", trigger, {
+					payload: undefined,
+					disabled: false,
+					openOnHover: false,
+					delay: 100,
+					closeDelay: 0,
+					treeLocation: { tree: null, parentNodeId: null },
+				}),
+			);
+			flushSync();
+			const popupId = store.triggerPopupId("t");
+			expect(popupId).not.toBe(undefined);
+
+			store.setList(element("list"), "menu-list");
+			expect(store.triggerPopupId("t")).toBe("menu-list");
+			store.setList(null, "menu-list");
+			expect(store.triggerPopupId("t")).toBe(popupId);
+			expect(store.triggerPopupId("other")).toBe(undefined);
+		});
+	});
+});

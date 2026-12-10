@@ -1,0 +1,39 @@
+// Combobox: a text input with a list of items in a popup, which filters as the user types and selects one item, several, or (as Autocomplete) none.
+export { ComboboxAutocompleteValue } from "./combobox-autocomplete-value.svelte.js";
+export { ComboboxChipStore } from "./combobox-chip-store.svelte.js";
+export { ComboboxClearStore } from "./combobox-clear-store.svelte.js";
+export { type ComboboxDismissPosition, ComboboxElements } from "./combobox-elements.svelte.js";
+export { ComboboxHighlight } from "./combobox-highlight.svelte.js";
+export { ComboboxForm } from "./combobox-form.svelte.js";
+export { ComboboxGroupStore } from "./combobox-group-store.svelte.js";
+export { ComboboxItemPress } from "./combobox-item-press.js";
+export { ComboboxItemStore } from "./combobox-item-store.svelte.js";
+export { ComboboxItems } from "./combobox-items.svelte.js";
+export { ComboboxNavigation } from "./combobox-navigation.js";
+export { ComboboxQuery } from "./combobox-query.svelte.js";
+export {
+	autocompleteShowsHighlight,
+	autocompleteStaticItems,
+	comboboxAutoHighlight,
+	comboboxBackdropState,
+	comboboxFinalFocus,
+	comboboxInitialFocus,
+	comboboxInstantType,
+	comboboxItemIndicatorState,
+	comboboxListNavigation,
+	comboboxSelectionMode,
+	createCollatorItemFilter,
+	createComboboxFilter,
+	createComboboxItems,
+	createSingleSelectionCollatorFilter,
+	filterComboboxItems,
+	flattenItems,
+	getComboboxPopupId,
+	getIndexAfterChipRemoval,
+} from "./combobox-rules.js";
+export { ComboboxSelectedIndex } from "./combobox-selected-index.svelte.js";
+export { ComboboxTriggerStore } from "./combobox-trigger-store.svelte.js";
+export { ComboboxTypeahead } from "./combobox-typeahead.svelte.js";
+export { type ComboboxInputSource, ComboboxSteps } from "./combobox-steps.js";
+export { ComboboxStore } from "./combobox-store.svelte.js";
+export type * from "./combobox-types.js";

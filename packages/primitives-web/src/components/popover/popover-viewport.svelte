@@ -1,0 +1,26 @@
+<!--
+  @component
+  A viewport for displaying content transitions. Renders a `<div>` element.
+-->
+<script lang="ts">
+	import { AnchoredViewport, viewportStateMapping } from "../../foundation/position/index.js";
+	import { PopoverPositionerContext, PopoverRootContext } from "./popover-context.js";
+	import type { PopoverViewportProps } from "./popover-types.js";
+
+	// 1. Props
+	let { ref = $bindable(null), ...rest }: PopoverViewportProps = $props();
+
+	// 2. Store and context
+	const popover = PopoverRootContext.get("Popover.Viewport");
+	const positioner = PopoverPositionerContext.get("Popover.Viewport");
+</script>
+
+<AnchoredViewport
+	bind:ref
+	part="Popover.Viewport"
+	popup={popover.popup}
+	state={(viewport) => viewport}
+	side={positioner.side}
+	attrs={viewportStateMapping}
+	user={rest}
+/>

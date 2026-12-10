@@ -1,0 +1,10 @@
+<!-- The conformance wrapper at the `empty` layer (see conformance-wrapper.svelte). -->
+<script lang="ts">
+	import type { Snippet } from "svelte";
+
+	import ConformanceWrapper from "./combobox-conformance-wrapper.svelte";
+
+	let { children, partProps }: { children: Snippet; partProps: Record<string, unknown> } = $props();
+</script>
+
+<ConformanceWrapper {partProps} layer="empty">{@render children()}</ConformanceWrapper>

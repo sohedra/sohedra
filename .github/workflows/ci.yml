@@ -1,7 +1,10 @@
-# Every claim the packages make, run on every pull request and every push to main:
+# Every claim the packages make, run on every pull request and every push to main, and the
+# primitives' whole test matrix on every push to a port branch:
 #
 # - fast: lint, spelling, format and type checks, on Linux. A draft pull request runs only these
-#   (CONTRIBUTING.md § Pull requests); marking it ready runs the rest.
+#   (CONTRIBUTING.md § Pull requests); marking it ready runs the rest. A push to a port branch runs
+#   them with the build, and the primitives job beside them, and nothing else: its pull request runs
+#   the rest.
 # - checks: the five checks of CONTRIBUTING.md on Linux, macOS and Windows, with the repository's
 #   own Node.js (devEngines in package.json).
 # - generated: the generated pages, many more of them than a local run tries, on Linux.
@@ -12,13 +15,16 @@
 #   with both test presets (packages/lynx/scripts/consumer.ts): pnpm on each Node.js line, the other
 #   package managers on the newest, pnpm on Windows, and every range at its floor on the oldest
 #   Node.js claimed.
+# - primitives: on a push to a port branch (`port/**`, `feat/primitives-pilot`), each test mode of
+#   contributing/tests.md in its own job on Linux, Firefox's two beside them, and the web
+#   playground's check, build and specs, each job installing only the browser it runs.
 # - ci-passed: one result for the rest, which a ruleset can require whatever runs.
 #
 # The repository allows only GitHub's own actions and pnpm/setup at one commit. No job runs an
 # agent or reads a secret, so the pnpm store is cached; the app jobs, whose installs have no
-# lockfile, only restore it. zizmor audits this file and typos checks the repository's spelling in
-# the fast and Linux checks, and `pnpm lint` checks the repository's own rules for this file
-# (scripts/workflows.ts).
+# lockfile, and the primitives jobs, many at once on one key, only restore it. zizmor audits this
+# file and typos checks the repository's spelling in the fast and Linux checks, and `pnpm lint`
+# checks the repository's own rules for this file (scripts/workflows.ts).
 
 name: CI
 
@@ -26,20 +32,20 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
-    branches: [main]
+    branches: [main, "port/**", feat/primitives-pilot]
 
 permissions:
   contents: read
 
 concurrency:
-  # A new push to a pull request cancels its older run; each push to main runs to the end. A draft's
-  # runs and a ready pull request's are apart: marking a pull request ready right after a push starts
-  # both at once, and the draft's must not cancel the ready one's.
+  # A new push to a pull request or a port branch cancels its older run; each push to main runs to
+  # the end. A draft's runs and a ready pull request's are apart: marking a pull request ready right
+  # after a push starts both at once, and the draft's must not cancel the ready one's.
   group:
     ci-${{ github.event_name == 'pull_request' && format('{0}-{1}',
     github.event.pull_request.number, github.event.pull_request.draft && 'draft' || 'ready') ||
-    github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    github.ref != 'refs/heads/main' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
 
 defaults:
   run:
@@ -49,7 +55,10 @@ defaults:
 jobs:
   fast:
     name: Fast checks
-    if: github.event.pull_request.draft == true
+    # A draft, or a push to a port branch (every push but main's).
+    if:
+      github.event.pull_request.draft == true || github.event_name == 'push' && github.ref !=
+      'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -75,10 +84,15 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm check
+      - if: github.event_name == 'push'
+        run: pnpm build
 
   checks:
     name: Checks (${{ matrix.os }})
-    if: github.event.pull_request.draft != true
+    # A ready pull request or main, not a port branch.
+    if:
+      github.event_name == 'pull_request' && !github.event.pull_request.draft || github.ref ==
+      'refs/heads/main'
     strategy:
       fail-fast: false
       matrix:
@@ -112,11 +126,15 @@ jobs:
       - run: pnpm format:check
       - run: pnpm check
       - run: pnpm build
-      - run: pnpm test
+      # primitives-web's browser tests need Playwright's browsers; they run in the primitives jobs.
+      - run: pnpm -r --filter '!@sohedra/primitives-web' test
 
   generated:
     name: Generated pages
-    if: github.event.pull_request.draft != true
+    # A ready pull request or main, not a port branch.
+    if:
+      github.event_name == 'pull_request' && !github.event.pull_request.draft || github.ref ==
+      'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -140,7 +158,10 @@ jobs:
   # the diff needs.
   polyfill:
     name: Polyfill changes
-    if: github.event.pull_request.draft != true
+    # A ready pull request or main, not a port branch.
+    if:
+      github.event_name == 'pull_request' && !github.event.pull_request.draft || github.ref ==
+      'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -193,7 +214,10 @@ jobs:
     name:
       App with ${{ matrix.manager }}, Node.js ${{ matrix.node }} (${{ matrix.versions }}${{
       matrix.os && ', Windows' || '' }})
-    if: github.event.pull_request.draft != true
+    # A ready pull request or main, not a port branch.
+    if:
+      github.event_name == 'pull_request' && !github.event.pull_request.draft || github.ref ==
+      'refs/heads/main'
     strategy:
       fail-fast: false
       matrix:
@@ -246,15 +270,100 @@ jobs:
           node packages/lynx/scripts/consumer.ts --manager "$MANAGER" --versions "$VERSIONS"
           --tarball "$RUNNER_TEMP/pack"
 
+  # The primitives' tests in every mode, each in its own job so one mode's failure or slowness
+  # hides no other's, on every push to main or a port branch. Firefox doesn't launch on the
+  # maintainer's machine, so this is where it runs; it may fail until its findings are fixed. The
+  # playground's Firefox project is configured off in its playwright.config.ts, so it has no entry
+  # here.
+  primitives:
+    name: Primitives (${{ matrix.entry }})
+    if: github.event_name == 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { entry: core, run: pnpm -F @sohedra/primitives-core test }
+          - { entry: core async, run: pnpm -F @sohedra/primitives-core test:async }
+          - entry: web Chromium
+            browser: chromium
+            run: pnpm -F @sohedra/primitives-web test
+          - entry: web Chromium async
+            browser: chromium
+            run: pnpm -F @sohedra/primitives-web test:async
+          - entry: web WebKit
+            browser: webkit
+            run: pnpm -F @sohedra/primitives-web test:webkit
+          - entry: web WebKit async
+            browser: webkit
+            run: pnpm -F @sohedra/primitives-web test:webkit:async
+          - entry: web Firefox
+            browser: firefox
+            may-fail: true
+            run: >-
+              pnpm -F @sohedra/primitives-web exec vitest run --project ssr --project "browser
+              (firefox)"
+          - entry: web Firefox async
+            browser: firefox
+            may-fail: true
+            run: >-
+              pnpm -F @sohedra/primitives-web exec vitest run --mode async --project ssr --project
+              "browser (firefox)"
+          - entry: playground check and build
+            run: pnpm -F @sohedra/playground-web check && pnpm -F @sohedra/playground-web build
+          - entry: playground Chromium
+            browser: chromium
+            playground: true
+            run: pnpm -F @sohedra/playground-web test:e2e --project chromium
+          - entry: playground WebKit
+            browser: webkit
+            playground: true
+            run: pnpm -F @sohedra/playground-web test:e2e --project webkit
+    runs-on: ubuntu-latest
+    # Each suite takes half a minute on the maintainer's machine; the rest is the install. A run that
+    # may fail has 13 minutes of its own (below), after an install that can take minutes.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Many jobs at once on one key: they restore the store, and `fast`, in the same run, saves it.
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          save-cache: false
+          require-lockfile: true
+      # Only the browser this job runs, with its system libraries, by the Playwright the tests use.
+      - name: Install ${{ matrix.browser }}
+        if: matrix.browser
+        env:
+          BROWSER: ${{ matrix.browser }}
+          PACKAGE:
+            ${{ matrix.playground && '@sohedra/playground-web' || '@sohedra/primitives-web' }}
+        run: pnpm -F "$PACKAGE" exec playwright install --with-deps "$BROWSER"
+      # A job stopped by its own timeout counts as cancelled, which fails `ci-passed` even where
+      # failures are allowed; so a run that may fail gets a shorter limit of its own and fails.
+      - name: Test
+        continue-on-error: ${{ matrix.may-fail == true }}
+        env:
+          RUN: ${{ matrix.run }}
+          MAY_FAIL: ${{ matrix.may-fail == true }}
+        run: |
+          if [ "$MAY_FAIL" = true ]; then
+            timeout --kill-after=30s 13m bash -c "$RUN"
+          else
+            eval "$RUN"
+          fi
+
   ci-passed:
     name: CI passed
     if: always()
-    needs: [fast, checks, generated, polyfill, primjs, apps]
+    needs: [fast, checks, generated, polyfill, primjs, apps, primitives]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # A draft runs only `fast`, and a ready pull request or main everything else: a skipped job
-      # passes, a failed or cancelled one does not.
+      # A draft runs only `fast`, a port branch `fast` and `primitives`, and a ready pull request or
+      # main everything else: a skipped job passes, a failed or cancelled one does not. Firefox's
+      # failures don't fail their jobs.
       - name: Fail unless every job passed or was skipped
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1

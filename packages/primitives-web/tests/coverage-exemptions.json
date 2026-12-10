@@ -1,0 +1,44 @@
+{
+	"autocomplete": {
+		"conformance": "Autocomplete's parts are Combobox's, whose part, popup, positioner and list contracts combobox.conformance runs; Autocomplete.Root renders no element and Autocomplete.Value only text.",
+		"fixture:demo": "The conformance suites run on Combobox's parts (combobox.conformance); the behavior tests render autocomplete-tree, which the page fixture does not replace."
+	},
+	"combobox": {
+		"fixture:demo": "Each conformance suite renders its own tree (combobox-*-conformance.svelte), as the original's suites do; the behavior tests share combobox-tree."
+	},
+	"csp-provider": {
+		"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in csp-provider.bindings."
+	},
+	"dialog": {
+		"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the portal-suspense fixture uses."
+	},
+	"direction-provider": {
+		"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in direction-provider.direction and the direction-aware parts' tests."
+	},
+	"field": {
+		"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the late-labels fixture uses."
+	},
+	"navigation-menu": {
+		"part:backdrop": "The part contract in navigation-menu.conformance; it has no behaviour beyond rendering while the popup is mounted.",
+		"part:item": "An Item only names its value for the parts inside it: the part contract in navigation-menu.conformance, its value in the trigger, content and icon tests.",
+		"part:popup": "The popup's sizing and transitions are in navigation-menu-popup.transitions, its mounting in navigation-menu-root.lifecycle, the part contract in navigation-menu.conformance.",
+		"part:portal": "The part contract in navigation-menu.conformance; keepMounted is in navigation-menu-popup.transitions and navigation-menu-root.lifecycle.",
+		"part:viewport": "The Viewport's inline case is in navigation-menu-viewport.nested, its content moves in navigation-menu-content, the part contract in navigation-menu.conformance."
+	},
+	"popover": {
+		"part:arrow": "The part contract in popover.conformance; its placement is the shared arrow's, tested in tests/foundation/position.",
+		"part:close": "A Close is a button and one intent: the part contract in popover.conformance, closing and focus return in popover.focus and popover.detached-triggers.",
+		"part:positioner": "Placement spans the popup and its trigger: popover.position and popover.position.async.",
+		"part:root": "The Root's behavior spans its parts: popover.dismiss, popover.hover, popover.focus and popover.detached-triggers.",
+		"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the late-content fixtures use."
+	},
+	"tabs": {
+		"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the panel-suspense fixture uses."
+	},
+	"toast": {
+		"part:description": "A Description names nothing of its own: its content and aria-describedby are in toast.labels, its element in toast.conformance.",
+		"part:text": "Not a part: the renderer of a toast's own title, description and action content, which Toast.Title, Toast.Description and Toast.Action use (toast.labels, toast-action).",
+		"part:title": "A Title names nothing of its own: its content and aria-labelledby are in toast.labels, its element in toast.conformance.",
+		"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the suspending-child fixture uses."
+	}
+}
