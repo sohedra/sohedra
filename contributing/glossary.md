@@ -2,7 +2,7 @@
 
 One word, one meaning, for the primitives. This page is the one source for names:
 [architecture.md](architecture.md) and [code.md](code.md) link here instead of repeating them.
-`pnpm lint` checks the class suffixes (`scripts/primitives-names.ts`).
+`pnpm lint` checks the endings the list leaves out and `…State` (`scripts/primitives-names.ts`).
 
 ## Words
 
@@ -13,16 +13,14 @@ One word, one meaning, for the primitives. This page is the one source for names
 | tier                                      | Capabilities, structures or patterns                                                                                                       | —                  |
 | layer                                     | A unit's number in the import order: a unit imports only lower layers                                                                      | —                  |
 | half                                      | A unit's code in core, or on one platform                                                                                                  | —                  |
-| role                                      | What a file is: face, types, rules, block, session, null, wiring, reader, driver, frame, key map, markers, attributes, context, part       | —                  |
 | flow                                      | One of the ten ways something moves, F1–F10                                                                                                | —                  |
 | rule                                      | How one flow or unit does its job, with its twin and its check ([concepts.md](concepts.md))                                                | concept            |
 | twin                                      | The file that already does a job the right way; new code starts from it                                                                    | —                  |
 | block                                     | Anything a store owns, and the store itself                                                                                                | building block     |
 | face                                      | A unit's `index.ts`: what other folders may import                                                                                         | —                  |
-| port                                      | An interface a needer declares, of what it reads and calls of a provider                                                                   | `…View`            |
+| port                                      | A narrower interface a provider publishes for what its readers use, named `…Port` or `…View`                                               | —                  |
 | service                                   | One member of `Platform`                                                                                                                   | —                  |
 | fact                                      | A plain value a platform reports                                                                                                           | —                  |
-| reader, driver                            | A platform half's files that read facts in, and carry effects out                                                                          | —                  |
 | move                                      | What an input means (next, confirm, increment…), from the `move` unit                                                                      | —                  |
 | key map                                   | A platform's table from input to move                                                                                                      | —                  |
 | intent, command, query                    | The three kinds of member ([architecture.md](architecture.md#blocks-and-members))                                                          | step (for command) |
@@ -36,36 +34,35 @@ One word, one meaning, for the primitives. This page is the one source for names
 
 A name's first or last word says what it is. The list is closed.
 
-| Ending                      | Is                                                                                       | Was                                           |
-| --------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `…Store`                    | Built by a part, which renders its state from it. Never a Svelte store                   | (nine classes misused it)                     |
-| `…Behavior`                 | Built by a block, and uses a platform service or a fact function                         | `…Interaction`, plain nouns, misused `…Store` |
-| `…Session`                  | One gesture or press, start to end, as plain data                                        | —                                             |
-| (a plain noun)              | Any other block, named for what it holds: `Controllable`, `Presence`, `Emitter`          | —                                             |
-| `…Handle`                   | The object a user creates to drive a component from outside                              | —                                             |
-| `…Port`                     | A port, named `<Needer><Provider>Port`: `TabsTabRootPort` is the root as a tab sees it   | `…View`                                       |
-| `…Facts`                    | The plain values a platform reports                                                      | `…Source`, where it meant facts               |
-| `…Details`, `…Reason`       | A change's details; why it happened                                                      | `…Source`, where it meant a reason            |
-| `…Event`                    | What an `Emitter` carries. A platform's event is never `…Event` in core                  | —                                             |
-| `…State`                    | A part's public state, as Base UI's `state` prop. Never a class                          | —                                             |
-| `…Props`, `…Deps`           | A block's two constructor arguments: what changes, and what is fixed                     | —                                             |
-| `…StoreProps`, `…StoreDeps` | The same, for a store                                                                    | —                                             |
-| `…Options`                  | A call's options: what a `use…` function's options function returns, or an argument      | —                                             |
-| `…Context`                  | A defined context, holding a port                                                        | —                                             |
-| `…KeyMap`                   | A platform's key map                                                                     | —                                             |
-| `<x>-rules.ts`              | Pure decisions                                                                           | —                                             |
-| `use…`                      | Called once while a part initializes; may read contexts and start effects; returns props | —                                             |
-| `attach…`                   | Returns an attachment                                                                    | —                                             |
-| `create…`                   | Returns a new object and starts nothing                                                  | —                                             |
-| `define…`                   | Makes a definition at module scope, with no effect                                       | —                                             |
-| `is…`, `has…`, `can…`       | Answers yes or no, with no effect                                                        | —                                             |
+| Ending                      | Is                                                                                                                | Was |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------- | --- |
+| `…Store`                    | State over time: a part's own, or one a block owns (`PopupStore`). Never a Svelte store                           | —   |
+| `…Interaction`              | A block a store owns that turns platform facts into the store's intents (`DismissInteraction`)                    | —   |
+| `…Session`                  | One gesture or press, start to end, as plain data                                                                 | —   |
+| (a plain noun)              | Any other block, named for what it holds: `Controllable`, `Presence`, `Emitter`                                   | —   |
+| `…Handle`                   | The object a user creates to drive a component from outside                                                       | —   |
+| `…Port`, `…View`            | A narrower interface a provider publishes (`FilterMatchesListPort`, `AccordionRootView`); both endings are in use | —   |
+| `…Facts`, `…Source`         | The plain values a platform reports; both endings are in use                                                      | —   |
+| `…Details`, `…Reason`       | A change's details; why it happened                                                                               | —   |
+| `…Event`                    | What an `Emitter` carries. A platform's event is never `…Event` in core                                           | —   |
+| `…State`                    | A part's public state, as Base UI's `state` prop. Never a class                                                   | —   |
+| `…Props`, `…Deps`           | A block's two constructor arguments: what changes, and what is fixed                                              | —   |
+| `…StoreProps`, `…StoreDeps` | The same, for a store                                                                                             | —   |
+| `…Options`                  | A call's options: what a `use…` function's options function returns, or an argument                               | —   |
+| `…Context`                  | A defined context                                                                                                 | —   |
+| `…KeyMap`                   | A platform's key map                                                                                              | —   |
+| `<x>-rules.ts`              | Pure decisions                                                                                                    | —   |
+| `use…`                      | Called once while a part initializes; may read contexts and start effects; returns props                          | —   |
+| `attach…`                   | Returns an attachment                                                                                             | —   |
+| `create…`                   | Returns a new object and starts nothing                                                                           | —   |
+| `define…`                   | Makes a definition at module scope, with no effect                                                                | —   |
+| `is…`, `has…`, `can…`       | Answers yes or no, with no effect                                                                                 | —   |
 
 **Not used:** `…Intent`, `…ContextValue`, `…Config`, `…Manager`, `…Host`, `…Scope`, `…Helper`,
 `…Util`, `…Keys`. The unit `focus-scope` is a folder name; no class in it ends in `…Scope`.
 
-**Retired** (a converted unit no longer uses them): `…View` (now a port), `…Source` (now `…Facts` or
-`…Reason`), `…Interaction` (now `…Behavior`), _job_ (now _unit_), _step_ as a kind of member (now
-_command_), _primitive_ as a kind of block (now _plain block_).
+**Retired:** _job_ (now _unit_), _step_ as a kind of member (now _command_), _primitive_ as a kind
+of block (now _plain block_).
 
 ## One name per idea
 
@@ -82,10 +79,9 @@ Names are full words; booleans read as questions (`isOpen`).
 | step                 | Base UI's `step` prop (NumberField, Slider)                            | Retired as a member kind: _command_                                 |
 | `…Keys`              | React Aria's `Key`, an item's identity                                 | Retired: _key map_                                                  |
 | primitive            | The package names                                                      | Retired as a block kind: _plain block_                              |
-| `…View`              | Lynx's `<view>`, `UIView`, Android's `View`                            | Retired: _port_                                                     |
+| `…View`              | Lynx's `<view>`, `UIView`, Android's `View`                            | Kept: core names no element, so the two never meet                  |
 | `…Store`             | `svelte/store`                                                         | Kept: Base UI and Ariakit use it in our sense, and core is internal |
 | `…State`             | Compose, Flutter and SwiftUI state holders; Bits UI's `…State` classes | Kept: ours is a part's public state, as Base UI's                   |
-| `…Behavior`          | Base UI prop values (`thumbCollisionBehavior`)                         | Kept: a class ending, not a prop value                              |
 | `…Event`             | React Aria's `PressEvent`, Base UI's `eventDetails.event`              | Kept, narrowed to an `Emitter`'s payload                            |
 | intent               | Flutter's and Android's `Intent`                                       | Kept: our readers are Svelte developers                             |
 | port                 | Dart's `SendPort`, the web's `MessagePort`                             | Kept                                                                |

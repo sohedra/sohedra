@@ -1,7 +1,6 @@
 // The word list of contributing/glossary.md, on the type, interface and class names the primitives
 // declare: `…State` names only a part's public state; no name ends in a word the list leaves out
-// (`…Intent`, `…ContextValue`, `…Config`, `…Manager` and the rest); a converted folder uses no
-// retired ending; and a class's kind passes its test: a `…Store` is built by a part or a handle.
+// (`…Intent`, `…ContextValue`, `…Config`, `…Manager` and the rest).
 //
 //   node scripts/primitives-names.ts
 
@@ -26,20 +25,6 @@ export const BANNED_ENDINGS: Record<string, string> = {
 	Util: "name the idea",
 	Utils: "name the idea",
 };
-/** Endings a folder stops using once its unit or component converts, each with its replacement. */
-const RETIRED_ENDINGS: Record<string, string> = {
-	Interaction: "a `…Behavior`, or a plain noun for what it holds",
-	View: "a `…Port`, named `<Needer><Provider>Port`",
-	Source: "`…Facts` for what a platform saw, `…Reason` for why a change happened",
-};
-
-/**
- * The folders converted to the model in contributing/architecture.md, as `<package>/src/<bucket>/
- * <name>`. A folder joins this list in the change that converts it.
- */
-const CONVERTED = new Set<string>([]);
-
-const STORE_CLASS = /^\s*(?:export\s+)?class\s+([A-Z]\w*Store)\b/gm;
 
 const DECLARATION =
 	/^\s*(?:export\s+)?(?:declare\s+)?(?:abstract\s+)?(?:(?:interface|class|enum)\s+([A-Z]\w*)|type\s+([A-Z]\w*)\s*(?:<[^=]*>)?\s*=)/gm;
@@ -130,23 +115,7 @@ const EXEMPTIONS: Record<string, string> = {
 	"packages/primitives-core/src/foundation/popup/popup-types.ts#PopupPortalState":
 		"The public state of the shared part PopupPortal.",
 	"packages/primitives-core/src/foundation/popup/popup-types.ts#PopupTriggerState":
-		"The public state every popup's Trigger renders, built by PopupTriggerStore.", // Kinds (architecture.md § Blocks and members): the nine classes misnamed `…Store`.
-	"packages/primitives-core/src/foundation/popup/popup-store.svelte.ts#kind:PopupStore":
-		"todo: becomes `PopupBehavior`.",
-	"packages/primitives-core/src/foundation/position/position-viewport-content-store.svelte.ts#kind:ViewportContentStore":
-		"todo: becomes a `…Behavior`.",
-	"packages/primitives-core/src/components/slider/slider-drag-store.svelte.ts#kind:SliderDragStore":
-		"todo: becomes a `…Behavior`, with the thumb drag moving to gesture.",
-	"packages/primitives-core/src/components/select/select-mouse-up-store.svelte.ts#kind:SelectMouseUpStore":
-		"todo: becomes a `…Behavior`.",
-	"packages/primitives-core/src/foundation/popup/popup-active-trigger-store.svelte.ts#kind:ActiveTriggerStore":
-		"todo: a plain block named for what it holds.",
-	"packages/primitives-core/src/components/drawer/drawer-stack-store.svelte.ts#kind:DrawerStackStore":
-		"todo: a plain block named for what it holds.",
-	"packages/primitives-core/src/foundation/list/list-value-store.svelte.ts#kind:ListValueStore":
-		"todo: a plain block named for what it holds, moving to selection.",
-	"packages/primitives-core/src/components/checkbox-group/checkbox-group-parent-store.svelte.ts#kind:CheckboxGroupParentStore":
-		"todo: a plain block named for what it holds.",
+		"The public state every popup's Trigger renders, built by PopupTriggerStore.",
 };
 
 /** Where a declared name in the primitives packages of `root` breaks the word list. */
@@ -156,20 +125,12 @@ export function checkPrimitivesNames(root: string): string[] {
 		const src = join(root, "packages", pkg, "src");
 		if (!existsSync(src)) continue;
 		const parts = partNames(root);
-		const folder = (file: string): string => file.split("/").slice(1, 5).join("/");
 		for (const { file, path } of sourceFiles(root, { under: src, names: /\.(?:ts|svelte)$/ })) {
 			const { code } = codeText(readFileSync(path, "utf8"), file, { strings: true });
 			for (const match of code.matchAll(DECLARATION)) {
 				const name = match[1] ?? match[2]!;
 				const key = `${file}#${name}`;
 				const ending = Object.keys(BANNED_ENDINGS).find((word) => name.endsWith(word));
-				const retired = Object.keys(RETIRED_ENDINGS).find((word) => name.endsWith(word));
-				if (retired !== undefined && CONVERTED.has(folder(file))) {
-					findings.push({
-						key,
-						message: `${file}: ${name} ends in "${retired}", retired in a converted folder: ${RETIRED_ENDINGS[retired]} (contributing/glossary.md).`,
-					});
-				}
 				if (ending !== undefined) {
 					findings.push({
 						key,
@@ -183,43 +144,13 @@ export function checkPrimitivesNames(root: string): string[] {
 				) {
 					findings.push({
 						key,
-						message: `${file}: ${name} isn't a part's public state (<Component><Part>State). Name a port \`…Port\`, constructor inputs \`…Props\`/\`…Deps\`, a call's options \`…Options\`.`,
+						message: `${file}: ${name} isn't a part's public state (<Component><Part>State). Name what a needer reads \`…View\` or \`…Port\`, constructor inputs \`…Props\`/\`…Deps\`, a call's options \`…Options\`.`,
 					});
 				}
 			}
 		}
 	}
-	findings.push(...checkStoreKinds(root));
 	return unexempted(findings, EXEMPTIONS, "scripts/primitives-names.ts");
-}
-
-/**
- * A `…Store` passes its kind's test when a part builds it (`new` in a `.svelte` file) or a handle
- * does (in a `…-handle` file). A class another block builds is a `…Behavior` or a plain noun.
- */
-function checkStoreKinds(root: string): Finding[] {
-	const files = PRIMITIVES.flatMap((pkg) => {
-		const src = join(root, "packages", pkg, "src");
-		return existsSync(src) ? sourceFiles(root, { under: src, names: /\.(?:ts|svelte)$/ }) : [];
-	}).map(({ file, path }) => ({ file, code: codeText(readFileSync(path, "utf8"), file).code }));
-	const findings: Finding[] = [];
-	for (const { file, code } of files) {
-		if (!file.startsWith("packages/primitives-core/")) continue;
-		for (const [, name] of code.matchAll(STORE_CLASS)) {
-			const built = new RegExp(`\\bnew\\s+${name}\\b`);
-			const builders = files.filter((each) => built.test(each.code)).map((each) => each.file);
-			if (
-				builders.some((each) => each.endsWith(".svelte") || /-handle\.(?:svelte\.)?ts$/.test(each))
-			) {
-				continue;
-			}
-			findings.push({
-				key: `${file}#kind:${name}`,
-				message: `${file}: ${name} is built by ${builders.join(", ") || "nothing"}, not by a part. A \`…Store\` is built by a part; a block another block builds is a \`…Behavior\` (when it uses the platform) or a plain noun (contributing/architecture.md § Blocks and members).`,
-			});
-		}
-	}
-	return findings;
 }
 
 /**

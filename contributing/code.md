@@ -71,10 +71,9 @@ clever for its own sake. The rules hold in every package; the primitives add the
 ## Names (primitives)
 
 Names follow [glossary.md](glossary.md): a name's first or last word says what it is, from a closed
-list. A class's last word is its kind (`…Store`, `…Behavior`, `…Session`, or a plain noun for what
-it holds), and a port is named `<Needer><Provider>Port`. `pnpm lint` checks the endings and `…State`
-(`scripts/primitives-names.ts`). Older classes keep a retired name (`PopupStore`,
-`DismissInteraction`, a `…View`) until their unit converts.
+list. A class's last word is its kind (`…Store`, `…Interaction`, `…Session`, or a plain noun for
+what it holds). `pnpm lint` checks the endings it leaves out and `…State`
+(`scripts/primitives-names.ts`).
 
 ## Classes (primitives)
 

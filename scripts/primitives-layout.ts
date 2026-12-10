@@ -316,7 +316,7 @@ function checkLayers(
 	}
 	return [...wrong].map(([other, files]) => ({
 		key: `${where}->${other}`,
-		message: `${where} (layer ${layer}) imports ${other} (layer ${layers.get(other)}) in ${files.join(", ")}. A unit imports only lower layers: move what it needs down, or declare a port the other unit implements (contributing/architecture.md § Ports).`,
+		message: `${where} (layer ${layer}) imports ${other} (layer ${layers.get(other)}) in ${files.join(", ")}. A unit imports only lower layers: move what it needs down, or declare a view of what it reads, which the other unit satisfies (contributing/architecture.md § Deps).`,
 	}));
 }
 

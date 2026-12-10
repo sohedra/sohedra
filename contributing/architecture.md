@@ -57,31 +57,37 @@ and says in its doc comment why it leaves one out. Words are defined in [glossar
 and [concepts.md](concepts.md) lists the rules, flow by flow and unit by unit, each with its twin
 and its check.
 
-**Where the code is.** This section describes the model the code is moving to. The code reaches it
-unit by unit. Each rule lands with its check, and the places that don't follow it yet are in the
-check's list of known failures, which only shrinks. Some classes still carry older names
-(`PopupStore`, `DismissInteraction`, `…View`): each takes its new name when its unit converts.
+**Where the code is.** This section describes the code as it is. Each rule lands with its check, and
+a place that doesn't follow it yet is in the check's list of known failures, with a reason or
+"todo:"; the list only shrinks.
+
+**Rule strength.** A rule is a **MUST**, a **SHOULD** or a **MAY**. A MUST bends only for something
+outside our control (a platform limit, Base UI's behavior), named in its check's list. A SHOULD is
+the default: code may depart from it when that buys something real, with the reason in the check's
+list or the code. A MAY is allowed, not required. A number in a rule is a signal to look, not a
+limit.
+
+| Strength | Rules                                                                                                                                                                                                                |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MUST     | Core names no DOM type and no platform; a rules file reaches no runes; the public API is Base UI's; `.svelte.ts` exactly when a file uses runes                                                                      |
+| SHOULD   | Imports point down, with no cycle, types included; a component imports another only from the written list; a block names the platform services it uses; folders stay flat; every other rule unless it says otherwise |
 
 ### The library in one page
 
-- **Layers of code.** Core decides, and knows no platform. A platform (web, Lynx, a terminal) wires:
-  it reports what it sees and carries out what core decides. Components are Base UI's public parts,
-  built on both. The page sees every component at once, through opt-in entries. The registry styles
-  components and composes nothing but them.
-- **Three tiers of units.** Shared logic lives in units, stacked so a unit uses only what is below
-  it. **Capabilities** are what a platform can do (press, text, focus, scroll, gestures,
-  transitions, numbers). **Structures** are how parts relate (collections, selection, forms).
-  **Patterns** combine them (roving focus, popups, lists in popups, filtering).
-- **Every unit has the same kinds of file,** by role, in a core half and a platform half, with the
-  same names on every platform.
-- **Four kinds of block, told apart by a test.** A **Store** is built by a part and holds its state.
-  A **Behavior** is built by a block and uses the platform. A **Session** is one gesture or press as
-  plain data. A **plain block** is everything else, named for what it holds.
-- **Three faces.** Every block declares the ports it needs, offers the ports its needers declared,
-  and lists what a platform supplies. Everything else is private. Every port has an inert default,
-  so a part works without its provider.
-- **Ten flows.** Everything that moves does so one of ten ways, each with one pattern
-  ([concepts.md](concepts.md)). Each flow runs where its input arrives.
+- **Core decides, a platform renders.** `primitives-core` holds state and every decision and knows
+  no platform. A platform package (`primitives-web`, later `primitives-lynx`) renders Base UI's
+  parts: they report what they see as plain facts and carry out what core decides.
+- **The platform** is one object, `Platform`, with five synchronous services: `scheduler`, `order`,
+  `focus`, `locale`, `form`. A block names the services it uses.
+- **Units** are the shared behaviors, one folder each under `foundation/`, the same name in core and
+  on each platform. A unit imports only units in lower layers.
+- **Components** are Base UI's, one folder each under `components/`, built from units. A component
+  imports another only where it is built on it or sits in it (a written list).
+- **A store** is a runes class in core that holds state: `new XStore(props, deps)`, five numbered
+  sections, changed only by its intents and commands. A part builds its component's store and
+  renders from it. A popup component owns a `PopupStore`, set up by its row of the behavior table.
+- **Contexts** hand a part what it sits in. **Rules** files hold pure decisions. **Ten flows** say
+  how anything moves, each one way ([concepts.md](concepts.md)).
 - **Exceptions** are named next to their rule, justified by something outside our control, known to
   the checks, and rare. One that recurs is a missing unit or flow.
 - **Checks.** Every rule has a script that fails when code breaks it.
@@ -95,14 +101,13 @@ check's list of known failures, which only shrinks. Some classes still carry old
    .NET MAUI) are the references for platform halves.
 3. **Base UI decides behavior.** Where Base UI has a shared internal module, a unit lines up with
    it, so a port maps one upstream module to one unit (§ Lining up with Base UI).
-4. **Narrow, flat, declared.** A block reaches only what it declared. A port never exposes another
-   port or a store. A needer of two providers takes two ports side by side.
+4. **Narrow.** A block reaches only what its deps give it, and a platform service by name.
 5. **One direction.** A unit imports nothing above its layer, types included.
 6. **One way per flow.** Flows may differ from one another; one flow never works two ways.
 7. **The platform decides what it owns.** Where a platform already recognizes something (a long
    press, gesture ownership, a native presentation), it reports the result as a fact, and core
    doesn't decide it again.
-8. **No silent exceptions,** and **rules land with checks.**
+8. **No silent exceptions,** and **rules land with checks,** each with its strength.
 
 **Scope.** Primitives are components and the units under them. Routing belongs to the router; URLs,
 sharing and media capture to the registry or the app.
@@ -175,49 +180,31 @@ its row in the same change: `pnpm lint` fails on a unit without one.
 
 ### Unit anatomy
 
-A file's **role** is what it is. One idea per file, named `<unit>-<idea>`, `.svelte.ts` exactly when
-it uses runes; each file has one role, read from its main export.
+One idea per file, named `<unit>-<idea>`, `.svelte.ts` exactly when it uses runes (§ Folders and
+files). A unit's usual files:
 
-**Core half** (`primitives-core/src/foundation/<unit>/`):
+- **Core half** (`primitives-core/src/foundation/<unit>/`): `index.ts`, its face, whose first line
+  says what the unit is for and which exports only what other folders use; `<unit>-types.ts`, the
+  types its users and platforms share; `<unit>-rules.ts` or `<unit>-<idea>-rules.ts`, pure
+  decisions; one file per block, a `…Session` (one gesture's plain record) in plain `.ts`.
+- **Platform half** (`primitives-<platform>/src/foundation/<unit>/`): `index.ts`; a wiring per block
+  a part drives, `use<Block>(store, () => options) → { props, …named }`; files that read the
+  platform into facts or carry out effects; `<unit>-markers.ts` (internal names, on the web data
+  attributes), `<unit>-attributes.ts` (public styling hooks), `<unit>-context.ts` (a context two
+  components read), and the parts the unit ships.
 
-| Role    | File                                                                                   | Holds                                                                                                                                                                              |
-| ------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| face    | `index.ts`                                                                             | First line: what the unit is for and its flows. Exports only what other folders use                                                                                                |
-| types   | `<unit>-types.ts`                                                                      | The ports it needs (declared here), the facts a platform supplies, its events                                                                                                      |
-| rules   | `<unit>-rules.ts`, `<unit>-<idea>-rules.ts`                                            | Pure decisions                                                                                                                                                                     |
-| block   | `<unit>-<block>.ts` or `.svelte.ts`; a unit's namesake block may be `<unit>.svelte.ts` | One block: `(props, deps)`, numbered sections, `connect()`                                                                                                                         |
-| session | `<unit>-<block>-session.ts`                                                            | F8 only: one gesture's plain record and its per-move functions. It and all it imports are plain `.ts` (no class, `this`, `Platform` or runes), so Lynx's main thread can load them |
-| null    | `<unit>-null.ts`                                                                       | The inert default of each port the unit offers                                                                                                                                     |
-
-**Platform half** (`primitives-<platform>/src/foundation/<unit>/`):
-
-| Role       | File                       | Holds                                                                                     |
-| ---------- | -------------------------- | ----------------------------------------------------------------------------------------- |
-| face       | `index.ts`                 | The names core's declared list asks for, plus this platform's extras                      |
-| wiring     | `<unit>-<block>.svelte.ts` | `use<Block>(port, () => options) → { props, …named }`: facts in, intents and commands out |
-| reader     | `<unit>-<idea>.ts`         | Reads the platform into plain facts                                                       |
-| driver     | `<unit>-<idea>.ts`         | Carries out an effect, or reports a completion                                            |
-| frame      | `<unit>-<block>-frame.ts`  | F8 only: per-move work where the input arrives (on Lynx, main-thread functions)           |
-| key map    | `<unit>-keymap.ts`         | F9 only: this platform's input → move table                                               |
-| markers    | `<unit>-markers.ts`        | The platform's internal names (web: internal data attributes)                             |
-| attributes | `<unit>-attributes.ts`     | Public styling hooks                                                                      |
-| context    | `<unit>-context.ts`        | A context two components read, holding a port                                             |
-| part       | `<unit>-<part>.svelte`     | A part the unit ships                                                                     |
-
-Components keep their own file set (§ Folders and files). The ports a child store needs are declared
-in its own file.
+Components keep their own file set (§ Folders and files).
 
 ### Blocks and members
 
-The last word of a class name says its kind ([glossary.md](glossary.md#name-endings)), and
-`scripts/primitives-names.ts` checks it:
+The last word of a class name says its kind ([glossary.md](glossary.md#name-endings)):
 
-| Kind        | Name                     | Test                                                                  | Platform half                                                     |
-| ----------- | ------------------------ | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Store       | `…Store`                 | A part builds it and renders from it                                  | The part itself                                                   |
-| Behavior    | `…Behavior`              | A block builds it, and it takes a platform service or a fact function | `use<Name>`, only when wiring needs more than calling its intents |
-| Session     | `…Session`               | One gesture or press as a plain record, with no reactivity            | —                                                                 |
-| Plain block | A noun for what it holds | Everything else (`Controllable`, `Presence`, `Emitter`)               | None of its own                                                   |
+| Kind        | Name                     | Is                                                                                                   |
+| ----------- | ------------------------ | ---------------------------------------------------------------------------------------------------- |
+| Store       | `…Store`                 | State over time: a part's own (`SwitchStore`), or one a block owns (`PopupStore`, `PositionerStore`) |
+| Interaction | `…Interaction`           | A block a store owns that turns platform facts into the store's intents (`DismissInteraction`)       |
+| Session     | `…Session`               | One gesture or press as a plain record, with no reactivity                                           |
+| Plain block | A noun for what it holds | Everything else (`Controllable`, `Presence`, `Emitter`)                                              |
 
 A component's `…Handle` is the object a user creates to drive it.
 
@@ -227,7 +214,7 @@ Members are told apart by who calls them and whether they may refuse:
 | --------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | **intent**      | Yes; may refuse, and then returns `boolean` | A part or a wiring, for a user's change                                                  |
 | **command**     | Yes, the block's own state                  | Only the block's owner, or a platform driver. A pushed fact is a command (`measured(…)`) |
-| **query**       | Never                                       | Anyone with the port                                                                     |
+| **query**       | Never                                       | Anyone with the block                                                                    |
 | **`connect()`** | Starts effects, watches and joins           | The owner, once                                                                          |
 
 Anything handed over (to a part, a driver or a callback) is an arrow field; queries and `connect()`
@@ -239,8 +226,8 @@ uses is `#` private.
 A store is a part's own runes class in core: the one the part builds and renders its state from.
 There is one per component (`SwitchStore`, built by its Root), a `<X><Part>Store` for a part that
 holds state its root doesn't, and in a unit, a store for what a shared part holds
-(`PopupTriggerStore`, `PositionerStore`). `PopupStore` is the shared object each popup kind owns (it
-becomes `PopupBehavior`): the kind declares `readonly popup` and assigns it in its constructor
+(`PopupTriggerStore`, `PositionerStore`). `PopupStore` is the shared object each popup kind owns:
+the kind declares `readonly popup` and assigns it in its constructor
 (`this.popup = new PopupStore(props, { ...deps, kind, hooks, answers })`). The open pipeline is
 `PopupStore`'s (the `PopupOpenPipeline` it owns runs every change through the same steps), and so
 are the kind's fixed answers, from the kind's row of the behavior table. The kind passes hooks for
@@ -279,23 +266,18 @@ its steps of the pipeline and a plain function for each answer that follows its 
   (`hoverPopupEnabled: () => !this.disabled`), cached by the object that reads it; no private
   `$derived` whose only reader is that function. Never a `$derived` of a constant.
 
-### Ports
+### Deps
 
-Every block has three faces: what it **needs** (its deps: ports to other blocks, named platform
-services, fact functions), what it **offers** (the ports its needers declared), and what **a
-platform supplies** (facts and drivers, listed in its unit's types file).
+What a block needs comes in its deps: the stores of the blocks it works with, the platform services
+it uses, and fact functions.
 
-- **The needer declares the port,** in its own file, named `<Needer><Provider>Port`. `dismiss`
-  declares what it needs of a popup, and `popup` implements it, so arrows point down the layers.
-- **Flat.** A port exposes no other port or store. A tab takes the root's, the list's and the
-  composite's ports side by side, as `Tabs.Tab` does in Base UI.
-- **A `…Deps` field never names a concrete `…Store` or `…Behavior`.**
-- **Every port has an inert default** in its unit's `<unit>-null.ts`, so an item works without its
-  list.
-- **The provider builds a child's deps** (`list.tabDeps()`), so platforms assemble nothing.
-- **A block names the platform services it uses** in its deps (`scheduler`, `focus`), never the
-  whole `Platform` and never through a parent. A fact it pulls is a named function returning plain
-  values.
+- **A block names the platform services it uses** (`scheduler`, `focus`), never the whole `Platform`
+  and never through a parent. A fact it pulls is a named function returning plain values.
+- **A part's store takes its root's store** (`TabsTabStore` takes `TabsListStore`). Where a reader
+  needs less than the store, or the store's value generic gets in the way, the provider publishes a
+  narrower interface, a `…View` or `…Port` (`AccordionRootView`, `RadioGroupView`), and its context
+  holds that.
+- A provider a part may sit outside has a null object for it (`form-null.ts`).
 
 ### Contexts
 
@@ -304,9 +286,8 @@ never reads one. The root calls `Context.set(…)`, the others `Context.get("<X>
 names the part in its error, or `Context.getOr(null)` for an optional parent. A context that has a
 value outside any provider (a null field, the `ltr` direction) carries it:
 `defineContext(provider, { fallback })`, read with `Context.current()`; no reader writes a default.
-**A context holds a port** (or a plain id, a popup node's), never a store class. A port has no value
-generic, so a generic store needs no second, non-generic copy of its type for its context. A context
-two components read lives in the `foundation/<unit>/` of its idea.
+A context holds what its readers need: a store, a narrower `…View` or `…Port`, or a plain id (a
+popup node's). A context two components read lives in the `foundation/<unit>/` of its idea.
 
 ### The ten flows
 
@@ -318,7 +299,7 @@ Everything that moves does so one of ten ways. Each has one pattern, a twin and 
 | **F1 intent**        | A user's change, which may be refused | A handler calls one intent `(value, details, facts)`; the user's `on…Change` runs first and may `cancel()`          |
 | **F2 fact**          | What the platform saw                 | Pulled with the call or from a named fact function; pushed as a command when it arrives later                       |
 | **F3 effect**        | Core asks the platform to act         | A `Platform` service, or an emitted event a platform driver handles; a late completion comes back by F2             |
-| **F4 membership**    | A child joins its parent              | The child's `connect()` calls `join()` through the parent's port with its identity and facts, and keeps the release |
+| **F4 membership**    | A child joins its parent              | The child's `connect()` calls `join()` through the parent's view with its identity and facts, and keeps the release |
 | **F5 reaction**      | A store follows a changing input      | A `watch` in the reacting store's `connect()`, which changes state only through the store's own intents             |
 | **F6 notification**  | One tells many                        | An `Emitter` the sender owns; `on` returns the removal                                                              |
 | **F7 transition**    | Mounting and exiting                  | `Presence` holds the status; a platform driver reports completion                                                   |
@@ -411,10 +392,10 @@ then one `<Part>` (or, for a part built on a shared part, that component as its 
 A wiring function is what a part calls in section 3. It translates events into intents and applies
 store state; it decides nothing.
 
-- **Two forms.** The port form, `useX(port, () => options, fixed?)`, or `useX(port)` without
-  options: the first parameter is the port the wiring drives, never a store class. The options form,
-  `useX(() => ({ popup, … }), fixed?)`, for a trigger-side wiring whose popup can change while the
-  trigger is mounted, because a handle gives it another store: `useHoverTrigger`,
+- **Two forms.** The direct form, `useX(view, () => options, fixed?)`, or `useX(view)` without
+  options: the first parameter is the store, or its narrower `…View`, that the wiring drives. The
+  options form, `useX(() => ({ popup, … }), fixed?)`, for a trigger-side wiring whose popup can
+  change while the trigger is mounted, because a handle gives it another store: `useHoverTrigger`,
   `useDismissTrigger`, `useOpenMethod`, `useTriggerFocusGuards` and core's `useTriggerRegistration`.
   `fixed` is read once: ids and the part's public name.
 - **Options** are read inside deriveds and handlers, never destructured at init. A value the wiring
@@ -435,9 +416,7 @@ store state; it decides nothing.
   once (`on` adds them a microtask late), and non-capture listeners on elements a portal renders
   outside the app root (they stop Svelte's delegated handlers there and above). Those stay native
   `addEventListener`, each with a comment saying why.
-- A popup's inner wirings take the ports of the units they wire (`dismiss`, `position`, `hover`,
-  `focus-scope`), and a port for the whole popup only where a part really needs it. Today they take
-  the one `PopupView`, which these ports replace.
+- A popup's inner wirings take the one `PopupView`.
 
 ### Folders and files
 

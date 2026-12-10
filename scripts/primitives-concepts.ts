@@ -11,8 +11,7 @@
 // lifetime entry point in core but one `connect()` without arguments. No Positioner placement prop
 // declared in a component's props unless they extend `AnchoredPositionerProps`. No exit-animation
 // wait written out, and no dismiss bubbling written as a fixed object. In core, no key name outside
-// the `move` unit, and no block that takes the whole `Platform`. No `…Deps` field that names a
-// concrete `…Store` or `…Behavior`, and no context that holds a class.
+// the `move` unit, and no block that takes the whole `Platform`.
 //
 //   node scripts/primitives-concepts.ts
 
@@ -209,125 +208,6 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: it names the services it uses in its deps.",
 	"packages/primitives-core/src/foundation/popup/popup-types.ts#whole-platform":
 		"todo: it names the services it uses in its deps.",
-	// Ports (architecture.md § Ports and § Contexts), from the restructure's dry run.
-	"packages/primitives-core/src/components/accordion/accordion-trigger-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/avatar/avatar-fallback-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/avatar/avatar-image-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/checkbox/checkbox-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/collapsible/collapsible-panel-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/collapsible/collapsible-trigger-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/drawer/drawer-stack-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/drawer/drawer-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/drawer/drawer-swipe-area-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/navigation-menu/navigation-menu-content-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/navigation-menu/navigation-menu-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/navigation-menu/navigation-menu-trigger-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/number-field/number-field-scrub-area-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/number-field/number-field-stepper-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/otp-field/otp-field-input-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/select/select-item-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/select/select-scroll-arrow-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/select/select-trigger-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/slider/slider-thumb-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/tabs/tabs-indicator-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/tabs/tabs-list-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/tabs/tabs-panel-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/tabs/tabs-tab-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/toast/toast-root-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/toolbar/toolbar-group-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/components/toolbar/toolbar-item-store.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/foundation/collection/collection-item.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-core/src/foundation/popup/popup-open-record.svelte.ts#store-dep":
-		"todo: its deps take the ports it declares.",
-	"packages/primitives-web/src/components/accordion/accordion-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/avatar/avatar-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/checkbox-group/checkbox-group-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/checkbox/checkbox-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/collapsible/collapsible-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/combobox/combobox-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/dialog/dialog-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/drawer/drawer-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/meter/meter-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/navigation-menu/navigation-menu-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/number-field/number-field-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/otp-field/otp-field-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/popover/popover-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/preview-card/preview-card-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/progress/progress-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/radio/radio-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/scroll-area/scroll-area-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/select/select-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/slider/slider-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/switch/switch-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/tabs/tabs-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/toast/toast-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/toolbar/toolbar-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/components/tooltip/tooltip-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/foundation/composite/composite-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/foundation/form/form-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/foundation/kernel/kernel-csp.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/foundation/kernel/kernel-direction.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/foundation/popup/popup-context.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/foundation/popup/popup-layout.svelte.ts#context-class":
-		"todo: its contexts hold ports.",
-	"packages/primitives-web/src/foundation/portal/portal-context.ts#context-class":
-		"todo: its contexts hold ports.",
 };
 
 /** Where the primitives packages of `root` do a settled concept's job another way. */
@@ -393,7 +273,7 @@ export function checkPrimitivesConcepts(root: string): string[] {
 				if (whole !== null) {
 					findings.push({
 						key: `${file}#whole-platform`,
-						message: `${file}:${lineOf(whole.index)}: a block takes the whole \`Platform\`. Name the services it uses in its deps (\`scheduler\`, \`focus\`) (contributing/architecture.md § Ports).`,
+						message: `${file}:${lineOf(whole.index)}: a block takes the whole \`Platform\`. Name the services it uses in its deps (\`scheduler\`, \`focus\`) (contributing/architecture.md § Deps).`,
 					});
 				}
 			}
@@ -557,7 +437,6 @@ export function checkPrimitivesConcepts(root: string): string[] {
 			}
 		}
 	}
-	findings.push(...checkPorts(root));
 	return unexempted(findings, EXEMPTIONS, "scripts/primitives-concepts.ts");
 }
 
@@ -565,50 +444,6 @@ export function checkPrimitivesConcepts(root: string): string[] {
  * Whether the class whose name ends at `at` in `code` extends another: its `extends` comes after
  * its type parameters, whose own `extends` are constraints.
  */
-/** A `…Deps` interface and its body. */
-const DEPS_INTERFACE = /\binterface\s+(\w+Deps)\b[^{]*\{([\s\S]*?)\n\}/g;
-const DEPS_FIELD = /^\s*(?:readonly\s+)?(\w+)\??\s*:(.*\b([A-Z]\w*(?:Store|Behavior))\b.*)$/gm;
-const CONTEXT_TYPE = /\bdefineContext<\s*([A-Z]\w*)/g;
-const CLASS_NAME = /^\s*(?:export\s+)?(?:abstract\s+)?class\s+([A-Z]\w*)/gm;
-
-/**
- * Ports (architecture.md § Ports): a `…Deps` field never names a concrete `…Store` or `…Behavior`,
- * and a context holds a port, never a class. A flat port also ends reach-through chains, so they
- * get no rule of their own.
- */
-function checkPorts(root: string): Finding[] {
-	const files = PRIMITIVES.flatMap((pkg) => {
-		const src = join(root, "packages", pkg, "src");
-		return existsSync(src) ? sourceFiles(root, { under: src, names: /\.(?:ts|svelte)$/ }) : [];
-	}).map(({ file, path }) => ({ file, code: codeText(readFileSync(path, "utf8"), file).code }));
-	const classes = new Set(
-		files.flatMap(({ code }) => [...code.matchAll(CLASS_NAME)].map((m) => m[1]!)),
-	);
-	const findings: Finding[] = [];
-	for (const { file, code } of files) {
-		const fields = [...code.matchAll(DEPS_INTERFACE)].flatMap(([, deps, body]) =>
-			[...body!.matchAll(DEPS_FIELD)].map((m) => `${deps}.${m[1]} (${m[3]})`),
-		);
-		if (fields.length > 0) {
-			findings.push({
-				key: `${file}#store-dep`,
-				message: `${file}: ${fields.join(", ")} names a concrete class in its deps. Take the port the needer declares, \`<Needer><Provider>Port\` (contributing/architecture.md § Ports).`,
-			});
-		}
-		if (file.startsWith("packages/primitives-core/")) continue;
-		const typed = [...code.matchAll(CONTEXT_TYPE)]
-			.map((m) => m[1]!)
-			.filter((name) => classes.has(name));
-		if (typed.length > 0) {
-			findings.push({
-				key: `${file}#context-class`,
-				message: `${file}: a context holds ${[...new Set(typed)].join(", ")}, a class. A context holds a port (contributing/architecture.md § Contexts).`,
-			});
-		}
-	}
-	return findings;
-}
-
 function extendsAnother(code: string, at: number): boolean {
 	let index = at;
 	if (code[index] === "<") {
