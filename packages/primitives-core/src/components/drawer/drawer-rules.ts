@@ -1,14 +1,10 @@
-import {
-	canSwipeFromScrollEdgeOnMove,
-	type ScrollMetrics,
-	getDisplacement,
-	type SwipeAxis,
-	type SwipeDirection,
-} from "../../foundation/gesture/index.js";
+import { canSwipeFromScrollEdgeOnMove } from "../../foundation/gesture/gesture-swipe-scroll.js";
+import { getDisplacement } from "../../foundation/gesture/gesture-swipe.js";
+import type { ScrollMetrics, SwipeAxis, SwipeDirection } from "../../foundation/gesture/index.js";
 // Drawer's own decisions, as pure functions in four groups below: snap points, a released swipe,
 // Drawer.SwipeArea's gesture and touch arbitration. No reactive state, so any thread can call them.
 import type { Point } from "../../foundation/kernel/index.js";
-import { clamp } from "../../foundation/number/index.js";
+import { clamp } from "../../foundation/number/number-range.js";
 import type { DrawerSnapPoint } from "./drawer-types.js";
 
 // Snap points: their heights and offsets in a measured viewport, and the drag math over them.

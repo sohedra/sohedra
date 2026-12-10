@@ -1,12 +1,8 @@
 // The decisions every popup shares, as pure functions: facts in, outcome out. No state, no Svelte
 // and no platform, so any thread can import them.
 
-import {
-	type InteractionEventType,
-	REASONS,
-	type InstantType,
-	type InteractionType,
-} from "../kernel/index.js";
+import type { InteractionEventType, InstantType, InteractionType } from "../kernel/index.js";
+import { REASONS } from "../kernel/kernel-reasons.js";
 
 /** Whether an event of this type is a press or a key. */
 export function isClickLikeEventType(type: InteractionEventType | undefined): boolean {

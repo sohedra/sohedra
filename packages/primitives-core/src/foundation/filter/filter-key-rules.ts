@@ -1,4 +1,5 @@
-import { isCrossAxisOpenKey, isMainAxisKey, type ListOrientation } from "../collection/index.js";
+import { isCrossAxisOpenKey, isMainAxisKey } from "../collection/collection-rules.js";
+import type { ListOrientation } from "../collection/index.js";
 import type { KeyInput } from "../kernel/index.js";
 
 /** What a key does while a filter input owns the keyboard. */

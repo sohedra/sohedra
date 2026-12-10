@@ -212,5 +212,33 @@
 				],
 			},
 		},
+		{
+			// A rules file reaches no runes, because Lynx's main thread loads it: it imports another
+			// unit's pure files by name, never an index.js that may hold runes, and nothing of Svelte.
+			// \`scripts/primitives-layout.ts\` follows the imports and fails on any that reaches runes.
+			"files": ["src/**/*-rules.ts"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": [
+									"**",
+									"!esm-env",
+									"!@floating-ui/core",
+									"!./**",
+									"!../**",
+									"**/components/**",
+									"**/*.svelte",
+									"**/*.svelte.js",
+								],
+								"message": "A rules file imports pure files by name (another unit's leaf file, not its index.js) and nothing of Svelte: Lynx's main thread loads it.",
+							},
+						],
+					},
+				],
+			},
+		},
 	],
 }

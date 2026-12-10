@@ -1,4 +1,4 @@
-import { REASONS } from "../../foundation/kernel/index.js";
+import { REASONS } from "../../foundation/kernel/kernel-reasons.js";
 import type { PasswordFieldRootChangeEventReason } from "./password-field-types.js";
 
 /**

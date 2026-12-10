@@ -186,8 +186,9 @@ files). A unit's usual files:
 
 - **Core half** (`primitives-core/src/foundation/<unit>/`): `index.ts`, its face, whose first line
   says what the unit is for and which exports only what other folders use; `<unit>-types.ts`, the
-  types its users and platforms share; `<unit>-rules.ts` or `<unit>-<idea>-rules.ts`, pure
-  decisions; one file per block, a `…Session` (one gesture's plain record) in plain `.ts`.
+  types its users and platforms share; `<unit>-rules.ts` or `<unit>-<idea>-rules.ts`, pure decisions
+  that reach no runes (§ Imports); one file per block, a `…Session` (one gesture's plain record) in
+  plain `.ts`.
 - **Platform half** (`primitives-<platform>/src/foundation/<unit>/`): `index.ts`; a wiring per block
   a part drives, `use<Block>(store, () => options) → { props, …named }`; files that read the
   platform into facts or carry out effects; `<unit>-markers.ts` (internal names, on the web data
@@ -478,6 +479,9 @@ Added only when needed: `<x>-rules.ts`, `<x>-<part>-store.svelte.ts` and `<x>-ha
 - **Through the face:** a component reads a unit, and a platform reads core, only through an
   `index.js`. A unit imports its own files by name, a lower unit through its `index.js`, and no
   component. The kernel imports nothing else of its package. The packages' lint configs hold this.
+- **A rules file reaches no runes** (MUST), because Lynx's main thread loads it: it imports another
+  unit's pure files by name, never an `index.js` that may hold runes, and nothing of Svelte. The
+  layout check follows its imports and fails on any that reaches runes.
 - **Imports point down:** components → foundation; a platform → core; never back.
 - **A component imports another only from a written list:** one built on another (AlertDialog and
   Drawer on Dialog; ContextMenu and Menubar on Menu, and Menu on them; Autocomplete on Combobox;

@@ -1,6 +1,6 @@
 // The pure decisions of a list's selection: how item values compare with the selected value, how
 // values and items read as labels and as the strings a form submits.
-import { serializeValue } from "../form/index.js";
+import { serializeValue } from "../form/form-serialized-value.js";
 import type { ItemGroup, LabeledItems, LabeledItem } from "./list-selection-types.js";
 
 function hasOwn(record: object, key: string): boolean {

@@ -1,13 +1,12 @@
-// The pure rules of a roving tab stop: the keys it moves with, the modifiers that stop it, a text
-// field keeping its caret's keys, and the step one key makes along its orientation.
 import {
-	type DisabledIndices,
 	findNonDisabledIndex,
 	getMaxIndex,
 	getMinIndex,
 	isIndexOutOfBounds,
-	type NavigableList,
-} from "../collection/index.js";
+} from "../collection/collection-rules.js";
+// The pure rules of a roving tab stop: the keys it moves with, the modifiers that stop it, a text
+// field keeping its caret's keys, and the step one key makes along its orientation.
+import type { DisabledIndices, NavigableList } from "../collection/index.js";
 import type { KeyInput, Orientation, TextDirection } from "../kernel/index.js";
 
 const ARROW_UP = "ArrowUp";
