@@ -1,4 +1,3 @@
-import { focusStaysInPopupTree } from "@sohedra/primitives-core/foundation/dismiss";
 import {
 	type ClosingEvent,
 	closeInputType,
@@ -287,7 +286,7 @@ export function useFocusManager(
 				nextFocusable(),
 			].some((guard) => guard === relatedTarget);
 		return !(
-			focusStaysInPopupTree(popup.platform.tree.contains, popup, relatedTarget) ||
+			popup.dismiss.focusStaysInTree(relatedTarget) ||
 			contains(portal?.portalNode, relatedTarget) ||
 			insideElements().some(
 				(element) => element === relatedTarget || contains(element, relatedTarget),

@@ -1,7 +1,6 @@
 // One popup's dismissal by Escape, a press on a trigger or a press outside it: the press being
-// followed, its timers and the calls a platform makes with what happened. The platform reports the
-// element a press landed on; where that is and what the press means are decided here, with the
-// functions of `dismiss-rules.ts` and the platform's `tree.contains`.
+// followed, its timers and the platform's calls. The platform reports the element a press landed
+// on; where that is and what it means are decided here, with `dismiss-rules.ts` and `tree.contains`.
 
 import {
 	type ChangeEventDetails,
@@ -18,6 +17,7 @@ import {
 import { claimLayer, isClaimedAbove, nextLayer } from "./dismiss-layers.js";
 import {
 	escapeStopsHere,
+	focusStaysInPopupTree,
 	hasBlockingChild,
 	isIgnoredOutsidePress,
 	isTrailingClick,
@@ -178,6 +178,11 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	get insideTree(): boolean {
 		const view = this.#view;
 		return this.#inside || (view.tree?.isInside(view.nodeId) ?? false);
+	}
+
+	/** Whether focus moving to `to` stays in the popup's tree (see `focusStaysInPopupTree`). */
+	focusStaysInTree(to: T["element"] | null): boolean {
+		return focusStaysInPopupTree(this.#view.platform.tree.contains, this.#view, to);
 	}
 
 	/** The press type for the pointer of the press being followed. */
