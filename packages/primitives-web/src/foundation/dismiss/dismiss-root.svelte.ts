@@ -6,6 +6,7 @@ import {
 	getInteractionEventType,
 	getPointerType,
 	getTarget,
+	getTargetElement,
 	isMouseEvent,
 	isVirtualClick,
 	ownerDocument,
@@ -13,12 +14,7 @@ import {
 	type WebTypes,
 } from "../kernel/index.js";
 import { claimPageEscape, closeOnPageEscape } from "./dismiss-escape.js";
-import {
-	isEventWithinPopupTree,
-	isEventWithinOwnElements,
-	isEventWithinPopup,
-	isSparedPressTarget,
-} from "./dismiss-press-target.js";
+import { isIgnoredPressTarget } from "./dismiss-press-target.js";
 
 /**
  * Runs `listener` once `event` reaches its target. A stopped event never arrives: the next event
@@ -70,21 +66,19 @@ export function useDismissRoot(
 	const enabled = $derived(dismiss.enabled);
 
 	/**
-	 * A press as the dismissal is told of it. Where it landed is worked out when the dismissal
-	 * reads it, while the event is still being dispatched.
+	 * A press as the dismissal is told of it: the element it landed on. What only the page can tell
+	 * is worked out when the dismissal reads it, while the event is still being dispatched.
 	 */
 	function toPress(event: MouseEvent | PointerEvent | TouchEvent): OutsidePress<WebTypes> {
 		return {
 			event,
 			eventType: getInteractionEventType(event),
-			get inOwnElements() {
-				return isEventWithinOwnElements(popup, event);
-			},
+			target: getTargetElement(event),
 			get pressBacked() {
 				return isMouseEvent(event) && event.detail !== 0 && !isVirtualClick(event);
 			},
-			get spared() {
-				return isSparedPressTarget(popup, event);
+			get ignored() {
+				return isIgnoredPressTarget(popup, event);
 			},
 			get dismissible() {
 				return dismissible?.(event);
@@ -94,7 +88,7 @@ export function useDismissRoot(
 
 	// A press through the popup is its layer's, before any popup's target listener reads it.
 	function claimPress(event: MouseEvent | PointerEvent | TouchEvent) {
-		dismiss.claimPress(event, isEventWithinPopup(popup, event));
+		dismiss.claimPress(event, getTargetElement(event));
 	}
 
 	function onPressCapture(event: PointerEvent | MouseEvent) {
@@ -120,9 +114,7 @@ export function useDismissRoot(
 	function onPressEndCapture(event: PointerEvent | MouseEvent) {
 		dismiss.pressEnd({
 			canceled: event.type === "pointercancel",
-			get endedInTree() {
-				return isEventWithinPopupTree(popup, event);
-			},
+			target: getTargetElement(event),
 			get dismissible() {
 				return dismissible?.(event);
 			},
@@ -132,7 +124,7 @@ export function useDismissRoot(
 	function onTouchStartCapture(event: TouchEvent) {
 		dismiss.touchSeen();
 		addTargetListenerOnce(event, (targetEvent) => {
-			dismiss.touchStart(touchPoint(targetEvent), isEventWithinOwnElements(popup, targetEvent));
+			dismiss.touchStart(touchPoint(targetEvent), getTargetElement(targetEvent));
 		});
 	}
 

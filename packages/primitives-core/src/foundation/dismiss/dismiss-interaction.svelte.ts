@@ -1,6 +1,7 @@
 // One popup's dismissal by Escape, a press on a trigger or a press outside it: the press being
-// followed, its timers and the calls a platform makes with what happened. The platform finds where
-// a press landed; what the press means is decided here, with the functions of `dismiss-rules.ts`.
+// followed, its timers and the calls a platform makes with what happened. The platform reports the
+// element a press landed on; where that is and what the press means are decided here, with the
+// functions of `dismiss-rules.ts` and the platform's `tree.contains`.
 
 import {
 	type ChangeEventDetails,
@@ -20,6 +21,10 @@ import {
 	hasBlockingChild,
 	isIgnoredOutsidePress,
 	isTrailingClick,
+	landedInOwnElements,
+	landedInPopup,
+	landedInPopupTree,
+	landedOnTrigger,
 	LONG_TOUCH_MS,
 	type OutsidePressEvent,
 	pressEndOutcome,
@@ -68,7 +73,7 @@ export interface EscapeOutcome {
 }
 
 /**
- * A press outside the popup, as the platform saw it. `spared` and `pressBacked` are read only
+ * A press outside the popup, as the platform saw it. `ignored` and `pressBacked` are read only
  * when the press would otherwise dismiss, so a platform may work them out on demand.
  */
 export interface OutsidePress<T extends PlatformTypes = PlatformTypes> {
@@ -76,15 +81,15 @@ export interface OutsidePress<T extends PlatformTypes = PlatformTypes> {
 	readonly event: PlatformEvent<T, OutsidePressReason>;
 	/** Core's word for the event: `click` for the end of a press, anything else for its start or a touch. */
 	readonly eventType: InteractionEventType | undefined;
-	/** Whether the event passed through the popup or the element it is anchored to. */
-	readonly inOwnElements: boolean;
+	/** The element the press landed on (innermost), or `null` when it landed on none. */
+	readonly target: T["element"] | null;
 	/** Whether a click reports a press behind it: not one from the keyboard or assistive technology. */
 	readonly pressBacked: boolean;
 	/**
-	 * Whether the press landed where one never dismisses: another trigger, a popup nested in this
-	 * one, an element added after the popup opened, a scrollbar.
+	 * Whether the platform alone sees that the press never dismisses: it landed on an element added
+	 * after the popup opened, or on a scrollbar. Core decides triggers and nested popups itself.
 	 */
-	readonly spared: boolean;
+	readonly ignored: boolean;
 	/**
 	 * Whether the popup's kind lets this press dismiss it, by its own test of where and how it
 	 * landed (a dialog: the main button, and its own backdrop when it has one). Read only when the
@@ -101,7 +106,14 @@ export interface DismissInteractionDeps<T extends PlatformTypes = PlatformTypes>
 	 */
 	readonly popup: Pick<
 		DismissPopupView<T>,
-		"open" | "tree" | "nodeId" | "platform" | "dismissBubbles"
+		| "open"
+		| "tree"
+		| "nodeId"
+		| "platform"
+		| "dismissBubbles"
+		| "positionerElement"
+		| "anchorElement"
+		| "triggers"
 	>;
 	/** Closes the popup with the dismissal's details. */
 	readonly close: (details: DismissChangeDetails<T>) => void;
@@ -303,9 +315,9 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 		}
 	};
 
-	/** A press began. `inPopup`: on the popup's own subtree, not a popup nested in it. */
-	pressStart = (button: number, inPopup: boolean): void => {
-		if (!this.#view.open || !this.enabled || button !== 0 || !inPopup) {
+	/** A press began in the popup's element, on `target`. */
+	pressStart = (button: number, target: T["element"] | null): void => {
+		if (!this.#view.open || !this.enabled || button !== 0 || !this.#inPopup(target)) {
 			return;
 		}
 		if (!this.#pressStartedInside) {
@@ -327,11 +339,11 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	// Presses anywhere, while the popup is open
 
 	/**
-	 * A press event is on its way to its target. `inPopup`: it passes through the popup, which then
-	 * claims it, so popups opened before this one don't take it as a press outside them.
+	 * A press event is on its way to `target`. One that lands in the popup is claimed, so popups
+	 * opened before this one don't take it as a press outside them.
 	 */
-	claimPress = (event: PlatformEvent<T, OutsidePressReason>, inPopup: boolean): void => {
-		if (this.#view.open && inPopup) {
+	claimPress = (event: PlatformEvent<T, OutsidePressReason>, target: T["element"] | null): void => {
+		if (this.#view.open && this.#inPopup(target)) {
 			claimLayer(event, this.#layer);
 		}
 	};
@@ -367,7 +379,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 			touch ||
 			!this.#view.open ||
 			!this.enabled ||
-			press.inOwnElements
+			this.#inOwnElements(press.target)
 		) {
 			return;
 		}
@@ -380,7 +392,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 		const pressType = this.pressType;
 		if (isIgnoredOutsidePress(press.eventType, pressType)) {
 			// A new press outside clears leftover drag-out suppression, so its click can dismiss.
-			if (press.eventType !== "click" && !press.inOwnElements) {
+			if (press.eventType !== "click" && !this.#inOwnElements(press.target)) {
 				this.#suppressionTimeout.clear();
 				this.#suppressNextOutsideClick = false;
 			}
@@ -391,7 +403,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 			this.clearInside();
 			return;
 		}
-		if (isClaimedAbove(press.event, this.#layer) || press.spared) {
+		if (isClaimedAbove(press.event, this.#layer) || this.#spared(press)) {
 			return;
 		}
 		if (pressType === "intentional") {
@@ -435,8 +447,8 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 		}
 		if (
 			isClaimedAbove(press.event, this.#layer) ||
-			press.inOwnElements ||
-			press.spared ||
+			this.#inOwnElements(press.target) ||
+			this.#spared(press) ||
 			press.dismissible === false
 		) {
 			return;
@@ -451,13 +463,13 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/**
-	 * A press ended or was cancelled, anywhere. `endedInTree` (in the popup, its anchor or a nested
-	 * popup) is read only for a press that began inside; `dismissible` (as for {@link OutsidePress})
-	 * only for a press dragged out, whose next outside click it otherwise keeps from dismissing.
+	 * A press ended or was cancelled, anywhere, on `target`. `dismissible` (as for
+	 * {@link OutsidePress}) is read only for a press dragged out, whose next outside click it
+	 * otherwise keeps from dismissing.
 	 */
 	pressEnd = (end: {
 		readonly canceled: boolean;
-		readonly endedInTree: boolean;
+		readonly target: T["element"] | null;
 		readonly dismissible?: boolean | undefined;
 	}): void => {
 		// A cancelled gesture makes no click; a finished one keeps the press for the click after it.
@@ -477,7 +489,9 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 			pressType,
 			canceled: end.canceled,
 			startPrevented,
-			endedInTree: !end.canceled && end.endedInTree,
+			endedInTree:
+				!end.canceled &&
+				landedInPopupTree(this.#view.platform.tree.contains, this.#view, end.target),
 		});
 		if (outcome === "suppress-immediate") {
 			this.#suppressNextOutsideClick = true;
@@ -498,9 +512,14 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 		this.#pointerType = "touch";
 	};
 
-	/** A touch reached its target. `point`: where it is, or `null` when the platform has none. */
-	touchStart = (point: Point | null, inOwnElements: boolean): void => {
-		if (this.pressType !== "sloppy" || !this.#view.open || !this.enabled || inOwnElements) {
+	/** A touch reached `target`. `point`: where it is, or `null` when the platform has none. */
+	touchStart = (point: Point | null, target: T["element"] | null): void => {
+		if (
+			this.pressType !== "sloppy" ||
+			!this.#view.open ||
+			!this.enabled ||
+			this.#inOwnElements(target)
+		) {
 			return;
 		}
 		if (point) {
@@ -522,7 +541,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	/** The touch moved: far enough, it dismisses when it ends, or at once. */
 	touchMove = (point: Point | null, press: OutsidePress<T>): void => {
 		const touch = this.#touch;
-		if (this.pressType !== "sloppy" || !touch || press.inOwnElements || !point) {
+		if (this.pressType !== "sloppy" || !touch || this.#inOwnElements(press.target) || !point) {
 			return;
 		}
 		const outcome = touchMoveOutcome(touch.startX, touch.startY, point.x, point.y);
@@ -539,7 +558,7 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 	/** The touch ended. */
 	touchEnd = (press: OutsidePress<T>): void => {
 		const touch = this.#touch;
-		if (this.pressType !== "sloppy" || !touch || press.inOwnElements) {
+		if (this.pressType !== "sloppy" || !touch || this.#inOwnElements(press.target)) {
 			return;
 		}
 		if (touch.dismissOnEnd) {
@@ -601,6 +620,25 @@ export class DismissInteraction<T extends PlatformTypes = PlatformTypes> {
 		this.#longTouchTimeout.clear();
 		this.#compositionTimeout.clear();
 	};
+
+	#inPopup(target: T["element"] | null): boolean {
+		return landedInPopup(this.#view.platform.tree.contains, this.#view, target);
+	}
+
+	#inOwnElements(target: T["element"] | null): boolean {
+		return landedInOwnElements(this.#view.platform.tree.contains, this.#view, target);
+	}
+
+	// Where a press never dismisses: another trigger, an element only the platform can tell about,
+	// or a popup nested in this one.
+	#spared(press: OutsidePress<T>): boolean {
+		const contains = this.#view.platform.tree.contains;
+		return (
+			landedOnTrigger(contains, this.#view.triggers, press.target) ||
+			press.ignored ||
+			landedInPopupTree(contains, this.#view, press.target)
+		);
+	}
 
 	#resetPressStart(): void {
 		this.#pressStartedInside = false;

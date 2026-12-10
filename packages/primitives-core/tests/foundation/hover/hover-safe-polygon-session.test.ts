@@ -82,6 +82,7 @@ describe("SafePolygonSession", () => {
 			context: {
 				open: true,
 				positionerElement: null,
+				popupElement: null,
 				anchorElement: null,
 				dismissBubbles: { escapeKey: false, outsidePress: true },
 			},

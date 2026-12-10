@@ -5,6 +5,7 @@ import {
 	REASONS,
 	type Scheduler,
 	Timeout,
+	type TreeService,
 } from "../../foundation/kernel/index.js";
 import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
 import type { MenuRootChangeEventDetails } from "../menu/index.js";
@@ -21,6 +22,7 @@ type OpenDetails<T extends PlatformTypes> = Omit<
 export interface ContextMenuTriggerMenuPort<T extends PlatformTypes> {
 	readonly popup: {
 		readonly open: boolean;
+		readonly positionerElement: T["element"] | null;
 		setOpen(open: boolean, details: OpenDetails<T>, source?: OpenChangeSource): boolean;
 	};
 	/** Whether the menu ignores user interaction. */
@@ -50,6 +52,8 @@ export interface ContextMenuTriggerStoreDeps<T extends PlatformTypes> {
 	readonly contextMenu: ContextMenuTriggerContextMenuPort;
 	/** The platform's timers. */
 	readonly scheduler: Scheduler;
+	/** The platform's tree, to tell where the release landed. */
+	readonly tree: TreeService<T>;
 }
 
 /**
@@ -60,6 +64,7 @@ export interface ContextMenuTriggerStoreDeps<T extends PlatformTypes> {
 export class ContextMenuTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #menu: ContextMenuTriggerMenuPort<T>;
+	readonly #tree: TreeService<T>;
 	readonly #contextMenu: ContextMenuTriggerContextMenuPort;
 
 	// 2. Owned objects
@@ -76,6 +81,7 @@ export class ContextMenuTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	constructor(deps: ContextMenuTriggerStoreDeps<T>) {
 		this.#menu = deps.menu;
 		this.#contextMenu = deps.contextMenu;
+		this.#tree = deps.tree;
 		this.longPress = new ContextMenuLongPress(deps.scheduler);
 		this.#releaseTimeout = new Timeout(deps.scheduler);
 	}
@@ -127,7 +133,7 @@ export class ContextMenuTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	 * opening: it came late, outside the positioner and the menu tree.
 	 */
 	released = (
-		source: ContextMenuReleaseSource,
+		source: ContextMenuReleaseSource<T>,
 		event: PlatformEvent<T, typeof REASONS.cancelOpen>,
 	): boolean => {
 		this.#menu.pressGesture.reset();
@@ -136,7 +142,10 @@ export class ContextMenuTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		}
 		this.#releaseTimeout.clear();
 		this.#releaseAllowed = false;
-		if (source.insidePositioner || source.rootOwnerId === this.#menu.rootId) {
+		if (
+			this.#tree.contains(this.#menu.popup.positionerElement, source.target) ||
+			source.rootOwnerId === this.#menu.rootId
+		) {
 			return false;
 		}
 		this.#menu.closeTree(REASONS.cancelOpen, event);

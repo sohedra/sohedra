@@ -1,5 +1,5 @@
-// Where a press landed, relative to a popup: in its own elements, in a popup nested in it, or on
-// something a press never dismisses for. The dismiss behaviour asks these.
+// What only the page can tell about where an outside press landed: on something a press never
+// dismisses for. Core decides the rest from the target.
 
 import type { DismissPopupView } from "@sohedra/primitives-core/foundation/dismiss";
 
@@ -16,10 +16,6 @@ import {
 	type WebTypes,
 } from "../kernel/index.js";
 import { INERT_MARKER } from "../popup-base/index.js";
-
-function isEventTargetWithin(event: Event, node: Node | null | undefined) {
-	return node != null && event.composedPath().includes(node);
-}
 
 function isRootElement(element: Element) {
 	return element.matches("html,body");
@@ -49,41 +45,12 @@ function isScrollbarPress(event: MouseEvent | PointerEvent | TouchEvent, target:
 	return pressedVertical || pressedHorizontal;
 }
 
-/** Whether `event` passed through the popup. */
-export function isEventWithinPopup(
-	popup: Pick<DismissPopupView<WebTypes>, "positionerElement">,
-	event: Event,
-): boolean {
-	return isEventTargetWithin(event, popup.positionerElement);
-}
-
-/** Whether `event` passed through the popup or the element it is anchored to. */
-export function isEventWithinOwnElements(
-	popup: Pick<DismissPopupView<WebTypes>, "positionerElement" | "anchorElement">,
-	event: Event,
-): boolean {
-	return (
-		isEventTargetWithin(event, popup.positionerElement) ||
-		isEventTargetWithin(event, popup.anchorElement)
-	);
-}
-
-/** Whether `event` passed through the popup, its anchor, or a popup nested in it. */
-export function isEventWithinPopupTree(popup: DismissPopupView<WebTypes>, event: Event): boolean {
-	const tree = popup.tree;
-	const inChild =
-		tree != null &&
-		tree
-			.children(popup.nodeId)
-			.some((node) => isEventTargetWithin(event, node.context?.positionerElement));
-	return isEventWithinOwnElements(popup, event) || inChild;
-}
-
 /**
- * Whether a press outside the popup still isn't one that dismisses: on another trigger, on a
- * third-party element injected after the popup opened, on a scrollbar, or in the popup tree.
+ * Whether a press outside the popup is one only the page knows never dismisses: on a third-party
+ * element injected after the popup opened, or on a scrollbar. Core decides triggers and the
+ * popup tree from the target.
  */
-export function isSparedPressTarget(
+export function isIgnoredPressTarget(
 	popup: DismissPopupView<WebTypes>,
 	event: MouseEvent | PointerEvent | TouchEvent,
 ): boolean {
@@ -95,16 +62,6 @@ export function isSparedPressTarget(
 			: ownerDocument(popup.positionerElement)
 		).querySelectorAll(`[${INERT_MARKER}]`),
 	);
-
-	// Pressing another trigger doesn't close the popup.
-	const triggers = popup.triggers;
-	if (
-		isElement(target) &&
-		(triggers.hasElement(target) ||
-			triggers.hasMatchingElement((trigger) => contains(trigger, target)))
-	) {
-		return true;
-	}
 
 	let targetRootAncestor: Element | null = isElement(target) ? target : null;
 	while (targetRootAncestor && !isLastTraversableNode(targetRootAncestor)) {
@@ -126,9 +83,5 @@ export function isSparedPressTarget(
 		return true;
 	}
 
-	if (isHTMLElement(target) && isScrollbarPress(event, target)) {
-		return true;
-	}
-
-	return isEventWithinPopupTree(popup, event);
+	return isHTMLElement(target) && isScrollbarPress(event, target);
 }

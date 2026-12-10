@@ -68,6 +68,19 @@ export type OrderObserver<T extends PlatformTypes = PlatformTypes> = (
 	moved: () => void,
 ) => () => void;
 
+/** The element tree, as the platform holds it on core's thread. */
+export interface TreeService<T extends PlatformTypes> {
+	/**
+	 * Whether `node` is `ancestor` or sits inside it, crossing whatever the platform nests
+	 * (shadow roots on the web). `false` when either is absent. Synchronous: core asks while it
+	 * decides, so a platform answers from the tree it holds.
+	 */
+	readonly contains: (
+		ancestor: T["element"] | null | undefined,
+		node: T["element"] | null | undefined,
+	) => boolean;
+}
+
 /** How a focus move is made. */
 export interface FocusOptions {
 	/** Whether the focused element shows a focus ring. */
@@ -150,6 +163,7 @@ export interface FormService<T extends PlatformTypes> {
 export interface Platform<T extends PlatformTypes = PlatformTypes> {
 	readonly scheduler: Scheduler;
 	readonly order: OrderService<T>;
+	readonly tree: TreeService<T>;
 	readonly focus: FocusService<T>;
 	readonly locale: LocaleService;
 	readonly form: FormService<T>;
@@ -169,6 +183,7 @@ function noLocale(): never {
 export const inertPlatform: Platform = Object.freeze({
 	scheduler: Object.freeze({ timeout: never, frame: never, microtask: never, now: () => 0 }),
 	order: Object.freeze({ compare: () => 0 }),
+	tree: Object.freeze({ contains: () => false }),
 	focus: Object.freeze({ focus: noop }),
 	locale: Object.freeze({ numberFormat: noLocale, collator: noLocale }),
 	form: Object.freeze({ requestSubmit: noop }),

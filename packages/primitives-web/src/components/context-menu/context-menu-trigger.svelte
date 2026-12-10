@@ -15,6 +15,7 @@
 		ownerDocument,
 		ownerWindow,
 		Part,
+		webPlatform,
 		webScheduler,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
@@ -34,6 +35,7 @@
 		menu,
 		contextMenu,
 		scheduler: webScheduler,
+		tree: webPlatform.tree,
 	});
 	trigger.connect();
 
@@ -53,7 +55,7 @@
 		const target = getTarget(event) as Element | null;
 		trigger.released(
 			{
-				insidePositioner: contains(menu.popup.positionerElement as Element | null, target),
+				target,
 				rootOwnerId: rootOwnerIdOf(target),
 			},
 			event,

@@ -1,3 +1,4 @@
+import { focusStaysInPopupTree } from "@sohedra/primitives-core/foundation/dismiss";
 import {
 	type ClosingEvent,
 	closeInputType,
@@ -269,15 +270,10 @@ export function useFocusManager(
 		...attachmentProps(attachRef<HTMLElement>(setGuardAfter)),
 	};
 
-	// Whether focus moving to `relatedTarget` left the popup's tree: its trigger, popup, portal,
-	// inside elements, other triggers, its guards, or a nested or parent popup.
-	function movedToUnrelatedNode(
-		relatedTarget: Element | null,
-		positioner: HTMLElement | null,
-		anchor: Element | null,
-	) {
-		const nodeId = popup.nodeId;
-		const tree = popup.tree;
+	// Whether focus moving to `relatedTarget` left the popup's tree. Core decides the popup's own
+	// elements, its triggers and the nested and parent popups; the page adds its portal, inside
+	// elements and focus guards.
+	function movedToUnrelatedNode(relatedTarget: Element | null) {
 		const isRelatedFocusGuard =
 			relatedTarget?.hasAttribute(FOCUS_GUARD_ATTRIBUTE) &&
 			[
@@ -291,34 +287,12 @@ export function useFocusManager(
 				nextFocusable(),
 			].some((guard) => guard === relatedTarget);
 		return !(
-			contains(anchor, relatedTarget) ||
-			contains(positioner, relatedTarget) ||
-			contains(relatedTarget, positioner) ||
+			focusStaysInPopupTree(popup.platform.tree.contains, popup, relatedTarget) ||
 			contains(portal?.portalNode, relatedTarget) ||
 			insideElements().some(
 				(element) => element === relatedTarget || contains(element, relatedTarget),
 			) ||
-			popup.triggers.hasMatchingElement((trigger) => contains(trigger, relatedTarget)) ||
-			isRelatedFocusGuard ||
-			(tree &&
-				(tree
-					.children(nodeId)
-					.find(
-						(node) =>
-							contains(node.context?.positionerElement, relatedTarget) ||
-							contains(node.context?.anchorElement, relatedTarget),
-					) ||
-					tree
-						.ancestors(nodeId)
-						.find(
-							(node) =>
-								[
-									node.context?.positionerElement,
-									getPopupFocusElement(
-										node.context?.positionerElement as HTMLElement | null | undefined,
-									),
-								].includes(relatedTarget) || node.context?.anchorElement === relatedTarget,
-						)))
+			isRelatedFocusGuard
 		);
 	}
 
@@ -496,7 +470,7 @@ export function useFocusManager(
 					addPreviouslyFocusedElement(target);
 				}
 				webScheduler.microtask(() => {
-					const movedOut = movedToUnrelatedNode(relatedTarget, positioner, anchor);
+					const movedOut = movedToUnrelatedNode(relatedTarget);
 					if (currentTarget === anchor && focusElement) {
 						handleTabIndex(focusElement);
 					}
@@ -549,7 +523,7 @@ export function useFocusManager(
 				if (
 					(untrapped || !isModal) &&
 					isFrameElement(frame) &&
-					movedToUnrelatedNode(frame, positioner, anchor) &&
+					movedToUnrelatedNode(frame) &&
 					popup.open
 				) {
 					preventReturnFocus = true;

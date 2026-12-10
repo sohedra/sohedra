@@ -8,6 +8,9 @@ export {
 } from "./dismiss-interaction.svelte.js";
 export {
 	type DismissBubbles,
+	focusStaysInPopupTree,
+	landedInPopup,
+	landedInPopupTree,
 	normalizeBubbles,
 	type OutsidePressEvent,
 	type PressType,

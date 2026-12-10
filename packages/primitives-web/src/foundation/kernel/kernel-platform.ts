@@ -11,6 +11,7 @@ import type {
 } from "@sohedra/primitives-core/foundation/kernel";
 
 import { observeOrder } from "./kernel-order.js";
+import { contains } from "./kernel-shadow-dom.js";
 
 // One `requestAnimationFrame` runs every frame callback requested before it, in request order,
 // so that what the callbacks change (popups unmounting after their exit
@@ -176,6 +177,7 @@ export function pageShared<V extends object>(page: object, key: string, create: 
 export const webPlatform: Platform<WebTypes> = /* @__PURE__ */ Object.freeze({
 	scheduler: webScheduler,
 	order: /* @__PURE__ */ Object.freeze({ compare, observe: observeOrder }),
+	tree: /* @__PURE__ */ Object.freeze({ contains }),
 	focus: /* @__PURE__ */ Object.freeze({ focus }),
 	locale: /* @__PURE__ */ Object.freeze({ numberFormat, collator }),
 	form: /* @__PURE__ */ Object.freeze({ requestSubmit }),
