@@ -9,8 +9,7 @@ One word, one meaning, for the primitives. This page is the one source for names
 | Word                                      | Means                                                                                                                                      | Was                |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
 | core, platform, component, page, registry | The layers of code ([architecture.md](architecture.md#layers-of-code))                                                                     | —                  |
-| unit                                      | A folder under `foundation/`, in one of three tiers                                                                                        | job                |
-| tier                                      | Capabilities, structures or patterns                                                                                                       | —                  |
+| unit                                      | A folder under `foundation/`                                                                                                               | job                |
 | layer                                     | A unit's number in the import order: a unit imports only lower layers                                                                      | —                  |
 | half                                      | A unit's code in core, or on one platform                                                                                                  | —                  |
 | flow                                      | One of the ten ways something moves, F1–F10                                                                                                | —                  |
