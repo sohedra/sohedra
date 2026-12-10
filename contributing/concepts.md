@@ -60,13 +60,13 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 
 ### Parts: what every part and store does
 
-| Rule           | Job                                           | The one way                                                                  | Twin                                                                              | Check                                                           |
-| -------------- | --------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Parts          | Render one public piece of a component        | One `.svelte` file that renders one `Part`                                   | `primitives-web/src/components/switch/switch-thumb.svelte`                        | `scripts/primitives-layout.ts` and others                       |
-| Store state    | Hold what a store's parts read                | `$derived` over the inputs; a fixed value is a plain one                     | `primitives-core/src/components/switch/switch-store.svelte.ts`                    | `scripts/primitives-concepts.ts`: literals                      |
-| A part's state | What a part's styling hooks and children read | its store's `state`, `<part>State`, `<part>State(other)` or a core rule      | `primitives-core/src/components/select/select-store.svelte.ts`                    | `scripts/primitives-concepts.ts`: part state                    |
-| Contexts       | Hand a part what it sits in                   | `defineContext` on the platform, holding a port; a fallback where it has one | `primitives-web/src/foundation/form/form-context.ts`                              | `scripts/primitives-concepts.ts`: context defaults, casts       |
-| Listeners      | Hear an event outside the part's element      | `on` from `svelte/events`; native only with a comment saying why             | `primitives-web/src/components/navigation-menu/navigation-menu-positioner.svelte` | `scripts/primitives-concepts.ts`: native listeners, `flushSync` |
+| Rule           | Job                                           | The one way                                                             | Twin                                                                              | Check                                                           |
+| -------------- | --------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Parts          | Render one public piece of a component        | One `.svelte` file that renders one `Part`                              | `primitives-web/src/components/switch/switch-thumb.svelte`                        | `scripts/primitives-layout.ts` and others                       |
+| Store state    | Hold what a store's parts read                | `$derived` over the inputs; a fixed value is a plain one                | `primitives-core/src/components/switch/switch-store.svelte.ts`                    | `scripts/primitives-concepts.ts`: literals                      |
+| A part's state | What a part's styling hooks and children read | its store's `state`, `<part>State`, `<part>State(other)` or a core rule | `primitives-core/src/components/select/select-store.svelte.ts`                    | `scripts/primitives-concepts.ts`: part state                    |
+| Contexts       | Hand a part what it sits in                   | `defineContext` on the platform; a fallback where it has one            | `primitives-web/src/foundation/form/form-context.ts`                              | `scripts/primitives-concepts.ts`: context defaults, casts       |
+| Listeners      | Hear an event outside the part's element      | `on` from `svelte/events`; native only with a comment saying why        | `primitives-web/src/components/navigation-menu/navigation-menu-positioner.svelte` | `scripts/primitives-concepts.ts`: native listeners, `flushSync` |
 
 ### `popup`, `dismiss` and `hover`
 
@@ -242,18 +242,15 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 
 ### Contexts
 
-- A context the platform defines with `defineContext` holds a port, or a plain id (a popup node's);
-  core never reads one. The port is the one its readers declared, and its inert default is the
-  context's fallback where the part may sit outside a provider.
+- A context the platform defines with `defineContext` holds what its readers need: a store, a
+  narrower `…View` or `…Port`, or a plain id (a popup node's). Core never reads one.
 - A context that has a value outside any provider is defined with it:
   `defineContext(provider, { fallback })` (a null field, the `ltr` direction, the default delay
   group), and a part that may sit outside reads `current()`. `getOr(null)` stays for an optional
   parent; no part writes a default where it reads.
-- A port has no value generic, so a generic store needs no second copy of its type for a context.
-  Until its unit converts, a store with a value generic publishes a `…View` it implements, typed
-  without the value (`AccordionRootView`, `RadioGroupView`, `ToggleGroupView`), and its context
-  holds that. Core deps that come from a context are required: the part passes the context's
-  fallback.
+- A store with a value generic publishes a `…View` it implements, typed without the value
+  (`AccordionRootView`, `RadioGroupView`, `ToggleGroupView`), and its context holds that. Core deps
+  that come from a context are required: the part passes the context's fallback.
 - The check fails on `getOr(` with anything but `null`, and on a `…Context.set(` whose argument is
   cast with `as unknown as`.
 
