@@ -208,7 +208,6 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: it names the services it uses in its deps.",
 	"packages/primitives-core/src/foundation/popup/popup-types.ts#whole-platform":
 		"todo: it names the services it uses in its deps.",
-	// Ports (architecture.md § Ports and § Contexts), from the restructure's dry run.
 };
 
 /** Where the primitives packages of `root` do a settled concept's job another way. */
@@ -274,7 +273,7 @@ export function checkPrimitivesConcepts(root: string): string[] {
 				if (whole !== null) {
 					findings.push({
 						key: `${file}#whole-platform`,
-						message: `${file}:${lineOf(whole.index)}: a block takes the whole \`Platform\`. Name the services it uses in its deps (\`scheduler\`, \`focus\`) (contributing/architecture.md § Ports).`,
+						message: `${file}:${lineOf(whole.index)}: a block takes the whole \`Platform\`. Name the services it uses in its deps (\`scheduler\`, \`focus\`) (contributing/architecture.md § Deps).`,
 					});
 				}
 			}
