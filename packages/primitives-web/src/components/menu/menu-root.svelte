@@ -17,12 +17,8 @@
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
 	import { webListFocus } from "../../foundation/list/index.js";
-	import {
-		PopupNodeContext,
-		PopupTreeContext,
-		usePopupRoot,
-		usePopupRootDeps,
-	} from "../../foundation/popup/index.js";
+	import { PopupNodeContext, PopupTreeContext } from "../../foundation/popup-base/index.js";
+	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
 	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
 	import { MenubarContext } from "../menubar/menubar-context.js";
 	import {

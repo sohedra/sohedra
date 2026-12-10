@@ -1,17 +1,7 @@
-// The contexts every popup shares on the web; core never reads a context. The outermost popup Root
-// creates the tree and nested Roots join it; the node context holds the nearest node's id. Every
-// popup Root reads the enclosing dialog's context to learn whether it is nested (`isNestedInPopup`).
+// The dialog context every popup Root reads to learn whether it is nested (`isNestedInPopup`); core
+// never reads a context.
 
 import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
-import type { PopupTree } from "@sohedra/primitives-core/foundation/popup";
-
-import type { WebTypes } from "../kernel/index.js";
-
-/** The tree nested popups share; the outermost popup Root creates it. */
-export const PopupTreeContext = defineContext<PopupTree<WebTypes>>("Root");
-
-/** The id of the nearest enclosing popup node (a Positioner), for its nested popups. */
-export const PopupNodeContext = defineContext<string>("Positioner");
 
 /**
  * What a popup Root reads of the dialog it is rendered in: the dialog's node in the popup tree,

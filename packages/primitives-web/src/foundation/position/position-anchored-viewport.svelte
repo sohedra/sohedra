@@ -5,8 +5,11 @@
   `<div>` element; its state is the component's, built from its content store's.
 -->
 <script lang="ts" generics="State extends object">
-	import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
-	import type { AnchoredViewportState, Side } from "@sohedra/primitives-core/foundation/position";
+	import type {
+		AnchoredViewportState,
+		Side,
+		PositionPopupView,
+	} from "@sohedra/primitives-core/foundation/position";
 	import { untrack } from "svelte";
 
 	import {
@@ -21,7 +24,7 @@
 		/** The Viewport part's public name (`Popover.Viewport`), for its errors. */
 		part: string;
 		/** The viewport's view of the popup: a component passes its store. */
-		popup: PopupView<WebTypes>;
+		popup: PositionPopupView<WebTypes>;
 		/** The Viewport part's state, from its content store's: the component's store says. */
 		state: (viewport: AnchoredViewportState) => State;
 		/** The side the enclosing Positioner placed the popup on. */

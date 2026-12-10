@@ -1,8 +1,7 @@
 // Select's pure decisions: why the popup skips its transitions, where a scroller's edges are and
 // where a scroll arrow scrolls, item-aligned placement, and how its list is navigated.
-import type { Rect } from "../../foundation/kernel/index.js";
+import type { Rect, InstantType } from "../../foundation/kernel/index.js";
 import type { ListNavigationProps } from "../../foundation/list/index.js";
-import type { InstantType } from "../../foundation/popup/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
 import type { SelectItemIndicatorState, SelectPopupState } from "./select-types.js";
 

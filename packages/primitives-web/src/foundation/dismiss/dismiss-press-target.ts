@@ -1,9 +1,8 @@
 // Where a press landed, relative to a popup: in its own elements, in a popup nested in it, or on
 // something a press never dismisses for. The dismiss behaviour asks these.
 
-import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
+import type { DismissPopupView } from "@sohedra/primitives-core/foundation/dismiss";
 
-import { INERT_MARKER } from "../focus/index.js";
 import {
 	contains,
 	getComputedStyle,
@@ -16,6 +15,7 @@ import {
 	ownerDocument,
 	type WebTypes,
 } from "../kernel/index.js";
+import { INERT_MARKER } from "../popup-base/index.js";
 
 function isEventTargetWithin(event: Event, node: Node | null | undefined) {
 	return node != null && event.composedPath().includes(node);
@@ -51,7 +51,7 @@ function isScrollbarPress(event: MouseEvent | PointerEvent | TouchEvent, target:
 
 /** Whether `event` passed through the popup. */
 export function isEventWithinPopup(
-	popup: Pick<PopupView<WebTypes>, "positionerElement">,
+	popup: Pick<DismissPopupView<WebTypes>, "positionerElement">,
 	event: Event,
 ): boolean {
 	return isEventTargetWithin(event, popup.positionerElement);
@@ -59,7 +59,7 @@ export function isEventWithinPopup(
 
 /** Whether `event` passed through the popup or the element it is anchored to. */
 export function isEventWithinOwnElements(
-	popup: Pick<PopupView<WebTypes>, "positionerElement" | "anchorElement">,
+	popup: Pick<DismissPopupView<WebTypes>, "positionerElement" | "anchorElement">,
 	event: Event,
 ): boolean {
 	return (
@@ -69,7 +69,7 @@ export function isEventWithinOwnElements(
 }
 
 /** Whether `event` passed through the popup, its anchor, or a popup nested in it. */
-export function isEventWithinPopupTree(popup: PopupView<WebTypes>, event: Event): boolean {
+export function isEventWithinPopupTree(popup: DismissPopupView<WebTypes>, event: Event): boolean {
 	const tree = popup.tree;
 	const inChild =
 		tree != null &&
@@ -84,7 +84,7 @@ export function isEventWithinPopupTree(popup: PopupView<WebTypes>, event: Event)
  * third-party element injected after the popup opened, on a scrollbar, or in the popup tree.
  */
 export function isSparedPressTarget(
-	popup: PopupView<WebTypes>,
+	popup: DismissPopupView<WebTypes>,
 	event: MouseEvent | PointerEvent | TouchEvent,
 ): boolean {
 	const target = getTarget(event);

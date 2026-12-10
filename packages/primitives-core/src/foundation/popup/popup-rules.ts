@@ -1,8 +1,12 @@
 // The decisions every popup shares, as pure functions: facts in, outcome out. No state, no Svelte
 // and no platform, so any thread can import them.
 
-import { type InteractionEventType, REASONS } from "../kernel/index.js";
-import type { InstantType, InteractionType } from "./popup-types.js";
+import {
+	type InteractionEventType,
+	REASONS,
+	type InstantType,
+	type InteractionType,
+} from "../kernel/index.js";
 
 /** Whether an event of this type is a press or a key. */
 export function isClickLikeEventType(type: InteractionEventType | undefined): boolean {
@@ -44,19 +48,6 @@ export function dropsClose(next: boolean, open: boolean, requested: boolean): bo
  */
 export function namesOtherTrigger(requestedId: string | null, activeId: string | null): boolean {
 	return requestedId !== null && requestedId !== activeId;
-}
-
-/**
- * Whether the popup moved to another trigger: the active trigger changed from one element to
- * another while the popup is open. `previous` is the last trigger it was anchored to, kept while
- * it had none.
- */
-export function movesToOtherTrigger(
-	previous: object | null,
-	current: object | null,
-	open: boolean,
-): boolean {
-	return previous !== null && current !== null && current !== previous && open;
 }
 
 /**

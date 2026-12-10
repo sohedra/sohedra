@@ -2,7 +2,9 @@
 // out. No effects, no Svelte and no platform.
 
 import type { InteractionEventType, PlatformTypes, PointerType } from "../kernel/index.js";
-import type { PopupView } from "../popup/index.js";
+// oxlint-disable-next-line no-restricted-imports -- a rules file reaches no runes, and kernel's index holds them
+import { isMouseLikePointerType } from "../kernel/kernel-platform-values.js";
+import type { HoverPopupView } from "./hover-types.js";
 
 /** A hover delay: one value, or separate open and close delays. */
 export type HoverDelay = number | Partial<{ open: number; close: number }>;
@@ -29,18 +31,6 @@ export function getHoverTiming(
 		return { mouseOnly, restMs: open ?? 0, delay: { close } };
 	}
 	return { mouseOnly, restMs: 0, delay: { open, close } };
-}
-
-/** Mouse or pen (some Linux Chromium mice report `pen`); loosely, also an unknown type. */
-export function isMouseLikePointerType(
-	pointerType: PointerType | undefined,
-	strict?: boolean,
-): boolean {
-	const values: (PointerType | undefined)[] = ["mouse", "pen"];
-	if (!strict) {
-		values.push("", undefined);
-	}
-	return values.includes(pointerType);
 }
 
 /** The open or close delay for `pointerType`: touch input never waits. */
@@ -106,13 +96,13 @@ export function opensAtOnceOnEnter(
 
 /** Whether a popup nested in this one is open. */
 export function hasOpenChild<T extends PlatformTypes>(
-	popup: Pick<PopupView<T>, "tree" | "nodeId">,
+	popup: Pick<HoverPopupView<T>, "tree" | "nodeId">,
 ): boolean {
 	const tree = popup.tree;
 	return Boolean(tree && tree.children(popup.nodeId).length > 0);
 }
 
 /** Whether a click holds the open popup open, which a hover never closes or reopens. */
-export function isPinned<T extends PlatformTypes>(popup: PopupView<T>): boolean {
+export function isPinned<T extends PlatformTypes>(popup: HoverPopupView<T>): boolean {
 	return isPinnedByClick(popup.open, popup.openEventType, popup.hover?.interactedInside ?? false);
 }

@@ -2,8 +2,9 @@ import {
 	type HoverTriggerTarget,
 	HoverTriggerInteraction,
 	type SafePolygonSession,
+	type HoverPopupView,
 } from "@sohedra/primitives-core/foundation/hover";
-import type { OpenChangeDetails, PopupView } from "@sohedra/primitives-core/foundation/popup";
+import type { OpenChangeDetails } from "@sohedra/primitives-core/foundation/kernel";
 import { flushSync } from "svelte";
 import { on } from "svelte/events";
 
@@ -25,7 +26,7 @@ import type { HoverTrigger, HoverTriggerOptions } from "./hover-types.js";
 /** Whether `target` is in a registered trigger that isn't disabled. */
 export function isInsideEnabledTrigger(
 	target: EventTarget | null,
-	triggers: PopupView<WebTypes>["triggers"],
+	triggers: HoverPopupView<WebTypes>["triggers"],
 ): boolean {
 	if (!isElement(target)) {
 		return false;
@@ -43,7 +44,7 @@ export function isInsideEnabledTrigger(
 
 /** Whether `currentTarget` (or `target` in it) is a registered trigger other than the anchor. */
 function isOverInactiveTrigger(
-	popup: PopupView<WebTypes>,
+	popup: HoverPopupView<WebTypes>,
 	anchorElement: Element | null,
 	currentTarget: Element,
 	target: EventTarget | null,
@@ -62,7 +63,7 @@ function isOverInactiveTrigger(
 
 /** The trigger the pointer is over: the registered one containing the target, or the anchor. */
 function resolveTarget(
-	popup: PopupView<WebTypes>,
+	popup: HoverPopupView<WebTypes>,
 	event: MouseEvent,
 ): HoverTriggerTarget<WebTypes> {
 	const eventTarget = getTarget(event);
@@ -99,7 +100,7 @@ function resolveTarget(
  * measuring the trigger and the element the pointer travels to (`floating`) on demand.
  */
 function trackSafePolygon(
-	popup: PopupView<WebTypes>,
+	popup: HoverPopupView<WebTypes>,
 	session: SafePolygonSession<WebTypes>,
 	leave: MouseEvent,
 	floating: () => Element | null,
@@ -165,7 +166,7 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 	const cancelOnMouseOut = $derived(options().cancelOnMouseOut ?? false);
 
 	// The element the pointer travels to: the option's, else the popup's Positioner.
-	function floatingOf(view: PopupView<WebTypes>): Element | null {
+	function floatingOf(view: HoverPopupView<WebTypes>): Element | null {
 		return (options().floatingElement ?? view.positionerElement) as Element | null;
 	}
 

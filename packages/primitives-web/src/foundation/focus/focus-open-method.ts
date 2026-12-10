@@ -1,6 +1,7 @@
 // A trigger's record of how it is opening its popup, which the Popup's initial focus reads.
 
-import type { InteractionType, PopupView } from "@sohedra/primitives-core/foundation/popup";
+import type { FocusPopupView } from "@sohedra/primitives-core/foundation/focus";
+import type { InteractionType } from "@sohedra/primitives-core/foundation/kernel";
 
 import { getPointerType, type Props, userAgent, type WebTypes } from "../kernel/index.js";
 
@@ -9,7 +10,7 @@ import { getPointerType, type Props, userAgent, type WebTypes } from "../kernel/
  * focus): the pointer type of the press, or `keyboard` for a click without one. `options().popup`
  * is the popup the trigger reads now, asked on each event. Spread `props` onto the trigger.
  */
-export function useOpenMethod(options: () => { readonly popup: PopupView<WebTypes> }): {
+export function useOpenMethod(options: () => { readonly popup: FocusPopupView<WebTypes> }): {
 	readonly props: Props;
 } {
 	// Local bookkeeping: the press's pointer type, for the click after it.

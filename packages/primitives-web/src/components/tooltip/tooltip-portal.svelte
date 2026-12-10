@@ -9,7 +9,7 @@
 
 	import { useEnclosingInsideMarker } from "../../foundation/dismiss/index.js";
 	import type { WebTypes } from "../../foundation/kernel/index.js";
-	import { PopupNodeContext, PopupTreeContext } from "../../foundation/popup/index.js";
+	import { PopupNodeContext, PopupTreeContext } from "../../foundation/popup-base/index.js";
 	import { PopupPortal } from "../../foundation/portal/index.js";
 	import { TooltipPortalContext, TooltipRootContext } from "./tooltip-context.js";
 	import type { TooltipPortalProps } from "./tooltip-types.js";

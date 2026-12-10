@@ -12,7 +12,8 @@ import {
 import type { DismissBubbles } from "../../../src/foundation/dismiss/index.js";
 import { HoverInteraction } from "../../../src/foundation/hover/index.js";
 import { bound, createChangeEventDetails, REASONS } from "../../../src/foundation/kernel/index.js";
-import { PopupTree, type PopupBehavior, PopupStore } from "../../../src/foundation/popup/index.js";
+import { PopupTree } from "../../../src/foundation/popup-base/index.js";
+import { type PopupBehavior, PopupStore } from "../../../src/foundation/popup/index.js";
 import type { PopupAnswers } from "../../../src/foundation/popup/popup-behavior.js";
 import { changeDetails as details } from "../../kit/kit-details.js";
 import { root } from "../../kit/kit-effects.svelte.js";

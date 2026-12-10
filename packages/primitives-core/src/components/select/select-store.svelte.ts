@@ -35,8 +35,8 @@ import {
 	ListValueStore,
 	type ListValueStoreProps,
 } from "../../foundation/list/index.js";
+import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
 import {
-	type OpenChangeSource,
 	POPUP_BEHAVIOR,
 	PopupStore,
 	type PopupStoreDeps,

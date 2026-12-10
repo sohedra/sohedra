@@ -21,7 +21,7 @@ import {
 	watch,
 } from "../../foundation/kernel/index.js";
 import { findItemIndex, type ItemEqualityComparer } from "../../foundation/list/index.js";
-import type { OpenChangeSource } from "../../foundation/popup/index.js";
+import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
 
 /** The Select.FilterProvider props the filter reads. Its `value` binding comes beside them. */
 export interface SelectFilterProps<T extends PlatformTypes> extends FilterQueryProps<T> {

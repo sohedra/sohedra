@@ -28,8 +28,8 @@ import {
 	type ItemEqualityComparer,
 	ListValueStore,
 } from "../../foundation/list/index.js";
+import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
 import {
-	type OpenChangeSource,
 	POPUP_BEHAVIOR,
 	PopupStore,
 	useTriggerRegistration,

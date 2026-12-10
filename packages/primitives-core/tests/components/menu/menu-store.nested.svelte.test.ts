@@ -17,7 +17,7 @@ import {
 	type PlatformTypes,
 	REASONS,
 } from "../../../src/foundation/kernel/index.js";
-import { PopupTree } from "../../../src/foundation/popup/index.js";
+import { PopupTree } from "../../../src/foundation/popup-base/index.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 import { intlLocale } from "../../kit/kit-intl-locale.js";
 import { itemFacts } from "../../kit/kit-list.js";

@@ -21,9 +21,8 @@
 		useListNavigationTrigger,
 		useListTriggerPress,
 	} from "../../foundation/list/index.js";
+	import { PopupNodeContext, PopupTreeContext } from "../../foundation/popup-base/index.js";
 	import {
-		PopupNodeContext,
-		PopupTreeContext,
 		pressedPopupTriggerStateMapping,
 		usePopupTrigger,
 	} from "../../foundation/popup/index.js";

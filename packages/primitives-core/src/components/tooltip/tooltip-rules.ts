@@ -1,7 +1,6 @@
 // Tooltip's own decisions, as pure functions: facts in, outcome out.
 
-import { REASONS } from "../../foundation/kernel/index.js";
-import type { InstantType } from "../../foundation/popup/index.js";
+import { REASONS, type InstantType } from "../../foundation/kernel/index.js";
 import type { TooltipInstantType, TooltipTrackCursorAxis } from "./tooltip-types.js";
 
 /** How long the pointer rests on a trigger before a hover opens its tooltip. */

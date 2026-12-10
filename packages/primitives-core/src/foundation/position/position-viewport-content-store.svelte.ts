@@ -1,6 +1,5 @@
 import { CommittedValue, type PlatformTypes } from "../kernel/index.js";
-import type { PopupView } from "../popup/index.js";
-import type { AnchoredViewportState } from "./position-types.js";
+import type { AnchoredViewportState, PositionPopupView } from "./position-types.js";
 import {
 	type ContentKey,
 	getActivationDirection,
@@ -12,7 +11,7 @@ import {
 export interface ViewportContentStoreDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The popup the Viewport is in: its trigger and payload are compared by identity only. */
 	readonly popup: Pick<
-		PopupView<T>,
+		PositionPopupView<T>,
 		"open" | "mounted" | "activeTriggerId" | "activeTriggerElement" | "payload" | "instantType"
 	>;
 	/** Measures how far the centre of `to` lies from the centre of `from`: the platform's layout read. */

@@ -1,5 +1,5 @@
 import { Emitter, type PlatformTypes } from "../../foundation/kernel/index.js";
-import type { PopupTree } from "../../foundation/popup/index.js";
+import type { PopupTree } from "../../foundation/popup-base/index.js";
 import type { MenuTreeEventMap } from "./menu-types.js";
 
 // One map for every platform: a tree's emitter is made for that tree's platform types.

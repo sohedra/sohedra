@@ -16,7 +16,7 @@
 		webPlatform,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
-	import { PopupNodeContext, PopupTreeContext } from "../../foundation/popup/index.js";
+	import { PopupNodeContext, PopupTreeContext } from "../../foundation/popup-base/index.js";
 	import { menubarStateMapping } from "./menubar-attributes.js";
 	import { MenubarContext, MenubarKeyRelayContext } from "./menubar-context.js";
 	import type { MenubarProps } from "./menubar-types.js";

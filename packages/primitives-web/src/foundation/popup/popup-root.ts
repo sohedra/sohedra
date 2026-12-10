@@ -2,15 +2,16 @@
 // platform), and, while mounted, unmounting a closed popup after its exit animations and listening
 // for Escape and outside presses while it is open.
 import {
-	PopupTree,
 	isNestedInPopup,
 	type PopupStoreDeps,
 	type PopupView,
 } from "@sohedra/primitives-core/foundation/popup";
+import { PopupTree } from "@sohedra/primitives-core/foundation/popup-base";
 
 import { type DismissRootFixed, useDismissRoot } from "../dismiss/index.js";
 import { fallbackEvent, webPlatform, type WebTypes } from "../kernel/index.js";
-import { PopupDialogContext, PopupNodeContext, PopupTreeContext } from "./popup-context.js";
+import { PopupNodeContext, PopupTreeContext } from "../popup-base/index.js";
+import { PopupDialogContext } from "./popup-context.js";
 import { usePopupUnmount } from "./popup-unmount.svelte.js";
 
 /** What `usePopupRootDeps` gives a popup store: every dep but the `open` binding. */

@@ -8,8 +8,8 @@
 	import { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
 
 	import { useAncestorsInsideMarker } from "../../foundation/dismiss/index.js";
-	import { INERT_MARKER } from "../../foundation/focus/index.js";
 	import { attachRef, type WebTypes } from "../../foundation/kernel/index.js";
+	import { INERT_MARKER } from "../../foundation/popup-base/index.js";
 	import { PopupPortal } from "../../foundation/portal/index.js";
 	import { DialogPortalContext, DialogRootContext } from "./dialog-context.js";
 	import type { DialogPortalProps } from "./dialog-types.js";

@@ -20,12 +20,12 @@
 		Part,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
+	import { popupStateMapping } from "../../foundation/popup/index.js";
 	import {
+		usePositioner,
 		PopupLayoutContext,
 		PopupLayoutStore,
-		popupStateMapping,
-	} from "../../foundation/popup/index.js";
-	import { usePositioner } from "../../foundation/position/index.js";
+	} from "../../foundation/position/index.js";
 	import { DISABLED_TRANSITIONS_STYLE } from "../../foundation/presence/index.js";
 	import {
 		NavigationMenuPortalContext,

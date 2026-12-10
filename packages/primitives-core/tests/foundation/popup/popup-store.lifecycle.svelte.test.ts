@@ -6,8 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { HoverInteraction } from "../../../src/foundation/hover/index.js";
 import { bound, type PlatformTypes, REASONS } from "../../../src/foundation/kernel/index.js";
+import type { OpenChangeSource } from "../../../src/foundation/popup-base/index.js";
 import {
-	type OpenChangeSource,
 	type PopupBehavior,
 	type PopupHooks,
 	PopupStore,

@@ -1,7 +1,6 @@
 import { untrack } from "svelte";
 
 import {
-	type BubbleAnswers,
 	type DismissChangeDetails,
 	DismissInteraction,
 	type DismissInteractionProps,
@@ -22,7 +21,16 @@ import {
 	type PlatformTypes,
 	REASONS,
 	watch,
+	type InstantType,
+	type InteractionType,
 } from "../kernel/index.js";
+import type {
+	BubbleAnswers,
+	PopupNode,
+	PopupTree,
+	OpenChangeSource,
+	PopupEvents,
+} from "../popup-base/index.js";
 import type { PositionerStore } from "../position/index.js";
 import { Presence, type TransitionStatus } from "../presence/index.js";
 import { ActiveTriggerStore } from "./popup-active-trigger-store.svelte.js";
@@ -40,14 +48,9 @@ import {
 	openValuesToFollow,
 	visibleInstantType,
 } from "./popup-rules.js";
-import type { PopupNode, PopupTree } from "./popup-tree.js";
 import { PopupTriggerMap } from "./popup-trigger-map.js";
 import type {
-	InstantType,
-	InteractionType,
-	OpenChangeSource,
 	PopupChangeEventDetails,
-	PopupEvents,
 	PopupHooks,
 	PopupKindDeps,
 	PopupRequestDetails,

@@ -2,8 +2,10 @@
 // padding, the measured position a Positioner shares with its parts, and the state of the parts
 // every anchored popup has.
 
-import type { InstantType } from "../popup/index.js";
+import type { ClaimedValue, InstantType, InteractionType, PlatformTypes } from "../kernel/index.js";
+import type { PopupBaseView } from "../popup-base/index.js";
 import type { TransitionStatus } from "../presence/index.js";
+import type { PositionerStore } from "./position-positioner-store.svelte.js";
 
 /** The side of the anchor a popup is placed on, logical sides included. */
 export type Side = "top" | "bottom" | "left" | "right" | "inline-end" | "inline-start";
@@ -167,4 +169,60 @@ export interface AnchoredViewportState {
 	transitioning: boolean;
 	/** Why CSS transitions are skipped, if they are. */
 	instant: InstantType;
+}
+
+/**
+ * The defaults of a popup kind's Positioner where they differ from every popup's, for the user's
+ * `align`, `collisionAvoidance` and `positionMethod` props.
+ */
+export interface PositionPlacement {
+	readonly align?: Align | undefined;
+	readonly collisionAvoidance?: CollisionAvoidance | undefined;
+	readonly positionMethod?: "absolute" | "fixed" | undefined;
+}
+
+/** A popup as its placement sees it. */
+export interface PositionPopupView<
+	T extends PlatformTypes = PlatformTypes,
+> extends PopupBaseView<T> {
+	/** The kind's default side and Positioner defaults. */
+	readonly behavior: {
+		readonly side?: Side | undefined;
+		readonly placement?: PositionPlacement | undefined;
+	};
+	/** How the popup was opened, while it is open. */
+	readonly openMethod: InteractionType | null;
+	/** Why the popup skips its transitions now (`data-instant`). */
+	readonly instantType: InstantType;
+	/** The Popup part's element. */
+	readonly popupElement: T["element"] | null;
+	/** The id of the trigger the popup belongs to. */
+	readonly activeTriggerId: string | null;
+	/** The active trigger element, while the popup is mounted. */
+	readonly activeTriggerElement: T["element"] | null;
+	/** The popup's move from one trigger to another. */
+	readonly activeTrigger: {
+		readonly triggerChanging: boolean;
+		beginTriggerChange(): void;
+		cancelTriggerChange(): void;
+		closeTriggerChange(): void;
+		finishTriggerChange(): void;
+		forgetLastTrigger(): void;
+	};
+	/** The active trigger's payload; compared by identity only. */
+	readonly payload: unknown;
+	/** The mounted Positioner's measured state. */
+	readonly positionerClaim: ClaimedValue<PositionerStore<T>>;
+	/** Whether the page scroll is locked now. */
+	readonly anchoredScrollLockEnabled: boolean;
+	/** Whether the Positioner lets pointer input through. */
+	readonly positionerIgnoresPointer: boolean;
+	/**
+	 * Whether the Positioner is `inert`: out of the accessibility tree and the focus order, as a
+	 * popup that closes is while its exit animations run.
+	 */
+	readonly positionerInert: boolean;
+	setPositionerElement(element: T["element"] | null): void;
+	/** Adds the popup's node to the popup tree under `parentId`; returns the removal. */
+	joinPopupTree(id: string, parentId: string | null): () => void;
 }

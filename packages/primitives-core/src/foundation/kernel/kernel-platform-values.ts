@@ -43,6 +43,21 @@ export type InteractionEventType =
  */
 export type PointerType = "mouse" | "pen" | "touch" | "";
 
+/** The kind of input that opened or closed a popup: a pointer type, or the keyboard. */
+export type InteractionType = PointerType | "keyboard";
+
+/** Mouse or pen (some Linux Chromium mice report `pen`); loosely, also an unknown type. */
+export function isMouseLikePointerType(
+	pointerType: PointerType | undefined,
+	strict?: boolean,
+): boolean {
+	const values: (PointerType | undefined)[] = ["mouse", "pen"];
+	if (!strict) {
+		values.push("", undefined);
+	}
+	return values.includes(pointerType);
+}
+
 /** A key press, with W3C `key` values. */
 export interface KeyInput {
 	readonly key: string;

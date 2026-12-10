@@ -11,7 +11,7 @@ import {
 	resolvePressType,
 	touchMoveOutcome,
 } from "../../../src/foundation/dismiss/dismiss-rules.js";
-import { PopupTree } from "../../../src/foundation/popup/index.js";
+import { PopupTree } from "../../../src/foundation/popup-base/index.js";
 import { popupNode as node } from "../../kit/kit-popup-tree.js";
 
 describe("normalizeBubbles", () => {

@@ -2,43 +2,21 @@
 // out, what a kind adds to the pipeline, what a trigger forwards, part states and its events.
 
 import type {
-	AnyPlatformEvent,
 	Bound,
 	ChangeEventDetails,
-	InteractionEventType,
 	Platform,
 	PlatformEvent,
 	PlatformTypes,
-	PointerType,
 	REASONS,
 } from "../kernel/index.js";
+import type { OpenChangeSource, PopupTree } from "../popup-base/index.js";
 import type { PopupAnswers, PopupStoreKind } from "./popup-behavior.js";
-import type { PopupTree } from "./popup-tree.js";
 
 /** Change details every popup's `onOpenChange` receives (`preventUnmountOnClose` included). */
 export type PopupChangeEventDetails<
 	T extends PlatformTypes,
 	Reason extends string = string,
 > = ChangeEventDetails<Reason, { preventUnmountOnClose: () => void }, T>;
-
-/** What the platform knows about an open change, passed with it. */
-export interface OpenChangeSource {
-	/**
-	 * The interaction that caused the change, in core's vocabulary (a tap is `click`): whether it
-	 * came from a press or a hover. `imperative-action` for a handle's change; none for a change
-	 * without an event or with one core doesn't interpret.
-	 */
-	readonly eventType?: InteractionEventType | undefined;
-	/** The trigger's id when the store may not know the element (a handle's other root). */
-	readonly triggerId?: string | undefined;
-	/**
-	 * Whether a press came without a pointer gesture (a key, assistive technology or a script): a
-	 * popup that opens on press skips its transitions for it.
-	 */
-	readonly keyboardClick?: boolean | undefined;
-	/** The pointer type of the `click` that caused the change (`touch` for a tap's), if one did. */
-	readonly pointerType?: string | undefined;
-}
 
 /** The popup Root props every popup store reads. The `open` binding is one of the deps. */
 export interface PopupStoreProps<Details> {
@@ -150,12 +128,6 @@ export interface PopupTriggerData<Payload> {
 	readonly payload: Payload | undefined;
 }
 
-/** The kind of input that opened or closed a popup: a pointer type, or the keyboard. */
-export type InteractionType = PointerType | "keyboard";
-
-/** Why a popup skips its CSS transitions (`data-instant`). */
-export type InstantType = "dismiss" | "click" | "focus" | "group" | "trigger-change" | undefined;
-
 /**
  * A step of an open popup's move to another trigger: it began, its transitions finished, or the
  * popup closed.
@@ -172,18 +144,3 @@ export interface PopupTriggerState {
 	/** Whether the popup is currently open and was opened by this trigger. */
 	open: boolean;
 }
-
-/** What an open change tells the popup's interactions. */
-export interface OpenChangeDetails<T extends PlatformTypes = PlatformTypes> {
-	open: boolean;
-	reason: string;
-	event: AnyPlatformEvent<T>;
-	/** Whether the popup is nested in another popup. */
-	nested: boolean;
-	trigger: T["element"] | undefined;
-}
-
-/** A popup's own events: open changes, which its focus and hover interactions follow. */
-export type PopupEvents<T extends PlatformTypes = PlatformTypes> = {
-	openchange: OpenChangeDetails<T>;
-};

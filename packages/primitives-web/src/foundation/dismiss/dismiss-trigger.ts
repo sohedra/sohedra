@@ -1,4 +1,4 @@
-import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
+import type { DismissPopupView } from "@sohedra/primitives-core/foundation/dismiss";
 
 import type { WebTypes } from "../kernel/index.js";
 import { closeOnEscape } from "./dismiss-escape.js";
@@ -7,7 +7,7 @@ import type { DismissTrigger } from "./dismiss-types.js";
 /** What a trigger's dismissal reads, from its options function. */
 export interface DismissTriggerOptions {
 	/** The popup the trigger reads now: a detached trigger's popup can change. */
-	readonly popup: PopupView<WebTypes>;
+	readonly popup: DismissPopupView<WebTypes>;
 	/**
 	 * Whether the Root's dismissal reaches the trigger now (a tooltip's, only while its trigger
 	 * owns it and its interactions run).

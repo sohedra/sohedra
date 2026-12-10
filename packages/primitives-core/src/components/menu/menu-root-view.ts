@@ -7,7 +7,8 @@ import type {
 	REASONS,
 } from "../../foundation/kernel/index.js";
 import type { HighlightInput, ListNavigation } from "../../foundation/list/index.js";
-import type { PopupTree, PopupView } from "../../foundation/popup/index.js";
+import type { PopupTree } from "../../foundation/popup-base/index.js";
+import type { PopupView } from "../../foundation/popup/index.js";
 import type { PositionerStore } from "../../foundation/position/index.js";
 import type { MenuFilterMode } from "./menu-filter-mode.svelte.js";
 import type { MenuPressGesture } from "./menu-press-gesture.svelte.js";

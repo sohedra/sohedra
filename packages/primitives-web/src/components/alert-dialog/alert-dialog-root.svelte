@@ -13,9 +13,9 @@
 		fallbackEvent,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
+	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
 	import {
 		PopupDialogContext,
-		PopupNodeContext,
 		usePopupRoot,
 		usePopupRootDeps,
 	} from "../../foundation/popup/index.js";

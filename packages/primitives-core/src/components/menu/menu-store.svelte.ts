@@ -19,16 +19,15 @@ import type {
 	ListHighlightReport,
 	ListNavigation,
 } from "../../foundation/list/index.js";
+import type { PopupTree, OpenChangeSource } from "../../foundation/popup-base/index.js";
 import {
 	connectHandle,
-	type OpenChangeSource,
 	POPUP_BEHAVIOR,
 	PopupStore,
 	type PopupRequest,
 	type PopupStoreDeps,
 	type PopupStoreKind,
 	type PopupStoreProps,
-	type PopupTree,
 } from "../../foundation/popup/index.js";
 import { MenuFilterMode, type MenuFilterProviderPort } from "./menu-filter-mode.svelte.js";
 import type { MenuHandle } from "./menu-handle.js";

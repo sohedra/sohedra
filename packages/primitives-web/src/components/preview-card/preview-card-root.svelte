@@ -13,11 +13,8 @@
 		fallbackEvent,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
-	import {
-		PopupTreeContext,
-		usePopupRoot,
-		usePopupRootDeps,
-	} from "../../foundation/popup/index.js";
+	import { PopupTreeContext } from "../../foundation/popup-base/index.js";
+	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
 	import { PreviewCardRootContext } from "./preview-card-context.js";
 	import type { PreviewCardRootProps } from "./preview-card-types.js";
 

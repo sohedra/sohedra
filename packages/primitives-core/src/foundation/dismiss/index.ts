@@ -7,9 +7,9 @@ export {
 	type OutsidePress,
 } from "./dismiss-interaction.svelte.js";
 export {
-	type BubbleAnswers,
 	type DismissBubbles,
 	normalizeBubbles,
 	type OutsidePressEvent,
 	type PressType,
 } from "./dismiss-rules.js";
+export type { DismissPopupView } from "./dismiss-types.js";

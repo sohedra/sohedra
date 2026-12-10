@@ -8,7 +8,7 @@ import {
 	REASONS,
 	watch,
 } from "../../foundation/kernel/index.js";
-import type { OpenChangeSource } from "../../foundation/popup/index.js";
+import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
 import type { ComboboxStore } from "./combobox-store.svelte.js";
 import type {
 	ComboboxRootChangeEventDetails,

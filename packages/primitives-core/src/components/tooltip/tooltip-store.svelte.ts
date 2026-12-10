@@ -5,8 +5,8 @@ import {
 	REASONS,
 	watch,
 } from "../../foundation/kernel/index.js";
+import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
 import {
-	type OpenChangeSource,
 	connectHandle,
 	POPUP_BEHAVIOR,
 	PopupStore,

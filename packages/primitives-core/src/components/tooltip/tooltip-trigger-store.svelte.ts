@@ -1,6 +1,6 @@
-import { isMouseLikePointerType } from "../../foundation/hover/index.js";
 import {
 	createChangeEventDetails,
+	isMouseLikePointerType,
 	type PlatformEvent,
 	type PlatformTypes,
 	type PointerType,

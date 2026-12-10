@@ -1,7 +1,8 @@
 // Opening a popup while its trigger has keyboard focus, on the web: the trigger's focus and blur,
 // with where focus came from and went, forwarded to the focus opening in core.
 import { FocusOpenInteraction } from "@sohedra/primitives-core/foundation/focus";
-import type { OpenChangeDetails, PopupView } from "@sohedra/primitives-core/foundation/popup";
+import type { FocusPopupView } from "@sohedra/primitives-core/foundation/focus";
+import type { OpenChangeDetails } from "@sohedra/primitives-core/foundation/kernel";
 import { on } from "svelte/events";
 
 import { isInsideEnabledTrigger } from "../hover/index.js";
@@ -24,7 +25,7 @@ import { FOCUS_GUARD_TYPE_ATTRIBUTE } from "./focus-markers.js";
 /** What a trigger's opening on focus reads, from its options function. */
 export interface FocusOpenOptions {
 	/** The popup the trigger reads now: a handle's store changes when a Root attaches. */
-	readonly popup: PopupView<WebTypes>;
+	readonly popup: FocusPopupView<WebTypes>;
 	/** Whether focus on the trigger opens the popup. */
 	readonly enabled: boolean;
 	/** Waits this long after focus before opening, in ms. */

@@ -6,7 +6,7 @@ import {
 	type Scheduler,
 	Timeout,
 } from "../../foundation/kernel/index.js";
-import { PopupTree } from "../../foundation/popup/index.js";
+import { PopupTree } from "../../foundation/popup-base/index.js";
 import { MenuPressGesture } from "../menu/index.js";
 import type { MenubarView } from "../menu/index.js";
 import type { MenubarOrientation, MenubarState } from "./menubar-types.js";

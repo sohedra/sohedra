@@ -24,11 +24,8 @@
 		Part,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
-	import {
-		PopupNodeContext,
-		usePopupRootDeps,
-		usePopupUnmount,
-	} from "../../foundation/popup/index.js";
+	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
+	import { usePopupRootDeps, usePopupUnmount } from "../../foundation/popup/index.js";
 	import {
 		NavigationMenuGuardsContext,
 		NavigationMenuRootContext,

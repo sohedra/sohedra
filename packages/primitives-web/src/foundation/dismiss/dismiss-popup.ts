@@ -1,4 +1,4 @@
-import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
+import type { DismissPopupView } from "@sohedra/primitives-core/foundation/dismiss";
 import type { Attachment } from "svelte/attachments";
 
 import {
@@ -16,7 +16,7 @@ import type { DismissPopup } from "./dismiss-types.js";
  * The Popup part's side of dismissal: Escape while the popup has focus, and the markers that
  * tell the dismissal a press began in the popup or passed through it.
  */
-export function useDismissPopup(popup: PopupView<WebTypes>): DismissPopup {
+export function useDismissPopup(popup: DismissPopupView<WebTypes>): DismissPopup {
 	const dismiss = popup.dismiss;
 
 	// A press on the popup whose default was prevented (a drag handle) may make no click.

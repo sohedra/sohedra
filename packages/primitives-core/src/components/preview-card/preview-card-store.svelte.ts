@@ -1,6 +1,6 @@
 import type { PlatformEvent, PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
+import type { PopupTree, OpenChangeSource } from "../../foundation/popup-base/index.js";
 import {
-	type OpenChangeSource,
 	connectHandle,
 	POPUP_BEHAVIOR,
 	type PopupRequest,
@@ -8,7 +8,6 @@ import {
 	type PopupStoreDeps,
 	type PopupStoreKind,
 	type PopupStoreProps,
-	type PopupTree,
 	type PopupTriggerData,
 } from "../../foundation/popup/index.js";
 import type { AnchoredViewportState, PositionerStore } from "../../foundation/position/index.js";

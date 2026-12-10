@@ -2,15 +2,7 @@
 // guards around the portal and around the popup that carry Tab between the trigger and the
 // portalled popup.
 
-/** What a focus manager inside a portal tells the portal, which renders guards for it. */
-export interface PortalFocusManagerView {
-	readonly modal: boolean;
-	/** Whether focus leaving the popup through the portal's last guard closes it. */
-	readonly closeOnFocusOut: boolean;
-	readonly open: boolean;
-	readonly anchorElement: Element | null;
-	readonly onOpenChange: (open: boolean, event: FocusEvent) => void;
-}
+import type { PortalFocusManagerView } from "../focus/index.js";
 
 /**
  * A portal's platform state, shared with the focus manager inside it: the portal node, and the

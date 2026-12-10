@@ -1,8 +1,7 @@
 // Where focus goes when a popup opens, where it returns when the popup closes, and when it stays
 // put: rules over facts the platform measures (what is focusable, connected or focused).
 
-import { type PointerType, REASONS } from "../kernel/index.js";
-import type { InteractionType } from "../popup/index.js";
+import { type PointerType, REASONS, type InteractionType } from "../kernel/index.js";
 
 /** Where a focus option points: nowhere (`false`), the default target (`true`) or an element. */
 export type FocusChoice<E> = boolean | E;

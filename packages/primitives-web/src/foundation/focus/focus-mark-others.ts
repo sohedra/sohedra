@@ -3,7 +3,7 @@
 // The approach follows aria-hidden (https://github.com/theKashey/aria-hidden, MIT).
 
 import { getNodeName, isShadowRoot, ownerDocument, pageShared } from "../kernel/index.js";
-import { INERT_MARKER } from "./focus-markers.js";
+import { INERT_MARKER } from "../popup-base/index.js";
 
 type Undo = () => void;
 

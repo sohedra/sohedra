@@ -23,3 +23,4 @@ export {
 	suppressesReturnFocus,
 } from "./focus-return-rules.js";
 export { TriggerFocusGuards } from "./focus-trigger-guards.js";
+export type { FocusPopupView } from "./focus-types.js";

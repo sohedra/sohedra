@@ -7,7 +7,7 @@ import type {
 	PlatformTypes,
 	REASONS,
 } from "../kernel/index.js";
-import type { OpenChangeSource } from "../popup/index.js";
+import type { OpenChangeSource } from "../popup-base/index.js";
 
 /** The kind of input that moved the highlight: a key, the pointer, or another reason. */
 export type HighlightInput = "keyboard" | "pointer" | undefined;

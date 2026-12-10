@@ -1,4 +1,4 @@
-import type { PlatformEvent, PlatformTypes } from "./kernel-platform.js";
+import type { AnyPlatformEvent, PlatformEvent, PlatformTypes } from "./kernel-platform.js";
 
 // Core never constructs or reads the event: the platform passes it in (an imperative change gets
 // the platform's event for a change with no native one), and core only forwards it.
@@ -110,4 +110,17 @@ export function createGenericEventDetails<
 		...(customProperties as CustomProperties),
 	};
 	return details as GenericEventDetails<Reason, CustomProperties, T>;
+}
+
+/** Why a popup skips its CSS transitions (`data-instant`). */
+export type InstantType = "dismiss" | "click" | "focus" | "group" | "trigger-change" | undefined;
+
+/** What an open change tells the popup's interactions. */
+export interface OpenChangeDetails<T extends PlatformTypes = PlatformTypes> {
+	open: boolean;
+	reason: string;
+	event: AnyPlatformEvent<T>;
+	/** Whether the popup is nested in another popup. */
+	nested: boolean;
+	trigger: T["element"] | undefined;
 }

@@ -8,7 +8,8 @@
 	import { createEnclosedCompositeKeyStop } from "../../foundation/composite/index.js";
 	import { FOCUSABLE_POPUP_PROPS } from "../../foundation/focus/index.js";
 	import { mergeProps, mergeStyles, Part } from "../../foundation/kernel/index.js";
-	import { PopupNodeContext, usePopupElement } from "../../foundation/popup/index.js";
+	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
+	import { usePopupElement } from "../../foundation/popup/index.js";
 	import { MenuPositionerContext } from "../menu/menu-context.js";
 	import { dialogPopupStateMapping, DialogPopupCssVariables } from "./dialog-attributes.js";
 	import { DialogPortalContext, DialogRootContext } from "./dialog-context.js";

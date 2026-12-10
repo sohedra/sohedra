@@ -1,7 +1,7 @@
 // PopupTree and its lookups: the open descendants and the ancestors of a node.
 import { describe, expect, it } from "vitest";
 
-import { PopupTree } from "../../../src/foundation/popup/index.js";
+import { PopupTree } from "../../../src/foundation/popup-base/index.js";
 import { popupNode as node } from "../../kit/kit-popup-tree.js";
 
 describe("getNodeChildren and getNodeAncestors", () => {

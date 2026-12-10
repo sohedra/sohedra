@@ -1,5 +1,5 @@
 import { type PlatformTypes, watch } from "../kernel/index.js";
-import { movesToOtherTrigger, type PopupView } from "../popup/index.js";
+import { movesToOtherTrigger } from "./position-rules.js";
 import type {
 	AnchoredArrowState,
 	AnchoredPopupState,
@@ -7,6 +7,7 @@ import type {
 	Align,
 	MeasuredPosition,
 	Side,
+	PositionPopupView,
 } from "./position-types.js";
 
 /** What a Positioner's state reads of its part. */
@@ -20,7 +21,7 @@ export interface PositionerStoreProps {
  * which has no trigger.
  */
 export interface PositionedPopupView<T extends PlatformTypes = PlatformTypes> extends Pick<
-	PopupView<T>,
+	PositionPopupView<T>,
 	| "open"
 	| "mounted"
 	| "transitionStatus"
@@ -31,7 +32,7 @@ export interface PositionedPopupView<T extends PlatformTypes = PlatformTypes> ex
 > {
 	/** The bookkeeping a move to another trigger runs through. */
 	readonly activeTrigger: Pick<
-		PopupView<T>["activeTrigger"],
+		PositionPopupView<T>["activeTrigger"],
 		"beginTriggerChange" | "cancelTriggerChange" | "closeTriggerChange" | "forgetLastTrigger"
 	>;
 }

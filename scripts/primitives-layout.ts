@@ -41,34 +41,8 @@ const EXEMPTIONS: Record<string, string> = {
 	"packages/primitives-core/src/foundation/presence/presence.svelte.ts#prefix":
 		"A unit's namesake block: `Presence`, a plain noun as plain blocks are, in the file named after its unit.",
 	// Layers (architecture.md § Units), keyed `<unit folder>-><unit it imports>`.
-	"packages/primitives-core/src/foundation/dismiss->popup":
-		"todo: dismiss declares the popup port it needs, and popup implements it.",
-	"packages/primitives-core/src/foundation/focus->popup":
-		"todo: a popup's focus moves to focus-scope, opening on focus to focus-open.",
-	"packages/primitives-core/src/foundation/hover->popup":
-		"todo: hover declares the popup port it needs, and the popup change types move to kernel.",
-	"packages/primitives-core/src/foundation/hover->position":
-		"todo: the geometry types (sides, rects) move to kernel.",
-	"packages/primitives-core/src/foundation/position->hover":
-		"todo: the pointer checks move to kernel.",
-	"packages/primitives-core/src/foundation/position->popup":
-		"todo: position declares the popup port it needs, and popup implements it.",
 	"packages/primitives-web/src/foundation/button->composite":
 		"todo: button joins press, which declares its inside-a-composite port for composite to provide.",
-	"packages/primitives-web/src/foundation/dismiss->popup":
-		"todo: dismiss declares the popup port it needs, and popup implements it.",
-	"packages/primitives-web/src/foundation/focus->popup":
-		"todo: a popup's focus moves to focus-scope, opening on focus to focus-open.",
-	"packages/primitives-web/src/foundation/focus->hover":
-		"todo: opening on focus moves to focus-open, beside hover.",
-	"packages/primitives-web/src/foundation/focus->portal":
-		"todo: a popup's focus moves to focus-scope, which sits beside portal.",
-	"packages/primitives-web/src/foundation/hover->popup":
-		"todo: hover declares the popup port it needs, and the popup change types move to kernel.",
-	"packages/primitives-web/src/foundation/hover->position":
-		"todo: the geometry types (sides, rects) move to kernel.",
-	"packages/primitives-web/src/foundation/position->popup":
-		"todo: position declares the popup port it needs, and popup implements it.",
 };
 
 /** What breaks the layout in the primitives packages of `root`. */

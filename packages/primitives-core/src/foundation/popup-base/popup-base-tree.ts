@@ -3,21 +3,30 @@
 // popup's store; core never reads a context.
 
 import { Emitter, type PlatformEvent, type PlatformTypes, type REASONS } from "../kernel/index.js";
-import type { PopupView } from "./popup-view.js";
 
 /** Events shared by a tree of nested popups (`popup.closed`, from a hover close). */
 export type PopupTreeEvents<T extends PlatformTypes = PlatformTypes> = {
 	"popup.closed": PlatformEvent<T, typeof REASONS.triggerHover>;
 };
 
+/** Whether Escape and outside presses inside a popup also dismiss its ancestors, both filled in. */
+export interface BubbleAnswers {
+	readonly escapeKey: boolean;
+	readonly outsidePress: boolean;
+}
+
+/** What the tree knows about a popup: enough to decide dismissal and focus across nesting. */
+export interface PopupNodeView<T extends PlatformTypes = PlatformTypes> {
+	readonly open: boolean;
+	readonly positionerElement: T["element"] | null;
+	readonly anchorElement: T["element"] | null;
+	readonly dismissBubbles: BubbleAnswers;
+}
+
 export interface PopupNode<T extends PlatformTypes = PlatformTypes> {
 	readonly id: string;
 	readonly parentId: string | null;
-	/** What the tree knows about the popup: enough to decide dismissal and focus across nesting. */
-	context: Pick<
-		PopupView<T>,
-		"open" | "positionerElement" | "anchorElement" | "dismissBubbles"
-	> | null;
+	context: PopupNodeView<T> | null;
 }
 
 /**
