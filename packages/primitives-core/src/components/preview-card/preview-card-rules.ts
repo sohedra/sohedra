@@ -2,8 +2,7 @@
 // geometry a wrapped trigger (a link across lines) is anchored with: measuring the line boxes is
 // the platform's, these functions only do the geometry.
 
-import { type Rect, REASONS } from "../../foundation/kernel/index.js";
-import type { InstantType } from "../../foundation/popup/index.js";
+import { type Rect, REASONS, type InstantType } from "../../foundation/kernel/index.js";
 import type { PreviewCardInstantType } from "./preview-card-types.js";
 
 /** How long the pointer rests on a trigger before the card opens. */

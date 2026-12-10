@@ -3,10 +3,10 @@
 // decides whether a position is taken.
 import type { VirtualElement } from "@floating-ui/dom";
 import type { PointerType } from "@sohedra/primitives-core/foundation/kernel";
-import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import type {
 	CursorTracking,
 	CursorTrackingAxis,
+	PositionPopupView,
 } from "@sohedra/primitives-core/foundation/position";
 import { untrack } from "svelte";
 import { on } from "svelte/events";
@@ -22,7 +22,7 @@ import {
 
 /** What the cursor wiring reads of a popup that follows the cursor. */
 export type CursorTrackingPopupView = Pick<
-	PopupView<WebTypes>,
+	PositionPopupView<WebTypes>,
 	"openEvent" | "openEventType" | "anchorElement" | "positionerElement" | "positionerClaim"
 >;
 

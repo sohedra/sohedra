@@ -4,7 +4,7 @@ import { flushSync } from "svelte";
 
 import { PopoverStore, type PopoverStoreProps } from "../../src/components/popover/index.js";
 import { bound, type PlatformTypes } from "../../src/foundation/kernel/index.js";
-import { PopupTree } from "../../src/foundation/popup/index.js";
+import { PopupTree } from "../../src/foundation/popup-base/index.js";
 import { root } from "./kit-effects.svelte.js";
 import { createFakePlatform } from "./kit-fake-platform.js";
 

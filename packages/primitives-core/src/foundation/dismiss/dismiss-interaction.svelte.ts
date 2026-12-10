@@ -14,7 +14,6 @@ import {
 	Timeout,
 	watch,
 } from "../kernel/index.js";
-import type { PopupView } from "../popup/index.js";
 import { claimLayer, isClaimedAbove, nextLayer } from "./dismiss-layers.js";
 import {
 	escapeStopsHere,
@@ -28,6 +27,7 @@ import {
 	resolvePressType,
 	touchMoveOutcome,
 } from "./dismiss-rules.js";
+import type { DismissPopupView } from "./dismiss-types.js";
 
 type EscapeReason = typeof REASONS.escapeKey;
 type OutsidePressReason = typeof REASONS.outsidePress;
@@ -99,7 +99,10 @@ export interface DismissInteractionDeps<T extends PlatformTypes = PlatformTypes>
 	 * The popup it dismisses, which builds it: an open child in its tree may answer a dismissal
 	 * before it.
 	 */
-	readonly popup: Pick<PopupView<T>, "open" | "tree" | "nodeId" | "platform" | "dismissBubbles">;
+	readonly popup: Pick<
+		DismissPopupView<T>,
+		"open" | "tree" | "nodeId" | "platform" | "dismissBubbles"
+	>;
 	/** Closes the popup with the dismissal's details. */
 	readonly close: (details: DismissChangeDetails<T>) => void;
 }

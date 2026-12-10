@@ -1,18 +1,16 @@
 // The pointer block of a hover-opened popup whose trigger asks for it (a navigation menu's): while
 // the pointer travels to the popup, only the trigger and the popup take pointer input in a scope,
 // so what the pointer crosses doesn't react. The popup's `HoverInteraction` holds the block.
-import {
-	isHoverOpenEvent,
-	isMouseLikePointerType,
-} from "@sohedra/primitives-core/foundation/hover";
-import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
+import { isHoverOpenEvent } from "@sohedra/primitives-core/foundation/hover";
+import type { HoverPopupView } from "@sohedra/primitives-core/foundation/hover";
+import { isMouseLikePointerType } from "@sohedra/primitives-core/foundation/kernel";
 import { untrack } from "svelte";
 
 import { closest, isElement, ownerDocument, type WebTypes } from "../kernel/index.js";
 
 /** What the pointer block reads of a popup: its hover state, open state and how it opened. */
 export type PointerBlockView = Pick<
-	PopupView<WebTypes>,
+	HoverPopupView<WebTypes>,
 	"hover" | "open" | "openEventType" | "anchorElement"
 >;
 

@@ -2,7 +2,7 @@
 // `useFilter` builds, the `createItems()` collection and its labels, the popup's id and focus, the
 // chips, list navigation, and the state of the parts that read a value.
 import type { TextFilter } from "../../foundation/filter/index.js";
-import { error } from "../../foundation/kernel/index.js";
+import { error, type InstantType } from "../../foundation/kernel/index.js";
 import {
 	compareItemEquality,
 	defaultItemEquality,
@@ -13,7 +13,6 @@ import {
 	type ListNavigationProps,
 	stringifyAsLabel,
 } from "../../foundation/list/index.js";
-import type { InstantType } from "../../foundation/popup/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
 import type {
 	AutocompleteMode,

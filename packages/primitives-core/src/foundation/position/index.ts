@@ -25,6 +25,7 @@ export {
 	type LazyFlip,
 	logicalSide,
 	measureFromFarEdges,
+	movesToOtherTrigger,
 	POSITIONER_DEFAULTS,
 	requestedPlacement,
 	roundToDevicePixels,
@@ -42,6 +43,8 @@ export type {
 	Padding,
 	PhysicalSide,
 	MeasuredPosition,
+	PositionPlacement,
+	PositionPopupView,
 	Side,
 } from "./position-types.js";
 export {

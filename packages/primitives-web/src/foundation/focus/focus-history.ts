@@ -3,7 +3,7 @@
 // state: focus is one per document.
 
 import { getNodeName, isElementVisible } from "../kernel/index.js";
-import { INERT_MARKER } from "./focus-markers.js";
+import { INERT_MARKER } from "../popup-base/index.js";
 
 const LIST_LIMIT = 20;
 let previouslyFocusedElements: WeakRef<Element>[] = [];

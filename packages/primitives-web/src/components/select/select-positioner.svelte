@@ -12,7 +12,6 @@
 	} from "@sohedra/primitives-core/foundation/position";
 	import { untrack } from "svelte";
 
-	import { INERT_MARKER } from "../../foundation/focus/index.js";
 	import {
 		attachClaim,
 		attachmentProps,
@@ -23,7 +22,8 @@
 		Part,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
-	import { PopupNodeContext, popupStateMapping } from "../../foundation/popup/index.js";
+	import { PopupNodeContext, INERT_MARKER } from "../../foundation/popup-base/index.js";
+	import { popupStateMapping } from "../../foundation/popup/index.js";
 	import {
 		selfPlacedPositionerStyle,
 		useAnchoredScrollLock,

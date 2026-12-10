@@ -468,3 +468,16 @@ export function samePosition(a: MeasuredPosition, b: MeasuredPosition): boolean 
 		sameOrigin(a.transformOrigin?.y, b.transformOrigin?.y)
 	);
 }
+
+/**
+ * Whether the popup moved to another trigger: the active trigger changed from one element to
+ * another while the popup is open. `previous` is the last trigger it was anchored to, kept while
+ * it had none.
+ */
+export function movesToOtherTrigger(
+	previous: object | null,
+	current: object | null,
+	open: boolean,
+): boolean {
+	return previous !== null && current !== null && current !== previous && open;
+}

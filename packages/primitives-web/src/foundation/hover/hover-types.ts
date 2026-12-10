@@ -1,8 +1,8 @@
 import type {
 	HoverPopupInteractionProps,
 	HoverTriggerInteractionProps,
+	HoverPopupView,
 } from "@sohedra/primitives-core/foundation/hover";
-import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import type { PhysicalSide } from "@sohedra/primitives-core/foundation/position";
 
 import type { Props, WebTypes } from "../kernel/index.js";
@@ -10,7 +10,7 @@ import type { Props, WebTypes } from "../kernel/index.js";
 /** A trigger's hover options, as a plain object the part builds from its props and store. */
 export interface HoverTriggerOptions extends HoverTriggerInteractionProps<WebTypes> {
 	/** The popup the trigger reads now: a handle's store changes when a Root attaches. */
-	readonly popup: PopupView<WebTypes>;
+	readonly popup: HoverPopupView<WebTypes>;
 	/** Whether this trigger is the popup's active one. */
 	readonly isActiveTrigger: boolean;
 	/** The trigger element. */

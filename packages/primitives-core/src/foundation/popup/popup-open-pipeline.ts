@@ -1,10 +1,10 @@
 import { untrack } from "svelte";
 
 import { callUser, type Controllable, type PlatformTypes } from "../kernel/index.js";
+import type { OpenChangeSource } from "../popup-base/index.js";
 import type { PopupOpenRecord } from "./popup-open-record.svelte.js";
 import { dropsClose } from "./popup-rules.js";
 import type {
-	OpenChangeSource,
 	PopupChangeEventDetails,
 	PopupHooks,
 	PopupRequest,

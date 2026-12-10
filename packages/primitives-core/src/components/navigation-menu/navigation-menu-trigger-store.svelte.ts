@@ -8,7 +8,8 @@ import {
 	Timeout,
 	watch,
 } from "../../foundation/kernel/index.js";
-import { isClickLikeEventType, type OpenChangeSource } from "../../foundation/popup/index.js";
+import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
+import { isClickLikeEventType } from "../../foundation/popup/index.js";
 import {
 	type ActivationRects,
 	activationDirectionBetween,

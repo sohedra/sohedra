@@ -9,7 +9,8 @@ import {
 	type DismissInteractionProps,
 	type OutsidePress,
 } from "../../../src/foundation/dismiss/index.js";
-import { PopupTree, type PopupView } from "../../../src/foundation/popup/index.js";
+import { PopupTree } from "../../../src/foundation/popup-base/index.js";
+import type { PopupView } from "../../../src/foundation/popup/index.js";
 import { createFakePlatform, type FakeTypes } from "../../kit/kit-fake-platform.js";
 
 const EVENT = {} as never;

@@ -2,16 +2,20 @@
 // whether the pointer's position becomes the popup's reference. The platform listens and builds
 // the reference for a position (opaque here); this decides whether it is taken.
 
-import { isMouseLikePointerType } from "../hover/index.js";
-import { type PlatformTypes, type PointerType, watch } from "../kernel/index.js";
-import type { PopupView } from "../popup/index.js";
+import {
+	isMouseLikePointerType,
+	type PlatformTypes,
+	type PointerType,
+	watch,
+} from "../kernel/index.js";
+import type { PositionPopupView } from "./position-types.js";
 
 /** The axis a popup follows the pointer on. */
 export type CursorTrackingAxis = "x" | "y" | "both";
 
 /** What cursor tracking reads of the popup it positions. */
 export type CursorTrackingView<T extends PlatformTypes = PlatformTypes> = Pick<
-	PopupView<T>,
+	PositionPopupView<T>,
 	"open" | "positionerElement"
 >;
 

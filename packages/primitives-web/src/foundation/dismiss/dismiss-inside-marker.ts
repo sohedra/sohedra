@@ -1,8 +1,9 @@
 // The markers that tell a popup a press passed through a portal nested in it: a popup's Portal part
 // attaches them, and the dismissal reads them.
 
+import type { DismissPopupView } from "@sohedra/primitives-core/foundation/dismiss";
 import { Timeout } from "@sohedra/primitives-core/foundation/kernel";
-import type { PopupNode, PopupTree, PopupView } from "@sohedra/primitives-core/foundation/popup";
+import type { PopupNode, PopupTree } from "@sohedra/primitives-core/foundation/popup-base";
 import type { Attachment } from "svelte/attachments";
 
 import { attachmentProps, type Props, webScheduler, type WebTypes } from "../kernel/index.js";
@@ -60,7 +61,9 @@ function attachInsideMarker(
  * popup tree as pressed inside until the next task, since the portal moved the popup out of their
  * elements. The popup itself isn't marked: a press on its own backdrop still dismisses it.
  */
-export function useAncestorsInsideMarker(store: PopupView<WebTypes>): { readonly props: Props } {
+export function useAncestorsInsideMarker(store: DismissPopupView<WebTypes>): {
+	readonly props: Props;
+} {
 	return {
 		props: attachmentProps(
 			attachInsideMarker(() => {

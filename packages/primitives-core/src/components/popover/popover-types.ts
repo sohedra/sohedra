@@ -1,5 +1,9 @@
-import type { ChangeEventDetails, PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
-import type { InstantType } from "../../foundation/popup/index.js";
+import type {
+	ChangeEventDetails,
+	PlatformTypes,
+	REASONS,
+	InstantType,
+} from "../../foundation/kernel/index.js";
 import type { Align, Side } from "../../foundation/position/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
 

@@ -1,6 +1,5 @@
-import type { OutsidePress } from "@sohedra/primitives-core/foundation/dismiss";
+import type { OutsidePress, DismissPopupView } from "@sohedra/primitives-core/foundation/dismiss";
 import type { Point } from "@sohedra/primitives-core/foundation/kernel";
-import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import { on } from "svelte/events";
 
 import {
@@ -60,7 +59,10 @@ export interface DismissRootFixed {
  * and every press, and tell the popup's dismissal where each landed. It installs them when
  * called (once, while the Root initialises).
  */
-export function useDismissRoot(popup: PopupView<WebTypes>, fixed: DismissRootFixed = {}): void {
+export function useDismissRoot(
+	popup: DismissPopupView<WebTypes>,
+	fixed: DismissRootFixed = {},
+): void {
 	const dismissible = fixed.dismissible;
 	const dismiss = popup.dismiss;
 	// Compared by value: the listeners are set up again only when the answer changes, not whenever

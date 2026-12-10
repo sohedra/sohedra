@@ -10,8 +10,10 @@ import type {
 	PlatformTypes,
 	Point,
 	REASONS,
+	InstantType,
 } from "../../foundation/kernel/index.js";
-import type { InstantType, PopupTree, PopupTriggerData } from "../../foundation/popup/index.js";
+import type { PopupTree } from "../../foundation/popup-base/index.js";
+import type { PopupTriggerData } from "../../foundation/popup/index.js";
 import type { Align, Side } from "../../foundation/position/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
 import type { ContextMenuAnchorRect, ContextMenuItemReleaseSource } from "../context-menu/index.js";

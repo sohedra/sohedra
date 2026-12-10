@@ -1,7 +1,13 @@
-import type { AnyPlatformEvent, InteractionEventType, PlatformTypes } from "../kernel/index.js";
+import type {
+	AnyPlatformEvent,
+	InteractionEventType,
+	PlatformTypes,
+	InstantType,
+	InteractionType,
+} from "../kernel/index.js";
 import type { PopupBehavior } from "./popup-behavior.js";
 import { keepsOpenEvent, opensUnheard } from "./popup-rules.js";
-import type { InstantType, InteractionType, TriggerChangeStep } from "./popup-types.js";
+import type { TriggerChangeStep } from "./popup-types.js";
 
 /** What a popup's open record is given once. */
 export interface PopupOpenRecordDeps {

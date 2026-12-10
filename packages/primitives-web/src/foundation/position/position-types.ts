@@ -12,7 +12,7 @@ import type {
 import type { HTMLAttributes } from "svelte/elements";
 
 import type { Props, SohedraComponentProps } from "../kernel/index.js";
-import type { PopupLayoutStore } from "../popup/index.js";
+import type { PopupLayoutStore } from "./position-popup-layout.svelte.js";
 
 // The positioning types every anchored popup's public props use, from core and of the web's own.
 export type { Align, CollisionAvoidance, OffsetFunction, Padding, Side };

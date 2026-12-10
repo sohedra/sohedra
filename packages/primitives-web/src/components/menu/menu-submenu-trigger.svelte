@@ -27,12 +27,8 @@
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
 	import { useListNavigationTrigger } from "../../foundation/list/index.js";
-	import {
-		PopupNodeContext,
-		PopupTreeContext,
-		popupTriggerStateMapping,
-		usePopupTrigger,
-	} from "../../foundation/popup/index.js";
+	import { PopupNodeContext, PopupTreeContext } from "../../foundation/popup-base/index.js";
+	import { popupTriggerStateMapping, usePopupTrigger } from "../../foundation/popup/index.js";
 	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
 	import { MenuFilterSubmenuContext, MenuRootContext } from "./menu-context.js";
 	import {

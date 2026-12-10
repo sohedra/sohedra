@@ -16,8 +16,7 @@
 		useDirection,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
-	import { PopupLayoutStore } from "../../foundation/popup/index.js";
-	import { usePositioner } from "../../foundation/position/index.js";
+	import { usePositioner, PopupLayoutStore } from "../../foundation/position/index.js";
 	import { ToastRootCssVariables, toastPositionerStateMapping } from "./toast-attributes.js";
 	import { ToastPositionerContext, ToastProviderContext } from "./toast-context.js";
 	import type { ToastPositionerProps } from "./toast-types.js";

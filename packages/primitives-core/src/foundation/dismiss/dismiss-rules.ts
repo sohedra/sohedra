@@ -3,7 +3,7 @@
 // the end of a press that began inside means, and which popup of a nested set answers.
 
 import type { InteractionEventType, PlatformTypes, PointerType } from "../kernel/index.js";
-import type { PopupTree } from "../popup/index.js";
+import type { BubbleAnswers, PopupTree } from "../popup-base/index.js";
 
 /**
  * How an outside press is detected: `intentional` dismisses on an outside `click` whose press
@@ -23,12 +23,6 @@ export type OutsidePressEvent =
  * both; otherwise outside presses bubble, and Escape bubbles only when `escapeKey` is `true`.
  */
 export type DismissBubbles = boolean | { escapeKey?: boolean | undefined } | undefined;
-
-/** {@link DismissBubbles} with both answers filled in: Escape stops, outside presses bubble. */
-export interface BubbleAnswers {
-	readonly escapeKey: boolean;
-	readonly outsidePress: boolean;
-}
 
 /** The bubbling answers a kind gives, with Escape stopping and outside presses bubbling unless it says otherwise. */
 export function normalizeBubbles(bubbles: DismissBubbles): BubbleAnswers {

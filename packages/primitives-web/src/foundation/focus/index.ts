@@ -5,7 +5,6 @@ export {
 	CLICK_TRIGGER_IDENTIFIER,
 	FOCUS_GUARD_TYPE_ATTRIBUTE,
 	FOCUSABLE_POPUP_PROPS,
-	INERT_MARKER,
 	PORTAL_ATTRIBUTE,
 	ROOT_OWNER_ATTRIBUTE,
 	rootOwnerIdOf,
@@ -14,4 +13,4 @@ export { useFocusOpen } from "./focus-open.svelte.js";
 export { useOpenMethod } from "./focus-open-method.js";
 export { getPopupFocusElement } from "./focus-tabbability.js";
 export { useTriggerFocusGuards } from "./focus-trigger-guards.js";
-export type { FocusTarget } from "./focus-types.js";
+export type { FocusPortalView, FocusTarget, PortalFocusManagerView } from "./focus-types.js";

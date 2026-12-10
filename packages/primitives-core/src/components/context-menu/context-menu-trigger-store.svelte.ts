@@ -6,7 +6,7 @@ import {
 	type Scheduler,
 	Timeout,
 } from "../../foundation/kernel/index.js";
-import type { OpenChangeSource } from "../../foundation/popup/index.js";
+import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
 import type { MenuRootChangeEventDetails } from "../menu/index.js";
 import { CONTEXT_MENU_LONG_PRESS_DELAY, ContextMenuLongPress } from "./context-menu-long-press.js";
 import type { ContextMenuReleaseSource, ContextMenuTriggerState } from "./context-menu-types.js";

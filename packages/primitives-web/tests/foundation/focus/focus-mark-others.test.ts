@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import { markOthers } from "#lib/foundation/focus/focus-mark-others.js";
-import { INERT_MARKER } from "#lib/foundation/focus/index.js";
+import { INERT_MARKER } from "#lib/foundation/popup-base/index.js";
 
 afterEach(() => {
 	document.body.innerHTML = "";

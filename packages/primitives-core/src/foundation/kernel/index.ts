@@ -5,6 +5,8 @@ export {
 	createChangeEventDetails,
 	createGenericEventDetails,
 	type GenericEventDetails,
+	type InstantType,
+	type OpenChangeDetails,
 } from "./kernel-change-details.js";
 export { CommittedValue } from "./kernel-committed-value.svelte.js";
 export {
@@ -25,12 +27,14 @@ export {
 	type ClaimedValueReserve,
 	type ClaimSlot,
 } from "./kernel-claimed-value.svelte.js";
-export type {
-	InteractionEventType,
-	KeyInput,
-	Point,
-	PointerType,
-	Rect,
+export {
+	type InteractionEventType,
+	type InteractionType,
+	isMouseLikePointerType,
+	type KeyInput,
+	type Point,
+	type PointerType,
+	type Rect,
 } from "./kernel-platform-values.js";
 export {
 	type AnyPlatformEvent,

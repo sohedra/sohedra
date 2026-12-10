@@ -10,6 +10,7 @@ import {
 	keepsPlacement,
 	logicalSide,
 	measureFromFarEdges,
+	movesToOtherTrigger,
 	requestedPlacement,
 	roundToDevicePixels,
 	samePosition,
@@ -362,5 +363,18 @@ describe("samePosition", () => {
 				{ ...position, transformOrigin: { x: { px: 1 }, y: { px: 3 } } },
 			),
 		).toBe(false);
+	});
+});
+
+describe("movesToOtherTrigger", () => {
+	it("moves to another trigger only from one trigger to a different one while open", () => {
+		const a = { name: "a" };
+		const b = { name: "b" };
+		expect(movesToOtherTrigger(a, b, true)).toBe(true);
+		expect(movesToOtherTrigger(a, b, false)).toBe(false);
+		expect(movesToOtherTrigger(a, a, true)).toBe(false);
+		// The first trigger, and a trigger going away, are no move.
+		expect(movesToOtherTrigger(null, b, true)).toBe(false);
+		expect(movesToOtherTrigger(a, null, true)).toBe(false);
 	});
 });

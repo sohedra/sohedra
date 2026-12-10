@@ -2,10 +2,9 @@
 // and closes it when the pointer leaves.
 
 import { type PlatformTypes, Timeout } from "../kernel/index.js";
-import type { PopupView } from "../popup/index.js";
 import { getDelay, hasOpenChild, isHoverOpenEvent, isPinned } from "./hover-rules.js";
 import { changeOpen } from "./hover-trigger-interaction.js";
-import type { HoverEvent } from "./hover-types.js";
+import type { HoverEvent, HoverPopupView } from "./hover-types.js";
 
 /** The popup element's hover props. Read when a pointer event arrives. */
 export interface HoverPopupInteractionProps {
@@ -18,7 +17,7 @@ export interface HoverPopupInteractionProps {
 /** What the popup's hover store is given once. */
 export interface HoverPopupInteractionDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The popup it keeps open and closes. */
-	readonly popup: PopupView<T>;
+	readonly popup: HoverPopupView<T>;
 	/**
 	 * Lets the platform apply a committed hover change at once (web: `flushSync`), so running
 	 * animations see the new state.
@@ -33,7 +32,7 @@ export interface HoverPopupInteractionDeps<T extends PlatformTypes = PlatformTyp
  */
 export class HoverPopupInteraction<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
-	readonly #popup: PopupView<T>;
+	readonly #popup: HoverPopupView<T>;
 	readonly #props: () => HoverPopupInteractionProps;
 	readonly #flush: () => void;
 

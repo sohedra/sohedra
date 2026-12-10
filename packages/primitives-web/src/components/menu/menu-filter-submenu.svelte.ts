@@ -6,8 +6,7 @@ import {
 	isCrossAxisOpenKey,
 	isMainAxisKey,
 } from "@sohedra/primitives-core/foundation/collection";
-import { REASONS, watch } from "@sohedra/primitives-core/foundation/kernel";
-import type { OpenChangeDetails } from "@sohedra/primitives-core/foundation/popup";
+import { REASONS, watch, type OpenChangeDetails } from "@sohedra/primitives-core/foundation/kernel";
 import {
 	menuClosedByKey,
 	menuFilterSubmenuOpenChange,

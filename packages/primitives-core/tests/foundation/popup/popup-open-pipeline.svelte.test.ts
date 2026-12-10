@@ -9,10 +9,10 @@ import {
 	type PlatformTypes,
 	REASONS,
 } from "../../../src/foundation/kernel/index.js";
+import type { OpenChangeSource } from "../../../src/foundation/popup-base/index.js";
 import { PopupOpenPipeline } from "../../../src/foundation/popup/popup-open-pipeline.js";
 import { PopupOpenRecord } from "../../../src/foundation/popup/popup-open-record.svelte.js";
 import type {
-	OpenChangeSource,
 	PopupChangeEventDetails,
 	PopupHooks,
 } from "../../../src/foundation/popup/popup-types.js";

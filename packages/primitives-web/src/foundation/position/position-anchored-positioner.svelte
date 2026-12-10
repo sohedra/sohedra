@@ -7,15 +7,14 @@
 -->
 <script lang="ts" generics="State extends object">
 	import type { Middleware } from "@floating-ui/dom";
-	import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 	import {
 		initialPosition,
 		POSITIONER_DEFAULTS,
 		PositionerStore,
 	} from "@sohedra/primitives-core/foundation/position";
+	import type { PositionPopupView } from "@sohedra/primitives-core/foundation/position";
 	import { getAbortSignal, untrack } from "svelte";
 
-	import { INERT_MARKER } from "../focus/index.js";
 	import {
 		attachClaim,
 		attachmentProps,
@@ -27,9 +26,10 @@
 		type StateAttributesMapping,
 		type WebTypes,
 	} from "../kernel/index.js";
-	import { PopupLayoutContext, PopupLayoutStore, PopupNodeContext } from "../popup/index.js";
+	import { PopupNodeContext, INERT_MARKER } from "../popup-base/index.js";
 	import { DISABLED_TRANSITIONS_STYLE, waitForAnimations } from "../presence/index.js";
 	import { useAnchoredScrollLock } from "./position-anchored-scroll-lock.svelte.js";
+	import { PopupLayoutContext, PopupLayoutStore } from "./position-popup-layout.svelte.js";
 	import { usePositioner } from "./position-positioner.svelte.js";
 	import type {
 		AnchoredPositionerPlacement,
@@ -42,7 +42,7 @@
 
 	interface Props {
 		/** The Positioner's view of the popup: a component passes its store. */
-		popup: PopupView<WebTypes>;
+		popup: PositionPopupView<WebTypes>;
 		/** The Positioner's node id in the popup tree, fixed for its life (`$props.id()`). */
 		nodeId: string;
 		/**

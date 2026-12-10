@@ -28,3 +28,4 @@ export type {
 	PositionerAnchor,
 	Side,
 } from "./position-types.js";
+export { PopupLayoutContext, PopupLayoutStore } from "./position-popup-layout.svelte.js";

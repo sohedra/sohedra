@@ -5,23 +5,23 @@
 import {
 	createChangeEventDetails,
 	type InteractionEventType,
+	isMouseLikePointerType,
 	type PlatformTypes,
 	type PointerType,
 	REASONS,
+	type OpenChangeDetails,
 } from "../kernel/index.js";
-import type { OpenChangeDetails, PopupView } from "../popup/index.js";
 import type { PhysicalSide } from "../position/index.js";
 import {
 	getDelay,
 	hasMovedEnough,
 	type HoverDelay,
-	isMouseLikePointerType,
 	isPinned,
 	opensAtOnceOnEnter,
 } from "./hover-rules.js";
 import { SafePolygonSession } from "./hover-safe-polygon-session.js";
 import { SafePolygon } from "./hover-safe-polygon.js";
-import type { HoverEvent } from "./hover-types.js";
+import type { HoverEvent, HoverPopupView } from "./hover-types.js";
 
 /**
  * Commits a hover open change, then lets the platform apply it (a synchronous flush on the web,
@@ -29,7 +29,7 @@ import type { HoverEvent } from "./hover-types.js";
  * event type, so a later press knows how the popup was opened, and what `source` adds to it.
  */
 export function changeOpen<T extends PlatformTypes>(
-	popup: PopupView<T>,
+	popup: HoverPopupView<T>,
 	flush: () => void,
 	open: boolean,
 	event: HoverEvent<T>,
@@ -109,7 +109,7 @@ export interface HoverTriggerLeave<T extends PlatformTypes = PlatformTypes> {
 /** What a trigger's hover store is given once. */
 export interface HoverTriggerInteractionDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The popup it opens and closes: a function, since a handle can give the trigger another. */
-	readonly popup: () => PopupView<T>;
+	readonly popup: () => HoverPopupView<T>;
 	/**
 	 * Lets the platform apply a committed hover change at once (web: `flushSync`), so running
 	 * animations see the new state.
@@ -124,7 +124,7 @@ export interface HoverTriggerInteractionDeps<T extends PlatformTypes = PlatformT
  */
 export class HoverTriggerInteraction<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
-	readonly #popup: () => PopupView<T>;
+	readonly #popup: () => HoverPopupView<T>;
 	readonly #props: () => HoverTriggerInteractionProps<T>;
 	readonly #flush: () => void;
 
@@ -140,7 +140,7 @@ export class HoverTriggerInteraction<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	// 4. Intents
-	#closeWithDelay(popup: PopupView<T>, event: HoverEvent<T>) {
+	#closeWithDelay(popup: HoverPopupView<T>, event: HoverEvent<T>) {
 		const shared = popup.hover;
 		if (shared === null) {
 			return;
@@ -159,7 +159,7 @@ export class HoverTriggerInteraction<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	#open(
-		popup: PopupView<T>,
+		popup: HoverPopupView<T>,
 		event: HoverEvent<T>,
 		target: Omit<HoverTriggerTarget<T>, "withinAnchor">,
 	) {

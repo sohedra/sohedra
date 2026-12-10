@@ -3,7 +3,8 @@
 // depends on live state is an answer the kind gives its popup (Popover's, while it traps focus).
 
 import type { DismissBubbles, DismissInteractionProps, PressType } from "../dismiss/index.js";
-import type { Align, CollisionAvoidance, Side } from "../position/index.js";
+import type { HoverBehavior } from "../hover/index.js";
+import type { PositionPlacement, Side } from "../position/index.js";
 
 export interface PopupBehavior {
 	/**
@@ -27,22 +28,7 @@ export interface PopupBehavior {
 	 * How hovering a trigger opens the popup. Absent for a popup hover never opens: its store
 	 * builds no hover state.
 	 */
-	readonly hover?:
-		| {
-				/** Whether only mouse-like pointers open it. */
-				readonly mouseOnly: boolean;
-				/**
-				 * What the open delay waits for: the pointer resting on the trigger, or entering it.
-				 * `getHoverTiming` turns it into a trigger's hover options.
-				 */
-				readonly delay: "rest" | "enter";
-				/**
-				 * Whether a hover change waits for the platform's next update instead of applying at
-				 * once (a menu's): a listener after the trigger's sees the popup unchanged.
-				 */
-				readonly batched?: true | undefined;
-		  }
-		| undefined;
+	readonly hover?: HoverBehavior | undefined;
 	/**
 	 * The instant type an accepted open change sets: `hover` follows `hoverOpenInstantType`, for a
 	 * popup its triggers open by hovering or focusing them; `press` follows `pressOpenInstantType`,
@@ -55,13 +41,7 @@ export interface PopupBehavior {
 	 * The defaults of the kind's Positioner where they differ from every popup's, for the user's
 	 * `align`, `collisionAvoidance` and `positionMethod` props. Absent, the shared defaults.
 	 */
-	readonly placement?:
-		| {
-				readonly align?: Align | undefined;
-				readonly collisionAvoidance?: CollisionAvoidance | undefined;
-				readonly positionMethod?: "absolute" | "fixed" | undefined;
-		  }
-		| undefined;
+	readonly placement?: PositionPlacement | undefined;
 	/** What the Positioner does while the popup is closed (closing, or kept mounted). Absent, neither. */
 	readonly positioner?:
 		| {

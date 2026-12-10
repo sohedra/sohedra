@@ -1,9 +1,30 @@
-import type { REASONS } from "@sohedra/primitives-core/foundation/kernel";
-import type { InteractionType, PopupView } from "@sohedra/primitives-core/foundation/popup";
+import type { FocusPopupView } from "@sohedra/primitives-core/foundation/focus";
+import type { REASONS, InteractionType } from "@sohedra/primitives-core/foundation/kernel";
 import type { HTMLAttributes } from "svelte/elements";
 
 import type { SohedraChangeEventDetails, WebTypes } from "../kernel/index.js";
-import type { PortalStore } from "../portal/index.js";
+
+/** What a focus manager inside a portal tells the portal, which renders guards for it. */
+export interface PortalFocusManagerView {
+	readonly modal: boolean;
+	/** Whether focus leaving the popup through the portal's last guard closes it. */
+	readonly closeOnFocusOut: boolean;
+	readonly open: boolean;
+	readonly anchorElement: Element | null;
+	readonly onOpenChange: (open: boolean, event: FocusEvent) => void;
+}
+
+/** What a focus manager reads and writes of the portal its popup renders in. */
+export interface FocusPortalView {
+	readonly portalNode: HTMLElement | null;
+	readonly guardBeforeOutside: HTMLElement | null;
+	readonly guardAfterOutside: HTMLElement | null;
+	readonly guardBeforeInside: HTMLElement | null;
+	readonly guardAfterInside: HTMLElement | null;
+	setFocusManagerState(value: PortalFocusManagerView | null): void;
+	setGuardBeforeInside(value: HTMLElement | null): void;
+	setGuardAfterInside(value: HTMLElement | null): void;
+}
 
 /** The details of a close that happens because focus left the popup. */
 export type FocusOutDetails = SohedraChangeEventDetails<typeof REASONS.focusOut>;
@@ -59,12 +80,12 @@ export interface FocusManagerOptions {
 /** What a focus manager reads once, from around its Popup part. */
 export interface FocusManagerFixed {
 	/** The portal the popup renders in, if any. */
-	readonly portal: PortalStore | null;
+	readonly portal: FocusPortalView | null;
 	/**
 	 * For a popup whose trigger renders focus guards: the Tab bridge between the trigger and the
 	 * portalled popup (its store, which keeps the guards).
 	 */
-	readonly bridge?: PopupView<WebTypes> | undefined;
+	readonly bridge?: FocusPopupView<WebTypes> | undefined;
 	/**
 	 * Elements rendered outside the popup that count as inside it, read when needed (a
 	 * combobox's hidden dismiss buttons). Absent, none.
@@ -84,7 +105,7 @@ export interface FocusManagerGuards {
 /** What a trigger's focus guards read, from the options function. */
 export interface TriggerFocusGuardsOptions {
 	/** The popup the trigger reads now: a handle's store changes when a Root attaches. */
-	readonly popup: PopupView<WebTypes>;
+	readonly popup: FocusPopupView<WebTypes>;
 	/** The trigger element, once attached. */
 	readonly trigger: HTMLElement | null;
 }

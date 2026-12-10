@@ -11,7 +11,7 @@ import {
 } from "../../src/components/combobox/index.js";
 import { NULL_FIELD, NULL_FIELDSET, NULL_LABELABLE } from "../../src/foundation/form/index.js";
 import { bound, type FormService, type PlatformTypes } from "../../src/foundation/kernel/index.js";
-import { PopupTree } from "../../src/foundation/popup/index.js";
+import { PopupTree } from "../../src/foundation/popup-base/index.js";
 import { root } from "./kit-effects.svelte.js";
 import { createFakePlatform } from "./kit-fake-platform.js";
 import { intlLocale } from "./kit-intl-locale.js";

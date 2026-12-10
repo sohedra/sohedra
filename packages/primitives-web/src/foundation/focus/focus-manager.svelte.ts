@@ -8,13 +8,15 @@ import {
 	returnsFocus,
 	returnsToHistory,
 	suppressesReturnFocus,
+	type FocusPopupView,
 } from "@sohedra/primitives-core/foundation/focus";
-import { HeldKey, REASONS, Timeout } from "@sohedra/primitives-core/foundation/kernel";
-import type {
-	InteractionType,
-	OpenChangeDetails,
-	PopupView,
-} from "@sohedra/primitives-core/foundation/popup";
+import {
+	HeldKey,
+	REASONS,
+	Timeout,
+	type InteractionType,
+	type OpenChangeDetails,
+} from "@sohedra/primitives-core/foundation/kernel";
 /* oxlint-disable max-lines -- One idea: a popup's focus on open, while open and on close share state that six separate files had to pass around. */
 import { tick, untrack } from "svelte";
 import { on } from "svelte/events";
@@ -133,7 +135,7 @@ function isPreventScrollSupported(doc: Document): boolean {
  * read whenever needed, so each stays live; `fixed` (the portal and its bridge) is read once.
  */
 export function useFocusManager(
-	popup: PopupView<WebTypes>,
+	popup: FocusPopupView<WebTypes>,
 	options: () => FocusManagerOptions,
 	fixed: FocusManagerFixed,
 ): FocusManagerGuards {

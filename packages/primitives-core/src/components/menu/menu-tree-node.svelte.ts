@@ -9,7 +9,8 @@ import {
 	Timeout,
 	watch,
 } from "../../foundation/kernel/index.js";
-import type { PopupStore, PopupTree } from "../../foundation/popup/index.js";
+import type { PopupTree } from "../../foundation/popup-base/index.js";
+import type { PopupStore } from "../../foundation/popup/index.js";
 import { MenuPressGesture } from "./menu-press-gesture.svelte.js";
 import { menuParentCloseReason } from "./menu-rules.js";
 import { menuTreeEvents } from "./menu-tree-events.js";

@@ -7,7 +7,7 @@ import {
 	addPreviouslyFocusedElement,
 	getFocusablePreviouslyFocusedElement,
 } from "#lib/foundation/focus/focus-history.js";
-import { INERT_MARKER } from "#lib/foundation/focus/index.js";
+import { INERT_MARKER } from "#lib/foundation/popup-base/index.js";
 
 const added: Element[] = [];
 

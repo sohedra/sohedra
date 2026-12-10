@@ -9,12 +9,13 @@ import {
 	REASONS,
 	type Scheduler,
 	Timeout,
+	type OpenChangeDetails,
 } from "../kernel/index.js";
-import type { OpenChangeDetails, PopupView } from "../popup/index.js";
+import type { FocusPopupView } from "./focus-types.js";
 
 /** What opening on focus reads of the popup it opens and closes. */
 export type FocusOpenView<T extends PlatformTypes = PlatformTypes> = Pick<
-	PopupView<T>,
+	FocusPopupView<T>,
 	"open" | "anchorElement" | "platform" | "setOpen"
 >;
 

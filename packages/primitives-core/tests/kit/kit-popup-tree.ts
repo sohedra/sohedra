@@ -1,5 +1,5 @@
 // Nodes of a popup tree for core tests: `popupNode(id, parentId, open, escapeKey)`.
-import type { PopupNode } from "../../src/foundation/popup/index.js";
+import type { PopupNode } from "../../src/foundation/popup-base/index.js";
 
 /**
  * A node of a popup tree: open or closed, letting Escape bubble to its ancestors when

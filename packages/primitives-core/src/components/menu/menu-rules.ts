@@ -6,8 +6,8 @@ import {
 	type InteractionEventType,
 	type PlatformTypes,
 	REASONS,
+	type InstantType,
 } from "../../foundation/kernel/index.js";
-import type { InstantType } from "../../foundation/popup/index.js";
 import type { Align, Side } from "../../foundation/position/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
 import type {

@@ -9,7 +9,7 @@
 
 	import { useEnclosingInsideMarker } from "../../foundation/dismiss/index.js";
 	import type { WebTypes } from "../../foundation/kernel/index.js";
-	import { PopupNodeContext } from "../../foundation/popup/index.js";
+	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
 	import { PopupPortal } from "../../foundation/portal/index.js";
 	import { PreviewCardPortalContext, PreviewCardRootContext } from "./preview-card-context.js";
 	import type { PreviewCardPortalProps } from "./preview-card-types.js";

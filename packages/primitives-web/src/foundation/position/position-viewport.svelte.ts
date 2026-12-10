@@ -1,10 +1,10 @@
 import { watch } from "@sohedra/primitives-core/foundation/kernel";
-import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import {
 	pinnedEdges,
 	type Side,
 	type TriggerOffset,
 	ViewportContentStore,
+	type PositionPopupView,
 } from "@sohedra/primitives-core/foundation/position";
 import { flushSync, untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
@@ -16,9 +16,9 @@ import {
 	webScheduler,
 	type WebTypes,
 } from "../kernel/index.js";
-import { PopupLayoutContext } from "../popup/index.js";
 import { TransitionStatusDataAttributes, waitForAnimations } from "../presence/index.js";
 import { ViewportDataAttributes } from "./position-attributes.js";
+import { PopupLayoutContext } from "./position-popup-layout.svelte.js";
 import type { Viewport, ViewportOptions } from "./position-types.js";
 import { type Dimensions, measurePopupSize, sizeVars } from "./position-viewport-size.js";
 
@@ -64,7 +64,7 @@ function finishTransitions(element: HTMLElement) {
  * animate. `fixed.part` names the part in the error outside a Positioner.
  */
 export function useViewport(
-	popup: PopupView<WebTypes>,
+	popup: PositionPopupView<WebTypes>,
 	options: () => ViewportOptions,
 	fixed: { readonly part: string },
 ): Viewport {
