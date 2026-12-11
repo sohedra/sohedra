@@ -481,6 +481,41 @@ primitives-web/src/components/switch/
 Added only when needed: `<x>-rules.ts`, `<x>-<part>-store.svelte.ts` and `<x>-handle.ts` in core;
 `<x>-<thing>.svelte.ts`, `<x>-<part>-<piece>.ts` and `<x>-<part>-rules.ts` on a platform.
 
+### The package standard
+
+Every primitives package (core and one per platform) has the same shape, so a reader who knows one
+knows them all. `pnpm lint` checks each rule marked MUST (`scripts/primitives-packages.ts`); a
+platform's own need is an exemption listed there with its reason.
+
+- **Files (MUST):** at the root `AGENTS.md`, `README.md` (what the package is, that it is private,
+  how to test it), `LICENSE`, `NOTICE.txt`, `.gitignore`, `.oxlintrc.jsonc`, `package.json`,
+  `tsconfig.json` and `vitest.config.ts`, the one name for the test config. `src/` holds `index.ts`,
+  `components/` and `foundation/`; `tests/` holds `components/`, `foundation/` and `kit/`, with
+  setup files as `tests/setup-<what>.ts` (SHOULD). A package with no component yet leaves out both
+  `components/` folders, by exemption. Core keeps `tsconfig.tests.json`: its `src/` compiles without
+  the DOM, its tests don't.
+- **Manifest (MUST):** the same fields in every package: `name` (`@sohedra/<folder>`), `version`,
+  `private: true` until the package is released, `description`, `keywords`, `homepage`, `bugs`,
+  `license`, `repository`, `files`, `type`, `sideEffects`, `exports`, `publishConfig`, `scripts`,
+  `dependencies`, `devDependencies`, `peerDependencies` and `sohedra.runsOn`. Another field is an
+  exemption (the web's `imports`, the terminal's `engines`).
+- **Scripts (MUST):** `dev`, `build`, `prepack`, `check`, `test` and `test:async`, the first three
+  the same command everywhere. A platform adds a script only for a mode it has (the web's
+  `test:webkit` and `test:webkit:async`).
+- **Exports (MUST):** `.` and `./<component>` for each component; core also exports its units
+  (`./foundation/<unit>`), which only the platform packages import. `publishConfig.exports` has the
+  same subpaths. Each subpath's conditions are `types`, `svelte` and `default`, in that order; a
+  package Lynx runs adds `worker` before `svelte` for an entry whose code differs on Lynx's main
+  thread.
+- **Svelte (MUST):** a peer range that core's range holds, so an app satisfies every package at
+  once. A Lynx package pins a minor (`~5.59.0`).
+- **Registered (MUST):** each platform package is a platform in `scripts/platforms.ts`;
+  `scripts/expert-scope.ts` gives core's files to both experts, a Lynx package's to the Lynx expert
+  and the others' to the Svelte expert; Renovate's Svelte hold for the primitives
+  (`.github/renovate.json`) lists every package.
+- **Component matrix (MUST):** the table in [§ Components](#components) is made from the folders by
+  `node scripts/primitives-packages.ts --write`; lint fails when it is stale.
+
 ### Imports
 
 - **Order:** Svelte, other packages, core, then this package's `foundation/`, then the component's
@@ -587,6 +622,56 @@ in core's page layer. A platform supplies reading accessible names and text, the
 public when the agent layer ships; it carries only what is known for sure, and is not a security
 boundary. It follows the convention UI SDK and Bits UI share (tool names and shapes,
 `registerTools`, the `data-agent-*` marks), so one page can merge their bridges with ours.
+
+Which package has which component, made from the folders:
+
+<!-- component-matrix:start (node scripts/primitives-packages.ts --write) -->
+
+| Component          | `core` | `web` | `lynx` | `opentui` |
+| ------------------ | ------ | ----- | ------ | --------- |
+| accordion          | yes    | yes   |        |           |
+| alert-dialog       | yes    | yes   |        |           |
+| autocomplete       |        | yes   |        |           |
+| avatar             | yes    | yes   |        |           |
+| button             | yes    | yes   |        |           |
+| checkbox           | yes    | yes   |        |           |
+| checkbox-group     | yes    | yes   |        |           |
+| collapsible        | yes    | yes   |        |           |
+| combobox           | yes    | yes   |        |           |
+| context-menu       | yes    | yes   |        |           |
+| csp-provider       |        | yes   |        |           |
+| dialog             | yes    | yes   |        |           |
+| direction-provider |        | yes   |        |           |
+| drawer             | yes    | yes   |        |           |
+| field              | yes    | yes   |        |           |
+| fieldset           | yes    | yes   |        |           |
+| form               | yes    | yes   |        |           |
+| input              |        | yes   |        |           |
+| menu               | yes    | yes   |        |           |
+| menubar            | yes    | yes   |        |           |
+| meter              | yes    | yes   |        |           |
+| navigation-menu    | yes    | yes   |        |           |
+| number-field       | yes    | yes   |        |           |
+| otp-field          | yes    | yes   |        |           |
+| password-field     | yes    | yes   |        |           |
+| popover            | yes    | yes   |        |           |
+| preview-card       | yes    | yes   |        |           |
+| progress           | yes    | yes   |        |           |
+| radio              | yes    | yes   |        |           |
+| radio-group        | yes    | yes   |        |           |
+| scroll-area        | yes    | yes   |        |           |
+| select             | yes    | yes   |        |           |
+| separator          | yes    | yes   |        |           |
+| slider             | yes    | yes   |        |           |
+| switch             | yes    | yes   |        |           |
+| tabs               | yes    | yes   |        |           |
+| toast              | yes    | yes   |        |           |
+| toggle             | yes    | yes   |        |           |
+| toggle-group       | yes    | yes   |        |           |
+| toolbar            | yes    | yes   |        |           |
+| tooltip            | yes    | yes   |        |           |
+
+<!-- component-matrix:end -->
 
 ### Exceptions
 
