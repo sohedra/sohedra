@@ -1,7 +1,7 @@
 # @sohedra/primitives-opentui
 
 The primitives in the terminal, on [OpenTUI](https://github.com/anomalyco/opentui), through the
-binding `@sohedra/opentui`. Private. So far Popover, Tabs and the terminal's key map.
+binding `@sohedra/opentui`. Private. So far Popover, Switch, Tabs and the terminal's key map.
 
 - It follows the primitives' layout (`contributing/architecture.md` § Folders and files) and the
   mirror rule: `src/components/<x>/` and `src/foundation/<unit>/`, the units and names of core and

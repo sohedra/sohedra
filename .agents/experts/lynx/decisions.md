@@ -3,7 +3,7 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `b8761e08` (2026-12-12, Tabs on Lynx). Until a review moves it,
+Last reviewed: `34ac85de` (2026-12-12, Switch on Lynx and the terminal). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -95,6 +95,12 @@ Last reviewed: `b8761e08` (2026-12-12, Tabs on Lynx). Until a review moves it,
 - **Tabs.Indicator ignores a list border:** Lynx reports border boxes and an absolute child starts
   inside the padding box; a border goes on an inner view. On a device: whether a box from the late
   listener's `boundingClientRect` (scroll taken off) mixes with `layoutchange` boxes after a scroll.
+- **A disabled Switch or Tabs.Tab keeps its tap listener,** which Android's source turns into an
+  offered click action (`CustomAccessibilityDelegateCompat.java:117-121`, not measured). On a device
+  with TalkBack: does a disabled one say "double tap to activate"? If so, drop `ontap` while
+  disabled.
+- **Switch.Root has no on/off state for assistive technology:** iOS reads "Button" only (it ignores
+  the role description). Waits on who supplies state words, or comma traits (`button,selected`).
 
 ## Revisit
 
