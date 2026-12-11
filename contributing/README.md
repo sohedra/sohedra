@@ -19,6 +19,9 @@ tools is in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 - `packages/lynx`: the binding, `@sohedra/lynx`. Svelte's custom renderer on Lynx's background
   thread, Lynx's elements on the main thread, the build plugin and the test library.
+- `packages/binding-opentui`: the binding for [OpenTUI](https://github.com/anomalyco/opentui),
+  `@sohedra/opentui` (private). Svelte's custom renderer on OpenTUI's renderables in the terminal,
+  on Node.js and Bun, and a second host for the primitives' Platform contract.
 - `packages/primitives-core`: the state and decisions of the components, shared by the web and Lynx.
   It never touches the DOM.
 - `packages/primitives-web`: the components for Svelte on the web.

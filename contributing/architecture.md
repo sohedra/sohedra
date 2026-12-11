@@ -10,14 +10,18 @@ before you add a package, a component or a unit.
 | -------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
 | `modules/<name>`                             | A Lynx module any Lynx app can use, whatever its framework      | Nothing of this repository. Its `svelte` subpath imports Svelte |
 | `packages/lynx` (`@sohedra/lynx`)            | The binding: Svelte's custom renderer on Lynx, its build, tests | Nothing of this repository                                      |
+| `packages/binding-opentui`                   | The binding for OpenTUI in the terminal, its loaders, tests     | Nothing of this repository                                      |
 | `packages/primitives-core`                   | The components' state and decisions, for both platforms         | `svelte`, `svelte/reactivity`, `esm-env`, `@floating-ui/core`   |
 | `packages/primitives-web`, `primitives-lynx` | The components on one platform                                  | Core; Lynx's also the binding                                   |
 | `playgrounds/<name>`                         | Pages that run the packages on a phone or in a browser          | Any package                                                     |
 
 - A package that runs on both platforms says so in its manifest, as
-  `"sohedra": { "runsOn": ["web", "lynx"] }`, and never imports `@sohedra/lynx`: it uses Svelte's
-  own APIs and `esm-env`. `pnpm lint` checks it (`scripts/shared-packages.ts`).
-- The binding is the one package that touches Svelte's custom-renderer API or Svelte's internals.
+  `"sohedra": { "runsOn": ["web", "lynx"] }`, and never imports a binding: it uses Svelte's own APIs
+  and `esm-env`. `pnpm lint` checks it against every binding in `scripts/platforms.ts`
+  (`scripts/shared-packages.ts`).
+- A binding is the one kind of package that touches Svelte's custom-renderer API or Svelte's
+  internals. The OpenTUI binding runs in one process, with no threads: its `AGENTS.md` has its
+  shape.
 - Every package has its own `tsconfig.json`; the root has none, so the editor and `svelte-check`
   read each file with its own package's settings. A Lynx package sets
   `"svelteOptions": { "namespace": "svelteLynx" }` there, and its `svelte.config.js` uses the

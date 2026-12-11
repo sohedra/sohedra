@@ -1,0 +1,88 @@
+{
+	"$schema": "../../node_modules/oxlint/configuration_schema.json",
+	// The root's rules, then this package's. oxlint reads every glob here relative to this folder.
+	"extends": ["../../.oxlintrc.jsonc"],
+	"overrides": [
+		{
+			"files": ["src/**"],
+			"rules": {
+				// A switch over a union names every member or has a default branch.
+				"typescript/switch-exhaustiveness-check": [
+					"error",
+					{ "considerDefaultExhaustiveForUnions": true },
+				],
+			},
+		},
+
+		// Which folder of the binding may import which (the list in this package's AGENTS.md).
+		// May import: Nothing of the binding, nor OpenTUI (native code the compile step must not
+		// load) nor Svelte
+		{
+			"files": ["src/shared/**"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": ["../*", "../*/**", "@opentui/*", "svelte", "svelte/*"],
+								"message": "shared/ is data both build/ and renderer/ read: it imports neither.",
+							},
+						],
+					},
+				],
+			},
+		},
+		// May import: shared/
+		{
+			"files": ["src/build/**"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": ["../renderer", "../renderer/**", "../app", "../app/**", "@opentui/*"],
+								"message": "The compile step reads shared/ only: it never loads OpenTUI or the renderer.",
+							},
+						],
+					},
+				],
+			},
+		},
+		// May import: shared/
+		{
+			"files": ["src/renderer/**"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": ["../build", "../build/**", "../app", "../app/**"],
+								"message": "The renderer imports shared/ only.",
+							},
+						],
+					},
+				],
+			},
+		},
+		// May import: shared/, renderer/
+		{
+			"files": ["src/app/**"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": ["../build", "../build/**"],
+								"message": "An app imports the renderer and shared/, never the compile step.",
+							},
+						],
+					},
+				],
+			},
+		},
+	],
+}

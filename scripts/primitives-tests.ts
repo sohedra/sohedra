@@ -46,10 +46,12 @@ const QUALIFIERS = ["async", "production", "svelte"];
 const PLATFORM_KINDS: Record<string, string[]> = {
 	"primitives-web": ["conformance", "a11y", "ssr", "hydration", "exports"],
 	"primitives-lynx": ["conformance"],
+	"primitives-opentui": ["conformance"],
 } satisfies Record<PlatformPackage, string[]>;
 const PLATFORM_FIXTURES: Record<string, string[]> = {
 	"primitives-web": ["demo", "page"],
 	"primitives-lynx": ["demo"],
+	"primitives-opentui": ["demo"],
 } satisfies Record<PlatformPackage, string[]>;
 const MAX_LINES = 600;
 const EXEMPTIONS = "tests/coverage-exemptions.json";

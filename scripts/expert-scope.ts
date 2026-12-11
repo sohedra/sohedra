@@ -7,7 +7,8 @@
 //
 // A file reaches the experts whose area holds it: Svelte code and the web primitives reach the
 // Svelte expert; the binding, the modules, the Lynx playground and the Lynx primitives reach the
-// Lynx expert. Core and the binding's Svelte layer reach both, since both platforms run them.
+// Lynx expert; the OpenTUI binding, a Svelte renderer with no Lynx in it, the Svelte expert. Core
+// and the Lynx binding's Svelte layer reach both, since both platforms run them.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -25,6 +26,7 @@ export const EXPERTS: Expert[] = [
 		name: "svelte",
 		owns: (file) =>
 			file.startsWith("packages/primitives-web/") ||
+			file.startsWith("packages/binding-opentui/") ||
 			(/\.svelte(?:\.[jt]s)?$/.test(file) && !isLynx(file) && !isShared(file)),
 	},
 	{ name: "lynx", owns: isLynx },
