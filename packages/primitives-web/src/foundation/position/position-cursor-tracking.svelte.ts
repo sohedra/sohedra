@@ -45,7 +45,7 @@ function createVirtualElement(
 		axis: CursorTrackingAxis;
 		x: number | null;
 		y: number | null;
-		pointerType: PointerType | undefined;
+		pointerType: PointerType;
 		hoverOpened: () => boolean;
 	},
 ): VirtualElement {

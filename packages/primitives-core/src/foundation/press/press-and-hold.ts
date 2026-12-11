@@ -51,7 +51,7 @@ export class PressAndHold<E> {
 	#downY = 0;
 	#touchingButton = false;
 	#ignoreClick = false;
-	#pointerType: PointerType | "" = "";
+	#pointerType: PointerType = "";
 	#unblockContextMenu: () => void = noop;
 	#stopListening: () => void = noop;
 

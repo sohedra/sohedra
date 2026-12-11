@@ -57,7 +57,7 @@ describe("CursorTracking", () => {
 		cursor.overTrigger(at("trigger").make, false);
 
 		expect(references).toEqual([]);
-		expect(cursor.pointerType).toBe(undefined);
+		expect(cursor.pointerType).toBe("");
 	});
 
 	it("leaves an open popup that was opened without a pointer at its trigger", () => {

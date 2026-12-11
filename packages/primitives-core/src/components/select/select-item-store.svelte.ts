@@ -1,5 +1,5 @@
 import { CollectionItem } from "../../foundation/collection/index.js";
-import type { PlatformTypes } from "../../foundation/kernel/index.js";
+import type { PlatformTypes, PointerType } from "../../foundation/kernel/index.js";
 import type { SelectStore } from "./select-store.svelte.js";
 import type {
 	SelectItemFacts,
@@ -22,7 +22,7 @@ export class SelectItemStore<T extends PlatformTypes = PlatformTypes> {
 	#textElement: T["element"] | null = $state.raw(null);
 	// Bookkeeping nothing renders: the pointer of the last press, and whether a mouse press began
 	// on the item (only then does its click select).
-	#pointerType = "mouse";
+	#pointerType: PointerType = "mouse";
 	#pressBeganHere = false;
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
@@ -79,12 +79,12 @@ export class SelectItemStore<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/** A pointer entered the item. */
-	pointerEntered = (pointerType: string): void => {
+	pointerEntered = (pointerType: PointerType): void => {
 		this.#pointerType = pointerType;
 	};
 
 	/** A press began on the item: a click that follows may select it. */
-	pressStarted = (pointerType: string): void => {
+	pressStarted = (pointerType: PointerType): void => {
 		this.#pointerType = pointerType;
 		this.#pressBeganHere = true;
 		this.#select.mouseUp.resetDrag();

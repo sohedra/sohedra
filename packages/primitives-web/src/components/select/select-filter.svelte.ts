@@ -4,6 +4,7 @@ import { isCrossAxisCloseKey } from "@sohedra/primitives-core/foundation/collect
 import { isTypingKey } from "@sohedra/primitives-core/foundation/filter";
 import {
 	createChangeEventDetails,
+	type PointerType,
 	REASONS,
 	warn,
 } from "@sohedra/primitives-core/foundation/kernel";
@@ -15,6 +16,7 @@ import {
 	contains,
 	dispatchSyntheticClick,
 	getKeyInput,
+	getPointerType,
 	getTarget,
 	isHTMLElement,
 	isTypeableElement,
@@ -160,9 +162,9 @@ export function useSelectFilterPopup(
 	// Focus that entered a nested popup stays there while the pointer crosses this one.
 	let nestedFocus: Element | null = null;
 	// A tap fires compatibility mouse events, which must not focus the input (and raise a keyboard).
-	let pointerType = "mouse";
+	let pointerType: PointerType = "mouse";
 	const trackPointerType = (event: PointerEvent) => {
-		pointerType = event.pointerType || "mouse";
+		pointerType = getPointerType(event) || "mouse";
 	};
 	if (DEV) {
 		// Warns, in the console, of an open filterable select without its input.

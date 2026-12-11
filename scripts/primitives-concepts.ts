@@ -148,8 +148,6 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: a named options object (findings row F33, quality pass).",
 	"packages/primitives-core/src/components/field/field-validation.ts#flag:cancelPending":
 		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-core/src/foundation/kernel/kernel-platform-values.ts#flag:strict":
-		"todo: a named options object (findings row F33, quality pass).",
 	"packages/primitives-core/src/foundation/popup-base/popup-base-tree.ts#flag:onlyOpenChildren":
 		"todo: a named options object (findings row F33, quality pass).",
 	"packages/primitives-web/src/components/collapsible/collapsible-types.ts#flag:important":

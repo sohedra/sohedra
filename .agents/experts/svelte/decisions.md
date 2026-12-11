@@ -3,8 +3,8 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `fb998f3f` (2026-12-11, the platform's change event, made required as proposed).
-Until a review moves it, `scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `e3fde196` (2026-12-11, one pointer type). Until a review moves it,
+`scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
@@ -100,6 +100,11 @@ Until a review moves it, `scripts/expert-scope.ts` reports what changed since.
 - **Svelte changes to watch:** sveltejs/svelte#18957 (an effect that calls `flushSync` in async mode
   tracks what the commit reads, and may throw: keep the `untrack` around such a `flushSync`) and
   sveltejs/svelte#14784 (`untrack` would stop allowing writes inside deriveds and templates).
+- **The list trigger reads a click's pointer type behind `instanceof PointerEvent`,** which is false
+  for an event from another window: a touch tap on a Menu trigger in an iframe reports no type and
+  skips the touch close guard. `getPointerType(event)` alone fixes it, with an iframe test.
+- **`isVirtualClick` and the list trigger's `pressType` keep the raw `pointerType`** on purpose:
+  they tell `""` from `undefined`. Don't normalize them with `getPointerType`.
 
 ## Revisit
 

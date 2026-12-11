@@ -33,7 +33,7 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	// Read when input arrives and never rendered, so not reactive: a nested trigger under the
 	// pointer, and the pointer's type (cleared when it leaves, unlike the hover's own).
 	#overNestedTrigger = false;
-	#pointerType: PointerType | undefined = undefined;
+	#pointerType: PointerType = "";
 
 	// 3. State. `$derived.by` because `#props` is set in the constructor.
 	/**
@@ -115,7 +115,7 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	leave = (): void => {
 		this.#overNestedTrigger = false;
 		this.#reopenTimeout.clear();
-		this.#pointerType = undefined;
+		this.#pointerType = "";
 	};
 
 	/** A pointer entered the trigger. */

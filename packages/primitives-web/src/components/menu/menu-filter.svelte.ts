@@ -7,7 +7,7 @@ import {
 	localeTextFilter,
 	type TextFilter,
 } from "@sohedra/primitives-core/foundation/filter";
-import { REASONS, warn } from "@sohedra/primitives-core/foundation/kernel";
+import { type PointerType, REASONS, warn } from "@sohedra/primitives-core/foundation/kernel";
 import { DEV } from "esm-env";
 import { on } from "svelte/events";
 
@@ -19,6 +19,7 @@ import {
 	createChangeEventDetails,
 	dispatchSyntheticClick,
 	getKeyInput,
+	getPointerType,
 	getTarget,
 	isHTMLElement,
 	isTypeableElement,
@@ -218,10 +219,10 @@ export function menuFilterInitialFocus(menu: Menu, filter: Filter): FocusTarget 
 export function useMenuFilterPopup(menu: Menu, filter: Filter): { readonly props: Props } {
 	// Bookkeeping nothing renders: the last pointer type (a mouse until a pointer says otherwise),
 	// and an element of a nested popup that has focus.
-	let pointerType = "mouse";
+	let pointerType: PointerType = "mouse";
 	let nestedFocus: HTMLElement | null = null;
 	const trackPointerType = (event: PointerEvent) => {
-		pointerType = event.pointerType || "mouse";
+		pointerType = getPointerType(event) || "mouse";
 	};
 	// Nested popups (a submenu, a dialog an item opened) are portalled, so their focus events
 	// don't reach this popup: the document reports focus that lands in one while this popup is open.
