@@ -6,7 +6,12 @@ import {
 	REASONS,
 } from "../../foundation/kernel/index.js";
 import type { MoveInput } from "../../foundation/move/index.js";
-import { comboboxInputEnter, comboboxInputMove, comboboxInputSpace } from "./combobox-rules.js";
+import {
+	comboboxInputEnter,
+	comboboxInputMove,
+	comboboxInputSpace,
+	hasModifier,
+} from "./combobox-rules.js";
 import type {
 	ComboboxInputEditingView,
 	ComboboxInputKeyView,
@@ -42,7 +47,6 @@ export class ComboboxInputEditing<T extends PlatformTypes = PlatformTypes> {
 		};
 	}
 
-	// 4. Intents
 	/** What Enter on the input does. */
 	enter(input: KeyFacts, facts: ComboboxInputTextFacts): ComboboxInputPress {
 		return comboboxInputEnter(input, this.#view(facts));
@@ -58,9 +62,10 @@ export class ComboboxInputEditing<T extends PlatformTypes = PlatformTypes> {
 		return comboboxInputMove(input, this.#view(facts));
 	}
 
+	// 4. Intents
 	/**
 	 * Escape on the input: a closed combobox empties its input and value. Returns whether the key
-	 * stops here: it had something to clear, outside an inline list, and the owner kept it.
+	 * stops propagating (not whether it was refused): it cleared something outside an inline list.
 	 */
 	escape = (
 		input: KeyFacts,
@@ -69,8 +74,7 @@ export class ComboboxInputEditing<T extends PlatformTypes = PlatformTypes> {
 	): boolean => {
 		const combobox = this.#combobox;
 		const { interactive } = this.#view(facts);
-		const modified = input.shiftKey || input.ctrlKey || input.altKey || input.metaKey;
-		if (modified || !interactive || combobox.popup.mounted) {
+		if (hasModifier(input) || !interactive || combobox.popup.mounted) {
 			return false;
 		}
 		const multiple = combobox.mode === "multiple";
@@ -93,10 +97,9 @@ export class ComboboxInputEditing<T extends PlatformTypes = PlatformTypes> {
 	): boolean => {
 		const combobox = this.#combobox;
 		const view = this.#view(facts);
-		const modified = input.shiftKey || input.ctrlKey || input.altKey || input.metaKey;
 		const selected = combobox.selection.current;
 		if (
-			modified ||
+			hasModifier(input) ||
 			!view.interactive ||
 			view.hasText ||
 			facts.chips === null ||

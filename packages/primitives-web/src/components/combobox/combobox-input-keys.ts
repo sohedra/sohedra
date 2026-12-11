@@ -29,7 +29,7 @@ export function clickHighlightedItem(
 	}
 }
 
-/** Clears the highlight and the selected index (typing, removing a chip). */
+/** Clears the highlight and the selected index (typing). */
 export function clearHighlight(combobox: Combobox, event: Event): void {
 	combobox.setIndices({ activeIndex: null, selectedIndex: null, event });
 }

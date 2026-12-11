@@ -53,11 +53,8 @@ const moveOn = (move: Move, state: Partial<ComboboxInputKeyView> = {}) =>
 	comboboxInputMove(moveInput(move), view(state));
 
 describe("a key on Combobox.Input", () => {
-	it("pressing Home moves caret to start", () => {
+	it("moves the caret to either end with Home and End", () => {
 		expect(moveOn("first", { hasText: true })).toBe("caret");
-	});
-
-	it("pressing End moves caret to end", () => {
 		expect(moveOn("last", { hasText: true })).toBe("caret");
 		expect(moveOn("last", { interactive: false })).toBe("ignore");
 	});
@@ -75,7 +72,7 @@ describe("a key on Combobox.Input", () => {
 		expect(comboboxInputEnter(composing, view({ hasHighlight: true }))).toBe("ignore");
 	});
 
-	it("toggles the highlighted item with Space in multiple mode while keeping the popup open", () => {
+	it("presses the highlighted item with Space in an empty input", () => {
 		expect(space({ hasHighlight: true })).toBe("select");
 	});
 
@@ -139,19 +136,21 @@ describe("a key on Combobox.Input", () => {
 describe("Escape on a closed combobox", () => {
 	it("clears a closed multiple value on Escape and stops propagation", () => {
 		const onValueChange = vi.fn();
-		const { store, props } = createCombobox({
+		const { store } = createCombobox({
 			items: fruits,
 			multiple: true,
 			defaultValue: ["Apple"],
+			defaultInputValue: "Ap",
 			onValueChange,
 		});
+		expect(store.inputValue).toBe("Ap");
 
 		expect(store.inputEditing.escape(keyInput("Escape"), TEXT, event("keydown"))).toBe(true);
 		flushSync();
 
 		expect(store.value).toEqual([]);
 		expect(onValueChange.mock.lastCall?.[1]).toMatchObject({ reason: REASONS.escapeKey });
-		expect(props.inputValue ?? "").toBe("");
+		expect(store.inputValue).toBe("");
 	});
 
 	it("leaves Escape to a mounted popup, and does nothing while disabled", () => {
@@ -162,9 +161,18 @@ describe("Escape on a closed combobox", () => {
 		expect(store.value).toBe("Apple");
 
 		props.open = false;
-		props.disabled = true;
 		flushSync();
-		expect(store.inputEditing.escape(keyInput("Escape"), TEXT, event("keydown"))).toBe(false);
+		const closed = createCombobox({ items: fruits, defaultValue: "Apple", disabled: true });
+		const editing = closed.store.inputEditing;
+		expect(editing.escape(keyInput("Escape"), TEXT, event("keydown"))).toBe(false);
+		expect(closed.store.value).toBe("Apple");
+	});
+
+	it("leaves a modified Escape alone", () => {
+		const { store } = createCombobox({ items: fruits, defaultValue: "Apple" });
+		const shifted = keyInput("Escape", { shiftKey: true });
+		expect(store.inputEditing.escape(shifted, TEXT, event("keydown"))).toBe(false);
+		flushSync();
 		expect(store.value).toBe("Apple");
 	});
 
@@ -201,7 +209,7 @@ describe("Backspace in an empty input", () => {
 		expect(store.value).toEqual(["Apple", "Banana"]);
 	});
 
-	it("removes nothing from an input that holds text, or outside the chips", () => {
+	it("removes nothing from an input that holds text, outside the chips, or with a modifier", () => {
 		const { store } = createCombobox({ items: fruits, multiple: true, defaultValue: ["Apple"] });
 		const editing = store.inputEditing;
 		const backspace = keyInput("Backspace");
@@ -210,6 +218,8 @@ describe("Backspace in an empty input", () => {
 			false,
 		);
 		expect(editing.erase(backspace, TEXT, event("keydown"))).toBe(false);
+		const ctrl = keyInput("Backspace", { ctrlKey: true });
+		expect(editing.erase(ctrl, { ...TEXT, chips: 1 }, event("keydown"))).toBe(false);
 		flushSync();
 		expect(store.value).toEqual(["Apple"]);
 	});
@@ -253,7 +263,7 @@ describe("a move on Combobox.Chip", () => {
 		expect(comboboxChipMove("left", true)).toBe("next");
 	});
 
-	it("returns focus to the input for activation, vertical navigation, and text entry", () => {
+	it("opens the popup and returns to the input on a vertical move", () => {
 		expect(comboboxChipMove("down", false)).toBe("open");
 		expect(comboboxChipMove("up", false)).toBe("open");
 		expect(chipFocusAfterMove("open", 1, 3)).toBe(undefined);
@@ -300,7 +310,7 @@ describe("a press around the input", () => {
 		expect(store.popup.open).toBe(true);
 	});
 
-	it("does not focus or open when disabled by Field.Root", () => {
+	it("does not focus or open when disabled", () => {
 		const { store } = createCombobox({ items: fruits, disabled: true });
 		const focusInput = vi.fn();
 

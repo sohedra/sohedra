@@ -78,7 +78,8 @@ export function comboboxInstantType(stored: InstantType): ComboboxPopupState["in
 	return stored === "click" || stored === "dismiss" ? stored : undefined;
 }
 
-function modified(input: Pick<KeyFacts, MoveModifier>): boolean {
+/** Whether a key or move comes with a modifier held, which the input's keys leave alone. */
+export function hasModifier(input: Pick<KeyFacts, MoveModifier>): boolean {
 	return input.shiftKey || input.ctrlKey || input.altKey || input.metaKey;
 }
 
@@ -92,7 +93,7 @@ export function comboboxInputEnter(
 	input: KeyFacts,
 	view: ComboboxInputKeyView,
 ): ComboboxInputPress {
-	if (modified(input)) {
+	if (hasModifier(input)) {
 		return "ignore";
 	}
 	if (!view.interactive) {
@@ -114,7 +115,7 @@ export function comboboxInputSpace(
 	input: KeyFacts,
 	view: ComboboxInputKeyView,
 ): ComboboxInputPress {
-	if (modified(input) || !view.interactive || input.composing || !view.open || view.hasText) {
+	if (hasModifier(input) || !view.interactive || input.composing || !view.open || view.hasText) {
 		return "ignore";
 	}
 	return view.hasHighlight ? "select" : "block";
@@ -122,7 +123,7 @@ export function comboboxInputSpace(
 
 /** What a move on Combobox.Input does, after the list navigation's keys. */
 export function comboboxInputMove(input: MoveInput, view: ComboboxInputKeyView): ComboboxInputMove {
-	if (modified(input) || !view.interactive) {
+	if (hasModifier(input) || !view.interactive) {
 		return "ignore";
 	}
 	if (input.move === "first" || input.move === "last") {

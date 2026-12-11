@@ -918,7 +918,7 @@ export type ComboboxInputPress = "select" | "close" | "block" | "ignore";
 export type ComboboxInputMove = "caret" | "to-chips" | "ignore";
 
 /** What a key on Combobox.Input decides with, beside the key itself. */
-export interface ComboboxInputKeyView {
+export interface ComboboxInputKeyView extends Omit<ComboboxInputTextFacts, "disabled"> {
 	/** Whether the input and its combobox take user interaction: not disabled or read-only. */
 	readonly interactive: boolean;
 	/** Whether the combobox is read-only, which still browses its items. */
@@ -929,16 +929,8 @@ export interface ComboboxInputKeyView {
 	readonly inline: boolean;
 	/** Whether an item is highlighted. */
 	readonly hasHighlight: boolean;
-	/** Whether the input holds text. */
-	readonly hasText: boolean;
-	/** How many chips render beside the input, or `null` outside Combobox.Chips. */
-	readonly chips: number | null;
 	/** How many values a multiple combobox holds; 0 for any other. */
 	readonly selectedCount: number;
-	/** Whether the caret sits at the input's start. */
-	readonly caretAtStart: boolean;
-	/** Whether the text runs right to left. */
-	readonly rtl: boolean;
 }
 
 /** A combobox, as its input's editing reads and drives it. */
