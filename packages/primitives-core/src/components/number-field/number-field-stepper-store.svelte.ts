@@ -1,5 +1,6 @@
 import {
 	createChangeEventDetails,
+	type Platform,
 	type PlatformTypes,
 	REASONS,
 } from "../../foundation/kernel/index.js";
@@ -27,6 +28,7 @@ import type {
 export class NumberFieldStepperStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => NumberFieldStepperStoreProps;
+	readonly #platform: Pick<Platform<T>, "locale">;
 	/** The number field the stepper steps. */
 	readonly root: NumberFieldStore<T>;
 	/** Whether the stepper increments. */
@@ -64,16 +66,17 @@ export class NumberFieldStepperStore<T extends PlatformTypes = PlatformTypes> {
 		disabled: this.disabled,
 	}));
 
-	/** Pure: reads no context. Its timers run on the root's platform. */
+	/** Pure: reads no context. */
 	constructor(props: () => NumberFieldStepperStoreProps, deps: NumberFieldStepperStoreDeps<T>) {
 		const root = deps.root;
 		this.#props = props;
+		this.#platform = deps.platform;
 		this.root = root;
 		this.isIncrement = deps.isIncrement;
 		this.reason = deps.isIncrement ? REASONS.incrementPress : REASONS.decrementPress;
 		this.label = deps.isIncrement ? "Increase" : "Decrease";
 		this.pressAndHold = new PressAndHold({
-			scheduler: root.platform.scheduler,
+			scheduler: deps.platform.scheduler,
 			listeners: deps.listeners,
 			tick: (input) => this.#step(input),
 			// Every release commits; with no change during the hold, the current value.
@@ -111,7 +114,7 @@ export class NumberFieldStepperStore<T extends PlatformTypes = PlatformTypes> {
 		}
 		const text = root.inputValue;
 		root.releaseText();
-		const parsed = parseNumber(root.platform.locale, text, root.locale, root.format);
+		const parsed = parseNumber(this.#platform.locale, text, root.locale, root.format);
 		if (parsed !== null) {
 			const details = createChangeEventDetails(this.reason, event);
 			root.setValue(parsed, details);

@@ -24,6 +24,7 @@
 		ownerWindow,
 		Part,
 		visuallyHidden,
+		webPlatform,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
 	import { ToastViewportCssVariables } from "./toast-attributes.js";
@@ -37,7 +38,7 @@
 
 	// 2. Store and context
 	const provider = ToastProviderContext.get("Toast.Viewport");
-	const activity = new ViewportActivity<WebTypes>({ provider });
+	const activity = new ViewportActivity<WebTypes>({ provider, platform: webPlatform });
 	activity.connect();
 
 	// 4. Own wiring

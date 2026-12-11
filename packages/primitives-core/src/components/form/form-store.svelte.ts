@@ -20,7 +20,7 @@ const EMPTY_ERRORS: FormErrors = Object.freeze({});
 export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormView<T> {
 	// 1. Inputs
 	readonly #props: () => FormStoreProps;
-	readonly #platform: Platform<T>;
+	readonly #platform: Pick<Platform<T>, "order" | "focus">;
 
 	// 2. Owned objects
 	/** The registered fields, in registration order. */

@@ -175,7 +175,7 @@ export interface ScrollAreaStoreDeps<T extends PlatformTypes> {
 	/** The root's generated id, the prefix of the viewport's and scrollbars' `data-id`. */
 	readonly rootId: string;
 	/** The platform: its scheduler times how long a scroll shows. */
-	readonly platform: Platform<T>;
+	readonly platform: Pick<Platform<T>, "scheduler">;
 }
 
 /** What the platform knows when a thumb drag (or a track press) starts. */

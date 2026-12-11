@@ -309,8 +309,8 @@ export interface SliderStoreDeps<T extends PlatformTypes> {
 	readonly fieldset: FieldsetView;
 	/** The labelable the slider is in: `NULL_LABELABLE` outside one. */
 	readonly labelable: LabelableView;
-	/** The platform: its document order sorts the thumbs, its locale service formats the values. */
-	readonly platform: Platform<T>;
+	/** The platform: order sorts the thumbs, focus and scheduler follow a drag, locale formats. */
+	readonly platform: Pick<Platform<T>, "order" | "focus" | "scheduler" | "locale">;
 	/**
 	 * The event `onValueChange` receives for a change: the platform's event carrying the value and
 	 * name for form libraries (web: a copy whose `target` is `{ value, name }`). The change details

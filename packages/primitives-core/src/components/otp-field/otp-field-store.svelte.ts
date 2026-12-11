@@ -48,8 +48,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #props: () => OTPFieldStoreProps<T>;
 	readonly #field: FieldRootView<T>;
 	readonly #fieldset: FieldsetView;
-	/** The platform: the slots' order, focus, the leave wait and form submission. */
-	readonly platform: Platform<T>;
+	readonly #platform: Pick<Platform<T>, "focus" | "form">;
 
 	// 2. Owned objects
 	/** The user's accepted entries: the platform's hidden input announces each. */
@@ -151,7 +150,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		this.#props = props;
 		this.#field = deps.field;
 		this.#fieldset = deps.fieldset;
-		this.platform = deps.platform;
+		this.#platform = deps.platform;
 		this.#value = new Controllable<string>({
 			source: deps.value,
 			default: () => this.#props().defaultValue ?? "",
@@ -306,7 +305,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		const elements = this.slots.elements;
 		const target = elements[Math.min(Math.max(index, 0), Math.max(elements.length - 1, 0))];
 		if (target) {
-			this.platform.focus.focus(target, { select: true });
+			this.#platform.focus.focus(target, { select: true });
 		}
 	};
 
@@ -436,7 +435,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		// The hidden input renders only for a valid `length`; the slots always do.
 		const control = this.#hiddenInput ?? this.slots.elementAt(0);
 		if (control) {
-			this.platform.form.requestSubmit(control);
+			this.#platform.form.requestSubmit(control);
 		}
 	}
 

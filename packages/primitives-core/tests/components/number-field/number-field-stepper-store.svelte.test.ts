@@ -55,11 +55,13 @@ function setup(initial: MutableProps = {}, stepper: { disabled?: boolean } = {})
 			root: field,
 			listeners,
 			isIncrement: true,
+			platform,
 		});
 		decrement = new NumberFieldStepperStore(() => ({ disabled: own.disabled }), {
 			root: field,
 			listeners,
 			isIncrement: false,
+			platform,
 		});
 	});
 	flushSync();

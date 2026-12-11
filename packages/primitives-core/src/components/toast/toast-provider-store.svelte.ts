@@ -36,7 +36,7 @@ const DEFAULT_LIMIT = 3;
 export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => ToastProviderStoreProps;
-	readonly #platform: Platform<T>;
+	readonly #platform: Pick<Platform<T>, "focus" | "tree">;
 	readonly #returnFocus: (element: T["element"]) => boolean;
 
 	// 2. Owned objects
@@ -87,11 +87,6 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 			scheduler: deps.platform.scheduler,
 			startPaused: () => this.expandedOrOutOfFocus,
 		});
-	}
-
-	/** The platform the store was given. */
-	get platform(): Platform<T> {
-		return this.#platform;
 	}
 
 	/** Whether the pointer is over the viewport (or a swipe holds it expanded). */

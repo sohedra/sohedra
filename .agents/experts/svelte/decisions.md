@@ -3,7 +3,7 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `c264878b` (2026-12-11, flushSync in core). Until a review moves it,
+Last reviewed: `7a36ba2f` (2026-12-11, deps name their platform services). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -75,6 +75,12 @@ Last reviewed: `c264878b` (2026-12-11, flushSync in core). Until a review moves 
   for every host is the record's point.
 - **`TextDirection` stays in core's kernel** though core takes `rtl`: both platforms'
   DirectionProvider share it as public vocabulary.
+- **A block's deps name its services** as `platform: Pick<Platform<T>, …>` (several) or one named
+  service (`scheduler: Scheduler`), and a part takes its own from the platform (the web passes
+  `webPlatform`), never its root's. Nothing types a part's services as its root's; a platform that
+  hands them different objects has its own bug.
+- **A block's private field keeps what it reads after its constructor:** `#focus: FocusService<T>`
+  when that is all (`ViewportActivity`), `#platform: Pick<…>` when it reads several.
 
 ## Known and open (don't report again, check whether fixed)
 
@@ -110,6 +116,8 @@ Last reviewed: `c264878b` (2026-12-11, flushSync in core). Until a review moves 
 - **The web reads `DirectionProvider`'s context two ways:** most parts through
   `DirectionContext.current().direction`, OTP Field, Slider, ScrollArea and Toast through
   `useDirection().current`. Both follow the provider; one internal form would do.
+- **Number Field gets its locale service three ways** (root, text entry, stepper), each parsing with
+  it. A root `parse(text)` the others call would leave the stepper only a scheduler.
 
 ## Revisit
 

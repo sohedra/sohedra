@@ -159,46 +159,14 @@ const EXEMPTIONS: Record<string, string> = {
 	"packages/primitives-web/src/foundation/gesture/gesture-scrollable.ts#flag:allowOverflowIntent":
 		"todo: a named options object (findings row F33, quality pass).",
 	// Moves (F9) and the platform shape, from the restructure's dry run.
-	"packages/primitives-core/src/components/field/field-types.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/form/form-types.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/meter/meter-types.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/number-field/number-field-types.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/otp-field/otp-field-types.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/progress/progress-types.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/scroll-area/scroll-area-types.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/slider/slider-types.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/toast/toast-types.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/form/form-store.svelte.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/meter/meter-store.svelte.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
 	"packages/primitives-core/src/components/navigation-menu/navigation-menu-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
 	"packages/primitives-core/src/components/number-field/number-field-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
-	"packages/primitives-core/src/components/number-field/number-field-store.svelte.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
 	"packages/primitives-core/src/components/otp-field/otp-field-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
-	"packages/primitives-core/src/components/otp-field/otp-field-store.svelte.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/progress/progress-store.svelte.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
 	"packages/primitives-core/src/components/slider/slider-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
-	"packages/primitives-core/src/components/slider/slider-store.svelte.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/toast/toast-provider-store.svelte.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
 	"packages/primitives-core/src/foundation/collection/collection-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
 	"packages/primitives-core/src/foundation/composite/composite-rules.ts#key-name":

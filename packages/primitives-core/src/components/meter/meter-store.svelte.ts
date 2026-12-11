@@ -13,7 +13,7 @@ const PERCENT: NumberFormatOptions = { style: "percent" };
 export class MeterStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => MeterStoreProps;
-	readonly #platform: Platform<T>;
+	readonly #platform: Pick<Platform<T>, "locale">;
 
 	// 2. Owned objects
 	/**

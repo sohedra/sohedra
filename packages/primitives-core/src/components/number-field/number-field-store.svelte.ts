@@ -46,8 +46,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #props: () => NumberFieldStoreProps<T>;
 	readonly #field: FieldRootView<T>;
 	readonly #fieldset: FieldsetView;
-	/** The platform: its locale service formats and parses, its scheduler times the steppers. */
-	readonly platform: Platform<T>;
+	readonly #platform: Pick<Platform<T>, "locale">;
 
 	// 2. Owned objects
 	/**
@@ -119,7 +118,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	/** The value: a number, or `null` when empty. */
 	readonly value: number | null = $derived.by(() => this.#value.current ?? null);
 	readonly #formatted: string = $derived.by(() =>
-		formatNumber(this.platform.locale, this.value, this.locale, this.format),
+		formatNumber(this.#platform.locale, this.value, this.locale, this.format),
 	);
 	/** The text the input shows: the formatted value, or text that replaces it. */
 	readonly inputValue: string = $derived.by(() => {
@@ -145,7 +144,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 		this.#props = props;
 		this.#field = deps.field;
 		this.#fieldset = deps.fieldset;
-		this.platform = deps.platform;
+		this.#platform = deps.platform;
 		const value = deps.value;
 		// Empty values follow a native `bind:value`: an unset binding takes `defaultValue` at first;
 		// once the parent has given a value, `undefined` clears the field as `null` does. The store's
@@ -189,7 +188,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 			labelable: deps.labelable,
 			defaultId: deps.defaultId,
 		});
-		this.textEntry = new NumberFieldTextEntry<T>({ root: this });
+		this.textEntry = new NumberFieldTextEntry<T>({ root: this, platform: deps.platform });
 	}
 
 	/** The field the number field is in. */
@@ -249,7 +248,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 		const isInputReason = details.reason.indexOf("input-") === 0 || details.reason === REASONS.none;
 		const shouldClamp = !this.allowOutOfRange || !isInputReason;
 
-		const validated = toValidatedNumber(this.platform.locale, unvalidated, {
+		const validated = toValidatedNumber(this.#platform.locale, unvalidated, {
 			step: step?.step,
 			minWithDefault: this.minWithDefault,
 			maxWithDefault: this.maxWithDefault,

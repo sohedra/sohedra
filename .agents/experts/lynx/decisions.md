@@ -3,7 +3,7 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `c264878b` (2026-12-11, flushSync in core). Until a review moves it,
+Last reviewed: `7a36ba2f` (2026-12-11, deps name their platform services). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -73,6 +73,9 @@ Last reviewed: `c264878b` (2026-12-11, flushSync in core). Until a review moves 
 - **Core's hover, Tooltip trigger and Field control intents call `flushSync`:** a Lynx host calls
   them from handlers and timers, never inside an effect; the binding's event dispatch must not run
   handlers inside one.
+- **NumberField's steppers and Toast.Viewport take the platform in their own deps:** a Lynx host
+  passes them the one platform object it gives their root (one per page). A second object would
+  split the focus record that the viewport and the root's text entry read.
 
 ## Revisit
 

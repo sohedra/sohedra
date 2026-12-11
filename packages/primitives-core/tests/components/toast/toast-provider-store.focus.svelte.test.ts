@@ -32,7 +32,7 @@ function setup(settleWait?: number) {
 	const store = new ToastProviderStore(() => props, { platform, returnFocus });
 	root(() => store.connect());
 	flushSync();
-	const intent = new ViewportActivity({ provider: store });
+	const intent = new ViewportActivity({ provider: store, platform });
 
 	const page = fakeElement("page");
 	const viewport = fakeElement("viewport", page);
