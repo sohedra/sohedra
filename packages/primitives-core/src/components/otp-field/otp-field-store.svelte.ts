@@ -19,7 +19,6 @@ import {
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
-	Timeout,
 	UserChanges,
 	warn,
 	watch,
@@ -34,7 +33,6 @@ import type {
 	OTPFieldRootState,
 	OTPFieldStoreProps,
 	OTPFieldStoreDeps,
-	OTPFieldSlotBlurFacts,
 	OTPValidationType,
 } from "./otp-field-types.js";
 
@@ -69,8 +67,6 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	readonly labels: ControlLabels;
 	/** Typing, pasting, autofill and keys in the slots. */
 	readonly textEntry: OTPFieldTextEntry<T>;
-	/** The wait after a slot lost focus without saying where focus went (see `slotFocusOut`). */
-	readonly #leaveTimeout: Timeout;
 
 	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	#focused = $state(false);
@@ -85,6 +81,8 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	#hiddenInput: T["element"] | null = null;
 	#owner: FocusHolder | null = null;
 	#pendingFocus: { readonly index: number; readonly value: string } | null = null;
+	#leavePending = false;
+	#cancelLeaveCheck: (() => void) | null = null;
 	#root: T["element"] | null = null;
 
 	/** Whether the field ignores user interaction: its own prop, its field's or its fieldset's. */
@@ -184,7 +182,6 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 			sourceId: this.controlId.value,
 		}));
 		this.textEntry = new OTPFieldTextEntry<T>({ root: this });
-		this.#leaveTimeout = new Timeout(deps.platform.scheduler);
 		this.#focusedIndex = Math.min(this.value.length, this.length - 1);
 	}
 
@@ -362,8 +359,8 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 * whether the platform selects the slot's character (`false` when the slot handed focus on).
 	 */
 	slotFocusIn = (owner: FocusHolder, index: number, source: TextInputFacts): boolean => {
-		// Focus is still inside the field: a slot that lost it without saying where has not left.
-		this.#leaveTimeout.clear();
+		// Focus is still inside the field: a slot that lost it has not left.
+		this.#leavePending = false;
 		if (source.prevented || this.disabled) {
 			return false;
 		}
@@ -372,20 +369,29 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/**
-	 * A slot lost focus. A prevented blur, or a move to another slot (`insideRoot`), keeps the
-	 * focused state; otherwise focus left the field. When the platform cannot say where focus went,
-	 * the field counts as left only if no slot takes focus within a 0 ms timeout.
+	 * A slot lost focus. A prevented blur keeps the focused state; otherwise focus left the field
+	 * once the platform's focus record settles outside the root, unless a slot takes focus first.
+	 * The record is read a microtask later, when the platform has reported the move.
 	 */
-	slotFocusOut = (source: OTPFieldSlotBlurFacts): void => {
-		if (source.prevented || source.insideRoot) {
+	slotFocusOut = (source: TextInputFacts): void => {
+		if (source.prevented) {
 			return;
 		}
-		if (source.insideRoot === undefined) {
-			this.#leaveTimeout.start(0, () => this.focusLeft());
-			return;
-		}
-		this.focusLeft();
+		this.#leavePending = true;
+		this.#cancelLeaveCheck?.();
+		this.#cancelLeaveCheck = this.platform.scheduler.microtask(() => {
+			this.#cancelLeaveCheck = null;
+			this.#decideLeave();
+		});
 	};
+
+	#decideLeave(): void {
+		const focus = this.platform.focus.record;
+		if (this.#leavePending && focus.settled && !focus.within(this.#root)) {
+			this.#leavePending = false;
+			this.focusLeft();
+		}
+	}
 
 	/** Focus left the field: touches it and, in `onBlur` mode, validates the value. */
 	focusLeft = (): void => {
@@ -468,8 +474,14 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		this.#value.connect();
 		this.link.connect();
 		this.controlId.connect();
-		// The wait for focus to come back to a slot never outlives the field.
-		$effect(() => this.#leaveTimeout.clear);
+		// A pending check of a slot's blur never outlives the field.
+		$effect(() => () => this.#cancelLeaveCheck?.());
+		// A slot's blur leaves the field once the platform's focus record settles outside it.
+		watch(
+			[() => this.platform.focus.record.settled, () => this.platform.focus.record.element],
+			() => this.#decideLeave(),
+			{ lazy: true },
+		);
 		// A change's queued focus and completion apply once its value is the value.
 		watch(
 			() => this.value,

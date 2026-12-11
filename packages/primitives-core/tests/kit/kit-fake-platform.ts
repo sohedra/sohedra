@@ -1,14 +1,15 @@
 // A platform for core tests: a scheduler the test steps by hand, and services that throw unless
 // the test scripts them, so a core decision that asks the platform something unplanned fails.
-import type {
-	FocusService,
-	FormService,
-	LocaleService,
-	OrderService,
-	Platform,
-	PlatformTypes,
-	Scheduler,
-	TreeService,
+import {
+	FocusMirror,
+	type FocusService,
+	type FormService,
+	type LocaleService,
+	type OrderService,
+	type Platform,
+	type PlatformTypes,
+	type Scheduler,
+	type TreeService,
 } from "../../src/foundation/kernel/index.js";
 
 /** Any object is an element and any value an event: core never reads either. */
@@ -121,8 +122,45 @@ function unscripted(name: string): never {
 	throw new Error(`Unexpected platform call: ${name}. Script it in createFakePlatform().`);
 }
 
+/**
+ * When the fake platform's focus moves reach its record: at once (the web, whose page listeners
+ * run before the element's own), or on the next microtasks (a host that pushes after them).
+ * `FOCUS_DELIVERY=late` picks late for a whole run.
+ */
+export type FocusDelivery = "now" | "late";
+
 export interface FakePlatform extends Platform<FakeTypes> {
 	readonly scheduler: FakeScheduler;
+	readonly focus: FocusService<FakeTypes> & { readonly record: FocusMirror<FakeTypes> };
+	readonly focusDelivery: FocusDelivery;
+}
+
+function deliver(platform: FakePlatform, move: () => void): void {
+	if (platform.focusDelivery === "now") {
+		move();
+	} else {
+		platform.scheduler.microtask(move);
+	}
+}
+
+/** Focus moves to `element` (`null`: off everything), as the platform reports it. */
+export function moveFocus(
+	platform: FakePlatform,
+	element: object | null,
+	options: { visible?: boolean; appFocused?: boolean } = {},
+): void {
+	deliver(platform, () =>
+		platform.focus.record.moved({
+			element,
+			visible: options.visible ?? true,
+			appFocused: options.appFocused ?? true,
+		}),
+	);
+}
+
+/** Focus leaves its element, and the platform can't say where it went. */
+export function leaveFocus(platform: FakePlatform): void {
+	deliver(platform, () => platform.focus.record.left());
 }
 
 /** A fake platform; services the test doesn't script throw when core calls them. */
@@ -133,18 +171,26 @@ export function createFakePlatform(
 		focus?: Partial<FocusService<FakeTypes>>;
 		locale?: Partial<LocaleService>;
 		form?: Partial<FormService<FakeTypes>>;
+		focusDelivery?: FocusDelivery;
 	} = {},
 ): FakePlatform {
+	const scheduler = createScheduler();
+	const tree = { contains: script.tree?.contains ?? containsByParents };
 	return {
-		scheduler: createScheduler(),
+		scheduler,
+		focusDelivery:
+			script.focusDelivery ?? (process.env["FOCUS_DELIVERY"] === "late" ? "late" : "now"),
 		order: {
 			compare: script.order?.compare ?? (() => unscripted("order.compare")),
 			// An unscripted platform observes no tree: the order follows the registrations.
 			observe: script.order?.observe,
 		},
 		// Elements made with `fakeElement` form the tree; any other object contains only itself.
-		tree: { contains: script.tree?.contains ?? containsByParents },
-		focus: { focus: script.focus?.focus ?? (() => unscripted("focus.focus")) },
+		tree,
+		focus: {
+			focus: script.focus?.focus ?? (() => unscripted("focus.focus")),
+			record: new FocusMirror<FakeTypes>({ scheduler, tree }),
+		},
 		locale: {
 			numberFormat: script.locale?.numberFormat ?? (() => unscripted("locale.numberFormat")),
 			collator: script.locale?.collator ?? (() => unscripted("locale.collator")),

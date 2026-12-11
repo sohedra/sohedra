@@ -20,7 +20,12 @@ import {
 	REASONS,
 } from "../../../src/foundation/kernel/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform } from "../../kit/kit-fake-platform.js";
+import {
+	createFakePlatform,
+	fakeElement,
+	leaveFocus,
+	moveFocus,
+} from "../../kit/kit-fake-platform.js";
 
 const event = { type: "event" } as never;
 
@@ -465,13 +470,22 @@ describe("OTPField text events", () => {
 
 	it("slotFocusOut keeps the focused state for a prevented blur or a move inside the root", () => {
 		const field = createField();
-		const { store, destroy } = setup({}, { field });
+		const { store, platform, destroy } = setup({}, { field });
+		const rootElement = fakeElement("root");
+		store.attachRoot(rootElement);
+		moveFocus(platform, fakeElement("slot 0", rootElement));
 		store.slotFocusIn({}, 0, typing);
-		store.slotFocusOut({ prevented: true, insideRoot: false });
-		store.slotFocusOut({ prevented: false, insideRoot: true });
+		store.slotFocusOut({ prevented: true });
+		moveFocus(platform, fakeElement("slot 1", rootElement));
+		store.slotFocusOut(typing);
+		platform.scheduler.runMicrotasks();
+		flushSync();
 		expect(store.focused).toBe(true);
 		expect(field.setTouched).not.toHaveBeenCalled();
-		store.slotFocusOut({ prevented: false, insideRoot: false });
+		moveFocus(platform, fakeElement("outside"));
+		store.slotFocusOut(typing);
+		platform.scheduler.runMicrotasks();
+		flushSync();
 		expect(store.focused).toBe(false);
 		expect(field.setTouched).toHaveBeenCalledWith(true);
 		destroy();
@@ -480,24 +494,38 @@ describe("OTPField text events", () => {
 	it("slotFocusOut without where focus went waits for a slot to take focus", () => {
 		const field = createField();
 		const { store, platform, destroy } = setup({}, { field });
+		const rootElement = fakeElement("root");
+		store.attachRoot(rootElement);
+		const slot = fakeElement("slot", rootElement);
 		const owner = {};
+		const settle = () => {
+			platform.scheduler.runMicrotasks();
+			platform.scheduler.advance(0);
+			flushSync();
+		};
+		moveFocus(platform, slot);
 		store.slotFocusIn(owner, 0, typing);
+		leaveFocus(platform);
 		store.slotFocusOut(typing);
 		expect(store.focused).toBe(true);
+		moveFocus(platform, slot);
 		store.slotFocusIn(owner, 0, typing);
-		platform.scheduler.advance(0);
+		settle();
 		expect(store.focused).toBe(true);
 		expect(field.setTouched).not.toHaveBeenCalled();
 
+		leaveFocus(platform);
 		store.slotFocusOut(typing);
-		platform.scheduler.advance(0);
+		settle();
 		expect(store.focused).toBe(false);
 		expect(field.setTouched).toHaveBeenCalledOnce();
 
+		moveFocus(platform, slot);
 		store.slotFocusIn(owner, 0, typing);
+		leaveFocus(platform);
 		store.slotFocusOut(typing);
 		destroy();
-		platform.scheduler.advance(0);
+		settle();
 		expect(field.setTouched).toHaveBeenCalledOnce();
 	});
 });
