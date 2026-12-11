@@ -160,7 +160,7 @@ export class MenuStore<
 		const parentStore = parent.type === "menu" ? parent.store : null;
 		const scheduler = deps.platform.scheduler;
 		this.#props = props;
-		this.#scheduler = deps.platform.scheduler;
+		this.#scheduler = scheduler;
 		this.rootParent = parent;
 		this.inContextMenu = deps.inContextMenu ?? false;
 		// Untracked: a store can be built inside a reaction (a handle made in a `$derived`).

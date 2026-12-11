@@ -23,6 +23,7 @@
 		mergePropsN,
 		Part,
 		webPlatform,
+		webScheduler,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
 	import { attachPresenceExit } from "../../foundation/presence/index.js";
@@ -46,7 +47,7 @@
 	const direction = DirectionContext.current();
 	const content = new NavigationMenuContentStore<WebTypes>(
 		() => ({ itemValue: item.value, keepMounted }),
-		{ root: store, scheduler: webPlatform.scheduler },
+		{ root: store, scheduler: webScheduler },
 	);
 	content.connect();
 	// The content's links and triggers are a roving tab stop of their own.

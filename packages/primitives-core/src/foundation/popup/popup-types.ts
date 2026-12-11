@@ -65,7 +65,7 @@ export interface PopupStoreDeps<T extends PlatformTypes = PlatformTypes> {
 	readonly tree: PopupTree<T> | null;
 	/** Whether the popup is nested in another popup. */
 	readonly nested: boolean;
-	/** The platform: its scheduler times presence and hover, its events and tree serve dismissal. */
+	/** The platform: its scheduler times presence and hover, its events give a handle's change. */
 	readonly platform: Pick<Platform<T>, "scheduler" | "events" | "tree">;
 	/** An inert store for a handle without a Root: it never opens. */
 	readonly detached?: boolean | undefined;
