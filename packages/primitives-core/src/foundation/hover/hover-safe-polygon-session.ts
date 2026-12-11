@@ -1,6 +1,6 @@
 // One hover-out's safe polygon at work: what each pointer move decides, and the close it makes.
 
-import { type PlatformTypes, Timeout } from "../kernel/index.js";
+import { type PlatformTypes, type Scheduler, Timeout } from "../kernel/index.js";
 import { hasOpenChild } from "./hover-rules.js";
 import type { SafePolygon } from "./hover-safe-polygon.js";
 import type { HoverPopupView, SafePolygonMove, SafePolygonSessionDeps } from "./hover-types.js";
@@ -11,15 +11,17 @@ import type { HoverPopupView, SafePolygonMove, SafePolygonSessionDeps } from "./
  */
 export class SafePolygonSession<T extends PlatformTypes = PlatformTypes> {
 	readonly #polygon: SafePolygon;
-	readonly #popup: Pick<HoverPopupView<T>, "tree" | "nodeId" | "platform">;
+	readonly #popup: Pick<HoverPopupView<T>, "tree" | "nodeId">;
 	readonly #onClose: () => void;
+	readonly #scheduler: Scheduler;
 	readonly #closeSoon: Timeout;
 
 	constructor(deps: SafePolygonSessionDeps<T>) {
 		this.#polygon = deps.polygon;
 		this.#popup = deps.popup;
 		this.#onClose = deps.close;
-		this.#closeSoon = new Timeout(deps.popup.platform.scheduler);
+		this.#scheduler = deps.scheduler;
+		this.#closeSoon = new Timeout(deps.scheduler);
 	}
 
 	/**
@@ -34,7 +36,7 @@ export class SafePolygonSession<T extends PlatformTypes = PlatformTypes> {
 		const decision = this.#polygon.decide({
 			...input,
 			hasOpenChild: hasOpenChild(this.#popup),
-			now: this.#popup.platform.scheduler.now(),
+			now: this.#scheduler.now(),
 		});
 		if (decision === "close") {
 			this.#closeIfNoOpenChild();

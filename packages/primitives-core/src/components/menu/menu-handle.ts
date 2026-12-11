@@ -1,4 +1,4 @@
-import type { PlatformTypes } from "../../foundation/kernel/index.js";
+import { inertPlatform, type PlatformTypes } from "../../foundation/kernel/index.js";
 import { detachedPopupDeps, PopupHandle } from "../../foundation/popup/index.js";
 import { MenuStore } from "./menu-store.svelte.js";
 import type { MenuStoreProps } from "./menu-types.js";
@@ -23,6 +23,7 @@ function createDetachedMenuStore<Payload>(): MenuStore<Payload> {
 	};
 	return new MenuStore<Payload>(() => props, {
 		...detachedPopupDeps(),
+		platform: inertPlatform,
 		parent: { type: undefined },
 		rootId: "",
 		parentNodeId: null,

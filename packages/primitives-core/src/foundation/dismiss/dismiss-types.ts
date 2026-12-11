@@ -2,6 +2,7 @@
 // own dismissal.
 
 import type {
+	Platform,
 	PlatformTypes,
 	TreeService,
 	REASONS,
@@ -137,7 +138,6 @@ export interface DismissalDeps<T extends PlatformTypes = PlatformTypes> {
 		| "open"
 		| "tree"
 		| "nodeId"
-		| "platform"
 		| "dismissBubbles"
 		| "positionerElement"
 		| "anchorElement"
@@ -145,4 +145,6 @@ export interface DismissalDeps<T extends PlatformTypes = PlatformTypes> {
 	>;
 	/** Closes the popup with the dismissal's details. */
 	readonly close: (details: DismissChangeDetails<T>) => void;
+	/** The platform: its scheduler times the press timers, its tree says where a press landed. */
+	readonly platform: Pick<Platform<T>, "scheduler" | "tree">;
 }

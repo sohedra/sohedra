@@ -4,7 +4,7 @@
 
 import { DEV } from "esm-env";
 
-import { bound, inertPlatform, type PlatformTypes, warn } from "../kernel/index.js";
+import { bound, inertPlatform, type PlatformTypes, type Scheduler, warn } from "../kernel/index.js";
 import type {
 	PopupStoreDeps,
 	HandleAttachableStore,
@@ -39,17 +39,21 @@ export const HANDLE_ATTACH = Symbol("handle attach");
 
 /**
  * Attaches `store` to the handle its Root is given while the Root is connected, and again when the
- * handle changes. Attached before the parts inside initialise (a pre-effect runs first), so they
- * can use the handle in their first effects. A kind's `connect()` calls it after its popup's.
+ * handle changes, with the Root's scheduler. Attached before the parts inside initialise (a
+ * pre-effect runs first), so they can use the handle in their first effects. A kind's `connect()`
+ * calls it after its popup's.
  */
 export function connectHandle(
 	store: HandleAttachableStore,
-	handle: () => AttachableHandle | undefined,
+	options: {
+		readonly handle: () => AttachableHandle | undefined;
+		readonly scheduler: Scheduler;
+	},
 ): void {
 	// Compared by value: the store attaches again only when the handle changes.
-	const current = $derived(handle());
+	const current = $derived(options.handle());
 	// Boundary: a handle names its store for any platform; this Root's store is for its own.
-	$effect.pre(() => current?.[HANDLE_ATTACH](store as never));
+	$effect.pre(() => current?.[HANDLE_ATTACH](store as never, options.scheduler));
 }
 
 /**
@@ -90,16 +94,17 @@ export class PopupHandle<Store extends HandleAttachableStore> {
 
 	/**
 	 * Attaches a Root's store; the newest takes over. Its popup's `imperativeEvent` makes the event
-	 * of this handle's changes (a handle call runs no platform code). Returns the detachment, which
-	 * hands control back to the newest store still attached.
+	 * of this handle's changes (a handle call runs no platform code), and the Root's `scheduler`
+	 * times the development warning. Returns the detachment, which hands control back to the newest
+	 * store still attached.
 	 */
-	[HANDLE_ATTACH] = (store: Store): (() => void) => {
+	[HANDLE_ATTACH] = (store: Store, scheduler: Scheduler): (() => void) => {
 		const attachment: Attachment<Store> = { store };
 		this.#attachments.push(attachment);
 		this.#attached = attachment;
 		if (DEV && this.#attachments.length > 1) {
 			// An overlap is usually a transient route transition; warn only if it outlives a frame.
-			store.popup.platform.scheduler.frame(() => {
+			scheduler.frame(() => {
 				if (this.#attachments.length > 1) {
 					warn(
 						"A handle is attached to more than one mounted root at the same time.",

@@ -25,6 +25,7 @@ describe("SafePolygonSession", () => {
 		const session = new SafePolygonSession({
 			polygon: new SafePolygon("bottom", 150, 121, 0),
 			popup: store.popup,
+			scheduler,
 			close: onClose,
 		});
 		session.move(towardsPopup);
@@ -40,6 +41,7 @@ describe("SafePolygonSession", () => {
 		const session = new SafePolygonSession({
 			polygon: new SafePolygon("bottom", 150, 121, 0),
 			popup: store.popup,
+			scheduler,
 			close: onClose,
 		});
 		session.move(towardsPopup);
@@ -56,6 +58,7 @@ describe("SafePolygonSession", () => {
 		const session = new SafePolygonSession({
 			polygon: new SafePolygon("bottom", 150, 121, 0),
 			popup: store.popup,
+			scheduler,
 			close: onClose,
 		});
 		store.popup.hover!.setCloseTracker({
@@ -92,6 +95,7 @@ describe("SafePolygonSession", () => {
 		const session = new SafePolygonSession({
 			polygon: new SafePolygon("bottom", 150, 121, 0),
 			popup: store.popup,
+			scheduler,
 			close: onClose,
 		});
 		session.move({ ...towardsPopup, clientY: 50 });

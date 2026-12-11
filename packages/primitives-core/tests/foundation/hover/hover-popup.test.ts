@@ -12,6 +12,7 @@ describe("PopupHover", () => {
 		const { store, scheduler } = setup();
 		const popupStore = new PopupHover(() => ({ enabled: true, closeDelay: 30 }), {
 			popup: store.popup,
+			scheduler,
 		});
 		const into = { enabledTrigger: false, descendant: false };
 		store.popup.setOpen(true, details(REASONS.triggerHover, "mouseenter"), {
@@ -28,9 +29,10 @@ describe("PopupHover", () => {
 	});
 
 	it("treats a press on a popup-opening element inside as click-like", () => {
-		const { store } = setup();
+		const { store, scheduler } = setup();
 		const popupStore = new PopupHover(() => ({ enabled: true, closeDelay: 0 }), {
 			popup: store.popup,
+			scheduler,
 		});
 		store.popup.setOpen(true, details(REASONS.triggerHover, "mouseenter"), {
 			eventType: "mouseenter",

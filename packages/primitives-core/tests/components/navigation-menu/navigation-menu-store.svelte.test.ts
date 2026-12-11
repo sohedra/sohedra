@@ -59,12 +59,20 @@ function setup(
 }
 
 /** A trigger of the item `itemValue`, registered with the store, its element a stand-in. */
-function addTrigger(store: NavigationMenuStore, itemValue: unknown, disabled = false) {
+function addTrigger(
+	store: NavigationMenuStore,
+	platform: FakePlatform,
+	itemValue: unknown,
+	{ disabled = false }: { readonly disabled?: boolean } = {},
+) {
 	const triggerElement = element(`trigger-${String(itemValue)}`);
 	// Plain: the tests never change a trigger's props, and the element is compared by identity,
 	// which a deep `$state` proxy would change.
 	const triggerProps = { itemValue, disabled, element: triggerElement };
-	const trigger = new NavigationMenuTriggerStore(() => triggerProps, { root: store });
+	const trigger = new NavigationMenuTriggerStore(() => triggerProps, {
+		root: store,
+		scheduler: platform.scheduler,
+	});
 	root(() => {
 		trigger.connect();
 		$effect(() => {
@@ -127,8 +135,8 @@ describe("NavigationMenuStore", () => {
 
 	it("reports no trigger for a close that names no element", () => {
 		const onValueChange = vi.fn();
-		const { store } = setup({ onValueChange });
-		const a = addTrigger(store, "a");
+		const { store, platform } = setup({ onValueChange });
+		const a = addTrigger(store, platform, "a");
 		store.setValue("a", press(a.element));
 		flushSync();
 		expect(store.popup.activeTriggerElement).toBe(a.element);
@@ -179,7 +187,7 @@ describe("NavigationMenuStore", () => {
 			[REASONS.focusOut, false],
 		] as const) {
 			const { store, platform } = setup();
-			const { element } = addTrigger(store, "a");
+			const { element } = addTrigger(store, platform, "a");
 			const returnFocus = vi.fn();
 			store.menuEvents.on("returnfocus", returnFocus);
 			store.setValue("a", press());
@@ -194,9 +202,9 @@ describe("NavigationMenuStore", () => {
 	});
 
 	it("routes an interaction's opening to its trigger and a close to the trigger owning the popup", () => {
-		const { store } = setup();
-		const a = addTrigger(store, "a");
-		const b = addTrigger(store, "b");
+		const { store, platform } = setup();
+		const a = addTrigger(store, platform, "a");
+		const b = addTrigger(store, platform, "b");
 		store.popup.setOpen(true, hover(a.element), { eventType: "mouseenter" });
 		flushSync();
 		expect(store.value).toBe("a");
@@ -216,9 +224,9 @@ describe("NavigationMenuStore", () => {
 	});
 
 	it("ignores a touch hover and the interactions of a disabled trigger", () => {
-		const { store } = setup();
-		const a = addTrigger(store, "a");
-		const b = addTrigger(store, "b", true);
+		const { store, platform } = setup();
+		const a = addTrigger(store, platform, "a");
+		const b = addTrigger(store, platform, "b", { disabled: true });
 		a.trigger.setPointerType("touch" as PointerType);
 		store.popup.setOpen(true, hover(a.element), { eventType: "mouseenter" });
 		store.popup.setOpen(true, press(b.element), { eventType: "click" });
@@ -231,7 +239,7 @@ describe("NavigationMenuStore", () => {
 
 	it("keeps a hover-opened item open on a press within the patient-click window", () => {
 		const { store, platform } = setup();
-		const a = addTrigger(store, "a");
+		const a = addTrigger(store, platform, "a");
 		// The platform's hover opening sets the open event.
 		store.popup.setOpen(true, hover(a.element), { eventType: "mouseenter" });
 		flushSync();
@@ -244,9 +252,9 @@ describe("NavigationMenuStore", () => {
 
 	it("switches an open menu to an activated trigger and records the direction", () => {
 		const onValueChange = vi.fn();
-		const { store } = setup({ onValueChange });
-		const a = addTrigger(store, "a");
-		const b = addTrigger(store, "b");
+		const { store, platform } = setup({ onValueChange });
+		const a = addTrigger(store, platform, "a");
+		const b = addTrigger(store, platform, "b");
 		store.setValue("a", press());
 		flushSync();
 		const rects = { previous: { x: 0, y: 0 }, next: { x: 100, y: 0 } };
@@ -269,9 +277,9 @@ describe("NavigationMenuStore", () => {
 	});
 
 	it("forgets a press opening when hovering switches items, so leaving closes it", () => {
-		const { store } = setup();
-		const a = addTrigger(store, "a");
-		const b = addTrigger(store, "b");
+		const { store, platform } = setup();
+		const a = addTrigger(store, platform, "a");
+		const b = addTrigger(store, platform, "b");
 		store.popup.setOpen(true, press(a.element), { eventType: "click" });
 		flushSync();
 		expect(store.popup.openEventType).toBe("click");

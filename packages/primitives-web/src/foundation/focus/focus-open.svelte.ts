@@ -5,7 +5,7 @@ import type { OpenChangeDetails } from "@sohedra/primitives-core/foundation/kern
 import { on } from "svelte/events";
 
 import { isInsideEnabledTrigger } from "../hover/index.js";
-import { ownerWindow, type WebTypes } from "../kernel/index.js";
+import { ownerWindow, webPlatform, type WebTypes } from "../kernel/index.js";
 import type { FocusOpenOptions, FocusOpen } from "./focus-types.js";
 
 /**
@@ -18,6 +18,7 @@ export function useFocusOpen(options: () => FocusOpenOptions): FocusOpen {
 	const enabled = $derived(options().enabled);
 	const focus = new FocusOpening<WebTypes>(() => ({ delay: options().delay }), {
 		popup: () => popup,
+		platform: webPlatform,
 	});
 	focus.connect();
 

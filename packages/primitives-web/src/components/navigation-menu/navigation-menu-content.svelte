@@ -46,7 +46,7 @@
 	const direction = DirectionContext.current();
 	const content = new NavigationMenuContentStore<WebTypes>(
 		() => ({ itemValue: item.value, keepMounted }),
-		{ root: store },
+		{ root: store, scheduler: webPlatform.scheduler },
 	);
 	content.connect();
 	// The content's links and triggers are a roving tab stop of their own.

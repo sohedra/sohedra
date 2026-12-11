@@ -75,7 +75,7 @@ export class NavigationMenuTriggerStore<T extends PlatformTypes = PlatformTypes>
 	) {
 		this.#props = props;
 		this.#root = deps.root;
-		this.#stickTimeout = new Timeout(deps.root.popup.platform.scheduler);
+		this.#stickTimeout = new Timeout(deps.scheduler);
 	}
 
 	/** The value of the item the trigger is in. */

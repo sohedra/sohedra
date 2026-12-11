@@ -498,8 +498,8 @@ describe("PopoverHandle", () => {
 		handle.open("x");
 		expect(warn).toHaveBeenCalled();
 		expect(handle.isOpen).toBe(false);
-		const { store } = setup();
-		const detach = handle[HANDLE_ATTACH](store);
+		const { store, scheduler } = setup();
+		const detach = handle[HANDLE_ATTACH](store, scheduler);
 		expect(handle[HANDLE_STORE]).toBe(store);
 		const trigger = element("x");
 		store.popup.triggers.add("x", trigger);
@@ -515,8 +515,8 @@ describe("PopoverHandle", () => {
 
 	it("throws when opened with an unregistered trigger id", () => {
 		const handle = createPopoverHandle();
-		const { store } = setup();
-		handle[HANDLE_ATTACH](store);
+		const { store, scheduler } = setup();
+		handle[HANDLE_ATTACH](store, scheduler);
 		expect(() => handle.open("missing")).toThrow(/no matching trigger is registered/);
 	});
 
@@ -524,8 +524,11 @@ describe("PopoverHandle", () => {
 		const onOpenChange = vi.fn();
 		const handle = createPopoverHandle();
 		const imperative = event("sohedra");
-		const { store } = createPopover({ onOpenChange }, { imperativeEvent: () => imperative });
-		handle[HANDLE_ATTACH](store);
+		const { store, scheduler } = createPopover(
+			{ onOpenChange },
+			{ imperativeEvent: () => imperative },
+		);
+		handle[HANDLE_ATTACH](store, scheduler);
 		store.popup.triggers.add("x", element("x"));
 		handle.open("x");
 		expect(onOpenChange).toHaveBeenLastCalledWith(
@@ -544,8 +547,8 @@ describe("PopoverHandle", () => {
 
 	it("opens from an effect that a later close doesn't run again", () => {
 		const handle = createPopoverHandle();
-		const { store } = setup();
-		handle[HANDLE_ATTACH](store);
+		const { store, scheduler } = setup();
+		handle[HANDLE_ATTACH](store, scheduler);
 		store.popup.triggers.add("x", element("x"));
 
 		const opening = track(() => handle.open("x"));

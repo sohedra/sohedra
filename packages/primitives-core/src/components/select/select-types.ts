@@ -445,6 +445,11 @@ export interface SelectStoreProps<T extends PlatformTypes>
 
 /** What a select is given once, from around its Root. */
 export interface SelectStoreDeps<T extends PlatformTypes> extends PopupStoreDeps<T> {
+	/** The platform: the popup's services, and order, focus and locale for the list. */
+	readonly platform: Pick<
+		Platform<T>,
+		"scheduler" | "events" | "tree" | "order" | "focus" | "locale"
+	>;
 	/** The `value` binding. */
 	readonly value: Bound<unknown>;
 	/** The field the select is in: `NULL_FIELD` outside a Field. */

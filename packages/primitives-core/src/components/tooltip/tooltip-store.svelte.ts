@@ -4,6 +4,7 @@ import {
 	type PlatformTypes,
 	REASONS,
 	watch,
+	type Scheduler,
 } from "../../foundation/kernel/index.js";
 import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
 import { connectHandle, PopupStore, type PopupStoreKind } from "../../foundation/popup/index.js";
@@ -44,6 +45,7 @@ const TOOLTIP_KIND: PopupStoreKind = {
 export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => TooltipStoreProps<Payload, T>;
+	readonly #scheduler: Scheduler;
 
 	// 2. Owned objects
 	/** The tooltip's popup: its open state and pipeline, triggers, hover and dismissal. */
@@ -108,6 +110,7 @@ export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => TooltipStoreProps<Payload, T>, deps: TooltipStoreDeps<T>) {
 		this.#props = props;
+		this.#scheduler = deps.platform.scheduler;
 		// A disabled tooltip is hidden, isn't dismissed and doesn't stay open while hovered; a press
 		// on a trigger closes one with `closeOnClick`.
 		this.popup = new PopupStore(props, {
@@ -253,7 +256,7 @@ export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	/** Starts the store's effects. Call once, while the Root initialises. */
 	connect(): void {
 		this.popup.connect();
-		connectHandle(this, () => this.handle);
+		connectHandle(this, { handle: () => this.handle, scheduler: this.#scheduler });
 		this.cursor.connect();
 		// A Root that becomes disabled while open closes.
 		watch([() => this.popup.open, () => this.disabled], ([open, disabled]) => {

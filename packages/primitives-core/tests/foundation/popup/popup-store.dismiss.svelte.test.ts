@@ -12,7 +12,7 @@ import {
 import type { PopupChangeEventDetails } from "../../../src/foundation/popup/popup-types.js";
 import { changeDetails } from "../../kit/kit-details.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform, type FakeScheduler } from "../../kit/kit-fake-platform.js";
+import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 import { element } from "../../kit/kit-stand-ins.js";
 
 type Details = PopupChangeEventDetails<PlatformTypes>;
@@ -35,6 +35,7 @@ function setup(
 	initial: Partial<Props> = {},
 	options: { hover?: boolean; accepts?: (open: boolean) => boolean } = {},
 ) {
+	const platform = createFakePlatform();
 	const props = $state<Props>({
 		open: undefined,
 		defaultOpen: undefined,
@@ -57,12 +58,12 @@ function setup(
 		defaultPopupId: "popup",
 		tree: null,
 		nested: false,
-		platform: createFakePlatform(),
+		platform,
 		kind: { name: "Test", behavior: options.hover ? HOVERING : PLAIN },
 	});
 	root(() => store.connect());
 	flushSync();
-	return { props, store, scheduler: store.platform.scheduler as FakeScheduler };
+	return { props, store, scheduler: platform.scheduler };
 }
 
 /** Registers `id` and opens the popup from it, as a press on that trigger does. */

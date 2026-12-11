@@ -1,3 +1,4 @@
+import type { Platform } from "@sohedra/primitives-core/foundation/kernel";
 import type { PopupStoreDeps, HANDLE_STORE } from "@sohedra/primitives-core/foundation/popup";
 import type { HTMLAttributes } from "svelte/elements";
 
@@ -42,8 +43,10 @@ export interface PopupElement {
 	readonly guardAfter: HTMLAttributes<HTMLSpanElement>;
 }
 
-/** What `usePopupRootDeps` gives a popup store: every dep but the `open` binding. */
-export type PopupRootDeps = Omit<PopupStoreDeps<WebTypes>, "open">;
+/** What `usePopupRootDeps` gives a popup store: every dep but `open`, with the whole platform. */
+export type PopupRootDeps = Omit<PopupStoreDeps<WebTypes>, "open" | "platform"> & {
+	readonly platform: Platform<WebTypes>;
+};
 
 /** A handle as a trigger reads it: the store of the Root attached to it, else an inert one. */
 export interface PopupTriggerHandle {

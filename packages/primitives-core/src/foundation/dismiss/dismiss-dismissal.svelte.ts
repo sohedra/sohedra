@@ -10,6 +10,7 @@ import {
 	type PointerType,
 	REASONS,
 	Timeout,
+	type TreeService,
 	watch,
 } from "../kernel/index.js";
 import { claimLayer, isClaimedAbove, nextLayer } from "./dismiss-layers.js";
@@ -48,6 +49,7 @@ export class Dismissal<T extends PlatformTypes = PlatformTypes> {
 	readonly #view: DismissalDeps<T>["popup"];
 	readonly #props: () => DismissalProps;
 	readonly #close: (details: DismissChangeDetails<T>) => void;
+	readonly #contains: TreeService<T>["contains"];
 
 	// The press being followed.
 	#pressStartedInside = false;
@@ -80,7 +82,8 @@ export class Dismissal<T extends PlatformTypes = PlatformTypes> {
 		this.#view = view;
 		this.#props = props;
 		this.#close = deps.close;
-		const scheduler = view.platform.scheduler;
+		this.#contains = deps.platform.tree.contains;
+		const scheduler = deps.platform.scheduler;
 		this.#longTouchTimeout = new Timeout(scheduler);
 		this.#suppressionTimeout = new Timeout(scheduler);
 		this.#insideTimeout = new Timeout(scheduler);
@@ -103,7 +106,7 @@ export class Dismissal<T extends PlatformTypes = PlatformTypes> {
 
 	/** Whether focus moving to `to` stays in the popup's tree (see `focusStaysInPopupTree`). */
 	focusStaysInTree(to: T["element"] | null): boolean {
-		return focusStaysInPopupTree(this.#view.platform.tree.contains, this.#view, to);
+		return focusStaysInPopupTree(this.#contains, this.#view, to);
 	}
 
 	/** The press type for the pointer of the press being followed. */
@@ -415,9 +418,7 @@ export class Dismissal<T extends PlatformTypes = PlatformTypes> {
 			pressType,
 			canceled: end.canceled,
 			startPrevented,
-			endedInTree:
-				!end.canceled &&
-				landedInPopupTree(this.#view.platform.tree.contains, this.#view, end.target),
+			endedInTree: !end.canceled && landedInPopupTree(this.#contains, this.#view, end.target),
 		});
 		if (outcome === "suppress-immediate") {
 			this.#suppressNextOutsideClick = true;
@@ -548,17 +549,17 @@ export class Dismissal<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	#inPopup(target: T["element"] | null): boolean {
-		return landedInPopup(this.#view.platform.tree.contains, this.#view, target);
+		return landedInPopup(this.#contains, this.#view, target);
 	}
 
 	#inOwnElements(target: T["element"] | null): boolean {
-		return landedInOwnElements(this.#view.platform.tree.contains, this.#view, target);
+		return landedInOwnElements(this.#contains, this.#view, target);
 	}
 
 	// Where a press never dismisses: another trigger, an element only the platform can tell about,
 	// or a popup nested in this one.
 	#spared(press: OutsidePress<T>): boolean {
-		const contains = this.#view.platform.tree.contains;
+		const contains = this.#contains;
 		return (
 			landedOnTrigger(contains, this.#view.triggers, press.target) ||
 			press.ignored ||

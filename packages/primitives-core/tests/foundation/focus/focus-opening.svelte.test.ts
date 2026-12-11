@@ -23,7 +23,10 @@ const focusOut = event("focusout");
 /** A tooltip and its focus opening, as Tooltip.Trigger builds it, with `delay`. */
 function setup(delay?: number, platform = createFakePlatform()) {
 	const { store, scheduler } = createTooltip({}, platform);
-	const intent = new FocusOpening(() => ({ delay }), { popup: () => store.popup });
+	const intent = new FocusOpening(() => ({ delay }), {
+		popup: () => store.popup,
+		platform,
+	});
 	/**
 	 * Focus arrives on `trigger` (`visible`: as keyboard focus) and the platform has reported it;
 	 * `fromOtherTrigger`: it came from another trigger of the popup.

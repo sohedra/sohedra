@@ -37,6 +37,7 @@ export function createHoverTrigger(overrides: Partial<TriggerHoverProps> = {}) {
 	});
 	const triggerStore = new TriggerHover(() => hoverTriggerProps(overrides), {
 		popup: () => result.store.popup,
+		scheduler: result.scheduler,
 	});
 	const target = {
 		trigger,
@@ -78,6 +79,7 @@ export function createHoverTriggerWithAppOpen(overrides: Partial<TriggerHoverPro
 	const view = store.popup;
 	const triggerStore = new TriggerHover(() => hoverTriggerProps({ restMs: 50, ...overrides }), {
 		popup: () => view,
+		scheduler,
 	});
 	// The trigger follows the popup's open changes, as the platform wires it.
 	store.popup.events.on("openchange", (change) => triggerStore.openChanged(change));
