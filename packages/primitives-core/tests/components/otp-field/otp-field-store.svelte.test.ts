@@ -23,6 +23,7 @@ import { root } from "../../kit/kit-effects.svelte.js";
 import {
 	createFakePlatform,
 	fakeElement,
+	focusApp,
 	leaveFocus,
 	moveFocus,
 } from "../../kit/kit-fake-platform.js";
@@ -285,6 +286,14 @@ describe("OTPFieldStore", () => {
 describe("OTPField text events", () => {
 	const typing = { prevented: false };
 
+	/** A task passes, with Svelte's flush in its microtasks: a focus leave is decided. */
+	function afterATask(platform: ReturnType<typeof setup>["platform"]) {
+		platform.scheduler.runMicrotasks();
+		flushSync();
+		platform.scheduler.advance(0);
+		flushSync();
+	}
+
 	/** A field recording what leaving the OTP field asks of it. */
 	function createField() {
 		return {
@@ -478,14 +487,28 @@ describe("OTPField text events", () => {
 		store.slotFocusOut({ prevented: true });
 		moveFocus(platform, fakeElement("slot 1", rootElement));
 		store.slotFocusOut(typing);
-		platform.scheduler.runMicrotasks();
-		flushSync();
+		afterATask(platform);
 		expect(store.focused).toBe(true);
 		expect(field.setTouched).not.toHaveBeenCalled();
 		moveFocus(platform, fakeElement("outside"));
 		store.slotFocusOut(typing);
-		platform.scheduler.runMicrotasks();
-		flushSync();
+		afterATask(platform);
+		expect(store.focused).toBe(false);
+		expect(field.setTouched).toHaveBeenCalledWith(true);
+		destroy();
+	});
+
+	it("slotFocusOut leaves the field when the window loses focus, though the slot keeps the page's", () => {
+		const field = createField();
+		const { store, platform, destroy } = setup({}, { field });
+		const rootElement = fakeElement("root");
+		store.attachRoot(rootElement);
+		const slot = fakeElement("slot", rootElement);
+		moveFocus(platform, slot);
+		store.slotFocusIn({}, 0, typing);
+		store.slotFocusOut(typing);
+		focusApp(platform, false);
+		afterATask(platform);
 		expect(store.focused).toBe(false);
 		expect(field.setTouched).toHaveBeenCalledWith(true);
 		destroy();
@@ -498,11 +521,6 @@ describe("OTPField text events", () => {
 		store.attachRoot(rootElement);
 		const slot = fakeElement("slot", rootElement);
 		const owner = {};
-		const settle = () => {
-			platform.scheduler.runMicrotasks();
-			platform.scheduler.advance(0);
-			flushSync();
-		};
 		moveFocus(platform, slot);
 		store.slotFocusIn(owner, 0, typing);
 		leaveFocus(platform);
@@ -510,13 +528,13 @@ describe("OTPField text events", () => {
 		expect(store.focused).toBe(true);
 		moveFocus(platform, slot);
 		store.slotFocusIn(owner, 0, typing);
-		settle();
+		afterATask(platform);
 		expect(store.focused).toBe(true);
 		expect(field.setTouched).not.toHaveBeenCalled();
 
 		leaveFocus(platform);
 		store.slotFocusOut(typing);
-		settle();
+		afterATask(platform);
 		expect(store.focused).toBe(false);
 		expect(field.setTouched).toHaveBeenCalledOnce();
 
@@ -525,7 +543,7 @@ describe("OTPField text events", () => {
 		leaveFocus(platform);
 		store.slotFocusOut(typing);
 		destroy();
-		settle();
+		afterATask(platform);
 		expect(field.setTouched).toHaveBeenCalledOnce();
 	});
 });

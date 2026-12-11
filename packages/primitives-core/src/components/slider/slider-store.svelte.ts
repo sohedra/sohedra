@@ -188,7 +188,9 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 		this.#leave = new FocusLeave<T>({
 			focus: deps.platform.focus.record,
 			scheduler: deps.platform.scheduler,
-			inside: (focus) => this.thumbs.elements.some((thumb) => focus.within(thumb)),
+			// The window's blur leaves the slider too, though the thumb keeps the page's focus.
+			inside: (focus) =>
+				focus.appFocused && this.thumbs.elements.some((thumb) => focus.within(thumb)),
 		});
 		this.link = new FieldControlLink(
 			() => ({

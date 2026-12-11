@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
 
+import { dispatch } from "../../kit/kit-events.js";
 import type { SlotSpec } from "./fixtures/otp-field-demo.svelte";
 import OTPFieldInField from "./fixtures/otp-field-in-field.svelte";
 import OTPFieldInFieldset from "./fixtures/otp-field-in-fieldset.svelte";
@@ -71,6 +72,23 @@ describe("OTPField.Root", () => {
 
 			await vi.waitFor(() => expect(validate).toHaveBeenCalledTimes(1));
 			expect(validate.mock.calls[0]).toEqual(["1", { otp: "1" }]);
+		});
+		it("validates in onBlur mode when the window loses focus, though the slot stays active", async () => {
+			const validate = vi.fn(() => null);
+			const { slots } = await setup({
+				form: {},
+				field: { name: "otp", validationMode: "onBlur", validate },
+				validationType: "none",
+			});
+			const slot = slots.first().element() as HTMLInputElement;
+			slot.focus();
+
+			// A browser's window blur: the element's blur, without a relatedTarget, then the window's.
+			dispatch(slot, "blur");
+			dispatch(window, "blur");
+
+			expect(document.activeElement).toBe(slot);
+			await vi.waitFor(() => expect(validate).toHaveBeenCalledTimes(1));
 		});
 	});
 

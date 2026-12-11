@@ -70,6 +70,10 @@ review moves it, `scripts/expert-scope.ts` reports what changed since.
   web's `hover-popup.svelte.ts` (`useHoverPopup`) follow the `<folder>-<idea>` rule, and so does
   `dismiss-dismissal.svelte.ts`.
 
+- **The web's focus record is a mirror the platform pushes into,** not live DOM reads through
+  `createSubscriber`. Live reads would drop the module state, but Lynx can only push, and one model
+  for every host is the record's point.
+
 ## Known and open (don't report again, check whether fixed)
 
 - **A server-rendered Switch has no accessible name until it hydrates.**
@@ -83,6 +87,10 @@ review moves it, `scripts/expert-scope.ts` reports what changed since.
 - **Tree snapshots don't show `aria-readonly` or `aria-required`;** those stay direct attribute
   checks.
 - **`.ssr` tests run in Node only,** so a server check that needs a browser lives in `.hydration`.
+- **A focus leave's user callbacks run inside a Svelte flush:** OTP Field and Slider decide a leave
+  from the focus record's `watch` when it waits for the record to settle, so a throwing `validate`
+  surfaces as an effect error, not a listener error.
+- **The web focus record adds its window listeners again on a hot reload** (dev only).
 - **Svelte changes to watch:** sveltejs/svelte#18957 (an effect that calls `flushSync` in async mode
   tracks what the commit reads, and may throw: keep the `untrack` around such a `flushSync`) and
   sveltejs/svelte#14784 (`untrack` would stop allowing writes inside deriveds and templates).

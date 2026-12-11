@@ -6,7 +6,14 @@ import { describe, expect, it } from "vitest";
 import { FocusOpening } from "../../../src/foundation/focus/index.js";
 import { REASONS } from "../../../src/foundation/kernel/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
-import { fakeElement, moveFocus } from "../../kit/kit-fake-platform.js";
+import { root } from "../../kit/kit-effects.svelte.js";
+import {
+	createFakePlatform,
+	fakeElement,
+	focusApp,
+	leaveFocus,
+	moveFocus,
+} from "../../kit/kit-fake-platform.js";
 import { event } from "../../kit/kit-stand-ins.js";
 import { createTooltip } from "../../kit/kit-tooltip.svelte.js";
 
@@ -14,8 +21,8 @@ const focusIn = event("focusin");
 const focusOut = event("focusout");
 
 /** A tooltip and its focus opening, as Tooltip.Trigger builds it, with `delay`. */
-function setup(delay?: number) {
-	const { store, platform, scheduler } = createTooltip();
+function setup(delay?: number, platform = createFakePlatform()) {
+	const { store, scheduler } = createTooltip({}, platform);
 	const intent = new FocusOpening(() => ({ delay }), { popup: () => store.popup });
 	/**
 	 * Focus arrives on `trigger` (`visible`: as keyboard focus) and the platform has reported it;
@@ -116,6 +123,36 @@ describe("FocusOpening", () => {
 		expect(store.popup.open).toBe(false);
 	});
 
+	it("waits for a host that can't say where focus went, closing only once nothing took it", () => {
+		const platform = createFakePlatform({ settleWait: 50 });
+		const { store, scheduler, intent, trigger } = setup(undefined, platform);
+		const destroy = root(() => intent.connect());
+		store.popup.setOpen(true, changeDetails(REASONS.triggerFocus, "focusin", trigger));
+		flushSync();
+		const otherTrigger = fakeElement("another trigger");
+		leaveFocus(platform);
+		intent.blur(focusOut, (element) => element === otherTrigger);
+		scheduler.runMicrotasks();
+		flushSync();
+		scheduler.advance(20);
+		moveFocus(platform, otherTrigger);
+		scheduler.runMicrotasks();
+		flushSync();
+		scheduler.advance(100);
+		expect(store.popup.open).toBe(true);
+
+		leaveFocus(platform);
+		intent.blur(focusOut, () => false);
+		scheduler.runMicrotasks();
+		flushSync();
+		scheduler.advance(20);
+		expect(store.popup.open).toBe(true);
+		scheduler.advance(30);
+		flushSync();
+		expect(store.popup.open).toBe(false);
+		destroy();
+	});
+
 	it("waits for `delay` before opening on focus", () => {
 		const { store, scheduler, trigger, focusOn } = setup(300);
 		focusOn(trigger);
@@ -150,7 +187,8 @@ describe("FocusOpening", () => {
 		store.popup.setOpen(false, changeDetails(REASONS.outsidePress, "click"));
 		flushSync();
 		const anchor = store.popup.anchorElement as object;
-		moveFocus(platform, anchor, { appFocused: false });
+		moveFocus(platform, anchor);
+		focusApp(platform, false);
 		scheduler.runMicrotasks();
 		intent.windowBlurred();
 		focusOn(anchor);

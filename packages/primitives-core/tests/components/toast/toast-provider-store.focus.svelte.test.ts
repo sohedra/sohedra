@@ -7,9 +7,15 @@ import { ToastProviderStore } from "../../../src/components/toast/toast-provider
 import type { ToastProviderStoreProps } from "../../../src/components/toast/toast-types.js";
 import { ViewportActivity } from "../../../src/components/toast/toast-viewport-activity.svelte.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform, fakeElement, moveFocus } from "../../kit/kit-fake-platform.js";
+import {
+	createFakePlatform,
+	fakeElement,
+	leaveFocus,
+	moveFocus,
+} from "../../kit/kit-fake-platform.js";
 
-function setup() {
+/** `settleWait`: the platform can't say where focus went on a blur (`FocusMirrorDeps`). */
+function setup(settleWait?: number) {
 	/** The user moves focus to `target`; `keyboard`: it shows as keyboard focus. */
 	const focusOn = (target: object, keyboard: boolean) => {
 		moveFocus(platform, target, { visible: keyboard });
@@ -22,7 +28,7 @@ function setup() {
 	});
 
 	const props = $state<ToastProviderStoreProps>({ timeout: 0, limit: 3 });
-	const platform = createFakePlatform({ focus: { focus } });
+	const platform = createFakePlatform({ focus: { focus }, settleWait });
 	const store = new ToastProviderStore(() => props, { platform, returnFocus });
 	root(() => store.connect());
 	flushSync();
@@ -44,7 +50,19 @@ function setup() {
 		platform.scheduler.runMicrotasks();
 		flushSync();
 	};
-	return { store, intent, focus, returnFocus, focusOn, settle, add, page, viewport, button };
+	return {
+		store,
+		intent,
+		focus,
+		returnFocus,
+		focusOn,
+		settle,
+		add,
+		page,
+		viewport,
+		button,
+		platform,
+	};
 }
 
 describe("ToastProviderStore focus", () => {
@@ -132,6 +150,24 @@ describe("ToastProviderStore focus", () => {
 			expect(store.restoreFocusToPrevElement()).toBe(true);
 
 			expect(returnFocus).toHaveBeenCalledWith(button);
+			settle();
+			expect(store.prevFocusElement).toBe(null);
+		});
+
+		it("forgets the origin once a host that moves focus late reports it outside", () => {
+			const { store, returnFocus, focusOn, settle, viewport, button, platform } = setup(50);
+			store.setPrevFocusElement(button);
+			focusOn(viewport, true);
+			returnFocus.mockImplementation(() => {
+				leaveFocus(platform);
+				return true;
+			});
+
+			expect(store.restoreFocusToPrevElement()).toBe(true);
+			settle();
+			expect(store.prevFocusElement).toBe(button);
+
+			moveFocus(platform, button);
 			settle();
 			expect(store.prevFocusElement).toBe(null);
 		});

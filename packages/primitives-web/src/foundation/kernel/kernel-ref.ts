@@ -1,8 +1,8 @@
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 
-import { observeFocusIn } from "./kernel-focus-record.js";
-import { webScheduler } from "./kernel-platform.js";
+import { forgetDetachedFocus, observeFocusIn } from "./kernel-focus-record.js";
+import { webFocusRecord, webScheduler } from "./kernel-platform.js";
 
 /**
  * An attachment that reports its element to `set`, and `null` when it detaches, unless the ref
@@ -16,9 +16,10 @@ export function attachRef<T extends Element>(
 	let current: T | null = null;
 	return (element) => {
 		current = element;
-		observeFocusIn(element, webScheduler);
+		observeFocusIn(webFocusRecord, element, webScheduler);
 		untrack(() => set(element));
 		return () => {
+			forgetDetachedFocus(webFocusRecord, element, webScheduler);
 			if (current !== element) {
 				return;
 			}

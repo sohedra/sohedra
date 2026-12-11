@@ -23,6 +23,7 @@ import { root } from "../../kit/kit-effects.svelte.js";
 import {
 	createFakePlatform,
 	fakeElement,
+	focusApp,
 	moveFocus,
 	type FakeElement,
 } from "../../kit/kit-fake-platform.js";
@@ -103,10 +104,11 @@ function setup(initial: Partial<MutableProps> = {}, options: SetupOptions = {}) 
 			);
 			return thumb;
 		});
-	/** Focus moves to `element` and the platform has reported it. */
+	/** Focus moves to `element`, the platform has reported it, and a task has passed. */
 	const focusOn = (element: object) => {
 		moveFocus(platform, element);
 		platform.scheduler.runMicrotasks();
+		platform.scheduler.advance(0);
 		flushSync();
 	};
 	return { props, store, destroy, formEvent, thumbs, focusOn, platform };
@@ -345,6 +347,19 @@ describe("SliderStore", () => {
 			second.store.thumbBlurred(1, owner);
 			second.focusOn(fakeElement("outside"));
 			expect(onBlur.field.commit).toHaveBeenCalledWith([20, 40]);
+		});
+
+		it("touches the field when the window loses focus, though the thumb keeps the page's", () => {
+			const { field } = fieldStandIn({ validationMode: "onBlur" });
+			const { store, thumbs, focusOn, platform } = setup({ defaultValue: 20 }, { field });
+			const [thumb] = thumbs();
+			focusOn(thumb!);
+			store.thumbFocused(0, {});
+			store.thumbBlurred(0, {});
+			focusApp(platform, false);
+			focusOn(thumb!);
+			expect(field.setTouched).toHaveBeenCalledWith(true);
+			expect(field.commit).toHaveBeenCalledWith(20);
 		});
 	});
 

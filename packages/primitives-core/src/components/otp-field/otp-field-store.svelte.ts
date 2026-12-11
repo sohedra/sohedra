@@ -162,7 +162,8 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		this.#leave = new FocusLeave<T>({
 			focus: deps.platform.focus.record,
 			scheduler: deps.platform.scheduler,
-			inside: (focus) => focus.within(this.#root),
+			// The window's blur leaves the field too, though the slot keeps the page's focus.
+			inside: (focus) => focus.appFocused && focus.within(this.#root),
 		});
 		this.link = new FieldControlLink(
 			() => ({

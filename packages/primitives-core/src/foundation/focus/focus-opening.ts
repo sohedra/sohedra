@@ -1,12 +1,12 @@
 // Opening a popup while its trigger has keyboard focus, and closing it when focus leaves: the
-// decisions, given where focus came from and went. The platform forwards the trigger's focus and
-// blur with what it measured.
+// decisions, read from the platform's focus record.
 
 import {
 	createChangeEventDetails,
 	type PlatformTypes,
 	REASONS,
 	type Scheduler,
+	FocusLeave,
 	Timeout,
 	type OpenChangeDetails,
 } from "../kernel/index.js";
@@ -33,6 +33,9 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 	readonly #timeout: Timeout;
 	readonly #handoverTimeout: Timeout;
 	readonly #scheduler: Scheduler;
+	readonly #leave: FocusLeave<T>;
+	// The blur being decided: where focus may go without closing the popup.
+	#isEnabledTrigger: (element: T["element"]) => boolean = () => false;
 	#cancelFocusCheck: (() => void) | null = null;
 	// Read when focus arrives and never rendered, so not reactive.
 	#blocked = false;
@@ -52,6 +55,21 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 		};
 		this.#scheduler = current;
 		this.#timeout = new Timeout(current);
+		this.#leave = new FocusLeave<T>({
+			get focus() {
+				return deps.popup().platform.focus.record;
+			},
+			scheduler: current,
+			// The window's blur leaves focus on the trigger: the popup stays.
+			inside: (focus) => {
+				const popup = this.#popup();
+				return (
+					focus.within(popup.positionerElement) ||
+					focus.within(popup.anchorElement) ||
+					(focus.element !== null && this.#isEnabledTrigger(focus.element))
+				);
+			},
+		});
 		this.#handoverTimeout = new Timeout(current);
 	}
 
@@ -120,7 +138,7 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 
 	/**
 	 * Focus arrived on a trigger. Whether it shows as keyboard focus is read from the platform's
-	 * focus record a microtask later, once every platform has reported the move.
+	 * focus record a microtask later: the platform writes it in the event's own task.
 	 */
 	focus = (event: FocusEvent<T>, target: FocusOpenTarget<T>): void => {
 		if (this.#blocked) {
@@ -130,7 +148,6 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 			this.#reset();
 		}
 		this.#cancelFocusCheck?.();
-		this.#cancelFocusCheck = null;
 		const record = this.#popup().platform.focus.record;
 		this.#cancelFocusCheck = this.#scheduler.microtask(() => {
 			this.#cancelFocusCheck = null;
@@ -157,30 +174,32 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	/**
-	 * Focus left a trigger. Where it went is read from the platform's focus record after a task:
-	 * the popup closes unless focus is in the popup or the trigger (the window's blur leaves it on
-	 * the trigger), or on another enabled trigger (`isEnabledTrigger`), whose focus decides.
+	 * Focus left a trigger. Where it went is read from the platform's focus record once it settles,
+	 * a task later: the popup closes unless focus is in the popup or the trigger (the window's blur
+	 * leaves it on the trigger), or on another enabled trigger (`isEnabledTrigger`), whose focus
+	 * decides.
 	 */
 	blur = (event: FocusEvent<T>, isEnabledTrigger: (element: T["element"]) => boolean): void => {
 		this.#reset();
 		this.#cancelFocusCheck?.();
 		this.#cancelFocusCheck = null;
-		this.#timeout.start(0, () => {
-			const popup = this.#popup();
-			const focus = popup.platform.focus.record;
-			const inside = focus.within(popup.positionerElement) || focus.within(popup.anchorElement);
-			if (inside || (focus.element !== null && isEnabledTrigger(focus.element))) {
-				return;
-			}
-			this.#change(false, event);
-		});
+		this.#timeout.clear();
+		this.#isEnabledTrigger = isEnabledTrigger;
+		this.#leave.blurred(() => this.#change(false, event));
 	};
 
 	/** Drops a pending open or close (the trigger went away). */
 	stop = (): void => {
 		this.#cancelFocusCheck?.();
 		this.#cancelFocusCheck = null;
+		this.#leave.entered();
 		this.#timeout.clear();
 		this.#handoverTimeout.clear();
 	};
+
+	// 5. Lifetime
+	/** Decides a blur's close once the focus record settles. Called once by the trigger. */
+	connect(): void {
+		this.#leave.connect();
+	}
 }

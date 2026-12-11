@@ -7,7 +7,7 @@ import { ToastProviderStore } from "../../../src/components/toast/toast-provider
 import type { ToastProviderStoreProps } from "../../../src/components/toast/toast-types.js";
 import { ViewportActivity } from "../../../src/components/toast/toast-viewport-activity.svelte.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform, moveFocus } from "../../kit/kit-fake-platform.js";
+import { createFakePlatform, focusApp } from "../../kit/kit-fake-platform.js";
 
 type MutableProps = {
 	-readonly [K in keyof ToastProviderStoreProps]: ToastProviderStoreProps[K];
@@ -155,18 +155,32 @@ describe("ViewportActivity", () => {
 		flushSync();
 		store.addToast({ id: "a" });
 
-		moveFocus(platform, null, { appFocused: false });
+		focusApp(platform, false);
 		platform.scheduler.runMicrotasks();
 		flushSync();
 		expect(store.windowFocused).toBe(false);
 		platform.scheduler.advance(2000);
 		expect(toastsLeft(store)).toBe(1);
 
-		moveFocus(platform, null, { appFocused: true });
+		focusApp(platform, true);
 		platform.scheduler.runMicrotasks();
 		flushSync();
 		platform.scheduler.advance(0);
 		expect(store.windowFocused).toBe(true);
+	});
+
+	it("holds the timers of a viewport that connects while the window is in the background", () => {
+		const { platform, store, intent } = setup();
+		focusApp(platform, false);
+		platform.scheduler.runMicrotasks();
+		root(() => intent.connect());
+		flushSync();
+		store.addToast({ id: "a" });
+
+		platform.scheduler.advance(10000);
+
+		expect(store.windowFocused).toBe(false);
+		expect(toastsLeft(store)).toBe(1);
 	});
 
 	it("pauses while the window is blurred and resumes a task after it comes back", () => {

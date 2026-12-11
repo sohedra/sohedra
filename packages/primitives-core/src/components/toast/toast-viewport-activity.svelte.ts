@@ -163,6 +163,9 @@ export class ViewportActivity<T extends PlatformTypes = PlatformTypes> {
 	// 5. Lifetime
 	/** Follows the window's focus from the platform's focus record. Called once by the viewport. */
 	connect(): void {
+		if (!this.#provider.platform.focus.record.appFocused) {
+			this.windowBlurred();
+		}
 		// A toast added while the window is in the background waits for it to come back.
 		watch(
 			() => this.#provider.platform.focus.record.appFocused,

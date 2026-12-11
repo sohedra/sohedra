@@ -6,7 +6,7 @@ installs: Lynx 4.2 and later (the binding's `MIN_ENGINE_VERSION`,
 `packages/lynx/src/build/plugin/engine-version.ts`), `@lynx-js/types` 4.4.2, `@lynx-js/rspeedy`
 0.18.6, Svelte 5.59.0 (`~5.59.0`), Rstest 0.12.
 
-Last checked: 2026-11-28, against `packages/lynx` and its README. Engine facts were measured on an
+Last checked: 2026-12-11, against `packages/lynx` and its README. Engine facts were measured on an
 Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a device rather than guess.
 
 ## 1. Lynx, as it runs
@@ -38,6 +38,10 @@ Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a devic
   aren't written here.
 - A screen reader's double tap arrives as a normal `tap`.
 - An event's `timestamp` is wall-clock milliseconds.
+- Focus: there's no `activeElement` query. On mobile only `<input>` and `<textarea>` send `focus`
+  and `blur`, as custom events that neither bubble nor capture and carry no `relatedTarget`; moving
+  focus is async (from the background thread it lands after the patch's flush plus 2 frames). A host
+  feeds core's focus record from each part's own input handlers, `left()` on a blur.
 
 ### Layout, style and animation
 

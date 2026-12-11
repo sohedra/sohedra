@@ -1,52 +1,61 @@
-import type { FocusFacts, FocusLeaveDeps, PlatformTypes } from "./kernel-types.js";
+import { Timeout } from "./kernel-timeout.js";
+import type { FocusLeaveDeps, PlatformTypes } from "./kernel-types.js";
 import { watch } from "./kernel-watch.svelte.js";
 
 /**
- * Whether focus that left an element of a group left the group: decided once the platform's focus
- * record has reported the move and settled, so a host that reports focus late decides the same.
- * Focus coming back into the group first cancels the leave.
+ * Whether focus that left an element of a group left the group: decided once, a task after the
+ * blur (the window's own blur and the next focus come in the same task) and once the platform's
+ * focus record has settled. Focus coming back into the group first drops the decision.
  */
 export class FocusLeave<T extends PlatformTypes = PlatformTypes> {
 	readonly #deps: FocusLeaveDeps<T>;
+	readonly #wait: Timeout;
 	#left: (() => void) | null = null;
-	#cancelCheck: (() => void) | null = null;
+	#due = false;
 
 	constructor(deps: FocusLeaveDeps<T>) {
 		this.#deps = deps;
+		this.#wait = new Timeout(deps.scheduler);
 	}
 
-	/** Focus left an element of the group: `left` runs once it is known to be outside. */
+	/** Focus left an element of the group: `left` runs if it turns out to be outside. */
 	blurred = (left: () => void): void => {
 		this.#left = left;
-		this.#cancelCheck?.();
-		// The record has the move a microtask later on every platform.
-		this.#cancelCheck = this.#deps.scheduler.microtask(() => {
-			this.#cancelCheck = null;
+		this.#due = false;
+		this.#wait.start(0, () => {
+			this.#due = true;
 			this.#decide();
 		});
 	};
 
-	/** Focus is in the group again: a pending leave is dropped. */
+	/** Focus is in the group again: a pending decision is dropped. */
 	entered = (): void => {
+		this.#wait.clear();
 		this.#left = null;
+		this.#due = false;
 	};
 
 	#decide(): void {
-		const focus: FocusFacts<T> = this.#deps.focus;
+		const focus = this.#deps.focus;
 		const left = this.#left;
-		if (left && focus.settled && !this.#deps.inside(focus)) {
-			this.#left = null;
+		if (!this.#due || !left || !focus.settled) {
+			return;
+		}
+		this.entered();
+		if (!this.#deps.inside(focus)) {
 			left();
 		}
 	}
 
-	/** Decides a pending leave as the record changes. Called once by the owner's `connect`. */
+	/** Decides once the record settles. Called once by the owner's `connect`. */
 	connect(): void {
-		// A pending check never outlives the group.
-		$effect(() => () => this.#cancelCheck?.());
-		// A pending leave is decided again whenever the record moves or settles.
-		watch([() => this.#deps.focus.settled, () => this.#deps.focus.element], () => this.#decide(), {
-			lazy: true,
-		});
+		// A pending decision never outlives the group.
+		$effect(() => this.entered);
+		// A decision waiting for an unsettled record is made when it settles. Not lazy: the record is
+		// first read when the effect runs, after the owner's setup.
+		watch(
+			() => this.#deps.focus.settled,
+			() => this.#decide(),
+		);
 	}
 }

@@ -147,16 +147,15 @@ export interface FocusFacts<T extends PlatformTypes = PlatformTypes> {
 export interface FocusMoveFacts<T extends PlatformTypes = PlatformTypes> {
 	readonly element: T["element"] | null;
 	readonly visible: boolean;
-	readonly appFocused: boolean;
 }
 
 /** What a focus leave is given once, by the group it watches. */
 export interface FocusLeaveDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The platform's focus record. */
 	readonly focus: FocusFacts<T>;
-	/** The platform's scheduler: the check waits a microtask for the record. */
+	/** The platform's scheduler: the decision waits a task, for the rest of the move's events. */
 	readonly scheduler: Scheduler;
-	/** Whether focus, as recorded, is inside the group. */
+	/** Whether focus, as recorded once settled, is still in the group (window focus included). */
 	readonly inside: (focus: FocusFacts<T>) => boolean;
 }
 
@@ -166,6 +165,11 @@ export interface FocusMirrorDeps<T extends PlatformTypes = PlatformTypes> {
 	readonly scheduler: Scheduler;
 	/** Answers `within`. */
 	readonly tree: TreeService<T>;
+	/**
+	 * How long, in ms, the record stays unsettled after `left()` before it counts as nothing
+	 * focused: a host whose next focus arrives later than that sets it. Default 0.
+	 */
+	readonly settleWait?: number | undefined;
 }
 
 /** Moving focus, where a core decision must act synchronously, and where focus is now. */

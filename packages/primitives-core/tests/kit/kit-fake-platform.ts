@@ -147,15 +147,16 @@ function deliver(platform: FakePlatform, move: () => void): void {
 export function moveFocus(
 	platform: FakePlatform,
 	element: object | null,
-	options: { visible?: boolean; appFocused?: boolean } = {},
+	options: { visible?: boolean } = {},
 ): void {
 	deliver(platform, () =>
-		platform.focus.record.moved({
-			element,
-			visible: options.visible ?? true,
-			appFocused: options.appFocused ?? true,
-		}),
+		platform.focus.record.moved({ element, visible: options.visible ?? true }),
 	);
+}
+
+/** The app (the window) gains or loses focus, as the platform reports it. */
+export function focusApp(platform: FakePlatform, focused: boolean): void {
+	deliver(platform, () => platform.focus.record.appFocusChanged(focused));
 }
 
 /** Focus leaves its element, and the platform can't say where it went. */
@@ -172,6 +173,8 @@ export function createFakePlatform(
 		locale?: Partial<LocaleService>;
 		form?: Partial<FormService<FakeTypes>>;
 		focusDelivery?: FocusDelivery;
+		/** The record's wait after a blur that didn't say where focus went (`FocusMirrorDeps`). */
+		settleWait?: number;
 	} = {},
 ): FakePlatform {
 	const scheduler = createScheduler();
@@ -189,7 +192,7 @@ export function createFakePlatform(
 		tree,
 		focus: {
 			focus: script.focus?.focus ?? (() => unscripted("focus.focus")),
-			record: new FocusMirror<FakeTypes>({ scheduler, tree }),
+			record: new FocusMirror<FakeTypes>({ scheduler, tree, settleWait: script.settleWait }),
 		},
 		locale: {
 			numberFormat: script.locale?.numberFormat ?? (() => unscripted("locale.numberFormat")),

@@ -19,6 +19,7 @@ export function useFocusOpen(options: () => FocusOpenOptions): FocusOpen {
 	const focus = new FocusOpening<WebTypes>(() => ({ delay: options().delay }), {
 		popup: () => popup,
 	});
+	focus.connect();
 
 	function onFocus(event: FocusEvent) {
 		if (!enabled) {
