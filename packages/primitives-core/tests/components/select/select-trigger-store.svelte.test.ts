@@ -35,6 +35,17 @@ function setup(
 }
 
 describe("SelectTriggerStore", () => {
+	it("disables the trigger, which Tab skips and a click doesn't open", () => {
+		const { trigger, triggerProps, props } = setup();
+		const press = { press: "mousedown", isAnchor: false } as const;
+		expect(trigger.pressOpen(press)).toBe(true);
+		triggerProps.disabled = true;
+		expect(trigger.pressOpen(press)).toBe(null);
+		triggerProps.disabled = false;
+		props.disabled = true;
+		expect(trigger.pressOpen(press)).toBe(null);
+	});
+
 	it("renders the select's state, and its placeholder while nothing is selected", () => {
 		const { trigger } = setup();
 		expect(trigger.state).toEqual({
