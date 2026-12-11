@@ -937,8 +937,11 @@ export interface ComboboxInputKeyView extends Omit<ComboboxInputTextFacts, "disa
 export type ComboboxInputEditingView<T extends PlatformTypes> = Pick<
 	ComboboxStore<T>,
 	| "activeIndex"
+	| "autoHighlight"
 	| "disabled"
+	| "highlight"
 	| "inline"
+	| "inputInsidePopup"
 	| "interactive"
 	| "mode"
 	| "openOnInputClick"
@@ -948,6 +951,7 @@ export type ComboboxInputEditingView<T extends PlatformTypes> = Pick<
 	| "setIndices"
 	| "setSelectedValue"
 	| "steps"
+	| "values"
 >;
 
 /** What the platform knows of Combobox.Input when a key goes down on it. */
@@ -970,6 +974,14 @@ export type ComboboxChipMove = "previous" | "next" | "open" | "none";
 /** Where focus goes from a chip after a key: a chip's index, or `undefined` for the input. */
 export type ComboboxChipFocus = number | undefined;
 
+/** What the platform knows of an edit of Combobox.Input's text. */
+export interface ComboboxInputEditFacts {
+	/** Whether the user typed it, rather than autofill replacing the text. */
+	readonly typed: boolean;
+	/** Whether the input itself is disabled. */
+	readonly disabled: boolean;
+}
+
 /** How an input value change came about: `typed` by the user, or an `edit` of the input's own. */
 export interface ComboboxInputFacts {
 	readonly typed?: boolean | undefined;
@@ -987,6 +999,7 @@ export type ComboboxStepsComboboxView<T extends PlatformTypes> = Pick<
 	| "fieldValue"
 	| "highlight"
 	| "inline"
+	| "inputEditing"
 	| "inputInsidePopup"
 	| "inputMatchesSelectedValue"
 	| "inputQuery"

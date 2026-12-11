@@ -98,6 +98,7 @@ export type {
 	ComboboxInputFacts,
 	ComboboxChipFocus,
 	ComboboxChipMove,
+	ComboboxInputEditFacts,
 	ComboboxInputEditingView,
 	ComboboxInputKeyView,
 	ComboboxInputMove,

@@ -120,6 +120,7 @@ export class ComboboxSteps<T extends PlatformTypes = PlatformTypes> {
 		combobox.elements.forgetTriggerReference();
 		if (!open) {
 			combobox.highlight.discardPendingQuery();
+			combobox.inputEditing.closed();
 		}
 	};
 

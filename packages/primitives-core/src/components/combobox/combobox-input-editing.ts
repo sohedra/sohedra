@@ -13,6 +13,7 @@ import {
 	hasModifier,
 } from "./combobox-rules.js";
 import type {
+	ComboboxInputEditFacts,
 	ComboboxInputEditingView,
 	ComboboxInputKeyView,
 	ComboboxInputMove,
@@ -21,12 +22,18 @@ import type {
 } from "./combobox-types.js";
 
 /**
- * What the keys on Combobox.Input do to its combobox: Escape clears a closed one, erasing reaches
- * the chips, Enter and Space press the highlight; and a press around the input focuses it.
+ * What Combobox.Input does to its combobox: typing proposes the text, opens the popup and drops the
+ * highlight; an inline list's highlight waits out the input's blur; Escape clears a closed
+ * combobox, erasing reaches the chips, Enter and Space press the highlight; and a press around the
+ * input focuses it.
  */
 export class ComboboxInputEditing<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #combobox: ComboboxInputEditingView<T>;
+
+	// 2. Owned objects
+	// Bookkeeping nothing renders: the inline highlight the input's blur put aside.
+	#blurredIndex: number | null = null;
 
 	/** Pure: reads no context. */
 	constructor(combobox: ComboboxInputEditingView<T>) {
@@ -63,6 +70,100 @@ export class ComboboxInputEditing<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	// 4. Intents
+	/**
+	 * The user edited the input's text to `value`: it is proposed as the input value, typed text
+	 * opens the popup, and the highlight goes back to the input unless `autoHighlight` moves it.
+	 * Returns whether the owner accepted the edit.
+	 */
+	edit = (
+		value: string,
+		facts: ComboboxInputEditFacts,
+		event: PlatformEvent<T, typeof REASONS.inputChange>,
+	): boolean => {
+		const combobox = this.#combobox;
+		const open = combobox.popup.open;
+		const details = createChangeEventDetails(REASONS.inputChange, event);
+		combobox.steps.setInputValue(value, details, { typed: facts.typed, edit: true });
+		if (details.isCanceled) {
+			return false;
+		}
+		this.#openOnTyping(value.trim(), facts, event);
+		if (open && combobox.activeIndex !== null && !combobox.autoHighlight) {
+			this.#clearHighlight(event);
+		}
+		return true;
+	};
+
+	/**
+	 * The text changed to `value` during a composition, which doesn't filter yet: an outside input
+	 * emptied without `openOnInputClick` closes, text opens the popup, and the highlight goes back
+	 * to the input unless `autoHighlight` moves it to the composed text's first match.
+	 */
+	compose = (
+		value: string,
+		facts: ComboboxInputEditFacts,
+		event: PlatformEvent<T, typeof REASONS.inputChange>,
+	): void => {
+		const combobox = this.#combobox;
+		const open = combobox.popup.open;
+		if (value === "" && !combobox.openOnInputClick && !combobox.inputInsidePopup) {
+			combobox.steps.requestOpen(false, createChangeEventDetails(REASONS.inputClear, event));
+		}
+		const trimmed = value.trim();
+		this.#openOnTyping(trimmed, facts, event);
+		if (open && combobox.activeIndex !== null && !(combobox.autoHighlight && trimmed !== "")) {
+			this.#clearHighlight(event);
+		}
+	};
+
+	#openOnTyping(
+		trimmed: string,
+		facts: ComboboxInputEditFacts,
+		event: PlatformEvent<T, typeof REASONS.inputChange>,
+	): void {
+		const combobox = this.#combobox;
+		const interactive = !facts.disabled && combobox.interactive;
+		if (!interactive || !trimmed || !facts.typed) {
+			return;
+		}
+		combobox.steps.requestOpen(true, createChangeEventDetails(REASONS.inputChange, event));
+		if (!combobox.autoHighlight) {
+			this.#clearHighlight(event);
+		}
+	}
+
+	#clearHighlight(event: PlatformEvent<T, typeof REASONS.inputChange>): void {
+		this.#combobox.setIndices({ activeIndex: null, selectedIndex: null, event });
+	}
+
+	/**
+	 * The input lost focus: an inline list puts its highlight aside until the input takes focus
+	 * again, unless `autoHighlight` is `always`. A kept-mounted dialog's close puts nothing aside.
+	 */
+	blurred = (): void => {
+		const combobox = this.#combobox;
+		const index = combobox.activeIndex;
+		if (combobox.inline && index !== null && combobox.autoHighlight !== "always") {
+			this.#blurredIndex = combobox.highlight.hidden ? null : index;
+			combobox.setIndices({ activeIndex: null });
+		}
+	};
+
+	/** The popup closed, by a request or from outside: what the blur put aside ends with it. */
+	closed = (): void => {
+		this.#blurredIndex = null;
+	};
+
+	/** The input took focus: an inline list highlights what the blur put aside, if still listed. */
+	focused = (): void => {
+		const combobox = this.#combobox;
+		const index = this.#blurredIndex;
+		this.#blurredIndex = null;
+		if (combobox.inline && index !== null && index in combobox.values) {
+			combobox.setIndices({ activeIndex: index });
+		}
+	};
+
 	/**
 	 * Escape on the input: a closed combobox empties its input and value. Returns whether the key
 	 * stops propagating (not whether it was refused): it cleared something outside an inline list.
