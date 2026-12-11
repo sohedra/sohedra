@@ -59,13 +59,19 @@ export async function render<Props extends Bag>(
 ): Promise<RenderedApp> {
 	const given = options.renderer;
 	const cli = given instanceof CliRenderer ? given : await createCliRenderer(given);
-	const instance = mount(component, {
-		target: openTUIRenderer.rootOf(cli.root),
-		// Boundary: the signature asks for `props` whenever the component has a required one.
-		props: options.props as Props,
-		context: withRenderer(options.context, cli),
-		renderer,
-	});
+	let instance: ReturnType<typeof mount>;
+	try {
+		instance = mount(component, {
+			target: openTUIRenderer.rootOf(cli.root),
+			// Boundary: the signature asks for `props` whenever the component has a required one.
+			props: options.props as Props,
+			context: withRenderer(options.context, cli),
+			renderer,
+		});
+	} catch (error) {
+		if (cli !== given) cli.destroy();
+		throw error;
+	}
 	let unmounted: Promise<void> | null = null;
 	const unmountOnce = (): Promise<void> => {
 		unmounted ??= unmount(instance);
