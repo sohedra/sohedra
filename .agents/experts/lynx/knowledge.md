@@ -77,6 +77,8 @@ Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a devic
   Android's `accessibility-traits` takes one of `none`, `image` or `button`: `selected` or a comma
   list gives no role (Lynx 4.2 device probe, 2026-11-14). Android needs the page setting
   `enableA11y`, which the binding's plugin sets.
+- `accessibility-role-description` with `switch`, `checkbox` or `progressbar` gives Android's native
+  role; iOS ignores it (device probes, 2026-11-15).
 - `requestAccessibilityFocus` works on Android and iOS. `lynx.accessibilityAnnounce` exists on the
   background, in no typings.
 
