@@ -115,5 +115,10 @@ describe("the generated types", { timeout: 60_000 }, () => {
 		expect(() => withAdditions(model)).toThrow(
 			"@lynx-js/types now declares events-pass-through on <overlay>: remove it from scripts/types/additions.ts.",
 		);
+		const platforms = readLynxTypes(OMITTED_TAGS);
+		platforms.systemInfo.platforms += ' | "Linux"';
+		expect(() => withAdditions(platforms)).toThrow(
+			"@lynx-js/types now declares Linux in PlatformType: remove it from scripts/types/additions.ts.",
+		);
 	});
 });

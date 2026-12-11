@@ -2,8 +2,12 @@
 // change scripts/types/ and generate again. The doc comments are Lynx's, adapted from
 // @lynx-js/types (Apache License 2.0).
 
-/** The platforms Lynx runs on. `pc` is Lynx's older name for Windows and macOS. */
-export type PlatformType = "Android" | "iOS" | "Harmony" | "windows" | "macOS" | "pc";
+/**
+ * The platforms Lynx runs on. `pc` is Lynx's older name for Windows and macOS.
+ *
+ * `Linux` is what Lynx's Linux build reports (platform/embedder/sysinfo_embedder.cc).
+ */
+export type PlatformType = "Android" | "iOS" | "Harmony" | "windows" | "macOS" | "pc" | "Linux";
 
 /** What Lynx says about the device and itself. */
 export interface SystemInfo {

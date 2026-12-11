@@ -176,8 +176,12 @@ export interface KeyboardState {
 export const keyboard: {
 	readonly current: KeyboardState;
 };
-/** The platforms Lynx runs on. `pc` is Lynx's older name for Windows and macOS. */
-export type PlatformType = "Android" | "iOS" | "Harmony" | "windows" | "macOS" | "pc";
+/**
+ * The platforms Lynx runs on. `pc` is Lynx's older name for Windows and macOS.
+ *
+ * `Linux` is what Lynx's Linux build reports (platform/embedder/sysinfo_embedder.cc).
+ */
+export type PlatformType = "Android" | "iOS" | "Harmony" | "windows" | "macOS" | "pc" | "Linux";
 /** What Lynx says about the device and itself. */
 export interface SystemInfo {
 	/**

@@ -22,12 +22,13 @@ const route: string | undefined = initData.current.route;
 const theme: "light" | "dark" | undefined = globalProps.current.theme;
 const other: unknown = initData.current["anything"];
 const platform: PlatformType = systemInfo.current.platform;
+const desktop: PlatformType[] = ["macOS", "windows", "Linux"];
 const ratio: number = systemInfo.current.pixelRatio;
 const info: SystemInfo = systemInfo.current;
 const state: KeyboardState = keyboard.current;
 const open: boolean = keyboard.current.open;
 const height: number = keyboard.current.height;
-void [route, theme, other, platform, ratio, info, state, open, height];
+void [route, theme, other, platform, desktop, ratio, info, state, open, height];
 
 const off: () => void = on(host, "keyboardstatuschanged", (status, size, same) => {
 	const shown: "on" | "off" = status;

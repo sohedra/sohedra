@@ -77,7 +77,7 @@ export interface Model {
 	/** The interfaces of Lynx's the attributes and events name, written out. */
 	interfaces: { name: string; doc: string[]; body: string }[];
 	methods: { common: MethodModel[]; byTag: { tag: string; methods: MethodModel[] }[] };
-	systemInfo: { platforms: string; fields: Field[]; doc: string[] };
+	systemInfo: { platforms: string; platformsDoc: string[]; fields: Field[]; doc: string[] };
 }
 
 /** Orders by name as plain code units, the same on every machine (a locale may not be). */
@@ -340,6 +340,7 @@ export function readLynxTypes(omit: ReadonlySet<string>): Model {
 	const platformType = declared(program, file("common/system-info.d.ts"), "PlatformType");
 	const systemInfo = {
 		platforms: printUnion(printer, (platformType as ts.UnionType).types),
+		platformsDoc: ["The platforms Lynx runs on. `pc` is Lynx's older name for Windows and macOS."],
 		doc: docOf(checker, systemInfoType.getSymbol()!),
 		fields: checker.getPropertiesOfType(systemInfoType).map((property) => {
 			const field = fieldOf(printer, property);
