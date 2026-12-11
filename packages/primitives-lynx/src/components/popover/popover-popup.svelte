@@ -17,7 +17,7 @@
 	import { getAllContexts, untrack, type Snippet } from "svelte";
 
 	import { keepLayout } from "../../foundation/kernel/index.js";
-	import { PortalLayer } from "../../foundation/portal/index.js";
+	import { PortalPopup } from "../../foundation/portal/index.js";
 	import { positionFacts, positionMeasure } from "../../foundation/position/index.js";
 	import { PopoverRootContext, PopupNodeContext } from "./popover-context.js";
 
@@ -50,7 +50,7 @@
 	const contexts = getAllContexts();
 	$effect(() => {
 		if (!popup.mounted) return;
-		const layer = mount(PortalLayer, { props: { children: body }, context: contexts });
+		const layer = mount(PortalPopup, { props: { children: body }, context: contexts });
 		return () => unmount(layer);
 	});
 

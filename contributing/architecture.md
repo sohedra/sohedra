@@ -517,6 +517,30 @@ platform's own need is an exemption listed there with its reason.
 - **Component matrix (MUST):** the table in [§ Components](#components) is made from the folders by
   `node scripts/primitives-packages.ts --write`; lint fails when it is stale.
 
+### The mirror rule
+
+Core decides; each platform renders and measures. Where a platform has to answer core, the seam is
+core's, and every platform fills it under the same name, so a reader who knows one platform's folder
+knows the others'. `pnpm lint` checks the mirrored folders and the measure role
+(`scripts/primitives-mirror.ts`); review checks the rest.
+
+- **Seams (MUST):** an interface a platform implements lives in core's `<unit>-types.ts`, added only
+  when core needs that platform's answer (`PositionMeasure`).
+- **Roles (MUST):** a platform fills a role under the role's name, and has no file for a role it
+  doesn't need:
+  - `<unit>-measure.ts` implements core's `<Unit>Measure` and reads the platform into facts (lint: a
+    file implementing a core measure under another name fails);
+  - `<unit>-watch.ts` makes core run again when those facts change, beside its measure: a
+    subscription (the web's `watchPosition`) or a reactive read (Lynx's `positionFacts`);
+  - `<unit>-<block>.svelte.ts` is the wiring, `use<Block>(store, …)` (SHOULD);
+  - `<unit>-<part>.svelte` is a part.
+- **Mirrored folders (MUST, lint):** a folder two platforms have holds the same file names, its
+  `index.ts` and `-types.ts` aside. A file only one platform needs is listed in the check with its
+  reason; a reason starting `todo:` is a mismatch still to fix, and the list only shrinks.
+- **Public parts (MUST):** the parts and their props are the same on every platform; internals are
+  free.
+- **Tests (SHOULD):** behavior is tested in core; a platform tests its wiring and what only it has.
+
 ### Imports
 
 - **Order:** Svelte, other packages, core, then this package's `foundation/`, then the component's
