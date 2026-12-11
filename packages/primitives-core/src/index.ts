@@ -1,4 +1,4 @@
-// The package entry: every component's store, rules, handle and types, as each component's index.ts
+// The package's entry: every component's store, rules, handle and types, as each component's index.ts
 // exports them. The shared building blocks are the `./foundation/<job>` entries'.
 export * from "./components/accordion/index.js";
 export * from "./components/alert-dialog/index.js";
