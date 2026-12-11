@@ -202,14 +202,19 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	// 4. Intents
 	/**
 	 * A press on a trigger: opens the popover, closes it from the trigger that owns it, or pins one
-	 * that hover opened. `element` is the trigger that was pressed. Returns whether it changed.
+	 * that hover opened; refused while that trigger is disabled. Returns whether it changed.
 	 */
 	pressTrigger = (
-		element: T["element"],
+		trigger: { readonly element: T["element"]; readonly disabled: boolean },
 		details: Omit<Details<T>, "preventUnmountOnClose">,
 		source: OpenChangeFacts,
 	): boolean =>
-		this.popup.setOpen(this.pressOpen(this.popup.anchorElement === element), details, source);
+		!trigger.disabled &&
+		this.popup.setOpen(
+			this.pressOpen(this.popup.anchorElement === trigger.element),
+			details,
+			source,
+		);
 
 	/** A close from outside a trigger: a Close part, or `close()` on the Root or the handle. */
 	close = (details: Omit<Details<T>, "preventUnmountOnClose">): boolean =>
