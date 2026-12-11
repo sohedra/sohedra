@@ -106,8 +106,8 @@
 				if (placed && popup.mounted && !samePosition(positioner.position, placed.position)) {
 					positioner.setPosition(placed.position);
 				}
-				requestedSide = untrack(() => side);
-				requestedRtl = untrack(() => rtl);
+				requestedSide = side;
+				requestedRtl = rtl;
 			} while (again);
 		} finally {
 			placing = false;
