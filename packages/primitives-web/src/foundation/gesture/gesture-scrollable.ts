@@ -7,7 +7,7 @@ import {
 	isHTMLElement,
 	isLastTraversableNode,
 } from "../kernel/index.js";
-import type { ScrollAxis } from "./gesture-types.js";
+import type { ScrollableOptions, ScrollAxis } from "./gesture-types.js";
 
 /**
  * Whether an element scrolls along `axis`: its overflow allows it and its content overflows. With
@@ -17,7 +17,7 @@ import type { ScrollAxis } from "./gesture-types.js";
 function isScrollable(
 	element: HTMLElement,
 	axis: ScrollAxis,
-	{ allowOverflowIntent = false }: { readonly allowOverflowIntent?: boolean | undefined } = {},
+	{ allowOverflowIntent = false }: ScrollableOptions = {},
 ): boolean {
 	const style = getComputedStyle(element);
 	const overflow = axis === "vertical" ? style.overflowY : style.overflowX;
@@ -40,7 +40,7 @@ export function findScrollableAncestor(
 	target: EventTarget | null,
 	root: HTMLElement,
 	axis: ScrollAxis,
-	options: { readonly allowOverflowIntent?: boolean | undefined } = {},
+	options: ScrollableOptions = {},
 ): HTMLElement | null {
 	let node: unknown = target;
 	while (isElement(node) && node !== root && !isLastTraversableNode(node)) {
@@ -57,7 +57,7 @@ export function findScrollableTouchTarget(
 	target: EventTarget | null,
 	root: HTMLElement,
 	axis: ScrollAxis = "vertical",
-	options: { readonly allowOverflowIntent?: boolean | undefined } = {},
+	options: ScrollableOptions = {},
 ): HTMLElement | null {
 	return (
 		findScrollableAncestor(target, root, axis, options) ??

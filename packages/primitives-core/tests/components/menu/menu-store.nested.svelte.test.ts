@@ -350,7 +350,7 @@ describe("MenuStore in the popup tree", () => {
 
 			expect(nodeIn(popoverTree, "menu")).toBe(node);
 			expect(node?.parentId).toBe("popover-2");
-			expect(popoverTree.children("popover-1", { onlyOpenChildren: false })).toEqual([]);
+			expect(popoverTree.children("popover-1", { includeClosed: true })).toEqual([]);
 		});
 
 		it("places a submenu in its parent menu's tree and follows that tree", () => {

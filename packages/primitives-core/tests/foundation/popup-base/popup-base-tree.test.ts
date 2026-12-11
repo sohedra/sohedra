@@ -15,11 +15,7 @@ describe("getNodeChildren and getNodeAncestors", () => {
 		];
 		nodes.forEach((n) => tree.addNode(n));
 		expect(tree.children("a").map((n) => n.id)).toEqual(["b", "d"]);
-		expect(tree.children("a", { onlyOpenChildren: false }).map((n) => n.id)).toEqual([
-			"b",
-			"c",
-			"d",
-		]);
+		expect(tree.children("a", { includeClosed: true }).map((n) => n.id)).toEqual(["b", "c", "d"]);
 		expect(tree.ancestors("d").map((n) => n.id)).toEqual(["c", "b", "a"]);
 		tree.removeNode(nodes[1]);
 		expect(tree.children("a")).toEqual([]);

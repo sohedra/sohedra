@@ -3,7 +3,7 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `7a36ba2f` (2026-12-11, deps name their platform services). Until a review moves it,
+Last reviewed: `bd48e9e9` (2026-12-11, flags as options objects). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -81,6 +81,8 @@ Last reviewed: `7a36ba2f` (2026-12-11, deps name their platform services). Until
   hands them different objects has its own bug.
 - **A block's private field keeps what it reads after its constructor:** `#focus: FocusService<T>`
   when that is all (`ViewportActivity`), `#platform: Pick<…>` when it reads several.
+- **An option's type may leave out `| undefined`** (`startAt`'s `ignoreScrollable`, Toast's
+  `measureHeight`): no package turns on `exactOptionalPropertyTypes`, so both forms accept the same.
 
 ## Known and open (don't report again, check whether fixed)
 
@@ -118,6 +120,8 @@ Last reviewed: `7a36ba2f` (2026-12-11, deps name their platform services). Until
   `useDirection().current`. Both follow the provider; one internal form would do.
 - **Number Field gets its locale service three ways** (root, text entry, stepper), each parsing with
   it. A root `parse(text)` the others call would leave the stepper only a scheduler.
+- **`PopupTree.children` returns descendants, not children:** every open one at any depth, all of
+  them with `{ includeClosed: true }`. `descendants` would name it.
 
 ## Revisit
 
