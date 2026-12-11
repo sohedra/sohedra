@@ -62,7 +62,9 @@ const LAYOUT_PROPERTIES = ["justify-content", "align-items", "align-content", "j
  * the next frame. Returns a function that puts them back at once instead.
  */
 export function resetLayoutStyles(override: StyleOverride): () => void {
-	const restores = LAYOUT_PROPERTIES.map((property) => override(property, "initial", true));
+	const restores = LAYOUT_PROPERTIES.map((property) =>
+		override(property, "initial", { important: true }),
+	);
 	function restore() {
 		for (const restoreProperty of restores) {
 			restoreProperty();

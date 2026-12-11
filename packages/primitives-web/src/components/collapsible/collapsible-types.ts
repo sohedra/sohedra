@@ -138,7 +138,11 @@ export type PanelStep =
  * Writes an inline style override; returns a function removing it again (restoring the previous
  * inline value).
  */
-export type StyleOverride = (property: string, value: string, important?: boolean) => () => void;
+export type StyleOverride = (
+	property: string,
+	value: string,
+	options?: { readonly important?: boolean | undefined },
+) => () => void;
 
 /** The names of the CSS variables a panel's size is written to: each component's own. */
 export interface CollapsiblePanelSizeVariables {

@@ -270,9 +270,9 @@ describe("FieldValidation", () => {
 		it("does nothing unless the field is invalid", async () => {
 			const { source, host, runner } = setup();
 			host.valid = true;
-			await runner.commit("x", true);
+			await runner.commit("x", { revalidate: true });
 			host.valid = null;
-			await runner.commit("x", true);
+			await runner.commit("x", { revalidate: true });
 			expect(host.publish).not.toHaveBeenCalled();
 			expect(source.clearCustomError).not.toHaveBeenCalled();
 			expect(host.runValidate).not.toHaveBeenCalled();
@@ -282,7 +282,7 @@ describe("FieldValidation", () => {
 			const { source, host, runner } = setup();
 			host.valid = false;
 			source.present = false;
-			await runner.commit("x", true);
+			await runner.commit("x", { revalidate: true });
 			expect(host.publish).not.toHaveBeenCalled();
 		});
 
@@ -290,7 +290,7 @@ describe("FieldValidation", () => {
 			const { source, host, runner } = setup();
 			host.valid = false;
 			source.custom = "Old custom error";
-			await runner.commit("filled", true);
+			await runner.commit("filled", { revalidate: true });
 			expect(source.clearCustomError).toHaveBeenCalledOnce();
 			expect(host.runValidate).not.toHaveBeenCalled();
 			const data = lastPublished(host);
@@ -303,7 +303,7 @@ describe("FieldValidation", () => {
 			const { source, host, runner } = setup();
 			host.valid = false;
 			source.native({ typeMismatch: true }, "Enter an email");
-			await runner.commit("not-an-email", true);
+			await runner.commit("not-an-email", { revalidate: true });
 			expect(lastPublished(host).state.valid).toBe(true);
 			expect(lastPublished(host).errors).toEqual([]);
 		});
@@ -312,7 +312,7 @@ describe("FieldValidation", () => {
 			const { source, host, runner } = setup();
 			host.valid = false;
 			source.foreign = "Other input";
-			await runner.commit("filled", true);
+			await runner.commit("filled", { revalidate: true });
 			const data = lastPublished(host);
 			expect(data.state).toEqual({ ...DEFAULT_VALIDITY_STATE, valid: false, customError: true });
 			expect(data.errors).toEqual(["Other input"]);
@@ -323,7 +323,7 @@ describe("FieldValidation", () => {
 			host.valid = false;
 			host.markedDirty = true;
 			source.native({ valueMissing: true }, "Fill this in");
-			await runner.commit("", true);
+			await runner.commit("", { revalidate: true });
 			expect(host.runValidate).not.toHaveBeenCalled();
 			const data = lastPublished(host);
 			expect(data.state.valueMissing).toBe(true);
@@ -334,7 +334,7 @@ describe("FieldValidation", () => {
 			const { source, host, runner } = setup();
 			host.valid = false;
 			source.native({ valueMissing: true, patternMismatch: true }, "Fill this in");
-			await runner.commit("", true);
+			await runner.commit("", { revalidate: true });
 			expect(host.publish).not.toHaveBeenCalled();
 		});
 
@@ -534,7 +534,7 @@ describe("FieldValidation", () => {
 			host.validateOnChange = true;
 			host.validationDebounceTime = 100;
 			runner.change("a");
-			runner.change(undefined, true);
+			runner.change(undefined, { cancelPending: true });
 			scheduler.advance(100);
 			expect(host.runValidate).not.toHaveBeenCalled();
 			expect(host.publish).not.toHaveBeenCalled();
@@ -546,7 +546,7 @@ describe("FieldValidation", () => {
 			host.runValidate.mockReturnValue(pending.promise);
 			const done = runner.commit("a");
 			const published = host.publish.mock.calls.length;
-			runner.change(undefined, true);
+			runner.change(undefined, { cancelPending: true });
 			pending.resolve("Late");
 			await done;
 			expect(host.publish).toHaveBeenCalledTimes(published);

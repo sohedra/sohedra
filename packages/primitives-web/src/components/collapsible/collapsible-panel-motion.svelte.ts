@@ -51,7 +51,7 @@ export function useCollapsiblePanelMotion<State>(
 
 	/** Sets an inline style on the panel now, and keeps it in the rendered style until removed. */
 	function overrideOn(target: HTMLElement): StyleOverride {
-		return (property, value, important = false) => {
+		return (property, value, { important = false } = {}) => {
 			const previousValue = target.style.getPropertyValue(property);
 			const previousPriority = target.style.getPropertyPriority(property);
 			target.style.setProperty(property, value, important ? "important" : "");
