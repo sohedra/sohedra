@@ -48,9 +48,8 @@ the router, in that order (see the root `README.md`).
   that fails without it.
 - **Decisions in core, wiring on the platform.** A component's behavior is decided once, in
   `primitives-core`, and both platforms render it.
-- **Start from the twin.** Every new piece of code copies the file that already does the same job:
-  the table is in [sohedra-write-code](../.agents/skills/sohedra-write-code/SKILL.md). If two twins
-  disagree, one of them is wrong: say so instead of picking one.
+- **Start from the twin.** Every new piece of code copies the file that already does the same job.
+  If two twins disagree, one of them is wrong: say so instead of picking one.
 - **One shape everywhere.** Every component has the same file set, sections and wiring contract.
   When something is right for one component and not the rest, the shape is wrong.
 - **Ask before changing what users see.** A public API's name or shape, a new component, package or
