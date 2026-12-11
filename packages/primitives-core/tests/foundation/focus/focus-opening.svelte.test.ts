@@ -3,8 +3,10 @@
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 
+import { createTooltipHandle } from "../../../src/components/tooltip/index.js";
 import { FocusOpening } from "../../../src/foundation/focus/index.js";
 import { REASONS } from "../../../src/foundation/kernel/index.js";
+import { HANDLE_ATTACH, HANDLE_STORE } from "../../../src/foundation/popup/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import {
@@ -172,6 +174,24 @@ describe("FocusOpening", () => {
 		const other = fakeElement("other");
 		focusOn(other, true, true);
 		expect(store.popup.activeTriggerElement).toBe(other);
+		expect(store.popup.open).toBe(true);
+	});
+
+	it("times a detached trigger on the page's platform: a Root attached during `delay` opens", () => {
+		const platform = createFakePlatform();
+		const { store, scheduler } = createTooltip({}, platform);
+		const handle = createTooltipHandle();
+		const intent = new FocusOpening(() => ({ delay: 300 }), {
+			popup: () => handle[HANDLE_STORE].popup,
+			platform,
+		});
+		const trigger = fakeElement("t");
+		store.popup.triggers.add("t", trigger);
+		moveFocus(platform, trigger, { visible: true });
+		intent.focus(focusIn, { trigger, fromOtherTrigger: false });
+		scheduler.runMicrotasks();
+		handle[HANDLE_ATTACH](store, scheduler);
+		scheduler.advance(300);
 		expect(store.popup.open).toBe(true);
 	});
 
