@@ -1,4 +1,4 @@
-// The package's entry: every component's exports, as each component's index.ts states them, then the
+// The package entry: every component's exports, as each component's index.ts states them, then the
 // shared types the components' public props and state use, one statement per job that holds them.
 export * from "./components/accordion/index.js";
 export * from "./components/alert-dialog/index.js";
