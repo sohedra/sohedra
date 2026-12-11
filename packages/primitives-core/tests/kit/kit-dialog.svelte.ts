@@ -60,7 +60,7 @@ export function createDialog(initial: Partial<DialogProps> = {}, options: Dialog
 		),
 		defaultPopupId: "popup",
 		tree: options.tree ?? new PopupTree(),
-		nested: options.tree !== undefined,
+		nested: options.parent != null || options.parentNodeId != null,
 		parent: options.parent,
 		platform,
 		variant: options.variant,

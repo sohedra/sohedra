@@ -109,6 +109,8 @@ describe("Dialog nested in a popover", () => {
 
 	it("should not close the parent popover when Escape is pressed in the dialog", () => {
 		const { popover, dialog } = openBoth();
+		// The popover leaves Escape to the dialog open in its tree.
+		expect(popover.dismiss.escape({} as never)).toBe(null);
 
 		// The dialog's own listener answers first and keeps the key from the popover's.
 		expect(dialog.popup.dismiss.escape({} as never)).toMatchObject({ stopPropagation: true });
@@ -122,6 +124,11 @@ describe("Dialog nested in a popover", () => {
 		const { popover, dialog, onPopoverOpenChange } = openBoth({ disablePointerDismissal: true });
 		const backdropPress = { primary: true, hasBackdrop: dialog.hasBackdrop, onOwnBackdrop: true };
 		expect(dialog.dismissesOnOutsidePress(backdropPress)).toBe(false);
+		// The popover doesn't claim an Escape that the dialog open in its tree answers.
+		const key = {} as never;
+		popover.dismiss.claimEscape(key);
+		expect(popover.dismiss.pageEscape(key)).toBe(null);
+		expect(popover.open).toBe(true);
 
 		pageEscape(popover, dialog.popup);
 
