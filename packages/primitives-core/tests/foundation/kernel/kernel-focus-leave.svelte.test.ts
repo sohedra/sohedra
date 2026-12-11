@@ -81,6 +81,16 @@ describe("FocusLeave", () => {
 		expect(left).toHaveBeenCalledOnce();
 	});
 
+	it("leaves once settled, though no flush ran while the record was unsettled", () => {
+		const { platform, leave, left } = setup(50);
+		leaveFocus(platform);
+		leave.blurred(left);
+		platform.scheduler.advance(0);
+		platform.scheduler.advance(50);
+		flushSync();
+		expect(left).toHaveBeenCalledOnce();
+	});
+
 	it("leaves when focus moved out, deciding a task after the blur", () => {
 		const { platform, leave, left, task, wait } = setup();
 		task(() => {

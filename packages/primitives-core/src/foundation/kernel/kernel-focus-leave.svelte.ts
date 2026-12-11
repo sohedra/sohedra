@@ -12,6 +12,8 @@ export class FocusLeave<T extends PlatformTypes = PlatformTypes> {
 	readonly #wait: Timeout;
 	#left: (() => void) | null = null;
 	#due = false;
+	// Due, but the record hasn't settled: the watch decides once it has.
+	#waiting = $state(false);
 
 	constructor(deps: FocusLeaveDeps<T>) {
 		this.#deps = deps;
@@ -22,6 +24,7 @@ export class FocusLeave<T extends PlatformTypes = PlatformTypes> {
 	blurred = (left: () => void): void => {
 		this.#left = left;
 		this.#due = false;
+		this.#waiting = false;
 		this.#wait.start(0, () => {
 			this.#due = true;
 			this.#decide();
@@ -33,12 +36,17 @@ export class FocusLeave<T extends PlatformTypes = PlatformTypes> {
 		this.#wait.clear();
 		this.#left = null;
 		this.#due = false;
+		this.#waiting = false;
 	};
 
 	#decide(): void {
 		const focus = this.#deps.focus;
 		const left = this.#left;
-		if (!this.#due || !left || !focus.settled) {
+		if (!this.#due || !left) {
+			return;
+		}
+		if (!focus.settled) {
+			this.#waiting = true;
 			return;
 		}
 		this.entered();
@@ -51,11 +59,15 @@ export class FocusLeave<T extends PlatformTypes = PlatformTypes> {
 	connect(): void {
 		// A pending decision never outlives the group.
 		$effect(() => this.entered);
-		// A decision waiting for an unsettled record is made when it settles. Not lazy: the record is
-		// first read when the effect runs, after the owner's setup.
+		// A decision waiting for an unsettled record is made once it has settled, even if no run saw
+		// it unsettled. Not lazy: the record is first read when the effect runs, after setup.
 		watch(
-			() => this.#deps.focus.settled,
-			() => this.#decide(),
+			() => this.#waiting && this.#deps.focus.settled,
+			(ready) => {
+				if (ready) {
+					this.#decide();
+				}
+			},
 		);
 	}
 }

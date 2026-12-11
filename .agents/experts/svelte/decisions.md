@@ -91,6 +91,12 @@ review moves it, `scripts/expert-scope.ts` reports what changed since.
   from the focus record's `watch` when it waits for the record to settle, so a throwing `validate`
   surfaces as an effect error, not a listener error.
 - **The web focus record adds its window listeners again on a hot reload** (dev only).
+- **The web focus record starts with the window focused** and learns otherwise only from a `blur`:
+  toasts mounted in a background tab keep their timers. Reading `document.hasFocus()` in the top
+  window when the first part attaches would fix it; the browser tests run in a frame, so it waits
+  for a way to test it.
+- **A focused element removed while the part around it stays** keeps the web record on a detached
+  node in WebKit; `within()` is false for it, so no decision goes wrong.
 - **Svelte changes to watch:** sveltejs/svelte#18957 (an effect that calls `flushSync` in async mode
   tracks what the commit reads, and may throw: keep the `untrack` around such a `flushSync`) and
   sveltejs/svelte#14784 (`untrack` would stop allowing writes inside deriveds and templates).
