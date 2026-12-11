@@ -28,11 +28,17 @@ export interface DialogOptions {
 	readonly variant?: DialogVariant;
 	/** The dialog this one is nested in. */
 	readonly parent?: DialogParentView | null;
+	/** The tree the Root renders in (a popover's, for a dialog nested in it); its own unless given. */
+	readonly tree?: PopupTree;
+	/** The dialog's node in the tree, and the node it is under. */
+	readonly nodeId?: string;
+	readonly parentNodeId?: string | null;
 }
 
 /**
  * A DialogStore over `$state` props with `open` bound to them, on a fake platform and a tree of its
- * own, connected in an effect root that is destroyed when the test finishes.
+ * own unless given. `disconnect` tears down what `connect()` set up, as the Root unmounting does;
+ * it also runs when the test finishes.
  */
 export function createDialog(initial: Partial<DialogProps> = {}, options: DialogOptions = {}) {
 	const props = $state<DialogProps>({
@@ -53,17 +59,17 @@ export function createDialog(initial: Partial<DialogProps> = {}, options: Dialog
 			(next) => (props.open = next),
 		),
 		defaultPopupId: "popup",
-		tree: new PopupTree(),
-		nested: false,
+		tree: options.tree ?? new PopupTree(),
+		nested: options.parent != null || options.parentNodeId != null,
 		parent: options.parent,
 		platform,
 		variant: options.variant,
-		nodeId: "node",
-		parentNodeId: null,
+		nodeId: options.nodeId ?? "node",
+		parentNodeId: options.parentNodeId ?? null,
 	});
-	root(() => store.connect());
+	const disconnect = root(() => store.connect());
 	flushSync();
-	return { props, store, scheduler: platform.scheduler };
+	return { props, store, scheduler: platform.scheduler, disconnect };
 }
 
 type DrawerPropsOf = DrawerStoreProps<PlatformTypes> & {
