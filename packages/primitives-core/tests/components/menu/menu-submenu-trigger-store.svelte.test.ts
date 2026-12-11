@@ -1,11 +1,13 @@
 // MenuSubmenuTriggerStore: its item in the parent, whether it is disabled and opens on hover, its
-// tab stop and state, what a press asks of its submenu, and what entering and leaving it do.
+// tab stop and state, what a press asks of its submenu, what entering and leaving it do, and the
+// close once the parent's query drops it.
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
 import { MenuSubmenuTriggerStore } from "../../../src/components/menu/index.js";
-import type { InteractionEventType } from "../../../src/foundation/kernel/index.js";
-import { createOrderedMenu } from "../../kit/kit-menu.svelte.js";
+import { type InteractionEventType, REASONS } from "../../../src/foundation/kernel/index.js";
+import { root } from "../../kit/kit-effects.svelte.js";
+import { createMenu, createOrderedMenu } from "../../kit/kit-menu.svelte.js";
 import { element, event } from "../../kit/kit-stand-ins.js";
 
 function setup() {
@@ -29,6 +31,7 @@ function setup() {
 			get openEventType() {
 				return facts.openEventType;
 			},
+			setOpen: () => true,
 		},
 		get disabled() {
 			return facts.disabled;
@@ -38,11 +41,12 @@ function setup() {
 		},
 	};
 	const setActive = (el: Element | null) => (active = el);
-	const props = $state({ disabled: false, openOnHover: true });
+	const props = $state({ disabled: false, openOnHover: true, matched: true });
 	const store = new MenuSubmenuTriggerStore(() => props, {
 		submenu,
 		parent: parent.store,
 		contextMenu: null,
+		changeEvent: () => event("none"),
 	});
 	const trigger = parent.register(store.item.entry, "trigger");
 	return { parent, submenu: facts, setActive, props, store, trigger };
@@ -132,14 +136,20 @@ describe("MenuSubmenuTriggerStore", () => {
 	it("leaves another item's highlight on blur", () => {
 		const { parent, store } = setup();
 		const other = parent.register(
-			new MenuSubmenuTriggerStore(() => ({ disabled: false, openOnHover: true }), {
+			new MenuSubmenuTriggerStore(() => ({ disabled: false, openOnHover: true, matched: true }), {
 				submenu: {
-					popup: { open: false, activeTriggerElement: null, openEventType: undefined },
+					popup: {
+						open: false,
+						activeTriggerElement: null,
+						openEventType: undefined,
+						setOpen: () => true,
+					},
 					disabled: false,
 					hoverEnabled: true,
 				},
 				parent: parent.store,
 				contextMenu: null,
+				changeEvent: () => event("none"),
 			}).item.entry,
 			"other",
 		);
@@ -148,5 +158,57 @@ describe("MenuSubmenuTriggerStore", () => {
 		flushSync();
 		store.blurred();
 		expect(parent.store.activeIndex).toBe(1);
+	});
+});
+
+describe("a submenu trigger the parent's query filters", () => {
+	/** An open submenu, its trigger connected as Menu.SubmenuTrigger connects it. */
+	function setup(cancelsClose: boolean) {
+		const parent = createMenu({ defaultOpen: true });
+		const onOpenChange = vi.fn((open: boolean, details: { cancel(): void }) => {
+			if (!open && cancelsClose) {
+				details.cancel();
+			}
+		});
+		const submenu = createMenu(
+			{ defaultOpen: true, onOpenChange },
+			{ parent: { type: "menu", store: parent.store }, parentNodeId: "parent" },
+		);
+		const props = $state({ disabled: false, openOnHover: false, matched: true });
+		const store = new MenuSubmenuTriggerStore(() => props, {
+			submenu: submenu.store,
+			parent: parent.store,
+			contextMenu: null,
+			changeEvent: () => event("none"),
+		});
+		root(() => store.connect());
+		flushSync();
+		return { submenu: submenu.store, props, onOpenChange };
+	}
+
+	it("closes the submenu when the query filters out its trigger", () => {
+		const { submenu, props, onOpenChange } = setup(false);
+		expect(submenu.popup.open).toBe(true);
+
+		props.matched = false;
+		flushSync();
+
+		expect(submenu.popup.open).toBe(false);
+		expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(
+			false,
+			expect.objectContaining({ reason: REASONS.none }),
+		);
+	});
+
+	it("leaves the submenu open when its filter close is canceled, and asks once", () => {
+		const { submenu, props, onOpenChange } = setup(true);
+
+		props.matched = false;
+		flushSync();
+		props.disabled = true;
+		flushSync();
+
+		expect(submenu.popup.open).toBe(true);
+		expect(onOpenChange).toHaveBeenCalledOnce();
 	});
 });

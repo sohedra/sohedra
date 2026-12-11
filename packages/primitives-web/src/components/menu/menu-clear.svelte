@@ -20,8 +20,8 @@
 	}: MenuClearProps = $props();
 
 	// 2. Store and context
-	const { menu, filter } = useMenuFilterPart("Clear");
-	const disabled = $derived(menu.disabled || disabledProp);
+	const { filter } = useMenuFilterPart("Clear");
+	const disabled = $derived(filter.clearDisabled(disabledProp));
 
 	// 3. Shared behaviours
 	const button = useButton(() => ({ disabled, native: nativeButton }));
@@ -31,7 +31,7 @@
 	// A pointer press doesn't take focus from the input.
 	const onmousedown: MouseEventHandler<HTMLElement> = (event) => event.preventDefault();
 	const onclick: MouseEventHandler<HTMLElement> = (event) => {
-		filter.clear({ disabled }, event);
+		filter.clear({ disabled: disabledProp }, event);
 		const input = filter.inputElement;
 		if (isHTMLElement(input)) {
 			input.focus({ preventScroll: true });

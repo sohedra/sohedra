@@ -257,6 +257,8 @@ export interface SelectFilterProviderView<T extends PlatformTypes> {
 /** The select a filter belongs to, as the filter reads it. Its names are the select store's own. */
 export interface SelectFilterModeSelectView {
 	readonly popup: FilterQueryPopupView;
+	/** Whether the select ignores user interaction. */
+	readonly disabled: boolean;
 	/** The highlighted index. */
 	readonly activeIndex: number | null;
 	/** Highlights the item at `index`, or none. */
