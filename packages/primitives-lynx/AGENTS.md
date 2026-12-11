@@ -1,7 +1,7 @@
 # @sohedra/primitives-lynx
 
 The components on Lynx: Svelte parts over core's stores, on Lynx's background thread through the
-binding (`@sohedra/lynx`). Private. So far it holds Popover.
+binding (`@sohedra/lynx`). Private. So far it holds Popover and DirectionProvider.
 
 - Read `contributing/architecture.md` (the component file set, the package standard) and
   `packages/lynx/AGENTS.md` first. A part reads its store and wires Lynx's elements; decisions stay

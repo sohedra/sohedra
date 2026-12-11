@@ -12,11 +12,11 @@
 		POSITIONER_DEFAULTS,
 		PositionerStore,
 		samePosition,
-		type PhysicalSide,
+		type Side,
 	} from "@sohedra/primitives-core/foundation/position";
 	import { getAllContexts, untrack, type Snippet } from "svelte";
 
-	import { keepLayout } from "../../foundation/kernel/index.js";
+	import { DirectionContext, keepLayout } from "../../foundation/kernel/index.js";
 	import { PortalPopup } from "../../foundation/portal/index.js";
 	import { positionFacts, positionMeasure } from "../../foundation/position/index.js";
 	import { PopoverRootContext, PopupNodeContext } from "./popover-context.js";
@@ -26,7 +26,7 @@
 		side = "bottom",
 		arrow = false,
 		children,
-	}: { side?: PhysicalSide; arrow?: boolean; children: Snippet } = $props();
+	}: { side?: Side; arrow?: boolean; children: Snippet } = $props();
 
 	// 2. Store and context
 	const popup = PopoverRootContext.get("Popover.Popup").popup;
@@ -34,9 +34,11 @@
 	const uid = $props.id();
 	const nodeId = `node-${uid}`;
 	PopupNodeContext.set(nodeId);
+	const direction = DirectionContext.current();
+	const rtl = $derived(direction.direction === "rtl");
 
 	const positioner = new PositionerStore(() => ({ keepMounted: false }), {
-		initial: untrack(() => initialPosition({ side, align: "center", rtl: false })),
+		initial: untrack(() => initialPosition({ side, align: "center", rtl })),
 		popup,
 	});
 	positioner.connect();
@@ -68,17 +70,17 @@
 			: null,
 	);
 
-	// The popup's position, kept in step with those facts and with the side asked for.
+	// The popup's position, kept in step with those facts, the side asked for and the text direction.
 	$effect(() => {
 		if (!popup.mounted || !element || facts === null) return;
-		placeSoon(side);
+		placeSoon(side, rtl);
 	});
 
 	// One placement at a time: Lynx answers each measurement in turn, so a placement per scroll event
 	// would queue them faster than they come back. A change while one runs places once more after it.
 	let placing = false;
 	let again = false;
-	async function placeSoon(requestedSide: PhysicalSide): Promise<void> {
+	async function placeSoon(requestedSide: Side, requestedRtl: boolean): Promise<void> {
 		if (placing) {
 			again = true;
 			return;
@@ -93,8 +95,7 @@
 					{
 						...POSITIONER_DEFAULTS,
 						side: requestedSide,
-						// Lynx reports no text direction; an app-set direction is still to come.
-						rtl: false,
+						rtl: requestedRtl,
 						anchor,
 						floating: element,
 						strategy: "absolute",
@@ -106,6 +107,7 @@
 					positioner.setPosition(placed.position);
 				}
 				requestedSide = untrack(() => side);
+				requestedRtl = untrack(() => rtl);
 			} while (again);
 		} finally {
 			placing = false;

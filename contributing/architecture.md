@@ -666,7 +666,7 @@ Which package has which component, made from the folders:
 | context-menu       | yes    | yes   |        |           |
 | csp-provider       |        | yes   |        |           |
 | dialog             | yes    | yes   |        |           |
-| direction-provider |        | yes   |        |           |
+| direction-provider |        | yes   | yes    |           |
 | drawer             | yes    | yes   |        |           |
 | field              | yes    | yes   |        |           |
 | fieldset           | yes    | yes   |        |           |
