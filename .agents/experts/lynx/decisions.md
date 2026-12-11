@@ -3,8 +3,8 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `677ea47e` (2026-12-11, popup blocks name their services; the move unit at `34c30aa9`
-on its branch). Until a review moves it, `scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `2e5cb35e` (2026-12-11, the Lynx DirectionProvider). Until a review moves it,
+`scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 

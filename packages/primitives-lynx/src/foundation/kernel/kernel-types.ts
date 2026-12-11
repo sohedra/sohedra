@@ -1,11 +1,17 @@
 import type { LynxNode } from "@sohedra/lynx/elements";
-import type { PlatformTypes } from "@sohedra/primitives-core/foundation/kernel";
+import type { PlatformTypes, TextDirection } from "@sohedra/primitives-core/foundation/kernel";
 
 /** Lynx's types for core: the binding's background nodes, and its events unnamed by reason. */
 export interface LynxTypes extends PlatformTypes {
 	element: LynxNode;
 	events: { none: unknown };
 	reasons: never;
+}
+
+/** The text direction `useDirection` reads: `current` follows the nearest DirectionProvider. */
+export interface DirectionValue {
+	/** The reading direction of the text, `'ltr'` outside any DirectionProvider. */
+	readonly current: TextDirection;
 }
 
 /** A box in page coordinates. */

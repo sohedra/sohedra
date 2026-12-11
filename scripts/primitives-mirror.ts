@@ -56,7 +56,6 @@ const PLATFORM_ONLY: Record<string, string> = {
 		"kernel-attachment-props.ts",
 		"kernel-change-details.ts",
 		"kernel-claim.svelte.ts",
-		"kernel-direction.ts",
 		"kernel-event.ts",
 		"kernel-focus-queue.ts",
 		"kernel-focus-record.ts",
