@@ -32,7 +32,8 @@ export function positionMeasure(arrow: LynxNode | null): PositionMeasure {
 		},
 		getClippingRect: () => clipping,
 		arrow: measuredArrow(arrowBox ? { width: arrowBox.width, height: arrowBox.height } : null),
-		// How far the anchor, as last measured, reaches past the page's edges.
+		// How far the anchor reaches past the page's edges: it counts as hidden past the page only, as
+		// a scroll-view inside the page doesn't clip it here.
 		anchorOverflow: (state, next) => {
 			const anchor = state.rects.reference;
 			return next({

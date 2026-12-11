@@ -130,4 +130,48 @@ describe("positionMeasure", () => {
 			expect(shift?.options?.rootBoundary).toBe(undefined);
 		});
 	});
+
+	describe("devicePixelRatio", () => {
+		it("reads the ratio of the popup's window", () => {
+			const measure = positionMeasure(DEFAULTS);
+			expect(measure.devicePixelRatio?.(document.createElement("div"))).toBe(
+				window.devicePixelRatio || 1,
+			);
+		});
+	});
+
+	describe("the adaptive origin", () => {
+		it("adds its far-edge step only when a Viewport asks for it", () => {
+			expect(positionMeasure(DEFAULTS).last).toBe(null);
+			expect(positionMeasure({ ...DEFAULTS, adaptiveOrigin: true }).last?.name).toBe(
+				"adaptiveOrigin",
+			);
+		});
+
+		it("measures from the near edges while the popup has no transition", async () => {
+			const step = positionMeasure({ ...DEFAULTS, adaptiveOrigin: true }).last!;
+			const floating = document.createElement("div");
+			document.body.append(floating);
+			try {
+				const state = createState(
+					{ x: 1, y: 2, width: 10, height: 20 },
+					{
+						top: 0,
+						right: 0,
+						bottom: 0,
+						left: 0,
+					},
+				);
+				const result = await step.fn({
+					...state,
+					x: 7,
+					y: 9,
+					elements: { ...state.elements, floating },
+				});
+				expect(result).toEqual({ x: 7, y: 9, data: { sideX: "left", sideY: "top" } });
+			} finally {
+				floating.remove();
+			}
+		});
+	});
 });

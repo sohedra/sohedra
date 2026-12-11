@@ -47,4 +47,16 @@ describe("Popover.Popup", () => {
 		await report(arrow, { left: 0, top: 0, width: 12, height: 12 }, lynx);
 		await vi.waitFor(() => expect(arrow.getAttribute("style")).toMatch(/left: \d/));
 	});
+
+	it("doesn't measure again when its content is reported at a new place, the same size", async () => {
+		const { lynx } = await render(PopoverDemo);
+		const popup = await openOuter(lynx);
+		await vi.waitFor(() => expect(popup.getAttribute("style")).toContain("top: 100px"));
+		const content = screen.getByText("Outer popover").parentElement as Element;
+		const measured = () =>
+			lynx.invocations.filter(({ method }) => method === "boundingClientRect").length;
+		const before = measured();
+		await report(content, { left: 5, top: 100, width: 200, height: 120 });
+		expect(measured()).toBe(before);
+	});
 });

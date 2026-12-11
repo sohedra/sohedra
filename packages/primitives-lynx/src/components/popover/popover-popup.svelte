@@ -60,11 +60,17 @@
 		return popup.joinPopupTree(nodeId, parentNode);
 	});
 
-	// The popup's position, kept in step with what Lynx reports of the anchor, the content, the arrow
-	// and the page, and with the side asked for.
+	// What Lynx reported that the position depends on, compared by value: the content reported again
+	// at a new place but the same size gives the same facts.
+	const facts = $derived(
+		popup.anchorElement && contentElement
+			? positionFacts(popup.anchorElement, contentElement, arrowElement)
+			: null,
+	);
+
+	// The popup's position, kept in step with those facts and with the side asked for.
 	$effect(() => {
-		if (!popup.mounted || !popup.anchorElement || !element || !contentElement) return;
-		if (positionFacts(popup.anchorElement, contentElement, arrowElement) === null) return;
+		if (!popup.mounted || !element || facts === null) return;
 		placeSoon(side);
 	});
 
