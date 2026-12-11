@@ -2,4 +2,5 @@
 // layout and scrolling.
 export * from "./components/direction-provider/index.js";
 export * from "./components/popover/index.js";
+export * from "./components/tabs/index.js";
 export { keepPage, keepScroll } from "./foundation/kernel/index.js";

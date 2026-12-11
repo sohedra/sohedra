@@ -691,7 +691,7 @@ Which package has which component, made from the folders:
 | separator          | yes    | yes   |        |           |
 | slider             | yes    | yes   |        |           |
 | switch             | yes    | yes   |        |           |
-| tabs               | yes    | yes   |        | yes       |
+| tabs               | yes    | yes   | yes    | yes       |
 | toast              | yes    | yes   |        |           |
 | toggle             | yes    | yes   |        |           |
 | toggle-group       | yes    | yes   |        |           |

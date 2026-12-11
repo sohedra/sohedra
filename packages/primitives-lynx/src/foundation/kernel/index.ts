@@ -4,4 +4,4 @@ export { DirectionContext, DirectionSetting, useDirection } from "./kernel-direc
 export { keepLayout, keepPage, keepScroll, layout, page } from "./kernel-layout.svelte.js";
 export { lynxPlatform } from "./kernel-platform.js";
 export { sameTap } from "./kernel-tap.js";
-export type { DirectionValue, LynxTypes, PageRect } from "./kernel-types.js";
+export type { DirectionValue, LynxTypes, PageRect, SohedraComponentProps } from "./kernel-types.js";

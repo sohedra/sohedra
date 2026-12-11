@@ -1,5 +1,6 @@
 import type { LynxNode } from "@sohedra/lynx/elements";
 import type { PlatformTypes, TextDirection } from "@sohedra/primitives-core/foundation/kernel";
+import type { Snippet } from "svelte";
 
 /** Lynx's types for core: the binding's background nodes, and its events unnamed by reason. */
 export interface LynxTypes extends PlatformTypes {
@@ -28,3 +29,9 @@ export interface SentTap {
 	readonly timestamp: number;
 	readonly target: { readonly uid?: unknown } | null;
 }
+
+/** Props shared by every part on an element: its attributes, and `children`, given its state. */
+export type SohedraComponentProps<Attributes, State> = Omit<Attributes, "children"> & {
+	/** The part's content, given the part's state. */
+	children?: Snippet<[{ state: State }]> | undefined;
+};
