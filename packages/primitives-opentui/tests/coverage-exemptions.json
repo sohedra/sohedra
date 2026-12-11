@@ -1,0 +1,5 @@
+{
+	"tabs": {
+		"conformance": "Core's tests cover Tabs' behavior on every platform; the terminal tests its wiring and what only the terminal has."
+	}
+}

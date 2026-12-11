@@ -3,8 +3,8 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `677ea47e` (2026-12-11, popup blocks name their services; the move unit at `34c30aa9`
-on its branch). Until a review moves it, `scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `4dd85f1f` (2026-12-11, the terminal Platform beside Lynx's; no Lynx file changed).
+Until a review moves it, `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
@@ -38,6 +38,10 @@ on its branch). Until a review moves it, `scripts/expert-scope.ts` reports what 
   the Lynx parts follow, with the web as their reference. Until then no part moves to Lynx.
 
 ## Known and open (don't report again, check whether fixed)
+
+- **Frame order is unprobed on Lynx:** the web and the terminal run a frame's callbacks before the
+  microtasks they queue; whether Lynx's background `requestAnimationFrame` does is unchecked. It
+  matters only if core comes to rely on it.
 
 - **A close without an animation finishes about 50 ms later on Lynx** than on the web, and the 50 ms
   window for an animation's start has little margin on Android.

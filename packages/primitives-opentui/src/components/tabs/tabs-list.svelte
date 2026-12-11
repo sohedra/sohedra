@@ -1,0 +1,46 @@
+<!--
+  @component
+  Groups the individual tabs. Renders a `<box>` element.
+-->
+<script lang="ts">
+	import type { Renderable } from "@opentui/core";
+	import type { OpenTUIElement } from "@sohedra/opentui/elements";
+	import { TabsListStore } from "@sohedra/primitives-core/tabs";
+
+	import { usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { TabsListContext, TabsRootContext } from "./tabs-context.js";
+	import type { TabsListProps } from "./tabs-types.js";
+
+	// 1. Props
+	let { activateOnFocus, loopFocus, children, ...rest }: TabsListProps = $props();
+
+	// 2. Store and context
+	// A terminal has no text direction to read: Left and Right keep their sides.
+	const list = new TabsListStore<OpenTUITypes>(() => ({ activateOnFocus, loopFocus, rtl: false }), {
+		root: TabsRootContext.get("Tabs.List"),
+		order: usePlatform().order,
+	});
+	list.connect();
+	list.roving.connect();
+	TabsListContext.set(list);
+
+	// 4. Own wiring
+	// Spread, as svelte-check lowercases an attribute written on an element.
+	const layout = $derived({
+		flexDirection: list.root.orientation === "vertical" ? ("column" as const) : ("row" as const),
+	});
+
+	function attach(node: OpenTUIElement) {
+		const release = list.attachElement(node);
+		// Boundary: the list is a box, whose renderable says whether it is shown.
+		const detach = list.roving.attachRoot(
+			() => (node.renderable as Renderable | null)?.visible === false,
+		);
+		return () => {
+			detach();
+			release();
+		};
+	}
+</script>
+
+<box {...layout} {...rest} {@attach attach}>{@render children?.()}</box>

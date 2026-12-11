@@ -3,8 +3,8 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `677ea47e` (2026-12-11, popup blocks name their services; the move unit at `34c30aa9`
-on its branch). Until a review moves it, `scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `4dd85f1f` (2026-12-11, the terminal Platform, Tabs on OpenTUI and its playground).
+Until a review moves it, `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
@@ -111,6 +111,12 @@ on its branch). Until a review moves it, `scripts/expert-scope.ts` reports what 
   per-computation cache, as core's `computePosition` doesn't.
 
 ## Known and open (don't report again, check whether fixed)
+
+- **OpenTUI parts render no state:** a terminal has no data attributes, so Tabs' state reaches an
+  app only through its own `bind:value`. A state argument to `children` (or state-taking props) is
+  an API decision for the parts' next pull request.
+- **OpenTUI Tabs:** a change made by focus (`activateOnFocus`) carries no event; `hidden` reads the
+  element's own renderable, not its ancestors'.
 
 - **OpenTUI binding: svelte-check flags camelCase attributes** (`<box backgroundColor>`): svelte2tsx
   lowercases element attributes outside the `foreign` namespace, which Svelte 5 refuses. Needs a

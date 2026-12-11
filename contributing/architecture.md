@@ -11,12 +11,12 @@ before you add a package, a component or a unit.
 | `modules/<name>`                                | A Lynx module any Lynx app can use, whatever its framework      | Nothing of this repository. Its `svelte` subpath imports Svelte |
 | `packages/lynx` (`@sohedra/lynx`)               | The binding: Svelte's custom renderer on Lynx, its build, tests | Nothing of this repository                                      |
 | `packages/binding-opentui` (`@sohedra/opentui`) | The binding for OpenTUI in the terminal, its loaders, tests     | Nothing of this repository                                      |
-| `packages/primitives-core`                      | The components' state and decisions, for both platforms         | `svelte`, `svelte/reactivity`, `esm-env`, `@floating-ui/core`   |
+| `packages/primitives-core`                      | The components' state and decisions, for every platform         | `svelte`, `svelte/reactivity`, `esm-env`, `@floating-ui/core`   |
 | `packages/primitives-web`, `primitives-lynx`    | The components on one platform                                  | Core; Lynx's also the binding                                   |
-| `packages/primitives-opentui`                   | The primitives in the terminal: so far its key map              | Core, and OpenTUI's types only                                  |
-| `playgrounds/<name>`                            | Pages that run the packages on a phone or in a browser          | Any package                                                     |
+| `packages/primitives-opentui`                   | The components in the terminal: so far Tabs                     | Core, the binding, and OpenTUI's types only                     |
+| `playgrounds/<name>`                            | Apps that run the packages on a phone, a browser or a terminal  | Any package                                                     |
 
-- A package that runs on both platforms says so in its manifest, as
+- A package that runs on more than one platform says so in its manifest, as
   `"sohedra": { "runsOn": ["web", "lynx"] }`, and never imports a binding: it uses Svelte's own APIs
   and `esm-env`. `pnpm lint` checks it against every binding in `scripts/platforms.ts`
   (`scripts/shared-packages.ts`).
@@ -689,7 +689,7 @@ Which package has which component, made from the folders:
 | separator          | yes    | yes   |        |           |
 | slider             | yes    | yes   |        |           |
 | switch             | yes    | yes   |        |           |
-| tabs               | yes    | yes   |        |           |
+| tabs               | yes    | yes   |        | yes       |
 | toast              | yes    | yes   |        |           |
 | toggle             | yes    | yes   |        |           |
 | toggle-group       | yes    | yes   |        |           |
