@@ -125,7 +125,7 @@ export function positionerMiddleware(
 				measured.availableWidth = state.availableWidth;
 				measured.availableHeight = state.availableHeight;
 				// Snapped to device pixels, so the popup's width matches the anchor's.
-				const ratio = platform.devicePixelRatio?.(state);
+				const ratio = platform.devicePixelRatio?.(state.elements.floating);
 				const { x, y, width, height } = state.rects.reference;
 				measured.anchorWidth = ratio ? snapLength(x, width, ratio) : width;
 				measured.anchorHeight = ratio ? snapLength(y, height, ratio) : height;

@@ -1,0 +1,56 @@
+// Lynx's measure under core's placement: the anchor and the popup measured against the screen, the
+// page as the clipping area, and an anchor scrolled out of the page reported hidden.
+import type { LynxNode } from "@sohedra/lynx/elements";
+import { render } from "@sohedra/lynx/testing";
+import { place, POSITIONER_DEFAULTS } from "@sohedra/primitives-core/foundation/position";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { page } from "../../../src/foundation/kernel/index.js";
+import { positionMeasure } from "../../../src/foundation/position/index.js";
+import PositionPage from "./fixtures/position-page.svelte";
+
+type Box = { left: number; top: number; width: number; height: number };
+
+/** A node whose `boundingClientRect` answers `box`. */
+function nodeAt(box: Box): LynxNode {
+	return { invoke: async () => box } as unknown as LynxNode;
+}
+
+async function placeAgainst(anchor: Box) {
+	return place(
+		{
+			...POSITIONER_DEFAULTS,
+			side: "bottom",
+			rtl: false,
+			anchor: nodeAt(anchor),
+			floating: nodeAt({ left: 0, top: 0, width: 200, height: 120 }),
+			strategy: "absolute",
+		},
+		positionMeasure(null),
+	);
+}
+
+describe("positionMeasure", () => {
+	beforeEach(async () => {
+		await render(PositionPage);
+	});
+
+	afterEach(() => {
+		page.width = 0;
+		page.height = 0;
+	});
+
+	it("places against the anchor's box on the screen, inside the page", async () => {
+		page.width = 390;
+		page.height = 844;
+		const { position } = await placeAgainst({ left: 24, top: 60, width: 160, height: 40 });
+		expect([position.x, position.y, position.anchorHidden]).toEqual([5, 100, false]);
+	});
+
+	it("reports the anchor hidden once it is scrolled out of the page", async () => {
+		page.width = 390;
+		page.height = 844;
+		const { position } = await placeAgainst({ left: 24, top: -100, width: 160, height: 40 });
+		expect(position.anchorHidden).toBe(true);
+	});
+});

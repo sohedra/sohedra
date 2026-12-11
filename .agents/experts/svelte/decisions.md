@@ -104,6 +104,11 @@ on its branch). Until a review moves it, `scripts/expert-scope.ts` reports what 
   close after the opening completed still unmounts the popup.
 - **On Lynx, a Popup mounts its layer with `mount(…, { context: getAllContexts() })`**, the stand-in
   for a portal.
+- **Core places popups: `place(request, measure)`.** `PositionMeasure` is Floating UI's `Platform`
+  plus `PlatformPositioning`; each platform writes its own in `position-measure.ts`. On the web the
+  request is a snapshot, as every placement option is watched and supersedes a computation in
+  flight; only the measure's options stay live. The web measure sets `_c`, the DOM platform's
+  per-computation cache, as core's `computePosition` doesn't.
 
 ## Known and open (don't report again, check whether fixed)
 

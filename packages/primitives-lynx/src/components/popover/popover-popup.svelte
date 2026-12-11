@@ -8,15 +8,17 @@
 	import type { LynxNode } from "@sohedra/lynx/elements";
 	import {
 		initialPosition,
+		place,
+		POSITIONER_DEFAULTS,
 		PositionerStore,
 		samePosition,
 		type PhysicalSide,
 	} from "@sohedra/primitives-core/foundation/position";
 	import { getAllContexts, untrack, type Snippet } from "svelte";
 
-	import { keepLayout, layout, page } from "../../foundation/kernel/index.js";
+	import { keepLayout } from "../../foundation/kernel/index.js";
 	import { PortalLayer } from "../../foundation/portal/index.js";
-	import { place } from "../../foundation/position/index.js";
+	import { positionFacts, positionMeasure } from "../../foundation/position/index.js";
 	import { PopoverRootContext, PopupNodeContext } from "./popover-context.js";
 
 	// 1. Props
@@ -58,33 +60,25 @@
 		return popup.joinPopupTree(nodeId, parentNode);
 	});
 
-	// The content's size, as Lynx last reported it: moving the popup reports its content again, at a
-	// new place but the same size, which must not place it again.
-	const contentSize = $derived.by(() => {
-		const box = contentElement ? layout.get(contentElement) : undefined;
-		return box ? `${box.width}x${box.height}` : undefined;
-	});
+	// What Lynx reported that the position depends on, compared by value: the content reported again
+	// at a new place but the same size gives the same facts.
+	const facts = $derived(
+		popup.anchorElement && contentElement
+			? positionFacts(popup.anchorElement, contentElement, arrowElement)
+			: null,
+	);
 
-	// The popup's position, kept in step with the anchor, the page's scrolling and the arrow's size.
+	// The popup's position, kept in step with those facts and with the side asked for.
 	$effect(() => {
-		if (!popup.mounted || !popup.anchorElement || !element || contentSize === undefined) return;
-		// Placed again when the anchor reports a new box, the page scrolls, or the arrow changes size.
-		void page.scrolls;
-		void layout.get(popup.anchorElement);
-		if (arrowElement) {
-			// The arrow's size moves the popup.
-			void layout.get(arrowElement);
-		}
-		// A new side places it again, even while a placement runs and reads none.
-		void side;
-		placeSoon();
+		if (!popup.mounted || !element || facts === null) return;
+		placeSoon(side);
 	});
 
 	// One placement at a time: Lynx answers each measurement in turn, so a placement per scroll event
 	// would queue them faster than they come back. A change while one runs places once more after it.
 	let placing = false;
 	let again = false;
-	async function placeSoon(): Promise<void> {
+	async function placeSoon(requestedSide: PhysicalSide): Promise<void> {
 		if (placing) {
 			again = true;
 			return;
@@ -95,17 +89,23 @@
 				again = false;
 				const anchor = popup.anchorElement;
 				if (!popup.mounted || !anchor || !element) return;
-				const next = await place({
-					anchor,
-					floating: element,
-					arrow: arrowElement,
-					side,
-					align: "center",
-				});
+				const placed = await place(
+					{
+						...POSITIONER_DEFAULTS,
+						side: requestedSide,
+						// Lynx reports no text direction; an app-set direction is still to come.
+						rtl: false,
+						anchor,
+						floating: element,
+						strategy: "absolute",
+					},
+					positionMeasure(arrowElement),
+				).catch(() => null);
 				// The overlay starts at the screen's origin, so the popup takes screen coordinates.
-				if (next && popup.mounted && !samePosition(positioner.position, next)) {
-					positioner.setPosition(next);
+				if (placed && popup.mounted && !samePosition(positioner.position, placed.position)) {
+					positioner.setPosition(placed.position);
 				}
+				requestedSide = untrack(() => side);
 			} while (again);
 		} finally {
 			placing = false;

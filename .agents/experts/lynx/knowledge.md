@@ -128,6 +128,9 @@ and only this:
   `@sohedra/lynx/testing`, as the package standard in `contributing/architecture.md` requires. The
   Vitest preset compiles first-frame copies by default, so
   `render(…, { lynx: { firstFrame: true } })` is the cheap main-thread check for a part.
+- Its placement is core's `place()` on Lynx's measure: the anchor and popup measured against the
+  screen, the page as the clipping area. A `<scroll-view>` inside the page doesn't count for
+  `anchorHidden`, and only a scroll the app reports with `keepScroll` places the popup again.
 
 ## 4. Review checklist
 

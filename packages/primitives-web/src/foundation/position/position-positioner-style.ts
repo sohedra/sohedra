@@ -1,7 +1,11 @@
-import type { OriginOffset, MeasuredPosition } from "@sohedra/primitives-core/foundation/position";
+import type {
+	Measured,
+	MeasuredPosition,
+	OriginOffset,
+} from "@sohedra/primitives-core/foundation/position";
 
 import { PositionerCssVariables } from "./position-attributes.js";
-import { getDevicePixelRatio, type Measured, toPx } from "./position-positioner-middleware.js";
+import { getDevicePixelRatio, toPx } from "./position-measure.js";
 
 function formatOrigin(offset: OriginOffset) {
 	if (offset.percent !== undefined && offset.px !== undefined) {
