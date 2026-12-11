@@ -69,9 +69,9 @@ export class MenuItemStore<T extends PlatformTypes = PlatformTypes> {
 		this.#menu.itemHovered(target);
 	};
 
-	/** A press activated the item: with `closeOnClick`, the menu tree closes. */
+	/** A press activated the item: with `closeOnClick`, the menu tree closes. Refused while disabled. */
 	pressed = (event: PlatformEvent<T, typeof REASONS.itemPress>): void => {
-		if (this.#props().closeOnClick) {
+		if (!this.disabled && this.#props().closeOnClick) {
 			this.#menu.closeTree("item-press", event);
 		}
 	};

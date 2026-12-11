@@ -93,9 +93,12 @@ export class MenuTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		return this.rules.ignoresClickAfterOpening(this.openedByThis);
 	}
 
-	/** The open state a press on the trigger `element` asks for. */
-	pressOpen(element: T["element"] | null): boolean {
+	/** The open state a press on the trigger `element` asks for, or `null` while it is disabled. */
+	pressOpen(element: T["element"] | null): boolean | null {
 		const menu = this.#menu();
+		if (this.disabled) {
+			return null;
+		}
 		return menu.pressOpen(menu.popup.activeTriggerElement === element);
 	}
 

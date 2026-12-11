@@ -31,7 +31,7 @@
 	// A pointer press doesn't take focus from the input.
 	const onmousedown: MouseEventHandler<HTMLElement> = (event) => event.preventDefault();
 	const onclick: MouseEventHandler<HTMLElement> = (event) => {
-		filter.clear(event);
+		filter.clear({ disabled }, event);
 		const input = filter.inputElement;
 		if (isHTMLElement(input)) {
 			input.focus({ preventScroll: true });

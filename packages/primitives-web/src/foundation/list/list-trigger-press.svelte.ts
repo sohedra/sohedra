@@ -102,6 +102,9 @@ export function useListTriggerPress(view: ListTriggerPressView): ListTriggerPres
 			press: "mousedown",
 			isAnchor: view.popup.anchorElement === element,
 		});
+		if (next === null) {
+			return;
+		}
 		const target = getTarget(event) as Element | null;
 		const typeable = isTypeableElement(target);
 		const details = createChangeEventDetails(
@@ -138,8 +141,12 @@ export function useListTriggerPress(view: ListTriggerPressView): ListTriggerPres
 			return;
 		}
 		const element = event.currentTarget;
+		const next = view.pressOpen({ press: "click", isAnchor: view.popup.anchorElement === element });
+		if (next === null) {
+			return;
+		}
 		view.popup.setOpen(
-			view.pressOpen({ press: "click", isAnchor: view.popup.anchorElement === element }),
+			next,
 			createChangeEventDetails(
 				REASONS.triggerPress,
 				event,

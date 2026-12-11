@@ -605,6 +605,7 @@ export interface MenuRootView<T extends PlatformTypes = PlatformTypes> {
 	readonly rtl: boolean;
 	readonly typeaheadEnabled: boolean;
 	readonly internalBackdropMounted: boolean;
+	readonly backdropPassesPointer: boolean;
 	readonly instant: MenuInstantType;
 	readonly backdropState: MenuBackdropState;
 	/** The highlighted item's index. */

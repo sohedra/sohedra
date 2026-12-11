@@ -147,6 +147,13 @@ export class MenuStore<
 	readonly internalBackdropMounted: boolean = $derived.by(
 		() => this.popup.mounted && !this.parentRules.submenu && this.#lockingModal,
 	);
+	/**
+	 * Whether the Backdrop lets pointer input through: a hover-opened menu's, so the trigger stays
+	 * hoverable.
+	 */
+	readonly backdropPassesPointer: boolean = $derived.by(
+		() => this.popup.openChangeReason === REASONS.triggerHover,
+	);
 	/** Whether typing jumps to an item: under a filter the input owns typing. */
 	readonly typeaheadEnabled: boolean = $derived.by(() => !this.disabled && this.filter === null);
 	/** Why the popup skips its transitions (`data-instant`). */

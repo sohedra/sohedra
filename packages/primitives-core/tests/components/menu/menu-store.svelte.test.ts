@@ -1,6 +1,6 @@
-// MenuStore: the event an opening keeps while open, the outside-press grace of a context menu's own
-// menu after it opens, the pointer's movement it forgets on unmount, a reasonless close, the
-// keyboard a declined opening leaves, and the part a trigger's aria-controls names.
+// MenuStore: the event an opening keeps, a context menu's outside-press grace, what unmounting and
+// a reasonless close forget, a declined keyboard opening, its modality and backdrop, and the part a
+// trigger's aria-controls names.
 
 import { flushSync } from "svelte";
 import { describe, expect, it, onTestFinished } from "vitest";
@@ -131,6 +131,53 @@ describe("MenuStore", () => {
 			scheduler.advance(0);
 			expect(store.popup.open).toBe(true);
 			expect(store.keyboardOpen).toBe(true);
+		});
+	});
+
+	describe("modality", () => {
+		const press = () => createChangeEventDetails(REASONS.triggerPress, event("mousedown"));
+		const hover = () => createChangeEventDetails(REASONS.triggerHover, event("mouseenter"));
+
+		it.each([
+			{ title: "should render an internal backdrop when `true`", modal: true },
+			{ title: "should not render an internal backdrop when `false`", modal: false },
+		])("$title", ({ modal }) => {
+			const { store } = createMenu({ modal });
+			store.popup.setOpen(true, press());
+			flushSync();
+			expect(store.internalBackdropMounted).toBe(modal);
+		});
+
+		it("does not trap a hover-opened popup", () => {
+			const { store } = createMenu();
+			store.popup.setOpen(true, hover());
+			flushSync();
+			expect(store.popupModal).toBe(false);
+			expect(store.internalBackdropMounted).toBe(false);
+		});
+
+		it("treats hover-opened menus as modal after a click", () => {
+			const { store } = createMenu();
+			store.popup.setOpen(true, hover());
+			flushSync();
+			store.popup.setOpen(true, press());
+			flushSync();
+			expect(store.popupModal).toBe(true);
+			expect(store.internalBackdropMounted).toBe(true);
+		});
+
+		it("sets `pointer-events: none` style on backdrop if opened by hover", () => {
+			const { store } = createMenu();
+			store.popup.setOpen(true, hover());
+			flushSync();
+			expect(store.backdropPassesPointer).toBe(true);
+		});
+
+		it("does not set `pointer-events: none` style on backdrop if opened by click", () => {
+			const { store } = createMenu();
+			store.popup.setOpen(true, press());
+			flushSync();
+			expect(store.backdropPassesPointer).toBe(false);
 		});
 	});
 

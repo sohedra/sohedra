@@ -58,10 +58,13 @@ export class MenuSubmenuTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	/**
 	 * Whether a press on the trigger `target` opens the submenu (else it closes it). A press opens
 	 * a closed submenu and closes an open one, which lets TalkBack leave it; one that opens on hover
-	 * keeps open a submenu a hover or focus opened.
+	 * keeps open a submenu a hover or focus opened. `null` while disabled: the press changes nothing.
 	 */
-	pressOpens(target: T["element"]): boolean {
+	pressOpens(target: T["element"]): boolean | null {
 		const popup = this.#submenu.popup;
+		if (this.disabled) {
+			return null;
+		}
 		if (!popup.open || popup.activeTriggerElement !== target) {
 			return true;
 		}
