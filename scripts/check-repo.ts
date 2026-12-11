@@ -21,6 +21,7 @@ import { readLabels } from "./labels.ts";
 import { checkMissingGlobals } from "./missing-globals.ts";
 import { checkPrimitivesConcepts } from "./primitives-concepts.ts";
 import { checkPrimitivesLayout } from "./primitives-layout.ts";
+import { checkPrimitivesMirror } from "./primitives-mirror.ts";
 import { checkPrimitivesNames } from "./primitives-names.ts";
 import { checkPrimitivesPackages } from "./primitives-packages.ts";
 import { checkPrimitivesTests } from "./primitives-tests.ts";
@@ -346,6 +347,9 @@ problems.push(...checkDocsReferences("."));
 
 // 22. The primitives packages keep the package standard, and the component matrix is current.
 problems.push(...checkPrimitivesPackages("."));
+
+// 23. The platform packages mirror each other: the same file names, platform-only files listed.
+problems.push(...checkPrimitivesMirror("."));
 
 if (problems.length > 0) {
 	console.error(["Repository check failed:", ...problems].join("\n- "));

@@ -1,0 +1,241 @@
+// The platform packages mirror each other (contributing/architecture.md § The mirror rule): a
+// folder two platforms have holds the same file names, a file only one platform needs is listed
+// below with its reason, and a platform's measure is its `<unit>-measure.ts`, implementing core's
+// `<Unit>Measure`.
+//
+//   node scripts/primitives-mirror.ts
+
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { type Finding, unexempted } from "./exemptions.ts";
+import { PLATFORM_PACKAGES } from "./platforms.ts";
+
+const BUCKETS = ["components", "foundation"];
+/** Files each folder keeps for itself: its entry, and its types, which follow its platform. */
+const OWN = (folder: string, file: string) => file === "index.ts" || file === `${folder}-types.ts`;
+const CORE_MEASURE =
+	/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"@sohedra\/primitives-core\/foundation\/([a-z-]+)"/g;
+
+const todo = "todo: not mirrored yet; mirror it or give the platform's reason.";
+const dom = "The DOM's own: no other platform has this API.";
+
+/** Files one platform has in a folder another platform has too, keyed `<package>/<path>`. */
+const PLATFORM_ONLY: Record<string, string> = {
+	...only("primitives-web", "components/popover", todo, [
+		"popover-arrow.svelte",
+		"popover-attributes.ts",
+		"popover-backdrop.svelte",
+		"popover-close.svelte",
+		"popover-description.svelte",
+		"popover-portal.svelte",
+		"popover-positioner.svelte",
+		"popover-title.svelte",
+		"popover-viewport.svelte",
+	]),
+	...only("primitives-web", "foundation/kernel", dom, [
+		"kernel-csp.ts",
+		"kernel-dom.ts",
+		"kernel-live-region.ts",
+		"kernel-native-reveal.ts",
+		"kernel-pointer-capture.ts",
+		"kernel-scrollbar.ts",
+		"kernel-shadow-dom.ts",
+		"kernel-ssr-safe-props.ts",
+		"kernel-synthetic-click.ts",
+		"kernel-tabbable.ts",
+		"kernel-user-agent.ts",
+		"kernel-visually-hidden.ts",
+	]),
+	...only("primitives-web", "foundation/kernel", todo, [
+		"kernel-attachment-props.ts",
+		"kernel-change-details.ts",
+		"kernel-claim.svelte.ts",
+		"kernel-direction.ts",
+		"kernel-event.ts",
+		"kernel-focus-queue.ts",
+		"kernel-focus-record.ts",
+		"kernel-merged-props.ts",
+		"kernel-order.ts",
+		"kernel-part.svelte",
+		"kernel-placed-style.ts",
+		"kernel-ref.ts",
+		"kernel-state-attributes.ts",
+		"kernel-style.ts",
+	]),
+	...only(
+		"primitives-lynx",
+		"foundation/kernel",
+		"Lynx pushes layout rather than answering a read; this keeps what it pushed.",
+		["kernel-layout.svelte.ts"],
+	),
+	...only(
+		"primitives-lynx",
+		"foundation/kernel",
+		"Lynx hands each listener its own copy of an event; this makes one tap one object again.",
+		["kernel-tap.ts"],
+	),
+	...only("primitives-web", "foundation/portal", todo, [
+		"portal-context.ts",
+		"portal-elements.svelte.ts",
+		"portal-focus.svelte.ts",
+		"portal-move.svelte.ts",
+		"portal-popup.svelte",
+	]),
+	...only(
+		"primitives-lynx",
+		"foundation/portal",
+		"todo: Lynx draws each popup in an overlay of its own; name it after the web's portal part once Lynx has one.",
+		["portal-layer.svelte"],
+	),
+	...only("primitives-web", "foundation/position", dom, [
+		"position-page-scroll-lock.svelte.ts",
+		"position-scroll-lock.ts",
+		"position-anchored-scroll-lock.svelte.ts",
+		"position-viewport-size.ts",
+	]),
+	...only("primitives-web", "foundation/position", todo, [
+		"position-anchored-arrow.svelte",
+		"position-anchored-positioner.svelte",
+		"position-anchored-viewport.svelte",
+		"position-attributes.ts",
+		"position-cursor-tracking.svelte.ts",
+		"position-popup-layout-store.svelte.ts",
+		"position-positioner-style.ts",
+		"position-positioner.svelte.ts",
+		"position-viewport.svelte.ts",
+	]),
+};
+
+/** The exemptions for `files` in one package's folder, each with `reason`. */
+function only(
+	pkg: string,
+	folder: string,
+	reason: string,
+	files: string[],
+): Record<string, string> {
+	return Object.fromEntries(files.map((file) => [`${pkg}/src/${folder}/${file}`, reason]));
+}
+
+/** The files directly in `dir`. */
+function filesIn(dir: string): string[] {
+	return readdirSync(dir, { withFileTypes: true })
+		.filter((entry) => entry.isFile())
+		.map((entry) => entry.name);
+}
+
+/** Each platform package's folders, as `<bucket>/<name>`, with their files. */
+function folders(root: string): Map<string, Map<string, string[]>> {
+	const byFolder = new Map<string, Map<string, string[]>>();
+	for (const pkg of PLATFORM_PACKAGES) {
+		for (const bucket of BUCKETS) {
+			const dir = join(root, "packages", pkg, "src", bucket);
+			if (!existsSync(dir)) continue;
+			for (const entry of readdirSync(dir, { withFileTypes: true })) {
+				if (!entry.isDirectory()) continue;
+				const folder = `${bucket}/${entry.name}`;
+				const packages = byFolder.get(folder) ?? new Map<string, string[]>();
+				packages.set(pkg, filesIn(join(dir, entry.name)));
+				byFolder.set(folder, packages);
+			}
+		}
+	}
+	return byFolder;
+}
+
+/** A folder two platforms have holds the same file names, its own files aside. */
+function mirrorFindings(root: string): Finding[] {
+	const findings: Finding[] = [];
+	for (const [folder, packages] of folders(root)) {
+		if (packages.size < 2) continue;
+		const name = folder.split("/")[1]!;
+		for (const [pkg, files] of packages) {
+			for (const file of files) {
+				if (OWN(name, file)) continue;
+				const missing = [...packages]
+					.filter(([, other]) => !other.includes(file))
+					.map(([other]) => other);
+				if (missing.length === 0) continue;
+				const key = `${pkg}/src/${folder}/${file}`;
+				findings.push({
+					key,
+					message: `packages/${key}: ${missing.join(" and ")} ${missing.length > 1 ? "have" : "has"} ${folder} but no ${file}. Mirror it under that name, or list it in scripts/primitives-mirror.ts with the platform's reason.`,
+				});
+			}
+		}
+	}
+	return findings;
+}
+
+/**
+ * A platform's measure is its `<unit>-measure.ts`, which implements core's `<Unit>Measure` from
+ * the unit's entry; a file implementing a core measure under another name fails too.
+ */
+function roleFindings(root: string): Finding[] {
+	const findings: Finding[] = [];
+	for (const pkg of PLATFORM_PACKAGES) {
+		const dir = join(root, "packages", pkg, "src", "foundation");
+		if (!existsSync(dir)) continue;
+		for (const unit of readdirSync(dir)) {
+			const unitDir = join(dir, unit);
+			if (!existsSync(unitDir) || !readdirSync(unitDir).length) continue;
+			const expected = `${unit.replace(/(^|-)([a-z])/g, (_, __, c: string) => c.toUpperCase())}Measure`;
+			for (const file of filesIn(unitDir)) {
+				const path = `packages/${pkg}/src/foundation/${unit}/${file}`;
+				const text = readFileSync(join(unitDir, file), "utf8");
+				const imported = [...text.matchAll(CORE_MEASURE)].flatMap(([, names, from]) =>
+					names!
+						.split(",")
+						.map((name) => name.replace(/\btype\b/, "").trim())
+						.filter((name) => /^[A-Z]\w*Measure$/.test(name))
+						.map((name) => ({ name, from })),
+				);
+				const isMeasure = file === `${unit}-measure.ts`;
+				if (isMeasure && !imported.some(({ name, from }) => name === expected && from === unit)) {
+					findings.push({
+						key: `${pkg}/role:${file}`,
+						message: `${path}: a measure implements core's ${expected}, imported from @sohedra/primitives-core/foundation/${unit}.`,
+					});
+				}
+				if (!isMeasure && imported.length > 0) {
+					findings.push({
+						key: `${pkg}/role:${file}`,
+						message: `${path}: it implements core's ${imported[0]!.name}, so it is the measure: name it ${unit}-measure.ts.`,
+					});
+				}
+			}
+			if (
+				filesIn(unitDir).includes(`${unit}-watch.ts`) &&
+				!filesIn(unitDir).includes(`${unit}-measure.ts`)
+			) {
+				findings.push({
+					key: `${pkg}/role:${unit}-watch.ts`,
+					message: `packages/${pkg}/src/foundation/${unit}/${unit}-watch.ts: a watch runs core again over a measure; add ${unit}-measure.ts.`,
+				});
+			}
+		}
+	}
+	return findings;
+}
+
+/** What breaks the mirror rule in `root`, after the listed exemptions. */
+export function checkPrimitivesMirror(root: string): string[] {
+	return unexempted(
+		[...mirrorFindings(root), ...roleFindings(root)],
+		PLATFORM_ONLY,
+		"scripts/primitives-mirror.ts",
+	);
+}
+
+/** How many listed files are today's mismatches, still to mirror. */
+export function mirrorTodos(): number {
+	return Object.values(PLATFORM_ONLY).filter((reason) => reason.startsWith("todo:")).length;
+}
+
+if (import.meta.main) {
+	const problems = checkPrimitivesMirror(".");
+	const listed = Object.keys(PLATFORM_ONLY).length;
+	console.log(`${listed} platform-only files listed, ${mirrorTodos()} of them still to mirror.`);
+	for (const problem of problems) console.log(`- ${problem}`);
+	process.exitCode = problems.length > 0 ? 1 : 0;
+}
