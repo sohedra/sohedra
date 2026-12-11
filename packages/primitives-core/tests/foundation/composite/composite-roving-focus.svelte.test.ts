@@ -4,19 +4,19 @@
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
-import type { ItemInfo } from "../../../src/foundation/collection/index.js";
+import type { ItemFacts } from "../../../src/foundation/collection/index.js";
 import { RovingFocus, type RovingFocusProps } from "../../../src/foundation/composite/index.js";
-import type { KeyInput } from "../../../src/foundation/kernel/index.js";
+import type { KeyFacts } from "../../../src/foundation/kernel/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform, type FakeTypes } from "../../kit/kit-fake-platform.js";
 
 interface Item {
 	readonly name: string;
-	facts: Partial<ItemInfo>;
+	facts: Partial<ItemFacts>;
 	active?: boolean;
 }
 
-function key(value: string, modifiers: Partial<KeyInput> = {}): KeyInput {
+function key(value: string, modifiers: Partial<KeyFacts> = {}): KeyFacts {
 	return {
 		key: value,
 		shiftKey: false,
@@ -52,7 +52,7 @@ function setup(initial: Partial<RovingFocusProps> = {}) {
 	});
 	const unregister = new Map<Item, () => void>();
 
-	const facts = (item: Item): ItemInfo => ({
+	const facts = (item: Item): ItemFacts => ({
 		label: item.name,
 		hidden: false,
 		disabled: false,
@@ -65,7 +65,7 @@ function setup(initial: Partial<RovingFocusProps> = {}) {
 		store,
 		props,
 		/** Inserts items at `at` in document order and registers them. */
-		add(names: string[], options: { at?: number; facts?: Partial<ItemInfo>[] } = {}) {
+		add(names: string[], options: { at?: number; facts?: Partial<ItemFacts>[] } = {}) {
 			const added = names.map((name, i) => ({
 				name,
 				facts: options.facts?.[i] ?? {},

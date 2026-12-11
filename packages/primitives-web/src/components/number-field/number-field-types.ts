@@ -17,6 +17,7 @@ import type {
 	NonNativeButtonProps,
 	SohedraComponentProps,
 	WebTypes,
+	Props,
 } from "../../foundation/kernel/index.js";
 
 export type {
@@ -234,3 +235,25 @@ export interface NumberFieldScrubAreaCursorProps extends SohedraComponentProps<
 	NumberFieldScrubAreaCursorState,
 	HTMLSpanElement
 > {}
+
+/** The bounds the virtual cursor wraps within, as edge coordinates. */
+export interface ScrubViewportRect {
+	readonly left: number;
+	readonly top: number;
+	readonly right: number;
+	readonly bottom: number;
+}
+
+/** What `useNumberFieldStepper` reads, from the part's options function. */
+export interface NumberFieldStepperOptions {
+	/** Whether the part renders a native `<button>`. */
+	readonly nativeButton: boolean;
+}
+
+/** What `useNumberFieldStepper` returns. */
+export interface NumberFieldStepper {
+	/** For the button: its state, its name and the press handlers. */
+	readonly props: Props;
+	/** For `Part`'s `after`: the button semantics, which wrap the handlers merged before them. */
+	readonly after: (merged: Props) => Props;
+}

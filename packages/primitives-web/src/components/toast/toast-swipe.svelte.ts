@@ -22,17 +22,10 @@ import {
 	type WebTypes,
 } from "../../foundation/kernel/index.js";
 import { TOAST_SWIPE_IGNORE_ATTRIBUTE, ToastRootCssVariables } from "./toast-attributes.js";
+import type { ToastSwipe } from "./toast-types.js";
 
 /** What a press on these never starts a swipe from (their own interactions win). */
 const SWIPE_IGNORE_SELECTOR = `button,a,input,textarea,[role="button"],[${TOAST_SWIPE_IGNORE_ATTRIBUTE}],[${SWIPE_IGNORE_ATTRIBUTE}]`;
-
-/** Toast.Root's swipe: its props, and a reset for a new lifecycle of the same element. */
-export interface ToastSwipe {
-	/** For the root element: the pointer handlers and the gesture's attachment. */
-	readonly props: Props;
-	/** Returns the element to rest, for a new lifecycle (the gesture state of the last one goes). */
-	reset(): void;
-}
 
 /**
  * Swipe-to-dismiss on a toast: a primary press away from interactive children captures the

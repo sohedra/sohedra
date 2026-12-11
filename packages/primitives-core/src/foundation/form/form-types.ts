@@ -2,7 +2,6 @@
 // Each platform defines the contexts that carry these values; their null values are in
 // `form-null.ts`.
 import type { ClaimSlot, PlatformTypes, Scheduler } from "../kernel/index.js";
-import type { FieldValidityData } from "./form-validity.js";
 
 /** The Field state every field part and field-aware control adds to its own state. */
 export interface FieldRootState {
@@ -62,7 +61,7 @@ export interface InputRegistration<T extends PlatformTypes = PlatformTypes> {
  * The facts a platform passes with a text event, so every text control's intents read them the
  * same way. A clipboard the platform cannot read is passed as `null`, apart from an empty paste.
  */
-export interface TextInputSource {
+export interface TextInputFacts {
 	/** Whether a handler that ran before the control's own prevented the event's default. */
 	readonly prevented: boolean;
 	/** Whether the text belongs to a composition the input method has not finished. */
@@ -215,4 +214,188 @@ export interface LabelableView {
 	addMessageId(id: string): () => void;
 	/** `aria-describedby` for the control: `external` ids, then the parent's and this labelable's. */
 	describedBy(external: string | undefined | null): string | undefined;
+}
+
+/** A native `ValidityState` as plain data, with `valid` `null` until the field is validated. */
+export interface FieldValidityFlags {
+	badInput: boolean;
+	customError: boolean;
+	patternMismatch: boolean;
+	rangeOverflow: boolean;
+	rangeUnderflow: boolean;
+	stepMismatch: boolean;
+	tooLong: boolean;
+	tooShort: boolean;
+	typeMismatch: boolean;
+	valueMissing: boolean;
+	valid: boolean | null;
+}
+
+/** A `ValidityState` flag other than `valid`. */
+export type ValidityFlag = Exclude<keyof FieldValidityFlags, "valid">;
+
+export interface FieldValidityData {
+	state: FieldValidityFlags;
+	error: string;
+	errors: string[];
+	value: unknown;
+	initialValue: unknown;
+}
+
+/**
+ * What the platform reports about the control that represents a field: a native input's
+ * `validity`, `validationMessage` and `willValidate`. Read by the platform after the pending
+ * updates are flushed, so core never touches the element.
+ */
+export interface NativeValidity {
+	readonly state: Readonly<Record<keyof FieldValidityFlags, boolean>>;
+	readonly message: string;
+	readonly willValidate: boolean;
+}
+
+/** The field's view of its controls' native validity, supplied by the platform. */
+export interface ValiditySource {
+	/** The representative input's validity, or `null` when the field has no eligible input. */
+	read(): NativeValidity | null;
+	/**
+	 * Installs `message` as the representative input's custom validity, remembering a custom
+	 * message it displaced.
+	 */
+	setCustomError(message: string): void;
+	/** Withdraws the message installed by `setCustomError`, restoring the one it displaced. */
+	clearCustomError(): void;
+	/** The input whose validity represents the field, or `null` (one of the registered inputs). */
+	representative?(): object | null;
+	/** Whether a form would submit `input` now (a registered input, e.g. checked and enabled). */
+	isSubmittable?(input: object): boolean;
+	/**
+	 * Whether the platform bars every input of the field now, for a reason the field doesn't know
+	 * (a disabled native fieldset around it).
+	 */
+	isDisabled?(): boolean;
+}
+
+/** What a control's id in its labelable reads of the control, from its props function. */
+export interface LabelableControlIdProps {
+	/**
+	 * The control's own `id`. `null` registers no id, so the labelable's label omits `for` (a group
+	 * named through `aria-labelledby`).
+	 */
+	readonly id: string | null | undefined;
+	/**
+	 * Whether the control owns its labelable's label association.
+	 * @default true
+	 */
+	readonly enabled?: boolean | undefined;
+}
+
+/** What a control's id in its labelable is given once. */
+export interface LabelableControlIdDeps {
+	/** The labelable the control is in. */
+	readonly labelable: LabelableView;
+	/** The id when neither the control nor its labelable gives one. */
+	readonly defaultId: string;
+}
+
+/** What a control's labels read of the control, from its props function. */
+export interface ControlLabelsProps {
+	/** The control's own `aria-labelledby`. */
+	readonly explicit: string | undefined;
+	/** The id of a `Field.Label`, when the control is in a labelable. */
+	readonly labelId: string | undefined;
+	/** The control's own label text (web: `aria-label`). A non-blank one wins over associated labels. */
+	readonly label: string | undefined;
+	/** Whether to fall back to a native `<label>` associated with `sourceId`'s element. */
+	readonly enableFallback: boolean;
+	/** The id of the element native labels associate with (a hidden input). */
+	readonly sourceId: string | undefined;
+}
+
+/** What a field-aware control's link reads of it, from its props function. */
+export interface FieldControlLinkProps<T extends PlatformTypes = PlatformTypes> {
+	/** The value the field validates and compares with its baseline. */
+	readonly value: unknown;
+	/** The control's own name. */
+	readonly name: string | undefined;
+	/** Whether the control holds a value. */
+	readonly filled: boolean;
+	/** The control's effective disabled state (its field's or its own). */
+	readonly disabled: boolean;
+	/**
+	 * The element a form focuses, for a control whose focus target isn't its own element (a group
+	 * focuses one of its inputs' controls). Without it, the attached element.
+	 */
+	readonly getElement?: (() => T["element"] | null) | undefined;
+	/** See {@link FieldControlRegistration.getFormValue}. */
+	readonly getFormValue?: (() => unknown) | undefined;
+	/** See {@link FieldControlRegistration.sameValue}. */
+	readonly sameValue?: ((a: unknown, b: unknown) => boolean) | undefined;
+	/** See {@link FieldControlRegistration.formField}. */
+	readonly formField?: boolean | undefined;
+}
+
+/**
+ * The token a field's focused state is held by: a control's link, or a part that shares one (each
+ * of a slider's thumbs, each OTP slot), whose own `disabled` keeps it from taking the state.
+ */
+export interface FocusHolder {
+	readonly disabled?: boolean | undefined;
+}
+
+/** The props a checked control's root documents for its labels and id. */
+export interface CheckedControlOwnProps {
+	/** The `id` prop: the labelable control's id, unless its labelable gives one. */
+	readonly id?: string | undefined;
+	/** Whether the visible element is a native button, and so the labelable control itself. */
+	readonly nativeButton?: boolean | undefined;
+	/** The ids of the elements the user names the control with (web: `aria-labelledby`). */
+	readonly labelledBy?: string | null | undefined;
+	/** The user's own label text (web: `aria-label`). A non-blank one wins over associated labels. */
+	readonly label?: string | null | undefined;
+}
+
+/** What the block reads of its control, live. */
+export interface CheckedControlProps extends CheckedControlOwnProps {
+	/** Whether the control is checked: its field's value, and whether it is filled. */
+	readonly checked: boolean;
+	/** Whether the control is disabled. */
+	readonly disabled: boolean;
+	/** The control's own name, which its field reads when it has none. */
+	readonly name: string | undefined;
+	/**
+	 * Whether the control registers its id with its labelable.
+	 * @default true
+	 */
+	readonly ownsControlId?: boolean | undefined;
+}
+
+/** What the block is given once. */
+export interface CheckedControlDeps<T extends PlatformTypes> {
+	/** The field the control is in: `NULL_FIELD` outside a Field. */
+	readonly field: FieldRootView<T>;
+	/** The labelable the control is in: `NULL_LABELABLE` outside one. */
+	readonly labelable: LabelableView;
+	/** The hidden input's id when neither the `id` prop nor the labelable gives one. */
+	readonly inputId?: string | undefined;
+	/** Whether the control itself is its field's control (in a group, the group is). */
+	readonly linksField: boolean;
+}
+
+/** What a labelable is given once, when it is built. */
+export interface LabelableStoreDeps {
+	/** The id a control gets until one registers its own. */
+	readonly defaultId: string;
+	/** The enclosing labelable: `NULL_LABELABLE` outside one. */
+	readonly parent: LabelableView;
+	/**
+	 * The ids its label, its first description and its first error take, which the labelable names
+	 * from the server render on. Without them, only what the parts claim once mounted.
+	 */
+	readonly reserved?: {
+		readonly label: string;
+		readonly description: string;
+		readonly error: string;
+	};
+	/** Whether it names a description and an error before their parts render, after the control. */
+	readonly expects?: { readonly description: () => boolean; readonly error: () => boolean };
 }

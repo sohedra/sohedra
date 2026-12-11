@@ -7,29 +7,12 @@ import {
 	REASONS,
 } from "../../foundation/kernel/index.js";
 import type { SelectStore } from "./select-store.svelte.js";
-import type { SelectTriggerState } from "./select-types.js";
-
-/** The Select.Trigger props the store reads. */
-export interface SelectTriggerStoreProps {
-	/** The `id` prop: the trigger's id, else the select's. */
-	readonly id: string | null | undefined;
-	/** The `disabled` prop. */
-	readonly disabled: boolean;
-}
-
-/** What a trigger is given once, when it is built. */
-export interface SelectTriggerStoreDeps<T extends PlatformTypes> {
-	/** The select the trigger opens. */
-	readonly select: SelectStore<T>;
-	/** The trigger's generated id, which its labelable names when the `id` prop is unset. */
-	readonly defaultId: string;
-}
-
-/** What the platform saw of the release of a press that opened the select. */
-export interface SelectPressReleaseSource {
-	/** Whether the release landed outside the trigger, its bounds and the popup. */
-	readonly outside: boolean;
-}
+import type {
+	SelectTriggerState,
+	SelectTriggerStoreProps,
+	SelectTriggerStoreDeps,
+	SelectPressReleaseFacts,
+} from "./select-types.js";
 
 /** A select trigger's id, its place in its labelable, and its state. */
 export class SelectTriggerStore<T extends PlatformTypes = PlatformTypes> {
@@ -77,7 +60,7 @@ export class SelectTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	releasePress = (
 		event: PlatformEvent<T, typeof REASONS.cancelOpen>,
-		source: SelectPressReleaseSource,
+		source: SelectPressReleaseFacts,
 	): boolean =>
 		source.outside &&
 		this.#select.popup.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, event));

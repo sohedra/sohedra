@@ -2,13 +2,8 @@ import type { CollectionItem } from "@sohedra/primitives-core/foundation/collect
 
 import { attachCollectionItem } from "../collection/index.js";
 import { attachmentProps, mergeProps, type Props, type WebTypes } from "../kernel/index.js";
-import { type ListView, useListNavigationItem } from "./list-navigation.js";
-
-/** What an item tells `useListItem`, from its options function. */
-export interface ListItemOptions {
-	/** The text typeahead matches: the item's text content when unset. */
-	readonly label: string | undefined;
-}
+import { useListNavigationItem } from "./list-navigation.js";
+import type { ListItemOptions, ListView } from "./list-types.js";
 
 /**
  * An item's place in its popup list: its element's registration with the list's collection (as

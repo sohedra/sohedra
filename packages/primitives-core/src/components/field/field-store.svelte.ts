@@ -17,46 +17,13 @@ import {
 import {
 	callUser,
 	ClaimedValue,
-	type Platform,
 	type PlatformTypes,
 	type Scheduler,
 	watch,
 } from "../../foundation/kernel/index.js";
 import { getFormError, isFormError } from "./field-rules.js";
-import type { FieldValidate } from "./field-types.js";
-import { FieldValidation, type FieldValidationView } from "./field-validation.js";
-
-/** The Field.Root props the store reads. */
-export interface FieldStoreProps {
-	/** Whether the field ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** The field's name in its form. */
-	readonly name: string | undefined;
-	/** The custom validator. */
-	readonly validate: FieldValidate | undefined;
-	/** When the field validates; the form's mode when not set. */
-	readonly validationMode: FormValidationMode | undefined;
-	/** How long a change waits before it validates in `onChange` mode, in milliseconds. */
-	readonly validationDebounceTime: number | undefined;
-	/** Whether the app marks the field invalid. */
-	readonly invalid: boolean | undefined;
-	/** The app's dirty state, when it controls it. */
-	readonly dirty: boolean | undefined;
-	/** The app's touched state, when it controls it. */
-	readonly touched: boolean | undefined;
-}
-
-/** What a field is given once, when it is built. */
-export interface FieldStoreDeps<T extends PlatformTypes> {
-	/** The enclosing fieldset: `NULL_FIELDSET` outside one. */
-	readonly fieldset: FieldsetView;
-	/** The enclosing form: `NULL_FORM` outside one. */
-	readonly form: FormView<T>;
-	/** Reads the native validity of {@link FieldStore.inputs}: supplied by the platform. */
-	readonly validitySource: ValiditySource;
-	/** The platform: its scheduler times the debounce. */
-	readonly platform: Platform<T>;
-}
+import type { FieldStoreProps, FieldStoreDeps, FieldValidationView } from "./field-types.js";
+import { FieldValidation } from "./field-validation.js";
 
 /**
  * The value without `$state` proxies, for user code: arrays and plain objects (which Svelte

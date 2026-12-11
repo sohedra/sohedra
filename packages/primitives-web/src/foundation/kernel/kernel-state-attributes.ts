@@ -1,6 +1,4 @@
-export type StateAttributesMapping<State> = {
-	[Property in keyof State]?: (value: State[Property]) => Record<string, string> | null;
-};
+import type { StateAttributesMapping } from "./kernel-types.js";
 
 /**
  * Turns state into `data-*` attributes: `true` → `data-key=""`, other truthy values →

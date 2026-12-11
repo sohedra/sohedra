@@ -1,20 +1,10 @@
-import { type Scheduler, Timeout, watch } from "../../foundation/kernel/index.js";
+import { Timeout, watch } from "../../foundation/kernel/index.js";
 import type { AvatarStore } from "./avatar-store.svelte.js";
-import type { AvatarFallbackState } from "./avatar-types.js";
-
-/** The Avatar.Fallback props the store reads. */
-export interface AvatarFallbackStoreProps {
-	/** How long to wait before showing the fallback, in milliseconds; none when absent. */
-	readonly delay: number | undefined;
-}
-
-/** What a fallback is given once, when it is built. */
-export interface AvatarFallbackStoreDeps {
-	/** The avatar the fallback belongs to. */
-	readonly root: AvatarStore;
-	/** The platform's scheduler, which times the delay. */
-	readonly scheduler: Scheduler;
-}
+import type {
+	AvatarFallbackState,
+	AvatarFallbackStoreProps,
+	AvatarFallbackStoreDeps,
+} from "./avatar-types.js";
 
 /** Whether an avatar shows its fallback: while the image hasn't loaded, after an optional delay. */
 export class AvatarFallbackStore {

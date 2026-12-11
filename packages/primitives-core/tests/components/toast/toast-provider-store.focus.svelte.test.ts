@@ -3,12 +3,12 @@
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-	ToastProviderStore,
-	type ToastProviderStoreProps,
-} from "../../../src/components/toast/toast-provider-store.svelte.js";
-import type { ToastFocusSource } from "../../../src/components/toast/toast-types.js";
-import { ToastViewportInteraction } from "../../../src/components/toast/toast-viewport-interaction.js";
+import { ToastProviderStore } from "../../../src/components/toast/toast-provider-store.svelte.js";
+import type {
+	ToastFocusFacts,
+	ToastProviderStoreProps,
+} from "../../../src/components/toast/toast-types.js";
+import { ViewportActivity } from "../../../src/components/toast/toast-viewport-activity.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 
@@ -28,7 +28,7 @@ function setup() {
 		active = target;
 		visible = keyboard;
 	};
-	const readFocus = (container: object | null): ToastFocusSource => {
+	const readFocus = (container: object | null): ToastFocusFacts => {
 		let inside = false;
 		for (let node = active; node && !inside; node = parents.get(node) ?? null) {
 			inside = node === container;
@@ -43,7 +43,7 @@ function setup() {
 	const store = new ToastProviderStore(() => props, { platform, readFocus, returnFocus });
 	root(() => store.connect());
 	flushSync();
-	const intent = new ToastViewportInteraction({ provider: store });
+	const intent = new ViewportActivity({ provider: store });
 
 	const page = element("page", null);
 	const viewport = element("viewport", page);

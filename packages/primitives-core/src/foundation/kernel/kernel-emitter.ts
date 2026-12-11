@@ -1,7 +1,7 @@
 // One object telling others of its events: a popup's open changes, the popup tree's closes, a
 // toast manager's calls. FrameChannel carries per-frame values instead.
 
-type Listener = (data: never) => void;
+import type { Listener } from "./kernel-types.js";
 
 /** A typed event emitter whose `on` returns the listener's removal. */
 export class Emitter<Events extends Record<string, unknown>> {

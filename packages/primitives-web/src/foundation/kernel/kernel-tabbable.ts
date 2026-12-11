@@ -6,8 +6,7 @@ import {
 	ownerDocument,
 } from "./kernel-dom.js";
 import { activeElement, closest, closestWithin, contains, elementOf } from "./kernel-shadow-dom.js";
-
-export type FocusableElement = HTMLElement | SVGElement;
+import type { FocusableElement } from "./kernel-types.js";
 
 const CANDIDATE_SELECTOR =
 	'a[href],button,input,select,textarea,summary,details,iframe,object,embed,[tabindex],[contenteditable]:not([contenteditable="false"]),audio[controls],video[controls]';

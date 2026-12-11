@@ -3,10 +3,8 @@
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-	NumberFieldStore,
-	type NumberFieldStoreProps,
-} from "../../../src/components/number-field/number-field-store.svelte.js";
+import { NumberFieldStore } from "../../../src/components/number-field/number-field-store.svelte.js";
+import type { NumberFieldStoreProps } from "../../../src/components/number-field/number-field-types.js";
 import {
 	type FieldRootView,
 	type FieldsetView,

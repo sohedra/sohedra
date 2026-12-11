@@ -3,7 +3,7 @@
 import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
 import type {
 	PasswordFieldRootView,
-	PasswordFieldToggleIndicatorTogglePort,
+	PasswordFieldToggleIndicatorToggleView,
 } from "@sohedra/primitives-core/password-field";
 
 import type { WebTypes } from "../../foundation/kernel/index.js";
@@ -14,4 +14,4 @@ export const PasswordFieldRootContext =
 
 /** The toggle an indicator sits in: PasswordField.Toggle sets its store. */
 export const PasswordFieldToggleContext =
-	defineContext<PasswordFieldToggleIndicatorTogglePort>("PasswordField.Toggle");
+	defineContext<PasswordFieldToggleIndicatorToggleView>("PasswordField.Toggle");

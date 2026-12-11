@@ -1,7 +1,6 @@
 import { CollectionItem } from "../../foundation/collection/index.js";
 import {
 	CheckedControl,
-	type CheckedControlOwnProps,
 	type ControlLabels,
 	type FieldControlLink,
 	type FieldItemView,
@@ -17,33 +16,7 @@ import type {
 	RadioGroupView,
 	RadioInputView,
 } from "../radio-group/index.js";
-import type { RadioRootState } from "./radio-types.js";
-
-/** The Radio.Root props the store reads. */
-export interface RadioStoreProps<Value> extends CheckedControlOwnProps {
-	/** The radio's value in its group. */
-	readonly value: Value;
-	/** Whether the radio ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** Whether the user may not select the radio. */
-	readonly readOnly: boolean | undefined;
-	/** Whether a value must be chosen before a form submits. */
-	readonly required: boolean | undefined;
-}
-
-/** What a radio is given once, when it is built. */
-export interface RadioStoreDeps<T extends PlatformTypes> {
-	/** The field the radio is in: `NULL_FIELD` outside a Field. */
-	readonly field: FieldRootView<T>;
-	/** The Field.Item the radio is in: disabling it disables the radio. `NULL_FIELD_ITEM` outside one. */
-	readonly fieldItem: FieldItemView;
-	/** The RadioGroup the radio is in, or `null`. */
-	readonly group: RadioGroupView<T> | null;
-	/** The labelable the radio is in. `NULL_LABELABLE` outside one. */
-	readonly labelable: LabelableView;
-	/** The hidden input's id when neither the `id` prop nor the labelable gives one. */
-	readonly inputId?: string | undefined;
-}
+import type { RadioRootState, RadioStoreProps, RadioStoreDeps } from "./radio-types.js";
 
 /**
  * A radio's state: checked while its group's value is its own, with the group's disabled,

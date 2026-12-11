@@ -2,39 +2,16 @@ import { CommittedValue } from "../../foundation/kernel/index.js";
 import {
 	defaultItemEquality,
 	findSelectionIndex,
-	type ItemEqualityComparer,
 	openSelectionAnchor,
 } from "../../foundation/list/index.js";
-
-/** What the selected index reads of the select's value. The names are `ListValueStore`'s own. */
-export interface SelectSelectedIndexValue {
-	/** The registered items' values by index. */
-	readonly values: readonly unknown[];
-	/** The select's value. */
-	readonly current: unknown;
-	readonly isItemEqualToValue: ItemEqualityComparer;
-	readonly multiple: boolean;
-}
-
-/** What the selected index is given once, by its select. */
-export interface SelectSelectedIndexDeps {
-	/** The select's popup: whether it is open. */
-	readonly popup: { readonly open: boolean };
-	/** The select's value. */
-	readonly value: SelectSelectedIndexValue;
-}
+import type {
+	SelectSelectedIndexValue,
+	SelectSelectedIndexDeps,
+	SelectionPhase,
+} from "./select-types.js";
 
 // One frozen empty list, the values before any item registers.
 const EMPTY: readonly unknown[] = Object.freeze([]);
-
-interface SelectionPhase {
-	readonly index: number | null;
-	readonly values: readonly unknown[];
-	/** The value the index locates. */
-	readonly anchor: unknown;
-	readonly comparer: ItemEqualityComparer;
-	readonly multiple: boolean;
-}
 
 /**
  * Which item of a select is selected. The index follows the value while the popup is closed;

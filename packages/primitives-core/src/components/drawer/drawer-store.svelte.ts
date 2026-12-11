@@ -1,10 +1,9 @@
-import { type SwipeDirection, SwipeInteraction } from "../../foundation/gesture/index.js";
+import { type SwipeDirection, SwipeDismissal } from "../../foundation/gesture/index.js";
 import {
 	callUser,
 	type ChangeEventDetails,
 	createChangeEventDetails,
 	type PlatformTypes,
-	type Bound,
 	Controllable,
 	watch,
 } from "../../foundation/kernel/index.js";
@@ -13,13 +12,10 @@ import type { DrawerProviderStore } from "./drawer-provider-store.svelte.js";
 import {
 	getSnapPointRange,
 	resolveActiveSnapPoint,
-	type ResolvedDrawerSnapPoint,
 	resolveSnapPoints,
-	type SnapPointMeasurements,
-	type SnapPointRange,
 	snapPointOffsetProgress,
 } from "./drawer-rules.js";
-import { DrawerStackStore } from "./drawer-stack-store.svelte.js";
+import { DrawerStack } from "./drawer-stack.svelte.js";
 import type {
 	DrawerContentState,
 	DrawerPopupState,
@@ -27,42 +23,12 @@ import type {
 	DrawerRootChangeEventReason,
 	DrawerRootSnapPointChangeEventDetails,
 	DrawerSnapPoint,
+	DrawerStoreProps,
+	DrawerStoreDeps,
+	ResolvedDrawerSnapPoint,
+	SnapPointMeasurements,
+	SnapPointRange,
 } from "./drawer-types.js";
-
-/** The Drawer.Root props the store reads. The `snapPoint` binding is one of the deps. */
-export interface DrawerStoreProps<T extends PlatformTypes> {
-	/** The `swipeDirection` prop: the direction a swipe dismisses the drawer in. */
-	readonly swipeDirection: SwipeDirection | undefined;
-	/** The `snapPoints` prop: the positions the drawer can rest at. */
-	readonly snapPoints: readonly DrawerSnapPoint[] | undefined;
-	/** The `snapToSequentialPoints` prop: a release moves to the next snap point only. */
-	readonly snapToSequentialPoints: boolean | undefined;
-	/** The `defaultSnapPoint` prop: the snap point a closed drawer opens at. */
-	readonly defaultSnapPoint: DrawerSnapPoint | null | undefined;
-	/** Called before the active snap point changes; it may cancel the change. */
-	readonly onSnapPointChange:
-		| ((
-				snapPoint: DrawerSnapPoint | null,
-				details: DrawerRootSnapPointChangeEventDetails<T>,
-		  ) => void)
-		| undefined;
-	/** The Root's `onOpenChange`, which the drawer's dialog calls through {@link DrawerStore.handleOpenChange}. */
-	readonly onOpenChange:
-		| ((open: boolean, details: DrawerRootChangeEventDetails<T>) => void)
-		| undefined;
-}
-
-/** What a drawer is given once, from around its Root. */
-export interface DrawerStoreDeps<T extends PlatformTypes = PlatformTypes> {
-	/** The `snapPoint` binding. */
-	readonly snapPoint: Bound<DrawerSnapPoint | null | undefined>;
-	/** The dialog the drawer is: a `DialogStore` of the `drawer` variant. */
-	readonly dialog: DialogStore<unknown, T>;
-	/** The drawer this one is nested in, whose stack it reports to. */
-	readonly parent: DrawerStore<T> | null;
-	/** The Drawer.Provider around the drawer, which it tells whether it is open. */
-	readonly provider: DrawerProviderStore | null;
-}
 
 /**
  * A drawer's state on top of its dialog's: the swipe direction, snap points and the active one,
@@ -80,9 +46,9 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 	/** The dialog the drawer is. */
 	readonly dialog: DialogStore<unknown, T>;
 	/** The drawer's place in a stack of nested drawers. */
-	readonly stack: DrawerStackStore;
+	readonly stack: DrawerStack;
 	/** The Viewport's swipe to dismiss: whether it runs and its direction. */
-	readonly swipe = new SwipeInteraction();
+	readonly swipe = new SwipeDismissal();
 
 	#viewportHeight = $state(0);
 	#rootFontSize = $state(16);
@@ -219,7 +185,7 @@ export class DrawerStore<T extends PlatformTypes = PlatformTypes> {
 		this.#props = props;
 		this.dialog = deps.dialog;
 		this.#provider = deps.provider;
-		this.stack = new DrawerStackStore({
+		this.stack = new DrawerStack({
 			parent: deps.parent?.stack ?? null,
 			dialog: deps.dialog.popup,
 		});

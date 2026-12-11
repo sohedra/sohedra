@@ -3,7 +3,7 @@ import {
 	pinnedEdges,
 	type Side,
 	type TriggerOffset,
-	ViewportContentStore,
+	ViewportContent,
 	type PositionPopupView,
 } from "@sohedra/primitives-core/foundation/position";
 import { flushSync, untrack } from "svelte";
@@ -18,9 +18,9 @@ import {
 } from "../kernel/index.js";
 import { TransitionStatusDataAttributes, waitForAnimations } from "../presence/index.js";
 import { ViewportDataAttributes } from "./position-attributes.js";
-import { PopupLayoutContext } from "./position-popup-layout.svelte.js";
-import type { Viewport, ViewportOptions } from "./position-types.js";
-import { type Dimensions, measurePopupSize, sizeVars } from "./position-viewport-size.js";
+import { PopupLayoutContext } from "./position-popup-layout-store.svelte.js";
+import type { Viewport, ViewportOptions, Dimensions } from "./position-types.js";
+import { measurePopupSize, sizeVars } from "./position-viewport-size.js";
 
 function cloneContent(container: HTMLElement): HTMLElement {
 	const clone = ownerDocument(container).createElement("div");
@@ -73,7 +73,7 @@ export function useViewport(
 	// The trigger change's offset is measured while core derives it, in the update that changes the
 	// trigger, so the new container renders with its starting style and `data-activation-direction`
 	// before the browser first styles it, whichever order Svelte runs block effects and effects in.
-	const content = new ViewportContentStore<WebTypes>({
+	const content = new ViewportContent<WebTypes>({
 		popup,
 		measureTriggerOffset: relativePosition,
 	});

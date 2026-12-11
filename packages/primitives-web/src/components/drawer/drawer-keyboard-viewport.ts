@@ -1,14 +1,7 @@
 import { userAgent } from "../../foundation/kernel/index.js";
+import type { KeyboardVisualViewport } from "./drawer-types.js";
 
 const KEYBOARD_RESIZE_THRESHOLD = 60;
-
-/** The band of the layout viewport the keyboard leaves visible. */
-export interface KeyboardVisualViewport {
-	readonly top: number;
-	readonly bottom: number;
-	/** Whether the browser is still resizing the layout viewport to the visual viewport. */
-	readonly resizing: boolean;
-}
 
 /**
  * Reads the software keyboard from the visual viewport. New Chrome on iOS shrinks `svh` for the

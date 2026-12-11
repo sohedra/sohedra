@@ -1,31 +1,13 @@
-import type { FieldRootView, ValidityFlag } from "../../foundation/form/index.js";
-import {
-	CommittedValue,
-	type Platform,
-	type PlatformTypes,
-} from "../../foundation/kernel/index.js";
+import type { FieldRootView } from "../../foundation/form/index.js";
+import { CommittedValue, type PlatformTypes } from "../../foundation/kernel/index.js";
 import { Presence } from "../../foundation/presence/index.js";
 import { errorEntriesMessage, getFormError, isFormError, showsFieldError } from "./field-rules.js";
-import type { FieldErrorEntry, FieldErrorMessage, FieldErrorState } from "./field-types.js";
-
-/** The Field.Error props the store reads. */
-export interface FieldErrorStoreProps {
-	/** When the error shows: always (`true`), for one validity flag, or whenever invalid. */
-	readonly match: boolean | ValidityFlag | undefined;
-	/**
-	 * Messages from outside the field. When given, the error shows them while there is at least one
-	 * and the field is enabled, and `match` is ignored.
-	 */
-	readonly errors?: readonly FieldErrorEntry[] | undefined;
-}
-
-/** What an error is given once, when it is built. */
-export interface FieldErrorStoreDeps<T extends PlatformTypes> {
-	/** The field the error belongs to. */
-	readonly field: FieldRootView<T>;
-	/** The platform: its scheduler times the presence. */
-	readonly platform: Platform<T>;
-}
+import type {
+	FieldErrorMessage,
+	FieldErrorState,
+	FieldErrorStoreProps,
+	FieldErrorStoreDeps,
+} from "./field-types.js";
 
 /**
  * Whether a Field.Error shows, what it says, and its presence. While it animates out it keeps the

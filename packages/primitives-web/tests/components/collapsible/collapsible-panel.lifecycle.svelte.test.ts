@@ -14,12 +14,14 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
 	NO_STEP,
-	type PanelAnimationType,
 	panelStep,
-	type PanelPhase,
 	persistsHiddenTransitionStyles,
 	renderedSize,
 } from "#lib/components/collapsible/collapsible-panel-rules.js";
+import type {
+	PanelAnimationType,
+	PanelPhase,
+} from "#lib/components/collapsible/collapsible-types.js";
 import {
 	createChangeEventDetails,
 	webPlatform,

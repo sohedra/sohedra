@@ -5,11 +5,11 @@ import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 
 import { Presence } from "../../../src/foundation/presence/index.js";
-import {
-	type PresencePhase,
-	type PresenceProps,
-	step,
-} from "../../../src/foundation/presence/presence.svelte.js";
+import type {
+	PresencePhase,
+	PresenceProps,
+} from "../../../src/foundation/presence/presence-types.js";
+import { step } from "../../../src/foundation/presence/presence.svelte.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 

@@ -1,24 +1,12 @@
 import { type PlatformTypes, watch } from "../../foundation/kernel/index.js";
 import { Presence } from "../../foundation/presence/index.js";
 import type { NavigationMenuStore } from "./navigation-menu-store.svelte.js";
-import type { NavigationMenuContentState } from "./navigation-menu-types.js";
-
-/** The NavigationMenu.Content props the store reads. */
-export interface NavigationMenuContentStoreProps {
-	/** The value of the item the content is in. */
-	readonly itemValue: unknown;
-	/** Whether the content stays mounted while closed. */
-	readonly keepMounted: boolean;
-}
-
-/** What a content is given once. */
-export interface NavigationMenuContentStoreDeps<T extends PlatformTypes> {
-	/** The navigation menu the content belongs to. */
-	readonly root: NavigationMenuStore<unknown, T>;
-}
-
-/** Where a content renders: moved into the Viewport, in place (hidden), or not at all. */
-export type NavigationMenuContentPlacement = "viewport" | "inline" | "none";
+import type {
+	NavigationMenuContentState,
+	NavigationMenuContentStoreProps,
+	NavigationMenuContentStoreDeps,
+	NavigationMenuContentPlacement,
+} from "./navigation-menu-types.js";
 
 /**
  * One item's content: open while the popup is mounted on its item, its own presence (the previous

@@ -1,6 +1,4 @@
 import {
-	type Bound,
-	type ChangeEventDetails,
 	Controllable,
 	createChangeEventDetails,
 	type PlatformEvent,
@@ -8,50 +6,12 @@ import {
 	REASONS,
 	watch,
 } from "../kernel/index.js";
-
-/** Why a filter's query changed. */
-export type FilterQueryChangeReason =
-	| typeof REASONS.inputChange
-	| typeof REASONS.inputClear
-	| typeof REASONS.clearPress
-	| typeof REASONS.popupClose;
-
-/** The details of a query change, with `cancel()` to refuse it. */
-export type FilterQueryChangeDetails<T extends PlatformTypes> = ChangeEventDetails<
-	FilterQueryChangeReason,
-	{
-		/** For `input-clear` in a multiple list: whether an item press cleared the query. */
-		isItemPress?: boolean | undefined;
-	},
-	T
->;
-
-/** The filter provider props the query reads. Its `value` binding is one of the deps. */
-export interface FilterQueryProps<T extends PlatformTypes> {
-	/** The query the popup starts with while `value` is unset. */
-	readonly defaultValue: string | undefined;
-	/** Called with a proposed query, before it is written; it may cancel the change. */
-	readonly onValueChange:
-		| ((value: string, details: FilterQueryChangeDetails<T>) => void)
-		| undefined;
-}
-
-/** The popup a query filters, as the query reads it. */
-export interface FilterQueryPopupPort {
-	readonly open: boolean;
-	/** Whether the popup is in the document, through its exit too. */
-	readonly mounted: boolean;
-}
-
-/** What a query is given once. */
-export interface FilterQueryDeps<T extends PlatformTypes> {
-	/** The `value` binding. */
-	readonly value: Bound<string | undefined>;
-	/** The popup whose input edits the query. */
-	readonly popup: FilterQueryPopupPort;
-	/** The platform's event for a change no event caused: the clear after a close. */
-	readonly closeEvent: () => PlatformEvent<T, typeof REASONS.none>;
-}
+import type {
+	FilterQueryChangeDetails,
+	FilterQueryProps,
+	FilterQueryPopupView,
+	FilterQueryDeps,
+} from "./filter-types.js";
 
 /**
  * The query of a filterable popup's input: its edits, and its life across a close. A closing popup
@@ -61,7 +21,7 @@ export interface FilterQueryDeps<T extends PlatformTypes> {
 export class FilterQuery<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => FilterQueryProps<T>;
-	readonly #popup: FilterQueryPopupPort;
+	readonly #popup: FilterQueryPopupView;
 	readonly #closeEvent: () => PlatformEvent<T, typeof REASONS.none>;
 
 	// 2. Owned objects

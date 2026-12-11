@@ -1,59 +1,16 @@
 import { flushSync } from "svelte";
 
-import { CollectionItem, type CollectionStore } from "../../foundation/collection/index.js";
+import { CollectionItem } from "../../foundation/collection/index.js";
 import type { AnyPlatformEvent, PlatformTypes } from "../../foundation/kernel/index.js";
-import type { ItemEqualityComparer } from "../../foundation/list/index.js";
 import type { ComboboxItemPress } from "./combobox-item-press.js";
 import { comboboxItemIndex } from "./combobox-rules.js";
 import type {
-	ComboboxItemMetadata,
+	ComboboxItemFacts,
 	ComboboxItemState,
-	ComboboxSelectionMode,
+	ComboboxItemStoreProps,
+	ComboboxItemComboboxView,
+	ComboboxItemStoreDeps,
 } from "./combobox-types.js";
-
-/** The Combobox.Item props the store reads. */
-export interface ComboboxItemStoreProps {
-	/** The item's value. */
-	readonly value: unknown;
-	/** Whether the item ignores user interaction. */
-	readonly disabled: boolean;
-	/** The item's index in the list, in place of its place in document order. */
-	readonly index: number | undefined;
-}
-
-/** A combobox, as its items read it. */
-export interface ComboboxItemComboboxPort<T extends PlatformTypes> {
-	/** The rendered items, in document order, with their values. */
-	readonly collection: CollectionStore<T, ComboboxItemMetadata>;
-	readonly disabled: boolean;
-	readonly readOnly: boolean;
-	/** How the combobox selects: one value, several, or none. */
-	readonly mode: ComboboxSelectionMode;
-	/** Whether pressing an item submits the owning form. */
-	readonly submitOnItemClick: boolean;
-	/** Whether the app virtualizes the items. */
-	readonly virtualized: boolean;
-	/** The filtered items' values, which a virtualized item finds its index among. */
-	readonly items: { readonly filteredValues: readonly unknown[] };
-	/** Whether two item values are the same item's. */
-	readonly isItemEqualToValue: ItemEqualityComparer;
-	/** Whether `itemValue` is selected. */
-	isSelected(itemValue: unknown): boolean;
-	/** Whether the item at `index` is highlighted. */
-	isActive(index: number): boolean;
-	/** Selects `itemValue` for a press; `href` is a pressed link's. */
-	selectItem(itemValue: unknown, event: AnyPlatformEvent<T>, href: string | null): void;
-	/** Submits the combobox's form. */
-	submitForm(): void;
-}
-
-/** What an item is given once, when it is built. */
-export interface ComboboxItemStoreDeps<T extends PlatformTypes> {
-	/** The combobox the item belongs to. */
-	readonly combobox: ComboboxItemComboboxPort<T>;
-	/** The presses its items follow together. */
-	readonly press: ComboboxItemPress<T>;
-}
 
 /**
  * One item of a combobox: its place in the list, its state, and the presses that select it. The
@@ -62,12 +19,12 @@ export interface ComboboxItemStoreDeps<T extends PlatformTypes> {
 export class ComboboxItemStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => ComboboxItemStoreProps;
-	readonly #combobox: ComboboxItemComboboxPort<T>;
+	readonly #combobox: ComboboxItemComboboxView<T>;
 	readonly #press: ComboboxItemPress<T>;
 
 	// 2. Owned objects
 	/** The item's place in the combobox's collection. */
-	readonly entry: CollectionItem<T, ComboboxItemMetadata>;
+	readonly entry: CollectionItem<T, ComboboxItemFacts>;
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** The item's index in the combobox's collection. */
@@ -114,7 +71,7 @@ export class ComboboxItemStore<T extends PlatformTypes = PlatformTypes> {
 		this.#press = deps.press;
 		// One object for the item's life, so the registration stays: its getter is read when the
 		// combobox needs it.
-		const metadata: ComboboxItemMetadata = {
+		const metadata: ComboboxItemFacts = {
 			get value() {
 				return props().value;
 			},

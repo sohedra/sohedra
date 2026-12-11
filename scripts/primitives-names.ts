@@ -1,6 +1,6 @@
 // The word list of contributing/glossary.md, on the type, interface and class names the primitives
-// declare: `…State` names only a part's public state; no name ends in a word the list leaves out
-// (`…Intent`, `…ContextValue`, `…Config`, `…Manager` and the rest).
+// declare: `…State` names only a part's public state; a `…Store` is built by a part; no name ends in
+// a word the list leaves out (`…Intent`, `…ContextValue`, `…Config`, `…Manager` and the rest).
 //
 //   node scripts/primitives-names.ts
 
@@ -15,7 +15,7 @@ import { sourceFiles } from "./source-files.ts";
 /** Endings the word list leaves out, each with what to use instead. */
 export const BANNED_ENDINGS: Record<string, string> = {
 	Intent: "a `…Store` for state, an intent for a change",
-	ContextValue: "a context holds a port",
+	ContextValue: "a context holds a view",
 	Config: "`…Props` and `…Deps` for a store or building block, `…Options` for a call",
 	Manager: "name what it holds or decides",
 	Keys: "a platform's input table is a key map: `…KeyMap`",
@@ -24,6 +24,11 @@ export const BANNED_ENDINGS: Record<string, string> = {
 	Helper: "name the idea",
 	Util: "name the idea",
 	Utils: "name the idea",
+	Port: 'what one block reads of another is a `…View`; "port" names the `Platform` contract',
+	Interaction:
+		"a block that turns a host's facts into intents is a plain noun for its behavior (`Dismissal`)",
+	Source: "what a host reports to core is `…Facts`",
+	Info: "what a host reports to core is `…Facts`",
 };
 
 const DECLARATION =
@@ -34,6 +39,10 @@ const DECLARATION =
  * component's parts list holds. "todo:" marks a name to change.
  */
 const EXEMPTIONS: Record<string, string> = {
+	"packages/primitives-core/src/foundation/popup/popup-store.svelte.ts#PopupStore":
+		"todo: each popup kind's store owns it; it is named for what it keeps when the popup splits into units.",
+	"packages/primitives-core/src/foundation/form/form-types.ts#ValiditySource":
+		"todo: the field reads its controls' validity from `Platform`, an environment fact.",
 	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteArrowState":
 		"The public state of Autocomplete.Arrow, which renders Combobox.Arrow under Autocomplete's name.",
 	"packages/primitives-web/src/components/autocomplete/autocomplete-types.ts#AutocompleteBackdropState":
@@ -121,14 +130,21 @@ const EXEMPTIONS: Record<string, string> = {
 /** Where a declared name in the primitives packages of `root` breaks the word list. */
 export function checkPrimitivesNames(root: string): string[] {
 	const findings: Finding[] = [];
+	const stores = new Map<string, string>();
+	const builtByParts = new Set<string>();
 	for (const pkg of PRIMITIVES) {
 		const src = join(root, "packages", pkg, "src");
 		if (!existsSync(src)) continue;
 		const parts = partNames(root);
 		for (const { file, path } of sourceFiles(root, { under: src, names: /\.(?:ts|svelte)$/ })) {
 			const { code } = codeText(readFileSync(path, "utf8"), file, { strings: true });
+			if (file.endsWith(".svelte")) {
+				for (const built of code.matchAll(/\bnew\s+([A-Z]\w*Store)\b/g))
+					builtByParts.add(built[1]!);
+			}
 			for (const match of code.matchAll(DECLARATION)) {
 				const name = match[1] ?? match[2]!;
+				if (match[0].includes("class") && name.endsWith("Store")) stores.set(name, file);
 				const key = `${file}#${name}`;
 				const ending = Object.keys(BANNED_ENDINGS).find((word) => name.endsWith(word));
 				if (ending !== undefined) {
@@ -144,11 +160,18 @@ export function checkPrimitivesNames(root: string): string[] {
 				) {
 					findings.push({
 						key,
-						message: `${file}: ${name} isn't a part's public state (<Component><Part>State). Name what a needer reads \`…View\` or \`…Port\`, constructor inputs \`…Props\`/\`…Deps\`, a call's options \`…Options\`.`,
+						message: `${file}: ${name} isn't a part's public state (<Component><Part>State). Name what a needer reads \`…View\`, constructor inputs \`…Props\`/\`…Deps\`, a call's options \`…Options\`.`,
 					});
 				}
 			}
 		}
+	}
+	for (const [name, file] of stores) {
+		if (builtByParts.has(name)) continue;
+		findings.push({
+			key: `${file}#${name}`,
+			message: `${file}: ${name} isn't built by a part, so it isn't a store. Name it for what it holds or does.`,
+		});
 	}
 	return unexempted(findings, EXEMPTIONS, "scripts/primitives-names.ts");
 }

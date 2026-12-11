@@ -4,24 +4,13 @@
 
 import { getNodeName, isShadowRoot, ownerDocument, pageShared } from "../kernel/index.js";
 import { INERT_MARKER } from "../popup-base/index.js";
-
-type Undo = () => void;
-
-/** The locks on one attribute, and the elements that had it before the first lock. */
-interface AttributeLocks {
-	readonly counts: WeakMap<Element, number>;
-	readonly uncontrolled: WeakSet<Element>;
-}
-
-/**
- * The locks every copy of the library on a page shares, so one copy's release never unhides what
- * another's lock still holds. Plain data: copies with the same key read and write it alike.
- */
-interface MarkLocks {
-	ariaHidden: AttributeLocks;
-	marker: AttributeLocks;
-	count: number;
-}
+import type {
+	Undo,
+	AttributeLocks,
+	MarkLocks,
+	MarkedAttribute,
+	MarkOthersOptions,
+} from "./focus-types.js";
 
 const MARK_LOCKS_KEY = "sohedra.mark-others.v2";
 
@@ -35,13 +24,6 @@ function createMarkLocks(): MarkLocks {
 		marker: createAttributeLocks(),
 		count: 0,
 	};
-}
-
-/** How markOthers reads, sets and removes one attribute. */
-interface MarkedAttribute {
-	readonly name: string;
-	readonly value: string;
-	isSet(element: Element): boolean;
 }
 
 const ARIA_HIDDEN: MarkedAttribute = {
@@ -82,16 +64,6 @@ function release(element: Element, attribute: MarkedAttribute, locks: AttributeL
 		}
 		locks.uncontrolled.delete(element);
 	}
-}
-
-interface MarkOthersOptions {
-	/**
-	 * Whether outside elements get `aria-hidden`. Live regions stay exposed, but not
-	 * `aria-live="off"` ones: that value makes no live region.
-	 */
-	ariaHidden?: boolean | undefined;
-	/** Whether outside elements get the inert marker. */
-	mark?: boolean | undefined;
 }
 
 function unwrapHost(node: Node | null): Element | null {

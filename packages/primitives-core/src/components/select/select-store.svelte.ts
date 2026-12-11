@@ -1,10 +1,6 @@
 import { untrack } from "svelte";
 
-import {
-	CollectionStore,
-	Typeahead,
-	type TypeaheadList,
-} from "../../foundation/collection/index.js";
+import { OrderedItems, Typeahead, type TypeaheadList } from "../../foundation/collection/index.js";
 import {
 	type FieldRootView,
 	type FieldsetView,
@@ -13,10 +9,9 @@ import {
 } from "../../foundation/form/index.js";
 import {
 	type AnyPlatformEvent,
-	type Bound,
 	ClaimedValue,
 	createChangeEventDetails,
-	type KeyInput,
+	type KeyFacts,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
@@ -24,28 +19,20 @@ import {
 	watch,
 } from "../../foundation/kernel/index.js";
 import {
-	type HighlightInput,
-	type ListFocus,
-	type ListHighlightDetails,
+	type HighlightModality,
 	ListHighlightReport,
 	ListNavigation,
 	type ListPopupView,
 	listPressOpen,
 	type ListTriggerPress,
-	ListValueStore,
-	type ListValueStoreProps,
+	ListValue,
 } from "../../foundation/list/index.js";
-import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
-import {
-	PopupStore,
-	type PopupStoreDeps,
-	type PopupStoreKind,
-	type PopupStoreProps,
-} from "../../foundation/popup/index.js";
+import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
+import { PopupStore, type PopupStoreKind } from "../../foundation/popup/index.js";
 import type { PositionerStore, Side } from "../../foundation/position/index.js";
 import { SELECT_BEHAVIOR } from "./select-behavior.js";
-import { SelectFilterMode, type SelectFilterProviderPort } from "./select-filter-mode.svelte.js";
-import { SelectMouseUpStore } from "./select-mouse-up-store.svelte.js";
+import { SelectFilterMode } from "./select-filter-mode.svelte.js";
+import { SelectMouseUp } from "./select-mouse-up.svelte.js";
 import { selectInstantType, selectListNavigation } from "./select-rules.js";
 import { SelectScrollArrows } from "./select-scroll-arrows.svelte.js";
 import { SelectSelectedIndex } from "./select-selected-index.svelte.js";
@@ -53,60 +40,17 @@ import type {
 	SelectArrowState,
 	SelectBackdropState,
 	SelectIconState,
-	SelectItemMetadata,
+	SelectItemFacts,
 	SelectItemPressEvent,
 	SelectItems,
 	SelectPopupState,
 	SelectPositionerState,
 	SelectValueState,
 	SelectRootChangeEventDetails,
-	SelectRootOpenChangeEventDetails,
+	Details,
+	SelectStoreProps,
+	SelectStoreDeps,
 } from "./select-types.js";
-
-type Details<T extends PlatformTypes> = SelectRootOpenChangeEventDetails<T>;
-
-/** The Select.Root props the store reads. The `open` and `value` bindings are deps. */
-export interface SelectStoreProps<T extends PlatformTypes>
-	extends PopupStoreProps<Details<T>>, ListValueStoreProps<SelectRootChangeEventDetails<T>> {
-	/** The items the Value part reads labels from. */
-	readonly items: SelectItems | undefined;
-	/** The `id` prop: the select's id, unless its Field gives one. */
-	readonly id: string | undefined;
-	/** Whether the select ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** Whether the user may not choose another item. */
-	readonly readOnly: boolean | undefined;
-	/** Whether a value must be chosen before a form submits. */
-	readonly required: boolean | undefined;
-	/** Whether the open select locks the page scroll and blocks outside presses. */
-	readonly modal: boolean | undefined;
-	/** Whether moving the pointer over items highlights them. */
-	readonly highlightItemOnHover: boolean | undefined;
-	/** Called with the highlighted item's value (`undefined` for none) each time it changes. */
-	readonly onItemHighlighted:
-		| ((itemValue: unknown, details: ListHighlightDetails<T>) => void)
-		| undefined;
-}
-
-/** What a select is given once, from around its Root. */
-export interface SelectStoreDeps<T extends PlatformTypes> extends PopupStoreDeps<T> {
-	/** The `value` binding. */
-	readonly value: Bound<unknown>;
-	/** The field the select is in: `NULL_FIELD` outside a Field. */
-	readonly field: FieldRootView<T>;
-	/** The fieldset around the select: disabling it disables the select. `NULL_FIELDSET` outside one. */
-	readonly fieldset: FieldsetView;
-	/** The labelable the select is in: `NULL_LABELABLE` outside one. */
-	readonly labelable: LabelableView;
-	/** The select's id when neither the `id` prop nor a Field gives one. */
-	readonly defaultId: string;
-	/** How the platform moves focus to an item of the list and brings it into view. */
-	readonly listFocus: ListFocus<T>;
-	/** The platform's event for a change no event caused: the highlight an opening sets. */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
-	/** The Select.FilterProvider around the Root, which makes the select filterable; `null` for none. */
-	readonly filter: SelectFilterProviderPort<T> | null;
-}
 
 const SELECT_KIND: PopupStoreKind = {
 	name: "Select",
@@ -130,11 +74,11 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 
 	// 2. Owned objects
 	/** The select's popup: its open state and pipeline, triggers and dismissal. */
-	readonly popup: PopupStore<unknown, T, Details<T>, OpenChangeSource>;
+	readonly popup: PopupStore<unknown, T, Details<T>, OpenChangeFacts>;
 	/** The items of the popup, in document order, with their values. */
-	readonly collection: CollectionStore<T, SelectItemMetadata<T>>;
+	readonly collection: OrderedItems<T, SelectItemFacts<T>>;
 	/** The value: which items hold it, how it submits, what the field sees. */
-	readonly selection: ListValueStore<T, SelectRootChangeEventDetails<T>>;
+	readonly selection: ListValue<T, SelectRootChangeEventDetails<T>>;
 	readonly #selectedIndex: SelectSelectedIndex;
 	/** The select's id: a Field's control id, the prop, or generated. */
 	readonly rootId: LabelableControlId;
@@ -145,7 +89,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	/** The scroll arrows: how many are mounted, and which the scroll position shows. */
 	readonly scrollArrows: SelectScrollArrows = new SelectScrollArrows();
 	/** Whether a mouse release over an item selects it. */
-	readonly mouseUp: SelectMouseUpStore;
+	readonly mouseUp: SelectMouseUp;
 	/** Arrow-key and pointer navigation of the items. */
 	readonly listNavigation: ListNavigation<T>;
 	/** Tells the app which item is highlighted (`onItemHighlighted`). */
@@ -283,16 +227,16 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 		this.#fieldset = deps.fieldset;
 		this.labelable = deps.labelable;
 		this.#focusTimeout = new Timeout(scheduler);
-		this.mouseUp = new SelectMouseUpStore(() => ({ open: this.popup.open }), {
+		this.mouseUp = new SelectMouseUp(() => ({ open: this.popup.open }), {
 			scheduler,
 		});
-		const collection = new CollectionStore<T, SelectItemMetadata<T>>({
+		const collection = new OrderedItems<T, SelectItemFacts<T>>({
 			order: deps.platform.order,
 		});
 		this.collection = collection;
 		// The getters below live in object literals, with their own `this`.
 		const select = () => this;
-		this.selection = new ListValueStore<T, SelectRootChangeEventDetails<T>>(props, {
+		this.selection = new ListValue<T, SelectRootChangeEventDetails<T>>(props, {
 			name: "Select",
 			value: deps.value,
 			list: {
@@ -513,7 +457,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	navigate = (
 		index: number | null,
-		input: HighlightInput,
+		input: HighlightModality,
 		event: AnyPlatformEvent<T> | undefined,
 	): void => {
 		if (index === null && !this.popup.open) {
@@ -529,7 +473,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	 * A key went down on the trigger or the popup: typing jumps to an item, highlighting it while
 	 * open and selecting it while closed. Returns whether to stop the key.
 	 */
-	typeaheadKeyDown = (input: KeyInput, event: PlatformEvent<T, typeof REASONS.none>): boolean => {
+	typeaheadKeyDown = (input: KeyFacts, event: PlatformEvent<T, typeof REASONS.none>): boolean => {
 		if (!this.typeaheadEnabled) {
 			return false;
 		}
@@ -600,7 +544,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 	pressItem = (
 		itemValue: unknown,
 		event: SelectItemPressEvent<T>,
-		source: OpenChangeSource = {},
+		source: OpenChangeFacts = {},
 	): boolean => {
 		if (!this.interactive) {
 			return false;

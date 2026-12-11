@@ -10,16 +10,13 @@ import {
 	positionerMiddleware,
 	type PositionerMiddlewareOptions,
 } from "../../../src/foundation/position/index.js";
-import {
-	measuredArrow,
-	type PlatformPositioning,
-} from "../../../src/foundation/position/position-positioner-middleware.js";
-import {
-	type Rect,
-	shiftLimitOffset,
-	type Size,
-	snapLength,
-} from "../../../src/foundation/position/position-rules.js";
+import { measuredArrow } from "../../../src/foundation/position/position-positioner-middleware.js";
+import { shiftLimitOffset, snapLength } from "../../../src/foundation/position/position-rules.js";
+import type {
+	PlatformPositioning,
+	Rect,
+	Size,
+} from "../../../src/foundation/position/position-types.js";
 
 const DEFAULTS: PositionerMiddlewareOptions = {
 	side: "bottom",

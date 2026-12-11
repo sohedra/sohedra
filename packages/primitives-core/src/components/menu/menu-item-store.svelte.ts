@@ -1,60 +1,15 @@
-import { CollectionItem, type CollectionStore } from "../../foundation/collection/index.js";
+import { CollectionItem } from "../../foundation/collection/index.js";
 import type { PlatformEvent, PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
-import type { ContextMenuItemReleaseSource } from "../context-menu/index.js";
-import type { MenuItemState, MenuLinkItemState } from "./menu-types.js";
-
-/** The menu an item sits in, as the item reads it. Its names are the menu store's own. */
-export interface MenuItemMenuPort<T extends PlatformTypes> {
-	/** The menu's items in document order, which the item joins. */
-	readonly collection: CollectionStore<T>;
-	/** Whether the menu ignores user interaction. */
-	readonly disabled: boolean;
-	/** Whether a typeahead session is in progress (Space then types instead of pressing). */
-	readonly typing: boolean;
-	/** Whether the menu filters: its input holds real focus, so no item is a tab stop. */
-	readonly filter: object | null;
-	/** The press-and-release gesture: whether a release on an item activates it. */
-	readonly pressGesture: { readonly allowed: boolean };
-	/** Whether the item at `index` is highlighted. */
-	isActive(index: number): boolean;
-	/** The pointer moved over the item `target`: the menu's other submenus close. */
-	itemHovered(target: T["element"] | null): void;
-	/** An item press closes every open menu of the tree. */
-	closeTree(
-		reason: typeof REASONS.itemPress,
-		event: PlatformEvent<T, typeof REASONS.itemPress>,
-	): void;
-}
-
-/** The context menu an item sits in, as the item reads it. */
-export interface MenuItemContextMenuPort {
-	/** A mouse release on an item; returns whether it may activate it. */
-	itemReleased(release: ContextMenuItemReleaseSource): boolean;
-}
-
-/** The props of an item the store reads. */
-export interface MenuItemStoreProps {
-	/** Whether the item ignores user interaction (its parents' are added). */
-	readonly disabled: boolean;
-	/** Whether a press closes the menu tree. */
-	readonly closeOnClick: boolean;
-}
-
-/** What an item is given once, when it is built. */
-export interface MenuItemStoreDeps<T extends PlatformTypes> {
-	/** The menu the item is in. */
-	readonly menu: MenuItemMenuPort<T>;
-	/** The context menu around the menu, whose opening release has its own rules; `null` outside. */
-	readonly contextMenu: MenuItemContextMenuPort | null;
-	/**
-	 * What the item is: a link is never disabled, and a release never activates a submenu trigger,
-	 * which opens its submenu instead. @default "item"
-	 */
-	readonly kind?: MenuItemKind | undefined;
-}
-
-/** What a menu item is: a plain, checkbox or radio item, a link, or a submenu trigger. */
-export type MenuItemKind = "item" | "link" | "submenu-trigger";
+import type { ContextMenuItemReleaseFacts } from "../context-menu/index.js";
+import type {
+	MenuItemState,
+	MenuLinkItemState,
+	MenuItemMenuView,
+	MenuItemContextMenuView,
+	MenuItemStoreProps,
+	MenuItemStoreDeps,
+	MenuItemKind,
+} from "./menu-types.js";
 
 /**
  * One item of a menu (Menu.Item, Menu.LinkItem, and the item a checkbox item, a radio item or a
@@ -64,8 +19,8 @@ export type MenuItemKind = "item" | "link" | "submenu-trigger";
 export class MenuItemStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => MenuItemStoreProps;
-	readonly #menu: MenuItemMenuPort<T>;
-	readonly #contextMenu: MenuItemContextMenuPort | null;
+	readonly #menu: MenuItemMenuView<T>;
+	readonly #contextMenu: MenuItemContextMenuView | null;
 	readonly #kind: MenuItemKind;
 
 	// 2. Owned objects
@@ -126,7 +81,7 @@ export class MenuItemStore<T extends PlatformTypes = PlatformTypes> {
 	 * focuses and clicks the item now: the press was held long enough, and in a context menu the
 	 * release isn't the one that opened it.
 	 */
-	released = (release: ContextMenuItemReleaseSource): boolean => {
+	released = (release: ContextMenuItemReleaseFacts): boolean => {
 		if (this.#contextMenu && !this.#contextMenu.itemReleased(release)) {
 			return false;
 		}

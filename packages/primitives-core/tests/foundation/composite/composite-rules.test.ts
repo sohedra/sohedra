@@ -3,13 +3,13 @@
 // hidden and skipped items, the modifiers that stop it, and a text field keeping its caret's keys.
 import { describe, expect, it } from "vitest";
 
-import type { ItemInfo, NavigableList } from "../../../src/foundation/collection/index.js";
+import type { ItemFacts, NavigableList } from "../../../src/foundation/collection/index.js";
 import {
 	getRovingStep,
 	type ModifierKey,
 	type RovingStepOptions,
 } from "../../../src/foundation/composite/index.js";
-import type { KeyInput, TextDirection } from "../../../src/foundation/kernel/index.js";
+import type { KeyFacts, TextDirection } from "../../../src/foundation/kernel/index.js";
 
 /** A list of `size` items, those at `disabled` disabled and those at `hidden` hidden. */
 function list(
@@ -18,7 +18,7 @@ function list(
 ): NavigableList {
 	return {
 		size,
-		facts: (index): ItemInfo => ({
+		facts: (index): ItemFacts => ({
 			label: String(index),
 			disabled: options.disabled?.includes(index) ?? false,
 			hidden: options.hidden?.includes(index) ?? false,
@@ -27,7 +27,7 @@ function list(
 	};
 }
 
-function key(value: string, modifiers: Partial<KeyInput> = {}): KeyInput {
+function key(value: string, modifiers: Partial<KeyFacts> = {}): KeyFacts {
 	return {
 		key: value,
 		shiftKey: false,

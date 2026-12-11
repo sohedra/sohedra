@@ -7,15 +7,12 @@ import type {
 	ComboboxItemStore,
 	ComboboxStore,
 } from "@sohedra/primitives-core/combobox";
-import type { CollectionStore } from "@sohedra/primitives-core/foundation/collection";
+import type { OrderedItems } from "@sohedra/primitives-core/foundation/collection";
 import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
-import type { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
 import type { PositionerStore } from "@sohedra/primitives-core/foundation/position";
 
 import type { WebTypes } from "../../foundation/kernel/index.js";
-
-/** A combobox's Portal, as its Positioner reads it. */
-export type ComboboxPortalView = Pick<PopupPortalStore<WebTypes>, "keepMounted">;
+import type { ComboboxPortalView } from "./combobox-types.js";
 
 /** The combobox a part sits in: Combobox.Root and Autocomplete.Root set its store. */
 export const ComboboxRootContext = defineContext<ComboboxStore<WebTypes>>("Combobox.Root");
@@ -31,7 +28,7 @@ export const ComboboxItemContext = defineContext<ComboboxItemStore<WebTypes>>("C
 export const ComboboxGroupContext = defineContext<ComboboxGroupStore>("Combobox.Group");
 
 /** The chips of Combobox.Chips, in document order. */
-export const ComboboxChipsContext = defineContext<CollectionStore<WebTypes>>("Combobox.Chips");
+export const ComboboxChipsContext = defineContext<OrderedItems<WebTypes>>("Combobox.Chips");
 
 /** The chip a part sits in: Combobox.Chip sets its store. */
 export const ComboboxChipContext = defineContext<ComboboxChipStore<WebTypes>>("Combobox.Chip");

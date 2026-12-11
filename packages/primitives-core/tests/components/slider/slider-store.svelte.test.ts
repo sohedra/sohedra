@@ -4,12 +4,12 @@
 import { flushSync } from "svelte";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
-import {
-	SliderStore,
-	type SliderStoreDeps,
-	type SliderStoreProps,
-} from "../../../src/components/slider/slider-store.svelte.js";
-import type { SliderValue } from "../../../src/components/slider/slider-types.js";
+import { SliderStore } from "../../../src/components/slider/slider-store.svelte.js";
+import type {
+	SliderValue,
+	SliderStoreDeps,
+	SliderStoreProps,
+} from "../../../src/components/slider/slider-types.js";
 import {
 	type FieldRootView,
 	type FieldsetView,

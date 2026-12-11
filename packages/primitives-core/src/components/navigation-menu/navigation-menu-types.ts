@@ -1,6 +1,15 @@
-import type { ChangeEventDetails, PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
+import type {
+	ChangeEventDetails,
+	PlatformTypes,
+	REASONS,
+	Rect,
+	InteractionEventType,
+	Bound,
+} from "../../foundation/kernel/index.js";
+import type { PopupStoreDeps } from "../../foundation/popup/index.js";
 import type { Align, Side } from "../../foundation/position/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
+import type { NavigationMenuStore } from "./navigation-menu-store.svelte.js";
 
 /** The direction another trigger was activated from (`data-activation-direction`). */
 export type NavigationMenuActivationDirection = "left" | "right" | "up" | "down" | null;
@@ -130,3 +139,100 @@ export interface NavigationMenuArrowState {
 	/** Whether the arrow cannot be centered on the anchor. */
 	uncentered: boolean;
 }
+
+/** Where the previous and the newly activated trigger sit, measured by the platform. */
+export interface ActivationRects {
+	readonly previous: Pick<Rect, "x" | "y">;
+	readonly next: Pick<Rect, "x" | "y">;
+}
+
+/** The NavigationMenu.Trigger props the store reads. */
+export interface NavigationMenuTriggerStoreProps<T extends PlatformTypes> {
+	/** The value of the item the trigger is in. */
+	readonly itemValue: unknown;
+	/** Whether the trigger ignores user interaction. */
+	readonly disabled: boolean;
+	/** The trigger element, once mounted. */
+	readonly element: T["element"] | null;
+}
+
+/** What a trigger is given once. */
+export interface NavigationMenuTriggerStoreDeps<T extends PlatformTypes> {
+	/** The navigation menu the trigger belongs to. */
+	readonly root: NavigationMenuStore<unknown, T>;
+}
+
+export type EventDetails<T extends PlatformTypes> = Omit<
+	NavigationMenuRootChangeEventDetails<T>,
+	"preventUnmountOnClose"
+>;
+
+/** The interaction that activates a trigger, in core's vocabulary. */
+export type ActivationEventType = Extract<InteractionEventType, "click" | "mouseenter" | "keydown">;
+
+/** The NavigationMenu.Root props the store reads. The `value` binding is one of the deps. */
+export interface NavigationMenuStoreProps<Value, T extends PlatformTypes> {
+	/** The `defaultValue` prop: the item first open. */
+	readonly defaultValue: Value | null | undefined;
+	/** Called when the open item changes; it may cancel the change. */
+	readonly onValueChange:
+		| ((value: Value | null, details: NavigationMenuRootChangeEventDetails<T>) => void)
+		| undefined;
+	/** Called once the popup's enter or exit animations finished. */
+	readonly onOpenChangeComplete: ((open: boolean) => void) | undefined;
+	/** How long the pointer rests on a trigger before its content opens. */
+	readonly delay: number | undefined;
+	/** How long the menu waits before closing once the pointer left. */
+	readonly closeDelay: number | undefined;
+	/** The axis the items are laid out along. */
+	readonly orientation: NavigationMenuOrientation | undefined;
+}
+
+/** What a navigation menu is given once, from around its Root. */
+export interface NavigationMenuStoreDeps<Value, T extends PlatformTypes> extends Omit<
+	PopupStoreDeps<T>,
+	"open" | "nested"
+> {
+	/** The `value` binding. */
+	readonly value: Bound<Value | null | undefined>;
+	/**
+	 * The navigation menu this one is nested in (a Root inside another one's Content). Only such a
+	 * menu is nested; one inside another kind of popup is a top-level menu.
+	 */
+	readonly parent: NavigationMenuStore<unknown, T> | null;
+	/** The menu's node in the popup tree: popups inside its parts are its children. */
+	readonly nodeId: string;
+	/** The enclosing popup's node, if any. */
+	readonly parentNodeId: string | null;
+}
+
+/** The menu unmounted after a close that returns focus: the platform focuses `trigger` if lost. */
+export interface NavigationMenuReturnFocus<T extends PlatformTypes> {
+	readonly trigger: T["element"];
+	/** The platform moved focus to the trigger. */
+	readonly focused: () => void;
+}
+
+/** The events a navigation menu emits for its platform. */
+export type NavigationMenuEvents<T extends PlatformTypes> = {
+	returnfocus: NavigationMenuReturnFocus<T>;
+};
+
+export type Details<T extends PlatformTypes> = NavigationMenuRootChangeEventDetails<T>;
+
+/** The NavigationMenu.Content props the store reads. */
+export interface NavigationMenuContentStoreProps {
+	/** The value of the item the content is in. */
+	readonly itemValue: unknown;
+	/** Whether the content stays mounted while closed. */
+	readonly keepMounted: boolean;
+}
+
+/** What a content is given once. */
+export interface NavigationMenuContentStoreDeps<T extends PlatformTypes> {
+	/** The navigation menu the content belongs to. */
+	readonly root: NavigationMenuStore<unknown, T>;
+}
+
+/** Where a content renders: moved into the Viewport, in place (hidden), or not at all. */
+export type NavigationMenuContentPlacement = "viewport" | "inline" | "none";

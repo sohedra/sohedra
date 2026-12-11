@@ -1,6 +1,7 @@
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import { detachedPopupDeps, PopupHandle } from "../../foundation/popup/index.js";
-import { PopoverStore, type PopoverStoreProps } from "./popover-store.svelte.js";
+import { PopoverStore } from "./popover-store.svelte.js";
+import type { PopoverStoreProps } from "./popover-types.js";
 
 /** The inert store a handle exposes while no Popover.Root is attached: it never opens. */
 function createDetachedPopoverStore<Payload>(): PopoverStore<Payload> {

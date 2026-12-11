@@ -1,6 +1,5 @@
 import {
 	createChangeEventDetails,
-	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
 } from "../../foundation/kernel/index.js";
@@ -9,44 +8,16 @@ import {
 	isTouchLikePointerType,
 	type PointerPress,
 	PressAndHold,
-	type PressAndHoldListeners,
 } from "../../foundation/press/index.js";
 import type { NumberFieldStore } from "./number-field-store.svelte.js";
-import type { NumberFieldIncrementState, StepModifiers } from "./number-field-types.js";
-
-type PressReason = typeof REASONS.incrementPress | typeof REASONS.decrementPress;
-
-/** A press on a stepper: the platform's event and the modifier keys it carried. */
-export interface StepperInput<T extends PlatformTypes> {
-	/** The platform's event for the press. */
-	readonly event: PlatformEvent<T, PressReason>;
-	/** The modifier keys held: alt steps by `smallStep`, shift by `largeStep`. */
-	readonly modifiers: StepModifiers;
-}
-
-/** The facts of a click on a stepper. */
-export interface StepperClickSource {
-	/** Whether a handler before the stepper's prevented the click. */
-	readonly defaultPrevented: boolean;
-	/** The click count: `0` for a keyboard or assistive click. */
-	readonly detail: number;
-}
-
-/** The Increment or Decrement props the store reads. */
-export interface NumberFieldStepperStoreProps {
-	/** Whether the button ignores user interaction. */
-	readonly disabled: boolean | undefined;
-}
-
-/** What a stepper is given once, when it is built. */
-export interface NumberFieldStepperStoreDeps<T extends PlatformTypes> {
-	/** The number field the stepper steps. */
-	readonly root: NumberFieldStore<T>;
-	/** The platform's listeners for a hold: the release anywhere, the blocked context menu. */
-	readonly listeners: PressAndHoldListeners<StepperInput<T>>;
-	/** Whether the stepper increments (NumberField.Increment) or decrements. */
-	readonly isIncrement: boolean;
-}
+import type {
+	NumberFieldIncrementState,
+	PressReason,
+	StepperPressFacts,
+	StepperClickFacts,
+	NumberFieldStepperStoreProps,
+	NumberFieldStepperStoreDeps,
+} from "./number-field-types.js";
 
 /**
  * NumberField.Increment's or Decrement's state and press handling: a click steps once, a pointer
@@ -63,7 +34,7 @@ export class NumberFieldStepperStore<T extends PlatformTypes = PlatformTypes> {
 
 	// 2. Owned objects
 	/** The press-and-hold gesture; the platform reports its pointer and mouse input to it. */
-	readonly pressAndHold: PressAndHold<StepperInput<T>>;
+	readonly pressAndHold: PressAndHold<StepperPressFacts<T>>;
 
 	// 3. State
 	// Nothing renders it: the number the next step starts from (typed text just applied), else the
@@ -110,7 +81,7 @@ export class NumberFieldStepperStore<T extends PlatformTypes = PlatformTypes> {
 		});
 	}
 
-	#step(input: StepperInput<T> | undefined): boolean {
+	#step(input: StepperPressFacts<T> | undefined): boolean {
 		const root = this.root;
 		// A hold always starts from a press, which carries its event.
 		const { event, modifiers } = input!;
@@ -130,7 +101,7 @@ export class NumberFieldStepperStore<T extends PlatformTypes = PlatformTypes> {
 	 * step), before a press steps from it: the next step starts from the typed number, even when the
 	 * stored value was clamped. A canceled change leaves the typed text on display.
 	 */
-	#applyTypedText(event: StepperInput<T>["event"]) {
+	#applyTypedText(event: StepperPressFacts<T>["event"]) {
 		const root = this.root;
 		this.#stepFrom = null;
 		if (!root.hasManualInput) {
@@ -155,7 +126,7 @@ export class NumberFieldStepperStore<T extends PlatformTypes = PlatformTypes> {
 	 * A click (the platform filters prevented ones). A click a press already handled, or the click a
 	 * touch hold synthesizes, is skipped; a keyboard or assistive click steps once and commits.
 	 */
-	click = (input: StepperInput<T>, source: StepperClickSource): void => {
+	click = (input: StepperPressFacts<T>, source: StepperClickFacts): void => {
 		if (!this.interactive || this.pressAndHold.shouldSkipClick(source)) {
 			return;
 		}
@@ -174,7 +145,11 @@ export class NumberFieldStepperStore<T extends PlatformTypes = PlatformTypes> {
 	 * press moves focus to the input (`focusInput`) so keys keep working; a touch-like one doesn't,
 	 * as it would open the software keyboard. Then the hold starts. Returns whether it did.
 	 */
-	pointerDown = (input: StepperInput<T>, press: PointerPress, focusInput: () => void): boolean => {
+	pointerDown = (
+		input: StepperPressFacts<T>,
+		press: PointerPress,
+		focusInput: () => void,
+	): boolean => {
 		if (!this.interactive) {
 			return false;
 		}

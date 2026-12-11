@@ -2,6 +2,7 @@ import { flushSync } from "svelte";
 
 import { webScheduler } from "../kernel/index.js";
 import { TransitionStatusDataAttributes } from "./presence-attributes.js";
+import type { WaitForAnimationsOptions } from "./presence-types.js";
 
 declare global {
 	/** Set to `true` to skip waiting for animations (for example in tests). */
@@ -14,13 +15,6 @@ function getFiniteAnimations(element: Element): Animation[] {
 		const timing = animation.effect?.getTiming();
 		return timing?.duration !== Infinity && timing?.iterations !== Infinity;
 	});
-}
-
-export interface WaitForAnimationsOptions {
-	/** Waits for `[data-starting-style]` to be removed first (an opening element). */
-	waitForStartingStyleRemoved?: boolean | undefined;
-	/** Aborts the wait. */
-	signal: AbortSignal;
 }
 
 /**

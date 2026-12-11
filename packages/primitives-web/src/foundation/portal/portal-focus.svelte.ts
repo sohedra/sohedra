@@ -1,5 +1,4 @@
 import { untrack } from "svelte";
-import type { HTMLAttributes } from "svelte/elements";
 import { on } from "svelte/events";
 
 import { FOCUS_GUARD_TYPE_ATTRIBUTE, focusGuardProps } from "../focus/index.js";
@@ -13,18 +12,9 @@ import {
 	isOutsideEvent,
 } from "../kernel/index.js";
 import { PortalContext } from "./portal-context.js";
-import { movePortalNode, type PortalMove, type PortalOptions } from "./portal-move.svelte.js";
-import { PortalStore } from "./portal-store.svelte.js";
-
-/** A portal that also manages focus across it, for a popup that takes focus. */
-export interface FocusPortal extends PortalMove {
-	/** Whether the two guards around the portal element render (an open non-modal popup). */
-	readonly guarded: boolean;
-	/** Spread on a `<span>` right before the portal element. It holds an attachment. */
-	readonly guardBefore: HTMLAttributes<HTMLSpanElement>;
-	/** Spread on a `<span>` right after the portal element. It holds an attachment. */
-	readonly guardAfter: HTMLAttributes<HTMLSpanElement>;
-}
+import { PortalElements } from "./portal-elements.svelte.js";
+import { movePortalNode } from "./portal-move.svelte.js";
+import type { FocusPortal, PortalOptions } from "./portal-types.js";
 
 /** `clip-path` hidden, out of the layout, for the `aria-owns` owner span. */
 export const ownerVisuallyHidden = "clip-path: inset(50%); position: fixed; top: 0; left: 0";
@@ -36,7 +26,7 @@ export const ownerVisuallyHidden = "clip-path: inset(50%); position: fixed; top:
  */
 export function useFocusPortal(options: () => PortalOptions): FocusPortal {
 	const parent = PortalContext.getOr(null);
-	const portal = new PortalStore();
+	const portal = new PortalElements();
 	PortalContext.set(portal);
 	const moved = movePortalNode(options, portal, parent);
 

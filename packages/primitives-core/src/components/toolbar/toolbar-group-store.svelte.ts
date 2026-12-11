@@ -1,18 +1,10 @@
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import type { ToolbarStore } from "./toolbar-store.svelte.js";
-import type { ToolbarGroupState } from "./toolbar-types.js";
-
-/** The Toolbar.Group props the store reads. */
-export interface ToolbarGroupStoreProps {
-	/** Whether the group's items ignore user interaction. */
-	readonly disabled: boolean | undefined;
-}
-
-/** What a toolbar group is given once, when it is built. */
-export interface ToolbarGroupStoreDeps<T extends PlatformTypes> {
-	/** The toolbar the group belongs to. */
-	readonly root: ToolbarStore<T>;
-}
+import type {
+	ToolbarGroupState,
+	ToolbarGroupStoreProps,
+	ToolbarGroupStoreDeps,
+} from "./toolbar-types.js";
 
 /** A toolbar group: disabled with its toolbar or on its own, and the items in it with it. */
 export class ToolbarGroupStore<T extends PlatformTypes = PlatformTypes> {

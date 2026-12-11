@@ -1,17 +1,7 @@
 import { untrack } from "svelte";
 
 import { matchItemText } from "../../foundation/list/index.js";
-import type { ComboboxSelectionMode } from "./combobox-types.js";
-
-/** What the force mount reads of its combobox. The names are the combobox store's own. */
-export interface ComboboxForceMountView {
-	readonly mode: ComboboxSelectionMode;
-	readonly items: { readonly hasItems: boolean };
-	/** The values of the list as rendered. */
-	readonly values: readonly unknown[];
-	readonly itemToStringValue: ((value: unknown) => string) | undefined;
-	readonly itemToStringLabel: ((value: unknown) => string) | undefined;
-}
+import type { ComboboxForceMountView } from "./combobox-types.js";
 
 /**
  * Whether a combobox's items are mounted (hidden) while the popup is closed, so closed typeahead

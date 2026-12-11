@@ -3,8 +3,8 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `443e94f7` (2026-11-28, the commit that adds the experts). Until a review moves it,
-`scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `74d77f86` (2026-12-11, the types move and the one-word-per-role renames). Until a
+review moves it, `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
@@ -54,6 +54,9 @@ Last reviewed: `443e94f7` (2026-11-28, the commit that adds the experts). Until 
   popup's wirings read one `PopupView`, a part's state comes from core, and lifetime work stops with
   `stop()`. The Lynx parts follow core as it is when they move in.
 - **The newest `Intl` polyfill leaves a page blank.**
+- **The layout check treats `import { type A } from …` as erased,** but under `verbatimModuleSyntax`
+  it loads the module. Only `no-import-type-side-effects` in the lint config keeps a rules file from
+  reaching runes that way; counting it as a value import would close it.
 
 ## Revisit
 

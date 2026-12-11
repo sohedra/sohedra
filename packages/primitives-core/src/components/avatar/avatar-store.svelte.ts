@@ -1,11 +1,5 @@
 import { ClaimedValue } from "../../foundation/kernel/index.js";
-import type { AvatarRootState, ImageLoadingStatus } from "./avatar-types.js";
-
-/** What an avatar reads of its image. */
-export interface AvatarImageView {
-	/** Where the image's load stands. */
-	readonly imageLoadingStatus: ImageLoadingStatus;
-}
+import type { AvatarRootState, ImageLoadingStatus, AvatarImageView } from "./avatar-types.js";
 
 /** An avatar's image loading status, which its parts render. */
 export class AvatarStore {

@@ -1,13 +1,7 @@
 // Whether a touch inside scrolling content may swipe instead of scroll: a swipe takes over only
 // at the content's scroll edge. Plain values in, plain values out; the platform measures.
 import type { Point } from "../kernel/index.js";
-import type { SwipeAxis, SwipeDirection } from "./gesture-swipe.js";
-
-/** A scroll container's position on one axis: how far it is scrolled, and how far it can be. */
-export interface ScrollMetrics {
-	readonly offset: number;
-	readonly max: number;
-}
+import type { ScrollMetrics, SwipeAxis, SwipeDirection } from "./gesture-types.js";
 
 /**
  * Whether a swipe towards `direction` starts at the scroll edge it leaves from: scrolled to the

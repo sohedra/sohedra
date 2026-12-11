@@ -1,16 +1,21 @@
 // What a popup list's navigation reads and returns: its props, the view of the popup that owns it,
 // what the platform knows about a key, and what a key did.
-import type { ListOrientation, NavigableList } from "../collection/index.js";
+import type { ListOrientation, NavigableList, OrderedItems } from "../collection/index.js";
+import type { FieldRootView } from "../form/index.js";
 import type {
 	AnyPlatformEvent,
 	ChangeEventDetails,
 	PlatformTypes,
 	REASONS,
+	GenericEventDetails,
+	PlatformEvent,
+	Scheduler,
+	Bound,
 } from "../kernel/index.js";
-import type { OpenChangeSource } from "../popup-base/index.js";
+import type { OpenChangeFacts } from "../popup-base/index.js";
 
 /** The kind of input that moved the highlight: a key, the pointer, or another reason. */
-export type HighlightInput = "keyboard" | "pointer" | undefined;
+export type HighlightModality = "keyboard" | "pointer" | undefined;
 
 /** The details a popup list's navigation opens or closes its popup with. */
 export type ListOpenChangeDetails<T extends PlatformTypes = PlatformTypes> = ChangeEventDetails<
@@ -98,11 +103,11 @@ export interface ListPopupView<T extends PlatformTypes = PlatformTypes> {
 	 */
 	navigate(
 		index: number | null,
-		input: HighlightInput,
+		input: HighlightModality,
 		event: AnyPlatformEvent<T> | undefined,
 	): void;
 	/** Opens or closes the popup. */
-	setOpen(open: boolean, details: ListOpenChangeDetails<T>, source?: OpenChangeSource): boolean;
+	setOpen(open: boolean, details: ListOpenChangeDetails<T>, source?: OpenChangeFacts): boolean;
 	/** The trigger the popup is anchored to: a nested list hands its close key on from it. */
 	readonly anchorElement?: T["element"] | null | undefined;
 	/** Where focus returns when the list closes by a key, instead of the anchor. */
@@ -138,7 +143,7 @@ export interface ListKeyResult<T extends PlatformTypes = PlatformTypes> {
 }
 
 /** What the platform knows about a key on the popup. */
-export interface ListPopupKeySource {
+export interface ListPopupKeyFacts {
 	/** Whether focus rests inside the popup. */
 	readonly fromInside: boolean;
 	/** Whether focus rests inside the popup, but not on any item. */
@@ -153,7 +158,7 @@ export interface ListPopupKeySource {
 }
 
 /** What the pointer did when it left an item. */
-export interface ListItemLeaveSource {
+export interface ListItemLeaveFacts {
 	/** Whether it was a touch. */
 	readonly touch: boolean;
 	/** Whether it moved onto another item, or onto content inside one. */
@@ -195,4 +200,181 @@ export interface ListCursor {
 	focusItemOnOpen: boolean | "auto";
 	/** Cancels the item focus the platform has queued. */
 	cancelQueuedFocus: (() => void) | null;
+}
+
+/** Whether an item's value matches a selected value (the `isItemEqualToValue` prop). */
+export type ItemEqualityComparer<Item = unknown, Value = Item> = (
+	itemValue: Item,
+	selectedValue: Value,
+) => boolean;
+
+/** What an open list's selection anchor follows when its items change. */
+export interface OpenSelectionInput {
+	/** The item values before the change, and the value the selected index located then. */
+	readonly previous: { readonly values: readonly unknown[]; readonly anchor: unknown };
+	/** The item values now. */
+	readonly values: readonly unknown[];
+	/** The value now. */
+	readonly value: unknown;
+	readonly comparer: ItemEqualityComparer;
+	readonly multiple: boolean;
+}
+
+export type ToString = ((item: unknown) => string) | undefined;
+
+/** What decides whether a list's hidden input takes part in forms. */
+export interface HiddenInputFacts {
+	/** The list is inside a field, which validates through the input. */
+	readonly inField: boolean;
+	/** The name the input submits under. */
+	readonly name: string | undefined;
+	/** The `autoComplete` the input asks the browser to fill. */
+	readonly autoComplete: string | undefined;
+	readonly required: boolean;
+}
+
+/** What a list's Value part shows without `children`: its placeholder, or the selected labels. */
+export type ListValueDisplay =
+	| { readonly placeholder: true }
+	| { readonly placeholder: false; readonly labels: readonly unknown[] };
+
+/** Why the highlight changed: a key, the pointer, or another reason (an opening, a close). */
+export type ListHighlightReason =
+	| typeof REASONS.keyboard
+	| typeof REASONS.pointer
+	| typeof REASONS.none;
+
+/** The details of a highlight change: its reason and event, and the item's index (`-1` for none). */
+export type ListHighlightDetails<T extends PlatformTypes = PlatformTypes> = GenericEventDetails<
+	ListHighlightReason,
+	{ index: number },
+	T
+>;
+
+/** What a highlight report reads from its component's props. */
+export interface ListHighlightReportProps<T extends PlatformTypes, Extra extends object> {
+	/** Called with the highlighted item's value (`undefined` for none) each time it changes. */
+	readonly onHighlight:
+		| ((itemValue: unknown, details: GenericEventDetails<ListHighlightReason, Extra, T>) => void)
+		| undefined;
+	/** Whether two item values are the same item's: an equal value at the same index is no change. */
+	readonly isItemEqualToValue: ItemEqualityComparer;
+}
+
+/** What a highlight report is given once, by the store that owns it. */
+export interface ListHighlightReportDeps<T extends PlatformTypes, Extra extends object> {
+	/** The highlight the component holds, and the item values by index. */
+	readonly list: {
+		readonly activeIndex: number | null;
+		valueAt(index: number): unknown;
+	};
+	/** The platform's event for a change no event caused (an opening, a close). */
+	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
+	/** The details' own fields for the item at `index` (`null` for none): Select's index, Menu's label. */
+	readonly extra: (index: number | null) => Extra;
+}
+
+/** What a grid step reads: the items' rows, which are disabled, and the navigable range. */
+export interface GridStepInput {
+	/** The highlighted index, `-1` for none. */
+	readonly index: number;
+	/** The number of items. */
+	readonly count: number;
+	/** The row of the item at an index (`null` for an item the list doesn't render). */
+	rowOf(index: number): unknown;
+	isDisabled(index: number): boolean;
+	readonly minIndex: number;
+	readonly maxIndex: number;
+	/** Whether a step past the first or last row wraps to the other end. */
+	readonly loop: boolean;
+	/** The columns assumed when the rows can't be read. @default 2 */
+	readonly cols?: number | undefined;
+}
+
+/** What an item focus is given once, by the list navigation that owns it. */
+export interface ListItemFocusDeps<T extends PlatformTypes> {
+	/** The popup the list belongs to, whose collection holds the items. */
+	readonly popup: ListPopupView<T>;
+	/** The platform's scheduler: a deferred focus waits a frame. */
+	readonly scheduler: Scheduler;
+	/** How the platform moves focus to an item and brings it into view. */
+	readonly focus: ListFocus<T>;
+	/** The navigation's cursor: the index to focus, and how. */
+	readonly cursor: ListCursor;
+	/** Whether focus stays outside the items (a filter input): nothing is focused, only scrolled. */
+	readonly virtual: () => boolean;
+}
+
+/** What a list's navigation is given once. */
+export interface ListNavigationDeps<T extends PlatformTypes = PlatformTypes> {
+	/** The popup the list belongs to: the component's store. */
+	readonly popup: ListPopupView<T>;
+	/** The platform's scheduler: an opening's first highlight waits for the items. */
+	readonly scheduler: Scheduler;
+	/** How the platform moves focus to an item and brings it into view. */
+	readonly focus: ListFocus<T>;
+}
+
+/** What the platform saw of a press on a list popup's trigger. */
+export interface ListTriggerPress {
+	/** `mousedown` for a pointer press, `click` for one without a pointer (a key, a program). */
+	readonly press: "mousedown" | "click";
+	/** Whether the pressed element is the trigger the popup is anchored to. */
+	readonly isAnchor: boolean;
+}
+
+/** Something a value change's details can cancel. */
+export interface Cancelable {
+	readonly isCanceled: boolean;
+}
+
+/** The Root props a list's value reads. The `value` binding is one of the deps. */
+export interface ListValueProps<Details extends Cancelable> {
+	/** The value the list starts with while `value` is unset. */
+	readonly defaultValue: unknown;
+	/** Called with a proposed value, before it is written; it may cancel the change. */
+	readonly onValueChange: ((value: unknown, details: Details) => void) | undefined;
+	/** The component's own name, used when its Field has none. */
+	readonly name: string | undefined;
+	/** Whether the value is a list of the selected item values. */
+	readonly multiple: boolean | undefined;
+	/** Turns an item value into the label the component shows. */
+	readonly itemToStringLabel: ToString;
+	/** Turns an item value into the string a form submits. */
+	readonly itemToStringValue: ToString;
+	/** Whether an item value matches the selected value; `Object.is` when unset. */
+	readonly isItemEqualToValue: ItemEqualityComparer | undefined;
+}
+
+/** What an item registers with the list's collection: at least its value. */
+export interface ListValueItemFacts {
+	readonly value: unknown;
+}
+
+/** What the value reads of its component. The names are the component store's own. */
+export interface ListValueView<T extends PlatformTypes> {
+	readonly disabled: boolean;
+	/** The items: how many, and each one's registered value. */
+	readonly collection: Pick<OrderedItems<T, ListValueItemFacts>, "size" | "entries">;
+}
+
+/** What the value is given once, by its component. */
+export interface ListValueDeps<T extends PlatformTypes, Details extends Cancelable> {
+	/** The component's name, for its development warnings. */
+	readonly name: string;
+	/** The `value` binding. */
+	readonly value: Bound<unknown>;
+	/** The component it belongs to. */
+	readonly list: ListValueView<T>;
+	/** The field the component is in: `NULL_FIELD` outside a Field. */
+	readonly field: FieldRootView<T>;
+	/** The platform's scheduler: a list emptied after it rendered items settles a microtask later. */
+	readonly scheduler: Scheduler;
+	/** The component's change details for a change no user made: autofill, the items changing. */
+	readonly noneDetails: (event: PlatformEvent<T, typeof REASONS.none>) => Details;
+	/**
+	 * Whether any value but `null` and `undefined` is a selection (a combobox's `""` too). Unset, a
+	 * single value is one when it serializes to text (a select's).
+	 */
+	readonly anyValueSelects?: boolean | undefined;
 }

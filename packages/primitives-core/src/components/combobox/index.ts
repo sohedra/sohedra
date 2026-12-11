@@ -2,7 +2,7 @@
 export { ComboboxAutocompleteValue } from "./combobox-autocomplete-value.svelte.js";
 export { ComboboxChipStore } from "./combobox-chip-store.svelte.js";
 export { ComboboxClearStore } from "./combobox-clear-store.svelte.js";
-export { type ComboboxDismissPosition, ComboboxElements } from "./combobox-elements.svelte.js";
+export { ComboboxElements } from "./combobox-elements.svelte.js";
 export { ComboboxHighlight } from "./combobox-highlight.svelte.js";
 export { ComboboxForm } from "./combobox-form.svelte.js";
 export { ComboboxGroupStore } from "./combobox-group-store.svelte.js";
@@ -34,6 +34,60 @@ export {
 export { ComboboxSelectedIndex } from "./combobox-selected-index.svelte.js";
 export { ComboboxTriggerStore } from "./combobox-trigger-store.svelte.js";
 export { ComboboxTypeahead } from "./combobox-typeahead.svelte.js";
-export { type ComboboxInputSource, ComboboxSteps } from "./combobox-steps.js";
+export { ComboboxSteps } from "./combobox-steps.js";
 export { ComboboxStore } from "./combobox-store.svelte.js";
-export type * from "./combobox-types.js";
+export type {
+	AutocompleteMode,
+	ComboboxArrowState,
+	ComboboxAutoHighlightMode,
+	ComboboxBackdropState,
+	ComboboxChipRemoveState,
+	ComboboxChipState,
+	ComboboxChipsState,
+	ComboboxClearState,
+	ComboboxCollectionState,
+	ComboboxEmptyState,
+	ComboboxFilterFunction,
+	ComboboxFilterOptions,
+	ComboboxGroupLabelState,
+	ComboboxGroupState,
+	ComboboxIconState,
+	ComboboxInputGroupState,
+	ComboboxInputState,
+	ComboboxInputValue,
+	ComboboxItemCollection,
+	ComboboxItemGroup,
+	ComboboxItemIndicatorState,
+	ComboboxItemList,
+	ComboboxItemFacts,
+	ComboboxItemState,
+	ComboboxItemsProps,
+	ComboboxLabelState,
+	ComboboxListState,
+	ComboboxPlatformView,
+	ComboboxPopupState,
+	ComboboxPortalState,
+	ComboboxPositionerState,
+	ComboboxPrimitiveValue,
+	ComboboxQueryProps,
+	ComboboxRootChangeEventDetails,
+	ComboboxRootChangeEventReason,
+	ComboboxRootHighlightEventDetails,
+	ComboboxRootHighlightEventReason,
+	ComboboxRootOpenChangeEventDetails,
+	ComboboxRootState,
+	ComboboxRowState,
+	ComboboxSelectionMode,
+	ComboboxSeparatorState,
+	ComboboxStatusState,
+	ComboboxStoreDeps,
+	ComboboxStoreProps,
+	ComboboxTriggerState,
+	ComboboxValueState,
+	ComboboxVariant,
+	CreateComboboxItemsOptions,
+	FilterItemToString,
+	ItemCollection,
+	ComboboxDismissPosition,
+	ComboboxInputFacts,
+} from "./combobox-types.js";

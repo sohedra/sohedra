@@ -4,4 +4,11 @@ export {
 	CheckboxRootDataAttributes,
 } from "./checkbox-attributes.js";
 export * as Checkbox from "./checkbox-parts.js";
-export type * from "./checkbox-types.js";
+export type {
+	CheckboxIndicatorProps,
+	CheckboxIndicatorState,
+	CheckboxRootChangeEventDetails,
+	CheckboxRootChangeEventReason,
+	CheckboxRootProps,
+	CheckboxRootState,
+} from "./checkbox-types.js";

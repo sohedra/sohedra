@@ -1,22 +1,10 @@
 import { untrack } from "svelte";
 
-import type { PlatformTypes, Scheduler } from "../../foundation/kernel/index.js";
+import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import type { PositionerStore } from "../../foundation/position/index.js";
 import { Presence } from "../../foundation/presence/index.js";
 import type { SelectStore } from "./select-store.svelte.js";
-import type { SelectScrollArrowState } from "./select-types.js";
-
-/** What a scroll arrow is given once. */
-export interface SelectScrollArrowStoreDeps<T extends PlatformTypes> {
-	/** The select the arrow scrolls. */
-	readonly select: SelectStore<T>;
-	/** The Positioner the arrow sits in. */
-	readonly positioner: PositionerStore<T>;
-	/** Which way the arrow scrolls. */
-	readonly direction: "up" | "down";
-	/** The platform's scheduler, which times the arrow's exit. */
-	readonly scheduler: Scheduler;
-}
+import type { SelectScrollArrowState, SelectScrollArrowStoreDeps } from "./select-types.js";
 
 /**
  * A scroll arrow's state: visible while its select can scroll that way (never for touch, as the

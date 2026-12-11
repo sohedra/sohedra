@@ -6,19 +6,11 @@ import {
 	type CollapsibleTriggerView,
 } from "../collapsible/index.js";
 import type { AccordionItemStore } from "./accordion-item-store.svelte.js";
-import type { AccordionTriggerState } from "./accordion-types.js";
-
-/** The Accordion.Trigger props the store reads. */
-export interface AccordionTriggerStoreProps {
-	/** The `disabled` prop: the trigger is disabled with it or with its item. */
-	readonly disabled: boolean | null | undefined;
-}
-
-/** What a trigger is given once, when it is built. */
-export interface AccordionTriggerStoreDeps<T extends PlatformTypes> {
-	/** The item the trigger opens and closes. */
-	readonly item: AccordionItemStore<T>;
-}
+import type {
+	AccordionTriggerState,
+	AccordionTriggerStoreProps,
+	AccordionTriggerStoreDeps,
+} from "./accordion-types.js";
 
 /** An Accordion.Trigger's own `disabled`, its state, and its press. */
 export class AccordionTriggerStore<

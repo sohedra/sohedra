@@ -6,7 +6,6 @@ import type { PointerType } from "@sohedra/primitives-core/foundation/kernel";
 import type {
 	CursorTracking,
 	CursorTrackingAxis,
-	PositionPopupView,
 } from "@sohedra/primitives-core/foundation/position";
 import { untrack } from "svelte";
 import { on } from "svelte/events";
@@ -16,21 +15,9 @@ import {
 	getPointerType,
 	getTarget,
 	ownerWindow,
-	type Props,
 	type WebTypes,
 } from "../kernel/index.js";
-
-/** What the cursor wiring reads of a popup that follows the cursor. */
-export type CursorTrackingPopupView = Pick<
-	PositionPopupView<WebTypes>,
-	"openEvent" | "openEventType" | "anchorElement" | "positionerElement" | "positionerClaim"
->;
-
-/** What `useCursorTrackingTrigger` returns. */
-export interface CursorTrackingTrigger {
-	/** For the trigger element: the pointer's type and its position over the trigger. */
-	readonly props: Props;
-}
+import type { CursorTrackingPopupView, CursorTrackingTrigger } from "./position-types.js";
 
 function isMouseBasedEvent(event: unknown): event is MouseEvent {
 	return event != null && (event as MouseEvent).clientX != null;

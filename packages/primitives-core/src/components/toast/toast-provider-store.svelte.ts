@@ -12,59 +12,19 @@ import {
 import { ToastTimers } from "./toast-timers.js";
 import type {
 	StoredToast,
-	ToastFocusSource,
+	ToastFocusFacts,
 	ToastManagerAddOptions,
 	ToastManagerPromiseOptions,
 	ToastMetadata,
 	ToastObject,
 	ToastUpdate,
 	ToastViewportState,
+	ToastProviderStoreProps,
+	ToastProviderStoreDeps,
+	ToastInternalUpdateOptions,
+	ToastRemoveOptions,
+	InternalUpdate,
 } from "./toast-types.js";
-
-/** The Toast.Provider props the store reads. */
-export interface ToastProviderStoreProps {
-	/** The default time (in ms) before a toast closes by itself; `0` never. */
-	readonly timeout: number | undefined;
-	/** How many toasts show at once; older ones are marked limited. */
-	readonly limit: number | undefined;
-}
-
-/** What the toasts are given once. */
-export interface ToastProviderStoreDeps<T extends PlatformTypes = PlatformTypes> {
-	/** The platform: its clock for the timers and its focus for a closing toast's successor. */
-	readonly platform: Platform<T>;
-	/** The platform's reading of where focus is against `element` (the viewport, or a toast). */
-	readonly readFocus: (element: T["element"] | null) => ToastFocusSource<T>;
-	/** Moves focus back to `element`, where it was before the toasts took it, without scrolling. */
-	readonly returnFocus: (element: T["element"]) => void;
-}
-
-/** What `updateToastInternal` does besides merging the update. */
-export interface ToastInternalUpdateOptions {
-	/**
-	 * Starts the toast's timer again, as a toast added again with its id does.
-	 * @default false
-	 */
-	readonly restartTimer?: boolean | undefined;
-	/**
-	 * Counts the update in the toast's `updateKey`, as an update the user made does.
-	 * @default false
-	 */
-	readonly markUpdated?: boolean | undefined;
-}
-
-/** What `removeToast` does besides removing the toast. */
-export interface ToastRemoveOptions {
-	/**
-	 * Skips the toast's `onRemove`: it leaves because a toast with its id replaces it.
-	 * @default false
-	 */
-	readonly skipOnRemove?: boolean | undefined;
-}
-
-type InternalUpdate<T extends PlatformTypes> = Partial<
-	Omit<ToastObject<object, T>, "id" | "updateKey">
->;
 
 const DEFAULT_TIMEOUT = 5000;
 const DEFAULT_LIMIT = 3;
@@ -78,7 +38,7 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => ToastProviderStoreProps;
 	readonly #platform: Platform<T>;
-	readonly #readFocus: (element: T["element"] | null) => ToastFocusSource<T>;
+	readonly #readFocus: (element: T["element"] | null) => ToastFocusFacts<T>;
 	readonly #returnFocus: (element: T["element"]) => void;
 
 	// 2. Owned objects

@@ -3,20 +3,16 @@
 // Svelte and no platform.
 
 import type { PhysicalSide } from "../position/index.js";
+import type {
+	Box,
+	SafePolygonInput,
+	SafePolygonDecision,
+	SafePolygonTrack,
+} from "./hover-types.js";
 
 const POLYGON_BUFFER = 0.5;
 const CURSOR_SPEED_THRESHOLD = 0.1;
 const CURSOR_SPEED_THRESHOLD_SQUARED = CURSOR_SPEED_THRESHOLD * CURSOR_SPEED_THRESHOLD;
-
-/** A measured box, as `getBoundingClientRect()` returns it. */
-export interface Box {
-	readonly left: number;
-	readonly right: number;
-	readonly top: number;
-	readonly bottom: number;
-	readonly width: number;
-	readonly height: number;
-}
 
 function hasIntersectingEdge(
 	pointX: number,
@@ -275,42 +271,6 @@ function isInsideSafeTriangle(
 		commonXBottom,
 		rect.bottom,
 	);
-}
-
-/** One pointer move, measured by the platform. */
-export interface SafePolygonInput {
-	readonly clientX: number;
-	readonly clientY: number;
-	readonly isLeave: boolean;
-	readonly isOverPopup: boolean;
-	readonly isOverAnchor: boolean;
-	/** Whether a leave's related target is inside the popup. */
-	readonly leavingIntoPopup: boolean;
-	readonly hasOpenChild: boolean;
-	/** Read lazily: only when the decision needs geometry. */
-	readonly measure: () => { anchor: Box; popup: Box };
-	readonly now: number;
-}
-
-/**
- * What to do after a pointer move: keep the popup open, close it, or close it unless another
- * move arrives within 40ms (the cursor is in the safe triangle but hasn't landed yet).
- */
-export type SafePolygonDecision = "stay" | "close" | "close-soon";
-
-/** Where one hover-out stands between two pointer moves. */
-export interface SafePolygonTrack {
-	/** The popup's physical side of the trigger. */
-	readonly side: PhysicalSide;
-	/** Where the pointer left the trigger. */
-	readonly x: number;
-	readonly y: number;
-	/** Whether the pointer has reached the popup (or come back onto the trigger). */
-	readonly hasLanded: boolean;
-	/** The last move the speed check measured, if any. */
-	readonly lastX: number | null;
-	readonly lastY: number | null;
-	readonly lastTime: number;
 }
 
 /** The track of a hover-out that starts now: the pointer left the trigger at `x`, `y`. */

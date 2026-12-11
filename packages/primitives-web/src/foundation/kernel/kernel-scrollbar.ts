@@ -3,7 +3,8 @@
 import type { Attachment } from "svelte/attachments";
 
 import type { CSPSettings } from "./kernel-csp.js";
-import { attachPlacedStyle, type PlacedStyle } from "./kernel-placed-style.js";
+import { attachPlacedStyle } from "./kernel-placed-style.js";
+import type { PlacedStyle } from "./kernel-types.js";
 
 /** The class that hides an element's native scrollbar while it scrolls by other means. */
 export const DISABLE_SCROLLBAR_CLASS_NAME = "sohedra-disable-scrollbar";

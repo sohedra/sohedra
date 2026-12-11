@@ -1,7 +1,5 @@
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
-
-/** Which hidden dismiss button of a modal popup: before its content, or after it. */
-export type ComboboxDismissPosition = "start" | "end";
+import type { ComboboxDismissPosition } from "./combobox-types.js";
 
 /**
  * The elements a combobox's parts find each other with, and where the input sits: inside the

@@ -1,10 +1,7 @@
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 
-interface Declaration {
-	readonly value: string;
-	readonly priority: "" | "important";
-}
+import type { Declaration } from "./kernel-types.js";
 
 /**
  * The declarations of a `style` attribute value, by property: the last declaration of a property

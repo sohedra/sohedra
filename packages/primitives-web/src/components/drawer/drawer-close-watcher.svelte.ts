@@ -9,12 +9,7 @@ import {
 	userAgent,
 	type WebTypes,
 } from "../../foundation/kernel/index.js";
-
-interface CloseWatcherLike {
-	addEventListener(type: "cancel", listener: (event: Event) => void): void;
-	removeEventListener(type: "cancel", listener: (event: Event) => void): void;
-	destroy(): void;
-}
+import type { CloseWatcherLike } from "./drawer-types.js";
 
 /**
  * On Android, while the drawer hears the system's close requests, listens to a `CloseWatcher`, so

@@ -1,47 +1,11 @@
-import {
-	LabelableControlId,
-	type LabelableView,
-	type FieldRootState,
-} from "../../foundation/form/index.js";
+import { LabelableControlId } from "../../foundation/form/index.js";
 import type {} from "../../foundation/kernel/index.js";
-import type { Side } from "../../foundation/position/index.js";
-import type { ComboboxSelectionMode, ComboboxTriggerState } from "./combobox-types.js";
-
-/** The Combobox.Trigger props the store reads. */
-export interface ComboboxTriggerStoreProps {
-	/** The `id` prop. */
-	readonly id: string | null | undefined;
-	/** The `disabled` prop. */
-	readonly disabled: boolean;
-}
-
-/** A combobox, as its trigger reads it. */
-export interface ComboboxTriggerComboboxPort {
-	/** The combobox's id, which the trigger takes while the input is inside the popup. */
-	readonly id: string;
-	readonly disabled: boolean;
-	readonly readOnly: boolean;
-	/** Whether the input sits inside the popup: the trigger is then the combobox. */
-	readonly inputInsidePopup: boolean;
-	readonly mode: ComboboxSelectionMode;
-	/** Whether something is selected. */
-	readonly hasSelectedValue: boolean;
-	readonly open: boolean;
-	readonly popupSide: Side | null;
-	readonly listEmpty: boolean;
-	/** The field's state, which the trigger's styling hooks carry. */
-	readonly fieldState: Readonly<FieldRootState>;
-	/** The labelable the combobox is in. */
-	readonly labelable: LabelableView;
-}
-
-/** What a trigger is given once, when it is built. */
-export interface ComboboxTriggerStoreDeps {
-	/** The combobox the trigger opens. */
-	readonly combobox: ComboboxTriggerComboboxPort;
-	/** The trigger's generated id, which its labelable names when the `id` prop is unset. */
-	readonly defaultId: string;
-}
+import type {
+	ComboboxTriggerState,
+	ComboboxTriggerStoreProps,
+	ComboboxTriggerComboboxView,
+	ComboboxTriggerStoreDeps,
+} from "./combobox-types.js";
 
 /**
  * A combobox trigger's id, its place in its labelable while the input is inside the popup (the
@@ -50,7 +14,7 @@ export interface ComboboxTriggerStoreDeps {
 export class ComboboxTriggerStore {
 	// 1. Inputs
 	readonly #props: () => ComboboxTriggerStoreProps;
-	readonly #combobox: ComboboxTriggerComboboxPort;
+	readonly #combobox: ComboboxTriggerComboboxView;
 
 	// 2. Owned objects
 	/** The trigger's own `id` in its labelable, while it is the labelled control. */

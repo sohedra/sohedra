@@ -1,11 +1,11 @@
 import { DEV } from "esm-env";
 import { untrack } from "svelte";
 
-import type { CollectionStore } from "../../foundation/collection/index.js";
+import type { OrderedItems } from "../../foundation/collection/index.js";
 import {
 	type AnyPlatformEvent,
 	CommittedValue,
-	type KeyInput,
+	type KeyFacts,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
@@ -14,33 +14,18 @@ import {
 	watch,
 } from "../../foundation/kernel/index.js";
 import type {
-	HighlightInput,
-	ListFocus,
+	HighlightModality,
 	ListHighlightReport,
 	ListNavigation,
 } from "../../foundation/list/index.js";
-import type { PopupTree, OpenChangeSource } from "../../foundation/popup-base/index.js";
-import {
-	connectHandle,
-	PopupStore,
-	type PopupRequest,
-	type PopupStoreDeps,
-	type PopupStoreKind,
-	type PopupStoreProps,
-} from "../../foundation/popup/index.js";
+import type { PopupTree, OpenChangeFacts } from "../../foundation/popup-base/index.js";
+import { connectHandle, PopupStore, type PopupStoreKind } from "../../foundation/popup/index.js";
 import { MENU_BEHAVIOR } from "./menu-behavior.js";
-import { MenuFilterMode, type MenuFilterProviderPort } from "./menu-filter-mode.svelte.js";
-import type { MenuHandle } from "./menu-handle.js";
+import { MenuFilterMode } from "./menu-filter-mode.svelte.js";
 import { MenuNavigation } from "./menu-navigation.svelte.js";
 import { MenuOpenTimers } from "./menu-open-timers.js";
 import type { MenuPressGesture } from "./menu-press-gesture.svelte.js";
-import type { MenuPositionerPort, MenuRootView } from "./menu-root-view.js";
-import {
-	menuInitialReveal,
-	type MenuParentRules,
-	menuParentRules,
-	menuPressOpen,
-} from "./menu-rules.js";
+import { menuInitialReveal, menuParentRules, menuPressOpen } from "./menu-rules.js";
 import { MenuTreeNode } from "./menu-tree-node.svelte.js";
 import type {
 	MenuBackdropState,
@@ -49,74 +34,23 @@ import type {
 	MenuParent,
 	MenuPopupState,
 	MenuPositionerState,
-	MenuRootChangeEventDetails,
-	MenuRootHighlightEventDetails,
 	MenuRootOrientation,
 	MenuTreeLocation,
 	MenuTriggerData,
+	Details,
+	Request,
+	MenuStoreProps,
+	MenuStoreDeps,
+	CommittedOpen,
+	MenuRootPositionerView,
+	MenuRootView,
+	MenuParentRules,
 } from "./menu-types.js";
-
-type Details<T extends PlatformTypes> = MenuRootChangeEventDetails<T>;
-
-type Request<T extends PlatformTypes> = PopupRequest<Details<T>, OpenChangeSource>;
-
-/** The Menu.Root props the store reads. The `open` binding is one of the deps. */
-export interface MenuStoreProps<Payload, T extends PlatformTypes> extends PopupStoreProps<
-	Details<T>
-> {
-	/** Whether the menu ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** Whether the open menu locks the page scroll and blocks outside presses. */
-	readonly modal: boolean | undefined;
-	/** Whether moving the pointer over items highlights them. */
-	readonly highlightItemOnHover: boolean | undefined;
-	/** Called with the highlighted item (`undefined` for none) each time it changes. */
-	readonly onItemHighlighted:
-		| ((item: T["element"] | undefined, details: MenuRootHighlightEventDetails<T>) => void)
-		| undefined;
-	/** The arrow keys the items move with. */
-	readonly orientation: MenuRootOrientation | undefined;
-	/** Whether the arrows wrap around the ends. */
-	readonly loopFocus: boolean | undefined;
-	/** Whether Escape in a submenu also closes its parents. */
-	readonly closeParentOnEsc: boolean | undefined;
-	/** The handle that controls the menu and its detached triggers. */
-	readonly handle?: MenuHandle<Payload> | undefined;
-}
-
-/** What a menu is given once, from around its Root. */
-export interface MenuStoreDeps<T extends PlatformTypes> extends Omit<PopupStoreDeps<T>, "nested"> {
-	/** Whether the Root is nested in another popup (a dialog's); a submenu always is. */
-	readonly nested?: boolean | undefined;
-	/** What encloses the Root: another menu, a menubar, a context menu, or nothing. */
-	readonly parent: MenuParent<T>;
-	/** Whether the Root is inside a ContextMenu.Root. @default false */
-	readonly inContextMenu?: boolean | undefined;
-	/** The menu's own id: the root owner id (`data-rootownerid`) of a top-level menu's tree. */
-	readonly rootId: string;
-	/** The node the Root renders in, in `tree` (a popover's Positioner around it). */
-	readonly parentNodeId: string | null;
-	/** Whether the text runs right to left (the horizontal keys follow it). */
-	readonly rtl: () => boolean;
-	/** The Menu.FilterProvider around the Root, which makes the menu filterable; `null` for none. */
-	readonly filter: MenuFilterProviderPort<T> | null;
-	/** How the platform moves focus to an item and brings it into view. */
-	readonly listFocus: ListFocus<T>;
-	/** The platform's event for a change no event caused: a highlight an opening sets. */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
-}
 
 const MENU_KIND: PopupStoreKind = {
 	name: "Menu",
 	behavior: MENU_BEHAVIOR,
 };
-
-/** What a repeated open request is compared with: what the Root last rendered. */
-interface CommittedOpen<T extends PlatformTypes> {
-	readonly open: boolean;
-	readonly trigger: T["element"] | null;
-	readonly reason: string | null;
-}
 
 /**
  * A menu's state, shared by its parts through the web's `MenuRootContext`: the open pipeline with
@@ -137,9 +71,9 @@ export class MenuStore<
 
 	// 2. Owned objects
 	/** The menu's popup: its open state and pipeline, triggers, hover and dismissal. */
-	readonly popup: PopupStore<Payload, T, Details<T>, OpenChangeSource, MenuTriggerData<Payload, T>>;
+	readonly popup: PopupStore<Payload, T, Details<T>, OpenChangeFacts, MenuTriggerData<Payload, T>>;
 	/** The items of the menu, in document order: its highlight's. */
-	readonly collection: CollectionStore<T>;
+	readonly collection: OrderedItems<T>;
 	/** Arrow-key and pointer navigation of the items: its highlight's. */
 	readonly listNavigation: ListNavigation<T>;
 	/** Tells the app which item is highlighted (`onItemHighlighted`): its highlight's. */
@@ -440,7 +374,7 @@ export class MenuStore<
 	}
 
 	/** The Positioner part's state, from its measured `positioner`. */
-	positionerState(positioner: MenuPositionerPort<T>): MenuPositionerState {
+	positionerState(positioner: MenuRootPositionerView<T>): MenuPositionerState {
 		return {
 			...positioner.state,
 			nested: this.parentRules.submenu,
@@ -449,7 +383,7 @@ export class MenuStore<
 	}
 
 	/** The Popup part's state, from its Positioner's measured `positioner`. */
-	popupState(positioner: MenuPositionerPort<T>): MenuPopupState {
+	popupState(positioner: MenuRootPositionerView<T>): MenuPopupState {
 		return {
 			...positioner.popupState,
 			nested: this.parentRules.submenu,
@@ -493,13 +427,16 @@ export class MenuStore<
 		this.popup.setOpen(false, details);
 
 	/** Highlights the item at `index` (or none), moved by `input` for `onItemHighlighted`. */
-	highlight = (index: number | null, input?: HighlightInput, event?: AnyPlatformEvent<T>): void =>
-		this.#navigation.highlight(index, input, event);
+	highlight = (
+		index: number | null,
+		input?: HighlightModality,
+		event?: AnyPlatformEvent<T>,
+	): void => this.#navigation.highlight(index, input, event);
 
 	/** Highlights the item `element`, if it is one of the menu's. */
 	highlightItem = (
 		element: T["element"] | null,
-		input: HighlightInput,
+		input: HighlightModality,
 		event?: AnyPlatformEvent<T>,
 	): void => this.#navigation.highlightItem(element, input, event);
 
@@ -511,7 +448,7 @@ export class MenuStore<
 	): T["element"] | null => this.#navigation.stepHighlight(item, key, event);
 
 	/** A key went down on the trigger or the popup: typing jumps to an item. */
-	typeaheadKeyDown = (input: KeyInput, event: PlatformEvent<T, typeof REASONS.keyboard>): boolean =>
+	typeaheadKeyDown = (input: KeyFacts, event: PlatformEvent<T, typeof REASONS.keyboard>): boolean =>
 		this.#navigation.typeaheadKeyDown(input, event);
 
 	/** Focus left the trigger or the popup; `staysInside`: it moved to the other one. */

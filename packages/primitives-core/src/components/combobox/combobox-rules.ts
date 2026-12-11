@@ -30,6 +30,10 @@ import type {
 	CreateComboboxItemsOptions,
 	FilterItemToString,
 	ItemCollection,
+	ComboboxNavigationInput,
+	ExternalWindow,
+	RejectGroupShapedItems,
+	ComboboxItemsData,
 } from "./combobox-types.js";
 
 /** How a variant selects: Combobox one value or several, Autocomplete none. */
@@ -77,27 +81,6 @@ export function getIndexAfterChipRemoval(index: number, chipCount: number): numb
 /** The popup's default id when the input is inside it. */
 export function getComboboxPopupId(rootId: string | null | undefined): string | undefined {
 	return rootId == null ? undefined : `${rootId}-popup`;
-}
-
-/** What a combobox's list navigation follows. */
-export interface ComboboxNavigationFacts {
-	readonly disabled: boolean;
-	readonly mode: ComboboxSelectionMode;
-	readonly autoHighlight: ComboboxAutoHighlightMode;
-	readonly loopFocus: boolean;
-	readonly highlightItemOnHover: boolean;
-	readonly keepHighlight: boolean;
-	readonly grid: boolean;
-	/** The row of the item at an index, in a grid (`undefined` for an item not rendered). */
-	readonly gridRowOf: (index: number) => unknown;
-	/** Whether an item is highlighted. */
-	readonly highlighted: boolean;
-	/** Whether the input sits inside the popup, so the trigger is the list's reference. */
-	readonly inputInsidePopup: boolean;
-	readonly rtl: boolean;
-	readonly selectedIndex: number | null;
-	/** Whether the user changed the query since the popup opened. */
-	readonly queryChanged: boolean;
 }
 
 /**
@@ -156,7 +139,7 @@ export function comboboxSelectionKept(
  * focus), arrows wrap unless an automatic highlight would come straight back, and an opening
  * highlights the selected item unless the user typed, or an autocomplete highlights nothing.
  */
-export function comboboxListNavigation(facts: ComboboxNavigationFacts): ListNavigationProps {
+export function comboboxListNavigation(facts: ComboboxNavigationInput): ListNavigationProps {
 	const noOpeningHighlight =
 		facts.queryChanged || (facts.mode === "none" && facts.autoHighlight === false);
 	return {
@@ -296,15 +279,6 @@ export function filterComboboxItems(
 	return take(items, limit > -1 ? limit : Infinity);
 }
 
-/**
- * The externally filtered items of a `createItems()` collection, projected to their selection
- * values, with a lookup back to the source items (built on first use).
- */
-export interface ExternalWindow {
-	readonly values: readonly unknown[];
-	findItem(value: unknown, isEqual: ItemEqualityComparer): unknown;
-}
-
 /** The window over `filteredItems`, whose items `itemToValue` projects to values. */
 export function createExternalWindow(
 	filteredItems: ComboboxItemList,
@@ -351,47 +325,6 @@ function findCollectionItem<Item, Value>(
 export function isItemCollection(items: unknown): items is ItemCollection {
 	return items != null && !Array.isArray(items);
 }
-
-type RemoveIndexSignature<Type> = {
-	[
-		Key in keyof Type as string extends Key
-			? never
-			: number extends Key
-				? never
-				: symbol extends Key
-					? never
-					: Key
-	]: Type[Key];
-};
-
-// Whether any constituent of `Item` explicitly declares an `items` field that may be an array.
-type HasGroupShape<Item> = Item extends object
-	? "items" extends keyof RemoveIndexSignature<Item>
-		? [Extract<NonNullable<Item["items"]>, ReadonlyArray<unknown>>] extends [never]
-			? never[] extends NonNullable<Item["items"]>
-				? true
-				: never
-			: true
-		: never
-	: never;
-
-type IsAny<T> = 0 extends 1 & T ? true : false;
-
-type GroupShapedItemsError =
-	"Sohedra: items passed to createItems() cannot have an `items` array property because it marks a group. Rename the field or cast the data.";
-
-type RejectGroupShapedItems<Item> =
-	IsAny<Item> extends true
-		? unknown
-		: true extends HasGroupShape<Item>
-			? GroupShapedItemsError
-			: unknown;
-
-// The group-shape guard stays outside this union: folding it in breaks the inference of the leaf
-// item for grouped data. Groups come first, so TypeScript infers the leaf item, not the group.
-type ComboboxItemsData<Item> =
-	| readonly { items: ReadonlyArray<Item> }[]
-	| (Extract<Item, { items: ReadonlyArray<unknown> }> extends never ? readonly Item[] : never);
 
 /**
  * Creates a collection for the root's `items` prop. Values and labels are derived on first use.

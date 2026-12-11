@@ -10,4 +10,28 @@ export {
 	PreviewCardViewportDataAttributes,
 } from "./preview-card-attributes.js";
 export * as PreviewCard from "./preview-card-parts.js";
-export type * from "./preview-card-types.js";
+export type {
+	PreviewCardArrowProps,
+	PreviewCardArrowState,
+	PreviewCardBackdropProps,
+	PreviewCardBackdropState,
+	PreviewCardHandle,
+	PreviewCardInstantType,
+	PreviewCardPopupProps,
+	PreviewCardPopupState,
+	PreviewCardPortalProps,
+	PreviewCardPortalState,
+	PreviewCardPositionerProps,
+	PreviewCardPositionerState,
+	PreviewCardRootActions,
+	PreviewCardRootChangeEventDetails,
+	PreviewCardRootChangeEventReason,
+	PreviewCardRootComponent,
+	PreviewCardRootProps,
+	PreviewCardRootState,
+	PreviewCardTriggerComponent,
+	PreviewCardTriggerProps,
+	PreviewCardTriggerState,
+	PreviewCardViewportProps,
+	PreviewCardViewportState,
+} from "./preview-card-types.js";

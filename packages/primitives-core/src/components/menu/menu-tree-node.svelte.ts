@@ -5,63 +5,22 @@ import {
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
-	type Scheduler,
 	Timeout,
 	watch,
 } from "../../foundation/kernel/index.js";
 import type { PopupTree } from "../../foundation/popup-base/index.js";
-import type { PopupStore } from "../../foundation/popup/index.js";
 import { MenuPressGesture } from "./menu-press-gesture.svelte.js";
 import { menuParentCloseReason } from "./menu-rules.js";
 import { menuTreeEvents } from "./menu-tree-events.js";
 import type {
 	MenuNodeOpenChangeDetails,
 	MenuParent,
-	MenuRootChangeEventDetails,
 	MenuRootChangeEventReason,
 	MenuTreeLocation,
 	MenubarView,
+	MenuTreeNodePopupView,
+	MenuTreeNodeDeps,
 } from "./menu-types.js";
-
-/** The menu's popup, as its node in the popup tree reads it. */
-export type MenuTreeNodePopupPort<T extends PlatformTypes> = Pick<
-	PopupStore<unknown, T, MenuRootChangeEventDetails<T>>,
-	| "open"
-	| "heardOpen"
-	| "nodeId"
-	| "tree"
-	| "openChangeReason"
-	| "activeTriggerElement"
-	| "moveNode"
-	| "joinPopupTree"
-	| "setOpen"
->;
-
-/** What a menu's node is given once, by the menu. */
-export interface MenuTreeNodeDeps<T extends PlatformTypes> {
-	/** The menu's popup. */
-	readonly popup: MenuTreeNodePopupPort<T>;
-	/** The menu the node is for: its menubar tracks it by identity. */
-	readonly member: object;
-	/** Where the Menu.Root sits: a menu, a menubar, a context menu or nothing. */
-	readonly rootParent: MenuParent<T>;
-	/** The menu's own id: the root owner id of a top-level menu's tree. */
-	readonly rootId: string;
-	/** The tree the Root renders in. */
-	readonly tree: PopupTree<T> | null;
-	/** The node the Root renders in, in `tree` (a popover's Positioner around it). */
-	readonly parentNodeId: string | null;
-	/** Where the trigger that owns the menu renders in the popup tree, if it said. */
-	readonly triggerLocation: () => MenuTreeLocation<T> | null;
-	/** How long a sibling's hover waits before it closes the menu (its trigger's `closeDelay`). */
-	readonly closeDelay: () => number;
-	/** A submenu of this menu opened: hovering no longer closes this one. */
-	readonly childOpened: () => void;
-	/** The platform's event for a change no event caused: a close by a sibling or the parent. */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
-	/** The platform's timers. */
-	readonly scheduler: Scheduler;
-}
 
 /**
  * A menu's node in the popup tree: where it joins (its trigger's tree, else its Root's), and the
@@ -71,7 +30,7 @@ export interface MenuTreeNodeDeps<T extends PlatformTypes> {
  */
 export class MenuTreeNode<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
-	readonly #popup: MenuTreeNodePopupPort<T>;
+	readonly #popup: MenuTreeNodePopupView<T>;
 	readonly #deps: MenuTreeNodeDeps<T>;
 
 	// 2. Owned objects

@@ -118,13 +118,15 @@ const FLAG =
  * flag), or "todo:" for one to fix.
  */
 const EXEMPTIONS: Record<string, string> = {
-	"packages/primitives-core/src/foundation/dismiss/dismiss-interaction.svelte.ts#flag:composing":
+	"packages/primitives-core/src/foundation/dismiss/dismiss-dismissal.svelte.ts#flag:composing":
 		"`composing` is a fact about the key event the platform read, the function's value, not a mode.",
 	"packages/primitives-core/src/foundation/popup/popup-rules.ts#flag:triggerChanged":
 		"`triggerChanged` is a fact about the change a pure rule decides on, not a mode.",
 	"packages/primitives-core/src/foundation/position/position-rules.ts#flag:capRaised":
 		"`capRaised` is a fact about this placement a pure rule decides on, not a mode.",
 	"packages/primitives-web/src/foundation/form/form-label-fallback.svelte.ts#listener-set":
+		"The set also counts the controls in one tree, so its shared observer stops with the last one.",
+	"packages/primitives-web/src/foundation/form/form-types.ts#listener-set":
 		"The set also counts the controls in one tree, so its shared observer stops with the last one.",
 	"packages/primitives-core/src/components/drawer/drawer-store.svelte.ts#push-undone":
 		"todo: Drawer.Provider's keyed registry (`setDrawerOpen`, `removeDrawer`) is what its copied tests drive; a view registration changes them (refactor unit 4 report).",
@@ -150,7 +152,7 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: a named options object (findings row F33, quality pass).",
 	"packages/primitives-core/src/foundation/popup-base/popup-base-tree.ts#flag:onlyOpenChildren":
 		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-web/src/components/collapsible/collapsible-panel-measure.ts#flag:important":
+	"packages/primitives-web/src/components/collapsible/collapsible-types.ts#flag:important":
 		"todo: a named options object (findings row F33, quality pass).",
 	"packages/primitives-web/src/components/collapsible/collapsible-panel-motion.svelte.ts#flag:important":
 		"todo: a named options object (findings row F33, quality pass).",
@@ -159,11 +161,23 @@ const EXEMPTIONS: Record<string, string> = {
 	"packages/primitives-web/src/foundation/gesture/gesture-scrollable.ts#flag:allowOverflowIntent":
 		"todo: a named options object (findings row F33, quality pass).",
 	// Moves (F9) and the platform shape, from the restructure's dry run.
-	"packages/primitives-core/src/components/field/field-error-store.svelte.ts#whole-platform":
+	"packages/primitives-core/src/components/field/field-types.ts#whole-platform":
 		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/field/field-store.svelte.ts#whole-platform":
+	"packages/primitives-core/src/components/form/form-types.ts#whole-platform":
 		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/field/field-validity-store.svelte.ts#whole-platform":
+	"packages/primitives-core/src/components/meter/meter-types.ts#whole-platform":
+		"todo: it names the services it uses in its deps.",
+	"packages/primitives-core/src/components/number-field/number-field-types.ts#whole-platform":
+		"todo: it names the services it uses in its deps.",
+	"packages/primitives-core/src/components/otp-field/otp-field-types.ts#whole-platform":
+		"todo: it names the services it uses in its deps.",
+	"packages/primitives-core/src/components/progress/progress-types.ts#whole-platform":
+		"todo: it names the services it uses in its deps.",
+	"packages/primitives-core/src/components/scroll-area/scroll-area-types.ts#whole-platform":
+		"todo: it names the services it uses in its deps.",
+	"packages/primitives-core/src/components/slider/slider-types.ts#whole-platform":
+		"todo: it names the services it uses in its deps.",
+	"packages/primitives-core/src/components/toast/toast-types.ts#whole-platform":
 		"todo: it names the services it uses in its deps.",
 	"packages/primitives-core/src/components/form/form-store.svelte.ts#whole-platform":
 		"todo: it names the services it uses in its deps.",
@@ -175,23 +189,17 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: its keys become moves from the move unit, with each platform's key map.",
 	"packages/primitives-core/src/components/number-field/number-field-store.svelte.ts#whole-platform":
 		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/number-field/number-field-text-entry.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
 	"packages/primitives-core/src/components/otp-field/otp-field-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
 	"packages/primitives-core/src/components/otp-field/otp-field-store.svelte.ts#whole-platform":
 		"todo: it names the services it uses in its deps.",
 	"packages/primitives-core/src/components/progress/progress-store.svelte.ts#whole-platform":
 		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/scroll-area/scroll-area-store.svelte.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
 	"packages/primitives-core/src/components/slider/slider-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
 	"packages/primitives-core/src/components/slider/slider-store.svelte.ts#whole-platform":
 		"todo: it names the services it uses in its deps.",
 	"packages/primitives-core/src/components/toast/toast-provider-store.svelte.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/components/toast/toast-viewport-interaction.ts#whole-platform":
 		"todo: it names the services it uses in its deps.",
 	"packages/primitives-core/src/foundation/collection/collection-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",

@@ -1,6 +1,7 @@
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import { detachedPopupDeps, PopupHandle } from "../../foundation/popup/index.js";
-import { MenuStore, type MenuStoreProps } from "./menu-store.svelte.js";
+import { MenuStore } from "./menu-store.svelte.js";
+import type { MenuStoreProps } from "./menu-types.js";
 
 /** The inert store a handle exposes while no Menu.Root is attached: it never opens. */
 function createDetachedMenuStore<Payload>(): MenuStore<Payload> {

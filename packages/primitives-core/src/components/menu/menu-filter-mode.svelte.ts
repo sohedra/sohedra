@@ -1,68 +1,24 @@
 import {
 	FilterInputModality,
 	type FilterKeyAction,
-	type FilterMatch,
 	FilterMatches,
-	type FilterMatchesListPort,
+	type FilterMatchesListView,
 	FilterQuery,
-	type FilterQueryPopupPort,
-	type FilterQueryProps,
 	filterKeyAction,
 } from "../../foundation/filter/index.js";
 import {
-	type Bound,
-	type KeyInput,
-	type LocaleService,
+	type KeyFacts,
 	type PlatformEvent,
 	type PlatformTypes,
 	type REASONS,
 	watch,
 } from "../../foundation/kernel/index.js";
-import type { MenuInputState, MenuRootOrientation } from "./menu-types.js";
-
-/** The Menu.FilterProvider props the filter reads. Its `value` binding comes beside them. */
-export interface MenuFilterProps<T extends PlatformTypes> extends FilterQueryProps<T> {
-	/** The match: `undefined` for the locale's, `null` when the app filters the items itself. */
-	readonly filter: FilterMatch | null | undefined;
-	/** Whether filtering highlights the first match: with a query, or `always`. */
-	readonly autoHighlight: boolean | "always" | undefined;
-	/** The locale the default match compares in. */
-	readonly locale: unknown;
-}
-
-/** What Menu.FilterProvider hands the menu it wraps. */
-export interface MenuFilterProviderPort<T extends PlatformTypes> {
-	/** The provider's props. */
-	readonly props: () => MenuFilterProps<T>;
-	/** The `value` binding: the query. */
-	readonly value: Bound<string | undefined>;
-}
-
-/** The menu a filter belongs to, as the filter reads it. Its names are the menu store's own. */
-export interface MenuFilterModeMenuPort {
-	readonly popup: FilterQueryPopupPort;
-	/** The highlighted index. */
-	readonly activeIndex: number | null;
-	/** Highlights the item at `index`, or none. */
-	highlight(index: number | null): void;
-	readonly collection: { readonly elements: readonly unknown[] };
-	/** The arrow keys the menu's items move with. */
-	readonly orientation: MenuRootOrientation;
-	/** Whether the keyboard opened the menu (an arrow key, or a press without a pointer). */
-	readonly keyboardOpen: boolean;
-}
-
-/** What a menu's filter is given once, by the menu. */
-export interface MenuFilterModeDeps<T extends PlatformTypes> {
-	/** The menu the filter belongs to. */
-	readonly menu: MenuFilterModeMenuPort;
-	/** The services the filter uses: the collator for its matching. */
-	readonly platform: { readonly locale: LocaleService };
-	/** The platform's event for a change no event caused: the clear after a close. */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
-	/** Whether the text runs right to left. */
-	readonly rtl: () => boolean;
-}
+import type {
+	MenuInputState,
+	MenuFilterProviderView,
+	MenuFilterModeMenuView,
+	MenuFilterModeDeps,
+} from "./menu-types.js";
 
 /**
  * A menu inside Menu.FilterProvider: its query, the items the query keeps, its input, which holds
@@ -71,8 +27,8 @@ export interface MenuFilterModeDeps<T extends PlatformTypes> {
  */
 export class MenuFilterMode<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
-	readonly #provider: MenuFilterProviderPort<T>;
-	readonly #menu: MenuFilterModeMenuPort;
+	readonly #provider: MenuFilterProviderView<T>;
+	readonly #menu: MenuFilterModeMenuView;
 	readonly #rtl: () => boolean;
 
 	// 2. Owned objects
@@ -126,14 +82,14 @@ export class MenuFilterMode<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	/** Pure: reads the binding once, for the initial query. */
-	constructor(provider: MenuFilterProviderPort<T>, deps: MenuFilterModeDeps<T>) {
+	constructor(provider: MenuFilterProviderView<T>, deps: MenuFilterModeDeps<T>) {
 		const { menu, platform } = deps;
 		const popup = menu.popup;
 		this.#provider = provider;
 		this.#menu = menu;
 		this.#rtl = deps.rtl;
 		// The menu's highlight and rendered items, as the matches read them.
-		const list: FilterMatchesListPort = {
+		const list: FilterMatchesListView = {
 			get mounted() {
 				return popup.mounted;
 			},
@@ -177,7 +133,7 @@ export class MenuFilterMode<T extends PlatformTypes = PlatformTypes> {
 	 * trigger.
 	 */
 	keyAction(
-		input: KeyInput,
+		input: KeyFacts,
 		facts: {
 			readonly hasText: boolean;
 			readonly highlightOpensSubmenu: boolean;

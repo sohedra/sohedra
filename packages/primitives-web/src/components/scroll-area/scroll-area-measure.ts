@@ -4,24 +4,17 @@ import type { Orientation } from "@sohedra/primitives-core/foundation/kernel";
 import type {
 	ScrollAreaMetrics,
 	ScrollAreaPart,
-	ScrollAreaStore,
 	ScrollbarMetrics,
 	ScrollGeometry,
 	TrackMetrics,
 } from "@sohedra/primitives-core/scroll-area";
 
-import {
-	isHTMLElement,
-	ownerWindow,
-	type PlacedStyle,
-	type WebTypes,
-} from "../../foundation/kernel/index.js";
+import { isHTMLElement, ownerWindow, type PlacedStyle } from "../../foundation/kernel/index.js";
 import {
 	ScrollAreaScrollbarCssVariables,
 	ScrollAreaViewportCssVariables,
 } from "./scroll-area-attributes.js";
-
-type Store = ScrollAreaStore<WebTypes>;
+import type { Store } from "./scroll-area-types.js";
 
 const OVERFLOW_EDGE_VARIABLES = [
 	ScrollAreaViewportCssVariables.scrollAreaOverflowXStart,

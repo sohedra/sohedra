@@ -279,3 +279,19 @@ export interface SliderLabelProps extends Omit<
 	SohedraComponentProps<HTMLAttributes<HTMLDivElement>, SliderLabelState, HTMLDivElement>,
 	"id"
 > {}
+
+/** Where a thumb sits and how it stacks. */
+export interface ThumbStyleOptions {
+	/** Whether the slider runs from bottom to top. */
+	readonly vertical: boolean;
+	/** Whether a horizontal slider runs from right to left. */
+	readonly rtl: boolean;
+	/** Whether the thumb stays inside the control at the ends. */
+	readonly inset: boolean;
+	/** The thumb's value as a percentage of the range. */
+	readonly percent: number;
+	/** An inset thumb's measured position, `undefined` until measured. */
+	readonly positionPercent: number | undefined;
+	/** The thumb's stacking order, `undefined` for none. */
+	readonly zIndex: number | undefined;
+}

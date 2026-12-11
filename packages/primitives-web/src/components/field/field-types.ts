@@ -190,3 +190,11 @@ export interface FieldItemProps extends SohedraComponentProps<
 	 */
 	disabled?: boolean | undefined;
 }
+
+/** What a field's validity source reads, from its options function. */
+export interface ValiditySourceOptions {
+	/** The active control's registered inputs, in registration order. */
+	readonly inputs: Iterable<HTMLInputElement>;
+	/** The element of the Form around the field, if any. */
+	readonly formElement: HTMLFormElement | null;
+}

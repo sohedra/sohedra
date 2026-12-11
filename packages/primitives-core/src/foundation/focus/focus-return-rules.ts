@@ -1,11 +1,9 @@
 // Where focus goes when a popup opens, where it returns when the popup closes, and when it stays
 // put: rules over facts the platform measures (what is focusable, connected or focused).
 
-import type { PointerType, InteractionType } from "../kernel/index.js";
+import type { InteractionType } from "../kernel/index.js";
 import { REASONS } from "../kernel/kernel-reasons.js";
-
-/** Where a focus option points: nowhere (`false`), the default target (`true`) or an element. */
-export type FocusChoice<E> = boolean | E;
+import type { FocusChoice, ClosingEvent, FocusReturnChange, FocusPlace } from "./focus-types.js";
 
 /**
  * The choice a focus option's value makes: `undefined` or `false` moves no focus, an element is
@@ -17,20 +15,6 @@ export function focusChoice<E>(value: unknown, element: E | null): FocusChoice<E
 		return false;
 	}
 	return element ?? true;
-}
-
-/** What the platform read of the event that closed a popup. */
-export interface ClosingEvent {
-	/** The event's kind: a key, a focus move, a pointer, a touch, a mouse event, or another. */
-	readonly kind: "keyboard" | "focus" | "pointer" | "touch" | "mouse" | "other";
-	/** A pointer event's pointer type. */
-	readonly pointerType?: PointerType;
-	/** A pointer event no pointer made: a screen reader's or the keyboard's synthesised press. */
-	readonly virtualClick?: boolean;
-	/** A mouse event's click count: 0 when the keyboard made the click. */
-	readonly clickCount?: number;
-	/** The input the user last used while the popup was open. */
-	readonly lastInteractionType: InteractionType;
 }
 
 /** The input that closed a popup: whether the returned focus shows its focus ring follows it. */
@@ -50,23 +34,6 @@ export function closeInputType(facts: ClosingEvent): InteractionType {
 		default:
 			return "";
 	}
-}
-
-/** What the platform read of an open change, for whether the close returns focus. */
-export interface FocusReturnChange {
-	/** Whether a close already moves focus itself (a guard took it, focus moved out). */
-	readonly suppressed: boolean;
-	readonly reason: string;
-	/** The change's trigger is a focus guard. */
-	readonly fromFocusGuard: boolean;
-	/** The change's event is the pointer leaving (`mouseleave`). */
-	readonly pointerLeft: boolean;
-	/** The popup closed as a popup nested in it was pressed outside. */
-	readonly nested: boolean;
-	/** A screen reader or the keyboard made the press. */
-	readonly virtualPress: boolean;
-	/** Whether focusing can keep the page from scrolling; read only for an outside press. */
-	readonly preventScrollSupported: () => boolean;
 }
 
 /**
@@ -144,14 +111,6 @@ export function returnFocusTarget<E>(facts: {
 		? facts.previous || facts.anchor
 		: facts.anchor || facts.previous;
 	return preferred || facts.history();
-}
-
-/** Where focus is when a popup returns it. */
-export interface FocusPlace {
-	/** Focus is on the document's body (lost). */
-	readonly onBody: boolean;
-	/** Focus is inside the popup (or its tree). */
-	readonly inside: boolean;
 }
 
 /** Whether focus moved elsewhere after the popup opened: a return then leaves it there. */

@@ -9,8 +9,8 @@ import { createPopoverHandle } from "../../../src/components/popover/index.js";
 import { createPreviewCardHandle } from "../../../src/components/preview-card/index.js";
 import { createTooltipHandle } from "../../../src/components/tooltip/index.js";
 import { HANDLE_ATTACH, PopupHandle } from "../../../src/foundation/popup/index.js";
-import type { HandleAttachableStore } from "../../../src/foundation/popup/popup-handle.svelte.js";
 import { PopupTriggerMap } from "../../../src/foundation/popup/popup-trigger-map.js";
+import type { HandleAttachableStore } from "../../../src/foundation/popup/popup-types.js";
 import { createFakePlatform, type FakeScheduler } from "../../kit/kit-fake-platform.js";
 import { element } from "../../kit/kit-stand-ins.js";
 

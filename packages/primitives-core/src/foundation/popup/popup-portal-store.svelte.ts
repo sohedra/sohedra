@@ -1,18 +1,9 @@
 import type { PlatformTypes } from "../kernel/index.js";
-import type { PopupPortalState } from "./popup-types.js";
-import type { PopupView } from "./popup-view.js";
-
-/** What a popup's Portal reads of its part. */
-export interface PopupPortalStoreProps {
-	/** Whether the portal keeps the popup mounted while it is closed (`keepMounted`). */
-	readonly keepMounted: boolean;
-}
-
-/** What a popup's Portal is given once. */
-export interface PopupPortalStoreDeps<T extends PlatformTypes = PlatformTypes> {
-	/** The popup the Portal holds. */
-	readonly popup: Pick<PopupView<T>, "mounted">;
-}
+import type {
+	PopupPortalState,
+	PopupPortalStoreProps,
+	PopupPortalStoreDeps,
+} from "./popup-types.js";
 
 /**
  * A popup Portal part's state: whether it renders, and whether it keeps the popup mounted while

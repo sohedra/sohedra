@@ -27,10 +27,9 @@ import {
 	createPositionerMiddleware,
 	getDevicePixelRatio,
 	type Measured,
-	type MiddlewareOptions,
 } from "./position-positioner-middleware.js";
 import { internalBackdropStyle, positionerStyle } from "./position-positioner-style.js";
-import type { Positioner, PositionerOptions } from "./position-types.js";
+import type { Positioner, PositionerOptions, MiddlewareOptions } from "./position-types.js";
 
 // An unpositioned popup renders `fixed` at the origin, so Svelte's `autofocus` inside it, which
 // focuses a microtask after insertion, can't scroll the page. It is measured with the requested

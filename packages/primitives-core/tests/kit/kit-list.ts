@@ -1,6 +1,6 @@
 // Stand-ins for a list's items and keys: a list whose items' facts the test gives, and a key press.
-import type { ItemInfo, NavigableList } from "../../src/foundation/collection/index.js";
-import type { KeyInput } from "../../src/foundation/kernel/index.js";
+import type { ItemFacts, NavigableList } from "../../src/foundation/collection/index.js";
+import type { KeyFacts } from "../../src/foundation/kernel/index.js";
 
 /** An item as a test describes it: its label, and each fact that isn't `false`. */
 export interface ListItem {
@@ -11,7 +11,7 @@ export interface ListItem {
 }
 
 /** The facts of `item` as the platform reports them. */
-export function itemFacts(item: ListItem): ItemInfo {
+export function itemFacts(item: ListItem): ItemFacts {
 	return {
 		label: item.label,
 		disabled: item.disabled ?? false,
@@ -32,7 +32,7 @@ export function navigableList(items: readonly ListItem[]): NavigableList {
 }
 
 /** A press of `key`, with no modifier held and no composition unless `modifiers` say so. */
-export function keyInput(key: string, modifiers: Partial<KeyInput> = {}): KeyInput {
+export function keyInput(key: string, modifiers: Partial<KeyFacts> = {}): KeyFacts {
 	return {
 		key,
 		shiftKey: false,

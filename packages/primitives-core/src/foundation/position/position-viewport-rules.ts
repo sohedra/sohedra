@@ -1,16 +1,7 @@
 // A popup Viewport's decisions, as pure functions: when its content is created anew, which way
 // it moves when the popup goes from one trigger to another, and which edges the popup grows from.
 
-import type { Side } from "./position-types.js";
-
-/** What the content key last settled on: the trigger and payload it was created for. */
-export interface ContentKey {
-	readonly triggerId: string | null;
-	readonly payload: unknown;
-	/** The trigger id changed but its payload didn't (yet): it is expected an update later. */
-	readonly pendingPayload: boolean;
-	readonly key: number;
-}
+import type { Side, ContentKey, TriggerOffset } from "./position-types.js";
 
 /**
  * The content key for the current trigger id and payload, from the committed one: a new key on
@@ -33,12 +24,6 @@ export function nextContentKey(
 		return { triggerId, payload, pendingPayload: false, key: committed.key + 1 };
 	}
 	return { ...committed, payload };
-}
-
-/** The distance between the centres of the trigger the popup left and the one it went to. */
-export interface TriggerOffset {
-	readonly horizontal: number;
-	readonly vertical: number;
 }
 
 const DIRECTION_TOLERANCE = 5;

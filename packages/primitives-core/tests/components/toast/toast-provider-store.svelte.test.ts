@@ -3,11 +3,12 @@
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-	ToastProviderStore,
-	type ToastProviderStoreProps,
-} from "../../../src/components/toast/toast-provider-store.svelte.js";
-import type { ToastFocusSource, ToastObject } from "../../../src/components/toast/toast-types.js";
+import { ToastProviderStore } from "../../../src/components/toast/toast-provider-store.svelte.js";
+import type {
+	ToastFocusFacts,
+	ToastObject,
+	ToastProviderStoreProps,
+} from "../../../src/components/toast/toast-types.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform, type FakePlatform } from "../../kit/kit-fake-platform.js";
 
@@ -18,7 +19,7 @@ type SeedToast = { id: string; height?: number; [key: string]: unknown };
 
 function setup(
 	platform: FakePlatform = createFakePlatform(),
-	focus: ToastFocusSource = { element: null, inside: false, visible: false },
+	focus: ToastFocusFacts = { element: null, inside: false, visible: false },
 ) {
 	const props = $state<MutableProps>({ timeout: 0, limit: 3 });
 	const store = new ToastProviderStore(() => props, {

@@ -1,9 +1,7 @@
 // The focus guards around the popup's place in the tab order: the trigger's outside pair and the
 // Viewport's inside pair move focus between the trigger and the popup, which is portalled away.
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
-import type { NavigationMenuStore } from "@sohedra/primitives-core/navigation-menu";
 import { flushSync } from "svelte";
-import type { HTMLAttributes } from "svelte/elements";
 
 import { focusGuardProps } from "../../foundation/focus/index.js";
 import {
@@ -15,12 +13,8 @@ import {
 	getPreviousTabbable,
 	getTabbableNearElement,
 	isOutsideEvent,
-	type WebTypes,
 } from "../../foundation/kernel/index.js";
-import type { NavigationMenuGuards } from "./navigation-menu-context.js";
-
-type GuardProps = HTMLAttributes<HTMLSpanElement>;
-type Store = NavigationMenuStore<unknown, WebTypes>;
+import type { GuardProps, Store, NavigationMenuGuards } from "./navigation-menu-types.js";
 
 function floatingOf(store: Store): HTMLElement | null {
 	return store.floatingElement as HTMLElement | null;

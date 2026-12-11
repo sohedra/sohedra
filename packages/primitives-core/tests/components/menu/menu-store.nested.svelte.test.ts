@@ -6,7 +6,7 @@ import { flushSync } from "svelte";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import {
-	type MenuFilterProviderPort,
+	type MenuFilterProviderView,
 	type MenuStore,
 	menuTreeEvents,
 } from "../../../src/components/menu/index.js";
@@ -49,7 +49,7 @@ function items(store: MenuStore<unknown, PlatformTypes>, order: object[], names:
 }
 
 /** A provider over `$state` props and query. */
-function provider(): MenuFilterProviderPort<PlatformTypes> {
+function provider(): MenuFilterProviderView<PlatformTypes> {
 	const state = $state({ value: undefined as string | undefined });
 	const props = $state({
 		defaultValue: undefined,

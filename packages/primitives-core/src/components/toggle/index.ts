@@ -1,13 +1,11 @@
 // Toggle's store and types, as the platforms import them.
-export {
-	type ToggleGroupView,
-	ToggleStore,
-	type ToggleStoreDeps,
-	type ToggleStoreProps,
-} from "./toggle-store.svelte.js";
+export { ToggleStore } from "./toggle-store.svelte.js";
 export type {
 	ToggleChangeEventDetails,
 	ToggleChangeEventReason,
-	ToggleItemMetadata,
+	ToggleItemFacts,
 	ToggleState,
+	ToggleGroupView,
+	ToggleStoreDeps,
+	ToggleStoreProps,
 } from "./toggle-types.js";

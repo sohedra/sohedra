@@ -2,16 +2,16 @@
 // disabled cells, wrapping, rows it can't read, and a virtualized grid's unrendered rows.
 import { describe, expect, it } from "vitest";
 
-import { type GridStepFacts, gridVerticalStep } from "../../../src/foundation/list/index.js";
+import { type GridStepInput, gridVerticalStep } from "../../../src/foundation/list/index.js";
 
 /** A grid whose rows hold the given numbers of items; `disabled` lists disabled indexes. */
 function grid(
 	rowLengths: readonly number[],
-	options: Partial<GridStepFacts> = {},
+	options: Partial<GridStepInput> = {},
 	disabled: number[] = [],
 ) {
 	const rows = rowLengths.flatMap((length, row) => Array.from({ length }, () => `row-${row}`));
-	return (index: number): GridStepFacts => ({
+	return (index: number): GridStepInput => ({
 		index,
 		count: rows.length,
 		rowOf: (at) => rows[at],
@@ -52,7 +52,7 @@ describe("gridVerticalStep", () => {
 	});
 
 	it("steps by its columns when no item sits in a row", () => {
-		const facts = (index: number): GridStepFacts => ({
+		const facts = (index: number): GridStepInput => ({
 			...grid([4])(index),
 			rowOf: () => null,
 			cols: 2,
@@ -75,7 +75,7 @@ describe("gridVerticalStep", () => {
 	});
 
 	it("wraps up into a shorter last row by column, and stays where the column has no cell", () => {
-		const facts = (index: number): GridStepFacts => ({
+		const facts = (index: number): GridStepInput => ({
 			...grid([5], { loop: true })(index),
 			rowOf: () => null,
 			cols: 3,
@@ -88,7 +88,7 @@ describe("gridVerticalStep", () => {
 
 	describe("in a virtualized grid", () => {
 		// Nine items in rows of three; only the middle row (3-5) is rendered.
-		const facts = (index: number, loop = false, disabled: number[] = []): GridStepFacts => ({
+		const facts = (index: number, loop = false, disabled: number[] = []): GridStepInput => ({
 			index,
 			count: 9,
 			rowOf: (at) => (at >= 3 && at <= 5 ? "row-1" : undefined),

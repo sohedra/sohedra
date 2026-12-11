@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { SliderThumbStore } from "../../../src/components/slider/slider-thumb-store.svelte.js";
-import { CollectionStore } from "../../../src/foundation/collection/index.js";
+import { OrderedItems } from "../../../src/foundation/collection/index.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 
 function setup(initial: { slider?: boolean; thumb?: boolean; values?: number[] } = {}) {
@@ -11,7 +11,7 @@ function setup(initial: { slider?: boolean; thumb?: boolean; values?: number[] }
 	const slider = $state({
 		disabled: initial.slider ?? false,
 		values: initial.values ?? [50],
-		thumbs: new CollectionStore({ order: createFakePlatform().order }),
+		thumbs: new OrderedItems({ order: createFakePlatform().order }),
 		get state() {
 			return { disabled: this.disabled, orientation: "horizontal", values: [50] };
 		},

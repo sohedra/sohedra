@@ -2,10 +2,8 @@
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-	CollapsibleStore,
-	type CollapsibleStoreProps,
-} from "../../../src/components/collapsible/collapsible-store.svelte.js";
+import { CollapsibleStore } from "../../../src/components/collapsible/collapsible-store.svelte.js";
+import type { CollapsibleStoreProps } from "../../../src/components/collapsible/collapsible-types.js";
 import { bound, REASONS, type PlatformTypes } from "../../../src/foundation/kernel/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
 import { root as effectRoot } from "../../kit/kit-effects.svelte.js";

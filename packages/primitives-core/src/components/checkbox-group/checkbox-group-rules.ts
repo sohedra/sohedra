@@ -1,6 +1,7 @@
 // The pure decisions of a checkbox group: how two values compare, when the parent checkbox's cycle
 // starts again, and what a press on the parent checkbox selects.
 
+import type { CheckboxGroupLastChange } from "./checkbox-group-types.js";
 const NONE: readonly unknown[] = [];
 
 /** Whether two values hold the same items in the same order; a value that isn't an array is empty. */
@@ -13,18 +14,6 @@ export function sameItems(a: unknown, b: unknown): boolean {
 /** Whether two values hold the same items, in any order. */
 export function sameValues(a: readonly string[], b: readonly string[]): boolean {
 	return a === b || (a.length === b.length && a.every((item) => b.includes(item)));
-}
-
-/** The last change the group made through its parent checkbox or a child, which the cycle reads. */
-export interface CheckboxGroupLastChange {
-	/** The value the change proposed. */
-	readonly proposed: readonly string[];
-	/** The mixed selection the parent returns to: empty once it holds every value. */
-	readonly mixed: readonly string[];
-	/** The value a parent press changed from; `undefined` for a child's change. */
-	readonly from: readonly string[] | undefined;
-	/** The value once the change landed, which the app may have stored differently or not yet. */
-	readonly stored: readonly string[];
 }
 
 /**

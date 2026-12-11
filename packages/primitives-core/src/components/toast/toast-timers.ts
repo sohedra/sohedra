@@ -1,23 +1,5 @@
 import { type Scheduler, Timeout } from "../../foundation/kernel/index.js";
-
-interface TimerEntry {
-	timeout: Timeout | undefined;
-	/** When the timeout last started running. */
-	start: number;
-	/** The full delay, to restart a timer that elapsed while throttled. */
-	delay: number;
-	/** Time left before the toast closes, excluding paused time. */
-	remaining: number;
-	callback: () => void;
-}
-
-/** What the toasts' timers are given once. */
-export interface ToastTimersDeps {
-	/** The platform's clock and timers. */
-	readonly scheduler: Scheduler;
-	/** Whether a timer scheduled now waits for a resume: the stack holds the user's attention. */
-	readonly startPaused: () => boolean;
-}
+import type { TimerEntry, ToastTimersDeps } from "./toast-types.js";
 
 /**
  * The toasts' auto-dismiss timers, paused and resumed together: a pause keeps each timer's time

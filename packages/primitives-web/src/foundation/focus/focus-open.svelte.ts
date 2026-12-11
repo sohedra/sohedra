@@ -1,7 +1,6 @@
 // Opening a popup while its trigger has keyboard focus, on the web: the trigger's focus and blur,
 // with where focus came from and went, forwarded to the focus opening in core.
-import { FocusOpenInteraction } from "@sohedra/primitives-core/foundation/focus";
-import type { FocusPopupView } from "@sohedra/primitives-core/foundation/focus";
+import { FocusOpening } from "@sohedra/primitives-core/foundation/focus";
 import type { OpenChangeDetails } from "@sohedra/primitives-core/foundation/kernel";
 import { on } from "svelte/events";
 
@@ -14,29 +13,13 @@ import {
 	isHTMLElement,
 	ownerDocument,
 	ownerWindow,
-	type Props,
 	TYPEABLE_SELECTOR,
 	userAgent,
 	type WebTypes,
 } from "../kernel/index.js";
 import { FOCUS_GUARD_ATTRIBUTE } from "./focus-guard.js";
 import { FOCUS_GUARD_TYPE_ATTRIBUTE } from "./focus-markers.js";
-
-/** What a trigger's opening on focus reads, from its options function. */
-export interface FocusOpenOptions {
-	/** The popup the trigger reads now: a handle's store changes when a Root attaches. */
-	readonly popup: FocusPopupView<WebTypes>;
-	/** Whether focus on the trigger opens the popup. */
-	readonly enabled: boolean;
-	/** Waits this long after focus before opening, in ms. */
-	readonly delay?: number | undefined;
-}
-
-/** What `useFocusOpen` returns. */
-export interface FocusOpen {
-	/** For the trigger element: its focus handlers (`focusin`/`focusout`, which bubble). */
-	readonly props: Props;
-}
+import type { FocusOpenOptions, FocusOpen } from "./focus-types.js";
 
 // Safari doesn't match `:focus-visible` when focus came from outside the document.
 // @workaround safari-focus-visible-from-outside kind=browser-bug delete-when="Safari matches :focus-visible for focus that came from outside the document"
@@ -59,7 +42,7 @@ function matchesFocusVisible(element: Element): boolean {
 export function useFocusOpen(options: () => FocusOpenOptions): FocusOpen {
 	const popup = $derived(options().popup);
 	const enabled = $derived(options().enabled);
-	const focus = new FocusOpenInteraction<WebTypes>(() => ({ delay: options().delay }), {
+	const focus = new FocusOpening<WebTypes>(() => ({ delay: options().delay }), {
 		popup: () => popup,
 	});
 

@@ -8,7 +8,6 @@ import {
 	type TextFilter,
 } from "@sohedra/primitives-core/foundation/filter";
 import { REASONS, warn } from "@sohedra/primitives-core/foundation/kernel";
-import type { MenuFilterMode, MenuRootView } from "@sohedra/primitives-core/menu";
 import { DEV } from "esm-env";
 import { on } from "svelte/events";
 
@@ -30,15 +29,11 @@ import {
 	type Props,
 	stopEvent,
 	webPlatform,
-	type WebTypes,
 } from "../../foundation/kernel/index.js";
 import { listTriggerKeyDown } from "../../foundation/list/index.js";
 import { MenuRootContext } from "./menu-context.js";
 import type { MenuFilter, MenuFilterOptions } from "./menu-filter-types.js";
-
-type Menu = MenuRootView<WebTypes>;
-type Filter = MenuFilterMode<WebTypes>;
-type KeyEvent = KeyboardEvent & { currentTarget: HTMLElement };
+import type { Menu, Filter, KeyEvent } from "./menu-types.js";
 
 /** The menu a filter part sits in and its filter; it throws outside a filterable menu. */
 export function useMenuFilterPart(part: string): {

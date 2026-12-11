@@ -7,7 +7,7 @@ import {
 	NumberFieldStepperStore,
 	NumberFieldStore,
 	type NumberFieldStoreProps,
-	type StepperInput,
+	type StepperPressFacts,
 } from "../../../src/components/number-field/index.js";
 import { NULL_FIELD, NULL_FIELDSET, NULL_LABELABLE } from "../../../src/foundation/form/index.js";
 import { bound, type PlatformTypes } from "../../../src/foundation/kernel/index.js";
@@ -19,7 +19,7 @@ type MutableProps = { -readonly [K in keyof NumberFieldStoreProps<PlatformTypes>
 	value?: number | null | undefined;
 };
 
-const press: StepperInput<PlatformTypes> = { event: { type: "pointerdown" }, modifiers: {} };
+const press: StepperPressFacts<PlatformTypes> = { event: { type: "pointerdown" }, modifiers: {} };
 const mouse = { pointerType: "mouse", x: 0, y: 0 } as const;
 const touch = { pointerType: "touch", x: 0, y: 0 } as const;
 
@@ -28,9 +28,9 @@ function setup(initial: MutableProps = {}, stepper: { disabled?: boolean } = {})
 	const props = $state<MutableProps>({ locale: "en-US", ...initial });
 	const own = $state(stepper);
 	const platform = createFakePlatform({ locale: intlLocale });
-	const releases: Array<(input: StepperInput<PlatformTypes>) => void> = [];
+	const releases: Array<(input: StepperPressFacts<PlatformTypes>) => void> = [];
 	const listeners = {
-		listenForRelease(release: (input: StepperInput<PlatformTypes>) => void) {
+		listenForRelease(release: (input: StepperPressFacts<PlatformTypes>) => void) {
 			releases.push(release);
 			return () => releases.splice(releases.indexOf(release), 1);
 		},

@@ -1,31 +1,13 @@
 import { RovingFocus } from "../../foundation/composite/index.js";
-import type { OrderService, PlatformTypes, TextDirection } from "../../foundation/kernel/index.js";
+import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import type { TabsStore } from "./tabs-store.svelte.js";
-import type { TabsListState, TabsTabMetadata } from "./tabs-types.js";
-
-/** The Tabs.List props the store reads. */
-export interface TabsListStoreProps {
-	/** Whether a tab that takes focus from the arrow keys becomes active. */
-	readonly activateOnFocus: boolean | undefined;
-	/** Whether the arrow keys wrap around the ends. */
-	readonly loopFocus: boolean | undefined;
-	/** The text direction: Left and Right swap in `rtl`. */
-	readonly direction: TextDirection;
-}
-
-/** What a tab list is given once, when it is built. */
-export interface TabsListStoreDeps<T extends PlatformTypes> {
-	/** The tabs the list belongs to. */
-	readonly root: TabsStore<T>;
-	/** The platform's document order, which sorts the tabs. */
-	readonly order: OrderService<T>;
-}
-
-/** What the platform knows when the selected tab may take the tab stop. */
-export interface TabsHighlightSource {
-	/** Whether focus is inside the tab list (web: the document's active element is in it). */
-	readonly focusWithinList: boolean;
-}
+import type {
+	TabsListState,
+	TabsTabMetadata,
+	TabsListStoreProps,
+	TabsListStoreDeps,
+	TabsHighlightFacts,
+} from "./tabs-types.js";
 
 // Disabled tabs stay focusable: navigation skips none of them.
 const NO_DISABLED_INDICES: readonly number[] = Object.freeze([]);
@@ -95,7 +77,7 @@ export class TabsListStore<T extends PlatformTypes = PlatformTypes> {
 	 * not while focus is inside the list (navigation goes on from the focused tab), and never for
 	 * a disabled tab (the tab stop stays on an enabled one).
 	 */
-	takesHighlight(index: number, disabled: boolean, source: TabsHighlightSource): boolean {
+	takesHighlight(index: number, disabled: boolean, source: TabsHighlightFacts): boolean {
 		return (
 			index > -1 && this.roving.highlightedIndex !== index && !source.focusWithinList && !disabled
 		);

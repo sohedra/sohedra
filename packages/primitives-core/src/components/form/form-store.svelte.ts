@@ -8,21 +8,7 @@ import type {
 	FormView,
 } from "../../foundation/form/index.js";
 import { type Platform, type PlatformTypes, watch } from "../../foundation/kernel/index.js";
-import type { FormState } from "./form-types.js";
-
-/** The Form props the store reads. */
-export interface FormStoreProps {
-	/** Errors from outside, keyed by field name. */
-	readonly errors: FormErrors | undefined;
-	/** When the form's fields validate. */
-	readonly validationMode: FormValidationMode | undefined;
-}
-
-/** What a form is given once, when it is built. */
-export interface FormStoreDeps<T extends PlatformTypes> {
-	/** The platform: document order and focus for the first invalid field. */
-	readonly platform: Platform<T>;
-}
+import type { FormState, FormStoreProps, FormStoreDeps } from "./form-types.js";
 
 const EMPTY_ERRORS: FormErrors = Object.freeze({});
 

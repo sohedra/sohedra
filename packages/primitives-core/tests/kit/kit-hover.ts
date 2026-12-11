@@ -3,18 +3,13 @@
 import { flushSync } from "svelte";
 import { vi } from "vitest";
 
-import {
-	HoverTriggerInteraction,
-	type HoverTriggerInteractionProps,
-} from "../../src/foundation/hover/index.js";
+import { TriggerHover, type TriggerHoverProps } from "../../src/foundation/hover/index.js";
 import { REASONS } from "../../src/foundation/kernel/index.js";
 import { changeDetails as details } from "./kit-details.js";
 import { createPopover } from "./kit-popover.svelte.js";
 import { element, event } from "./kit-stand-ins.js";
 
-export function hoverTriggerProps(
-	overrides: Partial<HoverTriggerInteractionProps> = {},
-): HoverTriggerInteractionProps {
+export function hoverTriggerProps(overrides: Partial<TriggerHoverProps> = {}): TriggerHoverProps {
 	return {
 		enabled: true,
 		mouseOnly: true,
@@ -30,7 +25,7 @@ export function hoverTriggerProps(
  * default options; `flush` is a spy. The trigger doesn't follow the popup's open changes unless a
  * test wires it.
  */
-export function createHoverTrigger(overrides: Partial<HoverTriggerInteractionProps> = {}) {
+export function createHoverTrigger(overrides: Partial<TriggerHoverProps> = {}) {
 	const onOpenChange = vi.fn();
 	const result = createPopover({ onOpenChange });
 	const flush = vi.fn();
@@ -41,7 +36,7 @@ export function createHoverTrigger(overrides: Partial<HoverTriggerInteractionPro
 		openOnHover: true,
 		closeDelay: 0,
 	});
-	const triggerStore = new HoverTriggerInteraction(() => hoverTriggerProps(overrides), {
+	const triggerStore = new TriggerHover(() => hoverTriggerProps(overrides), {
 		popup: () => result.store.popup,
 		flush,
 	});
@@ -66,9 +61,7 @@ export function createHoverTrigger(overrides: Partial<HoverTriggerInteractionPro
  * changes, and its triggerStore (rest 50ms unless `overrides` say otherwise). `close()` and `reopen()`
  * change `open` from outside, the way an app's own code does.
  */
-export function createHoverTriggerWithAppOpen(
-	overrides: Partial<HoverTriggerInteractionProps> = {},
-) {
+export function createHoverTriggerWithAppOpen(overrides: Partial<TriggerHoverProps> = {}) {
 	const onOpenChange = vi.fn();
 	// While true the app leaves `open` as it is, whatever the popup asks for.
 	let declining = false;
@@ -85,13 +78,10 @@ export function createHoverTriggerWithAppOpen(
 		closeDelay: 0,
 	});
 	const view = store.popup;
-	const triggerStore = new HoverTriggerInteraction(
-		() => hoverTriggerProps({ restMs: 50, ...overrides }),
-		{
-			popup: () => view,
-			flush: flushSync,
-		},
-	);
+	const triggerStore = new TriggerHover(() => hoverTriggerProps({ restMs: 50, ...overrides }), {
+		popup: () => view,
+		flush: flushSync,
+	});
 	// The trigger follows the popup's open changes, as the platform wires it.
 	store.popup.events.on("openchange", (change) => triggerStore.openChanged(change));
 

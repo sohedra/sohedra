@@ -3,13 +3,13 @@
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 
-import type { ComboboxTriggerComboboxPort } from "../../../src/components/combobox/combobox-trigger-store.svelte.js";
+import type { ComboboxTriggerComboboxView } from "../../../src/components/combobox/combobox-types.js";
 import { ComboboxTriggerStore } from "../../../src/components/combobox/index.js";
 import { NULL_FIELD, NULL_LABELABLE } from "../../../src/foundation/form/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 
 type Combobox = {
-	-readonly [K in keyof ComboboxTriggerComboboxPort]: ComboboxTriggerComboboxPort[K];
+	-readonly [K in keyof ComboboxTriggerComboboxView]: ComboboxTriggerComboboxView[K];
 };
 
 function setup(initial: Partial<Combobox> = {}) {

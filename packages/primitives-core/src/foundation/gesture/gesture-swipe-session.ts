@@ -3,66 +3,25 @@
 // reactive code (or none of this package's classes) can hold it in a variable.
 import type { Point } from "../kernel/index.js";
 import { clamp } from "../number/index.js";
-import {
-	getSwipeReleaseVelocity,
-	swipeProgress,
-	type SwipeReleaseVelocity,
-	validTimeStamp,
-} from "./gesture-swipe-release.js";
+import { getSwipeReleaseVelocity, swipeProgress, validTimeStamp } from "./gesture-swipe-release.js";
 import {
 	moveSwipe,
 	NO_VELOCITY,
 	recordSwipeSample,
 	releaseSwipe,
 	startSwipe,
-	type SwipeDirection,
 	swipeMovement,
-	type SwipeTrack,
-	type SwipeTransform,
-	type SwipeVelocity,
 } from "./gesture-swipe.js";
-
-/** A swipe's progress details: the drag and the direction it set out in. */
-export interface SwipeProgressDetails {
-	readonly deltaX: number;
-	readonly deltaY: number;
-	readonly direction: SwipeDirection | undefined;
-}
-
-/** The size of the swiped element (px). */
-export interface SwipeSize {
-	readonly width: number;
-	readonly height: number;
-}
-
-/** One swipe's bookkeeping. `track` is `null` while no gesture is going. */
-export interface SwipeSession {
-	readonly track: SwipeTrack | null;
-	/** The dismiss line (px). */
-	readonly threshold: number;
-	/** When the gesture started (`null` when the platform gave no usable time). */
-	readonly startTime: number | null;
-	readonly velocity: SwipeVelocity;
-	readonly size: SwipeSize;
-	/** The last progress reported (0 to 1). */
-	readonly progress: number;
-	readonly lastDetails: SwipeProgressDetails | null;
-}
-
-/** What one move changed, for the wiring to report. */
-export interface SwipeAdvance {
-	readonly session: SwipeSession;
-	readonly intendedChanged: boolean;
-	readonly directionChanged: boolean;
-	readonly offsetChanged: boolean;
-}
-
-/** A progress report to pass on, and the session that remembers it. */
-export interface SwipeProgressTaken {
-	readonly session: SwipeSession;
-	/** The clamped progress to report, or `null` when neither it nor the details changed. */
-	readonly report: number | null;
-}
+import type {
+	SwipeProgressDetails,
+	SwipeSize,
+	SwipeSession,
+	SwipeAdvance,
+	SwipeProgressTaken,
+	SwipeReleaseVelocity,
+	SwipeDirection,
+	SwipeTransform,
+} from "./gesture-types.js";
 
 /** A session with no gesture, with `threshold` as its dismiss line. */
 export function idleSwipeSession(threshold: number): SwipeSession {

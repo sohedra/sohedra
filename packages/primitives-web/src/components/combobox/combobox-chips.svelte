@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-	import { CollectionStore } from "@sohedra/primitives-core/foundation/collection";
+	import { OrderedItems } from "@sohedra/primitives-core/foundation/collection";
 	import type { MouseEventHandler } from "svelte/elements";
 
 	import { attachRef, Part, webPlatform, type WebTypes } from "../../foundation/kernel/index.js";
@@ -23,7 +23,7 @@
 	// 2. Store and context
 	const combobox = ComboboxRootContext.get("Combobox.Chips");
 	// The chips, in document order, for the arrow keys between them.
-	const chips = new CollectionStore<WebTypes>({ order: webPlatform.order });
+	const chips = new OrderedItems<WebTypes>({ order: webPlatform.order });
 	chips.connect();
 	ComboboxChipsContext.set(chips);
 

@@ -1,46 +1,9 @@
 import { isCrossAxisOpenKey, isMainAxisKey } from "../collection/collection-rules.js";
-import type { ListOrientation } from "../collection/index.js";
-import type { KeyInput } from "../kernel/index.js";
+import type { KeyFacts } from "../kernel/index.js";
+import type { FilterKeyAction, FilterKeyFacts } from "./filter-types.js";
 
 /** What a key does while a filter input owns the keyboard. */
-export type FilterKeyAction =
-	/** Native text editing in the input; list navigation and the keys of parents stay out of it. */
-	| "edit"
-	/** The list's navigation handles the key. */
-	| "navigate"
-	/** A vertical arrow enters a horizontal list from the input. */
-	| "enter-list"
-	/** The highlighted item handles the key, which opens or closes its submenu. */
-	| "submenu"
-	/** The highlighted item is activated. */
-	| "activate"
-	/** The key does nothing, not even its default action. */
-	| "block"
-	/** The popup closes and focus returns to where it came from. */
-	| "close"
-	/** The key belongs to an input method's composition or leaves the popup (Tab). */
-	| "ignore";
-
-/** What a filter's key table reads besides the key. */
-export interface FilterKeyFacts {
-	/** The axes the list's arrows move along. */
-	readonly orientation: ListOrientation;
-	/** Whether the text runs right to left. */
-	readonly rtl: boolean;
-	/** Whether an item is highlighted. */
-	readonly hasHighlight: boolean;
-	/** Whether the highlighted item opens a submenu. */
-	readonly highlightOpensSubmenu: boolean;
-	/** Whether the input has text. */
-	readonly hasText: boolean;
-	/** Whether the caret is at the start of the text; a list that leaves it unset ignores the caret. */
-	readonly caretAtStart?: boolean | undefined;
-	/** Whether the caret is at the end of the text. */
-	readonly caretAtEnd?: boolean | undefined;
-}
-
-/** What a key does while a filter input owns the keyboard. */
-export function filterKeyAction(input: KeyInput, facts: FilterKeyFacts): FilterKeyAction {
+export function filterKeyAction(input: KeyFacts, facts: FilterKeyFacts): FilterKeyAction {
 	const { orientation, rtl, hasHighlight, highlightOpensSubmenu, hasText } = facts;
 	const { key } = input;
 	// Enter that commits a composition belongs to the input, not the list.
@@ -98,7 +61,7 @@ export function filterKeyAction(input: KeyInput, facts: FilterKeyFacts): FilterK
 }
 
 /** Whether a key types a character, which belongs in the filter input. */
-export function isTypingKey(input: KeyInput): boolean {
+export function isTypingKey(input: KeyFacts): boolean {
 	return (
 		input.key.length === 1 && input.key !== " " && !input.ctrlKey && !input.metaKey && !input.altKey
 	);

@@ -1,8 +1,6 @@
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 // A press on a list popup's trigger on the web: it opens on `mousedown` (on `click` without a
 // pointer), and a release outside the trigger and the popup closes what the press opened.
-import type { ListTriggerPress } from "@sohedra/primitives-core/foundation/list";
-import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import type { MouseEventHandler, PointerEventHandler } from "svelte/elements";
 
 import { rootOwnerIdOf } from "../focus/index.js";
@@ -15,67 +13,10 @@ import {
 	isVirtualPointerEvent,
 	ownerDocument,
 	ownerWindow,
-	type Props,
 	webScheduler,
-	type WebTypes,
 } from "../kernel/index.js";
 import { isMouseWithinBounds } from "../popup/index.js";
-
-/** What a list popup's trigger press reads. A part hands its stores over as they are. */
-export interface ListTriggerPressView {
-	/** The popup, read at each use: a detached trigger's follows its handle to the Root. */
-	readonly popup: PopupView<WebTypes>;
-	readonly triggerElement: Element | null;
-	/** The open state a press asks for, read when it starts. */
-	pressOpen(press: ListTriggerPress): boolean;
-	/**
-	 * The element an open change names as its trigger: the pressed trigger when unset. A combobox
-	 * names its reference element, which its popup is registered and anchored to.
-	 */
-	changeTrigger?(pressed: HTMLElement): Element | null;
-	/**
-	 * The release of a press that opened the popup: `outside` the trigger, its bounds and the
-	 * popup. Unused with a `gesture`, which hears releases itself.
-	 */
-	releasePress?(event: MouseEvent, source: { readonly outside: boolean }): unknown;
-	/** A menu's press-and-release gesture, in place of the wait for a release above. */
-	readonly gesture?: ListTriggerPressGesture | undefined;
-}
-
-/**
- * A menu's press-and-release gesture on its trigger: when a press acts, and the release, heard on
- * the window after every handler in the document (an item's included).
- */
-export interface ListTriggerPressGesture {
-	/** The event a pointer press acts on now: a menubar's open trigger closes on `click`. */
-	pressEvent(): "mousedown" | "click";
-	/** Whether the `click` that ends this press is ignored, read as the press starts. */
-	ignoresClick(): boolean;
-	/** A pointer pressed the trigger; returns whether its release is awaited. */
-	pressBegan(): boolean;
-	/** Whether a release is awaited with no press on the trigger (a hover opened the popup). */
-	readonly awaitsRelease: boolean;
-	/**
-	 * The release: on the trigger or in the popup, within the trigger's bounds, and in the menu
-	 * tree `rootOwnerId`.
-	 */
-	released(
-		event: MouseEvent,
-		source: {
-			readonly insideTriggerOrPopup: boolean;
-			readonly withinTriggerBounds: boolean;
-			readonly rootOwnerId: string | null;
-		},
-	): void;
-}
-
-/** What `useListTriggerPress` returns. */
-export interface ListTriggerPressProps {
-	/** The press handlers, for an enabled trigger. */
-	readonly press: Props;
-	/** The `mousedown` that waits for the release of a press that opens the popup. */
-	readonly release: Props;
-}
+import type { ListTriggerPressView, ListTriggerPressProps } from "./list-types.js";
 
 /**
  * A list popup's trigger press. A mouse press waits a frame for focus to land on the trigger

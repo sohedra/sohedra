@@ -1,21 +1,7 @@
 // Focus on the next frame, one pending focus per page: a newer request cancels the older.
 
 import { webScheduler } from "./kernel-platform.js";
-import type { FocusableElement } from "./kernel-tabbable.js";
-
-interface EnqueueFocusOptions {
-	/** Whether focusing doesn't scroll the element into view. */
-	preventScroll?: boolean | undefined;
-	/** Whether to focus at once instead of on the next frame. */
-	sync?: boolean | undefined;
-	/** Decides, when the frame runs, whether focus should still move. */
-	shouldFocus?: (() => boolean) | undefined;
-	/**
-	 * Whether this is a popup's initial focus: a later one replaces it, but it doesn't count as a
-	 * newer request that another opening's initial focus stands down for.
-	 */
-	initial?: boolean | undefined;
-}
+import type { EnqueueFocusOptions, FocusableElement } from "./kernel-types.js";
 
 let pending: (() => void) | undefined;
 let requests = 0;

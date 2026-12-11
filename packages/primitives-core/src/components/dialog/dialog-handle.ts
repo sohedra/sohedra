@@ -7,7 +7,8 @@ import {
 	warn,
 } from "../../foundation/kernel/index.js";
 import { detachedPopupDeps, PopupHandle } from "../../foundation/popup/index.js";
-import { DialogStore, type DialogStoreProps } from "./dialog-store.svelte.js";
+import { DialogStore } from "./dialog-store.svelte.js";
+import type { DialogStoreProps } from "./dialog-types.js";
 
 /** The inert store a handle exposes while no Dialog.Root is attached: it never opens. */
 function createDetachedDialogStore<Payload>(): DialogStore<Payload> {

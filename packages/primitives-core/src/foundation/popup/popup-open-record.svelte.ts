@@ -5,43 +5,13 @@ import type {
 	InstantType,
 	InteractionType,
 } from "../kernel/index.js";
-import type { PopupBehavior } from "./popup-behavior.js";
 import { keepsOpenEvent, opensUnheard } from "./popup-rules.js";
-import type { TriggerChangeStep } from "./popup-types.js";
-
-/** What a popup's open record is given once. */
-export interface PopupOpenRecordDeps {
-	/** The open value the popup starts with, which its store has heard of. */
-	readonly heardOpen: boolean;
-	/** Whether a close keeps the open method (`"kept"`), from the kind's row. */
-	readonly openMethod: PopupBehavior["openMethod"];
-	/** How the kind's instant type follows its changes (`"hover"`), from the kind's row. */
-	readonly instantType: PopupBehavior["instantType"];
-}
-
-/** An open change `onOpenChange` accepted, as the record keeps it. */
-export interface PopupAcceptedChange {
-	/** The value the change proposed. */
-	readonly open: boolean;
-	/** The change's reason. */
-	readonly reason: string;
-	/** Whether the close asked to wait for `unmount()` (`preventUnmountOnClose`). */
-	readonly preventUnmount: boolean;
-}
-
-/** An accepted open change as it reaches the popup's interactions, for its open event. */
-export interface PopupAnnouncedChange<T extends PlatformTypes = PlatformTypes> {
-	/** The value the change proposed. */
-	readonly open: boolean;
-	/** Whether the popup was open before the change. */
-	readonly wasOpen: boolean;
-	/** Whether the change names another trigger than the active one. */
-	readonly triggerChanged: boolean;
-	/** The platform's event of the change. */
-	readonly event: AnyPlatformEvent<T>;
-	/** The event's type, in core's words. */
-	readonly eventType: InteractionEventType | undefined;
-}
+import type {
+	TriggerChangeStep,
+	PopupOpenRecordDeps,
+	PopupAcceptedChange,
+	PopupAnnouncedChange,
+} from "./popup-types.js";
 
 /**
  * What a popup knows about its current or last opening: why it last changed, how and by which

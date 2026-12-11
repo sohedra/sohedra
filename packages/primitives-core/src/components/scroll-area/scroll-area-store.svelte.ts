@@ -1,6 +1,5 @@
 import {
 	type Orientation,
-	type Platform,
 	type PlatformTypes,
 	type Point,
 	type PointerType,
@@ -10,7 +9,6 @@ import { normalizeOverflowEdgeThreshold, SCROLL_TIMEOUT } from "./scroll-area-ru
 import type {
 	EdgeThresholds,
 	OverflowEdges,
-	OverflowEdgeThreshold,
 	ScrollAreaHidden,
 	ScrollAreaPart,
 	ScrollAreaRootState,
@@ -19,27 +17,10 @@ import type {
 	ScrollGeometry,
 	Size,
 	ThumbDrag,
+	ScrollAreaStoreProps,
+	ScrollAreaStoreDeps,
+	ThumbDragFacts,
 } from "./scroll-area-types.js";
-
-/** The ScrollArea.Root props the store reads. */
-export interface ScrollAreaStoreProps {
-	/** The threshold in pixels before the overflow edge attributes apply. */
-	readonly overflowEdgeThreshold?: OverflowEdgeThreshold | undefined;
-}
-
-/** What a scroll area is given once, when it is built. */
-export interface ScrollAreaStoreDeps<T extends PlatformTypes> {
-	/** The root's generated id, the prefix of the viewport's and scrollbars' `data-id`. */
-	readonly rootId: string;
-	/** The platform: its scheduler times how long a scroll shows. */
-	readonly platform: Platform<T>;
-}
-
-/** What the platform knows when a thumb drag (or a track press) starts. */
-export interface ThumbDragInput {
-	/** Whether the thumb of the drag already running still holds its pointer. */
-	readonly activeHeld: boolean;
-}
 
 /** How long after the last scroll event a scroll counts as settled, in milliseconds. */
 const SCROLL_END_DELAY = 100;
@@ -306,7 +287,7 @@ export class ScrollAreaStore<T extends PlatformTypes = PlatformTypes> {
 	 * holds its pointer. A drag whose release never came (its pointer capture was dropped) is
 	 * replaced. Returns whether the drag started.
 	 */
-	startDrag = (drag: ThumbDrag, input: ThumbDragInput): boolean => {
+	startDrag = (drag: ThumbDrag, input: ThumbDragFacts): boolean => {
 		if (this.#drag !== null && input.activeHeld) {
 			return false;
 		}

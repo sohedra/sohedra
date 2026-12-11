@@ -1,28 +1,10 @@
 import { untrack } from "svelte";
 
 import { CollectionItem } from "../../foundation/collection/index.js";
-import type { PlatformTypes, Scheduler } from "../../foundation/kernel/index.js";
+import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import { Presence } from "../../foundation/presence/index.js";
 import type { TabsStore } from "./tabs-store.svelte.js";
-import type { TabsPanelState, TabsTabValue } from "./tabs-types.js";
-
-/** The Tabs.Panel props the store reads. */
-export interface TabsPanelStoreProps {
-	/** The value of the tab that shows the panel. */
-	readonly value: TabsTabValue;
-	/** Whether the panel stays rendered while hidden. */
-	readonly keepMounted: boolean | undefined;
-}
-
-/** What a panel is given once, when it is built. */
-export interface TabsPanelStoreDeps<T extends PlatformTypes> {
-	/** The tabs the panel belongs to. */
-	readonly root: TabsStore<T>;
-	/** The panel's generated id. */
-	readonly id: string;
-	/** The platform's clock and frames, which time the presence. */
-	readonly scheduler: Scheduler;
-}
+import type { TabsPanelState, TabsPanelStoreProps, TabsPanelStoreDeps } from "./tabs-types.js";
 
 /**
  * A panel's state: open while its tab is active, its presence while it animates out, and its

@@ -33,6 +33,8 @@ import type {
 	SelectSeparatorState,
 	SelectTriggerState,
 	SelectValueState,
+	SelectStore,
+	SelectFilterMode,
 } from "@sohedra/primitives-core/select";
 import type { Component, ComponentInternals, Snippet, SvelteComponent } from "svelte";
 import type { HTMLAttributes, HTMLButtonAttributes, HTMLInputAttributes } from "svelte/elements";
@@ -539,3 +541,27 @@ export type SelectFilter = TextFilter;
 
 /** The options of `Select.useFilter`: the collator's, and its locale. */
 export type SelectFilterOptions = TextFilterOptions;
+
+/** What Select.Popup gives Select.List: the scroll handling of item-aligned placement. */
+export interface SelectPopupView {
+	/** The list scrolled. */
+	handleScroll(scroller: HTMLElement): void;
+}
+
+export type Select = SelectStore<WebTypes>;
+
+export type Filter = SelectFilterMode<WebTypes>;
+
+/** What Select.Popup tells `useSelectPopupAlignment`, from its options function. */
+export interface SelectPopupAlignmentOptions {
+	/** Whether the text runs right to left. */
+	readonly rtl: boolean;
+}
+
+/** What `useSelectPopupAlignment` returns. */
+export interface SelectPopupAlignment {
+	/** The list, or the popup without one, scrolled: an aligned popup grows toward its free edge. */
+	handleScroll(scroller: HTMLElement): void;
+}
+
+export type Scale = { x: number; y: number };

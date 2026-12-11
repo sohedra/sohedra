@@ -1,55 +1,18 @@
 import { untrack } from "svelte";
 
 import {
-	type AnyPlatformEvent,
 	createChangeEventDetails,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
-	type Scheduler,
 } from "../../foundation/kernel/index.js";
 import { Presence } from "../../foundation/presence/index.js";
 import type {
 	ComboboxClearState,
-	ComboboxRootChangeEventDetails,
-	ComboboxSelectionMode,
+	ComboboxClearStoreProps,
+	ComboboxClearComboboxView,
+	ComboboxClearStoreDeps,
 } from "./combobox-types.js";
-
-/** The Combobox.Clear props the store reads. */
-export interface ComboboxClearStoreProps {
-	/** The `disabled` prop. */
-	readonly disabled: boolean;
-}
-
-/** A combobox, as its clear button reads and drives it. The names are the store's own. */
-export interface ComboboxClearComboboxPort<T extends PlatformTypes> {
-	readonly disabled: boolean;
-	readonly readOnly: boolean;
-	readonly open: boolean;
-	readonly mode: ComboboxSelectionMode;
-	/** The input value as text. */
-	readonly inputText: string;
-	/** The selected value. */
-	readonly value: unknown;
-	/** Proposes `next` as the input value. */
-	setInputValue(next: string, details: ComboboxRootChangeEventDetails<T>): void;
-	/** Proposes `next` as the selected value. */
-	setSelectedValue(next: unknown, details: ComboboxRootChangeEventDetails<T>): boolean;
-	/** Clears the highlight, and with `selectedIndex` the selected index. */
-	setIndices(indices: {
-		activeIndex: null;
-		selectedIndex?: null;
-		event?: AnyPlatformEvent<T> | undefined;
-	}): void;
-}
-
-/** What a clear button is given once, when it is built. */
-export interface ComboboxClearStoreDeps<T extends PlatformTypes> {
-	/** The combobox it clears. */
-	readonly combobox: ComboboxClearComboboxPort<T>;
-	/** The platform's scheduler, which times the button's exit. */
-	readonly scheduler: Scheduler;
-}
 
 /**
  * Combobox.Clear: whether there is something to clear (the input text of an autocomplete, else
@@ -58,7 +21,7 @@ export interface ComboboxClearStoreDeps<T extends PlatformTypes> {
 export class ComboboxClearStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => ComboboxClearStoreProps;
-	readonly #combobox: ComboboxClearComboboxPort<T>;
+	readonly #combobox: ComboboxClearComboboxView<T>;
 
 	// 2. Owned objects
 	/** Whether the button is mounted and where its transition is. */

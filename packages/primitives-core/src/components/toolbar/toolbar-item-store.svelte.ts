@@ -2,23 +2,12 @@ import { CollectionItem } from "../../foundation/collection/index.js";
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import type { ToolbarGroupStore } from "./toolbar-group-store.svelte.js";
 import type { ToolbarStore } from "./toolbar-store.svelte.js";
-import type { ToolbarButtonState, ToolbarRootItemMetadata } from "./toolbar-types.js";
-
-/** The props of a toolbar item that can be disabled (Toolbar.Button, Toolbar.Input). */
-export interface ToolbarItemStoreProps {
-	/** Whether the item ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** Whether the item stays focusable while disabled. @default true */
-	readonly focusableWhenDisabled: boolean | undefined;
-}
-
-/** What a toolbar item is given once, when it is built. */
-export interface ToolbarItemStoreDeps<T extends PlatformTypes> {
-	/** The toolbar the item belongs to. */
-	readonly root: ToolbarStore<T>;
-	/** The toolbar group the item sits in, or `null`. */
-	readonly group: ToolbarGroupStore<T> | null;
-}
+import type {
+	ToolbarButtonState,
+	ToolbarRootItemMetadata,
+	ToolbarItemStoreProps,
+	ToolbarItemStoreDeps,
+} from "./toolbar-types.js";
 
 /**
  * A Toolbar.Button's or Toolbar.Input's state: disabled with its toolbar, its group or on its own,

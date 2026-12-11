@@ -1,3 +1,5 @@
+import type { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
+import type { PositionerStore } from "@sohedra/primitives-core/foundation/position";
 import type {
 	MenuArrowState,
 	MenuBackdropState,
@@ -31,6 +33,8 @@ import type {
 	MenuSubmenuTriggerState,
 	MenuTriggerState,
 	MenuViewportState,
+	MenuRootView,
+	MenuFilterMode,
 } from "@sohedra/primitives-core/menu";
 import type { Component, ComponentInternals, Snippet, SvelteComponent } from "svelte";
 import type { HTMLAnchorAttributes, HTMLAttributes, HTMLButtonAttributes } from "svelte/elements";
@@ -42,6 +46,7 @@ import type {
 	NonNativeButtonProps,
 	SohedraComponentProps,
 	WebTypes,
+	Props,
 } from "../../foundation/kernel/index.js";
 import type { PortalContainer } from "../../foundation/portal/index.js";
 import type { AnchoredPositionerProps } from "../../foundation/position/index.js";
@@ -568,3 +573,66 @@ export type {
 	MenuInputProps,
 	MenuListProps,
 } from "./menu-filter-types.js";
+
+export type Menu = MenuRootView<WebTypes>;
+
+export type KeyEvent = KeyboardEvent & { currentTarget: HTMLElement };
+
+/** What a filterable submenu gives its trigger and popup. */
+export interface MenuFilterSubmenuView {
+	/** Where focus returns as the submenu closes: what held it in the parent, else the trigger. */
+	returnElement(): HTMLElement | null;
+	/** A key on the trigger: it moves along the parent, enters or leaves the submenu. */
+	triggerKeyDown(event: KeyEvent): void;
+	/** A key on the popup: the cross-axis close key leaves the submenu. */
+	popupKeyDown(event: KeyboardEvent): void;
+}
+
+// Where the keyboard entered the submenu from: the element that held focus, and the trigger.
+export interface ParentReference {
+	readonly reference: HTMLElement;
+	readonly trigger: HTMLElement;
+}
+
+/** What a plain submenu of a filterable parent adds to its popup. */
+export interface MenuFilterParentHandoff {
+	/** Real focus entering the submenu clears the parent's highlight. */
+	readonly props: Props;
+	/** Where focus returns as the submenu closes: the parent's input. */
+	returnElement(): HTMLElement | null;
+}
+
+/** The Positioner, as Menu.Popup, Menu.Arrow and Menu.Viewport read it. */
+export type MenuPositionerView = Pick<
+	PositionerStore<WebTypes>,
+	"state" | "popupState" | "arrowState" | "side" | "arrowElement" | "position" | "setArrowElement"
+>;
+
+/** The Portal, as Menu.Positioner reads it. */
+export type MenuPortalView = Pick<PopupPortalStore<WebTypes>, "keepMounted">;
+
+export type Filter = MenuFilterMode<WebTypes>;
+
+/** What an item tells `useMenuItemWiring`, from its options function. */
+export interface MenuItemWiringOptions {
+	/** The `label` prop: the text typeahead and the filter match, else the rendered text. */
+	readonly label: string | undefined;
+	/** Whether the item renders a native button (never for a link). */
+	readonly nativeButton: boolean;
+	/** The item's rendered element, whose text is its label when it has none. */
+	readonly element: HTMLElement | null;
+	/** The `id` prop: the item's id, generated when unset, which the input points at. */
+	readonly id: string | null | undefined;
+}
+
+/** What `useMenuItemWiring` returns. */
+export interface MenuItemWiring {
+	/** Whether the query keeps the item. */
+	readonly matched: boolean;
+	/** Whether the item renders: the query keeps it, or it is retained. */
+	readonly visible: boolean;
+	/** The item's handlers and attributes, merged in order: the part's own and the user's follow. */
+	readonly props: Props;
+	/** Button semantics, which wrap the handlers merged before them: last in the merge chain. */
+	readonly after: (external: Props) => Props;
+}

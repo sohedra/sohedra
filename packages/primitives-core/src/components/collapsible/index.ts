@@ -1,9 +1,5 @@
 // Collapsible's stores, panel rules and types, as the platforms import them (Accordion's items too).
-export {
-	CollapsiblePanelStore,
-	type CollapsiblePanelStoreDeps,
-	type CollapsiblePanelStoreProps,
-} from "./collapsible-panel-store.svelte.js";
+export { CollapsiblePanelStore } from "./collapsible-panel-store.svelte.js";
 export {
 	AUTO_DIMENSIONS,
 	collapsibleTriggerState,
@@ -11,22 +7,12 @@ export {
 	inMotion,
 	isAuto,
 	mergeSize,
-	type PanelSizePhase,
 	publishesSize,
 	SIZE_WAIT_LIMIT,
 	sizePhaseStep,
 } from "./collapsible-rules.js";
-export {
-	CollapsibleStore,
-	type CollapsibleStoreDeps,
-	type CollapsibleStoreProps,
-} from "./collapsible-store.svelte.js";
-export {
-	CollapsibleTriggerStore,
-	type CollapsibleTriggerStoreDeps,
-	type CollapsibleTriggerStoreProps,
-	type CollapsibleTriggerView,
-} from "./collapsible-trigger-store.svelte.js";
+export { CollapsibleStore } from "./collapsible-store.svelte.js";
+export { CollapsibleTriggerStore } from "./collapsible-trigger-store.svelte.js";
 export type {
 	CollapsiblePanelState,
 	CollapsibleRootChangeEventDetails,
@@ -35,4 +21,12 @@ export type {
 	CollapsibleTriggerState,
 	PanelDimensions,
 	PanelMotion,
+	CollapsiblePanelStoreDeps,
+	CollapsiblePanelStoreProps,
+	PanelSizePhase,
+	CollapsibleStoreDeps,
+	CollapsibleStoreProps,
+	CollapsibleTriggerStoreDeps,
+	CollapsibleTriggerStoreProps,
+	CollapsibleTriggerView,
 } from "./collapsible-types.js";

@@ -7,12 +7,7 @@ export {
 	popoverOutsidePress,
 	triggerHasFocusGuards,
 } from "./popover-rules.js";
-export {
-	PopoverStore,
-	type PopoverStoreDeps,
-	type PopoverStoreProps,
-	type PopoverTriggerData,
-} from "./popover-store.svelte.js";
+export { PopoverStore } from "./popover-store.svelte.js";
 export type {
 	PopoverArrowState,
 	PopoverBackdropState,
@@ -27,4 +22,7 @@ export type {
 	PopoverTitleState,
 	PopoverTriggerState,
 	PopoverViewportState,
+	PopoverStoreDeps,
+	PopoverStoreProps,
+	PopoverTriggerData,
 } from "./popover-types.js";

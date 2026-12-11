@@ -3,11 +3,9 @@
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 
-import {
-	ToastProviderStore,
-	type ToastProviderStoreProps,
-} from "../../../src/components/toast/toast-provider-store.svelte.js";
+import { ToastProviderStore } from "../../../src/components/toast/toast-provider-store.svelte.js";
 import { ToastRootStore } from "../../../src/components/toast/toast-root-store.svelte.js";
+import type { ToastProviderStoreProps } from "../../../src/components/toast/toast-types.js";
 import type { SwipeDirection } from "../../../src/foundation/gesture/index.js";
 import { root as inEffectRoot } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";

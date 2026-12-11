@@ -8,18 +8,10 @@ import type { Attachment } from "svelte/attachments";
 import { on } from "svelte/events";
 
 import { PORTAL_ATTRIBUTE } from "../focus/index.js";
-import { attachmentProps, isShadowRoot, type Props } from "../kernel/index.js";
+import { attachmentProps, isShadowRoot } from "../kernel/index.js";
 import { PortalContext } from "./portal-context.js";
-import { PortalStore } from "./portal-store.svelte.js";
-
-/** Where a portal renders: an element or shadow root; `null` waits; `undefined` is the body. */
-export type PortalContainer = HTMLElement | ShadowRoot | null | undefined;
-
-/** A portal's options, as a plain object the part builds from its props. */
-export interface PortalOptions {
-	/** The container the portal moves its element into. */
-	readonly container: PortalContainer;
-}
+import { PortalElements } from "./portal-elements.svelte.js";
+import type { PortalOptions, PortalMove } from "./portal-types.js";
 
 // Svelte anchors around a block's only node: an empty comment or an empty text node.
 function isAnchor(node: Node | null) {
@@ -92,8 +84,8 @@ function delegateInto(root: ShadowRoot): () => void {
  */
 export function movePortalNode(
 	options: () => PortalOptions,
-	portal: PortalStore,
-	parent: PortalStore | null,
+	portal: PortalElements,
+	parent: PortalElements | null,
 ): PortalMove {
 	// The container: the body during the first client render when the portal has no container of
 	// its own, so a boundary around it renders the content in its first pass; else resolved after
@@ -146,22 +138,11 @@ export function movePortalNode(
 	};
 }
 
-/** A portal that only moves its element. */
-export interface PortalMove {
-	/**
-	 * The portal element's own props: its marker and, as an attachment inside, the move into the
-	 * container.
-	 */
-	readonly props: Props;
-	/** The container the element moves into, once the document is there; `null` while it waits. */
-	readonly container: HTMLElement | ShadowRoot | null;
-}
-
 /**
  * A portal that only moves its element, for a popup that never takes focus (a tooltip). It leaves
  * its content's tab order alone and isn't the portal of the popups inside it: their portals go
  * where its own would. Call during the Portal part's init.
  */
 export function usePortalMove(options: () => PortalOptions): PortalMove {
-	return movePortalNode(options, new PortalStore(), PortalContext.getOr(null));
+	return movePortalNode(options, new PortalElements(), PortalContext.getOr(null));
 }

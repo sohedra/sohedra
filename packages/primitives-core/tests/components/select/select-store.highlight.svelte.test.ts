@@ -8,7 +8,7 @@ import {
 	type SelectRootChangeEventDetails,
 	SelectSelectedIndex,
 } from "../../../src/components/select/index.js";
-import type { CollectionStore } from "../../../src/foundation/collection/index.js";
+import type { OrderedItems } from "../../../src/foundation/collection/index.js";
 import { NULL_FIELD } from "../../../src/foundation/form/index.js";
 import {
 	bound,
@@ -17,16 +17,16 @@ import {
 	REASONS,
 } from "../../../src/foundation/kernel/index.js";
 import {
-	type ListValueItemMetadata,
-	ListValueStore,
-	type ListValueStoreProps,
+	type ListValueItemFacts,
+	ListValue,
+	type ListValueProps,
 } from "../../../src/foundation/list/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 
 type Details = SelectRootChangeEventDetails<PlatformTypes>;
-type Props = ListValueStoreProps<Details> & { value: unknown };
+type Props = ListValueProps<Details> & { value: unknown };
 type MutableProps = { -readonly [K in keyof Props]: Props[K] };
 
 const press = () => changeDetails(REASONS.itemPress);
@@ -59,9 +59,9 @@ function setup(initial: Partial<MutableProps> = {}, itemValues: unknown[] = ["a"
 				registration: { metadata: { value } },
 			}));
 		},
-	} as unknown as CollectionStore<PlatformTypes, ListValueItemMetadata>;
+	} as unknown as OrderedItems<PlatformTypes, ListValueItemFacts>;
 	const select = $state({ open: false });
-	const store = new ListValueStore<PlatformTypes, Details>(() => props, {
+	const store = new ListValue<PlatformTypes, Details>(() => props, {
 		name: "Select",
 		value: bound(
 			() => props.value,

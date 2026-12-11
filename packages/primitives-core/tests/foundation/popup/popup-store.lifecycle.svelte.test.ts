@@ -4,9 +4,9 @@
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
-import { HoverInteraction } from "../../../src/foundation/hover/index.js";
+import { HoverOpening } from "../../../src/foundation/hover/index.js";
 import { bound, type PlatformTypes, REASONS } from "../../../src/foundation/kernel/index.js";
-import type { OpenChangeSource } from "../../../src/foundation/popup-base/index.js";
+import type { OpenChangeFacts } from "../../../src/foundation/popup-base/index.js";
 import {
 	type PopupBehavior,
 	type PopupHooks,
@@ -22,7 +22,7 @@ import { createFakePlatform, type FakeScheduler } from "../../kit/kit-fake-platf
 import { element } from "../../kit/kit-stand-ins.js";
 
 type Details = PopupChangeEventDetails<PlatformTypes>;
-type Hooks = PopupHooks<Details, OpenChangeSource>;
+type Hooks = PopupHooks<Details, OpenChangeFacts>;
 type TestPopup = PopupStore<unknown, PlatformTypes, Details>;
 /** A kind's hooks, or a function building them that reads the popup once it exists. */
 type KindHooks = Hooks | ((popup: () => TestPopup) => Hooks);
@@ -112,7 +112,7 @@ function setup(
 		options.detached,
 		options.appliesOpen,
 	);
-	const shared = store.hover ?? new HoverInteraction({ scheduler: store.platform.scheduler });
+	const shared = store.hover ?? new HoverOpening({ scheduler: store.platform.scheduler });
 	const hover = {
 		closedFromOutside: vi.spyOn(shared, "closedFromOutside"),
 		resetAfterClose: vi.spyOn(shared, "resetAfterClose"),
@@ -254,7 +254,7 @@ describe("PopupStore", () => {
 
 		it("forgets the open event on an accepted close, and keeps it when `open` is cleared from outside", () => {
 			const { props, store } = setup();
-			const click: OpenChangeSource = { eventType: "click" };
+			const click: OpenChangeFacts = { eventType: "click" };
 
 			store.setOpen(true, details(REASONS.triggerPress), click);
 			expect(store.openEventType).toBe("click");
@@ -306,7 +306,7 @@ describe("PopupStore", () => {
 			const b = element("b");
 			store.activeTrigger.register("a", a, () => {});
 			store.activeTrigger.register("b", b, () => {});
-			const hover: OpenChangeSource = { eventType: "mouseenter" };
+			const hover: OpenChangeFacts = { eventType: "mouseenter" };
 
 			store.setOpen(true, details(REASONS.triggerPress, a), { eventType: "click" });
 			expect(store.openEventType).toBe("click");

@@ -14,30 +14,7 @@ import {
 } from "../../foundation/kernel/index.js";
 import { useListItem } from "../../foundation/list/index.js";
 import { MenuFilterGroupContext } from "./menu-context.js";
-
-/** What an item tells `useMenuItemWiring`, from its options function. */
-export interface MenuItemWiringOptions {
-	/** The `label` prop: the text typeahead and the filter match, else the rendered text. */
-	readonly label: string | undefined;
-	/** Whether the item renders a native button (never for a link). */
-	readonly nativeButton: boolean;
-	/** The item's rendered element, whose text is its label when it has none. */
-	readonly element: HTMLElement | null;
-	/** The `id` prop: the item's id, generated when unset, which the input points at. */
-	readonly id: string | null | undefined;
-}
-
-/** What `useMenuItemWiring` returns. */
-export interface MenuItemWiring {
-	/** Whether the query keeps the item. */
-	readonly matched: boolean;
-	/** Whether the item renders: the query keeps it, or it is retained. */
-	readonly visible: boolean;
-	/** The item's handlers and attributes, merged in order: the part's own and the user's follow. */
-	readonly props: Props;
-	/** Button semantics, which wrap the handlers merged before them: last in the merge chain. */
-	readonly after: (external: Props) => Props;
-}
+import type { MenuItemWiringOptions, MenuItemWiring } from "./menu-types.js";
 
 /**
  * A menu item's shared wiring. `item` is the item's store; `fixed.retained` keeps a submenu

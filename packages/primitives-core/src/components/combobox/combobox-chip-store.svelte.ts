@@ -1,60 +1,25 @@
 import { untrack } from "svelte";
 
-import { CollectionItem, type CollectionStore } from "../../foundation/collection/index.js";
+import { CollectionItem } from "../../foundation/collection/index.js";
 import {
-	type AnyPlatformEvent,
 	createChangeEventDetails,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
 } from "../../foundation/kernel/index.js";
-import {
-	findItemIndex,
-	type HighlightInput,
-	type ItemEqualityComparer,
-} from "../../foundation/list/index.js";
+import { findItemIndex, type HighlightModality } from "../../foundation/list/index.js";
 import { getIndexAfterChipRemoval } from "./combobox-rules.js";
-import type { ComboboxChipState, ComboboxRootChangeEventDetails } from "./combobox-types.js";
-
-/** A combobox, as its chips read and drive it. The names are the combobox store's own. */
-export interface ComboboxChipComboboxPort<T extends PlatformTypes> {
-	readonly disabled: boolean;
-	readonly readOnly: boolean;
-	/** The selected value: the chips' values in multiple mode. */
-	readonly value: unknown;
-	/** The values of the list as rendered. */
-	readonly values: readonly unknown[];
-	readonly activeIndex: number | null;
-	readonly isItemEqualToValue: ItemEqualityComparer;
-	/** Proposes `next` as the selected value. */
-	setSelectedValue(next: unknown, details: ComboboxRootChangeEventDetails<T>): boolean;
-	/** Clears the highlight, and with `selectedIndex` the selected index. */
-	setIndices(indices: {
-		activeIndex: null;
-		selectedIndex?: null;
-		input?: HighlightInput;
-		event?: AnyPlatformEvent<T> | undefined;
-	}): void;
-}
-
-/** The chips a chip sits among, as it reads them. */
-export interface ComboboxChipChipsPort<T extends PlatformTypes> {
-	/** The chips of the Combobox.Chips, in document order. */
-	readonly collection: CollectionStore<T>;
-}
-
-/** What a chip is given once, when it is built. */
-export interface ComboboxChipStoreDeps<T extends PlatformTypes> {
-	/** The combobox whose value the chip shows. */
-	readonly combobox: ComboboxChipComboboxPort<T>;
-	/** The chips the chip sits among, which give its index. */
-	readonly chips: ComboboxChipChipsPort<T>;
-}
+import type {
+	ComboboxChipState,
+	ComboboxRootChangeEventDetails,
+	ComboboxChipComboboxView,
+	ComboboxChipStoreDeps,
+} from "./combobox-types.js";
 
 /** One chip of a multiple combobox: its place among the chips, its state, and its removal. */
 export class ComboboxChipStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
-	readonly #combobox: ComboboxChipComboboxPort<T>;
+	readonly #combobox: ComboboxChipComboboxView<T>;
 
 	// 2. Owned objects
 	/** The chip's place among the chips. */
@@ -104,7 +69,7 @@ export class ComboboxChipStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	remove = (
 		event: PlatformEvent<T, typeof REASONS.chipRemovePress>,
-		input?: HighlightInput,
+		input?: HighlightModality,
 	): ComboboxRootChangeEventDetails<T> =>
 		untrack(() => {
 			const combobox = this.#combobox;

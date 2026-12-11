@@ -15,6 +15,7 @@ import {
 } from "../kernel/index.js";
 import { claimPageEscape, closeOnPageEscape } from "./dismiss-escape.js";
 import { isIgnoredPressTarget } from "./dismiss-press-target.js";
+import type { DismissRootFixed } from "./dismiss-types.js";
 
 /**
  * Runs `listener` once `event` reaches its target. A stopped event never arrives: the next event
@@ -38,16 +39,6 @@ function addTargetListenerOnce<E extends Event>(event: E, listener: (event: E) =
 function touchPoint(event: TouchEvent): Point | null {
 	const touch = event.touches[0];
 	return touch ? { x: touch.clientX, y: touch.clientY } : null;
-}
-
-/** What a popup Root's dismissal is given once. */
-export interface DismissRootFixed {
-	/**
-	 * The kind's own test of an outside press that would dismiss: whether it does, by where and
-	 * how it landed (a dialog's: the main button, on its own backdrop when it has one). Asked while
-	 * the event is dispatched. Absent, every such press dismisses.
-	 */
-	readonly dismissible?: ((event: MouseEvent | PointerEvent | TouchEvent) => boolean) | undefined;
 }
 
 /**

@@ -1,49 +1,15 @@
 import {
-	type FieldValidityData,
 	type FieldValidityFlags,
-	type FormValidationMode,
 	makeValidityState,
 	type NativeValidity,
 	VALIDITY_KEYS,
-	type ValiditySource,
 } from "../../foundation/form/index.js";
-import { type Scheduler, Timeout } from "../../foundation/kernel/index.js";
-import type { FieldValidateResult } from "./field-types.js";
-
-/** What a field's validation reads of its field and writes back. Getters are read at call time. */
-export interface FieldValidationView {
-	/**
-	 * The field's combined validity (`invalid` prop, form errors, disabled included). It follows
-	 * what `publish` last published: revalidation runs only while it is `false`.
-	 */
-	readonly valid: boolean | null;
-	/** When the field validates. */
-	readonly validationMode: FormValidationMode;
-	/** How long a change waits before it validates in `onChange` mode, in milliseconds. */
-	readonly validationDebounceTime: number;
-	/** Whether the value was ever changed or validated on request (enables `valueMissing`). */
-	readonly markedDirty: boolean;
-	/** The validity last published. */
-	readonly validityData: FieldValidityData;
-	/** The native validity of the field's inputs, read through the platform. */
-	readonly validitySource: ValiditySource;
-	/** Whether a value change validates now. */
-	shouldValidateOnChange(): boolean;
-	/** Runs the user's `validate`. */
-	runValidate(
-		value: unknown,
-	): FieldValidateResult | PromiseLike<FieldValidateResult> | Promise<FieldValidateResult>;
-	/** Takes a validation's result. */
-	publish(data: FieldValidityData): void;
-}
-
-/** What a field's validation is given once. */
-export interface FieldValidationDeps {
-	/** The field it validates. */
-	readonly field: FieldValidationView;
-	/** The platform's clock, for the debounce. */
-	readonly scheduler: Scheduler;
-}
+import { Timeout } from "../../foundation/kernel/index.js";
+import type {
+	FieldValidateResult,
+	FieldValidationView,
+	FieldValidationDeps,
+} from "./field-types.js";
 
 /**
  * A field's validation: native constraints read through the platform's validity source, then the

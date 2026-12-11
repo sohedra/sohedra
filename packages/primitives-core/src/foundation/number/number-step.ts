@@ -2,7 +2,7 @@ import type { LocaleService } from "../kernel/index.js";
 import { getDecimalPrecision, shiftDecimal } from "./number-decimal.js";
 import { parseNumber } from "./number-parse.js";
 import { clamp } from "./number-range.js";
-import type { NumberFormatOptionsWithRounding } from "./number-types.js";
+import type { NumberFormatOptionsWithRounding, NumberValidation } from "./number-types.js";
 
 // A relative factor scaled by the step size when snapping (`stepSize * STEP_EPSILON_FACTOR`).
 const STEP_EPSILON_FACTOR = 1e-10;
@@ -134,30 +134,6 @@ function stepExactly(
 		result += snapDistance(offset, stride, nearest) - offset;
 	}
 	return Number.isSafeInteger(result) ? shiftDecimal(result, -places) : undefined;
-}
-
-/** What {@link toValidatedNumber} applies to a value. */
-export interface NumberValidation {
-	/** The signed step that produced the value, or `undefined` for a value that wasn't stepped. */
-	readonly step: number | undefined;
-	/** The lowest value, or the lowest safe integer. */
-	readonly minWithDefault: number;
-	/** The highest value, or the highest safe integer. */
-	readonly maxWithDefault: number;
-	/** The snapping base: `min`, else `0`. */
-	readonly minWithZeroDefault: number;
-	/** The format whose rounding options round the value. */
-	readonly format: NumberFormatOptionsWithRounding | undefined;
-	/** Whether a step snaps to the grid of `step` from the snapping base. */
-	readonly snapOnStep: boolean;
-	/** A small (alt-key) step: snaps to the nearest grid point instead of directionally. */
-	readonly small: boolean;
-	/** Whether the value is clamped to the range. */
-	readonly shouldClamp: boolean;
-	/** The value the step moved from: whole steps from it move in exact decimals. */
-	readonly previousValue?: number | undefined;
-	/** How many steps of `step` moved from `previousValue`: any amount for a scrub. @default 1 */
-	readonly steps?: number | undefined;
 }
 
 /**

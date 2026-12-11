@@ -63,7 +63,7 @@ import {
 	getFocusablePreviouslyFocusedElement,
 	getPreviouslyFocusedElement,
 } from "./focus-history.js";
-import { focusedOtherPortal, markOutside, type OutsideMarking } from "./focus-mark-outside.js";
+import { focusedOtherPortal, markOutside } from "./focus-mark-outside.js";
 import { CLICK_TRIGGER_IDENTIFIER, FOCUS_GUARD_TYPE_ATTRIBUTE } from "./focus-markers.js";
 import { getPopupFocusElement, handleTabIndex } from "./focus-tabbability.js";
 import type {
@@ -71,6 +71,7 @@ import type {
 	FocusManagerGuards,
 	FocusManagerOptions,
 	FocusTarget,
+	OutsideMarking,
 } from "./focus-types.js";
 
 /** Whether `element` is an iframe: focus inside its document makes it the focused element here. */

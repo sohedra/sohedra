@@ -4,29 +4,10 @@ import type { CollapsibleStore } from "./collapsible-store.svelte.js";
 import type {
 	CollapsibleRootChangeEventDetails,
 	CollapsibleTriggerState,
+	CollapsibleTriggerView,
+	CollapsibleTriggerStoreProps,
+	CollapsibleTriggerStoreDeps,
 } from "./collapsible-types.js";
-
-/** What a collapsible's trigger wiring reads of its trigger (Collapsible.Trigger, Accordion.Trigger). */
-export interface CollapsibleTriggerView<T extends PlatformTypes = PlatformTypes> {
-	/** The collapsible the trigger opens and closes. */
-	readonly collapsible: CollapsibleStore<T>;
-	/** Whether the trigger ignores presses. */
-	readonly disabled: boolean;
-	/** A press on the trigger: proposes the opposite open state, refused while disabled. */
-	readonly toggle: (details: CollapsibleRootChangeEventDetails<T>) => boolean;
-}
-
-/** The Collapsible.Trigger props the store reads. */
-export interface CollapsibleTriggerStoreProps {
-	/** The `disabled` prop: disables the trigger on its own, beside its collapsible's. */
-	readonly disabled: boolean | null | undefined;
-}
-
-/** What a trigger is given once, when it is built. */
-export interface CollapsibleTriggerStoreDeps<T extends PlatformTypes> {
-	/** The collapsible the trigger opens and closes. */
-	readonly collapsible: CollapsibleStore<T>;
-}
 
 /** A Collapsible.Trigger's own `disabled`, its state, and its press. */
 export class CollapsibleTriggerStore<

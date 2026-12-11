@@ -4,7 +4,7 @@ import type { Attachment } from "svelte/attachments";
 
 import { attachmentProps } from "./kernel-attachment-props.js";
 import { ownerDocument } from "./kernel-dom.js";
-import type { Props } from "./kernel-merged-props.js";
+import type { ClaimedIdOptions, Props } from "./kernel-types.js";
 
 /**
  * Runs `connect` once `element` is in a document, now or when it's moved there, and its cleanup
@@ -77,17 +77,6 @@ export function attachRenderedId(onId: (id: string) => (() => void) | undefined)
 				};
 			}),
 		);
-}
-
-/** What `useClaimedId` reads, from the part's options function. */
-export interface ClaimedIdOptions {
-	/** The `id` prop. */
-	readonly id: string | null | undefined;
-	/**
-	 * Whether the id is claimed now: an error names its control only while it shows.
-	 * @default true
-	 */
-	readonly claimed?: boolean | undefined;
 }
 
 /**

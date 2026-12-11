@@ -3,6 +3,8 @@
 
 import { defineContext, type TextDirection } from "@sohedra/primitives-core/foundation/kernel";
 
+import type { DirectionValue } from "./kernel-types.js";
+
 export type { TextDirection };
 
 /** Holds the text direction a DirectionProvider sets for its descendants. */
@@ -23,12 +25,6 @@ export class DirectionSetting {
 export const DirectionContext = defineContext<DirectionSetting>("DirectionProvider", {
 	fallback: /* @__PURE__ */ new DirectionSetting(() => "ltr"),
 });
-
-/** The text direction `useDirection` reads: `current` follows the nearest DirectionProvider. */
-export interface DirectionValue {
-	/** The reading direction of the text, `'ltr'` outside any DirectionProvider. */
-	readonly current: TextDirection;
-}
 
 /**
  * The text direction the nearest DirectionProvider sets, `'ltr'` outside any. Call it while a

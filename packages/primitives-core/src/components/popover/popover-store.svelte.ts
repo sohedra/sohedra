@@ -5,17 +5,13 @@ import {
 	REASONS,
 	Timeout,
 } from "../../foundation/kernel/index.js";
-import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
+import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
 import {
 	type ClosePartCount,
 	closePartCount,
 	connectHandle,
-	type PopupRequest,
 	PopupStore,
-	type PopupStoreDeps,
 	type PopupStoreKind,
-	type PopupStoreProps,
-	type PopupTriggerData,
 	pressOpenState,
 } from "../../foundation/popup/index.js";
 import { POPOVER_BEHAVIOR } from "./popover-behavior.js";
@@ -30,38 +26,19 @@ import type {
 	PopoverBackdropState,
 	PopoverCloseState,
 	PopoverDescriptionState,
-	PopoverRootChangeEventDetails,
 	PopoverTitleState,
+	PopoverStoreProps,
+	PopoverStoreDeps,
+	PopoverTriggerData,
+	Details,
+	Request,
 } from "./popover-types.js";
-
-/** The Popover.Root props the store reads. The `open` binding is one of the deps. */
-export interface PopoverStoreProps<Payload, T extends PlatformTypes> extends PopupStoreProps<
-	PopoverRootChangeEventDetails<T>
-> {
-	/** The `modal` prop. */
-	readonly modal: boolean | "trap-focus" | undefined;
-	/** The handle that controls the popover and its detached triggers. */
-	readonly handle?: PopoverHandle<Payload> | undefined;
-}
-
-/** What a popover is given once: the popup's deps. The `open` binding is one of them. */
-export type PopoverStoreDeps<T extends PlatformTypes = PlatformTypes> = PopupStoreDeps<T>;
-
-/** Data the trigger that owns the popup forwards to it. */
-export interface PopoverTriggerData<Payload> extends PopupTriggerData<Payload> {
-	readonly disabled: boolean;
-	readonly openOnHover: boolean;
-	readonly closeDelay: number;
-}
-
-type Details<T extends PlatformTypes> = PopoverRootChangeEventDetails<T>;
 
 /** Popover's kind of popup: its name and its behaviour row. */
 const POPOVER_KIND: PopupStoreKind = {
 	name: "Popover",
 	behavior: POPOVER_BEHAVIOR,
 };
-type Request<T extends PlatformTypes> = PopupRequest<Details<T>, OpenChangeSource>;
 
 /** A popover's state, shared by its parts through the web's `PopoverRootContext`. */
 export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformTypes> {
@@ -70,7 +47,7 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 
 	// 2. Owned objects
 	/** The popover's popup: its open state and pipeline, triggers, hover and dismissal. */
-	readonly popup: PopupStore<Payload, T, Details<T>, OpenChangeSource, PopoverTriggerData<Payload>>;
+	readonly popup: PopupStore<Payload, T, Details<T>, OpenChangeFacts, PopoverTriggerData<Payload>>;
 	readonly #stickTimeout: Timeout;
 	/** Close parts rendered inside the Popup; a modal popover traps focus only with one. */
 	readonly closeParts: ClosePartCount = closePartCount();
@@ -227,7 +204,7 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	pressTrigger = (
 		element: T["element"],
 		details: Omit<Details<T>, "preventUnmountOnClose">,
-		source: OpenChangeSource,
+		source: OpenChangeFacts,
 	): boolean =>
 		this.popup.setOpen(this.pressOpen(this.popup.anchorElement === element), details, source);
 

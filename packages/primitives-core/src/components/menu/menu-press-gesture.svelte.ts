@@ -1,17 +1,8 @@
 import { type Scheduler, Timeout } from "../../foundation/kernel/index.js";
+import type { MenuPressRelease } from "./menu-types.js";
 
 /** A release this long after the press on the trigger may activate the item under it. */
 export const MENU_PRESS_RELEASE_DELAY = 200;
-
-/** What the platform knows about the release that ends a press on a trigger. */
-export interface MenuPressRelease {
-	/** Whether the release is on the trigger or in its menu's popup. */
-	readonly insideTriggerOrPopup: boolean;
-	/** Whether the release is within the trigger's bounds (a pointer released over its edge). */
-	readonly withinTriggerBounds: boolean;
-	/** The menu tree (`data-rootownerid`) of the popup the release is in, if any. */
-	readonly rootOwnerId: string | null;
-}
 
 /**
  * The press-and-release gesture of a menu tree: a press on a closed menu's trigger held at least

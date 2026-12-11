@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
 	type SelectFilterProps,
-	type SelectFilterProviderPort,
+	type SelectFilterProviderView,
 	selectListNavigation,
 } from "../../../src/components/select/index.js";
 import {
@@ -32,7 +32,7 @@ function provider(initial: Partial<SelectFilterProps<PlatformTypes>> = {}) {
 		locale: "en-US",
 		...initial,
 	});
-	const given: SelectFilterProviderPort<PlatformTypes> = {
+	const given: SelectFilterProviderView<PlatformTypes> = {
 		props: () => props,
 		value: bound(
 			() => state.value,

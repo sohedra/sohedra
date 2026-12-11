@@ -1,13 +1,6 @@
 // Where NumberField.ScrubArea's virtual cursor may go, and how it is placed.
 import { ownerWindow } from "../../foundation/kernel/index.js";
-
-/** The bounds the virtual cursor wraps within, as edge coordinates. */
-export interface ScrubViewportRect {
-	readonly left: number;
-	readonly top: number;
-	readonly right: number;
-	readonly bottom: number;
-}
+import type { ScrubViewportRect } from "./number-field-types.js";
 
 /** The bounds the virtual cursor wraps within: around the area, or the visual viewport. */
 export function getViewportRect(

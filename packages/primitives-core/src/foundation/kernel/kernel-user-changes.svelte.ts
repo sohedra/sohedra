@@ -1,14 +1,6 @@
 // A control's count of its user's accepted changes, which the platform's native inputs announce.
 
-/** How a control counts its user's changes. */
-export interface UserChangesOptions {
-	/**
-	 * Whether the changes are also committed (a range input's release): an input then announces
-	 * each change as it happens and each commit separately.
-	 * @default false
-	 */
-	readonly commits?: boolean | undefined;
-}
+import type { UserChangesOptions } from "./kernel-types.js";
 
 /**
  * The user's accepted changes to a control (a key, a press, a drag, an entry): each one counts,

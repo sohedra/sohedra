@@ -1,72 +1,23 @@
 import {
-	CollectionStore,
+	OrderedItems,
 	type DisabledIndices,
 	findNonDisabledIndex,
 	isIndexDisabled,
 	isIndexOutOfBounds,
 	type NavigableList,
 } from "../collection/index.js";
-import {
-	Emitter,
-	type KeyInput,
-	type OrderService,
-	type PlatformTypes,
-	watch,
-} from "../kernel/index.js";
-import {
-	getRovingStep,
-	type ModifierKey,
-	type RovingKeySource,
-	type RovingOrientation,
-} from "./composite-rules.js";
+import { Emitter, type KeyFacts, type PlatformTypes, watch } from "../kernel/index.js";
+import { getRovingStep } from "./composite-rules.js";
+import type {
+	RovingFocusProps,
+	RovingFocusDeps,
+	RovingFocusEvents,
+	ModifierKey,
+	RovingKeyFacts,
+	RovingOrientation,
+} from "./composite-types.js";
 
 const ROOT_SHOWN = (): boolean => false;
-
-/** What a roving tab stop reads, from its props function. */
-export interface RovingFocusProps {
-	/** Whether the text runs right to left: Left and Right swap. */
-	readonly rtl: boolean;
-	/** Whether the whole group is disabled: no item holds a tab stop. */
-	readonly disabled: boolean;
-	/** The axes the arrows move along. @default "both" */
-	readonly orientation?: RovingOrientation | undefined;
-	/** Whether the arrows wrap around the ends. @default true */
-	readonly loopFocus?: boolean | undefined;
-	/** Whether Home and End move to the first and last item. @default false */
-	readonly homeAndEnd?: boolean | undefined;
-	/**
-	 * The indices navigation skips, decided by the component (Toolbar's items disabled and not
-	 * focusable when disabled). Given one, items disabled only through `aria-disabled` stay reachable.
-	 */
-	readonly disabledIndices?: readonly number[] | undefined;
-	/** Whether moving the pointer over an item focuses it (a menubar with a menu open). @default false */
-	readonly highlightItemOnHover?: boolean | undefined;
-}
-
-/** What a roving tab stop is given once. */
-export interface RovingFocusDeps<T extends PlatformTypes = PlatformTypes> {
-	/** The platform's document order, which sorts the items. */
-	readonly order: OrderService<T>;
-	/** The modifier keys that don't stop the arrows while held. */
-	readonly modifierKeys: readonly ModifierKey[];
-}
-
-/**
- * What an item of a composite widget registers (a toolbar's items, a group's toggles, a navigation
- * menu's links, which register none): a disabled item stays reachable only if focusable.
- */
-export interface CompositeItemMetadata {
-	/** Whether the item is disabled. */
-	readonly disabled: boolean;
-	/** Whether the item stays focusable while disabled. */
-	readonly focusableWhenDisabled: boolean;
-}
-
-/** What a roving tab stop tells the platform. */
-export type RovingFocusEvents = {
-	/** Bring the item at this index into view: the active item, once the first items seed from it. */
-	readonly reveal: number;
-};
 
 /**
  * A roving tab stop (RadioGroup's radios, Toolbar's items, ToggleGroup's toggles): its items register with `collection`; the highlighted
@@ -85,7 +36,7 @@ export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unk
 	#rootHidden: () => boolean = ROOT_SHOWN;
 
 	/** The items, indexed by document order. */
-	readonly collection: CollectionStore<T, Metadata>;
+	readonly collection: OrderedItems<T, Metadata>;
 	/** What the platform shows: the item to bring into view. */
 	readonly events = new Emitter<RovingFocusEvents>();
 
@@ -93,7 +44,7 @@ export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unk
 	constructor(props: () => RovingFocusProps, deps: RovingFocusDeps<T>) {
 		this.#props = props;
 		this.#modifierKeys = deps.modifierKeys;
-		this.collection = new CollectionStore<T, Metadata>({ order: deps.order });
+		this.collection = new OrderedItems<T, Metadata>({ order: deps.order });
 	}
 
 	/** The index of the item that holds the tab stop. */
@@ -150,7 +101,7 @@ export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unk
 	 * highlighted index, which the platform focuses (preventing the key's default and stopping its
 	 * propagation), or `null`.
 	 */
-	keyDown = (input: KeyInput, source: RovingKeySource): number | null => {
+	keyDown = (input: KeyFacts, source: RovingKeyFacts): number | null => {
 		const props = this.#props();
 		const index = getRovingStep(
 			input,

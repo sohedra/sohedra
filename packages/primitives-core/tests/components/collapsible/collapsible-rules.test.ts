@@ -9,10 +9,10 @@ import {
 	inMotion,
 	isAuto,
 	mergeSize,
-	type PanelSizePhase,
 	publishesSize,
 	sizePhaseStep,
 } from "../../../src/components/collapsible/collapsible-rules.js";
+import type { PanelSizePhase } from "../../../src/components/collapsible/collapsible-types.js";
 
 const size = { height: 40, width: 100 };
 const phase = (open: boolean, changes: Partial<PanelSizePhase> = {}): PanelSizePhase => ({

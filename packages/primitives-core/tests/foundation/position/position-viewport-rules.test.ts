@@ -3,10 +3,8 @@
 import { describe, expect, it } from "vitest";
 
 import { getActivationDirection, pinnedEdges } from "../../../src/foundation/position/index.js";
-import {
-	type ContentKey,
-	nextContentKey,
-} from "../../../src/foundation/position/position-viewport-rules.js";
+import type { ContentKey } from "../../../src/foundation/position/position-types.js";
+import { nextContentKey } from "../../../src/foundation/position/position-viewport-rules.js";
 
 describe("nextContentKey", () => {
 	const committed: ContentKey = {

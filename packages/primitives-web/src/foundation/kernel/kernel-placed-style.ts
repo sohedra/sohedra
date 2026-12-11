@@ -4,14 +4,7 @@ import type { Attachment } from "svelte/attachments";
 
 import type { CSPSettings } from "./kernel-csp.js";
 import { isShadowRoot, ownerDocument } from "./kernel-dom.js";
-
-/** A style placed once per document or shadow root, marked by its attribute. */
-export interface PlacedStyle {
-	/** The marker attribute that tells this style element apart, also on a server-rendered copy. */
-	readonly attribute: string;
-	/** The style's rules, which a server render also writes into the document's head. */
-	readonly css: string;
-}
+import type { PlacedStyle } from "./kernel-types.js";
 
 // The styles placed in each container, by marker, with how many elements use each.
 const placed = new WeakMap<Node, Map<string, { style: Element; count: number }>>();

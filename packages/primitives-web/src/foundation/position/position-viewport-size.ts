@@ -1,10 +1,6 @@
 import { getComputedStyle } from "../kernel/index.js";
 import { PopupSizeCssVariables, PositionerCssVariables } from "./position-attributes.js";
-
-export interface Dimensions {
-	width: number;
-	height: number;
-}
+import type { Dimensions } from "./position-types.js";
 
 /** An element's computed size, or its offset size when the two disagree. */
 export function getCssDimensions(element: HTMLElement): Dimensions {

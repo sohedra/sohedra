@@ -1,7 +1,5 @@
 import { ownerWindow } from "../../foundation/kernel/index.js";
-
-/** The button a browser clicks for a form's implicit submission (Enter in a field). */
-type DefaultFormSubmitter = HTMLButtonElement | HTMLInputElement;
+import type { DefaultFormSubmitter } from "./checkbox-types.js";
 
 /**
  * The default button a browser uses for implicit form submission, so a custom control can mirror

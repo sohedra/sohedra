@@ -1,27 +1,10 @@
 import { decideTouchMove } from "@sohedra/primitives-core/drawer";
-import type { SwipeDirection } from "@sohedra/primitives-core/foundation/gesture";
 import { on } from "svelte/events";
 
-import { getScrollMetrics, type ScrollAxis } from "../../foundation/gesture/index.js";
+import { getScrollMetrics } from "../../foundation/gesture/index.js";
 import { ownerDocument } from "../../foundation/kernel/index.js";
-import type { DrawerVirtualKeyboard } from "./drawer-context.js";
-import {
-	type DrawerTouchTrack,
-	shouldIgnoreSwipeForTextSelection,
-} from "./drawer-viewport-touch.js";
-
-/** What the document's touch-move listener reads and writes of the Viewport's touch. */
-export interface ViewportTouchMoveView {
-	readonly nestedDrawerOpen: boolean;
-	readonly axis: ScrollAxis;
-	readonly direction: SwipeDirection;
-	/** The current touch (written back after each move). */
-	touch: DrawerTouchTrack | null;
-	/** Whether the current touch never swipes. */
-	readonly ignored: boolean;
-	readonly virtualKeyboard: DrawerVirtualKeyboard | null;
-	readonly moveNative: (event: TouchEvent, currentTarget: HTMLElement) => void;
-}
+import type { ViewportTouchMoveView, DrawerTouchTrack } from "./drawer-types.js";
+import { shouldIgnoreSwipeForTextSelection } from "./drawer-viewport-touch.js";
 
 /**
  * Listens to the document's touch moves in the capture phase while the drawer is open, and applies

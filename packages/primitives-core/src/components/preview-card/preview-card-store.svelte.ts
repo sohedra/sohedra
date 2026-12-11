@@ -1,20 +1,16 @@
-import type { PlatformEvent, PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
-import type { PopupTree, OpenChangeSource } from "../../foundation/popup-base/index.js";
+import type { PlatformTypes } from "../../foundation/kernel/index.js";
+import type { PopupTree } from "../../foundation/popup-base/index.js";
 import {
 	connectHandle,
 	type PopupRequest,
 	PopupStore,
-	type PopupStoreDeps,
 	type PopupStoreKind,
-	type PopupStoreProps,
-	type PopupTriggerData,
 } from "../../foundation/popup/index.js";
 import type { AnchoredViewportState, PositionerStore } from "../../foundation/position/index.js";
 import { PREVIEW_CARD_BEHAVIOR } from "./preview-card-behavior.js";
 import type { PreviewCardHandle } from "./preview-card-handle.js";
 import {
 	anchorsHoverPoint,
-	type InlineRectCoords,
 	PREVIEW_CARD_CLOSE_DELAY,
 	previewCardInstantType,
 	previewCardInteractionsActive,
@@ -24,47 +20,15 @@ import type {
 	PreviewCardInstantType,
 	PreviewCardPopupState,
 	PreviewCardPositionerState,
-	PreviewCardRootChangeEventDetails,
 	PreviewCardTriggerState,
 	PreviewCardViewportState,
+	PreviewCardStoreProps,
+	PreviewCardStoreDeps,
+	PreviewCardTriggerData,
+	Details,
+	PreviewCardOpenChangeFacts,
+	InlineRectCoords,
 } from "./preview-card-types.js";
-
-/** The PreviewCard.Root props the store reads. The `open` binding is one of the deps. */
-export interface PreviewCardStoreProps<Payload, T extends PlatformTypes> extends PopupStoreProps<
-	PreviewCardRootChangeEventDetails<T>
-> {
-	/** The handle that controls the card and its detached triggers. */
-	readonly handle?: PreviewCardHandle<Payload> | undefined;
-}
-
-/** What a preview card is given once: the popup's deps, and what is around its Root. */
-export interface PreviewCardStoreDeps<
-	T extends PlatformTypes = PlatformTypes,
-> extends PopupStoreDeps<T> {
-	/** The platform's event for a change no native event caused (the trigger unmounting). */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
-	/**
-	 * The popup tree the card is rendered in, when it isn't its own: an outermost card starts a
-	 * tree, so a press in it marks the enclosing popup in this one.
-	 */
-	readonly enclosingTree?: PopupTree<T> | null | undefined;
-}
-
-/** What the platform knows about a card's open change, passed with {@link PreviewCardStore.setOpen}. */
-export interface PreviewCardOpenChangeSource<
-	T extends PlatformTypes = PlatformTypes,
-> extends OpenChangeSource {
-	/** For a hover open: the point on the trigger, with the line under it, the card anchors to. */
-	readonly inlinePoint?: InlineRectCoords<T["element"]> | undefined;
-}
-
-/** Data the trigger that owns the card forwards to it. */
-export interface PreviewCardTriggerData<Payload> extends PopupTriggerData<Payload> {
-	readonly closeDelay: number;
-}
-
-type Details<T extends PlatformTypes> = PreviewCardRootChangeEventDetails<T>;
-type Source<T extends PlatformTypes> = PreviewCardOpenChangeSource<T>;
 
 /** PreviewCard's kind of popup: its name and its behaviour row. */
 const PREVIEW_CARD_KIND: PopupStoreKind = {
@@ -80,7 +44,13 @@ export class PreviewCardStore<Payload = unknown, T extends PlatformTypes = Platf
 
 	// 2. Owned objects
 	/** The card's popup: its open state and pipeline, triggers, hover and dismissal. */
-	readonly popup: PopupStore<Payload, T, Details<T>, Source<T>, PreviewCardTriggerData<Payload>>;
+	readonly popup: PopupStore<
+		Payload,
+		T,
+		Details<T>,
+		PreviewCardOpenChangeFacts<T>,
+		PreviewCardTriggerData<Payload>
+	>;
 
 	// Forwarded from the trigger that owns the card.
 	#closeDelay = $state(PREVIEW_CARD_CLOSE_DELAY);
@@ -203,7 +173,10 @@ export class PreviewCardStore<Payload = unknown, T extends PlatformTypes = Platf
 	};
 
 	/** An accepted opening by hover anchors to the point it carries. */
-	#anchorHoverPoint({ details, source }: PopupRequest<Details<T>, Source<T>>): void {
+	#anchorHoverPoint({
+		details,
+		source,
+	}: PopupRequest<Details<T>, PreviewCardOpenChangeFacts<T>>): void {
 		const point = source.inlinePoint;
 		if (anchorsHoverPoint(details.reason, point, details.trigger, this.#inlinePoint?.element)) {
 			this.#inlinePoint = point;

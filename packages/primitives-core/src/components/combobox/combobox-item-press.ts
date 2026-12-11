@@ -1,10 +1,6 @@
 import type { AnyPlatformEvent, PlatformTypes } from "../../foundation/kernel/index.js";
 import { watch } from "../../foundation/kernel/index.js";
-
-/** What the press bookkeeping reads of its combobox. */
-export interface ComboboxItemPressView {
-	readonly open: boolean;
-}
+import type { ComboboxItemPressView } from "./combobox-types.js";
 
 /**
  * The presses a combobox's items follow together, which nothing renders: the key that clicked the

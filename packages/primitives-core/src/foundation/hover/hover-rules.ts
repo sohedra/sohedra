@@ -3,17 +3,7 @@
 
 import type { InteractionEventType, PlatformTypes, PointerType } from "../kernel/index.js";
 import { isMouseLikePointerType } from "../kernel/kernel-platform-values.js";
-import type { HoverPopupView } from "./hover-types.js";
-
-/** A hover delay: one value, or separate open and close delays. */
-export type HoverDelay = number | Partial<{ open: number; close: number }>;
-
-/** What a trigger's hover timing is made of: the three fields of `HoverTriggerOptions` it fills. */
-export interface HoverTiming {
-	readonly mouseOnly: boolean;
-	readonly restMs: number;
-	readonly delay: HoverDelay | undefined;
-}
+import type { HoverPopupView, HoverDelay, HoverTiming } from "./hover-types.js";
 
 /**
  * A trigger's hover timing from its behaviour row's `hover` entry: a `rest` row opens once the

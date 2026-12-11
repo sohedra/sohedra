@@ -1,6 +1,6 @@
 import { DEV } from "esm-env";
 
-import { CollectionStore } from "../../foundation/collection/index.js";
+import { OrderedItems } from "../../foundation/collection/index.js";
 import {
 	ControlLabels,
 	FieldControlLink,
@@ -9,10 +9,9 @@ import {
 	type FocusHolder,
 	LabelableControlId,
 	type LabelableView,
-	type TextInputSource,
+	type TextInputFacts,
 } from "../../foundation/form/index.js";
 import {
-	type Bound,
 	callUser,
 	Controllable,
 	createGenericEventDetails,
@@ -20,95 +19,24 @@ import {
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
-	type TextDirection,
 	Timeout,
 	UserChanges,
 	warn,
 	watch,
 } from "../../foundation/kernel/index.js";
-import { getOTPValidation, normalizeOTPValue, type OTPValidationType } from "./otp-field-rules.js";
+import { getOTPValidation, normalizeOTPValue } from "./otp-field-rules.js";
 import { OTPFieldTextEntry } from "./otp-field-text-entry.js";
 import type {
 	OTPFieldEntryReason,
 	OTPFieldInputState,
 	OTPFieldRootChangeEventDetails,
 	OTPFieldRootCompleteEventDetails,
-	OTPFieldRootInvalidEventDetails,
 	OTPFieldRootState,
+	OTPFieldStoreProps,
+	OTPFieldStoreDeps,
+	OTPFieldSlotBlurFacts,
+	OTPValidationType,
 } from "./otp-field-types.js";
-
-/** The OTPField.Root props the store reads. The `value` binding is one of the deps. */
-export interface OTPFieldStoreProps<T extends PlatformTypes> {
-	/** The first slot's id; the others derive theirs from it. */
-	readonly id: string | undefined;
-	/** The initial value, and the value a form reset restores. */
-	readonly defaultValue: string | undefined;
-	/** Called with a proposed value, before it is written. */
-	readonly onValueChange:
-		| ((value: string, details: OTPFieldRootChangeEventDetails<T>) => void)
-		| undefined;
-	/** Called with entered text some of whose characters were rejected. */
-	readonly onValueInvalid:
-		| ((value: string, details: OTPFieldRootInvalidEventDetails<T>) => void)
-		| undefined;
-	/** Called once typing or pasting completes the value. */
-	readonly onValueComplete:
-		| ((value: string, details: OTPFieldRootCompleteEventDetails<T>) => void)
-		| undefined;
-	/** The number of slots. */
-	readonly length: number;
-	/** Whether a completed value submits the form. */
-	readonly autoSubmit: boolean | undefined;
-	/** Whether the slots hide their characters. */
-	readonly mask: boolean | undefined;
-	/** The autocomplete hint of the first slot and the hidden input. */
-	readonly autoComplete: string | undefined;
-	/** The software keyboard hint as given; the validation type gives the default. */
-	readonly inputMode: string | undefined;
-	/** The characters the value accepts. */
-	readonly validationType: OTPValidationType | undefined;
-	/** The user's normalization, after the validation type's filtering. */
-	readonly normalizeValue: ((value: string) => string) | undefined;
-	/** Whether the field ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** Whether the user can't change the value. */
-	readonly readOnly: boolean | undefined;
-	/** Whether a form needs a value. */
-	readonly required: boolean | undefined;
-	/** The field's own name, used when its Field has none. */
-	readonly name: string | undefined;
-	/** The id of the form the hidden input and the slots belong to. */
-	readonly form: string | undefined;
-	/** The root's own `aria-labelledby`. */
-	readonly ariaLabelledBy: string | undefined;
-	/** The text direction the field is in. */
-	readonly direction: TextDirection;
-}
-
-/** What an OTP field is given once, when it is built. */
-export interface OTPFieldStoreDeps<T extends PlatformTypes> {
-	/** The `value` binding. */
-	readonly value: Bound<string | undefined>;
-	/** The field the OTP field is in: `NULL_FIELD` outside a Field. */
-	readonly field: FieldRootView<T>;
-	/** The fieldset around the OTP field: disabling it disables the OTP field. `NULL_FIELDSET` outside one. */
-	readonly fieldset: FieldsetView;
-	/** The labelable the OTP field is in: `NULL_LABELABLE` outside one. */
-	readonly labelable: LabelableView;
-	/** The first slot's id when neither the `id` prop nor the labelable gives one. */
-	readonly defaultId: string;
-	/** The platform: the slots' order, focus, the leave wait and form submission. */
-	readonly platform: Platform<T>;
-}
-
-/** The facts a platform passes when a slot loses focus. */
-export interface OTPFieldSlotBlurSource extends TextInputSource {
-	/**
-	 * Whether focus moved to an element inside the root (another slot). A platform that cannot tell
-	 * leaves it out: the field then waits for a slot to take focus before it counts as left.
-	 */
-	readonly insideRoot?: boolean | undefined;
-}
 
 /**
  * An OTP field's value, its slots, the active slot and focus in it. A change moves focus and
@@ -130,7 +58,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	/** The value: the `value` binding when controlled, else the store's own. */
 	readonly #value: Controllable<string>;
 	/** The slots, in document order. */
-	readonly slots: CollectionStore<T>;
+	readonly slots: OrderedItems<T>;
 	/** The OTP field as its Field sees it: the value, focused through the first slot. */
 	readonly link: FieldControlLink<T>;
 	/** The labelable the OTP field is in. */
@@ -232,7 +160,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 			name: "OTPField",
 			state: "value",
 		});
-		this.slots = new CollectionStore<T>({ order: deps.platform.order });
+		this.slots = new OrderedItems<T>({ order: deps.platform.order });
 		this.link = new FieldControlLink(
 			() => ({
 				value: this.value,
@@ -420,7 +348,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 * slot is focused and selected here, and the platform prevents its own handling (returns
 	 * `true`), so a press never leaves the caret inside the slot.
 	 */
-	slotPress = (index: number, source: TextInputSource): boolean => {
+	slotPress = (index: number, source: TextInputFacts): boolean => {
 		if (source.prevented || this.disabled) {
 			return false;
 		}
@@ -433,7 +361,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 * prevented or disabled, the field is focused and the slot becomes the active one. Returns
 	 * whether the platform selects the slot's character (`false` when the slot handed focus on).
 	 */
-	slotFocusIn = (owner: FocusHolder, index: number, source: TextInputSource): boolean => {
+	slotFocusIn = (owner: FocusHolder, index: number, source: TextInputFacts): boolean => {
 		// Focus is still inside the field: a slot that lost it without saying where has not left.
 		this.#leaveTimeout.clear();
 		if (source.prevented || this.disabled) {
@@ -448,7 +376,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 * focused state; otherwise focus left the field. When the platform cannot say where focus went,
 	 * the field counts as left only if no slot takes focus within a 0 ms timeout.
 	 */
-	slotFocusOut = (source: OTPFieldSlotBlurSource): void => {
+	slotFocusOut = (source: OTPFieldSlotBlurFacts): void => {
 		if (source.prevented || source.insideRoot) {
 			return;
 		}

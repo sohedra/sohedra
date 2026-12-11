@@ -1,62 +1,11 @@
-import type { FieldRootView, FieldsetView, LabelableView } from "../../foundation/form/index.js";
-import type { Bound, PlatformTypes } from "../../foundation/kernel/index.js";
-import {
-	type FieldControlChangeEventDetails,
-	FieldControlStore,
-	type FieldControlValue,
-} from "../field/index.js";
-import type { PasswordFieldInputState } from "./password-field-types.js";
-
-/**
- * The PasswordField.Input props the store reads. The `value` binding is one of the deps. `Hint` is
- * the platform's type of autofill hints.
- */
-export interface PasswordFieldInputStoreProps<
-	T extends PlatformTypes,
-	Hint extends string = string,
-> {
-	/** The `id` prop: wins over the Root's. */
-	readonly id: string | undefined;
-	/** The input's own name, used when its Field has none. */
-	readonly name: string | undefined;
-	/** The initial value, and the value a form reset restores. */
-	readonly defaultValue: FieldControlValue | undefined;
-	/** Called with a proposed value, before it is written. */
-	readonly onValueChange:
-		| ((value: string, details: FieldControlChangeEventDetails<T>) => void)
-		| undefined;
-	/** The autofill hint while the password is hidden. */
-	readonly autoComplete: Hint | undefined;
-}
-
-/** A password field, as its input reads it. */
-export interface PasswordFieldInputRootPort {
-	/** Whether the input and the toggle ignore user interaction. */
-	readonly disabled: boolean;
-	/** Whether the password is revealed as plain text. */
-	readonly revealed: boolean;
-	/** The input's id when neither its own `id` nor its Field gives one. */
-	readonly fallbackInputId: string | undefined;
-}
-
-/** What a password input is given once, when it is built. */
-export interface PasswordFieldInputStoreDeps<T extends PlatformTypes> {
-	/** The password field the input is in. */
-	readonly root: PasswordFieldInputRootPort;
-	/** The `value` binding. */
-	readonly value: Bound<FieldControlValue | undefined>;
-	/** The field the input is in: `NULL_FIELD` outside a Field. */
-	readonly field: FieldRootView<T>;
-	/** The fieldset around the input: disabling it disables the input. `NULL_FIELDSET` outside one. */
-	readonly fieldset: FieldsetView;
-	/** The labelable the input is in. `NULL_LABELABLE` outside one. */
-	readonly labelable: LabelableView;
-	/**
-	 * Applies pending state to the platform at once (a synchronous flush on the web), so a field
-	 * that reads validity from the input sees a change before it validates it.
-	 */
-	readonly flush?: (() => void) | undefined;
-}
+import type { PlatformTypes } from "../../foundation/kernel/index.js";
+import { FieldControlStore } from "../field/index.js";
+import type {
+	PasswordFieldInputState,
+	PasswordFieldInputStoreProps,
+	PasswordFieldInputRootView,
+	PasswordFieldInputStoreDeps,
+} from "./password-field-types.js";
 
 /**
  * A password input: a text control in the Root's field, its type and autofill hint as the
@@ -68,7 +17,7 @@ export class PasswordFieldInputStore<
 > {
 	// 1. Inputs
 	readonly #props: () => PasswordFieldInputStoreProps<T, Hint>;
-	readonly #root: PasswordFieldInputRootPort;
+	readonly #root: PasswordFieldInputRootView;
 
 	// 2. Owned objects
 	/** The text control: value, field link, id and disabled, from the Root. */

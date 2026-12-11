@@ -9,7 +9,8 @@
 
 	import { Part, type PartUserProps, type Props as ElementProps } from "../kernel/index.js";
 	import { ownerVisuallyHidden, useFocusPortal } from "./portal-focus.svelte.js";
-	import { type PortalContainer, usePortalMove } from "./portal-move.svelte.js";
+	import { usePortalMove } from "./portal-move.svelte.js";
+	import type { PortalContainer } from "./portal-types.js";
 
 	interface Props {
 		state: State;

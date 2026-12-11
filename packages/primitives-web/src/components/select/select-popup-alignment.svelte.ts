@@ -22,20 +22,7 @@ import {
 	type WebTypes,
 } from "../../foundation/kernel/index.js";
 import { PositionerCssVariables } from "../../foundation/position/index.js";
-
-/** What Select.Popup tells `useSelectPopupAlignment`, from its options function. */
-export interface SelectPopupAlignmentOptions {
-	/** Whether the text runs right to left. */
-	readonly rtl: boolean;
-}
-
-/** What `useSelectPopupAlignment` returns. */
-export interface SelectPopupAlignment {
-	/** The list, or the popup without one, scrolled: an aligned popup grows toward its free edge. */
-	handleScroll(scroller: HTMLElement): void;
-}
-
-type Scale = { x: number; y: number };
+import type { SelectPopupAlignmentOptions, SelectPopupAlignment, Scale } from "./select-types.js";
 
 // The positioner's inline styles alignment writes, restored when it ends.
 const ALIGNED_PROPERTIES = [

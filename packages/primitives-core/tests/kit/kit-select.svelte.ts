@@ -4,7 +4,7 @@ import { flushSync } from "svelte";
 
 import {
 	SelectItemStore,
-	type SelectFilterProviderPort,
+	type SelectFilterProviderView,
 	SelectStore,
 	type SelectStoreProps,
 } from "../../src/components/select/index.js";
@@ -64,7 +64,7 @@ export interface SelectOptions {
 	/** False leaves the store unconnected; by default it connects in an effect root, as the Root does. */
 	connect?: boolean;
 	/** The Select.FilterProvider around the Root, which makes the select filterable. */
-	filter?: SelectFilterProviderPort<PlatformTypes>;
+	filter?: SelectFilterProviderView<PlatformTypes>;
 }
 
 /** An item of a test's select: its value, and the facts its element reports. */

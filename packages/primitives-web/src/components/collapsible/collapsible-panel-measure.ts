@@ -5,7 +5,7 @@ import { warn } from "@sohedra/primitives-core/foundation/kernel";
 import { DEV } from "esm-env";
 
 import { ownerWindow, webScheduler } from "../../foundation/kernel/index.js";
-import type { PanelAnimationType } from "./collapsible-panel-rules.js";
+import type { StyleOverride, PanelAnimationType } from "./collapsible-types.js";
 
 /** The panel's full size, including what overflows a collapsed box. */
 export function getDimensions(element: HTMLElement): PanelDimensions {
@@ -54,12 +54,6 @@ export function getAnimationType(
 	}
 	return "none";
 }
-
-/**
- * Writes an inline style override; returns a function removing it again (restoring the previous
- * inline value).
- */
-export type StyleOverride = (property: string, value: string, important?: boolean) => () => void;
 
 const LAYOUT_PROPERTIES = ["justify-content", "align-items", "align-content", "justify-items"];
 

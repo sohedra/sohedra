@@ -1,6 +1,6 @@
 import type { PlatformTypes, Point } from "../../foundation/kernel/index.js";
 import type { ContextMenuRootView } from "../menu/index.js";
-import type { ContextMenuAnchorRect, ContextMenuItemReleaseSource } from "./context-menu-types.js";
+import type { ContextMenuAnchorRect, ContextMenuItemReleaseFacts } from "./context-menu-types.js";
 
 /** The size of the anchor a long press opens at: a fingertip, not a point. */
 const TOUCH_ANCHOR_SIZE = 10;
@@ -67,7 +67,7 @@ export class ContextMenuStore<
 	 * opened belongs to the opening gesture; only a right-button release on macOS activates. Only
 	 * the first release is compared with the opening point.
 	 */
-	itemReleased = (release: ContextMenuItemReleaseSource): boolean => {
+	itemReleased = (release: ContextMenuItemReleaseFacts): boolean => {
 		const point = this.#openPoint;
 		this.#openPoint = null;
 		if (

@@ -6,7 +6,6 @@ import {
 	snapBackSwipeSession,
 	type SwipeAdvance,
 	type SwipeDirection,
-	type SwipeProgressDetails,
 	type SwipeReleaseVelocity,
 	type SwipeSession,
 	swipeSessionDetails,
@@ -19,65 +18,7 @@ import {
 } from "@sohedra/primitives-core/foundation/gesture";
 import type { Point } from "@sohedra/primitives-core/foundation/kernel";
 
-/** A swipe's progress details: the drag and the direction it set out in. */
-export type DrawerSwipeProgressDetails = SwipeProgressDetails;
-
-/** A released swipe. */
-export interface DrawerSwipeRelease extends SwipeReleaseVelocity {
-	readonly event: PointerEvent | TouchEvent;
-	readonly direction: SwipeDirection | undefined;
-	readonly deltaX: number;
-	readonly deltaY: number;
-}
-
-/** What a drawer's swipe reads, as `useDrawerSwipe`'s options. */
-export interface DrawerSwipeOptions {
-	/** Whether a press may start a swipe now. */
-	readonly enabled: boolean;
-	/** The directions the swipe moves in; the first one dismisses. */
-	readonly directions: readonly SwipeDirection[];
-	/** The element the swipe moves and measures. */
-	readonly element: HTMLElement | null;
-	/** The CSS variables the drag's movement is written to, per axis. */
-	readonly movementCssVars: { readonly x: string; readonly y: string };
-	/** The dismiss line (px), or a function of the element and direction. @default 40 */
-	readonly swipeThreshold?:
-		| number
-		| ((element: HTMLElement, direction: SwipeDirection) => number)
-		| undefined;
-	/** Whether a swipe may start at `position` (asked on the press and on later moves). */
-	readonly canStart?:
-		| ((position: Point, nativeEvent: PointerEvent | TouchEvent) => boolean)
-		| undefined;
-	/** Whether a press inside a scroll container doesn't start a swipe. @default false */
-	readonly ignoreScrollableAncestors?: boolean | undefined;
-	/** Whether touches ignore interactive elements too. @default true */
-	readonly ignoreSelectorWhenTouch?: boolean | undefined;
-	/** Whether the element follows the drag. @default true */
-	readonly trackDrag?: boolean | undefined;
-	/**
-	 * Whether a touch over a gesture along the other axis (a cross-axis scroller) waits for the
-	 * swipe's axis to win it. Off for a part that decides its touch moves itself and feeds them
-	 * through `moveNative`. @default true
-	 */
-	readonly arbitrateTouches?: boolean | undefined;
-	/** Called when a press starts a swipe. */
-	readonly onSwipeStart?: ((event: PointerEvent | TouchEvent) => void) | undefined;
-	/** Called on every move with how far the swipe has gone towards dismissing, from 0 to 1. */
-	readonly onProgress?:
-		| ((progress: number, details: DrawerSwipeProgressDetails | undefined) => void)
-		| undefined;
-	/** Called when a press ends without a swipe. */
-	readonly onCancel?: ((event: PointerEvent | TouchEvent) => void) | undefined;
-	/** Called when a swipe starts or ends running. */
-	readonly onSwipingChange?: ((swiping: boolean) => void) | undefined;
-	/** Decides a release: `true` dismisses, `false` snaps back, nothing leaves it to the threshold. */
-	readonly onRelease?: ((release: DrawerSwipeRelease) => boolean | void) | undefined;
-	/** Called when a release dismisses, with the direction it dismissed in. */
-	readonly onDismiss?:
-		| ((event: PointerEvent | TouchEvent, direction: SwipeDirection) => void)
-		| undefined;
-}
+import type { DrawerSwipeProgressDetails, DrawerSwipeOptions } from "./drawer-types.js";
 
 export type { SwipeAdvance };
 

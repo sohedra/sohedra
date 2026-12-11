@@ -1,16 +1,5 @@
 import { type PlatformTypes, REASONS } from "../kernel/index.js";
-import type { PopupTriggerState } from "./popup-types.js";
-import type { PopupView } from "./popup-view.js";
-
-/** What a popup trigger's state reads of its part. */
-export interface PopupTriggerStoreProps<T extends PlatformTypes = PlatformTypes> {
-	/** The popup the trigger reads now: a handle's store changes when a Root attaches. */
-	readonly popup: Pick<PopupView<T>, "activeTrigger" | "openChangeReason">;
-	/** The trigger's id. */
-	readonly id: string;
-	/** The trigger's `disabled` prop. */
-	readonly disabled: boolean;
-}
+import type { PopupTriggerState, PopupTriggerStoreProps } from "./popup-types.js";
 
 /**
  * One popup trigger part's state: whether it is disabled, whether the popup is open from it, and

@@ -1,7 +1,7 @@
 // The pointer block a hover-opened popup sets while the pointer travels to it: re-applying it on
 // the same scope (the pointer moving again over a trigger, or a switch between a menu's triggers)
 // keeps the scope blocked; clearing it lifts every style it set.
-import { HoverInteraction } from "@sohedra/primitives-core/foundation/hover";
+import { HoverOpening } from "@sohedra/primitives-core/foundation/hover";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -21,7 +21,7 @@ function element(tag = "div") {
 
 /** A hover-opened popup's store, as far as the pointer block reads it. */
 function hoverStore() {
-	const hover = new HoverInteraction<WebTypes>({ scheduler: webScheduler });
+	const hover = new HoverOpening<WebTypes>({ scheduler: webScheduler });
 	hover.setBlockPointerEvents(true);
 	const view: PointerBlockView = {
 		hover,

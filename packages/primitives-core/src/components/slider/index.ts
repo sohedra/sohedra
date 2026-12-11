@@ -1,13 +1,5 @@
 // Slider's stores, rules and types, as the platforms import them.
-export {
-	SliderDragStore,
-	type SliderDragStoreDeps,
-	type SliderDragView,
-	type SliderPointerPosition,
-	type SliderPress,
-	type SliderPressInput,
-	type SliderPressPosition,
-} from "./slider-drag-store.svelte.js";
+export { SliderDrag } from "./slider-drag.svelte.js";
 export {
 	areValuesEqual,
 	getKeyboardValue,
@@ -15,25 +7,15 @@ export {
 	getSliderValue,
 	isCompositeKey,
 	isSliderKey,
-	type MeasuredThumb,
-	type MeasuredTrack,
 	pickPressedThumb,
 	resolveThumbCollision,
-	type SliderProposal,
-	type SliderKeyInput,
-	type ThumbCollisionInput,
 	toSliderValues,
 	trackFraction,
-	type TrackAxis,
 	validateMinimumDistance,
 	valueFromFraction,
 } from "./slider-rules.js";
-export { SliderStore, type SliderStoreDeps, type SliderStoreProps } from "./slider-store.svelte.js";
-export {
-	SliderThumbStore,
-	type SliderThumbStoreDeps,
-	type SliderThumbStoreProps,
-} from "./slider-thumb-store.svelte.js";
+export { SliderStore } from "./slider-store.svelte.js";
+export { SliderThumbStore } from "./slider-thumb-store.svelte.js";
 export type {
 	SliderControlState,
 	SliderIndicatorState,
@@ -46,9 +28,25 @@ export type {
 	SliderRootState,
 	SliderThumbAlignment,
 	SliderThumbCollisionBehavior,
-	SliderThumbMetadata,
+	SliderThumbFacts,
 	SliderThumbState,
 	SliderTrackState,
 	SliderValue,
 	SliderValueState,
+	SliderDragDeps,
+	SliderDragView,
+	SliderPointerPosition,
+	SliderPress,
+	SliderPressFacts,
+	SliderPressPosition,
+	MeasuredThumb,
+	MeasuredTrack,
+	SliderProposal,
+	SliderKeyFacts,
+	ThumbCollisionInput,
+	TrackAxis,
+	SliderStoreDeps,
+	SliderStoreProps,
+	SliderThumbStoreDeps,
+	SliderThumbStoreProps,
 } from "./slider-types.js";

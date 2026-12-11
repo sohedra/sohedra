@@ -4,7 +4,7 @@ import { flushSync } from "svelte";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { MenuTriggerStore } from "../../../src/components/menu/index.js";
-import { CollectionStore } from "../../../src/foundation/collection/index.js";
+import { OrderedItems } from "../../../src/foundation/collection/index.js";
 import { type PlatformTypes, REASONS } from "../../../src/foundation/kernel/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
@@ -27,7 +27,7 @@ function menubar() {
 				return state.hasSubmenuOpen;
 			},
 			roving: {
-				collection: new CollectionStore<PlatformTypes>({ order: createFakePlatform().order }),
+				collection: new OrderedItems<PlatformTypes>({ order: createFakePlatform().order }),
 				highlightsOnHover: () => state.highlightsOnHover,
 			},
 		},

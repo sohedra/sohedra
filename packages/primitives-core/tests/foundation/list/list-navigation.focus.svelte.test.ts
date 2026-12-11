@@ -9,7 +9,7 @@ import {
 	type ListFocus,
 	ListNavigation,
 	type ListNavigationProps,
-	type ListPopupKeySource,
+	type ListPopupKeyFacts,
 	type ListPopupView,
 } from "../../../src/foundation/list/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
@@ -20,7 +20,7 @@ import { element, event } from "../../kit/kit-stand-ins.js";
 const ITEMS: readonly ListItem[] = [{ label: "a" }, { label: "b" }, { label: "c" }];
 
 /** A key on the input inside the popup: focus is in the popup, on no item. */
-const FROM_INPUT: ListPopupKeySource = {
+const FROM_INPUT: ListPopupKeyFacts = {
 	fromInside: true,
 	focusOutsideItems: true,
 	onPopupFocusElement: true,

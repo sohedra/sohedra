@@ -1,18 +1,5 @@
 import { ClaimedValue } from "../../foundation/kernel/index.js";
-
-/** The filter of a filterable menu, as a group reads it. */
-export interface MenuGroupFilterPort {
-	/** Whether the query left no items in `group`. */
-	isGroupHidden(group: object): boolean;
-}
-
-/** What a group is given once, when it is built. */
-export interface MenuGroupStoreDeps {
-	/** The id of the label the group assumes before its Menu.GroupLabel claims one. */
-	readonly labelId: string;
-	/** The menu's filter; `null` in a plain menu. */
-	readonly filter: MenuGroupFilterPort | null;
-}
+import type { MenuGroupFilterView, MenuGroupStoreDeps } from "./menu-types.js";
 
 /**
  * Menu.Group, and the group a Menu.RadioGroup is: the label it is labelled by, and, in a filterable
@@ -20,7 +7,7 @@ export interface MenuGroupStoreDeps {
  */
 export class MenuGroupStore {
 	// 1. Inputs
-	readonly #filter: MenuGroupFilterPort | null;
+	readonly #filter: MenuGroupFilterView | null;
 
 	// 2. Owned objects
 	/** The id of the label the group is labelled by, claimed by Menu.GroupLabel inside it. */

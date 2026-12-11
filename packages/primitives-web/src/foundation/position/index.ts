@@ -2,11 +2,7 @@
 export { default as AnchoredArrow } from "./position-anchored-arrow.svelte";
 export { default as AnchoredPositioner } from "./position-anchored-positioner.svelte";
 export { useAnchoredScrollLock } from "./position-anchored-scroll-lock.svelte.js";
-export {
-	type CursorTrackingPopupView,
-	useCursorTracking,
-	useCursorTrackingTrigger,
-} from "./position-cursor-tracking.svelte.js";
+export { useCursorTracking, useCursorTrackingTrigger } from "./position-cursor-tracking.svelte.js";
 export { usePageScrollLock } from "./position-page-scroll-lock.svelte.js";
 export { arrowStyle, selfPlacedPositionerStyle } from "./position-positioner-style.js";
 export { getCssDimensions } from "./position-viewport-size.js";
@@ -27,5 +23,6 @@ export type {
 	Padding,
 	PositionerAnchor,
 	Side,
+	CursorTrackingPopupView,
 } from "./position-types.js";
-export { PopupLayoutContext, PopupLayoutStore } from "./position-popup-layout.svelte.js";
+export { PopupLayoutContext, PopupLayoutStore } from "./position-popup-layout-store.svelte.js";

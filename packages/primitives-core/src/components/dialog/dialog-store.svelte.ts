@@ -9,14 +9,12 @@ import {
 	RegisteredViews,
 	watch,
 } from "../../foundation/kernel/index.js";
-import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
+import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
 import {
 	connectHandle,
 	type PopupBehavior,
 	PopupStore,
-	type PopupStoreDeps,
 	type PopupStoreKind,
-	type PopupStoreProps,
 	pressOpenState,
 } from "../../foundation/popup/index.js";
 import { DIALOG_BEHAVIOR, DRAWER_BEHAVIOR } from "./dialog-behavior.js";
@@ -24,7 +22,6 @@ import type { DialogHandle } from "./dialog-handle.js";
 import {
 	DIALOG_NAMES,
 	dialogModal,
-	type DialogOutsidePress,
 	dialogOutsidePress,
 	dialogPointerDismissalDisabled,
 	dismissesOnOutsidePress,
@@ -33,66 +30,16 @@ import type {
 	DialogBackdropState,
 	DialogDescriptionState,
 	DialogPopupState,
-	DialogRootChangeEventDetails,
 	DialogTitleState,
 	DialogVariant,
 	DialogViewportState,
+	DialogStoreProps,
+	DialogNestedView,
+	DialogParentView,
+	DialogStoreDeps,
+	Details,
+	DialogOutsidePress,
 } from "./dialog-types.js";
-
-/** The Dialog.Root props the store reads. The `open` binding is one of the deps. */
-export interface DialogStoreProps<Payload, T extends PlatformTypes> extends PopupStoreProps<
-	DialogRootChangeEventDetails<T>
-> {
-	/** The `modal` prop: whether the dialog is modal, or only traps focus. */
-	readonly modal: boolean | "trap-focus" | undefined;
-	/** The `disablePointerDismissal` prop. */
-	readonly disablePointerDismissal: boolean | undefined;
-	/** The handle that controls the dialog and its detached triggers. */
-	readonly handle?: DialogHandle<Payload> | undefined;
-}
-
-/** What a dialog's parent reads of it: how many dialogs, and drawers, are open from it down. */
-export interface DialogNestedView {
-	/** The open dialogs from this one down, itself included (0 while it is closed). */
-	openDialogs(): number;
-	/** How many of them are drawers. */
-	openDrawers(): number;
-	/** The parent's {@link DialogParentView.nestedSession} when this one opened. */
-	session(): number | null;
-}
-
-/**
- * The dialog a dialog is nested in (rendered inside its Root), as the nested one sees it: the
- * nested one registers its view there, which counts it.
- */
-export interface DialogParentView {
-	/** Registers a nested dialog's view; returns its release. */
-	registerNested(view: DialogNestedView): () => void;
-	/**
-	 * Which opening a nested dialog that opens now belongs to: it counts only within it. `null`
-	 * while closed and unmounted, so a dialog that opens then never counts.
-	 */
-	readonly nestedSession: number | null;
-}
-
-/** What a dialog is given once, from around its Root. The `open` binding is one of them. */
-export interface DialogStoreDeps<
-	T extends PlatformTypes = PlatformTypes,
-> extends PopupStoreDeps<T> {
-	/** The dialog this one is nested in, which counts it. */
-	readonly parent?: DialogParentView | null | undefined;
-	/** The dialog's node in the popup tree, which popups nested in it are children of. */
-	readonly nodeId: string;
-	/** The node of the popup or dialog this one is rendered in, its parent in the tree. */
-	readonly parentNodeId: string | null;
-	/**
-	 * Which dialog the store backs.
-	 * @default 'dialog'
-	 */
-	readonly variant?: DialogVariant | undefined;
-}
-
-type Details<T extends PlatformTypes> = DialogRootChangeEventDetails<T>;
 
 /** Each variant's behavior row: an alert dialog behaves as a dialog does. */
 const VARIANT_BEHAVIOR: Readonly<Record<DialogVariant, PopupBehavior>> = {
@@ -305,7 +252,7 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 	pressTrigger = (
 		element: T["element"],
 		details: Omit<Details<T>, "preventUnmountOnClose">,
-		source: OpenChangeSource,
+		source: OpenChangeFacts,
 	): boolean =>
 		this.popup.setOpen(this.pressOpen(this.popup.anchorElement === element), details, source);
 

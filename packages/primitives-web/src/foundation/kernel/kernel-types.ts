@@ -1,4 +1,11 @@
-import type { WithSohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
+import type {
+	WithSohedraEvent,
+	REASONS,
+	PlatformTypes,
+	ChangeEventDetails,
+	GenericEventDetails,
+	TextDirection,
+} from "@sohedra/primitives-core/foundation/kernel";
 import type { Snippet } from "svelte";
 import type { ClassValue, HTMLAttributes } from "svelte/elements";
 
@@ -103,4 +110,159 @@ export interface ConstructorOptions<Props> {
 	hydrate?: boolean;
 	/** Whether transitions play on the first render. */
 	intro?: boolean;
+}
+
+/** The native event per change reason on the web: the type of `eventDetails.event`. */
+export type WebEvents = {
+	[REASONS.none]: Event;
+
+	[REASONS.triggerPress]: MouseEvent | PointerEvent | TouchEvent | KeyboardEvent;
+	[REASONS.triggerHover]: MouseEvent;
+	[REASONS.triggerFocus]: FocusEvent;
+
+	[REASONS.outsidePress]: MouseEvent | PointerEvent | TouchEvent;
+	[REASONS.itemPress]: MouseEvent | KeyboardEvent | PointerEvent;
+	[REASONS.closePress]: MouseEvent | KeyboardEvent | PointerEvent;
+	[REASONS.linkPress]: MouseEvent | PointerEvent;
+	[REASONS.clearPress]: PointerEvent | MouseEvent | KeyboardEvent;
+	[REASONS.chipRemovePress]: PointerEvent | MouseEvent | KeyboardEvent;
+	[REASONS.trackPress]: PointerEvent | MouseEvent | TouchEvent;
+	[REASONS.incrementPress]: PointerEvent | MouseEvent | TouchEvent;
+	[REASONS.decrementPress]: PointerEvent | MouseEvent | TouchEvent;
+
+	[REASONS.inputChange]: InputEvent | Event;
+	[REASONS.inputClear]: InputEvent | FocusEvent | Event;
+	[REASONS.inputBlur]: FocusEvent;
+	[REASONS.inputPaste]: ClipboardEvent;
+	[REASONS.inputPress]: MouseEvent | PointerEvent | TouchEvent | KeyboardEvent;
+
+	[REASONS.focusOut]: FocusEvent | KeyboardEvent;
+	[REASONS.escapeKey]: KeyboardEvent;
+	[REASONS.closeWatcher]: Event;
+	[REASONS.listNavigation]: KeyboardEvent;
+	[REASONS.keyboard]: KeyboardEvent;
+
+	[REASONS.pointer]: PointerEvent;
+	[REASONS.drag]: PointerEvent | TouchEvent;
+	[REASONS.swipe]: PointerEvent | TouchEvent;
+	[REASONS.wheel]: WheelEvent;
+	[REASONS.scrub]: PointerEvent;
+
+	[REASONS.cancelOpen]: MouseEvent;
+	[REASONS.siblingOpen]: Event;
+	[REASONS.disabled]: Event;
+	[REASONS.missing]: Event;
+	[REASONS.initial]: Event;
+	[REASONS.imperativeAction]: Event;
+
+	[REASONS.formSubmit]: SubmitEvent;
+	[REASONS.formReset]: Event;
+
+	[REASONS.windowResize]: UIEvent;
+};
+
+/** The web's platform types: elements are DOM elements, events are DOM events, no extra reasons. */
+export interface WebTypes extends PlatformTypes {
+	element: Element;
+	events: WebEvents;
+	reasons: never;
+}
+
+/** Details of custom change events emitted by Sohedra components. */
+export type SohedraChangeEventDetails<
+	Reason extends string,
+	CustomProperties extends object = {},
+> = ChangeEventDetails<Reason, CustomProperties, WebTypes>;
+
+/** Details of generic (non-cancelable) events emitted by Sohedra components. */
+export type SohedraGenericEventDetails<
+	Reason extends string,
+	CustomProperties extends object = {},
+> = GenericEventDetails<Reason, CustomProperties, WebTypes>;
+
+export interface Traits {
+	readonly webkit: boolean;
+	readonly gecko: boolean;
+	readonly ios: boolean;
+	readonly android: boolean;
+	readonly mac: boolean;
+}
+
+/**
+ * Props as Sohedra merges them: string keys, plus symbol keys for attachments. `class` and
+ * `style` are the two keys the merge treats on their own, so they carry their types.
+ */
+export type Props = Record<PropertyKey, unknown> & {
+	class?: ClassValue | undefined;
+	style?: string | undefined;
+};
+
+/** A props object, or a function of the props merged so far (left to right) returning new ones. */
+export type PropsInput = Props | ((merged: Props) => Props) | undefined;
+
+export type Handler = (...args: unknown[]) => unknown;
+
+/** What `useClaimedId` reads, from the part's options function. */
+export interface ClaimedIdOptions {
+	/** The `id` prop. */
+	readonly id: string | null | undefined;
+	/**
+	 * Whether the id is claimed now: an error names its control only while it shows.
+	 * @default true
+	 */
+	readonly claimed?: boolean | undefined;
+}
+
+/** What a CSPProvider passes to `CSPSettings`. */
+export interface CSPSettingsProps {
+	/** The nonce for inline `<style>` and `<script>` elements. */
+	readonly nonce?: string | undefined;
+	/** Whether parts leave their inline `<style>` elements out. */
+	readonly disableStyleElements?: boolean | undefined;
+}
+
+/** The text direction `useDirection` reads: `current` follows the nearest DirectionProvider. */
+export interface DirectionValue {
+	/** The reading direction of the text, `'ltr'` outside any DirectionProvider. */
+	readonly current: TextDirection;
+}
+
+export type FocusableElement = HTMLElement | SVGElement;
+
+export interface EnqueueFocusOptions {
+	/** Whether focusing doesn't scroll the element into view. */
+	preventScroll?: boolean | undefined;
+	/** Whether to focus at once instead of on the next frame. */
+	sync?: boolean | undefined;
+	/** Decides, when the frame runs, whether focus should still move. */
+	shouldFocus?: (() => boolean) | undefined;
+	/**
+	 * Whether this is a popup's initial focus: a later one replaces it, but it doesn't count as a
+	 * newer request that another opening's initial focus stands down for.
+	 */
+	initial?: boolean | undefined;
+}
+
+/** A style placed once per document or shadow root, marked by its attribute. */
+export interface PlacedStyle {
+	/** The marker attribute that tells this style element apart, also on a server-rendered copy. */
+	readonly attribute: string;
+	/** The style's rules, which a server render also writes into the document's head. */
+	readonly css: string;
+}
+
+export type StateAttributesMapping<State> = {
+	[Property in keyof State]?: (value: State[Property]) => Record<string, string> | null;
+};
+
+export interface Declaration {
+	readonly value: string;
+	readonly priority: "" | "important";
+}
+
+export interface ClickModifiers {
+	shiftKey: boolean;
+	ctrlKey: boolean;
+	altKey: boolean;
+	metaKey: boolean;
 }

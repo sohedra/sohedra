@@ -4,10 +4,9 @@ import {
 	type FieldsetView,
 	LabelableControlId,
 	type LabelableView,
-	type TextInputSource,
+	type TextInputFacts,
 } from "../../foundation/form/index.js";
 import {
-	type Bound,
 	Controllable,
 	createChangeEventDetails,
 	type PlatformEvent,
@@ -21,56 +20,10 @@ import type {
 	FieldControlChangeEventReason,
 	FieldControlState,
 	FieldControlValue,
+	FieldControlStoreProps,
+	FieldControlStoreDeps,
+	FieldControlEnterFacts,
 } from "./field-types.js";
-
-/** The Field.Control props the store reads. The `value` binding is one of the deps. */
-export interface FieldControlStoreProps<T extends PlatformTypes> {
-	/** The initial value, and the value a form reset restores. */
-	readonly defaultValue: FieldControlValue | undefined;
-	/** Called with a proposed value, before it is written. */
-	readonly onValueChange:
-		| ((value: string, details: FieldControlChangeEventDetails<T>) => void)
-		| undefined;
-	/** Whether the control ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** The control's own name, used when its Field has none. */
-	readonly name: string | undefined;
-	/** The `id` prop: the control's id, unless its labelable gives one. */
-	readonly id?: string | undefined;
-	/**
-	 * Whether input whose text equals the value is no change: a platform that reports a value
-	 * written to the control back as input needs it, and the web sets it too, since a native change
-	 * for unchanged text isn't reported.
-	 * @default false
-	 */
-	readonly echoesWrites?: boolean | undefined;
-}
-
-/** What a text control is given once, when it is built. */
-export interface FieldControlStoreDeps<T extends PlatformTypes> {
-	/** The `value` binding. */
-	readonly value: Bound<FieldControlValue | undefined>;
-	/** The field the control is in: `NULL_FIELD` outside a Field. */
-	readonly field: FieldRootView<T>;
-	/** The fieldset around the control: disabling it disables the control. `NULL_FIELDSET` outside one. */
-	readonly fieldset: FieldsetView;
-	/** The labelable the control is in. `NULL_LABELABLE` outside one. */
-	readonly labelable: LabelableView;
-	/** The control's id when neither the `id` prop nor the labelable gives one. */
-	readonly defaultId?: string | undefined;
-	/**
-	 * Applies pending state to the platform at once (a synchronous flush on the web), so a field
-	 * that reads validity from the control sees a change before it validates it.
-	 * @default a function that does nothing
-	 */
-	readonly flush?: (() => void) | undefined;
-}
-
-/** The facts a platform passes with Enter (a return key that confirms the text). */
-export interface FieldControlEnterSource<T extends PlatformTypes> extends TextInputSource {
-	/** The form the control submits on Enter, or `null` when it submits none. */
-	readonly form: T["element"] | null;
-}
 
 const noop = (): void => {};
 
@@ -203,7 +156,7 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 	input = (
 		text: string,
 		event: PlatformEvent<T, FieldControlChangeEventReason>,
-		source: TextInputSource,
+		source: TextInputFacts,
 	): boolean => {
 		if (this.disabled) {
 			return false;
@@ -256,7 +209,7 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 	 * Form, when not prevented, implicit submission runs after the key, so the field validates only
 	 * if the form was not submitted by then (a 0 ms fallback that reads the text when it runs).
 	 */
-	enter = (readText: () => string, source: FieldControlEnterSource<T>): void => {
+	enter = (readText: () => string, source: FieldControlEnterFacts<T>): void => {
 		const field = this.#field;
 		field.setTouched(true);
 		if (source.form !== null && source.form === field.form.element && !source.prevented) {

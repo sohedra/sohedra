@@ -1,6 +1,7 @@
 // The inline styles that place the indicator and the thumbs along the control.
 import { visuallyHidden } from "../../foundation/kernel/index.js";
 import { SLIDER_INSET_VARIABLES } from "./slider-attributes.js";
+import type { ThumbStyleOptions } from "./slider-types.js";
 
 const { position: POSITION, startPosition: START, relativeSize: SIZE } = SLIDER_INSET_VARIABLES;
 
@@ -34,22 +35,6 @@ export function indicatorStyle(
 	styles.push(`${vertical ? "bottom" : "inset-inline-start"}: ${range ? startValue : 0}`);
 	styles.push(`${vertical ? "height" : "width"}: ${range ? sizeValue : startValue}`);
 	return styles.join("; ");
-}
-
-/** Where a thumb sits and how it stacks. */
-export interface ThumbStyleOptions {
-	/** Whether the slider runs from bottom to top. */
-	readonly vertical: boolean;
-	/** Whether a horizontal slider runs from right to left. */
-	readonly rtl: boolean;
-	/** Whether the thumb stays inside the control at the ends. */
-	readonly inset: boolean;
-	/** The thumb's value as a percentage of the range. */
-	readonly percent: number;
-	/** An inset thumb's measured position, `undefined` until measured. */
-	readonly positionPercent: number | undefined;
-	/** The thumb's stacking order, `undefined` for none. */
-	readonly zIndex: number | undefined;
 }
 
 /**

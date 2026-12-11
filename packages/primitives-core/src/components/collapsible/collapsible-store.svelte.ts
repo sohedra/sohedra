@@ -1,36 +1,11 @@
-import {
-	type Bound,
-	Controllable,
-	type PlatformTypes,
-	type Scheduler,
-} from "../../foundation/kernel/index.js";
+import { Controllable, type PlatformTypes } from "../../foundation/kernel/index.js";
 import { Presence, type TransitionStatus } from "../../foundation/presence/index.js";
 import type {
 	CollapsibleRootChangeEventDetails,
 	CollapsibleRootState,
+	CollapsibleStoreProps,
+	CollapsibleStoreDeps,
 } from "./collapsible-types.js";
-
-/** The Collapsible.Root props the store reads. */
-export interface CollapsibleStoreProps<T extends PlatformTypes> {
-	/** Whether the panel is initially open. */
-	readonly defaultOpen: boolean | undefined;
-	/** Called with a proposed open state, before it is written. */
-	readonly onOpenChange:
-		| ((open: boolean, details: CollapsibleRootChangeEventDetails<T>) => void)
-		| undefined;
-	/** Whether the collapsible ignores user interaction. */
-	readonly disabled: boolean | undefined;
-}
-
-/** What a collapsible is given once, when it is built. */
-export interface CollapsibleStoreDeps {
-	/** The `open` binding. */
-	readonly open: Bound<boolean | undefined>;
-	/** The panel's generated id, used until a panel registers another. */
-	readonly defaultPanelId: string;
-	/** The platform's frames, which time the presence. */
-	readonly scheduler: Scheduler;
-}
 
 /**
  * A collapsible's open state, presence and panel id, shared by its parts (Collapsible's, and each

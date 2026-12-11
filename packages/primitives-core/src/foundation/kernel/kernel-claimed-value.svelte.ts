@@ -1,34 +1,4 @@
-/** The value a slot names before its first effects run, so the server renders it too. */
-export interface ClaimedValueReserve<T> {
-	/** The value the part that takes it renders: its default id. */
-	readonly reserved: T;
-	/**
-	 * Whether the slot names `reserved` while no part has taken it, as when its part renders after
-	 * the element that names it. Read while rendering, on the server too.
-	 * @default () => false
-	 */
-	readonly expected?: (() => boolean) | undefined;
-}
-
-/** The reserved value a part took, until it gives it back. */
-export interface ClaimReservation<T> {
-	/** The reserved value: the part's default id. */
-	readonly value: T;
-	/** Names `value` before the slot's first effects run, or nothing (`undefined`). */
-	assume(value: T | undefined): void;
-	/** Claims the slot, as {@link ClaimedValue.claim} does. */
-	claim(token: object, value: T): () => void;
-	/** Gives the reserved value back, for the next part. */
-	release(): void;
-}
-
-/** What a part claims a value on: a {@link ClaimedValue}, or a list that one fronts. */
-export interface ClaimSlot<T> {
-	/** Claims `value` for `token`. Returns the release function. */
-	claim(token: object, value: T): () => void;
-	/** Takes the slot's reserved value for one part, when it has one. */
-	reserve?(): ClaimReservation<T> | undefined;
-}
+import type { ClaimedValueReserve, ClaimReservation, ClaimSlot } from "./kernel-types.js";
 
 /**
  * A single-slot value that parts claim with a token: the newest claim wins, and a release only

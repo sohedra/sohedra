@@ -1,11 +1,5 @@
 import { ownerWindow } from "./kernel-dom.js";
-
-interface ClickModifiers {
-	shiftKey: boolean;
-	ctrlKey: boolean;
-	altKey: boolean;
-	metaKey: boolean;
-}
+import type { ClickModifiers } from "./kernel-types.js";
 
 /**
  * Dispatches a constructed click carrying the source event's modifier state, which `click()`

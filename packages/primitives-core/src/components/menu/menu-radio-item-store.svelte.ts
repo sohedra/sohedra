@@ -1,36 +1,14 @@
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
-import type { MenuCheckedItemView } from "./menu-checkbox-item-store.svelte.js";
-import {
-	type MenuItemContextMenuPort,
-	type MenuItemMenuPort,
-	MenuItemStore,
-} from "./menu-item-store.svelte.js";
-import type { MenuRadioGroupView } from "./menu-radio-group-store.svelte.js";
+import { MenuItemStore } from "./menu-item-store.svelte.js";
 import type {
 	MenuRadioItemIndicatorState,
 	MenuRadioItemState,
 	MenuRootChangeEventDetails,
+	MenuRadioItemStoreProps,
+	MenuRadioItemStoreDeps,
+	MenuCheckedItemView,
+	MenuRadioGroupView,
 } from "./menu-types.js";
-
-/** The props of Menu.RadioItem the store reads. */
-export interface MenuRadioItemStoreProps {
-	/** The value the item selects. */
-	readonly value: unknown;
-	/** Whether the item ignores user interaction (its group's and the menu's are added). */
-	readonly disabled: boolean;
-	/** Whether a press closes the menu tree. */
-	readonly closeOnClick: boolean;
-}
-
-/** What a radio item is given once, when it is built. */
-export interface MenuRadioItemStoreDeps<T extends PlatformTypes> {
-	/** The menu the item is in. */
-	readonly menu: MenuItemMenuPort<T>;
-	/** The context menu around the menu; `null` outside one. */
-	readonly contextMenu: MenuItemContextMenuPort | null;
-	/** The radio group the item is in. */
-	readonly group: MenuRadioGroupView<T>;
-}
 
 /** Menu.RadioItem: a menu item that a press selects in its radio group. */
 export class MenuRadioItemStore<

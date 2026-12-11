@@ -1,6 +1,5 @@
 import {
 	CheckedControl,
-	type CheckedControlOwnProps,
 	type ControlLabels,
 	type FieldControlLink,
 	type FieldRootView,
@@ -8,42 +7,13 @@ import {
 	type LabelableControlId,
 	type LabelableView,
 } from "../../foundation/form/index.js";
-import { type Bound, Controllable, type PlatformTypes } from "../../foundation/kernel/index.js";
-import type { SwitchRootChangeEventDetails, SwitchRootState } from "./switch-types.js";
-
-/** The Switch.Root props the store reads. */
-export interface SwitchStoreProps<T extends PlatformTypes> extends CheckedControlOwnProps {
-	/** Whether the switch is initially on. */
-	readonly defaultChecked: boolean | undefined;
-	/** Called with a proposed checked state, before it is written. */
-	readonly onCheckedChange:
-		| ((checked: boolean, details: SwitchRootChangeEventDetails<T>) => void)
-		| undefined;
-	/** Whether the switch ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** Whether the user may not change the switch. */
-	readonly readOnly: boolean | undefined;
-	/** Whether the switch must be on before a form submits. */
-	readonly required: boolean | undefined;
-	/** The switch's own name, used when its Field has none. */
-	readonly name: string | undefined;
-	/** The value a form gets while the switch is off. */
-	readonly uncheckedValue: string | undefined;
-}
-
-/** What a switch is given once, when it is built. */
-export interface SwitchStoreDeps<T extends PlatformTypes> {
-	/** The `checked` binding. */
-	readonly checked: Bound<boolean | undefined>;
-	/** The field the switch is in: `NULL_FIELD` outside a Field. */
-	readonly field: FieldRootView<T>;
-	/** The fieldset around the switch: disabling it disables the switch. `NULL_FIELDSET` outside one. */
-	readonly fieldset: FieldsetView;
-	/** The labelable the switch is in. `NULL_LABELABLE` outside one. */
-	readonly labelable: LabelableView;
-	/** The hidden input's id when neither the `id` prop nor the labelable gives one. */
-	readonly inputId?: string | undefined;
-}
+import { Controllable, type PlatformTypes } from "../../foundation/kernel/index.js";
+import type {
+	SwitchRootChangeEventDetails,
+	SwitchRootState,
+	SwitchStoreProps,
+	SwitchStoreDeps,
+} from "./switch-types.js";
 
 /** A switch's state and the changes it accepts. */
 export class SwitchStore<T extends PlatformTypes = PlatformTypes> {

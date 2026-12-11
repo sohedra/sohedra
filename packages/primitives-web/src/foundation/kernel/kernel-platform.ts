@@ -5,13 +5,12 @@ import type {
 	FocusOptions as PlatformFocusOptions,
 	NumberFormatOptions,
 	Platform,
-	PlatformTypes,
-	REASONS,
 	Scheduler,
 } from "@sohedra/primitives-core/foundation/kernel";
 
 import { observeOrder } from "./kernel-order.js";
 import { contains } from "./kernel-shadow-dom.js";
+import type { WebTypes } from "./kernel-types.js";
 
 // One `requestAnimationFrame` runs every frame callback requested before it, in request order,
 // so that what the callbacks change (popups unmounting after their exit
@@ -182,59 +181,3 @@ export const webPlatform: Platform<WebTypes> = /* @__PURE__ */ Object.freeze({
 	locale: /* @__PURE__ */ Object.freeze({ numberFormat, collator }),
 	form: /* @__PURE__ */ Object.freeze({ requestSubmit }),
 });
-
-/** The native event per change reason on the web: the type of `eventDetails.event`. */
-export type WebEvents = {
-	[REASONS.none]: Event;
-
-	[REASONS.triggerPress]: MouseEvent | PointerEvent | TouchEvent | KeyboardEvent;
-	[REASONS.triggerHover]: MouseEvent;
-	[REASONS.triggerFocus]: FocusEvent;
-
-	[REASONS.outsidePress]: MouseEvent | PointerEvent | TouchEvent;
-	[REASONS.itemPress]: MouseEvent | KeyboardEvent | PointerEvent;
-	[REASONS.closePress]: MouseEvent | KeyboardEvent | PointerEvent;
-	[REASONS.linkPress]: MouseEvent | PointerEvent;
-	[REASONS.clearPress]: PointerEvent | MouseEvent | KeyboardEvent;
-	[REASONS.chipRemovePress]: PointerEvent | MouseEvent | KeyboardEvent;
-	[REASONS.trackPress]: PointerEvent | MouseEvent | TouchEvent;
-	[REASONS.incrementPress]: PointerEvent | MouseEvent | TouchEvent;
-	[REASONS.decrementPress]: PointerEvent | MouseEvent | TouchEvent;
-
-	[REASONS.inputChange]: InputEvent | Event;
-	[REASONS.inputClear]: InputEvent | FocusEvent | Event;
-	[REASONS.inputBlur]: FocusEvent;
-	[REASONS.inputPaste]: ClipboardEvent;
-	[REASONS.inputPress]: MouseEvent | PointerEvent | TouchEvent | KeyboardEvent;
-
-	[REASONS.focusOut]: FocusEvent | KeyboardEvent;
-	[REASONS.escapeKey]: KeyboardEvent;
-	[REASONS.closeWatcher]: Event;
-	[REASONS.listNavigation]: KeyboardEvent;
-	[REASONS.keyboard]: KeyboardEvent;
-
-	[REASONS.pointer]: PointerEvent;
-	[REASONS.drag]: PointerEvent | TouchEvent;
-	[REASONS.swipe]: PointerEvent | TouchEvent;
-	[REASONS.wheel]: WheelEvent;
-	[REASONS.scrub]: PointerEvent;
-
-	[REASONS.cancelOpen]: MouseEvent;
-	[REASONS.siblingOpen]: Event;
-	[REASONS.disabled]: Event;
-	[REASONS.missing]: Event;
-	[REASONS.initial]: Event;
-	[REASONS.imperativeAction]: Event;
-
-	[REASONS.formSubmit]: SubmitEvent;
-	[REASONS.formReset]: Event;
-
-	[REASONS.windowResize]: UIEvent;
-};
-
-/** The web's platform types: elements are DOM elements, events are DOM events, no extra reasons. */
-export interface WebTypes extends PlatformTypes {
-	element: Element;
-	events: WebEvents;
-	reasons: never;
-}

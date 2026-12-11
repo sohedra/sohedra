@@ -1,9 +1,5 @@
 // Progress's store and types, as the platforms import them.
-export {
-	ProgressStore,
-	type ProgressStoreDeps,
-	type ProgressStoreProps,
-} from "./progress-store.svelte.js";
+export { ProgressStore } from "./progress-store.svelte.js";
 export type {
 	ProgressIndicatorState,
 	ProgressLabelState,
@@ -11,4 +7,6 @@ export type {
 	ProgressStatus,
 	ProgressTrackState,
 	ProgressValueState,
+	ProgressStoreDeps,
+	ProgressStoreProps,
 } from "./progress-types.js";

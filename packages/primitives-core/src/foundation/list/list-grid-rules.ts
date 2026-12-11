@@ -1,24 +1,9 @@
 // Up and Down in a list laid out as a grid: the highlight moves to the same column of the row
 // above or below, skipping disabled items. Rows come from the platform's row of each item.
 
-/** What a grid step reads: the items' rows, which are disabled, and the navigable range. */
-export interface GridStepFacts {
-	/** The highlighted index, `-1` for none. */
-	readonly index: number;
-	/** The number of items. */
-	readonly count: number;
-	/** The row of the item at an index (`null` for an item the list doesn't render). */
-	rowOf(index: number): unknown;
-	isDisabled(index: number): boolean;
-	readonly minIndex: number;
-	readonly maxIndex: number;
-	/** Whether a step past the first or last row wraps to the other end. */
-	readonly loop: boolean;
-	/** The columns assumed when the rows can't be read. @default 2 */
-	readonly cols?: number | undefined;
-}
+import type { GridStepInput } from "./list-types.js";
 
-function nextEnabled(facts: GridStepFacts, start: number, amount: number, decrement: boolean) {
+function nextEnabled(facts: GridStepInput, start: number, amount: number, decrement: boolean) {
 	let index = start;
 	do {
 		index += decrement ? -amount : amount;
@@ -27,7 +12,7 @@ function nextEnabled(facts: GridStepFacts, start: number, amount: number, decrem
 }
 
 /** The rows of the rendered items, in order, and each item's row number. */
-function readRows(facts: GridStepFacts) {
+function readRows(facts: GridStepInput) {
 	const rows: number[][] = [];
 	const rowIndex: number[] = [];
 	let rendered = 0;
@@ -51,7 +36,7 @@ function readRows(facts: GridStepFacts) {
 }
 
 // The first enabled item of `row` at `column` or before it.
-function cellAt(facts: GridStepFacts, row: readonly number[], column: number): number | undefined {
+function cellAt(facts: GridStepInput, row: readonly number[], column: number): number | undefined {
 	for (let at = Math.min(column, row.length - 1); at >= 0; at -= 1) {
 		if (!facts.isDisabled(row[at]!)) {
 			return row[at];
@@ -67,7 +52,7 @@ function cellAt(facts: GridStepFacts, row: readonly number[], column: number): n
  */
 export function gridVerticalStep(
 	direction: "up" | "down",
-	facts: GridStepFacts,
+	facts: GridStepInput,
 ): number | undefined {
 	const { index, loop, minIndex, maxIndex } = facts;
 	const cols = facts.cols ?? 2;

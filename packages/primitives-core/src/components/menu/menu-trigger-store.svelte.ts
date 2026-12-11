@@ -1,74 +1,16 @@
-import { CollectionItem, type CollectionStore } from "../../foundation/collection/index.js";
+import { CollectionItem } from "../../foundation/collection/index.js";
 import { type PlatformEvent, type PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
-import type { MenuPressRelease } from "./menu-press-gesture.svelte.js";
-import {
-	menuTriggerRules,
-	type MenuTriggerPressEvent,
-	type MenuTriggerRules,
-} from "./menu-rules.js";
-import type { MenuTriggerState } from "./menu-types.js";
-
-/** The menu a Menu.Trigger opens, as the trigger reads it. Its names are the menu store's own. */
-export interface MenuTriggerMenuPort<T extends PlatformTypes> {
-	readonly popup: {
-		readonly open: boolean;
-		readonly openChangeReason: string | null;
-		readonly activeTriggerElement: T["element"] | null;
-		readonly activeTrigger: {
-			isOpenedBy(triggerId: string | undefined): boolean;
-			isMountedBy(triggerId: string | undefined): boolean;
-		};
-	};
-	/** Whether the menu ignores user interaction. */
-	readonly disabled: boolean;
-	/** The root menu's id, which every popup of the tree is marked with. */
-	readonly rootId: string;
-	/** The press-and-release gesture of the menu tree. */
-	readonly pressGesture: {
-		press(open: boolean): boolean;
-		release(source: MenuPressRelease, rootId: string): boolean;
-	};
-	/** The open state a press on a trigger asks for. */
-	pressOpen(isActiveTrigger: boolean): boolean;
-	/** A canceled opening closes every open menu of the tree. */
-	closeTree(
-		reason: typeof REASONS.cancelOpen,
-		event: PlatformEvent<T, typeof REASONS.cancelOpen>,
-	): void;
-}
-
-/** The menubar a Menu.Trigger sits in, as the trigger reads it. */
-export interface MenuTriggerMenubarPort<T extends PlatformTypes> {
-	/** Whether the menubar ignores user interaction. */
-	readonly disabled: boolean;
-	/** Whether one of the menubar's menus is open. */
-	readonly hasSubmenuOpen: boolean;
-	/** The menubar's roving tab stop, whose items its triggers are. */
-	readonly roving: {
-		readonly collection: CollectionStore<T>;
-		highlightsOnHover(index: number, disabled: boolean): boolean;
-	};
-}
-
-/** The props of Menu.Trigger the store reads. */
-export interface MenuTriggerStoreProps {
-	/** The trigger's id. */
-	readonly id: string;
-	/** Whether the trigger ignores user interaction (the menu's and the menubar's are added). */
-	readonly disabled: boolean;
-	/** Whether hovering may open the menu; unset in a menubar: while one of its menus is open. */
-	readonly openOnHover: boolean | undefined;
-	/** How long the pointer rests on the trigger before hovering opens the menu. */
-	readonly delay: number;
-}
-
-/** What a Menu.Trigger is given once, when it is built. */
-export interface MenuTriggerStoreDeps<T extends PlatformTypes> {
-	/** The menu it opens now: its Root's, or its handle's, which may attach later. */
-	readonly menu: () => MenuTriggerMenuPort<T>;
-	/** The menubar it sits in, which decides for it; `null` outside one. */
-	readonly menubar: MenuTriggerMenubarPort<T> | null;
-}
+import { menuTriggerRules } from "./menu-rules.js";
+import type {
+	MenuTriggerState,
+	MenuTriggerMenuView,
+	MenuTriggerMenubarView,
+	MenuTriggerStoreProps,
+	MenuTriggerStoreDeps,
+	MenuPressRelease,
+	MenuTriggerPressEvent,
+	MenuTriggerRules,
+} from "./menu-types.js";
 
 /**
  * Menu.Trigger: whether it is disabled and opens on hover, which press acts, the release of a
@@ -77,8 +19,8 @@ export interface MenuTriggerStoreDeps<T extends PlatformTypes> {
 export class MenuTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => MenuTriggerStoreProps;
-	readonly #menu: () => MenuTriggerMenuPort<T>;
-	readonly #menubar: MenuTriggerMenubarPort<T> | null;
+	readonly #menu: () => MenuTriggerMenuView<T>;
+	readonly #menubar: MenuTriggerMenubarView<T> | null;
 
 	// 2. Owned objects
 	/** The trigger's place in its menubar's roving tab stop; `null` outside a menubar. */

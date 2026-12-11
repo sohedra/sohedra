@@ -1,20 +1,13 @@
 // OTPField's pure decisions: how a value is normalized (the characters a validation type accepts,
 // whitespace, the custom normalizer, the slot count) and edited, and what a key in a slot does.
 
-/** The characters an OTP accepts: digits, letters, both, or anything (`none`). */
-export type OTPValidationType = "numeric" | "alpha" | "alphanumeric" | "none";
-
-/** What a validation type checks and asks for. */
-export interface OTPValidation {
-	/** The `pattern` each slot validates. */
-	readonly slotPattern: string;
-	/** The `pattern` the whole value validates, for `length` characters. */
-	readonly getRootPattern: (length: number) => string;
-	/** The characters this validation removes. */
-	readonly regexp: RegExp;
-	/** The software keyboard to ask for. */
-	readonly inputMode: "numeric" | "text";
-}
+import type {
+	OTPValidationType,
+	OTPValidation,
+	OTPKeyFacts,
+	OTPKeyContext,
+	OTPKeyAction,
+} from "./otp-field-types.js";
 
 const OTP_VALIDATIONS: Record<Exclude<OTPValidationType, "none">, OTPValidation> = {
 	numeric: {
@@ -127,34 +120,6 @@ export function removeOTPCharacter(currentValue: string, index: number): string 
 	return `${currentValue.slice(0, index)}${currentValue.slice(index + 1)}`;
 }
 
-/** A key press in a slot, as the platform reports it. */
-export interface OTPKeyInput {
-	readonly key: string;
-	readonly ctrlKey: boolean;
-	readonly metaKey: boolean;
-	readonly altKey: boolean;
-	/** Whether the slot's whole text is selected. */
-	readonly fullSelection: boolean;
-}
-
-/** The slot a key was pressed in and the field around it. */
-export interface OTPKeyContext {
-	readonly index: number;
-	readonly length: number;
-	/** The OTP value. */
-	readonly value: string;
-	readonly rtl: boolean;
-	readonly readOnly: boolean;
-}
-
-/**
- * What a key does: move focus to a slot (`null`: the key is handled but focus stays), or change
- * the value and then focus a slot.
- */
-export type OTPKeyAction =
-	| { readonly type: "focus"; readonly index: number | null }
-	| { readonly type: "change"; readonly value: string; readonly focus: number };
-
 /**
  * The action of a key pressed in a slot, or `null` for a key the slot leaves to the browser
  * (typing a new character, Tab). Arrows move one slot (Left and Right swap in rtl), to the first
@@ -164,7 +129,7 @@ export type OTPKeyAction =
  * all of them with Ctrl or Cmd; Delete removes the slot's character in place. Retyping a slot's
  * selected character moves on without a change.
  */
-export function getOTPKeyAction(input: OTPKeyInput, context: OTPKeyContext): OTPKeyAction | null {
+export function getOTPKeyAction(input: OTPKeyFacts, context: OTPKeyContext): OTPKeyAction | null {
 	const { key } = input;
 	const { index, length, value } = context;
 	const firstIndex = 0;

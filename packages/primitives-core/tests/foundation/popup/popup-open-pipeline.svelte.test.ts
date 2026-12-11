@@ -9,7 +9,7 @@ import {
 	type PlatformTypes,
 	REASONS,
 } from "../../../src/foundation/kernel/index.js";
-import type { OpenChangeSource } from "../../../src/foundation/popup-base/index.js";
+import type { OpenChangeFacts } from "../../../src/foundation/popup-base/index.js";
 import { PopupOpenPipeline } from "../../../src/foundation/popup/popup-open-pipeline.js";
 import { PopupOpenRecord } from "../../../src/foundation/popup/popup-open-record.svelte.js";
 import type {
@@ -28,7 +28,7 @@ const details = (reason: string, trigger?: Element) =>
 function setup(
 	options: {
 		open?: boolean;
-		hooks?: PopupHooks<Details, OpenChangeSource>;
+		hooks?: PopupHooks<Details, OpenChangeFacts>;
 		onOpenChange?: (open: boolean, details: Details) => void;
 		closeTrigger?: Element;
 	} = {},
@@ -54,7 +54,7 @@ function setup(
 		options.onOpenChange?.(next, eventDetails);
 	});
 	const unmount = vi.fn();
-	const pipeline = new PopupOpenPipeline<Details, OpenChangeSource>(() => ({ onOpenChange }), {
+	const pipeline = new PopupOpenPipeline<Details, OpenChangeFacts>(() => ({ onOpenChange }), {
 		open,
 		record,
 		hooks: options.hooks ?? {},

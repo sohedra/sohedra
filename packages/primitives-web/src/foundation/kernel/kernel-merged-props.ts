@@ -1,20 +1,7 @@
 import type { ClassValue } from "svelte/elements";
 
 import { makeEventPreventable } from "./kernel-event.js";
-
-/**
- * Props as Sohedra merges them: string keys, plus symbol keys for attachments. `class` and
- * `style` are the two keys the merge treats on their own, so they carry their types.
- */
-export type Props = Record<PropertyKey, unknown> & {
-	class?: ClassValue | undefined;
-	style?: string | undefined;
-};
-
-/** A props object, or a function of the props merged so far (left to right) returning new ones. */
-export type PropsInput = Props | ((merged: Props) => Props) | undefined;
-
-type Handler = (...args: unknown[]) => unknown;
+import type { Props, PropsInput, Handler } from "./kernel-types.js";
 
 /**
  * Merges props with Svelte's names: the rightmost plain prop wins; lowercase `on*` handlers chain

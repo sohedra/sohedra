@@ -10,11 +10,7 @@ import {
 } from "@sohedra/primitives-core/preview-card";
 
 import { isElement } from "../../foundation/kernel/index.js";
-
-/** What the inline step reads of the card: the hovered point it anchors to. */
-interface InlineRectView {
-	readonly inlinePoint: InlineRectCoords<Element> | undefined;
-}
+import type { InlineRectView } from "./preview-card-types.js";
 
 /** Where on `element` the pointer at (`x`, `y`) is, with the line under it (a wrapped trigger). */
 export function measureInlinePoint(

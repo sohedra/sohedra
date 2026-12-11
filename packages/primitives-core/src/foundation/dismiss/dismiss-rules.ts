@@ -2,33 +2,17 @@
 // press type per pointer, which event of a press dismisses, what a touch that moves does, what
 // the end of a press that began inside means, and which popup of a nested set answers.
 
-import type {
-	InteractionEventType,
-	PlatformTypes,
-	PointerType,
-	TreeService,
-} from "../kernel/index.js";
+import type { InteractionEventType, PlatformTypes, PointerType } from "../kernel/index.js";
 import type { BubbleAnswers, PopupTree } from "../popup-base/index.js";
-import type { DismissPopupView } from "./dismiss-types.js";
-
-/**
- * How an outside press is detected: `intentional` dismisses on an outside `click` whose press
- * began while open; `sloppy` dismisses on the press's start (mouse) or when a touch ends or
- * scrolls away.
- */
-export type PressType = "intentional" | "sloppy";
-
-/** The press type, the same for every pointer or one per kind of pointer, fixed or asked each time. */
-export type OutsidePressEvent =
-	| PressType
-	| { mouse: PressType; touch: PressType }
-	| (() => PressType | { mouse: PressType; touch: PressType });
-
-/**
- * Whether Escape and outside presses inside a popup also dismiss its ancestors. A boolean answers
- * both; otherwise outside presses bubble, and Escape bubbles only when `escapeKey` is `true`.
- */
-export type DismissBubbles = boolean | { escapeKey?: boolean | undefined } | undefined;
+import type {
+	DismissPopupView,
+	PressType,
+	OutsidePressEvent,
+	DismissBubbles,
+	PressEnd,
+	PopupPlace,
+	Contains,
+} from "./dismiss-types.js";
 
 /** The bubbling answers a kind gives, with Escape stopping and outside presses bubbling unless it says otherwise. */
 export function normalizeBubbles(bubbles: DismissBubbles): BubbleAnswers {
@@ -116,17 +100,6 @@ export function touchMoveOutcome(
 	return distance > TOUCH_END_DISTANCE ? "dismiss-on-end" : "none";
 }
 
-/** What the end of a press that began inside the popup asks for. */
-export interface PressEnd {
-	readonly pressType: PressType;
-	/** Whether the gesture was cancelled: it makes no click. */
-	readonly canceled: boolean;
-	/** Whether the press's start had its default prevented (a drag handle). */
-	readonly startPrevented: boolean;
-	/** Whether the press ended in the popup, its anchor or a popup nested in it. */
-	readonly endedInTree: boolean;
-}
-
 /**
  * What the end of a press that began inside means for the click after it, which looks like an
  * outside click: `suppress-next` (dragged out: the next outside click doesn't dismiss) or
@@ -147,14 +120,6 @@ export function pressEndOutcome(end: PressEnd): "none" | "suppress-immediate" | 
 }
 
 // Where an input landed, relative to a popup. The platform reports the target; these decide.
-
-/** The elements of a popup that the containment rules read. */
-export type PopupPlace<T extends PlatformTypes> = Pick<
-	DismissPopupView<T>,
-	"positionerElement" | "anchorElement" | "tree" | "nodeId"
->;
-
-type Contains<T extends PlatformTypes> = TreeService<T>["contains"];
 
 /** Whether `target` is in the popup's own subtree (not a popup nested in it). */
 export function landedInPopup<T extends PlatformTypes>(

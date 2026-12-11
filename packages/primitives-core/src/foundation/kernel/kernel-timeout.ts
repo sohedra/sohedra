@@ -1,4 +1,4 @@
-import type { Scheduler } from "./kernel-platform.js";
+import type { Scheduler } from "./kernel-types.js";
 
 /**
  * One restartable timeout on the platform's scheduler: starting it again

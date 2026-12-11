@@ -1,72 +1,29 @@
-import { type CollectionEntry, CollectionStore } from "../../foundation/collection/index.js";
+import { OrderedItems } from "../../foundation/collection/index.js";
 import {
-	type Bound,
 	callUser,
 	CommittedValue,
 	Controllable,
 	createChangeEventDetails,
-	type OrderService,
-	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
 	watch,
 } from "../../foundation/kernel/index.js";
-import { getActivationDirection, type TabPlacement } from "./tabs-rules.js";
+import { getActivationDirection } from "./tabs-rules.js";
 import type {
 	TabsRootChangeEventDetails,
 	TabsRootChangeEventReason,
 	TabsRootOrientation,
 	TabsRootState,
 	TabsTabActivationDirection,
-	TabsTabMetadata,
 	TabsTabValue,
+	TabsStoreProps,
+	TabsStoreDeps,
+	TabsTabEntry,
+	TabsTabsView,
+	CommittedSelection,
 } from "./tabs-types.js";
 
-/** The Tabs.Root props the store reads. */
-export interface TabsStoreProps<T extends PlatformTypes> {
-	/** The value of the tab initially active. */
-	readonly defaultValue: TabsTabValue;
-	/** Called with a proposed value, before it is written. */
-	readonly onValueChange:
-		| ((value: TabsTabValue, details: TabsRootChangeEventDetails<T>) => void)
-		| undefined;
-	/** The axis the tabs are laid out along. */
-	readonly orientation: TabsRootOrientation | undefined;
-}
-
-/** What a tabs root is given once, when it is built. */
-export interface TabsStoreDeps<T extends PlatformTypes> {
-	/** The `value` binding. */
-	readonly value: Bound<TabsTabValue>;
-	/** Where `tab` sits now (web: its bounding rectangle's left and top). */
-	readonly placement: (tab: T["element"]) => TabPlacement;
-	/** The platform's event for a change no native event caused (an automatic selection). */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
-	/** The platform's document order, which sorts the panels. */
-	readonly order: OrderService<T>;
-}
-
-/** A registered tab: its element and what it registered with. */
-export interface TabsTabEntry<T extends PlatformTypes> {
-	/** The tab's element. */
-	readonly element: T["element"];
-	/** What the tab registered with its list. */
-	readonly metadata: TabsTabMetadata;
-}
-
-/** The tabs a list registered (its roving tab stop's collection), as the root reads them. */
-export interface TabsTabSource<T extends PlatformTypes> {
-	/** The registered tabs in document order. */
-	readonly entries: readonly CollectionEntry<T, TabsTabMetadata>[];
-}
-
 const NO_TABS: readonly never[] = Object.freeze([]);
-
-/** The value and direction of a committed selection. */
-interface CommittedSelection {
-	readonly previousValue: TabsTabValue;
-	readonly direction: TabsTabActivationDirection;
-}
 
 /**
  * A tabs widget's state: the selected value (with the automatic fallback of an uncontrolled root
@@ -83,13 +40,13 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 	/** The selected value: the `value` binding when controlled, else the store's own. */
 	readonly #value: Controllable<TabsTabValue>;
 	/** The panels, for their index. */
-	readonly panels: CollectionStore<T>;
+	readonly panels: OrderedItems<T>;
 	/** The value and direction of the last committed selection. */
 	readonly #committed: CommittedValue<CommittedSelection>;
 
 	// 3. State
 	/** The list whose tabs the root reads. */
-	#tabSource: TabsTabSource<T> | null = $state.raw(null);
+	#tabSource: TabsTabsView<T> | null = $state.raw(null);
 	/** The mounted panels' ids by value. */
 	#panelIds: ReadonlyMap<TabsTabValue, string> = $state.raw(new Map());
 	// Bookkeeping nothing renders: the automatic selection's history.
@@ -153,7 +110,7 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 		this.#committed = new CommittedValue<CommittedSelection>({
 			initial: { previousValue: this.#value.current, direction: "none" },
 		});
-		this.panels = new CollectionStore<T>({ order: deps.order });
+		this.panels = new OrderedItems<T>({ order: deps.order });
 	}
 
 	/** The value of the active tab; `null` when none is. */
@@ -187,7 +144,7 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/** The list whose tabs the root reads. Returns the release function. */
-	attachTabs = (source: TabsTabSource<T>): (() => void) => {
+	attachTabs = (source: TabsTabsView<T>): (() => void) => {
 		this.#tabSource = source;
 		return () => {
 			if (this.#tabSource === source) {

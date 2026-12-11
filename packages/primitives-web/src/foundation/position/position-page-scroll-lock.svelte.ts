@@ -1,12 +1,5 @@
 import { acquireScrollLock } from "./position-scroll-lock.js";
-
-/** What `usePageScrollLock` reads, from its options function. */
-export interface PageScrollLockOptions {
-	/** Whether the page scroll is locked now. */
-	readonly enabled: boolean;
-	/** The element whose document is locked (the popup's). */
-	readonly element: Element | null;
-}
+import type { PageScrollLockOptions } from "./position-types.js";
 
 /**
  * Locks the page scroll while a popup that isn't anchored asks for it (an open modal dialog).

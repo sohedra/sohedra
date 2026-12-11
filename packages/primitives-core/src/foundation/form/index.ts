@@ -1,18 +1,9 @@
 // Form: what a form control shares with its field, fieldset, form and labelable.
-export {
-	CheckedControl,
-	type CheckedControlDeps,
-	type CheckedControlOwnProps,
-	type CheckedControlProps,
-} from "./form-checked-control.js";
-export { LabelableControlId, type LabelableControlIdProps } from "./form-control-id.svelte.js";
-export { ControlLabels, type ControlLabelsProps } from "./form-control-labels.svelte.js";
-export {
-	FieldControlLink,
-	type FieldControlLinkProps,
-	type FocusHolder,
-} from "./form-control-link.svelte.js";
-export { LabelableStore, type LabelableStoreDeps } from "./form-labelable-store.svelte.js";
+export { CheckedControl } from "./form-checked-control.js";
+export { LabelableControlId } from "./form-control-id.svelte.js";
+export { ControlLabels } from "./form-control-labels.svelte.js";
+export { FieldControlLink } from "./form-control-link.svelte.js";
+export { LabelableStore } from "./form-labelable-store.svelte.js";
 export { serializeValue } from "./form-serialized-value.js";
 export {
 	DEFAULT_FIELD_ROOT_STATE,
@@ -35,17 +26,25 @@ export type {
 	FormValues,
 	InputRegistration,
 	LabelableView,
-	TextInputSource,
+	TextInputFacts,
+	CheckedControlDeps,
+	CheckedControlOwnProps,
+	CheckedControlProps,
+	LabelableControlIdProps,
+	ControlLabelsProps,
+	FieldControlLinkProps,
+	FocusHolder,
+	LabelableStoreDeps,
+	FieldValidityData,
+	FieldValidityFlags,
+	NativeValidity,
+	ValidityFlag,
+	ValiditySource,
 } from "./form-types.js";
 export {
 	DEFAULT_VALIDITY_STATE,
-	type FieldValidityData,
-	type FieldValidityFlags,
 	getCombinedFieldValidityData,
 	makeValidityState,
-	type NativeValidity,
 	NULL_VALIDITY_SOURCE,
 	VALIDITY_KEYS,
-	type ValidityFlag,
-	type ValiditySource,
 } from "./form-validity.js";

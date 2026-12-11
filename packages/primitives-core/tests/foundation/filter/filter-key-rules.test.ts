@@ -10,11 +10,11 @@ import {
 	filterKeyAction,
 	isTypingKey,
 } from "../../../src/foundation/filter/index.js";
-import type { KeyInput } from "../../../src/foundation/kernel/index.js";
+import type { KeyFacts } from "../../../src/foundation/kernel/index.js";
 import { keyInput } from "../../kit/kit-list.js";
 
 /** A row: the case, the key, whether an item is highlighted, whether the input has text, the action. */
-type Row = [string, KeyInput, boolean, boolean, FilterKeyAction, boolean?];
+type Row = [string, KeyFacts, boolean, boolean, FilterKeyAction, boolean?];
 
 /** The facts of a list without a submenu trigger highlighted, its caret at both ends of no text. */
 function facts(overrides: Partial<FilterKeyFacts>): FilterKeyFacts {
@@ -164,7 +164,7 @@ describe("filterKeyAction", () => {
 });
 
 describe("isTypingKey", () => {
-	it.each<[string, KeyInput, boolean]>([
+	it.each<[string, KeyFacts, boolean]>([
 		["a letter", keyInput("a"), true],
 		["Space", keyInput(" "), false],
 		["a named key", keyInput("Enter"), false],

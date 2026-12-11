@@ -17,12 +17,8 @@
 		ownerWindow,
 		userAgent,
 	} from "../../foundation/kernel/index.js";
-	import {
-		DrawerRootContext,
-		type DrawerVirtualKeyboard,
-		DrawerVirtualKeyboardContext,
-	} from "./drawer-context.js";
-	import { connectKeyboardAlignment, type KeyboardSession } from "./drawer-keyboard-alignment.js";
+	import { DrawerRootContext, DrawerVirtualKeyboardContext } from "./drawer-context.js";
+	import { connectKeyboardAlignment } from "./drawer-keyboard-alignment.js";
 	import {
 		dispatchKeyboardClick,
 		focusKeyboardInputWithoutPageScroll,
@@ -30,7 +26,11 @@
 		resolveKeyboardTouchTarget,
 		resolveKeyboardTouchTargetFromPoint,
 	} from "./drawer-keyboard-input.js";
-	import type { DrawerVirtualKeyboardProviderProps } from "./drawer-types.js";
+	import type {
+		DrawerVirtualKeyboardProviderProps,
+		DrawerVirtualKeyboard,
+		KeyboardSession,
+	} from "./drawer-types.js";
 
 	// 1. Props
 	let { children }: DrawerVirtualKeyboardProviderProps = $props();

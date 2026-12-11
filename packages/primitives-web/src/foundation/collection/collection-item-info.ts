@@ -1,4 +1,4 @@
-import type { ItemInfo } from "@sohedra/primitives-core/foundation/collection";
+import type { ItemFacts } from "@sohedra/primitives-core/foundation/collection";
 
 import { isElementVisible } from "../kernel/index.js";
 import { ACTIVE_COMPOSITE_ITEM } from "./collection-markers.js";
@@ -9,7 +9,7 @@ import { ACTIVE_COMPOSITE_ITEM } from "./collection-markers.js";
  * (`:disabled`), its label (the given one, else its text content), and whether it is marked as its
  * component's active item.
  */
-export function readItemInfo(element: Element, label: string | undefined): ItemInfo {
+export function readItemInfo(element: Element, label: string | undefined): ItemFacts {
 	return {
 		hidden: !isElementVisible(element),
 		hiddenItself: element.hasAttribute("hidden"),

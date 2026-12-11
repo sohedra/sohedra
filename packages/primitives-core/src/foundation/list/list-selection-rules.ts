@@ -2,16 +2,17 @@
 // values and items read as labels and as the strings a form submits.
 import { serializeValue } from "../form/form-serialized-value.js";
 import type { ItemGroup, LabeledItems, LabeledItem } from "./list-selection-types.js";
+import type {
+	ItemEqualityComparer,
+	OpenSelectionInput,
+	ToString,
+	HiddenInputFacts,
+	ListValueDisplay,
+} from "./list-types.js";
 
 function hasOwn(record: object, key: string): boolean {
 	return Object.prototype.hasOwnProperty.call(record, key);
 }
-
-/** Whether an item's value matches a selected value (the `isItemEqualToValue` prop). */
-export type ItemEqualityComparer<Item = unknown, Value = Item> = (
-	itemValue: Item,
-	selectedValue: Value,
-) => boolean;
 
 /** `Object.is`: the comparer when none is given. Compared by identity, so it isn't wrapped. */
 export const defaultItemEquality: ItemEqualityComparer = (itemValue, selectedValue) =>
@@ -123,24 +124,12 @@ export function findSelectionIndex<Item, Value>(
 	return index === -1 ? null : index;
 }
 
-/** What an open list's selection anchor follows when its items change. */
-export interface OpenSelectionFacts {
-	/** The item values before the change, and the value the selected index located then. */
-	readonly previous: { readonly values: readonly unknown[]; readonly anchor: unknown };
-	/** The item values now. */
-	readonly values: readonly unknown[];
-	/** The value now. */
-	readonly value: unknown;
-	readonly comparer: ItemEqualityComparer;
-	readonly multiple: boolean;
-}
-
 /**
  * The value an open list's selected index locates: the value, once an item new at its index holds
  * it (the selected item mounted after the value changed); else the one it located before, so a
  * selection or a value set while open doesn't move the list's navigation.
  */
-export function openSelectionAnchor(facts: OpenSelectionFacts): unknown {
+export function openSelectionAnchor(facts: OpenSelectionInput): unknown {
 	const { previous, values, value, comparer, multiple } = facts;
 	const selectsNewItem = values.some(
 		(itemValue, index) =>
@@ -161,8 +150,6 @@ export function removeItem<Item, Value>(
 		(selectedValue) => !compareItemEquality(itemValue, selectedValue, comparer),
 	);
 }
-
-type ToString = ((item: unknown) => string) | undefined;
 
 function isGroup(item: unknown): item is ItemGroup {
 	return typeof item === "object" && item != null && Array.isArray((item as ItemGroup).items);
@@ -287,17 +274,6 @@ export function resolveSelectedLabel(
 	return fallback();
 }
 
-/** What decides whether a list's hidden input takes part in forms. */
-export interface HiddenInputFacts {
-	/** The list is inside a field, which validates through the input. */
-	readonly inField: boolean;
-	/** The name the input submits under. */
-	readonly name: string | undefined;
-	/** The `autoComplete` the input asks the browser to fill. */
-	readonly autoComplete: string | undefined;
-	readonly required: boolean;
-}
-
 /**
  * Whether a list's hidden input is needed for a form: to submit, validate or be autofilled.
  * Otherwise it can be an input password managers skip instead of scanning it as a form field.
@@ -342,11 +318,6 @@ export function matchItemText(
 	}
 	return match;
 }
-
-/** What a list's Value part shows without `children`: its placeholder, or the selected labels. */
-export type ListValueDisplay =
-	| { readonly placeholder: true }
-	| { readonly placeholder: false; readonly labels: readonly unknown[] };
 
 /**
  * What a list's Value part shows without `children`: the placeholder while nothing is selected,

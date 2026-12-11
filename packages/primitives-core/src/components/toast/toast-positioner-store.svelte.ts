@@ -1,16 +1,10 @@
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
-import {
-	type MeasuredPosition,
-	type PositionedPopupView,
-	PositionerStore,
-} from "../../foundation/position/index.js";
-import type { ToastArrowState, ToastPositionerState } from "./toast-types.js";
-
-/** What Toast.Positioner's store is given once. */
-export interface ToastPositionerStoreDeps {
-	/** The position before the first computation. */
-	readonly initial: MeasuredPosition;
-}
+import { type PositionedPopupView, PositionerStore } from "../../foundation/position/index.js";
+import type {
+	ToastArrowState,
+	ToastPositionerState,
+	ToastPositionerStoreDeps,
+} from "./toast-types.js";
 
 /** An anchored toast never follows a trigger, so a move to another trigger never happens. */
 const NO_TRIGGER: PositionedPopupView["activeTrigger"] = {

@@ -1,24 +1,7 @@
 import { createAttachmentKey } from "svelte/attachments";
 
 import type { Props } from "../../foundation/kernel/index.js";
-
-/** What `useToastRenderedContent` reads, from the part's options function. */
-export interface ToastRenderedContentOptions {
-	/** Whether the part has content of its own (children, or the toast's content). */
-	readonly hasContent: boolean;
-	/** The part's `render` snippet, if any. */
-	readonly render: unknown;
-}
-
-/** Whether a toast part shows, and the props that keep its element hidden while it is empty. */
-export interface ToastRenderedContent {
-	/** Whether the part renders its element. */
-	readonly shouldRender: boolean;
-	/** Whether the element shows content. */
-	readonly visible: boolean;
-	/** For the part's element: `hidden` while empty, and the attachment that watches it. */
-	readonly props: Props;
-}
+import type { ToastRenderedContentOptions, ToastRenderedContent } from "./toast-types.js";
 
 /** Whether an element shows anything: a child element, or text. */
 function hasRenderedContent(node: Element): boolean {

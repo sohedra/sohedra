@@ -15,14 +15,10 @@ import {
 	NavigationMenuPopupCssVariables,
 	NavigationMenuPositionerCssVariables,
 } from "./navigation-menu-attributes.js";
+import type { Size } from "./navigation-menu-types.js";
 
 const { popupWidth, popupHeight } = NavigationMenuPopupCssVariables;
 const { positionerWidth, positionerHeight } = NavigationMenuPositionerCssVariables;
-
-interface Size {
-	width: number;
-	height: number;
-}
 
 const EMPTY_SIZE: Size = { width: 0, height: 0 };
 

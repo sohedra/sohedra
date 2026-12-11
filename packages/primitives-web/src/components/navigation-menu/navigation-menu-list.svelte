@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import {
-		type CompositeItemMetadata,
+		type CompositeItemFacts,
 		RovingFocus,
 	} from "@sohedra/primitives-core/foundation/composite";
 	import { isOrientationKey } from "@sohedra/primitives-core/navigation-menu";
@@ -47,7 +47,7 @@
 	// A top-level list is a roving tab stop; a nested one leaves the arrows to its Content's.
 	const roving = store.popup.nested
 		? null
-		: new RovingFocus<WebTypes, CompositeItemMetadata>(
+		: new RovingFocus<WebTypes, CompositeItemFacts>(
 				() => ({
 					rtl: direction.direction === "rtl",
 					disabled: false,

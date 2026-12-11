@@ -3,50 +3,18 @@
 import {
 	type AnyPlatformEvent,
 	createGenericEventDetails,
-	type GenericEventDetails,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
 	watch,
 } from "../kernel/index.js";
-import { compareItemEquality, type ItemEqualityComparer } from "./list-selection-rules.js";
-import type { HighlightInput } from "./list-types.js";
-
-/** Why the highlight changed: a key, the pointer, or another reason (an opening, a close). */
-export type ListHighlightReason =
-	| typeof REASONS.keyboard
-	| typeof REASONS.pointer
-	| typeof REASONS.none;
-
-/** The details of a highlight change: its reason and event, and the item's index (`-1` for none). */
-export type ListHighlightDetails<T extends PlatformTypes = PlatformTypes> = GenericEventDetails<
+import { compareItemEquality } from "./list-selection-rules.js";
+import type {
+	HighlightModality,
 	ListHighlightReason,
-	{ index: number },
-	T
->;
-
-/** What a highlight report reads from its component's props. */
-export interface ListHighlightReportProps<T extends PlatformTypes, Extra extends object> {
-	/** Called with the highlighted item's value (`undefined` for none) each time it changes. */
-	readonly onHighlight:
-		| ((itemValue: unknown, details: GenericEventDetails<ListHighlightReason, Extra, T>) => void)
-		| undefined;
-	/** Whether two item values are the same item's: an equal value at the same index is no change. */
-	readonly isItemEqualToValue: ItemEqualityComparer;
-}
-
-/** What a highlight report is given once, by the store that owns it. */
-export interface ListHighlightReportDeps<T extends PlatformTypes, Extra extends object> {
-	/** The highlight the component holds, and the item values by index. */
-	readonly list: {
-		readonly activeIndex: number | null;
-		valueAt(index: number): unknown;
-	};
-	/** The platform's event for a change no event caused (an opening, a close). */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
-	/** The details' own fields for the item at `index` (`null` for none): Select's index, Menu's label. */
-	readonly extra: (index: number | null) => Extra;
-}
+	ListHighlightReportProps,
+	ListHighlightReportDeps,
+} from "./list-types.js";
 
 const REASON_BY_INPUT = {
 	keyboard: REASONS.keyboard,
@@ -65,7 +33,7 @@ export class ListHighlightReport<
 	readonly #props: () => ListHighlightReportProps<T, Extra>;
 	readonly #deps: ListHighlightReportDeps<T, Extra>;
 	// Bookkeeping nothing renders: the move the next report carries, and the last one reported.
-	#input: HighlightInput = undefined;
+	#input: HighlightModality = undefined;
 	#event: AnyPlatformEvent<T> | undefined = undefined;
 	#reportedIndex: number | null = null;
 	#reportedValue: unknown = undefined;
@@ -80,7 +48,7 @@ export class ListHighlightReport<
 	}
 
 	/** The highlight is about to move by `input`: the next change reported carries it as its reason. */
-	moved = (input: HighlightInput, event: AnyPlatformEvent<T> | undefined): void => {
+	moved = (input: HighlightModality, event: AnyPlatformEvent<T> | undefined): void => {
 		this.#input = input;
 		this.#event = event;
 	};

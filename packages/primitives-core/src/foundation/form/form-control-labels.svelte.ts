@@ -1,16 +1,4 @@
-/** What a control's labels read of the control, from its props function. */
-export interface ControlLabelsProps {
-	/** The control's own `aria-labelledby`. */
-	readonly explicit: string | undefined;
-	/** The id of a `Field.Label`, when the control is in a labelable. */
-	readonly labelId: string | undefined;
-	/** The control's own label text (web: `aria-label`). A non-blank one wins over associated labels. */
-	readonly label: string | undefined;
-	/** Whether to fall back to a native `<label>` associated with `sourceId`'s element. */
-	readonly enableFallback: boolean;
-	/** The id of the element native labels associate with (a hidden input). */
-	readonly sourceId: string | undefined;
-}
+import type { ControlLabelsProps } from "./form-types.js";
 
 /**
  * A control's `aria-labelledby`: its own, its labelable's label, or a native `<label>` of its

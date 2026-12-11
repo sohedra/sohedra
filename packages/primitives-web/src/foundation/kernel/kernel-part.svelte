@@ -31,22 +31,19 @@
 	import type { HTMLAttributes, SvelteHTMLElements } from "svelte/elements";
 
 	import { attachmentProps } from "./kernel-attachment-props.js";
-	import {
-		mergeClasses,
-		mergePropsN,
-		mergeStyles,
-		type Props,
-		type PropsInput,
-	} from "./kernel-merged-props.js";
+	import { mergeClasses, mergePropsN, mergeStyles } from "./kernel-merged-props.js";
 	import { webScheduler } from "./kernel-platform.js";
 	import { attachRef } from "./kernel-ref.js";
 	import { ssrSafeProps } from "./kernel-ssr-safe-props.js";
-	import {
-		getStateAttributesProps,
-		type StateAttributesMapping,
-	} from "./kernel-state-attributes.js";
+	import { getStateAttributesProps } from "./kernel-state-attributes.js";
 	import { attachStyle } from "./kernel-style.js";
-	import type { PartUserProps, RenderProps } from "./kernel-types.js";
+	import type {
+		PartUserProps,
+		RenderProps,
+		Props,
+		PropsInput,
+		StateAttributesMapping,
+	} from "./kernel-types.js";
 
 	// The part's own props, written on the tag. An attachment among them must be a stable function
 	// from the part's script: an inline arrow would detach and attach again on every merge.

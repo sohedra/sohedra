@@ -1,6 +1,6 @@
 import { DEV } from "esm-env";
 
-import type { TextInputSource } from "../../foundation/form/index.js";
+import type { TextInputFacts } from "../../foundation/form/index.js";
 import {
 	createChangeEventDetails,
 	type PlatformEvent,
@@ -11,49 +11,19 @@ import {
 import {
 	getOTPKeyAction,
 	normalizeOTPValueWithDetails,
-	type OTPKeyInput,
-	type OTPValidationType,
 	removeOTPCharacter,
 	replaceOTPValue,
 } from "./otp-field-rules.js";
-import type { OTPFieldEntryReason, OTPFieldRootChangeEventDetails } from "./otp-field-types.js";
+import type {
+	OTPFieldEntryReason,
+	InputChange,
+	OTPFieldSlotUpdate,
+	OTPFieldTextEntryView,
+	OTPFieldTextEntryDeps,
+	OTPKeyFacts,
+} from "./otp-field-types.js";
 
-type InputChange = typeof REASONS.inputChange;
-
-/**
- * What the platform does with a slot after a text event: show the slot's character again, show
- * it and select it, or keep showing the text being composed (the platform holds it).
- */
-export type OTPFieldSlotUpdate = "show" | "select" | "buffer";
-
-const NOT_PREVENTED: TextInputSource = { prevented: false };
-
-/** What text entry reads and calls on its OTP field: `OTPFieldStore` is one. */
-export interface OTPFieldTextEntryView<T extends PlatformTypes = PlatformTypes> {
-	readonly length: number;
-	readonly value: string;
-	readonly validationType: OTPValidationType;
-	readonly normalizeValue: ((value: string) => string) | undefined;
-	readonly disabled: boolean;
-	readonly readOnly: boolean;
-	readonly interactive: boolean;
-	readonly rtl: boolean;
-	setValue(next: string, details: OTPFieldRootChangeEventDetails<T>): string | null;
-	inputValue(next: string, details: OTPFieldRootChangeEventDetails<T>): string | null;
-	reportInvalid(
-		raw: string,
-		reason: OTPFieldEntryReason,
-		event: PlatformEvent<T, OTPFieldEntryReason>,
-	): void;
-	focusSlot(index: number): void;
-	queueFocus(index: number, value: string): void;
-}
-
-/** What an OTP field's text entry is given once, when it is built. */
-export interface OTPFieldTextEntryDeps<T extends PlatformTypes> {
-	/** The OTP field the text is entered into. */
-	readonly root: OTPFieldTextEntryView<T>;
-}
+const NOT_PREVENTED: TextInputFacts = { prevented: false };
 
 /**
  * Text entry in OTPField's slots, turned into value changes: text entered in a slot (typed,
@@ -81,7 +51,7 @@ export class OTPFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 		index: number,
 		text: string,
 		event: PlatformEvent<T, InputChange>,
-		source: TextInputSource,
+		source: TextInputFacts,
 	): OTPFieldSlotUpdate => {
 		if (source.prevented || !this.#store.interactive) {
 			return "show";
@@ -102,7 +72,7 @@ export class OTPFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 		index: number,
 		pasted: string | null,
 		event: PlatformEvent<T, typeof REASONS.inputPaste>,
-		source: TextInputSource,
+		source: TextInputFacts,
 		prevent: () => void,
 	): Exclude<OTPFieldSlotUpdate, "buffer"> | null => {
 		if (source.prevented || !this.#store.interactive) {
@@ -174,7 +144,7 @@ export class OTPFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 	autofill = (
 		raw: string,
 		event: PlatformEvent<T, InputChange>,
-		source: TextInputSource = NOT_PREVENTED,
+		source: TextInputFacts = NOT_PREVENTED,
 	): void => {
 		const store = this.#store;
 		if (source.prevented || !store.interactive) {
@@ -206,9 +176,9 @@ export class OTPFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 	 */
 	keyDown = (
 		index: number,
-		key: OTPKeyInput,
+		key: OTPKeyFacts,
 		event: PlatformEvent<T, typeof REASONS.keyboard>,
-		source: TextInputSource = NOT_PREVENTED,
+		source: TextInputFacts = NOT_PREVENTED,
 	): boolean => {
 		const store = this.#store;
 		if (source.prevented || source.composing) {

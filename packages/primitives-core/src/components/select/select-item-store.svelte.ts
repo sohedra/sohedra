@@ -1,31 +1,14 @@
 import { CollectionItem } from "../../foundation/collection/index.js";
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import type { SelectStore } from "./select-store.svelte.js";
-import type { SelectItemMetadata, SelectItemPressEvent, SelectItemState } from "./select-types.js";
-
-/** The Select.Item props the store reads. */
-export interface SelectItemStoreProps {
-	/** The item's value. */
-	readonly value: unknown;
-	/** Whether the item ignores user interaction. */
-	readonly disabled: boolean;
-}
-
-/** What an item is given once, when it is built. */
-export interface SelectItemStoreDeps<T extends PlatformTypes> {
-	/** The select the item belongs to. */
-	readonly select: SelectStore<T>;
-}
-
-/** What the platform saw of a click on an item. */
-export interface SelectItemClick {
-	/** Whether the click came from the keyboard or a screen reader. */
-	readonly virtual: boolean;
-	/** Whether the click names a pointer type. */
-	readonly pointer: boolean;
-	/** Whether no pointer gesture made the click (a key, assistive technology or a script). */
-	readonly keyboardClick: boolean;
-}
+import type {
+	SelectItemFacts,
+	SelectItemPressEvent,
+	SelectItemState,
+	SelectItemStoreProps,
+	SelectItemStoreDeps,
+	SelectItemClick,
+} from "./select-types.js";
 
 /** One item of a select: its place in the list, its state, and which presses select it. */
 export class SelectItemStore<T extends PlatformTypes = PlatformTypes> {
@@ -35,7 +18,7 @@ export class SelectItemStore<T extends PlatformTypes = PlatformTypes> {
 
 	// 2. Owned objects
 	/** The item's place in the select's collection. */
-	readonly entry: CollectionItem<T, SelectItemMetadata<T>>;
+	readonly entry: CollectionItem<T, SelectItemFacts<T>>;
 	#textElement: T["element"] | null = $state.raw(null);
 	// Bookkeeping nothing renders: the pointer of the last press, and whether a mouse press began
 	// on the item (only then does its click select).
@@ -73,7 +56,7 @@ export class SelectItemStore<T extends PlatformTypes = PlatformTypes> {
 		// One object for the item's life, so the registration stays: its getters are read when the
 		// select needs them.
 		const item = () => this;
-		const metadata: SelectItemMetadata<T> = {
+		const metadata: SelectItemFacts<T> = {
 			get value() {
 				return props().value;
 			},

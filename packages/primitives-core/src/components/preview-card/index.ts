@@ -4,20 +4,12 @@ export {
 	anchorsHoverPoint,
 	getInlineRectCoords,
 	getInlineReferenceRect,
-	type InlineRectCoords,
-	type LineBox,
 	PREVIEW_CARD_CLOSE_DELAY,
 	PREVIEW_CARD_OPEN_DELAY,
 	previewCardInstantType,
 	previewCardInteractionsActive,
 } from "./preview-card-rules.js";
-export {
-	type PreviewCardOpenChangeSource,
-	PreviewCardStore,
-	type PreviewCardStoreDeps,
-	type PreviewCardStoreProps,
-	type PreviewCardTriggerData,
-} from "./preview-card-store.svelte.js";
+export { PreviewCardStore } from "./preview-card-store.svelte.js";
 export type {
 	PreviewCardArrowState,
 	PreviewCardBackdropState,
@@ -30,4 +22,10 @@ export type {
 	PreviewCardRootState,
 	PreviewCardTriggerState,
 	PreviewCardViewportState,
+	InlineRectCoords,
+	LineBox,
+	PreviewCardOpenChangeFacts,
+	PreviewCardStoreDeps,
+	PreviewCardStoreProps,
+	PreviewCardTriggerData,
 } from "./preview-card-types.js";

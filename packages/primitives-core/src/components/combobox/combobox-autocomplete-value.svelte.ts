@@ -14,31 +14,9 @@ import type {
 	AutocompleteMode,
 	ComboboxInputValue,
 	ComboboxRootChangeEventDetails,
+	ComboboxAutocompleteValueProps,
+	ComboboxAutocompleteValueDeps,
 } from "./combobox-types.js";
-
-/** The Autocomplete.Root props the value reads. The `value` binding is one of the deps. */
-export interface ComboboxAutocompleteValueProps<T extends PlatformTypes> {
-	/** The input value the autocomplete starts with while `value` is unset. */
-	readonly defaultValue: unknown;
-	/** Called with a proposed input value; it may cancel a value the owner holds. */
-	readonly onValueChange:
-		| ((value: string, details: ComboboxRootChangeEventDetails<T>) => void)
-		| undefined;
-	/** How the autocomplete filters its list and completes the input. */
-	readonly mode: AutocompleteMode | undefined;
-	/** Whether the user may not edit the input. */
-	readonly readOnly: boolean | undefined;
-	/** Turns a highlighted item into the text the input completes to. */
-	readonly itemToStringValue: ((item: unknown) => string) | undefined;
-}
-
-/** What the value is given once, by its combobox. */
-export interface ComboboxAutocompleteValueDeps {
-	/** The `value` binding. */
-	readonly value: Bound<unknown>;
-	/** The platform's scheduler: an owner's new value drops completions until the update settles. */
-	readonly scheduler: Scheduler;
-}
 
 // An input's value is text, a number, or a multiple select's strings; anything else shows empty.
 function isInputValue(value: unknown): value is ComboboxInputValue {

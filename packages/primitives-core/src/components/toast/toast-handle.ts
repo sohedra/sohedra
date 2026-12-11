@@ -2,33 +2,7 @@
 // calls.
 import { Emitter, type PlatformTypes } from "../../foundation/kernel/index.js";
 import { generateToastId } from "./toast-id.js";
-import type {
-	ToastManagerAddOptions,
-	ToastManagerEvent,
-	ToastManagerPromiseOptions,
-	ToastObject,
-	ToastUpdate,
-} from "./toast-types.js";
-
-/** A toast manager for use outside components: the providers given it carry out its calls. */
-export interface ToastHandle<
-	Data extends object = object,
-	T extends PlatformTypes = PlatformTypes,
-> {
-	/** Private apart from Toast.Provider, which subscribes to carry out the calls. */
-	" subscribe": (listener: (data: ToastManagerEvent) => void) => () => void;
-	/** Adds a toast; returns its id. */
-	add: <D extends Data = Data>(options: ToastManagerAddOptions<D, T>) => string;
-	/** Closes a toast, or every toast without `id`. */
-	close: (id?: string) => void;
-	/** Updates a toast. */
-	update: <D extends Data = Data>(id: string, updates: ToastUpdate<D, T>) => void;
-	/** Shows a toast that follows a promise; returns the promise with its handling attached. */
-	promise: <Value, D extends Data = Data>(
-		promiseValue: Promise<Value>,
-		options: ToastManagerPromiseOptions<Value, D, T>,
-	) => Promise<Value>;
-}
+import type { ToastManagerEvent, ToastObject, ToastHandle } from "./toast-types.js";
 
 /** Creates a new toast manager. */
 export function createToastManager<

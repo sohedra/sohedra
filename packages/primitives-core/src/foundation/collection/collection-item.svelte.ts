@@ -1,25 +1,8 @@
 import { untrack } from "svelte";
 
 import type { PlatformTypes } from "../kernel/index.js";
-import type { CollectionStore } from "./collection-store.svelte.js";
-import type { ItemInfo } from "./collection-types.js";
-
-/** What an item's registration reads of its part. */
-export interface CollectionItemProps<Metadata> {
-	/** What the item registers beside its element; `null` for none. */
-	readonly metadata: Metadata | null;
-	/**
-	 * A fixed index in place of the item's place in document order; a negative one leaves the item
-	 * out of the list. Read when the item registers.
-	 */
-	readonly index?: number | undefined;
-}
-
-/** What an item's registration is given once. */
-export interface CollectionItemDeps<T extends PlatformTypes, Metadata> {
-	/** The collection the item registers with. */
-	readonly collection: CollectionStore<T, Metadata>;
-}
+import type { OrderedItems } from "./collection-ordered-items.svelte.js";
+import type { ItemFacts, CollectionItemProps, CollectionItemDeps } from "./collection-types.js";
 
 /**
  * One item's place in its collection, owned by the item's store: its index (guessed from render
@@ -28,7 +11,7 @@ export interface CollectionItemDeps<T extends PlatformTypes, Metadata> {
  */
 export class CollectionItem<T extends PlatformTypes = PlatformTypes, Metadata = unknown> {
 	readonly #props: () => CollectionItemProps<Metadata>;
-	readonly #collection: CollectionStore<T, Metadata>;
+	readonly #collection: OrderedItems<T, Metadata>;
 	readonly #owner: number;
 	readonly #guess: number;
 	#element: T["element"] | null = $state.raw(null);
@@ -64,7 +47,7 @@ export class CollectionItem<T extends PlatformTypes = PlatformTypes, Metadata = 
 	 * new metadata or a new fixed index. Returns the unregistration, which forgets the element only
 	 * while it is this one.
 	 */
-	register = (element: T["element"], facts: () => ItemInfo): (() => void) => {
+	register = (element: T["element"], facts: () => ItemFacts): (() => void) => {
 		this.#element = element;
 		const { metadata, index } = this.#props();
 		const unregister = this.#collection.register(element, { metadata, facts, index }, this.#owner);

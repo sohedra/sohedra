@@ -1,34 +1,29 @@
 import { canSwipeFromScrollEdgeOnMove } from "../../foundation/gesture/gesture-swipe-scroll.js";
 import { getDisplacement } from "../../foundation/gesture/gesture-swipe.js";
-import type { ScrollMetrics, SwipeAxis, SwipeDirection } from "../../foundation/gesture/index.js";
+import type { SwipeDirection } from "../../foundation/gesture/index.js";
 // Drawer's own decisions, as pure functions in four groups below: snap points, a released swipe,
 // Drawer.SwipeArea's gesture and touch arbitration. No reactive state, so any thread can call them.
 import type { Point } from "../../foundation/kernel/index.js";
 import { clamp } from "../../foundation/number/number-range.js";
-import type { DrawerSnapPoint } from "./drawer-types.js";
+import type {
+	DrawerSnapPoint,
+	ResolvedDrawerSnapPoint,
+	SnapPointMeasurements,
+	SnapPointRange,
+	DrawerReleaseGesture,
+	DrawerReleaseInput,
+	DrawerReleaseDecision,
+	SwipeAreaMovement,
+	SwipeAreaReleaseInput,
+	DrawerTouchAxisTrack,
+	TouchAxisArbitration,
+	DrawerTouchMoveTrack,
+	DrawerTouchMoveInput,
+	DrawerTouchMove,
+} from "./drawer-types.js";
 
 // Snap points: their heights and offsets in a measured viewport, and the drag math over them.
 // Plain values in, plain values out (the drag math runs on every move).
-
-/** A snap point placed in the viewport: its height and how far the popup moves down to show it. */
-export interface ResolvedDrawerSnapPoint {
-	readonly value: DrawerSnapPoint;
-	readonly height: number;
-	readonly offset: number;
-}
-
-/** What snap points are resolved against: the measured viewport, popup and root font size. */
-export interface SnapPointMeasurements {
-	readonly viewportHeight: number;
-	readonly popupHeight: number;
-	readonly rootFontSize: number;
-}
-
-/** The distance between the two lowest snap point offsets, for the backdrop's progress. */
-export interface SnapPointRange {
-	readonly minOffset: number;
-	readonly range: number;
-}
 
 /**
  * The vertical swipe movement from a snap point: square-root damping once the drag overshoots
@@ -185,51 +180,6 @@ const MAX_SWIPE_RELEASE_SCALAR = 1;
 export function getBaseSwipeThreshold(size: number): number {
 	return Math.max(size * 0.5, MIN_SWIPE_THRESHOLD);
 }
-
-/** A released swipe, as the gesture measured it. */
-export interface DrawerReleaseGesture {
-	/** The direction the swipe set out in (none when it moved along no allowed direction). */
-	readonly direction: SwipeDirection | undefined;
-	readonly deltaX: number;
-	readonly deltaY: number;
-	/** The gesture's average velocity (px/ms). */
-	readonly velocityX: number;
-	readonly velocityY: number;
-	/** The velocity at the release (px/ms). */
-	readonly releaseVelocityX: number;
-	readonly releaseVelocityY: number;
-}
-
-/** The drawer a swipe was released on. */
-export interface DrawerReleaseInput extends DrawerReleaseGesture {
-	readonly swipeDirection: SwipeDirection;
-	/** The popup's size along the swipe direction (px). */
-	readonly popupSize: number;
-	/** Whether the drawer has snap points (`snapPoints` given and not empty). */
-	readonly hasSnapPoints: boolean;
-	readonly popupHeight: number;
-	readonly snapPoints: readonly ResolvedDrawerSnapPoint[];
-	readonly activeSnapPointOffset: number | null;
-	readonly snapToSequentialPoints: boolean;
-}
-
-/**
- * What a release does:
- * - `default`: the gesture decides (a changed mind snaps back, a swipe past the threshold
- *   dismisses);
- * - `settle`: snap back, staying open;
- * - `close`: dismiss in `direction`;
- * - `snap`: settle on `point`;
- * - `close-from-snap`: dismiss from the snap points (settling in place when the change to no snap
- *   point is canceled). A gesture that set out in no direction (a mostly sideways flick) never
- *   dismisses from the snap points: it settles on the snap point it would have closed from.
- */
-export type DrawerReleaseDecision =
-	| { readonly type: "default" }
-	| { readonly type: "settle" }
-	| { readonly type: "close"; readonly direction: SwipeDirection }
-	| { readonly type: "snap"; readonly point: ResolvedDrawerSnapPoint }
-	| { readonly type: "close-from-snap" };
 
 /** Decides what a released drawer swipe does. */
 export function decideDrawerRelease(facts: DrawerReleaseInput): DrawerReleaseDecision {
@@ -422,16 +372,6 @@ export function resolveClosedOffset(size: number | null, transformOffset: number
 	return size;
 }
 
-/** A drawer being swiped open: its swipe movement and how far open it is. */
-export interface SwipeAreaMovement {
-	readonly x: number;
-	readonly y: number;
-	/** How far open the popup is, from 0 to 1. */
-	readonly openProgress: number;
-	/** The backdrop's `--drawer-swipe-progress`: 1 while closed, 0 once fully open. */
-	readonly backdropProgress: number;
-}
-
 /**
  * The popup's swipe movement for a drag of `delta` towards `openDirection`: what is left of the
  * closed offset, with square-root damping past fully open.
@@ -465,19 +405,6 @@ export function swipeOpenThreshold(popupSize: number | null): number {
 	return popupSize == null ? FALLBACK_SWIPE_OPEN_THRESHOLD : popupSize * DEFAULT_SWIPE_OPEN_RATIO;
 }
 
-/** What the swipe area knows at a release. */
-export interface SwipeAreaReleaseInput {
-	readonly openDirection: SwipeDirection;
-	/** The direction the swipe set out in. */
-	readonly direction: SwipeDirection | undefined;
-	readonly deltaX: number;
-	readonly deltaY: number;
-	readonly releaseVelocityX: number;
-	readonly releaseVelocityY: number;
-	readonly threshold: number;
-	readonly disabled: boolean;
-}
-
 /** Whether a release opens the drawer: towards it, far enough or fast enough. */
 export function swipeAreaOpens(facts: SwipeAreaReleaseInput): boolean {
 	const { openDirection } = facts;
@@ -496,26 +423,6 @@ export function swipeAreaOpens(facts: SwipeAreaReleaseInput): boolean {
 
 const AXIS_LOCK_SLOP = 6;
 const AXIS_LOCK_BIAS = 2;
-
-/** A drawer touch from its start, as the arbitration reads it. */
-export interface DrawerTouchAxisTrack {
-	/** Where the touch started. */
-	readonly start: Point;
-	/** Whether it started on a cross-axis scroller or a cross-axis swipe-ignore element. */
-	readonly hasCrossAxisGestureTarget: boolean;
-	/** Whether the swipe may run: decided at a scroll edge (`null` until then). */
-	readonly allowSwipe: boolean | null;
-	/** Whether the cross axis won: the browser scrolls natively. */
-	readonly preserveNativeCrossAxisScroll: boolean;
-	/** Whether the drawer's axis won. */
-	readonly drawerAxisAttributed: boolean;
-}
-
-/** The arbitration of one move: whether to leave it alone, and the touch's state after it. */
-export interface TouchAxisArbitration<S extends DrawerTouchAxisTrack> {
-	readonly yieldMove: boolean;
-	readonly state: S;
-}
 
 /**
  * Arbitrates a touch move between the drawer swipe and a cross-axis gesture. `yieldMove` is
@@ -550,44 +457,6 @@ export function arbitrateTouchAxis<S extends DrawerTouchAxisTrack>(
 		return { yieldMove: false, state: { ...state, drawerAxisAttributed: true } };
 	}
 	return { yieldMove: true, state };
-}
-
-/** A drawer touch as the move decision reads it: the arbitration's state and its last point. */
-export interface DrawerTouchMoveTrack extends DrawerTouchAxisTrack {
-	/** Where the touch was on its last move. */
-	readonly last: Point;
-}
-
-/** What the platform knows about one touch move. */
-export interface DrawerTouchMoveInput {
-	readonly point: Point;
-	/** How many fingers are down (two pinch-zoom). */
-	readonly touchCount: number;
-	/** Whether the browser can still cancel the move (it hasn't committed to a native scroll). */
-	readonly cancelable: boolean;
-	/**
-	 * Whether the move stays native whatever it does: it adjusts a text selection, or a nested
-	 * drawer is open.
-	 */
-	readonly passThrough: boolean;
-	readonly axis: SwipeAxis;
-	readonly direction: SwipeDirection;
-	/**
-	 * The touch's scroll container along the drawer's axis: how far it is scrolled and can be, or
-	 * `null` when there is none (the page's own scroller doesn't count).
-	 */
-	readonly scroll: ScrollMetrics | null;
-}
-
-/** What a touch move does, and the touch's state after it. */
-export interface DrawerTouchMove<S extends DrawerTouchMoveTrack> {
-	readonly state: S;
-	/** Whether the move stops here (no page scroll, nothing below sees it). */
-	readonly claim: boolean;
-	/** Whether the move's default (a native scroll) is prevented. */
-	readonly preventDefault: boolean;
-	/** Whether the move drives the swipe. */
-	readonly feed: boolean;
 }
 
 /**

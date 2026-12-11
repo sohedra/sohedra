@@ -5,46 +5,7 @@ import type { PlatformTypes } from "../kernel/index.js";
 import { LabelableControlId } from "./form-control-id.svelte.js";
 import { ControlLabels } from "./form-control-labels.svelte.js";
 import { FieldControlLink } from "./form-control-link.svelte.js";
-import type { FieldRootView, LabelableView } from "./form-types.js";
-
-/** The props a checked control's root documents for its labels and id. */
-export interface CheckedControlOwnProps {
-	/** The `id` prop: the labelable control's id, unless its labelable gives one. */
-	readonly id?: string | undefined;
-	/** Whether the visible element is a native button, and so the labelable control itself. */
-	readonly nativeButton?: boolean | undefined;
-	/** The ids of the elements the user names the control with (web: `aria-labelledby`). */
-	readonly labelledBy?: string | null | undefined;
-	/** The user's own label text (web: `aria-label`). A non-blank one wins over associated labels. */
-	readonly label?: string | null | undefined;
-}
-
-/** What the block reads of its control, live. */
-export interface CheckedControlProps extends CheckedControlOwnProps {
-	/** Whether the control is checked: its field's value, and whether it is filled. */
-	readonly checked: boolean;
-	/** Whether the control is disabled. */
-	readonly disabled: boolean;
-	/** The control's own name, which its field reads when it has none. */
-	readonly name: string | undefined;
-	/**
-	 * Whether the control registers its id with its labelable.
-	 * @default true
-	 */
-	readonly ownsControlId?: boolean | undefined;
-}
-
-/** What the block is given once. */
-export interface CheckedControlDeps<T extends PlatformTypes> {
-	/** The field the control is in: `NULL_FIELD` outside a Field. */
-	readonly field: FieldRootView<T>;
-	/** The labelable the control is in: `NULL_LABELABLE` outside one. */
-	readonly labelable: LabelableView;
-	/** The hidden input's id when neither the `id` prop nor the labelable gives one. */
-	readonly inputId?: string | undefined;
-	/** Whether the control itself is its field's control (in a group, the group is). */
-	readonly linksField: boolean;
-}
+import type { LabelableView, CheckedControlProps, CheckedControlDeps } from "./form-types.js";
 
 /** A checked control's field link, labelable control id and labels. */
 export class CheckedControl<T extends PlatformTypes = PlatformTypes> {

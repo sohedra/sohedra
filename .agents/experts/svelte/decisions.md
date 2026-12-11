@@ -3,8 +3,8 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `443e94f7` (2026-11-28, the commit that adds the experts). Until a review moves it,
-`scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `74d77f86` (2026-12-11, the types move and the one-word-per-role renames). Until a
+review moves it, `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
@@ -63,6 +63,12 @@ Last reviewed: `443e94f7` (2026-11-28, the commit that adds the experts). Until 
   decision.
 - **Initial focus waits for `tick()`,** not one microtask, so content behind an already-resolved
   `await` in a boundary exists when focus moves (Svelte 5.59).
+- **A `…Store` is built by a part.** A block a store owns may share the store's `(props, deps)`
+  shape and sections, and is a plain noun (`ListValue`, `ActiveTrigger`). `PopupStore` is the one
+  exception until popups split into units; `pnpm lint` checks the rest.
+- **File names repeat across packages by design:** core's `hover-popup.ts` (`PopupHover`) and the
+  web's `hover-popup.svelte.ts` (`useHoverPopup`) follow the `<folder>-<idea>` rule, and so does
+  `dismiss-dismissal.svelte.ts`.
 
 ## Known and open (don't report again, check whether fixed)
 

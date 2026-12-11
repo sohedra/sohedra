@@ -3,46 +3,7 @@
 // one of them changed.
 import { untrack } from "svelte";
 
-/** What a watch callback may return: a cleanup to run before the next call and on destroy. */
-type WatchCleanup = void | (() => void);
-
-type Getters<T extends readonly unknown[]> = { readonly [K in keyof T]: () => T[K] };
-type Unset<T extends readonly unknown[]> = { [K in keyof T]: T[K] | undefined };
-
-export interface WatchOptions {
-	/**
-	 * Skip the first run: the callback runs only once a source differs from its value when `watch`
-	 * was called, and `previous` is that value. Without it the callback also runs on the first
-	 * run, with `previous` `undefined`.
-	 * @default false
-	 */
-	lazy?: boolean;
-}
-
-interface WatchFunction {
-	<T>(
-		source: () => T,
-		callback: (value: T, previous: T) => WatchCleanup,
-		options: WatchOptions & { lazy: true },
-	): void;
-	<T>(
-		source: () => T,
-		callback: (value: T, previous: T | undefined) => WatchCleanup,
-		options?: WatchOptions,
-	): void;
-	<const T extends readonly unknown[]>(
-		sources: Getters<T>,
-		callback: (values: T, previous: T) => WatchCleanup,
-		options: WatchOptions & { lazy: true },
-	): void;
-	<const T extends readonly unknown[]>(
-		sources: Getters<T>,
-		callback: (values: T, previous: Unset<T>) => WatchCleanup,
-		options?: WatchOptions,
-	): void;
-}
-
-type AnyCallback = (value: unknown, previous: unknown) => WatchCleanup;
+import type { WatchCleanup, WatchOptions, WatchFunction, AnyCallback } from "./kernel-types.js";
 
 function create(
 	pre: boolean,
