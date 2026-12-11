@@ -1,7 +1,7 @@
 # @sohedra/primitives-core
 
 The state and decisions behind Sohedra's primitives, shared by every platform package. It never
-touches the DOM.
+touches the DOM. The platform packages depend on it, so it ships with them.
 
 Private: it isn't published yet, and its API may change without notice.
 
