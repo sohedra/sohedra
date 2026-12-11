@@ -59,7 +59,7 @@ const RUNTIMES: { name: string; command: string | null; args: string[] }[] = [
  */
 function errorsOf(output: string): string[] {
 	return output
-		.split("\n")
+		.split(/\r?\n/)
 		.filter((line) => line !== "" && !line.includes("is an experimental feature"));
 }
 
