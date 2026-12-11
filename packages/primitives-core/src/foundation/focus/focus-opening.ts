@@ -3,6 +3,7 @@
 
 import {
 	createChangeEventDetails,
+	type FocusFacts,
 	type PlatformTypes,
 	REASONS,
 	type Scheduler,
@@ -28,6 +29,7 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => FocusOpeningProps;
 	readonly #popup: () => FocusOpenView<T>;
+	readonly #focus: FocusFacts<T>;
 
 	// 2. Owned objects
 	readonly #timeout: Timeout;
@@ -45,21 +47,13 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => FocusOpeningProps, deps: FocusOpeningDeps<T>) {
 		this.#props = props;
 		this.#popup = deps.popup;
-		// A detached trigger's popup changes when a Root attaches: time comes from the current one.
-		const scheduler = () => deps.popup().platform.scheduler;
-		const current: Scheduler = {
-			timeout: (callback, ms) => scheduler().timeout(callback, ms),
-			frame: (callback) => scheduler().frame(callback),
-			microtask: (callback) => scheduler().microtask(callback),
-			now: () => scheduler().now(),
-		};
-		this.#scheduler = current;
-		this.#timeout = new Timeout(current);
+		this.#focus = deps.platform.focus.record;
+		const scheduler = deps.platform.scheduler;
+		this.#scheduler = scheduler;
+		this.#timeout = new Timeout(scheduler);
 		this.#leave = new FocusLeave<T>({
-			get focus() {
-				return deps.popup().platform.focus.record;
-			},
-			scheduler: current,
+			focus: this.#focus,
+			scheduler,
 			// The window's blur leaves focus on the trigger: the popup stays.
 			inside: (focus) => {
 				const popup = this.#popup();
@@ -70,7 +64,7 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 				);
 			},
 		});
-		this.#handoverTimeout = new Timeout(current);
+		this.#handoverTimeout = new Timeout(scheduler);
 	}
 
 	#block(trigger: T["element"] | null): void {
@@ -126,7 +120,7 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 	 */
 	windowBlurred = (): void => {
 		const popup = this.#popup();
-		if (!popup.open && popup.platform.focus.record.within(popup.anchorElement)) {
+		if (!popup.open && this.#focus.within(popup.anchorElement)) {
 			this.#block(popup.anchorElement);
 		}
 	};
@@ -148,7 +142,7 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 			this.#reset();
 		}
 		this.#cancelFocusCheck?.();
-		const record = this.#popup().platform.focus.record;
+		const record = this.#focus;
 		this.#cancelFocusCheck = this.#scheduler.microtask(() => {
 			this.#cancelFocusCheck = null;
 			if (record.within(target.trigger)) {

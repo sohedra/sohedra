@@ -25,14 +25,7 @@ const OUTSIDE = fakeElement("outside");
 /** What the dismissal reads of its popup. */
 type View = Pick<
 	PopupView<FakeTypes>,
-	| "open"
-	| "tree"
-	| "nodeId"
-	| "platform"
-	| "dismissBubbles"
-	| "positionerElement"
-	| "anchorElement"
-	| "triggers"
+	"open" | "tree" | "nodeId" | "dismissBubbles" | "positionerElement" | "anchorElement" | "triggers"
 >;
 
 function setup(options: DismissalProps = {}, tree: PopupTree | null = null) {
@@ -41,7 +34,6 @@ function setup(options: DismissalProps = {}, tree: PopupTree | null = null) {
 		open: true,
 		tree,
 		nodeId: "popup",
-		platform,
 		dismissBubbles: { escapeKey: false, outsidePress: true },
 		positionerElement: POSITIONER,
 		anchorElement: ANCHOR,
@@ -56,6 +48,7 @@ function setup(options: DismissalProps = {}, tree: PopupTree | null = null) {
 			reasons.push(details.reason);
 			onClose?.(details);
 		},
+		platform,
 	});
 	return {
 		dismiss,

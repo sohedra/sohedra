@@ -16,6 +16,7 @@ import {
 	getTargetElement,
 	isElement,
 	ownerDocument,
+	webScheduler,
 	type WebTypes,
 } from "../kernel/index.js";
 import { HoverTriggerDataAttributes } from "./hover-attributes.js";
@@ -156,6 +157,7 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 	const popup = $derived(options().popup);
 	const hover = new TriggerHover<WebTypes>(options, {
 		popup: () => popup,
+		scheduler: webScheduler,
 	});
 	const enabled = $derived(options().enabled);
 	const isActiveTrigger = $derived(options().isActiveTrigger);

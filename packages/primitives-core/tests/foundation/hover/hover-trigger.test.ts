@@ -26,7 +26,7 @@ describe("TriggerHover", () => {
 	});
 
 	it("leaves a batched popup's hover commit to the platform's next update (a menu's)", () => {
-		const { store } = createMenu();
+		const { store, scheduler } = createMenu();
 		const trigger = element("trigger");
 		store.popup.registerTrigger("t", trigger, {
 			payload: undefined,
@@ -39,6 +39,7 @@ describe("TriggerHover", () => {
 		const opens = track(() => store.popup.open);
 		const triggerStore = new TriggerHover(() => config({ delay: { open: 0 } }), {
 			popup: () => store.popup,
+			scheduler,
 		});
 		triggerStore.enter(event("mouseenter"), {
 			trigger,
@@ -87,6 +88,7 @@ describe("TriggerHover", () => {
 		});
 		const otherStore = new TriggerHover(() => config({ restMs: 300 }), {
 			popup: () => store.popup,
+			scheduler,
 		});
 		triggerStore.enter(event("mouseenter"), target);
 		triggerStore.move(event("mousemove"), { ...target, overInactiveTrigger: true }, 2, 0);
@@ -167,9 +169,10 @@ describe("TriggerHover", () => {
 	});
 
 	it("starts a safe polygon on leave once the Positioner reports a side", () => {
-		const { store, target, leave } = setup();
+		const { store, target, leave, scheduler } = setup();
 		const triggerStore = new TriggerHover(() => config({ safePolygon: true }), {
 			popup: () => store.popup,
+			scheduler,
 		});
 		triggerStore.enter(event("mouseenter"), target);
 		expect(triggerStore.leave(event("mouseleave"), leave)).toBeUndefined();

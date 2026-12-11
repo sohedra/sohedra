@@ -12,6 +12,7 @@ import {
 	type PointerType,
 	REASONS,
 	type OpenChangeDetails,
+	type Scheduler,
 } from "../kernel/index.js";
 import { getDelay, hasMovedEnough, isPinned, opensAtOnceOnEnter } from "./hover-rules.js";
 import { SafePolygonSession } from "./hover-safe-polygon-session.js";
@@ -62,6 +63,7 @@ export class TriggerHover<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #popup: () => HoverPopupView<T>;
 	readonly #props: () => TriggerHoverProps<T>;
+	readonly #scheduler: Scheduler;
 
 	// 2. Owned objects
 	/** Whether the popup's last close was a hover close this trigger heard about. */
@@ -71,6 +73,7 @@ export class TriggerHover<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => TriggerHoverProps<T>, deps: TriggerHoverDeps<T>) {
 		this.#popup = deps.popup;
 		this.#props = props;
+		this.#scheduler = deps.scheduler;
 	}
 
 	// 4. Intents
@@ -258,15 +261,11 @@ export class TriggerHover<T extends PlatformTypes = PlatformTypes> {
 			? (leave.side ?? popup.positionerClaim.current?.position.physicalSide)
 			: undefined;
 		if (side) {
-			const polygon = new SafePolygon(
-				side,
-				leave.clientX,
-				leave.clientY,
-				popup.platform.scheduler.now(),
-			);
+			const polygon = new SafePolygon(side, leave.clientX, leave.clientY, this.#scheduler.now());
 			const session = new SafePolygonSession<T>({
 				polygon,
 				popup,
+				scheduler: this.#scheduler,
 				close: () => {
 					shared.clearPointerBlock();
 					shared.clearCloseTracker();

@@ -4,6 +4,7 @@
 
 import { execFileSync, spawnSync } from "node:child_process";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
@@ -38,7 +39,8 @@ const RUNTIMES: { name: string; command: string | null; args: string[] }[] = [
 			"--experimental-ffi",
 			"--disable-warning=ExperimentalWarning",
 			"--import",
-			path.join(root, "src/build/node-hooks.ts"),
+			// `--import` takes a URL: Windows' `D:\…` path would read as the scheme `d:`.
+			pathToFileURL(path.join(root, "src/build/node-hooks.ts")).href,
 		],
 	},
 	{

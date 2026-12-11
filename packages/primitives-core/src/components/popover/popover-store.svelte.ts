@@ -4,6 +4,7 @@ import {
 	type PlatformTypes,
 	REASONS,
 	Timeout,
+	type Scheduler,
 } from "../../foundation/kernel/index.js";
 import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
 import {
@@ -44,6 +45,7 @@ const POPOVER_KIND: PopupStoreKind = {
 export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => PopoverStoreProps<Payload, T>;
+	readonly #scheduler: Scheduler;
 
 	// 2. Owned objects
 	/** The popover's popup: its open state and pipeline, triggers, hover and dismissal. */
@@ -109,6 +111,7 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => PopoverStoreProps<Payload, T>, deps: PopoverStoreDeps<T>) {
 		this.#props = props;
+		this.#scheduler = deps.platform.scheduler;
 		this.popup = new PopupStore(props, {
 			...deps,
 			kind: POPOVER_KIND,
@@ -230,7 +233,7 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	/** Starts the store's effects. Call once, while the Root initialises. */
 	connect(): void {
 		this.popup.connect();
-		connectHandle(this, () => this.handle);
+		connectHandle(this, { handle: () => this.handle, scheduler: this.#scheduler });
 		this.titleId.connect();
 		this.descriptionId.connect();
 		// The stick timer never outlives the Root.

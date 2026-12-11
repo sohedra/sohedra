@@ -5,6 +5,7 @@ import type {
 	Rect,
 	InteractionEventType,
 	Bound,
+	Scheduler,
 } from "../../foundation/kernel/index.js";
 import type { PopupStoreDeps } from "../../foundation/popup/index.js";
 import type { Align, Side } from "../../foundation/position/index.js";
@@ -160,6 +161,8 @@ export interface NavigationMenuTriggerStoreProps<T extends PlatformTypes> {
 export interface NavigationMenuTriggerStoreDeps<T extends PlatformTypes> {
 	/** The navigation menu the trigger belongs to. */
 	readonly root: NavigationMenuStore<unknown, T>;
+	/** The platform's timers: how long a hover-opened menu ignores a click on its trigger. */
+	readonly scheduler: Scheduler;
 }
 
 export type EventDetails<T extends PlatformTypes> = Omit<
@@ -232,6 +235,8 @@ export interface NavigationMenuContentStoreProps {
 export interface NavigationMenuContentStoreDeps<T extends PlatformTypes> {
 	/** The navigation menu the content belongs to. */
 	readonly root: NavigationMenuStore<unknown, T>;
+	/** The platform's timers: the content's presence. */
+	readonly scheduler: Scheduler;
 }
 
 /** Where a content renders: moved into the Viewport, in place (hidden), or not at all. */

@@ -3,8 +3,8 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `34c30aa9` (2026-12-11, the move unit). Until a review moves it,
-`scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `677ea47e` (2026-12-11, popup blocks name their services; the move unit at `34c30aa9`
+on its branch). Until a review moves it, `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
@@ -73,9 +73,11 @@ Last reviewed: `34c30aa9` (2026-12-11, the move unit). Until a review moves it,
 - **Core's hover, Tooltip trigger and Field control intents call `flushSync`:** a Lynx host calls
   them from handlers and timers, never inside an effect; the binding's event dispatch must not run
   handlers inside one.
-- **NumberField's steppers and Toast.Viewport take the platform in their own deps:** a Lynx host
-  passes them the one platform object it gives their root (one per page). A second object would
-  split the focus record that the viewport and the root's text entry read.
+- **Parts take the platform's services in their own deps,** no longer through their root or popup:
+  NumberField's steppers, Toast.Viewport, a popup's hover, focus opening and safe polygon, and
+  NavigationMenu's trigger and content. A Lynx host passes them the one platform object it gives the
+  root (one per page); a second would split the focus record. A detached trigger's timers now run on
+  it too: before a Root attaches they fire into the handle's store, which never opens.
 - **The Lynx key map:** whether Clay Android and iOS report W3C `key` names and the modifiers
   decides whether the Lynx `readMove` reuses the web's table. Measure with a hardware keyboard on
   both. A host without a text field's caret at key time passes `textInput: null`, and an arrow then

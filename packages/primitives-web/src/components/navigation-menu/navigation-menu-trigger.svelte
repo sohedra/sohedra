@@ -73,7 +73,7 @@
 	let element: HTMLElement | null = $state.raw(null);
 	const trigger = new NavigationMenuTriggerStore<WebTypes>(
 		() => ({ itemValue: item.value, disabled, element }),
-		{ root: store },
+		{ root: store, scheduler: webScheduler },
 	);
 	trigger.connect();
 	const entry = new CollectionItem<WebTypes, CompositeItemFacts>(() => ({ metadata: null }), {

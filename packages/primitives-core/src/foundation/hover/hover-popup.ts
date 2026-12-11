@@ -27,7 +27,7 @@ export class PopupHover<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => PopupHoverProps, deps: PopupHoverDeps<T>) {
 		this.#popup = deps.popup;
 		this.#props = props;
-		this.#childClosedTimeout = new Timeout(deps.popup.platform.scheduler);
+		this.#childClosedTimeout = new Timeout(deps.scheduler);
 	}
 
 	// 4. Intents

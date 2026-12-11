@@ -3,8 +3,8 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `34c30aa9` (2026-12-11, the move unit). Until a review moves it,
-`scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `677ea47e` (2026-12-11, popup blocks name their services; the move unit at `34c30aa9`
+on its branch). Until a review moves it, `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
@@ -83,6 +83,17 @@ Last reviewed: `34c30aa9` (2026-12-11, the move unit). Until a review moves it,
   when that is all (`ViewportActivity`), `#platform: Pick<…>` when it reads several.
 - **An option's type may leave out `| undefined`** (`startAt`'s `ignoreScrollable`, Toast's
   `measureHeight`): no package turns on `exactOptionalPropertyTypes`, so both forms accept the same.
+- **A Root hands its handle the scheduler on attach,**
+  `connectHandle(store, { handle, scheduler })`, and each kind with a handle keeps a `#scheduler`
+  for it. The options object is right for a getter and a service; `HANDLE_ATTACH` stays
+  core-internal (core's `foundation/popup` subpath only, never re-exported by the web), so its new
+  parameter changes no public API.
+- **The web's `PopupRootDeps` carries the whole `Platform`,** and each kind's deps narrow it: Menu,
+  Combobox and Select redeclare a wider `Pick` over `PopupStoreDeps`, which the compiler checks.
+- **A detached trigger's focus opening runs on the page's platform:** a delayed open started before
+  a Root attaches opens that Root if focus is still on the trigger (pinned in
+  `focus-opening.svelte.test.ts`). A hover delay started while detached still never fires; hover
+  timers are the inert store's.
 - **The roving deps keep the name `modifierKeys` for `MoveModifier[]`:** renaming it to `modifiers`
   would touch the seven `RovingFocus` constructions for a name alone. The web's `readMove` has no
   unit test of its own: the component keyboard tests drive it, and core's tests cover the moves.

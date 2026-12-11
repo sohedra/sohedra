@@ -49,7 +49,7 @@ function setup(nested = false) {
 	const triggerElement = element("trigger");
 	const trigger = new NavigationMenuTriggerStore(
 		() => ({ ...triggerProps, element: triggerElement }),
-		{ root: store },
+		{ root: store, scheduler: createFakePlatform().scheduler },
 	);
 	root(() => {
 		store.connect();

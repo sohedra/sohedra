@@ -8,6 +8,7 @@ import {
 	type REASONS,
 	RegisteredViews,
 	watch,
+	type Scheduler,
 } from "../../foundation/kernel/index.js";
 import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
 import {
@@ -52,6 +53,7 @@ const VARIANT_BEHAVIOR: Readonly<Record<DialogVariant, PopupBehavior>> = {
 export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => DialogStoreProps<Payload, T>;
+	readonly #scheduler: Scheduler;
 	readonly #variant: DialogVariant;
 	readonly #parent: DialogParentView | null;
 	readonly #parentNodeId: string | null;
@@ -144,6 +146,7 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 			behavior: VARIANT_BEHAVIOR[variant],
 		};
 		this.#props = props;
+		this.#scheduler = deps.platform.scheduler;
 		this.#variant = variant;
 		this.#parent = deps.parent ?? null;
 		this.#parentNodeId = deps.parentNodeId;
@@ -298,7 +301,7 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 	/** Starts the store's effects. Call once, while the Root initialises. */
 	connect(): void {
 		this.popup.connect();
-		connectHandle(this, () => this.handle);
+		connectHandle(this, { handle: () => this.handle, scheduler: this.#scheduler });
 		this.titleId.connect();
 		this.descriptionId.connect();
 		// The dialog is a node of the popup tree while its Root is mounted.

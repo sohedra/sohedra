@@ -16,7 +16,6 @@ import {
 	Emitter,
 	type InteractionEventType,
 	ClaimedValue,
-	type Platform,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
@@ -92,8 +91,6 @@ export class PopupStore<
 	readonly defaultPopupId: string;
 	/** Whether the popup is nested in another popup. */
 	readonly nested: boolean;
-	/** The platform the popup runs on; its helpers and child stores use it too. */
-	readonly platform: Platform<T>;
 	/** The platform's event for a change a handle asks for: a handle call runs no platform code. */
 	readonly imperativeEvent: () => unknown;
 
@@ -233,7 +230,6 @@ export class PopupStore<
 		this.defaultPopupId = deps.defaultPopupId;
 		this.#tree = deps.tree;
 		this.nested = deps.nested;
-		this.platform = platform;
 		this.#open = new Controllable<boolean>({
 			source: deps.open,
 			default: () => props().defaultOpen ?? false,
@@ -305,6 +301,7 @@ export class PopupStore<
 			popup: this,
 			// A generic `Details` hides that the dismissal's reasons are among the store's.
 			close: (details: DismissChangeDetails<T>) => this.setOpen(false, details),
+			platform,
 		});
 	}
 
@@ -647,7 +644,7 @@ export class PopupStore<
 	 */
 	closeWithoutEvent = (reason: typeof REASONS.none | typeof REASONS.disabled): boolean => {
 		// A generic `T` hides that the platform's event for both reasons is its event for `none`.
-		const event = this.platform.events.none() as PlatformEvent<T, typeof reason>;
+		const event = this.imperativeEvent() as PlatformEvent<T, typeof reason>;
 		const details = createChangeEventDetails<typeof reason, {}, T>(reason, event);
 		// A generic `Details` hides that both reasons are among the store's.
 		this.setOpen(false, details);

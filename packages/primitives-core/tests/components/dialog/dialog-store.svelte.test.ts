@@ -278,9 +278,9 @@ describe("DialogStore", () => {
 		});
 
 		it("drives an attached store", () => {
-			const { store } = setup();
+			const { store, scheduler } = setup();
 			const handle = createDialogHandle();
-			const detach = handle[HANDLE_ATTACH](store);
+			const detach = handle[HANDLE_ATTACH](store, scheduler);
 			handle.open(null);
 			flushSync();
 			expect(handle.isOpen).toBe(true);
