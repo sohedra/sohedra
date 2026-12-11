@@ -3,8 +3,9 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `34883f63` (2026-12-11, terminal part state and Tabs.Indicator). Until a review moves
-it, `scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `fc098441` (2026-12-11, terminal part state and Tabs.Indicator; Combobox's typing and
+inline blur decisions moved to core on its branch at `3a72940f`). Until a review moves it,
+`scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 

@@ -45,7 +45,7 @@
 	} from "./combobox-context.js";
 	import { useComboboxDismissButton } from "./combobox-dismiss-button.js";
 	import { renderedControlField } from "./combobox-input-field.js";
-	import { clearHighlight, comboboxInputKeyDown } from "./combobox-input-keys.js";
+	import { comboboxInputKeyDown } from "./combobox-input-keys.js";
 	import { resetListScroll } from "./combobox-list-scroll.js";
 	import type { ComboboxInputProps } from "./combobox-types.js";
 
@@ -89,10 +89,9 @@
 	// 4. Own wiring
 	// Local state: the text of an input method composition, which isn't committed until it ends.
 	let composingValue: string | null = $state(null);
-	// Local bookkeeping: a composition in progress, the inline highlight a refocus restores, the
-	// press's pointer type and the touch opening's delay.
+	// Local bookkeeping: a composition in progress, the press's pointer type and the touch
+	// opening's delay.
 	let composing = false;
-	let lastActiveIndex: number | null = null;
 	let pressType: string | undefined;
 	const touchOpenTimeout = new Timeout(webScheduler);
 
@@ -113,51 +112,23 @@
 		}
 	}
 
-	function openOnInput(trimmed: string, typed: boolean, event: Event) {
-		if (combobox.readOnly || disabled || !trimmed || !typed) {
-			return;
-		}
-		combobox.steps.requestOpen(true, createChangeEventDetails(REASONS.inputChange, event));
-		// With `autoHighlight`, the combobox highlights the first match.
-		if (!combobox.autoHighlight) {
-			clearHighlight(combobox, event);
-		}
-	}
-
 	function handleInput(event: Event & { currentTarget: HTMLInputElement }) {
 		const input = event.currentTarget;
 		const value = input.value;
-		const open = combobox.popup.open;
 		// Autofill may omit `inputType` (Chrome) or report `insertReplacementText` (Firefox).
 		const inputType = event instanceof InputEvent ? event.inputType : undefined;
 		const typed = composing || !(!inputType || inputType === "insertReplacementText");
 		// During a composition only the shown text follows, so the list isn't filtered early.
 		if (composing) {
 			composingValue = value;
-			if (value === "" && !combobox.openOnInputClick && !combobox.inputInsidePopup) {
-				combobox.steps.requestOpen(false, createChangeEventDetails(REASONS.inputClear, event));
-			}
-			const trimmed = value.trim();
-			openOnInput(trimmed, typed, event);
-			if (open && combobox.activeIndex !== null && !(combobox.autoHighlight && trimmed !== "")) {
-				clearHighlight(combobox, event);
-			}
+			combobox.inputEditing.compose(value, { typed, disabled }, event);
 			return;
 		}
-		const details = createChangeEventDetails(REASONS.inputChange, event);
-		combobox.steps.setInputValue(value, details, { typed, edit: true });
-		if (!details.isCanceled && typed) {
+		const accepted = combobox.inputEditing.edit(value, { typed, disabled }, event);
+		if (accepted && typed) {
 			resetScrollAfterTyping();
 		}
 		syncShownValue(input);
-		if (details.isCanceled) {
-			return;
-		}
-		openOnInput(value.trim(), typed, event);
-		// Typing returns virtual focus to the input.
-		if (open && combobox.activeIndex !== null && !combobox.autoHighlight) {
-			clearHighlight(combobox, event);
-		}
 	}
 
 	const oninput: FormEventHandler<HTMLInputElement> = (event) => {
@@ -185,26 +156,11 @@
 	};
 	const onfocus: FocusEventHandler<HTMLInputElement> = () => {
 		combobox.link.focus();
-		untrack(() => {
-			// An inline list restores its highlight on refocus within the same opening.
-			const index = lastActiveIndex;
-			lastActiveIndex = null;
-			if (combobox.inline && index != null && Object.hasOwn(combobox.values, index)) {
-				combobox.setIndices({ activeIndex: index });
-			}
-		});
+		untrack(() => combobox.inputEditing.focused());
 	};
 	const onblur: FocusEventHandler<HTMLInputElement> = () => {
 		combobox.steps.blurred();
-		untrack(() => {
-			const activeIndex = combobox.activeIndex;
-			if (combobox.inline && activeIndex !== null && combobox.autoHighlight !== "always") {
-				// A closing dialog blurs the input while its hidden list holds the ended opening's
-				// highlight: nothing is saved then.
-				lastActiveIndex = combobox.highlight.hidden ? null : activeIndex;
-				combobox.setIndices({ activeIndex: null });
-			}
-		});
+		untrack(() => combobox.inputEditing.blurred());
 	};
 	const onkeydown: KeyboardEventHandler<HTMLInputElement> = (event) => {
 		pressType = undefined;
@@ -317,13 +273,6 @@
 		]),
 	);
 
-	// A close (also a controlled one, which no handler sees) ends the opening whose inline
-	// highlight a refocus restores.
-	$effect(() => {
-		if (!combobox.popup.open) {
-			lastActiveIndex = null;
-		}
-	});
 	// The touch opening's delay never outlives the input.
 	$effect(() => () => touchOpenTimeout.clear());
 </script>
