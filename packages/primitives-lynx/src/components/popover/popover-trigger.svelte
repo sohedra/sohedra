@@ -30,7 +30,7 @@
 	// 4. Own wiring
 	function ontap(event: LynxTouchEvent) {
 		popover.pressTrigger(
-			event.currentTarget,
+			{ element: event.currentTarget, disabled: false },
 			createChangeEventDetails(REASONS.triggerPress, event, event.currentTarget),
 			{ eventType: "click" },
 		);
