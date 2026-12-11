@@ -1,0 +1,11 @@
+{
+	// The tests run on the engine fake in Node, whose elements are the DOM's: they are checked apart
+	// from `src`, which must compile without the DOM library.
+	"extends": "./tsconfig.json",
+	"svelteOptions": { "namespace": "svelteLynx" },
+	"compilerOptions": {
+		"lib": ["ES2025", "DOM"],
+		"types": ["@sohedra/lynx/client", "node"]
+	},
+	"include": ["src", "tests", "vitest.config.ts"]
+}

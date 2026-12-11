@@ -39,14 +39,7 @@ const PNPM_SCRIPT = /`pnpm ([a-z][\w:-]*)/g;
  * Exemptions keyed `<page>#<reference>`: a reference that names something on purpose before it
  * exists. Each says why, or "todo:" for a reference to fix.
  */
-const EXEMPTIONS: Record<string, string> = {
-	"contributing/README.md#packages/primitives-lynx":
-		"Named before it exists: the repo list says the Lynx primitives are not in yet.",
-	"contributing/tests.md#packages/primitives-lynx/tests/":
-		"Named before it exists: where the Lynx primitives' tests go once the package is in.",
-	".agents/experts/lynx/knowledge.md#packages/primitives-lynx":
-		"Named before it exists: the Lynx expert reviews the Lynx primitives once they are in.",
-};
+const EXEMPTIONS: Record<string, string> = {};
 
 /** The pages whose references are checked, relative to `root`. */
 function pages(root: string): string[] {

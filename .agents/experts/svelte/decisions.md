@@ -100,6 +100,10 @@ on its branch). Until a review moves it, `scripts/expert-scope.ts` reports what 
 - **OpenTUI's `test:async` turns async mode on with a setup file** (`tests/setup-async.ts`), as
   core's does: its tests load no compiled component, so the compiler option alone wouldn't reach
   them.
+- **A Lynx Root with no transitions keys its frame effect on `open` as well as `mounted`**, so a
+  close after the opening completed still unmounts the popup.
+- **On Lynx, a Popup mounts its layer with `mount(…, { context: getAllContexts() })`**, the stand-in
+  for a portal.
 
 ## Known and open (don't report again, check whether fixed)
 

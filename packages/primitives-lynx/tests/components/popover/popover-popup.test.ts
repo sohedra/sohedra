@@ -1,0 +1,50 @@
+// Popover.Popup on Lynx: hidden until Lynx has measured the anchor and the popup, then
+// placed against the anchor, again when the page scrolls, with its arrow once Lynx reports its box.
+import { fireEvent, render, screen } from "@sohedra/lynx/testing";
+import { describe, expect, it, vi } from "vitest";
+
+import { byId, report, type Lynx } from "../../kit/kit-layout.js";
+import PopoverDemo from "./fixtures/popover-demo.svelte";
+
+/** Opens the outer popover, with its trigger and its popup laid out. */
+async function openOuter(lynx: Lynx): Promise<Element> {
+	await report(byId("page"), { left: 0, top: 0, width: 390, height: 844 });
+	await report(byId("outer-trigger"), { left: 24, top: 60, width: 160, height: 40 }, lynx);
+	await fireEvent.tap(byId("outer-trigger"));
+	const content = screen.getByText("Outer popover").parentElement as Element;
+	const popup = content.parentElement as Element;
+	lynx.setBoundingClientRect(popup, { left: 0, top: 0, width: 200, height: 120 });
+	await report(content, { left: 0, top: 0, width: 200, height: 120 });
+	return popup;
+}
+
+describe("Popover.Popup", () => {
+	it("is hidden until measured, then placed below its trigger", async () => {
+		const { lynx } = await render(PopoverDemo);
+		const popup = await openOuter(lynx);
+		await vi.waitFor(() => expect(popup.getAttribute("style")).toContain("opacity: 1"));
+		expect(popup.getAttribute("style")).toContain("top: 108px");
+	});
+
+	it("follows its trigger when the page scrolls", async () => {
+		const { lynx } = await render(PopoverDemo);
+		const popup = await openOuter(lynx);
+		await vi.waitFor(() => expect(popup.getAttribute("style")).toContain("top: 108px"));
+		lynx.setBoundingClientRect(byId("outer-trigger"), {
+			left: 24,
+			top: 10,
+			width: 160,
+			height: 40,
+		});
+		await fireEvent(byId("page"), "scroll", { detail: { scrollTop: 50 } });
+		await vi.waitFor(() => expect(popup.getAttribute("style")).toContain("top: 58px"));
+	});
+
+	it("places its arrow once Lynx reports the arrow's box", async () => {
+		const { lynx } = await render(PopoverDemo);
+		const popup = await openOuter(lynx);
+		const arrow = popup.firstElementChild as Element;
+		await report(arrow, { left: 0, top: 0, width: 12, height: 12 }, lynx);
+		await vi.waitFor(() => expect(arrow.getAttribute("style")).toMatch(/left: \d/));
+	});
+});

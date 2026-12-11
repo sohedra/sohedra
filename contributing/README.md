@@ -25,7 +25,7 @@ tools is in [CONTRIBUTING.md](../CONTRIBUTING.md).
 - `packages/primitives-core`: the state and decisions of the components, shared by the web and Lynx.
   It never touches the DOM.
 - `packages/primitives-web`: the components for Svelte on the web.
-- `packages/primitives-lynx`: the same components on Lynx (not in yet).
+- `packages/primitives-lynx`: the same components on Lynx (private). So far Popover.
 - `packages/primitives-opentui`: the primitives in the terminal, on OpenTUI (private). So far the
   key map, from a key OpenTUI parsed to the move core reads.
 - `modules/lynx-polyfill`: the web's standard APIs and the language on both of Lynx's threads.

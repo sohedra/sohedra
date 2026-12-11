@@ -86,6 +86,7 @@
 			"description": "Svelte in each primitives package and its dev copy wait on the dashboard, as a binding's peers do, so every package moves to a new Svelte together and core's peer range keeps holding every platform's. scripts/primitives-packages.ts keeps this list equal to the primitives packages.",
 			"matchFileNames": [
 				"packages/primitives-core/package.json",
+				"packages/primitives-lynx/package.json",
 				"packages/primitives-web/package.json",
 				"packages/primitives-opentui/package.json"
 			],
