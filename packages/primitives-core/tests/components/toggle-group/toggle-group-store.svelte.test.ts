@@ -30,7 +30,7 @@ function setup(initial: Partial<MutableProps> = {}, toolbar: ToggleGroupToolbarV
 		orientation: undefined,
 		loopFocus: undefined,
 		multiple: undefined,
-		direction: "ltr",
+		rtl: false,
 		...initial,
 	});
 	const platform = createFakePlatform({ order: { compare: () => 0 } });

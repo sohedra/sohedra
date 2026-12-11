@@ -15,7 +15,7 @@ interface Fixture {
 
 interface Case extends Fixture {
 	readonly name: string;
-	readonly direction?: "ltr" | "rtl";
+	readonly rtl?: boolean;
 	readonly orientation?: "horizontal" | "vertical" | "both";
 	readonly expected: { readonly left: number; readonly top: number };
 }
@@ -95,14 +95,14 @@ describe("scrollIntoViewIfNeeded", () => {
 			name: "aligns the left edges in right-to-left text when only the left scroll margin overflows",
 			item: { offsetLeft: 105 },
 			itemStyle: { scrollMarginLeft: "20px" },
-			direction: "rtl",
+			rtl: true,
 			orientation: "horizontal",
 			expected: { left: 85, top: 100 },
 		},
 		{
 			name: "aligns the right edges in right-to-left text when only the right edge overflows",
 			item: { offsetLeft: 190 },
-			direction: "rtl",
+			rtl: true,
 			orientation: "horizontal",
 			expected: { left: 110, top: 100 },
 		},
@@ -115,7 +115,7 @@ describe("scrollIntoViewIfNeeded", () => {
 		{
 			name: "aligns the left edges of an item wider than the container in right-to-left text",
 			item: { offsetLeft: 90, offsetWidth: 150 },
-			direction: "rtl",
+			rtl: true,
 			orientation: "horizontal",
 			expected: { left: 90, top: 100 },
 		},
@@ -164,10 +164,10 @@ describe("scrollIntoViewIfNeeded", () => {
 			item: { offsetLeft: 190, offsetTop: 190 },
 			expected: { left: 100, top: 100 },
 		},
-	])("$name", ({ direction = "ltr", orientation = "both", expected, ...options }) => {
+	])("$name", ({ rtl = false, orientation = "both", expected, ...options }) => {
 		const { item, scrollTo } = setup(options);
 
-		scrollIntoViewIfNeeded(container, item, direction, orientation);
+		scrollIntoViewIfNeeded(container, item, rtl, orientation);
 
 		expect(scrollTo).toHaveBeenCalledWith({ ...expected, behavior: "auto" });
 	});

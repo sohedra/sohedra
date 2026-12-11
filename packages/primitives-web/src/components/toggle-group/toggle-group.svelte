@@ -43,7 +43,7 @@
 			orientation,
 			loopFocus,
 			multiple,
-			direction: direction.direction,
+			rtl: direction.direction === "rtl",
 		}),
 		{
 			value: bound(

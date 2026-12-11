@@ -37,7 +37,7 @@ function getStyles(element: HTMLElement) {
 export function scrollIntoViewIfNeeded(
 	scrollContainer: HTMLElement | null,
 	element: HTMLElement | null,
-	direction: "ltr" | "rtl",
+	rtl: boolean,
 	orientation: RovingOrientation,
 ): void {
 	if (!scrollContainer || !element || !element.scrollTo) {
@@ -67,7 +67,7 @@ export function scrollIntoViewIfNeeded(
 			offsetLeft - item.scrollMarginLeft < scrollContainer.scrollLeft + container.scrollPaddingLeft;
 		const leftTarget = offsetLeft - item.scrollMarginLeft - container.scrollPaddingLeft;
 		// In right-to-left text, the left edge is checked first.
-		if (direction === "ltr") {
+		if (!rtl) {
 			if (overflowsRight) {
 				targetX = rightTarget;
 			} else if (overflowsLeft) {

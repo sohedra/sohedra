@@ -56,7 +56,7 @@
 			required,
 			name,
 			form,
-			direction: direction.direction,
+			rtl: direction.direction === "rtl",
 		}),
 		{
 			value: bound(

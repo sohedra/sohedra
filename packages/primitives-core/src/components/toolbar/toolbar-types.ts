@@ -1,9 +1,4 @@
-import type {
-	Orientation,
-	TextDirection,
-	PlatformTypes,
-	OrderService,
-} from "../../foundation/kernel/index.js";
+import type { Orientation, PlatformTypes, OrderService } from "../../foundation/kernel/index.js";
 import type { ToolbarGroupStore } from "./toolbar-group-store.svelte.js";
 import type { ToolbarStore } from "./toolbar-store.svelte.js";
 
@@ -62,8 +57,8 @@ export interface ToolbarStoreProps {
 	readonly orientation: ToolbarRootOrientation | undefined;
 	/** Whether the arrow keys wrap around the ends. */
 	readonly loopFocus: boolean | undefined;
-	/** The text direction: Left and Right swap in `rtl`. */
-	readonly direction: TextDirection;
+	/** Whether the text runs right to left: Left and Right swap. */
+	readonly rtl: boolean;
 }
 
 /** What a toolbar is given once, when it is built. */

@@ -3,7 +3,6 @@ import type {
 	Orientation,
 	PlatformTypes,
 	REASONS,
-	TextDirection,
 	Bound,
 	OrderService,
 } from "../../foundation/kernel/index.js";
@@ -45,8 +44,8 @@ export interface ToggleGroupStoreProps<T extends PlatformTypes, Value extends st
 	readonly loopFocus: boolean | undefined;
 	/** Whether several toggles can be pressed at once. */
 	readonly multiple: boolean | undefined;
-	/** The text direction: Left and Right swap in `rtl`. */
-	readonly direction: TextDirection;
+	/** Whether the text runs right to left: Left and Right swap. */
+	readonly rtl: boolean;
 }
 
 /**

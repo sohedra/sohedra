@@ -1,5 +1,5 @@
 import type { DisabledIndices } from "../collection/index.js";
-import type { Orientation, TextDirection, PlatformTypes, OrderService } from "../kernel/index.js";
+import type { Orientation, PlatformTypes, OrderService } from "../kernel/index.js";
 
 /** The axes a roving tab stop's arrows move along: one, or both. */
 export type RovingOrientation = Orientation | "both";
@@ -19,11 +19,11 @@ export interface CaretPosition {
 	/** The length of the field's value. */
 	readonly length: number;
 	/**
-	 * The field's own text direction, which can differ from the group's (a left-to-right email
-	 * field in a right-to-left group). `null` when the field resolves its direction per paragraph,
-	 * or unset: the group's then counts.
+	 * Whether the field's own text runs right to left, which can differ from the group's (a
+	 * left-to-right email field in a right-to-left group). `null` when the field resolves its
+	 * direction per paragraph, or unset: the group's then counts.
 	 */
-	readonly direction?: TextDirection | null | undefined;
+	readonly rtl?: boolean | null | undefined;
 }
 
 /** What the platform knows about a key on a roving tab stop, passed with it. */

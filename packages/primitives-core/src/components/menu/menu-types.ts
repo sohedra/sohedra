@@ -601,6 +601,8 @@ export interface MenuRootView<T extends PlatformTypes = PlatformTypes> {
 	readonly highlightItemOnHover: boolean;
 	readonly orientation: MenuRootOrientation;
 	readonly loopFocus: boolean;
+	/** Whether the text runs right to left: the horizontal keys follow it. */
+	readonly rtl: boolean;
 	readonly typeaheadEnabled: boolean;
 	readonly internalBackdropMounted: boolean;
 	readonly instant: MenuInstantType;
@@ -686,6 +688,8 @@ export interface MenuFilterModeMenuView {
 	readonly collection: { readonly elements: readonly unknown[] };
 	/** The arrow keys the menu's items move with. */
 	readonly orientation: MenuRootOrientation;
+	/** Whether the text runs right to left. */
+	readonly rtl: boolean;
 	/** Whether the keyboard opened the menu (an arrow key, or a press without a pointer). */
 	readonly keyboardOpen: boolean;
 }
@@ -696,8 +700,6 @@ export interface MenuFilterModeDeps<T extends PlatformTypes> {
 	readonly menu: MenuFilterModeMenuView;
 	/** The services the filter uses: the collator for its matching. */
 	readonly platform: Pick<Platform<T>, "locale" | "events">;
-	/** Whether the text runs right to left. */
-	readonly rtl: () => boolean;
 }
 
 /** The menu an item sits in, as the item reads it. Its names are the menu store's own. */
@@ -820,6 +822,8 @@ export interface MenuNavigationMenuView<T extends PlatformTypes> {
 	readonly disabled: boolean;
 	readonly loopFocus: boolean;
 	readonly orientation: MenuRootOrientation;
+	/** Whether the text runs right to left (the horizontal keys follow it). */
+	readonly rtl: boolean;
 	readonly highlightItemOnHover: boolean;
 	/** Whether the keyboard or a screen reader's press opened the menu. */
 	readonly keyboardOpen: boolean;
@@ -841,8 +845,6 @@ export interface MenuNavigationDeps<T extends PlatformTypes> {
 	readonly virtual: boolean;
 	/** Where the Menu.Root sits; a submenu hands the keys that step its parent to it. */
 	readonly rootParent: MenuParent<T>;
-	/** Whether the text runs right to left (the horizontal keys follow it). */
-	readonly rtl: () => boolean;
 	/** The platform's frames and timers: typing sessions time out. */
 	readonly scheduler: Scheduler;
 	/** Orders the items as the document does. */
@@ -921,6 +923,8 @@ export interface MenuStoreProps<Payload, T extends PlatformTypes> extends PopupS
 	readonly loopFocus: boolean | undefined;
 	/** Whether Escape in a submenu also closes its parents. */
 	readonly closeParentOnEsc: boolean | undefined;
+	/** Whether the text runs right to left (the horizontal keys follow it). */
+	readonly rtl: boolean;
 	/** The handle that controls the menu and its detached triggers. */
 	readonly handle?: MenuHandle<Payload> | undefined;
 }
@@ -937,8 +941,6 @@ export interface MenuStoreDeps<T extends PlatformTypes> extends Omit<PopupStoreD
 	readonly rootId: string;
 	/** The node the Root renders in, in `tree` (a popover's Positioner around it). */
 	readonly parentNodeId: string | null;
-	/** Whether the text runs right to left (the horizontal keys follow it). */
-	readonly rtl: () => boolean;
 	/** The Menu.FilterProvider around the Root, which makes the menu filterable; `null` for none. */
 	readonly filter: MenuFilterProviderView<T> | null;
 	/** How the platform moves focus to an item and brings it into view. */

@@ -46,10 +46,7 @@ function focusOwner(menu: Menu): HTMLElement | null {
  * leaves the submenu with the keys of both menus' orientations, and a close returns real focus to
  * what held it in the parent. `null` for any other menu. Call once while the Root initialises.
  */
-export function useMenuFilterSubmenu(
-	submenu: Menu,
-	rtl: () => boolean,
-): MenuFilterSubmenuView | null {
+export function useMenuFilterSubmenu(submenu: Menu): MenuFilterSubmenuView | null {
 	if (submenu.filter === null || submenu.parent.type !== "menu") {
 		return null;
 	}
@@ -175,11 +172,11 @@ export function useMenuFilterSubmenu(
 				stopEvent(event);
 				return;
 			}
-			if (open && isCrossAxisCloseKey(event.key, submenu.orientation, rtl())) {
+			if (open && isCrossAxisCloseKey(event.key, submenu.orientation, submenu.rtl)) {
 				close(event);
 				return;
 			}
-			if (!isCrossAxisOpenKey(event.key, parent.orientation, rtl())) {
+			if (!isCrossAxisOpenKey(event.key, parent.orientation, submenu.rtl)) {
 				return;
 			}
 			stopEvent(event);
@@ -200,7 +197,7 @@ export function useMenuFilterSubmenu(
 			if (event.isComposing || event.keyCode === 229) {
 				return;
 			}
-			if (isCrossAxisCloseKey(event.key, submenu.orientation, rtl())) {
+			if (isCrossAxisCloseKey(event.key, submenu.orientation, submenu.rtl)) {
 				close(event);
 			}
 		},

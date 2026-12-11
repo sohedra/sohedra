@@ -49,7 +49,7 @@ function setup(listProps: { activateOnFocus?: boolean } = {}) {
 			() => ({
 				activateOnFocus: listProps.activateOnFocus,
 				loopFocus: undefined,
-				direction: "ltr",
+				rtl: false,
 			}),
 			{ root, order: platform.order },
 		);

@@ -8,7 +8,6 @@ import type {
 	Bound,
 	OrderService,
 	Platform,
-	TextDirection,
 	Scheduler,
 } from "../../foundation/kernel/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
@@ -160,8 +159,8 @@ export interface TabsListStoreProps {
 	readonly activateOnFocus: boolean | undefined;
 	/** Whether the arrow keys wrap around the ends. */
 	readonly loopFocus: boolean | undefined;
-	/** The text direction: Left and Right swap in `rtl`. */
-	readonly direction: TextDirection;
+	/** Whether the text runs right to left: Left and Right swap. */
+	readonly rtl: boolean;
 }
 
 /** What a tab list is given once, when it is built. */

@@ -8,7 +8,7 @@ describe("ToolbarGroupStore", () => {
 	it("is disabled with its toolbar or on its own, in the toolbar's orientation", () => {
 		const props = $state({ disabled: false, orientation: "vertical" as const });
 		const toolbar = new ToolbarStore<FakeTypes>(
-			() => ({ ...props, loopFocus: undefined, direction: "ltr" }),
+			() => ({ ...props, loopFocus: undefined, rtl: false }),
 			{ order: createFakePlatform().order },
 		);
 		const groupProps = $state({ disabled: undefined as boolean | undefined });

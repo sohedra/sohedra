@@ -87,7 +87,7 @@ export class ComboboxNavigation<T extends PlatformTypes = PlatformTypes> {
 					},
 					highlighted: highlight.current !== null,
 					inputInsidePopup: combobox.inputInsidePopup,
-					rtl: props().rtl ?? false,
+					rtl: props().rtl,
 					selectedIndex: this.selectedIndex,
 					queryChanged: combobox.inputQuery.changedAfterOpen,
 				}),

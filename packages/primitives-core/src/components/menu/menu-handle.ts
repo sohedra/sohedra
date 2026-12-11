@@ -19,13 +19,13 @@ function createDetachedMenuStore<Payload>(): MenuStore<Payload> {
 		orientation: undefined,
 		loopFocus: undefined,
 		closeParentOnEsc: undefined,
+		rtl: false,
 	};
 	return new MenuStore<Payload>(() => props, {
 		...detachedPopupDeps(),
 		parent: { type: undefined },
 		rootId: "",
 		parentNodeId: null,
-		rtl: () => false,
 		filter: null,
 		listFocus: { focusItem: () => () => {}, scrollItem: () => {} },
 	});

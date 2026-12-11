@@ -21,13 +21,13 @@ function setup(initial: Partial<MutableProps> = {}) {
 		disabled: undefined,
 		orientation: undefined,
 		loopFocus: undefined,
+		rtl: false,
 		...initial,
 	});
 	const platform = createFakePlatform();
 	const store = new MenubarStore(() => props, {
 		scheduler: platform.scheduler,
 		order: platform.order,
-		rtl: () => false,
 	});
 	root(() => store.connect());
 	flushSync();

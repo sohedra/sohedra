@@ -29,7 +29,7 @@
 	// 2. Store and context
 	const direction = DirectionContext.current();
 	const toolbar = new ToolbarStore<WebTypes>(
-		() => ({ disabled, orientation, loopFocus, direction: direction.direction }),
+		() => ({ disabled, orientation, loopFocus, rtl: direction.direction === "rtl" }),
 		{ order: webPlatform.order },
 	);
 	ToolbarRootContext.set(toolbar);

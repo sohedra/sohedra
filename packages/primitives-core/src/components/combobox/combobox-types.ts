@@ -459,7 +459,7 @@ export interface ComboboxStoreProps<T extends PlatformTypes>
 	/** Whether pressing an item submits the owning form. */
 	readonly submitOnItemClick: boolean | undefined;
 	/** Whether the text runs right to left. */
-	readonly rtl: boolean | undefined;
+	readonly rtl: boolean;
 }
 
 /** What a combobox is given once, from around its Root. */
@@ -977,7 +977,7 @@ export interface ComboboxNavigationProps {
 	/** Whether the highlight stays when the pointer leaves the list. */
 	readonly keepHighlight: boolean | undefined;
 	/** Whether the text runs right to left. */
-	readonly rtl: boolean | undefined;
+	readonly rtl: boolean;
 }
 
 /** A combobox, as its navigation reads it: the state it decides with. */

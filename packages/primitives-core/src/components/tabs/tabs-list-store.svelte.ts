@@ -45,7 +45,7 @@ export class TabsListStore<T extends PlatformTypes = PlatformTypes> {
 		this.#root = root;
 		this.roving = new RovingFocus<T, TabsTabMetadata>(
 			() => ({
-				rtl: props().direction === "rtl",
+				rtl: props().rtl,
 				disabled: false,
 				orientation: root.orientation,
 				loopFocus: props().loopFocus ?? true,

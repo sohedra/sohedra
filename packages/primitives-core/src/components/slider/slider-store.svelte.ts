@@ -114,7 +114,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	/** Whether the slider runs from bottom to top. */
 	readonly vertical: boolean = $derived(this.orientation === "vertical");
 	/** Whether a horizontal slider runs from right to left. */
-	readonly rtl: boolean = $derived.by(() => this.#props().direction === "rtl");
+	readonly rtl: boolean = $derived.by(() => this.#props().rtl);
 	/** What a dragged thumb does to its neighbours. */
 	readonly thumbCollisionBehavior: SliderThumbCollisionBehavior = $derived.by(
 		() => this.#props().thumbCollisionBehavior ?? "push",

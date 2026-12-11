@@ -67,7 +67,7 @@ function setup(
 				required: undefined,
 				name: "fruit",
 				form: undefined,
-				direction: "ltr",
+				rtl: false,
 			}),
 			{
 				value: bound(

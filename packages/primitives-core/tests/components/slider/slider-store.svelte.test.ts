@@ -67,7 +67,7 @@ function setup(initial: Partial<MutableProps> = {}, options: SetupOptions = {}) 
 		format: undefined,
 		locale: "en-US",
 		ariaLabelledBy: undefined,
-		direction: "ltr",
+		rtl: false,
 		...initial,
 	});
 	const platform = createFakePlatform({
@@ -244,10 +244,10 @@ describe("SliderStore", () => {
 	});
 
 	it("reverses the horizontal keys in rtl and steps by largeStep with Shift", () => {
-		const { props, store } = setup({ defaultValue: 50, direction: "rtl" });
+		const { props, store } = setup({ defaultValue: 50, rtl: true });
 		expect(store.keyValue(0, "ArrowRight", false)).toBe(49);
 		expect(store.keyValue(0, "ArrowLeft", true)).toBe(60);
-		props.direction = "ltr";
+		props.rtl = false;
 		expect(store.keyValue(0, "ArrowRight", false)).toBe(51);
 		expect(store.keyValue(0, "Tab", false)).toBeNull();
 	});

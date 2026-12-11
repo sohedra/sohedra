@@ -22,7 +22,7 @@ function setupToolbar(initial: Partial<MutableProps> = {}) {
 		disabled: undefined,
 		orientation: undefined,
 		loopFocus: undefined,
-		direction: "ltr",
+		rtl: false,
 		...initial,
 	});
 	const platform = createFakePlatform({

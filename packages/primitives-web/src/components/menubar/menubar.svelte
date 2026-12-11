@@ -37,11 +37,17 @@
 	// 2. Store and context
 	const direction = DirectionContext.current();
 	const menubar = new MenubarStore<WebTypes>(
-		() => ({ id: partId(id, sohedraId(uid)), modal, disabled, orientation, loopFocus }),
+		() => ({
+			id: partId(id, sohedraId(uid)),
+			modal,
+			disabled,
+			orientation,
+			loopFocus,
+			rtl: direction.direction === "rtl",
+		}),
 		{
 			scheduler: webPlatform.scheduler,
 			order: webPlatform.order,
-			rtl: () => direction.direction === "rtl",
 		},
 	);
 	menubar.connect();

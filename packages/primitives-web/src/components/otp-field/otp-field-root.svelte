@@ -77,7 +77,7 @@
 			name,
 			form,
 			ariaLabelledBy: ariaLabelledBy ?? undefined,
-			direction: direction.current,
+			rtl: direction.current === "rtl",
 		}),
 		{
 			value: bound(
