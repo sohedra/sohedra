@@ -1,15 +1,23 @@
 # @sohedra/primitives-opentui
 
-The primitives in the terminal, on [OpenTUI](https://github.com/anomalyco/opentui). Private. So far
-it holds the terminal's key map; components come with the OpenTUI binding's Platform host.
+The primitives in the terminal, on [OpenTUI](https://github.com/anomalyco/opentui), through the
+binding `@sohedra/opentui`. Private. So far Tabs (no Indicator yet) and the terminal's key map.
 
-- It follows the primitives' layout (`contributing/architecture.md` § Folders and files):
-  `src/foundation/<unit>/`, the units and names of core and the web. `readMove` turns a key OpenTUI
-  parsed into the move core's stores read, as the web's `readMove` does for a DOM key.
-- **No OpenTUI at runtime.** `@opentui/core` loads native code through Node's FFI; `src/` imports
-  only its types, and lint fails on a value import. The tests load it, for its parser.
-- Alt is OpenTUI's `option` (it also sets `meta` for Alt); Meta is `super`, which only terminals
-  speaking the kitty keyboard protocol report.
-- **Tests** (`tests/foundation/<unit>/`) feed what a terminal sends through OpenTUI's parser into
-  the key map and on into core's stores, in Node with Vitest. Each file runs in a process of its
-  own, with `--experimental-ffi` for Node.js before 26.13.
+- It follows the primitives' layout (`contributing/architecture.md` § Folders and files) and the
+  mirror rule: `src/components/<x>/` and `src/foundation/<unit>/`, the units and names of core and
+  the web. `readMove` turns a key OpenTUI parsed into the move core's stores read, as the web's
+  `readMove` does for a DOM key.
+- **The Platform** (`foundation/kernel/kernel-platform.ts`) is one per renderer, which a part
+  reaches with `usePlatform()`: order and containment from the binding's nodes, frames from the
+  renderer (one per batch, as the web's), and the focus record fed by the renderer's
+  `focused_renderable`, which OpenTUI reports before the renderable's own `focused`.
+- **OpenTUI only through the binding.** `src/` imports OpenTUI's types and nothing else of it; lint
+  fails on a value import. Keys reach only the focused renderable, so a part that moves focus
+  between items handles the keys on each item.
+- An attribute written on an element is lowercased by svelte-check: a camelCase one is spread
+  (`{...layout}`).
+- **Tests** (`tests/components/<x>/`, `tests/foundation/<unit>/`) draw on OpenTUI's test renderer
+  and drive it with its mock keys and mouse, in Node with Vitest; components compile through the
+  binding's renderer (`vitest.config.ts`). A click finds its renderable in the last frame drawn, so
+  draw before one. Each file runs in a process of its own, with `--experimental-ffi` for Node.js
+  before 26.13.

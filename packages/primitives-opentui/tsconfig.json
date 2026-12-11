@@ -1,14 +1,17 @@
 {
+	// Components are checked against the binding's elements: no DOM.
+	"svelteOptions": { "namespace": "svelteOpenTUI" },
 	"compilerOptions": {
 		"target": "ES2023",
 		"lib": ["ES2023"],
 		"module": "ESNext",
 		"moduleResolution": "bundler",
-		"types": ["node", "svelte"],
+		"types": ["node", "svelte", "@sohedra/opentui/elements"],
 		"noEmit": true,
 		"strict": true,
 		"noUncheckedIndexedAccess": true,
 		"isolatedModules": true,
+		"allowImportingTsExtensions": true,
 		"verbatimModuleSyntax": true,
 		"skipLibCheck": true
 	},

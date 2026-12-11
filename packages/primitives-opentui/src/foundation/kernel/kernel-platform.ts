@@ -1,0 +1,103 @@
+// Core's Platform in the terminal, one per renderer: order, containment and focus come from the
+// binding's tree, frames from the renderer, and the focus record from the renderer's focus changes.
+import type { CliRenderer, Renderable } from "@opentui/core";
+import { elementOf, useRenderer } from "@sohedra/opentui";
+import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import {
+	FocusMirror,
+	type Platform,
+	type Scheduler,
+} from "@sohedra/primitives-core/foundation/kernel";
+
+import type { OpenTUITypes } from "./kernel-types.js";
+
+const platforms = new WeakMap<CliRenderer, Platform<OpenTUITypes>>();
+
+/**
+ * One renderer frame runs every frame callback requested before it, in request order, before any
+ * microtask one of them queues: OpenTUI runs its own callbacks a microtask apart.
+ */
+function terminalScheduler(renderer: CliRenderer): Scheduler {
+	let queue: { run: (() => void) | null }[] = [];
+	const runFrame = () => {
+		const ran = queue;
+		queue = [];
+		// As the browser's frames do, one callback's error stops none of the others.
+		let failure: { error: unknown } | undefined;
+		for (const entry of ran) {
+			try {
+				entry.run?.();
+			} catch (error) {
+				failure ??= { error };
+			}
+		}
+		if (failure) throw failure.error;
+	};
+	return {
+		timeout(callback, ms) {
+			const handle = setTimeout(callback, ms);
+			return () => clearTimeout(handle);
+		},
+		frame(callback) {
+			const entry: { run: (() => void) | null } = { run: callback };
+			if (queue.push(entry) === 1) renderer.requestAnimationFrame(runFrame);
+			return () => {
+				entry.run = null;
+			};
+		},
+		microtask(callback) {
+			let live = true;
+			queueMicrotask(() => {
+				if (live) callback();
+			});
+			return () => {
+				live = false;
+			};
+		},
+		// OpenTUI's events carry no time: a part reads `now()` when one arrives.
+		now: () => performance.now(),
+	};
+}
+
+const tree = {
+	contains: (
+		ancestor: OpenTUIElement | null | undefined,
+		node: OpenTUIElement | null | undefined,
+	) => ancestor != null && ancestor.contains(node),
+};
+
+/** The platform of the terminal `renderer` draws on, made on the first call. */
+export function terminalPlatform(renderer: CliRenderer): Platform<OpenTUITypes> {
+	const made = platforms.get(renderer);
+	if (made) return made;
+	const scheduler = terminalScheduler(renderer);
+	const record = new FocusMirror<OpenTUITypes>({ scheduler, tree });
+	// OpenTUI reports a focus move before the focused renderable's own `focused` event, as the web
+	// does. A terminal shows focus however it moved.
+	renderer.on("focused_renderable", (renderable: Renderable | null) =>
+		record.moved({ element: elementOf(renderable), visible: true }),
+	);
+	renderer.on("focus", () => record.appFocusChanged(true));
+	renderer.on("blur", () => record.appFocusChanged(false));
+	const platform: Platform<OpenTUITypes> = {
+		scheduler,
+		order: { compare: (a, b) => a.compareOrder(b) },
+		tree,
+		focus: { focus: (target) => target.focus(), record },
+		locale: {
+			numberFormat: (locales, options) =>
+				new Intl.NumberFormat(locales as Intl.LocalesArgument, options as Intl.NumberFormatOptions),
+			collator: (locales, options) =>
+				new Intl.Collator(locales as Intl.LocalesArgument, options as Intl.CollatorOptions),
+		},
+		form: { requestSubmit() {} },
+		events: { none: () => undefined },
+	};
+	platforms.set(renderer, platform);
+	return platform;
+}
+
+/** The platform of the app the component runs in. Call it while a component starts. */
+export function usePlatform(): Platform<OpenTUITypes> {
+	return terminalPlatform(useRenderer());
+}

@@ -84,11 +84,8 @@ const EXEMPTIONS: Record<string, string> = {
 		"The web runs its browser tests in WebKit too, apart from the Chromium run `test` makes.",
 	"packages/primitives-web#script:test:webkit:async":
 		"The WebKit run in Svelte's async mode, as `test:async` is for Chromium.",
-	"packages/primitives-opentui#folder:src/components":
-		"No component yet: the package holds the terminal's key map until the components come with the OpenTUI host.",
-	"packages/primitives-opentui#folder:tests/components": "No component yet, so no component tests.",
 	"packages/primitives-opentui#field:engines":
-		"Its tests load OpenTUI's parser, native code through Node's FFI, which needs Node.js 26.4 or later.",
+		"It runs on OpenTUI, native code through Node's FFI, which needs Node.js 26.4 or later.",
 };
 
 interface Manifest {
