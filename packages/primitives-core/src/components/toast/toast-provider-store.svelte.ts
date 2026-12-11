@@ -36,7 +36,7 @@ const DEFAULT_LIMIT = 3;
 export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => ToastProviderStoreProps;
-	readonly #platform: Pick<Platform<T>, "scheduler" | "focus" | "tree">;
+	readonly #platform: Pick<Platform<T>, "focus" | "tree">;
 	readonly #returnFocus: (element: T["element"]) => boolean;
 
 	// 2. Owned objects

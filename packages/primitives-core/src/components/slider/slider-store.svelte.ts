@@ -57,8 +57,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #formEvent: SliderStoreDeps<T>["formEvent"];
 	/** The labelable the slider is in. */
 	readonly labelable: LabelableView;
-	/** The platform: its document order sorts the thumbs, its locale service formats the values. */
-	readonly platform: Pick<Platform<T>, "order" | "focus" | "scheduler" | "locale">;
+	readonly #platform: Pick<Platform<T>, "locale">;
 
 	// 2. Owned objects
 	/**
@@ -175,7 +174,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 		this.#fieldset = deps.fieldset;
 		this.#formEvent = deps.formEvent;
 		this.labelable = deps.labelable;
-		this.platform = deps.platform;
+		this.#platform = deps.platform;
 		this.#value = new Controllable<SliderValue>({
 			source: deps.value,
 			default: () => this.#props().defaultValue ?? this.min,
@@ -238,7 +237,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** `value` formatted with the slider's `locale` and `format`. */
 	formatValue(value: number): string {
-		return formatNumber(this.platform.locale, value, this.locale, this.format);
+		return formatNumber(this.#platform.locale, value, this.locale, this.format);
 	}
 
 	/**

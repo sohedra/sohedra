@@ -28,7 +28,7 @@ import type {
 export class NumberFieldStepperStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => NumberFieldStepperStoreProps;
-	readonly #platform: Pick<Platform<T>, "scheduler" | "locale">;
+	readonly #platform: Pick<Platform<T>, "locale">;
 	/** The number field the stepper steps. */
 	readonly root: NumberFieldStore<T>;
 	/** Whether the stepper increments. */

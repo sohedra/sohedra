@@ -279,7 +279,7 @@ export interface NumberFieldStoreDeps<T extends PlatformTypes> {
 	readonly labelable: LabelableView;
 	/** The input's id when neither the `id` prop nor the labelable gives one. */
 	readonly defaultId: string;
-	/** The platform: its locale service formats and parses, its focus says where the text is. */
+	/** The platform: its locale service formats and parses; its text entry reads focus. */
 	readonly platform: Pick<Platform<T>, "locale" | "focus">;
 }
 
