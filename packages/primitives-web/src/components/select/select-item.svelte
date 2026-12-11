@@ -13,6 +13,7 @@
 
 	import { useButton } from "../../foundation/button/index.js";
 	import {
+		getPointerType,
 		isVirtualClick,
 		mergePropsN,
 		ownerWindow,
@@ -81,14 +82,14 @@
 		}
 	};
 	const onpointerenter: PointerEventHandler<HTMLElement> = (event) =>
-		item.pointerEntered(event.pointerType);
+		item.pointerEntered(getPointerType(event));
 	const onpointermove: PointerEventHandler<HTMLElement> = (event) => {
 		if (event.pointerType === "mouse" && event.buttons === 1) {
 			item.dragged(event.movementY);
 		}
 	};
 	const onpointerdown: PointerEventHandler<HTMLElement> = (event) =>
-		item.pressStarted(event.pointerType);
+		item.pressStarted(getPointerType(event));
 	const onclick: MouseEventHandler<HTMLElement> = (event) => {
 		item.press(
 			{

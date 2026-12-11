@@ -26,9 +26,9 @@ export function getHoverTiming(
 export function getDelay(
 	value: HoverDelay | (() => HoverDelay) | undefined,
 	prop: "open" | "close",
-	pointerType?: PointerType,
+	pointerType: PointerType,
 ): number | undefined {
-	if (pointerType != null && !isMouseLikePointerType(pointerType)) {
+	if (!isMouseLikePointerType(pointerType)) {
 		return 0;
 	}
 	const resolved = typeof value === "function" ? value() : value;

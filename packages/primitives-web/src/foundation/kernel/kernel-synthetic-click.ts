@@ -1,3 +1,5 @@
+import type { PointerType } from "@sohedra/primitives-core/foundation/kernel";
+
 import { ownerWindow } from "./kernel-dom.js";
 import type { ClickModifiers } from "./kernel-types.js";
 
@@ -9,7 +11,7 @@ import type { ClickModifiers } from "./kernel-types.js";
 export function dispatchSyntheticClick(
 	target: Element,
 	sourceEvent: ClickModifiers,
-	{ detail = 0, pointerType = "" }: { detail?: number; pointerType?: string } = {},
+	{ detail = 0, pointerType = "" }: { detail?: number; pointerType?: PointerType } = {},
 ): void {
 	target.dispatchEvent(
 		new (ownerWindow(target).PointerEvent)("click", {

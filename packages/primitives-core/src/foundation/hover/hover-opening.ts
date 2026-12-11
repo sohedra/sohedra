@@ -11,7 +11,7 @@ import type { HoverEvent, CloseTracker, HoverOpeningDeps } from "./hover-types.j
  */
 export class HoverOpening<T extends PlatformTypes = PlatformTypes> {
 	// Read when input arrives and never rendered, so not reactive.
-	#pointerType: PointerType | undefined = undefined;
+	#pointerType: PointerType = "";
 	#interactedInside = false;
 	#blockMouseMove = true;
 	#restTimeoutPending = false;
@@ -29,7 +29,7 @@ export class HoverOpening<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	/** The pointer that entered or pressed a trigger last. */
-	get pointerType(): PointerType | undefined {
+	get pointerType(): PointerType {
 		return this.#pointerType;
 	}
 
@@ -62,7 +62,7 @@ export class HoverOpening<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	/** A pointer entered or pressed a trigger. */
-	setPointerType = (type: PointerType | undefined): void => {
+	setPointerType = (type: PointerType): void => {
 		this.#pointerType = type;
 	};
 
@@ -141,7 +141,7 @@ export class HoverOpening<T extends PlatformTypes = PlatformTypes> {
 
 	/** Forgets the pointer and the inside press once the popup closes, and lifts the block. */
 	resetAfterClose = (): void => {
-		this.#pointerType = undefined;
+		this.#pointerType = "";
 		this.#restTimeoutPending = false;
 		this.#interactedInside = false;
 		this.clearPointerBlock();

@@ -88,7 +88,7 @@ describe("HoverOpening", () => {
 		store.popup.hover!.setInteractedInside(true);
 		store.popup.setOpen(false, details(REASONS.outsidePress));
 		flushSync();
-		expect(store.popup.hover!.pointerType).toBeUndefined();
+		expect(store.popup.hover!.pointerType).toBe("");
 		expect(store.popup.hover!.interactedInside).toBe(false);
 	});
 });

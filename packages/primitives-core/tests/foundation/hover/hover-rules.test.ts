@@ -13,9 +13,9 @@ import { getHoverTiming, isHoverOpenEvent } from "../../../src/foundation/hover/
 
 describe("getDelay", () => {
 	it("resolves delays, with no delay for touch", () => {
-		expect(getDelay(100, "open")).toBe(100);
+		expect(getDelay(100, "open", "")).toBe(100);
 		expect(getDelay({ close: 50 }, "close", "mouse")).toBe(50);
-		expect(getDelay({ close: 50 }, "open")).toBeUndefined();
+		expect(getDelay({ close: 50 }, "open", "")).toBeUndefined();
 		expect(getDelay(100, "open", "touch")).toBe(0);
 	});
 });

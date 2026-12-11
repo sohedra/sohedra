@@ -27,7 +27,7 @@ export class CursorTracking<T extends PlatformTypes = PlatformTypes> {
 
 	// The pointer's type decides what the popup follows, so it is reactive; the counter makes the
 	// platform follow the pointer over the page again.
-	#pointerType: PointerType | undefined = $state();
+	#pointerType: PointerType = $state("");
 	#rejoins = $state(0);
 	// Read when input arrives and never rendered: tracking that turned off while open stays off
 	// until the next opening, and whether the platform is following the pointer over the page.
@@ -61,7 +61,7 @@ export class CursorTracking<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	/** The type of the pointer last seen on a trigger, as it is when a reference is built. */
-	get pointerType(): PointerType | undefined {
+	get pointerType(): PointerType {
 		return this.#pointerType;
 	}
 
@@ -71,7 +71,7 @@ export class CursorTracking<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	/** A pointer went down on a trigger or entered it. */
-	pointerSeen = (type: PointerType | undefined): void => {
+	pointerSeen = (type: PointerType): void => {
 		if (this.enabled) {
 			this.#pointerType = type;
 		}

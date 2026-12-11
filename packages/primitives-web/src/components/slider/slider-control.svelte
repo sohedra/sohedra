@@ -37,6 +37,7 @@
 		attachmentProps,
 		changePointerCapture,
 		contains,
+		getPointerType,
 		getTarget,
 		isElement,
 		ownerDocument,
@@ -259,7 +260,7 @@
 			changePointerCapture(control, event.pointerId, "setPointerCapture");
 		}
 		// A touch or pen press can be followed by a compatibility `touchstart` (Apple Pencil).
-		pointerGesture = isTouchLikePointerType(event.pointerType as "touch" | "pen" | "mouse" | "");
+		pointerGesture = isTouchLikePointerType(getPointerType(event));
 		// Native, not `on()`: the moves after this press must be heard at once.
 		const doc = ownerDocument(control);
 		doc.addEventListener("pointermove", handleMove, { passive: true });

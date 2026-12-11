@@ -8,6 +8,7 @@ import {
 	contains,
 	createChangeEventDetails,
 	getInteractionEventType,
+	getPointerType,
 	getTarget,
 	isTypeableElement,
 	isVirtualPointerEvent,
@@ -147,7 +148,7 @@ export function useListTriggerPress(view: ListTriggerPressView): ListTriggerPres
 			{
 				eventType: getInteractionEventType(event),
 				keyboardClick: event.detail === 0,
-				pointerType: event instanceof PointerEvent ? event.pointerType : undefined,
+				pointerType: event instanceof PointerEvent ? getPointerType(event) : undefined,
 			},
 		);
 	};

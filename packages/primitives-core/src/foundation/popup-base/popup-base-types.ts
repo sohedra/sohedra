@@ -10,6 +10,7 @@ import type {
 	AnyPlatformEvent,
 	Emitter,
 	ChangeEventDetails,
+	PointerType,
 } from "../kernel/index.js";
 import type { TransitionStatus } from "../presence/index.js";
 import type { PopupTree } from "./popup-base-tree.js";
@@ -56,7 +57,7 @@ export interface OpenChangeFacts {
 	 */
 	readonly keyboardClick?: boolean | undefined;
 	/** The pointer type of the `click` that caused the change (`touch` for a tap's), if one did. */
-	readonly pointerType?: string | undefined;
+	readonly pointerType?: PointerType | undefined;
 }
 
 /** A popup's own events: open changes, which its focus and hover interactions follow. */
