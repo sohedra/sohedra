@@ -1,5 +1,6 @@
 // DialogStore: what `modal` and the variant turn on, which outside presses dismiss, a trigger
-// press, the trigger a close carries, the count of open dialogs nested in it, and the handle.
+// press, a Close press, which Backdrop renders, the trigger a close carries, the count of open
+// dialogs nested in it, and the handle.
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
@@ -145,6 +146,56 @@ describe("DialogStore", () => {
 			store.popup.setOpen(true, press(trigger), { eventType: "click" });
 			expect(store.pressOpen(true)).toBe(false);
 			expect(store.pressOpen(false)).toBe(true);
+		});
+
+		it("disables the dialog", () => {
+			const onOpenChange = vi.fn();
+			const { store } = setup({ onOpenChange });
+			const trigger = element("t");
+			store.popup.triggers.add("t", trigger);
+			const pressed = store.pressTrigger({ element: trigger, disabled: true }, press(trigger), {
+				eventType: "click",
+			});
+			flushSync();
+			expect(pressed).toBe(false);
+			expect(store.popup.open).toBe(false);
+			expect(onOpenChange).not.toHaveBeenCalled();
+		});
+	});
+
+	it("does not request another close when clicked after the dialog has closed", () => {
+		const onOpenChange = vi.fn();
+		const { store } = setup({ defaultOpen: true, onOpenChange });
+		const closePress = () => createChangeEventDetails(REASONS.closePress, event() as MouseEvent);
+		expect(store.pressClose(closePress())).toBe(true);
+		flushSync();
+		expect(store.pressClose(closePress())).toBe(false);
+		expect(onOpenChange).toHaveBeenCalledTimes(1);
+	});
+
+	describe("Backdrop", () => {
+		it("always renders by default when not nested", () => {
+			expect(setup().store.rendersBackdrop(false)).toBe(true);
+		});
+
+		it.each([
+			{ title: "renders only the root backdrop by default", depth: 1 },
+			{ title: "renders only the root backdrop with multiple nesting levels", depth: 3 },
+		])("$title", ({ depth }) => {
+			const stores = [setup().store];
+			for (let i = 0; i < depth; i += 1) {
+				stores.push(setup({}, { parent: stores[i] }).store);
+			}
+			expect(stores.map((store) => store.rendersBackdrop(false))).toEqual([
+				true,
+				...Array(depth).fill(false),
+			]);
+		});
+
+		it("always renders when true", () => {
+			const parent = setup();
+			const child = setup({}, { parent: parent.store });
+			expect(child.store.rendersBackdrop(true)).toBe(true);
 		});
 	});
 

@@ -53,7 +53,7 @@
 	// A press opens the dialog, or closes it from the trigger that owns it.
 	const onclick: MouseEventHandler<HTMLElement> = (event) => {
 		dialog.pressTrigger(
-			event.currentTarget,
+			{ element: event.currentTarget, disabled },
 			createChangeEventDetails(REASONS.triggerPress, event, event.currentTarget),
 			{ eventType: getInteractionEventType(event) },
 		);
