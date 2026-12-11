@@ -12,7 +12,7 @@ import {
 import {
 	type AnyPlatformEvent,
 	createChangeEventDetails,
-	type KeyInput,
+	type KeyFacts,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
@@ -22,26 +22,17 @@ import {
 import { gridVerticalStep } from "./list-grid-rules.js";
 import { ListItemFocus } from "./list-item-focus.js";
 import type {
-	HighlightInput,
+	HighlightModality,
 	ListFocus,
 	ListFocusTarget,
-	ListItemLeaveSource,
+	ListItemLeaveFacts,
 	ListKeyResult,
 	ListNavigationProps,
-	ListPopupKeySource,
+	ListPopupKeyFacts,
 	ListCursor,
 	ListPopupView,
+	ListNavigationDeps,
 } from "./list-types.js";
-
-/** What a list's navigation is given once. */
-export interface ListNavigationDeps<T extends PlatformTypes = PlatformTypes> {
-	/** The popup the list belongs to: the component's store. */
-	readonly popup: ListPopupView<T>;
-	/** The platform's scheduler: an opening's first highlight waits for the items. */
-	readonly scheduler: Scheduler;
-	/** How the platform moves focus to an item and brings it into view. */
-	readonly focus: ListFocus<T>;
-}
 
 const NOTHING: ListKeyResult<never> = { stop: false };
 
@@ -117,7 +108,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	// Reports the cursor to the popup, with the input that moved it.
-	#navigate(input: HighlightInput, event: AnyPlatformEvent<T> | undefined): void {
+	#navigate(input: HighlightModality, event: AnyPlatformEvent<T> | undefined): void {
 		const index = this.#cursor.index;
 		this.#popup.navigate(index === -1 ? null : index, input, event);
 	}
@@ -156,7 +147,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	// The item at `index` took focus, or the pointer moved over it: it becomes the highlight.
-	#itemActivated(index: number, input: HighlightInput, event: AnyPlatformEvent<T>): void {
+	#itemActivated(index: number, input: HighlightModality, event: AnyPlatformEvent<T>): void {
 		if (!this.#popup.open) {
 			return;
 		}
@@ -192,7 +183,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	 * focus is inside it. Virtual focus stays where it is.
 	 */
 	itemPointerLeave = (
-		source: ListItemLeaveSource,
+		source: ListItemLeaveFacts,
 		event: AnyPlatformEvent<T>,
 	): { readonly focus: "popup" } | null => {
 		const cursor = this.#cursor;
@@ -224,8 +215,8 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	 * (focus returns to the trigger), unless focus is virtual; the other keys navigate.
 	 */
 	popupKeyDown = (
-		input: KeyInput,
-		source: ListPopupKeySource,
+		input: KeyFacts,
+		source: ListPopupKeyFacts,
 		event: PlatformEvent<T, typeof REASONS.listNavigation>,
 	): ListKeyResult<T> => {
 		if (!this.enabled) {
@@ -250,7 +241,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	 * element holding focus (a filter input) navigate the open list.
 	 */
 	triggerKeyDown = (
-		input: KeyInput,
+		input: KeyFacts,
 		source: { readonly trigger: T["element"]; readonly focusInside: boolean },
 		event: PlatformEvent<T, typeof REASONS.listNavigation>,
 	): ListKeyResult<T> => {
@@ -263,7 +254,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		const parentOrientation = props.parentOrientation ?? "vertical";
 		this.#cursor.pointerModality = false;
 		if (this.#virtual && open && !nested) {
-			const fromFocus: ListPopupKeySource = {
+			const fromFocus: ListPopupKeyFacts = {
 				fromInside: source.focusInside,
 				focusOutsideItems: true,
 				onPopupFocusElement: false,
@@ -309,7 +300,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 			this.#openFromKey(source.trigger, event);
 			return { stop: true };
 		}
-		const fromTrigger: ListPopupKeySource = {
+		const fromTrigger: ListPopupKeyFacts = {
 			fromInside: source.focusInside,
 			focusOutsideItems: true,
 			onPopupFocusElement: false,
@@ -361,8 +352,8 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 
 	// A key on the popup, or an arrow on the trigger of the open list.
 	#listKeyDown(
-		input: KeyInput,
-		source: ListPopupKeySource,
+		input: KeyFacts,
+		source: ListPopupKeyFacts,
 		event: PlatformEvent<T, typeof REASONS.listNavigation>,
 	): ListKeyResult<T> {
 		const cursor = this.#cursor;
@@ -439,7 +430,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	// the parent to an item stops, or its default scrolls the parent on past that item.
 	#closeNested(
 		toParent: boolean,
-		input: KeyInput,
+		input: KeyFacts,
 		event: PlatformEvent<T, typeof REASONS.listNavigation>,
 	): ListKeyResult<T> {
 		const popup = this.#popup;

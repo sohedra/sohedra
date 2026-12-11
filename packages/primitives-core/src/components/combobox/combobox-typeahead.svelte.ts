@@ -1,48 +1,16 @@
 import { untrack } from "svelte";
 
-import {
-	type CollectionStore,
-	Typeahead,
-	type TypeaheadList,
-} from "../../foundation/collection/index.js";
+import { Typeahead, type TypeaheadList } from "../../foundation/collection/index.js";
 import {
 	createChangeEventDetails,
-	type KeyInput,
+	type KeyFacts,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
-	type Scheduler,
 	watch,
 } from "../../foundation/kernel/index.js";
 import { stringifyAsLabel } from "../../foundation/list/index.js";
-import type { ComboboxItemMetadata, ComboboxRootChangeEventDetails } from "./combobox-types.js";
-
-/** A combobox, as its closed-trigger typeahead reads it. The names are the store's own. */
-export interface ComboboxTypeaheadComboboxPort<T extends PlatformTypes> {
-	/** The rendered items, whose labels are matched without `items`. */
-	readonly collection: CollectionStore<T, ComboboxItemMetadata>;
-	/** The values of the list as rendered. */
-	readonly values: readonly unknown[];
-	/** Whether the Root has `items`, whose labels are matched. */
-	readonly hasItems: boolean;
-	readonly activeIndex: number | null;
-	readonly selectedIndex: number | null;
-	readonly open: boolean;
-	/** Whether typing on the closed trigger selects. */
-	readonly typeaheadEnabled: boolean;
-	/** Turns a value into its label. */
-	readonly itemToStringLabel: ((value: unknown) => string) | undefined;
-	/** Proposes `value` as the selected value. */
-	setSelectedValue(value: unknown, details: ComboboxRootChangeEventDetails<T>): boolean;
-}
-
-/** What the typeahead is given once, by its combobox. */
-export interface ComboboxTypeaheadDeps<T extends PlatformTypes> {
-	/** The combobox it belongs to. */
-	readonly combobox: ComboboxTypeaheadComboboxPort<T>;
-	/** The platform's timers: a typing session times out. */
-	readonly scheduler: Scheduler;
-}
+import type { ComboboxTypeaheadComboboxView, ComboboxTypeaheadDeps } from "./combobox-types.js";
 
 /**
  * Typing on a closed single combobox's trigger selects the item it matches: the labels of
@@ -50,7 +18,7 @@ export interface ComboboxTypeaheadDeps<T extends PlatformTypes> {
  */
 export class ComboboxTypeahead<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
-	readonly #combobox: ComboboxTypeaheadComboboxPort<T>;
+	readonly #combobox: ComboboxTypeaheadComboboxView<T>;
 
 	// 2. Owned objects
 	readonly #typeahead: Typeahead;
@@ -92,7 +60,7 @@ export class ComboboxTypeahead<T extends PlatformTypes = PlatformTypes> {
 
 	// 4. Commands
 	/** A key went down on the trigger. Returns whether to stop the key. */
-	keyDown = (input: KeyInput, event: PlatformEvent<T, typeof REASONS.none>): boolean => {
+	keyDown = (input: KeyFacts, event: PlatformEvent<T, typeof REASONS.none>): boolean => {
 		const combobox = this.#combobox;
 		if (!untrack(() => combobox.typeaheadEnabled)) {
 			return false;

@@ -113,3 +113,6 @@ export interface CheckboxIndicatorProps extends SohedraComponentProps<
 	 */
 	keepMounted?: boolean | undefined;
 }
+
+/** The button a browser clicks for a form's implicit submission (Enter in a field). */
+export type DefaultFormSubmitter = HTMLButtonElement | HTMLInputElement;

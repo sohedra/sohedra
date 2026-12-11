@@ -2,17 +2,15 @@
 // platform keeps a gesture's `SwipeTrack` between moves; only the gesture's settled outcome (the
 // direction, whether it dismisses) reaches a store.
 import type { Point } from "../kernel/index.js";
-
-/** A pointer position and when it was there, which a swipe's velocity is measured from. */
-export interface GestureSample {
-	readonly x: number;
-	readonly y: number;
-	/** The time of the sample, in the scheduler's milliseconds. */
-	readonly time: number;
-}
-
-export type SwipeDirection = "up" | "down" | "left" | "right";
-export type SwipeAxis = "horizontal" | "vertical";
+import type {
+	GestureSample,
+	SwipeDirection,
+	SwipeTransform,
+	SwipeMove,
+	SwipeTrack,
+	SwipeMoveOptions,
+	SwipeVelocity,
+} from "./gesture-types.js";
 
 /** How far (px) a swipe must move towards a direction to dismiss. */
 const SWIPE_THRESHOLD = 40;
@@ -22,47 +20,6 @@ const REVERSE_CANCEL_THRESHOLD = 10;
 const OPPOSITE_DIRECTION_DAMPING_FACTOR = 0.5;
 /** How far (px) a pointer must move before a press counts as a swipe. */
 const MIN_DRAG_THRESHOLD = 1;
-
-/** An element's resting translation and scale, read when the gesture starts. */
-export interface SwipeTransform {
-	readonly x: number;
-	readonly y: number;
-	readonly scale: number;
-}
-
-/** One pointer move: where it is, and how it moved since the last event. */
-export interface SwipeMove {
-	readonly x: number;
-	readonly y: number;
-	readonly movementX: number;
-	readonly movementY: number;
-}
-
-/** A gesture in progress, from the press to the release. */
-export interface SwipeTrack {
-	/** Where the drag is measured from (moved to the first move's position). */
-	readonly start: Point;
-	/** Whether the next move is the first (it resets `start`: touch reports the press late). */
-	readonly firstMove: boolean;
-	/** Where the pointer last turned around, to measure a change of mind from. */
-	readonly cancelBaseline: Point;
-	/** The element's transform when the gesture started. */
-	readonly initial: SwipeTransform;
-	/** Where the element is dragged to (absolute translation). */
-	readonly offset: Point;
-	/** Whether the pointer has moved far enough to count as a swipe. */
-	readonly real: boolean;
-	/** The axis the swipe locked to, when both axes can swipe. */
-	readonly lockedAxis: SwipeAxis | null;
-	/** The direction the swipe set out in. */
-	readonly intended: SwipeDirection | undefined;
-	/** The furthest the swipe went towards `intended`. */
-	readonly maxDisplacement: number;
-	/** Whether the user changed their mind: releasing snaps back. */
-	readonly cancelled: boolean;
-	/** The direction to show (`data-swipe-direction`). */
-	readonly direction: SwipeDirection | undefined;
-}
 
 /** How far a movement goes towards `direction`. */
 export function getDisplacement(direction: SwipeDirection, deltaX: number, deltaY: number): number {
@@ -120,21 +77,6 @@ export function startSwipe(point: Point, initial: SwipeTransform): SwipeTrack {
 		cancelled: false,
 		direction: undefined,
 	};
-}
-
-/** How a gesture's moves are read. */
-export interface SwipeMoveOptions {
-	/**
-	 * The dismiss line (px): moving this far towards `intended` from where the pointer last turned
-	 * around undoes a change of mind. @default SWIPE_THRESHOLD
-	 */
-	readonly threshold?: number | undefined;
-	/**
-	 * Keeps the press position as the start instead of moving it to the first move's position. A
-	 * gesture whose element doesn't follow the pointer (Drawer.SwipeArea) keeps the whole travel,
-	 * so a quick flick that lands in one move still counts.
-	 */
-	readonly keepPressStart?: boolean | undefined;
 }
 
 /**
@@ -256,14 +198,6 @@ export function releaseSwipe(
 export const MIN_RELEASE_VELOCITY_DURATION_MS = 4;
 /** Moves smaller than this (px) on both axes count as standing still. */
 export const MIN_VELOCITY_SAMPLE_DISTANCE = 1;
-
-/** The drag's last sample and the velocity (px/ms) between the last two. */
-export interface SwipeVelocity {
-	readonly sample: GestureSample | null;
-	readonly velocity: Point;
-	/** Whether the last sample stood still (the first one that does is skipped). */
-	readonly stationary: boolean;
-}
 
 export const NO_VELOCITY: SwipeVelocity = {
 	sample: null,

@@ -11,6 +11,7 @@ import {
 	ownerDocument,
 	ownerWindow,
 } from "../../foundation/kernel/index.js";
+import type { KeyboardTouchTarget } from "./drawer-types.js";
 
 const INPUT_TAP_HIT_SLOP = 16;
 const KEYBOARD_INPUT_TYPES = new Set([
@@ -22,12 +23,6 @@ const KEYBOARD_INPUT_TYPES = new Set([
 	"text",
 	"url",
 ]);
-
-/** A tap that opens the keyboard: the field to focus, and the element the tap clicks. */
-export interface KeyboardTouchTarget {
-	readonly focusTarget: HTMLElement;
-	readonly clickTarget: HTMLElement;
-}
 
 /**
  * The lift point landed on another interactive element or label: the tap is theirs, and the

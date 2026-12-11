@@ -3,7 +3,7 @@
 
 import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
 
-import type { PortalStore } from "./portal-store.svelte.js";
+import type { PortalElements } from "./portal-elements.svelte.js";
 
 /** The portal a part is rendered in: a popup's Portal sets its store. */
-export const PortalContext = defineContext<PortalStore>("Portal");
+export const PortalContext = defineContext<PortalElements>("Portal");

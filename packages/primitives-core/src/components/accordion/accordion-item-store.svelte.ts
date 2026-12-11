@@ -2,42 +2,13 @@ import { CollectionItem } from "../../foundation/collection/index.js";
 import { bound, callUser, type PlatformTypes } from "../../foundation/kernel/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
 import { type CollapsibleRootChangeEventDetails, CollapsibleStore } from "../collapsible/index.js";
-import type { AccordionRootView } from "./accordion-store.svelte.js";
 import type {
-	AccordionItemChangeEventDetails,
 	AccordionItemState,
 	AccordionPanelState,
+	AccordionItemStoreProps,
+	AccordionItemStoreDeps,
+	AccordionRootView,
 } from "./accordion-types.js";
-
-/** The Accordion.Item props the store reads. */
-export interface AccordionItemStoreProps<T extends PlatformTypes> {
-	/** The item's value: the one the accordion's value holds while it is open. */
-	readonly value: unknown;
-	/** Whether the item ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** Called with a proposed open state, before the accordion is asked. */
-	readonly onOpenChange:
-		| ((open: boolean, details: AccordionItemChangeEventDetails<T>) => void)
-		| undefined;
-}
-
-/** The ids an item generates for the parts that don't set their own. */
-export interface AccordionItemIds {
-	/** The item's value when it has none. */
-	readonly value: string;
-	/** The trigger's id. */
-	readonly trigger: string;
-	/** The panel's id. */
-	readonly panel: string;
-}
-
-/** What an item is given once, when it is built. */
-export interface AccordionItemStoreDeps<T extends PlatformTypes> {
-	/** The accordion the item belongs to. */
-	readonly root: AccordionRootView<T>;
-	/** The ids the item generated once. */
-	readonly ids: AccordionItemIds;
-}
 
 /**
  * One accordion item: a collapsible whose open state is whether the accordion's value holds the

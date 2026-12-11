@@ -1,4 +1,11 @@
-import type { Orientation } from "../../foundation/kernel/index.js";
+import type {
+	Orientation,
+	TextDirection,
+	PlatformTypes,
+	OrderService,
+} from "../../foundation/kernel/index.js";
+import type { ToolbarGroupStore } from "./toolbar-group-store.svelte.js";
+import type { ToolbarStore } from "./toolbar-store.svelte.js";
 
 /** The orientation of a toolbar. */
 export type ToolbarRootOrientation = Orientation;
@@ -45,4 +52,50 @@ export interface ToolbarInputState extends ToolbarRootState {
 export interface ToolbarLinkState {
 	/** The orientation of the toolbar. */
 	orientation: ToolbarRootOrientation;
+}
+
+/** The Toolbar.Root props the store reads. */
+export interface ToolbarStoreProps {
+	/** Whether the toolbar's items ignore user interaction. */
+	readonly disabled: boolean | undefined;
+	/** The axis the arrow keys move along. */
+	readonly orientation: ToolbarRootOrientation | undefined;
+	/** Whether the arrow keys wrap around the ends. */
+	readonly loopFocus: boolean | undefined;
+	/** The text direction: Left and Right swap in `rtl`. */
+	readonly direction: TextDirection;
+}
+
+/** What a toolbar is given once, when it is built. */
+export interface ToolbarStoreDeps<T extends PlatformTypes> {
+	/** The platform's document order, which sorts the items. */
+	readonly order: OrderService<T>;
+}
+
+/** The Toolbar.Group props the store reads. */
+export interface ToolbarGroupStoreProps {
+	/** Whether the group's items ignore user interaction. */
+	readonly disabled: boolean | undefined;
+}
+
+/** What a toolbar group is given once, when it is built. */
+export interface ToolbarGroupStoreDeps<T extends PlatformTypes> {
+	/** The toolbar the group belongs to. */
+	readonly root: ToolbarStore<T>;
+}
+
+/** The props of a toolbar item that can be disabled (Toolbar.Button, Toolbar.Input). */
+export interface ToolbarItemStoreProps {
+	/** Whether the item ignores user interaction. */
+	readonly disabled: boolean | undefined;
+	/** Whether the item stays focusable while disabled. @default true */
+	readonly focusableWhenDisabled: boolean | undefined;
+}
+
+/** What a toolbar item is given once, when it is built. */
+export interface ToolbarItemStoreDeps<T extends PlatformTypes> {
+	/** The toolbar the item belongs to. */
+	readonly root: ToolbarStore<T>;
+	/** The toolbar group the item sits in, or `null`. */
+	readonly group: ToolbarGroupStore<T> | null;
 }

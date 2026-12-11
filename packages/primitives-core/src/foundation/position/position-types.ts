@@ -2,6 +2,14 @@
 // padding, the measured position a Positioner shares with its parts, and the state of the parts
 // every anchored popup has.
 
+import type {
+	MiddlewareReturn,
+	RootBoundary,
+	MiddlewareState,
+	SideObject,
+	Middleware,
+} from "@floating-ui/core";
+
 import type { ClaimedValue, InstantType, InteractionType, PlatformTypes } from "../kernel/index.js";
 import type { PopupBaseView } from "../popup-base/index.js";
 import type { TransitionStatus } from "../presence/index.js";
@@ -225,4 +233,300 @@ export interface PositionPopupView<
 	setPositionerElement(element: T["element"] | null): void;
 	/** Adds the popup's node to the popup tree under `parentId`; returns the removal. */
 	joinPopupTree(id: string, parentId: string | null): () => void;
+}
+
+/** The alignment a placement carries; a centred one carries none. */
+export type Alignment = "start" | "end";
+
+/** A physical side with an optional alignment: `bottom`, `bottom-start`. */
+export type Placement = PhysicalSide | `${PhysicalSide}-${Alignment}`;
+
+export interface Size {
+	readonly width: number;
+	readonly height: number;
+}
+
+export interface Rect extends Size {
+	readonly x: number;
+	readonly y: number;
+}
+
+/** A distance per side. */
+export interface SideDistances {
+	readonly top: number;
+	readonly right: number;
+	readonly bottom: number;
+	readonly left: number;
+}
+
+/** The placement a Positioner asks for, before anything is measured. */
+export interface PositionerRequest {
+	readonly side: Side;
+	readonly align: Align;
+	readonly rtl: boolean;
+}
+
+/** What lazy flipping keeps of a flipped placement: `true` its side, `'placement'` its alignment too. */
+export type LazyFlip = boolean | "placement";
+
+/** How one computation avoids collisions: what flips, what shifts, and which runs first. */
+export interface CollisionPlan {
+	/** `null` when the popup never flips. */
+	readonly flip: {
+		readonly mainAxis: boolean;
+		readonly crossAxis: "alignment" | false;
+		readonly fallbackAxisSide: "start" | "end" | "none";
+	} | null;
+	/** `null` when the popup never shifts. */
+	readonly shift: {
+		readonly mainAxis: boolean;
+		readonly crossAxis: boolean;
+		/** Whether the shift stops before the arrow leaves the anchor. */
+		readonly limited: boolean;
+	} | null;
+	/** Whether the shift runs before the flip. */
+	readonly shiftFirst: boolean;
+	/** Whether the popup can shift along the side's own axis (sticky, or a side that shifts). */
+	readonly crossAxisShiftEnabled: boolean;
+}
+
+/** What placing an arrow needs: the popup's position, the two rectangles and the arrow's size. */
+export interface ArrowInput {
+	readonly placement: string;
+	/** The popup's position so far. */
+	readonly x: number;
+	readonly y: number;
+	readonly anchor: Rect;
+	readonly popup: Size;
+	/** The popup's inner size; along an axis where it is zero, its outer size counts. */
+	readonly popupClient: Size;
+	readonly arrow: Size;
+	readonly padding: SideDistances;
+	/** Whether this computation already placed the arrow once. */
+	readonly placed: boolean;
+}
+
+export interface ArrowPlacement {
+	/** The axis the arrow moves along. */
+	readonly axis: "x" | "y";
+	/** The arrow's offset from the popup's start edge. */
+	readonly offset: number;
+	/** How far the arrow is from pointing at the anchor's centre. */
+	readonly centerOffset: number;
+	/**
+	 * Whether the popup itself moves along `axis`, for an anchor too small for the arrow's padding.
+	 * It moves once: the computation then runs again.
+	 */
+	readonly movesPopup: boolean;
+	/** How far it moves; zero when it doesn't. */
+	readonly alignmentOffset: number;
+}
+
+/** What the transform origin of one computation depends on. */
+export interface TransformOriginInput {
+	readonly placement: string;
+	/** Whether the popup has an Arrow part. */
+	readonly hasArrow: boolean;
+	/** The Arrow's inner size; zeros without one. */
+	readonly arrow: Size;
+	/** The arrow's offsets from {@link placeArrow}, real or virtual. */
+	readonly arrowOffset: { readonly x?: number | undefined; readonly y?: number | undefined };
+	/** How far collision avoidance shifted the popup. */
+	readonly shift: { readonly x: number; readonly y: number };
+	/** Whether the popup's own text direction is right to left. Read only for an aligned popup. */
+	readonly rtl: boolean;
+	readonly sideOffset: number;
+	readonly crossAxisShiftEnabled: boolean;
+	readonly anchor: Rect;
+	/** The popup's top edge. */
+	readonly y: number;
+}
+
+/** What a Positioner's state reads of its part. */
+export interface PositionerStoreProps {
+	/** Whether the popup stays mounted while closed (its Portal's `keepMounted`). */
+	readonly keepMounted: boolean;
+}
+
+/**
+ * What a Positioner reads of the popup it places: every popup's store, and an anchored toast,
+ * which has no trigger.
+ */
+export interface PositionedPopupView<T extends PlatformTypes = PlatformTypes> extends Pick<
+	PositionPopupView<T>,
+	| "open"
+	| "mounted"
+	| "transitionStatus"
+	| "instantType"
+	| "anchorElement"
+	| "activeTriggerElement"
+	| "positionerElement"
+> {
+	/** The bookkeeping a move to another trigger runs through. */
+	readonly activeTrigger: Pick<
+		PositionPopupView<T>["activeTrigger"],
+		"beginTriggerChange" | "cancelTriggerChange" | "closeTriggerChange" | "forgetLastTrigger"
+	>;
+}
+
+/** What a Positioner's state is given once. */
+export interface PositionerStoreDeps<T extends PlatformTypes = PlatformTypes> {
+	/** The position before the first computation. */
+	readonly initial: MeasuredPosition;
+	/** The popup the Positioner places. */
+	readonly popup: PositionedPopupView<T>;
+}
+
+/** The axis a popup follows the pointer on. */
+export type CursorTrackingAxis = "x" | "y" | "both";
+
+/** What cursor tracking reads of the popup it positions. */
+export type CursorTrackingView<T extends PlatformTypes = PlatformTypes> = Pick<
+	PositionPopupView<T>,
+	"open" | "positionerElement"
+>;
+
+/** A popup's cursor tracking props, read inside its deriveds. */
+export interface CursorTrackingProps {
+	/** Whether the popup follows the pointer. */
+	readonly enabled: boolean;
+	/** The axis it follows the pointer on. */
+	readonly axis: CursorTrackingAxis;
+}
+
+/** What a popup's cursor tracking is given once. */
+export interface CursorTrackingDeps<T extends PlatformTypes = PlatformTypes> {
+	/** The popup it positions. */
+	readonly popup: CursorTrackingView<T>;
+	/** Positions the popup against `reference`; `null` gives it its anchor back. */
+	readonly setReference: (reference: object | null) => void;
+}
+
+/** A step's answer: now, or once the platform has measured what it needs. */
+export type StepResult = MiddlewareReturn | Promise<MiddlewareReturn>;
+
+/**
+ * The placement options of one computation. `side` and `rtl` are read while it runs, so an object
+ * that keeps them current is followed; the others are read once, when the steps are built.
+ */
+export interface PositionerMiddlewareOptions {
+	/** The side the popup is asked for. */
+	readonly side: Side;
+	/** How the popup is aligned to its side. */
+	readonly align: Align;
+	/** Whether the text direction is right to left, which logical sides follow. */
+	readonly rtl: boolean;
+	/** The distance between the anchor and the popup, in pixels. */
+	readonly sideOffset: number | OffsetFunction;
+	/** The offset along the alignment axis, in pixels. */
+	readonly alignOffset: number | OffsetFunction;
+	/** Whether the popup stays in view after the anchor scrolls out of it. */
+	readonly sticky: boolean;
+	/** The minimum distance between the arrow and the popup's edges, in pixels. */
+	readonly arrowPadding: number;
+	/** The space between the popup and the edges of its collision boundary, in pixels. */
+	readonly collisionPadding: Padding;
+	/** How the popup handles collisions, per axis. */
+	readonly collisionAvoidance: CollisionAvoidance;
+	/**
+	 * Overrides of the shift collision avoidance sets up (a context menu shifts along both axes
+	 * within the layout viewport, so it stays at the pointer instead of flipping).
+	 */
+	readonly shift?:
+		| {
+				/** Shifts along the cross axis too, and never flips to the other side. */
+				readonly crossAxis?: boolean | undefined;
+				/** The root boundary the shift keeps the popup within. */
+				readonly rootBoundary?: RootBoundary | undefined;
+		  }
+		| undefined;
+}
+
+/** The arrow as a platform measured it for placing it. */
+export interface ArrowMeasure {
+	/** Whether the popup has an Arrow part. Without one a virtual arrow is placed, with no padding. */
+	readonly present: boolean;
+	readonly size: Size;
+	/** The popup's inner size; along an axis where it is zero, its outer size counts. */
+	readonly popupClient: Size;
+}
+
+/** How a platform measures the Arrow part, at each point a step reads it. */
+export interface PositionerArrow {
+	/** Its outer size, which a limited shift keeps on the anchor; `null` without an Arrow part. */
+	box(): Size | null;
+	/** Its inner size, whose centre the popup grows from; `null` without an Arrow part. */
+	inner(): Size | null;
+	/**
+	 * Measures it for placing, now or asynchronously, and hands the measurement to `place`. Without
+	 * an Arrow part a virtual one is measured, because the transform origin is taken from it.
+	 */
+	measure(state: MiddlewareState, place: (arrow: ArrowMeasure) => MiddlewareReturn): StepResult;
+}
+
+/** What a platform adds to the steps: how it measures, and steps of its own at either end. */
+export interface PlatformPositioning {
+	readonly arrow: PositionerArrow;
+	/**
+	 * Measures how far the anchor overflows the area it is clipped to and hands that to `next`.
+	 * Floating UI measures it asynchronously and core never awaits, so the platform waits.
+	 */
+	anchorOverflow(
+		state: MiddlewareState,
+		next: (overflow: SideObject) => MiddlewareReturn,
+	): StepResult;
+	/** The area flip, shift and size keep the popup in, handed to the library as it is. */
+	readonly boundary?: unknown;
+	/** The popup's device pixel ratio, which the anchor's size is snapped to; unsnapped without. */
+	devicePixelRatio?(state: MiddlewareState): number;
+	/** Called by the size step once `measured` holds the room the popup has. */
+	sized?(state: MiddlewareState & { availableWidth: number; availableHeight: number }): void;
+	/** The popup's own text direction, read only when the transform origin asks; `rtl` without. */
+	popupRtl?(state: MiddlewareState): boolean;
+	/** A step that runs before every other one. */
+	readonly first?: Middleware | null | undefined;
+	/** A step that runs after every other one. */
+	readonly last?: Middleware | null | undefined;
+}
+
+/** What the steps measured during one computation. */
+export interface Measured {
+	availableWidth?: number;
+	availableHeight?: number;
+	anchorWidth?: number;
+	anchorHeight?: number;
+	transformOrigin?: { x: OriginOffset; y: OriginOffset };
+	anchorHidden?: boolean;
+}
+
+/** What the content key last settled on: the trigger and payload it was created for. */
+export interface ContentKey {
+	readonly triggerId: string | null;
+	readonly payload: unknown;
+	/** The trigger id changed but its payload didn't (yet): it is expected an update later. */
+	readonly pendingPayload: boolean;
+	readonly key: number;
+}
+
+/** The distance between the centres of the trigger the popup left and the one it went to. */
+export interface TriggerOffset {
+	readonly horizontal: number;
+	readonly vertical: number;
+}
+
+/** What a popup Viewport's content bookkeeping is given once. */
+export interface ViewportContentDeps<T extends PlatformTypes = PlatformTypes> {
+	/** The popup the Viewport is in: its trigger and payload are compared by identity only. */
+	readonly popup: Pick<
+		PositionPopupView<T>,
+		"open" | "mounted" | "activeTriggerId" | "activeTriggerElement" | "payload" | "instantType"
+	>;
+	/** Measures how far the centre of `to` lies from the centre of `from`: the platform's layout read. */
+	readonly measureTriggerOffset: (from: T["element"], to: T["element"]) => TriggerOffset;
+}
+
+/** The open popup moving its content from one trigger to another. */
+export interface ViewportTriggerChange<T extends PlatformTypes = PlatformTypes> {
+	readonly from: T["element"];
+	readonly to: T["element"];
 }

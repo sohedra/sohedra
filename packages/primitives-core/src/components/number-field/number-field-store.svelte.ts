@@ -4,10 +4,9 @@ import {
 	type FieldsetView,
 	LabelableControlId,
 	type LabelableView,
-	type TextInputSource,
+	type TextInputFacts,
 } from "../../foundation/form/index.js";
 import {
-	type Bound,
 	callUser,
 	Controllable,
 	createChangeEventDetails,
@@ -25,97 +24,16 @@ import {
 } from "../../foundation/number/index.js";
 import { NumberFieldTextEntry } from "./number-field-text-entry.js";
 import type {
-	NumberFieldDirection,
-	NumberFieldDirectionalChangeReason,
 	NumberFieldRootChangeEventDetails,
-	NumberFieldRootCommitEventDetails,
 	NumberFieldRootCommitEventReason,
 	NumberFieldRootState,
 	NumberFieldStep,
 	StepModifiers,
+	NumberFieldStoreProps,
+	NumberFieldStoreDeps,
+	IncrementParams,
+	ValueCallback,
 } from "./number-field-types.js";
-
-/** The NumberField.Root props the store reads. The `value` binding is one of the deps. */
-export interface NumberFieldStoreProps<T extends PlatformTypes> {
-	/** The input's id, unless its labelable gives one. */
-	readonly id: string | undefined;
-	/** The initial value, and the value a form reset restores. */
-	readonly defaultValue: number | null | undefined;
-	/** Called with a proposed value, before it is written. */
-	readonly onValueChange:
-		| ((value: number | null, details: NumberFieldRootChangeEventDetails<T>) => void)
-		| undefined;
-	/** Called when a value is committed: a blur, a release, a key or a wheel turn. */
-	readonly onValueCommitted:
-		| ((value: number | null, details: NumberFieldRootCommitEventDetails<T>) => void)
-		| undefined;
-	/** The lowest value; none when absent. */
-	readonly min: number | undefined;
-	/** The highest value; none when absent. */
-	readonly max: number | undefined;
-	/** The amount a plain step moves by; `"any"` steps by 1. @default 1 */
-	readonly step: number | "any" | undefined;
-	/** The amount a step with alt moves by. @default 0.1 */
-	readonly smallStep: number | undefined;
-	/** The amount a step with shift moves by. @default 10 */
-	readonly largeStep: number | undefined;
-	/** Whether a form needs a value. */
-	readonly required: boolean | undefined;
-	/** Whether the field ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** Whether the user can't change the value. */
-	readonly readOnly: boolean | undefined;
-	/** The field's own name, used when its Field has none. */
-	readonly name: string | undefined;
-	/** The id of the form the field's inputs belong to, when it isn't the one they sit in. */
-	readonly form?: string | undefined;
-	/** Whether the wheel steps the focused input. */
-	readonly allowWheelScrub: boolean | undefined;
-	/** Whether a step snaps to the step grid. */
-	readonly snapOnStep: boolean | undefined;
-	/** Whether typed text may leave the range unclamped. */
-	readonly allowOutOfRange: boolean | undefined;
-	/** How the value is formatted and parsed. */
-	readonly format: NumberFormatOptionsWithRounding | undefined;
-	/** The platform's locales argument, forwarded to its formatter untouched. */
-	readonly locale: unknown;
-}
-
-/** What a number field is given once, when it is built. */
-export interface NumberFieldStoreDeps<T extends PlatformTypes> {
-	/** The `value` binding. */
-	readonly value: Bound<number | null | undefined>;
-	/** The field the number field is in: `NULL_FIELD` outside a Field. */
-	readonly field: FieldRootView<T>;
-	/** The fieldset around the number field: disabling it disables the number field. `NULL_FIELDSET` outside one. */
-	readonly fieldset: FieldsetView;
-	/** The labelable the number field is in: `NULL_LABELABLE` outside one. */
-	readonly labelable: LabelableView;
-	/** The input's id when neither the `id` prop nor the labelable gives one. */
-	readonly defaultId: string;
-	/** The platform: its locale service formats and parses, its scheduler times the steppers. */
-	readonly platform: Platform<T>;
-}
-
-/** A step: how far, which way, why, and from which value. */
-export interface IncrementParams<T extends PlatformTypes> {
-	/** The step's direction. */
-	readonly direction: NumberFieldDirection;
-	/** What made the step. */
-	readonly reason: NumberFieldDirectionalChangeReason;
-	/** The platform's event for the step. */
-	readonly event: PlatformEvent<T, NumberFieldDirectionalChangeReason>;
-	/** The value to step from; the stored value when `null` or omitted. */
-	readonly currentValue?: number | null | undefined;
-	/** The modifier keys held: alt steps by `smallStep`, shift by `largeStep`. */
-	readonly modifiers?: StepModifiers | undefined;
-	/** How many steps of `amount` the change makes: any amount for a scrub. @default 1 */
-	readonly steps?: number | undefined;
-}
-
-type ValueCallback<T extends PlatformTypes> =
-	| ((value: number | null | undefined, details: NumberFieldRootChangeEventDetails<T>) => void)
-	| undefined;
 
 /**
  * A number field's value, the text its input shows and its state. The text follows the formatted
@@ -407,7 +325,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 * The input took focus: the field is focused. A prevented focus, or one on a disabled field,
 	 * changes nothing (a read-only input is still focusable).
 	 */
-	inputFocusIn = (source: TextInputSource): void => {
+	inputFocusIn = (source: TextInputFacts): void => {
 		if (source.prevented || this.disabled) {
 			return;
 		}
@@ -420,7 +338,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	inputFocusOut = (
 		event: PlatformEvent<T, typeof REASONS.inputBlur>,
-		source: TextInputSource,
+		source: TextInputFacts,
 	): void => {
 		if (source.prevented || this.disabled) {
 			return;

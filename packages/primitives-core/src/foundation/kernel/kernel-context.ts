@@ -1,38 +1,6 @@
 import { createContext } from "svelte";
 
-export interface DefinedContext<T> {
-	/**
-	 * Reads the context. `part` is the reader's public name (`Popover.Title`), which the error
-	 * names when no provider set the context.
-	 */
-	get(part: string): T;
-	/** Reads the context, or `fallback` when it isn't set. */
-	getOr<F>(fallback: F): T | F;
-	/** Sets the context for the current component's descendants. */
-	set(value: T): T;
-}
-
-/**
- * A context with a value outside any provider, its fallback (`F`, a null object or a default):
- * a part that may sit outside a provider reads `current()`, one that must sit inside reads `get`.
- */
-export interface DefaultedContext<T, F = T> {
-	/**
-	 * Reads the context. `part` is the reader's public name (`Field.Label`), which the error names
-	 * when no provider set the context.
-	 */
-	get(part: string): T;
-	/** Reads the context: the nearest provider's value, else the fallback. */
-	current(): T | F;
-	/** Sets the context for the current component's descendants. */
-	set(value: T): T;
-}
-
-/** What a context with a fallback is defined with. */
-export interface DefinedContextOptions<F> {
-	/** The value a part reads outside any provider: a null object or a default. */
-	readonly fallback: F;
-}
+import type { DefinedContext, DefaultedContext, DefinedContextOptions } from "./kernel-types.js";
 
 // The parts every popup family has, which a family-wide context names without its component.
 const FAMILY_PARTS: readonly string[] = ["Root", "Portal", "Positioner"];

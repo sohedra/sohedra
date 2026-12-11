@@ -1,49 +1,15 @@
 import { untrack } from "svelte";
 
-import { callUser, type Controllable, type PlatformTypes } from "../kernel/index.js";
-import type { OpenChangeSource } from "../popup-base/index.js";
-import type { PopupOpenRecord } from "./popup-open-record.svelte.js";
+import { callUser, type PlatformTypes } from "../kernel/index.js";
+import type { OpenChangeFacts } from "../popup-base/index.js";
 import { dropsClose } from "./popup-rules.js";
 import type {
 	PopupChangeEventDetails,
-	PopupHooks,
 	PopupRequest,
 	PopupRequestDetails,
+	PopupOpenPipelineProps,
+	PopupOpenPipelineDeps,
 } from "./popup-types.js";
-
-/** The Root props a popup's open pipeline reads. */
-export interface PopupOpenPipelineProps<Details> {
-	/** Called when the popup is about to open or close; it may cancel the change. */
-	readonly onOpenChange: ((open: boolean, details: Details) => void) | undefined;
-}
-
-/** What a popup's open pipeline is given once: the popup's open value and record, and its steps. */
-export interface PopupOpenPipelineDeps<
-	Details,
-	Source extends OpenChangeSource,
-	T extends PlatformTypes,
-> {
-	/** The popup's open value, which an accepted change writes. */
-	readonly open: Controllable<boolean>;
-	/** What the popup knows about its opening, told each step. */
-	readonly record: PopupOpenRecord<T>;
-	/** What the popup's kind adds to the pipeline. */
-	readonly hooks: PopupHooks<Details, Source>;
-	/** A close requested while closed was dropped: what it would have stopped (a hover open) stops. */
-	readonly dropped: () => void;
-	/** The trigger a close that names none reports, if any. */
-	readonly closeTrigger: () => PopupChangeEventDetails<T>["trigger"];
-	/** Tells the popup's interactions of an accepted change, before its commit. */
-	readonly announce: (
-		open: boolean,
-		details: PopupChangeEventDetails<T>,
-		source: OpenChangeSource,
-	) => void;
-	/** Commits what an accepted change brings beside its open value: its trigger, instant type and payload. */
-	readonly commit: (request: PopupRequest<Details, Source>) => void;
-	/** Unmounts the popup, once a change that was running when it was asked for has ended. */
-	readonly unmount: () => void;
-}
 
 /**
  * Runs a popup's open changes, each through the same steps: a close while closed is dropped, the
@@ -53,7 +19,7 @@ export interface PopupOpenPipelineDeps<
  */
 export class PopupOpenPipeline<
 	Details extends PopupChangeEventDetails<T>,
-	Source extends OpenChangeSource,
+	Source extends OpenChangeFacts,
 	T extends PlatformTypes = PlatformTypes,
 > {
 	readonly #props: () => PopupOpenPipelineProps<Details>;

@@ -1,29 +1,12 @@
-import { callUser, type Scheduler } from "../../foundation/kernel/index.js";
+import { callUser } from "../../foundation/kernel/index.js";
 import { Presence } from "../../foundation/presence/index.js";
 import type { AvatarStore } from "./avatar-store.svelte.js";
-import type { AvatarImageState, ImageLoadingStatus } from "./avatar-types.js";
-
-/** The Avatar.Image props the store reads. */
-export interface AvatarImageStoreProps {
-	/** Whether the element stays mounted and loads in place, instead of loading off-screen first. */
-	readonly keepMounted: boolean | undefined;
-	/** Called with each new loading status. */
-	readonly onLoadingStatusChange: ((status: ImageLoadingStatus) => void) | undefined;
-	/**
-	 * Whether the platform can load the image off-screen before it mounts the element. `true` by
-	 * default. Without it the element is mounted while the image loads (it has to be, to load at
-	 * all), stays once loaded, and is not mounted after an error.
-	 */
-	readonly preload?: boolean | undefined;
-}
-
-/** What an image is given once, when it is built. */
-export interface AvatarImageStoreDeps {
-	/** The avatar the image belongs to. */
-	readonly root: AvatarStore;
-	/** The platform's scheduler, which times the image's presence. */
-	readonly scheduler: Scheduler;
-}
+import type {
+	AvatarImageState,
+	ImageLoadingStatus,
+	AvatarImageStoreProps,
+	AvatarImageStoreDeps,
+} from "./avatar-types.js";
 
 /**
  * An avatar image's loading status and presence. By default the image loads off-screen and mounts

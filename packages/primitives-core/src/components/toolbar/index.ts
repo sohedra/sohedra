@@ -1,20 +1,7 @@
 // Toolbar's stores and types, as the platforms import them.
-export {
-	ToolbarGroupStore,
-	type ToolbarGroupStoreDeps,
-	type ToolbarGroupStoreProps,
-} from "./toolbar-group-store.svelte.js";
-export {
-	TOOLBAR_LINK_METADATA,
-	ToolbarItemStore,
-	type ToolbarItemStoreDeps,
-	type ToolbarItemStoreProps,
-} from "./toolbar-item-store.svelte.js";
-export {
-	ToolbarStore,
-	type ToolbarStoreDeps,
-	type ToolbarStoreProps,
-} from "./toolbar-store.svelte.js";
+export { ToolbarGroupStore } from "./toolbar-group-store.svelte.js";
+export { TOOLBAR_LINK_METADATA, ToolbarItemStore } from "./toolbar-item-store.svelte.js";
+export { ToolbarStore } from "./toolbar-store.svelte.js";
 export type {
 	ToolbarButtonState,
 	ToolbarGroupState,
@@ -23,4 +10,10 @@ export type {
 	ToolbarRootItemMetadata,
 	ToolbarRootOrientation,
 	ToolbarRootState,
+	ToolbarGroupStoreDeps,
+	ToolbarGroupStoreProps,
+	ToolbarItemStoreDeps,
+	ToolbarItemStoreProps,
+	ToolbarStoreDeps,
+	ToolbarStoreProps,
 } from "./toolbar-types.js";

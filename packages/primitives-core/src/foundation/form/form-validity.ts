@@ -1,30 +1,6 @@
 // A field's validity as plain data, and the platform's view of its controls' native validity.
 
-/** A native `ValidityState` as plain data, with `valid` `null` until the field is validated. */
-export interface FieldValidityFlags {
-	badInput: boolean;
-	customError: boolean;
-	patternMismatch: boolean;
-	rangeOverflow: boolean;
-	rangeUnderflow: boolean;
-	stepMismatch: boolean;
-	tooLong: boolean;
-	tooShort: boolean;
-	typeMismatch: boolean;
-	valueMissing: boolean;
-	valid: boolean | null;
-}
-
-/** A `ValidityState` flag other than `valid`. */
-export type ValidityFlag = Exclude<keyof FieldValidityFlags, "valid">;
-
-export interface FieldValidityData {
-	state: FieldValidityFlags;
-	error: string;
-	errors: string[];
-	value: unknown;
-	initialValue: unknown;
-}
+import type { FieldValidityFlags, FieldValidityData, ValiditySource } from "./form-types.js";
 
 /** The validity flags of a field nothing has invalidated. */
 export const DEFAULT_VALIDITY_STATE: Readonly<FieldValidityFlags> = /* @__PURE__ */ Object.freeze({
@@ -66,39 +42,6 @@ export function getCombinedFieldValidityData(
 			valid: !invalid && validityData.state.valid,
 		},
 	};
-}
-
-/**
- * What the platform reports about the control that represents a field: a native input's
- * `validity`, `validationMessage` and `willValidate`. Read by the platform after the pending
- * updates are flushed, so core never touches the element.
- */
-export interface NativeValidity {
-	readonly state: Readonly<Record<keyof FieldValidityFlags, boolean>>;
-	readonly message: string;
-	readonly willValidate: boolean;
-}
-
-/** The field's view of its controls' native validity, supplied by the platform. */
-export interface ValiditySource {
-	/** The representative input's validity, or `null` when the field has no eligible input. */
-	read(): NativeValidity | null;
-	/**
-	 * Installs `message` as the representative input's custom validity, remembering a custom
-	 * message it displaced.
-	 */
-	setCustomError(message: string): void;
-	/** Withdraws the message installed by `setCustomError`, restoring the one it displaced. */
-	clearCustomError(): void;
-	/** The input whose validity represents the field, or `null` (one of the registered inputs). */
-	representative?(): object | null;
-	/** Whether a form would submit `input` now (a registered input, e.g. checked and enabled). */
-	isSubmittable?(input: object): boolean;
-	/**
-	 * Whether the platform bars every input of the field now, for a reason the field doesn't know
-	 * (a disabled native fieldset around it).
-	 */
-	isDisabled?(): boolean;
 }
 
 /** A source with no inputs: the field validates its logical value only. */

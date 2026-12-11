@@ -1,10 +1,23 @@
-import type { FieldRootState } from "../../foundation/form/index.js";
+import type {
+	FieldRootState,
+	FieldRootView,
+	FieldControlLink,
+	FieldsetView,
+	LabelableView,
+} from "../../foundation/form/index.js";
 import type {
 	ChangeEventDetails,
 	GenericEventDetails,
 	PlatformTypes,
 	REASONS,
+	LocaleService,
+	PlatformEvent,
+	Platform,
+	Bound,
 } from "../../foundation/kernel/index.js";
+import type { NumberFormatOptionsWithRounding } from "../../foundation/number/index.js";
+import type { PressAndHoldListeners } from "../../foundation/press/index.js";
+import type { NumberFieldStore } from "./number-field-store.svelte.js";
 
 /** The state of NumberField.Root, which its `render` snippet, `class` and `style` receive. */
 export interface NumberFieldRootState extends FieldRootState {
@@ -107,3 +120,234 @@ export interface NumberFieldInputState extends NumberFieldRootState {}
 export interface NumberFieldScrubAreaState extends NumberFieldRootState {}
 /** NumberField.ScrubAreaCursor's state: the same as the root's. */
 export interface NumberFieldScrubAreaCursorState extends NumberFieldRootState {}
+
+/** The locale, format and range the typed characters are checked against. */
+export interface TypingContext {
+	readonly locale: LocaleService;
+	readonly locales: unknown;
+	readonly format: NumberFormatOptionsWithRounding | undefined;
+	readonly minWithDefault: number;
+	readonly allowOutOfRange: boolean;
+}
+
+/** The input's text and selection when a key is pressed. */
+export interface KeyTarget {
+	readonly text: string;
+	readonly selectionStart: number | null;
+	readonly selectionEnd: number | null;
+}
+
+/** What a key press in the input does. */
+export type KeyAction =
+	/** The browser handles it (typing an accepted character, caret movement, shortcuts). */
+	| { readonly type: "native" }
+	/** Nothing: the key is swallowed (an invalid character). */
+	| { readonly type: "block" }
+	/** ArrowUp/ArrowDown: a step. */
+	| { readonly type: "step"; readonly direction: -1 | 1 }
+	/** Home/End with `min`/`max`: jump to the bound. */
+	| { readonly type: "boundary"; readonly value: number };
+
+/** The range a Home or End key jumps to. */
+export interface KeyBounds {
+	readonly min: number | undefined;
+	readonly max: number | undefined;
+}
+
+/** The axis a scrub area reads. */
+export type ScrubDirection = "horizontal" | "vertical";
+
+/** One pointer move of a scrub: the movement accumulated so far and what this move does. */
+export interface ScrubMove {
+	/** The movement accumulated towards the next step (reset after a step). */
+	readonly cumulative: number;
+	/**
+	 * The signed amount of steps this move makes (up or right is positive), or `null` when the
+	 * accumulated movement is still below the sensitivity.
+	 */
+	readonly steps: number | null;
+}
+
+/** The facts a platform passes with a wheel turn over the input. */
+export interface NumberFieldWheelFacts {
+	/** Whether the turn is a pinch-zoom (the web's wheel with `ctrlKey`). */
+	readonly zoom: boolean;
+	/** Whether the input has focus. */
+	readonly focused: boolean;
+}
+
+/** What text entry reads and calls on its number field: `NumberFieldStore` is one. */
+export interface NumberFieldTextEntryView<T extends PlatformTypes = PlatformTypes> {
+	readonly platform: Platform<T>;
+	readonly field: FieldRootView<T>;
+	readonly link: FieldControlLink<T>;
+	readonly name: string | undefined;
+	readonly value: number | null;
+	readonly inputValue: string;
+	readonly min: number | undefined;
+	readonly max: number | undefined;
+	readonly minWithDefault: number;
+	readonly readOnly: boolean;
+	readonly interactive: boolean;
+	readonly allowOutOfRange: boolean;
+	readonly allowWheelScrub: boolean;
+	readonly format: NumberFormatOptionsWithRounding | undefined;
+	readonly locale: unknown;
+	readonly hasManualInput: boolean;
+	readonly hasPendingCommit: boolean;
+	readonly committedValue: number | null;
+	stepAmount(modifiers?: StepModifiers): number;
+	setValue(
+		unvalidated: number | null,
+		details: NumberFieldRootChangeEventDetails<T>,
+		step?: NumberFieldStep,
+	): boolean;
+	increment(amount: number, params: IncrementParams<T>): boolean;
+	commit(
+		value: number | null,
+		reason: NumberFieldRootCommitEventReason,
+		event: PlatformEvent<T, NumberFieldRootCommitEventReason>,
+	): void;
+	resetLastChanged(value?: number | null): void;
+	holdText(text: string): void;
+	releaseText(text?: string): void;
+	syncText(): void;
+}
+
+/** What a number field's text entry is given once, when it is built. */
+export interface NumberFieldTextEntryDeps<T extends PlatformTypes> {
+	/** The number field the text is entered into. */
+	readonly root: NumberFieldTextEntryView<T>;
+}
+
+/** The NumberField.Root props the store reads. The `value` binding is one of the deps. */
+export interface NumberFieldStoreProps<T extends PlatformTypes> {
+	/** The input's id, unless its labelable gives one. */
+	readonly id: string | undefined;
+	/** The initial value, and the value a form reset restores. */
+	readonly defaultValue: number | null | undefined;
+	/** Called with a proposed value, before it is written. */
+	readonly onValueChange:
+		| ((value: number | null, details: NumberFieldRootChangeEventDetails<T>) => void)
+		| undefined;
+	/** Called when a value is committed: a blur, a release, a key or a wheel turn. */
+	readonly onValueCommitted:
+		| ((value: number | null, details: NumberFieldRootCommitEventDetails<T>) => void)
+		| undefined;
+	/** The lowest value; none when absent. */
+	readonly min: number | undefined;
+	/** The highest value; none when absent. */
+	readonly max: number | undefined;
+	/** The amount a plain step moves by; `"any"` steps by 1. @default 1 */
+	readonly step: number | "any" | undefined;
+	/** The amount a step with alt moves by. @default 0.1 */
+	readonly smallStep: number | undefined;
+	/** The amount a step with shift moves by. @default 10 */
+	readonly largeStep: number | undefined;
+	/** Whether a form needs a value. */
+	readonly required: boolean | undefined;
+	/** Whether the field ignores user interaction. */
+	readonly disabled: boolean | undefined;
+	/** Whether the user can't change the value. */
+	readonly readOnly: boolean | undefined;
+	/** The field's own name, used when its Field has none. */
+	readonly name: string | undefined;
+	/** The id of the form the field's inputs belong to, when it isn't the one they sit in. */
+	readonly form?: string | undefined;
+	/** Whether the wheel steps the focused input. */
+	readonly allowWheelScrub: boolean | undefined;
+	/** Whether a step snaps to the step grid. */
+	readonly snapOnStep: boolean | undefined;
+	/** Whether typed text may leave the range unclamped. */
+	readonly allowOutOfRange: boolean | undefined;
+	/** How the value is formatted and parsed. */
+	readonly format: NumberFormatOptionsWithRounding | undefined;
+	/** The platform's locales argument, forwarded to its formatter untouched. */
+	readonly locale: unknown;
+}
+
+/** What a number field is given once, when it is built. */
+export interface NumberFieldStoreDeps<T extends PlatformTypes> {
+	/** The `value` binding. */
+	readonly value: Bound<number | null | undefined>;
+	/** The field the number field is in: `NULL_FIELD` outside a Field. */
+	readonly field: FieldRootView<T>;
+	/** The fieldset around the number field: disabling it disables the number field. `NULL_FIELDSET` outside one. */
+	readonly fieldset: FieldsetView;
+	/** The labelable the number field is in: `NULL_LABELABLE` outside one. */
+	readonly labelable: LabelableView;
+	/** The input's id when neither the `id` prop nor the labelable gives one. */
+	readonly defaultId: string;
+	/** The platform: its locale service formats and parses, its scheduler times the steppers. */
+	readonly platform: Platform<T>;
+}
+
+/** A step: how far, which way, why, and from which value. */
+export interface IncrementParams<T extends PlatformTypes> {
+	/** The step's direction. */
+	readonly direction: NumberFieldDirection;
+	/** What made the step. */
+	readonly reason: NumberFieldDirectionalChangeReason;
+	/** The platform's event for the step. */
+	readonly event: PlatformEvent<T, NumberFieldDirectionalChangeReason>;
+	/** The value to step from; the stored value when `null` or omitted. */
+	readonly currentValue?: number | null | undefined;
+	/** The modifier keys held: alt steps by `smallStep`, shift by `largeStep`. */
+	readonly modifiers?: StepModifiers | undefined;
+	/** How many steps of `amount` the change makes: any amount for a scrub. @default 1 */
+	readonly steps?: number | undefined;
+}
+
+export type ValueCallback<T extends PlatformTypes> =
+	| ((value: number | null | undefined, details: NumberFieldRootChangeEventDetails<T>) => void)
+	| undefined;
+
+export type ScrubEvent<T extends PlatformTypes> = PlatformEvent<T, typeof REASONS.scrub>;
+
+/** The ScrubArea props the store reads. */
+export interface NumberFieldScrubAreaStoreProps {
+	/** The axis the area reads. @default "horizontal" */
+	readonly direction: ScrubDirection | undefined;
+	/** How many pixels the pointer moves before the value steps. @default 2 */
+	readonly pixelSensitivity: number | undefined;
+}
+
+/** What a scrub area is given once, when it is built. */
+export interface NumberFieldScrubAreaStoreDeps<T extends PlatformTypes> {
+	/** The number field the area scrubs. */
+	readonly root: NumberFieldStore<T>;
+}
+
+export type PressReason = typeof REASONS.incrementPress | typeof REASONS.decrementPress;
+
+/** A press on a stepper: the platform's event and the modifier keys it carried. */
+export interface StepperPressFacts<T extends PlatformTypes> {
+	/** The platform's event for the press. */
+	readonly event: PlatformEvent<T, PressReason>;
+	/** The modifier keys held: alt steps by `smallStep`, shift by `largeStep`. */
+	readonly modifiers: StepModifiers;
+}
+
+/** The facts of a click on a stepper. */
+export interface StepperClickFacts {
+	/** Whether a handler before the stepper's prevented the click. */
+	readonly defaultPrevented: boolean;
+	/** The click count: `0` for a keyboard or assistive click. */
+	readonly detail: number;
+}
+
+/** The Increment or Decrement props the store reads. */
+export interface NumberFieldStepperStoreProps {
+	/** Whether the button ignores user interaction. */
+	readonly disabled: boolean | undefined;
+}
+
+/** What a stepper is given once, when it is built. */
+export interface NumberFieldStepperStoreDeps<T extends PlatformTypes> {
+	/** The number field the stepper steps. */
+	readonly root: NumberFieldStore<T>;
+	/** The platform's listeners for a hold: the release anywhere, the blocked context menu. */
+	readonly listeners: PressAndHoldListeners<StepperPressFacts<T>>;
+	/** Whether the stepper increments (NumberField.Increment) or decrements. */
+	readonly isIncrement: boolean;
+}

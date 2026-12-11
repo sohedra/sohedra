@@ -6,8 +6,14 @@ import {
 } from "../collection/collection-rules.js";
 // The pure rules of a roving tab stop: the keys it moves with, the modifiers that stop it, a text
 // field keeping its caret's keys, and the step one key makes along its orientation.
-import type { DisabledIndices, NavigableList } from "../collection/index.js";
-import type { KeyInput, Orientation, TextDirection } from "../kernel/index.js";
+import type { NavigableList } from "../collection/index.js";
+import type { KeyFacts } from "../kernel/index.js";
+import type {
+	ModifierKey,
+	CaretPosition,
+	RovingKeyFacts,
+	RovingStepOptions,
+} from "./composite-types.js";
 
 const ARROW_UP = "ArrowUp";
 const ARROW_DOWN = "ArrowDown";
@@ -26,60 +32,11 @@ export const ROVING_KEYS: readonly string[] = [
 	END,
 ];
 
-/** The axes a roving tab stop's arrows move along: one, or both. */
-export type RovingOrientation = Orientation | "both";
-
 /** The modifier keys that stop a roving tab stop's step unless it allows them. */
-const MODIFIER_KEYS = ["Shift", "Control", "Alt", "Meta"] as const;
-/** A modifier key a roving tab stop may allow. */
-export type ModifierKey = (typeof MODIFIER_KEYS)[number];
-
-/**
- * The text field a key comes from, when it is one (web: an enabled `<input>` with a caret, or a
- * `<textarea>`): the caret decides whether an arrow moves it or leaves the field.
- */
-export interface CaretPosition {
-	/** Where the selection starts, `null` for a field without one. */
-	readonly selectionStart: number | null;
-	/** Where the selection ends. */
-	readonly selectionEnd: number | null;
-	/** The length of the field's value. */
-	readonly length: number;
-	/**
-	 * The field's own text direction, which can differ from the group's (a left-to-right email
-	 * field in a right-to-left group). `null` when the field resolves its direction per paragraph,
-	 * or unset: the group's then counts.
-	 */
-	readonly direction?: TextDirection | null | undefined;
-}
-
-/** What the platform knows about a key on a roving tab stop, passed with it. */
-export interface RovingKeySource {
-	/** The text field the key comes from, or `null` when it doesn't come from one. */
-	readonly textInput: CaretPosition | null;
-}
-
-/** What a roving tab stop's step reads besides the key. */
-export interface RovingStepOptions {
-	/** Whether the text runs right to left: Left and Right swap. */
-	readonly rtl: boolean;
-	/** The modifier keys that don't stop the step while held. */
-	readonly modifierKeys: readonly ModifierKey[];
-	/** The axes the arrows move along. @default "both" */
-	readonly orientation?: RovingOrientation | undefined;
-	/** Whether the arrows wrap around the ends. @default true */
-	readonly loopFocus?: boolean | undefined;
-	/** Whether Home and End move to the first and last item. @default false */
-	readonly homeAndEnd?: boolean | undefined;
-	/**
-	 * The indices the step skips, decided by the component. Given one, items disabled only through
-	 * `aria-disabled` stay reachable.
-	 */
-	readonly disabledIndices?: DisabledIndices | undefined;
-}
+const MODIFIER_KEYS: readonly ModifierKey[] = ["Shift", "Control", "Alt", "Meta"];
 
 /** Whether a modifier the roving tab stop doesn't allow is held. */
-function isModifierKeySet(input: KeyInput, allowed: readonly ModifierKey[]): boolean {
+function isModifierKeySet(input: KeyFacts, allowed: readonly ModifierKey[]): boolean {
 	const held: Record<ModifierKey, boolean> = {
 		Shift: input.shiftKey,
 		Control: input.ctrlKey,
@@ -95,7 +52,7 @@ function isModifierKeySet(input: KeyInput, allowed: readonly ModifierKey[]): boo
  * the caret's ends follow the field's own text direction when it has one.
  */
 function textInputKeepsKey(
-	input: KeyInput,
+	input: KeyFacts,
 	field: CaretPosition,
 	forwardKey: string,
 	backwardKey: string,
@@ -132,11 +89,11 @@ function textInputKeepsKey(
  * the key moves nothing; a key that moves the highlight has its default prevented.
  */
 export function getRovingStep(
-	input: KeyInput,
+	input: KeyFacts,
 	highlightedIndex: number,
 	list: NavigableList,
 	options: RovingStepOptions,
-	source: RovingKeySource,
+	source: RovingKeyFacts,
 ): number | null {
 	const { key } = input;
 	const orientation = options.orientation ?? "both";

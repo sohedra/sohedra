@@ -1,6 +1,6 @@
 // The pure rules of a collapsible panel's size: what it publishes, waits for and animates from.
 import type { TransitionStatus } from "../../foundation/presence/index.js";
-import type { PanelDimensions } from "./collapsible-types.js";
+import type { PanelDimensions, PanelSizePhase } from "./collapsible-types.js";
 
 /** A panel's size while it is `auto`. */
 export const AUTO_DIMENSIONS: PanelDimensions = { height: undefined, width: undefined };
@@ -32,20 +32,6 @@ export function mergeSize(
 	const height = measured.height ?? kept.height;
 	const width = measured.width ?? kept.width;
 	return height === kept.height && width === kept.width ? kept : { height, width };
-}
-
-/** Where a panel's size stands for the current open or close. */
-export interface PanelSizePhase {
-	/** The `open` this phase belongs to. */
-	readonly open: boolean;
-	/** The size the size variables show. */
-	readonly size: PanelDimensions;
-	/** Whether the open or close waits for a size before it can animate. */
-	readonly waiting: boolean;
-	/** The status the panel shows instead of the root's, while it holds an open or a close back. */
-	readonly shows: TransitionStatus | null;
-	/** Whether the presence completes as this phase begins: a close of an open never shown. */
-	readonly finishes: boolean;
 }
 
 /**

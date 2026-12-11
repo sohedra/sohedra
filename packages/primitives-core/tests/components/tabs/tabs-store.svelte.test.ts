@@ -4,8 +4,12 @@
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
-import { TabsStore, type TabsStoreProps } from "../../../src/components/tabs/tabs-store.svelte.js";
-import type { TabsTabMetadata, TabsTabValue } from "../../../src/components/tabs/tabs-types.js";
+import { TabsStore } from "../../../src/components/tabs/tabs-store.svelte.js";
+import type {
+	TabsTabMetadata,
+	TabsTabValue,
+	TabsStoreProps,
+} from "../../../src/components/tabs/tabs-types.js";
 import { bound, createChangeEventDetails, REASONS } from "../../../src/foundation/kernel/index.js";
 import { root as effectRoot } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform, type FakeTypes } from "../../kit/kit-fake-platform.js";

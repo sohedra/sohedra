@@ -47,6 +47,3 @@ export const REASONS = {
 
 	windowResize: "window-resize",
 } as const;
-
-export type SohedraEventReasons = typeof REASONS;
-export type SohedraEventReason = SohedraEventReasons[keyof SohedraEventReasons];

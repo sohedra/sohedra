@@ -4,11 +4,11 @@ import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
 import { AccordionItemStore } from "../../../src/components/accordion/accordion-item-store.svelte.js";
-import {
-	AccordionStore,
-	type AccordionStoreProps,
-} from "../../../src/components/accordion/accordion-store.svelte.js";
-import type { AccordionValue } from "../../../src/components/accordion/accordion-types.js";
+import { AccordionStore } from "../../../src/components/accordion/accordion-store.svelte.js";
+import type {
+	AccordionValue,
+	AccordionStoreProps,
+} from "../../../src/components/accordion/accordion-types.js";
 import { REASONS, bound } from "../../../src/foundation/kernel/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
 import { root as effectRoot } from "../../kit/kit-effects.svelte.js";

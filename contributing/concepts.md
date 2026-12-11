@@ -33,16 +33,16 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 
 ### F4 membership: a child joins its parent
 
-| Rule                       | Job                                           | The one way                                                                                                                      | Twin                                                                 | Check                                                                                  |
-| -------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| A child joining its parent | Let a parent read the children rendered in it | From the child's `connect()`: an id through a `ClaimSlot`, an ordered member through `CollectionItem`, the rest `register(view)` | `primitives-core/src/components/drawer/drawer-stack-store.svelte.ts` | `scripts/primitives-concepts.ts`: pushes undone, handler names, id slots, blocks built |
+| Rule                       | Job                                           | The one way                                                                                                                      | Twin                                                           | Check                                                                                  |
+| -------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| A child joining its parent | Let a parent read the children rendered in it | From the child's `connect()`: an id through a `ClaimSlot`, an ordered member through `CollectionItem`, the rest `register(view)` | `primitives-core/src/components/drawer/drawer-stack.svelte.ts` | `scripts/primitives-concepts.ts`: pushes undone, handler names, id slots, blocks built |
 
 ### F5 reaction: a store follows a changing input
 
-| Rule                 | Job                                                                 | The one way                                                                                     | Twin                                                                 | Check                                                             |
-| -------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Store lifetime       | Start a store's effects once its part initialises                   | One `connect()` without arguments; late inputs are deps, the order observer is the `Platform`'s | `primitives-core/src/components/drawer/drawer-stack-store.svelte.ts` | `scripts/primitives-concepts.ts`: lifetime entry points           |
-| Reactivity: tracking | Keep a reaction from depending on what it only reads once or writes | The reaction wraps the call it makes in `untrack`; intents stay plain                           | `primitives-core/src/components/tabs/tabs-panel-store.svelte.ts`     | `scripts/primitives-tracking.ts`: constructors, `watch` callbacks |
+| Rule                 | Job                                                                 | The one way                                                                                     | Twin                                                             | Check                                                             |
+| -------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Store lifetime       | Start a store's effects once its part initialises                   | One `connect()` without arguments; late inputs are deps, the order observer is the `Platform`'s | `primitives-core/src/components/drawer/drawer-stack.svelte.ts`   | `scripts/primitives-concepts.ts`: lifetime entry points           |
+| Reactivity: tracking | Keep a reaction from depending on what it only reads once or writes | The reaction wraps the call it makes in `untrack`; intents stay plain                           | `primitives-core/src/components/tabs/tabs-panel-store.svelte.ts` | `scripts/primitives-tracking.ts`: constructors, `watch` callbacks |
 
 ### F6 notification: one tells many
 
@@ -74,8 +74,8 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 | --------------- | ----------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------ |
 | Popup kinds     | Open and close a popup with the interactions its kind has   | The kind's store owns a `PopupStore` built from its row   | `primitives-core/src/components/popover/popover-store.svelte.ts`   | `scripts/primitives-concepts.ts`: extends, casts |
 | The open record | Know what a popup knows about its current or last opening   | The `PopupOpenRecord` its `PopupStore` owns, kept private | `primitives-core/src/foundation/popup/popup-open-record.svelte.ts` | Review only                                      |
-| Dismissal       | Close a popup on Escape, a trigger press or a press outside | The `DismissInteraction` its `PopupStore` owns            | `primitives-core/src/components/dialog/dialog-store.svelte.ts`     | `scripts/primitives-concepts.ts`: bubbles        |
-| Hover           | Open and close a popup by hovering                          | The `HoverInteraction` its `PopupStore` owns              | `primitives-web/src/foundation/hover/hover-trigger.svelte.ts`      | Review only                                      |
+| Dismissal       | Close a popup on Escape, a trigger press or a press outside | The `Dismissal` its `PopupStore` owns                     | `primitives-core/src/components/dialog/dialog-store.svelte.ts`     | `scripts/primitives-concepts.ts`: bubbles        |
+| Hover           | Open and close a popup by hovering                          | The `HoverOpening` its `PopupStore` owns                  | `primitives-web/src/foundation/hover/hover-trigger.svelte.ts`      | Review only                                      |
 
 ### `position`
 
@@ -87,7 +87,7 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 
 | Rule                | Job                                                            | The one way                                                                                                                                                         | Twin                                                            | Check                                                 |
 | ------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- |
-| Keyboard navigation | Move a highlight through a list of items                       | `RovingFocus` for a composite's tab stop, `ListNavigation` for a list in a popup; both own or read a `CollectionStore`                                              | `primitives-core/src/foundation/list/list-navigation.svelte.ts` | Review only                                           |
+| Keyboard navigation | Move a highlight through a list of items                       | `RovingFocus` for a composite's tab stop, `ListNavigation` for a list in a popup; both own or read an `OrderedItems`                                                | `primitives-core/src/foundation/list/list-navigation.svelte.ts` | Review only                                           |
 | List popups         | Open a list in a popup from its trigger and render its listbox | The list job: `listPressOpen` in core; `useListTriggerPress`, `listboxProps` and `useListHiddenInput` on the web; the position job's `DROPDOWN_COLLISION_AVOIDANCE` | `primitives-web/src/components/select/select-trigger.svelte`    | `scripts/primitives-concepts.ts`: listbox, list press |
 
 ### `form`
@@ -170,7 +170,7 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 ### Store lifetime
 
 - A store's constructor is pure; its part calls `connect()` once, which starts its effects and the
-  `connect()` of what it owns (a `CollectionStore`, a `ListNavigation`, a `RovingFocus`).
+  `connect()` of what it owns (an `OrderedItems`, a `ListNavigation`, a `RovingFocus`).
 - An input that arrives from the platform (how focus moves, whether focus is inside a list, a
   dialog's view) is a dep given at construction. The order observer is `Platform.order.observe`, an
   optional member: a platform without it keeps registration order.
@@ -243,7 +243,7 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 ### Contexts
 
 - A context the platform defines with `defineContext` holds what its readers need: a store, a
-  narrower `…View` or `…Port`, or a plain id (a popup node's). Core never reads one.
+  narrower `…View`, or a plain id (a popup node's). Core never reads one.
 - A context that has a value outside any provider is defined with it:
   `defineContext(provider, { fallback })` (a null field, the `ltr` direction, the default delay
   group), and a part that may sit outside reads `current()`. `getOr(null)` stays for an optional
@@ -287,7 +287,7 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 - The pipeline (`PopupOpenPipeline`, which `PopupStore` owns) tells it each step: `accept`, `hear`,
   `follow` (an `open` the app changed alone drops the request), `announce`, `opened`, `closed`,
   `unmounted`, `preventUnmountFrom`, and the steps of a move to another trigger (`triggerChanged`,
-  reported by `ActiveTriggerStore`). The record decides what each step keeps and what it clears.
+  reported by `ActiveTrigger`). The record decides what each step keeps and what it clears.
 - Parts and wiring write through `PopupStore`'s intents (`setOpenMethod`, `setInstantType`,
   `forgetOpenEvent`) and read its getters (`openChangeReason`, `openMethod`, `openEvent`,
   `openEventType`, `storedInstantType`, `preventUnmountingOnClose`, `heardOpen`), and the
@@ -305,10 +305,10 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 
 ### Hover
 
-- `PopupStore` owns a `HoverInteraction` when the kind's row has `hover`.
-- The trigger's and the popup's sides are `HoverTriggerInteraction` and `HoverPopupInteraction`,
-  which `useHoverTrigger` and `useHoverPopup` build. The Tooltip
-  (`primitives-web/src/components/tooltip/`) is the twin for a whole hover popup.
+- `PopupStore` owns a `HoverOpening` when the kind's row has `hover`.
+- The trigger's and the popup's sides are `TriggerHover` and `PopupHover`, which `useHoverTrigger`
+  and `useHoverPopup` build. The Tooltip (`primitives-web/src/components/tooltip/`) is the twin for
+  a whole hover popup.
 
 ### Positioning
 
@@ -331,9 +331,9 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 ### Keyboard navigation
 
 - A composite widget (Toolbar, Tabs.List, ToggleGroup, RadioGroup, NavigationMenu's lists) owns a
-  `RovingFocus`; its items register `CompositeItemMetadata` (or none) through
-  `CompositeRootContext`. Each of them, Tabs.List included, also sets the button unit's
-  `InCompositeContext`, so buttons inside know they are composite items.
+  `RovingFocus`; its items register `CompositeItemFacts` (or none) through `CompositeRootContext`.
+  Each of them, Tabs.List included, also sets the button unit's `InCompositeContext`, so buttons
+  inside know they are composite items.
 - A list in a popup (Select) owns one `ListNavigation`: its intents and its lifetime are one class,
   given the platform's `ListFocus` in its deps. Its props carry the options a menu needs
   (orientation, direction, `loop`, a nested list and its parent's orientation, `closeOnTab`,

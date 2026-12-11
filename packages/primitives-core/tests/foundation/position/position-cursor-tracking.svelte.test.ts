@@ -3,10 +3,8 @@
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 
-import {
-	CursorTracking,
-	type CursorTrackingAxis,
-} from "../../../src/foundation/position/position-cursor-tracking.svelte.js";
+import { CursorTracking } from "../../../src/foundation/position/position-cursor-tracking.svelte.js";
+import type { CursorTrackingAxis } from "../../../src/foundation/position/position-types.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 
 /** A popup's cursor tracking, with its open state and element, and the references it set. */

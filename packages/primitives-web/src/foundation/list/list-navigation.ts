@@ -1,11 +1,6 @@
 // A popup list's navigation on the web: how focus moves, which the Root gives its store, and the
 // trigger, the popup and each item translating their events for it.
-import type { CollectionStore } from "@sohedra/primitives-core/foundation/collection";
-import type {
-	ListFocus,
-	ListKeyResult,
-	ListNavigation,
-} from "@sohedra/primitives-core/foundation/list";
+import type { ListFocus, ListKeyResult } from "@sohedra/primitives-core/foundation/list";
 import type { MouseEventHandler, PointerEventHandler } from "svelte/elements";
 
 import { getPopupFocusElement } from "../focus/index.js";
@@ -25,19 +20,7 @@ import {
 	userAgent,
 	type WebTypes,
 } from "../kernel/index.js";
-
-/** What a popup list's wiring reads of its popup. A part hands its store over as it is. */
-export interface ListView {
-	/** The list's navigation in core. */
-	readonly listNavigation: ListNavigation<WebTypes>;
-	/** The items. */
-	readonly collection: Pick<CollectionStore<WebTypes>, "elements" | "indexOf">;
-	/**
-	 * The list's popup: its element, whose focus element takes focus when no item holds it, and
-	 * the trigger it is anchored to.
-	 */
-	readonly popup: { readonly popupElement: Element | null; readonly anchorElement: Element | null };
-}
+import type { ListView } from "./list-types.js";
 
 // WebKit fires zero-delta pointer moves when the list scrolls under a still pointer.
 function isStationaryWebKitPointer(event: MouseEvent): boolean {

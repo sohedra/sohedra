@@ -9,38 +9,18 @@ import type {
 	PhysicalSide,
 	MeasuredPosition,
 	Side,
+	Alignment,
+	Placement,
+	Size,
+	Rect,
+	SideDistances,
+	PositionerRequest,
+	LazyFlip,
+	CollisionPlan,
+	ArrowInput,
+	ArrowPlacement,
+	TransformOriginInput,
 } from "./position-types.js";
-
-/** The alignment a placement carries; a centred one carries none. */
-export type Alignment = "start" | "end";
-
-/** A physical side with an optional alignment: `bottom`, `bottom-start`. */
-export type Placement = PhysicalSide | `${PhysicalSide}-${Alignment}`;
-
-export interface Size {
-	readonly width: number;
-	readonly height: number;
-}
-
-export interface Rect extends Size {
-	readonly x: number;
-	readonly y: number;
-}
-
-/** A distance per side. */
-export interface SideDistances {
-	readonly top: number;
-	readonly right: number;
-	readonly bottom: number;
-	readonly left: number;
-}
-
-/** The placement a Positioner asks for, before anything is measured. */
-export interface PositionerRequest {
-	readonly side: Side;
-	readonly align: Align;
-	readonly rtl: boolean;
-}
 
 /** What a Positioner part uses for the placement props its user leaves out. */
 export const POSITIONER_DEFAULTS = {
@@ -140,9 +120,6 @@ export function normalizePadding(padding: Padding): SideDistances {
 	};
 }
 
-/** What lazy flipping keeps of a flipped placement: `true` its side, `'placement'` its alignment too. */
-export type LazyFlip = boolean | "placement";
-
 /**
  * The placement to ask for: the requested side and alignment, unless a flipped placement is kept
  * (lazy flipping), whose side, and with `'placement'` its alignment too, wins.
@@ -186,27 +163,6 @@ export function offsetInput(
 		anchor: { width: anchor.width, height: anchor.height },
 		positioner: { width: positioner.width, height: positioner.height },
 	};
-}
-
-/** How one computation avoids collisions: what flips, what shifts, and which runs first. */
-export interface CollisionPlan {
-	/** `null` when the popup never flips. */
-	readonly flip: {
-		readonly mainAxis: boolean;
-		readonly crossAxis: "alignment" | false;
-		readonly fallbackAxisSide: "start" | "end" | "none";
-	} | null;
-	/** `null` when the popup never shifts. */
-	readonly shift: {
-		readonly mainAxis: boolean;
-		readonly crossAxis: boolean;
-		/** Whether the shift stops before the arrow leaves the anchor. */
-		readonly limited: boolean;
-	} | null;
-	/** Whether the shift runs before the flip. */
-	readonly shiftFirst: boolean;
-	/** Whether the popup can shift along the side's own axis (sticky, or a side that shifts). */
-	readonly crossAxisShiftEnabled: boolean;
 }
 
 /** The collision plan for a part's `collisionAvoidance`, alignment and shift overrides. */
@@ -300,38 +256,6 @@ export function isAnchorHidden(anchor: Rect, overflow: SideDistances): boolean {
 	return clipped || collapsed;
 }
 
-/** What placing an arrow needs: the popup's position, the two rectangles and the arrow's size. */
-export interface ArrowInput {
-	readonly placement: string;
-	/** The popup's position so far. */
-	readonly x: number;
-	readonly y: number;
-	readonly anchor: Rect;
-	readonly popup: Size;
-	/** The popup's inner size; along an axis where it is zero, its outer size counts. */
-	readonly popupClient: Size;
-	readonly arrow: Size;
-	readonly padding: SideDistances;
-	/** Whether this computation already placed the arrow once. */
-	readonly placed: boolean;
-}
-
-export interface ArrowPlacement {
-	/** The axis the arrow moves along. */
-	readonly axis: "x" | "y";
-	/** The arrow's offset from the popup's start edge. */
-	readonly offset: number;
-	/** How far the arrow is from pointing at the anchor's centre. */
-	readonly centerOffset: number;
-	/**
-	 * Whether the popup itself moves along `axis`, for an anchor too small for the arrow's padding.
-	 * It moves once: the computation then runs again.
-	 */
-	readonly movesPopup: boolean;
-	/** How far it moves; zero when it doesn't. */
-	readonly alignmentOffset: number;
-}
-
 /** Where the arrow goes so it points at the anchor's centre, within its padding. */
 export function placeArrow(input: ArrowInput): ArrowPlacement {
 	const { placement, anchor, popup, arrow, padding } = input;
@@ -368,26 +292,6 @@ export function placeArrow(input: ArrowInput): ArrowPlacement {
 		movesPopup,
 		alignmentOffset,
 	};
-}
-
-/** What the transform origin of one computation depends on. */
-export interface TransformOriginInput {
-	readonly placement: string;
-	/** Whether the popup has an Arrow part. */
-	readonly hasArrow: boolean;
-	/** The Arrow's inner size; zeros without one. */
-	readonly arrow: Size;
-	/** The arrow's offsets from {@link placeArrow}, real or virtual. */
-	readonly arrowOffset: { readonly x?: number | undefined; readonly y?: number | undefined };
-	/** How far collision avoidance shifted the popup. */
-	readonly shift: { readonly x: number; readonly y: number };
-	/** Whether the popup's own text direction is right to left. Read only for an aligned popup. */
-	readonly rtl: boolean;
-	readonly sideOffset: number;
-	readonly crossAxisShiftEnabled: boolean;
-	readonly anchor: Rect;
-	/** The popup's top edge. */
-	readonly y: number;
 }
 
 /**

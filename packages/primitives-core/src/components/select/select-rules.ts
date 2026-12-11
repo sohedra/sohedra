@@ -3,7 +3,17 @@
 import type { Rect, InstantType } from "../../foundation/kernel/index.js";
 import type { ListNavigationProps } from "../../foundation/list/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
-import type { SelectItemIndicatorState, SelectPopupState } from "./select-types.js";
+import type {
+	SelectItemIndicatorState,
+	SelectPopupState,
+	ItemExtent,
+	ItemAlignmentMeasures,
+	ItemAlignmentPlan,
+	ItemAlignmentSettlement,
+	ScrollGrowthMeasures,
+	ScrollGrowth,
+	SelectNavigationInput,
+} from "./select-types.js";
 
 /** Why the popup skips its transitions: the stored type when it is one a select shows. */
 export function selectInstantType(stored: InstantType): SelectPopupState["instant"] {
@@ -44,12 +54,6 @@ export function scrollArrowVisibility(
 	const max = getMaxScrollOffset(scrollHeight, clientHeight);
 	const top = normalizeScrollOffset(scrollTop, max);
 	return { up: top > 0, down: top < max };
-}
-
-/** An item's vertical extent inside its scroller (its `offsetTop` and `offsetHeight`). */
-export interface ItemExtent {
-	readonly top: number;
-	readonly height: number;
 }
 
 /**
@@ -119,47 +123,6 @@ const bottom = (rect: Rect) => rect.y + rect.height;
 const right = (rect: Rect) => rect.x + rect.width;
 
 /**
- * What item-aligned positioning measures before placing the popup, in CSS pixels. A computed
- * style that doesn't parse is `NaN`: the margins and the minimum height then take their defaults
- * (`DEFAULT_MARGIN` and `DEFAULT_MIN_HEIGHT`, as a literal `0` does).
- */
-export interface ItemAlignmentMeasures {
-	readonly rtl: boolean;
-	readonly trigger: Rect;
-	readonly positioner: Rect;
-	/** Select.Value's box, when rendered. */
-	readonly value: Rect | null;
-	/** The selected item's text (or the first item's, with nothing selected), when rendered. */
-	readonly text: Rect | null;
-	/** The document's client size. */
-	readonly viewportWidth: number;
-	readonly viewportHeight: number;
-	readonly marginTop: number;
-	readonly marginBottom: number;
-	readonly minHeight: number;
-	readonly popupBorderBottom: number;
-	/** The popup's `max-height` in pixels, `Infinity` when it isn't a pixel value. */
-	readonly maxPopupHeight: number;
-	/** The scroller's content height. */
-	readonly scrollHeight: number;
-}
-
-/** The first placement: written before the scroller is measured again. */
-export interface ItemAlignmentPlan {
-	readonly left: number;
-	readonly height: number;
-	readonly marginTop: number;
-	readonly marginBottom: number;
-	/** The scroll that lines the selected item's text up with the trigger's value. */
-	readonly scrollTop: number;
-	readonly idealHeight: number;
-	/** The viewport height inside the margins. */
-	readonly viewportHeight: number;
-	readonly maxHeight: number;
-	readonly minHeight: number;
-}
-
-/**
  * Where the popup goes so the selected item's text sits over the trigger's value: its left edge,
  * its height down to the viewport's bottom margin, and the scroll that keeps the text in line.
  */
@@ -200,24 +163,6 @@ export function planItemAlignment(facts: ItemAlignmentMeasures): ItemAlignmentPl
 		minHeight,
 	};
 }
-
-/** The second half of the placement, or a fallback to normal positioning. */
-export type ItemAlignmentSettlement =
-	| { readonly fallback: true }
-	| {
-			readonly fallback: false;
-			/** Pinned to the top (`top` set) or to the bottom (`bottom: 0`) of the viewport. */
-			readonly edge: "top" | "bottom";
-			/** The `top` offset when pinned to the top. */
-			readonly top: number;
-			readonly height: number;
-			/** The scroll to apply: the measured maximum (`'max'`) or an offset. */
-			readonly scrollTop: number | "max";
-			/** The transform origin's vertical percentage, at the text's center. */
-			readonly originY: number | null;
-			/** Whether the popup can't grow any more as the list scrolls. */
-			readonly reachedMaxHeight: boolean;
-	  };
 
 /**
  * Settles the placement once the scroller's maximum scroll at the planned height is known: pins
@@ -269,30 +214,6 @@ export function settleItemAlignment(
 	};
 }
 
-/** What the scroll handler of an item-aligned popup pinned to an edge measures. */
-export interface ScrollGrowthMeasures {
-	readonly edge: "top" | "bottom";
-	readonly currentHeight: number;
-	/** The viewport height inside the margins, capped by the popup's `max-height`. */
-	readonly maxAvailableHeight: number;
-	readonly scrollTop: number;
-	readonly maxScrollTop: number;
-}
-
-/** How an item-aligned popup grows as its list scrolls toward the edge it isn't pinned to. */
-export interface ScrollGrowth {
-	/** The positioner's new height, or `null` to keep it. */
-	readonly height: number | null;
-	/**
-	 * The scroll to apply after resizing: `'max'` for the re-measured maximum, an offset (clamped
-	 * to the re-measured range), or `null` for none.
-	 */
-	readonly scrollTop: number | "max" | null;
-	/** Whether a small scroll difference is snapped exactly (at the edge). */
-	readonly snap: boolean;
-	readonly reachedMaxHeight: boolean;
-}
-
 /**
  * How a popup pinned to the top or bottom of the viewport scrolls: the scroll that is left toward
  * the free edge is turned into height until the popup fills the viewport.
@@ -337,26 +258,12 @@ export function itemIndicatorState(
 	return { selected, transitionStatus };
 }
 
-/** What a select's list navigation follows. */
-export interface SelectNavigationFacts {
-	readonly disabled: boolean;
-	readonly highlightItemOnHover: boolean;
-	readonly selectedIndex: number | null;
-	/** A filterable select's filter; `null` for a plain select. */
-	readonly filter: {
-		/** Whether the list starts at the selected item: no query typed in this opening. */
-		readonly navigateFromSelected: boolean;
-		readonly keyboardOpen: boolean;
-		readonly autoHighlight: boolean | "always";
-	} | null;
-}
-
 /**
  * How a select's list is navigated. A filterable select keeps focus on its input, which stays in
  * the arrows' loop; it opens on the selected item, else a keyboard opening highlights the first
  * item (the last with ArrowUp).
  */
-export function selectListNavigation(facts: SelectNavigationFacts): ListNavigationProps {
+export function selectListNavigation(facts: SelectNavigationInput): ListNavigationProps {
 	const { filter } = facts;
 	const common = { enabled: !facts.disabled, focusItemOnHover: facts.highlightItemOnHover };
 	if (filter === null) {

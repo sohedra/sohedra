@@ -2,38 +2,12 @@
 import { untrack } from "svelte";
 
 import { type PlatformTypes, watch } from "../kernel/index.js";
-import type { FieldControlRegistration, FieldRootView } from "./form-types.js";
-
-/** What a field-aware control's link reads of it, from its props function. */
-export interface FieldControlLinkProps<T extends PlatformTypes = PlatformTypes> {
-	/** The value the field validates and compares with its baseline. */
-	readonly value: unknown;
-	/** The control's own name. */
-	readonly name: string | undefined;
-	/** Whether the control holds a value. */
-	readonly filled: boolean;
-	/** The control's effective disabled state (its field's or its own). */
-	readonly disabled: boolean;
-	/**
-	 * The element a form focuses, for a control whose focus target isn't its own element (a group
-	 * focuses one of its inputs' controls). Without it, the attached element.
-	 */
-	readonly getElement?: (() => T["element"] | null) | undefined;
-	/** See {@link FieldControlRegistration.getFormValue}. */
-	readonly getFormValue?: (() => unknown) | undefined;
-	/** See {@link FieldControlRegistration.sameValue}. */
-	readonly sameValue?: ((a: unknown, b: unknown) => boolean) | undefined;
-	/** See {@link FieldControlRegistration.formField}. */
-	readonly formField?: boolean | undefined;
-}
-
-/**
- * The token a field's focused state is held by: a control's link, or a part that shares one (each
- * of a slider's thumbs, each OTP slot), whose own `disabled` keeps it from taking the state.
- */
-export interface FocusHolder {
-	readonly disabled?: boolean | undefined;
-}
+import type {
+	FieldControlRegistration,
+	FieldRootView,
+	FieldControlLinkProps,
+	FocusHolder,
+} from "./form-types.js";
 
 /**
  * Connects a control to its field under an owner token and turns value changes into the field's

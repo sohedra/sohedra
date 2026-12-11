@@ -3,14 +3,12 @@ import type { LocaleService } from "../../foundation/kernel/index.js";
 import {
 	isGroupedItems,
 	isLabeledItemList,
-	type ItemEqualityComparer,
 	type LabeledItems,
 	stringifyAsLabel,
 } from "../../foundation/list/index.js";
 import {
 	createCollatorItemFilter,
 	createExternalWindow,
-	type ExternalWindow,
 	filterComboboxItems,
 	flattenItems,
 	isItemCollection,
@@ -22,28 +20,11 @@ import type {
 	ComboboxItemList,
 	FilterItemToString,
 	ItemCollection,
+	ToString,
+	ComboboxItemsView,
+	ComboboxItemsDeps,
+	ExternalWindow,
 } from "./combobox-types.js";
-
-type ToString = ((value: unknown) => string) | undefined;
-
-/** What the items read from their combobox. The names are the combobox store's own. */
-export interface ComboboxItemsView {
-	readonly isItemEqualToValue: ItemEqualityComparer;
-	/** The filter the variant resolved: `null` lets every item through, `undefined` the default. */
-	readonly filter: ComboboxFilterFunction | null | undefined;
-	/** The query items are filtered with. */
-	readonly filterQuery: string;
-	/** Whether the query only shows the single selection's label, so nothing is filtered out. */
-	readonly bypassFiltering: boolean;
-	/** The selected value. */
-	readonly value: unknown;
-}
-
-/** What the items are given once, by their combobox. */
-export interface ComboboxItemsDeps {
-	/** The platform's locale service, which the default filter's collator comes from. */
-	readonly locale: LocaleService;
-}
 
 const EMPTY: readonly unknown[] = Object.freeze([]);
 

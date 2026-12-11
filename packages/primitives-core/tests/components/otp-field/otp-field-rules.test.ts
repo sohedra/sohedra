@@ -6,11 +6,11 @@ import {
 	getOTPKeyAction,
 	normalizeOTPValue,
 	normalizeOTPValueWithDetails,
-	type OTPKeyInput,
 	removeOTPCharacter,
 	replaceOTPValue,
 	stripOTPWhitespace,
 } from "../../../src/components/otp-field/otp-field-rules.js";
+import type { OTPKeyFacts } from "../../../src/components/otp-field/otp-field-types.js";
 
 describe("otp utils", () => {
 	it("removes whitespace from pasted values", () => {
@@ -143,7 +143,7 @@ describe("otp utils", () => {
 	});
 });
 
-const key = (name: string, facts: Partial<OTPKeyInput> = {}): OTPKeyInput => ({
+const key = (name: string, facts: Partial<OTPKeyFacts> = {}): OTPKeyFacts => ({
 	key: name,
 	ctrlKey: false,
 	metaKey: false,

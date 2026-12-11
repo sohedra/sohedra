@@ -1,31 +1,12 @@
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import type { TabsListStore } from "./tabs-list-store.svelte.js";
-import type { TabsIndicatorState, TabsTabPosition, TabsTabSize } from "./tabs-types.js";
-
-/**
- * What the platform measured of the active tab, relative to its list: its offset (left, top),
- * its size, and the list's scrollable extent.
- */
-export interface TabsIndicatorMeasurement {
-	/** The tab's offset from the list's left edge. */
-	readonly left: number;
-	/** The tab's offset from the list's top edge. */
-	readonly top: number;
-	/** The tab's width. */
-	readonly width: number;
-	/** The tab's height. */
-	readonly height: number;
-	/** The list's scrollable width. */
-	readonly scrollWidth: number;
-	/** The list's scrollable height. */
-	readonly scrollHeight: number;
-}
-
-/** What an indicator is given once, when it is built. */
-export interface TabsIndicatorStoreDeps<T extends PlatformTypes> {
-	/** The list the indicator is in. */
-	readonly list: TabsListStore<T>;
-}
+import type {
+	TabsIndicatorState,
+	TabsTabPosition,
+	TabsTabSize,
+	TabsIndicatorMeasurement,
+	TabsIndicatorStoreDeps,
+} from "./tabs-types.js";
 
 function sameMeasurement(
 	a: TabsIndicatorMeasurement | null,

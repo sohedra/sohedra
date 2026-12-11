@@ -1,12 +1,5 @@
 // Tooltip's store, rules, delay group, handle and types, as the platforms import them.
-export {
-	DEFAULT_DELAY_GROUP,
-	type TooltipDelayGroupCurrent,
-	type TooltipDelayGroupMember,
-	TooltipDelayGroup,
-	type TooltipDelayGroupDeps,
-	type TooltipDelayGroupProps,
-} from "./tooltip-delay-group.js";
+export { DEFAULT_DELAY_GROUP, TooltipDelayGroup } from "./tooltip-delay-group.js";
 export { createTooltipHandle, TooltipHandle } from "./tooltip-handle.js";
 export {
 	groupCloseDelay,
@@ -19,18 +12,8 @@ export {
 	tooltipPositionerIgnoresPointer,
 	tooltipPositionerInstant,
 } from "./tooltip-rules.js";
-export {
-	TooltipStore,
-	type TooltipStoreDeps,
-	type TooltipStoreProps,
-	type TooltipTriggerData,
-} from "./tooltip-store.svelte.js";
-export {
-	type TooltipTriggerOver,
-	TooltipTriggerStore,
-	type TooltipTriggerStoreDeps,
-	type TooltipTriggerStoreProps,
-} from "./tooltip-trigger-store.svelte.js";
+export { TooltipStore } from "./tooltip-store.svelte.js";
+export { TooltipTriggerStore } from "./tooltip-trigger-store.svelte.js";
 export type {
 	TooltipArrowState,
 	TooltipInstantType,
@@ -44,4 +27,14 @@ export type {
 	TooltipTrackCursorAxis,
 	TooltipTriggerState,
 	TooltipViewportState,
+	TooltipDelayGroupCurrent,
+	TooltipDelayGroupMember,
+	TooltipDelayGroupDeps,
+	TooltipDelayGroupProps,
+	TooltipStoreDeps,
+	TooltipStoreProps,
+	TooltipTriggerData,
+	TooltipTriggerOver,
+	TooltipTriggerStoreDeps,
+	TooltipTriggerStoreProps,
 } from "./tooltip-types.js";

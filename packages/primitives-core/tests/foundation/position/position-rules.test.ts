@@ -28,8 +28,8 @@ import {
 	snapLength,
 	toPlacement,
 	transformOrigin,
-	type TransformOriginInput,
 } from "../../../src/foundation/position/position-rules.js";
+import type { TransformOriginInput } from "../../../src/foundation/position/position-types.js";
 
 describe("sides and placements", () => {
 	it("resolves logical sides by the text direction", () => {

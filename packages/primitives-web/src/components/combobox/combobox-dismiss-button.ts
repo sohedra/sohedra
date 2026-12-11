@@ -12,14 +12,7 @@ import {
 	visuallyHiddenInput,
 	type WebTypes,
 } from "../../foundation/kernel/index.js";
-
-/** What `useComboboxDismissButton` returns. */
-export interface ComboboxDismissButton {
-	/** Whether the button renders: while the popup is open. */
-	readonly rendered: boolean;
-	/** For the `<span>` the button is. It holds an attachment. */
-	readonly props: HTMLAttributes<HTMLSpanElement>;
-}
+import type { ComboboxDismissButton } from "./combobox-types.js";
 
 /** The hidden dismiss button at `position`. Call once while the part initialises. */
 export function useComboboxDismissButton(

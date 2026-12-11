@@ -9,24 +9,13 @@ import {
 	SWIPE_IGNORE_ATTRIBUTE,
 } from "../../foundation/gesture/index.js";
 import { closest, ownerDocument } from "../../foundation/kernel/index.js";
+import type { SwipeMoveEvent } from "./drawer-types.js";
 
 /** Elements that hand touch drags along one axis to themselves. */
 export const AXIS_SWIPE_IGNORE_SELECTORS: Readonly<Record<ScrollAxis, string>> = {
 	horizontal: `[${SWIPE_IGNORE_ATTRIBUTE}="x"]`,
 	vertical: `[${SWIPE_IGNORE_ATTRIBUTE}="y"]`,
 };
-
-/** A touch move the Viewport claimed in a capture listener, fed to the swipe directly. */
-export interface NativeTouchMove {
-	readonly touches: TouchList;
-	readonly currentTarget: HTMLElement;
-	readonly nativeEvent: TouchEvent;
-	readonly defaultPrevented: boolean;
-	readonly timeStamp: number;
-}
-
-export type SwipeStartEvent = PointerEvent | TouchEvent;
-export type SwipeMoveEvent = PointerEvent | TouchEvent | NativeTouchMove;
 
 /** The one direction a swipe runs in, if it has only one. */
 export function primaryDirectionOf(

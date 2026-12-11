@@ -1,63 +1,22 @@
 import { DEV } from "esm-env";
 
 import { CollectionItem } from "../../foundation/collection/index.js";
-import type { CompositeItemMetadata, RovingFocus } from "../../foundation/composite/index.js";
+import type { CompositeItemFacts } from "../../foundation/composite/index.js";
 import {
-	type Bound,
 	callUser,
 	Controllable,
 	error,
 	type PlatformTypes,
 	watch,
 } from "../../foundation/kernel/index.js";
-import type { ToggleChangeEventDetails, ToggleItemMetadata, ToggleState } from "./toggle-types.js";
-
-/** The Toggle props the store reads. */
-export interface ToggleStoreProps<T extends PlatformTypes> {
-	/** Whether the toggle is initially pressed. */
-	readonly defaultPressed: boolean | undefined;
-	/** Called with a proposed pressed state, before it is written. */
-	readonly onPressedChange:
-		| ((pressed: boolean, details: ToggleChangeEventDetails<T>) => void)
-		| undefined;
-	/** Whether the toggle ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** The `value` prop: identifies the toggle in a group. */
-	readonly value: string | undefined;
-}
-
-/**
- * The toggle group a toggle reads: whether it is disabled, whether it holds the toggle's value, the
- * press it hands to the group, and whether the group was given a value. ToggleGroupStore has these.
- */
-export interface ToggleGroupView<T extends PlatformTypes> {
-	/** Whether the group ignores user interaction. */
-	readonly disabled: boolean;
-	/** Whether `value` or `defaultValue` was given to the group. */
-	readonly isValueInitialized: boolean;
-	/** Whether the toggle with `value` is pressed. */
-	isPressed(value: string): boolean;
-	/**
-	 * The toggle with `value` asks to become pressed or not. Returns `false` when the group's
-	 * callback canceled or the binding declined.
-	 */
-	setGroupValue(value: string, pressed: boolean, details: ToggleChangeEventDetails<T>): boolean;
-}
-
-/** What a toggle is given once, when it is built. */
-export interface ToggleStoreDeps<T extends PlatformTypes> {
-	/** The `pressed` binding. */
-	readonly pressed: Bound<boolean | undefined>;
-	/** The enclosing ToggleGroup, or `null`. */
-	readonly group: ToggleGroupView<T> | null;
-	/**
-	 * The roving tab stop a toggle in a group is an item of (the group's, or its toolbar's), or
-	 * `null`.
-	 */
-	readonly roving: RovingFocus<T, CompositeItemMetadata> | null;
-	/** The value of a toggle without one (or with `""`) in a group: a generated id. */
-	readonly fallbackValue: string;
-}
+import type {
+	ToggleChangeEventDetails,
+	ToggleItemFacts,
+	ToggleState,
+	ToggleStoreProps,
+	ToggleGroupView,
+	ToggleStoreDeps,
+} from "./toggle-types.js";
 
 /**
  * A two-state button's pressed state. In a toggle group the group's value decides it and a press
@@ -73,7 +32,7 @@ export class ToggleStore<T extends PlatformTypes = PlatformTypes> {
 	/** The pressed state outside a group: the `pressed` binding when controlled, else its own. */
 	readonly #own: Controllable<boolean>;
 	/** The toggle's place in its roving tab stop; `null` outside a group in one. */
-	readonly entry: CollectionItem<T, CompositeItemMetadata> | null;
+	readonly entry: CollectionItem<T, CompositeItemFacts> | null;
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the toggle ignores user interaction: its own prop, or its group's. */
@@ -95,7 +54,7 @@ export class ToggleStore<T extends PlatformTypes = PlatformTypes> {
 	 * What the toggle registers as a roving item: a disabled toggle is natively disabled and can't
 	 * hold the tab stop, so a toolbar skips it.
 	 */
-	readonly metadata: ToggleItemMetadata = $derived.by(() => ({
+	readonly metadata: ToggleItemFacts = $derived.by(() => ({
 		disabled: this.disabled,
 		focusableWhenDisabled: false,
 	}));
@@ -113,7 +72,7 @@ export class ToggleStore<T extends PlatformTypes = PlatformTypes> {
 		});
 		this.entry =
 			deps.group && deps.roving
-				? new CollectionItem<T, CompositeItemMetadata>(() => ({ metadata: this.metadata }), {
+				? new CollectionItem<T, CompositeItemFacts>(() => ({ metadata: this.metadata }), {
 						collection: deps.roving.collection,
 					})
 				: null;

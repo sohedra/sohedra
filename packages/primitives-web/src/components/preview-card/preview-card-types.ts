@@ -11,6 +11,7 @@ import type {
 	PreviewCardRootState,
 	PreviewCardTriggerState,
 	PreviewCardViewportState,
+	InlineRectCoords,
 } from "@sohedra/primitives-core/preview-card";
 import type { Component, ComponentInternals, Snippet, SvelteComponent } from "svelte";
 import type { HTMLAttributes, HTMLAnchorAttributes } from "svelte/elements";
@@ -187,3 +188,8 @@ export interface PreviewCardViewportProps extends SohedraComponentProps<
 	PreviewCardViewportState,
 	HTMLDivElement
 > {}
+
+/** What the inline step reads of the card: the hovered point it anchors to. */
+export interface InlineRectView {
+	readonly inlinePoint: InlineRectCoords<Element> | undefined;
+}

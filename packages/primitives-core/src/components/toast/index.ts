@@ -1,22 +1,8 @@
 // Toast's stores, rules, handle and types, as the platforms import them.
-export { createToastManager, type ToastHandle } from "./toast-handle.js";
-export {
-	ToastPositionerStore,
-	type ToastPositionerStoreDeps,
-} from "./toast-positioner-store.svelte.js";
-export {
-	type ToastLifecycleStep,
-	ToastRootStore,
-	type ToastRootStoreDeps,
-	type ToastRootStoreProps,
-} from "./toast-root-store.svelte.js";
-export {
-	type ToastInternalUpdateOptions,
-	ToastProviderStore,
-	type ToastProviderStoreDeps,
-	type ToastProviderStoreProps,
-	type ToastRemoveOptions,
-} from "./toast-provider-store.svelte.js";
+export { createToastManager } from "./toast-handle.js";
+export { ToastPositionerStore } from "./toast-positioner-store.svelte.js";
+export { ToastRootStore } from "./toast-root-store.svelte.js";
+export { ToastProviderStore } from "./toast-provider-store.svelte.js";
 export type {
 	StoredToast,
 	ToastActionState,
@@ -24,7 +10,7 @@ export type {
 	ToastCloseState,
 	ToastContentState,
 	ToastDescriptionState,
-	ToastFocusSource,
+	ToastFocusFacts,
 	ToastManagerAddOptions,
 	ToastManagerEvent,
 	ToastManagerEventOptions,
@@ -40,9 +26,16 @@ export type {
 	ToastTitleState,
 	ToastUpdate,
 	ToastViewportState,
+	ToastHandle,
+	ToastPositionerStoreDeps,
+	ToastLifecycleStep,
+	ToastRootStoreDeps,
+	ToastRootStoreProps,
+	ToastInternalUpdateOptions,
+	ToastProviderStoreDeps,
+	ToastProviderStoreProps,
+	ToastRemoveOptions,
+	ViewportActivityDeps,
+	ToastViewportView,
 } from "./toast-types.js";
-export {
-	ToastViewportInteraction,
-	type ToastViewportInteractionDeps,
-	type ToastViewportView,
-} from "./toast-viewport-interaction.js";
+export { ViewportActivity } from "./toast-viewport-activity.js";

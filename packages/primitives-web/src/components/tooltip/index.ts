@@ -9,4 +9,29 @@ export {
 	TooltipViewportDataAttributes,
 } from "./tooltip-attributes.js";
 export * as Tooltip from "./tooltip-parts.js";
-export type * from "./tooltip-types.js";
+export type {
+	TooltipArrowProps,
+	TooltipArrowState,
+	TooltipHandle,
+	TooltipInstantType,
+	TooltipPopupProps,
+	TooltipPopupState,
+	TooltipPortalProps,
+	TooltipPortalState,
+	TooltipPositionerProps,
+	TooltipPositionerState,
+	TooltipProviderProps,
+	TooltipProviderState,
+	TooltipRootActions,
+	TooltipRootChangeEventDetails,
+	TooltipRootChangeEventReason,
+	TooltipRootComponent,
+	TooltipRootProps,
+	TooltipRootState,
+	TooltipTrackCursorAxis,
+	TooltipTriggerComponent,
+	TooltipTriggerProps,
+	TooltipTriggerState,
+	TooltipViewportProps,
+	TooltipViewportState,
+} from "./tooltip-types.js";

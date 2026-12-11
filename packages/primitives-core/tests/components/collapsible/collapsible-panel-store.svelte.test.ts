@@ -5,10 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import { CollapsiblePanelStore } from "../../../src/components/collapsible/collapsible-panel-store.svelte.js";
 import { SIZE_WAIT_LIMIT } from "../../../src/components/collapsible/collapsible-rules.js";
-import {
-	CollapsibleStore,
-	type CollapsibleStoreProps,
-} from "../../../src/components/collapsible/collapsible-store.svelte.js";
+import { CollapsibleStore } from "../../../src/components/collapsible/collapsible-store.svelte.js";
+import type { CollapsibleStoreProps } from "../../../src/components/collapsible/collapsible-types.js";
 import { bound, REASONS, type PlatformTypes } from "../../../src/foundation/kernel/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
 import { root as effectRoot } from "../../kit/kit-effects.svelte.js";

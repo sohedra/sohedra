@@ -3,12 +3,7 @@ import type { PressAndHold } from "@sohedra/primitives-core/foundation/press";
 import type { MouseEventHandler, PointerEventHandler, TouchEventHandler } from "svelte/elements";
 
 import { getPointerType, type Props } from "../kernel/index.js";
-
-/** What `usePressAndHold` reads, from the part's options function. */
-export interface PressAndHoldOptions {
-	/** Whether the button ignores presses: a running hold stops when it becomes disabled. */
-	readonly disabled: boolean;
-}
+import type { PressAndHoldOptions } from "./press-types.js";
 
 /**
  * Reports a button's pointer, touch and mouse input to its press-and-hold gesture. The press itself

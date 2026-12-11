@@ -5,42 +5,15 @@ import {
 	LabelableControlId,
 	type LabelableView,
 } from "../../foundation/form/index.js";
-import { type Bound, Controllable, type PlatformTypes } from "../../foundation/kernel/index.js";
-import { CheckboxGroupParentStore } from "./checkbox-group-parent-store.svelte.js";
+import { Controllable, type PlatformTypes } from "../../foundation/kernel/index.js";
+import { CheckboxGroupParent } from "./checkbox-group-parent.svelte.js";
 import { sameItems } from "./checkbox-group-rules.js";
 import type {
 	CheckboxGroupChangeEventDetails,
 	CheckboxGroupState,
+	CheckboxGroupStoreProps,
+	CheckboxGroupStoreDeps,
 } from "./checkbox-group-types.js";
-
-/** The CheckboxGroup props the store reads. */
-export interface CheckboxGroupStoreProps<T extends PlatformTypes> {
-	/** The values of the checkboxes initially ticked. */
-	readonly defaultValue: string[] | undefined;
-	/** Called with a proposed value, before it is written. */
-	readonly onValueChange:
-		| ((value: string[], details: CheckboxGroupChangeEventDetails<T>) => void)
-		| undefined;
-	/** Every checkbox value in the group, for a parent checkbox. */
-	readonly allValues: string[] | undefined;
-	/** Whether the group's checkboxes ignore user interaction. */
-	readonly disabled: boolean | undefined;
-}
-
-/** What a checkbox group is given once, when it is built. */
-export interface CheckboxGroupStoreDeps<T extends PlatformTypes> {
-	/** The `value` binding. */
-	readonly value: Bound<string[] | undefined>;
-	/** The field the group is in: `NULL_FIELD` outside a Field. */
-	readonly field: FieldRootView<T>;
-	/** The fieldset around the group: disabling it disables the group. `NULL_FIELDSET` outside one. */
-	readonly fieldset: FieldsetView;
-	/**
-	 * The labelable the group is in: its checkboxes in the same labelable don't claim the field's
-	 * control id. `NULL_LABELABLE` outside one.
-	 */
-	readonly labelable: LabelableView;
-}
 
 // Frozen: shared by every group, so no consumer can mutate it.
 const EMPTY: string[] = Object.freeze([]) as unknown as string[];
@@ -60,7 +33,7 @@ export class CheckboxGroupStore<T extends PlatformTypes = PlatformTypes> {
 	/** The values of the checked checkboxes: the `value` binding when controlled, else its own. */
 	readonly #value: Controllable<string[]>;
 	/** The parent checkbox's coordination with the children. */
-	readonly parent: CheckboxGroupParentStore<T>;
+	readonly parent: CheckboxGroupParent<T>;
 	/** The group as its field sees it: the value array, filled while any checkbox is checked. */
 	readonly link: FieldControlLink<T>;
 	/** The labelable the group is in. */
@@ -126,7 +99,7 @@ export class CheckboxGroupStore<T extends PlatformTypes = PlatformTypes> {
 		});
 		// The view's getters live in an object literal, where `this` is the literal.
 		const group = () => this;
-		this.parent = new CheckboxGroupParentStore<T>({
+		this.parent = new CheckboxGroupParent<T>({
 			group: {
 				get allValues() {
 					return props().allValues;

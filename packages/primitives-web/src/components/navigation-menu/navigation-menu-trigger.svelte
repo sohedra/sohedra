@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import { CollectionItem } from "@sohedra/primitives-core/foundation/collection";
-	import type { CompositeItemMetadata } from "@sohedra/primitives-core/foundation/composite";
+	import type { CompositeItemFacts } from "@sohedra/primitives-core/foundation/composite";
 	import { REASONS, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import {
 		type ActivationEventType,
@@ -76,7 +76,7 @@
 		{ root: store },
 	);
 	trigger.connect();
-	const entry = new CollectionItem<WebTypes, CompositeItemMetadata>(() => ({ metadata: null }), {
+	const entry = new CollectionItem<WebTypes, CompositeItemFacts>(() => ({ metadata: null }), {
 		collection: roving.collection,
 	});
 

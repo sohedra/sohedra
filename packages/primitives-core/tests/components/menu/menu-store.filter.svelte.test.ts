@@ -5,7 +5,7 @@
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
-import type { MenuFilterProviderPort } from "../../../src/components/menu/index.js";
+import type { MenuFilterProviderView } from "../../../src/components/menu/index.js";
 import {
 	bound,
 	createChangeEventDetails,
@@ -25,7 +25,7 @@ function provider(autoHighlight?: boolean | "always") {
 		autoHighlight,
 		locale: "en-US",
 	});
-	const given: MenuFilterProviderPort<PlatformTypes> = {
+	const given: MenuFilterProviderView<PlatformTypes> = {
 		props: () => props,
 		value: bound(
 			() => state.value,

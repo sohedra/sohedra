@@ -2,21 +2,11 @@
 // value they hold, and the input (or the trigger, while the input is inside the popup) taking the
 // focus a form gives them.
 import type { ComboboxStore } from "@sohedra/primitives-core/combobox";
-import type { Bound } from "@sohedra/primitives-core/foundation/kernel";
 import type { HTMLInputAttributes } from "svelte/elements";
 
 import { attachmentProps, attachRef, type WebTypes } from "../../foundation/kernel/index.js";
 import { type ListHiddenInput, useListHiddenInput } from "../../foundation/list/index.js";
-
-/** What `useComboboxHiddenInput` reads, from the Root's options function. */
-export interface ComboboxHiddenInputOptions {
-	/** The `form` prop: the form the inputs belong to, by id. */
-	readonly form: string | undefined;
-	/** The `autoComplete` prop. */
-	readonly autoComplete: HTMLInputAttributes["autocomplete"] | undefined;
-	/** `bind:inputRef`: the single input. */
-	readonly inputRef: Bound<HTMLInputElement | null | undefined>;
-}
+import type { ComboboxHiddenInputOptions } from "./combobox-types.js";
 
 /**
  * A combobox Root's hidden inputs (see `useListHiddenInput`): the single input holds the selection,

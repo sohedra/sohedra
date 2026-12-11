@@ -1,6 +1,6 @@
 import { untrack } from "svelte";
 
-import { CollectionStore } from "../../foundation/collection/index.js";
+import { OrderedItems } from "../../foundation/collection/index.js";
 import {
 	DEFAULT_FIELD_ROOT_STATE,
 	type FieldControlLink,
@@ -16,7 +16,7 @@ import {
 	callUser,
 	ClaimedValue,
 	createChangeEventDetails,
-	type KeyInput,
+	type KeyFacts,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
@@ -24,11 +24,11 @@ import {
 import {
 	type ListHighlightReport,
 	type ListNavigation,
-	type HighlightInput,
+	type HighlightModality,
 	type ItemEqualityComparer,
-	ListValueStore,
+	ListValue,
 } from "../../foundation/list/index.js";
-import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
+import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
 import {
 	PopupStore,
 	useTriggerRegistration,
@@ -44,7 +44,7 @@ import { ComboboxForm } from "./combobox-form.svelte.js";
 import type { ComboboxHighlight } from "./combobox-highlight.svelte.js";
 import { ComboboxItemPress } from "./combobox-item-press.js";
 import { ComboboxItems } from "./combobox-items.svelte.js";
-import { type ComboboxIndices, ComboboxNavigation } from "./combobox-navigation.js";
+import { ComboboxNavigation } from "./combobox-navigation.js";
 import { ComboboxQuery } from "./combobox-query.svelte.js";
 import {
 	autocompleteStaticItems,
@@ -61,24 +61,22 @@ import type {
 	ComboboxAutoHighlightMode,
 	ComboboxFilterFunction,
 	ComboboxInputValue,
-	ComboboxItemMetadata,
+	ComboboxItemFacts,
 	ComboboxListState,
 	ComboboxPlatformView,
 	ComboboxPopupState,
 	ComboboxPositionerState,
-	ComboboxRootChangeEventDetails,
 	ComboboxRootHighlightEventDetails,
-	ComboboxRootOpenChangeEventDetails,
 	ComboboxInputGroupState,
 	ComboboxInputState,
 	ComboboxSelectionMode,
 	ComboboxStoreDeps,
 	ComboboxStoreProps,
 	ComboboxVariant,
+	Details,
+	OpenDetails,
+	ComboboxIndices,
 } from "./combobox-types.js";
-
-type Details<T extends PlatformTypes> = ComboboxRootChangeEventDetails<T>;
-type OpenDetails<T extends PlatformTypes> = ComboboxRootOpenChangeEventDetails<T>;
 
 // What the reference forwards to the popup: it carries no payload.
 const NO_PAYLOAD = { payload: undefined };
@@ -110,13 +108,13 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 
 	// 2. Owned objects
 	/** The popup: its open state and pipeline, its anchor and dismissal. */
-	readonly popup: PopupStore<unknown, T, OpenDetails<T>, OpenChangeSource>;
+	readonly popup: PopupStore<unknown, T, OpenDetails<T>, OpenChangeFacts>;
 	/** The rendered items, in document order, with their values. */
-	readonly collection: CollectionStore<T, ComboboxItemMetadata>;
+	readonly collection: OrderedItems<T, ComboboxItemFacts>;
 	/** The `items` prop, the filter and the filtered items. */
 	readonly items: ComboboxItems;
 	/** The value: which items hold it, how it submits. Autocomplete's holds nothing. */
-	readonly selection: ListValueStore<T, Details<T>>;
+	readonly selection: ListValue<T, Details<T>>;
 	/** An autocomplete's value and inline completion; `null` for Combobox. */
 	readonly autocomplete: ComboboxAutocompleteValue<T> | null;
 	/** The input value and the query it filters by. */
@@ -399,14 +397,14 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 				},
 			},
 		);
-		this.collection = new CollectionStore<T, ComboboxItemMetadata>({ order: platform.order });
+		this.collection = new OrderedItems<T, ComboboxItemFacts>({ order: platform.order });
 		this.autocomplete =
 			deps.variant === "autocomplete"
 				? new ComboboxAutocompleteValue<T>(props, { value: deps.value, scheduler })
 				: null;
 		const autocomplete = this.autocomplete;
 		// An autocomplete's own value stands for Combobox's selection.
-		this.selection = new ListValueStore<T, Details<T>>(props, {
+		this.selection = new ListValue<T, Details<T>>(props, {
 			name: kind.name,
 			value: autocomplete ? UNBOUND : deps.value,
 			list: this,
@@ -547,7 +545,7 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/** The highlight is about to move by `input`: the report carries it as its reason. */
-	moved = (input: HighlightInput, event: AnyPlatformEvent<T> | undefined): void => {
+	moved = (input: HighlightModality, event: AnyPlatformEvent<T> | undefined): void => {
 		this.highlightReport.moved(input, event);
 	};
 
@@ -594,7 +592,7 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 	 * A key went down on the trigger: on a closed single combobox, typing selects the item it
 	 * matches. Returns whether to stop the key.
 	 */
-	typeaheadKeyDown = (input: KeyInput, event: PlatformEvent<T, typeof REASONS.none>): boolean =>
+	typeaheadKeyDown = (input: KeyFacts, event: PlatformEvent<T, typeof REASONS.none>): boolean =>
 		this.#typeahead.keyDown(input, event);
 
 	/** Focus left the trigger or the popup; `staysInside`: it moved to the other one. */

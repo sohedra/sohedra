@@ -2,14 +2,14 @@
 import { describe, expect, it } from "vitest";
 
 import { OTPFieldInputStore } from "../../../src/components/otp-field/otp-field-input-store.svelte.js";
-import { CollectionStore } from "../../../src/foundation/collection/index.js";
+import { OrderedItems } from "../../../src/foundation/collection/index.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 
 function setup() {
 	// The field fields the slots read.
 	const otpField = $state({
 		disabled: false,
-		slots: new CollectionStore({ order: createFakePlatform().order }),
+		slots: new OrderedItems({ order: createFakePlatform().order }),
 	});
 	const slot = () => new OTPFieldInputStore({ otpField: otpField as never });
 	return { otpField, slot };

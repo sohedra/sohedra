@@ -1,18 +1,14 @@
 import {
 	FilterInputModality,
 	type FilterKeyAction,
-	type FilterMatch,
 	FilterMatches,
-	type FilterMatchesListPort,
+	type FilterMatchesListView,
 	FilterQuery,
-	type FilterQueryPopupPort,
-	type FilterQueryProps,
+	type FilterQueryPopupView,
 	filterKeyAction,
 } from "../../foundation/filter/index.js";
 import {
-	type Bound,
-	type KeyInput,
-	type LocaleService,
+	type KeyFacts,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
@@ -20,50 +16,13 @@ import {
 	Timeout,
 	watch,
 } from "../../foundation/kernel/index.js";
-import { findItemIndex, type ItemEqualityComparer } from "../../foundation/list/index.js";
-import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
-
-/** The Select.FilterProvider props the filter reads. Its `value` binding comes beside them. */
-export interface SelectFilterProps<T extends PlatformTypes> extends FilterQueryProps<T> {
-	/** The match: `undefined` for the locale's, `null` when the app filters the items itself. */
-	readonly filter: FilterMatch | null | undefined;
-	/** Whether filtering highlights the first match: with a query, or `always`. */
-	readonly autoHighlight: boolean | "always" | undefined;
-	/** The locale the default match compares in. */
-	readonly locale: unknown;
-}
-
-/** What Select.FilterProvider hands the select it wraps. */
-export interface SelectFilterProviderPort<T extends PlatformTypes> {
-	/** The provider's props. */
-	readonly props: () => SelectFilterProps<T>;
-	/** The `value` binding: the query. */
-	readonly value: Bound<string | undefined>;
-}
-
-/** The select a filter belongs to, as the filter reads it. Its names are the select store's own. */
-export interface SelectFilterModeSelectPort {
-	readonly popup: FilterQueryPopupPort;
-	/** The highlighted index. */
-	readonly activeIndex: number | null;
-	/** Highlights the item at `index`, or none. */
-	setActiveIndex(index: number | null): void;
-	readonly collection: { readonly elements: readonly unknown[] };
-	readonly selection: {
-		readonly values: readonly unknown[];
-		readonly isItemEqualToValue: ItemEqualityComparer;
-	};
-}
-
-/** What a select's filter is given once, by the select. */
-export interface SelectFilterModeDeps<T extends PlatformTypes> {
-	/** The select the filter belongs to. */
-	readonly select: SelectFilterModeSelectPort;
-	/** The services the filter uses: the collator for its matching, and timers. */
-	readonly platform: { readonly locale: LocaleService; readonly scheduler: Scheduler };
-	/** The platform's event for a change no event caused: the clear after a close. */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
-}
+import { findItemIndex } from "../../foundation/list/index.js";
+import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
+import type {
+	SelectFilterProviderView,
+	SelectFilterModeSelectView,
+	SelectFilterModeDeps,
+} from "./select-types.js";
 
 /**
  * A select inside Select.FilterProvider: its query, the items the query keeps, its input's focus
@@ -71,10 +30,10 @@ export interface SelectFilterModeDeps<T extends PlatformTypes> {
  */
 export class SelectFilterMode<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
-	readonly #provider: SelectFilterProviderPort<T>;
-	readonly #select: SelectFilterModeSelectPort;
-	readonly #popup: FilterQueryPopupPort;
-	readonly #list: FilterMatchesListPort;
+	readonly #provider: SelectFilterProviderView<T>;
+	readonly #select: SelectFilterModeSelectView;
+	readonly #popup: FilterQueryPopupView;
+	readonly #list: FilterMatchesListView;
 	readonly #scheduler: Scheduler;
 
 	// 2. Owned objects
@@ -118,7 +77,7 @@ export class SelectFilterMode<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	/** Pure: reads the binding once, for the initial query. */
-	constructor(provider: SelectFilterProviderPort<T>, deps: SelectFilterModeDeps<T>) {
+	constructor(provider: SelectFilterProviderView<T>, deps: SelectFilterModeDeps<T>) {
 		const { select, platform } = deps;
 		const popup = select.popup;
 		this.#provider = provider;
@@ -127,7 +86,7 @@ export class SelectFilterMode<T extends PlatformTypes = PlatformTypes> {
 		this.#scheduler = platform.scheduler;
 		this.#keyboardOpenTimeout = new Timeout(platform.scheduler);
 		// The select's highlight and rendered items, as the matches read them.
-		const list: FilterMatchesListPort = {
+		const list: FilterMatchesListView = {
 			get mounted() {
 				return popup.mounted;
 			},
@@ -171,7 +130,7 @@ export class SelectFilterMode<T extends PlatformTypes = PlatformTypes> {
 	 * What a key on the input does, given whether the input has text. A closing popup, whose input
 	 * still has focus, ignores every key.
 	 */
-	keyAction(input: KeyInput, hasText: boolean): FilterKeyAction {
+	keyAction(input: KeyFacts, hasText: boolean): FilterKeyAction {
 		if (!this.#popup.open) {
 			return "ignore";
 		}
@@ -236,7 +195,7 @@ export class SelectFilterMode<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/** The popup opened, by `reason`: an arrow key, or a press without a pointer, is the keyboard. */
-	opened = (reason: string, source: OpenChangeSource): void => {
+	opened = (reason: string, source: OpenChangeFacts): void => {
 		this.#keyboardOpen =
 			reason === REASONS.listNavigation ||
 			(reason === REASONS.triggerPress && source.keyboardClick === true);

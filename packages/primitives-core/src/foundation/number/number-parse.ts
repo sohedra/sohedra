@@ -1,6 +1,6 @@
 import type { LocaleService, NumberFormatter } from "../kernel/index.js";
 import { shiftDecimal } from "./number-decimal.js";
-import type { NumberFormatOptionsWithRounding } from "./number-types.js";
+import type { NumberFormatOptionsWithRounding, NumberLocaleDetails } from "./number-types.js";
 
 // Han numerals in digit order, with both zero forms first ('零' at 0, '〇' at 1), so a
 // character's digit value is `max(indexOf - 1, 0)`.
@@ -45,28 +45,6 @@ const FORMAT_SAMPLES = [
 ];
 // A sample with every digit and a fraction, for the digits and separators of other formats.
 const DIGIT_SAMPLE = 9876543210.1;
-
-/** What a locale and format render, and what a user may type into a field that shows them. */
-export interface NumberLocaleDetails {
-	/** The first symbol of each part type the format renders (`currency`, `percentSign`…). */
-	readonly symbols: { readonly [type: string]: string | undefined };
-	/** The format's decimal separator, else `"."`. */
-	readonly decimal: string;
-	/** The format's group separator, if it groups. */
-	readonly group: string | undefined;
-	/** Every decimal separator the locale's formats render. */
-	readonly decimals: readonly string[];
-	/** Every group separator the locale's formats render. */
-	readonly groups: ReadonlySet<string>;
-	/** The locale's digits from 0 up, then those of the format's numbering system. */
-	readonly digits: readonly string[];
-	/** The non-digit characters a user may type when negatives can't be entered. */
-	readonly keys: string;
-	/** The same, with minus signs, and parentheses for an accounting format. */
-	readonly signedKeys: string;
-	/** The currency, unit and word labels the format renders, longest first. */
-	readonly labels: readonly string[];
-}
 
 function readLocaleDetails(
 	locale: LocaleService,

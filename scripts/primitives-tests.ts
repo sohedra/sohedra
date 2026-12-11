@@ -169,11 +169,19 @@ function coverageOf(root: string, pkg: string): Coverage[] {
 				testDir,
 				component,
 				pkg,
-				partsOf(component, sources),
+				pkg === "primitives-core" ? blocksOf(sources) : partsOf(component, sources),
 				tests,
 			);
 			return { pkg, component, kinds, scheme };
 		});
+}
+
+/** A core component's blocks by file name: a block a store owns is tested under its own name. */
+function blocksOf(sources: string[]): string[] {
+	return sources.flatMap((source) => {
+		const block = /^(.+?)(?:\.svelte)?\.ts$/.exec(source)?.[1];
+		return block === undefined || /-(store|rules|types)$/.test(block) ? [] : [block];
+	});
 }
 
 function partsOf(component: string, sources: string[]): string[] {
@@ -189,7 +197,7 @@ function schemeProblems(
 	dir: string,
 	component: string,
 	pkg: string,
-	parts: string[],
+	subjects: string[],
 	entries: { name: string; isFile(): boolean; isDirectory(): boolean }[],
 ): Map<string, string[]> {
 	const problems = new Map<string, string[]>();
@@ -209,7 +217,7 @@ function schemeProblems(
 			}
 			continue;
 		}
-		const name = testName(entry.name, component, pkg, parts, kinds);
+		const name = testName(entry.name, component, pkg, subjects, kinds);
 		if (name !== undefined) {
 			add(entry.name, `${file}: ${name}`);
 			continue;
@@ -226,12 +234,15 @@ function schemeProblems(
 	return problems;
 }
 
-/** Why a test file's name breaks the scheme, or undefined when it follows it. */
+/**
+ * Why a test file's name breaks the scheme, or undefined when it follows it. `subjects` are a
+ * platform component's parts, or a core component's blocks.
+ */
 function testName(
 	name: string,
 	component: string,
 	pkg: string,
-	parts: string[],
+	subjects: string[],
 	kinds: string[],
 ): string | undefined {
 	const match = /^(?<subject>[a-z0-9-]+)(?<dots>(?:\.[a-z0-9-]+)*)\.test\.ts$/.exec(name);
@@ -243,7 +254,9 @@ function testName(
 	const topic = words.join(".");
 	if (pkg === "primitives-core") {
 		const store = new RegExp(`^${component}(-[a-z0-9-]+)?-(store|rules)$`).test(subject);
-		if (!store) return `name it ${component}[-<part>]-store or -rules, then .<topic>.`;
+		if (!store && !subjects.includes(subject)) {
+			return `name it ${component}[-<part>]-store, -rules or a block's file name, then .<topic>.`;
+		}
 		if (subject.endsWith("-store") && !qualifiers.includes("svelte")) {
 			return "a store test uses runes: end it .svelte.test.ts.";
 		}
@@ -252,8 +265,8 @@ function testName(
 		if (kinds.includes(topic)) return undefined;
 	} else {
 		const part = subject.slice(component.length + 1);
-		if (!subject.startsWith(`${component}-`) || !parts.includes(part)) {
-			return `start with ${component}-<part>, a part of ${component} (${parts.join(", ")}), or ${component}.`;
+		if (!subject.startsWith(`${component}-`) || !subjects.includes(part)) {
+			return `start with ${component}-<part>, a part of ${component} (${subjects.join(", ")}), or ${component}.`;
 		}
 	}
 	if (topic !== "" && !(TOPICS as readonly string[]).includes(topic)) {

@@ -8,12 +8,7 @@ import {
 	type Props,
 	type WebTypes,
 } from "../../foundation/kernel/index.js";
-
-/** What `useCollapsibleToggle` reads of its trigger. */
-export interface CollapsibleToggleOptions {
-	/** Whether the element is a native `<button>`. */
-	readonly native: boolean;
-}
+import type { CollapsibleToggleOptions } from "./collapsible-types.js";
 
 /**
  * A collapsible's trigger (Collapsible.Trigger, Accordion.Trigger): a button whose press opens or

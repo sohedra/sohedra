@@ -4,30 +4,12 @@
 
 import type { Rect, InstantType } from "../../foundation/kernel/index.js";
 import { REASONS } from "../../foundation/kernel/kernel-reasons.js";
-import type { PreviewCardInstantType } from "./preview-card-types.js";
+import type { PreviewCardInstantType, LineBox, InlineRectCoords } from "./preview-card-types.js";
 
 /** How long the pointer rests on a trigger before the card opens. */
 export const PREVIEW_CARD_OPEN_DELAY = 600;
 /** How long after the pointer left the card closes. */
 export const PREVIEW_CARD_CLOSE_DELAY = 300;
-
-/** A box in viewport coordinates. */
-export interface LineBox {
-	readonly left: number;
-	readonly top: number;
-	readonly right: number;
-	readonly bottom: number;
-}
-
-/** Where the pointer was on a wrapped trigger: its point and the line under it. */
-export interface InlineRectCoords<Handle = unknown> {
-	readonly x: number;
-	readonly y: number;
-	/** The line under the pointer when it was captured. */
-	readonly lineIndex?: number | undefined;
-	/** The trigger whose line boxes these coordinates belong to. */
-	readonly element: Handle;
-}
 
 /** Why the card skips its transitions: the stored type when it is one a card shows. */
 export function previewCardInstantType(stored: InstantType): PreviewCardInstantType {

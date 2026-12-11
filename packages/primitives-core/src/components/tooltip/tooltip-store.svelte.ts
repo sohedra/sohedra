@@ -5,15 +5,8 @@ import {
 	REASONS,
 	watch,
 } from "../../foundation/kernel/index.js";
-import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
-import {
-	connectHandle,
-	PopupStore,
-	type PopupStoreDeps,
-	type PopupStoreKind,
-	type PopupStoreProps,
-	type PopupTriggerData,
-} from "../../foundation/popup/index.js";
+import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
+import { connectHandle, PopupStore, type PopupStoreKind } from "../../foundation/popup/index.js";
 import {
 	type AnchoredViewportState,
 	CursorTracking,
@@ -33,40 +26,13 @@ import type {
 	TooltipInstantType,
 	TooltipPopupState,
 	TooltipPositionerState,
-	TooltipRootChangeEventDetails,
 	TooltipTrackCursorAxis,
 	TooltipViewportState,
+	TooltipStoreProps,
+	TooltipStoreDeps,
+	TooltipTriggerData,
+	Details,
 } from "./tooltip-types.js";
-
-/** The Tooltip.Root props the store reads. The `open` binding is one of the deps. */
-export interface TooltipStoreProps<Payload, T extends PlatformTypes> extends PopupStoreProps<
-	TooltipRootChangeEventDetails<T>
-> {
-	/** The `disabled` prop: a disabled tooltip never opens. */
-	readonly disabled: boolean | undefined;
-	/** The `disableHoverablePopup` prop. */
-	readonly disableHoverablePopup: boolean | undefined;
-	/** The `trackCursorAxis` prop. */
-	readonly trackCursorAxis: TooltipTrackCursorAxis | undefined;
-	/** The handle that controls the tooltip and its detached triggers. */
-	readonly handle?: TooltipHandle<Payload> | undefined;
-}
-
-/** What a tooltip is given once: the popup's deps and the event of a change without one. */
-export interface TooltipStoreDeps<
-	T extends PlatformTypes = PlatformTypes,
-> extends PopupStoreDeps<T> {
-	/** The platform's event for a change no native event caused (a disabled Root closing). */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
-}
-
-/** Data the trigger that owns the tooltip forwards to it. */
-export interface TooltipTriggerData<Payload> extends PopupTriggerData<Payload> {
-	readonly closeOnClick: boolean;
-	readonly closeDelay: number;
-}
-
-type Details<T extends PlatformTypes> = TooltipRootChangeEventDetails<T>;
 
 /** Tooltip's kind of popup: its name and its behaviour row. */
 const TOOLTIP_KIND: PopupStoreKind = {
@@ -81,7 +47,7 @@ export class TooltipStore<Payload = unknown, T extends PlatformTypes = PlatformT
 
 	// 2. Owned objects
 	/** The tooltip's popup: its open state and pipeline, triggers, hover and dismissal. */
-	readonly popup: PopupStore<Payload, T, Details<T>, OpenChangeSource, TooltipTriggerData<Payload>>;
+	readonly popup: PopupStore<Payload, T, Details<T>, OpenChangeFacts, TooltipTriggerData<Payload>>;
 	/**
 	 * The tooltip following the pointer (`trackCursorAxis`): its Root and its triggers, which may
 	 * be outside the Root, tell it where the pointer is.

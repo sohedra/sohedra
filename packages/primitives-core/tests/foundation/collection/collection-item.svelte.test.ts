@@ -2,7 +2,7 @@
 // element while registered, and an unregistration that forgets only its own element.
 import { describe, expect, it } from "vitest";
 
-import { CollectionItem, CollectionStore } from "../../../src/foundation/collection/index.js";
+import { CollectionItem, OrderedItems } from "../../../src/foundation/collection/index.js";
 import type { PlatformTypes } from "../../../src/foundation/kernel/index.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 import { itemFacts } from "../../kit/kit-list.js";
@@ -16,7 +16,7 @@ function setup() {
 	const platform = createFakePlatform({
 		order: { compare: (a, b) => order.indexOf(a) - order.indexOf(b) },
 	});
-	const collection = new CollectionStore<PlatformTypes, string>({ order: platform.order });
+	const collection = new OrderedItems<PlatformTypes, string>({ order: platform.order });
 	const metadata = $state({ value: "first" });
 	const item = () => new CollectionItem(() => ({ metadata: metadata.value }), { collection });
 	return { collection, order, metadata, item };

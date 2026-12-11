@@ -1,28 +1,10 @@
 import { untrack } from "svelte";
 
-import type { LabelableView } from "./form-types.js";
-
-/** What a control's id in its labelable reads of the control, from its props function. */
-export interface LabelableControlIdProps {
-	/**
-	 * The control's own `id`. `null` registers no id, so the labelable's label omits `for` (a group
-	 * named through `aria-labelledby`).
-	 */
-	readonly id: string | null | undefined;
-	/**
-	 * Whether the control owns its labelable's label association.
-	 * @default true
-	 */
-	readonly enabled?: boolean | undefined;
-}
-
-/** What a control's id in its labelable is given once. */
-export interface LabelableControlIdDeps {
-	/** The labelable the control is in. */
-	readonly labelable: LabelableView;
-	/** The id when neither the control nor its labelable gives one. */
-	readonly defaultId: string;
-}
+import type {
+	LabelableView,
+	LabelableControlIdProps,
+	LabelableControlIdDeps,
+} from "./form-types.js";
 
 /**
  * A control's id within a labelable. The labelable's id wins until the control registers its

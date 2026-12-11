@@ -1,13 +1,6 @@
 // What a press on a list popup's trigger asks for.
 import type { InteractionEventType } from "../kernel/index.js";
-
-/** What the platform saw of a press on a list popup's trigger. */
-export interface ListTriggerPress {
-	/** `mousedown` for a pointer press, `click` for one without a pointer (a key, a program). */
-	readonly press: "mousedown" | "click";
-	/** Whether the pressed element is the trigger the popup is anchored to. */
-	readonly isAnchor: boolean;
-}
+import type { ListTriggerPress } from "./list-types.js";
 
 /**
  * The open state a press on a list popup's trigger asks for, given how the popup opened

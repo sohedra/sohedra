@@ -6,6 +6,7 @@ import type { PositionerStore } from "@sohedra/primitives-core/foundation/positi
 import type { NavigationMenuStore } from "@sohedra/primitives-core/navigation-menu";
 
 import type { Props, WebTypes } from "../../foundation/kernel/index.js";
+import type { NavigationMenuGuards } from "./navigation-menu-types.js";
 
 /** The navigation menu a part sits in: NavigationMenu.Root sets its store. */
 export const NavigationMenuRootContext =
@@ -24,14 +25,6 @@ export const NavigationMenuPositionerContext = defineContext<PositionerStore<Web
 /** The Portal a part sits in: NavigationMenu.Portal sets its store (`keepMounted`). */
 export const NavigationMenuPortalContext =
 	defineContext<PopupPortalStore<WebTypes>>("NavigationMenu.Portal");
-
-/** The focus guards around the popup's place in the tab order, which move focus between them. */
-export interface NavigationMenuGuards {
-	beforeInside: HTMLElement | null;
-	afterInside: HTMLElement | null;
-	beforeOutside: HTMLElement | null;
-	afterOutside: HTMLElement | null;
-}
 
 /** The Root's focus guards: NavigationMenu.Root sets them; the triggers and the Viewport fill them. */
 export const NavigationMenuGuardsContext =

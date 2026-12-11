@@ -1,6 +1,7 @@
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import { detachedPopupDeps, PopupHandle } from "../../foundation/popup/index.js";
-import { PreviewCardStore, type PreviewCardStoreProps } from "./preview-card-store.svelte.js";
+import { PreviewCardStore } from "./preview-card-store.svelte.js";
+import type { PreviewCardStoreProps } from "./preview-card-types.js";
 
 /** The inert store a handle exposes while no PreviewCard.Root is attached: it never opens. */
 function createDetachedPreviewCardStore<Payload>(): PreviewCardStore<Payload> {

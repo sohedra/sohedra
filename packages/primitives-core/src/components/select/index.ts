@@ -1,55 +1,24 @@
 // Select's stores, rules and types, as the platforms import them.
 export { SELECT_BEHAVIOR } from "./select-behavior.js";
-export {
-	type SelectItemClick,
-	SelectItemStore,
-	type SelectItemStoreDeps,
-	type SelectItemStoreProps,
-} from "./select-item-store.svelte.js";
-export {
-	SELECTED_DELAY,
-	SelectMouseUpStore,
-	type SelectMouseUpStoreDeps,
-	type SelectMouseUpStoreProps,
-} from "./select-mouse-up-store.svelte.js";
+export { SelectItemStore } from "./select-item-store.svelte.js";
+export { SELECTED_DELAY, SelectMouseUp } from "./select-mouse-up.svelte.js";
 export {
 	getMaxScrollOffset,
 	getScrollArrowTarget,
-	type ItemAlignmentMeasures,
-	type ItemAlignmentPlan,
-	type ItemAlignmentSettlement,
-	type ItemExtent,
 	itemIndicatorState,
 	normalizeScrollOffset,
 	planItemAlignment,
 	planScrollGrowth,
 	SCROLL_EDGE_TOLERANCE_PX,
-	type ScrollGrowth,
-	type ScrollGrowthMeasures,
 	scrollArrowVisibility,
 	selectInstantType,
 	selectListNavigation,
-	type SelectNavigationFacts,
 	settleItemAlignment,
 } from "./select-rules.js";
-export {
-	SelectFilterMode,
-	type SelectFilterModeDeps,
-	type SelectFilterModeSelectPort,
-	type SelectFilterProps,
-	type SelectFilterProviderPort,
-} from "./select-filter-mode.svelte.js";
-export {
-	SelectScrollArrowStore,
-	type SelectScrollArrowStoreDeps,
-} from "./select-scroll-arrow-store.svelte.js";
-export { SelectStore, type SelectStoreDeps, type SelectStoreProps } from "./select-store.svelte.js";
-export {
-	type SelectPressReleaseSource,
-	SelectTriggerStore,
-	type SelectTriggerStoreDeps,
-	type SelectTriggerStoreProps,
-} from "./select-trigger-store.svelte.js";
+export { SelectFilterMode } from "./select-filter-mode.svelte.js";
+export { SelectScrollArrowStore } from "./select-scroll-arrow-store.svelte.js";
+export { SelectStore } from "./select-store.svelte.js";
+export { SelectTriggerStore } from "./select-trigger-store.svelte.js";
 export type {
 	SelectArrowState,
 	SelectBackdropState,
@@ -64,7 +33,7 @@ export type {
 	SelectInputState,
 	SelectItemGroup,
 	SelectItemIndicatorState,
-	SelectItemMetadata,
+	SelectItemFacts,
 	SelectItemPressEvent,
 	SelectItems,
 	SelectItemState,
@@ -85,9 +54,29 @@ export type {
 	SelectSeparatorState,
 	SelectTriggerState,
 	SelectValueState,
+	SelectItemClick,
+	SelectItemStoreDeps,
+	SelectItemStoreProps,
+	SelectMouseUpDeps,
+	SelectMouseUpProps,
+	ItemAlignmentMeasures,
+	ItemAlignmentPlan,
+	ItemAlignmentSettlement,
+	ItemExtent,
+	ScrollGrowth,
+	ScrollGrowthMeasures,
+	SelectNavigationInput,
+	SelectFilterModeDeps,
+	SelectFilterModeSelectView,
+	SelectFilterProps,
+	SelectFilterProviderView,
+	SelectScrollArrowStoreDeps,
+	SelectStoreDeps,
+	SelectStoreProps,
+	SelectPressReleaseFacts,
+	SelectTriggerStoreDeps,
+	SelectTriggerStoreProps,
+	SelectSelectedIndexDeps,
+	SelectSelectedIndexValue,
 } from "./select-types.js";
-export {
-	SelectSelectedIndex,
-	type SelectSelectedIndexDeps,
-	type SelectSelectedIndexValue,
-} from "./select-selected-index.svelte.js";
+export { SelectSelectedIndex } from "./select-selected-index.svelte.js";

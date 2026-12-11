@@ -1,57 +1,16 @@
-import type {
-	FieldControlLink,
-	FieldRootView,
-	LabelableView,
-} from "@sohedra/primitives-core/foundation/form";
-import type { UserChanges } from "@sohedra/primitives-core/foundation/kernel";
 import type { Attachment } from "svelte/attachments";
 import type { FormEventHandler } from "svelte/elements";
 
-import { attachmentProps, type Props, type WebTypes } from "../kernel/index.js";
+import { attachmentProps } from "../kernel/index.js";
 import { attachFieldInput } from "./form-field-input.js";
 import { onFormReset } from "./form-reset.js";
+import type {
+	FieldNativeInputView,
+	FieldNativeInputMirror,
+	FieldNativeInput,
+} from "./form-types.js";
 import { attachUserChanges, isUserChangeEvent } from "./form-user-changes.js";
 import { fieldValidationProps } from "./form-validation-props.js";
-
-/** What a control's native input reads of the control. */
-export interface FieldNativeInputView {
-	readonly field: FieldRootView<WebTypes>;
-	readonly labelable: LabelableView;
-	/** The control's link, which the input is registered under. */
-	readonly link: FieldControlLink<WebTypes>;
-	readonly disabled: boolean;
-	/** `false` when the input doesn't report the field's `aria-invalid`. */
-	readonly reportsInvalid?: boolean | undefined;
-	/** A form reset: back to the default without the change callback. */
-	reset(): void;
-}
-
-/** A native input that mirrors the store's value: a hidden input, or a slider thumb's range. */
-export interface FieldNativeInputMirror {
-	/** The text the input shows: the store's value. */
-	readonly value: () => string;
-	/** The default the browser's own reset restores; without it, the default follows the value. */
-	readonly defaultValue?: (() => string) | undefined;
-	/** The user's accepted changes, which the input announces. */
-	readonly changes: UserChanges;
-	/** Which of the control's inputs this is, for a control with several (see `attachUserChanges`). */
-	readonly index?: (() => number) | undefined;
-	/** A value set on the input from outside (autofill, a script); the input shows `value` after. */
-	readonly set: (input: HTMLInputElement, event: Event) => void;
-}
-
-/** What `useFieldNativeInput` returns. */
-export interface FieldNativeInput {
-	/**
-	 * For the input: a mirror's value and default, the native form reset, the mirror's
-	 * announcements, and its registration with the field for its native validity.
-	 */
-	readonly attachments: { readonly [key: symbol]: Attachment<HTMLInputElement> };
-	/** A mirror's `input` or `change` handler: a value set from outside. Its own announcements are none. */
-	readonly onValueSet: FormEventHandler<HTMLInputElement>;
-	/** For the end of the input's merge chain: the field's descriptions and `aria-invalid`. */
-	readonly after: (props: Props) => Props;
-}
 
 /**
  * The native-input half of a control in a field: the input that holds the field's native validity

@@ -1,51 +1,11 @@
-import { inertPlatform, type Scheduler, Timeout, watch } from "../../foundation/kernel/index.js";
+import { inertPlatform, Timeout, watch } from "../../foundation/kernel/index.js";
 import { groupCloseDelay, groupOpenDelay } from "./tooltip-rules.js";
-
-/** The Tooltip.Provider props the group reads. */
-export interface TooltipDelayGroupProps {
-	/** The open delay of the group's tooltips. */
-	readonly delay: number | undefined;
-	/** The close delay of the group's tooltips. */
-	readonly closeDelay: number | undefined;
-	/** How long after a close the next tooltip still opens instantly. */
-	readonly timeout: number;
-}
-
-/** What a delay group is given once. */
-export interface TooltipDelayGroupDeps {
-	/** The platform's clock, which times the group's instant phase. */
-	readonly scheduler: Scheduler;
-	/**
-	 * Whether the group comes from a Tooltip.Provider.
-	 * @default true
-	 */
-	readonly hasProvider?: boolean | undefined;
-}
-
-/** A trigger taking part in the group, as getters. */
-export interface TooltipDelayGroupMember {
-	/** Its popup's id: every trigger of one popup is the same member of the group. */
-	readonly id: string;
-	/** Whether its popup is open and was opened by this trigger. */
-	readonly open: boolean;
-	/** Whether its popup is open, by any trigger. */
-	readonly popupOpen: boolean;
-	/** Whether its popup skips its transitions because the group is in its instant phase. */
-	setInstantPhase(value: boolean): void;
-	/**
-	 * What the group keeps of it while it is the open one, bound to its popup now: a detached
-	 * trigger's popup changes when its Root remounts, and a later sibling must not close the new one.
-	 */
-	capture(): TooltipDelayGroupCurrent;
-}
-
-/** The open member's popup, as the group keeps it. */
-export interface TooltipDelayGroupCurrent {
-	/** Whether the popup skips its transitions because the group is in its instant phase. */
-	setInstantPhase(value: boolean): void;
-	/** Closes the popup because another member opened (reason `none`). */
-	closeForSibling(): void;
-}
+import type {
+	TooltipDelayGroupProps,
+	TooltipDelayGroupDeps,
+	TooltipDelayGroupMember,
+	TooltipDelayGroupCurrent,
+} from "./tooltip-types.js";
 
 /**
  * A group of tooltips sharing their delays: once one is open, moving to another opens it at once

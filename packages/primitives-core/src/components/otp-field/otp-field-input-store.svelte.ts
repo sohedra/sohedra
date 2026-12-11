@@ -1,12 +1,7 @@
 import { CollectionItem } from "../../foundation/collection/index.js";
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import type { OTPFieldStore } from "./otp-field-store.svelte.js";
-
-/** What an OTPField.Input is given once, when it is built. */
-export interface OTPFieldInputStoreDeps<T extends PlatformTypes> {
-	/** The field the slot belongs to. */
-	readonly otpField: OTPFieldStore<T>;
-}
+import type { OTPFieldInputStoreDeps } from "./otp-field-types.js";
 
 /**
  * An OTPField.Input's place among the field's slots. It is also the token by which the slot holds

@@ -1,19 +1,5 @@
-import type { PlatformTypes, Scheduler } from "../kernel/index.js";
-import type { ListCursor, ListFocus, ListPopupView } from "./list-types.js";
-
-/** What an item focus is given once, by the list navigation that owns it. */
-export interface ListItemFocusDeps<T extends PlatformTypes> {
-	/** The popup the list belongs to, whose collection holds the items. */
-	readonly popup: ListPopupView<T>;
-	/** The platform's scheduler: a deferred focus waits a frame. */
-	readonly scheduler: Scheduler;
-	/** How the platform moves focus to an item and brings it into view. */
-	readonly focus: ListFocus<T>;
-	/** The navigation's cursor: the index to focus, and how. */
-	readonly cursor: ListCursor;
-	/** Whether focus stays outside the items (a filter input): nothing is focused, only scrolled. */
-	readonly virtual: () => boolean;
-}
+import type { PlatformTypes } from "../kernel/index.js";
+import type { ListItemFocusDeps } from "./list-types.js";
 
 /**
  * A list navigation's move of focus to the highlighted item: at once or on the next frame, then

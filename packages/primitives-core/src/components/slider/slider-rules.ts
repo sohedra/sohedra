@@ -2,11 +2,19 @@
 // where a pointer is along the control, which thumb a press drives, and what a dragged thumb does to
 // its neighbours. The pointer math runs on every pointer move.
 import { ROVING_KEYS } from "../../foundation/composite/composite-rules.js";
-import type { Point, Rect } from "../../foundation/kernel/index.js";
+import type { Point } from "../../foundation/kernel/index.js";
 import { getDecimalPrecision } from "../../foundation/number/number-decimal.js";
 import { clamp } from "../../foundation/number/number-range.js";
 import { roundValueToStep } from "../../foundation/number/number-step.js";
-import type { SliderThumbCollisionBehavior, SliderValue } from "./slider-types.js";
+import type {
+	SliderValue,
+	SliderKeyFacts,
+	MeasuredTrack,
+	TrackAxis,
+	MeasuredThumb,
+	SliderProposal,
+	ThumbCollisionInput,
+} from "./slider-types.js";
 
 /** Ascending numeric order, for `sort`. */
 function asc(a: number, b: number): number {
@@ -98,21 +106,6 @@ export function isCompositeKey(key: string): boolean {
 	return ROVING_KEYS.indexOf(key) !== -1;
 }
 
-/** A key pressed on a thumb, with what the thumb knows about its slider. */
-export interface SliderKeyInput {
-	readonly key: string;
-	readonly shiftKey: boolean;
-	/** The thumb's index and the slider's values. */
-	readonly index: number;
-	readonly values: readonly number[];
-	readonly min: number;
-	readonly max: number;
-	readonly step: number;
-	readonly largeStep: number;
-	readonly minStepsBetweenValues: number;
-	readonly rtl: boolean;
-}
-
 /** `thumbValue` moved `direction` steps of `increment`, at the precision of its inputs. */
 function stepValue(
 	thumbValue: number,
@@ -135,7 +128,7 @@ function stepValue(
  * `step` (`largeStep` with Shift; Left and Right swap in rtl), Page Up and Down by `largeStep`,
  * Home and End go to the range's ends (in a range slider, as far as the neighbours allow).
  */
-export function getKeyboardValue(input: SliderKeyInput): number | null {
+export function getKeyboardValue(input: SliderKeyFacts): number | null {
 	const { index, values, min, max, step, largeStep, rtl } = input;
 	const range = values.length > 1;
 	const thumbValue = values[index]!;
@@ -182,36 +175,6 @@ export function getKeyboardValue(input: SliderKeyInput): number | null {
 	return stepValue(roundValueToStep(thumbValue, step, min), increment, direction, min, max);
 }
 
-/** The control as the platform measures it on a press or a move. */
-export interface MeasuredTrack {
-	/** The control's box in layout coordinates (web: `getBoundingClientRect()`). */
-	readonly rect: Rect;
-	/**
-	 * The border and padding at the control's start (inline start, or top when vertical) and end
-	 * (inline end, or bottom): the pointer can't reach a value there.
-	 */
-	readonly startPadding: number;
-	readonly endPadding: number;
-}
-
-/** How a pointer position is read along the control. */
-export interface TrackAxis {
-	/** A vertical control runs from its bottom (0) to its top (1). */
-	readonly vertical: boolean;
-	/** A horizontal right-to-left control runs from its right edge. */
-	readonly rtl: boolean;
-	/**
-	 * How far (px) the control's ends are inset, so a thumb that stays inside the control (half its
-	 * size) has its center at 0 and 1.
-	 */
-	readonly inset: number;
-	/**
-	 * Where the pointer grabbed the thumb, relative to the thumb's center (px along the axis): the
-	 * thumb's center follows the pointer, not the point that was grabbed.
-	 */
-	readonly grabOffset: number;
-}
-
 /**
  * The pointer's position along the control, from `0` at its start to `1` at its end, clamped to
  * that range. `NaN` when the control has no length to move along.
@@ -229,16 +192,6 @@ export function trackFraction(point: Point, track: MeasuredTrack, axis: TrackAxi
 		distance = (axis.rtl ? rect.x + rect.width - x : x - rect.x) - startPadding;
 	}
 	return Math.max(0, Math.min((distance - axis.inset) / length, 1));
-}
-
-/** A thumb as the platform measures it when the slider is pressed. */
-export interface MeasuredThumb {
-	/** The thumb's center along the slider's axis (x, or y when vertical). */
-	readonly midpoint: number;
-	/** The thumb's length along the slider's axis. */
-	readonly size: number;
-	/** Whether the thumb's input is disabled (a disabled thumb is never picked). */
-	readonly disabled: boolean;
 }
 
 /**
@@ -278,13 +231,6 @@ export function pickPressedThumb(
 		}
 	});
 	return closest;
-}
-
-/** Where a pointer put the thumbs: the new value, the thumb that moved, and whether it swapped. */
-export interface SliderProposal {
-	readonly value: number | number[];
-	readonly thumbIndex: number;
-	readonly didSwap: boolean;
 }
 
 /**
@@ -337,23 +283,6 @@ export function getPushedThumbValues(
 		nextValues[i] = Number(nextValues[i]!.toFixed(12));
 	}
 	return nextValues;
-}
-
-/** What a collision is resolved from. */
-export interface ThumbCollisionInput {
-	readonly behavior: SliderThumbCollisionBehavior;
-	/** The slider's values. */
-	readonly values: readonly number[];
-	/** The values the gesture last applied, when they differ from `values`. */
-	readonly currentValues: readonly number[] | null | undefined;
-	/** The values when the gesture started. */
-	readonly initialValues: readonly number[] | null | undefined;
-	readonly pressedIndex: number;
-	readonly nextValue: number;
-	readonly min: number;
-	readonly max: number;
-	readonly step: number;
-	readonly minStepsBetweenValues: number;
 }
 
 /**

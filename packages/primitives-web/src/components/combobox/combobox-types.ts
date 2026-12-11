@@ -32,9 +32,12 @@ import type {
 	ComboboxStatusState,
 	ComboboxTriggerState,
 	ComboboxValueState,
+	ComboboxStore,
 } from "@sohedra/primitives-core/combobox";
+import type { OrderedItems } from "@sohedra/primitives-core/foundation/collection";
 import type { TextFilter } from "@sohedra/primitives-core/foundation/filter";
-import type { Orientation, REASONS } from "@sohedra/primitives-core/foundation/kernel";
+import type { Orientation, REASONS, Bound } from "@sohedra/primitives-core/foundation/kernel";
+import type { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
 import type { Component, ComponentInternals, Snippet, SvelteComponent } from "svelte";
 import type { HTMLAttributes, HTMLButtonAttributes, HTMLInputAttributes } from "svelte/elements";
 
@@ -565,3 +568,36 @@ export interface ComboboxEmptyProps extends DivProps<ComboboxEmptyState> {}
 
 /** The props of Combobox.Status. */
 export interface ComboboxStatusProps extends DivProps<ComboboxStatusState> {}
+
+/** A combobox's Portal, as its Positioner reads it. */
+export type ComboboxPortalView = Pick<PopupPortalStore<WebTypes>, "keepMounted">;
+
+/** What `useComboboxDismissButton` returns. */
+export interface ComboboxDismissButton {
+	/** Whether the button renders: while the popup is open. */
+	readonly rendered: boolean;
+	/** For the `<span>` the button is. It holds an attachment. */
+	readonly props: HTMLAttributes<HTMLSpanElement>;
+}
+
+/** What `useComboboxHiddenInput` reads, from the Root's options function. */
+export interface ComboboxHiddenInputOptions {
+	/** The `form` prop: the form the inputs belong to, by id. */
+	readonly form: string | undefined;
+	/** The `autoComplete` prop. */
+	readonly autoComplete: HTMLInputAttributes["autocomplete"] | undefined;
+	/** `bind:inputRef`: the single input. */
+	readonly inputRef: Bound<HTMLInputElement | null | undefined>;
+}
+
+export type Combobox = ComboboxStore<WebTypes>;
+
+/** What a key on the input reads beside the combobox. */
+export interface ComboboxInputKeyFacts {
+	/** Combobox.Chips' chips, when the input is inside them. */
+	readonly chips: OrderedItems<WebTypes> | null;
+	/** Whether the input ignores user interaction. */
+	readonly disabled: boolean;
+	/** Whether the text runs right to left. */
+	readonly rtl: boolean;
+}

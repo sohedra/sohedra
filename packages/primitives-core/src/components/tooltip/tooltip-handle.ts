@@ -1,6 +1,7 @@
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import { detachedPopupDeps, PopupHandle } from "../../foundation/popup/index.js";
-import { TooltipStore, type TooltipStoreProps } from "./tooltip-store.svelte.js";
+import { TooltipStore } from "./tooltip-store.svelte.js";
+import type { TooltipStoreProps } from "./tooltip-types.js";
 
 /** The inert store a handle exposes while no Tooltip.Root is attached: it never opens. */
 function createDetachedTooltipStore<Payload>(): TooltipStore<Payload> {

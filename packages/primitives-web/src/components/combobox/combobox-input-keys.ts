@@ -1,8 +1,6 @@
 // Combobox.Input's keys on the web: Home and End move the caret, Escape on a closed combobox clears
 // it, Backspace and the arrow before the caret reach the chips, Space in an empty input and Enter
 // select the highlighted item (Enter with none closes, letting a form submit).
-import type { ComboboxStore } from "@sohedra/primitives-core/combobox";
-import type { CollectionStore } from "@sohedra/primitives-core/foundation/collection";
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { untrack } from "svelte";
 
@@ -11,20 +9,8 @@ import {
 	isHTMLElement,
 	stopEvent,
 	userAgent,
-	type WebTypes,
 } from "../../foundation/kernel/index.js";
-
-type Combobox = ComboboxStore<WebTypes>;
-
-/** What a key on the input reads beside the combobox. */
-export interface ComboboxInputKeyFacts {
-	/** Combobox.Chips' chips, when the input is inside them. */
-	readonly chips: CollectionStore<WebTypes> | null;
-	/** Whether the input ignores user interaction. */
-	readonly disabled: boolean;
-	/** Whether the text runs right to left. */
-	readonly rtl: boolean;
-}
+import type { Combobox, ComboboxInputKeyFacts } from "./combobox-types.js";
 
 /** The arrow key that moves from the input's start to the last chip. */
 export function previousChipKey(rtl: boolean): string {

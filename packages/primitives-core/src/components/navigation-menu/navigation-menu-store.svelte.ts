@@ -1,7 +1,6 @@
 import { SvelteMap } from "svelte/reactivity";
 
 import {
-	type Bound,
 	bound,
 	Controllable,
 	Emitter,
@@ -9,11 +8,10 @@ import {
 	REASONS,
 	watch,
 } from "../../foundation/kernel/index.js";
-import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
+import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
 import {
 	type PopupRequest,
 	PopupStore,
-	type PopupStoreDeps,
 	type PopupStoreKind,
 } from "../../foundation/popup/index.js";
 import type { PositionerStore } from "../../foundation/position/index.js";
@@ -33,60 +31,13 @@ import type {
 	NavigationMenuOrientation,
 	NavigationMenuPopupState,
 	NavigationMenuPositionerState,
-	NavigationMenuRootChangeEventDetails,
 	NavigationMenuRootState,
+	NavigationMenuStoreProps,
+	NavigationMenuStoreDeps,
+	NavigationMenuEvents,
+	Details,
+	EventDetails,
 } from "./navigation-menu-types.js";
-
-/** The NavigationMenu.Root props the store reads. The `value` binding is one of the deps. */
-export interface NavigationMenuStoreProps<Value, T extends PlatformTypes> {
-	/** The `defaultValue` prop: the item first open. */
-	readonly defaultValue: Value | null | undefined;
-	/** Called when the open item changes; it may cancel the change. */
-	readonly onValueChange:
-		| ((value: Value | null, details: NavigationMenuRootChangeEventDetails<T>) => void)
-		| undefined;
-	/** Called once the popup's enter or exit animations finished. */
-	readonly onOpenChangeComplete: ((open: boolean) => void) | undefined;
-	/** How long the pointer rests on a trigger before its content opens. */
-	readonly delay: number | undefined;
-	/** How long the menu waits before closing once the pointer left. */
-	readonly closeDelay: number | undefined;
-	/** The axis the items are laid out along. */
-	readonly orientation: NavigationMenuOrientation | undefined;
-}
-
-/** What a navigation menu is given once, from around its Root. */
-export interface NavigationMenuStoreDeps<Value, T extends PlatformTypes> extends Omit<
-	PopupStoreDeps<T>,
-	"open" | "nested"
-> {
-	/** The `value` binding. */
-	readonly value: Bound<Value | null | undefined>;
-	/**
-	 * The navigation menu this one is nested in (a Root inside another one's Content). Only such a
-	 * menu is nested; one inside another kind of popup is a top-level menu.
-	 */
-	readonly parent: NavigationMenuStore<unknown, T> | null;
-	/** The menu's node in the popup tree: popups inside its parts are its children. */
-	readonly nodeId: string;
-	/** The enclosing popup's node, if any. */
-	readonly parentNodeId: string | null;
-}
-
-/** The menu unmounted after a close that returns focus: the platform focuses `trigger` if lost. */
-export interface NavigationMenuReturnFocus<T extends PlatformTypes> {
-	readonly trigger: T["element"];
-	/** The platform moved focus to the trigger. */
-	readonly focused: () => void;
-}
-
-/** The events a navigation menu emits for its platform. */
-export type NavigationMenuEvents<T extends PlatformTypes> = {
-	returnfocus: NavigationMenuReturnFocus<T>;
-};
-
-type Details<T extends PlatformTypes> = NavigationMenuRootChangeEventDetails<T>;
-type EventDetails<T extends PlatformTypes> = Omit<Details<T>, "preventUnmountOnClose">;
 
 const NAVIGATION_MENU_KIND: PopupStoreKind = {
 	name: "NavigationMenu",
@@ -110,7 +61,7 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 
 	// 2. Owned objects
 	/** The menu's popup, open while the value is non-nullish: its pipeline, hover and dismissal. */
-	readonly popup: PopupStore<unknown, T, Details<T>, OpenChangeSource>;
+	readonly popup: PopupStore<unknown, T, Details<T>, OpenChangeFacts>;
 	readonly #value: Controllable<Value | null>;
 	readonly #proposal: { next: Value | null };
 	readonly #menuTriggers: SvelteMap<string, NavigationMenuTriggerStore<T>>;
@@ -367,11 +318,7 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 	 * (it may cancel or call `preventUnmountOnClose()`), then the commit. A link press in a nested
 	 * menu closes the menus around it too. `source` is what the platform knows of the change.
 	 */
-	setValue = (
-		next: Value | null,
-		details: EventDetails<T>,
-		source: OpenChangeSource = {},
-	): void => {
+	setValue = (next: Value | null, details: EventDetails<T>, source: OpenChangeFacts = {}): void => {
 		if (next == null) {
 			this.#closeReason = details.reason;
 		}
@@ -449,7 +396,7 @@ export class NavigationMenuStore<Value = unknown, T extends PlatformTypes = Plat
 
 	// An interaction's request: an opening goes to its own trigger, a close to the one owning the
 	// popup, which decides and changes the value. One the trigger turns down is still announced.
-	#route(request: PopupRequest<Details<T>, OpenChangeSource>): boolean | void {
+	#route(request: PopupRequest<Details<T>, OpenChangeFacts>): boolean | void {
 		if (this.#committing) {
 			return;
 		}

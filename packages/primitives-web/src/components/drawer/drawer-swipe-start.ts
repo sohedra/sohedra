@@ -13,29 +13,10 @@ import {
 	type ScrollAxis,
 } from "../../foundation/gesture/index.js";
 import { closest, contains, getTarget, ownerDocument } from "../../foundation/kernel/index.js";
-import {
-	findGestureScrollTarget,
-	isTouchLike,
-	nativeOf,
-	type SwipeMoveEvent,
-} from "./drawer-swipe-dom.js";
+import { findGestureScrollTarget, isTouchLike, nativeOf } from "./drawer-swipe-dom.js";
+import type { SwipeStartRules, SwipeStartCheck, SwipeMoveEvent } from "./drawer-types.js";
 
 const DEFAULT_IGNORE_SELECTOR = 'button,a,input,select,textarea,label,[role="button"]';
-
-/** How the swipe reads a start. */
-export interface SwipeStartRules {
-	readonly axis: ScrollAxis;
-	/** A touch inside scrolling content may start (it waited for the scroll edge). */
-	readonly ignoreScrollable: boolean;
-	readonly ignoreSelectorWhenTouch: boolean;
-	readonly ignoreScrollableAncestors: boolean;
-}
-
-/** Whether a start is allowed, and whether it starts from scrolling content. */
-export interface SwipeStartCheck {
-	readonly allowed: boolean;
-	readonly fromScrollable: boolean;
-}
 
 /** The element under `position` in the swiped element's root, else the event's target. */
 function swipeTargetAt(

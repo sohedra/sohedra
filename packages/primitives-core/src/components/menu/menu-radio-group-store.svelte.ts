@@ -1,38 +1,12 @@
-import { type Bound, Controllable, type PlatformTypes } from "../../foundation/kernel/index.js";
-import { type MenuGroupFilterPort, MenuGroupStore } from "./menu-group-store.svelte.js";
-import type { MenuRadioGroupState, MenuRootChangeEventDetails } from "./menu-types.js";
-
-/** A Menu.RadioGroup, as its radio items read it, whatever its value type. */
-export interface MenuRadioGroupView<T extends PlatformTypes = PlatformTypes> {
-	/** The selected value. */
-	readonly value: unknown;
-	/** Whether the whole group ignores user interaction. */
-	readonly disabled: boolean;
-	/** Selects the item value `value`; `false` when `onValueChange` canceled it. */
-	select(value: unknown, details: MenuRootChangeEventDetails<T>): boolean;
-}
-
-/** The props of Menu.RadioGroup the store reads. */
-export interface MenuRadioGroupStoreProps<T extends PlatformTypes, Value> {
-	/** The value selected at first. */
-	readonly defaultValue: Value | undefined;
-	/** Called with a proposed value, before it is written. */
-	readonly onValueChange:
-		| ((value: Value, details: MenuRootChangeEventDetails<T>) => void)
-		| undefined;
-	/** Whether the whole group ignores user interaction. */
-	readonly disabled: boolean;
-}
-
-/** What a radio group is given once, when it is built. */
-export interface MenuRadioGroupStoreDeps<Value> {
-	/** The `value` binding. */
-	readonly value: Bound<Value | undefined>;
-	/** The id of the label the group assumes before its Menu.GroupLabel claims one. */
-	readonly labelId: string;
-	/** The menu's filter; `null` in a plain menu. */
-	readonly filter: MenuGroupFilterPort | null;
-}
+import { Controllable, type PlatformTypes } from "../../foundation/kernel/index.js";
+import { MenuGroupStore } from "./menu-group-store.svelte.js";
+import type {
+	MenuRadioGroupState,
+	MenuRootChangeEventDetails,
+	MenuRadioGroupView,
+	MenuRadioGroupStoreProps,
+	MenuRadioGroupStoreDeps,
+} from "./menu-types.js";
 
 /** Menu.RadioGroup: the value its radio items select, and the group it is. */
 export class MenuRadioGroupStore<

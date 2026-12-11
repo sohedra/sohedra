@@ -9,19 +9,11 @@ import {
 	attachmentProps,
 	getComputedStyle,
 	ownerDocument,
-	type Props,
 	type WebTypes,
 } from "../../foundation/kernel/index.js";
 import { DrawerBackdropCssVariables, DrawerPopupCssVariables } from "./drawer-attributes.js";
 import { registerSwipeVariables } from "./drawer-popup-variables.js";
-
-/** What `useDrawerPopupLayout` returns. */
-export interface DrawerPopupLayout {
-	/** For the popup element: the attachment that writes a nested drawer's swipe progress. */
-	readonly props: Props;
-	/** The popup's CSS variables. */
-	readonly style: string;
-}
+import type { DrawerPopupLayout } from "./drawer-types.js";
 
 /**
  * Drawer.Popup's measurements and CSS variables. `fixed.inViewport` says whether the Popup is in

@@ -10,66 +10,14 @@ import {
 } from "../../foundation/kernel/index.js";
 import {
 	isSelectedValueDirty,
-	type ItemEqualityComparer,
 	matchItemText,
 	stringifyAsValue,
 } from "../../foundation/list/index.js";
-import type { ComboboxRootChangeEventDetails, ComboboxSelectionMode } from "./combobox-types.js";
-
-type ToString = ((value: unknown) => string) | undefined;
-
-/** The Root props the form reads. */
-export interface ComboboxFormProps {
-	/** The `name` prop, unless its Field gives one. */
-	readonly name: string | undefined;
-	/** The `form` prop: the id of the form the inputs belong to. */
-	readonly form: string | undefined;
-}
-
-/** A combobox, as its form part reads it. The names are the combobox store's own. */
-export interface ComboboxFormComboboxPort<T extends PlatformTypes> {
-	readonly id: string;
-	readonly mode: ComboboxSelectionMode;
-	readonly disabled: boolean;
-	readonly readOnly: boolean;
-	/** Whether the combobox takes the user's changes. */
-	readonly interactive: boolean;
-	readonly inline: boolean;
-	readonly inputInsidePopup: boolean;
-	/** The input value, which an autocomplete submits. */
-	readonly inputValue: unknown;
-	/** The selected value. */
-	readonly value: unknown;
-	/** The serialized selected values (multiple mode). */
-	readonly serializedSelection: readonly string[];
-	/** The values of the list as rendered. */
-	readonly values: readonly unknown[];
-	readonly itemToStringValue: ToString;
-	readonly itemToStringLabel: ToString;
-	/** The element a form submits from: the hidden input, else the input. */
-	readonly formElement: T["element"] | null;
-	/** The element a field focuses. */
-	readonly focusElement: T["element"] | null;
-	/** The input value as text. */
-	readonly inputText: string;
-	readonly isItemEqualToValue: ItemEqualityComparer;
-	/** Proposes `next` as the input value (an autocomplete's autofill). */
-	setInputValue(next: string, details: ComboboxRootChangeEventDetails<T>): void;
-	/** Proposes `next` as the selected value. */
-	setSelectedValue(next: unknown, details: ComboboxRootChangeEventDetails<T>): boolean;
-}
-
-/** What the form part is given once, by its combobox. */
-export interface ComboboxFormDeps<T extends PlatformTypes> {
-	/** The combobox it belongs to. */
-	readonly combobox: ComboboxFormComboboxPort<T>;
-	/** The field the combobox is in. */
-	readonly field: FieldRootView<T>;
-	/** The platform's form service, which submits the owning form. */
-	readonly form: FormService<T>;
-	/** The selection's field link, which a combobox's field sees. */
-	readonly selectionLink: FieldControlLink<T>;
-}
+import type {
+	ComboboxFormProps,
+	ComboboxFormComboboxView,
+	ComboboxFormDeps,
+} from "./combobox-types.js";
 
 /**
  * How a combobox takes part in a form: the name and values its hidden inputs submit (an
@@ -79,7 +27,7 @@ export interface ComboboxFormDeps<T extends PlatformTypes> {
 export class ComboboxForm<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => ComboboxFormProps;
-	readonly #combobox: ComboboxFormComboboxPort<T>;
+	readonly #combobox: ComboboxFormComboboxView<T>;
 	readonly #field: FieldRootView<T>;
 	readonly #form: FormService<T>;
 

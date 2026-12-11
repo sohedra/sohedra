@@ -1,3 +1,4 @@
+import type { Orientation } from "@sohedra/primitives-core/foundation/kernel";
 import type {
 	OverflowEdgeThreshold,
 	ScrollAreaContentState,
@@ -6,10 +7,11 @@ import type {
 	ScrollAreaScrollbarState,
 	ScrollAreaThumbState,
 	ScrollAreaViewportState,
+	ScrollAreaStore,
 } from "@sohedra/primitives-core/scroll-area";
 import type { HTMLAttributes } from "svelte/elements";
 
-import type { SohedraComponentProps } from "../../foundation/kernel/index.js";
+import type { SohedraComponentProps, WebTypes } from "../../foundation/kernel/index.js";
 
 export type {
 	ScrollAreaContentState,
@@ -57,3 +59,17 @@ export interface ScrollAreaThumbProps extends DivProps<ScrollAreaThumbState> {}
 
 /** The props of ScrollArea.Corner. */
 export interface ScrollAreaCornerProps extends DivProps<ScrollAreaCornerState> {}
+
+/** What ScrollArea.Content asks of its Viewport. */
+export interface ScrollAreaViewportView {
+	/** Measures the viewport and places the thumbs again. */
+	measure(): void;
+}
+
+/** What ScrollArea.Thumb reads of its Scrollbar. */
+export interface ScrollAreaScrollbarView {
+	/** The axis the scrollbar scrolls. */
+	readonly orientation: Orientation;
+}
+
+export type Store = ScrollAreaStore<WebTypes>;

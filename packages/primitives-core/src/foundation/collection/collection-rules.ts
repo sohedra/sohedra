@@ -1,13 +1,12 @@
 // The pure rules of moving through a collection's items: which items a step skips, where a step
 // lands, and which keys move along a list, open or close a nested one, or type a character.
-import type { KeyInput } from "../kernel/index.js";
-import type { NavigableList } from "./collection-types.js";
-
-/**
- * Indices navigation must treat as disabled, decided by the component: a list of them, or a
- * predicate. Given one, items disabled only through `aria-disabled` stay reachable.
- */
-export type DisabledIndices = readonly number[] | ((index: number) => boolean);
+import type { KeyFacts } from "../kernel/index.js";
+import type {
+	NavigableList,
+	DisabledIndices,
+	ListStepOptions,
+	ListOrientation,
+} from "./collection-types.js";
 
 /** Whether `index` is outside a list of `size` items. */
 export function isIndexOutOfBounds(size: number, index: number): boolean {
@@ -81,21 +80,6 @@ export function getNextIndex(
 	return isIndexOutOfBounds(list.size, index) ? -1 : index;
 }
 
-/** How a step moves: backward or forward, and whether it wraps around the ends. */
-export interface ListStepOptions {
-	/** Whether the step moves toward the start. */
-	readonly decrement: boolean;
-	/** Whether a step past an end wraps to the other end. @default false */
-	readonly loop?: boolean | undefined;
-	/**
-	 * With `loop`, whether a step past an end leaves the list (`-1`) before it wraps; a step from
-	 * outside the list enters it at the far end. @default false
-	 */
-	readonly allowEscape?: boolean | undefined;
-	/** The indices the step skips, decided by the component. */
-	readonly disabledIndices?: DisabledIndices | undefined;
-}
-
 /**
  * The index one arrow step moves to from `current`: clamped to the navigable ends, or, with
  * `loop`, wrapped to the other end from an end (or from outside the list), or off the list with
@@ -118,9 +102,6 @@ export function stepIndex(list: NavigableList, current: number, options: ListSte
 	}
 	return getNextIndex(list, current, decrement, disabledIndices);
 }
-
-/** The axes a list's arrows move along. */
-export type ListOrientation = "vertical" | "horizontal" | "both";
 
 // Whether a key matches the list's axes: the vertical match, the horizontal one, or either.
 function onAxis(orientation: ListOrientation, vertical: boolean, horizontal: boolean): boolean {
@@ -186,6 +167,6 @@ export function isToEndKey(key: string): boolean {
 }
 
 /** Whether `input` is a printable character typeahead reads (no modifier held). */
-export function isCharacterKey(input: KeyInput): boolean {
+export function isCharacterKey(input: KeyFacts): boolean {
 	return input.key.length === 1 && !input.ctrlKey && !input.metaKey && !input.altKey;
 }

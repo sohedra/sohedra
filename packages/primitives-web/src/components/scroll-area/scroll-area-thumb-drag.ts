@@ -6,18 +6,11 @@ import {
 	getThumbDragScroll,
 	getTrackPressScroll,
 	getWheelScroll,
-	type ScrollAreaStore,
 } from "@sohedra/primitives-core/scroll-area";
 
-import {
-	changePointerCapture,
-	contains,
-	getTargetElement,
-	type WebTypes,
-} from "../../foundation/kernel/index.js";
+import { changePointerCapture, contains, getTargetElement } from "../../foundation/kernel/index.js";
 import { axisElements, measureTrack, partElement } from "./scroll-area-measure.js";
-
-type Store = ScrollAreaStore<WebTypes>;
+import type { Store } from "./scroll-area-types.js";
 
 // The scroll snapping a drag turned off, by viewport. With CSS scroll snap every scroll the drag
 // makes would land on a snap point, so the thumb would jump between them; native scrollbars don't

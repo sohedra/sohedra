@@ -1,24 +1,5 @@
 import { type ClaimSlot, ClaimedValue } from "../kernel/index.js";
-import type { LabelableView } from "./form-types.js";
-
-/** What a labelable is given once, when it is built. */
-export interface LabelableStoreDeps {
-	/** The id a control gets until one registers its own. */
-	readonly defaultId: string;
-	/** The enclosing labelable: `NULL_LABELABLE` outside one. */
-	readonly parent: LabelableView;
-	/**
-	 * The ids its label, its first description and its first error take, which the labelable names
-	 * from the server render on. Without them, only what the parts claim once mounted.
-	 */
-	readonly reserved?: {
-		readonly label: string;
-		readonly description: string;
-		readonly error: string;
-	};
-	/** Whether it names a description and an error before their parts render, after the control. */
-	readonly expects?: { readonly description: () => boolean; readonly error: () => boolean };
-}
+import type { LabelableView, LabelableStoreDeps } from "./form-types.js";
 
 /**
  * A labelable (Field.Root, Field.Item): the control its label points at, the label's id, and the

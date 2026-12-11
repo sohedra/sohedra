@@ -1,4 +1,4 @@
-import { CollectionStore } from "../../foundation/collection/index.js";
+import { OrderedItems } from "../../foundation/collection/index.js";
 import {
 	FieldControlLink,
 	type FieldRootView,
@@ -7,7 +7,6 @@ import {
 	type LabelableView,
 } from "../../foundation/form/index.js";
 import {
-	type Bound,
 	callUser,
 	ClaimedValue,
 	type ClaimSlot,
@@ -21,13 +20,12 @@ import {
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
-	type TextDirection,
 	UserChanges,
 	warn,
 	watch,
 } from "../../foundation/kernel/index.js";
 import { formatNumber } from "../../foundation/number/index.js";
-import { SliderDragStore } from "./slider-drag-store.svelte.js";
+import { SliderDrag } from "./slider-drag.svelte.js";
 import {
 	areValuesEqual,
 	getKeyboardValue,
@@ -38,79 +36,13 @@ import {
 import type {
 	SliderRootChangeEventDetails,
 	SliderRootChangeEventReason,
-	SliderRootCommitEventDetails,
 	SliderRootState,
-	SliderThumbAlignment,
 	SliderThumbCollisionBehavior,
-	SliderThumbMetadata,
+	SliderThumbFacts,
 	SliderValue,
+	SliderStoreProps,
+	SliderStoreDeps,
 } from "./slider-types.js";
-
-/** The Slider.Root props the store reads. The `value` binding is one of the deps. */
-export interface SliderStoreProps<T extends PlatformTypes> {
-	/** The root's id: the `id` prop, else the generated one. */
-	readonly id: string;
-	/** The initial value, and the value a form reset restores. */
-	readonly defaultValue: SliderValue | undefined;
-	/** Called with a proposed value, before it is written. */
-	readonly onValueChange:
-		| ((value: SliderValue, details: SliderRootChangeEventDetails<T>) => void)
-		| undefined;
-	/** Called when a key, the thumb's input or the end of a press commits a value. */
-	readonly onValueCommitted:
-		| ((value: SliderValue, details: SliderRootCommitEventDetails<T>) => void)
-		| undefined;
-	/** Whether the slider ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** The lowest value. @default 0 */
-	readonly min: number | undefined;
-	/** The highest value. @default 100 */
-	readonly max: number | undefined;
-	/** The amount a key or the pointer steps by. @default 1 */
-	readonly step: number | undefined;
-	/** The amount Page Up, Page Down and Shift with an arrow step by. @default 10 */
-	readonly largeStep: number | undefined;
-	/** The steps a range keeps between neighbouring thumbs. @default 0 */
-	readonly minStepsBetweenValues: number | undefined;
-	/** The slider's axis. @default "horizontal" */
-	readonly orientation: Orientation | undefined;
-	/** What a dragged thumb does to its neighbours. @default "push" */
-	readonly thumbCollisionBehavior: SliderThumbCollisionBehavior | undefined;
-	/** How the thumbs sit at the control's ends. @default "center" */
-	readonly thumbAlignment: SliderThumbAlignment | undefined;
-	/** The slider's own name, used when its Field has none. */
-	readonly name: string | undefined;
-	/** The id of the form the thumbs' inputs belong to, when it isn't their ancestor. */
-	readonly form: string | undefined;
-	/** How the values are formatted. */
-	readonly format: NumberFormatOptions | undefined;
-	/** The platform's locales argument, forwarded to its formatter untouched. */
-	readonly locale: unknown;
-	/** The root's own `aria-labelledby`. */
-	readonly ariaLabelledBy: string | undefined;
-	/** The text direction the slider is in. */
-	readonly direction: TextDirection;
-}
-
-/** What a slider is given once, when it is built. */
-export interface SliderStoreDeps<T extends PlatformTypes> {
-	/** The `value` binding. */
-	readonly value: Bound<SliderValue | undefined>;
-	/** The field the slider is in: `NULL_FIELD` outside a Field. */
-	readonly field: FieldRootView<T>;
-	/** The fieldset around the slider: disabling it disables the slider. `NULL_FIELDSET` outside one. */
-	readonly fieldset: FieldsetView;
-	/** The labelable the slider is in: `NULL_LABELABLE` outside one. */
-	readonly labelable: LabelableView;
-	/** The platform: its document order sorts the thumbs, its locale service formats the values. */
-	readonly platform: Platform<T>;
-	/**
-	 * The event `onValueChange` receives for a change: the platform's event carrying the value and
-	 * name for form libraries (web: a copy whose `target` is `{ value, name }`). The change details
-	 * carry this copy from then on, never the original event.
-	 */
-	readonly formEvent: <E>(event: E, value: SliderValue, name: string | undefined) => E;
-}
 
 /**
  * A slider's values, active thumb and press, its values as text, the layout its parts report, and
@@ -141,9 +73,9 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	/** Where Slider.Label claims its id: for the slider and for the labelable it is in. */
 	readonly labelClaim: ClaimSlot<string>;
 	/** The thumbs, in document order. */
-	readonly thumbs: CollectionStore<T, SliderThumbMetadata>;
+	readonly thumbs: OrderedItems<T, SliderThumbFacts>;
 	/** The pointer press in progress on the control. */
-	readonly drag: SliderDragStore<T>;
+	readonly drag: SliderDrag<T>;
 	/** The slider as its field sees it. */
 	readonly link: FieldControlLink<T>;
 
@@ -249,8 +181,8 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 			state: "value",
 		});
 		this.labelClaim = { claim: (token, id) => this.#claimLabel(token, id) };
-		this.thumbs = new CollectionStore<T, SliderThumbMetadata>({ order: deps.platform.order });
-		this.drag = new SliderDragStore<T>({ root: this });
+		this.thumbs = new OrderedItems<T, SliderThumbFacts>({ order: deps.platform.order });
+		this.drag = new SliderDrag<T>({ root: this });
 		this.link = new FieldControlLink(
 			() => ({
 				value: this.fieldValue,

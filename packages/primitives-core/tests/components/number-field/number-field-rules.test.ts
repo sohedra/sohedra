@@ -5,16 +5,18 @@ import { describe, expect, it } from "vitest";
 import {
 	allowedNonNumericKeys,
 	isValidCharacterString,
-	type KeyAction,
-	type KeyBounds,
-	type KeyTarget,
 	resolveKey,
 	scrubMove,
-	type TypingContext,
 	wheelDirection,
 	wrapCursorCoordinate,
 } from "../../../src/components/number-field/number-field-rules.js";
-import type { KeyInput } from "../../../src/foundation/kernel/index.js";
+import type {
+	KeyAction,
+	KeyBounds,
+	KeyTarget,
+	TypingContext,
+} from "../../../src/components/number-field/number-field-types.js";
+import type { KeyFacts } from "../../../src/foundation/kernel/index.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 import { intlLocale } from "../../kit/kit-intl-locale.js";
 
@@ -29,7 +31,7 @@ function context(overrides: Partial<TypingContext> = {}): TypingContext {
 	};
 }
 
-function key(name: string, modifiers: Partial<Omit<KeyInput, "key">> = {}): KeyInput {
+function key(name: string, modifiers: Partial<Omit<KeyFacts, "key">> = {}): KeyFacts {
 	return {
 		key: name,
 		shiftKey: false,
@@ -51,7 +53,7 @@ const NATIVE: KeyAction = { type: "native" };
 const BLOCK: KeyAction = { type: "block" };
 
 function resolve(
-	pressed: KeyInput | string,
+	pressed: KeyFacts | string,
 	on: KeyTarget = target(""),
 	typing: Partial<TypingContext> = {},
 	bounds: KeyBounds = noBounds,

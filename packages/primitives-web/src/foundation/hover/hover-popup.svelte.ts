@@ -1,4 +1,4 @@
-import { HoverPopupInteraction } from "@sohedra/primitives-core/foundation/hover";
+import { PopupHover } from "@sohedra/primitives-core/foundation/hover";
 import type { HoverPopupView } from "@sohedra/primitives-core/foundation/hover";
 import { flushSync } from "svelte";
 import { on } from "svelte/events";
@@ -25,7 +25,7 @@ export function useHoverPopup(
 	popup: HoverPopupView<WebTypes>,
 	options: () => HoverPopupOptions,
 ): void {
-	const hover = new HoverPopupInteraction<WebTypes>(options, { popup, flush: flushSync });
+	const hover = new PopupHover<WebTypes>(options, { popup, flush: flushSync });
 
 	// Value-compared: the listeners are installed again only when this changes.
 	const enabled = $derived(options().enabled);

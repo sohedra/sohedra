@@ -8,32 +8,12 @@ import {
 	type PointerType,
 	watch,
 } from "../kernel/index.js";
-import type { PositionPopupView } from "./position-types.js";
-
-/** The axis a popup follows the pointer on. */
-export type CursorTrackingAxis = "x" | "y" | "both";
-
-/** What cursor tracking reads of the popup it positions. */
-export type CursorTrackingView<T extends PlatformTypes = PlatformTypes> = Pick<
-	PositionPopupView<T>,
-	"open" | "positionerElement"
->;
-
-/** A popup's cursor tracking props, read inside its deriveds. */
-export interface CursorTrackingProps {
-	/** Whether the popup follows the pointer. */
-	readonly enabled: boolean;
-	/** The axis it follows the pointer on. */
-	readonly axis: CursorTrackingAxis;
-}
-
-/** What a popup's cursor tracking is given once. */
-export interface CursorTrackingDeps<T extends PlatformTypes = PlatformTypes> {
-	/** The popup it positions. */
-	readonly popup: CursorTrackingView<T>;
-	/** Positions the popup against `reference`; `null` gives it its anchor back. */
-	readonly setReference: (reference: object | null) => void;
-}
+import type {
+	CursorTrackingAxis,
+	CursorTrackingView,
+	CursorTrackingProps,
+	CursorTrackingDeps,
+} from "./position-types.js";
 
 /**
  * A popup that follows the pointer: its Root and its triggers, which may be outside the Root,

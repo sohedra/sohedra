@@ -1,16 +1,5 @@
 import { ClaimedValue } from "../../foundation/kernel/index.js";
-
-/** The Combobox.Group props the store reads. */
-export interface ComboboxGroupStoreProps {
-	/** The items a `Collection` inside the group renders. */
-	readonly items: readonly unknown[] | undefined;
-}
-
-/** What a group is given once, when it is built. */
-export interface ComboboxGroupStoreDeps {
-	/** The id of the label the group assumes before its Combobox.GroupLabel claims one. */
-	readonly labelId: string;
-}
+import type { ComboboxGroupStoreProps, ComboboxGroupStoreDeps } from "./combobox-types.js";
 
 /** Combobox.Group: the label it is labelled by, and the items its `Collection` renders. */
 export class ComboboxGroupStore {

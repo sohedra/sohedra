@@ -1,5 +1,8 @@
 import { isTouchLikePointerType } from "@sohedra/primitives-core/foundation/press";
-import type { NumberFieldStepperStore, StepperInput } from "@sohedra/primitives-core/number-field";
+import type {
+	NumberFieldStepperStore,
+	StepperPressFacts,
+} from "@sohedra/primitives-core/number-field";
 import type { MouseEventHandler, PointerEventHandler } from "svelte/elements";
 
 import { useButton } from "../../foundation/button/index.js";
@@ -11,25 +14,12 @@ import {
 } from "../../foundation/kernel/index.js";
 import { usePressAndHold } from "../../foundation/press/index.js";
 import { focusInputAtEnd } from "./number-field-input-focus.js";
+import type { NumberFieldStepperOptions, NumberFieldStepper } from "./number-field-types.js";
 
 const SELECT_NONE_STYLE = "-webkit-user-select: none; user-select: none";
 
-/** What `useNumberFieldStepper` reads, from the part's options function. */
-export interface NumberFieldStepperOptions {
-	/** Whether the part renders a native `<button>`. */
-	readonly nativeButton: boolean;
-}
-
-/** What `useNumberFieldStepper` returns. */
-export interface NumberFieldStepper {
-	/** For the button: its state, its name and the press handlers. */
-	readonly props: Props;
-	/** For `Part`'s `after`: the button semantics, which wrap the handlers merged before them. */
-	readonly after: (merged: Props) => Props;
-}
-
 /** The press-and-hold input of a native mouse, pointer or touch event. */
-export function stepperInput(event: MouseEvent): StepperInput<WebTypes> {
+export function stepperInput(event: MouseEvent): StepperPressFacts<WebTypes> {
 	return { event, modifiers: { altKey: event.altKey, shiftKey: event.shiftKey } };
 }
 

@@ -1,22 +1,12 @@
-import { type SwipeDirection, SwipeInteraction } from "../../foundation/gesture/index.js";
+import { type SwipeDirection, SwipeDismissal } from "../../foundation/gesture/index.js";
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import { OPPOSITE_SWIPE_DIRECTION } from "./drawer-rules.js";
 import type { DrawerStore } from "./drawer-store.svelte.js";
-import type { DrawerSwipeAreaState } from "./drawer-types.js";
-
-/** The Drawer.SwipeArea props the store reads. */
-export interface DrawerSwipeAreaStoreProps {
-	/** The `disabled` prop: the area takes no swipes. */
-	readonly disabled: boolean;
-	/** The `swipeDirection` prop: the direction a swipe opens the drawer in. */
-	readonly swipeDirection: SwipeDirection | undefined;
-}
-
-/** What a swipe area is given once, when it is built. */
-export interface DrawerSwipeAreaStoreDeps<T extends PlatformTypes> {
-	/** The drawer the area opens. */
-	readonly drawer: DrawerStore<T>;
-}
+import type {
+	DrawerSwipeAreaState,
+	DrawerSwipeAreaStoreProps,
+	DrawerSwipeAreaStoreDeps,
+} from "./drawer-types.js";
 
 /** A Drawer.SwipeArea: its directions, whether it takes swipes, and its state. */
 export class DrawerSwipeAreaStore<T extends PlatformTypes = PlatformTypes> {
@@ -26,7 +16,7 @@ export class DrawerSwipeAreaStore<T extends PlatformTypes = PlatformTypes> {
 
 	// 2. Owned objects
 	/** The area's own swipe: whether it runs and its direction. */
-	readonly swipe = new SwipeInteraction();
+	readonly swipe = new SwipeDismissal();
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	#active = $state(false);

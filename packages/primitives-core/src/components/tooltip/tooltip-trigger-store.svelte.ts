@@ -1,56 +1,21 @@
 import {
 	createChangeEventDetails,
 	isMouseLikePointerType,
-	type PlatformEvent,
 	type PlatformTypes,
 	type PointerType,
 	REASONS,
-	type Scheduler,
 	Timeout,
 } from "../../foundation/kernel/index.js";
-import type { TooltipDelayGroupMember, TooltipDelayGroup } from "./tooltip-delay-group.js";
-import type { TooltipStore } from "./tooltip-store.svelte.js";
-import type { TooltipTriggerState } from "./tooltip-types.js";
-
-/** The Tooltip.Trigger props its store reads, when input arrives. */
-export interface TooltipTriggerStoreProps<T extends PlatformTypes> {
-	/** The tooltip the trigger reads now: its handle's, else its Root's. */
-	readonly tooltip: TooltipStore<unknown, T>;
-	/** The trigger's id. */
-	readonly id: string;
-	/** The `disabled` prop: the trigger is disabled with it or with its tooltip. */
-	readonly disabled: boolean | undefined;
-	/** The `closeOnClick` prop. */
-	readonly closeOnClick: boolean;
-	/** The hover open delay in the trigger's delay group, in ms. */
-	readonly openDelay: number;
-}
-
-/** What a tooltip trigger's store is given once. */
-export interface TooltipTriggerStoreDeps {
-	/** The platform's clock, which times the reopen after a nested trigger. */
-	readonly scheduler: Scheduler;
-	/**
-	 * Lets the platform apply a committed hover change at once (web: `flushSync`), so running
-	 * animations see the new state.
-	 */
-	readonly flush: () => void;
-	/** The delay group the trigger takes part in: its Provider's, or the one tooltips share. */
-	readonly group: TooltipDelayGroup;
-}
-
-/** What the platform knows about the pointer moving over the trigger or something inside it. */
-export interface TooltipTriggerOver<T extends PlatformTypes = PlatformTypes> {
-	/** The trigger element. */
-	readonly trigger: T["element"] | null;
-	/** Whether the pointer is over an enabled tooltip trigger nested in this one. */
-	readonly overNestedTrigger: boolean;
-	/** Whether the pointer is over the trigger's own element or something inside it. */
-	readonly insideTrigger: boolean;
-}
-
-type HoverEvent<T extends PlatformTypes> = PlatformEvent<T, typeof REASONS.triggerHover>;
-type PressEvent<T extends PlatformTypes> = PlatformEvent<T, typeof REASONS.triggerPress>;
+import type { TooltipDelayGroup } from "./tooltip-delay-group.js";
+import type {
+	TooltipTriggerState,
+	TooltipTriggerStoreProps,
+	TooltipTriggerStoreDeps,
+	TooltipTriggerOver,
+	HoverEvent,
+	PressEvent,
+	TooltipDelayGroupMember,
+} from "./tooltip-types.js";
 
 /**
  * One tooltip trigger's state its Root doesn't hold: a tooltip trigger nested in it under the

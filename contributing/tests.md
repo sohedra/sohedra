@@ -167,7 +167,8 @@ A component's tests mirror its source in `tests/components/<x>/`. `pnpm lint` ch
 (`scripts/primitives-tests.ts`).
 
 ```
-primitives-core   <x>-store.svelte.test.ts, <x>-<part>-store.svelte.test.ts, <x>-rules.test.ts
+primitives-core   <x>-store.svelte.test.ts, <x>-<part>-store.svelte.test.ts, <x>-rules.test.ts,
+                  <x>-<block>.svelte.test.ts for a block a store owns (<x>-<block>.svelte.ts)
                   each may add .<topic> before .svelte.test.ts or .test.ts
 primitives-web    <x>-<part>.test.ts            one part
                   <x>-<part>.<topic>.test.ts    one part, one topic, when the part file would pass

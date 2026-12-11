@@ -1,39 +1,14 @@
 import { RovingFocus } from "../../foundation/composite/index.js";
-import {
-	type OrderService,
-	type PlatformTypes,
-	REASONS,
-	type Scheduler,
-	Timeout,
-} from "../../foundation/kernel/index.js";
+import { type PlatformTypes, REASONS, Timeout } from "../../foundation/kernel/index.js";
 import { PopupTree } from "../../foundation/popup-base/index.js";
 import { MenuPressGesture } from "../menu/index.js";
 import type { MenubarView } from "../menu/index.js";
-import type { MenubarOrientation, MenubarState } from "./menubar-types.js";
-
-/** The Menubar props the store reads. */
-export interface MenubarStoreProps {
-	/** The menubar element's id: the root owner id of its menus. */
-	readonly id: string;
-	/** Whether an open menu locks the page scroll and blocks pointer input outside the menubar. */
-	readonly modal: boolean | undefined;
-	/** Whether the whole menubar ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** The axis the triggers move on. */
-	readonly orientation: MenubarOrientation | undefined;
-	/** Whether the arrows wrap around the ends. */
-	readonly loopFocus: boolean | undefined;
-}
-
-/** What a menubar is given once, from around it. */
-export interface MenubarStoreDeps<T extends PlatformTypes> {
-	/** Times the hand-over between menus. */
-	readonly scheduler: Scheduler;
-	/** Orders the triggers as the document does. */
-	readonly order: OrderService<T>;
-	/** Whether the text runs right to left: Left and Right swap. */
-	readonly rtl: () => boolean;
-}
+import type {
+	MenubarOrientation,
+	MenubarState,
+	MenubarStoreProps,
+	MenubarStoreDeps,
+} from "./menubar-types.js";
 
 /**
  * A menubar's state: its triggers are the items of a roving tab stop with Home and End, which

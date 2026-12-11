@@ -5,15 +5,7 @@ import type { DrawerProviderStore, DrawerStore } from "@sohedra/primitives-core/
 import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
 
 import type { WebTypes } from "../../foundation/kernel/index.js";
-
-/** The touch handlers Drawer.Viewport forwards its touches to. */
-export interface DrawerVirtualKeyboard {
-	onTouchStart(event: TouchEvent): void;
-	/** Fed from the Viewport's capture listener, so it runs even when the swipe claims the move. */
-	onTouchMove(event: TouchEvent): void;
-	onTouchEnd(event: TouchEvent): void;
-	onTouchCancel(): void;
-}
+import type { DrawerVirtualKeyboard } from "./drawer-types.js";
 
 /** The drawer a part sits in: Drawer.Root sets its store. */
 export const DrawerRootContext = defineContext<DrawerStore<WebTypes>>("Drawer.Root");

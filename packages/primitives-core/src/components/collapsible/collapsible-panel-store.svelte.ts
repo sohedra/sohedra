@@ -16,7 +16,6 @@ import {
 	inMotion,
 	isAuto,
 	mergeSize,
-	type PanelSizePhase,
 	publishesSize,
 	SIZE_WAIT_LIMIT,
 	sizePhaseStep,
@@ -27,40 +26,10 @@ import type {
 	CollapsibleRootChangeEventDetails,
 	PanelDimensions,
 	PanelMotion,
+	CollapsiblePanelStoreProps,
+	CollapsiblePanelStoreDeps,
+	PanelSizePhase,
 } from "./collapsible-types.js";
-
-/** The panel props the store reads (Collapsible.Panel's, Accordion.Panel's). */
-export interface CollapsiblePanelStoreProps {
-	/** Whether the panel stays in the document while closed. */
-	readonly keepMounted: boolean | undefined;
-	/** Whether the closed panel stays in the document for find-in-page, `hidden="until-found"`. */
-	readonly hiddenUntilFound: boolean | undefined;
-	/** The `id` prop: the panel's id, the generated one when unset or empty. */
-	readonly id: string | null | undefined;
-	/** The `keepMounted` the panel uses when it sets none (an accordion's root sets it for all). */
-	readonly defaultKeepMounted?: boolean | undefined;
-	/** The `hiddenUntilFound` the panel uses when it sets none. */
-	readonly defaultHiddenUntilFound?: boolean | undefined;
-}
-
-/** What a panel is given once, when it is built. */
-export interface CollapsiblePanelStoreDeps<T extends PlatformTypes> {
-	/** The collapsible the panel belongs to. */
-	readonly root: CollapsibleStore<T>;
-	/** The platform's clock and frames, which time the wait for a size. */
-	readonly scheduler: Scheduler;
-	/**
-	 * Whether the platform measures the panel in the update it is asked to. `true` by default. A
-	 * platform whose measurements answer later passes `false`: the store then keeps the last size
-	 * for the next open or close, and makes a phase with nothing kept wait for a size.
-	 */
-	readonly measuresAtOnce?: boolean | undefined;
-	/**
-	 * The development warning when `hiddenUntilFound` overrides the panel's own
-	 * `keepMounted={false}`, naming the part. Collapsible.Panel's when not given.
-	 */
-	readonly keepMountedWarning?: string | undefined;
-}
 
 const KEEP_MOUNTED_WARNING =
 	"The `keepMounted={false}` prop on `Collapsible.Panel` is ignored when `hiddenUntilFound` is enabled, since the panel must remain mounted while closed.";

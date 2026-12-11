@@ -1,31 +1,15 @@
 import { CollectionItem } from "../../foundation/collection/index.js";
 import { ClaimedValue, type PlatformTypes, watch } from "../../foundation/kernel/index.js";
-import type { TabsHighlightSource, TabsListStore } from "./tabs-list-store.svelte.js";
+import type { TabsListStore } from "./tabs-list-store.svelte.js";
 import type { TabsStore } from "./tabs-store.svelte.js";
 import type {
 	TabsRootChangeEventDetails,
 	TabsTabMetadata,
 	TabsTabState,
-	TabsTabValue,
+	TabsTabStoreProps,
+	TabsTabStoreDeps,
+	TabsHighlightFacts,
 } from "./tabs-types.js";
-
-/** The Tabs.Tab props the store reads. */
-export interface TabsTabStoreProps {
-	/** The tab's value. */
-	readonly value: TabsTabValue;
-	/** Whether the tab ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** The tab's id: its `id` prop, else a generated one. */
-	readonly id: string;
-}
-
-/** What a tab is given once, when it is built. */
-export interface TabsTabStoreDeps<T extends PlatformTypes> {
-	/** The list the tab is in. */
-	readonly list: TabsListStore<T>;
-	/** Whether focus is inside the list now, read when the tab becomes active from outside it. */
-	readonly highlightSource: () => TabsHighlightSource;
-}
 
 /**
  * A tab's state: active while the root's value is its own, and activated by a click, by a focus
@@ -36,7 +20,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => TabsTabStoreProps;
 	readonly #list: TabsListStore<T>;
-	readonly #highlightSource: () => TabsHighlightSource;
+	readonly #highlightSource: () => TabsHighlightFacts;
 	/**
 	 * Whether the tab was the first enabled one to render: it holds the tab stop before it registers
 	 * (on the server, and until hydration) while no tab is selected.
@@ -171,7 +155,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 	 * active, after the value changed from outside the list; a change a key on it made is the
 	 * roving tab stop's own.
 	 */
-	syncHighlight = (index: number, source: TabsHighlightSource): void => {
+	syncHighlight = (index: number, source: TabsHighlightFacts): void => {
 		if (this.#navigating) {
 			this.#navigating = false;
 			return;

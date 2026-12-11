@@ -1,13 +1,5 @@
 import { FrameChannel, finiteOrZero } from "../../foundation/gesture/index.js";
-import type { DrawerIndentState } from "./drawer-types.js";
-
-/** What the frontmost drawer's swipe shows outside it (Drawer.Indent's variables). */
-export interface DrawerSwipeVisual {
-	/** How far the drawer being swiped has moved towards closed, from 0 to 1. */
-	readonly swipeProgress: number;
-	/** The frontmost open drawer's height while it is swiped (0 otherwise). */
-	readonly frontmostHeight: number;
-}
+import type { DrawerIndentState, DrawerSwipeVisual } from "./drawer-types.js";
 
 const REST: DrawerSwipeVisual = { swipeProgress: 0, frontmostHeight: 0 };
 const INACTIVE: DrawerIndentState = { active: false };

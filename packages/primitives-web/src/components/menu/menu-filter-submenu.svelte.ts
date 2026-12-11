@@ -11,7 +11,6 @@ import {
 	menuClosedByKey,
 	menuFilterSubmenuOpenChange,
 	menuFilterSubmenuPressEntersInput,
-	type MenuRootView,
 } from "@sohedra/primitives-core/menu";
 import { untrack } from "svelte";
 
@@ -29,25 +28,12 @@ import {
 	webScheduler,
 	type WebTypes,
 } from "../../foundation/kernel/index.js";
-
-type Menu = MenuRootView<WebTypes>;
-type KeyEvent = KeyboardEvent & { currentTarget: HTMLElement };
-
-/** What a filterable submenu gives its trigger and popup. */
-export interface MenuFilterSubmenuPort {
-	/** Where focus returns as the submenu closes: what held it in the parent, else the trigger. */
-	returnElement(): HTMLElement | null;
-	/** A key on the trigger: it moves along the parent, enters or leaves the submenu. */
-	triggerKeyDown(event: KeyEvent): void;
-	/** A key on the popup: the cross-axis close key leaves the submenu. */
-	popupKeyDown(event: KeyboardEvent): void;
-}
-
-// Where the keyboard entered the submenu from: the element that held focus, and the trigger.
-interface ParentReference {
-	readonly reference: HTMLElement;
-	readonly trigger: HTMLElement;
-}
+import type {
+	Menu,
+	MenuFilterSubmenuView,
+	ParentReference,
+	MenuFilterParentHandoff,
+} from "./menu-types.js";
 
 /** The element that holds real focus in a menu: a filterable one's input. */
 function focusOwner(menu: Menu): HTMLElement | null {
@@ -63,7 +49,7 @@ function focusOwner(menu: Menu): HTMLElement | null {
 export function useMenuFilterSubmenu(
 	submenu: Menu,
 	rtl: () => boolean,
-): MenuFilterSubmenuPort | null {
+): MenuFilterSubmenuView | null {
 	if (submenu.filter === null || submenu.parent.type !== "menu") {
 		return null;
 	}
@@ -282,14 +268,6 @@ export function useMenuFilterSubmenuClose(submenu: Menu, visible: () => boolean)
 			}
 		},
 	);
-}
-
-/** What a plain submenu of a filterable parent adds to its popup. */
-export interface MenuFilterParentHandoff {
-	/** Real focus entering the submenu clears the parent's highlight. */
-	readonly props: Props;
-	/** Where focus returns as the submenu closes: the parent's input. */
-	returnElement(): HTMLElement | null;
 }
 
 /**

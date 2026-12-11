@@ -3,33 +3,22 @@
 // popup and portal jobs'.
 
 import { type ClaimSlot, defineContext } from "@sohedra/primitives-core/foundation/kernel";
-import type { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
-import type { PositionerStore } from "@sohedra/primitives-core/foundation/position";
 import type {
 	MenuCheckedItemView,
-	MenuFilterProviderPort,
+	MenuFilterProviderView,
 	MenuParent,
 	MenuRadioGroupView,
 	MenuRootView,
 } from "@sohedra/primitives-core/menu";
 
 import type { WebTypes } from "../../foundation/kernel/index.js";
-import type { MenuFilterSubmenuPort } from "./menu-filter-submenu.svelte.js";
+import type { MenuPositionerView, MenuPortalView, MenuFilterSubmenuView } from "./menu-types.js";
 
 /** The menu a part sits in: Menu.Root sets its store. */
 export const MenuRootContext = defineContext<MenuRootView<WebTypes>>("Menu.Root");
 
-/** The Positioner, as Menu.Popup, Menu.Arrow and Menu.Viewport read it. */
-export type MenuPositionerView = Pick<
-	PositionerStore<WebTypes>,
-	"state" | "popupState" | "arrowState" | "side" | "arrowElement" | "position" | "setArrowElement"
->;
-
 /** The Positioner a part sits in: Menu.Positioner sets its measured state. */
 export const MenuPositionerContext = defineContext<MenuPositionerView>("Menu.Positioner");
-
-/** The Portal, as Menu.Positioner reads it. */
-export type MenuPortalView = Pick<PopupPortalStore<WebTypes>, "keepMounted">;
 
 /** The Portal a part sits in: Menu.Portal sets its store. */
 export const MenuPortalContext = defineContext<MenuPortalView>("Menu.Portal");
@@ -41,7 +30,7 @@ export const MenuPortalContext = defineContext<MenuPortalView>("Menu.Portal");
 export const MenuParentContext = defineContext<MenuParent<WebTypes> | null>("Menu.SubmenuRoot");
 
 /** The Menu.FilterProvider directly around a Root: the Root reads it and clears it. */
-export const MenuFilterProviderContext = defineContext<MenuFilterProviderPort<WebTypes> | null>(
+export const MenuFilterProviderContext = defineContext<MenuFilterProviderView<WebTypes> | null>(
 	"Menu.FilterProvider",
 );
 
@@ -49,7 +38,7 @@ export const MenuFilterProviderContext = defineContext<MenuFilterProviderPort<We
  * The filterable submenu a trigger or popup belongs to: Menu.Root sets its keys and return focus,
  * or `null` for any other menu.
  */
-export const MenuFilterSubmenuContext = defineContext<MenuFilterSubmenuPort | null>(
+export const MenuFilterSubmenuContext = defineContext<MenuFilterSubmenuView | null>(
 	"Menu.SubmenuRoot",
 );
 

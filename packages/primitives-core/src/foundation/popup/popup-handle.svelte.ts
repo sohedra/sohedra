@@ -4,9 +4,14 @@
 
 import { DEV } from "esm-env";
 
-import { bound, inertPlatform, type Platform, type PlatformTypes, warn } from "../kernel/index.js";
-import type { PopupTriggerMap } from "./popup-trigger-map.js";
-import type { PopupStoreDeps } from "./popup-types.js";
+import { bound, inertPlatform, type PlatformTypes, warn } from "../kernel/index.js";
+import type {
+	PopupStoreDeps,
+	HandleAttachableStore,
+	AttachableHandle,
+	PopupHandleDeps,
+	Attachment,
+} from "./popup-types.js";
 
 /**
  * The deps of the inert store a handle exposes while no Root is attached: it never opens, has no
@@ -32,33 +37,6 @@ export const HANDLE_STORE = Symbol("handle store");
 /** The key of a handle's attachment of a Root's store, which the Root calls. Not public API. */
 export const HANDLE_ATTACH = Symbol("handle attach");
 
-/** What a handle needs from a Root's store: its popup's triggers, state and imperative change. */
-export interface HandleAttachableStore {
-	readonly popup: {
-		readonly triggers: PopupTriggerMap;
-		readonly open: boolean;
-		/** The popup's platform: an attached Root's, or the inert one of a detached store. */
-		readonly platform: Pick<Platform, "scheduler">;
-		/** The platform's event for a change a handle asks for. */
-		readonly imperativeEvent: () => unknown;
-		/**
-		 * Opens or closes imperatively. `event` is the platform's event for a change with no native
-		 * one; `trigger` is the element to associate, if any.
-		 */
-		openImperatively(
-			open: boolean,
-			event: unknown,
-			trigger: object | undefined,
-			triggerId?: string,
-		): void;
-	};
-}
-
-/** A handle as a Root's store attaches to it. */
-export interface AttachableHandle {
-	[HANDLE_ATTACH](store: never): () => void;
-}
-
 /**
  * Attaches `store` to the handle its Root is given while the Root is connected, and again when the
  * handle changes. Attached before the parts inside initialise (a pre-effect runs first), so they
@@ -72,20 +50,6 @@ export function connectHandle(
 	const current = $derived(handle());
 	// Boundary: a handle names its store for any platform; this Root's store is for its own.
 	$effect.pre(() => current?.[HANDLE_ATTACH](store as never));
-}
-
-/** What a handle is given once. */
-export interface PopupHandleDeps<Store> {
-	/** The inert store detached triggers read while no Root is attached. */
-	readonly fallback: Store;
-	/** The component name in warnings, e.g. `Popover`. */
-	readonly name: string;
-	/** Whether opening by an unregistered trigger id throws (an anchored popup needs one). */
-	readonly throwOnMissingTrigger?: boolean | undefined;
-}
-
-interface Attachment<Store> {
-	readonly store: Store;
 }
 
 /**

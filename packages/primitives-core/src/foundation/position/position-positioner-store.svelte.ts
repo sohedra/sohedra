@@ -7,43 +7,10 @@ import type {
 	Align,
 	MeasuredPosition,
 	Side,
-	PositionPopupView,
+	PositionerStoreProps,
+	PositionedPopupView,
+	PositionerStoreDeps,
 } from "./position-types.js";
-
-/** What a Positioner's state reads of its part. */
-export interface PositionerStoreProps {
-	/** Whether the popup stays mounted while closed (its Portal's `keepMounted`). */
-	readonly keepMounted: boolean;
-}
-
-/**
- * What a Positioner reads of the popup it places: every popup's store, and an anchored toast,
- * which has no trigger.
- */
-export interface PositionedPopupView<T extends PlatformTypes = PlatformTypes> extends Pick<
-	PositionPopupView<T>,
-	| "open"
-	| "mounted"
-	| "transitionStatus"
-	| "instantType"
-	| "anchorElement"
-	| "activeTriggerElement"
-	| "positionerElement"
-> {
-	/** The bookkeeping a move to another trigger runs through. */
-	readonly activeTrigger: Pick<
-		PositionPopupView<T>["activeTrigger"],
-		"beginTriggerChange" | "cancelTriggerChange" | "closeTriggerChange" | "forgetLastTrigger"
-	>;
-}
-
-/** What a Positioner's state is given once. */
-export interface PositionerStoreDeps<T extends PlatformTypes = PlatformTypes> {
-	/** The position before the first computation. */
-	readonly initial: MeasuredPosition;
-	/** The popup the Positioner places. */
-	readonly popup: PositionedPopupView<T>;
-}
 
 /**
  * A Positioner's measured state, shared with the Popup, Arrow and Viewport parts, and the state of

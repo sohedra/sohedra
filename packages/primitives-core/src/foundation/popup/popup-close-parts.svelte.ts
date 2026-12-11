@@ -3,12 +3,7 @@
 
 import { untrack } from "svelte";
 
-/** The Close parts rendered inside a popup. */
-export interface ClosePartCount {
-	readonly count: number;
-	/** Registers a Close part; returns its unregistration. */
-	register(): () => void;
-}
+import type { ClosePartCount } from "./popup-types.js";
 
 /** A count of Close parts. */
 export function closePartCount(): ClosePartCount {

@@ -6,12 +6,9 @@ import {
 	flip,
 	limitShift,
 	type Middleware,
-	type MiddlewareReturn,
 	type MiddlewareState,
 	offset,
-	type RootBoundary,
 	shift,
-	type SideObject,
 	size,
 } from "@floating-ui/core";
 
@@ -24,115 +21,16 @@ import {
 	offsetInput,
 	placeArrow,
 	shiftLimitOffset,
-	type Size,
 	snapLength,
 	transformOrigin,
 } from "./position-rules.js";
 import type {
-	Align,
-	CollisionAvoidance,
-	OffsetFunction,
-	OriginOffset,
-	Padding,
-	Side,
+	PositionerMiddlewareOptions,
+	PositionerArrow,
+	PlatformPositioning,
+	Measured,
+	Size,
 } from "./position-types.js";
-
-/** A step's answer: now, or once the platform has measured what it needs. */
-export type StepResult = MiddlewareReturn | Promise<MiddlewareReturn>;
-
-/**
- * The placement options of one computation. `side` and `rtl` are read while it runs, so an object
- * that keeps them current is followed; the others are read once, when the steps are built.
- */
-export interface PositionerMiddlewareOptions {
-	/** The side the popup is asked for. */
-	readonly side: Side;
-	/** How the popup is aligned to its side. */
-	readonly align: Align;
-	/** Whether the text direction is right to left, which logical sides follow. */
-	readonly rtl: boolean;
-	/** The distance between the anchor and the popup, in pixels. */
-	readonly sideOffset: number | OffsetFunction;
-	/** The offset along the alignment axis, in pixels. */
-	readonly alignOffset: number | OffsetFunction;
-	/** Whether the popup stays in view after the anchor scrolls out of it. */
-	readonly sticky: boolean;
-	/** The minimum distance between the arrow and the popup's edges, in pixels. */
-	readonly arrowPadding: number;
-	/** The space between the popup and the edges of its collision boundary, in pixels. */
-	readonly collisionPadding: Padding;
-	/** How the popup handles collisions, per axis. */
-	readonly collisionAvoidance: CollisionAvoidance;
-	/**
-	 * Overrides of the shift collision avoidance sets up (a context menu shifts along both axes
-	 * within the layout viewport, so it stays at the pointer instead of flipping).
-	 */
-	readonly shift?:
-		| {
-				/** Shifts along the cross axis too, and never flips to the other side. */
-				readonly crossAxis?: boolean | undefined;
-				/** The root boundary the shift keeps the popup within. */
-				readonly rootBoundary?: RootBoundary | undefined;
-		  }
-		| undefined;
-}
-
-/** The arrow as a platform measured it for placing it. */
-export interface ArrowMeasure {
-	/** Whether the popup has an Arrow part. Without one a virtual arrow is placed, with no padding. */
-	readonly present: boolean;
-	readonly size: Size;
-	/** The popup's inner size; along an axis where it is zero, its outer size counts. */
-	readonly popupClient: Size;
-}
-
-/** How a platform measures the Arrow part, at each point a step reads it. */
-export interface PositionerArrow {
-	/** Its outer size, which a limited shift keeps on the anchor; `null` without an Arrow part. */
-	box(): Size | null;
-	/** Its inner size, whose centre the popup grows from; `null` without an Arrow part. */
-	inner(): Size | null;
-	/**
-	 * Measures it for placing, now or asynchronously, and hands the measurement to `place`. Without
-	 * an Arrow part a virtual one is measured, because the transform origin is taken from it.
-	 */
-	measure(state: MiddlewareState, place: (arrow: ArrowMeasure) => MiddlewareReturn): StepResult;
-}
-
-/** What a platform adds to the steps: how it measures, and steps of its own at either end. */
-export interface PlatformPositioning {
-	readonly arrow: PositionerArrow;
-	/**
-	 * Measures how far the anchor overflows the area it is clipped to and hands that to `next`.
-	 * Floating UI measures it asynchronously and core never awaits, so the platform waits.
-	 */
-	anchorOverflow(
-		state: MiddlewareState,
-		next: (overflow: SideObject) => MiddlewareReturn,
-	): StepResult;
-	/** The area flip, shift and size keep the popup in, handed to the library as it is. */
-	readonly boundary?: unknown;
-	/** The popup's device pixel ratio, which the anchor's size is snapped to; unsnapped without. */
-	devicePixelRatio?(state: MiddlewareState): number;
-	/** Called by the size step once `measured` holds the room the popup has. */
-	sized?(state: MiddlewareState & { availableWidth: number; availableHeight: number }): void;
-	/** The popup's own text direction, read only when the transform origin asks; `rtl` without. */
-	popupRtl?(state: MiddlewareState): boolean;
-	/** A step that runs before every other one. */
-	readonly first?: Middleware | null | undefined;
-	/** A step that runs after every other one. */
-	readonly last?: Middleware | null | undefined;
-}
-
-/** What the steps measured during one computation. */
-export interface Measured {
-	availableWidth?: number;
-	availableHeight?: number;
-	anchorWidth?: number;
-	anchorHeight?: number;
-	transformOrigin?: { x: OriginOffset; y: OriginOffset };
-	anchorHidden?: boolean;
-}
 
 const NO_SIZE: Size = { width: 0, height: 0 };
 

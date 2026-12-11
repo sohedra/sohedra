@@ -8,56 +8,14 @@ import {
 	REASONS,
 	watch,
 } from "../../foundation/kernel/index.js";
-import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
-import type { ComboboxStore } from "./combobox-store.svelte.js";
+import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
 import type {
-	ComboboxRootChangeEventDetails,
-	ComboboxRootOpenChangeEventDetails,
+	Details,
+	OpenDetails,
+	ComboboxInputFacts,
+	ComboboxStepsComboboxView,
+	ComboboxStepsDeps,
 } from "./combobox-types.js";
-
-type Details<T extends PlatformTypes> = ComboboxRootChangeEventDetails<T>;
-type OpenDetails<T extends PlatformTypes> = ComboboxRootOpenChangeEventDetails<T>;
-
-/** How an input value change came about: `typed` by the user, or an `edit` of the input's own. */
-export interface ComboboxInputSource {
-	readonly typed?: boolean | undefined;
-	readonly edit?: boolean | undefined;
-}
-
-/** A combobox, as its steps read and drive it: its blocks and the state they decide with. */
-export type ComboboxStepsComboboxPort<T extends PlatformTypes> = Pick<
-	ComboboxStore<T>,
-	| "activeIndex"
-	| "autoHighlight"
-	| "candidates"
-	| "elements"
-	| "expanded"
-	| "fieldValue"
-	| "highlight"
-	| "inline"
-	| "inputInsidePopup"
-	| "inputMatchesSelectedValue"
-	| "inputQuery"
-	| "items"
-	| "listQuery"
-	| "link"
-	| "mode"
-	| "openOnInputClick"
-	| "platformView"
-	| "popup"
-	| "query"
-	| "selectedLabel"
-	| "selection"
-	| "setIndices"
->;
-
-/** What the steps are given once, by their combobox. */
-export interface ComboboxStepsDeps<T extends PlatformTypes> {
-	/** The combobox they belong to. */
-	readonly combobox: ComboboxStepsComboboxPort<T>;
-	/** The platform's event for a change no event caused. */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
-}
 
 /**
  * The steps of a combobox's own changes and the reactions between its parts: opening and closing
@@ -66,7 +24,7 @@ export interface ComboboxStepsDeps<T extends PlatformTypes> {
  */
 export class ComboboxSteps<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
-	readonly #combobox: ComboboxStepsComboboxPort<T>;
+	readonly #combobox: ComboboxStepsComboboxView<T>;
 	readonly #changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
 
 	// 2. Owned objects
@@ -256,7 +214,7 @@ export class ComboboxSteps<T extends PlatformTypes = PlatformTypes> {
 	 * Opens or closes the popup through the combobox's own change (typing, items, a clear). A typed
 	 * opening that is refused drops its pending highlight. Returns whether it went through.
 	 */
-	requestOpen = (next: boolean, details: Details<T>, source: OpenChangeSource = {}): boolean => {
+	requestOpen = (next: boolean, details: Details<T>, source: OpenChangeFacts = {}): boolean => {
 		const combobox = this.#combobox;
 		if (untrack(() => combobox.popup.open) === next) {
 			return false;
@@ -277,7 +235,7 @@ export class ComboboxSteps<T extends PlatformTypes = PlatformTypes> {
 	 * Proposes `next` as the input value: `typed` by the user, or an `edit` of the input's own,
 	 * whose emptying of an outside input also clears a single selection and may close the popup.
 	 */
-	setInputValue = (next: string, details: Details<T>, source: ComboboxInputSource = {}): void => {
+	setInputValue = (next: string, details: Details<T>, source: ComboboxInputFacts = {}): void => {
 		untrack(() => {
 			if (source.edit) {
 				this.#edit(next, details, source.typed ?? false);

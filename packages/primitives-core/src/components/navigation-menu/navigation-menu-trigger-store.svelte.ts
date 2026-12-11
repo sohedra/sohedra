@@ -1,6 +1,5 @@
 import {
 	createChangeEventDetails,
-	type InteractionEventType,
 	type PlatformEvent,
 	type PlatformTypes,
 	type PointerType,
@@ -8,43 +7,22 @@ import {
 	Timeout,
 	watch,
 } from "../../foundation/kernel/index.js";
-import type { OpenChangeSource } from "../../foundation/popup-base/index.js";
+import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
 import { isClickLikeEventType } from "../../foundation/popup/index.js";
 import {
-	type ActivationRects,
 	activationDirectionBetween,
 	isOpenKey,
 	NAVIGATION_MENU_PATIENT_CLICK_THRESHOLD,
 } from "./navigation-menu-rules.js";
 import type { NavigationMenuStore } from "./navigation-menu-store.svelte.js";
 import type {
-	NavigationMenuRootChangeEventDetails,
 	NavigationMenuTriggerState,
+	NavigationMenuTriggerStoreProps,
+	NavigationMenuTriggerStoreDeps,
+	EventDetails,
+	ActivationEventType,
+	ActivationRects,
 } from "./navigation-menu-types.js";
-
-/** The NavigationMenu.Trigger props the store reads. */
-export interface NavigationMenuTriggerStoreProps<T extends PlatformTypes> {
-	/** The value of the item the trigger is in. */
-	readonly itemValue: unknown;
-	/** Whether the trigger ignores user interaction. */
-	readonly disabled: boolean;
-	/** The trigger element, once mounted. */
-	readonly element: T["element"] | null;
-}
-
-/** What a trigger is given once. */
-export interface NavigationMenuTriggerStoreDeps<T extends PlatformTypes> {
-	/** The navigation menu the trigger belongs to. */
-	readonly root: NavigationMenuStore<unknown, T>;
-}
-
-type EventDetails<T extends PlatformTypes> = Omit<
-	NavigationMenuRootChangeEventDetails<T>,
-	"preventUnmountOnClose"
->;
-
-/** The interaction that activates a trigger, in core's vocabulary. */
-export type ActivationEventType = Extract<InteractionEventType, "click" | "mouseenter" | "keydown">;
 
 /**
  * One trigger's decisions: whether its item is the open one, whether its interactions may open or
@@ -155,7 +133,7 @@ export class NavigationMenuTriggerStore<T extends PlatformTypes = PlatformTypes>
 	requestOpenChange = (
 		open: boolean,
 		details: EventDetails<T>,
-		source: OpenChangeSource = {},
+		source: OpenChangeFacts = {},
 	): boolean => {
 		const root = this.#root;
 		const isHover = details.reason === REASONS.triggerHover;

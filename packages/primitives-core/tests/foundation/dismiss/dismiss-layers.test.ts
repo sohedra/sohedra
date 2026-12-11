@@ -4,8 +4,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-	DismissInteraction,
-	type DismissInteractionProps,
+	Dismissal,
+	type DismissalProps,
 	type OutsidePress,
 } from "../../../src/foundation/dismiss/index.js";
 import { PopupTree } from "../../../src/foundation/popup-base/index.js";
@@ -24,7 +24,7 @@ function inside(layer: { view: Pick<PopupView<FakeTypes>, "positionerElement"> }
 
 /** One popup's dismissal, open, with the reasons it closed for. */
 function popup(
-	options: DismissInteractionProps = {},
+	options: DismissalProps = {},
 	tree: PopupTree | null = null,
 	nodeId = "popup",
 	escapeBubbles = false,
@@ -49,7 +49,7 @@ function popup(
 		triggers: new PopupTriggerMap(),
 	};
 	const reasons: string[] = [];
-	const dismiss = new DismissInteraction<FakeTypes>(() => options, {
+	const dismiss = new Dismissal<FakeTypes>(() => options, {
 		popup: view,
 		close: (details) => reasons.push(details.reason),
 	});
@@ -77,13 +77,13 @@ function outside(
 }
 
 /** Each popup claims `key` the way its platform listener does, before any of them answers. */
-function claimEscape(key: never, ...popups: { dismiss: DismissInteraction<FakeTypes> }[]) {
+function claimEscape(key: never, ...popups: { dismiss: Dismissal<FakeTypes> }[]) {
 	for (const { dismiss } of popups) {
 		dismiss.claimEscape(key);
 	}
 }
 
-describe("DismissInteraction layers", () => {
+describe("Dismissal layers", () => {
 	describe("an Escape that reaches the page", () => {
 		it("closes only the popup opened last", () => {
 			const older = popup();
@@ -191,7 +191,7 @@ describe("DismissInteraction layers", () => {
 		{ order: "earlier", targetOpensLast: false, closes: ["outside-press"] },
 	])("a press inside a popup opened $order", ({ targetOpensLast, closes }) => {
 		/** The other popup and the popup pressed, opened in the case's order. */
-		function stack(outsidePressEvent: DismissInteractionProps["outsidePressEvent"]) {
+		function stack(outsidePressEvent: DismissalProps["outsidePressEvent"]) {
 			const other = popup({ outsidePressEvent });
 			const target = popup({ outsidePressEvent });
 			const [first, second] = targetOpensLast ? [other, target] : [target, other];

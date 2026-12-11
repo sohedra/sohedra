@@ -3,19 +3,11 @@ export { createDialogHandle, DialogHandle } from "./dialog-handle.js";
 export {
 	DIALOG_NAMES,
 	dialogModal,
-	type DialogOutsidePress,
 	dialogOutsidePress,
 	dialogPointerDismissalDisabled,
-	type DialogPressContext,
 	dismissesOnOutsidePress,
 } from "./dialog-rules.js";
-export {
-	type DialogNestedView,
-	type DialogParentView,
-	DialogStore,
-	type DialogStoreDeps,
-	type DialogStoreProps,
-} from "./dialog-store.svelte.js";
+export { DialogStore } from "./dialog-store.svelte.js";
 export type {
 	DialogBackdropState,
 	DialogCloseState,
@@ -29,4 +21,10 @@ export type {
 	DialogTriggerState,
 	DialogVariant,
 	DialogViewportState,
+	DialogOutsidePress,
+	DialogPressContext,
+	DialogNestedView,
+	DialogParentView,
+	DialogStoreDeps,
+	DialogStoreProps,
 } from "./dialog-types.js";

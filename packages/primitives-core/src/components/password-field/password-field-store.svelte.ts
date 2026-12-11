@@ -1,6 +1,5 @@
 import type { FieldRootView, FieldsetView, LabelableView } from "../../foundation/form/index.js";
 import {
-	type Bound,
 	type ChangeEventDetails,
 	ClaimedValue,
 	Controllable,
@@ -11,41 +10,11 @@ import {
 } from "../../foundation/kernel/index.js";
 import { nextRevealed } from "./password-field-rules.js";
 import type {
-	PasswordFieldRootChangeEventDetails,
 	PasswordFieldRootChangeEventReason,
 	PasswordFieldRootState,
+	PasswordFieldStoreProps,
+	PasswordFieldStoreDeps,
 } from "./password-field-types.js";
-
-/** The PasswordField.Root props the store reads. The `revealed` binding is one of the deps. */
-export interface PasswordFieldStoreProps<T extends PlatformTypes> {
-	/** Whether the password is initially revealed as plain text. */
-	readonly defaultRevealed: boolean | undefined;
-	/**
-	 * Called with a requested visibility, before it is written: the toggle's, a form submit's or a
-	 * form reset's.
-	 */
-	readonly onRevealedChange:
-		| ((revealed: boolean, details: PasswordFieldRootChangeEventDetails<T>) => void)
-		| undefined;
-	/** Whether the input and the toggle ignore user interaction. */
-	readonly disabled: boolean | undefined;
-	/** The `id` prop: the input's id, unless its Field or the Input gives one. */
-	readonly id: string | undefined;
-}
-
-/** What a password field is given once, when it is built. */
-export interface PasswordFieldStoreDeps<T extends PlatformTypes> {
-	/** The `revealed` binding. */
-	readonly revealed: Bound<boolean | undefined>;
-	/** The field the password field is in: `NULL_FIELD` outside a Field. */
-	readonly field: FieldRootView<T>;
-	/** The fieldset around it: disabling it disables the field. `NULL_FIELDSET` outside one. */
-	readonly fieldset: FieldsetView;
-	/** The labelable the input is in. `NULL_LABELABLE` outside one. */
-	readonly labelable: LabelableView;
-	/** The input's id outside a Field when the `id` prop gives none. */
-	readonly defaultId: string;
-}
 
 /**
  * A password field's visibility and the input's id. The toggle flips the visibility, a submit of

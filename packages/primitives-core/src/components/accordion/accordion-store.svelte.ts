@@ -1,11 +1,9 @@
 import { DEV } from "esm-env";
 
-import { CollectionStore } from "../../foundation/collection/index.js";
+import { OrderedItems } from "../../foundation/collection/index.js";
 import {
-	type Bound,
 	Controllable,
 	type Orientation,
-	type OrderService,
 	type PlatformTypes,
 	type Scheduler,
 	warn,
@@ -15,37 +13,10 @@ import type {
 	AccordionRootChangeEventDetails,
 	AccordionRootState,
 	AccordionValue,
+	AccordionStoreProps,
+	AccordionStoreDeps,
+	AccordionRootView,
 } from "./accordion-types.js";
-
-/** The Accordion.Root props the store reads. */
-export interface AccordionStoreProps<T extends PlatformTypes, Value> {
-	/** The values of the items open at first. */
-	readonly defaultValue: AccordionValue<Value> | undefined;
-	/** Called with a proposed value, before it is written. */
-	readonly onValueChange:
-		| ((value: AccordionValue<Value>, details: AccordionRootChangeEventDetails<T>) => void)
-		| undefined;
-	/** Whether the accordion ignores user interaction. */
-	readonly disabled: boolean | undefined;
-	/** Whether several items may be open at once. */
-	readonly multiple: boolean | undefined;
-	/** The accordion's orientation, a styling hook only. */
-	readonly orientation: Orientation | undefined;
-	/** Whether closed panels stay in the document for find-in-page. */
-	readonly hiddenUntilFound: boolean | undefined;
-	/** Whether closed panels stay in the document. */
-	readonly keepMounted: boolean | undefined;
-}
-
-/** What an accordion is given once, when it is built. */
-export interface AccordionStoreDeps<T extends PlatformTypes, Value> {
-	/** The `value` binding. */
-	readonly value: Bound<AccordionValue<Value> | undefined>;
-	/** The platform's document order, which sorts the items. */
-	readonly order: OrderService<T>;
-	/** The platform's frames, which time each item's presence. */
-	readonly scheduler: Scheduler;
-}
 
 /**
  * The warning a panel gives when `hiddenUntilFound`, its own or the root's, overrides its own
@@ -53,26 +24,6 @@ export interface AccordionStoreDeps<T extends PlatformTypes, Value> {
  */
 export const ACCORDION_PANEL_KEEP_MOUNTED_WARNING =
 	"The `keepMounted={false}` prop on an `Accordion.Panel` is ignored when `hiddenUntilFound` is enabled on the panel or root, since the panel must remain mounted while closed.";
-
-/** What an accordion's items and panels read of it, whatever its value type. */
-export interface AccordionRootView<T extends PlatformTypes = PlatformTypes> {
-	/** The items in document order, which gives each its index. */
-	readonly collection: CollectionStore<T>;
-	/** The platform's frames, which time the items' presence. */
-	readonly scheduler: Scheduler;
-	/** Whether the accordion ignores user interaction. */
-	readonly disabled: boolean;
-	/** Whether closed panels stay in the document. */
-	readonly keepMounted: boolean;
-	/** Whether closed panels stay in the document for find-in-page. */
-	readonly hiddenUntilFound: boolean;
-	/** Accordion.Root's state. */
-	readonly state: AccordionRootState;
-	/** Whether the item with `value` is open. */
-	isOpen(value: unknown): boolean;
-	/** The item with `value` asks to open or close; returns `false` when refused. */
-	setItemOpen(value: unknown, open: boolean, details: AccordionRootChangeEventDetails<T>): boolean;
-}
 
 /**
  * An accordion: which items are open (the values of the open items), whether several may be open
@@ -90,7 +41,7 @@ export class AccordionStore<
 	/** The open items' values: the `value` binding when controlled, else the store's own. */
 	readonly #value: Controllable<AccordionValue<Value>>;
 	/** The items, in document order. */
-	readonly collection: CollectionStore<T>;
+	readonly collection: OrderedItems<T>;
 
 	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	/** The platform's frames, which the items' collapsibles take. */
@@ -125,7 +76,7 @@ export class AccordionStore<
 			name: "Accordion",
 			state: "value",
 		});
-		this.collection = new CollectionStore<T>({ order: deps.order });
+		this.collection = new OrderedItems<T>({ order: deps.order });
 	}
 
 	/** The values of the open items. */

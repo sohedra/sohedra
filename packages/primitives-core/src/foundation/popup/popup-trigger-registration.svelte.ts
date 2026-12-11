@@ -1,20 +1,7 @@
 import { untrack } from "svelte";
 
 import type { PlatformTypes } from "../kernel/index.js";
-import type { PopupTriggerData } from "./popup-types.js";
-import type { PopupView } from "./popup-view.js";
-
-/** What a trigger's registration reads, from the options function. */
-export interface TriggerRegistrationOptions<T extends PlatformTypes, Data> {
-	/** The popup the trigger reads now: a handle's store changes when a Root attaches. */
-	readonly popup: PopupView<T>;
-	/** The trigger's id, under which it registers. */
-	readonly id: string;
-	/** The trigger element, once attached. */
-	readonly element: T["element"] | null;
-	/** What the trigger forwards to the popup while it owns it (its payload and options). */
-	readonly data: Data;
-}
+import type { PopupTriggerData, TriggerRegistrationOptions } from "./popup-types.js";
 
 /**
  * Registers a trigger with its popup while it is attached: its element under its id, in

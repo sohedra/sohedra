@@ -16,14 +16,23 @@ import type {
 	DrawerSwipeDirection,
 	DrawerViewportState,
 	DrawerVirtualKeyboardProviderState,
+	DrawerTouchMoveTrack,
 } from "@sohedra/primitives-core/drawer";
+import type {
+	SwipeProgressDetails,
+	SwipeReleaseVelocity,
+	SwipeDirection,
+} from "@sohedra/primitives-core/foundation/gesture";
+import type { Point } from "@sohedra/primitives-core/foundation/kernel";
 import type { Component, ComponentInternals, Snippet, SvelteComponent } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 
+import type { ScrollAxis } from "../../foundation/gesture/index.js";
 import type {
 	WebTypes,
 	ConstructorOptions,
 	SohedraComponentProps,
+	Props,
 } from "../../foundation/kernel/index.js";
 import type {
 	DialogCloseProps,
@@ -262,4 +271,167 @@ export interface DrawerProviderProps {
 export interface DrawerVirtualKeyboardProviderProps {
 	/** The drawer content whose fields stay above the software keyboard. */
 	children?: Snippet | undefined;
+}
+
+export interface CloseWatcherLike {
+	addEventListener(type: "cancel", listener: (event: Event) => void): void;
+	removeEventListener(type: "cancel", listener: (event: Event) => void): void;
+	destroy(): void;
+}
+
+/** The touch handlers Drawer.Viewport forwards its touches to. */
+export interface DrawerVirtualKeyboard {
+	onTouchStart(event: TouchEvent): void;
+	/** Fed from the Viewport's capture listener, so it runs even when the swipe claims the move. */
+	onTouchMove(event: TouchEvent): void;
+	onTouchEnd(event: TouchEvent): void;
+	onTouchCancel(): void;
+}
+
+/** The band of the layout viewport the keyboard leaves visible. */
+export interface KeyboardVisualViewport {
+	readonly top: number;
+	readonly bottom: number;
+	/** Whether the browser is still resizing the layout viewport to the visual viewport. */
+	readonly resizing: boolean;
+}
+
+/** A tap that opens the keyboard: the field to focus, and the element the tap clicks. */
+export interface KeyboardTouchTarget {
+	readonly focusTarget: HTMLElement;
+	readonly clickTarget: HTMLElement;
+}
+
+/** What the alignment and the tap path share. */
+export interface KeyboardSession {
+	/** The keyboard field that has focus inside the drawer. */
+	focusedTarget: HTMLElement | null;
+	/** Whether the tap path is moving focus itself (its blur is not a real focus change). */
+	programmaticFocus: boolean;
+	/** The keyboard's visible band, while the alignment is connected. */
+	getKeyboardViewport: (() => KeyboardVisualViewport | null) | null;
+}
+
+export interface KeyboardAlignmentOptions {
+	/** The drawer's `modal`: a modal drawer keeps the page from scrolling under the keyboard. */
+	readonly modal: boolean | "trap-focus";
+	/** Whether a drawer nested in this one is open, which aligns its own field instead. */
+	readonly nestedDrawerOpen: boolean;
+}
+
+/** What `useDrawerPopupLayout` returns. */
+export interface DrawerPopupLayout {
+	/** For the popup element: the attachment that writes a nested drawer's swipe progress. */
+	readonly props: Props;
+	/** The popup's CSS variables. */
+	readonly style: string;
+}
+
+/** A touch move the Viewport claimed in a capture listener, fed to the swipe directly. */
+export interface NativeTouchMove {
+	readonly touches: TouchList;
+	readonly currentTarget: HTMLElement;
+	readonly nativeEvent: TouchEvent;
+	readonly defaultPrevented: boolean;
+	readonly timeStamp: number;
+}
+
+export type SwipeStartEvent = PointerEvent | TouchEvent;
+
+export type SwipeMoveEvent = PointerEvent | TouchEvent | NativeTouchMove;
+
+/** A swipe's progress details: the drag and the direction it set out in. */
+export type DrawerSwipeProgressDetails = SwipeProgressDetails;
+
+/** A released swipe. */
+export interface DrawerSwipeRelease extends SwipeReleaseVelocity {
+	readonly event: PointerEvent | TouchEvent;
+	readonly direction: SwipeDirection | undefined;
+	readonly deltaX: number;
+	readonly deltaY: number;
+}
+
+/** What a drawer's swipe reads, as `useDrawerSwipe`'s options. */
+export interface DrawerSwipeOptions {
+	/** Whether a press may start a swipe now. */
+	readonly enabled: boolean;
+	/** The directions the swipe moves in; the first one dismisses. */
+	readonly directions: readonly SwipeDirection[];
+	/** The element the swipe moves and measures. */
+	readonly element: HTMLElement | null;
+	/** The CSS variables the drag's movement is written to, per axis. */
+	readonly movementCssVars: { readonly x: string; readonly y: string };
+	/** The dismiss line (px), or a function of the element and direction. @default 40 */
+	readonly swipeThreshold?:
+		| number
+		| ((element: HTMLElement, direction: SwipeDirection) => number)
+		| undefined;
+	/** Whether a swipe may start at `position` (asked on the press and on later moves). */
+	readonly canStart?:
+		| ((position: Point, nativeEvent: PointerEvent | TouchEvent) => boolean)
+		| undefined;
+	/** Whether a press inside a scroll container doesn't start a swipe. @default false */
+	readonly ignoreScrollableAncestors?: boolean | undefined;
+	/** Whether touches ignore interactive elements too. @default true */
+	readonly ignoreSelectorWhenTouch?: boolean | undefined;
+	/** Whether the element follows the drag. @default true */
+	readonly trackDrag?: boolean | undefined;
+	/**
+	 * Whether a touch over a gesture along the other axis (a cross-axis scroller) waits for the
+	 * swipe's axis to win it. Off for a part that decides its touch moves itself and feeds them
+	 * through `moveNative`. @default true
+	 */
+	readonly arbitrateTouches?: boolean | undefined;
+	/** Called when a press starts a swipe. */
+	readonly onSwipeStart?: ((event: PointerEvent | TouchEvent) => void) | undefined;
+	/** Called on every move with how far the swipe has gone towards dismissing, from 0 to 1. */
+	readonly onProgress?:
+		| ((progress: number, details: DrawerSwipeProgressDetails | undefined) => void)
+		| undefined;
+	/** Called when a press ends without a swipe. */
+	readonly onCancel?: ((event: PointerEvent | TouchEvent) => void) | undefined;
+	/** Called when a swipe starts or ends running. */
+	readonly onSwipingChange?: ((swiping: boolean) => void) | undefined;
+	/** Decides a release: `true` dismisses, `false` snaps back, nothing leaves it to the threshold. */
+	readonly onRelease?: ((release: DrawerSwipeRelease) => boolean | void) | undefined;
+	/** Called when a release dismisses, with the direction it dismissed in. */
+	readonly onDismiss?:
+		| ((event: PointerEvent | TouchEvent, direction: SwipeDirection) => void)
+		| undefined;
+}
+
+/** How the swipe reads a start. */
+export interface SwipeStartRules {
+	readonly axis: ScrollAxis;
+	/** A touch inside scrolling content may start (it waited for the scroll edge). */
+	readonly ignoreScrollable: boolean;
+	readonly ignoreSelectorWhenTouch: boolean;
+	readonly ignoreScrollableAncestors: boolean;
+}
+
+/** Whether a start is allowed, and whether it starts from scrolling content. */
+export interface SwipeStartCheck {
+	readonly allowed: boolean;
+	readonly fromScrollable: boolean;
+}
+
+/** A touch on the Viewport, from its start. */
+export interface DrawerTouchTrack extends DrawerTouchMoveTrack {
+	/** Whether it started inside the popup (a swipe may start after it leaves). */
+	readonly startedInPopup: boolean;
+	/** The scroll container the touch would scroll along the drawer's axis. */
+	readonly scrollTarget: HTMLElement | null;
+}
+
+/** What the document's touch-move listener reads and writes of the Viewport's touch. */
+export interface ViewportTouchMoveView {
+	readonly nestedDrawerOpen: boolean;
+	readonly axis: ScrollAxis;
+	readonly direction: SwipeDirection;
+	/** The current touch (written back after each move). */
+	touch: DrawerTouchTrack | null;
+	/** Whether the current touch never swipes. */
+	readonly ignored: boolean;
+	readonly virtualKeyboard: DrawerVirtualKeyboard | null;
+	readonly moveNative: (event: TouchEvent, currentTarget: HTMLElement) => void;
 }

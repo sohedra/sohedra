@@ -29,7 +29,7 @@
 	import { PopupNodeContext, INERT_MARKER } from "../popup-base/index.js";
 	import { DISABLED_TRANSITIONS_STYLE, waitForAnimations } from "../presence/index.js";
 	import { useAnchoredScrollLock } from "./position-anchored-scroll-lock.svelte.js";
-	import { PopupLayoutContext, PopupLayoutStore } from "./position-popup-layout.svelte.js";
+	import { PopupLayoutContext, PopupLayoutStore } from "./position-popup-layout-store.svelte.js";
 	import { usePositioner } from "./position-positioner.svelte.js";
 	import type {
 		AnchoredPositionerPlacement,

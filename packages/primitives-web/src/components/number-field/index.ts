@@ -9,4 +9,23 @@ export {
 	NumberFieldScrubAreaDataAttributes,
 } from "./number-field-attributes.js";
 export * as NumberField from "./number-field-parts.js";
-export type * from "./number-field-types.js";
+export type {
+	NumberFieldDecrementProps,
+	NumberFieldDecrementState,
+	NumberFieldGroupProps,
+	NumberFieldGroupState,
+	NumberFieldIncrementProps,
+	NumberFieldIncrementState,
+	NumberFieldInputProps,
+	NumberFieldInputState,
+	NumberFieldRootChangeEventDetails,
+	NumberFieldRootChangeEventReason,
+	NumberFieldRootCommitEventDetails,
+	NumberFieldRootCommitEventReason,
+	NumberFieldRootProps,
+	NumberFieldRootState,
+	NumberFieldScrubAreaCursorProps,
+	NumberFieldScrubAreaCursorState,
+	NumberFieldScrubAreaProps,
+	NumberFieldScrubAreaState,
+} from "./number-field-types.js";

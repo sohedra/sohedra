@@ -1,13 +1,11 @@
-// ToastViewportInteraction on the fake platform: hover, keyboard focus, F6, the focus guards, the
+// ViewportActivity on the fake platform: hover, keyboard focus, F6, the focus guards, the
 // window's focus and touches, as the decisions Toast.Viewport's events lead to.
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-	ToastProviderStore,
-	type ToastProviderStoreProps,
-} from "../../../src/components/toast/toast-provider-store.svelte.js";
-import { ToastViewportInteraction } from "../../../src/components/toast/toast-viewport-interaction.js";
+import { ToastProviderStore } from "../../../src/components/toast/toast-provider-store.svelte.js";
+import type { ToastProviderStoreProps } from "../../../src/components/toast/toast-types.js";
+import { ViewportActivity } from "../../../src/components/toast/toast-viewport-activity.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 
@@ -26,7 +24,7 @@ function setup(timeout = 1000) {
 	});
 	root(() => store.connect());
 	flushSync();
-	const intent = new ToastViewportInteraction({ provider: store });
+	const intent = new ViewportActivity({ provider: store });
 	return { platform, store, intent, focus };
 }
 
@@ -35,7 +33,7 @@ function toastsLeft(store: ToastProviderStore) {
 	return store.toasts.filter((toast) => toast.transitionStatus !== "ending").length;
 }
 
-describe("ToastViewportInteraction", () => {
+describe("ViewportActivity", () => {
 	it("expands on pointer enter and pauses the timers until the pointer leaves", () => {
 		const { platform, store, intent } = setup();
 		store.addToast({ id: "a" });

@@ -6,7 +6,7 @@
 <script lang="ts">
 	import {
 		type SwipeDirection,
-		SwipeInteraction as SwipeDismissStore,
+		SwipeDismissal as SwipeDismissStore,
 	} from "@sohedra/primitives-core/foundation/gesture";
 
 	import {

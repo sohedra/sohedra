@@ -4,7 +4,6 @@
 import type { FieldsetStore } from "@sohedra/primitives-core/fieldset";
 import {
 	type FieldItemView,
-	type FieldRootState,
 	type FieldRootView,
 	type FieldsetView,
 	type FormView,
@@ -18,6 +17,7 @@ import {
 import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
 
 import type { WebTypes } from "../kernel/index.js";
+import type { FieldControlOwnerView } from "./form-types.js";
 
 /**
  * The null field on the web: core's is typed for any platform, holds no element and calls nothing,
@@ -49,12 +49,6 @@ export const FormContext = defineContext<FormView<WebTypes>>("Form", {
 export const FieldItemContext = defineContext<FieldItemView>("Field.Item", {
 	fallback: NULL_FIELD_ITEM,
 });
-
-/** What a control rendered as another text control's element reads of that owner. */
-export interface FieldControlOwnerView {
-	/** The owner's state, which the rendered control's `class` and `style` functions receive. */
-	readonly state: FieldRootState;
-}
 
 /**
  * The text control a Field.Control renders for, as the element of PasswordField.Input's `render`:

@@ -11,8 +11,9 @@ import type {
 	FieldItemView,
 	FieldsetView,
 	LabelableView,
+	FieldValidityData,
 } from "./form-types.js";
-import { DEFAULT_VALIDITY_STATE, type FieldValidityData } from "./form-validity.js";
+import { DEFAULT_VALIDITY_STATE } from "./form-validity.js";
 
 /** The Field state of a control outside any field. */
 export const DEFAULT_FIELD_ROOT_STATE: Readonly<FieldRootState> = /* @__PURE__ */ Object.freeze({

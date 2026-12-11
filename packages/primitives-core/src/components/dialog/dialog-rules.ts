@@ -2,7 +2,7 @@
 
 import type { PressType } from "../../foundation/dismiss/index.js";
 import { DIALOG_BEHAVIOR } from "./dialog-behavior.js";
-import type { DialogVariant } from "./dialog-types.js";
+import type { DialogVariant, DialogOutsidePress, DialogPressContext } from "./dialog-types.js";
 
 /** The component name each variant warns with. */
 export const DIALOG_NAMES: Readonly<Record<DialogVariant, string>> = {
@@ -10,31 +10,6 @@ export const DIALOG_NAMES: Readonly<Record<DialogVariant, string>> = {
 	"alert-dialog": "AlertDialog",
 	drawer: "Drawer",
 };
-
-/** A press outside the dialog's popup, as the platform saw it. */
-export interface DialogOutsidePress {
-	/** A press with the main button, or a tap with a single finger. */
-	readonly primary: boolean;
-	/** Whether the dialog renders a backdrop (its Backdrop part, or a modal's internal one). */
-	readonly hasBackdrop: boolean;
-	/**
-	 * Whether the press landed on the dialog's own backdrop, or on an element around the popup
-	 * that isn't a portal (a Viewport).
-	 */
-	readonly onOwnBackdrop: boolean;
-}
-
-/** What a dialog is in when an outside press comes. */
-export interface DialogPressContext {
-	/** Whether outside presses are turned off for now (a drawer's swipe-area gesture). */
-	readonly suspended: boolean;
-	/** Whether no dialog nested in this one is open. */
-	readonly topmost: boolean;
-	/** Whether pointer dismissal is disabled. */
-	readonly disablePointerDismissal: boolean;
-	/** The dialog's modality. */
-	readonly modal: boolean | "trap-focus";
-}
 
 /** Whether a dialog is modal: an alert dialog always is; otherwise `modal`, `true` by default. */
 export function dialogModal(

@@ -1,51 +1,13 @@
 import { isClickLikeOpenEvent } from "../../foundation/hover/index.js";
-import type { InteractionEventType, PlatformTypes } from "../../foundation/kernel/index.js";
-import type { HighlightInput } from "../../foundation/list/index.js";
-import {
-	type MenuItemContextMenuPort,
-	type MenuItemMenuPort,
-	MenuItemStore,
-} from "./menu-item-store.svelte.js";
-import type { MenuSubmenuTriggerState } from "./menu-types.js";
-
-/** The submenu a trigger opens, as the trigger reads it. Its names are the menu store's own. */
-export interface MenuSubmenuTriggerSubmenuPort<T extends PlatformTypes> {
-	readonly popup: {
-		readonly open: boolean;
-		readonly activeTriggerElement: T["element"] | null;
-		readonly openEventType: InteractionEventType | undefined;
-	};
-	/** Whether the submenu ignores user interaction. */
-	readonly disabled: boolean;
-	/** Whether the submenu opens on hover now: not while one of its own submenus is open. */
-	readonly hoverEnabled: boolean;
-}
-
-/** The menu a submenu trigger is an item of, as the trigger reads it. */
-export interface MenuSubmenuTriggerParentPort<T extends PlatformTypes> extends MenuItemMenuPort<T> {
-	/** Whether the pointer highlights the item it enters. */
-	readonly highlightItemOnHover: boolean;
-	/** Highlights the item at `index` (or none), moved by `input`. */
-	highlight(index: number | null, input?: HighlightInput, event?: unknown): void;
-}
-
-/** The props of Menu.SubmenuTrigger the store reads. */
-export interface MenuSubmenuTriggerStoreProps {
-	/** Whether the trigger ignores user interaction (the submenu's and the parent's are added). */
-	readonly disabled: boolean;
-	/** Whether the pointer resting on the trigger opens the submenu. */
-	readonly openOnHover: boolean;
-}
-
-/** What a submenu trigger is given once, when it is built. */
-export interface MenuSubmenuTriggerStoreDeps<T extends PlatformTypes> {
-	/** The submenu it opens. */
-	readonly submenu: MenuSubmenuTriggerSubmenuPort<T>;
-	/** The menu whose list it is an item of. */
-	readonly parent: MenuSubmenuTriggerParentPort<T>;
-	/** The context menu around the menus; `null` outside one. */
-	readonly contextMenu: MenuItemContextMenuPort | null;
-}
+import type { PlatformTypes } from "../../foundation/kernel/index.js";
+import { MenuItemStore } from "./menu-item-store.svelte.js";
+import type {
+	MenuSubmenuTriggerState,
+	MenuSubmenuTriggerSubmenuView,
+	MenuSubmenuTriggerParentView,
+	MenuSubmenuTriggerStoreProps,
+	MenuSubmenuTriggerStoreDeps,
+} from "./menu-types.js";
 
 /**
  * Menu.SubmenuTrigger: an item of its parent menu that opens its submenu, by a press, a hover or
@@ -54,8 +16,8 @@ export interface MenuSubmenuTriggerStoreDeps<T extends PlatformTypes> {
 export class MenuSubmenuTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => MenuSubmenuTriggerStoreProps;
-	readonly #submenu: MenuSubmenuTriggerSubmenuPort<T>;
-	readonly #parent: MenuSubmenuTriggerParentPort<T>;
+	readonly #submenu: MenuSubmenuTriggerSubmenuView<T>;
+	readonly #parent: MenuSubmenuTriggerParentView<T>;
 
 	// 2. Owned objects
 	/** The item it is in the parent menu. */

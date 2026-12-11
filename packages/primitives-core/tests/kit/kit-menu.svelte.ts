@@ -4,7 +4,7 @@ import { flushSync } from "svelte";
 import { onTestFinished } from "vitest";
 
 import {
-	type MenuFilterProviderPort,
+	type MenuFilterProviderView,
 	type MenuParent,
 	MenuStore,
 	type MenuStoreProps,
@@ -53,7 +53,7 @@ export interface MenuOptions {
 	/** Whether the text runs right to left. */
 	rtl?: boolean;
 	/** The Menu.FilterProvider around the Root, which makes the menu filterable. */
-	filter?: MenuFilterProviderPort<PlatformTypes>;
+	filter?: MenuFilterProviderView<PlatformTypes>;
 	/** False leaves the store unconnected; by default it connects in an effect root, as the Root does. */
 	connect?: boolean;
 	/** False makes the bound `open` an app that hears every change but applies none. */

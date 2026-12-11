@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import {
-		type CompositeItemMetadata,
+		type CompositeItemFacts,
 		RovingFocus,
 	} from "@sohedra/primitives-core/foundation/composite";
 	import { NavigationMenuContentStore } from "@sohedra/primitives-core/navigation-menu";
@@ -50,7 +50,7 @@
 	);
 	content.connect();
 	// The content's links and triggers are a roving tab stop of their own.
-	const roving = new RovingFocus<WebTypes, CompositeItemMetadata>(
+	const roving = new RovingFocus<WebTypes, CompositeItemFacts>(
 		() => ({ rtl: direction.direction === "rtl", disabled: false }),
 		{ order: webPlatform.order, modifierKeys: [] },
 	);

@@ -1,10 +1,10 @@
 // NavigationMenu's pure decisions: its delays, the direction a switch between items moves in, the
 // keys that open an item or move along the list, and the closes that return focus.
-import type { Rect } from "../../foundation/kernel/index.js";
 import { REASONS } from "../../foundation/kernel/kernel-reasons.js";
 import type {
 	NavigationMenuActivationDirection,
 	NavigationMenuOrientation,
+	ActivationRects,
 } from "./navigation-menu-types.js";
 
 /** How long the pointer rests on a trigger before its content opens, in milliseconds. */
@@ -20,12 +20,6 @@ const BLOCKED_RETURN_FOCUS_REASONS: readonly string[] = [
 	REASONS.outsidePress,
 	REASONS.focusOut,
 ];
-
-/** Where the previous and the newly activated trigger sit, measured by the platform. */
-export interface ActivationRects {
-	readonly previous: Pick<Rect, "x" | "y">;
-	readonly next: Pick<Rect, "x" | "y">;
-}
 
 /**
  * The direction content moves in when another trigger is activated: along the orientation,

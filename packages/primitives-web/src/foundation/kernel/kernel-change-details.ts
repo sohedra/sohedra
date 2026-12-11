@@ -1,24 +1,14 @@
 import {
-	type ChangeEventDetails,
 	createChangeEventDetails as createPlatformChangeEventDetails,
 	createGenericEventDetails as createPlatformGenericEventDetails,
-	type GenericEventDetails,
 	type PlatformEvent,
 } from "@sohedra/primitives-core/foundation/kernel";
 
-import type { WebTypes } from "./kernel-platform.js";
-
-/** Details of custom change events emitted by Sohedra components. */
-export type SohedraChangeEventDetails<
-	Reason extends string,
-	CustomProperties extends object = {},
-> = ChangeEventDetails<Reason, CustomProperties, WebTypes>;
-
-/** Details of generic (non-cancelable) events emitted by Sohedra components. */
-export type SohedraGenericEventDetails<
-	Reason extends string,
-	CustomProperties extends object = {},
-> = GenericEventDetails<Reason, CustomProperties, WebTypes>;
+import type {
+	SohedraChangeEventDetails,
+	SohedraGenericEventDetails,
+	WebTypes,
+} from "./kernel-types.js";
 
 /**
  * Creates a Sohedra event details object with the given reason and utilities for preventing

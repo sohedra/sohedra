@@ -4,8 +4,16 @@ import type {
 	REASONS,
 	InstantType,
 } from "../../foundation/kernel/index.js";
+import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
+import type {
+	PopupStoreProps,
+	PopupStoreDeps,
+	PopupTriggerData,
+	PopupRequest,
+} from "../../foundation/popup/index.js";
 import type { Align, Side } from "../../foundation/position/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
+import type { PopoverHandle } from "./popover-handle.js";
 
 /** The state of Popover.Root, which its `render` snippet, `class` and `style` receive. */
 export interface PopoverRootState {}
@@ -106,3 +114,27 @@ export interface PopoverViewportState {
 	/** Whether transitions should be skipped. */
 	instant: InstantType;
 }
+
+/** The Popover.Root props the store reads. The `open` binding is one of the deps. */
+export interface PopoverStoreProps<Payload, T extends PlatformTypes> extends PopupStoreProps<
+	PopoverRootChangeEventDetails<T>
+> {
+	/** The `modal` prop. */
+	readonly modal: boolean | "trap-focus" | undefined;
+	/** The handle that controls the popover and its detached triggers. */
+	readonly handle?: PopoverHandle<Payload> | undefined;
+}
+
+/** What a popover is given once: the popup's deps. The `open` binding is one of them. */
+export type PopoverStoreDeps<T extends PlatformTypes = PlatformTypes> = PopupStoreDeps<T>;
+
+/** Data the trigger that owns the popup forwards to it. */
+export interface PopoverTriggerData<Payload> extends PopupTriggerData<Payload> {
+	readonly disabled: boolean;
+	readonly openOnHover: boolean;
+	readonly closeDelay: number;
+}
+
+export type Details<T extends PlatformTypes> = PopoverRootChangeEventDetails<T>;
+
+export type Request<T extends PlatformTypes> = PopupRequest<Details<T>, OpenChangeFacts>;

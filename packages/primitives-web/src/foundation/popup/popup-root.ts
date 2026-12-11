@@ -1,21 +1,15 @@
 // A popup Root's work on the web: the deps its store is built from (its id, the popup tree, the
 // platform), and, while mounted, unmounting a closed popup after its exit animations and listening
 // for Escape and outside presses while it is open.
-import {
-	isNestedInPopup,
-	type PopupStoreDeps,
-	type PopupView,
-} from "@sohedra/primitives-core/foundation/popup";
+import { isNestedInPopup, type PopupView } from "@sohedra/primitives-core/foundation/popup";
 import { PopupTree } from "@sohedra/primitives-core/foundation/popup-base";
 
 import { type DismissRootFixed, useDismissRoot } from "../dismiss/index.js";
 import { fallbackEvent, webPlatform, type WebTypes } from "../kernel/index.js";
 import { PopupNodeContext, PopupTreeContext } from "../popup-base/index.js";
 import { PopupDialogContext } from "./popup-context.js";
+import type { PopupRootDeps } from "./popup-types.js";
 import { usePopupUnmount } from "./popup-unmount.svelte.js";
-
-/** What `usePopupRootDeps` gives a popup store: every dep but the `open` binding. */
-export type PopupRootDeps = Omit<PopupStoreDeps<WebTypes>, "open">;
 
 /**
  * What every popup store is given from around its Root: its id, the popup tree, the platform and

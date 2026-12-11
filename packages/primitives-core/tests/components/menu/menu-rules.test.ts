@@ -5,8 +5,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-	type MenubarParentFacts,
-	type MenuParentFacts,
+	type MenubarParentInput,
+	type MenuParentInput,
 	menuParentRules,
 	menuTriggerRules,
 } from "../../../src/components/menu/index.js";
@@ -18,7 +18,7 @@ import {
 } from "../../../src/components/menu/menu-rules.js";
 import { REASONS } from "../../../src/foundation/kernel/index.js";
 
-function menubar(overrides: Partial<MenubarParentFacts> = {}): MenubarParentFacts {
+function menubar(overrides: Partial<MenubarParentInput> = {}): MenubarParentInput {
 	return {
 		modal: true,
 		disabled: false,
@@ -29,7 +29,7 @@ function menubar(overrides: Partial<MenubarParentFacts> = {}): MenubarParentFact
 }
 
 /** The rules for a Root under `parent`; only the parent's type and its menubar matter. */
-function rulesFor(type: MenuParentFacts["type"], inContextMenu = false) {
+function rulesFor(type: MenuParentInput["type"], inContextMenu = false) {
 	return menuParentRules({ type, inContextMenu, menubar: null });
 }
 

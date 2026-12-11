@@ -1,13 +1,8 @@
 // One hover-out's safe polygon: the pointer's path from the trigger to the popup, between two moves.
 
 import type { PhysicalSide } from "../position/index.js";
-import {
-	decideSafePolygon,
-	type SafePolygonDecision,
-	type SafePolygonInput,
-	type SafePolygonTrack,
-	startSafePolygon,
-} from "./hover-safe-polygon-rules.js";
+import { decideSafePolygon, startSafePolygon } from "./hover-safe-polygon-rules.js";
+import type { SafePolygonDecision, SafePolygonInput, SafePolygonTrack } from "./hover-types.js";
 
 /** One hover-out's safe polygon: where it stands between two pointer moves. */
 export class SafePolygon {

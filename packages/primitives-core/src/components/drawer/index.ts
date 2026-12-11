@@ -1,22 +1,11 @@
 // Drawer's stores, rules, handle and types, as the platforms import them. A drawer's store wraps the dialog it is.
 export { createDrawerHandle, DrawerHandle } from "./drawer-handle.js";
-export {
-	drawerIndentState,
-	DrawerProviderStore,
-	type DrawerSwipeVisual,
-} from "./drawer-provider-store.svelte.js";
+export { drawerIndentState, DrawerProviderStore } from "./drawer-provider-store.svelte.js";
 export {
 	arbitrateTouchAxis,
 	closestSnapPointIndex,
 	decideDrawerRelease,
 	decideTouchMove,
-	type DrawerReleaseDecision,
-	type DrawerReleaseGesture,
-	type DrawerReleaseInput,
-	type DrawerTouchAxisTrack,
-	type DrawerTouchMove,
-	type DrawerTouchMoveInput,
-	type DrawerTouchMoveTrack,
 	getBaseSwipeThreshold,
 	getSnapPointRange,
 	getSnapPointSwipeMovement,
@@ -27,30 +16,15 @@ export {
 	OPPOSITE_SWIPE_DIRECTION,
 	resolveActiveSnapPoint,
 	resolveClosedOffset,
-	type ResolvedDrawerSnapPoint,
 	resolveSnapPoints,
-	type SnapPointMeasurements,
 	snapPointOffsetProgress,
-	type SnapPointRange,
-	type SwipeAreaMovement,
 	swipeAreaMovement,
 	swipeAreaOpens,
-	type SwipeAreaReleaseInput,
 	swipeOpenThreshold,
-	type TouchAxisArbitration,
 } from "./drawer-rules.js";
-export {
-	type DrawerDialogView,
-	type DrawerNestedView,
-	DrawerStackStore,
-	type DrawerStackStoreDeps,
-} from "./drawer-stack-store.svelte.js";
-export {
-	DrawerSwipeAreaStore,
-	type DrawerSwipeAreaStoreDeps,
-	type DrawerSwipeAreaStoreProps,
-} from "./drawer-swipe-area-store.svelte.js";
-export { DrawerStore, type DrawerStoreDeps, type DrawerStoreProps } from "./drawer-store.svelte.js";
+export { DrawerStack } from "./drawer-stack.svelte.js";
+export { DrawerSwipeAreaStore } from "./drawer-swipe-area-store.svelte.js";
+export { DrawerStore } from "./drawer-store.svelte.js";
 export type {
 	DrawerBackdropState,
 	DrawerContentState,
@@ -68,4 +42,25 @@ export type {
 	DrawerSwipeDirection,
 	DrawerViewportState,
 	DrawerVirtualKeyboardProviderState,
+	DrawerSwipeVisual,
+	DrawerReleaseDecision,
+	DrawerReleaseGesture,
+	DrawerReleaseInput,
+	DrawerTouchAxisTrack,
+	DrawerTouchMove,
+	DrawerTouchMoveInput,
+	DrawerTouchMoveTrack,
+	ResolvedDrawerSnapPoint,
+	SnapPointMeasurements,
+	SnapPointRange,
+	SwipeAreaMovement,
+	SwipeAreaReleaseInput,
+	TouchAxisArbitration,
+	DrawerDialogView,
+	DrawerNestedView,
+	DrawerStackDeps,
+	DrawerSwipeAreaStoreDeps,
+	DrawerSwipeAreaStoreProps,
+	DrawerStoreDeps,
+	DrawerStoreProps,
 } from "./drawer-types.js";

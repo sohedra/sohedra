@@ -2,23 +2,12 @@ import { CollectionItem } from "../../foundation/collection/index.js";
 import { LabelableControlId } from "../../foundation/form/index.js";
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import type { SliderStore } from "./slider-store.svelte.js";
-import type { SliderThumbMetadata, SliderThumbState } from "./slider-types.js";
-
-/** The Slider.Thumb props the store reads. */
-export interface SliderThumbStoreProps {
-	/** The `disabled` prop: the thumb is disabled with it or with its slider. */
-	readonly disabled: boolean | undefined;
-	/** The `index` prop: the thumb's place among a range's thumbs. */
-	readonly index?: number | undefined;
-}
-
-/** What a thumb is given once, when it is built. */
-export interface SliderThumbStoreDeps<T extends PlatformTypes> {
-	/** The slider the thumb belongs to. */
-	readonly slider: SliderStore<T>;
-	/** The input's id in a range slider, and outside a labelable. */
-	readonly defaultInputId: string;
-}
+import type {
+	SliderThumbFacts,
+	SliderThumbState,
+	SliderThumbStoreProps,
+	SliderThumbStoreDeps,
+} from "./slider-types.js";
 
 /**
  * A Slider.Thumb's own `disabled`, its place among the thumbs, its input's id and its state. It is
@@ -34,7 +23,7 @@ export class SliderThumbStore<T extends PlatformTypes = PlatformTypes> {
 	// Only a single thumb names the labelable's control (a Field's label points at it).
 	readonly #controlId: LabelableControlId;
 	/** The thumb's place among the slider's thumbs, in document order. */
-	readonly entry: CollectionItem<T, SliderThumbMetadata>;
+	readonly entry: CollectionItem<T, SliderThumbFacts>;
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the thumb ignores user interaction: its own `disabled`, or its slider's. */
@@ -69,7 +58,7 @@ export class SliderThumbStore<T extends PlatformTypes = PlatformTypes> {
 			labelable: deps.slider.labelable,
 			defaultId: deps.defaultInputId,
 		});
-		this.entry = new CollectionItem<T, SliderThumbMetadata>(
+		this.entry = new CollectionItem<T, SliderThumbFacts>(
 			() => ({ metadata: { inputId: this.inputId } }),
 			{ collection: deps.slider.thumbs },
 		);

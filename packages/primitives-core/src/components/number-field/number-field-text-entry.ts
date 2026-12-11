@@ -1,14 +1,9 @@
 import { DEV } from "esm-env";
 
-import type {
-	FieldControlLink,
-	FieldRootView,
-	TextInputSource,
-} from "../../foundation/form/index.js";
+import type { TextInputFacts } from "../../foundation/form/index.js";
 import {
 	createChangeEventDetails,
-	type KeyInput,
-	type Platform,
+	type KeyFacts,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
@@ -17,82 +12,26 @@ import {
 import {
 	formatNumber,
 	hasNumberFormatRoundingOptions,
-	type NumberFormatOptionsWithRounding,
 	parseNumber,
 	removeFloatingPointErrors,
 } from "../../foundation/number/index.js";
 import {
 	allowedNonNumericKeys,
 	isValidCharacterString,
-	type KeyTarget,
 	resolveKey,
-	type TypingContext,
 	wheelDirection,
 } from "./number-field-rules.js";
-import type { IncrementParams } from "./number-field-store.svelte.js";
 import type {
-	NumberFieldRootChangeEventDetails,
-	NumberFieldRootCommitEventReason,
-	NumberFieldStep,
 	StepModifiers,
+	NumberFieldWheelFacts,
+	NumberFieldTextEntryView,
+	NumberFieldTextEntryDeps,
+	KeyTarget,
+	TypingContext,
 } from "./number-field-types.js";
 
-type Event<T extends PlatformTypes, Reason extends string> = PlatformEvent<T, Reason>;
-
-/** The facts a platform passes with a wheel turn over the input. */
-export interface NumberFieldWheelSource {
-	/** Whether the turn is a pinch-zoom (the web's wheel with `ctrlKey`). */
-	readonly zoom: boolean;
-	/** Whether the input has focus. */
-	readonly focused: boolean;
-}
-
-const NOT_PREVENTED: TextInputSource = { prevented: false };
-const FOCUSED_WHEEL: NumberFieldWheelSource = { zoom: false, focused: true };
-
-/** What text entry reads and calls on its number field: `NumberFieldStore` is one. */
-export interface NumberFieldTextEntryView<T extends PlatformTypes = PlatformTypes> {
-	readonly platform: Platform<T>;
-	readonly field: FieldRootView<T>;
-	readonly link: FieldControlLink<T>;
-	readonly name: string | undefined;
-	readonly value: number | null;
-	readonly inputValue: string;
-	readonly min: number | undefined;
-	readonly max: number | undefined;
-	readonly minWithDefault: number;
-	readonly readOnly: boolean;
-	readonly interactive: boolean;
-	readonly allowOutOfRange: boolean;
-	readonly allowWheelScrub: boolean;
-	readonly format: NumberFormatOptionsWithRounding | undefined;
-	readonly locale: unknown;
-	readonly hasManualInput: boolean;
-	readonly hasPendingCommit: boolean;
-	readonly committedValue: number | null;
-	stepAmount(modifiers?: StepModifiers): number;
-	setValue(
-		unvalidated: number | null,
-		details: NumberFieldRootChangeEventDetails<T>,
-		step?: NumberFieldStep,
-	): boolean;
-	increment(amount: number, params: IncrementParams<T>): boolean;
-	commit(
-		value: number | null,
-		reason: NumberFieldRootCommitEventReason,
-		event: PlatformEvent<T, NumberFieldRootCommitEventReason>,
-	): void;
-	resetLastChanged(value?: number | null): void;
-	holdText(text: string): void;
-	releaseText(text?: string): void;
-	syncText(): void;
-}
-
-/** What a number field's text entry is given once, when it is built. */
-export interface NumberFieldTextEntryDeps<T extends PlatformTypes> {
-	/** The number field the text is entered into. */
-	readonly root: NumberFieldTextEntryView<T>;
-}
+const NOT_PREVENTED: TextInputFacts = { prevented: false };
+const FOCUSED_WHEEL: NumberFieldWheelFacts = { zoom: false, focused: true };
 
 /**
  * Text entry in NumberField.Input: typing, pasting, keys, the wheel, blur, and browser autofill
@@ -133,8 +72,8 @@ export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 	 */
 	change = (
 		text: string,
-		event: Event<T, typeof REASONS.inputChange>,
-		source: TextInputSource = NOT_PREVENTED,
+		event: PlatformEvent<T, typeof REASONS.inputChange>,
+		source: TextInputFacts = NOT_PREVENTED,
 	): void => {
 		const store = this.#store;
 		if (source.prevented || text === store.inputValue) {
@@ -163,7 +102,7 @@ export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 	paste = (
 		pasted: string,
 		target: KeyTarget,
-		event: Event<T, typeof REASONS.inputPaste>,
+		event: PlatformEvent<T, typeof REASONS.inputPaste>,
 	): number | null => {
 		const store = this.#store;
 		if (!store.interactive) {
@@ -192,8 +131,8 @@ export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 	clipboardPaste = (
 		pasted: string | null,
 		target: KeyTarget,
-		event: Event<T, typeof REASONS.inputPaste>,
-		source: TextInputSource,
+		event: PlatformEvent<T, typeof REASONS.inputPaste>,
+		source: TextInputFacts,
 		prevent: () => void,
 	): number | null => {
 		if (source.prevented || !this.#store.interactive) {
@@ -215,10 +154,10 @@ export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 	 * prevented key is left to the platform.
 	 */
 	keyDown = (
-		key: KeyInput,
+		key: KeyFacts,
 		target: KeyTarget,
-		event: Event<T, typeof REASONS.keyboard>,
-		source: TextInputSource = NOT_PREVENTED,
+		event: PlatformEvent<T, typeof REASONS.keyboard>,
+		source: TextInputFacts = NOT_PREVENTED,
 	): boolean => {
 		const store = this.#store;
 		if (source.prevented || !store.interactive) {
@@ -271,8 +210,8 @@ export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 		deltaX: number,
 		deltaY: number,
 		modifiers: StepModifiers,
-		event: Event<T, typeof REASONS.wheel>,
-		source: NumberFieldWheelSource = FOCUSED_WHEEL,
+		event: PlatformEvent<T, typeof REASONS.wheel>,
+		source: NumberFieldWheelFacts = FOCUSED_WHEEL,
 	): boolean => {
 		const store = this.#store;
 		if (source.zoom || !source.focused) {
@@ -307,7 +246,7 @@ export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 	 * except when a Field owns the control: then the input shows the value again, as the original's
 	 * root does when the blur's touched and focused states re-render it.
 	 */
-	blur = (event: Event<T, typeof REASONS.inputBlur>): void => {
+	blur = (event: PlatformEvent<T, typeof REASONS.inputBlur>): void => {
 		const store = this.#store;
 		if (store.readOnly) {
 			return;
@@ -318,7 +257,7 @@ export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 		}
 	};
 
-	#commitBlur(event: Event<T, typeof REASONS.inputBlur>): void {
+	#commitBlur(event: PlatformEvent<T, typeof REASONS.inputBlur>): void {
 		const store = this.#store;
 		const field = store.field;
 		const value = store.value;
@@ -409,8 +348,8 @@ export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 	 */
 	autofill = (
 		raw: number,
-		event: Event<T, typeof REASONS.none>,
-		source: TextInputSource = NOT_PREVENTED,
+		event: PlatformEvent<T, typeof REASONS.none>,
+		source: TextInputFacts = NOT_PREVENTED,
 	): void => {
 		const store = this.#store;
 		if (source.prevented || !store.interactive) {

@@ -1,4 +1,4 @@
-import { type SwipeDirection, SwipeInteraction } from "../../foundation/gesture/index.js";
+import { type SwipeDirection, SwipeDismissal } from "../../foundation/gesture/index.js";
 import {
 	ClaimedValue,
 	type PlatformTypes,
@@ -15,29 +15,10 @@ import type {
 	ToastRef,
 	ToastRootState,
 	ToastTitleState,
+	ToastRootStoreProps,
+	ToastRootStoreDeps,
+	ToastLifecycleStep,
 } from "./toast-types.js";
-
-/** The Toast.Root props the store reads. */
-export interface ToastRootStoreProps<T extends PlatformTypes> {
-	/** The toast the root renders. */
-	readonly toast: ToastObject<object, T>;
-	/** The direction(s) the toast can be swiped away in. */
-	readonly swipeDirection: SwipeDirection | readonly SwipeDirection[];
-}
-
-/** What a toast's root is given once. */
-export interface ToastRootStoreDeps<T extends PlatformTypes> {
-	/** The toasts of the Toast.Provider the root renders in. */
-	readonly provider: ToastProviderStore<T>;
-}
-
-/** What starting a toast's lifecycle on a root means. */
-export interface ToastLifecycleStep {
-	/** Whether the root measures the toast now (a new lifecycle). */
-	readonly measure: boolean;
-	/** Whether the root kept state from an earlier lifecycle that must go (a reused root). */
-	readonly reset: boolean;
-}
 
 /**
  * One toast's root: its place in the stack, the ids of its title and description, its swipe, and
@@ -50,7 +31,7 @@ export class ToastRootStore<T extends PlatformTypes = PlatformTypes> {
 
 	// 2. Owned objects
 	/** The swipe's settled state: whether one runs, and its direction. */
-	readonly swipe: SwipeInteraction = new SwipeInteraction();
+	readonly swipe: SwipeDismissal = new SwipeDismissal();
 	/** The id of the Toast.Title that shows something, which names the toast. */
 	readonly titleId: ClaimedValue<string> = new ClaimedValue<string>();
 	/** The id of the Toast.Description that shows something, which describes the toast. */

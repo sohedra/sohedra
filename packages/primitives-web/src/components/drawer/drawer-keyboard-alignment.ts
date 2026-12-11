@@ -9,15 +9,14 @@ import {
 	userAgent,
 } from "../../foundation/kernel/index.js";
 import { DrawerViewportCssVariables } from "./drawer-attributes.js";
-import { KEYBOARD_VISIBILITY_MARGIN, KeyboardScrollSlack } from "./drawer-keyboard-scroll-slack.js";
-import { type KeyboardVisualViewport, KeyboardViewportReader } from "./drawer-keyboard-viewport.js";
-
-export type { KeyboardVisualViewport } from "./drawer-keyboard-viewport.js";
 import {
 	findKeyboardScrollTarget,
 	overrideGeometryDuringFocus,
 	resolveKeyboardInputTarget,
 } from "./drawer-keyboard-input.js";
+import { KEYBOARD_VISIBILITY_MARGIN, KeyboardScrollSlack } from "./drawer-keyboard-scroll-slack.js";
+import { KeyboardViewportReader } from "./drawer-keyboard-viewport.js";
+import type { KeyboardSession, KeyboardAlignmentOptions } from "./drawer-types.js";
 
 const KEYBOARD_REALIGN_INTERVAL = 150;
 const KEYBOARD_REALIGN_MAX_PASSES = 4;
@@ -26,23 +25,6 @@ const KEYBOARD_SETTLE_FRAME_LIMIT = 60;
 const KEYBOARD_SCROLL_STALL_FRAMES = 3;
 /** How many times a canceled scroll is issued again, on Android. */
 const KEYBOARD_SCROLL_MAX_REISSUES = 3;
-
-/** What the alignment and the tap path share. */
-export interface KeyboardSession {
-	/** The keyboard field that has focus inside the drawer. */
-	focusedTarget: HTMLElement | null;
-	/** Whether the tap path is moving focus itself (its blur is not a real focus change). */
-	programmaticFocus: boolean;
-	/** The keyboard's visible band, while the alignment is connected. */
-	getKeyboardViewport: (() => KeyboardVisualViewport | null) | null;
-}
-
-export interface KeyboardAlignmentOptions {
-	/** The drawer's `modal`: a modal drawer keeps the page from scrolling under the keyboard. */
-	readonly modal: boolean | "trap-focus";
-	/** Whether a drawer nested in this one is open, which aligns its own field instead. */
-	readonly nestedDrawerOpen: boolean;
-}
 
 /**
  * Keeps the focused field of an open drawer above the software keyboard: measures the keyboard

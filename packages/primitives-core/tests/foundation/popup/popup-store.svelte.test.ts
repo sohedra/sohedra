@@ -10,11 +10,11 @@ import {
 	type PopoverStore,
 } from "../../../src/components/popover/index.js";
 import type { DismissBubbles } from "../../../src/foundation/dismiss/index.js";
-import { HoverInteraction } from "../../../src/foundation/hover/index.js";
+import { HoverOpening } from "../../../src/foundation/hover/index.js";
 import { bound, createChangeEventDetails, REASONS } from "../../../src/foundation/kernel/index.js";
 import { PopupTree } from "../../../src/foundation/popup-base/index.js";
 import { type PopupBehavior, PopupStore } from "../../../src/foundation/popup/index.js";
-import type { PopupAnswers } from "../../../src/foundation/popup/popup-behavior.js";
+import type { PopupAnswers } from "../../../src/foundation/popup/popup-types.js";
 import { changeDetails as details } from "../../kit/kit-details.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
@@ -463,9 +463,7 @@ describe("PopupStore", () => {
 		expect(store.payload).toBe(1);
 		expect(store.open).toBe(false);
 
-		expect(createPopover({}, { connect: false }).store.popup.hover).toBeInstanceOf(
-			HoverInteraction,
-		);
+		expect(createPopover({}, { connect: false }).store.popup.hover).toBeInstanceOf(HoverOpening);
 	});
 
 	it("stacks each opening above the popups open now, an opening from outside too", () => {

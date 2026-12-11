@@ -1,30 +1,14 @@
 import { RovingFocus } from "../../foundation/composite/index.js";
-import type { OrderService, PlatformTypes, TextDirection } from "../../foundation/kernel/index.js";
+import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import { getSkippedIndices } from "./toolbar-rules.js";
 import type {
 	ToolbarLinkState,
 	ToolbarRootItemMetadata,
 	ToolbarRootOrientation,
 	ToolbarRootState,
+	ToolbarStoreProps,
+	ToolbarStoreDeps,
 } from "./toolbar-types.js";
-
-/** The Toolbar.Root props the store reads. */
-export interface ToolbarStoreProps {
-	/** Whether the toolbar's items ignore user interaction. */
-	readonly disabled: boolean | undefined;
-	/** The axis the arrow keys move along. */
-	readonly orientation: ToolbarRootOrientation | undefined;
-	/** Whether the arrow keys wrap around the ends. */
-	readonly loopFocus: boolean | undefined;
-	/** The text direction: Left and Right swap in `rtl`. */
-	readonly direction: TextDirection;
-}
-
-/** What a toolbar is given once, when it is built. */
-export interface ToolbarStoreDeps<T extends PlatformTypes> {
-	/** The platform's document order, which sorts the items. */
-	readonly order: OrderService<T>;
-}
 
 /**
  * A toolbar's state: its disabled state and orientation, which its parts share, and the roving

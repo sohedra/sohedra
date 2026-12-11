@@ -1,6 +1,6 @@
 import type {
 	InteractionEventType,
-	KeyInput,
+	KeyFacts,
 	PointerType,
 	SohedraEvent,
 } from "@sohedra/primitives-core/foundation/kernel";
@@ -106,7 +106,7 @@ export function makeEventPreventable<E extends Event>(event: E): SohedraEvent<E>
 }
 
 /** A key as core reads it. Chrome fires a second key while an input method composes (`which` 229). */
-export function getKeyInput(event: KeyboardEvent): KeyInput {
+export function getKeyInput(event: KeyboardEvent): KeyFacts {
 	return {
 		key: event.key,
 		shiftKey: event.shiftKey,

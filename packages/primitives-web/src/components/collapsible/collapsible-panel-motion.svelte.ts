@@ -6,8 +6,6 @@ import type { Attachment } from "svelte/attachments";
 import {
 	attachmentProps,
 	createChangeEventDetails,
-	type Props,
-	type StyleProp,
 	webScheduler,
 	type WebTypes,
 } from "../../foundation/kernel/index.js";
@@ -15,38 +13,19 @@ import {
 	TransitionStatusDataAttributes,
 	waitForAnimations,
 } from "../../foundation/presence/index.js";
+import { getAnimationType, getDimensions, resetLayoutStyles } from "./collapsible-panel-measure.js";
 import {
-	getAnimationType,
-	getDimensions,
-	resetLayoutStyles,
-	type StyleOverride,
-} from "./collapsible-panel-measure.js";
-import {
-	type PanelAnimationType,
 	panelStep,
 	persistsHiddenTransitionStyles,
 	renderedSize,
 } from "./collapsible-panel-rules.js";
-
-/** The names of the CSS variables a panel's size is written to: each component's own. */
-export interface CollapsiblePanelSizeVariables {
-	readonly height: string;
-	readonly width: string;
-}
-
-/** What `useCollapsiblePanelMotion` reads of its panel. */
-export interface CollapsiblePanelMotionOptions<State> {
-	/** The user's `style`, which the panel's own motion overrides follow. */
-	readonly style: StyleProp<State>;
-}
-
-/** What `useCollapsiblePanelMotion` returns. */
-export interface CollapsiblePanelMotion<State> {
-	/** For the panel's element: `hidden`, its id, its size variables and the measuring attachment. */
-	readonly props: Props;
-	/** The style the user's props carry: theirs, then the overrides a motion needs. */
-	readonly style: (state: State) => string | undefined;
-}
+import type {
+	CollapsiblePanelSizeVariables,
+	CollapsiblePanelMotionOptions,
+	CollapsiblePanelMotion,
+	StyleOverride,
+	PanelAnimationType,
+} from "./collapsible-types.js";
 
 /**
  * A collapsible's panel on the web (Collapsible.Panel, Accordion.Panel): measures it so its size

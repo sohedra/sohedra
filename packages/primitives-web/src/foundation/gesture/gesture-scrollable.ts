@@ -7,9 +7,7 @@ import {
 	isHTMLElement,
 	isLastTraversableNode,
 } from "../kernel/index.js";
-
-/** The axis a scroll container scrolls along. */
-export type ScrollAxis = "horizontal" | "vertical";
+import type { ScrollAxis } from "./gesture-types.js";
 
 /**
  * Whether an element scrolls along `axis`: its overflow allows it and its content overflows. With

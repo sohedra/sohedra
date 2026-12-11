@@ -71,9 +71,8 @@ clever for its own sake. The rules hold in every package; the primitives add the
 ## Names (primitives)
 
 Names follow [glossary.md](glossary.md): a name's first or last word says what it is, from a closed
-list. A class's last word is its kind (`…Store`, `…Interaction`, `…Session`, or a plain noun for
-what it holds). `pnpm lint` checks the endings it leaves out and `…State`
-(`scripts/primitives-names.ts`).
+list. A class's last word is its kind (`…Store`, `…Session`, or a plain noun for what it holds or
+does). `pnpm lint` checks the endings it leaves out and `…State` (`scripts/primitives-names.ts`).
 
 ## Classes (primitives)
 

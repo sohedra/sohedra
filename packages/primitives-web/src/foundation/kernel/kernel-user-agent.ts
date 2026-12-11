@@ -1,10 +1,4 @@
-interface Traits {
-	readonly webkit: boolean;
-	readonly gecko: boolean;
-	readonly ios: boolean;
-	readonly android: boolean;
-	readonly mac: boolean;
-}
+import type { Traits } from "./kernel-types.js";
 
 let traits: Traits | undefined;
 

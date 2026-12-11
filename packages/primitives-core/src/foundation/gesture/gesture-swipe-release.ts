@@ -5,9 +5,8 @@ import {
 	getDisplacement,
 	MIN_RELEASE_VELOCITY_DURATION_MS,
 	MIN_VELOCITY_SAMPLE_DISTANCE,
-	type SwipeDirection,
-	type SwipeVelocity,
 } from "./gesture-swipe.js";
+import type { SwipeReleaseInput, SwipeReleaseVelocity, SwipeDirection } from "./gesture-types.js";
 
 /** The shortest gesture the average velocity is measured over. */
 const MIN_VELOCITY_DURATION_MS = 50;
@@ -35,29 +34,6 @@ export function swipeProgress(
 		return displacement / (size * resolvedScale);
 	}
 	return 0;
-}
-
-/** What the platform knows at a swipe's release. */
-export interface SwipeReleaseInput {
-	/** How far the element was dragged from where it rested. */
-	readonly movement: Point;
-	/** Where the element is dragged to (absolute translation), compared with the last sample. */
-	readonly offset: Point;
-	/** When the gesture started, and when it was released (`null` when unknown). */
-	readonly startTime: number | null;
-	readonly endTime: number | null;
-	/** The drag's samples. */
-	readonly velocity: SwipeVelocity;
-}
-
-/** A released swipe's velocities (px/ms). */
-export interface SwipeReleaseVelocity {
-	/** The average over the whole gesture (at least `MIN_VELOCITY_DURATION_MS`). */
-	readonly velocityX: number;
-	readonly velocityY: number;
-	/** The velocity at the release: from the last sample, or 0 once it is too old. */
-	readonly releaseVelocityX: number;
-	readonly releaseVelocityY: number;
 }
 
 /**

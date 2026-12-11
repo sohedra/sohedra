@@ -1,15 +1,7 @@
 import { untrack } from "svelte";
 
-import type {
-	AnyPlatformEvent,
-	PlatformEvent,
-	PlatformTypes,
-	REASONS,
-	Scheduler,
-} from "../../foundation/kernel/index.js";
+import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import {
-	type HighlightInput,
-	type ListFocus,
 	ListHighlightReport,
 	ListNavigation,
 	type ListPopupView,
@@ -17,69 +9,11 @@ import {
 import { ComboboxHighlight } from "./combobox-highlight.svelte.js";
 import { comboboxListNavigation } from "./combobox-rules.js";
 import { ComboboxSelectedIndex } from "./combobox-selected-index.svelte.js";
-import type { ComboboxStore } from "./combobox-store.svelte.js";
-
-/** The Root props the navigation reads. */
-export interface ComboboxNavigationProps {
-	/** Whether the arrows wrap around the ends of the list. */
-	readonly loopFocus: boolean | undefined;
-	/** Whether the highlight stays when the pointer leaves the list. */
-	readonly keepHighlight: boolean | undefined;
-	/** Whether the text runs right to left. */
-	readonly rtl: boolean | undefined;
-}
-
-/** A combobox, as its navigation reads it: the state it decides with. */
-export type ComboboxNavigationComboboxPort<T extends PlatformTypes> = Pick<
-	ComboboxStore<T>,
-	| "autoHighlight"
-	| "candidates"
-	| "closeQuery"
-	| "collection"
-	| "disabled"
-	| "elements"
-	| "expanded"
-	| "grid"
-	| "inputInsidePopup"
-	| "hasItems"
-	| "highlightItemOnHover"
-	| "inline"
-	| "inputQuery"
-	| "inputText"
-	| "isItemEqualToValue"
-	| "itemHighlighted"
-	| "items"
-	| "listQuery"
-	| "mode"
-	| "moved"
-	| "open"
-	| "platformView"
-	| "popup"
-	| "transitionStatus"
-	| "value"
-	| "values"
-	| "derivesList"
->;
-
-/** A move of the highlight (`activeIndex`, by `input`) and of the selected index. */
-export interface ComboboxIndices<T extends PlatformTypes> {
-	readonly activeIndex?: number | null;
-	readonly selectedIndex?: number | null;
-	readonly input?: HighlightInput;
-	readonly event?: AnyPlatformEvent<T> | undefined;
-}
-
-/** What the navigation is given once, by its combobox. */
-export interface ComboboxNavigationDeps<T extends PlatformTypes> {
-	/** The combobox it belongs to. */
-	readonly combobox: ComboboxNavigationComboboxPort<T>;
-	/** The platform's frames and timers. */
-	readonly scheduler: Scheduler;
-	/** How the platform brings an item into view (focus stays on the input). */
-	readonly listFocus: ListFocus<T>;
-	/** The platform's event for a change no event caused. */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
-}
+import type {
+	ComboboxNavigationProps,
+	ComboboxIndices,
+	ComboboxNavigationDeps,
+} from "./combobox-types.js";
 
 /**
  * A combobox list's navigation: the highlighted item and the selected index it opens on, the

@@ -1,32 +1,10 @@
 import { DEV } from "esm-env";
 import { untrack } from "svelte";
 
-import type { Bound } from "./kernel-bound.js";
 import { error } from "./kernel-log.js";
+import type { ControllableDeps, Cancelable, Bound } from "./kernel-types.js";
 import { callUser } from "./kernel-user-callback.js";
 import { watch } from "./kernel-watch.svelte.js";
-
-/** What a controllable value is given once. */
-export interface ControllableDeps<T> {
-	/** The `$bindable` prop: the value while it isn't `undefined`. */
-	readonly source: Bound<T | undefined>;
-	/** The default when the source is `undefined`. Read untracked, except by the dev warning. */
-	default: () => T;
-	/** The component name in warnings, e.g. `Switch`. */
-	name: string;
-	/** The state name in warnings, e.g. `checked`. */
-	state: string;
-	/**
-	 * Whether an unset binding takes the initial value, as a native `bind:checked` does. A value
-	 * the parent reads only through its callback (a drawer's snap point) leaves it alone.
-	 * @default true
-	 */
-	writeInitial?: boolean | undefined;
-}
-
-interface Cancelable {
-	readonly isCanceled: boolean;
-}
 
 /**
  * A value controlled through a `$bindable` prop or kept locally, with Svelte semantics: no mode

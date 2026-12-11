@@ -1,6 +1,7 @@
 // The primitives packages keep one layout (contributing/architecture.md § Folders and files): `src/`
 // holds `components/<name>/` and `foundation/<unit>/`, both flat; every file starts with its folder's
-// name and is named after the idea of its main export; one class per file; each folder has an
+// name and is named after the idea of its main export; one class per file; types only in the
+// folder's `-types.ts` (a component's `-parts.ts` namespace aside); each folder has an
 // `index.ts` whose first line says what it is for; `.svelte.ts` exactly when a file uses runes;
 // parts and stores keep their numbered sections; a unit imports only units in lower layers, read
 // from the unit map's Layer column.
@@ -25,6 +26,8 @@ const PART_SECTIONS = ["Props", "Store and context", "Shared behaviours", "Own w
 const STORE_SECTIONS = ["Inputs", "Owned objects", "State", "Intents", "Lifetime"];
 const SECTION = /^\s*\/\/ (\d+)\. ([^.`:]+?)(?:[.:].*)?$/;
 const CLASS = /^(?:export\s+)?(?:abstract\s+)?class\s+([A-Z]\w*)/gm;
+// A type declared outside its folder's `-types.ts` (re-exports like `export type { X }` are fine).
+const TYPE_DECLARATION = /^(?:export\s+)?(?:declare\s+)?(?:interface|type)\s+([A-Za-z_$][\w$]*)/m;
 const NAMED_EXPORT = /^export\s+(?:async\s+)?(?:function\s+|const\s+)((?:use|attach)[A-Z]\w*)/gm;
 
 /**
@@ -139,8 +142,17 @@ function checkFolder(
 			for (const message of checkPart(text, bucket === "components")) report(message, "part");
 			continue;
 		}
+		const declared = /-(types|parts)$/.test(base) ? null : TYPE_DECLARATION.exec(code);
+		if (declared !== null) {
+			report(`: ${declared[1]} is a type. Declare it in ${folder}-types.ts.`, "type");
+		}
 		const ideaWords = base.startsWith(`${folder}-`) ? base.slice(folder.length + 1).split("-") : [];
 		const classes = [...code.matchAll(CLASS)].map((found) => found[1]!);
+		for (const name of classes.filter(
+			(name) => name.endsWith("Store") && !base.endsWith("-store"),
+		)) {
+			report(`: ${name} is a store: name its file ${folder}-<idea>-store.`, "store-file");
+		}
 		if (classes.length > 1) {
 			report(
 				` holds ${classes.length} classes (${classes.join(", ")}): one class per file.`,

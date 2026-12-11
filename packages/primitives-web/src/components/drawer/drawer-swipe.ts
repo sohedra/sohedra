@@ -1,7 +1,18 @@
+import type {
+	SwipeMoveEvent,
+	SwipeStartEvent,
+	DrawerSwipeOptions,
+	DrawerSwipeProgressDetails,
+} from "./drawer-types.js";
+export type {
+	DrawerSwipeOptions,
+	DrawerSwipeProgressDetails,
+	DrawerSwipeRelease,
+} from "./drawer-types.js";
 import { arbitrateTouchAxis, type DrawerTouchAxisTrack } from "@sohedra/primitives-core/drawer";
 import {
 	type SwipeDirection,
-	type SwipeInteraction,
+	type SwipeDismissal,
 	swipeMovement,
 } from "@sohedra/primitives-core/foundation/gesture";
 import type { Point } from "@sohedra/primitives-core/foundation/kernel";
@@ -16,22 +27,10 @@ import {
 	nativeOf,
 	primaryDirectionOf,
 	primaryPosition,
-	type SwipeMoveEvent,
-	type SwipeStartEvent,
 } from "./drawer-swipe-dom.js";
-import {
-	type DrawerSwipeOptions,
-	type DrawerSwipeProgressDetails,
-	DrawerSwipeSession,
-} from "./drawer-swipe-session.js";
+import { DrawerSwipeSession } from "./drawer-swipe-session.js";
 import { checkSwipeStart, pendingScrollEdge } from "./drawer-swipe-start.js";
 import { SwipeStyleWriter } from "./drawer-swipe-style.js";
-
-export type {
-	DrawerSwipeOptions,
-	DrawerSwipeProgressDetails,
-	DrawerSwipeRelease,
-} from "./drawer-swipe-session.js";
 
 /**
  * The swipe wiring Drawer.Viewport and Drawer.SwipeArea share: pointer and touch handlers that
@@ -40,7 +39,7 @@ export type {
  * the drag onto the element and report its progress, and decide the release with `onRelease` or
  * the threshold. `swipe` holds the settled state.
  */
-export function useDrawerSwipe(swipe: SwipeInteraction, options: DrawerSwipeOptions) {
+export function useDrawerSwipe(swipe: SwipeDismissal, options: DrawerSwipeOptions) {
 	// Local bookkeeping: the gesture, read and written by the handlers only.
 	const session = new DrawerSwipeSession();
 	const styles = new SwipeStyleWriter();

@@ -7,7 +7,6 @@ import {
 	REASONS,
 	warn,
 } from "@sohedra/primitives-core/foundation/kernel";
-import type { SelectFilterMode, SelectStore } from "@sohedra/primitives-core/select";
 import { DEV } from "esm-env";
 
 import { isRefocusingOwner, refocusOwner } from "../../foundation/filter/index.js";
@@ -28,12 +27,10 @@ import {
 } from "../../foundation/kernel/index.js";
 import { listTriggerKeyDown } from "../../foundation/list/index.js";
 import { SelectRootContext } from "./select-context.js";
+import type { Select, Filter } from "./select-types.js";
 
 // The root of a popup that a menu nests inside another popup.
 const ROOT_OWNER_ATTRIBUTE = "data-rootownerid";
-
-type Select = SelectStore<WebTypes>;
-type Filter = SelectFilterMode<WebTypes>;
 
 /**
  * The select a filter part sits in and its filter; it throws outside a select wrapped in

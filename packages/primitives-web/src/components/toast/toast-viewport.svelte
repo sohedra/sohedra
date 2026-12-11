@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import { watch } from "@sohedra/primitives-core/foundation/kernel";
-	import { ToastViewportInteraction } from "@sohedra/primitives-core/toast";
+	import { ViewportActivity } from "@sohedra/primitives-core/toast";
 	import type {
 		FocusEventHandler,
 		KeyboardEventHandler,
@@ -37,7 +37,7 @@
 
 	// 2. Store and context
 	const provider = ToastProviderContext.get("Toast.Viewport");
-	const viewportStore = new ToastViewportInteraction<WebTypes>({ provider });
+	const activity = new ViewportActivity<WebTypes>({ provider });
 
 	// 4. Own wiring
 	const viewport = () => provider.viewport as HTMLElement | null;
@@ -49,7 +49,7 @@
 
 	/** The props of the focus guards around and inside the viewport. */
 	const guard = focusGuardProps((event) =>
-		viewportStore.focusGuardEntered(event.relatedTarget === viewport()),
+		activity.focusGuardEntered(event.relatedTarget === viewport()),
 	);
 
 	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {
@@ -62,30 +62,30 @@
 			event.stopPropagation();
 		}
 		const backwardTab = event.key === "Tab" && event.shiftKey && getTarget(event) === viewport();
-		if ((f6 || backwardTab) && viewportStore.returnKeyPressed()) {
+		if ((f6 || backwardTab) && activity.returnKeyPressed()) {
 			event.preventDefault();
 		}
 	};
 
 	// The browser moves focus after `pointerdown`: the store still reads where focus was.
 	const onpointerdown: PointerEventHandler<HTMLElement> = (event) =>
-		viewportStore.pointerPressed(event.pointerType === "touch");
+		activity.pointerPressed(event.pointerType === "touch");
 
 	const onPointerEnd: PointerEventHandler<HTMLElement> = (event) => {
 		if (event.pointerType === "touch") {
-			viewportStore.touchEnded();
+			activity.touchEnded();
 		}
 	};
 
 	const onFocus = () => {
 		const active = activeElement(ownerDocument(viewport()));
-		viewportStore.focusEntered(contains(viewport(), active) && isFocusVisible(active));
+		activity.focusEntered(contains(viewport(), active) && isFocusVisible(active));
 	};
 
 	const onclick: MouseEventHandler<HTMLElement> = onFocus;
 
 	const onfocusout: FocusEventHandler<HTMLElement> = (event) => {
-		viewportStore.focusLeft(contains(viewport(), event.relatedTarget as Element | null));
+		activity.focusLeft(contains(viewport(), event.relatedTarget as Element | null));
 	};
 
 	const attachments = attachmentProps(attachRef<HTMLElement>(provider.setViewport));
@@ -100,7 +100,7 @@
 
 		function onWindowBlur(event: FocusEvent) {
 			if (getTarget(event) === win) {
-				viewportStore.windowBlurred();
+				activity.windowBlurred();
 			}
 		}
 
@@ -108,7 +108,7 @@
 		// nothing had focus.
 		function onWindowFocus(event: FocusEvent) {
 			if (!event.relatedTarget) {
-				viewportStore.windowFocused();
+				activity.windowFocused();
 			}
 		}
 
@@ -118,7 +118,7 @@
 		];
 		return () => {
 			offs.forEach((off) => off());
-			viewportStore.disconnect();
+			activity.disconnect();
 		};
 	});
 
@@ -134,7 +134,7 @@
 		function onGlobalKeyDown(event: KeyboardEvent) {
 			if (event.key === "F6" && !event.defaultPrevented) {
 				event.preventDefault();
-				viewportStore.focusShortcut(activeElement(doc));
+				activity.focusShortcut(activeElement(doc));
 			}
 		}
 
@@ -154,7 +154,7 @@
 	// A pointer leave held back while toasts animated out applies once they're gone.
 	watch(
 		() => hasEndingToasts,
-		() => viewportStore.endingToastsChanged(),
+		() => activity.endingToastsChanged(),
 	);
 
 	const style = $derived.by(() => {
@@ -182,9 +182,9 @@
 	aria-atomic="false"
 	aria-relevant="additions text"
 	aria-label="Notifications"
-	onmouseenter={viewportStore.pointerEntered}
-	onmousemove={viewportStore.pointerEntered}
-	onmouseleave={viewportStore.pointerLeft}
+	onmouseenter={activity.pointerEntered}
+	onmousemove={activity.pointerEntered}
+	onmouseleave={activity.pointerLeft}
 	onfocusin={onFocus}
 	{onfocusout}
 	{onkeydown}

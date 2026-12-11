@@ -2,13 +2,8 @@ import type {
 	TabsRootOrientation,
 	TabsTabActivationDirection,
 	TabsTabValue,
+	TabPlacement,
 } from "./tabs-types.js";
-
-/** Where a tab sits along the list: its left (horizontal) or top (vertical) edge. */
-export interface TabPlacement {
-	readonly left: number;
-	readonly top: number;
-}
 
 /**
  * The direction from the previously active tab to the newly active one: from where they sit

@@ -5,71 +5,15 @@ import {
 	compareItemEquality,
 	findItemIndex,
 	findSelectionIndex,
-	type HighlightInput,
-	type ItemEqualityComparer,
+	type HighlightModality,
 } from "../../foundation/list/index.js";
-import type { TransitionStatus } from "../../foundation/presence/index.js";
 import { comboboxSelectionKept } from "./combobox-rules.js";
 import type {
-	ComboboxAutoHighlightMode,
-	ComboboxPlatformView,
-	ComboboxSelectionMode,
+	ComboboxHighlightView,
+	ComboboxHighlightDeps,
+	PendingQueryHighlight,
+	HighlightChoice,
 } from "./combobox-types.js";
-
-/** What the highlight reads of its combobox. The names are the combobox store's own. */
-export interface ComboboxHighlightView<T extends PlatformTypes> {
-	readonly open: boolean;
-	/** Whether the popup is animating out (`ending`). */
-	readonly transitionStatus: TransitionStatus;
-	readonly inline: boolean;
-	readonly autoHighlight: ComboboxAutoHighlightMode;
-	readonly mode: ComboboxSelectionMode;
-	/** The selected value. */
-	readonly value: unknown;
-	readonly isItemEqualToValue: ItemEqualityComparer;
-	/** Whether the list comes from `items` or `filteredItems` (its values are the filtered ones). */
-	readonly derivesList: boolean;
-	/** The values of the list as rendered: the filtered ones, or the registered items'. */
-	readonly candidates: readonly unknown[];
-	/** The input value as text. */
-	readonly inputText: string;
-	/**
-	 * The query a keyboard or pointer highlight follows its item under when the results refresh;
-	 * `null` without item data, or while the list is hidden.
-	 */
-	readonly listQuery: string | null;
-	/** The derived list's filtered values. */
-	readonly items: { readonly filteredValues: readonly unknown[] };
-	/** What the combobox reads from the platform. */
-	readonly platformView: ComboboxPlatformView<T>;
-	/** The highlight is about to move by `input`: the report carries it as its reason. */
-	moved(input: HighlightInput, event: AnyPlatformEvent<T> | undefined): void;
-}
-
-/** What the highlight is given once, by its combobox. */
-export interface ComboboxHighlightDeps<T extends PlatformTypes> {
-	/** The combobox it belongs to. */
-	readonly combobox: ComboboxHighlightView<T>;
-	/** The platform's scheduler: a restore waits a microtask for the items a clear mounts. */
-	readonly scheduler: Scheduler;
-}
-
-/** A typed or cleared query waiting for the filtered items before it highlights. */
-interface PendingQueryHighlight {
-	readonly hasQuery: boolean;
-	readonly selection?: boolean | undefined;
-	/** The value a selection-driven clear just added, which stays highlighted. */
-	toggledValue?: unknown;
-}
-
-/** A keyboard or pointer highlight, which follows its item while the query stays. */
-interface HighlightChoice {
-	readonly value: unknown;
-	readonly index: number;
-	readonly query: string;
-	/** The selection the highlight was made with. */
-	readonly selection: unknown;
-}
 
 /**
  * The highlighted item of a combobox's list: its index, `autoHighlight`, the highlight past the
@@ -126,9 +70,9 @@ export class ComboboxHighlight<T extends PlatformTypes = PlatformTypes> {
 	 */
 	highlight = (
 		index: number | null,
-		input: HighlightInput,
+		input: HighlightModality,
 		event: AnyPlatformEvent<T> | undefined,
-		chosenBy: HighlightInput = input,
+		chosenBy: HighlightModality = input,
 	): void => {
 		untrack(() => {
 			const combobox = this.#combobox;
@@ -166,7 +110,7 @@ export class ComboboxHighlight<T extends PlatformTypes = PlatformTypes> {
 	 */
 	navigate = (
 		index: number | null,
-		input: HighlightInput,
+		input: HighlightModality,
 		event: AnyPlatformEvent<T> | undefined,
 	): void => {
 		untrack(() => {

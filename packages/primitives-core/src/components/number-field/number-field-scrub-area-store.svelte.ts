@@ -1,23 +1,13 @@
-import { type PlatformEvent, type PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
-import { type ScrubDirection, scrubMove } from "./number-field-rules.js";
+import { type PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
+import { scrubMove } from "./number-field-rules.js";
 import type { NumberFieldStore } from "./number-field-store.svelte.js";
-import type { StepModifiers } from "./number-field-types.js";
-
-type ScrubEvent<T extends PlatformTypes> = PlatformEvent<T, typeof REASONS.scrub>;
-
-/** The ScrubArea props the store reads. */
-export interface NumberFieldScrubAreaStoreProps {
-	/** The axis the area reads. @default "horizontal" */
-	readonly direction: ScrubDirection | undefined;
-	/** How many pixels the pointer moves before the value steps. @default 2 */
-	readonly pixelSensitivity: number | undefined;
-}
-
-/** What a scrub area is given once, when it is built. */
-export interface NumberFieldScrubAreaStoreDeps<T extends PlatformTypes> {
-	/** The number field the area scrubs. */
-	readonly root: NumberFieldStore<T>;
-}
+import type {
+	StepModifiers,
+	ScrubEvent,
+	NumberFieldScrubAreaStoreProps,
+	NumberFieldScrubAreaStoreDeps,
+	ScrubDirection,
+} from "./number-field-types.js";
 
 /**
  * A scrub area: a press starts scrubbing, pointer moves step the value by their movement, and

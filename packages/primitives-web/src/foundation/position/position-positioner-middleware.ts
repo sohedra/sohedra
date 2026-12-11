@@ -4,30 +4,13 @@ import {
 	type Measured,
 	measureFromFarEdges,
 	positionerMiddleware,
-	type PositionerMiddlewareOptions,
 } from "@sohedra/primitives-core/foundation/position";
 
 import { ownerDocument, ownerWindow } from "../kernel/index.js";
 import { PositionerCssVariables } from "./position-attributes.js";
-import type { Boundary } from "./position-types.js";
+import type { MiddlewareOptions } from "./position-types.js";
 
 export type { Measured };
-
-/**
- * The placement options of one computation, as plain values. `side`, `rtl` and `arrowElement`
- * are read again while the computation runs, so an object that keeps them current also sees an
- * Arrow that registered just after the computation started.
- */
-export interface MiddlewareOptions extends PositionerMiddlewareOptions {
-	/** The area the popup is kept within. */
-	readonly collisionBoundary: Boundary;
-	/** Whether a Viewport asks for the popup to be measured from its far edges. */
-	readonly adaptiveOrigin: boolean;
-	/** The Arrow part's element. */
-	readonly arrowElement: HTMLElement | null;
-	/** Positions against one line box of a wrapped anchor; runs first. */
-	readonly inline?: Middleware | undefined;
-}
 
 /** The device pixel ratio of the element's window; 1 when it reports none. */
 export function getDevicePixelRatio(element: Element): number {

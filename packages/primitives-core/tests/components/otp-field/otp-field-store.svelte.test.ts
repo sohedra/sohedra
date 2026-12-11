@@ -4,10 +4,8 @@
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-	OTPFieldStore,
-	type OTPFieldStoreProps,
-} from "../../../src/components/otp-field/otp-field-store.svelte.js";
+import { OTPFieldStore } from "../../../src/components/otp-field/otp-field-store.svelte.js";
+import type { OTPFieldStoreProps } from "../../../src/components/otp-field/otp-field-types.js";
 import {
 	type FieldRootView,
 	type FieldsetView,

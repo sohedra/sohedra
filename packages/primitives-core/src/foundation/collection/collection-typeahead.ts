@@ -1,39 +1,15 @@
-import { type KeyInput, type Scheduler, Timeout } from "../kernel/index.js";
-import { type DisabledIndices, isCharacterKey, isIndexDisabled } from "./collection-rules.js";
-import type { NavigableList } from "./collection-types.js";
+import { type KeyFacts, Timeout } from "../kernel/index.js";
+import { isCharacterKey, isIndexDisabled } from "./collection-rules.js";
+import type {
+	NavigableList,
+	TypeaheadProps,
+	TypeaheadDeps,
+	TypeaheadList,
+	TypeaheadResult,
+} from "./collection-types.js";
 
 /** How long a typed string lasts without another key, in milliseconds. */
 const RESET_MS = 750;
-
-/** What a typeahead reads of its component, when a key is typed. */
-export interface TypeaheadProps {
-	/** Items typeahead skips, besides hidden and natively disabled ones. */
-	readonly disabledIndices?: DisabledIndices | undefined;
-	/** Called with whether a typing session is in progress (a Space then continues it). */
-	readonly onTyping?: ((typing: boolean) => void) | undefined;
-}
-
-/** What a typeahead is given once. */
-export interface TypeaheadDeps {
-	/** The platform's scheduler, which ends a session after a pause. */
-	readonly scheduler: Scheduler;
-}
-
-/** What a typeahead keypress reads of its list. */
-export interface TypeaheadList extends NavigableList {
-	/** The highlighted index. */
-	readonly activeIndex: number | null;
-	/** The selected index, where the list has one. */
-	readonly selectedIndex: number | null;
-	/** Whether the list's popup is open. */
-	readonly open: boolean;
-}
-
-/** What a keypress did: whether the platform stops the event, and the index it matched. */
-export interface TypeaheadResult {
-	readonly stop: boolean;
-	readonly match: number | null;
-}
 
 const NO_MATCH: TypeaheadResult = { stop: false, match: null };
 // The explicit `disabledIndices` only: visibility and native state are checked on the list.
@@ -109,7 +85,7 @@ export class Typeahead {
 	}
 
 	/** A key went down while the list or its trigger has focus. */
-	keyDown = (input: KeyInput, list: TypeaheadList): TypeaheadResult => {
+	keyDown = (input: KeyFacts, list: TypeaheadList): TypeaheadResult => {
 		let stop = false;
 		if (this.#string.length > 0 && input.key === " ") {
 			// Space continues the session in progress.

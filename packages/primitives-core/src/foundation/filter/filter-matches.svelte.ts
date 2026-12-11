@@ -3,59 +3,14 @@ import { SvelteSet } from "svelte/reactivity";
 
 import { type LocaleService, watch } from "../kernel/index.js";
 import { localeTextFilter } from "./filter-text.js";
-
-/** Matches an item's text against the trimmed query. */
-export type FilterMatch = (text: string, query: string) => boolean;
-
-/** What an item of a filterable list tells the matches, once it joins. */
-export interface FilterItemFacts {
-	/** The item's text: its label, else the text it renders; `undefined` while it renders none. */
-	text(): string | undefined;
-	/** The group the item is in, which hides once none of its items match; `null` for none. */
-	readonly group: object | null;
-	/** Whether the item stays rendered though the query drops it, keeping its group shown. */
-	retained?(): boolean;
-}
-
-/** The filter props the matches read. */
-export interface FilterMatchesProps {
-	/** Whether the popup is open. */
-	readonly open: boolean;
-	/** The query the items are matched by. */
-	readonly query: string;
-	/** The match: `undefined` for the locale's, `null` when the app filters the items itself. */
-	readonly filter: FilterMatch | null | undefined;
-	/** Whether filtering highlights the first match: with a query, or `always`. */
-	readonly autoHighlight: boolean | "always";
-	/** The locale the default match compares in; the platform's when unset. */
-	readonly locale: unknown;
-}
-
-/** The list a filter's matches highlight in, as they read it. Its names are a list store's own. */
-export interface FilterMatchesListPort {
-	/** Whether the list is in the document. */
-	readonly mounted: boolean;
-	/** The highlighted index. */
-	readonly activeIndex: number | null;
-	/** The rendered items by index. */
-	readonly elements: readonly unknown[];
-	/** Highlights the item at `index`, or none. */
-	setActiveIndex(index: number | null): void;
-}
-
-/** What a filter's matches are given once. */
-export interface FilterMatchesDeps {
-	/** The list the matches highlight in. */
-	readonly list: FilterMatchesListPort;
-	/** The platform's locale service, for the default match. */
-	readonly locale: LocaleService;
-}
-
-// The last matching: the items it looked at and those that matched.
-interface FilterResult {
-	readonly evaluated: ReadonlySet<FilterItemFacts>;
-	readonly visible: ReadonlySet<FilterItemFacts>;
-}
+import type {
+	FilterMatch,
+	FilterItemFacts,
+	FilterMatchesProps,
+	FilterMatchesListView,
+	FilterMatchesDeps,
+	FilterResult,
+} from "./filter-types.js";
 
 /**
  * Which items of a filterable list the query keeps. Items join whether or not they render, so a
@@ -65,7 +20,7 @@ interface FilterResult {
 export class FilterMatches {
 	// 1. Inputs
 	readonly #props: () => FilterMatchesProps;
-	readonly #list: FilterMatchesListPort;
+	readonly #list: FilterMatchesListView;
 	readonly #locale: LocaleService;
 
 	// 2. Owned objects

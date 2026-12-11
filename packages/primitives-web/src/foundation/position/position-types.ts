@@ -8,11 +8,12 @@ import type {
 	Padding,
 	PositionerMiddlewareOptions,
 	Side,
+	PositionPopupView,
 } from "@sohedra/primitives-core/foundation/position";
 import type { HTMLAttributes } from "svelte/elements";
 
-import type { Props, SohedraComponentProps } from "../kernel/index.js";
-import type { PopupLayoutStore } from "./position-popup-layout.svelte.js";
+import type { Props, SohedraComponentProps, WebTypes } from "../kernel/index.js";
+import type { PopupLayoutStore } from "./position-popup-layout-store.svelte.js";
 
 // The positioning types every anchored popup's public props use, from core and of the web's own.
 export type { Align, CollisionAvoidance, OffsetFunction, Padding, Side };
@@ -225,4 +226,45 @@ export interface AnchoredScrollLockOptions {
 	readonly positionerElement: HTMLElement | null;
 	/** The trigger, whose document's scroll is locked. */
 	readonly triggerElement: Element | null;
+}
+
+/** What the cursor wiring reads of a popup that follows the cursor. */
+export type CursorTrackingPopupView = Pick<
+	PositionPopupView<WebTypes>,
+	"openEvent" | "openEventType" | "anchorElement" | "positionerElement" | "positionerClaim"
+>;
+
+/** What `useCursorTrackingTrigger` returns. */
+export interface CursorTrackingTrigger {
+	/** For the trigger element: the pointer's type and its position over the trigger. */
+	readonly props: Props;
+}
+
+/** What `usePageScrollLock` reads, from its options function. */
+export interface PageScrollLockOptions {
+	/** Whether the page scroll is locked now. */
+	readonly enabled: boolean;
+	/** The element whose document is locked (the popup's). */
+	readonly element: Element | null;
+}
+
+/**
+ * The placement options of one computation, as plain values. `side`, `rtl` and `arrowElement`
+ * are read again while the computation runs, so an object that keeps them current also sees an
+ * Arrow that registered just after the computation started.
+ */
+export interface MiddlewareOptions extends PositionerMiddlewareOptions {
+	/** The area the popup is kept within. */
+	readonly collisionBoundary: Boundary;
+	/** Whether a Viewport asks for the popup to be measured from its far edges. */
+	readonly adaptiveOrigin: boolean;
+	/** The Arrow part's element. */
+	readonly arrowElement: HTMLElement | null;
+	/** Positions against one line box of a wrapped anchor; runs first. */
+	readonly inline?: Middleware | undefined;
+}
+
+export interface Dimensions {
+	width: number;
+	height: number;
 }

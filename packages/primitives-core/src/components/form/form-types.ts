@@ -1,4 +1,10 @@
-import type { GenericEventDetails, PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
+import type { FormErrors, FormValidationMode } from "../../foundation/form/index.js";
+import type {
+	GenericEventDetails,
+	PlatformTypes,
+	REASONS,
+	Platform,
+} from "../../foundation/kernel/index.js";
 
 /** Form's state: empty. */
 export interface FormState {}
@@ -11,3 +17,17 @@ export type FormSubmitEventDetails<T extends PlatformTypes> = GenericEventDetail
 	{},
 	T
 >;
+
+/** The Form props the store reads. */
+export interface FormStoreProps {
+	/** Errors from outside, keyed by field name. */
+	readonly errors: FormErrors | undefined;
+	/** When the form's fields validate. */
+	readonly validationMode: FormValidationMode | undefined;
+}
+
+/** What a form is given once, when it is built. */
+export interface FormStoreDeps<T extends PlatformTypes> {
+	/** The platform: document order and focus for the first invalid field. */
+	readonly platform: Platform<T>;
+}

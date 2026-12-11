@@ -1,29 +1,9 @@
 // NumberField's stores, rules and types, as the platforms import them.
-export { type KeyTarget, type ScrubDirection, wrapCursorCoordinate } from "./number-field-rules.js";
-export {
-	NumberFieldScrubAreaStore,
-	type NumberFieldScrubAreaStoreDeps,
-	type NumberFieldScrubAreaStoreProps,
-} from "./number-field-scrub-area-store.svelte.js";
-export {
-	NumberFieldStepperStore,
-	type NumberFieldStepperStoreDeps,
-	type NumberFieldStepperStoreProps,
-	type StepperClickSource,
-	type StepperInput,
-} from "./number-field-stepper-store.svelte.js";
-export {
-	type IncrementParams,
-	NumberFieldStore,
-	type NumberFieldStoreDeps,
-	type NumberFieldStoreProps,
-} from "./number-field-store.svelte.js";
-export {
-	NumberFieldTextEntry,
-	type NumberFieldTextEntryDeps,
-	type NumberFieldTextEntryView,
-	type NumberFieldWheelSource,
-} from "./number-field-text-entry.js";
+export { wrapCursorCoordinate } from "./number-field-rules.js";
+export { NumberFieldScrubAreaStore } from "./number-field-scrub-area-store.svelte.js";
+export { NumberFieldStepperStore } from "./number-field-stepper-store.svelte.js";
+export { NumberFieldStore } from "./number-field-store.svelte.js";
+export { NumberFieldTextEntry } from "./number-field-text-entry.js";
 export type {
 	NumberFieldChangeEventCustomProperties,
 	NumberFieldDecrementState,
@@ -41,4 +21,18 @@ export type {
 	NumberFieldScrubAreaState,
 	NumberFieldStep,
 	StepModifiers,
+	KeyTarget,
+	ScrubDirection,
+	NumberFieldScrubAreaStoreDeps,
+	NumberFieldScrubAreaStoreProps,
+	NumberFieldStepperStoreDeps,
+	NumberFieldStepperStoreProps,
+	StepperClickFacts,
+	StepperPressFacts,
+	IncrementParams,
+	NumberFieldStoreDeps,
+	NumberFieldStoreProps,
+	NumberFieldTextEntryDeps,
+	NumberFieldTextEntryView,
+	NumberFieldWheelFacts,
 } from "./number-field-types.js";

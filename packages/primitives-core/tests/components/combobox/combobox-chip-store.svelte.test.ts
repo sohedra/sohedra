@@ -4,7 +4,7 @@ import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
 import { ComboboxChipStore } from "../../../src/components/combobox/index.js";
-import { CollectionStore } from "../../../src/foundation/collection/index.js";
+import { OrderedItems } from "../../../src/foundation/collection/index.js";
 import type { PlatformTypes } from "../../../src/foundation/kernel/index.js";
 import { createCombobox } from "../../kit/kit-combobox.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
@@ -19,7 +19,7 @@ function setup(rootProps: Record<string, unknown> = {}) {
 		onValueChange,
 		...rootProps,
 	});
-	const collection = new CollectionStore<PlatformTypes>({ order: createFakePlatform().order });
+	const collection = new OrderedItems<PlatformTypes>({ order: createFakePlatform().order });
 	const chips = ["a", "b", "c"].map(
 		() => new ComboboxChipStore({ combobox: store, chips: { collection } }),
 	);

@@ -1,33 +1,13 @@
 import { untrack } from "svelte";
 
-import {
-	type Bound,
-	callUser,
-	Controllable,
-	type PlatformTypes,
-} from "../../foundation/kernel/index.js";
+import { callUser, Controllable, type PlatformTypes } from "../../foundation/kernel/index.js";
 import type {
 	ComboboxInputValue,
 	ComboboxQueryProps,
 	ComboboxRootChangeEventDetails,
+	ComboboxQueryView,
+	ComboboxQueryDeps,
 } from "./combobox-types.js";
-
-/** What the query reads of its combobox. The names are the combobox store's own. */
-export interface ComboboxQueryView {
-	readonly open: boolean;
-}
-
-/** What the query is given once, by its combobox. */
-export interface ComboboxQueryDeps {
-	/** The component's name, for its development warnings. */
-	readonly name: string;
-	/** The input value's binding. */
-	readonly value: Bound<ComboboxInputValue | undefined>;
-	/** The combobox it belongs to. */
-	readonly combobox: ComboboxQueryView;
-	/** The single selection's label, the input's first value without one of its own. */
-	readonly selectedLabel: () => string;
-}
 
 /**
  * A combobox's input value and the query it filters by: the text the input shows, the query

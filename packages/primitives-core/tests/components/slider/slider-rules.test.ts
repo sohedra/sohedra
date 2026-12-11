@@ -9,16 +9,18 @@ import {
 	getSliderValue,
 	isCompositeKey,
 	isSliderKey,
-	type MeasuredTrack,
 	pickPressedThumb,
 	resolveThumbCollision,
-	type SliderProposal,
-	type SliderKeyInput,
 	trackFraction,
 } from "../../../src/components/slider/slider-rules.js";
-import type { SliderThumbCollisionBehavior } from "../../../src/components/slider/slider-types.js";
+import type {
+	SliderThumbCollisionBehavior,
+	MeasuredTrack,
+	SliderProposal,
+	SliderKeyFacts,
+} from "../../../src/components/slider/slider-types.js";
 
-const facts = (overrides: Partial<SliderKeyInput>): SliderKeyInput => ({
+const facts = (overrides: Partial<SliderKeyFacts>): SliderKeyFacts => ({
 	key: "ArrowRight",
 	shiftKey: false,
 	index: 0,

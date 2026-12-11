@@ -2,15 +2,14 @@ import type { ControlLabels } from "@sohedra/primitives-core/foundation/form";
 import type { Attachment } from "svelte/attachments";
 
 import { isElement, treeRoot } from "../kernel/index.js";
-
-type LabelSource = HTMLElement & { labels?: NodeListOf<HTMLLabelElement> | null | undefined };
+import type { LabelableElement, LabelWatcher } from "./form-types.js";
 
 /**
  * Finds the native `<label>` of the attached element (wrapping, or by `for`), gives it an id if it
  * has none and reports it as the fallback `aria-labelledby`. While one is wanted, it re-checks
  * whenever a label or a label's `for` or `id` changes in the control's tree.
  */
-export function attachLabelFallback(labels: ControlLabels): Attachment<LabelSource> {
+export function attachLabelFallback(labels: ControlLabels): Attachment<LabelableElement> {
 	return (source) => {
 		// The fallback label follows the label conditions and, while one is wanted, the labels in the
 		// control's tree.
@@ -25,11 +24,6 @@ export function attachLabelFallback(labels: ControlLabels): Attachment<LabelSour
 			return observeLabels(source.getRootNode(), check);
 		});
 	};
-}
-
-interface LabelWatcher {
-	observer: MutationObserver;
-	callbacks: Set<() => void>;
 }
 
 // One observer per tree (document or shadow root), shared by every control in it: the DOM it
@@ -87,7 +81,7 @@ function observeLabels(root: Node, callback: () => void): () => void {
 	};
 }
 
-function getAriaLabelledBy(source: LabelSource, generatedLabelId: string) {
+function getAriaLabelledBy(source: LabelableElement, generatedLabelId: string) {
 	const label = findAssociatedLabel(source);
 	if (!label) {
 		return undefined;
@@ -98,7 +92,7 @@ function getAriaLabelledBy(source: LabelSource, generatedLabelId: string) {
 	return label.id || undefined;
 }
 
-function findAssociatedLabel(source: LabelSource) {
+function findAssociatedLabel(source: LabelableElement) {
 	// Fast path before the expensive `.labels` read.
 	const parent = source.parentElement;
 	if (parent && isLabel(parent)) {

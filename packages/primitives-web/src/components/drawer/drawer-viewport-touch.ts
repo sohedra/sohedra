@@ -1,6 +1,3 @@
-import type { DrawerTouchMoveTrack } from "@sohedra/primitives-core/drawer";
-// What Drawer.Viewport reads about a touch or press: swipe-ignore and Drawer.Content targets, a
-// text selection the touch would extend, a range input, and the touch's scroll containers.
 import type { Point } from "@sohedra/primitives-core/foundation/kernel";
 
 import {
@@ -17,17 +14,12 @@ import {
 } from "../../foundation/kernel/index.js";
 import { DRAWER_CONTENT_ATTRIBUTE } from "./drawer-attributes.js";
 import { AXIS_SWIPE_IGNORE_SELECTORS, hasCrossAxisGestureTarget } from "./drawer-swipe-dom.js";
+// What Drawer.Viewport reads about a touch or press: swipe-ignore and Drawer.Content targets, a
+// text selection the touch would extend, a range input, and the touch's scroll containers.
+import type { DrawerTouchTrack } from "./drawer-types.js";
 
 const SWIPE_IGNORE_SELECTOR = `[${SWIPE_IGNORE_ATTRIBUTE}]`;
 const DRAWER_CONTENT_SELECTOR = `[${DRAWER_CONTENT_ATTRIBUTE}]`;
-
-/** A touch on the Viewport, from its start. */
-export interface DrawerTouchTrack extends DrawerTouchMoveTrack {
-	/** Whether it started inside the popup (a swipe may start after it leaves). */
-	readonly startedInPopup: boolean;
-	/** The scroll container the touch would scroll along the drawer's axis. */
-	readonly scrollTarget: HTMLElement | null;
-}
 
 /** Whether a press on `target` never starts a pointer swipe: swipe-ignored or Drawer.Content. */
 export function isPointerSwipeIgnored(target: Element | null): boolean {

@@ -8,4 +8,29 @@ export {
 	AlertDialogViewportDataAttributes,
 } from "./alert-dialog-attributes.js";
 export * as AlertDialog from "./alert-dialog-parts.js";
-export type * from "./alert-dialog-types.js";
+export type {
+	AlertDialogBackdropProps,
+	AlertDialogBackdropState,
+	AlertDialogCloseProps,
+	AlertDialogCloseState,
+	AlertDialogDescriptionProps,
+	AlertDialogDescriptionState,
+	AlertDialogHandle,
+	AlertDialogPopupProps,
+	AlertDialogPopupState,
+	AlertDialogPortalProps,
+	AlertDialogPortalState,
+	AlertDialogRootActions,
+	AlertDialogRootChangeEventDetails,
+	AlertDialogRootChangeEventReason,
+	AlertDialogRootComponent,
+	AlertDialogRootProps,
+	AlertDialogRootState,
+	AlertDialogTitleProps,
+	AlertDialogTitleState,
+	AlertDialogTriggerComponent,
+	AlertDialogTriggerProps,
+	AlertDialogTriggerState,
+	AlertDialogViewportProps,
+	AlertDialogViewportState,
+} from "./alert-dialog-types.js";

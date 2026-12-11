@@ -1,4 +1,4 @@
-import type { Orientation } from "../../foundation/kernel/index.js";
+import type { Orientation, PlatformTypes, Platform } from "../../foundation/kernel/index.js";
 
 /** The state of ScrollArea.Root, which its `render` snippet, `class` and `style` receive. */
 export interface ScrollAreaRootState {
@@ -163,3 +163,23 @@ export type ScrollAreaPart =
 	| "thumbY"
 	| "thumbX"
 	| "corner";
+
+/** The ScrollArea.Root props the store reads. */
+export interface ScrollAreaStoreProps {
+	/** The threshold in pixels before the overflow edge attributes apply. */
+	readonly overflowEdgeThreshold?: OverflowEdgeThreshold | undefined;
+}
+
+/** What a scroll area is given once, when it is built. */
+export interface ScrollAreaStoreDeps<T extends PlatformTypes> {
+	/** The root's generated id, the prefix of the viewport's and scrollbars' `data-id`. */
+	readonly rootId: string;
+	/** The platform: its scheduler times how long a scroll shows. */
+	readonly platform: Platform<T>;
+}
+
+/** What the platform knows when a thumb drag (or a track press) starts. */
+export interface ThumbDragFacts {
+	/** Whether the thumb of the drag already running still holds its pointer. */
+	readonly activeHeld: boolean;
+}

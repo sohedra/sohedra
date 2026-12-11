@@ -26,13 +26,12 @@
 		DrawerVirtualKeyboardContext,
 	} from "./drawer-context.js";
 	import { useDrawerSwipe } from "./drawer-swipe.js";
-	import type { DrawerViewportProps } from "./drawer-types.js";
+	import type { DrawerViewportProps, DrawerTouchTrack } from "./drawer-types.js";
 	import { DrawerViewportFeedback } from "./drawer-viewport-feedback.js";
 	import { createViewportRelease, popupSizeAlong } from "./drawer-viewport-release.js";
 	import { connectViewportTouchMove } from "./drawer-viewport-touch-move.js";
 	import {
 		clearSelectionInside,
-		type DrawerTouchTrack,
 		isPointerSwipeIgnored,
 		isTouchOnRangeInput,
 		isTouchSwipeIgnored,

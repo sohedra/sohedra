@@ -3,17 +3,9 @@ import {
 	type FieldValidityData,
 	getCombinedFieldValidityData,
 } from "../../foundation/form/index.js";
-import type { Platform, PlatformTypes } from "../../foundation/kernel/index.js";
+import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import { Presence } from "../../foundation/presence/index.js";
-import type { FieldValidityState } from "./field-types.js";
-
-/** What a Field.Validity is given once, when it is built. */
-export interface FieldValidityStoreDeps<T extends PlatformTypes> {
-	/** The field whose validity it shows. */
-	readonly field: FieldRootView<T>;
-	/** The platform: its scheduler times the presence. */
-	readonly platform: Platform<T>;
-}
+import type { FieldValidityState, FieldValidityStoreDeps } from "./field-types.js";
 
 /**
  * What a Field.Validity hands its children: the field's validity combined with its external

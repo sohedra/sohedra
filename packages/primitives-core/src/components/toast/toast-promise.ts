@@ -1,19 +1,7 @@
 // A promise toast: it follows a promise through its phases by calling the provider's store.
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
 import { resolvePromiseOptions } from "./toast-rules.js";
-import type {
-	ToastManagerAddOptions,
-	ToastManagerPromiseOptions,
-	ToastUpdate,
-} from "./toast-types.js";
-
-/** What a promise toast calls on the provider's store. */
-export interface ToastPromiseView<T extends PlatformTypes> {
-	/** Adds the loading toast; returns its id. */
-	addToast<Data extends object>(toast: ToastManagerAddOptions<Data, T>): string;
-	/** Turns the loading toast into a success or error toast. */
-	updateToast<Data extends object>(id: string, updates: ToastUpdate<Data, T>): void;
-}
+import type { ToastManagerPromiseOptions, ToastPromiseView } from "./toast-types.js";
 
 /**
  * Shows a loading toast that becomes a success or error toast when `promise` settles. Returns the

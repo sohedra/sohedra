@@ -4,7 +4,6 @@
 import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import { getAbortSignal, untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
-import type { HTMLAttributes } from "svelte/elements";
 
 import { useDismissPopup } from "../dismiss/index.js";
 import { type FocusTarget, useFocusManager } from "../focus/index.js";
@@ -15,41 +14,12 @@ import {
 	attachRef,
 	mergeProps,
 	mergeStyles,
-	type Props,
 	type WebTypes,
 } from "../kernel/index.js";
 import { PortalContext } from "../portal/index.js";
 import { PopupLayoutContext } from "../position/index.js";
 import { DISABLED_TRANSITIONS_STYLE, waitForAnimations } from "../presence/index.js";
-
-/** What the Popup part tells `usePopupElement`, from its options function. */
-export interface PopupElementOptions {
-	/** The user's `id` prop: triggers point `aria-controls` at it while it is claimed. */
-	readonly id: string | undefined;
-	/** The `initialFocus` prop. */
-	readonly initialFocus?: FocusTarget;
-	/** The `finalFocus` prop. */
-	readonly finalFocus?: FocusTarget;
-	/** Whether `finalFocus` is the user's target rather than the part's own default. */
-	readonly explicitFinalFocus?: boolean;
-	/** Elements outside the popup the focus manager counts as inside it. */
-	readonly insideElements?: () => readonly (Element | null)[];
-}
-
-/** What `usePopupElement` returns. */
-export interface PopupElement {
-	/**
-	 * For the popup element: the dismissal's handlers and, as attachments inside, the element's
-	 * handover to the store, the report of a finished opening and the claim of its id.
-	 */
-	readonly props: Props;
-	/** The element's style: no transitions on the first frame, then a Viewport's measured size. */
-	readonly style: string | undefined;
-	/** Whether the focus guards render around the popup element. */
-	readonly guarded: boolean;
-	readonly guardBefore: HTMLAttributes<HTMLSpanElement>;
-	readonly guardAfter: HTMLAttributes<HTMLSpanElement>;
-}
+import type { PopupElementOptions, PopupElement } from "./popup-types.js";
 
 /**
  * On the popup element: reports a finished opening to `onOpenChangeComplete(true)` once the

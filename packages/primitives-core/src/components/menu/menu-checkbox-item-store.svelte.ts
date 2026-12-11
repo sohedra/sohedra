@@ -1,48 +1,13 @@
-import { type Bound, Controllable, type PlatformTypes } from "../../foundation/kernel/index.js";
-import {
-	type MenuItemContextMenuPort,
-	type MenuItemMenuPort,
-	MenuItemStore,
-} from "./menu-item-store.svelte.js";
+import { Controllable, type PlatformTypes } from "../../foundation/kernel/index.js";
+import { MenuItemStore } from "./menu-item-store.svelte.js";
 import type {
 	MenuCheckboxItemIndicatorState,
 	MenuCheckboxItemState,
 	MenuRootChangeEventDetails,
+	MenuCheckedItemView,
+	MenuCheckboxItemStoreProps,
+	MenuCheckboxItemStoreDeps,
 } from "./menu-types.js";
-
-/** A checkbox or radio item, as its indicator reads it. */
-export interface MenuCheckedItemView {
-	/** Whether the item is ticked: the indicator shows while it is. */
-	readonly checked: boolean;
-	/** The indicator's state, at its `transitionStatus`. */
-	indicatorState(indicator: {
-		readonly transitionStatus: MenuCheckboxItemIndicatorState["transitionStatus"];
-	}): MenuCheckboxItemIndicatorState;
-}
-
-/** The props of Menu.CheckboxItem the store reads. */
-export interface MenuCheckboxItemStoreProps<T extends PlatformTypes> {
-	/** Whether the item ignores user interaction (the menu's is added). */
-	readonly disabled: boolean;
-	/** Whether a press closes the menu tree. */
-	readonly closeOnClick: boolean;
-	/** Whether the item is initially ticked. */
-	readonly defaultChecked: boolean | undefined;
-	/** Called with a proposed checked state, before it is written. */
-	readonly onCheckedChange:
-		| ((checked: boolean, details: MenuRootChangeEventDetails<T>) => void)
-		| undefined;
-}
-
-/** What a checkbox item is given once, when it is built. */
-export interface MenuCheckboxItemStoreDeps<T extends PlatformTypes> {
-	/** The `checked` binding. */
-	readonly checked: Bound<boolean | undefined>;
-	/** The menu the item is in. */
-	readonly menu: MenuItemMenuPort<T>;
-	/** The context menu around the menu; `null` outside one. */
-	readonly contextMenu: MenuItemContextMenuPort | null;
-}
 
 /** Menu.CheckboxItem: a menu item that a press ticks or unticks. */
 export class MenuCheckboxItemStore<

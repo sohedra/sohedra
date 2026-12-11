@@ -2,12 +2,12 @@ import { untrack } from "svelte";
 
 import {
 	type DismissChangeDetails,
-	DismissInteraction,
-	type DismissInteractionProps,
+	Dismissal,
+	type DismissalProps,
 	normalizeBubbles,
 } from "../dismiss/index.js";
 import { TriggerFocusGuards } from "../focus/index.js";
-import { HoverInteraction } from "../hover/index.js";
+import { HoverOpening } from "../hover/index.js";
 import {
 	type AnyPlatformEvent,
 	callUser,
@@ -29,13 +29,13 @@ import type {
 	BubbleAnswers,
 	PopupNode,
 	PopupTree,
-	OpenChangeSource,
+	OpenChangeFacts,
 	PopupEvents,
 } from "../popup-base/index.js";
 import type { PositionerStore } from "../position/index.js";
 import { Presence, type TransitionStatus } from "../presence/index.js";
-import { ActiveTriggerStore } from "./popup-active-trigger-store.svelte.js";
-import { createRowAnswers, type PopupAnswers, type PopupBehavior } from "./popup-behavior.js";
+import { ActiveTrigger } from "./popup-active-trigger.svelte.js";
+import { createRowAnswers } from "./popup-behavior.js";
 import { PopupOpenPipeline } from "./popup-open-pipeline.js";
 import { PopupOpenRecord } from "./popup-open-record.svelte.js";
 import {
@@ -58,10 +58,12 @@ import type {
 	PopupStoreDeps,
 	PopupStoreProps,
 	PopupTriggerData,
+	PopupAnswers,
+	PopupBehavior,
 } from "./popup-types.js";
 
 /**
- * What every popup's parts and interactions share: the open state and its one pipeline
+ * What every popup's parts and units share: the open state and its one pipeline
  * (`PopupOpenPipeline`), the presence, the triggers and their payload, the elements and the tree
  * node. A kind's store owns one, built with the kind's hooks and answers; the platform calls
  * {@link completeOpen} and {@link unmount}.
@@ -70,7 +72,7 @@ export class PopupStore<
 	Payload = unknown,
 	T extends PlatformTypes = PlatformTypes,
 	Details extends PopupChangeEventDetails<T> = PopupChangeEventDetails<T>,
-	Source extends OpenChangeSource = OpenChangeSource,
+	Source extends OpenChangeFacts = OpenChangeFacts,
 	Data extends PopupTriggerData<Payload> = PopupTriggerData<Payload>,
 > {
 	// 1. Inputs
@@ -85,7 +87,7 @@ export class PopupStore<
 
 	/** The component name in warnings, e.g. `Popover`. */
 	readonly name: string;
-	/** The kind's row of the behaviour table: which interactions its parts wire. */
+	/** The kind's row of the behaviour table: which units its parts wire. */
 	readonly behavior: PopupBehavior;
 	/** The popup element's generated id. */
 	readonly defaultPopupId: string;
@@ -107,19 +109,19 @@ export class PopupStore<
 	/** The popup's registered triggers. */
 	readonly triggers: PopupTriggerMap<T> = new PopupTriggerMap<T>();
 	/** Which registered trigger the popup belongs to. */
-	readonly activeTrigger: ActiveTriggerStore<T>;
-	/** The popup's own events: open changes, which its interactions follow. */
+	readonly activeTrigger: ActiveTrigger<T>;
+	/** The popup's own events: open changes, which its units follow. */
 	readonly events: Emitter<PopupEvents<T>> = new Emitter<PopupEvents<T>>();
 	/**
 	 * The hover state the trigger and popup hover interactions share, for a kind whose behaviour
 	 * row has `hover`; `null` for one hover never opens.
 	 */
-	readonly hover: HoverInteraction<T> | null;
+	readonly hover: HoverOpening<T> | null;
 	/**
 	 * The popup's dismissal: Escape, a press on a trigger and presses outside. The platform calls
 	 * it with what happened; {@link dismissProps} are the kind's answers.
 	 */
-	readonly dismiss: DismissInteraction<T>;
+	readonly dismiss: Dismissal<T>;
 	/** The Tab bridge between the active trigger and the portalled popup, if the row has guards. */
 	readonly guards: TriggerFocusGuards<T> | undefined;
 	/** The mounted Positioner's measured state (for the safe polygon's side). */
@@ -272,7 +274,7 @@ export class PopupStore<
 			scheduler: platform.scheduler,
 			animateInitialOpen: deps.animateInitialOpen,
 		});
-		this.activeTrigger = new ActiveTriggerStore<T>(
+		this.activeTrigger = new ActiveTrigger<T>(
 			() => ({
 				open: this.open,
 				mounted: this.presence.mounted,
@@ -293,15 +295,15 @@ export class PopupStore<
 			},
 		);
 		this.hover = kind.behavior.hover
-			? new HoverInteraction<T>({ scheduler: platform.scheduler })
+			? new HoverOpening<T>({ scheduler: platform.scheduler })
 			: null;
 		this.guards = kind.behavior.trigger?.focusGuards ? new TriggerFocusGuards<T>() : undefined;
 		// The dismissal's answers, asked whenever one is decided: the row's press type, under the kind's.
-		const dismissProps = (): DismissInteractionProps => ({
+		const dismissProps = (): DismissalProps => ({
 			outsidePressEvent: kind.behavior.outsidePress,
 			...this.#answers.dismissProps?.(),
 		});
-		this.dismiss = new DismissInteraction<T>(dismissProps, {
+		this.dismiss = new Dismissal<T>(dismissProps, {
 			popup: this,
 			// A generic `Details` hides that the dismissal's reasons are among the store's.
 			close: (details: DismissChangeDetails<T>) => this.setOpen(false, details),
@@ -537,7 +539,7 @@ export class PopupStore<
 	announce = (
 		open: boolean,
 		details: PopupChangeEventDetails<T>,
-		source: OpenChangeSource,
+		source: OpenChangeFacts,
 	): void => {
 		if (this.#detached) {
 			return;

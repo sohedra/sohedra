@@ -17,7 +17,11 @@ import type {
 import type { Snippet } from "svelte";
 import type { HTMLAttributes, HTMLButtonAttributes } from "svelte/elements";
 
-import type { NativeButtonProps, SohedraComponentProps } from "../../foundation/kernel/index.js";
+import type {
+	NativeButtonProps,
+	Props,
+	SohedraComponentProps,
+} from "../../foundation/kernel/index.js";
 import type { PortalContainer } from "../../foundation/portal/index.js";
 import type {
 	AnchoredPositionerProps,
@@ -180,7 +184,7 @@ export type ToastRootToastObject<Data extends object = any> = ToastObject<Data>;
 // oxlint-disable-next-line typescript/no-explicit-any -- any data, unless a type is given
 type AnyToastData = any;
 
-type Props<Attributes, State, Element extends HTMLElement> = SohedraComponentProps<
+type ToastPartProps<Attributes, State, Element extends HTMLElement> = SohedraComponentProps<
 	Attributes,
 	State,
 	Element
@@ -206,13 +210,13 @@ export interface ToastProviderProps {
 	toastManager?: ToastHandle | undefined;
 }
 
-export interface ToastViewportProps extends Props<
+export interface ToastViewportProps extends ToastPartProps<
 	HTMLAttributes<HTMLDivElement>,
 	ToastViewportState,
 	HTMLDivElement
 > {}
 
-export interface ToastRootProps extends Props<
+export interface ToastRootProps extends ToastPartProps<
 	HTMLAttributes<HTMLDivElement>,
 	ToastRootState,
 	HTMLDivElement
@@ -226,31 +230,35 @@ export interface ToastRootProps extends Props<
 	swipeDirection?: SwipeDirection | SwipeDirection[] | undefined;
 }
 
-export interface ToastContentProps extends Props<
+export interface ToastContentProps extends ToastPartProps<
 	HTMLAttributes<HTMLDivElement>,
 	ToastContentState,
 	HTMLDivElement
 > {}
 
-export interface ToastTitleProps extends Props<
+export interface ToastTitleProps extends ToastPartProps<
 	HTMLAttributes<HTMLHeadingElement>,
 	ToastTitleState,
 	HTMLHeadingElement
 > {}
 
-export interface ToastDescriptionProps extends Props<
+export interface ToastDescriptionProps extends ToastPartProps<
 	HTMLAttributes<HTMLParagraphElement>,
 	ToastDescriptionState,
 	HTMLParagraphElement
 > {}
 
 export interface ToastCloseProps
-	extends NativeButtonProps, Props<HTMLButtonAttributes, ToastCloseState, HTMLButtonElement> {}
+	extends
+		NativeButtonProps,
+		ToastPartProps<HTMLButtonAttributes, ToastCloseState, HTMLButtonElement> {}
 
 export interface ToastActionProps
-	extends NativeButtonProps, Props<HTMLButtonAttributes, ToastActionState, HTMLButtonElement> {}
+	extends
+		NativeButtonProps,
+		ToastPartProps<HTMLButtonAttributes, ToastActionState, HTMLButtonElement> {}
 
-export interface ToastPortalProps extends Props<
+export interface ToastPortalProps extends ToastPartProps<
 	HTMLAttributes<HTMLDivElement>,
 	ToastPortalState,
 	HTMLDivElement
@@ -277,10 +285,62 @@ export interface ToastPositionerProps extends Omit<
 	collisionAvoidance?: CollisionAvoidance | undefined;
 }
 
-export interface ToastArrowProps extends Props<
+export interface ToastArrowProps extends ToastPartProps<
 	HTMLAttributes<HTMLDivElement>,
 	ToastArrowState,
 	HTMLDivElement
 > {}
 
 export type { ToastHandle as ToastManager };
+
+/** How Toast.Root measures its toast's height again, for Toast.Content when its content changes. */
+export interface ToastRootMeasureView {
+	/** Measures the toast's height again; `flush` applies it before the next frame paints. */
+	remeasure(options?: { readonly flush?: boolean }): void;
+}
+
+/** What `useToastRenderedContent` reads, from the part's options function. */
+export interface ToastRenderedContentOptions {
+	/** Whether the part has content of its own (children, or the toast's content). */
+	readonly hasContent: boolean;
+	/** The part's `render` snippet, if any. */
+	readonly render: unknown;
+}
+
+/** Whether a toast part shows, and the props that keep its element hidden while it is empty. */
+export interface ToastRenderedContent {
+	/** Whether the part renders its element. */
+	readonly shouldRender: boolean;
+	/** Whether the element shows content. */
+	readonly visible: boolean;
+	/** For the part's element: `hidden` while empty, and the attachment that watches it. */
+	readonly props: Props;
+}
+
+/** What `useToastLabel` reads, from the part's options function. */
+export interface ToastLabelOptions {
+	/** The part's `id` prop; the generated one when not given. */
+	readonly id: string | null | undefined;
+	/** Whether the part was given children (they always count as content). */
+	readonly hasChildren: boolean;
+	/** The part's `render` snippet, if any: what it renders by itself may be the content. */
+	readonly render: unknown;
+}
+
+/** What a toast's label part renders. */
+export interface ToastLabel {
+	/** The toast's own title or description, shown when the part has no children. */
+	readonly value: unknown;
+	/** Whether the part renders its element. */
+	readonly shouldRender: boolean;
+	/** For the part's element: its id with the claim, and the content check. */
+	readonly props: Props;
+}
+
+/** Toast.Root's swipe: its props, and a reset for a new lifecycle of the same element. */
+export interface ToastSwipe {
+	/** For the root element: the pointer handlers and the gesture's attachment. */
+	readonly props: Props;
+	/** Returns the element to rest, for a new lifecycle (the gesture state of the last one goes). */
+	reset(): void;
+}

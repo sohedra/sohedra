@@ -14,6 +14,7 @@ import type {
 	NavigationMenuRootState,
 	NavigationMenuTriggerState,
 	NavigationMenuViewportState,
+	NavigationMenuStore,
 } from "@sohedra/primitives-core/navigation-menu";
 import type { Component, ComponentInternals, SvelteComponent } from "svelte";
 import type {
@@ -266,3 +267,20 @@ export interface NavigationMenuArrowProps extends SohedraComponentProps<
 	NavigationMenuArrowState,
 	HTMLDivElement
 > {}
+
+/** The focus guards around the popup's place in the tab order, which move focus between them. */
+export interface NavigationMenuGuards {
+	beforeInside: HTMLElement | null;
+	afterInside: HTMLElement | null;
+	beforeOutside: HTMLElement | null;
+	afterOutside: HTMLElement | null;
+}
+
+export type GuardProps = HTMLAttributes<HTMLSpanElement>;
+
+export type Store = NavigationMenuStore<unknown, WebTypes>;
+
+export interface Size {
+	width: number;
+	height: number;
+}

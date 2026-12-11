@@ -1,14 +1,5 @@
 import { watch } from "../kernel/index.js";
-
-/** What a filter input's modality reads. */
-export interface FilterInputModalityProps {
-	/** Whether the popup is open. */
-	readonly open: boolean;
-	/** Whether the keyboard opened the popup, so the input starts with its focus ring. */
-	readonly openedByKeyboard: boolean;
-	/** Whether an item is highlighted. */
-	readonly hasHighlight: boolean;
-}
+import type { FilterInputModalityProps } from "./filter-types.js";
 
 /**
  * Whether a filter input shows its focus ring: while it has focus, unless the keyboard last moved

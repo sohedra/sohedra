@@ -1,22 +1,6 @@
 import type { Collator, CollatorOptions, LocaleService } from "../kernel/index.js";
 import { stringifyAsLabel } from "../list/index.js";
-
-/** Matches an item against a query; `itemToString` turns an item into its text. */
-export type TextMatch = <Item>(
-	item: Item,
-	query: string,
-	itemToString?: (item: Item) => string,
-) => boolean;
-
-/** The three ways a text filter matches an item: the query anywhere, at the start, or at the end. */
-export interface TextFilter {
-	/** Whether the item's text holds the query anywhere. */
-	readonly contains: TextMatch;
-	/** Whether the item's text starts with the query. */
-	readonly startsWith: TextMatch;
-	/** Whether the item's text ends with the query. */
-	readonly endsWith: TextMatch;
-}
+import type { TextFilter } from "./filter-types.js";
 
 // An item's text: `itemToString`'s, else the item as the trigger shows it.
 function textOf<Item>(item: Item, itemToString: ((item: Item) => string) | undefined): string {

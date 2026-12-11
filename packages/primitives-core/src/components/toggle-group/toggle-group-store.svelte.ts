@@ -1,55 +1,17 @@
-import { type CompositeItemMetadata, RovingFocus } from "../../foundation/composite/index.js";
+import { type CompositeItemFacts, RovingFocus } from "../../foundation/composite/index.js";
 import {
-	type Bound,
 	Controllable,
 	type Orientation,
-	type OrderService,
 	type PlatformTypes,
-	type TextDirection,
 } from "../../foundation/kernel/index.js";
 import { getNextGroupValue } from "./toggle-group-rules.js";
-import type { ToggleGroupChangeEventDetails, ToggleGroupState } from "./toggle-group-types.js";
-
-/** The ToggleGroup props the store reads. */
-export interface ToggleGroupStoreProps<T extends PlatformTypes, Value extends string> {
-	/** The values of the toggles initially pressed. */
-	readonly defaultValue: readonly Value[] | undefined;
-	/** Called with a proposed value, before it is written. */
-	readonly onValueChange:
-		| ((value: Value[], details: ToggleGroupChangeEventDetails<T>) => void)
-		| undefined;
-	/** Whether the group's toggles ignore user interaction. */
-	readonly disabled: boolean | undefined;
-	/** The axis the arrow keys move along. */
-	readonly orientation: Orientation | undefined;
-	/** Whether the arrow keys wrap around the ends. */
-	readonly loopFocus: boolean | undefined;
-	/** Whether several toggles can be pressed at once. */
-	readonly multiple: boolean | undefined;
-	/** The text direction: Left and Right swap in `rtl`. */
-	readonly direction: TextDirection;
-}
-
-/**
- * A toolbar or toolbar group a group renders in: the group's toggles join the toolbar's roving tab
- * stop, and are disabled with either.
- */
-export interface ToggleGroupToolbarView {
-	/** Whether the toolbar, or the toolbar group, is disabled. */
-	readonly disabled: boolean;
-}
-
-/** What a toggle group is given once, when it is built. */
-export interface ToggleGroupStoreDeps<T extends PlatformTypes, Value extends string> {
-	/** The `value` binding. */
-	readonly value: Bound<readonly Value[] | undefined>;
-	/** The enclosing toolbar, or `null`. */
-	readonly toolbar: ToggleGroupToolbarView | null;
-	/** The toolbar group the toggle group sits in, or `null`. */
-	readonly toolbarGroup: ToggleGroupToolbarView | null;
-	/** The platform's document order, which sorts the toggles. */
-	readonly order: OrderService<T>;
-}
+import type {
+	ToggleGroupChangeEventDetails,
+	ToggleGroupState,
+	ToggleGroupStoreProps,
+	ToggleGroupToolbarView,
+	ToggleGroupStoreDeps,
+} from "./toggle-group-types.js";
 
 /**
  * A toggle group's state: the values of its pressed toggles and whether one or several can be
@@ -71,7 +33,7 @@ export class ToggleGroupStore<
 	/** The pressed values: the `value` binding when controlled, else the store's own. */
 	readonly #value: Controllable<readonly Value[]>;
 	/** The roving tab stop between the toggles, or `null` inside a toolbar, which owns it. */
-	readonly roving: RovingFocus<T, CompositeItemMetadata> | null;
+	readonly roving: RovingFocus<T, CompositeItemFacts> | null;
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the group ignores user interaction: its own prop, its toolbar's or its toolbar group's. */
@@ -116,7 +78,7 @@ export class ToggleGroupStore<
 		});
 		this.roving = deps.toolbar
 			? null
-			: new RovingFocus<T, CompositeItemMetadata>(
+			: new RovingFocus<T, CompositeItemFacts>(
 					() => ({
 						rtl: props().direction === "rtl",
 						disabled: false,

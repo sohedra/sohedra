@@ -4,24 +4,7 @@
 import { activeElement, contains, ownerDocument } from "../kernel/index.js";
 import { markOthers } from "./focus-mark-others.js";
 import { PORTAL_ATTRIBUTE } from "./focus-markers.js";
-
-/** What {@link markOutside} did, and how to adjust and undo it. */
-export interface OutsideMarking {
-	/** The other popup's portal left exposed because it held focus. */
-	readonly exempt: Element | null;
-	/** Focus moved into another popup's portal: hides again around that portal instead. */
-	hideAround(focusedPortal: Element): void;
-	undo(): void;
-}
-
-export interface MarkOutsideOptions {
-	/** The portal the popup renders in. Portals nested in it stay exposed. */
-	readonly portalNode: HTMLElement | null | undefined;
-	/** Elements outside the popup that stay exposed: guards, the popup's other elements. */
-	readonly exposed: readonly Element[];
-	/** Whether outside content is also hidden from assistive technology. */
-	readonly ariaHidden: boolean;
-}
+import type { OutsideMarking, MarkOutsideOptions } from "./focus-types.js";
 
 /** The portal of another popup that holds focus, if any. */
 export function focusedOtherPortal(positioner: Element): Element | null {
