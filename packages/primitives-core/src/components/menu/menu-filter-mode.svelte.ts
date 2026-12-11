@@ -150,6 +150,11 @@ export class MenuFilterMode<T extends PlatformTypes = PlatformTypes> {
 		});
 	}
 
+	/** Whether Clear ignores user interaction: by its own `disabled`, or its menu's. */
+	clearDisabled(own: boolean): boolean {
+		return this.#menu.disabled || own;
+	}
+
 	// 4. Intents
 	/** Menu.Input's element, or `null` once it is gone. */
 	setInputElement = (element: T["element"] | null): void => {
@@ -193,12 +198,12 @@ export class MenuFilterMode<T extends PlatformTypes = PlatformTypes> {
 		}
 	};
 
-	/** The clear button was pressed; refused while it is disabled. */
+	/** The clear button, with its own `disabled`, was pressed; refused while Clear is disabled. */
 	clear = (
 		button: { readonly disabled: boolean },
 		event: PlatformEvent<T, typeof REASONS.clearPress>,
 	): void => {
-		if (!button.disabled && this.query.clear(event)) {
+		if (!this.clearDisabled(button.disabled) && this.query.clear(event)) {
 			this.matches.edited();
 		}
 	};

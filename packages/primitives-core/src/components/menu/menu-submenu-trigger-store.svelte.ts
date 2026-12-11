@@ -1,5 +1,11 @@
 import { isClickLikeOpenEvent } from "../../foundation/hover/index.js";
-import type { PlatformTypes } from "../../foundation/kernel/index.js";
+import {
+	createChangeEventDetails,
+	type PlatformEvent,
+	type PlatformTypes,
+	REASONS,
+	watch,
+} from "../../foundation/kernel/index.js";
 import { MenuItemStore } from "./menu-item-store.svelte.js";
 import type {
 	MenuSubmenuTriggerState,
@@ -11,13 +17,15 @@ import type {
 
 /**
  * Menu.SubmenuTrigger: an item of its parent menu that opens its submenu, by a press, a hover or
- * a key. A release on it never activates it.
+ * a key, and closes it once the parent's query drops the trigger. A release on it never activates
+ * it.
  */
 export class MenuSubmenuTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => MenuSubmenuTriggerStoreProps;
 	readonly #submenu: MenuSubmenuTriggerSubmenuView<T>;
 	readonly #parent: MenuSubmenuTriggerParentView<T>;
+	readonly #changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
 
 	// 2. Owned objects
 	/** The item it is in the parent menu. */
@@ -49,6 +57,7 @@ export class MenuSubmenuTriggerStore<T extends PlatformTypes = PlatformTypes> {
 		this.#props = props;
 		this.#submenu = deps.submenu;
 		this.#parent = deps.parent;
+		this.#changeEvent = deps.changeEvent;
 		this.item = new MenuItemStore<T>(
 			() => ({ disabled: props().disabled || deps.submenu.disabled, closeOnClick: false }),
 			{ menu: deps.parent, contextMenu: deps.contextMenu, kind: "submenu-trigger" },
@@ -93,4 +102,22 @@ export class MenuSubmenuTriggerStore<T extends PlatformTypes = PlatformTypes> {
 			this.#parent.highlight(null);
 		}
 	};
+
+	// 5. Lifetime
+	/**
+	 * Closes the submenu once the parent's query filters the trigger out, which would leave it open
+	 * with no anchor. Called once by the trigger.
+	 */
+	connect(): void {
+		// Follows whether the submenu is open while the parent's query leaves its trigger out.
+		watch(
+			() => !this.#props().matched && this.#submenu.popup.open,
+			(orphaned) => {
+				if (orphaned) {
+					const details = createChangeEventDetails(REASONS.none, this.#changeEvent());
+					this.#submenu.popup.setOpen(false, details);
+				}
+			},
+		);
+	}
 }

@@ -18,7 +18,6 @@ import {
 	activeElement,
 	contains,
 	createChangeEventDetails,
-	webPlatform,
 	isHTMLElement,
 	isVirtualPointerEvent,
 	makeEventPreventable,
@@ -249,25 +248,6 @@ export function useMenuFilterSubmenuTrigger(submenu: Menu, parent: Menu): Props 
 			}
 		},
 	};
-}
-
-/**
- * Closes the submenu once the parent's query filters its trigger out, which would leave it open
- * with no anchor. Call once while the trigger initialises.
- */
-export function useMenuFilterSubmenuClose(submenu: Menu, visible: () => boolean): void {
-	// Follows the trigger's visibility in the parent's filter.
-	watch(
-		() => !visible() && submenu.popup.open,
-		(orphaned) => {
-			if (orphaned) {
-				submenu.popup.setOpen(
-					false,
-					createChangeEventDetails(REASONS.none, webPlatform.events.none()),
-				);
-			}
-		},
-	);
 }
 
 /**
