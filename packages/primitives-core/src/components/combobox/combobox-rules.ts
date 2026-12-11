@@ -2,7 +2,7 @@
 // `useFilter` builds, the `createItems()` collection and its labels, the popup's id and focus, the
 // chips, list navigation, and the state of the parts that read a value.
 import type { TextFilter } from "../../foundation/filter/index.js";
-import type { InstantType } from "../../foundation/kernel/index.js";
+import type { InstantType, KeyFacts } from "../../foundation/kernel/index.js";
 import { error } from "../../foundation/kernel/kernel-log.js";
 import type { ItemEqualityComparer, ListNavigationProps } from "../../foundation/list/index.js";
 import {
@@ -13,11 +13,17 @@ import {
 	isSelectedValueDirty,
 	stringifyAsLabel,
 } from "../../foundation/list/list-selection-rules.js";
+import type { Move, MoveInput, MoveModifier } from "../../foundation/move/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
 import type {
 	AutocompleteMode,
 	ComboboxAutoHighlightMode,
 	ComboboxBackdropState,
+	ComboboxChipFocus,
+	ComboboxChipMove,
+	ComboboxInputKeyView,
+	ComboboxInputMove,
+	ComboboxInputPress,
 	ComboboxFilterOptions,
 	ComboboxItemCollection,
 	ComboboxItemGroup,
@@ -70,6 +76,92 @@ export function autocompleteStaticItems(mode: AutocompleteMode): boolean {
 /** Why the popup skips its transitions (`data-instant`): a click, or a dismissal. */
 export function comboboxInstantType(stored: InstantType): ComboboxPopupState["instant"] {
 	return stored === "click" || stored === "dismiss" ? stored : undefined;
+}
+
+function modified(input: Pick<KeyFacts, MoveModifier>): boolean {
+	return input.shiftKey || input.ctrlKey || input.altKey || input.metaKey;
+}
+
+/** The move from the input's start to the last chip, or from a chip to the previous one. */
+function previousChipMove(rtl: boolean): Move {
+	return rtl ? "right" : "left";
+}
+
+/** What Enter on Combobox.Input does, after the list navigation's keys. */
+export function comboboxInputEnter(
+	input: KeyFacts,
+	view: ComboboxInputKeyView,
+): ComboboxInputPress {
+	if (modified(input)) {
+		return "ignore";
+	}
+	if (!view.interactive) {
+		// Browsing can highlight an item, and Enter there must not submit the form.
+		return view.readOnly && view.open && view.hasHighlight ? "block" : "ignore";
+	}
+	if (input.composing || !view.open) {
+		return "ignore";
+	}
+	if (view.hasHighlight) {
+		return "select";
+	}
+	// Nothing highlighted: the form may submit.
+	return view.inline ? "ignore" : "close";
+}
+
+/** What Space on Combobox.Input does: types into a non-empty input, else presses the highlight. */
+export function comboboxInputSpace(
+	input: KeyFacts,
+	view: ComboboxInputKeyView,
+): ComboboxInputPress {
+	if (modified(input) || !view.interactive || input.composing || !view.open || view.hasText) {
+		return "ignore";
+	}
+	return view.hasHighlight ? "select" : "block";
+}
+
+/** What a move on Combobox.Input does, after the list navigation's keys. */
+export function comboboxInputMove(input: MoveInput, view: ComboboxInputKeyView): ComboboxInputMove {
+	if (modified(input) || !view.interactive) {
+		return "ignore";
+	}
+	if (input.move === "first" || input.move === "last") {
+		return "caret";
+	}
+	const chips = view.chips;
+	const towardChips = input.move === previousChipMove(view.rtl) && view.caretAtStart;
+	return towardChips && chips !== null && chips > 0 && view.selectedCount > 0
+		? "to-chips"
+		: "ignore";
+}
+
+/** What a move on a chip does: the arrows along the chips, and the vertical ones to the popup. */
+export function comboboxChipMove(move: Move, rtl: boolean): ComboboxChipMove {
+	if (move === previousChipMove(rtl)) {
+		return "previous";
+	}
+	if (move === previousChipMove(!rtl)) {
+		return "next";
+	}
+	return move === "up" || move === "down" ? "open" : "none";
+}
+
+/** The chip focus moves to after `move` on the chip at `index` of `count`; `index` to stay. */
+export function chipFocusAfterMove(
+	move: ComboboxChipMove,
+	index: number,
+	count: number,
+): ComboboxChipFocus {
+	switch (move) {
+		case "previous":
+			return index > 0 ? index - 1 : undefined;
+		case "next":
+			return index < count - 1 ? index + 1 : undefined;
+		case "open":
+			return undefined;
+		case "none":
+			return index;
+	}
 }
 
 /** Where focus lands once the chip at `index` is removed, or `undefined` for the input. */

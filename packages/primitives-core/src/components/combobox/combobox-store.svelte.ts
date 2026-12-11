@@ -42,6 +42,7 @@ import { ComboboxElements } from "./combobox-elements.svelte.js";
 import { ComboboxForceMount } from "./combobox-force-mount.svelte.js";
 import { ComboboxForm } from "./combobox-form.svelte.js";
 import type { ComboboxHighlight } from "./combobox-highlight.svelte.js";
+import { ComboboxInputEditing } from "./combobox-input-editing.js";
 import { ComboboxItemPress } from "./combobox-item-press.js";
 import { ComboboxItems } from "./combobox-items.svelte.js";
 import { ComboboxNavigation } from "./combobox-navigation.js";
@@ -143,6 +144,8 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** The presses the items follow together. */
 	readonly itemPress: ComboboxItemPress<T> = new ComboboxItemPress<T>(this);
+	/** What the input's keys and a press around it do. */
+	readonly inputEditing: ComboboxInputEditing<T> = new ComboboxInputEditing<T>(this);
 	readonly #forceMount: ComboboxForceMount = new ComboboxForceMount(this);
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.

@@ -1,21 +1,17 @@
-// Combobox.Input's keys on the web: Home and End move the caret, Escape on a closed combobox clears
-// it, Backspace and the arrow before the caret reach the chips, Space in an empty input and Enter
-// select the highlighted item (Enter with none closes, letting a form submit).
+// Combobox.Input's keys on the web: core names what a key does; this moves the caret, focuses the
+// last chip and clicks the highlighted item.
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { untrack } from "svelte";
 
 import {
 	createChangeEventDetails,
+	getKeyInput,
 	isHTMLElement,
 	stopEvent,
 	userAgent,
 } from "../../foundation/kernel/index.js";
+import { readMove } from "../../foundation/move/index.js";
 import type { Combobox, ComboboxInputKeyFacts } from "./combobox-types.js";
-
-/** The arrow key that moves from the input's start to the last chip. */
-export function previousChipKey(rtl: boolean): string {
-	return rtl ? "ArrowRight" : "ArrowLeft";
-}
 
 /**
  * Clicks the highlighted item for the key `event`, which the item reports its selection with.
@@ -62,83 +58,57 @@ function inputKeyDown(
 	event: KeyboardEvent & { currentTarget: HTMLInputElement },
 	facts: ComboboxInputKeyFacts,
 ): void {
-	if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) {
-		return;
-	}
-	const open = combobox.popup.open;
-	if (facts.disabled || !combobox.interactive) {
-		// Browsing can highlight an item, and Enter there must not submit the form.
-		if (combobox.readOnly && event.key === "Enter" && open && combobox.activeIndex !== null) {
+	const input = event.currentTarget;
+	const chips = facts.chips;
+	const editing = combobox.inputEditing;
+	const key = getKeyInput(event);
+	const text = {
+		disabled: facts.disabled,
+		chips: chips === null ? null : chips.size,
+		hasText: input.value !== "",
+		caretAtStart: (input.selectionStart ?? 0) === 0,
+		rtl: facts.rtl,
+	};
+	const move = readMove(event);
+	if (move !== null) {
+		const action = editing.move(move, text);
+		if (action === "caret") {
 			stopEvent(event);
+			moveCaret(input, move.move === "last", facts.rtl);
+		} else if (action === "to-chips") {
+			event.preventDefault();
+			const last = chips?.elementAt(chips.size - 1);
+			if (isHTMLElement(last)) {
+				last.focus();
+			}
 		}
 		return;
 	}
-	const input = event.currentTarget;
-	if (event.key === "Home" || event.key === "End") {
-		stopEvent(event);
-		moveCaret(input, event.key === "End", facts.rtl);
-		return;
-	}
-	const selected = combobox.selection.current;
-	if (!combobox.popup.mounted && event.key === "Escape") {
-		const multiple = combobox.mode === "multiple";
-		const isClear = multiple && Array.isArray(selected) ? selected.length === 0 : selected === null;
-		const details = createChangeEventDetails(REASONS.escapeKey, event);
-		combobox.steps.setInputValue("", details);
-		combobox.setSelectedValue(multiple ? [] : null, details);
-		if (!isClear && !combobox.inline && !details.isPropagationAllowed) {
+	if (event.key === "Escape") {
+		if (editing.escape(key, text, event)) {
 			event.stopPropagation();
 		}
 		return;
 	}
-	const chips = facts.chips;
-	const hasChips = chips !== null && Array.isArray(selected) && selected.length > 0;
-	if (hasChips && event.key === "Backspace" && input.value === "") {
-		const rendered = chips.size;
-		const removal = rendered > 0 ? rendered - 1 : selected.length - 1;
-		// The removed value may be the highlighted item.
-		clearHighlight(combobox, event);
-		combobox.setSelectedValue(
-			selected.filter((_, index) => index !== removal),
-			createChangeEventDetails(REASONS.none, event),
-		);
+	if (event.key === "Backspace") {
+		editing.erase(key, text, event);
 		return;
 	}
-	if (
-		hasChips &&
-		event.key === previousChipKey(facts.rtl) &&
-		(input.selectionStart ?? 0) === 0 &&
-		chips.size > 0
-	) {
-		event.preventDefault();
-		const last = chips.elementAt(chips.size - 1);
-		if (isHTMLElement(last)) {
-			last.focus();
-		}
-	}
-	// An input method composition's key.
-	if (event.keyCode === 229) {
-		return;
-	}
-	// Space types into a non-empty input, and otherwise selects the highlighted item.
-	if (event.key === " " && open && input.value === "") {
+	const press =
+		event.key === "Enter"
+			? editing.enter(key, text)
+			: event.key === " "
+				? editing.space(key, text)
+				: "ignore";
+	if (press === "block") {
+		stopEvent(event);
+	} else if (press === "close") {
+		combobox.steps.requestOpen(false, createChangeEventDetails(REASONS.none, event));
+	} else if (press === "select") {
 		stopEvent(event);
 		const activeIndex = combobox.activeIndex;
 		if (activeIndex !== null) {
 			clickHighlightedItem(combobox, activeIndex, event);
 		}
-		return;
-	}
-	if (event.key === "Enter" && open) {
-		const activeIndex = combobox.activeIndex;
-		if (activeIndex === null) {
-			// Nothing highlighted: the form may submit.
-			if (!combobox.inline) {
-				combobox.steps.requestOpen(false, createChangeEventDetails(REASONS.none, event));
-			}
-			return;
-		}
-		stopEvent(event);
-		clickHighlightedItem(combobox, activeIndex, event);
 	}
 }

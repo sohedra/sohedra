@@ -908,6 +908,76 @@ export type Details<T extends PlatformTypes> = ComboboxRootChangeEventDetails<T>
 
 export type OpenDetails<T extends PlatformTypes> = ComboboxRootOpenChangeEventDetails<T>;
 
+/**
+ * What Enter or Space on Combobox.Input does: `select` presses the highlighted item, `close` closes
+ * with nothing highlighted (a form may submit), `block` only stops the key.
+ */
+export type ComboboxInputPress = "select" | "close" | "block" | "ignore";
+
+/** What a move on Combobox.Input does: `caret` moves the caret to an end, `to-chips` focuses the last chip. */
+export type ComboboxInputMove = "caret" | "to-chips" | "ignore";
+
+/** What a key on Combobox.Input decides with, beside the key itself. */
+export interface ComboboxInputKeyView {
+	/** Whether the input and its combobox take user interaction: not disabled or read-only. */
+	readonly interactive: boolean;
+	/** Whether the combobox is read-only, which still browses its items. */
+	readonly readOnly: boolean;
+	/** Whether the popup is open. */
+	readonly open: boolean;
+	/** Whether the list is inline, with no popup to close. */
+	readonly inline: boolean;
+	/** Whether an item is highlighted. */
+	readonly hasHighlight: boolean;
+	/** Whether the input holds text. */
+	readonly hasText: boolean;
+	/** How many chips render beside the input, or `null` outside Combobox.Chips. */
+	readonly chips: number | null;
+	/** How many values a multiple combobox holds; 0 for any other. */
+	readonly selectedCount: number;
+	/** Whether the caret sits at the input's start. */
+	readonly caretAtStart: boolean;
+	/** Whether the text runs right to left. */
+	readonly rtl: boolean;
+}
+
+/** A combobox, as its input's editing reads and drives it. */
+export type ComboboxInputEditingView<T extends PlatformTypes> = Pick<
+	ComboboxStore<T>,
+	| "activeIndex"
+	| "disabled"
+	| "inline"
+	| "interactive"
+	| "mode"
+	| "openOnInputClick"
+	| "popup"
+	| "readOnly"
+	| "selection"
+	| "setIndices"
+	| "setSelectedValue"
+	| "steps"
+>;
+
+/** What the platform knows of Combobox.Input when a key goes down on it. */
+export interface ComboboxInputTextFacts {
+	/** Whether the input itself is disabled. */
+	readonly disabled: boolean;
+	/** How many chips render beside the input, or `null` outside Combobox.Chips. */
+	readonly chips: number | null;
+	/** Whether the input holds text. */
+	readonly hasText: boolean;
+	/** Whether the caret sits at the input's start. */
+	readonly caretAtStart: boolean;
+	/** Whether the text runs right to left. */
+	readonly rtl: boolean;
+}
+
+/** What a move on a chip does: to the `previous` or `next` chip, or `open` the popup. */
+export type ComboboxChipMove = "previous" | "next" | "open" | "none";
+
+/** Where focus goes from a chip after a key: a chip's index, or `undefined` for the input. */
+export type ComboboxChipFocus = number | undefined;
+
 /** How an input value change came about: `typed` by the user, or an `edit` of the input's own. */
 export interface ComboboxInputFacts {
 	readonly typed?: boolean | undefined;
