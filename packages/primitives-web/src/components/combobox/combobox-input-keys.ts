@@ -29,11 +29,6 @@ export function clickHighlightedItem(
 	}
 }
 
-/** Clears the highlight and the selected index (typing). */
-export function clearHighlight(combobox: Combobox, event: Event): void {
-	combobox.setIndices({ activeIndex: null, selectedIndex: null, event });
-}
-
 // Home and End move the caret, and scroll the text to it.
 function moveCaret(input: HTMLInputElement, end: boolean, rtl: boolean): void {
 	// Firefox puts the logical start of a right-to-left value at its end.

@@ -3,8 +3,10 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `a1403381` (2026-12-11, the handle search in core, read for Lynx). Until a review
-moves it, `scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `b99cb607` (2026-12-11, the part state rule, read for Lynx; Combobox's typing and
+inline blur decisions moved to core on its branch at `3a72940f`; the handle search in core on the
+terminal Popover's branch at `a1403381`). Until a review moves it, `scripts/expert-scope.ts` reports
+what changed since.
 
 ## Settled
 
