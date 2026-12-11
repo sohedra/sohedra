@@ -5,7 +5,6 @@ import {
 	type HoverPopupView,
 } from "@sohedra/primitives-core/foundation/hover";
 import type { OpenChangeDetails } from "@sohedra/primitives-core/foundation/kernel";
-import { flushSync } from "svelte";
 import { on } from "svelte/events";
 
 import {
@@ -157,7 +156,6 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 	const popup = $derived(options().popup);
 	const hover = new TriggerHover<WebTypes>(options, {
 		popup: () => popup,
-		flush: flushSync,
 	});
 	const enabled = $derived(options().enabled);
 	const isActiveTrigger = $derived(options().isActiveTrigger);

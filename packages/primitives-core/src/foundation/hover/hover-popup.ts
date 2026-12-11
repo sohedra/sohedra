@@ -15,7 +15,6 @@ export class PopupHover<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #popup: HoverPopupView<T>;
 	readonly #props: () => PopupHoverProps;
-	readonly #flush: () => void;
 
 	// 2. Owned objects
 	readonly #childClosedTimeout: Timeout;
@@ -28,7 +27,6 @@ export class PopupHover<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => PopupHoverProps, deps: PopupHoverDeps<T>) {
 		this.#popup = deps.popup;
 		this.#props = props;
-		this.#flush = deps.flush;
 		this.#childClosedTimeout = new Timeout(deps.popup.platform.scheduler);
 	}
 
@@ -43,7 +41,7 @@ export class PopupHover<T extends PlatformTypes = PlatformTypes> {
 		// Let the pointer's entering fire first, in case the child closed because it moved here.
 		this.#childClosedTimeout.start(0, () => {
 			this.#stopWaitingForChild();
-			changeOpen(popup, this.#flush, false, event);
+			changeOpen(popup, false, event);
 			tree.events.emit("popup.closed", event);
 		});
 	};
@@ -91,7 +89,7 @@ export class PopupHover<T extends PlatformTypes = PlatformTypes> {
 		if (popup.open && isHoverOpenEvent(popup.openEventType) && !isPinned(popup)) {
 			const closeDelay = getDelay(this.#props().closeDelay, "close", shared.pointerType);
 			const close = () => {
-				changeOpen(popup, this.#flush, false, event);
+				changeOpen(popup, false, event);
 				tree?.events.emit("popup.closed", event);
 			};
 			if (closeDelay) {

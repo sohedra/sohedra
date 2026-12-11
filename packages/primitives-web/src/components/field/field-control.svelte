@@ -9,7 +9,6 @@
 	import { FieldControlStore } from "@sohedra/primitives-core/field";
 	import { bound, REASONS, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { BROWSER } from "esm-env";
-	import { flushSync } from "svelte";
 	import type { FormEventHandler } from "svelte/elements";
 
 	import {
@@ -62,7 +61,6 @@
 					fieldset: FieldsetRootContext.current(),
 					labelable: LabelableContext.current(),
 					defaultId: sohedraId(uid),
-					flush: flushSync,
 				},
 			);
 	control?.connect();

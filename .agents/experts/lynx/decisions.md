@@ -3,7 +3,7 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `4350e532` (2026-12-11, one rtl boolean). Until a review moves it,
+Last reviewed: `c264878b` (2026-12-11, flushSync in core). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -70,6 +70,9 @@ Last reviewed: `4350e532` (2026-12-11, one rtl boolean). Until a review moves it
 - **ScrollArea on a right-to-left `scroll-view`:** core takes the web's negative `scrollLeft` in
   right to left; whether Lynx reports it that way is unmeasured (Android and iOS). If not, the Lynx
   host converts it before passing it in.
+- **Core's hover, Tooltip trigger and Field control intents call `flushSync`:** a Lynx host calls
+  them from handlers and timers, never inside an effect; the binding's event dispatch must not run
+  handlers inside one.
 
 ## Revisit
 

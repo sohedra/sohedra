@@ -179,11 +179,6 @@ export interface PasswordFieldInputStoreDeps<T extends PlatformTypes> {
 	readonly fieldset: FieldsetView;
 	/** The labelable the input is in. `NULL_LABELABLE` outside one. */
 	readonly labelable: LabelableView;
-	/**
-	 * Applies pending state to the platform at once (a synchronous flush on the web), so a field
-	 * that reads validity from the input sees a change before it validates it.
-	 */
-	readonly flush?: (() => void) | undefined;
 }
 
 /** The PasswordField.Root props the store reads. The `revealed` binding is one of the deps. */

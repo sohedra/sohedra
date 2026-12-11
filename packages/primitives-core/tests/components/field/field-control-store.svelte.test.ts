@@ -21,7 +21,7 @@ import {
 } from "../../../src/foundation/form/index.js";
 import { bound, type PlatformTypes, REASONS } from "../../../src/foundation/kernel/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
-import { root } from "../../kit/kit-effects.svelte.js";
+import { root, track } from "../../kit/kit-effects.svelte.js";
 import { createField, fieldStandIn, formStandIn } from "../../kit/kit-form.svelte.js";
 import { event } from "../../kit/kit-stand-ins.js";
 
@@ -46,7 +46,6 @@ function setup(
 	deps: {
 		field?: FieldRootView;
 		fieldset?: FieldsetView;
-		flush?: () => void;
 		connect?: boolean;
 	} = {},
 ) {
@@ -60,7 +59,6 @@ function setup(
 		field: deps.field ?? NULL_FIELD,
 		fieldset: deps.fieldset ?? NULL_FIELDSET,
 		labelable: NULL_LABELABLE,
-		flush: deps.flush,
 	});
 	let disconnect = () => {};
 	if (deps.connect) {
@@ -308,38 +306,34 @@ describe("FieldControlStore", () => {
 	});
 
 	describe("input", () => {
-		it("proposes the text, then reports it once after the flush", () => {
+		it("proposes the text, then reports it once after applying it", () => {
 			const { field } = textField();
 			const order: string[] = [];
 			field.valueChanged.mockImplementation(() => order.push("valueChanged"));
-			const { store, props, onValueChange } = setup(
-				{},
-				{ field, flush: () => order.push("flush"), connect: true },
-			);
+			const { store, props, onValueChange } = setup({}, { field, connect: true });
+			track(() => order.push(`applied ${props.value ?? ""}`));
 			expect(store.input("typed", INPUT, { prevented: false })).toBe(true);
 			expect(onValueChange).toHaveBeenCalledOnce();
 			expect(onValueChange.mock.calls[0]?.[0]).toBe("typed");
 			expect(onValueChange.mock.calls[0]?.[1].reason).toBe(REASONS.none);
 			expect(onValueChange.mock.calls[0]?.[1].event).toBe(INPUT);
 			expect(props.value).toBe("typed");
-			expect(order).toEqual(["flush", "valueChanged"]);
+			expect(order).toEqual(["applied ", "applied typed", "valueChanged"]);
 			expect(field.valueChanged).toHaveBeenCalledWith("typed", true);
 		});
 
 		it("returns false and reports nothing when the change is canceled", () => {
 			const { field } = textField();
-			const flush = vi.fn();
 			const { store, props } = setup(
 				{
 					value: "a",
 					onValueChange: (_value: string, d: FieldControlChangeEventDetails<PlatformTypes>) =>
 						d.cancel(),
 				},
-				{ field, flush, connect: true },
+				{ field, connect: true },
 			);
 			expect(store.input("b", INPUT, { prevented: false })).toBe(false);
 			expect(props.value).toBe("a");
-			expect(flush).not.toHaveBeenCalled();
 			expect(field.valueChanged).not.toHaveBeenCalled();
 		});
 
@@ -407,13 +401,14 @@ describe("FieldControlStore", () => {
 
 		it("validates the text in onBlur mode, and a value normalised after it", () => {
 			const { field, scheduler } = textField({ validationMode: "onBlur" });
-			const flush = vi.fn();
-			const { store, props } = setup({ value: " a " }, { field, flush });
+			const { store, props } = setup({ value: " a " }, { field });
+			const values = track(() => props.value);
 			store.focusOut(" a ");
 			expect(field.commit.mock.calls).toEqual([[" a "]]);
 			props.value = "a";
 			scheduler.runMicrotasks();
-			expect(flush).toHaveBeenCalledOnce();
+			// The value a blur handler normalised was applied before it was read.
+			expect(values.runs).toEqual([" a ", "a"]);
 			expect(field.commit.mock.calls).toEqual([[" a "], ["a"]]);
 		});
 

@@ -112,12 +112,6 @@ export interface FieldControlStoreDeps<T extends PlatformTypes> {
 	readonly labelable: LabelableView;
 	/** The control's id when neither the `id` prop nor the labelable gives one. */
 	readonly defaultId?: string | undefined;
-	/**
-	 * Applies pending state to the platform at once (a synchronous flush on the web), so a field
-	 * that reads validity from the control sees a change before it validates it.
-	 * @default a function that does nothing
-	 */
-	readonly flush?: (() => void) | undefined;
 }
 
 /** The facts a platform passes with Enter (a return key that confirms the text). */

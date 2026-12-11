@@ -120,8 +120,12 @@ does). `pnpm lint` checks the endings it leaves out and `…State` (`scripts/pri
 - **`watch` facts:** the callback runs untracked; its cleanup runs before the next callback (and on
   destroy), not on every re-run of the sources. `getAbortSignal()` in `$effect`, never in a `watch`
   callback: return a cleanup.
-- `flushSync` only on a platform, where an event handler must see the DOM updated before it returns,
-  with a comment.
+- `flushSync` only where the code after it must see the change applied, with a comment: an event
+  handler that reads the DOM, or an intent whose change running animations or a field must read at
+  once. It runs from a handler, a timer or a microtask, never in an effect, a derived, a template or
+  a `watch` callback ([pitfalls.md](pitfalls.md)). Core imports it from `svelte`, with no platform
+  hook: on Lynx it runs the background thread's effects and adds no patch, and does nothing on the
+  main thread (Svelte's server).
 
 ## Comments
 

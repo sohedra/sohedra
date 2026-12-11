@@ -82,10 +82,12 @@ Read `packages/lynx/AGENTS.md` (the folder table), `README.md` and `GLOSSARY.md`
   `index.ts`, as `.oxlintrc.jsonc` enforces and `tests/contract/lint/` pins. A thread's globals are
   named only in its folder's `globals.ts`.
 - **Svelte on the background:** a custom renderer (`svelte/renderer`) keeps the page's tree and
-  sends its changes as ops, one patch per flush, over the wire; the main thread applies them.
-  Svelte's internals are touched only in `src/svelte/`, each touch a row of its `manifest.ts` that
-  `tests/contract/svelte/` checks. A Svelte upgrade bumps the dev copy and the peer range and lets
-  the failing row name what to revisit.
+  sends its changes as ops over the wire, one patch per channel send: a `lynx.queueMicrotask` after
+  the page's promise jobs, carrying every Svelte flush before it (`flushSync` adds no patch). The
+  main thread applies each patch and flushes its tree once for it. Svelte's internals are touched
+  only in `src/svelte/`, each touch a row of its `manifest.ts` that `tests/contract/svelte/` checks.
+  A Svelte upgrade bumps the dev copy and the peer range and lets the failing row name what to
+  revisit.
 - **The build** (`src/build/`): `pluginSvelteLynx()` for rsbuild and rspeedy, a bundler layer per
   thread; one parse per component, every pass returns edits against the source as written. Every
   build message is an entry of `build/diagnostics/catalogue.ts`. The build refuses, at file, line

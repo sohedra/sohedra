@@ -12,7 +12,6 @@ describe("PopupHover", () => {
 		const { store, scheduler } = setup();
 		const popupStore = new PopupHover(() => ({ enabled: true, closeDelay: 30 }), {
 			popup: store.popup,
-			flush: () => {},
 		});
 		const into = { enabledTrigger: false, descendant: false };
 		store.popup.setOpen(true, details(REASONS.triggerHover, "mouseenter"), {
@@ -32,7 +31,6 @@ describe("PopupHover", () => {
 		const { store } = setup();
 		const popupStore = new PopupHover(() => ({ enabled: true, closeDelay: 0 }), {
 			popup: store.popup,
-			flush: () => {},
 		});
 		store.popup.setOpen(true, details(REASONS.triggerHover, "mouseenter"), {
 			eventType: "mouseenter",
