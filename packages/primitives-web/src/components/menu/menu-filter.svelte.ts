@@ -238,7 +238,7 @@ export function useMenuFilterPopup(menu: Menu, filter: Filter): { readonly props
 			}
 			const tree = menu.popup.tree;
 			const nested = tree
-				?.children(menu.popup.nodeId, false)
+				?.children(menu.popup.nodeId, { onlyOpenChildren: false })
 				.some((node) => contains(node.context?.positionerElement ?? null, target));
 			if (nested) {
 				nestedFocus = target;

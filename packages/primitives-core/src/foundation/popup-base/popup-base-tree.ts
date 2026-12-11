@@ -32,7 +32,10 @@ export class PopupTree<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	/** The descendants of node `id`, depth first; only open ones (and their subtrees) by default. */
-	children(id: string | undefined | null, onlyOpenChildren = true): PopupNode<T>[] {
+	children(
+		id: string | undefined | null,
+		{ onlyOpenChildren = true }: { readonly onlyOpenChildren?: boolean | undefined } = {},
+	): PopupNode<T>[] {
 		return getNodeChildren(this.nodes, id, onlyOpenChildren);
 	}
 
@@ -57,11 +60,11 @@ export class PopupTree<T extends PlatformTypes = PlatformTypes> {
 	};
 }
 
-/** The descendants of node `id`, depth first; only open ones (and their subtrees) by default. */
+/** The descendants of node `id`, depth first; with `onlyOpenChildren`, only open ones and theirs. */
 function getNodeChildren<T extends PlatformTypes>(
 	nodes: readonly PopupNode<T>[],
 	id: string | undefined | null,
-	onlyOpenChildren = true,
+	onlyOpenChildren: boolean,
 ): PopupNode<T>[] {
 	const directChildren = nodes.filter((node) => node.parentId === id);
 	return directChildren.flatMap((child) => [

@@ -85,7 +85,11 @@ export function useDrawerSwipe(swipe: SwipeDismissal, options: DrawerSwipeOption
 		}
 	}
 
-	function startAt(event: SwipeMoveEvent, position: Point, ignoreScrollable = false): boolean {
+	function startAt(
+		event: SwipeMoveEvent,
+		position: Point,
+		{ ignoreScrollable = false }: { readonly ignoreScrollable?: boolean } = {},
+	): boolean {
 		const node = element();
 		const check = checkSwipeStart(event, position, node, {
 			axis: scrollAxis(),
@@ -242,7 +246,7 @@ export function useDrawerSwipe(swipe: SwipeDismissal, options: DrawerSwipeOption
 			return;
 		}
 		const fromEdge = edge === true;
-		if (!startAt(event, position, fromEdge)) {
+		if (!startAt(event, position, { ignoreScrollable: fromEdge })) {
 			return;
 		}
 		session.clearPending();

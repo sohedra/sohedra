@@ -68,7 +68,7 @@ export function useHoverPopup(
 					tree &&
 					isElement(relatedTarget) &&
 					tree
-						.children(popup.nodeId, false)
+						.children(popup.nodeId, { onlyOpenChildren: false })
 						.some((node) => contains(node.context?.positionerElement, relatedTarget)),
 				),
 			});
