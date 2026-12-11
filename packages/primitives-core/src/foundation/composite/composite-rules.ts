@@ -70,10 +70,9 @@ function textInputKeepsKey(
 	let caretForwardKey = forwardKey;
 	let caretBackwardKey = backwardKey;
 	if (horizontal && length > 0 && (input.key === ARROW_LEFT || input.key === ARROW_RIGHT)) {
-		const direction = field.direction ?? null;
-		if (direction !== null) {
-			caretForwardKey = direction === "rtl" ? ARROW_LEFT : ARROW_RIGHT;
-			caretBackwardKey = direction === "rtl" ? ARROW_RIGHT : ARROW_LEFT;
+		if (field.rtl != null) {
+			caretForwardKey = field.rtl ? ARROW_LEFT : ARROW_RIGHT;
+			caretBackwardKey = field.rtl ? ARROW_RIGHT : ARROW_LEFT;
 		}
 	}
 	if (input.key !== caretBackwardKey && selectionStart < length) {

@@ -9,7 +9,7 @@ import {
 	type ModifierKey,
 	type RovingStepOptions,
 } from "../../../src/foundation/composite/index.js";
-import type { KeyFacts, TextDirection } from "../../../src/foundation/kernel/index.js";
+import type { KeyFacts } from "../../../src/foundation/kernel/index.js";
 
 /** A list of `size` items, those at `disabled` disabled and those at `hidden` hidden. */
 function list(
@@ -43,14 +43,14 @@ const LTR: RovingStepOptions = { rtl: false, modifierKeys: [] };
 const RTL: RovingStepOptions = { rtl: true, modifierKeys: [] };
 const NO_FIELD = { textInput: null };
 
-/** A field with "abcd", its caret at `caret`, whose own direction is `direction`. */
-function field(caret: number, direction?: TextDirection | null) {
+/** A field with "abcd", its caret at `caret`, whose own text runs right to left when `rtl`. */
+function field(caret: number, rtl?: boolean | null) {
 	return {
 		textInput: {
 			selectionStart: caret,
 			selectionEnd: caret,
 			length: 4,
-			direction,
+			rtl,
 		},
 	};
 }
@@ -140,23 +140,23 @@ describe("getRovingStep", () => {
 
 		it("follows a left-to-right field's caret", () => {
 			// ArrowRight at the start and ArrowLeft at the end move the caret into the text.
-			expect(getRovingStep(key("ArrowRight"), 1, items, RTL, field(0, "ltr"))).toBeNull();
-			expect(getRovingStep(key("ArrowLeft"), 1, items, RTL, field(4, "ltr"))).toBeNull();
+			expect(getRovingStep(key("ArrowRight"), 1, items, RTL, field(0, false))).toBeNull();
+			expect(getRovingStep(key("ArrowLeft"), 1, items, RTL, field(4, false))).toBeNull();
 			// ArrowRight at the end leaves the field, to the previous item in a right-to-left row.
-			expect(getRovingStep(key("ArrowRight"), 1, items, RTL, field(4, "ltr"))).toBe(0);
-			expect(getRovingStep(key("ArrowLeft"), 1, items, RTL, field(0, "ltr"))).toBe(2);
+			expect(getRovingStep(key("ArrowRight"), 1, items, RTL, field(4, false))).toBe(0);
+			expect(getRovingStep(key("ArrowLeft"), 1, items, RTL, field(0, false))).toBe(2);
 		});
 
 		it("keeps the row's caret keys for a field without a direction of its own", () => {
-			for (const direction of [undefined, null]) {
-				expect(getRovingStep(key("ArrowLeft"), 1, items, RTL, field(4, direction))).toBe(2);
-				expect(getRovingStep(key("ArrowRight"), 1, items, RTL, field(0, direction))).toBe(0);
+			for (const rtl of [undefined, null]) {
+				expect(getRovingStep(key("ArrowLeft"), 1, items, RTL, field(4, rtl))).toBe(2);
+				expect(getRovingStep(key("ArrowRight"), 1, items, RTL, field(0, rtl))).toBe(0);
 			}
 		});
 
 		it("keeps every key while the caret is inside the text", () => {
-			expect(getRovingStep(key("ArrowRight"), 1, items, RTL, field(2, "ltr"))).toBeNull();
-			expect(getRovingStep(key("ArrowLeft"), 1, items, RTL, field(2, "ltr"))).toBeNull();
+			expect(getRovingStep(key("ArrowRight"), 1, items, RTL, field(2, false))).toBeNull();
+			expect(getRovingStep(key("ArrowLeft"), 1, items, RTL, field(2, false))).toBeNull();
 		});
 	});
 

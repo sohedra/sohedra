@@ -15,7 +15,6 @@ import type {
 	Point,
 	PlatformEvent,
 	NumberFormatOptions,
-	TextDirection,
 	Bound,
 	Platform,
 } from "../../foundation/kernel/index.js";
@@ -296,8 +295,8 @@ export interface SliderStoreProps<T extends PlatformTypes> {
 	readonly locale: unknown;
 	/** The root's own `aria-labelledby`. */
 	readonly ariaLabelledBy: string | undefined;
-	/** The text direction the slider is in. */
-	readonly direction: TextDirection;
+	/** Whether the slider's text runs right to left. */
+	readonly rtl: boolean;
 }
 
 /** What a slider is given once, when it is built. */

@@ -10,7 +10,6 @@ import type {
 	ChangeEventDetails,
 	PlatformTypes,
 	REASONS,
-	TextDirection,
 	Bound,
 	OrderService,
 } from "../../foundation/kernel/index.js";
@@ -49,8 +48,8 @@ export interface RadioGroupStoreProps<T extends PlatformTypes, Value> {
 	readonly name: string | undefined;
 	/** The form that owns the radios' inputs. */
 	readonly form: string | undefined;
-	/** The text direction: Left and Right swap in `rtl`. */
-	readonly direction: TextDirection;
+	/** Whether the text runs right to left: Left and Right swap. */
+	readonly rtl: boolean;
 }
 
 /** What a radio group is given once, when it is built. */

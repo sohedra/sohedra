@@ -3,7 +3,7 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `e3fde196` (2026-12-11, one pointer type). Until a review moves it,
+Last reviewed: `4350e532` (2026-12-11, one rtl boolean). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -73,6 +73,8 @@ Last reviewed: `e3fde196` (2026-12-11, one pointer type). Until a review moves i
 - **The web's focus record is a mirror the platform pushes into,** not live DOM reads through
   `createSubscriber`. Live reads would drop the module state, but Lynx can only push, and one model
   for every host is the record's point.
+- **`TextDirection` stays in core's kernel** though core takes `rtl`: both platforms'
+  DirectionProvider share it as public vocabulary.
 
 ## Known and open (don't report again, check whether fixed)
 
@@ -105,6 +107,9 @@ Last reviewed: `e3fde196` (2026-12-11, one pointer type). Until a review moves i
   skips the touch close guard. `getPointerType(event)` alone fixes it, with an iframe test.
 - **`isVirtualClick` and the list trigger's `pressType` keep the raw `pointerType`** on purpose:
   they tell `""` from `undefined`. Don't normalize them with `getPointerType`.
+- **The web reads `DirectionProvider`'s context two ways:** most parts through
+  `DirectionContext.current().direction`, OTP Field, Slider, ScrollArea and Toast through
+  `useDirection().current`. Both follow the provider; one internal form would do.
 
 ## Revisit
 

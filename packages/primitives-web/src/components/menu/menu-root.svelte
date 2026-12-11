@@ -81,6 +81,7 @@
 			orientation,
 			loopFocus,
 			closeParentOnEsc,
+			rtl: direction.direction === "rtl",
 			handle,
 		}),
 		{
@@ -93,7 +94,6 @@
 			inContextMenu: ContextMenuRootContext.getOr(null) !== null,
 			rootId: sohedraId(uid),
 			parentNodeId,
-			rtl: () => direction.direction === "rtl",
 			filter,
 			listFocus: webListFocus,
 		},
@@ -112,7 +112,7 @@
 
 	// 4. Own wiring
 	// A filterable submenu's keys and return focus, for its trigger and popup.
-	MenuFilterSubmenuContext.set(useMenuFilterSubmenu(menu, () => direction.direction === "rtl"));
+	MenuFilterSubmenuContext.set(useMenuFilterSubmenu(menu));
 
 	/** Closes the menu. */
 	export function close(): void {

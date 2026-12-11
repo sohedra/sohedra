@@ -36,7 +36,7 @@ const DEFAULTS: MutableProps = {
 	required: undefined,
 	name: undefined,
 	form: undefined,
-	direction: "ltr",
+	rtl: false,
 };
 
 /** The store as RadioGroup builds it, connected, in `field` and `fieldset` when given. */
@@ -262,7 +262,7 @@ describe("RadioGroupStore", () => {
 
 	describe("its roving tab stop", () => {
 		it("runs right to left in an rtl group, and has no tab stop while disabled", () => {
-			const { store, props } = setup({ direction: "rtl" });
+			const { store, props } = setup({ rtl: true });
 			expect(store.roving.rtl).toBe(true);
 			props.disabled = true;
 			expect(store.roving.tabIndex(0)).toBe(-1);

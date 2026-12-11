@@ -121,7 +121,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	/** Whether the slots hide their characters. */
 	readonly mask: boolean = $derived.by(() => this.#props().mask ?? false);
 	/** Whether the field reads right to left (the arrow keys swap). */
-	readonly rtl: boolean = $derived.by(() => this.#props().direction === "rtl");
+	readonly rtl: boolean = $derived.by(() => this.#props().rtl);
 	/** The value, normalized: filtered by the validation type and `normalizeValue`, clamped. */
 	readonly value: string = $derived.by(() => this.normalize(this.#value.current));
 	/** Whether a slot holds a character. */

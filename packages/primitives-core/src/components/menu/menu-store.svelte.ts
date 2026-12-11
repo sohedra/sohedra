@@ -129,6 +129,8 @@ export class MenuStore<
 	);
 	/** Whether the arrows wrap around the ends. */
 	readonly loopFocus: boolean = $derived.by(() => this.#props().loopFocus ?? true);
+	/** Whether the text runs right to left: the horizontal keys follow it. */
+	readonly rtl: boolean = $derived.by(() => this.#props().rtl);
 	/** Whether the popup is modal now: modal, and not opened by hovering. */
 	readonly popupModal: boolean = $derived.by(
 		() => this.modal && this.popup.openChangeReason !== REASONS.triggerHover,
@@ -248,7 +250,6 @@ export class MenuStore<
 				menu: this,
 				virtual: deps.filter !== null,
 				rootParent: parent,
-				rtl: deps.rtl,
 				scheduler,
 				order: deps.platform.order,
 				focusRecord: deps.platform.focus.record,
@@ -267,7 +268,6 @@ export class MenuStore<
 			? new MenuFilterMode<T>(deps.filter, {
 					menu: this,
 					platform: deps.platform,
-					rtl: deps.rtl,
 				})
 			: null;
 		const nested = parent.type === "menu" || parent.type === "menubar";

@@ -39,6 +39,7 @@ const DEFAULTS: MenuProps = {
 	orientation: undefined,
 	loopFocus: undefined,
 	closeParentOnEsc: undefined,
+	rtl: false,
 };
 
 export interface MenuOptions {
@@ -50,8 +51,6 @@ export interface MenuOptions {
 	parentNodeId?: string | null;
 	/** The platform; a fresh fake one unless given, so several stores can share its scheduler. */
 	platform?: FakePlatform;
-	/** Whether the text runs right to left. */
-	rtl?: boolean;
 	/** The Menu.FilterProvider around the Root, which makes the menu filterable. */
 	filter?: MenuFilterProviderView<PlatformTypes>;
 	/** False leaves the store unconnected; by default it connects in an effect root, as the Root does. */
@@ -88,7 +87,6 @@ export function createMenu(initial: Partial<MenuProps> = {}, options: MenuOption
 		parent: options.parent ?? { type: undefined },
 		tree,
 		parentNodeId: options.parentNodeId ?? null,
-		rtl: () => options.rtl ?? false,
 		filter: options.filter ?? null,
 		// The platform's focus moves nothing here.
 		listFocus: { focusItem: () => () => {}, scrollItem: () => {} },

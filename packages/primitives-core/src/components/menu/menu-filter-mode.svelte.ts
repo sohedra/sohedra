@@ -29,7 +29,6 @@ export class MenuFilterMode<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #provider: MenuFilterProviderView<T>;
 	readonly #menu: MenuFilterModeMenuView;
-	readonly #rtl: () => boolean;
 
 	// 2. Owned objects
 	/** The input's query and its life across a close. */
@@ -87,7 +86,6 @@ export class MenuFilterMode<T extends PlatformTypes = PlatformTypes> {
 		const popup = menu.popup;
 		this.#provider = provider;
 		this.#menu = menu;
-		this.#rtl = deps.rtl;
 		// The menu's highlight and rendered items, as the matches read them.
 		const list: FilterMatchesListView = {
 			get mounted() {
@@ -146,7 +144,7 @@ export class MenuFilterMode<T extends PlatformTypes = PlatformTypes> {
 		}
 		return filterKeyAction(input, {
 			orientation: this.#menu.orientation,
-			rtl: this.#rtl(),
+			rtl: this.#menu.rtl,
 			hasHighlight: this.#menu.activeIndex != null,
 			...facts,
 		});

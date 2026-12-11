@@ -49,7 +49,7 @@ export class ToolbarStore<T extends PlatformTypes = PlatformTypes> {
 		const skipped = (): readonly number[] => this.disabledIndices;
 		this.roving = new RovingFocus<T, ToolbarRootItemMetadata>(
 			() => ({
-				rtl: props().direction === "rtl",
+				rtl: props().rtl,
 				disabled: false,
 				orientation: this.orientation,
 				loopFocus: props().loopFocus ?? true,

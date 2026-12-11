@@ -117,10 +117,10 @@ export class RadioGroupStore<
 			state: "value",
 		});
 		// A disabled group leaves the tab order; a single disabled radio doesn't.
-		this.roving = new RovingFocus<T>(
-			() => ({ rtl: props().direction === "rtl", disabled: this.disabled }),
-			{ order: deps.order, modifierKeys: MODIFIER_KEYS },
-		);
+		this.roving = new RovingFocus<T>(() => ({ rtl: props().rtl, disabled: this.disabled }), {
+			order: deps.order,
+			modifierKeys: MODIFIER_KEYS,
+		});
 		const field = deps.field;
 		this.link = new FieldControlLink<T>(
 			() => ({

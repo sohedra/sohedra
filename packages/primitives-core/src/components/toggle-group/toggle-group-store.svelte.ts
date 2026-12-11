@@ -80,7 +80,7 @@ export class ToggleGroupStore<
 			? null
 			: new RovingFocus<T, CompositeItemFacts>(
 					() => ({
-						rtl: props().direction === "rtl",
+						rtl: props().rtl,
 						disabled: false,
 						orientation: props().orientation ?? "horizontal",
 						loopFocus: props().loopFocus ?? true,

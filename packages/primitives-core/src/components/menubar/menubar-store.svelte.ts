@@ -63,7 +63,7 @@ export class MenubarStore<T extends PlatformTypes = PlatformTypes> implements Me
 		const hasSubmenuOpen = () => this.#hasSubmenuOpen;
 		this.roving = new RovingFocus<T>(
 			() => ({
-				rtl: deps.rtl(),
+				rtl: props().rtl,
 				disabled: false,
 				get orientation() {
 					return orientation();

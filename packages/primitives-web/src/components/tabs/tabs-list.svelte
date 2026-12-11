@@ -26,7 +26,7 @@
 	// 2. Store and context
 	const direction = DirectionContext.current();
 	const list = new TabsListStore<WebTypes>(
-		() => ({ activateOnFocus, loopFocus, direction: direction.direction }),
+		() => ({ activateOnFocus, loopFocus, rtl: direction.direction === "rtl" }),
 		{ root: TabsRootContext.get("Tabs.List"), order: webPlatform.order },
 	);
 	list.connect();

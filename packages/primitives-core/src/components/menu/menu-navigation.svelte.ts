@@ -122,7 +122,7 @@ export class MenuNavigation<T extends PlatformTypes = PlatformTypes> {
 				// The input sits above a filterable menu's list: its trigger opens on the vertical keys.
 				triggerOrientation: virtual ? "vertical" : menu.orientation,
 				parentOrientation: menu.parentRules.parentOrientation,
-				rtl: deps.rtl(),
+				rtl: menu.rtl,
 				focusItemOnHover: menu.highlightItemOnHover,
 			}),
 			{
@@ -222,7 +222,7 @@ export class MenuNavigation<T extends PlatformTypes = PlatformTypes> {
 		untrack(() => {
 			const collection = this.collection;
 			const index = stepIndex(collection, collection.indexOf(item), {
-				decrement: !isMainAxisToEndKey(key, this.#menu.orientation, this.#deps.rtl()),
+				decrement: !isMainAxisToEndKey(key, this.#menu.orientation, this.#menu.rtl),
 				loop: this.#menu.loopFocus,
 				allowEscape: this.#allowEscape(),
 				disabledIndices: [],

@@ -45,7 +45,7 @@ function setup(initial: Partial<MutableProps> = {}) {
 		format: undefined,
 		locale: "en-US",
 		ariaLabelledBy: undefined,
-		direction: "ltr",
+		rtl: false,
 		...initial,
 	});
 	const platform = createFakePlatform({ locale: intlLocale });

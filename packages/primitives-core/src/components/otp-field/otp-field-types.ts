@@ -10,7 +10,6 @@ import type {
 	PlatformTypes,
 	REASONS,
 	PlatformEvent,
-	TextDirection,
 	Bound,
 	Platform,
 } from "../../foundation/kernel/index.js";
@@ -206,8 +205,8 @@ export interface OTPFieldStoreProps<T extends PlatformTypes> {
 	readonly form: string | undefined;
 	/** The root's own `aria-labelledby`. */
 	readonly ariaLabelledBy: string | undefined;
-	/** The text direction the field is in. */
-	readonly direction: TextDirection;
+	/** Whether the field's text runs right to left. */
+	readonly rtl: boolean;
 }
 
 /** What an OTP field is given once, when it is built. */

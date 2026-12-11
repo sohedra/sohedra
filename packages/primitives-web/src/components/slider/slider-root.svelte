@@ -101,7 +101,7 @@
 			format,
 			locale,
 			ariaLabelledBy: ariaLabelledBy ?? undefined,
-			direction: direction.current,
+			rtl: direction.current === "rtl",
 		}),
 		{
 			value: bound<SliderValue | undefined>(

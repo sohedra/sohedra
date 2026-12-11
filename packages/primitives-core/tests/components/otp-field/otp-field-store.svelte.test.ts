@@ -53,7 +53,7 @@ const defaults: MutableProps = {
 	name: undefined,
 	form: undefined,
 	ariaLabelledBy: undefined,
-	direction: "ltr",
+	rtl: false,
 };
 
 /** Slots as elements the fake platform orders by creation. */

@@ -16,7 +16,7 @@ describe("ToolbarItemStore", () => {
 	it("disables its groups and items, which can also disable themselves", () => {
 		const props = $state({ disabled: false });
 		const store = new ToolbarStore<FakeTypes>(
-			() => ({ ...props, orientation: undefined, loopFocus: undefined, direction: "ltr" }),
+			() => ({ ...props, orientation: undefined, loopFocus: undefined, rtl: false }),
 			{ order: createFakePlatform().order },
 		);
 		const groupProps = $state({ disabled: undefined as boolean | undefined });
@@ -43,7 +43,7 @@ describe("ToolbarItemStore", () => {
 
 	it("takes its place in the toolbar's items in render order", () => {
 		const store = new ToolbarStore<FakeTypes>(
-			() => ({ disabled: false, orientation: undefined, loopFocus: undefined, direction: "ltr" }),
+			() => ({ disabled: false, orientation: undefined, loopFocus: undefined, rtl: false }),
 			{ order: createFakePlatform().order },
 		);
 		const props = { disabled: undefined, focusableWhenDisabled: undefined };

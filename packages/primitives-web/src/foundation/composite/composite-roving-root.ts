@@ -33,7 +33,7 @@ export function useRovingFocusRoot<Metadata>(roving: RovingFocus<WebTypes, Metad
 		collection.elementAt(index) as HTMLElement | null;
 
 	const scrollToItem = (index: number): void => {
-		scrollIntoViewIfNeeded(root, elementAt(index), roving.rtl ? "rtl" : "ltr", roving.orientation);
+		scrollIntoViewIfNeeded(root, elementAt(index), roving.rtl, roving.orientation);
 	};
 
 	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {

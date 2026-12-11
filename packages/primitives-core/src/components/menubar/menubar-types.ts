@@ -27,6 +27,8 @@ export interface MenubarStoreProps {
 	readonly orientation: MenubarOrientation | undefined;
 	/** Whether the arrows wrap around the ends. */
 	readonly loopFocus: boolean | undefined;
+	/** Whether the text runs right to left: Left and Right swap. */
+	readonly rtl: boolean;
 }
 
 /** What a menubar is given once, from around it. */
@@ -35,6 +37,4 @@ export interface MenubarStoreDeps<T extends PlatformTypes> {
 	readonly scheduler: Scheduler;
 	/** Orders the triggers as the document does. */
 	readonly order: OrderService<T>;
-	/** Whether the text runs right to left: Left and Right swap. */
-	readonly rtl: () => boolean;
 }

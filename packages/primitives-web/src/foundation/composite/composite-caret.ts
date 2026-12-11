@@ -1,5 +1,4 @@
 import type { CaretPosition } from "@sohedra/primitives-core/foundation/composite";
-import type { TextDirection } from "@sohedra/primitives-core/foundation/kernel";
 
 import { isHTMLElement, ownerWindow } from "../kernel/index.js";
 
@@ -29,18 +28,18 @@ export function readCaret(target: EventTarget | null): CaretPosition | null {
 		selectionStart: target.selectionStart,
 		selectionEnd: target.selectionEnd,
 		length: target.value.length,
-		direction: readTextDirection(target),
+		rtl: readRtl(target),
 	};
 }
 
 /**
- * A text field's own direction, from its computed style; `null` for `unicode-bidi: plaintext`,
- * where each paragraph resolves its own direction and the element's may describe another one.
+ * Whether a text field's own text runs right to left, from its computed style; `null` for
+ * `unicode-bidi: plaintext`, where each paragraph resolves its own direction.
  */
-function readTextDirection(field: HTMLInputElement | HTMLTextAreaElement): TextDirection | null {
+function readRtl(field: HTMLInputElement | HTMLTextAreaElement): boolean | null {
 	const style = ownerWindow(field).getComputedStyle(field);
 	if (style.unicodeBidi === "plaintext") {
 		return null;
 	}
-	return style.direction === "rtl" ? "rtl" : "ltr";
+	return style.direction === "rtl";
 }
