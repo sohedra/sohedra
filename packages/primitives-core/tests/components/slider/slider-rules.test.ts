@@ -1,4 +1,4 @@
-// Slider's pure decisions: a value clamped between its neighbours, the keys, a pointer's place on
+// Slider's pure decisions: a value clamped between its neighbours, the moves, a pointer's place on
 // the track, which thumb a press drives, and what a dragged thumb does to the others.
 
 import { describe, expect, it } from "vitest";
@@ -7,8 +7,6 @@ import {
 	getKeyboardValue,
 	getPushedThumbValues,
 	getSliderValue,
-	isCompositeKey,
-	isSliderKey,
 	pickPressedThumb,
 	resolveThumbCollision,
 	trackFraction,
@@ -17,11 +15,11 @@ import type {
 	SliderThumbCollisionBehavior,
 	MeasuredTrack,
 	SliderProposal,
-	SliderKeyFacts,
+	SliderMoveFacts,
 } from "../../../src/components/slider/slider-types.js";
 
-const facts = (overrides: Partial<SliderKeyFacts>): SliderKeyFacts => ({
-	key: "ArrowRight",
+const facts = (overrides: Partial<SliderMoveFacts>): SliderMoveFacts => ({
+	move: "right",
 	shiftKey: false,
 	index: 0,
 	values: [50],
@@ -102,41 +100,33 @@ describe("getSliderValue", () => {
 
 describe("getKeyboardValue", () => {
 	it("steps with the arrows, by largeStep with Shift", () => {
-		expect(getKeyboardValue(facts({ key: "ArrowRight" }))).toBe(51);
-		expect(getKeyboardValue(facts({ key: "ArrowUp" }))).toBe(51);
-		expect(getKeyboardValue(facts({ key: "ArrowLeft" }))).toBe(49);
-		expect(getKeyboardValue(facts({ key: "ArrowDown", shiftKey: true }))).toBe(40);
+		expect(getKeyboardValue(facts({ move: "right" }))).toBe(51);
+		expect(getKeyboardValue(facts({ move: "up" }))).toBe(51);
+		expect(getKeyboardValue(facts({ move: "left" }))).toBe(49);
+		expect(getKeyboardValue(facts({ move: "down", shiftKey: true }))).toBe(40);
 	});
 
 	it("swaps Left and Right in rtl", () => {
-		expect(getKeyboardValue(facts({ key: "ArrowRight", rtl: true }))).toBe(49);
-		expect(getKeyboardValue(facts({ key: "ArrowLeft", rtl: true }))).toBe(51);
+		expect(getKeyboardValue(facts({ move: "right", rtl: true }))).toBe(49);
+		expect(getKeyboardValue(facts({ move: "left", rtl: true }))).toBe(51);
 	});
 
-	it("steps by largeStep with Page Up and Down, within the range", () => {
-		expect(getKeyboardValue(facts({ key: "PageUp", values: [95] }))).toBe(100);
-		expect(getKeyboardValue(facts({ key: "PageDown", values: [5] }))).toBe(0);
+	it("steps by largeStep a page up or down, within the range", () => {
+		expect(getKeyboardValue(facts({ move: "pageUp", values: [95] }))).toBe(100);
+		expect(getKeyboardValue(facts({ move: "pageDown", values: [5] }))).toBe(0);
 	});
 
-	it("goes to the ends with Home and End, or as far as the neighbours allow", () => {
-		expect(getKeyboardValue(facts({ key: "Home" }))).toBe(0);
-		expect(getKeyboardValue(facts({ key: "End" }))).toBe(100);
+	it("goes to the ends with the first and last moves, or as far as the neighbours allow", () => {
+		expect(getKeyboardValue(facts({ move: "first" }))).toBe(0);
+		expect(getKeyboardValue(facts({ move: "last" }))).toBe(100);
 		const range = { values: [20, 60], step: 2, minStepsBetweenValues: 3 };
-		expect(getKeyboardValue(facts({ ...range, key: "End", index: 0 }))).toBe(54);
-		expect(getKeyboardValue(facts({ ...range, key: "Home", index: 1 }))).toBe(26);
+		expect(getKeyboardValue(facts({ ...range, move: "last", index: 0 }))).toBe(54);
+		expect(getKeyboardValue(facts({ ...range, move: "first", index: 1 }))).toBe(26);
 	});
 
 	it("snaps an off-grid value to the step before stepping, at the step's precision", () => {
-		expect(getKeyboardValue(facts({ values: [0.3], step: 0.1, key: "ArrowUp" }))).toBe(0.4);
-		expect(getKeyboardValue(facts({ values: [12], step: 5, key: "ArrowUp" }))).toBe(15);
-	});
-
-	it("ignores other keys", () => {
-		expect(getKeyboardValue(facts({ key: "a" }))).toBeNull();
-		expect(isSliderKey("PageUp")).toBe(true);
-		expect(isSliderKey("Enter")).toBe(false);
-		expect(isCompositeKey("PageUp")).toBe(false);
-		expect(isCompositeKey("Home")).toBe(true);
+		expect(getKeyboardValue(facts({ values: [0.3], step: 0.1, move: "up" }))).toBe(0.4);
+		expect(getKeyboardValue(facts({ values: [12], step: 5, move: "up" }))).toBe(15);
 	});
 });
 

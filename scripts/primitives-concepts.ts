@@ -48,9 +48,13 @@ const DISABLED_COMBINE =
 // `interactive` worked out again: it is one `$derived` on the control's store.
 const INTERACTIVE_AGAIN =
 	/\bget\s+interactive\s*\(|\.disabled\s*\|\|\s*[\w$.#]*\.readOnly\b|\.readOnly\s*\|\|\s*[\w$.#]*\.disabled\b/g;
-// A key's name in core: stores and rules see moves from the `move` unit, never keys (F9).
+// A key's name in core: stores and rules see moves from the `move` unit, never keys (F9). The
+// second pattern catches the other ways to match one: Space or no key, an arrow's prefix, a
+// trimmed key, and a modifier's name.
 const KEY_NAME =
 	/["'](?:Arrow(?:Up|Down|Left|Right)|Home|End|Page(?:Up|Down)|Enter|Escape|Tab|Backspace|Delete)["']/g;
+const KEY_FORM =
+	/\bkey\s*[!=]==\s*(["'])\s?\1|\.(?:startsWith|indexOf)\(\s*["']Arrow|\bkey\.trim\(\)|["'](?:Shift|Control|Alt|Meta)["']/g;
 const MOVE_UNIT = "packages/primitives-core/src/foundation/move/";
 // The whole `Platform` in a block's deps: a block names the services it uses.
 const WHOLE_PLATFORM = /\bplatform\??\s*:\s*Platform\b(?![\w$])/g;
@@ -159,18 +163,20 @@ const EXEMPTIONS: Record<string, string> = {
 	"packages/primitives-web/src/foundation/gesture/gesture-scrollable.ts#flag:allowOverflowIntent":
 		"todo: a named options object (findings row F33, quality pass).",
 	// Moves (F9) and the platform shape, from the restructure's dry run.
+	"packages/primitives-core/src/components/menu/menu-item-store.svelte.ts#key-name":
+		"todo: Space continues a typeahead session, which reads text, not moves; it goes with the lists' keys.",
 	"packages/primitives-core/src/components/navigation-menu/navigation-menu-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
 	"packages/primitives-core/src/components/number-field/number-field-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
 	"packages/primitives-core/src/components/otp-field/otp-field-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
-	"packages/primitives-core/src/components/slider/slider-rules.ts#key-name":
-		"todo: its keys become moves from the move unit, with each platform's key map.",
+	"packages/primitives-core/src/components/select/select-item-store.svelte.ts#key-name":
+		"todo: Space continues a typeahead session, which reads text, not moves; it goes with the lists' keys.",
 	"packages/primitives-core/src/foundation/collection/collection-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
-	"packages/primitives-core/src/foundation/composite/composite-rules.ts#key-name":
-		"todo: its keys become moves from the move unit, with each platform's key map.",
+	"packages/primitives-core/src/foundation/collection/collection-typeahead.ts#key-name":
+		"todo: Space continues a typeahead session, which reads text, not moves; it goes with the lists' keys.",
 	"packages/primitives-core/src/foundation/filter/filter-key-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
 	"packages/primitives-core/src/foundation/kernel/kernel-held-key.ts#key-name":
@@ -231,8 +237,9 @@ export function checkPrimitivesConcepts(root: string): string[] {
 			}
 			if (pkg === "primitives-core" && !file.startsWith(MOVE_UNIT)) {
 				const withStrings = codeText(readFileSync(path, "utf8"), file).code;
-				const key = KEY_NAME.exec(withStrings);
+				const key = KEY_NAME.exec(withStrings) ?? KEY_FORM.exec(withStrings);
 				KEY_NAME.lastIndex = 0;
+				KEY_FORM.lastIndex = 0;
 				if (key !== null) {
 					findings.push({
 						key: `${file}#key-name`,

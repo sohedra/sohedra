@@ -1,4 +1,4 @@
-import { type ModifierKey, RovingFocus } from "../../foundation/composite/index.js";
+import { RovingFocus } from "../../foundation/composite/index.js";
 import {
 	FieldControlLink,
 	type FieldRootView,
@@ -6,6 +6,7 @@ import {
 	type LabelableView,
 } from "../../foundation/form/index.js";
 import { Controllable, type PlatformTypes, watch } from "../../foundation/kernel/index.js";
+import type { MoveModifier } from "../../foundation/move/index.js";
 import type {
 	RadioGroupChangeEventDetails,
 	RadioGroupState,
@@ -16,7 +17,7 @@ import type {
 } from "./radio-group-types.js";
 
 // The arrow keys move between radios with Shift held too.
-const MODIFIER_KEYS: readonly ModifierKey[] = ["Shift"];
+const MODIFIER_KEYS: readonly MoveModifier[] = ["shiftKey"];
 
 /**
  * A radio group's state: the checked value, the roving tab stop between its radios (the checked

@@ -1,31 +1,19 @@
 // RovingFocus: the one tab stop of a group's items, seeded from the active item or off a disabled
-// one, kept on its element as items come and go, moved by the arrow keys and by the pointer when
+// one, kept on its element as items come and go, moved by the arrows and by the pointer when
 // items highlight on hover, none for a disabled group, and the first item to ask taking it early.
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ItemFacts } from "../../../src/foundation/collection/index.js";
 import { RovingFocus, type RovingFocusProps } from "../../../src/foundation/composite/index.js";
-import type { KeyFacts } from "../../../src/foundation/kernel/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform, type FakeTypes } from "../../kit/kit-fake-platform.js";
+import { moveInput } from "../../kit/kit-move.js";
 
 interface Item {
 	readonly name: string;
 	facts: Partial<ItemFacts>;
 	active?: boolean;
-}
-
-function key(value: string, modifiers: Partial<KeyFacts> = {}): KeyFacts {
-	return {
-		key: value,
-		shiftKey: false,
-		ctrlKey: false,
-		altKey: false,
-		metaKey: false,
-		composing: false,
-		...modifiers,
-	};
 }
 
 /**
@@ -48,7 +36,7 @@ function setup(initial: Partial<RovingFocusProps> = {}) {
 	});
 	const store = new RovingFocus<FakeTypes>(() => props, {
 		order: platform.order,
-		modifierKeys: ["Shift"],
+		modifierKeys: ["shiftKey"],
 	});
 	const unregister = new Map<Item, () => void>();
 
@@ -311,34 +299,34 @@ describe("RovingFocus", () => {
 		});
 	});
 
-	describe("keyDown", () => {
+	describe("move", () => {
 		it("moves the highlight with the arrows, wrapping at the ends, and returns the new index", () => {
 			const { store, add } = setup();
 			add(["a", "b", "c"]);
-			expect(store.keyDown(key("ArrowDown"), { textInput: null })).toBe(1);
+			expect(store.move(moveInput("down"), { textInput: null })).toBe(1);
 			expect(store.highlightedIndex).toBe(1);
 			store.highlight(2);
-			expect(store.keyDown(key("ArrowRight"), { textInput: null })).toBe(0);
-			expect(store.keyDown(key("ArrowUp"), { textInput: null })).toBe(2);
+			expect(store.move(moveInput("right"), { textInput: null })).toBe(0);
+			expect(store.move(moveInput("up"), { textInput: null })).toBe(2);
 		});
 
 		it("swaps Left and Right in right-to-left text", () => {
 			const { store, add } = setup({ rtl: true });
 			add(["a", "b"]);
 			expect(store.rtl).toBe(true);
-			expect(store.keyDown(key("ArrowLeft"), { textInput: null })).toBe(1);
+			expect(store.move(moveInput("left"), { textInput: null })).toBe(1);
 		});
 
-		it("moves with the modifiers it allows held, and nothing with others or other keys", () => {
+		it("moves with the modifiers it allows held, and nothing with others or a page", () => {
 			const { store, add } = setup();
 			add(["a", "b"]);
 			expect(
-				store.keyDown(key("ArrowDown", { shiftKey: true }), {
+				store.move(moveInput("down", { shiftKey: true }), {
 					textInput: null,
 				}),
 			).toBe(1);
-			expect(store.keyDown(key("ArrowDown", { ctrlKey: true }), { textInput: null })).toBe(null);
-			expect(store.keyDown(key("Tab"), { textInput: null })).toBe(null);
+			expect(store.move(moveInput("down", { ctrlKey: true }), { textInput: null })).toBe(null);
+			expect(store.move(moveInput("pageUp"), { textInput: null })).toBe(null);
 			expect(store.highlightedIndex).toBe(1);
 		});
 	});

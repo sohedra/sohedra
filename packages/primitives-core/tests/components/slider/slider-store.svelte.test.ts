@@ -29,6 +29,7 @@ import {
 } from "../../kit/kit-fake-platform.js";
 import { fieldStandIn } from "../../kit/kit-form.svelte.js";
 import { intlLocale } from "../../kit/kit-intl-locale.js";
+import { moveInput } from "../../kit/kit-move.js";
 
 const event = { type: "event" } as never;
 
@@ -243,13 +244,12 @@ describe("SliderStore", () => {
 		expect(store.renderBeforeHydration).toBe(false);
 	});
 
-	it("reverses the horizontal keys in rtl and steps by largeStep with Shift", () => {
+	it("reverses the horizontal moves in rtl and steps by largeStep with Shift", () => {
 		const { props, store } = setup({ defaultValue: 50, rtl: true });
-		expect(store.keyValue(0, "ArrowRight", false)).toBe(49);
-		expect(store.keyValue(0, "ArrowLeft", true)).toBe(60);
+		expect(store.keyValue(0, moveInput("right"))).toBe(49);
+		expect(store.keyValue(0, moveInput("left", { shiftKey: true }))).toBe(60);
 		props.rtl = false;
-		expect(store.keyValue(0, "ArrowRight", false)).toBe(51);
-		expect(store.keyValue(0, "Tab", false)).toBeNull();
+		expect(store.keyValue(0, moveInput("right"))).toBe(51);
 	});
 
 	it("names the root's label after its id", () => {
