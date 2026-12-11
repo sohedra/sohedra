@@ -3,8 +3,8 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `74d77f86` (2026-12-11, the types move and the one-word-per-role renames). Until a
-review moves it, `scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `59c7ab89` (2026-12-11, the platform focus record). Until a review moves it,
+`scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
