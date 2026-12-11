@@ -15,7 +15,6 @@ import type {
 	FocusOpeningProps,
 	FocusOpeningDeps,
 	FocusOpenTarget,
-	FocusOpenBlur,
 	FocusEvent,
 } from "./focus-types.js";
 
@@ -33,6 +32,8 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 	// 2. Owned objects
 	readonly #timeout: Timeout;
 	readonly #handoverTimeout: Timeout;
+	readonly #scheduler: Scheduler;
+	#cancelFocusCheck: (() => void) | null = null;
 	// Read when focus arrives and never rendered, so not reactive.
 	#blocked = false;
 	#blockedTrigger: T["element"] | null = null;
@@ -49,6 +50,7 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 			microtask: (callback) => scheduler().microtask(callback),
 			now: () => scheduler().now(),
 		};
+		this.#scheduler = current;
 		this.#timeout = new Timeout(current);
 		this.#handoverTimeout = new Timeout(current);
 	}
@@ -101,12 +103,12 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/**
-	 * The window lost focus while the trigger had it: returning to the page doesn't open a closed
-	 * popup.
+	 * The window lost focus. While the trigger has focus, returning to the page doesn't open a
+	 * closed popup. The window's blur leaves focus on its element, so the record is current.
 	 */
-	windowBlurred = (triggerFocused: boolean): void => {
+	windowBlurred = (): void => {
 		const popup = this.#popup();
-		if (!popup.open && triggerFocused) {
+		if (!popup.open && popup.platform.focus.record.within(popup.anchorElement)) {
 			this.#block(popup.anchorElement);
 		}
 	};
@@ -116,7 +118,10 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 		this.#reset();
 	};
 
-	/** Focus arrived on a trigger. */
+	/**
+	 * Focus arrived on a trigger. Whether it shows as keyboard focus is read from the platform's
+	 * focus record a microtask later, once every platform has reported the move.
+	 */
 	focus = (event: FocusEvent<T>, target: FocusOpenTarget<T>): void => {
 		if (this.#blocked) {
 			if (this.#blockedTrigger === target.trigger) {
@@ -124,7 +129,19 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 			}
 			this.#reset();
 		}
-		if (!target.visible) {
+		this.#cancelFocusCheck?.();
+		this.#cancelFocusCheck = null;
+		const record = this.#popup().platform.focus.record;
+		this.#cancelFocusCheck = this.#scheduler.microtask(() => {
+			this.#cancelFocusCheck = null;
+			if (record.within(target.trigger)) {
+				this.#focused(event, target, record.visible);
+			}
+		});
+	};
+
+	#focused(event: FocusEvent<T>, target: FocusOpenTarget<T>, visible: boolean): void {
+		if (!visible) {
 			return;
 		}
 		const delay = this.#props().delay;
@@ -137,17 +154,22 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 				this.#change(true, event, target.trigger);
 			}
 		});
-	};
+	}
 
 	/**
-	 * Focus left a trigger. Where it went is measured after the window's own blur (`measure`, in a
-	 * task): the popup closes unless focus stays inside, moved to another trigger, or left the page.
+	 * Focus left a trigger. Where it went is read from the platform's focus record after a task:
+	 * the popup closes unless focus is in the popup or the trigger (the window's blur leaves it on
+	 * the trigger), or on another enabled trigger (`isEnabledTrigger`), whose focus decides.
 	 */
-	blur = (event: FocusEvent<T>, measure: () => FocusOpenBlur): void => {
+	blur = (event: FocusEvent<T>, isEnabledTrigger: (element: T["element"]) => boolean): void => {
 		this.#reset();
+		this.#cancelFocusCheck?.();
+		this.#cancelFocusCheck = null;
 		this.#timeout.start(0, () => {
-			const where = measure();
-			if (where.leftPage || where.inside || where.intoTrigger) {
+			const popup = this.#popup();
+			const focus = popup.platform.focus.record;
+			const inside = focus.within(popup.positionerElement) || focus.within(popup.anchorElement);
+			if (inside || (focus.element !== null && isEnabledTrigger(focus.element))) {
 				return;
 			}
 			this.#change(false, event);
@@ -156,6 +178,8 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 
 	/** Drops a pending open or close (the trigger went away). */
 	stop = (): void => {
+		this.#cancelFocusCheck?.();
+		this.#cancelFocusCheck = null;
 		this.#timeout.clear();
 		this.#handoverTimeout.clear();
 	};

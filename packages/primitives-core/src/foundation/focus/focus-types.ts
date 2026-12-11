@@ -35,7 +35,7 @@ export interface FocusPopupView<T extends PlatformTypes = PlatformTypes> extends
 /** What opening on focus reads of the popup it opens and closes. */
 export type FocusOpenView<T extends PlatformTypes = PlatformTypes> = Pick<
 	FocusPopupView<T>,
-	"open" | "anchorElement" | "platform" | "setOpen"
+	"open" | "anchorElement" | "positionerElement" | "platform" | "setOpen"
 >;
 
 /** A trigger's focus props. Read when focus arrives, so they may change freely. */
@@ -54,23 +54,8 @@ export interface FocusOpeningDeps<T extends PlatformTypes = PlatformTypes> {
 export interface FocusOpenTarget<T extends PlatformTypes = PlatformTypes> {
 	/** The trigger element that received focus. */
 	readonly trigger: T["element"];
-	/**
-	 * Whether the focus should show the popup: focus-visible (keyboard) focus, or on platforms that
-	 * can't tell, a keyboard modality or a typeable target.
-	 */
-	readonly visible: boolean;
 	/** Whether focus came from another enabled trigger of the popup. */
 	readonly fromOtherTrigger: boolean;
-}
-
-/** Where focus went after leaving a trigger, measured once it settled. */
-export interface FocusOpenBlur {
-	/** Focus left the page (window blur) while the trigger kept focus. */
-	readonly leftPage: boolean;
-	/** Focus moved into the popup, the trigger or a focus guard bridging into the popup. */
-	readonly inside: boolean;
-	/** Focus moved to another enabled trigger, whose focus handles the open state. */
-	readonly intoTrigger: boolean;
 }
 
 export type FocusEvent<T extends PlatformTypes> = PlatformEvent<T, typeof REASONS.triggerFocus>;

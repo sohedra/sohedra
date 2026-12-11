@@ -47,5 +47,5 @@ export function createTooltip(initial: Partial<TooltipProps> = {}) {
 	});
 	root(() => store.connect());
 	flushSync();
-	return { props, store, scheduler: platform.scheduler };
+	return { props, store, platform, scheduler: platform.scheduler };
 }

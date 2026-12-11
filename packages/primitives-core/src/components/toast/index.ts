@@ -37,4 +37,4 @@ export type {
 	ViewportActivityDeps,
 	ToastViewportView,
 } from "./toast-types.js";
-export { ViewportActivity } from "./toast-viewport-activity.js";
+export { ViewportActivity } from "./toast-viewport-activity.svelte.js";

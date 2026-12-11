@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ToastProviderStore } from "../../../src/components/toast/toast-provider-store.svelte.js";
 import type { ToastProviderStoreProps } from "../../../src/components/toast/toast-types.js";
-import { ViewportActivity } from "../../../src/components/toast/toast-viewport-activity.js";
+import { ViewportActivity } from "../../../src/components/toast/toast-viewport-activity.svelte.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform, fakeElement, moveFocus } from "../../kit/kit-fake-platform.js";
 

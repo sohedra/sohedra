@@ -5,9 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ToastProviderStore } from "../../../src/components/toast/toast-provider-store.svelte.js";
 import type { ToastProviderStoreProps } from "../../../src/components/toast/toast-types.js";
-import { ViewportActivity } from "../../../src/components/toast/toast-viewport-activity.js";
+import { ViewportActivity } from "../../../src/components/toast/toast-viewport-activity.svelte.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform } from "../../kit/kit-fake-platform.js";
+import { createFakePlatform, moveFocus } from "../../kit/kit-fake-platform.js";
 
 type MutableProps = {
 	-readonly [K in keyof ToastProviderStoreProps]: ToastProviderStoreProps[K];
@@ -146,6 +146,26 @@ describe("ViewportActivity", () => {
 		expect(focus).toHaveBeenCalledWith(button, { preventScroll: true });
 	});
 
+	it("follows the window's focus as the platform reports it, once connected", () => {
+		const { platform, store, intent } = setup();
+		root(() => intent.connect());
+		flushSync();
+		store.addToast({ id: "a" });
+
+		moveFocus(platform, null, { appFocused: false });
+		platform.scheduler.runMicrotasks();
+		flushSync();
+		expect(store.windowFocused).toBe(false);
+		platform.scheduler.advance(2000);
+		expect(toastsLeft(store)).toBe(1);
+
+		moveFocus(platform, null, { appFocused: true });
+		platform.scheduler.runMicrotasks();
+		flushSync();
+		platform.scheduler.advance(0);
+		expect(store.windowFocused).toBe(true);
+	});
+
 	it("pauses while the window is blurred and resumes a task after it comes back", () => {
 		const { platform, store, intent } = setup();
 		store.addToast({ id: "a" });
@@ -216,11 +236,13 @@ describe("ViewportActivity", () => {
 		expect(toastsLeft(store)).toBe(1);
 	});
 
-	it("drops a pending window focus update on disconnect", () => {
+	it("drops a pending window focus update when the viewport goes", () => {
 		const { platform, store, intent } = setup();
+		const destroy = root(() => intent.connect());
+		flushSync();
 		intent.windowBlurred();
 		intent.windowFocused();
-		intent.disconnect();
+		destroy();
 		platform.scheduler.advance(10);
 		expect(store.windowFocused).toBe(false);
 	});

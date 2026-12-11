@@ -1,4 +1,4 @@
-import { type PlatformTypes, Timeout } from "../../foundation/kernel/index.js";
+import { type PlatformTypes, Timeout, watch } from "../../foundation/kernel/index.js";
 import type { ToastViewportView, ViewportActivityDeps } from "./toast-types.js";
 
 /**
@@ -161,8 +161,15 @@ export class ViewportActivity<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	// 5. Lifetime
-	/** The viewport's listeners stopped: a pending window focus update is dropped. */
-	disconnect(): void {
-		this.#windowFocusTimeout.clear();
+	/** Follows the window's focus from the platform's focus record. Called once by the viewport. */
+	connect(): void {
+		// A toast added while the window is in the background waits for it to come back.
+		watch(
+			() => this.#provider.platform.focus.record.appFocused,
+			(focused) => (focused ? this.windowFocused() : this.windowBlurred()),
+			{ lazy: true },
+		);
+		// A pending window focus update never outlives the viewport.
+		$effect(() => () => this.#windowFocusTimeout.clear());
 	}
 }
