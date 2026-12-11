@@ -29,5 +29,5 @@ export interface FormStoreProps {
 /** What a form is given once, when it is built. */
 export interface FormStoreDeps<T extends PlatformTypes> {
 	/** The platform: document order and focus for the first invalid field. */
-	readonly platform: Platform<T>;
+	readonly platform: Pick<Platform<T>, "order" | "focus">;
 }

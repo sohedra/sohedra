@@ -49,7 +49,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #field: FieldRootView<T>;
 	readonly #fieldset: FieldsetView;
 	/** The platform: the slots' order, focus, the leave wait and form submission. */
-	readonly platform: Platform<T>;
+	readonly platform: Pick<Platform<T>, "order" | "focus" | "scheduler" | "form">;
 
 	// 2. Owned objects
 	/** The user's accepted entries: the platform's hidden input announces each. */

@@ -176,7 +176,6 @@ export interface NumberFieldWheelFacts {
 
 /** What text entry reads and calls on its number field: `NumberFieldStore` is one. */
 export interface NumberFieldTextEntryView<T extends PlatformTypes = PlatformTypes> {
-	readonly platform: Platform<T>;
 	readonly field: FieldRootView<T>;
 	readonly link: FieldControlLink<T>;
 	readonly name: string | undefined;
@@ -218,6 +217,8 @@ export interface NumberFieldTextEntryView<T extends PlatformTypes = PlatformType
 export interface NumberFieldTextEntryDeps<T extends PlatformTypes> {
 	/** The number field the text is entered into. */
 	readonly root: NumberFieldTextEntryView<T>;
+	/** The platform: its locale service parses and formats, its focus says where the text is. */
+	readonly platform: Pick<Platform<T>, "locale" | "focus">;
 }
 
 /** The NumberField.Root props the store reads. The `value` binding is one of the deps. */
@@ -278,8 +279,8 @@ export interface NumberFieldStoreDeps<T extends PlatformTypes> {
 	readonly labelable: LabelableView;
 	/** The input's id when neither the `id` prop nor the labelable gives one. */
 	readonly defaultId: string;
-	/** The platform: its locale service formats and parses, its scheduler times the steppers. */
-	readonly platform: Platform<T>;
+	/** The platform: its locale service formats and parses, its focus says where the text is. */
+	readonly platform: Pick<Platform<T>, "locale" | "focus">;
 }
 
 /** A step: how far, which way, why, and from which value. */
@@ -350,4 +351,6 @@ export interface NumberFieldStepperStoreDeps<T extends PlatformTypes> {
 	readonly listeners: PressAndHoldListeners<StepperPressFacts<T>>;
 	/** Whether the stepper increments (NumberField.Increment) or decrements. */
 	readonly isIncrement: boolean;
+	/** The platform: its scheduler times a hold, its locale service parses the typed text. */
+	readonly platform: Pick<Platform<T>, "scheduler" | "locale">;
 }

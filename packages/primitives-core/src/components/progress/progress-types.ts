@@ -41,7 +41,7 @@ export interface ProgressStoreProps {
 /** What a progress bar is given once, when it is built. */
 export interface ProgressStoreDeps<T extends PlatformTypes> {
 	/** The platform, whose locale service formats the value. */
-	readonly platform: Platform<T>;
+	readonly platform: Pick<Platform<T>, "locale">;
 	/** The id a Progress.Label takes unless it is given one: named from the first render on. */
 	readonly labelId: string;
 }

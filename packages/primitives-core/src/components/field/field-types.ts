@@ -136,7 +136,7 @@ export interface FieldErrorStoreDeps<T extends PlatformTypes> {
 	/** The field the error belongs to. */
 	readonly field: FieldRootView<T>;
 	/** The platform: its scheduler times the presence. */
-	readonly platform: Platform<T>;
+	readonly platform: Pick<Platform<T>, "scheduler">;
 }
 
 /** The Field.Item props the store reads. */
@@ -215,7 +215,7 @@ export interface FieldStoreDeps<T extends PlatformTypes> {
 	/** Reads the native validity of {@link FieldStore.inputs}: supplied by the platform. */
 	readonly validitySource: ValiditySource;
 	/** The platform: its scheduler times the debounce. */
-	readonly platform: Platform<T>;
+	readonly platform: Pick<Platform<T>, "scheduler">;
 }
 
 /** What a Field.Validity is given once, when it is built. */
@@ -223,5 +223,5 @@ export interface FieldValidityStoreDeps<T extends PlatformTypes> {
 	/** The field whose validity it shows. */
 	readonly field: FieldRootView<T>;
 	/** The platform: its scheduler times the presence. */
-	readonly platform: Platform<T>;
+	readonly platform: Pick<Platform<T>, "scheduler">;
 }

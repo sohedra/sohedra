@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { NumberFieldStepperStore } from "@sohedra/primitives-core/number-field";
 
-	import { Part, type WebTypes } from "../../foundation/kernel/index.js";
+	import { Part, webPlatform, type WebTypes } from "../../foundation/kernel/index.js";
 	import { pressAndHoldListeners } from "../../foundation/press/index.js";
 	import { numberFieldStateMapping } from "./number-field-attributes.js";
 	import { NumberFieldRootContext } from "./number-field-context.js";
@@ -29,6 +29,7 @@
 			// A hold's release anywhere in the input's window ends it.
 			listeners: pressAndHoldListeners(() => numberField.input as Element | null, stepperInput),
 			isIncrement: false,
+			platform: webPlatform,
 		},
 	);
 

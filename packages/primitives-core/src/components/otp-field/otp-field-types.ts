@@ -222,7 +222,7 @@ export interface OTPFieldStoreDeps<T extends PlatformTypes> {
 	/** The first slot's id when neither the `id` prop nor the labelable gives one. */
 	readonly defaultId: string;
 	/** The platform: the slots' order, focus, the leave wait and form submission. */
-	readonly platform: Platform<T>;
+	readonly platform: Pick<Platform<T>, "order" | "focus" | "scheduler" | "form">;
 }
 
 /** What an OTPField.Input is given once, when it is built. */

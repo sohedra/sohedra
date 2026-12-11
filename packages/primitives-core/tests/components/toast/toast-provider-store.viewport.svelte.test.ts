@@ -26,7 +26,7 @@ function setup(timeout = 1000) {
 	});
 	root(() => store.connect());
 	flushSync();
-	const intent = new ViewportActivity({ provider: store });
+	const intent = new ViewportActivity({ provider: store, platform });
 	return { platform, store, intent, focus };
 }
 

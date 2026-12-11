@@ -58,7 +58,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	/** The labelable the slider is in. */
 	readonly labelable: LabelableView;
 	/** The platform: its document order sorts the thumbs, its locale service formats the values. */
-	readonly platform: Platform<T>;
+	readonly platform: Pick<Platform<T>, "order" | "focus" | "scheduler" | "locale">;
 
 	// 2. Owned objects
 	/**

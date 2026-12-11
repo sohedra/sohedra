@@ -276,8 +276,8 @@ export interface ToastProviderStoreProps {
 
 /** What the toasts are given once. */
 export interface ToastProviderStoreDeps<T extends PlatformTypes = PlatformTypes> {
-	/** The platform: its clock for the timers and its focus for a closing toast's successor. */
-	readonly platform: Platform<T>;
+	/** The platform: its clock for the timers, its focus and tree for a closing toast's successor. */
+	readonly platform: Pick<Platform<T>, "scheduler" | "focus" | "tree">;
 	/**
 	 * Moves focus back to `element`, where it was before the toasts took it, without scrolling.
 	 * Returns whether focus went there (a host that reports focus late: whether `element` takes it).
@@ -336,8 +336,6 @@ export interface ToastLifecycleStep {
 
 /** What Toast.Viewport's store reads from and asks of the provider's toasts (`ToastProviderStore`). */
 export interface ToastViewportView<T extends PlatformTypes = PlatformTypes> {
-	/** The platform: its clock and its focus. */
-	readonly platform: Platform<T>;
 	/** The toasts, newest first. */
 	readonly toasts: readonly StoredToast<object, T>[];
 	/** Whether keyboard focus is in the viewport. */
@@ -370,4 +368,6 @@ export interface ToastViewportView<T extends PlatformTypes = PlatformTypes> {
 export interface ViewportActivityDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The toasts of the Toast.Provider the viewport renders in. */
 	readonly provider: ToastViewportView<T>;
+	/** The platform: its clock for the window's focus and its focus for the toasts. */
+	readonly platform: Pick<Platform<T>, "scheduler" | "focus">;
 }

@@ -1,4 +1,9 @@
-import { type PlatformTypes, Timeout, watch } from "../../foundation/kernel/index.js";
+import {
+	type FocusService,
+	type PlatformTypes,
+	Timeout,
+	watch,
+} from "../../foundation/kernel/index.js";
 import type { ToastViewportView, ViewportActivityDeps } from "./toast-types.js";
 
 /**
@@ -10,6 +15,7 @@ import type { ToastViewportView, ViewportActivityDeps } from "./toast-types.js";
 export class ViewportActivity<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #provider: ToastViewportView<T>;
+	readonly #focus: FocusService<T>;
 
 	// 2. Owned objects
 	readonly #windowFocusTimeout: Timeout;
@@ -22,7 +28,8 @@ export class ViewportActivity<T extends PlatformTypes = PlatformTypes> {
 	/** Pure: reads nothing until an intent runs. */
 	constructor(deps: ViewportActivityDeps<T>) {
 		this.#provider = deps.provider;
-		this.#windowFocusTimeout = new Timeout(deps.provider.platform.scheduler);
+		this.#focus = deps.platform.focus;
+		this.#windowFocusTimeout = new Timeout(deps.platform.scheduler);
 	}
 
 	// 4. Intents
@@ -111,7 +118,7 @@ export class ViewportActivity<T extends PlatformTypes = PlatformTypes> {
 		}
 		const element = first.ref?.current;
 		if (element) {
-			this.#provider.platform.focus.focus(element);
+			this.#focus.focus(element);
 		}
 	};
 
@@ -131,7 +138,7 @@ export class ViewportActivity<T extends PlatformTypes = PlatformTypes> {
 		const viewport = this.#provider.viewport;
 		this.#provider.setPrevFocusElement(activeElement);
 		if (viewport) {
-			this.#provider.platform.focus.focus(viewport, { preventScroll: true, focusVisible: true });
+			this.#focus.focus(viewport, { preventScroll: true, focusVisible: true });
 		}
 	};
 
@@ -163,12 +170,12 @@ export class ViewportActivity<T extends PlatformTypes = PlatformTypes> {
 	// 5. Lifetime
 	/** Follows the window's focus from the platform's focus record. Called once by the viewport. */
 	connect(): void {
-		if (!this.#provider.platform.focus.record.appFocused) {
+		if (!this.#focus.record.appFocused) {
 			this.windowBlurred();
 		}
 		// A toast added while the window is in the background waits for it to come back.
 		watch(
-			() => this.#provider.platform.focus.record.appFocused,
+			() => this.#focus.record.appFocused,
 			(focused) => (focused ? this.windowFocused() : this.windowBlurred()),
 			{ lazy: true },
 		);

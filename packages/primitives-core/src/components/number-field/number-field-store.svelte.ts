@@ -46,8 +46,8 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #props: () => NumberFieldStoreProps<T>;
 	readonly #field: FieldRootView<T>;
 	readonly #fieldset: FieldsetView;
-	/** The platform: its locale service formats and parses, its scheduler times the steppers. */
-	readonly platform: Platform<T>;
+	/** The platform: its locale service formats and parses, its focus says where the text is. */
+	readonly platform: Pick<Platform<T>, "locale" | "focus">;
 
 	// 2. Owned objects
 	/**
@@ -189,7 +189,7 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 			labelable: deps.labelable,
 			defaultId: deps.defaultId,
 		});
-		this.textEntry = new NumberFieldTextEntry<T>({ root: this });
+		this.textEntry = new NumberFieldTextEntry<T>({ root: this, platform: deps.platform });
 	}
 
 	/** The field the number field is in. */

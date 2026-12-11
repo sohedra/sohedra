@@ -5,6 +5,7 @@ import {
 	createChangeEventDetails,
 	type KeyFacts,
 	type PlatformEvent,
+	type Platform,
 	type PlatformTypes,
 	REASONS,
 	warn,
@@ -40,17 +41,19 @@ const PLAIN_WHEEL: NumberFieldWheelFacts = { zoom: false };
 export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #store: NumberFieldTextEntryView<T>;
+	readonly #platform: Pick<Platform<T>, "locale" | "focus">;
 
 	/** Pure: reads nothing until an intent runs. */
 	constructor(deps: NumberFieldTextEntryDeps<T>) {
 		this.#store = deps.root;
+		this.#platform = deps.platform;
 	}
 
 	/** The locale, format and range typed characters are checked against. */
 	get typingContext(): TypingContext {
 		const store = this.#store;
 		return {
-			locale: store.platform.locale,
+			locale: this.#platform.locale,
 			locales: store.locale,
 			format: store.format,
 			minWithDefault: store.minWithDefault,
@@ -60,7 +63,7 @@ export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 
 	#parse(text: string): number | null {
 		const store = this.#store;
-		return parseNumber(store.platform.locale, text, store.locale, store.format);
+		return parseNumber(this.#platform.locale, text, store.locale, store.format);
 	}
 
 	// 4. Intents
@@ -214,7 +217,7 @@ export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 		source: NumberFieldWheelFacts = PLAIN_WHEEL,
 	): boolean => {
 		const store = this.#store;
-		if (source.zoom || !store.platform.focus.record.within(store.input)) {
+		if (source.zoom || !this.#platform.focus.record.within(store.input)) {
 			return false;
 		}
 		if (!store.interactive || !store.allowWheelScrub) {
@@ -294,7 +297,7 @@ export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 			// The text is only the formatted value: keep the value's full precision.
 			committed = value;
 		} else if (hasRoundingOptions) {
-			committed = removeFloatingPointErrors(store.platform.locale, parsed, format);
+			committed = removeFloatingPointErrors(this.#platform.locale, parsed, format);
 		} else {
 			committed = parsed;
 		}
@@ -319,7 +322,7 @@ export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 		}
 		// The display is now the formatted committed value (it may differ from the stored one when
 		// a parent declined the change).
-		const canonical = formatNumber(store.platform.locale, committedValue, store.locale, format);
+		const canonical = formatNumber(this.#platform.locale, committedValue, store.locale, format);
 		if (store.inputValue !== canonical) {
 			store.releaseText(canonical);
 		}
