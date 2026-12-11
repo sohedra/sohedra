@@ -1,7 +1,8 @@
 # @sohedra/primitives-lynx
 
 Headless, accessible components for Svelte on Lynx, over the stores of `@sohedra/primitives-core`,
-for native iOS and Android apps built with `@sohedra/lynx`. So far it holds Popover.
+for native iOS and Android apps built with `@sohedra/lynx`. So far it holds Popover and
+DirectionProvider.
 
 Private: it isn't published yet, and its API may change without notice.
 
