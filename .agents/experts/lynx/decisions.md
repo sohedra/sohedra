@@ -4,8 +4,9 @@ What's already decided about the binding, the modules and the Lynx primitives, a
 open. The expert never re-raises a **Settled** item as a finding.
 
 Last reviewed: `b99cb607` (2026-12-11, Combobox's typing and inline blur moved to core; Menu's
-submenu filter close and Clear's disabled value moved to core on its branch). Until a review moves
-it, `scripts/expert-scope.ts` reports what changed since.
+submenu filter close and Clear's disabled value moved to core on its branch; the handle search in
+core on the terminal Popover's branch at `a1403381`). Until a review moves it,
+`scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 

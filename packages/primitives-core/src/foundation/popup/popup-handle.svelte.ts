@@ -136,8 +136,8 @@ export class PopupHandle<Store extends HandleAttachableStore> {
 		// fallback store, so search them all, newest first.
 		let trigger: object | undefined;
 		if (triggerId) {
-			for (let i = this.#attachments.length - 1; i >= 0 && !trigger; i -= 1) {
-				trigger = this.#attachments[i].store.popup.triggers.getById(triggerId);
+			for (const { store } of [...this.#attachments].reverse()) {
+				trigger ??= store.popup.triggers.getById(triggerId);
 			}
 			trigger ??= this.#fallback.popup.triggers.getById(triggerId);
 		}

@@ -1,0 +1,125 @@
+import type { OpenTUIElements } from "@sohedra/opentui/elements";
+import type {
+	PopoverRootChangeEventDetails as PlatformPopoverRootChangeEventDetails,
+	PopoverHandle,
+	PopoverPopupState,
+	PopoverPortalState,
+	PopoverPositionerState,
+	PopoverRootChangeEventReason,
+	PopoverRootState,
+	PopoverTriggerState,
+} from "@sohedra/primitives-core/popover";
+import type { Snippet } from "svelte";
+
+import type { OpenTUITypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
+import type { AnchoredPositionerProps } from "../../foundation/position/index.js";
+
+export type {
+	PopoverHandle,
+	PopoverPopupState,
+	PopoverPortalState,
+	PopoverPositionerState,
+	PopoverRootChangeEventReason,
+	PopoverRootState,
+	PopoverTriggerState,
+};
+
+/** The details of an open change: why and how it happened, and `cancel()` to refuse it. */
+export type PopoverRootChangeEventDetails = PlatformPopoverRootChangeEventDetails<OpenTUITypes>;
+
+/** A part on a box: the box's options, except those the part sets itself, and its state. */
+type BoxProps<State, Own extends string = never> = SohedraComponentProps<
+	Omit<OpenTUIElements["box"], Own>,
+	State
+>;
+
+/** The props of Popover.Root. */
+export interface PopoverRootProps<Payload = unknown> {
+	/**
+	 * Whether the popover is initially open.
+	 *
+	 * To render a controlled popover, use the `open` prop instead.
+	 * @default false
+	 */
+	defaultOpen?: boolean | undefined;
+	/** Whether the popover is currently open (`bind:open`). */
+	open?: boolean | undefined;
+	/** Event handler called when the popover is opened or closed. */
+	onOpenChange?: ((open: boolean, eventDetails: PopoverRootChangeEventDetails) => void) | undefined;
+	/** Event handler called after any animations complete when the popover is opened or closed. */
+	onOpenChangeComplete?: ((open: boolean) => void) | undefined;
+	/**
+	 * Determines if the popover enters a modal state when open. A terminal has no page scroll to
+	 * lock and no focus trap yet: the popover's store reads it.
+	 * @default false
+	 */
+	modal?: boolean | "trap-focus" | undefined;
+	/**
+	 * ID of the trigger that the popover is associated with.
+	 * This is useful in conjunction with the `open` prop to create a controlled popover.
+	 */
+	triggerId?: string | null | undefined;
+	/**
+	 * ID of the trigger that the popover is associated with.
+	 * This is useful in conjunction with the `defaultOpen` prop to create an initially open popover.
+	 */
+	defaultTriggerId?: string | null | undefined;
+	/**
+	 * A handle to associate the popover with a trigger.
+	 * If specified, allows external triggers to control the popover's open state.
+	 */
+	handle?: PopoverHandle<Payload> | undefined;
+	/** The content of the popover; receives the `payload` of the active trigger. */
+	children?: Snippet<[{ payload: Payload | undefined }]> | undefined;
+}
+
+/** The imperative actions on `bind:this` of a Popover.Root. */
+export interface PopoverRootActions {
+	/** Ends the closing phase of the popover. */
+	unmount: () => void;
+	/** Closes the popover. */
+	close: () => void;
+}
+
+/**
+ * The props of Popover.Trigger. A terminal has no native button (`nativeButton`); a trigger outside
+ * its Root (`handle`) and the hover props (`openOnHover`, `delay`, `closeDelay`) are still to come.
+ */
+export interface PopoverTriggerProps<Payload = unknown> extends BoxProps<
+	PopoverTriggerState,
+	"focusable" | "focused" | "onKeyDown" | "onMouseDown" | "onMouseUp" | "onMouseOut"
+> {
+	/** A payload to pass to the popover when it is opened. */
+	payload?: Payload | undefined;
+	/**
+	 * ID of the trigger. It is also used to specify the active trigger for the popover in
+	 * controlled mode (with the Popover.Root `triggerId` prop).
+	 */
+	id?: string | undefined;
+	/**
+	 * Whether the component should ignore user interaction.
+	 * @default false
+	 */
+	disabled?: boolean | undefined;
+}
+
+/**
+ * The props of Popover.Portal. A terminal has one place for a popup's layer, the renderer's root
+ * (`container`).
+ */
+export interface PopoverPortalProps extends BoxProps<PopoverPortalState, "position"> {
+	/**
+	 * Whether to keep the portal mounted while the popup is hidden.
+	 * @default false
+	 */
+	keepMounted?: boolean | undefined;
+}
+
+/** The props of Popover.Positioner. */
+export interface PopoverPositionerProps extends AnchoredPositionerProps<PopoverPositionerState> {}
+
+/**
+ * The props of Popover.Popup. Moving focus into the popup and back (`initialFocus`,
+ * `finalFocus`) is still to come in a terminal.
+ */
+export interface PopoverPopupProps extends BoxProps<PopoverPopupState> {}

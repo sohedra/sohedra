@@ -1,7 +1,7 @@
 # @sohedra/primitives-opentui
 
-The primitives in the terminal, on OpenTUI. So far Tabs, and the terminal's key map, which turns a
-key into the move core's stores read. `playgrounds/opentui` runs them in a terminal.
+The primitives in the terminal, on OpenTUI. So far Popover and Tabs, and the terminal's key map,
+which turns a key into the move core's stores read. `playgrounds/opentui` runs them in a terminal.
 
 Private: it isn't published yet, and its API may change without notice.
 

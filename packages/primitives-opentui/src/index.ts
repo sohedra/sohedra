@@ -1,5 +1,6 @@
 // The terminal's primitives, on OpenTUI: every component's exports, then the key map, a key press
 // to the move core reads.
+export * from "./components/popover/index.js";
 export * from "./components/tabs/index.js";
 export { readMove } from "./foundation/move/index.js";
 export type { KeyPress } from "./foundation/move/index.js";

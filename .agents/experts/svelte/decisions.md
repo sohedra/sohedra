@@ -4,8 +4,9 @@ What's already decided about the primitives' Svelte, and what's known and open. 
 re-raises a **Settled** item as a finding.
 
 Last reviewed: `b99cb607` (2026-12-11, Combobox's typing and inline blur moved to core; Menu's
-submenu filter close and Clear's disabled value moved to core on its branch). Until a review moves
-it, `scripts/expert-scope.ts` reports what changed since.
+submenu filter close and Clear's disabled value moved to core on its branch; terminal Popover and
+the binding's layer mount on the terminal Popover's branch at `a1403381`). Until a review moves it,
+`scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
