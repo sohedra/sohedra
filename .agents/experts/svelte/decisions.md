@@ -3,8 +3,9 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `4dd85f1f` (2026-12-11, the terminal Platform, Tabs on OpenTUI and its playground).
-Until a review moves it, `scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `2e5cb35e` (2026-12-11, the Lynx DirectionProvider; the terminal Platform, Tabs and
+its playground on its branch at `4dd85f1f`). Until a review moves it, `scripts/expert-scope.ts`
+reports what changed since.
 
 ## Settled
 

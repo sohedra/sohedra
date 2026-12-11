@@ -19,6 +19,7 @@ const CORE_MEASURE =
 
 const todo = "todo: not mirrored yet; mirror it or give the platform's reason.";
 const dom = "The DOM's own: no other platform has this API.";
+const noDirection = "todo: the terminal has no DirectionProvider yet.";
 
 /** Files one platform has in a folder another platform has too, keyed `<package>/<path>`. */
 const PLATFORM_ONLY: Record<string, string> = {
@@ -45,6 +46,8 @@ const PLATFORM_ONLY: Record<string, string> = {
 		"tabs-indicator.svelte",
 		"tabs-list-layout.svelte.ts",
 	]),
+	...only("primitives-web", "foundation/kernel", noDirection, ["kernel-direction.ts"]),
+	...only("primitives-lynx", "foundation/kernel", noDirection, ["kernel-direction.ts"]),
 	...only("primitives-web", "foundation/kernel", dom, [
 		"kernel-csp.ts",
 		"kernel-dom.ts",
@@ -68,7 +71,6 @@ const PLATFORM_ONLY: Record<string, string> = {
 		"kernel-attachment-props.ts",
 		"kernel-change-details.ts",
 		"kernel-claim.svelte.ts",
-		"kernel-direction.ts",
 		"kernel-event.ts",
 		"kernel-focus-queue.ts",
 		"kernel-focus-record.ts",

@@ -32,6 +32,11 @@
 			"svelte": "./src/index.ts",
 			"default": "./src/index.ts"
 		},
+		"./direction-provider": {
+			"types": "./src/components/direction-provider/index.ts",
+			"svelte": "./src/components/direction-provider/index.ts",
+			"default": "./src/components/direction-provider/index.ts"
+		},
 		"./popover": {
 			"types": "./src/components/popover/index.ts",
 			"svelte": "./src/components/popover/index.ts",
@@ -44,6 +49,11 @@
 				"types": "./dist/index.d.ts",
 				"svelte": "./dist/index.js",
 				"default": "./dist/index.js"
+			},
+			"./direction-provider": {
+				"types": "./dist/components/direction-provider/index.d.ts",
+				"svelte": "./dist/components/direction-provider/index.js",
+				"default": "./dist/components/direction-provider/index.js"
 			},
 			"./popover": {
 				"types": "./dist/components/popover/index.d.ts",

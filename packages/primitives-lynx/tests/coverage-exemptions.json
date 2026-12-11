@@ -1,4 +1,7 @@
 {
+	"direction-provider": {
+		"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in direction-provider.direction."
+	},
 	"popover": {
 		"conformance": "Core's tests cover Popover's behavior on every platform; Lynx tests its wiring and what only Lynx has."
 	}
