@@ -3,7 +3,7 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `c264878b` (2026-12-11, flushSync in core). Until a review moves it,
+Last reviewed: `f79e9424` (2026-12-11, the OpenTUI binding, #92). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -77,6 +77,19 @@ Last reviewed: `c264878b` (2026-12-11, flushSync in core). Until a review moves 
   DirectionProvider share it as public vocabulary.
 
 ## Known and open (don't report again, check whether fixed)
+
+- **OpenTUI binding: svelte-check flags camelCase attributes** (`<box backgroundColor>`): svelte2tsx
+  lowercases element attributes outside the `foreign` namespace, which Svelte 5 refuses. Needs a
+  decision (lowercase aliases in `types/elements.d.ts`, or a svelte2tsx change) and a svelte-check
+  run over a fixture; `<box />` warnings go with a documented `svelte.config.js`.
+- **OpenTUI binding: the loaders drop Svelte's compile warnings** and read no `svelte.config.js`, so
+  `experimental.async` can't be turned on.
+- **OpenTUI binding: `render` doesn't return the component's exports**; an API decision for the
+  owner.
+- **OpenTUI binding: on Bun, a `.svelte.ts` file's stack lines are off:** `Bun.Transpiler` drops
+  lines and the map points at its output.
+- **OpenTUI binding: `useRenderer().width` isn't reactive**; a `createSubscriber` terminal size
+  would be.
 
 - **A server-rendered Switch has no accessible name until it hydrates.**
 - **`<Popover.Popup id={null}>`** (Svelte's attribute types allow `null`) renders no id while the

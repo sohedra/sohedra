@@ -1,10 +1,10 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"description": "Renovate opens pull requests that merge themselves once CI passes for dev dependencies' minor and patch updates and for the workflows' actions, zizmor, typos and Bun, and pull requests that wait for a person for pnpm/setup and lockfile maintenance. The polyfill folder's packages open one pull request that waits for a person. Everything else waits on the Dependency Dashboard: peers of @sohedra/lynx and their dev copies, Lynx, majors, runtime dependencies, pnpm, Node.js. svelte-without-renderers never updates. Security fixes keep Renovate's default: they open a pull request at once, whatever the rule; only a dev dependency's merges itself.",
+	"description": "Renovate opens pull requests that merge themselves once CI passes for dev dependencies' minor and patch updates and for the workflows' actions, zizmor, typos and Bun, and pull requests that wait for a person for pnpm/setup and lockfile maintenance. The polyfill folder's packages open one pull request that waits for a person. Everything else waits on the Dependency Dashboard: peers of each binding and their dev copies, Lynx, majors, runtime dependencies, pnpm, Node.js. svelte-without-renderers never updates. Security fixes keep Renovate's default: they open a pull request at once, whatever the rule; only a dev dependency's merges itself.",
 	"extends": ["github>sohedra/.github:renovate-preset"],
 	"dependencyDashboardApproval": true,
 	"dependencyDashboard": {
-		"header": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.\n\nAn entry for a peer of `@sohedra/lynx` is a signal to widen its peer range by hand; never approve it."
+		"header": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.\n\nAn entry for a peer of a binding (`@sohedra/lynx`, `@sohedra/opentui`) is a signal to widen its peer range by hand; never approve it."
 	},
 	"commitMessageTopic": "{{{depName}}}",
 	"automergeStrategy": "squash",

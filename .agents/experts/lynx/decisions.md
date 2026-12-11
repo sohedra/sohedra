@@ -3,7 +3,7 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `c264878b` (2026-12-11, flushSync in core). Until a review moves it,
+Last reviewed: `f79e9424` (2026-12-11, the OpenTUI binding, #92). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled

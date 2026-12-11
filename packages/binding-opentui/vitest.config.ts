@@ -7,8 +7,8 @@ import { compileComponent, compileRuneModule } from "./src/build/compile.ts";
 // frame it draws. OpenTUI's core is native code, reached through Node's FFI, which Node.js before
 // 26.13 keeps behind `--experimental-ffi`: each test file runs in a child process with the flag.
 
-/** Svelte's client runtime, which a custom renderer runs on, instead of its server one. */
-const CONDITIONS = ["svelte-custom-renderer", "node", "import", "default"];
+/** Svelte's client runtime, which a custom renderer runs on, in its development build. */
+const CONDITIONS = ["svelte-custom-renderer", "development", "node", "import", "default"];
 
 /** Compiles the tests' components as the loaders do. */
 const svelteOpenTUI: Plugin = {
