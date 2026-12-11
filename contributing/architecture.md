@@ -347,7 +347,8 @@ Planned: `scroll`, with the `scroll` unit, and `announce`, for F10.
 - Where the tree and the screen differ, a platform's `order` says which it returns. Inside a
   recycling list the data gives the order.
 - A handle's detached store runs on `inertPlatform`, which does nothing; it is also the tests'
-  default.
+  default. A detached trigger's own blocks take the page's platform, so a delayed focus open started
+  before a Root attaches opens that Root.
 
 **Platform halves.** Each core unit's types file lists what a platform supplies: that list, not the
 web's exports, is the reference. Each platform's `foundation/<unit>/` exports the same names for

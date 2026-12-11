@@ -68,7 +68,7 @@ export class NavigationMenuContentStore<T extends PlatformTypes = PlatformTypes>
 		this.#props = props;
 		this.#root = deps.root;
 		this.presence = new Presence(() => ({ open: this.open }), {
-			scheduler: deps.root.popup.platform.scheduler,
+			scheduler: deps.scheduler,
 		});
 	}
 

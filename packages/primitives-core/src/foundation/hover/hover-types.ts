@@ -128,9 +128,11 @@ export interface SafePolygonSessionDeps<T extends PlatformTypes = PlatformTypes>
 	/** Where the pointer left the trigger, against the popup's side. */
 	readonly polygon: SafePolygon;
 	/** The popup the pointer travels to: an open child keeps it open. */
-	readonly popup: Pick<HoverPopupView<T>, "tree" | "nodeId" | "platform">;
+	readonly popup: Pick<HoverPopupView<T>, "tree" | "nodeId">;
 	/** Closes the popup. */
 	readonly close: () => void;
+	/** The platform's clock and timers: a move's time, the close-soon wait. */
+	readonly scheduler: Scheduler;
 }
 
 /** A trigger's hover props. Read when a pointer event arrives, so they may change freely. */
@@ -192,6 +194,8 @@ export interface HoverTriggerLeave<T extends PlatformTypes = PlatformTypes> {
 export interface TriggerHoverDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The popup it opens and closes: a function, since a handle can give the trigger another. */
 	readonly popup: () => HoverPopupView<T>;
+	/** The platform's clock and timers: the safe polygon's moves and its close-soon wait. */
+	readonly scheduler: Scheduler;
 }
 
 /** The popup element's hover props. Read when a pointer event arrives. */
@@ -206,4 +210,6 @@ export interface PopupHoverProps {
 export interface PopupHoverDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The popup it keeps open and closes. */
 	readonly popup: HoverPopupView<T>;
+	/** The platform's timers: the wait for a last open child to close. */
+	readonly scheduler: Scheduler;
 }

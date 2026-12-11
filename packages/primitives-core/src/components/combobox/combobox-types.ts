@@ -12,6 +12,7 @@ import type {
 	ChangeEventDetails,
 	GenericEventDetails,
 	Orientation,
+	Platform,
 	PlatformEvent,
 	PlatformTypes,
 	REASONS,
@@ -464,6 +465,11 @@ export interface ComboboxStoreProps<T extends PlatformTypes>
 
 /** What a combobox is given once, from around its Root. */
 export interface ComboboxStoreDeps<T extends PlatformTypes> extends PopupStoreDeps<T> {
+	/** The platform: the popup's services, and order, focus, locale and form for the list. */
+	readonly platform: Pick<
+		Platform<T>,
+		"scheduler" | "events" | "tree" | "order" | "focus" | "locale" | "form"
+	>;
 	/** Which Root the store serves. */
 	readonly variant: ComboboxVariant;
 	/** The `value` binding: the selection, or an autocomplete's input value. */

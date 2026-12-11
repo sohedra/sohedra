@@ -163,10 +163,6 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: its keys become moves from the move unit, with each platform's key map.",
 	"packages/primitives-core/src/foundation/list/list-navigation.svelte.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
-	"packages/primitives-core/src/foundation/popup/popup-store.svelte.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
-	"packages/primitives-core/src/foundation/popup/popup-types.ts#whole-platform":
-		"todo: it names the services it uses in its deps.",
 };
 
 /** Where the primitives packages of `root` do a settled concept's job another way. */

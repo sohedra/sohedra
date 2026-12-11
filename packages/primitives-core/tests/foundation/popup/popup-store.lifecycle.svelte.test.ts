@@ -50,6 +50,7 @@ function createKind(
 	appliesOpen = true,
 ) {
 	const kind = { visits: 0 };
+	const platform = createFakePlatform();
 	// The hooks read the popup only once it exists: when the pipeline runs.
 	const own = typeof hooks === "function" ? hooks(() => popup) : hooks;
 	const popup: TestPopup = new PopupStore(() => props, {
@@ -64,7 +65,7 @@ function createKind(
 		defaultPopupId: "popup",
 		tree: null,
 		nested: false,
-		platform: createFakePlatform(),
+		platform,
 		detached,
 		kind: { name: "Test", behavior },
 		hooks: {
@@ -75,7 +76,7 @@ function createKind(
 			},
 		},
 	});
-	return { kind, popup };
+	return { kind, popup, platform };
 }
 
 function createProps(initial: Partial<MutableProps> = {}) {
@@ -105,21 +106,25 @@ function setup(
 ) {
 	const props = createProps(initial);
 	const behavior = options.hover ? HOVERING : PLAIN;
-	const { kind, popup: store } = createKind(
+	const {
+		kind,
+		popup: store,
+		platform,
+	} = createKind(
 		props,
 		hooks,
 		options.lostTrigger === "close" ? { ...behavior, lostTrigger: "close" } : behavior,
 		options.detached,
 		options.appliesOpen,
 	);
-	const shared = store.hover ?? new HoverOpening({ scheduler: store.platform.scheduler });
+	const shared = store.hover ?? new HoverOpening({ scheduler: platform.scheduler });
 	const hover = {
 		closedFromOutside: vi.spyOn(shared, "closedFromOutside"),
 		resetAfterClose: vi.spyOn(shared, "resetAfterClose"),
 	};
 	root(() => store.connect());
 	flushSync();
-	return { props, store, kind, hover, scheduler: store.platform.scheduler };
+	return { props, store, kind, hover, scheduler: platform.scheduler };
 }
 
 describe("PopupStore", () => {

@@ -31,18 +31,11 @@ function popup(
 ) {
 	const view: { open: boolean } & Pick<
 		PopupView<FakeTypes>,
-		| "tree"
-		| "nodeId"
-		| "platform"
-		| "dismissBubbles"
-		| "positionerElement"
-		| "anchorElement"
-		| "triggers"
+		"tree" | "nodeId" | "dismissBubbles" | "positionerElement" | "anchorElement" | "triggers"
 	> = {
 		open: true,
 		tree,
 		nodeId,
-		platform: createFakePlatform(),
 		dismissBubbles: { escapeKey: escapeBubbles, outsidePress: true },
 		positionerElement: fakeElement(`${nodeId}-positioner`),
 		anchorElement: null,
@@ -52,6 +45,7 @@ function popup(
 	const dismiss = new Dismissal<FakeTypes>(() => options, {
 		popup: view,
 		close: (details) => reasons.push(details.reason),
+		platform: createFakePlatform(),
 	});
 	return { dismiss, view, reasons };
 }

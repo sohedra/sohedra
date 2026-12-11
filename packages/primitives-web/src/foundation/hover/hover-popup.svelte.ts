@@ -8,6 +8,7 @@ import {
 	getTargetElement,
 	isElement,
 	isInteractiveElement,
+	webScheduler,
 	type WebTypes,
 } from "../kernel/index.js";
 import { usePointerBlock } from "./hover-pointer-block.svelte.js";
@@ -24,7 +25,7 @@ export function useHoverPopup(
 	popup: HoverPopupView<WebTypes>,
 	options: () => HoverPopupOptions,
 ): void {
-	const hover = new PopupHover<WebTypes>(options, { popup });
+	const hover = new PopupHover<WebTypes>(options, { popup, scheduler: webScheduler });
 
 	// Value-compared: the listeners are installed again only when this changes.
 	const enabled = $derived(options().enabled);

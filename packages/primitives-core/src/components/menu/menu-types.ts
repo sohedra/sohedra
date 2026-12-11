@@ -931,6 +931,11 @@ export interface MenuStoreProps<Payload, T extends PlatformTypes> extends PopupS
 
 /** What a menu is given once, from around its Root. */
 export interface MenuStoreDeps<T extends PlatformTypes> extends Omit<PopupStoreDeps<T>, "nested"> {
+	/** The platform: the popup's services, and order, focus and locale for the items and filter. */
+	readonly platform: Pick<
+		Platform<T>,
+		"scheduler" | "events" | "tree" | "order" | "focus" | "locale"
+	>;
 	/** Whether the Root is nested in another popup (a dialog's); a submenu always is. */
 	readonly nested?: boolean | undefined;
 	/** What encloses the Root: another menu, a menubar, a context menu, or nothing. */

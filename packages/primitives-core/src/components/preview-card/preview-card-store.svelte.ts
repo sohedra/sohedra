@@ -1,4 +1,4 @@
-import type { PlatformTypes } from "../../foundation/kernel/index.js";
+import type { PlatformTypes, Scheduler } from "../../foundation/kernel/index.js";
 import type { PopupTree } from "../../foundation/popup-base/index.js";
 import {
 	connectHandle,
@@ -40,6 +40,7 @@ const PREVIEW_CARD_KIND: PopupStoreKind = {
 export class PreviewCardStore<Payload = unknown, T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => PreviewCardStoreProps<Payload, T>;
+	readonly #scheduler: Scheduler;
 	readonly #enclosingTree: PopupTree<T> | null;
 
 	// 2. Owned objects
@@ -84,6 +85,7 @@ export class PreviewCardStore<Payload = unknown, T extends PlatformTypes = Platf
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => PreviewCardStoreProps<Payload, T>, deps: PreviewCardStoreDeps<T>) {
 		this.#props = props;
+		this.#scheduler = deps.platform.scheduler;
 		this.#enclosingTree = deps.enclosingTree ?? null;
 		// A hover opening anchors to the point it carries; the card forgets it when it unmounts.
 		this.popup = new PopupStore(props, {
@@ -187,6 +189,6 @@ export class PreviewCardStore<Payload = unknown, T extends PlatformTypes = Platf
 	/** Starts the store's effects. Call once, while the Root initialises. */
 	connect(): void {
 		this.popup.connect();
-		connectHandle(this, () => this.handle);
+		connectHandle(this, { handle: () => this.handle, scheduler: this.#scheduler });
 	}
 }

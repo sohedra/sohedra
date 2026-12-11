@@ -18,6 +18,7 @@
 		mergeStyles,
 		ownerWindow,
 		Part,
+		webScheduler,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
 	import { popupStateMapping } from "../../foundation/popup/index.js";
@@ -74,7 +75,7 @@
 	PopupLayoutContext.set(layout);
 	const instant = new PositionerInstant(
 		untrack(() => store.popup.open),
-		store.popup.platform.scheduler,
+		webScheduler,
 	);
 	const state: NavigationMenuPositionerState = $derived(
 		store.positionerState(positioner, instant.instant),

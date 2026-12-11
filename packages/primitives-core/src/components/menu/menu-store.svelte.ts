@@ -12,6 +12,7 @@ import {
 	Timeout,
 	warn,
 	watch,
+	type Scheduler,
 } from "../../foundation/kernel/index.js";
 import type {
 	HighlightModality,
@@ -64,6 +65,7 @@ export class MenuStore<
 > implements MenuRootView<T> {
 	// 1. Inputs
 	readonly #props: () => MenuStoreProps<Payload, T>;
+	readonly #scheduler: Scheduler;
 	/** Where the Menu.Root sits: a menu, a menubar, a context menu or nothing. It never changes. */
 	readonly rootParent: MenuParent<T>;
 	/** Whether the Root is inside a ContextMenu.Root. */
@@ -158,6 +160,7 @@ export class MenuStore<
 		const parentStore = parent.type === "menu" ? parent.store : null;
 		const scheduler = deps.platform.scheduler;
 		this.#props = props;
+		this.#scheduler = scheduler;
 		this.rootParent = parent;
 		this.inContextMenu = deps.inContextMenu ?? false;
 		// Untracked: a store can be built inside a reaction (a handle made in a `$derived`).
@@ -550,7 +553,7 @@ export class MenuStore<
 	/** Starts the store's effects. Called once by Menu.Root. */
 	connect(): void {
 		this.popup.connect();
-		connectHandle(this, () => this.#props().handle);
+		connectHandle(this, { handle: () => this.#props().handle, scheduler: this.#scheduler });
 		this.collection.connect();
 		this.highlightReport.connect();
 		this.filter?.connect();
@@ -568,7 +571,7 @@ export class MenuStore<
 				if (status === "starting" || status === "ending") {
 					return undefined;
 				}
-				return this.popup.platform.scheduler.frame(() => this.#clearSeededInstantType());
+				return this.#scheduler.frame(() => this.#clearSeededInstantType());
 			});
 		}
 		// A keyboard opening an app's bound `open` ignored is forgotten a task later, once the

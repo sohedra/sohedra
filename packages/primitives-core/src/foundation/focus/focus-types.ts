@@ -3,6 +3,7 @@
 
 import type {
 	InteractionType,
+	Platform,
 	PlatformTypes,
 	PlatformEvent,
 	REASONS,
@@ -35,7 +36,7 @@ export interface FocusPopupView<T extends PlatformTypes = PlatformTypes> extends
 /** What opening on focus reads of the popup it opens and closes. */
 export type FocusOpenView<T extends PlatformTypes = PlatformTypes> = Pick<
 	FocusPopupView<T>,
-	"open" | "anchorElement" | "positionerElement" | "platform" | "setOpen"
+	"open" | "anchorElement" | "positionerElement" | "setOpen"
 >;
 
 /** A trigger's focus props. Read when focus arrives, so they may change freely. */
@@ -48,6 +49,8 @@ export interface FocusOpeningProps {
 export interface FocusOpeningDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The popup it opens and closes: a function, since a handle can give the trigger another. */
 	readonly popup: () => FocusOpenView<T>;
+	/** The platform: its scheduler times the opening, its focus record says where focus is. */
+	readonly platform: Pick<Platform<T>, "scheduler" | "focus">;
 }
 
 /** What the platform knows about focus arriving on a trigger. */

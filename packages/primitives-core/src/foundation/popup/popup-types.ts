@@ -65,8 +65,8 @@ export interface PopupStoreDeps<T extends PlatformTypes = PlatformTypes> {
 	readonly tree: PopupTree<T> | null;
 	/** Whether the popup is nested in another popup. */
 	readonly nested: boolean;
-	/** The platform the popup runs on; its helpers and child stores use it too. */
-	readonly platform: Platform<T>;
+	/** The platform: its scheduler times presence and hover, its events give a handle's change. */
+	readonly platform: Pick<Platform<T>, "scheduler" | "events" | "tree">;
 	/** An inert store for a handle without a Root: it never opens. */
 	readonly detached?: boolean | undefined;
 	/** Whether a popup open on the first render still animates in (a menu's). @default false */
@@ -312,8 +312,6 @@ export interface HandleAttachableStore {
 	readonly popup: {
 		readonly triggers: PopupTriggerMap;
 		readonly open: boolean;
-		/** The popup's platform: an attached Root's, or the inert one of a detached store. */
-		readonly platform: Pick<Platform, "scheduler">;
 		/** The platform's event for a change a handle asks for. */
 		readonly imperativeEvent: () => unknown;
 		/**
@@ -331,7 +329,7 @@ export interface HandleAttachableStore {
 
 /** A handle as a Root's store attaches to it. */
 export interface AttachableHandle {
-	[HANDLE_ATTACH](store: never): () => void;
+	[HANDLE_ATTACH](store: never, scheduler: Scheduler): () => void;
 }
 
 /** What a handle is given once. */

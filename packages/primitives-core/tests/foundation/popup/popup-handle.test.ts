@@ -11,7 +11,7 @@ import { createTooltipHandle } from "../../../src/components/tooltip/index.js";
 import { HANDLE_ATTACH, PopupHandle } from "../../../src/foundation/popup/index.js";
 import { PopupTriggerMap } from "../../../src/foundation/popup/popup-trigger-map.js";
 import type { HandleAttachableStore } from "../../../src/foundation/popup/popup-types.js";
-import { createFakePlatform, type FakeScheduler } from "../../kit/kit-fake-platform.js";
+import { createFakePlatform } from "../../kit/kit-fake-platform.js";
 import { element } from "../../kit/kit-stand-ins.js";
 
 type OpenImperatively = HandleAttachableStore["popup"]["openImperatively"];
@@ -22,13 +22,12 @@ interface FakeStore {
 	readonly imperativeEvent: () => unknown;
 	readonly triggers: PopupTriggerMap;
 	readonly open: boolean;
-	readonly platform: { readonly scheduler: FakeScheduler };
 	openImperatively: Mock<OpenImperatively>;
 }
 
 const imperativeEvent = () => ({ type: "sohedra" });
 
-function createStore(scheduler: FakeScheduler): FakeStore {
+function createStore(): FakeStore {
 	const store: FakeStore = {
 		get popup() {
 			return store;
@@ -36,7 +35,6 @@ function createStore(scheduler: FakeScheduler): FakeStore {
 		imperativeEvent,
 		triggers: new PopupTriggerMap(),
 		open: false,
-		platform: { scheduler },
 		openImperatively: vi.fn<OpenImperatively>(),
 	};
 	return store;
@@ -46,8 +44,8 @@ function createStore(scheduler: FakeScheduler): FakeStore {
 class TestHandle extends PopupHandle<FakeStore> {
 	readonly fallback: FakeStore;
 
-	constructor(scheduler: FakeScheduler) {
-		const fallback = createStore(scheduler);
+	constructor() {
+		const fallback = createStore();
 		super({ fallback, name: "Test" });
 		this.fallback = fallback;
 	}
@@ -83,10 +81,10 @@ describe("PopupHandle", () => {
 		it("warns when more than one root is still attached a frame later", () => {
 			const scheduler = createFakePlatform().scheduler;
 			const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {});
-			const handle = new TestHandle(scheduler);
+			const handle = new TestHandle();
 
-			handle[HANDLE_ATTACH](createStore(scheduler));
-			handle[HANDLE_ATTACH](createStore(scheduler));
+			handle[HANDLE_ATTACH](createStore(), scheduler);
+			handle[HANDLE_ATTACH](createStore(), scheduler);
 			// The check waits a frame, so a transient overlap does not warn at once.
 			expect(consoleWarn).not.toHaveBeenCalled();
 
@@ -99,11 +97,11 @@ describe("PopupHandle", () => {
 	describe("open", () => {
 		it("prefers the newest attached store when several register the same id", () => {
 			const scheduler = createFakePlatform().scheduler;
-			const handle = new TestHandle(scheduler);
-			const previousStore = createStore(scheduler);
-			const activeStore = createStore(scheduler);
-			handle[HANDLE_ATTACH](previousStore);
-			handle[HANDLE_ATTACH](activeStore);
+			const handle = new TestHandle();
+			const previousStore = createStore();
+			const activeStore = createStore();
+			handle[HANDLE_ATTACH](previousStore, scheduler);
+			handle[HANDLE_ATTACH](activeStore, scheduler);
 			registerTrigger(handle.fallback, "trigger");
 			registerTrigger(previousStore, "trigger");
 			const activeTrigger = registerTrigger(activeStore, "trigger");
