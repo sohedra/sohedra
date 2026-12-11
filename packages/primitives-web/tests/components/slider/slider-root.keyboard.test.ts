@@ -6,8 +6,11 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
+import { dispatch } from "../../kit/kit-events.js";
+import { settle } from "../../kit/kit-frames.js";
 import { tabTo } from "../../kit/kit-keyboard.js";
 import SliderDemo from "./fixtures/slider-demo.svelte";
+import SliderInToolbar from "./fixtures/slider-in-toolbar.svelte";
 
 const ARROW_RIGHT = "ArrowRight";
 const ARROW_LEFT = "ArrowLeft";
@@ -358,6 +361,59 @@ describe("Slider.Root", () => {
 			await userEvent.keyboard("[ArrowDown]");
 			expect(handleValueChange.mock.calls.length).toBe(3);
 			expect(handleValueChange.mock.calls[2]![0]).toEqual([46, 50]);
+		});
+	});
+
+	describe("modifiers", () => {
+		it.each(["ctrlKey", "metaKey"] as const)(
+			"steps with an arrow while %s is held",
+			async (modifier) => {
+				const handleValueChange = vi.fn();
+				const screen = await render(SliderDemo, {
+					defaultValue: 20,
+					onValueChange: handleValueChange,
+				});
+				const input = screen.getByRole("slider").element();
+				tabTo(input);
+				// Dispatched: WebKit takes Control or Meta with an arrow as a browser shortcut.
+				dispatch(input, "keydown", { key: ARROW_RIGHT, [modifier]: true });
+				expect(handleValueChange.mock.calls.map(([value]) => value)).toEqual([21]);
+			},
+		);
+	});
+
+	describe("inside a toolbar", () => {
+		async function setup() {
+			const handleToolbarKeyDown = vi.fn();
+			const handleValueChange = vi.fn();
+			const screen = await render(SliderInToolbar, {
+				onkeydown: handleToolbarKeyDown,
+				onValueChange: handleValueChange,
+			});
+			const input = screen.getByRole("slider").element();
+			tabTo(input);
+			await expect.element(input).toHaveFocus();
+			return { input, handleToolbarKeyDown, handleValueChange };
+		}
+
+		it("keeps an arrow, Home and End from the toolbar", async () => {
+			const { input, handleToolbarKeyDown, handleValueChange } = await setup();
+			await userEvent.keyboard(`[${ARROW_RIGHT}]`);
+			await userEvent.keyboard(`[${END}]`);
+			await userEvent.keyboard(`[${HOME}]`);
+			await settle();
+			expect(input).toHaveFocus();
+			expect(handleValueChange.mock.calls.map(([value]) => value)).toEqual([21, 100, 0]);
+			expect(handleToolbarKeyDown).not.toHaveBeenCalled();
+		});
+
+		it("lets Page Up reach the toolbar", async () => {
+			const { input, handleToolbarKeyDown, handleValueChange } = await setup();
+			await userEvent.keyboard("[PageUp]");
+			await settle();
+			expect(input).toHaveFocus();
+			expect(handleValueChange.mock.calls.map(([value]) => value)).toEqual([30]);
+			expect(handleToolbarKeyDown.mock.calls.map(([event]) => event.key)).toEqual(["PageUp"]);
 		});
 	});
 });
