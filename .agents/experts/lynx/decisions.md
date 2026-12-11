@@ -3,7 +3,7 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `e3fde196` (2026-12-11, one pointer type). Until a review moves it,
+Last reviewed: `4350e532` (2026-12-11, one rtl boolean). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -67,6 +67,9 @@ Last reviewed: `e3fde196` (2026-12-11, one pointer type). Until a review moves i
   `pressStarted`), and a Select item, which starts at `"mouse"`, needs `pressStarted("touch")`
   first.
 - **Lynx on desktop:** whether mouse or pen input carries a type a host could report is unchecked.
+- **ScrollArea on a right-to-left `scroll-view`:** core takes the web's negative `scrollLeft` in
+  right to left; whether Lynx reports it that way is unmeasured (Android and iOS). If not, the Lynx
+  host converts it before passing it in.
 
 ## Revisit
 

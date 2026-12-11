@@ -37,6 +37,7 @@ function createStore(
 		open: undefined,
 		value: undefined,
 		inputValue: undefined,
+		rtl: false,
 		...initial,
 	});
 	const platform = createFakePlatform({
