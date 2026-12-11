@@ -36,7 +36,6 @@ const PLATFORM_ONLY: Record<string, string> = {
 	...only("primitives-web", "foundation/kernel", dom, [
 		"kernel-csp.ts",
 		"kernel-dom.ts",
-		"kernel-live-region.ts",
 		"kernel-native-reveal.ts",
 		"kernel-pointer-capture.ts",
 		"kernel-scrollbar.ts",
@@ -47,6 +46,12 @@ const PLATFORM_ONLY: Record<string, string> = {
 		"kernel-user-agent.ts",
 		"kernel-visually-hidden.ts",
 	]),
+	...only(
+		"primitives-web",
+		"foundation/kernel",
+		"todo: Lynx announces with lynx.accessibilityAnnounce; give it this role's name.",
+		["kernel-live-region.ts"],
+	),
 	...only("primitives-web", "foundation/kernel", todo, [
 		"kernel-attachment-props.ts",
 		"kernel-change-details.ts",
@@ -66,13 +71,13 @@ const PLATFORM_ONLY: Record<string, string> = {
 	...only(
 		"primitives-lynx",
 		"foundation/kernel",
-		"Lynx pushes layout rather than answering a read; this keeps what it pushed.",
+		"Lynx answers a layout read only asynchronously; this keeps the boxes it pushes, so a read is immediate and reactive.",
 		["kernel-layout.svelte.ts"],
 	),
 	...only(
 		"primitives-lynx",
 		"foundation/kernel",
-		"Lynx hands each listener its own copy of an event; this makes one tap one object again.",
+		"The binding gives each handler its own event object; this makes one tap one object again.",
 		["kernel-tap.ts"],
 	),
 	...only("primitives-web", "foundation/portal", todo, [
@@ -80,20 +85,18 @@ const PLATFORM_ONLY: Record<string, string> = {
 		"portal-elements.svelte.ts",
 		"portal-focus.svelte.ts",
 		"portal-move.svelte.ts",
-		"portal-popup.svelte",
 	]),
+	...only("primitives-web", "foundation/position", dom, ["position-viewport-size.ts"]),
 	...only(
-		"primitives-lynx",
-		"foundation/portal",
-		"todo: Lynx draws each popup in an overlay of its own; name it after the web's portal part once Lynx has one.",
-		["portal-layer.svelte"],
+		"primitives-web",
+		"foundation/position",
+		"todo: a modal popup on Lynx needs a scroll lock of its own.",
+		[
+			"position-page-scroll-lock.svelte.ts",
+			"position-scroll-lock.ts",
+			"position-anchored-scroll-lock.svelte.ts",
+		],
 	),
-	...only("primitives-web", "foundation/position", dom, [
-		"position-page-scroll-lock.svelte.ts",
-		"position-scroll-lock.ts",
-		"position-anchored-scroll-lock.svelte.ts",
-		"position-viewport-size.ts",
-	]),
 	...only("primitives-web", "foundation/position", todo, [
 		"position-anchored-arrow.svelte",
 		"position-anchored-positioner.svelte",
@@ -167,50 +170,60 @@ function mirrorFindings(root: string): Finding[] {
 	return findings;
 }
 
+/** Whether `text` implements `type`: a function returning it, a value of it, or `satisfies` it. */
+function implementsType(text: string, type: string): boolean {
+	return new RegExp(String.raw`\)\s*:\s*${type}\b|satisfies\s+${type}\b|:\s*${type}\s*=`).test(
+		text,
+	);
+}
+
+/** The core measures `text` implements, with the unit each is imported from. */
+function implemented(text: string): { name: string; unit: string }[] {
+	return [...text.matchAll(CORE_MEASURE)].flatMap(([, names, unit]) =>
+		names!
+			.split(",")
+			.map((name) => name.replace(/\btype\b/, "").trim())
+			.filter((name) => /^[A-Z]\w*Measure$/.test(name) && implementsType(text, name))
+			.map((name) => ({ name, unit: unit! })),
+	);
+}
+
 /**
- * A platform's measure is its `<unit>-measure.ts`, which implements core's `<Unit>Measure` from
- * the unit's entry; a file implementing a core measure under another name fails too.
+ * A platform's measure is its `<unit>-measure.ts`, implementing core's `<Unit>Measure` from the
+ * unit's entry; a file anywhere in `src/` that implements a core measure under another name fails,
+ * and so does a watch without its measure.
  */
 function roleFindings(root: string): Finding[] {
 	const findings: Finding[] = [];
-	for (const pkg of PLATFORM_PACKAGES) {
-		const dir = join(root, "packages", pkg, "src", "foundation");
-		if (!existsSync(dir)) continue;
-		for (const unit of readdirSync(dir)) {
-			const unitDir = join(dir, unit);
-			if (!existsSync(unitDir) || !readdirSync(unitDir).length) continue;
-			const expected = `${unit.replace(/(^|-)([a-z])/g, (_, __, c: string) => c.toUpperCase())}Measure`;
-			for (const file of filesIn(unitDir)) {
-				const path = `packages/${pkg}/src/foundation/${unit}/${file}`;
-				const text = readFileSync(join(unitDir, file), "utf8");
-				const imported = [...text.matchAll(CORE_MEASURE)].flatMap(([, names, from]) =>
-					names!
-						.split(",")
-						.map((name) => name.replace(/\btype\b/, "").trim())
-						.filter((name) => /^[A-Z]\w*Measure$/.test(name))
-						.map((name) => ({ name, from })),
-				);
-				const isMeasure = file === `${unit}-measure.ts`;
-				if (isMeasure && !imported.some(({ name, from }) => name === expected && from === unit)) {
+	for (const [folder, packages] of folders(root)) {
+		const [bucket, unit] = folder.split("/") as [string, string];
+		const expected = `${unit.replace(/(^|-)([a-z])/g, (_, __, c: string) => c.toUpperCase())}Measure`;
+		for (const [pkg, files] of packages) {
+			const dir = join(root, "packages", pkg, "src", folder);
+			for (const file of files) {
+				const path = `packages/${pkg}/src/${folder}/${file}`;
+				const found = implemented(readFileSync(join(dir, file), "utf8"));
+				const isMeasure = bucket === "foundation" && file === `${unit}-measure.ts`;
+				if (
+					isMeasure &&
+					!found.some(({ name, unit: from }) => name === expected && from === unit)
+				) {
 					findings.push({
 						key: `${pkg}/role:${file}`,
 						message: `${path}: a measure implements core's ${expected}, imported from @sohedra/primitives-core/foundation/${unit}.`,
 					});
 				}
-				if (!isMeasure && imported.length > 0) {
+				for (const { name, unit: from } of isMeasure ? [] : found) {
 					findings.push({
 						key: `${pkg}/role:${file}`,
-						message: `${path}: it implements core's ${imported[0]!.name}, so it is the measure: name it ${unit}-measure.ts.`,
+						message: `${path}: it implements core's ${name}, so it is the measure: foundation/${from}/${from}-measure.ts.`,
 					});
 				}
 			}
-			if (
-				filesIn(unitDir).includes(`${unit}-watch.ts`) &&
-				!filesIn(unitDir).includes(`${unit}-measure.ts`)
-			) {
+			if (files.includes(`${unit}-watch.ts`) && !files.includes(`${unit}-measure.ts`)) {
 				findings.push({
 					key: `${pkg}/role:${unit}-watch.ts`,
-					message: `packages/${pkg}/src/foundation/${unit}/${unit}-watch.ts: a watch runs core again over a measure; add ${unit}-measure.ts.`,
+					message: `packages/${pkg}/src/${folder}/${unit}-watch.ts: a watch runs core again over a measure; add ${unit}-measure.ts.`,
 				});
 			}
 		}
