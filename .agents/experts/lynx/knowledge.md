@@ -6,7 +6,7 @@ installs: Lynx 4.2 and later (the binding's `MIN_ENGINE_VERSION`,
 `packages/lynx/src/build/plugin/engine-version.ts`), `@lynx-js/types` 4.4.2, `@lynx-js/rspeedy`
 0.18.6, Svelte 5.59.0 (`~5.59.0`), Rstest 0.12.
 
-Last checked: 2026-12-11, against `packages/lynx` and its README. Engine facts were measured on an
+Last checked: 2026-12-12, against `packages/lynx` and its README. Engine facts were measured on an
 Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a device rather than guess.
 
 ## 1. Lynx, as it runs
@@ -61,7 +61,8 @@ Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a devic
   coordinates with scroll taken off; 0×0 under `display: none`. Android leaves transforms out unless
   `{ androidEnableTransformProps: true }`; iOS always counts them.
 - An element drawn in the first frame never gets its first `layoutchange` when its listener is added
-  in code. A `layoutchange` `detail` carries the unscaled size on both platforms.
+  in code. A `layoutchange` `detail` carries the unscaled size on both platforms: the border box, in
+  page coordinates.
 - Android draws a view that isn't fully opaque through a layer the size of its box, cutting off
   children outside it during a fade; `overlap={false}` (Android only) turns that off.
 - A main-thread `setStyleProperty("--x", …)` is dropped; `setStyleProperty("transform", …)` works.
@@ -72,8 +73,10 @@ Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a devic
 - The engine ignores `role` and `aria-*`. Accessibility is `accessibility-*` attributes:
   `accessibility-element`, `accessibility-label`, `accessibility-traits` (plural; values differ per
   platform), `accessibility-value`, `accessibility-exclusive-focus` for modals.
-- Android has no checked, enabled or range state; iOS has `selected` and `disabled` traits. Android
-  needs the page setting `enableA11y`, which the binding's plugin sets.
+- Android has no checked, enabled or range state; iOS has `selected` and `disabled` traits.
+  Android's `accessibility-traits` takes one of `none`, `image` or `button`: `selected` or a comma
+  list gives no role (Lynx 4.2 device probe, 2026-11-14). Android needs the page setting
+  `enableA11y`, which the binding's plugin sets.
 - `requestAccessibilityFocus` works on Android and iOS. `lynx.accessibilityAnnounce` exists on the
   background, in no typings.
 
