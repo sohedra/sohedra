@@ -41,7 +41,10 @@ export class FieldValidation {
 	 * Validates `value` now. With `revalidate`, only an invalid field is checked again (the user is
 	 * fixing it), and only `valueMissing` clears before the next full validation.
 	 */
-	commit = async (value: unknown, revalidate = false): Promise<void> => {
+	commit = async (
+		value: unknown,
+		{ revalidate = false }: { readonly revalidate?: boolean | undefined } = {},
+	): Promise<void> => {
 		const generation = this.#begin();
 		const host = this.#field;
 		const source = host.validitySource;
@@ -148,7 +151,10 @@ export class FieldValidation {
 	 * A value change: validates now, after the debounce, or (outside onChange validation) only
 	 * revalidates an invalid field. `cancelPending` drops pending work without validating.
 	 */
-	change = (value: unknown, cancelPending = false): void => {
+	change = (
+		value: unknown,
+		{ cancelPending = false }: { readonly cancelPending?: boolean | undefined } = {},
+	): void => {
 		this.#debounce.clear();
 		this.#begin();
 		if (cancelPending) {
@@ -160,7 +166,7 @@ export class FieldValidation {
 		if (onChange && value !== "" && debounce) {
 			this.#debounce.start(debounce, () => void this.commit(value));
 		} else {
-			void this.commit(value, !onChange);
+			void this.commit(value, { revalidate: !onChange });
 		}
 	};
 

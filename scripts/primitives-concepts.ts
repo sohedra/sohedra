@@ -148,20 +148,6 @@ const EXEMPTIONS: Record<string, string> = {
 		"Toolbar.Link is a listed exception with no store (contributing/primitives-recipes.md); its item stays in the part.",
 	"packages/primitives-web/src/components/select/select-group.svelte#block-built":
 		"todo: Select.Group has no store to own its label slot (refactor unit 5 report).",
-	"packages/primitives-core/src/components/field/field-validation.ts#flag:revalidate":
-		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-core/src/components/field/field-validation.ts#flag:cancelPending":
-		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-core/src/foundation/popup-base/popup-base-tree.ts#flag:onlyOpenChildren":
-		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-web/src/components/collapsible/collapsible-types.ts#flag:important":
-		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-web/src/components/collapsible/collapsible-panel-motion.svelte.ts#flag:important":
-		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-web/src/components/drawer/drawer-swipe.ts#flag:ignoreScrollable":
-		"todo: a named options object (findings row F33, quality pass).",
-	"packages/primitives-web/src/foundation/gesture/gesture-scrollable.ts#flag:allowOverflowIntent":
-		"todo: a named options object (findings row F33, quality pass).",
 	// Moves (F9) and the platform shape, from the restructure's dry run.
 	"packages/primitives-core/src/components/menu/menu-item-store.svelte.ts#key-name":
 		"todo: Space continues a typeahead session, which reads text, not moves; it goes with the lists' keys.",

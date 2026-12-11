@@ -3,7 +3,7 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `7a36ba2f` (2026-12-11, deps name their platform services). Until a review moves it,
+Last reviewed: `bd48e9e9` (2026-12-11, flags as options objects). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled

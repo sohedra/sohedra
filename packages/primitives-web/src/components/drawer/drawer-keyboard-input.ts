@@ -168,6 +168,6 @@ export function findKeyboardScrollTarget(
 	const start = getParentNode(target);
 	return (
 		findScrollableTouchTarget(start, root, "vertical") ??
-		findScrollableTouchTarget(start, root, "vertical", true)
+		findScrollableTouchTarget(start, root, "vertical", { allowOverflowIntent: true })
 	);
 }

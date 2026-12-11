@@ -773,7 +773,7 @@ export function useFocusManager(
 						) ||
 						(tree != null &&
 							tree
-								.children(popup.nodeId, false)
+								.children(popup.nodeId, { includeClosed: true })
 								.some((node) => contains(node.context?.positionerElement, activeEl)));
 					const returnValue = returnFocus ?? true;
 					const type = closeType;

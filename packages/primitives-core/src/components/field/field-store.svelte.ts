@@ -331,7 +331,7 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 
 	/** A native form reset restored the control to `value`: validity goes back to neutral. */
 	reset = (value: unknown): void => {
-		this.#validation.change(undefined, true);
+		this.#validation.change(undefined, { cancelPending: true });
 		this.#source.clearCustomError();
 		this.#markDirty(this.#dirtyProp ?? false);
 		this.#validityData = {
@@ -372,7 +372,7 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 			(next, previous) => {
 				// Work owned by a replaced or detached control is dropped (not on first attachment).
 				if (previous) {
-					this.#validation.change(undefined, true);
+					this.#validation.change(undefined, { cancelPending: true });
 				}
 				// The baseline belongs to the field, not to a control: a remounted or swapped control
 				// must not turn its current value into the initial value.
