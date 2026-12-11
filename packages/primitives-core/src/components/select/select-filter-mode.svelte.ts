@@ -161,9 +161,24 @@ export class SelectFilterMode<T extends PlatformTypes = PlatformTypes> {
 		}
 	};
 
-	/** The clear button was pressed. */
-	clear = (event: PlatformEvent<T, typeof REASONS.clearPress>): void => {
-		if (this.query.clear(event) && !this.autoHighlight) {
+	/**
+	 * The input took focus. Focus coming back from an item means the user moved back on purpose, so
+	 * the highlight goes, unless a refocus continues the interaction or the highlight is automatic.
+	 */
+	inputFocused = (fromItem: boolean, refocusing: boolean): void => {
+		this.modality.focused();
+		if (this.autoHighlight === "always" || refocusing || !fromItem) {
+			return;
+		}
+		this.#list.setActiveIndex(null);
+	};
+
+	/** The clear button was pressed; refused while it is disabled. */
+	clear = (
+		button: { readonly disabled: boolean },
+		event: PlatformEvent<T, typeof REASONS.clearPress>,
+	): void => {
+		if (!button.disabled && this.query.clear(event) && !this.autoHighlight) {
 			this.#list.setActiveIndex(null);
 		}
 	};

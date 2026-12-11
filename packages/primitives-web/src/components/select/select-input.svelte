@@ -100,16 +100,11 @@
 		}
 	};
 	const onfocus: FocusEventHandler<HTMLInputElement> = (event) => {
-		filter.modality.focused();
-		// Focus returning from an item a screen reader focused means the user moved back to the
-		// input: the highlight no longer shows where they are. A refocus keeps it.
-		if (filter.autoHighlight === "always" || isRefocusingOwner()) {
-			return;
-		}
 		const from = event.relatedTarget;
-		if (from !== null && select.collection.elements.includes(from as Element)) {
-			select.setActiveIndex(null);
-		}
+		filter.inputFocused(
+			from !== null && select.collection.elements.includes(from as Element),
+			isRefocusingOwner(),
+		);
 	};
 	// An arrow that steps off the list back to the input only removes `aria-activedescendant`,
 	// which Safari VoiceOver doesn't follow; focus passing through the dialog moves its cursor.

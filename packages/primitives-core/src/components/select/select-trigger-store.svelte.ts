@@ -6,6 +6,7 @@ import {
 	type PlatformTypes,
 	REASONS,
 } from "../../foundation/kernel/index.js";
+import type { ListTriggerPress } from "../../foundation/list/index.js";
 import type { SelectStore } from "./select-store.svelte.js";
 import type {
 	SelectTriggerState,
@@ -51,6 +52,11 @@ export class SelectTriggerStore<T extends PlatformTypes = PlatformTypes> {
 			labelable: deps.select.labelable,
 			defaultId: deps.defaultId,
 		});
+	}
+
+	/** The open state a press on the trigger asks for, or `null` while it is disabled. */
+	pressOpen(press: ListTriggerPress): boolean | null {
+		return this.disabled ? null : this.#select.pressOpen(press);
 	}
 
 	// 4. Intents

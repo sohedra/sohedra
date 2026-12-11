@@ -184,12 +184,139 @@ describe("a filterable select", () => {
 		filter.edit("a", event("input"));
 		store.setActiveIndex(1);
 
-		filter.clear(event("click"));
+		filter.clear({ disabled: false }, event("click"));
 		flushSync();
 
 		expect(query.state.value).toBe("");
 		expect(query.onValueChange.mock.lastCall?.[1]).toMatchObject({ reason: REASONS.clearPress });
 		expect(store.activeIndex).toBe(null);
+	});
+
+	it("clears the highlight when focus comes back to the input from an item", () => {
+		const { store, props, filter, addItems } = setup();
+		props.open = true;
+		flushSync();
+		addItems(["au", "fr", "de"]);
+		store.setActiveIndex(2);
+		filter.inputFocused(false, false);
+		expect(store.activeIndex).toBe(2);
+		filter.inputFocused(true, true);
+		expect(store.activeIndex).toBe(2);
+
+		filter.inputFocused(true, false);
+
+		expect(store.activeIndex).toBe(null);
+		expect(filter.modality.highlighted).toBe(true);
+	});
+
+	it("keeps the always-on highlight when focus comes back to the input from an item", () => {
+		const { store, props, filter, addItems } = setup({}, { autoHighlight: "always" });
+		props.open = true;
+		flushSync();
+		addItems(["au", "fr"]);
+		store.setActiveIndex(1);
+
+		filter.inputFocused(true, false);
+
+		expect(store.activeIndex).toBe(1);
+	});
+
+	it("does nothing while disabled", () => {
+		const { props, filter, query } = setup();
+		props.open = true;
+		flushSync();
+		filter.edit("a", event("input"));
+
+		filter.clear({ disabled: true }, event("click"));
+		flushSync();
+
+		expect(query.state.value).toBe("a");
+	});
+
+	it.each([
+		{ title: "keeps a deselected option highlighted once the query clears", value: ["fr"] },
+		{
+			title: "highlights an option deselected from the middle of the value once the query clears",
+			value: ["au", "fr", "jp"],
+		},
+	])("$title", ({ value }) => {
+		const { store, props, filter, addItems, scheduler } = setup({ multiple: true, value });
+		props.open = true;
+		flushSync();
+		const items = addItems(["de", "au", "fr", "jp"]);
+		filter.edit("fra", event("input"));
+		flushSync();
+
+		store.pressItem("fr", event("click"));
+		flushSync();
+		scheduler.runMicrotasks();
+
+		expect(items[2]?.store.selected).toBe(false);
+		expect(store.activeIndex).toBe(2);
+	});
+
+	it("keeps a toggled option whose value is null highlighted once the query clears", () => {
+		const { store, props, filter, addItems, scheduler } = setup({ multiple: true, value: [] });
+		props.open = true;
+		flushSync();
+		addItems(["a", { value: null, label: "Nothing" }, "b"]);
+		filter.edit("nothing", event("input"));
+		flushSync();
+
+		store.pressItem(null, event("click"));
+		flushSync();
+		scheduler.runMicrotasks();
+
+		expect(store.activeIndex).toBe(1);
+	});
+
+	it("doesn't bring the toggled option's highlight back when the query clears again", () => {
+		const { store, props, filter, addItems, scheduler } = setup({ multiple: true, value: [] });
+		props.open = true;
+		flushSync();
+		addItems(["au", "de"]);
+		filter.edit("ger", event("input"));
+		flushSync();
+		store.pressItem("de", event("click"));
+		flushSync();
+		scheduler.runMicrotasks();
+		expect(store.activeIndex).toBe(1);
+
+		filter.edit("x", event("input"));
+		flushSync();
+		filter.edit("", event("input"));
+		flushSync();
+		scheduler.runMicrotasks();
+
+		expect(store.activeIndex).toBe(null);
+	});
+
+	it("doesn't bring a toggled highlight back once a query the app kept through the clear empties", () => {
+		const { store, props, filter, addItems, query, scheduler } = setup({
+			multiple: true,
+			value: [],
+		});
+		props.open = true;
+		flushSync();
+		addItems(["au", "fr"]);
+		query.state.value = "a";
+		store.setActiveIndex(0);
+
+		store.pressItem("au", event("click"));
+		// The app holds its query through the clear.
+		query.state.value = "a";
+		flushSync();
+		store.setActiveIndex(1);
+		scheduler.runMicrotasks();
+
+		expect(filter.query.shown).toBe("a");
+		expect(store.activeIndex).toBe(1);
+
+		query.state.value = "";
+		flushSync();
+		scheduler.runMicrotasks();
+
+		expect(store.activeIndex).not.toBe(0);
 	});
 
 	it("keeps the highlight on an item press with no query to clear", () => {

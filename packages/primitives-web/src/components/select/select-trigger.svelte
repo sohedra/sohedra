@@ -72,7 +72,7 @@
 		get triggerElement() {
 			return select.triggerElement;
 		},
-		pressOpen: (press) => select.pressOpen(press),
+		pressOpen: (press) => trigger.pressOpen(press),
 		releasePress: trigger.releasePress,
 	});
 	const validation = fieldValidationProps(select.field, select.labelable, trigger);
