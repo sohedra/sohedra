@@ -124,8 +124,8 @@ and only this:
 - **The web twin's parts:** every part and prop of the web twin that Lynx allows. An omission states
   its platform reason in the part's doc comment: hover, keyboard focus, `nativeButton`,
   `initialFocus` and `finalFocus`, Escape, native forms.
-- Its tests run on Rstest with `@sohedra/lynx/testing`, and run Lynx's twin of the part conformance
-  suite.
+- Its tests run on Vitest with `svelteLynx()` from `@sohedra/lynx/config/vitest` and
+  `@sohedra/lynx/testing`, as the package standard in `contributing/architecture.md` requires.
 
 ## 4. Review checklist
 

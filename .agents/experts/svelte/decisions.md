@@ -97,6 +97,9 @@ on its branch). Until a review moves it, `scripts/expert-scope.ts` reports what 
 - **The roving deps keep the name `modifierKeys` for `MoveModifier[]`:** renaming it to `modifiers`
   would touch the seven `RovingFocus` constructions for a name alone. The web's `readMove` has no
   unit test of its own: the component keyboard tests drive it, and core's tests cover the moves.
+- **OpenTUI's `test:async` turns async mode on with a setup file** (`tests/setup-async.ts`), as
+  core's does: its tests load no compiled component, so the compiler option alone wouldn't reach
+  them.
 
 ## Known and open (don't report again, check whether fixed)
 
