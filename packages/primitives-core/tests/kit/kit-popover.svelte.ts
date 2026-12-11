@@ -44,7 +44,10 @@ export function createPopover(initial: Partial<PopoverProps> = {}, options: Popo
 		modal: undefined,
 		...initial,
 	});
-	const platform = createFakePlatform();
+	const imperativeEvent = options.imperativeEvent;
+	const platform = createFakePlatform({
+		events: imperativeEvent && { none: imperativeEvent as () => never },
+	});
 	const tree = options.tree ?? new PopupTree();
 	const store = new PopoverStore(() => props, {
 		open: bound(
@@ -59,7 +62,6 @@ export function createPopover(initial: Partial<PopoverProps> = {}, options: Popo
 		tree,
 		nested: options.tree !== undefined,
 		platform,
-		imperativeEvent: options.imperativeEvent,
 	});
 	const disconnect = options.connect === false ? () => {} : root(() => store.connect());
 	flushSync();

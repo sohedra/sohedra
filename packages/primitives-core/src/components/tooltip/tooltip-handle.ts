@@ -18,7 +18,6 @@ function createDetachedTooltipStore<Payload>(): TooltipStore<Payload> {
 	};
 	return new TooltipStore<Payload>(() => props, {
 		...detachedPopupDeps(),
-		changeEvent: () => undefined,
 	});
 }
 

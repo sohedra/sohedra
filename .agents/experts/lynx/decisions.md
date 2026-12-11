@@ -3,8 +3,8 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `59c7ab89` (2026-12-11, the platform focus record). Until a review moves it,
-`scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `fb998f3f` (2026-12-11, the platform's change event, made required as proposed).
+Until a review moves it, `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 

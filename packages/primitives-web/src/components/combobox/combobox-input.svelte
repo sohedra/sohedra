@@ -26,7 +26,7 @@
 		attachRef,
 		createChangeEventDetails,
 		DirectionContext,
-		fallbackEvent,
+		webPlatform,
 		getTarget,
 		isTypeableElement,
 		isVirtualPointerEvent,
@@ -283,7 +283,7 @@
 					if (inside && !combobox.inputQuery.hasInputValue) {
 						combobox.steps.setInputValue(
 							"",
-							createChangeEventDetails(REASONS.none, fallbackEvent()),
+							createChangeEventDetails(REASONS.none, webPlatform.events.none()),
 						);
 					}
 				});

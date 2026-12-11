@@ -26,8 +26,7 @@ function setup(keepMounted?: boolean) {
 				(next) => (rootProps.value = next),
 			),
 			placement: () => ({ left: 0, top: 0 }),
-			changeEvent: () => ({}) as never,
-			order: platform.order,
+			platform,
 		});
 		root.connect();
 		panel = new TabsPanelStore<FakeTypes>(() => panelProps, {

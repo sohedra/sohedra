@@ -169,13 +169,8 @@ export interface TooltipStoreProps<Payload, T extends PlatformTypes> extends Pop
 	readonly handle?: TooltipHandle<Payload> | undefined;
 }
 
-/** What a tooltip is given once: the popup's deps and the event of a change without one. */
-export interface TooltipStoreDeps<
-	T extends PlatformTypes = PlatformTypes,
-> extends PopupStoreDeps<T> {
-	/** The platform's event for a change no native event caused (a disabled Root closing). */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
-}
+/** What a tooltip is given once: the popup's deps. */
+export type TooltipStoreDeps<T extends PlatformTypes = PlatformTypes> = PopupStoreDeps<T>;
 
 /** Data the trigger that owns the tooltip forwards to it. */
 export interface TooltipTriggerData<Payload> extends PopupTriggerData<Payload> {

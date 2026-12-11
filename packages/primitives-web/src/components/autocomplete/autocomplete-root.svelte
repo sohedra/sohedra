@@ -13,7 +13,7 @@
 		FieldsetRootContext,
 		LabelableContext,
 	} from "../../foundation/form/index.js";
-	import { DirectionContext, fallbackEvent, type WebTypes } from "../../foundation/kernel/index.js";
+	import { DirectionContext, webPlatform, type WebTypes } from "../../foundation/kernel/index.js";
 	import { webListFocus } from "../../foundation/list/index.js";
 	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
 	import { ComboboxRootContext } from "../combobox/combobox-context.js";
@@ -127,7 +127,6 @@
 			labelable: LabelableContext.current(),
 			defaultId: sohedraId(uid),
 			listFocus: webListFocus,
-			changeEvent: fallbackEvent,
 			platformView: comboboxPlatformView(() => combobox),
 			...usePopupRootDeps(sohedraId(uid, "popup")),
 		},
@@ -151,7 +150,7 @@
 	// 4. Own wiring
 	/** Closes the autocomplete. */
 	export function close(): void {
-		combobox.close(fallbackEvent());
+		combobox.close(webPlatform.events.none());
 	}
 
 	/**

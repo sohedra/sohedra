@@ -104,7 +104,7 @@ export class MenuFilterMode<T extends PlatformTypes = PlatformTypes> {
 		this.query = new FilterQuery<T>(provider.props, {
 			value: provider.value,
 			popup,
-			closeEvent: deps.changeEvent,
+			closeEvent: deps.platform.events.none,
 		});
 		const query = this.query;
 		this.matches = new FilterMatches(

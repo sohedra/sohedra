@@ -16,12 +16,7 @@
 	import { bound } from "@sohedra/primitives-core/foundation/kernel";
 	import { TabsStore } from "@sohedra/primitives-core/tabs";
 
-	import {
-		fallbackEvent,
-		Part,
-		webPlatform,
-		type WebTypes,
-	} from "../../foundation/kernel/index.js";
+	import { Part, webPlatform, type WebTypes } from "../../foundation/kernel/index.js";
 	import { tabsStateMapping } from "./tabs-attributes.js";
 	import { TabsRootContext } from "./tabs-context.js";
 	import type { TabsRootProps } from "./tabs-types.js";
@@ -43,8 +38,7 @@
 			(next) => (value = next),
 		),
 		placement,
-		changeEvent: fallbackEvent,
-		order: webPlatform.order,
+		platform: webPlatform,
 	});
 	tabs.connect();
 	TabsRootContext.set(tabs);

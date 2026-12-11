@@ -37,8 +37,7 @@ function setup(listProps: { activateOnFocus?: boolean } = {}) {
 				(next) => (rootProps.value = next),
 			),
 			placement: () => ({ left: 0, top: 0 }),
-			changeEvent: () => ({}) as never,
-			order: platform.order,
+			platform,
 		});
 		root.connect();
 		list = new TabsListStore<FakeTypes>(

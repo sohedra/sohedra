@@ -2,6 +2,7 @@
 // the test scripts them, so a core decision that asks the platform something unplanned fails.
 import {
 	FocusMirror,
+	type EventService,
 	type FocusService,
 	type FormService,
 	type LocaleService,
@@ -172,6 +173,8 @@ export function createFakePlatform(
 		focus?: Partial<FocusService<FakeTypes>>;
 		locale?: Partial<LocaleService>;
 		form?: Partial<FormService<FakeTypes>>;
+		/** The platform's events; unscripted, a change no native event caused carries `undefined`. */
+		events?: EventService<FakeTypes>;
 		focusDelivery?: FocusDelivery;
 		/** The record's wait after a blur that didn't say where focus went (`FocusMirrorDeps`). */
 		settleWait?: number;
@@ -199,5 +202,6 @@ export function createFakePlatform(
 			collator: script.locale?.collator ?? (() => unscripted("locale.collator")),
 		},
 		form: { requestSubmit: script.form?.requestSubmit ?? (() => unscripted("form.requestSubmit")) },
+		events: script.events ?? { none: () => undefined },
 	};
 }

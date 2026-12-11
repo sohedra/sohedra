@@ -42,6 +42,7 @@ function createStore(
 	const platform = createFakePlatform({
 		locale: { collator: intlLocale.collator },
 		form: script.form,
+		events: { none: () => event("none") },
 	});
 	// Boundary: the test writes any prop; the store reads the ones it knows.
 	const store = new ComboboxStore<PlatformTypes>(() => props as unknown as Props, {
@@ -64,7 +65,6 @@ function createStore(
 		defaultId: "combobox",
 		// The platform's focus moves nothing here.
 		listFocus: { focusItem: () => () => {}, scrollItem: () => {} },
-		changeEvent: () => event("none"),
 		platformView: {
 			inputText: () => null,
 			positionerVisible: () => false,
