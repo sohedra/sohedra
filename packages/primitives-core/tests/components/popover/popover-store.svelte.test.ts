@@ -48,10 +48,14 @@ function register(store: PopoverStore, id: string) {
 	return trigger;
 }
 
-/** A press on `trigger`, by a pointer or (`keyboard`) by Enter or Space. */
-function pressTrigger(store: PopoverStore, trigger: Element, keyboard = false) {
+/** A press on `trigger`, by a pointer or (`keyboard`) by Enter or Space; `disabled` is the trigger's. */
+function pressTrigger(
+	store: PopoverStore,
+	trigger: Element,
+	{ keyboard = false, disabled = false }: { keyboard?: boolean; disabled?: boolean } = {},
+) {
 	const accepted = store.pressTrigger(
-		trigger,
+		{ element: trigger, disabled },
 		createChangeEventDetails(
 			REASONS.triggerPress,
 			event("click", { detail: keyboard ? 0 : 1 }) as MouseEvent,
@@ -318,8 +322,20 @@ describe("PopoverStore", () => {
 		it("skips the transitions of a press without a pointer", () => {
 			const { store } = setup();
 			const trigger = register(store, "t");
-			pressTrigger(store, trigger, true);
+			pressTrigger(store, trigger, { keyboard: true });
 			expect(store.popup.instantType).toBe("click");
+		});
+
+		it("disables the popover", () => {
+			const onOpenChange = vi.fn();
+			const { store } = setup({ onOpenChange });
+			const trigger = register(store, "t");
+			expect(pressTrigger(store, trigger, { disabled: true })).toBe(false);
+			expect(store.popup.open).toBe(false);
+			pressTrigger(store, trigger);
+			expect(pressTrigger(store, trigger, { disabled: true })).toBe(false);
+			expect(store.popup.open).toBe(true);
+			expect(onOpenChange).toHaveBeenCalledTimes(1);
 		});
 
 		it("returns false when onOpenChange cancels the press", () => {

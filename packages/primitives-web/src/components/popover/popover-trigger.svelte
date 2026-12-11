@@ -70,7 +70,7 @@
 	// A press opens the popover, closes it from the trigger that owns it, or pins a hovered one.
 	const onclick: MouseEventHandler<HTMLElement> = (event) => {
 		popover.pressTrigger(
-			event.currentTarget,
+			{ element: event.currentTarget, disabled },
 			createChangeEventDetails(REASONS.triggerPress, event, event.currentTarget),
 			{ keyboardClick: event.detail === 0, eventType: getInteractionEventType(event) },
 		);
