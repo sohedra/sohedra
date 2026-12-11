@@ -3,8 +3,8 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `d90fff3f` (2026-12-11, Combobox's input and chip keys; Combobox's typing and inline
-blur decisions moved to core on its branch at `3a72940f`). Until a review moves it,
+Last reviewed: `fc098441` (2026-12-11, terminal part state and Tabs.Indicator; Combobox's typing and
+inline blur decisions moved to core on its branch at `3a72940f`). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -113,9 +113,9 @@ blur decisions moved to core on its branch at `3a72940f`). Until a review moves 
 
 ## Known and open (don't report again, check whether fixed)
 
-- **OpenTUI parts render no state:** a terminal has no data attributes, so Tabs' state reaches an
-  app only through its own `bind:value`. A state argument to `children` (or state-taking props) is
-  an API decision for the parts' next pull request.
+- **OpenTUI Tabs.Indicator** moves only on a resize of the list or a tab (OpenTUI refuses layout
+  listeners below the root), so a move without a resize (a new `gap`) leaves it behind, as on the
+  web.
 - **OpenTUI Tabs:** a change made by focus (`activateOnFocus`) carries no event; `hidden` reads the
   element's own renderable, not its ancestors'.
 

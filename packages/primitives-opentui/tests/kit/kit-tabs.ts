@@ -21,6 +21,8 @@ export async function drawTabs(
 		orientation?: "horizontal" | "vertical";
 		activateOnFocus?: boolean;
 		keepMounted?: boolean;
+		marks?: boolean;
+		bordered?: boolean;
 	} = {},
 ): Promise<DrawnTabs> {
 	const changes: DrawnTabs["changes"] = [];

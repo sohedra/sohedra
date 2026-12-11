@@ -3,8 +3,8 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `d90fff3f` (2026-12-11, Combobox's input and chip keys; Combobox's typing and inline
-blur decisions moved to core on its branch at `3a72940f`). Until a review moves it,
+Last reviewed: `fc098441` (2026-12-11, the part state rule, read for Lynx; Combobox's typing and
+inline blur decisions moved to core on its branch at `3a72940f`). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -39,6 +39,9 @@ blur decisions moved to core on its branch at `3a72940f`). Until a review moves 
   the Lynx parts follow, with the web as their reference. Until then no part moves to Lynx.
 
 ## Known and open (don't report again, check whether fixed)
+
+- **Lynx parts don't pass `{ state }` to `children` yet** (Popover.Trigger and Popup), as the mirror
+  rule asks; nothing on Lynx stops them. Lint doesn't check snippet arguments.
 
 - **Frame order is unprobed on Lynx:** the web and the terminal run a frame's callbacks before the
   microtasks they queue; whether Lynx's background `requestAnimationFrame` does is unchecked. It

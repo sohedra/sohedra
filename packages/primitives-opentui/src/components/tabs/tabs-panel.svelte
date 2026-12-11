@@ -44,5 +44,7 @@
 </script>
 
 {#if panel.rendered}
-	<box {...rest} visible={!panel.hidden} {@attach attach}>{@render children?.()}</box>
+	<box {...rest} visible={!panel.hidden} {@attach attach}
+		>{@render children?.({ state: panel.state })}</box
+	>
 {/if}

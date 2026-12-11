@@ -1,7 +1,7 @@
 # @sohedra/primitives-opentui
 
 The primitives in the terminal, on [OpenTUI](https://github.com/anomalyco/opentui), through the
-binding `@sohedra/opentui`. Private. So far Tabs (no Indicator yet) and the terminal's key map.
+binding `@sohedra/opentui`. Private. So far Tabs and the terminal's key map.
 
 - It follows the primitives' layout (`contributing/architecture.md` § Folders and files) and the
   mirror rule: `src/components/<x>/` and `src/foundation/<unit>/`, the units and names of core and
@@ -14,6 +14,9 @@ binding `@sohedra/opentui`. Private. So far Tabs (no Indicator yet) and the term
 - **OpenTUI only through the binding.** `src/` imports OpenTUI's types and nothing else of it; lint
   fails on a value import. Keys reach only the focused renderable, so a part that moves focus
   between items handles the keys on each item.
+- **State reaches `children`:** a terminal has no styling attributes, so every part renders
+  `children` with `{ state }`, as the web's parts do, and the content styles itself from it.
+  Tabs.Indicator places its box over the active tab, measured in cells after each resize.
 - An attribute written on an element is lowercased by svelte-check: a camelCase one is spread
   (`{...layout}`).
 - **Tests** (`tests/components/<x>/`, `tests/foundation/<unit>/`) draw on OpenTUI's test renderer
