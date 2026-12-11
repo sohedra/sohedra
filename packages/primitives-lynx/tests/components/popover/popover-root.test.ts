@@ -36,4 +36,20 @@ describe("Popover.Root", () => {
 		await fireEvent.tap(byId("outside"));
 		await vi.waitFor(() => expect(screen.queryByText("Outer popover")).toBeNull());
 	});
+
+	it("unmounts its popup when it closes after its opening completed", async () => {
+		await render(PopoverDemo);
+		await fireEvent.tap(byId("outer-trigger"));
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		await fireEvent.tap(byId("outside"));
+		await vi.waitFor(() => expect(screen.queryByText("Outer popover")).toBeNull());
+	});
+
+	it("opens and closes after Lynx's main thread drew its first frame", async () => {
+		await render(PopoverDemo, { lynx: { firstFrame: true } });
+		await fireEvent.tap(byId("outer-trigger"));
+		expect(state()).toBe("outer open, inner closed");
+		await fireEvent.tap(byId("outside"));
+		expect(state()).toBe("outer closed, inner closed");
+	});
 });

@@ -93,12 +93,11 @@
 		};
 	});
 
-	// No transitions yet: the opening completes, and a closed popup unmounts, a frame later.
+	// No transitions yet: a frame after `open` changes, the opening completes or the popup unmounts.
 	$effect(() => {
 		if (!popup.mounted) return;
-		return lynxPlatform.scheduler.frame(() =>
-			popup.open ? popup.completeOpen() : popup.unmount(),
-		);
+		const open = popup.open;
+		return lynxPlatform.scheduler.frame(() => (open ? popup.completeOpen() : popup.unmount()));
 	});
 </script>
 

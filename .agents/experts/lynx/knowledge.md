@@ -125,7 +125,9 @@ and only this:
   its platform reason in the part's doc comment: hover, keyboard focus, `nativeButton`,
   `initialFocus` and `finalFocus`, Escape, native forms.
 - Its tests run on Vitest with `svelteLynx()` from `@sohedra/lynx/config/vitest` and
-  `@sohedra/lynx/testing`, as the package standard in `contributing/architecture.md` requires.
+  `@sohedra/lynx/testing`, as the package standard in `contributing/architecture.md` requires. The
+  Vitest preset compiles first-frame copies by default, so
+  `render(…, { lynx: { firstFrame: true } })` is the cheap main-thread check for a part.
 
 ## 4. Review checklist
 

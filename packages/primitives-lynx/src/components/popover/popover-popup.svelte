@@ -75,6 +75,8 @@
 			// The arrow's size moves the popup.
 			void layout.get(arrowElement);
 		}
+		// A new side places it again, even while a placement runs and reads none.
+		void side;
 		placeSoon();
 	});
 

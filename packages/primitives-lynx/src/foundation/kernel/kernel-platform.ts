@@ -28,7 +28,8 @@ const lynxScheduler: Scheduler = {
 			live = false;
 		};
 	},
-	now: () => performance.now(),
+	// Lynx stamps its events with wall-clock time.
+	now: () => Date.now(),
 };
 
 const tree = {
@@ -46,7 +47,8 @@ export const lynxPlatform: Platform<LynxTypes> = {
 	tree,
 	focus: {
 		focus(target) {
-			void target.invoke("setFocus", { focus: true });
+			// A focus Lynx refuses (an element that takes none) changes nothing.
+			target.invoke("setFocus", { focus: true }).catch(() => {});
 		},
 		record: lynxFocusRecord,
 	},

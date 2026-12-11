@@ -31,7 +31,7 @@ pnpm test:affected --dry                           # the same plan, printed
 Tests live in each package's `tests/` folder and test public behavior through the public entry. The
 binding and the polyfill group them by kind, with a subfolder per source area. The primitives mirror
 their source (`tests/components/<x>/`, `tests/foundation/<job>/`), since a store is tested where it
-is decided. Lynx packages use Rstest; web packages use Vitest.
+is decided. The binding and the polyfill use Rstest; the primitives use Vitest.
 
 ## At a glance
 
