@@ -1,7 +1,8 @@
 # Tests
 
 A map of every test in the repo: what each kind covers, where it runs, and the exact command. CI is
-in `.github/workflows/ci.yml`.
+in `.github/workflows/ci.yml`: a pull request runs the checks and the tests of the packages it
+changes, on Linux, with the web primitives in Chromium; main and a nightly run run everything.
 
 ## Before you run anything
 
@@ -260,8 +261,9 @@ pnpm -F @sohedra/lynx check
 ## The polyfill
 
 `modules/lynx-polyfill/tests/`: `unit`, `contract`, `package` and `speed` in `pnpm test`; the WPT
-and test262 suites on PrimJS in `test:primjs`, which CI runs on main and on pull requests that
-change the polyfill. Read `modules/lynx-polyfill/AGENTS.md` first.
+and test262 suites on PrimJS in `test:primjs`, which CI runs nightly and on pushes to main that
+change the polyfill: run them yourself before a pull request that does. Read
+`modules/lynx-polyfill/AGENTS.md` first.
 
 ## Coverage and package checks
 
