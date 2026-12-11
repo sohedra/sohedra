@@ -25,11 +25,12 @@ import {
 	warn,
 	watch,
 } from "../../foundation/kernel/index.js";
+import type { MoveInput } from "../../foundation/move/index.js";
 import { formatNumber } from "../../foundation/number/index.js";
 import { SliderDrag } from "./slider-drag.svelte.js";
 import {
 	areValuesEqual,
-	getKeyboardValue,
+	getMoveValue,
 	getSliderValue,
 	toSliderValues,
 	validateMinimumDistance,
@@ -254,11 +255,11 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 		return this.format ? this.formattedValues[index] : undefined;
 	}
 
-	/** The value `key` moves the thumb at `index` to, or `null` when it doesn't move it. */
-	keyValue(index: number, key: string, shiftKey: boolean): number | null {
-		return getKeyboardValue({
-			key,
-			shiftKey,
+	/** The value `input` moves the thumb at `index` to. */
+	moveValue(index: number, input: MoveInput): number {
+		return getMoveValue({
+			move: input.move,
+			shiftKey: input.shiftKey,
 			index,
 			rtl: this.rtl,
 			values: this.values,

@@ -4,9 +4,10 @@
   nested `<input type="range">`.
 -->
 <script lang="ts">
+	import { isRovingMove } from "@sohedra/primitives-core/foundation/composite";
 	import { REASONS, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { valueToPercent } from "@sohedra/primitives-core/foundation/number";
-	import { isCompositeKey, isSliderKey, SliderThumbStore } from "@sohedra/primitives-core/slider";
+	import { SliderThumbStore } from "@sohedra/primitives-core/slider";
 	import { BROWSER } from "esm-env";
 	import { flushSync, untrack } from "svelte";
 	import type { Attachment } from "svelte/attachments";
@@ -29,6 +30,7 @@
 		webScheduler,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
+	import { readMove } from "../../foundation/move/index.js";
 	import { SliderThumbDataAttributes, sliderStateMapping } from "./slider-attributes.js";
 	import { SliderRootContext } from "./slider-context.js";
 	import { thumbInputStyle, thumbStyle } from "./slider-styles.js";
@@ -212,16 +214,14 @@
 	}
 
 	const onkeydown: KeyboardEventHandler<HTMLInputElement> = (event) => {
-		if (event.defaultPrevented || !isSliderKey(event.key)) {
+		const moveInput = readMove(event);
+		if (event.defaultPrevented || moveInput === null) {
 			return;
 		}
-		if (isCompositeKey(event.key)) {
+		if (isRovingMove(moveInput.move)) {
 			event.stopPropagation();
 		}
-		const next = slider.keyValue(index, event.key, event.shiftKey);
-		if (next === null) {
-			return;
-		}
+		const next = slider.moveValue(index, moveInput);
 		const input = event.currentTarget;
 		if (!input.matches(":focus-visible")) {
 			// Shows the focus ring after a key, even when a pointer focused the thumb.

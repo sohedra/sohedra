@@ -2,11 +2,9 @@
 export { SliderDrag } from "./slider-drag.svelte.js";
 export {
 	areValuesEqual,
-	getKeyboardValue,
+	getMoveValue,
 	getPushedThumbValues,
 	getSliderValue,
-	isCompositeKey,
-	isSliderKey,
 	pickPressedThumb,
 	resolveThumbCollision,
 	toSliderValues,
@@ -42,7 +40,7 @@ export type {
 	MeasuredThumb,
 	MeasuredTrack,
 	SliderProposal,
-	SliderKeyFacts,
+	SliderMoveFacts,
 	ThumbCollisionInput,
 	TrackAxis,
 	SliderStoreDeps,

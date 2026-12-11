@@ -18,6 +18,7 @@ import type {
 	Bound,
 	Platform,
 } from "../../foundation/kernel/index.js";
+import type { Move } from "../../foundation/move/index.js";
 import type { SliderStore } from "./slider-store.svelte.js";
 
 /** The state of Slider.Root, which its `render` snippet, `class` and `style` receive. */
@@ -104,9 +105,9 @@ export interface SliderThumbFacts {
 	readonly inputId: string | undefined;
 }
 
-/** A key pressed on a thumb, with what the thumb knows about its slider. */
-export interface SliderKeyFacts {
-	readonly key: string;
+/** A move made on a thumb, with what the thumb knows about its slider. */
+export interface SliderMoveFacts {
+	readonly move: Move;
 	readonly shiftKey: boolean;
 	/** The thumb's index and the slider's values. */
 	readonly index: number;

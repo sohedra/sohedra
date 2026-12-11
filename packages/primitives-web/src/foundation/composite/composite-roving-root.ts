@@ -4,22 +4,22 @@ import type { FocusEventHandler, KeyboardEventHandler } from "svelte/elements";
 
 import {
 	attachmentProps,
-	getKeyInput,
 	getTarget,
 	isElementVisible,
 	type Props,
 	webScheduler,
 	type WebTypes,
 } from "../kernel/index.js";
+import { readMove } from "../move/index.js";
 import { isNativeInput, readCaret } from "./composite-caret.js";
 import { COMPOSITE_ROOT_ATTRIBUTE } from "./composite-markers.js";
 import { scrollIntoViewIfNeeded } from "./composite-scroll.js";
 
 /**
- * A roving tab stop's root: its arrow keys move the highlight and focus, a text field inside it
- * selects its text on focus, and the items' changes keep the highlight on its element. `props` go
- * on the root element, which they mark as a composite root. Call it once while the root initialises:
- * it connects the items.
+ * A roving tab stop's root: its moves (the arrows, Home and End) move the highlight and focus, a
+ * text field inside it selects its text on focus, and the items' changes keep the highlight on its
+ * element. `props` go on the root element, which they mark as a composite root. Call it once while
+ * the root initializes: it connects the items.
  */
 export function useRovingFocusRoot<Metadata>(roving: RovingFocus<WebTypes, Metadata>): {
 	readonly props: Props;
@@ -37,10 +37,11 @@ export function useRovingFocusRoot<Metadata>(roving: RovingFocus<WebTypes, Metad
 	};
 
 	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {
-		if (!root) {
+		const input = readMove(event);
+		if (!root || input === null) {
 			return;
 		}
-		const index = roving.keyDown(getKeyInput(event), { textInput: readCaret(getTarget(event)) });
+		const index = roving.move(input, { textInput: readCaret(getTarget(event)) });
 		if (index === null) {
 			return;
 		}

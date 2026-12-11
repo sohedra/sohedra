@@ -3,8 +3,8 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `677ea47e` (2026-12-11, popup blocks name their services). Until a review moves it,
-`scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `677ea47e` (2026-12-11, popup blocks name their services; the move unit at `34c30aa9`
+on its branch). Until a review moves it, `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
@@ -94,6 +94,9 @@ Last reviewed: `677ea47e` (2026-12-11, popup blocks name their services). Until 
   a Root attaches opens that Root if focus is still on the trigger (pinned in
   `focus-opening.svelte.test.ts`). A hover delay started while detached still never fires; hover
   timers are the inert store's.
+- **The roving deps keep the name `modifierKeys` for `MoveModifier[]`:** renaming it to `modifiers`
+  would touch the seven `RovingFocus` constructions for a name alone. The web's `readMove` has no
+  unit test of its own: the component keyboard tests drive it, and core's tests cover the moves.
 
 ## Known and open (don't report again, check whether fixed)
 

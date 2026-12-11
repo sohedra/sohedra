@@ -6,27 +6,26 @@ import {
 	isIndexOutOfBounds,
 	type NavigableList,
 } from "../collection/index.js";
-import { Emitter, type KeyFacts, type PlatformTypes, watch } from "../kernel/index.js";
+import { Emitter, type PlatformTypes, watch } from "../kernel/index.js";
+import type { MoveAxes, MoveInput, MoveModifier } from "../move/index.js";
 import { getRovingStep } from "./composite-rules.js";
 import type {
 	RovingFocusProps,
 	RovingFocusDeps,
 	RovingFocusEvents,
-	ModifierKey,
-	RovingKeyFacts,
-	RovingOrientation,
+	RovingMoveFacts,
 } from "./composite-types.js";
 
 const ROOT_SHOWN = (): boolean => false;
 
 /**
  * A roving tab stop (RadioGroup's radios, Toolbar's items, ToggleGroup's toggles): its items register with `collection`; the highlighted
- * item holds the group's one tab stop, follows focus, and moves with the arrow keys (`keyDown`).
+ * item holds the group's one tab stop, follows focus, and moves with the arrows (`move`).
  * The first items seed it (`syncTabStop`), and later changes keep it on the same element.
  */
 export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unknown> {
 	readonly #props: () => RovingFocusProps;
-	readonly #modifierKeys: readonly ModifierKey[];
+	readonly #modifierKeys: readonly MoveModifier[];
 	#highlightedIndex = $state(0);
 	// Bookkeeping nothing renders: whether the first items have seeded the highlight, and the
 	// element that holds it, which later item changes follow.
@@ -58,7 +57,7 @@ export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unk
 	}
 
 	/** The axes the arrows move along. */
-	get orientation(): RovingOrientation {
+	get orientation(): MoveAxes {
 		return this.#props().orientation ?? "both";
 	}
 
@@ -97,11 +96,11 @@ export class RovingFocus<T extends PlatformTypes = PlatformTypes, Metadata = unk
 	};
 
 	/**
-	 * A key on the roving tab stop: moves the highlight when it navigates, and returns the newly
-	 * highlighted index, which the platform focuses (preventing the key's default and stopping its
+	 * A move on the roving tab stop: moves the highlight when it goes somewhere, and returns the newly
+	 * highlighted index, which the platform focuses (preventing the input's default and stopping its
 	 * propagation), or `null`.
 	 */
-	keyDown = (input: KeyFacts, source: RovingKeyFacts): number | null => {
+	move = (input: MoveInput, source: RovingMoveFacts): number | null => {
 		const props = this.#props();
 		const index = getRovingStep(
 			input,

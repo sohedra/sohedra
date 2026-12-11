@@ -1,14 +1,13 @@
-// Slider's decisions, as pure functions over plain values: its values, what a key does to a thumb,
+// Slider's decisions, as pure functions over plain values: its values, what a move does to a thumb,
 // where a pointer is along the control, which thumb a press drives, and what a dragged thumb does to
 // its neighbours. The pointer math runs on every pointer move.
-import { ROVING_KEYS } from "../../foundation/composite/composite-rules.js";
 import type { Point } from "../../foundation/kernel/index.js";
 import { getDecimalPrecision } from "../../foundation/number/number-decimal.js";
 import { clamp } from "../../foundation/number/number-range.js";
 import { roundValueToStep } from "../../foundation/number/number-step.js";
 import type {
 	SliderValue,
-	SliderKeyFacts,
+	SliderMoveFacts,
 	MeasuredTrack,
 	TrackAxis,
 	MeasuredThumb,
@@ -94,18 +93,6 @@ export function valueFromFraction(
 	return clamp(value, min, max);
 }
 
-const SLIDER_KEYS = new Set([...ROVING_KEYS, "PageUp", "PageDown"]);
-
-/** Whether a thumb handles `key`. */
-export function isSliderKey(key: string): boolean {
-	return SLIDER_KEYS.has(key);
-}
-
-/** Whether a thumb keeps `key` from reaching an outer composite (arrows, Home and End). */
-export function isCompositeKey(key: string): boolean {
-	return ROVING_KEYS.indexOf(key) !== -1;
-}
-
 /** `thumbValue` moved `direction` steps of `increment`, at the precision of its inputs. */
 function stepValue(
 	thumbValue: number,
@@ -124,52 +111,50 @@ function stepValue(
 }
 
 /**
- * The value a key moves a thumb to, or `null` for a key that doesn't move it. Arrows step by
- * `step` (`largeStep` with Shift; Left and Right swap in rtl), Page Up and Down by `largeStep`,
- * Home and End go to the range's ends (in a range slider, as far as the neighbours allow).
+ * The value a move takes a thumb to. Arrows step by `step` (`largeStep` with Shift; Left and Right
+ * swap in rtl), a page by `largeStep`, and the first and last moves go to the range's ends (in a
+ * range slider, as far as the neighbours allow).
  */
-export function getKeyboardValue(input: SliderKeyFacts): number | null {
+export function getMoveValue(input: SliderMoveFacts): number {
 	const { index, values, min, max, step, largeStep, rtl } = input;
 	const range = values.length > 1;
 	const thumbValue = values[index]!;
 	let increment = input.shiftKey ? largeStep : step;
 	let direction = 0;
 
-	switch (input.key) {
-		case "ArrowUp":
+	switch (input.move) {
+		case "up":
 			direction = 1;
 			break;
-		case "ArrowRight":
+		case "right":
 			direction = rtl ? -1 : 1;
 			break;
-		case "ArrowDown":
+		case "down":
 			direction = -1;
 			break;
-		case "ArrowLeft":
+		case "left":
 			direction = rtl ? 1 : -1;
 			break;
-		case "PageUp":
+		case "pageUp":
 			increment = largeStep;
 			direction = 1;
 			break;
-		case "PageDown":
+		case "pageDown":
 			increment = largeStep;
 			direction = -1;
 			break;
-		case "End": {
+		case "last": {
 			const next = values[index + 1];
 			return range && next !== undefined && Number.isFinite(next)
 				? next - step * input.minStepsBetweenValues
 				: max;
 		}
-		case "Home": {
+		case "first": {
 			const previous = values[index - 1];
 			return range && previous !== undefined && Number.isFinite(previous)
 				? previous + step * input.minStepsBetweenValues
 				: min;
 		}
-		default:
-			return null;
 	}
 
 	return stepValue(roundValueToStep(thumbValue, step, min), increment, direction, min, max);

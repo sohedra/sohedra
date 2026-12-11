@@ -15,7 +15,7 @@ checks them. The details of each rule follow the tables.
 Flows F2 (a fact), F8 (a frame), F9 (a move) and F10 (an announcement) get their rules as the units
 that carry them convert: `scroll` and `text` for pushed facts, `gesture` for frames, `move` for
 moves. Until then, F8 follows [code.md](code.md) § Performance, and key names stay in the rules of
-`collection`, `composite`, `list` and four components.
+`collection`, `list` and three components; `composite` and Slider read moves.
 
 ### F1 intent: a user's change
 

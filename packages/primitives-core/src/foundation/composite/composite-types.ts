@@ -1,14 +1,9 @@
 import type { DisabledIndices } from "../collection/index.js";
-import type { Orientation, PlatformTypes, OrderService } from "../kernel/index.js";
-
-/** The axes a roving tab stop's arrows move along: one, or both. */
-export type RovingOrientation = Orientation | "both";
-
-/** A modifier key a roving tab stop may allow. */
-export type ModifierKey = "Shift" | "Control" | "Alt" | "Meta";
+import type { PlatformTypes, OrderService } from "../kernel/index.js";
+import type { MoveAxes, MoveModifier } from "../move/index.js";
 
 /**
- * The text field a key comes from, when it is one (web: an enabled `<input>` with a caret, or a
+ * The text field a move comes from, when it is one (web: an enabled `<input>` with a caret, or a
  * `<textarea>`): the caret decides whether an arrow moves it or leaves the field.
  */
 export interface CaretPosition {
@@ -26,20 +21,20 @@ export interface CaretPosition {
 	readonly rtl?: boolean | null | undefined;
 }
 
-/** What the platform knows about a key on a roving tab stop, passed with it. */
-export interface RovingKeyFacts {
-	/** The text field the key comes from, or `null` when it doesn't come from one. */
+/** What the platform knows about a move on a roving tab stop, passed with it. */
+export interface RovingMoveFacts {
+	/** The text field the move comes from, or `null` when it doesn't come from one. */
 	readonly textInput: CaretPosition | null;
 }
 
-/** What a roving tab stop's step reads besides the key. */
+/** What a roving tab stop's step reads besides the move. */
 export interface RovingStepOptions {
 	/** Whether the text runs right to left: Left and Right swap. */
 	readonly rtl: boolean;
-	/** The modifier keys that don't stop the step while held. */
-	readonly modifierKeys: readonly ModifierKey[];
+	/** The modifiers that don't stop the step while held. */
+	readonly modifierKeys: readonly MoveModifier[];
 	/** The axes the arrows move along. @default "both" */
-	readonly orientation?: RovingOrientation | undefined;
+	readonly orientation?: MoveAxes | undefined;
 	/** Whether the arrows wrap around the ends. @default true */
 	readonly loopFocus?: boolean | undefined;
 	/** Whether Home and End move to the first and last item. @default false */
@@ -58,7 +53,7 @@ export interface RovingFocusProps {
 	/** Whether the whole group is disabled: no item holds a tab stop. */
 	readonly disabled: boolean;
 	/** The axes the arrows move along. @default "both" */
-	readonly orientation?: RovingOrientation | undefined;
+	readonly orientation?: MoveAxes | undefined;
 	/** Whether the arrows wrap around the ends. @default true */
 	readonly loopFocus?: boolean | undefined;
 	/** Whether Home and End move to the first and last item. @default false */
@@ -76,8 +71,8 @@ export interface RovingFocusProps {
 export interface RovingFocusDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The platform's document order, which sorts the items. */
 	readonly order: OrderService<T>;
-	/** The modifier keys that don't stop the arrows while held. */
-	readonly modifierKeys: readonly ModifierKey[];
+	/** The modifiers that don't stop the arrows while held. */
+	readonly modifierKeys: readonly MoveModifier[];
 }
 
 /**

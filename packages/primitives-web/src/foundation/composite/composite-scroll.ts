@@ -1,4 +1,4 @@
-import type { RovingOrientation } from "@sohedra/primitives-core/foundation/composite";
+import type { MoveAxes } from "@sohedra/primitives-core/foundation/move";
 
 import { getComputedStyle } from "../kernel/index.js";
 
@@ -38,7 +38,7 @@ export function scrollIntoViewIfNeeded(
 	scrollContainer: HTMLElement | null,
 	element: HTMLElement | null,
 	rtl: boolean,
-	orientation: RovingOrientation,
+	orientation: MoveAxes,
 ): void {
 	if (!scrollContainer || !element || !element.scrollTo) {
 		return;

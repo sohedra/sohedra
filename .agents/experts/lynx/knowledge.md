@@ -37,6 +37,9 @@ Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a devic
   `oncatchtapcapture`, `main-thread:ontap`. Lynx's raw names (`bindtap`, `catchtap`) also work but
   aren't written here.
 - A screen reader's double tap arrives as a normal `tap`.
+- Key events: `bindkeydown`, `catchkeydown` and `global-bindkeydown` on Clay Android 4.0, Clay iOS
+  4.1, and macOS and Windows 3.7; the event carries `key`, `repeat`, `altKey`, `shiftKey`, `ctrlKey`
+  and `metaKey` (the modifiers marked `@PC`). Read from `@lynx-js/types` 4.4.2, not measured.
 - An event's `timestamp` is wall-clock milliseconds.
 - Focus: there's no `activeElement` query. On mobile only `<input>` and `<textarea>` send `focus`
   and `blur`, as custom events that neither bubble nor capture and carry no `relatedTarget`; moving

@@ -21,7 +21,7 @@ One word, one meaning, for the primitives. This page is the one source for names
 | view                                      | A narrower interface a provider publishes for what its readers use, named `…View`                                                          | port               |
 | service                                   | One member of `Platform`                                                                                                                   | —                  |
 | fact                                      | A plain value a platform reports                                                                                                           | —                  |
-| move                                      | What an input means (next, confirm, increment…), from the `move` unit                                                                      | —                  |
+| move                                      | What an input means along a place (an arrow, the first or last item, a page), from the `move` unit                                         | —                  |
 | key map                                   | A platform's table from input to move                                                                                                      | —                  |
 | intent, command, query                    | The three kinds of member ([architecture.md](architecture.md#blocks-and-members))                                                          | step (for command) |
 | `connect()`                               | A block's lifetime: starts its effects, watches and joins, once                                                                            | —                  |

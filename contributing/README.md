@@ -26,6 +26,8 @@ tools is in [CONTRIBUTING.md](../CONTRIBUTING.md).
   It never touches the DOM.
 - `packages/primitives-web`: the components for Svelte on the web.
 - `packages/primitives-lynx`: the same components on Lynx (not in yet).
+- `packages/primitives-opentui`: the primitives in the terminal, on OpenTUI (private). So far the
+  key map, from a key OpenTUI parsed to the move core reads.
 - `modules/lynx-polyfill`: the web's standard APIs and the language on both of Lynx's threads.
 - `playgrounds/lynx`: a Svelte page on Lynx, built with rspeedy, for Lynx Explorer on a phone.
 - `playgrounds/web`: a SvelteKit app that runs the web primitives with form libraries, with
