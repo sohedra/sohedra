@@ -1,31 +1,35 @@
-# Every claim the packages make, run on every pull request and every push to main, and the
-# primitives' whole test matrix on every push to a port branch:
+# What a pull request needs to merge, run fast; everything else on each push to main and nightly;
+# and the primitives' whole test matrix on every push to a port branch:
 #
 # - fast: lint, spelling, format and type checks, on Linux. A draft pull request runs only these
-#   (CONTRIBUTING.md § Pull requests); marking it ready runs the rest. A push to a port branch runs
-#   them with the build, and the primitives job beside them, and nothing else: its pull request runs
-#   the rest.
-# - checks: the five checks of CONTRIBUTING.md on Linux, macOS and Windows, with the repository's
-#   own Node.js (devEngines in package.json). A pull request runs on macOS and Windows only what can
-#   differ by system; main runs everything on all three.
+#   (CONTRIBUTING.md § Pull requests); marking it ready runs `pull-request`. A push to a port branch
+#   runs them with the build, and the primitives job beside them, and nothing else: its pull request
+#   runs the rest.
+# - pull-request: a ready pull request, on Linux: the five checks of CONTRIBUTING.md, with the tests
+#   of only the packages it changes and those that depend on them (all of them when it changes the
+#   lockfile or a root manifest; the binding's when it changes the repository's scripts, which the
+#   binding's contract tests check), and the web primitives in Chromium. Main catches the rest.
+# - checks: the five checks on Linux, macOS and Windows, with the repository's own Node.js
+#   (devEngines in package.json).
 # - generated: the generated pages, many more of them than a local run tries, on Linux.
 # - primjs: @sohedra/lynx-polyfill's WPT and test262 suites on the PrimJS of each Lynx Sohedra
 #   supports, built from source with the phone's flags (modules/lynx-polyfill/scripts/primjs/), on
-#   Linux: on main, and on a pull request that changes the polyfill or what it is built with.
+#   Linux: nightly, and on a push to main that changes the polyfill or what it is built with.
 # - apps: @sohedra/lynx packed as it is published, installed into a fresh app and built and tested
 #   with both test presets (packages/lynx/scripts/consumer.ts): pnpm on each Node.js line, the other
 #   package managers on the newest, pnpm on Windows, and every range at its floor on the oldest
-#   Node.js claimed.
-# - primitives: on a push to a port branch (`port/**`, `feat/primitives-pilot`), each test mode of
-#   contributing/tests.md in its own job on Linux, Firefox's two beside them, and the web
-#   playground's check, build and specs, each job installing only the browser it runs.
+#   Node.js claimed. Nightly, it also meets the dependencies' newest releases.
+# - primitives: each test mode of contributing/tests.md in its own job on Linux, Firefox's two
+#   beside them, and the web playground's check, build and specs, each job installing only the
+#   browser it runs; on a push to main or a port branch (`port/**`, `feat/primitives-pilot`).
 # - ci-passed: one result for the rest, which a ruleset can require whatever runs.
 #
-# The repository allows only GitHub's own actions and pnpm/setup at one commit. No job runs an
-# agent or reads a secret, so the pnpm store is cached; the app jobs, whose installs have no
-# lockfile, and the primitives jobs, many at once on one key, only restore it. zizmor audits this
-# file and typos checks the repository's spelling in the fast and Linux checks, and `pnpm lint`
-# checks the repository's own rules for this file (scripts/workflows.ts).
+# Every job but `fast` and `pull-request` runs on a push to main and nightly. The repository allows
+# only GitHub's own actions and pnpm/setup at one commit. No job runs an agent or reads a secret, so
+# the pnpm store is cached; the app jobs, whose installs have no lockfile, and the primitives jobs,
+# many at once on one key, only restore it. zizmor audits this file and typos checks the
+# repository's spelling in the fast, pull request and Linux checks, and `pnpm lint` checks the repository's own
+# rules for this file (scripts/workflows.ts).
 
 name: CI
 
@@ -34,6 +38,8 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main, "port/**", feat/primitives-pilot]
+  schedule:
+    - cron: "17 3 * * *"
 
 permissions:
   contents: read
@@ -88,20 +94,88 @@ jobs:
       - if: github.event_name == 'push'
         run: pnpm build
 
+  pull-request:
+    name: Pull request
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The pull request's merge commit has its base as first parent: one commit of history is all
+      # the diff needs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: zizmor
+        run: pipx run zizmor==1.32.0 --offline .github/workflows
+      - name: typos
+        run: pipx run typos==1.52.2
+      - name: Fetch main
+        run: git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          require-lockfile: true
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm check
+      - run: pnpm build
+      # The packages to test: those the pull request changes, with their dependents; every package
+      # for the lockfile or a root manifest; the binding for any other file outside the packages but
+      # the docs and the workflows. primitives-web runs on its own, in Chromium.
+      - id: affected
+        run: |
+          set -f
+          changed=$(git diff --name-only HEAD^1 HEAD)
+          if grep -qxE 'pnpm-lock\.yaml|package\.json|pnpm-workspace\.yaml|tsconfig[^/]*\.json' <<<"$changed"; then
+            filters="--filter ./packages/* --filter ./modules/*"
+          else
+            filters="--filter ...[HEAD^1]"
+            if grep -vE '^(packages|modules|playgrounds|\.github|contributing|\.agents|\.claude)/|\.md$' <<<"$changed" | grep -q .; then
+              filters="$filters --filter @sohedra/lynx"
+            fi
+          fi
+          # shellcheck disable=SC2086 # The filters are words.
+          reached=$(pnpm $filters ls --depth -1 --json | jq -c '[.[] | select(.path | test("/(packages|modules)/[^/]+$")) | .name]')
+          echo "Packages reached: $reached"
+          {
+            echo "tests=$(jq -r 'map(select(. != "@sohedra/primitives-web") | "--filter=\(.)") | join(" ")' <<<"$reached")"
+            echo "core=$(jq 'index("@sohedra/primitives-core") != null' <<<"$reached")"
+            echo "web=$(jq 'index("@sohedra/primitives-web") != null' <<<"$reached")"
+          } >> "$GITHUB_OUTPUT"
+      - name: Test the changed packages
+        if: steps.affected.outputs.tests != ''
+        env:
+          TESTS: ${{ steps.affected.outputs.tests }}
+        # shellcheck disable=SC2086 # The filters are words.
+        run: pnpm $TESTS test
+      - if: steps.affected.outputs.core == 'true'
+        run: pnpm -F @sohedra/primitives-core test:async
+      # The runner's package lists can be stale: refresh them, and try three times.
+      - name: Install Chromium
+        if: steps.affected.outputs.web == 'true'
+        run: |
+          sudo apt-get update -q
+          for attempt in 1 2 3; do
+            pnpm -F @sohedra/primitives-web exec playwright install --with-deps chromium && exit 0
+            echo "Install attempt $attempt failed; refreshing the package lists."
+            sleep 15
+            sudo apt-get update -q
+          done
+          exit 1
+      - if: steps.affected.outputs.web == 'true'
+        run: pnpm -F @sohedra/primitives-web test
+
   checks:
     name: Checks (${{ matrix.os }})
-    # A ready pull request or main, not a port branch.
-    if:
-      github.event_name == 'pull_request' && !github.event.pull_request.draft || github.ref ==
-      'refs/heads/main'
+    # A push to main, and nightly.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
-    env:
-      EVERYTHING: ${{ github.event_name == 'push' || matrix.os == 'ubuntu-latest' }}
     steps:
       # Git for Windows checks a symbolic link out as a text file unless told otherwise, and the
       # repository links each skill into .claude/skills/.
@@ -125,31 +199,17 @@ jobs:
         with:
           cache: true
           require-lockfile: true
-      # The repository's own checks walk its files and links, which can differ by system.
       - run: pnpm lint
-      - if: env.EVERYTHING == 'true'
-        run: pnpm format:check
-      - if: env.EVERYTHING == 'true'
-        run: pnpm check
-      # The primitives packages pack and run publint as they build.
+      - run: pnpm format:check
+      - run: pnpm check
       - run: pnpm build
       # primitives-web's browser tests need Playwright's browsers; they run in the primitives jobs.
-      - if: env.EVERYTHING == 'true'
-        run: pnpm -r --filter '!@sohedra/primitives-web' test
-      # On a pull request, macOS and Windows run only the tests that build, pack, run publint, spawn
-      # tools or read and write files (JavaScriptCore's is in the polyfill's package tests). The rest
-      # is plain JavaScript, the same on every system. A run of some files checks no coverage floor.
-      - if: env.EVERYTHING != 'true'
-        run: |
-          pnpm -F @sohedra/lynx test tests/build/ tests/unit/build/ tests/contract/
-          pnpm -F @sohedra/lynx-polyfill test tests/package/ tests/contract/
+      - run: pnpm -r --filter '!@sohedra/primitives-web' test
 
   generated:
     name: Generated pages
-    # A ready pull request or main, not a port branch.
-    if:
-      github.event_name == 'pull_request' && !github.event.pull_request.draft || github.ref ==
-      'refs/heads/main'
+    # A push to main, and nightly.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -163,27 +223,23 @@ jobs:
       - run: pnpm -F @sohedra/lynx test tests/threads/generated
         env:
           GENERATED_RUNS: 300
-          # The suite's seed on a pull request, so a run says the same each time; a new one for each
-          # push to main, so the pages tried grow over time. A failure prints its seed.
-          GENERATED_SEED: ${{ github.event_name == 'push' && github.run_number || 2026 }}
+          # A new seed for each run, so the pages tried grow over time. A failure prints its seed.
+          GENERATED_SEED: ${{ github.run_number }}
 
-  # Whether the PrimJS job has anything to check: on main always; on a pull request when it changes
+  # Whether the PrimJS job has anything to check: nightly always; on a push to main when it changes
   # the polyfill, the lockfile (the bundler and the npm packages the fills bundle) or this file.
-  # The pull request's merge commit has its base as first parent, so one commit of history is all
-  # the diff needs.
+  # Main's commits are squashed, one parent each, so one commit of history is all the diff needs.
   polyfill:
     name: Polyfill changes
-    # A ready pull request or main, not a port branch.
-    if:
-      github.event_name == 'pull_request' && !github.event.pull_request.draft || github.ref ==
-      'refs/heads/main'
+    # A push to main, and nightly.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       changed: ${{ steps.diff.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'push'
         with:
           persist-credentials: false
           fetch-depth: 2
@@ -191,7 +247,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
         run: |
-          if [ "$EVENT" != pull_request ] ||
+          if [ "$EVENT" != push ] ||
             git diff --name-only HEAD^1 HEAD |
             grep -qE '^(modules/lynx-polyfill/|pnpm-lock\.yaml$|\.github/workflows/ci\.yml$)'; then
             echo changed=true >> "$GITHUB_OUTPUT"
@@ -229,10 +285,8 @@ jobs:
     name:
       App with ${{ matrix.manager }}, Node.js ${{ matrix.node }} (${{ matrix.versions }}${{
       matrix.os && ', Windows' || '' }})
-    # A ready pull request or main, not a port branch.
-    if:
-      github.event_name == 'pull_request' && !github.event.pull_request.draft || github.ref ==
-      'refs/heads/main'
+    # A push to main, and nightly.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     strategy:
       fail-fast: false
       matrix:
@@ -286,13 +340,13 @@ jobs:
           --tarball "$RUNNER_TEMP/pack"
 
   # The primitives' tests in every mode, each in its own job so one mode's failure or slowness
-  # hides no other's, on every push to main or a port branch. Firefox doesn't launch on the
+  # hides no other's, on every push to main or a port branch and nightly. Firefox doesn't launch on the
   # maintainer's machine, so this is where it runs; it may fail until its findings are fixed. The
   # playground's Firefox project is configured off in its playwright.config.ts, so it has no entry
   # here.
   primitives:
     name: Primitives (${{ matrix.entry }})
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     strategy:
       fail-fast: false
       matrix:
@@ -382,13 +436,13 @@ jobs:
   ci-passed:
     name: CI passed
     if: always()
-    needs: [fast, checks, generated, polyfill, primjs, apps, primitives]
+    needs: [fast, pull-request, checks, generated, polyfill, primjs, apps, primitives]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # A draft runs only `fast`, a port branch `fast` and `primitives`, and a ready pull request or
-      # main everything else: a skipped job passes, a failed or cancelled one does not. Firefox's
-      # failures don't fail their jobs.
+      # A draft runs only `fast`, a ready pull request `pull-request`, a port branch `fast` and
+      # `primitives`, and main and the nightly run everything else: a skipped job passes, a failed or
+      # cancelled one does not. Firefox's failures don't fail their jobs.
       - name: Fail unless every job passed or was skipped
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1
