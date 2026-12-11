@@ -176,7 +176,7 @@ describe("a slider's thumb", () => {
 		});
 		return (sequence: string): number | null => {
 			const input = moveOf(sequence);
-			return input === null ? null : store.keyValue(0, input);
+			return input === null ? null : store.moveValue(0, input);
 		};
 	}
 

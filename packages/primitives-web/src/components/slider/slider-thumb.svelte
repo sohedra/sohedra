@@ -221,7 +221,7 @@
 		if (isRovingMove(moveInput.move)) {
 			event.stopPropagation();
 		}
-		const next = slider.keyValue(index, moveInput);
+		const next = slider.moveValue(index, moveInput);
 		const input = event.currentTarget;
 		if (!input.matches(":focus-visible")) {
 			// Shows the focus ring after a key, even when a pointer focused the thumb.

@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-	getKeyboardValue,
+	getMoveValue,
 	getPushedThumbValues,
 	getSliderValue,
 	pickPressedThumb,
@@ -98,35 +98,35 @@ describe("getSliderValue", () => {
 	});
 });
 
-describe("getKeyboardValue", () => {
+describe("getMoveValue", () => {
 	it("steps with the arrows, by largeStep with Shift", () => {
-		expect(getKeyboardValue(facts({ move: "right" }))).toBe(51);
-		expect(getKeyboardValue(facts({ move: "up" }))).toBe(51);
-		expect(getKeyboardValue(facts({ move: "left" }))).toBe(49);
-		expect(getKeyboardValue(facts({ move: "down", shiftKey: true }))).toBe(40);
+		expect(getMoveValue(facts({ move: "right" }))).toBe(51);
+		expect(getMoveValue(facts({ move: "up" }))).toBe(51);
+		expect(getMoveValue(facts({ move: "left" }))).toBe(49);
+		expect(getMoveValue(facts({ move: "down", shiftKey: true }))).toBe(40);
 	});
 
 	it("swaps Left and Right in rtl", () => {
-		expect(getKeyboardValue(facts({ move: "right", rtl: true }))).toBe(49);
-		expect(getKeyboardValue(facts({ move: "left", rtl: true }))).toBe(51);
+		expect(getMoveValue(facts({ move: "right", rtl: true }))).toBe(49);
+		expect(getMoveValue(facts({ move: "left", rtl: true }))).toBe(51);
 	});
 
 	it("steps by largeStep a page up or down, within the range", () => {
-		expect(getKeyboardValue(facts({ move: "pageUp", values: [95] }))).toBe(100);
-		expect(getKeyboardValue(facts({ move: "pageDown", values: [5] }))).toBe(0);
+		expect(getMoveValue(facts({ move: "pageUp", values: [95] }))).toBe(100);
+		expect(getMoveValue(facts({ move: "pageDown", values: [5] }))).toBe(0);
 	});
 
 	it("goes to the ends with the first and last moves, or as far as the neighbours allow", () => {
-		expect(getKeyboardValue(facts({ move: "first" }))).toBe(0);
-		expect(getKeyboardValue(facts({ move: "last" }))).toBe(100);
+		expect(getMoveValue(facts({ move: "first" }))).toBe(0);
+		expect(getMoveValue(facts({ move: "last" }))).toBe(100);
 		const range = { values: [20, 60], step: 2, minStepsBetweenValues: 3 };
-		expect(getKeyboardValue(facts({ ...range, move: "last", index: 0 }))).toBe(54);
-		expect(getKeyboardValue(facts({ ...range, move: "first", index: 1 }))).toBe(26);
+		expect(getMoveValue(facts({ ...range, move: "last", index: 0 }))).toBe(54);
+		expect(getMoveValue(facts({ ...range, move: "first", index: 1 }))).toBe(26);
 	});
 
 	it("snaps an off-grid value to the step before stepping, at the step's precision", () => {
-		expect(getKeyboardValue(facts({ values: [0.3], step: 0.1, move: "up" }))).toBe(0.4);
-		expect(getKeyboardValue(facts({ values: [12], step: 5, move: "up" }))).toBe(15);
+		expect(getMoveValue(facts({ values: [0.3], step: 0.1, move: "up" }))).toBe(0.4);
+		expect(getMoveValue(facts({ values: [12], step: 5, move: "up" }))).toBe(15);
 	});
 });
 

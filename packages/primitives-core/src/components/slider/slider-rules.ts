@@ -115,7 +115,7 @@ function stepValue(
  * swap in rtl), a page by `largeStep`, and the first and last moves go to the range's ends (in a
  * range slider, as far as the neighbours allow).
  */
-export function getKeyboardValue(input: SliderMoveFacts): number {
+export function getMoveValue(input: SliderMoveFacts): number {
 	const { index, values, min, max, step, largeStep, rtl } = input;
 	const range = values.length > 1;
 	const thumbValue = values[index]!;

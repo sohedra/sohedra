@@ -3,7 +3,7 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `bd48e9e9` (2026-12-11, flags as options objects). Until a review moves it,
+Last reviewed: `34c30aa9` (2026-12-11, the move unit). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -76,6 +76,10 @@ Last reviewed: `bd48e9e9` (2026-12-11, flags as options objects). Until a review
 - **NumberField's steppers and Toast.Viewport take the platform in their own deps:** a Lynx host
   passes them the one platform object it gives their root (one per page). A second object would
   split the focus record that the viewport and the root's text entry read.
+- **The Lynx key map:** whether Clay Android and iOS report W3C `key` names and the modifiers
+  decides whether the Lynx `readMove` reuses the web's table. Measure with a hardware keyboard on
+  both. A host without a text field's caret at key time passes `textInput: null`, and an arrow then
+  leaves a field inside a toolbar.
 
 ## Revisit
 

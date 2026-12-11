@@ -3,7 +3,7 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `bd48e9e9` (2026-12-11, flags as options objects). Until a review moves it,
+Last reviewed: `34c30aa9` (2026-12-11, the move unit). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -83,6 +83,9 @@ Last reviewed: `bd48e9e9` (2026-12-11, flags as options objects). Until a review
   when that is all (`ViewportActivity`), `#platform: Pick<…>` when it reads several.
 - **An option's type may leave out `| undefined`** (`startAt`'s `ignoreScrollable`, Toast's
   `measureHeight`): no package turns on `exactOptionalPropertyTypes`, so both forms accept the same.
+- **The roving deps keep the name `modifierKeys` for `MoveModifier[]`:** renaming it to `modifiers`
+  would touch the seven `RovingFocus` constructions for a name alone. The web's `readMove` has no
+  unit test of its own: the component keyboard tests drive it, and core's tests cover the moves.
 
 ## Known and open (don't report again, check whether fixed)
 

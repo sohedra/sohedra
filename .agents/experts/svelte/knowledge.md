@@ -166,6 +166,9 @@ Read `contributing/architecture.md`, then Switch (`primitives-core/src/component
 - **Refs** go through `attachRef` (`primitives-web/src/foundation/kernel/kernel-ref.ts`), which
   reads the bound ref a microtask after its element detaches, as `bind:this` does: a `$bindable`
   read inside a teardown still returns what its own component last wrote.
+- **A key reaches core as a move:** the web's `readMove` (`foundation/move`) turns a `KeyboardEvent`
+  into a `MoveInput`; the roving tab stop and Slider read moves, never key names, and `isRovingMove`
+  is the set a composite acts on (no page moves).
 - **Async mode** is a test mode: both packages run their suites with `experimental.async` on.
 
 ## 3. Review checklist

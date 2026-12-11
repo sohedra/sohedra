@@ -246,10 +246,10 @@ describe("SliderStore", () => {
 
 	it("reverses the horizontal moves in rtl and steps by largeStep with Shift", () => {
 		const { props, store } = setup({ defaultValue: 50, rtl: true });
-		expect(store.keyValue(0, moveInput("right"))).toBe(49);
-		expect(store.keyValue(0, moveInput("left", { shiftKey: true }))).toBe(60);
+		expect(store.moveValue(0, moveInput("right"))).toBe(49);
+		expect(store.moveValue(0, moveInput("left", { shiftKey: true }))).toBe(60);
 		props.rtl = false;
-		expect(store.keyValue(0, moveInput("right"))).toBe(51);
+		expect(store.moveValue(0, moveInput("right"))).toBe(51);
 	});
 
 	it("names the root's label after its id", () => {

@@ -30,7 +30,7 @@ import { formatNumber } from "../../foundation/number/index.js";
 import { SliderDrag } from "./slider-drag.svelte.js";
 import {
 	areValuesEqual,
-	getKeyboardValue,
+	getMoveValue,
 	getSliderValue,
 	toSliderValues,
 	validateMinimumDistance,
@@ -256,8 +256,8 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	}
 
 	/** The value `input` moves the thumb at `index` to. */
-	keyValue(index: number, input: MoveInput): number {
-		return getKeyboardValue({
+	moveValue(index: number, input: MoveInput): number {
+		return getMoveValue({
 			move: input.move,
 			shiftKey: input.shiftKey,
 			index,

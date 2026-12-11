@@ -2,7 +2,7 @@
 export { SliderDrag } from "./slider-drag.svelte.js";
 export {
 	areValuesEqual,
-	getKeyboardValue,
+	getMoveValue,
 	getPushedThumbValues,
 	getSliderValue,
 	pickPressedThumb,
