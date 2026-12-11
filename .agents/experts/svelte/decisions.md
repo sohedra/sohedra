@@ -3,7 +3,7 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `4350e532` (2026-12-11, one rtl boolean). Until a review moves it,
+Last reviewed: `c264878b` (2026-12-11, flushSync in core). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled

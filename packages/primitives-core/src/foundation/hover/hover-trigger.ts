@@ -26,8 +26,9 @@ import type {
 } from "./hover-types.js";
 
 /**
- * Commits a hover open change, then applies it at once unless the popup's hover is batched. An open passes its
- * event type, so a later press knows how the popup was opened, and what `source` adds to it.
+ * Commits a hover open change, then applies it at once unless the popup's hover is batched. An
+ * open passes its event type, so a later press knows how the popup was opened, and what `source`
+ * adds to it.
  */
 export function changeOpen<T extends PlatformTypes>(
 	popup: HoverPopupView<T>,
@@ -47,7 +48,7 @@ export function changeOpen<T extends PlatformTypes>(
 		{ ...source, eventType },
 	);
 	if (!popup.behavior.hover?.batched) {
-		// Running animations read the new open state before the next pointer event arrives.
+		// Code later in this turn, and the animations it starts, see the new open state.
 		flushSync();
 	}
 }

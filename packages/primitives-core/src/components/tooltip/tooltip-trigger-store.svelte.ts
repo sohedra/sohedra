@@ -77,7 +77,7 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 			this.#reopenTimeout.clear();
 			if (tooltip.isHoverOpen) {
 				tooltip.popup.setOpen(false, createChangeEventDetails(REASONS.triggerHover, event));
-				// Running animations read the closed state before the next pointer event arrives.
+				// Code later in this turn, and the animations it starts, see the tooltip closed.
 				flushSync();
 			}
 			return;
@@ -101,7 +101,7 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 					createChangeEventDetails(REASONS.triggerHover, event, trigger),
 					{ eventType: "mousemove" },
 				);
-				// Running animations read the open state before the next pointer event arrives.
+				// Code later in this turn, and the animations it starts, see the tooltip open.
 				flushSync();
 			}
 		};
