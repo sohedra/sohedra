@@ -1,6 +1,6 @@
 import { untrack } from "svelte";
 
-import type { Platform, PlatformTypes } from "../../foundation/kernel/index.js";
+import { type Platform, type PlatformTypes, watch } from "../../foundation/kernel/index.js";
 import { generateToastId } from "./toast-id.js";
 import { trackToastPromise } from "./toast-promise.js";
 import {
@@ -37,7 +37,7 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => ToastProviderStoreProps;
 	readonly #platform: Platform<T>;
-	readonly #returnFocus: (element: T["element"]) => void;
+	readonly #returnFocus: (element: T["element"]) => boolean;
 
 	// 2. Owned objects
 	readonly #timers: ToastTimers;
@@ -50,6 +50,8 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	#windowFocused = $state(true);
 	#viewport: T["element"] | null = $state.raw(null);
 	#prevFocusElement: T["element"] | null = $state.raw(null);
+	// Focus was sent back to the F6 origin: the origin is forgotten once the record shows it left.
+	#originReturned = false;
 	// Where focus was before a press moved it into a toast. Unlike `prevFocusElement`, it renders no
 	// focus guards.
 	#pointerFocusOrigin: T["element"] | null = null;
@@ -166,6 +168,7 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** Where focus was before the viewport took it. */
 	setPrevFocusElement = (element: T["element"] | null): void => {
+		this.#originReturned = false;
 		this.#prevFocusElement = element;
 	};
 
@@ -375,20 +378,29 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	resumeTimers = (): void => this.#timers.resume();
 
 	/**
-	 * Moves focus back to where it was before F6 took it, and forgets that place once focus has left
-	 * the viewport; until then the focus guards that send focus back stay. Returns whether it left.
+	 * Moves focus back to where it was before F6 took it. Returns whether focus leaves the viewport:
+	 * the origin took focus and is outside it, or (without one) focus already is. The origin is
+	 * forgotten once the focus record shows focus outside; until then the guards that send it back stay.
 	 */
 	restoreFocusToPrevElement = (): boolean => {
 		const element = this.#prevFocusElement;
-		if (element) {
-			this.#returnFocus(element);
+		if (!element) {
+			return !this.#platform.focus.record.within(this.#viewport);
 		}
-		const left = !this.#platform.focus.record.within(this.#viewport);
-		if (left) {
+		const leaves =
+			this.#returnFocus(element) && !this.#platform.tree.contains(this.#viewport, element);
+		this.#originReturned = leaves;
+		this.#forgetReturnedOrigin();
+		return leaves;
+	};
+
+	#forgetReturnedOrigin(): void {
+		const focus = this.#platform.focus.record;
+		if (this.#originReturned && focus.settled && !focus.within(this.#viewport)) {
+			this.#originReturned = false;
 			this.#prevFocusElement = null;
 		}
-		return left;
-	};
+	}
 
 	/**
 	 * A pointer went down in the viewport, before focus moves: from outside, where focus was is
@@ -427,5 +439,11 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	connect(): void {
 		// The timers never outlive the provider.
 		$effect(() => () => this.#timers.clearAll());
+		// A returned F6 origin is forgotten once the record shows focus outside the viewport.
+		watch(
+			[() => this.#platform.focus.record.settled, () => this.#platform.focus.record.element],
+			() => this.#forgetReturnedOrigin(),
+			{ lazy: true },
+		);
 	}
 }

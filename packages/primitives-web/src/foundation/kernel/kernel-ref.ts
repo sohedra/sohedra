@@ -1,6 +1,7 @@
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 
+import { observeFocusIn } from "./kernel-focus-record.js";
 import { webScheduler } from "./kernel-platform.js";
 
 /**
@@ -15,6 +16,7 @@ export function attachRef<T extends Element>(
 	let current: T | null = null;
 	return (element) => {
 		current = element;
+		observeFocusIn(element, webScheduler);
 		untrack(() => set(element));
 		return () => {
 			if (current !== element) {

@@ -278,8 +278,11 @@ export interface ToastProviderStoreProps {
 export interface ToastProviderStoreDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The platform: its clock for the timers and its focus for a closing toast's successor. */
 	readonly platform: Platform<T>;
-	/** Moves focus back to `element`, where it was before the toasts took it, without scrolling. */
-	readonly returnFocus: (element: T["element"]) => void;
+	/**
+	 * Moves focus back to `element`, where it was before the toasts took it, without scrolling.
+	 * Returns whether focus went there (a host that reports focus late: whether `element` takes it).
+	 */
+	readonly returnFocus: (element: T["element"]) => boolean;
 }
 
 /** What `updateToastInternal` does besides merging the update. */

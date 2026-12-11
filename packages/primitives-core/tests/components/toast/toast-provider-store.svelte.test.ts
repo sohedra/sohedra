@@ -26,7 +26,10 @@ function setup(platform: FakePlatform = createFakePlatform(), keyboardFocusInsid
 	const props = $state<MutableProps>({ timeout: 0, limit: 3 });
 	const store = new ToastProviderStore(() => props, {
 		platform,
-		returnFocus: (element) => platform.focus.focus(element, { preventScroll: true }),
+		returnFocus: (element) => {
+			platform.focus.focus(element, { preventScroll: true });
+			return true;
+		},
 	});
 	root(() => store.connect());
 	flushSync();

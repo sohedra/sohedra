@@ -19,7 +19,7 @@ function setup(timeout = 1000) {
 	const props = $state<MutableProps>({ timeout, limit: 3 });
 	const store = new ToastProviderStore(() => props, {
 		platform,
-		returnFocus: () => {},
+		returnFocus: () => true,
 	});
 	inEffectRoot(() => store.connect());
 	flushSync();

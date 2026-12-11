@@ -16,9 +16,10 @@ function setup() {
 		platform.scheduler.runMicrotasks();
 	};
 	const focus = vi.fn((target: object) => moveFocus(platform, target));
-	const returnFocus = vi.fn((target: object) =>
-		moveFocus(platform, target, { visible: platform.focus.record.visible }),
-	);
+	const returnFocus = vi.fn((target: object) => {
+		moveFocus(platform, target, { visible: platform.focus.record.visible });
+		return true;
+	});
 
 	const props = $state<ToastProviderStoreProps>({ timeout: 0, limit: 3 });
 	const platform = createFakePlatform({ focus: { focus } });
@@ -38,7 +39,12 @@ function setup() {
 		store.updateToastInternal(id, { ref: { current: toast } });
 		return toast;
 	};
-	return { store, intent, focus, returnFocus, focusOn, add, page, viewport, button };
+	/** The platform has reported every focus move, and the effects ran. */
+	const settle = () => {
+		platform.scheduler.runMicrotasks();
+		flushSync();
+	};
+	return { store, intent, focus, returnFocus, focusOn, settle, add, page, viewport, button };
 }
 
 describe("ToastProviderStore focus", () => {
@@ -86,7 +92,7 @@ describe("ToastProviderStore focus", () => {
 		});
 
 		it("returns focus to the F6 origin when the press came under keyboard focus inside", () => {
-			const { store, intent, returnFocus, focusOn, add, button, page } = setup();
+			const { store, intent, returnFocus, focusOn, settle, add, button, page } = setup();
 			const toast = add("a");
 			focusOn(page, false);
 			intent.pointerPressed(false);
@@ -100,6 +106,7 @@ describe("ToastProviderStore focus", () => {
 
 			expect(returnFocus).toHaveBeenCalledTimes(1);
 			expect(returnFocus).toHaveBeenCalledWith(button);
+			settle();
 			expect(store.prevFocusElement).toBe(null);
 		});
 
@@ -118,23 +125,25 @@ describe("ToastProviderStore focus", () => {
 
 	describe("returning focus to the F6 origin", () => {
 		it("forgets the origin once focus has left the viewport", () => {
-			const { store, returnFocus, focusOn, viewport, button } = setup();
+			const { store, returnFocus, focusOn, settle, viewport, button } = setup();
 			store.setPrevFocusElement(button);
 			focusOn(viewport, true);
 
 			expect(store.restoreFocusToPrevElement()).toBe(true);
 
 			expect(returnFocus).toHaveBeenCalledWith(button);
+			settle();
 			expect(store.prevFocusElement).toBe(null);
 		});
 
 		it("keeps the origin while focus can't leave the viewport", () => {
-			const { store, returnFocus, focusOn, viewport, button } = setup();
+			const { store, returnFocus, focusOn, settle, viewport, button } = setup();
 			store.setPrevFocusElement(button);
 			focusOn(viewport, true);
-			returnFocus.mockImplementation(() => {});
+			returnFocus.mockImplementation(() => false);
 
 			expect(store.restoreFocusToPrevElement()).toBe(false);
+			settle();
 
 			expect(store.prevFocusElement).toBe(button);
 		});

@@ -1,5 +1,5 @@
-// The web's focus record: core's focus mirror, which the page's focus and blur events push into
-// from its first read on.
+// The web's focus record: core's focus mirror, which the focus and blur events of every window a
+// part renders in push into.
 import {
 	FocusMirror,
 	type FocusFacts,
@@ -8,6 +8,7 @@ import {
 import { untrack } from "svelte";
 import { on } from "svelte/events";
 
+import { ownerWindow } from "./kernel-dom.js";
 import { activeElement, contains, getTarget } from "./kernel-shadow-dom.js";
 import { TYPEABLE_SELECTOR } from "./kernel-tabbable.js";
 import type { WebTypes } from "./kernel-types.js";
@@ -18,6 +19,7 @@ import { userAgent } from "./kernel-user-agent.js";
 const isMacSafari = userAgent.os.mac && userAgent.engine.webkit;
 
 let mirror: FocusMirror<WebTypes> | null = null;
+const observed = new WeakSet<Window>();
 let appFocused = true;
 let keyboardModality = true;
 // The last push, kept outside the mirror: reading the mirror here, inside the effect that moved
@@ -49,6 +51,7 @@ function push(record: FocusMirror<WebTypes>, element: Element | null, visible: b
 }
 
 function listen(record: FocusMirror<WebTypes>, win: Window): void {
+	observed.add(win);
 	const doc = win.document;
 	on(
 		win,
@@ -84,18 +87,46 @@ function listen(record: FocusMirror<WebTypes>, win: Window): void {
 		on(win, "keydown", () => (keyboardModality = true), { capture: true });
 		on(win, "pointerdown", () => (keyboardModality = false), { capture: true });
 	}
+}
+
+function pushCurrent(record: FocusMirror<WebTypes>, doc: Document): void {
 	const current = activeElement(doc);
-	// The first read can come from a store's `$derived`: the first push writes outside it.
-	untrack(() => push(record, current, current ? matchesFocusVisible(current) : false));
+	push(record, current, current ? matchesFocusVisible(current) : false);
 }
 
 /** Where focus is on the page, recorded from the first time something asks. */
 export function webFocusRecord(scheduler: Scheduler): FocusFacts<WebTypes> {
-	if (mirror === null) {
-		mirror = new FocusMirror<WebTypes>({ scheduler, tree: { contains } });
-		if (typeof window !== "undefined") {
-			listen(mirror, window);
-		}
+	return mirror ?? start(scheduler);
+}
+
+function start(scheduler: Scheduler): FocusMirror<WebTypes> {
+	const record = new FocusMirror<WebTypes>({ scheduler, tree: { contains } });
+	mirror = record;
+	if (typeof window !== "undefined") {
+		listen(record, window);
+		// The first read can come from a store's `$derived`: the first push writes outside it.
+		untrack(() => pushCurrent(record, window.document));
 	}
-	return mirror;
+	return record;
+}
+
+/**
+ * `element` was attached: its window's focus feeds the record too (a portal into an iframe). The
+ * record learns where focus is there a microtask later, outside any reaction.
+ */
+export function observeFocusIn(element: Element, scheduler: Scheduler): void {
+	const win = ownerWindow(element);
+	if (observed.has(win)) {
+		return;
+	}
+	const record = mirror ?? start(scheduler);
+	if (observed.has(win)) {
+		return;
+	}
+	listen(record, win);
+	scheduler.microtask(() => {
+		if (win.document.hasFocus()) {
+			pushCurrent(record, win.document);
+		}
+	});
 }
