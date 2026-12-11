@@ -3,8 +3,6 @@
   An overlay displayed beneath the menu popup. Renders a `<div>` element.
 -->
 <script lang="ts">
-	import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
-
 	import { attachmentProps, attachRef } from "../../foundation/kernel/index.js";
 	import { PopupBackdrop, popupTransitionStateMapping } from "../../foundation/popup/index.js";
 	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
@@ -31,7 +29,7 @@
 	state={menu.backdropState}
 	attrs={popupTransitionStateMapping}
 	mounted={menu.popup.mounted}
-	passPointer={menu.popup.openChangeReason === REASONS.triggerHover}
+	passPointer={menu.backdropPassesPointer}
 	{own}
 	user={rest}
 />

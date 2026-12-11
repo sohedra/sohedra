@@ -28,7 +28,7 @@ function setup(
 	});
 	const element = menu.register(item.entry, "first");
 	menu.register(second.entry, "second");
-	return { ...menu, props, item, second, element };
+	return { ...menu, menuProps: menu.props, props, item, second, element };
 }
 
 describe("MenuItemStore", () => {
@@ -84,6 +84,36 @@ describe("MenuItemStore", () => {
 		kept.item.pressed(click);
 		flushSync();
 		expect(kept.store.popup.open).toBe(true);
+	});
+
+	it("can be focused but not interacted with when disabled", () => {
+		const { store, props, item } = setup();
+		props.disabled = true;
+		item.pressed(click);
+		flushSync();
+		expect(store.popup.open).toBe(true);
+	});
+
+	it("does not close or activate items when controlled open", () => {
+		const { store, menuProps, item } = setup();
+		menuProps.open = true;
+		menuProps.disabled = true;
+		flushSync();
+		expect(item.disabled).toBe(true);
+		item.pressed(click);
+		flushSync();
+		expect(store.popup.open).toBe(true);
+	});
+
+	it("focuses a disabled item on drag release without activating it", () => {
+		const { store, props, item } = setup();
+		props.disabled = true;
+		store.pressGesture.allow();
+		// The release still focuses and clicks the item, whose press then does nothing.
+		expect(item.released(RELEASE)).toBe(true);
+		item.pressed(click);
+		flushSync();
+		expect(store.popup.open).toBe(true);
 	});
 
 	it("tells its menu a hover, which closes the menu's other submenus", () => {

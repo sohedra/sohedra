@@ -102,6 +102,16 @@ describe("MenuSubmenuTriggerStore", () => {
 		expect(store.pressOpens(trigger)).toBe(false);
 	});
 
+	it("changes nothing on a press while disabled", () => {
+		const { submenu, setActive, props, store, trigger } = setup();
+		props.disabled = true;
+		expect(store.pressOpens(trigger)).toBe(false);
+		submenu.open = true;
+		setActive(trigger);
+		submenu.openEventType = "click";
+		expect(store.pressOpens(trigger)).toBe(true);
+	});
+
 	it("takes the parent's highlight on entry with hover highlighting, and gives it up on blur", () => {
 		const { parent, store, trigger } = setup();
 		const hovered = vi.spyOn(parent.store, "itemHovered");

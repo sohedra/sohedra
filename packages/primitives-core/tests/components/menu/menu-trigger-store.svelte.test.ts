@@ -147,6 +147,14 @@ describe("MenuTriggerStore", () => {
 		expect(pressOpen).toHaveBeenLastCalledWith(true);
 	});
 
+	it("should not open the menu when clicked", () => {
+		const { menu, props, store, trigger } = setup();
+		props.disabled = true;
+		expect(store.pressOpen(trigger)).toBe(false);
+		openFrom(menu, trigger);
+		expect(store.pressOpen(trigger)).toBe(true);
+	});
+
 	it("starts the press gesture on a closed menu, and cancels the opening on a release outside", () => {
 		const { menu, store, trigger } = setup();
 		// The Positioner joins the menu's node to the tree, which a canceled opening closes.

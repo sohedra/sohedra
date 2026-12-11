@@ -193,9 +193,12 @@ export class MenuFilterMode<T extends PlatformTypes = PlatformTypes> {
 		}
 	};
 
-	/** The clear button was pressed. */
-	clear = (event: PlatformEvent<T, typeof REASONS.clearPress>): void => {
-		if (this.query.clear(event)) {
+	/** The clear button was pressed; refused while it is disabled. */
+	clear = (
+		button: { readonly disabled: boolean },
+		event: PlatformEvent<T, typeof REASONS.clearPress>,
+	): void => {
+		if (!button.disabled && this.query.clear(event)) {
 			this.matches.edited();
 		}
 	};

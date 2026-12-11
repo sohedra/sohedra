@@ -148,8 +148,18 @@ describe("a filterable menu", () => {
 		filter.edit("re", event("input"));
 		flushSync();
 		expect(given.value.value).toBe("re");
-		filter.clear(event("click"));
+		filter.clear({ disabled: false }, event("click"));
 		flushSync();
 		expect(given.value.value).toBe("");
+	});
+
+	it("does nothing when disabled", () => {
+		const given = provider();
+		const { store } = createMenu({ defaultOpen: true }, { filter: given });
+		store.filter?.edit("re", event("input"));
+		flushSync();
+		store.filter?.clear({ disabled: true }, event("click"));
+		flushSync();
+		expect(given.value.value).toBe("re");
 	});
 });
