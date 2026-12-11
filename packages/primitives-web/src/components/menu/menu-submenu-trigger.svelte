@@ -152,7 +152,10 @@
 	let cancelPressFrame: (() => void) | null = null;
 	// Whether a press opens the submenu or closes it.
 	const nextOpen = (target: HTMLElement) => store.pressOpens(target);
-	function setOpenFromPress(next: boolean, event: MouseEvent, target: HTMLElement): void {
+	function setOpenFromPress(next: boolean | null, event: MouseEvent, target: HTMLElement): void {
+		if (next === null) {
+			return;
+		}
 		submenu!.popup.setOpen(next, createChangeEventDetails(REASONS.triggerPress, event, target), {
 			// Only a click reports the keyboard (Enter and Space dispatch one): a press opening on
 			// `mousedown` is a pointer's, a screen reader's included.

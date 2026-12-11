@@ -97,8 +97,8 @@ export interface ListTriggerPressView {
 	/** The popup, read at each use: a detached trigger's follows its handle to the Root. */
 	readonly popup: PopupView<WebTypes>;
 	readonly triggerElement: Element | null;
-	/** The open state a press asks for, read when it starts. */
-	pressOpen(press: ListTriggerPress): boolean;
+	/** The open state a press asks for, read when it starts; `null` refuses the press. */
+	pressOpen(press: ListTriggerPress): boolean | null;
 	/**
 	 * The element an open change names as its trigger: the pressed trigger when unset. A combobox
 	 * names its reference element, which its popup is registered and anchored to.

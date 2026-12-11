@@ -150,9 +150,9 @@ describe("MenuTriggerStore", () => {
 	it("should not open the menu when clicked", () => {
 		const { menu, props, store, trigger } = setup();
 		props.disabled = true;
-		expect(store.pressOpen(trigger)).toBe(false);
+		expect(store.pressOpen(trigger)).toBe(null);
 		openFrom(menu, trigger);
-		expect(store.pressOpen(trigger)).toBe(true);
+		expect(store.pressOpen(trigger)).toBe(null);
 	});
 
 	it("starts the press gesture on a closed menu, and cancels the opening on a release outside", () => {

@@ -105,11 +105,10 @@ describe("MenuSubmenuTriggerStore", () => {
 	it("changes nothing on a press while disabled", () => {
 		const { submenu, setActive, props, store, trigger } = setup();
 		props.disabled = true;
-		expect(store.pressOpens(trigger)).toBe(false);
+		expect(store.pressOpens(trigger)).toBe(null);
 		submenu.open = true;
 		setActive(trigger);
-		submenu.openEventType = "click";
-		expect(store.pressOpens(trigger)).toBe(true);
+		expect(store.pressOpens(trigger)).toBe(null);
 	});
 
 	it("takes the parent's highlight on entry with hover highlighting, and gives it up on blur", () => {
