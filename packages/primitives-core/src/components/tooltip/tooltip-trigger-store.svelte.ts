@@ -1,3 +1,5 @@
+import { flushSync } from "svelte";
+
 import {
 	createChangeEventDetails,
 	isMouseLikePointerType,
@@ -25,7 +27,6 @@ import type {
 export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => TooltipTriggerStoreProps<T>;
-	readonly #flush: () => void;
 	readonly #group: TooltipDelayGroup;
 
 	// 2. Owned objects
@@ -52,7 +53,6 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 	/** `props` is read inside the state and when input arrives. */
 	constructor(props: () => TooltipTriggerStoreProps<T>, deps: TooltipTriggerStoreDeps) {
 		this.#props = props;
-		this.#flush = deps.flush;
 		this.#group = deps.group;
 		this.#reopenTimeout = new Timeout(deps.scheduler);
 	}
@@ -77,7 +77,8 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 			this.#reopenTimeout.clear();
 			if (tooltip.isHoverOpen) {
 				tooltip.popup.setOpen(false, createChangeEventDetails(REASONS.triggerHover, event));
-				this.#flush();
+				// Running animations read the closed state before the next pointer event arrives.
+				flushSync();
 			}
 			return;
 		}
@@ -100,7 +101,8 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 					createChangeEventDetails(REASONS.triggerHover, event, trigger),
 					{ eventType: "mousemove" },
 				);
-				this.#flush();
+				// Running animations read the open state before the next pointer event arrives.
+				flushSync();
 			}
 		};
 		if (openDelay === 0) {

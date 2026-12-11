@@ -22,13 +22,12 @@ export function hoverTriggerProps(overrides: Partial<TriggerHoverProps> = {}): T
 
 /**
  * A Popover store with one hover trigger, `t`, and that trigger's triggerStore with `overrides` on the
- * default options; `flush` is a spy. The trigger doesn't follow the popup's open changes unless a
+ * default options. The trigger doesn't follow the popup's open changes unless a
  * test wires it.
  */
 export function createHoverTrigger(overrides: Partial<TriggerHoverProps> = {}) {
 	const onOpenChange = vi.fn();
 	const result = createPopover({ onOpenChange });
-	const flush = vi.fn();
 	const trigger = element("trigger");
 	result.store.popup.registerTrigger("t", trigger, {
 		payload: undefined,
@@ -38,7 +37,6 @@ export function createHoverTrigger(overrides: Partial<TriggerHoverProps> = {}) {
 	});
 	const triggerStore = new TriggerHover(() => hoverTriggerProps(overrides), {
 		popup: () => result.store.popup,
-		flush,
 	});
 	const target = {
 		trigger,
@@ -53,7 +51,7 @@ export function createHoverTrigger(overrides: Partial<TriggerHoverProps> = {}) {
 		clientX: 0,
 		clientY: 0,
 	};
-	return { ...result, onOpenChange, flush, trigger, triggerStore, target, leave };
+	return { ...result, onOpenChange, trigger, triggerStore, target, leave };
 }
 
 /**
@@ -80,7 +78,6 @@ export function createHoverTriggerWithAppOpen(overrides: Partial<TriggerHoverPro
 	const view = store.popup;
 	const triggerStore = new TriggerHover(() => hoverTriggerProps({ restMs: 50, ...overrides }), {
 		popup: () => view,
-		flush: flushSync,
 	});
 	// The trigger follows the popup's open changes, as the platform wires it.
 	store.popup.events.on("openchange", (change) => triggerStore.openChanged(change));

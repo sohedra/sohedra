@@ -2,6 +2,8 @@
 // the popup. The platform forwards pointer events with what it measured; every decision is made
 // here and in the popup side, on the timers and pointer state of the popup's `HoverOpening`.
 
+import { flushSync } from "svelte";
+
 import {
 	createChangeEventDetails,
 	type InteractionEventType,
@@ -24,13 +26,11 @@ import type {
 } from "./hover-types.js";
 
 /**
- * Commits a hover open change, then lets the platform apply it (a synchronous flush on the web,
- * so running animations see the new state) unless the popup's hover is batched. An open passes its
+ * Commits a hover open change, then applies it at once unless the popup's hover is batched. An open passes its
  * event type, so a later press knows how the popup was opened, and what `source` adds to it.
  */
 export function changeOpen<T extends PlatformTypes>(
 	popup: HoverPopupView<T>,
-	flush: () => void,
 	open: boolean,
 	event: HoverEvent<T>,
 	trigger?: T["element"],
@@ -47,7 +47,8 @@ export function changeOpen<T extends PlatformTypes>(
 		{ ...source, eventType },
 	);
 	if (!popup.behavior.hover?.batched) {
-		flush();
+		// Running animations read the new open state before the next pointer event arrives.
+		flushSync();
 	}
 }
 
@@ -60,7 +61,6 @@ export class TriggerHover<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #popup: () => HoverPopupView<T>;
 	readonly #props: () => TriggerHoverProps<T>;
-	readonly #flush: () => void;
 
 	// 2. Owned objects
 	/** Whether the popup's last close was a hover close this trigger heard about. */
@@ -70,7 +70,6 @@ export class TriggerHover<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => TriggerHoverProps<T>, deps: TriggerHoverDeps<T>) {
 		this.#popup = deps.popup;
 		this.#props = props;
-		this.#flush = deps.flush;
 	}
 
 	// 4. Intents
@@ -81,7 +80,7 @@ export class TriggerHover<T extends PlatformTypes = PlatformTypes> {
 		}
 		const closeDelay = getDelay(this.#props().delay, "close", shared.pointerType);
 		const close = () => {
-			changeOpen(popup, this.#flush, false, event);
+			changeOpen(popup, false, event);
 			popup.tree?.events.emit("popup.closed", event);
 		};
 		if (closeDelay) {
@@ -98,7 +97,7 @@ export class TriggerHover<T extends PlatformTypes = PlatformTypes> {
 		target: Omit<HoverTriggerTarget<T>, "withinAnchor">,
 	) {
 		const source = this.#props().openSource?.(event, target.trigger);
-		changeOpen(popup, this.#flush, true, event, target.trigger, target.eventType, source);
+		changeOpen(popup, true, event, target.trigger, target.eventType, source);
 	}
 
 	#mayOpen(): boolean {

@@ -14,7 +14,6 @@
 		type TooltipStore,
 		TooltipTriggerStore,
 	} from "@sohedra/primitives-core/tooltip";
-	import { flushSync } from "svelte";
 	import type { FocusEventHandler, MouseEventHandler, PointerEventHandler } from "svelte/elements";
 
 	import {
@@ -111,7 +110,7 @@
 				return openDelay();
 			},
 		}),
-		{ scheduler: webScheduler, flush: flushSync, group },
+		{ scheduler: webScheduler, group },
 	);
 	own.connect();
 

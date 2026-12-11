@@ -198,11 +198,6 @@ export interface TooltipTriggerStoreProps<T extends PlatformTypes> {
 export interface TooltipTriggerStoreDeps {
 	/** The platform's clock, which times the reopen after a nested trigger. */
 	readonly scheduler: Scheduler;
-	/**
-	 * Lets the platform apply a committed hover change at once (web: `flushSync`), so running
-	 * animations see the new state.
-	 */
-	readonly flush: () => void;
 	/** The delay group the trigger takes part in: its Provider's, or the one tooltips share. */
 	readonly group: TooltipDelayGroup;
 }

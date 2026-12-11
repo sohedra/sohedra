@@ -1,3 +1,5 @@
+import { flushSync } from "svelte";
+
 import {
 	FieldControlLink,
 	type FieldRootView,
@@ -25,8 +27,6 @@ import type {
 	FieldControlEnterFacts,
 } from "./field-types.js";
 
-const noop = (): void => {};
-
 function serialize(value: FieldControlValue | undefined): string {
 	return value == null ? "" : String(value);
 }
@@ -40,7 +40,6 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #props: () => FieldControlStoreProps<T>;
 	readonly #field: FieldRootView<T>;
 	readonly #fieldset: FieldsetView;
-	readonly #flush: () => void;
 
 	// 2. Owned objects
 	/** The value: the `value` binding when controlled, else the store's own. */
@@ -82,7 +81,6 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 		this.#props = props;
 		this.#field = deps.field;
 		this.#fieldset = deps.fieldset;
-		this.#flush = deps.flush ?? noop;
 		this.#enterTimeout = new Timeout(deps.field.scheduler);
 		const value = deps.value;
 		// Empty values follow a native `bind:value`: an empty binding takes `defaultValue` at first;
@@ -169,7 +167,8 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 			return false;
 		}
 		this.link.beginUserChange();
-		this.#flush();
+		// A field that reads validity from the control sees the change before it validates it.
+		flushSync();
 		this.link.endUserChange(!source.prevented);
 		return true;
 	};
@@ -195,7 +194,8 @@ export class FieldControlStore<T extends PlatformTypes = PlatformTypes> {
 		this.#cancelRecommit?.();
 		this.#cancelRecommit = field.scheduler.microtask(() => {
 			this.#cancelRecommit = undefined;
-			this.#flush();
+			// A blur handler's change to the value is applied before it is read.
+			flushSync();
 			const next = this.serialized;
 			const initial = field.validityData.initialValue ?? "";
 			if (next !== text && next !== initial) {

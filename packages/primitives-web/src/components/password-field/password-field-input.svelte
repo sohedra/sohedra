@@ -9,7 +9,7 @@
 	import { bound } from "@sohedra/primitives-core/foundation/kernel";
 	import { PasswordFieldInputStore } from "@sohedra/primitives-core/password-field";
 	import { BROWSER } from "esm-env";
-	import { flushSync, untrack } from "svelte";
+	import { untrack } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 	import type { FullAutoFill } from "svelte/elements";
 	import { on } from "svelte/events";
@@ -68,7 +68,6 @@
 			field: FieldRootContext.current(),
 			fieldset: FieldsetRootContext.current(),
 			labelable: LabelableContext.current(),
-			flush: flushSync,
 		},
 	);
 	input.connect();

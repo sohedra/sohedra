@@ -191,7 +191,6 @@ describe("a close from outside", () => {
 			const { store, view, hover, close, scheduler } = setupWithAppOpen();
 			const popup = new PopupHover(() => ({ enabled: true, closeDelay: 0 }), {
 				popup: view,
-				flush: flushSync,
 			});
 			hover();
 			scheduler.advance(50);
@@ -366,7 +365,6 @@ describe("a close from outside", () => {
 			const { store, view, hover, close, onOpenChange, scheduler } = setupWithAppOpen();
 			const popup = new PopupHover(() => ({ enabled: true, closeDelay: 30 }), {
 				popup: view,
-				flush: flushSync,
 			});
 			hover();
 			scheduler.advance(50);

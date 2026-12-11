@@ -69,7 +69,6 @@ export class PasswordFieldInputStore<
 				field: deps.field,
 				fieldset: deps.fieldset,
 				labelable: deps.labelable,
-				flush: deps.flush,
 			},
 		);
 	}

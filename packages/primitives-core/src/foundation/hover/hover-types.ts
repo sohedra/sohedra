@@ -192,11 +192,6 @@ export interface HoverTriggerLeave<T extends PlatformTypes = PlatformTypes> {
 export interface TriggerHoverDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The popup it opens and closes: a function, since a handle can give the trigger another. */
 	readonly popup: () => HoverPopupView<T>;
-	/**
-	 * Lets the platform apply a committed hover change at once (web: `flushSync`), so running
-	 * animations see the new state.
-	 */
-	readonly flush: () => void;
 }
 
 /** The popup element's hover props. Read when a pointer event arrives. */
@@ -211,9 +206,4 @@ export interface PopupHoverProps {
 export interface PopupHoverDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The popup it keeps open and closes. */
 	readonly popup: HoverPopupView<T>;
-	/**
-	 * Lets the platform apply a committed hover change at once (web: `flushSync`), so running
-	 * animations see the new state.
-	 */
-	readonly flush: () => void;
 }
