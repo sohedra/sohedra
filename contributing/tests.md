@@ -260,10 +260,10 @@ pnpm -F @sohedra/lynx check
 
 ## The polyfill
 
-`modules/lynx-polyfill/tests/`: `unit`, `contract`, `package` and `speed` in `pnpm test`; the WPT
-and test262 suites on PrimJS in `test:primjs`, which CI runs nightly and on pushes to main that
-change the polyfill: run them yourself before a pull request that does. Read
-`modules/lynx-polyfill/AGENTS.md` first.
+`modules/lynx-polyfill/tests/`: `unit`, `contract`, `package` and `speed` in `pnpm test` (`speed`,
+whose limits are times, runs on CI's Linux runner only); the WPT and test262 suites on PrimJS in
+`test:primjs`, which CI runs nightly and on pushes to main that change the polyfill: run them
+yourself before a pull request that does. Read `modules/lynx-polyfill/AGENTS.md` first.
 
 ## Coverage and package checks
 
