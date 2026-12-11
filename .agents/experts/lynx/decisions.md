@@ -3,9 +3,8 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `2e5cb35e` (2026-12-11, the Lynx DirectionProvider; the terminal Platform beside
-Lynx's on its branch at `4dd85f1f`). Until a review moves it, `scripts/expert-scope.ts` reports what
-changed since.
+Last reviewed: `34883f63` (2026-12-11, the part state rule, read for Lynx). Until a review moves it,
+`scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
@@ -39,6 +38,9 @@ changed since.
   the Lynx parts follow, with the web as their reference. Until then no part moves to Lynx.
 
 ## Known and open (don't report again, check whether fixed)
+
+- **Lynx parts don't pass `{ state }` to `children` yet** (Popover.Trigger and Popup), as the mirror
+  rule asks; nothing on Lynx stops them. Lint doesn't check snippet arguments.
 
 - **Frame order is unprobed on Lynx:** the web and the terminal run a frame's callbacks before the
   microtasks they queue; whether Lynx's background `requestAnimationFrame` does is unchecked. It

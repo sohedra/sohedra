@@ -1,6 +1,7 @@
 import type { OpenTUIElements } from "@sohedra/opentui/elements";
 import type {
 	TabsRootChangeEventDetails as PlatformTabsRootChangeEventDetails,
+	TabsIndicatorState,
 	TabsListState,
 	TabsPanelState,
 	TabsRootChangeEventReason,
@@ -13,11 +14,11 @@ import type {
 	TabsTabState,
 	TabsTabValue,
 } from "@sohedra/primitives-core/tabs";
-import type { Snippet } from "svelte";
 
-import type { OpenTUITypes } from "../../foundation/kernel/index.js";
+import type { OpenTUITypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 
 export type {
+	TabsIndicatorState,
 	TabsListState,
 	TabsPanelState,
 	TabsRootChangeEventReason,
@@ -33,13 +34,16 @@ export type {
 
 export type TabsRootChangeEventDetails = PlatformTabsRootChangeEventDetails<OpenTUITypes>;
 
-/** A box's options, except what a part sets itself. */
-type BoxProps = Omit<
-	OpenTUIElements["box"],
-	"focusable" | "focused" | "onKeyDown" | "onMouseDown" | "onMouseUp" | "onMouseOut"
+/** A part on a box: the box's options, except what the part sets itself, and its state. */
+type BoxProps<State> = SohedraComponentProps<
+	Omit<
+		OpenTUIElements["box"],
+		"focusable" | "focused" | "onKeyDown" | "onMouseDown" | "onMouseUp" | "onMouseOut"
+	>,
+	State
 >;
 
-export interface TabsRootProps extends BoxProps {
+export interface TabsRootProps extends BoxProps<TabsRootState> {
 	/**
 	 * The value of the currently active `Tab`. Use when the component is controlled. When the value
 	 * is `null`, no Tab will be active.
@@ -60,11 +64,9 @@ export interface TabsRootProps extends BoxProps {
 	onValueChange?:
 		| ((value: TabsTabValue, eventDetails: TabsRootChangeEventDetails) => void)
 		| undefined;
-	/** The list and the panels. */
-	children?: Snippet | undefined;
 }
 
-export interface TabsListProps extends BoxProps {
+export interface TabsListProps extends BoxProps<TabsListState> {
 	/**
 	 * Whether to automatically change the active tab on arrow key focus. Otherwise, tabs will be
 	 * activated using Enter or Space key press.
@@ -77,20 +79,16 @@ export interface TabsListProps extends BoxProps {
 	 * @default true
 	 */
 	loopFocus?: boolean | undefined;
-	/** The tabs. */
-	children?: Snippet | undefined;
 }
 
-export interface TabsTabProps extends BoxProps {
+export interface TabsTabProps extends BoxProps<TabsTabState> {
 	/** The value of the Tab. */
 	value: TabsTabValue;
 	/** Whether the Tab is disabled. */
 	disabled?: boolean | undefined;
-	/** What the tab shows, such as its `<text>`. */
-	children?: Snippet | undefined;
 }
 
-export interface TabsPanelProps extends BoxProps {
+export interface TabsPanelProps extends BoxProps<TabsPanelState> {
 	/** The value of the TabPanel. It will be shown when the Tab with the corresponding value is active. */
 	value: TabsTabValue;
 	/**
@@ -98,6 +96,7 @@ export interface TabsPanelProps extends BoxProps {
 	 * @default false
 	 */
 	keepMounted?: boolean | undefined;
-	/** What the panel shows. */
-	children?: Snippet | undefined;
 }
+
+/** Tabs.Indicator: a box the part places over the active tab, which `children` fills. */
+export type TabsIndicatorProps = BoxProps<TabsIndicatorState>;

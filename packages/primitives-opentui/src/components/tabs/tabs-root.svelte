@@ -46,4 +46,4 @@
 	TabsRootContext.set(tabs);
 </script>
 
-<box {...rest}>{@render children?.()}</box>
+<box {...rest}>{@render children?.({ state: tabs.state })}</box>

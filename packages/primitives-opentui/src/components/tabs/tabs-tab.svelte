@@ -95,5 +95,5 @@
 </script>
 
 <box {...rest} focusable={true} {onKeyDown} {onMouseDown} {onMouseUp} {onMouseOut} {@attach attach}
-	>{@render children?.()}</box
+	>{@render children?.({ state: tab.state })}</box
 >

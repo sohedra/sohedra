@@ -9,6 +9,7 @@
 
 	import { usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { TabsListContext, TabsRootContext } from "./tabs-context.js";
+	import { attachTabsListLayout } from "./tabs-list-layout.svelte.js";
 	import type { TabsListProps } from "./tabs-types.js";
 
 	// 1. Props
@@ -30,8 +31,10 @@
 		flexDirection: list.root.orientation === "vertical" ? ("column" as const) : ("row" as const),
 	});
 
+	const layoutWatch = attachTabsListLayout(list);
+
 	function attach(node: OpenTUIElement) {
-		const release = list.attachElement(node);
+		const release = layoutWatch(node);
 		// Boundary: the list is a box, whose renderable says whether it is shown.
 		const detach = list.roving.attachRoot(
 			() => (node.renderable as Renderable | null)?.visible === false,
@@ -43,4 +46,4 @@
 	}
 </script>
 
-<box {...layout} {...rest} {@attach attach}>{@render children?.()}</box>
+<box {...layout} {...rest} {@attach attach}>{@render children?.({ state: list.state })}</box>
