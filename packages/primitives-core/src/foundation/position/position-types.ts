@@ -4,6 +4,7 @@
 
 import type {
 	MiddlewareReturn,
+	Platform as LayoutPlatform,
 	RootBoundary,
 	MiddlewareState,
 	SideObject,
@@ -477,8 +478,11 @@ export interface PlatformPositioning {
 	): StepResult;
 	/** The area flip, shift and size keep the popup in, handed to the library as it is. */
 	readonly boundary?: unknown;
-	/** The popup's device pixel ratio, which the anchor's size is snapped to; unsnapped without. */
-	devicePixelRatio?(state: MiddlewareState): number;
+	/**
+	 * The device pixel ratio of the screen `floating` is on, which the anchor's size and the
+	 * position are snapped to; unsnapped without.
+	 */
+	devicePixelRatio?(floating: unknown): number;
 	/** Called by the size step once `measured` holds the room the popup has. */
 	sized?(state: MiddlewareState & { availableWidth: number; availableHeight: number }): void;
 	/** The popup's own text direction, read only when the transform origin asks; `rtl` without. */
@@ -487,6 +491,31 @@ export interface PlatformPositioning {
 	readonly first?: Middleware | null | undefined;
 	/** A step that runs after every other one. */
 	readonly last?: Middleware | null | undefined;
+}
+
+/**
+ * How a platform measures one placement: Floating UI's platform, whose reads may be asynchronous,
+ * and the measurements core's steps ask for. Each platform's `position-measure.ts` implements it.
+ */
+export interface PositionMeasure extends LayoutPlatform, PlatformPositioning {}
+
+/** One placement core computes: the popup, its anchor, and the options it is placed with. */
+export interface PlaceRequest extends PositionerMiddlewareOptions {
+	/** The element the popup is placed against, as the platform's measure reads it. */
+	readonly anchor: unknown;
+	/** The popup's positioned element. */
+	readonly floating: unknown;
+	readonly strategy: "absolute" | "fixed";
+	/** A placement lazy flipping kept for this opening, if any. */
+	readonly kept?: string | null | undefined;
+	readonly lazyFlip?: LazyFlip | undefined;
+}
+
+/** A computed placement: the position, and the placement asked for and the one rendered. */
+export interface Placed {
+	readonly position: MeasuredPosition;
+	readonly requested: Placement;
+	readonly rendered: Placement;
 }
 
 /** What the steps measured during one computation. */

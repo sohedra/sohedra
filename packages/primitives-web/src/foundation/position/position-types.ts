@@ -249,11 +249,11 @@ export interface PageScrollLockOptions {
 }
 
 /**
- * The placement options of one computation, as plain values. `side`, `rtl` and `arrowElement`
- * are read again while the computation runs, so an object that keeps them current also sees an
- * Arrow that registered just after the computation started.
+ * What the web's measure reads of the Positioner's options. `arrowElement` is read again while a
+ * computation runs, so an object that keeps it current also sees an Arrow that registered just
+ * after the computation started.
  */
-export interface MiddlewareOptions extends PositionerMiddlewareOptions {
+export interface MeasureOptions {
 	/** The area the popup is kept within. */
 	readonly collisionBoundary: Boundary;
 	/** Whether a Viewport asks for the popup to be measured from its far edges. */

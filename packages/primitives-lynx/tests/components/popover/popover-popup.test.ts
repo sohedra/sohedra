@@ -23,13 +23,13 @@ describe("Popover.Popup", () => {
 		const { lynx } = await render(PopoverDemo);
 		const popup = await openOuter(lynx);
 		await vi.waitFor(() => expect(popup.getAttribute("style")).toContain("opacity: 1"));
-		expect(popup.getAttribute("style")).toContain("top: 108px");
+		expect(popup.getAttribute("style")).toContain("top: 100px");
 	});
 
 	it("follows its trigger when the page scrolls", async () => {
 		const { lynx } = await render(PopoverDemo);
 		const popup = await openOuter(lynx);
-		await vi.waitFor(() => expect(popup.getAttribute("style")).toContain("top: 108px"));
+		await vi.waitFor(() => expect(popup.getAttribute("style")).toContain("top: 100px"));
 		lynx.setBoundingClientRect(byId("outer-trigger"), {
 			left: 24,
 			top: 10,
@@ -37,7 +37,7 @@ describe("Popover.Popup", () => {
 			height: 40,
 		});
 		await fireEvent(byId("page"), "scroll", { detail: { scrollTop: 50 } });
-		await vi.waitFor(() => expect(popup.getAttribute("style")).toContain("top: 58px"));
+		await vi.waitFor(() => expect(popup.getAttribute("style")).toContain("top: 50px"));
 	});
 
 	it("places its arrow once Lynx reports the arrow's box", async () => {

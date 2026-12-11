@@ -1,17 +1,22 @@
-// The middleware a Positioner builds for its options: its `hide`, compared with the positioning
-// library's own, and its `shift`, whose boundary is the visual viewport by default. Neither is
-// exported, so each is the one of that name in the list `createPositionerMiddleware` builds.
+// Core's steps on the web's measure: `hide`, compared with the positioning library's own, and
+// `shift`, whose boundary is the visual viewport by default. Each is the step of that name in the
+// list core builds for the measure.
 import {
 	hide as nativeHide,
 	type MiddlewareState,
 	type Rect,
 	type SideObject,
 } from "@floating-ui/dom";
+import {
+	positionerMiddleware,
+	type PositionerMiddlewareOptions,
+} from "@sohedra/primitives-core/foundation/position";
 import { describe, expect, it, vi } from "vitest";
 
-import { createPositionerMiddleware } from "#lib/foundation/position/position-positioner-middleware.js";
+import { positionMeasure } from "#lib/foundation/position/position-measure.js";
+import type { MeasureOptions } from "#lib/foundation/position/position-types.js";
 
-type PositionerOptions = Parameters<typeof createPositionerMiddleware>[0];
+type PositionerOptions = PositionerMiddlewareOptions & MeasureOptions;
 
 const DEFAULTS: PositionerOptions = {
 	side: "bottom",
@@ -32,9 +37,8 @@ const floatingRect: Rect = { x: 0, y: 0, width: 5, height: 5 };
 
 /** The middleware named `name` for `options`. */
 function middleware(name: string, options: Partial<PositionerOptions> = {}) {
-	return createPositionerMiddleware({ ...DEFAULTS, ...options }, {}).find(
-		(item) => item.name === name,
-	);
+	const all = { ...DEFAULTS, ...options };
+	return positionerMiddleware(all, positionMeasure(all), {}).find((item) => item.name === name);
 }
 
 /** A middleware state whose reference has `reference` and overflows by `overflow`. */
@@ -60,7 +64,7 @@ function createState(reference: Rect, overflow: SideObject): MiddlewareState {
 	} as unknown as MiddlewareState;
 }
 
-describe("createPositionerMiddleware", () => {
+describe("positionMeasure", () => {
 	describe("hide", () => {
 		const hide = middleware("hide")!;
 

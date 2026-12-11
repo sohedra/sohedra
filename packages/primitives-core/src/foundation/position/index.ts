@@ -1,6 +1,7 @@
 // Position: placing a popup against its anchor: the placement rules, the steps of one positioning, the Positioner's measured state, what a Viewport shows, a popup that follows the pointer, and the state of an anchored popup's Positioner, Popup, Arrow and Viewport parts.
 export { CursorTracking } from "./position-cursor-tracking.svelte.js";
-export { positionerMiddleware } from "./position-positioner-middleware.js";
+export { place } from "./position-place.js";
+export { measuredArrow, positionerMiddleware } from "./position-positioner-middleware.js";
 export { PositionerStore } from "./position-positioner-store.svelte.js";
 export {
 	DROPDOWN_COLLISION_AVOIDANCE,
@@ -37,6 +38,10 @@ export type {
 	CursorTrackingView,
 	Measured,
 	PositionerMiddlewareOptions,
+	PositionMeasure,
+	Placed,
+	PlaceRequest,
+	Placement,
 	PositionedPopupView,
 	PositionerStoreProps,
 	LazyFlip,

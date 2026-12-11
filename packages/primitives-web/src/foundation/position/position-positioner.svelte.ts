@@ -1,48 +1,22 @@
-import {
-	autoUpdate,
-	computePosition,
-	platform,
-	type Platform,
-	type ReferenceElement,
-} from "@floating-ui/dom";
+import type { ReferenceElement } from "@floating-ui/dom";
 import { keepShallowEqual, watch } from "@sohedra/primitives-core/foundation/kernel";
 import {
-	getAlignment,
-	getSide,
 	keepsPlacement,
-	logicalSide,
+	place,
 	POSITIONER_DEFAULTS,
 	type PositionedPopupView,
 	type PositionerStore,
-	type MeasuredPosition,
 	requestedPlacement,
-	roundToDevicePixels,
 	samePosition,
 } from "@sohedra/primitives-core/foundation/position";
 import { flushSync, untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 
 import { attachmentProps, isElement, type WebTypes } from "../kernel/index.js";
-import {
-	createPositionerMiddleware,
-	getDevicePixelRatio,
-	type Measured,
-} from "./position-positioner-middleware.js";
+import { positionMeasure } from "./position-measure.js";
 import { internalBackdropStyle, positionerStyle } from "./position-positioner-style.js";
-import type { Positioner, PositionerOptions, MiddlewareOptions } from "./position-types.js";
-
-// An unpositioned popup renders `fixed` at the origin, so Svelte's `autofocus` inside it, which
-// focuses a microtask after insertion, can't scroll the page. It is measured with the requested
-// strategy, which it takes as the measurement starts: a microtask later than that focus.
-const measureWithStrategy: Platform = {
-	...platform,
-	getElementRects(elements) {
-		if (elements.floating.style.position !== elements.strategy) {
-			elements.floating.style.position = elements.strategy;
-		}
-		return platform.getElementRects.call(this, elements);
-	},
-};
+import type { MeasureOptions, Positioner, PositionerOptions } from "./position-types.js";
+import { watchPosition } from "./position-watch.js";
 
 /**
  * Positions a popup against its anchor while it is mounted and writes each result to
@@ -104,41 +78,10 @@ export function usePositioner(
 		return popup.anchorElement;
 	});
 
-	// The options one computation reads: when it is created, and (side, rtl, the arrow) while it
-	// runs.
-	const middlewareOptions: MiddlewareOptions = {
-		get side() {
-			return side;
-		},
-		get align() {
-			return align;
-		},
-		get rtl() {
-			return rtl;
-		},
-		get sideOffset() {
-			return sideOffset;
-		},
-		get alignOffset() {
-			return alignOffset;
-		},
-		get sticky() {
-			return sticky;
-		},
-		get arrowPadding() {
-			return arrowPadding;
-		},
-		get collisionPadding() {
-			return collisionPadding;
-		},
+	// What the measure reads while a computation runs: an Arrow that registers just after it starts.
+	const measureOptions: MeasureOptions = {
 		get collisionBoundary() {
 			return collisionBoundary;
-		},
-		get collisionAvoidance() {
-			return collisionAvoidance;
-		},
-		get shift() {
-			return options().shift;
 		},
 		get adaptiveOrigin() {
 			return layout?.adaptiveOrigin ?? false;
@@ -156,40 +99,33 @@ export function usePositioner(
 
 	function update(currentAnchor: ReferenceElement, positionerElement: HTMLElement) {
 		const current = ++generation;
-		const measured: Measured = {};
-		const requested = placement;
-		void computePosition(currentAnchor, positionerElement, {
-			placement: requested,
-			strategy: positionMethod,
-			platform: measureWithStrategy,
-			middleware: createPositionerMiddleware(middlewareOptions, measured),
-		}).then((data) => {
+		void place(
+			{
+				anchor: currentAnchor,
+				floating: positionerElement,
+				strategy: positionMethod,
+				kept,
+				lazyFlip,
+				side,
+				align,
+				rtl,
+				sideOffset,
+				alignOffset,
+				sticky,
+				arrowPadding,
+				collisionPadding,
+				collisionAvoidance,
+				shift: options().shift,
+			},
+			positionMeasure(measureOptions),
+		).then(({ position, requested, rendered }) => {
 			if (current !== generation) {
 				return;
 			}
-			const renderedSide = getSide(data.placement);
-			const dpr = getDevicePixelRatio(positionerElement);
-			const arrow = data.middlewareData.arrow;
-			const next: MeasuredPosition = {
-				// A kept-mounted popup computed while closed must start unpositioned on the next open.
-				isPositioned: !keepMounted || popup.mounted,
-				x: roundToDevicePixels(data.x, dpr),
-				y: roundToDevicePixels(data.y, dpr),
-				strategy: data.strategy,
-				side: logicalSide(side, renderedSide, rtl),
-				physicalSide: renderedSide,
-				align: getAlignment(data.placement) || "center",
-				anchorHidden: Boolean(data.middlewareData.hide?.referenceHidden),
-				arrow: arrow ? { x: arrow.x, y: arrow.y, centerOffset: arrow.centerOffset } : null,
-				...measured,
-				sides: (data.middlewareData.adaptiveOrigin as MeasuredPosition["sides"]) ?? undefined,
-			};
-			if (
-				next.isPositioned &&
-				popup.mounted &&
-				keepsPlacement(lazyFlip, requested, data.placement)
-			) {
-				kept = data.placement;
+			// A kept-mounted popup computed while closed must start unpositioned on the next open.
+			const next = { ...position, isPositioned: !keepMounted || popup.mounted };
+			if (next.isPositioned && popup.mounted && keepsPlacement(lazyFlip, requested, rendered)) {
+				kept = rendered;
 			}
 			if (!samePosition(positioner.position, next)) {
 				positioner.setPosition(next);
@@ -214,15 +150,11 @@ export function usePositioner(
 				return;
 			}
 			const cleanup = untrack(() =>
-				autoUpdate(
+				watchPosition(
 					currentAnchor,
 					positionerElement,
 					() => update(currentAnchor, positionerElement),
-					{
-						ancestorScroll: !disableTracking,
-						elementResize: !disableTracking && typeof ResizeObserver !== "undefined",
-						layoutShift: !disableTracking && typeof IntersectionObserver !== "undefined",
-					},
+					!disableTracking,
 				),
 			);
 			return () => {

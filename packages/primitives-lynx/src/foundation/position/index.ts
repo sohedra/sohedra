@@ -1,3 +1,3 @@
-// Position (the Lynx side): places a popup against its anchor from what Lynx measures.
-export { place } from "./position-place.js";
-export type { PlacementRequest } from "./position-types.js";
+// Position (the Lynx side): the measure and the watch of core's placement.
+export { positionMeasure } from "./position-measure.js";
+export { positionFacts } from "./position-watch.js";
