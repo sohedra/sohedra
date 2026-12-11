@@ -282,7 +282,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 					},
 					valueAt: (index) => this.selection.valueAt(index),
 				},
-				changeEvent: deps.changeEvent,
+				changeEvent: deps.platform.events.none,
 				extra: (index) => ({ index: index ?? -1 }),
 			},
 		);

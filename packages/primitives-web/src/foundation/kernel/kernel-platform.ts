@@ -9,6 +9,7 @@ import {
 	type Scheduler,
 } from "@sohedra/primitives-core/foundation/kernel";
 
+import { fallbackEvent } from "./kernel-event.js";
 import { observeOrder } from "./kernel-order.js";
 import { contains } from "./kernel-shadow-dom.js";
 import type { WebTypes } from "./kernel-types.js";
@@ -193,4 +194,5 @@ export const webPlatform: Platform<WebTypes> = /* @__PURE__ */ Object.freeze({
 	}),
 	locale: /* @__PURE__ */ Object.freeze({ numberFormat, collator }),
 	form: /* @__PURE__ */ Object.freeze({ requestSubmit }),
+	events: /* @__PURE__ */ Object.freeze({ none: fallbackEvent }),
 });

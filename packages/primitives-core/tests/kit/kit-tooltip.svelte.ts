@@ -22,7 +22,7 @@ export const TRIGGER_DATA = { payload: undefined, closeOnClick: true, closeDelay
  */
 export function createTooltip(
 	initial: Partial<TooltipProps> = {},
-	platform: FakePlatform = createFakePlatform(),
+	platform: FakePlatform = createFakePlatform({ events: { none: () => event("sohedra") } }),
 ) {
 	const props = $state<TooltipProps>({
 		open: undefined,
@@ -44,7 +44,6 @@ export function createTooltip(
 		defaultPopupId: "popup",
 		tree: null,
 		nested: false,
-		changeEvent: () => event("sohedra"),
 		platform,
 	});
 	root(() => store.connect());

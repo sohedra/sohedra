@@ -12,8 +12,8 @@ import type {
 
 /**
  * Creates a Sohedra event details object with the given reason and utilities for preventing
- * Sohedra's internal event handling. The event is required: pass `fallbackEvent()` when there is
- * no native one.
+ * Sohedra's internal event handling. The event is required: pass `webPlatform.events.none()`
+ * when there is no native one.
  */
 export function createChangeEventDetails<
 	Reason extends string,

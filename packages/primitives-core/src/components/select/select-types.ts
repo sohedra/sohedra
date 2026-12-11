@@ -18,9 +18,9 @@ import type {
 	PlatformTypes,
 	REASONS,
 	Bound,
-	LocaleService,
 	Scheduler,
 	Rect,
+	Platform,
 } from "../../foundation/kernel/index.js";
 import type {
 	ItemGroup,
@@ -273,9 +273,7 @@ export interface SelectFilterModeDeps<T extends PlatformTypes> {
 	/** The select the filter belongs to. */
 	readonly select: SelectFilterModeSelectView;
 	/** The services the filter uses: the collator for its matching, and timers. */
-	readonly platform: { readonly locale: LocaleService; readonly scheduler: Scheduler };
-	/** The platform's event for a change no event caused: the clear after a close. */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
+	readonly platform: Pick<Platform<T>, "locale" | "scheduler" | "events">;
 }
 
 /** What the mouse-up gate reads of its select. */
@@ -459,8 +457,6 @@ export interface SelectStoreDeps<T extends PlatformTypes> extends PopupStoreDeps
 	readonly defaultId: string;
 	/** How the platform moves focus to an item of the list and brings it into view. */
 	readonly listFocus: ListFocus<T>;
-	/** The platform's event for a change no event caused: the highlight an opening sets. */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
 	/** The Select.FilterProvider around the Root, which makes the select filterable; `null` for none. */
 	readonly filter: SelectFilterProviderView<T> | null;
 }

@@ -14,7 +14,7 @@
 		FieldsetRootContext,
 		LabelableContext,
 	} from "../../foundation/form/index.js";
-	import { fallbackEvent, type WebTypes } from "../../foundation/kernel/index.js";
+	import { webPlatform, type WebTypes } from "../../foundation/kernel/index.js";
 	import { useListHiddenInput, webListFocus } from "../../foundation/list/index.js";
 	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
 	import { SelectFilterProviderContext, SelectRootContext } from "./select-context.js";
@@ -92,7 +92,6 @@
 			labelable: LabelableContext.current(),
 			defaultId: sohedraId(uid),
 			listFocus: webListFocus,
-			changeEvent: fallbackEvent,
 			filter: SelectFilterProviderContext.current(),
 			...usePopupRootDeps(sohedraId(uid, "popup")),
 		},
@@ -113,7 +112,7 @@
 	// 4. Own wiring
 	/** Closes the select. */
 	export function close(): void {
-		select.close(fallbackEvent());
+		select.close(webPlatform.events.none());
 	}
 
 	/**

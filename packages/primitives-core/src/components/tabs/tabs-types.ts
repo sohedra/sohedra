@@ -6,8 +6,8 @@ import type {
 	PlatformTypes,
 	REASONS,
 	Bound,
-	PlatformEvent,
 	OrderService,
+	Platform,
 	TextDirection,
 	Scheduler,
 } from "../../foundation/kernel/index.js";
@@ -130,10 +130,8 @@ export interface TabsStoreDeps<T extends PlatformTypes> {
 	readonly value: Bound<TabsTabValue>;
 	/** Where `tab` sits now (web: its bounding rectangle's left and top). */
 	readonly placement: (tab: T["element"]) => TabPlacement;
-	/** The platform's event for a change no native event caused (an automatic selection). */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
-	/** The platform's document order, which sorts the panels. */
-	readonly order: OrderService<T>;
+	/** The platform: its document order sorts the panels; its events carry automatic selections. */
+	readonly platform: Pick<Platform<T>, "order" | "events">;
 }
 
 /** A registered tab: its element and what it registered with. */

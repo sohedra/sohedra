@@ -15,7 +15,6 @@ function createDetachedPreviewCardStore<Payload>(): PreviewCardStore<Payload> {
 	};
 	return new PreviewCardStore<Payload>(() => props, {
 		...detachedPopupDeps(),
-		changeEvent: () => undefined,
 	});
 }
 

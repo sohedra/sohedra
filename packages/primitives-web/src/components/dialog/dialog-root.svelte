@@ -10,7 +10,7 @@
 
 	import {
 		createChangeEventDetails,
-		fallbackEvent,
+		webPlatform,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
 	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
@@ -81,7 +81,7 @@
 	// 4. Own wiring
 	/** Closes the dialog. */
 	export function close(): void {
-		dialog.close(createChangeEventDetails(REASONS.imperativeAction, fallbackEvent()));
+		dialog.close(createChangeEventDetails(REASONS.imperativeAction, webPlatform.events.none()));
 	}
 
 	/**

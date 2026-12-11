@@ -48,6 +48,7 @@ export type {
 	FocusMirrorDeps,
 	FocusMoveFacts,
 	FocusService,
+	EventService,
 	FormService,
 	LocaleService,
 	NumberFormatOptions,

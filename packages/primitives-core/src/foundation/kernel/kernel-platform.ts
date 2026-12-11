@@ -30,4 +30,5 @@ export const inertPlatform: Platform = Object.freeze({
 	}),
 	locale: Object.freeze({ numberFormat: noLocale, collator: noLocale }),
 	form: Object.freeze({ requestSubmit: noop }),
+	events: Object.freeze({ none: () => undefined }),
 });

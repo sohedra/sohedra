@@ -1,9 +1,4 @@
-import type {
-	ChangeEventDetails,
-	PlatformTypes,
-	REASONS,
-	PlatformEvent,
-} from "../../foundation/kernel/index.js";
+import type { ChangeEventDetails, PlatformTypes, REASONS } from "../../foundation/kernel/index.js";
 import type { PopupTree, OpenChangeFacts } from "../../foundation/popup-base/index.js";
 import type {
 	PopupStoreProps,
@@ -136,8 +131,6 @@ export interface PreviewCardStoreProps<Payload, T extends PlatformTypes> extends
 export interface PreviewCardStoreDeps<
 	T extends PlatformTypes = PlatformTypes,
 > extends PopupStoreDeps<T> {
-	/** The platform's event for a change no native event caused (the trigger unmounting). */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
 	/**
 	 * The popup tree the card is rendered in, when it isn't its own: an outermost card starts a
 	 * tree, so a press in it marks the enclosing popup in this one.

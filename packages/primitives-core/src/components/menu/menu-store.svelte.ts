@@ -239,7 +239,7 @@ export class MenuStore<
 			triggerLocation: () => this.#triggerLocation,
 			closeDelay: () => this.#closeDelay,
 			childOpened: () => (this.#hoverEnabled = false),
-			changeEvent: deps.changeEvent,
+			changeEvent: deps.platform.events.none,
 			scheduler,
 		});
 		this.#navigation = new MenuNavigation<T>(
@@ -253,7 +253,7 @@ export class MenuStore<
 				order: deps.platform.order,
 				focusRecord: deps.platform.focus.record,
 				listFocus: deps.listFocus,
-				changeEvent: deps.changeEvent,
+				changeEvent: deps.platform.events.none,
 				keyRelay: () => {
 					const current = this.parent;
 					return this.#keyRelay ?? (current.type === "menu" ? current.store.keyRelay : undefined);
@@ -267,7 +267,6 @@ export class MenuStore<
 			? new MenuFilterMode<T>(deps.filter, {
 					menu: this,
 					platform: deps.platform,
-					changeEvent: deps.changeEvent,
 					rtl: deps.rtl,
 				})
 			: null;

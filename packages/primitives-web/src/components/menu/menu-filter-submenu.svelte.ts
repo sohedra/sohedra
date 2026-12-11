@@ -18,7 +18,7 @@ import {
 	activeElement,
 	contains,
 	createChangeEventDetails,
-	fallbackEvent,
+	webPlatform,
 	isHTMLElement,
 	isVirtualPointerEvent,
 	makeEventPreventable,
@@ -264,7 +264,10 @@ export function useMenuFilterSubmenuClose(submenu: Menu, visible: () => boolean)
 		() => !visible() && submenu.popup.open,
 		(orphaned) => {
 			if (orphaned) {
-				submenu.popup.setOpen(false, createChangeEventDetails(REASONS.none, fallbackEvent()));
+				submenu.popup.setOpen(
+					false,
+					createChangeEventDetails(REASONS.none, webPlatform.events.none()),
+				);
 			}
 		},
 	);

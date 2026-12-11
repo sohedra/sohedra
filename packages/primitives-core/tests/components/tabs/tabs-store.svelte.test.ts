@@ -38,7 +38,7 @@ function setup(initial: Partial<MutableProps> = {}) {
 		items: [] as { element: Tab; registration: { metadata: TabsTabMetadata | null } }[],
 	});
 	const automaticEvent = { type: "sohedra" };
-	const platform = createFakePlatform();
+	const platform = createFakePlatform({ events: { none: () => automaticEvent } });
 	let store!: TabsStore<FakeTypes>;
 	effectRoot(() => {
 		store = new TabsStore<FakeTypes>(() => props, {
@@ -47,8 +47,7 @@ function setup(initial: Partial<MutableProps> = {}) {
 				(next) => (props.value = next),
 			),
 			placement: (tab) => ({ left: (tab as Tab).left, top: 0 }),
-			changeEvent: () => automaticEvent as never,
-			order: platform.order,
+			platform,
 		});
 		store.connect();
 		store.attachTabs({

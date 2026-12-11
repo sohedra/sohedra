@@ -439,7 +439,7 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 			scheduler,
 			focus: platform.focus.record,
 			listFocus: deps.listFocus,
-			changeEvent: deps.changeEvent,
+			changeEvent: deps.platform.events.none,
 		});
 		this.highlight = this.navigation.highlight;
 		this.highlightReport = this.navigation.highlightReport;
@@ -451,7 +451,10 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 			selectionLink: this.selection.link,
 		});
 		this.link = this.form.link;
-		this.steps = new ComboboxSteps<T>({ combobox: this, changeEvent: deps.changeEvent });
+		this.steps = new ComboboxSteps<T>({
+			combobox: this,
+			changeEvent: deps.platform.events.none,
+		});
 		this.#typeahead = new ComboboxTypeahead<T>({ combobox: this, scheduler });
 	}
 

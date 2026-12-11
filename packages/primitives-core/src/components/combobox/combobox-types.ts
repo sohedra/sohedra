@@ -480,8 +480,6 @@ export interface ComboboxStoreDeps<T extends PlatformTypes> extends PopupStoreDe
 	readonly defaultId: string;
 	/** How the platform brings an item into view (focus stays on the input). */
 	readonly listFocus: ListFocus<T>;
-	/** The platform's event for a change no event caused. */
-	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
 	/** What the combobox reads from the platform when it decides. */
 	readonly platformView: ComboboxPlatformView<T>;
 }
