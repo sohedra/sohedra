@@ -3,9 +3,9 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `2e5cb35e` (2026-12-11, the Lynx DirectionProvider; the terminal Platform beside
-Lynx's on its branch at `4dd85f1f`). Until a review moves it, `scripts/expert-scope.ts` reports what
-changed since.
+Last reviewed: `d90fff3f` (2026-12-11, Combobox's input and chip keys; Combobox's typing and inline
+blur decisions moved to core on its branch at `3a72940f`). Until a review moves it,
+`scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
