@@ -3,7 +3,7 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `59c7ab89` (2026-12-11, the platform focus record). Until a review moves it,
+Last reviewed: `e3fde196` (2026-12-11, one pointer type). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -62,6 +62,11 @@ Last reviewed: `59c7ab89` (2026-12-11, the platform focus record). Until a revie
 - **The layout check treats `import { type A } from …` as erased,** but under `verbatimModuleSyntax`
   it loads the module. Only `no-import-type-side-effects` in the lint config keeps a rules file from
   reaching runes that way; counting it as a value import would close it.
+- **Core reads an unknown pointer type (`""`) as mouse-like:** a Lynx host reports `"touch"` on
+  every tap and press intent (`pointerSeen`, the hover's `pointerType`, `pointerEntered`,
+  `pressStarted`), and a Select item, which starts at `"mouse"`, needs `pressStarted("touch")`
+  first.
+- **Lynx on desktop:** whether mouse or pen input carries a type a host could report is unchecked.
 
 ## Revisit
 
