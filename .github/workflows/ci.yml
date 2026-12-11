@@ -6,7 +6,8 @@
 #   them with the build, and the primitives job beside them, and nothing else: its pull request runs
 #   the rest.
 # - checks: the five checks of CONTRIBUTING.md on Linux, macOS and Windows, with the repository's
-#   own Node.js (devEngines in package.json).
+#   own Node.js (devEngines in package.json). A pull request runs on macOS and Windows only what can
+#   differ by system; main runs everything on all three.
 # - generated: the generated pages, many more of them than a local run tries, on Linux.
 # - primjs: @sohedra/lynx-polyfill's WPT and test262 suites on the PrimJS of each Lynx Sohedra
 #   supports, built from source with the phone's flags (modules/lynx-polyfill/scripts/primjs/), on
@@ -99,6 +100,8 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
+    env:
+      EVERYTHING: ${{ github.event_name == 'push' || matrix.os == 'ubuntu-latest' }}
     steps:
       # Git for Windows checks a symbolic link out as a text file unless told otherwise, and the
       # repository links each skill into .claude/skills/.
@@ -122,12 +125,24 @@ jobs:
         with:
           cache: true
           require-lockfile: true
+      # The repository's own checks walk its files and links, which can differ by system.
       - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm check
+      - if: env.EVERYTHING == 'true'
+        run: pnpm format:check
+      - if: env.EVERYTHING == 'true'
+        run: pnpm check
+      # The primitives packages pack and run publint as they build.
       - run: pnpm build
       # primitives-web's browser tests need Playwright's browsers; they run in the primitives jobs.
-      - run: pnpm -r --filter '!@sohedra/primitives-web' test
+      - if: env.EVERYTHING == 'true'
+        run: pnpm -r --filter '!@sohedra/primitives-web' test
+      # On a pull request, macOS and Windows run only the tests that build, pack, run publint, spawn
+      # tools or read and write files (JavaScriptCore's is in the polyfill's package tests). The rest
+      # is plain JavaScript, the same on every system. A run of some files checks no coverage floor.
+      - if: env.EVERYTHING != 'true'
+        run: |
+          pnpm -F @sohedra/lynx test tests/build/ tests/unit/build/ tests/contract/
+          pnpm -F @sohedra/lynx-polyfill test tests/package/ tests/contract/
 
   generated:
     name: Generated pages

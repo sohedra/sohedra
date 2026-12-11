@@ -38,13 +38,14 @@ describe("Blob", () => {
 		expect(await bytesOf(blob)).toEqual([1, 2]);
 	});
 
+	// Half a second alone, up to 4.7 s on a macOS runner beside the other suites.
 	it("has the same bytes as Node's for any list of strings", async () => {
 		await fc.assert(
 			fc.asyncProperty(fc.array(fc.string({ unit: "binary" })), async (strings) => {
 				expect(await bytesOf(new Blob(strings))).toEqual(await bytesOf(new NodeBlob(strings)));
 			}),
 		);
-	});
+	}, 30_000);
 
 	it.each([
 		["Text/Plain", "text/plain"],

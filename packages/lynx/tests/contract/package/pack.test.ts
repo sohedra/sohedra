@@ -125,7 +125,8 @@ describe("the packed package", () => {
 		expect(missing).toEqual([]);
 	});
 
-	it("passes publint", async () => {
+	// publint reads every file of the package: the polyfill's took up to 5.8 s on a Windows runner.
+	it("passes publint", { timeout: 30_000 }, async () => {
 		const { messages, pkg } = await publint({ pkgDir: unpacked, pack: false, level: "suggestion" });
 		expect(messages.map((message) => formatMessage(message, pkg))).toEqual([]);
 	});

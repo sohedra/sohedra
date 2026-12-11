@@ -21,11 +21,10 @@ export const SEED: number = Number(variables["GENERATED_SEED"] ?? 2026);
 const PATH = variables["GENERATED_PATH"];
 
 /**
- * The time a page may take. A page of the costliest property took 165 ms on average, 243 ms on a
- * busier machine and 411 ms from seed 7, at 300 runs with the four properties running at once; a
- * second is over twice the most.
+ * The time a page may take. On CI runners a property took up to 31 s for 20 pages beside the whole
+ * suite, and 222 s for 300 in its own job: two seconds a page makes its budget over twice either.
  */
-const PAGE_BUDGET = 1_000;
+const PAGE_BUDGET = 2_000;
 
 /** How many pages a property tries, and the time each may take. */
 export interface Pages {

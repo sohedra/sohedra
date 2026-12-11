@@ -8,6 +8,8 @@ import { afterEach, describe, expect, it } from "@rstest/core";
 import { appFolder, buildApp, cleanBuild } from "../build-app.ts";
 import type { AppBuild } from "../build-app.ts";
 
+// Each case first waits for the build lock, behind other files' builds: a case that fails before
+// building can take as long as one that builds, and has the same time limit.
 let build: AppBuild | undefined;
 afterEach(() => {
 	if (build) cleanBuild(build);
@@ -55,7 +57,7 @@ describe("an option that does not exist", () => {
 		expect(build.ok).toBe(false);
 		expect(build.error).toContain("`firstframe` is not an option of `pluginSvelteLynx()`.");
 		expect(build.error).toContain("Did you mean `firstFrame`?");
-	});
+	}, 120_000);
 });
 
 // Svelte 5.58.0, from before custom renderers.
@@ -66,7 +68,7 @@ describe("an app that installed a Svelte without custom renderers", () => {
 		const text = build.error + build.messages;
 		expect(text).toMatch(/The installed Svelte \(5\.\d+\.\d+, [^)]+\) has no custom renderers\./);
 		expect(text).toContain("https://sohedra.com/e/svelte_without_renderers");
-	});
+	}, 120_000);
 });
 
 describe("a regular expression Lynx's engine refuses", () => {
