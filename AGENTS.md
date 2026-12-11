@@ -32,9 +32,9 @@ on [Lynx](https://lynxjs.org); its framework builds native iOS and Android apps 
   `<svelte:document>`, `<svelte:body>`, `<svelte:head>` or `css: 'injected'`. A file both threads
   load reaches thread code only through an entry that resolves by thread.
 - **Code** follows [contributing/code.md](contributing/code.md). A job with a rule in
-  [contributing/concepts.md](contributing/concepts.md) is done its one way. Start from the twin in
-  [sohedra-write-code](.agents/skills/sohedra-write-code/SKILL.md), and run
-  [sohedra-unslop](.agents/skills/sohedra-unslop/SKILL.md) on your diff before you commit.
+  [contributing/concepts.md](contributing/concepts.md) is done its one way. Start from the file that
+  already does the same job, and run [sohedra-unslop](.agents/skills/sohedra-unslop/SKILL.md) on
+  your diff before you commit.
 - **Comments are rare.** Write one only when a reader would get the code wrong without it, in three
   lines at most. Every effect has one saying what it keeps in step.
 - **Discuss first** before changing a public API, the `Platform` contract beyond an optional
