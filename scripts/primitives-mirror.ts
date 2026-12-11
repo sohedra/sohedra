@@ -41,11 +41,6 @@ const PLATFORM_ONLY: Record<string, string> = {
 		["tabs-attributes.ts"],
 	),
 	...only("primitives-web", "components/tabs", dom, ["tabs-indicator-script.ts"]),
-	...only("primitives-web", "components/tabs", "todo: the terminal's Tabs has no indicator yet.", [
-		"tabs-indicator-measure.ts",
-		"tabs-indicator.svelte",
-		"tabs-list-layout.svelte.ts",
-	]),
 	...only("primitives-web", "foundation/kernel", noDirection, ["kernel-direction.ts"]),
 	...only("primitives-lynx", "foundation/kernel", noDirection, ["kernel-direction.ts"]),
 	...only("primitives-web", "foundation/kernel", dom, [

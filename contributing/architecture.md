@@ -538,7 +538,9 @@ knows the others'. `pnpm lint` checks the mirrored folders and the measure role
   `index.ts` and `-types.ts` aside. A file only one platform needs is listed in the check with its
   reason; a reason starting `todo:` is a mismatch still to fix, and the list only shrinks.
 - **Public parts (MUST):** the parts and their props are the same on every platform; internals are
-  free.
+  free. A part that renders an element passes its state to `children` as `{ state }` on every
+  platform (a root without one passes what the web's does), which is how a platform without styling
+  attributes (the terminal) shows it.
 - **Tests (SHOULD):** behavior is tested in core; a platform tests its wiring and what only it has.
 
 ### Imports

@@ -1,8 +1,11 @@
+import TabsIndicator from "./tabs-indicator.svelte";
 import TabsList from "./tabs-list.svelte";
 import TabsPanel from "./tabs-panel.svelte";
 import TabsRoot from "./tabs-root.svelte";
 import TabsTab from "./tabs-tab.svelte";
 import type {
+	TabsIndicatorProps,
+	TabsIndicatorState,
 	TabsListProps,
 	TabsListState,
 	TabsPanelProps,
@@ -55,4 +58,11 @@ export const Panel = TabsPanel;
 export declare namespace Panel {
 	export type State = TabsPanelState;
 	export type Props = TabsPanelProps;
+}
+
+/** A visual indicator placed over the currently active tab. Renders a `<box>` element. */
+export const Indicator = TabsIndicator;
+export declare namespace Indicator {
+	export type State = TabsIndicatorState;
+	export type Props = TabsIndicatorProps;
 }

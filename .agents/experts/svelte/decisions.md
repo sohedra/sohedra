@@ -3,9 +3,8 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `2e5cb35e` (2026-12-11, the Lynx DirectionProvider; the terminal Platform, Tabs and
-its playground on its branch at `4dd85f1f`). Until a review moves it, `scripts/expert-scope.ts`
-reports what changed since.
+Last reviewed: `34883f63` (2026-12-11, terminal part state and Tabs.Indicator). Until a review moves
+it, `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
@@ -113,9 +112,9 @@ reports what changed since.
 
 ## Known and open (don't report again, check whether fixed)
 
-- **OpenTUI parts render no state:** a terminal has no data attributes, so Tabs' state reaches an
-  app only through its own `bind:value`. A state argument to `children` (or state-taking props) is
-  an API decision for the parts' next pull request.
+- **OpenTUI Tabs.Indicator** moves only on a resize of the list or a tab (OpenTUI refuses layout
+  listeners below the root), so a move without a resize (a new `gap`) leaves it behind, as on the
+  web.
 - **OpenTUI Tabs:** a change made by focus (`activateOnFocus`) carries no event; `hidden` reads the
   element's own renderable, not its ancestors'.
 

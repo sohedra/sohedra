@@ -6,6 +6,11 @@ import { describe, expect, it } from "vitest";
 import { drawTabs } from "../../kit/kit-tabs.js";
 
 describe("Tabs.Tab", () => {
+	it("gives its content its state", async () => {
+		const tabs = await drawTabs({ marks: true });
+		expect((await tabs.frame()).split("\n")[0]).toBe("ONE Two Three");
+	});
+
 	it("activates on a left click, not on another button", async () => {
 		const tabs = await drawTabs();
 		await tabs.setup.mockMouse.click(9, 0, MouseButton.RIGHT);

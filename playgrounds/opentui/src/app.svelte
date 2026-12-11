@@ -6,15 +6,15 @@
 		{ value: "keys", label: "Keys", text: "Arrows move between tabs; Enter or Space opens one." },
 		{ value: "mouse", label: "Mouse", text: "A click opens a tab." },
 	];
-
-	let value = $state<unknown>("overview");
 </script>
 
-<Tabs.Root bind:value flexDirection="column">
+<Tabs.Root defaultValue="overview" flexDirection="column">
 	<Tabs.List gap={1}>
 		{#each tabs as tab (tab.value)}
 			<Tabs.Tab value={tab.value} border={true} focusedBorderColor="#FFFF00">
-				<text>{value === tab.value ? `[${tab.label}]` : ` ${tab.label} `}</text>
+				{#snippet children({ state })}
+					<text>{state.active ? `[${tab.label}]` : ` ${tab.label} `}</text>
+				{/snippet}
 			</Tabs.Tab>
 		{/each}
 	</Tabs.List>
