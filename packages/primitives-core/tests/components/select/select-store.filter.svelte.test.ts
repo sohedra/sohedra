@@ -221,10 +221,7 @@ describe("a filterable select", () => {
 		expect(store.activeIndex).toBe(1);
 	});
 
-	it.each([
-		{ title: "does nothing while disabled" },
-		{ title: "ignores a press while disabled when it renders no native button" },
-	])("$title", () => {
+	it("does nothing while disabled", () => {
 		const { props, filter, query } = setup();
 		props.open = true;
 		flushSync();
@@ -237,25 +234,25 @@ describe("a filterable select", () => {
 	});
 
 	it.each([
-		{ title: "keeps a deselected option highlighted once the query clears", value: ["de"] },
+		{ title: "keeps a deselected option highlighted once the query clears", value: ["fr"] },
 		{
 			title: "highlights an option deselected from the middle of the value once the query clears",
-			value: ["au", "de", "fr"],
+			value: ["au", "fr", "jp"],
 		},
 	])("$title", ({ value }) => {
 		const { store, props, filter, addItems, scheduler } = setup({ multiple: true, value });
 		props.open = true;
 		flushSync();
-		const items = addItems(["au", "de", "fr"]);
-		filter.edit("ger", event("input"));
+		const items = addItems(["de", "au", "fr", "jp"]);
+		filter.edit("fra", event("input"));
 		flushSync();
 
-		store.pressItem("de", event("click"));
+		store.pressItem("fr", event("click"));
 		flushSync();
 		scheduler.runMicrotasks();
 
-		expect(items[1]?.store.selected).toBe(false);
-		expect(store.activeIndex).toBe(1);
+		expect(items[2]?.store.selected).toBe(false);
+		expect(store.activeIndex).toBe(2);
 	});
 
 	it("keeps a toggled option whose value is null highlighted once the query clears", () => {
@@ -283,6 +280,7 @@ describe("a filterable select", () => {
 		store.pressItem("de", event("click"));
 		flushSync();
 		scheduler.runMicrotasks();
+		expect(store.activeIndex).toBe(1);
 
 		filter.edit("x", event("input"));
 		flushSync();
@@ -313,6 +311,12 @@ describe("a filterable select", () => {
 
 		expect(filter.query.shown).toBe("a");
 		expect(store.activeIndex).toBe(1);
+
+		query.state.value = "";
+		flushSync();
+		scheduler.runMicrotasks();
+
+		expect(store.activeIndex).not.toBe(0);
 	});
 
 	it("keeps the highlight on an item press with no query to clear", () => {

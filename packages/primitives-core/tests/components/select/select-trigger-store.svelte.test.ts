@@ -35,7 +35,7 @@ function setup(
 }
 
 describe("SelectTriggerStore", () => {
-	it("disables the trigger, which Tab skips and a click doesn't open", () => {
+	it("refuses a press while the trigger or the select is disabled", () => {
 		const { trigger, triggerProps, props } = setup();
 		const press = { press: "mousedown", isAnchor: false } as const;
 		expect(trigger.pressOpen(press)).toBe(true);
