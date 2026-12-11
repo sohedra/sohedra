@@ -681,7 +681,7 @@ Which package has which component, made from the folders:
 | number-field       | yes    | yes   |        |           |
 | otp-field          | yes    | yes   |        |           |
 | password-field     | yes    | yes   |        |           |
-| popover            | yes    | yes   | yes    |           |
+| popover            | yes    | yes   | yes    | yes       |
 | preview-card       | yes    | yes   |        |           |
 | progress           | yes    | yes   |        |           |
 | radio              | yes    | yes   |        |           |
@@ -690,8 +690,8 @@ Which package has which component, made from the folders:
 | select             | yes    | yes   |        |           |
 | separator          | yes    | yes   |        |           |
 | slider             | yes    | yes   |        |           |
-| switch             | yes    | yes   |        |           |
-| tabs               | yes    | yes   |        | yes       |
+| switch             | yes    | yes   | yes    | yes       |
+| tabs               | yes    | yes   | yes    | yes       |
 | toast              | yes    | yes   |        |           |
 | toggle             | yes    | yes   |        |           |
 | toggle-group       | yes    | yes   |        |           |

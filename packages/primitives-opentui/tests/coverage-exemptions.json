@@ -1,4 +1,10 @@
 {
+	"popover": {
+		"conformance": "Core's tests cover Popover's behavior on every platform; the terminal tests its wiring and what only the terminal has."
+	},
+	"switch": {
+		"conformance": "Core's tests cover Switch's behavior on every platform; the terminal tests its wiring and what only the terminal has."
+	},
 	"tabs": {
 		"conformance": "Core's tests cover Tabs' behavior on every platform; the terminal tests its wiring and what only the terminal has."
 	}

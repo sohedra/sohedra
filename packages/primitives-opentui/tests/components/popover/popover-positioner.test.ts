@@ -1,0 +1,56 @@
+// Popover.Positioner on the terminal: the popup is placed against its trigger in cells, on the
+// side asked for, flipped where the screen has no room, and placed again when the screen resizes.
+import { describe, expect, it } from "vitest";
+
+import { drawPopover } from "../../kit/kit-popover.js";
+
+/** The rows of the frame, from `from` to `to`. */
+function rows(frame: string, from: number, to: number): string[] {
+	return frame.split("\n").slice(from, to + 1);
+}
+
+describe("Popover.Positioner", () => {
+	it("places the popup below the trigger, centered on it", async () => {
+		const popover = await drawPopover({ triggerLeft: 12 });
+		await popover.click(12, 2);
+		expect(rows(await popover.frame(), 2, 3)).toEqual([
+			"            [Open]",
+			"          pop:bottom",
+		]);
+	});
+
+	it("places it against the trigger where the trigger is on the screen", async () => {
+		const popover = await drawPopover({ triggerLeft: 9, triggerTop: 1, inset: 3 });
+		await popover.click(12, 4);
+		expect(rows(await popover.frame(), 4, 5)).toEqual([
+			"            [Open]",
+			"          pop:bottom",
+		]);
+	});
+
+	it("places it on the side asked for", async () => {
+		const popover = await drawPopover({ side: "top", triggerLeft: 12 });
+		await popover.click(12, 2);
+		expect(rows(await popover.frame(), 1, 2)).toEqual([
+			"            pop:top",
+			"            [Open]",
+		]);
+	});
+
+	it("flips it where the screen has no room, and says so in its state", async () => {
+		const popover = await drawPopover({ triggerLeft: 12, triggerTop: 7 });
+		await popover.click(12, 7);
+		expect(rows(await popover.frame(), 6, 7)).toEqual([
+			"outside     pop:top",
+			"            [Open]",
+		]);
+	});
+
+	it("places it again when the screen resizes", async () => {
+		const popover = await drawPopover({ side: "right", triggerLeft: 12 });
+		await popover.click(12, 2);
+		expect(rows(await popover.frame(), 2, 2)).toEqual(["            [Open]pop:right"]);
+		popover.setup.resize(24, 8);
+		expect(rows(await popover.frame(), 2, 2)).toEqual(["    pop:left[Open]"]);
+	});
+});

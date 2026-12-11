@@ -4,5 +4,11 @@
 	},
 	"popover": {
 		"conformance": "Core's tests cover Popover's behavior on every platform; Lynx tests its wiring and what only Lynx has."
+	},
+	"switch": {
+		"conformance": "Core's tests cover Switch's behavior on every platform; Lynx tests its wiring and what only Lynx has."
+	},
+	"tabs": {
+		"conformance": "Core's tests cover Tabs' behavior on every platform; Lynx tests its wiring and what only Lynx has."
 	}
 }
