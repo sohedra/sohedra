@@ -150,6 +150,16 @@ export interface FocusMoveFacts<T extends PlatformTypes = PlatformTypes> {
 	readonly appFocused: boolean;
 }
 
+/** What a focus leave is given once, by the group it watches. */
+export interface FocusLeaveDeps<T extends PlatformTypes = PlatformTypes> {
+	/** The platform's focus record. */
+	readonly focus: FocusFacts<T>;
+	/** The platform's scheduler: the check waits a microtask for the record. */
+	readonly scheduler: Scheduler;
+	/** Whether focus, as recorded, is inside the group. */
+	readonly inside: (focus: FocusFacts<T>) => boolean;
+}
+
 /** What a `FocusMirror` uses of its platform. */
 export interface FocusMirrorDeps<T extends PlatformTypes = PlatformTypes> {
 	/** Times the wait after a blur that didn't say where focus went. */

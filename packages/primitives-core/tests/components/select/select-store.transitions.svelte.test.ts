@@ -57,7 +57,7 @@ describe("SelectStore", () => {
 			const { store } = setup();
 			store.listNavigation.triggerKeyDown(
 				keyInput("ArrowDown"),
-				{ trigger: element("trigger"), focusInside: true },
+				{ trigger: element("trigger") },
 				event("keydown"),
 			);
 			flushSync();

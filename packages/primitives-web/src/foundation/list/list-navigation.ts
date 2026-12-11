@@ -72,11 +72,7 @@ export function listTriggerKeyDown(
 	event: KeyboardEvent & { currentTarget: HTMLElement },
 ): void {
 	const trigger = event.currentTarget;
-	const result = store.listNavigation.triggerKeyDown(
-		getKeyInput(event),
-		{ trigger, focusInside: contains(trigger, activeElement(ownerDocument(trigger))) },
-		event,
-	);
+	const result = store.listNavigation.triggerKeyDown(getKeyInput(event), { trigger }, event);
 	applyKeyResult(store, result, event);
 }
 
@@ -122,16 +118,12 @@ export function useListNavigationPopup(store: ListView): {
 		props: {
 			onkeydown(event: KeyboardEvent & { currentTarget: HTMLElement }) {
 				const currentTarget = event.currentTarget;
-				const focused = activeElement(ownerDocument(currentTarget));
 				const target = getTarget(event) as Element | null;
 				const popupFocus = getPopupFocusElement(store.popup.popupElement as HTMLElement | null);
 				const result = nav.popupKeyDown(
 					getKeyInput(event),
 					{
-						fromInside: contains(currentTarget, focused),
-						focusOutsideItems: !store.collection.elements.some((item) =>
-							contains(item as Element, focused),
-						),
+						element: currentTarget,
 						onPopupFocusElement: currentTarget === popupFocus,
 						targetInPopup: target == null || contains(popupFocus, target),
 					},

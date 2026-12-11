@@ -31,7 +31,7 @@ import type {
 } from "./number-field-types.js";
 
 const NOT_PREVENTED: TextInputFacts = { prevented: false };
-const FOCUSED_WHEEL: NumberFieldWheelFacts = { zoom: false, focused: true };
+const PLAIN_WHEEL: NumberFieldWheelFacts = { zoom: false };
 
 /**
  * Text entry in NumberField.Input: typing, pasting, keys, the wheel, blur, and browser autofill
@@ -211,10 +211,10 @@ export class NumberFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 		deltaY: number,
 		modifiers: StepModifiers,
 		event: PlatformEvent<T, typeof REASONS.wheel>,
-		source: NumberFieldWheelFacts = FOCUSED_WHEEL,
+		source: NumberFieldWheelFacts = PLAIN_WHEEL,
 	): boolean => {
 		const store = this.#store;
-		if (source.zoom || !source.focused) {
+		if (source.zoom || !store.platform.focus.record.within(store.input)) {
 			return false;
 		}
 		if (!store.interactive || !store.allowWheelScrub) {

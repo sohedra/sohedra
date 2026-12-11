@@ -297,7 +297,12 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 					selectedIndex: this.selectedIndex,
 					filter: this.filter,
 				}),
-			{ popup: listPopup, scheduler, focus: deps.listFocus },
+			{
+				popup: listPopup,
+				scheduler,
+				focus: deps.listFocus,
+				focusRecord: deps.platform.focus.record,
+			},
 		);
 		// Typeahead skips the items disabled by attribute.
 		this.#typeahead = new Typeahead(

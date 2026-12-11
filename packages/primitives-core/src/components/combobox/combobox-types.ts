@@ -16,6 +16,7 @@ import type {
 	PlatformTypes,
 	REASONS,
 	Scheduler,
+	FocusFacts,
 	FormService,
 	LocaleService,
 } from "../../foundation/kernel/index.js";
@@ -121,7 +122,7 @@ export type ComboboxRootHighlightEventDetails<T extends PlatformTypes> = Generic
 
 /**
  * What the combobox reads from the platform when it decides, which no call carries: the text the
- * input shows and whether it holds focus, and where its list is rendered.
+ * input shows, and where its list is rendered.
  */
 export interface ComboboxPlatformView<T extends PlatformTypes = PlatformTypes> {
 	/** The grid row an item's element sits in, `null` outside one. */
@@ -130,8 +131,6 @@ export interface ComboboxPlatformView<T extends PlatformTypes = PlatformTypes> {
 	inForm(element: T["element"]): boolean;
 	/** The text the input element shows, `null` without an input. */
 	inputText(): string | null;
-	/** Whether the input holds focus. */
-	inputFocused(): boolean;
 	/** Whether the positioned element is showing (a hidden kept-mounted one isn't). */
 	positionerVisible(): boolean;
 	/** Whether an inline list is rendered in a dialog, whose close hides it. */
@@ -682,6 +681,8 @@ export interface ComboboxHighlightView<T extends PlatformTypes> {
 	readonly items: { readonly filteredValues: readonly unknown[] };
 	/** What the combobox reads from the platform. */
 	readonly platformView: ComboboxPlatformView<T>;
+	/** The combobox's elements: an inline list highlights while its input holds focus. */
+	readonly elements: { readonly input: T["element"] | null };
 	/** The highlight is about to move by `input`: the report carries it as its reason. */
 	moved(input: HighlightModality, event: AnyPlatformEvent<T> | undefined): void;
 }
@@ -692,6 +693,8 @@ export interface ComboboxHighlightDeps<T extends PlatformTypes> {
 	readonly combobox: ComboboxHighlightView<T>;
 	/** The platform's scheduler: a restore waits a microtask for the items a clear mounts. */
 	readonly scheduler: Scheduler;
+	/** Where focus is on the platform. */
+	readonly focus: FocusFacts<T>;
 }
 
 /** A typed or cleared query waiting for the filtered items before it highlights. */
@@ -1025,6 +1028,8 @@ export interface ComboboxNavigationDeps<T extends PlatformTypes> {
 	readonly combobox: ComboboxNavigationComboboxView<T>;
 	/** The platform's frames and timers. */
 	readonly scheduler: Scheduler;
+	/** Where focus is on the platform. */
+	readonly focus: FocusFacts<T>;
 	/** How the platform brings an item into view (focus stays on the input). */
 	readonly listFocus: ListFocus<T>;
 	/** The platform's event for a change no event caused. */

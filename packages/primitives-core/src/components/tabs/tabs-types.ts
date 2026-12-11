@@ -1,6 +1,7 @@
 import type { CollectionEntry } from "../../foundation/collection/index.js";
 import type {
 	ChangeEventDetails,
+	FocusFacts,
 	Orientation,
 	PlatformTypes,
 	REASONS,
@@ -173,12 +174,6 @@ export interface TabsListStoreDeps<T extends PlatformTypes> {
 	readonly order: OrderService<T>;
 }
 
-/** What the platform knows when the selected tab may take the tab stop. */
-export interface TabsHighlightFacts {
-	/** Whether focus is inside the tab list (web: the document's active element is in it). */
-	readonly focusWithinList: boolean;
-}
-
 /**
  * What the platform measured of the active tab, relative to its list: its offset (left, top),
  * its size, and the list's scrollable extent.
@@ -236,6 +231,6 @@ export interface TabsTabStoreProps {
 export interface TabsTabStoreDeps<T extends PlatformTypes> {
 	/** The list the tab is in. */
 	readonly list: TabsListStore<T>;
-	/** Whether focus is inside the list now, read when the tab becomes active from outside it. */
-	readonly highlightSource: () => TabsHighlightFacts;
+	/** Where focus is: the tab takes the tab stop only while focus is outside the list. */
+	readonly focus: FocusFacts<T>;
 }

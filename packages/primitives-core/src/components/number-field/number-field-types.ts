@@ -172,8 +172,6 @@ export interface ScrubMove {
 export interface NumberFieldWheelFacts {
 	/** Whether the turn is a pinch-zoom (the web's wheel with `ctrlKey`). */
 	readonly zoom: boolean;
-	/** Whether the input has focus. */
-	readonly focused: boolean;
 }
 
 /** What text entry reads and calls on its number field: `NumberFieldStore` is one. */
@@ -191,6 +189,8 @@ export interface NumberFieldTextEntryView<T extends PlatformTypes = PlatformType
 	readonly interactive: boolean;
 	readonly allowOutOfRange: boolean;
 	readonly allowWheelScrub: boolean;
+	/** The input element: the wheel steps only while it holds focus. */
+	readonly input: T["element"] | null;
 	readonly format: NumberFormatOptionsWithRounding | undefined;
 	readonly locale: unknown;
 	readonly hasManualInput: boolean;

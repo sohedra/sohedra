@@ -1,6 +1,7 @@
 import {
 	createChangeEventDetails,
 	type PlatformEvent,
+	type FocusFacts,
 	type PlatformTypes,
 	REASONS,
 } from "../../foundation/kernel/index.js";
@@ -36,6 +37,7 @@ const INTENTIONAL_DRAG_COUNT_THRESHOLD = 2;
 export class SliderDrag<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #root: SliderDragView<T>;
+	readonly #focus: FocusFacts<T>;
 
 	// 3. State
 	#dragging = $state(false);
@@ -55,6 +57,7 @@ export class SliderDrag<T extends PlatformTypes = PlatformTypes> {
 	/** Pure: reads no context. */
 	constructor(deps: SliderDragDeps<T>) {
 		this.#root = deps.root;
+		this.#focus = deps.focus;
 	}
 
 	/** Whether a thumb is being dragged. */
@@ -184,10 +187,7 @@ export class SliderDrag<T extends PlatformTypes = PlatformTypes> {
 		if (proposal == null) {
 			return null;
 		}
-		const thumbFocused =
-			typeof input.thumbFocused === "function"
-				? input.thumbFocused(proposal.thumbIndex)
-				: input.thumbFocused;
+		const thumbFocused = this.#focus.within(this.#root.thumbs.elementAt(proposal.thumbIndex));
 		let focus: SliderPress["focus"] = "now";
 		if (input.kind === "pointer") {
 			focus = thumbFocused ? "keep" : "next-frame";

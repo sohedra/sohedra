@@ -14,7 +14,7 @@ import type {
 import { NULL_FIELD, NULL_FIELDSET, NULL_LABELABLE } from "../../../src/foundation/form/index.js";
 import { bound, type PlatformTypes } from "../../../src/foundation/kernel/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform } from "../../kit/kit-fake-platform.js";
+import { createFakePlatform, fakeElement, moveFocus } from "../../kit/kit-fake-platform.js";
 import { intlLocale } from "../../kit/kit-intl-locale.js";
 
 const event = { type: "event" } as never;
@@ -63,7 +63,7 @@ function setup(initial: Partial<MutableProps> = {}) {
 			formEvent: ((e: unknown) => e) as SliderStoreDeps<PlatformTypes>["formEvent"],
 		});
 	});
-	return { props, store };
+	return { props, store, platform };
 }
 
 /** A 100px track at the origin and thumbs at the given centers. */
@@ -138,7 +138,7 @@ describe("SliderDrag", () => {
 	});
 
 	describe("press", () => {
-		const pointer = { kind: "pointer", thumbFocused: false } as const;
+		const pointer = { kind: "pointer" } as const;
 
 		it("starts a drag at once for a pointer, and jumps the value from the track", () => {
 			const { store } = setup({ defaultValue: 30 });
@@ -153,16 +153,18 @@ describe("SliderDrag", () => {
 		});
 
 		it("doesn't jump the value for a pointer press on a thumb, and keeps a focused thumb", () => {
-			const { store } = setup({ defaultValue: 30 });
+			const { store, platform } = setup({ defaultValue: 30 });
+			const thumb = fakeElement("thumb");
+			store.thumbs.register(
+				thumb,
+				{ metadata: null, facts: () => ({}) as never },
+				store.thumbs.createOwner(),
+			);
+			moveFocus(platform, thumb);
+			platform.scheduler.runMicrotasks();
 			store.drag.pressThumb(0, 2);
-			const focusedThumbs: number[] = [];
-			const result = store.drag.press({
-				...press(40, [30]),
-				kind: "pointer",
-				thumbFocused: (index) => (focusedThumbs.push(index), true),
-			});
+			const result = store.drag.press({ ...press(40, [30]), kind: "pointer" });
 			expect(result).toMatchObject({ focus: "keep", jump: false });
-			expect(focusedThumbs).toEqual([0]);
 			expect(store.drag.dragging).toBe(true);
 		});
 
@@ -172,7 +174,6 @@ describe("SliderDrag", () => {
 			const result = store.drag.press({
 				...press(40, [30]),
 				kind: "touch",
-				thumbFocused: false,
 			});
 			expect(result).toMatchObject({ focus: "now", jump: true });
 			expect(store.drag.dragging).toBe(false);
@@ -183,7 +184,6 @@ describe("SliderDrag", () => {
 			store.drag.press({
 				...press(40, [30]),
 				kind: "touch",
-				thumbFocused: false,
 			});
 			const move = (x: number) =>
 				store.drag.move({ point: { x, y: 0 }, track: press(0).track }, event);

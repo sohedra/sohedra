@@ -251,6 +251,7 @@ export class MenuStore<
 				rtl: deps.rtl,
 				scheduler,
 				order: deps.platform.order,
+				focusRecord: deps.platform.focus.record,
 				listFocus: deps.listFocus,
 				changeEvent: deps.changeEvent,
 				keyRelay: () => {

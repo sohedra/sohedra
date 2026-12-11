@@ -15,6 +15,7 @@ import {
 	callUser,
 	Controllable,
 	createGenericEventDetails,
+	FocusLeave,
 	type Platform,
 	type PlatformEvent,
 	type PlatformTypes,
@@ -57,6 +58,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #value: Controllable<string>;
 	/** The slots, in document order. */
 	readonly slots: OrderedItems<T>;
+	readonly #leave: FocusLeave<T>;
 	/** The OTP field as its Field sees it: the value, focused through the first slot. */
 	readonly link: FieldControlLink<T>;
 	/** The labelable the OTP field is in. */
@@ -81,8 +83,6 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	#hiddenInput: T["element"] | null = null;
 	#owner: FocusHolder | null = null;
 	#pendingFocus: { readonly index: number; readonly value: string } | null = null;
-	#leavePending = false;
-	#cancelLeaveCheck: (() => void) | null = null;
 	#root: T["element"] | null = null;
 
 	/** Whether the field ignores user interaction: its own prop, its field's or its fieldset's. */
@@ -159,6 +159,11 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 			state: "value",
 		});
 		this.slots = new OrderedItems<T>({ order: deps.platform.order });
+		this.#leave = new FocusLeave<T>({
+			focus: deps.platform.focus.record,
+			scheduler: deps.platform.scheduler,
+			inside: (focus) => focus.within(this.#root),
+		});
 		this.link = new FieldControlLink(
 			() => ({
 				value: this.value,
@@ -360,7 +365,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 */
 	slotFocusIn = (owner: FocusHolder, index: number, source: TextInputFacts): boolean => {
 		// Focus is still inside the field: a slot that lost it has not left.
-		this.#leavePending = false;
+		this.#leave.entered();
 		if (source.prevented || this.disabled) {
 			return false;
 		}
@@ -369,29 +374,14 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/**
-	 * A slot lost focus. A prevented blur keeps the focused state; otherwise focus left the field
-	 * once the platform's focus record settles outside the root, unless a slot takes focus first.
-	 * The record is read a microtask later, when the platform has reported the move.
+	 * A slot lost focus. A prevented blur keeps the focused state; otherwise the field is left once
+	 * the platform's focus record settles outside the root, unless a slot takes focus first.
 	 */
 	slotFocusOut = (source: TextInputFacts): void => {
-		if (source.prevented) {
-			return;
+		if (!source.prevented) {
+			this.#leave.blurred(() => this.focusLeft());
 		}
-		this.#leavePending = true;
-		this.#cancelLeaveCheck?.();
-		this.#cancelLeaveCheck = this.platform.scheduler.microtask(() => {
-			this.#cancelLeaveCheck = null;
-			this.#decideLeave();
-		});
 	};
-
-	#decideLeave(): void {
-		const focus = this.platform.focus.record;
-		if (this.#leavePending && focus.settled && !focus.within(this.#root)) {
-			this.#leavePending = false;
-			this.focusLeft();
-		}
-	}
 
 	/** Focus left the field: touches it and, in `onBlur` mode, validates the value. */
 	focusLeft = (): void => {
@@ -474,14 +464,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		this.#value.connect();
 		this.link.connect();
 		this.controlId.connect();
-		// A pending check of a slot's blur never outlives the field.
-		$effect(() => () => this.#cancelLeaveCheck?.());
-		// A slot's blur leaves the field once the platform's focus record settles outside it.
-		watch(
-			[() => this.platform.focus.record.settled, () => this.platform.focus.record.element],
-			() => this.#decideLeave(),
-			{ lazy: true },
-		);
+		this.#leave.connect();
 		// A change's queued focus and completion apply once its value is the value.
 		watch(
 			() => this.value,

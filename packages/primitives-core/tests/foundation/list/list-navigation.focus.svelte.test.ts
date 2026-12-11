@@ -13,16 +13,18 @@ import {
 	type ListPopupView,
 } from "../../../src/foundation/list/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform } from "../../kit/kit-fake-platform.js";
+import { createFakePlatform, fakeElement, moveFocus } from "../../kit/kit-fake-platform.js";
 import { itemFacts, keyInput, type ListItem } from "../../kit/kit-list.js";
 import { element, event } from "../../kit/kit-stand-ins.js";
 
 const ITEMS: readonly ListItem[] = [{ label: "a" }, { label: "b" }, { label: "c" }];
 
+/** The popup's focus element, which the input and the items sit in. */
+const POPUP = fakeElement("popup");
+
 /** A key on the input inside the popup: focus is in the popup, on no item. */
 const FROM_INPUT: ListPopupKeyFacts = {
-	fromInside: true,
-	focusOutsideItems: true,
+	element: POPUP,
 	onPopupFocusElement: true,
 	targetInPopup: true,
 };
@@ -32,7 +34,7 @@ const pointermove = event("pointermove");
 
 /** A virtual navigation over an open popup that holds its own highlight, connected. */
 function setup(props: ListNavigationProps = {}, activeIndex: number | null = null) {
-	const elements = ITEMS.map((item) => element(item.label));
+	const elements = ITEMS.map((item) => fakeElement(item.label, POPUP));
 	const state = $state({ activeIndex });
 	const navigate = vi.fn<ListPopupView["navigate"]>((index) => {
 		state.activeIndex = index;
@@ -59,12 +61,17 @@ function setup(props: ListNavigationProps = {}, activeIndex: number | null = nul
 		focusItem: vi.fn<ListFocus["focusItem"]>(() => () => {}),
 		scrollItem: vi.fn<ListFocus["scrollItem"]>(),
 	};
-	const { scheduler } = createFakePlatform();
+	const platform = createFakePlatform();
+	const { scheduler } = platform;
 	const nav = new ListNavigation(() => ({ virtual: true, ...props }), {
 		popup,
 		scheduler,
 		focus,
+		focusRecord: platform.focus.record,
 	});
+	// Focus is on the filter input.
+	moveFocus(platform, fakeElement("input", POPUP));
+	scheduler.runMicrotasks();
 	root(() => nav.connect());
 	flushSync();
 	/** Presses `key` on the input, applies the update, and returns what the key asked for. */

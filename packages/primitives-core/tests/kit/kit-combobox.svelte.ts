@@ -67,7 +67,6 @@ function createStore(
 		changeEvent: () => event("none"),
 		platformView: {
 			inputText: () => null,
-			inputFocused: () => false,
 			positionerVisible: () => false,
 			inlineInDialog: () => false,
 			gridRow: () => null,

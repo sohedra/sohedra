@@ -127,12 +127,7 @@ describe("MenuStore", () => {
 			flushSync();
 			const result = submenu.store.listNavigation.popupKeyDown(
 				{ ...KEY, key: "ArrowLeft" },
-				{
-					fromInside: true,
-					focusOutsideItems: false,
-					onPopupFocusElement: true,
-					targetInPopup: true,
-				},
+				{ element: element("submenu popup"), onPopupFocusElement: true, targetInPopup: true },
 				event("keydown"),
 			);
 			flushSync();

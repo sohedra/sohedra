@@ -129,6 +129,7 @@ export class MenuNavigation<T extends PlatformTypes = PlatformTypes> {
 				popup: listPopup,
 				scheduler: deps.scheduler,
 				focus: deps.listFocus,
+				focusRecord: deps.focusRecord,
 			},
 		);
 		this.#typeahead = new Typeahead(() => ({ onTyping: (typing) => (this.#typing = typing) }), {

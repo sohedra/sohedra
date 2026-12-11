@@ -18,7 +18,6 @@ export type {
 	TabsTabSize,
 	TabsTabState,
 	TabsTabValue,
-	TabsHighlightFacts,
 	TabsListStoreDeps,
 	TabsListStoreProps,
 	TabsIndicatorMeasurement,

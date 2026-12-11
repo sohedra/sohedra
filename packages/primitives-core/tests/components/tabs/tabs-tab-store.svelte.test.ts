@@ -11,7 +11,12 @@ import {
 } from "../../../src/components/tabs/index.js";
 import { bound } from "../../../src/foundation/kernel/index.js";
 import { root as effectRoot } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform, type FakeTypes } from "../../kit/kit-fake-platform.js";
+import {
+	createFakePlatform,
+	fakeElement,
+	moveFocus,
+	type FakeTypes,
+} from "../../kit/kit-fake-platform.js";
 
 function setup(listProps: { activateOnFocus?: boolean } = {}) {
 	const platform = createFakePlatform({ order: { compare: () => 0 } });
@@ -52,12 +57,12 @@ function setup(listProps: { activateOnFocus?: boolean } = {}) {
 		list.connect();
 		tab = new TabsTabStore<FakeTypes>(() => tabProps, {
 			list,
-			highlightSource: () => ({ focusWithinList: false }),
+			focus: platform.focus.record,
 		});
 		indicator = new TabsIndicatorStore<FakeTypes>({ list });
 	});
 	flushSync();
-	return { root, list, tab, indicator, rootProps, tabProps };
+	return { platform, root, list, tab, indicator, rootProps, tabProps };
 }
 
 describe("TabsTabStore", () => {
@@ -98,15 +103,23 @@ describe("TabsTabStore", () => {
 
 	describe("the tab stop", () => {
 		it("takes the highlight when selected from outside, unless focus is in the list or it is disabled", () => {
-			const { tab, list, rootProps, tabProps } = setup();
+			const { platform, tab, list, rootProps, tabProps } = setup();
+			const listElement = fakeElement("list");
+			list.attachElement(listElement);
+			list.roving.highlight(0);
 			rootProps.value = 1;
-			expect(list.takesHighlight(1, false, { focusWithinList: true })).toBe(false);
-			tab.syncHighlight(1, { focusWithinList: false });
+			moveFocus(platform, fakeElement("tab 0", listElement));
+			platform.scheduler.runMicrotasks();
+			tab.syncHighlight(1);
+			expect(list.roving.highlightedIndex).toBe(0);
+			moveFocus(platform, fakeElement("outside"));
+			platform.scheduler.runMicrotasks();
+			tab.syncHighlight(1);
 			expect(list.roving.highlightedIndex).toBe(1);
 
 			list.roving.highlight(0);
 			tabProps.disabled = true;
-			tab.syncHighlight(1, { focusWithinList: false });
+			tab.syncHighlight(1);
 			expect(list.roving.highlightedIndex).toBe(0);
 		});
 
@@ -114,7 +127,7 @@ describe("TabsTabStore", () => {
 			const { tab, list, rootProps } = setup();
 			rootProps.value = 1;
 			tab.keyDown();
-			tab.syncHighlight(1, { focusWithinList: false });
+			tab.syncHighlight(1);
 			expect(list.roving.highlightedIndex).toBe(0);
 		});
 	});

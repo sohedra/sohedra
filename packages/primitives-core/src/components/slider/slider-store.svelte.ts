@@ -13,6 +13,7 @@ import {
 	Controllable,
 	createChangeEventDetails,
 	createGenericEventDetails,
+	FocusLeave,
 	keepShallowEqual,
 	type NumberFormatOptions,
 	type Orientation,
@@ -74,6 +75,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	readonly labelClaim: ClaimSlot<string>;
 	/** The thumbs, in document order. */
 	readonly thumbs: OrderedItems<T, SliderThumbFacts>;
+	readonly #leave: FocusLeave<T>;
 	/** The pointer press in progress on the control. */
 	readonly drag: SliderDrag<T>;
 	/** The slider as its field sees it. */
@@ -182,7 +184,12 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 		});
 		this.labelClaim = { claim: (token, id) => this.#claimLabel(token, id) };
 		this.thumbs = new OrderedItems<T, SliderThumbFacts>({ order: deps.platform.order });
-		this.drag = new SliderDrag<T>({ root: this });
+		this.drag = new SliderDrag<T>({ root: this, focus: deps.platform.focus.record });
+		this.#leave = new FocusLeave<T>({
+			focus: deps.platform.focus.record,
+			scheduler: deps.platform.scheduler,
+			inside: (focus) => this.thumbs.elements.some((thumb) => focus.within(thumb)),
+		});
 		this.link = new FieldControlLink(
 			() => ({
 				value: this.fieldValue,
@@ -344,20 +351,22 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 	 * so a thumb disabled while another is focused lets go of nothing) unless it is disabled.
 	 */
 	thumbFocused = (index: number, holder: FocusHolder): void => {
+		this.#leave.entered();
 		this.setActive(index);
 		this.link.focus(holder);
 	};
 
 	/**
 	 * A thumb lost focus. Focus moving to another of the slider's thumbs changes nothing more;
-	 * otherwise the field is touched, no longer focused by `holder` and, in `onBlur` mode, validates
-	 * the value with the thumb's own value.
+	 * once it is known to have left them, the field is touched, no longer focused by `holder` and,
+	 * in `onBlur` mode, validates the value with the thumb's own value.
 	 */
-	thumbBlurred = (index: number, holder: FocusHolder, toAnotherThumb: boolean): void => {
+	thumbBlurred = (index: number, holder: FocusHolder): void => {
 		this.setActive(-1);
-		if (toAnotherThumb) {
-			return;
-		}
+		this.#leave.blurred(() => this.#left(index, holder));
+	};
+
+	#left(index: number, holder: FocusHolder): void {
 		this.#field.setTouched(true);
 		this.link.releaseFocus(holder);
 		if (this.#field.validationMode !== "onBlur") {
@@ -365,7 +374,7 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 		}
 		const { values, min, max, isArrayValue } = this;
 		void this.#field.commit(getSliderValue(values[index]!, index, min, max, isArrayValue, values));
-	};
+	}
 
 	/**
 	 * Form reset: back to `defaultValue` without calling `onValueChange`, since a reset is not a
@@ -414,5 +423,6 @@ export class SliderStore<T extends PlatformTypes = PlatformTypes> {
 		);
 		// The thumbs keep their order when they move without remounting.
 		this.thumbs.connect();
+		this.#leave.connect();
 	}
 }
