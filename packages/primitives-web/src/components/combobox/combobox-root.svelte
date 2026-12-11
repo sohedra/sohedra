@@ -132,7 +132,6 @@
 			labelable: LabelableContext.current(),
 			defaultId: sohedraId(uid),
 			listFocus: webListFocus,
-			changeEvent: fallbackEvent,
 			platformView: comboboxPlatformView(() => combobox),
 			...usePopupRootDeps(sohedraId(uid, "popup")),
 		},

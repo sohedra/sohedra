@@ -1,6 +1,10 @@
 // Kernel: what every store uses: contexts, ids, logging, events, reactivity, timers, the held press key, the user's accepted changes and the Platform contract with the facts a platform passes in.
 export { bound } from "./kernel-bound.js";
-export { createChangeEventDetails, createGenericEventDetails } from "./kernel-change-details.js";
+export {
+	createChangeEventDetails,
+	createGenericEventDetails,
+	noneEvent,
+} from "./kernel-change-details.js";
 export { CommittedValue } from "./kernel-committed-value.svelte.js";
 export { defineContext, missingProviderMessage } from "./kernel-context.js";
 export { Emitter } from "./kernel-emitter.js";
@@ -48,6 +52,7 @@ export type {
 	FocusMirrorDeps,
 	FocusMoveFacts,
 	FocusService,
+	EventService,
 	FormService,
 	LocaleService,
 	NumberFormatOptions,

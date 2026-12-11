@@ -14,7 +14,6 @@ import type {
 	Bound,
 	ChangeEventDetails,
 	Platform,
-	PlatformEvent,
 	PlatformTypes,
 	REASONS,
 	Scheduler,
@@ -70,10 +69,6 @@ export interface PopupStoreDeps<T extends PlatformTypes = PlatformTypes> {
 	readonly platform: Platform<T>;
 	/** An inert store for a handle without a Root: it never opens. */
 	readonly detached?: boolean | undefined;
-	/** The platform's event for a change a handle asks for: a handle call runs no platform code. */
-	readonly imperativeEvent?: (() => unknown) | undefined;
-	/** The platform's event for a change no native event caused (a trigger unmounting). */
-	readonly changeEvent?: (() => PlatformEvent<T, typeof REASONS.none>) | undefined;
 	/** Whether a popup open on the first render still animates in (a menu's). @default false */
 	readonly animateInitialOpen?: boolean | undefined;
 }

@@ -28,7 +28,6 @@ function createDetachedMenuStore<Payload>(): MenuStore<Payload> {
 		rtl: () => false,
 		filter: null,
 		listFocus: { focusItem: () => () => {}, scrollItem: () => {} },
-		changeEvent: () => undefined,
 	});
 }
 

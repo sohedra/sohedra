@@ -96,7 +96,6 @@
 			rtl: () => direction.direction === "rtl",
 			filter,
 			listFocus: webListFocus,
-			changeEvent: fallbackEvent,
 		},
 	);
 	menu.connect();

@@ -12,6 +12,7 @@ import {
 	Timeout,
 	warn,
 	watch,
+	noneEvent,
 } from "../../foundation/kernel/index.js";
 import type {
 	HighlightModality,
@@ -239,7 +240,7 @@ export class MenuStore<
 			triggerLocation: () => this.#triggerLocation,
 			closeDelay: () => this.#closeDelay,
 			childOpened: () => (this.#hoverEnabled = false),
-			changeEvent: deps.changeEvent,
+			changeEvent: () => noneEvent(deps.platform),
 			scheduler,
 		});
 		this.#navigation = new MenuNavigation<T>(
@@ -253,7 +254,7 @@ export class MenuStore<
 				order: deps.platform.order,
 				focusRecord: deps.platform.focus.record,
 				listFocus: deps.listFocus,
-				changeEvent: deps.changeEvent,
+				changeEvent: () => noneEvent(deps.platform),
 				keyRelay: () => {
 					const current = this.parent;
 					return this.#keyRelay ?? (current.type === "menu" ? current.store.keyRelay : undefined);
@@ -267,7 +268,6 @@ export class MenuStore<
 			? new MenuFilterMode<T>(deps.filter, {
 					menu: this,
 					platform: deps.platform,
-					changeEvent: deps.changeEvent,
 					rtl: deps.rtl,
 				})
 			: null;

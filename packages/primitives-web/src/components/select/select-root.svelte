@@ -92,7 +92,6 @@
 			labelable: LabelableContext.current(),
 			defaultId: sohedraId(uid),
 			listFocus: webListFocus,
-			changeEvent: fallbackEvent,
 			filter: SelectFilterProviderContext.current(),
 			...usePopupRootDeps(sohedraId(uid, "popup")),
 		},

@@ -33,7 +33,7 @@ function setup(initial: Partial<MutableProps> = {}) {
 		onOpenChangeComplete: undefined,
 		...initial,
 	});
-	const platform = createFakePlatform();
+	const platform = createFakePlatform({ events: { none: () => event("sohedra") } });
 	const store = new PreviewCardStore(() => props, {
 		open: bound(
 			() => props.open,
@@ -42,7 +42,6 @@ function setup(initial: Partial<MutableProps> = {}) {
 		defaultPopupId: "card",
 		tree: null,
 		nested: false,
-		changeEvent: () => event("sohedra"),
 		platform,
 	});
 	root(() => store.connect());

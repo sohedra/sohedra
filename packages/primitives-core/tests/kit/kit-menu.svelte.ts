@@ -68,7 +68,11 @@ export function createMenu(initial: Partial<MenuProps> = {}, options: MenuOption
 	const props = $state<MenuProps>({ ...DEFAULTS, ...initial });
 	// A filterable menu matches its items with the runtime's collator.
 	const platform =
-		options.platform ?? createFakePlatform({ locale: { collator: intlLocale.collator } });
+		options.platform ??
+		createFakePlatform({
+			locale: { collator: intlLocale.collator },
+			events: { none: () => event("none") },
+		});
 	const tree = options.tree ?? new PopupTree();
 	const store = new MenuStore<unknown, PlatformTypes>(() => props, {
 		open: bound(
@@ -88,7 +92,6 @@ export function createMenu(initial: Partial<MenuProps> = {}, options: MenuOption
 		filter: options.filter ?? null,
 		// The platform's focus moves nothing here.
 		listFocus: { focusItem: () => () => {}, scrollItem: () => {} },
-		changeEvent: () => event("none"),
 		platform,
 	});
 	const disconnect = options.connect === false ? () => {} : root(() => store.connect());

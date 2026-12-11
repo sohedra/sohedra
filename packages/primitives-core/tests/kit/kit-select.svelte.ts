@@ -84,6 +84,7 @@ export function createSelect(initial: Partial<SelectProps> = {}, options: Select
 		order: { compare: (a, b) => order.indexOf(a) - order.indexOf(b) },
 		// A filterable select matches its items with the runtime's collator.
 		locale: { collator: intlLocale.collator },
+		events: { none: () => event("none") },
 	});
 	const store = new SelectStore(() => props, {
 		open: bound(
@@ -100,7 +101,6 @@ export function createSelect(initial: Partial<SelectProps> = {}, options: Select
 		defaultId: "select",
 		// The platform's focus moves nothing here.
 		listFocus: { focusItem: () => () => {}, scrollItem: () => {} },
-		changeEvent: () => event("none"),
 		filter: options.filter ?? null,
 		defaultPopupId: "popup",
 		tree: new PopupTree(),

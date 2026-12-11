@@ -55,7 +55,6 @@
 				(next) => (open = next),
 			),
 			...usePopupRootDeps(sohedraId(uid), { tree: "none" }),
-			changeEvent: fallbackEvent,
 		},
 	);
 	tooltip.connect();

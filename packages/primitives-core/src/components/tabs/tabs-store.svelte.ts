@@ -4,6 +4,7 @@ import {
 	CommittedValue,
 	Controllable,
 	createChangeEventDetails,
+	noneEvent,
 	type PlatformTypes,
 	REASONS,
 	watch,
@@ -34,7 +35,7 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => TabsStoreProps<T>;
 	readonly #placement: TabsStoreDeps<T>["placement"];
-	readonly #changeEvent: TabsStoreDeps<T>["changeEvent"];
+	readonly #platform: TabsStoreDeps<T>["platform"];
 
 	// 2. Owned objects
 	/** The selected value: the `value` binding when controlled, else the store's own. */
@@ -91,7 +92,6 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => TabsStoreProps<T>, deps: TabsStoreDeps<T>) {
 		this.#props = props;
 		this.#placement = deps.placement;
-		this.#changeEvent = deps.changeEvent;
 		const given = deps.value.value;
 		const defaultValue = props().defaultValue;
 		this.#controlled = given !== undefined;
@@ -110,7 +110,8 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 		this.#committed = new CommittedValue<CommittedSelection>({
 			initial: { previousValue: this.#value.current, direction: "none" },
 		});
-		this.panels = new OrderedItems<T>({ order: deps.order });
+		this.#platform = deps.platform;
+		this.panels = new OrderedItems<T>({ order: deps.platform.order });
 	}
 
 	/** The value of the active tab; `null` when none is. */
@@ -197,7 +198,7 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 			TabsRootChangeEventReason,
 			{ activationDirection: TabsTabActivationDirection },
 			T
-		>(reason, this.#changeEvent(), undefined, { activationDirection: "none" });
+		>(reason, noneEvent(this.#platform), undefined, { activationDirection: "none" });
 		callUser(this.#props().onValueChange, value, details as TabsRootChangeEventDetails<T>);
 	}
 

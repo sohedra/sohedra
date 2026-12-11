@@ -5,7 +5,7 @@ import { isNestedInPopup, type PopupView } from "@sohedra/primitives-core/founda
 import { PopupTree } from "@sohedra/primitives-core/foundation/popup-base";
 
 import { type DismissRootFixed, useDismissRoot } from "../dismiss/index.js";
-import { fallbackEvent, webPlatform, type WebTypes } from "../kernel/index.js";
+import { webPlatform, type WebTypes } from "../kernel/index.js";
 import { PopupNodeContext, PopupTreeContext } from "../popup-base/index.js";
 import { PopupDialogContext } from "./popup-context.js";
 import type { PopupRootDeps } from "./popup-types.js";
@@ -35,7 +35,6 @@ export function usePopupRootDeps(
 		tree,
 		nested: isNestedInPopup(PopupNodeContext.getOr(null), PopupDialogContext.getOr(null)),
 		platform: webPlatform,
-		imperativeEvent: fallbackEvent,
 	};
 }
 

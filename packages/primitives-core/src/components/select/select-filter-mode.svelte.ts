@@ -15,6 +15,7 @@ import {
 	type Scheduler,
 	Timeout,
 	watch,
+	noneEvent,
 } from "../../foundation/kernel/index.js";
 import { findItemIndex } from "../../foundation/list/index.js";
 import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
@@ -102,7 +103,7 @@ export class SelectFilterMode<T extends PlatformTypes = PlatformTypes> {
 		this.query = new FilterQuery<T>(provider.props, {
 			value: provider.value,
 			popup,
-			closeEvent: deps.changeEvent,
+			closeEvent: () => noneEvent(deps.platform),
 		});
 		const query = this.query;
 		this.matches = new FilterMatches(

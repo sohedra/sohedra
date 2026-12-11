@@ -13,6 +13,7 @@ import {
 	callUser,
 	Controllable,
 	createChangeEventDetails,
+	noneEvent,
 	Emitter,
 	type InteractionEventType,
 	ClaimedValue,
@@ -83,7 +84,6 @@ export class PopupStore<
 	readonly #applyKindData: ((data: Data) => void) | undefined;
 	readonly #props: () => PopupStoreProps<Details>;
 	readonly #detached: boolean;
-	readonly #changeEvent: () => PlatformEvent<T, typeof REASONS.none> | undefined;
 
 	/** The component name in warnings, e.g. `Popover`. */
 	readonly name: string;
@@ -228,8 +228,7 @@ export class PopupStore<
 		this.#nodeId = deps.fixedNodeId;
 		this.#props = props;
 		this.#detached = deps.detached ?? false;
-		this.imperativeEvent = deps.imperativeEvent ?? (() => undefined);
-		this.#changeEvent = deps.changeEvent ?? (() => undefined);
+		this.imperativeEvent = () => noneEvent(deps.platform);
 		this.name = kind.name;
 		this.behavior = kind.behavior;
 		this.defaultPopupId = deps.defaultPopupId;
@@ -649,7 +648,7 @@ export class PopupStore<
 	 */
 	closeWithoutEvent = (reason: typeof REASONS.none | typeof REASONS.disabled): boolean => {
 		// A generic `T` hides that the platform's event for both reasons is its event for `none`.
-		const event = this.#changeEvent() as PlatformEvent<T, typeof reason>;
+		const event = noneEvent<T>(this.platform) as PlatformEvent<T, typeof reason>;
 		const details = createChangeEventDetails<typeof reason, {}, T>(reason, event);
 		// A generic `Details` hides that both reasons are among the store's.
 		this.setOpen(false, details);

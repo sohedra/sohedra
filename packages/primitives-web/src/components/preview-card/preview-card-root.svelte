@@ -52,7 +52,6 @@
 				(next) => (open = next),
 			),
 			...usePopupRootDeps(sohedraId(uid), { tree: parentCard ? "join" : "own" }),
-			changeEvent: fallbackEvent,
 			enclosingTree,
 		},
 	);
