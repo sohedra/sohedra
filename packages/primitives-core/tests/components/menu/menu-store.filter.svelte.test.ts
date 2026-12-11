@@ -162,4 +162,23 @@ describe("a filterable menu", () => {
 		flushSync();
 		expect(given.value.value).toBe("re");
 	});
+
+	it("disables Clear by its own prop or its menu's, and refuses a press on it", () => {
+		const given = provider();
+		const { store, props } = createMenu({ defaultOpen: true, disabled: true }, { filter: given });
+		const filter = store.filter;
+		if (!filter) {
+			throw new Error("The menu has no filter.");
+		}
+		filter.edit("re", event("input"));
+		flushSync();
+
+		filter.clear({ disabled: false }, event("click"));
+		flushSync();
+
+		expect(given.value.value).toBe("re");
+		expect([filter.clearDisabled(false), filter.clearDisabled(true)]).toEqual([true, true]);
+		props.disabled = false;
+		expect([filter.clearDisabled(false), filter.clearDisabled(true)]).toEqual([false, true]);
+	});
 });

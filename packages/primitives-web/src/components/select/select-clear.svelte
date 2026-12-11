@@ -21,8 +21,8 @@
 	}: SelectClearProps = $props();
 
 	// 2. Store and context
-	const { select, filter } = useSelectFilterPart("Clear");
-	const disabled = $derived(select.disabled || disabledProp);
+	const { filter } = useSelectFilterPart("Clear");
+	const disabled = $derived(filter.clearDisabled(disabledProp));
 	const state: SelectClearState = $derived({ disabled });
 
 	// 3. Shared behaviours
@@ -32,7 +32,7 @@
 	// A pointer press doesn't take focus from the input.
 	const onmousedown: MouseEventHandler<HTMLElement> = (event) => event.preventDefault();
 	const onclick: MouseEventHandler<HTMLElement> = (event) => {
-		filter.clear({ disabled }, event);
+		filter.clear({ disabled: disabledProp }, event);
 		const input = filter.inputElement;
 		if (isHTMLElement(input)) {
 			input.focus({ preventScroll: true });

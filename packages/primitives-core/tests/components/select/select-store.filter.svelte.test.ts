@@ -233,6 +233,21 @@ describe("a filterable select", () => {
 		expect(query.state.value).toBe("a");
 	});
 
+	it("disables Clear by its own prop or its select's, and refuses a press on it", () => {
+		const { props, filter, query } = setup({ disabled: true });
+		props.open = true;
+		flushSync();
+		filter.edit("a", event("input"));
+
+		filter.clear({ disabled: false }, event("click"));
+		flushSync();
+
+		expect(query.state.value).toBe("a");
+		expect([filter.clearDisabled(false), filter.clearDisabled(true)]).toEqual([true, true]);
+		props.disabled = false;
+		expect([filter.clearDisabled(false), filter.clearDisabled(true)]).toEqual([false, true]);
+	});
+
 	it.each([
 		{ title: "keeps a deselected option highlighted once the query clears", value: ["fr"] },
 		{

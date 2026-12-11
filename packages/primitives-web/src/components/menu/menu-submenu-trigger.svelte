@@ -23,6 +23,7 @@
 		Part,
 		type Props,
 		userAgent,
+		webPlatform,
 		webScheduler,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
@@ -31,10 +32,7 @@
 	import { popupTriggerStateMapping, usePopupTrigger } from "../../foundation/popup/index.js";
 	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
 	import { MenuFilterSubmenuContext, MenuRootContext } from "./menu-context.js";
-	import {
-		useMenuFilterSubmenuClose,
-		useMenuFilterSubmenuTrigger,
-	} from "./menu-filter-submenu.svelte.js";
+	import { useMenuFilterSubmenuTrigger } from "./menu-filter-submenu.svelte.js";
 	import { useMenuItemWiring } from "./menu-item-wiring.svelte.js";
 	import type { MenuSubmenuTriggerProps } from "./menu-types.js";
 
@@ -62,8 +60,19 @@
 	}
 	const parentMenu = submenu.parent.store;
 	const store = new MenuSubmenuTriggerStore<WebTypes>(
-		() => ({ disabled: disabledProp, openOnHover }),
-		{ submenu, parent: parentMenu, contextMenu: ContextMenuRootContext.getOr(null) },
+		() => ({
+			disabled: disabledProp,
+			openOnHover,
+			get matched() {
+				return item.matched;
+			},
+		}),
+		{
+			submenu,
+			parent: parentMenu,
+			contextMenu: ContextMenuRootContext.getOr(null),
+			changeEvent: webPlatform.events.none,
+		},
 	);
 	const disabled = $derived(store.disabled);
 	const treeLocation = {
@@ -84,9 +93,7 @@
 		{ uid, retained: () => submenu!.popup.mounted },
 	);
 	const filterTrigger = useMenuFilterSubmenuTrigger(submenu, parentMenu);
-	if (parentMenu.filter !== null) {
-		useMenuFilterSubmenuClose(submenu, () => item.matched);
-	}
+	store.connect();
 	const hoverOpens = $derived(store.hoverOpens);
 	const trigger = usePopupTrigger<MenuRootView<WebTypes>, MenuTriggerData<unknown, WebTypes>>(
 		submenu,

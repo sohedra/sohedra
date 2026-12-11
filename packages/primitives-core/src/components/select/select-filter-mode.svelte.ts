@@ -143,6 +143,11 @@ export class SelectFilterMode<T extends PlatformTypes = PlatformTypes> {
 		});
 	}
 
+	/** Whether Clear ignores user interaction: by its own `disabled`, or its select's. */
+	clearDisabled(own: boolean): boolean {
+		return this.#select.disabled || own;
+	}
+
 	// 4. Intents
 	/** Select.Input's element, or `null` once it is gone. */
 	setInputElement = (element: T["element"] | null): void => {
@@ -173,12 +178,12 @@ export class SelectFilterMode<T extends PlatformTypes = PlatformTypes> {
 		this.#list.setActiveIndex(null);
 	};
 
-	/** The clear button was pressed; refused while it is disabled. */
+	/** The clear button, with its own `disabled`, was pressed; refused while Clear is disabled. */
 	clear = (
 		button: { readonly disabled: boolean },
 		event: PlatformEvent<T, typeof REASONS.clearPress>,
 	): void => {
-		if (!button.disabled && this.query.clear(event) && !this.autoHighlight) {
+		if (!this.clearDisabled(button.disabled) && this.query.clear(event) && !this.autoHighlight) {
 			this.#list.setActiveIndex(null);
 		}
 	};

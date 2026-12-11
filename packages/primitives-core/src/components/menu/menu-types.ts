@@ -682,6 +682,8 @@ export interface MenuFilterProviderView<T extends PlatformTypes> {
 /** The menu a filter belongs to, as the filter reads it. Its names are the menu store's own. */
 export interface MenuFilterModeMenuView {
 	readonly popup: FilterQueryPopupView;
+	/** Whether the menu ignores user interaction. */
+	readonly disabled: boolean;
 	/** The highlighted index. */
 	readonly activeIndex: number | null;
 	/** Highlights the item at `index`, or none. */
@@ -1018,6 +1020,8 @@ export interface MenuSubmenuTriggerSubmenuView<T extends PlatformTypes> {
 		readonly open: boolean;
 		readonly activeTriggerElement: T["element"] | null;
 		readonly openEventType: InteractionEventType | undefined;
+		/** Opens or closes the submenu. Returns whether the change went through. */
+		setOpen(open: boolean, details: ChangeEventDetails<typeof REASONS.none, {}, T>): boolean;
 	};
 	/** Whether the submenu ignores user interaction. */
 	readonly disabled: boolean;
@@ -1039,6 +1043,8 @@ export interface MenuSubmenuTriggerStoreProps {
 	readonly disabled: boolean;
 	/** Whether the pointer resting on the trigger opens the submenu. */
 	readonly openOnHover: boolean;
+	/** Whether the parent's query keeps the trigger; always without a filter. */
+	readonly matched: boolean;
 }
 
 /** What a submenu trigger is given once, when it is built. */
@@ -1049,6 +1055,8 @@ export interface MenuSubmenuTriggerStoreDeps<T extends PlatformTypes> {
 	readonly parent: MenuSubmenuTriggerParentView<T>;
 	/** The context menu around the menus; `null` outside one. */
 	readonly contextMenu: MenuItemContextMenuView | null;
+	/** The platform's event for a close no native event carries. */
+	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
 }
 
 /** The menu a Menu.Trigger opens, as the trigger reads it. Its names are the menu store's own. */
