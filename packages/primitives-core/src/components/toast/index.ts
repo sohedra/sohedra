@@ -10,7 +10,6 @@ export type {
 	ToastCloseState,
 	ToastContentState,
 	ToastDescriptionState,
-	ToastFocusFacts,
 	ToastManagerAddOptions,
 	ToastManagerEvent,
 	ToastManagerEventOptions,

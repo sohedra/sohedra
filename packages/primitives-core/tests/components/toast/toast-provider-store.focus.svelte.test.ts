@@ -4,54 +4,36 @@ import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
 import { ToastProviderStore } from "../../../src/components/toast/toast-provider-store.svelte.js";
-import type {
-	ToastFocusFacts,
-	ToastProviderStoreProps,
-} from "../../../src/components/toast/toast-types.js";
+import type { ToastProviderStoreProps } from "../../../src/components/toast/toast-types.js";
 import { ViewportActivity } from "../../../src/components/toast/toast-viewport-activity.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform } from "../../kit/kit-fake-platform.js";
+import { createFakePlatform, fakeElement, moveFocus } from "../../kit/kit-fake-platform.js";
 
 function setup() {
-	// The fake tree: each element's parent, and the element focus is on.
-	const parents = new Map<object, object | null>();
-	let active: object | null = null;
-	let visible = false;
-	/** An element named `name` (the spies' matchers compare by value) under `parent`. */
-	const element = (name: string, parent: object | null): object => {
-		const created = { name };
-		parents.set(created, parent);
-		return created;
-	};
-	/** Moves focus to `target`; `keyboard`: it shows as keyboard focus. */
+	/** The user moves focus to `target`; `keyboard`: it shows as keyboard focus. */
 	const focusOn = (target: object, keyboard: boolean) => {
-		active = target;
-		visible = keyboard;
+		moveFocus(platform, target, { visible: keyboard });
+		platform.scheduler.runMicrotasks();
 	};
-	const readFocus = (container: object | null): ToastFocusFacts => {
-		let inside = false;
-		for (let node = active; node && !inside; node = parents.get(node) ?? null) {
-			inside = node === container;
-		}
-		return { element: active, inside, visible };
-	};
-	const focus = vi.fn((target: object) => focusOn(target, true));
-	const returnFocus = vi.fn((target: object) => focusOn(target, visible));
+	const focus = vi.fn((target: object) => moveFocus(platform, target));
+	const returnFocus = vi.fn((target: object) =>
+		moveFocus(platform, target, { visible: platform.focus.record.visible }),
+	);
 
 	const props = $state<ToastProviderStoreProps>({ timeout: 0, limit: 3 });
 	const platform = createFakePlatform({ focus: { focus } });
-	const store = new ToastProviderStore(() => props, { platform, readFocus, returnFocus });
+	const store = new ToastProviderStore(() => props, { platform, returnFocus });
 	root(() => store.connect());
 	flushSync();
 	const intent = new ViewportActivity({ provider: store });
 
-	const page = element("page", null);
-	const viewport = element("viewport", page);
-	const button = element("button", page);
+	const page = fakeElement("page");
+	const viewport = fakeElement("viewport", page);
+	const button = fakeElement("button", page);
 	store.setViewport(viewport);
 	/** Adds the toast `id` with its element. */
 	const add = (id: string): object => {
-		const toast = element(id, viewport);
+		const toast = fakeElement(id, viewport);
 		store.addToast({ id });
 		store.updateToastInternal(id, { ref: { current: toast } });
 		return toast;

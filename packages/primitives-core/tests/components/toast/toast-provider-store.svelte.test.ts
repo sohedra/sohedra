@@ -5,30 +5,37 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ToastProviderStore } from "../../../src/components/toast/toast-provider-store.svelte.js";
 import type {
-	ToastFocusFacts,
 	ToastObject,
 	ToastProviderStoreProps,
 } from "../../../src/components/toast/toast-types.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform, type FakePlatform } from "../../kit/kit-fake-platform.js";
+import {
+	createFakePlatform,
+	fakeElement,
+	moveFocus,
+	type FakePlatform,
+} from "../../kit/kit-fake-platform.js";
 
 type MutableProps = {
 	-readonly [K in keyof ToastProviderStoreProps]: ToastProviderStoreProps[K];
 };
 type SeedToast = { id: string; height?: number; [key: string]: unknown };
 
-function setup(
-	platform: FakePlatform = createFakePlatform(),
-	focus: ToastFocusFacts = { element: null, inside: false, visible: false },
-) {
+/** `keyboardFocusInside`: keyboard focus is in the viewport, and stays there. */
+function setup(platform: FakePlatform = createFakePlatform(), keyboardFocusInside = false) {
 	const props = $state<MutableProps>({ timeout: 0, limit: 3 });
 	const store = new ToastProviderStore(() => props, {
 		platform,
-		readFocus: () => focus,
 		returnFocus: (element) => platform.focus.focus(element, { preventScroll: true }),
 	});
 	root(() => store.connect());
 	flushSync();
+	if (keyboardFocusInside) {
+		const viewport = fakeElement("viewport");
+		store.setViewport(viewport);
+		moveFocus(platform, fakeElement("focused", viewport));
+		platform.scheduler.runMicrotasks();
+	}
 	return { platform, props, store };
 }
 
@@ -492,11 +499,7 @@ describe("ToastProviderStore", () => {
 	describe("closing under keyboard focus", () => {
 		function setupFocused() {
 			const focus = vi.fn();
-			const result = setup(createFakePlatform({ focus: { focus } }), {
-				element: null,
-				inside: true,
-				visible: true,
-			});
+			const result = setup(createFakePlatform({ focus: { focus } }), true);
 			const origin = { name: "origin" };
 			result.store.setPrevFocusElement(origin);
 			return { ...result, focus, origin };
@@ -539,11 +542,7 @@ describe("ToastProviderStore", () => {
 	describe("timeout close", () => {
 		it("hands keyboard focus on as the platform reads it", () => {
 			const focus = vi.fn();
-			const { platform, store } = setup(createFakePlatform({ focus: { focus } }), {
-				element: null,
-				inside: true,
-				visible: true,
-			});
+			const { platform, store } = setup(createFakePlatform({ focus: { focus } }), true);
 			const button = { name: "button" };
 			store.setPrevFocusElement(button);
 			store.addToast({ id: "a", timeout: 1000 });

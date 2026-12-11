@@ -19,7 +19,6 @@ function setup(timeout = 1000) {
 	const props = $state<MutableProps>({ timeout, limit: 3 });
 	const store = new ToastProviderStore(() => props, {
 		platform,
-		readFocus: () => ({ element: null, inside: false, visible: false }),
 		returnFocus: (element) => platform.focus.focus(element, { preventScroll: true }),
 	});
 	root(() => store.connect());

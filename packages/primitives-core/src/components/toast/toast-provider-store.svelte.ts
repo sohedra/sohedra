@@ -12,7 +12,6 @@ import {
 import { ToastTimers } from "./toast-timers.js";
 import type {
 	StoredToast,
-	ToastFocusFacts,
 	ToastManagerAddOptions,
 	ToastManagerPromiseOptions,
 	ToastMetadata,
@@ -38,7 +37,6 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => ToastProviderStoreProps;
 	readonly #platform: Platform<T>;
-	readonly #readFocus: (element: T["element"] | null) => ToastFocusFacts<T>;
 	readonly #returnFocus: (element: T["element"]) => void;
 
 	// 2. Owned objects
@@ -82,7 +80,6 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => ToastProviderStoreProps, deps: ToastProviderStoreDeps<T>) {
 		this.#props = props;
 		this.#platform = deps.platform;
-		this.#readFocus = deps.readFocus;
 		this.#returnFocus = deps.returnFocus;
 		this.#timers = new ToastTimers({
 			scheduler: deps.platform.scheduler,
@@ -284,7 +281,10 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	closeToast = (id?: string): void =>
 		// The toast manager's calls may run in a user's effect.
 		untrack(() => {
-			const focus = this.#readFocus(this.#viewport);
+			// Where focus was as the close began: `onClose` callbacks may move it.
+			const focus = this.#platform.focus.record;
+			const focusInViewport = focus.within(this.#viewport);
+			const focusVisible = focus.visible;
 			const before = this.toasts;
 			const closeAll = id === undefined;
 			let closing: StoredToast<object, T>[];
@@ -300,9 +300,9 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 				this.#timers.clear(id);
 			}
 			const pressedFocusCloses =
-				focus.inside &&
-				!focus.visible &&
-				(closeAll || this.#readFocus(closing[0]?.ref?.current ?? null).inside);
+				focusInViewport &&
+				!focusVisible &&
+				(closeAll || focus.within(closing[0]?.ref?.current ?? null));
 
 			// A closing toast takes no height in the stack: the ones behind it move up as it leaves.
 			const next = before.map((toast) =>
@@ -331,7 +331,7 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 				}
 				return;
 			}
-			if (!focus.inside || !focus.visible) {
+			if (!focusInViewport || !focusVisible) {
 				return;
 			}
 			const successor = closeAll
@@ -383,7 +383,7 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 		if (element) {
 			this.#returnFocus(element);
 		}
-		const left = !this.#readFocus(this.#viewport).inside;
+		const left = !this.#platform.focus.record.within(this.#viewport);
 		if (left) {
 			this.#prevFocusElement = null;
 		}
@@ -395,8 +395,8 @@ export class ToastProviderStore<T extends PlatformTypes = PlatformTypes> {
 	 * remembered for the close of the toast the press focuses; keyboard focus inside forgets it.
 	 */
 	viewportPressed = (): void => {
-		const focus = this.#readFocus(this.#viewport);
-		if (!focus.inside) {
+		const focus = this.#platform.focus.record;
+		if (!focus.within(this.#viewport)) {
 			this.#pointerFocusOrigin = focus.element;
 		} else if (focus.visible) {
 			this.#pointerFocusOrigin = null;
