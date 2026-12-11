@@ -4,6 +4,7 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "@rstest/core";
 
+import { BINDINGS } from "../../../../../scripts/platforms.ts";
 import { checkRenovate } from "../../../../../scripts/renovate.ts";
 
 const REPO = path.resolve(import.meta.dirname, "../../../../..");
@@ -13,7 +14,10 @@ afterEach(() => {
 	for (const folder of folders.splice(0)) fs.rmSync(folder, { recursive: true, force: true });
 });
 
-/** A repository whose Renovate peer rule lists `names` and whose binding has `peers`. */
+/**
+ * A repository whose Renovate peer rule for @sohedra/lynx lists `names` and whose Lynx binding has
+ * `peers`; every other binding is there too, with no peers.
+ */
 function repository(names: string[], peers: Record<string, string>): string {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), "sohedra-renovate-"));
 	folders.push(root);
@@ -23,11 +27,13 @@ function repository(names: string[], peers: Record<string, string>): string {
 		path.join(root, ".github/renovate.json"),
 		JSON.stringify({ packageRules: [{ matchDepTypes: ["devDependencies"] }, rule] }),
 	);
-	fs.mkdirSync(path.join(root, "packages/lynx"), { recursive: true });
-	fs.writeFileSync(
-		path.join(root, "packages/lynx/package.json"),
-		JSON.stringify({ peerDependencies: peers }),
-	);
+	for (const { folder } of BINDINGS) {
+		fs.mkdirSync(path.join(root, folder), { recursive: true });
+		fs.writeFileSync(
+			path.join(root, folder, "package.json"),
+			JSON.stringify({ peerDependencies: folder === "packages/lynx" ? peers : {} }),
+		);
+	}
 	return root;
 }
 

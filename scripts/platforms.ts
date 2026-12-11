@@ -3,7 +3,7 @@
 // table that needs an entry for it.
 
 /** A platform the primitives render on, by its word in a manifest's `runsOn`. */
-export type PlatformName = "web" | "lynx";
+export type PlatformName = "web" | "lynx" | "opentui";
 
 /** The folder name of a platform's primitives package. */
 export type PlatformPackage = `primitives-${PlatformName}`;
@@ -18,6 +18,7 @@ interface Binding {
 export const PLATFORMS: { readonly [Name in PlatformName]: Binding | null } = {
 	web: null,
 	lynx: { name: "@sohedra/lynx", folder: "packages/lynx" },
+	opentui: { name: "@sohedra/opentui", folder: "packages/binding-opentui" },
 };
 
 export const BINDINGS: readonly Binding[] = Object.values(PLATFORMS).filter(

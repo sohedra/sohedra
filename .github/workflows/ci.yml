@@ -19,6 +19,9 @@
 #   with both test presets (packages/lynx/scripts/consumer.ts): pnpm on each Node.js line, the other
 #   package managers on the newest, pnpm on Windows, and every range at its floor on the oldest
 #   Node.js claimed. Nightly, it also meets the dependencies' newest releases.
+# - opentui: @sohedra/opentui's tests on the oldest Node.js it claims, and again with Bun
+#   on the path, where its loader tests run the fixture app on Bun too. The other jobs run them on
+#   the repository's own Node.js.
 # - primitives: each test mode of contributing/tests.md in its own job on Linux, Firefox's two
 #   beside them, and the web playground's check, build and specs, each job installing only the
 #   browser it runs; on a push to main or a port branch (`port/**`, `feat/primitives-pilot`).
@@ -339,6 +342,43 @@ jobs:
           node packages/lynx/scripts/consumer.ts --manager "$MANAGER" --versions "$VERSIONS"
           --tarball "$RUNNER_TEMP/pack"
 
+  opentui:
+    name: OpenTUI binding (${{ matrix.runtime }})
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runtime: Node.js 26.4.0, node: 26.4.0, bun: false }
+          - { runtime: Bun, node: 26, bun: true }
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The repository's own Node.js installs; the matrix's runs the tests.
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          save-cache: false
+          require-lockfile: true
+      - if: matrix.bun
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: bun@1.4.4
+          install: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      # Vitest itself, not `pnpm test`: pnpm refuses a Node.js older than the repository's own.
+      - name: Test
+        working-directory: packages/binding-opentui
+        env:
+          REQUIRE_BUN: ${{ matrix.bun }}
+        run: ./node_modules/.bin/vitest run
+
   # The primitives' tests in every mode, each in its own job so one mode's failure or slowness
   # hides no other's, on every push to main or a port branch and nightly. Firefox doesn't launch on the
   # maintainer's machine, so this is where it runs; it may fail until its findings are fixed. The
@@ -436,7 +476,7 @@ jobs:
   ci-passed:
     name: CI passed
     if: always()
-    needs: [fast, pull-request, checks, generated, polyfill, primjs, apps, primitives]
+    needs: [fast, pull-request, checks, generated, polyfill, primjs, apps, opentui, primitives]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

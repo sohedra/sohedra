@@ -1,0 +1,2 @@
+# Build output (anchored: a bare lib/ would also hide a src/lib/)
+/lib/

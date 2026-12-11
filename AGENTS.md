@@ -5,7 +5,8 @@ on [Lynx](https://lynxjs.org); its framework builds native iOS and Android apps 
 
 ## How it fits together
 
-- **The binding** (`@sohedra/lynx`) runs Svelte's custom renderer on Lynx's two threads.
+- **The bindings** run Svelte's custom renderer on a platform: `@sohedra/lynx` on Lynx's two
+  threads, `@sohedra/opentui` on [OpenTUI](https://github.com/anomalyco/opentui) in the terminal.
 - **Modules** (`modules/`) are Lynx modules for any Lynx app, whatever its framework.
 - **Primitives** are headless, accessible components. `primitives-core` holds their state and
   decisions without the DOM; `primitives-web` and `primitives-lynx` render them.
@@ -21,12 +22,13 @@ on [Lynx](https://lynxjs.org); its framework builds native iOS and Android apps 
 ## Rules
 
 - **Where code goes.** A Lynx module that works in any Lynx app goes in `modules/`; every other
-  package in `packages/`. A folder is its npm name without `@sohedra/`. A new package needs a second
-  consumer or an audience that exists now; until then it is a folder in a package.
-- **Imports point down.** Modules and the binding import no other package of this repository. Code
-  both platforms run (`primitives-core`) has no elements or DOM types and never imports
-  `@sohedra/lynx`. Only the binding touches Svelte's renderer API or internals. `pnpm lint` checks
-  it; [architecture.md](contributing/architecture.md) has the rest.
+  package in `packages/`. A folder is its npm name without `@sohedra/`, except a binding's:
+  `packages/binding-<platform>` holds `@sohedra/<platform>`. A new package needs a second consumer
+  or an audience that exists now; until then it is a folder in a package.
+- **Imports point down.** Modules and the bindings import no other package of this repository. Code
+  every platform runs (`primitives-core`) has no elements or DOM types and never imports a binding.
+  Only a binding touches Svelte's renderer API or internals. `pnpm lint` checks it;
+  [architecture.md](contributing/architecture.md) has the rest.
 - **Svelte on Lynx.** Lynx packages pin Svelte to a minor (`~5.59.0`). Never use, offer or imitate
   element `bind:`, `transition:`, `in:`, `out:`, `animate:`, `{@html}`, `on:`, `<svelte:window>`,
   `<svelte:document>`, `<svelte:body>`, `<svelte:head>` or `css: 'injected'`. A file both threads
