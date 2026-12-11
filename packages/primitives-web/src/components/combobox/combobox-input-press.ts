@@ -1,11 +1,9 @@
 // A press on the web on a part around Combobox.Input (the input group, the chips): it focuses the
 // input and opens the popup, unless it landed on something interactive inside.
 import type { ComboboxStore } from "@sohedra/primitives-core/combobox";
-import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { untrack } from "svelte";
 
 import {
-	createChangeEventDetails,
 	getTarget,
 	isElement,
 	isHTMLElement,
@@ -34,16 +32,12 @@ export function pressAroundInput(
 		return;
 	}
 	event.preventDefault();
-	untrack(() => {
-		if (combobox.disabled) {
-			return;
-		}
-		const input = combobox.elements.input;
-		if (isHTMLElement(input)) {
-			input.focus();
-		}
-		if (combobox.openOnInputClick) {
-			combobox.steps.requestOpen(true, createChangeEventDetails(REASONS.inputPress, event));
-		}
-	});
+	untrack(() =>
+		combobox.inputEditing.pressAround(event, () => {
+			const input = combobox.elements.input;
+			if (isHTMLElement(input)) {
+				input.focus();
+			}
+		}),
+	);
 }

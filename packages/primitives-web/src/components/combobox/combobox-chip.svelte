@@ -4,7 +4,11 @@
   element.
 -->
 <script lang="ts">
-	import { ComboboxChipStore } from "@sohedra/primitives-core/combobox";
+	import {
+		chipFocusAfterMove,
+		comboboxChipMove,
+		ComboboxChipStore,
+	} from "@sohedra/primitives-core/combobox";
 	import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 	import { flushSync } from "svelte";
 	import type { KeyboardEventHandler } from "svelte/elements";
@@ -19,12 +23,12 @@
 		stopEvent,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
+	import { readMove } from "../../foundation/move/index.js";
 	import {
 		ComboboxChipContext,
 		ComboboxChipsContext,
 		ComboboxRootContext,
 	} from "./combobox-context.js";
-	import { previousChipKey } from "./combobox-input-keys.js";
 	import type { ComboboxChipProps } from "./combobox-types.js";
 
 	// 1. Props
@@ -51,15 +55,17 @@
 		if (!chip.interactive) {
 			return;
 		}
-		const rtl = direction.direction === "rtl";
-		const index = chip.index;
-		let next: number | undefined = index;
-		if (event.key === previousChipKey(rtl)) {
+		const move = readMove(event);
+		const chipMove =
+			move === null ? "none" : comboboxChipMove(move.move, direction.direction === "rtl");
+		let next = chipFocusAfterMove(chipMove, chip.index, chips.size);
+		if (chipMove === "previous" || chipMove === "next") {
 			event.preventDefault();
-			next = index > 0 ? index - 1 : undefined;
-		} else if (event.key === previousChipKey(!rtl)) {
-			event.preventDefault();
-			next = index < chips.size - 1 ? index + 1 : undefined;
+		} else if (chipMove === "open") {
+			stopEvent(event);
+			combobox.steps.requestOpen(true, createChangeEventDetails(REASONS.listNavigation, event));
+			// The input may mount as the popup opens.
+			flushSync();
 		} else if (event.key === "Backspace" || event.key === "Delete") {
 			stopEvent(event);
 			next = chip.removeByKey(event);
@@ -67,12 +73,6 @@
 			flushSync();
 		} else if (event.key === "Enter" || event.key === " ") {
 			stopEvent(event);
-			next = undefined;
-		} else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-			stopEvent(event);
-			combobox.steps.requestOpen(true, createChangeEventDetails(REASONS.listNavigation, event));
-			// The input may mount as the popup opens.
-			flushSync();
 			next = undefined;
 		} else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
 			next = undefined;

@@ -6,6 +6,7 @@ export { ComboboxElements } from "./combobox-elements.svelte.js";
 export { ComboboxHighlight } from "./combobox-highlight.svelte.js";
 export { ComboboxForm } from "./combobox-form.svelte.js";
 export { ComboboxGroupStore } from "./combobox-group-store.svelte.js";
+export { ComboboxInputEditing } from "./combobox-input-editing.js";
 export { ComboboxItemPress } from "./combobox-item-press.js";
 export { ComboboxItemStore } from "./combobox-item-store.svelte.js";
 export { ComboboxItems } from "./combobox-items.svelte.js";
@@ -14,10 +15,15 @@ export { ComboboxQuery } from "./combobox-query.svelte.js";
 export {
 	autocompleteShowsHighlight,
 	autocompleteStaticItems,
+	chipFocusAfterMove,
 	comboboxAutoHighlight,
 	comboboxBackdropState,
+	comboboxChipMove,
 	comboboxFinalFocus,
 	comboboxInitialFocus,
+	comboboxInputEnter,
+	comboboxInputMove,
+	comboboxInputSpace,
 	comboboxInstantType,
 	comboboxItemIndicatorState,
 	comboboxListNavigation,
@@ -90,4 +96,11 @@ export type {
 	ItemCollection,
 	ComboboxDismissPosition,
 	ComboboxInputFacts,
+	ComboboxChipFocus,
+	ComboboxChipMove,
+	ComboboxInputEditingView,
+	ComboboxInputKeyView,
+	ComboboxInputMove,
+	ComboboxInputPress,
+	ComboboxInputTextFacts,
 } from "./combobox-types.js";
