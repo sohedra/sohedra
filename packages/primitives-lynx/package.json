@@ -1,0 +1,90 @@
+{
+	"name": "@sohedra/primitives-lynx",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Headless, accessible components for Svelte on Lynx, in native iOS and Android apps.",
+	"keywords": [
+		"a11y",
+		"accessibility",
+		"components",
+		"headless",
+		"lynx",
+		"svelte",
+		"ui"
+	],
+	"homepage": "https://github.com/sohedra/sohedra#readme",
+	"bugs": "https://github.com/sohedra/sohedra/issues",
+	"license": "Apache-2.0",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/sohedra/sohedra.git",
+		"directory": "packages/primitives-lynx"
+	},
+	"files": [
+		"dist",
+		"NOTICE.txt"
+	],
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"types": "./src/index.ts",
+			"svelte": "./src/index.ts",
+			"default": "./src/index.ts"
+		},
+		"./popover": {
+			"types": "./src/components/popover/index.ts",
+			"svelte": "./src/components/popover/index.ts",
+			"default": "./src/components/popover/index.ts"
+		}
+	},
+	"publishConfig": {
+		"exports": {
+			".": {
+				"types": "./dist/index.d.ts",
+				"svelte": "./dist/index.js",
+				"default": "./dist/index.js"
+			},
+			"./popover": {
+				"types": "./dist/components/popover/index.d.ts",
+				"svelte": "./dist/components/popover/index.js",
+				"default": "./dist/components/popover/index.js"
+			}
+		},
+		"access": "public"
+	},
+	"scripts": {
+		"dev": "svelte-package -i src --watch",
+		"build": "pnpm run prepack",
+		"prepack": "svelte-package -i src && publint",
+		"check": "svelte-check --tsconfig ./tsconfig.json && svelte-check --tsconfig ./tsconfig.tests.json",
+		"test": "vitest run",
+		"test:async": "vitest run --mode async"
+	},
+	"dependencies": {
+		"@floating-ui/core": "1.8.0",
+		"@sohedra/primitives-core": "workspace:*"
+	},
+	"devDependencies": {
+		"@sohedra/lynx": "workspace:*",
+		"@sveltejs/package": "^3.0.2",
+		"@testing-library/dom": "^10.4.2",
+		"@types/node": "^26.6.6",
+		"jsdom": "^31.0.1",
+		"publint": "^0.3.25",
+		"svelte": "~5.59.0",
+		"svelte-check": "^4.7.8",
+		"typescript": "^6.0.3",
+		"vite": "^8.3.8",
+		"vitest": "^5.1.1"
+	},
+	"peerDependencies": {
+		"@sohedra/lynx": "workspace:*",
+		"svelte": "~5.59.0"
+	},
+	"sohedra": {
+		"runsOn": [
+			"lynx"
+		]
+	}
+}

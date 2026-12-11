@@ -43,7 +43,7 @@ is decided. Lynx packages use Rstest; web packages use Vitest.
 | `primitives-web`     | [Accessibility](#web)                                       | `<x>.a11y.test.ts`                                                      | Like parts                                           |
 | `primitives-web`     | [Server rendering](#web)                                    | `<x>.ssr.test.ts`; `<x>.hydration.test.ts`                              | Node (`ssr` project); the browsers                   |
 | `primitives-web`     | [Exports](#web)                                             | `<x>.exports.test.ts`; `tests/index.exports.test.ts` for the root entry | Like parts                                           |
-| `primitives-lynx`    | [Parts](#lynx-primitives)                                   | `tests/components/<x>/…`                                                | Node, Rstest, on the binding's engine fake           |
+| `primitives-lynx`    | [Parts](#lynx-primitives)                                   | `tests/components/<x>/…`                                                | Node, Vitest, on the binding's engine fake           |
 | `primitives-opentui` | The key map                                                 | `tests/foundation/<unit>/`                                              | Node, Vitest, through OpenTUI's parser               |
 | `lynx`               | [The binding](#the-binding)                                 | `tests/<kind>/…`                                                        | Node, Rstest; a few in Vitest                        |
 | `lynx-polyfill`      | [The polyfill](#the-polyfill)                               | `tests/<kind>/…`                                                        | Node, Rstest; PrimJS suites in CI                    |
@@ -134,10 +134,11 @@ scripts/test-slot.sh pnpm -F @sohedra/primitives-web exec vitest run --project "
 
 ## Lynx primitives
 
-`packages/primitives-lynx/tests/`, on Rstest with `@sohedra/lynx/testing`: `render` and
-`fireEvent.tap`, parts found by the classes the demo fixture gives them or by text, `waitFor` for a
-state, `rs.useFakeTimers()` for durations. What only a phone shows (layout, animation, real touches,
-screen readers) is checked on the playground with Lynx Explorer.
+`packages/primitives-lynx/tests/`, on Vitest with `svelteLynx()` and `@sohedra/lynx/testing`:
+`render` and `fireEvent.tap`, parts found by id or by text, `vi.waitFor` for a state. Lynx's layout
+is played with `report()` (`tests/kit/kit-layout.ts`): an element's measured box and its
+`layoutchange`. `pnpm -F @sohedra/primitives-lynx test` and `test:async`. What only a phone shows
+(layout, animation, real touches, screen readers) is checked on the playground with Lynx Explorer.
 
 ## Shared suites
 

@@ -1,0 +1,62 @@
+// Core's Platform on Lynx's background thread. Order and containment come from the binding's
+// mirrored tree; focus is an async UI method. PrimJS has no Intl, so numbers and collation fall back
+// to plain forms.
+import type { LynxNode } from "@sohedra/lynx/elements";
+import {
+	FocusMirror,
+	type Platform,
+	type Scheduler,
+} from "@sohedra/primitives-core/foundation/kernel";
+
+import type { LynxTypes } from "./kernel-types.js";
+
+const lynxScheduler: Scheduler = {
+	timeout(callback, ms) {
+		const id = setTimeout(callback, ms);
+		return () => clearTimeout(id);
+	},
+	frame(callback) {
+		const id = requestAnimationFrame(() => callback());
+		return () => cancelAnimationFrame(id);
+	},
+	microtask(callback) {
+		let live = true;
+		queueMicrotask(() => {
+			if (live) callback();
+		});
+		return () => {
+			live = false;
+		};
+	},
+	now: () => performance.now(),
+};
+
+const tree = {
+	contains: (ancestor: LynxNode | null | undefined, node: LynxNode | null | undefined) =>
+		ancestor != null && node != null && ancestor.contains(node),
+};
+
+/** Where focus is. Nothing reports focus moves on Lynx yet, so it stays at nothing focused. */
+const lynxFocusRecord = new FocusMirror<LynxTypes>({ scheduler: lynxScheduler, tree });
+
+/** The Lynx platform every root part passes to its store. */
+export const lynxPlatform: Platform<LynxTypes> = {
+	scheduler: lynxScheduler,
+	order: { compare: (a, b) => a.compareOrder(b) },
+	tree,
+	focus: {
+		focus(target) {
+			void target.invoke("setFocus", { focus: true });
+		},
+		record: lynxFocusRecord,
+	},
+	locale: {
+		numberFormat: () => ({
+			format: String,
+			formatToParts: (value) => [{ type: "integer", value: String(value) }],
+		}),
+		collator: () => ({ compare: (a, b) => (a < b ? -1 : a > b ? 1 : 0) }),
+	},
+	form: { requestSubmit() {} },
+	events: { none: () => undefined },
+};

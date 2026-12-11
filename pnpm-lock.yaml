@@ -428,6 +428,49 @@ importers:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@26.6.6)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.6)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))
 
+  packages/primitives-lynx:
+    dependencies:
+      '@floating-ui/core':
+        specifier: 1.8.0
+        version: 1.8.0
+      '@sohedra/primitives-core':
+        specifier: workspace:*
+        version: link:../primitives-core
+    devDependencies:
+      '@sohedra/lynx':
+        specifier: workspace:*
+        version: link:../lynx
+      '@sveltejs/package':
+        specifier: ^3.0.2
+        version: 3.0.3(svelte@5.59.0)(typescript@6.0.3)
+      '@testing-library/dom':
+        specifier: ^10.4.2
+        version: 10.4.2
+      '@types/node':
+        specifier: ^26.6.6
+        version: 26.6.6
+      jsdom:
+        specifier: ^31.0.1
+        version: 31.0.1
+      publint:
+        specifier: ^0.3.25
+        version: 0.3.25
+      svelte:
+        specifier: ~5.59.0
+        version: 5.59.0
+      svelte-check:
+        specifier: ^4.7.8
+        version: 4.7.8(picomatch@4.0.7)(svelte@5.59.0)(typescript@6.0.3)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.3.8
+        version: 8.3.8(@types/node@26.6.6)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1)
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/node@26.6.6)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.6)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.1))
+
   packages/primitives-opentui:
     dependencies:
       '@sohedra/primitives-core':

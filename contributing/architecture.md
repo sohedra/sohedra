@@ -492,8 +492,9 @@ platform's own need is an exemption listed there with its reason.
   `tsconfig.json` and `vitest.config.ts`, the one name for the test config. `src/` holds `index.ts`,
   `components/` and `foundation/`; `tests/` holds `components/`, `foundation/` and `kit/`, with
   setup files as `tests/setup-<what>.ts` (SHOULD). A package with no component yet leaves out both
-  `components/` folders, by exemption. Core keeps `tsconfig.tests.json`: its `src/` compiles without
-  the DOM, its tests don't.
+  `components/` folders, by exemption. Core and Lynx keep `tsconfig.tests.json`: their `src/`
+  compiles without the DOM, their tests don't. A Lynx package adds `svelte.config.js` (Lynx's Svelte
+  config, for `svelte-check` and `svelte-package`) (MAY).
 - **Manifest (MUST):** the same fields in every package: `name` (`@sohedra/<folder>`), `version`,
   `private: true` until the package is released, `description`, `keywords`, `homepage`, `bugs`,
   `license`, `repository`, `files`, `type`, `sideEffects`, `exports`, `publishConfig`, `scripts`,
@@ -654,7 +655,7 @@ Which package has which component, made from the folders:
 | number-field       | yes    | yes   |        |           |
 | otp-field          | yes    | yes   |        |           |
 | password-field     | yes    | yes   |        |           |
-| popover            | yes    | yes   |        |           |
+| popover            | yes    | yes   | yes    |           |
 | preview-card       | yes    | yes   |        |           |
 | progress           | yes    | yes   |        |           |
 | radio              | yes    | yes   |        |           |

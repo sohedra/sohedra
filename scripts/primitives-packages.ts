@@ -76,6 +76,8 @@ const MATRIX_END = "<!-- component-matrix:end -->";
 const EXEMPTIONS: Record<string, string> = {
 	"packages/primitives-core#file:tsconfig.tests.json":
 		"Core's src compiles without the DOM library at ES2019, Lynx's level; its tests name a few DOM types for fake events, so they are checked apart.",
+	"packages/primitives-lynx#file:tsconfig.tests.json":
+		"Lynx's src compiles without the DOM library; its tests run on the engine fake, whose elements are the DOM's, so they are checked apart.",
 	"packages/primitives-web#field:imports":
 		"`#lib` lets the export tests import the package's own entry as its users do.",
 	"packages/primitives-web#script:test:webkit":

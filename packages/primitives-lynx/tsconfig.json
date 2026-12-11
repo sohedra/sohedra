@@ -1,0 +1,6 @@
+{
+	// The binding's base for a Lynx app: no DOM, so a DOM name in a component fails the check.
+	"extends": "@sohedra/lynx/tsconfig",
+	"svelteOptions": { "namespace": "svelteLynx" },
+	"include": ["src", "svelte.config.js"]
+}

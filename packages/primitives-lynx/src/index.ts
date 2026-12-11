@@ -1,0 +1,4 @@
+// The package entry: every component's exports, then the handlers a page sets so popups follow its
+// layout and scrolling.
+export * from "./components/popover/index.js";
+export { keepPage, keepScroll } from "./foundation/kernel/index.js";

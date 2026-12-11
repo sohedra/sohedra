@@ -1,0 +1,24 @@
+import type { LynxNode } from "@sohedra/lynx/elements";
+import type { PlatformTypes } from "@sohedra/primitives-core/foundation/kernel";
+
+/** Lynx's types for core: the binding's background nodes, and its events unnamed by reason. */
+export interface LynxTypes extends PlatformTypes {
+	element: LynxNode;
+	events: { none: unknown };
+	reasons: never;
+}
+
+/** A box in page coordinates. */
+export interface PageRect {
+	readonly x: number;
+	readonly y: number;
+	readonly width: number;
+	readonly height: number;
+}
+
+/** A tap as the binding hands it to one listener: a copy of its own. */
+export interface SentTap {
+	readonly type: string;
+	readonly timestamp: number;
+	readonly target: { readonly uid?: unknown } | null;
+}
