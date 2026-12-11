@@ -17,7 +17,6 @@ import {
 	REASONS,
 	Timeout,
 	watch,
-	noneEvent,
 } from "../../foundation/kernel/index.js";
 import {
 	type HighlightModality,
@@ -283,7 +282,7 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 					},
 					valueAt: (index) => this.selection.valueAt(index),
 				},
-				changeEvent: () => noneEvent(deps.platform),
+				changeEvent: deps.platform.events.none,
 				extra: (index) => ({ index: index ?? -1 }),
 			},
 		);

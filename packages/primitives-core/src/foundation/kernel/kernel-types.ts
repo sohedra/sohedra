@@ -238,16 +238,17 @@ export interface FormService<T extends PlatformTypes> {
 	readonly requestSubmit: (control: T["element"]) => void;
 }
 
-/**
- * Everything core gets from the platform it runs on. A root part passes its platform to its
- * store's constructor; child stores get it from their parent. Every member is synchronous: the
- * platform pushes facts in with calls, and core never awaits it.
- */
 /** The platform's events that core forwards without a native one. */
 export interface EventService<T extends PlatformTypes> {
 	/** The event a change carries when nothing native caused it (a handle call, an unmount). */
 	readonly none: () => PlatformEvent<T, typeof REASONS.none>;
 }
+
+/**
+ * Everything core gets from the platform it runs on. A root part passes its platform to its
+ * store's constructor; child stores get it from their parent. Every member is synchronous: the
+ * platform pushes facts in with calls, and core never awaits it.
+ */
 
 export interface Platform<T extends PlatformTypes = PlatformTypes> {
 	readonly scheduler: Scheduler;
@@ -256,8 +257,7 @@ export interface Platform<T extends PlatformTypes = PlatformTypes> {
 	readonly focus: FocusService<T>;
 	readonly locale: LocaleService;
 	readonly form: FormService<T>;
-	/** Without it, a change no native event caused carries `undefined`. */
-	readonly events?: EventService<T> | undefined;
+	readonly events: EventService<T>;
 }
 
 export type ChangeEventDetailsFields<

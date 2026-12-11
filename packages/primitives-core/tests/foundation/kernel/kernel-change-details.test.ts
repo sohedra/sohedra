@@ -1,12 +1,7 @@
-// createChangeEventDetails: what a change carries, and the cancel and propagation it records;
-// noneEvent: the platform's event when nothing native caused the change.
+// createChangeEventDetails: what a change carries, and the cancel and propagation it records.
 import { describe, expect, it } from "vitest";
 
-import {
-	createChangeEventDetails,
-	noneEvent,
-	REASONS,
-} from "../../../src/foundation/kernel/index.js";
+import { createChangeEventDetails, REASONS } from "../../../src/foundation/kernel/index.js";
 import { event as platformEvent } from "../../kit/kit-stand-ins.js";
 
 // Core runs without a DOM: the event is whatever the platform passes in.
@@ -32,13 +27,5 @@ describe("createChangeEventDetails", () => {
 		details.allowPropagation();
 		expect(details.isCanceled).toBe(true);
 		expect(details.isPropagationAllowed).toBe(true);
-	});
-});
-
-describe("noneEvent", () => {
-	it("is the platform's event for a change nothing native caused, or undefined without one", () => {
-		const none = platformEvent("sohedra");
-		expect(noneEvent({ events: { none: () => none } })).toBe(none);
-		expect(noneEvent({})).toBeUndefined();
 	});
 });

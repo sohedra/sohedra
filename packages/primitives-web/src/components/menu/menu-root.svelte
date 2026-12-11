@@ -12,7 +12,7 @@
 	import {
 		createChangeEventDetails,
 		DirectionContext,
-		fallbackEvent,
+		webPlatform,
 		isHTMLElement,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
@@ -116,7 +116,7 @@
 
 	/** Closes the menu. */
 	export function close(): void {
-		menu.close(createChangeEventDetails(REASONS.imperativeAction, fallbackEvent()));
+		menu.close(createChangeEventDetails(REASONS.imperativeAction, webPlatform.events.none()));
 	}
 
 	/**

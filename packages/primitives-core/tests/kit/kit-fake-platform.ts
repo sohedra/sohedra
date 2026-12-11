@@ -173,7 +173,7 @@ export function createFakePlatform(
 		focus?: Partial<FocusService<FakeTypes>>;
 		locale?: Partial<LocaleService>;
 		form?: Partial<FormService<FakeTypes>>;
-		/** The platform's events; without them a change no native event caused carries `undefined`. */
+		/** The platform's events; unscripted, a change no native event caused carries `undefined`. */
 		events?: EventService<FakeTypes>;
 		focusDelivery?: FocusDelivery;
 		/** The record's wait after a blur that didn't say where focus went (`FocusMirrorDeps`). */
@@ -202,6 +202,6 @@ export function createFakePlatform(
 			collator: script.locale?.collator ?? (() => unscripted("locale.collator")),
 		},
 		form: { requestSubmit: script.form?.requestSubmit ?? (() => unscripted("form.requestSubmit")) },
-		events: script.events,
+		events: script.events ?? { none: () => undefined },
 	};
 }

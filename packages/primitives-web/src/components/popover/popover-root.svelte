@@ -10,7 +10,7 @@
 
 	import {
 		createChangeEventDetails,
-		fallbackEvent,
+		webPlatform,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
 	import { usePopupRootDeps, usePopupRoot } from "../../foundation/popup/index.js";
@@ -61,7 +61,7 @@
 	// 4. Own wiring
 	/** Closes the popover. */
 	export function close(): void {
-		popover.close(createChangeEventDetails(REASONS.imperativeAction, fallbackEvent()));
+		popover.close(createChangeEventDetails(REASONS.imperativeAction, webPlatform.events.none()));
 	}
 
 	/**

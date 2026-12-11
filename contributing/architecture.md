@@ -78,7 +78,7 @@ limit.
   no platform. A platform package (`primitives-web`, later `primitives-lynx`) renders Base UI's
   parts: they report what they see as plain facts and carry out what core decides.
 - **The platform** is one object, `Platform`, with synchronous services: `scheduler`, `order`,
-  `tree`, `focus`, `locale`, `form`, and the optional `events`. A block names the services it uses.
+  `tree`, `focus`, `locale`, `form`, `events`. A block names the services it uses.
 - **Units** are the shared behaviors, one folder each under `foundation/`, the same name in core and
   on each platform. A unit imports only units in lower layers.
 - **Components** are Base UI's, one folder each under `components/`, built from units. A component
@@ -327,7 +327,7 @@ store's constructor and Lynx's `Platform` must build there, as on a server.
 | `focus`     | `focus(target, options)`, and `record`: where focus is, which the platform writes as it moves (the focused element, whether it shows as keyboard focus, whether the app has focus, `within(container)`)                           |
 | `locale`    | Number formatters and collators                                                                                                                                                                                                   |
 | `form`      | What a form submission needs                                                                                                                                                                                                      |
-| `events`    | Optional: `none()`, the event a change carries when nothing native caused it (a handle call, an unmount); without it the change carries `undefined`                                                                               |
+| `events`    | `none()`: the event a change carries when nothing native caused it (a handle call, an unmount); a handle's inert platform gives `undefined`                                                                                       |
 
 Planned: `scroll`, with the `scroll` unit, and `announce`, for F10.
 

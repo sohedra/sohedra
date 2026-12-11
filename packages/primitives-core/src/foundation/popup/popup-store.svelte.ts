@@ -13,7 +13,6 @@ import {
 	callUser,
 	Controllable,
 	createChangeEventDetails,
-	noneEvent,
 	Emitter,
 	type InteractionEventType,
 	ClaimedValue,
@@ -228,7 +227,7 @@ export class PopupStore<
 		this.#nodeId = deps.fixedNodeId;
 		this.#props = props;
 		this.#detached = deps.detached ?? false;
-		this.imperativeEvent = () => noneEvent(deps.platform);
+		this.imperativeEvent = deps.platform.events.none;
 		this.name = kind.name;
 		this.behavior = kind.behavior;
 		this.defaultPopupId = deps.defaultPopupId;
@@ -648,7 +647,7 @@ export class PopupStore<
 	 */
 	closeWithoutEvent = (reason: typeof REASONS.none | typeof REASONS.disabled): boolean => {
 		// A generic `T` hides that the platform's event for both reasons is its event for `none`.
-		const event = noneEvent<T>(this.platform) as PlatformEvent<T, typeof reason>;
+		const event = this.platform.events.none() as PlatformEvent<T, typeof reason>;
 		const details = createChangeEventDetails<typeof reason, {}, T>(reason, event);
 		// A generic `Details` hides that both reasons are among the store's.
 		this.setOpen(false, details);

@@ -10,7 +10,7 @@
 
 	import {
 		createChangeEventDetails,
-		fallbackEvent,
+		webPlatform,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
 	import { PopupTreeContext } from "../../foundation/popup-base/index.js";
@@ -65,7 +65,10 @@
 	// 4. Own wiring
 	/** Closes the preview card. */
 	export function close(): void {
-		card.popup.setOpen(false, createChangeEventDetails(REASONS.imperativeAction, fallbackEvent()));
+		card.popup.setOpen(
+			false,
+			createChangeEventDetails(REASONS.imperativeAction, webPlatform.events.none()),
+		);
 	}
 
 	/**

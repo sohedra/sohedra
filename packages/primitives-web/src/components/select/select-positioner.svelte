@@ -17,7 +17,7 @@
 		attachmentProps,
 		attachRef,
 		DirectionContext,
-		fallbackEvent,
+		webPlatform,
 		mergeStyles,
 		Part,
 		type WebTypes,
@@ -121,7 +121,7 @@
 			if (select.filter) {
 				return;
 			}
-			const reconciled = select.selection.itemsRendered(entries.length, fallbackEvent());
+			const reconciled = select.selection.itemsRendered(entries.length, webPlatform.events.none());
 			if (reconciled && select.popup.open && select.alignItemWithTriggerActive) {
 				select.scrollArrows.hide();
 				(select.popup.positionerElement as HTMLElement | null)?.style.setProperty("height", "");

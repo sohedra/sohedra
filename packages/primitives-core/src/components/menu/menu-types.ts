@@ -18,12 +18,11 @@ import type {
 	AnyPlatformEvent,
 	KeyFacts,
 	Bound,
-	LocaleService,
 	Scheduler,
 	OrderService,
 	FocusFacts,
 	InteractionEventType,
-	EventService,
+	Platform,
 } from "../../foundation/kernel/index.js";
 import type {
 	ListNavigation,
@@ -696,10 +695,7 @@ export interface MenuFilterModeDeps<T extends PlatformTypes> {
 	/** The menu the filter belongs to. */
 	readonly menu: MenuFilterModeMenuView;
 	/** The services the filter uses: the collator for its matching. */
-	readonly platform: {
-		readonly locale: LocaleService;
-		readonly events?: EventService<T> | undefined;
-	};
+	readonly platform: Pick<Platform<T>, "locale" | "events">;
 	/** Whether the text runs right to left. */
 	readonly rtl: () => boolean;
 }

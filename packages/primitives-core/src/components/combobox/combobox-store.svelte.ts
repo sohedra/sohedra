@@ -20,7 +20,6 @@ import {
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
-	noneEvent,
 } from "../../foundation/kernel/index.js";
 import {
 	type ListHighlightReport,
@@ -440,7 +439,7 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 			scheduler,
 			focus: platform.focus.record,
 			listFocus: deps.listFocus,
-			changeEvent: () => noneEvent(deps.platform),
+			changeEvent: deps.platform.events.none,
 		});
 		this.highlight = this.navigation.highlight;
 		this.highlightReport = this.navigation.highlightReport;
@@ -454,7 +453,7 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 		this.link = this.form.link;
 		this.steps = new ComboboxSteps<T>({
 			combobox: this,
-			changeEvent: () => noneEvent(deps.platform),
+			changeEvent: deps.platform.events.none,
 		});
 		this.#typeahead = new ComboboxTypeahead<T>({ combobox: this, scheduler });
 	}

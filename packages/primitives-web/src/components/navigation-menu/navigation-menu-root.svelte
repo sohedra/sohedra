@@ -18,7 +18,7 @@
 		attachRef,
 		contains,
 		createChangeEventDetails,
-		fallbackEvent,
+		webPlatform,
 		isHTMLElement,
 		ownerDocument,
 		Part,
@@ -110,7 +110,7 @@
 
 	/** Closes the navigation menu imperatively. */
 	export function close(): void {
-		store.close(createChangeEventDetails(REASONS.imperativeAction, fallbackEvent()));
+		store.close(createChangeEventDetails(REASONS.imperativeAction, webPlatform.events.none()));
 	}
 
 	/** Ends the closing phase after an externally controlled closing animation finishes. */

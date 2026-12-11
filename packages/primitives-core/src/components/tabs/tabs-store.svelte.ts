@@ -4,7 +4,6 @@ import {
 	CommittedValue,
 	Controllable,
 	createChangeEventDetails,
-	noneEvent,
 	type PlatformTypes,
 	REASONS,
 	watch,
@@ -198,7 +197,7 @@ export class TabsStore<T extends PlatformTypes = PlatformTypes> {
 			TabsRootChangeEventReason,
 			{ activationDirection: TabsTabActivationDirection },
 			T
-		>(reason, noneEvent(this.#platform), undefined, { activationDirection: "none" });
+		>(reason, this.#platform.events.none(), undefined, { activationDirection: "none" });
 		callUser(this.#props().onValueChange, value, details as TabsRootChangeEventDetails<T>);
 	}
 

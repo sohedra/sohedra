@@ -10,7 +10,7 @@
 
 	import {
 		createChangeEventDetails,
-		fallbackEvent,
+		webPlatform,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
 	import { usePopupRootDeps, usePopupRoot } from "../../foundation/popup/index.js";
@@ -71,7 +71,7 @@
 	export function close(): void {
 		tooltip.popup.setOpen(
 			false,
-			createChangeEventDetails(REASONS.imperativeAction, fallbackEvent()),
+			createChangeEventDetails(REASONS.imperativeAction, webPlatform.events.none()),
 		);
 	}
 

@@ -1,21 +1,11 @@
-import type { REASONS } from "./kernel-reasons.js";
 import type {
 	ChangeEventDetailsFields,
 	ChangeEventDetails,
-	EventService,
 	GenericEventDetailsFields,
 	GenericEventDetails,
 	PlatformEvent,
 	PlatformTypes,
 } from "./kernel-types.js";
-
-/** The platform's event for a change nothing native caused; `undefined` on a platform without one. */
-export function noneEvent<T extends PlatformTypes>(platform: {
-	readonly events?: EventService<T> | undefined;
-}): PlatformEvent<T, typeof REASONS.none> {
-	// Boundary: a platform without `events` (a handle's inert one) forwards no event.
-	return platform.events?.none() as PlatformEvent<T, typeof REASONS.none>;
-}
 
 // Core never constructs or reads the event: the platform passes it in (an imperative change gets
 // the platform's event for a change with no native one), and core only forwards it.

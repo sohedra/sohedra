@@ -18,10 +18,9 @@ import type {
 	PlatformTypes,
 	REASONS,
 	Bound,
-	LocaleService,
 	Scheduler,
 	Rect,
-	EventService,
+	Platform,
 } from "../../foundation/kernel/index.js";
 import type {
 	ItemGroup,
@@ -274,11 +273,7 @@ export interface SelectFilterModeDeps<T extends PlatformTypes> {
 	/** The select the filter belongs to. */
 	readonly select: SelectFilterModeSelectView;
 	/** The services the filter uses: the collator for its matching, and timers. */
-	readonly platform: {
-		readonly locale: LocaleService;
-		readonly scheduler: Scheduler;
-		readonly events?: EventService<T> | undefined;
-	};
+	readonly platform: Pick<Platform<T>, "locale" | "scheduler" | "events">;
 }
 
 /** What the mouse-up gate reads of its select. */

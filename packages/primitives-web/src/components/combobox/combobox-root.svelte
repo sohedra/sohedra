@@ -17,7 +17,7 @@
 		FieldsetRootContext,
 		LabelableContext,
 	} from "../../foundation/form/index.js";
-	import { DirectionContext, fallbackEvent, type WebTypes } from "../../foundation/kernel/index.js";
+	import { DirectionContext, webPlatform, type WebTypes } from "../../foundation/kernel/index.js";
 	import { webListFocus } from "../../foundation/list/index.js";
 	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
 	import { ComboboxRootContext } from "./combobox-context.js";
@@ -151,7 +151,7 @@
 	// 4. Own wiring
 	/** Closes the combobox. */
 	export function close(): void {
-		combobox.close(fallbackEvent());
+		combobox.close(webPlatform.events.none());
 	}
 
 	/**

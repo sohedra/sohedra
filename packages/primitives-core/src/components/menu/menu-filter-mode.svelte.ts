@@ -12,7 +12,6 @@ import {
 	type PlatformTypes,
 	type REASONS,
 	watch,
-	noneEvent,
 } from "../../foundation/kernel/index.js";
 import type {
 	MenuInputState,
@@ -105,7 +104,7 @@ export class MenuFilterMode<T extends PlatformTypes = PlatformTypes> {
 		this.query = new FilterQuery<T>(provider.props, {
 			value: provider.value,
 			popup,
-			closeEvent: () => noneEvent(deps.platform),
+			closeEvent: deps.platform.events.none,
 		});
 		const query = this.query;
 		this.matches = new FilterMatches(
