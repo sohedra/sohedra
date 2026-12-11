@@ -1,6 +1,7 @@
 <!--
   @component
-  A visual indicator placed over the currently active tab. Renders a `<view>` element.
+  A visual indicator placed over the currently active tab. Renders a `<view>` element. It starts
+  inside the list's border: a list with a border puts the border on an inner view.
 -->
 <script lang="ts">
 	import { TabsIndicatorStore } from "@sohedra/primitives-core/tabs";
@@ -20,10 +21,8 @@
 
 	// 4. Own wiring
 	// Measures the active tab again after every change that can move it: the selection, the tabs,
-	// a new box Lynx reports.
+	// a new box Lynx reports for the list or the active tab.
 	$effect(() => {
-		// A new box for the list or a tab moves the active tab without a selection.
-		void list.layoutVersion;
 		const tab = root.value == null ? null : root.tabElement(root.value);
 		indicator.measured(tab && list.element ? measureActiveTab(tab, list.element) : null);
 	});

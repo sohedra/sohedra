@@ -20,6 +20,8 @@ const CORE_MEASURE =
 const todo = "todo: not mirrored yet; mirror it or give the platform's reason.";
 const dom = "The DOM's own: no other platform has this API.";
 const noDirection = "todo: the terminal has no DirectionProvider yet.";
+const pushedLayout =
+	"Lynx pushes each box it lays out, and the indicator's measure reads those reactively: no resize to report.";
 
 /** Files one platform has in a folder another platform has too, keyed `<package>/<path>`. */
 const PLATFORM_ONLY: Record<string, string> = {
@@ -47,6 +49,8 @@ const PLATFORM_ONLY: Record<string, string> = {
 		["tabs-attributes.ts"],
 	),
 	...only("primitives-web", "components/tabs", dom, ["tabs-indicator-script.ts"]),
+	...only("primitives-web", "components/tabs", pushedLayout, ["tabs-list-layout.svelte.ts"]),
+	...only("primitives-opentui", "components/tabs", pushedLayout, ["tabs-list-layout.svelte.ts"]),
 	...only("primitives-web", "foundation/kernel", noDirection, ["kernel-direction.ts"]),
 	...only("primitives-lynx", "foundation/kernel", noDirection, ["kernel-direction.ts"]),
 	...only("primitives-web", "foundation/kernel", dom, [

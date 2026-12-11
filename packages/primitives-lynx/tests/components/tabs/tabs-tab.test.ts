@@ -28,10 +28,10 @@ describe("Tabs.Tab", () => {
 		expect(screen.getByText("Two")).toBeTruthy();
 	});
 
-	it("tells assistive technology whether it is selected or disabled", async () => {
+	it("tells assistive technology it is a button, whatever its state", async () => {
 		await render(TabsDemo);
-		expect(byId("one").getAttribute("accessibility-traits")).toBe("selected");
-		expect(byId("two").getAttribute("accessibility-traits")).toBe("disabled");
-		expect(byId("three").getAttribute("accessibility-traits")).toBe("button");
+		for (const id of ["one", "two", "three"]) {
+			expect(byId(id).getAttribute("accessibility-traits")).toBe("button");
+		}
 	});
 });

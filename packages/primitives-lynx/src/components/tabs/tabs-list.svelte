@@ -3,7 +3,6 @@
   Groups the individual tabs. Renders a `<view>` element.
 -->
 <script lang="ts">
-	import type { LynxNode } from "@sohedra/lynx/elements";
 	import { TabsListStore } from "@sohedra/primitives-core/tabs";
 
 	import {
@@ -13,7 +12,6 @@
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
 	import { TabsListContext, TabsRootContext } from "./tabs-context.js";
-	import { attachTabsListLayout } from "./tabs-list-layout.svelte.js";
 	import type { TabsListProps } from "./tabs-types.js";
 
 	// 1. Props
@@ -28,20 +26,8 @@
 	list.connect();
 	list.roving.connect();
 	TabsListContext.set(list);
-
-	// 4. Own wiring
-	const layoutWatch = attachTabsListLayout(list);
-
-	function attach(node: LynxNode) {
-		const release = layoutWatch(node);
-		const detach = list.roving.attachRoot(() => false);
-		return () => {
-			detach();
-			release();
-		};
-	}
 </script>
 
-<view {...rest} onlayoutchange={keepLayout} {@attach attach}
+<view {...rest} onlayoutchange={keepLayout} {@attach list.attachElement}
 	>{@render children?.({ state: list.state })}</view
 >

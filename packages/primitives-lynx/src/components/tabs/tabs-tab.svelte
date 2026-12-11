@@ -55,7 +55,7 @@
 <view
 	{...rest}
 	accessibility-element={true}
-	accessibility-traits={tab.disabled ? "disabled" : tab.active ? "selected" : "button"}
+	accessibility-traits="button"
 	{ontap}
 	onlayoutchange={keepLayout}
 	{@attach attach}>{@render children?.({ state: tab.state })}</view

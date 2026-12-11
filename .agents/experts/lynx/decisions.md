@@ -3,9 +3,7 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `b99cb607` (2026-12-11, Combobox's typing and inline blur moved to core; Menu's
-submenu filter close and Clear's disabled value moved to core on its branch; the handle search in
-core on the terminal Popover's branch at `a1403381`). Until a review moves it,
+Last reviewed: `b8761e08` (2026-12-12, Tabs on Lynx). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -91,6 +89,12 @@ core on the terminal Popover's branch at `a1403381`). Until a review moves it,
   decides whether the Lynx `readMove` reuses the web's table. Measure with a hardware keyboard on
   both. A host without a text field's caret at key time passes `textInput: null`, and an arrow then
   leaves a field inside a toolbar.
+- **Tabs.Tab's selected and disabled states aren't announced:** the tab says `button` only, since
+  Android drops the role for any other trait. iOS wants `button,selected` and `button,disabled`,
+  which needs per-platform output and comma lists in the binding's typings.
+- **Tabs.Indicator ignores a list border:** Lynx reports border boxes and an absolute child starts
+  inside the padding box; a border goes on an inner view. On a device: whether a box from the late
+  listener's `boundingClientRect` (scroll taken off) mixes with `layoutchange` boxes after a scroll.
 
 ## Revisit
 
