@@ -1,6 +1,5 @@
 // The terminal's key map driving core's stores, with no change to them: a tablist's roving tab stop
 // and a slider's thumb, fed raw terminal input, do what they do for the web's keys.
-import { parseKeypress } from "@opentui/core";
 import {
 	NULL_FIELD,
 	NULL_FIELDSET,
@@ -9,10 +8,10 @@ import {
 import { bound, inertPlatform, type Orientation } from "@sohedra/primitives-core/foundation/kernel";
 import { SliderStore } from "@sohedra/primitives-core/slider";
 import { TabsListStore, TabsStore } from "@sohedra/primitives-core/tabs";
-import { flushSync } from "svelte";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { readMove } from "../../../src/index.js";
+import { root } from "../../kit/kit-effects.svelte.js";
+import { moveOf } from "../../kit/kit-terminal.js";
 
 const UP = "\x1b[A";
 const DOWN = "\x1b[B";
@@ -27,18 +26,6 @@ const CTRL_HOME = "\x1b[1;5H";
 const SUPER_END = "\x1b[1;9F";
 const SHIFT_UP = "\x1b[1;2A";
 
-/** The move the key map reads from the raw input `sequence`; `null` for one that makes none. */
-function moveOf(sequence: string) {
-	const key = parseKeypress(sequence);
-	return key === null ? null : readMove(key);
-}
-
-/** Runs `fn` in an effect root, as a component's script runs, destroyed when the test finishes. */
-function inRoot(fn: () => void): void {
-	onTestFinished($effect.root(fn));
-	flushSync();
-}
-
 /** A tablist of three tabs, the first holding the tab stop. */
 function tablist(options: { orientation?: Orientation; rtl?: boolean } = {}) {
 	const tabs = [{}, {}, {}];
@@ -47,7 +34,7 @@ function tablist(options: { orientation?: Orientation; rtl?: boolean } = {}) {
 	};
 	let value: unknown = 0;
 	let list!: TabsListStore;
-	inRoot(() => {
+	root(() => {
 		const root = new TabsStore(
 			() => ({
 				value: 0,
@@ -137,7 +124,7 @@ describe("a slider's thumb", () => {
 	function slider() {
 		let value: number | readonly number[] | undefined = 20;
 		let store!: SliderStore;
-		inRoot(() => {
+		root(() => {
 			store = new SliderStore(
 				() => ({
 					id: "slider",
