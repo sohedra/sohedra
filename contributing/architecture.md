@@ -13,6 +13,7 @@ before you add a package, a component or a unit.
 | `packages/binding-opentui` (`@sohedra/opentui`) | The binding for OpenTUI in the terminal, its loaders, tests     | Nothing of this repository                                      |
 | `packages/primitives-core`                      | The components' state and decisions, for both platforms         | `svelte`, `svelte/reactivity`, `esm-env`, `@floating-ui/core`   |
 | `packages/primitives-web`, `primitives-lynx`    | The components on one platform                                  | Core; Lynx's also the binding                                   |
+| `packages/primitives-opentui`                   | The primitives in the terminal: so far its key map              | Core, and OpenTUI's types only                                  |
 | `playgrounds/<name>`                            | Pages that run the packages on a phone or in a browser          | Any package                                                     |
 
 - A package that runs on both platforms says so in its manifest, as

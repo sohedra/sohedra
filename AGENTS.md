@@ -9,7 +9,8 @@ on [Lynx](https://lynxjs.org); its framework builds native iOS and Android apps 
   threads, `@sohedra/opentui` on [OpenTUI](https://github.com/anomalyco/opentui) in the terminal.
 - **Modules** (`modules/`) are Lynx modules for any Lynx app, whatever its framework.
 - **Primitives** are headless, accessible components. `primitives-core` holds their state and
-  decisions without the DOM; `primitives-web` and `primitives-lynx` render them.
+  decisions without the DOM; `primitives-web` and `primitives-lynx` render them, and
+  `primitives-opentui` holds the terminal's key map so far.
 - **Playgrounds** run the packages in a browser or on a phone.
 
 ## Read first
