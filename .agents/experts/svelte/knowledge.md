@@ -130,6 +130,13 @@ and `<svelte:boundary>` work.
 - Svelte 4 idioms: `on:`, `createEventDispatcher`, `<slot>`, `$:`, `export let`.
 - `bind:this` or a transition in a part, which Lynx can't have.
 
+### Custom renderers off the browser
+
+- svelte2tsx lowercases an element's attribute names unless they start with `on` or the namespace is
+  `foreign`, which Svelte 5 refuses: a custom namespace's camelCase props fail svelte-check.
+- A loader that compiles for a custom renderer adds Svelte's `development` condition itself; without
+  it Svelte runs its production build, whose errors are bare links.
+
 ## 2. How the primitives are built
 
 Read `contributing/architecture.md`, then Switch (`primitives-core/src/components/switch/`,

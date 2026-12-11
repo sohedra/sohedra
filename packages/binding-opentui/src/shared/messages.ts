@@ -58,9 +58,9 @@ const MESSAGES: { readonly [Code in MessageCode]: Entry<MessageDetails[Code]> } 
 			'Style an element with its own props, as in <box flexDirection="row" padding={1}> or <text fg="cyan">.',
 	},
 	no_renderer: {
-		message: () => "There is no renderer here: no app that render() started is running this code.",
+		message: () => "There is no renderer here: this component was mounted without render().",
 		fix: () =>
-			"Call useRenderer() and onKey() while a component of the app starts, at the top of its <script>, not in a handler or a timer.",
+			"Start the app with render() from @sohedra/opentui: it gives every component of the app its renderer.",
 	},
 };
 

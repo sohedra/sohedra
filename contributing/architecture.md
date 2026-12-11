@@ -6,14 +6,14 @@ before you add a package, a component or a unit.
 
 ## Packages
 
-| Package                                      | Holds                                                           | May import                                                      |
-| -------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
-| `modules/<name>`                             | A Lynx module any Lynx app can use, whatever its framework      | Nothing of this repository. Its `svelte` subpath imports Svelte |
-| `packages/lynx` (`@sohedra/lynx`)            | The binding: Svelte's custom renderer on Lynx, its build, tests | Nothing of this repository                                      |
-| `packages/binding-opentui`                   | The binding for OpenTUI in the terminal, its loaders, tests     | Nothing of this repository                                      |
-| `packages/primitives-core`                   | The components' state and decisions, for both platforms         | `svelte`, `svelte/reactivity`, `esm-env`, `@floating-ui/core`   |
-| `packages/primitives-web`, `primitives-lynx` | The components on one platform                                  | Core; Lynx's also the binding                                   |
-| `playgrounds/<name>`                         | Pages that run the packages on a phone or in a browser          | Any package                                                     |
+| Package                                         | Holds                                                           | May import                                                      |
+| ----------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| `modules/<name>`                                | A Lynx module any Lynx app can use, whatever its framework      | Nothing of this repository. Its `svelte` subpath imports Svelte |
+| `packages/lynx` (`@sohedra/lynx`)               | The binding: Svelte's custom renderer on Lynx, its build, tests | Nothing of this repository                                      |
+| `packages/binding-opentui` (`@sohedra/opentui`) | The binding for OpenTUI in the terminal, its loaders, tests     | Nothing of this repository                                      |
+| `packages/primitives-core`                      | The components' state and decisions, for both platforms         | `svelte`, `svelte/reactivity`, `esm-env`, `@floating-ui/core`   |
+| `packages/primitives-web`, `primitives-lynx`    | The components on one platform                                  | Core; Lynx's also the binding                                   |
+| `playgrounds/<name>`                            | Pages that run the packages on a phone or in a browser          | Any package                                                     |
 
 - A package that runs on both platforms says so in its manifest, as
   `"sohedra": { "runsOn": ["web", "lynx"] }`, and never imports a binding: it uses Svelte's own APIs

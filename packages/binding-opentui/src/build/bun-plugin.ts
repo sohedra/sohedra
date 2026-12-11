@@ -1,7 +1,7 @@
-// Runs components on Bun: `bun --preload @sohedra/opentui/bun
-// --conditions=svelte-custom-renderer app.ts`, or the same two in bunfig.toml. The condition gives
-// Svelte's client runtime instead of its server one; the plugin loads `.svelte`, `.svelte.js` and
-// `.svelte.ts` files compiled.
+// Runs components on Bun: `bun --preload @sohedra/opentui/bun --conditions=svelte-custom-renderer
+// --conditions=development app.ts`, or the same in bunfig.toml. The first condition gives Svelte's
+// client runtime instead of its server one, the second its messages in full (leave it out in
+// production); the plugin loads `.svelte`, `.svelte.js` and `.svelte.ts` files compiled.
 
 import { readFileSync } from "node:fs";
 
