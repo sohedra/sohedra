@@ -38,13 +38,7 @@
 	import { on } from "svelte/events";
 
 	import { attachFocusTarget, fieldValidationProps } from "../../foundation/form/index.js";
-	import {
-		activeElement,
-		attachmentProps,
-		getKeyInput,
-		ownerDocument,
-		Part,
-	} from "../../foundation/kernel/index.js";
+	import { attachmentProps, getKeyInput, Part } from "../../foundation/kernel/index.js";
 	import { numberFieldStateMapping } from "./number-field-attributes.js";
 	import { NumberFieldRootContext } from "./number-field-context.js";
 	import type { NumberFieldInputProps } from "./number-field-types.js";
@@ -155,10 +149,7 @@
 				"wheel",
 				(event) => {
 					const modifiers = { altKey: event.altKey, shiftKey: event.shiftKey };
-					const source = {
-						zoom: event.ctrlKey,
-						focused: activeElement(ownerDocument(element)) === element,
-					};
+					const source = { zoom: event.ctrlKey };
 					if (entry.wheel(event.deltaX, event.deltaY, modifiers, event, source)) {
 						event.preventDefault();
 					}

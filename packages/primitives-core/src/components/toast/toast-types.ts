@@ -144,16 +144,6 @@ export interface ToastMetadata<T extends PlatformTypes = PlatformTypes> {
 	readonly offsetY: number;
 }
 
-/** Where focus is, as the platform reads it against one element of the toasts. */
-export interface ToastFocusFacts<T extends PlatformTypes = PlatformTypes> {
-	/** The focused element: the document's body (or `null`) while no other element has focus. */
-	readonly element: T["element"] | null;
-	/** Whether focus is on the element read, or inside it. */
-	readonly inside: boolean;
-	/** Whether the focus shows as keyboard focus (`true` where the platform can't tell). */
-	readonly visible: boolean;
-}
-
 export interface ToastViewportState {
 	/** Whether toasts are expanded in the viewport. */
 	expanded: boolean;
@@ -288,10 +278,11 @@ export interface ToastProviderStoreProps {
 export interface ToastProviderStoreDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The platform: its clock for the timers and its focus for a closing toast's successor. */
 	readonly platform: Platform<T>;
-	/** The platform's reading of where focus is against `element` (the viewport, or a toast). */
-	readonly readFocus: (element: T["element"] | null) => ToastFocusFacts<T>;
-	/** Moves focus back to `element`, where it was before the toasts took it, without scrolling. */
-	readonly returnFocus: (element: T["element"]) => void;
+	/**
+	 * Moves focus back to `element`, where it was before the toasts took it, without scrolling.
+	 * Returns whether focus went there (a host that reports focus late: whether `element` takes it).
+	 */
+	readonly returnFocus: (element: T["element"]) => boolean;
 }
 
 /** What `updateToastInternal` does besides merging the update. */

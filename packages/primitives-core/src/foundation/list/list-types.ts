@@ -5,6 +5,7 @@ import type { FieldRootView } from "../form/index.js";
 import type {
 	AnyPlatformEvent,
 	ChangeEventDetails,
+	FocusFacts,
 	PlatformTypes,
 	REASONS,
 	GenericEventDetails,
@@ -143,11 +144,9 @@ export interface ListKeyResult<T extends PlatformTypes = PlatformTypes> {
 }
 
 /** What the platform knows about a key on the popup. */
-export interface ListPopupKeyFacts {
-	/** Whether focus rests inside the popup. */
-	readonly fromInside: boolean;
-	/** Whether focus rests inside the popup, but not on any item. */
-	readonly focusOutsideItems: boolean;
+export interface ListPopupKeyFacts<T extends PlatformTypes = PlatformTypes> {
+	/** The element the listener is on: the popup's focus element, or a popup nested in it. */
+	readonly element: T["element"];
 	/** Whether the listener is on the popup's focus element (not a popup nested in it). */
 	readonly onPopupFocusElement: boolean;
 	/**
@@ -155,6 +154,16 @@ export interface ListPopupKeyFacts {
 	 * handles its own Tab): Shift+Tab from there closes the list.
 	 */
 	readonly targetInPopup: boolean;
+}
+
+/** Where focus rested when a key went down, as the list reads it from the focus record. */
+export interface ListKeyOrigin {
+	/** Whether focus rests inside the element the key's listener is on. */
+	readonly fromInside: boolean;
+	/** Whether focus rests on no item. */
+	readonly focusOutsideItems: boolean;
+	/** Whether the listener is on the popup's focus element (not a popup nested in it). */
+	readonly onPopupFocusElement: boolean;
 }
 
 /** What the pointer did when it left an item. */
@@ -313,6 +322,8 @@ export interface ListNavigationDeps<T extends PlatformTypes = PlatformTypes> {
 	readonly scheduler: Scheduler;
 	/** How the platform moves focus to an item and brings it into view. */
 	readonly focus: ListFocus<T>;
+	/** Where focus is: a key enters the list at its ends from focus on a container. */
+	readonly focusRecord: FocusFacts<T>;
 }
 
 /** What the platform saw of a press on a list popup's trigger. */

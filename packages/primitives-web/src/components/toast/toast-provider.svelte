@@ -16,7 +16,7 @@
 
 	import { webPlatform, type WebTypes } from "../../foundation/kernel/index.js";
 	import { ToastProviderContext } from "./toast-context.js";
-	import { readToastFocus, returnToastFocus } from "./toast-focus.js";
+	import { returnToastFocus } from "./toast-focus.js";
 	import type { ToastProviderProps } from "./toast-types.js";
 
 	// 1. Props
@@ -25,7 +25,6 @@
 	// 2. Store and context
 	const provider = new ToastProviderStore<WebTypes>(() => ({ timeout, limit }), {
 		platform: webPlatform,
-		readFocus: readToastFocus,
 		returnFocus: returnToastFocus,
 	});
 	provider.connect();

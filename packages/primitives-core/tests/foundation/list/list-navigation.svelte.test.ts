@@ -13,22 +13,25 @@ import {
 	type ListPopupView,
 } from "../../../src/foundation/list/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform } from "../../kit/kit-fake-platform.js";
+import { createFakePlatform, fakeElement, moveFocus } from "../../kit/kit-fake-platform.js";
 import { itemFacts, keyInput, type ListItem } from "../../kit/kit-list.js";
 import { element, event } from "../../kit/kit-stand-ins.js";
 
 const ITEMS: readonly ListItem[] = [{ label: "a" }, { label: "b", disabled: true }, { label: "c" }];
 
+/** The popup's focus element, which the items sit in. */
+const POPUP = fakeElement("popup");
+
+/** A key on the popup's focus element. */
 const INSIDE: ListPopupKeyFacts = {
-	fromInside: true,
-	focusOutsideItems: false,
+	element: POPUP,
 	onPopupFocusElement: true,
 	targetInPopup: true,
 };
 
 const keydown = event("keydown");
-const trigger = element("trigger");
-const TRIGGER_SOURCE = { trigger, focusInside: true };
+const trigger = fakeElement("trigger");
+const TRIGGER_SOURCE = { trigger };
 
 interface SetupOptions {
 	props?: ListNavigationProps;
@@ -50,7 +53,7 @@ interface SetupOptions {
  */
 function setup(options: SetupOptions = {}) {
 	const items = options.items ?? [...ITEMS];
-	const elements = items.map((item) => element(item.label));
+	const elements = items.map((item) => fakeElement(item.label, POPUP));
 	const state = $state({
 		open: options.open ?? true,
 		activeIndex: options.activeIndex ?? null,
@@ -86,15 +89,28 @@ function setup(options: SetupOptions = {}) {
 		setOpen,
 		...options.popup,
 	};
-	const { scheduler } = createFakePlatform();
+	const platform = createFakePlatform();
+	const { scheduler } = platform;
 	const focus = options.focus ?? recordingFocus();
-	const nav = new ListNavigation(() => state.props, { popup, scheduler, focus });
+	const nav = new ListNavigation(() => state.props, {
+		popup,
+		scheduler,
+		focus,
+		focusRecord: platform.focus.record,
+	});
+	/** Focus moves to `target`, and the platform has reported it. */
+	const focusOn = (target: object) => {
+		moveFocus(platform, target);
+		scheduler.runMicrotasks();
+	};
+	// Focus starts on the first item.
+	focusOn(elements[0]!);
 	/** Adds an item, as one that registers after the opening. */
 	const addItem = (item: ListItem) => {
 		items.push(item);
-		elements.push(element(item.label));
+		elements.push(fakeElement(item.label, POPUP));
 	};
-	return { nav, state, navigate, setOpen, scheduler, elements, addItem, focus };
+	return { nav, state, navigate, setOpen, scheduler, elements, addItem, focus, focusOn };
 }
 
 /** Spies for how the platform moves focus. */
@@ -121,18 +137,19 @@ function openPopup(state: ReturnType<typeof setup>["state"]) {
 describe("ListNavigation", () => {
 	describe("keys on the popup", () => {
 		it("enters the list at its ends when focus rests on the container", () => {
-			const { nav, navigate } = setup();
-			expect(
-				nav.popupKeyDown(keyInput("ArrowUp"), { ...INSIDE, focusOutsideItems: true }, keydown),
-			).toEqual({ stop: true });
+			const { nav, navigate, focusOn } = setup();
+			focusOn(POPUP);
+			expect(nav.popupKeyDown(keyInput("ArrowUp"), INSIDE, keydown)).toEqual({ stop: true });
 			expect(navigate).toHaveBeenLastCalledWith(2, "keyboard", keydown);
 		});
 
 		it("asks the platform to focus the item when entering at an unchanged highlight", () => {
-			const { nav } = setup({ activeIndex: 2 });
-			expect(
-				nav.popupKeyDown(keyInput("ArrowUp"), { ...INSIDE, focusOutsideItems: true }, keydown),
-			).toEqual({ stop: true, focus: "item" });
+			const { nav, focusOn } = setup({ activeIndex: 2 });
+			focusOn(POPUP);
+			expect(nav.popupKeyDown(keyInput("ArrowUp"), INSIDE, keydown)).toEqual({
+				stop: true,
+				focus: "item",
+			});
 		});
 
 		it("steps onto aria-disabled items, over natively disabled ones, and stops at the end", () => {
@@ -278,7 +295,8 @@ describe("ListNavigation", () => {
 		});
 
 		it("enters the open list at its ends on an arrow while focus is on the trigger", () => {
-			const { nav, navigate } = setup({ props: { selectedIndex: 1 } });
+			const { nav, navigate, focusOn } = setup({ props: { selectedIndex: 1 } });
+			focusOn(trigger);
 			expect(nav.triggerKeyDown(keyInput("ArrowDown"), TRIGGER_SOURCE, keydown)).toEqual({
 				stop: true,
 			});
@@ -289,7 +307,7 @@ describe("ListNavigation", () => {
 
 		it("steps from the selected index on an arrow while focus is elsewhere", () => {
 			const { nav, navigate } = setup({ props: { selectedIndex: 1 } });
-			nav.triggerKeyDown(keyInput("ArrowDown"), { trigger, focusInside: false }, keydown);
+			nav.triggerKeyDown(keyInput("ArrowDown"), { trigger }, keydown);
 			expect(navigate).toHaveBeenLastCalledWith(2, "keyboard", keydown);
 		});
 

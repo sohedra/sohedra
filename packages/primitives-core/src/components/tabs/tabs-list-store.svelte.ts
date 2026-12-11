@@ -6,7 +6,6 @@ import type {
 	TabsTabMetadata,
 	TabsListStoreProps,
 	TabsListStoreDeps,
-	TabsHighlightFacts,
 } from "./tabs-types.js";
 
 // Disabled tabs stay focusable: navigation skips none of them.
@@ -77,10 +76,8 @@ export class TabsListStore<T extends PlatformTypes = PlatformTypes> {
 	 * not while focus is inside the list (navigation goes on from the focused tab), and never for
 	 * a disabled tab (the tab stop stays on an enabled one).
 	 */
-	takesHighlight(index: number, disabled: boolean, source: TabsHighlightFacts): boolean {
-		return (
-			index > -1 && this.roving.highlightedIndex !== index && !source.focusWithinList && !disabled
-		);
+	takesHighlight(index: number, disabled: boolean, focusWithinList: boolean): boolean {
+		return index > -1 && this.roving.highlightedIndex !== index && !focusWithinList && !disabled;
 	}
 
 	// 4. Intents

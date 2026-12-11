@@ -18,14 +18,13 @@
 	import { ACTIVE_COMPOSITE_ITEM } from "../../foundation/collection/index.js";
 	import { useRovingFocusItem } from "../../foundation/composite/index.js";
 	import {
-		activeElement,
 		attachmentProps,
 		attachRenderedId,
-		contains,
 		createChangeEventDetails,
 		mergePropsN,
 		ownerDocument,
 		Part,
+		webPlatform,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
 	import { tabsStateMapping } from "./tabs-attributes.js";
@@ -50,14 +49,7 @@
 		() => ({ value, disabled, id: partId(id, sohedraId(uid)) }),
 		{
 			list,
-			highlightSource: () => {
-				const listElement = list.element;
-				const focused = listElement ? activeElement(ownerDocument(listElement)) : null;
-				return {
-					focusWithinList:
-						listElement !== null && focused !== null && contains(listElement, focused),
-				};
-			},
+			focus: webPlatform.focus.record,
 		},
 	);
 	tab.connect();

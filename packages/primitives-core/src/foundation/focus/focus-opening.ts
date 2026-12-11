@@ -1,12 +1,12 @@
 // Opening a popup while its trigger has keyboard focus, and closing it when focus leaves: the
-// decisions, given where focus came from and went. The platform forwards the trigger's focus and
-// blur with what it measured.
+// decisions, read from the platform's focus record.
 
 import {
 	createChangeEventDetails,
 	type PlatformTypes,
 	REASONS,
 	type Scheduler,
+	FocusLeave,
 	Timeout,
 	type OpenChangeDetails,
 } from "../kernel/index.js";
@@ -15,7 +15,6 @@ import type {
 	FocusOpeningProps,
 	FocusOpeningDeps,
 	FocusOpenTarget,
-	FocusOpenBlur,
 	FocusEvent,
 } from "./focus-types.js";
 
@@ -33,6 +32,11 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 	// 2. Owned objects
 	readonly #timeout: Timeout;
 	readonly #handoverTimeout: Timeout;
+	readonly #scheduler: Scheduler;
+	readonly #leave: FocusLeave<T>;
+	// The blur being decided: where focus may go without closing the popup.
+	#isEnabledTrigger: (element: T["element"]) => boolean = () => false;
+	#cancelFocusCheck: (() => void) | null = null;
 	// Read when focus arrives and never rendered, so not reactive.
 	#blocked = false;
 	#blockedTrigger: T["element"] | null = null;
@@ -49,7 +53,23 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 			microtask: (callback) => scheduler().microtask(callback),
 			now: () => scheduler().now(),
 		};
+		this.#scheduler = current;
 		this.#timeout = new Timeout(current);
+		this.#leave = new FocusLeave<T>({
+			get focus() {
+				return deps.popup().platform.focus.record;
+			},
+			scheduler: current,
+			// The window's blur leaves focus on the trigger: the popup stays.
+			inside: (focus) => {
+				const popup = this.#popup();
+				return (
+					focus.within(popup.positionerElement) ||
+					focus.within(popup.anchorElement) ||
+					(focus.element !== null && this.#isEnabledTrigger(focus.element))
+				);
+			},
+		});
 		this.#handoverTimeout = new Timeout(current);
 	}
 
@@ -101,12 +121,12 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/**
-	 * The window lost focus while the trigger had it: returning to the page doesn't open a closed
-	 * popup.
+	 * The window lost focus. While the trigger has focus, returning to the page doesn't open a
+	 * closed popup. The window's blur leaves focus on its element, so the record is current.
 	 */
-	windowBlurred = (triggerFocused: boolean): void => {
+	windowBlurred = (): void => {
 		const popup = this.#popup();
-		if (!popup.open && triggerFocused) {
+		if (!popup.open && popup.platform.focus.record.within(popup.anchorElement)) {
 			this.#block(popup.anchorElement);
 		}
 	};
@@ -116,7 +136,10 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 		this.#reset();
 	};
 
-	/** Focus arrived on a trigger. */
+	/**
+	 * Focus arrived on a trigger. Whether it shows as keyboard focus is read from the platform's
+	 * focus record a microtask later: the platform writes it in the event's own task.
+	 */
 	focus = (event: FocusEvent<T>, target: FocusOpenTarget<T>): void => {
 		if (this.#blocked) {
 			if (this.#blockedTrigger === target.trigger) {
@@ -124,7 +147,18 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 			}
 			this.#reset();
 		}
-		if (!target.visible) {
+		this.#cancelFocusCheck?.();
+		const record = this.#popup().platform.focus.record;
+		this.#cancelFocusCheck = this.#scheduler.microtask(() => {
+			this.#cancelFocusCheck = null;
+			if (record.within(target.trigger)) {
+				this.#focused(event, target, record.visible);
+			}
+		});
+	};
+
+	#focused(event: FocusEvent<T>, target: FocusOpenTarget<T>, visible: boolean): void {
+		if (!visible) {
 			return;
 		}
 		const delay = this.#props().delay;
@@ -137,26 +171,35 @@ export class FocusOpening<T extends PlatformTypes = PlatformTypes> {
 				this.#change(true, event, target.trigger);
 			}
 		});
-	};
+	}
 
 	/**
-	 * Focus left a trigger. Where it went is measured after the window's own blur (`measure`, in a
-	 * task): the popup closes unless focus stays inside, moved to another trigger, or left the page.
+	 * Focus left a trigger. Where it went is read from the platform's focus record once it settles,
+	 * a task later: the popup closes unless focus is in the popup or the trigger (the window's blur
+	 * leaves it on the trigger), or on another enabled trigger (`isEnabledTrigger`), whose focus
+	 * decides.
 	 */
-	blur = (event: FocusEvent<T>, measure: () => FocusOpenBlur): void => {
+	blur = (event: FocusEvent<T>, isEnabledTrigger: (element: T["element"]) => boolean): void => {
 		this.#reset();
-		this.#timeout.start(0, () => {
-			const where = measure();
-			if (where.leftPage || where.inside || where.intoTrigger) {
-				return;
-			}
-			this.#change(false, event);
-		});
+		this.#cancelFocusCheck?.();
+		this.#cancelFocusCheck = null;
+		this.#timeout.clear();
+		this.#isEnabledTrigger = isEnabledTrigger;
+		this.#leave.blurred(() => this.#change(false, event));
 	};
 
 	/** Drops a pending open or close (the trigger went away). */
 	stop = (): void => {
+		this.#cancelFocusCheck?.();
+		this.#cancelFocusCheck = null;
+		this.#leave.entered();
 		this.#timeout.clear();
 		this.#handoverTimeout.clear();
 	};
+
+	// 5. Lifetime
+	/** Decides a blur's close once the focus record settles. Called once by the trigger. */
+	connect(): void {
+		this.#leave.connect();
+	}
 }

@@ -6,6 +6,7 @@ import type {
 	OpenChangeDetails,
 	Scheduler,
 	TreeService,
+	FocusService,
 	AnyPlatformEvent,
 	Emitter,
 	ChangeEventDetails,
@@ -72,7 +73,11 @@ export interface PopupBaseView<T extends PlatformTypes = PlatformTypes> {
 	readonly tree: PopupTree<T> | null;
 	/** The popup's node in {@link tree}. */
 	readonly nodeId: string | undefined;
-	readonly platform: { readonly scheduler: Scheduler; readonly tree: TreeService<T> };
+	readonly platform: {
+		readonly scheduler: Scheduler;
+		readonly tree: TreeService<T>;
+		readonly focus: Pick<FocusService<T>, "record">;
+	};
 	readonly open: boolean;
 	/** Whether the popup is in the document: open, or closing. */
 	readonly mounted: boolean;

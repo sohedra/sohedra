@@ -1,6 +1,11 @@
 import { untrack } from "svelte";
 
-import type { AnyPlatformEvent, PlatformTypes, Scheduler } from "../../foundation/kernel/index.js";
+import type {
+	AnyPlatformEvent,
+	FocusFacts,
+	PlatformTypes,
+	Scheduler,
+} from "../../foundation/kernel/index.js";
 import {
 	compareItemEquality,
 	findItemIndex,
@@ -24,6 +29,7 @@ export class ComboboxHighlight<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #combobox: ComboboxHighlightView<T>;
 	readonly #scheduler: Scheduler;
+	readonly #focus: FocusFacts<T>;
 
 	// 2. Owned objects
 	#activeIndex: number | null = $state(null);
@@ -40,6 +46,7 @@ export class ComboboxHighlight<T extends PlatformTypes = PlatformTypes> {
 	constructor(deps: ComboboxHighlightDeps<T>) {
 		this.#combobox = deps.combobox;
 		this.#scheduler = deps.scheduler;
+		this.#focus = deps.focus;
 	}
 
 	/** The highlighted item's index. */
@@ -235,7 +242,8 @@ export class ComboboxHighlight<T extends PlatformTypes = PlatformTypes> {
 		const mode = combobox.autoHighlight;
 		const empty = combobox.inputText.trim() === "";
 		if (pending.hasQuery) {
-			if (!mode || empty || (combobox.inline && mode !== "always" && !view.inputFocused())) {
+			const inputFocused = this.#focus.within(combobox.elements.input);
+			if (!mode || empty || (combobox.inline && mode !== "always" && !inputFocused)) {
 				this.#pending = null;
 			} else if (
 				navigable &&

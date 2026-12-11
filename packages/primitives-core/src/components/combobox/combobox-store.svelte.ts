@@ -437,6 +437,7 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 		this.navigation = new ComboboxNavigation<T>(props, {
 			combobox: this,
 			scheduler,
+			focus: platform.focus.record,
 			listFocus: deps.listFocus,
 			changeEvent: deps.changeEvent,
 		});

@@ -1,11 +1,12 @@
 // The web platform: core's Platform contract on the DOM, the values every copy of the library on a
 // page shares, and the web's platform types.
-import type {
-	CollatorOptions,
-	FocusOptions as PlatformFocusOptions,
-	NumberFormatOptions,
-	Platform,
-	Scheduler,
+import {
+	FocusMirror,
+	type CollatorOptions,
+	type FocusOptions as PlatformFocusOptions,
+	type NumberFormatOptions,
+	type Platform,
+	type Scheduler,
 } from "@sohedra/primitives-core/foundation/kernel";
 
 import { observeOrder } from "./kernel-order.js";
@@ -170,6 +171,15 @@ export function pageShared<V extends object>(page: object, key: string, create: 
 }
 
 /**
+ * Where focus is on the page. Made once, outside any reaction, so every read tracks it; the windows
+ * parts attach in write it (`observeFocusIn`).
+ */
+export const webFocusRecord = /* @__PURE__ */ new FocusMirror<WebTypes>({
+	scheduler: webScheduler,
+	tree: { contains },
+});
+
+/**
  * The web platform every root part passes to its store. Marked pure, so an entry whose parts pass
  * no platform leaves it and the functions it holds out of the bundle.
  */
@@ -177,7 +187,10 @@ export const webPlatform: Platform<WebTypes> = /* @__PURE__ */ Object.freeze({
 	scheduler: webScheduler,
 	order: /* @__PURE__ */ Object.freeze({ compare, observe: observeOrder }),
 	tree: /* @__PURE__ */ Object.freeze({ contains }),
-	focus: /* @__PURE__ */ Object.freeze({ focus }),
+	focus: /* @__PURE__ */ Object.freeze({
+		focus,
+		record: webFocusRecord,
+	}),
 	locale: /* @__PURE__ */ Object.freeze({ numberFormat, collator }),
 	form: /* @__PURE__ */ Object.freeze({ requestSubmit }),
 });

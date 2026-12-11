@@ -52,7 +52,7 @@ function setup(listProps: { activateOnFocus?: boolean } = {}) {
 		list.connect();
 		tab = new TabsTabStore<FakeTypes>(() => tabProps, {
 			list,
-			highlightSource: () => ({ focusWithinList: false }),
+			focus: platform.focus.record,
 		});
 		indicator = new TabsIndicatorStore<FakeTypes>({ list });
 	});

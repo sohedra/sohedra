@@ -1,5 +1,10 @@
 import { CollectionItem } from "../../foundation/collection/index.js";
-import { ClaimedValue, type PlatformTypes, watch } from "../../foundation/kernel/index.js";
+import {
+	ClaimedValue,
+	type FocusFacts,
+	type PlatformTypes,
+	watch,
+} from "../../foundation/kernel/index.js";
 import type { TabsListStore } from "./tabs-list-store.svelte.js";
 import type { TabsStore } from "./tabs-store.svelte.js";
 import type {
@@ -8,7 +13,6 @@ import type {
 	TabsTabState,
 	TabsTabStoreProps,
 	TabsTabStoreDeps,
-	TabsHighlightFacts,
 } from "./tabs-types.js";
 
 /**
@@ -20,7 +24,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 	// 1. Inputs
 	readonly #props: () => TabsTabStoreProps;
 	readonly #list: TabsListStore<T>;
-	readonly #highlightSource: () => TabsHighlightFacts;
+	readonly #focus: FocusFacts<T>;
 	/**
 	 * Whether the tab was the first enabled one to render: it holds the tab stop before it registers
 	 * (on the server, and until hydration) while no tab is selected.
@@ -81,7 +85,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 	constructor(props: () => TabsTabStoreProps, deps: TabsTabStoreDeps<T>) {
 		this.#props = props;
 		this.#list = deps.list;
-		this.#highlightSource = deps.highlightSource;
+		this.#focus = deps.focus;
 		this.renderedId = new ClaimedValue<string>({ reserved: props().id, expected: () => true });
 		this.entry = new CollectionItem<T, TabsTabMetadata>(() => ({ metadata: this.metadata }), {
 			collection: deps.list.roving.collection,
@@ -155,12 +159,15 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 	 * active, after the value changed from outside the list; a change a key on it made is the
 	 * roving tab stop's own.
 	 */
-	syncHighlight = (index: number, source: TabsHighlightFacts): void => {
+	syncHighlight = (index: number): void => {
 		if (this.#navigating) {
 			this.#navigating = false;
 			return;
 		}
-		if (this.active && this.#list.takesHighlight(index, this.disabled, source)) {
+		if (
+			this.active &&
+			this.#list.takesHighlight(index, this.disabled, this.#focus.within(this.#list.element))
+		) {
 			this.#list.roving.highlight(index);
 		}
 	};
@@ -180,7 +187,7 @@ export class TabsTabStore<T extends PlatformTypes = PlatformTypes> {
 				() => this.#list.roving.highlightedIndex,
 				() => this.disabled,
 			],
-			([, index]) => this.syncHighlight(index, this.#highlightSource()),
+			([, index]) => this.syncHighlight(index),
 		);
 	}
 }

@@ -3,8 +3,8 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `74d77f86` (2026-12-11, the types move and the one-word-per-role renames). Until a
-review moves it, `scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `59c7ab89` (2026-12-11, the platform focus record). Until a review moves it,
+`scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
@@ -54,6 +54,11 @@ review moves it, `scripts/expert-scope.ts` reports what changed since.
   popup's wirings read one `PopupView`, a part's state comes from core, and lifetime work stops with
   `stop()`. The Lynx parts follow core as it is when they move in.
 - **The newest `Intl` polyfill leaves a page blank.**
+- **The focus record's settle wait on a phone is unmeasured:** whether input B's `focus` reaches the
+  background thread before a 0 ms timer started in A's `blur` (Android and iOS, taps and
+  `invoke("focus")`) decides the wait the Lynx host sets. Measure it with the Lynx focus writer.
+- **Lynx on desktop:** whether generic `focus` and `blur` on views can be heard page-wide is
+  unchecked.
 - **The layout check treats `import { type A } from …` as erased,** but under `verbatimModuleSyntax`
   it loads the module. Only `no-import-type-side-effects` in the lint config keeps a rules file from
   reaching runes that way; counting it as a value import would close it.

@@ -20,4 +20,7 @@ beforeEach(async () => {
 	// The tester frame holds the page's focus, as a page a user types into does: Playwright's Tab
 	// goes to the top page otherwise, and Firefox's first Tab there focuses the frame itself.
 	window.focus();
+	// A test that dispatched the window's blur leaves the focus record thinking the window lost
+	// focus: the focus the window holds is reported again.
+	window.dispatchEvent(new FocusEvent("focus"));
 });

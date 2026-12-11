@@ -10,7 +10,6 @@ export type {
 	ToastCloseState,
 	ToastContentState,
 	ToastDescriptionState,
-	ToastFocusFacts,
 	ToastManagerAddOptions,
 	ToastManagerEvent,
 	ToastManagerEventOptions,
@@ -38,4 +37,4 @@ export type {
 	ViewportActivityDeps,
 	ToastViewportView,
 } from "./toast-types.js";
-export { ViewportActivity } from "./toast-viewport-activity.js";
+export { ViewportActivity } from "./toast-viewport-activity.svelte.js";

@@ -12,6 +12,7 @@ import {
 import {
 	type AnyPlatformEvent,
 	createChangeEventDetails,
+	type FocusFacts,
 	type KeyFacts,
 	type PlatformEvent,
 	type PlatformTypes,
@@ -28,6 +29,7 @@ import type {
 	ListItemLeaveFacts,
 	ListKeyResult,
 	ListNavigationProps,
+	ListKeyOrigin,
 	ListPopupKeyFacts,
 	ListCursor,
 	ListPopupView,
@@ -51,6 +53,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	readonly #popup: ListPopupView<T>;
 	readonly #scheduler: Scheduler;
 	readonly #focus: ListFocus<T>;
+	readonly #focusRecord: FocusFacts<T>;
 	readonly #cursor: ListCursor;
 	// Bookkeeping nothing renders: the open and mounted values the last update settled on, and the
 	// pending first highlight.
@@ -89,6 +92,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		this.#popup = deps.popup;
 		this.#scheduler = deps.scheduler;
 		this.#focus = deps.focus;
+		this.#focusRecord = deps.focusRecord;
 		this.#cursor = {
 			index: props().selectedIndex ?? -1,
 			key: null,
@@ -216,7 +220,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	 */
 	popupKeyDown = (
 		input: KeyFacts,
-		source: ListPopupKeyFacts,
+		source: ListPopupKeyFacts<T>,
 		event: PlatformEvent<T, typeof REASONS.listNavigation>,
 	): ListKeyResult<T> => {
 		if (!this.enabled) {
@@ -231,18 +235,24 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 			this.#popup.setOpen(false, details);
 			return details.isCanceled ? { stop: true } : { stop: true, focus: this.#returnFocus() };
 		}
-		return this.#listKeyDown(input, source, event);
+		const focus = this.#focusRecord;
+		const origin: ListKeyOrigin = {
+			fromInside: focus.within(source.element),
+			focusOutsideItems: !this.#popup.collection.elements.some((item) => focus.within(item)),
+			onPopupFocusElement: source.onPopupFocusElement,
+		};
+		return this.#listKeyDown(input, origin, event);
 	};
 
 	/**
-	 * A key on the trigger. `focusInside` says whether focus rests in the trigger rather than on an
-	 * item. A main-axis arrow, Enter or Space that opens the list opens it through the popup; a
+	 * A key on the trigger. Focus resting in the trigger rather than on an item counts as inside.
+	 * A main-axis arrow, Enter or Space that opens the list opens it through the popup; a
 	 * nested list opens on its parent's cross-axis key instead. With virtual focus, the keys on the
 	 * element holding focus (a filter input) navigate the open list.
 	 */
 	triggerKeyDown = (
 		input: KeyFacts,
-		source: { readonly trigger: T["element"]; readonly focusInside: boolean },
+		source: { readonly trigger: T["element"] },
 		event: PlatformEvent<T, typeof REASONS.listNavigation>,
 	): ListKeyResult<T> => {
 		if (!this.enabled) {
@@ -254,11 +264,10 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 		const parentOrientation = props.parentOrientation ?? "vertical";
 		this.#cursor.pointerModality = false;
 		if (this.#virtual && open && !nested) {
-			const fromFocus: ListPopupKeyFacts = {
-				fromInside: source.focusInside,
+			const fromFocus: ListKeyOrigin = {
+				fromInside: this.#focusRecord.within(source.trigger),
 				focusOutsideItems: true,
 				onPopupFocusElement: false,
-				targetInPopup: false,
 			};
 			return this.#listKeyDown(input, fromFocus, event);
 		}
@@ -300,11 +309,10 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 			this.#openFromKey(source.trigger, event);
 			return { stop: true };
 		}
-		const fromTrigger: ListPopupKeyFacts = {
-			fromInside: source.focusInside,
+		const fromTrigger: ListKeyOrigin = {
+			fromInside: this.#focusRecord.within(source.trigger),
 			focusOutsideItems: true,
 			onPopupFocusElement: false,
-			targetInPopup: false,
 		};
 		const result = { ...this.#listKeyDown(input, fromTrigger, event), stop: true };
 		this.#navigate("keyboard", event);
@@ -353,7 +361,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	// A key on the popup, or an arrow on the trigger of the open list.
 	#listKeyDown(
 		input: KeyFacts,
-		source: ListPopupKeyFacts,
+		source: ListKeyOrigin,
 		event: PlatformEvent<T, typeof REASONS.listNavigation>,
 	): ListKeyResult<T> {
 		const cursor = this.#cursor;

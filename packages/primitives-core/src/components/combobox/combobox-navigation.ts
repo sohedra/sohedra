@@ -32,9 +32,9 @@ export class ComboboxNavigation<T extends PlatformTypes = PlatformTypes> {
 
 	/** Pure: reads no context. */
 	constructor(props: () => ComboboxNavigationProps, deps: ComboboxNavigationDeps<T>) {
-		const { combobox, scheduler } = deps;
+		const { combobox, scheduler, focus } = deps;
 		this.#selectedIndex = new ComboboxSelectedIndex(combobox);
-		this.highlight = new ComboboxHighlight<T>({ combobox, scheduler });
+		this.highlight = new ComboboxHighlight<T>({ combobox, scheduler, focus });
 		const highlight = this.highlight;
 		this.highlightReport = new ListHighlightReport<T>(
 			() => ({
@@ -91,7 +91,7 @@ export class ComboboxNavigation<T extends PlatformTypes = PlatformTypes> {
 					selectedIndex: this.selectedIndex,
 					queryChanged: combobox.inputQuery.changedAfterOpen,
 				}),
-			{ popup: listPopup, scheduler, focus: deps.listFocus },
+			{ popup: listPopup, scheduler, focus: deps.listFocus, focusRecord: focus },
 		);
 	}
 

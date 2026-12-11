@@ -38,6 +38,7 @@
 	// 2. Store and context
 	const provider = ToastProviderContext.get("Toast.Viewport");
 	const activity = new ViewportActivity<WebTypes>({ provider });
+	activity.connect();
 
 	// 4. Own wiring
 	const viewport = () => provider.viewport as HTMLElement | null;
@@ -89,38 +90,6 @@
 	};
 
 	const attachments = attachmentProps(attachRef<HTMLElement>(provider.setViewport));
-
-	// The window's focus, while the viewport is mounted: a toast added in the background waits.
-	$effect(() => {
-		const element = viewport();
-		if (!element) {
-			return;
-		}
-		const win = ownerWindow(element);
-
-		function onWindowBlur(event: FocusEvent) {
-			if (getTarget(event) === win) {
-				activity.windowBlurred();
-			}
-		}
-
-		// Element focus reaches this capture listener too, as when a press focuses a toast while
-		// nothing had focus.
-		function onWindowFocus(event: FocusEvent) {
-			if (!event.relatedTarget) {
-				activity.windowFocused();
-			}
-		}
-
-		const offs = [
-			on(win, "blur", onWindowBlur, { capture: true }),
-			on(win, "focus", onWindowFocus, { capture: true }),
-		];
-		return () => {
-			offs.forEach((off) => off());
-			activity.disconnect();
-		};
-	});
 
 	// F6 and touches outside, while toasts exist.
 	$effect(() => {

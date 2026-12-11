@@ -5,7 +5,7 @@ import { flushSync } from "svelte";
 import { TooltipStore, type TooltipStoreProps } from "../../src/components/tooltip/index.js";
 import { bound, type PlatformTypes } from "../../src/foundation/kernel/index.js";
 import { root } from "./kit-effects.svelte.js";
-import { createFakePlatform } from "./kit-fake-platform.js";
+import { createFakePlatform, type FakePlatform } from "./kit-fake-platform.js";
 import { event } from "./kit-stand-ins.js";
 
 type Props = TooltipStoreProps<unknown, PlatformTypes> & { open: boolean | undefined };
@@ -20,7 +20,10 @@ export const TRIGGER_DATA = { payload: undefined, closeOnClick: true, closeDelay
  * A TooltipStore over `$state` props with `open` bound to them, on a fake platform, connected in an
  * effect root that the test's end destroys.
  */
-export function createTooltip(initial: Partial<TooltipProps> = {}) {
+export function createTooltip(
+	initial: Partial<TooltipProps> = {},
+	platform: FakePlatform = createFakePlatform(),
+) {
 	const props = $state<TooltipProps>({
 		open: undefined,
 		defaultOpen: undefined,
@@ -33,7 +36,6 @@ export function createTooltip(initial: Partial<TooltipProps> = {}) {
 		trackCursorAxis: undefined,
 		...initial,
 	});
-	const platform = createFakePlatform();
 	const store = new TooltipStore(() => props, {
 		open: bound(
 			() => props.open,
@@ -47,5 +49,5 @@ export function createTooltip(initial: Partial<TooltipProps> = {}) {
 	});
 	root(() => store.connect());
 	flushSync();
-	return { props, store, scheduler: platform.scheduler };
+	return { props, store, platform, scheduler: platform.scheduler };
 }

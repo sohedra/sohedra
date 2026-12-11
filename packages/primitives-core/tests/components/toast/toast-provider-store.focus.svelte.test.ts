@@ -4,59 +4,65 @@ import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
 import { ToastProviderStore } from "../../../src/components/toast/toast-provider-store.svelte.js";
-import type {
-	ToastFocusFacts,
-	ToastProviderStoreProps,
-} from "../../../src/components/toast/toast-types.js";
-import { ViewportActivity } from "../../../src/components/toast/toast-viewport-activity.js";
+import type { ToastProviderStoreProps } from "../../../src/components/toast/toast-types.js";
+import { ViewportActivity } from "../../../src/components/toast/toast-viewport-activity.svelte.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform } from "../../kit/kit-fake-platform.js";
+import {
+	createFakePlatform,
+	fakeElement,
+	leaveFocus,
+	moveFocus,
+} from "../../kit/kit-fake-platform.js";
 
-function setup() {
-	// The fake tree: each element's parent, and the element focus is on.
-	const parents = new Map<object, object | null>();
-	let active: object | null = null;
-	let visible = false;
-	/** An element named `name` (the spies' matchers compare by value) under `parent`. */
-	const element = (name: string, parent: object | null): object => {
-		const created = { name };
-		parents.set(created, parent);
-		return created;
-	};
-	/** Moves focus to `target`; `keyboard`: it shows as keyboard focus. */
+/** `settleWait`: the platform can't say where focus went on a blur (`FocusMirrorDeps`). */
+function setup(settleWait?: number) {
+	/** The user moves focus to `target`; `keyboard`: it shows as keyboard focus. */
 	const focusOn = (target: object, keyboard: boolean) => {
-		active = target;
-		visible = keyboard;
+		moveFocus(platform, target, { visible: keyboard });
+		platform.scheduler.runMicrotasks();
 	};
-	const readFocus = (container: object | null): ToastFocusFacts => {
-		let inside = false;
-		for (let node = active; node && !inside; node = parents.get(node) ?? null) {
-			inside = node === container;
-		}
-		return { element: active, inside, visible };
-	};
-	const focus = vi.fn((target: object) => focusOn(target, true));
-	const returnFocus = vi.fn((target: object) => focusOn(target, visible));
+	const focus = vi.fn((target: object) => moveFocus(platform, target));
+	const returnFocus = vi.fn((target: object) => {
+		moveFocus(platform, target, { visible: platform.focus.record.visible });
+		return true;
+	});
 
 	const props = $state<ToastProviderStoreProps>({ timeout: 0, limit: 3 });
-	const platform = createFakePlatform({ focus: { focus } });
-	const store = new ToastProviderStore(() => props, { platform, readFocus, returnFocus });
+	const platform = createFakePlatform({ focus: { focus }, settleWait });
+	const store = new ToastProviderStore(() => props, { platform, returnFocus });
 	root(() => store.connect());
 	flushSync();
 	const intent = new ViewportActivity({ provider: store });
 
-	const page = element("page", null);
-	const viewport = element("viewport", page);
-	const button = element("button", page);
+	const page = fakeElement("page");
+	const viewport = fakeElement("viewport", page);
+	const button = fakeElement("button", page);
 	store.setViewport(viewport);
 	/** Adds the toast `id` with its element. */
 	const add = (id: string): object => {
-		const toast = element(id, viewport);
+		const toast = fakeElement(id, viewport);
 		store.addToast({ id });
 		store.updateToastInternal(id, { ref: { current: toast } });
 		return toast;
 	};
-	return { store, intent, focus, returnFocus, focusOn, add, page, viewport, button };
+	/** The platform has reported every focus move, and the effects ran. */
+	const settle = () => {
+		platform.scheduler.runMicrotasks();
+		flushSync();
+	};
+	return {
+		store,
+		intent,
+		focus,
+		returnFocus,
+		focusOn,
+		settle,
+		add,
+		page,
+		viewport,
+		button,
+		platform,
+	};
 }
 
 describe("ToastProviderStore focus", () => {
@@ -104,7 +110,7 @@ describe("ToastProviderStore focus", () => {
 		});
 
 		it("returns focus to the F6 origin when the press came under keyboard focus inside", () => {
-			const { store, intent, returnFocus, focusOn, add, button, page } = setup();
+			const { store, intent, returnFocus, focusOn, settle, add, button, page } = setup();
 			const toast = add("a");
 			focusOn(page, false);
 			intent.pointerPressed(false);
@@ -118,6 +124,7 @@ describe("ToastProviderStore focus", () => {
 
 			expect(returnFocus).toHaveBeenCalledTimes(1);
 			expect(returnFocus).toHaveBeenCalledWith(button);
+			settle();
 			expect(store.prevFocusElement).toBe(null);
 		});
 
@@ -136,23 +143,43 @@ describe("ToastProviderStore focus", () => {
 
 	describe("returning focus to the F6 origin", () => {
 		it("forgets the origin once focus has left the viewport", () => {
-			const { store, returnFocus, focusOn, viewport, button } = setup();
+			const { store, returnFocus, focusOn, settle, viewport, button } = setup();
 			store.setPrevFocusElement(button);
 			focusOn(viewport, true);
 
 			expect(store.restoreFocusToPrevElement()).toBe(true);
 
 			expect(returnFocus).toHaveBeenCalledWith(button);
+			settle();
+			expect(store.prevFocusElement).toBe(null);
+		});
+
+		it("forgets the origin once a host that moves focus late reports it outside", () => {
+			const { store, returnFocus, focusOn, settle, viewport, button, platform } = setup(50);
+			store.setPrevFocusElement(button);
+			focusOn(viewport, true);
+			returnFocus.mockImplementation(() => {
+				leaveFocus(platform);
+				return true;
+			});
+
+			expect(store.restoreFocusToPrevElement()).toBe(true);
+			settle();
+			expect(store.prevFocusElement).toBe(button);
+
+			moveFocus(platform, button);
+			settle();
 			expect(store.prevFocusElement).toBe(null);
 		});
 
 		it("keeps the origin while focus can't leave the viewport", () => {
-			const { store, returnFocus, focusOn, viewport, button } = setup();
+			const { store, returnFocus, focusOn, settle, viewport, button } = setup();
 			store.setPrevFocusElement(button);
 			focusOn(viewport, true);
-			returnFocus.mockImplementation(() => {});
+			returnFocus.mockImplementation(() => false);
 
 			expect(store.restoreFocusToPrevElement()).toBe(false);
+			settle();
 
 			expect(store.prevFocusElement).toBe(button);
 		});

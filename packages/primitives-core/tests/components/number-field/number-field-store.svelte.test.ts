@@ -19,7 +19,7 @@ import {
 	REASONS,
 } from "../../../src/foundation/kernel/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform } from "../../kit/kit-fake-platform.js";
+import { createFakePlatform, fakeElement, moveFocus } from "../../kit/kit-fake-platform.js";
 import { intlLocale } from "../../kit/kit-intl-locale.js";
 
 const event = { type: "event" } as unknown;
@@ -71,7 +71,7 @@ function setup(
 			platform,
 		});
 	});
-	return { props, store, destroy };
+	return { props, store, platform, destroy };
 }
 
 const change = (reason: Parameters<typeof createChangeEventDetails>[0], direction?: 1 | -1) =>
@@ -274,7 +274,11 @@ describe("NumberFieldTextEntry", () => {
 	});
 
 	it("steps on the wheel only with allowWheelScrub", () => {
-		const { props, store, destroy } = setup({ defaultValue: 1 });
+		const { props, store, platform, destroy } = setup({ defaultValue: 1 });
+		const input = fakeElement("input");
+		store.attachInput(input);
+		moveFocus(platform, input);
+		platform.scheduler.runMicrotasks();
 		expect(store.textEntry.wheel(0, -100, {}, event)).toBe(false);
 		props.allowWheelScrub = true;
 		expect(store.textEntry.wheel(0, -100, {}, event)).toBe(true);
@@ -396,11 +400,17 @@ describe("NumberField text events", () => {
 	});
 
 	it("wheel steps nothing on a pinch-zoom or while the input isn't focused", () => {
-		const { store, destroy } = setup({ defaultValue: 1, allowWheelScrub: true });
-		expect(store.textEntry.wheel(0, -100, {}, event, { zoom: true, focused: true })).toBe(false);
-		expect(store.textEntry.wheel(0, -100, {}, event, { zoom: false, focused: false })).toBe(false);
+		const { store, platform, destroy } = setup({ defaultValue: 1, allowWheelScrub: true });
+		const input = fakeElement("input");
+		store.attachInput(input);
+		moveFocus(platform, fakeElement("outside"));
+		platform.scheduler.runMicrotasks();
+		expect(store.textEntry.wheel(0, -100, {}, event, { zoom: false })).toBe(false);
+		moveFocus(platform, input);
+		platform.scheduler.runMicrotasks();
+		expect(store.textEntry.wheel(0, -100, {}, event, { zoom: true })).toBe(false);
 		expect(store.value).toBe(1);
-		expect(store.textEntry.wheel(0, -100, {}, event, { zoom: false, focused: true })).toBe(true);
+		expect(store.textEntry.wheel(0, -100, {}, event, { zoom: false })).toBe(true);
 		expect(store.value).toBe(2);
 		destroy();
 	});

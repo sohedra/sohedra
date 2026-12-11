@@ -6,7 +6,7 @@ package (`svelte` `~5.59.0` as a dev dependency). The primitives' peer range is 
 (raised from 5.57 on 2026-12-03, since the code relies on 5.59 timing). Lynx packages pin `~5.59.0`,
 because custom renderers are experimental.
 
-Last checked: 2026-11-28, against `node_modules/svelte` 5.59.0 (exports checked: `createContext`,
+Last checked: 2026-12-11, against `node_modules/svelte` 5.59.0 (exports checked: `createContext`,
 `getAbortSignal`, `fork`, `settled`, `hydratable`, `createRawSnippet`, `flushSync`, `tick`,
 `untrack`; `svelte/attachments`: `createAttachmentKey`, `fromAction`; declaration tags in the
 parser).
@@ -51,6 +51,7 @@ A read becomes a dependency exactly when a reaction is running and no `untrack` 
 | Attribute setters, bindings                                                                                                                                 | No                    |
 | Promise callbacks, `queueMicrotask`, timers, `requestAnimationFrame`, events the browser dispatches                                                         | No                    |
 | A listener we add with `addEventListener`, for an event a reaction fires synchronously (`focus()`, `click()`, `dispatchEvent`, a removal that fires `blur`) | Yes, by that reaction |
+| A listener added with `on()` from `svelte/events`, for any event                                                                                            | No                    |
 
 `untrack(fn)` only turns tracking off around `fn`, and `$effect.tracking()` is the same condition,
 so it tells you exactly whether an `untrack` at that spot does anything.

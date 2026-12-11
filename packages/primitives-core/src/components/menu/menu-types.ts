@@ -21,6 +21,7 @@ import type {
 	LocaleService,
 	Scheduler,
 	OrderService,
+	FocusFacts,
 	InteractionEventType,
 } from "../../foundation/kernel/index.js";
 import type {
@@ -850,6 +851,8 @@ export interface MenuNavigationDeps<T extends PlatformTypes> {
 	readonly order: OrderService<T>;
 	/** How the platform moves focus to an item and brings it into view. */
 	readonly listFocus: ListFocus<T>;
+	/** Where focus is on the platform. */
+	readonly focusRecord: FocusFacts<T>;
 	/** The platform's event for a change no event caused: a highlight an opening sets. */
 	readonly changeEvent: () => PlatformEvent<T, typeof REASONS.none>;
 	/** Where the popup hands the keys it leaves: the active trigger's relay, else the parent's. */

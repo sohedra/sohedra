@@ -3,7 +3,6 @@ import type {
 	FieldRootView,
 	FieldsetView,
 	LabelableView,
-	TextInputFacts,
 } from "../../foundation/form/index.js";
 import type {
 	ChangeEventDetails,
@@ -225,15 +224,6 @@ export interface OTPFieldStoreDeps<T extends PlatformTypes> {
 	readonly defaultId: string;
 	/** The platform: the slots' order, focus, the leave wait and form submission. */
 	readonly platform: Platform<T>;
-}
-
-/** The facts a platform passes when a slot loses focus. */
-export interface OTPFieldSlotBlurFacts extends TextInputFacts {
-	/**
-	 * Whether focus moved to an element inside the root (another slot). A platform that cannot tell
-	 * leaves it out: the field then waits for a slot to take focus before it counts as left.
-	 */
-	readonly insideRoot?: boolean | undefined;
 }
 
 /** What an OTPField.Input is given once, when it is built. */

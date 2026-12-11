@@ -15,11 +15,11 @@ import {
 	callUser,
 	Controllable,
 	createGenericEventDetails,
+	FocusLeave,
 	type Platform,
 	type PlatformEvent,
 	type PlatformTypes,
 	REASONS,
-	Timeout,
 	UserChanges,
 	warn,
 	watch,
@@ -34,7 +34,6 @@ import type {
 	OTPFieldRootState,
 	OTPFieldStoreProps,
 	OTPFieldStoreDeps,
-	OTPFieldSlotBlurFacts,
 	OTPValidationType,
 } from "./otp-field-types.js";
 
@@ -59,6 +58,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #value: Controllable<string>;
 	/** The slots, in document order. */
 	readonly slots: OrderedItems<T>;
+	readonly #leave: FocusLeave<T>;
 	/** The OTP field as its Field sees it: the value, focused through the first slot. */
 	readonly link: FieldControlLink<T>;
 	/** The labelable the OTP field is in. */
@@ -69,8 +69,6 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	readonly labels: ControlLabels;
 	/** Typing, pasting, autofill and keys in the slots. */
 	readonly textEntry: OTPFieldTextEntry<T>;
-	/** The wait after a slot lost focus without saying where focus went (see `slotFocusOut`). */
-	readonly #leaveTimeout: Timeout;
 
 	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
 	#focused = $state(false);
@@ -161,6 +159,12 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 			state: "value",
 		});
 		this.slots = new OrderedItems<T>({ order: deps.platform.order });
+		this.#leave = new FocusLeave<T>({
+			focus: deps.platform.focus.record,
+			scheduler: deps.platform.scheduler,
+			// The window's blur leaves the field too, though the slot keeps the page's focus.
+			inside: (focus) => focus.appFocused && focus.within(this.#root),
+		});
 		this.link = new FieldControlLink(
 			() => ({
 				value: this.value,
@@ -184,7 +188,6 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 			sourceId: this.controlId.value,
 		}));
 		this.textEntry = new OTPFieldTextEntry<T>({ root: this });
-		this.#leaveTimeout = new Timeout(deps.platform.scheduler);
 		this.#focusedIndex = Math.min(this.value.length, this.length - 1);
 	}
 
@@ -362,8 +365,8 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	 * whether the platform selects the slot's character (`false` when the slot handed focus on).
 	 */
 	slotFocusIn = (owner: FocusHolder, index: number, source: TextInputFacts): boolean => {
-		// Focus is still inside the field: a slot that lost it without saying where has not left.
-		this.#leaveTimeout.clear();
+		// Focus is still inside the field: a slot that lost it has not left.
+		this.#leave.entered();
 		if (source.prevented || this.disabled) {
 			return false;
 		}
@@ -372,19 +375,13 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/**
-	 * A slot lost focus. A prevented blur, or a move to another slot (`insideRoot`), keeps the
-	 * focused state; otherwise focus left the field. When the platform cannot say where focus went,
-	 * the field counts as left only if no slot takes focus within a 0 ms timeout.
+	 * A slot lost focus. A prevented blur keeps the focused state; otherwise the field is left once
+	 * the platform's focus record settles outside the root, unless a slot takes focus first.
 	 */
-	slotFocusOut = (source: OTPFieldSlotBlurFacts): void => {
-		if (source.prevented || source.insideRoot) {
-			return;
+	slotFocusOut = (source: TextInputFacts): void => {
+		if (!source.prevented) {
+			this.#leave.blurred(() => this.focusLeft());
 		}
-		if (source.insideRoot === undefined) {
-			this.#leaveTimeout.start(0, () => this.focusLeft());
-			return;
-		}
-		this.focusLeft();
 	};
 
 	/** Focus left the field: touches it and, in `onBlur` mode, validates the value. */
@@ -468,8 +465,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		this.#value.connect();
 		this.link.connect();
 		this.controlId.connect();
-		// The wait for focus to come back to a slot never outlives the field.
-		$effect(() => this.#leaveTimeout.clear);
+		this.#leave.connect();
 		// A change's queued focus and completion apply once its value is the value.
 		watch(
 			() => this.value,

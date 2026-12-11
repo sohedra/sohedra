@@ -20,7 +20,13 @@ import {
 } from "../../../src/foundation/form/index.js";
 import { bound, type PlatformTypes } from "../../../src/foundation/kernel/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform } from "../../kit/kit-fake-platform.js";
+import {
+	createFakePlatform,
+	fakeElement,
+	focusApp,
+	moveFocus,
+	type FakeElement,
+} from "../../kit/kit-fake-platform.js";
 import { fieldStandIn } from "../../kit/kit-form.svelte.js";
 import { intlLocale } from "../../kit/kit-intl-locale.js";
 
@@ -64,7 +70,11 @@ function setup(initial: Partial<MutableProps> = {}, options: SetupOptions = {}) 
 		direction: "ltr",
 		...initial,
 	});
-	const platform = createFakePlatform({ locale: intlLocale });
+	const platform = createFakePlatform({
+		locale: intlLocale,
+		// The thumbs a test registers are named in document order.
+		order: { compare: (a, b) => (a as FakeElement).name.localeCompare((b as FakeElement).name) },
+	});
 	let store!: SliderStore;
 	const destroy = root(() => {
 		store = new SliderStore(() => props, {
@@ -83,7 +93,25 @@ function setup(initial: Partial<MutableProps> = {}, options: SetupOptions = {}) 
 		}
 	});
 	flushSync();
-	return { props, store, destroy, formEvent };
+	/** Registers a thumb element for each value, in order. */
+	const thumbs = () =>
+		store.values.map((_, index) => {
+			const thumb = fakeElement(`thumb ${index}`);
+			store.thumbs.register(
+				thumb,
+				{ metadata: null, facts: () => ({}) as never },
+				store.thumbs.createOwner(),
+			);
+			return thumb;
+		});
+	/** Focus moves to `element`, the platform has reported it, and a task has passed. */
+	const focusOn = (element: object) => {
+		moveFocus(platform, element);
+		platform.scheduler.runMicrotasks();
+		platform.scheduler.advance(0);
+		flushSync();
+	};
+	return { props, store, destroy, formEvent, thumbs, focusOn, platform };
 }
 
 describe("SliderStore", () => {
@@ -293,27 +321,45 @@ describe("SliderStore", () => {
 
 		it("changes nothing more when focus moves to another of its thumbs", () => {
 			const { field } = fieldStandIn();
-			const { store } = setup({ defaultValue: [20, 40] }, { field });
+			const { store, thumbs, focusOn } = setup({ defaultValue: [20, 40] }, { field });
+			const [first, second] = thumbs();
+			focusOn(first!);
 			store.thumbFocused(0, {});
-			store.thumbBlurred(0, {}, true);
+			store.thumbBlurred(0, {});
 			expect(store.active).toBe(-1);
+			focusOn(second!);
 			expect(field.setTouched).not.toHaveBeenCalled();
 			expect(field.blur).not.toHaveBeenCalled();
 		});
 
 		it("touches and blurs the field when focus leaves, validating only in onBlur mode", () => {
 			const onSubmit = fieldStandIn();
-			const { store } = setup({ defaultValue: [20, 40] }, { field: onSubmit.field });
+			const { store, focusOn } = setup({ defaultValue: [20, 40] }, { field: onSubmit.field });
 			const owner = {};
-			store.thumbBlurred(1, owner, false);
+			store.thumbBlurred(1, owner);
+			focusOn(fakeElement("outside"));
 			expect(onSubmit.field.setTouched).toHaveBeenCalledWith(true);
 			expect(onSubmit.field.blur).toHaveBeenCalledWith(owner);
 			expect(onSubmit.field.commit).not.toHaveBeenCalled();
 
 			const onBlur = fieldStandIn({ validationMode: "onBlur" });
 			const second = setup({ defaultValue: [20, 40] }, { field: onBlur.field });
-			second.store.thumbBlurred(1, owner, false);
+			second.store.thumbBlurred(1, owner);
+			second.focusOn(fakeElement("outside"));
 			expect(onBlur.field.commit).toHaveBeenCalledWith([20, 40]);
+		});
+
+		it("touches the field when the window loses focus, though the thumb keeps the page's", () => {
+			const { field } = fieldStandIn({ validationMode: "onBlur" });
+			const { store, thumbs, focusOn, platform } = setup({ defaultValue: 20 }, { field });
+			const [thumb] = thumbs();
+			focusOn(thumb!);
+			store.thumbFocused(0, {});
+			store.thumbBlurred(0, {});
+			focusApp(platform, false);
+			focusOn(thumb!);
+			expect(field.setTouched).toHaveBeenCalledWith(true);
+			expect(field.commit).toHaveBeenCalledWith(20);
 		});
 	});
 

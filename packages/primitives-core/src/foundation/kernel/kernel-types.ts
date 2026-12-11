@@ -123,9 +123,60 @@ export interface FocusOptions {
 	readonly select?: boolean | undefined;
 }
 
-/** Moving focus, where a core decision must act synchronously. */
+/**
+ * Where focus is, as the platform last reported it: one record per platform, which stores read and
+ * only the platform writes, through core's `FocusMirror`.
+ */
+export interface FocusFacts<T extends PlatformTypes = PlatformTypes> {
+	/** The focused element; `null` while nothing in the app has focus, or while unsettled. */
+	readonly element: T["element"] | null;
+	/** Whether the focus shows as keyboard focus (`true` where the platform can't tell). */
+	readonly visible: boolean;
+	/** Whether the app (the window) has focus; `element` keeps what had focus when it left. */
+	readonly appFocused: boolean;
+	/**
+	 * `false` from a blur that didn't say where focus went until the next focus, or until a 0 ms
+	 * wait passes with none. A decision about where focus went waits for it.
+	 */
+	readonly settled: boolean;
+	/** Whether focus is settled on `container` or inside it. */
+	readonly within: (container: T["element"] | null | undefined) => boolean;
+}
+
+/** One focus move, as a platform reports it to its `FocusMirror`. */
+export interface FocusMoveFacts<T extends PlatformTypes = PlatformTypes> {
+	readonly element: T["element"] | null;
+	readonly visible: boolean;
+}
+
+/** What a focus leave is given once, by the group it watches. */
+export interface FocusLeaveDeps<T extends PlatformTypes = PlatformTypes> {
+	/** The platform's focus record. */
+	readonly focus: FocusFacts<T>;
+	/** The platform's scheduler: the decision waits a task, for the rest of the move's events. */
+	readonly scheduler: Scheduler;
+	/** Whether focus, as recorded once settled, is still in the group (window focus included). */
+	readonly inside: (focus: FocusFacts<T>) => boolean;
+}
+
+/** What a `FocusMirror` uses of its platform. */
+export interface FocusMirrorDeps<T extends PlatformTypes = PlatformTypes> {
+	/** Times the wait after a blur that didn't say where focus went. */
+	readonly scheduler: Scheduler;
+	/** Answers `within`. */
+	readonly tree: TreeService<T>;
+	/**
+	 * How long, in ms, the record stays unsettled after `left()` before it counts as nothing
+	 * focused: a host whose next focus arrives later than that sets it. Default 0.
+	 */
+	readonly settleWait?: number | undefined;
+}
+
+/** Moving focus, where a core decision must act synchronously, and where focus is now. */
 export interface FocusService<T extends PlatformTypes> {
 	readonly focus: (target: T["element"], options?: FocusOptions) => void;
+	/** Where focus is. */
+	readonly record: FocusFacts<T>;
 }
 
 /**

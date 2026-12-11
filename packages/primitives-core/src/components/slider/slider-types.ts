@@ -8,6 +8,7 @@ import type {
 	ChangeEventDetails,
 	GenericEventDetails,
 	Orientation,
+	FocusFacts,
 	PlatformTypes,
 	REASONS,
 	Rect,
@@ -194,15 +195,13 @@ export interface SliderPressPosition extends SliderPointerPosition {
 	readonly thumbs: readonly (MeasuredThumb | null)[];
 }
 
-/** A press that starts a gesture: where it is, the kind of input, and whether the thumb has focus. */
+/** A press that starts a gesture: where it is, and the kind of input. */
 export interface SliderPressFacts extends SliderPressPosition {
 	/**
 	 * `pointer` for a pointer press (mouse, pen, or a finger the platform reports as a pointer);
 	 * `touch` for a touch the platform reports without one.
 	 */
 	readonly kind: "pointer" | "touch";
-	/** Whether the thumb the press drives already has focus (looked up once it's known). */
-	readonly thumbFocused: boolean | ((thumbIndex: number) => boolean);
 }
 
 /**
@@ -251,6 +250,8 @@ export interface SliderDragView<T extends PlatformTypes = PlatformTypes> {
 export interface SliderDragDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The slider the press reads and changes. */
 	readonly root: SliderDragView<T>;
+	/** Where focus is: a pointer press on a focused thumb keeps its focus. */
+	readonly focus: FocusFacts<T>;
 }
 
 /** The Slider.Root props the store reads. The `value` binding is one of the deps. */

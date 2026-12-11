@@ -25,7 +25,6 @@ export type {
 	OTPKeyFacts,
 	OTPValidationType,
 	OTPFieldInputStoreDeps,
-	OTPFieldSlotBlurFacts,
 	OTPFieldStoreDeps,
 	OTPFieldStoreProps,
 	OTPFieldSlotUpdate,

@@ -157,7 +157,7 @@ describe("a filterable select", () => {
 		const keyDown = () =>
 			store.listNavigation.triggerKeyDown(
 				keyInput("ArrowDown"),
-				{ trigger: element("trigger"), focusInside: false },
+				{ trigger: element("trigger") },
 				event("keydown"),
 			);
 

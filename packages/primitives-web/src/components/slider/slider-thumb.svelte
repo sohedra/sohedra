@@ -21,7 +21,6 @@
 	import {
 		attachmentProps,
 		attachRef,
-		contains,
 		CSPContext,
 		mergeProps,
 		ownerWindow,
@@ -209,10 +208,7 @@
 			event.stopPropagation();
 			return;
 		}
-		// Focus moving to another thumb of the slider keeps the field focused and doesn't validate.
-		const next = event.relatedTarget as Element | null;
-		const toAnotherThumb = slider.thumbs.elements.some((thumb) => contains(thumb as Element, next));
-		slider.thumbBlurred(index, thumb, toAnotherThumb);
+		slider.thumbBlurred(index, thumb);
 	}
 
 	const onkeydown: KeyboardEventHandler<HTMLInputElement> = (event) => {

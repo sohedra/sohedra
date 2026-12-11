@@ -52,7 +52,7 @@ function setup(listProps: { activateOnFocus?: boolean } = {}) {
 		list.connect();
 		tab = new TabsTabStore<FakeTypes>(() => tabProps, {
 			list,
-			highlightSource: () => ({ focusWithinList: false }),
+			focus: platform.focus.record,
 		});
 		indicator = new TabsIndicatorStore<FakeTypes>({ list });
 	});
@@ -68,13 +68,13 @@ describe("TabsListStore", () => {
 
 	it("gives the tab stop to an enabled selected tab without it, while focus is outside the list", () => {
 		const { list } = setup();
-		const outside = { focusWithinList: false };
+		const outside = false;
 		list.roving.highlight(0);
 		expect(list.takesHighlight(1, false, outside)).toBe(true);
 		expect(list.takesHighlight(0, false, outside)).toBe(false);
 		expect(list.takesHighlight(-1, false, outside)).toBe(false);
 		expect(list.takesHighlight(1, true, outside)).toBe(false);
-		expect(list.takesHighlight(1, false, { focusWithinList: true })).toBe(false);
+		expect(list.takesHighlight(1, false, true)).toBe(false);
 	});
 
 	it("shows the root's state", () => {

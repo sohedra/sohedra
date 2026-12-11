@@ -34,7 +34,6 @@
 	import { on } from "svelte/events";
 
 	import {
-		activeElement,
 		attachmentProps,
 		changePointerCapture,
 		contains,
@@ -109,11 +108,6 @@
 			kind,
 			track: measureTrack(),
 			thumbs: measureThumbs(slider.thumbs.elements as Element[], slider.vertical),
-			thumbFocused: (index) =>
-				contains(
-					slider.thumbs.elementAt(index) as Element | null,
-					activeElement(ownerDocument(control)),
-				),
 		});
 	}
 

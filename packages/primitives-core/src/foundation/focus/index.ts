@@ -14,7 +14,6 @@ export {
 export { TriggerFocusGuards } from "./focus-trigger-guards.js";
 export type {
 	FocusPopupView,
-	FocusOpenBlur,
 	FocusOpeningDeps,
 	FocusOpeningProps,
 	FocusOpenTarget,

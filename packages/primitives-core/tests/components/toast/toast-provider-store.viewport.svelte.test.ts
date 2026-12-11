@@ -5,9 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ToastProviderStore } from "../../../src/components/toast/toast-provider-store.svelte.js";
 import type { ToastProviderStoreProps } from "../../../src/components/toast/toast-types.js";
-import { ViewportActivity } from "../../../src/components/toast/toast-viewport-activity.js";
+import { ViewportActivity } from "../../../src/components/toast/toast-viewport-activity.svelte.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform } from "../../kit/kit-fake-platform.js";
+import { createFakePlatform, focusApp } from "../../kit/kit-fake-platform.js";
 
 type MutableProps = {
 	-readonly [K in keyof ToastProviderStoreProps]: ToastProviderStoreProps[K];
@@ -19,8 +19,10 @@ function setup(timeout = 1000) {
 	const props = $state<MutableProps>({ timeout, limit: 3 });
 	const store = new ToastProviderStore(() => props, {
 		platform,
-		readFocus: () => ({ element: null, inside: false, visible: false }),
-		returnFocus: (element) => platform.focus.focus(element, { preventScroll: true }),
+		returnFocus: (element) => {
+			platform.focus.focus(element, { preventScroll: true });
+			return true;
+		},
 	});
 	root(() => store.connect());
 	flushSync();
@@ -147,6 +149,40 @@ describe("ViewportActivity", () => {
 		expect(focus).toHaveBeenCalledWith(button, { preventScroll: true });
 	});
 
+	it("follows the window's focus as the platform reports it, once connected", () => {
+		const { platform, store, intent } = setup();
+		root(() => intent.connect());
+		flushSync();
+		store.addToast({ id: "a" });
+
+		focusApp(platform, false);
+		platform.scheduler.runMicrotasks();
+		flushSync();
+		expect(store.windowFocused).toBe(false);
+		platform.scheduler.advance(2000);
+		expect(toastsLeft(store)).toBe(1);
+
+		focusApp(platform, true);
+		platform.scheduler.runMicrotasks();
+		flushSync();
+		platform.scheduler.advance(0);
+		expect(store.windowFocused).toBe(true);
+	});
+
+	it("holds the timers of a viewport that connects while the window is in the background", () => {
+		const { platform, store, intent } = setup();
+		focusApp(platform, false);
+		platform.scheduler.runMicrotasks();
+		root(() => intent.connect());
+		flushSync();
+		store.addToast({ id: "a" });
+
+		platform.scheduler.advance(10000);
+
+		expect(store.windowFocused).toBe(false);
+		expect(toastsLeft(store)).toBe(1);
+	});
+
 	it("pauses while the window is blurred and resumes a task after it comes back", () => {
 		const { platform, store, intent } = setup();
 		store.addToast({ id: "a" });
@@ -217,11 +253,13 @@ describe("ViewportActivity", () => {
 		expect(toastsLeft(store)).toBe(1);
 	});
 
-	it("drops a pending window focus update on disconnect", () => {
+	it("drops a pending window focus update when the viewport goes", () => {
 		const { platform, store, intent } = setup();
+		const destroy = root(() => intent.connect());
+		flushSync();
 		intent.windowBlurred();
 		intent.windowFocused();
-		intent.disconnect();
+		destroy();
 		platform.scheduler.advance(10);
 		expect(store.windowFocused).toBe(false);
 	});

@@ -7,7 +7,7 @@ import { userEvent } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
 import { changeValue } from "../../kit/kit-form.js";
-import { settle } from "../../kit/kit-frames.js";
+import { nextTask, settle } from "../../kit/kit-frames.js";
 import { tabTo } from "../../kit/kit-keyboard.js";
 import SliderFieldset from "./fixtures/slider-fieldset.svelte";
 import SliderInField, { type ThumbSpec } from "./fixtures/slider-in-field.svelte";
@@ -43,6 +43,22 @@ describe("Slider.Root", () => {
 			dispatch(input, "blur");
 
 			await expect.element(root).toHaveAttribute("data-touched", "");
+		});
+
+		it("[data-touched] when the window loses focus, though the thumb stays the active element", async () => {
+			const screen = await render(SliderInField, { field: {}, root: { "data-testid": "root" } });
+			const root = screen.getByTestId("root").element();
+			const input = screen.getByRole("slider").element() as HTMLInputElement;
+			input.focus();
+			await expect.element(root).toHaveAttribute("data-focused", "");
+
+			// A browser's window blur: the element's blur, without a relatedTarget, then the window's.
+			dispatch(input, "blur");
+			dispatch(window, "blur");
+
+			expect(document.activeElement).toBe(input);
+			await expect.element(root).toHaveAttribute("data-touched", "");
+			await expect.element(root).not.toHaveAttribute("data-focused");
 		});
 
 		it("[data-dirty]", async () => {
@@ -271,6 +287,7 @@ describe("Slider.Root", () => {
 				});
 
 				dispatch(screen.getByRole("slider").element(), "blur");
+				await nextTask();
 				await settle();
 
 				expect(validate.mock.calls[0]![0]).toEqual([25]);

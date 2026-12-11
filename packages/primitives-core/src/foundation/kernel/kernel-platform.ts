@@ -18,7 +18,16 @@ export const inertPlatform: Platform = Object.freeze({
 	scheduler: Object.freeze({ timeout: never, frame: never, microtask: never, now: () => 0 }),
 	order: Object.freeze({ compare: () => 0 }),
 	tree: Object.freeze({ contains: () => false }),
-	focus: Object.freeze({ focus: noop }),
+	focus: Object.freeze({
+		focus: noop,
+		record: Object.freeze({
+			element: null,
+			visible: false,
+			appFocused: true,
+			settled: true,
+			within: () => false,
+		}),
+	}),
 	locale: Object.freeze({ numberFormat: noLocale, collator: noLocale }),
 	form: Object.freeze({ requestSubmit: noop }),
 });
