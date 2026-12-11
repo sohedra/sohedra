@@ -690,7 +690,7 @@ Which package has which component, made from the folders:
 | select             | yes    | yes   |        |           |
 | separator          | yes    | yes   |        |           |
 | slider             | yes    | yes   |        |           |
-| switch             | yes    | yes   |        |           |
+| switch             | yes    | yes   | yes    | yes       |
 | tabs               | yes    | yes   | yes    | yes       |
 | toast              | yes    | yes   |        |           |
 | toggle             | yes    | yes   |        |           |

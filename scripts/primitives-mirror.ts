@@ -48,6 +48,9 @@ const PLATFORM_ONLY: Record<string, string> = {
 		"Data attributes and CSS variables are the web's styling hooks.",
 		["tabs-attributes.ts"],
 	),
+	...only("primitives-web", "components/switch", "Data attributes are the web's styling hooks.", [
+		"switch-attributes.ts",
+	]),
 	...only("primitives-web", "components/tabs", dom, ["tabs-indicator-script.ts"]),
 	...only("primitives-web", "components/tabs", pushedLayout, ["tabs-list-layout.svelte.ts"]),
 	...only("primitives-opentui", "components/tabs", pushedLayout, ["tabs-list-layout.svelte.ts"]),
