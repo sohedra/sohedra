@@ -1,16 +1,8 @@
 // The terminal's key map, fed what a terminal sends through OpenTUI's parser: the keys that make a
 // move, the modifiers held with them, and the keys that make none.
-import { parseKeypress } from "@opentui/core";
 import { describe, expect, it } from "vitest";
 
-import { readMove } from "../../../src/index.js";
-
-/** The move the key map reads from the raw input `sequence`. */
-function read(sequence: string) {
-	const key = parseKeypress(sequence);
-	if (key === null) throw new Error(`OpenTUI parsed no key from ${JSON.stringify(sequence)}`);
-	return readMove(key);
-}
+import { moveOf } from "../../kit/kit-terminal.js";
 
 const NONE = { shiftKey: false, ctrlKey: false, altKey: false, metaKey: false };
 
@@ -28,7 +20,7 @@ describe("readMove", () => {
 		["\x1b[5~", "pageUp"],
 		["\x1b[6~", "pageDown"],
 	])("reads %j as %s", (sequence, move) => {
-		expect(read(sequence)).toEqual({ move, ...NONE });
+		expect(moveOf(sequence)).toEqual({ move, ...NONE });
 	});
 
 	it.each([
@@ -39,10 +31,10 @@ describe("readMove", () => {
 		["\x1b[1;9D", { metaKey: true }],
 		["\x1b[5;5~", { ctrlKey: true }],
 	])("reads the modifiers held with %j", (sequence, held) => {
-		expect(read(sequence)).toMatchObject({ ...NONE, ...held });
+		expect(moveOf(sequence)).toMatchObject({ ...NONE, ...held });
 	});
 
 	it.each(["a", " ", "\r", "\t", "\x1b", "\x1b[3~"])("makes no move from %j", (sequence) => {
-		expect(read(sequence)).toBeNull();
+		expect(moveOf(sequence)).toBeNull();
 	});
 });

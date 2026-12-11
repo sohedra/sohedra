@@ -1,6 +1,7 @@
 {
 	"name": "@sohedra/primitives-web",
 	"version": "0.0.0",
+	"private": true,
 	"description": "Headless, unstyled, accessible components for Svelte on the web.",
 	"keywords": [
 		"a11y",

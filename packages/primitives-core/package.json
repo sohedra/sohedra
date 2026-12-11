@@ -1,6 +1,7 @@
 {
 	"name": "@sohedra/primitives-core",
 	"version": "0.0.0",
+	"private": true,
 	"description": "The state and decisions behind Sohedra Primitives, shared by the web and Lynx packages. It never touches the DOM.",
 	"keywords": [
 		"components",

@@ -22,6 +22,7 @@ import { checkMissingGlobals } from "./missing-globals.ts";
 import { checkPrimitivesConcepts } from "./primitives-concepts.ts";
 import { checkPrimitivesLayout } from "./primitives-layout.ts";
 import { checkPrimitivesNames } from "./primitives-names.ts";
+import { checkPrimitivesPackages } from "./primitives-packages.ts";
 import { checkPrimitivesTests } from "./primitives-tests.ts";
 import { checkPrimitivesTracking } from "./primitives-tracking.ts";
 import { checkRenovate } from "./renovate.ts";
@@ -342,6 +343,9 @@ problems.push(...checkPrimitivesConcepts("."), ...checkPrimitivesTracking("."));
 // 21. Every file, script and command the agent instructions, contributing docs and skills name
 // exists.
 problems.push(...checkDocsReferences("."));
+
+// 22. The primitives packages keep the package standard, and the component matrix is current.
+problems.push(...checkPrimitivesPackages("."));
 
 if (problems.length > 0) {
 	console.error(["Repository check failed:", ...problems].join("\n- "));
