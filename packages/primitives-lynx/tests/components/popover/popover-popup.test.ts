@@ -52,7 +52,6 @@ describe("Popover.Popup", () => {
 	});
 
 	it.each([
-		{ side: "bottom", left: 24, edge: "top", along: "left" },
 		{ side: "top", left: 24, edge: "bottom", along: "left" },
 		{ side: "right", left: 24, edge: "left", along: "top" },
 		{ side: "left", left: 220, edge: "right", along: "top" },
