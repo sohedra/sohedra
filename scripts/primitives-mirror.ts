@@ -35,6 +35,12 @@ const PLATFORM_ONLY: Record<string, string> = {
 		"popover-viewport.svelte",
 	]),
 	...only(
+		"primitives-opentui",
+		"components/popover",
+		"todo: Lynx's Popup still places itself and draws its own layer.",
+		["popover-portal.svelte", "popover-positioner.svelte"],
+	),
+	...only(
 		"primitives-web",
 		"components/tabs",
 		"Data attributes and CSS variables are the web's styling hooks.",
@@ -89,6 +95,16 @@ const PLATFORM_ONLY: Record<string, string> = {
 		"The binding gives each handler its own event object; this makes one tap one object again.",
 		["kernel-tap.ts"],
 	),
+	...only(
+		"primitives-web",
+		"foundation/dismiss",
+		"A terminal hands every key to the app's listeners before the focused element: Escape is answered there, not on the popup or a trigger.",
+		["dismiss-popup.ts", "dismiss-trigger.ts"],
+	),
+	...only("primitives-web", "foundation/dismiss", todo, [
+		"dismiss-inside-marker.ts",
+		"dismiss-press-target.ts",
+	]),
 	...only("primitives-web", "foundation/portal", todo, [
 		"portal-context.ts",
 		"portal-elements.svelte.ts",

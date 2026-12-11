@@ -1,0 +1,59 @@
+// The Popover demo drawn in a test, with what a test reads of it: the frame and the changes.
+import type { TestRendererSetup } from "@opentui/core/testing";
+import { flushSync } from "svelte";
+
+import Demo from "../components/popover/fixtures/popover-demo.svelte";
+import { drawn } from "./kit-app.js";
+
+export interface DrawnPopover {
+	setup: TestRendererSetup;
+	changes: string[];
+	/** The frame's lines, without trailing spaces or empty lines at the end, after a frame settles. */
+	frame(): Promise<string>;
+	/** Clicks the cell at `x`, `y` with the left button, on the last frame drawn. */
+	click(x: number, y: number): Promise<void>;
+}
+
+/**
+ * The demo on a 30 by 8 screen, closed, its trigger where `triggerLeft` and `triggerTop` put it.
+ * Keys come as the kitty protocol sends them, where Escape is a whole key at once, not the start
+ * of a sequence.
+ */
+export async function drawPopover(
+	props: {
+		side?: "top" | "bottom" | "left" | "right";
+		keepMounted?: boolean;
+		nested?: boolean;
+		other?: boolean;
+		inset?: number;
+		triggerLeft?: number;
+		triggerTop?: number;
+		open?: boolean;
+	} = {},
+): Promise<DrawnPopover> {
+	const changes: string[] = [];
+	const setup = await drawn(Demo, { ...props, changes }, 30, 8, { kittyKeyboard: true });
+	const frame = async () => {
+		// One frame lays the popup out, and the next draws it where it was placed.
+		for (let i = 0; i < 3; i++) {
+			flushSync();
+			await setup.renderOnce();
+		}
+		return setup
+			.captureCharFrame()
+			.split("\n")
+			.map((line) => line.trimEnd())
+			.join("\n")
+			.trimEnd();
+	};
+	await frame();
+	return {
+		setup,
+		changes,
+		frame,
+		async click(x, y) {
+			await setup.mockMouse.click(x, y);
+			await frame();
+		},
+	};
+}

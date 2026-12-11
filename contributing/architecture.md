@@ -681,7 +681,7 @@ Which package has which component, made from the folders:
 | number-field       | yes    | yes   |        |           |
 | otp-field          | yes    | yes   |        |           |
 | password-field     | yes    | yes   |        |           |
-| popover            | yes    | yes   | yes    |           |
+| popover            | yes    | yes   | yes    | yes       |
 | preview-card       | yes    | yes   |        |           |
 | progress           | yes    | yes   |        |           |
 | radio              | yes    | yes   |        |           |

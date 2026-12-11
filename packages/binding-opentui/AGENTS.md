@@ -8,7 +8,8 @@ renderables in the same process, on Bun or on Node.js. Apache-2.0, credits in `N
 - Three programs: `src/shared/` is what the other two both know, the elements (`elements.ts`) and
   the messages, and imports neither OpenTUI nor Svelte; `src/build/` compiles components and loads
   them on Node.js (`node-hooks.ts`) and Bun (`bun-plugin.ts`); `src/renderer/` runs them, and
-  `src/app/` is the package's entry: `render`, `useRenderer`, `onKey` and `elementOf`.
+  `src/app/` is the package's entry: `render`, `useRenderer`, `onKey`, `elementOf`, and `mount` and
+  `unmount` for a layer (a popup) in an element of a running app.
 - **A host for the primitives.** The node is the element handle `primitives-core`'s Platform gets:
   `compareOrder` (a node out of the app after one in it), `contains`, `focus`. `elementOf` maps an
   OpenTUI object back to its node (an anonymous text to its element), for an event's target and the
