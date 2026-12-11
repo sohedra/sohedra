@@ -20,7 +20,6 @@
 	import { attachLabelFallback } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
-		contains,
 		Part,
 		treeRoot,
 		userAgent,
@@ -92,10 +91,7 @@
 	};
 
 	const onblur: FocusEventHandler<HTMLInputElement> = (event) => {
-		otpField.slotFocusOut({
-			prevented: event.defaultPrevented,
-			insideRoot: contains(otpField.root as Element | null, event.relatedTarget as Element | null),
-		});
+		otpField.slotFocusOut({ prevented: event.defaultPrevented });
 	};
 
 	const oncompositionstart: CompositionEventHandler<HTMLInputElement> = () => {

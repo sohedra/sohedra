@@ -8,6 +8,7 @@ import type {
 	Scheduler,
 } from "@sohedra/primitives-core/foundation/kernel";
 
+import { webFocusRecord } from "./kernel-focus-record.js";
 import { observeOrder } from "./kernel-order.js";
 import { contains } from "./kernel-shadow-dom.js";
 import type { WebTypes } from "./kernel-types.js";
@@ -177,7 +178,12 @@ export const webPlatform: Platform<WebTypes> = /* @__PURE__ */ Object.freeze({
 	scheduler: webScheduler,
 	order: /* @__PURE__ */ Object.freeze({ compare, observe: observeOrder }),
 	tree: /* @__PURE__ */ Object.freeze({ contains }),
-	focus: /* @__PURE__ */ Object.freeze({ focus }),
+	focus: /* @__PURE__ */ Object.freeze({
+		focus,
+		get record() {
+			return webFocusRecord(webScheduler);
+		},
+	}),
 	locale: /* @__PURE__ */ Object.freeze({ numberFormat, collator }),
 	form: /* @__PURE__ */ Object.freeze({ requestSubmit }),
 });
