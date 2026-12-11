@@ -16,11 +16,10 @@ import { describeSources, pageSources } from "./source.ts";
 
 /**
  * A page takes milliseconds to make and walk, so this tries ten times the pages a rendering property
- * does, each with its own time. A page took 26 ms on average with the generated tests running at
- * once, and 113 ms on a loaded CI runner with both projects running it, at 300 runs; a quarter of a
- * second is over twice the most.
+ * does, each with its own time. On CI runners it took up to 51 s for 200 pages beside the whole
+ * suite, and 559 s for 3,000 in its own job: 400 ms a page makes its budget over twice either.
  */
-const MODELS: Pages = { runs: RUNS * 10, each: 250 };
+const MODELS: Pages = { runs: RUNS * 10, each: 400 };
 
 it(
 	`nests no long list or list past a list's item, and renders at most ${MOST_ROWS} rows`,

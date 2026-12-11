@@ -199,13 +199,15 @@ describe("a deferred list's initial rows", () => {
 		expect(page.errors).toEqual([]);
 	});
 
+	// 200 rows drawn and hydrated: half a second alone, up to 3.4 s on a Windows runner beside the
+	// other suites.
 	it("does not warn of a list with no deferred row that starts past the cap", async () => {
 		const page = startSveltePage(InitialRowsPlainScrolled, {
 			firstFrame: { draw: drawInitialRowsPlainScrolled },
 		});
 		expect(wholeRows(page, "list")).toHaveLength(200);
 		await expectHydrated(page);
-	});
+	}, 30_000);
 
 	it("is counted where a list component renders its rows from a snippet written outside it", async () => {
 		const page = startSveltePage(InitialRowsSnippet, {

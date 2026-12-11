@@ -294,6 +294,8 @@ describe("every name a fix line gives", () => {
 		expect(wrong).toEqual([]);
 	});
 
+	// It imports every module a fix line names: a second alone, up to 4.2 s on a Windows runner
+	// beside the other suites.
 	it("is exported where the walk says", async () => {
 		const own = ownExports();
 		const missing: string[] = [];
@@ -304,7 +306,7 @@ describe("every name a fix line gives", () => {
 			if (!exported.includes(name)) missing.push(`${name} from ${resolves.from}`);
 		}
 		expect(missing).toEqual([]);
-	});
+	}, 30_000);
 });
 
 describe("the binding's messages", () => {
