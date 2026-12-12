@@ -20,7 +20,9 @@
 		$props();
 
 	const phone = PHONES.includes(systemInfo.current.platform);
-	const fill = phone ? "width: 100vw; height: 100vh; overflow: visible" : "overflow: visible";
+	const fill = phone
+		? "width: 100vw; height: 100vh; overflow: visible"
+		: "position: absolute; left: 0; top: 0; overflow: visible";
 </script>
 
 <overlay visible events-pass-through class="layer">

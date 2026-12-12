@@ -58,7 +58,9 @@ describe("Popover.Root", () => {
 
 	it("closes through close()", async () => {
 		const onOpenChange = vi.fn();
-		const { lynx, rerender } = await render(PopoverParts, { props: { onOpenChange } });
+		const { lynx, rerender } = await render(PopoverParts, {
+			props: { onOpenChange, closeNow: false },
+		});
 		await openOuter(lynx);
 		await rerender({ onOpenChange, closeNow: true });
 		expect(byId("trigger-state").textContent).toBe("closed");

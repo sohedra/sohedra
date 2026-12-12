@@ -3,7 +3,7 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `34ac85de` (2026-12-12, Switch on Lynx and the terminal). Until a review moves it,
+Last reviewed: `bbe63957` (2026-12-12, Lynx Popover with the web's parts). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
@@ -38,6 +38,10 @@ Last reviewed: `34ac85de` (2026-12-12, Switch on Lynx and the terminal). Until a
   the Lynx parts follow, with the web as their reference. Until then no part moves to Lynx.
 
 ## Known and open (don't report again, check whether fixed)
+
+- **A desktop popup sits outside its Portal's view:** on desktop the view has no size, at the
+  layer's origin, so a click on the popup relies on Lynx hit-testing a child past its parent's box
+  (unchecked on Clay). The Arrow's `-6px` fits a 12 px arrow only.
 
 - **Frame order is unprobed on Lynx:** the web and the terminal run a frame's callbacks before the
   microtasks they queue; whether Lynx's background `requestAnimationFrame` does is unchecked. It

@@ -108,7 +108,7 @@ export interface PopoverTriggerProps<Payload = unknown> extends ViewProps<
 
 /**
  * The props of Popover.Portal. Lynx has one place for a popup's layer, an `<overlay>` at the page's
- * root (`container`).
+ * root (`container`). On a phone its view fills the screen; a `style` with a size overrides that.
  */
 export interface PopoverPortalProps extends ViewProps<PopoverPortalState, "event-through"> {
 	/**

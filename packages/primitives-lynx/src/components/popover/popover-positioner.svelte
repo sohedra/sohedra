@@ -11,6 +11,7 @@
 		POSITIONER_DEFAULTS,
 		PositionerStore,
 		samePosition,
+		type PlaceRequest,
 	} from "@sohedra/primitives-core/foundation/position";
 	import { untrack } from "svelte";
 
@@ -88,17 +89,21 @@
 		rtl,
 	});
 
-	// The popup's position, kept in step with those facts and the placement props.
+	/** The newest placement request; a placement in flight takes it when it runs again. */
+	let latest: PlaceRequest | null = null;
+
+	// The popup's position, kept in step with those facts, the anchor and the placement props.
 	$effect(() => {
-		if (!popup.mounted || !element || facts === null) return;
-		placeSoon(asked);
+		if (!popup.mounted || !element || !target || facts === null) return;
+		latest = { ...asked, anchor: target, floating: element, strategy: "absolute" };
+		placeSoon(positioner.arrowElement);
 	});
 
 	// One placement at a time: Lynx answers each measurement in turn, so a placement per scroll event
 	// would queue them faster than they come back. A change while one runs places once more after it.
 	let placing = false;
 	let again = false;
-	async function placeSoon(request: typeof asked): Promise<void> {
+	async function placeSoon(arrow: LynxNode | null): Promise<void> {
 		if (placing) {
 			again = true;
 			return;
@@ -107,16 +112,14 @@
 		try {
 			do {
 				again = false;
-				if (!popup.mounted || !target || !element) return;
-				const placed = await place(
-					{ ...request, anchor: target, floating: element, strategy: "absolute" },
-					positionMeasure(positioner.arrowElement),
-				).catch(() => null);
+				const request = latest;
+				if (!popup.mounted || !request) return;
+				const placed = await place(request, positionMeasure(arrow)).catch(() => null);
 				// The layer starts at the screen's origin, so the popup takes screen coordinates.
 				if (placed && popup.mounted && !samePosition(positioner.position, placed.position)) {
 					positioner.setPosition(placed.position);
 				}
-				request = asked;
+				arrow = positioner.arrowElement;
 			} while (again);
 		} finally {
 			placing = false;
