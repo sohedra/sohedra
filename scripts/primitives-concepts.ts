@@ -165,8 +165,6 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: Space continues a typeahead session, which reads text, not moves; it goes with the lists' keys.",
 	"packages/primitives-core/src/foundation/filter/filter-key-rules.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
-	"packages/primitives-core/src/foundation/kernel/kernel-held-key.ts#key-name":
-		"todo: its keys become moves from the move unit, with each platform's key map.",
 	"packages/primitives-core/src/foundation/list/list-navigation.svelte.ts#key-name":
 		"todo: its keys become moves from the move unit, with each platform's key map.",
 };
