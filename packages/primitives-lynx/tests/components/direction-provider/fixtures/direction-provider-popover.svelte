@@ -19,7 +19,11 @@
 	<DirectionProvider {direction}>
 		<Popover.Root>
 			<Popover.Trigger id="trigger"><text>Open the popover</text></Popover.Trigger>
-			<Popover.Popup side="inline-end"><text>Popover</text></Popover.Popup>
+			<Popover.Portal>
+				<Popover.Positioner id="positioner" side="inline-end">
+					<Popover.Popup><text>Popover</text></Popover.Popup>
+				</Popover.Positioner>
+			</Popover.Portal>
 		</Popover.Root>
 	</DirectionProvider>
 </scroll-view>

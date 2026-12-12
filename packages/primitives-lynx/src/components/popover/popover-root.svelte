@@ -1,21 +1,25 @@
 <!--
   @component
   Groups all parts of the popover. Doesn't render its own element.
+
+  Close or unmount it imperatively with `bind:this` and `close()` / `unmount()`.
 -->
-<script lang="ts">
+<script lang="ts" generics="Payload = unknown">
 	import { root } from "@sohedra/lynx";
 	import type { LynxTouchEvent } from "@sohedra/lynx/elements";
-	import { bound } from "@sohedra/primitives-core/foundation/kernel";
-	import { PopupTree } from "@sohedra/primitives-core/foundation/popup-base";
 	import {
-		PopoverStore,
-		type PopoverRootChangeEventDetails,
-	} from "@sohedra/primitives-core/popover";
-	import type { Snippet } from "svelte";
+		bound,
+		createChangeEventDetails,
+		REASONS,
+		sohedraId,
+	} from "@sohedra/primitives-core/foundation/kernel";
+	import { PopupTree } from "@sohedra/primitives-core/foundation/popup-base";
+	import { PopoverStore } from "@sohedra/primitives-core/popover";
 	import { on } from "svelte/events";
 
 	import { lynxPlatform, sameTap, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { PopoverRootContext, PopupNodeContext, PopupTreeContext } from "./popover-context.js";
+	import type { PopoverRootProps } from "./popover-types.js";
 
 	// 1. Props
 	let {
@@ -23,45 +27,42 @@
 		defaultOpen,
 		onOpenChange,
 		onOpenChangeComplete,
+		modal,
+		handle,
+		triggerId,
+		defaultTriggerId,
 		children,
-	}: {
-		open?: boolean | undefined;
-		defaultOpen?: boolean | undefined;
-		onOpenChange?:
-			| ((open: boolean, details: PopoverRootChangeEventDetails<LynxTypes>) => void)
-			| undefined;
-		onOpenChangeComplete?: ((open: boolean) => void) | undefined;
-		children: Snippet;
-	} = $props();
+	}: PopoverRootProps<Payload> = $props();
+
+	const uid = $props.id();
 
 	// 2. Store and context
-	const popupId = $props.id();
-	const parentNode = PopupNodeContext.current();
 	const tree = PopupTreeContext.current() ?? new PopupTree<LynxTypes>();
 	PopupTreeContext.set(tree);
-	const popover = new PopoverStore<unknown, LynxTypes>(
+	const popover = new PopoverStore<Payload, LynxTypes>(
 		() => ({
 			defaultOpen,
-			triggerId: undefined,
-			defaultTriggerId: undefined,
+			triggerId,
+			defaultTriggerId,
 			onOpenChange,
 			onOpenChangeComplete,
-			modal: false,
-			handle: undefined,
+			modal,
+			handle,
 		}),
 		{
 			open: bound(
 				() => open,
 				(next) => (open = next),
 			),
-			defaultPopupId: popupId,
+			defaultPopupId: sohedraId(uid),
 			tree,
-			nested: parentNode !== undefined,
+			nested: PopupNodeContext.current() !== undefined,
 			platform: lynxPlatform,
 		},
 	);
 	popover.connect();
-	PopoverRootContext.set(popover);
+	// A context holds one store whatever its payload type, so readers see the payload as unknown.
+	PopoverRootContext.set(popover as PopoverStore<unknown, LynxTypes>);
 	const popup = popover.popup;
 
 	// 4. Own wiring
@@ -99,6 +100,16 @@
 		const open = popup.open;
 		return lynxPlatform.scheduler.frame(() => (open ? popup.completeOpen() : popup.unmount()));
 	});
+
+	/** Closes the popover. */
+	export function close(): void {
+		popover.close(createChangeEventDetails(REASONS.imperativeAction, lynxPlatform.events.none()));
+	}
+
+	/** Ends the closing phase of the popover. */
+	export function unmount(): void {
+		popup.unmount();
+	}
 </script>
 
-{@render children()}
+{@render children?.({ payload: popup.payload })}

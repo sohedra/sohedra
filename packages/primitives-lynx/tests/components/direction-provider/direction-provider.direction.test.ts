@@ -1,6 +1,6 @@
 // What useDirection reads on Lynx: `ltr` outside a DirectionProvider and without a direction, else
 // the provider's direction, which `current` follows; a popover places its logical sides by it.
-import { fireEvent, render, screen } from "@sohedra/lynx/testing";
+import { fireEvent, render } from "@sohedra/lynx/testing";
 import { describe, expect, it, vi } from "vitest";
 
 import { byId, report } from "../../kit/kit-layout.js";
@@ -27,17 +27,15 @@ describe("DirectionProvider", () => {
 	});
 });
 
-describe("DirectionProvider around Popover.Popup", () => {
-	/** Opens the popover beside a trigger at x 150-250, and returns its popup. */
+describe("DirectionProvider around Popover.Positioner", () => {
+	/** Opens the popover beside a trigger at x 150-250, and returns its positioner. */
 	async function open(lynx: Awaited<ReturnType<typeof render>>["lynx"]): Promise<Element> {
 		await report(byId("page"), { left: 0, top: 0, width: 390, height: 844 });
 		await report(byId("trigger"), { left: 150, top: 60, width: 100, height: 40 }, lynx);
 		await fireEvent.tap(byId("trigger"));
-		const content = screen.getByText("Popover").parentElement as Element;
-		const popup = content.parentElement as Element;
-		lynx.setBoundingClientRect(popup, { left: 0, top: 0, width: 80, height: 40 });
-		await report(content, { left: 0, top: 0, width: 80, height: 40 });
-		return popup;
+		const positioner = byId("positioner");
+		await report(positioner, { left: 0, top: 0, width: 80, height: 40 }, lynx);
+		return positioner;
 	}
 
 	it("places inline-end on the right left to right", async () => {
