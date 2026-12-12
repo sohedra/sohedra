@@ -7,7 +7,6 @@ export { Emitter } from "./kernel-emitter.js";
 export { FocusLeave } from "./kernel-focus-leave.svelte.js";
 export { FocusMirror } from "./kernel-focus-mirror.svelte.js";
 export { Controllable } from "./kernel-controllable.svelte.js";
-export { HeldKey } from "./kernel-held-key.js";
 export { partId, sohedraId } from "./kernel-id.js";
 export { error, resetLogs, warn } from "./kernel-log.js";
 export { ClaimedValue } from "./kernel-claimed-value.svelte.js";

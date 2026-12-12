@@ -3,8 +3,8 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `bbe63957` (2026-12-12, Lynx Popover with the web's parts). Until a review moves it,
-`scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `26be367e` (2026-12-12, the core press rule; Lynx Popover's parts at `bbe63957`).
+Until a review moves it, `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 

@@ -35,3 +35,20 @@ export interface PointerPress {
 	readonly x: number;
 	readonly y: number;
 }
+
+/** A key that presses a button, whatever the platform calls it: Enter or Space. */
+export type PressKey = "enter" | "space";
+
+/**
+ * When a key arrives: its `down` or its `up`, or `whole` for a key a platform reports once, with
+ * no release (a terminal's).
+ */
+export type KeyPhase = "down" | "up" | "whole";
+
+/** What a key press depends on in the element it lands on. */
+export interface PressTarget {
+	/** Whether the element presses itself on its keys (a native button). */
+	readonly native: boolean;
+	/** Whether the element is an item of a composite widget (a menu item, a tab). */
+	readonly composite: boolean;
+}

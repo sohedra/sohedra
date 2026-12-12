@@ -3,7 +3,7 @@
   Represents the switch itself. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import type { MouseEvent } from "@opentui/core";
+	import type { KeyEvent, MouseEvent } from "@opentui/core";
 	import {
 		NULL_FIELD,
 		NULL_FIELDSET,
@@ -15,9 +15,11 @@
 		createChangeEventDetails,
 		REASONS,
 	} from "@sohedra/primitives-core/foundation/kernel";
+	import { pressesOnKey } from "@sohedra/primitives-core/foundation/press";
 	import { SwitchStore } from "@sohedra/primitives-core/switch";
 
 	import type { OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { readPressKey } from "../../foundation/press/index.js";
 	import { SwitchRootContext } from "./switch-context.js";
 	import type { SwitchRootChangeEventDetails, SwitchRootProps } from "./switch-types.js";
 
@@ -59,6 +61,22 @@
 	SwitchRootContext.set(sw);
 
 	// 4. Own wiring
+	function toggle(event: KeyEvent | MouseEvent) {
+		const details: SwitchRootChangeEventDetails = createChangeEventDetails<
+			typeof REASONS.none,
+			{},
+			OpenTUITypes
+		>(REASONS.none, event, undefined, {});
+		sw.toggle(details);
+	}
+
+	function onKeyDown(key: KeyEvent) {
+		const pressKey = readPressKey(key);
+		if (!pressKey || !pressesOnKey(pressKey, "whole", { native: false, composite: false })) return;
+		key.preventDefault();
+		toggle(key);
+	}
+
 	// A press toggles only if it ends on the switch it began on; leaving the switch ends it.
 	let pressed = false;
 
@@ -69,12 +87,7 @@
 	function onMouseUp(event: MouseEvent) {
 		if (!pressed || event.button !== 0) return;
 		pressed = false;
-		const details: SwitchRootChangeEventDetails = createChangeEventDetails<
-			typeof REASONS.none,
-			{},
-			OpenTUITypes
-		>(REASONS.none, event, undefined, {});
-		sw.toggle(details);
+		toggle(event);
 	}
 
 	function onMouseOut() {
@@ -82,5 +95,6 @@
 	}
 </script>
 
-<box {...rest} {onMouseDown} {onMouseUp} {onMouseOut}>{@render children?.({ state: sw.state })}</box
+<box {...rest} focusable={!sw.disabled} {onKeyDown} {onMouseDown} {onMouseUp} {onMouseOut}
+	>{@render children?.({ state: sw.state })}</box
 >

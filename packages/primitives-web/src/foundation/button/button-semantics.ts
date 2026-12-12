@@ -1,4 +1,5 @@
-import { error, HeldKey, watch } from "@sohedra/primitives-core/foundation/kernel";
+import { error, watch } from "@sohedra/primitives-core/foundation/kernel";
+import { HeldKey, pressesOnKey } from "@sohedra/primitives-core/foundation/press";
 import { DEV } from "esm-env";
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
@@ -11,6 +12,7 @@ import {
 	mergeProps,
 	type Props,
 } from "../kernel/index.js";
+import { readPressKey } from "../press/index.js";
 import { InCompositeContext } from "./button-context.js";
 import type { ButtonOptions, Button, OnElement } from "./button-types.js";
 
@@ -93,11 +95,12 @@ export function useButton(buttonOptions: () => ButtonOptions): Button {
 					}
 				},
 				onkeydown(event: OnElement<KeyboardEvent>) {
-					const { disabled, native, composite } = options();
+					const { disabled, native, composite = false } = options();
 					if (disabled) {
 						return;
 					}
-					if (!heldKey.accepts(event.key, event.repeat)) {
+					const key = readPressKey(event);
+					if (!heldKey.accepts(key, event.repeat)) {
 						event.preventDefault();
 						return;
 					}
@@ -106,77 +109,58 @@ export function useButton(buttonOptions: () => ButtonOptions): Button {
 					if (preventable.sohedraHandlerPrevented) {
 						return;
 					}
-					const isCurrentTarget = event.target === event.currentTarget;
 					const currentTarget = event.currentTarget;
-					const isButton = isButtonElement(currentTarget);
 					const isLink = !native && isValidLinkElement(currentTarget);
-					const shouldClick = isCurrentTarget && (native ? isButton : !isLink);
-					const isEnterKey = event.key === "Enter";
-					const isSpaceKey = event.key === " ";
-					const role = currentTarget.getAttribute("role");
-					const isTextNavigationRole =
-						role?.indexOf("menuitem") === 0 || role === "option" || role === "gridcell";
-
-					// A composite item is pressed by Space on keydown (unless typeahead took the Space).
-					if (isCurrentTarget && composite && isSpaceKey) {
-						if (event.defaultPrevented && isTextNavigationRole) {
-							return;
-						}
-						event.preventDefault();
-						if (!native || isButton) {
-							preventable.preventSohedraHandler();
-							dispatchSyntheticClick(currentTarget, event);
-						}
+					// A link follows itself on Enter.
+					if (event.target !== currentTarget || key === null || (isLink && key === "enter")) {
 						return;
 					}
-
-					// Keyboard accessibility for native and non-native elements.
-					if (!shouldClick || native || (!isSpaceKey && !isEnterKey)) {
-						// Space activates links on keyup; prevent the page scroll it would otherwise cause.
-						if (isCurrentTarget && isLink && isSpaceKey) {
+					if (!pressesOnKey(key, "down", { native, composite })) {
+						// Space would scroll the page from an element that isn't a native button.
+						if (!native && key === "space") {
 							event.preventDefault();
 						}
 						return;
 					}
-					// Match native buttons: preventing the keydown's default cancels activation.
-					if (event.defaultPrevented) {
+					// Match native buttons: preventing the keydown's default cancels the press, except a
+					// composite item's Space, unless typeahead took it.
+					const role = currentTarget.getAttribute("role");
+					const isTextNavigationRole =
+						role?.indexOf("menuitem") === 0 || role === "option" || role === "gridcell";
+					if (event.defaultPrevented && (key === "enter" || isTextNavigationRole)) {
 						return;
 					}
 					event.preventDefault();
-					if (isEnterKey) {
+					if (!native || isButtonElement(currentTarget)) {
 						preventable.preventSohedraHandler();
 						dispatchSyntheticClick(currentTarget, event);
 					}
 				},
 				onkeyup(event: OnElement<KeyboardEvent>) {
-					const { disabled, native, composite } = options();
+					const { disabled, native, composite = false } = options();
 					if (disabled) {
 						return;
 					}
 					const preventable = makeEventPreventable(event);
 					call(externalOnKeyUp, event);
-					// A composite native button was pressed on keydown: its keyup click would repeat it.
+					const key = readPressKey(event);
+					if (event.target !== event.currentTarget || key === null) {
+						return;
+					}
+					// A native button pressed on keydown would press again on its keyup.
 					if (
-						event.target === event.currentTarget &&
 						native &&
-						composite &&
 						isButtonElement(event.currentTarget) &&
-						event.key === " "
+						pressesOnKey(key, "down", { native, composite })
 					) {
 						event.preventDefault();
 						return;
 					}
-					if (preventable.sohedraHandlerPrevented) {
-						return;
-					}
-					// Keyboard accessibility for non-interactive elements. Match native buttons:
-					// preventing the keyup's default cancels Space activation.
+					// Match native buttons: preventing the keyup's default cancels the press.
 					if (
-						event.target === event.currentTarget &&
-						!native &&
-						!composite &&
+						!preventable.sohedraHandlerPrevented &&
 						!event.defaultPrevented &&
-						event.key === " "
+						pressesOnKey(key, "up", { native, composite })
 					) {
 						preventable.preventSohedraHandler();
 						dispatchSyntheticClick(event.currentTarget, event);

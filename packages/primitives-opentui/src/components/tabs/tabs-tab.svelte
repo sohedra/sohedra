@@ -10,10 +10,12 @@
 		REASONS,
 		sohedraId,
 	} from "@sohedra/primitives-core/foundation/kernel";
+	import { pressesOnKey } from "@sohedra/primitives-core/foundation/press";
 	import { TabsTabStore } from "@sohedra/primitives-core/tabs";
 
 	import { usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { readMove } from "../../foundation/move/index.js";
+	import { readPressKey } from "../../foundation/press/index.js";
 	import { TabsListContext } from "./tabs-context.js";
 	import type { TabsRootChangeEventDetails, TabsTabProps } from "./tabs-types.js";
 
@@ -42,7 +44,8 @@
 	// Keys reach only the focused renderable, so each tab moves the list's tab stop itself.
 	function onKeyDown(key: KeyEvent) {
 		tab.keyDown();
-		if (key.name === "return" || key.name === "space") {
+		const pressKey = readPressKey(key);
+		if (pressKey && pressesOnKey(pressKey, "whole", { native: false, composite: true })) {
 			tab.click(details(key));
 			return;
 		}
