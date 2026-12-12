@@ -235,7 +235,7 @@ export function writeSystemInfo(
 			"// change scripts/types/ and generate again. The doc comments are Lynx's, adapted from",
 			"// @lynx-js/types (Apache License 2.0).",
 		].join("\n"),
-		`/** The platforms Lynx runs on. \`pc\` is Lynx's older name for Windows and macOS. */\nexport type PlatformType = ${systemInfo.platforms};`,
+		`${docComment(systemInfo.platformsDoc)}export type PlatformType = ${systemInfo.platforms};`,
 		declaration(
 			withNote(systemInfo.doc, ""),
 			"SystemInfo",

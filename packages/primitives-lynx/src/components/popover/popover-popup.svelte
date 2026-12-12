@@ -3,6 +3,18 @@
   The popover's container, placed against its trigger, with an optional arrow. Renders a `<view>`
   element in a layer above the page: inside the page, Lynx clips its width and paints over it.
 -->
+<script lang="ts" module>
+	import type { PhysicalSide } from "@sohedra/primitives-core/foundation/position";
+
+	/** The popup's edge that faces the anchor, for each side it is placed on. */
+	const FACING_EDGE: Record<PhysicalSide, PhysicalSide> = {
+		top: "bottom",
+		bottom: "top",
+		left: "right",
+		right: "left",
+	};
+</script>
+
 <script lang="ts">
 	import { mount, unmount } from "@sohedra/lynx";
 	import type { LynxNode } from "@sohedra/lynx/elements";
@@ -118,11 +130,13 @@
 	const style = $derived(
 		`left: ${position.x}px; top: ${position.y}px; opacity: ${position.isPositioned ? 1 : 0};`,
 	);
-	const arrowStyle = $derived(
-		position.arrow
-			? `left: ${position.arrow.x ?? 0}px; top: ${position.physicalSide === "bottom" ? -6 : ""}px;`
-			: "",
-	);
+	// The arrow sits along the edge that faces the anchor, half past it.
+	const arrowStyle = $derived.by(() => {
+		const { arrow, physicalSide } = position;
+		if (!arrow) return "";
+		const along = arrow.x == null ? `top: ${arrow.y ?? 0}px` : `left: ${arrow.x}px`;
+		return `${along}; ${FACING_EDGE[physicalSide]}: -6px;`;
+	});
 </script>
 
 {#snippet body()}

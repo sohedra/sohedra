@@ -1,11 +1,16 @@
 <!--
-  A page with a popover holding an arrow and a popover nested in it, and an area outside both. The
-  state line reads both popovers' `open`.
+  A page with a popover holding an arrow, on `side`, and a popover nested in it, and an area outside
+  both. The state line reads both popovers' `open`.
 -->
 <script lang="ts">
+	import type { Side } from "@sohedra/primitives-core/foundation/position";
+
 	import { keepPage, keepScroll, Popover } from "../../../../src/index.js";
 
-	let { onOpenChange }: { onOpenChange?: (open: boolean, details: { reason: string }) => void } =
+	let {
+		side,
+		onOpenChange,
+	}: { side?: Side; onOpenChange?: (open: boolean, details: { reason: string }) => void } =
 		$props();
 
 	let outer = $state(false);
@@ -23,7 +28,7 @@
 
 	<Popover.Root bind:open={outer} {onOpenChange}>
 		<Popover.Trigger id="outer-trigger"><text>Open the popover</text></Popover.Trigger>
-		<Popover.Popup arrow>
+		<Popover.Popup arrow {side}>
 			<text>Outer popover</text>
 			<Popover.Root bind:open={inner}>
 				<Popover.Trigger id="inner-trigger"><text>Open the nested one</text></Popover.Trigger>

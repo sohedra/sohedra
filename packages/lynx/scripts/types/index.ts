@@ -8,6 +8,7 @@ import { format } from "oxfmt";
 import {
 	ADDED_ATTRIBUTES,
 	ADDED_EVENTS,
+	ADDED_PLATFORMS,
 	EVENT_DOCS,
 	OMITTED_TAGS,
 	OPTIONAL_ATTRIBUTES,
@@ -64,6 +65,14 @@ export function withAdditions(model: Model): Model {
 				`@lynx-js/types now declares the ${name} event on <${tag}>: remove it from scripts/types/additions.ts.`,
 			);
 		own.events.push({ name, event, doc });
+	}
+	for (const { name, doc } of ADDED_PLATFORMS) {
+		if (model.systemInfo.platforms.includes(`"${name}"`))
+			throw new Error(
+				`@lynx-js/types now declares ${name} in PlatformType: remove it from scripts/types/additions.ts.`,
+			);
+		model.systemInfo.platforms += ` | "${name}"`;
+		model.systemInfo.platformsDoc.push("", ...doc);
 	}
 	for (const { tag, name, doc } of EVENT_DOCS) {
 		const event = element(model, tag).events.find((candidate) => candidate.name === name);

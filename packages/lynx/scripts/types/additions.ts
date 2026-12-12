@@ -116,6 +116,20 @@ export const EVENT_DOCS: readonly EventDoc[] = [
 	},
 ];
 
+/** A platform Lynx reports that Lynx's types leave out, with what the binding says of it. */
+export interface AddedPlatform {
+	name: string;
+	doc: string[];
+}
+
+export const ADDED_PLATFORMS: readonly AddedPlatform[] = [
+	/** @workaround platform-type-linux kind=lynx-gap delete-when="@lynx-js/types declares Linux in PlatformType: remove it from here" */
+	{
+		name: "Linux",
+		doc: ["`Linux` is what Lynx's Linux build reports (platform/embedder/sysinfo_embedder.cc)."],
+	},
+];
+
 /** What the binding says of one field of `SystemInfo`, past Lynx's doc comment. */
 export interface SystemInfoNote {
 	/** A line after Lynx's description. */
