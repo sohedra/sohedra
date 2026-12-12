@@ -3,8 +3,8 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `0c0ef38e` (2026-12-12, Popover complete on the terminal). Until a review moves it,
-`scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `655bce47` (2026-12-12, Popover complete on Lynx, stacked on #120). Until a review
+moves it, `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 
@@ -39,8 +39,13 @@ Last reviewed: `0c0ef38e` (2026-12-12, Popover complete on the terminal). Until 
 
 ## Known and open (don't report again, check whether fixed)
 
-- **Lynx parts don't pass `{ state }` to `children` yet** (Popover.Trigger and Popup), as the mirror
-  rule asks; nothing on Lynx stops them. Lint doesn't check snippet arguments.
+- **A desktop popup sits outside its Portal's view:** on desktop the view has no size, at the
+  layer's origin, so a click on the popup relies on Lynx hit-testing a child past its parent's box
+  (unchecked on Clay). The Arrow's `-6px` fits a 12 px arrow only.
+
+- **A tap on Popover.Backdrop is unchecked on devices:** it closes the popover only if a tap inside
+  the overlay bubbles to the page's root and the Backdrop's `event-through={false}` overrides its
+  layer view's; on desktop it sticks out past the zero-size view. The engine fake models neither.
 
 - **Frame order is unprobed on Lynx:** the web and the terminal run a frame's callbacks before the
   microtasks they queue; whether Lynx's background `requestAnimationFrame` does is unchecked. It
