@@ -1,14 +1,19 @@
 import type { LynxElements } from "@sohedra/lynx/elements";
 import type {
+	PopoverRootChangeEventDetails as PlatformPopoverRootChangeEventDetails,
 	PopoverArrowState,
+	PopoverBackdropState,
+	PopoverCloseState,
+	PopoverDescriptionState,
 	PopoverHandle,
 	PopoverPopupState,
 	PopoverPortalState,
 	PopoverPositionerState,
-	PopoverRootChangeEventDetails as PlatformPopoverRootChangeEventDetails,
 	PopoverRootChangeEventReason,
 	PopoverRootState,
+	PopoverTitleState,
 	PopoverTriggerState,
+	PopoverViewportState,
 } from "@sohedra/primitives-core/popover";
 import type { Snippet } from "svelte";
 
@@ -17,13 +22,18 @@ import type { AnchoredPositionerProps } from "../../foundation/position/index.js
 
 export type {
 	PopoverArrowState,
+	PopoverBackdropState,
+	PopoverCloseState,
+	PopoverDescriptionState,
 	PopoverHandle,
 	PopoverPopupState,
 	PopoverPortalState,
 	PopoverPositionerState,
 	PopoverRootChangeEventReason,
 	PopoverRootState,
+	PopoverTitleState,
 	PopoverTriggerState,
+	PopoverViewportState,
 };
 
 /** The details of an open change: why and how it happened, and `cancel()` to refuse it. */
@@ -129,3 +139,39 @@ export interface PopoverPopupProps extends ViewProps<PopoverPopupState> {}
 
 /** The props of Popover.Arrow. */
 export interface PopoverArrowProps extends ViewProps<PopoverArrowState, "onlayoutchange"> {}
+
+/**
+ * The props of Popover.Backdrop. It covers the screen beneath the popup, so a tap outside the popup
+ * lands on it and nothing below it.
+ */
+export interface PopoverBackdropProps extends ViewProps<PopoverBackdropState, "event-through"> {}
+
+/** The props of Popover.Title. Nothing on Lynx reads the popup's label yet. */
+export interface PopoverTitleProps extends ViewProps<PopoverTitleState, "id"> {
+	/** The id of the title's view, which the popover keeps as its title's. */
+	id?: string | undefined;
+}
+
+/** The props of Popover.Description. Nothing on Lynx reads the popup's description yet. */
+export interface PopoverDescriptionProps extends ViewProps<PopoverDescriptionState, "id"> {
+	/** The id of the description's view, which the popover keeps as its description's. */
+	id?: string | undefined;
+}
+
+/** The props of Popover.Close. Lynx has no native button (`nativeButton`). */
+export interface PopoverCloseProps extends ViewProps<
+	PopoverCloseState,
+	"ontap" | "accessibility-element" | "accessibility-traits"
+> {
+	/**
+	 * Whether the button should ignore user interaction.
+	 * @default false
+	 */
+	disabled?: boolean | undefined;
+}
+
+/**
+ * The props of Popover.Viewport. No transitions yet: the previous content is gone at once, and the
+ * popup takes its new size without animating.
+ */
+export interface PopoverViewportProps extends ViewProps<PopoverViewportState> {}
