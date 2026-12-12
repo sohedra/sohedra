@@ -54,6 +54,12 @@ const PLATFORM_ONLY: Record<string, string> = {
 	...only("primitives-web", "components/tabs", dom, ["tabs-indicator-script.ts"]),
 	...only("primitives-web", "components/tabs", pushedLayout, ["tabs-list-layout.svelte.ts"]),
 	...only("primitives-opentui", "components/tabs", pushedLayout, ["tabs-list-layout.svelte.ts"]),
+	...only(
+		"primitives-web",
+		"foundation/press",
+		"A press held on a button steps NumberField, which only the web has.",
+		["press-and-hold-listeners.ts", "press-and-hold.svelte.ts"],
+	),
 	...only("primitives-web", "foundation/kernel", noDirection, ["kernel-direction.ts"]),
 	...only("primitives-lynx", "foundation/kernel", noDirection, ["kernel-direction.ts"]),
 	...only("primitives-web", "foundation/kernel", dom, [

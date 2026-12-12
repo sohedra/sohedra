@@ -56,6 +56,12 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 | -------- | ---------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------- |
 | Presence | Know whether a part is mounted and where its transition is | A `Presence` the store owns, over its `open` | `primitives-core/src/foundation/indicator/indicator-store.svelte.ts` | `scripts/primitives-concepts.ts`: exit wait |
 
+### F9 move: an input becomes a move
+
+| Rule       | Job                                                  | The one way                                                                          | Twin                                                          | Check       |
+| ---------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ----------- |
+| Press keys | Decide which keys press a button, and in which phase | The platform's key map names the key (`readPressKey`); core's `pressesOnKey` decides | `primitives-opentui/src/components/switch/switch-root.svelte` | Review only |
+
 ## By unit
 
 ### Parts: what every part and store does

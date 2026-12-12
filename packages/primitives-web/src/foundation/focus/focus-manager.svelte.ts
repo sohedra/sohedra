@@ -11,12 +11,12 @@ import {
 	type FocusPopupView,
 } from "@sohedra/primitives-core/foundation/focus";
 import {
-	HeldKey,
 	REASONS,
 	Timeout,
 	type InteractionType,
 	type OpenChangeDetails,
 } from "@sohedra/primitives-core/foundation/kernel";
+import { HeldKey } from "@sohedra/primitives-core/foundation/press";
 /* oxlint-disable max-lines -- One idea: a popup's focus on open, while open and on close share state that six separate files had to pass around. */
 import { tick, untrack } from "svelte";
 import { on } from "svelte/events";
@@ -56,6 +56,7 @@ import {
 	webScheduler,
 	type WebTypes,
 } from "../kernel/index.js";
+import { readPressKey } from "../press/index.js";
 import { FOCUS_GUARD_ATTRIBUTE, focusGuardProps } from "./focus-guard.js";
 import {
 	addPreviouslyFocusedElement,
@@ -389,7 +390,7 @@ export function useFocusManager(
 			const onKeyDown = (event: KeyboardEvent) => {
 				lastInteractionType = "keyboard";
 				if (
-					!heldKey.accepts(event.key, event.repeat) &&
+					!heldKey.accepts(readPressKey(event), event.repeat) &&
 					contains(positioner, getTargetElement(event))
 				) {
 					stopEvent(event);

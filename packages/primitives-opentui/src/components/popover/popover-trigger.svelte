@@ -15,8 +15,10 @@
 		PopupTriggerStore,
 		useTriggerRegistration,
 	} from "@sohedra/primitives-core/foundation/popup";
+	import { pressesOnKey } from "@sohedra/primitives-core/foundation/press";
 
 	import type { OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { readPressKey } from "../../foundation/press/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
 	import type { PopoverTriggerProps } from "./popover-types.js";
 
@@ -61,7 +63,8 @@
 	}
 
 	function onKeyDown(key: KeyEvent) {
-		if (key.name !== "return" && key.name !== "space") return;
+		const pressKey = readPressKey(key);
+		if (!pressKey || !pressesOnKey(pressKey, "whole", { native: false, composite: false })) return;
 		key.preventDefault();
 		press(key, true);
 	}
