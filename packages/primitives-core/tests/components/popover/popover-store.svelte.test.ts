@@ -365,6 +365,27 @@ describe("PopoverStore", () => {
 		});
 	});
 
+	describe("pressClose", () => {
+		const closePress = () =>
+			createChangeEventDetails(REASONS.closePress, event("click", { detail: 1 }) as MouseEvent);
+
+		it("closes an open popover from a Close part", () => {
+			const { store } = setup({ defaultOpen: true });
+			expect(store.pressClose({ disabled: false }, closePress())).toBe(true);
+			flushSync();
+			expect(store.popup.open).toBe(false);
+		});
+
+		it("refuses a disabled Close part", () => {
+			const onOpenChange = vi.fn();
+			const { store } = setup({ defaultOpen: true, onOpenChange });
+			expect(store.pressClose({ disabled: true }, closePress())).toBe(false);
+			flushSync();
+			expect(store.popup.open).toBe(true);
+			expect(onOpenChange).not.toHaveBeenCalled();
+		});
+	});
+
 	describe("part state", () => {
 		it("gives a trigger its disabled flag and whether the popover is open from it", () => {
 			const { store } = setup();

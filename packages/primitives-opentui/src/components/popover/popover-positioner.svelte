@@ -65,9 +65,10 @@
 	$effect(() => popup.joinPopupTree(nodeId, parentNode));
 
 	// The popup is placed against its anchor while mounted, again on each resize the watch reports
-	// and whenever a placement prop changes.
+	// and whenever a placement prop or the arrow changes.
 	$effect(() => {
 		const target = anchor ?? popup.anchorElement;
+		const arrow = positioner.arrowElement;
 		if (!popup.mounted || !element || !target) return;
 		const request = {
 			side,
@@ -85,10 +86,10 @@
 		};
 		let live = true;
 		const update = () =>
-			void place(request, positionMeasure(renderer)).then(({ position }) => {
+			void place(request, positionMeasure(renderer, arrow)).then(({ position }) => {
 				if (live && !samePosition(positioner.position, position)) positioner.setPosition(position);
 			});
-		const stop = watchPosition(renderer, target, element, update, !disableAnchorTracking);
+		const stop = watchPosition(renderer, target, element, arrow, update, !disableAnchorTracking);
 		return () => {
 			live = false;
 			stop();

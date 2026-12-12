@@ -16,8 +16,11 @@ function screenBox(element: OpenTUIElement): Box {
 		: { x: 0, y: 0, width: 0, height: 0 };
 }
 
-/** The measure of one placement on `renderer`'s screen. A terminal draws no Arrow part. */
-export function positionMeasure(renderer: CliRenderer): PositionMeasure {
+/** The measure of one placement on `renderer`'s screen, with the popup's `arrow`, if it has one. */
+export function positionMeasure(
+	renderer: CliRenderer,
+	arrow: OpenTUIElement | null,
+): PositionMeasure {
 	const screen: Box = { x: 0, y: 0, width: renderer.width, height: renderer.height };
 	return {
 		getElementRects: ({ reference, floating }) => ({
@@ -29,7 +32,7 @@ export function positionMeasure(renderer: CliRenderer): PositionMeasure {
 			return { width, height };
 		},
 		getClippingRect: () => screen,
-		arrow: measuredArrow(null),
+		arrow: measuredArrow(arrow && screenBox(arrow)),
 		anchorOverflow: (state, next) => {
 			const anchor = state.rects.reference;
 			return next({
