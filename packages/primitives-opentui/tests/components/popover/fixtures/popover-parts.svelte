@@ -44,7 +44,7 @@
 						<Popover.Viewport>
 							{#snippet children({ state })}
 								<text {@attach () => untrack(() => void changes.push(`content:${payload}`))}
-									>{`${payload}:${state.transitioning}`}</text
+									>{`${payload}:${state.transitioning}:${state.activationDirection}`}</text
 								>
 							{/snippet}
 						</Popover.Viewport>

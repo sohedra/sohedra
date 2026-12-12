@@ -1,5 +1,5 @@
 // Popover.Viewport on the terminal: it creates its content anew for each trigger the open popover
-// moves to, and gives it its state.
+// moves to, and gives it its state: the direction it moved in stays.
 import { describe, expect, it } from "vitest";
 
 import { drawParts } from "../../kit/kit-popover.js";
@@ -15,6 +15,6 @@ describe("Popover.Viewport", () => {
 			"true:trigger-press",
 			"content:b",
 		]);
-		expect(await popover.frame()).toContain("b:false");
+		expect(await popover.frame()).toContain("b:false:right");
 	});
 });

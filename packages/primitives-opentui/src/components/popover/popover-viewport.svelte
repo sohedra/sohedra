@@ -34,6 +34,7 @@
 	}
 
 	// Core hears that the content for the current trigger is shown, after each update that changes it.
+	// With no transitions, the previous content is gone at once, but its direction stays.
 	watch(
 		[
 			() => popup.open,
@@ -41,7 +42,14 @@
 			() => popup.activeTriggerElement,
 			() => content.contentKey,
 		],
-		() => content.settle(),
+		() => {
+			const offset = content.incomingOffset;
+			if (offset) {
+				content.showPrevious(offset);
+				content.clearPrevious();
+			}
+			content.settle();
+		},
 	);
 </script>
 
