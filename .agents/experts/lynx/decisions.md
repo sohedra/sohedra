@@ -39,9 +39,6 @@ Last reviewed: `34ac85de` (2026-12-12, Switch on Lynx and the terminal). Until a
 
 ## Known and open (don't report again, check whether fixed)
 
-- **Lynx parts don't pass `{ state }` to `children` yet** (Popover.Trigger and Popup), as the mirror
-  rule asks; nothing on Lynx stops them. Lint doesn't check snippet arguments.
-
 - **Frame order is unprobed on Lynx:** the web and the terminal run a frame's callbacks before the
   microtasks they queue; whether Lynx's background `requestAnimationFrame` does is unchecked. It
   matters only if core comes to rely on it.

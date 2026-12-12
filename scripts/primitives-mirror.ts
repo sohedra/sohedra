@@ -20,28 +20,22 @@ const CORE_MEASURE =
 const todo = "todo: not mirrored yet; mirror it or give the platform's reason.";
 const dom = "The DOM's own: no other platform has this API.";
 const noDirection = "todo: the terminal has no DirectionProvider yet.";
+const noTerminalArrow = "todo: the terminal has no Popover.Arrow yet.";
 const pushedLayout =
 	"Lynx pushes each box it lays out, and the indicator's measure reads those reactively: no resize to report.";
 
 /** Files one platform has in a folder another platform has too, keyed `<package>/<path>`. */
 const PLATFORM_ONLY: Record<string, string> = {
 	...only("primitives-web", "components/popover", todo, [
-		"popover-arrow.svelte",
 		"popover-attributes.ts",
 		"popover-backdrop.svelte",
 		"popover-close.svelte",
 		"popover-description.svelte",
-		"popover-portal.svelte",
-		"popover-positioner.svelte",
 		"popover-title.svelte",
 		"popover-viewport.svelte",
 	]),
-	...only(
-		"primitives-opentui",
-		"components/popover",
-		"todo: Lynx's Popup still places itself and draws its own layer.",
-		["popover-portal.svelte", "popover-positioner.svelte"],
-	),
+	...only("primitives-web", "components/popover", noTerminalArrow, ["popover-arrow.svelte"]),
+	...only("primitives-lynx", "components/popover", noTerminalArrow, ["popover-arrow.svelte"]),
 	...only(
 		"primitives-web",
 		"components/tabs",

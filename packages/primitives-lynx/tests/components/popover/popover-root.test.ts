@@ -1,10 +1,13 @@
 // Popover.Root on Lynx: a tap outside closes it, a tap inside a nested popover keeps both open, a
-// tap outside closes both, and a closed popup unmounts a frame later.
+// tap outside closes both, and a closed popup unmounts a frame later; `close()` closes it, and its
+// children get the active trigger's payload.
 import { fireEvent, render, screen } from "@sohedra/lynx/testing";
 import { describe, expect, it, vi } from "vitest";
 
 import { byId } from "../../kit/kit-layout.js";
+import { openOuter } from "../../kit/kit-popover.js";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
+import PopoverParts from "./fixtures/popover-parts.svelte";
 
 const state = () => screen.getByText(/^outer /).textContent;
 
@@ -51,5 +54,21 @@ describe("Popover.Root", () => {
 		expect(state()).toBe("outer open, inner closed");
 		await fireEvent.tap(byId("outside"));
 		expect(state()).toBe("outer closed, inner closed");
+	});
+
+	it("closes through close()", async () => {
+		const onOpenChange = vi.fn();
+		const { lynx, rerender } = await render(PopoverParts, { props: { onOpenChange } });
+		await openOuter(lynx);
+		await rerender({ onOpenChange, closeNow: true });
+		expect(byId("trigger-state").textContent).toBe("closed");
+		expect(onOpenChange.mock.lastCall?.[1].reason).toBe("imperative-action");
+	});
+
+	it("passes the active trigger's payload to its children", async () => {
+		const { lynx } = await render(PopoverParts);
+		expect(byId("payload").textContent).toBe("none");
+		await openOuter(lynx);
+		expect(byId("payload").textContent).toBe("from the trigger");
 	});
 });

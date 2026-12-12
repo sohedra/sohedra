@@ -1,0 +1,48 @@
+<!--
+  @component
+  Displays an element positioned against the popover anchor. Renders a `<view>` element.
+-->
+<script lang="ts" module>
+	import type { PhysicalSide } from "@sohedra/primitives-core/foundation/position";
+
+	/** The popup's edge that faces the anchor, for each side it is placed on. */
+	const FACING_EDGE: Record<PhysicalSide, PhysicalSide> = {
+		top: "bottom",
+		bottom: "top",
+		left: "right",
+		right: "left",
+	};
+</script>
+
+<script lang="ts">
+	import { keepLayout } from "../../foundation/kernel/index.js";
+	import { PopoverPositionerContext, PopoverRootContext } from "./popover-context.js";
+	import type { PopoverArrowProps } from "./popover-types.js";
+
+	// 1. Props
+	let { style, children, ...rest }: PopoverArrowProps = $props();
+
+	// 2. Store and context
+	// The Arrow belongs in a Popover.Root: outside one this throws first.
+	PopoverRootContext.get("Popover.Arrow");
+	const positioner = PopoverPositionerContext.get("Popover.Arrow");
+
+	// 4. Own wiring
+	// The arrow sits along the edge that faces the anchor, half past it; the user's `style` comes after.
+	const place = $derived.by(() => {
+		const { arrow, physicalSide } = positioner.position;
+		if (!arrow) return "position: absolute";
+		const along = arrow.x == null ? `top: ${arrow.y ?? 0}px` : `left: ${arrow.x}px`;
+		return `position: absolute; ${along}; ${FACING_EDGE[physicalSide]}: -6px`;
+	});
+</script>
+
+<view
+	{...rest}
+	style={[place, style].filter(Boolean).join("; ")}
+	onlayoutchange={keepLayout}
+	{@attach (node) => {
+		positioner.setArrowElement(node);
+		return () => positioner.setArrowElement(null);
+	}}>{@render children?.({ state: positioner.arrowState })}</view
+>
