@@ -1,13 +1,19 @@
 import type { OpenTUIElements } from "@sohedra/opentui/elements";
 import type {
 	PopoverRootChangeEventDetails as PlatformPopoverRootChangeEventDetails,
+	PopoverArrowState,
+	PopoverBackdropState,
+	PopoverCloseState,
+	PopoverDescriptionState,
 	PopoverHandle,
 	PopoverPopupState,
 	PopoverPortalState,
 	PopoverPositionerState,
 	PopoverRootChangeEventReason,
 	PopoverRootState,
+	PopoverTitleState,
 	PopoverTriggerState,
+	PopoverViewportState,
 } from "@sohedra/primitives-core/popover";
 import type { Snippet } from "svelte";
 
@@ -15,13 +21,19 @@ import type { OpenTUITypes, SohedraComponentProps } from "../../foundation/kerne
 import type { AnchoredPositionerProps } from "../../foundation/position/index.js";
 
 export type {
+	PopoverArrowState,
+	PopoverBackdropState,
+	PopoverCloseState,
+	PopoverDescriptionState,
 	PopoverHandle,
 	PopoverPopupState,
 	PopoverPortalState,
 	PopoverPositionerState,
 	PopoverRootChangeEventReason,
 	PopoverRootState,
+	PopoverTitleState,
 	PopoverTriggerState,
+	PopoverViewportState,
 };
 
 /** The details of an open change: why and how it happened, and `cancel()` to refuse it. */
@@ -123,3 +135,51 @@ export interface PopoverPositionerProps extends AnchoredPositionerProps<PopoverP
  * `finalFocus`) is still to come in a terminal.
  */
 export interface PopoverPopupProps extends BoxProps<PopoverPopupState> {}
+
+/**
+ * The props of Popover.Arrow. It is placed along the popup's edge that faces the anchor, wholly
+ * past it: give the Positioner a `sideOffset` of the arrow's size to keep the anchor uncovered.
+ */
+export interface PopoverArrowProps extends BoxProps<
+	PopoverArrowState,
+	"position" | "left" | "top" | "right" | "bottom"
+> {}
+
+/**
+ * The props of Popover.Backdrop. It covers the screen, so a press outside the popup lands on it
+ * and nothing below it.
+ */
+export interface PopoverBackdropProps extends BoxProps<
+	PopoverBackdropState,
+	"position" | "left" | "top" | "width" | "height" | "visible"
+> {}
+
+/** The props of Popover.Title. Nothing in a terminal reads the popup's label yet. */
+export interface PopoverTitleProps extends BoxProps<PopoverTitleState, "id"> {
+	/** The id of the title's box, which the popover keeps as its title's. */
+	id?: string | undefined;
+}
+
+/** The props of Popover.Description. Nothing in a terminal reads the popup's description yet. */
+export interface PopoverDescriptionProps extends BoxProps<PopoverDescriptionState, "id"> {
+	/** The id of the description's box, which the popover keeps as its description's. */
+	id?: string | undefined;
+}
+
+/** The props of Popover.Close. A terminal has no native button (`nativeButton`). */
+export interface PopoverCloseProps extends BoxProps<
+	PopoverCloseState,
+	"focusable" | "focused" | "onKeyDown" | "onMouseDown" | "onMouseUp" | "onMouseOut"
+> {
+	/**
+	 * Whether the button should ignore user interaction.
+	 * @default false
+	 */
+	disabled?: boolean | undefined;
+}
+
+/**
+ * The props of Popover.Viewport. A terminal has no transitions: the previous content is gone at
+ * once, and the popup takes its new size without animating.
+ */
+export interface PopoverViewportProps extends BoxProps<PopoverViewportState> {}
