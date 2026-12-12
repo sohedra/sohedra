@@ -1,11 +1,24 @@
 import { createPopoverHandle, PopoverHandle } from "@sohedra/primitives-core/popover";
 
+import PopoverArrow from "./popover-arrow.svelte";
+import PopoverBackdrop from "./popover-backdrop.svelte";
+import PopoverClose from "./popover-close.svelte";
+import PopoverDescription from "./popover-description.svelte";
 import PopoverPopup from "./popover-popup.svelte";
 import PopoverPortal from "./popover-portal.svelte";
 import PopoverPositioner from "./popover-positioner.svelte";
 import PopoverRoot from "./popover-root.svelte";
+import PopoverTitle from "./popover-title.svelte";
 import PopoverTrigger from "./popover-trigger.svelte";
 import type {
+	PopoverArrowProps,
+	PopoverArrowState,
+	PopoverBackdropProps,
+	PopoverBackdropState,
+	PopoverCloseProps,
+	PopoverCloseState,
+	PopoverDescriptionProps,
+	PopoverDescriptionState,
 	PopoverPopupProps,
 	PopoverPopupState,
 	PopoverPortalProps,
@@ -17,9 +30,14 @@ import type {
 	PopoverRootChangeEventReason,
 	PopoverRootProps,
 	PopoverRootState,
+	PopoverTitleProps,
+	PopoverTitleState,
 	PopoverTriggerProps,
 	PopoverTriggerState,
+	PopoverViewportProps,
+	PopoverViewportState,
 } from "./popover-types.js";
+import PopoverViewport from "./popover-viewport.svelte";
 
 /** Groups all parts of the popover. Doesn't render its own element. */
 export const Root = PopoverRoot;
@@ -57,6 +75,48 @@ export const Popup = PopoverPopup;
 export declare namespace Popup {
 	export type State = PopoverPopupState;
 	export type Props = PopoverPopupProps;
+}
+
+/** Displays an element positioned against the popover anchor. Renders a `<box>` element. */
+export const Arrow = PopoverArrow;
+export declare namespace Arrow {
+	export type State = PopoverArrowState;
+	export type Props = PopoverArrowProps;
+}
+
+/** An overlay displayed beneath the popover. Renders a `<box>` element. */
+export const Backdrop = PopoverBackdrop;
+export declare namespace Backdrop {
+	export type State = PopoverBackdropState;
+	export type Props = PopoverBackdropProps;
+}
+
+/** A heading that labels the popover. Renders a `<box>` element. */
+export const Title = PopoverTitle;
+export declare namespace Title {
+	export type State = PopoverTitleState;
+	export type Props = PopoverTitleProps;
+}
+
+/** A paragraph with additional information about the popover. Renders a `<box>` element. */
+export const Description = PopoverDescription;
+export declare namespace Description {
+	export type State = PopoverDescriptionState;
+	export type Props = PopoverDescriptionProps;
+}
+
+/** A box that closes the popover when pressed. Renders a `<box>` element. */
+export const Close = PopoverClose;
+export declare namespace Close {
+	export type State = PopoverCloseState;
+	export type Props = PopoverCloseProps;
+}
+
+/** A viewport that shows the active trigger's content. Renders a `<box>` element. */
+export const Viewport = PopoverViewport;
+export declare namespace Viewport {
+	export type State = PopoverViewportState;
+	export type Props = PopoverViewportProps;
 }
 
 export { createPopoverHandle as createHandle, PopoverHandle as Handle };
