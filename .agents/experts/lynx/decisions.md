@@ -3,7 +3,7 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `34ac85de` (2026-12-12, Switch on Lynx and the terminal). Until a review moves it,
+Last reviewed: `26be367e` (2026-12-12, the core press rule). Until a review moves it,
 `scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
