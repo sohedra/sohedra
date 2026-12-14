@@ -88,15 +88,15 @@
 	"devDependencies": {
 		"@opentui/core": "0.9.13",
 		"@sohedra/opentui": "workspace:*",
-		"@sveltejs/package": "^3.0.2",
-		"@sveltejs/vite-plugin-svelte": "^7.3.1",
-		"@types/node": "^26.6.6",
+		"@sveltejs/package": "^3.0.3",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"@types/node": "^26.6.12",
 		"publint": "^0.3.25",
 		"svelte": "~5.59.0",
-		"svelte-check": "^4.7.8",
+		"svelte-check": "^4.8.0",
 		"typescript": "^6.0.3",
-		"vite": "^8.3.8",
-		"vitest": "^5.1.1"
+		"vite": "^8.4.2",
+		"vitest": "^5.1.2"
 	},
 	"peerDependencies": {
 		"@opentui/core": "0.9.13",
