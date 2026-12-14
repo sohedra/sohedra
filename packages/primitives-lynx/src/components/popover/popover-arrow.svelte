@@ -15,7 +15,7 @@
 </script>
 
 <script lang="ts">
-	import { keepLayout } from "../../foundation/kernel/index.js";
+	import { keepFirstLayout } from "../../foundation/kernel/index.js";
 	import { PopoverPositionerContext, PopoverRootContext } from "./popover-context.js";
 	import type { PopoverArrowProps } from "./popover-types.js";
 
@@ -40,7 +40,7 @@
 <view
 	{...rest}
 	style={[place, style].filter(Boolean).join("; ")}
-	onlayoutchange={keepLayout}
+	onlayoutchange={keepFirstLayout}
 	{@attach (node) => {
 		positioner.setArrowElement(node);
 		return () => positioner.setArrowElement(null);
