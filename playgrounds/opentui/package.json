@@ -11,7 +11,7 @@
 		"test": "vitest run"
 	},
 	"devDependencies": {
-		"@opentui/core": "0.9.13",
+		"@opentui/core": "0.9.17",
 		"@sohedra/opentui": "workspace:*",
 		"@sohedra/primitives-opentui": "workspace:*",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",

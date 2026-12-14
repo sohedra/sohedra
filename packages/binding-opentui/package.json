@@ -54,7 +54,7 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@opentui/core": "0.9.13"
+		"@opentui/core": "0.9.17"
 	},
 	"devDependencies": {
 		"@types/node": "^26.6.12",
