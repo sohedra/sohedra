@@ -5,7 +5,7 @@ import { render } from "@sohedra/lynx/testing";
 import { place, POSITIONER_DEFAULTS } from "@sohedra/primitives-core/foundation/position";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { page } from "../../../src/foundation/kernel/index.js";
+import { layout, page } from "../../../src/foundation/kernel/index.js";
 import { positionMeasure } from "../../../src/foundation/position/index.js";
 import PositionPage from "./fixtures/position-page.svelte";
 
@@ -16,7 +16,7 @@ function nodeAt(box: Box): LynxNode {
 	return { invoke: async () => box } as unknown as LynxNode;
 }
 
-async function placeAgainst(anchor: Box) {
+async function placeAgainst(anchor: Box, arrow: LynxNode | null = null) {
 	return place(
 		{
 			...POSITIONER_DEFAULTS,
@@ -26,7 +26,7 @@ async function placeAgainst(anchor: Box) {
 			floating: nodeAt({ left: 0, top: 0, width: 200, height: 120 }),
 			strategy: "absolute",
 		},
-		positionMeasure(null),
+		positionMeasure(arrow),
 	);
 }
 
@@ -52,5 +52,16 @@ describe("positionMeasure", () => {
 		page.height = 844;
 		const { position } = await placeAgainst({ left: 24, top: -100, width: 160, height: 40 });
 		expect(position.anchorHidden).toBe(true);
+	});
+
+	it("places the arrow by a box Lynx reports while the popup is measured", async () => {
+		page.width = 390;
+		page.height = 844;
+		const arrow = nodeAt({ left: 0, top: 0, width: 12, height: 12 });
+		const placing = placeAgainst({ left: 100, top: 60, width: 160, height: 40 }, arrow);
+		layout.set(arrow, { x: 0, y: 0, width: 12, height: 12 });
+		const { position } = await placing;
+		layout.delete(arrow);
+		expect(position.arrow?.x).toBe(94);
 	});
 });

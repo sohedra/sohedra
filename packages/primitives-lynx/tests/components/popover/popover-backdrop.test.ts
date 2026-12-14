@@ -4,6 +4,7 @@ import { fireEvent, render } from "@sohedra/lynx/testing";
 import { describe, expect, it, vi } from "vitest";
 
 import { byId } from "../../kit/kit-layout.js";
+import { openOuter } from "../../kit/kit-popover.js";
 import PopoverParts from "./fixtures/popover-parts.svelte";
 
 describe("Popover.Backdrop", () => {
@@ -15,6 +16,23 @@ describe("Popover.Backdrop", () => {
 		expect(backdrop.getAttribute("event-through")).toBe("false");
 		expect(byId("backdrop-state").textContent).toBe("open");
 	});
+
+	it.each([false, true])(
+		"shows with the popup, once it is placed (keepMounted: %s)",
+		async (keepMounted) => {
+			const { lynx } = await render(PopoverParts, { props: { backdrop: true, keepMounted } });
+			await fireEvent.tap(byId("outer-trigger"));
+			expect(byId("outer-positioner").getAttribute("style")).toContain("opacity: 0");
+			expect(byId("backdrop").getAttribute("style")).toMatch(/visibility: hidden$/);
+			await fireEvent.tap(byId("outer-trigger"));
+
+			await openOuter(lynx);
+			await vi.waitFor(() =>
+				expect(byId("outer-positioner").getAttribute("style")).toContain("opacity: 1"),
+			);
+			expect(byId("backdrop").getAttribute("style")).not.toMatch(/visibility|display/);
+		},
+	);
 
 	it("closes the popover on a tap", async () => {
 		const onOpenChange = vi.fn();
