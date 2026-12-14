@@ -175,7 +175,7 @@ export function pluginSvelteLynx(options: PluginSvelteLynxOptions = {}): Rsbuild
 				return;
 			}
 
-			const registered = await registerLynxEngine(api);
+			const { registered, setUpLast } = await registerLynxEngine(api);
 			await carryEncoder();
 			const { LynxTemplatePlugin: OwnTemplatePlugin } =
 				await import("@lynx-js/template-webpack-plugin");
@@ -279,6 +279,7 @@ export function pluginSvelteLynx(options: PluginSvelteLynxOptions = {}): Rsbuild
 					});
 				},
 			});
+			await setUpLast();
 		},
 	};
 	return Object.assign(plugin, { [PLUGIN_OPTIONS]: options });
@@ -297,18 +298,25 @@ function checkEngineTemplatePlugin(options: { registered: boolean; root: string 
 
 /**
  * Register Lynx's build plugin unless the app (rsbuild.config.ts) or rspeedy already did, as
- * pluginReactLynx does. Whether it was registered here.
+ * pluginReactLynx does: whether it was registered here, and `setUpLast`, which sets up its
+ * `enforce: "post"` plugins. One of them takes every entry without a layer for a page of its own,
+ * so it must come after this plugin's entries, as Rsbuild orders it in an app that registers it.
  */
-async function registerLynxEngine(api: RsbuildPluginAPI): Promise<boolean> {
+async function registerLynxEngine(
+	api: RsbuildPluginAPI,
+): Promise<{ registered: boolean; setUpLast: () => Promise<void> }> {
 	// Imported here, as rspeedy does: reading the plugin's options should not load the whole engine.
 	const { isPluginLynxRegistered, pluginLynx } = await import("@lynx-js/rsbuild-plugin");
-	const { environments } = api.getRsbuildConfig("original");
-	if (isPluginLynxRegistered(api, Object.keys(environments ?? {}))) return false;
 	const original = api.getRsbuildConfig("original");
+	if (isPluginLynxRegistered(api, Object.keys(original.environments ?? {})))
+		return { registered: false, setUpLast: async () => {} };
 	const { action } = api.context;
-	for (const plugin of pluginLynx()) {
-		if (typeof plugin.apply !== "function" || plugin.apply(original, { action }))
-			await plugin.setup(api);
-	}
-	return true;
+	const plugins = pluginLynx().filter(
+		(plugin) => typeof plugin.apply !== "function" || plugin.apply(original, { action }),
+	);
+	const setUp = async (last: boolean): Promise<void> => {
+		for (const plugin of plugins) if ((plugin.enforce === "post") === last) await plugin.setup(api);
+	};
+	await setUp(false);
+	return { registered: true, setUpLast: () => setUp(true) };
 }

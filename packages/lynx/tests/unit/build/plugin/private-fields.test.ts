@@ -1,26 +1,27 @@
 // The build lowers the private fields of Svelte and of the modules it compiles to properties
-// (private-fields-as-properties), not plain modules': SWC's assumption lowers `#x in` wrong. The
-// build's lowering is checked in tests/build/plugin/lowering.test.ts.
+// (private-fields-as-properties), not plain modules': the SWC of the oldest tools in the peer ranges
+// lowers `#x in` wrong with that assumption. The build's lowering is checked in
+// tests/build/plugin/lowering.test.ts.
 
-import { realpathSync } from "node:fs";
-import { createRequire, findPackageJSON } from "node:module";
 import vm from "node:vm";
 
-import type * as Rsbuild from "@rsbuild/core";
+import { rspack } from "@rsbuild/core";
 import { describe, expect, it } from "@rstest/core";
 
-// The Rsbuild rspeedy brings, which builds an app: older than this package's dev copy, whose SWC
-// lowers `#x in` right.
-const rspeedy = findPackageJSON("@lynx-js/rspeedy", import.meta.url);
-// Boundary: `require` has no type.
-const { rspack } = createRequire(realpathSync(rspeedy!))("@rsbuild/core") as typeof Rsbuild;
+import manifest from "../../../../package.json" with { type: "json" };
 
 describe("the reason plain modules' private fields stay in WeakMaps", () => {
-	// A canary: SWC lowers `#x in` to a call of the field's WeakMap even when the field is a
-	// property. When the SWC of rspeedy and of the oldest Rsbuild in the peer range lowers it right,
-	// the assumption can take every module, the refusal of `#x in` (private-brand-check-refused) can
-	// go, and so can the README's line on plain classes.
-	it("is that SWC lowers #x in to a WeakMap's has with the assumption", () => {
+	// Rspack 2.2.9 (rspeedy 0.18) and 2.3.2 and 2.3.3 (which Rsbuild 2.3.2 allows) lower `#x in` to a
+	// call of the field's WeakMap even when the field is a property.
+	it("is the Rspack that the oldest rspeedy and Rsbuild in the peer ranges bring", () => {
+		expect(manifest.peerDependencies["@lynx-js/rspeedy"]).toMatch(/^\^0\.18\.6/);
+		expect(manifest.peerDependencies["@rsbuild/core"]).toBe("^2.3.2");
+	});
+
+	// When the floors above bring an Rspack that passes this too, the assumption can take every
+	// module, the refusal of `#x in` (private-brand-check-refused) can go, and so can the README's
+	// line on plain classes.
+	it("is gone from the installed Rspack, which lowers #x in right with the assumption", () => {
 		const { code } = rspack.experiments.swc.transformSync(
 			"class Branded { #brand = 1; static has(value) { return #brand in value; } }",
 			{
@@ -31,10 +32,10 @@ describe("the reason plain modules' private fields stay in WeakMaps", () => {
 				},
 			},
 		);
-		const run = (): unknown =>
+		expect(
 			vm.runInThisContext(
 				`(() => { ${code}\nreturn Branded.has(new Branded()) && !Branded.has({}); })()`,
-			);
-		expect(run).toThrow(TypeError);
+			),
+		).toBe(true);
 	});
 });
