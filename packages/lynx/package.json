@@ -146,7 +146,7 @@
 		"@rstest/core": "^0.12.6",
 		"@rstest/coverage-istanbul": "^0.12.6",
 		"@testing-library/dom": "^10.4.2",
-		"@testing-library/jest-dom": "^7.0.1",
+		"@testing-library/jest-dom": "^8.0.0",
 		"@types/node": "^26.6.12",
 		"@types/ungap__structured-clone": "^1.2.0",
 		"devalue": "^6.0.4",
