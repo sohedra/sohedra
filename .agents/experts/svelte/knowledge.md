@@ -1,7 +1,7 @@
 # Svelte expert: knowledge
 
 What the Svelte expert knows. Part 1 is Svelte itself, part 2 is how the primitives are built, part
-3 is the checklist a review walks. Pinned to what the repository installs: Svelte 5.59.0 in every
+3 is the checklist a review walks. Pinned to what the repository installs: Svelte 5.59.2 in every
 package (`svelte` `~5.59.0` as a dev dependency). The primitives' peer range is `svelte ^5.59.0`
 (raised from 5.57 on 2026-12-03, since the code relies on 5.59 timing). Lynx packages pin `~5.59.0`,
 because custom renderers are experimental.
