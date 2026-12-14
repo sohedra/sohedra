@@ -19,8 +19,8 @@ export function keepLayout(event: LynxLayoutChangeEvent): void {
 	layout.set(event.currentTarget, { x: left, y: top, width, height });
 }
 
-// On iOS only the first report leaves the element's transform out: a 12px arrow turned 45° then
-// reads 17px, and placing by that moves it off centre.
+// On iOS a new element's first report leaves its transform out and the later ones don't: a 12px
+// arrow turned 45° reads 17px, off centre. One kept mounted while hidden reads 17px at once.
 /** @workaround layoutchange-transform kind=lynx-bug delete-when="every layoutchange on iOS leaves the element's own transform out" */
 /** A `layoutchange` handler that keeps the first box with a size, for an element users transform. */
 export function keepFirstLayout(event: LynxLayoutChangeEvent): void {
