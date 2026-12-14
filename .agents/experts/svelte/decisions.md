@@ -3,8 +3,8 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `655bce47` (2026-12-12, Popover complete on Lynx, stacked on #120). Until a review
-moves it, `scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `98909914` (2026-12-15, Popover complete on Lynx). Until a review moves it,
+`scripts/expert-scope.ts` reports what changed since.
 
 ## Settled
 

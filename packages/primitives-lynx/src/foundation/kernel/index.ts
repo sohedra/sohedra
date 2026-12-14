@@ -2,7 +2,7 @@
 // and one object per tap.
 export { DirectionContext, DirectionSetting, useDirection } from "./kernel-direction.js";
 export {
-	keepFirstLayout,
+	keepUntransformedLayout,
 	keepLayout,
 	keepPage,
 	keepScroll,

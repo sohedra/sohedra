@@ -137,7 +137,7 @@ export interface PopoverPositionerProps extends AnchoredPositionerProps<PopoverP
  */
 export interface PopoverPopupProps extends ViewProps<PopoverPopupState> {}
 
-/** The props of Popover.Arrow. */
+/** The props of Popover.Arrow. On iOS the arrow is centred by the size it mounted with. */
 export interface PopoverArrowProps extends ViewProps<PopoverArrowState, "onlayoutchange"> {}
 
 /**

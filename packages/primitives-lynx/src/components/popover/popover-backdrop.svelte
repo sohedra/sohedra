@@ -18,8 +18,9 @@
 	const cover = "position: absolute; left: 0; top: 0; width: 100vw; height: 100vh";
 
 	// Lynx answers a placement some frames after the popup mounts; the two show in the same frame.
+	// Not `visibility: hidden`, which would let a tap through to the page until then.
 	const waiting = $derived(popup.positionerClaim.current?.position.isPositioned === false);
-	const hidden = $derived(popup.mounted ? waiting && "visibility: hidden" : "display: none");
+	const hidden = $derived(popup.mounted ? waiting && "opacity: 0" : "display: none");
 </script>
 
 <!-- Not `event-through`, unlike its layer's view: a tap outside the popup lands here. -->

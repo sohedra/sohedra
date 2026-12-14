@@ -38,8 +38,17 @@ describe("Popover.Arrow", () => {
 		},
 	);
 
-	it("stays in place when Lynx reports its transformed box", async () => {
-		const { lynx } = await render(PopoverDemo);
+	it("follows a new size on Android", async () => {
+		const { lynx } = await render(PopoverDemo, { lynx: { systemInfo: { platform: "Android" } } });
+		await openOuter(lynx);
+		const arrow = byId("outer-arrow");
+		await vi.waitFor(() => expect(arrow.getAttribute("style")).toContain("left: 93px"));
+		await report(arrow, { left: 93, top: 92, width: 24, height: 24 }, lynx);
+		await vi.waitFor(() => expect(arrow.getAttribute("style")).toContain("left: 87px"));
+	});
+
+	it("stays in place when iOS reports its transformed box", async () => {
+		const { lynx } = await render(PopoverDemo, { lynx: { systemInfo: { platform: "iOS" } } });
 		await openOuter(lynx);
 		const arrow = byId("outer-arrow");
 		await vi.waitFor(() => expect(arrow.getAttribute("style")).toMatch(/left: \d/));

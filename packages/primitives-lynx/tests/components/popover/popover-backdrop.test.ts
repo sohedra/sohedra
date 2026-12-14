@@ -23,16 +23,25 @@ describe("Popover.Backdrop", () => {
 			const { lynx } = await render(PopoverParts, { props: { backdrop: true, keepMounted } });
 			await fireEvent.tap(byId("outer-trigger"));
 			expect(byId("outer-positioner").getAttribute("style")).toContain("opacity: 0");
-			expect(byId("backdrop").getAttribute("style")).toMatch(/visibility: hidden$/);
+			expect(byId("backdrop").getAttribute("style")).toMatch(/opacity: 0$/);
 			await fireEvent.tap(byId("outer-trigger"));
 
 			await openOuter(lynx);
 			await vi.waitFor(() =>
 				expect(byId("outer-positioner").getAttribute("style")).toContain("opacity: 1"),
 			);
-			expect(byId("backdrop").getAttribute("style")).not.toMatch(/visibility|display/);
+			expect(byId("backdrop").getAttribute("style")).not.toMatch(/opacity|display/);
 		},
 	);
+
+	it("has a popup to wait for again once a kept-mounted one closes", async () => {
+		const { lynx } = await render(PopoverParts, { props: { backdrop: true, keepMounted: true } });
+		await openOuter(lynx);
+		const positioner = byId("outer-positioner");
+		await vi.waitFor(() => expect(positioner.getAttribute("style")).toContain("opacity: 1"));
+		await fireEvent.tap(byId("outer-trigger"));
+		await vi.waitFor(() => expect(positioner.getAttribute("style")).toContain("opacity: 0"));
+	});
 
 	it("closes the popover on a tap", async () => {
 		const onOpenChange = vi.fn();
