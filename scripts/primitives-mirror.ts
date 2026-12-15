@@ -25,31 +25,12 @@ const pushedLayout =
 
 /** Files one platform has in a folder another platform has too, keyed `<package>/<path>`. */
 const PLATFORM_ONLY: Record<string, string> = {
-	...only("primitives-web", "components/popover", todo, [
-		"popover-arrow.svelte",
-		"popover-attributes.ts",
-		"popover-backdrop.svelte",
-		"popover-close.svelte",
-		"popover-description.svelte",
-		"popover-portal.svelte",
-		"popover-positioner.svelte",
-		"popover-title.svelte",
-		"popover-viewport.svelte",
-	]),
 	...only(
-		"primitives-opentui",
+		"primitives-web",
 		"components/popover",
-		"todo: Lynx's Popup still places itself and draws its own layer.",
-		["popover-portal.svelte", "popover-positioner.svelte"],
+		"Data attributes and CSS variables are the web's styling hooks.",
+		["popover-attributes.ts"],
 	),
-	...only("primitives-opentui", "components/popover", "todo: Lynx's Popover lacks these parts.", [
-		"popover-arrow.svelte",
-		"popover-backdrop.svelte",
-		"popover-close.svelte",
-		"popover-description.svelte",
-		"popover-title.svelte",
-		"popover-viewport.svelte",
-	]),
 	...only(
 		"primitives-web",
 		"components/tabs",
@@ -67,6 +48,37 @@ const PLATFORM_ONLY: Record<string, string> = {
 		"foundation/press",
 		"A press held on a button steps NumberField, which only the web has.",
 		["press-and-hold-listeners.ts", "press-and-hold.svelte.ts"],
+	),
+	...only(
+		"primitives-web",
+		"foundation/collection",
+		"Data attributes mark an item on the web; a Lynx or terminal part passes the same facts to its registration.",
+		["collection-markers.ts"],
+	),
+	...only("primitives-web", "foundation/collection", todo, ["collection-typeahead.ts"]),
+	...only(
+		"primitives-web",
+		"foundation/composite",
+		"Data attributes mark a roving tab stop's root on the web; Lynx and the terminal find none by attribute.",
+		["composite-markers.ts"],
+	),
+	...only(
+		"primitives-web",
+		"foundation/composite",
+		"Keys reach only the focused element on Lynx and in a terminal, so each item makes the tab stop's moves itself (useRovingFocusItem).",
+		["composite-roving-root.ts"],
+	),
+	...only("primitives-web", "foundation/composite", todo, [
+		"composite-caret.ts",
+		"composite-context.ts",
+		"composite-key-stop.ts",
+		"composite-scroll.ts",
+	]),
+	...only(
+		"primitives-lynx",
+		"foundation/kernel",
+		"The terminal's renderer reports every focus move, which its platform hears where it makes the record.",
+		["kernel-focus-record.ts"],
 	),
 	...only("primitives-web", "foundation/kernel", noDirection, ["kernel-direction.ts"]),
 	...only("primitives-lynx", "foundation/kernel", noDirection, ["kernel-direction.ts"]),

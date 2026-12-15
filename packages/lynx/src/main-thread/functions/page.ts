@@ -10,7 +10,13 @@
 // first frame is drawn and at hydration.
 
 import { FUNCTION_FIELDS, isMainThreadFunction, RUN_FUNCTION } from "../../wire/index.ts";
-import type { ErrorPlace, MainThreadFunction, Result, ToBackground } from "../../wire/index.ts";
+import type {
+	BackgroundFunctionHandle,
+	ErrorPlace,
+	MainThreadFunction,
+	Result,
+	ToBackground,
+} from "../../wire/index.ts";
 import { mainThreadDevelopmentError, mainThreadError } from "../catalogue.ts";
 import type { CodeStyles } from "../code-styles.ts";
 import type { Flattening } from "../flatten.ts";
@@ -22,7 +28,7 @@ import { Entry, slotOf } from "./bindings.ts";
 import type { Binding, BindingScope } from "./bindings.ts";
 import { createElements } from "./element.ts";
 import { createGestures } from "./gestures.ts";
-import { carry } from "./hydrate.ts";
+import { carry, handlesOf } from "./hydrate.ts";
 import { createLifetimes } from "./lifetimes.ts";
 import { createLoopGuard } from "./loop-guard.ts";
 import { createRefs } from "./refs.ts";
@@ -83,6 +89,11 @@ export interface FunctionsPage {
 	endFirstFrame(adopted: boolean): void;
 	/** A call the first frame held, now that hydration named its function, or could not. */
 	sendHeld(held: HeldCall): void;
+	/**
+	 * Hydration lets go of these elements of a row Lynx handed back, before it releases them: the
+	 * calls the first frame held for their functions reject unreported.
+	 */
+	letGo(elements: readonly LynxElement[]): void;
 	/** The page let go of text that held these contexts, unread. */
 	dropUnread(ids: readonly number[]): void;
 	/**
@@ -385,6 +396,12 @@ export function createFunctionsPage(options: FunctionsPageOptions): FunctionsPag
 		},
 		endFirstFrame: calls.endFirstFrame,
 		sendHeld: calls.sendHeld,
+		letGo(released) {
+			const handles = new Set<BackgroundFunctionHandle>();
+			for (const element of released)
+				for (const binding of store.get(element)?.values() ?? []) handlesOf(binding.value, handles);
+			calls.letGo(handles);
+		},
 		dropUnread(ids) {
 			lifetimes.dropUnread(ids);
 		},

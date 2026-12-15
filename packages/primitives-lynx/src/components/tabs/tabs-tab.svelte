@@ -3,7 +3,7 @@
   An individual interactive tab that toggles the corresponding panel. Renders a `<view>` element.
 -->
 <script lang="ts">
-	import type { LynxNode, LynxTouchEvent } from "@sohedra/lynx/elements";
+	import type { LynxKeyEvent, LynxTouchEvent } from "@sohedra/lynx/elements";
 	import {
 		createChangeEventDetails,
 		REASONS,
@@ -11,6 +11,8 @@
 	} from "@sohedra/primitives-core/foundation/kernel";
 	import { TabsTabStore } from "@sohedra/primitives-core/tabs";
 
+	import { useButton } from "../../foundation/button/index.js";
+	import { useRovingFocusItem } from "../../foundation/composite/index.js";
 	import { keepLayout, lynxPlatform, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { TabsListContext } from "./tabs-context.js";
 	import type { TabsRootChangeEventDetails, TabsTabProps } from "./tabs-types.js";
@@ -28,35 +30,44 @@
 	});
 	tab.connect();
 
-	// 4. Own wiring
-	function ontap(event: LynxTouchEvent) {
-		const details: TabsRootChangeEventDetails = createChangeEventDetails<
-			typeof REASONS.none,
-			{ activationDirection: "none" },
-			LynxTypes
-		>(REASONS.none, event, undefined, { activationDirection: "none" });
-		tab.click(details);
-	}
+	// 3. Shared behaviours
+	const item = useRovingFocusItem({ roving: list.roving, entry: tab.entry }, () => ({
+		disabled: tab.disabled,
+		label: undefined,
+		active: tab.active,
+		onFocus: () => tab.focus(details(undefined)),
+	}));
+	// A disabled tab stays focusable.
+	const button = useButton(() => ({
+		disabled: tab.disabled,
+		focusableWhenDisabled: true,
+		onPress: (event) => tab.click(details(event)),
+	}));
 
-	function attach(node: LynxNode) {
-		// The tab stays registered while attached, again whenever its metadata changes.
-		$effect(() =>
-			tab.entry.register(node, () => ({
-				hidden: false,
-				disabled: tab.disabled,
-				nativelyDisabled: false,
-				label: undefined,
-				active: tab.active,
-			})),
+	// 4. Own wiring
+	const details = (event: LynxTouchEvent | LynxKeyEvent | undefined): TabsRootChangeEventDetails =>
+		createChangeEventDetails<typeof REASONS.none, { activationDirection: "none" }, LynxTypes>(
+			REASONS.none,
+			event,
+			undefined,
+			{ activationDirection: "none" },
 		);
+
+	// Enter and Space press the tab; the arrows, Home and End move focus.
+	function onkeydown(event: LynxKeyEvent) {
+		tab.keyDown();
+		button.props.onkeydown(event);
+		item.props.onkeydown(event);
 	}
 </script>
 
 <view
 	{...rest}
+	{...item.props}
+	{...button.props}
+	{onkeydown}
 	accessibility-element={true}
 	accessibility-traits="button"
-	{ontap}
 	onlayoutchange={keepLayout}
-	{@attach attach}>{@render children?.({ state: tab.state })}</view
+	{@attach item.attach}>{@render children?.({ state: tab.state })}</view
 >

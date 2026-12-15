@@ -6,7 +6,7 @@ import fc from "fast-check";
 import { compilePage } from "./compile.ts";
 import type { ComponentModel, PageModel } from "./grammar.ts";
 import { THREAD_TESTS } from "./markup.ts";
-import type { MarkupNode } from "./markup.ts";
+import type { Deferred, MarkupNode } from "./markup.ts";
 import { firstFrameProperty, hydrationProperty, identityProperty } from "./properties.ts";
 import { runEarly, startGenerated } from "./run.ts";
 import type { Step } from "./run.ts";
@@ -124,6 +124,29 @@ describe("a generated page's first frame, tapped before hydration", () => {
 				taps,
 			],
 		]);
+	});
+
+	it("is tapped in a row Lynx hands back before hydration, and the call rejects unreported", async () => {
+		const list = (defer: Deferred): MarkupNode => ({
+			kind: "list",
+			attributes: [],
+			screen: ["preload-buffer-count={st.n0}"],
+			items: [
+				{ kind: "item", key: "e0", attributes: [], body: [{ ...tapped, tag: "view" }], defer },
+				{ kind: "rows", item: "item0", fixed: false, attributes: [], body: [], defer },
+			],
+		});
+		const scrolled: Step[] = [
+			{ kind: "scroll", list: 0, to: 0 },
+			{ kind: "tap", pick: 0 },
+			{ kind: "scroll", list: 0, to: 1 },
+		];
+		await checkPages(
+			([undefined, "plain", "unmount"] as const).map((defer): [PageModel, Step[]] => {
+				const model = page(root([list(defer)]));
+				return [{ ...model, data: { ...model.data, n0: 1 } }, scrolled];
+			}),
+		);
 	});
 
 	it("ends the tap's task on the main thread before the background runs a step", async () => {

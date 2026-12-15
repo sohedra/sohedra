@@ -11,16 +11,18 @@
 		changes = [],
 		keepMounted,
 		indicatorStyle,
+		activateOnFocus,
 	}: {
 		value?: TabsTabValue;
 		changes?: { value: TabsTabValue; details: TabsRootChangeEventDetails }[];
 		keepMounted?: boolean;
 		indicatorStyle?: string;
+		activateOnFocus?: boolean;
 	} = $props();
 </script>
 
 <Tabs.Root bind:value onValueChange={(next, details) => changes.push({ value: next, details })}>
-	<Tabs.List id="list">
+	<Tabs.List id="list" {activateOnFocus}>
 		{#each [["one", "One"], ["two", "Two"], ["three", "Three"]] as [tab, label] (tab)}
 			<Tabs.Tab id={tab} value={tab} disabled={tab === "two"}>
 				{#snippet children({ state })}

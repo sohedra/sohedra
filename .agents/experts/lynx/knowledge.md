@@ -44,8 +44,8 @@ Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a devic
 - Focus: there's no `activeElement` query. On mobile only `<input>` and `<textarea>` send `focus`
   and `blur`, as custom events that neither bubble nor capture and carry no `relatedTarget`; moving
   focus is async (from the background thread it lands after the patch's flush plus 2 frames). A host
-  would feed core's focus record from each part's own input handlers, `left()` on a blur; nothing
-  feeds it yet.
+  feeds core's focus record from each focusable part's own handlers (`useFocusRecord`), `left()` on
+  a blur.
 
 ### Layout, style and animation
 
@@ -62,7 +62,9 @@ Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a devic
   `{ androidEnableTransformProps: true }`; iOS always counts them.
 - An element drawn in the first frame never gets its first `layoutchange` when its listener is added
   in code. A `layoutchange` `detail` carries the unscaled size on both platforms: the border box, in
-  page coordinates.
+  page coordinates. On iOS only the first one does for an element with a transform of its own: after
+  a later style write, or when first shown after `display: none`, it carries the transformed box (12
+  by 12 turned 45° reads 17 by 17; iOS simulator, 2026-12-14).
 - Android draws a view that isn't fully opaque through a layer the size of its box, cutting off
   children outside it during a fade; `overlap={false}` (Android only) turns that off.
 - A main-thread `setStyleProperty("--x", …)` is dropped; `setStyleProperty("transform", …)` works.

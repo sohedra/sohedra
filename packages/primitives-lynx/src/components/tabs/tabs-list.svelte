@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { TabsListStore } from "@sohedra/primitives-core/tabs";
 
+	import { InCompositeContext } from "../../foundation/button/index.js";
 	import {
 		DirectionContext,
 		keepLayout,
@@ -26,6 +27,8 @@
 	list.connect();
 	list.roving.connect();
 	TabsListContext.set(list);
+	// The tabs are the list's composite items.
+	InCompositeContext.set(true);
 </script>
 
 <view {...rest} onlayoutchange={keepLayout} {@attach list.attachElement}

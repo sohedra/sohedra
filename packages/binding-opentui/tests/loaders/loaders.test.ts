@@ -65,7 +65,7 @@ function errorsOf(output: string): string[] {
 		.filter((line) => line !== "" && !line.includes("is an experimental feature"));
 }
 
-/** Bun's path; null where it isn't installed, unless `REQUIRE_BUN` (CI's Bun lane) asks for it. */
+/** Bun's path; null where it isn't installed, unless `REQUIRE_BUN` asks for it. */
 function findBun(): string | null {
 	try {
 		return execFileSync("bun", ["--print", "process.execPath"], { encoding: "utf8" }).trim();

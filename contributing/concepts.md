@@ -58,9 +58,9 @@ moves. Until then, F8 follows [code.md](code.md) § Performance, and key names s
 
 ### F9 move: an input becomes a move
 
-| Rule       | Job                                                  | The one way                                                                          | Twin                                                          | Check       |
-| ---------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ----------- |
-| Press keys | Decide which keys press a button, and in which phase | The platform's key map names the key (`readPressKey`); core's `pressesOnKey` decides | `primitives-opentui/src/components/switch/switch-root.svelte` | Review only |
+| Rule       | Job                                                  | The one way                                                                                                         | Twin                                                           | Check       |
+| ---------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------- |
+| Press keys | Decide which keys press a button, and in which phase | The platform's key map names the key (`readPressKey`); core's `pressesOnKey` decides, in the platform's `useButton` | `primitives-opentui/src/foundation/button/button-semantics.ts` | Review only |
 
 ## By unit
 

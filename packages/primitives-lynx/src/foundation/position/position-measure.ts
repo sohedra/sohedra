@@ -14,9 +14,10 @@ async function screenBox(node: LynxNode): Promise<Box> {
 	return { x: rect.left, y: rect.top, width: rect.width, height: rect.height };
 }
 
-/** The measure of one placement, with the arrow's last reported box. */
+/** The measure of one placement. */
 export function positionMeasure(arrow: LynxNode | null): PositionMeasure {
-	const arrowBox = arrow ? layout.get(arrow) : undefined;
+	// Read once the popup is measured: Lynx may report a new popup's arrow after the popup itself.
+	const arrowNow = () => measuredArrow((arrow && layout.get(arrow)) ?? null);
 	const clipping: Box = { x: 0, y: 0, width: page.width, height: page.height };
 	// The boxes this placement measured, which a size read answers before the last reported box.
 	const measured = new Map<LynxNode, Box>();
@@ -31,7 +32,11 @@ export function positionMeasure(arrow: LynxNode | null): PositionMeasure {
 			return { width: box?.width ?? 0, height: box?.height ?? 0 };
 		},
 		getClippingRect: () => clipping,
-		arrow: measuredArrow(arrowBox ? { width: arrowBox.width, height: arrowBox.height } : null),
+		arrow: {
+			box: () => arrowNow().box(),
+			inner: () => arrowNow().inner(),
+			measure: (state, place) => arrowNow().measure(state, place),
+		},
 		// How far the anchor reaches past the page's edges: it counts as hidden past the page only, as
 		// a scroll-view inside the page doesn't clip it here.
 		anchorOverflow: (state, next) => {

@@ -7,6 +7,7 @@
 	import type { OpenTUIElement } from "@sohedra/opentui/elements";
 	import { TabsListStore } from "@sohedra/primitives-core/tabs";
 
+	import { InCompositeContext } from "../../foundation/button/index.js";
 	import { usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { TabsListContext, TabsRootContext } from "./tabs-context.js";
 	import { attachTabsListLayout } from "./tabs-list-layout.svelte.js";
@@ -24,6 +25,8 @@
 	list.connect();
 	list.roving.connect();
 	TabsListContext.set(list);
+	// The tabs are the list's composite items.
+	InCompositeContext.set(true);
 
 	// 4. Own wiring
 	// Spread, as svelte-check lowercases an attribute written on an element.
