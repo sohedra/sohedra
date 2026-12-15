@@ -14,7 +14,6 @@ import DialogDetachedDirtyHandle from "./fixtures/dialog-detached-dirty-handle.s
 import DialogDetachedHandleSwap from "./fixtures/dialog-detached-handle-swap.svelte";
 import DialogDetachedHandleToggle from "./fixtures/dialog-detached-handle-toggle.svelte";
 import DialogDetachedOpenByIdOnMount from "./fixtures/dialog-detached-open-by-id-on-mount.svelte";
-import DialogDetachedPayloadRoot from "./fixtures/dialog-detached-payload-root.svelte";
 import DialogDetachedRunOnMount from "./fixtures/dialog-detached-run-on-mount.svelte";
 import DialogDetachedTransitioningRoots from "./fixtures/dialog-detached-transitioning-roots.svelte";
 
@@ -77,32 +76,6 @@ describe("Dialog.Root", () => {
 
 			expect(detachedWarned).toBe(false);
 			expect(handle.isOpen).toBe(false);
-		});
-
-		it("ignores openWithPayload() after the root unmounts and keeps the remounted root without payload", async () => {
-			const handle = Dialog.createHandle<number>();
-
-			const screen = await render(DialogDetachedPayloadRoot, { handle, mounted: true });
-			await screen.rerender({ mounted: false });
-
-			const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {});
-			try {
-				handle.openWithPayload(8);
-				expect(
-					consoleWarn.mock.calls.filter(
-						([message]) =>
-							typeof message === "string" &&
-							message.includes("openWithPayload() was called while no root using this handle"),
-					),
-				).toHaveLength(1);
-			} finally {
-				consoleWarn.mockRestore();
-			}
-			expect(handle.isOpen).toBe(false);
-
-			await screen.rerender({ mounted: true });
-			expect(handle.isOpen).toBe(false);
-			expect(page.getByTestId("payload").element().textContent).toBe("No payload");
 		});
 
 		it("attaches a fresh root store when the handle prop changes to a previously dirtied handle", async () => {

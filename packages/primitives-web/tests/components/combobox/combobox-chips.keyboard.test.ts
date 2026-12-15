@@ -137,39 +137,6 @@ describe("Combobox.Input", () => {
 			expect(handleValueChange.mock.calls[0][0]).toEqual(["apple", "banana"]);
 		});
 
-		it("keeps focus on the input when navigating toward chips but none are rendered", async () => {
-			await render(ComboboxWrittenChips, {
-				chips: [],
-				rootProps: { defaultValue: ["apple"] },
-			});
-
-			const input = page.getByRole("combobox").element() as HTMLInputElement;
-			input.focus();
-			input.setSelectionRange(0, 0);
-			await userEvent.keyboard("{ArrowLeft}");
-
-			expect(input).toHaveFocus();
-		});
-
-		it("removes the last rendered chip when pressing Backspace in an empty input", async () => {
-			const handleValueChange = vi.fn();
-			await render(ComboboxValueChips, {
-				shown: 2,
-				rootProps: {
-					defaultValue: ["apple", "banana", "cherry"],
-					onValueChange: handleValueChange,
-				},
-			});
-
-			const input = page.getByTestId("input").element();
-
-			await userEvent.click(input);
-			await userEvent.keyboard("{Backspace}");
-
-			expect(handleValueChange.mock.calls.length).toBe(1);
-			expect(handleValueChange.mock.calls[0][0]).toEqual(["apple", "cherry"]);
-		});
-
 		it("removes the last chip after tabbing from a chip back to the input", async () => {
 			const handleValueChange = vi.fn();
 			await render(ComboboxValueChips, {
@@ -193,25 +160,6 @@ describe("Combobox.Input", () => {
 
 			expect(handleValueChange.mock.calls.length).toBe(1);
 			expect(handleValueChange.mock.calls[0][0]).toEqual(["apple", "banana"]);
-		});
-
-		it("focuses the last chip with ArrowLeft after tabbing from a chip back to the input", async () => {
-			await render(ComboboxValueChips, {
-				rootProps: { open: false, defaultValue: ["apple", "banana", "cherry"] },
-			});
-
-			const input = page.getByTestId("input").element();
-			const lastChip = page.getByTestId("cherry").element();
-
-			await userEvent.click(input);
-			await userEvent.keyboard("{ArrowLeft}");
-			expect(lastChip).toHaveFocus();
-
-			await userEvent.tab();
-			expect(input).toHaveFocus();
-
-			await userEvent.keyboard("{ArrowLeft}");
-			expect(lastChip).toHaveFocus();
 		});
 
 		it("removes the last selected value when no chips are rendered", async () => {

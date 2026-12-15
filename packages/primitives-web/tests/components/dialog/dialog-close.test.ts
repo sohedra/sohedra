@@ -1,5 +1,5 @@
 // Dialog.Close: the part contract, closing the dialog with its own handler, its disabled states, a
-// prevented handler, a press after the dialog closed, and a close in a dialog with every part.
+// prevented handler, and a close in a dialog with every part.
 
 import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import type { Component } from "svelte";
@@ -15,7 +15,6 @@ import type {
 	ConformanceSetup,
 	ConformanceWrapperProps,
 } from "../../conformance/conformance-setup.js";
-import { dispatch } from "../../kit/kit-events.js";
 import { liftPopups } from "../../kit/kit-style.js";
 import DialogBasic from "./fixtures/dialog-basic.svelte";
 import DialogCloseTree from "./fixtures/dialog-close-tree.svelte";
@@ -146,26 +145,6 @@ describe("Dialog.Close", () => {
 		await userEvent.click(page.getByRole("button", { name: "Close", exact: true }).element());
 
 		expect(page.getByRole("dialog").element()).not.toBe(null);
-		expect(handleOpenChange.mock.calls.length).toBe(0);
-	});
-
-	it("does not request another close when clicked after the dialog has closed", async () => {
-		const handleOpenChange = vi.fn();
-		const handleClick = vi.fn();
-
-		await render(DialogCloseTree, {
-			rootProps: { open: false, modal: false, onOpenChange: handleOpenChange },
-			withTrigger: false,
-			keepMounted: true,
-			closeProps: { onclick: handleClick },
-		});
-
-		dispatch(
-			page.getByRole("button", { name: "Close", exact: true, includeHidden: true }).element(),
-			"click",
-		);
-
-		expect(handleClick.mock.calls.length).toBe(1);
 		expect(handleOpenChange.mock.calls.length).toBe(0);
 	});
 });

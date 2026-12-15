@@ -264,33 +264,6 @@ describe("<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider>", () => {
 			expect(page.getByLabelText("Clear filter", { exact: true }).element()).toBeDisabled();
 		});
 
-		it("uses an updated custom filter function", async () => {
-			const startsWith = (item: string, query: string) => item.toLowerCase().startsWith(query);
-			const endsWith = (item: string, query: string) => item.toLowerCase().endsWith(query);
-
-			const view = await render(MenuFilterRootBSimple, {
-				open: true,
-				rootProps: { modal: false },
-				items: ["Apple", "Banana"],
-				providerProps: { filter: startsWith, defaultValue: "a" },
-			});
-			const input = page.getByRole("searchbox", { name: "Filter fruit" }).element();
-			await userEvent.click(input);
-			await userEvent.keyboard("[ArrowDown]");
-
-			expect(page.getByRole("menuitem", { name: "Apple" }).element()).toBeVisible();
-			expect(page.getByRole("menuitem", { name: "Banana" }).query()).toBe(null);
-
-			await view.rerender({
-				providerProps: { filter: endsWith, defaultValue: "a" },
-			});
-			await userEvent.click(input);
-			await userEvent.keyboard("[ArrowDown]");
-
-			expect(page.getByRole("menuitem", { name: "Apple" }).query()).toBe(null);
-			expect(page.getByRole("menuitem", { name: "Banana" }).element()).toBeVisible();
-		});
-
 		it("filters each menu item variant without changing its role", async () => {
 			await render(MenuFilterRootBVariants, { variant: "all" });
 

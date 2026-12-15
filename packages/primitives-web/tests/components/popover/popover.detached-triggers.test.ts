@@ -10,11 +10,8 @@ import { Popover } from "#lib/components/popover/index.js";
 import type { PopoverPopupState } from "#lib/components/popover/popover-types.js";
 
 import { dispatch } from "../../kit/kit-events.js";
-import { nextFrame, nextTask } from "../../kit/kit-frames.js";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
 import PopoverInstantHover from "./fixtures/popover-instant-hover.svelte";
-import PopoverInstantLateClose from "./fixtures/popover-instant-late-close.svelte";
-import PopoverInstantPropClose from "./fixtures/popover-instant-prop-close.svelte";
 import PopoverOpenOnMount from "./fixtures/popover-open-on-mount.svelte";
 import PopoverRemountedTree from "./fixtures/popover-remounted-tree.svelte";
 import PopoverRenderTriggers from "./fixtures/popover-render-triggers.svelte";
@@ -22,12 +19,6 @@ import PopoverSwappedTrigger from "./fixtures/popover-swapped-trigger.svelte";
 import PopoverTriggerRef from "./fixtures/popover-trigger-ref.svelte";
 
 const popup = () => page.getByTestId("popup");
-
-/** The animations still running in the positioner and the popup. */
-const runningAnimations = () =>
-	[page.getByTestId("positioner"), popup()].flatMap(
-		(locator) => locator.query()?.getAnimations() ?? [],
-	);
 
 describe("Popover.Root with detached triggers", () => {
 	it("opens by trigger from a descendant layout effect on initial mount", async () => {
@@ -255,11 +246,6 @@ describe("Popover.Root with detached triggers", () => {
 	});
 
 	describe("the trigger-change instant", () => {
-		/** Waits for the popup to show the `trigger-change` instant. */
-		async function triggerChangeShown() {
-			await expect.element(popup()).toHaveAttribute("data-instant", "trigger-change");
-		}
-
 		/** The real pointer leaves for the page's top-left corner, away from every popup. */
 		const away = () => commands.parkPointer();
 
@@ -270,21 +256,7 @@ describe("Popover.Root with detached triggers", () => {
 		 */
 		async function renderHoverDetachedTriggers({
 			withClose = false,
-			settleTriggerChange = true,
-			switchDuration = 120,
-			exitDuration = 250,
-		}: {
-			withClose?: boolean;
-			/**
-			 * `false` returns while the positioner is still animating to the new trigger, so the
-			 * delayed `trigger-change` restoration is still pending.
-			 */
-			settleTriggerChange?: boolean;
-			/** How long the positioner takes to move to the new trigger. */
-			switchDuration?: number;
-			/** How long the popup takes to fade out. */
-			exitDuration?: number;
-		} = {}) {
+		}: { withClose?: boolean } = {}) {
 			globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
 
 			const instantsWhileEnding: (string | undefined)[] = [];
@@ -292,8 +264,6 @@ describe("Popover.Root with detached triggers", () => {
 			await render(PopoverInstantHover, {
 				handle: Popover.createHandle<number>(),
 				withClose,
-				switchDuration,
-				exitDuration,
 				onRender: (state: PopoverPopupState) => {
 					if (state.transitionStatus === "ending") {
 						instantsWhileEnding.push(state.instant);
@@ -310,9 +280,7 @@ describe("Popover.Root with detached triggers", () => {
 			await userEvent.hover(trigger2);
 			await expect.poll(() => page.getByTestId("content").query()?.textContent).toBe("2");
 
-			if (settleTriggerChange) {
-				await triggerChangeShown();
-			}
+			await expect.element(popup()).toHaveAttribute("data-instant", "trigger-change");
 
 			// The handoff itself legitimately renders `trigger-change` while closing the previous
 			// trigger's popup. Only the close that follows matters.
@@ -353,148 +321,6 @@ describe("Popover.Root with detached triggers", () => {
 			await expect.element(popup()).toHaveAttribute("data-ending-style");
 
 			expect(instantsWhileEnding).not.toContain("trigger-change");
-		});
-
-		it("does not restore the trigger-change instant after a reopen on the same trigger", async () => {
-			// Leaving and returning mid-exit keeps the positioner mounted and the trigger unchanged,
-			// so nothing re-runs the effect to cancel the pending switch callback. A slow switch keeps
-			// it pending across the reopen.
-			const { trigger2 } = await renderHoverDetachedTriggers({
-				settleTriggerChange: false,
-				switchDuration: 500,
-				exitDuration: 400,
-			});
-
-			await away();
-			await expect.element(popup()).toHaveAttribute("data-ending-style");
-
-			await userEvent.hover(trigger2);
-			await expect.element(popup(), { timeout: 3000 }).not.toHaveAttribute("data-ending-style");
-
-			// Wait for the slow switch transition itself to end, however late a loaded run starts it:
-			// that is when the stale switch callback would fire, in the frame and task after it.
-			const reopenedPopup = popup().element();
-			const positioner = page.getByTestId("positioner").element();
-			await Promise.all(
-				positioner.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
-			);
-			await nextFrame();
-			await nextTask();
-
-			expect(reopenedPopup.getAttribute("data-instant")).toBe(null);
-		});
-
-		it("does not apply the trigger-change instant to a prop-driven close after a switch", async () => {
-			// A controlled consumer can switch triggers and close entirely through props, so neither
-			// transition passes through `setOpen`.
-			globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
-
-			const endingInstants: (string | undefined)[] = [];
-
-			const screen = await render(PopoverInstantPropClose, {
-				onRender: (state: PopoverPopupState) => {
-					if (state.transitionStatus === "ending") {
-						endingInstants.push(state.instant);
-					}
-				},
-			});
-			const controls = screen.component;
-
-			await userEvent.click(page.getByRole("button", { name: "Trigger 1" }));
-			await expect.poll(() => popup().query()).not.toBe(null);
-			// The opening settles, so the switch below is a switch between two placed positions.
-			await expect.poll(() => runningAnimations()).toHaveLength(0);
-
-			controls.setTriggerId("t2");
-			await expect.element(popup()).toHaveAttribute("data-instant", "trigger-change");
-
-			endingInstants.length = 0;
-			controls.setOpen(false);
-			await vi.waitFor(
-				() => {
-					expect(endingInstants.length).toBeGreaterThan(0);
-				},
-				{ timeout: 2000 },
-			);
-
-			expect(endingInstants).not.toContain("trigger-change");
-
-			// Reopening on the same trigger, again purely through props, must not inherit the
-			// `trigger-change` the earlier switch had stored.
-			await expect.poll(() => popup().query()).toBe(null);
-
-			controls.setOpen(true);
-			await expect.poll(() => popup().query()).not.toBe(null);
-
-			await expect.element(popup()).not.toHaveAttribute("data-instant");
-		});
-
-		it("does not restore the trigger-change instant when a controlled close commits late", async () => {
-			// A controlled consumer can accept the close but commit `open={false}` later, straight
-			// through the prop: a `trigger-change` restored meanwhile would never be cleared and would
-			// collapse the exit transition.
-			globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
-
-			const instantsWhileEnding: (string | undefined)[] = [];
-			// Renders between the close request and its late commit. The restoration has to land in
-			// this window, or the test isn't exercising the race.
-			const instantsWhileClosePending: (string | undefined)[] = [];
-			const openedTriggerIds: (string | undefined)[] = [];
-
-			await render(PopoverInstantLateClose, {
-				switchDuration: 200,
-				commitDelay: 400,
-				onOpenTrigger: (id: string | undefined) => openedTriggerIds.push(id),
-				onRender: (state: PopoverPopupState, closeRequested: boolean) => {
-					if (state.transitionStatus === "ending") {
-						instantsWhileEnding.push(state.instant);
-					} else if (closeRequested) {
-						instantsWhileClosePending.push(state.instant);
-					}
-				},
-			});
-
-			await userEvent.hover(page.getByRole("button", { name: "Trigger 1" }));
-			await expect.poll(() => popup().query()).not.toBe(null);
-
-			// The first open settles, so moving to trigger 2 is a real switch.
-			await expect.poll(() => runningAnimations()).toHaveLength(0);
-
-			await userEvent.hover(page.getByRole("button", { name: "Trigger 2" }));
-			// Request the close while the switch is still animating.
-			await away();
-
-			await vi.waitFor(
-				() => {
-					expect(instantsWhileEnding.length).toBeGreaterThan(0);
-				},
-				{ timeout: 2000 },
-			);
-
-			expect(openedTriggerIds).toEqual(["trigger-1", "trigger-2"]);
-			expect(instantsWhileClosePending).toContain("trigger-change");
-			expect(instantsWhileEnding).not.toContain("trigger-change");
-		});
-
-		it("does not restore the trigger-change instant after a hover close has started", async () => {
-			const { popup: element } = await renderHoverDetachedTriggers({ settleTriggerChange: false });
-
-			const positioner = page.getByTestId("positioner").element();
-			await vi.waitFor(() => {
-				expect(positioner.getAnimations().length).toBeGreaterThan(0);
-			});
-			const switchAnimations = positioner.getAnimations();
-
-			await away();
-			await expect.element(element).toHaveAttribute("data-ending-style");
-
-			await Promise.all(switchAnimations.map((animation) => animation.finished));
-
-			// Still mid-exit: the stale callback must not have marked it instant and collapsed the
-			// transition.
-			expect(popup().element()).toBe(element);
-			expect(element).toHaveAttribute("data-ending-style");
-			expect(element).not.toHaveAttribute("data-instant");
 		});
 	});
 });

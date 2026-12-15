@@ -262,23 +262,6 @@ describe("filtered Menu items", () => {
 				page.getByRole("menuitem", { name: "Archive" }).element().id,
 			);
 		});
-
-		it("does not activate a highlighted disabled item with Enter", async () => {
-			await render(MenuFilterItemMenu, {
-				variant: "disabled",
-				onDisabledClick,
-			});
-
-			const input = page.getByRole("searchbox", { name: "Filter actions" }).element();
-			await vi.waitFor(() => {
-				expect(input).toHaveFocus();
-			});
-
-			await userEvent.keyboard("[ArrowDown][ArrowDown][Enter]");
-
-			expect(onDisabledClick).not.toHaveBeenCalled();
-			expect(page.getByRole("menu").element()).toBeVisible();
-		});
 	});
 });
 

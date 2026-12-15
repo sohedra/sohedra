@@ -16,7 +16,6 @@
 		childKeepMounted = false,
 		childOpen,
 		childPortal = true,
-		outside = false,
 	}: {
 		inner?: "popover" | "preview-card" | "tooltip";
 		parentHover?: boolean;
@@ -26,7 +25,6 @@
 		/** The child popover's `open`, which the page holds; absent, the child holds it. */
 		childOpen?: boolean | undefined;
 		childPortal?: boolean;
-		outside?: boolean;
 	} = $props();
 </script>
 
@@ -42,7 +40,6 @@
 {/snippet}
 
 <div>
-	{#if outside}<button type="button">Outside</button>{/if}
 	<Popover.Root defaultOpen={parentDefaultOpen}>
 		<Popover.Trigger openOnHover={parentHover} delay={0} closeDelay={0}>Parent</Popover.Trigger>
 		<Popover.Portal>

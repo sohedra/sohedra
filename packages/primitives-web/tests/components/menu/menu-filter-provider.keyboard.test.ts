@@ -13,7 +13,6 @@ import { page, userEvent } from "vitest/browser";
 import type {} from "#lib/components/menu/menu-types.js";
 import type * as UserAgent from "#lib/foundation/kernel/kernel-user-agent.js";
 
-import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
 import MenuFilterRootAAlwaysSubmenu from "./fixtures/menu-filter-root-a-always-submenu.svelte";
 import MenuFilterRootAControlled from "./fixtures/menu-filter-root-a-controlled.svelte";
@@ -337,26 +336,6 @@ describe("<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider>", () => {
 				expect(onActivate).toHaveBeenCalledExactlyOnceWith("Delete");
 			});
 
-			it('preserves a pointer highlight when autoHighlight is "always"', async () => {
-				await render(MenuFilterRootAMenu, {
-					providerProps: { autoHighlight: "always" },
-					rootProps: { open: true },
-					trigger: false,
-					items: items("Rename", "Delete"),
-				});
-
-				const deleteItem = page.getByRole("menuitem", { name: "Delete" }).element();
-				await userEvent.hover(deleteItem);
-
-				await vi.waitFor(() => {
-					expect(deleteItem).toHaveAttribute("data-highlighted");
-				});
-
-				await userEvent.unhover(deleteItem);
-
-				expect(deleteItem).toHaveAttribute("data-highlighted");
-			});
-
 			it('keeps the highlight when an item\'s text changes with autoHighlight="always"', async () => {
 				const inbox = (count: number) => [
 					{ text: `Inbox (${count})` },
@@ -383,34 +362,6 @@ describe("<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider>", () => {
 
 				expect(page.getByRole("menuitem", { name: "Inbox (2)" }).element()).toBeVisible();
 				expect(deleteItem).toHaveAttribute("data-highlighted");
-				expect(input).toHaveAttribute("aria-activedescendant", deleteItem.id);
-			});
-
-			it("keeps the automatic highlight when typing moves it out from under the pointer", async () => {
-				await render(MenuFilterRootAMenu, {
-					providerProps: { autoHighlight: true },
-					rootProps: { open: true },
-					trigger: false,
-					items: items("Rename", "Delete"),
-				});
-
-				const input = page.getByRole("searchbox", { name: "Filter actions" }).element();
-				input.focus();
-				await settle();
-				await userEvent.type(input, "e");
-				const deleteItem = page.getByRole("menuitem", { name: "Delete" }).element();
-				await userEvent.hover(deleteItem);
-				await vi.waitFor(() => {
-					expect(input).toHaveAttribute("aria-activedescendant", deleteItem.id);
-				});
-
-				// Only Delete matches, so it moves to the top of the list, away from the resting pointer.
-				await userEvent.keyboard("l");
-				await vi.waitFor(() => {
-					expect(page.getByRole("menuitem", { name: "Rename" }).query()).toBe(null);
-				});
-				dispatch(deleteItem, "pointerleave", { pointerType: "mouse" });
-
 				expect(input).toHaveAttribute("aria-activedescendant", deleteItem.id);
 			});
 

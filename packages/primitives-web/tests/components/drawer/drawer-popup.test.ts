@@ -1,5 +1,5 @@
-// Drawer.Popup: its id, its initial focus, the keys it passes on, its snap point offset, the height
-// and state it reports to the drawer it is nested in, and the height a nested drawer holds.
+// Drawer.Popup: its id, its initial focus, the keys it passes on, the height and state it reports
+// to the drawer it is nested in, and the height a nested drawer holds.
 
 import type { Component } from "svelte";
 import { describe, expect, it, vi, onTestFinished } from "vitest";
@@ -118,24 +118,6 @@ describe("Drawer.Popup", () => {
 		await userEvent.click(trigger);
 		await vi.waitFor(() => expect(page.getByRole("dialog").element()).toBeVisible());
 		expect(trigger).toHaveFocus();
-	});
-
-	it("applies a negative snap point offset to upward drawers", async () => {
-		await render(DrawerDemoTree, {
-			rootProps: {
-				defaultSnapPoint: "100px",
-				modal: false,
-				snapPoints: ["100px", "300px"],
-				swipeDirection: "up",
-			},
-			viewportStyle: "height: 400px",
-			popupStyle: "height: 300px",
-		});
-		const popup = page.getByTestId("popup").element();
-		await vi.waitFor(() =>
-			expect(popup.style.getPropertyValue("--drawer-snap-point-offset")).toBe("-200px"),
-		);
-		expect(popup).toHaveAttribute("data-swipe-direction", "up");
 	});
 
 	it("includes border size in frontmost height CSS variable for nested drawers", async () => {

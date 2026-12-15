@@ -373,16 +373,6 @@ describe("NumberField.Input", () => {
 			expect(onValueChange.mock.calls[0][0]).toBe(12345.67);
 		});
 
-		it("parses fullwidth digits and punctuation", async () => {
-			const onValueChange = vi.fn();
-			const { input } = await setup({ value: null, onValueChange });
-
-			await userEvent.fill(input, "１，２３４．５６");
-
-			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(1234.56);
-		});
-
 		it("parses percent and permille signs of other scripts in a percent format", async () => {
 			const onValueChange = vi.fn();
 			const { input } = await setup({

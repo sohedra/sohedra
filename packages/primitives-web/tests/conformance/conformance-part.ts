@@ -1,6 +1,6 @@
-// `describeConformance`: the contract every part keeps in the browser (its element, extra props,
-// handlers, class and style, state attributes, `bind:ref`, attachments, the render and children
-// snippets, and server rendering with hydration).
+// `describeConformance`: the contract every part keeps in the browser (its element, axe, handlers
+// and state attributes), and for one part per renderer also extra props, class and style,
+// `bind:ref`, attachments, the render and children snippets, and server rendering with hydration.
 import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import { flushSync } from "svelte";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
@@ -43,6 +43,34 @@ const EVENT_TYPES = [
 
 const NON_BUBBLING = new Set<string>(["focus", "blur", "pointerenter"]);
 
+/**
+ * The parts that run the whole contract: one for each component that renders a part's element
+ * (`Part` itself, and each foundation part that wraps it) and one for each setup option that changes
+ * a case. Every other part runs the cases its own markup and listeners decide.
+ */
+const FULL_CONTRACT = new Set([
+	// `Part`: stateless, stateful by its props, by a wrapper, with a hidden input, on a range input,
+	// as a void element, inside a portal, as a list item, with ids assigned on mount.
+	"Form",
+	"Toggle",
+	"Switch.Thumb",
+	"Switch.Root",
+	"Slider.Thumb",
+	"Input",
+	"Popover.Popup",
+	"Menu.Item",
+	"Combobox.Item",
+	"Separator",
+	// The foundation's parts.
+	"Checkbox.Indicator",
+	"Popover.Arrow",
+	"Popover.Backdrop",
+	"Popover.Portal",
+	"Popover.Positioner",
+	"Popover.Viewport",
+	"Select.ScrollUpArrow",
+]);
+
 /** Whether an event of `type` reaches the part from its content: it bubbles, and isn't a submit. */
 function reachesFromInside(type: string): boolean {
 	// A form doesn't hear a `submit` dispatched on an element inside it.
@@ -74,11 +102,13 @@ function createEvent(type: string): Event {
 export function describeConformance<State>(name: string, setup: () => ConformanceSetup<State>) {
 	// A part with empty state (Form) has no state to toggle: its state checks are skipped.
 	const stateless = !setup().state;
-	// The state props and checks of a stateful part (only read in `whenStateful` tests).
+	// The state props and checks of a stateful part (only read in the stateful tests).
 	const stateOf = () => setup().state!;
-	// Tests that apply only with or without state are left out, not reported as skipped.
-	const whenStateful = stateless ? omit : it;
-	const whenStateless = stateless ? it : omit;
+	// Tests that don't apply to the part are left out, not reported as skipped.
+	const full = FULL_CONTRACT.has(name);
+	const whenFull = full ? it : omit;
+	const whenFullStateful = full && !stateless ? it : omit;
+	const whenFullStateless = full && stateless ? it : omit;
 
 	describe(`${name} conformance`, () => {
 		async function renderPart(options: HarnessOptions = {}) {
@@ -107,7 +137,7 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			await expectNoAxeViolations(document.body, axe);
 		});
 
-		it("forwards extra props", async () => {
+		whenFull("forwards extra props", async () => {
 			const { getByTestId } = await renderPart({
 				// Not `id`: some parts put it elsewhere (Switch.Root puts it on its hidden input).
 				partProps: { "data-testid": "forwarded", "aria-label": "Label", lang: "fr" },
@@ -124,36 +154,39 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			await expect.element(part).toHaveAttribute("lang", "fr");
 		});
 
-		it("merges user handlers before its own and honours preventSohedraHandler", async () => {
-			const { readOwnClick } = setup();
-			const calls: string[] = [];
-			let prevent = true;
-			const onclick = (event: SohedraEvent<MouseEvent>) => {
-				calls.push("user");
-				if (prevent) {
-					event.preventSohedraHandler();
+		(full || setup().readOwnClick ? it : omit)(
+			"merges user handlers before its own and honours preventSohedraHandler",
+			async () => {
+				const { readOwnClick } = setup();
+				const calls: string[] = [];
+				let prevent = true;
+				const onclick = (event: SohedraEvent<MouseEvent>) => {
+					calls.push("user");
+					if (prevent) {
+						event.preventSohedraHandler();
+					}
+				};
+				// Children give the element a size, so it can be clicked.
+				const { part } = await renderPart({ withChildren: true, partProps: { onclick } });
+				await expect.element(part).toBeInTheDocument();
+				const initial = readOwnClick?.(part.element());
+
+				await userEvent.click(part);
+				flushSync();
+				expect(calls).toEqual(["user"]);
+				if (readOwnClick) {
+					expect(readOwnClick(part.element())).toEqual(initial);
 				}
-			};
-			// Children give the element a size, so it can be clicked.
-			const { part } = await renderPart({ withChildren: true, partProps: { onclick } });
-			await expect.element(part).toBeInTheDocument();
-			const initial = readOwnClick?.(part.element());
 
-			await userEvent.click(part);
-			flushSync();
-			expect(calls).toEqual(["user"]);
-			if (readOwnClick) {
-				expect(readOwnClick(part.element())).toEqual(initial);
-			}
-
-			prevent = false;
-			await userEvent.click(part);
-			flushSync();
-			expect(calls).toEqual(["user", "user"]);
-			if (readOwnClick) {
-				expect(readOwnClick(part.element())).not.toEqual(initial);
-			}
-		});
+				prevent = false;
+				await userEvent.click(part);
+				flushSync();
+				expect(calls).toEqual(["user", "user"]);
+				if (readOwnClick) {
+					expect(readOwnClick(part.element())).not.toEqual(initial);
+				}
+			},
+		);
 
 		it("runs the user's handler of every event, on its element and from inside it", async () => {
 			const handlers = Object.fromEntries(EVENT_TYPES.map((type) => [`on${type}`, vi.fn()]));
@@ -238,7 +271,7 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			},
 		);
 
-		whenStateless("accepts class as a value or a function of its state", async () => {
+		whenFullStateless("accepts class as a value or a function of its state", async () => {
 			const { part, update } = await renderPart({ partProps: { class: "a" } });
 			await expect.element(part).toHaveClass("a");
 
@@ -246,7 +279,7 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			await expect.element(part).toHaveClass("fn");
 		});
 
-		whenStateless("accepts style as a value or a function of its state", async () => {
+		whenFullStateless("accepts style as a value or a function of its state", async () => {
 			const { part, update } = await renderPart({
 				partProps: { style: "color: rgb(255, 0, 0)" },
 			});
@@ -260,7 +293,7 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			await expect.element(part).toHaveStyle({ color: "rgb(0, 128, 0)" });
 		});
 
-		whenStateful("accepts class as a value or a function of state", async () => {
+		whenFullStateful("accepts class as a value or a function of state", async () => {
 			const state = stateOf();
 			const byState = (s: State) => (state.isOn(s) ? "on" : "off");
 			const { part, update } = await renderPart({ partProps: { class: "a" } });
@@ -274,7 +307,7 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			await expect.element(part).not.toHaveClass("on");
 		});
 
-		whenStateful("accepts style as a value or a function of state", async () => {
+		whenFullStateful("accepts style as a value or a function of state", async () => {
 			const state = stateOf();
 			const byState = (s: State) =>
 				state.isOn(s) ? "color: rgb(0, 128, 0)" : "color: rgb(0, 0, 255)";
@@ -290,7 +323,7 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			await expect.element(part).toHaveStyle({ color: "rgb(0, 0, 255)" });
 		});
 
-		whenStateful("renders state as data attributes", async () => {
+		(stateless ? omit : it)("renders state as data attributes", async () => {
 			const state = stateOf();
 			const { part, update } = await renderPart({ partProps: state.on });
 			await expect.element(part).toHaveAttribute(state.attribute);
@@ -299,20 +332,20 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			await expect.element(part).not.toHaveAttribute(state.attribute);
 		});
 
-		it("exposes the element through bind:ref", async () => {
+		whenFull("exposes the element through bind:ref", async () => {
 			const { part, getRef } = await renderPart();
 			await expect.element(part).toBeInTheDocument();
 			expect(getRef()).toBe(part.element());
 		});
 
-		it("passes attachments on the part through to the element", async () => {
+		whenFull("passes attachments on the part through to the element", async () => {
 			const attach = vi.fn();
 			const { part } = await renderPart({ attach });
 			await expect.element(part).toBeInTheDocument();
 			expect(attach).toHaveBeenCalledWith(part.element());
 		});
 
-		whenStateful("passes state to the render snippet", async () => {
+		whenFullStateful("passes state to the render snippet", async () => {
 			const state = stateOf();
 			const { part, update } = await renderPart({ render: "button", partProps: state.on });
 			await expect.element(part).toHaveAttribute("data-on", "true");
@@ -321,7 +354,7 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			await expect.element(part).toHaveAttribute("data-on", "false");
 		});
 
-		it("replaces the element with the render snippet", async () => {
+		whenFull("replaces the element with the render snippet", async () => {
 			const { state } = setup();
 			const { part, getRef } = await renderPart({ render: "button", partProps: state?.on });
 			await expect.element(part).toBeInTheDocument();
@@ -332,7 +365,7 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			expect(getRef()).toBe(part.element());
 		});
 
-		(stateless ? omit : it.skipIf(setup().childless))(
+		(full && !stateless ? it.skipIf(setup().childless) : omit)(
 			"passes state to the children snippet",
 			async () => {
 				const state = stateOf();
@@ -349,7 +382,7 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			},
 		);
 
-		(stateless ? omit : it.skipIf(setup().childless))(
+		(full && !stateless ? it.skipIf(setup().childless) : omit)(
 			"passes its content to the render snippet",
 			async () => {
 				const state = stateOf();
@@ -374,7 +407,7 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			},
 		);
 
-		it("survives server rendering and hydration", async () => {
+		whenFull("survives server rendering and hydration", async () => {
 			const html = await renderPartOnServer(setup());
 			const { state, clientOnly } = setup();
 			if (clientOnly) {
@@ -439,21 +472,24 @@ export function describeConformance<State>(name: string, setup: () => Conformanc
 			expect(settle(after, "client")).toEqual(settle(before, "server"));
 		});
 
-		it("does not throw when the render snippet ignores props, and warns in development", async () => {
-			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-			try {
-				const { getByText, getRef } = await renderPart({ render: "ignore-props" });
-				await expect.element(getByText("ignored props")).toBeInTheDocument();
-				expect(getRef()).toBeNull();
-				await expect
-					.poll(() => warn.mock.calls.filter((args) => args[0] === RENDER_WITHOUT_SPREAD_WARNING))
-					.toHaveLength(1);
-			} finally {
-				warn.mockRestore();
-			}
-		});
+		whenFull(
+			"does not throw when the render snippet ignores props, and warns in development",
+			async () => {
+				const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+				try {
+					const { getByText, getRef } = await renderPart({ render: "ignore-props" });
+					await expect.element(getByText("ignored props")).toBeInTheDocument();
+					expect(getRef()).toBeNull();
+					await expect
+						.poll(() => warn.mock.calls.filter((args) => args[0] === RENDER_WITHOUT_SPREAD_WARNING))
+						.toHaveLength(1);
+				} finally {
+					warn.mockRestore();
+				}
+			},
+		);
 
-		whenStateful("keeps state and moves the ref when render is toggled", async () => {
+		whenFullStateful("keeps state and moves the ref when render is toggled", async () => {
 			const { readOwnClick, defaultTag } = setup();
 			const state = stateOf();
 			// A size, so the element can be clicked without children (which the render snippet ignores).

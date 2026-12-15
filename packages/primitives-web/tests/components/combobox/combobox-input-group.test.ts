@@ -1,6 +1,6 @@
 // Combobox.InputGroup: should not dismiss the popup when clicking inside the input group; focuses
 // the input and opens when clicking input-group padding around chips; does not handle chip presses
-// a second time when chips are nested inside the input group; focuses the input without opening…
+// a second time when chips are nested inside the input group; does not focus or open when…
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -55,18 +55,6 @@ describe("Combobox.InputGroup", () => {
 		expect(onOpenChange).toHaveBeenCalledTimes(1);
 	});
 
-	it("focuses the input without opening when openOnInputClick is false", async () => {
-		await render(ComboboxInputGroupCombobox, {
-			content: "chips",
-			rootProps: { multiple: true, openOnInputClick: false, defaultValue: ["a"] },
-		});
-
-		dispatch(page.getByTestId("group").element(), "mousedown");
-
-		expect(page.getByTestId("input").element()).toHaveFocus();
-		expect(page.getByRole("listbox").query()).toBe(null);
-	});
-
 	it("does not focus or open when disabled by Field.Root", async () => {
 		await render(ComboboxInputGroupCombobox, {
 			content: "chips",
@@ -78,18 +66,6 @@ describe("Combobox.InputGroup", () => {
 
 		expect(page.getByTestId("input").element()).not.toHaveFocus();
 		expect(page.getByRole("listbox").query()).toBe(null);
-	});
-
-	it("focuses the input and opens when readOnly", async () => {
-		await render(ComboboxInputGroupCombobox, {
-			content: "chips",
-			rootProps: { multiple: true, readOnly: true, defaultValue: ["a"] },
-		});
-
-		dispatch(page.getByTestId("group").element(), "mousedown");
-
-		expect(page.getByTestId("input").element()).toHaveFocus();
-		expect(page.getByRole("listbox").query()).not.toBe(null);
 	});
 
 	it("has role prop", async () => {

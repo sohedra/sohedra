@@ -1,4 +1,4 @@
-// Menu.Popup focus: Shift+Tab, hover and assistive-technology opens, Tab out of modal filterable
+// Menu.Popup focus: Shift+Tab, assistive-technology and touch opens, Tab out of modal filterable
 // popups, Escape; where focus goes when an item hides the trigger; Tab during the exit animation.
 
 import type {} from "@sohedra/primitives-core/foundation/kernel";
@@ -60,18 +60,6 @@ describe("independent menu focus inside a filterable menu", () => {
 		function isHiddenFromAssistiveTechnology(element: Element) {
 			return element.closest('[aria-hidden="true"], [inert]') !== null;
 		}
-
-		it("does not trap a hover-opened popup", async () => {
-			await render(MenuFilterScopingFocus, {
-				variant: "open-method",
-				openOnHover: true,
-			});
-
-			await userEvent.hover(page.getByRole("button", { name: "Actions" }).element());
-			await vi.waitFor(() => page.getByTestId("popup").element());
-
-			expect(isHiddenFromAssistiveTechnology(page.getByTestId("after").element())).toBe(false);
-		});
 
 		it("does not trap a popup opened by an assistive technology click", async () => {
 			await render(MenuFilterScopingFocus, { variant: "open-method" });

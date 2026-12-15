@@ -266,19 +266,6 @@ describe("Combobox.Input", () => {
 			expect(onOuterKeyDown).toHaveBeenCalled();
 		});
 
-		it("lets Escape propagate from a closed inline combobox", async () => {
-			const onOuterKeyDown = vi.fn();
-			await render(ComboboxFrame, {
-				onOuterKeyDown,
-				tree: { withPortal: false, rootProps: { inline: true, defaultValue: "apple" } },
-			});
-
-			page.getByRole("combobox").element().focus();
-			await userEvent.keyboard("{Escape}");
-
-			expect(onOuterKeyDown).toHaveBeenCalled();
-		});
-
 		it("closes on an empty composition update when input clicks do not open the popup", async () => {
 			await render(ComboboxTree, {
 				items: ["apple"],

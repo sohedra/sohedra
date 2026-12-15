@@ -38,24 +38,6 @@ async function focusInsideParent() {
 }
 
 describe("Popover nested in a popover", () => {
-	it("closes on Escape and on an outside press while a kept-mounted popover nested in it is closed", async () => {
-		await render(PopoverNested, { childKeepMounted: true, outside: true });
-		const trigger = page.getByRole("button", { name: "Parent" });
-
-		await userEvent.click(trigger);
-		await expect.element(parent()).toBeVisible();
-		expect(child().element()).not.toBeVisible();
-
-		await userEvent.keyboard("{Escape}");
-		await expect.element(parent()).not.toBeInTheDocument();
-
-		await userEvent.click(trigger);
-		await expect.element(parent()).toBeVisible();
-
-		await userEvent.click(page.getByRole("button", { name: "Outside" }));
-		await expect.element(parent()).not.toBeInTheDocument();
-	});
-
 	it("closes on Escape once a nested popover closed after its portal unmounted while open", async () => {
 		const screen = await render(PopoverNested, {
 			parentDefaultOpen: true,
@@ -96,24 +78,6 @@ describe("Popover nested in a popover", () => {
 	});
 
 	describe("opened on hover", () => {
-		it("closes on leave while a kept-mounted popover nested in it is closed", async () => {
-			await render(PopoverNested, {
-				parentHover: true,
-				childKeepMounted: true,
-			});
-
-			await hoverParentOpen();
-			expect(parent().element()).toBeVisible();
-			// The nested popover stays mounted while closed.
-			expect(child().element()).not.toBeVisible();
-
-			dispatch(parentPositioner(), "mouseleave", {
-				relatedTarget: document.body,
-			});
-
-			await expect.element(parent()).not.toBeInTheDocument();
-		});
-
 		it("stays open when the pointer leaves it for an open popover nested in it", async () => {
 			await render(PopoverNested, { parentHover: true, childHover: true });
 

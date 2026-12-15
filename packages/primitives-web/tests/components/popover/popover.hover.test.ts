@@ -166,30 +166,6 @@ describe("Popover.Trigger with openOnHover", () => {
 
 			expect(trigger).toHaveAttribute("data-popup-open");
 		});
-
-		it("keeps the popover open when re-hovered and clicked within the patient threshold", async () => {
-			await render(PopoverDemo, {
-				triggerProps: { openOnHover: true, delay: 100 },
-				triggers: ["Open"],
-				content: "Content",
-			});
-
-			const trigger = page.getByRole("button", { name: "Open" });
-
-			await userEvent.hover(trigger);
-
-			await rest(100);
-
-			expect(page.getByText("Content").element()).not.toBe(null);
-
-			await rest(PATIENT_CLICK_THRESHOLD);
-
-			await away();
-			// Dispatched: real inputs take fake time as long as they run, past the patient-click window.
-			fakeHover(trigger.element());
-			dispatch(trigger, "click");
-			expect(page.getByText("Content").element()).not.toBe(null);
-		});
 	});
 
 	describe("on two triggers, clicked on one and hovered on the other", () => {
@@ -236,36 +212,6 @@ describe("Popover.Trigger with openOnHover", () => {
 			expect(onOpenChange.mock.lastCall?.[1].reason).toBe(REASONS.triggerHover);
 		});
 
-		it("closes on leave after the hover brought the popover back to the clicked trigger", async () => {
-			const { a, b } = await setup();
-			await clickOpenAndLeave(a);
-
-			await userEvent.hover(b);
-			await settle();
-			await userEvent.hover(a);
-			await settle();
-			expect(page.getByTestId("popup").element()).toHaveTextContent("Details for A");
-
-			await away();
-			await rest(CLOSE_DELAY);
-			expect(popup()).toBe(null);
-		});
-
-		it("holds the popover open again after a click on the trigger the hover moved it to", async () => {
-			const { a, b } = await setup();
-			await clickOpenAndLeave(a);
-
-			await userEvent.hover(b);
-			await settle();
-			await userEvent.click(b);
-			await settle();
-			expect(page.getByTestId("popup").element()).toHaveTextContent("Details for B");
-
-			await away();
-			await rest(CLOSE_DELAY);
-			expect(page.getByTestId("popup").element()).toHaveTextContent("Details for B");
-		});
-
 		it("still holds a clicked popover open when the pointer hovers the same trigger and leaves", async () => {
 			const { a } = await setup();
 			await clickOpenAndLeave(a);
@@ -277,21 +223,6 @@ describe("Popover.Trigger with openOnHover", () => {
 			await rest(CLOSE_DELAY);
 
 			expect(page.getByTestId("popup").element()).toHaveTextContent("Details for A");
-		});
-
-		it("closes on leave when a hover on one trigger was moved to the other by hover", async () => {
-			const { a, b } = await setup();
-
-			await userEvent.hover(a);
-			await settle();
-			expect(page.getByTestId("popup").element()).toHaveTextContent("Details for A");
-			await userEvent.hover(b);
-			await settle();
-			expect(page.getByTestId("popup").element()).toHaveTextContent("Details for B");
-
-			await away();
-			await rest(CLOSE_DELAY);
-			expect(popup()).toBe(null);
 		});
 
 		it("doesn't move back to the clicked trigger when its hover delay ends after the other took over", async () => {

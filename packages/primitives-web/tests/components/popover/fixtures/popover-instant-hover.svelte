@@ -10,29 +10,25 @@
 
 	let {
 		handle,
-		switchDuration = 120,
-		exitDuration = 250,
 		withClose = false,
 		onRender,
 	}: {
 		handle: PopoverHandle<number>;
-		switchDuration?: number;
-		exitDuration?: number;
 		withClose?: boolean;
 		onRender: (state: PopoverPopupState) => void;
 	} = $props();
 
-	const css = $derived(`
+	const css = `
     .positioner {
       transition:
-        top ${switchDuration}ms linear,
-        left ${switchDuration}ms linear,
-        transform ${switchDuration}ms linear;
+        top 120ms linear,
+        left 120ms linear,
+        transform 120ms linear;
     }
 
     .popup {
       opacity: 1;
-      transition: opacity ${exitDuration}ms linear;
+      transition: opacity 250ms linear;
     }
 
     .popup[data-ending-style] {
@@ -43,7 +39,7 @@
     .popup[data-instant] {
       transition: none;
     }
-  `);
+  `;
 
 	// Returns no attribute value: it only reads the state, so it re-runs when the state changes.
 	function record(state: PopoverPopupState): undefined {

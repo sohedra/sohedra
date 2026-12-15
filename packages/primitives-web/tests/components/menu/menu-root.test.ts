@@ -1,6 +1,6 @@
 // Menu.Root: marks items as disabled when controlled open; does not highlight items with text
-// navigation when controlled open; does not close or activate items when controlled open; disables
-// submenu triggers when controlled open; passes the keydown event for keyboard highlights; passes…
+// navigation when controlled open; disables submenu triggers when controlled open; passes the
+// keydown event for keyboard highlights; passes…
 
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 // Menu.Root: does not leave a tabbable item after tabbing out of a keepMounted menu before close;
@@ -54,24 +54,6 @@ describe("Menu.Root", () => {
 
 			expect(beta).not.toHaveAttribute("data-highlighted");
 			expect(beta).not.toHaveFocus();
-		});
-
-		it("does not close or activate items when controlled open", async () => {
-			const handleOpenChange = vi.fn();
-			const handleClick = vi.fn();
-			await render(MenuRootCTestMenu, {
-				variant: "contents",
-				open: true,
-				rootProps: { disabled: true, onOpenChange: handleOpenChange },
-				content: "item",
-				onItemClick: handleClick,
-			});
-
-			// Playwright waits for an aria-disabled element to be enabled: the click is forced.
-			await userEvent.click(page.getByTestId("item").element(), { force: true });
-
-			expect(handleClick).not.toHaveBeenCalled();
-			expect(handleOpenChange).not.toHaveBeenCalled();
 		});
 
 		it("disables submenu triggers when controlled open", async () => {

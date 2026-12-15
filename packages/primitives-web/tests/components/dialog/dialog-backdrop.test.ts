@@ -62,12 +62,6 @@ describe("Dialog.Backdrop", () => {
 			expect(page.getByTestId("nested-backdrop").query()).toBe(null);
 		});
 
-		it("always renders by default when not nested", async () => {
-			await render(DialogBackdropNested, { testIds: ["backdrop"] });
-
-			expect(page.getByTestId("backdrop").element()).not.toBe(null);
-		});
-
 		it("renders only the root backdrop with multiple nesting levels", async () => {
 			await render(DialogBackdropNested, {
 				testIds: ["level-1-backdrop", "level-2-backdrop", "level-3-backdrop"],

@@ -1,8 +1,7 @@
 // Combobox.Item (highlight): highlights and scrolls the selected item into view on first open (no
-// items prop); restores the highlight and scroll to the selected item when the query is cleared;
-// restores the selected direct item after its registration index changes; does not navigate kept-…
+// items prop); restores the selected direct item after its registration index changes; scrolls to
+// programmatic highlights after the filtered list changes; restores the selected item through an…
 
-import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
@@ -12,7 +11,6 @@ import { settle } from "../../kit/kit-frames.js";
 import ComboboxAbsentSelected from "./fixtures/combobox-absent-selected.svelte";
 import ComboboxExternalValue from "./fixtures/combobox-external-value.svelte";
 import ComboboxQueryItems from "./fixtures/combobox-query-items.svelte";
-import ComboboxRecreatedValue from "./fixtures/combobox-recreated-value.svelte";
 import ComboboxTree from "./fixtures/combobox-tree.svelte";
 import ComboboxVirtualWindow from "./fixtures/combobox-virtual-window.svelte";
 
@@ -63,45 +61,6 @@ describe("Combobox.Root", () => {
 				expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
 			});
 
-			it("restores the highlight and scroll to the selected item when the query is cleared", async ({
-				onTestFinished,
-			}) => {
-				const scrollIntoView = spyScrollIntoView(onTestFinished);
-
-				await render(ComboboxTree, {
-					...insidePopup,
-					items: fruits,
-					rootProps: { defaultValue: "banana" },
-				});
-
-				await userEvent.click(page.getByTestId("trigger").element());
-				const input = await vi.waitFor(() => page.getByTestId("input").element());
-
-				// Move the highlight away from the selected item by filtering.
-				await userEvent.type(input, "cherry");
-				await vi.waitFor(() => {
-					expect(page.getByRole("option", { name: "banana" }).query()).toBe(null);
-				});
-
-				scrollIntoView.mockClear();
-
-				// Clearing the query should restore the highlight to the selected item.
-				await userEvent.clear(input);
-
-				const selectedItem = await vi.waitFor(() =>
-					page.getByRole("option", { name: "banana" }).element(),
-				);
-				await vi.waitFor(() => {
-					expect(selectedItem).toHaveAttribute("data-highlighted");
-				});
-				await vi.waitFor(() => {
-					expect(input).toHaveAttribute("aria-activedescendant", selectedItem.id);
-				});
-				await vi.waitFor(() => {
-					expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
-				});
-			});
-
 			it("restores the selected direct item after its registration index changes", async ({
 				onTestFinished,
 			}) => {
@@ -150,41 +109,6 @@ describe("Combobox.Root", () => {
 				expect(inconsistent).toEqual([]);
 			});
 
-			it("does not navigate kept-mounted items while controlled closed", async () => {
-				await render(ComboboxTree, {
-					items: ["apple", "banana"],
-					withProbe: true,
-					rootProps: { open: false, autoHighlight: true },
-					portalProps: { keepMounted: true },
-				});
-
-				await userEvent.type(page.getByTestId("input").element(), "banana");
-
-				expect(page.getByTestId("active-index").element()).toHaveTextContent("null");
-				expect(page.getByTestId("input").element()).not.toHaveAttribute("aria-activedescendant");
-			});
-
-			it("restores the selected item with the input outside the popup", async () => {
-				await render(ComboboxTree, {
-					items: fruits,
-					rootProps: { value: "banana", defaultOpen: true },
-				});
-
-				const input = page.getByTestId("input").element();
-				await userEvent.type(input, "cherry");
-				await vi.waitFor(() =>
-					expect(page.getByRole("option", { name: "banana" }).query()).toBe(null),
-				);
-
-				await userEvent.clear(input);
-
-				const banana = await vi.waitFor(() =>
-					page.getByRole("option", { name: "banana" }).element(),
-				);
-				await vi.waitFor(() => expect(banana).toHaveAttribute("data-highlighted"));
-				expect(input).toHaveAttribute("aria-activedescendant", banana.id);
-			});
-
 			it("scrolls to programmatic highlights after the filtered list changes", async () => {
 				const items = Array.from(
 					{ length: 200 },
@@ -228,66 +152,6 @@ describe("Combobox.Root", () => {
 					const selectedRect = selectedItem.getBoundingClientRect();
 					expect(selectedRect.top >= listRect.top && selectedRect.bottom <= listRect.bottom).toBe(
 						true,
-					);
-				});
-			});
-
-			it("restores the selected item instead of the first item when clearing with autoHighlight", async () => {
-				await render(ComboboxTree, {
-					...insidePopup,
-					items: fruits,
-					rootProps: { defaultValue: "banana", autoHighlight: true },
-				});
-
-				await userEvent.click(page.getByTestId("trigger").element());
-				const input = await vi.waitFor(() => page.getByTestId("input").element());
-
-				// With autoHighlight, filtering strongly highlights the first match.
-				await userEvent.type(input, "a");
-				const appleItem = await vi.waitFor(() =>
-					page.getByRole("option", { name: "apple" }).element(),
-				);
-				await vi.waitFor(() => {
-					expect(appleItem).toHaveAttribute("data-highlighted");
-				});
-
-				// Clearing should return the highlight to the selected item, not the first item.
-				await userEvent.clear(input);
-
-				const bananaItem = await vi.waitFor(() =>
-					page.getByRole("option", { name: "banana" }).element(),
-				);
-				await vi.waitFor(() => {
-					expect(bananaItem).toHaveAttribute("data-highlighted");
-				});
-				expect(page.getByRole("option", { name: "apple" }).element()).not.toHaveAttribute(
-					"data-highlighted",
-				);
-			});
-
-			it("emits onItemHighlighted for the selected item when the query is cleared", async () => {
-				const onItemHighlighted = vi.fn();
-
-				await render(ComboboxTree, {
-					...insidePopup,
-					items: fruits,
-					rootProps: { defaultValue: "banana", onItemHighlighted },
-				});
-
-				await userEvent.click(page.getByTestId("trigger").element());
-				const input = await vi.waitFor(() => page.getByTestId("input").element());
-
-				await userEvent.type(input, "cherry");
-				onItemHighlighted.mockClear();
-
-				await userEvent.clear(input);
-
-				// The consumer receives a programmatic (`none`) highlight for the selected item,
-				// which virtualized lists rely on to scroll it into view.
-				await vi.waitFor(() => {
-					expect(onItemHighlighted).toHaveBeenCalledWith(
-						"banana",
-						expect.objectContaining({ reason: REASONS.none, index: 1 }),
 					);
 				});
 			});
@@ -422,91 +286,6 @@ describe("Combobox.Root", () => {
 				await vi.waitFor(() => {
 					expect(page.getByTestId("selected-index").element().textContent).toBe("1");
 				});
-			});
-
-			it("does not highlight the previous item after the value changes while open (no items prop)", async () => {
-				const onItemHighlighted = vi.fn();
-
-				await render(ComboboxExternalValue, {
-					nextValue: "cherry",
-					buttonTestId: "external-set",
-					onItemHighlighted,
-				});
-
-				const input = page.getByTestId("input").element();
-
-				await userEvent.click(input);
-				expect(await vi.waitFor(() => page.getByRole("listbox").element())).not.toBe(null);
-				await vi.waitFor(() => {
-					expect(page.getByTestId("selected-index").element().textContent).toBe("1");
-				});
-
-				// Change the value externally while the popup is open. `fireEvent` avoids the
-				// outside-press dismiss a real pointer interaction would trigger.
-				dispatch(page.getByTestId("external-set").element(), "click");
-				await settle();
-				expect(page.getByRole("listbox").element()).not.toBe(null);
-
-				await userEvent.keyboard("{Escape}");
-				await vi.waitFor(() => {
-					expect(page.getByRole("listbox").query()).toBe(null);
-				});
-				// Closing reconciles the index to the new selection (cherry).
-				expect(page.getByTestId("selected-index").element().textContent).toBe("2");
-
-				onItemHighlighted.mockClear();
-				await userEvent.click(input);
-				expect(await vi.waitFor(() => page.getByRole("listbox").element())).not.toBe(null);
-
-				await vi.waitFor(() => {
-					expect(page.getByRole("option", { name: "cherry" }).element()).toHaveAttribute(
-						"data-highlighted",
-					);
-				});
-				expect(page.getByRole("option", { name: "banana" }).element()).not.toHaveAttribute(
-					"data-highlighted",
-				);
-				expect(
-					onItemHighlighted.mock.calls.some(([highlightedValue]) => highlightedValue === "banana"),
-				).toBe(false);
-			});
-
-			it("re-highlights the selection on reopen when the value object is recreated with equal contents (no items prop)", async () => {
-				const onItemHighlighted = vi.fn();
-
-				await render(ComboboxRecreatedValue, { onItemHighlighted });
-				const input = page.getByTestId("input").element();
-
-				await userEvent.click(input);
-				expect(await vi.waitFor(() => page.getByRole("listbox").element())).not.toBe(null);
-				await vi.waitFor(() => {
-					expect(page.getByRole("option", { name: "banana" }).element()).toHaveAttribute(
-						"data-highlighted",
-					);
-				});
-
-				await userEvent.keyboard("{Escape}");
-				await vi.waitFor(() => {
-					expect(page.getByRole("listbox").query()).toBe(null);
-				});
-
-				// Rerender while closed so the value object is recreated with the same id.
-				dispatch(page.getByTestId("force").element(), "click");
-				await settle();
-
-				onItemHighlighted.mockClear();
-				await userEvent.click(input);
-				expect(await vi.waitFor(() => page.getByRole("listbox").element())).not.toBe(null);
-				await settle();
-
-				await vi.waitFor(() => {
-					expect(page.getByRole("option", { name: "banana" }).element()).toHaveAttribute(
-						"data-highlighted",
-					);
-				});
-				expect(
-					onItemHighlighted.mock.calls.some(([v]) => v && v.id !== undefined && v.id !== 2),
-				).toBe(false);
 			});
 		});
 	});

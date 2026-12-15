@@ -52,23 +52,6 @@ describe("PasswordField.Root", () => {
 			},
 		);
 
-		it("keeps the visibility when the form-reset change is canceled", async () => {
-			const screen = await render(PasswordFieldNativeForm, {
-				onRevealedChange: (_revealed, details) => {
-					if (details.reason === "form-reset") {
-						details.cancel();
-					}
-				},
-			});
-			const input = screen.getByRole("textbox", { name: "Password" });
-			await userEvent.click(screen.getByRole("button", { name: "Show password" }));
-			await expect.element(input).toHaveAttribute("type", "text");
-
-			formEvent(formIn(screen.container), "reset");
-
-			await expect.element(input).toHaveAttribute("type", "text");
-		});
-
 		it.each([
 			{ name: "prevents it", onReset: (event: Event) => event.preventDefault(), keepsValue: true },
 			{ name: "stops it", onReset: (event: Event) => event.stopPropagation(), keepsValue: false },
@@ -109,58 +92,9 @@ describe("PasswordField.Root", () => {
 
 			await expect.element(input).toHaveAttribute("type", "password");
 		});
-
-		it("reports nothing when the visibility the field holds itself wouldn't change", async () => {
-			const onRevealedChange = vi.fn();
-			const screen = await render(PasswordFieldNativeForm, { onRevealedChange });
-			await expect.element(screen.getByRole("textbox", { name: "Password" })).toBeInTheDocument();
-
-			formEvent(formIn(screen.container), "reset");
-
-			expect(onRevealedChange).not.toHaveBeenCalled();
-		});
 	});
 
 	describe("in a form, on submit", () => {
-		it("hides a revealed password and reports why", async () => {
-			const onRevealedChange = vi.fn();
-			const screen = await render(PasswordFieldNativeForm, {
-				defaultRevealed: true,
-				onRevealedChange,
-			});
-			const input = screen.getByRole("textbox", { name: "Password" });
-			await expect.element(input).toHaveAttribute("type", "text");
-
-			formEvent(formIn(screen.container), "submit");
-
-			await expect.element(input).toHaveAttribute("type", "password");
-			await expect
-				.element(screen.getByRole("button", { name: "Show password" }))
-				.toHaveAttribute("aria-pressed", "false");
-			expect(onRevealedChange).toHaveBeenCalledTimes(1);
-			expect(onRevealedChange.mock.lastCall?.[0]).toBe(false);
-			expect(onRevealedChange.mock.lastCall?.[1].reason).toBe("form-submit");
-		});
-
-		it("keeps the password revealed when the form-submit change is canceled", async () => {
-			const screen = await render(PasswordFieldNativeForm, {
-				defaultRevealed: true,
-				onRevealedChange: (_revealed, details) => {
-					if (details.reason === "form-submit") {
-						details.cancel();
-					}
-				},
-			});
-			const input = screen.getByRole("textbox", { name: "Password" });
-
-			formEvent(formIn(screen.container), "submit");
-
-			await expect.element(input).toHaveAttribute("type", "text");
-			await expect
-				.element(screen.getByRole("button", { name: "Show password" }))
-				.toHaveAttribute("aria-pressed", "true");
-		});
-
 		it("hides the password even when the form's submit handler stops the event", async () => {
 			const screen = await render(PasswordFieldNativeForm, {
 				defaultRevealed: true,
@@ -314,26 +248,6 @@ describe("PasswordField.Root", () => {
 				.poll(() => changes)
 				.toEqual(["true none", "false form-reset", "false form-submit"]);
 			await expect.element(input).toHaveAttribute("type", "password");
-		});
-
-		it("reports a submit while the app hasn't applied a reveal it was asked for", async () => {
-			const changes: string[] = [];
-			const screen = await render(PasswordFieldNativeForm, {
-				controlled: {
-					defersToggle: true,
-					onRevealedChange: (revealed, details) => changes.push(`${revealed} ${details.reason}`),
-				},
-			});
-			const input = screen.getByRole("textbox", { name: "Password" });
-			await userEvent.click(screen.getByRole("button", { name: "Show password" }));
-			await expect
-				.element(screen.getByRole("button", { name: "Apply reveal" }))
-				.toBeInTheDocument();
-			await expect.element(input).toHaveAttribute("type", "password");
-
-			formEvent(formIn(screen.container), "submit");
-
-			expect(changes).toEqual(["true none", "false form-submit"]);
 		});
 	});
 

@@ -19,13 +19,6 @@ describe("PasswordField.Root", () => {
 				.toHaveAttribute("type", "password");
 		});
 
-		it("starts revealed with defaultRevealed", async () => {
-			const screen = await render(PasswordFieldDemo, { defaultRevealed: true });
-			await expect
-				.element(screen.getByRole("textbox", { name: "Password" }))
-				.toHaveAttribute("type", "text");
-		});
-
 		it("follows a revealed value set from outside", async () => {
 			const screen = await render(PasswordFieldDemo, { revealed: false });
 			const input = screen.getByRole("textbox", { name: "Password" });

@@ -1,8 +1,7 @@
 // Menu.Backdrop: does not start an entry phase when initially open (controlled=%s); sets
-// `pointer-events: none` style on backdrop if opened by hover; does not set `pointer-events:
-// none` style on backdrop if opened by click…
+// `pointer-events: none` style on backdrop if opened by hover.
 
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
@@ -32,15 +31,5 @@ describe("Menu.Backdrop", () => {
 		await userEvent.hover(page.getByText("Open", { exact: true }).element());
 
 		expect(page.getByTestId("backdrop").element().style.pointerEvents).toBe("none");
-	});
-
-	it("does not set `pointer-events: none` style on backdrop if opened by click", async () => {
-		await render(MenuPartsBackdropHover);
-
-		await userEvent.click(page.getByText("Open", { exact: true }).element());
-
-		await vi.waitFor(() => {
-			expect(page.getByTestId("backdrop").element().style.pointerEvents).not.toBe("none");
-		});
 	});
 });

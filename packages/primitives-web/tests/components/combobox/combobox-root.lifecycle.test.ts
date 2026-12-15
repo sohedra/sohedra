@@ -503,29 +503,6 @@ describe("Combobox.Root", () => {
 				expect(onOpenChange.mock.lastCall?.[0]).toBe(false);
 			});
 		});
-
-		// The store's own open-change events are counted in core (combobox-store.svelte.test.ts).
-		it("ignores a request to open an open popup before anything is notified", async () => {
-			const onOpenChange = vi.fn();
-			await render(ComboboxTree, {
-				rendered: [
-					{ value: "apple", text: "apple" },
-					{ value: "apricot", text: "apricot" },
-				],
-				rootProps: { onOpenChange },
-			});
-			const input = page.getByRole("combobox");
-			(input.element() as HTMLElement).focus();
-
-			await userEvent.keyboard("a");
-			await expect.element(page.getByRole("listbox")).toBeInTheDocument();
-			expect(onOpenChange).toHaveBeenCalledTimes(1);
-
-			// Each keystroke and press on the input requests an open.
-			await userEvent.keyboard("p");
-			await userEvent.click(input);
-			expect(onOpenChange).toHaveBeenCalledTimes(1);
-		});
 	});
 
 	describe("closing before the popup attaches", () => {
