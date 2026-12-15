@@ -25,7 +25,8 @@ tools is in [CONTRIBUTING.md](../CONTRIBUTING.md).
 - `packages/primitives-core`: the state and decisions of the components, shared by the web and Lynx.
   It never touches the DOM.
 - `packages/primitives-web`: the components for Svelte on the web.
-- `packages/primitives-lynx`: the same components on Lynx (private). So far Popover.
+- `packages/primitives-lynx`: the same components on Lynx (private). So far Popover, Switch, Tabs
+  and DirectionProvider.
 - `packages/primitives-opentui`: the same components in the terminal, on OpenTUI (private). So far
   Tabs, on the terminal's Platform.
 - `modules/lynx-polyfill`: the web's standard APIs and the language on both of Lynx's threads.
@@ -44,9 +45,9 @@ by family: Switch (a checked control), Popover (a popup), the form base (Field, 
 Input), Select (a list popup), the checked controls (Checkbox, CheckboxGroup, Radio, RadioGroup),
 the hover popups (Tooltip, PreviewCard), the dialogs (Dialog, AlertDialog, Drawer), Separator,
 Avatar, Progress, Meter, Button, DirectionProvider and CSPProvider are in core and on the web;
-Switch and Popover are the twins every later component copies. Lynx's primitives move in once every
-component is in core and on the web, with the web as their reference. Then the native framework and
-the router, in that order (see the root `README.md`).
+Switch and Popover are the twins every later component copies. Lynx's primitives are moving in too,
+with the web as their reference: Popover, Switch, Tabs and DirectionProvider so far. The UI kit
+comes first; the native framework and the router wait until it is done (see the root `README.md`).
 
 ## How we work
 

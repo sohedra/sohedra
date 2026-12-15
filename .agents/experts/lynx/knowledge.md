@@ -4,7 +4,7 @@ What the Lynx expert knows. Part 1 is Lynx itself, part 2 is how the binding is 
 the Lynx primitives are built, part 4 is the checklist a review walks. Pinned to what the repository
 installs: Lynx 4.2 and later (the binding's `MIN_ENGINE_VERSION`,
 `packages/lynx/src/build/plugin/engine-version.ts`), `@lynx-js/types` 4.4.2, `@lynx-js/rspeedy`
-0.18.6, Svelte 5.59.0 (`~5.59.0`), Rstest 0.12.
+0.19.3, Svelte 5.59.2 (`~5.59.0`), Rstest 0.12.
 
 Last checked: 2026-12-12, against `packages/lynx` and its README. Engine facts were measured on an
 Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a device rather than guess.
@@ -105,6 +105,9 @@ Read `packages/lynx/AGENTS.md` (the folder table), `README.md` and `GLOSSARY.md`
   and column, what type-checks and fails on Lynx: a global the thread lacks (with the polyfill
   import that fills it), the DOM, the other thread's APIs, Svelte's own `mount`, `MediaQuery`,
   `svelte/motion`. `// sohedra-ignore <code>` silences one on its line.
+- **The engine's own pages:** since `@lynx-js/rsbuild-plugin` 0.2, an `enforce: "post"` plugin takes
+  every entry without a layer in `lynx*` and `web*` environments. The binding's entries must be set
+  first. An app that registers `pluginLynx` or uses rspeedy gets this for its own `web` environment.
 - **`sideEffects`** lists every `src/` file that acts on load, or production drops it.
 - **Testing:** `@sohedra/lynx/testing` renders a component on both threads on an engine fake that
   has only what a device has (`render`, `fireEvent`, `act`, `rerender`, `waitFor`), with
