@@ -4,7 +4,7 @@
 # - checks: zizmor, typos, lint, format and type checks, and the build. A draft runs only these,
 #   without the build (CONTRIBUTING.md § Pull requests).
 # - changes: whether the tests run (not for a change to the docs alone) and whether the PrimJS suites
-#   do (a change to the polyfill, the lockfile or this file).
+#   do (a change to the polyfill; on main, also to the lockfile or this file).
 # - tests: every package's whole suite, in parallel jobs; the long ones in shards.
 # - primjs: @sohedra/lynx-polyfill's WPT and test262 suites on the PrimJS of each Lynx Sohedra
 #   supports, built from source with the phone's flags (modules/lynx-polyfill/scripts/primjs/).
@@ -83,6 +83,8 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
       - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
           changed=$(git diff --name-only HEAD^1 HEAD)
           if [ -n "$changed" ] && ! grep -vqE '\.md$|^(contributing|\.agents|\.claude)/' <<<"$changed"; then
@@ -91,7 +93,10 @@ jobs:
             exit 0
           fi
           echo "tests=true" >> "$GITHUB_OUTPUT"
-          if grep -qE '^(modules/lynx-polyfill/|pnpm-lock\.yaml$|\.github/workflows/ci\.yml$)' <<<"$changed"; then
+          # A pull request runs them for the polyfill; main also for the lockfile and this file.
+          primjs='^modules/lynx-polyfill/'
+          [ "$EVENT" = push ] && primjs='^(modules/lynx-polyfill/|pnpm-lock\.yaml$|\.github/workflows/ci\.yml$)'
+          if grep -qE "$primjs" <<<"$changed"; then
             echo "primjs=true" >> "$GITHUB_OUTPUT"
           else
             echo "primjs=false" >> "$GITHUB_OUTPUT"

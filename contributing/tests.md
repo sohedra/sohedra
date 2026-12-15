@@ -287,8 +287,8 @@ Node.js; a draft runs only the checks without the build, and a change to the doc
 - **Tests,** in parallel jobs: core in both modes; `primitives-web` in Chromium, both modes, in
   three shards; `@sohedra/lynx` in two shards, which leave the coverage floor to a whole local run;
   the other packages' suites in one job; the web playground's check, build and Chromium specs.
-- **PrimJS:** the polyfill's `test:primjs`, when a change touches the polyfill, the lockfile or the
-  workflow.
+- **PrimJS:** the polyfill's `test:primjs`, when a change touches the polyfill; on main, also the
+  lockfile or the workflow.
 
 What CI doesn't run, run by hand when a change reaches it:
 
