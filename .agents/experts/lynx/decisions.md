@@ -3,10 +3,6 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `cbbfaa0c` (2026-12-15, the dependency update and Lynx's build plugin 0.3; Popover
-complete on Lynx at `98909914`). Until a review moves it, `scripts/expert-scope.ts` reports what
-changed since.
-
 ## Settled
 
 - **Svelte runs on the background thread, in one mode;** the main thread only applies patches and

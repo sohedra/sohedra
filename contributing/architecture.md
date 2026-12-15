@@ -448,7 +448,7 @@ nearly everything uses is the unit `kernel`. `pnpm lint` checks every rule here
   its symbol: `useHoverTrigger` lives in `hover-trigger.svelte.ts`, `class SafePolygon` in
   `hover-safe-polygon.ts`. Every exported `use…` and `attach…` function and every class contains its
   file's idea words; `wiring` is not a file word. The few exceptions are listed, with their reasons,
-  in the check.
+  in the package's `exemptions.json`, or in the check for a file name every package shares.
 - **When code gets its own file:** a class (one per file), a component (always), pure decisions
   (`<x>-rules.ts` from the start), a wiring once a second part needs it (`<x>-<thing>.svelte.ts`, or
   a unit once a second component does), and any other function once a second file needs it. Moving
@@ -536,8 +536,9 @@ knows the others'. `pnpm lint` checks the mirrored folders and the measure role
   - `<unit>-<block>.svelte.ts` is the wiring, `use<Block>(store, …)` (SHOULD);
   - `<unit>-<part>.svelte` is a part.
 - **Mirrored folders (MUST, lint):** a folder two platforms have holds the same file names, its
-  `index.ts` and `-types.ts` aside. A file only one platform needs is listed in the check with its
-  reason; a reason starting `todo:` is a mismatch still to fix, and the list only shrinks.
+  `index.ts` and `-types.ts` aside. A file only one platform needs is listed in its package's
+  `exemptions.json` with its reason; a reason starting `todo:` is a mismatch still to fix, and the
+  list only shrinks.
 - **Public parts (MUST):** the parts and their props are the same on every platform; internals are
   free. A part that renders an element passes its state to `children` as `{ state }` on every
   platform (a root without one passes what the web's does), which is how a platform without styling
