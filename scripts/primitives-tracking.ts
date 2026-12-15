@@ -1,7 +1,7 @@
-// The checks of the "Reactivity: tracking" row of contributing/concepts.md. A constructor runs in
-// component setup, where nothing tracks: an `untrack(` directly in its body needs a comment above
-// it that starts with "Untracked:". A `watch` callback already runs untracked, so no `untrack(` in
-// it; and `getAbortSignal()` there belongs to the watch's effect, so it returns a cleanup instead.
+// The checks of the "Reactivity: tracking" rule (packages/primitives-core/ARCHITECTURE.md § Rules).
+// A constructor runs in component setup, where nothing tracks: an `untrack(` directly in its body
+// needs a comment above it that starts with "Untracked:". A `watch` callback already runs
+// untracked, so no `untrack(` in it; and `getAbortSignal()` there belongs to the watch's effect, so it returns a cleanup instead.
 //
 //   node scripts/primitives-tracking.ts
 
@@ -40,7 +40,7 @@ export function checkPrimitivesTracking(root: string): string[] {
 					if (nested(code, open + 1, at) || marked(code, comments, lineOf(at))) continue;
 					findings.push({
 						key: `${file}#constructor-untrack`,
-						message: `${file}:${lineOf(at)}: \`untrack\` in a constructor, where nothing tracks. Remove it, or say why above it with "Untracked:" (a store built inside a \`$derived\`) (contributing/code.md § Effects).`,
+						message: `${file}:${lineOf(at)}: \`untrack\` in a constructor, where nothing tracks. Remove it, or say why above it with "Untracked:" (a store built inside a \`$derived\`) (primitives-core/ARCHITECTURE.md § Effects).`,
 					});
 				}
 			}
@@ -50,13 +50,13 @@ export function checkPrimitivesTracking(root: string): string[] {
 				for (const at of matchesIn(code, UNTRACK, ...callback)) {
 					findings.push({
 						key: `${file}#watch-untrack`,
-						message: `${file}:${lineOf(at)}: \`untrack\` in a \`watch\` callback, which already runs untracked. Remove it (contributing/code.md § Effects).`,
+						message: `${file}:${lineOf(at)}: \`untrack\` in a \`watch\` callback, which already runs untracked. Remove it (primitives-core/ARCHITECTURE.md § Effects).`,
 					});
 				}
 				for (const at of matchesIn(code, ABORT_SIGNAL, ...callback)) {
 					findings.push({
 						key: `${file}#watch-abort-signal`,
-						message: `${file}:${lineOf(at)}: \`getAbortSignal()\` in a \`watch\` callback aborts whenever a source re-runs the watch. Return a cleanup instead (contributing/code.md § Effects).`,
+						message: `${file}:${lineOf(at)}: \`getAbortSignal()\` in a \`watch\` callback aborts whenever a source re-runs the watch. Return a cleanup instead (primitives-core/ARCHITECTURE.md § Effects).`,
 					});
 				}
 			}

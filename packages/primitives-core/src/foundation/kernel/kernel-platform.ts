@@ -1,5 +1,6 @@
 // The platform contract: everything core gets from the platform it runs on. A stable contract that
-// only grows (contributing/architecture.md § The Platform contract), unless the maintainer agrees.
+// only grows (packages/primitives-core/ARCHITECTURE.md § The Platform contract), unless the
+// maintainer agrees.
 
 import type { Platform } from "./kernel-types.js";
 

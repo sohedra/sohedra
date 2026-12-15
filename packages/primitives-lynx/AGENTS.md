@@ -1,11 +1,12 @@
 # @sohedra/primitives-lynx
 
 The components on Lynx: Svelte parts over core's stores, on Lynx's background thread through the
-binding (`@sohedra/lynx`). Private. So far it holds Popover, Switch, Tabs and DirectionProvider.
+binding (`@sohedra/lynx`). Private.
 
-- Read `contributing/architecture.md` (the component file set, the package standard) and
-  `packages/lynx/AGENTS.md` first. A part reads its store and wires Lynx's elements; decisions stay
-  in core. Follow the web's names: `src/components/<x>/<x>-<part>.svelte`, `src/foundation/<job>/`.
+- Start from the web twin of what you change. A part reads its store and wires Lynx's elements;
+  decisions stay in core. A new part or unit: `packages/primitives-core/ARCHITECTURE.md` § Parts and
+  § Rules; a change near the binding: `packages/lynx/AGENTS.md`. Follow the web's names:
+  `src/components/<x>/<x>-<part>.svelte`, `src/foundation/<job>/`.
 - Lynx's rules: no element `bind:` other than `bind:this`, transitions, `on:`, `{@html}` or
   `<svelte:window>`; no DOM names (`tsconfig.json` has no DOM library). Lynx's elements, events and
   attributes come from `@sohedra/lynx/elements`.
@@ -16,9 +17,8 @@ binding (`@sohedra/lynx`). Private. So far it holds Popover, Switch, Tabs and Di
   web's parts do. A part that places or hides its view writes its `style` first and the user's after
   it; hiding (`display: none`) comes last.
 - **A popup's Portal draws its view in its own `<overlay>`** at the page's root
-  (`foundation/portal`): Lynx crashed removing an overlay nested in another's (Android, 2026-12-11).
-  On a phone that view fills the screen and lets a tap through; the Positioner sets
-  `event-through={false}` so the popup takes its taps.
+  (`foundation/portal`), never in another overlay. On a phone that view fills the screen and lets a
+  tap through; the Positioner sets `event-through={false}` so the popup takes its taps.
 - **A keyboard on a desktop:** a pressable part takes `useButton` (a tap, and Enter and Space), a
   roving item `useRovingFocusItem` (the arrows, Home and End), with W3C key names
   (`foundation/press`, `foundation/move`). Each focusable element feeds the focus record itself

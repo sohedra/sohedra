@@ -1,4 +1,4 @@
-// Checks the repository's own setup, so decisions written in AGENTS.md and contributing/ can't
+// Checks the repository's own setup, so decisions written in AGENTS.md and CONTRIBUTING.md can't
 // drift. Runs as part of `pnpm lint`.
 
 import { execFileSync } from "node:child_process";
@@ -341,7 +341,7 @@ problems.push(...checkDeadExports("."));
 // 20. The primitives do each rule's job its one way, where a script can see it.
 problems.push(...checkPrimitivesConcepts("."), ...checkPrimitivesTracking("."));
 
-// 21. Every file, script and command the agent instructions, contributing docs and skills name
+// 21. Every file, script and command the agent instructions, internals docs and skills name
 // exists.
 problems.push(...checkDocsReferences("."));
 

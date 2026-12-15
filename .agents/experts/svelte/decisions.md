@@ -41,9 +41,9 @@ re-raises a **Settled** item as a finding.
 - **The 500-line limit is a lint error** (the root config denies warnings). A file that is one idea
   keeps its disable comment, with the reason; the others split by idea.
 - **Real `userEvent` works under fake timers** when only the clocks are faked; the conditions are in
-  `contributing/tests.md`.
-- **Component-to-component imports are a written list** (`contributing/architecture.md` § Imports),
-  held by lint where it can. No second entry file per component.
+  `packages/primitives-core/ARCHITECTURE.md` § Tests.
+- **Component-to-component imports are a written list** (`packages/primitives-core/ARCHITECTURE.md`
+  § Imports), held by lint where it can. No second entry file per component.
 - **No slot marker in the primitives.** The registry sets `data-slot` on the web and a slot class on
   Lynx.
 - **No loading state in the primitives:** no built-in `<svelte:boundary>`, no `pending` prop, no

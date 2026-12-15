@@ -14,4 +14,5 @@ pnpm -F @sohedra/primitives-core test
 pnpm -F @sohedra/primitives-core test:async
 ```
 
-`contributing/tests.md` has every kind of test and when each runs.
+`CONTRIBUTING.md` § Tests has the commands, and `packages/primitives-core/ARCHITECTURE.md` § Tests
+every kind of test.

@@ -1,11 +1,10 @@
-// The primitives packages keep one package standard (contributing/architecture.md § The package
-// standard): the same files around `src/` and `tests/`, the same manifest fields, scripts and export
-// conditions, a Svelte peer core's range holds, a place in the repository's lists, and the component
-// matrix up to date. A platform's own need is a
-// listed exemption with its reason.
+// The primitives packages keep one package standard (packages/primitives-core/ARCHITECTURE.md § The
+// package standard): the same files around `src/` and `tests/`, the same manifest fields, scripts
+// and export conditions, a Svelte peer core's range holds, a place in the repository's lists, and
+// the component matrix up to date. A platform's own need is a listed exemption with its reason.
 //
 //   node scripts/primitives-packages.ts           Check.
-//   node scripts/primitives-packages.ts --write   Rewrite the component matrix in architecture.md.
+//   node scripts/primitives-packages.ts --write   Write the component matrix, docs/components.md.
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -67,10 +66,7 @@ const SAME_SCRIPTS: Record<string, string> = {
 const CONDITIONS = ["types", "worker", "svelte", "default"];
 const REQUIRED_CONDITIONS = ["types", "svelte", "default"];
 const RENOVATE = ".github/renovate.json";
-const MATRIX_FILE = "contributing/architecture.md";
-const MATRIX_START =
-	"<!-- component-matrix:start (node scripts/primitives-packages.ts --write) -->";
-const MATRIX_END = "<!-- component-matrix:end -->";
+const MATRIX_FILE = "docs/components.md";
 
 /** Each case the standard leaves to a platform, keyed `<package folder>#<rule>`, with its reason. */
 const EXEMPTIONS: Record<string, string> = {
@@ -123,7 +119,9 @@ export function checkPrimitivesPackages(root: string): string[] {
 	const add: Add = (rule, message) => findings.push({ key: `repository#${rule}`, message });
 	checkRegistered(root, add);
 	checkRenovate(root, present, add);
-	if (tableless(readFileSync(join(root, MATRIX_FILE), "utf8")) !== tableless(withMatrix(root))) {
+	const matrixPath = join(root, MATRIX_FILE);
+	const written = existsSync(matrixPath) ? readFileSync(matrixPath, "utf8") : "";
+	if (tableless(written) !== tableless(matrix(root))) {
 		add(
 			"matrix",
 			`${MATRIX_FILE}'s component matrix is stale: run node scripts/primitives-packages.ts --write.`,
@@ -336,12 +334,8 @@ function checkRenovate(root: string, present: readonly string[], add: Add): void
 		);
 }
 
-/** `MATRIX_FILE` with its component matrix made from the packages' folders. */
-function withMatrix(root: string): string {
-	const text = readFileSync(join(root, MATRIX_FILE), "utf8");
-	const start = text.indexOf(MATRIX_START);
-	const end = text.indexOf(MATRIX_END);
-	if (start === -1 || end === -1) return `${text}\n${MATRIX_START}\n${MATRIX_END}\n`;
+/** `MATRIX_FILE`: which package has which component, made from the packages' folders. */
+function matrix(root: string): string {
 	const columns = ["core", ...(Object.keys(PLATFORMS) as PlatformName[])];
 	const has = new Map(
 		columns.map((column) => [
@@ -358,7 +352,13 @@ function withMatrix(root: string): string {
 				`| ${row} | ${columns.map((column) => (has.get(column)!.has(row) ? "yes" : "")).join(" | ")} |`,
 		),
 	];
-	return `${text.slice(0, start)}${MATRIX_START}\n\n${table.join("\n")}\n\n${text.slice(end)}`;
+	const intro = [
+		"# Components",
+		"",
+		"Which primitives package has which component, made from their `src/components/` folders by",
+		"`node scripts/primitives-packages.ts --write`. `pnpm lint` fails when it is stale.",
+	];
+	return `${[...intro, "", ...table].join("\n")}\n`;
 }
 
 /** `text` with each table row's padding removed, as the formatter may align it. */
@@ -388,7 +388,7 @@ function folders(dir: string): string[] {
 
 if (import.meta.main) {
 	if (process.argv.includes("--write")) {
-		writeFileSync(MATRIX_FILE, withMatrix("."));
+		writeFileSync(MATRIX_FILE, matrix("."));
 	}
 	const problems = checkPrimitivesPackages(".");
 	for (const problem of problems) console.error(problem);

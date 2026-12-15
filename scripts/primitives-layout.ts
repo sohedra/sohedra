@@ -1,5 +1,5 @@
-// The primitives packages keep one layout (contributing/architecture.md § Folders and files): `src/`
-// holds `components/<name>/` and `foundation/<unit>/`, both flat; every file starts with its folder's
+// The primitives packages keep one layout (packages/primitives-core/ARCHITECTURE.md § Folders and
+// files): `src/` holds `components/<name>/` and `foundation/<unit>/`, both flat; every file starts with its folder's
 // name and is named after the idea of its main export; one class per file; types only in the
 // folder's `-types.ts` (a component's `-parts.ts` namespace aside); each folder has an
 // `index.ts` whose first line says what it is for; `.svelte.ts` exactly when a file uses runes;
@@ -21,7 +21,7 @@ const BUCKETS = ["components", "foundation"];
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FILE = /^(?<base>[a-z0-9]+(?:-[a-z0-9]+)*)(?<ext>\.svelte\.ts|\.svelte|\.ts)$/;
 const RUNE = /\$(?:state|derived|effect|props|bindable|inspect|host)\b(?:\.\w+)?\s*\(/;
-const MAP_FILE = "contributing/architecture.md";
+const MAP_FILE = "packages/primitives-core/ARCHITECTURE.md";
 const PART_SECTIONS = ["Props", "Store and context", "Shared behaviours", "Own wiring"];
 const STORE_SECTIONS = ["Inputs", "Owned objects", "State", "Intents", "Lifetime"];
 const SECTION = /^\s*\/\/ (\d+)\. ([^.`:]+?)(?:[.:].*)?$/;
@@ -44,6 +44,12 @@ const BY_FILE_NAME: Record<string, string> = {
 export function checkPrimitivesLayout(root: string): string[] {
 	const findings: Finding[] = [];
 	const mapped = unitsInUnitMap(root);
+	if (mapped.size === 0) {
+		findings.push({
+			key: MAP_FILE,
+			message: `${MAP_FILE}: no unit map under "### Unit map", so the unit and layer checks can't run. Restore the table, or point MAP_FILE at the file that holds it.`,
+		});
+	}
 	for (const name of PRIMITIVES) {
 		const src = join(root, "packages", name, "src");
 		if (!existsSync(src)) continue;
@@ -71,14 +77,14 @@ export function checkPrimitivesLayout(root: string): string[] {
 				if (!KEBAB.test(folder.name)) {
 					findings.push({ key: where, message: `${where}: name the folder in kebab-case.` });
 				}
-				if (bucket === "foundation" && mapped !== undefined && !mapped.has(folder.name)) {
+				if (bucket === "foundation" && mapped.size > 0 && !mapped.has(folder.name)) {
 					findings.push({
 						key: where,
 						message: `${where}: add the unit's row to the unit map in ${MAP_FILE} in the same change.`,
 					});
 				}
 				findings.push(...checkFolder(join(dir, folder.name), where, folder.name, bucket, name));
-				if (bucket === "foundation" && mapped !== undefined) {
+				if (bucket === "foundation" && mapped.size > 0) {
 					findings.push(...checkLayers(join(dir, folder.name), where, folder.name, mapped));
 				}
 			}
@@ -257,13 +263,10 @@ function sectionsOf(
 	});
 }
 
-/**
- * Each unit of the unit map with its layer, from its first two columns, or undefined when the file
- * isn't there.
- */
-function unitsInUnitMap(root: string): Map<string, number> | undefined {
+/** Each unit of the unit map with its layer, from its first two columns; none without the file. */
+function unitsInUnitMap(root: string): Map<string, number> {
 	const path = join(root, MAP_FILE);
-	if (!existsSync(path)) return undefined;
+	if (!existsSync(path)) return new Map();
 	const section =
 		/^### Unit map$([\s\S]*?)(?=^#{1,3} )/m.exec(readFileSync(path, "utf8"))?.[1] ?? "";
 	return new Map(
@@ -279,7 +282,7 @@ const UNIT_IMPORT =
 	/\bfrom\s+["'](?:\.\.\/([a-z0-9-]+)\/|@sohedra\/primitives-core\/foundation\/([a-z0-9-]+))/g;
 
 /**
- * A unit imports only units in lower layers, types included (architecture.md § Units). Keyed
+ * A unit imports only units in lower layers, types included (ARCHITECTURE.md § Units). Keyed
  * `<unit folder>-><unit>`, one finding per unit it imports wrongly.
  */
 function checkLayers(
@@ -302,7 +305,7 @@ function checkLayers(
 	}
 	return [...wrong].map(([other, files]) => ({
 		key: `${where}->${other}`,
-		message: `${where} (layer ${layer}) imports ${other} (layer ${layers.get(other)}) in ${files.join(", ")}. A unit imports only lower layers: move what it needs down, or declare a view of what it reads, which the other unit satisfies (contributing/architecture.md § Deps).`,
+		message: `${where} (layer ${layer}) imports ${other} (layer ${layers.get(other)}) in ${files.join(", ")}. A unit imports only lower layers: move what it needs down, or declare a view of what it reads, which the other unit satisfies (primitives-core/ARCHITECTURE.md § Deps).`,
 	}));
 }
 
@@ -365,7 +368,7 @@ function checkRulesRunes(root: string): Finding[] {
 			const file = `packages/primitives-core/src/${rules}`;
 			findings.push({
 				key: `${file}#runes`,
-				message: `${file} reaches runes through ${reached.slice(1).join(" → ")}. A rules file reaches no runes, because Lynx's main thread loads it: import the pure file by name, not its unit's index.js (contributing/architecture.md § Unit anatomy).`,
+				message: `${file} reaches runes through ${reached.slice(1).join(" → ")}. A rules file reaches no runes, because Lynx's main thread loads it: import the pure file by name, not its unit's index.js (primitives-core/ARCHITECTURE.md § Unit anatomy).`,
 			});
 		}
 	}

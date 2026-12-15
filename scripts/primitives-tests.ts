@@ -1,9 +1,9 @@
 // Every component of the primitives packages has the test files its kind needs, named by the scheme
-// in contributing/tests.md. A component without one lists it under "coverage" in its package's
-// `exemptions.json` with a reason, or "todo: …" for coverage still to write; a test file off the
-// scheme is listed as `scheme:<file>`. An exemption for a kind the component now has, or for a file
-// that follows the scheme, fails too, so the list only shrinks. The kinds a component should have
-// (SHOULD_KINDS) fail nothing: `--list` names those it lacks.
+// in packages/primitives-core/ARCHITECTURE.md § Tests. A component without one lists it under
+// "coverage" in its package's `exemptions.json` with a reason, or "todo: …" for coverage still to
+// write; a test file off the scheme is listed as `scheme:<file>`. An exemption for a kind the
+// component now has, or for a file that follows the scheme, fails too, so the list only shrinks. The
+// kinds a component should have (SHOULD_KINDS) fail nothing: `--list` names those it lacks.
 //
 //   node scripts/primitives-tests.ts          check
 //   node scripts/primitives-tests.ts --list   what each component is missing, or should add
@@ -14,7 +14,7 @@ import { join } from "node:path";
 import type { PlatformPackage } from "./platforms.ts";
 import { PRIMITIVES } from "./primitives-layout.ts";
 
-/** The closed list of topics a test file name may carry (contributing/tests.md § File names). */
+/** The closed list of topics a test file name may carry. */
 export const TOPICS = [
 	"form",
 	"field",
@@ -294,7 +294,7 @@ function testName(
 		}
 	}
 	if (topic !== "" && !(TOPICS as readonly string[]).includes(topic)) {
-		return `"${topic}" isn't on the topic list (contributing/tests.md § File names). Use one, or add it there and to TOPICS here.`;
+		return `"${topic}" isn't on the topic list. Use one, or add it to TOPICS in scripts/primitives-tests.ts.`;
 	}
 	return undefined;
 }
