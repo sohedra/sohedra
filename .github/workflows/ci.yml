@@ -5,12 +5,14 @@
 #   without the build (CONTRIBUTING.md § Pull requests).
 # - changes: whether the tests run (not for a change to the docs alone) and whether the PrimJS suites
 #   do (a change to the polyfill; on main, also to the lockfile or this file).
-# - tests: every package's whole suite, in parallel jobs; the long ones in shards.
+# - tests: every package's whole suite, in parallel jobs; the long ones in shards. The web
+#   primitives' async run covers a slice (packages/primitives-web/vitest.config.ts).
+# - coverage: @sohedra/lynx's coverage floor, over its shards' reports merged.
 # - primjs: @sohedra/lynx-polyfill's WPT and test262 suites on the PrimJS of each Lynx Sohedra
 #   supports, built from source with the phone's flags (modules/lynx-polyfill/scripts/primjs/).
 # - ci-passed: one result for the rest, which the ruleset requires whatever runs.
 #
-# contributing/tests.md lists what CI leaves to a run by hand. The repository allows only GitHub's
+# CONTRIBUTING.md § Tests lists what CI leaves to a run by hand. The repository allows only GitHub's
 # own actions and pnpm/setup at one commit. No job runs an agent or reads a secret, so the pnpm store
 # is cached: `checks` saves it, the others only restore it. `pnpm lint` checks the repository's own
 # rules for this file (scripts/workflows.ts).
@@ -87,7 +89,7 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           changed=$(git diff --name-only HEAD^1 HEAD)
-          if [ -n "$changed" ] && ! grep -vqE '\.md$|^(contributing|\.agents|\.claude)/' <<<"$changed"; then
+          if [ -n "$changed" ] && ! grep -vqE '\.md$|^(\.agents|\.claude)/' <<<"$changed"; then
             echo "tests=false" >> "$GITHUB_OUTPUT"
             echo "primjs=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -128,11 +130,14 @@ jobs:
             run: >-
               pnpm -F @sohedra/primitives-web test --shard 3/3 && pnpm -F @sohedra/primitives-web
               test:async --shard 3/3
-          # A shard measures part of the suite, so it can't hold the coverage floor.
+          # A shard measures part of the suite: each keeps its report, and the coverage job merges
+          # them to hold the floor.
           - entry: lynx 1/2
-            run: pnpm -F @sohedra/lynx test --shard 1/2 --coverage.enabled=false
+            run: pnpm -F @sohedra/lynx test --shard 1/2 --reporters=default --reporters=blob
+            blob: lynx-1
           - entry: lynx 2/2
-            run: pnpm -F @sohedra/lynx test --shard 2/2 --coverage.enabled=false
+            run: pnpm -F @sohedra/lynx test --shard 2/2 --reporters=default --reporters=blob
+            blob: lynx-2
           - entry: small suites
             run: >-
               pnpm -F @sohedra/primitives-lynx -F @sohedra/primitives-opentui -F @sohedra/opentui -F
@@ -175,6 +180,36 @@ jobs:
         env:
           RUN: ${{ matrix.run }}
         run: eval "$RUN"
+      - name: Keep the shard's report
+        if: matrix.blob
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-${{ matrix.blob }}
+          path: packages/lynx/.rstest-reports/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  coverage:
+    name: Coverage (lynx)
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          save-cache: false
+          require-lockfile: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: report-lynx-*
+          path: packages/lynx/.rstest-reports
+          merge-multiple: true
+      - run: pnpm -F @sohedra/lynx exec rstest merge-reports
 
   primjs:
     name: Polyfills on PrimJS
@@ -206,7 +241,7 @@ jobs:
   ci-passed:
     name: CI passed
     if: always()
-    needs: [checks, changes, tests, primjs]
+    needs: [checks, changes, tests, coverage, primjs]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
