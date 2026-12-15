@@ -103,6 +103,9 @@ Read `packages/lynx/AGENTS.md` (the folder table), `README.md` and `GLOSSARY.md`
   and column, what type-checks and fails on Lynx: a global the thread lacks (with the polyfill
   import that fills it), the DOM, the other thread's APIs, Svelte's own `mount`, `MediaQuery`,
   `svelte/motion`. `// sohedra-ignore <code>` silences one on its line.
+- **The engine's own pages:** since `@lynx-js/rsbuild-plugin` 0.2, an `enforce: "post"` plugin takes
+  every entry without a layer in `lynx*` and `web*` environments. The binding's entries must be set
+  first. An app that registers `pluginLynx` or uses rspeedy gets this for its own `web` environment.
 - **`sideEffects`** lists every `src/` file that acts on load, or production drops it.
 - **Testing:** `@sohedra/lynx/testing` renders a component on both threads on an engine fake that
   has only what a device has (`render`, `fireEvent`, `act`, `rerender`, `waitFor`), with

@@ -300,7 +300,8 @@ function checkEngineTemplatePlugin(options: { registered: boolean; root: string 
  * Register Lynx's build plugin unless the app (rsbuild.config.ts) or rspeedy already did, as
  * pluginReactLynx does: whether it was registered here, and `setUpLast`, which sets up its
  * `enforce: "post"` plugins. One of them takes every entry without a layer for a page of its own,
- * so it must come after this plugin's entries, as Rsbuild orders it in an app that registers it.
+ * so it must come after this plugin's entries, as Rsbuild orders it in an app that registers it,
+ * and must leave an app's web build beside the Lynx one alone.
  */
 async function registerLynxEngine(
 	api: RsbuildPluginAPI,
@@ -314,9 +315,25 @@ async function registerLynxEngine(
 	const plugins = pluginLynx().filter(
 		(plugin) => typeof plugin.apply !== "function" || plugin.apply(original, { action }),
 	);
-	const setUp = async (last: boolean): Promise<void> => {
-		for (const plugin of plugins) if ((plugin.enforce === "post") === last) await plugin.setup(api);
+	const setUp = async (last: boolean, pluginApi: RsbuildPluginAPI): Promise<void> => {
+		for (const plugin of plugins)
+			if ((plugin.enforce === "post") === last) await plugin.setup(pluginApi);
 	};
-	await setUp(false);
-	return { registered: true, setUpLast: () => setUp(true) };
+	await setUp(false, api);
+	return { registered: true, setUpLast: () => setUp(true, forLynxEnvironments(api)) };
+}
+
+/** `api` whose bundler chain hooks run in the Lynx environments only. */
+function forLynxEnvironments(api: RsbuildPluginAPI): RsbuildPluginAPI {
+	return {
+		...api,
+		modifyBundlerChain: (hook) => {
+			const { handler, order = "default" } = typeof hook === "function" ? { handler: hook } : hook;
+			api.modifyBundlerChain({
+				order,
+				handler: (chain, utils) =>
+					isLynxEnvironment(utils.environment.name) ? handler(chain, utils) : undefined,
+			});
+		},
+	};
 }
