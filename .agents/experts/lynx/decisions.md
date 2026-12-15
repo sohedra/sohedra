@@ -3,10 +3,6 @@
 What's already decided about the binding, the modules and the Lynx primitives, and what's known and
 open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `cbbfaa0c` (2026-12-15, the dependency update and Lynx's build plugin 0.3; Popover
-complete on Lynx at `98909914`). Until a review moves it, `scripts/expert-scope.ts` reports what
-changed since.
-
 ## Settled
 
 - **Svelte runs on the background thread, in one mode;** the main thread only applies patches and
@@ -35,8 +31,9 @@ changed since.
   a shrink-to-fit popup near the right edge keeps its width.
 - **A main-thread drag writes `transform` itself,** never a CSS variable.
 - **Web-only components:** CSPProvider and PreviewCard. Their stores still live in core.
-- **The Lynx primitives move in after the web's:** once every component is in core and on the web,
-  the Lynx parts follow, with the web as their reference. Until then no part moves to Lynx.
+- **The Lynx primitives follow the web's:** `packages/primitives-lynx` takes each component as it is
+  ported, with its web twin as the reference: every part and prop Lynx allows, and a reason for each
+  one it leaves out.
 
 ## Known and open (don't report again, check whether fixed)
 

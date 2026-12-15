@@ -14,4 +14,5 @@ scripts/test-slot.sh pnpm -F @sohedra/primitives-web test
 scripts/test-slot.sh pnpm -F @sohedra/primitives-web test:webkit
 ```
 
-`contributing/tests.md` has every kind of test and when each runs.
+`CONTRIBUTING.md` § Tests has the commands, and `packages/primitives-core/ARCHITECTURE.md` § Tests
+every kind of test.

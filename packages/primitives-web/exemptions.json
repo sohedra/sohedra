@@ -1,0 +1,114 @@
+{
+	"mirror": {
+		"src/components/popover/popover-attributes.ts": "Data attributes and CSS variables are the web's styling hooks.",
+		"src/components/switch/switch-attributes.ts": "Data attributes are the web's styling hooks.",
+		"src/components/tabs/tabs-attributes.ts": "Data attributes and CSS variables are the web's styling hooks.",
+		"src/components/tabs/tabs-indicator-script.ts": "The DOM's own: no other platform has this API.",
+		"src/components/tabs/tabs-list-layout.svelte.ts": "Lynx pushes each box it lays out, and the indicator's measure reads those reactively: no resize to report.",
+		"src/foundation/collection/collection-markers.ts": "Data attributes mark an item on the web; a Lynx or terminal part passes the same facts to its registration.",
+		"src/foundation/collection/collection-typeahead.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/composite/composite-caret.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/composite/composite-context.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/composite/composite-key-stop.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/composite/composite-markers.ts": "Data attributes mark a roving tab stop's root on the web; Lynx and the terminal find none by attribute.",
+		"src/foundation/composite/composite-roving-root.ts": "Keys reach only the focused element on Lynx and in a terminal, so each item makes the tab stop's moves itself (useRovingFocusItem).",
+		"src/foundation/composite/composite-scroll.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/dismiss/dismiss-inside-marker.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/dismiss/dismiss-popup.ts": "A terminal hands every key to the app's listeners before the focused element: Escape is answered there, not on the popup or a trigger.",
+		"src/foundation/dismiss/dismiss-press-target.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/dismiss/dismiss-trigger.ts": "A terminal hands every key to the app's listeners before the focused element: Escape is answered there, not on the popup or a trigger.",
+		"src/foundation/kernel/kernel-attachment-props.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/kernel/kernel-change-details.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/kernel/kernel-claim.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/kernel/kernel-csp.ts": "The DOM's own: no other platform has this API.",
+		"src/foundation/kernel/kernel-direction.ts": "todo: the terminal has no DirectionProvider yet.",
+		"src/foundation/kernel/kernel-dom.ts": "The DOM's own: no other platform has this API.",
+		"src/foundation/kernel/kernel-event.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/kernel/kernel-focus-queue.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/kernel/kernel-focus-record.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/kernel/kernel-live-region.ts": "todo: Lynx announces with lynx.accessibilityAnnounce; give it this role's name.",
+		"src/foundation/kernel/kernel-merged-props.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/kernel/kernel-native-reveal.ts": "The DOM's own: no other platform has this API.",
+		"src/foundation/kernel/kernel-order.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/kernel/kernel-part.svelte": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/kernel/kernel-placed-style.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/kernel/kernel-pointer-capture.ts": "The DOM's own: no other platform has this API.",
+		"src/foundation/kernel/kernel-ref.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/kernel/kernel-scrollbar.ts": "The DOM's own: no other platform has this API.",
+		"src/foundation/kernel/kernel-shadow-dom.ts": "The DOM's own: no other platform has this API.",
+		"src/foundation/kernel/kernel-ssr-safe-props.ts": "The DOM's own: no other platform has this API.",
+		"src/foundation/kernel/kernel-state-attributes.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/kernel/kernel-style.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/kernel/kernel-synthetic-click.ts": "The DOM's own: no other platform has this API.",
+		"src/foundation/kernel/kernel-tabbable.ts": "The DOM's own: no other platform has this API.",
+		"src/foundation/kernel/kernel-user-agent.ts": "The DOM's own: no other platform has this API.",
+		"src/foundation/kernel/kernel-visually-hidden.ts": "The DOM's own: no other platform has this API.",
+		"src/foundation/portal/portal-context.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/portal/portal-elements.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/portal/portal-focus.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/portal/portal-move.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/position/position-anchored-arrow.svelte": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/position/position-anchored-positioner.svelte": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/position/position-anchored-scroll-lock.svelte.ts": "todo: a modal popup on Lynx needs a scroll lock of its own.",
+		"src/foundation/position/position-anchored-viewport.svelte": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/position/position-attributes.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/position/position-cursor-tracking.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/position/position-page-scroll-lock.svelte.ts": "todo: a modal popup on Lynx needs a scroll lock of its own.",
+		"src/foundation/position/position-popup-layout-store.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/position/position-positioner-style.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/position/position-positioner.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/position/position-scroll-lock.ts": "todo: a modal popup on Lynx needs a scroll lock of its own.",
+		"src/foundation/position/position-viewport-size.ts": "The DOM's own: no other platform has this API.",
+		"src/foundation/position/position-viewport.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/press/press-and-hold-listeners.ts": "A press held on a button steps NumberField, which only the web has.",
+		"src/foundation/press/press-and-hold.svelte.ts": "A press held on a button steps NumberField, which only the web has."
+	},
+	"layout": {
+		"src/foundation/kernel/kernel-claim.svelte.ts#attachRenderedId": "What a part whose id another element names claims: the id its element renders with, read while it is in the document as `attachClaim` holds a claim; one idea in one file.",
+		"src/foundation/kernel/kernel-claim.svelte.ts#useClaimedId": "A claim's second side: `attachClaim` makes the claim and `useClaimedId` hands out the claimed id, one idea in one file."
+	},
+	"coverage": {
+		"autocomplete": {
+			"conformance": "Autocomplete's parts are Combobox's, whose part, popup, positioner and list contracts combobox.conformance runs; Autocomplete.Root renders no element and Autocomplete.Value only text.",
+			"fixture:demo": "The conformance suites run on Combobox's parts (combobox.conformance); the behavior tests render autocomplete-tree, which the page fixture does not replace."
+		},
+		"combobox": {
+			"fixture:demo": "Each conformance suite renders its own tree (combobox-*-conformance.svelte), as the original's suites do; the behavior tests share combobox-tree."
+		},
+		"csp-provider": {
+			"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in csp-provider.bindings."
+		},
+		"dialog": {
+			"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the portal-suspense fixture uses."
+		},
+		"direction-provider": {
+			"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in direction-provider.direction and the direction-aware parts' tests."
+		},
+		"field": {
+			"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the late-labels fixture uses."
+		},
+		"navigation-menu": {
+			"part:backdrop": "The part contract in navigation-menu.conformance; it has no behaviour beyond rendering while the popup is mounted.",
+			"part:item": "An Item only names its value for the parts inside it: the part contract in navigation-menu.conformance, its value in the trigger, content and icon tests.",
+			"part:popup": "The popup's sizing and transitions are in navigation-menu-popup.transitions, its mounting in navigation-menu-root.lifecycle, the part contract in navigation-menu.conformance.",
+			"part:portal": "The part contract in navigation-menu.conformance; keepMounted is in navigation-menu-popup.transitions and navigation-menu-root.lifecycle.",
+			"part:viewport": "The Viewport's inline case is in navigation-menu-viewport.nested, its content moves in navigation-menu-content, the part contract in navigation-menu.conformance."
+		},
+		"popover": {
+			"part:arrow": "The part contract in popover.conformance; its placement is the shared arrow's, tested in tests/foundation/position.",
+			"part:close": "A Close is a button and one intent: the part contract in popover.conformance, closing and focus return in popover.focus and popover.detached-triggers.",
+			"part:positioner": "Placement spans the popup and its trigger: popover.position and popover.position.async.",
+			"part:root": "The Root's behavior spans its parts: popover.dismiss, popover.hover, popover.focus and popover.detached-triggers.",
+			"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the late-content fixtures use."
+		},
+		"tabs": {
+			"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the panel-suspense fixture uses."
+		},
+		"toast": {
+			"part:description": "A Description names nothing of its own: its content and aria-describedby are in toast.labels, its element in toast.conformance.",
+			"part:text": "Not a part: the renderer of a toast's own title, description and action content, which Toast.Title, Toast.Description and Toast.Action use (toast.labels, toast-action).",
+			"part:title": "A Title names nothing of its own: its content and aria-labelledby are in toast.labels, its element in toast.conformance.",
+			"scheme:fixtures/svelte.config.js": "svelte-check reads the fixtures' Svelte config from here, to type the `await` the suspending-child fixture uses."
+		}
+	}
+}

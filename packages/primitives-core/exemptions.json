@@ -1,0 +1,5 @@
+{
+	"layout": {
+		"src/foundation/presence/presence.svelte.ts#prefix": "A unit's namesake block: `Presence`, a plain noun as plain blocks are, in the file named after its unit."
+	}
+}

@@ -1,12 +1,12 @@
 # @sohedra/primitives-opentui
 
 The primitives in the terminal, on [OpenTUI](https://github.com/anomalyco/opentui), through the
-binding `@sohedra/opentui`. Private. So far Popover, Switch, Tabs and the terminal's key map.
+binding `@sohedra/opentui`. Private.
 
-- It follows the primitives' layout (`contributing/architecture.md` § Folders and files) and the
-  mirror rule: `src/components/<x>/` and `src/foundation/<unit>/`, the units and names of core and
-  the web. `readMove` turns a key OpenTUI parsed into the move core's stores read, as the web's
-  `readMove` does for a DOM key.
+- It follows the primitives' layout (`packages/primitives-core/ARCHITECTURE.md` § Folders and files)
+  and the mirror rule: `src/components/<x>/` and `src/foundation/<unit>/`, the units and names of
+  core and the web. `readMove` turns a key OpenTUI parsed into the move core's stores read, as the
+  web's `readMove` does for a DOM key.
 - **The Platform** (`foundation/kernel/kernel-platform.ts`) is one per renderer, which a part
   reaches with `usePlatform()`: order and containment from the binding's nodes, frames from the
   renderer (one per batch, as the web's), and the focus record fed by the renderer's

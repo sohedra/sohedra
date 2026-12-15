@@ -9,35 +9,36 @@ on [Lynx](https://lynxjs.org); its framework builds native iOS and Android apps 
   threads, `@sohedra/opentui` on [OpenTUI](https://github.com/anomalyco/opentui) in the terminal.
 - **Modules** (`modules/`) are Lynx modules for any Lynx app, whatever its framework.
 - **Primitives** are headless, accessible components. `primitives-core` holds their state and
-  decisions without the DOM; `primitives-web` and `primitives-lynx` render them, and
-  `primitives-opentui` holds the terminal's key map so far.
+  decisions without the DOM; `primitives-web`, `primitives-lynx` and `primitives-opentui` render
+  them.
 - **Playgrounds** run the packages in a browser or on a phone.
 
-## Read first
+## Where to look
 
-1. [contributing/README.md](contributing/README.md): the repo, where things stand and how we work,
-   with links to the architecture, the code rules, the recipes and the pitfalls.
-2. [contributing/tests.md](contributing/tests.md): every kind of test and the exact command.
-3. A package's own `AGENTS.md`, before you edit or test inside it.
+Read a package's own `AGENTS.md` before you edit or test inside it; the rest when a task needs it:
+
+- Tests: `CONTRIBUTING.md` § Tests. Code rules and folders: § Code and § Code structure.
+- The primitives: [ARCHITECTURE.md](packages/primitives-core/ARCHITECTURE.md) and its `GLOSSARY.md`.
+  The Lynx binding's threads: [ARCHITECTURE.md](packages/lynx/ARCHITECTURE.md).
+- Svelte, Lynx and browser gotchas: `.agents/experts/*/knowledge.md`.
 
 ## Rules
 
 - **Where code goes.** A Lynx module that works in any Lynx app goes in `modules/`; every other
   package in `packages/`. A folder is its npm name without `@sohedra/`, except a binding's:
-  `packages/binding-<platform>` holds `@sohedra/<platform>`. A new package needs a second consumer
-  or an audience that exists now; until then it is a folder in a package.
+  `packages/binding-<platform>` holds `@sohedra/<platform>` (Lynx's is still `packages/lynx`). A new
+  package needs a second consumer or an audience that exists now; until then it is a folder in a
+  package.
 - **Imports point down.** Modules and the bindings import no other package of this repository. Code
   every platform runs (`primitives-core`) has no elements or DOM types and never imports a binding.
-  Only a binding touches Svelte's renderer API or internals. `pnpm lint` checks it;
-  [architecture.md](contributing/architecture.md) has the rest.
+  Only a binding touches Svelte's renderer API or internals. `pnpm lint` checks it.
 - **Svelte on Lynx.** Lynx packages pin a Svelte minor (`~5.61.0`). Never use or imitate element
   `bind:` (but `bind:this`), `transition:`, `in:`, `out:`, `animate:`, `{@html}`, `on:`,
   `<svelte:window>`, `<svelte:document>`, `<svelte:body>`, `<svelte:head>` or `css: 'injected'`. A
   file both threads load reaches thread code only through an entry that resolves by thread.
-- **Code** follows [contributing/code.md](contributing/code.md). A job with a rule in
-  [contributing/concepts.md](contributing/concepts.md) is done its one way. Start from the file that
-  already does the same job, and run [sohedra-unslop](.agents/skills/sohedra-unslop/SKILL.md) on
-  your diff before you commit.
+- **Code.** Start from the file that already does the same job; in the primitives, a job with a rule
+  in `ARCHITECTURE.md` § Rules is done its one way, from its twin. Run
+  [sohedra-unslop](.agents/skills/sohedra-unslop/SKILL.md) on your diff before you commit.
 - **Comments are rare.** Write one only when a reader would get the code wrong without it, in three
   lines at most. Every effect has one saying what it keeps in step.
 - **Discuss first** before changing a public API, the `Platform` contract beyond an optional

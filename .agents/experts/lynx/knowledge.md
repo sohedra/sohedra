@@ -68,7 +68,11 @@ Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a devic
 - Android draws a view that isn't fully opaque through a layer the size of its box, cutting off
   children outside it during a fade; `overlap={false}` (Android only) turns that off.
 - A main-thread `setStyleProperty("--x", …)` is dropped; `setStyleProperty("transform", …)` works.
-- `height: inherit` gives 0; `height: 100%` under a pixel-high parent fills.
+- `height: inherit` gives 0; `height: 100%` under a pixel-high parent fills. On iOS a column flex
+  parent with `height: 0; overflow: hidden` gives a shrinkable child 0 height (Android gives its
+  natural height).
+- Removing an `<overlay>` nested in another's crashes Lynx on Android, so each popup draws in its
+  own overlay at the page's root.
 
 ### Accessibility
 
@@ -113,14 +117,16 @@ Read `packages/lynx/AGENTS.md` (the folder table), `README.md` and `GLOSSARY.md`
   has only what a device has (`render`, `fireEvent`, `act`, `rerender`, `waitFor`), with
   `withSvelteLynx()` for Rstest or `svelteLynx()` for Vitest. `lynx: { firstFrame: true }` draws the
   first frame first and hydrates it.
+- A page whose background thread threw at start still shows its first frame and ignores every tap:
+  read the console before debugging the tap.
 - **Async mode** works; a page that awaits outside a `<svelte:boundary>` with a `pending` snippet
   has no first frame, and a development build warns.
 
 ## 3. How the Lynx primitives are built
 
-`packages/primitives-lynx` follows the web's shape (`contributing/architecture.md`): the same core
-stores, the same file set, sections, wiring contract and names. What a Lynx part does differently,
-and only this:
+`packages/primitives-lynx` follows the web's shape (`packages/primitives-core/ARCHITECTURE.md`): the
+same core stores, the same file set, sections, wiring contract and names. What a Lynx part does
+differently, and only this:
 
 - Lynx's elements and the binding's event spellings (`ontap`), never `onclick` on a `view`.
 - State classes (`ui-<state>`, one per web `data-` attribute, exported as `<X><Part>Classes`)
@@ -136,9 +142,9 @@ and only this:
   its platform reason in the part's doc comment: hover, keyboard focus, `nativeButton`,
   `initialFocus` and `finalFocus`, Escape, native forms.
 - Its tests run on Vitest with `svelteLynx()` from `@sohedra/lynx/config/vitest` and
-  `@sohedra/lynx/testing`, as the package standard in `contributing/architecture.md` requires. The
-  Vitest preset compiles first-frame copies by default, so
-  `render(…, { lynx: { firstFrame: true } })` is the cheap main-thread check for a part.
+  `@sohedra/lynx/testing`, as the package standard requires. The Vitest preset compiles first-frame
+  copies by default, so `render(…, { lynx: { firstFrame: true } })` is the cheap main-thread check
+  for a part.
 - Its placement is core's `place()` on Lynx's measure: the anchor and popup measured against the
   screen, the page as the clipping area. A `<scroll-view>` inside the page doesn't count for
   `anchorHidden`, and only a scroll the app reports with `keepScroll` places the popup again.
