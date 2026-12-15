@@ -37,8 +37,8 @@ const tree = {
 		ancestor != null && node != null && ancestor.contains(node),
 };
 
-/** Where focus is. Nothing reports focus moves on Lynx yet, so it stays at nothing focused. */
-const lynxFocusRecord = new FocusMirror<LynxTypes>({ scheduler: lynxScheduler, tree });
+/** Where focus is: each focusable part's element reports its own focus and blur. */
+export const lynxFocusRecord = new FocusMirror<LynxTypes>({ scheduler: lynxScheduler, tree });
 
 /** The Lynx platform every root part passes to its store. */
 export const lynxPlatform: Platform<LynxTypes> = {

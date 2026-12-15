@@ -17,6 +17,10 @@ binding (`@sohedra/lynx`). Private. So far it holds Popover, Switch, Tabs and Di
   it; hiding (`display: none`) comes last.
 - **A popup draws in its own `<overlay>`** at the page's root (`foundation/portal`): Lynx crashed
   removing an overlay nested in another's (Android, 2026-12-11).
+- **A keyboard on a desktop:** a pressable part takes `useButton` (a tap, and Enter and Space), a
+  roving item `useRovingFocusItem` (the arrows, Home and End), with W3C key names
+  (`foundation/press`, `foundation/move`). Each focusable element feeds the focus record itself
+  (`useFocusRecord`): Lynx's focus and blur don't bubble.
 - **Taps reach a popup's dismissal at the page's `root`**, capture and bubble. The binding hands
   each listener its own copy of an event, so `sameTap` maps the copies of one tap to one object.
 - **Tests** (`tests/components/<x>/`, `tests/foundation/<job>/`, helpers in `tests/kit/`) run on the

@@ -44,8 +44,8 @@ Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a devic
 - Focus: there's no `activeElement` query. On mobile only `<input>` and `<textarea>` send `focus`
   and `blur`, as custom events that neither bubble nor capture and carry no `relatedTarget`; moving
   focus is async (from the background thread it lands after the patch's flush plus 2 frames). A host
-  would feed core's focus record from each part's own input handlers, `left()` on a blur; nothing
-  feeds it yet.
+  feeds core's focus record from each focusable part's own handlers (`useFocusRecord`), `left()` on
+  a blur.
 
 ### Layout, style and animation
 
