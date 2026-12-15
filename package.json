@@ -21,11 +21,11 @@
 		"format:check": "oxfmt --check"
 	},
 	"devDependencies": {
-		"@types/node": "^26.6.6",
-		"lint-staged": "^17.6.1",
-		"oxfmt": "^0.78.0",
-		"oxlint": "^1.93.0",
-		"oxlint-tsgolint": "^7.0.2007",
+		"@types/node": "^26.6.12",
+		"lint-staged": "^17.7.0",
+		"oxfmt": "^0.82.0",
+		"oxlint": "^1.97.0",
+		"oxlint-tsgolint": "^7.0.2009",
 		"simple-git-hooks": "^2.14.0",
 		"yaml": "^2.9.1"
 	},
@@ -43,7 +43,7 @@
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
-			"version": "12.21.0",
+			"version": "12.29.0",
 			"onFail": "warn"
 		},
 		"runtime": {
@@ -52,5 +52,5 @@
 			"onFail": "error"
 		}
 	},
-	"packageManager": "pnpm@12.21.0"
+	"packageManager": "pnpm@12.29.0"
 }
