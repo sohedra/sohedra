@@ -46,12 +46,13 @@ change the binding.
 - Svelte's internals are touched only in `packages/lynx/src/svelte/`, and every touch is a row of
   its `manifest.ts`, which a contract test checks.
 - **The Svelte minor.** Svelte's custom renderers are experimental and a minor may break them, so a
-  Lynx package's Svelte peer range ends at a minor (`~5.59.0`). To support the next one, widen the
-  range (`~5.59.0 || ~5.60.0`) on a branch, update the dev copy, and merge once the tests and the
+  Lynx package's Svelte peer range ends at a minor (`~5.61.0`). To support the next one, widen the
+  range (`~5.61.0 || ~5.62.0`) on a branch, update the dev copy, and merge once the tests and the
   manifest checks pass.
-- **What custom renderers lack:** element `bind:`, `transition:`, `in:`, `out:`, `animate:`,
-  `{@html}`, `on:`, `<svelte:window>`, `<svelte:document>`, `<svelte:body>`, `<svelte:head>` and
-  `css: 'injected'`. Don't use them, offer them or build stand-ins for them.
+- **What custom renderers lack:** element `bind:` other than `bind:this` (5.60), `transition:`,
+  `in:`, `out:`, `animate:`, `{@html}`, `on:`, `<svelte:window>`, `<svelte:document>`,
+  `<svelte:body>`, `<svelte:head>` and `css: 'injected'`. Don't use them, offer them or build
+  stand-ins for them.
 
 ## Primitives
 
@@ -509,7 +510,7 @@ platform's own need is an exemption listed there with its reason.
   package Lynx runs adds `worker` before `svelte` for an entry whose code differs on Lynx's main
   thread.
 - **Svelte (MUST):** a peer range that core's range holds, so an app satisfies every package at
-  once. A Lynx package pins a minor (`~5.59.0`).
+  once. A Lynx package pins a minor (`~5.61.0`).
 - **Registered (MUST):** each platform package is a platform in `scripts/platforms.ts`;
   `scripts/expert-scope.ts` gives core's files to both experts, a Lynx package's to the Lynx expert
   and the others' to the Svelte expert; Renovate's Svelte hold for the primitives

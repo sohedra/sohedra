@@ -80,18 +80,6 @@ Read the value in an event handler, and set it with an attribute.
 https://sohedra.com/e/bind_directive"
 `;
 
-exports[`a feature that custom renderers do not support > bind:this: says it is not available in Svelte on Lynx, and what to use instead 1`] = `
-"\`bind:this\` is not available in Svelte on Lynx.
-/app/src/Component.svelte:2:7
-
-1: <script>let el;</script>
-2: <view bind:this={el}></view>
-         ^
-
-Get the element with \`{@attach}\`.
-https://sohedra.com/e/bind_directive"
-`;
-
 exports[`a feature that custom renderers do not support > bind:value: says it is not available in Svelte on Lynx, and what to use instead 1`] = `
 "\`bind:value\` is not available in Svelte on Lynx.
 /app/src/Component.svelte:2:8

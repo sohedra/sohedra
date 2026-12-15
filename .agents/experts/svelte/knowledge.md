@@ -1,12 +1,12 @@
 # Svelte expert: knowledge
 
 What the Svelte expert knows. Part 1 is Svelte itself, part 2 is how the primitives are built, part
-3 is the checklist a review walks. Pinned to what the repository installs: Svelte 5.59.2 in every
-package (`svelte` `~5.59.0` as a dev dependency). The primitives' peer range is `svelte ^5.59.0`
-(raised from 5.57 on 2026-12-03, since the code relies on 5.59 timing). Lynx packages pin `~5.59.0`,
+3 is the checklist a review walks. Pinned to what the repository installs: Svelte 5.61.0 in every
+package (`svelte` `~5.61.0` as a dev dependency). The primitives' peer range is `svelte ^5.59.0`
+(raised from 5.57 on 2026-12-03, since the code relies on 5.59 timing). Lynx packages pin `~5.61.0`,
 because custom renderers are experimental.
 
-Last checked: 2026-12-15, against `node_modules/svelte` 5.59.2 (exports checked: `createContext`,
+Last checked: 2026-12-15, against `node_modules/svelte` 5.61.0 (exports checked: `createContext`,
 `getAbortSignal`, `fork`, `settled`, `hydratable`, `createRawSnippet`, `flushSync`, `tick`,
 `untrack`; `svelte/attachments`: `createAttachmentKey`, `fromAction`; declaration tags in the
 parser).
@@ -114,14 +114,16 @@ calls `flushSync` in async mode can depend on what the commit reads, and can thr
 ### Custom renderers
 
 Svelte 5.59 ships custom renderers (`svelte/renderer`), which `@sohedra/lynx` uses. They have no
-element `bind:`, `transition:`, `in:`, `out:`, `animate:`, `{@html}`, `on:`, `<svelte:window>`,
-`<svelte:document>`, `<svelte:body>`, `<svelte:head>` or `css: 'injected'`. Component `bind:prop`,
-`{@attach}`, `use:`, `class:`, `style:`, spreads, `<svelte:element>`, `{#await}`, `{#key}`, snippets
-and `<svelte:boundary>` work.
+element `bind:` other than `bind:this` (allowed since 5.60, binding the renderer's node),
+`transition:`, `in:`, `out:`, `animate:`, `{@html}`, `on:`, `<svelte:window>`, `<svelte:document>`,
+`<svelte:body>`, `<svelte:head>` or `css: 'injected'`. Component `bind:prop`, `{@attach}`, `use:`,
+`class:`, `style:`, spreads, `<svelte:element>`, `{#await}`, `{#key}`, snippets and
+`<svelte:boundary>` work.
 
 Since 5.59.2 a renderer's anchors (block, each, mount, boundary) are empty comments
-(`createComment('')`), and text nodes are always content. 5.59.0 and 5.59.1 used empty texts, so a
-renderer under `~5.59.0` takes both.
+(`createComment('')`), and text nodes are always content. Since 5.60 `on()` adds a touch, pointer or
+wheel listener at once, as any other, and a spread hands a function to a custom renderer under any
+name. An `{#each}` with an empty `{:else}` fills without throwing.
 
 ### Common mistakes to flag
 
@@ -132,7 +134,7 @@ renderer under `~5.59.0` takes both.
 - DOM access during component init.
 - An attachment key made inside a getter.
 - Svelte 4 idioms: `on:`, `createEventDispatcher`, `<slot>`, `$:`, `export let`.
-- `bind:this` or a transition in a part, which Lynx can't have.
+- A transition in a part, or an element `bind:` other than `bind:this`, which Lynx can't have.
 
 ### Custom renderers off the browser
 

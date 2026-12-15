@@ -4,178 +4,31 @@ exports[`the first frame's parser, on generated pages > reads each page as befor
 [
   "",
   "2 <list> {"custom-list-name":"list-container","initial-scroll-index":4,"accessibility-label":"<list-item"} bindEvent:tap",
-  "2 <list>
-  3 cell {"item-key":"r0","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r0\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r0\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    37 <view> {"data-n":0}
-      38 <text> {"data-v":"r0","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        39 "two words\\n\\ttwo words"
-      40 <text> {"class":"c1","accessibility-label":"r0"} bindEvent:tap
-        41 "lynx-s1"
-    [block]
-  4 cell {"item-key":"r1","recyclable":false} "<!----><view data-n='0'><text data-v=\\"r1\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r1\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    42 <view> {"data-n":0}
-      43 <text> {"data-v":"r1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        44 "two words\\n\\ttwo words"
-      45 <text> {"class":"c1","accessibility-label":"r1"} bindEvent:tap
-        46 "lynx-s1"
-    [block]
-  5 cell {"item-key":"r2","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r2\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r2\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    47 <view> {"data-n":0}
-      48 <text> {"data-v":"r2","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        49 "two words\\n\\ttwo words"
-      50 <text> {"class":"c1","accessibility-label":"r2"} bindEvent:tap
-        51 "lynx-s1"
-    [block]
-  6 cell {"item-key":"r3","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r3\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r3\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    52 <view> {"data-n":0}
-      53 <text> {"data-v":"r3","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        54 "two words\\n\\ttwo words"
-      55 <text> {"class":"c1","accessibility-label":"r3"} bindEvent:tap
-        56 "lynx-s1"
-    [block]
-  7 cell {"item-key":"r4","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r4\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r4\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    57 <view> {"data-n":0}
-      58 <text> {"data-v":"r4","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        59 "two words\\n\\ttwo words"
-      60 <text> {"class":"c1","accessibility-label":"r4"} bindEvent:tap
-        61 "lynx-s1"
-    [block]
-  8 cell {"item-key":"r5","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r5\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r5\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    62 <view> {"data-n":0}
-      63 <text> {"data-v":"r5","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        64 "two words\\n\\ttwo words"
-      65 <text> {"class":"c1","accessibility-label":"r5"} bindEvent:tap
-        66 "lynx-s1"
-    [block]
-  9 cell {"item-key":"r6","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r6\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r6\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    67 <view> {"data-n":0}
-      68 <text> {"data-v":"r6","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        69 "two words\\n\\ttwo words"
-      70 <text> {"class":"c1","accessibility-label":"r6"} bindEvent:tap
-        71 "lynx-s1"
-    [block]
-  10 cell {"item-key":"r7","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r7\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r7\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    72 <view> {"data-n":0}
-      73 <text> {"data-v":"r7","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        74 "two words\\n\\ttwo words"
-      75 <text> {"class":"c1","accessibility-label":"r7"} bindEvent:tap
-        76 "lynx-s1"
-    [block]
-  11 cell {"item-key":"r8","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r8\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r8\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    77 <view> {"data-n":0}
-      78 <text> {"data-v":"r8","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        79 "two words\\n\\ttwo words"
-      80 <text> {"class":"c1","accessibility-label":"r8"} bindEvent:tap
-        81 "lynx-s1"
-    [block]
-  12 cell {"item-key":"r9","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r9\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r9\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    82 <view> {"data-n":0}
-      83 <text> {"data-v":"r9","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        84 "two words\\n\\ttwo words"
-      85 <text> {"class":"c1","accessibility-label":"r9"} bindEvent:tap
-        86 "lynx-s1"
-    [block]
-  13 cell {"item-key":"r10","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r10\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r10\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    87 <view> {"data-n":0}
-      88 <text> {"data-v":"r10","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        89 "two words\\n\\ttwo words"
-      90 <text> {"class":"c1","accessibility-label":"r10"} bindEvent:tap
-        91 "lynx-s1"
-    [block]
-  14 cell {"item-key":"r11","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r11\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r11\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    92 <view> {"data-n":0}
-      93 <text> {"data-v":"r11","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        94 "two words\\n\\ttwo words"
-      95 <text> {"class":"c1","accessibility-label":"r11"} bindEvent:tap
-        96 "lynx-s1"
-    [block]
-  15 cell {"item-key":"r12","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r12\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r12\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    97 <view> {"data-n":0}
-      98 <text> {"data-v":"r12","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        99 "two words\\n\\ttwo words"
-      100 <text> {"class":"c1","accessibility-label":"r12"} bindEvent:tap
-        101 "lynx-s1"
-    [block]
-  16 cell {"item-key":"r13","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r13\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r13\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    102 <view> {"data-n":0}
-      103 <text> {"data-v":"r13","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        104 "two words\\n\\ttwo words"
-      105 <text> {"class":"c1","accessibility-label":"r13"} bindEvent:tap
-        106 "lynx-s1"
-    [block]
-  17 cell {"item-key":"r14","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r14\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r14\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    107 <view> {"data-n":0}
-      108 <text> {"data-v":"r14","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        109 "two words\\n\\ttwo words"
-      110 <text> {"class":"c1","accessibility-label":"r14"} bindEvent:tap
-        111 "lynx-s1"
-    [block]
-  18 cell {"item-key":"r15","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r15\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r15\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    112 <view> {"data-n":0}
-      113 <text> {"data-v":"r15","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        114 "two words\\n\\ttwo words"
-      115 <text> {"class":"c1","accessibility-label":"r15"} bindEvent:tap
-        116 "lynx-s1"
-    [block]
-  19 cell {"item-key":"r16","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r16\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r16\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    117 <view> {"data-n":0}
-      118 <text> {"data-v":"r16","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        119 "two words\\n\\ttwo words"
-      120 <text> {"class":"c1","accessibility-label":"r16"} bindEvent:tap
-        121 "lynx-s1"
-    [block]
-  20 cell {"item-key":"r17","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r17\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r17\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    122 <view> {"data-n":0}
-      123 <text> {"data-v":"r17","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        124 "two words\\n\\ttwo words"
-      125 <text> {"class":"c1","accessibility-label":"r17"} bindEvent:tap
-        126 "lynx-s1"
-    [block]
-  21 cell {"item-key":"r18","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r18\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r18\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    127 <view> {"data-n":0}
-      128 <text> {"data-v":"r18","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        129 "two words\\n\\ttwo words"
-      130 <text> {"class":"c1","accessibility-label":"r18"} bindEvent:tap
-        131 "lynx-s1"
-    [block]
-  22 cell {"item-key":"r19","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r19\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r19\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    132 <view> {"data-n":0}
-      133 <text> {"data-v":"r19","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        134 "two words\\n\\ttwo words"
-      135 <text> {"class":"c1","accessibility-label":"r19"} bindEvent:tap
-        136 "lynx-s1"
-    [block]
-  23 cell {"item-key":"r20","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r20\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r20\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    137 <view> {"data-n":0}
-      138 <text> {"data-v":"r20","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        139 "two words\\n\\ttwo words"
-      140 <text> {"class":"c1","accessibility-label":"r20"} bindEvent:tap
-        141 "lynx-s1"
-    [block]
-  24 cell {"item-key":"r21","recyclable":true} "<!----><view data-n='0'><text data-v=\\"r21\\" bindtap main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-7,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>two words\\n\\ttwo words</text> <text class=\\"c1\\" accessibility-label=\\"r21\\" bindtap>lynx-s1</text><!----></view><!----> <!--[-1--><!--]-->"
-    142 <view> {"data-n":0}
-      143 <text> {"data-v":"r21","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-7,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}} bindEvent:tap
-        144 "two words\\n\\ttwo words"
-      145 <text> {"class":"c1","accessibility-label":"r21"} bindEvent:tap
-        146 "lynx-s1"
-    [block]
-25 <view> {"main-thread:ref":{"_wkltId":"624d:e9db7:2"}} bindEvent:tap
-  26 <text> {"class":"lynx-s1","data-v":"é ü","style":"color: blue;"}
-    27 "é "
-    [block]
-      28 <text> {"style":"width: 0px","class":"c1"}
-    29 " "
-    [block]
-      30 <text> {"data-n":0}
-        31 "two words"
-  32 <text>
-    [block]
-    33 " "
-    34 <text>
-    35 " "
-    [block]
+  "2 <text> {"data-u":"a & b"}
+  3 <text>
+    4 <text> {"data-v":" "}
+  5 <text> {"data-n":2}
+    6 <text> {"class":"on"}
       [block]
-        36 "lynx-s1 "",
+      [block]
+[block]
+  7 <list> {"custom-list-name":"list-container","span-count":2,"data-v":"2","class":"2","id":"lynx-s1"}
+    8 cell {"item-key":"e0-c"} "<view bindtap accessibility-label=\\"x\\"><!--[0--><!--[!--><!--]--><!--]--><view id=\\"lynx-s1\\" style=\\"color: red;\\"></view><view></view></view><!--[0--><!--[0--><!--]--><!----><!----><!--]--><!--[0--><!--[!--><!--]--><!--]-->"
+      11 <view> {"accessibility-label":"x"} bindEvent:tap
+        [block]
+          [block]
+        12 <view> {"id":"lynx-s1","style":"color: red;"}
+        13 <view>
+      [block]
+        [block]
+      [block]
+        [block]
+    9 cell {"item-key":"s0","class":"off","style":"color: red;"} "<!--[0--><!--[--><!--]--><!--]--><!--[-1--><!--[0--><!--[await--><!--]--><!--]--><!--]-->"
+      [block]
+      [block]
+        [block]
+          [block]
+  10 <view> {"data-u":"a & b"}",
   "[block]
   [block]
     [block]
@@ -183,166 +36,187 @@ exports[`the first frame's parser, on generated pages > reads each page as befor
       3 <view>",
   "",
   "2 <list>
-  3 cell {"item-key":"r0","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    36 <view>
-    37 <text> {"id":"lynx-s1"} bindEvent:tap
-      38 <text>
-      39 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        40 "Atwo words"
-  4 cell {"item-key":"r1","recyclable":false,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
+  3 cell {"item-key":"r0","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    35 <view>
+    36 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      37 <text>
+      38 " "
+      39 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        40 "A\\n\\ttwo words"
+  4 cell {"item-key":"r1","recyclable":false,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
     41 <view>
-    42 <text> {"id":"lynx-s1"} bindEvent:tap
+    42 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
       43 <text>
-      44 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        45 "Atwo words"
-  5 cell {"item-key":"r2","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    46 <view>
-    47 <text> {"id":"lynx-s1"} bindEvent:tap
-      48 <text>
-      49 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        50 "Atwo words"
-  6 cell {"item-key":"r3","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    51 <view>
-    52 <text> {"id":"lynx-s1"} bindEvent:tap
-      53 <text>
-      54 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        55 "Atwo words"
-  7 cell {"item-key":"r4","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    56 <view>
-    57 <text> {"id":"lynx-s1"} bindEvent:tap
-      58 <text>
-      59 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        60 "Atwo words"
-  8 cell {"item-key":"r5","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    61 <view>
-    62 <text> {"id":"lynx-s1"} bindEvent:tap
-      63 <text>
-      64 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        65 "Atwo words"
-  9 cell {"item-key":"r6","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    66 <view>
-    67 <text> {"id":"lynx-s1"} bindEvent:tap
-      68 <text>
-      69 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        70 "Atwo words"
-  10 cell {"item-key":"r7","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
+      44 " "
+      45 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        46 "A\\n\\ttwo words"
+  5 cell {"item-key":"r2","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    47 <view>
+    48 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      49 <text>
+      50 " "
+      51 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        52 "A\\n\\ttwo words"
+  6 cell {"item-key":"r3","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    53 <view>
+    54 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      55 <text>
+      56 " "
+      57 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        58 "A\\n\\ttwo words"
+  7 cell {"item-key":"r4","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    59 <view>
+    60 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      61 <text>
+      62 " "
+      63 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        64 "A\\n\\ttwo words"
+  8 cell {"item-key":"r5","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    65 <view>
+    66 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      67 <text>
+      68 " "
+      69 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        70 "A\\n\\ttwo words"
+  9 cell {"item-key":"r6","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
     71 <view>
-    72 <text> {"id":"lynx-s1"} bindEvent:tap
+    72 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
       73 <text>
-      74 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        75 "Atwo words"
-  11 cell {"item-key":"r8","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    76 <view>
-    77 <text> {"id":"lynx-s1"} bindEvent:tap
-      78 <text>
-      79 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        80 "Atwo words"
-  12 cell {"item-key":"r9","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    81 <view>
-    82 <text> {"id":"lynx-s1"} bindEvent:tap
-      83 <text>
-      84 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        85 "Atwo words"
-  13 cell {"item-key":"r10","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    86 <view>
-    87 <text> {"id":"lynx-s1"} bindEvent:tap
-      88 <text>
-      89 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        90 "Atwo words"
-  14 cell {"item-key":"r11","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    91 <view>
-    92 <text> {"id":"lynx-s1"} bindEvent:tap
-      93 <text>
-      94 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        95 "Atwo words"
-  15 cell {"item-key":"r12","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    96 <view>
-    97 <text> {"id":"lynx-s1"} bindEvent:tap
-      98 <text>
-      99 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        100 "Atwo words"
-  16 cell {"item-key":"r13","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
+      74 " "
+      75 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        76 "A\\n\\ttwo words"
+  10 cell {"item-key":"r7","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    77 <view>
+    78 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      79 <text>
+      80 " "
+      81 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        82 "A\\n\\ttwo words"
+  11 cell {"item-key":"r8","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    83 <view>
+    84 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      85 <text>
+      86 " "
+      87 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        88 "A\\n\\ttwo words"
+  12 cell {"item-key":"r9","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    89 <view>
+    90 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      91 <text>
+      92 " "
+      93 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        94 "A\\n\\ttwo words"
+  13 cell {"item-key":"r10","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    95 <view>
+    96 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      97 <text>
+      98 " "
+      99 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        100 "A\\n\\ttwo words"
+  14 cell {"item-key":"r11","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
     101 <view>
-    102 <text> {"id":"lynx-s1"} bindEvent:tap
+    102 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
       103 <text>
-      104 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        105 "Atwo words"
-  17 cell {"item-key":"r14","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    106 <view>
-    107 <text> {"id":"lynx-s1"} bindEvent:tap
-      108 <text>
-      109 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        110 "Atwo words"
-  18 cell {"item-key":"r15","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    111 <view>
-    112 <text> {"id":"lynx-s1"} bindEvent:tap
-      113 <text>
-      114 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        115 "Atwo words"
-  19 cell {"item-key":"r16","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    116 <view>
-    117 <text> {"id":"lynx-s1"} bindEvent:tap
-      118 <text>
-      119 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        120 "Atwo words"
-  20 cell {"item-key":"r17","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    121 <view>
-    122 <text> {"id":"lynx-s1"} bindEvent:tap
-      123 <text>
-      124 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        125 "Atwo words"
-  21 cell {"item-key":"r18","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    126 <view>
-    127 <text> {"id":"lynx-s1"} bindEvent:tap
-      128 <text>
-      129 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        130 "Atwo words"
-  22 cell {"item-key":"r19","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
+      104 " "
+      105 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        106 "A\\n\\ttwo words"
+  15 cell {"item-key":"r12","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    107 <view>
+    108 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      109 <text>
+      110 " "
+      111 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        112 "A\\n\\ttwo words"
+  16 cell {"item-key":"r13","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    113 <view>
+    114 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      115 <text>
+      116 " "
+      117 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        118 "A\\n\\ttwo words"
+  17 cell {"item-key":"r14","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    119 <view>
+    120 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      121 <text>
+      122 " "
+      123 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        124 "A\\n\\ttwo words"
+  18 cell {"item-key":"r15","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    125 <view>
+    126 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      127 <text>
+      128 " "
+      129 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        130 "A\\n\\ttwo words"
+  19 cell {"item-key":"r16","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
     131 <view>
-    132 <text> {"id":"lynx-s1"} bindEvent:tap
+    132 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
       133 <text>
-      134 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        135 "Atwo words"
-  23 cell {"item-key":"r20","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    136 <view>
-    137 <text> {"id":"lynx-s1"} bindEvent:tap
-      138 <text>
-      139 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        140 "Atwo words"
-  24 cell {"item-key":"r21","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    141 <view>
-    142 <text> {"id":"lynx-s1"} bindEvent:tap
-      143 <text>
-      144 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        145 "Atwo words"
-  25 cell {"item-key":"r22","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    146 <view>
-    147 <text> {"id":"lynx-s1"} bindEvent:tap
-      148 <text>
-      149 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        150 "Atwo words"
-  26 cell {"item-key":"r23","recyclable":true,"id":"lynx-s1"} "<view></view><!----><!----><!----><text id=\\"lynx-s1\\" bindtap><text></text><text data-n='1' accessibility-label=\\"lynx-s1\\" class=\\"c1\\">Atwo words</text><!----></text><!---->"
-    151 <view>
-    152 <text> {"id":"lynx-s1"} bindEvent:tap
-      153 <text>
-      154 <text> {"data-n":1,"accessibility-label":"lynx-s1","class":"c1"}
-        155 "Atwo words"
+      134 " "
+      135 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        136 "A\\n\\ttwo words"
+  20 cell {"item-key":"r17","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    137 <view>
+    138 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      139 <text>
+      140 " "
+      141 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        142 "A\\n\\ttwo words"
+  21 cell {"item-key":"r18","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    143 <view>
+    144 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      145 <text>
+      146 " "
+      147 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        148 "A\\n\\ttwo words"
+  22 cell {"item-key":"r19","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    149 <view>
+    150 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      151 <text>
+      152 " "
+      153 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        154 "A\\n\\ttwo words"
+  23 cell {"item-key":"r20","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    155 <view>
+    156 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      157 <text>
+      158 " "
+      159 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        160 "A\\n\\ttwo words"
+  24 cell {"item-key":"r21","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    161 <view>
+    162 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      163 <text>
+      164 " "
+      165 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        166 "A\\n\\ttwo words"
+  25 cell {"item-key":"r22","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    167 <view>
+    168 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      169 <text>
+      170 " "
+      171 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        172 "A\\n\\ttwo words"
+  26 cell {"item-key":"r23","recyclable":true,"id":"lynx-s1","style":"color: red"} "<view></view> <!----><!----> <!----><text id=\\"lynx-s1\\" bindtap data-u=\\"x y\\"><text></text> <text data-n='1' accessibility-label=\\"lynx-s1\\">A\\n\\ttwo words</text><!----></text><!---->"
+    173 <view>
+    174 <text> {"id":"lynx-s1","data-u":"x y"} bindEvent:tap
+      175 <text>
+      176 " "
+      177 <text> {"data-n":1,"accessibility-label":"lynx-s1"}
+        178 "A\\n\\ttwo words"
 [block]
   [block]
     [block]
   27 <text>
-    28 <text> {"data-o":{"s":"lynx-s1"},"id":"lynx-s1"}
-      29 "two words1"
-    30 <text> {"id":"lynx-s1"}
-      31 "x y{x}"
-  32 <list> {"class":"c1"}
-    33 cell {"item-key":"s1"} "<!----><!---->"
+    28 <text> {"data-u":"lit","data-o":{"s":"lynx-s1"},"id":"lynx-s1"}
+      29 "two words\\n\\t1"
+    30 " "
+    31 <text> {"id":"lynx-s1"}
+      32 "x y\\n\\t{x}"
+  33 <list> {"accessibility-label":"x","class":"c1"}
+    34 cell {"item-key":"s1"} "<!----><!---->"
   [block]
 [block]
-  [block]
-    [block]
-      34 <image>
-      35 <view> {"class":"lit","data-v":"1"}
 [block]",
   "",
   "2 <text>
@@ -350,63 +224,8 @@ exports[`the first frame's parser, on generated pages > reads each page as befor
   4 <text> {"data-v":" ","style":"color: red"}
     5 "lit"
   6 "  "",
-  "2 <list>
-  3 cell {"item-key":"r0","data-o":{"s":"r0"},"style":"color: blue;"} ""
-  4 cell {"item-key":"r1","data-o":{"s":"r1"},"style":"color: blue;"} ""
-  5 cell {"item-key":"r2","data-o":{"s":"r2"},"style":"color: blue;"} ""
-  6 cell {"item-key":"r3","data-o":{"s":"r3"},"style":"color: blue;"} ""
-  7 cell {"item-key":"r4","data-o":{"s":"r4"},"style":"color: blue;"} ""
-  8 cell {"item-key":"r5","data-o":{"s":"r5"},"style":"color: blue;"} ""
-  9 cell {"item-key":"r6","data-o":{"s":"r6"},"style":"color: blue;"} ""
-  10 cell {"item-key":"r7","data-o":{"s":"r7"},"style":"color: blue;"} ""
-  11 cell {"item-key":"r8","data-o":{"s":"r8"},"style":"color: blue;"} ""
-  12 cell {"item-key":"r9","data-o":{"s":"r9"},"style":"color: blue;"} ""
-  13 cell {"item-key":"r10","data-o":{"s":"r10"},"style":"color: blue;"} ""
-  14 cell {"item-key":"r11","data-o":{"s":"r11"},"style":"color: blue;"} ""
-  15 cell {"item-key":"r12","data-o":{"s":"r12"},"style":"color: blue;"} ""
-  16 cell {"item-key":"r13","data-o":{"s":"r13"},"style":"color: blue;"} ""
-  17 cell {"item-key":"r14","data-o":{"s":"r14"},"style":"color: blue;"} ""
-  18 cell {"item-key":"r15","data-o":{"s":"r15"},"style":"color: blue;"} ""
-  19 cell {"item-key":"r16","data-o":{"s":"r16"},"style":"color: blue;"} ""
-  20 cell {"item-key":"r17","data-o":{"s":"r17"},"style":"color: blue;"} ""
-  21 cell {"item-key":"r18","data-o":{"s":"r18"},"style":"color: blue;"} ""
-  22 cell {"item-key":"r19","data-o":{"s":"r19"},"style":"color: blue;"} ""
-  23 cell {"item-key":"r20","data-o":{"s":"r20"},"style":"color: blue;"} ""
-  24 cell {"item-key":"r21","data-o":{"s":"r21"},"style":"color: blue;"} ""
-  25 cell {"item-key":"r22","data-o":{"s":"r22"},"style":"color: blue;"} ""
-  26 cell {"item-key":"r23","data-o":{"s":"r23"},"style":"color: blue;"} ""
-  27 cell {"item-key":"r24","data-o":{"s":"r24"},"style":"color: blue;"} ""
-  28 cell {"item-key":"r25","data-o":{"s":"r25"},"style":"color: blue;"} """,
-  "2 <image>
-3 <text> {"class":"off"}
-  [block]
-    4 <text> {"data-v":"'\\""}
-      5 "lit"
-      [block]
-        6 "'\\"<b>"
-      [block]
-      7 <text> {"class":"lit","data-n":0,"main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-23,"_initValue":0}},"_wkltId":"d691:d1be0:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}},"data-one-thread":true}
-        [block]
-          8 "0"
-          9 "0"
-          10 "0"
-          11 "0"
-    12 "0"
-  [block]
-  13 <text> {"class":"lit","data-n":0,"main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-25,"_initValue":0}},"_wkltId":"d691:d1be0:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
-    [block]
-      14 "x y"
-      15 "x y"
-      16 "x y"
-      17 "x y"
-  [block]
-  18 <text> {"class":"lit","data-n":0,"main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-27,"_initValue":0}},"_wkltId":"d691:d1be0:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
-    [block]
-      19 "0"
-      20 "0"
-      21 "0"
-      22 "0"
-23 <text> {"main-thread:gesture":{"__isSerialized":true,"id":-2,"type":3,"config":{"maxDuration":500,"maxDistance":10},"callbacks":{"onEnd":{"_c":{"mtTaps":{"_wvid":-21,"_initValue":0}},"_wkltId":"624d:084ec:3"}},"waitFor":[{"id":-1}],"simultaneousWith":[],"continueWith":[]}}",
+  "",
+  "",
   "2 <list> {"class":"c1"}
   3 cell {"item-key":"r0","data-n":1,"data-v":"lit"} "<!--[0--><!--]-->"
     [block]
@@ -458,129 +277,128 @@ exports[`the first frame's parser, on generated pages > reads each page as befor
     [block]
 [block]
   [block]
-    [block]
-      27 <text> {"data-n":1}
-        28 "<b>\\n\\t<b>"
-      [block]
-        [block]
-          [block]
-            29 <text>
-              30 "<b>\\n\\ta"
-            31 <text> {"data-o":{"s":""},"style":"color: blue;"}
-              32 "lit"
-        33 <view>
-        34 <text> {"style":"color: blue;"}
-          35 <text> {"accessibility-label":"x y","style":"color: red"}
-          36 " "
-          37 <text> {"class":"x y","style":"width: 10px; color: blue;"}
-            38 "<b>"
-      39 <list>
-        40 cell {"item-key":"e1-é","style":"color: blue;"} ""
-        41 cell {"item-key":"e1-<list-item","style":"color: blue;"} ""
-        42 cell {"item-key":"e1-x y","style":"color: blue;"} ""
-      [block]
-        [block]
-          [block]
-            43 <view> bindEvent:tap
-            44 <view> {"main-thread:ref":{"_wkltId":"624d:0e060:2"}}
-            45 <text> {"style":"color: red"}
-              46 <text> {"data-v":"a","accessibility-label":"x"}
-                47 "lit\\n\\tx y"
-              48 " "
-              49 <text> {"accessibility-label":"lit"}
-      50 <view>
+    27 <text> {"data-n":1}
+      28 "<b>\\n\\t<b>"
     [block]
       [block]
         [block]
-          51 <text>
-            52 "<b>\\n\\ta"
-          53 <text> {"data-o":{"s":""},"style":"color: blue;"}
-            54 "lit"
-      55 <view>
-      56 <text> {"style":"color: blue;"}
-        57 <text> {"accessibility-label":"a","style":"color: red"}
-        58 " "
-        59 <text> {"class":"a","style":"width: 10px; color: blue;"}
-          60 "<b>"
-    61 <list>
-      62 cell {"item-key":"e1-é","style":"color: blue;"} ""
-      63 cell {"item-key":"e1-<list-item","style":"color: blue;"} ""
-      64 cell {"item-key":"e1-x y","style":"color: blue;"} ""
+          29 <text>
+            30 "<b>\\n\\ta"
+          31 <text> {"data-o":{"s":""},"style":"color: blue;"}
+            32 "lit"
+      33 <view>
+      34 <text> {"style":"color: blue;"}
+        35 <text> {"accessibility-label":"x y","style":"color: red"}
+        36 " "
+        37 <text> {"class":"x y","style":"width: 10px; color: blue;"}
+          38 "<b>"
+    39 <list>
+      40 cell {"item-key":"e1-é","style":"color: blue;"} ""
+      41 cell {"item-key":"e1-<list-item","style":"color: blue;"} ""
+      42 cell {"item-key":"e1-x y","style":"color: blue;"} ""
     [block]
       [block]
         [block]
-          65 <view> bindEvent:tap
-          66 <view> {"main-thread:ref":{"_wkltId":"624d:0e060:2"}}
-          67 <text> {"style":"color: red"}
-            68 <text> {"data-v":"a","accessibility-label":"x"}
-              69 "lit\\n\\tx y"
-            70 " "
-            71 <text> {"accessibility-label":"lit"}
-    72 <view>
-      73 <view> {"style":"width: 10px"}
-      74 <view>
+          43 <view> bindEvent:tap
+          44 <view> {"main-thread:ref":{"_wkltId":"624d:0e060:2"}}
+          45 <text> {"style":"color: red"}
+            46 <text> {"data-v":"a","accessibility-label":"x"}
+              47 "lit\\n\\tx y"
+            48 " "
+            49 <text> {"accessibility-label":"lit"}
+    50 <view>
   [block]
     [block]
-      75 <text> {"data-n":1}
-        76 "<b>\\n\\t<b>"
       [block]
-        [block]
-          [block]
-            77 <text>
-              78 "<b>\\n\\ta"
-            79 <text> {"data-o":{"s":""},"style":"color: blue;"}
-              80 "lit"
-        81 <view>
-        82 <text> {"style":"color: blue;"}
-          83 <text> {"accessibility-label":"x y","style":"color: red"}
-          84 " "
-          85 <text> {"class":"x y","style":"width: 10px; color: blue;"}
-            86 "<b>"
-      87 <list>
-        88 cell {"item-key":"e1-é","style":"color: blue;"} ""
-        89 cell {"item-key":"e1-<list-item","style":"color: blue;"} ""
-        90 cell {"item-key":"e1-x y","style":"color: blue;"} ""
+        51 <text>
+          52 "<b>\\n\\ta"
+        53 <text> {"data-o":{"s":""},"style":"color: blue;"}
+          54 "lit"
+    55 <view>
+    56 <text> {"style":"color: blue;"}
+      57 <text> {"accessibility-label":"a","style":"color: red"}
+      58 " "
+      59 <text> {"class":"a","style":"width: 10px; color: blue;"}
+        60 "<b>"
+  61 <list>
+    62 cell {"item-key":"e1-é","style":"color: blue;"} ""
+    63 cell {"item-key":"e1-<list-item","style":"color: blue;"} ""
+    64 cell {"item-key":"e1-x y","style":"color: blue;"} ""
+  [block]
+    [block]
       [block]
-        [block]
-          [block]
-            91 <view> bindEvent:tap
-            92 <view> {"main-thread:ref":{"_wkltId":"624d:0e060:2"}}
-            93 <text> {"style":"color: red"}
-              94 <text> {"data-v":"a","accessibility-label":"x"}
-                95 "lit\\n\\tx y"
-              96 " "
-              97 <text> {"accessibility-label":"lit"}
-      98 <view>
+        65 <view> bindEvent:tap
+        66 <view> {"main-thread:ref":{"_wkltId":"624d:0e060:2"}}
+        67 <text> {"style":"color: red"}
+          68 <text> {"data-v":"a","accessibility-label":"x"}
+            69 "lit\\n\\tx y"
+          70 " "
+          71 <text> {"accessibility-label":"lit"}
+  72 <view>
+    73 <view> {"style":"width: 10px"}
+    74 <view>
+[block]
+  [block]
+    75 <text> {"data-n":1}
+      76 "<b>\\n\\t<b>"
     [block]
       [block]
         [block]
-          99 <text>
-            100 "<b>\\n\\ta"
-          101 <text> {"data-o":{"s":""},"style":"color: blue;"}
-            102 "lit"
-      103 <view>
-      104 <text> {"style":"color: blue;"}
-        105 <text> {"accessibility-label":"a","style":"color: red"}
-        106 " "
-        107 <text> {"class":"a","style":"width: 10px; color: blue;"}
-          108 "<b>"
-    109 <list>
-      110 cell {"item-key":"e1-é","style":"color: blue;"} ""
-      111 cell {"item-key":"e1-<list-item","style":"color: blue;"} ""
-      112 cell {"item-key":"e1-x y","style":"color: blue;"} ""
+          77 <text>
+            78 "<b>\\n\\ta"
+          79 <text> {"data-o":{"s":""},"style":"color: blue;"}
+            80 "lit"
+      81 <view>
+      82 <text> {"style":"color: blue;"}
+        83 <text> {"accessibility-label":"x y","style":"color: red"}
+        84 " "
+        85 <text> {"class":"x y","style":"width: 10px; color: blue;"}
+          86 "<b>"
+    87 <list>
+      88 cell {"item-key":"e1-é","style":"color: blue;"} ""
+      89 cell {"item-key":"e1-<list-item","style":"color: blue;"} ""
+      90 cell {"item-key":"e1-x y","style":"color: blue;"} ""
     [block]
       [block]
         [block]
-          113 <view> bindEvent:tap
-          114 <view> {"main-thread:ref":{"_wkltId":"624d:0e060:2"}}
-          115 <text> {"style":"color: red"}
-            116 <text> {"data-v":"a","accessibility-label":"x"}
-              117 "lit\\n\\tx y"
-            118 " "
-            119 <text> {"accessibility-label":"lit"}
-    120 <view>
-      121 <view> {"style":"width: 10px"}
-      122 <view>",
+          91 <view> bindEvent:tap
+          92 <view> {"main-thread:ref":{"_wkltId":"624d:0e060:2"}}
+          93 <text> {"style":"color: red"}
+            94 <text> {"data-v":"a","accessibility-label":"x"}
+              95 "lit\\n\\tx y"
+            96 " "
+            97 <text> {"accessibility-label":"lit"}
+    98 <view>
+  [block]
+    [block]
+      [block]
+        99 <text>
+          100 "<b>\\n\\ta"
+        101 <text> {"data-o":{"s":""},"style":"color: blue;"}
+          102 "lit"
+    103 <view>
+    104 <text> {"style":"color: blue;"}
+      105 <text> {"accessibility-label":"a","style":"color: red"}
+      106 " "
+      107 <text> {"class":"a","style":"width: 10px; color: blue;"}
+        108 "<b>"
+  109 <list>
+    110 cell {"item-key":"e1-é","style":"color: blue;"} ""
+    111 cell {"item-key":"e1-<list-item","style":"color: blue;"} ""
+    112 cell {"item-key":"e1-x y","style":"color: blue;"} ""
+  [block]
+    [block]
+      [block]
+        113 <view> bindEvent:tap
+        114 <view> {"main-thread:ref":{"_wkltId":"624d:0e060:2"}}
+        115 <text> {"style":"color: red"}
+          116 <text> {"data-v":"a","accessibility-label":"x"}
+            117 "lit\\n\\tx y"
+          118 " "
+          119 <text> {"accessibility-label":"lit"}
+  120 <view>
+    121 <view> {"style":"width: 10px"}
+    122 <view>",
   "[block]
   2 <view> {"data-n":1}
     3 <view> {"id":"lynx-s2","data-o":{"s":"lynx-s2"}}
@@ -590,429 +408,490 @@ exports[`the first frame's parser, on generated pages > reads each page as befor
         7 "{x}é"
   [block]
     [block]",
-  "2 <list> {"custom-list-name":"list-container","class":"c1","main-thread:ref":{"_wkltId":"624d:101e5:2"}}
-  3 cell {"item-key":"r0","data-o":{"s":"lit"}} "<!--[0--><view data-n='0' style=\\"color: blue;\\"></view><!--[-1--><!--]--><!--]-->"
+  "[block]
+  2 <list> {"class":"on","data-n":1,"style":"color: red;"}
+    3 cell {"item-key":"r0","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      31 <view>
+    4 cell {"item-key":"r1","recyclable":false,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      32 <view>
+    5 cell {"item-key":"r2","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      33 <view>
+    6 cell {"item-key":"r3","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      34 <view>
+    7 cell {"item-key":"r4","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      35 <view>
+    8 cell {"item-key":"r5","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      36 <view>
+    9 cell {"item-key":"r6","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      37 <view>
+    10 cell {"item-key":"r7","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      38 <view>
+    11 cell {"item-key":"r8","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      39 <view>
+    12 cell {"item-key":"r9","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      40 <view>
+    13 cell {"item-key":"r10","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      41 <view>
+    14 cell {"item-key":"r11","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      42 <view>
+    15 cell {"item-key":"r12","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      43 <view>
+    16 cell {"item-key":"r13","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      44 <view>
+    17 cell {"item-key":"r14","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      45 <view>
+    18 cell {"item-key":"r15","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      46 <view>
+    19 cell {"item-key":"r16","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      47 <view>
+    20 cell {"item-key":"r17","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      48 <view>
+    21 cell {"item-key":"r18","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      49 <view>
+    22 cell {"item-key":"r19","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      50 <view>
+    23 cell {"item-key":"r20","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      51 <view>
+    24 cell {"item-key":"r21","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      52 <view>
+    25 cell {"item-key":"r22","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      53 <view>
+    26 cell {"item-key":"r23","recyclable":true,"data-o":{"s":" "},"style":"color: red"} "<view></view>"
+      54 <view>
+27 <list> {"custom-list-name":"list-container","initial-item-count":3}
+  28 cell {"item-key":"e0-x y","style":"width: 10px"} "<!--[0--><list accessibility-label=\\"x\\" data-n='1'><!--[--><list-item item-key=\\"e0-x y\\"><!--[0--><!--]--> <view><!--[0--><!--[!--><!--]--><!--]--></view></list-item><list-item item-key=\\"e0-é\\"><!--[0--><!--]--> <view><!--[0--><!--[!--><!--]--><!--]--></view></list-item><!--]--> <list-item item-key=\\"s0\\" data-v=\\"lit\\" main-thread:ref='{\\"_wkltId\\":\\"624d:6cb76:2\\"}'><text class=\\"a &amp; b\\" style=\\"color: red\\" accessibility-label=\\"'&quot;\\"></text> <!--[0--><!----><view data-v=\\"lit\\" bindtap data-n='1'><!----></view><!----><text style=\\"width: 10px\\" class=\\"x y\\">x y</text><view data-o='{\\"s\\":\\"1\\"}'></view><!--]--> <view main-thread:bindtap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-29,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:6cb76:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}' data-u=\\"a &amp; b\\" data-o='{\\"s\\":\\"x y\\"}'><view></view><!--[0--><!--[--><!--]--><!--]--><view style=\\"color: red\\"></view></view></list-item> <list-item item-key=\\"s2\\" style=\\"width: 10px\\" data-n='1'></list-item></list><!--]-->"
     [block]
-      53 <view> {"data-n":0,"style":"color: blue;"}
-      [block]
-  4 cell {"item-key":"r1","data-o":{"s":"lit"}} "<!--[0--><view data-n='0' style=\\"color: blue;\\"></view><!--[-1--><!--]--><!--]-->"
+      55 <list> {"accessibility-label":"x","data-n":1}
+        56 <list-item> {"item-key":"e0-x y"}
+          [block]
+          57 <view>
+            [block]
+              [block]
+        58 <list-item> {"item-key":"e0-é"}
+          [block]
+          59 <view>
+            [block]
+              [block]
+        60 <list-item> {"item-key":"s0","data-v":"lit","main-thread:ref":{"_wkltId":"624d:6cb76:2"}}
+          61 <text> {"class":"a & b","style":"color: red","accessibility-label":"'\\""}
+          [block]
+            62 <view> {"data-v":"lit","data-n":1} bindEvent:tap
+            63 <text> {"style":"width: 10px","class":"x y"}
+              64 "x y"
+            65 <view> {"data-o":{"s":"1"}}
+          66 <view> {"main-thread:bindtap":{"_c":{"mtTaps":{"_wvid":-29,"_initValue":0}},"_wkltId":"624d:6cb76:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}},"data-u":"a & b","data-o":{"s":"x y"}}
+            67 <view>
+            [block]
+            68 <view> {"style":"color: red"}
+        69 <list-item> {"item-key":"s2","style":"width: 10px","data-n":1}
+  29 cell {"item-key":"e0-é","style":"width: 10px"} "<!--[0--><list accessibility-label=\\"x\\" data-n='1'><!--[--><list-item item-key=\\"e0-x y\\"><!--[0--><!--]--> <view><!--[0--><!--[!--><!--]--><!--]--></view></list-item><list-item item-key=\\"e0-é\\"><!--[0--><!--]--> <view><!--[0--><!--[!--><!--]--><!--]--></view></list-item><!--]--> <list-item item-key=\\"s0\\" data-v=\\"lit\\" main-thread:ref='{\\"_wkltId\\":\\"624d:6cb76:2\\"}'><text class=\\"a &amp; b\\" style=\\"color: red\\" accessibility-label=\\"'&quot;\\"></text> <!--[0--><!----><view data-v=\\"lit\\" bindtap data-n='1'><!----></view><!----><text style=\\"width: 10px\\" class=\\"é\\">x y</text><view data-o='{\\"s\\":\\"1\\"}'></view><!--]--> <view main-thread:bindtap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-29,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:6cb76:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}' data-u=\\"a &amp; b\\" data-o='{\\"s\\":\\"é\\"}'><view></view><!--[0--><!--[--><!--]--><!--]--><view style=\\"color: red\\"></view></view></list-item> <list-item item-key=\\"s2\\" style=\\"width: 10px\\" data-n='1'></list-item></list><!--]-->"
     [block]
-      54 <view> {"data-n":0,"style":"color: blue;"}
-      [block]
-  5 cell {"item-key":"r2","data-o":{"s":"lit"}} "<!--[0--><view data-n='0' style=\\"color: blue;\\"></view><!--[-1--><!--]--><!--]-->"
+      70 <list> {"accessibility-label":"x","data-n":1}
+        71 <list-item> {"item-key":"e0-x y"}
+          [block]
+          72 <view>
+            [block]
+              [block]
+        73 <list-item> {"item-key":"e0-é"}
+          [block]
+          74 <view>
+            [block]
+              [block]
+        75 <list-item> {"item-key":"s0","data-v":"lit","main-thread:ref":{"_wkltId":"624d:6cb76:2"}}
+          76 <text> {"class":"a & b","style":"color: red","accessibility-label":"'\\""}
+          [block]
+            77 <view> {"data-v":"lit","data-n":1} bindEvent:tap
+            78 <text> {"style":"width: 10px","class":"é"}
+              79 "x y"
+            80 <view> {"data-o":{"s":"1"}}
+          81 <view> {"main-thread:bindtap":{"_c":{"mtTaps":{"_wvid":-29,"_initValue":0}},"_wkltId":"624d:6cb76:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}},"data-u":"a & b","data-o":{"s":"é"}}
+            82 <view>
+            [block]
+            83 <view> {"style":"color: red"}
+        84 <list-item> {"item-key":"s2","style":"width: 10px","data-n":1}
+30 <image> {"src":"a.png"}",
+  "[block]
+  2 <list> {"class":"off","style":"color: red;"}
+    3 cell {"item-key":"r0","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      111 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    4 cell {"item-key":"r1","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      112 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    5 cell {"item-key":"r2","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      113 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    6 cell {"item-key":"r3","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      114 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    7 cell {"item-key":"r4","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      115 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    8 cell {"item-key":"r5","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      116 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    9 cell {"item-key":"r6","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      117 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    10 cell {"item-key":"r7","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      118 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    11 cell {"item-key":"r8","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      119 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    12 cell {"item-key":"r9","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      120 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    13 cell {"item-key":"r10","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      121 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    14 cell {"item-key":"r11","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      122 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    15 cell {"item-key":"r12","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      123 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    16 cell {"item-key":"r13","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      124 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    17 cell {"item-key":"r14","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      125 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    18 cell {"item-key":"r15","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      126 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    19 cell {"item-key":"r16","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      127 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    20 cell {"item-key":"r17","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      128 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    21 cell {"item-key":"r18","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      129 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    22 cell {"item-key":"r19","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      130 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    23 cell {"item-key":"r20","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      131 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    24 cell {"item-key":"r21","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      132 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    25 cell {"item-key":"r22","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      133 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    26 cell {"item-key":"r23","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      134 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+  27 <list>
+    28 cell {"item-key":"s0"} "<view bindtap></view> <text></text>"
+      135 <view> bindEvent:tap
+      136 <text>
+  29 <list> {"class":"off","style":"color: red;"}
+    30 cell {"item-key":"r0","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      137 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    31 cell {"item-key":"r1","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      138 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    32 cell {"item-key":"r2","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      139 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    33 cell {"item-key":"r3","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      140 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    34 cell {"item-key":"r4","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      141 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    35 cell {"item-key":"r5","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      142 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    36 cell {"item-key":"r6","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      143 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    37 cell {"item-key":"r7","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      144 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    38 cell {"item-key":"r8","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      145 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    39 cell {"item-key":"r9","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      146 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    40 cell {"item-key":"r10","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      147 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    41 cell {"item-key":"r11","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      148 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    42 cell {"item-key":"r12","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      149 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    43 cell {"item-key":"r13","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      150 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    44 cell {"item-key":"r14","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      151 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    45 cell {"item-key":"r15","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      152 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    46 cell {"item-key":"r16","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      153 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    47 cell {"item-key":"r17","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      154 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    48 cell {"item-key":"r18","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      155 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    49 cell {"item-key":"r19","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      156 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    50 cell {"item-key":"r20","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      157 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    51 cell {"item-key":"r21","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      158 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    52 cell {"item-key":"r22","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      159 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    53 cell {"item-key":"r23","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      160 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+  54 <list>
+    55 cell {"item-key":"s0"} "<view bindtap></view> <text></text>"
+      161 <view> bindEvent:tap
+      162 <text>
+  56 <list> {"class":"off","style":"color: red;"}
+    57 cell {"item-key":"r0","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      163 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    58 cell {"item-key":"r1","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      164 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    59 cell {"item-key":"r2","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      165 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    60 cell {"item-key":"r3","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      166 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    61 cell {"item-key":"r4","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      167 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    62 cell {"item-key":"r5","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      168 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    63 cell {"item-key":"r6","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      169 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    64 cell {"item-key":"r7","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      170 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    65 cell {"item-key":"r8","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      171 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    66 cell {"item-key":"r9","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      172 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    67 cell {"item-key":"r10","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      173 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    68 cell {"item-key":"r11","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      174 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    69 cell {"item-key":"r12","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      175 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    70 cell {"item-key":"r13","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      176 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    71 cell {"item-key":"r14","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      177 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    72 cell {"item-key":"r15","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      178 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    73 cell {"item-key":"r16","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      179 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    74 cell {"item-key":"r17","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      180 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    75 cell {"item-key":"r18","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      181 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    76 cell {"item-key":"r19","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      182 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    77 cell {"item-key":"r20","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      183 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    78 cell {"item-key":"r21","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      184 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    79 cell {"item-key":"r22","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      185 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    80 cell {"item-key":"r23","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      186 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+  81 <list>
+    82 cell {"item-key":"s0"} "<view bindtap></view> <text></text>"
+      187 <view> bindEvent:tap
+      188 <text>
+  83 <list> {"class":"off","style":"color: red;"}
+    84 cell {"item-key":"r0","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      189 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    85 cell {"item-key":"r1","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      190 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    86 cell {"item-key":"r2","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      191 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    87 cell {"item-key":"r3","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      192 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    88 cell {"item-key":"r4","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      193 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    89 cell {"item-key":"r5","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      194 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    90 cell {"item-key":"r6","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      195 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    91 cell {"item-key":"r7","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      196 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    92 cell {"item-key":"r8","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      197 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    93 cell {"item-key":"r9","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      198 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    94 cell {"item-key":"r10","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      199 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    95 cell {"item-key":"r11","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      200 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    96 cell {"item-key":"r12","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      201 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    97 cell {"item-key":"r13","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      202 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    98 cell {"item-key":"r14","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      203 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    99 cell {"item-key":"r15","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      204 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    100 cell {"item-key":"r16","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      205 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    101 cell {"item-key":"r17","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      206 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    102 cell {"item-key":"r18","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      207 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    103 cell {"item-key":"r19","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      208 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    104 cell {"item-key":"r20","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      209 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    105 cell {"item-key":"r21","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      210 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    106 cell {"item-key":"r22","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      211 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+    107 cell {"item-key":"r23","data-v":"a","style":"color: red"} "<view class=\\"1\\" main-thread:ontap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-31,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:084ec:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'></view>"
+      212 <view> {"class":"1","main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-31,"_initValue":0}},"_wkltId":"624d:084ec:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+  108 <list>
+    109 cell {"item-key":"s0"} "<view bindtap></view> <text></text>"
+      213 <view> bindEvent:tap
+      214 <text>
+110 <text> {"data-u":"1"}",
+  "2 <list> {"style":"color: red;"}
+  3 cell {"item-key":"r0","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    30 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      31 "<list-item"
     [block]
-      55 <view> {"data-n":0,"style":"color: blue;"}
-      [block]
-  6 cell {"item-key":"r3","data-o":{"s":"lit"}} "<!--[0--><view data-n='0' style=\\"color: blue;\\"></view><!--[-1--><!--]--><!--]-->"
+    32 <view> {"data-v":"lit"}
+  4 cell {"item-key":"r1","recyclable":false,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    33 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      34 "<list-item"
     [block]
-      56 <view> {"data-n":0,"style":"color: blue;"}
-      [block]
-  7 cell {"item-key":"r4","data-o":{"s":"lit"}} "<!--[0--><view data-n='0' style=\\"color: blue;\\"></view><!--[-1--><!--]--><!--]-->"
+    35 <view> {"data-v":"lit"}
+  5 cell {"item-key":"r2","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    36 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      37 "<list-item"
     [block]
-      57 <view> {"data-n":0,"style":"color: blue;"}
-      [block]
-  8 cell {"item-key":"r5","data-o":{"s":"lit"}} "<!--[0--><view data-n='0' style=\\"color: blue;\\"></view><!--[-1--><!--]--><!--]-->"
+    38 <view> {"data-v":"lit"}
+  6 cell {"item-key":"r3","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    39 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      40 "<list-item"
     [block]
-      58 <view> {"data-n":0,"style":"color: blue;"}
-      [block]
-  9 cell {"item-key":"r6","data-o":{"s":"lit"}} "<!--[0--><view data-n='0' style=\\"color: blue;\\"></view><!--[-1--><!--]--><!--]-->"
+    41 <view> {"data-v":"lit"}
+  7 cell {"item-key":"r4","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    42 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      43 "<list-item"
     [block]
-      59 <view> {"data-n":0,"style":"color: blue;"}
-      [block]
-  10 cell {"item-key":"r7","data-o":{"s":"lit"}} "<!--[0--><view data-n='0' style=\\"color: blue;\\"></view><!--[-1--><!--]--><!--]-->"
+    44 <view> {"data-v":"lit"}
+  8 cell {"item-key":"r5","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    45 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      46 "<list-item"
     [block]
-      60 <view> {"data-n":0,"style":"color: blue;"}
-      [block]
-  11 cell {"item-key":"r8","data-o":{"s":"lit"}} "<!--[0--><view data-n='0' style=\\"color: blue;\\"></view><!--[-1--><!--]--><!--]-->"
+    47 <view> {"data-v":"lit"}
+  9 cell {"item-key":"r6","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    48 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      49 "<list-item"
     [block]
-      61 <view> {"data-n":0,"style":"color: blue;"}
-      [block]
-  12 cell {"item-key":"r9","data-o":{"s":"lit"}} "<!--[0--><view data-n='0' style=\\"color: blue;\\"></view><!--[-1--><!--]--><!--]-->"
+    50 <view> {"data-v":"lit"}
+  10 cell {"item-key":"r7","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    51 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      52 "<list-item"
     [block]
-      62 <view> {"data-n":0,"style":"color: blue;"}
-      [block]
-  13 cell {"item-key":"r10","data-o":{"s":"lit"}} deferred "<!--[-1--><!--]-->"
+    53 <view> {"data-v":"lit"}
+  11 cell {"item-key":"r8","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    54 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      55 "<list-item"
     [block]
-  14 cell {"item-key":"r11","data-o":{"s":"lit"}} deferred "<!--[-1--><!--]-->"
+    56 <view> {"data-v":"lit"}
+  12 cell {"item-key":"r9","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    57 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      58 "<list-item"
     [block]
-  15 cell {"item-key":"r12","data-o":{"s":"lit"}} deferred "<!--[-1--><!--]-->"
+    59 <view> {"data-v":"lit"}
+  13 cell {"item-key":"r10","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    60 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      61 "<list-item"
     [block]
-  16 cell {"item-key":"r13","data-o":{"s":"lit"}} deferred "<!--[-1--><!--]-->"
+    62 <view> {"data-v":"lit"}
+  14 cell {"item-key":"r11","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    63 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      64 "<list-item"
     [block]
-  17 cell {"item-key":"r14","data-o":{"s":"lit"}} deferred "<!--[-1--><!--]-->"
+    65 <view> {"data-v":"lit"}
+  15 cell {"item-key":"r12","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    66 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      67 "<list-item"
     [block]
-  18 cell {"item-key":"r15","data-o":{"s":"lit"}} deferred "<!--[-1--><!--]-->"
+    68 <view> {"data-v":"lit"}
+  16 cell {"item-key":"r13","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    69 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      70 "<list-item"
     [block]
-  19 cell {"item-key":"r16","data-o":{"s":"lit"}} deferred "<!--[-1--><!--]-->"
+    71 <view> {"data-v":"lit"}
+  17 cell {"item-key":"r14","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    72 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      73 "<list-item"
     [block]
-  20 cell {"item-key":"r17","data-o":{"s":"lit"}} deferred "<!--[-1--><!--]-->"
+    74 <view> {"data-v":"lit"}
+  18 cell {"item-key":"r15","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    75 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      76 "<list-item"
     [block]
-  21 cell {"item-key":"r18","data-o":{"s":"lit"}} deferred "<!--[-1--><!--]-->"
+    77 <view> {"data-v":"lit"}
+  19 cell {"item-key":"r16","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    78 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      79 "<list-item"
     [block]
-  22 cell {"item-key":"r19","data-o":{"s":"lit"}} deferred "<!--[-1--><!--]-->"
+    80 <view> {"data-v":"lit"}
+  20 cell {"item-key":"r17","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    81 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      82 "<list-item"
     [block]
-  23 cell {"item-key":"r20","data-o":{"s":"lit"}} deferred "<!--[-1--><!--]-->"
+    83 <view> {"data-v":"lit"}
+  21 cell {"item-key":"r18","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    84 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      85 "<list-item"
     [block]
-  24 cell {"item-key":"r21","data-o":{"s":"lit"}} deferred "<!--[-1--><!--]-->"
+    86 <view> {"data-v":"lit"}
+  22 cell {"item-key":"r19","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    87 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      88 "<list-item"
     [block]
-[block]
+    89 <view> {"data-v":"lit"}
+  23 cell {"item-key":"r20","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    90 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      91 "<list-item"
+    [block]
+    92 <view> {"data-v":"lit"}
+  24 cell {"item-key":"r21","recyclable":true,"class":"off","style":"color: red","data-u":"lynx-s1"} "<text class=\\"c1\\" id=\\"lynx-s1\\" data-n='0'>&lt;list-item</text> <!--[0--><!--]--> <view data-v=\\"lit\\"></view>"
+    93 <text> {"class":"c1","id":"lynx-s1","data-n":0}
+      94 "<list-item"
+    [block]
+    95 <view> {"data-v":"lit"}
+25 <text>
+  [block]
+  26 " "
   [block]
 [block]
+  27 <text> {"style":"color: red"}
+    28 "<list-item "
+    [block]
+    29 " "",
+  "",
+  "2 <text> {"style":"color: blue;"}
   [block]
-    [block]
-      25 <view>
-        26 <text>
-          27 "x y'\\""
-        28 <text>
-          29 "&&"
-      30 <view> {"style":"color: blue;"}
-        31 <text> {"data-o":{"s":"é ü"}}
-          32 "'\\""
-        33 <text>
-    34 <view> {"class":"c1 c2","data-n":0}
 [block]
-  35 <text> {"class":"0"}
+  3 <image>
+  4 <text>
     [block]
-    36 <text> {"class":"on"} bindEvent:tap
+[block]
+  5 <text>
+    6 " "
+    7 <text> {"class":"off"}
+      8 <text> {"data-v":" ","style":"color: red"}
+      9 " {x} "
+    10 " "
+    [block]
+  11 <list> {"custom-list-name":"list-container","class":"off","data-v":"lit","data-k":"v"}
+    12 cell {"item-key":"s1","full-span":true,"class":"2"} "<!--[0--><!--[-1--><text style=\\"color: red\\" class=\\"c1\\" data-n='2'></text><view style=\\"--x: red;\\"><text><!----><!----></text> <!----><list><!--[--><!--]--></list><!----> <view><view bindtap></view><list data-v=\\"two words\\" data-o='{\\"s\\":\\"lit\\"}' style=\\"width: 20px\\"><list-item item-key=\\"s2\\" data-o='{\\"s\\":\\"two words\\"}' data-v=\\"lit\\"></list-item> <list-item item-key=\\"s1\\" full-span='true' class=\\"c1\\"></list-item> <!--[-1--><!--]--></list></view><!----></view><!--]--> <text><!----><!----></text> <!----><list><!--[--><!--]--></list><!----> <view><view bindtap></view><list data-v=\\"two words\\" data-o='{\\"s\\":\\"lit\\"}' style=\\"width: 20px\\"><list-item item-key=\\"s2\\" data-o='{\\"s\\":\\"two words\\"}' data-v=\\"lit\\"></list-item> <list-item item-key=\\"s1\\" full-span='true' class=\\"c1\\"></list-item> <!--[-1--><!--]--></list></view><!----> <!----><view bindtap main-thread:ref='{\\"_wkltId\\":\\"624d:72d9b:2\\"}'><text></text><!----></view><!----><!--]-->"
       [block]
         [block]
-          37 "x y"
-          38 <text>
-            39 "<"
-          40 <text> bindEvent:tap
-        41 "{x}"
-      [block]
-        42 "x y"
-        43 <text>
-          44 "<"
-        45 <text> bindEvent:tap
-      46 "{x}"
-      47 "'\\""
-    48 "é ü"
+          14 <text> {"style":"color: red","class":"c1","data-n":2}
+          15 <view> {"style":"--x: red;"}
+            16 <text>
+            17 <list>
+            18 <view>
+              19 <view> bindEvent:tap
+              20 <list> {"data-v":"two words","data-o":{"s":"lit"},"style":"width: 20px"}
+                21 <list-item> {"item-key":"s2","data-o":{"s":"two words"},"data-v":"lit"}
+                22 <list-item> {"item-key":"s1","full-span":true,"class":"c1"}
+                [block]
+        23 <text>
+        24 <list>
+        25 <view>
+          26 <view> bindEvent:tap
+          27 <list> {"data-v":"two words","data-o":{"s":"lit"},"style":"width: 20px"}
+            28 <list-item> {"item-key":"s2","data-o":{"s":"two words"},"data-v":"lit"}
+            29 <list-item> {"item-key":"s1","full-span":true,"class":"c1"}
+            [block]
+        30 <view> {"main-thread:ref":{"_wkltId":"624d:72d9b:2"}} bindEvent:tap
+          31 <text>
+  13 <text>",
+  "2 <view> {"data-o":{"s":"'\\""}}
+3 <text> {"data-k":"v","data-n":1,"style":"color: red;"}
+  4 <text>
+  5 " "
+  6 "'\\""
   [block]
     [block]
-      49 <text> {"data-v":"lit"}
-        50 "{x}"
-        51 <text> {"class":"off"}
-          52 "{x}{x}"
-      [block]
-      [block]",
-  "2 <list>
-  3 cell {"item-key":"r0","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    39 <view> {"accessibility-label":"x"}
-    40 <view> {"data-o":{"s":"lit"}}
-    41 <image> {"data-k":"v","style":"color: blue;"}
-  4 cell {"item-key":"r1","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    42 <view> {"accessibility-label":"x"}
-    43 <view> {"data-o":{"s":"lit"}}
-    44 <image> {"data-k":"v","style":"color: blue;"}
-  5 cell {"item-key":"r2","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    45 <view> {"accessibility-label":"x"}
-    46 <view> {"data-o":{"s":"lit"}}
-    47 <image> {"data-k":"v","style":"color: blue;"}
-  6 cell {"item-key":"r3","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    48 <view> {"accessibility-label":"x"}
-    49 <view> {"data-o":{"s":"lit"}}
-    50 <image> {"data-k":"v","style":"color: blue;"}
-  7 cell {"item-key":"r4","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    51 <view> {"accessibility-label":"x"}
-    52 <view> {"data-o":{"s":"lit"}}
-    53 <image> {"data-k":"v","style":"color: blue;"}
-  8 cell {"item-key":"r5","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    54 <view> {"accessibility-label":"x"}
-    55 <view> {"data-o":{"s":"lit"}}
-    56 <image> {"data-k":"v","style":"color: blue;"}
-  9 cell {"item-key":"r6","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    57 <view> {"accessibility-label":"x"}
-    58 <view> {"data-o":{"s":"lit"}}
-    59 <image> {"data-k":"v","style":"color: blue;"}
-  10 cell {"item-key":"r7","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    60 <view> {"accessibility-label":"x"}
-    61 <view> {"data-o":{"s":"lit"}}
-    62 <image> {"data-k":"v","style":"color: blue;"}
-  11 cell {"item-key":"r8","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    63 <view> {"accessibility-label":"x"}
-    64 <view> {"data-o":{"s":"lit"}}
-    65 <image> {"data-k":"v","style":"color: blue;"}
-  12 cell {"item-key":"r9","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    66 <view> {"accessibility-label":"x"}
-    67 <view> {"data-o":{"s":"lit"}}
-    68 <image> {"data-k":"v","style":"color: blue;"}
-  13 cell {"item-key":"r10","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    69 <view> {"accessibility-label":"x"}
-    70 <view> {"data-o":{"s":"lit"}}
-    71 <image> {"data-k":"v","style":"color: blue;"}
-  14 cell {"item-key":"r11","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    72 <view> {"accessibility-label":"x"}
-    73 <view> {"data-o":{"s":"lit"}}
-    74 <image> {"data-k":"v","style":"color: blue;"}
-  15 cell {"item-key":"r12","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    75 <view> {"accessibility-label":"x"}
-    76 <view> {"data-o":{"s":"lit"}}
-    77 <image> {"data-k":"v","style":"color: blue;"}
-  16 cell {"item-key":"r13","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    78 <view> {"accessibility-label":"x"}
-    79 <view> {"data-o":{"s":"lit"}}
-    80 <image> {"data-k":"v","style":"color: blue;"}
-  17 cell {"item-key":"r14","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    81 <view> {"accessibility-label":"x"}
-    82 <view> {"data-o":{"s":"lit"}}
-    83 <image> {"data-k":"v","style":"color: blue;"}
-  18 cell {"item-key":"r15","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    84 <view> {"accessibility-label":"x"}
-    85 <view> {"data-o":{"s":"lit"}}
-    86 <image> {"data-k":"v","style":"color: blue;"}
-  19 cell {"item-key":"r16","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    87 <view> {"accessibility-label":"x"}
-    88 <view> {"data-o":{"s":"lit"}}
-    89 <image> {"data-k":"v","style":"color: blue;"}
-  20 cell {"item-key":"r17","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    90 <view> {"accessibility-label":"x"}
-    91 <view> {"data-o":{"s":"lit"}}
-    92 <image> {"data-k":"v","style":"color: blue;"}
-  21 cell {"item-key":"r18","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    93 <view> {"accessibility-label":"x"}
-    94 <view> {"data-o":{"s":"lit"}}
-    95 <image> {"data-k":"v","style":"color: blue;"}
-  22 cell {"item-key":"r19","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    96 <view> {"accessibility-label":"x"}
-    97 <view> {"data-o":{"s":"lit"}}
-    98 <image> {"data-k":"v","style":"color: blue;"}
-  23 cell {"item-key":"r20","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    99 <view> {"accessibility-label":"x"}
-    100 <view> {"data-o":{"s":"lit"}}
-    101 <image> {"data-k":"v","style":"color: blue;"}
-  24 cell {"item-key":"r21","main-thread:ref":{"_wkltId":"624d:084ec:2"},"accessibility-label":"x"} "<view accessibility-label=\\"x\\"></view> <view data-o='{\\"s\\":\\"lit\\"}'></view> <image data-k=\\"v\\" style=\\"color: blue;\\"></image>"
-    102 <view> {"accessibility-label":"x"}
-    103 <view> {"data-o":{"s":"lit"}}
-    104 <image> {"data-k":"v","style":"color: blue;"}
-25 <text> {"accessibility-label":"x","style":"color: blue;"} bindEvent:tap
-  26 "é "
-  27 "lit"
-[block]
-  28 <text>
-    29 "0\\n\\t0"
-30 <view> {"data-o":{"s":"'\\""},"main-thread:ref":{"_wvid":-42,"_initValue":null}}
-  31 <text>
-    [block]
-    32 " "
-    33 <text> {"data-o":{"s":"a & b"},"class":"on"}
-      [block]
-        34 "{x}"
-    35 " {x} "
-    [block]
-    36 " "
-    [block]
-  37 <text> {"data-v":"'\\"","accessibility-label":"x"}
-    [block]
-    38 " "
-    [block]",
-  "",
-  "[block]
-  2 <view> {"style":"--x: red;"}
-  3 <image> {"style":"color: red","class":"c1"}",
-  "2 <text> {"style":"color: red;"}
-  [block]
-    3 <text> {"class":"on","style":"color: red;"}
-    [block]
-      [block]
-      4 "é ü"
-5 <text>
-6 <list>
-  7 cell {"item-key":"e0-x y","style":"color: red","accessibility-label":"x y","main-thread:ref":{"_wvid":-56,"_initValue":null}} ""
-8 <view>
-  9 <view> bindEvent:tap
-  10 <list> {"data-v":"é ü","data-o":{"s":"lit"},"style":"width: 0px"}
-    11 cell {"item-key":"s2","data-o":{"s":"é ü"},"data-u":"a","data-v":"lit"} ""
-    12 cell {"item-key":"s1","full-span":true,"accessibility-label":"x"} ""
-13 <text>
-  14 <text> {"data-o":{"s":"lit"}}
-  15 "x y"",
-  "2 <list> {"accessibility-label":"<"}
-  3 cell {"item-key":"r0","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  4 cell {"item-key":"r1","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  5 cell {"item-key":"r2","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  6 cell {"item-key":"r3","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  7 cell {"item-key":"r4","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  8 cell {"item-key":"r5","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  9 cell {"item-key":"r6","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  10 cell {"item-key":"r7","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  11 cell {"item-key":"r8","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  12 cell {"item-key":"r9","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  13 cell {"item-key":"r10","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  14 cell {"item-key":"r11","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  15 cell {"item-key":"r12","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  16 cell {"item-key":"r13","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  17 cell {"item-key":"r14","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  18 cell {"item-key":"r15","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  19 cell {"item-key":"r16","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  20 cell {"item-key":"r17","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  21 cell {"item-key":"r18","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  22 cell {"item-key":"r19","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  23 cell {"item-key":"r20","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  24 cell {"item-key":"r21","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  25 cell {"item-key":"r22","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-  26 cell {"item-key":"r23","data-n":1,"style":"color: red"} "<!--[0--><!--[--><!--]--><!--]-->"
-    [block]
-27 <view>
-  28 <image> {"accessibility-label":"a & b","class":"off"}
-  29 <list> {"custom-list-name":"list-container"}
-    30 cell {"item-key":"r0","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      60 <text>
-        61 "<"
-      62 <text> {"data-n":1,"accessibility-label":"<"}
-        63 "1"
-    31 cell {"item-key":"r1","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      64 <text>
-        65 "<"
-      66 <text> {"data-n":1,"accessibility-label":"<"}
-        67 "1"
-    32 cell {"item-key":"r2","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      68 <text>
-        69 "<"
-      70 <text> {"data-n":1,"accessibility-label":"<"}
-        71 "1"
-    33 cell {"item-key":"r3","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      72 <text>
-        73 "<"
-      74 <text> {"data-n":1,"accessibility-label":"<"}
-        75 "1"
-    34 cell {"item-key":"r4","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      76 <text>
-        77 "<"
-      78 <text> {"data-n":1,"accessibility-label":"<"}
-        79 "1"
-    35 cell {"item-key":"r5","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      80 <text>
-        81 "<"
-      82 <text> {"data-n":1,"accessibility-label":"<"}
-        83 "1"
-    36 cell {"item-key":"r6","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      84 <text>
-        85 "<"
-      86 <text> {"data-n":1,"accessibility-label":"<"}
-        87 "1"
-    37 cell {"item-key":"r7","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      88 <text>
-        89 "<"
-      90 <text> {"data-n":1,"accessibility-label":"<"}
-        91 "1"
-    38 cell {"item-key":"r8","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      92 <text>
-        93 "<"
-      94 <text> {"data-n":1,"accessibility-label":"<"}
-        95 "1"
-    39 cell {"item-key":"r9","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      96 <text>
-        97 "<"
-      98 <text> {"data-n":1,"accessibility-label":"<"}
-        99 "1"
-    40 cell {"item-key":"r10","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      100 <text>
-        101 "<"
-      102 <text> {"data-n":1,"accessibility-label":"<"}
-        103 "1"
-    41 cell {"item-key":"r11","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      104 <text>
-        105 "<"
-      106 <text> {"data-n":1,"accessibility-label":"<"}
-        107 "1"
-    42 cell {"item-key":"r12","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      108 <text>
-        109 "<"
-      110 <text> {"data-n":1,"accessibility-label":"<"}
-        111 "1"
-    43 cell {"item-key":"r13","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      112 <text>
-        113 "<"
-      114 <text> {"data-n":1,"accessibility-label":"<"}
-        115 "1"
-    44 cell {"item-key":"r14","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      116 <text>
-        117 "<"
-      118 <text> {"data-n":1,"accessibility-label":"<"}
-        119 "1"
-    45 cell {"item-key":"r15","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      120 <text>
-        121 "<"
-      122 <text> {"data-n":1,"accessibility-label":"<"}
-        123 "1"
-    46 cell {"item-key":"r16","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      124 <text>
-        125 "<"
-      126 <text> {"data-n":1,"accessibility-label":"<"}
-        127 "1"
-    47 cell {"item-key":"r17","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      128 <text>
-        129 "<"
-      130 <text> {"data-n":1,"accessibility-label":"<"}
-        131 "1"
-    48 cell {"item-key":"r18","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      132 <text>
-        133 "<"
-      134 <text> {"data-n":1,"accessibility-label":"<"}
-        135 "1"
-    49 cell {"item-key":"r19","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      136 <text>
-        137 "<"
-      138 <text> {"data-n":1,"accessibility-label":"<"}
-        139 "1"
-    50 cell {"item-key":"r20","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      140 <text>
-        141 "<"
-      142 <text> {"data-n":1,"accessibility-label":"<"}
-        143 "1"
-    51 cell {"item-key":"r21","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      144 <text>
-        145 "<"
-      146 <text> {"data-n":1,"accessibility-label":"<"}
-        147 "1"
-    52 cell {"item-key":"r22","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      148 <text>
-        149 "<"
-      150 <text> {"data-n":1,"accessibility-label":"<"}
-        151 "1"
-    53 cell {"item-key":"r23","class":"a & b","accessibility-label":"x","style":"color: blue;"} "<text>&lt;</text><text data-n='1' accessibility-label=\\"&lt;\\">1</text>"
-      152 <text>
-        153 "<"
-      154 <text> {"data-n":1,"accessibility-label":"<"}
-        155 "1"
-    54 cell {"item-key":"s0","class":"on"} deferred "<!--[-1--><!--]-->"
-      [block]
-55 <text> {"style":"color: blue;"}
-  [block]
-    [block]
-      56 "<A"
-    [block]
-      57 <text> {"data-v":"1","accessibility-label":"<"}
-        58 "<"
-    [block]
-      [block]
-        59 "<"
-[block]",
+  7 <text>",
   "2 <list> {"style":"width: 0px","data-v":"lit"} bindEvent:tap
   3 cell {"item-key":"r0","recyclable":true} "<text class=\\"0\\">a &amp; ba &amp; b</text><!--[0--><!--]--><!----><view><text bindtap class=\\"0\\" data-k=\\"v\\">x yr0</text><text accessibility-label=\\"r0\\" style=\\"width: 0px\\">two words&amp;</text><!----></view><!---->"
     25 <text> {"class":"0"}
@@ -1213,109 +1092,275 @@ exports[`the first frame's parser, on generated pages > reads each page as befor
       177 <text> {"accessibility-label":"r21","style":"width: 0px"}
         178 "two words&"",
   "2 <list> {"class":"on"}
-  3 cell {"item-key":"r0","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    45 <view>
-    [block]
-  4 cell {"item-key":"r1","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    46 <view>
-    [block]
-  5 cell {"item-key":"r2","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    47 <view>
-    [block]
-  6 cell {"item-key":"r3","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    48 <view>
-    [block]
-  7 cell {"item-key":"r4","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    49 <view>
-    [block]
-  8 cell {"item-key":"r5","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    50 <view>
-    [block]
-  9 cell {"item-key":"r6","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    51 <view>
-    [block]
-  10 cell {"item-key":"r7","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    52 <view>
-    [block]
-  11 cell {"item-key":"r8","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    53 <view>
-    [block]
-  12 cell {"item-key":"r9","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    54 <view>
-    [block]
-  13 cell {"item-key":"r10","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    55 <view>
-    [block]
-  14 cell {"item-key":"r11","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    56 <view>
-    [block]
-  15 cell {"item-key":"r12","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    57 <view>
-    [block]
-  16 cell {"item-key":"r13","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    58 <view>
-    [block]
-  17 cell {"item-key":"r14","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    59 <view>
-    [block]
-  18 cell {"item-key":"r15","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    60 <view>
-    [block]
-  19 cell {"item-key":"r16","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    61 <view>
-    [block]
-  20 cell {"item-key":"r17","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    62 <view>
-    [block]
-  21 cell {"item-key":"r18","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
-    63 <view>
-    [block]
-  22 cell {"item-key":"r19","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
+  3 cell {"item-key":"r0","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
     64 <view>
     [block]
-  23 cell {"item-key":"r20","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
+  4 cell {"item-key":"r1","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
     65 <view>
     [block]
-  24 cell {"item-key":"r21","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
+  5 cell {"item-key":"r2","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
     66 <view>
     [block]
-  25 cell {"item-key":"r22","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
+  6 cell {"item-key":"r3","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
     67 <view>
     [block]
-  26 cell {"item-key":"r23","class":"on","data-o":{"s":"lynx-s1"}} "<view></view> <!--[0--><!--]-->"
+  7 cell {"item-key":"r4","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
     68 <view>
     [block]
-27 <text> {"style":"width: 10px","id":"lynx-s1"}
-  28 <text> {"data-o":{"s":"lynx-s1"},"accessibility-label":"lit","class":"lit"}
-  29 " "
-  30 " <b> "
+  8 cell {"item-key":"r5","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    69 <view>
+    [block]
+  9 cell {"item-key":"r6","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    70 <view>
+    [block]
+  10 cell {"item-key":"r7","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    71 <view>
+    [block]
+  11 cell {"item-key":"r8","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    72 <view>
+    [block]
+  12 cell {"item-key":"r9","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    73 <view>
+    [block]
+  13 cell {"item-key":"r10","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    74 <view>
+    [block]
+  14 cell {"item-key":"r11","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    75 <view>
+    [block]
+  15 cell {"item-key":"r12","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    76 <view>
+    [block]
+  16 cell {"item-key":"r13","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    77 <view>
+    [block]
+  17 cell {"item-key":"r14","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    78 <view>
+    [block]
+  18 cell {"item-key":"r15","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    79 <view>
+    [block]
+  19 cell {"item-key":"r16","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    80 <view>
+    [block]
+  20 cell {"item-key":"r17","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    81 <view>
+    [block]
+  21 cell {"item-key":"r18","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    82 <view>
+    [block]
+  22 cell {"item-key":"r19","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    83 <view>
+    [block]
+  23 cell {"item-key":"r20","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    84 <view>
+    [block]
+  24 cell {"item-key":"r21","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    85 <view>
+    [block]
+  25 cell {"item-key":"r22","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    86 <view>
+    [block]
+  26 cell {"item-key":"r23","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    87 <view>
+    [block]
+  27 cell {"item-key":"r24","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    88 <view>
+    [block]
+  28 cell {"item-key":"r25","class":"off","data-o":{"s":"lynx-s1"}} "<view></view><!--[0--><!--]-->"
+    89 <view>
+    [block]
+29 <text> {"style":"width: 20px","id":"lynx-s1"}
+  30 <text> {"data-o":{"s":"lynx-s1"},"accessibility-label":"lit","class":"lit"}
+  31 "a"
+  32 "<b>"
   [block]
+33 <list>
+  34 cell {"item-key":"e0-c","data-n":2,"accessibility-label":"<list-item"} "<view><!--[0--><!--[--><view bindtap style=\\"color: red\\"></view><!--]--><!--]--><!----><text style=\\"width: 20px\\" data-u=\\"a\\"><text class=\\"c1\\">two words&amp;</text><text accessibility-label=\\"a\\" main-thread:bindtap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-59,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>A&lt;list-item</text><!----></text><!----><!----><!----><!----><!--[!--><!--]--><!----></view><view style=\\"width: 20px\\"><image src=\\"a.png\\"></image></view>"
+    90 <view>
+      [block]
+        91 <view> {"style":"color: red"} bindEvent:tap
+      92 <text> {"style":"width: 20px","data-u":"a"}
+        93 <text> {"class":"c1"}
+          94 "two words&"
+        95 <text> {"accessibility-label":"a","main-thread:bindtap":{"_c":{"mtTaps":{"_wvid":-59,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+          96 "A<list-item"
+      [block]
+    97 <view> {"style":"width: 20px"}
+      98 <image> {"src":"a.png"}
+  35 cell {"item-key":"e0-b","data-n":2,"accessibility-label":"<list-item"} "<view><!--[0--><!--[--><view bindtap style=\\"color: red\\"></view><!--]--><!--]--><!----><text style=\\"width: 20px\\" data-u=\\"a\\"><text class=\\"c1\\">two words&amp;</text><text accessibility-label=\\"a\\" main-thread:bindtap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-59,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>A&lt;list-item</text><!----></text><!----><!----><!----><!----><!--[!--><!--]--><!----></view><view style=\\"width: 20px\\"><image src=\\"a.png\\"></image></view>"
+    99 <view>
+      [block]
+        100 <view> {"style":"color: red"} bindEvent:tap
+      101 <text> {"style":"width: 20px","data-u":"a"}
+        102 <text> {"class":"c1"}
+          103 "two words&"
+        104 <text> {"accessibility-label":"a","main-thread:bindtap":{"_c":{"mtTaps":{"_wvid":-59,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+          105 "A<list-item"
+      [block]
+    106 <view> {"style":"width: 20px"}
+      107 <image> {"src":"a.png"}
+  36 cell {"item-key":"e0-é","data-n":2,"accessibility-label":"<list-item"} "<view><!--[0--><!--[--><view bindtap style=\\"color: red\\"></view><!--]--><!--]--><!----><text style=\\"width: 20px\\" data-u=\\"a\\"><text class=\\"c1\\">two words&amp;</text><text accessibility-label=\\"a\\" main-thread:bindtap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-59,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>A&lt;list-item</text><!----></text><!----><!----><!----><!----><!--[!--><!--]--><!----></view><view style=\\"width: 20px\\"><image src=\\"a.png\\"></image></view>"
+    108 <view>
+      [block]
+        109 <view> {"style":"color: red"} bindEvent:tap
+      110 <text> {"style":"width: 20px","data-u":"a"}
+        111 <text> {"class":"c1"}
+          112 "two words&"
+        113 <text> {"accessibility-label":"a","main-thread:bindtap":{"_c":{"mtTaps":{"_wvid":-59,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+          114 "A<list-item"
+      [block]
+    115 <view> {"style":"width: 20px"}
+      116 <image> {"src":"a.png"}
+  37 cell {"item-key":"e0-a","data-n":2,"accessibility-label":"<list-item"} "<view><!--[0--><!--[--><view bindtap style=\\"color: red\\"></view><!--]--><!--]--><!----><text style=\\"width: 20px\\" data-u=\\"a\\"><text class=\\"c1\\">two words&amp;</text><text accessibility-label=\\"a\\" main-thread:bindtap='{\\"_c\\":{\\"mtTaps\\":{\\"_wvid\\":-59,\\"_initValue\\":0}},\\"_wkltId\\":\\"624d:e9db7:1\\",\\"_jsFn\\":{\\"_jsFn1\\":{\\"_isFirstScreen\\":true}}}'>A&lt;list-item</text><!----></text><!----><!----><!----><!----><!--[!--><!--]--><!----></view><view style=\\"width: 20px\\"><image src=\\"a.png\\"></image></view>"
+    117 <view>
+      [block]
+        118 <view> {"style":"color: red"} bindEvent:tap
+      119 <text> {"style":"width: 20px","data-u":"a"}
+        120 <text> {"class":"c1"}
+          121 "two words&"
+        122 <text> {"accessibility-label":"a","main-thread:bindtap":{"_c":{"mtTaps":{"_wvid":-59,"_initValue":0}},"_wkltId":"624d:e9db7:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+          123 "A<list-item"
+      [block]
+    124 <view> {"style":"width: 20px"}
+      125 <image> {"src":"a.png"}
+  38 cell {"item-key":"r0","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
     [block]
-    31 " "
-    32 <text> {"style":"color: red;"}
-    33 " "
+      [block]
+    126 <view> {"class":"off"} bindEvent:tap
+    127 <view> {"data-v":"x y","style":"color: red;"}
+  39 cell {"item-key":"r1","recyclable":false} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
     [block]
-      34 "A "
       [block]
-        35 "1"
-        36 "1"
-      37 "A "
+    128 <view> {"class":"off"} bindEvent:tap
+    129 <view> {"data-v":"x y","style":"color: red;"}
+  40 cell {"item-key":"r2","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
       [block]
-        38 "1"
-        39 "1"
-      40 "A "
+    130 <view> {"class":"off"} bindEvent:tap
+    131 <view> {"data-v":"x y","style":"color: red;"}
+  41 cell {"item-key":"r3","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
       [block]
-        41 "1"
-        42 "1"
-43 <text> {"style":"width: 10px","data-u":"<list-item"}
-  44 "A\\n\\t&"",
+    132 <view> {"class":"off"} bindEvent:tap
+    133 <view> {"data-v":"x y","style":"color: red;"}
+  42 cell {"item-key":"r4","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    134 <view> {"class":"off"} bindEvent:tap
+    135 <view> {"data-v":"x y","style":"color: red;"}
+  43 cell {"item-key":"r5","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    136 <view> {"class":"off"} bindEvent:tap
+    137 <view> {"data-v":"x y","style":"color: red;"}
+  44 cell {"item-key":"r6","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    138 <view> {"class":"off"} bindEvent:tap
+    139 <view> {"data-v":"x y","style":"color: red;"}
+  45 cell {"item-key":"r7","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    140 <view> {"class":"off"} bindEvent:tap
+    141 <view> {"data-v":"x y","style":"color: red;"}
+  46 cell {"item-key":"r8","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    142 <view> {"class":"off"} bindEvent:tap
+    143 <view> {"data-v":"x y","style":"color: red;"}
+  47 cell {"item-key":"r9","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    144 <view> {"class":"off"} bindEvent:tap
+    145 <view> {"data-v":"x y","style":"color: red;"}
+  48 cell {"item-key":"r10","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    146 <view> {"class":"off"} bindEvent:tap
+    147 <view> {"data-v":"x y","style":"color: red;"}
+  49 cell {"item-key":"r11","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    148 <view> {"class":"off"} bindEvent:tap
+    149 <view> {"data-v":"x y","style":"color: red;"}
+  50 cell {"item-key":"r12","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    150 <view> {"class":"off"} bindEvent:tap
+    151 <view> {"data-v":"x y","style":"color: red;"}
+  51 cell {"item-key":"r13","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    152 <view> {"class":"off"} bindEvent:tap
+    153 <view> {"data-v":"x y","style":"color: red;"}
+  52 cell {"item-key":"r14","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    154 <view> {"class":"off"} bindEvent:tap
+    155 <view> {"data-v":"x y","style":"color: red;"}
+  53 cell {"item-key":"r15","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    156 <view> {"class":"off"} bindEvent:tap
+    157 <view> {"data-v":"x y","style":"color: red;"}
+  54 cell {"item-key":"r16","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    158 <view> {"class":"off"} bindEvent:tap
+    159 <view> {"data-v":"x y","style":"color: red;"}
+  55 cell {"item-key":"r17","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    160 <view> {"class":"off"} bindEvent:tap
+    161 <view> {"data-v":"x y","style":"color: red;"}
+  56 cell {"item-key":"r18","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    162 <view> {"class":"off"} bindEvent:tap
+    163 <view> {"data-v":"x y","style":"color: red;"}
+  57 cell {"item-key":"r19","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    164 <view> {"class":"off"} bindEvent:tap
+    165 <view> {"data-v":"x y","style":"color: red;"}
+  58 cell {"item-key":"r20","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    166 <view> {"class":"off"} bindEvent:tap
+    167 <view> {"data-v":"x y","style":"color: red;"}
+  59 cell {"item-key":"r21","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    168 <view> {"class":"off"} bindEvent:tap
+    169 <view> {"data-v":"x y","style":"color: red;"}
+  60 cell {"item-key":"r22","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    170 <view> {"class":"off"} bindEvent:tap
+    171 <view> {"data-v":"x y","style":"color: red;"}
+  61 cell {"item-key":"r23","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    172 <view> {"class":"off"} bindEvent:tap
+    173 <view> {"data-v":"x y","style":"color: red;"}
+  62 cell {"item-key":"r24","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    174 <view> {"class":"off"} bindEvent:tap
+    175 <view> {"data-v":"x y","style":"color: red;"}
+  63 cell {"item-key":"r25","recyclable":true} "<!--[0--><!--[await--><!--]--><!--]--><view class=\\"off\\" bindtap></view><view data-v=\\"x y\\" style=\\"color: red;\\"></view>"
+    [block]
+      [block]
+    176 <view> {"class":"off"} bindEvent:tap
+    177 <view> {"data-v":"x y","style":"color: red;"}",
   "[block]
   2 <text>
     3 "1"
     4 " {x}"
 5 <view> {"style":"width: 10px","class":"1"} bindEvent:tap
 6 <view>
-  7 <view> {"main-thread:gesture":{"__isSerialized":true,"id":-3,"type":0,"config":{"minDistance":1},"callbacks":{"onUpdate":{"_c":{"mtTaps":{"_wvid":-71,"_initValue":0}},"_wkltId":"624d:101e5:3"}},"waitFor":[],"simultaneousWith":[],"continueWith":[]}} bindEvent:tap
+  7 <view> {"main-thread:gesture":{"__isSerialized":true,"id":-1,"type":0,"config":{"minDistance":1},"callbacks":{"onUpdate":{"_c":{"mtTaps":{"_wvid":-61,"_initValue":0}},"_wkltId":"624d:101e5:3"}},"waitFor":[],"simultaneousWith":[],"continueWith":[]}} bindEvent:tap
     [block]
       8 <text>
         9 "1"
@@ -1332,194 +1377,267 @@ exports[`the first frame's parser, on generated pages > reads each page as befor
       19 "lit"
   20 <view>
     [block]
-      [block]
-        21 <view>
   [block]
-  22 <list> {"accessibility-label":"lit"}
-    23 cell {"item-key":"r0","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r0\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      47 <text> {"accessibility-label":"lit"}
-        48 "r0\\n\\tA"
+  21 <list> {"accessibility-label":"lit"}
+    22 cell {"item-key":"r0","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r0\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      46 <text> {"accessibility-label":"lit"}
+        47 "r0\\n\\tA"
       [block]
         [block]
-    24 cell {"item-key":"r1","recyclable":false,"data-k":"v"} "<text accessibility-label=\\"lit\\">r1\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      49 <text> {"accessibility-label":"lit"}
-        50 "r1\\n\\tA"
+    23 cell {"item-key":"r1","recyclable":false,"data-k":"v"} "<text accessibility-label=\\"lit\\">r1\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      48 <text> {"accessibility-label":"lit"}
+        49 "r1\\n\\tA"
       [block]
         [block]
-    25 cell {"item-key":"r2","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r2\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      51 <text> {"accessibility-label":"lit"}
-        52 "r2\\n\\tA"
+    24 cell {"item-key":"r2","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r2\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      50 <text> {"accessibility-label":"lit"}
+        51 "r2\\n\\tA"
       [block]
         [block]
-    26 cell {"item-key":"r3","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r3\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      53 <text> {"accessibility-label":"lit"}
-        54 "r3\\n\\tA"
+    25 cell {"item-key":"r3","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r3\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      52 <text> {"accessibility-label":"lit"}
+        53 "r3\\n\\tA"
       [block]
         [block]
-    27 cell {"item-key":"r4","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r4\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      55 <text> {"accessibility-label":"lit"}
-        56 "r4\\n\\tA"
+    26 cell {"item-key":"r4","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r4\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      54 <text> {"accessibility-label":"lit"}
+        55 "r4\\n\\tA"
       [block]
         [block]
-    28 cell {"item-key":"r5","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r5\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      57 <text> {"accessibility-label":"lit"}
-        58 "r5\\n\\tA"
+    27 cell {"item-key":"r5","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r5\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      56 <text> {"accessibility-label":"lit"}
+        57 "r5\\n\\tA"
       [block]
         [block]
-    29 cell {"item-key":"r6","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r6\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      59 <text> {"accessibility-label":"lit"}
-        60 "r6\\n\\tA"
+    28 cell {"item-key":"r6","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r6\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      58 <text> {"accessibility-label":"lit"}
+        59 "r6\\n\\tA"
       [block]
         [block]
-    30 cell {"item-key":"r7","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r7\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      61 <text> {"accessibility-label":"lit"}
-        62 "r7\\n\\tA"
+    29 cell {"item-key":"r7","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r7\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      60 <text> {"accessibility-label":"lit"}
+        61 "r7\\n\\tA"
       [block]
         [block]
-    31 cell {"item-key":"r8","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r8\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      63 <text> {"accessibility-label":"lit"}
-        64 "r8\\n\\tA"
+    30 cell {"item-key":"r8","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r8\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      62 <text> {"accessibility-label":"lit"}
+        63 "r8\\n\\tA"
       [block]
         [block]
-    32 cell {"item-key":"r9","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r9\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      65 <text> {"accessibility-label":"lit"}
-        66 "r9\\n\\tA"
+    31 cell {"item-key":"r9","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r9\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      64 <text> {"accessibility-label":"lit"}
+        65 "r9\\n\\tA"
       [block]
         [block]
-    33 cell {"item-key":"r10","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r10\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      67 <text> {"accessibility-label":"lit"}
-        68 "r10\\n\\tA"
+    32 cell {"item-key":"r10","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r10\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      66 <text> {"accessibility-label":"lit"}
+        67 "r10\\n\\tA"
       [block]
         [block]
-    34 cell {"item-key":"r11","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r11\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      69 <text> {"accessibility-label":"lit"}
-        70 "r11\\n\\tA"
+    33 cell {"item-key":"r11","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r11\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      68 <text> {"accessibility-label":"lit"}
+        69 "r11\\n\\tA"
       [block]
         [block]
-    35 cell {"item-key":"r12","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r12\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      71 <text> {"accessibility-label":"lit"}
-        72 "r12\\n\\tA"
+    34 cell {"item-key":"r12","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r12\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      70 <text> {"accessibility-label":"lit"}
+        71 "r12\\n\\tA"
       [block]
         [block]
-    36 cell {"item-key":"r13","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r13\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      73 <text> {"accessibility-label":"lit"}
-        74 "r13\\n\\tA"
+    35 cell {"item-key":"r13","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r13\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      72 <text> {"accessibility-label":"lit"}
+        73 "r13\\n\\tA"
       [block]
         [block]
-    37 cell {"item-key":"r14","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r14\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      75 <text> {"accessibility-label":"lit"}
-        76 "r14\\n\\tA"
+    36 cell {"item-key":"r14","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r14\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      74 <text> {"accessibility-label":"lit"}
+        75 "r14\\n\\tA"
       [block]
         [block]
-    38 cell {"item-key":"r15","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r15\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      77 <text> {"accessibility-label":"lit"}
-        78 "r15\\n\\tA"
+    37 cell {"item-key":"r15","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r15\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      76 <text> {"accessibility-label":"lit"}
+        77 "r15\\n\\tA"
       [block]
         [block]
-    39 cell {"item-key":"r16","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r16\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      79 <text> {"accessibility-label":"lit"}
-        80 "r16\\n\\tA"
+    38 cell {"item-key":"r16","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r16\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      78 <text> {"accessibility-label":"lit"}
+        79 "r16\\n\\tA"
       [block]
         [block]
-    40 cell {"item-key":"r17","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r17\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      81 <text> {"accessibility-label":"lit"}
-        82 "r17\\n\\tA"
+    39 cell {"item-key":"r17","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r17\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      80 <text> {"accessibility-label":"lit"}
+        81 "r17\\n\\tA"
       [block]
         [block]
-    41 cell {"item-key":"r18","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r18\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      83 <text> {"accessibility-label":"lit"}
-        84 "r18\\n\\tA"
+    40 cell {"item-key":"r18","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r18\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      82 <text> {"accessibility-label":"lit"}
+        83 "r18\\n\\tA"
       [block]
         [block]
-    42 cell {"item-key":"r19","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r19\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      85 <text> {"accessibility-label":"lit"}
-        86 "r19\\n\\tA"
+    41 cell {"item-key":"r19","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r19\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      84 <text> {"accessibility-label":"lit"}
+        85 "r19\\n\\tA"
       [block]
         [block]
-    43 cell {"item-key":"r20","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r20\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      87 <text> {"accessibility-label":"lit"}
-        88 "r20\\n\\tA"
+    42 cell {"item-key":"r20","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r20\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      86 <text> {"accessibility-label":"lit"}
+        87 "r20\\n\\tA"
       [block]
         [block]
-    44 cell {"item-key":"r21","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r21\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      89 <text> {"accessibility-label":"lit"}
-        90 "r21\\n\\tA"
+    43 cell {"item-key":"r21","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r21\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      88 <text> {"accessibility-label":"lit"}
+        89 "r21\\n\\tA"
       [block]
         [block]
-    45 cell {"item-key":"r22","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r22\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      91 <text> {"accessibility-label":"lit"}
-        92 "r22\\n\\tA"
+    44 cell {"item-key":"r22","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r22\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      90 <text> {"accessibility-label":"lit"}
+        91 "r22\\n\\tA"
       [block]
         [block]
-    46 cell {"item-key":"r23","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r23\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
-      93 <text> {"accessibility-label":"lit"}
-        94 "r23\\n\\tA"
+    45 cell {"item-key":"r23","recyclable":true,"data-k":"v"} "<text accessibility-label=\\"lit\\">r23\\n\\tA</text> <!--[0--><!--[!--><!--]--><!--]-->"
+      92 <text> {"accessibility-label":"lit"}
+        93 "r23\\n\\tA"
       [block]
         [block]",
-  "2 <list> {"accessibility-label":"<list-item","style":"color: red;"}
-  3 cell {"item-key":"r0","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
+  "2 <list> {"custom-list-name":"list-container","preload-buffer-count":2,"data-u":"lynx-s1","class":"off","data-n":2}
+  3 cell {"item-key":"r0","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
     [block]
-  4 cell {"item-key":"r1","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  5 cell {"item-key":"r2","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  6 cell {"item-key":"r3","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  7 cell {"item-key":"r4","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  8 cell {"item-key":"r5","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  9 cell {"item-key":"r6","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  10 cell {"item-key":"r7","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  11 cell {"item-key":"r8","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  12 cell {"item-key":"r9","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  13 cell {"item-key":"r10","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  14 cell {"item-key":"r11","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  15 cell {"item-key":"r12","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  16 cell {"item-key":"r13","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  17 cell {"item-key":"r14","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  18 cell {"item-key":"r15","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  19 cell {"item-key":"r16","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  20 cell {"item-key":"r17","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  21 cell {"item-key":"r18","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  22 cell {"item-key":"r19","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  23 cell {"item-key":"r20","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  24 cell {"item-key":"r21","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  25 cell {"item-key":"r22","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  26 cell {"item-key":"r23","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  27 cell {"item-key":"r24","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-  28 cell {"item-key":"r25","style":"color: red","data-u":"<list-item"} "<!--[-1--><!--]--> <!----><!---->"
-    [block]
-29 <view> bindEvent:tap
-  30 <view> {"style":"--x: red;"}
-  31 <view> {"style":"--x: red;"}
-  [block]
-    [block]
-      32 <view> {"data-o":{"s":"lit"}}
-        33 <view> bindEvent:tap
-        [block]
       [block]
-        34 <text> {"data-o":{"s":"a & b"},"data-v":"a & b"}
-          35 "{x}\\n\\ttwo words"",
+    44 <view>
+  4 cell {"item-key":"r1","recyclable":false} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    45 <view>
+  5 cell {"item-key":"r2","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    46 <view>
+  6 cell {"item-key":"r3","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    47 <view>
+  7 cell {"item-key":"r4","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    48 <view>
+  8 cell {"item-key":"r5","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    49 <view>
+  9 cell {"item-key":"r6","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    50 <view>
+  10 cell {"item-key":"r7","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    51 <view>
+  11 cell {"item-key":"r8","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    52 <view>
+  12 cell {"item-key":"r9","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    53 <view>
+  13 cell {"item-key":"r10","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    54 <view>
+  14 cell {"item-key":"r11","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    55 <view>
+  15 cell {"item-key":"r12","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    56 <view>
+  16 cell {"item-key":"r13","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    57 <view>
+  17 cell {"item-key":"r14","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    58 <view>
+  18 cell {"item-key":"r15","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    59 <view>
+  19 cell {"item-key":"r16","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    60 <view>
+  20 cell {"item-key":"r17","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    61 <view>
+  21 cell {"item-key":"r18","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    62 <view>
+  22 cell {"item-key":"r19","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    63 <view>
+  23 cell {"item-key":"r20","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    64 <view>
+  24 cell {"item-key":"r21","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    65 <view>
+  25 cell {"item-key":"r22","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    66 <view>
+  26 cell {"item-key":"r23","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    67 <view>
+  27 cell {"item-key":"r24","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    68 <view>
+  28 cell {"item-key":"r25","recyclable":true} "<!----><!----> <!--[0--><!--[!--><!--]--><!--]--> <view></view>"
+    [block]
+      [block]
+    69 <view>
+  29 cell {"item-key":"e1-x y","class":"c1"} deferred ""
+  30 cell {"item-key":"e1-é","class":"c1"} deferred ""
+  31 cell {"item-key":"e1-<list-item","class":"c1"} deferred ""
+  32 cell {"item-key":"e1-c","class":"c1"} deferred ""
+  33 cell {"item-key":"e0-c","class":"off","id":"lynx-s1","main-thread:gesture":{"__isSerialized":true,"id":-2,"type":0,"config":{"minDistance":2},"callbacks":{"onUpdate":{"_c":{"mtTaps":{"_wvid":-67,"_initValue":0}},"_wkltId":"624d:a6503:3"}},"waitFor":[],"simultaneousWith":[],"continueWith":[]}} "<!----><!----><text data-o='{\\"s\\":\\"a &amp; b\\"}'><text id=\\"lynx-s1\\" bindtap>2\\n\\tlynx-s1</text><!----></text><!----><text style=\\"color: red\\"></text><!---->"
+    70 <text> {"data-o":{"s":"a & b"}}
+      71 <text> {"id":"lynx-s1"} bindEvent:tap
+        72 "2\\n\\tlynx-s1"
+    73 <text> {"style":"color: red"}
+  34 cell {"item-key":"e0-b","class":"off","id":"lynx-s1","main-thread:gesture":{"__isSerialized":true,"id":-2,"type":0,"config":{"minDistance":2},"callbacks":{"onUpdate":{"_c":{"mtTaps":{"_wvid":-67,"_initValue":0}},"_wkltId":"624d:a6503:3"}},"waitFor":[],"simultaneousWith":[],"continueWith":[]}} "<!----><!----><text data-o='{\\"s\\":\\"a &amp; b\\"}'><text id=\\"lynx-s1\\" bindtap>2\\n\\tlynx-s1</text><!----></text><!----><text style=\\"color: red\\"></text><!---->"
+    74 <text> {"data-o":{"s":"a & b"}}
+      75 <text> {"id":"lynx-s1"} bindEvent:tap
+        76 "2\\n\\tlynx-s1"
+    77 <text> {"style":"color: red"}
+  35 cell {"item-key":"e0-<list-item","class":"off","id":"lynx-s1","main-thread:gesture":{"__isSerialized":true,"id":-2,"type":0,"config":{"minDistance":2},"callbacks":{"onUpdate":{"_c":{"mtTaps":{"_wvid":-67,"_initValue":0}},"_wkltId":"624d:a6503:3"}},"waitFor":[],"simultaneousWith":[],"continueWith":[]}} "<!----><!----><text data-o='{\\"s\\":\\"a &amp; b\\"}'><text id=\\"lynx-s1\\" bindtap>2\\n\\tlynx-s1</text><!----></text><!----><text style=\\"color: red\\"></text><!---->"
+    78 <text> {"data-o":{"s":"a & b"}}
+      79 <text> {"id":"lynx-s1"} bindEvent:tap
+        80 "2\\n\\tlynx-s1"
+    81 <text> {"style":"color: red"}
+  36 cell {"item-key":"e0-é","class":"off","id":"lynx-s1","main-thread:gesture":{"__isSerialized":true,"id":-2,"type":0,"config":{"minDistance":2},"callbacks":{"onUpdate":{"_c":{"mtTaps":{"_wvid":-67,"_initValue":0}},"_wkltId":"624d:a6503:3"}},"waitFor":[],"simultaneousWith":[],"continueWith":[]}} "<!----><!----><text data-o='{\\"s\\":\\"a &amp; b\\"}'><text id=\\"lynx-s1\\" bindtap>2\\n\\tlynx-s1</text><!----></text><!----><text style=\\"color: red\\"></text><!---->"
+    82 <text> {"data-o":{"s":"a & b"}}
+      83 <text> {"id":"lynx-s1"} bindEvent:tap
+        84 "2\\n\\tlynx-s1"
+    85 <text> {"style":"color: red"}
+[block]
+  [block]
+    37 <image>
+38 <text> {"class":"two words","data-v":"lit"} bindEvent:tap
+  39 <text> {"data-o":{"s":"x y"},"main-thread:ontap":{"_c":{"mtTaps":{"_wvid":-67,"_initValue":0}},"_wkltId":"624d:a6503:1","_jsFn":{"_jsFn1":{"_isFirstScreen":true}}}}
+  40 " "
+  41 <text> {"data-v":"two words","class":"off"}
+    42 "a & b "
+    [block]
+      43 "x y"",
   "",
   "",
 ]

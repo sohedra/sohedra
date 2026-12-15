@@ -21,7 +21,7 @@ changed since.
   concept where the behavior differs (the main thread, native gestures, `overlay`,
   `accessibility-*`), never simulated; and a build error, naming the Lynx way, for a web habit that
   can't work.
-- **The Lynx peer range of Svelte ends at a minor** (`~5.59.0`), widened one minor at a time.
+- **The Lynx peer range of Svelte ends at a minor** (`~5.61.0`), widened one minor at a time.
 - **No Lynx for Web target** for now: neither a browser preview nor production web.
 - **HarmonyOS is not tested.**
 - **Lynx parts set every stable `accessibility-*` attribute that describes them,** also where an

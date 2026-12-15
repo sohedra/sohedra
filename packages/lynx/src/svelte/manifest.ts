@@ -121,9 +121,9 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		id: "attribute-effect-spread",
 		program: "runtime",
 		file: "src/internal/client/dom/elements/attributes.js",
-		anchor: "} else if (typeof value !== 'function') {",
+		anchor: "} else if (current_renderer != null || typeof value !== 'function') {",
 		reliesOn:
-			"a spread compiles to `$.attribute_effect(element, () => props)`, and a function in a spread reaches the renderer only under an `on…` name",
+			"a spread compiles to `$.attribute_effect(element, () => props)`, and a function in a spread reaches the renderer under any name",
 		test: COMPILER,
 	},
 	// What the compiler refuses, and what it crashes on
@@ -368,7 +368,7 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		id: "css-props-holder",
 		program: "runtime",
 		file: "src/compiler/phases/3-transform/client/visitors/shared/component.js",
-		anchor: "context.state.template.push_element('svelte-css-wrapper', node.start, false);",
+		anchor: "state.template.push_element('svelte-css-wrapper', node.start, false);",
 		reliesOn:
 			"a component given `--x` props is wrapped in an element tagged `svelte-css-wrapper` or `g` (`CSS_PROPS_HOLDERS`), with the component inside it: the renderer creates the wrapper as a `<view>`",
 		test: COMPILER,
@@ -548,9 +548,9 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		id: "media-query-calls-match-media",
 		program: "build",
 		file: "src/reactivity/media-query.js",
-		anchor: "const q = window.matchMedia(final_query);",
+		anchor: "const q = typeof window !== 'undefined' ? window.matchMedia(final_query) : null;",
 		reliesOn:
-			"`MediaQuery`'s constructor calls `window.matchMedia`, which neither of Lynx's threads has, so the build refuses an import of `MediaQuery`",
+			"`MediaQuery` asks `window.matchMedia`, which neither of Lynx's threads has, and without it answers its fallback forever, so the build refuses an import of `MediaQuery`",
 		test: SOURCE,
 	},
 	{
@@ -559,7 +559,7 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		file: "src/motion/index.js",
 		anchor: "export const prefersReducedMotion = /*@__PURE__*/ new MediaQuery(",
 		reliesOn:
-			"`svelte/motion` makes a `MediaQuery` when it loads, which calls `matchMedia`, so the build refuses any import of the module",
+			"`svelte/motion` makes a `MediaQuery` when it loads, whose answer means nothing on Lynx, so the build refuses any import of the module",
 		test: SOURCE,
 	},
 	{
@@ -592,8 +592,9 @@ export const SVELTE_CONTRACT: readonly ContractRow[] = [
 		id: "attribute-functions-only-as-events",
 		program: "runtime",
 		file: "src/internal/client/dom/elements/attributes.js",
-		anchor: "} else if (typeof value !== 'function') {",
-		reliesOn: "`set_attributes` passes a function on only under an `on…` name and drops any other",
+		anchor: "} else if (current_renderer != null || typeof value !== 'function') {",
+		reliesOn:
+			"`set_attributes` passes a function to a custom renderer under any name, and the renderer keeps it on the element without sending it",
 		test: SOURCE,
 	},
 ] as const;

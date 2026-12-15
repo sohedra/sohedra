@@ -28,11 +28,9 @@ export function fillEngineGaps(targets: FillTargets): void {
 }
 
 /**
- * Svelte's `on()` adds a touch, pointer or wheel listener a microtask later when no renderer is
- * current, as on the main thread, with the global `queueMicrotask`, which the main thread lacks: a
- * component's top-level `on(el, "touchstart", …)` threw there at once, and the first frame was not
- * drawn. The build points the script's own uses of the name at the same function; this fill is for
- * code it does not see.
+ * Svelte schedules work with the global `queueMicrotask` (its task queue, `await` blocks, async
+ * deriveds), which the main thread lacks. The build points the script's own uses of the name at the
+ * same function; this fill is for code it does not see.
  *
  * @workaround main-thread-queue-microtask kind=lynx-gap delete-when="Lynx's main thread has a global queueMicrotask"
  */

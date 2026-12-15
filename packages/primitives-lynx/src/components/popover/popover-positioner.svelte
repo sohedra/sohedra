@@ -99,7 +99,9 @@
 	$effect(() => {
 		if (!popup.mounted || !element || !target || facts === null) return;
 		latest = { ...asked, anchor: target, floating: element, strategy: "absolute" };
-		placeSoon(positioner.arrowElement);
+		const arrow = positioner.arrowElement;
+		// What a placement reads as it starts (the boxes Lynx reported, the page) is not kept in step.
+		untrack(() => placeSoon(arrow));
 	});
 
 	// One placement at a time: Lynx answers each measurement in turn, so a placement per scroll event

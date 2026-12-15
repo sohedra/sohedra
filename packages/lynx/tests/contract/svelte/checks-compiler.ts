@@ -40,7 +40,6 @@ function movedPlaces(markup: string): ElementPlace[] {
 
 /** Every feature Svelte refuses under a custom renderer, how it is written, and how Svelte names it. */
 const BANNED = [
-	["`bind:`", "<view bind:this={el}></view>"],
 	["`bind:`", "<input bind:value={x} />"],
 	["`transition:`", "<view transition:fn></view>"],
 	["`in:`", "<view in:fn></view>"],
@@ -58,6 +57,7 @@ const BANNED = [
 /** What the binding gives its users that the compiler must keep accepting. */
 const SUPPORTED = [
 	["{@attach}", "<view {@attach fn}></view>"],
+	["bind:this", "<view bind:this={el}></view>"],
 	["use:", "<view use:fn></view>"],
 	["class:", "<view class:on={x}></view>"],
 	["style:", "<view style:opacity={x}></view>"],
@@ -178,7 +178,7 @@ export const checks: Checks = {
 		});
 		// The exact shape the build rewrites for a bundler that is not Vite.
 		expect(js.code).toMatch(
-			/if \(import\.meta\.hot\) \{\s*(\w+) = \$\.hmr\(\1\);\s*import\.meta\.hot\.accept\(\(module\) => \{\s*(?:\$\.cleanup_styles\([^)]*\);\s*)?\1\[\$\.HMR\]\.update\(module\.default\);\s*\}\);\s*\}/,
+			/if \(import\.meta\.hot\) \{\s*(\w+) = \$\.hmr\(\1\);\s*import\.meta\.hot\.accept\(\(module\) => \{\s*(?:if \(!module\) return;\s*)?(?:\$\.cleanup_styles\([^)]*\);\s*)?\1\[\$\.HMR\]\.update\(module\.default\);\s*\}\);\s*\}/,
 		);
 	},
 

@@ -240,7 +240,7 @@
 		"oxfmt": "^0.82.0",
 		"publint": "^0.3.25",
 		"regexpu-core": "6.5.5",
-		"svelte": "~5.59.0",
+		"svelte": "~5.61.0",
 		"typescript": "^6.0.3",
 		"unorm": "1.6.0",
 		"urlpattern-polyfill": "10.1.0",
