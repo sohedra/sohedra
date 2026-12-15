@@ -250,9 +250,10 @@ package's `AGENTS.md` says how its tests are laid out; the primitives' kinds of 
   (`adb reverse tcp:3000 tcp:3000`): check first that nothing else serves there
   (`lsof -iTCP:3000 -sTCP:LISTEN`).
 - **Check the exit code, not the output**, and report each mode's numbers from that mode's own run.
-- **One retry, in CI only.** CI retries a failed browser test of `primitives-web` once and lists the
-  tests that passed only on retry. A flake is reproduced (run the file in a loop), then fixed. A
-  failure under load isn't proof: rerun the file alone before you change code for it.
+- **One retry, in CI only.** CI retries a failed browser test of `primitives-web` once, and a test
+  that passes only on retry shows as an error annotation, "Passed only on retry". A flake is
+  reproduced (run the file in a loop), then fixed. A failure under load isn't proof: rerun the file
+  alone before you change code for it.
 
 ```sh
 pnpm test                                          # every package, as CI does
@@ -268,18 +269,20 @@ The primitives run in more than one mode:
 | `primitives-core` | `test`              | Normal                           |
 | `primitives-core` | `test:async`        | Svelte's `experimental.async` on |
 | `primitives-web`  | `test`              | `ssr` and `browser (chromium)`   |
-| `primitives-web`  | `test:async`        | The same, async                  |
+| `primitives-web`  | `test:async`        | The same, async, on a slice      |
 | `primitives-web`  | `test:webkit`       | `ssr` and `browser (webkit)`     |
 | `primitives-web`  | `test:webkit:async` | The same, async                  |
 
-`pnpm test` runs only each package's `test`. `pnpm test:affected` runs `vitest related` on the
-changed files in every mode, so a change to core reaches the web's tests too. Run one mode by hand
-with `scripts/test-slot.sh pnpm -F @sohedra/primitives-web test:webkit:async switch`.
+`primitives-web`'s async modes run the `.async` files and the lifecycle, transitions, focus,
+hydration and detached-triggers files. `pnpm test` runs only each package's `test`.
+`pnpm test:affected` runs `vitest related` on the changed files in every mode, so a change to core
+reaches the web's tests too. Run one mode by hand with
+`scripts/test-slot.sh pnpm -F @sohedra/primitives-web test:webkit:async switch`.
 
 **Coverage** never drops below the package's `tests/coverage-baseline.json`; a pull request that
-raises it may raise the file. Only a whole run (a bare `pnpm test`) checks the floor. Every package
-runs `publint` on its packed package, and every public entry has type tests, run against the packed
-package on TypeScript 6.0 and later.
+raises it may raise the file. Only a whole run (a bare `pnpm test`, or CI's merged shards) checks
+the floor. Every package runs `publint` on its packed package, and every public entry has type
+tests, run against the packed package on TypeScript 6.0 and later.
 
 **CI** runs the same jobs on a ready pull request and on a push to main, on Linux with the
 repository's own Node.js; a draft runs only the checks without the build, and a change to Markdown,
@@ -287,8 +290,9 @@ repository's own Node.js; a draft runs only the checks without the build, and a 
 
 - **Checks:** zizmor, typos, `pnpm lint`, `format:check`, `check` and `build`.
 - **Tests,** in parallel jobs: core in both modes; `primitives-web` in Chromium, both modes, in
-  three shards; `@sohedra/lynx` in two shards, which leave the coverage floor to a whole local run;
-  the other packages' suites in one job; the web playground's check, build and Chromium specs.
+  three shards; `@sohedra/lynx` in two shards, whose reports a coverage job merges to check the
+  floor; the other packages' suites in one job; the web playground's check, build and Chromium
+  specs.
 - **PrimJS:** the polyfill's `test:primjs`, when a change touches the polyfill; on main, also the
   lockfile or the workflow.
 

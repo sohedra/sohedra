@@ -12,7 +12,7 @@
 #   supports, built from source with the phone's flags (modules/lynx-polyfill/scripts/primjs/).
 # - ci-passed: one result for the rest, which the ruleset requires whatever runs.
 #
-# contributing/tests.md lists what CI leaves to a run by hand. The repository allows only GitHub's
+# CONTRIBUTING.md § Tests lists what CI leaves to a run by hand. The repository allows only GitHub's
 # own actions and pnpm/setup at one commit. No job runs an agent or reads a secret, so the pnpm store
 # is cached: `checks` saves it, the others only restore it. `pnpm lint` checks the repository's own
 # rules for this file (scripts/workflows.ts).
@@ -89,7 +89,7 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           changed=$(git diff --name-only HEAD^1 HEAD)
-          if [ -n "$changed" ] && ! grep -vqE '\.md$|^(contributing|\.agents|\.claude)/' <<<"$changed"; then
+          if [ -n "$changed" ] && ! grep -vqE '\.md$|^(\.agents|\.claude)/' <<<"$changed"; then
             echo "tests=false" >> "$GITHUB_OUTPUT"
             echo "primjs=false" >> "$GITHUB_OUTPUT"
             exit 0
