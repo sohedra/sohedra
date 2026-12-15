@@ -1,8 +1,7 @@
 # Tests
 
 A map of every test in the repo: what each kind covers, where it runs, and the exact command. CI is
-in `.github/workflows/ci.yml`: a pull request runs the checks and the tests of the packages it
-changes, on Linux, with the web primitives in Chromium; main and a nightly run run everything.
+in `.github/workflows/ci.yml` and runs every package's suite on Linux, in Chromium ([§ CI](#ci)).
 
 ## Before you run anything
 
@@ -14,7 +13,9 @@ changes, on Linux, with the web primitives in Chromium; main and a nightly run r
   (`adb reverse tcp:3000 tcp:3000`): before you start it, check that no other session serves there
   (`lsof -iTCP:3000 -sTCP:LISTEN`), so a phone never loads another session's page.
 - **Check the exit code, not the output.** `echo $?` after the command, or `&& echo passed`.
-- **No retries.** A flake is reproduced (run the file in a loop), then fixed. It is never retried.
+- **One retry, in CI only.** CI retries a failed browser test of `primitives-web` once, and its
+  summary lists the tests that passed only on retry; nothing else retries. A flake is reproduced
+  (run the file in a loop), then fixed.
 - **Report each mode's numbers from that mode's own run.**
 
 Run from the repository root:
@@ -265,8 +266,8 @@ pnpm -F @sohedra/lynx check
 
 `modules/lynx-polyfill/tests/`: `unit`, `contract`, `package` and `speed` in `pnpm test` (`speed`,
 whose limits are times, runs on CI's Linux runner only); the WPT and test262 suites on PrimJS in
-`test:primjs`, which CI runs nightly and on pushes to main that change the polyfill: run them
-yourself before a pull request that does. Read `modules/lynx-polyfill/AGENTS.md` first.
+`test:primjs`, which CI runs when a change touches the polyfill, the lockfile or the workflow. Read
+`modules/lynx-polyfill/AGENTS.md` first.
 
 ## Coverage and package checks
 
@@ -275,6 +276,41 @@ yourself before a pull request that does. Read `modules/lynx-polyfill/AGENTS.md`
   a whole run (a bare `pnpm test`) checks the floor: a run of one file measures part of the suite.
 - Every package runs `publint` on its packed package. Every public entry has type tests, run against
   the packed package on TypeScript 6.0 and later.
+
+## CI
+
+A ready pull request and a push to main run the same jobs, on Linux with the repository's own
+Node.js; a draft runs only the checks without the build, and a change to the docs alone (Markdown,
+`contributing/`, `.agents/`, `.claude/`) skips the tests.
+
+- **Checks:** zizmor, typos, `pnpm lint`, `format:check`, `check` and `build`.
+- **Tests,** in parallel jobs: core in both modes; `primitives-web` in Chromium, both modes, in
+  three shards; `@sohedra/lynx` in two shards, which leave the coverage floor to a whole local run;
+  the other packages' suites in one job; the web playground's check, build and Chromium specs.
+- **PrimJS:** the polyfill's `test:primjs`, when a change touches the polyfill, the lockfile or the
+  workflow.
+
+What CI doesn't run, run by hand when a change reaches it:
+
+```sh
+# primitives-web in WebKit and Firefox, both modes
+scripts/test-slot.sh pnpm -F @sohedra/primitives-web test:webkit
+scripts/test-slot.sh pnpm -F @sohedra/primitives-web test:webkit:async
+scripts/test-slot.sh pnpm -F @sohedra/primitives-web exec vitest run --project ssr --project "browser (firefox)"
+scripts/test-slot.sh pnpm -F @sohedra/primitives-web exec vitest run --mode async --project ssr --project "browser (firefox)"
+# the web playground in WebKit
+scripts/test-slot.sh pnpm -F @sohedra/playground-web test:e2e --project webkit
+# more generated pages, with a new seed each time
+GENERATED_RUNS=300 GENERATED_SEED=<n> pnpm -F @sohedra/lynx test tests/threads/generated
+# @sohedra/opentui with Bun on the path, and on the oldest Node.js it claims (26.4.0)
+REQUIRE_BUN=true pnpm -F @sohedra/opentui test
+(cd packages/binding-opentui && ./node_modules/.bin/vitest run)
+# @sohedra/lynx packed and installed into a fresh app, on each Node.js line it claims;
+# --versions floor with pnpm on Node.js 22.22.2
+node packages/lynx/scripts/consumer.ts --manager <pnpm|npm|yarn|bun> [--versions newest|floor]
+```
+
+macOS and Windows: `pnpm test` on that system.
 
 ## Reading a failure
 

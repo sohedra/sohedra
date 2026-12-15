@@ -1,6 +1,6 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"description": "Renovate opens pull requests that merge themselves once CI passes for dev dependencies' minor and patch updates and for the workflows' actions, zizmor, typos and Bun, and pull requests that wait for a person for pnpm/setup and lockfile maintenance. The polyfill folder's packages open one pull request that waits for a person. Everything else waits on the Dependency Dashboard: peers of each binding and their dev copies, Svelte in the primitives packages, Lynx, majors, runtime dependencies, pnpm, Node.js. svelte-without-renderers never updates. Security fixes keep Renovate's default: they open a pull request at once, whatever the rule; only a dev dependency's merges itself.",
+	"description": "Renovate opens one weekly pull request that merges itself once CI passes for dev dependencies' minor and patch updates and the workflows' actions, zizmor and typos, and pull requests that wait for a person for pnpm/setup and lockfile maintenance. The polyfill folder's packages open one pull request that waits for a person. Everything else waits on the Dependency Dashboard: peers of each binding and their dev copies, Svelte in the primitives packages, Lynx, majors, runtime dependencies, pnpm, Node.js. svelte-without-renderers never updates. Security fixes keep Renovate's default: they open a pull request at once, whatever the rule; only a dev dependency's merges itself.",
 	"extends": ["github>sohedra/.github:renovate-preset"],
 	"dependencyDashboardApproval": true,
 	"dependencyDashboard": {
@@ -33,17 +33,18 @@
 	],
 	"packageRules": [
 		{
-			"description": "Minor and patch updates of dev dependencies open a pull request that merges itself once CI passes.",
+			"description": "Minor and patch updates of dev dependencies go into the weekly pull request of non-major updates, which merges itself once CI passes.",
 			"matchDepTypes": ["devDependencies"],
 			"matchUpdateTypes": ["minor", "patch"],
+			"groupName": "non-major",
 			"dependencyDashboardApproval": false,
 			"automerge": true
 		},
 		{
-			"description": "The workflows' actions, zizmor, typos, and Bun (read from pnpm/setup's runtime input) update in one pull request that merges itself once CI passes, except a major.",
+			"description": "The workflows' actions, zizmor and typos go into the same weekly pull request, except a major.",
 			"matchFileNames": [".github/workflows/**"],
 			"matchUpdateTypes": ["minor", "patch", "digest"],
-			"groupName": "GitHub Actions",
+			"groupName": "non-major",
 			"dependencyDashboardApproval": false,
 			"automerge": true
 		},

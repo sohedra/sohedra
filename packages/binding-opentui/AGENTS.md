@@ -36,5 +36,5 @@ renderables in the same process, on Bun or on Node.js. Apache-2.0, credits in `N
   and read the frame; `tests/app/` mount components with `render`; `tests/build/` compile markup;
   `tests/loaders/` run `tests/fixtures/app/` on Node.js and, where it is installed, Bun. OpenTUI's
   core is native code, through Node's FFI: each test file runs in a process of its own, with
-  `--experimental-ffi` for Node.js before 26.13. CI runs them on Node.js 26.4.0 and with Bun (the
-  `opentui` job).
+  `--experimental-ffi` for Node.js before 26.13. For Node.js 26.4.0 and Bun, see
+  `contributing/tests.md` § CI.

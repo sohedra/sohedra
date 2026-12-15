@@ -36,8 +36,8 @@ function workflow(options: { on?: string; permissions?: string; job?: string } =
 }
 
 /** The problems of a repository whose only file is workflow `text`. */
-const problemsOf = (text: string, more: Record<string, string> = {}): string[] =>
-	checkWorkflows(repository({ ".github/workflows/ci.yml": text, ...more }));
+const problemsOf = (text: string): string[] =>
+	checkWorkflows(repository({ ".github/workflows/ci.yml": text }));
 
 describe("a workflow", () => {
 	it("passes with read-only permissions, actions pinned by commit, and a time limit", () => {
@@ -146,40 +146,6 @@ describe("a workflow that runs some jobs only for a draft and cancels older runs
 			"cancel-in-progress: false",
 		);
 		expect(problemsOf(text)).toEqual([]);
-	});
-});
-
-describe("the Node.js lines a package claims", () => {
-	const manifest = JSON.stringify({
-		name: "@sohedra/x",
-		engines: { node: "^22.22.2 || ^24.15.0" },
-	});
-	/** A job whose matrix runs `nodes`, written as the YAML of a list item each. */
-	const runs = (...nodes: string[]) =>
-		`    timeout-minutes: 10\n    strategy:\n      matrix:\n        include:\n${nodes.map((node) => `          - node: ${node}\n`).join("")}    steps:\n      - uses: ${CHECKOUT}\n`;
-
-	it("pass when a job's matrix runs each line, and the oldest version claimed", () => {
-		const job = runs("22", '"24"', "22.22.2");
-		expect(problemsOf(workflow({ job }), { "packages/x/package.json": manifest })).toEqual([]);
-	});
-
-	it("count a version of a line as that line", () => {
-		const job = runs("22.22.2", "24.x");
-		expect(problemsOf(workflow({ job }), { "packages/x/package.json": manifest })).toEqual([]);
-	});
-
-	it("fail when no job runs one of them", () => {
-		const job = runs("22.22.2");
-		expect(problemsOf(workflow({ job }), { "packages/x/package.json": manifest })).toEqual([
-			"packages/x/package.json claims Node.js 24 in engines.node, which no CI job runs. Add it to a job's node matrix.",
-		]);
-	});
-
-	it("fail when no job runs the oldest version claimed", () => {
-		const job = runs("22", "24");
-		expect(problemsOf(workflow({ job }), { "packages/x/package.json": manifest })).toEqual([
-			"packages/x/package.json claims Node.js 22.22.2 and later, which no CI job runs exactly. Add node: 22.22.2 to a job's matrix.",
-		]);
 	});
 });
 
