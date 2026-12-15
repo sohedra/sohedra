@@ -69,6 +69,9 @@
 		return popup.joinPopupTree(nodeId, parentNode);
 	});
 
+	// The popup reads its position from this Positioner while it is rendered.
+	$effect(() => popup.positionerClaim.claim({}, positioner));
+
 	// What Lynx reported that the position depends on, compared by value: the popup reported again
 	// at a new place but the same size gives the same facts.
 	const facts = $derived(

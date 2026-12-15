@@ -25,21 +25,12 @@ const pushedLayout =
 
 /** Files one platform has in a folder another platform has too, keyed `<package>/<path>`. */
 const PLATFORM_ONLY: Record<string, string> = {
-	...only("primitives-web", "components/popover", todo, [
-		"popover-attributes.ts",
-		"popover-backdrop.svelte",
-		"popover-close.svelte",
-		"popover-description.svelte",
-		"popover-title.svelte",
-		"popover-viewport.svelte",
-	]),
-	...only("primitives-opentui", "components/popover", "todo: Lynx's Popover lacks these parts.", [
-		"popover-backdrop.svelte",
-		"popover-close.svelte",
-		"popover-description.svelte",
-		"popover-title.svelte",
-		"popover-viewport.svelte",
-	]),
+	...only(
+		"primitives-web",
+		"components/popover",
+		"Data attributes and CSS variables are the web's styling hooks.",
+		["popover-attributes.ts"],
+	),
 	...only(
 		"primitives-web",
 		"components/tabs",

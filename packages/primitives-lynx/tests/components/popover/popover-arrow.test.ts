@@ -3,7 +3,7 @@
 import { render } from "@sohedra/lynx/testing";
 import { describe, expect, it, vi } from "vitest";
 
-import { byId } from "../../kit/kit-layout.js";
+import { byId, report } from "../../kit/kit-layout.js";
 import { openOuter } from "../../kit/kit-popover.js";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
 import PopoverParts from "./fixtures/popover-parts.svelte";
@@ -37,6 +37,26 @@ describe("Popover.Arrow", () => {
 			});
 		},
 	);
+
+	it("follows a new size on Android", async () => {
+		const { lynx } = await render(PopoverDemo, { lynx: { systemInfo: { platform: "Android" } } });
+		await openOuter(lynx);
+		const arrow = byId("outer-arrow");
+		await vi.waitFor(() => expect(arrow.getAttribute("style")).toContain("left: 93px"));
+		await report(arrow, { left: 93, top: 92, width: 24, height: 24 }, lynx);
+		await vi.waitFor(() => expect(arrow.getAttribute("style")).toContain("left: 87px"));
+	});
+
+	it("stays in place when iOS reports its transformed box", async () => {
+		const { lynx } = await render(PopoverDemo, { lynx: { systemInfo: { platform: "iOS" } } });
+		await openOuter(lynx);
+		const arrow = byId("outer-arrow");
+		await vi.waitFor(() => expect(arrow.getAttribute("style")).toMatch(/left: \d/));
+		const placed = arrow.getAttribute("style");
+		await report(arrow, { left: 90, top: 92, width: 17, height: 17 }, lynx);
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(arrow.getAttribute("style")).toBe(placed);
+	});
 
 	it("passes its state to its children", async () => {
 		const { lynx } = await render(PopoverParts);

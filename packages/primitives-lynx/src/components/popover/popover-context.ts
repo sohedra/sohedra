@@ -1,6 +1,6 @@
 // Popover's contexts, typed for Lynx. Popover.Root sets its store and the popup tree,
 // Popover.Portal its store, Popover.Positioner its store and the popup's node in the tree, for the
-// popovers nested in it.
+// popovers nested in it, Popover.Popup its popover's store.
 import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
 import type { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
 import type { PopupTree } from "@sohedra/primitives-core/foundation/popup-base";
@@ -18,6 +18,12 @@ export const PopoverPortalContext = defineContext<PopupPortalStore<LynxTypes>>("
 /** The Positioner a part sits in: Popover.Positioner sets its measured state. */
 export const PopoverPositionerContext =
 	defineContext<PositionerStore<LynxTypes>>("Popover.Positioner");
+
+/**
+ * The Popup a part sits in: Popover.Popup sets its popover's store. A Close part counts only
+ * inside one (a modal popover traps focus only with a Close part inside its Popup).
+ */
+export const PopoverPopupContext = defineContext<PopoverStore<unknown, LynxTypes>>("Popover.Popup");
 
 /** The popup tree: the outermost Popover.Root makes it, and the nested ones join it. */
 export const PopupTreeContext = defineContext<
