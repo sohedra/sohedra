@@ -185,6 +185,9 @@ importers:
 
   .:
     devDependencies:
+      '@rstest/core':
+        specifier: ^0.12.6
+        version: 0.12.6(core-js@3.51.0)(jsdom@31.2.0)
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12

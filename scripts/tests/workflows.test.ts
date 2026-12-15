@@ -4,9 +4,9 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "@rstest/core";
 
-import { checkWorkflows } from "../../../../../scripts/workflows.ts";
+import { checkWorkflows } from "../workflows.ts";
 
-const REPO = path.resolve(import.meta.dirname, "../../../../..");
+const REPO = path.resolve(import.meta.dirname, "../..");
 const CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1";
 const folders: string[] = [];
 

@@ -5,13 +5,9 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "@rstest/core";
 
-import {
-	readWorkarounds,
-	scanRepository,
-	workaroundList,
-} from "../../../../../scripts/workarounds.ts";
+import { readWorkarounds, scanRepository, workaroundList } from "../workarounds.ts";
 
-const REPO = fileURLToPath(new URL("../../../../../", import.meta.url));
+const REPO = fileURLToPath(new URL("../../", import.meta.url));
 
 /** The problems found in one source file, the lines joined with newlines. */
 const problems = (...lines: string[]): string[] =>

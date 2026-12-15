@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "@rstest/core";
 
-import { lowered, readCoverageBaseline } from "../../../../../scripts/coverage-baseline.ts";
+import { lowered, readCoverageBaseline } from "../coverage-baseline.ts";
 
 const folders: string[] = [];
 

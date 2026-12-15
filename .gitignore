@@ -11,6 +11,9 @@ vite.config.*.timestamp-*
 # Vitest failure screenshots
 .vitest/
 
+# Rstest shard reports, which `rstest merge-reports` merges
+.rstest-reports/
+
 # Cloudflare (docs)
 .wrangler/
 
