@@ -1,4 +1,4 @@
-import type { LynxNode } from "@sohedra/lynx/elements";
+import type { LynxCommonEvent, LynxNode } from "@sohedra/lynx/elements";
 import type { PlatformTypes, TextDirection } from "@sohedra/primitives-core/foundation/kernel";
 import type { Snippet } from "svelte";
 
@@ -35,3 +35,11 @@ export type SohedraComponentProps<Attributes, State> = Omit<Attributes, "childre
 	/** The part's content, given the part's state. */
 	children?: Snippet<[{ state: State }]> | undefined;
 };
+
+/** The props `useFocusRecord` puts on a focusable part's element. */
+export interface FocusRecordProps {
+	/** Records that focus moved to the element. */
+	readonly onfocus: (event: LynxCommonEvent) => void;
+	/** Records that focus left the element, for a place Lynx doesn't say. */
+	readonly onblur: () => void;
+}
