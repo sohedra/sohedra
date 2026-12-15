@@ -1,8 +1,8 @@
 // Every component of the primitives packages has the test files its kind needs, named by the scheme
-// in contributing/tests.md. A component without one lists it in its package's
-// `tests/coverage-exemptions.json` with a reason, or "todo: …" for coverage still to write; a test
-// file off the scheme is listed as `scheme:<file>`. An exemption for a kind the component now has,
-// or for a file that follows the scheme, fails too, so the file only shrinks.
+// in contributing/tests.md. A component without one lists it under "coverage" in its package's
+// `exemptions.json` with a reason, or "todo: …" for coverage still to write; a test file off the
+// scheme is listed as `scheme:<file>`. An exemption for a kind the component now has, or for a file
+// that follows the scheme, fails too, so the list only shrinks.
 //
 //   node scripts/primitives-tests.ts          check
 //   node scripts/primitives-tests.ts --list   what each component is missing
@@ -54,7 +54,7 @@ const PLATFORM_FIXTURES: Record<string, string[]> = {
 	"primitives-opentui": ["demo"],
 } satisfies Record<PlatformPackage, string[]>;
 const MAX_LINES = 600;
-const EXEMPTIONS = "tests/coverage-exemptions.json";
+const EXEMPTIONS = "exemptions.json";
 
 type Exemptions = Record<string, Record<string, string>>;
 
@@ -78,7 +78,9 @@ export function checkPrimitivesTests(root: string): string[] {
 		if (existsSync(join(dir, EXEMPTIONS))) {
 			try {
 				// Boundary: JSON has no type; the shape is checked below.
-				exemptions = JSON.parse(readFileSync(join(dir, EXEMPTIONS), "utf8")) as Exemptions;
+				exemptions =
+					(JSON.parse(readFileSync(join(dir, EXEMPTIONS), "utf8")) as { coverage?: Exemptions })
+						.coverage ?? {};
 			} catch {
 				problems.push(`${file} is not JSON.`);
 				continue;
@@ -90,7 +92,7 @@ export function checkPrimitivesTests(root: string): string[] {
 			for (const [kind, has] of kinds) {
 				if (!has && !exempt[kind]) {
 					problems.push(
-						`packages/${pkg}: ${component} has no ${kind}. Add it, or a reason to ${file}.`,
+						`packages/${pkg}: ${component} has no ${kind}. Add it, or a reason under "coverage" in ${file}.`,
 					);
 				}
 				if (has && exempt[kind]) {
