@@ -777,25 +777,29 @@ commands and modes are in [CONTRIBUTING.md § Tests](../../CONTRIBUTING.md#tests
   through `#lib`. Render with `vitest-browser-svelte`; find by role and accessible name, a test id
   only for a part with no role; act with `userEvent` (a synthetic event only when no input can make
   it, with a comment saying why); assert with `await expect.element(…)`. Time that is behavior runs
-  on fake timers that fake only the clocks, so frames stay real; anything else waits for a state.
-  `<x>.a11y.test.ts` runs axe in each state; `<x>.ssr.test.ts` checks the server output and
-  `<x>.hydration.test.ts` fails on any mismatch warning. Engines are gated with `it.skipIf(…)` and a
-  reason, never by file name.
+  on fake timers that fake only the clocks, so frames stay real; anything else waits for a state. A
+  component should have `<x>.a11y.test.ts`, which runs axe in each state, `<x>.ssr.test.ts`, which
+  checks the server output, and `<x>.hydration.test.ts`, which fails on any mismatch warning.
+  `tests/index.exports.test.ts` checks every entry's exports from one table. Engines are gated with
+  `it.skipIf(…)` and a reason, never by file name.
 - **Lynx** runs on the binding's engine fake with `svelteLynx()` and `@sohedra/lynx/testing`, and
   plays Lynx's layout with `report()` (`tests/kit/kit-layout.ts`). What only a phone shows (layout,
   animation, real touches, screen readers) is checked on the playground with Lynx Explorer.
 - **Shared suites** write a family's cases once, in the family's words; each member runs the suite
   with its own setup, whose type says what the fixture must contain. They live in each platform's
-  `tests/conformance/`: the part contract every part runs (`describeConformance`), and the checked
-  control, popup, detached triggers, field control, list, positioner and viewport suites. Lynx runs
-  its own twin of the part contract, with the web's case titles.
+  `tests/conformance/`: the part contract every part runs (`describeConformance`; on the web the
+  parts in `FULL_CONTRACT`, one per renderer and setup option, run all of it, and the rest run their
+  element, axe, handlers and state attributes), and the checked control, popup, detached triggers,
+  field control, list, positioner and viewport suites. Lynx runs its own twin of the part contract,
+  with the web's case titles.
 - **File names** mirror the source: `<x>-store.svelte.test.ts` and `<x>-rules.test.ts` in core;
   `<x>-<part>.test.ts`, `<x>-<part>.<topic>.test.ts` and `<x>.<topic>.test.ts` on a platform, plus
-  `<x>.conformance`, `.a11y`, `.ssr`, `.hydration` and `.exports` tests on the web; fixtures in one
-  flat `fixtures/` (`<x>-demo.svelte`, `<x>-page.svelte`, `<x>-<scenario>.svelte`). Topics are a
-  closed list in `scripts/primitives-tests.ts`, which also checks that each component has its kinds
-  of test (`node scripts/primitives-tests.ts --list`); a missing one is listed under `coverage` in
-  the package's `exemptions.json` with a reason or `todo:`.
+  `<x>.conformance`, `.a11y`, `.ssr` and `.hydration` tests on the web, and `.exports` for type
+  tests; fixtures in one flat `fixtures/` (`<x>-demo.svelte`, `<x>-page.svelte`,
+  `<x>-<scenario>.svelte`). Topics are a closed list in `scripts/primitives-tests.ts`, which also
+  checks that each component has its kinds of test and lists the kinds it should add
+  (`node scripts/primitives-tests.ts --list`); a missing one is listed under `coverage` in the
+  package's `exemptions.json` with a reason or `todo:`.
 - **A test file** starts with a comment that says what it covers, then `describe("<X>.<Part>")` ›
   `describe("<prop or situation>")` › `it("<sentence>")`: plain present-tense titles of what the
   user or the store sees, one behavior per test. Helpers go in `tests/kit/kit-<idea>.ts` once three
