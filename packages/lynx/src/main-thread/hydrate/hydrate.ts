@@ -68,7 +68,7 @@ export function hydrate(options: {
 			if (!plan.unsure.has(id)) carried.push({ element, values });
 		}
 		functions.carry(carried);
-		const hydrated = adoptFrame({ frame, applier, rendered, plan });
+		const hydrated = adoptFrame({ frame, applier, rendered, plan, functions });
 		functions.adopt(kept);
 		return { kind: "adopted", hydrated, rendered, propsIds: plan.propsIds };
 	} catch (error) {
