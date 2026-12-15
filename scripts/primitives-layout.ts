@@ -37,6 +37,8 @@ const NAMED_EXPORT = /^export\s+(?:async\s+)?(?:function\s+|const\s+)((?:use|att
 const EXEMPTIONS: Record<string, string> = {
 	"packages/primitives-web/src/foundation/button/button-semantics.ts#useButton":
 		"The pressable-part wiring is named for the element it makes, a button; the file for what it holds, button semantics.",
+	"packages/primitives-opentui/src/foundation/button/button-semantics.ts#useButton":
+		"The pressable-part wiring is named for the element it makes, a button; the file for what it holds, button semantics.",
 	"packages/primitives-web/src/foundation/kernel/kernel-claim.svelte.ts#useClaimedId":
 		"A claim's second side: `attachClaim` makes the claim and `useClaimedId` hands out the claimed id, one idea in one file.",
 	"packages/primitives-web/src/foundation/kernel/kernel-claim.svelte.ts#attachRenderedId":
