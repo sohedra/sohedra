@@ -1,6 +1,7 @@
 // What Lynx pushes about layout, kept so placement can read it at once: a `layoutchange` gives an
 // element's box in page coordinates, and nothing else does on the background thread without waiting.
 import type { LynxLayoutChangeEvent, LynxNode } from "@sohedra/lynx/elements";
+import { systemInfo } from "@sohedra/lynx/host";
 import { SvelteMap } from "svelte/reactivity";
 
 import type { PageRect } from "./kernel-types.js";
@@ -17,6 +18,15 @@ export function keepLayout(event: LynxLayoutChangeEvent): void {
 		return;
 	}
 	layout.set(event.currentTarget, { x: left, y: top, width, height });
+}
+
+// On iOS a new element's first report leaves its transform out and the later ones don't: a 12px
+// arrow turned 45° reads 17px, off centre. One kept mounted while hidden reads 17px at once.
+/** @workaround layoutchange-transform kind=lynx-bug delete-when="every layoutchange on iOS leaves the element's own transform out" */
+/** A `layoutchange` handler for an element users transform: on iOS it keeps the first box only. */
+export function keepUntransformedLayout(event: LynxLayoutChangeEvent): void {
+	if (systemInfo.current.platform === "iOS" && layout.get(event.currentTarget)?.width) return;
+	keepLayout(event);
 }
 
 /** The page's size, from the page's own `layoutchange`, and how many times it has scrolled. */

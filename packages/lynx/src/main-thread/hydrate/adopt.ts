@@ -1,9 +1,10 @@
 // Hydration's changes, once the match has decided them (./match.ts): the page's applier takes the
 // drawn elements under the background's ids, with what differs written over them, and makes in
-// place what differs more. A list keeps the cells Lynx holds; a cell it handed back is let
-// go of, and is made from the background's text when Lynx asks for it again. Then the events the
-// first frame heard are replayed through the background's handlers, except those on an element the
-// match did not adopt (it was made again) or is not sure of (it wrote an attribute over).
+// place what differs more. A list keeps the cells Lynx holds; a cell it handed back is let go of,
+// with the calls its functions made, and is made from the background's text when Lynx asks for it
+// again. Then the events the first frame heard are replayed through the background's handlers,
+// except those on an element the match did not adopt (it was made again) or is not sure of (it
+// wrote an attribute over).
 
 import { LIST_ITEM_INFO, OpCode, ROOT_ID } from "../../wire/index.ts";
 import type { CallItem, ListItemInfo, Op } from "../../wire/index.ts";
@@ -12,7 +13,9 @@ import type { EarlyEvent, Frame } from "../frame/draw.ts";
 import { elementsOf } from "../frame/html.ts";
 import type { DrawnNode } from "../frame/html.ts";
 import type { HeldCall } from "../functions/background-calls.ts";
+import type { FunctionsPage } from "../functions/page.ts";
 import { mainThread } from "../globals.ts";
+import type { LynxElement } from "../globals.ts";
 import type { AdoptedItems, HeldCell } from "../lists.ts";
 import type { Plan } from "./match.ts";
 import { opsOf } from "./rendered.ts";
@@ -47,8 +50,9 @@ export function adoptFrame(options: {
 	applier: Applier;
 	rendered: Rendered;
 	plan: Plan;
+	functions: FunctionsPage;
 }): Hydrated {
-	const { frame, applier, rendered, plan } = options;
+	const { frame, applier, rendered, plan, functions } = options;
 	const drawnApplier = frame.applier;
 	const ids = new Map<number, number>();
 
@@ -63,7 +67,13 @@ export function adoptFrame(options: {
 		for (const cell of held.values()) {
 			if (kept.has(cell.id)) continue;
 			if (cell.attached) mainThread.__RemoveElement(listElement, cell.element);
-			applyAll(drawnApplier, frame.releaseOps(cell.id));
+			const ops = frame.releaseOps(cell.id);
+			functions.letGo(
+				ops
+					.map((op) => drawnApplier.element(op[1]))
+					.filter((element): element is LynxElement => element !== undefined),
+			);
+			applyAll(drawnApplier, ops);
 		}
 		// Lynx's requests for deferred rows wait on, for the background's rows at the same places.
 		const waiting = new Map(

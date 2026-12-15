@@ -1,8 +1,7 @@
 // The package as an app gets it: packed as it is published, installed into a fresh app
 // (tests/fixtures/consumer) with one package manager, then the app's production build and its tests
-// under both test presets. CI runs it with pnpm on each Node.js line the package supports, with each
-// other package manager it supports on the newest line, with pnpm on Windows, and once at the floor
-// of every range.
+// under both test presets. Run it by hand with pnpm on each Node.js line the package supports, with
+// each other package manager it supports on the newest line, and once at the floor of every range.
 //
 //   node scripts/consumer.ts --manager <pnpm|npm|yarn|bun> [--versions newest|floor]
 //                            [--tarball <file or folder>] [--keep]
@@ -10,8 +9,8 @@
 // `--versions newest` (the default) installs what each range resolves to today. `--versions floor`
 // installs each peer, and each dependency of the package, at the lowest version its range allows
 // (pnpm only), and checks that each is. `--tarball` installs a package packed before (`pnpm pack`;
-// the file, or a folder holding one), where this script would build and pack it itself: CI packs
-// with the repository's Node.js and runs the app on another.
+// the file, or a folder holding one), where this script would build and pack it itself: pack with
+// the repository's Node.js to run the app on another.
 //
 // The app is made in a new folder of the system's temporary folder, outside this repository so that
 // nothing resolves from its `node_modules`, and removed after a pass unless `--keep` is given.

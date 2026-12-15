@@ -28,15 +28,24 @@
 
 	<Popover.Root bind:open={outer} {onOpenChange}>
 		<Popover.Trigger id="outer-trigger"><text>Open the popover</text></Popover.Trigger>
-		<Popover.Popup arrow {side}>
-			<text>Outer popover</text>
-			<Popover.Root bind:open={inner}>
-				<Popover.Trigger id="inner-trigger"><text>Open the nested one</text></Popover.Trigger>
-				<Popover.Popup side="right">
-					<view id="inner-content"><text>Nested popover</text></view>
+		<Popover.Portal>
+			<Popover.Positioner id="outer-positioner" {side}>
+				<Popover.Popup>
+					<Popover.Arrow id="outer-arrow" />
+					<text>Outer popover</text>
+					<Popover.Root bind:open={inner}>
+						<Popover.Trigger id="inner-trigger"><text>Open the nested one</text></Popover.Trigger>
+						<Popover.Portal>
+							<Popover.Positioner side="right">
+								<Popover.Popup>
+									<view id="inner-content"><text>Nested popover</text></view>
+								</Popover.Popup>
+							</Popover.Positioner>
+						</Popover.Portal>
+					</Popover.Root>
 				</Popover.Popup>
-			</Popover.Root>
-		</Popover.Popup>
+			</Popover.Positioner>
+		</Popover.Portal>
 	</Popover.Root>
 
 	<view id="outside"><text>Outside</text></view>

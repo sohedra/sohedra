@@ -15,8 +15,10 @@ binding (`@sohedra/lynx`). Private. So far it holds Popover, Switch, Tabs and Di
 - **State reaches `children`:** a part on an element renders `children` with `{ state }`, as the
   web's parts do. A part that places or hides its view writes its `style` first and the user's after
   it; hiding (`display: none`) comes last.
-- **A popup draws in its own `<overlay>`** at the page's root (`foundation/portal`): Lynx crashed
-  removing an overlay nested in another's (Android, 2026-12-11).
+- **A popup's Portal draws its view in its own `<overlay>`** at the page's root
+  (`foundation/portal`): Lynx crashed removing an overlay nested in another's (Android, 2026-12-11).
+  On a phone that view fills the screen and lets a tap through; the Positioner sets
+  `event-through={false}` so the popup takes its taps.
 - **A keyboard on a desktop:** a pressable part takes `useButton` (a tap, and Enter and Space), a
   roving item `useRovingFocusItem` (the arrows, Home and End), with W3C key names
   (`foundation/press`, `foundation/move`). Each focusable element feeds the focus record itself

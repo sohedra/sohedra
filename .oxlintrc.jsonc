@@ -65,6 +65,8 @@
 		"import/namespace": "off",
 		// False alarms on methods that use closures, not `this`
 		"typescript/unbound-method": "off",
+		// `void store.value` reads a value only so the effect around it tracks it
+		"typescript/no-meaningless-void-operator": "off",
 		// Shared suites branch on their options
 		"vitest/no-conditional-tests": "off",
 		// Would require type parameters on every `vi.fn()`

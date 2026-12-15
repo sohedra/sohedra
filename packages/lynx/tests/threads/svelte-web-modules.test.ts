@@ -4,16 +4,23 @@
 // their import in the app's code; this test pins what each does at run time, for a library's code,
 // which the build does not check.
 //
-// The test page runs in jsdom, which has a `window` with no `matchMedia`: on the background these
-// modules throw a `TypeError` there, where Lynx's background, which has no `window`, throws a
-// `ReferenceError` (not checked on a device). The main thread's copies are Svelte's server modules,
-// which read no `window`.
+// The test page runs in jsdom, whose `matchMedia` (newer versions have one) is taken away here, as
+// Lynx has none: on the background these modules throw a `TypeError` there, where Lynx's
+// background, which has no `window`, throws a `ReferenceError` (not checked on a device). The main
+// thread's copies are Svelte's server modules, which read no `window`.
 
-import { describe, expect, it } from "@rstest/core";
+import { afterAll, beforeAll, describe, expect, it, rs } from "@rstest/core";
 
 import Absent from "../fixtures/threads/modules/Absent.svelte";
 import { startSveltePage } from "./svelte-page.ts";
 import type { FirstFrameCopy } from "./svelte-page.ts";
+
+beforeAll(() => {
+	rs.stubGlobal("matchMedia", undefined);
+});
+afterAll(() => {
+	rs.unstubAllGlobals();
+});
 
 const background = {
 	motion: () => import("../fixtures/threads/modules/Motion.svelte"),
