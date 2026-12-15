@@ -15,5 +15,5 @@ pnpm -F @sohedra/primitives-lynx test
 pnpm -F @sohedra/primitives-lynx test:async
 ```
 
-They run on the binding's engine fake, both of Lynx's threads in Node. `contributing/tests.md` has
-every kind of test and when each runs.
+They run on the binding's engine fake, both of Lynx's threads in Node. `CONTRIBUTING.md` § Tests has
+the commands, and `packages/primitives-core/ARCHITECTURE.md` § Tests every kind of test.

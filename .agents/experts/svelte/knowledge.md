@@ -29,6 +29,10 @@ parser).
 - `$props()` destructures props, with defaults and `...rest`; props stay reactive when destructured.
   `$props.id()` (5.20) gives an id stable across server and client. Type them with an
   `interface Props` (here, a named `<X><Part>Props` type) declared above.
+- A `$derived` that calls a props function for one prop depends on every prop it returns, so a prop
+  that a reader of the store derives from can close a cycle (a field's name read through its
+  control's link). Give each prop its own derived, read a guard before the value it guards, and
+  return a prop that would loop as a getter.
 - `$bindable()` marks a prop the parent can `bind:`. Without `bind:`, the parent's value only flows
   down, and a local write diverges until the parent passes a new value.
 - Runes classes: `$state` and `$derived` fields are Svelte's own way to share reactive state.
@@ -53,6 +57,10 @@ A read becomes a dependency exactly when a reaction is running and no `untrack` 
 | A listener we add with `addEventListener`, for an event a reaction fires synchronously (`focus()`, `click()`, `dispatchEvent`, a removal that fires `blur`) | Yes, by that reaction |
 | A listener added with `on()` from `svelte/events`, for any event                                                                                            | No                    |
 
+A function is tracked where it runs, not where it is written: a callback that one path calls from a
+promise and another synchronously inside an effect is tracked on the second path, and a store built
+inside a `$derived`, an effect or an attachment runs its constructor tracked.
+
 `untrack(fn)` only turns tracking off around `fn`, and `$effect.tracking()` is the same condition,
 so it tells you exactly whether an `untrack` at that spot does anything.
 
@@ -73,6 +81,10 @@ re-runs it, even when the callback is skipped: return a cleanup instead.
 - Snippets (`{#snippet name(args)}`) replace slots; `children` is the default snippet, rendered with
   `{@render children?.()}`; typed `Snippet<[Args]>`.
 - `<svelte:element this={tag}>` renders a dynamic element.
+- A keyed `{#each}` throws `each_key_duplicate` on a duplicate key in every build, production too.
+  Key by identity, never by text a user or a server can repeat; a key of `index` is no key.
+- Svelte's `autofocus` focuses a microtask after the element is created, after that update's effects
+  ran.
 - `{@attach fn}` (5.29) runs `fn(element)` when the element mounts and again when its dependencies
   change; the returned function cleans up. Attachments pass through props and spreads under a key
   from `createAttachmentKey()`; actions can't. `fromAction` turns an action into one.
@@ -103,6 +115,12 @@ throws when nothing set it. Context is set during component init only.
   don't. Hydration must match: no `typeof window` branches in markup, no locale-dependent text,
   `$props.id()` for ids.
 - A component beside an element adds a `<!---->` marker to the server HTML.
+- A server-only `{#if !BROWSER}` branch is removed by the if-block's mismatch recovery, not by a
+  documented API: keep a hydration test that its content is gone (the pre-hydration scripts of
+  `tabs-indicator.svelte` and `slider-thumb.svelte`, the server style of `scroll-area-root.svelte`).
+- Hydration drops a spread `<input>`'s `checked` and `value` attributes a microtask later, and with
+  them its default, unless the spread also has `defaultChecked` or `defaultValue`; a form reset then
+  restores the wrong default. A `<svelte:element>` keeps them.
 - Module-level `$state` in a `.svelte.ts` file is shared by every request on the server.
 
 ### Async mode
@@ -136,6 +154,20 @@ name. An `{#each}` with an empty `{:else}` fills without throwing.
 - Svelte 4 idioms: `on:`, `createEventDispatcher`, `<slot>`, `$:`, `export let`.
 - A transition in a part, or an element `bind:` other than `bind:this`, which Lynx can't have.
 
+### Browsers
+
+Each of these has a `@workaround` tag of kind `browser-bug` where the code handles it.
+
+- Safari fires `compositionend` before the `keydown` that ended the composition; keeps a stale
+  `labels` list after a control's id changes; may scroll to the bottom when a focused input inside a
+  popup unmounts; and shifts a scroll-locked page on pinch zoom. VoiceOver's virtual cursor fires
+  `focus` only on `role="button"`.
+- A checkbox fires `input` and `change` after every click that isn't canceled, after the click's
+  listeners ran, also when a listener set it back. A listener that reads them as outside changes
+  skips those of a click it already took.
+- iOS sends a tap's `click` without a pointer type, and its scrollbars always overlay the page.
+  Android gives a screen reader's click a pointer type, and real presses can report a zero size.
+
 ### Custom renderers off the browser
 
 - svelte2tsx lowercases an element's attribute names unless they start with `on` or the namespace is
@@ -145,8 +177,9 @@ name. An `{#each}` with an empty `{:else}` fills without throwing.
 
 ## 2. How the primitives are built
 
-Read `contributing/architecture.md`, then Switch (`primitives-core/src/components/switch/`,
-`primitives-web/src/components/switch/`) and Popover. Core decides; the platform wires.
+Read `packages/primitives-core/ARCHITECTURE.md`, then Switch
+(`primitives-core/src/components/switch/`, `primitives-web/src/components/switch/`) and Popover.
+Core decides; the platform wires.
 
 - **Stores** are runes classes in core with five numbered sections, built as
   `new XStore(props, deps)`. `props` is one function the store calls inside deriveds; `deps` holds

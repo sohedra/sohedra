@@ -1,4 +1,4 @@
-// The doc comments of contributing/code.md § Comments, in the primitives' `src/`: every exported
+// The doc comments of CONTRIBUTING.md § Code, in the primitives' `src/`: every exported
 // function and class has a `/** … */` right above it, and so does every field of an exported
 // `…Props`, `…Deps`, `…Options` or `…State` interface (a part's public props and state, a store's or
 // building block's inputs, a call's options) and every entry of a `…DataAttributes` or

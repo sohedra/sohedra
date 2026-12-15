@@ -45,7 +45,7 @@ Don't report anything decisions.md lists, or these lint findings: <findings, or 
 ```
 
 An expert that writes throwaway tests works in its own worktree
-(`git worktree add ../sohedra-expert-<name> HEAD`), with its own ports, through
+(`git worktree add .claude/worktrees/expert-<name> HEAD`), with its own ports, through
 `scripts/test-slot.sh`.
 
 ## 3. Collect

@@ -1,6 +1,7 @@
-// The word list of contributing/glossary.md, on the type, interface and class names the primitives
-// declare: `…State` names only a part's public state; a `…Store` is built by a part; no name ends in
-// a word the list leaves out (`…Intent`, `…ContextValue`, `…Config`, `…Manager` and the rest).
+// The word list of packages/primitives-core/GLOSSARY.md, on the type, interface and class names
+// the primitives declare: `…State` names only a part's public state; a `…Store` is built by a part;
+// no name ends in a word the list leaves out (`…Intent`, `…ContextValue`, `…Config`, `…Manager`
+// and the rest).
 //
 //   node scripts/primitives-names.ts
 

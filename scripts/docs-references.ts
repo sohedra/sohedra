@@ -1,4 +1,4 @@
-// What the agent instructions, the contributing docs and the skills point at must exist: a link's
+// What the agent instructions, the internals docs and the skills point at must exist: a link's
 // file, a path in backticks, a `node scripts/<check>.ts` and a `pnpm <script>`. Renaming a file or
 // a script then fails `pnpm lint` until every page that names it follows.
 //
@@ -39,15 +39,22 @@ const PNPM_SCRIPT = /`pnpm ([a-z][\w:-]*)/g;
  * Exemptions keyed `<page>#<reference>`: a reference that names something on purpose before it
  * exists. Each says why, or "todo:" for a reference to fix.
  */
-const EXEMPTIONS: Record<string, string> = {};
+const EXEMPTIONS: Record<string, string> = {
+	".agents/experts/svelte/decisions.md#contributing/tests.md":
+		"todo: point it at CONTRIBUTING.md § Tests, in the change that next edits decisions.md.",
+	".agents/experts/svelte/decisions.md#contributing/architecture.md":
+		"todo: point it at packages/primitives-core/ARCHITECTURE.md, in the change that next edits decisions.md.",
+};
+
+/** A package's pages for contributors, checked where they exist. */
+const PACKAGE_PAGES = ["AGENTS.md", "ARCHITECTURE.md", "GLOSSARY.md"];
 
 /** The pages whose references are checked, relative to `root`. */
 function pages(root: string): string[] {
 	const found = ["AGENTS.md", "CONTRIBUTING.md"];
-	for (const folder of ["contributing", ".agents"]) {
-		const dir = join(root, folder);
-		if (!existsSync(dir)) continue;
-		for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+	const agents = join(root, ".agents");
+	if (existsSync(agents)) {
+		for (const entry of readdirSync(agents, { recursive: true, withFileTypes: true })) {
 			if (entry.isFile() && entry.name.endsWith(".md")) {
 				found.push(relative(root, join(entry.parentPath, entry.name)).replaceAll("\\", "/"));
 			}
@@ -57,7 +64,7 @@ function pages(root: string): string[] {
 		const dir = join(root, folder);
 		if (!existsSync(dir)) continue;
 		for (const name of readdirSync(dir)) {
-			if (existsSync(join(dir, name, "AGENTS.md"))) found.push(`${folder}/${name}/AGENTS.md`);
+			for (const page of PACKAGE_PAGES) found.push(`${folder}/${name}/${page}`);
 		}
 	}
 	return found.filter((page) => existsSync(join(root, page)));

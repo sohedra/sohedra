@@ -31,7 +31,7 @@ lands on, who reads it. The code says that. Keep the one fact it can't show, in 
 the comment.
 
 **A comment longer than three lines.** Cut it to the reason. An explanation that needs more goes in
-`contributing/`, a test title or the pull request. `pnpm lint` flags it in the primitives.
+a doc, a test title or the pull request. `pnpm lint` flags it in the primitives.
 
 **A comment that narrates history or the task:** "Now we", "Updated to", "Fixed the bug where", "As
 requested", a review round, a list number. Delete it. The pull request holds the history.
@@ -57,13 +57,13 @@ something the call can't. A pure decision stays in its rules file even with one 
 
 **A name that says nothing:** `data`, `result`, `item2`, `handleClick2`, `temp`, `flag`. Name what
 it is: `highlightedItem`, `isOpen`, `onTriggerPress`. Names follow the word list in
-`contributing/code.md`.
+`packages/primitives-core/GLOSSARY.md`.
 
 **An option nobody passes,** a parameter with one value, a config object for one setting. Delete it.
 
 **An `untrack` where no reaction runs** (a teardown, a handler Svelte attaches, a constructor called
-from component setup, a timer or promise callback). Delete it; `contributing/code.md` § Effects says
-where it counts.
+from component setup, a timer or promise callback). Delete it;
+`packages/primitives-core/ARCHITECTURE.md` § Effects says where it counts.
 
 **Logs, probes and commented-out code.** Delete them.
 
