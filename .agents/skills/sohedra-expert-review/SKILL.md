@@ -21,8 +21,8 @@ node scripts/expert-scope.ts --json   # the diff against origin/main
 ```
 
 Arguments narrow it: a ref becomes `--base`; expert names keep only those experts. An empty plan
-means no expert is needed (a diff of only tests, docs, CI or dependency files needs none): say so
-and stop.
+means no expert is needed (a diff of only tests, docs, CI, `pnpm-lock.yaml` or `pnpm-workspace.yaml`
+needs none): say so and stop.
 
 Then run the checks on the branch, so the experts spend their review on what a script can't catch:
 
@@ -44,7 +44,7 @@ Don't report anything decisions.md lists, or these lint findings: <findings, or 
 ```
 
 An expert that writes throwaway tests works in its own worktree
-(`git worktree add ../sohedra-expert-<name> HEAD`), with its own ports, through
+(`git worktree add .claude/worktrees/expert-<name> HEAD`), with its own ports, through
 `scripts/test-slot.sh`.
 
 ## 3. Collect

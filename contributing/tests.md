@@ -50,7 +50,7 @@ is decided. The binding and the polyfill use Rstest; the primitives use Vitest.
 | `lynx`               | [The binding](#the-binding)                                 | `tests/<kind>/…`                                                        | Node, Rstest; a few in Vitest                        |
 | `lynx-polyfill`      | [The polyfill](#the-polyfill)                               | `tests/<kind>/…`                                                        | Node, Rstest; PrimJS suites in CI                    |
 | every package        | [Coverage and package checks](#coverage-and-package-checks) | `tests/coverage-baseline.json`, `publint`                               | With the package's tests                             |
-| primitives           | [Kinds per component](#kinds-per-component)                 | `tests/coverage-exemptions.json`                                        | `pnpm lint`                                          |
+| primitives           | [Kinds per component](#kinds-per-component)                 | `exemptions.json` (`coverage`)                                          | `pnpm lint`                                          |
 
 ## Modes
 
@@ -221,7 +221,7 @@ primitives-lynx   <x>-<part>.test.ts  <x>.<topic>.test.ts  <x>.conformance.test.
 - **Lynx:** a test per part, `conformance` and the `demo` fixture;
 - and every test file named by the scheme above (`scheme`).
 
-A component without one lists it in its package's `tests/coverage-exemptions.json`, with a reason,
+A component without one lists it under `coverage` in its package's `exemptions.json`, with a reason,
 or `"todo: <what to write>"` for coverage still to write; a file off the scheme is listed as
 `"scheme:<file>"`. An exemption for something the component now has fails, so the file only shrinks.
 

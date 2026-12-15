@@ -9,7 +9,8 @@
 // Svelte expert; the binding, the modules, the Lynx playground and the Lynx primitives reach the
 // Lynx expert; the OpenTUI binding, primitives and playground, Svelte with no Lynx in them, the
 // Svelte expert. Core and the Lynx binding's Svelte layer reach both, since both platforms run them.
-// Tests, docs, CI and dependency files reach an expert only alongside a file that needs one.
+// Tests, docs, CI and pnpm's lock and workspace files reach an expert only alongside a file that
+// needs one.
 
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
@@ -51,12 +52,13 @@ function isLynx(file: string): boolean {
 	);
 }
 
-/** A test, doc, CI or dependency file: alone, it needs no expert. */
+/** A test, doc, CI or pnpm lock or workspace file: alone, it needs no expert. */
 function isRoutine(file: string): boolean {
 	return (
 		/(?:^|\/)tests\/|\.(?:test|spec)\.[jt]s$|\.md$/.test(file) ||
 		file.startsWith(".github/") ||
-		/(?:^|\/)(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/.test(file)
+		file === "pnpm-lock.yaml" ||
+		file === "pnpm-workspace.yaml"
 	);
 }
 
