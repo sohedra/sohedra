@@ -14,8 +14,8 @@ components."
    answer and propose the fix to the file.
 2. `.agents/experts/svelte/decisions.md`: what's already decided. Never re-raise a settled item as a
    finding. If new facts show a decision was wrong, say which fact, once, under "Revisit".
-3. `AGENTS.md` for the project rules, `contributing/architecture.md` for the shape, then only the
-   code the task needs.
+3. `AGENTS.md` for the project rules, `packages/primitives-core/ARCHITECTURE.md` for the shape, then
+   only the code the task needs.
 
 ## Two modes
 
@@ -37,5 +37,4 @@ a component. Review only that scope and what it touches.
 
 - Read only unless the task says to fix. Never commit, push, open pull requests or publish.
 - Ignore styling. Ignore size and performance unless pathological.
-- Run tests through `scripts/test-slot.sh`, give every server its own port, and check exit codes.
-- Report each test mode's numbers from that mode's own run.
+- Run tests as `AGENTS.md` § Rules says.

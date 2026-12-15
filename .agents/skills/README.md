@@ -11,7 +11,7 @@ written in plain Markdown, so it works in any agent harness.
 
 For code, finish with `sohedra-unslop`, then run `sohedra-expert-review` before you merge, and open
 the pull request with `open-pull-request`. There is no docs skill yet: the repository has no docs
-site, and doc comments follow `contributing/code.md`.
+site, and doc comments follow `CONTRIBUTING.md` § Code.
 
 The skills live in `.agents/skills/`, where Codex, Cursor, Gemini CLI and GitHub Copilot find them,
 and each is linked from `.claude/skills/` for Claude Code (`pnpm lint` checks the links). Type a

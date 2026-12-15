@@ -13,7 +13,7 @@ renderables in the same process, on Bun or on Node.js. Apache-2.0, credits in `N
 - **A host for the primitives.** The node is the element handle `primitives-core`'s Platform gets:
   `compareOrder` (a node out of the app after one in it), `contains`, `focus`. `elementOf` maps an
   OpenTUI object back to its node (an anonymous text to its element), for an event's target and the
-  focused renderable. The npm name is `@sohedra/opentui`; the folder is `binding-opentui`, as every
+  focused renderable. The npm name is `@sohedra/opentui`; the folder is `binding-opentui`, as a
   binding's is.
 - **An app's lifetime is its renderer's.** `render` unmounts the app when the renderer is destroyed
   (Ctrl+C does that, and doesn't exit), and destroys a renderer it made when the app unmounts.
@@ -36,5 +36,5 @@ renderables in the same process, on Bun or on Node.js. Apache-2.0, credits in `N
   and read the frame; `tests/app/` mount components with `render`; `tests/build/` compile markup;
   `tests/loaders/` run `tests/fixtures/app/` on Node.js and, where it is installed, Bun. OpenTUI's
   core is native code, through Node's FFI: each test file runs in a process of its own, with
-  `--experimental-ffi` for Node.js before 26.13. For Node.js 26.4.0 and Bun, see
-  `contributing/tests.md` § CI.
+  `--experimental-ffi` for Node.js before 26.13. For Node.js 26.4.0 and Bun, see `CONTRIBUTING.md` §
+  Tests.

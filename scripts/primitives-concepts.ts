@@ -1,6 +1,6 @@
-// The checks of contributing/concepts.md: where a settled concept has one way to do its job and a
-// script can see the other ways. No `$derived` of a literal; no class in core that extends another,
-// except a handle class in its handle file; no `as unknown as` in popup code (the jobs a popup
+// The checks of packages/primitives-core/ARCHITECTURE.md § Rules: where a settled rule has one way
+// to do its job and a script can see the other ways. No `$derived` of a literal; no class in core
+// that extends another, except a handle class in its handle file; no `as unknown as` in popup code (the jobs a popup
 // owns and the popup kinds' folders); no set of listener functions outside the kernel's `Emitter`
 // and `FrameChannel`; no optional or defaulted boolean parameter (a flag) on a function; no
 // `disabled` combined, or `interactive` worked out, outside a core store's derived; no context
@@ -97,7 +97,7 @@ const FORM_JOB = "packages/primitives-web/src/foundation/form/";
 const LISTBOX_ROLE = /\brole\s*[=:]\s*["']listbox["']/g;
 const PRESS_RELEASE = /\bisMouseWithinBounds\(/g;
 // A wait for exit animations that unmounts or completes, written out: `usePopupUnmount` and
-// `attachPresenceExit` are the two ways (contributing/concepts.md, "Presence").
+// `attachPresenceExit` are the two ways (primitives-core/ARCHITECTURE.md § Rules, "Presence").
 const EXIT_WAIT = /\bwaitForAnimations\([^;]*?\b(?:unmount|complete)\b/g;
 const EXIT_WAITERS = new Set([
 	"packages/primitives-web/src/foundation/popup/popup-unmount.svelte.ts",
@@ -145,7 +145,7 @@ const EXEMPTIONS: Record<string, string> = {
 	"packages/primitives-web/src/components/navigation-menu/navigation-menu-trigger.svelte#block-built":
 		"todo: NavigationMenu.Trigger's store doesn't own its `CollectionItem` yet (refactor unit 8 report).",
 	"packages/primitives-web/src/components/toolbar/toolbar-link.svelte#block-built":
-		"Toolbar.Link is a listed exception with no store (contributing/primitives-recipes.md); its item stays in the part.",
+		"Toolbar.Link is a listed exception with no store (primitives-core/ARCHITECTURE.md § Exceptions); its item stays in the part.",
 	"packages/primitives-web/src/components/select/select-group.svelte#block-built":
 		"todo: Select.Group has no store to own its label slot (refactor unit 5 report).",
 	// Moves (F9) and the platform shape, from the restructure's dry run.
@@ -191,20 +191,20 @@ export function checkPrimitivesConcepts(root: string): string[] {
 				if (commented(lineOf(found.index), NATIVE_REASON_LINES, NATIVE_REASON)) continue;
 				findings.push({
 					key: `${file}#native-listener`,
-					message: `${file}:${lineOf(found.index)}: a native listener with no comment saying why. Use \`on\` from \`svelte/events\`, or say above why it stays native (contributing/architecture.md § Wiring).`,
+					message: `${file}:${lineOf(found.index)}: a native listener with no comment saying why. Use \`on\` from \`svelte/events\`, or say above why it stays native (primitives-core/ARCHITECTURE.md § Wiring).`,
 				});
 			}
 			for (const found of code.matchAll(FLUSH_SYNC)) {
 				if (commented(lineOf(found.index), FLUSH_REASON_LINES)) continue;
 				findings.push({
 					key: `${file}#flush-sync`,
-					message: `${file}:${lineOf(found.index)}: a \`flushSync\` with no comment saying why the update can't wait (contributing/code.md).`,
+					message: `${file}:${lineOf(found.index)}: a \`flushSync\` with no comment saying why the update can't wait (primitives-core/ARCHITECTURE.md § Effects).`,
 				});
 			}
 			for (const found of code.matchAll(DERIVED_LITERAL)) {
 				findings.push({
 					key: `${file}#derived-literal`,
-					message: `${file}:${lineOf(found.index)}: a \`$derived\` of a literal never changes. Make it a plain field or a constant (contributing/architecture.md § Stores).`,
+					message: `${file}:${lineOf(found.index)}: a \`$derived\` of a literal never changes. Make it a plain field or a constant (primitives-core/ARCHITECTURE.md § Stores).`,
 				});
 			}
 			for (const found of code.matchAll(CLASS)) {
@@ -212,7 +212,7 @@ export function checkPrimitivesConcepts(root: string): string[] {
 				if (!name?.endsWith("Store") || file.endsWith(".svelte.ts")) continue;
 				findings.push({
 					key: `${file}#store-name`,
-					message: `${file}:${lineOf(found.index)}: ${name} holds no runes. Only a class with reactive state is a \`…Store\`; name it for what it holds (contributing/architecture.md § Stores).`,
+					message: `${file}:${lineOf(found.index)}: ${name} holds no runes. Only a class with reactive state is a \`…Store\`; name it for what it holds (primitives-core/ARCHITECTURE.md § Stores).`,
 				});
 			}
 			if (pkg === "primitives-core" && !file.startsWith(MOVE_UNIT)) {
@@ -223,7 +223,7 @@ export function checkPrimitivesConcepts(root: string): string[] {
 				if (key !== null) {
 					findings.push({
 						key: `${file}#key-name`,
-						message: `${file}:${lineOf(key.index)}: ${key[0]} names a key in core. A platform's key map turns keys into moves; stores and rules read moves (contributing/architecture.md § The ten flows, F9).`,
+						message: `${file}:${lineOf(key.index)}: ${key[0]} names a key in core. A platform's key map turns keys into moves; stores and rules read moves (primitives-core/ARCHITECTURE.md § The ten flows, F9).`,
 					});
 				}
 			}
@@ -233,7 +233,7 @@ export function checkPrimitivesConcepts(root: string): string[] {
 				if (whole !== null) {
 					findings.push({
 						key: `${file}#whole-platform`,
-						message: `${file}:${lineOf(whole.index)}: a block takes the whole \`Platform\`. Name the services it uses in its deps (\`scheduler\`, \`focus\`) (contributing/architecture.md § Deps).`,
+						message: `${file}:${lineOf(whole.index)}: a block takes the whole \`Platform\`. Name the services it uses in its deps (\`scheduler\`, \`focus\`) (primitives-core/ARCHITECTURE.md § Deps).`,
 					});
 				}
 			}
@@ -244,7 +244,7 @@ export function checkPrimitivesConcepts(root: string): string[] {
 					if (!extendsAnother(code, found.index + found[0].length)) continue;
 					findings.push({
 						key: `${file}#extends`,
-						message: `${file}:${lineOf(found.index)}: ${name ?? "A class expression"} extends another class. A store owns what it shares instead; only a handle extends the handle base (contributing/architecture.md § Stores).`,
+						message: `${file}:${lineOf(found.index)}: ${name ?? "A class expression"} extends another class. A store owns what it shares instead; only a handle extends the handle base (primitives-core/ARCHITECTURE.md § Stores).`,
 					});
 				}
 			}
@@ -252,7 +252,7 @@ export function checkPrimitivesConcepts(root: string): string[] {
 				for (const found of code.matchAll(LISTENER_SET)) {
 					findings.push({
 						key: `${file}#listener-set`,
-						message: `${file}:${lineOf(found.index)}: a set of listeners. Notify through the kernel's \`Emitter\`, whose \`on\` returns the removal (contributing/concepts.md, "Notifications between objects").`,
+						message: `${file}:${lineOf(found.index)}: a set of listeners. Notify through the kernel's \`Emitter\`, whose \`on\` returns the removal (primitives-core/ARCHITECTURE.md § Rules, "Notifications between objects").`,
 					});
 				}
 			}
@@ -260,21 +260,21 @@ export function checkPrimitivesConcepts(root: string): string[] {
 				for (const found of code.matchAll(PART_STATE_BUILT)) {
 					findings.push({
 						key: `${file}#part-state`,
-						message: `${file}:${lineOf(found.index)}: a part's state put together in the part. Its store computes it; read \`store.state\`, \`store.<part>State\` or a core rule (contributing/concepts.md, "A part's state").`,
+						message: `${file}:${lineOf(found.index)}: a part's state put together in the part. Its store computes it; read \`store.state\`, \`store.<part>State\` or a core rule (primitives-core/ARCHITECTURE.md § Rules, "A part's state").`,
 					});
 				}
 			}
 			for (const found of file === CONTROL_LINK ? [] : code.matchAll(FIELD_FOCUS)) {
 				findings.push({
 					key: `${file}#focus-holder`,
-					message: `${file}:${lineOf(found.index)}: the field's focused state held with \`field.${found[1]}\`. Go through the control's link: \`link.focus(holder)\` and \`link.releaseFocus(holder)\` (contributing/concepts.md, "Value controls").`,
+					message: `${file}:${lineOf(found.index)}: the field's focused state held with \`field.${found[1]}\`. Go through the control's link: \`link.focus(holder)\` and \`link.releaseFocus(holder)\` (primitives-core/ARCHITECTURE.md § Rules, "Value controls").`,
 				});
 			}
 			if (pkg !== "primitives-core") {
 				for (const found of code.matchAll(BLOCK_BUILT)) {
 					findings.push({
 						key: `${file}#block-built`,
-						message: `${file}:${lineOf(found.index)}: a ${found[1]} built in a platform. The store it belongs to builds it (contributing/concepts.md, "A child joining its parent").`,
+						message: `${file}:${lineOf(found.index)}: a ${found[1]} built in a platform. The store it belongs to builds it (primitives-core/ARCHITECTURE.md § Rules, "A child joining its parent").`,
 					});
 				}
 				const inComponent = file.includes("/src/components/");
@@ -283,13 +283,13 @@ export function checkPrimitivesConcepts(root: string): string[] {
 				for (const found of withStrings.matchAll(LISTBOX_ROLE)) {
 					findings.push({
 						key: `${file}#listbox`,
-						message: `${file}:${lineOf(found.index)}: a listbox's props written in a part. Use the list job's \`listboxProps\` (contributing/concepts.md, "List popups").`,
+						message: `${file}:${lineOf(found.index)}: a listbox's props written in a part. Use the list job's \`listboxProps\` (primitives-core/ARCHITECTURE.md § Rules, "List popups").`,
 					});
 				}
 				for (const found of EXIT_WAITERS.has(file) ? [] : code.matchAll(EXIT_WAIT)) {
 					findings.push({
 						key: `${file}#exit-wait`,
-						message: `${file}:${lineOf(found.index)}: an exit-animation wait written out. Use \`usePopupUnmount\` (with its \`element\` option) or \`attachPresenceExit\` (contributing/concepts.md, "Presence").`,
+						message: `${file}:${lineOf(found.index)}: an exit-animation wait written out. Use \`usePopupUnmount\` (with its \`element\` option) or \`attachPresenceExit\` (primitives-core/ARCHITECTURE.md § Rules, "Presence").`,
 					});
 				}
 				for (const found of inComponent ? code.matchAll(PLACEMENT_PROP) : []) {
@@ -297,57 +297,57 @@ export function checkPrimitivesConcepts(root: string): string[] {
 					if (/\bextends\b[^{]*PositionerProps\b/.test(head.slice(0, head.indexOf("{")))) continue;
 					findings.push({
 						key: `${file}#positioner-props`,
-						message: `${file}:${lineOf(found.index)}: a Positioner's \`${found[1]}\` declared again. Extend \`AnchoredPositionerProps\` and declare only a member whose default differs (contributing/concepts.md, "Positioning").`,
+						message: `${file}:${lineOf(found.index)}: a Positioner's \`${found[1]}\` declared again. Extend \`AnchoredPositionerProps\` and declare only a member whose default differs (primitives-core/ARCHITECTURE.md § Rules, "Positioning").`,
 					});
 				}
 				for (const found of inComponent ? code.matchAll(PRESS_RELEASE) : []) {
 					findings.push({
 						key: `${file}#list-press`,
-						message: `${file}:${lineOf(found.index)}: a trigger press's release wired in a part. Use the list job's \`useListTriggerPress\` (contributing/concepts.md, "List popups").`,
+						message: `${file}:${lineOf(found.index)}: a trigger press's release wired in a part. Use the list job's \`useListTriggerPress\` (primitives-core/ARCHITECTURE.md § Rules, "List popups").`,
 					});
 				}
 				for (const found of file.startsWith(FORM_JOB) ? [] : code.matchAll(NATIVE_INPUT_PIECE)) {
 					findings.push({
 						key: `${file}#native-input`,
-						message: `${file}:${lineOf(found.index)}: a native input wired by hand with \`${found[1]}\`. Use the form job's halves: \`attachFocusTarget\` and \`useFieldNativeInput\` (contributing/concepts.md, "Value controls").`,
+						message: `${file}:${lineOf(found.index)}: a native input wired by hand with \`${found[1]}\`. Use the form job's halves: \`attachFocusTarget\` and \`useFieldNativeInput\` (primitives-core/ARCHITECTURE.md § Rules, "Value controls").`,
 					});
 				}
 				for (const found of code.matchAll(DISABLED_COMBINE)) {
 					findings.push({
 						key: `${file}#disabled-combine`,
-						message: `${file}:${lineOf(found.index)}: \`disabled\` combined in a platform. The control's store combines its own prop with its parents' (contributing/concepts.md, "Disabled and interactive").`,
+						message: `${file}:${lineOf(found.index)}: \`disabled\` combined in a platform. The control's store combines its own prop with its parents' (primitives-core/ARCHITECTURE.md § Rules, "Disabled and interactive").`,
 					});
 				}
 			}
 			for (const found of code.matchAll(BUBBLES_OBJECT)) {
 				findings.push({
 					key: `${file}#bubbles`,
-					message: `${file}:${lineOf(found.index)}: dismiss bubbling written as a fixed object. A kind answers \`dismissBubbles\` in its \`answers\`; \`PopupStore\` derives it (contributing/concepts.md, "Dismissal").`,
+					message: `${file}:${lineOf(found.index)}: dismiss bubbling written as a fixed object. A kind answers \`dismissBubbles\` in its \`answers\`; \`PopupStore\` derives it (primitives-core/ARCHITECTURE.md § Rules, "Dismissal").`,
 				});
 			}
 			for (const found of code.matchAll(CONTEXT_DEFAULT)) {
 				findings.push({
 					key: `${file}#context-default`,
-					message: `${file}:${lineOf(found.index)}: a context's default written where it is read. Define the context with its \`fallback\` and read \`current()\` (contributing/architecture.md § Contexts).`,
+					message: `${file}:${lineOf(found.index)}: a context's default written where it is read. Define the context with its \`fallback\` and read \`current()\` (primitives-core/ARCHITECTURE.md § Contexts).`,
 				});
 			}
 			for (const found of code.matchAll(CONTEXT_CAST)) {
 				findings.push({
 					key: `${file}#context-cast`,
-					message: `${file}:${lineOf(found.index)}: a store cast to fit its context. Type the context with a \`…View\` the store implements (contributing/architecture.md § Contexts).`,
+					message: `${file}:${lineOf(found.index)}: a store cast to fit its context. Type the context with a \`…View\` the store implements (primitives-core/ARCHITECTURE.md § Contexts).`,
 				});
 			}
 			for (const found of code.matchAll(INTERACTIVE_AGAIN)) {
 				findings.push({
 					key: `${file}#interactive`,
-					message: `${file}:${lineOf(found.index)}: \`interactive\` worked out again. Read the store's \`interactive\` derived (contributing/concepts.md, "Disabled and interactive").`,
+					message: `${file}:${lineOf(found.index)}: \`interactive\` worked out again. Read the store's \`interactive\` derived (primitives-core/ARCHITECTURE.md § Rules, "Disabled and interactive").`,
 				});
 			}
 			if (pkg !== "primitives-core") {
 				for (const found of code.matchAll(REASON_DECISION)) {
 					findings.push({
 						key: `${file}#reason-decision`,
-						message: `${file}:${lineOf(found.index)}: a change's reason decided on in a platform package. Pass the reason and what the platform measures to a core rule (contributing/concepts.md, "Focus").`,
+						message: `${file}:${lineOf(found.index)}: a change's reason decided on in a platform package. Pass the reason and what the platform measures to a core rule (primitives-core/ARCHITECTURE.md § Rules, "Focus").`,
 					});
 				}
 			}
@@ -355,25 +355,25 @@ export function checkPrimitivesConcepts(root: string): string[] {
 				for (const found of code.matchAll(HANDLER_INTENT)) {
 					findings.push({
 						key: `${file}#handler-intent`,
-						message: `${file}:${lineOf(found.index)}: ${found[1]} is named like a handler. Name an intent for the change it proposes (contributing/code.md § Names (primitives)).`,
+						message: `${file}:${lineOf(found.index)}: ${found[1]} is named like a handler. Name an intent for the change it proposes (primitives-core/GLOSSARY.md).`,
 					});
 				}
 				for (const found of code.matchAll(ID_SLOT)) {
 					findings.push({
 						key: `${file}#id-slot`,
-						message: `${file}:${lineOf(found.index)}: an id slot written by hand. Hold it in a \`ClaimedValue\` its part claims (contributing/concepts.md, "A child joining its parent").`,
+						message: `${file}:${lineOf(found.index)}: an id slot written by hand. Hold it in a \`ClaimedValue\` its part claims (primitives-core/ARCHITECTURE.md § Rules, "A child joining its parent").`,
 					});
 				}
 				for (const found of code.matchAll(CONNECT_ENTRY)) {
 					findings.push({
 						key: `${file}#connect-entry`,
-						message: `${file}:${lineOf(found.index)}: ${found[1] ?? "a `connect` with an argument"} is a second lifetime entry point. Give its input in the deps and start it from the one \`connect()\` (contributing/concepts.md, "Store lifetime").`,
+						message: `${file}:${lineOf(found.index)}: ${found[1] ?? "a `connect` with an argument"} is a second lifetime entry point. Give its input in the deps and start it from the one \`connect()\` (primitives-core/ARCHITECTURE.md § Rules, "Store lifetime").`,
 					});
 				}
 				for (const found of code.matchAll(PUSH_UNDONE)) {
 					findings.push({
 						key: `${file}#push-undone`,
-						message: `${file}:${lineOf(found.index)}: a cleanup that takes back what an effect pushed into another object. Register a view and return its release (contributing/concepts.md, "A child joining its parent").`,
+						message: `${file}:${lineOf(found.index)}: a cleanup that takes back what an effect pushed into another object. Register a view and return its release (primitives-core/ARCHITECTURE.md § Rules, "A child joining its parent").`,
 					});
 				}
 			}
@@ -381,7 +381,7 @@ export function checkPrimitivesConcepts(root: string): string[] {
 				if (!flagParameter(code, found.index + found[0].length)) continue;
 				findings.push({
 					key: `${file}#flag:${found[1]}`,
-					message: `${file}:${lineOf(found.index)}: a boolean flag parameter. Take a named options object instead (contributing/code.md § Shape).`,
+					message: `${file}:${lineOf(found.index)}: a boolean flag parameter. Take a named options object instead (CONTRIBUTING.md § Code).`,
 				});
 			}
 			const area = /\/src\/(components|foundation)\/([a-z0-9-]+)\//.exec(file);
@@ -391,7 +391,7 @@ export function checkPrimitivesConcepts(root: string): string[] {
 				for (const found of code.matchAll(UNKNOWN_CAST)) {
 					findings.push({
 						key: `${file}#unknown-cast`,
-						message: `${file}:${lineOf(found.index)}: \`as unknown as\` in a popup. Give the value a type that fits, such as the pipeline's own details type (contributing/concepts.md, "Popup kinds").`,
+						message: `${file}:${lineOf(found.index)}: \`as unknown as\` in a popup. Give the value a type that fits, such as the pipeline's own details type (primitives-core/ARCHITECTURE.md § Rules, "Popup kinds").`,
 					});
 				}
 			}

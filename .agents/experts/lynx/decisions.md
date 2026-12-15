@@ -31,8 +31,9 @@ open. The expert never re-raises a **Settled** item as a finding.
   a shrink-to-fit popup near the right edge keeps its width.
 - **A main-thread drag writes `transform` itself,** never a CSS variable.
 - **Web-only components:** CSPProvider and PreviewCard. Their stores still live in core.
-- **The Lynx primitives move in after the web's:** once every component is in core and on the web,
-  the Lynx parts follow, with the web as their reference. Until then no part moves to Lynx.
+- **The Lynx primitives follow the web's:** `packages/primitives-lynx` takes each component as it is
+  ported, with its web twin as the reference: every part and prop Lynx allows, and a reason for each
+  one it leaves out.
 
 ## Known and open (don't report again, check whether fixed)
 

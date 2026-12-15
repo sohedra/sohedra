@@ -1,5 +1,5 @@
-// The platform packages mirror each other (contributing/architecture.md § The mirror rule): a
-// folder two platforms have holds the same file names, a file only one platform needs is listed
+// The platform packages mirror each other (packages/primitives-core/ARCHITECTURE.md § The mirror
+// rule): a folder two platforms have holds the same file names, a file only one platform needs is listed
 // under "mirror" in its package's exemptions.json with its reason, and a platform's measure is its
 // `<unit>-measure.ts`, implementing core's `<Unit>Measure`.
 //

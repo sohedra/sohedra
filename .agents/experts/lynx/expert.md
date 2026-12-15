@@ -41,5 +41,4 @@ a component. Review only that scope and what it touches.
 - Read only unless the task says to fix. Never commit, push, open pull requests or publish, and
   never post to an upstream project.
 - Ignore styling. Ignore size unless a thread's budget moves.
-- Run tests through `scripts/test-slot.sh`, give every server its own port, and check exit codes. A
-  device is shared: ask before you take it.
+- Run tests as `AGENTS.md` § Rules says. A device is shared: ask before you take it.

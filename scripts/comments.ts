@@ -1,4 +1,4 @@
-// The comment rules of contributing/code.md that lint can't hold, in the primitives packages:
+// The comment rules of CONTRIBUTING.md § Code that lint can't hold, in the primitives packages:
 // - effect-comment: every `$effect`, `$effect.pre`, `watch` and `watch.pre` call in `src/` has a
 //   comment above it that says what outside thing it keeps in step. One-line `const` captures may
 //   sit between. A `void` read that only makes a reaction depend on a value (`void a.b`,
@@ -6,7 +6,8 @@
 // - comment-length: a comment this branch adds or changes runs three lines at most, counting the
 //   lines with text. Doc comments, `@component` comments and tool directives don't count.
 // - banned-words: no file names the library the primitives started from, uses the words of
-//   `BANNED_WORDS`, or carries a private label (`T4`, "unit 3", "row 5"). NOTICE.txt is exempt.
+//   `BANNED_WORDS`, or carries a private label (`T4`, "unit 3", "row 5"). NOTICE.txt and the
+//   contributor docs npm doesn't publish (ARCHITECTURE.md, GLOSSARY.md) are exempt.
 //
 //   node scripts/comments.ts          check, comment-length against the merge base with origin/main
 //   node scripts/comments.ts --all    comment-length on every file
@@ -63,7 +64,8 @@ const SKIPS: Record<string, string> = {
 	"packages/primitives-core/src/foundation/kernel/kernel-watch.svelte.ts":
 		"It is `watch` itself: its effects are the ones every caller comments.",
 };
-const WORD_SKIPS = new Set(["NOTICE.txt"]);
+// NOTICE.txt credits the library; ARCHITECTURE.md maps the units to its modules.
+const WORD_SKIPS = new Set(["NOTICE.txt", "ARCHITECTURE.md", "GLOSSARY.md"]);
 
 /** Files whose long comments the length rule allows, each with why, or "todo:" to fix. */
 const LENGTH_EXEMPTIONS: Record<string, string> = {};
@@ -121,7 +123,7 @@ export function checkCommentLength(root: string, base: string | undefined): stri
 				if (comment.lines <= MAX_LINES) continue;
 				findings.push({
 					key: file,
-					message: `${file}:${comment.start}: this comment runs ${comment.lines} lines. Say why in ${MAX_LINES} at most, or move the explanation to contributing/, a test title or the pull request.`,
+					message: `${file}:${comment.start}: this comment runs ${comment.lines} lines. Say why in ${MAX_LINES} at most, or move the explanation to a doc, a test title or the pull request.`,
 					counts:
 						changed === undefined ||
 						(lines ?? []).some((line) => line >= comment.start && line <= comment.end),
