@@ -4,8 +4,9 @@
 // wait in the first frame's log, in order with the events it heard; hydration names their
 // functions. A call the page cannot make rejects at once: from a page that is gone, for a value
 // that is no handle, or for a first-frame function no background function took over. The binding
-// reports what it refuses, once for the first frame's calls with how many; the promise a call
-// returns is marked handled, so a call nobody awaits reports nothing more.
+// reports what it refuses, once for the first frame's calls with how many, but not the calls of a
+// row Lynx handed back before hydration; the promise a call returns is marked handled, so a call
+// nobody awaits reports nothing more.
 
 import { decodeError, HANDLE_FIELDS, isBackgroundHandle } from "../../wire/index.ts";
 import type { BackgroundFunctionHandle, Result, ToBackground } from "../../wire/index.ts";
@@ -34,6 +35,8 @@ interface BackgroundCalls {
 	endFirstFrame(adopted: boolean): void;
 	/** Sends a call the log held, now that hydration named its function, or could not. */
 	sendHeld(held: HeldCall): void;
+	/** Hydration let go of a handed-back row with these handles: their held calls reject unreported. */
+	letGo(handles: Iterable<BackgroundFunctionHandle>): void;
 	/**
 	 * The page reloads, ends or did not start: every call waiting rejects, and so does every call
 	 * after, with `reason` when one is given.
@@ -81,6 +84,7 @@ export function createBackgroundCalls(options: {
 	/** The first frame's calls with no answer: reported once, with how many came in that task. */
 	let unansweredCount = 0;
 	let unansweredReported = false;
+	const letGo = new WeakSet<BackgroundFunctionHandle>();
 
 	function call(fn: number, context: number, params: unknown[]): Promise<unknown> {
 		const id = nextCall++;
@@ -98,7 +102,8 @@ export function createBackgroundCalls(options: {
 	/**
 	 * The error of a call held for a first-frame function no background function took over. The
 	 * first of a page's is reported at the end of its task, with how many came in it; the rest only
-	 * reject. With `quiet`, nothing is reported: the hydration's own report says why.
+	 * reject. With `quiet`, nothing is reported: the hydration's own report says why, or the call
+	 * came from a row Lynx handed back, which no fix of the app's would answer.
 	 */
 	function unanswered(quiet = false): Error {
 		const error = mainThreadError({ code: "first_frame_call_unanswered", details: { count: 1 } });
@@ -166,8 +171,12 @@ export function createBackgroundCalls(options: {
 			const context = held.handle[HANDLE_FIELDS.context];
 			if (silenced) held.reject(ended());
 			else if (context !== undefined && !lifetimes.has(context)) held.reject(gone());
-			else if (id === undefined || context === undefined) held.reject(unanswered());
+			else if (id === undefined || context === undefined)
+				held.reject(unanswered(letGo.has(held.handle)));
 			else call(id, context, held.params).then(held.resolve, held.reject);
+		},
+		letGo(handles) {
+			for (const handle of handles) letGo.add(handle);
 		},
 		silence(reason) {
 			silenced = true;

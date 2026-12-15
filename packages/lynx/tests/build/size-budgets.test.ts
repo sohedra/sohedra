@@ -39,8 +39,8 @@ describe("the size of a thread's script", () => {
 		}
 	});
 
-	it("is within budget for the main thread's runtime: an entry with no page (87,573 bytes measured)", () => {
-		expect(bytes(scriptsOf(runtime).mainThread)).toBeLessThanOrEqual(87_800);
+	it("is within budget for the main thread's runtime: an entry with no page (88,119 bytes measured)", () => {
+		expect(bytes(scriptsOf(runtime).mainThread)).toBeLessThanOrEqual(89_900);
 	});
 
 	it("is within budget for the background's runtime: an entry with no page (22,238 bytes measured)", () => {

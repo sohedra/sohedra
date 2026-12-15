@@ -12,6 +12,7 @@
 import {
 	FUNCTION_FIELDS,
 	HANDLE_FIELDS,
+	isBackgroundHandle,
 	isMainThreadFunction,
 	isRefHandle,
 	REF_FIELDS,
@@ -84,4 +85,15 @@ function carryHandles(
 		delete first[HANDLE_FIELDS.firstFrame];
 		scope.lifetimes.hold(context, first);
 	}
+}
+
+/** Adds to `found` the handles of background functions the first frame's `value` holds. */
+export function handlesOf(value: unknown, found: Set<BackgroundFunctionHandle>, depth = 0): void {
+	if (typeof value !== "object" || value === null || depth > MAX_DEPTH || isRefHandle(value))
+		return;
+	if (isBackgroundHandle(value)) {
+		found.add(value);
+		return;
+	}
+	for (const item of Object.values(value)) handlesOf(item, found, depth + 1);
 }
