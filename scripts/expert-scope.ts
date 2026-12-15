@@ -37,9 +37,7 @@ export const EXPERTS: Expert[] = [
 /** Files every expert reads: both platforms run them. */
 export function isShared(file: string): boolean {
 	return (
-		file.startsWith("packages/primitives-core/") ||
-		file.startsWith("packages/lynx/src/svelte/") ||
-		file === "contributing/architecture.md"
+		file.startsWith("packages/primitives-core/") || file.startsWith("packages/lynx/src/svelte/")
 	);
 }
 

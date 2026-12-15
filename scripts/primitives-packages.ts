@@ -119,7 +119,9 @@ export function checkPrimitivesPackages(root: string): string[] {
 	const add: Add = (rule, message) => findings.push({ key: `repository#${rule}`, message });
 	checkRegistered(root, add);
 	checkRenovate(root, present, add);
-	if (tableless(readFileSync(join(root, MATRIX_FILE), "utf8")) !== tableless(matrix(root))) {
+	const matrixPath = join(root, MATRIX_FILE);
+	const written = existsSync(matrixPath) ? readFileSync(matrixPath, "utf8") : "";
+	if (tableless(written) !== tableless(matrix(root))) {
 		add(
 			"matrix",
 			`${MATRIX_FILE}'s component matrix is stale: run node scripts/primitives-packages.ts --write.`,

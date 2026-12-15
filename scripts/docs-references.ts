@@ -39,25 +39,23 @@ const PNPM_SCRIPT = /`pnpm ([a-z][\w:-]*)/g;
  * Exemptions keyed `<page>#<reference>`: a reference that names something on purpose before it
  * exists. Each says why, or "todo:" for a reference to fix.
  */
-const EXEMPTIONS: Record<string, string> = {
-	".agents/experts/svelte/decisions.md#contributing/tests.md":
-		"todo: point it at CONTRIBUTING.md § Tests, in the change that next edits decisions.md.",
-	".agents/experts/svelte/decisions.md#contributing/architecture.md":
-		"todo: point it at packages/primitives-core/ARCHITECTURE.md, in the change that next edits decisions.md.",
-};
+const EXEMPTIONS: Record<string, string> = {};
 
 /** A package's pages for contributors, checked where they exist. */
 const PACKAGE_PAGES = ["AGENTS.md", "ARCHITECTURE.md", "GLOSSARY.md"];
 
+/** The pages every checkout has; one that is missing fails the check. */
+const REQUIRED_PAGES = ["AGENTS.md", "CONTRIBUTING.md", ".agents"];
+
 /** The pages whose references are checked, relative to `root`. */
 function pages(root: string): string[] {
 	const found = ["AGENTS.md", "CONTRIBUTING.md"];
-	const agents = join(root, ".agents");
-	if (existsSync(agents)) {
-		for (const entry of readdirSync(agents, { recursive: true, withFileTypes: true })) {
-			if (entry.isFile() && entry.name.endsWith(".md")) {
-				found.push(relative(root, join(entry.parentPath, entry.name)).replaceAll("\\", "/"));
-			}
+	for (const entry of readdirSync(join(root, ".agents"), {
+		recursive: true,
+		withFileTypes: true,
+	})) {
+		if (entry.isFile() && entry.name.endsWith(".md")) {
+			found.push(relative(root, join(entry.parentPath, entry.name)).replaceAll("\\", "/"));
 		}
 	}
 	for (const folder of ["packages", "modules"]) {
@@ -87,6 +85,14 @@ export function checkDocsReferences(root: string): string[] {
 		Object.keys(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).scripts ?? {}),
 	);
 	const findings: Finding[] = [];
+	const absent = REQUIRED_PAGES.filter((page) => !existsSync(join(root, page)));
+	for (const page of absent) {
+		findings.push({
+			key: page,
+			message: `${page} is missing, so its references can't be checked.`,
+		});
+	}
+	if (absent.length > 0) return unexempted(findings, EXEMPTIONS, "scripts/docs-references.ts");
 	for (const page of pages(root)) {
 		const text = readFileSync(join(root, page), "utf8");
 		const missing = (reference: string, what: string): void => {
