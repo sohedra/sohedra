@@ -68,6 +68,31 @@ const PLATFORM_ONLY: Record<string, string> = {
 		"A press held on a button steps NumberField, which only the web has.",
 		["press-and-hold-listeners.ts", "press-and-hold.svelte.ts"],
 	),
+	...only(
+		"primitives-web",
+		"foundation/collection",
+		"Data attributes mark an item on the web; a terminal part passes the same facts to its registration.",
+		["collection-markers.ts"],
+	),
+	...only("primitives-web", "foundation/collection", todo, ["collection-typeahead.ts"]),
+	...only(
+		"primitives-web",
+		"foundation/composite",
+		"Data attributes mark a roving tab stop's root on the web; the terminal finds none by attribute.",
+		["composite-markers.ts"],
+	),
+	...only(
+		"primitives-web",
+		"foundation/composite",
+		"Keys reach only the focused box in a terminal, so each item makes the tab stop's moves itself (useRovingFocusItem).",
+		["composite-roving-root.ts"],
+	),
+	...only("primitives-web", "foundation/composite", todo, [
+		"composite-caret.ts",
+		"composite-context.ts",
+		"composite-key-stop.ts",
+		"composite-scroll.ts",
+	]),
 	...only("primitives-web", "foundation/kernel", noDirection, ["kernel-direction.ts"]),
 	...only("primitives-lynx", "foundation/kernel", noDirection, ["kernel-direction.ts"]),
 	...only("primitives-web", "foundation/kernel", dom, [

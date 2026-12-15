@@ -15,10 +15,9 @@
 		PopupTriggerStore,
 		useTriggerRegistration,
 	} from "@sohedra/primitives-core/foundation/popup";
-	import { pressesOnKey } from "@sohedra/primitives-core/foundation/press";
 
+	import { useButton, type ButtonPressDetails } from "../../foundation/button/index.js";
 	import type { OpenTUITypes } from "../../foundation/kernel/index.js";
-	import { readPressKey } from "../../foundation/press/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
 	import type { PopoverTriggerProps } from "./popover-types.js";
 
@@ -51,49 +50,24 @@
 		data: { payload, disabled, openOnHover: false, closeDelay: 0 },
 	}));
 
+	const button = useButton(() => ({ disabled, onPress: press }));
+
 	// 4. Own wiring
-	function press(event: KeyEvent | MouseEvent, keyboardClick: boolean) {
+	function press(event: KeyEvent | MouseEvent, { keyboard }: ButtonPressDetails) {
 		// Boundary: a handler runs on the attached box.
 		const target = element!;
 		popover.pressTrigger(
 			{ element: target, disabled },
 			createChangeEventDetails(REASONS.triggerPress, event, target),
-			{ keyboardClick, eventType: "click" },
+			{ keyboardClick: keyboard, eventType: "click" },
 		);
-	}
-
-	function onKeyDown(key: KeyEvent) {
-		const pressKey = readPressKey(key);
-		if (!pressKey || !pressesOnKey(pressKey, "whole", { native: false, composite: false })) return;
-		key.preventDefault();
-		press(key, true);
-	}
-
-	// A press counts as a click only if it ends on the trigger it began on; leaving it ends it.
-	let pressed = false;
-
-	function onMouseDown(event: MouseEvent) {
-		pressed = event.button === 0;
-	}
-
-	function onMouseUp(event: MouseEvent) {
-		if (pressed && event.button === 0) press(event, false);
-		pressed = false;
-	}
-
-	function onMouseOut() {
-		pressed = false;
 	}
 </script>
 
 <box
 	{...rest}
+	{...button.props}
 	{id}
-	focusable={!disabled}
-	{onKeyDown}
-	{onMouseDown}
-	{onMouseUp}
-	{onMouseOut}
 	{@attach (node: OpenTUIElement) => {
 		element = node;
 		return () => (element = null);
