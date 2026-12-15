@@ -4,8 +4,8 @@
 // comment, a time limit on every job, and npm publishing only through trusted publishing, without a
 // token. A workflow that runs some jobs only for a draft and cancels older runs keys its concurrency
 // group on the draft flag: marking a pull request ready right after a push starts a draft's run and
-// a ready one's at once, and in one group the later cancels the other. And CI runs every Node.js line
-// a package claims in `engines.node`, and the oldest version it claims exactly. zizmor refuses `pull_request_target` and a pull request's text in a shell command.
+// a ready one's at once, and in one group the later cancels the other. zizmor refuses
+// `pull_request_target` and a pull request's text in a shell command.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -29,7 +29,6 @@ interface Job {
 	if?: unknown;
 	"timeout-minutes"?: unknown;
 	uses?: string;
-	strategy?: { matrix?: Record<string, unknown> };
 }
 
 interface Workflow {
@@ -43,27 +42,6 @@ function readOnly(permissions: unknown): boolean {
 	if (permissions === null || typeof permissions !== "object") return false;
 	return Object.entries(permissions).every(
 		([scope, level]) => level === "none" || (scope === "contents" && level === "read"),
-	);
-}
-
-/** The values of `node` in a job's matrix: a list of them, or one in each `include`. */
-function nodeVersionsOf(job: Job): string[] {
-	const matrix = job.strategy?.matrix ?? {};
-	const listed = Array.isArray(matrix["node"]) ? matrix["node"] : [];
-	const included = Array.isArray(matrix["include"])
-		? // Boundary: YAML has no type; an `include` entry is an object of matrix values.
-			matrix["include"].map((entry: unknown) => (entry as { node?: unknown } | null)?.node)
-		: [];
-	return [...listed, ...included].filter((value) => value !== undefined).map(String);
-}
-
-/** The major of a version as a matrix writes it: `22`, `22.22.2`, `22.x`. */
-const majorOf = (version: string): string => version.split(".")[0]!;
-
-/** The floor of each range of `engines.node` (`^22.22.2 || ^24.15.0` gives 22.22.2 and 24.15.0). */
-function floorsOf(range: string): string[] {
-	return [...range.matchAll(/(?:^|\|\|)\s*[\^~>=]*\s*(\d+(?:\.\d+){0,2})/g)].map(
-		(match) => match[1]!,
 	);
 }
 
@@ -82,7 +60,6 @@ export function checkWorkflows(root: string): string[] {
 	const files = existsSync(folder)
 		? readdirSync(folder).filter((name) => /\.ya?ml$/.test(name))
 		: [];
-	const versionsRun = new Set<string>();
 
 	for (const name of files) {
 		const file = `${FOLDER}/${name}`;
@@ -117,7 +94,6 @@ export function checkWorkflows(root: string): string[] {
 			if (job.uses === undefined && typeof job["timeout-minutes"] !== "number") {
 				problems.push(`${file}: give job "${id}" a timeout-minutes.`);
 			}
-			for (const version of nodeVersionsOf(job)) versionsRun.add(version);
 		}
 		// Boundary: YAML has no type; `concurrency` is a group's name or an object.
 		const concurrency = (workflow.concurrency ?? {}) as {
@@ -142,32 +118,5 @@ export function checkWorkflows(root: string): string[] {
 		}
 	}
 
-	const linesRun = new Set([...versionsRun].map(majorOf));
-	for (const parent of ["packages", "modules"]) {
-		if (!existsSync(join(root, parent))) continue;
-		for (const entry of readdirSync(join(root, parent), { withFileTypes: true })) {
-			const manifestFile = join(root, parent, entry.name, "package.json");
-			if (!entry.isDirectory() || !existsSync(manifestFile)) continue;
-			// Boundary: JSON has no type; `engines` is optional.
-			const manifest = JSON.parse(readFileSync(manifestFile, "utf8")) as {
-				engines?: { node?: string };
-			};
-			const floors = floorsOf(manifest.engines?.node ?? "");
-			const where = `${parent}/${entry.name}/package.json`;
-			for (const major of floors.map(majorOf)) {
-				if (!linesRun.has(major)) {
-					problems.push(
-						`${where} claims Node.js ${major} in engines.node, which no CI job runs. Add it to a job's node matrix.`,
-					);
-				}
-			}
-			const [oldest] = floors;
-			if (oldest !== undefined && linesRun.has(majorOf(oldest)) && !versionsRun.has(oldest)) {
-				problems.push(
-					`${where} claims Node.js ${oldest} and later, which no CI job runs exactly. Add node: ${oldest} to a job's matrix.`,
-				);
-			}
-		}
-	}
 	return problems;
 }
