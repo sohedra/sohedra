@@ -220,6 +220,12 @@ export class PopoverStore<Payload = unknown, T extends PlatformTypes = PlatformT
 	close = (details: Omit<Details<T>, "preventUnmountOnClose">): boolean =>
 		this.popup.setOpen(false, details);
 
+	/** A press on a Close part: closes the popover, refused while the part is disabled. */
+	pressClose = (
+		close: { readonly disabled: boolean },
+		details: Omit<Details<T>, "preventUnmountOnClose">,
+	): boolean => !close.disabled && this.close(details);
+
 	/** An accepted change, after the commit: the row set its instant type, unless focus left. */
 	#accepted({ details }: Request<T>): void {
 		if (details.reason === REASONS.triggerHover) {

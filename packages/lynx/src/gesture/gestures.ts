@@ -50,7 +50,7 @@ import type {
 /** What every gesture class extends: marked as a gesture, which the main thread reads. */
 export abstract class GestureBase {
 	/** @internal */
-	readonly __isSerialized: true = true;
+	readonly __isSerialized = true as const;
 }
 export interface GestureBase extends Gesture {}
 /* oxlint-enable typescript/no-unsafe-declaration-merging */

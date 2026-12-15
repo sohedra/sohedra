@@ -1,6 +1,14 @@
 // Popover's public namespace and types.
 export * as Popover from "./popover-parts.js";
 export type {
+	PopoverArrowProps,
+	PopoverArrowState,
+	PopoverBackdropProps,
+	PopoverBackdropState,
+	PopoverCloseProps,
+	PopoverCloseState,
+	PopoverDescriptionProps,
+	PopoverDescriptionState,
 	PopoverPopupProps,
 	PopoverPopupState,
 	PopoverPortalProps,
@@ -12,6 +20,10 @@ export type {
 	PopoverRootChangeEventReason,
 	PopoverRootProps,
 	PopoverRootState,
+	PopoverTitleProps,
+	PopoverTitleState,
 	PopoverTriggerProps,
 	PopoverTriggerState,
+	PopoverViewportProps,
+	PopoverViewportState,
 } from "./popover-types.js";

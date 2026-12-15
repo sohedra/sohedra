@@ -210,7 +210,7 @@ function joined(first: Uint8Array, second: Uint8Array): Uint8Array {
 	return both;
 }
 
-/** What of fflate's `Inflate` this reads to see where the DEFLATE data ends (fflate 0.8.3). */
+/** What of fflate's `Inflate` this reads to see where the DEFLATE data ends (fflate 0.8.4). */
 interface InflateState {
 	/** The input it has not used yet. */
 	p: Uint8Array;

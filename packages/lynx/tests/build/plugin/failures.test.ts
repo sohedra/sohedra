@@ -77,13 +77,13 @@ describe("a regular expression Lynx's engine refuses", () => {
 			entry: "./regexps.ts",
 			files: {
 				"regexps.ts":
-					'const word = /(?i:a)b/;\nconst set = /[\\p{L}--[a-z]]/v;\nconst dash = /[a\\-z]/u;\n(globalThis as Record<string, unknown>)["page"] = [word, set, dash];\n',
+					'const word = /ab/d;\nconst set = /[\\p{L}--[a-z]]/v;\nconst dash = /[a\\-z]/u;\n(globalThis as Record<string, unknown>)["page"] = [word, set, dash];\n',
 			},
 		});
 		expect(build.ok).toBe(false);
 		const text = build.error + build.messages;
 		expect(text).toContain("regexps.ts:1:14");
-		expect(text).toContain("1: const word = /(?i:a)b/;");
+		expect(text).toContain("1: const word = /ab/d;");
 		expect(text).toContain("regexps.ts:2:13");
 		expect(text).toContain("regexps.ts:3:14");
 		expect(text).toContain("3: const dash = /[a\\-z]/u;");
