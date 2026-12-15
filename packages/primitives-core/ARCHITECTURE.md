@@ -4,8 +4,8 @@ Headless, unstyled, accessible components. `primitives-core` decides; `primitive
 `primitives-lynx` and `primitives-opentui` render. Read this before you add a component, a unit or a
 block; read [§ Rules](#rules) before you write code that does a job listed there. Words are defined
 in [GLOSSARY.md](GLOSSARY.md). This page describes the code as it is: a place that doesn't follow a
-rule yet is in its check's list of known failures, with a reason or `todo:`, and the list only
-shrinks.
+rule yet is an exemption with a reason or `todo:`, in its package's `exemptions.json` (or in the
+check, for a file name every package shares), and the list only shrinks.
 
 ## The library in one page
 
@@ -390,7 +390,9 @@ runes, one class per file, every type a folder declares in `<folder>-types.ts`, 
 endings. What a check can't see:
 
 - **One idea per file, named as a noun.** State, decisions and helpers of one idea stay together.
-  The file and its main export name the same idea (`useHoverTrigger` in `hover-trigger.svelte.ts`).
+  The file and its main export name the same idea (`useHoverTrigger` in `hover-trigger.svelte.ts`);
+  the few exceptions are listed, with their reasons, under `layout` in the package's
+  `exemptions.json`, or in the check for a file name every package shares.
 - **When code gets its own file:** a class, a component, pure decisions (`<x>-rules.ts` from the
   start), a wiring once a second part needs it (a unit once a second component does), and any other
   function once a second file needs it. Code nobody uses yet moves in with its first user, unless
@@ -438,6 +440,10 @@ checks the mirrored folders and the measure role.
   facts; `<unit>-watch.ts` makes core run again when those facts change; `<unit>-<block>.svelte.ts`
   is the wiring; `<unit>-<part>.svelte` is a part. A platform has no file for a role it doesn't
   need.
+- **Mirrored folders:** a folder two platforms have holds the same file names, its `index.ts` and
+  `-types.ts` aside. A file only one platform needs is listed under `mirror` in its package's
+  `exemptions.json` with its reason; a reason starting `todo:` is a mismatch still to fix, and the
+  list only shrinks.
 - **Public parts** and their props are the same on every platform; internals are free. A part that
   renders an element passes its state to `children` as `{ state }` on every platform, which is how a
   platform without styling attributes (the terminal) shows it.
@@ -787,8 +793,8 @@ commands and modes are in [CONTRIBUTING.md § Tests](../../CONTRIBUTING.md#tests
   `<x>.conformance`, `.a11y`, `.ssr`, `.hydration` and `.exports` tests on the web; fixtures in one
   flat `fixtures/` (`<x>-demo.svelte`, `<x>-page.svelte`, `<x>-<scenario>.svelte`). Topics are a
   closed list in `scripts/primitives-tests.ts`, which also checks that each component has its kinds
-  of test (`node scripts/primitives-tests.ts --list`); a missing one is listed in the package's
-  `tests/coverage-exemptions.json` with a reason or `todo:`.
+  of test (`node scripts/primitives-tests.ts --list`); a missing one is listed under `coverage` in
+  the package's `exemptions.json` with a reason or `todo:`.
 - **A test file** starts with a comment that says what it covers, then `describe("<X>.<Part>")` ›
   `describe("<prop or situation>")` › `it("<sentence>")`: plain present-tense titles of what the
   user or the store sees, one behavior per test. Helpers go in `tests/kit/kit-<idea>.ts` once three
