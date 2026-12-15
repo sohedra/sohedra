@@ -12,7 +12,7 @@ import { checkTestPeers, TEST_PEERS } from "../../../../src/build/presets/test-p
 
 // An app outside the repository, whose `node_modules` would be found above it, with only what each
 // test puts there.
-const APPS = path.join(os.tmpdir(), "sohedra-lynx-test-peers");
+let APPS: string;
 
 /** An app folder with these packages installed. */
 function app(name: string, packages: readonly string[]): string {
@@ -27,7 +27,9 @@ function app(name: string, packages: readonly string[]): string {
 }
 
 describe("the test presets' peers", () => {
-	beforeAll(() => fs.rmSync(APPS, { recursive: true, force: true }));
+	beforeAll(() => {
+		APPS = fs.mkdtempSync(path.join(os.tmpdir(), "sohedra-lynx-test-peers-"));
+	});
 	afterAll(() => fs.rmSync(APPS, { recursive: true, force: true }));
 
 	it("are Rstest's and Vitest's runners, jsdom and @testing-library/dom", () => {
