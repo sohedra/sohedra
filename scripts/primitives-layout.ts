@@ -9,10 +9,10 @@
 //   node scripts/primitives-layout.ts
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, normalize } from "node:path";
+import { basename, dirname, join, normalize } from "node:path";
 
 import { codeText } from "./code-text.ts";
-import { type Finding, unexempted } from "./exemptions.ts";
+import { type Finding, listedIn, packageExemptions, unexempted } from "./exemptions.ts";
 import { PLATFORM_PACKAGES } from "./platforms.ts";
 
 /** The packages that follow the layout. A package that doesn't exist yet is skipped. */
@@ -31,22 +31,13 @@ const TYPE_DECLARATION = /^(?:export\s+)?(?:declare\s+)?(?:interface|type)\s+([A
 const NAMED_EXPORT = /^export\s+(?:async\s+)?(?:function\s+|const\s+)((?:use|attach)[A-Z]\w*)/gm;
 
 /**
- * Exported names that don't carry their file's idea words, keyed `<file>#<name>`, and files the
- * other rules leave alone, keyed `<file>#<rule>`. Each says why, or "todo:" for a violation to fix.
+ * Exemptions that hold for a file of that name in every package, keyed `<file>#<rule>`. A package's
+ * own are under "layout" in its exemptions.json, keyed `<path>#<name>` for an exported name that
+ * doesn't carry its file's idea words and `<path>#<rule>` for a file another rule leaves alone.
  */
-const EXEMPTIONS: Record<string, string> = {
-	"packages/primitives-web/src/foundation/button/button-semantics.ts#useButton":
+const BY_FILE_NAME: Record<string, string> = {
+	"button-semantics.ts#useButton":
 		"The pressable-part wiring is named for the element it makes, a button; the file for what it holds, button semantics.",
-	"packages/primitives-lynx/src/foundation/button/button-semantics.ts#useButton":
-		"The pressable-part wiring is named for the element it makes, a button; the file for what it holds, button semantics.",
-	"packages/primitives-opentui/src/foundation/button/button-semantics.ts#useButton":
-		"The pressable-part wiring is named for the element it makes, a button; the file for what it holds, button semantics.",
-	"packages/primitives-web/src/foundation/kernel/kernel-claim.svelte.ts#useClaimedId":
-		"A claim's second side: `attachClaim` makes the claim and `useClaimedId` hands out the claimed id, one idea in one file.",
-	"packages/primitives-web/src/foundation/kernel/kernel-claim.svelte.ts#attachRenderedId":
-		"What a part whose id another element names claims: the id its element renders with, read while it is in the document as `attachClaim` holds a claim; one idea in one file.",
-	"packages/primitives-core/src/foundation/presence/presence.svelte.ts#prefix":
-		"A unit's namesake block: `Presence`, a plain noun as plain blocks are, in the file named after its unit.",
 };
 
 /** What breaks the layout in the primitives packages of `root`. */
@@ -94,7 +85,14 @@ export function checkPrimitivesLayout(root: string): string[] {
 		}
 	}
 	findings.push(...checkRulesRunes(root));
-	return unexempted(findings, EXEMPTIONS, "scripts/primitives-layout.ts");
+	return unexempted(
+		findings.map((finding) => {
+			const name = basename(finding.key);
+			return name in BY_FILE_NAME ? { ...finding, key: name } : finding;
+		}),
+		{ ...BY_FILE_NAME, ...packageExemptions(root, PRIMITIVES, "layout") },
+		listedIn("scripts/primitives-layout.ts"),
+	);
 }
 
 function checkFolder(

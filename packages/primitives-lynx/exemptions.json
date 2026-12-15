@@ -1,0 +1,8 @@
+{
+	"mirror": {
+		"src/foundation/kernel/kernel-direction.ts": "todo: the terminal has no DirectionProvider yet.",
+		"src/foundation/kernel/kernel-focus-record.ts": "The terminal's renderer reports every focus move, which its platform hears where it makes the record.",
+		"src/foundation/kernel/kernel-layout.svelte.ts": "Lynx answers a layout read only asynchronously; this keeps the boxes it pushes, so a read is immediate and reactive.",
+		"src/foundation/kernel/kernel-tap.ts": "The binding gives each handler its own event object; this makes one tap one object again."
+	}
+}

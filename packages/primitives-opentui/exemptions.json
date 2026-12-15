@@ -1,0 +1,5 @@
+{
+	"mirror": {
+		"src/components/tabs/tabs-list-layout.svelte.ts": "Lynx pushes each box it lays out, and the indicator's measure reads those reactively: no resize to report."
+	}
+}
