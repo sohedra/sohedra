@@ -23,8 +23,8 @@ components."
 test you ran, or the Svelte docs page (Svelte MCP: `list-sections`, then `get-documentation`). If
 you're guessing, say so. Show the idiomatic code in a few lines.
 
-**Review.** You get a scope: a diff (`git diff <base>...HEAD -- <paths>`), files, or a component.
-Review only that scope and what it touches.
+**Review.** You get a scope: a pull request's diff (`git diff <base>...HEAD -- <paths>`), files, or
+a component. Review only that scope and what it touches.
 
 - Prove every finding: a failing throwaway test (in the package's `tests/`), a repro you ran, or a
   measurement. What you couldn't reproduce goes under "Suspected".

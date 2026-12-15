@@ -1,0 +1,22 @@
+{
+	"mirror": {
+		"src/foundation/kernel/kernel-direction.ts": "todo: the terminal has no DirectionProvider yet.",
+		"src/foundation/kernel/kernel-focus-record.ts": "The terminal's renderer reports every focus move, which its platform hears where it makes the record.",
+		"src/foundation/kernel/kernel-layout.svelte.ts": "Lynx answers a layout read only asynchronously; this keeps the boxes it pushes, so a read is immediate and reactive.",
+		"src/foundation/kernel/kernel-tap.ts": "The binding gives each handler its own event object; this makes one tap one object again."
+	},
+	"coverage": {
+		"direction-provider": {
+			"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in direction-provider.direction."
+		},
+		"popover": {
+			"conformance": "Core's tests cover Popover's behavior on every platform; Lynx tests its wiring and what only Lynx has."
+		},
+		"switch": {
+			"conformance": "Core's tests cover Switch's behavior on every platform; Lynx tests its wiring and what only Lynx has."
+		},
+		"tabs": {
+			"conformance": "Core's tests cover Tabs' behavior on every platform; Lynx tests its wiring and what only Lynx has."
+		}
+	}
+}

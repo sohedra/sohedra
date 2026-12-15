@@ -25,8 +25,8 @@ to run Svelte on Lynx."
 test you ran, a device measurement, or the Lynx docs page. Say which platform a fact holds on, and
 whether it was measured or read from source. If you're guessing, say so.
 
-**Review.** You get a scope: a diff (`git diff <base>...HEAD -- <paths>`), files, or a component.
-Review only that scope and what it touches.
+**Review.** You get a scope: a pull request's diff (`git diff <base>...HEAD -- <paths>`), files, or
+a component. Review only that scope and what it touches.
 
 - Prove every finding: a failing throwaway test (on the engine fake, in the package's `tests/`), a
   repro you ran, or a measurement on a device. What you couldn't reproduce goes under "Suspected",
