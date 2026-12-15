@@ -4,10 +4,10 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "@rstest/core";
 
-import { BINDINGS } from "../platforms.ts";
-import { checkRenovate } from "../renovate.ts";
+import { BINDINGS } from "../../../../../scripts/platforms.ts";
+import { checkRenovate } from "../../../../../scripts/renovate.ts";
 
-const REPO = path.resolve(import.meta.dirname, "../..");
+const REPO = path.resolve(import.meta.dirname, "../../../../..");
 const folders: string[] = [];
 
 afterEach(() => {

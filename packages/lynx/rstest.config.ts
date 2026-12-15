@@ -25,8 +25,8 @@ const wholeRun =
 //              engine fake
 //   build/     production, development and CLI builds of the fixture apps, and the size budgets
 //   library/   components tested through `@sohedra/lynx/testing`, as a component library would
-//   contract/  rules about the source, the pinned Svelte build, and the engine behavior spec run
-//              on the fake
+//   contract/  rules about the source, the repository, the pinned Svelte build, and the engine
+//              behavior spec run on the fake
 //   types/     checked by `pnpm check`, not run
 //   vitest/    the Vitest preset's own projects, which Vitest runs
 //   dev-text/  the scanner of the text only development builds may hold, which a contract test runs

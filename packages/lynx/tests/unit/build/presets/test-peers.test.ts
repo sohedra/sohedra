@@ -2,7 +2,6 @@
 // name what is missing in one message.
 
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "@rstest/core";
@@ -10,9 +9,9 @@ import { afterAll, beforeAll, describe, expect, it } from "@rstest/core";
 import { withSvelteLynx, withSvelteLynxFromConfig } from "../../../../src/build/presets/rstest.ts";
 import { checkTestPeers, TEST_PEERS } from "../../../../src/build/presets/test-peers.ts";
 
-// An app outside the repository, whose `node_modules` would be found above it, with only what each
-// test puts there.
-let APPS: string;
+const ROOT = path.resolve(import.meta.dirname, "../../../..");
+// An app beside the package, outside its `node_modules`, with only what each test puts there.
+const APPS = path.join(ROOT, "../.lynx-test-peers");
 
 /** An app folder with these packages installed. */
 function app(name: string, packages: readonly string[]): string {
@@ -27,9 +26,7 @@ function app(name: string, packages: readonly string[]): string {
 }
 
 describe("the test presets' peers", () => {
-	beforeAll(() => {
-		APPS = fs.mkdtempSync(path.join(os.tmpdir(), "sohedra-lynx-test-peers-"));
-	});
+	beforeAll(() => fs.rmSync(APPS, { recursive: true, force: true }));
 	afterAll(() => fs.rmSync(APPS, { recursive: true, force: true }));
 
 	it("are Rstest's and Vitest's runners, jsdom and @testing-library/dom", () => {

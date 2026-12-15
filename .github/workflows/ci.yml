@@ -140,8 +140,8 @@ jobs:
             blob: lynx-2
           - entry: small suites
             run: >-
-              pnpm test:scripts && pnpm -F @sohedra/primitives-lynx -F @sohedra/primitives-opentui
-              -F @sohedra/opentui -F @sohedra/lynx-polyfill -F @sohedra/playground-opentui test
+              pnpm -F @sohedra/primitives-lynx -F @sohedra/primitives-opentui -F @sohedra/opentui -F
+              @sohedra/lynx-polyfill -F @sohedra/playground-opentui test
           - entry: web playground
             browser: chromium
             playground: true

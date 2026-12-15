@@ -4,9 +4,9 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "@rstest/core";
 
-import { checkSharedPackages } from "../shared-packages.ts";
+import { checkSharedPackages } from "../../../../../scripts/shared-packages.ts";
 
-const REPO = path.resolve(import.meta.dirname, "../..");
+const REPO = path.resolve(import.meta.dirname, "../../../../..");
 const folders: string[] = [];
 
 /** A repository with the given packages (folder to package.json and source files). */
