@@ -188,7 +188,8 @@ kind passes hooks for its steps and a plain function for each answer that follow
 - A store owns what it shares with other stores instead of extending it; handles keep their one
   base. Public fields state their type; private state is a `#` field. An answer that follows live
   state is a plain function the owner passes (`hoverPopupEnabled: () => !this.disabled`), cached by
-  the object that reads it.
+  the object that reads it; no private `$derived` whose only reader is that function. Never a
+  `$derived` of a constant.
 
 **Classes.** Public state is a `readonly` field with `$derived`, or a getter over a private field; a
 user's change is an intent, never a public setter. A public field that only re-reads another

@@ -15,15 +15,12 @@ on [Lynx](https://lynxjs.org); its framework builds native iOS and Android apps 
 
 ## Where to look
 
-Read a package's own `AGENTS.md` before you edit or test inside it. Read the rest when the task
-reaches it:
+Read a package's own `AGENTS.md` before you edit or test inside it; the rest when a task needs it:
 
-- Test commands, modes and what CI leaves to you: `CONTRIBUTING.md` § Tests.
-- Code rules for every package: `CONTRIBUTING.md` § Code; the folders: § Code structure.
-- The primitives' layers, units, flows, rules and twins:
-  [ARCHITECTURE.md](packages/primitives-core/ARCHITECTURE.md); their names: its `GLOSSARY.md`.
-- The Lynx binding's threads: [ARCHITECTURE.md](packages/lynx/ARCHITECTURE.md).
-- Svelte, Lynx and browser behavior that cost debugging time: `.agents/experts/*/knowledge.md`.
+- Tests: `CONTRIBUTING.md` § Tests. Code rules and folders: § Code and § Code structure.
+- The primitives: [ARCHITECTURE.md](packages/primitives-core/ARCHITECTURE.md) and its `GLOSSARY.md`.
+  The Lynx binding's threads: [ARCHITECTURE.md](packages/lynx/ARCHITECTURE.md).
+- Svelte, Lynx and browser gotchas: `.agents/experts/*/knowledge.md`.
 
 ## Rules
 
@@ -47,7 +44,7 @@ reaches it:
 - **Discuss first** before changing a public API, the `Platform` contract beyond an optional
   addition, or the Svelte floor, and before adding a package, a component or a dependency.
 - **Main holds one generation of each API.** A replacement ships as the next major; the old code and
-  its docs go.
+  its docs go. When pnpm refuses a version under its release-age gate, use an older one.
 - **Tests.** Every server you start sets its own port. Run browser and device tests through
   `scripts/test-slot.sh`. Check exit codes, not output. `pnpm test:affected` runs what your change
   reaches; report each mode's numbers from that mode's own run.
@@ -74,4 +71,5 @@ reaches it:
 - `.agents/experts/` holds a Svelte and a Lynx expert: `expert.md`, `knowledge.md` (pinned to the
   installed versions) and `decisions.md`. Claude Code loads them from `.claude/agents/`. Before
   merging a change they reach, run `sohedra-expert-review` (`node scripts/expert-scope.ts`).
-- Agent instructions live in `AGENTS.md` files; the root `CLAUDE.md` only imports this one.
+- Agent instructions live in `AGENTS.md` files; the root `CLAUDE.md` only imports this one. Never
+  add hooks, `env`, `apiKeyHelper`, `defaultMode` or allow rules to `.claude/settings.json`.
