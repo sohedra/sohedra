@@ -11,11 +11,13 @@ const floor = JSON.parse(
 	fs.readFileSync(new URL("./tests/coverage-baseline.json", import.meta.url), "utf8"),
 ) as Record<"statements" | "branches" | "functions" | "lines", number>;
 
-// The floor holds the whole suite: `pnpm test` here, or from the root. A run given anything else
-// (a file, a project, a test name, `--coverage.enabled=false`) measures part of it, so it shows
-// coverage without failing on the floor. Rstest reads its arguments from the command line it was
-// started with, as this does.
-const wholeRun = process.argv.slice(2).every((argument) => argument === "run");
+// The floor holds the whole suite: `pnpm test` here, or from the root, or CI's shards merged by
+// `rstest merge-reports`. A run given anything else (a file, a project, a test name, a shard)
+// measures part of it, so it shows coverage without failing on the floor. Rstest reads its
+// arguments from the command line it was started with, as this does.
+const commandLine = process.argv.slice(2);
+const wholeRun =
+	commandLine.every((argument) => argument === "run") || commandLine[0] === "merge-reports";
 
 // Tests are grouped by kind, with a subfolder per source area (see CONTRIBUTING.md § Tests):
 //   threads/   both threads of a page on the engine fake
@@ -55,18 +57,19 @@ const config: RstestConfig = defineConfig({
 			exclude: ["tests/threads/async/**"],
 		},
 		{
-			// The tests that compile components, again in Svelte's async mode, and the pages that
-			// await, which need it.
+			// The pages that await, which need Svelte's async mode, and again in it: the generated
+			// pages' hydration and updates, the component library and the two unit files that
+			// compile components. The rest of the thread tests would only repeat the page project.
 			name: "page-async",
 			extends: withSvelteLynx({ svelte: { configFile: "tests/fixtures/async/svelte.config.js" } }),
 			include: [
-				"tests/threads/**/*.test.ts",
+				"tests/threads/async/*.test.ts",
+				"tests/threads/generated/hydration.test.ts",
+				"tests/threads/generated/updates.test.ts",
 				"tests/library/**/*.test.ts",
 				"tests/unit/background/functions/capture-copy.test.ts",
 				"tests/unit/main-thread/frame-html-pages.test.ts",
 			],
-			// It makes page models and compiles none: a second run would only compete for the CPU.
-			exclude: ["tests/threads/generated/grammar.test.ts"],
 		},
 		{
 			name: "node",

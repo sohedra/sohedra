@@ -36,5 +36,5 @@ elements on the main thread. Apache-2.0, credits in `NOTICE`. Private.
 - **Build tests** (`tests/build/`) share a production and a development build of
   `tests/fixtures/build/apps/` per run (`sharedBuild`); `buildApp` takes a test's own options,
   `cliBuild` a CLI. Fixtures are not type-checked.
-- Only a bare `pnpm test` checks `tests/coverage-baseline.json`. The engine fake cites Lynx per
-  behavior, and throws where unverified. `GENERATED_RUNS=500` tries more pages.
+- Bare `pnpm test` or CI's coverage job checks `tests/coverage-baseline.json`. The engine fake cites
+  Lynx per behavior and throws where unverified. `GENERATED_RUNS=500` runs more pages.
