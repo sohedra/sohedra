@@ -159,23 +159,14 @@ jobs:
           cache: true
           save-cache: false
           require-lockfile: true
-      # Only Chromium, with its system libraries, by the Playwright the tests use.
+      # Only Chromium, by the Playwright the tests use. The runner image already has its system
+      # libraries; installing them again (--with-deps) waits on apt mirrors for minutes.
       - name: Install Chromium
         if: matrix.browser
         env:
           PACKAGE:
             ${{ matrix.playground && '@sohedra/playground-web' || '@sohedra/primitives-web' }}
-        # The runner's package lists can be stale ("Package … is not available"): refresh them,
-        # and try the install three times before the job fails.
-        run: |
-          sudo apt-get update -q
-          for attempt in 1 2 3; do
-            pnpm -F "$PACKAGE" exec playwright install --with-deps chromium && exit 0
-            echo "Install attempt $attempt failed; refreshing the package lists."
-            sleep 15
-            sudo apt-get update -q
-          done
-          exit 1
+        run: pnpm -F "$PACKAGE" exec playwright install chromium
       - name: Test
         env:
           RUN: ${{ matrix.run }}
