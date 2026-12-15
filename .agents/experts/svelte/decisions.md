@@ -3,8 +3,9 @@
 What's already decided about the primitives' Svelte, and what's known and open. The expert never
 re-raises a **Settled** item as a finding.
 
-Last reviewed: `cbbfaa0c` (2026-12-15, the dependency update and Lynx's build plugin 0.3). Until a
-review moves it, `scripts/expert-scope.ts` reports what changed since.
+Last reviewed: `cbbfaa0c` (2026-12-15, the dependency update and Lynx's build plugin 0.3; Lynx
+Popover's parts at `bbe63957`). Until a review moves it, `scripts/expert-scope.ts` reports what
+changed since.
 
 ## Settled
 

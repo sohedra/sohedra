@@ -15,8 +15,10 @@ binding (`@sohedra/lynx`). Private. So far it holds Popover, Switch, Tabs and Di
 - **State reaches `children`:** a part on an element renders `children` with `{ state }`, as the
   web's parts do. A part that places or hides its view writes its `style` first and the user's after
   it; hiding (`display: none`) comes last.
-- **A popup draws in its own `<overlay>`** at the page's root (`foundation/portal`): Lynx crashed
-  removing an overlay nested in another's (Android, 2026-12-11).
+- **A popup's Portal draws its view in its own `<overlay>`** at the page's root
+  (`foundation/portal`): Lynx crashed removing an overlay nested in another's (Android, 2026-12-11).
+  On a phone that view fills the screen and lets a tap through; the Positioner sets
+  `event-through={false}` so the popup takes its taps.
 - **Taps reach a popup's dismissal at the page's `root`**, capture and bubble. The binding hands
   each listener its own copy of an event, so `sameTap` maps the copies of one tap to one object.
 - **Tests** (`tests/components/<x>/`, `tests/foundation/<job>/`, helpers in `tests/kit/`) run on the
