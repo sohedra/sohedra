@@ -19,7 +19,6 @@
 		rootProps = {},
 		onOpenChange,
 		rejectClose = false,
-		cancelClose = false,
 		cancelSwipeClose = false,
 		includeTrigger = false,
 		includeBackdrop = false,
@@ -34,7 +33,6 @@
 		rootProps?: Partial<DrawerRootProps>;
 		onOpenChange?: (open: boolean, details: DrawerRootChangeEventDetails) => void;
 		rejectClose?: boolean;
-		cancelClose?: boolean;
 		cancelSwipeClose?: boolean;
 		includeTrigger?: boolean;
 		includeBackdrop?: boolean;
@@ -47,7 +45,7 @@
 
 	function handleOpenChange(next: boolean, details: DrawerRootChangeEventDetails) {
 		onOpenChange?.(next, details);
-		if (!next && (cancelClose || (cancelSwipeClose && details.reason === "swipe"))) {
+		if (!next && cancelSwipeClose && details.reason === "swipe") {
 			details.cancel();
 			return;
 		}

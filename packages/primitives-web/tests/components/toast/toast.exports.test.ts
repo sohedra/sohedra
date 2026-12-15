@@ -1,46 +1,10 @@
-// The toast entry's runtime contract: the Toast namespace (parts, `useToastManager`,
-// `createToastManager`), the data-attribute and CSS-variable groups, and the manager's types.
+// The toast entry's manager: `createToastManager` and the types of the managers' toast data.
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import * as entry from "#lib/components/toast/index.js";
 import { Toast } from "#lib/components/toast/index.js";
-import * as library from "#lib/index.js";
 
 describe("Toast exports", () => {
-	it("gives the same Toast from the library and the toast entry", () => {
-		expect(library.Toast).toBe(entry.Toast);
-		expect(Object.keys(entry.Toast).sort()).toEqual([
-			"Action",
-			"Arrow",
-			"Close",
-			"Content",
-			"Description",
-			"Portal",
-			"Positioner",
-			"Provider",
-			"Root",
-			"Title",
-			"Viewport",
-			"createToastManager",
-			"useToastManager",
-		]);
-		expect(Object.keys(entry).sort()).toEqual([
-			"Toast",
-			"ToastActionDataAttributes",
-			"ToastArrowDataAttributes",
-			"ToastCloseDataAttributes",
-			"ToastContentDataAttributes",
-			"ToastDescriptionDataAttributes",
-			"ToastPositionerCssVariables",
-			"ToastPositionerDataAttributes",
-			"ToastRootCssVariables",
-			"ToastRootDataAttributes",
-			"ToastTitleDataAttributes",
-			"ToastViewportCssVariables",
-			"ToastViewportDataAttributes",
-		]);
-	});
-
 	it("creates toast managers", () => {
 		const manager = entry.Toast.createToastManager();
 		expect(typeof manager.add).toBe("function");

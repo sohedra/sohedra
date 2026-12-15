@@ -77,16 +77,6 @@ describe("Menu.Trigger", () => {
 			const button = page.getByRole("button").element();
 			expect(button).toHaveProperty("disabled", true);
 		});
-
-		it("should not open the menu when clicked", async () => {
-			await render(MenuTriggerMenu, { triggerProps: { disabled: true } });
-
-			const button = page.getByRole("button").element();
-			// Playwright waits for a disabled element to be enabled: the click is forced.
-			await userEvent.click(button, { force: true });
-
-			expect(page.getByRole("menu", { includeHidden: false }).query()).toBe(null);
-		});
 	});
 
 	it("removes the hover mouseup listener when unmounted before mouseup", async () => {

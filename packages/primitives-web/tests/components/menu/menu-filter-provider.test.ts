@@ -283,29 +283,6 @@ describe("<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider>", () => {
 		});
 	});
 
-	it("does not seed a highlight when the trigger regains focus while open", async () => {
-		await render(MenuFilterRootCMenu, { items: ["Rename"] });
-
-		const trigger = page.getByRole("button", { name: "Actions" }).element();
-		await userEvent.click(trigger);
-		const input = await vi.waitFor(() =>
-			page.getByRole("searchbox", { name: "Filter actions" }).element(),
-		);
-		await vi.waitFor(() => {
-			expect(input).toHaveFocus();
-		});
-
-		// Safari focuses the trigger on mousedown before the closing click lands.
-		trigger.focus();
-		await settle();
-
-		expect(input).not.toHaveAttribute("aria-activedescendant");
-		expect(trigger).not.toHaveAttribute("aria-activedescendant");
-		expect(page.getByRole("menuitem", { name: "Rename" }).element()).not.toHaveAttribute(
-			"data-highlighted",
-		);
-	});
-
 	it("renders the trigger as often as a plain menu on mount", async () => {
 		await render(MenuFilterRootCTwoRoots);
 

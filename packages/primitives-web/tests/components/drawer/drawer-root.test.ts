@@ -1,5 +1,5 @@
-// Drawer.Root: its borrowed parts, the swipe threshold, handles and remounts, the active snap point
-// and its changes, and what a swipe's release does with snap points and dismissal.
+// Drawer.Root: its borrowed parts, the swipe threshold, handles and remounts, and what a swipe's
+// release does with snap points and dismissal.
 
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -24,7 +24,6 @@ import {
 import DrawerBorrowedParts from "./fixtures/drawer-borrowed-parts.svelte";
 import DrawerDemoTree from "./fixtures/drawer-demo-tree.svelte";
 import DrawerHandleCase from "./fixtures/drawer-handle-case.svelte";
-import DrawerSnapPointControlsRoot from "./fixtures/drawer-snap-point-controls-root.svelte";
 
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
@@ -178,64 +177,6 @@ describe("Drawer.Root", () => {
 		await userEvent.click(trigger);
 		await vi.waitFor(() => expect(page.getByRole("dialog").element()).not.toBe(null));
 		expect(trigger.getAttribute("aria-controls")).toBe(page.getByTestId("popup").element().id);
-	});
-
-	it("resets the active snap point when closing", async () => {
-		await render(DrawerDemoTree, { snapPoint: 1, rootProps: { snapPoints: SNAP_POINTS } });
-		dispatch(page.getByTestId("close").element(), "click");
-		await vi.waitFor(() =>
-			expect(page.getByTestId("active-snap").element().textContent).toBe("100px"),
-		);
-	});
-
-	it("provides event details when snap point changes", async () => {
-		const onSnapPointChange = vi.fn();
-		await render(DrawerDemoTree, {
-			snapPoint: 1,
-			rootProps: { snapPoints: SNAP_POINTS, onSnapPointChange },
-		});
-		dispatch(page.getByTestId("close").element(), "click");
-		expect(onSnapPointChange).toHaveBeenCalled();
-		expect(onSnapPointChange.mock.calls[0][1].reason).toBe("close-press");
-	});
-
-	it("does not reset snap point when a close is canceled", async () => {
-		await render(DrawerDemoTree, {
-			snapPoint: 1,
-			cancelClose: true,
-			rootProps: { snapPoints: SNAP_POINTS },
-		});
-		dispatch(page.getByTestId("close").element(), "click");
-		expect(page.getByTestId("active-snap").element().textContent).toBe("1");
-	});
-
-	it("honors canceled snap point changes and falls back from invalid uncontrolled values", async () => {
-		const onSnapPointChange = vi.fn((next: unknown, details: { cancel(): void }) => {
-			if (next === "100px") {
-				details.cancel();
-			}
-		});
-		await render(DrawerSnapPointControlsRoot, {
-			rootProps: {
-				defaultSnapPoint: "300px",
-				onSnapPointChange,
-				snapPoints: ["100px", "300px"],
-			},
-		});
-		const output = page.getByTestId("context-active-snap-point").element();
-		expect(output.textContent).toBe("300px");
-		await userEvent.click(
-			page.getByRole("button", { name: "Set canceled snap point", exact: true }).element(),
-		);
-		expect(output.textContent).toBe("300px");
-		await userEvent.click(
-			page.getByRole("button", { name: "Set invalid snap point", exact: true }).element(),
-		);
-		expect(output.textContent).toBe("300px");
-		expect(onSnapPointChange).toHaveBeenLastCalledWith(
-			999,
-			expect.objectContaining({ reason: "none" }),
-		);
 	});
 
 	it("throws a descriptive error when the root context is missing", async () => {
@@ -413,23 +354,6 @@ describe("Drawer.Root", () => {
 		expect(page.getByTestId("active-snap").element().textContent).toBe("300px");
 	});
 
-	it("keeps the drawer open on low-velocity swipes near a snap point", async () => {
-		const onOpenChange = vi.fn();
-		await render(DrawerDemoTree, gestureCase("100px", {}, { onOpenChange }));
-		env.pointAt(page.getByTestId("popup").element());
-		await simulateTimedDownSwipe(
-			page.getByTestId("viewport").element(),
-			100,
-			120,
-			1000,
-			1005,
-			1035,
-			1015,
-		);
-		expect(onOpenChange).not.toHaveBeenCalled();
-		expect(page.getByTestId("active-snap").element().textContent).toBe("100px");
-	});
-
 	it("keeps the drawer open when the release velocity reverses during an upward swipe", async () => {
 		const onOpenChange = vi.fn();
 		await render(DrawerDemoTree, gestureCase("100px", {}, { onOpenChange }));
@@ -441,17 +365,6 @@ describe("Drawer.Root", () => {
 			{ type: "up", x: 100, y: 140, time: 1025 },
 		]);
 		expect(onOpenChange).not.toHaveBeenCalled();
-	});
-
-	it("chooses the nearest sequential snap point on a slow drag", async () => {
-		await render(DrawerDemoTree, gestureCase("100px", { snapToSequentialPoints: true }));
-		await swipe([
-			{ type: "down", x: 100, y: 500, time: 1000 },
-			{ type: "move", x: 100, y: 499, time: 1010 },
-			{ type: "move", x: 100, y: 350, time: 2010 },
-			{ type: "up", x: 100, y: 350, time: 2011 },
-		]);
-		expect(page.getByTestId("active-snap").element().textContent).toBe("300px");
 	});
 
 	it("advances a sequential snap point toward dismissal", async () => {

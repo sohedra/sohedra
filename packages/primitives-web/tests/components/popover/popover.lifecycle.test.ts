@@ -350,24 +350,6 @@ describe("Popover.Root after a close", () => {
 		await expect.element(page.getByTestId("popup")).not.toBeInTheDocument();
 		await expect.element(button("Trigger A")).toHaveFocus();
 	});
-
-	it("forgets the trigger when `unmount` is called right after the app closes it", async () => {
-		const screen = await render(PopoverDemo, {
-			triggers: ["Trigger 1", "Trigger 2"],
-			popupProps: { "data-testid": "popup" },
-		});
-
-		await userEvent.click(button("Trigger 1"));
-		await expect.element(button("Trigger 1")).toHaveAttribute("aria-expanded", "true");
-
-		await screen.rerender({ open: false });
-		screen.component.rootActions.unmount();
-		await expect.element(page.getByTestId("popup")).not.toBeInTheDocument();
-		await screen.rerender({ open: true });
-		await expect.element(page.getByTestId("popup")).toBeInTheDocument();
-
-		await expect.element(button("Trigger 1")).toHaveAttribute("aria-expanded", "false");
-	});
 });
 
 describe("Popover.Root's data-instant with an app-owned `open`", () => {

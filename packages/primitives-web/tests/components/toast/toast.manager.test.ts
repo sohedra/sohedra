@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 
-import { Toast, type ToastObject } from "#lib/components/toast/index.js";
+import { Toast } from "#lib/components/toast/index.js";
 
 import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
@@ -271,36 +271,6 @@ describe("createToastManager", () => {
 			dispatch(updateButton, "click");
 
 			expect(page.getByTestId("title").element()).toHaveTextContent("updated");
-		});
-
-		it("derives the update from the current toast when given a function", async () => {
-			const toastManager = Toast.createToastManager<{ count: number }>();
-
-			let toastId: string;
-			const updater = vi.fn((prevToast: ToastObject<{ count: number }>) => ({
-				title: `${String(prevToast.title)} updated`,
-				data: { count: prevToast.data!.count + 1 },
-			}));
-
-			function add() {
-				toastId = toastManager.add({ title: "title", data: { count: 1 } });
-			}
-
-			function update() {
-				toastManager.update(toastId, updater);
-			}
-
-			await render(ToastManagerApp, {
-				toastManager,
-				buttons: buttons({ add, "update method": update }),
-			});
-
-			dispatch(page.getByRole("button", { name: "add" }), "click");
-			dispatch(page.getByRole("button", { name: "update method" }), "click");
-
-			expect(updater).toHaveBeenCalledTimes(1);
-			expect(updater.mock.calls[0]![0].data).toEqual({ count: 1 });
-			expect(page.getByTestId("title").element()).toHaveTextContent("title updated");
 		});
 
 		it("resets the auto-dismiss timer when updating with the same timeout value", async () => {

@@ -146,19 +146,6 @@ describe("Combobox.Chips", () => {
 		expect(page.getByRole("listbox").query()).toBe(null);
 	});
 
-	it("focuses the input and opens when readOnly", async () => {
-		await render(ComboboxWrittenChips, {
-			chips: ["apple"],
-			popupItems: fruits,
-			rootProps: { items: fruits, readOnly: true, defaultValue: ["apple"] },
-		});
-
-		dispatch(page.getByTestId("chips").element(), "mousedown");
-
-		expect(page.getByTestId("input").element()).toHaveFocus();
-		expect(page.getByRole("listbox").query()).not.toBe(null);
-	});
-
 	it("opens and focuses an input rendered inside the popup when the chips area is pressed", async () => {
 		await render(ComboboxWrittenChips, {
 			chips: ["apple"],

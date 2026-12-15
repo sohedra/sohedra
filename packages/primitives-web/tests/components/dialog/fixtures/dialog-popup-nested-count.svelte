@@ -1,6 +1,6 @@
 <!--
-  The `nested dialog count` trees: `three` nested in each other, `unmount-open` and `unmount-closed`
-  (a "toggle" removes the nested one), `siblings` (two side by side, opened by `openA`, `openB`).
+  The `nested dialog count` trees: `three` nested in each other, `unmount-open` (a "toggle" removes
+  the open nested one), `siblings` (two side by side, opened by `openA`, `openB`), and `alert`.
 -->
 <script lang="ts">
 	import { AlertDialog } from "#lib/components/alert-dialog/index.js";
@@ -11,7 +11,7 @@
 		openA = false,
 		openB = false,
 	}: {
-		variant: "three" | "unmount-open" | "unmount-closed" | "siblings" | "alert";
+		variant: "three" | "unmount-open" | "siblings" | "alert";
 		openA?: boolean;
 		openB?: boolean;
 	} = $props();
@@ -59,24 +59,6 @@
 						</Dialog.Portal>
 					</Dialog.Root>
 				{/if}
-				<Dialog.Close>Close 0</Dialog.Close>
-			</Dialog.Popup>
-		</Dialog.Portal>
-	</Dialog.Root>
-{:else if variant === "unmount-closed"}
-	<Dialog.Root>
-		<Dialog.Trigger>Trigger 0</Dialog.Trigger>
-		<Dialog.Portal>
-			<Dialog.Popup data-testid="popup0">
-				{#if showNested}
-					<Dialog.Root>
-						<Dialog.Trigger />
-						<Dialog.Portal>
-							<Dialog.Popup />
-						</Dialog.Portal>
-					</Dialog.Root>
-				{/if}
-				<button onclick={() => (showNested = !showNested)}>toggle</button>
 				<Dialog.Close>Close 0</Dialog.Close>
 			</Dialog.Popup>
 		</Dialog.Portal>

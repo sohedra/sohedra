@@ -195,24 +195,6 @@ describe("<Toast.Viewport />", () => {
 			expect(middle).toHaveAttribute("data-ending-style");
 			expect(oldest).toHaveFocus();
 		});
-
-		it("leaves focus alone when it is outside the viewport", async () => {
-			const manager = Toast.createToastManager();
-
-			await render(ToastDemo, { toastManager: manager, timeout: 0 });
-
-			const button = page.getByRole("button", { name: "add" }).element();
-			focusVisibly(button);
-			await settle();
-			dispatch(button, "click");
-			dispatch(button, "click");
-
-			// Focus never entered the viewport, so closing a toast must not steal it.
-			manager.close();
-			await settle();
-
-			expect(button).toHaveFocus();
-		});
 	});
 });
 

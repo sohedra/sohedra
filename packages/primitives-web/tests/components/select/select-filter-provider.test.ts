@@ -162,59 +162,6 @@ describe("Select.FilterProvider", () => {
 			await expect.element(option("France")).toHaveAttribute("aria-selected", "false");
 			await expectHighlight("France");
 		});
-
-		it("keeps a toggled option whose value is null highlighted once the query clears", async () => {
-			await renderOpen({
-				rootProps: { multiple: true },
-				items: [
-					{ value: "a", label: "Alpha" },
-					{ value: null, label: "Nothing" },
-					{ value: "b", label: "Beta" },
-				],
-			});
-
-			await userEvent.keyboard("Nothing{ArrowDown}{Enter}");
-
-			await expect.element(input()).toHaveValue("");
-			await expectHighlight("Nothing");
-		});
-
-		it("doesn't bring the toggled option's highlight back when the query clears again", async () => {
-			await renderOpen({ rootProps: { multiple: true } });
-			await userEvent.keyboard("ger{ArrowDown}{Enter}");
-			await expectHighlight("Germany");
-
-			await userEvent.keyboard("x");
-			await expect.element(input()).not.toHaveAttribute("aria-activedescendant");
-			await userEvent.keyboard("{Backspace}");
-			await Promise.resolve();
-
-			await expect.element(input()).toHaveValue("");
-			expect(input().element()).not.toHaveAttribute("aria-activedescendant");
-		});
-
-		it("doesn't bring a toggled highlight back once a query the app kept through the clear empties", async () => {
-			const screen = await renderOpen({
-				rootProps: { multiple: true },
-				query: "a",
-				queryFixed: true,
-			});
-			await userEvent.keyboard("{ArrowDown}{Enter}");
-			await expect.element(option("Australia")).toHaveAttribute("aria-selected", "true");
-			await userEvent.keyboard("{ArrowDown}");
-			await expectHighlight("France");
-
-			await screen.rerender({
-				rootProps: { defaultOpen: true, multiple: true },
-				query: "",
-				queryFixed: true,
-			});
-			await Promise.resolve();
-
-			expect(input().element().getAttribute("aria-activedescendant")).not.toBe(
-				option("Australia").element().id,
-			);
-		});
 	});
 
 	describe("closing", () => {

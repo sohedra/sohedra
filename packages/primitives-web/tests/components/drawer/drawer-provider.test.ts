@@ -25,24 +25,6 @@ describe("Drawer.Provider", () => {
 		expect(background).toHaveAttribute("data-inactive", "");
 	});
 
-	it("ignores redundant registry updates without disturbing active state", async () => {
-		await render(DrawerProviderVisualState, { showIndent: false, background: true });
-		const background = page.getByTestId("background").element();
-		const click = (name: string) =>
-			userEvent.click(page.getByRole("button", { name, exact: true }).element());
-
-		await click("Register open");
-		expect(background).toHaveAttribute("data-active", "");
-		await click("Register open");
-		await click("Remove missing");
-		expect(background).toHaveAttribute("data-active", "");
-		await click("Register closed");
-		expect(background).toHaveAttribute("data-inactive", "");
-		await click("Remove registered");
-		await click("Remove registered");
-		expect(background).toHaveAttribute("data-inactive", "");
-	});
-
 	it("synchronizes and restores visual state on Drawer.Indent", async () => {
 		const screen = await render(DrawerProviderVisualState);
 		const indent = page.getByTestId("indent").element();

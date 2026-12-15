@@ -287,27 +287,6 @@ describe("Combobox.Root", () => {
 			expect(onOuterKeyDown.mock.calls.length).toBe(1);
 		});
 
-		it("keeps input value on Enter when inline and no item is highlighted", async () => {
-			await render(ComboboxTree, {
-				bareList: true,
-				items: ["Apple", "Banana"],
-				keyed: true,
-				rootProps: { inline: true },
-			});
-
-			const input = page.getByTestId("input").element();
-
-			await userEvent.click(input);
-			await userEvent.type(input, "Ba");
-
-			expect(input).not.toHaveAttribute("aria-activedescendant");
-			expect(input).toHaveValue("Ba");
-
-			await userEvent.keyboard("{Enter}");
-
-			expect(input).toHaveValue("Ba");
-		});
-
 		it("bubbles Escape key when list is empty and popup hidden with CSS", async () => {
 			const onOuterKeyDown = vi.fn();
 

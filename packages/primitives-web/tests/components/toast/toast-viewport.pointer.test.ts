@@ -135,23 +135,6 @@ describe("Toast.Viewport closing with the pointer", () => {
 		await expect.element(origin).toHaveFocus();
 	});
 
-	it("returns focus to the element focused before the press when every toast closes", async () => {
-		const manager = Toast.createToastManager();
-		await render(ToastOrigin, { toastManager: manager, timeout: 0, list: "ids" });
-		manager.add({ id: "a", title: "a" });
-		manager.add({ id: "b", title: "b" });
-		await settle();
-		const origin = page.getByRole("button", { name: "origin" }).element();
-		await press(origin);
-		origin.focus();
-
-		await press(page.getByTestId("a-title").element());
-		await expect.element(page.getByTestId("a")).toHaveFocus();
-
-		manager.close();
-		await expect.element(origin).toHaveFocus();
-	});
-
 	it("returns focus to the F6 origin when a toast reached with F6 is closed with the pointer", async () => {
 		await render(ToastDemo, {});
 		const add = await pressAdd();

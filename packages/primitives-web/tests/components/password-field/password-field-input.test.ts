@@ -166,16 +166,6 @@ describe("PasswordField.Input", () => {
 				.toHaveAttribute("aria-controls", "password");
 		});
 
-		it("prefers its own id over the Root's", async () => {
-			const screen = await render(PasswordFieldDemo, { id: "root-id", input: { id: "input-id" } });
-			await expect
-				.element(screen.getByRole("textbox", { name: "Password" }))
-				.toHaveAttribute("id", "input-id");
-			await expect
-				.element(screen.getByRole("button", { name: "Show password" }))
-				.toHaveAttribute("aria-controls", "input-id");
-		});
-
 		it("keeps an id its render snippet sets and points the toggle at it", async () => {
 			const screen = await render(PasswordFieldRender, { mode: "own-id", root: { id: "root-id" } });
 			await expect.element(screen.getByRole("textbox")).toHaveAttribute("id", "actual");

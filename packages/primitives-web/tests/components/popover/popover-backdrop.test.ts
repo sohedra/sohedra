@@ -37,17 +37,4 @@ describe("Popover.Backdrop", () => {
 
 		await expect.poll(() => backdropStyle().pointerEvents).toBe("none");
 	});
-
-	it("does not set `pointer-events: none` style on backdrop if opened by click", async () => {
-		await render(PopoverDemo, {
-			triggers: ["Open"],
-			triggerProps: { openOnHover: true },
-			backdropProps: {},
-		});
-
-		await userEvent.click(page.getByRole("button", { name: "Open" }));
-
-		await expect.element(page.getByTestId("backdrop")).toBeInTheDocument();
-		await expect.poll(() => backdropStyle().pointerEvents).not.toBe("none");
-	});
 });

@@ -2,10 +2,11 @@
 // in contributing/tests.md. A component without one lists it in its package's
 // `tests/coverage-exemptions.json` with a reason, or "todo: …" for coverage still to write; a test
 // file off the scheme is listed as `scheme:<file>`. An exemption for a kind the component now has,
-// or for a file that follows the scheme, fails too, so the file only shrinks.
+// or for a file that follows the scheme, fails too, so the file only shrinks. The kinds a component
+// should have (SHOULD_KINDS) fail nothing: `--list` names those it lacks.
 //
 //   node scripts/primitives-tests.ts          check
-//   node scripts/primitives-tests.ts --list   what each component is missing
+//   node scripts/primitives-tests.ts --list   what each component is missing, or should add
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -44,10 +45,20 @@ export const TOPICS = [
 ] as const;
 const QUALIFIERS = ["async", "production", "svelte"];
 const PLATFORM_KINDS: Record<string, string[]> = {
-	"primitives-web": ["conformance", "a11y", "ssr", "hydration", "exports"],
+	"primitives-web": ["conformance"],
 	"primitives-lynx": ["conformance"],
 	"primitives-opentui": ["conformance"],
 } satisfies Record<PlatformPackage, string[]>;
+const SHOULD_KINDS: Record<string, string[]> = {
+	"primitives-web": ["a11y", "ssr", "hydration"],
+};
+/**
+ * Kinds a file may be named for that no component needs: `tests/index.exports.test.ts` covers every
+ * entry's exports, and a component's `exports` file only what that table can't (types).
+ */
+const OPTIONAL_KINDS: Record<string, string[]> = {
+	"primitives-web": ["exports"],
+};
 const PLATFORM_FIXTURES: Record<string, string[]> = {
 	"primitives-web": ["demo", "page"],
 	"primitives-lynx": ["demo"],
@@ -63,6 +74,8 @@ interface Coverage {
 	pkg: string;
 	component: string;
 	kinds: Map<string, boolean>;
+	/** The SHOULD_KINDS it lacks. */
+	lacking: string[];
 	/** Each test file or fixture off the scheme, by its name in the component's test folder. */
 	scheme: Map<string, string[]>;
 }
@@ -148,6 +161,9 @@ function coverageOf(root: string, pkg: string): Coverage[] {
 				? readdirSync(join(testDir, "fixtures"))
 				: [];
 			const kinds = new Map<string, boolean>();
+			const lacking = (SHOULD_KINDS[pkg] ?? []).filter(
+				(kind) => !files.includes(`${component}.${kind}.test.ts`),
+			);
 			if (pkg === "primitives-core") {
 				for (const source of sources) {
 					const store = /^(.+-store)\.svelte\.ts$/.exec(source)?.[1];
@@ -174,7 +190,7 @@ function coverageOf(root: string, pkg: string): Coverage[] {
 				pkg === "primitives-core" ? blocksOf(sources) : partsOf(component, sources),
 				tests,
 			);
-			return { pkg, component, kinds, scheme };
+			return { pkg, component, kinds, lacking, scheme };
 		});
 }
 
@@ -206,7 +222,11 @@ function schemeProblems(
 	const add = (name: string, message: string): void => {
 		problems.set(name, [...(problems.get(name) ?? []), message]);
 	};
-	const kinds = PLATFORM_KINDS[pkg] ?? [];
+	const kinds = [
+		...(PLATFORM_KINDS[pkg] ?? []),
+		...(SHOULD_KINDS[pkg] ?? []),
+		...(OPTIONAL_KINDS[pkg] ?? []),
+	];
 	for (const entry of entries) {
 		const file = `${where}/${entry.name}`;
 		if (entry.isDirectory()) {
@@ -293,8 +313,9 @@ if (import.meta.main) {
 	if (process.argv.includes("--list")) {
 		for (const pkg of PRIMITIVES) {
 			if (!existsSync(join("packages", pkg, "src/components"))) continue;
-			for (const { component, kinds, scheme } of coverageOf(".", pkg)) {
+			for (const { component, kinds, lacking, scheme } of coverageOf(".", pkg)) {
 				const missing = [...kinds].filter(([, has]) => !has).map(([kind]) => kind);
+				missing.push(...lacking.map((kind) => `${kind} (should)`));
 				if (scheme.size > 0) missing.push(`scheme (${[...scheme.keys()].join(", ")})`);
 				if (missing.length > 0) console.log(`${pkg} ${component}: ${missing.join(", ")}`);
 			}

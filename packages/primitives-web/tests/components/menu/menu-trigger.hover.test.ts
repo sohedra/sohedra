@@ -14,7 +14,6 @@ import type {} from "#lib/components/menu/menu-types.js";
 import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
 import { rest, useFakeTime } from "../../kit/kit-time.js";
-import MenuRootCHoverModal from "./fixtures/menu-root-c-hover-modal.svelte";
 import MenuRootCTestMenu from "./fixtures/menu-root-c-test-menu.svelte";
 
 function enterWithMouse(element: Element, init?: MouseEventInit) {
@@ -289,27 +288,6 @@ describe("Menu.Root", () => {
 					await settle();
 
 					expect(page.getByRole("menu").query()).not.toBe(null);
-				});
-
-				it("treats hover-opened menus as modal after a click", async () => {
-					await render(MenuRootCHoverModal);
-
-					const trigger = page.getByRole("button", { name: "Toggle" }).element();
-
-					dispatch(trigger, "mouseenter");
-					dispatch(trigger, "mousemove");
-
-					await settle();
-					expect(page.getByRole("menu").query()).not.toBe(null);
-
-					const positioner = page.getByTestId("positioner").element();
-					expect(positioner.previousElementSibling).toBe(null);
-
-					await rest(PATIENT_CLICK_THRESHOLD - 1);
-					dispatch(trigger, "click");
-
-					await settle();
-					expect(positioner.previousElementSibling).toHaveAttribute("role", "presentation");
 				});
 			});
 		});

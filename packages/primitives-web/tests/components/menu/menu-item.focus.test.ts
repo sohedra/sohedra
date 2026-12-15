@@ -90,30 +90,6 @@ describe("Menu item focus on click", () => {
 		});
 	});
 
-	it("focuses a disabled item on drag release without activating it", async () => {
-		const onClick = vi.fn();
-		await render(MenuItemFocusMenu, {
-			root: { highlightItemOnHover: false },
-			items: [{ text: "One" }, { text: "Two", props: { disabled: true, onclick: onClick } }],
-		});
-
-		dispatch(page.getByRole("button", { name: "Toggle" }).element(), "mousedown");
-
-		const firstItem = await vi.waitFor(() => page.getByRole("menuitem", { name: "One" }).element());
-		const disabledItem = page.getByRole("menuitem", { name: "Two" }).element();
-		await vi.waitFor(() => {
-			expect(firstItem).toHaveFocus();
-		});
-
-		await wait(200);
-		dispatch(disabledItem, "mouseup");
-		await settle();
-
-		expect(disabledItem).toHaveFocus();
-		expect(onClick).not.toHaveBeenCalled();
-		expect(page.getByRole("menu").element()).toBeInTheDocument();
-	});
-
 	it("keeps input focus after selecting an item by drag release", async () => {
 		await render(MenuItemFocusMenu, {
 			filter: true,

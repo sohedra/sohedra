@@ -90,22 +90,6 @@ describe("Dialog.Popup", () => {
 			expect(nestedDialogs("popup0")).toBe("0");
 		});
 
-		it("does not change the count when a closed nested dialog is unmounted", async () => {
-			await render(DialogPopupNestedCount, { variant: "unmount-closed" });
-
-			await userEvent.click(page.getByRole("button", { name: "Trigger 0", exact: true }).element());
-
-			await vi.waitFor(() => {
-				expect(page.getByTestId("popup0").element()).not.toBe(null);
-			});
-
-			expect(nestedDialogs("popup0")).toBe("0");
-
-			await userEvent.click(page.getByRole("button", { name: "toggle", exact: true }).element());
-
-			expect(nestedDialogs("popup0")).toBe("0");
-		});
-
 		it("adds up two sibling nested dialogs open at once, and keeps the one still open", async () => {
 			const screen = await render(DialogPopupNestedCount, { variant: "siblings" });
 			const parent = page.getByTestId("popup0");

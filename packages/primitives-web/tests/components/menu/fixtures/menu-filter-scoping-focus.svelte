@@ -6,12 +6,10 @@
 		variant = "focus",
 		modal,
 		submenu = false,
-		openOnHover,
 	}: {
 		variant?: "focus" | "open-method" | "clear" | "touch";
 		modal?: boolean;
 		submenu?: boolean;
-		openOnHover?: boolean;
 	} = $props();
 </script>
 
@@ -53,7 +51,7 @@
 	{:else if variant === "open-method"}
 		<Menu.FilterProvider>
 			<Menu.Root>
-				<Menu.Trigger {openOnHover}>Actions</Menu.Trigger>
+				<Menu.Trigger>Actions</Menu.Trigger>
 				<Menu.Portal>
 					<Menu.Positioner>
 						<Menu.Popup data-testid="popup">
