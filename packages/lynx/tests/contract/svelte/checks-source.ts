@@ -117,8 +117,10 @@ export const checks: Checks = {
 
 	"attribute-functions-only-as-events": () => {
 		const attributes = readSvelte("src/internal/client/dom/elements/attributes.js");
-		// A spread passes a function on only under an `on…` name, and drops any other.
-		expect(attributes).toContain("} else if (typeof value !== 'function') {");
+		// A spread passes a function to a custom renderer under any name.
+		expect(attributes).toContain(
+			"} else if (current_renderer != null || typeof value !== 'function') {",
+		);
 	},
 
 	"void-element-names": () => {
@@ -212,9 +214,11 @@ export const checks: Checks = {
 
 	"media-query-calls-match-media": () => {
 		const source = readSvelte("src/reactivity/media-query.js");
-		// The constructor calls `matchMedia` before it calls `super`: making one reads `window`.
+		// The constructor asks `matchMedia` before it calls `super`, and falls back without `window`.
 		const constructor = source.slice(source.indexOf("constructor(query, fallback) {"));
-		const call = constructor.indexOf("const q = window.matchMedia(final_query);");
+		const call = constructor.indexOf(
+			"const q = typeof window !== 'undefined' ? window.matchMedia(final_query) : null;",
+		);
 		expect(call).toBeGreaterThan(0);
 		expect(call).toBeLessThan(constructor.indexOf("super("));
 	},

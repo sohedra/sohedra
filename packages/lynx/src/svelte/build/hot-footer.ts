@@ -2,13 +2,13 @@
 //
 //   if (import.meta.hot) {
 //     App = $.hmr(App);
-//     import.meta.hot.accept((module) => { App[$.HMR].update(module.default); });
+//     import.meta.hot.accept((module) => { if (!module) return; App[$.HMR].update(module.default); });
 //   }
 //
 // The build finds it, to write it again for Rspack (see the hot-reload loader).
 
 const FOOTER =
-	/if \(import\.meta\.hot\) \{\s*(\w+) = \$\.hmr\(\1\);\s*import\.meta\.hot\.accept\(\(module\) => \{\s*(?:\$\.cleanup_styles\([^)]*\);\s*)?\1\[\$\.HMR\]\.update\(module\.default\);\s*\}\);\s*\}/;
+	/if \(import\.meta\.hot\) \{\s*(\w+) = \$\.hmr\(\1\);\s*import\.meta\.hot\.accept\(\(module\) => \{\s*(?:if \(!module\) return;\s*)?(?:\$\.cleanup_styles\([^)]*\);\s*)?\1\[\$\.HMR\]\.update\(module\.default\);\s*\}\);\s*\}/;
 
 /** Where Svelte's footer is in a component's code. */
 interface HotFooter {

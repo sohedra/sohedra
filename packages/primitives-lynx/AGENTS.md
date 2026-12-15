@@ -6,9 +6,9 @@ binding (`@sohedra/lynx`). Private. So far it holds Popover, Switch, Tabs and Di
 - Read `contributing/architecture.md` (the component file set, the package standard) and
   `packages/lynx/AGENTS.md` first. A part reads its store and wires Lynx's elements; decisions stay
   in core. Follow the web's names: `src/components/<x>/<x>-<part>.svelte`, `src/foundation/<job>/`.
-- Lynx's rules: no element `bind:`, transitions, `on:`, `{@html}` or `<svelte:window>`; no DOM names
-  (`tsconfig.json` has no DOM library). Lynx's elements, events and attributes come from
-  `@sohedra/lynx/elements`.
+- Lynx's rules: no element `bind:` other than `bind:this`, transitions, `on:`, `{@html}` or
+  `<svelte:window>`; no DOM names (`tsconfig.json` has no DOM library). Lynx's elements, events and
+  attributes come from `@sohedra/lynx/elements`.
 - **Layout is pushed, not read.** Lynx reports a box with `layoutchange`, kept in
   `foundation/kernel` for core's synchronous reads; a placement measures with `boundingClientRect`,
   which answers asynchronously. A page sets `keepPage` and `keepScroll` on its scrolling root.

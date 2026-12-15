@@ -1,9 +1,10 @@
 // Svelte's exports and modules that fail on Lynx, reached by the app's code. Svelte's own `mount`,
 // `unmount` and `hydrate` work with the web's DOM; on Lynx, the binding's `mountPage` mounts the
 // page over its first frame, and its `mount` and `unmount` add and remove layers above it.
-// `MediaQuery` from `svelte/reactivity` calls the web's `matchMedia` as it is made, which neither
-// thread has. `svelte/motion` and `svelte/reactivity/window` read the web's `window` as they load,
-// so any import of them is refused, a side effect or a dynamic import included.
+// `MediaQuery` from `svelte/reactivity` asks the web's `matchMedia`, which neither thread has, so it
+// answers its fallback forever. `svelte/motion` makes one as it loads, and `svelte/reactivity/window`
+// reads the web's `window`, so any import of them is refused, a side effect or a dynamic import
+// included.
 //
 // Known gaps, which the build leaves to the page's start to report: a refused export destructured
 // from a namespace or from a dynamic import, or imported through the app's own `export *` of its

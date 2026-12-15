@@ -30,10 +30,10 @@ on [Lynx](https://lynxjs.org); its framework builds native iOS and Android apps 
   every platform runs (`primitives-core`) has no elements or DOM types and never imports a binding.
   Only a binding touches Svelte's renderer API or internals. `pnpm lint` checks it;
   [architecture.md](contributing/architecture.md) has the rest.
-- **Svelte on Lynx.** Lynx packages pin Svelte to a minor (`~5.59.0`). Never use, offer or imitate
-  element `bind:`, `transition:`, `in:`, `out:`, `animate:`, `{@html}`, `on:`, `<svelte:window>`,
-  `<svelte:document>`, `<svelte:body>`, `<svelte:head>` or `css: 'injected'`. A file both threads
-  load reaches thread code only through an entry that resolves by thread.
+- **Svelte on Lynx.** Lynx packages pin a Svelte minor (`~5.61.0`). Never use or imitate element
+  `bind:` (but `bind:this`), `transition:`, `in:`, `out:`, `animate:`, `{@html}`, `on:`,
+  `<svelte:window>`, `<svelte:document>`, `<svelte:body>`, `<svelte:head>` or `css: 'injected'`. A
+  file both threads load reaches thread code only through an entry that resolves by thread.
 - **Code** follows [contributing/code.md](contributing/code.md). A job with a rule in
   [contributing/concepts.md](contributing/concepts.md) is done its one way. Start from the file that
   already does the same job, and run [sohedra-unslop](.agents/skills/sohedra-unslop/SKILL.md) on

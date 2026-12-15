@@ -9,6 +9,7 @@
 	let { rows, tag = "view" }: { rows: { id: string; label: string }[]; tag?: string } = $props();
 	let text = $state("");
 	let scroller: LynxNode<"scroll-view"> | undefined;
+	let input: LynxNode<"input"> | undefined = $state();
 	const box = mainThreadRef<MainThread.Element | null>(null);
 	const pan = new PanGesture({ minDistance: 4 });
 
@@ -55,7 +56,12 @@
 			{/each}
 		</list>
 	</scroll-view>
-	<input value={text} oninput={(event) => (text = event.detail.value)} />
+	<input
+		bind:this={input}
+		value={text}
+		oninput={(event) => (text = event.detail.value)}
+		onconfirm={() => input?.invoke("blur")}
+	/>
 	<overlay visible events-pass-through onrequestclose={() => {}}></overlay>
 	<image src="a.png" onload={(event) => void [event.detail.width, event.detail.height]} />
 	<view ontap={() => scroller?.invoke("scrollTo", { offset: 0, smooth: true })}></view>

@@ -85,7 +85,9 @@
 	// The popup's position, kept in step with those facts, the side asked for and the text direction.
 	$effect(() => {
 		if (!popup.mounted || !element || facts === null) return;
-		placeSoon(side, rtl);
+		const [requestedSide, requestedRtl] = [side, rtl];
+		// What a placement reads as it starts (the boxes Lynx reported, the page) is not kept in step.
+		untrack(() => placeSoon(requestedSide, requestedRtl));
 	});
 
 	// One placement at a time: Lynx answers each measurement in turn, so a placement per scroll event

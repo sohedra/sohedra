@@ -4,7 +4,7 @@ What the Lynx expert knows. Part 1 is Lynx itself, part 2 is how the binding is 
 the Lynx primitives are built, part 4 is the checklist a review walks. Pinned to what the repository
 installs: Lynx 4.2 and later (the binding's `MIN_ENGINE_VERSION`,
 `packages/lynx/src/build/plugin/engine-version.ts`), `@lynx-js/types` 4.4.2, `@lynx-js/rspeedy`
-0.19.3, Svelte 5.59.2 (`~5.59.0`), Rstest 0.12.
+0.19.3, Svelte 5.61.0 (`~5.61.0`), Rstest 0.12.
 
 Last checked: 2026-12-12, against `packages/lynx` and its README. Engine facts were measured on an
 Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a device rather than guess.

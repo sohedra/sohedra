@@ -12,7 +12,6 @@ const file = inApp("Component.svelte");
 
 /** [source, the code the build reports, the line and column Svelte points at, or "" when it gives none]. */
 const cases: Record<string, [string, string, string]> = {
-	"bind:this": ["<script>let el;</script>\n<view bind:this={el}></view>", "bind_directive", "2:7"],
 	"bind:value": [
 		"<script>let v = $state('');</script>\n<input bind:value={v} />",
 		"bind_directive",

@@ -227,19 +227,6 @@ export function nodes(context: Context, scope: Scope, size: number): fc.Arbitrar
 	return fc.array(node(context, scope, size), { maxLength: 3 });
 }
 
-/**
- * Nodes in `context`, at most `size` deep, that render a node whatever the state: a text or a
- * `<view>` first. A block or a component may render nothing.
- */
-function filled(context: Context, scope: Scope, size: number): fc.Arbitrary<MarkupNode[]> {
-	const first: fc.Arbitrary<MarkupNode> =
-		context === "inline"
-			? leafText(scope)
-			: fc.constant({ kind: "element", tag: "view", attributes: [], children: [] });
-	const rest = size > 0 ? fc.array(node(context, scope, size), { maxLength: 1 }) : fc.constant([]);
-	return fc.tuple(first, rest).map(([head, tail]) => [head, ...tail]);
-}
-
 function leafText(scope: Scope): fc.Arbitrary<MarkupNode> {
 	return fc.oneof(
 		fc.constantFrom(...STATIC_TEXTS).map((source): MarkupNode => ({ kind: "text", source })),
@@ -476,15 +463,7 @@ function node(context: Context, scope: Scope, size: number): fc.Arbitrary<Markup
 					array: fc.constantFrom(...ARRAY_KEYS.map((key) => `st.${key}`)),
 					keyed: fc.boolean(),
 					body: nodes(context, eachScope, size - 1),
-					/**
-					 * Never without a node: Svelte throws when an `{#each}` whose `{:else}` renders no node
-					 * fills, an empty one or one whose component renders nothing, on the DOM too. The
-					 * canaries in ./svelte-each-else.test.ts and ./svelte-each-else-component.test.ts
-					 * fail when each is fixed.
-					 *
-					 * @workaround svelte-empty-each-else kind=svelte-internal delete-when="Svelte fills an {#each} with an empty {:else}, or one whose component renders nothing, without throwing"
-					 */
-					otherwise: fc.option(filled(context, scope, size - 1), { nil: undefined }),
+					otherwise: fc.option(nodes(context, scope, size - 1), { nil: undefined }),
 				})
 				.map(({ array, keyed, body, otherwise }): MarkupNode => ({
 					kind: "each",

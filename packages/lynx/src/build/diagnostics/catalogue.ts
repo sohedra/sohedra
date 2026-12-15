@@ -148,7 +148,6 @@ export const BUILD_CATALOGUE: Catalogue<BuildDetails> = {
 	bind_directive: {
 		message: ({ name }) => NOT_AVAILABLE(name === undefined ? "`bind:`" : `\`bind:${name}\``),
 		fix: ({ name }) => {
-			if (name === "this") return "Get the element with `{@attach}`.";
 			if (name === "value") return "Set `value` and handle the `oninput` event instead.";
 			return "Read the value in an event handler, and set it with an attribute.";
 		},

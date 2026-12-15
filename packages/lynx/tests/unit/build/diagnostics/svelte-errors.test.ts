@@ -49,10 +49,10 @@ describe("compile errors", () => {
 	it("point at the file as written when a pass inserted text before them", async () => {
 		// `muted` becomes `muted={true}` before Svelte sees it: the `bind:` is further right in
 		// Svelte's text than in the file.
-		const source = "<video muted></video><view bind:this={el}></view>";
+		const source = "<video muted></video><view bind:value={el}></view>";
 		const message = await failure(source);
 		expect(message).toContain(`${file}:1:28`);
-		expect(message).toContain("1: <video muted></video><view bind:this={el}></view>");
+		expect(message).toContain("1: <video muted></video><view bind:value={el}></view>");
 		// The caret is under `bind:` in the line as written.
 		expect(message).toContain(`${" ".repeat("1: ".length + 27)}^`);
 	});
