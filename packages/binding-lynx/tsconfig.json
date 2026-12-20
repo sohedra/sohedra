@@ -1,0 +1,17 @@
+{
+	"files": [],
+	"references": [
+		{
+			"path": "./tsconfig.mts.json"
+		},
+		{
+			"path": "./tsconfig.bts.json"
+		},
+		{
+			"path": "./tsconfig.build.json"
+		},
+		{
+			"path": "./tsconfig.test.json"
+		}
+	]
+}

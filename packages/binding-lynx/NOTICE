@@ -1,0 +1,12 @@
+@sohedra/lynx (Svelte on Lynx)
+Copyright 2026 Batuhan Demir
+
+This product includes software adapted from Lynx
+(https://github.com/lynx-family/lynx), Copyright 2024 The Lynx Authors,
+licensed under the Apache License, Version 2.0:
+
+- src/common/lynx/, typed from Lynx's documentation, from its source
+  (core/runtime and js_libraries/lynx-core) and from @lynx-js/types 4.5.0
+  (js_libraries/types): the element functions, the engine's events, lynx-core's
+  app, the global lynx on each thread, SystemInfo and NativeModules, with
+  their doc comments

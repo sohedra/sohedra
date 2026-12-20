@@ -1,0 +1,10 @@
+{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"lib": ["ES2019", "ES2020.BigInt", "ES2021.WeakRef"],
+		"types": [],
+		"tsBuildInfoFile": "./node_modules/.tmp/mts.tsbuildinfo"
+	},
+	"include": ["src"],
+	"exclude": ["src/**/*.bts.ts", "src/build"]
+}

@@ -26,6 +26,7 @@ import { checkPrimitivesNames } from "./primitives-names.ts";
 import { checkPrimitivesPackages } from "./primitives-packages.ts";
 import { checkPrimitivesTests } from "./primitives-tests.ts";
 import { checkPrimitivesTracking } from "./primitives-tracking.ts";
+import { checkReadableCode } from "./readable-code.ts";
 import { checkRenovate } from "./renovate.ts";
 import { checkSharedPackages } from "./shared-packages.ts";
 import { checkStylingHooks } from "./styling-hooks.ts";
@@ -350,6 +351,9 @@ problems.push(...checkPrimitivesPackages("."));
 
 // 23. The platform packages mirror each other: the same file names, platform-only files listed.
 problems.push(...checkPrimitivesMirror("."));
+
+// 24. The packages that opt in keep to the readable-code rules oxlint can't see.
+problems.push(...checkReadableCode("."));
 
 if (problems.length > 0) {
 	console.error(["Repository check failed:", ...problems].join("\n- "));

@@ -217,8 +217,11 @@ their own rules ([ARCHITECTURE.md](packages/primitives-core/ARCHITECTURE.md)).
   ignoring is correct. Wait for a condition, never for time: the delays that exist are behavior, a
   prop or a named constant. Handle the general case, or refuse it loudly.
 - **Files.** Each top folder of a package has one `index.ts`, its face to the other folders. A
-  folder or file is named for what it holds; no `shared`, `helpers`, `utils` or `common`. A file
-  over 400 lines must be one concept.
+  folder or file is named for what it holds; no `shared`, `helpers` or `utils`. In the Lynx binding,
+  a file's thread is in its name, `*.bts.ts` or `*.mts.ts` (Lynx's background and main-thread
+  scripts), and only `src/common/lynx/` also groups them in `bts/` and `mts/`; a concept with halves
+  for both threads has no `index.ts`, and `src/common/` holds what every concept uses; nowhere else
+  is a folder named `common`. A file over 400 lines must be one concept.
 - **Comments** say what the code can't: a constraint, a reason, a trap, in three lines at most.
   Never what the next line does, and never the history of a change: that goes in the pull request.
   Every effect has one saying what it keeps in step. Every public API has a doc comment: the API

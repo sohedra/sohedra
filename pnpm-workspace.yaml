@@ -13,6 +13,8 @@ trustPolicy: no-downgrade
 # Fail instead of quietly adding a `minimumReleaseAgeExclude` entry when a version is under a day
 # old. Exceptions are added by hand.
 minimumReleaseAgeStrict: true
+minimumReleaseAgeExclude:
+  - svelte@5.63.0
 
 # Install scripts of dependencies run only when listed here. The git hook is installed by the root
 # `prepare` script instead, so simple-git-hooks' own install script stays off.
@@ -22,3 +24,5 @@ allowBuilds:
   # Prints a funding message; @sohedra/lynx-polyfill bundles its modules at our build.
   core-js: false
   simple-git-hooks: false
+  # Prints a reminder to install preprocessors; the binding's tests use none.
+  svelte-preprocess: false

@@ -1,0 +1,346 @@
+{
+	"$schema": "../../node_modules/oxlint/configuration_schema.json",
+	// The root's rules, then this package's. oxlint reads every glob here relative to this folder.
+	"extends": ["../../.oxlintrc.jsonc"],
+	"overrides": [
+		// Code written to be read (sohedra-unslop § Readable). scripts/readable-code.ts checks what
+		// oxlint can't see.
+		{
+			"files": ["src/**", "tests/**"],
+			"rules": {
+				"no-multi-assign": "error",
+				"no-nested-ternary": "error",
+				"no-unused-expressions": "error",
+				// Type safety: no `any` read unchecked, no cast or check the types already rule out.
+				"typescript/no-unsafe-assignment": "error",
+				"typescript/no-unsafe-argument": "error",
+				"typescript/no-unsafe-call": "error",
+				"typescript/no-unsafe-member-access": "error",
+				"typescript/no-unsafe-return": "error",
+				"typescript/no-unnecessary-type-assertion": "error",
+				"typescript/no-unnecessary-type-conversion": "error",
+				"typescript/no-unnecessary-boolean-literal-compare": "error",
+				"typescript/no-unnecessary-template-expression": "error",
+				"typescript/no-unnecessary-type-arguments": "error",
+				"typescript/no-unnecessary-type-parameters": "error",
+				"typescript/no-useless-default-assignment": "error",
+				"typescript/no-redundant-type-constituents": "error",
+				"typescript/strict-boolean-expressions": "error",
+				"typescript/restrict-template-expressions": "error",
+				"typescript/restrict-plus-operands": "error",
+				"typescript/no-base-to-string": "error",
+				"typescript/only-throw-error": "error",
+				"typescript/use-unknown-in-catch-callback-variable": "error",
+				"typescript/no-floating-promises": "error",
+				"typescript/no-deprecated": "error",
+				"typescript/no-dynamic-delete": "error",
+				"typescript/explicit-module-boundary-types": "error",
+				"typescript/no-confusing-void-expression": ["error", { "ignoreArrowShorthand": true }],
+				// Control flow written to be followed.
+				"curly": ["error", "multi-line"],
+				"no-else-return": ["error", { "allowElseIf": false }],
+				"no-lonely-if": "error",
+				"no-unneeded-ternary": "error",
+				"no-useless-concat": "error",
+				"no-useless-computed-key": "error",
+				"no-useless-call": "error",
+				"no-useless-constructor": "error",
+				"no-sequences": "error",
+				"no-return-assign": "error",
+				"no-param-reassign": "error",
+				"no-implicit-coercion": "error",
+				"no-lone-blocks": "error",
+				"unicorn/no-array-reduce": "error",
+				"unicorn/no-array-for-each": "error",
+				"unicorn/no-useless-undefined": "error",
+				"unicorn/consistent-function-scoping": "error",
+				"unicorn/no-await-expression-member": "error",
+				"unicorn/no-unreadable-array-destructuring": "error",
+				"unicorn/no-unreadable-iife": "error",
+				"unicorn/no-useless-spread": "error",
+				"unicorn/no-useless-fallback-in-spread": "error",
+				"unicorn/no-this-assignment": "error",
+				"unicorn/no-static-only-class": "error",
+				"unicorn/no-object-as-default-parameter": "error",
+				"unicorn/prefer-default-parameters": "error",
+				"oxc/no-accumulating-spread": "error",
+				// Names that say what a thing is; plain property reads over Reflect. Lynx's page element
+				// is the root: "page" means only the binding's Page.
+				"id-denylist": [
+					"error",
+					"result",
+					"res",
+					"temp",
+					"tmp",
+					"val",
+					"obj",
+					"flag",
+					"foo",
+					"bar",
+					"stuff",
+					"thing",
+					"helper",
+					"util",
+					"utils",
+					"cb",
+					"fn",
+					"ret",
+					"arr",
+					"str",
+					"num",
+					"info",
+					"pageElement",
+				],
+				"no-restricted-properties": [
+					"error",
+					{ "object": "Reflect", "property": "get" },
+					{ "object": "Reflect", "property": "apply" },
+				],
+			},
+		},
+		{
+			"files": ["src/**"],
+			"rules": {
+				"no-console": "error",
+				// Tests may assert what they just made; the binding proves it.
+				"typescript/no-non-null-assertion": "error",
+				"typescript/switch-exhaustiveness-check": [
+					"error",
+					{ "considerDefaultExhaustiveForUnions": true },
+				],
+				"no-restricted-globals": [
+					"error",
+					{
+						"name": "globalThis",
+						"message": "Name a global plainly: the environment files in src/common/lynx/ declare what each thread has.",
+					},
+					{ "name": "Intl", "message": "Lynx's engines have no Intl." },
+					{ "name": "Atomics", "message": "Lynx's engines have no Atomics." },
+					{
+						"name": "lynx",
+						"message": "Only a start file reads Lynx's globals; it passes them on.",
+					},
+					{
+						"name": "NativeModules",
+						"message": "Only a start file reads Lynx's globals; it passes them on.",
+					},
+					{
+						"name": "SystemInfo",
+						"message": "Only a start file reads Lynx's globals; it passes them on.",
+					},
+				],
+			},
+		},
+		// Where code runs is in its name: `*.bts.ts` on the background, `*.mts.ts` on the main thread (Lynx's
+		// BTS and MTS). The rest runs on both threads and imports neither; the threads talk only by message.
+		// An override replaces a rule's settings, so each block lists every pattern its files keep.
+		{
+			"files": ["src/**"],
+			"rules": {
+				"import/no-nodejs-modules": "error",
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": ["**/*.bts.ts", "**/*.mts.ts"],
+								"message": "This code runs on both threads: it imports neither thread's code.",
+							},
+							{
+								"group": ["svelte/internal", "svelte/internal/*", "svelte/renderer"],
+								"message": "Svelte's internals and renderer API change in any minor: only the files on the Svelte allow list import them.",
+							},
+						],
+					},
+				],
+			},
+		},
+		{
+			"files": ["src/**/*.bts.ts"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": ["**/*.mts.ts"],
+								"message": "The background reaches the main thread only through messages.",
+							},
+							{
+								"group": ["svelte/internal", "svelte/internal/*", "svelte/renderer"],
+								"message": "Svelte's internals and renderer API change in any minor: only the files on the Svelte allow list import them.",
+							},
+						],
+					},
+				],
+			},
+		},
+		{
+			"files": ["src/**/*.mts.ts"],
+			"rules": {
+				"no-restricted-globals": [
+					"error",
+					{
+						"name": "globalThis",
+						"message": "Name a global plainly: the environment files in src/common/lynx/ declare what each thread has.",
+					},
+					{ "name": "Intl", "message": "Lynx's engines have no Intl." },
+					{ "name": "Atomics", "message": "Lynx's engines have no Atomics." },
+					{
+						"name": "lynx",
+						"message": "Only a start file reads Lynx's globals; it passes them on.",
+					},
+					{
+						"name": "NativeModules",
+						"message": "Only a start file reads Lynx's globals; it passes them on.",
+					},
+					{
+						"name": "SystemInfo",
+						"message": "Only a start file reads Lynx's globals; it passes them on.",
+					},
+					{
+						"name": "Reflect",
+						"message": "Read a property plainly: Android's engine objects refuse Reflect.",
+					},
+				],
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": ["**/*.bts.ts"],
+								"message": "The main thread reaches the background only through messages.",
+							},
+							{
+								"group": ["svelte/internal", "svelte/internal/*", "svelte/renderer"],
+								"message": "Svelte's internals and renderer API change in any minor: only the files on the Svelte allow list import them.",
+							},
+						],
+					},
+				],
+			},
+		},
+		// The base layer: every concept may use it, and it imports none of them.
+		{
+			"files": ["src/common/**"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": ["../../**"],
+								"message": "src/common/ imports no concept.",
+							},
+							{
+								"group": ["**/*.bts.ts", "**/*.mts.ts"],
+								"message": "This code runs on both threads: it imports neither thread's code.",
+							},
+							{
+								"group": ["svelte/internal", "svelte/internal/*", "svelte/renderer"],
+								"message": "Svelte's internals and renderer API change in any minor: only the files on the Svelte allow list import them.",
+							},
+						],
+					},
+				],
+			},
+		},
+		{
+			"files": ["src/common/**/*.bts.ts"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": ["../../**"],
+								"message": "src/common/ imports no concept.",
+							},
+							{
+								"group": ["**/*.mts.ts"],
+								"message": "The background reaches the main thread only through messages.",
+							},
+							{
+								"group": ["svelte/internal", "svelte/internal/*", "svelte/renderer"],
+								"message": "Svelte's internals and renderer API change in any minor: only the files on the Svelte allow list import them.",
+							},
+						],
+					},
+				],
+			},
+		},
+		{
+			"files": ["src/common/**/*.mts.ts"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": ["../../**"],
+								"message": "src/common/ imports no concept.",
+							},
+							{
+								"group": ["**/*.bts.ts"],
+								"message": "The main thread reaches the background only through messages.",
+							},
+							{
+								"group": ["svelte/internal", "svelte/internal/*", "svelte/renderer"],
+								"message": "Svelte's internals and renderer API change in any minor: only the files on the Svelte allow list import them.",
+							},
+						],
+					},
+				],
+			},
+		},
+		// The start files are what Lynx runs: they read its globals and hand them to the concepts.
+		{
+			"files": ["src/mount-page.*.ts", "src/start-up.*.ts", "src/hmr/*.ts"],
+			"rules": { "no-restricted-globals": "off" },
+		},
+		// The build runs in Node.
+		{
+			"files": ["src/build/**"],
+			"rules": { "import/no-nodejs-modules": "off" },
+		},
+		// The Svelte loader knows no Lynx, so it can become a package of its own.
+		{
+			"files": ["src/build/svelte-loader.ts"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": ["@lynx-js/*", "./*", "../*"],
+								"message": "The Svelte loader knows no Lynx: the plugin passes what it needs.",
+							},
+						],
+					},
+				],
+			},
+		},
+		// The environment files declare Lynx's own names and check them against `globalThis`.
+		{
+			"files": ["src/common/lynx/**/environment*.ts"],
+			"rules": { "no-restricted-globals": "off", "id-denylist": "off" },
+		},
+		// The Svelte allow list: the files that import Svelte's internals or renderer API.
+		{
+			"files": ["src/elements/renderer.bts.ts"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": ["**/*.mts.ts"],
+								"message": "The background reaches the main thread only through messages.",
+							},
+						],
+					},
+				],
+			},
+		},
+	],
+}

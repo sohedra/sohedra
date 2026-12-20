@@ -1,0 +1,12 @@
+{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"lib": ["ES2023"],
+		"types": ["node"],
+		"noEmit": true,
+		"rootDir": ".",
+		"tsBuildInfoFile": "./node_modules/.tmp/test.tsbuildinfo"
+	},
+	"include": ["tests", "rstest.config.ts"],
+	"exclude": ["tests/build/app", "tests/build/late-app"]
+}
