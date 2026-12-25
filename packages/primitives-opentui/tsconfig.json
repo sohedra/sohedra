@@ -8,7 +8,7 @@
 		"lib": ["ES2023"],
 		"module": "ESNext",
 		"moduleResolution": "bundler",
-		"types": ["node", "svelte", "@sohedra/opentui/elements"],
+		"types": ["node", "svelte", "@sohedra/svelte-opentui/elements"],
 		"noEmit": true,
 		"strict": true,
 		"noUncheckedIndexedAccess": true,

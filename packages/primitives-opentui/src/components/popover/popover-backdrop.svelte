@@ -3,7 +3,7 @@
   An overlay displayed beneath the popover, over the whole screen. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import { useRenderer } from "@sohedra/opentui";
+	import { useRenderer } from "@sohedra/svelte-opentui";
 
 	import { PopoverRootContext } from "./popover-context.js";
 	import type { PopoverBackdropProps } from "./popover-types.js";

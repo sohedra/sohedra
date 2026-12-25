@@ -133,8 +133,9 @@ jobs:
             run: pnpm -F @sohedra/svelte-lynx test
           - entry: small suites
             run: >-
-              pnpm -F @sohedra/primitives-lynx -F @sohedra/primitives-opentui -F @sohedra/opentui -F
-              @sohedra/lynx-polyfill -F @sohedra/playground-opentui test && pnpm test:scripts
+              pnpm -F @sohedra/primitives-lynx -F @sohedra/primitives-opentui -F
+              @sohedra/svelte-opentui -F @sohedra/lynx-polyfill -F @sohedra/playground-opentui test
+              && pnpm test:scripts
           - entry: web playground
             browser: chromium
             playground: true

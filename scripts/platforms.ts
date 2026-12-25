@@ -18,7 +18,7 @@ interface Binding {
 export const PLATFORMS: { readonly [Name in PlatformName]: Binding | null } = {
 	web: null,
 	lynx: { name: "@sohedra/svelte-lynx", folder: "packages/binding-lynx" },
-	opentui: { name: "@sohedra/opentui", folder: "packages/binding-opentui" },
+	opentui: { name: "@sohedra/svelte-opentui", folder: "packages/binding-opentui" },
 };
 
 export const BINDINGS: readonly Binding[] = Object.values(PLATFORMS).filter(

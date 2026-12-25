@@ -1,13 +1,13 @@
 // Core's Platform in the terminal, one per renderer: order, containment and focus come from the
 // binding's tree, frames from the renderer, and the focus record from the renderer's focus changes.
 import type { CliRenderer, Renderable } from "@opentui/core";
-import { elementOf, useRenderer } from "@sohedra/opentui";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
 import {
 	FocusMirror,
 	type Platform,
 	type Scheduler,
 } from "@sohedra/primitives-core/foundation/kernel";
+import { elementOf, useRenderer } from "@sohedra/svelte-opentui";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import type { OpenTUITypes } from "./kernel-types.js";
 

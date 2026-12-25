@@ -484,7 +484,7 @@ importers:
       '@opentui/core':
         specifier: catalog:opentui
         version: 0.9.17(typescript@7.1.2)(web-tree-sitter@0.25.10)
-      '@sohedra/opentui':
+      '@sohedra/svelte-opentui':
         specifier: workspace:*
         version: link:../binding-opentui
       '@sveltejs/package':
@@ -618,12 +618,12 @@ importers:
       '@opentui/core':
         specifier: catalog:opentui
         version: 0.9.17(typescript@7.1.2)(web-tree-sitter@0.25.10)
-      '@sohedra/opentui':
-        specifier: workspace:*
-        version: link:../../packages/binding-opentui
       '@sohedra/primitives-opentui':
         specifier: workspace:*
         version: link:../../packages/primitives-opentui
+      '@sohedra/svelte-opentui':
+        specifier: workspace:*
+        version: link:../../packages/binding-opentui
       '@sveltejs/ts-content-mapper':
         specifier: catalog:svelte
         version: 0.2.2(svelte@5.63.0)(typescript@7.1.2)

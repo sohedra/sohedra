@@ -1,4 +1,4 @@
-// `@sohedra/opentui/elements`: OpenTUI's elements as components see them. What each element takes
+// `@sohedra/svelte-opentui/elements`: OpenTUI's elements as components see them. What each element takes
 // is OpenTUI's own option type for its renderable, with the events the binding adds; this file
 // holds the binding's part and the namespace the Svelte language tools read with
 //

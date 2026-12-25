@@ -1,6 +1,6 @@
 import type { Renderable } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
 import type { TabsListStore } from "@sohedra/primitives-core/tabs";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import type { OpenTUITypes } from "../../foundation/kernel/index.js";
 

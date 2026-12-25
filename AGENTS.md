@@ -6,7 +6,8 @@ on [Lynx](https://lynxjs.org); its framework builds native iOS and Android apps 
 ## How it fits together
 
 - **The bindings** run Svelte's custom renderer on a platform: `@sohedra/svelte-lynx` on Lynx's two
-  threads, `@sohedra/opentui` on [OpenTUI](https://github.com/anomalyco/opentui) in the terminal.
+  threads, `@sohedra/svelte-opentui` on [OpenTUI](https://github.com/anomalyco/opentui) in the
+  terminal.
 - **Modules** (`modules/`) are Lynx modules for any Lynx app, whatever its framework.
 - **Primitives** are headless, accessible components. `primitives-core` holds their state and
   decisions without the DOM; `primitives-web`, `primitives-lynx` and `primitives-opentui` render

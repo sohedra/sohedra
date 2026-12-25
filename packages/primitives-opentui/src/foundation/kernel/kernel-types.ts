@@ -1,6 +1,6 @@
 import type { KeyEvent, MouseEvent } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
 import type { PlatformTypes } from "@sohedra/primitives-core/foundation/kernel";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import type { Snippet } from "svelte";
 
 /**

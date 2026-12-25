@@ -1,4 +1,4 @@
-// `@sohedra/opentui`: an app on a terminal, layers above it, what its components read of it, and
+// `@sohedra/svelte-opentui`: an app on a terminal, layers above it, what its components read of it, and
 // the way from an OpenTUI object back to its element.
 
 export { onKey, useRenderer } from "./context.ts";

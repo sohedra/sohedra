@@ -1,7 +1,7 @@
 // From an OpenTUI object back to the element of the app it stands for.
 
 import type { BaseRenderable } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import { ownerOf } from "../renderer/tree.ts";
 

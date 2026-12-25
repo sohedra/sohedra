@@ -1,4 +1,3 @@
-import type { OpenTUIElements } from "@sohedra/opentui/elements";
 import type {
 	TabsRootChangeEventDetails as PlatformTabsRootChangeEventDetails,
 	TabsIndicatorState,
@@ -14,6 +13,7 @@ import type {
 	TabsTabState,
 	TabsTabValue,
 } from "@sohedra/primitives-core/tabs";
+import type { OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 
 import type { OpenTUITypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 

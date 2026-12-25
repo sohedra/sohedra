@@ -1,6 +1,6 @@
 import type { KeyEvent, MouseEvent } from "@opentui/core";
-import { elementOf, useRenderer } from "@sohedra/opentui";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import { elementOf, useRenderer } from "@sohedra/svelte-opentui";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { on } from "svelte/events";
 
 import { claimPageEscape, closeOnPageEscape } from "./dismiss-escape.js";

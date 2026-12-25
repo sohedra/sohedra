@@ -1,6 +1,6 @@
 import type { Renderable } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
 import type { ItemFacts } from "@sohedra/primitives-core/foundation/collection";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import type { ItemOwnFacts } from "./collection-types.js";
 

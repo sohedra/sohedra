@@ -3,7 +3,7 @@
 // binding's events and attachments, and nothing else.
 
 import type { SyntaxStyle } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 const element = svelteOpenTUI.createElement;
 

@@ -1,4 +1,4 @@
-# @sohedra/opentui
+# @sohedra/svelte-opentui
 
 Svelte on [OpenTUI](https://github.com/anomalyco/opentui): Svelte's custom renderer drives OpenTUI's
 renderables in the same process, on Bun or on Node.js. Apache-2.0, credits in `NOTICE`. Private.
@@ -13,8 +13,8 @@ renderables in the same process, on Bun or on Node.js. Apache-2.0, credits in `N
 - **A host for the primitives.** The node is the element handle `primitives-core`'s Platform gets:
   `compareOrder` (a node out of the app after one in it), `contains`, `focus`. `elementOf` maps an
   OpenTUI object back to its node (an anonymous text to its element), for an event's target and the
-  focused renderable. The npm name is `@sohedra/opentui`; the folder is `binding-opentui`, as a
-  binding's is.
+  focused renderable. The npm name is `@sohedra/svelte-opentui`; the folder is `binding-opentui`, as
+  a binding's is.
 - **An app's lifetime is its renderer's.** `render` unmounts the app when the renderer is destroyed
   (Ctrl+C does that, and doesn't exit), and destroys a renderer it made when the app unmounts.
 - `src/renderer/` is a tree of plain nodes, and an OpenTUI object for each node once it is attached

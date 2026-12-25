@@ -1,4 +1,3 @@
-import type { OpenTUIElements } from "@sohedra/opentui/elements";
 import type {
 	PopoverRootChangeEventDetails as PlatformPopoverRootChangeEventDetails,
 	PopoverArrowState,
@@ -15,6 +14,7 @@ import type {
 	PopoverTriggerState,
 	PopoverViewportState,
 } from "@sohedra/primitives-core/popover";
+import type { OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent } from "svelte";
 
 import type { OpenTUITypes, SohedraComponentProps } from "../../foundation/kernel/index.js";

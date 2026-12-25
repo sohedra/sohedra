@@ -41,7 +41,7 @@ export interface RenderedApp {
  * Renders a component on the terminal and returns the running app.
  *
  * ```ts
- * import { render } from "@sohedra/opentui";
+ * import { render } from "@sohedra/svelte-opentui";
  * import App from "./App.svelte";
  *
  * const app = await render(App);

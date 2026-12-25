@@ -1,4 +1,4 @@
-// Runs components on Node.js: `node --import @sohedra/opentui/node app.ts`, with
+// Runs components on Node.js: `node --import @sohedra/svelte-opentui/node app.ts`, with
 // `--experimental-ffi` before Node.js 26.13. Every import resolves with Svelte's
 // `svelte-custom-renderer` condition (its client runtime), and with `development` unless
 // NODE_ENV is "production" (its messages in full); Svelte files load compiled.

@@ -1,5 +1,5 @@
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
 import type { DismissPopupView } from "@sohedra/primitives-core/foundation/dismiss";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import type { OpenTUITypes } from "../kernel/index.js";
 

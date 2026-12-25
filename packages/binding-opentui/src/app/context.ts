@@ -5,7 +5,7 @@ import { getContext, onMount } from "svelte";
 
 import { sohedraError } from "../shared/index.ts";
 
-const RENDERER = Symbol("@sohedra/opentui renderer");
+const RENDERER = Symbol("@sohedra/svelte-opentui renderer");
 
 /** `context` with the renderer added, for `mount`. */
 export function withRenderer(

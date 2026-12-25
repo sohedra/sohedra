@@ -1,7 +1,7 @@
 # @sohedra/primitives-opentui
 
 The primitives in the terminal, on [OpenTUI](https://github.com/anomalyco/opentui), through the
-binding `@sohedra/opentui`. Private.
+binding `@sohedra/svelte-opentui`. Private.
 
 - It follows the primitives' layout (`packages/primitives-core/ARCHITECTURE.md` § Folders and files)
   and the mirror rule: `src/components/<x>/` and `src/foundation/<unit>/`, the units and names of

@@ -8,7 +8,7 @@ import { applyEdits } from "./edits.ts";
 import type { SourceMap } from "./edits.ts";
 
 /** The module every component imports its renderer from. */
-const RENDERER_MODULE = "@sohedra/opentui/internal/renderer";
+const RENDERER_MODULE = "@sohedra/svelte-opentui/internal/renderer";
 
 /** What a compile reads besides the source. */
 export interface CompileFileOptions {

@@ -1,6 +1,6 @@
 // `render`'s types, checked by `pnpm check`: it asks for props exactly when the component needs them.
 
-import { render } from "@sohedra/opentui";
+import { render } from "@sohedra/svelte-opentui";
 import type { Component } from "svelte";
 
 declare const NeedsProps: Component<{ log: string[] }>;

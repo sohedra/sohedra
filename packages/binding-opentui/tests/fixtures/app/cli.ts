@@ -3,7 +3,7 @@
 // that throws while it starts. Each way the process then exits by itself. On CI there is no
 // terminal, and OpenTUI draws to the output it has.
 
-import { render } from "@sohedra/opentui";
+import { render } from "@sohedra/svelte-opentui";
 
 import App from "./App.svelte";
 import Throws from "./Throws.svelte";

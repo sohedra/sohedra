@@ -1,7 +1,7 @@
 // The playground's app on OpenTUI's test renderer, driven as a person would: a click, the arrows
 // and Enter move through the tabs, through the terminal's Platform into core's stores and back.
 import { createTestRenderer, type TestRendererSetup } from "@opentui/core/testing";
-import { render } from "@sohedra/opentui";
+import { render } from "@sohedra/svelte-opentui";
 import { flushSync } from "svelte";
 import { afterEach, expect, it } from "vitest";
 

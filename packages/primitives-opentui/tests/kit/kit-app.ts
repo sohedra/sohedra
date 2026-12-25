@@ -5,7 +5,7 @@ import {
 	type TestRendererOptions,
 	type TestRendererSetup,
 } from "@opentui/core/testing";
-import { render } from "@sohedra/opentui";
+import { render } from "@sohedra/svelte-opentui";
 import { flushSync, type Component } from "svelte";
 import { onTestFinished } from "vitest";
 

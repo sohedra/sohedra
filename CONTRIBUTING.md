@@ -168,7 +168,7 @@ Issues and pull requests that don't meet these rules may be closed without revie
 | Folder                                                             | Holds                                                                                                                                              | May import                                                      |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | `packages/binding-lynx` (`@sohedra/svelte-lynx`)                   | The binding for Lynx: Svelte's custom renderer on the background thread, Lynx's elements on the main thread, the build plugin and the test library | Nothing of this repository                                      |
-| `packages/binding-opentui` (`@sohedra/opentui`)                    | The binding for OpenTUI in the terminal, on Node.js and Bun                                                                                        | Nothing of this repository                                      |
+| `packages/binding-opentui` (`@sohedra/svelte-opentui`)             | The binding for OpenTUI in the terminal, on Node.js and Bun                                                                                        | Nothing of this repository                                      |
 | `packages/primitives-core`                                         | The components' state and decisions, for every platform, without the DOM                                                                           | `svelte`, `esm-env`, `@floating-ui/core`                        |
 | `packages/primitives-web`, `primitives-lynx`, `primitives-opentui` | The components on one platform                                                                                                                     | Core and their platform's binding (OpenTUI itself: types only)  |
 | `modules/<name>`                                                   | A Lynx module any Lynx app can use, whatever its framework, such as `lynx-polyfill`                                                                | Nothing of this repository; its `svelte` subpath imports Svelte |
@@ -307,8 +307,8 @@ scripts/test-slot.sh pnpm -F @sohedra/primitives-web exec vitest run --project s
 scripts/test-slot.sh pnpm -F @sohedra/primitives-web exec vitest run --mode async --project ssr --project "browser (firefox)"
 # the web playground in WebKit
 scripts/test-slot.sh pnpm -F @sohedra/playground-web test:e2e --project webkit
-# @sohedra/opentui with Bun on the path, and on the oldest Node.js it claims (26.4.0)
-REQUIRE_BUN=true pnpm -F @sohedra/opentui test
+# @sohedra/svelte-opentui with Bun on the path, and on the oldest Node.js it claims (26.4.0)
+REQUIRE_BUN=true pnpm -F @sohedra/svelte-opentui test
 (cd packages/binding-opentui && ./node_modules/.bin/vitest run)
 ```
 
