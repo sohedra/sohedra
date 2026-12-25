@@ -150,8 +150,8 @@ const WRAPPER_PARAMS = new Set(
 );
 
 /**
- * What the binding (@sohedra/lynx) fills itself, for Svelte's runtime, by thread, with the native
- * name a real one would have (packages/lynx/src/{background,main-thread}/engine-gaps.ts):
+ * What the first Lynx binding, which the table was measured with, filled itself for Svelte's runtime,
+ * by thread, with the native name a real one would have:
  * `queueMicrotask`, `EventTarget`, `structuredClone` and `replaceAll` on both, `performance` (only
  * `now` and `timeOrigin`) on the background, and the main thread's copy of `lynx.SystemInfo`. A
  * column says "no" for each: the engine lacks it.

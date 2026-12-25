@@ -131,8 +131,8 @@ calls `flushSync` in async mode can depend on what the commit reads, and can thr
 
 ### Custom renderers
 
-Svelte 5.59 ships custom renderers (`svelte/renderer`), which `@sohedra/lynx` uses. They have no
-element `bind:` other than `bind:this` (allowed since 5.60, binding the renderer's node),
+Svelte 5.59 ships custom renderers (`svelte/renderer`), which `@sohedra/svelte-lynx` uses. They have
+no element `bind:` other than `bind:this` (allowed since 5.60, binding the renderer's node),
 `transition:`, `in:`, `out:`, `animate:`, `{@html}`, `on:`, `<svelte:window>`, `<svelte:document>`,
 `<svelte:body>`, `<svelte:head>` or `css: 'injected'`. Component `bind:prop`, `{@attach}`, `use:`,
 `class:`, `style:`, spreads, `<svelte:element>`, `{#await}`, `{#key}`, snippets and

@@ -167,17 +167,16 @@ Issues and pull requests that don't meet these rules may be closed without revie
 
 | Folder                                                             | Holds                                                                                                                                              | May import                                                      |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `packages/lynx` (`@sohedra/lynx`)                                  | The binding for Lynx: Svelte's custom renderer on the background thread, Lynx's elements on the main thread, the build plugin and the test library | Nothing of this repository                                      |
+| `packages/binding-lynx` (`@sohedra/svelte-lynx`)                   | The binding for Lynx: Svelte's custom renderer on the background thread, Lynx's elements on the main thread, the build plugin and the test library | Nothing of this repository                                      |
 | `packages/binding-opentui` (`@sohedra/opentui`)                    | The binding for OpenTUI in the terminal, on Node.js and Bun                                                                                        | Nothing of this repository                                      |
 | `packages/primitives-core`                                         | The components' state and decisions, for every platform, without the DOM                                                                           | `svelte`, `esm-env`, `@floating-ui/core`                        |
 | `packages/primitives-web`, `primitives-lynx`, `primitives-opentui` | The components on one platform                                                                                                                     | Core and their platform's binding (OpenTUI itself: types only)  |
 | `modules/<name>`                                                   | A Lynx module any Lynx app can use, whatever its framework, such as `lynx-polyfill`                                                                | Nothing of this repository; its `svelte` subpath imports Svelte |
 | `playgrounds/<name>`                                               | Apps that run the packages in a browser (`web`), on a phone (`lynx`) or in a terminal (`opentui`)                                                  | Any package                                                     |
-| `scripts/`                                                         | The repository's own checks, which `pnpm lint` runs, the test slots and the test plan                                                              |                                                                 |
+| `scripts/`                                                         | The repository's own checks, which `pnpm lint` runs, with their tests, the test slots and the test plan                                            |                                                                 |
 | `.agents/`                                                         | The skills for working here and one expert per platform (Svelte, Lynx)                                                                             |                                                                 |
 
-- A folder is its npm name without `@sohedra/`. A binding's folder is `binding-<platform>`; the Lynx
-  binding is still in `packages/lynx`.
+- A folder is its npm name without `@sohedra/`. A binding's folder is `binding-<platform>`.
 - A package that runs on more than one platform says so in its manifest
   (`"sohedra": { "runsOn": ["web", "lynx"] }`) and never imports a binding. Only a binding touches
   Svelte's custom-renderer API or Svelte's internals.
@@ -186,8 +185,7 @@ Issues and pull requests that don't meet these rules may be closed without revie
   folder may import which.
 - Each package's `README.md` says what it is and how to test it. The internals sit beside their
   code: [the primitives](packages/primitives-core/ARCHITECTURE.md) with
-  [their words](packages/primitives-core/GLOSSARY.md),
-  [the Lynx binding's threads](packages/lynx/ARCHITECTURE.md), and
+  [their words](packages/primitives-core/GLOSSARY.md), and
   [which component each package has](docs/components.md).
 
 ## Code
@@ -284,9 +282,9 @@ reaches the web's tests too. Run one mode by hand with
 `scripts/test-slot.sh pnpm -F @sohedra/primitives-web test:webkit:async switch`.
 
 **Coverage** never drops below the package's `tests/coverage-baseline.json`; a pull request that
-raises it may raise the file. Only a whole run (a bare `pnpm test`, or CI's merged shards) checks
-the floor. Every package runs `publint` on its packed package, and every public entry has type
-tests, run against the packed package on the workspace's TypeScript.
+raises it may raise the file. Only a whole run (a bare `pnpm test`) checks the floor. Every package
+runs `publint` on its packed package, and every public entry has type tests, run against the packed
+package on the workspace's TypeScript.
 
 **CI** runs the same jobs on a ready pull request and on a push to main, on Linux with the
 repository's own Node.js; a draft runs only the checks without the build, and a change to Markdown,
@@ -294,9 +292,8 @@ repository's own Node.js; a draft runs only the checks without the build, and a 
 
 - **Checks:** zizmor, typos, `pnpm lint`, `format:check`, `check` and `build`.
 - **Tests,** in parallel jobs: core in both modes; `primitives-web` in Chromium, both modes, in
-  three shards; `@sohedra/lynx` in two shards, whose reports a coverage job merges to check the
-  floor; the other packages' suites in one job; the web playground's check, build and Chromium
-  specs.
+  three shards; `@sohedra/svelte-lynx` in one job; the other packages' suites and
+  `pnpm test:scripts` in one; the web playground's check, build and Chromium specs.
 - **PrimJS:** the polyfill's `test:primjs`, when a change touches the polyfill; on main, also the
   lockfile or the workflow.
 
@@ -310,14 +307,9 @@ scripts/test-slot.sh pnpm -F @sohedra/primitives-web exec vitest run --project s
 scripts/test-slot.sh pnpm -F @sohedra/primitives-web exec vitest run --mode async --project ssr --project "browser (firefox)"
 # the web playground in WebKit
 scripts/test-slot.sh pnpm -F @sohedra/playground-web test:e2e --project webkit
-# more generated pages, with a new seed each time
-GENERATED_RUNS=300 GENERATED_SEED=<n> pnpm -F @sohedra/lynx test tests/threads/generated
 # @sohedra/opentui with Bun on the path, and on the oldest Node.js it claims (26.4.0)
 REQUIRE_BUN=true pnpm -F @sohedra/opentui test
 (cd packages/binding-opentui && ./node_modules/.bin/vitest run)
-# @sohedra/lynx packed and installed into a fresh app, on each Node.js line it claims;
-# --versions floor with pnpm on Node.js 22.22.2
-node packages/lynx/scripts/consumer.ts --manager <pnpm|npm|yarn|bun> [--versions newest|floor]
 ```
 
 macOS and Windows: `pnpm test` on that system. Vitest's browser mode saves a screenshot of each

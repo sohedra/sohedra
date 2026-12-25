@@ -1,17 +1,19 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"description": "Renovate opens one weekly pull request that merges itself once CI passes for dev dependencies' minor and patch updates and the workflows' actions, zizmor and typos, and pull requests that wait for a person for pnpm/setup and lockfile maintenance. The polyfill folder's packages open one pull request that waits for a person. Everything else waits on the Dependency Dashboard: peers of each binding and their dev copies, Svelte in the primitives packages, Lynx, majors, runtime dependencies, pnpm, Node.js. svelte-without-renderers never updates. Security fixes keep Renovate's default: they open a pull request at once, whatever the rule; only a dev dependency's merges itself.",
+	"description": "Renovate opens one weekly pull request that merges itself once CI passes for dev dependencies' minor and patch updates and the workflows' actions, zizmor and typos, and pull requests that wait for a person for pnpm/setup and lockfile maintenance. The polyfill folder's packages open one pull request that waits for a person. Everything else waits on the Dependency Dashboard: peers of each binding and their dev copies, Svelte in the primitives packages, Lynx, majors, runtime dependencies, pnpm, Node.js. Security fixes keep Renovate's default: they open a pull request at once, whatever the rule; only a dev dependency's merges itself.",
 	"extends": ["github>sohedra/.github:renovate-preset"],
 	"dependencyDashboardApproval": true,
 	"dependencyDashboard": {
-		"header": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.\n\nAn entry for a peer of a binding (`@sohedra/lynx`, `@sohedra/opentui`) is a signal to widen its peer range by hand; never approve it."
+		"header": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.\n\nAn entry for a peer of a binding (`@sohedra/svelte-lynx`, `@sohedra/opentui`) is a signal to widen its peer range by hand; never approve it."
 	},
 	"commitMessageTopic": "{{{depName}}}",
 	"automergeStrategy": "squash",
 	"lockFileMaintenance": {
 		"dependencyDashboardApproval": false,
 		"commitMessageAction": "refresh the lockfile",
-		"prBodyNotes": ["If a dependency of `@sohedra/lynx` moved, run the phone check before merging."]
+		"prBodyNotes": [
+			"If a dependency of `@sohedra/svelte-lynx` moved, run the phone check before merging."
+		]
 	},
 	"customManagers": [
 		{
@@ -58,25 +60,15 @@
 			]
 		},
 		{
-			"description": "Each peer of @sohedra/lynx and its dev copy wait on the dashboard, so a dev copy never moves past its peer range. Their entries are a signal to widen the peer by hand and are never approved. scripts/renovate.ts keeps this list equal to the peers.",
-			"matchFileNames": ["packages/lynx/package.json"],
-			"matchPackageNames": [
-				"@lynx-js/rspeedy",
-				"@rsbuild/core",
-				"@rstest/adapter-rsbuild",
-				"@rstest/core",
-				"@testing-library/dom",
-				"jsdom",
-				"svelte",
-				"vite",
-				"vitest"
-			],
+			"description": "Each peer of @sohedra/svelte-lynx waits on the dashboard, as its dev copy in the catalogs of pnpm-workspace.yaml does, so a dev copy never moves past its peer range. Their entries are a signal to widen the peer by hand and are never approved. scripts/renovate.ts keeps this list equal to the peers.",
+			"matchFileNames": ["packages/binding-lynx/package.json"],
+			"matchPackageNames": ["@rsbuild/core", "@rstest/core", "svelte", "vite", "vitest"],
 			"groupName": null,
 			"dependencyDashboardApproval": true,
 			"automerge": false
 		},
 		{
-			"description": "The peer of @sohedra/opentui and its dev copy wait on the dashboard, as @sohedra/lynx's do. @opentui/core, pinned exactly, waits there as every runtime dependency does: a bump is a small port. scripts/renovate.ts keeps this list equal to the peers.",
+			"description": "The peer of @sohedra/opentui and its dev copy wait on the dashboard, as @sohedra/svelte-lynx's do. @opentui/core, pinned exactly, waits there as every runtime dependency does: a bump is a small port. scripts/renovate.ts keeps this list equal to the peers.",
 			"matchFileNames": ["packages/binding-opentui/package.json"],
 			"matchPackageNames": ["svelte"],
 			"groupName": null,
@@ -137,11 +129,6 @@
 			"groupName": "Lynx",
 			"dependencyDashboardApproval": true,
 			"automerge": false
-		},
-		{
-			"description": "svelte-without-renderers is a Svelte from before custom renderers (5.58.0), which the setup check's test installs.",
-			"matchDepNames": ["svelte-without-renderers"],
-			"enabled": false
 		},
 		{
 			"description": "engines.node follows the support policy, by hand.",

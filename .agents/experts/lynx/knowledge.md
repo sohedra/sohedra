@@ -2,12 +2,12 @@
 
 What the Lynx expert knows. Part 1 is Lynx itself, part 2 is how the binding is built, part 3 is how
 the Lynx primitives are built, part 4 is the checklist a review walks. Pinned to what the repository
-installs: Lynx 4.2 and later (the binding's `MIN_ENGINE_VERSION`,
-`packages/lynx/src/build/plugin/engine-version.ts`), `@lynx-js/types` 4.4.2, `@lynx-js/rspeedy`
-0.19.3, Svelte 5.61.0 (`~5.61.0`), Rstest 0.12.
+installs: Lynx 4.3 and later, `@lynx-js/types` 4.5.0, `@lynx-js/rspeedy` 0.19.3, Svelte 5.63
+(`~5.63.0`), Rstest 0.12.
 
-Last checked: 2026-12-12, against `packages/lynx` and its README. Engine facts were measured on an
-Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a device rather than guess.
+Parts 2 and 3 were last checked on 2026-12-25; the rest on 2026-12-12. Engine facts were measured on
+an Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a device rather than
+guess.
 
 ## 1. Lynx, as it runs
 
@@ -90,37 +90,30 @@ Android phone and an iOS simulator with Lynx Explorer 4.2; re-measure on a devic
 
 ## 2. How the binding is built
 
-Read `packages/lynx/AGENTS.md` (the folder table), `README.md` and `GLOSSARY.md`.
+`packages/binding-lynx` (`@sohedra/svelte-lynx`). The first folder of `src/` says where code runs:
+`background/`, `main-thread/`, `shared/` (both), `build/` (Node, at build time) and `testing/`;
+`types/` has the types of markup. The package's entry resolves by thread: the `worker` condition is
+the main thread's.
 
-- **One program per folder of `src/`** (`wire/`, `build/`, `background/`, `main-thread/`,
-  `first-frame/`, `svelte/`, `testing/`, `gesture/`, `env/`), importing another only through its
-  `index.ts`, as `.oxlintrc.jsonc` enforces and `tests/contract/lint/` pins. A thread's globals are
-  named only in its folder's `globals.ts`.
-- **Svelte on the background:** a custom renderer (`svelte/renderer`) keeps the page's tree and
-  sends its changes as ops over the wire, one patch per channel send: a `lynx.queueMicrotask` after
-  the page's promise jobs, carrying every Svelte flush before it (`flushSync` adds no patch). The
-  main thread applies each patch and flushes its tree once for it. Svelte's internals are touched
-  only in `src/svelte/`, each touch a row of its `manifest.ts` that `tests/contract/svelte/` checks.
-  A Svelte upgrade bumps the dev copy and the peer range and lets the failing row name what to
-  revisit.
-- **The build** (`src/build/`): `pluginSvelteLynx()` for rsbuild and rspeedy, a bundler layer per
-  thread; one parse per component, every pass returns edits against the source as written. Every
-  build message is an entry of `build/diagnostics/catalogue.ts`. The build refuses, at file, line
-  and column, what type-checks and fails on Lynx: a global the thread lacks (with the polyfill
-  import that fills it), the DOM, the other thread's APIs, Svelte's own `mount`, `MediaQuery`,
-  `svelte/motion`. `// sohedra-ignore <code>` silences one on its line.
-- **The engine's own pages:** since `@lynx-js/rsbuild-plugin` 0.2, an `enforce: "post"` plugin takes
-  every entry without a layer in `lynx*` and `web*` environments. The binding's entries must be set
-  first. An app that registers `pluginLynx` or uses rspeedy gets this for its own `web` environment.
-- **`sideEffects`** lists every `src/` file that acts on load, or production drops it.
-- **Testing:** `@sohedra/lynx/testing` renders a component on both threads on an engine fake that
-  has only what a device has (`render`, `fireEvent`, `act`, `rerender`, `waitFor`), with
-  `withSvelteLynx()` for Rstest or `svelteLynx()` for Vitest. `lynx: { firstFrame: true }` draws the
-  first frame first and hydrates it.
-- A page whose background thread threw at start still shows its first frame and ignores every tap:
-  read the console before debugging the tap.
-- **Async mode** works; a page that awaits outside a `<svelte:boundary>` with a `pending` snippet
-  has no first frame, and a development build warns.
+- **Svelte on the background:** a custom renderer keeps the page's tree (`ElementNode`) and queues
+  its changes as ops, which go to the main thread as one patch in a `lynx.queueMicrotask`. The main
+  thread applies a patch and flushes once for it.
+- **The first frame** is the markup Svelte's server renders on the main thread. The background reads
+  the same markup to take the elements over (`hydration.ts`); a list's rows are matched later.
+- **A run** is the app from the page's start or a reload to the next reload. Messages carry its
+  number, and those of an ended run are dropped.
+- **Lists:** a row's elements are made when Lynx asks for the row, and never go to another row.
+- **The build:** `pluginSvelteLynx()` of `/rsbuild`, for Rsbuild and rspeedy, has a bundler layer
+  for each thread. A function whose body starts with `"main thread"` is taken out of the component,
+  and goes to the main thread by an id with the values it reads. The build refuses
+  `svelte/reactivity/window` and warns of `MediaQuery`.
+- **Lynx 4.3** is the oldest a bundle runs on (`TARGET_SDK_VERSION`).
+- **Workarounds** carry a `@workaround` tag that says when they can go: read them before an upgrade
+  of Lynx or Svelte.
+- **Testing:** `/testing` renders a component on both threads of a fake Lynx (`render`, `screen`,
+  `userEvent`, `fireEvent`, `hostApp`), with `svelteLynx()` of `/testing/vitest` or
+  `/testing/rstest`. Every render draws the first frame first. The fake places nothing: a test says
+  where an element is with `fireEvent.layout`.
 
 ## 3. How the Lynx primitives are built
 
@@ -137,14 +130,12 @@ differently, and only this:
   background hears only its end.
 - Its focus, order and timing reach core through a Lynx `Platform`: `scheduler.now` is `Date.now()`;
   order and containment use an element's `compareOrder` and `contains`; page-wide listeners go on
-  the page's root (`root` from `@sohedra/lynx`, for `on()`).
+  the binding's `page`, for `on()`.
 - **The web twin's parts:** every part and prop of the web twin that Lynx allows. An omission states
   its platform reason in the part's doc comment: hover, keyboard focus, `nativeButton`,
   `initialFocus` and `finalFocus`, Escape, native forms.
-- Its tests run on Vitest with `svelteLynx()` from `@sohedra/lynx/config/vitest` and
-  `@sohedra/lynx/testing`, as the package standard requires. The Vitest preset compiles first-frame
-  copies by default, so `render(…, { lynx: { firstFrame: true } })` is the cheap main-thread check
-  for a part.
+- Its tests run on Vitest with the binding's test library (part 2), as the package standard
+  requires.
 - Its placement is core's `place()` on Lynx's measure: the anchor and popup measured against the
   screen, the page as the clipping area. A `<scroll-view>` inside the page doesn't count for
   `anchorHidden`, and only a scroll the app reports with `keepScroll` places the popup again.

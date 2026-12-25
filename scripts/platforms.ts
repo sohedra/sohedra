@@ -17,7 +17,7 @@ interface Binding {
 /** Each platform's binding; the web needs none. */
 export const PLATFORMS: { readonly [Name in PlatformName]: Binding | null } = {
 	web: null,
-	lynx: { name: "@sohedra/lynx", folder: "packages/lynx" },
+	lynx: { name: "@sohedra/svelte-lynx", folder: "packages/binding-lynx" },
 	opentui: { name: "@sohedra/opentui", folder: "packages/binding-opentui" },
 };
 

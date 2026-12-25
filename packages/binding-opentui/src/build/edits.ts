@@ -1,5 +1,5 @@
 // Edits to a component's text, with the map back to the text as written, so that Svelte's errors
-// and stack traces point at what the author wrote. Trimmed from @sohedra/lynx's
+// and stack traces point at what the author wrote. Trimmed from the first Lynx binding's
 // `build/source-map/`; the two move to one shared package once both bindings run.
 
 /** Replace `start`..`end` (equal for an insertion) with `text`. */

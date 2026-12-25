@@ -155,7 +155,7 @@ describe("the types an app gets", () => {
 				.map((subpath) => `import "${PACKAGE_NAME}${subpath}";\n`)
 				.join("") + "export const union: Set<number> = new Set([1]).union(new Set([2]));\n",
 		);
-		// The options of Sohedra's base config (`@sohedra/lynx/tsconfig`), with every declaration
+		// The options of Sohedra's base config (`@sohedra/svelte-lynx/tsconfig`), with every declaration
 		// file checked.
 		const compilerOptions = {
 			target: "ES2025",

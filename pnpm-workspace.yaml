@@ -5,7 +5,6 @@ packages:
   - docs
 
 # One version for every package. A peer range stays in its own package: it is a promise to users.
-# `packages/lynx` and its playground keep their old versions until they are removed.
 catalog:
   "@types/node": ^26.6.12
   oxfmt: ^0.82.0
@@ -52,5 +51,3 @@ allowBuilds:
   # Prints a funding message; @sohedra/lynx-polyfill bundles its modules at our build.
   core-js: false
   simple-git-hooks: false
-  # Prints a reminder to install preprocessors; the binding's tests use none.
-  svelte-preprocess: false

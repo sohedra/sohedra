@@ -36,14 +36,12 @@ export const EXPERTS: Expert[] = [
 
 /** Files every expert reads: both platforms run them. */
 export function isShared(file: string): boolean {
-	return (
-		file.startsWith("packages/primitives-core/") || file.startsWith("packages/lynx/src/svelte/")
-	);
+	return file.startsWith("packages/primitives-core/");
 }
 
 function isLynx(file: string): boolean {
 	return (
-		(file.startsWith("packages/lynx/") && !file.startsWith("packages/lynx/src/svelte/")) ||
+		file.startsWith("packages/binding-lynx/") ||
 		file.startsWith("packages/primitives-lynx/") ||
 		file.startsWith("modules/") ||
 		file.startsWith("playgrounds/lynx/")

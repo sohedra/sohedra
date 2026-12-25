@@ -3,8 +3,8 @@
 Svelte on [OpenTUI](https://github.com/anomalyco/opentui): Svelte's custom renderer drives OpenTUI's
 renderables in the same process, on Bun or on Node.js. Apache-2.0, credits in `NOTICE`. Private.
 
-- Read `CONTRIBUTING.md` § Code first, and `packages/lynx/AGENTS.md`: this binding follows the Lynx
-  binding's shapes, without its threads.
+- Read `CONTRIBUTING.md` § Code first: this binding follows the first Lynx binding's shapes, without
+  its threads.
 - Three programs: `src/shared/` is what the other two both know, the elements (`elements.ts`) and
   the messages, and imports neither OpenTUI nor Svelte; `src/build/` compiles components and loads
   them on Node.js (`node-hooks.ts`) and Bun (`bun-plugin.ts`); `src/renderer/` runs them, and

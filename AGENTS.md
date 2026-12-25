@@ -5,7 +5,7 @@ on [Lynx](https://lynxjs.org); its framework builds native iOS and Android apps 
 
 ## How it fits together
 
-- **The bindings** run Svelte's custom renderer on a platform: `@sohedra/lynx` on Lynx's two
+- **The bindings** run Svelte's custom renderer on a platform: `@sohedra/svelte-lynx` on Lynx's two
   threads, `@sohedra/opentui` on [OpenTUI](https://github.com/anomalyco/opentui) in the terminal.
 - **Modules** (`modules/`) are Lynx modules for any Lynx app, whatever its framework.
 - **Primitives** are headless, accessible components. `primitives-core` holds their state and
@@ -19,20 +19,18 @@ Read a package's own `AGENTS.md` before you edit or test inside it; the rest whe
 
 - Tests: `CONTRIBUTING.md` § Tests. Code rules and folders: § Code and § Code structure.
 - The primitives: [ARCHITECTURE.md](packages/primitives-core/ARCHITECTURE.md) and its `GLOSSARY.md`.
-  The Lynx binding's threads: [ARCHITECTURE.md](packages/lynx/ARCHITECTURE.md).
 - Svelte, Lynx and browser gotchas: `.agents/experts/*/knowledge.md`.
 
 ## Rules
 
 - **Where code goes.** A Lynx module that works in any Lynx app goes in `modules/`; every other
   package in `packages/`. A folder is its npm name without `@sohedra/`, except a binding's:
-  `packages/binding-<platform>` holds `@sohedra/<platform>` (Lynx's is still `packages/lynx`). A new
-  package needs a second consumer or an audience that exists now; until then it is a folder in a
-  package.
+  `packages/binding-<platform>`. A new package needs a second consumer or an audience that exists
+  now; until then it is a folder in a package.
 - **Imports point down.** Modules and the bindings import no other package of this repository. Code
   every platform runs (`primitives-core`) has no elements or DOM types and never imports a binding.
   Only a binding touches Svelte's renderer API or internals. `pnpm lint` checks it.
-- **Svelte on Lynx.** Lynx packages pin a Svelte minor (`~5.61.0`). Never use or imitate element
+- **Svelte on Lynx.** Lynx packages pin a Svelte minor (`~5.63.0`). Never use or imitate element
   `bind:` (but `bind:this`), `transition:`, `in:`, `out:`, `animate:`, `{@html}`, `on:`,
   `<svelte:window>`, `<svelte:document>`, `<svelte:body>`, `<svelte:head>` or `css: 'injected'`. A
   file both threads load reaches thread code only through an entry that resolves by thread.
@@ -42,7 +40,8 @@ Read a package's own `AGENTS.md` before you edit or test inside it; the rest whe
 - **Comments are rare.** Write one only when a reader would get the code wrong without it, in three
   lines at most. Every effect has one saying what it keeps in step.
 - **Discuss first** before changing a public API, the `Platform` contract beyond an optional
-  addition, or the Svelte floor, and before adding a package, a component or a dependency.
+  addition, or the Svelte floor, and before adding a package, a component or a dependency. Versions
+  that packages share are in the catalogs of `pnpm-workspace.yaml`.
 - **Main holds one generation of each API.** A replacement ships as the next major; the old code and
   its docs go. When pnpm refuses a version under its release-age gate, use an older one.
 - **Tests.** Every server you start sets its own port. Run browser and device tests through

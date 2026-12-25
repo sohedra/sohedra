@@ -1,6 +1,6 @@
 // What a thread of Lynx gives its scripts before the package's fills run, made in PrimJS's shell
 // (scripts/primjs/host.cc), whose realm has only the engine's built-ins, `print` and `load`. As
-// the binding's device-shaped realms describe the threads (packages/lynx/tests/build/device-threads.ts):
+// the first Lynx binding's device-shaped realms described the threads:
 //
 // - `lynx`, with `reportError` (into LogBox) on both threads and the engine's `queueMicrotask` on
 //   the background;

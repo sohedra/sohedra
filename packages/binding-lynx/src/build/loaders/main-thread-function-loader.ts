@@ -678,7 +678,7 @@ function codeIn(node: Node): Node[] {
 	if (node.type.startsWith("TS")) return nodesIn(node["expression"]);
 	if (/^(?:MetaProperty|ImportDeclaration|ExportSpecifier)$/.test(node.type)) return [];
 	return Object.entries(node).flatMap(([key, value]) => {
-		if (/^(?:metadata|css|options|label|implements)$|[tT]ype|omments$/.test(key)) return [];
+		if (/^(?:metadata|css|options|label|implements)$|type|Type|omments$/.test(key)) return [];
 		if ((key === "property" || key === "key") && node["computed"] === false) return [];
 		return nodesIn(value);
 	});
