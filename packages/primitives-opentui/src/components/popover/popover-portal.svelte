@@ -3,7 +3,7 @@
   A layer above the app for the popup, at the renderer's root. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import { elementOf, mount, unmount, useRenderer } from "@sohedra/opentui";
+	import { mount, unmount, useRenderer } from "@sohedra/opentui";
 	import { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
 	import { getAllContexts } from "svelte";
 
@@ -23,8 +23,7 @@
 	PopoverPortalContext.set(portal);
 
 	// 4. Own wiring
-	// Boundary: an app that `render` started has its root element.
-	const target = elementOf(useRenderer().root)!;
+	const target = useRenderer().root;
 	const context = getAllContexts();
 	// While mounted, the portal's box is drawn in a layer at the root, with this part's contexts.
 	$effect(() => {

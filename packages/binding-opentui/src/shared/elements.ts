@@ -1,23 +1,24 @@
-// The elements a component writes, by tag, as data: what each holds and which events it takes.
-// The renderer makes their OpenTUI objects (../renderer/make.ts), and the compile step checks a
-// component's markup against them before it runs.
-
 /**
- * What an element holds: `runs`, elements and text, the text in anonymous `<text>`s; `inline`,
- * only text and inline elements; `elements`, elements and no text.
+ * What an element takes between its tags. `runs`: elements and text, each run of text in an
+ * anonymous `<text>`. `inline`: text and inline elements. `lines`: one element with lines of text,
+ * such as `<code>`. `none`: nothing.
  */
-export type Content = "runs" | "inline" | "elements";
+export type Content = "runs" | "inline" | "lines" | "none";
 
-/** What an element is. */
+/** What the build and the renderer both know of an element. */
 export interface ElementInfo {
-	/** Whether it goes in a `<text>`, as a text node, instead of being a renderable of its own. */
+	/** It goes in a `<text>` and has no box of its own. */
 	readonly inline: boolean;
 	readonly content: Content;
-	/** The events it takes, by OpenTUI's name (`onMouseDown`); Svelte passes each without `on`. */
-	readonly events: ReadonlySet<string>;
+	/** Its events by OpenTUI's names (`onMouseDown`); null takes any, as nothing is known of them. */
+	readonly events: ReadonlySet<string> | null;
+	/** Callbacks whose result OpenTUI uses. Svelte would drop the result of an event's handler. */
+	readonly answers: ReadonlySet<string>;
 }
 
-/** The events of every renderable (`RenderableOptions`). */
+/** The build gives an answering callback this prefix, so that Svelte takes it for an attribute. */
+export const ANSWER_PREFIX = "answer-";
+
 const RENDERABLE_EVENTS = [
 	"onMouse",
 	"onMouseDown",
@@ -32,43 +33,109 @@ const RENDERABLE_EVENTS = [
 	"onKeyDown",
 	"onPaste",
 	"onSizeChange",
+	"onFocus",
+	"onBlur",
 ];
 
-/** The events of an edited text (`EditBufferOptions`, `TextareaOptions`). */
 const EDIT_EVENTS = ["onContentChange", "onCursorChange", "onSubmit"];
 
-/** A block element: a renderable, taking every renderable's events and `events` of its own. */
-function block(content: Content, events: string[] = []): ElementInfo {
-	return { inline: false, content, events: new Set([...RENDERABLE_EVENTS, ...events]) };
+function block(content: Content, events: string[] = [], answers: string[] = []): ElementInfo {
+	return {
+		inline: false,
+		content,
+		events: new Set([...RENDERABLE_EVENTS, ...events]),
+		answers: new Set(answers),
+	};
 }
 
-/** An inline element is a text node, which holds text and has no events. */
-const INLINE: ElementInfo = { inline: true, content: "inline", events: new Set() };
+const INLINE: ElementInfo = {
+	inline: true,
+	content: "inline",
+	events: new Set(),
+	answers: new Set(),
+};
 
-/** The element a component mounts into: the renderer's root, or a renderable an app gave. */
-export const ROOT: ElementInfo = block("runs");
+export type BuiltInTag =
+	| "box"
+	| "scrollbox"
+	| "text"
+	| "input"
+	| "textarea"
+	| "select"
+	| "tab-select"
+	| "ascii-font"
+	| "code"
+	| "markdown"
+	| "diff"
+	| "line-number"
+	| "image"
+	| "video"
+	| "slider"
+	| "scrollbar"
+	| "text-table"
+	| "frame-buffer"
+	| "embedded-terminal"
+	| "time-to-first-draw"
+	| "span"
+	| "b"
+	| "strong"
+	| "i"
+	| "em"
+	| "u"
+	| "a"
+	| "br";
 
-/** Every element a component can write, by tag. */
-export const ELEMENTS: ReadonlyMap<string, ElementInfo> = new Map([
-	["box", block("runs")],
-	["scrollbox", block("runs")],
-	["text", block("inline")],
-	// `onChange`, `onInput`, an input's `onSubmit` and `onSelect` are the events `setRenderableProp`
-	// gives these elements.
-	["input", block("elements", [...EDIT_EVENTS, "onChange", "onInput"])],
-	["textarea", block("elements", EDIT_EVENTS)],
-	["select", block("elements", ["onChange", "onSelect"])],
-	["tab-select", block("elements", ["onChange", "onSelect"])],
-	["ascii-font", block("elements")],
-	// A code element's callbacks change what it shows: the handler's result is the answer.
-	["code", block("elements", ["onHighlight", "onChunks"])],
-	["markdown", block("elements")],
-	["diff", block("elements")],
-	["line-number", block("elements")],
-	["span", INLINE],
-	["b", INLINE],
-	["i", INLINE],
-	["u", INLINE],
-	["a", INLINE],
-	["br", INLINE],
-]);
+/** OpenTUI's elements by tag. An app adds its own with `extend`, which the build can't know. */
+export const ELEMENTS: Readonly<Record<BuiltInTag, ElementInfo>> = {
+	box: block("runs"),
+	scrollbox: block("runs"),
+	text: block("inline"),
+	input: block("none", [...EDIT_EVENTS, "onChange", "onInput"]),
+	textarea: block("none", EDIT_EVENTS),
+	select: block("none", ["onChange", "onSelect"]),
+	"tab-select": block("none", ["onChange", "onSelect"]),
+	"ascii-font": block("none"),
+	code: block("none", [], ["onHighlight", "onChunks"]),
+	markdown: block("none"),
+	diff: block("none"),
+	"line-number": block("lines"),
+	image: block("none", ["onLoad", "onError"]),
+	video: block("none", [
+		"onReady",
+		"onError",
+		"onEnd",
+		"onPlay",
+		"onPause",
+		"onSeek",
+		"onTimeUpdate",
+	]),
+	slider: block("none", ["onChange"]),
+	scrollbar: block("none", ["onChange"]),
+	"text-table": block("none"),
+	"frame-buffer": block("none"),
+	"embedded-terminal": block("none", ["onData", "onTerminalResize", "onScreenChange"]),
+	"time-to-first-draw": block("none"),
+	span: INLINE,
+	b: INLINE,
+	strong: INLINE,
+	i: INLINE,
+	em: INLINE,
+	u: INLINE,
+	a: INLINE,
+	br: INLINE,
+};
+
+/** What is known of `tag`; undefined for one OpenTUI has not. */
+export function elementInfo(tag: string): ElementInfo | undefined {
+	return Object.hasOwn(ELEMENTS, tag) ? ELEMENTS[tag as BuiltInTag] : undefined;
+}
+
+/** Whether `tag` can be an element an app added: such a tag has a hyphen, as on the web. */
+export function isCustomTag(tag: string): boolean {
+	return tag.includes("-") && elementInfo(tag) === undefined;
+}
+
+/** Whether a text shows nothing in a run of its own. */
+export function isBlank(text: string): boolean {
+	return text.trim() === "";
+}
