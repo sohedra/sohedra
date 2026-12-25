@@ -14,7 +14,8 @@ function page() {
 	};
 	const top = add(engine.page, "top", engine.__CreateView(0));
 	const outer = add(top, "outer", engine.__CreateView(0), "a b");
-	engine.__AddDataset(outer, "x", 1);
+	engine.__AddDataset(outer, "x", "1");
+	engine.__AddDataset(outer, "count", 1);
 	add(outer, "first", engine.__CreateText(0), "c");
 	const inner = add(outer, "inner", engine.__CreateView(0), "a");
 	add(inner, "second", engine.__CreateText(0), "c");
@@ -38,11 +39,17 @@ describe("The test engine's selectors", () => {
 		["#outer > .c", ["first"]],
 		[".a .a>text", ["second"]],
 		["[data-x=1]", ["outer"]],
+		["[data-count]", ["outer"]],
 		["image[mode^=aspect]", ["pic"]],
 		["#pic, .c", ["first", "second", "pic"]],
 		[".missing", []],
 	])("finds all of %s, in the page's order", (selector, ids) => {
 		expect(page().all(selector)).toEqual(ids);
+	});
+
+	// As a phone does: Lynx compares a value that isn't text as an empty one.
+	it("finds nothing by the value of a number", () => {
+		expect(page().all("[data-count=1]")).toEqual([]);
 	});
 
 	it("finds the element it starts from too, as Lynx does", () => {

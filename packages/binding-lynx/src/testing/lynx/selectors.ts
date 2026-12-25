@@ -75,7 +75,8 @@ function hasAttribute(
 	const own = name.startsWith("data-") ? dataset[name.slice("data-".length)] : attributes.get(name);
 	if (own === undefined) return false;
 	if (value === undefined) return true;
-	const text = typeof own === "string" ? own : JSON.stringify(own);
+	// Lynx compares only text: any other value is empty to it.
+	const text = typeof own === "string" ? own : "";
 	switch (how) {
 		case "*":
 			return text.includes(value);

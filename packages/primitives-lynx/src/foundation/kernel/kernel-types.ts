@@ -43,3 +43,13 @@ export interface FocusRecordProps {
 	/** Records that focus left the element, for a place Lynx doesn't say. */
 	readonly onblur: () => void;
 }
+
+/** What Lynx reported of the page. */
+export interface PageFacts {
+	/** The page's scrolling root, once Lynx reported it. */
+	element: LynxElement | null;
+	width: number;
+	height: number;
+	/** How many times it has scrolled. */
+	scrolls: number;
+}

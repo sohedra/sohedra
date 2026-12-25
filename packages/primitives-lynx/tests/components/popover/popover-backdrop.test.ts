@@ -11,7 +11,8 @@ describe("Popover.Backdrop", () => {
 		await render(PopoverParts, { props: { backdrop: true } });
 		await userEvent.tap(screen.getByTestId("outer-trigger"));
 		const backdrop = screen.getByTestId("backdrop");
-		expect(backdrop).toHaveStyle({ width: "100vw", height: "100vh" });
+		// The test's phone is 844 px high, which covers it turned too.
+		expect(backdrop).toHaveStyle({ width: "844px", height: "844px" });
 		expect(backdrop.attribute("event-through")).toBe(false);
 		expect(screen.getByTestId("backdrop-state")).toHaveTextContent("open");
 	});

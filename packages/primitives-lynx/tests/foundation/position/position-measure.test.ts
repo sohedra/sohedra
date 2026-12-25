@@ -2,7 +2,7 @@ import { place, POSITIONER_DEFAULTS } from "@sohedra/primitives-core/foundation/
 // Lynx's measure under core's placement: the anchor and the popup measured against the screen, the
 // page as the clipping area, and an anchor scrolled out of the page reported hidden.
 import type { LynxElement } from "@sohedra/svelte-lynx";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { layout, page } from "../../../src/foundation/kernel/index.js";
 import { positionMeasure } from "../../../src/foundation/position/index.js";
@@ -39,6 +39,22 @@ describe("positionMeasure", () => {
 		page.height = 844;
 		const { position } = await placeAgainst({ left: 24, top: 60, width: 160, height: 40 });
 		expect([position.x, position.y, position.anchorHidden]).toEqual([5, 100, false]);
+	});
+
+	it("asks for the place on the screen as Android takes it", async () => {
+		const invoke = vi.fn(async () => ({ left: 0, top: 0, width: 1, height: 1 }));
+		// Boundary: a measure calls only `invoke`.
+		const node = { invoke } as unknown as LynxElement;
+		await positionMeasure(null).getElementRects({
+			reference: node,
+			floating: node,
+			strategy: "absolute",
+		});
+		const params = { relativeTo: "screen", androidEnableTransformProps: true };
+		expect(invoke.mock.calls).toEqual([
+			["boundingClientRect", params],
+			["boundingClientRect", params],
+		]);
 	});
 
 	it("reports the anchor hidden once it is scrolled out of the page", async () => {

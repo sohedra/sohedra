@@ -3,7 +3,7 @@
 import { systemInfo, type LynxElement, type LynxLayoutChangeEvent } from "@sohedra/svelte-lynx";
 import { SvelteMap } from "svelte/reactivity";
 
-import type { PageRect } from "./kernel-types.js";
+import type { PageFacts, PageRect } from "./kernel-types.js";
 
 /** The last box Lynx reported for each element; reactive, so placement follows a new report. */
 export const layout = new SvelteMap<LynxElement, PageRect>();
@@ -28,11 +28,12 @@ export function keepUntransformedLayout(event: LynxLayoutChangeEvent): void {
 	keepLayout(event);
 }
 
-/** The page's size, from the page's own `layoutchange`, and how many times it has scrolled. */
-export const page = $state({ width: 0, height: 0, scrolls: 0 });
+/** The page's root and its size, from its own `layoutchange`. */
+export const page: PageFacts = $state({ element: null, width: 0, height: 0, scrolls: 0 });
 
 /** The page's `layoutchange` handler: popups are kept inside the page's size. */
 export function keepPage(event: LynxLayoutChangeEvent): void {
+	page.element = event.currentTarget;
 	page.width = event.detail.width;
 	page.height = event.detail.height;
 	keepLayout(event);

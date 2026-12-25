@@ -7,9 +7,12 @@ import { systemInfo, type LynxElement } from "@sohedra/svelte-lynx";
 import { layout, page } from "../kernel/index.js";
 import type { Box } from "./position-types.js";
 
+/** @workaround android-relative-to kind=lynx-bug delete-when="boundingClientRect on Android takes relativeTo without androidEnableTransformProps" */
+const ON_SCREEN = { relativeTo: "screen", androidEnableTransformProps: true } as const;
+
 /** The node's box on the screen now; Lynx answers asynchronously. */
 async function screenBox(node: LynxElement): Promise<Box> {
-	const rect = await node.invoke("boundingClientRect", { relativeTo: "screen" });
+	const rect = await node.invoke("boundingClientRect", ON_SCREEN);
 	return { x: rect.left, y: rect.top, width: rect.width, height: rect.height };
 }
 
@@ -17,12 +20,18 @@ async function screenBox(node: LynxElement): Promise<Box> {
 export function positionMeasure(arrow: LynxElement | null): PositionMeasure {
 	// Read once the popup is measured: Lynx may report a new popup's arrow after the popup itself.
 	const arrowNow = () => measuredArrow((arrow && layout.get(arrow)) ?? null);
-	const clipping: Box = { x: 0, y: 0, width: page.width, height: page.height };
+	// Where the page is on the screen, once it is measured: an app may have a bar over it.
+	let clipping: Box = { x: 0, y: 0, width: page.width, height: page.height };
 	// The boxes this placement measured, which a size read answers before the last reported box.
 	const measured = new Map<LynxElement, Box>();
 	return {
 		async getElementRects({ reference, floating }) {
-			const [anchor, popup] = await Promise.all([screenBox(reference), screenBox(floating)]);
+			const [anchor, popup, area] = await Promise.all([
+				screenBox(reference),
+				screenBox(floating),
+				page.element && screenBox(page.element),
+			]);
+			clipping = area ?? clipping;
 			measured.set(reference, anchor).set(floating, popup);
 			return { reference: anchor, floating: { ...popup, x: 0, y: 0 } };
 		},

@@ -13,7 +13,8 @@ describe("PortalPopup", () => {
 			await render(PortalPage, { systemInfo: { platform } });
 			const holder = screen.getByTestId("holder");
 			expect(holder).toHaveTextContent("Popup");
-			expect(holder).toHaveStyle({ width: "100vw", height: "100vh" });
+			// The phone's longer side: `100vh` would leave out what a bar over the page takes.
+			expect(holder).toHaveStyle({ width: "844px", height: "844px" });
 			expect(holder.attribute("event-through")).toBe(true);
 			expect(holder.parent?.tag).toBe("overlay");
 		},
@@ -33,6 +34,6 @@ describe("PortalPopup", () => {
 
 	it("puts the user's style after its own", async () => {
 		await render(PortalPage, { props: { style: "height: 50vh" } });
-		expect(screen.getByTestId("holder")).toHaveStyle({ width: "100vw", height: "50vh" });
+		expect(screen.getByTestId("holder")).toHaveStyle({ width: "844px", height: "50vh" });
 	});
 });

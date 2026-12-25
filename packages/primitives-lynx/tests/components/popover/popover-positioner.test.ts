@@ -18,6 +18,24 @@ describe("Popover.Positioner", () => {
 		expect(await openOuter()).toHaveStyle({ opacity: "1", top: "100px" });
 	});
 
+	it.each([
+		{ bar: 0, side: "below, inside the page", top: "710px" },
+		{ bar: 90, side: "below, as the page starts under a bar", top: "800px" },
+	])("places $side", async ({ bar, top }) => {
+		await render(PopoverDemo);
+		const [page, trigger] = [screen.getByTestId("page"), screen.getByTestId("outer-trigger")];
+		await fireEvent.layout(page, { left: 0, top: 0, width: 390, height: 844 });
+		hostApp.answer("boundingClientRect", (_, element) => {
+			if (element === page) return { left: 0, top: bar, width: 390, height: 844 };
+			if (element === trigger) return { left: 24, top: 670 + bar, width: 160, height: 40 };
+			return { left: 0, top: 0, width: 200, height: 120 };
+		});
+		await userEvent.tap(trigger);
+		const positioner = screen.getByTestId("outer-positioner");
+		await fireEvent.layout(positioner, { left: 0, top: 0, width: 200, height: 120 });
+		expect(positioner).toHaveStyle({ top });
+	});
+
 	it("follows its trigger when the page scrolls", async () => {
 		await render(PopoverDemo);
 		const positioner = await openOuter();
