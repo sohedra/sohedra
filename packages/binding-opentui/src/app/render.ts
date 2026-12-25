@@ -1,4 +1,4 @@
-import { CliRenderer, createCliRenderer, engine, isRenderable } from "@opentui/core";
+import { CliRenderer, createCliRenderer, isRenderable } from "@opentui/core";
 import type { CliRendererConfig, Renderable } from "@opentui/core";
 import type { OpenTUIElement } from "@sohedra/opentui/elements";
 import { flushSync, mount as svelteMount, tick, unmount as svelteUnmount } from "svelte";
@@ -15,6 +15,7 @@ import { rendererIn, withRenderer } from "./context.ts";
 import type { Contexts } from "./context.ts";
 import { endOnError, mountUntilEnd, throwUncaught } from "./lifetime.ts";
 import type { Mounted, Running } from "./lifetime.ts";
+import { noteRenderer } from "./running-apps.ts";
 
 /** What a component's props or exports are. Unlike with `unknown`, an `interface` is one too. */
 // oxlint-disable-next-line typescript/no-explicit-any -- Svelte's own bound of a component's props
@@ -24,15 +25,15 @@ export type Bag = Record<string, any>;
 export type AnyComponent<Props extends Bag, Exports extends Bag> = Component<Props, Exports, any>;
 
 /** `Options` with the component's props, which are required exactly when it needs some. */
-export type WithProps<Options, Props extends Bag> = Options &
+export type WithProps<Options, Props extends Bag, Given = Props> = Options &
 	({} extends Props
 		? {
 				/** The component's props. */
-				props?: Props;
+				props?: Given;
 			}
 		: {
 				/** The component's props. */
-				props: Props;
+				props: Given;
 			});
 
 /** The last argument of a function whose options can be left out when the component needs no props. */
@@ -51,8 +52,15 @@ interface AppOptions {
 	context?: Contexts;
 }
 
-/** What `render` takes. */
-export type RenderOptions<Props extends Bag = Bag> = WithProps<AppOptions, Props>;
+/**
+ * What `render` takes. The props can be a function of the renderer, for what is made from it, as a
+ * keymap is: `props: (renderer) => ({ keymap: createDefaultOpenTuiKeymap(renderer) })`.
+ */
+export type RenderOptions<Props extends Bag = Bag> = WithProps<
+	AppOptions,
+	Props,
+	Props | ((renderer: CliRenderer) => Props)
+>;
 
 /** An app that `render` started. */
 export interface RenderedApp<Exports extends Bag = Bag> {
@@ -93,6 +101,7 @@ export async function render<Props extends Bag, Exports extends Bag>(
 		throw sohedraError("not_a_renderer", {});
 	}
 	const cli = isOwn ? await createCliRenderer(given) : given;
+	noteRenderer(cli);
 
 	let app: Running<Exports> | null = null;
 	const stopUpdating = updateBeforeInput(cli);
@@ -118,15 +127,13 @@ export async function render<Props extends Bag, Exports extends Bag>(
 		}
 	};
 
-	if (!cli.isDestroyed) {
-		engine.attach(cli);
-	}
 	const target = rootOf(cli.root);
 	try {
+		const props = typeof options?.props === "function" ? options.props(cli) : options?.props;
 		app = mountUntilEnd({ renderer: cli, target, isLayer: false }, () =>
 			mountGuarded(component, {
 				target,
-				props: options?.props,
+				props,
 				context: withRenderer(options?.context, cli),
 				onError,
 			}),
@@ -249,11 +256,11 @@ export async function unmount(component: Bag): Promise<void> {
 	await end();
 }
 
-/** Whether `render` was called for the renderer of `object`, also while that app still starts. */
+/** Whether the renderer of `object` shows an app, or did when it was destroyed. */
 function showsApp(object: Renderable): boolean {
 	// Boundary: a scrollback surface's objects have no root here, and show no app.
 	const { root } = object.ctx as Partial<CliRenderer>;
-	return root !== undefined && elementFor(root) !== null;
+	return root !== undefined && (root.isDestroyed || elementFor(root) !== null);
 }
 
 /** The renderer that shows `target`; undefined while none does. */

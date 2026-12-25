@@ -1,9 +1,12 @@
+import { readFileSync } from "node:fs";
+import { SourceMap } from "node:module";
+import type { SourceMapPayload } from "node:module";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import { appFolder, writeFiles } from "../helpers/app-folder.ts";
-import { BUN, NODE, run } from "../helpers/processes.ts";
+import { BUN, NODE, packageFolder, run } from "../helpers/processes.ts";
 
 const PRINT_FRAME = `
 	await setup.renderOnce();
@@ -135,10 +138,12 @@ const plugin = appFolder({
 	"plugin/index.ts": 'export { default } from "./Clock.svelte";',
 	"plugin/Clock.svelte": `
 		<script lang="ts">
+			import { CliRenderer } from "@opentui/core";
 			import { useRenderer } from "@sohedra/opentui";
 			import { onMount } from "svelte";
 			let { name }: { name: string } = $props();
-			const { width } = useRenderer();
+			const renderer = useRenderer();
+			const width = renderer instanceof CliRenderer ? renderer.width : "none";
 			let isMounted = $state(false);
 			onMount(() => {
 				isMounted = true;
@@ -148,6 +153,8 @@ const plugin = appFolder({
 	`,
 	"plugin/node_modules/svelte/package.json": COPY,
 	"plugin/node_modules/svelte/index.js": 'throw new Error("a second Svelte");',
+	"plugin/node_modules/@opentui/core/package.json": COPY,
+	"plugin/node_modules/@opentui/core/index.js": "export class CliRenderer {}",
 	"plugin/node_modules/@sohedra/opentui/package.json": COPY,
 	"plugin/node_modules/@sohedra/opentui/index.js": 'throw new Error("a second binding");',
 });
@@ -215,6 +222,41 @@ describe("an app with a Svelte package and a plugin from another folder", () => 
 	}, 30_000);
 });
 
+it("an installed app with the loader in its bundle reads no config of the current folder", () => {
+	const project = appFolder({
+		"package.json": JSON.stringify({
+			name: "another-terminal-app",
+			type: "module",
+			dependencies: { "@sohedra/opentui": "*" },
+		}),
+		"svelte.config.js": 'throw new Error("the config of another project");',
+	});
+	writeFiles(app, {
+		"src/cli.ts": `
+			import "@sohedra/opentui/node";
+			import { shareRuntimeModules } from "@sohedra/opentui/runtime-modules";
+
+			shareRuntimeModules();
+			await import("./main.ts");
+		`,
+		"cli.config.ts": `
+			import { opentui } from "@sohedra/opentui/vite";
+
+			const outDir = ${JSON.stringify(path.join(project, "node_modules/cli/dist"))};
+			export default { plugins: [opentui()], build: { ssr: "src/cli.ts", outDir } };
+		`,
+	});
+	writeFiles(project, {
+		"node_modules/cli/package.json": JSON.stringify({ name: "cli", type: "module" }),
+	});
+	const vite = ["--disable-warning=ExperimentalWarning", "node_modules/vite/bin/vite.js"];
+	const build = run(NODE.command!, [...vite, "build", "--config", "cli.config.ts"], { cwd: app });
+	expect(build).toMatchObject({ status: 0 });
+	const args = [...NODE.args.slice(0, 2), "node_modules/cli/dist/cli.js", pluginFile];
+	const result = run(NODE.command!, args, { cwd: project });
+	expect(result).toEqual({ status: 0, stdout: FRAME_WITH_PLUGIN, errors: [] });
+}, 30_000);
+
 it("shareRuntimeModules() on Node.js adds to what an earlier call shared", () => {
 	writeFiles(app, {
 		"share.ts": `
@@ -248,13 +290,15 @@ describe("a mistake of the build", () => {
 });
 
 it.runIf(BUN.command)(
-	"a rune module that Bun.build bundles has the mode of the bundle",
+	"a bundle of Bun.build has its mode, the options it was given, and OpenTUI's core outside",
 	() => {
 		writeFiles(app, {
 			"src/mode.ts": `
+				import { RGBA } from "@opentui/core";
+				import { choice } from "choice";
 				import { isBrowser, mode } from "./mode.svelte.ts";
 
-				console.log(mode, isBrowser);
+				console.log(mode, isBrowser, choice, WORD, typeof RGBA);
 			`,
 			"src/mode.svelte.ts": `
 				export const mode: string = process.env.NODE_ENV;
@@ -263,13 +307,51 @@ it.runIf(BUN.command)(
 			"build-mode.ts": `
 				import { opentui } from "@sohedra/opentui/bun";
 
-				await Bun.build({ entrypoints: ["src/mode.ts"], outdir: "dist", plugins: [opentui()] });
+				await Bun.build({
+					entrypoints: ["src/mode.ts"],
+					outdir: "dist",
+					plugins: [opentui()],
+					conditions: "mine",
+					define: { WORD: '"defined"' },
+				});
 			`,
+			"node_modules/choice/package.json": JSON.stringify({
+				exports: { mine: "./mine.js", default: "./other.js" },
+			}),
+			"node_modules/choice/mine.js": 'export const choice = "mine";',
+			"node_modules/choice/other.js": 'export const choice = "other";',
 		});
 		const build = run(BUN.command!, ["build-mode.ts"], { cwd: app });
 		expect(build).toMatchObject({ status: 0, errors: [] });
 		const result = run(BUN.command!, ["dist/mode.js"], { cwd: app });
-		expect(result).toEqual({ status: 0, stdout: "production false\n", errors: [] });
+		const stdout = "production false mine defined function\n";
+		expect(result).toEqual({ status: 0, stdout, errors: [] });
+		const bundle = readFileSync(path.join(app, "dist/mode.js"), "utf8");
+		expect(bundle).toMatch(/from ?"@opentui\/core"/);
+	},
+	30_000,
+);
+
+it.runIf(BUN.command)(
+	"the map of a rune module on Bun leads to its file, not into another",
+	() => {
+		const compile = path.join(packageFolder, "src/build/compile.ts");
+		writeFiles(app, {
+			"map.ts": `
+			import { compileFile } from ${JSON.stringify(compile)};
+
+			const source = "type A = number;\\nexport const a: A = 1;";
+			const { code, map } = compileFile(source, { filename: "/app/a.svelte.ts" });
+			console.log(JSON.stringify({ lines: code.split("\\n").length, map }));
+		`,
+		});
+		const { stdout } = run(BUN.command!, ["map.ts"], { cwd: app });
+		const { lines, map } = JSON.parse(stdout) as { lines: number; map: SourceMapPayload };
+		expect(map.sourcesContent).toEqual(["type A = number;\nexport const a: A = 1;"]);
+		for (let line = 0; line < lines; line++) {
+			const place = new SourceMap(map).findEntry(line, 0);
+			expect(place).toMatchObject({ generatedLine: line, originalLine: 0, originalColumn: 0 });
+		}
 	},
 	30_000,
 );

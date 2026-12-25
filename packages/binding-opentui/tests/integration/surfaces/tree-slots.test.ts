@@ -214,3 +214,29 @@ it("refuses the slots of a tree whose input is no object", () => {
 	// @ts-expect-error -- a claim gets the input as props
 	expect(createTreeSlot(tree)).toBeTypeOf("function");
 });
+
+it("shows and hides a slot and changes its claims in the same action", async () => {
+	const Panel = svelte`
+		<script>
+			let { TreeSlot } = $props();
+			let isShown = $state(false);
+			export const toggle = () => (isShown = !isShown);
+		</script>
+		<TreeSlot path="root"><text>root</text>
+			{#if isShown}<TreeSlot path="root.panel"><text>panel</text></TreeSlot>{/if}
+		</TreeSlot>
+	`;
+	const One = svelte`<text>one</text>`;
+	const tree = new SlotTree<SlotContent, { root: {}; "root.panel": {} }>();
+	const app = await start(Panel, { TreeSlot: createTreeSlot(tree) });
+	app.exports.toggle();
+	const owner = tree.owner("plugin");
+	owner.claim({ append: "root.panel", render: () => One });
+	await expect.poll(app.frame).toBe("root\npanel\none");
+	app.exports.toggle();
+	tree.owner("other").claim({ prepend: "root.panel", render: () => One });
+	// Without its slot, OpenTUI places a claim at the slot around it.
+	await expect.poll(app.frame).toBe("root\none\none");
+	app.exports.toggle();
+	await expect.poll(app.frame).toBe("root\none\npanel\none");
+});

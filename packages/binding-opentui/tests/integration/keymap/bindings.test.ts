@@ -110,6 +110,68 @@ describe("setKeymap and useKeymap", () => {
 		await app.unmount();
 		expect(commandNames(other)).toEqual([]);
 	});
+
+	it("move each layer of an attachment that is on several elements", async () => {
+		const Rows = svelte`
+			<script>
+				import { keymapLayer, setKeymap } from "../../../src/keymap/index.ts";
+				let { keymap } = $props();
+				let other = $state.raw();
+				setKeymap(() => other ?? keymap);
+				const keys = keymapLayer(() => ({ commands: [{ name: "row", run() {} }] }));
+				export const use = (next) => (other = next);
+			</script>
+			{#each [0, 1] as row (row)}<box focusable {@attach keys} />{/each}
+		`;
+		const app = await startKeymap(Rows);
+		const other = createDefaultOpenTuiKeymap(app.renderer);
+		expect(commandNames(app.keymap)).toEqual(["row", "row"]);
+		app.exports.use(other);
+		flushSync();
+		expect([commandNames(app.keymap), commandNames(other)]).toEqual([[], ["row", "row"]]);
+	});
+
+	it("keep the order of the layers when another keymap takes the place, and when it goes", async () => {
+		const Nested = svelte`
+			<script>
+				import { useBindings } from "../../../src/keymap/index.ts";
+				let { name, log, children } = $props();
+				useBindings(() => ({ bindings: [{ key: "x", cmd: () => void log(name) }] }));
+			</script>
+			{@render children?.()}
+		`;
+		const Root = svelte`
+			<script>
+				import { setKeymap } from "../../../src/keymap/index.ts";
+				let { keymap, Nested, log } = $props();
+				let other = $state.raw();
+				let isAsking = $state(false);
+				setKeymap(() => other ?? keymap);
+				export const use = (next) => (other = next);
+				export const ask = () => (isAsking = true);
+			</script>
+			<Nested name="screen" {log}>
+				<Nested name="dialog" {log}>
+					{#if isAsking}<Nested name="question" {log} />{/if}
+				</Nested>
+			</Nested>
+		`;
+		const heard: string[] = [];
+		const props = { Nested, log: (name: string) => heard.push(name) };
+		const app = await startKeymap(Root, { props });
+		const press = (): void => {
+			flushSync();
+			app.press("x");
+		};
+		press();
+		app.exports.use(createDefaultOpenTuiKeymap(app.renderer));
+		press();
+		app.exports.ask();
+		press();
+		app.exports.use(undefined);
+		press();
+		expect(heard).toEqual(["dialog", "dialog", "question", "question"]);
+	});
 });
 
 describe("useBindings", () => {

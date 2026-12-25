@@ -1,15 +1,18 @@
 import { readFileSync } from "node:fs";
+import path from "node:path";
 
-import { sohedraError } from "../shared/index.ts";
+import { sohedraError, warnOnce } from "../shared/index.ts";
 import { compileFile, SVELTE_FILE } from "./compile.ts";
 import type { CompileFileOptions } from "./compile.ts";
-import { watchFile, withHotReload } from "./hot-reload.ts";
+import { RUNS_AGAIN, watchFile, withHotReload } from "./hot-reload.ts";
 import {
 	exportsOf,
 	findPackage,
+	isInPackage,
 	ownPackage,
 	runningAppFolder,
 	sveltePackages,
+	warnOfSvelteField,
 } from "./packages.ts";
 import { withInlineMap } from "./source-text.ts";
 import { readCompilerOptions } from "./svelte-options.ts";
@@ -138,17 +141,20 @@ async function prepareRun(build: BunBuild, options: PluginOptions): Promise<Load
 	const app = runningAppFolder();
 	const mode = development ? "development" : "production";
 	const conditions = new Set(["svelte-custom-renderer", "svelte", mode, "bun", "import"]);
+	const runsAgain = development && RUNS_AGAIN;
 	for (const [name, file] of runtimeModules(app, conditions)) {
-		build.module(name, () => ({ contents: reexport(file), loader: "js" }));
+		const isBinding = name === "@sohedra/opentui";
+		const contents = (): string =>
+			(isBinding && runsAgain ? endAppsFirst(file) : "") + reexport(file);
+		build.module(name, () => ({ contents: contents(), loader: "js" }));
 	}
 	const compilerOptions =
 		options.compilerOptions ?? (app === null ? {} : await readCompilerOptions(app));
-	// Bun itself does not see that a Svelte file changed, `bun --hot` included.
-	const isHotRun = compilerOptions.hmr === true || process.execArgv.includes("--hot");
 	return {
 		development,
 		compilerOptions,
-		hmr: development && isHotRun,
+		// Bun itself does not see that a Svelte file changed, `bun --hot` included.
+		hmr: runsAgain || (development && compilerOptions.hmr === true),
 		showsWarnings: development,
 	};
 }
@@ -157,14 +163,17 @@ function compileSvelteFiles(build: BunBuild, { showsWarnings, ...loading }: Load
 	build.onLoad({ filter: SVELTE_FILE }, ({ path: id }) => {
 		const [filename = id] = id.split("?");
 		const source = readFileSync(filename, "utf8");
-		if (loading.hmr) {
+		if (loading.hmr && !isInPackage(filename)) {
 			watchFile(filename, source);
 		}
 		const { code, map, warnings, isHot } = compileFile(source, { filename, ...loading });
 		if (showsWarnings) {
 			warnings.forEach((warning) => console.warn(warning));
 		}
-		const contents = withInlineMap({ code: isHot ? withHotReload(code, filename) : code, map });
+		const contents = withInlineMap({
+			code: isHot ? withHotReload(code, { filename, id }) : code,
+			map,
+		});
 		return { contents, loader: "js" };
 	});
 }
@@ -186,7 +195,17 @@ function runtimeModules(
 
 	const withoutSvelte = new Set(conditions);
 	withoutSvelte.delete("svelte");
-	for (const installed of appFolder === null ? [] : sveltePackages(appFolder)) {
+	const packages = appFolder === null ? [] : sveltePackages(appFolder);
+	warnOfSvelteField(packages);
+	const folders = new Map<string, string>();
+	for (const installed of packages) {
+		const { name: packageName, folder } = installed;
+		const used = folders.get(packageName);
+		if (used !== undefined) {
+			warnOnce("two_versions", { name: packageName, used, unused: folder });
+			continue;
+		}
+		folders.set(packageName, folder);
 		const others = exportsOf(installed, withoutSvelte);
 		for (const [name, file] of exportsOf(installed, conditions)) {
 			if (others.get(name) !== file) {
@@ -211,6 +230,16 @@ function runtimeModules(
 		}
 	}
 	return modules;
+}
+
+/**
+ * Code that ends the apps still running before the binding's own `entry` gives its exports. `bun
+ * --hot` runs a changed program again, all of it, over the one before.
+ */
+function endAppsFirst(entry: string): string {
+	const extension = path.extname(entry);
+	const file = path.join(path.dirname(entry), "app", `running-apps${extension}`);
+	return `import { endRunningApps } from ${JSON.stringify(file)};await endRunningApps();`;
 }
 
 /** A module that is `file` under another name. `export *` alone would leave out its default export. */

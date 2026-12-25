@@ -93,6 +93,29 @@ describe("a component's markup", () => {
 		});
 	});
 
+	it("is checked in every branch of a block", () => {
+		for (const markup of [
+			"{#if a}a{:else}<view />{/if}",
+			"{#each a as b}a{:else}<view />{/each}",
+			"{#await a}<view />{:then b}a{/await}",
+			"{#await a}a{:then b}<view />{/await}",
+			"{#await a}a{:catch b}<view />{/await}",
+			"{#key a}<view />{/key}",
+			"<svelte:boundary><view /></svelte:boundary>",
+		]) {
+			expect(failure(markup).code, `in ${markup}`).toBe("unknown_element");
+		}
+	});
+
+	it('with another whiteSpace than "pre", fails with its place', () => {
+		for (const value of ["whiteSpace", 'whiteSpace="pre-line"', 'whiteSpace={"pre"}']) {
+			expect(failure(`<text ${value}>a</text>`), `with ${value}`).toEqual({
+				code: "white_space",
+				where: "/app/App.svelte:1:7",
+			});
+		}
+	});
+
 	it("inside a slot is checked as any other", () => {
 		expect(failure("<box><slot><view /></slot></box>").code).toBe("unknown_element");
 		expect(failure("<text><slot><box /></slot></text>").code).toBe("block_in_text");
@@ -131,6 +154,15 @@ describe("a component after a text of many lines", () => {
 		expect(placeInSource(compileComponent(source, { filename: "A.svelte" }), "findMe")).toBe(
 			"6:13",
 		);
+	});
+
+	it("has the file as written in its map", () => {
+		const source = `${LINES_BEFORE}<box focused></box>`;
+		expect(compileComponent(source, { filename: "A.svelte" }).map.sourcesContent).toEqual([source]);
+		const runeModule = "export const a: number = $state(1);";
+		expect(compileFile(runeModule, { filename: "a.svelte.ts" }).map.sourcesContent).toEqual([
+			runeModule,
+		]);
 	});
 
 	it("has Svelte's errors with their place and lines", () => {
@@ -245,12 +277,34 @@ describe("a package's component", () => {
 });
 
 describe("compiler options", () => {
+	it("for development name the file in a component and in a rune module", () => {
+		const component = (development: boolean): string =>
+			compileFile("<text>a</text>", { filename: "/app/App.svelte", development }).code;
+		expect(component(true)).toContain("App[$.FILENAME] = '/app/App.svelte'");
+		expect(component(false)).not.toContain("FILENAME");
+		const runeModule = (development: boolean): string =>
+			compileFile("let a = $state(1); a = 2;", { filename: "a.svelte.ts", development }).code;
+		expect(runeModule(true)).toContain("$.tag(");
+		expect(runeModule(false)).not.toContain("$.tag(");
+	});
+
+	it("filter the warnings of a rune module", () => {
+		const source = "let a = $state(1); export const b = a; export const add = () => a++;";
+		const warnings = (compilerOptions: object): string[] =>
+			compileFile(source, { filename: "a.svelte.ts", compilerOptions }).warnings;
+		expect(warnings({})).toHaveLength(1);
+		expect(warnings({ warningFilter: () => false })).toEqual([]);
+	});
+
 	it("of the app reach components and rune modules", () => {
 		const compilerOptions = { experimental: { async: true } };
 		const component = "<text>{await 1}</text>";
+		const ofPackage = { filename: "/app/node_modules/a/A.svelte" };
 		const runeModule = "const value: number = $derived(await 1); export const read = () => value;";
 		expect(() => compiled(component)).toThrow("experimental.async");
 		expect(() => compileFile(component, { filename: "A.svelte", compilerOptions })).not.toThrow();
+		expect(() => compileFile(component, ofPackage)).toThrow("experimental.async");
+		expect(() => compileFile(component, { ...ofPackage, compilerOptions })).not.toThrow();
 		expect(() => compileFile(runeModule, { filename: "a.svelte.ts" })).toThrow("await");
 		expect(() =>
 			compileFile(runeModule, { filename: "a.svelte.ts", compilerOptions }),

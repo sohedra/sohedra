@@ -1,4 +1,5 @@
 import { createTimeline, engine } from "@opentui/core";
+import type { CliRenderer } from "@opentui/core";
 import { createTestRenderer } from "@opentui/core/testing";
 import type { TestRendererSetup } from "@opentui/core/testing";
 import { flushSync, mount } from "svelte";
@@ -7,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { rootOf } from "../../../src/elements/element-tree.ts";
 import renderer from "../../../src/elements/renderer.ts";
 import { render } from "../../../src/index.ts";
+import { testRenderer as anotherRenderer } from "../../helpers/app.ts";
 import KeyCounter from "./fixtures/key-counter.svelte";
 import NoApp from "./fixtures/no-app.svelte";
 
@@ -75,7 +77,7 @@ it("useRenderer outside an app that render started fails, naming where to call i
 	);
 });
 
-it("timelines of the default engine play on the last app's renderer", async () => {
+it("timelines of the default engine play on an app's renderer", async () => {
 	const { renderer: cli } = await testRenderer();
 	await render(KeyCounter, { renderer: cli, props: { log: [] } });
 	const target = { x: 0 };
@@ -86,4 +88,31 @@ it("timelines of the default engine play on the last app's renderer", async () =
 		expect(target.x).toBe(10);
 	});
 	engine.clear();
+});
+
+it("makes the props from the renderer, when they are a function", async () => {
+	const { renderer } = await testRenderer();
+	const Shows = svelte`<script>let { width } = $props();</script><text>{width}</text>`;
+	await render(Shows, { renderer, props: (cli: CliRenderer) => ({ width: cli.width }) });
+	expect(await frame()).toBe("30");
+});
+
+it("starts nothing when the function of the props throws", async () => {
+	const { renderer } = await testRenderer();
+	const Shows = svelte`<text>shown</text>`;
+	const props = (): never => {
+		throw new Error("no props");
+	};
+	await expect(render(Shows, { renderer, props })).rejects.toThrow("no props");
+	expect(renderer.root.getChildren()).toEqual([]);
+});
+
+it("leaves the timelines of OpenTUI's own createTimeline with the first app, then the next", async () => {
+	const App = svelte`<text>app</text>`;
+	const [first, second] = [await anotherRenderer(), await anotherRenderer()];
+	const app = await render(App, { renderer: first.renderer });
+	await render(App, { renderer: second.renderer });
+	expect(engine["renderer"] === first.renderer).toBe(true);
+	await app.unmount();
+	expect(engine["renderer"] === second.renderer).toBe(true);
 });

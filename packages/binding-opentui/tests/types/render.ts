@@ -1,7 +1,9 @@
+import { SlotTree } from "@opentui/core";
 import type { CliRenderer } from "@opentui/core";
 import {
 	createSlot,
 	createSvelteSlotRegistry,
+	createTreeSlot,
 	mount,
 	render,
 	writeToScrollback,
@@ -11,6 +13,7 @@ import type {
 	MountOptions,
 	RenderOptions,
 	ScrollbackOptions,
+	SlotContent,
 } from "@sohedra/opentui";
 import type { OpenTUIElement } from "@sohedra/opentui/elements";
 import { testRender } from "@sohedra/opentui/testing";
@@ -112,3 +115,29 @@ const registry = createSvelteSlotRegistry<Slots>(renderer, {});
 createSlot(registry) satisfies Component<BoundSlotProps<Slots>>;
 // @ts-expect-error: the props of a slot are an object.
 createSvelteSlotRegistry<{ statusbar: string }>(renderer, {});
+// @ts-expect-error: a slot has a `mode` for itself.
+createSvelteSlotRegistry<{ statusbar: { mode: number } }>(renderer, {});
+
+declare const NeedsUser: Component<{ user: string }>;
+declare const NeedsHost: Component<{ user: string; context: { version: number } }>;
+declare const NeedsItems: Component<{ items: string[] }>;
+const typed = createSvelteSlotRegistry<Slots, { version: number }>(renderer, { version: 1 });
+typed.register({ id: "user", slots: { statusbar: () => NeedsUser } });
+typed.register({ id: "host", slots: { statusbar: () => NeedsHost } });
+typed.register({ id: "any", slots: { statusbar: () => Any } });
+typed.register({ id: "none", slots: { statusbar: (_, { user }) => (user === "" ? null : Any) } });
+// @ts-expect-error: the slot gives no `items`.
+typed.register({ id: "items", slots: { statusbar: () => NeedsItems } });
+createSlot(typed);
+
+const tree = new SlotTree<SlotContent, { footer: { name: string } }>();
+createTreeSlot(tree) satisfies Component<{ path: "footer"; input: { name: string } }>;
+
+export function propsCanComeFromTheRenderer(): void {
+	void render(NeedsName, { props: ({ width }) => ({ name: String(width) }) });
+	void testRender(NeedsName, { props: (cli) => ({ name: String(cli.width) }) });
+	// @ts-expect-error: `log` is a list of strings.
+	void render(NeedsProps, { props: ({ width }) => ({ log: [width] }) });
+	// @ts-expect-error: a layer's caller has the renderer.
+	mount(NeedsProps, { target, props: () => ({ log: [] }) });
+}

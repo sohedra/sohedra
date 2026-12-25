@@ -2,111 +2,76 @@ import { readFileSync, watch } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { inspect } from "node:util";
 
-import { sohedraError, warnOnce } from "../shared/index.ts";
+import { warnOnce } from "../shared/index.ts";
+import { withSwap } from "./component-swap.ts";
 import { isInPackage } from "./packages.ts";
-
-/**
- * How Svelte ends a component compiled with `hmr`: for Vite, whose modules have `import.meta.hot`.
- *
- * @workaround hot-reload-footer kind=svelte-internal delete-when="Node.js and Bun give a plugin's module import.meta.hot, or Svelte lets a host name its own accept function"
- */
-const VITE_CONDITION = "if (import.meta.hot) {";
-const VITE_ACCEPT = "import.meta.hot.accept(";
-const SVELTE_WRAP = "$.hmr(";
 
 /** An editor saves a file in more than one step; the steps come within this time. */
 const SAVE_MS = 20;
+/** `watch` begins some time after it is called and does not say when; it is well within this. */
+const WATCH_BEGINS_MS = 1000;
 
-/** A component's function, as Svelte calls it. */
-type Start = (anchor: unknown, props: unknown) => unknown;
+const IS_BUN = process.versions["bun"] !== undefined;
+/** `bun --hot` runs the app again when a file changes that is not Svelte's. */
+export const RUNS_AGAIN: boolean = IS_BUN && process.execArgv.includes("--hot");
 
-/** The version of a component that runs. */
-interface RunningVersion {
-	component: Start;
-	/** Hands its place in the app over to the component of another version's module. */
-	accept(module: { default: Start }): void;
-	/** That of the app's Svelte: here, before the loader works, an import would get another build. */
-	flushSync(): void;
-}
+/** What an import can load, unlike an editor's own files. */
+const CODE_FILE = /\.(svelte|json|[cm]?[jt]s)$/;
+
+type Module = Record<string, unknown>;
+
+/** Shows the component of another version's module in the app, and tells whether it started. */
+type Accept = (module: Module) => Promise<boolean>;
 
 /** A file of the app that was loaded, or that failed to. */
 interface WatchedFile {
 	/** Its text when it was last loaded. */
 	source: string;
 	/** Null for what is no component, and for one that never ran. */
-	running: RunningVersion | null;
+	accept: Accept | null;
 	version: number;
-	/** What the new version throws while it is started; null when none is. */
-	startErrors: unknown[] | null;
 	/** The app still has the version before: this one or a file it imports has a mistake. */
 	hasFailed: boolean;
-	saving: NodeJS.Timeout | undefined;
 }
 
 const files = new Map<string, WatchedFile>();
 const folders = new Set<string>();
 /** Files that are not Svelte's: Bun tells no plugin of these. */
 const loadedByBun = new Set<string>();
+const saving = new Map<string, NodeJS.Timeout>();
 /** Settles when the updates so far are done: one at a time, since they load each other's files. */
 let updates: Promise<void> = Promise.resolve();
 
+/** Where a component finds `acceptUpdates` of the loader, which may be in another copy of this file. */
+const HOST = "@sohedra/opentui hot reload";
+
 /**
  * The code of a component compiled with `hmr`, for a runtime without `import.meta.hot`: the
- * component is swapped by `acceptUpdates` when its file changes.
+ * component is swapped when its file changes. `id` is the path it was imported by.
  */
-export function withHotReload(code: string, filename: string): string {
-	const start = code.lastIndexOf(VITE_CONDITION);
-	const footer = code.slice(start);
-	const missing = [VITE_CONDITION, SVELTE_WRAP, VITE_ACCEPT].find((part) => !footer.includes(part));
-	if (missing !== undefined) throw sohedraError("hot_reload_code", { missing });
-	const [, component] = footer.slice(footer.indexOf(SVELTE_WRAP)).split(/[()]/);
-	const name = JSON.stringify(filename);
-	const ownFooter = footer
-		.replace(VITE_CONDITION, "{")
-		.replace(`${SVELTE_WRAP}${component})`, () => `$.hmr($$guardStart(${name}, ${component}))`)
-		.replace(
-			VITE_ACCEPT,
-			() => `$$acceptUpdates(${name}, { component: ${component}, flushSync: $$flushSync }, `,
-		);
-	// An import is hoisted from anywhere: at the end it moves no line of the source map.
-	const imports = [
-		'import { flushSync as $$flushSync } from "svelte";',
-		`import { acceptUpdates as $$acceptUpdates, guardStart as $$guardStart } from ${JSON.stringify(import.meta.url)};`,
-	];
-	return `${code.slice(0, start)}${ownFooter}\n${imports.join("\n")}`;
+export function withHotReload(
+	code: string,
+	{ filename, id }: { filename: string; id: string },
+): string {
+	Object.assign(globalThis, { [HOST]: acceptUpdates });
+	const isUpdate = id.includes("?hot=");
+	return withSwap(code, {
+		condition: "{",
+		accept: `globalThis[${JSON.stringify(HOST)}](${JSON.stringify({ filename, isUpdate })}, `,
+	});
 }
 
-/** Keeps what `swap` needs of a component that was loaded. */
-export function acceptUpdates(
-	filename: string,
-	version: Omit<RunningVersion, "accept">,
-	accept: RunningVersion["accept"],
+/** Keeps what swaps a component that was loaded. An update is shown by the version it replaces. */
+function acceptUpdates(
+	{ filename, isUpdate }: { filename: string; isUpdate: boolean },
+	accept: Accept,
 ): void {
 	const file = files.get(filename);
-	// `bun --hot` runs the app again with another copy of this file, which watches nothing.
-	if (file === undefined) return;
-	file.running = { ...version, accept };
+	if (file === undefined || isUpdate) return;
+	file.accept = accept;
 	watchLoadedByBun();
-}
-
-/**
- * The component with its errors kept from the app while `swap` starts it. A boundary would take one
- * and what is in it off the screen: the app's own ends the app.
- */
-export function guardStart(filename: string, component: Start): Start {
-	const guarded: Start = (anchor, props) => {
-		const errors = files.get(filename)?.startErrors ?? null;
-		if (errors === null) return component(anchor, props);
-		try {
-			return component(anchor, props);
-		} catch (error) {
-			errors.push(error);
-			return undefined;
-		}
-	};
-	// Svelte writes the file's name on its components.
-	return Object.assign(guarded, component);
 }
 
 /** Watches a file of the app from before it is loaded: one with a mistake is waited for too. */
@@ -116,14 +81,7 @@ export function watchFile(filename: string, source: string): void {
 		file.source = source;
 		return;
 	}
-	files.set(filename, {
-		source,
-		running: null,
-		version: 0,
-		startErrors: null,
-		hasFailed: false,
-		saving: undefined,
-	});
+	files.set(filename, { source, accept: null, version: 0, hasFailed: false });
 	watchFolder(path.dirname(filename));
 }
 
@@ -133,24 +91,23 @@ function watchFolder(folder: string): void {
 	folders.add(folder);
 	watch(folder, { persistent: false }, (_event, name) => {
 		const filename = path.join(folder, name ?? "");
-		const file = files.get(filename);
-		if (file === undefined) {
-			watchLoadedByBun();
-			if (loadedByBun.has(filename)) {
-				warnOnce("restart_needed", { file: filename });
-			}
-			return;
+		if (CODE_FILE.test(filename)) {
+			saved(filename);
 		}
-		clearTimeout(file.saving);
-		file.saving = setTimeout(() => {
-			updates = updates.then(() => update(filename, file));
-		}, SAVE_MS);
 	});
+	const lookAgain = (): void => {
+		for (const [filename, { source }] of files) {
+			if (path.dirname(filename) === folder && textOf(filename) !== source) {
+				saved(filename);
+			}
+		}
+	};
+	setTimeout(lookAgain, WATCH_BEGINS_MS).unref();
 }
 
-/** Watches what Bun has loaded so far. `bun --hot` runs the app again when such a file changes. */
+/** Watches what Bun has loaded so far. */
 function watchLoadedByBun(): void {
-	if (process.versions["bun"] === undefined) return;
+	if (!IS_BUN || RUNS_AGAIN) return;
 	for (const filename of Object.keys(createRequire(import.meta.url).cache)) {
 		// A module the plugin gave by its name is there under that name.
 		const isOfApp = path.isAbsolute(filename) && !isInPackage(filename);
@@ -161,66 +118,89 @@ function watchLoadedByBun(): void {
 	}
 }
 
-async function update(filename: string, file: WatchedFile): Promise<void> {
-	let source: string;
+/** The text of a file; null while it is gone. If it comes back, that is a change of its own. */
+function textOf(filename: string): string | null {
 	try {
-		source = readFileSync(filename, "utf8");
+		return readFileSync(filename, "utf8");
 	} catch {
-		// The file is gone. If it comes back, that is a change of its own.
-		return;
-	}
-	if (source === file.source && !file.hasFailed) return;
-	file.source = source;
-	if (!filename.endsWith(".svelte")) {
-		warnOnce("restart_needed", { file: filename });
-		return;
-	}
-	if (file.running !== null) {
-		await swap(filename, file, file.running);
-	}
-	// A component that failed may have waited for this file.
-	for (const [otherName, other] of files) {
-		if (other.hasFailed && other !== file && other.running !== null) {
-			await swap(otherName, other, other.running);
-		}
+		return null;
 	}
 }
 
-async function swap(filename: string, file: WatchedFile, running: RunningVersion): Promise<void> {
+function saved(filename: string): void {
+	clearTimeout(saving.get(filename));
+	const timer = setTimeout(() => {
+		saving.delete(filename);
+		updates = updates.then(() => update(filename));
+	}, SAVE_MS);
+	saving.set(filename, timer);
+}
+
+async function update(filename: string): Promise<void> {
+	const file = files.get(filename);
+	const source = textOf(filename);
+	if (source === null || (source === file?.source && !file.hasFailed)) return;
+	if (file !== undefined) {
+		file.source = source;
+	}
+	if (file?.accept) {
+		await swap(filename, file, file.accept);
+	}
+	const isFixed = await retryFailed(filename);
+
+	watchLoadedByBun();
+	const isLoaded = file !== undefined || loadedByBun.has(filename);
+	if (isLoaded && !filename.endsWith(".svelte") && !isFixed) {
+		warnOnce("restart_needed", { file: filename });
+	}
+}
+
+/** Swaps the components that failed, which may have waited for `changed`; true when that did it. */
+async function retryFailed(changed: string): Promise<boolean> {
+	const waiting = [...files].filter(([name, { hasFailed }]) => hasFailed && name !== changed);
+	const wasLoaded = files.has(changed) || loadedByBun.has(changed);
+	if (IS_BUN && waiting.length > 0 && !wasLoaded) {
+		// Bun keeps the mistake of a file it could not read.
+		delete createRequire(import.meta.url).cache[changed];
+	}
+	for (const [name, file] of waiting) {
+		if (file.accept !== null) {
+			await swap(name, file, file.accept);
+		}
+	}
+	return waiting.length > 0 && waiting.every(([, { hasFailed }]) => !hasFailed);
+}
+
+async function swap(filename: string, file: WatchedFile, accept: Accept): Promise<void> {
 	file.version++;
 	// Bun drops the query of a `file:` URL, and with it the difference to the version it has.
-	const address = process.versions["bun"] ? filename : pathToFileURL(filename).href;
+	const address = IS_BUN ? filename : pathToFileURL(filename).href;
 	try {
-		// Boundary: the module of a component has it as its default export.
-		const module = (await import(`${address}?hot=${file.version}`)) as { default: Start };
-		if (file.running === running) {
-			// `bun --hot` has run the app again, and the module belongs to that run, with its own copies
-			// of this file and of Svelte. Two of these don't share a component.
-			warnOnce("restart_needed", { file: filename });
-			return;
+		// Boundary: an import by address has no types.
+		const next = (await import(`${address}?hot=${file.version}`)) as Module;
+		file.hasFailed = !(await accept(next));
+		const imported = (await import(address)) as Module;
+		if (!file.hasFailed && hasOtherExports(imported, next)) {
+			warnOnce("exports_not_swapped", { file: filename });
 		}
-		start(module, file, running);
-		file.hasFailed = false;
 	} catch (error) {
 		// A mistake in the new version: the app goes on with the one it has.
-		file.running = running;
 		file.hasFailed = true;
 		console.error(error);
 	}
+	if (file.accept !== null && file.accept !== accept) {
+		// `bun --hot` has run the app again meanwhile, maybe with the text before.
+		await swap(filename, file, file.accept);
+	}
 }
 
-/** Starts the new version of a component. When that throws, the one before is started again. */
-function start(module: { default: Start }, file: WatchedFile, running: RunningVersion): void {
-	const errors: unknown[] = [];
-	file.startErrors = errors;
-	try {
-		running.accept(module);
-		running.flushSync();
-	} finally {
-		file.startErrors = null;
-	}
-	if (errors.length === 0) return;
-	running.accept({ default: running.component });
-	running.flushSync();
-	throw errors[0];
+/** Whether a `<script module>` exports something else than in the module that other files have. */
+function hasOtherExports(imported: Module, next: Module): boolean {
+	const names = new Set([...Object.keys(imported), ...Object.keys(next)]);
+	names.delete("default");
+	return [...names].some((name) => textOfExport(imported[name]) !== textOfExport(next[name]));
+}
+
+function textOfExport(value: unknown): string {
+	return typeof value === "function" ? String(value) : inspect(value);
 }

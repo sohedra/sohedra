@@ -179,10 +179,7 @@ describe.each(SWEEPS)("<$tag> $when", (swept) => {
 			});
 			note(wrong, name, differences(back, bare));
 		}
-		const ids: Record<string, string> = names.includes("id")
-			? { id: "OpenTUI makes one up only for a new object" }
-			: {};
-		allow(wrong, { ...ids, ...NOT_TAKEN_BACK[label] });
+		allow(wrong, NOT_TAKEN_BACK[label] ?? {});
 		expect(wrong).toEqual({});
 	});
 

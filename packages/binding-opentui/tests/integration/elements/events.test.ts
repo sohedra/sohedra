@@ -1,5 +1,6 @@
 import type { SelectRenderable } from "@opentui/core";
-import { describe, expect, it, vi } from "vitest";
+import { tick } from "svelte";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { start } from "../../helpers/app.ts";
 import { rendererFixture } from "../../helpers/tree.ts";
@@ -169,6 +170,122 @@ it("a listener of svelte/events stops after one event, or with its signal", asyn
 	expect(aborted).toHaveBeenCalledOnce();
 	expect(never).not.toHaveBeenCalled();
 	expect(box.renderable).toHaveProperty("onMouseDown", undefined);
+});
+
+describe("an error in a listener is logged, and the app goes on", () => {
+	const Form = svelte`
+		<script>
+			let { fails } = $props();
+			let value = $state("one");
+			let isFirst = $state(true);
+			let element = $state();
+			export const next = () => (isFirst = false);
+			export const input = () => element;
+			const fail = (name) => () => { if (name === fails) throw new Error(name); };
+		</script>
+		<input bind:this={element} focused={isFirst} {value} onFocus={fail("onFocus")} onBlur={fail("onBlur")} />
+		<input focused={!isFirst} value="second" />
+	`;
+
+	it.each(["onFocus", "onBlur"])("%s, when state moves the focus", async (fails) => {
+		const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+		onTestFinished(() => logged.mockRestore());
+		const app = await start(Form, { fails });
+		app.exports.next();
+		expect(await app.frame()).toBe("one\nsecond");
+		expect(logged).toHaveBeenCalledExactlyOnceWith(
+			`Error in ${fails} of <input>:`,
+			expect.objectContaining({ message: fails }),
+		);
+		const [, second] = app.renderer.root.getChildren();
+		expect(app.renderer.currentFocusedRenderable).toBe(second);
+	});
+
+	it("onFocus, when the app calls focus()", async () => {
+		const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+		onTestFinished(() => logged.mockRestore());
+		const app = await start(Form, { fails: "onFocus" });
+		app.exports.input().blur();
+		expect(() => app.exports.input().focus()).not.toThrow();
+		expect(logged).toHaveBeenCalledTimes(2);
+	});
+});
+
+describe("a value that state sets is not the user's", () => {
+	it("so two inputs can follow each other", async () => {
+		const Temperatures = svelte`
+			<script>
+				let celsius = $state("");
+				let fahrenheit = $state("");
+			</script>
+			<input
+				focused
+				value={celsius}
+				onInput={(value) => {
+					celsius = value;
+					fahrenheit = String(Math.round(Number(value) * 1.8 + 32));
+				}}
+			/>
+			<input
+				value={fahrenheit}
+				onInput={(value) => {
+					fahrenheit = value;
+					celsius = String(Math.round((Number(value) - 32) / 1.8));
+				}}
+			/>
+		`;
+		const app = await start(Temperatures);
+		for (const key of "20.4") {
+			app.setup.mockInput.pressKey(key);
+			await tick();
+		}
+		expect(await app.frame()).toBe("20.4\n69");
+	});
+
+	it("so a slider and a scrollbar tell onChange only what the mouse does", async () => {
+		const Bars = svelte`
+			<script>
+				let { log } = $props();
+				let value = $state(1);
+				let max = $state(10);
+				export const set = () => { value = 5; };
+				export const lower = () => { max = 3; };
+			</script>
+			<slider orientation="horizontal" width={10} height={1} min={0} {max} {value} onChange={() => log("slider")} />
+			<scrollbar
+				orientation="horizontal" width={10} height={1} scrollSize={40} viewportSize={10}
+				scrollPosition={value} onChange={() => log("scrollbar")}
+			/>
+		`;
+		const log = vi.fn();
+		const app = await start(Bars, { log });
+		app.exports.set();
+		await app.frame();
+		app.exports.lower();
+		await app.frame();
+		expect(log).not.toHaveBeenCalled();
+		await app.setup.mockMouse.click(1, 0);
+		await app.setup.mockMouse.click(5, 1);
+		expect(new Set(log.mock.calls.flat())).toEqual(new Set(["slider", "scrollbar"]));
+	});
+
+	it("but what a listener writes to an object itself is heard", async () => {
+		const Writes = svelte`
+			<script>
+				let { log } = $props();
+				let isFocused = $state(false);
+				export const focus = () => (isFocused = true);
+				let other;
+			</script>
+			<input focused={isFocused} onFocus={() => (other.renderable.value = "written")} />
+			<input bind:this={other} onInput={(value) => log(value)} />
+		`;
+		const log = vi.fn();
+		const app = await start(Writes, { log });
+		app.exports.focus();
+		await app.frame();
+		expect(log).toHaveBeenCalledExactlyOnceWith("written");
+	});
 });
 
 describe("onFocus and onBlur", () => {

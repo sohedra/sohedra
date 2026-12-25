@@ -1,10 +1,5 @@
-import { BoxRenderable } from "@opentui/core";
-import type {
-	CliRenderer,
-	Renderable,
-	ScrollbackRenderContext,
-	ScrollbackSnapshot,
-} from "@opentui/core";
+import { BoxRenderable, CliRenderer } from "@opentui/core";
+import type { Renderable, ScrollbackRenderContext, ScrollbackSnapshot } from "@opentui/core";
 import { flushSync, untrack } from "svelte";
 import { createSubscriber } from "svelte/reactivity";
 
@@ -183,6 +178,7 @@ function createDrawing(
 			},
 		},
 	});
+	refuseMissing(renderer);
 	const root = new BoxRenderable(renderer, {
 		position: "absolute",
 		left: 0,
@@ -201,6 +197,19 @@ function createDrawing(
 			flushSync();
 		},
 	};
+}
+
+/** A surface has no terminal: what asks for one says so, in place of `is not a function`. */
+function refuseMissing(renderer: CliRenderer): void {
+	const methods = Object.entries(Object.getOwnPropertyDescriptors(CliRenderer.prototype));
+	for (const [name, { value }] of methods) {
+		if (typeof value !== "function" || name in renderer) continue;
+		Object.defineProperty(renderer, name, {
+			value() {
+				throw sohedraError("scrollback_renderer", { name });
+			},
+		});
+	}
 }
 
 /** The height of the content, which may itself depend on the height it is told. */

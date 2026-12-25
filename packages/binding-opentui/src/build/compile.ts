@@ -121,10 +121,15 @@ function attempt<Result>(file: WrittenFile, step: () => Result): Result {
 
 function compiled(result: CompileResult, file: WrittenFile): Compiled {
 	const warnings = isInPackage(file.filename) ? [] : result.warnings;
+	// Boundary: Svelte's map is a version 3 source map.
+	const map = result.js.map as unknown as SourceMap;
+	// Where the places are lost, each line leads to the start of the file: that much is right.
+	const fileOnly = result.js.code.split("\n").fill("AAAA").join(";");
+	const mappings = file.sourceOffset(0) === null ? fileOnly : map.mappings;
 	return {
 		code: result.js.code,
-		// Boundary: Svelte's map is a version 3 source map.
-		map: result.js.map as unknown as SourceMap,
+		// Svelte puts in what it compiled, whose lines are not those the map leads to.
+		map: { ...map, mappings, sourcesContent: [file.source] },
 		warnings: warnings.map((warning) => describe(warning, file)),
 		isHot: false,
 	};

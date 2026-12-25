@@ -1,7 +1,10 @@
+import { types } from "node:util";
+
 import type { Renderable } from "@opentui/core";
 import { untrack } from "svelte";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 
+import { duringWork } from "./element-node.ts";
 import type { ElementNode, Handler } from "./element-node.ts";
 import { rootEffect, throwIn } from "./svelte-internal.ts";
 import { isLeaving } from "./tree-node.ts";
@@ -19,7 +22,8 @@ export const PAINT_HOOKS: ReadonlySet<string> = new Set(["renderBefore", "render
 /**
  * Calls `changed` each time state inside `value` changes, until the option `name` gets another value:
  * Svelte writes an attribute again only for that, not for an array that got one more item. Returns
- * what to give OpenTUI, a copy, since it may compare the next value with the last.
+ * what to give OpenTUI, a copy, since it may compare the next value with the last. An element of the
+ * app's own gets what is no state itself: it may be a store with getters and methods.
  */
 export function followValue(
 	element: ElementNode,
@@ -35,7 +39,12 @@ export function followValue(
 			follow(element, name, value, effectOf(element, name, value, changed));
 		}
 	}
-	return isContainer(value) ? copyOf(value) : value;
+	if (!isContainer(value)) return value;
+	return element.elementKind.isCustom && !isState(value) ? value : copyOf(value);
+}
+
+function isState(value: object): boolean {
+	return types.isProxy(value) || value instanceof SvelteMap || value instanceof SvelteSet;
 }
 
 function effectOf(
@@ -55,16 +64,19 @@ function effectOf(
 		followed.stop();
 		following.get(element)?.delete(name);
 		try {
-			changed();
+			duringWork(changed);
 		} catch (error) {
 			throwIn(element.boundary, error);
 		}
 	};
+	// The `value` of a choice is the app's own: OpenTUI never reads it.
+	const isChoices = element.elementKind.selection !== null && name === "options";
+	const read = (): void => readAll(value, new Set(), isChoices);
 	let hasRun = false;
 	return () => {
 		if (!hasRun) {
 			hasRun = true;
-			readAll(value, new Set());
+			read();
 			return;
 		}
 		if (isLeaving(element)) {
@@ -72,8 +84,8 @@ function effectOf(
 			return;
 		}
 		try {
-			readAll(value, new Set());
-			untrack(changed);
+			read();
+			untrack(() => duringWork(changed));
 		} catch (error) {
 			throwIn(element.boundary, error);
 		}
@@ -85,6 +97,7 @@ export function followedHook(element: ElementNode, name: string, hook: Handler):
 	return function (this: unknown, ...args) {
 		following.get(element)?.get(name)?.stop();
 		let hasRun = false;
+		let failure: { error: unknown } | null = null;
 		follow(element, name, hook, () => {
 			if (hasRun) {
 				// Boundary: only block elements have paint hooks.
@@ -92,8 +105,16 @@ export function followedHook(element: ElementNode, name: string, hook: Handler):
 				return;
 			}
 			hasRun = true;
-			hook.apply(this, args);
+			try {
+				hook.apply(this, args);
+			} catch (error) {
+				// Thrown in here, it would end the effect, and the state it read would draw nothing anew.
+				failure = { error };
+			}
 		});
+		// Boundary: TypeScript does not see that the effect has run and may have set it.
+		const thrown = failure as { error: unknown } | null;
+		if (thrown !== null) throw thrown.error;
 	};
 }
 
@@ -134,21 +155,20 @@ function copyOf(container: object): object {
 }
 
 /** Reads what is inside `container`, so that the effect that runs follows it. */
-function readAll(container: object, seen: Set<object>): void {
+function readAll(container: object, seen: Set<object>, isChoices: boolean): void {
 	if (seen.has(container)) return;
 	seen.add(container);
 	const isCollection = container instanceof SvelteMap || container instanceof SvelteSet;
-	for (const value of isCollection ? container.values() : fieldsOf(container)) {
+	for (const value of isCollection ? container.values() : fieldsOf(container, isChoices)) {
 		if (isContainer(value)) {
-			readAll(value, seen);
+			readAll(value, seen, isChoices);
 		}
 	}
 }
 
-function* fieldsOf(container: object): Generator<unknown> {
+function* fieldsOf(container: object, isChoices: boolean): Generator<unknown> {
 	for (const name of Object.keys(container)) {
-		// The `value` of a choice is the app's own: OpenTUI never reads it.
-		if (name !== "value") {
+		if (!isChoices || name !== "value") {
 			yield container[name as keyof typeof container];
 		}
 	}

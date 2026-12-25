@@ -200,12 +200,13 @@ describe("the focused element, when it is focused while Svelte inserts it", () =
 		const Plugin = svelte`<input focused />`;
 		const App = svelte`
 			<script>
-				import { Slot, useTerminal } from "../../../src/index.ts";
+				import { createSlot, useTerminal } from "../../../src/index.ts";
 				let { registry } = $props();
+				const Slot = createSlot(registry);
 				const terminal = useTerminal();
 			</script>
 			<text>{terminal.focusedElement?.tag ?? "none"}</text>
-			<Slot {registry} name="field" />
+			<Slot name="field" />
 		`;
 		const { renderer, ...setup } = await testRenderer();
 		const registry = createSvelteSlotRegistry<{ field: object }>(renderer, {});

@@ -37,6 +37,8 @@ export class TreeNode {
 	run: TextRenderable | null = null;
 	/** For the mark before a portal's content: the mark after it. */
 	portalEnd: TreeNode | null = null;
+	/** Whether it is one of those marks: the text on its two sides is not one run. */
+	isPortalMark = false;
 
 	constructor(kind: TreeNodeKind, text: string) {
 		this.kind = kind;
@@ -131,6 +133,8 @@ export function createPortalMarks(): { start: TreeNode; end: TreeNode } {
 	const start = new TreeNode("comment", "");
 	const end = new TreeNode("comment", "");
 	start.portalEnd = end;
+	start.isPortalMark = true;
+	end.isPortalMark = true;
 	return { start, end };
 }
 

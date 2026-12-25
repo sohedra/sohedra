@@ -28,6 +28,7 @@ export interface MessageDetails {
 	not_mounted: Record<string, never>;
 	portal_target: Record<string, never>;
 	scrollback_size: { axis: "width" | "height"; value: number };
+	scrollback_renderer: { name: string };
 	tick_rate: { fps: number };
 	/** `got` is what `typeof` says of it. */
 	slot_content: { got: string };
@@ -40,9 +41,13 @@ export interface MessageDetails {
 	preserve_whitespace: Record<string, never>;
 	legacy_component: Record<string, never>;
 	restart_needed: { file: string };
+	exports_not_swapped: { file: string };
 	/** `missing` is what the binding looks for in the compiled code. */
 	hot_reload_code: { missing: string };
 	svelte_config: { file: string };
+	/** `file` is how to import what the field names. */
+	svelte_field: { name: string; file: string };
+	two_versions: { name: string; used: string; unused: string };
 	preprocess: { file: string };
 	/** `command` is how to start an app on `runtime`. */
 	wrong_loader: { loader: string; runtime: string; command: string };
@@ -176,6 +181,12 @@ const MESSAGES: { readonly [Code in MessageCode]: Entry<MessageDetails[Code]> } 
 		message: ({ axis, value }) => `The ${axis} of a scrollback write is ${value}.`,
 		fix: () => "Pass a finite number of cells, or leave it out.",
 	},
+	scrollback_renderer: {
+		message: ({ name }) =>
+			`${name}() of the renderer needs a terminal, and the scrollback has none.`,
+		fix: () =>
+			"A component that writeToScrollback() draws is drawn once. Call it in the app, on the app's renderer.",
+	},
 	tick_rate: {
 		message: ({ fps }) => `onAnimationTick() can't tick ${fps} times a second.`,
 		fix: () => "Return a finite number above 0, or undefined or 0 for no ticks.",
@@ -217,8 +228,13 @@ const MESSAGES: { readonly [Code in MessageCode]: Entry<MessageDetails[Code]> } 
 	},
 	restart_needed: {
 		message: ({ file }) => `${file} changed, but the running app still has the version before.`,
+		fix: () => "Start the app again to see the change: only components are swapped while it runs.",
+	},
+	exports_not_swapped: {
+		message: ({ file }) =>
+			`${file} changed what its <script module> exports, but the files that import it still have the version before.`,
 		fix: () =>
-			"Start the app again to see the change: only components are swapped while it runs, and with bun --hot only until another file changes.",
+			"Start the app again to see the change there: only the component itself was swapped.",
 	},
 	hot_reload_code: {
 		message: ({ missing }) =>
@@ -229,6 +245,18 @@ const MESSAGES: { readonly [Code in MessageCode]: Entry<MessageDetails[Code]> } 
 	svelte_config: {
 		message: ({ file }) => `${file} has no default export.`,
 		fix: () => "Export the config: export default { compilerOptions: { … } }.",
+	},
+	svelte_field: {
+		message: ({ name }) =>
+			`${name} names its Svelte files only in the "svelte" field of its package.json, which is not read here.`,
+		fix: ({ file }) =>
+			`Import ${file} instead, or ask its author for "exports" with the condition "svelte".`,
+	},
+	two_versions: {
+		message: ({ name, used, unused }) =>
+			`The app has two versions of ${name}, and on Bun every import gets the one in ${used}, not ${unused}.`,
+		fix: ({ name }) =>
+			`Install one version of ${name} for all, with "overrides" in the app's package.json.`,
 	},
 	preprocess: {
 		message: ({ file }) => `The preprocessors in ${file} do not run on components in the terminal.`,

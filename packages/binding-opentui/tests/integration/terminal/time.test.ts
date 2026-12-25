@@ -86,7 +86,7 @@ describe("useTimeline", () => {
 		first.clock.advance(20);
 		await first.renderOnce();
 		expect([timelines[0]!.currentTime, timelines[1]!.currentTime, free.currentTime]).toEqual([
-			20, 0, 0,
+			20, 0, 20,
 		]);
 		first.renderer.destroy();
 		await first.renderer.closed;

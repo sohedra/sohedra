@@ -3,7 +3,7 @@ import type { PluginErrorEvent, SlotRegistry } from "@opentui/core";
 import type { Snippet } from "svelte";
 import { expect, it, vi } from "vitest";
 
-import { createSlot, createSvelteSlotRegistry, render, Slot } from "../../../src/index.ts";
+import { createSlot, createSvelteSlotRegistry, render } from "../../../src/index.ts";
 import type { SlotContent, SveltePlugin } from "../../../src/index.ts";
 import { frameOf, testRenderer } from "../../helpers/app.ts";
 import * as snippets from "./fixtures/snippets.svelte";
@@ -58,13 +58,14 @@ const FailsLater = svelte`
 
 const Host = svelte`
 	<script>
-		import { Slot } from "@sohedra/opentui";
+		import { createSlot } from "@sohedra/opentui";
 		import Fallback from "./fixtures/logs-mount.svelte";
 		let { registry, mode, placeholder } = $props();
+		const Slot = createSlot(registry, { pluginFailurePlaceholder: placeholder });
 		let user = $state("ava");
 		export function setUser(next) { user = next; }
 	</script>
-	<Slot {registry} {mode} name="statusbar" {user} pluginFailurePlaceholder={placeholder}>
+	<Slot {mode} name="statusbar" {user}>
 		<Fallback log={registry.context.log} />
 	</Slot>
 `;
@@ -177,12 +178,13 @@ it("shows another slot when its name changes", async () => {
 		{
 			host: svelte`
 				<script>
-					import { Slot } from "@sohedra/opentui";
+					import { createSlot } from "@sohedra/opentui";
 					let { registry } = $props();
+					const Slot = createSlot(registry);
 					let name = $state("statusbar");
 					export function next() { name = "sidebar"; }
 				</script>
-				<Slot {registry} {name} mode="replace"><text>fallback</text></Slot>
+				<Slot {name} mode="replace"><text>fallback</text></Slot>
 			`,
 		},
 	);
@@ -200,11 +202,12 @@ it("gives a plugin's component the contexts around the slot", async () => {
 		host: svelte`
 			<script>
 				import { setContext } from "svelte";
-				import { Slot } from "@sohedra/opentui";
+				import { createSlot } from "@sohedra/opentui";
 				let { registry } = $props();
+				const Slot = createSlot(registry);
 				setContext("value", "inside");
 			</script>
-			<Slot {registry} name="statusbar" />
+			<Slot name="statusbar" />
 		`,
 	});
 	expect(await app.frame()).toBe("inside");
@@ -278,12 +281,15 @@ it("reports a placeholder that fails too, and keeps the children", async () => {
 it("follows the placeholder it is given for a plugin that has failed", async () => {
 	const Switched = svelte`
 		<script>
-			import { Slot } from "@sohedra/opentui";
+			import { createSlot } from "@sohedra/opentui";
 			let { registry, placeholder } = $props();
 			let isOn = $state(false);
 			export const toggle = () => (isOn = !isOn);
+			const Slot = createSlot(registry, {
+				get pluginFailurePlaceholder() { return isOn ? placeholder : undefined; },
+			});
 		</script>
-		<Slot {registry} name="statusbar" user="ava" pluginFailurePlaceholder={isOn ? placeholder : undefined}>
+		<Slot name="statusbar" user="ava">
 			<text>children</text>
 		</Slot>
 	`;
@@ -371,7 +377,7 @@ it("is typed by its registry with createSlot", async () => {
 	const wrong: SveltePlugin<Slots> = {
 		id: "wrong",
 		// @ts-expect-error -- a component is what the function returns, not the function
-		slots: { statusbar: Slot },
+		slots: { statusbar: Alpha },
 	};
 	expect(wrong.id).toBe("wrong");
 

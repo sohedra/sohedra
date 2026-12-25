@@ -2,7 +2,7 @@ import { isRenderable, Renderable, TextNodeRenderable } from "@opentui/core";
 import type { BaseRenderable, LineNumberRenderable } from "@opentui/core";
 
 import { isBlank, sohedraError, warnOnce } from "../shared/index.ts";
-import { ElementNode, isLiveBlock, owners } from "./element-node.ts";
+import { duringWork, ElementNode, isLiveBlock, owners } from "./element-node.ts";
 import type { Handler } from "./element-node.ts";
 import { followedHook, followValue, PAINT_HOOKS, unfollowAll } from "./followed-state.ts";
 import { partOptions, ROOT, writeOption, writtenValue } from "./kinds.ts";
@@ -44,6 +44,13 @@ export function rootOf(object: BaseRenderable): ElementNode {
 export function targetNode(target: unknown): ElementNode | null {
 	if (target instanceof ElementNode) return target;
 	return target instanceof Renderable ? rootOf(target) : null;
+}
+
+/** The last app in `root` has ended, so nothing is mounted there until `render` starts another. */
+export function forgetRoot(root: ElementNode): void {
+	if (root.isRoot && root.renderable !== null) {
+		owners.delete(root.renderable);
+	}
 }
 
 /** The element `node` is directly inside of, if its object is live. */
@@ -131,9 +138,9 @@ export function destroyLeaving(): void {
 	leaving.clear();
 	for (const node of nodes) {
 		try {
-			destroyObjects(node);
+			duringWork(() => destroyObjects(node));
 		} catch (error) {
-			// Of a listener, `onBlur` for one. The other nodes and the next key still have their turn.
+			// The other nodes and the next key still have their turn.
 			queueMicrotask(() => {
 				throw error;
 			});
@@ -373,18 +380,26 @@ function makeAgain(element: ElementNode): void {
 	const container = liveContainer(element);
 	if (container === null) return;
 	const { focused } = before;
+	const { selection } = element.elementKind;
+	const selected = selection?.(before);
 	makeObject(element, container);
 	finishObject(element, { isAgain: true });
+	if (selected !== undefined) {
+		// What the user has moved to since `selectedIndex` was given.
+		writeOption(element.renderable!, "selectedIndex", selected, undefined);
+	}
 	// A `<line-number>` refuses to give up its child, and `arrange` puts the new one in its place.
 	if (container.elementKind.content !== "lines") {
 		container.renderable!.remove(before);
 	}
 	arrange(container, element, element);
 	owners.delete(before);
-	before.destroyRecursively();
-	if (focused) {
-		element.focus();
-	}
+	duringWork(() => {
+		before.destroyRecursively();
+		if (focused) {
+			(element.renderable as Renderable).focus();
+		}
+	}, "remake");
 }
 
 /** Puts the objects of the children from `first` to `last` in place in `container`'s. */

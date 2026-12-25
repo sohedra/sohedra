@@ -49,15 +49,20 @@ function sharedListener(emitter: EventEmitter, event: string): SharedListener {
 	let shared = ofEmitter.get(event);
 	if (shared === undefined) {
 		const handlers = new Set<Listener>();
-		shared = { handlers, dispatch: (given) => callAll([...handlers], event, given) };
+		shared = { handlers, dispatch: (given) => callAll(handlers, event, given) };
 		ofEmitter.set(event, shared);
 	}
 	return shared;
 }
 
 /** Calls the handlers as OpenTUI calls the listeners of a key: until one stops the event. */
-function callAll(handlers: Listener[], name: string, event: EmitterEvent): void {
-	for (const { handler } of handlers) {
+function callAll(handlers: ReadonlySet<Listener>, name: string, event: EmitterEvent): void {
+	// One that this event brings, as a dialog's does, waits for the next.
+	const listeners = [...handlers];
+	for (const listener of listeners) {
+		// One before it may have unmounted its component.
+		if (!handlers.has(listener)) continue;
+		const { handler } = listener;
 		try {
 			// Boundary: `listen` took the handler for this event, whose type the emitter does not tell.
 			handler(event as never);

@@ -3,7 +3,8 @@ import type { Plugin } from "vite";
 
 import { sohedraError } from "../shared/index.ts";
 import { compileFile, SVELTE_FILE } from "./compile.ts";
-import { sveltePackages } from "./packages.ts";
+import { withSwap } from "./component-swap.ts";
+import { sveltePackages, warnOfSvelteField } from "./packages.ts";
 import { readCompilerOptions } from "./svelte-options.ts";
 import type { PluginOptions } from "./svelte-options.ts";
 
@@ -58,8 +59,10 @@ export function opentui(options: PluginOptions = {}): Plugin {
 			const root = config.root ?? process.cwd();
 			// Vite has set it by its command and mode.
 			await start(root, process.env["NODE_ENV"] !== "production");
-			// Node.js can't load a package's Svelte files itself.
-			bundled = isBuild || sveltePackages(root).map(({ name }) => name);
+			const packages = sveltePackages(root);
+			warnOfSvelteField(packages);
+			// Node.js can't load a package's Svelte files itself, nor give them to another package.
+			bundled = isBuild || packages.map(({ name }) => name);
 			return {
 				define: isBuild ? nodeEnv : {},
 				resolve: { dedupe: ["svelte"] },
@@ -109,7 +112,8 @@ export function opentui(options: PluginOptions = {}): Plugin {
 				const [filename = id] = id.split("?");
 				const file = compileFile(source, { filename, development, hmr, compilerOptions });
 				file.warnings.forEach((warning) => this.warn(warning));
-				return { code: file.code, map: file.map, moduleType: "js" };
+				const code = file.isHot ? withSwap(file.code) : file.code;
+				return { code, map: file.map, moduleType: "js" };
 			},
 		},
 	};

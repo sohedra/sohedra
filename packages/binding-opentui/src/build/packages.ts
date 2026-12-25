@@ -1,6 +1,11 @@
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 
+import { warnOnce } from "../shared/index.ts";
+import { configIn } from "./svelte-options.ts";
+
+const BINDING = "@sohedra/opentui";
+
 /** What an `exports` entry can be: a file, or the choice by conditions, or a list to try. */
 type ExportTarget = string | null | ExportTarget[] | { [condition: string]: ExportTarget };
 
@@ -32,14 +37,23 @@ export function packageIn(folder: string): InstalledPackage | null {
 /** This package, where its files run as they are installed; null in a bundle, which holds them. */
 export function ownPackage(): InstalledPackage | null {
 	const own = packageIn(path.join(import.meta.dirname, "../.."));
-	return own?.name === "@sohedra/opentui" ? own : null;
+	return own?.name === BINDING ? own : null;
 }
 
-/** The package `folder` is in: that of the nearest `package.json` at or above it. */
+/**
+ * The package `folder` is in: that of the nearest `package.json` at or above it. One that only says
+ * how Node.js reads the files beside it, `{ "type": "module" }`, is part of the package around it.
+ */
 function packageAround(folder: string): InstalledPackage | null {
 	const found = packageIn(folder);
 	const parent = path.dirname(folder);
-	return found !== null || parent === folder ? found : packageAround(parent);
+	if (parent === folder || (found !== null && isWhole(found))) return found;
+	return packageAround(parent) ?? found;
+}
+
+function isWhole({ folder, manifest }: InstalledPackage): boolean {
+	const { name, dependencies, devDependencies } = manifest;
+	return (name ?? dependencies ?? devDependencies) !== undefined || configIn(folder) !== null;
 }
 
 /** Whether `filename` belongs to an installed package, not to the app or its workspace. */
@@ -49,14 +63,37 @@ export function isInPackage(filename: string): boolean {
 
 /**
  * The folder of the app this process runs, which may start in any other folder: that of the package
- * its entry file is in. A tool from `node_modules` runs the app of the current folder. Null for a
- * file in no package, such as an executable.
+ * its entry file is in. Null for a file in no package, such as an executable.
+ *
+ * An entry in `node_modules` is an installed app or a tool that runs the app of the current folder,
+ * as a test runner does. An installed app brings the binding, in its bundle or as a dependency. A
+ * tool does not, but the app it runs asks for it: any other folder is somebody else's project.
  */
 export function runningAppFolder(): string | null {
-	const entry = process.argv[1];
-	const isApp = entry !== undefined && !isInPackage(entry);
+	const current = packageAround(process.cwd());
+	const [, entry] = process.argv;
+	if (entry === undefined) return current?.folder ?? null;
+	const file = realFile(entry);
 	// `node .` names the entry by its folder; a file holds no `package.json`, so its folder is next.
-	return packageAround(isApp ? entry : process.cwd())?.folder ?? null;
+	const own = packageAround(file);
+	const isTool = isInPackage(file) && ownPackage() !== null && !asksForBinding(own);
+	if (!isTool) return own?.folder ?? null;
+	return asksForBinding(current) ? current!.folder : null;
+}
+
+/** The file behind the link that a command's name in a `bin` folder is. */
+function realFile(entry: string): string {
+	try {
+		return realpathSync(entry);
+	} catch {
+		// Node.js runs `main` for `main.js`, and an executable names a file that is only in itself.
+		return entry;
+	}
+}
+
+function asksForBinding(installed: InstalledPackage | null): boolean {
+	const { dependencies, devDependencies, peerDependencies } = installed?.manifest ?? {};
+	return Object.hasOwn({ ...dependencies, ...devDependencies, ...peerDependencies }, BINDING);
 }
 
 /** The package that code in `folder` gets when it imports `name`. */
@@ -76,25 +113,56 @@ function isMadeWithSvelte({ manifest }: InstalledPackage): boolean {
 }
 
 /**
- * The packages made with Svelte that the app in `folder` uses, itself or through another of them.
- * Such a package asks for Svelte as a peer, so that the app and all its packages have one.
+ * The packages made with Svelte that the app in `folder` uses, itself or through other packages,
+ * and those packages too. The app's own dependencies come first, and a package after what uses it.
+ * There may be two of one name, in two versions.
  */
 export function sveltePackages(folder: string): InstalledPackage[] {
-	const found = new Map<string, InstalledPackage>();
-	const visit = (from: InstalledPackage, names: string[]): void => {
+	const app = packageAround(folder);
+	if (app === null) return [];
+	const { dependencies, devDependencies } = app.manifest;
+	/** What was found so far, by its folder, each with what uses it. */
+	const users = new Map<string, InstalledPackage[]>();
+	const found: InstalledPackage[] = [];
+	const visit = (user: InstalledPackage, names: string[]): void => {
 		for (const name of names) {
-			const installed = findPackage(name, from.folder);
-			if (installed === null || found.has(name) || !isMadeWithSvelte(installed)) continue;
-			found.set(name, installed);
-			visit(installed, Object.keys(installed.manifest.dependencies ?? {}));
+			const installed = findPackage(name, user.folder);
+			if (installed === null) continue;
+			const known = users.get(installed.folder);
+			if (known === undefined) {
+				users.set(installed.folder, [user]);
+				found.push(installed);
+			} else {
+				known.push(user);
+			}
 		}
 	};
-	const app = packageAround(folder);
-	if (app !== null) {
-		const { dependencies, devDependencies } = app.manifest;
-		visit(app, Object.keys({ ...dependencies, ...devDependencies }));
+	visit(app, Object.keys({ ...dependencies, ...devDependencies }));
+	// The list grows while it is read.
+	for (const installed of found) {
+		visit(installed, Object.keys(installed.manifest.dependencies ?? {}));
 	}
-	return [...found.values()];
+
+	const leadToSvelte = new Set<string>();
+	const mark = (installed: InstalledPackage): void => {
+		if (leadToSvelte.has(installed.folder)) return;
+		leadToSvelte.add(installed.folder);
+		users.get(installed.folder)?.forEach(mark);
+	};
+	found.filter(isMadeWithSvelte).forEach(mark);
+	return found.filter((installed) => leadToSvelte.has(installed.folder));
+}
+
+/**
+ * In development, warns of a package that names its Svelte files only in the `svelte` field of its
+ * `package.json`: no runtime reads it, so an import gets the files compiled for a browser.
+ */
+export function warnOfSvelteField(packages: InstalledPackage[]): void {
+	for (const { name, manifest } of packages) {
+		if (manifest.svelte !== undefined && manifest.exports === undefined) {
+			warnOnce("svelte_field", { name, file: path.posix.join(name, manifest.svelte) });
+		}
+	}
 }
 
 function fileOf(target: ExportTarget, conditions: ReadonlySet<string>): string | null {

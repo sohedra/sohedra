@@ -135,7 +135,7 @@ export function isCustomTag(tag: string): boolean {
 	return tag.includes("-") && elementInfo(tag) === undefined;
 }
 
-/** Whether a text shows nothing in a run of its own. */
+/** Whether a text shows nothing in a run of its own. A no-break space does, as on the web. */
 export function isBlank(text: string): boolean {
-	return text.trim() === "";
+	return !/[^ \t\n\r\f]/.test(text);
 }

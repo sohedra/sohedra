@@ -60,6 +60,8 @@ export interface ElementKind extends ElementInfo {
 	readonly builtIn: ReadonlySet<string>;
 	/** Events OpenTUI emits, in place of calling an option. */
 	readonly emitted: ReadonlySet<string>;
+	/** Events only the user's input makes here. OpenTUI emits them for a value that is written too. */
+	readonly ofUser: ReadonlySet<string>;
 	/**
 	 * Options the constructor ignores, or reads wrongly. They are written in this order, once the
 	 * children are in.
@@ -89,6 +91,7 @@ interface Traits {
 	mend?: ElementKind["mend"];
 	builtIn?: string[];
 	emitted?: string[];
+	ofUser?: string[];
 	late?: string[];
 	fixed?: string[];
 	own?: string[];
@@ -130,6 +133,7 @@ function kind(info: ElementInfo, make: ElementKind["make"], traits: Traits): Ele
 		mend: traits.mend ?? ((Class) => Class),
 		builtIn: new Set(traits.builtIn),
 		emitted: new Set([...FOCUS_EVENTS.keys(), ...(traits.emitted ?? [])]),
+		ofUser: new Set(traits.ofUser),
 		late: new Set([...LATE, ...(traits.late ?? [])]),
 		fixed: new Set([...FIXED, ...(traits.fixed ?? [])]),
 		own: new Set(traits.own),
@@ -137,7 +141,7 @@ function kind(info: ElementInfo, make: ElementKind["make"], traits: Traits): Ele
 		parts: new Set(traits.parts),
 		remade: new Set(traits.remade),
 		defaults: new Map(Object.entries({ flexShrink, ...traits.defaults })),
-		writers: new Map(Object.entries(traits.writers ?? {})),
+		writers: new Map(Object.entries({ id: writeId, ...traits.writers })),
 		followers: new Map(
 			Object.entries({ width: ["flexShrink"], height: ["flexShrink"], ...traits.followers }),
 		),
@@ -237,6 +241,11 @@ function keyedInput(Input: BlockClass): BlockClass {
 			];
 		}
 	};
+}
+
+/** Without an id of the app's, OpenTUI gives each object one by its number. */
+function writeId(object: BaseRenderable, value: unknown): void {
+	object.id = (value as string | undefined) ?? `renderable-${object.num}`;
 }
 
 /** Sets a tab as `selectedIndex` of a select does: within the tabs there are, and without onChange. */
@@ -340,6 +349,7 @@ const BUILT_IN: Readonly<Record<BuiltInTag, ElementKind>> = {
 		mend: keyedInput,
 		late: EDITOR.late,
 		emitted: ["onChange", "onInput", "onSubmit"],
+		ofUser: ["onInput"],
 		own: ["height", "wrapMode"],
 		text: ["value", "placeholder"],
 		defaults: {
@@ -428,11 +438,13 @@ const BUILT_IN: Readonly<Record<BuiltInTag, ElementKind>> = {
 	slider: block(ELEMENTS.slider, SliderRenderable, {
 		mend: heardSlider,
 		builtIn: ["onChange", "onMouseDown", "onMouseDrag", "onMouseUp"],
+		ofUser: ["onChange"],
 		defaults: { flexShrink: 0 },
 		followers: { min: ["viewPortSize"], max: ["viewPortSize"] },
 	}),
 	scrollbar: block(ELEMENTS.scrollbar, ScrollBarRenderable, {
 		builtIn: ["onChange"],
+		ofUser: ["onChange"],
 		// The position is kept within the sizes, so it comes after them.
 		late: ["visible", "scrollSize", "viewportSize", "scrollPosition", "scrollStep"],
 		fixed: ["orientation"],
@@ -560,13 +572,20 @@ export function extend(elements: Record<string, RenderableClass | CustomElement>
 
 function customKind(custom: CustomElement): ElementKind {
 	const { class: Class, content, late = [], fixed = [], defaults = {} } = custom;
-	const readOnly: string[] = [];
+	const properties = new Map<string, PropertyDescriptor>();
 	let known: object | null = Class;
 	while (known !== null && !KIND_OF_CLASS.has(known)) {
 		// Boundary: what a class extends is a class, or `Function.prototype`, which has no prototype.
-		readOnly.push(...gettersOf((known as RenderableClass).prototype));
+		const { prototype } = known as { prototype?: object };
+		for (const [name, own] of Object.entries(Object.getOwnPropertyDescriptors(prototype ?? {}))) {
+			// The class that extends the others has the say.
+			properties.set(name, properties.get(name) ?? own);
+		}
 		known = Object.getPrototypeOf(known);
 	}
+	const readOnly = [...properties]
+		.filter(([, { get, set }]) => get !== undefined && set === undefined)
+		.map(([name]) => name);
 	const base = KIND_OF_CLASS.get(known ?? Renderable)!;
 	return {
 		...base,
@@ -582,13 +601,6 @@ function customKind(custom: CustomElement): ElementKind {
 		fixed: new Set([...base.fixed, ...fixed, ...readOnly]),
 		defaults: new Map([...base.defaults, ...Object.entries(defaults)]),
 	};
-}
-
-/** The properties of `prototype` itself that have a getter and no setter. */
-function gettersOf(prototype: object | undefined): string[] {
-	return Object.entries(Object.getOwnPropertyDescriptors(prototype ?? {}))
-		.filter(([, { get, set }]) => get !== undefined && set === undefined)
-		.map(([name]) => name);
 }
 
 /** The kind of `tag`; undefined for one that neither OpenTUI nor `extend` has. */

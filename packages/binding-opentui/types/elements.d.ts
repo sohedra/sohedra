@@ -129,7 +129,7 @@ interface FocusEvents<Self> {
 }
 
 interface InputEvents<Self> {
-	/** The value, as it changes on each key. */
+	/** The value, as the user changes it: not when state sets it. */
 	onInput?: ((this: Self, value: string) => void) | undefined;
 	/** The value, once the input loses focus or submits with a changed value. */
 	onChange?: ((this: Self, value: string) => void) | undefined;

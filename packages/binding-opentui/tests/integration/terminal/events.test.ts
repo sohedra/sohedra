@@ -1,6 +1,7 @@
 import { decodePasteBytes } from "@opentui/core";
 import type { KeyEvent, PasteEvent } from "@opentui/core";
 import { createTestRenderer } from "@opentui/core/testing";
+import { flushSync } from "svelte";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { render } from "../../../src/index.ts";
@@ -137,6 +138,32 @@ describe("onKey", () => {
 		expect(heard).toEqual(["first a", "third a", "last a", "first s", "third s"]);
 		expect(console.error).toHaveBeenCalledTimes(2);
 	});
+});
+
+it("onKey hears no key once its component is gone, also the one that took it away", async () => {
+	const Dialog = svelte`
+		<script>
+			import { onKey } from "@sohedra/opentui";
+			let { log } = $props();
+			onKey((key) => log(key.name));
+		</script>
+	`;
+	const Host = svelte`
+		<script>
+			import { mount, onKey, unmount, useRenderer } from "@sohedra/opentui";
+			let { Dialog, log } = $props();
+			const target = useRenderer().root;
+			let dialog;
+			export const open = () => (dialog = mount(Dialog, { target, props: { log } }));
+			onKey(() => void unmount(dialog));
+		</script>
+	`;
+	const log = vi.fn();
+	const app = await start(Host, { Dialog, log });
+	app.exports.open();
+	flushSync();
+	app.setup.mockInput.pressKey("x");
+	expect(log).not.toHaveBeenCalled();
 });
 
 describe("onPaste", () => {

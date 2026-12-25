@@ -4,7 +4,7 @@ import { createTestRenderer } from "@opentui/core/testing";
 import { flushSync } from "svelte";
 import { describe, expect, it, onTestFinished } from "vitest";
 
-import { render } from "../../../src/index.ts";
+import { mount, render } from "../../../src/index.ts";
 import { frameOf, start, testRenderer } from "../../helpers/app.ts";
 
 describe("<Portal>", () => {
@@ -344,4 +344,52 @@ describe("<Portal> and scrollback surfaces", () => {
 		expect(await frameOf(setup)).toBe("footer\nportal2\nloose2");
 		expect(right.root.getChildren()).toEqual([]);
 	});
+});
+
+it("keeps its loose text apart from the text beside it, and so does a layer", async () => {
+	const Toasts = svelte`
+		<script>
+			import { Portal } from "@sohedra/opentui";
+			let shown = $state(["Saved", "Sent"]);
+			let status = $state("Ready");
+			export const change = () => { shown = ["Sent"]; status = "Done"; };
+		</script>
+		{status}
+		<box height={1}>box</box>
+		{#each shown as toast (toast)}<Portal>{toast}</Portal>{/each}
+	`;
+	const app = await start(Toasts);
+	mount(svelte`Layer`, { target: app.renderer.root });
+	expect(await app.frame()).toBe("Ready\nbox\nSaved\nSent\nLayer");
+	app.exports.change();
+	expect(await app.frame()).toBe("Done\nbox\nSent\nLayer");
+	expect(app.renderer.root.getChildren()).toHaveLength(4);
+});
+
+it("a block that comes into the target later is placed before the content's loose text", async () => {
+	const app = await start(svelte`
+		<script>
+			import { Portal } from "@sohedra/opentui";
+			let isShown = $state(false);
+			export const show = () => (isShown = true);
+		</script>
+		<text>first</text>
+		{#if isShown}<text>second</text>{/if}
+		<Portal>portal</Portal>
+	`);
+	expect(await app.frame()).toBe("first\nportal");
+	app.exports.show();
+	expect(await app.frame()).toBe("first\nsecond\nportal");
+});
+
+it("keeps its loose text apart from that of the element it moves into", async () => {
+	const app = await start(svelte`
+		<script>
+			import { Portal } from "@sohedra/opentui";
+			let box = $state();
+		</script>
+		<box bind:this={box}>Status</box>
+		<Portal target={box}>Saved</Portal>
+	`);
+	expect(await app.frame()).toBe("Status\nSaved");
 });

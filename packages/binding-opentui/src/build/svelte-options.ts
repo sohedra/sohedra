@@ -23,11 +23,16 @@ export interface PluginOptions {
 /** The names of an app's Svelte config, as Svelte's own tools look for them. */
 const CONFIG_FILES = ["js", "ts", "mjs", "mts"].map((extension) => `svelte.config.${extension}`);
 
+/** The path of the Svelte config in `folder`; null when it has none. */
+export function configIn(folder: string): string | null {
+	const files = CONFIG_FILES.map((name) => path.join(folder, name));
+	return files.find((file) => existsSync(file)) ?? null;
+}
+
 /** The `compilerOptions` of the Svelte config in `folder`; none when it has no config. */
 export async function readCompilerOptions(folder: string): Promise<CompileOptions> {
-	const name = CONFIG_FILES.find((candidate) => existsSync(path.join(folder, candidate)));
-	if (name === undefined) return {};
-	const file = path.join(folder, name);
+	const file = configIn(folder);
+	if (file === null) return {};
 	// Boundary: the app's own file, whose shape is Svelte's convention.
 	const { default: config } = (await import(pathToFileURL(file).href)) as {
 		default?: { compilerOptions?: CompileOptions; preprocess?: Preprocess };

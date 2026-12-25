@@ -11,7 +11,7 @@ import type {
 	ReactiveMatcher,
 } from "@opentui/keymap";
 import type { OpenTUIElement } from "@sohedra/opentui/elements";
-import { getContext, onMount, setContext, untrack } from "svelte";
+import { getContext, onDestroy, onMount, setContext, untrack } from "svelte";
 import { fromAction } from "svelte/attachments";
 import { createSubscriber } from "svelte/reactivity";
 import { toStore } from "svelte/store";
@@ -45,10 +45,23 @@ export interface BindingsLayer extends KeymapLayer {
 
 const KEYMAP = Symbol("@sohedra/opentui keymap");
 
+/** The place of a layer in the order of a keymap's layers, for each keymap it was in. */
+type Place = WeakMap<OpenTUIKeymap, LayerSlot["order"]>;
+
+/** What `setKeymap` gives the components inside. */
+interface GivenKeymap {
+	keymapNow(): OpenTUIKeymap;
+	/** Of the layers there are, in the order they were called. */
+	readonly places: Set<Place>;
+	/** The keymap in which each of `places` has its order. */
+	placedIn: OpenTUIKeymap | null;
+}
+
 /**
  * Gives a keymap to this component and to all inside it. Call it while the component starts; pass a
  * function if another keymap can take its place later (`() => keymap`). A keymap hears keys until its
- * renderer ends, so make it beside the renderer and not in a component, which may start again.
+ * renderer ends, so make it where the app starts and not in a component, which may start again:
+ * `render(App, { props: (renderer) => ({ keymap: createDefaultOpenTuiKeymap(renderer) }) })`.
  *
  * ```svelte
  * <script lang="ts">
@@ -60,13 +73,18 @@ const KEYMAP = Symbol("@sohedra/opentui keymap");
  * ```
  */
 export function setKeymap(keymap: OpenTUIKeymap | (() => OpenTUIKeymap)): void {
-	setContext(KEYMAP, typeof keymap === "function" ? keymap : () => keymap);
+	const given: GivenKeymap = {
+		keymapNow: typeof keymap === "function" ? keymap : () => keymap,
+		places: new Set(),
+		placedIn: null,
+	};
+	setContext(KEYMAP, given);
 }
 
-function keymapInContext(): () => OpenTUIKeymap {
-	const keymap = getContext<(() => OpenTUIKeymap) | undefined>(KEYMAP);
-	if (keymap === undefined) throw sohedraError("no_keymap", {});
-	return keymap;
+function keymapInContext(): GivenKeymap {
+	const given = getContext<GivenKeymap | undefined>(KEYMAP);
+	if (given === undefined) throw sohedraError("no_keymap", {});
+	return given;
 }
 
 /**
@@ -80,7 +98,7 @@ function keymapInContext(): () => OpenTUIKeymap {
  * ```
  */
 export function useKeymap(): { readonly current: OpenTUIKeymap } {
-	const keymapNow = keymapInContext();
+	const { keymapNow } = keymapInContext();
 	return {
 		get current() {
 			return keymapNow();
@@ -175,18 +193,23 @@ interface Kept {
  * starts. The function it returns keeps a layer there while the effect that calls it lives.
  */
 function reserveLayer(): (read: (keymap: OpenTUIKeymap) => RegisteredLayer | undefined) => void {
-	const keymapNow = keymapInContext();
+	const given = keymapInContext();
+	const { keymapNow, places } = given;
+	const place: Place = new WeakMap();
 	const reservedIn = untrack(keymapNow);
-	const { order } = layersOf(reservedIn).createSlot();
+	places.add(place);
+	onDestroy(() => places.delete(place));
+	placeAll(given, reservedIn, place);
 	return (read) => {
 		// An attachment can be on several elements, each with a layer of its own in this place.
-		let slot: LayerSlot = { order };
 		let slotIn = reservedIn;
+		let slot: LayerSlot = { order: place.get(slotIn)! };
 		const replace = ({ keymap, layer }: Kept): void => {
 			if (keymap !== slotIn) {
 				layersOf(slotIn).replaceLayer(slot, undefined);
+				placeAll(given, keymap, place);
 				slotIn = keymap;
-				slot = layersOf(keymap).createSlot();
+				slot = { order: place.get(keymap)! };
 			}
 			layersOf(slotIn).replaceLayer(slot, layer);
 		};
@@ -208,6 +231,20 @@ function reserveLayer(): (read: (keymap: OpenTUIKeymap) => RegisteredLayer | und
 		// Boundary: `fromAction` hands on an element, which this action doesn't use.
 		untrack(() => follow(undefined as never));
 	};
+}
+
+/**
+ * Gives `place` its order in `keymap`. When another keymap takes the place of one, the effects run
+ * from the inside out, so the first gives all places theirs in the order they were called.
+ */
+function placeAll(given: GivenKeymap, keymap: OpenTUIKeymap, place: Place): void {
+	const missing = given.placedIn === keymap ? [place] : given.places;
+	for (const each of missing) {
+		if (!each.has(keymap)) {
+			each.set(keymap, layersOf(keymap).createSlot().order);
+		}
+	}
+	given.placedIn = keymap;
 }
 
 function hasEnded(keymap: OpenTUIKeymap): boolean {
@@ -282,7 +319,7 @@ function selected<T>(
 	select: (keymap: OpenTUIKeymap) => T,
 	atEnd: { value: T } | undefined,
 ): { readonly current: T } {
-	const keymapNow = keymapInContext();
+	const { keymapNow } = keymapInContext();
 	let last = atEnd;
 	return {
 		get current() {

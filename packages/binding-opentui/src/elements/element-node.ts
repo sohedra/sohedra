@@ -18,6 +18,25 @@ export interface Listening {
 	readonly dispatch: Handler;
 }
 
+/** What the binding does to OpenTUI's objects now: `"remake"` puts a new one in the place of one. */
+type Work = "change" | "remake";
+
+let work: Work | null = null;
+
+/**
+ * Runs `run`, in which the binding changes OpenTUI's objects. The events they emit meanwhile are not
+ * the user's: an error in a listener of theirs is logged, as it is on the web.
+ */
+export function duringWork<Result>(run: () => Result, kind: Work | null = "change"): Result {
+	const before = work;
+	work = kind;
+	try {
+		return run();
+	} finally {
+		work = before;
+	}
+}
+
 /** An element of the app. What an app may use of it is `OpenTUIElement` (types/elements.d.ts). */
 export class ElementNode extends TreeNode {
 	readonly tag: string;
@@ -57,15 +76,27 @@ export class ElementNode extends TreeNode {
 			// OpenTUI calls `onKeyDown` with another `this` than the renderable.
 			const thisOf = (given: unknown): unknown => this.renderable ?? given;
 			const listeners: Listener[] = [];
+			const { tag, elementKind } = this;
+			const callAll = (self: unknown, args: unknown[]): unknown => {
+				let result: unknown;
+				for (const { run } of listeners.slice()) {
+					// One that only listens does not take the answer of another.
+					result = run.apply(thisOf(self), args) ?? result;
+				}
+				return result;
+			};
 			listening = {
 				listeners,
 				dispatch(this: unknown, ...args) {
-					let result: unknown;
-					for (const { run } of listeners.slice()) {
-						// One that only listens does not take the answer of another.
-						result = run.apply(thisOf(this), args) ?? result;
+					if (work === null) return callAll(this, args);
+					if (work === "remake" || elementKind.ofUser.has(name)) return undefined;
+					try {
+						// What a listener itself does to an object is not the binding's work.
+						return duringWork(() => callAll(this, args), null);
+					} catch (error) {
+						console.error(`Error in ${name} of <${tag}>:`, error);
+						return undefined;
 					}
-					return result;
 				},
 			};
 			this.listening.set(name, listening);
@@ -77,14 +108,14 @@ export class ElementNode extends TreeNode {
 	focus(): void {
 		if (!isLive(this)) return;
 		// Boundary: a text node, an inline element's object, has no `focus`.
-		(this.renderable as { focus?(): void }).focus?.();
+		duringWork(() => (this.renderable as { focus?(): void }).focus?.());
 	}
 
 	/** Takes focus from the element's renderable. */
 	blur(): void {
 		if (!isLive(this)) return;
 		// Boundary: as in `focus`.
-		(this.renderable as { blur?(): void }).blur?.();
+		duringWork(() => (this.renderable as { blur?(): void }).blur?.());
 	}
 
 	/**

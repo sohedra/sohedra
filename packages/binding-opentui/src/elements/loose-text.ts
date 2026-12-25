@@ -4,19 +4,39 @@ import type { BaseRenderable, Renderable, TextNodeRenderable } from "@opentui/co
 import { isBlank } from "../shared/index.ts";
 import { isLiveBlock, owners } from "./element-node.ts";
 import type { ElementNode } from "./element-node.ts";
-import { isLive, nearestLive, siblings } from "./tree-node.ts";
-import type { TreeNode } from "./tree-node.ts";
+import { isLive, siblings } from "./tree-node.ts";
+import type { LiveNode, TreeNode } from "./tree-node.ts";
+
+type Direction = "previousSibling" | "nextSibling";
+
+/** The nearest live node from `start` on in one direction, up to the end of a portal's content. */
+function nearestInPortal(start: TreeNode | null, direction: Direction): LiveNode | null {
+	for (let node = start; node !== null && !node.isPortalMark; node = node[direction]) {
+		if (isLive(node)) return node;
+	}
+	return null;
+}
+
+/** The object of the first block or text on the screen from `start` on. */
+function nextShown(start: TreeNode | null): Renderable | null {
+	for (let node = start; node !== null; node = node.nextSibling) {
+		if (isLiveBlock(node)) return node.renderable;
+		if (node.run !== null && !node.run.isDestroyed) return node.run;
+	}
+	return null;
+}
 
 /**
  * Adds text and inline elements to the text that shows what is beside them, as each new item of a
  * list of loose text is. It spares `arrangeRuns` a walk over the whole run for each.
  */
 export function joinRun(first: TreeNode, last: TreeNode): boolean {
-	const nodes = [...siblings(first, last)].filter(isLive);
+	const inserted = [...siblings(first, last)];
+	const nodes = inserted.filter(isLive);
 	if (nodes.length === 0) return true;
-	if (nodes.some(isLiveBlock)) return false;
-	const after = nearestLive(last, "nextSibling");
-	const run = nearestLive(first, "previousSibling")?.run ?? after?.run ?? null;
+	if (inserted.some((node) => node.isPortalMark || isLiveBlock(node))) return false;
+	const after = nearestInPortal(last.nextSibling, "nextSibling");
+	const run = nearestInPortal(first.previousSibling, "previousSibling")?.run ?? after?.run ?? null;
 	// White space beside white space shows nothing either.
 	if (run === null) return !nodes.some(isSeen);
 	if (run.isDestroyed) return false;
@@ -33,13 +53,10 @@ export function placeBlocks(container: ElementNode, first: TreeNode, last: TreeN
 	const nodes = [...siblings(first, last)].filter(isLive);
 	if (isBesideRun(first.previousSibling, last.nextSibling)) return false;
 	if (nodes.some((node) => !isLiveBlock(node) && isSeen(node))) return false;
-	let next = nearestLive(last, "nextSibling");
-	while (next !== null && !isLiveBlock(next)) {
-		next = nearestLive(next, "nextSibling");
-	}
+	const next = nextShown(last.nextSibling);
 	for (const node of nodes) {
 		if (isLiveBlock(node)) {
-			insertObject(container.renderable!, node.renderable, next?.renderable ?? null);
+			insertObject(container.renderable!, node.renderable, next);
 		}
 	}
 	return true;
@@ -61,8 +78,8 @@ export function leaveRun(
 
 /** Whether there is text on the screen right before or after a place between two siblings. */
 export function isBesideRun(previous: TreeNode | null, next: TreeNode | null): boolean {
-	const before = isLive(previous) ? previous : previous && nearestLive(previous, "previousSibling");
-	const after = isLive(next) ? next : next && nearestLive(next, "nextSibling");
+	const before = nearestInPortal(previous, "previousSibling");
+	const after = nearestInPortal(next, "nextSibling");
 	return (before?.run ?? after?.run ?? null) !== null;
 }
 
@@ -78,15 +95,16 @@ export function isShownInRun(node: TreeNode): boolean {
 }
 
 /** Whether `run` shows more than white space of the nodes from `start` on in one direction. */
-function hasSeen(
-	run: TextRenderable,
-	start: TreeNode | null,
-	direction: "previousSibling" | "nextSibling",
-): boolean {
-	for (let node = start; node !== null && !isLiveBlock(node); node = node[direction]) {
+function hasSeen(run: TextRenderable, start: TreeNode | null, direction: Direction): boolean {
+	for (let node = start; node !== null && !endsRun(node); node = node[direction]) {
 		if (node.run === run && isSeen(node)) return true;
 	}
 	return false;
+}
+
+/** Whether the loose text before `node` and that after it are shown apart. */
+function endsRun(node: TreeNode): boolean {
+	return node.isPortalMark || isLiveBlock(node);
 }
 
 /** Whether a node of a run is more than white space. */
@@ -113,11 +131,11 @@ export function arrangeRuns(container: ElementNode, change: Change): void {
 	// Boundary: only a block element holds runs.
 	const parent = container.renderable as Renderable;
 	let left = change.previous;
-	while (left !== null && !isLiveBlock(left)) {
+	while (left !== null && !endsRun(left)) {
 		left = left.previousSibling;
 	}
 	let right = change.next;
-	while (right !== null && !isLiveBlock(right)) {
+	while (right !== null && !endsRun(right)) {
 		right = right.nextSibling;
 	}
 
@@ -147,6 +165,8 @@ export function arrangeRuns(container: ElementNode, change: Change): void {
 		if (isLiveBlock(node)) {
 			endRun();
 			objects.push({ object: node.renderable, isNew: isInserted });
+		} else if (node.isPortalMark) {
+			endRun();
 		} else if (isLive(node)) {
 			run.push(node);
 		}
@@ -160,7 +180,7 @@ export function arrangeRuns(container: ElementNode, change: Change): void {
 			text.destroyRecursively();
 		}
 	}
-	let next = right?.renderable ?? null;
+	let next = nextShown(right);
 	for (const { object, isNew } of objects.toReversed()) {
 		if (isNew) {
 			insertObject(parent, object, next);

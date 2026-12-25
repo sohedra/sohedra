@@ -7,14 +7,14 @@ export { Portal } from "./surfaces/portal.ts";
 export type { PortalProps } from "./surfaces/portal.ts";
 export { writeToScrollback } from "./surfaces/scrollback.ts";
 export type { ScrollbackOptions } from "./surfaces/scrollback.ts";
-export { createSlot, createSvelteSlotRegistry, createTreeSlot, Slot } from "./surfaces/slots.ts";
+export { createSlot, createSvelteSlotRegistry, createTreeSlot } from "./surfaces/slots.ts";
 export type {
 	BoundSlotProps,
 	SlotContent,
 	SlotMap,
 	SlotOptions,
-	SlotProps,
 	SveltePlugin,
+	SvelteSlotRegistry,
 	TreeSlotOptions,
 	TreeSlotProps,
 } from "./surfaces/slots.ts";

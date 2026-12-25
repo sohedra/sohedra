@@ -1,4 +1,4 @@
-import type { Renderable } from "@opentui/core";
+import type { Renderable, SelectRenderable } from "@opentui/core";
 import type { OpenTUIElement } from "@sohedra/opentui/elements";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
@@ -88,16 +88,39 @@ it("a listener that throws as its element goes does not keep the others there", 
 		</script>
 		{#if isShown}<input focused onBlur={fail} /><text>one</text><text>two</text>{/if}
 	`;
-	const uncaught = vi.fn();
-	process.on("uncaughtException", uncaught);
-	onTestFinished(() => void process.off("uncaughtException", uncaught));
+	const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+	onTestFinished(() => logged.mockRestore());
 	const app = await start(Blurs);
 	const objects = app.renderer.root.getChildren();
 	app.exports.hide();
 	await app.frame();
 	expect(objects.map(({ isDestroyed }) => isDestroyed)).toEqual([true, true, true]);
-	await vi.waitFor(() => expect(uncaught).toHaveBeenCalledOnce());
-	expect(uncaught.mock.calls[0]![0]).toHaveProperty("message", "blurred");
+	expect(logged).toHaveBeenCalledExactlyOnceWith(
+		"Error in onBlur of <input>:",
+		expect.objectContaining({ message: "blurred" }),
+	);
+});
+
+it("an element that is made again keeps what is highlighted, and nobody hears of the focus", async () => {
+	const Choice = svelte`
+		<script>
+			let { log } = $props();
+			let font = $state("tiny");
+			export const drop = () => (font = undefined);
+			const options = ["a", "b", "c"].map((name) => ({ name, description: "" }));
+		</script>
+		<select focused {font} {options} height={12} onFocus={() => log("focus")} onBlur={() => log("blur")} />
+	`;
+	const log = vi.fn();
+	const app = await start(Choice, { log });
+	app.setup.mockInput.pressArrow("down");
+	app.setup.mockInput.pressArrow("down");
+	app.exports.drop();
+	await app.frame();
+	const [select] = app.renderer.root.getChildren();
+	expect((select as SelectRenderable).getSelectedIndex()).toBe(2);
+	expect(app.renderer.currentFocusedRenderable).toBe(select);
+	expect(log.mock.calls).toEqual([["focus"]]);
 });
 
 it("an element that is made again keeps the focus where it is", async () => {

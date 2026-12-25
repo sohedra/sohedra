@@ -2,7 +2,7 @@ import { untrack } from "svelte";
 import type { Renderer } from "svelte/renderer";
 
 import { ANSWER_PREFIX, isCustomTag, sohedraError, warnOnce } from "../shared/index.ts";
-import { ElementNode } from "./element-node.ts";
+import { duringWork, ElementNode } from "./element-node.ts";
 import type { Handler, Listener } from "./element-node.ts";
 import {
 	listeningChanged,
@@ -27,8 +27,7 @@ export interface OpenTUINodes {
 /**
  * What every component calls to build its elements: compiled components import it by name.
  *
- * Svelte refuses a change to state while an {#each} inserts, and a listener of OpenTUI's may make one
- * when an element takes focus there. So what may call listeners is untracked.
+ * What may call listeners goes through `change`.
  */
 const renderer: Renderer<OpenTUINodes> = createClientRenderer<OpenTUINodes>({
 	createFragment: () => new TreeNode("fragment", ""),
@@ -65,8 +64,8 @@ const renderer: Renderer<OpenTUINodes> = createClientRenderer<OpenTUINodes>({
 		return value === null ? null : String(value);
 	},
 	hasAttribute: (element, name) => element.attributes.has(name),
-	setAttribute: (element, name, value) => untrack(() => setAttribute(element, name, value)),
-	removeAttribute: (element, name) => untrack(() => setAttribute(element, name, undefined)),
+	setAttribute: (element, name, value) => change(() => setAttribute(element, name, value)),
+	removeAttribute: (element, name) => change(() => setAttribute(element, name, undefined)),
 
 	insert(parent, node, anchor) {
 		// An {#each} takes the nodes of a new item over one by one, each with the next in its hand.
@@ -85,7 +84,7 @@ const renderer: Renderer<OpenTUINodes> = createClientRenderer<OpenTUINodes>({
 			take(node, parent);
 			node.insertInto(parent, next);
 		}
-		const failures = untrack(() => placed(first, last));
+		const failures = change(() => placed(first, last));
 		if (failures.length === 0) return;
 		if (isWalk) {
 			// A boundary removes its content at once, and with it the nodes Svelte is about to insert.
@@ -123,6 +122,14 @@ const renderer: Renderer<OpenTUINodes> = createClientRenderer<OpenTUINodes>({
 export default renderer;
 
 /**
+ * Runs `run`, which changes OpenTUI's objects. It is untracked: Svelte refuses a change to state while
+ * an {#each} inserts, and a listener may make one when an element takes focus there.
+ */
+function change<Result>(run: () => Result): Result {
+	return untrack(() => duringWork(run));
+}
+
+/**
  * The first of `node` and the siblings after it that is not in a portal. Svelte empties an element by
  * a walk over its children, and the content of a portal into it is not the element's own.
  */
@@ -138,7 +145,7 @@ function pastPortals(node: TreeNode | null): TreeNode | null {
 function take(node: TreeNode, to: TreeNode | null): void {
 	const { parent, previousSibling: previous, nextSibling: next } = node;
 	node.detach();
-	untrack(() => taken(node, parent, { previous, next, isMoved: parent === to }));
+	change(() => taken(node, parent, { previous, next, isMoved: parent === to }));
 }
 
 function listen(element: ElementNode, name: string, handler: Handler, options: unknown): void {

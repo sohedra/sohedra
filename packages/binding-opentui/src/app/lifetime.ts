@@ -1,8 +1,10 @@
 import type { CliRenderer } from "@opentui/core";
 
 import { ElementNode } from "../elements/element-node.ts";
+import { forgetRoot } from "../elements/element-tree.ts";
 import { isLive, topOf } from "../elements/tree-node.ts";
 import type { TreeNode } from "../elements/tree-node.ts";
+import { joinDefaultEngine, leaveDefaultEngine } from "./default-engine.ts";
 import { listen } from "./listen.ts";
 
 /** What `mountGuarded` returns. */
@@ -54,8 +56,18 @@ export function mountUntilEnd<Exports>(
 			(ended ??= endPart(part, parts, () => {
 				stopListening();
 				return mounted.unmount();
-			})),
+			}).finally(leaveRenderer)),
 	};
+
+	const leaveRenderer = (): void => {
+		if (!isLayer && !hasApp(parts)) {
+			forgetRoot(target);
+			leaveDefaultEngine(renderer);
+		}
+	};
+	if (!isLayer) {
+		joinDefaultEngine(renderer);
+	}
 
 	let mounted: Mounted<Exports>;
 	const before = new Set(parts);
@@ -63,6 +75,7 @@ export function mountUntilEnd<Exports>(
 		mounted = mount();
 	} catch (error) {
 		stopListening();
+		leaveRenderer();
 		// What its components mounted before it failed has no app to end with.
 		for (const layer of isLayer || hasApp(parts) ? [] : parts) {
 			if (!before.has(layer)) {

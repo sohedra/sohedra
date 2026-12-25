@@ -2,13 +2,14 @@ import { readFileSync } from "node:fs";
 // Bun has no `registerHooks`: a named import of it would fail before the message for Bun.
 import nodeModule from "node:module";
 import { fileURLToPath } from "node:url";
+import { isMainThread } from "node:worker_threads";
 
 import type { CompileOptions } from "svelte/compiler";
 
 import { sohedraError } from "../shared/index.ts";
 import { compileFile, SVELTE_FILE } from "./compile.ts";
 import { watchFile, withHotReload } from "./hot-reload.ts";
-import { isInPackage, runningAppFolder } from "./packages.ts";
+import { isInPackage, runningAppFolder, sveltePackages, warnOfSvelteField } from "./packages.ts";
 import { withInlineMap } from "./source-text.ts";
 import { readCompilerOptions } from "./svelte-options.ts";
 
@@ -59,7 +60,10 @@ nodeModule.registerHooks({
 		}
 		return {
 			format: "module",
-			source: withInlineMap({ code: isHot ? withHotReload(code, filename) : code, map }),
+			source: withInlineMap({
+				code: isHot ? withHotReload(code, { filename, id: url }) : code,
+				map,
+			}),
 			shortCircuit: true,
 		};
 	},
@@ -67,5 +71,9 @@ nodeModule.registerHooks({
 
 const app = runningAppFolder();
 if (app !== null) {
+	// OpenTUI's worker runs this file too.
+	if (DEVELOPMENT && isMainThread) {
+		warnOfSvelteField(sveltePackages(app));
+	}
 	compilerOptions = await readCompilerOptions(app);
 }

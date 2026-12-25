@@ -177,3 +177,64 @@ it("wraps the lines of a class that extends OpenTUI's diff, also after a change"
 	app.exports.change();
 	expect(await app.frame()).toContain("gggg");
 });
+
+it("gives a store of the app's to a class as it is, and state as a copy", async () => {
+	class Chart extends BoxRenderable {
+		store: unknown;
+		points: unknown;
+		constructor(context: RenderContext, options: { store: unknown; points: unknown }) {
+			super(context, {});
+			this.store = options.store;
+			this.points = options.points;
+		}
+	}
+	extend({ "x-chart": Chart });
+	const store = {
+		get count() {
+			return 1;
+		},
+	};
+	const app = await start(
+		svelte`
+			<script>
+				let { store } = $props();
+				const points = $state([{ value: 1 }]);
+				export const change = () => (points[0].value = 2);
+			</script>
+			<x-chart {store} {points} />
+		`,
+		{ store },
+	);
+	const [chart] = app.renderer.root.getChildren() as Chart[];
+	expect(chart!.store).toBe(store);
+	const before = chart!.points;
+	app.exports.change();
+	await app.frame();
+	expect(chart!.points).not.toBe(before);
+	expect(chart!.points).toEqual([{ value: 2 }]);
+});
+
+it("lets an option change whose setter a subclass adds", async () => {
+	class Named extends BoxRenderable {
+		protected name = "";
+		get label(): string {
+			return this.name;
+		}
+	}
+	class Renamed extends Named {
+		override get label(): string {
+			return this.name;
+		}
+		override set label(label: string) {
+			this.name = label;
+		}
+	}
+	extend({ "x-renamed": Renamed });
+	const app = await start(svelte`
+		<script>let label = $state("one"); export const rename = () => (label = "two");</script>
+		<x-renamed {label} />
+	`);
+	app.exports.rename();
+	await app.frame();
+	expect(app.renderer.root.getChildren()[0]).toHaveProperty("label", "two");
+});

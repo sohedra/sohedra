@@ -279,3 +279,17 @@ it("tells the component the theme and the focus of the app's terminal, where it 
 	writeToScrollback(renderer, Terminal);
 	expect(commits(renderer).flatMap(rows)).toEqual(["[null,null]", '["dark",true]']);
 });
+
+it("says why a component in it can't ask the renderer for the terminal", async () => {
+	const { renderer } = await splitFooter();
+	const Titles = svelte`
+		<script>
+			import { useRenderer } from "@sohedra/opentui";
+			useRenderer().setTerminalTitle("title");
+		</script>
+		<text>title</text>
+	`;
+	expect(() => writeToScrollback(renderer, Titles)).toThrow(
+		expect.objectContaining({ code: "scrollback_renderer" }),
+	);
+});

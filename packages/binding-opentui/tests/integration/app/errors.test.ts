@@ -243,4 +243,8 @@ it("mount does not start an app: render does", async () => {
 		expect(start).toThrow(expect.objectContaining({ code: "mount_before_app" }));
 	}
 	expect(renderer.root.getChildren()).toEqual([]);
+	const app = await render(Counting, { renderer, props: { log: [] } });
+	expect(start).not.toThrow();
+	await app.unmount();
+	expect(start).toThrow(expect.objectContaining({ code: "mount_before_app" }));
 });

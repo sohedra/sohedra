@@ -33,18 +33,31 @@ import { watchTree } from "../elements/tree-node.ts";
 import type { TreeNode } from "../elements/tree-node.ts";
 import { isBlank, sohedraError } from "../shared/index.ts";
 
+/** The props a slot has for itself, and `context`, which a plugin's component gets from the host. */
+type ReservedProp = "name" | "mode" | "children" | "context";
+
 /**
  * The slots of an app: the props of each, by its name. As a bound, `T extends SlotMap<T>`, it takes
- * an `interface` too.
+ * an `interface` too. A slot's own props can't be named `name`, `mode`, `children` or `context`.
  */
-export type SlotMap<TSlots = Record<string, object>> = { [Name in keyof TSlots]: object };
+export type SlotMap<TSlots = Record<string, object>> = {
+	[Name in keyof TSlots]: [keyof TSlots[Name] & ReservedProp] extends [never]
+		? object
+		: `The slot can't have a prop named "${keyof TSlots[Name] & ReservedProp}"`;
+};
 
 /**
  * What a plugin's function returns for a slot: a component, a snippet, or nothing. A component gets
- * the slot's props, and the host's context as `context`.
+ * `Props`, a snippet `Args`.
  */
-// oxlint-disable-next-line typescript/no-explicit-any -- its props are the slot's, which the type of a plugin can't pass on
-export type SlotContent = Component<any, any, any> | Snippet<any> | null | undefined;
+export type SlotContent<
+	// oxlint-disable-next-line typescript/no-explicit-any -- the content of any slot
+	Props extends Record<string, any> = any,
+	// oxlint-disable-next-line typescript/no-explicit-any -- as above
+	Args extends unknown[] = any,
+> =
+	// oxlint-disable-next-line typescript/no-explicit-any -- whatever its exports and bindings are
+	Component<Props, any, any> | Snippet<Args> | null | undefined;
 
 /**
  * A plugin of a registry that `createSvelteSlotRegistry` made.
@@ -53,13 +66,33 @@ export type SlotContent = Component<any, any, any> | Snippet<any> | null | undef
  * registry.register({ id: "clock", slots: { statusbar: () => Clock } });
  * ```
  *
- * The function gets the host's context and the slot's props, and may choose by them. A snippet, which
- * a component can export from its `<script module>`, gets the same two.
+ * The function gets the host's context and the slot's props, and may choose by them. The component it
+ * returns gets the slot's props, and the host's context as `context`. A snippet, which a component can
+ * export from its `<script module>`, gets the context and the props.
  */
-export type SveltePlugin<
+export interface SveltePlugin<
 	TSlots extends SlotMap<TSlots>,
 	TContext extends PluginContext = PluginContext,
-> = Plugin<SlotContent, TSlots, TContext>;
+> extends Plugin<SlotContent, TSlots, TContext> {
+	slots: {
+		[Name in keyof TSlots]?: (
+			context: Readonly<TContext>,
+			props: TSlots[Name],
+		) => SlotContent<
+			TSlots[Name] & { context: Readonly<TContext> },
+			[context: Readonly<TContext>, props: TSlots[Name]]
+		>;
+	};
+}
+
+/** The registry of a renderer's Svelte plugins. */
+export interface SvelteSlotRegistry<
+	TSlots extends SlotMap<TSlots>,
+	TContext extends PluginContext = PluginContext,
+> extends SlotRegistry<SlotContent, TSlots, TContext> {
+	/** Adds a plugin, and returns what removes it. */
+	register(plugin: SveltePlugin<TSlots, TContext>): () => void;
+}
 
 type Registry<TSlots extends SlotMap<TSlots>, TContext extends PluginContext> = SlotRegistry<
 	SlotContent,
@@ -79,7 +112,7 @@ export function createSvelteSlotRegistry<
 	renderer: CliRenderer,
 	context: TContext,
 	options: SlotRegistryOptions = {},
-): SlotRegistry<SlotContent, TSlots, TContext> {
+): SvelteSlotRegistry<TSlots, TContext> {
 	return createSlotRegistry(renderer, "svelte:slot-registry", context, options);
 }
 
@@ -103,22 +136,19 @@ export type BoundSlotProps<TSlots extends SlotMap<TSlots>> = {
 	} & TSlots[Name];
 }[keyof TSlots];
 
-/** The props of `<Slot>`. The slot's own go beside them, unchecked: `createSlot` checks them. */
-export interface SlotProps extends SlotOptions {
-	// oxlint-disable-next-line typescript/no-explicit-any -- a slot shows the plugins of any registry
+/** What `showSlot` is given: the slot's own props go beside these. */
+interface ShownSlot extends SlotOptions {
+	// oxlint-disable-next-line typescript/no-explicit-any -- inside, a slot shows the plugins of any registry
 	registry: SlotRegistry<SlotContent, any, any>;
 	name: string;
 	mode?: SlotMode | undefined;
 	children?: Snippet | undefined;
-	[prop: string]: unknown;
 }
 
 const SLOT_PROPS: ReadonlySet<string> = new Set([
-	"registry",
 	"name",
 	"mode",
 	"children",
-	"pluginFailurePlaceholder",
 	"$$slots",
 	"$$events",
 	"$$legacy",
@@ -127,17 +157,9 @@ const SLOT_PROPS: ReadonlySet<string> = new Set([
 type Entry = ResolvedSlotRenderer<SlotContent, object>;
 
 /**
- * Where an app shows what its plugins add. An error in one plugin's content goes to the registry and
- * leaves the others.
+ * The component that shows what the plugins of `registry` add, for the slot its `name` says. An error
+ * in one plugin's content goes to the registry and leaves the others.
  */
-export const Slot: Component<SlotProps> = (anchor, props) => {
-	asComponent(props, () => {
-		showBetweenMarks(anchor, (fragment) => showSlot(fragment, props));
-	});
-	return {};
-};
-
-/** `<Slot>` for one registry, which checks the names of the slots and their props. */
 export function createSlot<
 	TSlots extends SlotMap<TSlots>,
 	TContext extends PluginContext = PluginContext,
@@ -146,13 +168,32 @@ export function createSlot<
 	options: SlotOptions = {},
 ): Component<BoundSlotProps<TSlots>> {
 	return (anchor, props) => {
-		Slot(anchor, mergeProps(props, { ...options, registry }) as SlotProps);
+		// Boundary: inside, a slot's name is any text.
+		const own = props as Pick<ShownSlot, "name" | "mode" | "children">;
+		const slot: ShownSlot = {
+			registry,
+			get pluginFailurePlaceholder() {
+				return options.pluginFailurePlaceholder;
+			},
+			get name() {
+				return own.name;
+			},
+			get mode() {
+				return own.mode;
+			},
+			get children() {
+				return own.children;
+			},
+		};
+		asComponent(props, () => {
+			showBetweenMarks(anchor, (fragment) => showSlot(fragment, slot, props));
+		});
 		return {};
 	};
 }
 
-function showSlot(fragment: TreeNode, props: SlotProps): void {
-	const own = restProps(props, SLOT_PROPS);
+function showSlot(fragment: TreeNode, props: ShownSlot, given: object): void {
+	const own = restProps(given, SLOT_PROPS);
 	const host = {
 		get context() {
 			return props.registry.context;
@@ -178,7 +219,7 @@ function showSlot(fragment: TreeNode, props: SlotProps): void {
 		);
 		return entries;
 	};
-	showEntries(end, resolve, (place, entry) => {
+	showEach(end, resolve, (place, entry) => {
 		showContribution(place, entry, {
 			content: () => entry.renderer(host.context, own),
 			props: ownAndHost,
@@ -242,43 +283,16 @@ function outputFollower(end: TreeNode, look: () => boolean): () => boolean {
 
 const subscriptions = new WeakMap<object, () => void>();
 
-/** How many entries' contents are being made, one inside the other. */
-let entriesInTheMaking = 0;
-
 /** What runs now runs again when `source`, a registry or a slot tree, changes. */
 function follow(source: { subscribe(listener: () => void): () => void }): void {
 	let subscribe = subscriptions.get(source);
 	if (subscribe === undefined) {
-		subscribe = createSubscriber((update) =>
-			source.subscribe(() => {
-				if (entriesInTheMaking === 0) {
-					update();
-				} else {
-					// Svelte's {#each} breaks when its list changes while it makes an item, as a claim does
-					// that shows a slot of its own.
-					queueMicrotask(update);
-				}
-			}),
-		);
+		// Svelte's {#each} breaks when its list changes while Svelte makes its items or takes one away. A
+		// slot that comes or goes there changes the claims of its tree.
+		subscribe = createSubscriber((update) => source.subscribe(() => queueMicrotask(update)));
 		subscriptions.set(source, subscribe);
 	}
 	subscribe();
-}
-
-/** Shows each of `getEntries` before `anchor` for as long as it is listed. */
-function showEntries<E extends object>(
-	anchor: object,
-	getEntries: () => E[],
-	show: (anchor: object, entry: E) => void,
-): void {
-	showEach(anchor, getEntries, (place, entry) => {
-		entriesInTheMaking++;
-		try {
-			show(place, entry);
-		} finally {
-			entriesInTheMaking--;
-		}
-	});
 }
 
 /** What one plugin adds to a slot. */
@@ -375,8 +389,11 @@ function addMark(fragment: TreeNode, next: TreeNode): TreeNode {
 	return mark;
 }
 
+/** What each slot of a tree gives its claims, by its path. */
+type SlotInputs<TSlots> = { [Path in keyof TSlots]: object };
+
 /** The props of a slot that `createTreeSlot` made. */
-export type TreeSlotProps<TSlots extends SlotMap<TSlots>> = {
+export type TreeSlotProps<TSlots extends SlotInputs<TSlots>> = {
 	[Path in keyof TSlots]: {
 		/** Where the slot is in the tree: `"footer.status"` goes inside the slot `"footer"`. */
 		path: Path;
@@ -385,7 +402,7 @@ export type TreeSlotProps<TSlots extends SlotMap<TSlots>> = {
 }[keyof TSlots];
 
 /** What the slots of a tree do besides showing their claims. */
-export interface TreeSlotOptions<TSlots extends SlotMap<TSlots>> {
+export interface TreeSlotOptions<TSlots extends SlotInputs<TSlots>> {
 	/** Shown in place of a claim that failed. */
 	placeholder?: Snippet<[failure: SlotTreeErrorEvent<SlotContent, TSlots>]> | undefined;
 }
@@ -409,7 +426,7 @@ const PARENT = Symbol("@sohedra/opentui tree slot");
  * tree.owner("clock").claim({ append: "footer", render: () => Clock });
  * ```
  */
-export function createTreeSlot<TSlots extends SlotMap<TSlots>>(
+export function createTreeSlot<TSlots extends SlotInputs<TSlots>>(
 	tree: SlotTree<SlotContent, TSlots>,
 	options: TreeSlotOptions<TSlots> = {},
 ): Component<TreeSlotProps<TSlots>> {
@@ -464,7 +481,7 @@ function showTreeSlot(
 	const beforeSlot = addMark(fragment, end);
 	const slotEnd = addMark(fragment, end);
 	const showReplacement = (place: object): void => {
-		showEntries(place, () => [placed().replace].filter((claim) => claim !== undefined), showClaim);
+		showEach(place, () => [placed().replace].filter((claim) => claim !== undefined), showClaim);
 	};
 	const showChildren = (place: object): void => {
 		showBetweenMarks(place, (inside) => {
@@ -473,16 +490,16 @@ function showTreeSlot(
 			const childrenEnd = addMark(inside, last);
 			// The children first: a slot in them takes its claims, which this one would show otherwise.
 			showSnippet(childrenEnd, () => slot.children);
-			showEntries(beforeChildren, () => [...placed().prepend], showClaim);
-			showEntries(last, () => [...placed().append], showClaim);
+			showEach(beforeChildren, () => [...placed().prepend], showClaim);
+			showEach(last, () => [...placed().append], showClaim);
 		});
 	};
 	asComponent(slot, () => {
 		setContext(PARENT, { tree, path });
 		showSnippet(slotEnd, () => (placed().replace === undefined ? showChildren : showReplacement));
 	});
-	showEntries(beforeSlot, () => [...placed().before], showClaim);
-	showEntries(end, () => [...placed().after], showClaim);
+	showEach(beforeSlot, () => [...placed().before], showClaim);
+	showEach(end, () => [...placed().after], showClaim);
 }
 
 function isPlaced(placed: ReturnType<Tree["placed"]>, claim: Claim): boolean {

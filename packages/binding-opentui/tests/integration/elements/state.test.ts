@@ -257,6 +257,27 @@ describe("a paint hook", () => {
 		await drawn(app, "n=2");
 	});
 
+	it("that throws draws again when the state it read changes", async () => {
+		const app = await start(
+			svelte`
+			<script>
+				let { paint } = $props();
+				let user = $state(null);
+				export const load = () => (user = "ada");
+			</script>
+			<box width={5} height={1} renderAfter={(buffer) => paint(buffer, user.length)} />
+		`,
+			{ paint },
+		);
+		app.renderer.on("render:error", () => {});
+		await app.setup.renderOnce();
+		const asked = vi.spyOn(app.renderer, "requestRender");
+		app.exports.load();
+		flushSync();
+		expect(asked).toHaveBeenCalled();
+		expect(await app.frame()).toBe("n=3");
+	});
+
 	it("draws when it is replaced", async () => {
 		const app = await start(Painted, { paint });
 		expect(await app.frame()).toBe("n=0");

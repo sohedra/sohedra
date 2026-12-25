@@ -17,9 +17,9 @@ a tree of plain nodes, and OpenTUI's objects follow that tree in the same proces
 | `src/testing/`  | `testRender`                                                   | `shared/`, `index.ts`    |
 
 The build must not load OpenTUI, which is native code. So what an element is has two files:
-`shared/elements.ts` for the build, `elements/kinds.ts` with the classes. One file of `src/build/`
-runs with the app and imports all of it: `runtime-modules.ts`, which shares the app's modules with
-plugins.
+`shared/elements.ts` for the build, `elements/kinds.ts` with the classes. Two files of `src/build/`
+run with the app: `runtime-modules.ts` imports all of it, to share its modules with plugins, and
+`component-swap.ts` shows a component's new version while you develop.
 
 ## Rules of the element tree
 
@@ -41,13 +41,17 @@ plugins.
   object or a Svelte collection, and what a paint hook reads. It ends with the object.
 - **Never `flushSync(callback)`** with a callback of the app's: if it throws, Svelte updates no app
   of the process until something else flushes.
-- **What may call an app's listener is untracked,** since Svelte refuses a change to state while an
-  `{#each}` inserts.
-- **Loose text** goes into one anonymous `<text>` for each run between two block elements.
+- **What may call an app's listener goes through `duringWork`** (`element-node.ts`) **and is
+  untracked.** OpenTUI emits events while the binding writes, inserts or destroys. An error in a
+  listener is logged there, or it would end the app, and an event that is the user's (`ofUser`) is
+  dropped. Untracked, since Svelte refuses a change to state while an `{#each}` inserts.
+- **Loose text** goes into one anonymous `<text>` for each run between two block elements. The marks
+  of a portal or a layer end a run too.
 - **Each key finds the app as the one before left it** (`updateBeforeInput` in `render.ts`): a
   terminal sends several at once, and Svelte would update only after the last. The mouse has no
   place for it.
 - **Many apps share a process.** App state is in Svelte's context, never in a module. Each app has
   its own boundary, or an error in one would stop the effects of all.
 
-What is used of Svelte's internals is typed in `elements/svelte-internal.ts`.
+What is used of Svelte's internals is typed in `elements/svelte-internal.ts`, and for hot reload in
+`build/component-swap.ts`.
