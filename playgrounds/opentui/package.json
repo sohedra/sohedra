@@ -7,7 +7,7 @@
 	"type": "module",
 	"scripts": {
 		"check": "svelte-check --tsconfig ./tsconfig.json",
-		"dev": "bun --preload @sohedra/svelte-opentui/bun --conditions=svelte-custom-renderer --conditions=development src/main.ts",
+		"dev": "bun --preload @sohedra/svelte-opentui/bun src/main.ts",
 		"test": "vitest run"
 	},
 	"devDependencies": {
@@ -15,7 +15,6 @@
 		"@sohedra/primitives-opentui": "workspace:*",
 		"@sohedra/svelte-opentui": "workspace:*",
 		"@sveltejs/ts-content-mapper": "catalog:svelte",
-		"@sveltejs/vite-plugin-svelte": "catalog:svelte",
 		"@types/node": "catalog:",
 		"svelte": "catalog:svelte",
 		"svelte-check": "catalog:svelte",

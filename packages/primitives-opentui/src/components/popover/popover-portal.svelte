@@ -4,11 +4,9 @@
 -->
 <script lang="ts">
 	import { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
-	import { elementOf, mount, unmount, useRenderer } from "@sohedra/svelte-opentui";
-	import { getAllContexts } from "svelte";
+	import { Portal } from "@sohedra/svelte-opentui";
 
 	import type { OpenTUITypes } from "../../foundation/kernel/index.js";
-	import { PortalPopup } from "../../foundation/portal/index.js";
 	import { PopoverPortalContext, PopoverRootContext } from "./popover-context.js";
 	import type { PopoverPortalProps } from "./popover-types.js";
 
@@ -21,19 +19,10 @@
 		popup: popover.popup,
 	});
 	PopoverPortalContext.set(portal);
-
-	// 4. Own wiring
-	// Boundary: an app that `render` started has its root element.
-	const target = elementOf(useRenderer().root)!;
-	const context = getAllContexts();
-	// While mounted, the portal's box is drawn in a layer at the root, with this part's contexts.
-	$effect(() => {
-		if (!portal.mounted) return;
-		const layer = mount(PortalPopup, { target, context, props: { children: body } });
-		return () => void unmount(layer);
-	});
 </script>
 
-{#snippet body()}
-	<box {...rest} position="absolute">{@render children?.({ state: portal.state })}</box>
-{/snippet}
+{#if portal.mounted}
+	<Portal>
+		<box {...rest} position="absolute">{@render children?.({ state: portal.state })}</box>
+	</Portal>
+{/if}

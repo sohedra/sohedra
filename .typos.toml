@@ -5,10 +5,12 @@
 # The npm packages @sohedra/lynx-polyfill bundles, spelled as their authors wrote them.
 # The status files name WPT's and test262's tests exactly as those suites spell them.
 # The number tests' inventory of ICU locales lists language tags (`ba`, `fo`, `vai`) as ICU spells them.
+# The component with wrong options holds the names svelte-check must refuse.
 extend-exclude = [
 	"modules/lynx-polyfill/src/fills/vendor/*.js",
 	"modules/lynx-polyfill/tests/primjs/*/status/**",
 	"packages/primitives-core/tests/kit/kit-number-locales.ts",
+	"packages/binding-opentui/tests/e2e/fixtures/types/Wrong.svelte",
 ]
 
 [default.extend-identifiers]

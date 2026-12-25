@@ -1,13 +1,15 @@
 # Terminal playground
 
-A Svelte app in the terminal that runs `@sohedra/primitives-opentui` on OpenTUI, through
-`@sohedra/svelte-opentui`: Tabs, which a click, the arrows and Enter or Space drive. It is private
-and never published.
+Two Svelte apps in the terminal, on OpenTUI through `@sohedra/svelte-opentui`. `primitives` runs
+`@sohedra/primitives-opentui`: Tabs, which a click, the arrows and Enter or Space drive. `tour` runs
+the binding alone: a list to fill in, highlighted code, a timeline, a dialog in a portal. The
+package is private and never published.
 
 ```sh
-pnpm -F @sohedra/playground-opentui dev     # the app, on Bun; Ctrl+C ends it
-pnpm -F @sohedra/playground-opentui check   # svelte-check
-pnpm -F @sohedra/playground-opentui test    # the app on OpenTUI's test renderer, in Vitest
+pnpm -F @sohedra/playground-opentui dev         # primitives, on Bun; Ctrl+C ends it
+pnpm -F @sohedra/playground-opentui dev tour    # the tour
+pnpm -F @sohedra/playground-opentui check       # svelte-check
+pnpm -F @sohedra/playground-opentui test        # both on OpenTUI's test renderer, in Vitest
 ```
 
 `dev` runs on [Bun](https://bun.sh), whose resolver finds the `.ts` file behind the primitives'

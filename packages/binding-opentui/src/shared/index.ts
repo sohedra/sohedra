@@ -1,7 +1,4 @@
-// What the compile step and the renderer both know: the elements, and the messages they report.
-// Nothing here imports OpenTUI, whose core is native code, or Svelte.
-
-export { ELEMENTS, ROOT } from "./elements.ts";
-export type { Content, ElementInfo } from "./elements.ts";
-export { messageOf, sohedraError } from "./messages.ts";
+export { ANSWER_PREFIX, elementInfo, ELEMENTS, isBlank, isCustomTag } from "./elements.ts";
+export type { BuiltInTag, Content, ElementInfo } from "./elements.ts";
+export { messageOf, sohedraError, warnOnce } from "./messages.ts";
 export type { MessageCode, MessageDetails } from "./messages.ts";

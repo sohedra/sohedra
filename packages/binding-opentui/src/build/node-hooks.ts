@@ -1,39 +1,79 @@
-// Runs components on Node.js: `node --import @sohedra/svelte-opentui/node app.ts`, with
-// `--experimental-ffi` before Node.js 26.13. Every import resolves with Svelte's
-// `svelte-custom-renderer` condition (its client runtime), and with `development` unless
-// NODE_ENV is "production" (its messages in full); Svelte files load compiled.
-
 import { readFileSync } from "node:fs";
-import { registerHooks, stripTypeScriptTypes } from "node:module";
+// Bun has no `registerHooks`: a named import of it would fail before the message for Bun.
+import nodeModule from "node:module";
 import { fileURLToPath } from "node:url";
+import { isMainThread } from "node:worker_threads";
 
-import { compileComponent, compileRuneModule } from "./compile.ts";
+import type { CompileOptions } from "svelte/compiler";
+
+import { sohedraError } from "../shared/index.ts";
+import { compileFile, SVELTE_FILE } from "./compile.ts";
+import { watchFile, withHotReload } from "./hot-reload.ts";
+import { isInPackage, runningAppFolder, sveltePackages, warnOfSvelteField } from "./packages.ts";
 import { withInlineMap } from "./source-text.ts";
+import { readCompilerOptions } from "./svelte-options.ts";
+
+if (process.versions["bun"] !== undefined) {
+	throw sohedraError("wrong_loader", {
+		loader: "@sohedra/svelte-opentui/node",
+		runtime: "Bun",
+		command: "bun --preload @sohedra/svelte-opentui/bun app.ts",
+	});
+}
 
 const DEVELOPMENT = process.env["NODE_ENV"] !== "production";
-const CONDITIONS = DEVELOPMENT
-	? ["svelte-custom-renderer", "development"]
-	: ["svelte-custom-renderer"];
+/** Svelte's client runtime, packages that hand out Svelte files, and messages in full. */
+const CONDITIONS = ["svelte-custom-renderer", "svelte", ...(DEVELOPMENT ? ["development"] : [])];
 
-/** A file the compile step loads, with its rune module's extension, if it is one. */
-const COMPILED = /\.svelte(\.js|\.ts)?$/;
+/**
+ * What a process has once, whoever imports it: a plugin the app loads from elsewhere may have its
+ * own copies, and two copies of Svelte don't share a component.
+ */
+const SHARED = /^(svelte|@sohedra\/svelte-opentui|@opentui\/core)(\/|$)/;
 
-registerHooks({
+let compilerOptions: CompileOptions = {};
+
+if (DEVELOPMENT && !nodeModule.getSourceMapsSupport().enabled) {
+	// Stack traces name the place in the file as written.
+	nodeModule.setSourceMapsSupport(true);
+}
+
+nodeModule.registerHooks({
 	resolve(specifier, context, nextResolve) {
-		const missing = CONDITIONS.filter((condition) => !context.conditions.includes(condition));
-		if (missing.length === 0) return nextResolve(specifier, context);
-		return nextResolve(specifier, { ...context, conditions: [...missing, ...context.conditions] });
+		const conditions = [...new Set([...CONDITIONS, ...context.conditions])];
+		const parentURL = SHARED.test(specifier) ? import.meta.url : context.parentURL;
+		return nextResolve(specifier, { ...context, conditions, parentURL });
 	},
 	load(url, context, nextLoad) {
-		const match = url.startsWith("file:") ? COMPILED.exec(new URL(url).pathname) : null;
-		if (!match) return nextLoad(url, context);
+		if (!url.startsWith("file:")) return nextLoad(url, context);
 		const filename = fileURLToPath(url);
+		const hmr = DEVELOPMENT && compilerOptions.hmr === true;
+		if (hmr && !isInPackage(filename)) {
+			watchFile(filename, readFileSync(filename, "utf8"));
+		}
+		if (!SVELTE_FILE.test(url)) return nextLoad(url, context);
 		const source = readFileSync(filename, "utf8");
-		const options = { filename, development: DEVELOPMENT };
-		const compiled =
-			match[1] === undefined
-				? compileComponent(source, options)
-				: compileRuneModule(match[1] === ".ts" ? stripTypeScriptTypes(source) : source, options);
-		return { format: "module", source: withInlineMap(compiled), shortCircuit: true };
+		const options = { filename, development: DEVELOPMENT, hmr, compilerOptions };
+		const { code, map, warnings, isHot } = compileFile(source, options);
+		if (DEVELOPMENT) {
+			warnings.forEach((warning) => console.warn(warning));
+		}
+		return {
+			format: "module",
+			source: withInlineMap({
+				code: isHot ? withHotReload(code, { filename, id: url }) : code,
+				map,
+			}),
+			shortCircuit: true,
+		};
 	},
 });
+
+const app = runningAppFolder();
+if (app !== null) {
+	// OpenTUI's worker runs this file too.
+	if (DEVELOPMENT && isMainThread) {
+		warnOfSvelteField(sveltePackages(app));
+	}
+	compilerOptions = await readCompilerOptions(app);
+}

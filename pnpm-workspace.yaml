@@ -14,6 +14,7 @@ catalog:
 catalogs:
   opentui:
     "@opentui/core": 0.9.17
+    "@opentui/keymap": 0.9.17
   svelte:
     "@sveltejs/adapter-node": ^6.0.8
     "@sveltejs/kit": ^3.7.0

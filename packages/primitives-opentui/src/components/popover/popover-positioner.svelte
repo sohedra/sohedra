@@ -95,20 +95,15 @@
 			stop();
 		};
 	});
-
-	// Spread, as svelte-check lowercases an attribute written on an element. Unplaced, the popup is
-	// laid out but not drawn.
-	const placed = $derived({
-		position: "absolute" as const,
-		left: positioner.position.x,
-		top: positioner.position.y,
-		opacity: positioner.position.isPositioned ? 1 : 0,
-	});
 </script>
 
+<!-- Unplaced, the popup is laid out but not drawn. -->
 <box
 	{...rest}
-	{...placed}
+	position="absolute"
+	left={positioner.position.x}
+	top={positioner.position.y}
+	opacity={positioner.position.isPositioned ? 1 : 0}
 	visible={popup.mounted}
 	{@attach (node: OpenTUIElement) => {
 		element = node;

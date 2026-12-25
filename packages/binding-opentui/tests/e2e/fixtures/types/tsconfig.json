@@ -1,0 +1,18 @@
+{
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
+	"svelteOptions": { "namespace": "svelteOpenTUI" },
+	"compilerOptions": {
+		"target": "ES2023",
+		"lib": ["ES2023"],
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"types": ["node", "svelte"],
+		"noEmit": true,
+		"strict": true,
+		"exactOptionalPropertyTypes": true,
+		"isolatedModules": true,
+		"verbatimModuleSyntax": true,
+		"skipLibCheck": true
+	},
+	"include": ["."]
+}
