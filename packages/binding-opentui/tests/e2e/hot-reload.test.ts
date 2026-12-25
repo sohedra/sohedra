@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 
 import { describe, expect, it, onTestFinished } from "vitest";
 
@@ -12,13 +13,21 @@ const DEV_SERVER = path.join(packageFolder, "tests/e2e/fixtures/dev-server.ts");
 const VITE: Runtime = { ...NODE, name: "Vite's dev server", args: NODE.args.slice(0, 2) };
 const BUN_HOT: Runtime = { ...BUN, name: "Bun --hot", args: ["--hot", ...BUN.args] };
 
+/** Vite takes two changes of a file within 50 ms for one, and drops the second. */
+const BETWEEN_SAVES = 100;
+/** Shorter than a test's own limit, whose message doesn't say what the app wrote. */
+const PATIENCE = 20_000;
+
 const installed = (...hosts: Runtime[]): Runtime[] =>
 	hosts.filter(({ command }) => command !== null);
 
 interface RunningApp {
 	/** Writes files of the app, as an editor does. */
 	save(files: Record<string, string>): void;
-	/** Waits until it writes what `pattern` matches, after what the call before waited for. */
+	/**
+	 * Waits until it writes what `pattern` matches, after what the call before waited for. A save can
+	 * follow at once.
+	 */
 	writes(pattern: RegExp | string): Promise<string>;
 }
 
@@ -37,6 +46,7 @@ function startApp(host: Runtime, files: Record<string, string>): RunningApp {
 	});
 	onTestFinished(() => void running.kill("SIGKILL"));
 	let written = "";
+	let savedAt = 0;
 	let wake = (): void => {};
 	const add = (data: Buffer): void => {
 		written += data.toString();
@@ -52,17 +62,30 @@ function startApp(host: Runtime, files: Record<string, string>): RunningApp {
 		return written.indexOf(found) + found.length;
 	};
 	return {
-		save: (changed) => writeFiles(folder, changed),
+		save(changed) {
+			writeFiles(folder, changed);
+			savedAt = Date.now();
+		},
 		async writes(pattern) {
+			const deadline = Date.now() + PATIENCE;
 			for (;;) {
 				const end = endOf(pattern);
 				if (end !== null) {
+					await sleep(savedAt + BETWEEN_SAVES - Date.now());
 					const until = written.slice(0, end);
 					written = written.slice(end);
 					return until;
 				}
 				if (running.exitCode !== null) throw new Error(`It ended:\n${written}`);
-				await new Promise<void>((resolve) => (wake = resolve));
+				const left = deadline - Date.now();
+				if (left <= 0) throw new Error(`It never wrote ${String(pattern)}, but:\n${written}`);
+				await new Promise<void>((resolve) => {
+					const timer = setTimeout(resolve, left);
+					wake = () => {
+						clearTimeout(timer);
+						resolve();
+					};
+				});
 			}
 		},
 	};

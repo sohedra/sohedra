@@ -205,10 +205,7 @@ export function exportsOf(
 	for (const [subpath, target] of patterns) {
 		const pattern = fileOf(target, conditions);
 		for (const [match, file] of pattern === null ? [] : matchesOf(pattern, folder)) {
-			add(
-				subpath.replace("*", () => match),
-				file,
-			);
+			add(subpath.split("*").join(match), file);
 		}
 	}
 	for (const [subpath, target] of entries) {

@@ -10,6 +10,9 @@ const svelteCheck = path.resolve(
 	"../../node_modules/svelte-check/bin/svelte-check",
 );
 
+const COMMENT_START = "<!-- ";
+const COMMENT_END = " -->";
+
 /** What svelte-check says of the fixtures: the errors by file, and by their line in it. */
 function check(): Map<string, Map<number, string>> {
 	const { stdout } = spawnSync(
@@ -45,9 +48,8 @@ function expectedErrors(file: string): Map<number, string> {
 	const lines = readFileSync(path.join(folder, file), "utf8").split("\n");
 	const errors = new Map<number, string>();
 	for (const [index, line] of lines.entries()) {
-		const [, message] = /^<!-- (.+) -->$/.exec(line) ?? [];
-		if (message !== undefined) {
-			errors.set(index + 2, message);
+		if (line.startsWith(COMMENT_START) && line.endsWith(COMMENT_END)) {
+			errors.set(index + 2, line.slice(COMMENT_START.length, -COMMENT_END.length));
 		}
 	}
 	return errors;
