@@ -156,7 +156,7 @@ export function threadBuilds(
  *
  * @workaround private-fields kind=lynx-bug upstream=https://github.com/lynx-family/primjs/issues/406 delete-when="the oldest Lynx a bundle runs on frees a `WeakMap` entry whose value leads to its key"
  */
-function privateFieldsAsProperties(options: Rspack.SwcLoaderOptions): Rspack.SwcLoaderOptions {
+function privateFieldsAsProperties(options: Rspack.SwcLoaderOptions): object {
 	const { jsc } = options;
 	const assumptions = { ...jsc?.assumptions, privateFieldsAsProperties: true };
 	// The helpers number the properties: with a copy in each file, a class and the one it extends

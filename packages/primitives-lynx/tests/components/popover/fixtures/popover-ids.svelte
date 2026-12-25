@@ -5,4 +5,4 @@
 	const popover = PopoverRootContext.get("ids");
 </script>
 
-<text id="ids">{`${popover.titleId.current}|${popover.descriptionId.current}`}</text>
+<text data-testid="ids">{`${popover.titleId.current}|${popover.descriptionId.current}`}</text>

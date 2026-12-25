@@ -24,7 +24,10 @@ export const hostApp = {
 		await page.settled();
 	},
 
-	/** Answers an element's native method, called with `element.invoke(method, params)`. */
+	/**
+	 * Answers a native method, which the app calls with `element.invoke(method, params)`. One that
+	 * throws makes the call fail.
+	 */
 	answer(method: string, answer: NativeMethod): void {
 		currentPage().answer(method, answer);
 	},

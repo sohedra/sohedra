@@ -10,7 +10,7 @@
 </script>
 
 <scroll-view
-	id="page"
+	data-testid="page"
 	scroll-orientation="vertical"
 	onlayoutchange={keepPage}
 	onscroll={keepScroll}
@@ -18,9 +18,9 @@
 >
 	<DirectionProvider {direction}>
 		<Popover.Root>
-			<Popover.Trigger id="trigger"><text>Open the popover</text></Popover.Trigger>
+			<Popover.Trigger data-testid="trigger"><text>Open the popover</text></Popover.Trigger>
 			<Popover.Portal>
-				<Popover.Positioner id="positioner" side="inline-end">
+				<Popover.Positioner data-testid="positioner" side="inline-end">
 					<Popover.Popup><text>Popover</text></Popover.Popup>
 				</Popover.Positioner>
 			</Popover.Portal>

@@ -3,7 +3,6 @@
   A view that opens the popover when tapped. Renders a `<view>` element.
 -->
 <script lang="ts" generics="Payload = unknown">
-	import type { LynxNode, LynxTouchEvent } from "@sohedra/lynx/elements";
 	import {
 		createChangeEventDetails,
 		partId,
@@ -14,6 +13,7 @@
 		PopupTriggerStore,
 		useTriggerRegistration,
 	} from "@sohedra/primitives-core/foundation/popup";
+	import type { LynxElement, LynxTouchEvent } from "@sohedra/svelte-lynx";
 
 	import { keepLayout, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
@@ -38,7 +38,7 @@
 		id,
 		disabled,
 	}));
-	let element: LynxNode | null = $state.raw(null);
+	let element: LynxElement | null = $state.raw(null);
 
 	// 3. Shared behaviours
 	useTriggerRegistration(() => ({

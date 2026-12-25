@@ -17,7 +17,7 @@
 </script>
 
 <Switch.Root
-	id="switch"
+	data-testid="switch"
 	bind:checked
 	{disabled}
 	onCheckedChange={(next, details) => {
@@ -25,7 +25,7 @@
 		if (cancel) details.cancel();
 	}}
 >
-	<Switch.Thumb id="thumb">
+	<Switch.Thumb data-testid="thumb">
 		{#snippet children({ state })}
 			<text>{state.checked ? "on" : "off"}</text>
 		{/snippet}

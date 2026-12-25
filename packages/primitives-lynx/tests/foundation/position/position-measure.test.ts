@@ -1,22 +1,20 @@
+import { place, POSITIONER_DEFAULTS } from "@sohedra/primitives-core/foundation/position";
 // Lynx's measure under core's placement: the anchor and the popup measured against the screen, the
 // page as the clipping area, and an anchor scrolled out of the page reported hidden.
-import type { LynxNode } from "@sohedra/lynx/elements";
-import { render } from "@sohedra/lynx/testing";
-import { place, POSITIONER_DEFAULTS } from "@sohedra/primitives-core/foundation/position";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { LynxElement } from "@sohedra/svelte-lynx";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { layout, page } from "../../../src/foundation/kernel/index.js";
 import { positionMeasure } from "../../../src/foundation/position/index.js";
-import PositionPage from "./fixtures/position-page.svelte";
 
 type Box = { left: number; top: number; width: number; height: number };
 
 /** A node whose `boundingClientRect` answers `box`. */
-function nodeAt(box: Box): LynxNode {
-	return { invoke: async () => box } as unknown as LynxNode;
+function nodeAt(box: Box): LynxElement {
+	return { invoke: async () => box } as unknown as LynxElement;
 }
 
-async function placeAgainst(anchor: Box, arrow: LynxNode | null = null) {
+async function placeAgainst(anchor: Box, arrow: LynxElement | null = null) {
 	return place(
 		{
 			...POSITIONER_DEFAULTS,
@@ -31,10 +29,6 @@ async function placeAgainst(anchor: Box, arrow: LynxNode | null = null) {
 }
 
 describe("positionMeasure", () => {
-	beforeEach(async () => {
-		await render(PositionPage);
-	});
-
 	afterEach(() => {
 		page.width = 0;
 		page.height = 0;

@@ -14,6 +14,7 @@ import {
 } from "../../src/testing/index.ts";
 import Everything from "./fixtures/Everything.svelte";
 import Fields from "./fixtures/Fields.svelte";
+import Keys from "./fixtures/Keys.svelte";
 import Rows from "./fixtures/Rows.svelte";
 import Search from "./fixtures/Search.svelte";
 import Started from "./fixtures/Started.svelte";
@@ -249,6 +250,13 @@ describe("userEvent", () => {
 		await expect(fireEvent.gesture(box, "tap", "onStart")).rejects.toThrow("has no tap gesture");
 	});
 
+	it("presses a key, which the elements around hear too", async () => {
+		const log = vi.fn();
+		await render(Keys, { props: { log } });
+		await fireEvent(screen.getByTestId("first"), "keydown", { key: "Enter", shiftKey: true });
+		expect(log.mock.calls.flat()).toEqual(["Enter true", "around Enter"]);
+	});
+
 	it("runs a main-thread function", async () => {
 		await render(Everything);
 		const fade = screen.getByRole("switch");
@@ -294,6 +302,15 @@ describe("The host app", () => {
 		hostApp.answer("boundingClientRect", () => ({ width: 42 }));
 		await userEvent.tap(screen.getByText("Measure"));
 		expect(said("measured")).toBe("42");
+	});
+
+	it("says which element a native method was called on", async () => {
+		await render(Keys, { props: { log: () => {} } });
+		const answer = vi.fn();
+		hostApp.answer("setFocus", answer);
+		const first = screen.getByTestId("first");
+		await userEvent.tap(first);
+		expect(answer.mock.calls).toEqual([[{ focus: true }, first]]);
 	});
 
 	it("reloads the page with new data", async () => {

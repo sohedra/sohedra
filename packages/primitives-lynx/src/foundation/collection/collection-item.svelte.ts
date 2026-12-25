@@ -1,5 +1,5 @@
-import type { LynxNode } from "@sohedra/lynx/elements";
 import type { CollectionItem } from "@sohedra/primitives-core/foundation/collection";
+import type { LynxElement } from "@sohedra/svelte-lynx";
 
 import type { LynxTypes } from "../kernel/index.js";
 import { readItemInfo } from "./collection-item-info.js";
@@ -9,7 +9,7 @@ import type { ItemOwnFacts } from "./collection-types.js";
 export function attachCollectionItem<Metadata>(
 	item: CollectionItem<LynxTypes, Metadata>,
 	own: () => ItemOwnFacts,
-): (element: LynxNode) => void {
+): (element: LynxElement) => void {
 	return (element) => {
 		// The item stays registered while attached, again whenever its facts change.
 		$effect(() => item.register(element, () => readItemInfo(own())));

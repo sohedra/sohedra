@@ -1,5 +1,5 @@
-import type { LynxKeyEvent } from "@sohedra/lynx/elements";
 import type { Move, MoveInput } from "@sohedra/primitives-core/foundation/move";
+import type { LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 /** The keys that make a move, by their W3C `key` value, which Lynx's key events carry. */
 const KEY_MAP: ReadonlyMap<string, Move> = new Map([

@@ -3,9 +3,9 @@
   A view that closes the popover when tapped. Renders a `<view>` element.
 -->
 <script lang="ts">
-	import type { LynxTouchEvent } from "@sohedra/lynx/elements";
 	import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foundation/kernel";
 	import { useClosePart } from "@sohedra/primitives-core/foundation/popup";
+	import type { LynxTouchEvent } from "@sohedra/svelte-lynx";
 
 	import { PopoverPopupContext, PopoverRootContext } from "./popover-context.js";
 	import type { PopoverCloseProps } from "./popover-types.js";

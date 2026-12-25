@@ -9,6 +9,17 @@ import { elementOf, hasNoBox, pathToPage } from "./screen-element.ts";
 /** Those that go down from the page to the element and back up; any other reaches the element only. */
 const TOUCHES = /^(?:tap|longtap|longpress|click|touch(?:start|move|end|cancel))$/;
 
+/** They go the same way, and have their fields themselves, without a `detail`. */
+const KEYS = /^key(?:down|up)$/;
+const NO_KEY = {
+	key: "",
+	repeat: false,
+	altKey: false,
+	shiftKey: false,
+	ctrlKey: false,
+	metaKey: false,
+};
+
 const TOUCH_ID = 0;
 
 /** Sends one event from Lynx, and waits until the page has settled. */
@@ -21,6 +32,9 @@ async function fire(element: ScreenElement, name: string, detail: object = {}): 
 			isTouch: true,
 			fields: { ...fields, ...touchesAt(element, name) },
 		});
+	} else if (KEYS.test(name)) {
+		const own = { ...fields, ...NO_KEY, ...detail };
+		page.send(target, name, {}, { isTouch: true, fields: own });
 	} else {
 		page.send(target, name, detail, { isTouch: false, fields });
 	}
@@ -71,7 +85,10 @@ async function gesture(
 	await page.settled();
 }
 
-/** One event as Lynx sends it, for what `userEvent` has no name for: `fireEvent(field, "focus")`. */
+/**
+ * One event as Lynx sends it, for what `userEvent` has no name for: `fireEvent(field, "focus")`. For a
+ * key, `detail` says which: `fireEvent(tab, "keydown", { key: "Enter" })`.
+ */
 export const fireEvent: {
 	(element: ScreenElement, name: string, detail?: object): Promise<void>;
 	/** A test's Lynx lays nothing out: this says where an element is. */

@@ -1,4 +1,3 @@
-import type { LynxElements } from "@sohedra/lynx/elements";
 import type {
 	PopoverRootChangeEventDetails as PlatformPopoverRootChangeEventDetails,
 	PopoverArrowState,
@@ -15,6 +14,7 @@ import type {
 	PopoverTriggerState,
 	PopoverViewportState,
 } from "@sohedra/primitives-core/popover";
+import type { LynxElements } from "@sohedra/svelte-lynx";
 import type { Snippet } from "svelte";
 
 import type { LynxTypes, SohedraComponentProps } from "../../foundation/kernel/index.js";

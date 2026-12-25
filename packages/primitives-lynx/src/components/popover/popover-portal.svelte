@@ -4,8 +4,8 @@
   element.
 -->
 <script lang="ts">
-	import { mount, unmount } from "@sohedra/lynx";
 	import { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
+	import { mount, unmount } from "@sohedra/svelte-lynx";
 	import { getAllContexts } from "svelte";
 
 	import type { LynxTypes } from "../../foundation/kernel/index.js";

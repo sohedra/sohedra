@@ -10,8 +10,12 @@ import type { SentEvent, TestElement } from "./lynx/engine.ts";
 import type { TestList } from "./lynx/list.ts";
 import { joinThreads } from "./lynx/threads.ts";
 import type { Threads } from "./lynx/threads.ts";
+import { ScreenElement } from "./screen-element.ts";
 import { Tested } from "./tested-page.svelte.ts";
 import TestedPage from "./TestedPage.svelte";
+
+// Boundary: `TestPage` gives it the props it takes.
+const PageOfTest = TestedPage as Component<PageProps>;
 
 /** Where Lynx put an element, in `px` from the page's top left. */
 export interface Box {
@@ -29,8 +33,11 @@ export interface PageOptions {
 	readonly systemInfo: Partial<SystemInfo>;
 }
 
-/** Answers a native method of an element: what it returns is what `invoke` gives the app. */
-export type NativeMethod = (params: Readonly<Record<string, unknown>>) => unknown;
+/** Answers a native method of `element`: what it returns is what `invoke` gives the app. */
+export type NativeMethod = (
+	params: Readonly<Record<string, unknown>>,
+	element: ScreenElement,
+) => unknown;
 
 /** The copies for the main thread of the component and of the page around it. */
 interface Copies {
@@ -66,7 +73,7 @@ export class TestPage {
 		this.engine.answer = (element, method, params) => this.answered(element, method, params);
 		this.threads = joinThreads({
 			engine: this.engine,
-			App: TestedPage,
+			App: PageOfTest,
 			props: { tested },
 			ServerApp: copies.page,
 			serverProps: {
@@ -169,7 +176,7 @@ export class TestPage {
 	private answered(element: TestElement, method: string, params: object): unknown {
 		const own = this.methods.get(method);
 		// Boundary: the app gave `invoke` these params as an object.
-		if (own !== undefined) return own(params as Record<string, unknown>);
+		if (own !== undefined) return own(params as Record<string, unknown>, ScreenElement.of(element));
 		if (method !== "boundingClientRect") return undefined;
 		return rectOf(this.boxOf(element));
 	}
@@ -214,7 +221,7 @@ export async function startCurrentPage(
 	turn++;
 	const mine = turn;
 	isStarting = true;
-	const [page, copy] = await Promise.all([mainThreadCopy(TestedPage), mainThreadCopy(component)]);
+	const [page, copy] = await Promise.all([mainThreadCopy(PageOfTest), mainThreadCopy(component)]);
 	if (mine !== turn) throw new Error(NOT_AWAITED);
 	isStarting = false;
 	current = new TestPage(component, { page, component: copy }, options);

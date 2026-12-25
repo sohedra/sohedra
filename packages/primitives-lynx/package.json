@@ -95,21 +95,19 @@
 		"@sohedra/primitives-core": "workspace:*"
 	},
 	"devDependencies": {
-		"@sohedra/lynx": "workspace:*",
+		"@sohedra/svelte-lynx": "workspace:*",
 		"@sveltejs/package": "^3.0.3",
-		"@testing-library/dom": "^10.4.2",
 		"@types/node": "^26.6.12",
-		"jsdom": "~31.2.0",
 		"publint": "^0.3.25",
-		"svelte": "~5.61.0",
+		"svelte": "~5.63.0",
 		"svelte-check": "^4.8.0",
 		"typescript": "^6.0.3",
 		"vite": "^8.4.2",
 		"vitest": "^5.1.2"
 	},
 	"peerDependencies": {
-		"@sohedra/lynx": "workspace:*",
-		"svelte": "~5.61.0"
+		"@sohedra/svelte-lynx": "workspace:*",
+		"svelte": "~5.63.0"
 	},
 	"sohedra": {
 		"runsOn": [

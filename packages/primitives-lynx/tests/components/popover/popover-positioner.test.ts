@@ -1,82 +1,75 @@
 // Popover.Positioner on Lynx: hidden until Lynx has measured the anchor and the popup, then placed
 // against the anchor with its placement props, again when the page scrolls or the anchor shifts.
-import { fireEvent, render } from "@sohedra/lynx/testing";
+import { fireEvent, hostApp, render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it, vi } from "vitest";
 
-import { byId, report } from "../../kit/kit-layout.js";
 import { openOuter } from "../../kit/kit-popover.js";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
 import PopoverParts from "./fixtures/popover-parts.svelte";
 
+const LOWER = { left: 24, top: 160, width: 160, height: 40 };
+
 describe("Popover.Positioner", () => {
 	it("is hidden until measured, then placed below its trigger", async () => {
-		const { lynx } = await render(PopoverDemo);
-		const positioner = await openOuter(lynx);
-		await vi.waitFor(() => expect(positioner.getAttribute("style")).toContain("opacity: 1"));
-		expect(positioner.getAttribute("style")).toContain("top: 100px");
+		await render(PopoverDemo);
+		await userEvent.tap(screen.getByTestId("outer-trigger"));
+		expect(screen.getByTestId("outer-positioner")).toHaveStyle({ opacity: "0" });
+		await userEvent.tap(screen.getByTestId("outer-trigger"));
+		expect(await openOuter()).toHaveStyle({ opacity: "1", top: "100px" });
 	});
 
 	it("follows its trigger when the page scrolls", async () => {
-		const { lynx } = await render(PopoverDemo);
-		const positioner = await openOuter(lynx);
-		await vi.waitFor(() => expect(positioner.getAttribute("style")).toContain("top: 100px"));
-		lynx.setBoundingClientRect(byId("outer-trigger"), {
-			left: 24,
-			top: 10,
-			width: 160,
-			height: 40,
+		await render(PopoverDemo);
+		const positioner = await openOuter();
+		const trigger = screen.getByTestId("outer-trigger");
+		hostApp.answer("boundingClientRect", (_, element) => {
+			return element === trigger
+				? { left: 24, top: 10, width: 160, height: 40 }
+				: { left: 0, top: 0, width: 200, height: 120 };
 		});
-		await fireEvent(byId("page"), "scroll", { detail: { scrollTop: 50 } });
-		await vi.waitFor(() => expect(positioner.getAttribute("style")).toContain("top: 50px"));
+		await userEvent.scrollTo(screen.getByTestId("page"), { y: 50 });
+		expect(positioner).toHaveStyle({ top: "50px" });
 	});
 
 	it("doesn't measure again when it is reported at a new place, the same size", async () => {
-		const { lynx } = await render(PopoverDemo);
-		const positioner = await openOuter(lynx);
-		await vi.waitFor(() => expect(positioner.getAttribute("style")).toContain("top: 100px"));
-		const measured = () =>
-			lynx.invocations.filter(({ method }) => method === "boundingClientRect").length;
-		const before = measured();
-		await report(positioner, { left: 5, top: 100, width: 200, height: 120 });
-		expect(measured()).toBe(before);
+		await render(PopoverDemo);
+		const positioner = await openOuter();
+		const measure = vi.fn();
+		hostApp.answer("boundingClientRect", measure);
+		await fireEvent.layout(positioner, { left: 5, top: 100, width: 200, height: 120 });
+		expect(measure).not.toHaveBeenCalled();
 	});
 
 	it("passes its state to its children", async () => {
-		const { lynx } = await render(PopoverParts, { props: { align: "start" } });
-		await openOuter(lynx);
-		expect(byId("positioner-state").textContent).toBe("bottom start");
+		await render(PopoverParts, { props: { align: "start" } });
+		await openOuter();
+		expect(screen.getByTestId("positioner-state")).toHaveTextContent("bottom start");
 	});
 
 	it("places with its side offset and alignment", async () => {
-		const { lynx } = await render(PopoverParts, { props: { sideOffset: 8, align: "start" } });
-		const positioner = await openOuter(lynx);
-		await vi.waitFor(() => expect(positioner.getAttribute("style")).toContain("top: 108px"));
-		expect(positioner.getAttribute("style")).toContain("left: 24px");
+		await render(PopoverParts, { props: { sideOffset: 8, align: "start" } });
+		expect(await openOuter()).toHaveStyle({ top: "108px", left: "24px" });
 	});
 
 	it("places against its anchor", async () => {
-		const { lynx } = await render(PopoverParts, { props: { anchored: true } });
-		lynx.setBoundingClientRect(byId("anchor"), { left: 100, top: 300, width: 100, height: 40 });
-		const positioner = await openOuter(lynx);
-		await vi.waitFor(() => expect(positioner.getAttribute("style")).toContain("top: 340px"));
+		await render(PopoverParts, { props: { anchored: true } });
+		const anchor = { left: 100, top: 300, width: 100, height: 40 };
+		await fireEvent.layout(screen.getByTestId("anchor"), anchor);
+		expect(await openOuter()).toHaveStyle({ top: "340px" });
 	});
 
 	it("follows its anchor's layout shifts", async () => {
-		const { lynx } = await render(PopoverParts);
-		const positioner = await openOuter(lynx);
-		await vi.waitFor(() => expect(positioner.getAttribute("style")).toContain("top: 100px"));
-		await report(byId("outer-trigger"), { left: 24, top: 160, width: 160, height: 40 }, lynx);
-		await vi.waitFor(() => expect(positioner.getAttribute("style")).toContain("top: 200px"));
+		await render(PopoverParts);
+		const positioner = await openOuter();
+		expect(positioner).toHaveStyle({ top: "100px" });
+		await fireEvent.layout(screen.getByTestId("outer-trigger"), LOWER);
+		expect(positioner).toHaveStyle({ top: "200px" });
 	});
 
 	it("doesn't follow its anchor's layout shifts with disableAnchorTracking", async () => {
-		const { lynx } = await render(PopoverParts, { props: { disableAnchorTracking: true } });
-		const positioner = await openOuter(lynx);
-		await vi.waitFor(() => expect(positioner.getAttribute("style")).toContain("top: 100px"));
-		const measured = () =>
-			lynx.invocations.filter(({ method }) => method === "boundingClientRect").length;
-		const before = measured();
-		await report(byId("outer-trigger"), { left: 24, top: 160, width: 160, height: 40 }, lynx);
-		expect(measured()).toBe(before);
+		await render(PopoverParts, { props: { disableAnchorTracking: true } });
+		const positioner = await openOuter();
+		await fireEvent.layout(screen.getByTestId("outer-trigger"), LOWER);
+		expect(positioner).toHaveStyle({ top: "100px" });
 	});
 });

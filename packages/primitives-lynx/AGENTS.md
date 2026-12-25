@@ -1,15 +1,14 @@
 # @sohedra/primitives-lynx
 
 The components on Lynx: Svelte parts over core's stores, on Lynx's background thread through the
-binding (`@sohedra/lynx`). Private.
+binding (`@sohedra/svelte-lynx`). Private.
 
 - Start from the web twin of what you change. A part reads its store and wires Lynx's elements;
   decisions stay in core. A new part or unit: `packages/primitives-core/ARCHITECTURE.md` § Parts and
-  § Rules; a change near the binding: `packages/lynx/AGENTS.md`. Follow the web's names:
-  `src/components/<x>/<x>-<part>.svelte`, `src/foundation/<job>/`.
+  § Rules. Follow the web's names: `src/components/<x>/<x>-<part>.svelte`, `src/foundation/<job>/`.
 - Lynx's rules: no element `bind:` other than `bind:this`, transitions, `on:`, `{@html}` or
   `<svelte:window>`; no DOM names (`tsconfig.json` has no DOM library). Lynx's elements, events and
-  attributes come from `@sohedra/lynx/elements`.
+  attributes come from `@sohedra/svelte-lynx`.
 - **Layout is pushed, not read.** Lynx reports a box with `layoutchange`, kept in
   `foundation/kernel` for core's synchronous reads; a placement measures with `boundingClientRect`,
   which answers asynchronously. A page sets `keepPage` and `keepScroll` on its scrolling root.
@@ -23,9 +22,10 @@ binding (`@sohedra/lynx`). Private.
   roving item `useRovingFocusItem` (the arrows, Home and End), with W3C key names
   (`foundation/press`, `foundation/move`). Each focusable element feeds the focus record itself
   (`useFocusRecord`): Lynx's focus and blur don't bubble.
-- **Taps reach a popup's dismissal at the page's `root`**, capture and bubble. The binding hands
+- **Taps reach a popup's dismissal at the binding's `page`**, capture and bubble. The binding hands
   each listener its own copy of an event, so `sameTap` maps the copies of one tap to one object.
 - **Tests** (`tests/components/<x>/`, `tests/foundation/<job>/`, helpers in `tests/kit/`) run on the
-  binding's engine fake in Node; they play Lynx's layout with `report()`. No phone run is part of
-  `test`. `tsconfig.tests.json` checks them with the DOM library, as the fake's elements are the
-  DOM's.
+  binding's fake Lynx in Node, with `@sohedra/svelte-lynx/testing`; they play Lynx's layout with
+  `fireEvent.layout()`. `screen` leaves out what is hidden: hold an element from before, or read its
+  parent's `children`. No phone run is part of `test`. `tsconfig.tests.json` checks them with Node's
+  globals, which `src` must do without.

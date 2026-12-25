@@ -782,9 +782,9 @@ commands and modes are in [CONTRIBUTING.md § Tests](../../CONTRIBUTING.md#tests
   checks the server output, and `<x>.hydration.test.ts`, which fails on any mismatch warning.
   `tests/index.exports.test.ts` checks every entry's exports from one table. Engines are gated with
   `it.skipIf(…)` and a reason, never by file name.
-- **Lynx** runs on the binding's engine fake with `svelteLynx()` and `@sohedra/lynx/testing`, and
-  plays Lynx's layout with `report()` (`tests/kit/kit-layout.ts`). What only a phone shows (layout,
-  animation, real touches, screen readers) is checked on the playground with Lynx Explorer.
+- **Lynx** runs on a fake Lynx with `svelteLynx()` and `@sohedra/svelte-lynx/testing`, and plays
+  Lynx's layout with `fireEvent.layout()`. What only a phone shows (layout, animation, real touches,
+  screen readers) is checked on the playground with Lynx Explorer.
 - **Shared suites** write a family's cases once, in the family's words; each member runs the suite
   with its own setup, whose type says what the fixture must contain. They live in each platform's
   `tests/conformance/`: the part contract every part runs (`describeConformance`; on the web the

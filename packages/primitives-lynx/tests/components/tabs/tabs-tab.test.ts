@@ -1,21 +1,20 @@
 // Tabs.Tab on Lynx: a tap activates it, and so do Enter and Space from a keyboard, which moves
 // focus between tabs with the arrows; its content reads its state; a disabled tab stays inactive.
-import { fireEvent, render, screen } from "@sohedra/lynx/testing";
-import { describe, expect, it } from "vitest";
+import { fireEvent, hostApp, render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
+import { describe, expect, it, vi } from "vitest";
 
 import { lynxPlatform } from "../../../src/foundation/kernel/index.js";
 import type { TabsRootChangeEventDetails, TabsTabValue } from "../../../src/index.js";
-import { byId } from "../../kit/kit-layout.js";
 import TabsDemo from "./fixtures/tabs-demo.svelte";
 
 describe("Tabs.Tab", () => {
 	it("activates on a tap, and gives its content its state", async () => {
 		const changes: { value: TabsTabValue; details: TabsRootChangeEventDetails }[] = [];
 		await render(TabsDemo, { props: { changes } });
-		expect(screen.getByText("ONE")).toBeTruthy();
-		await fireEvent.tap(byId("three"));
-		expect(screen.getByText("THREE")).toBeTruthy();
-		expect(screen.getByText("One")).toBeTruthy();
+		expect(screen.getByTestId("one")).toHaveTextContent("ONE");
+		await userEvent.tap(screen.getByRole("button", { name: "Three" }));
+		expect(screen.getByTestId("three")).toHaveTextContent("THREE");
+		expect(screen.getByTestId("one")).toHaveTextContent("One");
 		expect(changes.map(({ value, details }) => [value, details.reason])).toEqual([
 			["one", "initial"],
 			["three", "none"],
@@ -24,46 +23,48 @@ describe("Tabs.Tab", () => {
 
 	it("stays inactive on a tap while disabled", async () => {
 		await render(TabsDemo);
-		await fireEvent.tap(byId("two"));
-		expect(screen.getByText("ONE")).toBeTruthy();
-		expect(screen.getByText("Two")).toBeTruthy();
+		await userEvent.tap(screen.getByTestId("two"));
+		expect(screen.getByTestId("one")).toHaveTextContent("ONE");
+		expect(screen.getByTestId("two")).toHaveTextContent("Two");
 	});
 
 	it("tells assistive technology it is a button, whatever its state", async () => {
 		await render(TabsDemo);
-		for (const id of ["one", "two", "three"]) {
-			expect(byId(id).getAttribute("accessibility-traits")).toBe("button");
-		}
+		const buttons = screen.getAllByRole("button");
+		expect(buttons.map(({ text }) => text)).toEqual(["ONE", "Two", "Three"]);
 	});
 
 	it("activates on Enter and on Space", async () => {
 		await render(TabsDemo);
-		await fireEvent.keydown(byId("three"), { key: "Enter" });
-		expect(screen.getByText("THREE")).toBeTruthy();
-		await fireEvent.keydown(byId("one"), { key: " " });
-		expect(screen.getByText("ONE")).toBeTruthy();
+		await fireEvent(screen.getByTestId("three"), "keydown", { key: "Enter" });
+		expect(screen.getByTestId("three")).toHaveTextContent("THREE");
+		await fireEvent(screen.getByTestId("one"), "keydown", { key: " " });
+		expect(screen.getByTestId("one")).toHaveTextContent("ONE");
 	});
 
 	it("moves focus to the next tab with an arrow key", async () => {
-		const { lynx } = await render(TabsDemo);
-		await fireEvent.focus(byId("one"));
-		await fireEvent.keydown(byId("one"), { key: "ArrowRight" });
-		const focused = lynx.invocations.filter(({ method }) => method === "setFocus");
-		expect(focused.map(({ element }) => element.id)).toEqual(["two"]);
-		expect(screen.getByText("ONE")).toBeTruthy();
+		await render(TabsDemo);
+		const focused = vi.fn();
+		hostApp.answer("setFocus", focused);
+		const one = screen.getByTestId("one");
+		await fireEvent(one, "focus");
+		await fireEvent(one, "keydown", { key: "ArrowRight" });
+		expect(focused.mock.calls).toEqual([[{ focus: true }, screen.getByTestId("two")]]);
+		expect(one).toHaveTextContent("ONE");
 	});
 
 	it("records focus and its loss, and activates on focus when the list says so", async () => {
 		await render(TabsDemo, { props: { activateOnFocus: true } });
-		await fireEvent.focus(byId("three"));
+		const three = screen.getByTestId("three");
+		await fireEvent(three, "focus");
 		expect(lynxPlatform.focus.record.element).not.toBeNull();
-		expect(screen.getByText("THREE")).toBeTruthy();
-		await fireEvent.blur(byId("three"));
+		expect(three).toHaveTextContent("THREE");
+		await fireEvent(three, "blur");
 		expect(lynxPlatform.focus.record.element).toBeNull();
 	});
 
 	it("takes keyboard focus even while disabled", async () => {
 		await render(TabsDemo);
-		expect(byId("two").getAttribute("focusable")).toBe("true");
+		expect(screen.getByTestId("two").attribute("focusable")).toBe(true);
 	});
 });

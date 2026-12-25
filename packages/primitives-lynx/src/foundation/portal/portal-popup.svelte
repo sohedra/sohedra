@@ -4,7 +4,7 @@
   removing an overlay nested in another's. The overlay lets a tap through wherever the popup isn't.
 -->
 <script lang="ts" module>
-	import { systemInfo, type PlatformType } from "@sohedra/lynx/host";
+	import { systemInfo, type PlatformType } from "@sohedra/svelte-lynx";
 
 	// A phone's overlay handles a touch only inside its child's box, so the view fills the screen and
 	// lets a tap through; a desktop's passes presses on, and that view would take them all.
@@ -13,13 +13,13 @@
 </script>
 
 <script lang="ts">
-	import type { LynxElements } from "@sohedra/lynx/elements";
+	import type { LynxElements } from "@sohedra/svelte-lynx";
 	import type { Snippet } from "svelte";
 
 	let { view, children }: { view: Omit<LynxElements["view"], "children">; children: Snippet } =
 		$props();
 
-	const phone = PHONES.includes(systemInfo.current.platform);
+	const phone = PHONES.includes(systemInfo.platform);
 	const fill = phone
 		? "width: 100vw; height: 100vh; overflow: visible"
 		: "position: absolute; left: 0; top: 0; overflow: visible";

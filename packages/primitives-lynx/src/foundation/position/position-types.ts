@@ -1,4 +1,3 @@
-import type { LynxElements, LynxNode } from "@sohedra/lynx/elements";
 import type {
 	Align,
 	CollisionAvoidance,
@@ -6,6 +5,7 @@ import type {
 	Padding,
 	Side,
 } from "@sohedra/primitives-core/foundation/position";
+import type { LynxElements, LynxElement } from "@sohedra/svelte-lynx";
 
 import type { SohedraComponentProps } from "../kernel/index.js";
 
@@ -30,7 +30,7 @@ export interface AnchoredPositionerProps<State> extends SohedraComponentProps<
 	 * An element to position the popup against. By default, the popup is positioned against the
 	 * trigger.
 	 */
-	anchor?: LynxNode | null | undefined;
+	anchor?: LynxElement | null | undefined;
 	/**
 	 * Which side of the anchor element to align the popup against. May automatically change to
 	 * avoid collisions.
