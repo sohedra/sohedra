@@ -8,6 +8,10 @@ export default defineConfig(({ mode }) => {
 	process.env.SVELTE_ASYNC = String(mode === "async");
 	return {
 		plugins: [svelteLynx()],
-		test: { include: ["tests/**/*.test.ts"] },
+		test: {
+			include: ["tests/**/*.test.ts"],
+			// A file's first `render` compiles the main thread's copy: about 5 s on a busy CI machine.
+			testTimeout: 20_000,
+		},
 	};
 });
