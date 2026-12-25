@@ -213,7 +213,10 @@ function specifierResolver(root: string): (from: string, specifier: string) => s
 			);
 			if (wildcard === undefined) return undefined;
 			return asFile(
-				join(owner.dir, wildcard[1].replace("*", specifier.slice(wildcard[0].length - 1))),
+				join(
+					owner.dir,
+					wildcard[1].replaceAll("*", () => specifier.slice(wildcard[0].length - 1)),
+				),
 			);
 		}
 		return undefined;
