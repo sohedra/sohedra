@@ -29,11 +29,6 @@
 	InCompositeContext.set(true);
 
 	// 4. Own wiring
-	// Spread, as svelte-check lowercases an attribute written on an element.
-	const layout = $derived({
-		flexDirection: list.root.orientation === "vertical" ? ("column" as const) : ("row" as const),
-	});
-
 	const layoutWatch = attachTabsListLayout(list);
 
 	function attach(node: OpenTUIElement) {
@@ -49,4 +44,8 @@
 	}
 </script>
 
-<box {...layout} {...rest} {@attach attach}>{@render children?.({ state: list.state })}</box>
+<box
+	flexDirection={list.root.orientation === "vertical" ? "column" : "row"}
+	{...rest}
+	{@attach attach}>{@render children?.({ state: list.state })}</box
+>

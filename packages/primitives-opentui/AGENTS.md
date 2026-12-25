@@ -17,13 +17,11 @@ binding `@sohedra/opentui`. Private.
 - **State reaches `children`:** a terminal has no styling attributes, so every part renders
   `children` with `{ state }`, as the web's parts do, and the content styles itself from it.
   Tabs.Indicator places its box over the active tab, measured in cells after each resize.
-- **A popup** draws in a layer the binding's `mount` puts at the renderer's root (Popover.Portal),
-  placed in cells with the screen as its boundary (`foundation/position`), again after each resize
-  of the screen, the popup or its anchor. Its Root hears Escape on the renderer's keys, which reach
-  the app's listeners before the focused element (claims prepended, answers appended), and presses
-  at the root element they bubble to; a press on a cell no box covers reaches nothing.
-- An attribute written on an element is lowercased by svelte-check: a camelCase one is spread
-  (`{...layout}`).
+- **A popup** draws in the binding's `<Portal>`, at the renderer's root (Popover.Portal), placed in
+  cells with the screen as its boundary (`foundation/position`), again after each resize of the
+  screen, the popup or its anchor. Its Root hears Escape on the renderer's keys, which reach the
+  app's listeners before the focused element (claims prepended, answers appended), and presses at
+  the root element they bubble to; a press on a cell no box covers reaches nothing.
 - **Tests** (`tests/components/<x>/`, `tests/foundation/<unit>/`) draw on OpenTUI's test renderer
   and drive it with its mock keys and mouse, in Node with Vitest; components compile through the
   binding's renderer (`vitest.config.ts`). A click finds its renderable in the last frame drawn, so
