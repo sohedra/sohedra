@@ -1,7 +1,7 @@
 {
-	// As the binding's README has an app's: its base, with `@sohedra/lynx-polyfill` imported first
-	// in the entry for the web's globals.
-	"extends": "@sohedra/lynx/tsconfig",
+	// How TypeScript reads `.svelte` files.
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
+	"extends": "@sohedra/svelte-lynx/tsconfig",
 	"svelteOptions": { "namespace": "svelteLynx" },
 	"include": ["src"]
 }

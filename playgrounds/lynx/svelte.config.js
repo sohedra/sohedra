@@ -1,3 +1,3 @@
-import { defineConfig } from "@sohedra/lynx/config/svelte";
+import { defineConfig } from "@sohedra/svelte-lynx/svelte-config";
 
 export default defineConfig();

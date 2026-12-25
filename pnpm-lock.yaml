@@ -697,27 +697,33 @@ importers:
   playgrounds/lynx:
     dependencies:
       svelte:
-        specifier: ~5.61.0
-        version: 5.61.0
+        specifier: catalog:svelte
+        version: 5.63.0
     devDependencies:
       '@lynx-js/qrcode-rsbuild-plugin':
         specifier: ^0.7.5
-        version: 0.7.5(@lynx-js/rspeedy@0.19.3(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)(core-js@3.51.0)(csso@5.0.5)(lightningcss@1.33.0)(tslib@2.9.1)(typescript@6.0.3)(webpack@5.113.0(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0)))(@rsbuild/core@2.3.10(core-js@3.51.0))
+        version: 0.7.5(@lynx-js/rspeedy@0.19.3(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)(core-js@3.51.0)(csso@5.0.5)(lightningcss@1.33.0)(tslib@2.9.1)(typescript@7.1.2)(webpack@5.113.0(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0)))(@rsbuild/core@2.3.10(core-js@3.51.0))
       '@lynx-js/rspeedy':
         specifier: ^0.19.3
-        version: 0.19.3(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)(core-js@3.51.0)(csso@5.0.5)(lightningcss@1.33.0)(tslib@2.9.1)(typescript@6.0.3)(webpack@5.113.0(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0))
-      '@sohedra/lynx':
-        specifier: workspace:*
-        version: link:../../packages/lynx
+        version: 0.19.3(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)(core-js@3.51.0)(csso@5.0.5)(lightningcss@1.33.0)(tslib@2.9.1)(typescript@7.1.2)(webpack@5.113.0(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0))
       '@sohedra/lynx-polyfill':
         specifier: workspace:*
         version: link:../../modules/lynx-polyfill
+      '@sohedra/svelte-lynx':
+        specifier: workspace:*
+        version: link:../../packages/binding-lynx
+      '@sveltejs/ts-content-mapper':
+        specifier: catalog:svelte
+        version: 0.2.2(svelte@5.63.0)(typescript@7.1.2)
       '@types/node':
-        specifier: ^26.6.12
+        specifier: 'catalog:'
         version: 26.6.12
+      svelte-check:
+        specifier: catalog:svelte
+        version: 4.8.2(picomatch@4.0.7)(svelte@5.63.0)(typescript@7.1.2)
       typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
+        specifier: 'catalog:'
+        version: 7.1.2
 
   playgrounds/opentui:
     devDependencies:
@@ -4999,9 +5005,9 @@ snapshots:
       entities: 8.1.0
       htmlparser2: 12.0.0
 
-  '@lynx-js/qrcode-rsbuild-plugin@0.7.5(@lynx-js/rspeedy@0.19.3(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)(core-js@3.51.0)(csso@5.0.5)(lightningcss@1.33.0)(tslib@2.9.1)(typescript@6.0.3)(webpack@5.113.0(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0)))(@rsbuild/core@2.3.10(core-js@3.51.0))':
+  '@lynx-js/qrcode-rsbuild-plugin@0.7.5(@lynx-js/rspeedy@0.19.3(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)(core-js@3.51.0)(csso@5.0.5)(lightningcss@1.33.0)(tslib@2.9.1)(typescript@7.1.2)(webpack@5.113.0(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0)))(@rsbuild/core@2.3.10(core-js@3.51.0))':
     optionalDependencies:
-      '@lynx-js/rspeedy': 0.19.3(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)(core-js@3.51.0)(csso@5.0.5)(lightningcss@1.33.0)(tslib@2.9.1)(typescript@6.0.3)(webpack@5.113.0(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0))
+      '@lynx-js/rspeedy': 0.19.3(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)(core-js@3.51.0)(csso@5.0.5)(lightningcss@1.33.0)(tslib@2.9.1)(typescript@7.1.2)(webpack@5.113.0(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0))
       '@rsbuild/core': 2.3.10(core-js@3.51.0)
 
   '@lynx-js/rsbuild-plugin@0.3.1(@rsbuild/core@2.3.10(core-js@3.51.0))(csso@5.0.5)(lightningcss@1.33.0)(tslib@2.9.1)(webpack@5.113.0(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0))':
@@ -5089,6 +5095,29 @@ snapshots:
       '@rsdoctor/core': 2.0.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)
     optionalDependencies:
       typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@lynx-js/animax'
+      - '@lynx-js/lynx-core'
+      - '@module-federation/runtime-tools'
+      - '@parcel/css'
+      - '@rspack/core'
+      - '@swc/css'
+      - '@types/node'
+      - clean-css
+      - core-js
+      - csso
+      - esbuild
+      - lightningcss
+      - tslib
+      - webpack
+
+  '@lynx-js/rspeedy@0.19.3(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)(core-js@3.51.0)(csso@5.0.5)(lightningcss@1.33.0)(tslib@2.9.1)(typescript@7.1.2)(webpack@5.113.0(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0))':
+    dependencies:
+      '@lynx-js/rsbuild-plugin': 0.3.1(@rsbuild/core@2.3.3(core-js@3.51.0))(csso@5.0.5)(lightningcss@1.33.0)(tslib@2.9.1)(webpack@5.113.0(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0))
+      '@rsbuild/core': 2.3.3(core-js@3.51.0)
+      '@rsdoctor/core': 2.0.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)
+    optionalDependencies:
+      typescript: 7.1.2
     transitivePeerDependencies:
       - '@lynx-js/animax'
       - '@lynx-js/lynx-core'
