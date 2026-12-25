@@ -9,7 +9,6 @@ import {
 	initialPosition,
 	keepsPlacement,
 	logicalSide,
-	measureFromFarEdges,
 	movesToOtherTrigger,
 	requestedPlacement,
 	roundToDevicePixels,
@@ -17,6 +16,7 @@ import {
 } from "../../../src/foundation/position/index.js";
 import {
 	collisionPlan,
+	farEdges,
 	flipPadding,
 	getSideAxis,
 	isAnchorHidden,
@@ -198,27 +198,12 @@ describe("measuring", () => {
 		expect(isAnchorHidden({ x: 0, y: 0, width: 0, height: 0 }, none)).toBe(true);
 	});
 
-	it("measures from the far edges on the left and top sides", () => {
+	it("keeps the far edge on the left and top sides", () => {
 		const popup = { width: 100, height: 50 };
-		const container = { width: 800, height: 600 };
-		expect(measureFromFarEdges("bottom", { x: 10, y: 20 }, popup, container)).toEqual({
-			x: 10,
-			y: 20,
-			sideX: "left",
-			sideY: "top",
-		});
-		expect(measureFromFarEdges("top", { x: 10, y: 20 }, popup, container)).toEqual({
-			x: 10,
-			y: 530,
-			sideX: "left",
-			sideY: "bottom",
-		});
-		expect(measureFromFarEdges("left", { x: 10, y: 20 }, popup, container)).toEqual({
-			x: 690,
-			y: 20,
-			sideX: "right",
-			sideY: "top",
-		});
+		expect(farEdges("bottom", { x: 10, y: 20 }, popup)).toEqual({});
+		expect(farEdges("right", { x: 10, y: 20 }, popup)).toEqual({});
+		expect(farEdges("top", { x: 10, y: 20 }, popup)).toEqual({ bottom: 70 });
+		expect(farEdges("left", { x: 10, y: 20 }, popup)).toEqual({ right: 110 });
 	});
 });
 
@@ -351,6 +336,14 @@ describe("samePosition", () => {
 		expect(samePosition(position, { ...position })).toBe(true);
 		expect(samePosition(position, { ...position, x: 1 })).toBe(false);
 		expect(samePosition(position, { ...position, availableHeight: 10 })).toBe(false);
+		expect(samePosition(position, { ...position, farEdges: {} })).toBe(false);
+		expect(samePosition({ ...position, farEdges: {} }, { ...position, farEdges: {} })).toBe(true);
+		expect(
+			samePosition(
+				{ ...position, farEdges: { right: 1 } },
+				{ ...position, farEdges: { right: 2 } },
+			),
+		).toBe(false);
 		expect(
 			samePosition(
 				{ ...position, transformOrigin: { x: { px: 1 }, y: { percent: 100, px: 2 } } },

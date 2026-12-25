@@ -4,7 +4,7 @@ import type {
 	TooltipDelayGroupProps,
 	TooltipDelayGroupDeps,
 	TooltipDelayGroupMember,
-	TooltipDelayGroupCurrent,
+	TooltipDelayGroupSession,
 } from "./tooltip-types.js";
 
 /**
@@ -20,9 +20,9 @@ export class TooltipDelayGroup {
 
 	// 2. Owned objects
 	readonly #timeout: Timeout;
-	// The open member and its id: bookkeeping nothing renders.
-	#currentId: string | null = null;
-	#current: TooltipDelayGroupCurrent | null = null;
+	// The tooltip keeping the group active, through the timeout after it closed too: bookkeeping
+	// nothing renders.
+	#session: TooltipDelayGroupSession | null = null;
 
 	/** Pure: reads no context. `props` is called when a delay is asked for. */
 	constructor(props: () => TooltipDelayGroupProps, deps: TooltipDelayGroupDeps) {
@@ -34,7 +34,7 @@ export class TooltipDelayGroup {
 	// 3. State
 	/** The id of the member keeping the group active, if any. */
 	get activeId(): string | null {
-		return this.#currentId;
+		return this.#session?.id ?? null;
 	}
 
 	/**
@@ -43,7 +43,7 @@ export class TooltipDelayGroup {
 	 */
 	openDelay(triggerDelay: number | undefined, fallback: number): number {
 		return groupOpenDelay(
-			this.hasProvider && this.#currentId != null,
+			this.hasProvider && this.#session !== null,
 			triggerDelay,
 			this.#props().delay,
 			fallback,
@@ -59,55 +59,64 @@ export class TooltipDelayGroup {
 	}
 
 	// 4. Intents
-	#unset(): void {
-		this.#current?.setInstantPhase(false);
-		this.#currentId = null;
-		this.#current = null;
+	// A member opened: it becomes the active one; a different previous one closes, and both skip
+	// their transitions.
+	#open(member: TooltipDelayGroupMember): TooltipDelayGroupSession {
+		const previous = this.#session;
+		const session = { id: member.id, popup: member.capture() };
+		// During the timeout, the previous popup may have reopened in another group.
+		const reopened = this.#timeout.isStarted() && previous !== null && previous.popup.open;
 		this.#timeout.clear();
+		this.#session = session;
+		const instant = previous !== null && previous.id !== session.id;
+		session.popup.setInstantPhase(instant);
+		if (instant && !reopened) {
+			previous.popup.setInstantPhase(true);
+			previous.popup.closeForSibling();
+		}
+		return session;
 	}
 
-	// A member closed: the group stays active for `timeout`, unless another member took over.
-	// Returns what to do when the member's open state next changes (or it unmounts).
-	#memberClosed(member: TooltipDelayGroupMember): ((open: boolean) => void) | undefined {
-		if (!this.#currentId || this.#currentId !== member.id) {
-			return undefined;
+	// A member closed: the group stays active for `timeout`, unless another member took over or the
+	// popup moved to another trigger, still open.
+	#close(session: TooltipDelayGroupSession): void {
+		if (this.#session !== session) {
+			return;
 		}
-		member.setInstantPhase(false);
-		const timeoutMs = this.#props().timeout;
-		if (!timeoutMs) {
-			this.#unset();
-			return undefined;
+		if (session.popup.open) {
+			this.#session = null;
+			return;
 		}
-		const closingId = member.id;
-		this.#timeout.start(timeoutMs, () => {
-			if (member.popupOpen || (this.#currentId && this.#currentId !== closingId)) {
-				return;
-			}
-			this.#unset();
+		session.popup.setInstantPhase(false);
+		this.#startTimeout();
+	}
+
+	#startTimeout(): void {
+		const { timeout } = this.#props();
+		if (!timeout) {
+			this.#timeout.clear();
+			this.#session = null;
+			return;
+		}
+		this.#timeout.start(timeout, () => {
+			this.#session = null;
 		});
-		return (open) => {
-			if (open || this.#currentId !== closingId) {
-				this.#timeout.clear();
-			}
-		};
 	}
 
-	// A member opened: it becomes the group's current one; a different previous one closes, and
-	// both skip their transitions.
-	#memberOpened(member: TooltipDelayGroupMember): void {
-		const previous = this.#current;
-		const previousId = this.#currentId;
-		this.#timeout.clear();
-		this.#current = member.capture();
-		this.#currentId = member.id;
-		if (previousId !== null && previousId !== member.id) {
-			member.setInstantPhase(true);
-			previous?.setInstantPhase(true);
-			previous?.closeForSibling();
-		} else {
-			member.setInstantPhase(false);
-			previous?.setInstantPhase(false);
-		}
+	// 5. Lifetime
+	/** Starts the group's effects. Call once, while the Provider initialises. */
+	connect(): void {
+		// A `timeout` that changes after a close starts over with its new length.
+		watch(
+			() => this.#props().timeout,
+			() => {
+				if (this.#timeout.isStarted()) {
+					this.#startTimeout();
+				}
+			},
+		);
+		// The pending timeout never outlives the Provider.
+		$effect(() => this.#timeout.clear);
 	}
 
 	/**
@@ -115,39 +124,28 @@ export class TooltipDelayGroup {
 	 * once by a trigger's store, from its `connect()`.
 	 */
 	register(member: TooltipDelayGroupMember): () => void {
-		// The member's open state as the watch last saw it. The unmount teardown reads this, never
+		// The member's session while it is open. The unmount teardown reads this, never
 		// `member.open`: a teardown read of state derived from an unbound `$bindable` `open`, in the
 		// flush that wrote it, leaves that state stale (sveltejs/svelte#19099).
-		let lastOpen = member.open;
-		let afterClose: ((open: boolean) => void) | undefined;
+		let session: TooltipDelayGroupSession | null = null;
 		// The group follows the member's open state.
 		watch(
 			() => member.open,
 			(open) => {
-				lastOpen = open;
-				afterClose?.(open);
-				afterClose = undefined;
 				if (open) {
-					this.#memberOpened(member);
-				} else {
-					afterClose = this.#memberClosed(member);
+					session = this.#open(member);
+				} else if (session) {
+					this.#close(session);
+					session = null;
 				}
 			},
 		);
 
-		// An unmounting member releases the group, and resets it if it was open.
+		// A member that unmounts while open releases the group.
 		return () => {
-			afterClose?.(lastOpen);
-			afterClose = undefined;
-			if (this.#currentId !== member.id) {
-				return;
+			if (session && this.#session === session) {
+				this.#session = null;
 			}
-			this.#current = null;
-			if (!lastOpen) {
-				return;
-			}
-			this.#currentId = null;
-			this.#timeout.clear();
 		};
 	}
 }

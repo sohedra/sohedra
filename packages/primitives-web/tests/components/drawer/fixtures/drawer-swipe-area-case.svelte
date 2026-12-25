@@ -32,6 +32,9 @@
 		popupProps = {},
 		withClose = false,
 		scroller,
+		scrollerDir,
+		scrollerStyle = "",
+		scrollWidth = 1000,
 	}: {
 		rootProps?: Partial<DrawerRootProps>;
 		onOpenChange?: (open: boolean, details: DrawerRootChangeEventDetails) => void;
@@ -48,6 +51,10 @@
 		popupProps?: Partial<DrawerPopupProps>;
 		withClose?: boolean;
 		scroller?: "x" | "y";
+		/** The "x" scroller's `dir`, its styles over the default ones, and its content's width. */
+		scrollerDir?: "ltr" | "rtl";
+		scrollerStyle?: string;
+		scrollWidth?: number;
 	} = $props();
 </script>
 
@@ -65,8 +72,12 @@
 	<Drawer.Root {onOpenChange} {...rootProps}>
 		{#if onStore}<StoreProbe {onStore} />{/if}
 		{#if scroller === "x"}
-			<div data-testid="scroll" style="width: 200px; overflow-x: auto">
-				<div style="width: 1000px">{@render swipeArea()}</div>
+			<div
+				data-testid="scroll"
+				dir={scrollerDir}
+				style="width: 200px; overflow-x: auto; {scrollerStyle}"
+			>
+				<div style="width: {scrollWidth}px; flex-shrink: 0">{@render swipeArea()}</div>
 			</div>
 		{:else if scroller === "y"}
 			<div data-testid="scroll" style="height: 200px; overflow-y: auto">

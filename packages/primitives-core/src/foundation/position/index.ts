@@ -5,12 +5,12 @@ export { measuredArrow, positionerMiddleware } from "./position-positioner-middl
 export { PositionerStore } from "./position-positioner-store.svelte.js";
 export {
 	DROPDOWN_COLLISION_AVOIDANCE,
+	farEdges,
 	getAlignment,
 	getSide,
 	initialPosition,
 	keepsPlacement,
 	logicalSide,
-	measureFromFarEdges,
 	movesToOtherTrigger,
 	POSITIONER_DEFAULTS,
 	requestedPlacement,
@@ -27,6 +27,7 @@ export type {
 	OffsetFunction,
 	OriginOffset,
 	Padding,
+	FarEdges,
 	PhysicalSide,
 	MeasuredPosition,
 	PositionPlacement,

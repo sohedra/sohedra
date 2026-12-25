@@ -1,5 +1,5 @@
 // Tooltip's store, rules, delay group, handle and types, as the platforms import them.
-export { DEFAULT_DELAY_GROUP, TooltipDelayGroup } from "./tooltip-delay-group.js";
+export { DEFAULT_DELAY_GROUP, TooltipDelayGroup } from "./tooltip-delay-group.svelte.js";
 export { createTooltipHandle, TooltipHandle } from "./tooltip-handle.js";
 export {
 	groupCloseDelay,
@@ -27,7 +27,6 @@ export type {
 	TooltipTrackCursorAxis,
 	TooltipTriggerState,
 	TooltipViewportState,
-	TooltipDelayGroupCurrent,
 	TooltipDelayGroupMember,
 	TooltipDelayGroupDeps,
 	TooltipDelayGroupProps,

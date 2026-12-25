@@ -37,13 +37,14 @@ export function positionerStyle(
 		// `autofocus` can't scroll the page.
 		declarations.push("position: fixed", "top: 0px", "left: 0px");
 	} else {
-		if (position.sides) {
+		if (position.farEdges) {
 			// Placed from the edges that keep the popup's anchored side fixed while a Viewport
-			// resizes it.
+			// resizes it. The percentage follows the containing block, whatever the pinch zoom.
+			const { right, bottom } = position.farEdges;
 			declarations.push(
 				`position: ${positionMethod}`,
-				`${position.sides.sideX}: ${position.x}px`,
-				`${position.sides.sideY}: ${position.y}px`,
+				right === undefined ? `left: ${position.x}px` : `right: calc(100% - ${right}px)`,
+				bottom === undefined ? `top: ${position.y}px` : `bottom: calc(100% - ${bottom}px)`,
 			);
 		} else {
 			declarations.push(`position: ${positionMethod}`, "left: 0px", "top: 0px");

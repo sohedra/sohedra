@@ -20,9 +20,11 @@
 	}: TooltipProviderProps = $props();
 
 	// 2. Store and context
-	TooltipProviderContext.set(
-		new TooltipDelayGroup(() => ({ delay, closeDelay, timeout }), { scheduler: webScheduler }),
-	);
+	const group = new TooltipDelayGroup(() => ({ delay, closeDelay, timeout }), {
+		scheduler: webScheduler,
+	});
+	group.connect();
+	TooltipProviderContext.set(group);
 </script>
 
 {@render children?.()}

@@ -21,6 +21,7 @@ import {
 	ListValue,
 	type ListValueProps,
 } from "../../../src/foundation/list/index.js";
+import type { TransitionStatus } from "../../../src/foundation/presence/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
@@ -60,7 +61,7 @@ function setup(initial: Partial<MutableProps> = {}, itemValues: unknown[] = ["a"
 			}));
 		},
 	} as unknown as OrderedItems<PlatformTypes, ListValueItemFacts>;
-	const select = $state({ open: false });
+	const select = $state({ open: false, transitionStatus: undefined as TransitionStatus });
 	const store = new ListValue<PlatformTypes, Details>(() => props, {
 		name: "Select",
 		value: bound(
@@ -88,6 +89,22 @@ describe("SelectSelectedIndex", () => {
 		expect(props.value).toBe("a");
 		props.value = "c";
 		expect(store.current).toBe("c");
+		expect(index.current).toBe(2);
+	});
+
+	it("follows a value set while the popup opens", () => {
+		const { index, props, select } = setup({ defaultValue: "a" });
+		select.open = true;
+		select.transitionStatus = "starting";
+		flushSync();
+		props.value = "c";
+		flushSync();
+		expect(index.current).toBe(2);
+
+		select.transitionStatus = undefined;
+		flushSync();
+		props.value = "b";
+		flushSync();
 		expect(index.current).toBe(2);
 	});
 

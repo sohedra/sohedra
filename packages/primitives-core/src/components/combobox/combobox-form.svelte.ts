@@ -121,6 +121,9 @@ export class ComboboxForm<T extends PlatformTypes = PlatformTypes> {
 			}
 			const details = createChangeEventDetails(REASONS.none, event);
 			if (combobox.mode === "none") {
+				if (this.inputOwnsFormValue) {
+					return false;
+				}
 				combobox.setInputValue(text, details);
 				return true;
 			}
