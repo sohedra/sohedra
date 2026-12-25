@@ -143,14 +143,14 @@ describe("onKey", () => {
 it("onKey hears no key once its component is gone, also the one that took it away", async () => {
 	const Dialog = svelte`
 		<script>
-			import { onKey } from "@sohedra/opentui";
+			import { onKey } from "@sohedra/svelte-opentui";
 			let { log } = $props();
 			onKey((key) => log(key.name));
 		</script>
 	`;
 	const Host = svelte`
 		<script>
-			import { mount, onKey, unmount, useRenderer } from "@sohedra/opentui";
+			import { mount, onKey, unmount, useRenderer } from "@sohedra/svelte-opentui";
 			let { Dialog, log } = $props();
 			const target = useRenderer().root;
 			let dialog;

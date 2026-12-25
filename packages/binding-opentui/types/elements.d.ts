@@ -240,9 +240,9 @@ type InlineAttributes<Tag extends string> = OptionValues<
  *
  * ```ts
  * import type { QRCodeRenderable } from "@opentui/qrcode";
- * import type { AttributesOf } from "@sohedra/opentui/elements";
+ * import type { AttributesOf } from "@sohedra/svelte-opentui/elements";
  *
- * declare module "@sohedra/opentui/elements" {
+ * declare module "@sohedra/svelte-opentui/elements" {
  * 	interface OpenTUIRenderables {
  * 		"qr-code": QRCodeRenderable;
  * 	}

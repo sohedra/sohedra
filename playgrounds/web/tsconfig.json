@@ -1,4 +1,6 @@
 {
+	// How TypeScript reads `.svelte` files.
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
 	// SvelteKit writes its base when it syncs (the `prepare` script, `check`, `dev` and `build`).
 	"extends": "$app/tsconfig",
 	"compilerOptions": {

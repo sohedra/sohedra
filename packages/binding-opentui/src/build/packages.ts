@@ -4,7 +4,7 @@ import path from "node:path";
 import { warnOnce } from "../shared/index.ts";
 import { configIn } from "./svelte-options.ts";
 
-const BINDING = "@sohedra/opentui";
+const BINDING = "@sohedra/svelte-opentui";
 
 /** What an `exports` entry can be: a file, or the choice by conditions, or a list to try. */
 type ExportTarget = string | null | ExportTarget[] | { [condition: string]: ExportTarget };

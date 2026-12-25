@@ -2,7 +2,7 @@
 // PrimJS's do, against this process's own.
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { fillStringMethods } from "../../src/fills/language/string-methods.ts";
 import { fillOnDevice, outcome } from "./device-built-ins.ts";
@@ -41,8 +41,8 @@ describe("the methods it gives", () => {
 		unit: fc.constantFrom("a", ".", "$", "\uD83D", "\uDE00", "\uD842", "b"),
 	});
 
-	it("index by code unit and find lone surrogates, as V8's do", () => {
-		fc.assert(
+	it("index by code unit and find lone surrogates, as V8's do", async () => {
+		await fc.assert(
 			fc.property(text, fc.integer({ min: -6, max: 6 }), (value, index) => {
 				same("at", value, index);
 				same("isWellFormed", value);
@@ -72,8 +72,8 @@ describe("the methods it gives", () => {
 		same("replaceAll", value, search, replacement);
 	});
 
-	it("replaces every match as V8's does, calls a function for each, and refuses what V8's refuses", () => {
-		fc.assert(
+	it("replaces every match as V8's does, calls a function for each, and refuses what V8's refuses", async () => {
+		await fc.assert(
 			fc.property(text, text, text, (value, search, replacement) => {
 				same("replaceAll", value, search, replacement);
 			}),

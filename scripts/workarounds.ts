@@ -15,6 +15,8 @@ export const KINDS = [
 	"lynx-bug",
 	"lynx-gap",
 	"svelte-internal",
+	"svelte-bug",
+	"svelte-gap",
 	"browser-bug",
 	"tooling",
 ] as const;

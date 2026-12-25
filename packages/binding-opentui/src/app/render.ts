@@ -1,6 +1,6 @@
 import { CliRenderer, createCliRenderer, isRenderable } from "@opentui/core";
 import type { CliRendererConfig, Renderable } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { flushSync, mount as svelteMount, tick, unmount as svelteUnmount } from "svelte";
 import type { Component } from "svelte";
 
@@ -80,7 +80,7 @@ export interface RenderedApp<Exports extends Bag = Bag> {
  * Renders a component on the terminal and returns the running app, once its first effects have run.
  *
  * ```ts
- * import { render } from "@sohedra/opentui";
+ * import { render } from "@sohedra/svelte-opentui";
  * import App from "./App.svelte";
  *
  * const app = await render(App);

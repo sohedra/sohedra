@@ -1,4 +1,4 @@
-import type { LynxCommonEvent, LynxKeyEvent } from "@sohedra/lynx/elements";
+import type { LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 import { attachCollectionItem } from "../collection/index.js";
 import { lynxPlatform, useFocusRecord } from "../kernel/index.js";
@@ -29,7 +29,7 @@ export function useRovingFocusItem<Metadata>(
 		if (next) lynxPlatform.focus.focus(next);
 	}
 
-	function onfocus(event: LynxCommonEvent) {
+	function onfocus(event: LynxEvent) {
 		record.props.onfocus(event);
 		roving.highlight(entry.index);
 		options().onFocus?.();

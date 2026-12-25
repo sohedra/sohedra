@@ -2,7 +2,7 @@
 // the methods of `%IteratorPrototype%`, as PrimJS, against this process's own.
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { fillIteratorHelpers } from "../../src/fills/language/iterator-helpers.ts";
 import { fillOnDevice, outcome } from "./device-built-ins.ts";
@@ -73,8 +73,8 @@ describe("the helpers it gives", () => {
 	const numbers = fc.array(fc.integer({ min: -4, max: 4 }), { maxLength: 8 });
 	const count = fc.oneof(fc.integer({ min: 0, max: 10 }), fc.constantFrom(-1, NaN, Infinity, 1.5));
 
-	it("map, filter, take and drop lazily, and reduce, as V8's do", () => {
-		fc.assert(
+	it("map, filter, take and drop lazily, and reduce, as V8's do", async () => {
+		await fc.assert(
 			fc.property(numbers, count, (values, limit) => {
 				const iterate = () => values[Symbol.iterator]();
 				same("map", iterate, (value: number, index: number) => value * index);

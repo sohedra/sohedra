@@ -1,5 +1,5 @@
 import { BoxRenderable } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { flushSync, tick } from "svelte";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
@@ -247,7 +247,7 @@ it("a layer of an app that fails to start goes with it", async () => {
 	const Opens = svelte`
 		<script>
 			import { flushSync } from "svelte";
-			import { mount, useRenderer } from "@sohedra/opentui";
+			import { mount, useRenderer } from "@sohedra/svelte-opentui";
 			let { Layer, log } = $props();
 			mount(Layer, { target: useRenderer().root, props: { log } });
 			throw new Error("no start");

@@ -56,7 +56,7 @@ it("lists what a package exports through a pattern, name by name", () => {
 });
 
 describe("the folder of the app that runs", () => {
-	const binding = { "@sohedra/opentui": "*" };
+	const binding = { "@sohedra/svelte-opentui": "*" };
 	const terminalApp = appFolder({
 		"package.json": JSON.stringify({ name: "tui", devDependencies: binding }),
 		"main.ts": "",

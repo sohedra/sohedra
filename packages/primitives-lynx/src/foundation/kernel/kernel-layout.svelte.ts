@@ -1,13 +1,12 @@
 // What Lynx pushes about layout, kept so placement can read it at once: a `layoutchange` gives an
 // element's box in page coordinates, and nothing else does on the background thread without waiting.
-import type { LynxLayoutChangeEvent, LynxNode } from "@sohedra/lynx/elements";
-import { systemInfo } from "@sohedra/lynx/host";
+import { systemInfo, type LynxElement, type LynxLayoutChangeEvent } from "@sohedra/svelte-lynx";
 import { SvelteMap } from "svelte/reactivity";
 
-import type { PageRect } from "./kernel-types.js";
+import type { PageFacts, PageRect } from "./kernel-types.js";
 
 /** The last box Lynx reported for each element; reactive, so placement follows a new report. */
-export const layout = new SvelteMap<LynxNode, PageRect>();
+export const layout = new SvelteMap<LynxElement, PageRect>();
 
 /** A `layoutchange` handler that keeps the element's box. */
 export function keepLayout(event: LynxLayoutChangeEvent): void {
@@ -25,15 +24,16 @@ export function keepLayout(event: LynxLayoutChangeEvent): void {
 /** @workaround layoutchange-transform kind=lynx-bug delete-when="every layoutchange on iOS leaves the element's own transform out" */
 /** A `layoutchange` handler for an element users transform: on iOS it keeps the first box only. */
 export function keepUntransformedLayout(event: LynxLayoutChangeEvent): void {
-	if (systemInfo.current.platform === "iOS" && layout.get(event.currentTarget)?.width) return;
+	if (systemInfo.platform === "iOS" && layout.get(event.currentTarget)?.width) return;
 	keepLayout(event);
 }
 
-/** The page's size, from the page's own `layoutchange`, and how many times it has scrolled. */
-export const page = $state({ width: 0, height: 0, scrolls: 0 });
+/** The page's root and its size, from its own `layoutchange`. */
+export const page: PageFacts = $state({ element: null, width: 0, height: 0, scrolls: 0 });
 
 /** The page's `layoutchange` handler: popups are kept inside the page's size. */
 export function keepPage(event: LynxLayoutChangeEvent): void {
+	page.element = event.currentTarget;
 	page.width = event.detail.width;
 	page.height = event.detail.height;
 	keepLayout(event);

@@ -1,8 +1,8 @@
 import nodeModule from "node:module";
 
 import * as core from "@opentui/core";
-import * as opentui from "@sohedra/opentui";
-import * as renderer from "@sohedra/opentui/internal/renderer";
+import * as opentui from "@sohedra/svelte-opentui";
+import * as renderer from "@sohedra/svelte-opentui/internal/renderer";
 import * as svelte from "svelte";
 import * as attachments from "svelte/attachments";
 import * as easing from "svelte/easing";
@@ -22,8 +22,8 @@ export type RuntimeModules = Record<string, object>;
 
 const MODULES: RuntimeModules = {
 	"@opentui/core": core,
-	"@sohedra/opentui": opentui,
-	"@sohedra/opentui/internal/renderer": renderer,
+	"@sohedra/svelte-opentui": opentui,
+	"@sohedra/svelte-opentui/internal/renderer": renderer,
 	svelte,
 	"svelte/attachments": attachments,
 	"svelte/easing": easing,
@@ -77,8 +77,8 @@ interface SharedModule {
  * before the first plugin is loaded. Import the loader too if plugins bring `.svelte` files.
  *
  * ```ts
- * import "@sohedra/opentui/bun"; // on Node.js: "@sohedra/opentui/node"
- * import { shareRuntimeModules } from "@sohedra/opentui/runtime-modules";
+ * import "@sohedra/svelte-opentui/bun"; // on Node.js: "@sohedra/svelte-opentui/node"
+ * import { shareRuntimeModules } from "@sohedra/svelte-opentui/runtime-modules";
  *
  * shareRuntimeModules();
  * const plugin = await import(pathOfPlugin);
@@ -98,7 +98,7 @@ export function shareRuntimeModules(additional: RuntimeModules = {}): void {
 		return;
 	}
 	bun.plugin({
-		name: "@sohedra/opentui/runtime-modules",
+		name: "@sohedra/svelte-opentui/runtime-modules",
 		setup(build) {
 			for (const [name, exports] of modules) {
 				build.module(name, () => ({ exports, loader: "object" }));
@@ -120,7 +120,7 @@ let sharedOnNode: Map<string, object> | null = null;
 const SCHEME = "opentui-host:";
 
 /** Where the text of a shared module, which is a module of its own, finds what it stands for. */
-const HOST = "@sohedra/opentui runtime modules";
+const HOST = "@sohedra/svelte-opentui runtime modules";
 
 function shareOnNode(added: ReadonlyMap<string, object>, switches: Switches): void {
 	if (sharedOnNode !== null) {

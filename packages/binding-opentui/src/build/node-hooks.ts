@@ -15,9 +15,9 @@ import { readCompilerOptions } from "./svelte-options.ts";
 
 if (process.versions["bun"] !== undefined) {
 	throw sohedraError("wrong_loader", {
-		loader: "@sohedra/opentui/node",
+		loader: "@sohedra/svelte-opentui/node",
 		runtime: "Bun",
-		command: "bun --preload @sohedra/opentui/bun app.ts",
+		command: "bun --preload @sohedra/svelte-opentui/bun app.ts",
 	});
 }
 
@@ -29,7 +29,7 @@ const CONDITIONS = ["svelte-custom-renderer", "svelte", ...(DEVELOPMENT ? ["deve
  * What a process has once, whoever imports it: a plugin the app loads from elsewhere may have its
  * own copies, and two copies of Svelte don't share a component.
  */
-const SHARED = /^(svelte|@sohedra\/opentui|@opentui\/core)(\/|$)/;
+const SHARED = /^(svelte|@sohedra\/svelte-opentui|@opentui\/core)(\/|$)/;
 
 let compilerOptions: CompileOptions = {};
 

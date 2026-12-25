@@ -4,8 +4,8 @@
 -->
 <script lang="ts">
 	import type { Renderable } from "@opentui/core";
-	import type { OpenTUIElement } from "@sohedra/opentui/elements";
 	import { TabsListStore } from "@sohedra/primitives-core/tabs";
+	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 	import { InCompositeContext } from "../../foundation/button/index.js";
 	import { usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";

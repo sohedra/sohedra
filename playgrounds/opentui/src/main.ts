@@ -1,5 +1,5 @@
 // The playground: one app on the terminal, `primitives` or `tour`. Ctrl+C ends it.
-import { render } from "@sohedra/opentui";
+import { render } from "@sohedra/svelte-opentui";
 
 import Primitives from "./app.svelte";
 import Tour from "./tour.svelte";

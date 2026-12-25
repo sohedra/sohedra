@@ -1,5 +1,5 @@
 import { createTestRenderer } from "@opentui/core/testing";
-import { render } from "@sohedra/opentui";
+import { render } from "@sohedra/svelte-opentui";
 import { flushSync } from "svelte";
 
 import App from "./App.svelte";

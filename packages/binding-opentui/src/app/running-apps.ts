@@ -1,7 +1,7 @@
 import type { CliRenderer } from "@opentui/core";
 
 /** Under this name for the whole process: a program that runs again has another copy of this module. */
-const SHOWING_APPS = "@sohedra/opentui renderers with an app";
+const SHOWING_APPS = "@sohedra/svelte-opentui renderers with an app";
 
 // Boundary: the types of `globalThis` hold no names of ours.
 const shared = globalThis as { [SHOWING_APPS]?: Set<CliRenderer> };

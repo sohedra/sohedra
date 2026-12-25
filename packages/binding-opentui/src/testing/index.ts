@@ -31,7 +31,7 @@ export interface TestApp<Exports extends Bag = Bag>
  * as the app's.
  *
  * ```ts
- * import { testRender } from "@sohedra/opentui/testing";
+ * import { testRender } from "@sohedra/svelte-opentui/testing";
  *
  * test("counts", async () => {
  * 	await using app = await testRender(Counter, { renderer: { width: 20, height: 3 } });

@@ -5,4 +5,4 @@
 	const direction = useDirection();
 </script>
 
-<text id="direction">{direction.current}</text>
+<text data-testid="direction">{direction.current}</text>

@@ -1,6 +1,6 @@
 <!-- Boxes a platform test reads: `first`, then `outer` holding `inner`, each focusable. -->
 <script lang="ts">
-	import type { OpenTUIElement } from "@sohedra/opentui/elements";
+	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 	let { nodes }: { nodes: Record<string, OpenTUIElement> } = $props();
 </script>

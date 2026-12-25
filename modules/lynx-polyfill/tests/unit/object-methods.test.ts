@@ -2,7 +2,7 @@
 // on built-ins that lack them, as PrimJS's do, against this process's own.
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { fillObjectMethods } from "../../src/fills/language/object-methods.ts";
 import { fillOnDevice, outcome } from "./device-built-ins.ts";
@@ -50,8 +50,8 @@ describe("the methods it gives", () => {
 			expect(outcome(() => hasOwn!(value, key))).toEqual(outcome(() => own.hasOwn(value, key)));
 	});
 
-	it("group into a null-prototype object and into a Map, as V8's do", () => {
-		fc.assert(
+	it("group into a null-prototype object and into a Map, as V8's do", async () => {
+		await fc.assert(
 			fc.property(fc.array(fc.integer({ min: -3, max: 3 })), (values) => {
 				const key = (value: number) => (value > 0 ? "up" : value < 0 ? "down" : "flat");
 				const grouped = groupBy!(values, key) as object;

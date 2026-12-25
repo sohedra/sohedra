@@ -74,7 +74,7 @@ it("tells the component the size it is drawn on, once the height is measured", a
 	const { renderer } = await splitFooter();
 	const Size = svelte`
 		<script>
-			import { useRenderer, useTerminal } from "@sohedra/opentui";
+			import { useRenderer, useTerminal } from "@sohedra/svelte-opentui";
 			const renderer = useRenderer();
 			const terminal = useTerminal();
 		</script>
@@ -191,7 +191,7 @@ it.each([
 	const { renderer } = await splitFooter();
 	const Lines = svelte`
 		<script>
-			import { useRenderer } from "@sohedra/opentui";
+			import { useRenderer } from "@sohedra/svelte-opentui";
 			const renderer = useRenderer();
 			const lines = $derived(Array.from({ length: renderer.height + 1 }, (_, line) => "line " + line));
 		</script>
@@ -219,7 +219,7 @@ it("can be written from an effect of an app, whose own effects go on", async () 
 		svelte`
 			<script>
 				import { getAllContexts, setContext } from "svelte";
-				import { useRenderer, writeToScrollback } from "@sohedra/opentui";
+				import { useRenderer, writeToScrollback } from "@sohedra/svelte-opentui";
 				import Child from "./fixtures/reads-context.svelte";
 				setContext("value", "from the app");
 				const renderer = useRenderer();
@@ -241,7 +241,7 @@ it("writes a component that uses every hook, with the first values of a timeline
 	const { renderer } = await splitFooter();
 	const Hooks = svelte`
 		<script>
-			import { onAnimationTick, onKey, onPaste, onSelection, useTimeline } from "@sohedra/opentui";
+			import { onAnimationTick, onKey, onPaste, onSelection, useTimeline } from "@sohedra/svelte-opentui";
 			const bar = $state({ x: 1 });
 			for (const each of [1, 2]) {
 				useTimeline({ duration: 100 }).add(bar, { x: 5, duration: 100 });
@@ -261,7 +261,7 @@ it("tells the component the theme and the focus of the app's terminal, where it 
 	const { renderer } = await splitFooter();
 	const Terminal = svelte`
 		<script>
-			import { useTerminal } from "@sohedra/opentui";
+			import { useTerminal } from "@sohedra/svelte-opentui";
 			const terminal = useTerminal();
 		</script>
 		<text>{JSON.stringify([terminal.themeMode, terminal.hasFocus])}</text>
@@ -284,7 +284,7 @@ it("says why a component in it can't ask the renderer for the terminal", async (
 	const { renderer } = await splitFooter();
 	const Titles = svelte`
 		<script>
-			import { useRenderer } from "@sohedra/opentui";
+			import { useRenderer } from "@sohedra/svelte-opentui";
 			useRenderer().setTerminalTitle("title");
 		</script>
 		<text>title</text>

@@ -4,7 +4,7 @@ import { appFolder } from "../helpers/app-folder.ts";
 import { BUN, NODE, run } from "../helpers/processes.ts";
 
 const DEV = `
-	import { opentui } from "@sohedra/opentui/vite";
+	import { opentui } from "@sohedra/svelte-opentui/vite";
 	import { createServer, createServerModuleRunner } from "vite";
 
 	const server = await createServer({
@@ -35,7 +35,7 @@ function sveltePackage(folder: string, value: string, more: object = {}): Record
 const app = appFolder({
 	"package.json": JSON.stringify({
 		type: "module",
-		dependencies: { "@sohedra/opentui": "*", chart: "*", icons: "*", plain: "*", old: "*" },
+		dependencies: { "@sohedra/svelte-opentui": "*", chart: "*", icons: "*", plain: "*", old: "*" },
 	}),
 	"dev.ts": DEV,
 	"main.ts": `

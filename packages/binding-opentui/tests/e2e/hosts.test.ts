@@ -19,7 +19,7 @@ const PRINT_FRAME = `
 const app = appFolder({
 	"package.json": JSON.stringify({
 		type: "module",
-		dependencies: { "@opentui/core": "*", "@sohedra/opentui": "*", badge: "*" },
+		dependencies: { "@opentui/core": "*", "@sohedra/svelte-opentui": "*", badge: "*" },
 	}),
 	"src/App.svelte": `
 		<script lang="ts">
@@ -38,7 +38,7 @@ const app = appFolder({
 	"src/counter.svelte.ts": "export const counter: { count: number } = $state({ count: 1 });",
 	"src/main.ts": `
 		import { createTestRenderer } from "@opentui/core/testing";
-		import { render } from "@sohedra/opentui";
+		import { render } from "@sohedra/svelte-opentui";
 		import App from "./App.svelte";
 
 		const setup = await createTestRenderer({ width: 20, height: 5 });
@@ -48,14 +48,14 @@ const app = appFolder({
 		${PRINT_FRAME}
 	`,
 	"src/host.ts": `
-		import "@sohedra/opentui/bun";
-		import { shareRuntimeModules } from "@sohedra/opentui/runtime-modules";
+		import "@sohedra/svelte-opentui/bun";
+		import { shareRuntimeModules } from "@sohedra/svelte-opentui/runtime-modules";
 
 		shareRuntimeModules();
 		await import("./main.ts");
 	`,
 	"src/share.ts": `
-		import { shareRuntimeModules } from "@sohedra/opentui/runtime-modules";
+		import { shareRuntimeModules } from "@sohedra/svelte-opentui/runtime-modules";
 
 		shareRuntimeModules({ extra: { added: true } });
 		if (!(await import("extra")).added) throw new Error("extra is not shared");
@@ -63,7 +63,7 @@ const app = appFolder({
 	`,
 	"src/highlight.ts": `
 		import { createTestRenderer } from "@opentui/core/testing";
-		import { render } from "@sohedra/opentui";
+		import { render } from "@sohedra/svelte-opentui";
 		import Code from "./Code.svelte";
 
 		const setup = await createTestRenderer({ width: 20, height: 5 });
@@ -82,7 +82,7 @@ const app = appFolder({
 	"src/Code.svelte": `
 		<script>
 			import { RGBA, SyntaxStyle } from "@opentui/core";
-			import { useRenderer } from "@sohedra/opentui";
+			import { useRenderer } from "@sohedra/svelte-opentui";
 
 			const red = { fg: RGBA.fromHex("#ff0000") };
 			const syntaxStyle = SyntaxStyle.fromStyles({ keyword: red }, useRenderer().nativeScene);
@@ -90,7 +90,7 @@ const app = appFolder({
 		<code content="const a = 1;" filetype="javascript" {syntaxStyle} width={20} height={1} />
 	`,
 	"build.ts": `
-		import { opentui } from "@sohedra/opentui/bun";
+		import { opentui } from "@sohedra/svelte-opentui/bun";
 
 		await Bun.build({
 			entrypoints: ["src/host.ts"],
@@ -99,7 +99,7 @@ const app = appFolder({
 		});
 	`,
 	"vite.config.ts": `
-		import { opentui } from "@sohedra/opentui/vite";
+		import { opentui } from "@sohedra/svelte-opentui/vite";
 
 		export default { plugins: [opentui()], build: { ssr: "src/main.ts" } };
 	`,
@@ -139,7 +139,7 @@ const plugin = appFolder({
 	"plugin/Clock.svelte": `
 		<script lang="ts">
 			import { CliRenderer } from "@opentui/core";
-			import { useRenderer } from "@sohedra/opentui";
+			import { useRenderer } from "@sohedra/svelte-opentui";
 			import { onMount } from "svelte";
 			let { name }: { name: string } = $props();
 			const renderer = useRenderer();
@@ -155,8 +155,8 @@ const plugin = appFolder({
 	"plugin/node_modules/svelte/index.js": 'throw new Error("a second Svelte");',
 	"plugin/node_modules/@opentui/core/package.json": COPY,
 	"plugin/node_modules/@opentui/core/index.js": "export class CliRenderer {}",
-	"plugin/node_modules/@sohedra/opentui/package.json": COPY,
-	"plugin/node_modules/@sohedra/opentui/index.js": 'throw new Error("a second binding");',
+	"plugin/node_modules/@sohedra/svelte-opentui/package.json": COPY,
+	"plugin/node_modules/@sohedra/svelte-opentui/index.js": 'throw new Error("a second binding");',
 });
 const pluginFile = path.join(plugin, "plugin/index.ts");
 
@@ -227,20 +227,20 @@ it("an installed app with the loader in its bundle reads no config of the curren
 		"package.json": JSON.stringify({
 			name: "another-terminal-app",
 			type: "module",
-			dependencies: { "@sohedra/opentui": "*" },
+			dependencies: { "@sohedra/svelte-opentui": "*" },
 		}),
 		"svelte.config.js": 'throw new Error("the config of another project");',
 	});
 	writeFiles(app, {
 		"src/cli.ts": `
-			import "@sohedra/opentui/node";
-			import { shareRuntimeModules } from "@sohedra/opentui/runtime-modules";
+			import "@sohedra/svelte-opentui/node";
+			import { shareRuntimeModules } from "@sohedra/svelte-opentui/runtime-modules";
 
 			shareRuntimeModules();
 			await import("./main.ts");
 		`,
 		"cli.config.ts": `
-			import { opentui } from "@sohedra/opentui/vite";
+			import { opentui } from "@sohedra/svelte-opentui/vite";
 
 			const outDir = ${JSON.stringify(path.join(project, "node_modules/cli/dist"))};
 			export default { plugins: [opentui()], build: { ssr: "src/cli.ts", outDir } };
@@ -260,7 +260,7 @@ it("an installed app with the loader in its bundle reads no config of the curren
 it("shareRuntimeModules() on Node.js adds to what an earlier call shared", () => {
 	writeFiles(app, {
 		"share.ts": `
-			import { shareRuntimeModules } from "@sohedra/opentui/runtime-modules";
+			import { shareRuntimeModules } from "@sohedra/svelte-opentui/runtime-modules";
 
 			shareRuntimeModules({ one: { a: 1 } });
 			shareRuntimeModules({ two: { b: 2 } });
@@ -277,7 +277,7 @@ describe("a mistake of the build", () => {
 	it("in `vite build` without build.ssr says what to set", () => {
 		writeFiles(app, {
 			"browser.config.ts": `
-				import { opentui } from "@sohedra/opentui/vite";
+				import { opentui } from "@sohedra/svelte-opentui/vite";
 
 				export default { plugins: [opentui()] };
 			`,
@@ -305,7 +305,7 @@ it.runIf(BUN.command)(
 				export const isBrowser: boolean = process.browser === true;
 			`,
 			"build-mode.ts": `
-				import { opentui } from "@sohedra/opentui/bun";
+				import { opentui } from "@sohedra/svelte-opentui/bun";
 
 				await Bun.build({
 					entrypoints: ["src/mode.ts"],
@@ -384,7 +384,7 @@ describe("in development", () => {
 		`,
 		"main.ts": `
 			import { createTestRenderer } from "@opentui/core/testing";
-			import { render } from "@sohedra/opentui";
+			import { render } from "@sohedra/svelte-opentui";
 			import App from "./App.svelte";
 
 			const setup = await createTestRenderer({ width: 20, height: 5 });

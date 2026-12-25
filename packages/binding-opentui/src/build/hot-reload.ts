@@ -45,7 +45,7 @@ const saving = new Map<string, NodeJS.Timeout>();
 let updates: Promise<void> = Promise.resolve();
 
 /** Where a component finds `acceptUpdates` of the loader, which may be in another copy of this file. */
-const HOST = "@sohedra/opentui hot reload";
+const HOST = "@sohedra/svelte-opentui hot reload";
 
 /**
  * The code of a component compiled with `hmr`, for a runtime without `import.meta.hot`: the

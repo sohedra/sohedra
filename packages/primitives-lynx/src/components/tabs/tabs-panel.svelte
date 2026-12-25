@@ -3,9 +3,9 @@
   A panel displayed when the corresponding tab is active. Renders a `<view>` element.
 -->
 <script lang="ts">
-	import type { LynxNode } from "@sohedra/lynx/elements";
 	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { TabsPanelStore } from "@sohedra/primitives-core/tabs";
+	import type { LynxElement } from "@sohedra/svelte-lynx";
 
 	import { lynxPlatform, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { TabsRootContext } from "./tabs-context.js";
@@ -30,7 +30,7 @@
 		if (!panel.presence.open) panel.presence.complete();
 	});
 
-	function attach(node: LynxNode) {
+	function attach(node: LynxElement) {
 		// The panel stays registered while attached, so the root orders the panels.
 		$effect(() =>
 			panel.entry.register(node, () => ({

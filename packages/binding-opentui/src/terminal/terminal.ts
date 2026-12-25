@@ -1,5 +1,5 @@
 import type { CliRenderer, TerminalCapabilities, ThemeMode } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { untrack } from "svelte";
 import { createSubscriber } from "svelte/reactivity";
 
@@ -33,7 +33,7 @@ const terminals = new WeakMap<CliRenderer, Terminal>();
  *
  * ```svelte
  * <script lang="ts">
- *   import { useTerminal } from "@sohedra/opentui";
+ *   import { useTerminal } from "@sohedra/svelte-opentui";
  *
  *   const terminal = useTerminal();
  * </script>

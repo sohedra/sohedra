@@ -9,7 +9,7 @@ import {
 	TextRenderable,
 } from "@opentui/core";
 import type { BoxOptions, RenderContext, TextNodeOptions } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { expect, it, onTestFinished, vi } from "vitest";
 
 import { extend } from "../../../src/index.ts";

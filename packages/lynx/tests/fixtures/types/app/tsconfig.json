@@ -1,9 +1,0 @@
-{
-	// As an app's: the binding's base, and every declaration file checked, the binding's included.
-	"extends": "@sohedra/lynx/tsconfig",
-	"compilerOptions": {
-		"skipLibCheck": false
-	},
-	"svelteOptions": { "namespace": "svelteLynx" },
-	"include": ["src"]
-}

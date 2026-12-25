@@ -1,10 +1,13 @@
-import type { LynxNode } from "@sohedra/lynx/elements";
 import type { TabsIndicatorMeasurement } from "@sohedra/primitives-core/tabs";
+import type { LynxElement } from "@sohedra/svelte-lynx";
 
 import { layout } from "../../foundation/kernel/index.js";
 
 /** Measures the active tab relative to its list, from the boxes Lynx last reported. */
-export function measureActiveTab(tab: LynxNode, list: LynxNode): TabsIndicatorMeasurement | null {
+export function measureActiveTab(
+	tab: LynxElement,
+	list: LynxElement,
+): TabsIndicatorMeasurement | null {
 	const tabBox = layout.get(tab);
 	const listBox = layout.get(list);
 	if (!tabBox || !listBox) return null;

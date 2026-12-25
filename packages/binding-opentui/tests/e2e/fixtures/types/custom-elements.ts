@@ -1,6 +1,6 @@
 import { InputRenderable, TextRenderable } from "@opentui/core";
 import type { RenderContext, TextOptions } from "@opentui/core";
-import type { AttributesOf } from "@sohedra/opentui/elements";
+import type { AttributesOf } from "@sohedra/svelte-opentui/elements";
 
 export class BadgeRenderable extends TextRenderable {
 	constructor(context: RenderContext, options: TextOptions & { label: string; isNew?: boolean }) {
@@ -10,7 +10,7 @@ export class BadgeRenderable extends TextRenderable {
 
 export class SearchRenderable extends InputRenderable {}
 
-declare module "@sohedra/opentui/elements" {
+declare module "@sohedra/svelte-opentui/elements" {
 	interface OpenTUIRenderables {
 		"x-badge": BadgeRenderable;
 		"x-search": SearchRenderable;

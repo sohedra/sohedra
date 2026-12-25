@@ -1,7 +1,7 @@
 // The terminal's platform: the binding's tree order and containment, focus moves recorded before
 // the focused element hears of them, and a scheduler that keeps the promises core's fake keeps.
 import type { Renderable } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { describe, expect, it } from "vitest";
 
 import { terminalPlatform } from "../../../src/foundation/kernel/index.js";

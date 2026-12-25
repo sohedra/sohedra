@@ -71,7 +71,7 @@ function startApp(host: Runtime, files: Record<string, string>): RunningApp {
 /** An app that writes each new frame on a line, and does something else first when `before` says so. */
 const mainWith = (before: string): string => `
 	import { createTestRenderer } from "@opentui/core/testing";
-	import { render } from "@sohedra/opentui";
+	import { render } from "@sohedra/svelte-opentui";
 	import App from "./App.svelte";
 	${before}
 
@@ -191,7 +191,7 @@ describe.each(installed(BUN_HOT, VITE))(
 		import { createCliRenderer } from "@opentui/core";
 		import { createTestRenderer } from "@opentui/core/testing";
 		import { writeSync } from "node:fs";
-		import { render } from "@sohedra/opentui";
+		import { render } from "@sohedra/svelte-opentui";
 		import App from "./App.svelte";
 
 		const other = await createTestRenderer({ width: 20, height: 9 });

@@ -17,7 +17,7 @@ open. The expert never re-raises a **Settled** item as a finding.
   concept where the behavior differs (the main thread, native gestures, `overlay`,
   `accessibility-*`), never simulated; and a build error, naming the Lynx way, for a web habit that
   can't work.
-- **The Lynx peer range of Svelte ends at a minor** (`~5.61.0`), widened one minor at a time.
+- **The Lynx peer range of Svelte ends at a minor** (`~5.63.0`), widened one minor at a time.
 - **No Lynx for Web target** for now: neither a browser preview nor production web.
 - **HarmonyOS is not tested.**
 - **Lynx parts set every stable `accessibility-*` attribute that describes them,** also where an
@@ -44,7 +44,7 @@ open. The expert never re-raises a **Settled** item as a finding.
 - **A tap on Popover.Backdrop is unchecked on Android and desktop** (it works in the iOS simulator):
   it closes the popover only if a tap inside the overlay bubbles to the page's root and the
   Backdrop's `event-through={false}` overrides its layer view's; on desktop it sticks out past the
-  zero-size view. The engine fake models neither.
+  zero-size view. The fake Lynx of the tests models neither.
 
 - **Frame order is unprobed on Lynx:** the web and the terminal run a frame's callbacks before the
   microtasks they queue; whether Lynx's background `requestAnimationFrame` does is unchecked. It

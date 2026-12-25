@@ -1,6 +1,6 @@
 // Lynx's watch for core's placement: what Lynx pushed about the anchor, the popup, the arrow and the
 // page. A reaction that reads it runs again when any of them changes.
-import type { LynxNode } from "@sohedra/lynx/elements";
+import type { LynxElement } from "@sohedra/svelte-lynx";
 
 import { layout, page } from "../kernel/index.js";
 
@@ -10,13 +10,13 @@ import { layout, page } from "../kernel/index.js";
  * `anchor`, the anchor's layout shifts are not followed.
  */
 export function positionFacts(
-	anchor: LynxNode | null,
-	popup: LynxNode,
-	arrow: LynxNode | null,
+	anchor: LynxElement | null,
+	popup: LynxElement,
+	arrow: LynxElement | null,
 ): string | null {
 	const popupBox = layout.get(popup);
 	if (!popupBox) return null;
-	const box = (node: LynxNode | null) => {
+	const box = (node: LynxElement | null) => {
 		const rect = node ? layout.get(node) : undefined;
 		return rect ? `${rect.x},${rect.y},${rect.width}x${rect.height}` : "";
 	};

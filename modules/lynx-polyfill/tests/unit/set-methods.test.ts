@@ -2,7 +2,7 @@
 // does, against this process's own.
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { fillSetMethods } from "../../src/fills/language/set-methods.ts";
 import { fillOnDevice, outcome } from "./device-built-ins.ts";
@@ -52,8 +52,8 @@ describe("on an engine that lacks them", () => {
 describe("the methods it gives", () => {
 	const values = fc.array(fc.integer({ min: 0, max: 6 }), { maxLength: 6 });
 
-	it("combine and compare sets as V8's do, in V8's order", () => {
-		fc.assert(
+	it("combine and compare sets as V8's do, in V8's order", async () => {
+		await fc.assert(
 			fc.property(values, values, (left, right) => {
 				for (const name of NAMES)
 					same(

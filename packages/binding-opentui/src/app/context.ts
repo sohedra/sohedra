@@ -1,5 +1,5 @@
 import type { BaseRenderable, CliRenderer } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { getContext } from "svelte";
 
 import { elementFor } from "../elements/element-tree.ts";
@@ -9,7 +9,7 @@ import { sohedraError } from "../shared/index.ts";
 // oxlint-disable-next-line typescript/no-explicit-any -- Svelte's own type of a context
 export type Contexts = Map<any, any>;
 
-const RENDERER = Symbol("@sohedra/opentui renderer");
+const RENDERER = Symbol("@sohedra/svelte-opentui renderer");
 
 /** `context` with the renderer added, for `mount`. */
 export function withRenderer(context: Contexts | undefined, renderer: CliRenderer): Contexts {

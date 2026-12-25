@@ -2,7 +2,7 @@
 
 <script lang="ts">
 	import type { SyntaxStyle } from "@opentui/core";
-	import type { OpenTUIElement, OpenTUIElements } from "@sohedra/opentui/elements";
+	import type { OpenTUIElement, OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 
 	let { syntaxStyle, ...rest }: { syntaxStyle: SyntaxStyle } & OpenTUIElements["box"] = $props();
 

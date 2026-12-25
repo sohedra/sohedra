@@ -58,7 +58,7 @@ const FailsLater = svelte`
 
 const Host = svelte`
 	<script>
-		import { createSlot } from "@sohedra/opentui";
+		import { createSlot } from "@sohedra/svelte-opentui";
 		import Fallback from "./fixtures/logs-mount.svelte";
 		let { registry, mode, placeholder } = $props();
 		const Slot = createSlot(registry, { pluginFailurePlaceholder: placeholder });
@@ -178,7 +178,7 @@ it("shows another slot when its name changes", async () => {
 		{
 			host: svelte`
 				<script>
-					import { createSlot } from "@sohedra/opentui";
+					import { createSlot } from "@sohedra/svelte-opentui";
 					let { registry } = $props();
 					const Slot = createSlot(registry);
 					let name = $state("statusbar");
@@ -202,7 +202,7 @@ it("gives a plugin's component the contexts around the slot", async () => {
 		host: svelte`
 			<script>
 				import { setContext } from "svelte";
-				import { createSlot } from "@sohedra/opentui";
+				import { createSlot } from "@sohedra/svelte-opentui";
 				let { registry } = $props();
 				const Slot = createSlot(registry);
 				setContext("value", "inside");
@@ -281,7 +281,7 @@ it("reports a placeholder that fails too, and keeps the children", async () => {
 it("follows the placeholder it is given for a plugin that has failed", async () => {
 	const Switched = svelte`
 		<script>
-			import { createSlot } from "@sohedra/opentui";
+			import { createSlot } from "@sohedra/svelte-opentui";
 			let { registry, placeholder } = $props();
 			let isOn = $state(false);
 			export const toggle = () => (isOn = !isOn);

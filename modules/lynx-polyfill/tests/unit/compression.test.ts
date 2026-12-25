@@ -4,7 +4,7 @@
 import zlib from "node:zlib";
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
 	createCompression,

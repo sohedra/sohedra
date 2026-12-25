@@ -20,7 +20,7 @@ const CORE_IMPORT = /^@opentui\/core(\/|$)/;
  *
  * ```ts
  * // vite.config.ts: `vite build` makes dist/main.js, for Node.js and Bun
- * import { opentui } from "@sohedra/opentui/vite";
+ * import { opentui } from "@sohedra/svelte-opentui/vite";
  * import { defineConfig } from "vite";
  *
  * export default defineConfig({ plugins: [opentui()], build: { ssr: "src/main.ts" } });
@@ -50,7 +50,7 @@ export function opentui(options: PluginOptions = {}): Plugin {
 	}
 
 	return {
-		name: "@sohedra/opentui",
+		name: "@sohedra/svelte-opentui",
 
 		async config(config, { command }) {
 			isVite = true;

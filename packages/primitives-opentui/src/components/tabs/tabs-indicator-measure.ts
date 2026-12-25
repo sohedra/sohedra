@@ -1,6 +1,6 @@
 import type { BoxRenderable, Renderable } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
 import type { TabsIndicatorMeasurement } from "@sohedra/primitives-core/tabs";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 /** The cells a box's border takes on `side`, where an absolutely placed child starts inside. */
 function borderOn(box: BoxRenderable, side: "left" | "top" | "right" | "bottom"): number {

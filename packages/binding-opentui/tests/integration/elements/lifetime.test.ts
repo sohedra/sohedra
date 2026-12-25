@@ -1,5 +1,5 @@
 import type { Renderable, SelectRenderable } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { start } from "../../helpers/app.ts";

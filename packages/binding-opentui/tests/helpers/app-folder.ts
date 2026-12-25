@@ -29,7 +29,7 @@ export function appFolder(
 	mkdirSync(path.join(modules, "@sohedra"), { recursive: true });
 	mkdirSync(path.join(modules, "@opentui"), { recursive: true });
 	if (!withoutBinding) {
-		symlinkSync(packageFolder, path.join(modules, "@sohedra/opentui"), "junction");
+		symlinkSync(packageFolder, path.join(modules, "@sohedra/svelte-opentui"), "junction");
 	}
 	for (const name of INSTALLED) {
 		const installed = realpathSync(path.join(packageFolder, "node_modules", name));

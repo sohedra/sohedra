@@ -1,4 +1,4 @@
-// Generated from TypeScript 6.0's lib.webworker.d.ts by `pnpm -F @sohedra/lynx-polyfill generate`: do not edit.
+// Generated from TypeScript 7.1's lib.webworker.d.ts by `pnpm -F @sohedra/lynx-polyfill generate`: do not edit.
 // What `import "@sohedra/lynx-polyfill/events"` installs on either thread: its globals' types.
 // TypeScript's declarations are Copyright Microsoft Corporation, Apache License 2.0.
 

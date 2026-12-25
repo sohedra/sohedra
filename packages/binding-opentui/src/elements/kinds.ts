@@ -560,7 +560,7 @@ export interface CustomElement {
  * ```
  *
  * For the types of its attributes, add the tag to `OpenTUIRenderables` and `OpenTUIElements` of
- * `@sohedra/opentui/elements`.
+ * `@sohedra/svelte-opentui/elements`.
  */
 export function extend(elements: Record<string, RenderableClass | CustomElement>): void {
 	for (const [tag, given] of Object.entries(elements)) {

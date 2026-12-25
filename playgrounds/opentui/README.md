@@ -1,6 +1,6 @@
 # Terminal playground
 
-Two Svelte apps in the terminal, on OpenTUI through `@sohedra/opentui`. `primitives` runs
+Two Svelte apps in the terminal, on OpenTUI through `@sohedra/svelte-opentui`. `primitives` runs
 `@sohedra/primitives-opentui`: Tabs, which a click, the arrows and Enter or Space drive. `tour` runs
 the binding alone: a list to fill in, highlighted code, a timeline, a dialog in a portal. The
 package is private and never published.

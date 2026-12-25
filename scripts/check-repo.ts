@@ -18,7 +18,6 @@ import { checkDeadExports } from "./dead-exports.ts";
 import { checkDocComments } from "./doc-comments.ts";
 import { checkDocsReferences } from "./docs-references.ts";
 import { readLabels } from "./labels.ts";
-import { checkMissingGlobals } from "./missing-globals.ts";
 import { checkPrimitivesConcepts } from "./primitives-concepts.ts";
 import { checkPrimitivesLayout } from "./primitives-layout.ts";
 import { checkPrimitivesMirror } from "./primitives-mirror.ts";
@@ -26,6 +25,7 @@ import { checkPrimitivesNames } from "./primitives-names.ts";
 import { checkPrimitivesPackages } from "./primitives-packages.ts";
 import { checkPrimitivesTests } from "./primitives-tests.ts";
 import { checkPrimitivesTracking } from "./primitives-tracking.ts";
+import { checkReadableCode } from "./readable-code.ts";
 import { checkRenovate } from "./renovate.ts";
 import { checkSharedPackages } from "./shared-packages.ts";
 import { checkStylingHooks } from "./styling-hooks.ts";
@@ -310,24 +310,21 @@ problems.push(...checkWorkflows("."));
 // 12. Renovate keeps every peer of each binding on the Dependency Dashboard.
 problems.push(...checkRenovate("."));
 
-// 13. The binding's missing-global hints name what @sohedra/lynx-polyfill's entries install.
-problems.push(...checkMissingGlobals("."));
-
-// 14. The primitives' layout: folders, file names after their main export, one class per file,
+// 13. The primitives' layout: folders, file names after their main export, one class per file,
 // index lines, `.svelte.ts` for runes, the numbered sections of parts and stores, and the layers
 // each unit imports from.
 problems.push(...checkPrimitivesLayout("."));
 
-// 15. Each primitive component has its kinds of tests, named by the scheme, or a listed exemption.
+// 14. Each primitive component has its kinds of tests, named by the scheme, or a listed exemption.
 problems.push(...checkPrimitivesTests("."));
 
-// 16. The primitives' names keep to the word list.
+// 15. The primitives' names keep to the word list.
 problems.push(...checkPrimitivesNames("."));
 
-// 17. Every data attribute and CSS variable the primitives write is named once, in its constant.
+// 16. Every data attribute and CSS variable the primitives write is named once, in its constant.
 problems.push(...checkStylingHooks("."));
 
-// 18. Comments in the primitives: one above every effect, no banned words, doc comments on exports
+// 17. Comments in the primitives: one above every effect, no banned words, doc comments on exports
 // and public fields, and new comments three lines at most (against origin/main, when known here).
 problems.push(...checkEffectComments("."), ...checkBannedWords("."), ...checkDocComments("."));
 const base = mergeBase(".");
@@ -335,21 +332,24 @@ if (base !== undefined) {
 	problems.push(...checkCommentLength(".", base));
 }
 
-// 19. No exported value in the primitives goes unused.
+// 18. No exported value in the primitives goes unused.
 problems.push(...checkDeadExports("."));
 
-// 20. The primitives do each rule's job its one way, where a script can see it.
+// 19. The primitives do each rule's job its one way, where a script can see it.
 problems.push(...checkPrimitivesConcepts("."), ...checkPrimitivesTracking("."));
 
-// 21. Every file, script and command the agent instructions, internals docs and skills name
+// 20. Every file, script and command the agent instructions, internals docs and skills name
 // exists.
 problems.push(...checkDocsReferences("."));
 
-// 22. The primitives packages keep the package standard, and the component matrix is current.
+// 21. The primitives packages keep the package standard, and the component matrix is current.
 problems.push(...checkPrimitivesPackages("."));
 
-// 23. The platform packages mirror each other: the same file names, platform-only files listed.
+// 22. The platform packages mirror each other: the same file names, platform-only files listed.
 problems.push(...checkPrimitivesMirror("."));
+
+// 23. The packages that opt in keep to the readable-code rules oxlint can't see.
+problems.push(...checkReadableCode("."));
 
 if (problems.length > 0) {
 	console.error(["Repository check failed:", ...problems].join("\n- "));

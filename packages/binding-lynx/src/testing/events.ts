@@ -1,0 +1,218 @@
+import { GestureType } from "../shared/elements/gestures.ts";
+import type { GestureCallbackName } from "../shared/elements/gestures.ts";
+import type { TestElement } from "./lynx/engine.ts";
+import type { Box } from "./page.ts";
+import { currentPage, rectOf } from "./page.ts";
+import type { ScreenElement } from "./screen-element.ts";
+import { elementOf, hasNoBox, pathToPage } from "./screen-element.ts";
+
+/** Those that go down from the page to the element and back up; any other reaches the element only. */
+const TOUCHES = /^(?:tap|longtap|longpress|click|touch(?:start|move|end|cancel))$/;
+
+/** They go the same way, and have their fields themselves, without a `detail`. */
+const KEYS = /^key(?:down|up)$/;
+const NO_KEY = {
+	key: "",
+	repeat: false,
+	altKey: false,
+	shiftKey: false,
+	ctrlKey: false,
+	metaKey: false,
+};
+
+const TOUCH_ID = 0;
+
+/** Sends one event from Lynx, and waits until the page has settled. */
+async function fire(element: ScreenElement, name: string, detail: object = {}): Promise<void> {
+	const page = currentPage();
+	const target = elementOf(element);
+	const fields = { timestamp: Date.now() };
+	if (TOUCHES.test(name)) {
+		page.send(target, name, detail, {
+			isTouch: true,
+			fields: { ...fields, ...touchesAt(element, name) },
+		});
+	} else if (KEYS.test(name)) {
+		const own = { ...fields, ...NO_KEY, ...detail };
+		page.send(target, name, {}, { isTouch: true, fields: own });
+	} else {
+		page.send(target, name, detail, { isTouch: false, fields });
+	}
+	await page.settled();
+}
+
+/** Lynx puts the element at `box`: it measures so, and hears `layoutchange`. */
+async function layout(element: ScreenElement, box: Box): Promise<void> {
+	const target = elementOf(element);
+	currentPage().layOut(target, box);
+	const { id = "", dataset } = target;
+	await fire(element, "layoutchange", { id, dataset, ...rectOf(box) });
+}
+
+/** A gesture, by its class's name. */
+export type GestureKind = "defaultScroll" | "fling" | "longPress" | "native" | "pan" | "tap";
+
+const GESTURES: Readonly<Record<GestureKind, GestureType>> = {
+	defaultScroll: GestureType.Default,
+	fling: GestureType.Fling,
+	longPress: GestureType.LongPress,
+	native: GestureType.Native,
+	pan: GestureType.Pan,
+	tap: GestureType.Tap,
+};
+
+/**
+ * Lynx calls one function of the element's gesture, such as `"onUpdate"` of its `"pan"`. The touch is
+ * in the element's middle, but for what `params` say. Which of several gestures wins is up to Lynx,
+ * so a test calls the functions of the one it means.
+ */
+async function gesture(
+	element: ScreenElement,
+	kind: GestureKind,
+	callback: GestureCallbackName,
+	params: Readonly<Record<string, unknown>> = {},
+): Promise<void> {
+	const page = currentPage();
+	const target = elementOf(element);
+	const { x, y } = centerOf(element);
+	const { left, top } = page.boxOf(target);
+	const touch = { x: x - left, y: y - top, pageX: x, pageY: y, clientX: x, clientY: y };
+	const scroll = { scrollX: 0, scrollY: 0, isAtStart: true, isAtEnd: false };
+	const all = { ...touch, ...scroll, ...params };
+	if (!page.engine.gesture(target, GESTURES[kind], callback, all)) {
+		throw new Error(`The <${element.tag}> has no ${kind} gesture with ${callback}.`);
+	}
+	await page.settled();
+}
+
+/**
+ * One event as Lynx sends it, for what `userEvent` has no name for: `fireEvent(field, "focus")`. For a
+ * key, `detail` says which: `fireEvent(tab, "keydown", { key: "Enter" })`.
+ */
+export const fireEvent: {
+	(element: ScreenElement, name: string, detail?: object): Promise<void>;
+	/** A test's Lynx lays nothing out: this says where an element is. */
+	layout(element: ScreenElement, box: Box): Promise<void>;
+	/** Runs a function of the element's `main-thread:gesture`. */
+	gesture(
+		element: ScreenElement,
+		kind: GestureKind,
+		callback: GestureCallbackName,
+		params?: Readonly<Record<string, unknown>>,
+	): Promise<void>;
+} = Object.assign(fire, { gesture, layout });
+
+export interface ScrollTarget {
+	/** How far down a `<scroll-view>` is, in `px`. */
+	readonly y?: number;
+	readonly x?: number;
+	/** The place, from 0, of the first row of a `<list>` on the screen, with the nine after it. */
+	readonly row?: number;
+}
+
+/** What a user does, with every event that Lynx sends for it. */
+export const userEvent = {
+	async tap(element: ScreenElement): Promise<void> {
+		checkTouchable(element);
+		await fire(element, "touchstart", centerOf(element));
+		await fire(element, "touchend", centerOf(element));
+		await fire(element, "tap", centerOf(element));
+	},
+
+	async longPress(element: ScreenElement): Promise<void> {
+		checkTouchable(element);
+		await fire(element, "touchstart", centerOf(element));
+		await fire(element, "longpress", centerOf(element));
+		await fire(element, "touchend", centerOf(element));
+	},
+
+	/**
+	 * Adds `text` to an `<input>` or `<textarea>`, a character at a time, then leaves it. The field
+	 * takes no more than its `maxlength`.
+	 */
+	async type(element: ScreenElement, text: string): Promise<void> {
+		const most = Number(element.attribute("maxlength") ?? Infinity);
+		await inField(element, async (write) => {
+			for (const character of text) {
+				// The app may have changed the text since the last one.
+				const typed = element.text + character;
+				if (typed.length <= most) {
+					await write(typed);
+				}
+			}
+		});
+	},
+
+	/** Takes the text out of an `<input>` or `<textarea>`. */
+	async clear(element: ScreenElement): Promise<void> {
+		await inField(element, (write) => write(""));
+	},
+
+	/**
+	 * Scrolls a `<scroll-view>` to a place in it, or a `<list>` to a row. A list has all its rows on
+	 * the screen until a test scrolls it.
+	 */
+	async scrollTo(element: ScreenElement, { x = 0, y = 0, row }: ScrollTarget): Promise<void> {
+		checkShown(element);
+		if (row !== undefined) {
+			const { list } = elementOf(element);
+			if (list === undefined) throw new TypeError(`A <${element.tag}> has no rows: give a <list>.`);
+			currentPage().scrollToRow(list, row);
+		}
+		const detail = { scrollLeft: x, scrollTop: y };
+		await fire(element, "scroll", detail);
+		await fire(element, "scrollend", detail);
+	},
+};
+
+/** Throws for an element that a user can't reach. Returns it with those around it, up to the page. */
+function checkShown(element: ScreenElement): readonly TestElement[] {
+	const path = pathToPage(elementOf(element));
+	if (path.length === 0 || path.some((each) => hasNoBox(each))) {
+		throw new Error(`The <${element.tag}> isn't on the screen: a user can't reach it.`);
+	}
+	return path;
+}
+
+function checkTouchable(element: ScreenElement): void {
+	const path = checkShown(element);
+	if (path.some(({ attributes }) => attributes.get("user-interaction-enabled") === false)) {
+		throw new Error(
+			`The <${element.tag}> takes no touches: it, or an element around it, has user-interaction-enabled={false}.`,
+		);
+	}
+}
+
+async function inField(
+	element: ScreenElement,
+	edit: (write: (text: string) => Promise<void>) => Promise<void>,
+): Promise<void> {
+	const target = elementOf(element);
+	if (target.field === undefined) {
+		throw new TypeError(`A user can't type in <${element.tag}>: give an <input> or <textarea>.`);
+	}
+	checkShown(element);
+	const page = currentPage();
+	if (target.attributes.get("readonly") === true || target.attributes.get("disabled") === true) {
+		throw new Error(`The <${element.tag}> takes no text: it is readonly or disabled.`);
+	}
+	await fire(element, "focus", { value: element.text });
+	await edit(async (text) => {
+		page.engine.type(target, text);
+		await page.settled();
+	});
+	target.field.caret = null;
+	await fire(element, "blur", { value: element.text });
+}
+
+function centerOf(element: ScreenElement): { x: number; y: number } {
+	const { left, top, width, height } = currentPage().boxOf(elementOf(element));
+	return { x: left + width / 2, y: top + height / 2 };
+}
+
+function touchesAt(element: ScreenElement, name: string): object {
+	const { x, y } = centerOf(element);
+	const touch = { identifier: TOUCH_ID, x, y, pageX: x, pageY: y, clientX: x, clientY: y };
+	const hasLeft = name === "touchend" || name === "touchcancel" || name === "tap";
+	return { touches: hasLeft ? [] : [touch], changedTouches: [touch] };
+}

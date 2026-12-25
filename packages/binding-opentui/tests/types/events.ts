@@ -1,5 +1,5 @@
 import type { CliRenderer, InputRenderable, TabSelectRenderable } from "@opentui/core";
-import type { OpenTUIElements } from "@sohedra/opentui/elements";
+import type { OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 import { on } from "svelte/events";
 
 declare const renderer: CliRenderer;

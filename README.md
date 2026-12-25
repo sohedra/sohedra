@@ -14,8 +14,8 @@ The components and the router keep one API on the web and in native apps.
 ## Roadmap
 
 1. **Now: the UI kit.** The components reach parity on the web and move to Lynx one by one, with the
-   web as their reference. The Svelte binding for Lynx (`@sohedra/lynx`) and its playground are
-   already in this repository.
+   web as their reference. The Svelte binding for Lynx (`@sohedra/svelte-lynx`) and its playground
+   are already in this repository.
 2. **The native framework:** app config, the app template, `prebuild`, running on iOS and Android,
    and a first native module (haptics).
 3. **The router,** then a development client and over-the-air updates.

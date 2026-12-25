@@ -1,5 +1,5 @@
 import type { Renderable } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import type { Component, Snippet } from "svelte";
 
 import { useRenderer } from "../app/context.ts";

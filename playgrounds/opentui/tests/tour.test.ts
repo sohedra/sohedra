@@ -1,4 +1,4 @@
-import { testRender } from "@sohedra/opentui/testing";
+import { testRender } from "@sohedra/svelte-opentui/testing";
 import { flushSync } from "svelte";
 import { afterEach, expect, it } from "vitest";
 

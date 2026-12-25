@@ -10,7 +10,7 @@ import type {
 	Layer,
 	ReactiveMatcher,
 } from "@opentui/keymap";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { getContext, onDestroy, onMount, setContext, untrack } from "svelte";
 import { fromAction } from "svelte/attachments";
 import { createSubscriber } from "svelte/reactivity";
@@ -43,7 +43,7 @@ export interface BindingsLayer extends KeymapLayer {
 	target?: OpenTUIElement | Renderable | null | undefined;
 }
 
-const KEYMAP = Symbol("@sohedra/opentui keymap");
+const KEYMAP = Symbol("@sohedra/svelte-opentui keymap");
 
 /** The place of a layer in the order of a keymap's layers, for each keymap it was in. */
 type Place = WeakMap<OpenTUIKeymap, LayerSlot["order"]>;
@@ -65,7 +65,7 @@ interface GivenKeymap {
  *
  * ```svelte
  * <script lang="ts">
- *   import { setKeymap } from "@sohedra/opentui/keymap";
+ *   import { setKeymap } from "@sohedra/svelte-opentui/keymap";
  *
  *   let { keymap } = $props();
  *   setKeymap(() => keymap);

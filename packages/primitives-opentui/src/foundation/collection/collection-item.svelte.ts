@@ -1,5 +1,5 @@
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
 import type { CollectionItem } from "@sohedra/primitives-core/foundation/collection";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import type { OpenTUITypes } from "../kernel/index.js";
 import { readItemInfo } from "./collection-item-info.js";

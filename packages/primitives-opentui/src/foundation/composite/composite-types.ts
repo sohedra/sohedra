@@ -1,7 +1,7 @@
 import type { KeyEvent } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
 import type { CollectionItem } from "@sohedra/primitives-core/foundation/collection";
 import type { RovingFocus } from "@sohedra/primitives-core/foundation/composite";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import type { ItemOwnFacts } from "../collection/index.js";
 import type { OpenTUITypes } from "../kernel/index.js";

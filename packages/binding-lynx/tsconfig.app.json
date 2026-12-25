@@ -1,0 +1,18 @@
+{
+	// The base of an app's tsconfig.json: "extends": "@sohedra/svelte-lynx/tsconfig". An app also needs
+	// "svelteOptions": { "namespace": "svelteLynx" } in its own file, the only one Svelte's tools read.
+	"compilerOptions": {
+		"target": "ES2023",
+		"lib": ["ES2023"],
+		"types": [],
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"allowImportingTsExtensions": true,
+		"allowJs": true,
+		"strict": true,
+		"isolatedModules": true,
+		"verbatimModuleSyntax": true,
+		"noEmit": true,
+		"skipLibCheck": true
+	}
+}

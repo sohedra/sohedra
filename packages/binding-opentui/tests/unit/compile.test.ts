@@ -329,7 +329,7 @@ describe("compiler options", () => {
 				// What NODE_ENV decides, as with Svelte's plugin for Vite.
 				dev: true,
 				runes: () => undefined,
-				experimental: { customRenderer: "@sohedra/opentui/internal/renderer" },
+				experimental: { customRenderer: "@sohedra/svelte-opentui/internal/renderer" },
 			}),
 		).not.toThrow();
 	});

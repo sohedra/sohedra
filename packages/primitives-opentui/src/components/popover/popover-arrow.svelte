@@ -4,7 +4,7 @@
   Renders a `<box>` element.
 -->
 <script lang="ts">
-	import type { OpenTUIElement } from "@sohedra/opentui/elements";
+	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 	import { PopoverPositionerContext, PopoverRootContext } from "./popover-context.js";
 	import type { PopoverArrowProps } from "./popover-types.js";

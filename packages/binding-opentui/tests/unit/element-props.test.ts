@@ -1,6 +1,14 @@
 import path from "node:path";
 
-import ts from "typescript";
+import { serverFS } from "typescript/fs";
+import {
+	API,
+	ModuleKind,
+	ModuleResolutionKind,
+	type Project,
+	ScriptTarget,
+	TypeFormatFlags,
+} from "typescript/sync";
 import { describe, expect, it } from "vitest";
 
 import { kindOf } from "../../src/elements/kinds.ts";
@@ -10,55 +18,60 @@ const root = path.resolve(import.meta.dirname, "../..");
 const declarations = path.join(root, "types/elements.d.ts");
 const markup = path.join(root, "tests/unit/markup.ts");
 
-/** A program of the declarations, and of `source` as a file that uses them. */
-function typesWith(source: string): ts.LanguageService {
-	const read = (file: string) => (file === markup ? source : ts.sys.readFile(file));
-	return ts.createLanguageService({
-		...ts.sys,
-		useCaseSensitiveFileNames: () => ts.sys.useCaseSensitiveFileNames,
-		fileExists: (file) => file === markup || ts.sys.fileExists(file),
-		readFile: read,
-		getCompilationSettings: () => ({
+/** Reads the declarations, and `source` as a file that uses them. */
+function withTypes<T>(source: string, read: (project: Project) => T): T {
+	const api = new API({
+		cwd: root,
+		fs: {
+			directoryExists: serverFS.useOS,
+			fileExists: (file) => file === markup || serverFS.useOS,
+			getAccessibleEntries: serverFS.useOS,
+			readFile: (file) => (file === markup ? source : serverFS.useOS),
+			realpath: serverFS.useOS,
+			stat: serverFS.useOS,
+			writeFile: serverFS.error,
+			removeFile: serverFS.error,
+		},
+	});
+	try {
+		const compilerOptions = {
 			strict: true,
 			skipLibCheck: true,
 			noEmit: true,
-			module: ts.ModuleKind.ESNext,
-			moduleResolution: ts.ModuleResolutionKind.Bundler,
-			target: ts.ScriptTarget.ES2023,
+			module: ModuleKind.ESNext,
+			moduleResolution: ModuleResolutionKind.Bundler,
+			target: ScriptTarget.ES2023,
 			types: [],
-		}),
-		getScriptFileNames: () => [declarations, markup],
-		getScriptVersion: () => "1",
-		getScriptSnapshot: (file) => {
-			const text = read(file);
-			return text === undefined ? undefined : ts.ScriptSnapshot.fromString(text);
-		},
-		getCurrentDirectory: () => root,
-		getDefaultLibFileName: ts.getDefaultLibFilePath,
-	});
+		};
+		const rootFiles = [declarations, markup];
+		const snapshot = api.createSnapshot({ createPrograms: [{ rootFiles, compilerOptions }] });
+		return read(snapshot.getProjects()[0]!);
+	} finally {
+		api.close();
+	}
 }
 
 /** Each element's props, with the type of each as TypeScript prints it. */
 function readProps(): Map<string, Map<string, string>> {
-	const program = typesWith("").getProgram()!;
-	const checker = program.getTypeChecker();
-	const source = program.getSourceFile(declarations)!;
-	const elements = checker
-		.getExportsOfModule(checker.getSymbolAtLocation(source)!)
-		.find((symbol) => symbol.name === "OpenTUIElements")!;
-	const props = new Map<string, Map<string, string>>();
-	for (const element of checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(elements))) {
-		const types = new Map<string, string>();
-		for (const prop of checker.getPropertiesOfType(
-			checker.getTypeOfSymbolAtLocation(element, source),
-		)) {
-			const type = checker.getTypeOfSymbolAtLocation(prop, source);
-			const { NoTruncation } = ts.TypeFormatFlags;
-			types.set(prop.name, checker.typeToString(type, undefined, NoTruncation));
+	return withTypes("", ({ checker, program }) => {
+		const source = program.getSourceFile(declarations)!;
+		const elements = checker
+			.getExportsOfModule(checker.getSymbolAtLocation(source)!)
+			.find((symbol) => symbol.name === "OpenTUIElements")!;
+		const props = new Map<string, Map<string, string>>();
+		for (const element of checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(elements))) {
+			const types = new Map<string, string>();
+			for (const prop of checker.getPropertiesOfType(
+				checker.getTypeOfSymbolAtLocation(element, source),
+			)) {
+				const type = checker.getTypeOfSymbolAtLocation(prop, source);
+				const { NoTruncation } = TypeFormatFlags;
+				types.set(prop.name, checker.typeToString(type, undefined, NoTruncation));
+			}
+			props.set(element.name, types);
 		}
-		props.set(element.name, types);
-	}
-	return props;
+		return props;
+	});
 }
 
 const props = readProps();
@@ -93,9 +106,13 @@ describe("the types say what the renderer does", () => {
 
 it("an editor offers the options as OpenTUI names them, and not in lowercase", () => {
 	const source = 'svelteOpenTUI.createElement("box", { "flexd": true });';
-	const offered = typesWith(source)
-		.getCompletionsAtPosition(markup, source.indexOf("flexd") + 5, {})!
-		.entries.map(({ name }) => name);
+	const offered = withTypes(source, ({ languageService }) => {
+		const completions = languageService.getCompletionsAtPosition(
+			markup,
+			source.indexOf("flexd") + 5,
+		);
+		return completions!.entries.map(({ name }) => name);
+	});
 	expect(offered).toContain("flexDirection");
 	expect(offered).toContain("padding");
 	expect(offered).not.toContain("flexdirection");

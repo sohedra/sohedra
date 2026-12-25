@@ -99,7 +99,7 @@ describe("an option whose value is state", () => {
 	it("is followed on when its element left the screen and came back at once", async () => {
 		const Moves = svelte`
 			<script>
-				import { Portal } from "@sohedra/opentui";
+				import { Portal } from "@sohedra/svelte-opentui";
 				let options = $state([{ name: "one", description: "" }]);
 				let box;
 				let target = $state.raw(null);

@@ -2,7 +2,7 @@
 // PrimJS's does: against this process's own, which passes test262.
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { createAsUintN, fillBigIntAsUintN } from "../../src/fills/language/bigint-as-uint-n.ts";
 import { fillOnDevice, isConstructor, outcome } from "./device-built-ins.ts";
@@ -44,8 +44,8 @@ describe("the fill", () => {
 describe("the asUintN it gives", () => {
 	const asUintN = createAsUintN(asUintNAsPrimJs);
 
-	it("gives what V8's gives for every number of bits and value", () => {
-		fc.assert(
+	it("gives what V8's gives for every number of bits and value", async () => {
+		await fc.assert(
 			fc.property(
 				fc.integer({ min: 0, max: 200 }),
 				fc.bigInt({ min: -(2n ** 210n), max: 2n ** 210n }),

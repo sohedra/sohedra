@@ -1,10 +1,10 @@
-import type { OpenTUIElements } from "@sohedra/opentui/elements";
 import type {
 	SwitchRootChangeEventDetails as PlatformSwitchRootChangeEventDetails,
 	SwitchRootChangeEventReason,
 	SwitchRootState,
 	SwitchThumbState,
 } from "@sohedra/primitives-core/switch";
+import type { OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 
 import type { OpenTUITypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 

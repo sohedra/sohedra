@@ -4,30 +4,18 @@
 [files]
 # The npm packages @sohedra/lynx-polyfill bundles, spelled as their authors wrote them.
 # The status files name WPT's and test262's tests exactly as those suites spell them.
-# The generated pages' snapshots hold texts the generator joins at random ("a & b" twice reads "ba").
 # The number tests' inventory of ICU locales lists language tags (`ba`, `fo`, `vai`) as ICU spells them.
+# The component with wrong options holds the names svelte-check must refuse.
 extend-exclude = [
 	"modules/lynx-polyfill/src/fills/vendor/*.js",
 	"modules/lynx-polyfill/tests/primjs/*/status/**",
-	"packages/lynx/tests/threads/generated/__snapshots__/*.snap",
 	"packages/primitives-core/tests/kit/kit-number-locales.ts",
+	"packages/binding-opentui/tests/e2e/fixtures/types/Wrong.svelte",
 ]
 
 [default.extend-identifiers]
-# Lynx's own option of its template plugin, which the build tests pass on as Lynx names it.
-globComponentRegistPath = "globComponentRegistPath"
-# The file extension of Stylus style sheets.
-styl = "styl"
-# Lynx's `textClick` event of `<markdown>`, as an event attribute: `on` before the event's name.
-ontextClick = "ontextClick"
-ontextClickcapture = "ontextClickcapture"
-# Misspelled on purpose: the type tests check that a misspelled tag is no element.
-veiw = "veiw"
-# Misspelled on purpose: a test checks that the plugin suggests `engineVersion` for it.
-engineVersoin = "engineVersoin"
-# Lynx's own fields of its performance timing, as `@lynx-js/types` declares them.
-lepus_excute_start = "lepus_excute_start"
-lepus_excute_end = "lepus_excute_end"
+# The name of Lynx's table of lazy bundles in the bundler's runtime.
+lynx_aci = "lynx_aci"
 # Unicode's general category of decimal digits, as `\p{Nd}` names it in a regular expression.
 Nd = "Nd"
 # The Bengali numbering system's code, as a locale's `-u-nu-beng` extension names it.

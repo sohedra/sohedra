@@ -3,8 +3,8 @@
   A layer above the app for the popup, at the renderer's root. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import { Portal } from "@sohedra/opentui";
 	import { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
+	import { Portal } from "@sohedra/svelte-opentui";
 
 	import type { OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { PopoverPortalContext, PopoverRootContext } from "./popover-context.js";

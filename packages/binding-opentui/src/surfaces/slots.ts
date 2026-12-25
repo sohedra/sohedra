@@ -413,7 +413,7 @@ type Tree = SlotTree<SlotContent, AnySlots>;
 type Claim = ResolvedSlotClaim<SlotContent, AnySlots>;
 
 /** The slot around a component, which the path of a slot in it must extend. */
-const PARENT = Symbol("@sohedra/opentui tree slot");
+const PARENT = Symbol("@sohedra/svelte-opentui tree slot");
 
 /**
  * A slot component for `tree`, OpenTUI's `SlotTree`. Plugins claim a place at a slot's path: before or

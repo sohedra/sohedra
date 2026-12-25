@@ -1,4 +1,4 @@
-import type {} from "@sohedra/opentui/elements";
+import type {} from "@sohedra/svelte-opentui/elements";
 
 type Options = svelteOpenTUI.IntrinsicElements["svelte:options"];
 

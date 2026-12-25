@@ -4,7 +4,7 @@
 // `Response` as lynx-core does, so these tests run the fill the way a device does.
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import * as vendoredStreams from "../../src/fills/vendor/streams.js";
 import { createAbort } from "../../src/fills/web/abort.ts";
@@ -174,7 +174,7 @@ describe("Headers", () => {
 		expect(new Fill({ a: " \t padded \t " }).get("a")).toBe("padded");
 	});
 
-	it("does what Node's does for any sequence of changes", () => {
+	it("does what Node's does for any sequence of changes", async () => {
 		const name = fc.constantFrom("a", "A", "b", "Set-Cookie", "x-Thing");
 		const value = fc.constantFrom("1", " 2 ", "three", "");
 		const change = fc.oneof(
@@ -182,7 +182,7 @@ describe("Headers", () => {
 			fc.tuple(fc.constant("set" as const), name, value),
 			fc.tuple(fc.constant("delete" as const), name, value),
 		);
-		fc.assert(
+		await fc.assert(
 			fc.property(fc.array(change, { maxLength: 12 }), (changes) => {
 				const ours = new Fill();
 				const node = new Headers();

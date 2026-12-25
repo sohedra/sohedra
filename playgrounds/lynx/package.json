@@ -7,18 +7,20 @@
 	"type": "module",
 	"scripts": {
 		"build": "rspeedy build",
-		"check": "tsc -p tsconfig.json --noEmit",
+		"check": "svelte-check --tsconfig ./tsconfig.json",
 		"dev": "rspeedy dev"
 	},
 	"dependencies": {
-		"svelte": "~5.61.0"
+		"svelte": "catalog:svelte"
 	},
 	"devDependencies": {
 		"@lynx-js/qrcode-rsbuild-plugin": "^0.7.5",
 		"@lynx-js/rspeedy": "^0.19.3",
-		"@sohedra/lynx": "workspace:*",
 		"@sohedra/lynx-polyfill": "workspace:*",
-		"@types/node": "^26.6.12",
-		"typescript": "^6.0.3"
+		"@sohedra/svelte-lynx": "workspace:*",
+		"@sveltejs/ts-content-mapper": "catalog:svelte",
+		"@types/node": "catalog:",
+		"svelte-check": "catalog:svelte",
+		"typescript": "catalog:"
 	}
 }

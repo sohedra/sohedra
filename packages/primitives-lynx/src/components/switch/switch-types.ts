@@ -1,10 +1,10 @@
-import type { LynxElements } from "@sohedra/lynx/elements";
 import type {
 	SwitchRootChangeEventDetails as PlatformSwitchRootChangeEventDetails,
 	SwitchRootChangeEventReason,
 	SwitchRootState,
 	SwitchThumbState,
 } from "@sohedra/primitives-core/switch";
+import type { LynxElements } from "@sohedra/svelte-lynx";
 
 import type { LynxTypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 

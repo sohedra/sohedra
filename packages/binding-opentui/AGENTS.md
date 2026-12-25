@@ -1,12 +1,11 @@
-# @sohedra/opentui
+# @sohedra/svelte-opentui
 
 Svelte on [OpenTUI](https://github.com/anomalyco/opentui): Svelte's custom renderer drives OpenTUI's
 renderables in the same process, on Bun or on Node.js. Apache-2.0, credits in `NOTICE`. Private.
 
 - Read `CONTRIBUTING.md` § Code first, then [ARCHITECTURE.md](ARCHITECTURE.md): the folders, what
   each may import, and the rules of the element tree.
-- The binding has the shape of the rebuilt Lynx binding's background side, without threads. That one
-  is not in this repository yet; `packages/lynx` is the older one, with other files.
+- The binding has the shape of `packages/binding-lynx`'s background side, without threads.
 - **For the primitives,** the element is the handle `primitives-core`'s Platform gets:
   `compareOrder`, `contains`, `focus`. `elementOf` maps an OpenTUI object back to it.
 - Every error or warning is an entry of `src/shared/messages.ts`, with a stable `code`.

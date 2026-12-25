@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { OpenTUIElement } from "@sohedra/opentui/elements";
+	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 	let text = $state<OpenTUIElement<"text">>();
 </script>

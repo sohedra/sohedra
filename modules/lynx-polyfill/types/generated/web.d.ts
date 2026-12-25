@@ -1,4 +1,4 @@
-// Generated from TypeScript 6.0's lib.webworker.d.ts by `pnpm -F @sohedra/lynx-polyfill generate`: do not edit.
+// Generated from TypeScript 7.1's lib.webworker.d.ts by `pnpm -F @sohedra/lynx-polyfill generate`: do not edit.
 // The interfaces and types the package's globals name, for every import's types: none of them is a value.
 // TypeScript's declarations are Copyright Microsoft Corporation, Apache License 2.0.
 
@@ -598,7 +598,7 @@ interface ReadableStreamBYOBReaderReadOptions {
 }
 
 interface ReadableStreamBYOBRequest {
-	readonly view: ArrayBufferView<ArrayBuffer> | null;
+	readonly view: Uint8Array<ArrayBuffer> | null;
 	respond(bytesWritten: number): void;
 	respondWithNewView(view: ArrayBufferView<ArrayBuffer>): void;
 }
@@ -705,6 +705,7 @@ type RequestDestination =
 	| "frame"
 	| "iframe"
 	| "image"
+	| "json"
 	| "manifest"
 	| "object"
 	| "paintworklet"
@@ -824,7 +825,7 @@ interface TransformStream<I = any, O = any> {
 
 interface TransformStreamDefaultController<O = any> {
 	readonly desiredSize: number | null;
-	enqueue(chunk?: O): void;
+	enqueue(chunk: O): void;
 	error(reason?: any): void;
 	terminate(): void;
 }
@@ -1024,7 +1025,7 @@ interface WritableStreamDefaultWriter<W = any> {
 	abort(reason?: any): Promise<void>;
 	close(): Promise<void>;
 	releaseLock(): void;
-	write(chunk?: W): Promise<void>;
+	write(chunk: W): Promise<void>;
 }
 
 type XMLHttpRequestBodyInit = Blob | BufferSource | FormData | URLSearchParams | string;

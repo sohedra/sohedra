@@ -7,17 +7,17 @@ import {
 	mount,
 	render,
 	writeToScrollback,
-} from "@sohedra/opentui";
+} from "@sohedra/svelte-opentui";
 import type {
 	BoundSlotProps,
 	MountOptions,
 	RenderOptions,
 	ScrollbackOptions,
 	SlotContent,
-} from "@sohedra/opentui";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
-import { testRender } from "@sohedra/opentui/testing";
-import type { TestRenderOptions } from "@sohedra/opentui/testing";
+} from "@sohedra/svelte-opentui";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
+import { testRender } from "@sohedra/svelte-opentui/testing";
+import type { TestRenderOptions } from "@sohedra/svelte-opentui/testing";
 import type { Component } from "svelte";
 
 declare const NeedsProps: Component<{ log: string[] }>;

@@ -13,7 +13,7 @@ ascii-font.backgroundColor: ColorInput | undefined
 ascii-font.bottom: number | "auto" | `${number}%` | undefined
 ascii-font.boxSizing: BoxSizingString | undefined
 ascii-font.buffered: boolean | undefined
-ascii-font.color: ColorInput | ColorInput[] | undefined
+ascii-font.color: ColorInput[] | ColorInput | undefined
 ascii-font.flexBasis: number | "auto" | `${number}%` | undefined
 ascii-font.flexDirection: FlexDirectionString | undefined
 ascii-font.flexGrow: number | undefined
@@ -91,7 +91,7 @@ box.borderColor: string | RGBA | undefined
 box.borderStyle: BorderStyle | undefined
 box.bottom: number | "auto" | `${number}%` | undefined
 box.bottomTitle: string | undefined
-box.bottomTitleAlignment: "right" | "left" | "center" | undefined
+box.bottomTitleAlignment: "center" | "left" | "right" | undefined
 box.boxSizing: BoxSizingString | undefined
 box.buffered: boolean | undefined
 box.columnGap: number | `${number}%` | undefined
@@ -153,7 +153,7 @@ box.right: number | "auto" | `${number}%` | undefined
 box.rowGap: number | `${number}%` | undefined
 box.shouldFill: boolean | undefined
 box.title: string | undefined
-box.titleAlignment: "right" | "left" | "center" | undefined
+box.titleAlignment: "center" | "left" | "right" | undefined
 box.titleColor: string | RGBA | undefined
 box.top: number | "auto" | `${number}%` | undefined
 box.translateX: number | undefined
@@ -239,7 +239,7 @@ code.streaming: boolean | undefined
 code.syntaxStyle: SyntaxStyle
 code.tabIndicator: string | number | undefined
 code.tabIndicatorColor: string | RGBA | undefined
-code.textAlign: "right" | "left" | "center" | undefined
+code.textAlign: "center" | "left" | "right" | undefined
 code.top: number | "auto" | `${number}%` | undefined
 code.translateX: number | undefined
 code.translateY: number | undefined
@@ -247,7 +247,7 @@ code.treeSitterClient: TreeSitterClient | undefined
 code.truncate: boolean | undefined
 code.visible: boolean | undefined
 code.width: number | "auto" | `${number}%` | undefined
-code.wrapMode: "none" | "char" | "word" | undefined
+code.wrapMode: "char" | "none" | "word" | undefined
 code.zIndex: number | undefined
 diff.addedBg: string | RGBA | undefined
 diff.addedContentBg: string | RGBA | undefined
@@ -334,10 +334,10 @@ diff.top: number | "auto" | `${number}%` | undefined
 diff.translateX: number | undefined
 diff.translateY: number | undefined
 diff.treeSitterClient: TreeSitterClient | undefined
-diff.view: "unified" | "split" | undefined
+diff.view: "split" | "unified" | undefined
 diff.visible: boolean | undefined
 diff.width: number | "auto" | `${number}%` | undefined
-diff.wrapMode: "none" | "char" | "word" | undefined
+diff.wrapMode: "char" | "none" | "word" | undefined
 diff.zIndex: number | undefined
 em.attributes: number | undefined
 em.bg: string | RGBA | undefined
@@ -675,7 +675,7 @@ line-number.id: string | undefined
 line-number.justifyContent: JustifyString | undefined
 line-number.layoutMode: LayoutModeString | undefined
 line-number.left: number | "auto" | `${number}%` | undefined
-line-number.lineColors: Map<number, string | RGBA | LineColorConfig> | undefined
+line-number.lineColors: Map<number, string | LineColorConfig | RGBA> | undefined
 line-number.lineNumberOffset: number | undefined
 line-number.lineNumbers: Map<number, number> | undefined
 line-number.lineSigns: Map<number, LineSign> | undefined
@@ -855,7 +855,7 @@ scrollbar.onMouseUp: ((this: ScrollBarRenderable, event: MouseEvent) => void) | 
 scrollbar.onPaste: ((this: ScrollBarRenderable, event: PasteEvent) => void) | undefined
 scrollbar.onSizeChange: ((this: ScrollBarRenderable) => void) | undefined
 scrollbar.opacity: number | undefined
-scrollbar.orientation: "vertical" | "horizontal"
+scrollbar.orientation: "horizontal" | "vertical"
 scrollbar.overflow: OverflowString | undefined
 scrollbar.padding: number | `${number}%` | undefined
 scrollbar.paddingBottom: number | `${number}%` | undefined
@@ -891,7 +891,7 @@ scrollbox.borderColor: string | RGBA | undefined
 scrollbox.borderStyle: BorderStyle | undefined
 scrollbox.bottom: number | "auto" | `${number}%` | undefined
 scrollbox.bottomTitle: string | undefined
-scrollbox.bottomTitleAlignment: "right" | "left" | "center" | undefined
+scrollbox.bottomTitleAlignment: "center" | "left" | "right" | undefined
 scrollbox.boxSizing: BoxSizingString | undefined
 scrollbox.buffered: boolean | undefined
 scrollbox.columnGap: number | `${number}%` | undefined
@@ -959,9 +959,9 @@ scrollbox.scrollY: boolean | undefined
 scrollbox.scrollbarOptions: Omit<ScrollBarOptions, "orientation"> | undefined
 scrollbox.shouldFill: boolean | undefined
 scrollbox.stickyScroll: boolean | undefined
-scrollbox.stickyStart: "top" | "right" | "bottom" | "left" | undefined
+scrollbox.stickyStart: "bottom" | "left" | "right" | "top" | undefined
 scrollbox.title: string | undefined
-scrollbox.titleAlignment: "right" | "left" | "center" | undefined
+scrollbox.titleAlignment: "center" | "left" | "right" | undefined
 scrollbox.titleColor: string | RGBA | undefined
 scrollbox.top: number | "auto" | `${number}%` | undefined
 scrollbox.translateX: number | undefined
@@ -994,7 +994,7 @@ select.focusable: boolean | undefined
 select.focused: boolean | undefined
 select.focusedBackgroundColor: ColorInput | undefined
 select.focusedTextColor: ColorInput | undefined
-select.font: "tiny" | "block" | "shade" | "slick" | "huge" | "grid" | "pallet" | undefined
+select.font: "block" | "grid" | "huge" | "pallet" | "shade" | "slick" | "tiny" | undefined
 select.height: number | "auto" | `${number}%` | undefined
 select.id: string | undefined
 select.itemSpacing: number | undefined
@@ -1114,7 +1114,7 @@ slider.onMouseUp: ((this: SliderRenderable, event: MouseEvent) => void) | undefi
 slider.onPaste: ((this: SliderRenderable, event: PasteEvent) => void) | undefined
 slider.onSizeChange: ((this: SliderRenderable) => void) | undefined
 slider.opacity: number | undefined
-slider.orientation: "vertical" | "horizontal"
+slider.orientation: "horizontal" | "vertical"
 slider.overflow: OverflowString | undefined
 slider.padding: number | `${number}%` | undefined
 slider.paddingBottom: number | `${number}%` | undefined
@@ -1315,7 +1315,7 @@ text-table.translateX: number | undefined
 text-table.translateY: number | undefined
 text-table.visible: boolean | undefined
 text-table.width: number | "auto" | `${number}%` | undefined
-text-table.wrapMode: "none" | "char" | "word" | undefined
+text-table.wrapMode: "char" | "none" | "word" | undefined
 text-table.zIndex: number | undefined
 text.alignContent: AlignString | undefined
 text.alignItems: AlignString | undefined
@@ -1384,7 +1384,7 @@ text.selectionBg: string | RGBA | undefined
 text.selectionFg: string | RGBA | undefined
 text.tabIndicator: string | number | undefined
 text.tabIndicatorColor: string | RGBA | undefined
-text.textAlign: "right" | "left" | "center" | undefined
+text.textAlign: "center" | "left" | "right" | undefined
 text.top: number | "auto" | `${number}%` | undefined
 text.translateX: number | undefined
 text.translateY: number | undefined
@@ -1392,7 +1392,7 @@ text.truncate: boolean | undefined
 text.visible: boolean | undefined
 text.whiteSpace: "pre" | undefined
 text.width: number | "auto" | `${number}%` | undefined
-text.wrapMode: "none" | "char" | "word" | undefined
+text.wrapMode: "char" | "none" | "word" | undefined
 text.zIndex: number | undefined
 textarea.alignContent: AlignString | undefined
 textarea.alignItems: AlignString | undefined
@@ -1483,7 +1483,7 @@ textarea.translateX: number | undefined
 textarea.translateY: number | undefined
 textarea.visible: boolean | undefined
 textarea.width: number | "auto" | `${number}%` | undefined
-textarea.wrapMode: "none" | "char" | "word" | undefined
+textarea.wrapMode: "char" | "none" | "word" | undefined
 textarea.zIndex: number | undefined
 time-to-first-draw.alignContent: AlignString | undefined
 time-to-first-draw.alignItems: AlignString | undefined

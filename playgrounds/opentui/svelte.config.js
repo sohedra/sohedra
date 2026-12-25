@@ -1,5 +1,5 @@
 export default {
 	compilerOptions: {
-		experimental: { customRenderer: "@sohedra/opentui/internal/renderer" },
+		experimental: { customRenderer: "@sohedra/svelte-opentui/internal/renderer" },
 	},
 };

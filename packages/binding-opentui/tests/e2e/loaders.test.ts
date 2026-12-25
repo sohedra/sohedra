@@ -59,18 +59,18 @@ describe("an app started the wrong way", () => {
 	it.runIf(BUN.command)("on Node.js with Bun's loader, or the reverse, says which to use", () => {
 		const file = fixture("app/main.ts");
 		const node = run(NODE.command!, ["--import", BUN.args[1]!, file]);
-		expect(node.errors.join("\n")).toContain("node --import @sohedra/opentui/node");
+		expect(node.errors.join("\n")).toContain("node --import @sohedra/svelte-opentui/node");
 		const bun = run(BUN.command!, [
 			"--preload",
 			path.join(packageFolder, "src/build/node-hooks.ts"),
 			file,
 		]);
-		expect(bun.errors.join("\n")).toContain("bun --preload @sohedra/opentui/bun");
+		expect(bun.errors.join("\n")).toContain("bun --preload @sohedra/svelte-opentui/bun");
 	});
 
 	it.runIf(BUN.command)("without a loader says that Svelte's server build was loaded", () => {
 		const bun = run(BUN.command!, [fixture("app/main.ts")]);
-		expect(bun.errors.join("\n")).toContain("--preload @sohedra/opentui/bun");
+		expect(bun.errors.join("\n")).toContain("--preload @sohedra/svelte-opentui/bun");
 		expect(bun.errors.join("\n")).toContain("svelte_server_build");
 	});
 });

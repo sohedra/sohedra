@@ -7,7 +7,7 @@ import type { CompileOptions, PreprocessorGroup } from "svelte/compiler";
 import { sohedraError, warnOnce } from "../shared/index.ts";
 
 /** The module every component imports its renderer from. */
-export const RENDERER_MODULE = "@sohedra/opentui/internal/renderer";
+export const RENDERER_MODULE = "@sohedra/svelte-opentui/internal/renderer";
 
 /** What a plugin takes. */
 export interface PluginOptions {

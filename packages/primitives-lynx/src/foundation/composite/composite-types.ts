@@ -1,6 +1,6 @@
-import type { LynxCommonEvent, LynxKeyEvent, LynxNode } from "@sohedra/lynx/elements";
 import type { CollectionItem } from "@sohedra/primitives-core/foundation/collection";
 import type { RovingFocus } from "@sohedra/primitives-core/foundation/composite";
+import type { LynxEvent, LynxKeyEvent, LynxElement } from "@sohedra/svelte-lynx";
 
 import type { ItemOwnFacts } from "../collection/index.js";
 import type { LynxTypes } from "../kernel/index.js";
@@ -24,7 +24,7 @@ export interface RovingFocusItemProps {
 	/** Moves focus to the item an arrow, Home, End or Page key leads to. */
 	readonly onkeydown: (event: LynxKeyEvent) => void;
 	/** Records the focus and takes the tab stop. */
-	readonly onfocus: (event: LynxCommonEvent) => void;
+	readonly onfocus: (event: LynxEvent) => void;
 	/** Records that focus left the item. */
 	readonly onblur: () => void;
 }
@@ -34,5 +34,5 @@ export interface RovingFocusItem {
 	/** The item's props, for its element. */
 	readonly props: RovingFocusItemProps;
 	/** Registers the item's element with the tab stop's collection. */
-	readonly attach: (element: LynxNode) => void;
+	readonly attach: (element: LynxElement) => void;
 }

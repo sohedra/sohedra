@@ -1,4 +1,4 @@
-# @sohedra/opentui
+# @sohedra/svelte-opentui
 
 Svelte for terminal apps: the binding that runs Svelte's custom renderer on
 [OpenTUI](https://github.com/anomalyco/opentui). Components, state, effects, contexts and boundaries
@@ -28,7 +28,7 @@ later.
 ```svelte
 <!-- App.svelte -->
 <script lang="ts">
-  import { onKey } from "@sohedra/opentui";
+  import { onKey } from "@sohedra/svelte-opentui";
 
   let count = $state(0);
 
@@ -44,7 +44,7 @@ later.
 
 ```ts
 // main.ts
-import { render } from "@sohedra/opentui";
+import { render } from "@sohedra/svelte-opentui";
 
 import App from "./App.svelte";
 
@@ -52,8 +52,8 @@ await render(App);
 ```
 
 ```sh
-node --import @sohedra/opentui/node main.ts
-bun --preload @sohedra/opentui/bun main.ts
+node --import @sohedra/svelte-opentui/node main.ts
+bun --preload @sohedra/svelte-opentui/bun main.ts
 ```
 
 `render` takes the component's `props`, a `context`, and a `renderer`: either the config of
@@ -72,7 +72,7 @@ For types, install `@types/node` and write in `tsconfig.json`:
     "target": "ES2023",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": ["node", "svelte", "@sohedra/opentui/elements"],
+    "types": ["node", "svelte", "@sohedra/svelte-opentui/elements"],
     "strict": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
@@ -90,7 +90,7 @@ don't check for HTML:
 ```js
 export default {
   compilerOptions: {
-    experimental: { customRenderer: "@sohedra/opentui/internal/renderer" },
+    experimental: { customRenderer: "@sohedra/svelte-opentui/internal/renderer" },
   },
 };
 ```
@@ -122,7 +122,7 @@ and `renderable`, the OpenTUI object for everything else.
 
 ```svelte
 <script lang="ts">
-  import type { OpenTUIElement } from "@sohedra/opentui/elements";
+  import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
   const toEnd = (element: OpenTUIElement<"scrollbox">) => {
     element.renderable?.scrollTo(Number.MAX_SAFE_INTEGER);
@@ -140,12 +140,12 @@ and `renderable`, the OpenTUI object for everything else.
 
 ```ts
 import { QRCodeRenderable } from "@opentui/qrcode";
-import { extend } from "@sohedra/opentui";
-import type { AttributesOf } from "@sohedra/opentui/elements";
+import { extend } from "@sohedra/svelte-opentui";
+import type { AttributesOf } from "@sohedra/svelte-opentui/elements";
 
 extend({ "qr-code": QRCodeRenderable });
 
-declare module "@sohedra/opentui/elements" {
+declare module "@sohedra/svelte-opentui/elements" {
   interface OpenTUIRenderables {
     "qr-code": QRCodeRenderable;
   }
@@ -166,7 +166,7 @@ renderer's scene and to you:
 ```svelte
 <script lang="ts">
   import { SyntaxStyle } from "@opentui/core";
-  import { useRenderer } from "@sohedra/opentui";
+  import { useRenderer } from "@sohedra/svelte-opentui";
 
   let { keyword = "#ff79c6" }: { keyword?: string } = $props();
   const { nativeScene } = useRenderer();
@@ -188,7 +188,7 @@ component into it with a [`<Portal>`](#content-drawn-elsewhere):
 <script lang="ts">
   import { BoxRenderable, createMarkdownCodeBlockRenderer } from "@opentui/core";
   import type { SyntaxStyle } from "@opentui/core";
-  import { Portal, useRenderer } from "@sohedra/opentui";
+  import { Portal, useRenderer } from "@sohedra/svelte-opentui";
   import { SvelteMap } from "svelte/reactivity";
 
   let { content, syntaxStyle }: { content: string; syntaxStyle: SyntaxStyle } = $props();
@@ -269,7 +269,7 @@ its window), `capabilities` and `focusedElement`. To react to a change, read the
 
 ```svelte
 <script lang="ts">
-  import { useTerminal } from "@sohedra/opentui";
+  import { useTerminal } from "@sohedra/svelte-opentui";
 
   const terminal = useTerminal();
 </script>
@@ -288,7 +288,7 @@ the cursor and post-processing draw nothing by themselves, so ask for a frame:
 <script lang="ts">
   import { applyInvert } from "@opentui/core";
   import type { OptimizedBuffer } from "@opentui/core";
-  import { useRenderer } from "@sohedra/opentui";
+  import { useRenderer } from "@sohedra/svelte-opentui";
 
   const renderer = useRenderer();
   let isInverted = $state(false);
@@ -336,7 +336,7 @@ process has more than one app.
 
 ```svelte
 <script lang="ts">
-  import { onAnimationTick, useTimeline } from "@sohedra/opentui";
+  import { onAnimationTick, useTimeline } from "@sohedra/svelte-opentui";
 
   const bar = $state({ width: 0 });
   useTimeline({ duration: 500 }).add(bar, { width: 20, duration: 500, ease: "outQuad" });
@@ -356,7 +356,7 @@ keep their contexts, their boundaries and their state.
 
 ```svelte
 <script lang="ts">
-  import { Portal } from "@sohedra/opentui";
+  import { Portal } from "@sohedra/svelte-opentui";
 
   let isOpen = $state(false);
 </script>
@@ -381,7 +381,7 @@ draw, as highlighted code or an image does, needs a surface of OpenTUI's:
 ```svelte
 <script lang="ts">
   import type { ScrollbackSurface, SyntaxStyle } from "@opentui/core";
-  import { Portal, useRenderer } from "@sohedra/opentui";
+  import { Portal, useRenderer } from "@sohedra/svelte-opentui";
   import { tick } from "svelte";
 
   let { syntaxStyle }: { syntaxStyle: SyntaxStyle } = $props();
@@ -430,7 +430,7 @@ the renderer, in a file that hot reload does not run again:
 ```ts
 // plugins.ts
 import type { CliRenderer } from "@opentui/core";
-import { createSvelteSlotRegistry } from "@sohedra/opentui";
+import { createSvelteSlotRegistry } from "@sohedra/svelte-opentui";
 
 export interface Slots {
   statusbar: { user: string };
@@ -445,7 +445,7 @@ export const registryOf = (renderer: CliRenderer) =>
 
 ```svelte
 <script lang="ts">
-  import { createSlot, useRenderer } from "@sohedra/opentui";
+  import { createSlot, useRenderer } from "@sohedra/svelte-opentui";
   import { onDestroy } from "svelte";
 
   import { registryOf } from "./plugins.ts";
@@ -486,14 +486,14 @@ an error in a plugin's cleanup is the app's own. `createTreeSlot` does the same 
 
 ## Keymap
 
-`@sohedra/opentui/keymap` connects
+`@sohedra/svelte-opentui/keymap` connects
 [`@opentui/keymap`](https://www.npmjs.com/package/@opentui/keymap), which you install yourself. A
 keymap lives as long as its renderer, so make it where the app starts, not in a component:
 
 ```ts
 // main.ts
 import { createDefaultOpenTuiKeymap } from "@opentui/keymap/opentui";
-import { render } from "@sohedra/opentui";
+import { render } from "@sohedra/svelte-opentui";
 
 import App from "./App.svelte";
 
@@ -503,7 +503,7 @@ await render(App, { props: (renderer) => ({ keymap: createDefaultOpenTuiKeymap(r
 ```svelte
 <script lang="ts">
   import type { createDefaultOpenTuiKeymap } from "@opentui/keymap/opentui";
-  import { setKeymap, useBindings } from "@sohedra/opentui/keymap";
+  import { setKeymap, useBindings } from "@sohedra/svelte-opentui/keymap";
 
   let { keymap }: { keymap: ReturnType<typeof createDefaultOpenTuiKeymap> } = $props();
   let isEditing = $state(false);
@@ -540,7 +540,7 @@ renderer has a `"handler:error"` event, and for one in a paint hook `"render:err
 ## Tests
 
 ```ts
-import { testRender } from "@sohedra/opentui/testing";
+import { testRender } from "@sohedra/svelte-opentui/testing";
 
 const app = await testRender(App, { renderer: { width: 40, height: 10 } });
 app.mockInput.pressArrow("up");
@@ -560,12 +560,12 @@ In Vitest, add the Vite plugin below.
 
 ## Builds
 
-| Host                   | How                                                                                |
-| ---------------------- | ---------------------------------------------------------------------------------- |
-| Node.js                | `node --import @sohedra/opentui/node main.ts`                                      |
-| Bun                    | `bun --preload @sohedra/opentui/bun main.ts`                                       |
-| `Bun.build`            | `plugins: [opentui()]` from `@sohedra/opentui/bun`; with `compile`, one executable |
-| Vite, Vitest, Rolldown | `plugins: [opentui()]` from `@sohedra/opentui/vite`; Vite needs `build.ssr`        |
+| Host                   | How                                                                                       |
+| ---------------------- | ----------------------------------------------------------------------------------------- |
+| Node.js                | `node --import @sohedra/svelte-opentui/node main.ts`                                      |
+| Bun                    | `bun --preload @sohedra/svelte-opentui/bun main.ts`                                       |
+| `Bun.build`            | `plugins: [opentui()]` from `@sohedra/svelte-opentui/bun`; with `compile`, one executable |
+| Vite, Vitest, Rolldown | `plugins: [opentui()]` from `@sohedra/svelte-opentui/vite`; Vite needs `build.ssr`        |
 
 All of them read `compilerOptions` from the app's `svelte.config.js`; an installed app never reads
 the one of the folder it is started in. Preprocessors don't run. Types of TypeScript need none, but
@@ -608,17 +608,17 @@ await createServerModuleRunner(server.environments.ssr).import("/main.ts");
 Ctrl+C ends the app, and a second one ends Vite or `bun --hot`.
 
 **Plugins loaded at run time** must use the app's own Svelte. An app that runs from its files shares
-it by itself; a bundled one calls `shareRuntimeModules()` from `@sohedra/opentui/runtime-modules`
-before it loads the first. Name what else the plugins import, and import the loader, `/node` or
-`/bun`, if they are `.svelte` files:
+it by itself; a bundled one calls `shareRuntimeModules()` from
+`@sohedra/svelte-opentui/runtime-modules` before it loads the first. Name what else the plugins
+import, and import the loader, `/node` or `/bun`, if they are `.svelte` files:
 
 ```ts
-import "@sohedra/opentui/node";
+import "@sohedra/svelte-opentui/node";
 import * as openTuiKeymap from "@opentui/keymap";
-import * as keymap from "@sohedra/opentui/keymap";
-import { shareRuntimeModules } from "@sohedra/opentui/runtime-modules";
+import * as keymap from "@sohedra/svelte-opentui/keymap";
+import { shareRuntimeModules } from "@sohedra/svelte-opentui/runtime-modules";
 
-shareRuntimeModules({ "@opentui/keymap": openTuiKeymap, "@sohedra/opentui/keymap": keymap });
+shareRuntimeModules({ "@opentui/keymap": openTuiKeymap, "@sohedra/svelte-opentui/keymap": keymap });
 ```
 
 **Executables** come from a script with `Bun.build` and `compile`, since `bun build --compile` takes

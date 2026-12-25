@@ -1,10 +1,10 @@
-import type { LynxCommonEvent, LynxNode } from "@sohedra/lynx/elements";
 import type { PlatformTypes, TextDirection } from "@sohedra/primitives-core/foundation/kernel";
+import type { LynxEvent, LynxElement } from "@sohedra/svelte-lynx";
 import type { Snippet } from "svelte";
 
 /** Lynx's types for core: the binding's background nodes, and its events unnamed by reason. */
 export interface LynxTypes extends PlatformTypes {
-	element: LynxNode;
+	element: LynxElement;
 	events: { none: unknown };
 	reasons: never;
 }
@@ -39,7 +39,17 @@ export type SohedraComponentProps<Attributes, State> = Omit<Attributes, "childre
 /** The props `useFocusRecord` puts on a focusable part's element. */
 export interface FocusRecordProps {
 	/** Records that focus moved to the element. */
-	readonly onfocus: (event: LynxCommonEvent) => void;
+	readonly onfocus: (event: LynxEvent) => void;
 	/** Records that focus left the element, for a place Lynx doesn't say. */
 	readonly onblur: () => void;
+}
+
+/** What Lynx reported of the page. */
+export interface PageFacts {
+	/** The page's scrolling root, once Lynx reported it. */
+	element: LynxElement | null;
+	width: number;
+	height: number;
+	/** How many times it has scrolled. */
+	scrolls: number;
 }

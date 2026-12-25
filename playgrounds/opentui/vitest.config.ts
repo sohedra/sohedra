@@ -1,4 +1,4 @@
-import { opentui } from "@sohedra/opentui/vite";
+import { opentui } from "@sohedra/svelte-opentui/vite";
 import { defineConfig } from "vitest/config";
 
 // The app draws on OpenTUI's test renderer. OpenTUI is native code, through Node's FFI (a flag

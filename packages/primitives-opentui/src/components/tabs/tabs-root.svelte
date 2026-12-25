@@ -4,8 +4,8 @@
 -->
 <script module lang="ts">
 	import type { Renderable } from "@opentui/core";
-	import type { OpenTUIElement } from "@sohedra/opentui/elements";
 	import type { TabPlacement } from "@sohedra/primitives-core/tabs";
+	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 	/** Where a tab sits: its cell's column and row. */
 	function placement(tab: OpenTUIElement): TabPlacement {

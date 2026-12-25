@@ -3,4 +3,4 @@
 	import { lynxPlatform } from "../../../../src/foundation/kernel/index.js";
 </script>
 
-<view id="target" ontap={(event) => lynxPlatform.focus.focus(event.currentTarget)}></view>
+<view data-testid="target" ontap={(event) => lynxPlatform.focus.focus(event.currentTarget)}></view>

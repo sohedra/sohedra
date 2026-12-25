@@ -59,9 +59,9 @@ interface BunRuntime {
 const { Bun: bun } = globalThis as unknown as { Bun?: BunRuntime };
 if (bun === undefined) {
 	throw sohedraError("wrong_loader", {
-		loader: "@sohedra/opentui/bun",
+		loader: "@sohedra/svelte-opentui/bun",
 		runtime: "Node.js",
-		command: "node --import @sohedra/opentui/node app.ts",
+		command: "node --import @sohedra/svelte-opentui/node app.ts",
 	});
 }
 const { resolveSync } = bun;
@@ -77,7 +77,7 @@ const SVELTE_IMPORT_WITH_QUERY = /\.svelte(\.([^.\\/?]+\.)*(js|ts))?\?/;
  * for production unless `NODE_ENV` is `development`.
  *
  * ```ts
- * import { opentui } from "@sohedra/opentui/bun";
+ * import { opentui } from "@sohedra/svelte-opentui/bun";
  *
  * await Bun.build({
  *   entrypoints: ["src/main.ts"],
@@ -88,11 +88,11 @@ const SVELTE_IMPORT_WITH_QUERY = /\.svelte(\.([^.\\/?]+\.)*(js|ts))?\?/;
  *
  * A bundle that is no executable needs `@opentui/core` installed where it runs.
  *
- * An app that runs from its files needs only `bun --preload @sohedra/opentui/bun src/main.ts`.
+ * An app that runs from its files needs only `bun --preload @sohedra/svelte-opentui/bun src/main.ts`.
  */
 export function opentui(options: PluginOptions = {}): BunPlugin {
 	return {
-		name: "@sohedra/opentui",
+		name: "@sohedra/svelte-opentui",
 		async setup(build) {
 			const loading =
 				build.config === undefined
@@ -143,7 +143,7 @@ async function prepareRun(build: BunBuild, options: PluginOptions): Promise<Load
 	const conditions = new Set(["svelte-custom-renderer", "svelte", mode, "bun", "import"]);
 	const runsAgain = development && RUNS_AGAIN;
 	for (const [name, file] of runtimeModules(app, conditions)) {
-		const isBinding = name === "@sohedra/opentui";
+		const isBinding = name === "@sohedra/svelte-opentui";
 		const contents = (): string =>
 			(isBinding && runsAgain ? endAppsFirst(file) : "") + reexport(file);
 		build.module(name, () => ({ contents: contents(), loader: "js" }));

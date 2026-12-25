@@ -1,0 +1,10 @@
+{
+	// What runs on Lynx, with what its engines have: no Node, no DOM and no newer built-ins.
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"lib": ["ES2019", "ES2020.BigInt", "ES2021.WeakRef"],
+		"types": [],
+		"noEmit": true
+	},
+	"exclude": ["src/build", "src/testing"]
+}

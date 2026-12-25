@@ -10,7 +10,7 @@ import { frameOf, start, testRenderer } from "../../helpers/app.ts";
 describe("<Portal>", () => {
 	it("shows its content in the app's root, after the app", async () => {
 		const app = await start(svelte`
-			<script>import { Portal } from "@sohedra/opentui";</script>
+			<script>import { Portal } from "@sohedra/svelte-opentui";</script>
 			<box>
 				<text>before</text>
 				<Portal><text>one</text>{"two"}</Portal>
@@ -24,7 +24,7 @@ describe("<Portal>", () => {
 	it("shows it in an element, a dialog of its own, and goes with its owner", async () => {
 		const app = await start(svelte`
 			<script>
-				import { Portal } from "@sohedra/opentui";
+				import { Portal } from "@sohedra/svelte-opentui";
 				let target = $state();
 				let shown = $state(true);
 				export const box = () => target;
@@ -48,7 +48,7 @@ describe("<Portal>", () => {
 	it("moves to another target with its objects, its focus and what was typed", async () => {
 		const app = await start(svelte`
 			<script>
-				import { elementOf, Portal, useRenderer } from "@sohedra/opentui";
+				import { elementOf, Portal, useRenderer } from "@sohedra/svelte-opentui";
 				const root = elementOf(useRenderer().root);
 				let left = $state();
 				let isLeft = $state(false);
@@ -81,7 +81,7 @@ describe("<Portal>", () => {
 		const app = await start(svelte`
 			<script>
 				import { getContext, setContext } from "svelte";
-				import { Portal } from "@sohedra/opentui";
+				import { Portal } from "@sohedra/svelte-opentui";
 				import Child from "./fixtures/reads-context.svelte";
 				setContext("value", "inside");
 				let step = $state(0);
@@ -104,7 +104,7 @@ describe("<Portal>", () => {
 	it("shows a portal in a portal, and what is switched in it", async () => {
 		const app = await start(svelte`
 			<script>
-				import { Portal } from "@sohedra/opentui";
+				import { Portal } from "@sohedra/svelte-opentui";
 				let isFirst = $state(true);
 				export function toggle() { isFirst = !isFirst; }
 			</script>
@@ -127,8 +127,8 @@ describe("<Portal>", () => {
 	it("keeps its place when its target is named another way", async () => {
 		const app = await start(svelte`
 			<script>
-				import { Portal } from "@sohedra/opentui";
-				import { elementOf, useRenderer } from "@sohedra/opentui";
+				import { Portal } from "@sohedra/svelte-opentui";
+				import { elementOf, useRenderer } from "@sohedra/svelte-opentui";
 				let target = $state.raw(elementOf(useRenderer().root));
 				export function rename(root) { target = root; }
 			</script>
@@ -142,7 +142,7 @@ describe("<Portal>", () => {
 	it("goes with the row of a list that holds it, also when rows move", async () => {
 		const app = await start(svelte`
 			<script>
-				import { Portal } from "@sohedra/opentui";
+				import { Portal } from "@sohedra/svelte-opentui";
 				let rows = $state(["a", "b", "c"]);
 				export function set(next) { rows = next; }
 			</script>
@@ -159,7 +159,7 @@ describe("<Portal>", () => {
 	it("keeps its content when a list in the target becomes empty", async () => {
 		const app = await start(svelte`
 			<script>
-				import { Portal } from "@sohedra/opentui";
+				import { Portal } from "@sohedra/svelte-opentui";
 				let target = $state();
 				let rows = $state(["row"]);
 				export function set(next) { rows = next; }
@@ -181,7 +181,7 @@ describe("<Portal>", () => {
 		const app = await render(
 			svelte`
 				<script>
-					import { Portal } from "@sohedra/opentui";
+					import { Portal } from "@sohedra/svelte-opentui";
 					let { target } = $props();
 					let width = $state(1);
 					export function widen() { width++; }
@@ -203,7 +203,7 @@ describe("<Portal>", () => {
 		const app = await start(
 			svelte`
 				<script>
-					import { Portal } from "@sohedra/opentui";
+					import { Portal } from "@sohedra/svelte-opentui";
 					let { parents } = $props();
 					let box = $state();
 					let input = $state();
@@ -233,7 +233,7 @@ describe("<Portal>", () => {
 	it("leaves a target that is still there when it is given none, and keeps its state", async () => {
 		const app = await start(svelte`
 			<script>
-				import { elementOf, Portal, useRenderer } from "@sohedra/opentui";
+				import { elementOf, Portal, useRenderer } from "@sohedra/svelte-opentui";
 				const root = elementOf(useRenderer().root);
 				let target = $state.raw(root);
 				let count = $state(0);
@@ -252,7 +252,7 @@ describe("<Portal>", () => {
 	it("keeps what was typed when another element takes the target's place at once", async () => {
 		const app = await start(svelte`
 			<script>
-				import { Portal } from "@sohedra/opentui";
+				import { Portal } from "@sohedra/svelte-opentui";
 				let box = $state();
 				let version = $state(1);
 				export function next() { version++; }
@@ -268,7 +268,7 @@ describe("<Portal>", () => {
 	it("tells a missing target prop from one that is undefined, also in a spread", async () => {
 		const app = await start(svelte`
 			<script>
-				import { Portal } from "@sohedra/opentui";
+				import { Portal } from "@sohedra/svelte-opentui";
 				const given = { target: undefined };
 				const none = {};
 			</script>
@@ -280,7 +280,7 @@ describe("<Portal>", () => {
 
 	it("refuses a target that is no element", async () => {
 		const app = start(svelte`
-			<script>import { Portal } from "@sohedra/opentui";</script>
+			<script>import { Portal } from "@sohedra/svelte-opentui";</script>
 			<Portal target={{}}>x</Portal>
 		`);
 		await expect(app).rejects.toMatchObject({ code: "portal_target" });
@@ -291,7 +291,7 @@ describe("<Portal> and scrollback surfaces", () => {
 	const Host = svelte`
 		<script>
 			import { untrack } from "svelte";
-			import { Portal } from "@sohedra/opentui";
+			import { Portal } from "@sohedra/svelte-opentui";
 			let { first } = $props();
 			let target = $state.raw(untrack(() => first));
 			let label = $state(0);
@@ -349,7 +349,7 @@ describe("<Portal> and scrollback surfaces", () => {
 it("keeps its loose text apart from the text beside it, and so does a layer", async () => {
 	const Toasts = svelte`
 		<script>
-			import { Portal } from "@sohedra/opentui";
+			import { Portal } from "@sohedra/svelte-opentui";
 			let shown = $state(["Saved", "Sent"]);
 			let status = $state("Ready");
 			export const change = () => { shown = ["Sent"]; status = "Done"; };
@@ -369,7 +369,7 @@ it("keeps its loose text apart from the text beside it, and so does a layer", as
 it("a block that comes into the target later is placed before the content's loose text", async () => {
 	const app = await start(svelte`
 		<script>
-			import { Portal } from "@sohedra/opentui";
+			import { Portal } from "@sohedra/svelte-opentui";
 			let isShown = $state(false);
 			export const show = () => (isShown = true);
 		</script>
@@ -385,7 +385,7 @@ it("a block that comes into the target later is placed before the content's loos
 it("keeps its loose text apart from that of the element it moves into", async () => {
 	const app = await start(svelte`
 		<script>
-			import { Portal } from "@sohedra/opentui";
+			import { Portal } from "@sohedra/svelte-opentui";
 			let box = $state();
 		</script>
 		<box bind:this={box}>Status</box>

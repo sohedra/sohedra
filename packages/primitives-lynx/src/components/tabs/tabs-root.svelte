@@ -3,13 +3,13 @@
   Groups the tabs and the corresponding panels. Renders a `<view>` element.
 -->
 <script module lang="ts">
-	import type { LynxNode } from "@sohedra/lynx/elements";
 	import type { TabPlacement } from "@sohedra/primitives-core/tabs";
+	import type { LynxElement } from "@sohedra/svelte-lynx";
 
 	import { layout } from "../../foundation/kernel/index.js";
 
 	/** Where a tab sits: the box Lynx last reported for it. */
-	function placement(tab: LynxNode): TabPlacement {
+	function placement(tab: LynxElement): TabPlacement {
 		const box = layout.get(tab);
 		return { left: box?.x ?? 0, top: box?.y ?? 0 };
 	}

@@ -39,7 +39,7 @@ export interface Engine {
 }
 
 /**
- * The engines of the oldest and the newest Lynx the package supports (`@sohedra/lynx`'s `engine-version.ts`).
+ * The engines of the oldest and the newest Lynx the package supports.
  *
  * Lynx 4.2.0 pins PrimJS `46ad1005` in its source, but its iOS pod and Android package are PrimJS
  * 4.2.1, which CocoaPods' spec builds from `03779eb6`: 20 commits later, with "Handle null in

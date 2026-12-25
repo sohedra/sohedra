@@ -1,5 +1,5 @@
-import type { LynxKeyEvent } from "@sohedra/lynx/elements";
 import type { PressKey } from "@sohedra/primitives-core/foundation/press";
+import type { LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 /** The keys that press a button, by their W3C `key` value, which Lynx's key events carry. */
 const KEY_MAP: ReadonlyMap<string, PressKey> = new Map([

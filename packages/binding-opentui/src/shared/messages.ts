@@ -75,7 +75,7 @@ const MESSAGES: { readonly [Code in MessageCode]: Entry<MessageDetails[Code]> } 
 	unknown_custom_element: {
 		message: ({ tag }) => `<${tag}> is not an OpenTUI element, and no extend() added it.`,
 		fix: ({ tag }) =>
-			`Call extend({ "${tag}": … }) from @sohedra/opentui before the app starts, or check the spelling.`,
+			`Call extend({ "${tag}": … }) from @sohedra/svelte-opentui before the app starts, or check the spelling.`,
 	},
 	custom_tag_name: {
 		message: ({ tag }) => `extend() can't add <${tag}>.`,
@@ -148,7 +148,7 @@ const MESSAGES: { readonly [Code in MessageCode]: Entry<MessageDetails[Code]> } 
 	no_renderer: {
 		message: () => "There is no renderer here: this component was mounted without render().",
 		fix: () =>
-			"Start the app with render() from @sohedra/opentui: it gives every component of the app its renderer.",
+			"Start the app with render() from @sohedra/svelte-opentui: it gives every component of the app its renderer.",
 	},
 	not_a_renderer: {
 		message: () => "render() was given a renderer that is not a CliRenderer of this @opentui/core.",
@@ -240,7 +240,7 @@ const MESSAGES: { readonly [Code in MessageCode]: Entry<MessageDetails[Code]> } 
 		message: ({ missing }) =>
 			`Hot reload does not work with this version of Svelte: its code for a component has no "${missing}".`,
 		fix: () =>
-			"Install the version of Svelte that @sohedra/opentui asks for, or turn hot reload off: leave out --hot and compilerOptions.hmr.",
+			"Install the version of Svelte that @sohedra/svelte-opentui asks for, or turn hot reload off: leave out --hot and compilerOptions.hmr.",
 	},
 	svelte_config: {
 		message: ({ file }) => `${file} has no default export.`,
@@ -273,12 +273,12 @@ const MESSAGES: { readonly [Code in MessageCode]: Entry<MessageDetails[Code]> } 
 	svelte_server_build: {
 		message: () => "Svelte was loaded as its server build, which can't draw in the terminal.",
 		fix: () =>
-			"Start the app with --import @sohedra/opentui/node or --preload @sohedra/opentui/bun, or bundle it with the plugin from /vite or /bun. A setup of your own needs the condition svelte-custom-renderer.",
+			"Start the app with --import @sohedra/svelte-opentui/node or --preload @sohedra/svelte-opentui/bun, or bundle it with the plugin from /vite or /bun. A setup of your own needs the condition svelte-custom-renderer.",
 	},
 	not_a_component: {
 		message: ({ got }) => `What was given to be shown is no component: its type is ${got}.`,
 		fix: () =>
-			"If it comes from a .svelte file, nothing compiled that file. Start the app with --import @sohedra/opentui/node or --preload @sohedra/opentui/bun, or bundle it with the plugin from /vite or /bun.",
+			"If it comes from a .svelte file, nothing compiled that file. Start the app with --import @sohedra/svelte-opentui/node or --preload @sohedra/svelte-opentui/bun, or bundle it with the plugin from /vite or /bun.",
 	},
 };
 

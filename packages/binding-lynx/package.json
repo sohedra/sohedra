@@ -1,0 +1,64 @@
+{
+	"name": "@sohedra/svelte-lynx",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": {
+			"worker": "./src/main-thread/index.ts",
+			"default": "./src/background/index.ts"
+		},
+		"./rsbuild": "./src/build/plugin.ts",
+		"./svelte-config": "./src/build/svelte-config.ts",
+		"./testing": "./src/testing/index.ts",
+		"./testing/rstest": "./src/testing/rstest.ts",
+		"./testing/vitest": "./src/testing/vitest.ts",
+		"./tsconfig": "./tsconfig.app.json"
+	},
+	"scripts": {
+		"build": "rm -rf dist && tsc && cp src/testing/TestedPage.svelte dist/testing/",
+		"check": "tsc --noEmit && tsc -p tsconfig.runtime.json && tsc -p tests",
+		"generate": "node scripts/generate-element-types.ts",
+		"test": "rstest && vitest run"
+	},
+	"dependencies": {
+		"@lynx-js/css-extract-webpack-plugin": "^0.11.3",
+		"@lynx-js/rsbuild-plugin": "^0.3.3",
+		"@lynx-js/runtime-wrapper-webpack-plugin": "^0.2.7",
+		"@lynx-js/template-webpack-plugin": "^0.17.0",
+		"@ungap/structured-clone": "^1.4.0"
+	},
+	"devDependencies": {
+		"@lynx-js/types": "4.5.0",
+		"@rsbuild/core": "^2.3.10",
+		"@rsbuild/plugin-sass": "^2.1.0",
+		"@rstest/core": "catalog:testing",
+		"@types/node": "catalog:",
+		"fast-check": "catalog:testing",
+		"svelte": "catalog:svelte",
+		"typescript": "catalog:",
+		"vite": "catalog:testing",
+		"vitest": "catalog:testing"
+	},
+	"peerDependencies": {
+		"@rsbuild/core": "^2.3.10",
+		"@rstest/core": "^0.12.6",
+		"svelte": "~5.63.0",
+		"vite": "^8.4.2",
+		"vitest": "^5.1.2"
+	},
+	"peerDependenciesMeta": {
+		"@rstest/core": {
+			"optional": true
+		},
+		"vite": {
+			"optional": true
+		},
+		"vitest": {
+			"optional": true
+		}
+	},
+	"engines": {
+		"node": "^22.22.2 || ^24.15.0 || ^26.0.0"
+	}
+}

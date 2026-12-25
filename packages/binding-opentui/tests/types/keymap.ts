@@ -1,5 +1,5 @@
 import type { BoxRenderable, KeyEvent } from "@opentui/core";
-import type { OpenTUIElement, OpenTUIElements } from "@sohedra/opentui/elements";
+import type { OpenTUIElement, OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 import {
 	keymapLayer,
 	reactiveMatcher,
@@ -7,7 +7,7 @@ import {
 	useBindings,
 	useKeymap,
 	useKeymapSelector,
-} from "@sohedra/opentui/keymap";
+} from "@sohedra/svelte-opentui/keymap";
 
 declare const box: OpenTUIElement<"box"> | undefined;
 declare const renderable: BoxRenderable;

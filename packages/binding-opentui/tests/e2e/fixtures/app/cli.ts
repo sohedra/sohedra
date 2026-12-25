@@ -1,4 +1,4 @@
-import { render } from "@sohedra/opentui";
+import { render } from "@sohedra/svelte-opentui";
 
 import App from "./App.svelte";
 import Throws from "./Throws.svelte";

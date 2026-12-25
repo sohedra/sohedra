@@ -8,8 +8,8 @@
 		useRenderer,
 		useTerminal,
 		useTimeline,
-	} from "@sohedra/opentui";
-	import type { OpenTUIElement } from "@sohedra/opentui/elements";
+	} from "@sohedra/svelte-opentui";
+	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 	const terminal = useTerminal();
 	const { nativeScene } = useRenderer();

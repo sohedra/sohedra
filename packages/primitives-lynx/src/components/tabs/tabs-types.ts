@@ -1,4 +1,3 @@
-import type { LynxElements } from "@sohedra/lynx/elements";
 import type {
 	TabsRootChangeEventDetails as PlatformTabsRootChangeEventDetails,
 	TabsIndicatorState,
@@ -14,6 +13,7 @@ import type {
 	TabsTabState,
 	TabsTabValue,
 } from "@sohedra/primitives-core/tabs";
+import type { LynxElements } from "@sohedra/svelte-lynx";
 
 import type { LynxTypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 
