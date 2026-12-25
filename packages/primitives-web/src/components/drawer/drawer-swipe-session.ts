@@ -34,6 +34,8 @@ export class DrawerSwipeSession {
 	/** Whether a press waits for `canStart` or a scroll edge to start the swipe, and where. */
 	pending = false;
 	pendingStart: Point | null = null;
+	/** When the pending press started. */
+	pendingStartTime = 0;
 	/** Whether the swipe started from scrolling content at its edge (its moves aren't scroll). */
 	fromScrollable = false;
 
@@ -87,8 +89,8 @@ export class DrawerSwipeSession {
 		this.#core = { ...this.#core, size: { width, height } };
 	}
 
-	anchor(start: Point): void {
-		this.#core = anchorSwipeSession(this.#core, start);
+	anchor(start: Point, pressTime?: number): void {
+		this.#core = anchorSwipeSession(this.#core, start, pressTime);
 	}
 
 	advance(

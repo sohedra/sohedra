@@ -97,7 +97,6 @@
 	state={chip.state}
 	tabindex={-1}
 	aria-disabled={chip.disabled || undefined}
-	aria-readonly={combobox.readOnly || undefined}
 	{onkeydown}
 	{...attachments}
 	user={rest}

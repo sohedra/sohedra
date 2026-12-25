@@ -1,5 +1,5 @@
-// Tabs.List: its attributes, the arrow keys with and without looping, and where the tab stop goes
-// when tabs are removed.
+// Tabs.List: its attributes, the arrow keys with and without looping, where the tab stop goes
+// when tabs are removed, and the scroll that shows the selected tab.
 
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -7,7 +7,7 @@ import { page } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
-import TabsFixture, { type PartSpec } from "./fixtures/tabs-demo.svelte";
+import TabsFixture, { type PartSpec, parts } from "./fixtures/tabs-demo.svelte";
 
 const tab = (value: unknown, props: Record<string, unknown> = {}, text?: string): PartSpec => ({
 	key: String(value),
@@ -206,6 +206,19 @@ describe("<Tabs.List />", () => {
 			expect(page.getByText("Tab 2", { exact: true }).element()).toHaveAttribute("tabindex", "0");
 			expect(page.getByText("Tab 3", { exact: true }).element()).toHaveAttribute("tabindex", "-1");
 		});
+	});
+
+	it("scrolls to the selected tab when it mounts away from the page's edge", async () => {
+		await render(TabsFixture, {
+			root: { defaultValue: 2 },
+			list: {
+				"data-testid": "list",
+				style: "display: flex; width: 100px; margin-left: 400px; overflow-x: auto",
+			},
+			tabs: parts([0, 1, 2, 3], { style: "flex: none; box-sizing: border-box; width: 80px" }),
+		});
+
+		await expect.poll(() => page.getByTestId("list").element().scrollLeft).toBe(140);
 	});
 
 	it("can be named via `aria-label`", async () => {

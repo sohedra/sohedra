@@ -28,6 +28,7 @@
 		scrollbars = [],
 		cornerProps,
 		display,
+		contentVisibility,
 		direction,
 		onProbeCommit,
 	}: {
@@ -46,6 +47,8 @@
 		cornerProps?: Record<string, unknown>;
 		/** Wraps the tree in a `<div>` with this display. */
 		display?: string;
+		/** Wraps the tree in a `<div data-testid="container">` with this `content-visibility`. */
+		contentVisibility?: string;
 		/** Puts the tree in a DirectionProvider. */
 		direction?: "ltr" | "rtl";
 		/** Renders a probe that calls it whenever what it reads from the root's store changes. */
@@ -83,6 +86,10 @@
 {#snippet placed()}
 	{#if display !== undefined}
 		<div style="display: {display}">{@render area()}</div>
+	{:else if contentVisibility !== undefined}
+		<div data-testid="container" style="content-visibility: {contentVisibility}">
+			{@render area()}
+		</div>
 	{:else}
 		{@render area()}
 	{/if}

@@ -14,13 +14,13 @@ import type {
 const EMPTY: readonly unknown[] = Object.freeze([]);
 
 /**
- * Which item of a select is selected. The index follows the value while the popup is closed;
- * while open it moves only to an item that newly holds the value, so a selection or a value the
- * app sets doesn't move its highlight.
+ * Which item of a select is selected. The index follows the value while the popup is closed or
+ * opening; once open it moves only to an item that newly holds the value, so a selection or a value
+ * the app sets doesn't move its highlight.
  */
 export class SelectSelectedIndex {
 	// 1. Inputs
-	readonly #popup: { readonly open: boolean };
+	readonly #popup: SelectSelectedIndexDeps["popup"];
 	readonly #value: SelectSelectedIndexValue;
 
 	// 2. Owned objects
@@ -35,14 +35,14 @@ export class SelectSelectedIndex {
 	});
 
 	// 3. State
-	// A pure step from the committed phase: the index locates the value while closed, and while open
-	// the anchor items newly holding the value move it to. It returns the committed phase itself
+	// A pure step from the committed phase: the index locates the value until the popup has opened (the
+	// app may set it in `onOpenChange`), then the anchor items newly holding the value move it to. It returns the committed phase itself
 	// when nothing changed, so committing it is a fixed point.
 	readonly #phase: SelectionPhase = $derived.by(() => {
 		const committed = this.#committed.current;
 		const { values, isItemEqualToValue: comparer, multiple } = this.#value;
 		let anchor = this.#value.current;
-		if (this.#popup.open) {
+		if (this.#popup.open && this.#popup.transitionStatus === undefined) {
 			anchor =
 				committed.values === values
 					? committed.anchor

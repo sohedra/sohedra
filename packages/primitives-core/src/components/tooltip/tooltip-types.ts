@@ -12,7 +12,7 @@ import type {
 } from "../../foundation/popup/index.js";
 import type { Align, Side } from "../../foundation/position/index.js";
 import type { TransitionStatus } from "../../foundation/presence/index.js";
-import type { TooltipDelayGroup } from "./tooltip-delay-group.js";
+import type { TooltipDelayGroup } from "./tooltip-delay-group.svelte.js";
 import type { TooltipHandle } from "./tooltip-handle.js";
 import type { TooltipStore } from "./tooltip-store.svelte.js";
 
@@ -136,19 +136,24 @@ export interface TooltipDelayGroupMember {
 	readonly id: string;
 	/** Whether its popup is open and was opened by this trigger. */
 	readonly open: boolean;
-	/** Whether its popup is open, by any trigger. */
-	readonly popupOpen: boolean;
-	/** Whether its popup skips its transitions because the group is in its instant phase. */
-	setInstantPhase(value: boolean): void;
 	/**
 	 * What the group keeps of it while it is the open one, bound to its popup now: a detached
 	 * trigger's popup changes when its Root remounts, and a later sibling must not close the new one.
 	 */
-	capture(): TooltipDelayGroupCurrent;
+	capture(): TooltipDelayGroupPopup;
+}
+
+/** The tooltip keeping a group active, from its opening. */
+export interface TooltipDelayGroupSession {
+	/** Its popup's id. */
+	readonly id: string;
+	readonly popup: TooltipDelayGroupPopup;
 }
 
 /** The open member's popup, as the group keeps it. */
-export interface TooltipDelayGroupCurrent {
+export interface TooltipDelayGroupPopup {
+	/** Whether the popup is open, by any trigger. */
+	readonly open: boolean;
 	/** Whether the popup skips its transitions because the group is in its instant phase. */
 	setInstantPhase(value: boolean): void;
 	/** Closes the popup because another member opened (reason `none`). */

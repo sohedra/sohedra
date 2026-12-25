@@ -67,5 +67,5 @@ export function thumbStyle(options: ThumbStyleOptions): string {
 /** A thumb's range input: visually hidden over the whole thumb (VoiceOver's focus ring matches). */
 export function thumbInputStyle(vertical: boolean, rtl: boolean): string {
 	const writingMode = vertical ? `; writing-mode: ${rtl ? "vertical-rl" : "vertical-lr"}` : "";
-	return `${visuallyHidden}; width: 100%; height: 100%${writingMode}`;
+	return `${visuallyHidden}; top: 0; width: 100%; height: 100%${writingMode}`;
 }

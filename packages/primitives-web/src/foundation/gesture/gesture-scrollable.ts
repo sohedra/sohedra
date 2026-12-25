@@ -65,7 +65,7 @@ export function findScrollableTouchTarget(
 	);
 }
 
-/** How far a container is scrolled along `axis`, and how far it can be. */
+/** How far a container is scrolled along `axis` from its top or left edge, and how far it can be. */
 export function getScrollMetrics(element: HTMLElement, axis: ScrollAxis): ScrollMetrics {
 	if (axis === "vertical") {
 		return {
@@ -73,10 +73,18 @@ export function getScrollMetrics(element: HTMLElement, axis: ScrollAxis): Scroll
 			max: Math.max(0, element.scrollHeight - element.clientHeight),
 		};
 	}
-	return {
-		offset: element.scrollLeft,
-		max: Math.max(0, element.scrollWidth - element.clientWidth),
-	};
+	const max = Math.max(0, element.scrollWidth - element.clientWidth);
+	const style = getComputedStyle(element);
+	const reversed = style.flexDirection === "row-reverse" && style.display.includes("flex");
+	// Such a container counts `scrollLeft` from 0 at its right edge down to `-max` at its left.
+	const originOnRight = (style.direction === "rtl") !== reversed;
+	const { scrollLeft } = element;
+	let fromOrigin = originOnRight ? -scrollLeft : scrollLeft;
+	// At a fractional zoom, the far edge can sit just under 2px short of the rounded range.
+	if (fromOrigin > 0 && max - Math.ceil(fromOrigin) <= 1) {
+		fromOrigin = max;
+	}
+	return { offset: originOnRight ? max - fromOrigin : fromOrigin, max };
 }
 
 /**

@@ -4,3 +4,4 @@ export { CompositeRootContext } from "./composite-context.js";
 export { createCompositeKeyStop, createEnclosedCompositeKeyStop } from "./composite-key-stop.js";
 export { useRovingFocusItem } from "./composite-roving-item.js";
 export { useRovingFocusRoot } from "./composite-roving-root.js";
+export { getLayoutOffset } from "./composite-scroll.js";

@@ -41,6 +41,23 @@ function span(element: Element, control: Element) {
 }
 
 describe("Slider.Thumb", () => {
+	it.each(["horizontal", "vertical"] as const)(
+		"covers the thumb with its %s input",
+		async (orientation) => {
+			const screen = await render(SliderDemo, {
+				orientation,
+				defaultValue: 30,
+				thumbs: [{ "data-testid": "thumb", style: "width: 20px; height: 20px" }],
+			});
+
+			const thumb = screen.getByTestId("thumb").element();
+			const input = thumb.querySelector("input")!;
+			expect(input.getBoundingClientRect().toJSON()).toEqual(
+				thumb.getBoundingClientRect().toJSON(),
+			);
+		},
+	);
+
 	describe("prop: thumbAlignment", () => {
 		it("recomputes inset positions when the slider becomes visible", async () => {
 			const screen = await render(SliderHiddenInset, { defaultValue: 30 });

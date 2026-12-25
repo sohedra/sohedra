@@ -97,6 +97,15 @@ export interface OriginOffset {
 }
 
 /**
+ * Where a popup's right or bottom edge stays while its size changes, from the left or top of the
+ * area it is positioned in. Neither is set when its near edges stay.
+ */
+export interface FarEdges {
+	readonly right?: number | undefined;
+	readonly bottom?: number | undefined;
+}
+
+/**
  * The measured position of a popup: written by the platform after each computation and
  * read by the Positioner, Popup and Arrow, which derive their styles and data attributes from it.
  */
@@ -124,10 +133,8 @@ export interface MeasuredPosition {
 	readonly anchorHeight?: number | undefined;
 	/** Where the popup grows from (for animations), once measured. */
 	readonly transformOrigin?: { readonly x: OriginOffset; readonly y: OriginOffset } | undefined;
-	/** The edges the position is measured from, when a Viewport asks for an adaptive origin. */
-	readonly sides?:
-		| { readonly sideX: "left" | "right"; readonly sideY: "top" | "bottom" }
-		| undefined;
+	/** The far edges the popup keeps while it resizes, when a Viewport asks for an adaptive origin. */
+	readonly farEdges?: FarEdges | undefined;
 }
 
 /** An anchored popup's Positioner part's state. */

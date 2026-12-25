@@ -109,13 +109,13 @@ describe("place", () => {
 		expect(position.arrow).toEqual({ x: 35, y: undefined, centerOffset: 0 });
 	});
 
-	it("passes on the sides a platform's last step measured from", async () => {
+	it("passes on the far edges a platform's last step keeps", async () => {
 		const { position } = await place(
 			REQUEST,
 			measureWith(ANCHOR, {
-				last: { name: "adaptiveOrigin", fn: () => ({ data: { sideX: "right", sideY: "bottom" } }) },
+				last: { name: "adaptiveOrigin", fn: () => ({ data: { right: 110 } }) },
 			}),
 		);
-		expect(position.sides).toEqual({ sideX: "right", sideY: "bottom" });
+		expect(position.farEdges).toEqual({ right: 110 });
 	});
 });

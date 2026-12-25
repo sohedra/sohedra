@@ -41,7 +41,10 @@ export class ComboboxChipStore<T extends PlatformTypes = PlatformTypes> {
 		return !this.removeDisabled(own) && !this.#combobox.readOnly;
 	}
 	/** The Chip part's state. */
-	readonly state: ComboboxChipState = $derived.by(() => ({ disabled: this.disabled }));
+	readonly state: ComboboxChipState = $derived.by(() => ({
+		disabled: this.disabled,
+		readOnly: this.#combobox.readOnly,
+	}));
 
 	/** Pure: takes the chip's place in render order. */
 	constructor(deps: ComboboxChipStoreDeps<T>) {

@@ -280,6 +280,51 @@ export function describeViewportConformance(
 			},
 		);
 
+		it.each([
+			{ name: "a smaller visual viewport", side: "top", edge: "bottom", portal: {} },
+			{
+				name: "a transformed portal",
+				side: "left",
+				edge: "right",
+				portal: { style: "transform: translateZ(0); width: 389px; height: 300px" },
+			},
+		] as const)(
+			"keeps a transitioning fixed popup at its anchor with $name",
+			async ({ side, edge, portal }) => {
+				if (side === "top") {
+					vi.spyOn(window.visualViewport!, "height", "get").mockReturnValue(300);
+				}
+				await render(setup().demo, {
+					root: { defaultOpen: true, defaultTriggerId: "trigger" },
+					triggers: [
+						{
+							id: "trigger",
+							testId: "anchor",
+							style: getTriggerStyle({ top: 200, left: 250 }),
+							text: "Trigger",
+						},
+					],
+					portal,
+					positioner: {
+						"data-testid": "positioner",
+						positionMethod: "fixed",
+						side,
+						collisionAvoidance: { side: "none" },
+						style: "width: 100px; height: 50px; transition: opacity 100ms",
+					} as never,
+					content: "text",
+				});
+
+				const anchor = page.getByTestId("anchor").element();
+				const positioner = page.getByTestId("positioner").element() as HTMLElement;
+				await expect.poll(() => positioner.style[edge]).toMatch(/px/);
+				expect(positioner.getBoundingClientRect()[edge]).toBeCloseTo(
+					anchor.getBoundingClientRect()[side],
+					1,
+				);
+			},
+		);
+
 		describe("morphing containers", () => {
 			beforeEach(() => {
 				globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;

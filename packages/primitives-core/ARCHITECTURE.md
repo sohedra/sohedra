@@ -740,7 +740,7 @@ module, the matching unit is added or reshaped in the same port.
 | `selection`               | `internals/itemEquality.ts`, `resolveValueLabel.tsx`, `serializeValue.ts`                                                                                      |
 | `form`                    | `internals/field-*`, `labelable-provider`, `form-context`                                                                                                      |
 | `dismiss`                 | `utils/popups/interactions/useDismiss.ts`                                                                                                                      |
-| `hover`                   | `utils/popups/interactions/useHover{Trigger,Popup}Interaction.ts`, `safePolygon.ts`, `delay-group/`                                                            |
+| `hover`                   | `utils/popups/interactions/useHover{Trigger,Popup}Interaction.ts`, `safePolygon.ts`                                                                            |
 | `focus-scope`             | `utils/popups/focus/FloatingFocusManager.tsx`, `FocusGuard.tsx`, `markOthers.ts`                                                                               |
 | `focus-open`              | `utils/popups/interactions/useFocus.ts`, `useOpenInteractionType.ts`                                                                                           |
 | `position`                | `utils/popups/positioning/useFloating.ts`, `usePositioner.tsx`, `interactions/useClientPoint.ts`                                                               |

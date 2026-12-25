@@ -62,13 +62,26 @@ export function beginSwipeSession(
 	};
 }
 
-/** Starts the drag from `start` (a swipe that waited for a scroll edge keeps its travel). */
-export function anchorSwipeSession(session: SwipeSession, start: Point): SwipeSession {
+/**
+ * Starts the drag from `start` (a swipe that waited for a scroll edge keeps its travel). With
+ * `pressTime`, the drag's velocity is measured from then: a flick may bring a single move.
+ */
+export function anchorSwipeSession(
+	session: SwipeSession,
+	start: Point,
+	pressTime?: number,
+): SwipeSession {
 	if (!session.track) {
 		return session;
 	}
+	const time = pressTime === undefined ? null : validTimeStamp(pressTime);
 	return {
 		...session,
+		startTime: time ?? session.startTime,
+		velocity:
+			time !== null
+				? recordSwipeSample(NO_VELOCITY, { ...session.track.offset, time })
+				: session.velocity,
 		track: { ...session.track, start, cancelBaseline: start, firstMove: false },
 	};
 }

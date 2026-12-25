@@ -281,9 +281,14 @@ export function parseNumber(
 			index >= 0 &&
 			index === textWithGroups.lastIndexOf(separator) &&
 			(index === lastDecimal ||
-				(lastDecimal < 0 && separator === "." && separator !== displayGroup)) &&
+				(lastDecimal < index && separator === "." && separator !== displayGroup)) &&
 			(separator === decimal || separator !== labeledGroup);
 		if (isDecimal) {
+			// A dot closing complete comma groups (100,000.) is the decimal; one after a native
+			// fraction (12,50.) is punctuation.
+			if (lastDecimal >= 0 && index > lastDecimal) {
+				input = input.replace(/(,\d{3})\.\s*$/, "$1.0");
+			}
 			continue;
 		}
 		if (SPACE_SEPARATOR_RE.test(separator)) {

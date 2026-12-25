@@ -9,6 +9,7 @@ import { ScrollArea } from "#lib/components/scroll-area/index.js";
 import { DISABLE_SCROLLBAR_ATTRIBUTE } from "#lib/foundation/kernel/index.js";
 
 import { dispatch } from "../../kit/kit-events.js";
+import { nextFrame } from "../../kit/kit-frames.js";
 import { scrollWithEvent } from "../../kit/kit-scroll.js";
 import { rest, useFakeTime } from "../../kit/kit-time.js";
 import ScrollAreaDemo from "./fixtures/scroll-area-demo.svelte";
@@ -233,6 +234,38 @@ describe("ScrollArea.Viewport", () => {
 				});
 			});
 		});
+	});
+
+	it("reads no layout while its content is hidden, and measures once it shows", async () => {
+		const scrollHeight = vi.spyOn(Element.prototype, "scrollHeight", "get");
+		const clientHeight = vi.spyOn(Element.prototype, "clientHeight", "get");
+		const props = {
+			contentVisibility: "hidden",
+			rootProps: { style: "width: 200px; height: 200px" },
+			contentStyle: "height: 1000px",
+			scrollbars: [
+				{
+					orientation: "vertical" as const,
+					props: { "data-testid": "scrollbar", style: "width: 10px" },
+				},
+			],
+		};
+		const screen = await render(ScrollAreaDemo, props);
+		await nextFrame();
+		await nextFrame();
+
+		const viewport = screen.getByTestId("viewport").element();
+		const reads = () =>
+			[...scrollHeight.mock.contexts, ...clientHeight.mock.contexts].filter(
+				(element) => element === viewport,
+			).length;
+		expect(reads()).toBe(0);
+		expect(viewport).not.toHaveAttribute("data-has-overflow-y");
+
+		await screen.rerender({ contentVisibility: "visible" });
+
+		await expect.poll(() => viewport.hasAttribute("data-has-overflow-y")).toBe(true);
+		await expect.element(screen.getByTestId("scrollbar")).toBeVisible();
 	});
 
 	it("throws a descriptive error when rendered outside <ScrollArea.Root>", async () => {

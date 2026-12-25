@@ -35,12 +35,13 @@ describe("ComboboxChipStore", () => {
 
 	it("is disabled with its combobox, and refuses changes while read-only", () => {
 		const { chips, props } = setup();
-		expect(chips[0]!.state).toEqual({ disabled: false });
+		expect(chips[0]!.state).toEqual({ disabled: false, readOnly: false });
 		props.readOnly = true;
+		expect(chips[0]!.state).toEqual({ disabled: false, readOnly: true });
 		expect(chips[0]!.interactive).toBe(false);
 		props.readOnly = false;
 		props.disabled = true;
-		expect(chips[0]!.state).toEqual({ disabled: true });
+		expect(chips[0]!.state).toEqual({ disabled: true, readOnly: false });
 	});
 
 	it("removes its value when its remove button is pressed", () => {

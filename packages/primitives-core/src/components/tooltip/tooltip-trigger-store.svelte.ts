@@ -8,7 +8,7 @@ import {
 	REASONS,
 	Timeout,
 } from "../../foundation/kernel/index.js";
-import type { TooltipDelayGroup } from "./tooltip-delay-group.js";
+import type { TooltipDelayGroup } from "./tooltip-delay-group.svelte.js";
 import type {
 	TooltipTriggerState,
 	TooltipTriggerStoreProps,
@@ -160,13 +160,12 @@ export class TooltipTriggerStore<T extends PlatformTypes = PlatformTypes> {
 			get open() {
 				return trigger().state.open;
 			},
-			get popupOpen() {
-				return props().tooltip.popup.open;
-			},
-			setInstantPhase: (value) => props().tooltip.setInstantPhase(value),
 			capture() {
 				const current = props().tooltip;
 				return {
+					get open() {
+						return current.popup.open;
+					},
 					setInstantPhase: current.setInstantPhase,
 					closeForSibling: current.closeForSibling,
 				};

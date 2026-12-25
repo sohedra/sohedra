@@ -224,7 +224,7 @@ describe("Combobox.Root", () => {
 				const chipA = page.getByTestId("chip-a").element();
 				const removeA = page.getByTestId("remove-a").element();
 
-				expect(chipA).toHaveAttribute("aria-readonly", "true");
+				expect(chipA).toHaveAttribute("data-readonly", "");
 
 				await userEvent.click(removeA, { force: true });
 				expect(page.getByTestId("chip-a").element()).not.toBe(null);

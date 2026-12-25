@@ -1,13 +1,14 @@
 // Select.Root with a value that follows the items: an item that goes or changes, items that are
 // emptied, items and the value the app changes together, and the selected item an opening finds.
 
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import { nextTask } from "../../kit/kit-frames.js";
 import SelectDemo from "./fixtures/select-demo.svelte";
 import SelectInlineValues from "./fixtures/select-inline-values.svelte";
+import SelectSetsValueOnOpen from "./fixtures/select-sets-value-on-open.svelte";
 
 const ABC = [
 	{ value: "a", label: "a" },
@@ -28,6 +29,48 @@ async function focus() {
 }
 
 describe("Select.Root", () => {
+	describe("when onOpenChange sets the value as the popup opens", () => {
+		it.each([
+			{ name: "string", of: (id: string): unknown => id },
+			{ name: "object", of: (id: string): unknown => ({ id }) },
+		])("opens on the new $name value", async ({ of }) => {
+			await render(SelectSetsValueOnOpen, {
+				options: ["alice", "bob", "carol"].map(of),
+				initial: of("alice"),
+				next: () => of("carol"),
+			});
+			await focus();
+			await userEvent.keyboard("{ArrowDown}");
+
+			await expect.element(option("carol")).toHaveFocus();
+			await expect.element(option("carol")).toHaveAttribute("data-highlighted");
+			await expect.element(trigger()).toHaveTextContent("carol");
+		});
+
+		it("opens on the new value when it reopens during its exit animation", async () => {
+			globalThis.SOHEDRA_ANIMATIONS_DISABLED = false;
+			onTestFinished(() => {
+				globalThis.SOHEDRA_ANIMATIONS_DISABLED = true;
+			});
+			await render(SelectSetsValueOnOpen, {
+				options: ["alice", "bob", "carol"],
+				initial: "alice",
+				next: (value) => (value === "carol" ? "bob" : "carol"),
+			});
+			await focus();
+			await userEvent.keyboard("{ArrowDown}");
+			await expect.element(option("carol")).toHaveFocus();
+
+			await userEvent.keyboard("{Escape}");
+			await expect.element(listbox()).toHaveAttribute("data-ending-style");
+			await focus();
+			await userEvent.keyboard("{ArrowDown}");
+
+			await expect.element(option("bob")).toHaveFocus();
+			await expect.element(option("bob")).toHaveAttribute("data-highlighted");
+		});
+	});
+
 	describe("when the items change", () => {
 		/** The demo with no placeholder: an empty value shows as no text. */
 		const renderSelect = (props: Parameters<typeof render<typeof SelectDemo>>[1]) =>

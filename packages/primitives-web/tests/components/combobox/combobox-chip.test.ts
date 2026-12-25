@@ -1,6 +1,6 @@
 // Combobox.Chip: should render aria-disabled attribute when disabled; should prevent keyboard
 // navigation when disabled; should prevent deletion when disabled; should prevent mouse
-// interactions when disabled; should prevent focus when disabled; should render aria-readonly…
+// interactions when disabled; should prevent focus when disabled; shows it is read-only…
 
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -101,7 +101,7 @@ describe("Combobox.Chip", () => {
 	});
 
 	describe("prop: readOnly", () => {
-		it("should render aria-readonly attribute when readOnly", async () => {
+		it("has data-readonly, and no aria-readonly its role doesn't allow, when readOnly", async () => {
 			await render(ComboboxWrittenChips, {
 				chips: ["apple"],
 				input: "none",
@@ -109,7 +109,8 @@ describe("Combobox.Chip", () => {
 			});
 
 			const chip = page.getByTestId("chip-apple").element();
-			expect(chip).toHaveAttribute("aria-readonly", "true");
+			expect(chip).toHaveAttribute("data-readonly", "");
+			expect(chip).not.toHaveAttribute("aria-readonly");
 		});
 
 		it("should prevent deletion when readOnly", async () => {
