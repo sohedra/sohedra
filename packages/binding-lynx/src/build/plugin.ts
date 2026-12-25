@@ -1,30 +1,30 @@
-import fs from "node:fs";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
-
 import { CssExtractRspackPlugin } from "@lynx-js/css-extract-webpack-plugin";
 import type { CssExtractRspackPluginOptions } from "@lynx-js/css-extract-webpack-plugin";
-import { pluginLynx } from "@lynx-js/rsbuild-plugin";
+import { isPluginLynxRegistered, PLUGIN_LYNX_NAME, pluginLynx } from "@lynx-js/rsbuild-plugin";
 import type { LynxConfig } from "@lynx-js/rsbuild-plugin";
 import { RuntimeWrapperWebpackPlugin } from "@lynx-js/runtime-wrapper-webpack-plugin";
 import { LynxEncodePlugin, LynxTemplatePlugin } from "@lynx-js/template-webpack-plugin";
+import type { LynxTemplatePluginOptions } from "@lynx-js/template-webpack-plugin";
 import type { ChainIdentifier, RsbuildPlugin, Rspack, RspackChain } from "@rsbuild/core";
-import type { CompileOptions, Warning } from "svelte/compiler";
 
-import { bareAttributesSource, typedValuesSource } from "./attributes.ts";
+import { svelteConfig, svelteConfigFiles, unfollowed } from "./app-config.ts";
 import {
 	addDevClient,
 	addMainThreadClient,
-	declareHotUpdateHooks,
-	HOT_UPDATES,
+	declareHmrHooks,
+	HMR_SCRIPTS,
 	mainThreadEntryOf,
-	replaceable,
-	runsAgain,
 } from "./hmr.ts";
-import type { MainThreadFunctionsOptions } from "./main-thread-functions.ts";
-import { mainThreadFunctionsSource } from "./main-thread-functions.ts";
-import { CSS_QUERY } from "./svelte-loader.ts";
-import type { SvelteLoaderOptions } from "./svelte-loader.ts";
+import { WINDOW_MODULE } from "./loaders/browser-imports-loader.ts";
+import { CSS_QUERY } from "./loaders/svelte-loader.ts";
+import {
+	BACKGROUND_LAYER,
+	bindingFile,
+	compileForThreads,
+	MAIN_THREAD_LAYER,
+	threadBuilds,
+} from "./threads.ts";
+import type { ThreadPart } from "./threads.ts";
 
 const NAME = "sohedra:svelte-lynx";
 
@@ -33,10 +33,6 @@ const LYNX_CONFIG = Symbol.for("@lynx-js/rsbuild-plugin:config");
 
 /** The Lynx release bundles are made for. Older ones refuse them. */
 const TARGET_SDK_VERSION = "4.3";
-
-/** The bundler's layer of each thread: it builds a module once per layer that reaches it. */
-const MAIN_THREAD_LAYER = "svelte:main-thread";
-const BACKGROUND_LAYER = "svelte:background";
 
 /**
  * `queueMicrotask` for the background's script: Svelte calls it, and Lynx has it only on `lynx`.
@@ -73,15 +69,6 @@ const REPLACE_ALL = `if (!String.prototype.replaceAll) {
 /** The background's scripts of lazy bundles, as Lynx's plugin names them. */
 const LAZY_BACKGROUND = /(?:^|\/)lazy-bundle\/.+\/background(?:\.[^/]+)?\.js$/;
 
-/** The names Svelte's config file can have, as in Vite's plugin. */
-const SVELTE_CONFIGS = ["js", "ts", "mjs", "mts"].map((type) => `svelte.config.${type}`);
-
-/** What the build takes from the app's Svelte config; editors and other tools read more. */
-interface SvelteConfig {
-	readonly compilerOptions?: CompileOptions;
-	readonly preprocess?: SvelteLoaderOptions["preprocess"];
-}
-
 /** Where a page's output goes, from the output folder. */
 interface PagePaths {
 	readonly bundle: string;
@@ -101,24 +88,36 @@ interface Page {
 	readonly background: string;
 }
 
-/** What a thread's copy of the app is built with. */
-interface ThreadBuild {
-	readonly layer: string;
-	/** The export conditions the thread resolves packages with. */
-	readonly conditions: readonly string[];
-	readonly svelte: SvelteLoaderOptions;
-	readonly functions: MainThreadFunctionsOptions;
-}
-
 /** Builds a Svelte app for Lynx: each entry becomes one Lynx bundle with a script per thread. */
 export function pluginSvelteLynx(): RsbuildPlugin[] {
-	return [...pluginLynx(), { name: NAME, setup }];
+	const lynx = lynxPlugins();
+	// The app's own may come after this one: Rspeedy adds them there.
+	const pre = lynx.map(({ name }) => name);
+	return [...lynx, { name: NAME, pre, setup }];
+}
+
+/**
+ * Lynx's plugins, which do nothing when the app or Rspeedy has them: a second time, they would undo
+ * the options of the first.
+ */
+function lynxPlugins(): RsbuildPlugin[] {
+	return pluginLynx()
+		.filter(({ name }) => name !== PLUGIN_LYNX_NAME)
+		.map((plugin) => ({
+			...plugin,
+			setup: (api) => {
+				const { environments = {} } = api.getRsbuildConfig("original");
+				if (isPluginLynxRegistered(api, Object.keys(environments))) return;
+				return plugin.setup(api);
+			},
+		}));
 }
 
 const setup: RsbuildPlugin["setup"] = (api) => {
 	// Packages ship newer syntax than Lynx's engines read, Svelte among them.
+	// @workaround package-syntax kind=lynx-gap delete-when="both of Lynx's engines read the syntax that packages ship"
 	api.modifyRsbuildConfig((config, { mergeRsbuildConfig }) => {
-		const paths = SVELTE_CONFIGS.map((name) => path.join(api.context.rootPath, name));
+		const paths = svelteConfigFiles(api.context.rootPath);
 		const watchFiles = { paths, type: "restart" } as const;
 		return mergeRsbuildConfig({ source: { include: [/.*/] }, dev: { watchFiles } }, config);
 	});
@@ -139,7 +138,7 @@ const setup: RsbuildPlugin["setup"] = (api) => {
 		const threads = threadBuilds({ ...config, compilerOptions }, fixed, hmr);
 		const cache: Rspack.Configuration["cache"] = chain.get("cache");
 		if (typeof cache === "object" && cache.type === "persistent") {
-			const configs = SVELTE_CONFIGS.map((name) => path.join(api.context.rootPath, name));
+			const configs = svelteConfigFiles(api.context.rootPath);
 			const used = [import.meta.filename, ...configs];
 			chain.cache({ ...cache, buildDependencies: [...(cache.buildDependencies ?? []), ...used] });
 		}
@@ -161,20 +160,20 @@ const setup: RsbuildPlugin["setup"] = (api) => {
 		chain.plugin(`${NAME}:chunk-load-timeout`).use({ apply: defineChunkLoadTimeout });
 		if (hmr || (isServed && dev.liveReload !== false)) {
 			for (const { entry } of pages) {
-				const client = hmr ? bindingFile("hmr/hmr.bts") : null;
+				const client = hmr ? bindingFile("background/hmr") : null;
 				addDevClient(chain, { entry, layer: BACKGROUND_LAYER, client });
 			}
 		}
 		if (hmr) {
 			for (const { mainThreadEntry } of pages) {
-				const client = bindingFile("hmr/hmr.mts");
+				const client = bindingFile("main-thread/hmr");
 				addMainThreadClient(chain, { entry: mainThreadEntry, layer: MAIN_THREAD_LAYER, client });
 			}
-			chain.plugin(`${NAME}:hot-update-hooks`).use({ apply: declareHotUpdateHooks });
+			chain.plugin(`${NAME}:hmr-hooks`).use({ apply: declareHmrHooks });
 			// A page that loaded a failed build's update couldn't load the one that fixes it.
 			chain.optimization.emitOnErrors(false);
 		}
-		const backgroundFiles = [...pages.map((page) => page.background), HOT_UPDATES, LAZY_BACKGROUND];
+		const backgroundFiles = [...pages.map((page) => page.background), HMR_SCRIPTS, LAZY_BACKGROUND];
 		chain
 			.plugin(`${NAME}:queue-microtask`)
 			.use(rspack.BannerPlugin, [{ banner: QUEUE_MICROTASK, raw: true, include: backgroundFiles }]);
@@ -190,34 +189,19 @@ const setup: RsbuildPlugin["setup"] = (api) => {
 		chain.plugin(`${NAME}:css-rules`).use({ apply: turnOnFeatures });
 		chain.plugin(`${NAME}:encode`).use(LynxEncodePlugin, [{}]);
 
-		const swc = chain.module
-			.rule(CHAIN_ID.RULE.JS)
-			.oneOf(CHAIN_ID.ONE_OF.JS_MAIN)
-			.use(CHAIN_ID.USE.SWC);
-		addThreadRules(chain, threads.mainThread, swc);
-		addThreadRules(chain, threads.background, swc);
-		// Svelte compiles modules with runes as JavaScript.
-		chain.module
-			.rule(`${NAME}:module-types`)
-			.test(/\.svelte(?:\.[^./\\]+)*\.ts$/)
-			.use("types")
-			.loader(swc.get("loader"))
-			.options({ jsc: { parser: { syntax: "typescript" }, target: "esnext" } });
-		chain.resolve.mainFields.prepend("svelte").add("...");
-		// A library may have its own Svelte installed, and two copies don't see each other's state.
-		chain.plugin(`${NAME}:one-svelte`).use(rspack.NormalModuleReplacementPlugin, [
-			/^svelte(?:\/|$)/,
-			(request: { context: string }) => {
-				request.context = api.context.rootPath;
-			},
-		]);
+		const parts = Object.values(threads).map((build): ThreadPart => ({
+			name: build.layer,
+			build,
+			select: (rule) => rule.issuerLayer(build.layer),
+		}));
+		compileForThreads(chain, parts, { CHAIN_ID, rspack, root: api.context.rootPath });
 		chain.module
 			.rule(`${NAME}:component-css`)
 			.test(/\.svelte\.css$/)
 			.resourceQuery(new RegExp(`^\\?${CSS_QUERY}$`))
 			.enforce("pre")
 			.use("svelte")
-			.loader(bindingFile("build/svelte-loader"))
+			.loader(bindingFile("build/loaders/svelte-loader"))
 			.options(threads.background.svelte);
 		// It extracts CSS like Rspack's own, and also sends edited CSS to a running page.
 		chain
@@ -227,13 +211,24 @@ const setup: RsbuildPlugin["setup"] = (api) => {
 				return new CssExtractRspackPlugin({ ...options, cssPlugins });
 			});
 
+		// Of the background only, to say it once. Svelte's motion works with `MediaQuery`'s fallback.
+		chain.module
+			.rule(`${NAME}:browser-imports`)
+			.test([/\.svelte$/, /\.[cm]?[jt]s$/])
+			.exclude.add((file) => /[\\/]svelte[\\/]src[\\/]/.test(file) && !WINDOW_MODULE.test(file))
+			.end()
+			.issuerLayer(BACKGROUND_LAYER)
+			.enforce("pre")
+			.use("browser-imports")
+			.loader(bindingFile("build/loaders/browser-imports-loader"));
 		chain.module
 			.rule(`${NAME}:escape`)
 			.test(/\.(?:[cm]?[jt]s|svelte)$/)
 			.enforce("post")
 			.use("escape")
-			.loader(bindingFile("build/escape-loader"));
+			.loader(bindingFile("build/loaders/regex-escape-loader"));
 		// Svelte's server runtime imports two of Node's modules when it runs, and goes on without them.
+		// @workaround svelte-node-modules kind=svelte-gap delete-when="Svelte's server runtime imports no modules of Node's"
 		chain
 			.plugin(`${NAME}:async-hooks`)
 			.use(rspack.IgnorePlugin, [{ resourceRegExp: /^node:async_hooks$/ }]);
@@ -258,33 +253,9 @@ const setup: RsbuildPlugin["setup"] = (api) => {
 	});
 };
 
-/** The app's Svelte config; an app may have none. */
-async function svelteConfig(root: string): Promise<SvelteConfig> {
-	const file = SVELTE_CONFIGS.map((name) => path.join(root, name)).find((each) => {
-		return fs.existsSync(each);
-	});
-	if (file === undefined) return {};
-	// With its time, a restarted dev server reads an edited file again.
-	const url = `${pathToFileURL(file).href}?t=${fs.statSync(file).mtimeMs}`;
-	// Boundary: Svelte's config file exports its options as the default.
-	const { default: config } = (await import(url)) as { readonly default?: SvelteConfig };
-	if (config === undefined) throw new Error(`${file} has no default export.`);
-	return config;
-}
-
-/** The app's compiler options that the build sets to something else. */
-function unfollowed(app: CompileOptions, fixed: CompileOptions): string[] {
-	return Object.entries(fixed).flatMap(([name, value]) => {
-		// Boundary: the names are of `CompileOptions`.
-		const set: unknown = app[name as keyof CompileOptions];
-		if (set === undefined || set === value || typeof set === "function") return [];
-		return `svelte.config: compilerOptions.${name} is ${JSON.stringify(set)}, and Lynx apps are built with ${String(value)}.`;
-	});
-}
-
 /**
  * Turns each of the app's entries into a script per thread, both from the same code, and a bundle.
- * Each script runs the binding's start-up first. Without an address for the app's files
+ * Each script runs the binding's bootstrap first. Without an address for the app's files
  * (`output.assetPrefix`), a page finds them from where its own bundle is.
  */
 function addPages(
@@ -309,132 +280,29 @@ function addPages(
 		chain.entry(mainThreadEntry).add({
 			...address,
 			layer: MAIN_THREAD_LAYER,
-			import: [bindingFile("start-up.mts"), ...imports],
+			import: [bindingFile("main-thread/bootstrap"), ...imports],
 			filename: mainThread,
 		});
 		chain.entry(name).add({
 			...address,
 			layer: BACKGROUND_LAYER,
-			import: [bindingFile("start-up.bts"), ...imports],
+			import: [bindingFile("background/bootstrap"), ...imports],
 			filename: background,
 		});
-		chain.plugin(`${NAME}:bundle:${name}`).use(LynxTemplatePlugin, [
-			{
-				...LynxTemplatePlugin.defaultOptions,
-				targetSdkVersion: TARGET_SDK_VERSION,
-				chunks: [mainThreadEntry, name],
-				filename: paths.bundle,
-				intermediate: paths.scripts,
-				lazyBundleFetcher: "FetchBundle",
-				...(paths.lazyBundles === undefined ? {} : { lazyBundleFilename: paths.lazyBundles }),
-			},
-		]);
+		const bundle: LynxTemplatePluginOptions = {
+			...LynxTemplatePlugin.defaultOptions,
+			targetSdkVersion: TARGET_SDK_VERSION,
+			chunks: [mainThreadEntry, name],
+			filename: paths.bundle,
+			intermediate: paths.scripts,
+			lazyBundleFetcher: "FetchBundle",
+		};
+		if (paths.lazyBundles !== undefined) {
+			bundle.lazyBundleFilename = paths.lazyBundles;
+		}
+		chain.plugin(`${NAME}:bundle:${name}`).use(LynxTemplatePlugin, [bundle]);
 		return { mainThreadEntry, entry: name, mainThread, background };
 	});
-}
-
-/** What each thread is built with: the app's options, with the `fixed` ones in their place. */
-function threadBuilds(
-	{ compilerOptions, preprocess }: SvelteConfig,
-	fixed: CompileOptions,
-	hmr: boolean,
-): Record<"mainThread" | "background", ThreadBuild> {
-	const mode = fixed.dev === true ? "development" : "production";
-	const common = { ...compilerOptions, ...fixed };
-	const async = compilerOptions?.experimental?.async === true;
-	const files = {
-		valueFrom: bindingFile("functions/main-thread-function"),
-		bodiesFrom: bindingFile("functions/functions.mts"),
-	};
-	const mainThread = { ...files, isMainThread: true, isReplaceable: false };
-	const background = { ...files, isMainThread: false, isReplaceable: hmr };
-	return {
-		mainThread: {
-			layer: MAIN_THREAD_LAYER,
-			// Without `browser`, Svelte resolves to its server runtime, which renders to markup.
-			conditions: ["worker", "svelte", "lynx", "import", "require", mode],
-			svelte: {
-				preprocess,
-				compilerOptions: { ...common, generate: "server", experimental: { async } },
-				edit: (source, file) => {
-					const edited = mainThreadFunctionsSource(source, file, mainThread);
-					return typedValuesSource(edited, bindingFile("first-frame/typed-values"));
-				},
-				editCompiled: hmr ? runsAgain : undefined,
-				importsCss: false,
-				warn: false,
-			},
-			functions: mainThread,
-		},
-		background: {
-			layer: BACKGROUND_LAYER,
-			conditions: ["svelte-custom-renderer", "svelte", "lynx", "import", "require", mode],
-			svelte: {
-				preprocess,
-				compilerOptions: {
-					...common,
-					generate: "client",
-					hmr,
-					experimental: { async, customRenderer: bindingFile("elements/renderer.bts") },
-				},
-				edit: (source, file) => {
-					return bareAttributesSource(mainThreadFunctionsSource(source, file, background));
-				},
-				editCompiled: hmr ? replaceable : undefined,
-				importsCss: true,
-				warn: true,
-				ignores: isMainThreadName,
-			},
-			functions: background,
-		},
-	};
-}
-
-/** Svelte takes the colon in `main-thread:ontap` for a mistaken directive. */
-function isMainThreadName({ code, position }: Warning, source: string): boolean {
-	if (code !== "attribute_illegal_colon" || position === undefined) return false;
-	return source.startsWith("main-thread:", position[0]);
-}
-
-/**
- * Compiles the thread's components and modules with runes, lowers the components with `swc`, as
- * Rsbuild does the modules, and sets how the thread's imports resolve.
- */
-function addThreadRules(
-	chain: RspackChain,
-	{ layer, conditions, svelte, functions }: ThreadBuild,
-	swc: RspackChain.Use<unknown>,
-): void {
-	chain.module
-		.rule(`${layer}:component`)
-		.test(/\.svelte$/)
-		.issuerLayer(layer)
-		.use("swc")
-		.loader(swc.get("loader"))
-		.options(swc.get("options"))
-		.end()
-		.use("svelte")
-		.loader(bindingFile("build/svelte-loader"))
-		.options(svelte);
-	chain.module
-		.rule(`${layer}:module`)
-		.test(/\.svelte(?:\.[^./\\]+)*\.[jt]s$/)
-		.issuerLayer(layer)
-		.use("svelte")
-		.loader(bindingFile("build/svelte-loader"))
-		.options(svelte);
-	chain.module
-		.rule(`${layer}:main-thread-functions`)
-		.test(/\.[cm]?[jt]s$/)
-		.issuerLayer(layer)
-		.enforce("pre")
-		.use("functions")
-		.loader(bindingFile("build/main-thread-functions"))
-		.options(functions);
-	chain.module
-		.rule(`${layer}:resolve`)
-		.issuerLayer(layer)
-		.resolve.conditionNames.merge([...conditions]);
 }
 
 /**
@@ -449,7 +317,7 @@ function sendCssThroughBackground(
 	const files = rule.oneOf(name);
 	// Lightning CSS rewrites CSS for web browsers.
 	files.uses.delete(USE.LIGHTNINGCSS);
-	files.use("lynx-css").after(USE.CSS).loader(bindingFile("build/lynx-css"));
+	files.use("lynx-css").after(USE.CSS).loader(bindingFile("build/loaders/css-loader"));
 	files.use(USE.MINI_CSS_EXTRACT).loader(CssExtractRspackPlugin.loader);
 
 	// A file that CSS imports goes through every loader after css-loader too.
@@ -480,13 +348,16 @@ function sendCssThroughBackground(
 
 /**
  * Turns on what is off by default: `@media`, `@supports` and `@layer`, which Lynx's encoder drops;
- * gestures; and a listener for each phase of an event, where Lynx has one for all of them.
+ * gestures; custom properties in an element's `style`; and a listener for each phase of an event, where Lynx has one for all of them.
+ *
+ * @workaround lynx-switches kind=lynx-gap delete-when="Lynx has these four on by default"
  */
 function turnOnFeatures(compiler: Rspack.Compiler): void {
 	compiler.hooks.thisCompilation.tap(NAME, (compilation) => {
 		const { beforeEncode } = LynxTemplatePlugin.getLynxTemplatePluginHooks(compilation);
 		beforeEncode.tap(NAME, (bundle) => {
 			Object.assign(bundle.encodeData.sourceContent.config, {
+				enableCSSInlineVariables: true,
 				enableCSSRule: true,
 				enableEventHandleRefactor: true,
 				enableNewGesture: true,
@@ -501,10 +372,8 @@ function markMainThread(compiler: Rspack.Compiler, pages: readonly Page[]): void
 	const stage = compiler.webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL;
 	compiler.hooks.thisCompilation.tap(NAME, (compilation) => {
 		compilation.hooks.processAssets.tap({ name: NAME, stage }, () => {
-			for (const { mainThread } of pages) {
-				compilation.updateAsset(mainThread, (source) => source, { "lynx:main-thread": true });
-			}
-			for (const script of lazyMainThreadScripts(compilation)) {
+			const scripts = pages.map(({ mainThread }) => mainThread);
+			for (const script of [...scripts, ...lazyMainThreadScripts(compilation)]) {
 				compilation.updateAsset(script, (source) => source, { "lynx:main-thread": true });
 			}
 		});
@@ -544,16 +413,10 @@ function returnLazyChunks(compiler: Rspack.Compiler): void {
 	});
 }
 
-/** Gives `start-up.bts.ts` the time the bundler lets a chunk take. */
+/** Gives `background/bootstrap.ts` the time the bundler lets a chunk take. */
 function defineChunkLoadTimeout(compiler: Rspack.Compiler): void {
 	const { chunkLoadTimeout = 120_000 } = compiler.options.output;
 	new compiler.webpack.DefinePlugin({
 		SOHEDRA_CHUNK_LOAD_TIMEOUT: String(chunkLoadTimeout),
 	}).apply(compiler);
-}
-
-/** The path of the binding's file `name`: TypeScript in this repository, JavaScript when published. */
-function bindingFile(name: string): string {
-	const { dirname, filename } = import.meta;
-	return path.join(dirname, "..", name + path.extname(filename));
 }

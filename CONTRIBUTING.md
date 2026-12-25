@@ -217,11 +217,11 @@ their own rules ([ARCHITECTURE.md](packages/primitives-core/ARCHITECTURE.md)).
   ignoring is correct. Wait for a condition, never for time: the delays that exist are behavior, a
   prop or a named constant. Handle the general case, or refuse it loudly.
 - **Files.** Each top folder of a package has one `index.ts`, its face to the other folders. A
-  folder or file is named for what it holds; no `shared`, `helpers` or `utils`. In the Lynx binding,
-  a file's thread is in its name, `*.bts.ts` or `*.mts.ts` (Lynx's background and main-thread
-  scripts), and only `src/common/lynx/` also groups them in `bts/` and `mts/`; a concept with halves
-  for both threads has no `index.ts`, and `src/common/` holds what every concept uses; nowhere else
-  is a folder named `common`. A file over 400 lines must be one concept.
+  folder or file is named for what it holds; no `shared`, `helpers`, `utils` or `common`. In the
+  Lynx binding the first folder says where code runs, `background/`, `main-thread/`, `shared/`
+  (both), `build/` or `testing/` (an app's tests), and only `background/`, `main-thread/` and
+  `testing/` have an `index.ts`; `types/` holds what apps' markup is checked with. A file over 400
+  lines must be one concept.
 - **Comments** say what the code can't: a constraint, a reason, a trap, in three lines at most.
   Never what the next line does, and never the history of a change: that goes in the pull request.
   Every effect has one saying what it keeps in step. Every public API has a doc comment: the API
@@ -233,9 +233,10 @@ their own rules ([ARCHITECTURE.md](packages/primitives-core/ARCHITECTURE.md)).
   appear only in development builds, once per place. On Lynx, errors go through `lynx.reportError`.
 - **Workarounds.** Code that exists because of something outside our control carries a `@workaround`
   tag where it lives, with a name, a kind (`lynx-limit`, `lynx-bug`, `lynx-gap`, `svelte-internal`,
-  `browser-bug` or `tooling`), the upstream issue if there is one, and when it can go:
-  `/** @workaround proxy-accessor-setter kind=lynx-bug delete-when="…" */`. A test generates the
-  list of tags, the checklist for an upgrade. In a `//` comment the tag is the last line.
+  `svelte-bug`, `svelte-gap`, `browser-bug` or `tooling`), the upstream issue if there is one, and
+  when it can go: `/** @workaround proxy-accessor-setter kind=lynx-bug delete-when="…" */`. A test
+  generates the list of tags, the checklist for an upgrade. In a `//` comment the tag is the last
+  line.
 - **Performance.** Per-frame math is a pure function over plain values, outside any store, so Lynx
   can run it on its main thread. A handler that runs on every pointer move allocates nothing it can
   avoid. Listeners exist only while needed. Measure before optimizing, and say what you measured.

@@ -1,9 +1,0 @@
-{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"types": [],
-		"tsBuildInfoFile": "./node_modules/.tmp/bts.tsbuildinfo"
-	},
-	"include": ["src"],
-	"exclude": ["src/**/*.mts.ts", "src/build"]
-}

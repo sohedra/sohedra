@@ -3,17 +3,22 @@ import { fileURLToPath } from "node:url";
 import type { RspackChain, Rspack } from "@rsbuild/core";
 
 /** The name of a page's main-thread script to the bundler, from the page's. */
+// Not in the plugin, which gives it: `HMR_SCRIPTS` below knows its ending too.
 export function mainThreadEntryOf(name: string): string {
 	return `${name}__main-thread`;
 }
 
 /**
  * The scripts of changed modules, which the background of a running page loads from the dev server.
- * The main thread's, beside them, run as they are: `hmr/hmr.mts.ts`.
+ * The main thread's, beside them, run as they are: `main-thread/hmr.ts`.
  */
-export const HOT_UPDATES: RegExp = /(?<!__main-thread\.\w+)\.hot-update\.js$/;
+export const HMR_SCRIPTS: RegExp = /(?<!__main-thread\.\w+)\.hot-update\.js$/;
 
-/** How Svelte makes a component replaceable. It writes this for Vite. */
+/**
+ * How Svelte makes a component replaceable. It writes this for Vite.
+ *
+ * @workaround svelte-hot-reload kind=svelte-gap delete-when="Svelte's compiler writes hot reload code for Rspack"
+ */
 const SVELTE_HMR =
 	/if \(import\.meta\.hot\) \{(\s*([\w$]+) = \$\.hmr\(\2\);\s*)import\.meta\.hot\.accept\(/;
 
@@ -42,11 +47,11 @@ export function addDevClient(
  * which an edit may bring. Rspack gives each module of a page
  * with hot updates a `require` of its own, which shares only what is there before the modules run.
  */
-export function declareHotUpdateHooks(compiler: Rspack.Compiler): void {
+export function declareHmrHooks(compiler: Rspack.Compiler): void {
 	const { RuntimeModule } = compiler.webpack;
-	class HotUpdateHooks extends RuntimeModule {
+	class HmrHooks extends RuntimeModule {
 		constructor() {
-			super("sohedra hot update hooks");
+			super("sohedra HMR hooks");
 		}
 
 		override generate(): string {
@@ -56,7 +61,7 @@ export function declareHotUpdateHooks(compiler: Rspack.Compiler): void {
 	}
 	compiler.hooks.thisCompilation.tap("sohedra:hmr", (compilation) => {
 		compilation.hooks.additionalTreeRuntimeRequirements.tap("sohedra:hmr", (chunk) => {
-			compilation.addRuntimeModule(chunk, new HotUpdateHooks());
+			compilation.addRuntimeModule(chunk, new HmrHooks());
 		});
 	});
 }
