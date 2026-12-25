@@ -6,5 +6,5 @@
 		"isolatedDeclarations": false,
 		"rootDir": ".."
 	},
-	"include": [".", "../scripts", "../src/shared/*.d.ts", "../*.ts"]
+	"include": [".", "../scripts", "../src/**/*.d.ts", "../*.ts"]
 }

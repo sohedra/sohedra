@@ -9,12 +9,12 @@ ascii-font.alignSelf: AlignString | undefined
 ascii-font.animationFps: number | undefined
 ascii-font.aspectRatio: number | undefined
 ascii-font.backgroundColor: ColorInput | undefined
-ascii-font.bottom: number | `${number}%` | "auto" | undefined
+ascii-font.bottom: number | "auto" | `${number}%` | undefined
 ascii-font.boxSizing: BoxSizingString | undefined
 ascii-font.buffered: boolean | undefined
-ascii-font.color: ColorInput | ColorInput[] | undefined
+ascii-font.color: ColorInput[] | ColorInput | undefined
 ascii-font.enableLayout: boolean | undefined
-ascii-font.flexBasis: number | `${number}%` | "auto" | undefined
+ascii-font.flexBasis: number | "auto" | `${number}%` | undefined
 ascii-font.flexDirection: FlexDirectionString | undefined
 ascii-font.flexGrow: number | undefined
 ascii-font.flexShrink: number | undefined
@@ -23,19 +23,19 @@ ascii-font.font: ASCIIFontName | undefined
 ascii-font.id: string | undefined
 ascii-font.justifyContent: JustifyString | undefined
 ascii-font.layoutMode: LayoutModeString | undefined
-ascii-font.left: number | `${number}%` | "auto" | undefined
+ascii-font.left: number | "auto" | `${number}%` | undefined
 ascii-font.live: boolean | undefined
-ascii-font.margin: number | `${number}%` | "auto" | undefined
-ascii-font.marginBottom: number | `${number}%` | "auto" | undefined
-ascii-font.marginLeft: number | `${number}%` | "auto" | undefined
-ascii-font.marginRight: number | `${number}%` | "auto" | undefined
-ascii-font.marginTop: number | `${number}%` | "auto" | undefined
-ascii-font.marginX: number | `${number}%` | "auto" | undefined
-ascii-font.marginY: number | `${number}%` | "auto" | undefined
-ascii-font.maxHeight: number | `${number}%` | "auto" | undefined
-ascii-font.maxWidth: number | `${number}%` | "auto" | undefined
-ascii-font.minHeight: number | `${number}%` | "auto" | undefined
-ascii-font.minWidth: number | `${number}%` | "auto" | undefined
+ascii-font.margin: number | "auto" | `${number}%` | undefined
+ascii-font.marginBottom: number | "auto" | `${number}%` | undefined
+ascii-font.marginLeft: number | "auto" | `${number}%` | undefined
+ascii-font.marginRight: number | "auto" | `${number}%` | undefined
+ascii-font.marginTop: number | "auto" | `${number}%` | undefined
+ascii-font.marginX: number | "auto" | `${number}%` | undefined
+ascii-font.marginY: number | "auto" | `${number}%` | undefined
+ascii-font.maxHeight: number | "auto" | `${number}%` | undefined
+ascii-font.maxWidth: number | "auto" | `${number}%` | undefined
+ascii-font.minHeight: number | "auto" | `${number}%` | undefined
+ascii-font.minWidth: number | "auto" | `${number}%` | undefined
 ascii-font.onKeyDown: ((key: KeyEvent) => void) | undefined
 ascii-font.onMouse: ((this: ASCIIFontRenderable, event: MouseEvent) => void) | undefined
 ascii-font.onMouseDown: ((this: ASCIIFontRenderable, event: MouseEvent) => void) | undefined
@@ -61,12 +61,12 @@ ascii-font.paddingY: number | `${number}%` | undefined
 ascii-font.position: PositionTypeString | undefined
 ascii-font.renderAfter: ((this: ASCIIFontRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
 ascii-font.renderBefore: ((this: ASCIIFontRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
-ascii-font.right: number | `${number}%` | "auto" | undefined
+ascii-font.right: number | "auto" | `${number}%` | undefined
 ascii-font.selectable: boolean | undefined
 ascii-font.selectionBg: ColorInput | undefined
 ascii-font.selectionFg: ColorInput | undefined
 ascii-font.text: string | undefined
-ascii-font.top: number | `${number}%` | "auto" | undefined
+ascii-font.top: number | "auto" | `${number}%` | undefined
 ascii-font.visible: boolean | undefined
 ascii-font.zIndex: number | undefined
 b.attributes: number | undefined
@@ -82,15 +82,15 @@ box.backgroundColor: string | RGBA | undefined
 box.border: boolean | BorderSides[] | undefined
 box.borderColor: string | RGBA | undefined
 box.borderStyle: BorderStyle | undefined
-box.bottom: number | `${number}%` | "auto" | undefined
+box.bottom: number | "auto" | `${number}%` | undefined
 box.bottomTitle: string | undefined
-box.bottomTitleAlignment: "right" | "left" | "center" | undefined
+box.bottomTitleAlignment: "center" | "left" | "right" | undefined
 box.boxSizing: BoxSizingString | undefined
 box.buffered: boolean | undefined
 box.columnGap: number | `${number}%` | undefined
 box.customBorderChars: BorderCharacters | undefined
 box.enableLayout: boolean | undefined
-box.flexBasis: number | `${number}%` | "auto" | undefined
+box.flexBasis: number | "auto" | `${number}%` | undefined
 box.flexDirection: FlexDirectionString | undefined
 box.flexGrow: number | undefined
 box.flexShrink: number | undefined
@@ -99,23 +99,23 @@ box.focusable: boolean | undefined
 box.focused: boolean | undefined
 box.focusedBorderColor: ColorInput | undefined
 box.gap: number | `${number}%` | undefined
-box.height: number | `${number}%` | "auto" | undefined
+box.height: number | "auto" | `${number}%` | undefined
 box.id: string | undefined
 box.justifyContent: JustifyString | undefined
 box.layoutMode: LayoutModeString | undefined
-box.left: number | `${number}%` | "auto" | undefined
+box.left: number | "auto" | `${number}%` | undefined
 box.live: boolean | undefined
-box.margin: number | `${number}%` | "auto" | undefined
-box.marginBottom: number | `${number}%` | "auto" | undefined
-box.marginLeft: number | `${number}%` | "auto" | undefined
-box.marginRight: number | `${number}%` | "auto" | undefined
-box.marginTop: number | `${number}%` | "auto" | undefined
-box.marginX: number | `${number}%` | "auto" | undefined
-box.marginY: number | `${number}%` | "auto" | undefined
-box.maxHeight: number | `${number}%` | "auto" | undefined
-box.maxWidth: number | `${number}%` | "auto" | undefined
-box.minHeight: number | `${number}%` | "auto" | undefined
-box.minWidth: number | `${number}%` | "auto" | undefined
+box.margin: number | "auto" | `${number}%` | undefined
+box.marginBottom: number | "auto" | `${number}%` | undefined
+box.marginLeft: number | "auto" | `${number}%` | undefined
+box.marginRight: number | "auto" | `${number}%` | undefined
+box.marginTop: number | "auto" | `${number}%` | undefined
+box.marginX: number | "auto" | `${number}%` | undefined
+box.marginY: number | "auto" | `${number}%` | undefined
+box.maxHeight: number | "auto" | `${number}%` | undefined
+box.maxWidth: number | "auto" | `${number}%` | undefined
+box.minHeight: number | "auto" | `${number}%` | undefined
+box.minWidth: number | "auto" | `${number}%` | undefined
 box.onKeyDown: ((key: KeyEvent) => void) | undefined
 box.onMouse: ((this: BoxRenderable, event: MouseEvent) => void) | undefined
 box.onMouseDown: ((this: BoxRenderable, event: MouseEvent) => void) | undefined
@@ -141,15 +141,15 @@ box.paddingY: number | `${number}%` | undefined
 box.position: PositionTypeString | undefined
 box.renderAfter: ((this: BoxRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
 box.renderBefore: ((this: BoxRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
-box.right: number | `${number}%` | "auto" | undefined
+box.right: number | "auto" | `${number}%` | undefined
 box.rowGap: number | `${number}%` | undefined
 box.shouldFill: boolean | undefined
 box.title: string | undefined
-box.titleAlignment: "right" | "left" | "center" | undefined
+box.titleAlignment: "center" | "left" | "right" | undefined
 box.titleColor: string | RGBA | undefined
-box.top: number | `${number}%` | "auto" | undefined
+box.top: number | "auto" | `${number}%` | undefined
 box.visible: boolean | undefined
-box.width: number | `${number}%` | "auto" | undefined
+box.width: number | "auto" | `${number}%` | undefined
 box.zIndex: number | undefined
 br.id: string | undefined
 code.alignContent: AlignString | undefined
@@ -160,7 +160,7 @@ code.aspectRatio: number | undefined
 code.attributes: number | undefined
 code.baseHighlight: string | undefined
 code.bg: string | RGBA | undefined
-code.bottom: number | `${number}%` | "auto" | undefined
+code.bottom: number | "auto" | `${number}%` | undefined
 code.boxSizing: BoxSizingString | undefined
 code.buffered: boolean | undefined
 code.conceal: boolean | undefined
@@ -169,29 +169,29 @@ code.drawUnstyledText: boolean | undefined
 code.enableLayout: boolean | undefined
 code.fg: string | RGBA | undefined
 code.filetype: string | undefined
-code.flexBasis: number | `${number}%` | "auto" | undefined
+code.flexBasis: number | "auto" | `${number}%` | undefined
 code.flexDirection: FlexDirectionString | undefined
 code.flexGrow: number | undefined
 code.flexShrink: number | undefined
 code.flexWrap: WrapString | undefined
-code.height: number | `${number}%` | "auto" | undefined
+code.height: number | "auto" | `${number}%` | undefined
 code.id: string | undefined
 code.initialStyledText: StyledText | undefined
 code.justifyContent: JustifyString | undefined
 code.layoutMode: LayoutModeString | undefined
-code.left: number | `${number}%` | "auto" | undefined
+code.left: number | "auto" | `${number}%` | undefined
 code.live: boolean | undefined
-code.margin: number | `${number}%` | "auto" | undefined
-code.marginBottom: number | `${number}%` | "auto" | undefined
-code.marginLeft: number | `${number}%` | "auto" | undefined
-code.marginRight: number | `${number}%` | "auto" | undefined
-code.marginTop: number | `${number}%` | "auto" | undefined
-code.marginX: number | `${number}%` | "auto" | undefined
-code.marginY: number | `${number}%` | "auto" | undefined
-code.maxHeight: number | `${number}%` | "auto" | undefined
-code.maxWidth: number | `${number}%` | "auto" | undefined
-code.minHeight: number | `${number}%` | "auto" | undefined
-code.minWidth: number | `${number}%` | "auto" | undefined
+code.margin: number | "auto" | `${number}%` | undefined
+code.marginBottom: number | "auto" | `${number}%` | undefined
+code.marginLeft: number | "auto" | `${number}%` | undefined
+code.marginRight: number | "auto" | `${number}%` | undefined
+code.marginTop: number | "auto" | `${number}%` | undefined
+code.marginX: number | "auto" | `${number}%` | undefined
+code.marginY: number | "auto" | `${number}%` | undefined
+code.maxHeight: number | "auto" | `${number}%` | undefined
+code.maxWidth: number | "auto" | `${number}%` | undefined
+code.minHeight: number | "auto" | `${number}%` | undefined
+code.minWidth: number | "auto" | `${number}%` | undefined
 code.onChunks: OnChunksCallback | undefined
 code.onHighlight: OnHighlightCallback | undefined
 code.onKeyDown: ((key: KeyEvent) => void) | undefined
@@ -219,7 +219,7 @@ code.paddingY: number | `${number}%` | undefined
 code.position: PositionTypeString | undefined
 code.renderAfter: ((this: TextBufferRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
 code.renderBefore: ((this: TextBufferRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
-code.right: number | `${number}%` | "auto" | undefined
+code.right: number | "auto" | `${number}%` | undefined
 code.selectable: boolean | undefined
 code.selectionBg: string | RGBA | undefined
 code.selectionFg: string | RGBA | undefined
@@ -227,13 +227,13 @@ code.streaming: boolean | undefined
 code.syntaxStyle: SyntaxStyle
 code.tabIndicator: string | number | undefined
 code.tabIndicatorColor: string | RGBA | undefined
-code.textAlign: "right" | "left" | "center" | undefined
-code.top: number | `${number}%` | "auto" | undefined
+code.textAlign: "center" | "left" | "right" | undefined
+code.top: number | "auto" | `${number}%` | undefined
 code.treeSitterClient: TreeSitterClient | undefined
 code.truncate: boolean | undefined
 code.visible: boolean | undefined
-code.width: number | `${number}%` | "auto" | undefined
-code.wrapMode: "none" | "char" | "word" | undefined
+code.width: number | "auto" | `${number}%` | undefined
+code.wrapMode: "char" | "none" | "word" | undefined
 code.zIndex: number | undefined
 diff.addedBg: string | RGBA | undefined
 diff.addedContentBg: string | RGBA | undefined
@@ -244,7 +244,7 @@ diff.alignItems: AlignString | undefined
 diff.alignSelf: AlignString | undefined
 diff.animationFps: number | undefined
 diff.aspectRatio: number | undefined
-diff.bottom: number | `${number}%` | "auto" | undefined
+diff.bottom: number | "auto" | `${number}%` | undefined
 diff.boxSizing: BoxSizingString | undefined
 diff.buffered: boolean | undefined
 diff.conceal: boolean | undefined
@@ -254,31 +254,31 @@ diff.diff: string | undefined
 diff.enableLayout: boolean | undefined
 diff.fg: string | RGBA | undefined
 diff.filetype: string | undefined
-diff.flexBasis: number | `${number}%` | "auto" | undefined
+diff.flexBasis: number | "auto" | `${number}%` | undefined
 diff.flexDirection: FlexDirectionString | undefined
 diff.flexGrow: number | undefined
 diff.flexShrink: number | undefined
 diff.flexWrap: WrapString | undefined
 diff.gutter: DiffGutterOptions | undefined
-diff.height: number | `${number}%` | "auto" | undefined
+diff.height: number | "auto" | `${number}%` | undefined
 diff.id: string | undefined
 diff.justifyContent: JustifyString | undefined
 diff.layoutMode: LayoutModeString | undefined
-diff.left: number | `${number}%` | "auto" | undefined
+diff.left: number | "auto" | `${number}%` | undefined
 diff.lineNumberBg: string | RGBA | undefined
 diff.lineNumberFg: string | RGBA | undefined
 diff.live: boolean | undefined
-diff.margin: number | `${number}%` | "auto" | undefined
-diff.marginBottom: number | `${number}%` | "auto" | undefined
-diff.marginLeft: number | `${number}%` | "auto" | undefined
-diff.marginRight: number | `${number}%` | "auto" | undefined
-diff.marginTop: number | `${number}%` | "auto" | undefined
-diff.marginX: number | `${number}%` | "auto" | undefined
-diff.marginY: number | `${number}%` | "auto" | undefined
-diff.maxHeight: number | `${number}%` | "auto" | undefined
-diff.maxWidth: number | `${number}%` | "auto" | undefined
-diff.minHeight: number | `${number}%` | "auto" | undefined
-diff.minWidth: number | `${number}%` | "auto" | undefined
+diff.margin: number | "auto" | `${number}%` | undefined
+diff.marginBottom: number | "auto" | `${number}%` | undefined
+diff.marginLeft: number | "auto" | `${number}%` | undefined
+diff.marginRight: number | "auto" | `${number}%` | undefined
+diff.marginTop: number | "auto" | `${number}%` | undefined
+diff.marginX: number | "auto" | `${number}%` | undefined
+diff.marginY: number | "auto" | `${number}%` | undefined
+diff.maxHeight: number | "auto" | `${number}%` | undefined
+diff.maxWidth: number | "auto" | `${number}%` | undefined
+diff.minHeight: number | "auto" | `${number}%` | undefined
+diff.minWidth: number | "auto" | `${number}%` | undefined
 diff.onKeyDown: ((key: KeyEvent) => void) | undefined
 diff.onMouse: ((this: DiffRenderable, event: MouseEvent) => void) | undefined
 diff.onMouseDown: ((this: DiffRenderable, event: MouseEvent) => void) | undefined
@@ -308,18 +308,18 @@ diff.removedLineNumberBg: string | RGBA | undefined
 diff.removedSignColor: string | RGBA | undefined
 diff.renderAfter: ((this: DiffRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
 diff.renderBefore: ((this: DiffRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
-diff.right: number | `${number}%` | "auto" | undefined
+diff.right: number | "auto" | `${number}%` | undefined
 diff.selectionBg: string | RGBA | undefined
 diff.selectionFg: string | RGBA | undefined
 diff.showLineNumbers: boolean | undefined
 diff.syncScroll: boolean | undefined
 diff.syntaxStyle: SyntaxStyle | undefined
-diff.top: number | `${number}%` | "auto" | undefined
+diff.top: number | "auto" | `${number}%` | undefined
 diff.treeSitterClient: TreeSitterClient | undefined
-diff.view: "unified" | "split" | undefined
+diff.view: "split" | "unified" | undefined
 diff.visible: boolean | undefined
-diff.width: number | `${number}%` | "auto" | undefined
-diff.wrapMode: "none" | "char" | "word" | undefined
+diff.width: number | "auto" | `${number}%` | undefined
+diff.wrapMode: "char" | "none" | "word" | undefined
 diff.zIndex: number | undefined
 i.attributes: number | undefined
 i.bg: string | RGBA | undefined
@@ -332,13 +332,13 @@ input.animationFps: number | undefined
 input.aspectRatio: number | undefined
 input.attributes: number | undefined
 input.backgroundColor: ColorInput | undefined
-input.bottom: number | `${number}%` | "auto" | undefined
+input.bottom: number | "auto" | `${number}%` | undefined
 input.boxSizing: BoxSizingString | undefined
 input.buffered: boolean | undefined
 input.cursorColor: string | RGBA | undefined
 input.cursorStyle: CursorStyleOptions | undefined
 input.enableLayout: boolean | undefined
-input.flexBasis: number | `${number}%` | "auto" | undefined
+input.flexBasis: number | "auto" | `${number}%` | undefined
 input.flexDirection: FlexDirectionString | undefined
 input.flexGrow: number | undefined
 input.flexShrink: number | undefined
@@ -351,19 +351,19 @@ input.justifyContent: JustifyString | undefined
 input.keyAliasMap: TextareaKeyAliasMap | undefined
 input.keyBindings: KeyBinding[] | undefined
 input.layoutMode: LayoutModeString | undefined
-input.left: number | `${number}%` | "auto" | undefined
+input.left: number | "auto" | `${number}%` | undefined
 input.live: boolean | undefined
-input.margin: number | `${number}%` | "auto" | undefined
-input.marginBottom: number | `${number}%` | "auto" | undefined
-input.marginLeft: number | `${number}%` | "auto" | undefined
-input.marginRight: number | `${number}%` | "auto" | undefined
-input.marginTop: number | `${number}%` | "auto" | undefined
-input.marginX: number | `${number}%` | "auto" | undefined
-input.marginY: number | `${number}%` | "auto" | undefined
+input.margin: number | "auto" | `${number}%` | undefined
+input.marginBottom: number | "auto" | `${number}%` | undefined
+input.marginLeft: number | "auto" | `${number}%` | undefined
+input.marginRight: number | "auto" | `${number}%` | undefined
+input.marginTop: number | "auto" | `${number}%` | undefined
+input.marginX: number | "auto" | `${number}%` | undefined
+input.marginY: number | "auto" | `${number}%` | undefined
 input.maxLength: number | undefined
-input.maxWidth: number | `${number}%` | "auto" | undefined
+input.maxWidth: number | "auto" | `${number}%` | undefined
 input.minLength: number | undefined
-input.minWidth: number | `${number}%` | "auto" | undefined
+input.minWidth: number | "auto" | `${number}%` | undefined
 input.onChange: ((value: string) => void) | undefined
 input.onContentChange: ((event: ContentChangeEvent) => void) | undefined
 input.onCursorChange: ((event: CursorChangeEvent) => void) | undefined
@@ -396,7 +396,7 @@ input.placeholderColor: ColorInput | undefined
 input.position: PositionTypeString | undefined
 input.renderAfter: ((this: EditBufferRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
 input.renderBefore: ((this: EditBufferRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
-input.right: number | `${number}%` | "auto" | undefined
+input.right: number | "auto" | `${number}%` | undefined
 input.scrollMargin: number | undefined
 input.scrollSpeed: number | undefined
 input.selectable: boolean | undefined
@@ -408,11 +408,11 @@ input.syntaxStyle: SyntaxStyle | undefined
 input.tabIndicator: string | number | undefined
 input.tabIndicatorColor: string | RGBA | undefined
 input.textColor: ColorInput | undefined
-input.top: number | `${number}%` | "auto" | undefined
+input.top: number | "auto" | `${number}%` | undefined
 input.value: string | undefined
 input.visible: boolean | undefined
-input.width: number | `${number}%` | "auto" | undefined
-input.wrapMode: "none" | "char" | "word" | undefined
+input.width: number | "auto" | `${number}%` | undefined
+input.wrapMode: "char" | "none" | "word" | undefined
 input.zIndex: number | undefined
 line-number.alignContent: AlignString | undefined
 line-number.alignItems: AlignString | undefined
@@ -420,37 +420,37 @@ line-number.alignSelf: AlignString | undefined
 line-number.animationFps: number | undefined
 line-number.aspectRatio: number | undefined
 line-number.bg: string | RGBA | undefined
-line-number.bottom: number | `${number}%` | "auto" | undefined
+line-number.bottom: number | "auto" | `${number}%` | undefined
 line-number.boxSizing: BoxSizingString | undefined
 line-number.buffered: boolean | undefined
 line-number.enableLayout: boolean | undefined
 line-number.fg: string | RGBA | undefined
-line-number.flexBasis: number | `${number}%` | "auto" | undefined
+line-number.flexBasis: number | "auto" | `${number}%` | undefined
 line-number.flexDirection: FlexDirectionString | undefined
 line-number.flexGrow: number | undefined
 line-number.flexShrink: number | undefined
 line-number.flexWrap: WrapString | undefined
-line-number.height: number | `${number}%` | "auto" | undefined
+line-number.height: number | "auto" | `${number}%` | undefined
 line-number.hideLineNumbers: Set<number> | undefined
 line-number.id: string | undefined
 line-number.justifyContent: JustifyString | undefined
 line-number.layoutMode: LayoutModeString | undefined
-line-number.left: number | `${number}%` | "auto" | undefined
-line-number.lineColors: Map<number, string | RGBA | LineColorConfig> | undefined
+line-number.left: number | "auto" | `${number}%` | undefined
+line-number.lineColors: Map<number, string | LineColorConfig | RGBA> | undefined
 line-number.lineNumberOffset: number | undefined
 line-number.lineNumbers: Map<number, number> | undefined
 line-number.lineSigns: Map<number, LineSign> | undefined
 line-number.live: boolean | undefined
-line-number.margin: number | `${number}%` | "auto" | undefined
-line-number.marginBottom: number | `${number}%` | "auto" | undefined
-line-number.marginLeft: number | `${number}%` | "auto" | undefined
-line-number.marginRight: number | `${number}%` | "auto" | undefined
-line-number.marginTop: number | `${number}%` | "auto" | undefined
-line-number.marginX: number | `${number}%` | "auto" | undefined
-line-number.marginY: number | `${number}%` | "auto" | undefined
-line-number.maxHeight: number | `${number}%` | "auto" | undefined
-line-number.maxWidth: number | `${number}%` | "auto" | undefined
-line-number.minHeight: number | `${number}%` | "auto" | undefined
+line-number.margin: number | "auto" | `${number}%` | undefined
+line-number.marginBottom: number | "auto" | `${number}%` | undefined
+line-number.marginLeft: number | "auto" | `${number}%` | undefined
+line-number.marginRight: number | "auto" | `${number}%` | undefined
+line-number.marginTop: number | "auto" | `${number}%` | undefined
+line-number.marginX: number | "auto" | `${number}%` | undefined
+line-number.marginY: number | "auto" | `${number}%` | undefined
+line-number.maxHeight: number | "auto" | `${number}%` | undefined
+line-number.maxWidth: number | "auto" | `${number}%` | undefined
+line-number.minHeight: number | "auto" | `${number}%` | undefined
 line-number.minWidth: number | undefined
 line-number.onKeyDown: ((key: KeyEvent) => void) | undefined
 line-number.onMouse: ((this: LineNumberRenderable, event: MouseEvent) => void) | undefined
@@ -477,12 +477,12 @@ line-number.paddingY: number | `${number}%` | undefined
 line-number.position: PositionTypeString | undefined
 line-number.renderAfter: ((this: LineNumberRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
 line-number.renderBefore: ((this: LineNumberRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
-line-number.right: number | `${number}%` | "auto" | undefined
+line-number.right: number | "auto" | `${number}%` | undefined
 line-number.showLineNumbers: boolean | undefined
 line-number.target: (Renderable & LineInfoProvider) | undefined
-line-number.top: number | `${number}%` | "auto" | undefined
+line-number.top: number | "auto" | `${number}%` | undefined
 line-number.visible: boolean | undefined
-line-number.width: number | `${number}%` | "auto" | undefined
+line-number.width: number | "auto" | `${number}%` | undefined
 line-number.zIndex: number | undefined
 markdown.alignContent: AlignString | undefined
 markdown.alignItems: AlignString | undefined
@@ -490,7 +490,7 @@ markdown.alignSelf: AlignString | undefined
 markdown.animationFps: number | undefined
 markdown.aspectRatio: number | undefined
 markdown.bg: ColorInput | undefined
-markdown.bottom: number | `${number}%` | "auto" | undefined
+markdown.bottom: number | "auto" | `${number}%` | undefined
 markdown.boxSizing: BoxSizingString | undefined
 markdown.buffered: boolean | undefined
 markdown.conceal: boolean | undefined
@@ -499,30 +499,30 @@ markdown.content: string | undefined
 markdown.enableLayout: boolean | undefined
 markdown.extensions: readonly "math"[] | undefined
 markdown.fg: ColorInput | undefined
-markdown.flexBasis: number | `${number}%` | "auto" | undefined
+markdown.flexBasis: number | "auto" | `${number}%` | undefined
 markdown.flexDirection: FlexDirectionString | undefined
 markdown.flexGrow: number | undefined
 markdown.flexShrink: number | undefined
 markdown.flexWrap: WrapString | undefined
-markdown.height: number | `${number}%` | "auto" | undefined
+markdown.height: number | "auto" | `${number}%` | undefined
 markdown.id: string | undefined
 markdown.inlineHook: MarkdownInlineHook | undefined
 markdown.inlineHookFilter: readonly string[] | undefined
 markdown.justifyContent: JustifyString | undefined
 markdown.layoutMode: LayoutModeString | undefined
-markdown.left: number | `${number}%` | "auto" | undefined
+markdown.left: number | "auto" | `${number}%` | undefined
 markdown.live: boolean | undefined
-markdown.margin: number | `${number}%` | "auto" | undefined
-markdown.marginBottom: number | `${number}%` | "auto" | undefined
-markdown.marginLeft: number | `${number}%` | "auto" | undefined
-markdown.marginRight: number | `${number}%` | "auto" | undefined
-markdown.marginTop: number | `${number}%` | "auto" | undefined
-markdown.marginX: number | `${number}%` | "auto" | undefined
-markdown.marginY: number | `${number}%` | "auto" | undefined
-markdown.maxHeight: number | `${number}%` | "auto" | undefined
-markdown.maxWidth: number | `${number}%` | "auto" | undefined
-markdown.minHeight: number | `${number}%` | "auto" | undefined
-markdown.minWidth: number | `${number}%` | "auto" | undefined
+markdown.margin: number | "auto" | `${number}%` | undefined
+markdown.marginBottom: number | "auto" | `${number}%` | undefined
+markdown.marginLeft: number | "auto" | `${number}%` | undefined
+markdown.marginRight: number | "auto" | `${number}%` | undefined
+markdown.marginTop: number | "auto" | `${number}%` | undefined
+markdown.marginX: number | "auto" | `${number}%` | undefined
+markdown.marginY: number | "auto" | `${number}%` | undefined
+markdown.maxHeight: number | "auto" | `${number}%` | undefined
+markdown.maxWidth: number | "auto" | `${number}%` | undefined
+markdown.minHeight: number | "auto" | `${number}%` | undefined
+markdown.minWidth: number | "auto" | `${number}%` | undefined
 markdown.onKeyDown: ((key: KeyEvent) => void) | undefined
 markdown.onMouse: ((this: MarkdownRenderable, event: MouseEvent) => void) | undefined
 markdown.onMouseDown: ((this: MarkdownRenderable, event: MouseEvent) => void) | undefined
@@ -549,15 +549,15 @@ markdown.position: PositionTypeString | undefined
 markdown.renderAfter: ((this: MarkdownRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
 markdown.renderBefore: ((this: MarkdownRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
 markdown.renderBlock: ((block: MarkdownBlock, context: RenderNodeContext) => Renderable | null | undefined) | undefined
-markdown.right: number | `${number}%` | "auto" | undefined
+markdown.right: number | "auto" | `${number}%` | undefined
 markdown.streaming: boolean | undefined
 markdown.syntaxStyle: SyntaxStyle
 markdown.tableOptions: MarkdownTableOptions | undefined
 markdown.taskMarkers: MarkdownTaskMarkers | undefined
-markdown.top: number | `${number}%` | "auto" | undefined
+markdown.top: number | "auto" | `${number}%` | undefined
 markdown.treeSitterClient: TreeSitterClient | undefined
 markdown.visible: boolean | undefined
-markdown.width: number | `${number}%` | "auto" | undefined
+markdown.width: number | "auto" | `${number}%` | undefined
 markdown.zIndex: number | undefined
 scrollbox.alignContent: AlignString | undefined
 scrollbox.alignItems: AlignString | undefined
@@ -568,16 +568,16 @@ scrollbox.backgroundColor: string | RGBA | undefined
 scrollbox.border: boolean | BorderSides[] | undefined
 scrollbox.borderColor: string | RGBA | undefined
 scrollbox.borderStyle: BorderStyle | undefined
-scrollbox.bottom: number | `${number}%` | "auto" | undefined
+scrollbox.bottom: number | "auto" | `${number}%` | undefined
 scrollbox.bottomTitle: string | undefined
-scrollbox.bottomTitleAlignment: "right" | "left" | "center" | undefined
+scrollbox.bottomTitleAlignment: "center" | "left" | "right" | undefined
 scrollbox.boxSizing: BoxSizingString | undefined
 scrollbox.buffered: boolean | undefined
 scrollbox.columnGap: number | `${number}%` | undefined
 scrollbox.contentOptions: BoxOptions<BoxRenderable> | undefined
 scrollbox.customBorderChars: BorderCharacters | undefined
 scrollbox.enableLayout: boolean | undefined
-scrollbox.flexBasis: number | `${number}%` | "auto" | undefined
+scrollbox.flexBasis: number | "auto" | `${number}%` | undefined
 scrollbox.flexDirection: FlexDirectionString | undefined
 scrollbox.flexGrow: number | undefined
 scrollbox.flexShrink: number | undefined
@@ -586,24 +586,24 @@ scrollbox.focusable: boolean | undefined
 scrollbox.focused: boolean | undefined
 scrollbox.focusedBorderColor: ColorInput | undefined
 scrollbox.gap: number | `${number}%` | undefined
-scrollbox.height: number | `${number}%` | "auto" | undefined
+scrollbox.height: number | "auto" | `${number}%` | undefined
 scrollbox.horizontalScrollbarOptions: Omit<ScrollBarOptions, "orientation"> | undefined
 scrollbox.id: string | undefined
 scrollbox.justifyContent: JustifyString | undefined
 scrollbox.layoutMode: LayoutModeString | undefined
-scrollbox.left: number | `${number}%` | "auto" | undefined
+scrollbox.left: number | "auto" | `${number}%` | undefined
 scrollbox.live: boolean | undefined
-scrollbox.margin: number | `${number}%` | "auto" | undefined
-scrollbox.marginBottom: number | `${number}%` | "auto" | undefined
-scrollbox.marginLeft: number | `${number}%` | "auto" | undefined
-scrollbox.marginRight: number | `${number}%` | "auto" | undefined
-scrollbox.marginTop: number | `${number}%` | "auto" | undefined
-scrollbox.marginX: number | `${number}%` | "auto" | undefined
-scrollbox.marginY: number | `${number}%` | "auto" | undefined
-scrollbox.maxHeight: number | `${number}%` | "auto" | undefined
-scrollbox.maxWidth: number | `${number}%` | "auto" | undefined
-scrollbox.minHeight: number | `${number}%` | "auto" | undefined
-scrollbox.minWidth: number | `${number}%` | "auto" | undefined
+scrollbox.margin: number | "auto" | `${number}%` | undefined
+scrollbox.marginBottom: number | "auto" | `${number}%` | undefined
+scrollbox.marginLeft: number | "auto" | `${number}%` | undefined
+scrollbox.marginRight: number | "auto" | `${number}%` | undefined
+scrollbox.marginTop: number | "auto" | `${number}%` | undefined
+scrollbox.marginX: number | "auto" | `${number}%` | undefined
+scrollbox.marginY: number | "auto" | `${number}%` | undefined
+scrollbox.maxHeight: number | "auto" | `${number}%` | undefined
+scrollbox.maxWidth: number | "auto" | `${number}%` | undefined
+scrollbox.minHeight: number | "auto" | `${number}%` | undefined
+scrollbox.minWidth: number | "auto" | `${number}%` | undefined
 scrollbox.onKeyDown: ((key: KeyEvent) => void) | undefined
 scrollbox.onMouse: ((this: ScrollBoxRenderable, event: MouseEvent) => void) | undefined
 scrollbox.onMouseDown: ((this: ScrollBoxRenderable, event: MouseEvent) => void) | undefined
@@ -629,7 +629,7 @@ scrollbox.paddingY: number | `${number}%` | undefined
 scrollbox.position: PositionTypeString | undefined
 scrollbox.renderAfter: ((this: ScrollBoxRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
 scrollbox.renderBefore: ((this: ScrollBoxRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
-scrollbox.right: number | `${number}%` | "auto" | undefined
+scrollbox.right: number | "auto" | `${number}%` | undefined
 scrollbox.rootOptions: BoxOptions<BoxRenderable> | undefined
 scrollbox.rowGap: number | `${number}%` | undefined
 scrollbox.scrollAcceleration: ScrollAcceleration | undefined
@@ -638,16 +638,16 @@ scrollbox.scrollY: boolean | undefined
 scrollbox.scrollbarOptions: Omit<ScrollBarOptions, "orientation"> | undefined
 scrollbox.shouldFill: boolean | undefined
 scrollbox.stickyScroll: boolean | undefined
-scrollbox.stickyStart: "top" | "right" | "bottom" | "left" | undefined
+scrollbox.stickyStart: "bottom" | "left" | "right" | "top" | undefined
 scrollbox.title: string | undefined
-scrollbox.titleAlignment: "right" | "left" | "center" | undefined
+scrollbox.titleAlignment: "center" | "left" | "right" | undefined
 scrollbox.titleColor: string | RGBA | undefined
-scrollbox.top: number | `${number}%` | "auto" | undefined
+scrollbox.top: number | "auto" | `${number}%` | undefined
 scrollbox.verticalScrollbarOptions: Omit<ScrollBarOptions, "orientation"> | undefined
 scrollbox.viewportCulling: boolean | undefined
 scrollbox.viewportOptions: BoxOptions<BoxRenderable> | undefined
 scrollbox.visible: boolean | undefined
-scrollbox.width: number | `${number}%` | "auto" | undefined
+scrollbox.width: number | "auto" | `${number}%` | undefined
 scrollbox.wrapperOptions: BoxOptions<BoxRenderable> | undefined
 scrollbox.zIndex: number | undefined
 select.alignContent: AlignString | undefined
@@ -656,13 +656,13 @@ select.alignSelf: AlignString | undefined
 select.animationFps: number | undefined
 select.aspectRatio: number | undefined
 select.backgroundColor: ColorInput | undefined
-select.bottom: number | `${number}%` | "auto" | undefined
+select.bottom: number | "auto" | `${number}%` | undefined
 select.boxSizing: BoxSizingString | undefined
 select.buffered: boolean | undefined
 select.descriptionColor: ColorInput | undefined
 select.enableLayout: boolean | undefined
 select.fastScrollStep: number | undefined
-select.flexBasis: number | `${number}%` | "auto" | undefined
+select.flexBasis: number | "auto" | `${number}%` | undefined
 select.flexDirection: FlexDirectionString | undefined
 select.flexGrow: number | undefined
 select.flexShrink: number | undefined
@@ -670,27 +670,27 @@ select.flexWrap: WrapString | undefined
 select.focused: boolean | undefined
 select.focusedBackgroundColor: ColorInput | undefined
 select.focusedTextColor: ColorInput | undefined
-select.font: "tiny" | "block" | "shade" | "slick" | "huge" | "grid" | "pallet" | undefined
-select.height: number | `${number}%` | "auto" | undefined
+select.font: "block" | "grid" | "huge" | "pallet" | "shade" | "slick" | "tiny" | undefined
+select.height: number | "auto" | `${number}%` | undefined
 select.id: string | undefined
 select.itemSpacing: number | undefined
 select.justifyContent: JustifyString | undefined
 select.keyAliasMap: KeyAliasMap | undefined
 select.keyBindings: SelectKeyBinding[] | undefined
 select.layoutMode: LayoutModeString | undefined
-select.left: number | `${number}%` | "auto" | undefined
+select.left: number | "auto" | `${number}%` | undefined
 select.live: boolean | undefined
-select.margin: number | `${number}%` | "auto" | undefined
-select.marginBottom: number | `${number}%` | "auto" | undefined
-select.marginLeft: number | `${number}%` | "auto" | undefined
-select.marginRight: number | `${number}%` | "auto" | undefined
-select.marginTop: number | `${number}%` | "auto" | undefined
-select.marginX: number | `${number}%` | "auto" | undefined
-select.marginY: number | `${number}%` | "auto" | undefined
-select.maxHeight: number | `${number}%` | "auto" | undefined
-select.maxWidth: number | `${number}%` | "auto" | undefined
-select.minHeight: number | `${number}%` | "auto" | undefined
-select.minWidth: number | `${number}%` | "auto" | undefined
+select.margin: number | "auto" | `${number}%` | undefined
+select.marginBottom: number | "auto" | `${number}%` | undefined
+select.marginLeft: number | "auto" | `${number}%` | undefined
+select.marginRight: number | "auto" | `${number}%` | undefined
+select.marginTop: number | "auto" | `${number}%` | undefined
+select.marginX: number | "auto" | `${number}%` | undefined
+select.marginY: number | "auto" | `${number}%` | undefined
+select.maxHeight: number | "auto" | `${number}%` | undefined
+select.maxWidth: number | "auto" | `${number}%` | undefined
+select.minHeight: number | "auto" | `${number}%` | undefined
+select.minWidth: number | "auto" | `${number}%` | undefined
 select.onChange: ((index: number, option: SelectOption | null) => void) | undefined
 select.onKeyDown: ((key: KeyEvent) => void) | undefined
 select.onMouse: ((this: SelectRenderable, event: MouseEvent) => void) | undefined
@@ -719,7 +719,7 @@ select.paddingY: number | `${number}%` | undefined
 select.position: PositionTypeString | undefined
 select.renderAfter: ((this: SelectRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
 select.renderBefore: ((this: SelectRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
-select.right: number | `${number}%` | "auto" | undefined
+select.right: number | "auto" | `${number}%` | undefined
 select.selectedBackgroundColor: ColorInput | undefined
 select.selectedDescriptionColor: ColorInput | undefined
 select.selectedIndex: number | undefined
@@ -728,9 +728,9 @@ select.showDescription: boolean | undefined
 select.showScrollIndicator: boolean | undefined
 select.showSelectionIndicator: boolean | undefined
 select.textColor: ColorInput | undefined
-select.top: number | `${number}%` | "auto" | undefined
+select.top: number | "auto" | `${number}%` | undefined
 select.visible: boolean | undefined
-select.width: number | `${number}%` | "auto" | undefined
+select.width: number | "auto" | `${number}%` | undefined
 select.wrapSelection: boolean | undefined
 select.zIndex: number | undefined
 span.attributes: number | undefined
@@ -743,11 +743,11 @@ tab-select.alignSelf: AlignString | undefined
 tab-select.animationFps: number | undefined
 tab-select.aspectRatio: number | undefined
 tab-select.backgroundColor: ColorInput | undefined
-tab-select.bottom: number | `${number}%` | "auto" | undefined
+tab-select.bottom: number | "auto" | `${number}%` | undefined
 tab-select.boxSizing: BoxSizingString | undefined
 tab-select.buffered: boolean | undefined
 tab-select.enableLayout: boolean | undefined
-tab-select.flexBasis: number | `${number}%` | "auto" | undefined
+tab-select.flexBasis: number | "auto" | `${number}%` | undefined
 tab-select.flexDirection: FlexDirectionString | undefined
 tab-select.flexGrow: number | undefined
 tab-select.flexShrink: number | undefined
@@ -761,19 +761,19 @@ tab-select.justifyContent: JustifyString | undefined
 tab-select.keyAliasMap: KeyAliasMap | undefined
 tab-select.keyBindings: TabSelectKeyBinding[] | undefined
 tab-select.layoutMode: LayoutModeString | undefined
-tab-select.left: number | `${number}%` | "auto" | undefined
+tab-select.left: number | "auto" | `${number}%` | undefined
 tab-select.live: boolean | undefined
-tab-select.margin: number | `${number}%` | "auto" | undefined
-tab-select.marginBottom: number | `${number}%` | "auto" | undefined
-tab-select.marginLeft: number | `${number}%` | "auto" | undefined
-tab-select.marginRight: number | `${number}%` | "auto" | undefined
-tab-select.marginTop: number | `${number}%` | "auto" | undefined
-tab-select.marginX: number | `${number}%` | "auto" | undefined
-tab-select.marginY: number | `${number}%` | "auto" | undefined
-tab-select.maxHeight: number | `${number}%` | "auto" | undefined
-tab-select.maxWidth: number | `${number}%` | "auto" | undefined
-tab-select.minHeight: number | `${number}%` | "auto" | undefined
-tab-select.minWidth: number | `${number}%` | "auto" | undefined
+tab-select.margin: number | "auto" | `${number}%` | undefined
+tab-select.marginBottom: number | "auto" | `${number}%` | undefined
+tab-select.marginLeft: number | "auto" | `${number}%` | undefined
+tab-select.marginRight: number | "auto" | `${number}%` | undefined
+tab-select.marginTop: number | "auto" | `${number}%` | undefined
+tab-select.marginX: number | "auto" | `${number}%` | undefined
+tab-select.marginY: number | "auto" | `${number}%` | undefined
+tab-select.maxHeight: number | "auto" | `${number}%` | undefined
+tab-select.maxWidth: number | "auto" | `${number}%` | undefined
+tab-select.minHeight: number | "auto" | `${number}%` | undefined
+tab-select.minWidth: number | "auto" | `${number}%` | undefined
 tab-select.onChange: ((index: number, option: TabSelectOption | null) => void) | undefined
 tab-select.onKeyDown: ((key: KeyEvent) => void) | undefined
 tab-select.onMouse: ((this: TabSelectRenderable, event: MouseEvent) => void) | undefined
@@ -802,7 +802,7 @@ tab-select.paddingY: number | `${number}%` | undefined
 tab-select.position: PositionTypeString | undefined
 tab-select.renderAfter: ((this: TabSelectRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
 tab-select.renderBefore: ((this: TabSelectRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
-tab-select.right: number | `${number}%` | "auto" | undefined
+tab-select.right: number | "auto" | `${number}%` | undefined
 tab-select.selectedBackgroundColor: ColorInput | undefined
 tab-select.selectedDescriptionColor: ColorInput | undefined
 tab-select.selectedTextColor: ColorInput | undefined
@@ -811,9 +811,9 @@ tab-select.showScrollArrows: boolean | undefined
 tab-select.showUnderline: boolean | undefined
 tab-select.tabWidth: number | undefined
 tab-select.textColor: ColorInput | undefined
-tab-select.top: number | `${number}%` | "auto" | undefined
+tab-select.top: number | "auto" | `${number}%` | undefined
 tab-select.visible: boolean | undefined
-tab-select.width: number | `${number}%` | "auto" | undefined
+tab-select.width: number | "auto" | `${number}%` | undefined
 tab-select.wrapSelection: boolean | undefined
 tab-select.zIndex: number | undefined
 text.alignContent: AlignString | undefined
@@ -823,34 +823,34 @@ text.animationFps: number | undefined
 text.aspectRatio: number | undefined
 text.attributes: number | undefined
 text.bg: string | RGBA | undefined
-text.bottom: number | `${number}%` | "auto" | undefined
+text.bottom: number | "auto" | `${number}%` | undefined
 text.boxSizing: BoxSizingString | undefined
 text.buffered: boolean | undefined
 text.content: string | StyledText | undefined
 text.enableLayout: boolean | undefined
 text.fg: string | RGBA | undefined
-text.flexBasis: number | `${number}%` | "auto" | undefined
+text.flexBasis: number | "auto" | `${number}%` | undefined
 text.flexDirection: FlexDirectionString | undefined
 text.flexGrow: number | undefined
 text.flexShrink: number | undefined
 text.flexWrap: WrapString | undefined
-text.height: number | `${number}%` | "auto" | undefined
+text.height: number | "auto" | `${number}%` | undefined
 text.id: string | undefined
 text.justifyContent: JustifyString | undefined
 text.layoutMode: LayoutModeString | undefined
-text.left: number | `${number}%` | "auto" | undefined
+text.left: number | "auto" | `${number}%` | undefined
 text.live: boolean | undefined
-text.margin: number | `${number}%` | "auto" | undefined
-text.marginBottom: number | `${number}%` | "auto" | undefined
-text.marginLeft: number | `${number}%` | "auto" | undefined
-text.marginRight: number | `${number}%` | "auto" | undefined
-text.marginTop: number | `${number}%` | "auto" | undefined
-text.marginX: number | `${number}%` | "auto" | undefined
-text.marginY: number | `${number}%` | "auto" | undefined
-text.maxHeight: number | `${number}%` | "auto" | undefined
-text.maxWidth: number | `${number}%` | "auto" | undefined
-text.minHeight: number | `${number}%` | "auto" | undefined
-text.minWidth: number | `${number}%` | "auto" | undefined
+text.margin: number | "auto" | `${number}%` | undefined
+text.marginBottom: number | "auto" | `${number}%` | undefined
+text.marginLeft: number | "auto" | `${number}%` | undefined
+text.marginRight: number | "auto" | `${number}%` | undefined
+text.marginTop: number | "auto" | `${number}%` | undefined
+text.marginX: number | "auto" | `${number}%` | undefined
+text.marginY: number | "auto" | `${number}%` | undefined
+text.maxHeight: number | "auto" | `${number}%` | undefined
+text.maxWidth: number | "auto" | `${number}%` | undefined
+text.minHeight: number | "auto" | `${number}%` | undefined
+text.minWidth: number | "auto" | `${number}%` | undefined
 text.onKeyDown: ((key: KeyEvent) => void) | undefined
 text.onMouse: ((this: TextBufferRenderable, event: MouseEvent) => void) | undefined
 text.onMouseDown: ((this: TextBufferRenderable, event: MouseEvent) => void) | undefined
@@ -876,18 +876,18 @@ text.paddingY: number | `${number}%` | undefined
 text.position: PositionTypeString | undefined
 text.renderAfter: ((this: TextBufferRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
 text.renderBefore: ((this: TextBufferRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
-text.right: number | `${number}%` | "auto" | undefined
+text.right: number | "auto" | `${number}%` | undefined
 text.selectable: boolean | undefined
 text.selectionBg: string | RGBA | undefined
 text.selectionFg: string | RGBA | undefined
 text.tabIndicator: string | number | undefined
 text.tabIndicatorColor: string | RGBA | undefined
-text.textAlign: "right" | "left" | "center" | undefined
-text.top: number | `${number}%` | "auto" | undefined
+text.textAlign: "center" | "left" | "right" | undefined
+text.top: number | "auto" | `${number}%` | undefined
 text.truncate: boolean | undefined
 text.visible: boolean | undefined
-text.width: number | `${number}%` | "auto" | undefined
-text.wrapMode: "none" | "char" | "word" | undefined
+text.width: number | "auto" | `${number}%` | undefined
+text.wrapMode: "char" | "none" | "word" | undefined
 text.zIndex: number | undefined
 textarea.alignContent: AlignString | undefined
 textarea.alignItems: AlignString | undefined
@@ -896,13 +896,13 @@ textarea.animationFps: number | undefined
 textarea.aspectRatio: number | undefined
 textarea.attributes: number | undefined
 textarea.backgroundColor: ColorInput | undefined
-textarea.bottom: number | `${number}%` | "auto" | undefined
+textarea.bottom: number | "auto" | `${number}%` | undefined
 textarea.boxSizing: BoxSizingString | undefined
 textarea.buffered: boolean | undefined
 textarea.cursorColor: string | RGBA | undefined
 textarea.cursorStyle: CursorStyleOptions | undefined
 textarea.enableLayout: boolean | undefined
-textarea.flexBasis: number | `${number}%` | "auto" | undefined
+textarea.flexBasis: number | "auto" | `${number}%` | undefined
 textarea.flexDirection: FlexDirectionString | undefined
 textarea.flexGrow: number | undefined
 textarea.flexShrink: number | undefined
@@ -910,26 +910,26 @@ textarea.flexWrap: WrapString | undefined
 textarea.focused: boolean | undefined
 textarea.focusedBackgroundColor: ColorInput | undefined
 textarea.focusedTextColor: ColorInput | undefined
-textarea.height: number | `${number}%` | "auto" | undefined
+textarea.height: number | "auto" | `${number}%` | undefined
 textarea.id: string | undefined
 textarea.initialValue: string | undefined
 textarea.justifyContent: JustifyString | undefined
 textarea.keyAliasMap: TextareaKeyAliasMap | undefined
 textarea.keyBindings: KeyBinding[] | undefined
 textarea.layoutMode: LayoutModeString | undefined
-textarea.left: number | `${number}%` | "auto" | undefined
+textarea.left: number | "auto" | `${number}%` | undefined
 textarea.live: boolean | undefined
-textarea.margin: number | `${number}%` | "auto" | undefined
-textarea.marginBottom: number | `${number}%` | "auto" | undefined
-textarea.marginLeft: number | `${number}%` | "auto" | undefined
-textarea.marginRight: number | `${number}%` | "auto" | undefined
-textarea.marginTop: number | `${number}%` | "auto" | undefined
-textarea.marginX: number | `${number}%` | "auto" | undefined
-textarea.marginY: number | `${number}%` | "auto" | undefined
-textarea.maxHeight: number | `${number}%` | "auto" | undefined
-textarea.maxWidth: number | `${number}%` | "auto" | undefined
-textarea.minHeight: number | `${number}%` | "auto" | undefined
-textarea.minWidth: number | `${number}%` | "auto" | undefined
+textarea.margin: number | "auto" | `${number}%` | undefined
+textarea.marginBottom: number | "auto" | `${number}%` | undefined
+textarea.marginLeft: number | "auto" | `${number}%` | undefined
+textarea.marginRight: number | "auto" | `${number}%` | undefined
+textarea.marginTop: number | "auto" | `${number}%` | undefined
+textarea.marginX: number | "auto" | `${number}%` | undefined
+textarea.marginY: number | "auto" | `${number}%` | undefined
+textarea.maxHeight: number | "auto" | `${number}%` | undefined
+textarea.maxWidth: number | "auto" | `${number}%` | undefined
+textarea.minHeight: number | "auto" | `${number}%` | undefined
+textarea.minWidth: number | "auto" | `${number}%` | undefined
 textarea.onContentChange: ((event: ContentChangeEvent) => void) | undefined
 textarea.onCursorChange: ((event: CursorChangeEvent) => void) | undefined
 textarea.onKeyDown: ((key: KeyEvent) => void) | undefined
@@ -960,7 +960,7 @@ textarea.placeholderColor: ColorInput | undefined
 textarea.position: PositionTypeString | undefined
 textarea.renderAfter: ((this: EditBufferRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
 textarea.renderBefore: ((this: EditBufferRenderable, buffer: OptimizedBuffer, deltaTime: number) => void) | undefined
-textarea.right: number | `${number}%` | "auto" | undefined
+textarea.right: number | "auto" | `${number}%` | undefined
 textarea.scrollMargin: number | undefined
 textarea.scrollSpeed: number | undefined
 textarea.selectable: boolean | undefined
@@ -972,10 +972,10 @@ textarea.syntaxStyle: SyntaxStyle | undefined
 textarea.tabIndicator: string | number | undefined
 textarea.tabIndicatorColor: string | RGBA | undefined
 textarea.textColor: ColorInput | undefined
-textarea.top: number | `${number}%` | "auto" | undefined
+textarea.top: number | "auto" | `${number}%` | undefined
 textarea.visible: boolean | undefined
-textarea.width: number | `${number}%` | "auto" | undefined
-textarea.wrapMode: "none" | "char" | "word" | undefined
+textarea.width: number | "auto" | `${number}%` | undefined
+textarea.wrapMode: "char" | "none" | "word" | undefined
 textarea.zIndex: number | undefined
 u.attributes: number | undefined
 u.bg: string | RGBA | undefined

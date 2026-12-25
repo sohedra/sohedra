@@ -54,16 +54,16 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@opentui/core": "0.9.17"
+		"@opentui/core": "catalog:opentui"
 	},
 	"devDependencies": {
-		"@types/node": "^26.6.12",
-		"svelte": "~5.61.0",
-		"typescript": "^6.0.3",
-		"vitest": "^5.1.2"
+		"@types/node": "catalog:",
+		"svelte": "catalog:svelte",
+		"typescript": "catalog:",
+		"vitest": "catalog:testing"
 	},
 	"peerDependencies": {
-		"svelte": "~5.61.0"
+		"svelte": "~5.63.0"
 	},
 	"engines": {
 		"node": "^26.4.0"

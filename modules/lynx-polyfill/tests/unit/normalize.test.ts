@@ -2,7 +2,7 @@
 // them without its Unicode tables (as Lynx does), against this process's own (V8's, over ICU).
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { fillNormalize } from "../../src/fills/language/normalize.ts";
 import { fillOnDevice, isConstructor, outcome } from "./device-built-ins.ts";
@@ -74,8 +74,8 @@ describe("on strings without it", () => {
 });
 
 describe("the normalize it gives", () => {
-	it("gives each form as V8's does, for text of Unicode 8.0", () => {
-		fc.assert(
+	it("gives each form as V8's does, for text of Unicode 8.0", async () => {
+		await fc.assert(
 			fc.property(fc.array(fc.constantFrom(...UNITS), { maxLength: 8 }), (units) => {
 				const text = units.join("");
 				for (const form of FORMS)

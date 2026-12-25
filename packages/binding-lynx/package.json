@@ -32,13 +32,13 @@
 		"@lynx-js/types": "4.5.0",
 		"@rsbuild/core": "^2.3.10",
 		"@rsbuild/plugin-sass": "^2.1.0",
-		"@rstest/core": "^0.12.6",
-		"@types/node": "^26.6.12",
-		"fast-check": "^5.0.1",
-		"svelte": "~5.63.0",
-		"typescript": "^7.1.2",
-		"vite": "^8.4.2",
-		"vitest": "^5.1.2"
+		"@rstest/core": "catalog:testing",
+		"@types/node": "catalog:",
+		"fast-check": "catalog:testing",
+		"svelte": "catalog:svelte",
+		"typescript": "catalog:",
+		"vite": "catalog:testing",
+		"vitest": "catalog:testing"
 	},
 	"peerDependencies": {
 		"@rsbuild/core": "^2.3.10",

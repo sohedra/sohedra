@@ -88,7 +88,8 @@
 		if (referrerpolicy) {
 			preload.referrerPolicy = referrerpolicy;
 		}
-		preload.crossOrigin = crossorigin ?? null;
+		// The attribute without a value means "anonymous".
+		preload.crossOrigin = crossorigin === "" ? "anonymous" : (crossorigin ?? null);
 		if (sizes) {
 			preload.sizes = sizes;
 		}

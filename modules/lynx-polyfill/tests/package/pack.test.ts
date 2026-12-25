@@ -8,10 +8,11 @@ import os from "node:os";
 import path from "node:path";
 import vm from "node:vm";
 
-import { afterAll, beforeAll, describe, expect, it } from "@rstest/core";
+import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "@rstest/core";
 import { publint } from "publint";
 import { formatMessage } from "publint/utils";
-import ts from "typescript";
+import { versionMajorMinor } from "typescript";
+import { API, flattenDiagnosticMessage } from "typescript/sync";
 
 import type { Thread } from "../../src/fills/globals.ts";
 import { bundleEntry, PACKAGE_NAME, subpaths, threadRealm } from "./entry-script.ts";
@@ -38,6 +39,9 @@ beforeAll(() => {
 		filter: (from) => !NOT_COPIED.has(path.relative(ROOT, from).split(path.sep)[0]!),
 	});
 	fs.symlinkSync(path.join(ROOT, "node_modules"), path.join(copy, "node_modules"), "dir");
+	// It has the versions that `catalog:` names.
+	const workspace = "pnpm-workspace.yaml";
+	fs.copyFileSync(path.join(ROOT, "../..", workspace), path.join(copy, workspace));
 	execFileSync("pnpm", ["run", "build"], { cwd: copy, stdio: "pipe" });
 	execFileSync("pnpm", ["pack", "--pack-destination", work], { cwd: copy, stdio: "pipe" });
 	const tarball = fs.readdirSync(work).find((name) => name.endsWith(".tgz"))!;
@@ -139,7 +143,7 @@ describe("the packed package's built files", () => {
 });
 
 describe("the types an app gets", () => {
-	it(`check each import on TypeScript ${ts.versionMajorMinor}, with ES2025 and every declaration file`, () => {
+	it(`check each import on TypeScript ${versionMajorMinor}, with ES2025 and every declaration file`, () => {
 		const app = path.join(work, "types-app");
 		const linked = path.join(app, "node_modules", PACKAGE_NAME);
 		fs.mkdirSync(path.dirname(linked), { recursive: true });
@@ -153,31 +157,40 @@ describe("the types an app gets", () => {
 		);
 		// The options of Sohedra's base config (`@sohedra/lynx/tsconfig`), with every declaration
 		// file checked.
-		const program = ts.createProgram({
-			rootNames: [file],
-			options: {
-				target: ts.ScriptTarget.ES2025,
-				lib: ["lib.es2025.d.ts"],
-				module: ts.ModuleKind.ESNext,
-				moduleResolution: ts.ModuleResolutionKind.Bundler,
-				strict: true,
-				isolatedModules: true,
-				verbatimModuleSyntax: true,
-				noEmit: true,
-				allowImportingTsExtensions: true,
-				skipLibCheck: false,
-				types: [],
-			},
-		});
-		const diagnostics = ts
-			.getPreEmitDiagnostics(program)
-			.map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, " "));
+		const compilerOptions = {
+			target: "ES2025",
+			lib: ["ES2025"],
+			module: "ESNext",
+			moduleResolution: "bundler",
+			strict: true,
+			isolatedModules: true,
+			verbatimModuleSyntax: true,
+			noEmit: true,
+			allowImportingTsExtensions: true,
+			skipLibCheck: false,
+			types: [],
+		};
+		const config = path.join(app, "tsconfig.json");
+		fs.writeFileSync(config, JSON.stringify({ compilerOptions, files: ["index.ts"] }));
+		const api = new API({ cwd: app });
+		onTestFinished(() => api.close());
+		const program = api
+			.createSnapshot({ openProjects: [config] })
+			.getConfiguredProject(config)?.program;
+		if (program === undefined) throw new Error("TypeScript opened no project of the app.");
+		const diagnostics = [
+			...program.getConfigFileParsingDiagnostics(),
+			...program.getProgramDiagnostics(),
+			...program.getSyntacticDiagnostics(),
+			...program.getGlobalDiagnostics(),
+			...program.getSemanticDiagnostics(),
+		].map((diagnostic) => flattenDiagnosticMessage(diagnostic, " "));
 		expect(diagnostics).toEqual([]);
 		// Both sides through the native realpath, as TypeScript resolves the link: it writes `/` and
 		// expands Windows' short names (`RUNNER~1`), which Node's own `realpathSync` keeps.
 		const entry = fs.realpathSync.native(path.join(unpacked, "types/entry.d.ts"));
 		expect(
-			program.getSourceFiles().some((source) => fs.realpathSync.native(source.fileName) === entry),
+			program.getSourceFileNames().some((name) => fs.realpathSync.native(name) === entry),
 		).toBe(true);
 	});
 });

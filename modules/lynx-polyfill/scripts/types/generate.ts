@@ -10,11 +10,29 @@
 // changes its web types fails until this runs: `pnpm -F @sohedra/lynx-polyfill generate`.
 
 import fs from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
 
 import { format } from "oxfmt";
-import ts from "typescript";
+import { versionMajorMinor } from "typescript";
+import {
+	isExpressionWithTypeArguments,
+	isFunctionDeclaration,
+	isIdentifier,
+	isInterfaceDeclaration,
+	isTypeAliasDeclaration,
+	isTypeReferenceNode,
+	isVariableStatement,
+	NodeFlags,
+} from "typescript/ast";
+import type {
+	FunctionDeclaration,
+	InterfaceDeclaration,
+	Node,
+	TypeAliasDeclaration,
+	VariableDeclaration,
+	VariableDeclarationList,
+} from "typescript/ast";
+import { API } from "typescript/sync";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 
@@ -56,10 +74,12 @@ const OWN_GLOBALS: Readonly<Record<string, string>> = {
 
 /**
  * Types written here in place of the worker's, which name what Lynx has none of (service workers,
- * canvases, video frames): what a message's `source` is, and what `structuredClone` transfers.
+ * canvases, video frames) or what the package doesn't fill: what a message's `source` is, what
+ * `structuredClone` transfers, and the compression formats, without Brotli.
  */
 const OWN_TYPES: Readonly<Record<string, string>> = {
 	Navigator: "interface Navigator {\n  readonly product: string;\n  readonly userAgent: string;\n}",
+	CompressionFormat: 'type CompressionFormat = "deflate" | "deflate-raw" | "gzip";',
 	MessageEventSource: "type MessageEventSource = MessagePort;",
 	Transferable:
 		"type Transferable = MessagePort | ReadableStream | WritableStream | TransformStream | ArrayBuffer;",
@@ -71,11 +91,12 @@ const CONSOLE =
 
 /** The worker's declarations, by name. */
 interface Library {
-	interfaces: Map<string, ts.InterfaceDeclaration[]>;
-	aliases: Map<string, ts.TypeAliasDeclaration>;
-	variables: Map<string, ts.VariableDeclaration>;
-	functions: Map<string, ts.FunctionDeclaration[]>;
-	version: string;
+	interfaces: Map<string, InterfaceDeclaration[]>;
+	aliases: Map<string, TypeAliasDeclaration>;
+	variables: Map<string, VariableDeclaration>;
+	functions: Map<string, FunctionDeclaration[]>;
+	/** A declaration as text, without its comments. */
+	print: (node: Node) => string;
 }
 
 /** Each `push` to a list of a map, made when first needed. */
@@ -85,30 +106,37 @@ function add<T>(map: Map<string, T[]>, name: string, value: T): void {
 	else map.set(name, [value]);
 }
 
-/** TypeScript's web types without the DOM, by name. */
-function readLibrary(): Library {
-	const require = createRequire(import.meta.url);
-	const folder = path.dirname(require.resolve("typescript/lib/lib.webworker.d.ts"));
+/** TypeScript's web types without the DOM, by name, for as long as `api` is open. */
+function readLibrary(api: API): Library {
+	const compilerOptions = { lib: LIBS, noResolve: true, types: [] };
+	// TypeScript reads its libraries only for a program with a file: this one.
+	const rootFiles = [import.meta.filename];
+	const snapshot = api.createSnapshot({ createPrograms: [{ rootFiles, compilerOptions }] });
+	const [project] = snapshot.getProjects();
+	if (project === undefined) throw new Error("TypeScript made no program of its web types.");
+	const { program } = project;
+	const files = program.getSourceFileNames();
 	const library: Library = {
 		interfaces: new Map(),
 		aliases: new Map(),
 		variables: new Map(),
 		functions: new Map(),
-		version: ts.versionMajorMinor,
+		print: (node) => api.printer.printNode(node),
 	};
 	for (const file of LIBS) {
-		const text = fs.readFileSync(path.join(folder, file), "utf8");
-		const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+		const name = files.find((each) => path.basename(each) === file);
+		const source = name === undefined ? undefined : program.getSourceFile(name);
+		if (source === undefined) throw new Error(`TypeScript has no ${file}.`);
 		for (const statement of source.statements) {
-			if (ts.isInterfaceDeclaration(statement))
+			if (isInterfaceDeclaration(statement))
 				add(library.interfaces, statement.name.text, statement);
-			else if (ts.isTypeAliasDeclaration(statement))
+			else if (isTypeAliasDeclaration(statement))
 				library.aliases.set(statement.name.text, statement);
-			else if (ts.isFunctionDeclaration(statement) && statement.name)
+			else if (isFunctionDeclaration(statement) && statement.name)
 				add(library.functions, statement.name.text, statement);
-			else if (ts.isVariableStatement(statement))
+			else if (isVariableStatement(statement))
 				for (const declaration of statement.declarationList.declarations)
-					if (ts.isIdentifier(declaration.name))
+					if (isIdentifier(declaration.name))
 						library.variables.set(declaration.name.text, declaration);
 		}
 	}
@@ -140,22 +168,14 @@ export function installedGlobals(): Map<string, string[]> {
 	return new Map([...installed].map(([subpath, names]) => [subpath, [...names].sort()]));
 }
 
-const printer = ts.createPrinter({ removeComments: true });
-
-/** A declaration as text, without its comments. */
-function print(node: ts.Node): string {
-	return printer.printNode(ts.EmitHint.Unspecified, node, node.getSourceFile());
-}
-
 /** The names of the worker's types that `node` refers to, `typeof` queries aside. */
-function referencedTypes(node: ts.Node, library: Library): string[] {
+function referencedTypes(node: Node, library: Library): string[] {
 	const names: string[] = [];
-	const visit = (child: ts.Node): void => {
-		if (ts.isTypeReferenceNode(child) && ts.isIdentifier(child.typeName))
-			names.push(child.typeName.text);
-		else if (ts.isExpressionWithTypeArguments(child) && ts.isIdentifier(child.expression))
+	const visit = (child: Node): void => {
+		if (isTypeReferenceNode(child) && isIdentifier(child.typeName)) names.push(child.typeName.text);
+		else if (isExpressionWithTypeArguments(child) && isIdentifier(child.expression))
 			names.push(child.expression.text);
-		ts.forEachChild(child, visit);
+		child.forEachChild(visit);
 	};
 	visit(node);
 	return names.filter(
@@ -169,19 +189,20 @@ function globalDeclaration(name: string, library: Library): string {
 	if (own !== undefined) return own;
 	const variable = library.variables.get(name);
 	if (variable) {
-		const list = variable.parent as ts.VariableDeclarationList;
-		const keyword = list.flags & ts.NodeFlags.Const ? "const" : "var";
-		return `${keyword} ${print(variable)};`;
+		const list = variable.parent as VariableDeclarationList;
+		const keyword = list.flags & NodeFlags.Const ? "const" : "var";
+		return `${keyword} ${library.print(variable)};`;
 	}
 	const functions = library.functions.get(name);
-	if (functions) return functions.map((fn) => print(fn).replace(/^declare /, "")).join("\n");
+	if (functions)
+		return functions.map((fn) => library.print(fn).replace(/^declare /, "")).join("\n");
 	throw new Error(
 		`TypeScript's lib.webworker.d.ts declares no global ${name}: write its declaration in OWN_GLOBALS.`,
 	);
 }
 
 /** The nodes a global's declaration is made of, for following what it names. */
-function globalNodes(name: string, library: Library): ts.Node[] {
+function globalNodes(name: string, library: Library): Node[] {
 	if (name in OWN_GLOBALS) return [];
 	const variable = library.variables.get(name);
 	if (variable) return [variable];
@@ -202,15 +223,15 @@ function typesNamed(roots: readonly string[], library: Library): string[] {
 				if (other !== name && new RegExp(`\\b${other}\\b`).test(text)) queue.push(other);
 			continue;
 		}
-		const nodes: ts.Node[] = library.interfaces.get(name) ?? [];
+		const nodes: Node[] = library.interfaces.get(name) ?? [];
 		const alias = library.aliases.get(name);
 		for (const node of alias ? [alias] : nodes) queue.push(...referencedTypes(node, library));
 	}
 	const texts: string[] = [];
 	for (const name of [...seen].sort()) {
 		if (name in OWN_TYPES) texts.push(OWN_TYPES[name]!);
-		else if (library.aliases.has(name)) texts.push(print(library.aliases.get(name)!));
-		else for (const node of library.interfaces.get(name)!) texts.push(print(node));
+		else if (library.aliases.has(name)) texts.push(library.print(library.aliases.get(name)!));
+		else for (const node of library.interfaces.get(name)!) texts.push(library.print(node));
 	}
 	return texts.map((text) => text.replace(/^declare /, ""));
 }
@@ -231,9 +252,24 @@ async function formatted(file: string, text: string): Promise<string> {
 
 /** Every file `pnpm -F @sohedra/lynx-polyfill generate` writes. */
 export async function generateTypes(): Promise<TypesFile[]> {
-	const library = readLibrary();
+	const api = new API({ cwd: ROOT });
+	try {
+		const files = typesFiles(readLibrary(api));
+		return await Promise.all(
+			files.map(async ({ path: file, text }) => ({
+				path: file,
+				text: await formatted(file, `${text}\n`),
+			})),
+		);
+	} finally {
+		api.close();
+	}
+}
+
+/** Those files, not formatted yet. */
+function typesFiles(library: Library): TypesFile[] {
 	const installed = installedGlobals();
-	const source = `TypeScript ${library.version}'s lib.webworker.d.ts`;
+	const source = `TypeScript ${versionMajorMinor}'s lib.webworker.d.ts`;
 	const header = (what: string): string =>
 		[
 			`// Generated from ${source} by \`${GENERATE_COMMAND}\`: do not edit.`,
@@ -272,10 +308,5 @@ export async function generateTypes(): Promise<TypesFile[]> {
 		...typesNamed([...roots], library),
 	].join("\n\n");
 	files.push({ path: WEB_TYPES, text: web });
-	return Promise.all(
-		files.map(async ({ path: file, text }) => ({
-			path: file,
-			text: await formatted(file, `${text}\n`),
-		})),
-	);
+	return files;
 }

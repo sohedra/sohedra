@@ -28,10 +28,12 @@ import type {
 	PopoverRootActions,
 	PopoverRootChangeEventDetails,
 	PopoverRootChangeEventReason,
+	PopoverRootComponent,
 	PopoverRootProps,
 	PopoverRootState,
 	PopoverTitleProps,
 	PopoverTitleState,
+	PopoverTriggerComponent,
 	PopoverTriggerProps,
 	PopoverTriggerState,
 	PopoverViewportProps,
@@ -40,7 +42,7 @@ import type {
 import PopoverViewport from "./popover-viewport.svelte";
 
 /** Groups all parts of the popover. Doesn't render its own element. */
-export const Root = PopoverRoot;
+export const Root: PopoverRootComponent = PopoverRoot;
 export declare namespace Root {
 	export type State = PopoverRootState;
 	export type Props<Payload = unknown> = PopoverRootProps<Payload>;
@@ -50,7 +52,7 @@ export declare namespace Root {
 }
 
 /** A view that opens the popover when tapped. Renders a `<view>` element. */
-export const Trigger = PopoverTrigger;
+export const Trigger: PopoverTriggerComponent = PopoverTrigger;
 export declare namespace Trigger {
 	export type State = PopoverTriggerState;
 	export type Props<Payload = unknown> = PopoverTriggerProps<Payload>;

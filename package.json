@@ -21,9 +21,9 @@
 		"format:check": "oxfmt --check"
 	},
 	"devDependencies": {
-		"@types/node": "^26.6.12",
+		"@types/node": "catalog:",
 		"lint-staged": "^17.7.0",
-		"oxfmt": "^0.82.0",
+		"oxfmt": "catalog:",
 		"oxlint": "^1.97.0",
 		"oxlint-tsgolint": "^7.0.2009",
 		"simple-git-hooks": "^2.14.0",

@@ -127,11 +127,6 @@
 			"automerge": false
 		},
 		{
-			"description": "TypeScript 7 waits for a decision.",
-			"matchDepNames": ["typescript"],
-			"allowedVersions": "<7"
-		},
-		{
 			"description": "Tailwind CSS 4 is not supported (support policy S8).",
 			"matchDepNames": ["tailwindcss"],
 			"allowedVersions": "<4"

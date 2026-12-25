@@ -286,7 +286,7 @@ reaches the web's tests too. Run one mode by hand with
 **Coverage** never drops below the package's `tests/coverage-baseline.json`; a pull request that
 raises it may raise the file. Only a whole run (a bare `pnpm test`, or CI's merged shards) checks
 the floor. Every package runs `publint` on its packed package, and every public entry has type
-tests, run against the packed package on TypeScript 6.0 and later.
+tests, run against the packed package on the workspace's TypeScript.
 
 **CI** runs the same jobs on a ready pull request and on a push to main, on Linux with the
 repository's own Node.js; a draft runs only the checks without the build, and a change to Markdown,

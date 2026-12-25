@@ -1,14 +1,8 @@
 {
+	// How TypeScript reads `.svelte` files.
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
 	// The binding's base for a Lynx app: no DOM, so a DOM name in a component fails the check.
 	"extends": "@sohedra/svelte-lynx/tsconfig",
 	"svelteOptions": { "namespace": "svelteLynx" },
-	"compilerOptions": {
-		// Core has an older Svelte installed, and two copies' types don't match. The binding's build does
-		// the same. It can go once every package has one Svelte.
-		"paths": {
-			"svelte": ["./node_modules/svelte"],
-			"svelte/*": ["./node_modules/svelte/*", "./node_modules/svelte/types/index.d.ts"]
-		}
-	},
 	"include": ["src", "svelte.config.js"]
 }

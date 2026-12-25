@@ -181,18 +181,81 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@types/node':
+      specifier: ^26.6.12
+      version: 26.6.12
+    oxfmt:
+      specifier: ^0.82.0
+      version: 0.82.0
+    publint:
+      specifier: ^0.3.25
+      version: 0.3.25
+    typescript:
+      specifier: ^7.1.2
+      version: 7.1.2
+  opentui:
+    '@opentui/core':
+      specifier: 0.9.17
+      version: 0.9.17
+  svelte:
+    '@sveltejs/adapter-node':
+      specifier: ^6.0.8
+      version: 6.0.8
+    '@sveltejs/kit':
+      specifier: ^3.7.0
+      version: 3.7.0
+    '@sveltejs/package':
+      specifier: ^4.0.1
+      version: 4.0.1
+    '@sveltejs/ts-content-mapper':
+      specifier: ^0.2.2
+      version: 0.2.2
+    '@sveltejs/vite-plugin-svelte':
+      specifier: ^7.4.0
+      version: 7.4.0
+    svelte:
+      specifier: ~5.63.0
+      version: 5.63.0
+    svelte-check:
+      specifier: ^4.8.2
+      version: 4.8.2
+    vitest-browser-svelte:
+      specifier: ^3.1.0
+      version: 3.1.0
+  testing:
+    '@rstest/core':
+      specifier: ^0.12.6
+      version: 0.12.6
+    '@rstest/coverage-istanbul':
+      specifier: ^0.12.6
+      version: 0.12.6
+    '@vitest/coverage-v8':
+      specifier: 5.1.2
+      version: 5.1.2
+    fast-check:
+      specifier: ^5.0.1
+      version: 5.0.1
+    vite:
+      specifier: ^8.4.2
+      version: 8.4.2
+    vitest:
+      specifier: ^5.1.2
+      version: 5.1.2
+
 importers:
 
   .:
     devDependencies:
       '@types/node':
-        specifier: ^26.6.12
+        specifier: 'catalog:'
         version: 26.6.12
       lint-staged:
         specifier: ^17.7.0
         version: 17.7.0
       oxfmt:
-        specifier: ^0.82.0
+        specifier: 'catalog:'
         version: 0.82.0(svelte@5.61.0)
       oxlint:
         specifier: ^1.97.0
@@ -213,13 +276,13 @@ importers:
         specifier: ^2.3.10
         version: 2.3.10(core-js@3.51.0)
       '@rstest/core':
-        specifier: ^0.12.6
+        specifier: catalog:testing
         version: 0.12.6(core-js@3.51.0)(jsdom@31.2.0)
       '@rstest/coverage-istanbul':
-        specifier: ^0.12.6
+        specifier: catalog:testing
         version: 0.12.6(@rstest/core@0.12.6(core-js@3.51.0)(jsdom@31.2.0))(supports-color@7.2.0)
       '@types/node':
-        specifier: ^26.6.12
+        specifier: 'catalog:'
         version: 26.6.12
       '@ungap/structured-clone':
         specifier: 1.4.0
@@ -237,26 +300,26 @@ importers:
         specifier: 4.1.3
         version: 4.1.3
       fast-check:
-        specifier: ^4.11.0
-        version: 4.11.0
+        specifier: catalog:testing
+        version: 5.0.1
       fflate:
         specifier: 0.8.4
         version: 0.8.4
       oxfmt:
-        specifier: ^0.82.0
-        version: 0.82.0(svelte@5.61.0)
+        specifier: 'catalog:'
+        version: 0.82.0(svelte@5.63.0)
       publint:
-        specifier: ^0.3.25
+        specifier: 'catalog:'
         version: 0.3.25
       regexpu-core:
         specifier: 6.5.5
         version: 6.5.5
       svelte:
-        specifier: ~5.61.0
-        version: 5.61.0
+        specifier: catalog:svelte
+        version: 5.63.0
       typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
+        specifier: 'catalog:'
+        version: 7.1.2
       unorm:
         specifier: 1.6.0
         version: 1.6.0
@@ -298,44 +361,44 @@ importers:
         specifier: ^2.1.0
         version: 2.1.0(@rsbuild/core@2.3.10(core-js@3.51.0))
       '@rstest/core':
-        specifier: ^0.12.6
+        specifier: catalog:testing
         version: 0.12.6(core-js@3.51.0)(jsdom@31.2.0)
       '@types/node':
-        specifier: ^26.6.12
+        specifier: 'catalog:'
         version: 26.6.12
       fast-check:
-        specifier: ^5.0.1
+        specifier: catalog:testing
         version: 5.0.1
       svelte:
-        specifier: ~5.63.0
+        specifier: catalog:svelte
         version: 5.63.0
       typescript:
-        specifier: ^7.1.2
+        specifier: 'catalog:'
         version: 7.1.2
       vite:
-        specifier: ^8.4.2
+        specifier: catalog:testing
         version: 8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
-        specifier: ^5.1.2
+        specifier: catalog:testing
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/binding-opentui:
     dependencies:
       '@opentui/core':
-        specifier: 0.9.17
-        version: 0.9.17(typescript@6.0.3)(web-tree-sitter@0.25.10)
+        specifier: catalog:opentui
+        version: 0.9.17(typescript@7.1.2)(web-tree-sitter@0.25.10)
     devDependencies:
       '@types/node':
-        specifier: ^26.6.12
+        specifier: 'catalog:'
         version: 26.6.12
       svelte:
-        specifier: ~5.61.0
-        version: 5.61.0
+        specifier: catalog:svelte
+        version: 5.63.0
       typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
+        specifier: 'catalog:'
+        version: 7.1.2
       vitest:
-        specifier: ^5.1.2
+        specifier: catalog:testing
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/lynx:
@@ -463,28 +526,28 @@ importers:
         version: 1.2.2
     devDependencies:
       '@sveltejs/package':
-        specifier: ^3.0.3
-        version: 3.0.3(svelte@5.61.0)(typescript@6.0.3)
+        specifier: catalog:svelte
+        version: 4.0.1(svelte@5.63.0)
       '@sveltejs/vite-plugin-svelte':
-        specifier: ^7.3.3
-        version: 7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+        specifier: catalog:svelte
+        version: 7.4.0(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
       '@vitest/coverage-v8':
-        specifier: 5.1.2
+        specifier: catalog:testing
         version: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vitest@5.1.2)
       publint:
-        specifier: ^0.3.25
+        specifier: 'catalog:'
         version: 0.3.25
       svelte:
-        specifier: ~5.61.0
-        version: 5.61.0
+        specifier: catalog:svelte
+        version: 5.63.0
       typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
+        specifier: 'catalog:'
+        version: 7.1.2
       vite:
-        specifier: ^8.4.2
+        specifier: catalog:testing
         version: 8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
-        specifier: ^5.1.2
+        specifier: catalog:testing
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/primitives-lynx:
@@ -497,28 +560,31 @@ importers:
         specifier: workspace:*
         version: link:../binding-lynx
       '@sveltejs/package':
-        specifier: ^3.0.3
-        version: 3.0.3(svelte@5.63.0)(typescript@6.0.3)
+        specifier: catalog:svelte
+        version: 4.0.1(svelte@5.63.0)
+      '@sveltejs/ts-content-mapper':
+        specifier: catalog:svelte
+        version: 0.2.2(svelte@5.63.0)(typescript@7.1.2)
       '@types/node':
-        specifier: ^26.6.12
+        specifier: 'catalog:'
         version: 26.6.12
       publint:
-        specifier: ^0.3.25
+        specifier: 'catalog:'
         version: 0.3.25
       svelte:
-        specifier: ~5.63.0
+        specifier: catalog:svelte
         version: 5.63.0
       svelte-check:
-        specifier: ^4.8.0
-        version: 4.8.0(picomatch@4.0.7)(svelte@5.63.0)(typescript@6.0.3)
+        specifier: catalog:svelte
+        version: 4.8.2(picomatch@4.0.7)(svelte@5.63.0)(typescript@7.1.2)
       typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
+        specifier: 'catalog:'
+        version: 7.1.2
       vite:
-        specifier: ^8.4.2
+        specifier: catalog:testing
         version: 8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
-        specifier: ^5.1.2
+        specifier: catalog:testing
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/primitives-opentui:
@@ -528,37 +594,40 @@ importers:
         version: link:../primitives-core
     devDependencies:
       '@opentui/core':
-        specifier: 0.9.17
-        version: 0.9.17(typescript@6.0.3)(web-tree-sitter@0.25.10)
+        specifier: catalog:opentui
+        version: 0.9.17(typescript@7.1.2)(web-tree-sitter@0.25.10)
       '@sohedra/opentui':
         specifier: workspace:*
         version: link:../binding-opentui
       '@sveltejs/package':
-        specifier: ^3.0.3
-        version: 3.0.3(svelte@5.61.0)(typescript@6.0.3)
+        specifier: catalog:svelte
+        version: 4.0.1(svelte@5.63.0)
+      '@sveltejs/ts-content-mapper':
+        specifier: catalog:svelte
+        version: 0.2.2(svelte@5.63.0)(typescript@7.1.2)
       '@sveltejs/vite-plugin-svelte':
-        specifier: ^7.3.3
-        version: 7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+        specifier: catalog:svelte
+        version: 7.4.0(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
       '@types/node':
-        specifier: ^26.6.12
+        specifier: 'catalog:'
         version: 26.6.12
       publint:
-        specifier: ^0.3.25
+        specifier: 'catalog:'
         version: 0.3.25
       svelte:
-        specifier: ~5.61.0
-        version: 5.61.0
+        specifier: catalog:svelte
+        version: 5.63.0
       svelte-check:
-        specifier: ^4.8.0
-        version: 4.8.0(picomatch@4.0.7)(svelte@5.61.0)(typescript@6.0.3)
+        specifier: catalog:svelte
+        version: 4.8.2(picomatch@4.0.7)(svelte@5.63.0)(typescript@7.1.2)
       typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
+        specifier: 'catalog:'
+        version: 7.1.2
       vite:
-        specifier: ^8.4.2
+        specifier: catalog:testing
         version: 8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
-        specifier: ^5.1.2
+        specifier: catalog:testing
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/primitives-web:
@@ -574,11 +643,14 @@ importers:
         version: 1.2.2
     devDependencies:
       '@sveltejs/package':
-        specifier: ^3.0.3
-        version: 3.0.3(svelte@5.61.0)(typescript@6.0.3)
+        specifier: catalog:svelte
+        version: 4.0.1(svelte@5.63.0)
+      '@sveltejs/ts-content-mapper':
+        specifier: catalog:svelte
+        version: 0.2.2(svelte@5.63.0)(typescript@7.1.2)
       '@sveltejs/vite-plugin-svelte':
-        specifier: ^7.3.3
-        version: 7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+        specifier: catalog:svelte
+        version: 7.4.0(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -592,7 +664,7 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(playwright@1.64.1)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/coverage-v8':
-        specifier: 5.1.2
+        specifier: catalog:testing
         version: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vitest@5.1.2)
       axe-core:
         specifier: 4.14.1
@@ -601,26 +673,26 @@ importers:
         specifier: ~1.64.1
         version: 1.64.1
       publint:
-        specifier: ^0.3.25
+        specifier: 'catalog:'
         version: 0.3.25
       svelte:
-        specifier: ~5.61.0
-        version: 5.61.0
+        specifier: catalog:svelte
+        version: 5.63.0
       svelte-check:
-        specifier: ^4.8.0
-        version: 4.8.0(picomatch@4.0.7)(svelte@5.61.0)(typescript@6.0.3)
+        specifier: catalog:svelte
+        version: 4.8.2(picomatch@4.0.7)(svelte@5.63.0)(typescript@7.1.2)
       typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
+        specifier: 'catalog:'
+        version: 7.1.2
       vite:
-        specifier: ^8.4.2
+        specifier: catalog:testing
         version: 8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
-        specifier: ^5.1.2
+        specifier: catalog:testing
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
       vitest-browser-svelte:
-        specifier: ^3.1.0
-        version: 3.1.0(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vitest@5.1.2)
+        specifier: catalog:svelte
+        version: 3.1.0(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vitest@5.1.2)
 
   playgrounds/lynx:
     dependencies:
@@ -650,34 +722,37 @@ importers:
   playgrounds/opentui:
     devDependencies:
       '@opentui/core':
-        specifier: 0.9.17
-        version: 0.9.17(typescript@6.0.3)(web-tree-sitter@0.25.10)
+        specifier: catalog:opentui
+        version: 0.9.17(typescript@7.1.2)(web-tree-sitter@0.25.10)
       '@sohedra/opentui':
         specifier: workspace:*
         version: link:../../packages/binding-opentui
       '@sohedra/primitives-opentui':
         specifier: workspace:*
         version: link:../../packages/primitives-opentui
+      '@sveltejs/ts-content-mapper':
+        specifier: catalog:svelte
+        version: 0.2.2(svelte@5.63.0)(typescript@7.1.2)
       '@sveltejs/vite-plugin-svelte':
-        specifier: ^7.3.3
-        version: 7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+        specifier: catalog:svelte
+        version: 7.4.0(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
       '@types/node':
-        specifier: ^26.6.12
+        specifier: 'catalog:'
         version: 26.6.12
       svelte:
-        specifier: ~5.61.0
-        version: 5.61.0
+        specifier: catalog:svelte
+        version: 5.63.0
       svelte-check:
-        specifier: ^4.8.0
-        version: 4.8.0(picomatch@4.0.7)(svelte@5.61.0)(typescript@6.0.3)
+        specifier: catalog:svelte
+        version: 4.8.2(picomatch@4.0.7)(svelte@5.63.0)(typescript@7.1.2)
       typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
+        specifier: 'catalog:'
+        version: 7.1.2
       vite:
-        specifier: ^8.4.2
+        specifier: catalog:testing
         version: 8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
-        specifier: ^5.1.2
+        specifier: catalog:testing
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
 
   playgrounds/web:
@@ -687,7 +762,7 @@ importers:
         version: 4.14.1(playwright-core@1.64.1)
       '@formisch/svelte':
         specifier: ^1.2.0
-        version: 1.2.0(svelte@5.61.0)(typescript@6.0.3)(valibot@1.6.0(typescript@6.0.3))
+        version: 1.2.0(svelte@5.63.0)(typescript@7.1.2)(valibot@1.6.0(typescript@7.1.2))
       '@playwright/test':
         specifier: ~1.64.1
         version: 1.64.1
@@ -695,34 +770,37 @@ importers:
         specifier: workspace:*
         version: link:../../packages/primitives-web
       '@sveltejs/adapter-node':
-        specifier: ^6.0.7
-        version: 6.0.7(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+        specifier: catalog:svelte
+        version: 6.0.8(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(svelte@5.63.0)(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
       '@sveltejs/kit':
-        specifier: ^3.5.2
-        version: 3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+        specifier: catalog:svelte
+        version: 3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(svelte@5.63.0)(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+      '@sveltejs/ts-content-mapper':
+        specifier: catalog:svelte
+        version: 0.2.2(svelte@5.63.0)(typescript@7.1.2)
       '@sveltejs/vite-plugin-svelte':
-        specifier: ^7.3.3
-        version: 7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+        specifier: catalog:svelte
+        version: 7.4.0(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
       '@tanstack/svelte-form':
         specifier: ^1.33.6
-        version: 1.33.6(svelte@5.61.0)
+        version: 1.33.6(svelte@5.63.0)
       '@types/node':
-        specifier: ^26.6.12
+        specifier: 'catalog:'
         version: 26.6.12
       svelte:
-        specifier: ~5.61.0
-        version: 5.61.0
+        specifier: catalog:svelte
+        version: 5.63.0
       svelte-check:
-        specifier: ^4.8.0
-        version: 4.8.0(picomatch@4.0.7)(svelte@5.61.0)(typescript@6.0.3)
+        specifier: catalog:svelte
+        version: 4.8.2(picomatch@4.0.7)(svelte@5.63.0)(typescript@7.1.2)
       typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
+        specifier: 'catalog:'
+        version: 7.1.2
       valibot:
         specifier: ^1.6.0
-        version: 1.6.0(typescript@6.0.3)
+        version: 1.6.0(typescript@7.1.2)
       vite:
-        specifier: ^8.4.2
+        specifier: catalog:testing
         version: 8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
 
 packages:
@@ -1883,18 +1961,18 @@ packages:
     peerDependencies:
       acorn: ^8.9.0
 
-  '@sveltejs/adapter-node@6.0.7':
-    resolution: {integrity: sha512-T4E5aqsTuo8905fydzwBGODbJeecSYprdXee0/zJiYtOWj8FVBQCa1urn6qnK9vvBQrsMofZD76Q6d6GUmLKAg==}
+  '@sveltejs/adapter-node@6.0.8':
+    resolution: {integrity: sha512-Z4FIa1X1vVRFb20YmhkAcoPVKnDa0JJ8vbRn8izAsqjGjTN7kw8eYR5Fd7Lv1GMVbxLGqu8C/+GGcYDFqxMaMg==}
     peerDependencies:
       '@sveltejs/kit': ^3.0.0-next.0
 
-  '@sveltejs/adapter-server@0.2.0':
-    resolution: {integrity: sha512-ybwc7XrrTL5adVYQPoK5y/xiR3MNeRq5koAWfW+yPyi5fPzCFJ/kNDWWgp6JBACB8MV2ET6DhB97q7MMlEL+2A==}
+  '@sveltejs/adapter-server@0.2.1':
+    resolution: {integrity: sha512-tbn46NUQ7Dpnr8HrXHwu1+vg/1U7dNqbfqVVwrM1yNaX+wJ/VaIlXUpHSfnwIAuPN3snAOmx3vd3A+5QkM6EPQ==}
     peerDependencies:
       vite: ^8.0.12
 
-  '@sveltejs/kit@3.5.2':
-    resolution: {integrity: sha512-NOUA60hur0QRbMbIRtBklUuhm6X4h3xi206E675OEiShd6X1rQvBgvmJm8ERpkV/DMt4hTGdqPgMklPAaH0gjw==}
+  '@sveltejs/kit@3.7.0':
+    resolution: {integrity: sha512-b7RdZz/kVnJNUv1RmX1T1hCaiz9nZ0COPhIHmWS7RFTWhRJ0fV9QnqRU3pv+F65bO6fOhE8IRoBE0/8TazMdAg==}
     engines: {node: '>=22.17'}
     hasBin: true
     peerDependencies:
@@ -1913,19 +1991,18 @@ packages:
     resolution: {integrity: sha512-7DhNT+Yc8xTaWsMpTRokkpr1WBuI/LGK2EI+s5m2f/5YkfP2IhRP6e6fzf3Q5CeuwFmBD64rNWxPPVdtCpcybQ==}
     engines: {node: '>= 18.0.0'}
 
-  '@sveltejs/package@3.0.3':
-    resolution: {integrity: sha512-aOEPwEPZfsWau3RvtEQCORKpfwlJNBmIPY34hvhO4ZwqQMSqvP+FQRLvlgHbSdXervl88SapjlFoMim+l8IAXQ==}
-    engines: {node: '>=22'}
+  '@sveltejs/package@4.0.1':
+    resolution: {integrity: sha512-ZrxSQa6pF+UxY2ako5P13REzi0DE3oBQSMMjqVc6EgZwq0FMR1UjeO595Yk+NM+pr+f0mSmdsM9wy3CrlkFuGw==}
+    engines: {node: ^24.22.0 || >=26.9.0}
     hasBin: true
     peerDependencies:
-      svelte: ^3.44.0 || ^4.0.0 || ^5.0.0-next.1
-      typescript: ^6.0.0
-    peerDependenciesMeta:
-      typescript:
-        optional: true
+      svelte: ^5.0.0
 
-  '@sveltejs/vite-plugin-svelte@7.3.3':
-    resolution: {integrity: sha512-DRlbdAR4JPByiz+9MIUCS101Mx5xLHRAdj85qc0QJurwjsaS+0wt+pyDPqi7iN957mo+LqVqgKeN/F9iv7vqeQ==}
+  '@sveltejs/ts-content-mapper@0.2.2':
+    resolution: {integrity: sha512-BgamNV0e1Pn+3sPRjkfsPCT0ny0YAYPcWJedRLt+bF0ZDw4G9vbvh1kVRxX2ILIcoc5yDAU74xlgXDr9/M3fbw==}
+
+  '@sveltejs/vite-plugin-svelte@7.4.0':
+    resolution: {integrity: sha512-axdrLTE4UTT2j7DNJpinwn/ltwKsnwCd+16Bpk1QDrECqbnijL9PBxe4yBduXldJ8PmToGsp1lne+7gFMI+O8g==}
     engines: {node: ^20.19 || ^22.12 || >=24}
     peerDependencies:
       svelte: ^5.46.4
@@ -2480,10 +2557,6 @@ packages:
 
   chokidar@5.0.0:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
-    engines: {node: '>= 20.19.0'}
-
-  chokidar@6.0.1:
-    resolution: {integrity: sha512-DdCUGv60+pqzfkIoaZhg1n+tbyRB7BpSoBgcTX0d+rIVjrOqOC0VjBjkqMN207DzuCyzSpKOS4rqNCTS7VMCpA==}
     engines: {node: '>= 20.19.0'}
 
   chrome-trace-event@1.0.4:
@@ -4325,8 +4398,22 @@ packages:
       svelte: ^4.0.0 || ^5.0.0
       typescript: ^5.0.0 || ^6.0.0 || ^7.1.0
 
+  svelte-check@4.8.2:
+    resolution: {integrity: sha512-4r+Oc1KGMGNdlZxOADANFc53Mlqp0mMqo4JCpgAN512EQQ/5HeCZYJLKpFFOc+lBTkBWSJ/zTJ/PhdciMXM2ZQ==}
+    engines: {node: '>= 18.0.0'}
+    hasBin: true
+    peerDependencies:
+      svelte: ^4.0.0 || ^5.0.0
+      typescript: ^5.0.0 || ^6.0.0 || ^7.1.0
+
   svelte2tsx@0.7.65:
     resolution: {integrity: sha512-NT0agk/v3SaiO3HbGkuF1NC4lfHaxyX25cWFLFdzKj7yJXLNnvzLLTmCCXtJLE85tLewRDeIpHp/teWXEEUgVg==}
+    peerDependencies:
+      svelte: ^3.55 || ^4.0.0 || ^5.0.0
+      typescript: ^4.9.4 || ^5.0.0 || ^6.0.0 || ^7.1.0-0 || ^7.1.1-0
+
+  svelte2tsx@0.7.68:
+    resolution: {integrity: sha512-KY3LJvlReKo/IBvmT87C8NU67plFD/OX6BvQPCA5qbNjsEA7kvp0fe/fOSE4P9BKJSWK5zdGj2SNkyXigbmcpg==}
     peerDependencies:
       svelte: ^3.55 || ^4.0.0 || ^5.0.0
       typescript: ^4.9.4 || ^5.0.0 || ^6.0.0 || ^7.1.0-0 || ^7.1.1-0
@@ -4632,6 +4719,10 @@ packages:
       jsdom:
         optional: true
 
+  vscode-jsonrpc@8.2.1:
+    resolution: {integrity: sha512-kdjOSJ2lLIn7r1rtrMbbNCHjyMPfRnowdKjBQ+mGq6NAW5QY2bEZC/khaC5OR8svbbjvLEaIXkOq45e2X9BIbQ==}
+    engines: {node: '>=14.0.0'}
+
   w3c-xmlserializer@6.0.0:
     resolution: {integrity: sha512-4Nsy8K5Tr6SPDH9jhKJOHf7ChDrc1zufZTVSF7x72hwuEXBqxqk9G6cK+K2NRUtB3iELRJqjXb4JPDMBjMTl2Q==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
@@ -4807,12 +4898,12 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@formisch/svelte@1.2.0(svelte@5.61.0)(typescript@6.0.3)(valibot@1.6.0(typescript@6.0.3))':
+  '@formisch/svelte@1.2.0(svelte@5.63.0)(typescript@7.1.2)(valibot@1.6.0(typescript@7.1.2))':
     dependencies:
-      svelte: 5.61.0
-      valibot: 1.6.0(typescript@6.0.3)
+      svelte: 5.63.0
+      valibot: 1.6.0(typescript@7.1.2)
     optionalDependencies:
-      typescript: 6.0.3
+      typescript: 7.1.2
 
   '@jest/pattern@30.5.0':
     dependencies:
@@ -5161,9 +5252,9 @@ snapshots:
   '@opentui/core-win32-x64@0.9.17':
     optional: true
 
-  '@opentui/core@0.9.17(typescript@6.0.3)(web-tree-sitter@0.25.10)':
+  '@opentui/core@0.9.17(typescript@7.1.2)(web-tree-sitter@0.25.10)':
     dependencies:
-      bun-ffi-structs: 0.3.1(typescript@6.0.3)
+      bun-ffi-structs: 0.3.1(typescript@7.1.2)
       diff: 9.0.0
       string-width: 7.2.0
       web-tree-sitter: 0.25.10
@@ -5802,65 +5893,65 @@ snapshots:
     dependencies:
       acorn: 8.19.2
 
-  '@sveltejs/adapter-node@6.0.7(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@sveltejs/adapter-node@6.0.8(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(svelte@5.63.0)(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
-      '@sveltejs/adapter-server': 0.2.0(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
-      '@sveltejs/kit': 3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+      '@sveltejs/adapter-server': 0.2.1(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+      '@sveltejs/kit': 3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(svelte@5.63.0)(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
     transitivePeerDependencies:
       - vite
 
-  '@sveltejs/adapter-server@0.2.0(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@sveltejs/adapter-server@0.2.1(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       vite: 8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
 
-  '@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(svelte@5.63.0)(typescript@7.1.2)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@rolldown/pluginutils': 1.1.2
       '@standard-schema/spec': 1.1.0
-      '@sveltejs/vite-plugin-svelte': 7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+      '@sveltejs/vite-plugin-svelte': 7.4.0(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
       cookie: 2.0.2
       devalue: 6.0.4
       esm-env: 1.2.2
       magic-string: 1.4.5
       mrmime: 2.0.1
       sirv: 3.0.2
-      svelte: 5.61.0
+      svelte: 5.63.0
       vite: 8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
     optionalDependencies:
-      typescript: 6.0.3
+      typescript: 7.1.2
 
   '@sveltejs/load-config@0.2.4': {}
 
-  '@sveltejs/package@3.0.3(svelte@5.61.0)(typescript@6.0.3)':
+  '@sveltejs/package@4.0.1(svelte@5.63.0)':
     dependencies:
-      '@sveltejs/load-config': 0.2.4
-      chokidar: 6.0.1
-      svelte: 5.61.0
-      svelte2tsx: 0.7.65(svelte@5.61.0)(typescript@6.0.3)
-    optionalDependencies:
-      typescript: 6.0.3
-
-  '@sveltejs/package@3.0.3(svelte@5.63.0)(typescript@6.0.3)':
-    dependencies:
-      '@sveltejs/load-config': 0.2.4
-      chokidar: 6.0.1
+      '@sveltejs/acorn-typescript': 1.0.13(acorn@8.19.2)
+      '@sveltejs/ts-content-mapper': 0.2.2(svelte@5.63.0)(typescript@7.1.2)
+      acorn: 8.19.2
       svelte: 5.63.0
-      svelte2tsx: 0.7.65(svelte@5.63.0)(typescript@6.0.3)
-    optionalDependencies:
-      typescript: 6.0.3
+      typescript: 7.1.2
+      zimmerframe: 1.1.5
 
-  '@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@sveltejs/ts-content-mapper@0.2.2(svelte@5.63.0)(typescript@7.1.2)':
+    dependencies:
+      '@sveltejs/load-config': 0.2.4
+      svelte2tsx: 0.7.68(svelte@5.63.0)(typescript@7.1.2)
+      vscode-jsonrpc: 8.2.1
+    transitivePeerDependencies:
+      - svelte
+      - typescript
+
+  '@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       obug: 3.0.0
-      svelte: 5.61.0
+      svelte: 5.63.0
       vite: 8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
 
-  '@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       obug: 3.0.0
-      svelte: 5.61.0
+      svelte: 5.63.0
       vite: 8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
 
@@ -5878,16 +5969,16 @@ snapshots:
 
   '@tanstack/store@0.11.3': {}
 
-  '@tanstack/svelte-form@1.33.6(svelte@5.61.0)':
+  '@tanstack/svelte-form@1.33.6(svelte@5.63.0)':
     dependencies:
       '@tanstack/form-core': 1.33.6
-      '@tanstack/svelte-store': 0.12.4(svelte@5.61.0)
-      svelte: 5.61.0
+      '@tanstack/svelte-store': 0.12.4(svelte@5.63.0)
+      svelte: 5.63.0
 
-  '@tanstack/svelte-store@0.12.4(svelte@5.61.0)':
+  '@tanstack/svelte-store@0.12.4(svelte@5.63.0)':
     dependencies:
       '@tanstack/store': 0.11.3
-      svelte: 5.61.0
+      svelte: 5.63.0
 
   '@testing-library/dom@10.4.2':
     dependencies:
@@ -5918,9 +6009,9 @@ snapshots:
       - '@vitest/ui'
       - vite
 
-  '@testing-library/svelte-core@1.1.3(svelte@5.61.0)':
+  '@testing-library/svelte-core@1.1.3(svelte@5.63.0)':
     dependencies:
-      svelte: 5.61.0
+      svelte: 5.63.0
 
   '@testing-library/user-event@14.6.15(@testing-library/dom@10.4.2)':
     dependencies:
@@ -6454,9 +6545,9 @@ snapshots:
       base64-js: 1.5.1
       ieee754: 1.2.1
 
-  bun-ffi-structs@0.3.1(typescript@6.0.3):
+  bun-ffi-structs@0.3.1(typescript@7.1.2):
     dependencies:
-      typescript: 6.0.3
+      typescript: 7.1.2
 
   call-bind-apply-helpers@1.0.2:
     dependencies:
@@ -6513,10 +6604,6 @@ snapshots:
     dependencies:
       readdirp: 5.1.1
     optional: true
-
-  chokidar@6.0.1:
-    dependencies:
-      readdirp: 5.1.1
 
   chrome-trace-event@1.0.4: {}
 
@@ -7678,6 +7765,31 @@ snapshots:
       '@oxfmt/binding-win32-x64-msvc': 0.82.0
       svelte: 5.61.0
 
+  oxfmt@0.82.0(svelte@5.63.0):
+    dependencies:
+      tinypool: 2.2.0
+    optionalDependencies:
+      '@oxfmt/binding-android-arm-eabi': 0.82.0
+      '@oxfmt/binding-android-arm64': 0.82.0
+      '@oxfmt/binding-darwin-arm64': 0.82.0
+      '@oxfmt/binding-darwin-x64': 0.82.0
+      '@oxfmt/binding-freebsd-x64': 0.82.0
+      '@oxfmt/binding-linux-arm-gnueabihf': 0.82.0
+      '@oxfmt/binding-linux-arm-musleabihf': 0.82.0
+      '@oxfmt/binding-linux-arm64-gnu': 0.82.0
+      '@oxfmt/binding-linux-arm64-musl': 0.82.0
+      '@oxfmt/binding-linux-ppc64-gnu': 0.82.0
+      '@oxfmt/binding-linux-riscv64-gnu': 0.82.0
+      '@oxfmt/binding-linux-riscv64-musl': 0.82.0
+      '@oxfmt/binding-linux-s390x-gnu': 0.82.0
+      '@oxfmt/binding-linux-x64-gnu': 0.82.0
+      '@oxfmt/binding-linux-x64-musl': 0.82.0
+      '@oxfmt/binding-openharmony-arm64': 0.82.0
+      '@oxfmt/binding-win32-arm64-msvc': 0.82.0
+      '@oxfmt/binding-win32-ia32-msvc': 0.82.0
+      '@oxfmt/binding-win32-x64-msvc': 0.82.0
+      svelte: 5.63.0
+
   oxlint-tsgolint@7.0.2009:
     optionalDependencies:
       '@oxlint-tsgolint/darwin-arm64': 7.0.2009
@@ -7988,7 +8100,8 @@ snapshots:
 
   readdirp@4.1.2: {}
 
-  readdirp@5.1.1: {}
+  readdirp@5.1.1:
+    optional: true
 
   redent@3.0.0:
     dependencies:
@@ -8414,7 +8527,7 @@ snapshots:
     transitivePeerDependencies:
       - picomatch
 
-  svelte-check@4.8.0(picomatch@4.0.7)(svelte@5.63.0)(typescript@6.0.3):
+  svelte-check@4.8.2(picomatch@4.0.7)(svelte@5.63.0)(typescript@7.1.2):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@sveltejs/load-config': 0.2.4
@@ -8423,7 +8536,7 @@ snapshots:
       picocolors: 1.1.1
       sade: 1.8.1
       svelte: 5.63.0
-      typescript: 6.0.3
+      typescript: 7.1.2
     transitivePeerDependencies:
       - picomatch
 
@@ -8434,12 +8547,12 @@ snapshots:
       svelte: 5.61.0
       typescript: 6.0.3
 
-  svelte2tsx@0.7.65(svelte@5.63.0)(typescript@6.0.3):
+  svelte2tsx@0.7.68(svelte@5.63.0)(typescript@7.1.2):
     dependencies:
       dedent-js: 1.0.1
       scule: 1.3.0
       svelte: 5.63.0
-      typescript: 6.0.3
+      typescript: 7.1.2
 
   svelte@5.58.0:
     dependencies:
@@ -8704,9 +8817,9 @@ snapshots:
 
   util-deprecate@1.0.2: {}
 
-  valibot@1.6.0(typescript@6.0.3):
+  valibot@1.6.0(typescript@7.1.2):
     optionalDependencies:
-      typescript: 6.0.3
+      typescript: 7.1.2
 
   varint@6.0.0: {}
 
@@ -8756,10 +8869,10 @@ snapshots:
     optionalDependencies:
       vite: 8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
 
-  vitest-browser-svelte@3.1.0(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(svelte@5.61.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vitest@5.1.2):
+  vitest-browser-svelte@3.1.0(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(svelte@5.63.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vitest@5.1.2):
     dependencies:
-      '@testing-library/svelte-core': 1.1.3(svelte@5.61.0)
-      svelte: 5.61.0
+      '@testing-library/svelte-core': 1.1.3(svelte@5.63.0)
+      svelte: 5.63.0
       vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0)(vite@8.4.2(@types/node@26.6.12)(jiti@1.21.7)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@vitest/browser'
@@ -8819,6 +8932,8 @@ snapshots:
     transitivePeerDependencies:
       - '@vitest/browser'
       - msw
+
+  vscode-jsonrpc@8.2.1: {}
 
   w3c-xmlserializer@6.0.0:
     dependencies:

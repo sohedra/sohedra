@@ -15,7 +15,7 @@ import type {
 	PopoverViewportState,
 } from "@sohedra/primitives-core/popover";
 import type { LynxElements } from "@sohedra/svelte-lynx";
-import type { Snippet } from "svelte";
+import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent } from "svelte";
 
 import type { LynxTypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 import type { AnchoredPositionerProps } from "../../foundation/position/index.js";
@@ -114,6 +114,36 @@ export interface PopoverTriggerProps<Payload = unknown> extends ViewProps<
 	 * @default false
 	 */
 	disabled?: boolean | undefined;
+}
+
+/**
+ * Popover.Root as a component type, generic over the payload (named here so the package's type
+ * declarations can refer to it). The construct signature is the one svelte-check reads to infer
+ * `Payload` from the props, so the `children` snippet gets the active trigger's payload type.
+ */
+export interface PopoverRootComponent {
+	new <Payload = unknown>(
+		options: ComponentConstructorOptions<PopoverRootProps<Payload>>,
+	): SvelteComponent<PopoverRootProps<Payload>> & { $$bindings?: "open" } & PopoverRootActions;
+	<Payload = unknown>(
+		internals: unknown,
+		props: PopoverRootProps<Payload>,
+	): ReturnType<Component<PopoverRootProps<Payload>, PopoverRootActions>>;
+	/** The bindable props, as Svelte's `Component` type declares them. */
+	z_$$bindings?: "open";
+}
+
+/** Popover.Trigger as a component type, generic over the payload. */
+export interface PopoverTriggerComponent {
+	new <Payload = unknown>(
+		options: ComponentConstructorOptions<PopoverTriggerProps<Payload>>,
+	): SvelteComponent<PopoverTriggerProps<Payload>> & { $$bindings?: "" };
+	<Payload = unknown>(
+		internals: unknown,
+		props: PopoverTriggerProps<Payload>,
+	): ReturnType<Component<PopoverTriggerProps<Payload>>>;
+	/** The bindable props, as Svelte's `Component` type declares them: none. */
+	z_$$bindings?: "";
 }
 
 /**

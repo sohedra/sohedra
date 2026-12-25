@@ -56,29 +56,29 @@
 	"publishConfig": {
 		"exports": {
 			".": {
-				"types": "./dist/index.d.ts",
-				"svelte": "./dist/index.js",
-				"default": "./dist/index.js"
+				"types": "./dist/types/index.d.ts",
+				"svelte": "./dist/src/index.js",
+				"default": "./dist/src/index.js"
 			},
 			"./direction-provider": {
-				"types": "./dist/components/direction-provider/index.d.ts",
-				"svelte": "./dist/components/direction-provider/index.js",
-				"default": "./dist/components/direction-provider/index.js"
+				"types": "./dist/types/components/direction-provider/index.d.ts",
+				"svelte": "./dist/src/components/direction-provider/index.js",
+				"default": "./dist/src/components/direction-provider/index.js"
 			},
 			"./popover": {
-				"types": "./dist/components/popover/index.d.ts",
-				"svelte": "./dist/components/popover/index.js",
-				"default": "./dist/components/popover/index.js"
+				"types": "./dist/types/components/popover/index.d.ts",
+				"svelte": "./dist/src/components/popover/index.js",
+				"default": "./dist/src/components/popover/index.js"
 			},
 			"./switch": {
-				"types": "./dist/components/switch/index.d.ts",
-				"svelte": "./dist/components/switch/index.js",
-				"default": "./dist/components/switch/index.js"
+				"types": "./dist/types/components/switch/index.d.ts",
+				"svelte": "./dist/src/components/switch/index.js",
+				"default": "./dist/src/components/switch/index.js"
 			},
 			"./tabs": {
-				"types": "./dist/components/tabs/index.d.ts",
-				"svelte": "./dist/components/tabs/index.js",
-				"default": "./dist/components/tabs/index.js"
+				"types": "./dist/types/components/tabs/index.d.ts",
+				"svelte": "./dist/src/components/tabs/index.js",
+				"default": "./dist/src/components/tabs/index.js"
 			}
 		},
 		"access": "public"
@@ -96,14 +96,15 @@
 	},
 	"devDependencies": {
 		"@sohedra/svelte-lynx": "workspace:*",
-		"@sveltejs/package": "^3.0.3",
-		"@types/node": "^26.6.12",
-		"publint": "^0.3.25",
-		"svelte": "~5.63.0",
-		"svelte-check": "^4.8.0",
-		"typescript": "^6.0.3",
-		"vite": "^8.4.2",
-		"vitest": "^5.1.2"
+		"@sveltejs/package": "catalog:svelte",
+		"@sveltejs/ts-content-mapper": "catalog:svelte",
+		"@types/node": "catalog:",
+		"publint": "catalog:",
+		"svelte": "catalog:svelte",
+		"svelte-check": "catalog:svelte",
+		"typescript": "catalog:",
+		"vite": "catalog:testing",
+		"vitest": "catalog:testing"
 	},
 	"peerDependencies": {
 		"@sohedra/svelte-lynx": "workspace:*",

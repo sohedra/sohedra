@@ -2,7 +2,7 @@
 // lack them, as PrimJS's do, against this process's own (V8's, which pass test262).
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { fillArrayMethods } from "../../src/fills/language/array-methods.ts";
 import { fillOnDevice, outcome } from "./device-built-ins.ts";
@@ -73,8 +73,8 @@ describe("the methods it gives", () => {
 		).toEqual(ownOutcome);
 	}
 
-	it("index and search arrays as V8's do", () => {
-		fc.assert(
+	it("index and search arrays as V8's do", async () => {
+		await fc.assert(
 			fc.property(values, index, (array, at) => {
 				same("Array#at", () => array, at);
 				same(
@@ -91,8 +91,8 @@ describe("the methods it gives", () => {
 		);
 	});
 
-	it("copy arrays as V8's do, and leave the original", () => {
-		fc.assert(
+	it("copy arrays as V8's do, and leave the original", async () => {
+		await fc.assert(
 			fc.property(values, index, index, (array, start, count) => {
 				const before = [...array];
 				same("Array#toReversed", () => array);
@@ -109,8 +109,8 @@ describe("the methods it gives", () => {
 		);
 	});
 
-	it("index and copy typed arrays as V8's do", () => {
-		fc.assert(
+	it("index and copy typed arrays as V8's do", async () => {
+		await fc.assert(
 			fc.property(values, index, (array, at) => {
 				const typed = () => Int8Array.from(array);
 				same("TypedArray#at", typed, at);

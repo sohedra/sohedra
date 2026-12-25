@@ -5,7 +5,7 @@
 import { TextDecoder as UtilTextDecoder, TextEncoder as UtilTextEncoder } from "node:util";
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { createTextEncoding, fillTextEncoding } from "../../src/fills/web/encoding.ts";
 
@@ -74,8 +74,8 @@ const bytes = fc
 	);
 
 describe.each(Object.entries(KINDS))("%s", (_kind, { TextEncoder, TextDecoder }) => {
-	it("encodes every string as Node's does, a lone surrogate as U+FFFD", () => {
-		fc.assert(
+	it("encodes every string as Node's does, a lone surrogate as U+FFFD", async () => {
+		await fc.assert(
 			fc.property(fc.string({ unit: "binary" }), (text) => {
 				expect([...new TextEncoder().encode(text)]).toEqual([
 					...new NodeTextEncoder().encode(text),
@@ -88,8 +88,8 @@ describe.each(Object.entries(KINDS))("%s", (_kind, { TextEncoder, TextDecoder })
 		expect(new TextEncoder().encoding).toBe("utf-8");
 	});
 
-	it("encodes into a view as Node's does, never splitting a character", () => {
-		fc.assert(
+	it("encodes into a view as Node's does, never splitting a character", async () => {
+		await fc.assert(
 			fc.property(fc.string({ unit: "binary" }), fc.integer({ min: 0, max: 12 }), (text, size) => {
 				const ours = new Uint8Array(size);
 				const theirs = new Uint8Array(size);
@@ -103,8 +103,8 @@ describe.each(Object.entries(KINDS))("%s", (_kind, { TextEncoder, TextDecoder })
 
 	it.each([[{}], [{ fatal: true }], [{ ignoreBOM: true }], [{ fatal: true, ignoreBOM: true }]])(
 		"decodes or refuses any bytes as Node's does, with %j",
-		(options) => {
-			fc.assert(
+		async (options) => {
+			await fc.assert(
 				fc.property(bytes, (input) => {
 					expect(outcome(() => new TextDecoder("utf-8", options).decode(input))).toEqual(
 						outcome(() => new NodeTextDecoder("utf-8", options).decode(input)),
@@ -115,10 +115,10 @@ describe.each(Object.entries(KINDS))("%s", (_kind, { TextEncoder, TextDecoder })
 		},
 	);
 
-	it("decodes as a stream, split at every point, what Node's decodes whole", () => {
+	it("decodes as a stream, split at every point, what Node's decodes whole", async () => {
 		// Node's own stream drops a BOM that follows U+FFFD across a split (EF | EF BB BF): the whole
 		// input is the reference, as a stream's split never changes its text.
-		fc.assert(
+		await fc.assert(
 			fc.property(bytes, fc.boolean(), (input, ignoreBOM) => {
 				const whole = new NodeTextDecoder("utf-8", { ignoreBOM }).decode(input);
 				for (let at = 0; at <= input.length; at++) {

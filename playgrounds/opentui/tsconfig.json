@@ -1,4 +1,6 @@
 {
+	// How TypeScript reads `.svelte` files.
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
 	// Components are checked against the binding's elements: no DOM.
 	"svelteOptions": { "namespace": "svelteOpenTUI" },
 	"compilerOptions": {
