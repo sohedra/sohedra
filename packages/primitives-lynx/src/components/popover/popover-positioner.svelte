@@ -3,7 +3,6 @@
   Positions the popover against the trigger. Renders a `<view>` element.
 -->
 <script lang="ts">
-	import type { LynxNode } from "@sohedra/lynx/elements";
 	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import {
 		initialPosition,
@@ -13,6 +12,7 @@
 		samePosition,
 		type PlaceRequest,
 	} from "@sohedra/primitives-core/foundation/position";
+	import type { LynxElement } from "@sohedra/svelte-lynx";
 	import { untrack } from "svelte";
 
 	import { DirectionContext, keepLayout, type LynxTypes } from "../../foundation/kernel/index.js";
@@ -60,7 +60,7 @@
 	PopoverPositionerContext.set(positioner);
 
 	// 4. Own wiring
-	let element: LynxNode | null = $state.raw(null);
+	let element: LynxElement | null = $state.raw(null);
 	const target = $derived(anchor ?? popup.anchorElement);
 
 	// The popup is a node of the popup tree while it is mounted.
@@ -108,7 +108,7 @@
 	// would queue them faster than they come back. A change while one runs places once more after it.
 	let placing = false;
 	let again = false;
-	async function placeSoon(arrow: LynxNode | null): Promise<void> {
+	async function placeSoon(arrow: LynxElement | null): Promise<void> {
 		if (placing) {
 			again = true;
 			return;

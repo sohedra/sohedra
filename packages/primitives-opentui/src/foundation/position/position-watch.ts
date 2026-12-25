@@ -1,7 +1,7 @@
 // The terminal's watch for core's placement: the screen's and the boxes' resizes. OpenTUI refuses
 // layout listeners below the root, so a box that moves without resizing is not followed.
 import type { CliRenderer, Renderable } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 /**
  * Calls `update` now and whenever the popup's placement may have changed, until the returned

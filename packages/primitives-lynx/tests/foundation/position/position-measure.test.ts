@@ -1,22 +1,20 @@
+import { place, POSITIONER_DEFAULTS } from "@sohedra/primitives-core/foundation/position";
 // Lynx's measure under core's placement: the anchor and the popup measured against the screen, the
 // page as the clipping area, and an anchor scrolled out of the page reported hidden.
-import type { LynxNode } from "@sohedra/lynx/elements";
-import { render } from "@sohedra/lynx/testing";
-import { place, POSITIONER_DEFAULTS } from "@sohedra/primitives-core/foundation/position";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { LynxElement } from "@sohedra/svelte-lynx";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { layout, page } from "../../../src/foundation/kernel/index.js";
 import { positionMeasure } from "../../../src/foundation/position/index.js";
-import PositionPage from "./fixtures/position-page.svelte";
 
 type Box = { left: number; top: number; width: number; height: number };
 
 /** A node whose `boundingClientRect` answers `box`. */
-function nodeAt(box: Box): LynxNode {
-	return { invoke: async () => box } as unknown as LynxNode;
+function nodeAt(box: Box): LynxElement {
+	return { invoke: async () => box } as unknown as LynxElement;
 }
 
-async function placeAgainst(anchor: Box, arrow: LynxNode | null = null) {
+async function placeAgainst(anchor: Box, arrow: LynxElement | null = null) {
 	return place(
 		{
 			...POSITIONER_DEFAULTS,
@@ -31,10 +29,6 @@ async function placeAgainst(anchor: Box, arrow: LynxNode | null = null) {
 }
 
 describe("positionMeasure", () => {
-	beforeEach(async () => {
-		await render(PositionPage);
-	});
-
 	afterEach(() => {
 		page.width = 0;
 		page.height = 0;
@@ -45,6 +39,22 @@ describe("positionMeasure", () => {
 		page.height = 844;
 		const { position } = await placeAgainst({ left: 24, top: 60, width: 160, height: 40 });
 		expect([position.x, position.y, position.anchorHidden]).toEqual([5, 100, false]);
+	});
+
+	it("asks for the place on the screen as Android takes it", async () => {
+		const invoke = vi.fn(async () => ({ left: 0, top: 0, width: 1, height: 1 }));
+		// Boundary: a measure calls only `invoke`.
+		const node = { invoke } as unknown as LynxElement;
+		await positionMeasure(null).getElementRects({
+			reference: node,
+			floating: node,
+			strategy: "absolute",
+		});
+		const params = { relativeTo: "screen", androidEnableTransformProps: true };
+		expect(invoke.mock.calls).toEqual([
+			["boundingClientRect", params],
+			["boundingClientRect", params],
+		]);
 	});
 
 	it("reports the anchor hidden once it is scrolled out of the page", async () => {

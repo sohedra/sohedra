@@ -1,4 +1,4 @@
-import type { LynxKeyEvent, LynxTouchEvent } from "@sohedra/lynx/elements";
+import type { LynxKeyEvent, LynxTouchEvent } from "@sohedra/svelte-lynx";
 
 /** How a press reached the button. */
 export interface ButtonPressDetails {

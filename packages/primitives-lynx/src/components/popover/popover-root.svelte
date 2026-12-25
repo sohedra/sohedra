@@ -5,8 +5,6 @@
   Close or unmount it imperatively with `bind:this` and `close()` / `unmount()`.
 -->
 <script lang="ts" generics="Payload = unknown">
-	import { root } from "@sohedra/lynx";
-	import type { LynxTouchEvent } from "@sohedra/lynx/elements";
 	import {
 		bound,
 		createChangeEventDetails,
@@ -15,6 +13,7 @@
 	} from "@sohedra/primitives-core/foundation/kernel";
 	import { PopupTree } from "@sohedra/primitives-core/foundation/popup-base";
 	import { PopoverStore } from "@sohedra/primitives-core/popover";
+	import { page, type LynxTouchEvent } from "@sohedra/svelte-lynx";
 	import { on } from "svelte/events";
 
 	import { lynxPlatform, sameTap, type LynxTypes } from "../../foundation/kernel/index.js";
@@ -71,12 +70,12 @@
 	$effect(() => {
 		if (!popup.open) return;
 		const offClaim = on(
-			root,
+			page,
 			"tap",
 			(event: LynxTouchEvent) => popup.dismiss.claimPress(sameTap(event), event.target),
 			{ capture: true },
 		);
-		const offPress = on(root, "tap", (event: LynxTouchEvent) =>
+		const offPress = on(page, "tap", (event: LynxTouchEvent) =>
 			popup.dismiss.wholePress(
 				{
 					event: sameTap(event),

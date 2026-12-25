@@ -1,5 +1,5 @@
 // The module every compiled component imports as its custom renderer
-// (`@sohedra/opentui/internal/renderer`): Svelte reads its default export.
+// (`@sohedra/svelte-opentui/internal/renderer`): Svelte reads its default export.
 
 import { createRenderer } from "svelte/renderer";
 import type { Renderer } from "svelte/renderer";

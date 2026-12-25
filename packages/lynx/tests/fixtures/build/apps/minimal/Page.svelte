@@ -1,1 +1,0 @@
-<view><text>Hello</text></view>

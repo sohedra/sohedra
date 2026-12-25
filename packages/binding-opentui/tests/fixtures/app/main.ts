@@ -2,7 +2,7 @@
 // prints it again. `tests/loaders/` runs it on Node and on Bun.
 
 import { createTestRenderer } from "@opentui/core/testing";
-import renderer, { openTUIRenderer } from "@sohedra/opentui/internal/renderer";
+import renderer, { openTUIRenderer } from "@sohedra/svelte-opentui/internal/renderer";
 import { flushSync, mount, unmount } from "svelte";
 
 import App from "./App.svelte";

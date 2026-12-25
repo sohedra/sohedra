@@ -3,13 +3,13 @@
   An individual interactive tab that toggles the corresponding panel. Renders a `<view>` element.
 -->
 <script lang="ts">
-	import type { LynxKeyEvent, LynxTouchEvent } from "@sohedra/lynx/elements";
 	import {
 		createChangeEventDetails,
 		REASONS,
 		sohedraId,
 	} from "@sohedra/primitives-core/foundation/kernel";
 	import { TabsTabStore } from "@sohedra/primitives-core/tabs";
+	import type { LynxKeyEvent, LynxTouchEvent } from "@sohedra/svelte-lynx";
 
 	import { useButton } from "../../foundation/button/index.js";
 	import { useRovingFocusItem } from "../../foundation/composite/index.js";

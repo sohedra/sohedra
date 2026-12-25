@@ -1,7 +1,7 @@
 // `mount` and `unmount` for layers above the app: a popup, a dialog, a toast. Svelte's own, with the
 // app's renderer filled in, into an element of an app that `render` started.
 
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { mount as svelteMount, unmount as svelteUnmount } from "svelte";
 import type { Component } from "svelte";
 
@@ -34,7 +34,7 @@ export interface MountOptions<Props extends Bag = Bag> {
  * ```svelte
  * <script lang="ts">
  *   import { getAllContexts } from "svelte";
- *   import { elementOf, mount, unmount, useRenderer } from "@sohedra/opentui";
+ *   import { elementOf, mount, unmount, useRenderer } from "@sohedra/svelte-opentui";
  *   import Layer from "./Layer.svelte";
  *
  *   const target = elementOf(useRenderer().root)!;

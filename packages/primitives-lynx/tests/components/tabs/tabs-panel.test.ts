@@ -1,25 +1,34 @@
 // Tabs.Panel on Lynx: only the active tab's panel renders, and a kept panel is hidden.
-import { fireEvent, render, screen } from "@sohedra/lynx/testing";
+import { render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
-import { byId } from "../../kit/kit-layout.js";
 import TabsDemo from "./fixtures/tabs-demo.svelte";
+
+/** The panels there are, also those `screen` leaves out: hidden ones. */
+function panels(): unknown[] {
+	const { parent } = screen.getByTestId("list");
+	return parent!.children.slice(1).map((panel) => panel.attribute("data-testid"));
+}
 
 describe("Tabs.Panel", () => {
 	it("renders the active tab's panel only", async () => {
 		await render(TabsDemo);
-		expect(screen.getByText("first panel")).toBeTruthy();
-		expect(screen.queryByText("third panel")).toBeNull();
-		await fireEvent.tap(byId("three"));
-		expect(screen.queryByText("first panel")).toBeNull();
-		expect(screen.getByText("third panel")).toBeTruthy();
+		expect(screen.getByText("first panel")).toBeOnTheScreen();
+		expect(panels()).toEqual(["panel-one"]);
+		await userEvent.tap(screen.getByTestId("three"));
+		expect(screen.getByText("third panel")).toBeOnTheScreen();
+		expect(panels()).toEqual(["panel-three"]);
 	});
 
 	it("keeps a hidden panel mounted with `keepMounted`, not displayed", async () => {
 		await render(TabsDemo, { props: { keepMounted: true } });
-		expect(byId("panel-three").getAttribute("style")).toBe("display: none");
-		await fireEvent.tap(byId("three"));
-		expect(byId("panel-three").getAttribute("style") ?? "").not.toContain("display");
-		expect(byId("panel-one").getAttribute("style")).toBe("display: none");
+		const all = ["panel-one", "panel-two", "panel-three"];
+		expect(panels()).toEqual(all);
+		expect(screen.queryByText("third panel")).toBeNull();
+		const first = screen.getByTestId("panel-one");
+		await userEvent.tap(screen.getByTestId("three"));
+		expect(panels()).toEqual(all);
+		expect(screen.getByText("third panel")).toBeOnTheScreen();
+		expect(first).toHaveStyle({ display: "none" });
 	});
 });

@@ -2,7 +2,7 @@
 // platform tests) as the reference for every string.
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { createAtob, createBtoa, fillAtob } from "../../src/fills/web/atob.ts";
 
@@ -40,8 +40,8 @@ describe("btoa", () => {
 		expect(btoa(data)).toBe(encoded);
 	});
 
-	it("encodes every string of bytes as Node's does", () => {
-		fc.assert(
+	it("encodes every string of bytes as Node's does", async () => {
+		await fc.assert(
 			fc.property(
 				fc.string({
 					unit: fc.integer({ min: 0, max: 255 }).map((code) => String.fromCharCode(code)),
@@ -88,13 +88,13 @@ describe("atob", () => {
 		},
 	);
 
-	it("decodes or refuses every string as Node's does", () => {
+	it("decodes or refuses every string as Node's does", async () => {
 		const characters = fc.constantFrom(
 			..."ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/= \t\n\f\r!-_\u00e9".split(
 				"",
 			),
 		);
-		fc.assert(
+		await fc.assert(
 			fc.property(fc.string({ unit: characters, maxLength: 24 }), (encoded) => {
 				expect(outcome(() => atob(encoded))).toEqual(outcome(() => globalThis.atob(encoded)));
 			}),
@@ -102,8 +102,8 @@ describe("atob", () => {
 		);
 	});
 
-	it("gives back what btoa encoded", () => {
-		fc.assert(
+	it("gives back what btoa encoded", async () => {
+		await fc.assert(
 			fc.property(
 				fc.string({
 					unit: fc.integer({ min: 0, max: 255 }).map((code) => String.fromCharCode(code)),

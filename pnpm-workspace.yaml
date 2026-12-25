@@ -4,6 +4,33 @@ packages:
   - playgrounds/*
   - docs
 
+# One version for every package. A peer range stays in its own package: it is a promise to users.
+catalog:
+  "@types/node": ^26.6.12
+  oxfmt: ^0.82.0
+  publint: ^0.3.25
+  typescript: ^7.1.2
+
+catalogs:
+  opentui:
+    "@opentui/core": 0.9.17
+  svelte:
+    "@sveltejs/adapter-node": ^6.0.8
+    "@sveltejs/kit": ^3.7.0
+    "@sveltejs/package": ^4.0.1
+    "@sveltejs/ts-content-mapper": ^0.2.2
+    "@sveltejs/vite-plugin-svelte": ^7.4.0
+    svelte: ~5.63.0
+    svelte-check: ^4.8.2
+    vitest-browser-svelte: ^3.1.0
+  testing:
+    "@rstest/core": ^0.12.6
+    "@rstest/coverage-istanbul": ^0.12.6
+    "@vitest/coverage-v8": 5.1.2
+    fast-check: ^5.0.1
+    vite: ^8.4.2
+    vitest: ^5.1.2
+
 engineStrict: true
 
 # Refuse a release that is published with weaker trust than an earlier one (for example, without
@@ -13,6 +40,8 @@ trustPolicy: no-downgrade
 # Fail instead of quietly adding a `minimumReleaseAgeExclude` entry when a version is under a day
 # old. Exceptions are added by hand.
 minimumReleaseAgeStrict: true
+minimumReleaseAgeExclude:
+  - svelte@5.63.0
 
 # Install scripts of dependencies run only when listed here. The git hook is installed by the root
 # `prepare` script instead, so simple-git-hooks' own install script stays off.

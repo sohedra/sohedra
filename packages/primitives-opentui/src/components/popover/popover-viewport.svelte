@@ -5,9 +5,9 @@
 -->
 <script lang="ts">
 	import type { Renderable } from "@opentui/core";
-	import type { OpenTUIElement } from "@sohedra/opentui/elements";
 	import { watch } from "@sohedra/primitives-core/foundation/kernel";
 	import { ViewportContent } from "@sohedra/primitives-core/foundation/position";
+	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 	import type { OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { PopoverRootContext } from "./popover-context.js";

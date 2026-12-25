@@ -5,7 +5,7 @@
 import vm from "node:vm";
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { lowerPropertyEscapes } from "../../scripts/vendor/bundle.ts";
 import { atob } from "../../scripts/vendor/provide/atob.js";
@@ -30,8 +30,8 @@ describe("lowerPropertyEscapes", () => {
 });
 
 describe("the atob given to a package as it loads", () => {
-	it("decodes base64 as the standard's does", () => {
-		fc.assert(
+	it("decodes base64 as the standard's does", async () => {
+		await fc.assert(
 			fc.property(fc.uint8Array({ maxLength: 64 }), (bytes) => {
 				const encoded = Buffer.from(bytes).toString("base64");
 				expect(atob(encoded)).toBe(globalThis.atob(encoded));

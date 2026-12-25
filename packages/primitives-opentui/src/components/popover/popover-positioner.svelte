@@ -3,8 +3,6 @@
   Positions the popover against the trigger. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import { useRenderer } from "@sohedra/opentui";
-	import type { OpenTUIElement } from "@sohedra/opentui/elements";
 	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import {
 		initialPosition,
@@ -13,6 +11,8 @@
 		PositionerStore,
 		samePosition,
 	} from "@sohedra/primitives-core/foundation/position";
+	import { useRenderer } from "@sohedra/svelte-opentui";
+	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 	import { untrack } from "svelte";
 
 	import type { OpenTUITypes } from "../../foundation/kernel/index.js";

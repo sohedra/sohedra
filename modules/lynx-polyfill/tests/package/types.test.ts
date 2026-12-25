@@ -6,8 +6,10 @@
 
 import path from "node:path";
 
-import { describe, expect, it } from "@rstest/core";
-import ts from "typescript";
+import { afterAll, describe, expect, it } from "@rstest/core";
+import { createFileSystemLayer } from "typescript/fs";
+import { API, flattenDiagnosticMessage, SymbolFlags } from "typescript/sync";
+import type { Project } from "typescript/sync";
 
 import { installedGlobals } from "../../scripts/types/generate.ts";
 import { PACKAGE_NAME, subpaths } from "./entry-script.ts";
@@ -17,45 +19,50 @@ const ROOT = path.resolve(import.meta.dirname, "../..");
 const APP_FILE = path.join(ROOT, "tests/package/app-under-test.ts");
 
 /** Sohedra's base tsconfig, as far as the globals go. */
-const BASE: ts.CompilerOptions = {
+const BASE = {
 	noEmit: true,
 	strict: true,
-	target: ts.ScriptTarget.ES2025,
-	lib: ["lib.es2025.d.ts"],
-	types: [],
-	module: ts.ModuleKind.ESNext,
-	moduleResolution: ts.ModuleResolutionKind.Bundler,
+	target: "ES2025",
+	lib: ["ES2025"],
+	types: [] as readonly string[],
+	module: "ESNext",
+	moduleResolution: "bundler",
 	skipLibCheck: false,
 };
 
-/** A program of the app file holding `code`, with `options` over the base's. */
-function program(code: string, options: ts.CompilerOptions = {}): ts.Program {
-	const all = { ...BASE, ...options };
-	const host = ts.createCompilerHost(all);
-	const getSourceFile = host.getSourceFile.bind(host);
-	host.getSourceFile = (file, ...rest) =>
-		path.normalize(file) === APP_FILE
-			? ts.createSourceFile(file, code, ts.ScriptTarget.ESNext)
-			: getSourceFile(file, ...rest);
-	return ts.createProgram({ rootNames: [APP_FILE], options: all, host });
+const api = new API({ cwd: ROOT });
+afterAll(() => api.close());
+
+/** A project of the app file holding `code`, with `options` over the base's. */
+function project(code: string, options: Partial<typeof BASE> = {}): Project {
+	const compilerOptions = { ...BASE, ...options };
+	const config = path.join(path.dirname(APP_FILE), "tsconfig.app-under-test.json");
+	const snapshot = api.createSnapshot({
+		openProjects: [config],
+		fileSystem: createFileSystemLayer([
+			[config, JSON.stringify({ compilerOptions, files: [APP_FILE] })],
+			[APP_FILE, code],
+		]),
+	});
+	const opened = snapshot.getConfiguredProject(config);
+	if (opened === undefined) throw new Error("TypeScript opened no project of the app.");
+	return opened;
 }
 
 /** What the check reports, as `TS1234 message` lines. */
-function diagnostics(checked: ts.Program): string[] {
-	return ts
-		.getPreEmitDiagnostics(checked)
-		.map(
-			(diagnostic) =>
-				`TS${diagnostic.code} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, " ")}`,
-		);
+function diagnostics({ program }: Project): string[] {
+	return [
+		...program.getConfigFileParsingDiagnostics(),
+		...program.getProgramDiagnostics(),
+		...program.getSyntacticDiagnostics(),
+		...program.getGlobalDiagnostics(),
+		...program.getSemanticDiagnostics(),
+	].map((diagnostic) => `TS${diagnostic.code} ${flattenDiagnosticMessage(diagnostic, " ")}`);
 }
 
 /** The globals an app file sees as values, of `names`. */
-function valuesSeen(checked: ts.Program, names: readonly string[]): string[] {
-	const checker = checked.getTypeChecker();
-	return names.filter(
-		(name) => checker.resolveName(name, undefined, ts.SymbolFlags.Value, false) !== undefined,
-	);
+function valuesSeen({ checker }: Project, names: readonly string[]): string[] {
+	return names.filter((name) => checker.resolveName(name, SymbolFlags.Value) !== undefined);
 }
 
 const installed = installedGlobals();
@@ -88,7 +95,7 @@ describe("the types of each import", () => {
 	it.each(subpaths())(
 		`import "${PACKAGE_NAME}%s" declares the globals it installs, and no other`,
 		(subpath) => {
-			const checked = program(`import "${PACKAGE_NAME}${subpath}";\nexport {};\n`);
+			const checked = project(`import "${PACKAGE_NAME}${subpath}";\nexport {};\n`);
 			expect(diagnostics(checked)).toEqual([]);
 			// The language's own globals (`Iterator`) are ES2025's, which the base's lib declares.
 			const own = (installed.get(subpath) ?? []).filter((name) => name !== "Iterator");
@@ -97,21 +104,19 @@ describe("the types of each import", () => {
 	);
 
 	it("leave every global the package fills a type error without an import", () => {
-		const checked = program("export {};\n");
+		const checked = project("export {};\n");
 		expect(valuesSeen(checked, everyGlobal)).toEqual([]);
 		expect(
-			diagnostics(program("export const address = new URL('https://example.com');\n")),
+			diagnostics(project("export const address = new URL('https://example.com');\n")),
 		).toEqual(["TS2304 Cannot find name 'URL'."]);
 	});
 
 	it("check what an app writes with the baseline, with every declaration file checked", () => {
-		expect(diagnostics(program(APP))).toEqual([]);
+		expect(diagnostics(project(APP))).toEqual([]);
 	});
 
 	it("check the same beside the DOM's and Node's types, as the base's skipLibCheck has it", () => {
-		expect(
-			diagnostics(program(APP, { lib: ["lib.es2025.d.ts", "lib.dom.d.ts"], skipLibCheck: true })),
-		).toEqual([]);
-		expect(diagnostics(program(APP, { types: ["node"], skipLibCheck: true }))).toEqual([]);
+		expect(diagnostics(project(APP, { lib: ["ES2025", "DOM"], skipLibCheck: true }))).toEqual([]);
+		expect(diagnostics(project(APP, { types: ["node"], skipLibCheck: true }))).toEqual([]);
 	});
 });

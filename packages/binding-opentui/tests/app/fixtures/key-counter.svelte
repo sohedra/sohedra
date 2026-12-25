@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onKey, useRenderer } from "@sohedra/opentui";
+	import { onKey, useRenderer } from "@sohedra/svelte-opentui";
 
 	let { log }: { log: string[] } = $props();
 

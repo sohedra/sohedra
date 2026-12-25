@@ -3,7 +3,6 @@
   Represents the switch itself. Renders a `<view>` element.
 -->
 <script lang="ts">
-	import type { LynxTouchEvent } from "@sohedra/lynx/elements";
 	import {
 		NULL_FIELD,
 		NULL_FIELDSET,
@@ -16,6 +15,7 @@
 		REASONS,
 	} from "@sohedra/primitives-core/foundation/kernel";
 	import { SwitchStore } from "@sohedra/primitives-core/switch";
+	import type { LynxTouchEvent } from "@sohedra/svelte-lynx";
 
 	import type { LynxTypes } from "../../foundation/kernel/index.js";
 	import { SwitchRootContext } from "./switch-context.js";

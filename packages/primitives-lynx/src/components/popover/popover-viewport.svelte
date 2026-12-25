@@ -4,9 +4,9 @@
   Renders a `<view>` element. No transitions yet: the change is shown at once.
 -->
 <script lang="ts">
-	import type { LynxNode } from "@sohedra/lynx/elements";
 	import { watch } from "@sohedra/primitives-core/foundation/kernel";
 	import { ViewportContent } from "@sohedra/primitives-core/foundation/position";
+	import type { LynxElement } from "@sohedra/svelte-lynx";
 
 	import { layout, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
@@ -22,7 +22,7 @@
 
 	// 4. Own wiring
 	/** How far the centre of `to` lies from the centre of `from`, from the boxes Lynx reported. */
-	function measureTriggerOffset(from: LynxNode, to: LynxNode) {
+	function measureTriggerOffset(from: LynxElement, to: LynxElement) {
 		const a = layout.get(from);
 		const b = layout.get(to);
 		if (!a || !b) return { horizontal: 0, vertical: 0 };

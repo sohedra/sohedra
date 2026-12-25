@@ -2,7 +2,7 @@
 // against this process's own.
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { fillRegExpEscape } from "../../src/fills/language/regexp-escape.ts";
 import { fillOnDevice, outcome } from "./device-built-ins.ts";
@@ -20,8 +20,8 @@ describe("on an engine that lacks it", () => {
 });
 
 describe("the RegExp.escape it gives", () => {
-	it("escapes every string as V8's does, so a pattern of it matches the string itself", () => {
-		fc.assert(
+	it("escapes every string as V8's does, so a pattern of it matches the string itself", async () => {
+		await fc.assert(
 			fc.property(fc.string({ unit: "binary" }), (value) => {
 				expect(escape!(value)).toBe(own(value));
 				// Boundary: ES2024's `isWellFormed`, which this package's types leave out.

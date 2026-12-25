@@ -1,4 +1,4 @@
-// Runs components on Bun: `bun --preload @sohedra/opentui/bun --conditions=svelte-custom-renderer
+// Runs components on Bun: `bun --preload @sohedra/svelte-opentui/bun --conditions=svelte-custom-renderer
 // --conditions=development app.ts`, or the same in bunfig.toml. The first condition gives Svelte's
 // client runtime instead of its server one, the second its messages in full (leave it out in
 // production); the plugin loads `.svelte`, `.svelte.js` and `.svelte.ts` files compiled.
@@ -27,7 +27,7 @@ const bun = (globalThis as unknown as { Bun: BunRuntime }).Bun;
 const typescript = new bun.Transpiler({ loader: "ts" });
 
 bun.plugin({
-	name: "@sohedra/opentui",
+	name: "@sohedra/svelte-opentui",
 	setup(build) {
 		build.onLoad({ filter: /\.svelte(\.js|\.ts)?$/ }, ({ path }) => {
 			const source = readFileSync(path, "utf8");

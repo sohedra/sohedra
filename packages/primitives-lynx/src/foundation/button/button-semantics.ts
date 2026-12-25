@@ -1,5 +1,5 @@
-import type { LynxKeyEvent, LynxTouchEvent } from "@sohedra/lynx/elements";
 import { pressesOnKey } from "@sohedra/primitives-core/foundation/press";
+import type { LynxKeyEvent, LynxTouchEvent } from "@sohedra/svelte-lynx";
 
 import { readPressKey } from "../press/index.js";
 import { InCompositeContext } from "./button-context.js";

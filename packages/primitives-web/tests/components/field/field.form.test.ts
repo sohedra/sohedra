@@ -18,10 +18,12 @@ import FieldDemo from "./fixtures/field-demo.svelte";
 import FieldInForm from "./fixtures/field-in-form.svelte";
 import FieldSelectSliderSwap from "./fixtures/field-select-slider-swap.svelte";
 
+interface SetupProps extends ComponentProps<typeof FieldDemo> {
+	form?: ComponentProps<typeof FieldInForm>;
+}
+
 /** The demo, or the demo in a Form with `form`, with its parts. */
-async function setup(
-	props: ComponentProps<typeof FieldDemo> & { form?: ComponentProps<typeof FieldInForm> } = {},
-) {
+async function setup(props: SetupProps = {}) {
 	const { form, ...field } = props;
 	const screen = form
 		? await render(FieldInForm, { ...field, ...form })

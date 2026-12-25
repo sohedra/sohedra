@@ -2,8 +2,8 @@
 // root, so the anchor and the popup are read where they are on the screen, and the screen is the
 // area they are kept in.
 import type { CliRenderer, Renderable } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
 import { measuredArrow, type PositionMeasure } from "@sohedra/primitives-core/foundation/position";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import type { Box } from "./position-types.js";
 

@@ -1,4 +1,3 @@
-import type { OpenTUIElement, OpenTUIElements } from "@sohedra/opentui/elements";
 import type {
 	Align,
 	CollisionAvoidance,
@@ -6,6 +5,7 @@ import type {
 	Padding,
 	Side,
 } from "@sohedra/primitives-core/foundation/position";
+import type { OpenTUIElement, OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 
 import type { SohedraComponentProps } from "../kernel/index.js";
 

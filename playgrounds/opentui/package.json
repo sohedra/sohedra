@@ -7,19 +7,20 @@
 	"type": "module",
 	"scripts": {
 		"check": "svelte-check --tsconfig ./tsconfig.json",
-		"dev": "bun --preload @sohedra/opentui/bun --conditions=svelte-custom-renderer --conditions=development src/main.ts",
+		"dev": "bun --preload @sohedra/svelte-opentui/bun --conditions=svelte-custom-renderer --conditions=development src/main.ts",
 		"test": "vitest run"
 	},
 	"devDependencies": {
-		"@opentui/core": "0.9.17",
-		"@sohedra/opentui": "workspace:*",
+		"@opentui/core": "catalog:opentui",
 		"@sohedra/primitives-opentui": "workspace:*",
-		"@sveltejs/vite-plugin-svelte": "^7.3.3",
-		"@types/node": "^26.6.12",
-		"svelte": "~5.61.0",
-		"svelte-check": "^4.8.0",
-		"typescript": "^6.0.3",
-		"vite": "^8.4.2",
-		"vitest": "^5.1.2"
+		"@sohedra/svelte-opentui": "workspace:*",
+		"@sveltejs/ts-content-mapper": "catalog:svelte",
+		"@sveltejs/vite-plugin-svelte": "catalog:svelte",
+		"@types/node": "catalog:",
+		"svelte": "catalog:svelte",
+		"svelte-check": "catalog:svelte",
+		"typescript": "catalog:",
+		"vite": "catalog:testing",
+		"vitest": "catalog:testing"
 	}
 }

@@ -1,12 +1,12 @@
-// Core's Platform on Lynx's background thread. Order and containment come from the binding's
-// mirrored tree; focus is an async UI method. PrimJS has no Intl, so numbers and collation fall back
-// to plain forms.
-import type { LynxNode } from "@sohedra/lynx/elements";
 import {
 	FocusMirror,
 	type Platform,
 	type Scheduler,
 } from "@sohedra/primitives-core/foundation/kernel";
+// Core's Platform on Lynx's background thread. Order and containment come from the binding's
+// mirrored tree; focus is an async UI method. PrimJS has no Intl, so numbers and collation fall back
+// to plain forms.
+import type { LynxElement } from "@sohedra/svelte-lynx";
 
 import type { LynxTypes } from "./kernel-types.js";
 
@@ -33,7 +33,7 @@ const lynxScheduler: Scheduler = {
 };
 
 const tree = {
-	contains: (ancestor: LynxNode | null | undefined, node: LynxNode | null | undefined) =>
+	contains: (ancestor: LynxElement | null | undefined, node: LynxElement | null | undefined) =>
 		ancestor != null && node != null && ancestor.contains(node),
 };
 

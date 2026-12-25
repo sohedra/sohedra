@@ -4,7 +4,6 @@
 -->
 <script lang="ts" generics="Payload = unknown">
 	import type { KeyEvent, MouseEvent } from "@opentui/core";
-	import type { OpenTUIElement } from "@sohedra/opentui/elements";
 	import {
 		createChangeEventDetails,
 		partId,
@@ -15,6 +14,7 @@
 		PopupTriggerStore,
 		useTriggerRegistration,
 	} from "@sohedra/primitives-core/foundation/popup";
+	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 	import { useButton, type ButtonPressDetails } from "../../foundation/button/index.js";
 	import type { OpenTUITypes } from "../../foundation/kernel/index.js";

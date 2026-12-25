@@ -1,5 +1,5 @@
 import type { KeyEvent, Renderable } from "@opentui/core";
-import type { OpenTUIElement } from "@sohedra/opentui/elements";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import { attachCollectionItem } from "../collection/index.js";
 import { readMove } from "../move/index.js";

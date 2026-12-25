@@ -4,7 +4,7 @@
 import { Blob as NodeBlob } from "node:buffer";
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { createBlob, fillBlob } from "../../src/fills/web/blob.ts";
 

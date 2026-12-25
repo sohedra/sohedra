@@ -5,7 +5,13 @@
 
 import path from "node:path";
 
-import ts from "typescript";
+import {
+	API,
+	ModuleKind,
+	ModuleResolutionKind,
+	ScriptTarget,
+	TypeFormatFlags,
+} from "typescript/sync";
 import { expect, it } from "vitest";
 
 const root = path.resolve(import.meta.dirname, "../..");
@@ -13,33 +19,41 @@ const root = path.resolve(import.meta.dirname, "../..");
 /** Every element's props, one `tag.name: type` line each, sorted. */
 function elementProps(): string {
 	const file = path.join(root, "types/elements.d.ts");
-	const program = ts.createProgram([file], {
-		strict: true,
-		skipLibCheck: true,
-		noEmit: true,
-		module: ts.ModuleKind.ESNext,
-		moduleResolution: ts.ModuleResolutionKind.Bundler,
-		target: ts.ScriptTarget.ES2023,
-		types: [],
-	});
-	const checker = program.getTypeChecker();
-	const source = program.getSourceFile(file)!;
-	const elements = checker
-		.getExportsOfModule(checker.getSymbolAtLocation(source)!)
-		.find((symbol) => symbol.name === "OpenTUIElements")!;
-	const lines: string[] = [];
-	for (const element of checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(elements))) {
-		const props = checker.getTypeOfSymbolAtLocation(element, source);
-		for (const prop of checker.getPropertiesOfType(props)) {
-			const type = checker.typeToString(
-				checker.getTypeOfSymbolAtLocation(prop, source),
-				undefined,
-				ts.TypeFormatFlags.NoTruncation,
-			);
-			lines.push(`${element.name}.${prop.name}: ${type}`);
+	const api = new API({ cwd: root });
+	try {
+		const compilerOptions = {
+			strict: true,
+			skipLibCheck: true,
+			noEmit: true,
+			module: ModuleKind.ESNext,
+			moduleResolution: ModuleResolutionKind.Bundler,
+			target: ScriptTarget.ES2023,
+			types: [],
+		};
+		const snapshot = api.createSnapshot({
+			createPrograms: [{ rootFiles: [file], compilerOptions }],
+		});
+		const { checker, program } = snapshot.getProjects()[0]!;
+		const source = program.getSourceFile(file)!;
+		const elements = checker
+			.getExportsOfModule(checker.getSymbolAtLocation(source)!)
+			.find((symbol) => symbol.name === "OpenTUIElements")!;
+		const lines: string[] = [];
+		for (const element of checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(elements))) {
+			const props = checker.getTypeOfSymbolAtLocation(element, source);
+			for (const prop of checker.getPropertiesOfType(props)) {
+				const type = checker.typeToString(
+					checker.getTypeOfSymbolAtLocation(prop, source),
+					undefined,
+					TypeFormatFlags.NoTruncation,
+				);
+				lines.push(`${element.name}.${prop.name}: ${type}`);
+			}
 		}
+		return `${lines.sort().join("\n")}\n`;
+	} finally {
+		api.close();
 	}
-	return `${lines.sort().join("\n")}\n`;
 }
 
 it("each element takes the props it took when the list was last read", async () => {

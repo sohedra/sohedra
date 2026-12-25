@@ -11,7 +11,7 @@ export default defineConfig({
 				runes: true,
 				css: "external",
 				fragments: "tree",
-				experimental: { customRenderer: "@sohedra/opentui/internal/renderer" },
+				experimental: { customRenderer: "@sohedra/svelte-opentui/internal/renderer" },
 			},
 		}),
 	],

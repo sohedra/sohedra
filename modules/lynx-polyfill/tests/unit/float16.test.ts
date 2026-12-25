@@ -2,7 +2,7 @@
 // `DataView`'s `getFloat16` and `setFloat16`, as PrimJS, against this process's own.
 
 import { describe, expect, it } from "@rstest/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { fillFloat16 } from "../../src/fills/language/float16.ts";
 import { fillOnDevice, outcome } from "./device-built-ins.ts";
@@ -40,8 +40,8 @@ describe("on an engine that lacks them", () => {
 });
 
 describe("the methods it gives", () => {
-	it("round every number to half precision as V8's does", () => {
-		fc.assert(
+	it("round every number to half precision as V8's does", async () => {
+		await fc.assert(
 			fc.property(fc.double(), (value) => {
 				expect(Object.is(f16round(value), own.f16round(value))).toBe(true);
 			}),
@@ -51,8 +51,8 @@ describe("the methods it gives", () => {
 			expect(outcome(() => f16round(value))).toEqual(outcome(() => own.f16round(value)));
 	});
 
-	it("write and read half-precision bytes as V8's do, either way round", () => {
-		fc.assert(
+	it("write and read half-precision bytes as V8's do, either way round", async () => {
+		await fc.assert(
 			fc.property(fc.double(), fc.boolean(), (value, little) => {
 				const mine = new DataView(new ArrayBuffer(2));
 				const theirs = new DataView(new ArrayBuffer(2));

@@ -60,7 +60,7 @@ const MESSAGES: { readonly [Code in MessageCode]: Entry<MessageDetails[Code]> } 
 	no_renderer: {
 		message: () => "There is no renderer here: this component was mounted without render().",
 		fix: () =>
-			"Start the app with render() from @sohedra/opentui: it gives every component of the app its renderer.",
+			"Start the app with render() from @sohedra/svelte-opentui: it gives every component of the app its renderer.",
 	},
 };
 

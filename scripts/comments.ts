@@ -1,4 +1,5 @@
-// The comment rules of CONTRIBUTING.md § Code that lint can't hold, in the primitives packages:
+// The comment rules of CONTRIBUTING.md § Code that lint can't hold, in the primitives packages, and
+// comment-length also in the packages that keep to the readable-code rules:
 // - effect-comment: every `$effect`, `$effect.pre`, `watch` and `watch.pre` call in `src/` has a
 //   comment above it that says what outside thing it keeps in step. One-line `const` captures may
 //   sit between. A `void` read that only makes a reaction depend on a value (`void a.b`,
@@ -19,9 +20,12 @@ import { join } from "node:path";
 import { type Comment, codeText } from "./code-text.ts";
 import { type Finding, unexempted } from "./exemptions.ts";
 import { PRIMITIVES } from "./primitives-layout.ts";
+import { READABLE_PACKAGES } from "./readable-code.ts";
 import { sourceFiles } from "./source-files.ts";
 
 const MAX_LINES = 3;
+/** The packages the comment-length rule covers. */
+const COMMENTED_PACKAGES = [...PRIMITIVES, ...READABLE_PACKAGES];
 const SOURCE = /\.(?:[cm]?[jt]s|svelte)$/;
 const TEXT = /\.(?:[cm]?[jt]s|svelte|json|jsonc|md|css|html|txt|yml|yaml)$/;
 const EFFECT = /(?:\$effect(?:\.pre)?|(?<![\w.$])watch(?:\.pre)?)\(/;
@@ -107,14 +111,14 @@ export function checkEffectComments(root: string): string[] {
 }
 
 /**
- * Comments over three lines in the primitives packages: those that touch a line `base` doesn't
+ * Comments over three lines in the covered packages: those that touch a line `base` doesn't
  * have, or every one when `base` is undefined. An exemption is checked against every file, so one
  * goes stale as soon as its file's comments are short.
  */
 export function checkCommentLength(root: string, base: string | undefined): string[] {
 	const changed = base === undefined ? undefined : changedLines(root, base);
 	const findings: (Finding & { counts: boolean })[] = [];
-	for (const pkg of PRIMITIVES) {
+	for (const pkg of COMMENTED_PACKAGES) {
 		const under = join(root, "packages", pkg);
 		if (!existsSync(under)) continue;
 		for (const { file, path } of sourceFiles(root, { under, names: SOURCE })) {
@@ -235,7 +239,7 @@ function changedLines(root: string, base: string): Map<string, number[]> {
 	const git = (...args: string[]): string =>
 		execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 	let file = "";
-	const paths = PRIMITIVES.map((pkg) => `packages/${pkg}`).filter((path) =>
+	const paths = COMMENTED_PACKAGES.map((pkg) => `packages/${pkg}`).filter((path) =>
 		existsSync(join(root, path)),
 	);
 	for (const line of git("diff", "-U0", "--diff-filter=d", base, "--", ...paths).split("\n")) {

@@ -3,9 +3,9 @@
   A panel displayed when the corresponding tab is active. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import type { OpenTUIElement } from "@sohedra/opentui/elements";
 	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { TabsPanelStore } from "@sohedra/primitives-core/tabs";
+	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 	import { usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { TabsRootContext } from "./tabs-context.js";

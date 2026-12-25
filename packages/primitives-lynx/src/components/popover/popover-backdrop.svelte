@@ -3,6 +3,7 @@
   An overlay displayed beneath the popover, over the whole screen. Renders a `<view>` element.
 -->
 <script lang="ts">
+	import { coverSize } from "../../foundation/portal/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
 	import type { PopoverBackdropProps } from "./popover-types.js";
 
@@ -15,7 +16,7 @@
 
 	// 4. Own wiring
 	// It covers the screen from the layer's origin; the user's `style` comes after, hiding last.
-	const cover = "position: absolute; left: 0; top: 0; width: 100vw; height: 100vh";
+	const cover = `position: absolute; left: 0; top: 0; ${coverSize()}`;
 
 	// Lynx answers a placement some frames after the popup mounts; the two show in the same frame.
 	// Not `visibility: hidden`, which would let a tap through to the page until then.

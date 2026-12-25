@@ -18,8 +18,7 @@ credits in `NOTICE`. Private.
   of the global's behavior, never over one that works. Its file's header gives the spec section and
   what it leaves out; its function carries a `@workaround` tag. What it catches goes to
   `reportCaught` (`src/fills/errors.ts`). A new subpath gets an entry per thread, a row in the
-  README, a row in the binding's missing-global table (`packages/lynx/src/wire/missing-globals.ts`),
-  its budget in `tests/package/entries.test.ts`' snapshot, and its types:
+  README, its budget in `tests/package/entries.test.ts`' snapshot, and its types:
   `pnpm -F @sohedra/lynx-polyfill generate` writes `types/generated/` from that snapshot's globals
   and TypeScript's `lib.webworker.d.ts`, never edited by hand; `exports` points the subpath's
   `types` at its file.

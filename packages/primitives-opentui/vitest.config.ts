@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => ({
 				fragments: "tree",
 				experimental: {
 					async: mode === "async",
-					customRenderer: "@sohedra/opentui/internal/renderer",
+					customRenderer: "@sohedra/svelte-opentui/internal/renderer",
 				},
 			},
 		}),
