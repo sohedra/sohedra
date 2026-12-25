@@ -2,54 +2,14 @@
 // to sub-pixels where its rectangle agrees), its size, and the list's scrollable extent.
 import type { TabsIndicatorMeasurement } from "@sohedra/primitives-core/tabs";
 
+import { getLayoutOffset } from "../../foundation/composite/index.js";
 import { getElementTransform } from "../../foundation/gesture/index.js";
-import {
-	getParentNode,
-	isHTMLElement,
-	isLastTraversableNode,
-	ownerWindow,
-} from "../../foundation/kernel/index.js";
+import { ownerWindow } from "../../foundation/kernel/index.js";
 import { getCssDimensions } from "../../foundation/position/index.js";
 
 // `offsetLeft`/`offsetTop` are rounded to whole pixels and the error can compound across the
 // offset parent chain.
 const MAX_LAYOUT_ROUNDING_ERROR = 2;
-
-function getCumulativeOffset(element: HTMLElement) {
-	let left = 0;
-	let top = 0;
-	let current: HTMLElement | null = element;
-	while (current != null) {
-		left += current.offsetLeft;
-		top += current.offsetTop;
-		const offsetParent = current.offsetParent as HTMLElement | null;
-		if (offsetParent != null) {
-			left += offsetParent.clientLeft;
-			top += offsetParent.clientTop;
-		}
-		current = offsetParent;
-	}
-	return { left, top };
-}
-
-/**
- * The element's layout offset within `ancestor`: immune to transforms, but whole pixels. The
- * scroll of containers between them is subtracted (scrolling moves the element on screen, not in
- * layout); the ancestor's own scroll isn't, as the indicator scrolls along with the tab.
- */
-function getLayoutOffset(element: HTMLElement, ancestor: HTMLElement) {
-	const elementOffset = getCumulativeOffset(element);
-	const ancestorOffset = getCumulativeOffset(ancestor);
-	let left = elementOffset.left - ancestorOffset.left - ancestor.clientLeft;
-	let top = elementOffset.top - ancestorOffset.top - ancestor.clientTop;
-	let node: Node | null = getParentNode(element);
-	while (isHTMLElement(node) && node !== ancestor && !isLastTraversableNode(node)) {
-		left -= node.scrollLeft;
-		top -= node.scrollTop;
-		node = getParentNode(node);
-	}
-	return { left, top };
-}
 
 // A `translate` longhand component in pixels: percentages of the border box, anything else that
 // isn't a plain number (`calc(…)`) as no translation.

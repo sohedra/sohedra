@@ -128,6 +128,26 @@ describe("Drawer.Viewport", () => {
 			}
 		});
 
+		it("dismisses on a flick from a scroll edge after the finger rested", async () => {
+			const onOpenChange = vi.fn();
+			await render(DrawerViewportCase, { content: "scroll-y", onOpenChange });
+			const scroll = page.getByTestId("scroll").element() as HTMLElement;
+			defineSize(scroll, { scrollHeight: 120, clientHeight: 40 });
+			defineSize(page.getByTestId("popup").element() as HTMLElement, { offsetHeight: 200 });
+			const restore = pointAt(() => scroll);
+			try {
+				fireTouch("touchstart", scroll, { ...touchAt(scroll, 0, 0), timeStamp: 1000 });
+				fireTouch("touchmove", scroll, { ...touchAt(scroll, 0, 50), timeStamp: 1200 });
+				fireTouch("touchend", scroll, { ...liftAt(scroll, 0, 50), timeStamp: 1216 });
+			} finally {
+				restore();
+			}
+			expect(onOpenChange).toHaveBeenCalledWith(
+				false,
+				expect.objectContaining({ reason: "swipe" }),
+			);
+		});
+
 		it.each([
 			[
 				"a bottom-edge scroll container with a touch swipe up",

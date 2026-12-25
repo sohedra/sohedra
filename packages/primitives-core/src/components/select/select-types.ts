@@ -405,8 +405,8 @@ export interface SelectSelectedIndexValue {
 
 /** What the selected index is given once, by its select. */
 export interface SelectSelectedIndexDeps {
-	/** The select's popup: whether it is open. */
-	readonly popup: { readonly open: boolean };
+	/** The select's popup: whether it is open, and whether it is still opening or closing. */
+	readonly popup: { readonly open: boolean; readonly transitionStatus: TransitionStatus };
 	/** The select's value. */
 	readonly value: SelectSelectedIndexValue;
 }

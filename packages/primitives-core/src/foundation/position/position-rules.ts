@@ -3,6 +3,7 @@
 
 import type {
 	Align,
+	FarEdges,
 	CollisionAvoidance,
 	OriginOffset,
 	Padding,
@@ -324,21 +325,21 @@ export function transformOrigin(input: TransformOriginInput): {
 }
 
 /**
- * A position measured from the far edges on the left and top sides, so a popup that changes size
- * grows away from its anchor. `container` is the area the popup is positioned in.
+ * The far edge a popup keeps on the left and top sides, so it grows away from its anchor when its
+ * size changes: how far that edge is from the near edge of the area it is positioned in.
  */
-export function measureFromFarEdges(
+export function farEdges(
 	side: PhysicalSide,
 	position: { readonly x: number; readonly y: number },
 	popup: Size,
-	container: Size,
-): { x: number; y: number; sideX: "left" | "right"; sideY: "top" | "bottom" } {
-	return {
-		x: side === "left" ? container.width - (position.x + popup.width) : position.x,
-		y: side === "top" ? container.height - (position.y + popup.height) : position.y,
-		sideX: side === "left" ? "right" : "left",
-		sideY: side === "top" ? "bottom" : "top",
-	};
+): FarEdges {
+	if (side === "left") {
+		return { right: position.x + popup.width };
+	}
+	if (side === "top") {
+		return { bottom: position.y + popup.height };
+	}
+	return {};
 }
 
 function sameOrigin(a: OriginOffset | undefined, b: OriginOffset | undefined) {
@@ -358,8 +359,9 @@ export function samePosition(a: MeasuredPosition, b: MeasuredPosition): boolean 
 		a.arrow?.x !== b.arrow?.x ||
 		a.arrow?.y !== b.arrow?.y ||
 		a.arrow?.centerOffset !== b.arrow?.centerOffset ||
-		a.sides?.sideX !== b.sides?.sideX ||
-		a.sides?.sideY !== b.sides?.sideY ||
+		(a.farEdges === undefined) !== (b.farEdges === undefined) ||
+		a.farEdges?.right !== b.farEdges?.right ||
+		a.farEdges?.bottom !== b.farEdges?.bottom ||
 		a.availableWidth !== b.availableWidth ||
 		a.availableHeight !== b.availableHeight ||
 		a.anchorWidth !== b.anchorWidth ||

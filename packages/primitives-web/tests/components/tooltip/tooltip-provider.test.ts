@@ -164,6 +164,26 @@ describe("Tooltip.Provider", () => {
 			await rest(100);
 			expect(text("Content Two")).not.toBe(null);
 		});
+
+		it.each([0, 100])("takes a timeout that changes to %s after the close", async (timeout) => {
+			const screen = await renderTwoTooltips({ timeout: 400 });
+
+			fakeHover(trigger("One"));
+			await rest(100);
+			expect(text("Content One")).not.toBe(null);
+			fakeLeave(trigger("One"));
+			await rest(0);
+			expect(text("Content One")).toBe(null);
+
+			await screen.rerender({ providerProps: { delay: 100, timeout } });
+			await rest(timeout);
+
+			fakeHover(trigger("Two"));
+			await rest(0);
+			expect(text("Content Two")).toBe(null);
+			await rest(100);
+			expect(text("Content Two")).not.toBe(null);
+		});
 	});
 
 	describe("when a member unmounts", () => {

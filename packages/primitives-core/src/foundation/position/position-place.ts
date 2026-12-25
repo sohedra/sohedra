@@ -44,7 +44,7 @@ export async function place(request: PlaceRequest, measure: PositionMeasure): Pr
 		anchorHidden: Boolean(data.middlewareData.hide?.referenceHidden),
 		arrow: arrow ? { x: arrow.x, y: arrow.y, centerOffset: arrow.centerOffset } : null,
 		...measured,
-		sides: data.middlewareData.adaptiveOrigin as MeasuredPosition["sides"],
+		farEdges: data.middlewareData.adaptiveOrigin as MeasuredPosition["farEdges"],
 	};
 	return { position, requested, rendered: data.placement as Placement };
 }

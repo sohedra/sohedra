@@ -148,10 +148,20 @@ describe("ComboboxStore", () => {
 				}
 			});
 
-			it("takes the text as an autocomplete's input value", () => {
+			it("takes the text as the value of an autocomplete whose input is in the popup", () => {
 				const { store } = createAutocomplete({ items: ["alpha"] });
+				store.elements.setInput(element("input"), true);
+				flushSync();
 				expect(store.inputTextSet("alp", noLabel, event("input"))).toBe(true);
 				expect(store.inputValue).toBe("alp");
+			});
+
+			it("ignores the text while an autocomplete's own input submits the value", () => {
+				const { store } = createAutocomplete({ items: ["alpha"], defaultValue: "al" });
+				store.elements.setInput(element("input"), false);
+				flushSync();
+				expect(store.inputTextSet("alp", noLabel, event("input"))).toBe(false);
+				expect(store.inputValue).toBe("al");
 			});
 		});
 

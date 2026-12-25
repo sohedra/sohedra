@@ -1,19 +1,46 @@
 import type { MoveAxes } from "@sohedra/primitives-core/foundation/move";
 
-import { getComputedStyle } from "../kernel/index.js";
+import {
+	getComputedStyle,
+	getParentNode,
+	isHTMLElement,
+	isLastTraversableNode,
+} from "../kernel/index.js";
 
-function getOffset(ancestor: HTMLElement, element: HTMLElement, side: "left" | "top"): number {
-	const propName = side === "left" ? "offsetLeft" : "offsetTop";
-	let result = 0;
-	let current = element;
-	while (current.offsetParent) {
-		result += current[propName];
-		if (current.offsetParent === ancestor) {
-			break;
+function getCumulativeOffset(element: HTMLElement) {
+	let left = 0;
+	let top = 0;
+	let current: HTMLElement | null = element;
+	while (current != null) {
+		left += current.offsetLeft;
+		top += current.offsetTop;
+		const offsetParent = current.offsetParent as HTMLElement | null;
+		if (offsetParent != null) {
+			left += offsetParent.clientLeft;
+			top += offsetParent.clientTop;
 		}
-		current = current.offsetParent as HTMLElement;
+		current = offsetParent;
 	}
-	return result;
+	return { left, top };
+}
+
+/**
+ * The element's layout offset within `ancestor`: immune to transforms, but whole pixels. The
+ * scroll of containers between them is subtracted (scrolling moves the element on screen, not in
+ * layout); the ancestor's own scroll isn't.
+ */
+export function getLayoutOffset(element: HTMLElement, ancestor: HTMLElement) {
+	const elementOffset = getCumulativeOffset(element);
+	const ancestorOffset = getCumulativeOffset(ancestor);
+	let left = elementOffset.left - ancestorOffset.left - ancestor.clientLeft;
+	let top = elementOffset.top - ancestorOffset.top - ancestor.clientTop;
+	let node: Node | null = getParentNode(element);
+	while (isHTMLElement(node) && node !== ancestor && !isLastTraversableNode(node)) {
+		left -= node.scrollLeft;
+		top -= node.scrollTop;
+		node = getParentNode(node);
+	}
+	return { left, top };
 }
 
 function getStyles(element: HTMLElement) {
@@ -49,7 +76,7 @@ export function scrollIntoViewIfNeeded(
 	const isOverflowingY = scrollContainer.clientHeight < scrollContainer.scrollHeight;
 
 	if (isOverflowingX && orientation !== "vertical") {
-		const offsetLeft = getOffset(scrollContainer, element, "left");
+		const offsetLeft = getLayoutOffset(element, scrollContainer).left;
 		const container = getStyles(scrollContainer);
 		const item = getStyles(element);
 		// Aligns the right edges when the item overflows on the right.
@@ -81,7 +108,7 @@ export function scrollIntoViewIfNeeded(
 	}
 
 	if (isOverflowingY && orientation !== "horizontal") {
-		const offsetTop = getOffset(scrollContainer, element, "top");
+		const offsetTop = getLayoutOffset(element, scrollContainer).top;
 		const container = getStyles(scrollContainer);
 		const item = getStyles(element);
 		if (offsetTop - item.scrollMarginTop < scrollContainer.scrollTop + container.scrollPaddingTop) {

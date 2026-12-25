@@ -140,6 +140,18 @@ describe("positionMeasure", () => {
 		});
 	});
 
+	describe("arrow", () => {
+		it("measures nothing without an Arrow", async () => {
+			const state = createState({ x: 1, y: 2, width: 10, height: 20 }, floatingRect as never);
+			const place = vi.fn();
+			await positionMeasure(DEFAULTS).arrow.measure(state, place);
+			expect(state.platform.getDimensions).not.toHaveBeenCalled();
+			expect(place).toHaveBeenCalledWith(
+				expect.objectContaining({ present: false, size: { width: 0, height: 0 } }),
+			);
+		});
+	});
+
 	describe("the adaptive origin", () => {
 		it("adds its far-edge step only when a Viewport asks for it", () => {
 			expect(positionMeasure(DEFAULTS).last).toBe(null);
@@ -168,7 +180,28 @@ describe("positionMeasure", () => {
 					y: 9,
 					elements: { ...state.elements, floating },
 				});
-				expect(result).toEqual({ x: 7, y: 9, data: { sideX: "left", sideY: "top" } });
+				expect(result).toEqual({ x: 7, y: 9, data: {} });
+			} finally {
+				floating.remove();
+			}
+		});
+
+		it("keeps the far edge, on a device pixel, while the popup has a transition", async () => {
+			const step = positionMeasure({ ...DEFAULTS, adaptiveOrigin: true }).last!;
+			const floating = document.createElement("div");
+			floating.style.transition = "opacity 1s";
+			document.body.append(floating);
+			vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
+			try {
+				const state = createState({ x: 1, y: 2, width: 10, height: 20 }, floatingRect as never);
+				const result = await step.fn({
+					...state,
+					x: 7.3,
+					y: 9.1,
+					placement: "left",
+					elements: { ...state.elements, floating },
+				});
+				expect(result).toEqual({ x: 7.5, y: 9, data: { right: 12.5 } });
 			} finally {
 				floating.remove();
 			}

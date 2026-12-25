@@ -43,6 +43,7 @@
 	// The size last measured (height, scroll height, width, scroll width), so the resize
 	// observer's first delivery can skip a measurement the mount already made.
 	const lastMeasured = [Number.NaN, Number.NaN, Number.NaN, Number.NaN];
+	let measured = false;
 
 	/** Measures the viewport, places the thumbs and gives the store the settled values. */
 	function measure() {
@@ -50,6 +51,16 @@
 		if (!viewport) {
 			return;
 		}
+		// Reading layout in hidden content makes the browser lay it out: the resize observer measures
+		// it once it shows.
+		if (
+			!measured &&
+			typeof viewport.checkVisibility === "function" &&
+			!viewport.checkVisibility()
+		) {
+			return;
+		}
+		measured = true;
 		const rtl = direction.current === "rtl";
 		const metrics = measureScrollArea(viewport, scrollArea, rtl);
 		lastMeasured[0] = metrics.clientHeight;
@@ -101,7 +112,7 @@
 				// The first delivery repeats the mount's measurement, unless the size changed since.
 				if (!initialized) {
 					initialized = true;
-					if (sizeUnchanged(viewport)) {
+					if (measured && sizeUnchanged(viewport)) {
 						return;
 					}
 				}

@@ -253,7 +253,7 @@ export function useDrawerSwipe(swipe: SwipeDismissal, options: DrawerSwipeOption
 		// With no element following the drag, a touch keeps its travel from the start too.
 		if (start && (fromEdge || (isTouchLike(event) && !trackDrag()))) {
 			// Keeps the travel between the touch and the move that started the swipe (a quick flick).
-			session.anchor(start);
+			session.anchor(start, trackDrag() ? undefined : session.pendingStartTime);
 			session.lastMove = start;
 		} else {
 			session.fromScrollable = false;
@@ -324,6 +324,7 @@ export function useDrawerSwipe(swipe: SwipeDismissal, options: DrawerSwipeOption
 		}
 		session.pending = true;
 		session.pendingStart = position;
+		session.pendingStartTime = event.timeStamp;
 		session.fromScrollable = false;
 		sawPrimaryButtons = !("touches" in event);
 		touchAxis =

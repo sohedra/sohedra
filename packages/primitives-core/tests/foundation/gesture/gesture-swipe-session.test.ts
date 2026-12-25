@@ -111,6 +111,25 @@ describe("anchorSwipeSession", () => {
 		const session = anchorSwipeSession(begun(), { x: 3, y: 4 });
 		expect(session.track).toMatchObject({ start: { x: 3, y: 4 }, firstMove: false });
 		expect(session.track?.cancelBaseline).toEqual({ x: 3, y: 4 });
+		expect(session.startTime).toBe(1000);
+	});
+
+	it("times the drag from the press when given its time", () => {
+		const pressed = anchorSwipeSession(begun(), { x: 10, y: 10 }, 984);
+		expect(pressed.startTime).toBe(984);
+		const moved = advanceSwipeSession(
+			pressed,
+			{ x: 10, y: 30 },
+			{ x: 0, y: 20 },
+			DOWN,
+			1000,
+			false,
+		).session;
+		expect(swipeSessionReleaseVelocity(moved, 1016).releaseVelocityY).toBeCloseTo(20 / 16);
+	});
+
+	it("keeps its own time when the press has no usable one", () => {
+		expect(anchorSwipeSession(begun(), { x: 10, y: 10 }, 0).startTime).toBe(1000);
 	});
 
 	it("leaves an idle session alone", () => {

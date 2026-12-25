@@ -1,6 +1,6 @@
 // Autocomplete.Root: commits a keyboard selection, restores trigger focus, and preserves it on
-// reopen; preserves the typed value when the popup is dismissed with Escape; should handle browser
-// autofill; ignores hidden-input autofill when readOnly; opens the list with the arrow keys but…
+// reopen; preserves the typed value when the popup is dismissed with Escape; takes browser
+// autofill only while its hidden input submits the value; opens the list with the arrow keys but…
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
@@ -32,6 +32,35 @@ describe("Autocomplete.Root", () => {
 			portalProps: { keepMounted: true },
 			popupProps: { "aria-label": "Commands" },
 		});
+
+		/** The Field's autocomplete with its input inside the kept-mounted popup. */
+		const inField = (rootProps: Record<string, unknown>) => ({
+			field: { name: "auto" },
+			tree: { ...insidePopup({ defaultValue: "", ...rootProps }), items: alphaBeta },
+		});
+
+		it("takes browser autofill on the hidden input", async () => {
+			await render(AutocompleteFrame, inField({}));
+
+			changeValue(hiddenInput(document, "text"), "beta");
+			await settle();
+
+			expect(page.getByTestId("trigger").element()).toHaveTextContent("beta");
+		});
+
+		it.each([{ readOnly: true }, { disabled: true }])(
+			"ignores hidden-input autofill with %o",
+			async (props) => {
+				const onValueChange = vi.fn();
+				await render(AutocompleteFrame, inField({ ...props, onValueChange }));
+
+				changeValue(hiddenInput(document, "text"), "beta");
+				await settle();
+
+				expect(onValueChange).not.toHaveBeenCalled();
+				expect(page.getByTestId("trigger").element()).toHaveTextContent("");
+			},
+		);
 
 		it("commits a keyboard selection, restores trigger focus, and preserves it on reopen", async () => {
 			await render(AutocompleteTree, insidePopup({ autoHighlight: true }));
@@ -94,40 +123,18 @@ describe("Autocomplete.Root", () => {
 		});
 	});
 
-	it("should handle browser autofill", async () => {
-		await render(AutocompleteFrame, {
-			field: { name: "auto" },
-			tree: { rendered: alphaBeta, rootProps: { defaultValue: "" } },
-		});
-
-		// Hidden inputs are rendered without a name for selectionMode='none', but Field provides the form input.
-		// Simulate browser autofill by changing the hidden field control input for this Field.
-		const hidden = page
-			.getByRole("textbox", {
-				includeHidden: true,
-			})
-			.element();
-		changeValue(hidden, "beta");
-		await settle();
-
-		const input = page.getByTestId("input").element() as HTMLInputElement;
-		expect(input.value).toBe("beta");
-	});
-
-	it("ignores hidden-input autofill when readOnly", async () => {
+	it("ignores hidden-input autofill while its own input submits the value", async () => {
 		const onValueChange = vi.fn();
 		await render(AutocompleteFrame, {
 			field: { name: "auto" },
-			tree: { rendered: alphaBeta, rootProps: { defaultValue: "", readOnly: true, onValueChange } },
+			tree: { rendered: alphaBeta, rootProps: { defaultValue: "al", onValueChange } },
 		});
 
-		const hidden = page.getByRole("textbox", { includeHidden: true }).element() as HTMLInputElement;
-		changeValue(hidden, "beta");
+		changeValue(hiddenInput(document, "text"), "beta");
 		await settle();
 
-		const input = page.getByTestId("input").element() as HTMLInputElement;
 		expect(onValueChange).not.toHaveBeenCalled();
-		expect(input.value).toBe("");
+		expect(page.getByTestId("input").element()).toHaveValue("al");
 	});
 
 	it("opens the list with the arrow keys but does not commit on item press when readOnly", async () => {
@@ -203,22 +210,6 @@ describe("Autocomplete.Root", () => {
 		});
 
 		expect(page.getByTestId("input").element()).toHaveAttribute("aria-autocomplete", "none");
-	});
-
-	it("ignores hidden-input autofill when disabled", async () => {
-		const onValueChange = vi.fn();
-		await render(AutocompleteFrame, {
-			field: { name: "auto" },
-			tree: { rendered: alphaBeta, rootProps: { defaultValue: "", disabled: true, onValueChange } },
-		});
-
-		const hidden = page.getByRole("textbox", { includeHidden: true }).element() as HTMLInputElement;
-		changeValue(hidden, "beta");
-		await settle();
-
-		const input = page.getByTestId("input").element() as HTMLInputElement;
-		expect(onValueChange).not.toHaveBeenCalled();
-		expect(input.value).toBe("");
 	});
 
 	it("should pass autoComplete to the visible input", async () => {

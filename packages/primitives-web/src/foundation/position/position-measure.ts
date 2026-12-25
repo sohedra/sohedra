@@ -2,12 +2,13 @@
 // unpositioned popup its strategy as the measurement starts, and the DOM reads core's steps ask for.
 import { platform, type Middleware, type Platform } from "@floating-ui/dom";
 import {
+	farEdges,
 	getSide,
-	measureFromFarEdges,
 	type PositionMeasure,
+	roundToDevicePixels,
 } from "@sohedra/primitives-core/foundation/position";
 
-import { ownerDocument, ownerWindow } from "../kernel/index.js";
+import { getComputedStyle, ownerWindow } from "../kernel/index.js";
 import { PositionerCssVariables } from "./position-attributes.js";
 import type { MeasureOptions } from "./position-types.js";
 
@@ -23,6 +24,8 @@ const measureWithStrategy: Platform = {
 		return platform.getElementRects.call(this, elements);
 	},
 };
+
+const NO_SIZE = { width: 0, height: 0 };
 
 /** The device pixel ratio of the element's window; 1 when it reports none. */
 export function getDevicePixelRatio(element: Element): number {
@@ -59,15 +62,12 @@ export function positionMeasure(options: MeasureOptions): PositionMeasure {
 					? { width: arrowElement.clientWidth || 0, height: arrowElement.clientHeight || 0 }
 					: null;
 			},
-			// Without an Arrow part an empty element is measured.
 			async measure(state, place) {
-				const realElement = options.arrowElement;
-				const element = realElement || ownerDocument(state.elements.floating).createElement("div");
+				const arrowElement = options.arrowElement;
 				const positionerElement: HTMLElement = state.elements.floating;
-				const size = await state.platform.getDimensions(element);
 				return place({
-					present: realElement != null,
-					size,
+					present: arrowElement != null,
+					size: arrowElement ? await state.platform.getDimensions(arrowElement) : NO_SIZE,
 					popupClient: {
 						width: positionerElement.clientWidth,
 						height: positionerElement.clientHeight,
@@ -99,37 +99,17 @@ export function positionMeasure(options: MeasureOptions): PositionMeasure {
 	};
 }
 
-// With a transition on the positioner, places it from the right and bottom edges on the left and
-// top sides, so a size change grows away from the anchor.
+// With a transition on the positioner, keeps its far edge on the left and top sides, so a size
+// change grows away from the anchor.
 const adaptiveOriginMiddleware: Middleware = {
 	name: "adaptiveOrigin",
-	async fn(state) {
-		const { x: rawX, y: rawY, rects, elements, platform, strategy, placement } = state;
+	fn({ x, y, rects, elements, placement }) {
 		const positionerElement = elements.floating;
-		const win = ownerWindow(positionerElement);
-		const duration = win.getComputedStyle(positionerElement).transitionDuration;
-		if (duration === "0s" || duration === "") {
-			return { x: rawX, y: rawY, data: { sideX: "left", sideY: "top" } };
-		}
-		const offsetParent = await platform.getOffsetParent?.(positionerElement);
-		let container = { width: 0, height: 0 };
-		if (strategy === "fixed" && win.visualViewport) {
-			container = { width: win.visualViewport.width, height: win.visualViewport.height };
-		} else if (offsetParent === win) {
-			const doc = ownerDocument(positionerElement);
-			container = {
-				width: doc.documentElement.clientWidth,
-				height: doc.documentElement.clientHeight,
-			};
-		} else if (await platform.isElement?.(offsetParent)) {
-			container = await platform.getDimensions(offsetParent as Element);
-		}
-		const { x, y, sideX, sideY } = measureFromFarEdges(
-			getSide(placement),
-			{ x: rawX, y: rawY },
-			rects.floating,
-			container,
-		);
-		return { x, y, data: { sideX, sideY } };
+		const ratio = getDevicePixelRatio(positionerElement);
+		const position = { x: roundToDevicePixels(x, ratio), y: roundToDevicePixels(y, ratio) };
+		const duration = getComputedStyle(positionerElement).transitionDuration;
+		const animated = duration !== "0s" && duration !== "";
+		const data = animated ? farEdges(getSide(placement), position, rects.floating) : {};
+		return { ...position, data };
 	},
 };

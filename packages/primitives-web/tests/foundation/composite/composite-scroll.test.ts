@@ -11,6 +11,8 @@ interface Fixture {
 	readonly containerStyle?: Partial<CSSStyleDeclaration>;
 	readonly item?: Record<string, number>;
 	readonly itemStyle?: Partial<CSSStyleDeclaration>;
+	/** The item is positioned against the page: the container has no `position`. */
+	readonly staticContainer?: boolean;
 }
 
 interface Case extends Fixture {
@@ -59,7 +61,7 @@ function setup(options: Fixture) {
 		offsetWidth: 20,
 		offsetHeight: 20,
 		...options.item,
-		offsetParent: container,
+		offsetParent: options.staticContainer ? document.body : container,
 		scrollTo: vi.fn(),
 	});
 	return { item, scrollTo };
@@ -157,6 +159,19 @@ describe("scrollIntoViewIfNeeded", () => {
 			item: { offsetLeft: 190, offsetTop: 190 },
 			orientation: "horizontal",
 			expected: { left: 110, top: 100 },
+		},
+		{
+			name: "measures the item from a container that isn't its offset parent",
+			staticContainer: true,
+			container: { offsetLeft: 400, offsetTop: 400 },
+			item: { offsetLeft: 404, offsetTop: 404 },
+			expected: { left: 4, top: 4 },
+		},
+		{
+			name: "leaves out where a positioned container sits on the page",
+			container: { offsetLeft: 400, offsetTop: 400 },
+			item: { offsetLeft: 4, offsetTop: 4 },
+			expected: { left: 4, top: 4 },
 		},
 		{
 			name: "doesn't scroll an axis that doesn't overflow",

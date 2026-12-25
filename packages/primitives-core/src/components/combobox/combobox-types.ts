@@ -282,6 +282,8 @@ export interface ComboboxChipsState {}
 export interface ComboboxChipState {
 	/** Whether the component should ignore user interaction. */
 	disabled: boolean;
+	/** Whether the user is unable to remove the chip. */
+	readOnly: boolean;
 }
 
 /** The state of Combobox.ChipRemove. */
