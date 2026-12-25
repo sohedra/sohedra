@@ -471,6 +471,8 @@ class ComponentFile extends EditedFile {
 const MODULE_START = '<script module lang="ts">';
 // On a line of its own, after a comment at the file's end.
 const MODULE_END = "\n</script>";
+/** Stands for `</script` in a module, where it would end the script, and is as long. */
+const SCRIPT_END = "<\uE000script";
 
 /** A module, which Svelte's parser reads as a component's script. */
 class ModuleFile extends EditedFile {
@@ -479,8 +481,8 @@ class ModuleFile extends EditedFile {
 	}
 
 	protected tree(): Node {
-		// In a string it would end the script.
-		const code = this.text.slice(this.code.start, this.code.end).replace(/<\/script/g, "<_script");
+		const written = this.text.slice(this.code.start, this.code.end);
+		const code = written.replaceAll("</script", SCRIPT_END);
 		try {
 			return parsed(MODULE_START + code + MODULE_END);
 		} catch (error) {
@@ -564,8 +566,9 @@ function membersRead(node: Node, parents: readonly Node[]): string[] {
 
 function memberName({ computed, property }: Node): string | null {
 	if (computed !== true) return identifierName(property);
-	const isText = isNode(property) && property.type === "Literal";
-	return isText && typeof property["value"] === "string" ? property["value"] : null;
+	if (!isNode(property) || property.type !== "Literal") return null;
+	const { value } = property;
+	return typeof value === "string" ? value.replaceAll(SCRIPT_END, "</script") : null;
 }
 
 /** The names `node` gives a new value. */

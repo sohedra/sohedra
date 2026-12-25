@@ -2,6 +2,7 @@ import { rspack } from "@rsbuild/core";
 import { describe, expect, it } from "@rstest/core";
 
 import mainThreadFunctionsLoader, {
+	mainThreadFunctionsModuleSource,
 	mainThreadFunctionsSource,
 } from "../../src/build/loaders/main-thread-function-loader.ts";
 
@@ -128,6 +129,16 @@ describe("A component", () => {
 const idOf = (code: string, name: string): string | undefined => {
 	return new RegExp(`${name}\\(("[^"]+")`).exec(code)?.[1];
 };
+
+describe("A module", () => {
+	it("has its strings as written in what a function captures", () => {
+		const source = `const tags = {}; export const f = () => { "main thread"; tags["</script>"]; };`;
+		const options = { isMainThread: false, isReplaceable: false, valueFrom: "v", bodiesFrom: "b" };
+		const own = new rspack.sources.RawSource(source);
+		const text = mainThreadFunctionsModuleSource(own, "src/tags.ts", options).source().toString();
+		expect(text).toContain(`{ tags: tags && { "</script>": tags["</script>"] } }`);
+	});
+});
 
 describe("What a main-thread function gives to runOnBackground", () => {
 	it.each([

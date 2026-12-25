@@ -21,7 +21,6 @@ const { OriginalSource } = rspack.sources;
 
 const SCRIPT = /\.[cm]?[jt]s$/;
 const COMPONENT = /\.svelte$/;
-const RUNES_MODULE = /\.svelte(?:\.[^./\\]+)*\.[jt]s$/;
 /** Each thread has files of its own in these, which its export condition picks. */
 const BY_CONDITION = /^(?:svelte|esm-env|@sohedra\/svelte-lynx)(?:\/|$)/;
 
@@ -104,7 +103,7 @@ export function svelteLynx(): Plugin {
 			const edited = isInPackage(file)
 				? source
 				: mainThreadFunctionsModuleSource(source, path.relative(root, file), thread.functions);
-			if (!RUNES_MODULE.test(file)) return edited === source ? null : result(edited);
+			if (!isRunesModule(file)) return edited === source ? null : result(edited);
 			const { code: script } = await transformWithOxc(textOf(edited), file, {
 				lang: file.endsWith("ts") ? "ts" : "js",
 				typescript: { onlyRemoveTypeImports: true },
@@ -139,7 +138,12 @@ function isInPackage(file: string): boolean {
 }
 
 function withoutQuery(id: string): string {
-	return id.replace(/[?#].*$/, "");
+	return id.split(/[?#]/, 1)[0] ?? id;
+}
+
+/** Whether `file` is a module with runes: `count.svelte.ts`, `count.svelte.test.ts`. */
+function isRunesModule(file: string): boolean {
+	return /\.[jt]s$/.test(file) && path.basename(file).includes(".svelte.");
 }
 
 function sourcemapOf(source: Rspack.sources.Source): { sourcemap?: object } {
