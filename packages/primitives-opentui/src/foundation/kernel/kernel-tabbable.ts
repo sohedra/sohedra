@@ -1,6 +1,8 @@
 // Tab in the terminal: OpenTUI has no Tab order, so the platform keeps one over the whole app, in
-// tree order. An element keeps the key by preventing its default.
+// tree order. An element keeps the key by preventing its default, or by stopping it where OpenTUI is
+// still to act on it.
 import type { CliRenderer, KeyEvent, Renderable } from "@opentui/core";
+import { elementOf } from "@sohedra/svelte-opentui";
 
 /** What says that a focusable element is no tab stop now, as an item of a roving group is. */
 const skipped = new WeakMap<Renderable, () => boolean>();
@@ -21,6 +23,18 @@ function tabStops(container: Renderable): Renderable[] {
 		const isStop = child.focusable && !skipped.get(child as Renderable)?.();
 		return isStop ? [child as Renderable, ...inside] : inside;
 	});
+}
+
+/**
+ * Whether `focused` types Tab itself: a terminal in the app, or an editor whose `traits` capture it.
+ * OpenTUI doesn't mark a key such an element used.
+ */
+function takesTab(focused: Renderable | null): boolean {
+	if (focused === null) return false;
+	if (elementOf(focused)?.tag === "embedded-terminal") return true;
+	// Boundary: only OpenTUI's editors have traits.
+	const { traits } = focused as { traits?: { capture?: readonly string[] } };
+	return traits?.capture?.includes("tab") ?? false;
 }
 
 /** Moves focus to the next tab stop, or the one before with Shift, around the ends of the app. */
@@ -47,9 +61,12 @@ export function moveFocusOnTab(renderer: CliRenderer): void {
 		const key = waiting;
 		waiting = null;
 		if (!key || key.defaultPrevented || key.propagationStopped) return;
+		if (takesTab(renderer.currentFocusedRenderable as Renderable | null)) return;
 		moveFocus(renderer, key.shift);
 	}
 
+	// What is pasted right after Tab is for the element it moves to.
+	renderer.keyInput.prependListener("paste", settle);
 	renderer.keyInput.prependListener("keypress", (key: KeyEvent) => {
 		settle();
 		if (key.name !== "tab" || key.ctrl || key.meta || key.option) return;

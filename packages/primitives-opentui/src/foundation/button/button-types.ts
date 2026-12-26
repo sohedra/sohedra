@@ -5,8 +5,11 @@ import type { Props } from "../kernel/index.js";
 /** What presses a part: a click with the main button, or Enter or Space. */
 export type PressEvent = KeyEvent | MouseEvent;
 
-/** A pressable part's options: its box's, and what hears the press. */
-export type PressableAttributes<Attributes> = Attributes & {
+/**
+ * A pressable part's options: its box's, and what hears the press. Whether it takes focus follows
+ * from whether it is disabled.
+ */
+export type PressableAttributes<Attributes> = Omit<Attributes, "focusable"> & {
 	/** Called when the part is pressed, by the mouse or by Enter or Space. Not while it is disabled. */
 	onPress?: ((event: PressEvent) => void) | undefined;
 };
