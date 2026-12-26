@@ -17,10 +17,15 @@ export type ConformanceWrapperProps = {
 };
 
 /** The parts a part is placed in, which its component's tests write. */
-export type ConformanceWrapper = "popover" | "switch-thumb" | "tabs";
+export type ConformanceWrapper = "meter" | "popover" | "progress" | "switch-thumb" | "tabs";
 
 /** A part as the conformance suite sees it. */
 export interface ConformanceSetup<State> {
+	/**
+	 * The element it renders.
+	 * @default "view"
+	 */
+	readonly tag?: "text" | undefined;
 	/** The parts it must be placed in, rendered around it. */
 	readonly wrapper?: ConformanceWrapper;
 	/** Props the part always gets. */
@@ -70,9 +75,9 @@ export function describeConformance<State>(name: string, setup: ConformanceSetup
 			resetLogs();
 		});
 
-		it("renders a view, with the user's attributes on it", async () => {
+		it("renders its element, with the user's attributes on it", async () => {
 			await renderPart({ partProps: { "accessibility-label": "Label" } });
-			expect(part().tag).toBe("view");
+			expect(part().tag).toBe(setup.tag ?? "view");
 			expect(part().attribute("accessibility-label")).toBe("Label");
 		});
 
@@ -112,8 +117,8 @@ export function describeConformance<State>(name: string, setup: ConformanceSetup
 		});
 
 		it("renders the user's element in place of its own", async () => {
-			await renderPart({ render: "text", partProps: { class: "a" } });
-			expect(part().tag).toBe("text");
+			await renderPart({ render: "scroll-view", partProps: { class: "a" } });
+			expect(part().tag).toBe("scroll-view");
 			expect(part().attribute("class")).toContain("a");
 			expect(part().attribute("data-on")).toBe(String(state !== undefined));
 			expect(part()).toHaveTextContent(state ? "on" : "off");

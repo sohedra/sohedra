@@ -2,6 +2,7 @@
 	"mirror": {
 		"src/components/button/button-attributes.ts": "Data attributes are the web's styling hooks.",
 		"src/components/popover/popover-attributes.ts": "Data attributes and CSS variables are the web's styling hooks.",
+		"src/components/progress/progress-attributes.ts": "Data attributes are the web's styling hooks.",
 		"src/components/separator/separator-attributes.ts": "Data attributes are the web's styling hooks.",
 		"src/components/switch/switch-attributes.ts": "Data attributes are the web's styling hooks.",
 		"src/components/tabs/tabs-attributes.ts": "Data attributes and CSS variables are the web's styling hooks.",

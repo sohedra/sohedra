@@ -25,14 +25,14 @@ Which primitives package has which component, made from their `src/components/` 
 | input              |        | yes   |        |           |
 | menu               | yes    | yes   |        |           |
 | menubar            | yes    | yes   |        |           |
-| meter              | yes    | yes   |        |           |
+| meter              | yes    | yes   | yes    | yes       |
 | navigation-menu    | yes    | yes   |        |           |
 | number-field       | yes    | yes   |        |           |
 | otp-field          | yes    | yes   |        |           |
 | password-field     | yes    | yes   |        |           |
 | popover            | yes    | yes   | yes    | yes       |
 | preview-card       | yes    | yes   |        |           |
-| progress           | yes    | yes   |        |           |
+| progress           | yes    | yes   | yes    | yes       |
 | radio              | yes    | yes   |        |           |
 | radio-group        | yes    | yes   |        |           |
 | scroll-area        | yes    | yes   |        |           |

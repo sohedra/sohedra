@@ -1,7 +1,7 @@
 // `describeConformance`: the contract every part on a box keeps in the terminal, as on the web:
 // extra options, `bind:ref`, attachments, the `render` and `children` snippets, and the user's
 // press before the part's own. A terminal has no `class` or `style`.
-import { BoxRenderable, ScrollBoxRenderable } from "@opentui/core";
+import { BoxRenderable, ScrollBoxRenderable, TextRenderable } from "@opentui/core";
 import type { TestRendererSetup } from "@opentui/core/testing";
 import { resetLogs, type SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
@@ -28,6 +28,8 @@ export interface ConformanceControls {
 export interface ConformanceSetup<State> {
 	/** The part, a component whatever its props. */
 	readonly part: unknown;
+	/** Whether it renders a text, whose content is words alone. */
+	readonly isText?: boolean | undefined;
 	/** The parts it must be placed in, rendered around it. */
 	readonly wrapper?: Component<ConformanceWrapperProps>;
 	/** Props the part always gets. */
@@ -66,6 +68,7 @@ export function describeConformance<State>(name: string, setup: ConformanceSetup
 				wrapper: setup.wrapper,
 				stateProps: state?.on ?? {},
 				isOn: (value: unknown) => state?.isOn(value as State) ?? false,
+				isText: setup.isText,
 				refs,
 				controls,
 				...others,
@@ -85,8 +88,8 @@ export function describeConformance<State>(name: string, setup: ConformanceSetup
 		});
 
 		it("renders a box with the user's options, and gives its children its state", async () => {
-			const { box, frame } = await renderPart({ partProps: { paddingLeft: 2 } });
-			expect(box()).toBeInstanceOf(BoxRenderable);
+			const { box, frame } = await renderPart({ partProps: { marginLeft: 2 } });
+			expect(box()).toBeInstanceOf(setup.isText ? TextRenderable : BoxRenderable);
 			expect(frame).toContain(shown);
 		});
 

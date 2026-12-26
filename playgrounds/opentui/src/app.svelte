@@ -4,6 +4,7 @@
 
 	import ButtonDemo from "./primitives/button-demo.svelte";
 	import PopoverDemo from "./primitives/popover-demo.svelte";
+	import ProgressDemo from "./primitives/progress-demo.svelte";
 	import SwitchDemo from "./primitives/switch-demo.svelte";
 	import TabsDemo from "./primitives/tabs-demo.svelte";
 	import ToggleDemo from "./primitives/toggle-demo.svelte";
@@ -11,6 +12,7 @@
 	const demos = [
 		{ name: "Button", Demo: ButtonDemo },
 		{ name: "Popover", Demo: PopoverDemo },
+		{ name: "Progress", Demo: ProgressDemo },
 		{ name: "Switch", Demo: SwitchDemo },
 		{ name: "Tabs", Demo: TabsDemo },
 		{ name: "Toggle", Demo: ToggleDemo },
@@ -26,7 +28,7 @@
 >
 	<Tabs.List width={12} border={["right"]}>
 		{#each demos as { name } (name)}
-			<Tabs.Tab value={name}>
+			<Tabs.Tab value={name} id={`demo-${name}`}>
 				{#snippet render({ props, state, children })}
 					<box {...props} backgroundColor={state.active ? "#334155" : undefined}>
 						{@render children?.()}

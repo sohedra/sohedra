@@ -9,6 +9,7 @@
 
 	import ButtonDemo from "./button-demo.svelte";
 	import PopoverDemo from "./popover-demo.svelte";
+	import ProgressDemo from "./progress-demo.svelte";
 	import SwitchDemo from "./switch-demo.svelte";
 	import TabsDemo from "./tabs-demo.svelte";
 	import ToggleDemo from "./toggle-demo.svelte";
@@ -16,6 +17,7 @@
 	const demos = [
 		{ name: "Button", Demo: ButtonDemo },
 		{ name: "Popover", Demo: PopoverDemo },
+		{ name: "Progress", Demo: ProgressDemo },
 		{ name: "Switch", Demo: SwitchDemo },
 		{ name: "Tabs", Demo: TabsDemo },
 		{ name: "Toggle", Demo: ToggleDemo },

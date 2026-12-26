@@ -1,0 +1,26 @@
+// Meter on Lynx: the indicator's width and the text follow the value, and a screen reader hears it.
+import { render, screen } from "@sohedra/svelte-lynx/testing";
+import { describe, expect, it } from "vitest";
+
+import MeterDemo from "./fixtures/meter-demo.svelte";
+
+const root = () => screen.getByTestId("root");
+const width = () => screen.getByTestId("indicator").style("width");
+
+describe("Meter", () => {
+	it("follows its value", async () => {
+		const { rerender } = await render(MeterDemo, { props: { value: 40 } });
+		expect(width()).toBe("40%");
+		expect(screen.getByTestId("value")).toHaveTextContent("40%");
+		expect(root().attribute("accessibility-value")).toBe("40%");
+		await rerender({ value: 250 });
+		expect(width()).toBe("100%");
+	});
+
+	it("shows the value in its range, as `format` says", async () => {
+		const format = { minimumFractionDigits: 1 };
+		await render(MeterDemo, { props: { value: 5, min: 0, max: 20, format } });
+		expect(width()).toBe("25%");
+		expect(screen.getByTestId("value")).toHaveTextContent("5.0");
+	});
+});

@@ -29,6 +29,12 @@
 	};
 
 	type PartProps = OwnProps & {
+		/**
+		 * The element rendered when the user gives no `render` snippet: a box, or a text for a part
+		 * whose content is words of its own.
+		 * @default 'box'
+		 */
+		tag?: "box" | "text" | undefined;
 		/** The part's public state: the `render` snippet and `children` receive it. */
 		state: State;
 		/** The user's element binding (`bind:ref`). */
@@ -49,6 +55,7 @@
 	};
 
 	let {
+		tag = "box",
 		state,
 		ref = $bindable(null),
 		user,
@@ -115,6 +122,9 @@
 		state,
 		children: inner ? content : undefined,
 	})}
+{:else if tag === "text"}
+	<!-- Boundary: a text takes the options of a box that place and size it. -->
+	<text {...partProps as OpenTUIElements["text"]}>{@render inner?.({ state })}</text>
 {:else}
 	<box {...partProps as RenderProps}>{@render inner?.({ state })}</box>
 {/if}

@@ -27,6 +27,12 @@
 	type OwnProps = Omit<LynxElements["view"], "children">;
 
 	type PartProps = OwnProps & {
+		/**
+		 * The element rendered when the user gives no `render` snippet: a view, or a text for a part
+		 * whose content is words of its own.
+		 * @default 'view'
+		 */
+		tag?: "view" | "text" | undefined;
 		/** The part's public state: the `render` snippet and `children` receive it. */
 		state: State;
 		/** The user's element binding (`bind:ref`). */
@@ -47,6 +53,7 @@
 	};
 
 	let {
+		tag = "view",
 		state,
 		ref = $bindable(null),
 		user,
@@ -123,6 +130,9 @@
 		state,
 		children: inner ? content : undefined,
 	})}
+{:else if tag === "text"}
+	<!-- Boundary: a text takes the attributes every element has. -->
+	<text {...partProps as LynxElements["text"]}>{@render inner?.({ state })}</text>
 {:else}
 	<view {...partProps as RenderProps}>{@render inner?.({ state })}</view>
 {/if}

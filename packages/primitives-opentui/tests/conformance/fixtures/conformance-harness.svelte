@@ -18,6 +18,7 @@
 		isOn,
 		render,
 		attach,
+		isText = false,
 		refs,
 		controls,
 	}: {
@@ -29,6 +30,8 @@
 		isOn: (state: unknown) => boolean;
 		render?: "scrollbox" | "ignore-props" | undefined;
 		attach?: ((element: OpenTUIElement) => void) | undefined;
+		/** Whether the part renders a text, which holds words alone. */
+		isText?: boolean | undefined;
 		refs: (OpenTUIElement | null)[];
 		controls: ConformanceControls;
 	} = $props();
@@ -65,7 +68,8 @@
 					: undefined}
 		>
 			{#snippet children({ state }: { state: unknown })}
-				<text>{isOn(state) ? "is on" : "is off"}</text>
+				{@const words = isOn(state) ? "is on" : "is off"}
+				{#if isText && !render}{words}{:else}<text>{words}</text>{/if}
 			{/snippet}
 		</Part>
 	{/if}

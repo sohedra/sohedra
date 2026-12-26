@@ -3,10 +3,10 @@
 exports[`draws the Button demo 1`] = `
 "Button     │  ┌─────┐ ┌────────┐
 Popover    │  │Press│ │Disabled│
-Switch     │  └─────┘ └────────┘
-Tabs       │  ────────────────────────────────────────────────────────
-Toggle     │  Pressed 0 times
-           │
+Progress   │  └─────┘ └────────┘
+Switch     │  ────────────────────────────────────────────────────────
+Tabs       │  Pressed 0 times
+Toggle     │
            │
            │
            │
@@ -26,10 +26,10 @@ Toggle     │  Pressed 0 times
 exports[`draws the Popover demo 1`] = `
 "Button     │  ┌────────────────┐
 Popover    │  │Open the popover│
-Switch     │  └────────────────┘
-Tabs       │  Last change: none
+Progress   │  └────────────────┘
+Switch     │  Last change: none
+Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -46,13 +46,36 @@ Toggle     │
            │"
 `;
 
+exports[`draws the Progress demo 1`] = `
+"Button     │  Upload
+Popover    │
+Progress   │  40%
+Switch     │  ┌─────┐
+Tabs       │  │Go on│
+Toggle     │  └─────┘
+           │  Storage, in GB
+           │
+           │  1,234.5
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │"
+`;
+
 exports[`draws the Switch demo 1`] = `
 "Button     │  ┌──────┐
 Popover    │  │  ●   │
-Switch     │  └──────┘
-Tabs       │  Wi-Fi is on
+Progress   │  └──────┘
+Switch     │  Wi-Fi is on
+Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -72,10 +95,10 @@ Toggle     │
 exports[`draws the Tabs demo 1`] = `
 "Button     │  ┌──────────┐ ┌──────┐ ┌───────┐
 Popover    │  │[Overview]│ │ Keys │ │ Mouse │
-Switch     │  └──────────┘ └──────┘ └───────┘
-Tabs       │
-Toggle     │   Svelte in the terminal, on OpenTUI.
-           │
+Progress   │  └──────────┘ └──────┘ └───────┘
+Switch     │
+Tabs       │   Svelte in the terminal, on OpenTUI.
+Toggle     │
            │
            │
            │
@@ -95,10 +118,10 @@ Toggle     │   Svelte in the terminal, on OpenTUI.
 exports[`draws the Toggle demo 1`] = `
 "Button     │  ┌──────┐
 Popover    │  │ Bold │
-Switch     │  └──────┘
-Tabs       │  ┌──────┐┌────────┐┌───────┐
-Toggle     │  │[left]││ center ││ right │
-           │  └──────┘└────────┘└───────┘
+Progress   │  └──────┘
+Switch     │  ┌──────┐┌────────┐┌───────┐
+Tabs       │  │[left]││ center ││ right │
+Toggle     │  └──────┘└────────┘└───────┘
            │  Align: left
            │
            │

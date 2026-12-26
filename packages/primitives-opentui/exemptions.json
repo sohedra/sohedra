@@ -8,6 +8,20 @@
 		"direction-provider": {
 			"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in direction-provider.direction."
 		},
+		"meter": {
+			"part:root": "Meter's parts show one value together: meter.reactivity, and the part contract in meter.conformance.",
+			"part:track": "Meter's parts show one value together: meter.reactivity, and the part contract in meter.conformance.",
+			"part:indicator": "Meter's parts show one value together: meter.reactivity, and the part contract in meter.conformance.",
+			"part:value": "Meter's parts show one value together: meter.reactivity, and the part contract in meter.conformance.",
+			"part:label": "Meter's parts show one value together: meter.reactivity, and the part contract in meter.conformance."
+		},
+		"progress": {
+			"part:root": "Progress's parts show one value together: progress.reactivity, and the part contract in progress.conformance.",
+			"part:track": "Progress's parts show one value together: progress.reactivity, and the part contract in progress.conformance.",
+			"part:indicator": "Progress's parts show one value together: progress.reactivity, and the part contract in progress.conformance.",
+			"part:value": "Progress's parts show one value together: progress.reactivity, and the part contract in progress.conformance.",
+			"part:label": "Progress's parts show one value together: progress.reactivity, and the part contract in progress.conformance."
+		},
 		"separator": {
 			"fixture:demo": "Separator has only the part contract, whose harness renders it."
 		}

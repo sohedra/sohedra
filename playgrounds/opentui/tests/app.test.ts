@@ -30,11 +30,13 @@ it("shows each component's demo, by a click or from the keyboard alone", async (
 	await render(App, { renderer: setup.renderer });
 	expect(await frame()).toContain("Pressed 0 times");
 
-	await setup.mockMouse.click(2, 3);
+	const tabs = setup.renderer.root.findDescendantById("demo-Tabs")!;
+	const button = setup.renderer.root.findDescendantById("demo-Button")!;
+	await setup.mockMouse.click(tabs.x + 1, tabs.y);
 	expect(await frame()).toContain("Svelte in the terminal, on OpenTUI.");
 
 	// Up to Button, open it, and press its button.
-	for (let i = 0; i < 3; i++) setup.mockInput.pressArrow("up");
+	while (setup.renderer.currentFocusedRenderable !== button) setup.mockInput.pressArrow("up");
 	setup.mockInput.pressEnter();
 	await frame();
 	setup.mockInput.pressTab();
@@ -42,10 +44,13 @@ it("shows each component's demo, by a click or from the keyboard alone", async (
 	expect(await frame()).toContain("Pressed 1 time");
 });
 
-it.each(["Button", "Popover", "Switch", "Tabs", "Toggle"])("draws the %s demo", async (name) => {
-	setup = await createTestRenderer({ width: 70, height: 20 });
-	await render(App, { renderer: setup.renderer });
-	const row = (await frame()).split("\n").findIndex((line) => line.startsWith(name));
-	await setup.mockMouse.click(2, row);
-	expect(await frame()).toMatchSnapshot();
-});
+it.each(["Button", "Popover", "Progress", "Switch", "Tabs", "Toggle"])(
+	"draws the %s demo",
+	async (name) => {
+		setup = await createTestRenderer({ width: 70, height: 20 });
+		await render(App, { renderer: setup.renderer });
+		const row = (await frame()).split("\n").findIndex((line) => line.startsWith(name));
+		await setup.mockMouse.click(2, row);
+		expect(await frame()).toMatchSnapshot();
+	},
+);

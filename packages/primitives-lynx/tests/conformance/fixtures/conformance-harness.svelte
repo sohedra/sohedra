@@ -8,7 +8,9 @@
 
 	import type { RenderSnippetProps } from "../../../src/foundation/kernel/index.js";
 	import * as primitives from "../../../src/index.js";
+	import MeterWrapper from "../../components/meter/fixtures/meter-wrapper.svelte";
 	import PopoverWrapper from "../../components/popover/fixtures/popover-wrapper.svelte";
+	import ProgressWrapper from "../../components/progress/fixtures/progress-wrapper.svelte";
 	import SwitchThumbWrapper from "../../components/switch/fixtures/switch-thumb-wrapper.svelte";
 	import TabsWrapper from "../../components/tabs/fixtures/tabs-wrapper.svelte";
 	import type { ConformanceWrapper, ConformanceWrapperProps } from "../conformance-part.js";
@@ -16,6 +18,8 @@
 	// Each of Lynx's threads has its own copy of a component, so a test names the part and the
 	// wrapper, and the harness imports them.
 	const WRAPPERS: Record<ConformanceWrapper, Component<ConformanceWrapperProps>> = {
+		meter: MeterWrapper,
+		progress: ProgressWrapper,
 		popover: PopoverWrapper,
 		"switch-thumb": SwitchThumbWrapper,
 		tabs: TabsWrapper,
@@ -39,7 +43,7 @@
 		/** What turns the state on or off: the wrapper's when there is one, else the part's. */
 		stateProps?: Record<string, unknown>;
 		isOn?: (state: unknown) => boolean;
-		render?: "text" | "ignore-props";
+		render?: "scroll-view" | "ignore-props";
 		shown?: boolean;
 		attach?: (element: LynxElement) => void | (() => void);
 		refs?: (LynxElement | null)[];
@@ -59,8 +63,8 @@
 	$effect(() => void refs.push(ref));
 </script>
 
-{#snippet asText({ props, state, children }: RenderSnippetProps<unknown>)}
-	<text {...props} data-on={String(isOn(state))}>{@render children?.()}</text>
+{#snippet asScrollView({ props, state, children }: RenderSnippetProps<unknown>)}
+	<scroll-view {...props} data-on={String(isOn(state))}>{@render children?.()}</scroll-view>
 {/snippet}
 
 {#snippet ignoringProps()}<text>ignored props</text>{/snippet}
@@ -73,7 +77,11 @@
 			{...partProps}
 			bind:ref
 			{@attach attach}
-			render={render === "text" ? asText : render === "ignore-props" ? ignoringProps : undefined}
+			render={render === "scroll-view"
+				? asScrollView
+				: render === "ignore-props"
+					? ignoringProps
+					: undefined}
 		>
 			{#snippet children({ state }: { state: unknown })}
 				<text>{isOn(state) ? "on" : "off"}</text>
