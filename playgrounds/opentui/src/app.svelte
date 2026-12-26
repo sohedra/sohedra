@@ -1,24 +1,42 @@
+<!-- The primitives' demos, one tab each, and the one picked. -->
 <script lang="ts">
 	import { Tabs } from "@sohedra/primitives-opentui/tabs";
 
-	const tabs = [
-		{ value: "overview", label: "Overview", text: "Svelte in the terminal, on OpenTUI." },
-		{ value: "keys", label: "Keys", text: "Arrows move between tabs; Enter or Space opens one." },
-		{ value: "mouse", label: "Mouse", text: "A click opens a tab." },
+	import ButtonDemo from "./primitives/button-demo.svelte";
+	import PopoverDemo from "./primitives/popover-demo.svelte";
+	import SwitchDemo from "./primitives/switch-demo.svelte";
+	import TabsDemo from "./primitives/tabs-demo.svelte";
+	import ToggleDemo from "./primitives/toggle-demo.svelte";
+
+	const demos = [
+		{ name: "Button", Demo: ButtonDemo },
+		{ name: "Popover", Demo: PopoverDemo },
+		{ name: "Switch", Demo: SwitchDemo },
+		{ name: "Tabs", Demo: TabsDemo },
+		{ name: "Toggle", Demo: ToggleDemo },
 	];
 </script>
 
-<Tabs.Root defaultValue="overview" flexDirection="column">
-	<Tabs.List gap={1}>
-		{#each tabs as tab (tab.value)}
-			<Tabs.Tab value={tab.value} border={true} focusedBorderColor="#FFFF00">
-				{#snippet children({ state })}
-					<text>{state.active ? `[${tab.label}]` : ` ${tab.label} `}</text>
+<Tabs.Root
+	defaultValue="Button"
+	orientation="vertical"
+	flexDirection="row"
+	width="100%"
+	height="100%"
+>
+	<Tabs.List width={12} border={["right"]}>
+		{#each demos as { name } (name)}
+			<Tabs.Tab value={name}>
+				{#snippet render({ props, state, children })}
+					<box {...props} backgroundColor={state.active ? "#334155" : undefined}>
+						{@render children?.()}
+					</box>
 				{/snippet}
+				<text>{name}</text>
 			</Tabs.Tab>
 		{/each}
 	</Tabs.List>
-	{#each tabs as tab (tab.value)}
-		<Tabs.Panel value={tab.value} padding={1}><text>{tab.text}</text></Tabs.Panel>
+	{#each demos as { name, Demo } (name)}
+		<Tabs.Panel value={name} paddingLeft={2} flexGrow={1}><Demo /></Tabs.Panel>
 	{/each}
 </Tabs.Root>

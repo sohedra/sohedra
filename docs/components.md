@@ -9,7 +9,7 @@ Which primitives package has which component, made from their `src/components/` 
 | alert-dialog       | yes    | yes   |        |           |
 | autocomplete       |        | yes   |        |           |
 | avatar             | yes    | yes   |        |           |
-| button             | yes    | yes   |        |           |
+| button             | yes    | yes   | yes    | yes       |
 | checkbox           | yes    | yes   |        |           |
 | checkbox-group     | yes    | yes   |        |           |
 | collapsible        | yes    | yes   |        |           |
@@ -37,12 +37,12 @@ Which primitives package has which component, made from their `src/components/` 
 | radio-group        | yes    | yes   |        |           |
 | scroll-area        | yes    | yes   |        |           |
 | select             | yes    | yes   |        |           |
-| separator          | yes    | yes   |        |           |
+| separator          | yes    | yes   | yes    | yes       |
 | slider             | yes    | yes   |        |           |
 | switch             | yes    | yes   | yes    | yes       |
 | tabs               | yes    | yes   | yes    | yes       |
 | toast              | yes    | yes   |        |           |
-| toggle             | yes    | yes   |        |           |
-| toggle-group       | yes    | yes   |        |           |
+| toggle             | yes    | yes   | yes    | yes       |
+| toggle-group       | yes    | yes   | yes    | yes       |
 | toolbar            | yes    | yes   |        |           |
 | tooltip            | yes    | yes   |        |           |

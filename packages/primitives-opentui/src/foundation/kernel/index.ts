@@ -1,7 +1,12 @@
 // Kernel: what every terminal part uses: the platform of the renderer it draws on, `Part`
 // and the merge of its props, the text direction, and its types.
 export { attachmentProps } from "./kernel-attachment-props.js";
-export { DirectionContext, DirectionSetting, useDirection } from "./kernel-direction.js";
+export {
+	DirectionContext,
+	DirectionSetting,
+	flexDirectionOf,
+	useDirection,
+} from "./kernel-direction.js";
 export { mergePropsN } from "./kernel-merged-props.js";
 export { default as Part } from "./kernel-part.svelte";
 export { terminalPlatform, usePlatform } from "./kernel-platform.js";

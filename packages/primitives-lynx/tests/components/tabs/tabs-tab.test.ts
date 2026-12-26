@@ -58,7 +58,10 @@ describe("Tabs.Tab", () => {
 	});
 
 	it("records focus and its loss, and activates on focus when the list says so", async () => {
-		await render(TabsDemo, { props: { activateOnFocus: true } });
+		await render(TabsDemo, {
+			systemInfo: { platform: "macOS" },
+			props: { activateOnFocus: true },
+		});
 		const three = screen.getByTestId("three");
 		await fireEvent(three, "focus");
 		expect(lynxPlatform.focus.record.element).not.toBeNull();

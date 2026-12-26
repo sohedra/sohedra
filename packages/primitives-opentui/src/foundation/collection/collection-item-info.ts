@@ -14,7 +14,7 @@ export function readItemInfo(element: OpenTUIElement, own: ItemOwnFacts): ItemFa
 	return {
 		hidden: renderable?.visible === false,
 		disabled: own.disabled,
-		nativelyDisabled: false,
+		nativelyDisabled: own.unfocusable ?? false,
 		label: own.label,
 		active: own.active,
 	};

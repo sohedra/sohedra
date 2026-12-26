@@ -11,6 +11,7 @@
 	import { InCompositeContext } from "../../foundation/button/index.js";
 	import {
 		DirectionContext,
+		flexDirectionOf,
 		Part,
 		usePlatform,
 		type OpenTUITypes,
@@ -35,8 +36,6 @@
 	InCompositeContext.set(true);
 
 	// 4. Own wiring
-	// OpenTUI lays a row out left to right only, so a list that reads the other way is reversed.
-	const row = $derived(rtl ? "row-reverse" : "row");
 	const { root } = useRenderer();
 
 	function attach(node: OpenTUIElement) {
@@ -59,7 +58,7 @@
 <Part
 	bind:ref
 	state={list.state}
-	flexDirection={list.root.orientation === "vertical" ? "column" : row}
+	flexDirection={flexDirectionOf(list.root.orientation, rtl)}
 	{@attach attach}
 	user={rest}
 />

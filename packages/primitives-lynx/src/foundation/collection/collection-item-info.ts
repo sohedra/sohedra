@@ -10,7 +10,7 @@ export function readItemInfo(own: ItemOwnFacts): ItemFacts {
 	return {
 		hidden: false,
 		disabled: own.disabled,
-		nativelyDisabled: false,
+		nativelyDisabled: own.unfocusable ?? false,
 		label: own.label,
 		active: own.active,
 	};

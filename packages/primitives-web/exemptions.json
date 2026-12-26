@@ -1,14 +1,17 @@
 {
 	"mirror": {
+		"src/components/button/button-attributes.ts": "Data attributes are the web's styling hooks.",
 		"src/components/popover/popover-attributes.ts": "Data attributes and CSS variables are the web's styling hooks.",
+		"src/components/separator/separator-attributes.ts": "Data attributes are the web's styling hooks.",
 		"src/components/switch/switch-attributes.ts": "Data attributes are the web's styling hooks.",
 		"src/components/tabs/tabs-attributes.ts": "Data attributes and CSS variables are the web's styling hooks.",
 		"src/components/tabs/tabs-indicator-script.ts": "The DOM's own: no other platform has this API.",
 		"src/components/tabs/tabs-list-layout.svelte.ts": "Only the web watches each tab: Lynx pushes the boxes it lays out, and a terminal's root reports each new layout, which Tabs.List hears itself.",
+		"src/components/toggle-group/toggle-group-attributes.ts": "Data attributes are the web's styling hooks.",
+		"src/components/toggle/toggle-attributes.ts": "Data attributes are the web's styling hooks.",
 		"src/foundation/collection/collection-markers.ts": "Data attributes mark an item on the web; a Lynx or terminal part passes the same facts to its registration.",
 		"src/foundation/collection/collection-typeahead.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/composite/composite-caret.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
-		"src/foundation/composite/composite-context.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/composite/composite-key-stop.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/composite/composite-markers.ts": "Data attributes mark a roving tab stop's root on the web; Lynx and the terminal find none by attribute.",
 		"src/foundation/composite/composite-roving-root.ts": "Keys reach only the focused element on Lynx and in a terminal, so each item makes the tab stop's moves itself (useRovingFocusItem).",

@@ -1,0 +1,116 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`draws the Button demo 1`] = `
+"Button     │  ┌─────┐ ┌────────┐
+Popover    │  │Press│ │Disabled│
+Switch     │  └─────┘ └────────┘
+Tabs       │  ────────────────────────────────────────────────────────
+Toggle     │  Pressed 0 times
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │"
+`;
+
+exports[`draws the Popover demo 1`] = `
+"Button     │  ┌────────────────┐
+Popover    │  │Open the popover│
+Switch     │  └────────────────┘
+Tabs       │  Last change: none
+Toggle     │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │"
+`;
+
+exports[`draws the Switch demo 1`] = `
+"Button     │  ┌──────┐
+Popover    │  │  ●   │
+Switch     │  └──────┘
+Tabs       │  Wi-Fi is on
+Toggle     │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │"
+`;
+
+exports[`draws the Tabs demo 1`] = `
+"Button     │  ┌──────────┐ ┌──────┐ ┌───────┐
+Popover    │  │[Overview]│ │ Keys │ │ Mouse │
+Switch     │  └──────────┘ └──────┘ └───────┘
+Tabs       │
+Toggle     │   Svelte in the terminal, on OpenTUI.
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │"
+`;
+
+exports[`draws the Toggle demo 1`] = `
+"Button     │  ┌──────┐
+Popover    │  │ Bold │
+Switch     │  └──────┘
+Tabs       │  ┌──────┐┌────────┐┌───────┐
+Toggle     │  │[left]││ center ││ right │
+           │  └──────┘└────────┘└───────┘
+           │  Align: left
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │"
+`;

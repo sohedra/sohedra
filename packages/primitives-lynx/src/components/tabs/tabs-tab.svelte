@@ -63,7 +63,7 @@
 	// The arrows, Home and End move focus.
 	function onkeydown(event: LynxKeyEvent) {
 		tab.keyDown();
-		item.props.onkeydown(event);
+		item.props.onkeydown?.(event);
 	}
 </script>
 

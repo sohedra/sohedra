@@ -33,6 +33,11 @@
 			"svelte": "./src/index.ts",
 			"default": "./src/index.ts"
 		},
+		"./button": {
+			"types": "./src/components/button/index.ts",
+			"svelte": "./src/components/button/index.ts",
+			"default": "./src/components/button/index.ts"
+		},
 		"./direction-provider": {
 			"types": "./src/components/direction-provider/index.ts",
 			"svelte": "./src/components/direction-provider/index.ts",
@@ -43,6 +48,11 @@
 			"svelte": "./src/components/popover/index.ts",
 			"default": "./src/components/popover/index.ts"
 		},
+		"./separator": {
+			"types": "./src/components/separator/index.ts",
+			"svelte": "./src/components/separator/index.ts",
+			"default": "./src/components/separator/index.ts"
+		},
 		"./switch": {
 			"types": "./src/components/switch/index.ts",
 			"svelte": "./src/components/switch/index.ts",
@@ -52,6 +62,16 @@
 			"types": "./src/components/tabs/index.ts",
 			"svelte": "./src/components/tabs/index.ts",
 			"default": "./src/components/tabs/index.ts"
+		},
+		"./toggle": {
+			"types": "./src/components/toggle/index.ts",
+			"svelte": "./src/components/toggle/index.ts",
+			"default": "./src/components/toggle/index.ts"
+		},
+		"./toggle-group": {
+			"types": "./src/components/toggle-group/index.ts",
+			"svelte": "./src/components/toggle-group/index.ts",
+			"default": "./src/components/toggle-group/index.ts"
 		}
 	},
 	"publishConfig": {
@@ -60,6 +80,11 @@
 				"types": "./dist/types/index.d.ts",
 				"svelte": "./dist/src/index.js",
 				"default": "./dist/src/index.js"
+			},
+			"./button": {
+				"types": "./dist/types/components/button/index.d.ts",
+				"svelte": "./dist/src/components/button/index.js",
+				"default": "./dist/src/components/button/index.js"
 			},
 			"./direction-provider": {
 				"types": "./dist/types/components/direction-provider/index.d.ts",
@@ -71,6 +96,11 @@
 				"svelte": "./dist/src/components/popover/index.js",
 				"default": "./dist/src/components/popover/index.js"
 			},
+			"./separator": {
+				"types": "./dist/types/components/separator/index.d.ts",
+				"svelte": "./dist/src/components/separator/index.js",
+				"default": "./dist/src/components/separator/index.js"
+			},
 			"./switch": {
 				"types": "./dist/types/components/switch/index.d.ts",
 				"svelte": "./dist/src/components/switch/index.js",
@@ -80,6 +110,16 @@
 				"types": "./dist/types/components/tabs/index.d.ts",
 				"svelte": "./dist/src/components/tabs/index.js",
 				"default": "./dist/src/components/tabs/index.js"
+			},
+			"./toggle": {
+				"types": "./dist/types/components/toggle/index.d.ts",
+				"svelte": "./dist/src/components/toggle/index.js",
+				"default": "./dist/src/components/toggle/index.js"
+			},
+			"./toggle-group": {
+				"types": "./dist/types/components/toggle-group/index.d.ts",
+				"svelte": "./dist/src/components/toggle-group/index.js",
+				"default": "./dist/src/components/toggle-group/index.js"
 			}
 		},
 		"access": "public"

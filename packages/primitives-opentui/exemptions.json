@@ -6,6 +6,9 @@
 	"coverage": {
 		"direction-provider": {
 			"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in direction-provider.direction."
+		},
+		"separator": {
+			"fixture:demo": "Separator has only the part contract, whose harness renders it."
 		}
 	}
 }

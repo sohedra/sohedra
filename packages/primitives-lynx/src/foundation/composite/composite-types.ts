@@ -19,14 +19,14 @@ export interface RovingFocusItemOptions extends ItemOwnFacts {
 	readonly onFocus?: (() => void) | undefined;
 }
 
-/** The props `useRovingFocusItem` puts on the item's element. */
+/** The props `useRovingFocusItem` puts on the item's element: none on a phone. */
 export interface RovingFocusItemProps {
 	/** Moves focus to the item an arrow, Home, End or Page key leads to. */
-	readonly onkeydown: (event: LynxKeyEvent) => void;
+	readonly onkeydown?: (event: LynxKeyEvent) => void;
 	/** Records the focus and takes the tab stop. */
-	readonly onfocus: (event: LynxEvent) => void;
+	readonly onfocus?: (event: LynxEvent) => void;
 	/** Records that focus left the item. */
-	readonly onblur: () => void;
+	readonly onblur?: () => void;
 }
 
 /** What `useRovingFocusItem` returns. */

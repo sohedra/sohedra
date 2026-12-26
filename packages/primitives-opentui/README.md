@@ -1,8 +1,8 @@
 # @sohedra/primitives-opentui
 
-The primitives in the terminal, on OpenTUI. So far Popover, Switch, Tabs and DirectionProvider, and
-the terminal's key map, which turns a key into the move core's stores read. `playgrounds/opentui`
-runs them in a terminal.
+The primitives in the terminal, on OpenTUI. `docs/components.md` lists the ones it has so far. It
+also exports the terminal's key map, which turns a key into the move core's stores read.
+`playgrounds/opentui` runs them in a terminal.
 
 Private: it isn't published yet, and its API may change without notice.
 

@@ -46,10 +46,11 @@
 	} = $props();
 
 	const Part = $derived.by(() => {
-		const [component = "", name = ""] = part.split(".");
-		// Boundary: the package's entry exports each component as a namespace of its parts.
+		const [component = "", name] = part.split(".");
+		// Boundary: the package's entry exports each component, or a namespace of its parts.
 		const namespaces = primitives as unknown as Record<string, Record<string, unknown>>;
-		return namespaces[component]![name] as Component<Record<string, unknown>>;
+		const found = namespaces[component]!;
+		return (name === undefined ? found : found[name]) as Component<Record<string, unknown>>;
 	});
 	const Wrapper = $derived(wrapper && WRAPPERS[wrapper]);
 

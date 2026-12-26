@@ -1,7 +1,7 @@
 import type { LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 import { attachCollectionItem } from "../collection/index.js";
-import { lynxPlatform, useFocusRecord } from "../kernel/index.js";
+import { isPhone, lynxPlatform, useFocusRecord } from "../kernel/index.js";
 import { readMove } from "../move/index.js";
 import type {
 	RovingFocusItem,
@@ -36,7 +36,8 @@ export function useRovingFocusItem<Metadata>(
 	}
 
 	return {
-		props: { onkeydown, onfocus, onblur: record.props.onblur },
+		// A phone sends the page no key and focuses no view.
+		props: isPhone() ? {} : { onkeydown, onfocus, onblur: record.props.onblur },
 		attach: attachCollectionItem(entry, options),
 	};
 }

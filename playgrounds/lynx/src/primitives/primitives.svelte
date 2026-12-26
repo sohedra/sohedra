@@ -7,14 +7,18 @@
 		type TextDirection,
 	} from "@sohedra/primitives-lynx";
 
+	import ButtonDemo from "./button-demo.svelte";
 	import PopoverDemo from "./popover-demo.svelte";
 	import SwitchDemo from "./switch-demo.svelte";
 	import TabsDemo from "./tabs-demo.svelte";
+	import ToggleDemo from "./toggle-demo.svelte";
 
 	const demos = [
+		{ name: "Button", Demo: ButtonDemo },
 		{ name: "Popover", Demo: PopoverDemo },
 		{ name: "Switch", Demo: SwitchDemo },
 		{ name: "Tabs", Demo: TabsDemo },
+		{ name: "Toggle", Demo: ToggleDemo },
 	];
 
 	let picked: (typeof demos)[number] | null = $state.raw(null);
