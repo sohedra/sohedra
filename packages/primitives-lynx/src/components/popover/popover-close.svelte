@@ -30,12 +30,4 @@
 	}
 </script>
 
-<Part
-	bind:ref
-	state={popover.closeState}
-	accessibility-element={true}
-	accessibility-traits="button"
-	{ontap}
-	user={rest}
-	after={button.after}
-/>
+<Part bind:ref state={popover.closeState} {ontap} user={rest} after={button.after} />

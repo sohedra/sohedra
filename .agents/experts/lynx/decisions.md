@@ -96,18 +96,12 @@ open. The expert never re-raises a **Settled** item as a finding.
   decides whether the Lynx `readMove` reuses the web's table. Measure with a hardware keyboard on
   both. A host without a text field's caret at key time passes `textInput: null`, and an arrow then
   leaves a field inside a toolbar.
-- **Tabs.Tab's selected and disabled states aren't announced:** the tab says `button` only, since
-  Android drops the role for any other trait. iOS wants `button,selected` and `button,disabled`,
-  which needs per-platform output; the binding's typings take the lists.
+- **A button's states are a trait list** (`button,selected`, `button,disabled`), which iOS reads.
+  Android takes a list for no role until lynx-family/lynx#11000 is in its release: decide before
+  publishing whether Android gets `button` alone until then (the owner set the rule, 2026-11-15).
 - **Tabs.Indicator ignores a list border:** Lynx reports border boxes and an absolute child starts
   inside the padding box; a border goes on an inner view. On a device: whether a box from the late
   listener's `boundingClientRect` (scroll taken off) mixes with `layoutchange` boxes after a scroll.
-- **A disabled Switch or Tabs.Tab keeps its tap listener,** which Android's source turns into an
-  offered click action (`CustomAccessibilityDelegateCompat.java:117-121`, not measured). On a device
-  with TalkBack: does a disabled one say "double tap to activate"? If so, drop `ontap` while
-  disabled.
-- **Switch.Root has no on/off state for assistive technology:** iOS reads "Button" only (it ignores
-  the role description). Waits on who supplies state words, or comma traits (`button,selected`).
 
 ## Revisit
 

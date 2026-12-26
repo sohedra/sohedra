@@ -11,6 +11,8 @@ describe("Popover.Title", () => {
 		const title = screen.getByTestId("title");
 		expect(title).toHaveTextContent("Title");
 		expect(title.attribute("id")).toBe("title");
+		expect(title.attribute("accessibility-heading")).toBe(true);
+		expect(title.attribute("accessibility-traits")).toBe("header");
 		expect(screen.getByTestId("ids")).toHaveTextContent(/^title\|/);
 	});
 });

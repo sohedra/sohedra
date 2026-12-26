@@ -66,4 +66,20 @@ describe("useButton", () => {
 		await userEvent.tap(part());
 		expect(heard).toEqual([]);
 	});
+
+	it("tells assistive technology its role and states, over what the user wrote", async () => {
+		const user = { "accessibility-traits": "image", "accessibility-element": false };
+		const { rerender } = await render(ButtonPress, {
+			props: { user, selected: false, disabled: false },
+		});
+		const traits = () => part().attribute("accessibility-traits");
+		expect(part().attribute("accessibility-element")).toBe(true);
+		expect(traits()).toBe("button");
+		await rerender({ selected: true });
+		expect(traits()).toBe("button,selected");
+		await rerender({ disabled: true });
+		expect(traits()).toBe("button,selected,disabled");
+		await rerender({ selected: false });
+		expect(traits()).toBe("button,disabled");
+	});
 });

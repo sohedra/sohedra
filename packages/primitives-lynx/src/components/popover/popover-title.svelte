@@ -23,4 +23,11 @@
 	$effect(() => popover.titleId.claim({}, id));
 </script>
 
-<Part bind:ref state={popover.titleState} {id} user={rest} />
+<Part
+	bind:ref
+	state={popover.titleState}
+	{id}
+	accessibility-heading={true}
+	accessibility-traits="header"
+	user={rest}
+/>

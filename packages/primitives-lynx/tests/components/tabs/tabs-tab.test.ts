@@ -28,10 +28,14 @@ describe("Tabs.Tab", () => {
 		expect(screen.getByTestId("two")).toHaveTextContent("Two");
 	});
 
-	it("tells assistive technology it is a button, whatever its state", async () => {
+	it("tells assistive technology it is a button, and which is on or disabled", async () => {
 		await render(TabsDemo);
 		const buttons = screen.getAllByRole("button");
-		expect(buttons.map(({ text }) => text)).toEqual(["ONE", "Two", "Three"]);
+		expect(buttons.map((tab) => [tab.text, tab.attribute("accessibility-traits")])).toEqual([
+			["ONE", "button,selected"],
+			["Two", "button,disabled"],
+			["Three", "button"],
+		]);
 	});
 
 	it("activates on Enter and on Space", async () => {

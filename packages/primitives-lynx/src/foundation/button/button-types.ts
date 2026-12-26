@@ -16,6 +16,8 @@ export interface ButtonOptions {
 	readonly disabled: boolean;
 	/** Whether the button stays focusable while disabled. */
 	readonly focusableWhenDisabled?: boolean | undefined;
+	/** Whether it is on, as a checked switch or the active tab is: a screen reader says so. */
+	readonly selected?: boolean | undefined;
 	/**
 	 * Whether the button is an item of a composite widget, which changes the keys that press it.
 	 * @default whether a composite widget is around the button

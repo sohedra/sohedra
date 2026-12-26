@@ -40,7 +40,11 @@
 		onFocus: () => tab.focus(details(undefined)),
 	}));
 	// A disabled tab stays focusable.
-	const button = useButton(() => ({ disabled: tab.disabled, focusableWhenDisabled: true }));
+	const button = useButton(() => ({
+		disabled: tab.disabled,
+		focusableWhenDisabled: true,
+		selected: tab.active,
+	}));
 
 	// 4. Own wiring
 	// The tab's list has this id for the tab while it is mounted.
@@ -70,8 +74,6 @@
 	{id}
 	{ontap}
 	{onkeydown}
-	accessibility-element={true}
-	accessibility-traits="button"
 	onlayoutchange={keepLayout}
 	{@attach item.attach}
 	user={rest}

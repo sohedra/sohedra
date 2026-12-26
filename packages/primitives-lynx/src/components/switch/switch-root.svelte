@@ -59,7 +59,7 @@
 	SwitchRootContext.set(sw);
 
 	// 3. Shared behaviours
-	const button = useButton(() => ({ disabled: sw.disabled }));
+	const button = useButton(() => ({ disabled: sw.disabled, selected: sw.checked }));
 
 	// 4. Own wiring
 	function ontap(event: PressEvent) {
@@ -75,8 +75,6 @@
 <Part
 	bind:ref
 	state={sw.state}
-	accessibility-element={true}
-	accessibility-traits="button"
 	accessibility-role-description="switch"
 	{ontap}
 	user={rest}

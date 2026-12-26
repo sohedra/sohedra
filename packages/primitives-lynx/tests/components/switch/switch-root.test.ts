@@ -34,10 +34,12 @@ describe("Switch.Root", () => {
 		expect(screen.getByRole("switch")).toHaveTextContent("off");
 	});
 
-	it("tells assistive technology it is a switch", async () => {
+	it("tells assistive technology it is a switch, and whether it is on", async () => {
 		await render(SwitchDemo);
 		const root = screen.getByTestId("switch");
-		expect(root.attribute("accessibility-traits")).toBe("button");
 		expect(root.attribute("accessibility-role-description")).toBe("switch");
+		expect(root.attribute("accessibility-traits")).toBe("button");
+		await userEvent.tap(root);
+		expect(root.attribute("accessibility-traits")).toBe("button,selected");
 	});
 });

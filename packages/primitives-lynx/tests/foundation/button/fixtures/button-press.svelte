@@ -6,16 +6,18 @@
 	let {
 		disabled = false,
 		focusableWhenDisabled = false,
+		selected = false,
 		user = {},
 		heard = [],
 	}: {
 		disabled?: boolean;
 		focusableWhenDisabled?: boolean;
+		selected?: boolean;
 		user?: PartUserProps<object>;
 		heard?: string[];
 	} = $props();
 
-	const button = useButton(() => ({ disabled, focusableWhenDisabled }));
+	const button = useButton(() => ({ disabled, focusableWhenDisabled, selected }));
 </script>
 
 <Part
