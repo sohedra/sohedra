@@ -4,10 +4,10 @@ import {
 	type Scheduler,
 } from "@sohedra/primitives-core/foundation/kernel";
 // Core's Platform on Lynx's background thread. Order and containment come from the binding's
-// mirrored tree; focus is an async UI method. PrimJS has no Intl, so numbers and collation fall back
-// to plain forms.
+// mirrored tree; focus is an async UI method.
 import { systemInfo, type LynxElement, type PlatformType } from "@sohedra/svelte-lynx";
 
+import { lynxLocale } from "./kernel-locale.svelte.js";
 import type { LynxTypes } from "./kernel-types.js";
 
 const PHONES: readonly PlatformType[] = ["Android", "iOS", "Harmony"];
@@ -76,13 +76,7 @@ export const lynxPlatform: Platform<LynxTypes> = {
 		},
 		record: lynxFocusRecord,
 	},
-	locale: {
-		numberFormat: () => ({
-			format: String,
-			formatToParts: (value) => [{ type: "integer", value: String(value) }],
-		}),
-		collator: () => ({ compare: (a, b) => (a < b ? -1 : a > b ? 1 : 0) }),
-	},
+	locale: lynxLocale,
 	form: { requestSubmit() {} },
 	events: { none: () => undefined },
 };

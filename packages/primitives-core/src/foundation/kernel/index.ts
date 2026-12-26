@@ -9,6 +9,7 @@ export { FocusMirror } from "./kernel-focus-mirror.svelte.js";
 export { Controllable } from "./kernel-controllable.svelte.js";
 export { partId, sohedraId } from "./kernel-id.js";
 export { error, resetLogs, warn } from "./kernel-log.js";
+export { cachedLocale } from "./kernel-cached-locale.js";
 export { ClaimedValue } from "./kernel-claimed-value.svelte.js";
 export {
 	createPropsMerge,

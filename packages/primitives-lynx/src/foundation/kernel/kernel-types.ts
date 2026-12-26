@@ -1,4 +1,6 @@
 import type {
+	NumberFormatOptions,
+	NumberFormatter,
 	PlatformTypes,
 	PropsMergeInput,
 	TextDirection,
@@ -25,6 +27,28 @@ export interface LynxTypes extends PlatformTypes {
 export interface DirectionValue {
 	/** The reading direction of the text, `'ltr'` outside any DirectionProvider. */
 	readonly current: TextDirection;
+}
+
+/** A piece of a formatted number, as `Intl.NumberFormat`'s `formatToParts` gives them. */
+export type NumberPart = ReturnType<NumberFormatter["formatToParts"]>[number];
+
+/** The options Lynx's own formatter reads, one of which core forwards without naming it. */
+export type EnglishNumberOptions = NumberFormatOptions & {
+	/** Whether digits are grouped by thousands, unless it is `false`. */
+	readonly useGrouping?: unknown;
+};
+
+/** What `setLocale` takes. */
+export interface LocaleSettings {
+	/** The language of numbers, as a BCP 47 tag; a component's own `locale` wins over it. */
+	readonly locale?: string | readonly string[] | undefined;
+	/** Makes a number formatter, as `new Intl.NumberFormat(locales, options)` does on the web. */
+	readonly numberFormat?:
+		| ((
+				locales: string | string[] | undefined,
+				options?: Intl.NumberFormatOptions,
+		  ) => NumberFormatter)
+		| undefined;
 }
 
 /** A box in page coordinates. */

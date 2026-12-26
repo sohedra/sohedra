@@ -2,6 +2,7 @@
 // binding's tree, frames from the renderer, and the focus record from the renderer's focus changes.
 import type { CliRenderer, Renderable } from "@opentui/core";
 import {
+	cachedLocale,
 	FocusMirror,
 	type Platform,
 	type Scheduler,
@@ -60,6 +61,13 @@ function terminalScheduler(renderer: CliRenderer): Scheduler {
 	};
 }
 
+const terminalLocale = cachedLocale({
+	numberFormat: (locales, options) =>
+		new Intl.NumberFormat(locales as Intl.LocalesArgument, options as Intl.NumberFormatOptions),
+	collator: (locales, options) =>
+		new Intl.Collator(locales as Intl.LocalesArgument, options as Intl.CollatorOptions),
+});
+
 const tree = {
 	contains: (
 		ancestor: OpenTUIElement | null | undefined,
@@ -85,12 +93,7 @@ export function terminalPlatform(renderer: CliRenderer): Platform<OpenTUITypes> 
 		order: { compare: (a, b) => a.compareOrder(b) },
 		tree,
 		focus: { focus: (target) => target.focus(), record },
-		locale: {
-			numberFormat: (locales, options) =>
-				new Intl.NumberFormat(locales as Intl.LocalesArgument, options as Intl.NumberFormatOptions),
-			collator: (locales, options) =>
-				new Intl.Collator(locales as Intl.LocalesArgument, options as Intl.CollatorOptions),
-		},
+		locale: terminalLocale,
 		form: { requestSubmit() {} },
 		events: { none: () => undefined },
 	};

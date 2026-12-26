@@ -11,6 +11,7 @@ export {
 	layout,
 	page,
 } from "./kernel-layout.svelte.js";
+export { setLocale } from "./kernel-locale.svelte.js";
 export { mergePropsN } from "./kernel-merged-props.js";
 export { default as Part } from "./kernel-part.svelte";
 export { isPhone, lynxPlatform } from "./kernel-platform.js";
@@ -18,6 +19,7 @@ export { sameTap } from "./kernel-tap.js";
 export type {
 	DirectionValue,
 	FocusRecordProps,
+	LocaleSettings,
 	LynxTypes,
 	PageRect,
 	PartUserProps,
