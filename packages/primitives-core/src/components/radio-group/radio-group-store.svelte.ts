@@ -194,6 +194,11 @@ export class RadioGroupStore<
 		return submitted.size > 0 ? (this.checkedValue ?? null) : null;
 	}
 
+	/** Whether one of the radios is checked: a value that is no radio's checks none. */
+	hasCheckedRadio(): boolean {
+		return Array.from(this.#inputs.values()).some((radio) => radio.checked);
+	}
+
 	// 4. Intents
 	/**
 	 * Proposes a new value. Calls `onValueChange` first; returns `false` when it canceled or a

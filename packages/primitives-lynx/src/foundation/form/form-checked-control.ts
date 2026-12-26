@@ -1,6 +1,6 @@
 import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import type { LynxElement, LynxTouchEvent } from "@sohedra/svelte-lynx";
-import { untrack } from "svelte";
+import { flushSync, untrack } from "svelte";
 
 import { useButton, type PressEvent } from "../button/index.js";
 import { attachmentProps, isPhone, type LynxTypes } from "../kernel/index.js";
@@ -30,8 +30,11 @@ export function useCheckedControl(
 			{},
 		);
 		store.setChecked(options().isRadio || !store.checked, details);
-		// A phone moves no focus here, so a press is also when the user is done with the control.
-		if (isPhone()) store.focusOut();
+		if (!isPhone()) return;
+		// A phone moves no focus here, so a press is also when the user is done with the control. The
+		// field hears of the new value first: a value it hears of later it validates as the app's own.
+		flushSync();
+		store.focusOut();
 	}
 
 	/** Registers again when what it stands for in a group changes. */
@@ -54,13 +57,11 @@ export function useCheckedControl(
 		);
 	};
 
-	const attachLabel = (element: LynxElement) => {
+	const attachLabel = () => {
 		if (options().ownsLabel === false) return;
-		return store.labelable.pressClaim.claim(store, (labelEvent) => {
+		return store.labelable.pressClaim.claim(store, (event) => {
 			// Boundary: Field.Label hands over its own tap.
-			const event = labelEvent as LynxTouchEvent;
-			// A label around the control hears the control's own press too.
-			if (!element.contains(event.target) && !store.disabled) ontap(event);
+			if (!store.disabled) ontap(event as LynxTouchEvent);
 		});
 	};
 

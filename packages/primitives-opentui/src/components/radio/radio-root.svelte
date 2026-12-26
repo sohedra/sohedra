@@ -10,6 +10,8 @@
 		REASONS,
 	} from "@sohedra/primitives-core/foundation/kernel";
 	import { RadioStore } from "@sohedra/primitives-core/radio";
+	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
+	import { untrack } from "svelte";
 
 	import { useRovingFocusItem } from "../../foundation/composite/index.js";
 	import {
@@ -60,7 +62,7 @@
 	const control = useCheckedControl(radio, () => ({
 		isRadio: true,
 		// Any of a group's radios answers for the group.
-		missing: radio.required && (group ? group.checkedValue == null : !radio.checked),
+		missing: radio.required && !(group ? group.hasCheckedRadio() : radio.checked),
 		ownsLabel: group?.labelable !== labelable,
 	}));
 	const item =
@@ -95,8 +97,11 @@
 		radio.setChecked(true, details);
 	}
 
+	/** The group looks at its radios for the one that is checked. */
+	const attachToGroup = (element: OpenTUIElement) => untrack(() => radio.addInput(element));
+
 	const own = mergePropsN([
-		item ? { ...item.props, ...attachmentProps(item.attach) } : undefined,
+		item ? { ...item.props, ...attachmentProps(item.attach, attachToGroup) } : undefined,
 		{ onKeyDown, onFocus },
 		control.props,
 	]);

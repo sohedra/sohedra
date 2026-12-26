@@ -1,6 +1,12 @@
-// Whether a pressable part sits in a composite widget: every composite root says so (Tabs.List),
-// and a button reads it to press on the keys the widget's items press on.
+// Where a pressable part sits: in a composite widget, whose items press on other keys, and in a
+// label, which leaves a press on it alone.
 import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
+import type { LynxElement } from "@sohedra/svelte-lynx";
 
 /** Whether a part sits in a composite widget; `false` outside one. */
 export const InCompositeContext = defineContext<boolean>("Toolbar.Root", { fallback: false });
+
+/** The pressable parts in the label around a part, which Field.Label holds; `null` outside one. */
+export const InLabelContext = defineContext<Set<LynxElement> | null>("Field.Label", {
+	fallback: null,
+});

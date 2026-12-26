@@ -1,6 +1,6 @@
 // createLogicalValiditySource: a field's validity from what its control registers, on a platform
 // without native constraints; and a FieldStore that validates with it.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
 	createLogicalValiditySource,
@@ -96,5 +96,16 @@ describe("FieldStore over a logical validity source", () => {
 		control.value = "ab";
 		field.valueChanged("ab", true);
 		expect(field.valid).toBe(true);
+	});
+
+	it("doesn't run validate on a missing value but in onChange mode, as the web doesn't", () => {
+		const validate = vi.fn(() => "Too short");
+		const { field } = required({ validate });
+		field.validate();
+		expect(validate).not.toHaveBeenCalled();
+		expect(field.validityData).toMatchObject({ errors: [], state: { valueMissing: true } });
+		const onChange = required({ validate, validationMode: "onChange" });
+		onChange.field.validate();
+		expect(onChange.field.validityData.error).toBe("Too short");
 	});
 });

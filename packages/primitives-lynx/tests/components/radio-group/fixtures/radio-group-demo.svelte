@@ -12,9 +12,11 @@
 	let {
 		value = $bindable(),
 		off = [],
+		sizes = ["small", "medium", "large"],
 		...group
 	}: RadioGroupProps<string> & {
 		/** The sizes that are disabled. */ off?: readonly string[];
+		sizes?: readonly string[];
 	} = $props();
 
 	let sent = $state("nothing");
@@ -25,7 +27,7 @@
 		{#snippet children({ state })}
 			<Field.Label data-testid="group-label"><text>Size</text></Field.Label>
 			<RadioGroup bind:value data-testid="group" {...group}>
-				{#each ["small", "medium", "large"] as size (size)}
+				{#each sizes as size (size)}
 					<Field.Item>
 						<Field.Label data-testid={`${size}-label`}>
 							<Radio.Root data-testid={size} value={size} disabled={off.includes(size)}>
