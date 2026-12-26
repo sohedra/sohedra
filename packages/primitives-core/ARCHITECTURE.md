@@ -335,7 +335,9 @@ A section with nothing in it is left out; the others keep their numbers.
 - **`Part`** renders the element: `tag`, `state`, `attrs`, `bind:ref`, `user`, `after`, `body`, and
   the part's own props. One merge order: state hooks, own props, `bind:ref`, the user's props,
   `after`. The user's `class` goes in front of the part's, the user's `style` after it. Without
-  `attrs`, each state field renders as `data-<field>`.
+  `attrs`, each state field renders as `data-<field>`. On Lynx, `after` also holds what must stay
+  the part's (a `style` there follows the user's), and `hidden` takes the element out of the layout
+  last.
 - **Handlers** are `const`s typed with Svelte's handler types, and a handler calls one intent. A
   platform guard stays in the handler: a prevented event, a mouse button other than the main one,
   IME composition, a virtual click. Own props that handle the same events as a wiring's are merged

@@ -15,7 +15,12 @@
 	import type { LynxElement } from "@sohedra/svelte-lynx";
 	import { untrack } from "svelte";
 
-	import { DirectionContext, keepLayout, type LynxTypes } from "../../foundation/kernel/index.js";
+	import {
+		DirectionContext,
+		keepLayout,
+		Part,
+		type LynxTypes,
+	} from "../../foundation/kernel/index.js";
 	import { positionFacts, positionMeasure } from "../../foundation/position/index.js";
 	import {
 		PopoverPortalContext,
@@ -37,8 +42,7 @@
 		arrowPadding = POSITIONER_DEFAULTS.arrowPadding,
 		disableAnchorTracking = false,
 		collisionAvoidance = POSITIONER_DEFAULTS.collisionAvoidance,
-		style,
-		children,
+		ref = $bindable(null),
 		...rest
 	}: PopoverPositionerProps = $props();
 
@@ -131,24 +135,32 @@
 		}
 	}
 
-	// The part places its view; the user's `style` comes after it, and hiding a kept-mounted popup last.
-	const placedStyle = $derived.by(() => {
-		const { x, y, isPositioned } = positioner.position;
-		return `position: absolute; width: max-content; overflow: visible; left: ${x}px; top: ${y}px; opacity: ${isPositioned ? 1 : 0}`;
-	});
-</script>
-
-<view
-	{...rest}
-	style={[placedStyle, style, !popup.mounted && "display: none"].filter(Boolean).join("; ")}
-	event-through={false}
-	onlayoutchange={keepLayout}
-	{@attach (node) => {
+	function attach(node: LynxElement) {
 		element = node;
 		popup.setPositionerElement(node);
 		return () => {
 			element = null;
 			popup.setPositionerElement(null);
 		};
-	}}>{@render children?.({ state: positioner.state })}</view
->
+	}
+
+	// The popup takes its taps, in a layer that lets them through.
+	const after = { "event-through": false };
+
+	// The part places its view.
+	const placedStyle = $derived.by(() => {
+		const { x, y, isPositioned } = positioner.position;
+		return `position: absolute; width: max-content; overflow: visible; left: ${x}px; top: ${y}px; opacity: ${isPositioned ? 1 : 0}`;
+	});
+</script>
+
+<Part
+	bind:ref
+	state={positioner.state}
+	style={placedStyle}
+	onlayoutchange={keepLayout}
+	{@attach attach}
+	user={rest}
+	{after}
+	hidden={!popup.mounted}
+/>

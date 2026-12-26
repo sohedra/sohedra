@@ -13,15 +13,17 @@ binding (`@sohedra/svelte-lynx`). Private.
   `foundation/kernel` for core's synchronous reads; a placement measures with `boundingClientRect`,
   which answers asynchronously. A page sets `keepPage` and `keepScroll` on its scrolling root.
 - **State reaches `children`:** a part on an element renders `children` with `{ state }`, as the
-  web's parts do. A part that places or hides its view writes its `style` first and the user's after
-  it; hiding (`display: none`) comes last.
+  web's parts do. A part renders its view with `Part`, as the web's do: its own props on the tag,
+  the user's as `user`, what must stay its own in `after`, and hiding (`display: none`) with
+  `hidden`.
 - **A popup's Portal draws its view in its own `<overlay>`** at the page's root
   (`foundation/portal`), never in another overlay. On a phone that view fills the screen and lets a
   tap through; the Positioner sets `event-through={false}` so the popup takes its taps.
-- **A keyboard on a desktop:** a pressable part takes `useButton` (a tap, and Enter and Space), a
-  roving item `useRovingFocusItem` (the arrows, Home and End), with W3C key names
-  (`foundation/press`, `foundation/move`). Each focusable element feeds the focus record itself
-  (`useFocusRecord`): Lynx's focus and blur don't bubble.
+- **A keyboard on a desktop:** a pressable part takes `useButton`, whose `after` has the part's
+  `ontap` hear Enter and Space too (not on a phone, which sends the page no key), a roving item
+  `useRovingFocusItem` (the arrows, Home and End), with W3C key names (`foundation/press`,
+  `foundation/move`). Each focusable element feeds the focus record itself (`useFocusRecord`):
+  Lynx's focus and blur don't bubble.
 - **Taps reach a popup's dismissal at the binding's `page`**, capture and bubble. The binding hands
   each listener its own copy of an event, so `sameTap` maps the copies of one tap to one object.
 - **Tests** (`tests/components/<x>/`, `tests/foundation/<job>/`, helpers in `tests/kit/`) run on the

@@ -13,9 +13,10 @@
 		PopupTriggerStore,
 		useTriggerRegistration,
 	} from "@sohedra/primitives-core/foundation/popup";
-	import type { LynxElement, LynxTouchEvent } from "@sohedra/svelte-lynx";
+	import type { LynxElement } from "@sohedra/svelte-lynx";
 
-	import { keepLayout, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { useButton, type PressEvent } from "../../foundation/button/index.js";
+	import { keepLayout, Part, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
 	import type { PopoverTriggerProps } from "./popover-types.js";
 
@@ -24,7 +25,7 @@
 		payload,
 		disabled = false,
 		id: idProp,
-		children,
+		ref = $bindable(null),
 		...rest
 	}: PopoverTriggerProps<Payload> = $props();
 
@@ -48,23 +49,30 @@
 		data: { payload, disabled, openOnHover: false, closeDelay: 0 },
 	}));
 
+	const button = useButton(() => ({ disabled }));
+
 	// 4. Own wiring
-	function ontap(event: LynxTouchEvent) {
+	function ontap(event: PressEvent) {
 		popover.pressTrigger(
 			{ element: event.currentTarget, disabled },
 			createChangeEventDetails(REASONS.triggerPress, event, event.currentTarget),
-			{ eventType: "click" },
+			{ keyboardClick: event.type === "keydown", eventType: "click" },
 		);
+	}
+
+	function attach(node: LynxElement) {
+		element = node;
+		return () => (element = null);
 	}
 </script>
 
-<view
-	{...rest}
+<Part
+	bind:ref
+	state={trigger.state}
 	{id}
 	{ontap}
 	onlayoutchange={keepLayout}
-	{@attach (node) => {
-		element = node;
-		return () => (element = null);
-	}}>{@render children?.({ state: trigger.state })}</view
->
+	{@attach attach}
+	user={rest}
+	after={button.after}
+/>

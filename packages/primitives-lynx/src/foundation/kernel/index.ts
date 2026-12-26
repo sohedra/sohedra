@@ -1,5 +1,6 @@
-// Kernel: what every Lynx part uses: the Lynx platform and its focus record, the text direction,
-// the layout Lynx reports, and one object per tap.
+// Kernel: what every Lynx part uses: the Lynx platform and its focus record, `Part` and the merge of
+// its props, the text direction, the layout Lynx reports, and one object per tap.
+export { attachmentProps } from "./kernel-attachment-props.js";
 export { DirectionContext, DirectionSetting, useDirection } from "./kernel-direction.js";
 export { useFocusRecord } from "./kernel-focus-record.js";
 export {
@@ -10,6 +11,8 @@ export {
 	layout,
 	page,
 } from "./kernel-layout.svelte.js";
+export { mergePropsN } from "./kernel-merged-props.js";
+export { default as Part } from "./kernel-part.svelte";
 export { isPhone, lynxPlatform } from "./kernel-platform.js";
 export { sameTap } from "./kernel-tap.js";
 export type {
@@ -17,5 +20,10 @@ export type {
 	FocusRecordProps,
 	LynxTypes,
 	PageRect,
+	PartUserProps,
+	Props,
+	PropsInput,
+	RenderProps,
+	RenderSnippetProps,
 	SohedraComponentProps,
 } from "./kernel-types.js";

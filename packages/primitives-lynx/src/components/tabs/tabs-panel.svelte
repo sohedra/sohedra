@@ -7,12 +7,12 @@
 	import { TabsPanelStore } from "@sohedra/primitives-core/tabs";
 	import type { LynxElement } from "@sohedra/svelte-lynx";
 
-	import { lynxPlatform, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { lynxPlatform, Part, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { TabsRootContext } from "./tabs-context.js";
 	import type { TabsPanelProps } from "./tabs-types.js";
 
 	// 1. Props
-	let { value, keepMounted, style, children, ...rest }: TabsPanelProps = $props();
+	let { value, keepMounted, ref = $bindable(null), ...rest }: TabsPanelProps = $props();
 
 	const uid = $props.id();
 
@@ -44,9 +44,5 @@
 </script>
 
 {#if panel.rendered}
-	<view
-		{...rest}
-		style={[style, panel.hidden && "display: none"].filter(Boolean).join("; ")}
-		{@attach attach}>{@render children?.({ state: panel.state })}</view
-	>
+	<Part bind:ref state={panel.state} {@attach attach} user={rest} hidden={panel.hidden} />
 {/if}

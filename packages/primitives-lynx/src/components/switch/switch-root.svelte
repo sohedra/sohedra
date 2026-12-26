@@ -15,9 +15,9 @@
 		REASONS,
 	} from "@sohedra/primitives-core/foundation/kernel";
 	import { SwitchStore } from "@sohedra/primitives-core/switch";
-	import type { LynxTouchEvent } from "@sohedra/svelte-lynx";
 
-	import type { LynxTypes } from "../../foundation/kernel/index.js";
+	import { useButton, type PressEvent } from "../../foundation/button/index.js";
+	import { Part, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { SwitchRootContext } from "./switch-context.js";
 	import type { SwitchRootChangeEventDetails, SwitchRootProps } from "./switch-types.js";
 
@@ -29,7 +29,7 @@
 		disabled,
 		readOnly,
 		required,
-		children,
+		ref = $bindable(null),
 		...rest
 	}: SwitchRootProps = $props();
 
@@ -58,8 +58,11 @@
 	sw.connect();
 	SwitchRootContext.set(sw);
 
+	// 3. Shared behaviours
+	const button = useButton(() => ({ disabled: sw.disabled }));
+
 	// 4. Own wiring
-	function ontap(event: LynxTouchEvent) {
+	function ontap(event: PressEvent) {
 		const details: SwitchRootChangeEventDetails = createChangeEventDetails<
 			typeof REASONS.none,
 			{},
@@ -69,10 +72,13 @@
 	}
 </script>
 
-<view
-	{...rest}
+<Part
+	bind:ref
+	state={sw.state}
 	accessibility-element={true}
 	accessibility-traits="button"
 	accessibility-role-description="switch"
-	{ontap}>{@render children?.({ state: sw.state })}</view
->
+	{ontap}
+	user={rest}
+	after={button.after}
+/>

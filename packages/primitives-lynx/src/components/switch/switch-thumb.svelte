@@ -4,14 +4,15 @@
   `<view>`.
 -->
 <script lang="ts">
+	import { Part } from "../../foundation/kernel/index.js";
 	import { SwitchRootContext } from "./switch-context.js";
 	import type { SwitchThumbProps } from "./switch-types.js";
 
 	// 1. Props
-	let { children, ...rest }: SwitchThumbProps = $props();
+	let { ref = $bindable(null), ...rest }: SwitchThumbProps = $props();
 
 	// 2. Store and context
 	const sw = SwitchRootContext.get("Switch.Thumb");
 </script>
 
-<view {...rest}>{@render children?.({ state: sw.state })}</view>
+<Part bind:ref state={sw.state} user={rest} />

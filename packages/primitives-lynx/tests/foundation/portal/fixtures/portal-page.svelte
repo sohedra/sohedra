@@ -5,8 +5,8 @@
 	let { style }: { style?: string } = $props();
 </script>
 
+{#snippet children()}<view><text>Popup</text></view>{/snippet}
+
 <view>
-	<PortalPopup view={{ "data-testid": "holder", style }}
-		><view><text>Popup</text></view></PortalPopup
-	>
+	<PortalPopup state={{}} user={{ "data-testid": "holder", style, children }} />
 </view>

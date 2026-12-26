@@ -6,13 +6,13 @@
 <script lang="ts">
 	import { TabsIndicatorStore } from "@sohedra/primitives-core/tabs";
 
-	import type { LynxTypes } from "../../foundation/kernel/index.js";
+	import { Part, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { TabsListContext } from "./tabs-context.js";
 	import { measureActiveTab } from "./tabs-indicator-measure.js";
 	import type { TabsIndicatorProps } from "./tabs-types.js";
 
 	// 1. Props
-	let { style, children, ...rest }: TabsIndicatorProps = $props();
+	let { ref = $bindable(null), ...rest }: TabsIndicatorProps = $props();
 
 	// 2. Store and context
 	const list = TabsListContext.get("Tabs.Indicator");
@@ -27,8 +27,8 @@
 		indicator.measured(tab && list.element ? measureActiveTab(tab, list.element) : null);
 	});
 
-	// The part places its view over the active tab; the user's `style` comes after and overrides the
-	// place (`top` and `height` for an underline), not the hiding.
+	// The part places its view over the active tab; the user's `style` overrides that (`top` and
+	// `height` for an underline).
 	const place = $derived.by(() => {
 		const position = indicator.activeTabPosition;
 		const size = indicator.activeTabSize;
@@ -37,9 +37,5 @@
 </script>
 
 {#if indicator.rendered}
-	<view
-		{...rest}
-		style={[place, style, !indicator.displayed && "display: none"].filter(Boolean).join("; ")}
-		>{@render children?.({ state: indicator.state })}</view
-	>
+	<Part bind:ref state={indicator.state} style={place} user={rest} hidden={!indicator.displayed} />
 {/if}

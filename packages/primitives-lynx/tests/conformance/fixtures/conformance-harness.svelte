@@ -1,0 +1,88 @@
+<!--
+  The conformance suite's harness: the part with the props, render snippet and attachment a case
+  asks for, inside the setup's wrapper when it has one. Each value `bind:ref` takes goes in `refs`.
+-->
+<script lang="ts">
+	import type { LynxElement } from "@sohedra/svelte-lynx";
+	import type { Component } from "svelte";
+
+	import type { RenderSnippetProps } from "../../../src/foundation/kernel/index.js";
+	import * as primitives from "../../../src/index.js";
+	import PopoverWrapper from "../../components/popover/fixtures/popover-wrapper.svelte";
+	import SwitchThumbWrapper from "../../components/switch/fixtures/switch-thumb-wrapper.svelte";
+	import TabsWrapper from "../../components/tabs/fixtures/tabs-wrapper.svelte";
+	import type { ConformanceWrapper, ConformanceWrapperProps } from "../conformance-part.js";
+
+	// Each of Lynx's threads has its own copy of a component, so a test names the part and the
+	// wrapper, and the harness imports them.
+	const WRAPPERS: Record<ConformanceWrapper, Component<ConformanceWrapperProps>> = {
+		popover: PopoverWrapper,
+		"switch-thumb": SwitchThumbWrapper,
+		tabs: TabsWrapper,
+	};
+
+	let {
+		part,
+		wrapper,
+		partProps = {},
+		stateProps = {},
+		isOn = () => false,
+		render,
+		shown = true,
+		attach,
+		refs = [],
+	}: {
+		/** The part's public name, as `Switch.Root`. */
+		part: string;
+		wrapper?: ConformanceWrapper;
+		partProps?: Record<string, unknown>;
+		/** What turns the state on or off: the wrapper's when there is one, else the part's. */
+		stateProps?: Record<string, unknown>;
+		isOn?: (state: unknown) => boolean;
+		render?: "text" | "ignore-props";
+		shown?: boolean;
+		attach?: (element: LynxElement) => void | (() => void);
+		refs?: (LynxElement | null)[];
+	} = $props();
+
+	const Part = $derived.by(() => {
+		const [component = "", name = ""] = part.split(".");
+		// Boundary: the package's entry exports each component as a namespace of its parts.
+		const namespaces = primitives as unknown as Record<string, Record<string, unknown>>;
+		return namespaces[component]![name] as Component<Record<string, unknown>>;
+	});
+	const Wrapper = $derived(wrapper && WRAPPERS[wrapper]);
+
+	let ref: LynxElement | null = $state.raw(null);
+	// The refs a test reads, in the order the binding took them.
+	$effect(() => void refs.push(ref));
+</script>
+
+{#snippet asText({ props, state, children }: RenderSnippetProps<unknown>)}
+	<text {...props} data-on={String(isOn(state))}>{@render children?.()}</text>
+{/snippet}
+
+{#snippet ignoringProps()}<text>ignored props</text>{/snippet}
+
+{#snippet partElement()}
+	{#if shown}
+		<Part
+			data-testid="part"
+			{...Wrapper ? {} : stateProps}
+			{...partProps}
+			bind:ref
+			{@attach attach}
+			render={render === "text" ? asText : render === "ignore-props" ? ignoringProps : undefined}
+		>
+			{#snippet children({ state }: { state: unknown })}
+				<text>{isOn(state) ? "on" : "off"}</text>
+			{/snippet}
+		</Part>
+	{/if}
+{/snippet}
+
+{#if Wrapper}
+	<Wrapper {stateProps}>{@render partElement()}</Wrapper>
+{:else}
+	{@render partElement()}
+{/if}

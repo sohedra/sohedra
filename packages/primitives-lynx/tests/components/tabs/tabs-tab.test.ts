@@ -35,7 +35,7 @@ describe("Tabs.Tab", () => {
 	});
 
 	it("activates on Enter and on Space", async () => {
-		await render(TabsDemo);
+		await render(TabsDemo, { systemInfo: { platform: "macOS" } });
 		await fireEvent(screen.getByTestId("three"), "keydown", { key: "Enter" });
 		expect(screen.getByTestId("three")).toHaveTextContent("THREE");
 		await fireEvent(screen.getByTestId("one"), "keydown", { key: " " });
@@ -75,7 +75,7 @@ describe("Tabs.Tab", () => {
 	});
 
 	it("takes keyboard focus even while disabled", async () => {
-		await render(TabsDemo);
+		await render(TabsDemo, { systemInfo: { platform: "macOS" } });
 		expect(screen.getByTestId("two").attribute("focusable")).toBe(true);
 	});
 });

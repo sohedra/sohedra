@@ -3,15 +3,24 @@
   holding the portal's view. Each popup has its own overlay: Lynx crashed (Android, 2026-12-11)
   removing an overlay nested in another's. The overlay lets a tap through wherever the popup isn't.
 -->
-<script lang="ts">
-	import type { LynxElements } from "@sohedra/svelte-lynx";
-	import type { Snippet } from "svelte";
+<script lang="ts" generics="State extends object">
+	import type { LynxElement } from "@sohedra/svelte-lynx";
 
-	import { isPhone } from "../kernel/index.js";
+	import { isPhone, Part, type PartUserProps } from "../kernel/index.js";
 	import { coverSize } from "./portal-cover.js";
 
-	let { view, children }: { view: Omit<LynxElements["view"], "children">; children: Snippet } =
-		$props();
+	let {
+		state,
+		user,
+		ref = $bindable(null),
+	}: {
+		/** The portal's state. */
+		state: State;
+		/** What the portal's user passed. */
+		user: PartUserProps<State>;
+		/** The portal's view. */
+		ref?: LynxElement | null | undefined;
+	} = $props();
 
 	// A phone's overlay handles a touch only inside its child's box, so the view fills the screen and
 	// lets a tap through; a desktop's passes presses on, and that view would take them all.
@@ -20,14 +29,11 @@
 	const fill = phone
 		? `${coverSize()}; overflow: visible`
 		: "position: absolute; left: 0; top: 0; overflow: visible";
+	const after = { "event-through": phone || undefined };
 </script>
 
 <overlay visible events-pass-through class="layer">
-	<view
-		{...view}
-		style={[fill, view.style].filter(Boolean).join("; ")}
-		event-through={phone || undefined}>{@render children()}</view
-	>
+	<Part bind:ref {state} style={fill} {user} {after} />
 </overlay>
 
 <style>

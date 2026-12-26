@@ -17,6 +17,7 @@ import type {
 import type { LynxElements } from "@sohedra/svelte-lynx";
 import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent } from "svelte";
 
+import type { PressableAttributes } from "../../foundation/button/index.js";
 import type { LynxTypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 import type { AnchoredPositionerProps } from "../../foundation/position/index.js";
 
@@ -39,9 +40,12 @@ export type {
 /** The details of an open change: why and how it happened, and `cancel()` to refuse it. */
 export type PopoverRootChangeEventDetails = PlatformPopoverRootChangeEventDetails<LynxTypes>;
 
-/** A part on a view: the view's attributes, except those the part sets itself, and its state. */
-type ViewProps<State, Own extends string = never> = SohedraComponentProps<
-	Omit<LynxElements["view"], Own>,
+/** A part on a view: the view's attributes and the part's state. */
+type ViewProps<State> = SohedraComponentProps<LynxElements["view"], State>;
+
+/** A part on a view that a tap, or Enter or Space, presses. */
+type PressableProps<State> = SohedraComponentProps<
+	PressableAttributes<LynxElements["view"]>,
 	State
 >;
 
@@ -97,9 +101,9 @@ export interface PopoverRootActions {
  * The props of Popover.Trigger. Lynx has no native button (`nativeButton`); a trigger outside its
  * Root (`handle`) and the hover props (`openOnHover`, `delay`, `closeDelay`) are still to come.
  */
-export interface PopoverTriggerProps<Payload = unknown> extends ViewProps<
-	PopoverTriggerState,
-	"ontap" | "onlayoutchange"
+export interface PopoverTriggerProps<Payload = unknown> extends Omit<
+	PressableProps<PopoverTriggerState>,
+	"id"
 > {
 	/** A payload to pass to the popover when it is opened. */
 	payload?: Payload | undefined;
@@ -137,20 +141,20 @@ export interface PopoverRootComponent {
 export interface PopoverTriggerComponent {
 	new <Payload = unknown>(
 		options: ComponentConstructorOptions<PopoverTriggerProps<Payload>>,
-	): SvelteComponent<PopoverTriggerProps<Payload>> & { $$bindings?: "" };
+	): SvelteComponent<PopoverTriggerProps<Payload>> & { $$bindings?: "ref" };
 	<Payload = unknown>(
 		internals: unknown,
 		props: PopoverTriggerProps<Payload>,
 	): ReturnType<Component<PopoverTriggerProps<Payload>>>;
-	/** The bindable props, as Svelte's `Component` type declares them: none. */
-	z_$$bindings?: "";
+	/** The bindable props, as Svelte's `Component` type declares them. */
+	z_$$bindings?: "ref";
 }
 
 /**
  * The props of Popover.Portal. Lynx has one place for a popup's layer, an `<overlay>` at the page's
  * root (`container`). On a phone its view fills the screen; a `style` with a size overrides that.
  */
-export interface PopoverPortalProps extends ViewProps<PopoverPortalState, "event-through"> {
+export interface PopoverPortalProps extends Omit<ViewProps<PopoverPortalState>, "event-through"> {
 	/**
 	 * Whether to keep the portal mounted while the popup is hidden.
 	 * @default false
@@ -168,31 +172,31 @@ export interface PopoverPositionerProps extends AnchoredPositionerProps<PopoverP
 export interface PopoverPopupProps extends ViewProps<PopoverPopupState> {}
 
 /** The props of Popover.Arrow. On iOS the arrow is centred by the size it mounted with. */
-export interface PopoverArrowProps extends ViewProps<PopoverArrowState, "onlayoutchange"> {}
+export interface PopoverArrowProps extends ViewProps<PopoverArrowState> {}
 
 /**
  * The props of Popover.Backdrop. It covers the screen beneath the popup, so a tap outside the popup
  * lands on it and nothing below it.
  */
-export interface PopoverBackdropProps extends ViewProps<PopoverBackdropState, "event-through"> {}
+export interface PopoverBackdropProps extends Omit<
+	ViewProps<PopoverBackdropState>,
+	"event-through"
+> {}
 
 /** The props of Popover.Title. Nothing on Lynx reads the popup's label yet. */
-export interface PopoverTitleProps extends ViewProps<PopoverTitleState, "id"> {
+export interface PopoverTitleProps extends Omit<ViewProps<PopoverTitleState>, "id"> {
 	/** The id of the title's view, which the popover keeps as its title's. */
 	id?: string | undefined;
 }
 
 /** The props of Popover.Description. Nothing on Lynx reads the popup's description yet. */
-export interface PopoverDescriptionProps extends ViewProps<PopoverDescriptionState, "id"> {
+export interface PopoverDescriptionProps extends Omit<ViewProps<PopoverDescriptionState>, "id"> {
 	/** The id of the description's view, which the popover keeps as its description's. */
 	id?: string | undefined;
 }
 
 /** The props of Popover.Close. Lynx has no native button (`nativeButton`). */
-export interface PopoverCloseProps extends ViewProps<
-	PopoverCloseState,
-	"ontap" | "accessibility-element" | "accessibility-traits"
-> {
+export interface PopoverCloseProps extends PressableProps<PopoverCloseState> {
 	/**
 	 * Whether the button should ignore user interaction.
 	 * @default false

@@ -5,11 +5,12 @@
 <script lang="ts">
 	import { partId, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 
+	import { Part } from "../../foundation/kernel/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
 	import type { PopoverTitleProps } from "./popover-types.js";
 
 	// 1. Props
-	let { id: idProp, children, ...rest }: PopoverTitleProps = $props();
+	let { id: idProp, ref = $bindable(null), ...rest }: PopoverTitleProps = $props();
 
 	const uid = $props.id();
 	const id = $derived(partId(idProp, sohedraId(uid)));
@@ -22,4 +23,4 @@
 	$effect(() => popover.titleId.claim({}, id));
 </script>
 
-<view {...rest} {id}>{@render children?.({ state: popover.titleState })}</view>
+<Part bind:ref state={popover.titleState} {id} user={rest} />

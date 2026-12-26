@@ -10,16 +10,16 @@
 		sohedraId,
 	} from "@sohedra/primitives-core/foundation/kernel";
 	import { TabsTabStore } from "@sohedra/primitives-core/tabs";
-	import type { LynxKeyEvent, LynxTouchEvent } from "@sohedra/svelte-lynx";
+	import type { LynxKeyEvent } from "@sohedra/svelte-lynx";
 
-	import { useButton } from "../../foundation/button/index.js";
+	import { useButton, type PressEvent } from "../../foundation/button/index.js";
 	import { useRovingFocusItem } from "../../foundation/composite/index.js";
-	import { keepLayout, lynxPlatform, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { keepLayout, lynxPlatform, Part, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { TabsListContext } from "./tabs-context.js";
 	import type { TabsRootChangeEventDetails, TabsTabProps } from "./tabs-types.js";
 
 	// 1. Props
-	let { value, disabled, id: idProp, children, ...rest }: TabsTabProps = $props();
+	let { value, disabled, id: idProp, ref = $bindable(null), ...rest }: TabsTabProps = $props();
 
 	const uid = $props.id();
 	const id = $derived(partId(idProp, sohedraId(uid)));
@@ -40,17 +40,13 @@
 		onFocus: () => tab.focus(details(undefined)),
 	}));
 	// A disabled tab stays focusable.
-	const button = useButton(() => ({
-		disabled: tab.disabled,
-		focusableWhenDisabled: true,
-		onPress: (event) => tab.click(details(event)),
-	}));
+	const button = useButton(() => ({ disabled: tab.disabled, focusableWhenDisabled: true }));
 
 	// 4. Own wiring
 	// The tab's list has this id for the tab while it is mounted.
 	$effect(() => tab.renderedId.claim({}, id));
 
-	const details = (event: LynxTouchEvent | LynxKeyEvent | undefined): TabsRootChangeEventDetails =>
+	const details = (event: PressEvent | undefined): TabsRootChangeEventDetails =>
 		createChangeEventDetails<typeof REASONS.none, { activationDirection: "none" }, LynxTypes>(
 			REASONS.none,
 			event,
@@ -58,22 +54,26 @@
 			{ activationDirection: "none" },
 		);
 
-	// Enter and Space press the tab; the arrows, Home and End move focus.
+	const ontap = (event: PressEvent) => tab.click(details(event));
+
+	// The arrows, Home and End move focus.
 	function onkeydown(event: LynxKeyEvent) {
 		tab.keyDown();
-		button.props.onkeydown(event);
 		item.props.onkeydown(event);
 	}
 </script>
 
-<view
-	{...rest}
+<Part
+	bind:ref
+	state={tab.state}
 	{...item.props}
-	{...button.props}
 	{id}
+	{ontap}
 	{onkeydown}
 	accessibility-element={true}
 	accessibility-traits="button"
 	onlayoutchange={keepLayout}
-	{@attach item.attach}>{@render children?.({ state: tab.state })}</view
->
+	{@attach item.attach}
+	user={rest}
+	after={button.after}
+/>

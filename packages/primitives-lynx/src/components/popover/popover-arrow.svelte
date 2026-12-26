@@ -15,12 +15,14 @@
 </script>
 
 <script lang="ts">
-	import { keepUntransformedLayout } from "../../foundation/kernel/index.js";
+	import type { LynxElement } from "@sohedra/svelte-lynx";
+
+	import { keepUntransformedLayout, Part } from "../../foundation/kernel/index.js";
 	import { PopoverPositionerContext, PopoverRootContext } from "./popover-context.js";
 	import type { PopoverArrowProps } from "./popover-types.js";
 
 	// 1. Props
-	let { style, children, ...rest }: PopoverArrowProps = $props();
+	let { ref = $bindable(null), ...rest }: PopoverArrowProps = $props();
 
 	// 2. Store and context
 	// The Arrow belongs in a Popover.Root: outside one this throws first.
@@ -28,21 +30,25 @@
 	const positioner = PopoverPositionerContext.get("Popover.Arrow");
 
 	// 4. Own wiring
-	// The arrow sits along the edge that faces the anchor, half past it; the user's `style` comes after.
+	// The arrow sits along the edge that faces the anchor, half past it.
 	const place = $derived.by(() => {
 		const { arrow, physicalSide } = positioner.position;
 		if (!arrow) return "position: absolute";
 		const along = arrow.x == null ? `top: ${arrow.y ?? 0}px` : `left: ${arrow.x}px`;
 		return `position: absolute; ${along}; ${FACING_EDGE[physicalSide]}: -6px`;
 	});
-</script>
 
-<view
-	{...rest}
-	style={[place, style].filter(Boolean).join("; ")}
-	onlayoutchange={keepUntransformedLayout}
-	{@attach (node) => {
+	function attach(node: LynxElement) {
 		positioner.setArrowElement(node);
 		return () => positioner.setArrowElement(null);
-	}}>{@render children?.({ state: positioner.arrowState })}</view
->
+	}
+</script>
+
+<Part
+	bind:ref
+	state={positioner.arrowState}
+	style={place}
+	onlayoutchange={keepUntransformedLayout}
+	{@attach attach}
+	user={rest}
+/>

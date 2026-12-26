@@ -1,10 +1,15 @@
 import type { LynxKeyEvent, LynxTouchEvent } from "@sohedra/svelte-lynx";
 
-/** How a press reached the button. */
-export interface ButtonPressDetails {
-	/** Whether Enter or Space pressed it, rather than a tap or a click. */
-	readonly keyboard: boolean;
-}
+import type { Props } from "../kernel/index.js";
+
+/** What presses a part: a tap, or Enter or Space from a keyboard, on a desktop. */
+export type PressEvent = LynxTouchEvent | LynxKeyEvent;
+
+/** A pressable part's attributes: its `ontap` also hears the key that pressed it. */
+export type PressableAttributes<Attributes> = Omit<Attributes, "ontap"> & {
+	/** Called when the part is pressed, by a tap or by Enter or Space. Not while it is disabled. */
+	ontap?: ((event: PressEvent) => unknown) | null | undefined;
+};
 
 export interface ButtonOptions {
 	/** Whether the button should ignore user interaction. */
@@ -16,22 +21,18 @@ export interface ButtonOptions {
 	 * @default whether a composite widget is around the button
 	 */
 	readonly composite?: boolean | undefined;
-	/** Presses the button: the part's intent, which decides whether the press counts. */
-	readonly onPress: (event: LynxTouchEvent | LynxKeyEvent, details: ButtonPressDetails) => void;
-}
-
-/** The props `useButton` puts on the part's element. */
-export interface ButtonProps {
-	/** Whether the element takes keyboard focus, on a desktop. */
-	readonly focusable: boolean;
-	/** Presses the button on a tap or a click. */
-	readonly ontap: (event: LynxTouchEvent) => void;
-	/** Presses the button on Enter or Space. */
-	readonly onkeydown: (event: LynxKeyEvent) => void;
 }
 
 /** What `useButton` returns. */
 export interface Button {
-	/** The button's props, for its element. */
-	readonly props: ButtonProps;
+	/** The button's semantics over the props merged so far: the last of a part's `after`. */
+	readonly after: (merged: Props) => Props;
+}
+
+/** The handlers `useButton` reads of the merged props. */
+export interface PressHandlers {
+	/** The press: the user's handler, then the part's. */
+	readonly ontap?: ((event: PressEvent) => unknown) | undefined;
+	/** The key handlers merged so far. */
+	readonly onkeydown?: ((event: LynxKeyEvent) => unknown) | undefined;
 }

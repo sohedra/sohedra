@@ -6,6 +6,7 @@ import type {
 } from "@sohedra/primitives-core/switch";
 import type { LynxElements } from "@sohedra/svelte-lynx";
 
+import type { PressableAttributes } from "../../foundation/button/index.js";
 import type { LynxTypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 
 export type { SwitchRootChangeEventReason, SwitchRootState, SwitchThumbState };
@@ -18,7 +19,7 @@ export type SwitchRootChangeEventDetails = PlatformSwitchRootChangeEventDetails<
  * and `inputRef` are left out, and so is `nativeButton`.
  */
 export interface SwitchRootProps extends SohedraComponentProps<
-	Omit<LynxElements["view"], "ontap">,
+	PressableAttributes<LynxElements["view"]>,
 	SwitchRootState
 > {
 	/**

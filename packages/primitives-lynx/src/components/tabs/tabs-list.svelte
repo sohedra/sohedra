@@ -10,13 +10,14 @@
 		DirectionContext,
 		keepLayout,
 		lynxPlatform,
+		Part,
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
 	import { TabsListContext, TabsRootContext } from "./tabs-context.js";
 	import type { TabsListProps } from "./tabs-types.js";
 
 	// 1. Props
-	let { activateOnFocus, loopFocus, children, ...rest }: TabsListProps = $props();
+	let { activateOnFocus, loopFocus, ref = $bindable(null), ...rest }: TabsListProps = $props();
 
 	// 2. Store and context
 	const direction = DirectionContext.current();
@@ -31,6 +32,10 @@
 	InCompositeContext.set(true);
 </script>
 
-<view {...rest} onlayoutchange={keepLayout} {@attach list.attachElement}
-	>{@render children?.({ state: list.state })}</view
->
+<Part
+	bind:ref
+	state={list.state}
+	onlayoutchange={keepLayout}
+	{@attach list.attachElement}
+	user={rest}
+/>

@@ -23,11 +23,11 @@ export interface Box {
  * (`collisionBoundary`), placed one way (`positionMethod`).
  */
 export interface AnchoredPositionerProps<State> extends SohedraComponentProps<
-	Omit<LynxElements["view"], "onlayoutchange" | "event-through">,
+	Omit<LynxElements["view"], "event-through">,
 	State
 > {
 	/**
-	 * An element to position the popup against. By default, the popup is positioned against the
+	 * An element to position the popup against; Lynx takes no virtual one. By default, the popup is positioned against the
 	 * trigger.
 	 */
 	anchor?: LynxElement | null | undefined;

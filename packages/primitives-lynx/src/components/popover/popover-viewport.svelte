@@ -8,12 +8,12 @@
 	import { ViewportContent } from "@sohedra/primitives-core/foundation/position";
 	import type { LynxElement } from "@sohedra/svelte-lynx";
 
-	import { layout, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { layout, Part, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
-	import type { PopoverViewportProps } from "./popover-types.js";
+	import type { PopoverViewportProps, PopoverViewportState } from "./popover-types.js";
 
 	// 1. Props
-	let { children, ...rest }: PopoverViewportProps = $props();
+	let { children, ref = $bindable(null), ...rest }: PopoverViewportProps = $props();
 
 	// 2. Store and context
 	const popup = PopoverRootContext.get("Popover.Viewport").popup;
@@ -52,6 +52,8 @@
 	);
 </script>
 
-<view {...rest}
-	>{#key content.contentKey}{@render children?.({ state: content.state })}{/key}</view
->
+{#snippet body({ state }: { state: PopoverViewportState })}
+	{#key content.contentKey}{@render children?.({ state })}{/key}
+{/snippet}
+
+<Part bind:ref state={content.state} user={rest} {body} />
