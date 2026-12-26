@@ -11,10 +11,11 @@ import {
 	type FormErrors,
 	type FormField,
 	type FormValidationMode,
+	type FormValues,
 } from "../../../src/foundation/form/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
-import { element } from "../../kit/kit-stand-ins.js";
+import { element, event } from "../../kit/kit-stand-ins.js";
 
 type MutableProps = {
 	errors: FormErrors | undefined;
@@ -229,6 +230,41 @@ describe("FormStore", () => {
 			props.set({ errors: { a: "again" } });
 			flushSync();
 			expect(focused).toEqual([control]);
+		});
+	});
+
+	describe("requestSubmit", () => {
+		it("hands the values of a valid form to onFormSubmit, and none of an invalid one", () => {
+			const onFormSubmit = vi.fn(
+				(_values: FormValues, _details: { reason: string; event: unknown }) => {},
+			);
+			const store = new FormStore(
+				() => ({ errors: undefined, validationMode: undefined, onFormSubmit }),
+				{ platform: createFakePlatform() },
+			);
+			const field = formField("a", { valid: false, value: "x" });
+			store.registerField(field);
+			const cause = event();
+
+			store.requestSubmit(cause);
+			expect(store.submitCount).toBe(1);
+			expect(onFormSubmit).not.toHaveBeenCalled();
+
+			field.setValid(true);
+			store.requestSubmit(cause);
+			expect(onFormSubmit).toHaveBeenCalledTimes(1);
+			expect(onFormSubmit.mock.calls[0]![0]).toEqual({ a: "x" });
+			expect(onFormSubmit.mock.calls[0]![1]).toMatchObject({ reason: "none", event: cause });
+		});
+	});
+
+	describe("reset", () => {
+		it("tells the controls", () => {
+			const { store } = setup();
+			const control = vi.fn();
+			store.events.on("reset", control);
+			store.reset();
+			expect(control).toHaveBeenCalledTimes(1);
 		});
 	});
 

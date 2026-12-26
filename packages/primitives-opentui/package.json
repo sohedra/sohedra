@@ -58,6 +58,26 @@
 			"svelte": "./src/components/direction-provider/index.ts",
 			"default": "./src/components/direction-provider/index.ts"
 		},
+		"./field": {
+			"types": "./src/components/field/index.ts",
+			"svelte": "./src/components/field/index.ts",
+			"default": "./src/components/field/index.ts"
+		},
+		"./fieldset": {
+			"types": "./src/components/fieldset/index.ts",
+			"svelte": "./src/components/fieldset/index.ts",
+			"default": "./src/components/fieldset/index.ts"
+		},
+		"./form": {
+			"types": "./src/components/form/index.ts",
+			"svelte": "./src/components/form/index.ts",
+			"default": "./src/components/form/index.ts"
+		},
+		"./input": {
+			"types": "./src/components/input/index.ts",
+			"svelte": "./src/components/input/index.ts",
+			"default": "./src/components/input/index.ts"
+		},
 		"./meter": {
 			"types": "./src/components/meter/index.ts",
 			"svelte": "./src/components/meter/index.ts",
@@ -130,6 +150,26 @@
 				"types": "./dist/types/components/direction-provider/index.d.ts",
 				"svelte": "./dist/src/components/direction-provider/index.js",
 				"default": "./dist/src/components/direction-provider/index.js"
+			},
+			"./field": {
+				"types": "./dist/types/components/field/index.d.ts",
+				"svelte": "./dist/src/components/field/index.js",
+				"default": "./dist/src/components/field/index.js"
+			},
+			"./fieldset": {
+				"types": "./dist/types/components/fieldset/index.d.ts",
+				"svelte": "./dist/src/components/fieldset/index.js",
+				"default": "./dist/src/components/fieldset/index.js"
+			},
+			"./form": {
+				"types": "./dist/types/components/form/index.d.ts",
+				"svelte": "./dist/src/components/form/index.js",
+				"default": "./dist/src/components/form/index.js"
+			},
+			"./input": {
+				"types": "./dist/types/components/input/index.d.ts",
+				"svelte": "./dist/src/components/input/index.js",
+				"default": "./dist/src/components/input/index.js"
 			},
 			"./meter": {
 				"types": "./dist/types/components/meter/index.d.ts",

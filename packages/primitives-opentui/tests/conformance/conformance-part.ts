@@ -1,7 +1,7 @@
 // `describeConformance`: the contract every part on a box keeps in the terminal, as on the web:
 // extra options, `bind:ref`, attachments, the `render` and `children` snippets, and the user's
 // press before the part's own. A terminal has no `class` or `style`.
-import { BoxRenderable, ScrollBoxRenderable, TextRenderable } from "@opentui/core";
+import { BoxRenderable, InputRenderable, ScrollBoxRenderable, TextRenderable } from "@opentui/core";
 import type { TestRendererSetup } from "@opentui/core/testing";
 import { resetLogs, type SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
@@ -30,6 +30,8 @@ export interface ConformanceSetup<State> {
 	readonly part: unknown;
 	/** Whether it renders a text, whose content is words alone. */
 	readonly isText?: boolean | undefined;
+	/** Whether it renders a text field, which holds no children. */
+	readonly isInput?: boolean | undefined;
 	/** The parts it must be placed in, rendered around it. */
 	readonly wrapper?: Component<ConformanceWrapperProps>;
 	/** Props the part always gets. */
@@ -89,8 +91,13 @@ export function describeConformance<State>(name: string, setup: ConformanceSetup
 
 		it("renders a box with the user's options, and gives its children its state", async () => {
 			const { box, frame } = await renderPart({ partProps: { marginLeft: 2 } });
-			expect(box()).toBeInstanceOf(setup.isText ? TextRenderable : BoxRenderable);
-			expect(frame).toContain(shown);
+			const element = setup.isInput
+				? InputRenderable
+				: setup.isText
+					? TextRenderable
+					: BoxRenderable;
+			expect(box()).toBeInstanceOf(element);
+			expect(frame).toContain(setup.isInput ? "" : shown);
 		});
 
 		it("binds its element to ref, and null once it is gone", async () => {
@@ -104,7 +111,8 @@ export function describeConformance<State>(name: string, setup: ConformanceSetup
 			expect(refs.at(-1)).toBeNull();
 		});
 
-		it("renders the user's element in place of its own", async () => {
+		// A scrollbox takes no text field's events.
+		it.skipIf(setup.isInput)("renders the user's element in place of its own", async () => {
 			const { box, frame } = await renderPart({ render: "scrollbox", partProps: { height: 3 } });
 			expect(box()).toBeInstanceOf(ScrollBoxRenderable);
 			expect(frame).toContain(state ? "rendered on" : "rendered off");

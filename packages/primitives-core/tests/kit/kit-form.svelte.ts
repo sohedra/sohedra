@@ -70,6 +70,9 @@ export function formStandIn(initial: FormStandInOptions = {}) {
 			};
 		}),
 		getValues: vi.fn(() => ({ other: 1 })),
+		requestSubmit: vi.fn(),
+		reset: vi.fn(),
+		events: { on: vi.fn(() => () => {}) },
 	} satisfies FormView;
 	return { form, state, log, registered, unregister };
 }

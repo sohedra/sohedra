@@ -15,8 +15,8 @@ export type { SwitchRootChangeEventReason, SwitchRootState, SwitchThumbState };
 export type SwitchRootChangeEventDetails = PlatformSwitchRootChangeEventDetails<OpenTUITypes>;
 
 /**
- * The props of Switch.Root. A terminal has no forms: `name`, `form`, `value`, `uncheckedValue`, `id`
- * and `inputRef` are left out, and so is `nativeButton`.
+ * The props of Switch.Root. A terminal submits nothing by itself, so what feeds a native submit is left
+ * out: `form`, `value`, `uncheckedValue` and `inputRef`. A Form gets whether the switch is on.
  */
 export interface SwitchRootProps extends SohedraComponentProps<
 	PressableAttributes<OpenTUIElements["box"]>,
@@ -54,6 +54,8 @@ export interface SwitchRootProps extends SohedraComponentProps<
 	 * @default false
 	 */
 	required?: boolean | undefined;
+	/** Identifies the field when a form is submitted, unless `<Field.Root>` has a `name`. */
+	name?: string | undefined;
 }
 
 /** The props of Switch.Thumb. */

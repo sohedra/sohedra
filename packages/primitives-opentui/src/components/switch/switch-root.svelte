@@ -3,23 +3,18 @@
   Represents the switch itself. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import {
-		NULL_FIELD,
-		NULL_FIELDSET,
-		NULL_LABELABLE,
-		type FieldRootView,
-	} from "@sohedra/primitives-core/foundation/form";
-	import {
-		bound,
-		createChangeEventDetails,
-		REASONS,
-	} from "@sohedra/primitives-core/foundation/kernel";
+	import { bound } from "@sohedra/primitives-core/foundation/kernel";
 	import { SwitchStore } from "@sohedra/primitives-core/switch";
 
-	import { useButton, type PressEvent } from "../../foundation/button/index.js";
+	import {
+		FieldRootContext,
+		FieldsetRootContext,
+		LabelableContext,
+		useCheckedControl,
+	} from "../../foundation/form/index.js";
 	import { Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { SwitchRootContext } from "./switch-context.js";
-	import type { SwitchRootChangeEventDetails, SwitchRootProps } from "./switch-types.js";
+	import type { SwitchRootProps } from "./switch-types.js";
 
 	// 1. Props
 	let {
@@ -29,6 +24,7 @@
 		disabled,
 		readOnly,
 		required,
+		name,
 		ref = $bindable(null),
 		...rest
 	}: SwitchRootProps = $props();
@@ -41,7 +37,7 @@
 			disabled,
 			readOnly,
 			required,
-			name: undefined,
+			name,
 			uncheckedValue: undefined,
 		}),
 		{
@@ -49,27 +45,16 @@
 				() => checked,
 				(next) => (checked = next),
 			),
-			// A terminal has no Field; core's null field holds no element, so it is the terminal's too.
-			field: NULL_FIELD as FieldRootView<OpenTUITypes>,
-			fieldset: NULL_FIELDSET,
-			labelable: NULL_LABELABLE,
+			field: FieldRootContext.current(),
+			fieldset: FieldsetRootContext.current(),
+			labelable: LabelableContext.current(),
 		},
 	);
 	sw.connect();
 	SwitchRootContext.set(sw);
 
 	// 3. Shared behaviours
-	const button = useButton(() => ({ disabled: sw.disabled }));
-
-	// 4. Own wiring
-	function onPress(event: PressEvent) {
-		const details: SwitchRootChangeEventDetails = createChangeEventDetails<
-			typeof REASONS.none,
-			{},
-			OpenTUITypes
-		>(REASONS.none, event, undefined, {});
-		sw.toggle(details);
-	}
+	const control = useCheckedControl(sw);
 </script>
 
-<Part bind:ref state={sw.state} {onPress} user={rest} after={button.after} />
+<Part bind:ref state={sw.state} {...control.props} user={rest} after={control.after} />

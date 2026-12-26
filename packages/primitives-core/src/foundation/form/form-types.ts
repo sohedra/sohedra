@@ -1,7 +1,7 @@
 // What fields, fieldsets, forms and labelables share with the controls in them, as types.
 // Each platform defines the contexts that carry these values; their null values are in
 // `form-null.ts`.
-import type { ClaimSlot, PlatformTypes, Scheduler } from "../kernel/index.js";
+import type { ClaimSlot, Emitter, PlatformTypes, Scheduler } from "../kernel/index.js";
 
 /** The Field state every field part and field-aware control adds to its own state. */
 export interface FieldRootState {
@@ -55,6 +55,12 @@ export interface InputRegistration<T extends PlatformTypes = PlatformTypes> {
 	readonly value?: string | undefined;
 	/** The element to focus for the input (the visible control the hidden input mirrors). */
 	readonly control?: T["element"] | null | undefined;
+	/** Whether it is disabled, on a platform whose elements don't say so. Read live, as all below. */
+	readonly disabled?: boolean | undefined;
+	/** Whether it is on, for a checked control there: a form submits only one that is. */
+	readonly checked?: boolean | undefined;
+	/** Whether it is required and has no value, there. */
+	readonly missing?: boolean | undefined;
 }
 
 /**
@@ -165,6 +171,15 @@ export interface FormField<T extends PlatformTypes = PlatformTypes> {
 	isSubmittable?(): boolean;
 }
 
+/** What a form tells its controls. */
+export type FormEventMap = {
+	/** Every control goes back to its default. */
+	reset: undefined;
+};
+
+/** The registered inputs of a field's active control, in registration order. */
+export type RegisteredInputs = Iterable<readonly [input: object, registration: InputRegistration]>;
+
 /**
  * What a field reads from its form. `Form` provides a store implementing it; outside a
  * `Form` (including inside a plain `<form>`), fields read the null form.
@@ -184,7 +199,19 @@ export interface FormView<T extends PlatformTypes = PlatformTypes> {
 	registerField(field: FormField<T>): () => void;
 	/** The current values of the registered named fields (a validator's second argument). */
 	getValues(): FormValues;
+	/**
+	 * Submits the form as a submit button does, on a platform without native submission; `event` is
+	 * what asked for it.
+	 */
+	requestSubmit(event: unknown): void;
+	/** Puts every control back to its default, on a platform without native resets. */
+	reset(): void;
+	/** Tells the controls of a `reset()`. */
+	readonly events: Pick<Emitter<FormEventMap>, "on">;
 }
+
+/** What a press on a control's label does; `event` is the platform's own. */
+export type LabelPress = (event: unknown) => void;
 
 /**
  * A labelable (Field.Root, Field.Item): the id of the control its label points at, the
@@ -210,6 +237,13 @@ export interface LabelableView {
 	readonly descriptionClaim: ClaimSlot<string>;
 	/** Where a Field.Error claims its id while it shows. */
 	readonly errorClaim: ClaimSlot<string>;
+	/**
+	 * Where a control claims what a press on its label does, on a platform whose labels don't point at
+	 * their control: a checked control is pressed, a text field takes focus.
+	 */
+	readonly pressClaim: ClaimSlot<LabelPress>;
+	/** The label was pressed: `event` is the platform's own. */
+	press(event: unknown): void;
 	/** Adds a describing message id. Returns the removal function. */
 	addMessageId(id: string): () => void;
 	/** `aria-describedby` for the control: `external` ids, then the parent's and this labelable's. */

@@ -191,6 +191,12 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 		return (control && this.#inputs.get(control)?.keys()) || [];
 	}
 
+	/** The active control's inputs with what each registered, for a platform without native validity. */
+	get registrations(): Iterable<readonly [T["element"], InputRegistration<T>]> {
+		const control = this.#activeControl;
+		return (control && this.#inputs.get(control)) || [];
+	}
+
 	/** The focus target of the representative input among the active control's inputs. */
 	inputControl = (): T["element"] | null => {
 		const control = this.#activeControl;

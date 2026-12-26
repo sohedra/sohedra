@@ -294,4 +294,15 @@ describe("LabelableControlId", () => {
 		releaseOther();
 		expect(store.controlId).toBe("own");
 	});
+
+	it("does what the control in it claimed when its label is pressed", () => {
+		const labelable = new LabelableStore({ defaultId: "control", parent: NULL_LABELABLE });
+		const pressed: unknown[] = [];
+		labelable.press("unclaimed");
+		const release = labelable.pressClaim.claim({}, (event) => pressed.push(event));
+		labelable.press("claimed");
+		release();
+		labelable.press("released");
+		expect(pressed).toEqual(["claimed"]);
+	});
 });

@@ -2,12 +2,22 @@ import { untrack } from "svelte";
 
 import type {
 	FormErrors,
+	FormEventMap,
 	FormField,
 	FormValidationMode,
 	FormValues,
 	FormView,
 } from "../../foundation/form/index.js";
-import { type Platform, type PlatformTypes, watch } from "../../foundation/kernel/index.js";
+import {
+	callUser,
+	createGenericEventDetails,
+	Emitter,
+	type Platform,
+	type PlatformEvent,
+	type PlatformTypes,
+	REASONS,
+	watch,
+} from "../../foundation/kernel/index.js";
 import type { FormState, FormStoreProps, FormStoreDeps } from "./form-types.js";
 
 const EMPTY_ERRORS: FormErrors = Object.freeze({});
@@ -19,12 +29,14 @@ const EMPTY_ERRORS: FormErrors = Object.freeze({});
  */
 export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormView<T> {
 	// 1. Inputs
-	readonly #props: () => FormStoreProps;
+	readonly #props: () => FormStoreProps<T>;
 	readonly #platform: Pick<Platform<T>, "order" | "focus">;
 
 	// 2. Owned objects
 	/** The registered fields, in registration order. */
 	readonly #fields = new Set<FormField<T>>();
+	/** Tells the controls of a reset. */
+	readonly events: Emitter<FormEventMap> = new Emitter<FormEventMap>();
 	#submitCount = 0;
 	/** A submit went through: the next errors focus the first invalid field (server errors). */
 	#submitted = false;
@@ -48,7 +60,7 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 	);
 
 	/** Pure: no effects, no platform calls. `props` is called inside the deriveds. */
-	constructor(props: () => FormStoreProps, deps: FormStoreDeps<T>) {
+	constructor(props: () => FormStoreProps<T>, deps: FormStoreDeps<T>) {
 		this.#props = props;
 		this.#platform = deps.platform;
 	}
@@ -178,6 +190,25 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 		}
 		this.#submitted = true;
 		return true;
+	};
+
+	/**
+	 * A submit on a platform without native ones: what `submit` lets through goes to `onFormSubmit`
+	 * with the form's values.
+	 */
+	requestSubmit = (event: unknown): void => {
+		if (!this.submit()) {
+			return;
+		}
+		// Boundary: the platform's own parts call it with one of its events.
+		const cause = event as PlatformEvent<T, typeof REASONS.none>;
+		const details = createGenericEventDetails<typeof REASONS.none, {}, T>(REASONS.none, cause);
+		callUser(this.#props().onFormSubmit, this.getValues(), details);
+	};
+
+	/** Puts every control back to its default, as a native reset does. */
+	reset = (): void => {
+		this.events.emit("reset", undefined);
 	};
 
 	// 5. Lifetime

@@ -3,6 +3,7 @@ export { CheckedControl } from "./form-checked-control.js";
 export { LabelableControlId } from "./form-control-id.svelte.js";
 export { ControlLabels } from "./form-control-labels.svelte.js";
 export { FieldControlLink } from "./form-control-link.svelte.js";
+export { createLogicalValiditySource } from "./form-logical-validity.js";
 export { LabelableStore } from "./form-labelable-store.svelte.js";
 export { serializeValue } from "./form-serialized-value.js";
 export {
@@ -21,11 +22,13 @@ export type {
 	FieldsetView,
 	FormView,
 	FormErrors,
+	FormEventMap,
 	FormField,
 	FormValidationMode,
 	FormValues,
 	InputRegistration,
 	LabelableView,
+	LabelPress,
 	TextInputFacts,
 	CheckedControlDeps,
 	CheckedControlOwnProps,

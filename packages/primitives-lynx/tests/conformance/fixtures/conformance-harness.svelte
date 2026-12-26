@@ -12,6 +12,8 @@
 	import AccordionWrapper from "../../components/accordion/fixtures/accordion-wrapper.svelte";
 	import AvatarWrapper from "../../components/avatar/fixtures/avatar-wrapper.svelte";
 	import CollapsibleWrapper from "../../components/collapsible/fixtures/collapsible-wrapper.svelte";
+	import FieldWrapper from "../../components/field/fixtures/field-wrapper.svelte";
+	import FieldsetWrapper from "../../components/fieldset/fixtures/fieldset-wrapper.svelte";
 	import MeterWrapper from "../../components/meter/fixtures/meter-wrapper.svelte";
 	import PopoverWrapper from "../../components/popover/fixtures/popover-wrapper.svelte";
 	import ProgressWrapper from "../../components/progress/fixtures/progress-wrapper.svelte";
@@ -26,6 +28,8 @@
 		"accordion-item": AccordionItemWrapper,
 		avatar: AvatarWrapper,
 		collapsible: CollapsibleWrapper,
+		field: FieldWrapper,
+		fieldset: FieldsetWrapper,
 		meter: MeterWrapper,
 		progress: ProgressWrapper,
 		popover: PopoverWrapper,

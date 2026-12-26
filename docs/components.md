@@ -19,10 +19,10 @@ Which primitives package has which component, made from their `src/components/` 
 | dialog             | yes    | yes   |        |           |
 | direction-provider |        | yes   | yes    | yes       |
 | drawer             | yes    | yes   |        |           |
-| field              | yes    | yes   |        |           |
-| fieldset           | yes    | yes   |        |           |
-| form               | yes    | yes   |        |           |
-| input              |        | yes   |        |           |
+| field              | yes    | yes   | yes    | yes       |
+| fieldset           | yes    | yes   | yes    | yes       |
+| form               | yes    | yes   | yes    | yes       |
+| input              |        | yes   | yes    | yes       |
 | menu               | yes    | yes   |        |           |
 | menubar            | yes    | yes   |        |           |
 | meter              | yes    | yes   | yes    | yes       |

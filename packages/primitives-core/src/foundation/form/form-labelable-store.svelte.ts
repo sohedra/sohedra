@@ -1,5 +1,5 @@
 import { type ClaimSlot, ClaimedValue } from "../kernel/index.js";
-import type { LabelableView, LabelableStoreDeps } from "./form-types.js";
+import type { LabelableView, LabelableStoreDeps, LabelPress } from "./form-types.js";
 
 /**
  * A labelable (Field.Root, Field.Item): the control its label points at, the label's id, and the
@@ -17,6 +17,8 @@ export class LabelableStore implements LabelableView {
 	/** The first description's and the first error's ids; the others are in `#messageIds`. */
 	readonly #description: ClaimedValue<string>;
 	readonly #error: ClaimedValue<string>;
+	/** What a press on the label does, claimed by the control. */
+	readonly #press = new ClaimedValue<LabelPress>();
 	#controlId: string | null | undefined = $state();
 	#messageIds: readonly string[] = $state.raw([]);
 
@@ -30,6 +32,8 @@ export class LabelableStore implements LabelableView {
 	readonly descriptionClaim: ClaimSlot<string>;
 	/** Where a Field.Error claims its id while it shows: the first takes the reserved one. */
 	readonly errorClaim: ClaimSlot<string>;
+	/** Where a control claims what a press on its label does. */
+	readonly pressClaim: ClaimSlot<LabelPress> = this.#press;
 
 	/** Pure: reads no context. */
 	constructor(deps: LabelableStoreDeps) {
@@ -75,6 +79,11 @@ export class LabelableStore implements LabelableView {
 	}
 
 	// 4. Intents
+	/** The label was pressed: does what the control claimed. */
+	press = (event: unknown): void => {
+		this.#press.current?.(event);
+	};
+
 	/**
 	 * A control registers its id under `source` (`undefined` withdraws it). The label keeps pointing
 	 * at the current control while it is still registered, so a quick remount doesn't move it.

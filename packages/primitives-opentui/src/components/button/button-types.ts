@@ -12,6 +12,12 @@ export interface ButtonProps extends SohedraComponentProps<
 	ButtonState
 > {
 	/**
+	 * What a press does to the Form around the button, after `onPress`: submits it, or puts its controls
+	 * back to their defaults.
+	 * @default 'button'
+	 */
+	type?: "button" | "submit" | "reset" | undefined;
+	/**
 	 * Whether the button should ignore user interaction.
 	 * @default false
 	 */

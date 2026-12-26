@@ -41,6 +41,9 @@ export const NULL_FORM: FormView = /* @__PURE__ */ Object.freeze({
 	clearErrors: noop,
 	registerField: () => noop,
 	getValues: () => ({}),
+	requestSubmit: noop,
+	reset: noop,
+	events: /* @__PURE__ */ Object.freeze({ on: () => noop }),
 });
 
 /**
@@ -90,6 +93,8 @@ export const NULL_LABELABLE: LabelableView = /* @__PURE__ */ Object.freeze({
 	labelClaim: NULL_CLAIM,
 	descriptionClaim: NULL_CLAIM,
 	errorClaim: NULL_CLAIM,
+	pressClaim: /* @__PURE__ */ Object.freeze({ claim: () => noop }),
+	press: noop,
 	addMessageId: () => noop,
 	describedBy: (external: string | undefined | null) => external || undefined,
 });

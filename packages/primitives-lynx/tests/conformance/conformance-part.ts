@@ -22,6 +22,8 @@ export type ConformanceWrapper =
 	| "accordion-item"
 	| "avatar"
 	| "collapsible"
+	| "field"
+	| "fieldset"
 	| "meter"
 	| "popover"
 	| "progress"
@@ -34,7 +36,7 @@ export interface ConformanceSetup<State> {
 	 * The element it renders.
 	 * @default "view"
 	 */
-	readonly tag?: "text" | undefined;
+	readonly tag?: "input" | "text" | undefined;
 	/** The parts it must be placed in, rendered around it. */
 	readonly wrapper?: ConformanceWrapper;
 	/** Props the part always gets. */
@@ -56,6 +58,8 @@ export interface ConformanceSetup<State> {
 /** `name` is the part's public name, as `Switch.Root`. */
 export function describeConformance<State>(name: string, setup: ConformanceSetup<State>): void {
 	const { state } = setup;
+	/** A text field holds no children. */
+	const isLeaf = setup.tag === "input";
 	const isOn = (value: unknown) => state?.isOn(value as State) ?? false;
 	const byState = (on: string, off: string) => (value: unknown) => (isOn(value) ? on : off);
 
@@ -92,7 +96,7 @@ export function describeConformance<State>(name: string, setup: ConformanceSetup
 			expect(part().attribute("accessibility-label")).toBe("Label");
 		});
 
-		it("gives its children its state", async () => {
+		it.skipIf(isLeaf)("gives its children its state", async () => {
 			const { update } = await renderPart();
 			expect(part()).toHaveTextContent(state ? "on" : "off");
 			if (!state?.off) return;
@@ -145,7 +149,8 @@ export function describeConformance<State>(name: string, setup: ConformanceSetup
 			expect(part().tag).toBe("scroll-view");
 			expect(part().attribute("class")).toContain("a");
 			expect(part().attribute("data-on")).toBe(String(state !== undefined));
-			expect(part()).toHaveTextContent(state ? "on" : "off");
+			const content = state ? "on" : "off";
+			expect(part().text).toContain(isLeaf ? "" : content);
 		});
 
 		it("warns when the render snippet doesn't spread its props", async () => {
