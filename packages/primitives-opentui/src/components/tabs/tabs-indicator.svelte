@@ -5,13 +5,13 @@
 <script lang="ts">
 	import { TabsIndicatorStore } from "@sohedra/primitives-core/tabs";
 
-	import type { OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { TabsListContext } from "./tabs-context.js";
 	import { measureActiveTab } from "./tabs-indicator-measure.js";
 	import type { TabsIndicatorProps } from "./tabs-types.js";
 
 	// 1. Props
-	let { children, ...rest }: TabsIndicatorProps = $props();
+	let { ref = $bindable(null), ...rest }: TabsIndicatorProps = $props();
 
 	// 2. Store and context
 	const list = TabsListContext.get("Tabs.Indicator");
@@ -40,7 +40,5 @@
 </script>
 
 {#if indicator.rendered}
-	<box {...place} visible={indicator.displayed} {...rest}
-		>{@render children?.({ state: indicator.state })}</box
-	>
+	<Part bind:ref state={indicator.state} {...place} user={rest} hidden={!indicator.displayed} />
 {/if}

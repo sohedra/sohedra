@@ -1,6 +1,12 @@
 import type { KeyEvent, MouseEvent } from "@opentui/core";
-import type { PlatformTypes, TextDirection } from "@sohedra/primitives-core/foundation/kernel";
-import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
+import type {
+	MergedProps,
+	PlatformTypes,
+	PropsMergeInput,
+	TextDirection,
+	WithSohedraEvent,
+} from "@sohedra/primitives-core/foundation/kernel";
+import type { OpenTUIElement, OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 import type { Snippet } from "svelte";
 
 /**
@@ -19,11 +25,52 @@ export interface DirectionValue {
 	readonly current: TextDirection;
 }
 
+/** The props a `render` snippet spreads onto its element. */
+export type RenderProps = OpenTUIElements["box"];
+
+/** What a part's `render` snippet receives. */
+export interface RenderSnippetProps<State> {
+	/** The props to spread onto the rendered element. */
+	props: RenderProps;
+	/** The part's state. */
+	state: State;
+	/** The part's content, if it has any. */
+	children: Snippet | undefined;
+}
+
 /**
- * Props shared by every part: its element's options, and `children`, given the part's state. A
- * terminal has no styling attributes, so the state reaches the content instead.
+ * Props shared by every part: its box's options (handlers run before the part's own and get
+ * `preventSohedraHandler`), the `render` and `children` snippets, and `bind:ref`. A terminal has no
+ * CSS, so there is no `class` or `style`: a box takes its look from the state in `render`.
  */
-export type SohedraComponentProps<Attributes, State> = Omit<Attributes, "children"> & {
+export type SohedraComponentProps<Attributes, State> = Omit<
+	WithSohedraEvent<Attributes>,
+	"children"
+> & {
+	/**
+	 * Replaces the part's box. Spread `props` onto exactly one element; `state` is the part's state,
+	 * and `children` renders the part's content:
+	 * `<box {...props} borderColor={state.open ? "green" : "gray"}>{@render children?.()}</box>`.
+	 */
+	render?: Snippet<[RenderSnippetProps<State>]> | undefined;
 	/** The part's content, given the part's state. */
 	children?: Snippet<[{ state: State }]> | undefined;
+	/** The rendered element (`bind:ref`). */
+	ref?: OpenTUIElement | null | undefined;
 };
+
+/** What a part's user passed, untouched. A part hands it to `Part` as `user`. */
+export type PartUserProps<State> = {
+	render?: Snippet<[RenderSnippetProps<State>]> | undefined;
+	children?: Snippet<[{ state: State }]> | undefined;
+	readonly [key: PropertyKey]: unknown;
+};
+
+/** Props as Sohedra merges them: string keys, plus symbol keys for attachments. */
+export type Props = MergedProps;
+
+/** One source of a merge: props, or a function of the props merged so far. */
+export type PropsInput = PropsMergeInput<Props>;
+
+/** An attachment in the terminal: Svelte's own type is for the DOM's elements. */
+export type ElementAttachment = (element: OpenTUIElement) => void | (() => void);

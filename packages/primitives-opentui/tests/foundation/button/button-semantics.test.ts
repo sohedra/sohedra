@@ -1,0 +1,50 @@
+// useButton in the terminal: a click that ends on the box presses it, and so do Enter and Space,
+// the user's onPress before the part's; a disabled one hears none of them.
+import { describe, expect, it } from "vitest";
+
+import { drawn } from "../../kit/kit-app.js";
+import ButtonPress from "./fixtures/button-press.svelte";
+
+async function draw(props: Record<string, unknown> = {}) {
+	const heard: string[] = [];
+	const user = {
+		onPress: () => heard.push("user"),
+		onMouseDown: () => heard.push("down"),
+		...(props.user as object),
+	};
+	const setup = await drawn(ButtonPress, { ...props, heard, user });
+	await setup.renderOnce();
+	return { setup, heard, box: setup.renderer.root.findDescendantById("part")! };
+}
+
+describe("useButton", () => {
+	it("presses on a click, the user's handlers first", async () => {
+		const { setup, heard } = await draw();
+		await setup.mockMouse.click(1, 1);
+		expect(heard).toEqual(["down", "user", "own"]);
+	});
+
+	it("doesn't press when the mouse goes up beside the box", async () => {
+		const { setup, heard } = await draw();
+		await setup.mockMouse.drag(1, 1, 12, 1);
+		expect(heard).toEqual(["down"]);
+		await setup.mockMouse.drag(12, 1, 1, 1);
+		expect(heard).toEqual(["down"]);
+	});
+
+	it("presses on Enter and Space", async () => {
+		const { setup, heard, box } = await draw();
+		box.focus();
+		setup.mockInput.pressEnter();
+		setup.mockInput.pressKey(" ");
+		setup.mockInput.pressKey("a");
+		expect(heard).toEqual(["user", "own", "user", "own"]);
+	});
+
+	it("hears no press while disabled, the user's handler neither", async () => {
+		const { setup, heard, box } = await draw({ disabled: true });
+		await setup.mockMouse.click(1, 1);
+		expect(box.focusable).toBe(false);
+		expect(heard).toEqual(["down"]);
+	});
+});

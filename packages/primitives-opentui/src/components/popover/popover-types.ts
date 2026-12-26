@@ -17,6 +17,7 @@ import type {
 import type { OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent } from "svelte";
 
+import type { PressableAttributes } from "../../foundation/button/index.js";
 import type { OpenTUITypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 import type { AnchoredPositionerProps } from "../../foundation/position/index.js";
 
@@ -39,9 +40,12 @@ export type {
 /** The details of an open change: why and how it happened, and `cancel()` to refuse it. */
 export type PopoverRootChangeEventDetails = PlatformPopoverRootChangeEventDetails<OpenTUITypes>;
 
-/** A part on a box: the box's options, except those the part sets itself, and its state. */
-type BoxProps<State, Own extends string = never> = SohedraComponentProps<
-	Omit<OpenTUIElements["box"], Own>,
+/** A part on a box: the box's options and the part's state. */
+type BoxProps<State> = SohedraComponentProps<OpenTUIElements["box"], State>;
+
+/** A part on a box that a click, or Enter or Space, presses. */
+type PressableProps<State> = SohedraComponentProps<
+	PressableAttributes<OpenTUIElements["box"]>,
 	State
 >;
 
@@ -97,9 +101,9 @@ export interface PopoverRootActions {
  * The props of Popover.Trigger. A terminal has no native button (`nativeButton`); a trigger outside
  * its Root (`handle`) and the hover props (`openOnHover`, `delay`, `closeDelay`) are still to come.
  */
-export interface PopoverTriggerProps<Payload = unknown> extends BoxProps<
-	PopoverTriggerState,
-	"focusable" | "focused" | "onKeyDown" | "onMouseDown" | "onMouseUp" | "onMouseOut"
+export interface PopoverTriggerProps<Payload = unknown> extends Omit<
+	PressableProps<PopoverTriggerState>,
+	"id"
 > {
 	/** A payload to pass to the popover when it is opened. */
 	payload?: Payload | undefined;
@@ -136,20 +140,20 @@ export interface PopoverRootComponent {
 export interface PopoverTriggerComponent {
 	new <Payload = unknown>(
 		options: ComponentConstructorOptions<PopoverTriggerProps<Payload>>,
-	): SvelteComponent<PopoverTriggerProps<Payload>> & { $$bindings?: "" };
+	): SvelteComponent<PopoverTriggerProps<Payload>> & { $$bindings?: "ref" };
 	<Payload = unknown>(
 		internals: unknown,
 		props: PopoverTriggerProps<Payload>,
 	): ReturnType<Component<PopoverTriggerProps<Payload>>>;
-	/** The bindable props, as Svelte's `Component` type declares them: none. */
-	z_$$bindings?: "";
+	/** The bindable props, as Svelte's `Component` type declares them. */
+	z_$$bindings?: "ref";
 }
 
 /**
  * The props of Popover.Portal. A terminal has one place for a popup's layer, the renderer's root
  * (`container`).
  */
-export interface PopoverPortalProps extends BoxProps<PopoverPortalState, "position"> {
+export interface PopoverPortalProps extends Omit<BoxProps<PopoverPortalState>, "position"> {
 	/**
 	 * Whether to keep the portal mounted while the popup is hidden.
 	 * @default false
@@ -170,8 +174,8 @@ export interface PopoverPopupProps extends BoxProps<PopoverPopupState> {}
  * The props of Popover.Arrow. It is placed along the popup's edge that faces the anchor, wholly
  * past it: give the Positioner a `sideOffset` of the arrow's size to keep the anchor uncovered.
  */
-export interface PopoverArrowProps extends BoxProps<
-	PopoverArrowState,
+export interface PopoverArrowProps extends Omit<
+	BoxProps<PopoverArrowState>,
 	"position" | "left" | "top" | "right" | "bottom"
 > {}
 
@@ -179,28 +183,25 @@ export interface PopoverArrowProps extends BoxProps<
  * The props of Popover.Backdrop. It covers the screen, so a press outside the popup lands on it
  * and nothing below it.
  */
-export interface PopoverBackdropProps extends BoxProps<
-	PopoverBackdropState,
+export interface PopoverBackdropProps extends Omit<
+	BoxProps<PopoverBackdropState>,
 	"position" | "left" | "top" | "width" | "height" | "visible"
 > {}
 
 /** The props of Popover.Title. Nothing in a terminal reads the popup's label yet. */
-export interface PopoverTitleProps extends BoxProps<PopoverTitleState, "id"> {
+export interface PopoverTitleProps extends Omit<BoxProps<PopoverTitleState>, "id"> {
 	/** The id of the title's box, which the popover keeps as its title's. */
 	id?: string | undefined;
 }
 
 /** The props of Popover.Description. Nothing in a terminal reads the popup's description yet. */
-export interface PopoverDescriptionProps extends BoxProps<PopoverDescriptionState, "id"> {
+export interface PopoverDescriptionProps extends Omit<BoxProps<PopoverDescriptionState>, "id"> {
 	/** The id of the description's box, which the popover keeps as its description's. */
 	id?: string | undefined;
 }
 
 /** The props of Popover.Close. A terminal has no native button (`nativeButton`). */
-export interface PopoverCloseProps extends BoxProps<
-	PopoverCloseState,
-	"focusable" | "focused" | "onKeyDown" | "onMouseDown" | "onMouseUp" | "onMouseOut"
-> {
+export interface PopoverCloseProps extends PressableProps<PopoverCloseState> {
 	/**
 	 * Whether the button should ignore user interaction.
 	 * @default false

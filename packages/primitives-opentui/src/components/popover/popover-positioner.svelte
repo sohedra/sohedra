@@ -15,7 +15,7 @@
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 	import { untrack } from "svelte";
 
-	import { DirectionContext, type OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { DirectionContext, Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { positionMeasure, watchPosition } from "../../foundation/position/index.js";
 	import {
 		PopoverPortalContext,
@@ -37,7 +37,7 @@
 		arrowPadding = POSITIONER_DEFAULTS.arrowPadding,
 		disableAnchorTracking = false,
 		collisionAvoidance = POSITIONER_DEFAULTS.collisionAvoidance,
-		children,
+		ref = $bindable(null),
 		...rest
 	}: PopoverPositionerProps = $props();
 
@@ -96,22 +96,30 @@
 			stop();
 		};
 	});
-</script>
 
-<!-- Unplaced, the popup is laid out but not drawn. -->
-<box
-	{...rest}
-	position="absolute"
-	left={positioner.position.x}
-	top={positioner.position.y}
-	opacity={positioner.position.isPositioned ? 1 : 0}
-	visible={popup.mounted}
-	{@attach (node: OpenTUIElement) => {
+	function attach(node: OpenTUIElement) {
 		element = node;
 		popup.setPositionerElement(node);
 		return () => {
 			element = null;
 			popup.setPositionerElement(null);
 		};
-	}}>{@render children?.({ state: positioner.state })}</box
->
+	}
+
+	const after = $derived({
+		position: "absolute",
+		left: positioner.position.x,
+		top: positioner.position.y,
+		// Unplaced, the popup is laid out but not drawn.
+		opacity: positioner.position.isPositioned ? 1 : 0,
+	});
+</script>
+
+<Part
+	bind:ref
+	state={positioner.state}
+	{@attach attach}
+	user={rest}
+	{after}
+	hidden={!popup.mounted}
+/>

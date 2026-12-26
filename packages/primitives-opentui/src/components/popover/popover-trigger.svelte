@@ -3,7 +3,6 @@
   A box that opens the popover when pressed. Renders a `<box>` element.
 -->
 <script lang="ts" generics="Payload = unknown">
-	import type { KeyEvent, MouseEvent } from "@opentui/core";
 	import {
 		createChangeEventDetails,
 		partId,
@@ -16,8 +15,8 @@
 	} from "@sohedra/primitives-core/foundation/popup";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-	import { useButton, type ButtonPressDetails } from "../../foundation/button/index.js";
-	import type { OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { useButton, type PressEvent } from "../../foundation/button/index.js";
+	import { Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
 	import type { PopoverTriggerProps } from "./popover-types.js";
 
@@ -26,7 +25,7 @@
 		payload,
 		disabled = false,
 		id: idProp,
-		children,
+		ref = $bindable(null),
 		...rest
 	}: PopoverTriggerProps<Payload> = $props();
 
@@ -50,26 +49,31 @@
 		data: { payload, disabled, openOnHover: false, closeDelay: 0 },
 	}));
 
-	const button = useButton(() => ({ disabled, onPress: press }));
+	const button = useButton(() => ({ disabled }));
 
 	// 4. Own wiring
-	function press(event: KeyEvent | MouseEvent, { keyboard }: ButtonPressDetails) {
+	function onPress(event: PressEvent) {
 		// Boundary: a handler runs on the attached box.
 		const target = element!;
 		popover.pressTrigger(
 			{ element: target, disabled },
 			createChangeEventDetails(REASONS.triggerPress, event, target),
-			{ keyboardClick: keyboard, eventType: "click" },
+			{ keyboardClick: "name" in event, eventType: "click" },
 		);
+	}
+
+	function attach(node: OpenTUIElement) {
+		element = node;
+		return () => (element = null);
 	}
 </script>
 
-<box
-	{...rest}
-	{...button.props}
+<Part
+	bind:ref
+	state={trigger.state}
 	{id}
-	{@attach (node: OpenTUIElement) => {
-		element = node;
-		return () => (element = null);
-	}}>{@render children?.({ state: trigger.state })}</box
->
+	{onPress}
+	{@attach attach}
+	user={rest}
+	after={button.after}
+/>

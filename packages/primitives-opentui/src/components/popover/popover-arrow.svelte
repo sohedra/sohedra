@@ -6,11 +6,12 @@
 <script lang="ts">
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
+	import { Part } from "../../foundation/kernel/index.js";
 	import { PopoverPositionerContext, PopoverRootContext } from "./popover-context.js";
 	import type { PopoverArrowProps } from "./popover-types.js";
 
 	// 1. Props
-	let { children, ...rest }: PopoverArrowProps = $props();
+	let { ref = $bindable(null), ...rest }: PopoverArrowProps = $props();
 
 	// 2. Store and context
 	// The Arrow belongs in a Popover.Root: outside one this throws first.
@@ -24,13 +25,11 @@
 		const along = arrow?.x == null ? { top: arrow?.y ?? 0 } : { left: arrow.x };
 		return { position: "absolute" as const, ...along, [physicalSide]: "100%" as const };
 	});
-</script>
 
-<box
-	{...rest}
-	{...place}
-	{@attach (node: OpenTUIElement) => {
+	function attach(node: OpenTUIElement) {
 		positioner.setArrowElement(node);
 		return () => positioner.setArrowElement(null);
-	}}>{@render children?.({ state: positioner.arrowState })}</box
->
+	}
+</script>
+
+<Part bind:ref state={positioner.arrowState} {@attach attach} user={rest} after={place} />

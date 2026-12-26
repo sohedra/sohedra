@@ -1,9 +1,5 @@
 {
 	"mirror": {
-		"src/foundation/kernel/kernel-attachment-props.ts": "todo: the terminal has no Part yet.",
-		"src/foundation/kernel/kernel-merged-props.ts": "todo: the terminal has no Part yet.",
-		"src/foundation/kernel/kernel-part.svelte": "todo: the terminal has no Part yet.",
-		"src/foundation/kernel/kernel-ref.ts": "todo: the terminal has no Part yet.",
 		"src/foundation/kernel/kernel-focus-record.ts": "The terminal's renderer reports every focus move, which its platform hears where it makes the record.",
 		"src/foundation/kernel/kernel-layout.svelte.ts": "Lynx answers a layout read only asynchronously; this keeps the boxes it pushes, so a read is immediate and reactive.",
 		"src/foundation/kernel/kernel-tap.ts": "The binding gives each handler its own event object; this makes one tap one object again.",

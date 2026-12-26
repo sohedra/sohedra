@@ -14,9 +14,12 @@ binding `@sohedra/svelte-opentui`. Private.
 - **OpenTUI only through the binding.** `src/` imports OpenTUI's types and nothing else of it; lint
   fails on a value import. Keys reach only the focused renderable, so a part that moves focus
   between items handles the keys on each item.
-- **State reaches `children`:** a terminal has no styling attributes, so every part renders
-  `children` with `{ state }`, as the web's parts do, and the content styles itself from it.
-  Tabs.Indicator places its box over the active tab, measured in cells after each new layout.
+- **`Part`** renders every part's box, as on the web: the part's own options on the tag, which a
+  user's replace; what must stay the part's in `after`; `hidden` for hiding. A pressable part takes
+  `useButton`, whose `after` has the box call `onPress`, the user's and then the part's.
+- **State reaches `children` and `render`:** a terminal has no styling attributes, so the content
+  styles itself from the state, and the box in a `render` snippet. Tabs.Indicator places its box
+  over the active tab, measured in cells after each new layout.
 - **A popup** draws in the binding's `<Portal>`, at the renderer's root (Popover.Portal), placed in
   cells with the screen as its boundary (`foundation/position`), again after each resize of the
   screen, the popup or its anchor. Its Root hears Escape on the renderer's keys, which reach the

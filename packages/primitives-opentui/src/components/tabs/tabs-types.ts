@@ -15,6 +15,7 @@ import type {
 } from "@sohedra/primitives-core/tabs";
 import type { OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 
+import type { PressableAttributes } from "../../foundation/button/index.js";
 import type { OpenTUITypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 
 export type {
@@ -34,14 +35,8 @@ export type {
 
 export type TabsRootChangeEventDetails = PlatformTabsRootChangeEventDetails<OpenTUITypes>;
 
-/** A part on a box: the box's options, except what the part sets itself, and its state. */
-type BoxProps<State> = SohedraComponentProps<
-	Omit<
-		OpenTUIElements["box"],
-		"focusable" | "focused" | "onKeyDown" | "onMouseDown" | "onMouseUp" | "onMouseOut"
-	>,
-	State
->;
+/** A part on a box: the box's options and the part's state. */
+type BoxProps<State> = SohedraComponentProps<OpenTUIElements["box"], State>;
 
 export interface TabsRootProps extends BoxProps<TabsRootState> {
 	/**
@@ -81,7 +76,10 @@ export interface TabsListProps extends BoxProps<TabsListState> {
 	loopFocus?: boolean | undefined;
 }
 
-export interface TabsTabProps extends Omit<BoxProps<TabsTabState>, "id"> {
+export interface TabsTabProps extends Omit<
+	SohedraComponentProps<PressableAttributes<OpenTUIElements["box"]>, TabsTabState>,
+	"id"
+> {
 	/** The id of the tab's box; without one, the tab makes its own. */
 	id?: string | undefined;
 	/** The value of the Tab. */

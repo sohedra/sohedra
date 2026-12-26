@@ -7,12 +7,12 @@
 	import { TabsPanelStore } from "@sohedra/primitives-core/tabs";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-	import { usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { Part, usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { TabsRootContext } from "./tabs-context.js";
 	import type { TabsPanelProps } from "./tabs-types.js";
 
 	// 1. Props
-	let { value, keepMounted, children, ...rest }: TabsPanelProps = $props();
+	let { value, keepMounted, ref = $bindable(null), ...rest }: TabsPanelProps = $props();
 
 	const uid = $props.id();
 
@@ -44,7 +44,5 @@
 </script>
 
 {#if panel.rendered}
-	<box {...rest} visible={!panel.hidden} {@attach attach}
-		>{@render children?.({ state: panel.state })}</box
-	>
+	<Part bind:ref state={panel.state} {@attach attach} user={rest} hidden={panel.hidden} />
 {/if}

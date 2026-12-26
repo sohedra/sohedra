@@ -19,7 +19,7 @@
 	import { bound } from "@sohedra/primitives-core/foundation/kernel";
 	import { TabsStore } from "@sohedra/primitives-core/tabs";
 
-	import { usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { Part, usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { TabsRootContext } from "./tabs-context.js";
 	import type { TabsRootProps } from "./tabs-types.js";
 
@@ -29,7 +29,7 @@
 		defaultValue,
 		onValueChange,
 		orientation,
-		children,
+		ref = $bindable(null),
 		...rest
 	}: TabsRootProps = $props();
 
@@ -46,4 +46,4 @@
 	TabsRootContext.set(tabs);
 </script>
 
-<box {...rest}>{@render children?.({ state: tabs.state })}</box>
+<Part bind:ref state={tabs.state} user={rest} />

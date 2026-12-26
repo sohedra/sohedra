@@ -11,6 +11,7 @@
 	import { InCompositeContext } from "../../foundation/button/index.js";
 	import {
 		DirectionContext,
+		Part,
 		usePlatform,
 		type OpenTUITypes,
 	} from "../../foundation/kernel/index.js";
@@ -18,7 +19,7 @@
 	import type { TabsListProps } from "./tabs-types.js";
 
 	// 1. Props
-	let { activateOnFocus, loopFocus, children, ...rest }: TabsListProps = $props();
+	let { activateOnFocus, loopFocus, ref = $bindable(null), ...rest }: TabsListProps = $props();
 
 	// 2. Store and context
 	const direction = DirectionContext.current();
@@ -55,8 +56,10 @@
 	}
 </script>
 
-<box
+<Part
+	bind:ref
+	state={list.state}
 	flexDirection={list.root.orientation === "vertical" ? "column" : row}
-	{...rest}
-	{@attach attach}>{@render children?.({ state: list.state })}</box
->
+	{@attach attach}
+	user={rest}
+/>
