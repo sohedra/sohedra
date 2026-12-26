@@ -56,8 +56,6 @@ export const TabsTabClasses = {
 
 /** The classes Tabs.Panel renders. */
 export const TabsPanelClasses = {
-	/** Indicates the index of the tab panel. */
-	index: "ui-index",
 	/**
 	 * Indicates the direction of the activation (based on the previous active tab).
 	 * @type {'left' | 'right' | 'up' | 'down' | 'none'}
@@ -72,8 +70,6 @@ export const TabsPanelClasses = {
 	hidden: "ui-hidden",
 	/** Present when the panel begins animating in. */
 	startingStyle: TransitionStatusClasses.startingStyle,
-	/** Present when the panel is animating out. */
-	endingStyle: TransitionStatusClasses.endingStyle,
 } as const;
 
 /** The classes Tabs.Indicator renders. */

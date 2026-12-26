@@ -20,6 +20,7 @@
 		anchored = false,
 		closeNow = false,
 		onOpenChange,
+		onOpenChangeComplete,
 		backdrop = false,
 		contents = [],
 	}: {
@@ -31,6 +32,7 @@
 		anchored?: boolean;
 		closeNow?: boolean;
 		onOpenChange?: (open: boolean, details: { reason: string }) => void;
+		onOpenChangeComplete?: (open: boolean) => void;
 		backdrop?: boolean;
 		contents?: string[];
 	} = $props();
@@ -51,7 +53,7 @@
 	onscroll={keepScroll}
 	onscrollend={keepScroll}
 >
-	<Popover.Root bind:this={root} {onOpenChange}>
+	<Popover.Root bind:this={root} {onOpenChange} {onOpenChangeComplete}>
 		{#snippet children({ payload })}
 			<text data-testid="payload">{payload ?? "none"}</text>
 			<Popover.Trigger data-testid="outer-trigger" payload="from the trigger" {disabled}>

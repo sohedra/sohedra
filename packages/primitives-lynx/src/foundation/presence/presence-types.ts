@@ -1,6 +1,9 @@
-import type { LynxElement } from "@sohedra/svelte-lynx";
+import type { LynxAnimationEvent, LynxElement, LynxTransitionEvent } from "@sohedra/svelte-lynx";
 
 import type { Props } from "../kernel/index.js";
+
+/** What Lynx tells of a transition or a keyframe animation, by its name. */
+export type AnimationEvent = LynxAnimationEvent | LynxTransitionEvent;
 
 /** What `useAnimations` returns. */
 export interface ElementAnimations {
@@ -11,10 +14,4 @@ export interface ElementAnimations {
 	 * if it started none. Returns what cancels the wait.
 	 */
 	readonly wait: (element: LynxElement, done: () => void) => () => void;
-}
-
-/** What `usePresenceExit` returns. */
-export interface PresenceExit {
-	/** For the part's element, before the user's props. */
-	readonly props: Props;
 }
