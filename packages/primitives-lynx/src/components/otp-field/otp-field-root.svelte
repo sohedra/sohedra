@@ -97,8 +97,9 @@
 
 	// 3. Shared behaviours
 	const attachInput = useFieldInput(otpField, {
-		missing: () => otpField.required && !otpField.filled,
-		mismatch: () => otpField.filled && !otpField.state.complete,
+		// The user can't fill in a read-only field.
+		missing: () => otpField.required && !otpField.readOnly && !otpField.filled,
+		mismatch: () => otpField.filled && !otpField.readOnly && !otpField.state.complete,
 		focus: () => otpField.focusSlot(otpField.activeIndex),
 	});
 
@@ -125,7 +126,8 @@
 	// A tap would put the caret between two characters that nobody sees.
 	const onselection: LynxElements["input"]["onselection"] = ({ currentTarget, detail }) => {
 		const end = otpField.value.length;
-		if (detail.selectionStart === end && detail.selectionEnd === end) return;
+		// One past the end belongs to a character that Lynx tells of next.
+		if (detail.selectionStart >= end) return;
 		void currentTarget.invoke("setSelectionRange", { selectionStart: end, selectionEnd: end });
 	};
 	const onfocus: LynxElements["input"]["onfocus"] = (event) => {
@@ -139,6 +141,11 @@
 	const attachField = (element: LynxElement) => {
 		input = element;
 		const release = attachInput(element);
+		// A field that is disabled or goes says no blur.
+		watch(
+			() => otpField.disabled,
+			() => () => otpField.setSlotFocused(otpField, false),
+		);
 		return () => {
 			input = null;
 			release();
