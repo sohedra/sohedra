@@ -65,4 +65,39 @@ describe("PasswordField.Input", () => {
 		expect(await field()).toBe("••••••••     show");
 		expect(await frame()).toContain("sent 23 characters");
 	});
+
+	it("drops what was selected as it hides, whatever its own selectable says", async () => {
+		const input = { defaultValue: "hunter2", selectable: true };
+		const { setup, keys } = await draw({ defaultRevealed: true, input });
+		await setup.mockMouse.drag(0, 0, 8, 0);
+		expect(setup.renderer.getSelection()?.getSelectedText()).toContain("hunter2");
+		keys.pressEnter();
+		await setup.renderOnce();
+		expect(setup.renderer.getSelection()?.getSelectedText() ?? "").toBe("");
+		await setup.mockMouse.drag(0, 0, 8, 0);
+		expect(setup.renderer.getSelection()?.getSelectedText() ?? "").toBe("");
+	});
+
+	it.each([1, 0.5])("draws its bullets in the text's colors at opacity %d", async (opacity) => {
+		const looks = {
+			opacity,
+			textColor: "#ffff00",
+			backgroundColor: "#00ff00",
+			focusedTextColor: "#0000ff",
+			focusedBackgroundColor: "#ff0000",
+		};
+		const colorsOf = async (isRevealed: boolean) => {
+			const input = { defaultValue: "ab", ...looks };
+			const { setup, frame } = await draw({ defaultRevealed: isRevealed, input });
+			const colors = async () => {
+				await frame();
+				const { fg, bg } = setup.captureSpans().lines[0]!.spans[0]!;
+				return [fg.toInts(), bg.toInts()];
+			};
+			const focused = await colors();
+			setup.renderer.root.findDescendantById("toggle")!.focus();
+			return [focused, await colors()];
+		};
+		expect(await colorsOf(false)).toEqual(await colorsOf(true));
+	});
 });
