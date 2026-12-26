@@ -19,6 +19,29 @@ export type WithSohedraEvent<T> = {
 	[K in keyof T]: K extends `on${string}` ? WithPreventSohedraHandler<T[K]> : T[K];
 };
 
+/**
+ * Props as a merge sees them: string keys, plus symbol keys for attachments. `class` and `style`
+ * are the two keys it treats on their own.
+ */
+export type MergedProps = Record<PropertyKey, unknown> & {
+	class?: unknown;
+	style?: string | undefined;
+};
+
+/** A props object, or a function of the props merged so far (left to right) returning new ones. */
+export type PropsMergeInput<P extends MergedProps> = P | ((merged: P) => P) | undefined;
+
+/** A handler among the merged props. */
+export type PropHandler = (...args: unknown[]) => unknown;
+
+/** What a merge asks of its platform. */
+export interface PropsMergeOptions {
+	/** Whether a prop of this name is an element's event handler, which chains. */
+	readonly isHandlerName: (name: string) => boolean;
+	/** Whether a handler's first argument is an event, which `preventSohedraHandler()` goes on. */
+	readonly isEvent: (value: unknown) => value is object;
+}
+
 /** The axis a component is laid out along. */
 export type Orientation = "horizontal" | "vertical";
 

@@ -1,6 +1,7 @@
 // The Popup part's work on the web: it hands the element to its store, reports a finished opening,
 // hears Escape and presses inside, keeps a hovered popup open and manages focus. Which of these a
 // kind has is read from its behaviour row.
+import { mergeStyles } from "@sohedra/primitives-core/foundation/kernel";
 import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import { getAbortSignal, untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
@@ -13,7 +14,6 @@ import {
 	attachmentProps,
 	attachRef,
 	mergeProps,
-	mergeStyles,
 	type WebTypes,
 } from "../kernel/index.js";
 import { PortalContext } from "../portal/index.js";

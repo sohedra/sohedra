@@ -1,4 +1,4 @@
-import { error, watch } from "@sohedra/primitives-core/foundation/kernel";
+import { error, watch, makeEventPreventable } from "@sohedra/primitives-core/foundation/kernel";
 import { HeldKey, pressesOnKey } from "@sohedra/primitives-core/foundation/press";
 import { DEV } from "esm-env";
 import { untrack } from "svelte";
@@ -8,7 +8,6 @@ import {
 	attachmentProps,
 	dispatchSyntheticClick,
 	isHTMLElement,
-	makeEventPreventable,
 	mergeProps,
 	type Props,
 } from "../kernel/index.js";

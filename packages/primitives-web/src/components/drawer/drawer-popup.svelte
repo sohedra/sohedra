@@ -3,11 +3,11 @@
   A container for the drawer contents. Renders a `<div>` element.
 -->
 <script lang="ts">
-	import { partId } from "@sohedra/primitives-core/foundation/kernel";
+	import { partId, mergeStyles } from "@sohedra/primitives-core/foundation/kernel";
 
 	import { createEnclosedCompositeKeyStop } from "../../foundation/composite/index.js";
 	import { FOCUSABLE_POPUP_PROPS } from "../../foundation/focus/index.js";
-	import { mergePropsN, mergeStyles, Part } from "../../foundation/kernel/index.js";
+	import { mergePropsN, Part } from "../../foundation/kernel/index.js";
 	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
 	import { usePopupElement } from "../../foundation/popup/index.js";
 	import { DialogPortalContext } from "../dialog/dialog-context.js";

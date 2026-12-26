@@ -3,6 +3,7 @@
   Positions the toast against the anchor. Renders a `<div>` element.
 -->
 <script lang="ts">
+	import { mergeStyles } from "@sohedra/primitives-core/foundation/kernel";
 	import { initialPosition } from "@sohedra/primitives-core/foundation/position";
 	import { ToastPositionerStore } from "@sohedra/primitives-core/toast";
 	import { untrack } from "svelte";
@@ -11,7 +12,6 @@
 		attachmentProps,
 		attachRef,
 		isElement,
-		mergeStyles,
 		Part,
 		useDirection,
 		type WebTypes,

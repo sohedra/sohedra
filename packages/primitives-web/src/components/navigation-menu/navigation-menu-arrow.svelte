@@ -4,7 +4,9 @@
   element.
 -->
 <script lang="ts">
-	import { attachRef, mergeStyles, Part } from "../../foundation/kernel/index.js";
+	import { mergeStyles } from "@sohedra/primitives-core/foundation/kernel";
+
+	import { attachRef, Part } from "../../foundation/kernel/index.js";
 	import { popupStateMapping } from "../../foundation/popup/index.js";
 	import { arrowStyle } from "../../foundation/position/index.js";
 	import { DISABLED_TRANSITIONS_STYLE } from "../../foundation/presence/index.js";

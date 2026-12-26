@@ -3,7 +3,12 @@
   Positions the select popup. Renders a `<div>` element.
 -->
 <script lang="ts">
-	import { REASONS, sohedraId, watch } from "@sohedra/primitives-core/foundation/kernel";
+	import {
+		REASONS,
+		sohedraId,
+		watch,
+		mergeStyles,
+	} from "@sohedra/primitives-core/foundation/kernel";
 	import {
 		DROPDOWN_COLLISION_AVOIDANCE,
 		initialPosition,
@@ -18,7 +23,6 @@
 		attachRef,
 		DirectionContext,
 		webPlatform,
-		mergeStyles,
 		Part,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";

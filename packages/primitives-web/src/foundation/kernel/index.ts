@@ -25,11 +25,10 @@ export {
 	isPointerEvent,
 	isVirtualClick,
 	isVirtualPointerEvent,
-	makeEventPreventable,
 	stopEvent,
 } from "./kernel-event.js";
 export { enqueueFocus, focusRequestCount } from "./kernel-focus-queue.js";
-export { mergeClasses, mergeProps, mergePropsN, mergeStyles } from "./kernel-merged-props.js";
+export { mergeProps, mergePropsN } from "./kernel-merged-props.js";
 export { default as Part } from "./kernel-part.svelte";
 export { pageShared, webPlatform, webScheduler } from "./kernel-platform.js";
 export { changePointerCapture } from "./kernel-pointer-capture.js";

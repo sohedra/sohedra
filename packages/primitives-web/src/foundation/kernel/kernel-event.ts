@@ -2,7 +2,6 @@ import type {
 	InteractionEventType,
 	KeyFacts,
 	PointerType,
-	SohedraEvent,
 } from "@sohedra/primitives-core/foundation/kernel";
 
 import { userAgent } from "./kernel-user-agent.js";
@@ -94,15 +93,6 @@ export function isVirtualPointerEvent(event: PointerEvent): boolean {
 /** The event change details carry when there is no native event. */
 export function fallbackEvent(): Event {
 	return new Event("sohedra");
-}
-
-/** Adds `preventSohedraHandler()` to an event, for handlers that call user handlers themselves. */
-export function makeEventPreventable<E extends Event>(event: E): SohedraEvent<E> {
-	const preventable = event as SohedraEvent<E> & { sohedraHandlerPrevented?: boolean };
-	preventable.preventSohedraHandler = () => {
-		preventable.sohedraHandlerPrevented = true;
-	};
-	return preventable;
 }
 
 /** A key as core reads it. Chrome fires a second key while an input method composes (`which` 229). */

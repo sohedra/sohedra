@@ -7,7 +7,12 @@ import {
 	localeTextFilter,
 	type TextFilter,
 } from "@sohedra/primitives-core/foundation/filter";
-import { type PointerType, REASONS, warn } from "@sohedra/primitives-core/foundation/kernel";
+import {
+	type PointerType,
+	REASONS,
+	warn,
+	makeEventPreventable,
+} from "@sohedra/primitives-core/foundation/kernel";
 import { DEV } from "esm-env";
 import { on } from "svelte/events";
 
@@ -24,7 +29,6 @@ import {
 	isHTMLElement,
 	isTypeableElement,
 	isVirtualPointerEvent,
-	makeEventPreventable,
 	ownerDocument,
 	ownerWindow,
 	type Props,
