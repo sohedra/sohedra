@@ -1,0 +1,39 @@
+import type { Platform } from "@sohedra/primitives-core/foundation/kernel";
+import type { HANDLE_STORE, PopupStoreDeps } from "@sohedra/primitives-core/foundation/popup";
+import type { LynxElement } from "@sohedra/svelte-lynx";
+
+import type { LynxTypes, Props } from "../kernel/index.js";
+
+/** What `usePopupRootDeps` gives a popup store: every dep but `open`, with the whole platform. */
+export type PopupRootDeps = Omit<PopupStoreDeps<LynxTypes>, "open" | "platform"> & {
+	readonly platform: Platform<LynxTypes>;
+};
+
+/** What `usePopupElement` returns. */
+export interface PopupElement {
+	/** Hands the popup's element to its store, for `{@attach}`. */
+	readonly attach: (element: LynxElement) => () => void;
+}
+
+/** A handle as a trigger reads it: the store of the Root attached to it, else an inert one. */
+export interface PopupTriggerHandle {
+	readonly [HANDLE_STORE]: unknown;
+}
+
+/** What the trigger part tells `usePopupTrigger`, from its options function. */
+export interface PopupTriggerOptions<Data> {
+	/** The `handle` prop. */
+	readonly handle: PopupTriggerHandle | undefined;
+	/** The trigger's id. */
+	readonly id: string;
+	/** What the popup gets of the trigger while it owns it, such as its payload. */
+	readonly data: Data;
+}
+
+/** What `usePopupTrigger` returns. */
+export interface PopupTrigger<Store> {
+	/** The store of the popup the trigger opens: its handle's while it has one, else its Root's. */
+	readonly store: Store;
+	/** For the trigger's element. */
+	readonly props: Props;
+}

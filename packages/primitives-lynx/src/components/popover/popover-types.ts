@@ -98,13 +98,16 @@ export interface PopoverRootActions {
 }
 
 /**
- * The props of Popover.Trigger. Lynx has no native button (`nativeButton`); a trigger outside its
- * Root (`handle`) and the hover props (`openOnHover`, `delay`, `closeDelay`) are still to come.
+ * The props of Popover.Trigger. Lynx has no native button (`nativeButton`), and no
+ * released Lynx sends a page the mouse, so there is no opening on hover (`openOnHover`, `delay`,
+ * `closeDelay`).
  */
 export interface PopoverTriggerProps<Payload = unknown> extends Omit<
 	PressableProps<PopoverTriggerState>,
 	"id"
 > {
+	/** Associates the trigger with a popover it is outside of. Create it with `Popover.createHandle()`. */
+	handle?: PopoverHandle<Payload> | undefined;
 	/** A payload to pass to the popover when it is opened. */
 	payload?: Payload | undefined;
 	/**

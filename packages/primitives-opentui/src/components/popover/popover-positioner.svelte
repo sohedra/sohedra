@@ -16,12 +16,12 @@
 	import { untrack } from "svelte";
 
 	import { DirectionContext, Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
 	import { positionMeasure, watchPosition } from "../../foundation/position/index.js";
 	import {
 		PopoverPortalContext,
 		PopoverPositionerContext,
 		PopoverRootContext,
-		PopupNodeContext,
 	} from "./popover-context.js";
 	import type { PopoverPositionerProps } from "./popover-types.js";
 
@@ -46,7 +46,7 @@
 	// 2. Store and context
 	const popup = PopoverRootContext.get("Popover.Positioner").popup;
 	const portal = PopoverPortalContext.get("Popover.Positioner");
-	const parentNode = PopupNodeContext.current() ?? null;
+	const parentNode = PopupNodeContext.getOr(null);
 	const nodeId = sohedraId(uid);
 	PopupNodeContext.set(nodeId);
 	const direction = DirectionContext.current();

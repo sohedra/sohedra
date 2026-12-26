@@ -24,8 +24,10 @@ binding (`@sohedra/svelte-lynx`). Private.
   `useRovingFocusItem` (the arrows, Home and End), with W3C key names (`foundation/press`,
   `foundation/move`). Each focusable element feeds the focus record itself (`useFocusRecord`):
   Lynx's focus and blur don't bubble.
-- **Taps reach a popup's dismissal at the binding's `page`**, capture and bubble. The binding hands
-  each listener its own copy of an event, so `sameTap` maps the copies of one tap to one object.
+- **What closes a popup** (`foundation/dismiss`, which `usePopupRoot` calls): taps at the binding's
+  `page`, capture and bubble, and close requests from the popup's `<overlay>`, which Android's Back
+  sends; the highest open popup answers one. The binding hands each listener its own copy of an
+  event, so `sameTap` maps the copies of one tap to one object.
 - **Tests** (`tests/components/<x>/`, `tests/foundation/<job>/`, helpers in `tests/kit/`) run on the
   binding's fake Lynx in Node, with `@sohedra/svelte-lynx/testing`; they play Lynx's layout with
   `fireEvent.layout()`. `screen` leaves out what is hidden: hold an element from before, or read its

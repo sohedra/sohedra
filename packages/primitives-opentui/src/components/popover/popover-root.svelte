@@ -11,12 +11,11 @@
 		REASONS,
 		sohedraId,
 	} from "@sohedra/primitives-core/foundation/kernel";
-	import { PopupTree } from "@sohedra/primitives-core/foundation/popup-base";
 	import { PopoverStore } from "@sohedra/primitives-core/popover";
 
-	import { useDismissRoot } from "../../foundation/dismiss/index.js";
-	import { usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
-	import { PopoverRootContext, PopupNodeContext, PopupTreeContext } from "./popover-context.js";
+	import type { OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
+	import { PopoverRootContext } from "./popover-context.js";
 	import type { PopoverRootProps } from "./popover-types.js";
 
 	// 1. Props
@@ -35,9 +34,7 @@
 	const uid = $props.id();
 
 	// 2. Store and context
-	const platform = usePlatform();
-	const tree = PopupTreeContext.current() ?? new PopupTree<OpenTUITypes>();
-	PopupTreeContext.set(tree);
+	const deps = usePopupRootDeps(sohedraId(uid));
 	const popover = new PopoverStore<Payload, OpenTUITypes>(
 		() => ({
 			defaultOpen,
@@ -49,14 +46,11 @@
 			handle,
 		}),
 		{
+			...deps,
 			open: bound(
 				() => open,
 				(next) => (open = next),
 			),
-			defaultPopupId: sohedraId(uid),
-			tree,
-			nested: PopupNodeContext.current() !== undefined,
-			platform,
 		},
 	);
 	popover.connect();
@@ -65,20 +59,11 @@
 	const popup = popover.popup;
 
 	// 3. Shared behaviours
-	useDismissRoot(popup);
-
-	// 4. Own wiring
-	// A terminal has no animations: a frame after `open` changes, the opening completes or the
-	// popup unmounts.
-	$effect(() => {
-		if (!popup.mounted) return;
-		const open = popup.open;
-		return platform.scheduler.frame(() => (open ? popup.completeOpen() : popup.unmount()));
-	});
+	usePopupRoot(popup);
 
 	/** Closes the popover. */
 	export function close(): void {
-		popover.close(createChangeEventDetails(REASONS.imperativeAction, platform.events.none()));
+		popover.close(createChangeEventDetails(REASONS.imperativeAction, deps.platform.events.none()));
 	}
 
 	/** Ends the closing phase of the popover. */

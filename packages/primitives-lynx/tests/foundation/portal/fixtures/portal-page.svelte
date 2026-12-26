@@ -2,11 +2,15 @@
 <script lang="ts">
 	import { PortalPopup } from "../../../../src/foundation/portal/index.js";
 
-	let { style }: { style?: string } = $props();
+	let { style, mounted = true }: { style?: string; mounted?: boolean } = $props();
 </script>
 
 {#snippet children()}<view><text>Popup</text></view>{/snippet}
 
 <view>
-	<PortalPopup state={{}} user={{ "data-testid": "holder", style, children }} />
+	<PortalPopup
+		popup={{ mounted, open: mounted }}
+		state={{}}
+		user={{ "data-testid": "holder", style, children }}
+	/>
 </view>

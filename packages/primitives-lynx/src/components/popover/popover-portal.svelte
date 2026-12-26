@@ -31,6 +31,7 @@
 		const layer = mount(PortalPopup<PopoverPortalState>, {
 			context,
 			props: {
+				popup: popover.popup,
 				get state() {
 					return portal.state;
 				},

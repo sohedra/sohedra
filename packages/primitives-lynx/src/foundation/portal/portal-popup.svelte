@@ -4,16 +4,21 @@
   removing an overlay nested in another's. The overlay lets a tap through wherever the popup isn't.
 -->
 <script lang="ts" generics="State extends object">
-	import type { LynxElement } from "@sohedra/svelte-lynx";
+	import type { LynxElement, LynxEvent } from "@sohedra/svelte-lynx";
 
+	import { requestClose } from "../dismiss/index.js";
 	import { isPhone, Part, type PartUserProps } from "../kernel/index.js";
 	import { coverSize } from "./portal-cover.js";
+	import type { PortalPopupView } from "./portal-types.js";
 
 	let {
+		popup,
 		state,
 		user,
 		ref = $bindable(null),
 	}: {
+		/** The popup the layer is for. */
+		popup: PortalPopupView;
 		/** The portal's state. */
 		state: State;
 		/** What the portal's user passed. */
@@ -29,10 +34,16 @@
 	const fill = phone
 		? `${coverSize()}; overflow: visible`
 		: "position: absolute; left: 0; top: 0; overflow: visible";
+	// A swipe on iOS may ask several times: once its popup closed, the rest isn't for the one below.
+	function onrequestclose(event: LynxEvent) {
+		if (popup.open) requestClose(event);
+	}
+
 	const after = { "event-through": phone || undefined };
 </script>
 
-<overlay visible events-pass-through class="layer">
+<!-- Hidden with a kept-mounted popup: on Android it is a window, which takes Back. -->
+<overlay visible={popup.mounted} events-pass-through class="layer" {onrequestclose}>
 	<Part bind:ref {state} style={fill} {user} {after} />
 </overlay>
 

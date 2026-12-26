@@ -3,6 +3,7 @@ import type { TestRendererSetup } from "@opentui/core/testing";
 import { flushSync } from "svelte";
 
 import Demo from "../components/popover/fixtures/popover-demo.svelte";
+import Detached from "../components/popover/fixtures/popover-detached.svelte";
 import Parts from "../components/popover/fixtures/popover-parts.svelte";
 import { drawn } from "./kit-app.js";
 
@@ -41,6 +42,13 @@ export async function drawPopover(
 export async function drawParts(props: { backdrop?: boolean } = {}): Promise<DrawnPopover> {
 	const changes: string[] = [];
 	const setup = await drawn(Parts, { ...props, changes }, 30, 10, { kittyKeyboard: true });
+	return drawnPopover(setup, changes);
+}
+
+/** Two triggers on the first two rows of a 30 by 8 screen, and the popover both open by a handle. */
+export async function drawDetached(props: { keeps?: boolean } = {}): Promise<DrawnPopover> {
+	const changes: string[] = [];
+	const setup = await drawn(Detached, { ...props, changes }, 30, 8, { kittyKeyboard: true });
 	return drawnPopover(setup, changes);
 }
 

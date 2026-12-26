@@ -1,11 +1,19 @@
 // Popover.Root on Lynx: a tap outside closes it, a tap inside a nested popover keeps both open, a
 // tap outside closes both, and a closed popup unmounts; `close()` closes it, and its children get
-// the active trigger's payload.
-import { render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
+// the active trigger's payload. Asked to close as Android's Back asks, the highest one closes.
+import {
+	fireEvent,
+	render,
+	screen,
+	userEvent,
+	type ScreenElement,
+} from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it, vi } from "vitest";
 
+import type { PopoverRootChangeEventDetails } from "../../../src/index.js";
 import { openOuter } from "../../kit/kit-popover.js";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
+import PopoverDetached from "./fixtures/popover-detached.svelte";
 import PopoverParts from "./fixtures/popover-parts.svelte";
 
 describe("Popover.Root", () => {
@@ -53,5 +61,65 @@ describe("Popover.Root", () => {
 		expect(screen.getByTestId("payload")).toHaveTextContent("none");
 		await openOuter();
 		expect(screen.getByTestId("payload")).toHaveTextContent("from the trigger");
+	});
+
+	it("stays mounted after a close that asked for it, until unmount()", async () => {
+		const props = { keeps: true, unmountNow: false };
+		const { rerender } = await render(PopoverDetached, { props });
+		await userEvent.tap(screen.getByTestId("one"));
+		const popup = screen.getByTestId("popup");
+		await userEvent.tap(screen.getByTestId("one"));
+		expect(popup).toBeOnTheScreen();
+		await rerender({ unmountNow: true });
+		expect(popup).not.toBeOnTheScreen();
+	});
+});
+
+/** The overlay a popup is drawn in. */
+function overlayOf(element: ScreenElement): ScreenElement {
+	let at: ScreenElement | null = element;
+	while (at && at.tag !== "overlay") at = at.parent;
+	return at!;
+}
+
+describe("Popover.Root, asked to close as Android's Back asks", () => {
+	it("closes, and says why", async () => {
+		const onOpenChange = vi.fn();
+		await render(PopoverDemo, { props: { onOpenChange } });
+		await userEvent.tap(screen.getByTestId("outer-trigger"));
+		await fireEvent(overlayOf(screen.getByText("Outer popover")), "requestclose");
+		expect(screen.getByTestId("state")).toHaveTextContent("outer closed, inner closed");
+		expect(onOpenChange.mock.lastCall?.[1].reason).toBe("escape-key");
+	});
+
+	it("closes the nested one first, whichever overlay was asked", async () => {
+		await render(PopoverDemo);
+		const state = screen.getByTestId("state");
+		await userEvent.tap(screen.getByTestId("outer-trigger"));
+		const outer = overlayOf(screen.getByText("Outer popover"));
+		await userEvent.tap(screen.getByTestId("inner-trigger"));
+		await fireEvent(outer, "requestclose");
+		expect(state).toHaveTextContent("outer open, inner closed");
+		await fireEvent(outer, "requestclose");
+		expect(state).toHaveTextContent("outer closed, inner closed");
+	});
+
+	it("closes one popup for one swipe, which iOS reports several times", async () => {
+		await render(PopoverDemo);
+		await userEvent.tap(screen.getByTestId("outer-trigger"));
+		await userEvent.tap(screen.getByTestId("inner-trigger"));
+		const inner = overlayOf(screen.getByTestId("inner-content"));
+		await Promise.all([1, 2, 3].map(() => fireEvent(inner, "requestclose")));
+		expect(screen.getByTestId("state")).toHaveTextContent("outer open, inner closed");
+	});
+
+	it("stays open when the change is canceled", async () => {
+		const onOpenChange = (open: boolean, details: object) => {
+			if (!open) (details as PopoverRootChangeEventDetails).cancel();
+		};
+		await render(PopoverDemo, { props: { onOpenChange } });
+		await userEvent.tap(screen.getByTestId("outer-trigger"));
+		await fireEvent(overlayOf(screen.getByText("Outer popover")), "requestclose");
+		expect(screen.getByTestId("state")).toHaveTextContent("outer open, inner closed");
 	});
 });

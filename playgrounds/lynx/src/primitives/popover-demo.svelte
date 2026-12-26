@@ -19,6 +19,18 @@
 			<Popover.Popup style={popup}>
 				<Popover.Title><text style="font-weight: bold">Notifications</text></Popover.Title>
 				<Popover.Description><text>You are all caught up.</text></Popover.Description>
+				<Popover.Root>
+					<Popover.Trigger style={button}
+						><text style="color: #ffffff">Open a nested one</text></Popover.Trigger
+					>
+					<Popover.Portal>
+						<Popover.Positioner side="bottom" sideOffset={8}>
+							<Popover.Popup style={`${popup}; background-color: #fde68a`}
+								><text>Nested</text></Popover.Popup
+							>
+						</Popover.Positioner>
+					</Popover.Portal>
+				</Popover.Root>
 				<Popover.Close style={button}><text style="color: #ffffff">Close</text></Popover.Close>
 			</Popover.Popup>
 		</Popover.Positioner>

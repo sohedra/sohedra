@@ -1,0 +1,41 @@
+import type { Platform } from "@sohedra/primitives-core/foundation/kernel";
+import type { HANDLE_STORE, PopupStoreDeps } from "@sohedra/primitives-core/foundation/popup";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
+
+import type { OpenTUITypes, Props } from "../kernel/index.js";
+
+/** What `usePopupRootDeps` gives a popup store: every dep but `open`, with the whole platform. */
+export type PopupRootDeps = Omit<PopupStoreDeps<OpenTUITypes>, "open" | "platform"> & {
+	readonly platform: Platform<OpenTUITypes>;
+};
+
+/** What `usePopupElement` returns. */
+export interface PopupElement {
+	/** Hands the popup's element to its store, for `{@attach}`. */
+	readonly attach: (element: OpenTUIElement) => () => void;
+}
+
+/** A handle as a trigger reads it: the store of the Root attached to it, else an inert one. */
+export interface PopupTriggerHandle {
+	readonly [HANDLE_STORE]: unknown;
+}
+
+/** What the trigger part tells `usePopupTrigger`, from its options function. */
+export interface PopupTriggerOptions<Data> {
+	/** The `handle` prop. */
+	readonly handle: PopupTriggerHandle | undefined;
+	/** The trigger's id. */
+	readonly id: string;
+	/** What the popup gets of the trigger while it owns it, such as its payload. */
+	readonly data: Data;
+}
+
+/** What `usePopupTrigger` returns. */
+export interface PopupTrigger<Store> {
+	/** The store of the popup the trigger opens: its handle's while it has one, else its Root's. */
+	readonly store: Store;
+	/** The trigger's element, which OpenTUI's events don't name; `null` until it attaches. */
+	readonly element: OpenTUIElement | null;
+	/** For the trigger's element. */
+	readonly props: Props;
+}

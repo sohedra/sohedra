@@ -32,6 +32,14 @@ describe("PortalPopup", () => {
 		},
 	);
 
+	it("shows its overlay only while the popup is mounted", async () => {
+		const { rerender } = await render(PortalPage);
+		const overlay = screen.getByTestId("holder").parent!;
+		expect(overlay.attribute("visible")).toBe(true);
+		await rerender({ mounted: false });
+		expect(overlay.attribute("visible")).toBe(false);
+	});
+
 	it("puts the user's style after its own", async () => {
 		await render(PortalPage, { props: { style: "height: 50vh" } });
 		expect(screen.getByTestId("holder")).toHaveStyle({ width: "844px", height: "50vh" });
