@@ -10,9 +10,18 @@
 		"src/foundation/presence/presence-animations.ts": "A terminal has no animations to wait for."
 	},
 	"coverage": {
+		"accordion": {
+			"part:root": "Accordion's parts open one item together: accordion.selection, and the part contract in accordion.conformance.",
+			"part:item": "Accordion's parts open one item together: accordion.selection, and the part contract in accordion.conformance.",
+			"part:header": "Accordion's parts open one item together: accordion.selection, and the part contract in accordion.conformance.",
+			"part:trigger": "Accordion's parts open one item together: accordion.selection, and the part contract in accordion.conformance."
+		},
 		"avatar": {
 			"part:root": "Avatar's Root and Fallback follow the image: avatar-image, and the part contract in avatar.conformance.",
 			"part:fallback": "Avatar's Root and Fallback follow the image: avatar-image, and the part contract in avatar.conformance."
+		},
+		"collapsible": {
+			"part:root": "Collapsible.Root holds what its parts show: collapsible-trigger, collapsible-panel, and the part contract in collapsible.conformance."
 		},
 		"direction-provider": {
 			"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in direction-provider.direction."

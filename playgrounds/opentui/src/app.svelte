@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { Tabs } from "@sohedra/primitives-opentui/tabs";
 
+	import AccordionDemo from "./primitives/accordion-demo.svelte";
 	import ButtonDemo from "./primitives/button-demo.svelte";
 	import PopoverDemo from "./primitives/popover-demo.svelte";
 	import ProgressDemo from "./primitives/progress-demo.svelte";
@@ -10,6 +11,7 @@
 	import ToggleDemo from "./primitives/toggle-demo.svelte";
 
 	const demos = [
+		{ name: "Accordion, Collapsible", Demo: AccordionDemo },
 		{ name: "Button", Demo: ButtonDemo },
 		{ name: "Popover", Demo: PopoverDemo },
 		{ name: "Progress", Demo: ProgressDemo },

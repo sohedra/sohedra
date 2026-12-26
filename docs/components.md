@@ -5,14 +5,14 @@ Which primitives package has which component, made from their `src/components/` 
 
 | Component          | `core` | `web` | `lynx` | `opentui` |
 | ------------------ | ------ | ----- | ------ | --------- |
-| accordion          | yes    | yes   |        |           |
+| accordion          | yes    | yes   | yes    | yes       |
 | alert-dialog       | yes    | yes   |        |           |
 | autocomplete       |        | yes   |        |           |
 | avatar             | yes    | yes   | yes    | yes       |
 | button             | yes    | yes   | yes    | yes       |
 | checkbox           | yes    | yes   |        |           |
 | checkbox-group     | yes    | yes   |        |           |
-| collapsible        | yes    | yes   |        |           |
+| collapsible        | yes    | yes   | yes    | yes       |
 | combobox           | yes    | yes   |        |           |
 | context-menu       | yes    | yes   |        |           |
 | csp-provider       |        | yes   |        |           |

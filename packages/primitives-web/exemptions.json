@@ -1,5 +1,7 @@
 {
 	"mirror": {
+		"src/components/collapsible/collapsible-panel-measure.ts": "Only the web measures a panel in the update that opens it.",
+		"src/components/collapsible/collapsible-panel-rules.ts": "Only the web reads how a panel animates from its styles.",
 		"src/components/tabs/tabs-indicator-script.ts": "The DOM's own: no other platform has this API.",
 		"src/components/tabs/tabs-list-layout.svelte.ts": "Only the web watches each tab: Lynx pushes the boxes it lays out, and a terminal's root reports each new layout, which Tabs.List hears itself.",
 		"src/foundation/collection/collection-markers.ts": "Data attributes mark an item on the web; a Lynx or terminal part passes the same facts to its registration.",

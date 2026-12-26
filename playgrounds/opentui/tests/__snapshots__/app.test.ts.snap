@@ -1,14 +1,37 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`draws the Button demo 1`] = `
-"Button     │  ┌─────┐ ┌────────┐
-Popover    │  │Press│ │Disabled│
-Progress   │  └─────┘ └────────┘
-Switch     │  ────────────────────────────────────────────────────────
-Tabs       │  Pressed 0 times
+exports[`draws the Accordion, Collapsible demo 1`] = `
+"Accordion, │  ▸ Shipping
+Collapsible│  ▾ Returns
+Button     │    Send it back within 30 days.
+Popover    │
+Progress   │  ▸ Details
+Switch     │
+Tabs       │
 Toggle     │
            │
            │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │"
+`;
+
+exports[`draws the Button demo 1`] = `
+"Accordion, │  ┌─────┐ ┌────────┐
+Collapsible│  │Press│ │Disabled│
+Button     │  └─────┘ └────────┘
+Popover    │  ────────────────────────────────────────────────────────
+Progress   │  Pressed 0 times
+Switch     │
+Tabs       │
+Toggle     │
            │
            │
            │
@@ -24,14 +47,14 @@ Toggle     │
 `;
 
 exports[`draws the Popover demo 1`] = `
-"Button     │  ┌────────────────┐
-Popover    │  │Open the popover│
-Progress   │  └────────────────┘
-Switch     │  Last change: none
+"Accordion, │  ┌────────────────┐
+Collapsible│  │Open the popover│
+Button     │  └────────────────┘
+Popover    │  Last change: none
+Progress   │
+Switch     │
 Tabs       │
 Toggle     │
-           │
-           │
            │
            │
            │
@@ -47,14 +70,14 @@ Toggle     │
 `;
 
 exports[`draws the Progress demo 1`] = `
-"Button     │  Upload
-Popover    │
-Progress   │  40%
-Switch     │  ┌─────┐
-Tabs       │  │Go on│
-Toggle     │  └─────┘
-           │  Storage, in GB
-           │
+"Accordion, │  Upload
+Collapsible│
+Button     │  40%
+Popover    │  ┌─────┐
+Progress   │  │Go on│
+Switch     │  └─────┘
+Tabs       │  Storage, in GB
+Toggle     │
            │  1,234.5
            │
            │
@@ -70,14 +93,14 @@ Toggle     │  └─────┘
 `;
 
 exports[`draws the Switch demo 1`] = `
-"Button     │  ┌──────┐
-Popover    │  │  ●   │
-Progress   │  └──────┘
-Switch     │  Wi-Fi is on
+"Accordion, │  ┌──────┐
+Collapsible│  │  ●   │
+Button     │  └──────┘
+Popover    │  Wi-Fi is on
+Progress   │
+Switch     │
 Tabs       │
 Toggle     │
-           │
-           │
            │
            │
            │
@@ -93,14 +116,14 @@ Toggle     │
 `;
 
 exports[`draws the Tabs demo 1`] = `
-"Button     │  ┌──────────┐ ┌──────┐ ┌───────┐
-Popover    │  │[Overview]│ │ Keys │ │ Mouse │
-Progress   │  └──────────┘ └──────┘ └───────┘
+"Accordion, │  ┌──────────┐ ┌──────┐ ┌───────┐
+Collapsible│  │[Overview]│ │ Keys │ │ Mouse │
+Button     │  └──────────┘ └──────┘ └───────┘
+Popover    │
+Progress   │   Svelte in the terminal, on OpenTUI.
 Switch     │
-Tabs       │   Svelte in the terminal, on OpenTUI.
+Tabs       │
 Toggle     │
-           │
-           │
            │
            │
            │
@@ -116,14 +139,14 @@ Toggle     │
 `;
 
 exports[`draws the Toggle demo 1`] = `
-"Button     │  ┌──────┐
-Popover    │  │ Bold │
-Progress   │  └──────┘
-Switch     │  ┌──────┐┌────────┐┌───────┐
-Tabs       │  │[left]││ center ││ right │
-Toggle     │  └──────┘└────────┘└───────┘
-           │  Align: left
-           │
+"Accordion, │  ┌──────┐
+Collapsible│  │ Bold │
+Button     │  └──────┘
+Popover    │  ┌──────┐┌────────┐┌───────┐
+Progress   │  │[left]││ center ││ right │
+Switch     │  └──────┘└────────┘└───────┘
+Tabs       │  Align: left
+Toggle     │
            │
            │
            │

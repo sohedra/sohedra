@@ -18,7 +18,10 @@ export type ConformanceWrapperProps = {
 
 /** The parts a part is placed in, which its component's tests write. */
 export type ConformanceWrapper =
+	| "accordion"
+	| "accordion-item"
 	| "avatar"
+	| "collapsible"
 	| "meter"
 	| "popover"
 	| "progress"

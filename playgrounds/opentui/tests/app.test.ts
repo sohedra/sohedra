@@ -44,7 +44,7 @@ it("shows each component's demo, by a click or from the keyboard alone", async (
 	expect(await frame()).toContain("Pressed 1 time");
 });
 
-it.each(["Button", "Popover", "Progress", "Switch", "Tabs", "Toggle"])(
+it.each(["Accordion, Collapsible", "Button", "Popover", "Progress", "Switch", "Tabs", "Toggle"])(
 	"draws the %s demo",
 	async (name) => {
 		setup = await createTestRenderer({ width: 70, height: 20 });

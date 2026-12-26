@@ -8,7 +8,10 @@
 
 	import type { RenderSnippetProps } from "../../../src/foundation/kernel/index.js";
 	import * as primitives from "../../../src/index.js";
+	import AccordionItemWrapper from "../../components/accordion/fixtures/accordion-item-wrapper.svelte";
+	import AccordionWrapper from "../../components/accordion/fixtures/accordion-wrapper.svelte";
 	import AvatarWrapper from "../../components/avatar/fixtures/avatar-wrapper.svelte";
+	import CollapsibleWrapper from "../../components/collapsible/fixtures/collapsible-wrapper.svelte";
 	import MeterWrapper from "../../components/meter/fixtures/meter-wrapper.svelte";
 	import PopoverWrapper from "../../components/popover/fixtures/popover-wrapper.svelte";
 	import ProgressWrapper from "../../components/progress/fixtures/progress-wrapper.svelte";
@@ -19,7 +22,10 @@
 	// Each of Lynx's threads has its own copy of a component, so a test names the part and the
 	// wrapper, and the harness imports them.
 	const WRAPPERS: Record<ConformanceWrapper, Component<ConformanceWrapperProps>> = {
+		accordion: AccordionWrapper,
+		"accordion-item": AccordionItemWrapper,
 		avatar: AvatarWrapper,
+		collapsible: CollapsibleWrapper,
 		meter: MeterWrapper,
 		progress: ProgressWrapper,
 		popover: PopoverWrapper,

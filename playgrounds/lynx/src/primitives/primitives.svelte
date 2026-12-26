@@ -7,6 +7,8 @@
 		type TextDirection,
 	} from "@sohedra/primitives-lynx";
 
+	import AccordionDemo from "./accordion-demo.svelte";
+	import AvatarDemo from "./avatar-demo.svelte";
 	import ButtonDemo from "./button-demo.svelte";
 	import PopoverDemo from "./popover-demo.svelte";
 	import ProgressDemo from "./progress-demo.svelte";
@@ -15,6 +17,8 @@
 	import ToggleDemo from "./toggle-demo.svelte";
 
 	const demos = [
+		{ name: "Accordion, Collapsible", Demo: AccordionDemo },
+		{ name: "Avatar", Demo: AvatarDemo },
 		{ name: "Button", Demo: ButtonDemo },
 		{ name: "Popover", Demo: PopoverDemo },
 		{ name: "Progress", Demo: ProgressDemo },
