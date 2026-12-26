@@ -37,9 +37,11 @@ describe("useButton", () => {
 
 	it("hears no press while disabled, the user's handler neither", async () => {
 		const heard: string[] = [];
-		const ontap = () => heard.push("user");
-		await render(ButtonPress, { systemInfo, props: { heard, disabled: true, user: { ontap } } });
+		const hear = () => void heard.push("user");
+		const user = { ontap: hear, oncatchtap: hear, onlongpress: hear };
+		await render(ButtonPress, { systemInfo, props: { heard, disabled: true, user } });
 		await userEvent.tap(part());
+		await userEvent.longPress(part());
 		await press("Enter");
 		expect(heard).toEqual([]);
 	});
