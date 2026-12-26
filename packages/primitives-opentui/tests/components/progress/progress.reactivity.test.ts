@@ -1,4 +1,7 @@
 // Progress in the terminal: the indicator's width in cells and the text follow the value.
+import type { TestRendererSetup } from "@opentui/core/testing";
+import { flushSync } from "svelte";
+import { SvelteMap } from "svelte/reactivity";
 import { describe, expect, it } from "vitest";
 
 import type { ProgressRootProps } from "../../../src/index.js";
@@ -6,7 +9,11 @@ import { drawn } from "../../kit/kit-app.js";
 import ProgressDemo from "./fixtures/progress-demo.svelte";
 
 async function draw(props: ProgressRootProps) {
-	const setup = await drawn(ProgressDemo, { ...props });
+	return read(await drawn(ProgressDemo, { ...props }));
+}
+
+/** What is drawn now, and how wide the indicator is. */
+async function read(setup: TestRendererSetup) {
 	await setup.renderOnce();
 	const rows = setup
 		.captureCharFrame()
@@ -17,6 +24,19 @@ async function draw(props: ProgressRootProps) {
 }
 
 describe("Progress", () => {
+	it("follows its value as it changes", async () => {
+		const values = new SvelteMap([["value", 40]]);
+		const setup = await drawn(ProgressDemo, {
+			get value() {
+				return values.get("value")!;
+			},
+		});
+		values.set("value", 80);
+		flushSync();
+		const { rows, width } = await read(setup);
+		expect([width, rows[2]]).toEqual([16, "80%"]);
+	});
+
 	it.each([
 		[0, 0, "0%"],
 		[40, 8, "40%"],

@@ -64,6 +64,8 @@ describe("englishNumberFormat", () => {
 		["another language", "de", {}],
 		["a currency", "en", { style: "currency", currency: "EUR" }],
 		["compact numbers", undefined, { notation: "compact" }],
+		["an option it doesn't read", "en", { signDisplay: "always" }],
+		["a grouping it doesn't know", "en", { useGrouping: "min2" }],
 	])("warns once of %s, and formats plainly", (_what, locales, options) => {
 		const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
 		expect(englishNumberFormat(locales, options).format(1234.5)).toBe("1,234.5");
