@@ -49,6 +49,8 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #field: FieldRootView<T>;
 	readonly #fieldset: FieldsetView;
 	readonly #platform: Pick<Platform<T>, "focus" | "form">;
+	/** The one text field under every slot, where a platform has one. */
+	readonly #fieldElement: (() => T["element"] | null) | undefined;
 
 	// 2. Owned objects
 	/** The user's accepted entries: the platform's hidden input announces each. */
@@ -151,6 +153,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 		this.#field = deps.field;
 		this.#fieldset = deps.fieldset;
 		this.#platform = deps.platform;
+		this.#fieldElement = deps.fieldElement;
 		this.#value = new Controllable<string>({
 			source: deps.value,
 			default: () => this.#props().defaultValue ?? "",
@@ -170,7 +173,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 				name: props().name,
 				filled: this.filled,
 				disabled: this.disabled,
-				getElement: () => this.slots.elementAt(0),
+				getElement: () => this.#fieldElement?.() ?? this.slots.elementAt(0),
 			}),
 			{ field: deps.field },
 		);
@@ -233,6 +236,11 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	slotState(index: number): OTPFieldInputState {
 		const value = this.value[index] ?? "";
 		return { ...this.state, value, index, filled: value !== "" };
+	}
+
+	/** `slotState`, with whether the slot takes the next character. */
+	activeSlotState(index: number): OTPFieldInputState & { active: boolean } {
+		return { ...this.slotState(index), active: this.#focused && this.activeIndex === index };
 	}
 
 	// 4. Intents
@@ -303,7 +311,9 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	/** Focuses and selects the slot at `index`, clamped to the slots there are. */
 	focusSlot = (index: number): void => {
 		const elements = this.slots.elements;
-		const target = elements[Math.min(Math.max(index, 0), Math.max(elements.length - 1, 0))];
+		const target =
+			this.#fieldElement?.() ??
+			elements[Math.min(Math.max(index, 0), Math.max(elements.length - 1, 0))];
 		if (target) {
 			this.#platform.focus.focus(target, { select: true });
 		}

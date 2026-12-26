@@ -28,7 +28,7 @@ Which primitives package has which component, made from their `src/components/` 
 | meter              | yes    | yes   | yes    | yes       |
 | navigation-menu    | yes    | yes   |        |           |
 | number-field       | yes    | yes   |        |           |
-| otp-field          | yes    | yes   |        |           |
+| otp-field          | yes    | yes   | yes    | yes       |
 | password-field     | yes    | yes   | yes    | yes       |
 | popover            | yes    | yes   | yes    | yes       |
 | preview-card       | yes    | yes   |        |           |

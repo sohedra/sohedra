@@ -18,7 +18,6 @@
 		"src/foundation/dismiss/dismiss-popup.ts": "A terminal hands every key to the app's listeners before the focused element: Escape is answered there, not on the popup or a trigger.",
 		"src/foundation/dismiss/dismiss-press-target.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/dismiss/dismiss-trigger.ts": "A terminal hands every key to the app's listeners before the focused element: Escape is answered there, not on the popup or a trigger.",
-		"src/foundation/form/form-field-input.ts": "Lynx and a terminal have no native inputs, labels or resets.",
 		"src/foundation/form/form-label-fallback.svelte.ts": "Lynx and a terminal have no native inputs, labels or resets.",
 		"src/foundation/form/form-native-input.svelte.ts": "Lynx and a terminal have no native inputs, labels or resets.",
 		"src/foundation/form/form-reset.ts": "Lynx and a terminal have no native inputs, labels or resets.",

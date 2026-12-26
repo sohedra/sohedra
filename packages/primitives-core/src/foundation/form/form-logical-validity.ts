@@ -8,9 +8,9 @@ import { DEFAULT_VALIDITY_STATE } from "./form-validity.js";
 
 /**
  * The validity of a field on a platform without native constraints, read from what its control
- * registers: `required`, and the message of the field's own `validate`. The rules are the web's:
+ * registers (`required`, and a value of the wrong form) and the message of the field's own `validate`. The rules are the web's:
  * a disabled input takes no part, and the first invalid one represents the field, else the first.
- * No message is made up for a missing value, since only the app has words for one.
+ * No message is made up for what a control registers, since only the app has words for it.
  */
 export function createLogicalValiditySource(inputs: () => RegisteredInputs): ValiditySource {
 	// The input the field's own message is on.
@@ -21,11 +21,11 @@ export function createLogicalValiditySource(inputs: () => RegisteredInputs): Val
 	function findRepresentative(): readonly [object, InputRegistration] | null {
 		let first: readonly [object, InputRegistration] | null = null;
 		for (const entry of inputs()) {
-			const [input, { disabled, missing }] = entry;
+			const [input, { disabled, missing, mismatch }] = entry;
 			if (disabled) {
 				continue;
 			}
-			if (missing || messageOf(input) !== "") {
+			if (missing || mismatch || messageOf(input) !== "") {
 				return entry;
 			}
 			first ??= entry;
@@ -39,15 +39,16 @@ export function createLogicalValiditySource(inputs: () => RegisteredInputs): Val
 			if (!found) {
 				return null;
 			}
-			const [input, { missing = false }] = found;
+			const [input, { missing = false, mismatch = false }] = found;
 			const message = messageOf(input);
 			const customError = message !== "";
 			return {
 				state: {
 					...DEFAULT_VALIDITY_STATE,
 					valueMissing: missing,
+					patternMismatch: mismatch,
 					customError,
-					valid: !missing && !customError,
+					valid: !missing && !mismatch && !customError,
 				},
 				message,
 				willValidate: true,

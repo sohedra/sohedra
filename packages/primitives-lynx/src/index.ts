@@ -12,6 +12,7 @@ export * from "./components/fieldset/index.js";
 export * from "./components/form/index.js";
 export * from "./components/input/index.js";
 export * from "./components/meter/index.js";
+export * from "./components/otp-field/index.js";
 export * from "./components/password-field/index.js";
 export * from "./components/popover/index.js";
 export * from "./components/progress/index.js";

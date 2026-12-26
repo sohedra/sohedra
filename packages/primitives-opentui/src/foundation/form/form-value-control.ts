@@ -1,10 +1,10 @@
 import type { InputRenderable } from "@opentui/core";
 import { watch } from "@sohedra/primitives-core/foundation/kernel";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
-import { untrack } from "svelte";
 
 import { attachmentProps, usePlatform } from "../kernel/index.js";
 import { FormContext } from "./form-context.js";
+import { useFieldInput } from "./form-field-input.js";
 import { attachFocusTarget } from "./form-focus-target.js";
 import type {
 	FieldValueControl,
@@ -51,28 +51,15 @@ export function useFieldValueControl(
 				if (disabled) renderable.blur();
 			},
 		);
-		return untrack(() => {
-			const releaseInput = store.field.registerInput(store.link, element, {
-				get disabled() {
-					return store.disabled;
-				},
-				get missing() {
-					return options().required && store.serialized === "";
-				},
-			});
-			const releaseLabel = store.labelable.pressClaim.claim(store, () => {
-				if (!store.disabled) platform.focus.focus(element);
-			});
-			const releaseReset = form.events.on("reset", store.reset);
-			return () => {
-				input = null;
-				releaseInput();
-				releaseLabel();
-				releaseReset();
-			};
-		});
+		return () => {
+			input = null;
+		};
 	};
-	const attachments = attachmentProps(attach, attachFocusTarget(store.link));
+	const attachInput = useFieldInput(store, {
+		missing: () => options().required && store.serialized === "",
+		focus: platform.focus.focus,
+	});
+	const attachments = attachmentProps(attach, attachInput, attachFocusTarget(store.link));
 
 	return {
 		get props() {

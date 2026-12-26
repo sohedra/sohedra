@@ -26,6 +26,7 @@ export type ConformanceWrapper =
 	| "field"
 	| "fieldset"
 	| "meter"
+	| "otp-field"
 	| "password-field"
 	| "popover"
 	| "progress"
@@ -95,17 +96,18 @@ export function describeConformance<State>(name: string, setup: ConformanceSetup
 		});
 
 		it("renders its element, with the user's attributes on it", async () => {
-			await renderPart({ partProps: { "accessibility-label": "Label" } });
+			await renderPart({ partProps: { "data-kind": "own" } });
 			expect(part().tag).toBe(setup.tag ?? "view");
-			expect(part().attribute("accessibility-label")).toBe("Label");
+			expect(part().attribute("data-kind")).toBe("own");
 		});
 
 		it.skipIf(isLeaf)("gives its children its state", async () => {
 			const { update } = await renderPart();
-			expect(part()).toHaveTextContent(state ? "on" : "off");
+			// Beside what a part itself has in it.
+			expect(part().text).toContain(state ? "on" : "off");
 			if (!state?.off) return;
 			await update({ stateProps: state.off });
-			expect(part()).toHaveTextContent("off");
+			expect(part().text).toContain("off");
 		});
 
 		if (state?.className) {

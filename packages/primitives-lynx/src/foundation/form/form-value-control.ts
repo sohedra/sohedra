@@ -1,8 +1,8 @@
-import type { LynxElement, LynxElements } from "@sohedra/svelte-lynx";
-import { untrack } from "svelte";
+import type { LynxElements } from "@sohedra/svelte-lynx";
 
 import { attachmentProps, lynxPlatform } from "../kernel/index.js";
 import { FormContext } from "./form-context.js";
+import { useFieldInput } from "./form-field-input.js";
 import { attachFocusTarget } from "./form-focus-target.js";
 import type {
 	FieldValueControl,
@@ -36,27 +36,11 @@ export function useFieldValueControl(
 		form.requestSubmit(event);
 	};
 
-	const attach = (element: LynxElement) =>
-		untrack(() => {
-			const releaseInput = store.field.registerInput(store.link, element, {
-				get disabled() {
-					return store.disabled;
-				},
-				get missing() {
-					return options().required && store.serialized === "";
-				},
-			});
-			const releaseLabel = store.labelable.pressClaim.claim(store, () => {
-				if (!store.disabled) lynxPlatform.focus.focus(element);
-			});
-			const releaseReset = form.events.on("reset", store.reset);
-			return () => {
-				releaseInput();
-				releaseLabel();
-				releaseReset();
-			};
-		});
-	const attachments = attachmentProps(attach, attachFocusTarget(store.link));
+	const attachInput = useFieldInput(store, {
+		missing: () => options().required && store.serialized === "",
+		focus: lynxPlatform.focus.focus,
+	});
+	const attachments = attachmentProps(attachInput, attachFocusTarget(store.link));
 
 	return {
 		get props() {

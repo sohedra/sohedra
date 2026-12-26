@@ -36,6 +36,15 @@ describe("createLogicalValiditySource", () => {
 		expect(setup({}).source.read()!.state.valid).toBe(true);
 	});
 
+	it("reads a value of the wrong form", () => {
+		const native = setup({}, { mismatch: true }).source.read()!;
+		expect(native.state).toMatchObject({
+			patternMismatch: true,
+			valueMissing: false,
+			valid: false,
+		});
+	});
+
 	it("is represented by the first invalid enabled input, else the first enabled one", () => {
 		expect(setup({ disabled: true, missing: true }, {}, { missing: true }).represents()).toBe(2);
 		expect(setup({ disabled: true }, {}, {}).represents()).toBe(1);

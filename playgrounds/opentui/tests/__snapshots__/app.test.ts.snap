@@ -5,13 +5,13 @@ exports[`draws the Accordion demo 1`] = `
 Button     │  ▾ Returns
 Checkbox   │    Send it back within 30 days.
 Form       │
-Password   │  ▸ Details
+OTP        │  ▸ Details
+Password   │
 Popover    │
 Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -28,13 +28,13 @@ exports[`draws the Button demo 1`] = `
 Button     │  │Press│ │Disabled│
 Checkbox   │  └─────┘ └────────┘
 Form       │  ────────────────────────────────────────────────────────
-Password   │  Pressed 0 times
+OTP        │  Pressed 0 times
+Password   │
 Popover    │
 Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -51,13 +51,13 @@ exports[`draws the Checkbox demo 1`] = `
 Button     │    [x] Ham
 Checkbox   │    [ ] Olives
 Form       │    [ ] Corn
-Password   │  Ham
-Popover    │
-Progress   │  (o) Small
-Switch     │  ( ) Medium, sold out
-Tabs       │  ( ) Large
-Toggle     │  Small
-           │
+OTP        │  Ham
+Password   │
+Popover    │  (o) Small
+Progress   │  ( ) Medium, sold out
+Switch     │  ( ) Large
+Tabs       │  Small
+Toggle     │
            │
            │
            │
@@ -74,13 +74,36 @@ exports[`draws the Form demo 1`] = `
 Button     │  Ada
 Checkbox   │
 Form       │  Email
+OTP        │
+Password   │
+Popover    │  [ ] I accept the terms
+Progress   │
+Switch     │  Send  Clear
+Tabs       │  Nothing sent
+Toggle     │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │"
+`;
+
+exports[`draws the OTP demo 1`] = `
+"Accordion  │  Code
+Button     │  · · · · · ·
+Checkbox   │  Nothing sent
+Form       │
+OTP        │
 Password   │
 Popover    │
-Progress   │  [ ] I accept the terms
+Progress   │
 Switch     │
-Tabs       │  Send  Clear
-Toggle     │  Nothing sent
-           │
+Tabs       │
+Toggle     │
            │
            │
            │
@@ -97,13 +120,13 @@ exports[`draws the Password demo 1`] = `
 Button     │  8 characters or more     Show
 Checkbox   │
 Form       │
+OTP        │
 Password   │
 Popover    │
 Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -120,13 +143,13 @@ exports[`draws the Popover demo 1`] = `
 Button     │  │Open the popover│
 Checkbox   │  └────────────────┘
 Form       │  Last change: none
+OTP        │
 Password   │
 Popover    │
 Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -143,13 +166,13 @@ exports[`draws the Progress demo 1`] = `
 Button     │
 Checkbox   │  40%
 Form       │  ┌─────┐
-Password   │  │Go on│
-Popover    │  └─────┘
-Progress   │  Storage, in GB
-Switch     │
-Tabs       │  1,234.5
+OTP        │  │Go on│
+Password   │  └─────┘
+Popover    │  Storage, in GB
+Progress   │
+Switch     │  1,234.5
+Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -166,13 +189,13 @@ exports[`draws the Switch demo 1`] = `
 Button     │  │  ●   │
 Checkbox   │  └──────┘
 Form       │  Wi-Fi is on
+OTP        │
 Password   │
 Popover    │
 Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -189,13 +212,13 @@ exports[`draws the Tabs demo 1`] = `
 Button     │  │[Overview]│ │ Keys │ │ Mouse │
 Checkbox   │  └──────────┘ └──────┘ └───────┘
 Form       │
-Password   │   Svelte in the terminal, on OpenTUI.
+OTP        │   Svelte in the terminal, on OpenTUI.
+Password   │
 Popover    │
 Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -212,13 +235,13 @@ exports[`draws the Toggle demo 1`] = `
 Button     │  │ Bold │
 Checkbox   │  └──────┘
 Form       │  ┌──────┐┌────────┐┌───────┐
-Password   │  │[left]││ center ││ right │
-Popover    │  └──────┘└────────┘└───────┘
-Progress   │  Align: left
+OTP        │  │[left]││ center ││ right │
+Password   │  └──────┘└────────┘└───────┘
+Popover    │  Align: left
+Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │

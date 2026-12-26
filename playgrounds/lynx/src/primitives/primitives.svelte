@@ -12,6 +12,7 @@
 	import ButtonDemo from "./button-demo.svelte";
 	import CheckboxDemo from "./checkbox-demo.svelte";
 	import FormDemo from "./form-demo.svelte";
+	import OtpDemo from "./otp-demo.svelte";
 	import PasswordDemo from "./password-demo.svelte";
 	import PopoverDemo from "./popover-demo.svelte";
 	import ProgressDemo from "./progress-demo.svelte";
@@ -25,6 +26,7 @@
 		{ name: "Button", Demo: ButtonDemo },
 		{ name: "Checkbox", Demo: CheckboxDemo },
 		{ name: "Form", Demo: FormDemo },
+		{ name: "OTP", Demo: OtpDemo },
 		{ name: "Password", Demo: PasswordDemo },
 		{ name: "Popover", Demo: PopoverDemo },
 		{ name: "Progress", Demo: ProgressDemo },

@@ -16,6 +16,7 @@
 	import FieldWrapper from "../../components/field/fixtures/field-wrapper.svelte";
 	import FieldsetWrapper from "../../components/fieldset/fixtures/fieldset-wrapper.svelte";
 	import MeterWrapper from "../../components/meter/fixtures/meter-wrapper.svelte";
+	import OtpFieldWrapper from "../../components/otp-field/fixtures/otp-field-wrapper.svelte";
 	import PasswordFieldWrapper from "../../components/password-field/fixtures/password-field-wrapper.svelte";
 	import PopoverWrapper from "../../components/popover/fixtures/popover-wrapper.svelte";
 	import ProgressWrapper from "../../components/progress/fixtures/progress-wrapper.svelte";
@@ -39,6 +40,7 @@
 		progress: ProgressWrapper,
 		radio: RadioWrapper,
 		"radio-group": RadioGroupWrapper,
+		"otp-field": OtpFieldWrapper,
 		"password-field": PasswordFieldWrapper,
 		popover: PopoverWrapper,
 		"switch-thumb": SwitchThumbWrapper,

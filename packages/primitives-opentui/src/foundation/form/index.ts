@@ -3,6 +3,8 @@ export type {
 	CheckedControl,
 	CheckedControlOptions,
 	CheckedControlView,
+	FieldInputFacts,
+	FieldInputView,
 	FieldValueControl,
 	FieldValueControlOptions,
 	FieldValueControlView,
@@ -15,5 +17,6 @@ export {
 	FormContext,
 	LabelableContext,
 } from "./form-context.js";
+export { useFieldInput } from "./form-field-input.js";
 export { attachFocusTarget } from "./form-focus-target.js";
 export { useFieldValueControl } from "./form-value-control.js";

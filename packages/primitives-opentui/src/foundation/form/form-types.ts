@@ -62,13 +62,29 @@ export interface CheckedControl {
 	readonly after: (merged: Props) => Props;
 }
 
-/** What the wiring reads of a text control in a Field (Field.Control, PasswordField.Input). */
-export interface FieldValueControlView {
+/** What `useFieldInput` reads of a control that holds a text. */
+export interface FieldInputView {
 	readonly field: FieldRootView<OpenTUITypes>;
 	readonly link: FieldControlLink<OpenTUITypes>;
 	/** The labelable the control is in. */
 	readonly labelable: LabelableView;
 	readonly disabled: boolean;
+	/** A form reset: back to the default without the change callback. */
+	reset(): void;
+}
+
+/** What `useFieldInput` is told of the text, live. */
+export interface FieldInputFacts {
+	/** Whether a form needs a value and there is none. */
+	readonly missing: () => boolean;
+	/** Whether the value has the wrong form. */
+	readonly mismatch?: (() => boolean) | undefined;
+	/** Its label was pressed: puts focus in it. */
+	readonly focus: (element: OpenTUITypes["element"]) => void;
+}
+
+/** What the wiring reads of a text control in a Field (Field.Control, PasswordField.Input). */
+export interface FieldValueControlView extends FieldInputView {
 	/** The value as the element shows it. */
 	readonly serialized: string;
 	/** The element shows `text`; `false` when it must show `serialized` again. */
@@ -82,8 +98,6 @@ export interface FieldValueControlView {
 		readText: () => string,
 		source: TextInputFacts & { readonly form: OpenTUITypes["element"] | null },
 	): void;
-	/** A form reset: back to the default without the change callback. */
-	reset(): void;
 }
 
 /** What the part tells `useFieldValueControl`, from its props function. */
