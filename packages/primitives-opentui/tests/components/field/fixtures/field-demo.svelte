@@ -1,6 +1,7 @@
 <!-- A text field and a switch, each in a field of its own, with what each field says of itself. -->
 <script lang="ts">
 	import {
+		Button,
 		Field,
 		Switch,
 		type FieldControlProps,
@@ -33,6 +34,7 @@
 		<Field.Label id="switch-label">
 			<text>Updates</text>
 			<Switch.Root id="switch"><Switch.Thumb><text>o</text></Switch.Thumb></Switch.Root>
+			<Button id="why"><text>?</text></Button>
 		</Field.Label>
 		<text id="switch-state"
 			>{state.filled ? "on" : "off"}{state.touched ? " touched" : ""}{state.dirty
