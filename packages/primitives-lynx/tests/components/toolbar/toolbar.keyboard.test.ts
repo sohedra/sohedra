@@ -50,4 +50,14 @@ describe("Toolbar", () => {
 		await caretAt(0);
 		expect(await press("size", "ArrowLeft")).toBe("help");
 	});
+
+	it("keeps an arrow while the caret is inside a text nobody typed", async () => {
+		const press = await draw();
+		const caretAt = (at: number) =>
+			fireEvent(screen.getByTestId("size"), "selection", { selectionStart: at, selectionEnd: at });
+		await caretAt(1);
+		expect(await press("size", "ArrowRight")).toBe("size");
+		await caretAt(2);
+		expect(await press("size", "ArrowRight")).toBe("undo");
+	});
 });

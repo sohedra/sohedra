@@ -35,13 +35,19 @@
 
 	// Lynx answers a question for the caret too late for a key, so it is kept as Lynx tells of it.
 	let caret: CaretPosition = { selectionStart: 0, selectionEnd: 0, length: 0 };
+	/** The text the user left in the field, once it was changed. */
+	let typed: string | undefined;
 	const oninput: LynxElements["input"]["oninput"] = ({ detail }) => {
 		const { selectionStart, selectionEnd, value } = detail;
+		typed = value;
 		caret = { selectionStart, selectionEnd, length: value.length };
 	};
 	const onselection: LynxElements["input"]["onselection"] = ({ detail }) => {
 		const { selectionStart, selectionEnd } = detail;
-		caret = { selectionStart, selectionEnd, length: Math.max(caret.length, selectionEnd) };
+		// Lynx leaves the text out here; one that something else in the field writes is unknown.
+		const text = rest.value ?? typed ?? defaultValue;
+		const length = text == null ? Math.max(caret.length, selectionEnd) : String(text).length;
+		caret = { selectionStart, selectionEnd, length };
 	};
 
 	// 3. Shared behaviours
@@ -54,11 +60,12 @@
 	const attachment = attachmentProps(roving.attach);
 
 	// 4. Own wiring
+	// Both only while they are on: off, they would undo those of a NumberField.Input it renders.
 	const field = $derived<Props>({
 		"default-value": defaultValue,
-		disabled: item.disabled && !item.focusableWhenDisabled,
+		...(item.disabled && !item.focusableWhenDisabled ? { disabled: true } : undefined),
 		// Focusable while disabled, it takes focus and no text.
-		readonly: item.disabled,
+		...(item.disabled ? { readonly: true } : undefined),
 		oninput,
 		onselection,
 	});
