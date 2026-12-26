@@ -18,6 +18,7 @@ import Keys from "./fixtures/Keys.svelte";
 import Rows from "./fixtures/Rows.svelte";
 import Search from "./fixtures/Search.svelte";
 import Started from "./fixtures/Started.svelte";
+import Traits from "./fixtures/Traits.svelte";
 import Unreachable from "./fixtures/Unreachable.svelte";
 
 /** Runs Node's own `gc`, which is there only once its flag is set. */
@@ -120,6 +121,11 @@ describe("render", () => {
 });
 
 describe("screen", () => {
+	it("finds by the role a list of traits starts with", async () => {
+		await render(Traits);
+		expect(screen.getByRole("button")).toHaveTextContent("Bold");
+	});
+
 	it("finds by role, label, text and test id", async () => {
 		await render(Everything);
 		expect(screen.getByRole("button", { name: "Add one" })).toHaveTextContent("+");

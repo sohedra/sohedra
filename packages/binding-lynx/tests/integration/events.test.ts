@@ -114,6 +114,25 @@ describe("Events", () => {
 		expect(heard).toEqual(["heard"]);
 	});
 
+	it.each(["requestclose", "onRequestClose"])(
+		"hear an overlay's close request once as Lynx's %s",
+		(name) => {
+			const { page, heard } = eventPage(
+				`{#if shown}<overlay id="a" onrequestclose={log("heard")} />{:else}<overlay id="a" />{/if}`,
+			);
+			page.fire(byId(page, "a"), name);
+			expect(heard).toEqual(["heard"]);
+		},
+	);
+
+	it("hear no close request by either name once the handler is gone", () => {
+		const { page, heard } = eventPage(`<overlay id="a" {...extra} />`, {
+			extra: { onrequestclose: () => heard.push("heard") },
+		});
+		page.update({ extra: {} });
+		expect(byId(page, "a").listeners).toEqual([]);
+	});
+
 	it("run a handler changed later, and none once a spread drops it", () => {
 		const { page, heard } = eventPage(`<view id="a" {...extra} />`, {});
 		const element = byId(page, "a");

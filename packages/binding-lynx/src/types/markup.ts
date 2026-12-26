@@ -18,6 +18,29 @@ export interface LynxEventTarget {
 	readonly dataset: Readonly<Record<string, unknown>>;
 }
 
+type AccessibilityTrait =
+	| "text"
+	| "image"
+	| "button"
+	| "link"
+	| "header"
+	| "search"
+	| "selected"
+	| "playable"
+	| "keyboard"
+	| "summary"
+	| "disabled"
+	| "updating"
+	| "adjustable"
+	| "tabbar"
+	| "none";
+
+/** One trait, or a list without spaces: `button,selected`, `button,selected,disabled`. */
+export type AccessibilityTraits =
+	| AccessibilityTrait
+	| `${AccessibilityTrait},${AccessibilityTrait}`
+	| `${AccessibilityTrait},selected,disabled`;
+
 /** What every event has; the kinds of events add their own fields. */
 export interface LynxEvent<Detail = unknown> {
 	/** The event's name: `tap`, `touchstart`… */

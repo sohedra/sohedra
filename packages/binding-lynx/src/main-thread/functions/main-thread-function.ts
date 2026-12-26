@@ -8,6 +8,7 @@ import {
 	plainFunctionName,
 } from "../../shared/main-thread-function.ts";
 import type { FunctionJson } from "../../shared/main-thread-function.ts";
+import { addEvent } from "../elements/add-event.ts";
 import type { ElementFunctions, EngineElement } from "../lynx/element-functions.ts";
 import type { RunWorklet } from "../lynx/lynx.ts";
 import { BackgroundHandles } from "./background-function.ts";
@@ -157,8 +158,7 @@ export class MainThreadFunctions {
 
 	/** A `null` value takes away the main thread's listener alone; `null` itself, the background's too. */
 	private bind(element: EngineElement, event: LynxEvent, value: Listener | null): void {
-		const { bindType, name } = event;
-		this.deps.lynx.__AddEvent(element, bindType, name, { type: "worklet", value });
+		addEvent(this.deps.lynx, element, event, { type: "worklet", value });
 	}
 
 	private elementOf(target: EventTarget | undefined): ElementHandle | undefined {
