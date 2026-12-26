@@ -9,6 +9,7 @@ import {
 import { elementOf, useRenderer } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
+import { moveFocusOnTab } from "./kernel-tabbable.js";
 import type { OpenTUITypes } from "./kernel-types.js";
 
 const platforms = new WeakMap<CliRenderer, Platform<OpenTUITypes>>();
@@ -94,6 +95,7 @@ export function terminalPlatform(renderer: CliRenderer): Platform<OpenTUITypes> 
 		events: { none: () => undefined },
 	};
 	platforms.set(renderer, platform);
+	moveFocusOnTab(renderer);
 	return platform;
 }
 

@@ -35,7 +35,7 @@
 		"src/foundation/kernel/kernel-state-attributes.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/kernel/kernel-style.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/kernel/kernel-synthetic-click.ts": "The DOM's own: no other platform has this API.",
-		"src/foundation/kernel/kernel-tabbable.ts": "The DOM's own: no other platform has this API.",
+		"src/foundation/kernel/kernel-tabbable.ts": "todo: Lynx has no Tab order on a desktop either; it waits for a release that sends a page its keys.",
 		"src/foundation/kernel/kernel-user-agent.ts": "The DOM's own: no other platform has this API.",
 		"src/foundation/kernel/kernel-visually-hidden.ts": "The DOM's own: no other platform has this API.",
 		"src/foundation/portal/portal-context.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",

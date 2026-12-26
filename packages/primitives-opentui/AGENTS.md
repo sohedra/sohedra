@@ -14,6 +14,9 @@ binding `@sohedra/svelte-opentui`. Private.
 - **OpenTUI only through the binding.** `src/` imports OpenTUI's types and nothing else of it; lint
   fails on a value import. Keys reach only the focused renderable, so a part that moves focus
   between items handles the keys on each item.
+- **Tab moves through the whole app** (`foundation/kernel/kernel-tabbable.ts`), one listener per
+  renderer, since OpenTUI has no Tab order. An element keeps the key with `preventDefault()`; a
+  focusable element that is no tab stop now says so with `skipInTabOrder`, as roving items do.
 - **`Part`** renders every part's box, as on the web: the part's own options on the tag, which a
   user's replace; what must stay the part's in `after`; `hidden` for hiding. A pressable part takes
   `useButton`, whose `after` has the box call `onPress`, the user's and then the part's.
