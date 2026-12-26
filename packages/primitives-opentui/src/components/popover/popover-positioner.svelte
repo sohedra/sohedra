@@ -15,7 +15,7 @@
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 	import { untrack } from "svelte";
 
-	import type { OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { DirectionContext, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { positionMeasure, watchPosition } from "../../foundation/position/index.js";
 	import {
 		PopoverPortalContext,
@@ -49,10 +49,11 @@
 	const parentNode = PopupNodeContext.current() ?? null;
 	const nodeId = sohedraId(uid);
 	PopupNodeContext.set(nodeId);
-	// A terminal has no text direction to read: logical sides keep their physical ones.
+	const direction = DirectionContext.current();
+	const rtl = $derived(direction.direction === "rtl");
 	const positioner = new PositionerStore<OpenTUITypes>(
 		() => ({ keepMounted: portal.keepMounted }),
-		{ initial: untrack(() => initialPosition({ side, align, rtl: false })), popup },
+		{ initial: untrack(() => initialPosition({ side, align, rtl })), popup },
 	);
 	positioner.connect();
 	PopoverPositionerContext.set(positioner);
@@ -79,7 +80,7 @@
 			sticky,
 			arrowPadding,
 			collisionAvoidance,
-			rtl: false,
+			rtl,
 			anchor: target,
 			floating: element,
 			strategy: "absolute" as const,

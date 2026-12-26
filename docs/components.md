@@ -17,7 +17,7 @@ Which primitives package has which component, made from their `src/components/` 
 | context-menu       | yes    | yes   |        |           |
 | csp-provider       |        | yes   |        |           |
 | dialog             | yes    | yes   |        |           |
-| direction-provider |        | yes   | yes    |           |
+| direction-provider |        | yes   | yes    | yes       |
 | drawer             | yes    | yes   |        |           |
 | field              | yes    | yes   |        |           |
 | fieldset           | yes    | yes   |        |           |

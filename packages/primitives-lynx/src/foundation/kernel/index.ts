@@ -10,7 +10,7 @@ export {
 	layout,
 	page,
 } from "./kernel-layout.svelte.js";
-export { lynxPlatform } from "./kernel-platform.js";
+export { isPhone, lynxPlatform } from "./kernel-platform.js";
 export { sameTap } from "./kernel-tap.js";
 export type {
 	DirectionValue,

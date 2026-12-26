@@ -7,11 +7,15 @@
 	import type { LynxElements } from "@sohedra/svelte-lynx";
 	import type { Snippet } from "svelte";
 
-	import { coverSize, isPhone } from "./portal-cover.js";
+	import { isPhone } from "../kernel/index.js";
+	import { coverSize } from "./portal-cover.js";
 
 	let { view, children }: { view: Omit<LynxElements["view"], "children">; children: Snippet } =
 		$props();
 
+	// A phone's overlay handles a touch only inside its child's box, so the view fills the screen and
+	// lets a tap through; a desktop's passes presses on, and that view would take them all.
+	/** @workaround overlay-touch-area kind=lynx-limit delete-when="Lynx's overlay on Android and iOS passes a touch outside its child on, as on desktop" */
 	const phone = isPhone();
 	const fill = phone
 		? `${coverSize()}; overflow: visible`

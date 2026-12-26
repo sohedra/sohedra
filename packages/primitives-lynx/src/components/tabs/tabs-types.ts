@@ -82,7 +82,9 @@ export interface TabsListProps extends ViewProps<TabsListState> {
 }
 
 /** The props of Tabs.Tab. */
-export interface TabsTabProps extends ViewProps<TabsTabState> {
+export interface TabsTabProps extends Omit<ViewProps<TabsTabState>, "id"> {
+	/** The id of the tab's view; without one, the tab makes its own. */
+	id?: string | undefined;
 	/** The value of the Tab. */
 	value: TabsTabValue;
 	/** Whether the Tab is disabled. */

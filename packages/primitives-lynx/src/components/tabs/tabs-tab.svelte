@@ -5,6 +5,7 @@
 <script lang="ts">
 	import {
 		createChangeEventDetails,
+		partId,
 		REASONS,
 		sohedraId,
 	} from "@sohedra/primitives-core/foundation/kernel";
@@ -18,13 +19,14 @@
 	import type { TabsRootChangeEventDetails, TabsTabProps } from "./tabs-types.js";
 
 	// 1. Props
-	let { value, disabled, children, ...rest }: TabsTabProps = $props();
+	let { value, disabled, id: idProp, children, ...rest }: TabsTabProps = $props();
 
 	const uid = $props.id();
+	const id = $derived(partId(idProp, sohedraId(uid)));
 
 	// 2. Store and context
 	const list = TabsListContext.get("Tabs.Tab");
-	const tab = new TabsTabStore<LynxTypes>(() => ({ value, disabled, id: sohedraId(uid) }), {
+	const tab = new TabsTabStore<LynxTypes>(() => ({ value, disabled, id }), {
 		list,
 		focus: lynxPlatform.focus.record,
 	});
@@ -45,6 +47,9 @@
 	}));
 
 	// 4. Own wiring
+	// The tab's list has this id for the tab while it is mounted.
+	$effect(() => tab.renderedId.claim({}, id));
+
 	const details = (event: LynxTouchEvent | LynxKeyEvent | undefined): TabsRootChangeEventDetails =>
 		createChangeEventDetails<typeof REASONS.none, { activationDirection: "none" }, LynxTypes>(
 			REASONS.none,
@@ -65,6 +70,7 @@
 	{...rest}
 	{...item.props}
 	{...button.props}
+	{id}
 	{onkeydown}
 	accessibility-element={true}
 	accessibility-traits="button"

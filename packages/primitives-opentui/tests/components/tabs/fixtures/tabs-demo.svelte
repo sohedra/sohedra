@@ -14,6 +14,7 @@
 		keepMounted,
 		marks = false,
 		bordered = false,
+		firstId,
 	}: {
 		value?: TabsTabValue;
 		changes?: { value: TabsTabValue; details: TabsRootChangeEventDetails }[];
@@ -22,6 +23,7 @@
 		keepMounted?: boolean;
 		marks?: boolean;
 		bordered?: boolean;
+		firstId?: string;
 	} = $props();
 </script>
 
@@ -38,7 +40,7 @@
 		{...bordered ? { border: true, height: 4, paddingLeft: 2 } : {}}
 	>
 		{#each [["one", "One"], ["two", "Two"], ["three", "Three"]] as [tab, label] (tab)}
-			<Tabs.Tab value={tab} disabled={tab === "two"}>
+			<Tabs.Tab id={tab === "one" ? firstId : undefined} value={tab} disabled={tab === "two"}>
 				{#snippet children({ state })}
 					<text>{marks && state.active ? label!.toUpperCase() : label}</text>
 				{/snippet}

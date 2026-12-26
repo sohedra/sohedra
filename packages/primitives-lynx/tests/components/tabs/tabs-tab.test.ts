@@ -43,7 +43,7 @@ describe("Tabs.Tab", () => {
 	});
 
 	it("moves focus to the next tab with an arrow key", async () => {
-		await render(TabsDemo);
+		await render(TabsDemo, { systemInfo: { platform: "macOS" } });
 		const focused = vi.fn();
 		hostApp.answer("setFocus", focused);
 		const one = screen.getByTestId("one");
@@ -61,6 +61,12 @@ describe("Tabs.Tab", () => {
 		expect(three).toHaveTextContent("THREE");
 		await fireEvent(three, "blur");
 		expect(lynxPlatform.focus.record.element).toBeNull();
+	});
+
+	it("renders with the user's id, and with one of its own without it", async () => {
+		await render(TabsDemo, { props: { firstId: "mine" } });
+		expect(screen.getByTestId("one").attribute("id")).toBe("mine");
+		expect(screen.getByTestId("three").attribute("id")).toMatch(/^sohedra-/);
 	});
 
 	it("takes keyboard focus even while disabled", async () => {

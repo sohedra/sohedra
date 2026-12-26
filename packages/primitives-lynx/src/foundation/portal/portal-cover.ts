@@ -1,14 +1,6 @@
-import { systemInfo, type PlatformType } from "@sohedra/svelte-lynx";
+import { systemInfo } from "@sohedra/svelte-lynx";
 
-// A phone's overlay handles a touch only inside its child's box, so the view fills the screen and
-// lets a tap through; a desktop's passes presses on, and that view would take them all.
-/** @workaround overlay-touch-area kind=lynx-limit delete-when="Lynx's overlay on Android and iOS passes a touch outside its child on, as on desktop" */
-const PHONES: readonly PlatformType[] = ["Android", "iOS", "Harmony"];
-
-/** Whether the page runs on a phone. */
-export function isPhone(): boolean {
-	return PHONES.includes(systemInfo.platform);
-}
+import { isPhone } from "../kernel/index.js";
 
 /**
  * The size of what covers the screen in a popup's layer. `100vh` is the page's height, and the layer

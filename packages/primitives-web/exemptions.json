@@ -21,7 +21,6 @@
 		"src/foundation/kernel/kernel-change-details.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/kernel/kernel-claim.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/kernel/kernel-csp.ts": "The DOM's own: no other platform has this API.",
-		"src/foundation/kernel/kernel-direction.ts": "todo: the terminal has no DirectionProvider yet.",
 		"src/foundation/kernel/kernel-dom.ts": "The DOM's own: no other platform has this API.",
 		"src/foundation/kernel/kernel-event.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/kernel/kernel-focus-queue.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",

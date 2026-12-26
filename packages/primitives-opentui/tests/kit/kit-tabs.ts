@@ -23,6 +23,7 @@ export async function drawTabs(
 		keepMounted?: boolean;
 		marks?: boolean;
 		bordered?: boolean;
+		firstId?: string;
 	} = {},
 ): Promise<DrawnTabs> {
 	const changes: DrawnTabs["changes"] = [];

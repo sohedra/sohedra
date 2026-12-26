@@ -81,7 +81,9 @@ export interface TabsListProps extends BoxProps<TabsListState> {
 	loopFocus?: boolean | undefined;
 }
 
-export interface TabsTabProps extends BoxProps<TabsTabState> {
+export interface TabsTabProps extends Omit<BoxProps<TabsTabState>, "id"> {
+	/** The id of the tab's box; without one, the tab makes its own. */
+	id?: string | undefined;
 	/** The value of the Tab. */
 	value: TabsTabValue;
 	/** Whether the Tab is disabled. */

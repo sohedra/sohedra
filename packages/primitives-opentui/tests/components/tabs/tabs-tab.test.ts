@@ -37,6 +37,14 @@ describe("Tabs.Tab", () => {
 		expect(await tabs.frame()).toBe("One Two Three\nthird panel");
 	});
 
+	it("renders with the user's id, and with one of its own without it", async () => {
+		const tabs = await drawTabs({ firstId: "mine" });
+		await tabs.setup.mockMouse.click(0, 0);
+		expect(tabs.setup.renderer.currentFocusedRenderable?.id).toBe("mine");
+		await tabs.setup.mockMouse.click(9, 0);
+		expect(tabs.setup.renderer.currentFocusedRenderable?.id).toMatch(/^sohedra-/);
+	});
+
 	it("takes focus but stays inactive while disabled", async () => {
 		const tabs = await drawTabs();
 		await tabs.setup.mockMouse.click(4, 0);
