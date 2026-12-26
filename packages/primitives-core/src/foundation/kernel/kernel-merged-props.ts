@@ -24,8 +24,8 @@ export function createPropsMerge<P extends MergedProps>({
 	isHandlerName,
 	isEvent,
 }: PropsMergeOptions): (props: readonly PropsMergeInput<P>[]) => P {
-	const isHandler = (key: string, value: unknown): value is PropHandler | undefined =>
-		(typeof value === "function" || value === undefined) && isHandlerName(key);
+	const isHandler = (key: string, value: unknown): value is PropHandler | null | undefined =>
+		(typeof value === "function" || value == null) && isHandlerName(key);
 
 	function first(input: PropsMergeInput<P>): P {
 		if (typeof input === "function") {
@@ -70,7 +70,7 @@ export function createPropsMerge<P extends MergedProps>({
 		return merged;
 	}
 
-	function chained(ours: unknown, theirs: PropHandler | undefined): unknown {
+	function chained(ours: unknown, theirs: PropHandler | null | undefined): unknown {
 		if (!theirs) {
 			return ours;
 		}
@@ -93,7 +93,7 @@ export function createPropsMerge<P extends MergedProps>({
 		};
 	}
 
-	function preventable(handler: PropHandler | undefined): PropHandler | undefined {
+	function preventable(handler: PropHandler | null | undefined): PropHandler | null | undefined {
 		if (!handler) {
 			return handler;
 		}

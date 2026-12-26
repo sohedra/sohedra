@@ -101,6 +101,7 @@
 	// Boundary: the merge holds the element's attributes and attachments.
 	const renderProps = $derived({ ...partProps, [SPREAD_CHECK]: checkSpread } as RenderProps);
 
+	// Only for a part rendered so from the start: an effect for every part costs a phone too much.
 	if (untrack(() => user.render)) {
 		// After a frame, warns when the render snippet's element did not take the props.
 		$effect(() =>

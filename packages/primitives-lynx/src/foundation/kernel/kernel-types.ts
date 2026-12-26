@@ -4,7 +4,13 @@ import type {
 	TextDirection,
 	WithSohedraEvent,
 } from "@sohedra/primitives-core/foundation/kernel";
-import type { LynxEvent, LynxElement, LynxElements } from "@sohedra/svelte-lynx";
+import type {
+	LynxElement,
+	LynxElements,
+	LynxEvent,
+	LynxKeyEvent,
+	LynxTouchEvent,
+} from "@sohedra/svelte-lynx";
 import type { Snippet } from "svelte";
 import type { ClassValue } from "svelte/elements";
 
@@ -36,8 +42,14 @@ export interface SentTap {
 	readonly target: { readonly uid?: unknown } | null;
 }
 
-/** The props a `render` snippet spreads onto its element. */
-export type RenderProps = LynxElements["view"];
+/**
+ * The props a `render` snippet spreads onto its element, or onto another part: a pressable part's
+ * `ontap` also takes the key that pressed it.
+ */
+export type RenderProps = Omit<LynxElements["view"], "ontap"> & {
+	/** The part's press, the user's handler first. */
+	ontap?: ((event: LynxTouchEvent | LynxKeyEvent) => unknown) | null | undefined;
+};
 
 /** What a part's `render` snippet receives. */
 export interface RenderSnippetProps<State> {
