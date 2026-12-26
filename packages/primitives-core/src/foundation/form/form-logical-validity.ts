@@ -39,15 +39,15 @@ export function createLogicalValiditySource(inputs: () => RegisteredInputs): Val
 			if (!found) {
 				return null;
 			}
-			const [input, { missing = false, mismatch = false }] = found;
+			const [input, { missing = false, mismatch }] = found;
 			const message = messageOf(input);
 			const customError = message !== "";
 			return {
 				state: {
 					...DEFAULT_VALIDITY_STATE,
 					valueMissing: missing,
-					patternMismatch: mismatch,
 					customError,
+					...(mismatch && { [mismatch]: true }),
 					valid: !missing && !mismatch && !customError,
 				},
 				message,

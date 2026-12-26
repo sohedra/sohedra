@@ -6,6 +6,7 @@
 	import ButtonDemo from "./primitives/button-demo.svelte";
 	import CheckboxDemo from "./primitives/checkbox-demo.svelte";
 	import FormDemo from "./primitives/form-demo.svelte";
+	import NumberDemo from "./primitives/number-demo.svelte";
 	import OtpDemo from "./primitives/otp-demo.svelte";
 	import PasswordDemo from "./primitives/password-demo.svelte";
 	import PopoverDemo from "./primitives/popover-demo.svelte";
@@ -20,6 +21,7 @@
 		{ name: "Button", Demo: ButtonDemo },
 		{ name: "Checkbox", Demo: CheckboxDemo },
 		{ name: "Form", Demo: FormDemo },
+		{ name: "Number", Demo: NumberDemo },
 		{ name: "OTP", Demo: OtpDemo },
 		{ name: "Password", Demo: PasswordDemo },
 		{ name: "Popover", Demo: PopoverDemo },

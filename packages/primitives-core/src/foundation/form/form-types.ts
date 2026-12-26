@@ -61,8 +61,8 @@ export interface InputRegistration<T extends PlatformTypes = PlatformTypes> {
 	readonly checked?: boolean | undefined;
 	/** Whether it is required and has no value, there. */
 	readonly missing?: boolean | undefined;
-	/** Whether it has a value of the wrong form, there: a code some of whose characters are missing. */
-	readonly mismatch?: boolean | undefined;
+	/** The rule its value breaks, there: `patternMismatch` for a code with characters missing. */
+	readonly mismatch?: ValidityFlag | undefined;
 }
 
 /**

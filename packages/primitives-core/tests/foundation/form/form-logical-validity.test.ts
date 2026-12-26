@@ -36,8 +36,8 @@ describe("createLogicalValiditySource", () => {
 		expect(setup({}).source.read()!.state.valid).toBe(true);
 	});
 
-	it("reads a value of the wrong form", () => {
-		const native = setup({}, { mismatch: true }).source.read()!;
+	it("reads the rule a value breaks", () => {
+		const native = setup({}, { mismatch: "patternMismatch" }).source.read()!;
 		expect(native.state).toMatchObject({
 			patternMismatch: true,
 			valueMissing: false,

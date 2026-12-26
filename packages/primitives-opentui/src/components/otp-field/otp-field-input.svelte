@@ -12,12 +12,13 @@
 	import { FormContext } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
+		keyFactsOf,
 		Part,
 		skipInTabOrder,
+		typedCharacter,
 		type OpenTUITypes,
 	} from "../../foundation/kernel/index.js";
 	import { OTPFieldRootContext } from "./otp-field-context.js";
-	import { otpKeyOf, typedCharacter } from "./otp-field-keymap.js";
 	import type { OTPFieldInputProps, OTPFieldInputState } from "./otp-field-types.js";
 
 	// 1. Props
@@ -43,7 +44,7 @@
 			form.requestSubmit(key);
 			return;
 		}
-		if (textEntry.keyDown(index, { ...otpKeyOf(key), fullSelection: true }, key)) {
+		if (textEntry.keyDown(index, { ...keyFactsOf(key), fullSelection: true }, key)) {
 			key.preventDefault();
 			return;
 		}

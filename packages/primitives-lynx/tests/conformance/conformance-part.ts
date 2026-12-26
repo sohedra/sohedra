@@ -26,6 +26,7 @@ export type ConformanceWrapper =
 	| "field"
 	| "fieldset"
 	| "meter"
+	| "number-field"
 	| "otp-field"
 	| "password-field"
 	| "popover"

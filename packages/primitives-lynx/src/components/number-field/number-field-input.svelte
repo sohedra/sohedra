@@ -1,0 +1,102 @@
+<!--
+  @component
+  The text field of the number field. Renders an `<input>` element.
+-->
+<script lang="ts">
+	import type { LynxElements, LynxKeyEvent } from "@sohedra/svelte-lynx";
+
+	import { attachFocusTarget, FormContext, useFieldInput } from "../../foundation/form/index.js";
+	import {
+		attachmentProps,
+		isPhone,
+		lynxPlatform,
+		Part,
+		type Props,
+		useFocusRecord,
+	} from "../../foundation/kernel/index.js";
+	import { numberFieldStateMapping } from "./number-field-attributes.js";
+	import { NumberFieldRootContext } from "./number-field-context.js";
+	import type { NumberFieldInputProps } from "./number-field-types.js";
+
+	// 1. Props
+	let { ref = $bindable(null), ...rest }: NumberFieldInputProps = $props();
+
+	// 2. Store and context
+	const form = FormContext.current();
+	const numberField = NumberFieldRootContext.get("NumberField.Input");
+	const entry = numberField.textEntry;
+	const NOT_PREVENTED = { prevented: false };
+
+	// 3. Shared behaviours
+	const attachInput = useFieldInput(numberField, {
+		missing: () => numberField.required && numberField.value === null,
+		mismatch: () => numberField.mismatch,
+		focus: lynxPlatform.focus.focus,
+	});
+	const record = useFocusRecord();
+
+	// 4. Own wiring
+	// Android's pads take only what they are for: digits, or digits and a point. Any other text needs
+	// the whole keyboard.
+	const type = $derived.by(() => {
+		if (numberField.minWithDefault < 0) return "text";
+		const parts = lynxPlatform.locale
+			.numberFormat(numberField.locale, numberField.format)
+			.formatToParts(1.5);
+		const point = parts.find((part) => part.type === "decimal")?.value;
+		if (point === undefined) return "number";
+		return point === "." ? "digit" : "text";
+	});
+
+	const oninput: LynxElements["input"]["oninput"] = (event) => {
+		const { value } = event.detail;
+		entry.change(value, event, NOT_PREVENTED);
+		if (numberField.inputValue !== value) {
+			// The attribute still has the old text, so writing it again would reach nothing.
+			void event.currentTarget.invoke("setValue", { value: numberField.inputValue });
+		}
+	};
+	const onfocus: LynxElements["input"]["onfocus"] = (event) => {
+		record.props.onfocus(event);
+		numberField.inputFocusIn(NOT_PREVENTED);
+	};
+	const onblur: LynxElements["input"]["onblur"] = (event) => {
+		record.props.onblur();
+		numberField.inputFocusOut(event, NOT_PREVENTED);
+	};
+	/** The keys that step, on a desktop. Lynx can't keep the others out of the text. */
+	function onkeydown(event: LynxKeyEvent) {
+		const target = { text: numberField.inputValue, selectionStart: null, selectionEnd: null };
+		const { key, shiftKey, ctrlKey, altKey, metaKey } = event;
+		entry.keyDown({ key, shiftKey, ctrlKey, altKey, metaKey, composing: false }, target, event);
+	}
+
+	const attachments = attachmentProps(
+		attachInput,
+		attachFocusTarget(numberField.link),
+		numberField.attachInput,
+	);
+	const own = $derived<Props>({
+		value: numberField.inputValue,
+		type,
+		disabled: numberField.disabled,
+		readonly: numberField.readOnly,
+		"confirm-type": form.isNull ? "done" : "go",
+		"accessibility-role-description": "Number field",
+		oninput,
+		onfocus,
+		onblur,
+		onkeydown: isPhone() ? undefined : onkeydown,
+		onconfirm: form.requestSubmit,
+		...attachments,
+	});
+</script>
+
+<Part
+	tag="input"
+	bind:ref
+	state={numberField.state}
+	attrs={numberFieldStateMapping}
+	{...own}
+	user={rest}
+/>

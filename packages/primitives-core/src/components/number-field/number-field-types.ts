@@ -313,6 +313,13 @@ export interface NumberFieldScrubAreaStoreProps {
 	readonly pixelSensitivity: number | undefined;
 }
 
+/** The range and the steps a number is checked against. */
+export interface NumberRange {
+	readonly min: number | undefined;
+	readonly max: number | undefined;
+	readonly step: number | "any" | undefined;
+}
+
 /** What a scrub area is given once, when it is built. */
 export interface NumberFieldScrubAreaStoreDeps<T extends PlatformTypes> {
 	/** The number field the area scrubs. */

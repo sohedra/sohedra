@@ -5,7 +5,8 @@ exports[`draws the Accordion demo 1`] = `
 Button     │  ▾ Returns
 Checkbox   │    Send it back within 30 days.
 Form       │
-OTP        │  ▸ Details
+Number     │  ▸ Details
+OTP        │
 Password   │
 Popover    │
 Progress   │
@@ -13,7 +14,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -28,7 +28,8 @@ exports[`draws the Button demo 1`] = `
 Button     │  │Press│ │Disabled│
 Checkbox   │  └─────┘ └────────┘
 Form       │  ────────────────────────────────────────────────────────
-OTP        │  Pressed 0 times
+Number     │  Pressed 0 times
+OTP        │
 Password   │
 Popover    │
 Progress   │
@@ -36,7 +37,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -51,15 +51,15 @@ exports[`draws the Checkbox demo 1`] = `
 Button     │    [x] Ham
 Checkbox   │    [ ] Olives
 Form       │    [ ] Corn
-OTP        │  Ham
-Password   │
-Popover    │  (o) Small
-Progress   │  ( ) Medium, sold out
-Switch     │  ( ) Large
-Tabs       │  Small
+Number     │  Ham
+OTP        │
+Password   │  (o) Small
+Popover    │  ( ) Medium, sold out
+Progress   │  ( ) Large
+Switch     │  Small
+Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -74,15 +74,38 @@ exports[`draws the Form demo 1`] = `
 Button     │  Ada
 Checkbox   │
 Form       │  Email
+Number     │
 OTP        │
-Password   │
-Popover    │  [ ] I accept the terms
-Progress   │
-Switch     │  Send  Clear
-Tabs       │  Nothing sent
+Password   │  [ ] I accept the terms
+Popover    │
+Progress   │  Send  Clear
+Switch     │  Nothing sent
+Tabs       │
 Toggle     │
 Toolbar    │
            │
+           │
+           │
+           │
+           │
+           │
+           │"
+`;
+
+exports[`draws the Number demo 1`] = `
+"Accordion  │  Guests, drag to change
+Button     │  [-] 2      [+]
+Checkbox   │  2 guests
+Form       │
+Number     │
+OTP        │
+Password   │
+Popover    │
+Progress   │
+Switch     │
+Tabs       │
+Toggle     │
+Toolbar    │
            │
            │
            │
@@ -97,6 +120,7 @@ exports[`draws the OTP demo 1`] = `
 Button     │  · · · · · ·
 Checkbox   │  Nothing sent
 Form       │
+Number     │
 OTP        │
 Password   │
 Popover    │
@@ -105,7 +129,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -120,6 +143,7 @@ exports[`draws the Password demo 1`] = `
 Button     │  8 characters or more     Show
 Checkbox   │
 Form       │
+Number     │
 OTP        │
 Password   │
 Popover    │
@@ -128,7 +152,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -143,6 +166,7 @@ exports[`draws the Popover demo 1`] = `
 Button     │  │Open the popover│
 Checkbox   │  └────────────────┘
 Form       │  Last change: none
+Number     │
 OTP        │
 Password   │
 Popover    │
@@ -151,7 +175,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -166,15 +189,15 @@ exports[`draws the Progress demo 1`] = `
 Button     │
 Checkbox   │  40%
 Form       │  ┌─────┐
-OTP        │  │Go on│
-Password   │  └─────┘
-Popover    │  Storage, in GB
-Progress   │
-Switch     │  1,234.5
+Number     │  │Go on│
+OTP        │  └─────┘
+Password   │  Storage, in GB
+Popover    │
+Progress   │  1,234.5
+Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -189,6 +212,7 @@ exports[`draws the Switch demo 1`] = `
 Button     │  │  ●   │
 Checkbox   │  └──────┘
 Form       │  Wi-Fi is on
+Number     │
 OTP        │
 Password   │
 Popover    │
@@ -197,7 +221,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -212,7 +235,8 @@ exports[`draws the Tabs demo 1`] = `
 Button     │  │[Overview]│ │ Keys │ │ Mouse │
 Checkbox   │  └──────────┘ └──────┘ └───────┘
 Form       │
-OTP        │   Svelte in the terminal, on OpenTUI.
+Number     │   Svelte in the terminal, on OpenTUI.
+OTP        │
 Password   │
 Popover    │
 Progress   │
@@ -220,7 +244,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -235,15 +258,15 @@ exports[`draws the Toggle demo 1`] = `
 Button     │  │ Bold │
 Checkbox   │  └──────┘
 Form       │  ┌──────┐┌────────┐┌───────┐
-OTP        │  │[left]││ center ││ right │
-Password   │  └──────┘└────────┘└───────┘
-Popover    │  Align: left
+Number     │  │[left]││ center ││ right │
+OTP        │  └──────┘└────────┘└───────┘
+Password   │  Align: left
+Popover    │
 Progress   │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -258,6 +281,7 @@ exports[`draws the Toolbar demo 1`] = `
 Button     │  Pressed: nothing
 Checkbox   │
 Form       │
+Number     │
 OTP        │
 Password   │
 Popover    │
@@ -266,7 +290,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │

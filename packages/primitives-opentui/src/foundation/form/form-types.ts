@@ -4,6 +4,7 @@ import type {
 	InputRegistration,
 	LabelableView,
 	TextInputFacts,
+	ValidityFlag,
 } from "@sohedra/primitives-core/foundation/form";
 import type { ChangeEventDetails, REASONS } from "@sohedra/primitives-core/foundation/kernel";
 
@@ -77,8 +78,8 @@ export interface FieldInputView {
 export interface FieldInputFacts {
 	/** Whether a form needs a value and there is none. */
 	readonly missing: () => boolean;
-	/** Whether the value has the wrong form. */
-	readonly mismatch?: (() => boolean) | undefined;
+	/** The rule the value breaks, if any. */
+	readonly mismatch?: (() => ValidityFlag | undefined) | undefined;
 	/** Its label was pressed: puts focus in it. */
 	readonly focus: (element: OpenTUITypes["element"]) => void;
 }

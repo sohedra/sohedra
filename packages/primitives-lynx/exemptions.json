@@ -43,6 +43,11 @@
 			"part:value": "Meter's parts show one value together: meter.reactivity, and the part contract in meter.conformance.",
 			"part:label": "Meter's parts show one value together: meter.reactivity, and the part contract in meter.conformance."
 		},
+		"number-field": {
+			"part:root": "NumberField's parts step and show one value: number-field-input, number-field-increment and number-field-scrub-area, and the part contract in number-field.conformance.",
+			"part:group": "NumberField's parts step and show one value: number-field-input, number-field-increment and number-field-scrub-area, and the part contract in number-field.conformance.",
+			"part:decrement": "NumberField's parts step and show one value: number-field-input, number-field-increment and number-field-scrub-area, and the part contract in number-field.conformance."
+		},
 		"otp-field": {
 			"part:input": "The slots show what the root's text field holds: otp-field-root, and the part contract in otp-field.conformance."
 		},

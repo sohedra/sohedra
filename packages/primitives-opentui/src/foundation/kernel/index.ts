@@ -7,6 +7,7 @@ export {
 	flexDirectionOf,
 	useDirection,
 } from "./kernel-direction.js";
+export { keyFactsOf, modifiersOf, typedCharacter } from "./kernel-key-facts.js";
 export { lastPress } from "./kernel-last-press.js";
 export { mergePropsN } from "./kernel-merged-props.js";
 export { default as Part } from "./kernel-part.svelte";

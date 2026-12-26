@@ -98,7 +98,7 @@
 	// 3. Shared behaviours
 	const attachInput = useFieldInput(otpField, {
 		missing: () => otpField.required && !otpField.filled,
-		mismatch: () => otpField.filled && !otpField.state.complete,
+		mismatch: () => (otpField.filled && !otpField.state.complete ? "patternMismatch" : undefined),
 		focus: () => otpField.focusSlot(otpField.activeIndex),
 	});
 

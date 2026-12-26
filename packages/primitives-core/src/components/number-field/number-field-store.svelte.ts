@@ -22,6 +22,7 @@ import {
 	type NumberFormatOptionsWithRounding,
 	toValidatedNumber,
 } from "../../foundation/number/index.js";
+import { numberMismatch } from "./number-field-rules.js";
 import { NumberFieldTextEntry } from "./number-field-text-entry.js";
 import type {
 	NumberFieldRootChangeEventDetails,
@@ -105,6 +106,10 @@ export class NumberFieldStore<T extends PlatformTypes = PlatformTypes> {
 		const step = this.#props().step ?? 1;
 		return step === "any" ? 1 : step;
 	});
+	/** The rule of a native number input the value breaks, for a platform without one. */
+	readonly mismatch: ReturnType<typeof numberMismatch> = $derived.by(() =>
+		numberMismatch(this.value, { min: this.min, max: this.max, step: this.#props().step }),
+	);
 	/** Whether the wheel steps the focused input. */
 	readonly allowWheelScrub: boolean = $derived.by(() => this.#props().allowWheelScrub ?? false);
 	/** Whether typed text may leave the range unclamped. */
