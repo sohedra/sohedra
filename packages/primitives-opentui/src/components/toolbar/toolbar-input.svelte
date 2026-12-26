@@ -73,7 +73,7 @@
 	bind:ref
 	state={item.state}
 	{...defaultValue === undefined ? undefined : { value: defaultValue }}
-	focusable={!item.disabled || item.focusableWhenDisabled}
+	{...item.disabled && !item.focusableWhenDisabled ? { focusable: false } : undefined}
 	{...own}
 	user={rest}
 />
