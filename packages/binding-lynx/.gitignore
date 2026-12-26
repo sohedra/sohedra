@@ -1,0 +1,2 @@
+# What Lynx's own engine keeps in the folder it runs from, in `tests/e2e/real-engine.test.ts`.
+/quickjs_cache/

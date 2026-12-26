@@ -16,7 +16,10 @@ export type Mode = "production" | "development";
 
 /** What `build-app.ts` reads from the environment. */
 type BuildSettings = Partial<
-	Record<"ASSET_PREFIX" | "BUILD_CACHE" | "INLINE_HELPERS" | "OWN_LYNX" | "SOURCE_MAP", string>
+	Record<
+		"ASSET_PREFIX" | "BUILD_CACHE" | "ENVIRONMENT" | "INLINE_HELPERS" | "OWN_LYNX" | "SOURCE_MAP",
+		string
+	>
 >;
 
 /** An app that counts taps on its `.counter`. */

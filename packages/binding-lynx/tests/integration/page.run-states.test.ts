@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@rstest/core";
 
-import { AppPage, pageOf } from "../helpers/app-page.ts";
+import { AppPage, drawnPage, pageOf } from "../helpers/app-page.ts";
 import type { AppPageSetup } from "../helpers/app-page.ts";
 
 const GONE = "The page is gone: the call can't be answered.";
@@ -12,6 +12,14 @@ function dataPage(props: Record<string, unknown> = {}, setup: AppPageSetup = {})
 		`let { label = "l", fail = false } = $props(); if (fail) throw new Error("boom");`,
 		{ label: "l", ...props },
 		{ mainProps: { label: "l" }, initData: { n: 0 }, ...setup },
+	);
+}
+
+/** A page before the background has it, which shows what was tapped. */
+function tapsPage(): AppPage {
+	return drawnPage(
+		`<view id="a" ontap={() => (tapped += "a")} /><view id="b" ontap={() => (tapped += "b")} /><text>{tapped}</text>`,
+		`let tapped = $state("");`,
 	);
 }
 
@@ -36,6 +44,34 @@ describe("a run's states", () => {
 		page.threads.updateData({ n: 9 });
 		await page.answered();
 		expect(page.texts()).toEqual(["9", "x"]);
+		expect(page.errors).toEqual([]);
+	});
+
+	it("hears, in order, the events that came while it waited for the first frame", async () => {
+		const page = tapsPage();
+		page.tap("a");
+		page.tap("b");
+		page.tap("a");
+		expect(page.texts()).toEqual([""]);
+
+		await page.takenOver();
+		expect(page.texts()).toEqual(["aba"]);
+		page.tap("b");
+		await page.answered();
+		expect(page.texts()).toEqual(["abab"]);
+		expect(page.errors).toEqual([]);
+	});
+
+	it("a reload before the handover leaves the old run's events unheard", async () => {
+		const page = tapsPage();
+		page.tap("a");
+		page.threads.reload();
+		await page.takenOver();
+		expect(page.texts()).toEqual([""]);
+
+		page.tap("b");
+		await page.answered();
+		expect(page.texts()).toEqual(["b"]);
 		expect(page.errors).toEqual([]);
 	});
 

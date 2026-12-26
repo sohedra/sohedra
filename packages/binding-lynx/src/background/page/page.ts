@@ -107,7 +107,8 @@ export class PageBackground {
 		const name = readHandlerName(handlerName);
 		// An ended run's screen stays until the next run shows.
 		if (name.run !== this.run.number) return;
-		publishEvent(this.tree, name, data, this.lynx);
+		// Lynx may send an event of the first frame before that frame's markup.
+		this.run.whenElementsAreKnown(() => publishEvent(this.tree, name, data, this.lynx));
 	}
 
 	onMessage(event: { readonly data: unknown }): void {

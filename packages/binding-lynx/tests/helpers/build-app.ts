@@ -43,6 +43,10 @@ const swc = process.env["INLINE_HELPERS"] === "on" ? { jsc: { externalHelpers: f
 
 const assetPrefix = process.env["ASSET_PREFIX"];
 
+// An app names each platform it builds for as an environment.
+const environment = process.env["ENVIRONMENT"];
+const environments = environment === undefined ? {} : { environments: { [environment]: {} } };
+
 const output: OutputConfig = { distPath: { root }, cleanDistPath: true, sourceMap };
 if (assetPrefix !== undefined) {
 	output.assetPrefix = assetPrefix;
@@ -62,6 +66,7 @@ const rsbuild = await createRsbuild({
 		performance: { buildCache: process.env["BUILD_CACHE"] === "on" },
 		source: { entry: { main: "./src/main.ts" } },
 		output,
+		...environments,
 		tools: { rspack: { plugins: [keepEncoded] }, swc },
 		server: { host: "127.0.0.1", port: Number(port ?? 0), strictPort: true },
 		plugins: [pluginSass(), plugins],

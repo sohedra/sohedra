@@ -123,6 +123,12 @@ const setup: RsbuildPlugin["setup"] = (api) => {
 	});
 
 	api.modifyBundlerChain(async (chain, { CHAIN_ID, environment, isDev, rspack }) => {
+		// A web bundle has another format, and Lynx's web runtime gives an element no keys or focus.
+		if (environment.name === "web") {
+			throw new Error(
+				"@sohedra/svelte-lynx doesn't build for the web: take `web` out of `environments`.",
+			);
+		}
 		const lynx = api.useExposed<LynxConfig>(LYNX_CONFIG);
 		if (lynx === undefined) throw new Error("Lynx's Rsbuild plugin exposed no config.");
 		const { dev } = environment.config;

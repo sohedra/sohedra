@@ -58,3 +58,8 @@ allowBuilds:
   # Prints a funding message; @sohedra/lynx-polyfill bundles its modules at our build.
   core-js: false
   simple-git-hooks: false
+
+# What else a dependency may add here when it asks. No skills: the repository writes its own.
+permissions:
+  "@lynx-js/node-lynx":
+    skills: false
