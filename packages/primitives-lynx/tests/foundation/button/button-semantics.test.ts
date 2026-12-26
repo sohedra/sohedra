@@ -4,6 +4,8 @@ import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import { fireEvent, render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
+import { lynxPlatform } from "../../../src/foundation/kernel/index.js";
+import ButtonNested from "./fixtures/button-nested.svelte";
 import ButtonPress from "./fixtures/button-press.svelte";
 
 /** Where a keyboard reaches the page. */
@@ -65,5 +67,30 @@ describe("useButton", () => {
 		await render(ButtonPress, { props: { heard, disabled: true } });
 		await userEvent.tap(part());
 		expect(heard).toEqual([]);
+	});
+
+	it("presses once while a key is held", async () => {
+		const heard: string[] = [];
+		await render(ButtonPress, { systemInfo, props: { heard } });
+		await press(" ");
+		await fireEvent(part(), "keydown", { key: " ", repeat: true });
+		expect(heard).toEqual(["own keydown"]);
+	});
+
+	it("records the focus of its element", async () => {
+		await render(ButtonPress, { systemInfo });
+		await fireEvent(part(), "focus");
+		expect(lynxPlatform.focus.record.element).not.toBeNull();
+		await fireEvent(part(), "blur");
+		expect(lynxPlatform.focus.record.element).toBeNull();
+	});
+
+	it("presses both parts once when one is rendered as the other", async () => {
+		const changes: string[] = [];
+		await render(ButtonNested, { systemInfo, props: { changes } });
+		await fireEvent(screen.getByTestId("both"), "keydown", { key: "Enter" });
+		expect(changes).toEqual(["popover true", "switch true"]);
+		await userEvent.tap(screen.getByTestId("both"));
+		expect(changes.slice(2)).toEqual(["popover false", "switch false"]);
 	});
 });
