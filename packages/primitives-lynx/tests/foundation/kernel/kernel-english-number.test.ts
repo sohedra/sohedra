@@ -60,10 +60,12 @@ describe("englishNumberFormat", () => {
 		expect(parseNumber(locale, "-1,234.5", "en")).toBe(-1234.5);
 	});
 
-	it.each([
+	it.each<[string, string | undefined, Intl.NumberFormatOptions]>([
 		["another language", "de", {}],
 		["a currency", "en", { style: "currency", currency: "EUR" }],
 		["compact numbers", undefined, { notation: "compact" }],
+		["an option it doesn't read", "en", { signDisplay: "always" }],
+		["a grouping it doesn't know", "en", { useGrouping: "min2" }],
 	])("warns once of %s, and formats plainly", (_what, locales, options) => {
 		const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
 		expect(englishNumberFormat(locales, options).format(1234.5)).toBe("1,234.5");

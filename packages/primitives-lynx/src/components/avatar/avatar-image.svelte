@@ -58,14 +58,17 @@
 	});
 </script>
 
+<!-- An element of its own for each source: a late `load` of the one before is not this one's. -->
 {#if image.mounted}
-	<Part
-		tag="image"
-		bind:ref
-		state={image.state}
-		attrs={avatarImageStateMapping}
-		{...own}
-		user={rest}
-		after={{ src }}
-	/>
+	{#key src}
+		<Part
+			tag="image"
+			bind:ref
+			state={image.state}
+			attrs={avatarImageStateMapping}
+			{...own}
+			user={rest}
+			after={{ src }}
+		/>
+	{/key}
 {/if}

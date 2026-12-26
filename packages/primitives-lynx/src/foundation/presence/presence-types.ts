@@ -1,6 +1,9 @@
-import type { LynxElement } from "@sohedra/svelte-lynx";
+import type { LynxAnimationEvent, LynxElement, LynxTransitionEvent } from "@sohedra/svelte-lynx";
 
 import type { Props } from "../kernel/index.js";
+
+/** What Lynx tells of a transition or a keyframe animation, by its name. */
+export type AnimationEvent = LynxAnimationEvent | LynxTransitionEvent;
 
 /** What `useAnimations` returns. */
 export interface ElementAnimations {

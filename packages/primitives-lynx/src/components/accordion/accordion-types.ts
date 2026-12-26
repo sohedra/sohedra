@@ -128,7 +128,10 @@ export interface AccordionHeaderProps extends SohedraComponentProps<
 	AccordionHeaderState
 > {}
 
-/** The props of Accordion.Trigger. Lynx has no native button (`nativeButton`). */
+/**
+ * The props of Accordion.Trigger. Lynx has no native button (`nativeButton`), and no way to tell a screen
+ * reader that the panel is open.
+ */
 export interface AccordionTriggerProps extends SohedraComponentProps<
 	PressableAttributes<LynxElements["view"]>,
 	AccordionTriggerState
@@ -140,7 +143,11 @@ export interface AccordionTriggerProps extends SohedraComponentProps<
 	disabled?: boolean | undefined;
 }
 
-/** The props of Accordion.Panel. Lynx has no find-in-page (`hiddenUntilFound`). */
+/**
+ * The props of Accordion.Panel. Lynx has no find-in-page (`hiddenUntilFound`). Its content sits in a view
+ * of its own, whose size the panel's variables hold: give padding and a layout to a view inside, as
+ * the variables don't count the panel's own.
+ */
 export interface AccordionPanelProps extends SohedraComponentProps<
 	LynxElements["view"],
 	AccordionPanelState
