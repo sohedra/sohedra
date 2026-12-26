@@ -10,8 +10,8 @@ Which primitives package has which component, made from their `src/components/` 
 | autocomplete       |        | yes   |        |           |
 | avatar             | yes    | yes   | yes    | yes       |
 | button             | yes    | yes   | yes    | yes       |
-| checkbox           | yes    | yes   |        |           |
-| checkbox-group     | yes    | yes   |        |           |
+| checkbox           | yes    | yes   | yes    | yes       |
+| checkbox-group     | yes    | yes   | yes    | yes       |
 | collapsible        | yes    | yes   | yes    | yes       |
 | combobox           | yes    | yes   |        |           |
 | context-menu       | yes    | yes   |        |           |
@@ -33,8 +33,8 @@ Which primitives package has which component, made from their `src/components/` 
 | popover            | yes    | yes   | yes    | yes       |
 | preview-card       | yes    | yes   |        |           |
 | progress           | yes    | yes   | yes    | yes       |
-| radio              | yes    | yes   |        |           |
-| radio-group        | yes    | yes   |        |           |
+| radio              | yes    | yes   | yes    | yes       |
+| radio-group        | yes    | yes   | yes    | yes       |
 | scroll-area        | yes    | yes   |        |           |
 | select             | yes    | yes   |        |           |
 | separator          | yes    | yes   | yes    | yes       |

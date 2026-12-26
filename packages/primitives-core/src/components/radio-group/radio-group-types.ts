@@ -7,11 +7,13 @@ import type {
 	FieldControlLink,
 } from "../../foundation/form/index.js";
 import type {
+	Bound,
 	ChangeEventDetails,
+	FocusFacts,
+	OrderService,
 	PlatformTypes,
 	REASONS,
-	Bound,
-	OrderService,
+	Scheduler,
 } from "../../foundation/kernel/index.js";
 
 /** The state of RadioGroup, which its `render` snippet, `class` and `style` receive. */
@@ -64,6 +66,11 @@ export interface RadioGroupStoreDeps<T extends PlatformTypes, Value> {
 	readonly labelable: LabelableView;
 	/** The platform's document order, which sorts the radios. */
 	readonly order: OrderService<T>;
+	/**
+	 * The platform's focus record and clock, where a blur doesn't say what took the focus: the group
+	 * then finds out itself that focus left it.
+	 */
+	readonly leave?: { readonly focus: FocusFacts<T>; readonly scheduler: Scheduler } | undefined;
 }
 
 /** What the group reads of a radio's hidden input when it offers it as the group's input. */
@@ -100,10 +107,16 @@ export interface RadioGroupView<T extends PlatformTypes = PlatformTypes> {
 	setValue(next: unknown, details: RadioGroupChangeEventDetails<T>): boolean;
 	/** Restores the value a form reset gives. */
 	reset(): boolean;
+	/** An arrow key went down in the group: the radio it focuses selects itself. */
+	arrowKeyDown(): void;
 	/** The radio that took focus selected itself. */
 	selectedOnFocus(): void;
+	/** The labelable the group is in. */
+	readonly labelable: LabelableView;
 	/** A radio took focus; `release` lets the group's focus go. */
 	radioFocused(release: () => void): void;
+	/** A radio lost focus: to another in the group, or the group lost it. */
+	radioBlurred(): void;
 	/** A registered radio was checked, enabled or disabled, or moved. */
 	radioChanged(): void;
 	/** A radio's hidden input joined the group; returns its removal. */

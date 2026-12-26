@@ -19,7 +19,14 @@ import {
 import { bound } from "../../../src/foundation/kernel/index.js";
 import { changeDetails as details } from "../../kit/kit-details.js";
 import { root } from "../../kit/kit-effects.svelte.js";
-import { createFakePlatform, type FakeTypes } from "../../kit/kit-fake-platform.js";
+import {
+	createFakePlatform,
+	type FakeElement,
+	fakeElement,
+	type FakePlatform,
+	type FakeTypes,
+	moveFocus,
+} from "../../kit/kit-fake-platform.js";
 import { fieldStandIn } from "../../kit/kit-form.svelte.js";
 import { element } from "../../kit/kit-stand-ins.js";
 
@@ -45,6 +52,8 @@ function setup(
 	field: FieldRootView = NULL_FIELD,
 	fieldset: FieldsetView = NULL_FIELDSET,
 	labelable: LabelableView = NULL_LABELABLE,
+	/** The platform the group reads itself that focus left it on, if it does. */
+	leaves: FakePlatform | null = null,
 ) {
 	const props = $state<MutableProps>({ ...DEFAULTS, ...initial });
 	const platform = createFakePlatform({ order: { compare: () => 0 } });
@@ -59,6 +68,7 @@ function setup(
 			fieldset,
 			labelable,
 			order: platform.order,
+			leave: leaves ? { focus: leaves.focus.record, scheduler: leaves.scheduler } : undefined,
 		});
 		store.connect();
 	});
@@ -188,6 +198,30 @@ describe("RadioGroupStore", () => {
 		expect(release).toHaveBeenCalledOnce();
 		store.focusLeft();
 		expect(release).toHaveBeenCalledOnce();
+	});
+
+	it("finds out itself whether a radio's blur left the group, where the blur doesn't say", () => {
+		const platform = createFakePlatform({ focusDelivery: "now" });
+		const group = fakeElement("group");
+		const { store } = setup({}, NULL_FIELD, NULL_FIELDSET, NULL_LABELABLE, platform);
+		store.setRootElement(group as object as Element);
+		const [first, second] = [vi.fn(), vi.fn()];
+		const blurTo = (target: FakeElement) => {
+			moveFocus(platform, target);
+			store.radioBlurred();
+		};
+		moveFocus(platform, fakeElement("first", group));
+		store.radioFocused(first);
+
+		blurTo(fakeElement("second", group));
+		store.radioFocused(second);
+		platform.scheduler.advance(10);
+		expect(second).not.toHaveBeenCalled();
+
+		blurTo(fakeElement("outside"));
+		platform.scheduler.advance(10);
+		expect(second).toHaveBeenCalledOnce();
+		expect(first).not.toHaveBeenCalled();
 	});
 
 	it("validates when focus leaves in onBlur mode", () => {

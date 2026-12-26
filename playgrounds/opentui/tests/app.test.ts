@@ -45,8 +45,9 @@ it("shows each component's demo, by a click or from the keyboard alone", async (
 });
 
 it.each([
-	"Accordion, Collapsible",
+	"Accordion",
 	"Button",
+	"Checkbox",
 	"Form",
 	"Popover",
 	"Progress",

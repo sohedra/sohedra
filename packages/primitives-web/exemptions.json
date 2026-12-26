@@ -1,5 +1,6 @@
 {
 	"mirror": {
+		"src/components/checkbox/checkbox-root-submit.ts": "Only a browser has a form's default button to click.",
 		"src/components/collapsible/collapsible-panel-measure.ts": "Only the web measures a panel in the update that opens it.",
 		"src/components/collapsible/collapsible-panel-rules.ts": "Only the web reads how a panel animates from its styles.",
 		"src/components/field/field-root-validity.ts": "Lynx and a terminal have no native inputs, labels or resets.",

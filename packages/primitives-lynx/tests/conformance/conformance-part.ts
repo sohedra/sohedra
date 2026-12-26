@@ -21,12 +21,15 @@ export type ConformanceWrapper =
 	| "accordion"
 	| "accordion-item"
 	| "avatar"
+	| "checkbox"
 	| "collapsible"
 	| "field"
 	| "fieldset"
 	| "meter"
 	| "popover"
 	| "progress"
+	| "radio"
+	| "radio-group"
 	| "switch-thumb"
 	| "tabs";
 

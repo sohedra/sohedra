@@ -2,6 +2,7 @@
 // classes of its state.
 export type {
 	CheckedControl,
+	CheckedControlOptions,
 	CheckedControlView,
 	FieldValueControl,
 	FieldValueControlOptions,

@@ -1,9 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`draws the Accordion, Collapsible demo 1`] = `
-"Accordion, │  ▸ Shipping
-Collapsible│  ▾ Returns
-Button     │    Send it back within 30 days.
+exports[`draws the Accordion demo 1`] = `
+"Accordion  │  ▸ Shipping
+Button     │  ▾ Returns
+Checkbox   │    Send it back within 30 days.
 Form       │
 Popover    │  ▸ Details
 Progress   │
@@ -24,9 +24,9 @@ Toggle     │
 `;
 
 exports[`draws the Button demo 1`] = `
-"Accordion, │  ┌─────┐ ┌────────┐
-Collapsible│  │Press│ │Disabled│
-Button     │  └─────┘ └────────┘
+"Accordion  │  ┌─────┐ ┌────────┐
+Button     │  │Press│ │Disabled│
+Checkbox   │  └─────┘ └────────┘
 Form       │  ────────────────────────────────────────────────────────
 Popover    │  Pressed 0 times
 Progress   │
@@ -46,10 +46,33 @@ Toggle     │
            │"
 `;
 
+exports[`draws the Checkbox demo 1`] = `
+"Accordion  │  [-] All toppings
+Button     │    [x] Ham
+Checkbox   │    [ ] Olives
+Form       │    [ ] Corn
+Popover    │  Ham
+Progress   │
+Switch     │  (o) Small
+Tabs       │  ( ) Medium, sold out
+Toggle     │  ( ) Large
+           │  Small
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │"
+`;
+
 exports[`draws the Form demo 1`] = `
-"Accordion, │  Name
-Collapsible│  Ada
-Button     │
+"Accordion  │  Name
+Button     │  Ada
+Checkbox   │
 Form       │  Email
 Popover    │
 Progress   │
@@ -70,9 +93,9 @@ Toggle     │  Send  Clear
 `;
 
 exports[`draws the Popover demo 1`] = `
-"Accordion, │  ┌────────────────┐
-Collapsible│  │Open the popover│
-Button     │  └────────────────┘
+"Accordion  │  ┌────────────────┐
+Button     │  │Open the popover│
+Checkbox   │  └────────────────┘
 Form       │  Last change: none
 Popover    │
 Progress   │
@@ -93,9 +116,9 @@ Toggle     │
 `;
 
 exports[`draws the Progress demo 1`] = `
-"Accordion, │  Upload
-Collapsible│
-Button     │  40%
+"Accordion  │  Upload
+Button     │
+Checkbox   │  40%
 Form       │  ┌─────┐
 Popover    │  │Go on│
 Progress   │  └─────┘
@@ -116,9 +139,9 @@ Toggle     │  1,234.5
 `;
 
 exports[`draws the Switch demo 1`] = `
-"Accordion, │  ┌──────┐
-Collapsible│  │  ●   │
-Button     │  └──────┘
+"Accordion  │  ┌──────┐
+Button     │  │  ●   │
+Checkbox   │  └──────┘
 Form       │  Wi-Fi is on
 Popover    │
 Progress   │
@@ -139,9 +162,9 @@ Toggle     │
 `;
 
 exports[`draws the Tabs demo 1`] = `
-"Accordion, │  ┌──────────┐ ┌──────┐ ┌───────┐
-Collapsible│  │[Overview]│ │ Keys │ │ Mouse │
-Button     │  └──────────┘ └──────┘ └───────┘
+"Accordion  │  ┌──────────┐ ┌──────┐ ┌───────┐
+Button     │  │[Overview]│ │ Keys │ │ Mouse │
+Checkbox   │  └──────────┘ └──────┘ └───────┘
 Form       │
 Popover    │   Svelte in the terminal, on OpenTUI.
 Progress   │
@@ -162,9 +185,9 @@ Toggle     │
 `;
 
 exports[`draws the Toggle demo 1`] = `
-"Accordion, │  ┌──────┐
-Collapsible│  │ Bold │
-Button     │  └──────┘
+"Accordion  │  ┌──────┐
+Button     │  │ Bold │
+Checkbox   │  └──────┘
 Form       │  ┌──────┐┌────────┐┌───────┐
 Popover    │  │[left]││ center ││ right │
 Progress   │  └──────┘└────────┘└───────┘

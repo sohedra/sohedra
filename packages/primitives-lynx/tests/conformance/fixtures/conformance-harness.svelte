@@ -11,12 +11,15 @@
 	import AccordionItemWrapper from "../../components/accordion/fixtures/accordion-item-wrapper.svelte";
 	import AccordionWrapper from "../../components/accordion/fixtures/accordion-wrapper.svelte";
 	import AvatarWrapper from "../../components/avatar/fixtures/avatar-wrapper.svelte";
+	import CheckboxWrapper from "../../components/checkbox/fixtures/checkbox-wrapper.svelte";
 	import CollapsibleWrapper from "../../components/collapsible/fixtures/collapsible-wrapper.svelte";
 	import FieldWrapper from "../../components/field/fixtures/field-wrapper.svelte";
 	import FieldsetWrapper from "../../components/fieldset/fixtures/fieldset-wrapper.svelte";
 	import MeterWrapper from "../../components/meter/fixtures/meter-wrapper.svelte";
 	import PopoverWrapper from "../../components/popover/fixtures/popover-wrapper.svelte";
 	import ProgressWrapper from "../../components/progress/fixtures/progress-wrapper.svelte";
+	import RadioGroupWrapper from "../../components/radio-group/fixtures/radio-group-wrapper.svelte";
+	import RadioWrapper from "../../components/radio/fixtures/radio-wrapper.svelte";
 	import SwitchThumbWrapper from "../../components/switch/fixtures/switch-thumb-wrapper.svelte";
 	import TabsWrapper from "../../components/tabs/fixtures/tabs-wrapper.svelte";
 	import type { ConformanceWrapper, ConformanceWrapperProps } from "../conformance-part.js";
@@ -27,11 +30,14 @@
 		accordion: AccordionWrapper,
 		"accordion-item": AccordionItemWrapper,
 		avatar: AvatarWrapper,
+		checkbox: CheckboxWrapper,
 		collapsible: CollapsibleWrapper,
 		field: FieldWrapper,
 		fieldset: FieldsetWrapper,
 		meter: MeterWrapper,
 		progress: ProgressWrapper,
+		radio: RadioWrapper,
+		"radio-group": RadioGroupWrapper,
 		popover: PopoverWrapper,
 		"switch-thumb": SwitchThumbWrapper,
 		tabs: TabsWrapper,

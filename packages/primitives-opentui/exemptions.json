@@ -16,6 +16,9 @@
 			"part:root": "Avatar's Root and Fallback follow the image: avatar-image, and the part contract in avatar.conformance.",
 			"part:fallback": "Avatar's Root and Fallback follow the image: avatar-image, and the part contract in avatar.conformance."
 		},
+		"checkbox": {
+			"part:indicator": "It shows as the checkbox is ticked: checkbox-root, and the part contract in checkbox.conformance."
+		},
 		"collapsible": {
 			"part:root": "Collapsible.Root holds what its parts show: collapsible-trigger, collapsible-panel, and the part contract in collapsible.conformance."
 		},
@@ -44,6 +47,10 @@
 			"part:indicator": "Progress's parts show one value together: progress.reactivity, and the part contract in progress.conformance.",
 			"part:value": "Progress's parts show one value together: progress.reactivity, and the part contract in progress.conformance.",
 			"part:label": "Progress's parts show one value together: progress.reactivity, and the part contract in progress.conformance."
+		},
+		"radio": {
+			"part:indicator": "A radio is only selected in its group: radio-group.selection, and the part contract in radio.conformance.",
+			"part:root": "A radio is only selected in its group: radio-group.selection, and the part contract in radio.conformance."
 		},
 		"separator": {
 			"fixture:demo": "Separator has only the part contract, whose harness renders it."

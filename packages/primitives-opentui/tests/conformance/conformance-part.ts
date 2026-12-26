@@ -41,8 +41,9 @@ export interface ConformanceSetup<State> {
 		readonly on: Record<string, unknown>;
 		readonly isOn: (state: State) => boolean;
 	};
-	/** For a part a press changes: whether its own press shows in the state `isOn` reads. */
-	readonly pressable?: boolean;
+	/** For a part a press changes: whether its own press shows in the state `isOn` reads, and whether Space alone
+	 * presses it. */
+	readonly pressable?: boolean | "space";
 }
 
 /** Draws until what a popup waits for has settled. */
@@ -137,11 +138,13 @@ export function describeConformance<State>(name: string, setup: ConformanceSetup
 				};
 				const { app, box } = await renderPart({ partProps: { onPress } });
 				box()!.focus();
-				app.mockInput.pressEnter();
+				const press = () =>
+					setup.pressable === "space" ? app.mockInput.pressKey(" ") : app.mockInput.pressEnter();
+				press();
 				expect(heard).toEqual(["user"]);
 				expect(await settle(app)).toContain("is on");
 				prevent = false;
-				app.mockInput.pressEnter();
+				press();
 				expect(heard).toEqual(["user", "user"]);
 				expect(await settle(app)).not.toContain("is on");
 			});

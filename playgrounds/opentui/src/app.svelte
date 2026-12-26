@@ -4,6 +4,7 @@
 
 	import AccordionDemo from "./primitives/accordion-demo.svelte";
 	import ButtonDemo from "./primitives/button-demo.svelte";
+	import CheckboxDemo from "./primitives/checkbox-demo.svelte";
 	import FormDemo from "./primitives/form-demo.svelte";
 	import PopoverDemo from "./primitives/popover-demo.svelte";
 	import ProgressDemo from "./primitives/progress-demo.svelte";
@@ -12,8 +13,9 @@
 	import ToggleDemo from "./primitives/toggle-demo.svelte";
 
 	const demos = [
-		{ name: "Accordion, Collapsible", Demo: AccordionDemo },
+		{ name: "Accordion", Demo: AccordionDemo },
 		{ name: "Button", Demo: ButtonDemo },
+		{ name: "Checkbox", Demo: CheckboxDemo },
 		{ name: "Form", Demo: FormDemo },
 		{ name: "Popover", Demo: PopoverDemo },
 		{ name: "Progress", Demo: ProgressDemo },

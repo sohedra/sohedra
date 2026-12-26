@@ -3,6 +3,8 @@
 export * from "./components/accordion/index.js";
 export * from "./components/avatar/index.js";
 export * from "./components/button/index.js";
+export * from "./components/checkbox-group/index.js";
+export * from "./components/checkbox/index.js";
 export * from "./components/collapsible/index.js";
 export * from "./components/direction-provider/index.js";
 export * from "./components/field/index.js";
@@ -12,6 +14,8 @@ export * from "./components/input/index.js";
 export * from "./components/meter/index.js";
 export * from "./components/popover/index.js";
 export * from "./components/progress/index.js";
+export * from "./components/radio-group/index.js";
+export * from "./components/radio/index.js";
 export * from "./components/separator/index.js";
 export * from "./components/switch/index.js";
 export * from "./components/tabs/index.js";

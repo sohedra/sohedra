@@ -36,6 +36,24 @@ export interface CheckedControlView {
 	focusOut(): void;
 }
 
+/** What the part tells `useCheckedControl`, from its props function. */
+export interface CheckedControlOptions {
+	/** Whether a press only ever turns it on, as a radio's does. */
+	readonly isRadio?: boolean | undefined;
+	/** Whether it shows the mixed state, which is neither on nor off. */
+	readonly isMixed?: boolean | undefined;
+	/**
+	 * Whether a value that is required is missing.
+	 * @default whether it is required and off
+	 */
+	readonly missing?: boolean | undefined;
+	/**
+	 * Whether a press on its labelable's label presses it. One in a group shares the group's label.
+	 * @default true
+	 */
+	readonly ownsLabel?: boolean | undefined;
+}
+
 /** What `useCheckedControl` returns. */
 export interface CheckedControl {
 	/** For the element: the press, focus and blur, and its place in its field, form and label. */

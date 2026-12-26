@@ -50,6 +50,9 @@
 			"part:value": "Progress's parts show one value together: progress.reactivity, and the part contract in progress.conformance.",
 			"part:label": "Progress's parts show one value together: progress.reactivity, and the part contract in progress.conformance."
 		},
+		"radio": {
+			"part:indicator": "A radio is only selected in its group: radio-group.selection, and the part contract in radio.conformance."
+		},
 		"separator": {
 			"fixture:demo": "Separator has only the part contract, whose harness renders it."
 		}

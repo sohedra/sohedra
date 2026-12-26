@@ -1,6 +1,7 @@
 // Form: the form contexts typed for the terminal, the wiring of the controls in a field.
 export type {
 	CheckedControl,
+	CheckedControlOptions,
 	CheckedControlView,
 	FieldValueControl,
 	FieldValueControlOptions,

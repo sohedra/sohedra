@@ -5,7 +5,12 @@ import {
 	type FieldsetView,
 	type LabelableView,
 } from "../../foundation/form/index.js";
-import { Controllable, type PlatformTypes, watch } from "../../foundation/kernel/index.js";
+import {
+	Controllable,
+	FocusLeave,
+	type PlatformTypes,
+	watch,
+} from "../../foundation/kernel/index.js";
 import type { MoveModifier } from "../../foundation/move/index.js";
 import type {
 	RadioGroupChangeEventDetails,
@@ -55,6 +60,8 @@ export class RadioGroupStore<
 	#firstEnabledInput: T["element"] | null = null;
 	#rootElement: T["element"] | null = null;
 	#releaseFocus: (() => void) | null = null;
+	/** Decides that focus left the group, on a platform whose blur doesn't say where it went. */
+	readonly #leave: FocusLeave<T> | null;
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the group ignores user interaction: its own prop, its field's or its fieldset's. */
@@ -122,6 +129,12 @@ export class RadioGroupStore<
 			order: deps.order,
 			modifierKeys: MODIFIER_KEYS,
 		});
+		this.#leave = deps.leave
+			? new FocusLeave<T>({
+					...deps.leave,
+					inside: (focus) => focus.appFocused && focus.within(this.#rootElement),
+				})
+			: null;
 		const field = deps.field;
 		this.link = new FieldControlLink<T>(
 			() => ({
@@ -220,7 +233,13 @@ export class RadioGroupStore<
 	 * another element inside the group, which keeps the field focused until focus leaves the group.
 	 */
 	radioFocused = (release: () => void): void => {
+		this.#leave?.entered();
 		this.#releaseFocus = release;
+	};
+
+	/** A radio lost focus: the group finds out whether it did too, unless the platform tells it. */
+	radioBlurred = (): void => {
+		this.#leave?.blurred(this.focusLeft);
 	};
 
 	/**
@@ -298,6 +317,7 @@ export class RadioGroupStore<
 	connect(): void {
 		this.#value.connect();
 		this.link.connect();
+		this.#leave?.connect();
 		// A cleared value forwards the first enabled input again.
 		watch(
 			() => this.checkedValue,
