@@ -37,6 +37,9 @@ export class RealPage {
 	private readonly ticking = setInterval(() => {}, 5);
 
 	private constructor() {
+		// It turns on DevTool, which `ask` needs: on Linux it is off. DevTool listens on port 8901, for
+		// other machines too, until the test file ends; nothing turns that off.
+		LynxEnv.init();
 		LynxEnv.setLogLevel("silent");
 		this.view = new HeadlessLynxView({
 			width: 400,
@@ -49,9 +52,14 @@ export class RealPage {
 	/** Opens the bundle `file`, until its first frame is drawn. */
 	static async open(file: string): Promise<RealPage> {
 		const page = new RealPage();
-		await page.view.loadTemplate(fs.readFileSync(file), { url: pathToFileURL(file).href });
-		await page.view.waitForFrame();
-		await page.ask("DOM.enable");
+		try {
+			await page.view.loadTemplate(fs.readFileSync(file), { url: pathToFileURL(file).href });
+			await page.view.waitForFrame();
+			await page.ask("DOM.enable");
+		} catch (error) {
+			page.close();
+			throw error;
+		}
 		return page;
 	}
 
@@ -61,9 +69,16 @@ export class RealPage {
 		return elements.map((path) => textOf(path.at(-1))).filter((text) => text !== undefined);
 	}
 
+	/** Taps the middle of `text`, where the engine finds what is there. */
 	async tap(text: string): Promise<void> {
-		const path = await this.pathTo(text);
-		this.view.sendTouchEvent("tap", path.at(-1)!.nodeId);
+		const { x, y, width, height } = await this.box("text", text);
+		const at = {
+			x: Math.round(x + width / 2),
+			y: Math.round(y + height / 2),
+			button: "left",
+		};
+		await this.ask("Input.emulateTouchFromMouseEvent", { ...at, type: "mousePressed" });
+		await this.ask("Input.emulateTouchFromMouseEvent", { ...at, type: "mouseReleased" });
 	}
 
 	/** The box of the innermost `<name>` around `text`. */
