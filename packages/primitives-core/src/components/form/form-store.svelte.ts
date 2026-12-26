@@ -35,7 +35,7 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 	// 2. Owned objects
 	/** The registered fields, in registration order. */
 	readonly #fields = new Set<FormField<T>>();
-	/** Tells the controls of a reset. */
+	/** Tells the controls of a submit and of a reset. */
 	readonly events: Emitter<FormEventMap> = new Emitter<FormEventMap>();
 	#submitCount = 0;
 	/** A submit went through: the next errors focus the first invalid field (server errors). */
@@ -197,6 +197,7 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 	 * with the form's values.
 	 */
 	requestSubmit = (event: unknown): void => {
+		this.events.emit("submit", event);
 		if (!this.submit()) {
 			return;
 		}

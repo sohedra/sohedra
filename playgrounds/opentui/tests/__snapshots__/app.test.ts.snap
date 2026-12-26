@@ -5,12 +5,12 @@ exports[`draws the Accordion demo 1`] = `
 Button     │  ▾ Returns
 Checkbox   │    Send it back within 30 days.
 Form       │
-Popover    │  ▸ Details
+Password   │  ▸ Details
+Popover    │
 Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -28,12 +28,12 @@ exports[`draws the Button demo 1`] = `
 Button     │  │Press│ │Disabled│
 Checkbox   │  └─────┘ └────────┘
 Form       │  ────────────────────────────────────────────────────────
-Popover    │  Pressed 0 times
+Password   │  Pressed 0 times
+Popover    │
 Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -51,12 +51,12 @@ exports[`draws the Checkbox demo 1`] = `
 Button     │    [x] Ham
 Checkbox   │    [ ] Olives
 Form       │    [ ] Corn
-Popover    │  Ham
-Progress   │
-Switch     │  (o) Small
-Tabs       │  ( ) Medium, sold out
-Toggle     │  ( ) Large
-           │  Small
+Password   │  Ham
+Popover    │
+Progress   │  (o) Small
+Switch     │  ( ) Medium, sold out
+Tabs       │  ( ) Large
+Toggle     │  Small
            │
            │
            │
@@ -74,12 +74,35 @@ exports[`draws the Form demo 1`] = `
 Button     │  Ada
 Checkbox   │
 Form       │  Email
+Password   │
+Popover    │
+Progress   │  [ ] I accept the terms
+Switch     │
+Tabs       │  Send  Clear
+Toggle     │  Nothing sent
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │"
+`;
+
+exports[`draws the Password demo 1`] = `
+"Accordion  │  New password
+Button     │  8 characters or more     Show
+Checkbox   │
+Form       │
+Password   │
 Popover    │
 Progress   │
-Switch     │  [ ] I accept the terms
+Switch     │
 Tabs       │
-Toggle     │  Send  Clear
-           │  Nothing sent
+Toggle     │
            │
            │
            │
@@ -97,12 +120,12 @@ exports[`draws the Popover demo 1`] = `
 Button     │  │Open the popover│
 Checkbox   │  └────────────────┘
 Form       │  Last change: none
+Password   │
 Popover    │
 Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -120,12 +143,12 @@ exports[`draws the Progress demo 1`] = `
 Button     │
 Checkbox   │  40%
 Form       │  ┌─────┐
-Popover    │  │Go on│
-Progress   │  └─────┘
-Switch     │  Storage, in GB
-Tabs       │
-Toggle     │  1,234.5
-           │
+Password   │  │Go on│
+Popover    │  └─────┘
+Progress   │  Storage, in GB
+Switch     │
+Tabs       │  1,234.5
+Toggle     │
            │
            │
            │
@@ -143,12 +166,12 @@ exports[`draws the Switch demo 1`] = `
 Button     │  │  ●   │
 Checkbox   │  └──────┘
 Form       │  Wi-Fi is on
+Password   │
 Popover    │
 Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -166,12 +189,12 @@ exports[`draws the Tabs demo 1`] = `
 Button     │  │[Overview]│ │ Keys │ │ Mouse │
 Checkbox   │  └──────────┘ └──────┘ └───────┘
 Form       │
-Popover    │   Svelte in the terminal, on OpenTUI.
+Password   │   Svelte in the terminal, on OpenTUI.
+Popover    │
 Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -189,12 +212,12 @@ exports[`draws the Toggle demo 1`] = `
 Button     │  │ Bold │
 Checkbox   │  └──────┘
 Form       │  ┌──────┐┌────────┐┌───────┐
-Popover    │  │[left]││ center ││ right │
-Progress   │  └──────┘└────────┘└───────┘
-Switch     │  Align: left
+Password   │  │[left]││ center ││ right │
+Popover    │  └──────┘└────────┘└───────┘
+Progress   │  Align: left
+Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │

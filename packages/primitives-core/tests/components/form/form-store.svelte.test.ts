@@ -246,7 +246,10 @@ describe("FormStore", () => {
 			store.registerField(field);
 			const cause = event();
 
+			const asked = vi.fn();
+			store.events.on("submit", asked);
 			store.requestSubmit(cause);
+			expect(asked).toHaveBeenCalledWith(cause);
 			expect(store.submitCount).toBe(1);
 			expect(onFormSubmit).not.toHaveBeenCalled();
 

@@ -43,6 +43,12 @@
 			"part:value": "Meter's parts show one value together: meter.reactivity, and the part contract in meter.conformance.",
 			"part:label": "Meter's parts show one value together: meter.reactivity, and the part contract in meter.conformance."
 		},
+		"password-field": {
+			"part:group": "PasswordField's parts show one password together: password-field-root, and the part contract in password-field.conformance.",
+			"part:input": "PasswordField's parts show one password together: password-field-root, and the part contract in password-field.conformance.",
+			"part:toggle": "PasswordField's parts show one password together: password-field-root, and the part contract in password-field.conformance.",
+			"part:toggle-indicator": "PasswordField's parts show one password together: password-field-root, and the part contract in password-field.conformance."
+		},
 		"progress": {
 			"part:root": "Progress's parts show one value together: progress.reactivity, and the part contract in progress.conformance.",
 			"part:track": "Progress's parts show one value together: progress.reactivity, and the part contract in progress.conformance.",

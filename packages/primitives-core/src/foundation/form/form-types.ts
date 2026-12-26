@@ -173,6 +173,8 @@ export interface FormField<T extends PlatformTypes = PlatformTypes> {
 
 /** What a form tells its controls. */
 export type FormEventMap = {
+	/** A submit was asked for, by this event of the platform; the form isn't validated yet. */
+	submit: unknown;
 	/** Every control goes back to its default. */
 	reset: undefined;
 };
@@ -206,7 +208,7 @@ export interface FormView<T extends PlatformTypes = PlatformTypes> {
 	requestSubmit(event: unknown): void;
 	/** Puts every control back to its default, on a platform without native resets. */
 	reset(): void;
-	/** Tells the controls of a `reset()`. */
+	/** Tells the controls of a `requestSubmit()` and a `reset()`. */
 	readonly events: Pick<Emitter<FormEventMap>, "on">;
 }
 
