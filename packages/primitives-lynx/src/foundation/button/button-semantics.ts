@@ -17,6 +17,9 @@ function buttonTraits(selected: boolean, disabled: boolean): string {
 	return disabled ? "button,disabled" : "button";
 }
 
+/** Every way to hear a press on the element itself, on either thread: `oncatchtap`, `onlongpress`. */
+const PRESS_EVENT = /^(main-thread:)?on(catch)?(tap|longtap|longpress|mouselongpress)(capture)?$/;
+
 /**
  * The keys a button has answered. A part rendered as another passes its handlers down: the innermost
  * button presses, which runs the `ontap` of both, and the outer one leaves the key alone.
@@ -47,7 +50,11 @@ export function useButton(options: () => ButtonOptions): Button {
 				"accessibility-element": true,
 				"accessibility-traits": buttonTraits(selected, disabled),
 			};
-			if (disabled) pressed.ontap = undefined;
+			if (disabled) {
+				for (const name of Object.keys(pressed)) {
+					if (PRESS_EVENT.test(name)) pressed[name] = undefined;
+				}
+			}
 			// A phone sends the page no key and focuses no view.
 			if (isPhone()) return pressed;
 			const focus: Props = {
