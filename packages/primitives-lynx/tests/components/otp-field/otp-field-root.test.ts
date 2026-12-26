@@ -60,6 +60,8 @@ describe("OTPField", () => {
 		hostApp.answer("setSelectionRange", (params) => void selected(params));
 		await fireEvent(field(), "selection", { selectionStart: 1, selectionEnd: 1 });
 		await fireEvent(field(), "selection", { selectionStart: 3, selectionEnd: 3 });
+		// A phone may tell of the caret before the character it is after.
+		await fireEvent(field(), "selection", { selectionStart: 4, selectionEnd: 4 });
 		// The caret Lynx tells of next is where it was put, and needs nothing.
 		expect(selected).toHaveBeenCalledExactlyOnceWith({ selectionStart: 3, selectionEnd: 3 });
 	});
@@ -91,5 +93,19 @@ describe("OTPField", () => {
 		});
 		expect(shown()).toBe("••__");
 		expect(screen.getByLabelText("Code")).toBe(field());
+	});
+
+	it("blocks no form while it is read-only, as the user can't complete it", async () => {
+		await render(OtpFieldDemo, { props: { value: "12", readOnly: true, required: true } });
+		await userEvent.tap(screen.getByTestId("submit"));
+		expect(text("sent")).toBe('{"code":"12"}');
+	});
+
+	it("isn't focused any more once it is disabled", async () => {
+		const { rerender } = await render(OtpFieldDemo);
+		await fireEvent(field(), "focus", { value: "" });
+		expect(root().attribute("class")).toContain("ui-focused");
+		await rerender({ disabled: true });
+		expect(root().attribute("class")).not.toContain("ui-focused");
 	});
 });

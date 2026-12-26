@@ -18,6 +18,7 @@
 		typedCharacter,
 		type OpenTUITypes,
 	} from "../../foundation/kernel/index.js";
+	import { readPressKey } from "../../foundation/press/index.js";
 	import { OTPFieldRootContext } from "./otp-field-context.js";
 	import type { OTPFieldInputProps, OTPFieldInputState } from "./otp-field-types.js";
 
@@ -40,7 +41,7 @@
 	const NOT_PREVENTED = { prevented: false };
 
 	function onKeyDown(key: KeyEvent) {
-		if (key.name === "return") {
+		if (readPressKey(key) === "enter") {
 			form.requestSubmit(key);
 			return;
 		}

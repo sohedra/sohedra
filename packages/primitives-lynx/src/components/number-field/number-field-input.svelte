@@ -29,8 +29,9 @@
 
 	// 3. Shared behaviours
 	const attachInput = useFieldInput(numberField, {
-		missing: () => numberField.required && numberField.value === null,
-		mismatch: () => numberField.mismatch,
+		// The user can't change a read-only field.
+		missing: () => numberField.required && !numberField.readOnly && numberField.value === null,
+		mismatch: () => (numberField.readOnly ? undefined : numberField.mismatch),
 		focus: lynxPlatform.focus.focus,
 	});
 	const record = useFocusRecord();

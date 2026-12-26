@@ -69,4 +69,15 @@ describe("RadioGroup", () => {
 		keys.pressEnter();
 		expect(await frame()).toContain('{"size":"small"}');
 	});
+
+	it("blocks its form when its value is none of its radios", async () => {
+		const { keys, focus, frame } = await draw({
+			required: true,
+			value: "medium",
+			sizes: ["small", "large"],
+		});
+		focus("submit");
+		keys.pressEnter();
+		expect(await frame()).toContain("Choose one");
+	});
 });

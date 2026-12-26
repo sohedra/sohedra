@@ -82,4 +82,11 @@ describe("OTPField", () => {
 	it("shows bullets with mask", async () => {
 		expect(await (await draw({ value: "12", mask: true })).slots()).toBe("• •");
 	});
+
+	it("blocks no form while it is read-only, and submits with the keypad's Enter", async () => {
+		const { keys, focus, frame } = await draw({ value: "12", readOnly: true, required: true });
+		focus("slot-0");
+		keys.pressKey("\u001b[57414u");
+		expect(await frame()).toContain('{"code":"12"}');
+	});
 });

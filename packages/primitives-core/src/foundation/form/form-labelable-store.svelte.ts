@@ -17,8 +17,8 @@ export class LabelableStore implements LabelableView {
 	/** The first description's and the first error's ids; the others are in `#messageIds`. */
 	readonly #description: ClaimedValue<string>;
 	readonly #error: ClaimedValue<string>;
-	/** What a press on the label does, claimed by the control. */
-	readonly #press = new ClaimedValue<LabelPress>();
+	/** What a press on the label does, by the controls that claimed it, in their order. */
+	readonly #presses = new Map<object, LabelPress>();
 	#controlId: string | null | undefined = $state();
 	#messageIds: readonly string[] = $state.raw([]);
 
@@ -33,7 +33,16 @@ export class LabelableStore implements LabelableView {
 	/** Where a Field.Error claims its id while it shows: the first takes the reserved one. */
 	readonly errorClaim: ClaimSlot<string>;
 	/** Where a control claims what a press on its label does. */
-	readonly pressClaim: ClaimSlot<LabelPress> = this.#press;
+	readonly pressClaim: ClaimSlot<LabelPress> = {
+		claim: (control, press) => {
+			this.#presses.set(control, press);
+			return () => {
+				if (this.#presses.get(control) === press) {
+					this.#presses.delete(control);
+				}
+			};
+		},
+	};
 
 	/** Pure: reads no context. */
 	constructor(deps: LabelableStoreDeps) {
@@ -79,9 +88,10 @@ export class LabelableStore implements LabelableView {
 	}
 
 	// 4. Intents
-	/** The label was pressed: does what the control claimed. */
+	/** The label was pressed: does what the first control in it claimed. */
 	press = (event: unknown): void => {
-		this.#press.current?.(event);
+		const [first] = this.#presses.values();
+		first?.(event);
 	};
 
 	/**

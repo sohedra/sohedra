@@ -121,6 +121,8 @@ export interface RadioGroupView<T extends PlatformTypes = PlatformTypes> {
 	radioChanged(): void;
 	/** A radio's hidden input joined the group; returns its removal. */
 	addInput(input: T["element"], view: RadioInputView): () => void;
+	/** Whether one of the radios is checked: a value that is no radio's checks none. */
+	hasCheckedRadio(): boolean;
 	/** A radio's hidden input may become the group's input. */
 	offerInput(input: T["element"]): void;
 }
