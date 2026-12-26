@@ -9,7 +9,7 @@ import {
 } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
-import { startTransition } from "../../kit/kit-animations.js";
+import { startTransitions } from "../../kit/kit-animations.js";
 import CollapsibleDemo from "./fixtures/collapsible-demo.svelte";
 
 const trigger = () => screen.getByTestId("trigger");
@@ -36,7 +36,7 @@ describe("Collapsible.Panel", () => {
 		expect(screen.queryByTestId("panel")).toBeNull();
 		await userEvent.tap(trigger());
 		expect(classes(panel())).toContain("ui-starting-style");
-		startTransition(panel());
+		startTransitions();
 		await layOut(panel());
 		await expect.poll(() => classes(panel())).not.toContain("ui-starting-style");
 		expect(height(panel())).toBe("40px");
@@ -49,7 +49,7 @@ describe("Collapsible.Panel", () => {
 		await opened();
 		await layOut(panel(), { height: 60 });
 		const closing = panel();
-		startTransition(closing);
+		startTransitions();
 		await userEvent.tap(trigger());
 		expect(height(closing)).toBe("60px");
 		await expect.poll(() => classes(closing)).toContain("ui-ending-style");
@@ -61,7 +61,7 @@ describe("Collapsible.Panel", () => {
 
 	it("keeps its size when its content only moves", async () => {
 		await opened();
-		startTransition(panel());
+		startTransitions();
 		await userEvent.tap(trigger());
 		await layOut(panel(), { height: 39.8, top: 12 });
 		expect(height(panel())).toBe("40px");
@@ -73,7 +73,7 @@ describe("Collapsible.Panel", () => {
 		await userEvent.tap(trigger());
 		await expect.poll(() => kept.style("display")).toBe("none");
 		await layOut(kept, { height: 0 });
-		startTransition(kept);
+		startTransitions();
 		await userEvent.tap(trigger());
 		expect(kept.style("display")).toBeUndefined();
 		expect(height(kept)).toBe("40px");

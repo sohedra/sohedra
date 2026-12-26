@@ -50,7 +50,10 @@ export interface CollapsibleRootProps extends SohedraComponentProps<
 	disabled?: boolean | undefined;
 }
 
-/** The props of Collapsible.Trigger. Lynx has no native button (`nativeButton`). */
+/**
+ * The props of Collapsible.Trigger. Lynx has no native button (`nativeButton`), and no way to tell a screen
+ * reader that the panel is open.
+ */
 export interface CollapsibleTriggerProps extends SohedraComponentProps<
 	PressableAttributes<LynxElements["view"]>,
 	CollapsibleTriggerState
@@ -62,7 +65,11 @@ export interface CollapsibleTriggerProps extends SohedraComponentProps<
 	disabled?: boolean | undefined;
 }
 
-/** The props of Collapsible.Panel. Lynx has no find-in-page (`hiddenUntilFound`). */
+/**
+ * The props of Collapsible.Panel. Lynx has no find-in-page (`hiddenUntilFound`). Its content sits in a view
+ * of its own, whose size the panel's variables hold: give padding and a layout to a view inside, as
+ * the variables don't count the panel's own.
+ */
 export interface CollapsiblePanelProps extends SohedraComponentProps<
 	LynxElements["view"],
 	CollapsiblePanelState

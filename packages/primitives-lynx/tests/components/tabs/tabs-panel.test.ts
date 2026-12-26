@@ -1,5 +1,5 @@
 // Tabs.Panel on Lynx: only the active tab's panel renders, and a kept panel is hidden.
-import { render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
+import { hostApp, render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
 import TabsDemo from "./fixtures/tabs-demo.svelte";
@@ -30,5 +30,12 @@ describe("Tabs.Panel", () => {
 		expect(panels()).toEqual(all);
 		expect(screen.getByText("third panel")).toBeOnTheScreen();
 		expect(first).toHaveStyle({ display: "none" });
+	});
+
+	it("leaves at once, also while Lynx hasn't said whether it animates", async () => {
+		await render(TabsDemo);
+		hostApp.answer("boundingClientRect", () => new Promise(() => {}));
+		await userEvent.tap(screen.getByTestId("three"));
+		expect(panels()).toEqual(["panel-three"]);
 	});
 });

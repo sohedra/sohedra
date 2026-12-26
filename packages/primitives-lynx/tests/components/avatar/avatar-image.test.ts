@@ -5,6 +5,7 @@ import { fireEvent, render, screen, type ScreenElement } from "@sohedra/svelte-l
 import { describe, expect, it } from "vitest";
 
 import type { ImageLoadingStatus } from "../../../src/index.js";
+import { startTransitions } from "../../kit/kit-animations.js";
 import AvatarDemo from "./fixtures/avatar-demo.svelte";
 
 /** The image, which `screen` leaves out while it is hidden from a screen reader. */
@@ -39,6 +40,26 @@ describe("Avatar.Image", () => {
 		await expect.poll(() => image(refs)).toBeNull();
 		expect(statuses).toEqual(["loading", "error"]);
 		expect(screen.getByTestId("fallback")).toHaveTextContent("AB");
+	});
+
+	it("hears nothing more of the picture before the last", async () => {
+		const { statuses, rerender } = await draw({ src: "a.png", keepMounted: true });
+		const first = hiddenImage();
+		await rerender({ src: "b.png" });
+		expect(hiddenImage()).not.toBe(first);
+		expect(statuses).toEqual(["loading"]);
+	});
+
+	it("stays while it animates out, once it has no picture any more", async () => {
+		const { statuses, refs, rerender } = await draw();
+		await fireEvent(hiddenImage(), "load", { width: 10, height: 10 });
+		startTransitions();
+		await rerender({ src: undefined });
+		await expect.poll(() => statuses.at(-1)).toBe("error");
+		await new Promise((resolve) => setTimeout(resolve, 60));
+		expect(image(refs)).not.toBeNull();
+		await fireEvent(hiddenImage(), "transitionend");
+		await expect.poll(() => image(refs)).toBeNull();
 	});
 
 	it("has an error without a source", async () => {

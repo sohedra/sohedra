@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
-import { startTransition } from "../../kit/kit-animations.js";
+import { startTransitions } from "../../kit/kit-animations.js";
 import AccordionDemo from "./fixtures/accordion-demo.svelte";
 
 describe("Accordion.Panel", () => {
@@ -10,7 +10,7 @@ describe("Accordion.Panel", () => {
 		await render(AccordionDemo);
 		await userEvent.tap(screen.getByTestId("one-trigger"));
 		const panel = screen.getByTestId("one-panel");
-		startTransition(panel);
+		startTransitions();
 		await fireEvent.layout(panel.children[0]!, { left: 0, top: 0, width: 200, height: 40 });
 		expect(panel.style("--accordion-panel-height")).toBe("40px");
 		expect(panel.style("--accordion-panel-width")).toBe("200px");

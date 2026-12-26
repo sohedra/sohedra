@@ -7,19 +7,23 @@ import type { EnglishNumberOptions, NumberPart } from "./kernel-types.js";
 /** What `Intl` groups by: three digits from the end. */
 const GROUP = 3;
 
-function warnOfTheRest(
-	locales: unknown,
-	{ style, notation, maximumSignificantDigits }: EnglishNumberOptions,
-) {
+/** The options read below, with the values of them that it formats. */
+const KNOWN: Readonly<Record<string, (value: unknown) => boolean>> = {
+	style: (value) => value === "decimal" || value === "percent",
+	notation: (value) => value === "standard",
+	minimumFractionDigits: () => true,
+	maximumFractionDigits: () => true,
+	useGrouping: (value) => [true, false, "auto", "always"].includes(value as string | boolean),
+};
+
+function warnOfTheRest(locales: unknown, options: EnglishNumberOptions) {
 	const [language = "en"] = [locales].flat().filter((tag) => typeof tag === "string");
 	const isKnown =
 		/^en\b/i.test(language) &&
-		(style === undefined || style === "decimal" || style === "percent") &&
-		(notation === undefined || notation === "standard") &&
-		maximumSignificantDigits === undefined;
+		Object.entries(options).every(([name, value]) => value === undefined || KNOWN[name]?.(value));
 	if (isKnown) return;
 	warn(
-		"Lynx has no Intl, so numbers are formatted as plain English ones.",
+		"Lynx has no Intl, so numbers are formatted as plain English ones, and other options do nothing.",
 		"Give Sohedra a formatter with `setLocale` for other languages, currencies and units.",
 	);
 }
