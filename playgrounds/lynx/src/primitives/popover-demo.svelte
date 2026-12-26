@@ -1,0 +1,26 @@
+<script lang="ts">
+	import { Popover } from "@sohedra/primitives-lynx/popover";
+
+	let lastChange = $state("none");
+	const button = "margin-top: 12px; padding: 12px; border-radius: 8px; background-color: #ff3e00";
+	const popup = "width: 220px; padding: 16px; border-radius: 12px; background-color: #ffffff";
+</script>
+
+<text>Last change: {lastChange}</text>
+<Popover.Root
+	onOpenChange={(open, { reason }) => (lastChange = `${open ? "opened" : "closed"} by ${reason}`)}
+>
+	<Popover.Trigger style={button}
+		><text style="color: #ffffff">Open the popover</text></Popover.Trigger
+	>
+	<Popover.Portal>
+		<Popover.Backdrop style="background-color: rgba(0, 0, 0, 0.3)" />
+		<Popover.Positioner side="bottom" sideOffset={8}>
+			<Popover.Popup style={popup}>
+				<Popover.Title><text style="font-weight: bold">Notifications</text></Popover.Title>
+				<Popover.Description><text>You are all caught up.</text></Popover.Description>
+				<Popover.Close style={button}><text style="color: #ffffff">Close</text></Popover.Close>
+			</Popover.Popup>
+		</Popover.Positioner>
+	</Popover.Portal>
+</Popover.Root>

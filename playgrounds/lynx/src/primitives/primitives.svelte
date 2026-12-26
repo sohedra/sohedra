@@ -1,0 +1,78 @@
+<!-- A list of the primitives' demos, and the one picked. -->
+<script lang="ts">
+	import {
+		DirectionProvider,
+		keepPage,
+		keepScroll,
+		type TextDirection,
+	} from "@sohedra/primitives-lynx";
+
+	import PopoverDemo from "./popover-demo.svelte";
+	import SwitchDemo from "./switch-demo.svelte";
+	import TabsDemo from "./tabs-demo.svelte";
+
+	const demos = [
+		{ name: "Popover", Demo: PopoverDemo },
+		{ name: "Switch", Demo: SwitchDemo },
+		{ name: "Tabs", Demo: TabsDemo },
+	];
+
+	let picked: (typeof demos)[number] | null = $state.raw(null);
+	let direction: TextDirection = $state("ltr");
+</script>
+
+<scroll-view
+	class="page"
+	scroll-orientation="vertical"
+	onlayoutchange={keepPage}
+	onscroll={keepScroll}
+	onscrollend={keepScroll}
+>
+	<text class="title" accessibility-traits="header">{picked?.name ?? "Primitives"}</text>
+	{#if picked}
+		<view
+			class="link"
+			accessibility-element={true}
+			accessibility-traits="button"
+			ontap={() => (picked = null)}><text class="link-text">All demos</text></view
+		>
+		<view
+			class="link"
+			accessibility-element={true}
+			accessibility-traits="button"
+			ontap={() => (direction = direction === "ltr" ? "rtl" : "ltr")}
+			><text class="link-text">Direction: {direction}</text></view
+		>
+		<DirectionProvider {direction}><picked.Demo /></DirectionProvider>
+	{:else}
+		{#each demos as demo (demo.name)}
+			<view
+				class="link"
+				accessibility-element={true}
+				accessibility-traits="button"
+				ontap={() => (picked = demo)}><text class="link-text">{demo.name}</text></view
+			>
+		{/each}
+	{/if}
+</scroll-view>
+
+<style>
+	.page {
+		width: 100%;
+		height: 100%;
+		padding: 64px 24px;
+		background-color: #ffffff;
+	}
+	.title {
+		margin-bottom: 12px;
+		font-size: 24px;
+		font-weight: bold;
+	}
+	.link {
+		padding: 14px 0;
+	}
+	.link-text {
+		font-size: 17px;
+		color: #c2410c;
+	}
+</style>
