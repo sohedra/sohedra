@@ -1,9 +1,23 @@
 // useButton in the terminal: a click that ends on the box presses it, and so do Enter and Space,
 // the user's onPress before the part's; a disabled one hears none of them.
+import { KeyEvent } from "@opentui/core";
 import { describe, expect, it } from "vitest";
 
 import { drawn } from "../../kit/kit-app.js";
 import ButtonPress from "./fixtures/button-press.svelte";
+
+/** Enter, as OpenTUI parses it. */
+const ENTER = {
+	name: "return",
+	ctrl: false,
+	meta: false,
+	shift: false,
+	option: false,
+	sequence: "\r",
+	number: false,
+	raw: "\r",
+	source: "raw",
+} as const;
 
 async function draw(props: Record<string, unknown> = {}) {
 	const heard: string[] = [];
@@ -39,6 +53,17 @@ describe("useButton", () => {
 		setup.mockInput.pressKey(" ");
 		setup.mockInput.pressKey("a");
 		expect(heard).toEqual(["user", "own", "user", "own"]);
+	});
+
+	it("presses once while a key is held", async () => {
+		const { heard, box } = await draw();
+		const held = (repeated: boolean) =>
+			new KeyEvent({ ...ENTER, repeated, eventType: "press" } as ConstructorParameters<
+				typeof KeyEvent
+			>[0]);
+		box.onKeyDown?.(held(false));
+		box.onKeyDown?.(held(true));
+		expect(heard).toEqual(["user", "own"]);
 	});
 
 	it("hears no press while disabled, the user's handler neither", async () => {

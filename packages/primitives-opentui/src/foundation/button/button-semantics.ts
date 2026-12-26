@@ -50,6 +50,8 @@ export function useButton(options: () => ButtonOptions): Button {
 					onKeyDown?.(key);
 					const pressKey = readPressKey(key);
 					if (disabled || key.sohedraHandlerPrevented || !pressKey) return;
+					// A held key presses once, where the terminal tells a repeat from a press.
+					if (key.repeated) return;
 					if (!pressesOnKey(pressKey, "whole", { native: false, composite })) return;
 					key.preventDefault();
 					onPress?.(key);
