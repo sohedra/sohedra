@@ -19,6 +19,7 @@
 	import SwitchDemo from "./switch-demo.svelte";
 	import TabsDemo from "./tabs-demo.svelte";
 	import ToggleDemo from "./toggle-demo.svelte";
+	import ToolbarDemo from "./toolbar-demo.svelte";
 
 	const demos = [
 		{ name: "Accordion", Demo: AccordionDemo },
@@ -33,6 +34,7 @@
 		{ name: "Switch", Demo: SwitchDemo },
 		{ name: "Tabs", Demo: TabsDemo },
 		{ name: "Toggle", Demo: ToggleDemo },
+		{ name: "Toolbar", Demo: ToolbarDemo },
 	];
 
 	let picked: (typeof demos)[number] | null = $state.raw(null);

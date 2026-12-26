@@ -24,6 +24,7 @@
 	import RadioWrapper from "../../components/radio/fixtures/radio-wrapper.svelte";
 	import SwitchThumbWrapper from "../../components/switch/fixtures/switch-thumb-wrapper.svelte";
 	import TabsWrapper from "../../components/tabs/fixtures/tabs-wrapper.svelte";
+	import ToolbarWrapper from "../../components/toolbar/fixtures/toolbar-wrapper.svelte";
 	import type { ConformanceWrapper, ConformanceWrapperProps } from "../conformance-part.js";
 
 	// Each of Lynx's threads has its own copy of a component, so a test names the part and the
@@ -45,6 +46,7 @@
 		popover: PopoverWrapper,
 		"switch-thumb": SwitchThumbWrapper,
 		tabs: TabsWrapper,
+		toolbar: ToolbarWrapper,
 	};
 
 	let {

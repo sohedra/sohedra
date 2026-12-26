@@ -23,5 +23,6 @@ export * from "./components/switch/index.js";
 export * from "./components/tabs/index.js";
 export * from "./components/toggle-group/index.js";
 export * from "./components/toggle/index.js";
+export * from "./components/toolbar/index.js";
 export { keepPage, keepScroll, setLocale } from "./foundation/kernel/index.js";
 export type { LocaleSettings } from "./foundation/kernel/index.js";

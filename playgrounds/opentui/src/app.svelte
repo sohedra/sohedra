@@ -13,6 +13,7 @@
 	import SwitchDemo from "./primitives/switch-demo.svelte";
 	import TabsDemo from "./primitives/tabs-demo.svelte";
 	import ToggleDemo from "./primitives/toggle-demo.svelte";
+	import ToolbarDemo from "./primitives/toolbar-demo.svelte";
 
 	const demos = [
 		{ name: "Accordion", Demo: AccordionDemo },
@@ -26,6 +27,7 @@
 		{ name: "Switch", Demo: SwitchDemo },
 		{ name: "Tabs", Demo: TabsDemo },
 		{ name: "Toggle", Demo: ToggleDemo },
+		{ name: "Toolbar", Demo: ToolbarDemo },
 	];
 </script>
 

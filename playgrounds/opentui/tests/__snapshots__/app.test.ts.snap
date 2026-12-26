@@ -12,7 +12,7 @@ Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
+Toolbar    │
            │
            │
            │
@@ -35,7 +35,7 @@ Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
+Toolbar    │
            │
            │
            │
@@ -58,7 +58,7 @@ Progress   │  ( ) Medium, sold out
 Switch     │  ( ) Large
 Tabs       │  Small
 Toggle     │
-           │
+Toolbar    │
            │
            │
            │
@@ -81,7 +81,7 @@ Progress   │
 Switch     │  Send  Clear
 Tabs       │  Nothing sent
 Toggle     │
-           │
+Toolbar    │
            │
            │
            │
@@ -104,7 +104,7 @@ Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
+Toolbar    │
            │
            │
            │
@@ -127,7 +127,7 @@ Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
+Toolbar    │
            │
            │
            │
@@ -150,7 +150,7 @@ Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
+Toolbar    │
            │
            │
            │
@@ -173,7 +173,7 @@ Progress   │
 Switch     │  1,234.5
 Tabs       │
 Toggle     │
-           │
+Toolbar    │
            │
            │
            │
@@ -196,7 +196,7 @@ Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
+Toolbar    │
            │
            │
            │
@@ -219,7 +219,7 @@ Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
+Toolbar    │
            │
            │
            │
@@ -242,7 +242,30 @@ Progress   │
 Switch     │
 Tabs       │
 Toggle     │
+Toolbar    │
            │
+           │
+           │
+           │
+           │
+           │
+           │
+           │"
+`;
+
+exports[`draws the Toolbar demo 1`] = `
+"Accordion  │  Undo   B   I   12    Help
+Button     │  Pressed: nothing
+Checkbox   │
+Form       │
+OTP        │
+Password   │
+Popover    │
+Progress   │
+Switch     │
+Tabs       │
+Toggle     │
+Toolbar    │
            │
            │
            │

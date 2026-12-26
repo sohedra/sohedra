@@ -23,7 +23,7 @@ export function useRovingFocusItem<Metadata>(
 
 	function onkeydown(event: LynxKeyEvent) {
 		const move = readMove(event);
-		const index = move && roving.move(move, { textInput: null });
+		const index = move && roving.move(move, { textInput: options().caret?.() ?? null });
 		if (index == null) return;
 		const next = roving.collection.elementAt(index);
 		if (next) lynxPlatform.focus.focus(next);

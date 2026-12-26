@@ -56,6 +56,7 @@ it.each([
 	"Switch",
 	"Tabs",
 	"Toggle",
+	"Toolbar",
 ])("draws the %s demo", async (name) => {
 	setup = await createTestRenderer({ width: 70, height: 20 });
 	await render(App, { renderer: setup.renderer });

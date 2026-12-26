@@ -14,6 +14,7 @@
 		Part,
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
+	import { ToolbarGroupContext, ToolbarRootContext } from "../toolbar/toolbar-context.js";
 	import { ToggleGroupContext } from "./toggle-group-context.js";
 	import type { ToggleGroupProps } from "./toggle-group-types.js";
 
@@ -40,8 +41,9 @@
 				() => value,
 				(next) => (value = next),
 			),
-			toolbar: null,
-			toolbarGroup: null,
+			// In a toolbar, the group's toggles are its items.
+			toolbar: ToolbarRootContext.getOr(null),
+			toolbarGroup: ToolbarGroupContext.getOr(null),
 			order: lynxPlatform.order,
 		},
 	);

@@ -44,5 +44,5 @@ Which primitives package has which component, made from their `src/components/` 
 | toast              | yes    | yes   |        |           |
 | toggle             | yes    | yes   | yes    | yes       |
 | toggle-group       | yes    | yes   | yes    | yes       |
-| toolbar            | yes    | yes   |        |           |
+| toolbar            | yes    | yes   | yes    | yes       |
 | tooltip            | yes    | yes   |        |           |

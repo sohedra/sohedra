@@ -144,6 +144,10 @@ const EXEMPTIONS: Record<string, string> = {
 		"todo: NavigationMenu.Link has no store to own its `CollectionItem` (refactor unit 8 report).",
 	"packages/primitives-web/src/components/navigation-menu/navigation-menu-trigger.svelte#block-built":
 		"todo: NavigationMenu.Trigger's store doesn't own its `CollectionItem` yet (refactor unit 8 report).",
+	"packages/primitives-lynx/src/components/toolbar/toolbar-link.svelte#block-built":
+		"Toolbar.Link is a listed exception with no store (primitives-core/ARCHITECTURE.md § Exceptions); its item stays in the part.",
+	"packages/primitives-opentui/src/components/toolbar/toolbar-link.svelte#block-built":
+		"Toolbar.Link is a listed exception with no store (primitives-core/ARCHITECTURE.md § Exceptions); its item stays in the part.",
 	"packages/primitives-web/src/components/toolbar/toolbar-link.svelte#block-built":
 		"Toolbar.Link is a listed exception with no store (primitives-core/ARCHITECTURE.md § Exceptions); its item stays in the part.",
 	"packages/primitives-web/src/components/select/select-group.svelte#block-built":

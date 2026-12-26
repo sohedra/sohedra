@@ -33,7 +33,8 @@ export type ConformanceWrapper =
 	| "radio"
 	| "radio-group"
 	| "switch-thumb"
-	| "tabs";
+	| "tabs"
+	| "toolbar";
 
 /** A part as the conformance suite sees it. */
 export interface ConformanceSetup<State> {

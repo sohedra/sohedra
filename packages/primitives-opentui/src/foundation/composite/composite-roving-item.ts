@@ -24,7 +24,7 @@ export function useRovingFocusItem<Metadata>(
 
 	function onKeyDown(key: KeyEvent) {
 		const move = readMove(key);
-		const index = move && roving.move(move, { textInput: null });
+		const index = move && roving.move(move, { textInput: options().caret?.() ?? null });
 		if (index == null) return;
 		key.preventDefault();
 		roving.collection.elementAt(index)?.focus();

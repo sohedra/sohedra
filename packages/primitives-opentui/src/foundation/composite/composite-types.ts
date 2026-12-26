@@ -1,6 +1,6 @@
 import type { KeyEvent } from "@opentui/core";
 import type { CollectionItem } from "@sohedra/primitives-core/foundation/collection";
-import type { RovingFocus } from "@sohedra/primitives-core/foundation/composite";
+import type { CaretPosition, RovingFocus } from "@sohedra/primitives-core/foundation/composite";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import type { ItemOwnFacts } from "../collection/index.js";
@@ -16,6 +16,8 @@ export interface RovingFocusItemView<Metadata> {
 
 /** What an item tells its roving tab stop, beyond what its box shows. */
 export interface RovingFocusItemOptions extends ItemOwnFacts {
+	/** The caret of a text field, which keeps the keys that move it until it is at an end. */
+	readonly caret?: (() => CaretPosition | null) | undefined;
 	/** Focus landed on the item, after it took the tab stop. */
 	readonly onFocus?: (() => void) | undefined;
 }
