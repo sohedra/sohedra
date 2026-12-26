@@ -361,6 +361,9 @@ importers:
         specifier: ^1.4.0
         version: 1.4.0
     devDependencies:
+      '@lynx-js/node-lynx':
+        specifier: ^0.1.5
+        version: 0.1.5
       '@lynx-js/types':
         specifier: 4.5.0
         version: 4.5.0
@@ -863,6 +866,20 @@ packages:
   '@lynx-js/lynx-xml@0.4.0':
     resolution: {integrity: sha512-fbU6oV0qw+B/t29RC2NFdNds72H8mzIsy0T18PK2fKTUo5fVnogtx8qKVXdQDZ2F97cMeSOtdTw5h7Zszk1RRw==}
     engines: {node: '>=20.19.0'}
+    hasBin: true
+
+  '@lynx-js/node-lynx-darwin-arm64@0.1.5':
+    resolution: {integrity: sha512-sfdN+XldYq/Vjlft+GRrXgL39Uiw9RS/ha2vp4d1KhaJv3G0/HU9A2z4MUMa86jBUMPJW6pbY2LFiTN47qYJ9g==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@lynx-js/node-lynx-linux-x64@0.1.5':
+    resolution: {integrity: sha512-ovpfAxPuHL/yqWZxLt6o5D/+D6J+S7K/qz9gD5PqLu87HsEX+NUauKtj4o1XdQTx2UEyfEWDc/JUca79lOTBHg==}
+    cpu: [x64]
+    os: [linux]
+
+  '@lynx-js/node-lynx@0.1.5':
+    resolution: {integrity: sha512-koZPp6qxNgevsvd1hf0D93rzMWhaAOesd+2lkWaHJwlC5cVuTMUUq7Q8ptmVUwykgVUXl1h5dkebkSc0crzmtw==}
     hasBin: true
 
   '@lynx-js/qrcode-rsbuild-plugin@0.7.5':
@@ -4102,6 +4119,17 @@ snapshots:
     dependencies:
       entities: 8.1.0
       htmlparser2: 12.0.0
+
+  '@lynx-js/node-lynx-darwin-arm64@0.1.5':
+    optional: true
+
+  '@lynx-js/node-lynx-linux-x64@0.1.5':
+    optional: true
+
+  '@lynx-js/node-lynx@0.1.5':
+    optionalDependencies:
+      '@lynx-js/node-lynx-darwin-arm64': 0.1.5
+      '@lynx-js/node-lynx-linux-x64': 0.1.5
 
   '@lynx-js/qrcode-rsbuild-plugin@0.7.5(@lynx-js/rspeedy@0.19.3(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)(core-js@3.51.0)(csso@5.0.5)(lightningcss@1.33.0)(tslib@2.9.1)(typescript@7.1.2)(webpack@5.113.0(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.35)(svgo@4.1.0)))(@rsbuild/core@2.3.3(core-js@3.51.0))':
     optionalDependencies:

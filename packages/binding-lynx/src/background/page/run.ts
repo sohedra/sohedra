@@ -58,6 +58,8 @@ export class RunBackground {
 	private readonly tree: ElementTreeBackground;
 	/** It waits for the main thread's first frame; once started, what it queues goes out by itself. */
 	private state: "new" | "waiting" | "started" | "ended" = "new";
+	/** What waits for the first frame's elements, in order. */
+	private readonly early: (() => void)[] = [];
 	private app: PageProps | undefined;
 	/** What `mount` mounted and nothing took away. */
 	private readonly mountedBeside = new Set<PageProps>();
@@ -109,6 +111,15 @@ export class RunBackground {
 		}
 	}
 
+	/** Calls `step` once the background knows the elements on screen: at once, but for a run that waits. */
+	whenElementsAreKnown(step: () => void): void {
+		if (this.state === "waiting") {
+			this.early.push(step);
+		} else {
+			step();
+		}
+	}
+
 	/** The first frame is on screen, drawn from `markup`: a run that waits takes it over. */
 	hydrate(markup: string): void {
 		if (this.state !== "waiting") return;
@@ -118,6 +129,9 @@ export class RunBackground {
 				this.send();
 			}
 			this.state = "started";
+			for (const step of this.early.splice(0)) {
+				step();
+			}
 			this.tree.hydration.matchRowsWhenIdle((turn) => {
 				this.globals.setTimeout(() => guard(this.lynx, turn), 0);
 			});

@@ -73,6 +73,14 @@ it("fails for a config without a default export", async () => {
 	empty.remove();
 });
 
+it("fails for the web, which has a bundle format of its own", async () => {
+	const web = new TestApp({ "src/main.ts": "" });
+	await expect(web.build("production", { ENVIRONMENT: "web" })).rejects.toThrow(
+		"@sohedra/svelte-lynx doesn't build for the web",
+	);
+	web.remove();
+});
+
 it("builds again with an edited config, not from the cache", async () => {
 	app.write("svelte.config.js", FILES["svelte.config.js"].replace("teal", "navy"));
 	await app.build("production", CACHED);
