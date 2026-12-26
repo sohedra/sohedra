@@ -42,7 +42,8 @@
 	};
 	const placeOf = ({ touches, changedTouches }: LynxTouchEvent) => {
 		const touch = touches[0] ?? changedTouches[0];
-		return { x: touch?.pageX ?? 0, y: touch?.pageY ?? 0 };
+		// Whole pixels: a part of one would step by a part of a step.
+		return { x: Math.round(touch?.pageX ?? 0), y: Math.round(touch?.pageY ?? 0) };
 	};
 	function ontouchstart(event: LynxTouchEvent) {
 		last = placeOf(event);

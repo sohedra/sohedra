@@ -30,4 +30,14 @@ describe("NumberField.ScrubArea", () => {
 		expect(onValueCommitted).toHaveBeenCalledOnce();
 		expect(area().attribute("class")).not.toContain("ui-scrubbing");
 	});
+
+	it("steps by whole steps, though a phone tells of parts of a pixel", async () => {
+		await render(NumberFieldDemo, { props: { defaultValue: 0, step: 0.5 } });
+		await moveTo(100);
+		await fireEvent(area(), "touchstart");
+		await moveTo(107.36);
+		await fireEvent(area(), "touchmove");
+		expect(value() % 0.5).toBe(0);
+		expect(value()).toBeGreaterThan(0);
+	});
 });
