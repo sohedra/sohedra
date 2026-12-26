@@ -16,6 +16,10 @@ binding (`@sohedra/svelte-lynx`). Private.
   web's parts do. A part renders its view with `Part`, as the web's do: its own props on the tag,
   the user's as `user`, what must stay its own in `after`, and hiding (`display: none`) with
   `hidden`.
+- **Animations** (`foundation/presence`): Lynx tells of an element's transitions and keyframes by
+  events on that element alone, and never says that an update started none. `useAnimations` asks for
+  the element's box after the update: every start has been told of by the time Lynx answers. State
+  is classes, `ui-open` or `ui-side-bottom` (`<x>-attributes.ts`), since Lynx matches no attributes.
 - **A popup's Portal draws its view in its own `<overlay>`** at the page's root
   (`foundation/portal`), never in another overlay. On a phone that view fills the screen and lets a
   tap through; the Positioner sets `event-through={false}` so the popup takes its taps.

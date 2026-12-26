@@ -1,7 +1,7 @@
 // The doc comments of CONTRIBUTING.md § Code, in the primitives' `src/`: every exported
 // function and class has a `/** … */` right above it, and so does every field of an exported
 // `…Props`, `…Deps`, `…Options` or `…State` interface (a part's public props and state, a store's or
-// building block's inputs, a call's options) and every entry of a `…DataAttributes` or
+// building block's inputs, a call's options) and every entry of a `…DataAttributes`, `…Classes` or
 // `…CssVariables` constant. The API reference is built from them.
 //
 //   node scripts/doc-comments.ts
@@ -17,7 +17,7 @@ import { sourceFiles } from "./source-files.ts";
 const EXPORT =
 	/^export\s+(?:declare\s+)?(?:(?:async\s+)?function\*?\s+([\w$]+)|(?:abstract\s+)?class\s+([\w$]+)|const\s+([\w$]+)(?:\s*:[^=]+)?\s*=\s*(?:async\s+)?(?:function\b|\(|<[\w\s,]+>\s*\(|[\w$]+\s*=>))/;
 const INTERFACE =
-	/^export\s+(?:interface\s+(\w+(?:Props|Deps|Options|State))\b|const\s+(\w+(?:DataAttributes|CssVariables))\s*=)/;
+	/^export\s+(?:interface\s+(\w+(?:Props|Deps|Options|State))\b|const\s+(\w+(?:DataAttributes|CssVariables|Classes))\s*=)/;
 const MEMBER = /^(?:readonly\s+)?(?:[\w$]+|"[^"]*"|'[^']*'|\[[^\]]+\])\??\s*[:(<]/;
 
 /** Declarations without a doc comment, keyed `<file>#<name>`, each with why, or "todo:" to fix. */

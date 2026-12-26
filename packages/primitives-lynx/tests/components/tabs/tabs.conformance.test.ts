@@ -14,6 +14,7 @@ const vertical = (extra: Record<string, unknown> = {}) => ({
 	on: { ...extra, orientation: "vertical" },
 	off: { ...extra, orientation: "horizontal" },
 	isOn: (state: { orientation: string }) => state.orientation === "vertical",
+	className: "ui-orientation-vertical",
 });
 
 describeConformance<TabsRootState>("Tabs.Root", {
@@ -32,6 +33,7 @@ describeConformance<TabsTabState>("Tabs.Tab", {
 		on: { in: "list", defaultValue: "one", value: "one" },
 		off: { in: "list", defaultValue: "one", value: null },
 		isOn: (state) => state.active,
+		className: "ui-active",
 	},
 });
 

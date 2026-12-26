@@ -6,6 +6,7 @@
 	import { partId, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 
 	import { Part } from "../../foundation/kernel/index.js";
+	import { progressStateMapping } from "./progress-attributes.js";
 	import { ProgressRootContext } from "./progress-context.js";
 	import type { ProgressLabelProps } from "./progress-types.js";
 
@@ -23,4 +24,4 @@
 	$effect(() => progress.labelId.claim({}, id));
 </script>
 
-<Part bind:ref state={progress.state} {id} user={rest} />
+<Part bind:ref state={progress.state} attrs={progressStateMapping} {id} user={rest} />

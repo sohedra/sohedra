@@ -18,6 +18,7 @@
 	import type { LynxElement } from "@sohedra/svelte-lynx";
 
 	import { keepUntransformedLayout, Part } from "../../foundation/kernel/index.js";
+	import { popupStateMapping } from "../../foundation/popup/index.js";
 	import { PopoverPositionerContext, PopoverRootContext } from "./popover-context.js";
 	import type { PopoverArrowProps } from "./popover-types.js";
 
@@ -47,6 +48,7 @@
 <Part
 	bind:ref
 	state={positioner.arrowState}
+	attrs={popupStateMapping}
 	style={place}
 	onlayoutchange={keepUntransformedLayout}
 	{@attach attach}

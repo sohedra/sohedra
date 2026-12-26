@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import { Part } from "../../foundation/kernel/index.js";
-	import { usePopupElement } from "../../foundation/popup/index.js";
+	import { usePopupElement, popupTransitionStateMapping } from "../../foundation/popup/index.js";
 	import {
 		PopoverPopupContext,
 		PopoverPositionerContext,
@@ -28,7 +28,8 @@
 <Part
 	bind:ref
 	state={positioner.popupState}
+	attrs={popupTransitionStateMapping}
 	style="overflow: visible"
-	{@attach element.attach}
+	{...element.props}
 	user={rest}
 />

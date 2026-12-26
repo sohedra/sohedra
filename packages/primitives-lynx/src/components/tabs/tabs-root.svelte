@@ -20,6 +20,7 @@
 	import { TabsStore } from "@sohedra/primitives-core/tabs";
 
 	import { lynxPlatform, Part, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { tabsStateMapping } from "./tabs-attributes.js";
 	import { TabsRootContext } from "./tabs-context.js";
 	import type { TabsRootProps } from "./tabs-types.js";
 
@@ -46,4 +47,4 @@
 	TabsRootContext.set(tabs);
 </script>
 
-<Part bind:ref state={tabs.state} user={rest} />
+<Part bind:ref state={tabs.state} attrs={tabsStateMapping} user={rest} />

@@ -8,6 +8,7 @@ describeConformance<ProgressRootState>("Progress.Root", {
 		on: { min: 0, max: 40 },
 		off: { min: 0, max: 100 },
 		isOn: (state) => state.status === "complete",
+		className: "ui-complete",
 	},
 });
 
@@ -17,6 +18,7 @@ describeConformance<ProgressRootState>("Progress.Track", {
 		on: { value: 100 },
 		off: { value: 40 },
 		isOn: (state) => state.status === "complete",
+		className: "ui-complete",
 	},
 });
 
@@ -26,6 +28,7 @@ describeConformance<ProgressRootState>("Progress.Indicator", {
 		on: { value: 100 },
 		off: { value: 40 },
 		isOn: (state) => state.status === "complete",
+		className: "ui-complete",
 	},
 });
 
@@ -36,6 +39,7 @@ describeConformance<ProgressRootState>("Progress.Value", {
 		on: { value: 100 },
 		off: { value: 40 },
 		isOn: (state) => state.status === "complete",
+		className: "ui-complete",
 	},
 });
 
@@ -45,5 +49,6 @@ describeConformance<ProgressRootState>("Progress.Label", {
 		on: { value: 100 },
 		off: { value: 40 },
 		isOn: (state) => state.status === "complete",
+		className: "ui-complete",
 	},
 });

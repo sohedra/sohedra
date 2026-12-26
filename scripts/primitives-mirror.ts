@@ -1,7 +1,8 @@
 // The platform packages mirror each other (packages/primitives-core/ARCHITECTURE.md § The mirror
 // rule): a folder two platforms have holds the same file names, a file only one platform needs is listed
 // under "mirror" in its package's exemptions.json with its reason, and a platform's measure is its
-// `<unit>-measure.ts`, implementing core's `<Unit>Measure`.
+// `<unit>-measure.ts`, implementing core's `<Unit>Measure`. Only the terminal lacks the files of styling
+// hooks, `<x>-attributes.ts`.
 //
 //   node scripts/primitives-mirror.ts
 
@@ -14,6 +15,9 @@ import { PLATFORM_PACKAGES } from "./platforms.ts";
 const BUCKETS = ["components", "foundation"];
 /** Files each folder keeps for itself: its entry, and its types, which follow its platform. */
 const OWN = (folder: string, file: string) => file === "index.ts" || file === `${folder}-types.ts`;
+/** A terminal has no styling hooks, so no file of theirs. */
+const HAS_NO_HOOKS = (pkg: string, file: string) =>
+	pkg === "primitives-opentui" && file.endsWith("-attributes.ts");
 const CORE_MEASURE =
 	/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"@sohedra\/primitives-core\/foundation\/([a-z-]+)"/g;
 
@@ -53,7 +57,7 @@ function mirrorFindings(root: string): Finding[] {
 			for (const file of files) {
 				if (OWN(name, file)) continue;
 				const missing = [...packages]
-					.filter(([, other]) => !other.includes(file))
+					.filter(([other, theirs]) => !theirs.includes(file) && !HAS_NO_HOOKS(other, file))
 					.map(([other]) => other);
 				if (missing.length === 0) continue;
 				const key = `packages/${pkg}/src/${folder}/${file}`;

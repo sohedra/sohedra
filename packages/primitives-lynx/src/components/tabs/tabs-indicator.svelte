@@ -7,6 +7,7 @@
 	import { TabsIndicatorStore } from "@sohedra/primitives-core/tabs";
 
 	import { Part, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { tabsIndicatorStateMapping } from "./tabs-attributes.js";
 	import { TabsListContext } from "./tabs-context.js";
 	import { measureActiveTab } from "./tabs-indicator-measure.js";
 	import type { TabsIndicatorProps } from "./tabs-types.js";
@@ -37,5 +38,12 @@
 </script>
 
 {#if indicator.rendered}
-	<Part bind:ref state={indicator.state} style={place} user={rest} hidden={!indicator.displayed} />
+	<Part
+		bind:ref
+		state={indicator.state}
+		attrs={tabsIndicatorStateMapping}
+		style={place}
+		user={rest}
+		hidden={!indicator.displayed}
+	/>
 {/if}

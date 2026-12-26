@@ -1,4 +1,11 @@
-// Progress's public namespace and types.
+// Progress's public namespace, types and classes.
+export {
+	ProgressIndicatorClasses,
+	ProgressLabelClasses,
+	ProgressRootClasses,
+	ProgressTrackClasses,
+	ProgressValueClasses,
+} from "./progress-attributes.js";
 export * as Progress from "./progress-parts.js";
 export type {
 	ProgressIndicatorProps,

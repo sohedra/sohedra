@@ -135,6 +135,11 @@ export type PartUserProps<State> = {
 /** An attachment on Lynx: Svelte's own type is for the DOM's elements. */
 export type ElementAttachment = (element: LynxElement) => void | (() => void);
 
+/** How a part's state maps to classes: for a key the default rule doesn't fit, its class or none. */
+export type StateAttributesMapping<State> = {
+	[Property in keyof State]?: (value: State[Property]) => string | null;
+};
+
 /** Props as Sohedra merges them: string keys, plus symbol keys for attachments. */
 export type Props = Record<PropertyKey, unknown> & {
 	class?: ClassValue | undefined;

@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
 	import { Part } from "../../foundation/kernel/index.js";
+	import { switchStateMapping } from "./switch-attributes.js";
 	import { SwitchRootContext } from "./switch-context.js";
 	import type { SwitchThumbProps } from "./switch-types.js";
 
@@ -15,4 +16,4 @@
 	const sw = SwitchRootContext.get("Switch.Thumb");
 </script>
 
-<Part bind:ref state={sw.state} user={rest} />
+<Part bind:ref state={sw.state} attrs={switchStateMapping} user={rest} />

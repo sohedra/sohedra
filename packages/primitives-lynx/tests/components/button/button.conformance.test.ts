@@ -7,5 +7,6 @@ describeConformance<ButtonState>("Button", {
 		on: { disabled: true },
 		off: { disabled: false },
 		isOn: (state) => state.disabled,
+		className: "ui-disabled",
 	},
 });

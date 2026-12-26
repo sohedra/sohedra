@@ -7,6 +7,7 @@ describeConformance<ToggleState>("Toggle", {
 		on: { defaultPressed: true },
 		off: { pressed: false },
 		isOn: (state) => state.pressed,
+		className: "ui-pressed",
 	},
 	readPress: (part) => part.text,
 });

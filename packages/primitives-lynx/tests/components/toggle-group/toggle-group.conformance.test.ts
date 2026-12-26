@@ -7,5 +7,6 @@ describeConformance<ToggleGroupState>("ToggleGroup", {
 		on: { multiple: true },
 		off: { multiple: false },
 		isOn: (state) => state.multiple,
+		className: "ui-multiple",
 	},
 });

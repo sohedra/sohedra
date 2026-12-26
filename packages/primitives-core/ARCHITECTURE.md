@@ -449,7 +449,7 @@ checks the mirrored folders and the measure role.
   list only shrinks.
 - **Public parts** and their props are the same on every platform; internals are free. A part that
   renders an element passes its state to `children` as `{ state }` on every platform, which is how a
-  platform without styling attributes (the terminal) shows it.
+  platform without styling hooks (the terminal, which has no `-attributes.ts` file) shows it.
 - **Tests:** behavior is tested in core; a platform tests its wiring and what only it has.
 
 ### Imports

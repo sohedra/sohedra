@@ -9,6 +9,7 @@
 	import type { LynxElement } from "@sohedra/svelte-lynx";
 
 	import { layout, Part, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { viewportStateMapping } from "../../foundation/position/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
 	import type { PopoverViewportProps, PopoverViewportState } from "./popover-types.js";
 
@@ -56,4 +57,4 @@
 	{#key content.contentKey}{@render children?.({ state })}{/key}
 {/snippet}
 
-<Part bind:ref state={content.state} user={rest} {body} />
+<Part bind:ref state={content.state} attrs={viewportStateMapping} user={rest} {body} />

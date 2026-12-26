@@ -22,6 +22,7 @@
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
 	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
+	import { popupStateMapping } from "../../foundation/popup/index.js";
 	import { positionFacts, positionMeasure } from "../../foundation/position/index.js";
 	import {
 		PopoverPortalContext,
@@ -157,6 +158,7 @@
 <Part
 	bind:ref
 	state={positioner.state}
+	attrs={popupStateMapping}
 	style={placedStyle}
 	onlayoutchange={keepLayout}
 	{@attach attach}

@@ -14,9 +14,9 @@
 		><text style="color: #ffffff">Open the popover</text></Popover.Trigger
 	>
 	<Popover.Portal>
-		<Popover.Backdrop style="background-color: rgba(0, 0, 0, 0.3)" />
+		<Popover.Backdrop class="fades" style="background-color: rgba(0, 0, 0, 0.3)" />
 		<Popover.Positioner side="bottom" sideOffset={8}>
-			<Popover.Popup style={popup}>
+			<Popover.Popup class="fades" style={popup}>
 				<Popover.Title><text style="font-weight: bold">Notifications</text></Popover.Title>
 				<Popover.Description><text>You are all caught up.</text></Popover.Description>
 				<Popover.Root>
@@ -36,3 +36,14 @@
 		</Popover.Positioner>
 	</Popover.Portal>
 </Popover.Root>
+
+<style>
+	:global(.fades) {
+		opacity: 1;
+		transition: opacity 200ms ease-out;
+	}
+	:global(.fades.ui-starting-style),
+	:global(.fades.ui-ending-style) {
+		opacity: 0;
+	}
+</style>

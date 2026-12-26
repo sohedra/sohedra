@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { Part } from "../../foundation/kernel/index.js";
+	import { progressStateMapping } from "./progress-attributes.js";
 	import { ProgressRootContext } from "./progress-context.js";
 	import type { ProgressIndicatorProps } from "./progress-types.js";
 
@@ -18,6 +19,7 @@
 <Part
 	bind:ref
 	state={progress.state}
+	attrs={progressStateMapping}
 	style={progress.percentageValue === null
 		? undefined
 		: `width: ${progress.percentageValue}%; height: 100%`}

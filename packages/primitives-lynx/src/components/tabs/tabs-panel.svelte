@@ -8,6 +8,8 @@
 	import type { LynxElement } from "@sohedra/svelte-lynx";
 
 	import { lynxPlatform, Part, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { usePresenceExit } from "../../foundation/presence/index.js";
+	import { tabsPanelStateMapping } from "./tabs-attributes.js";
 	import { TabsRootContext } from "./tabs-context.js";
 	import type { TabsPanelProps } from "./tabs-types.js";
 
@@ -24,12 +26,11 @@
 	});
 	panel.connect();
 
-	// 4. Own wiring
-	// No exit animations yet: a closed panel unmounts at once.
-	$effect(() => {
-		if (!panel.presence.open) panel.presence.complete();
-	});
+	// 3. Shared behaviours
+	// The closed panel stays mounted until its exit animations finish.
+	const exit = usePresenceExit(panel.presence);
 
+	// 4. Own wiring
 	function attach(node: LynxElement) {
 		// The panel stays registered while attached, so the root orders the panels.
 		$effect(() =>
@@ -44,5 +45,13 @@
 </script>
 
 {#if panel.rendered}
-	<Part bind:ref state={panel.state} {@attach attach} user={rest} hidden={panel.hidden} />
+	<Part
+		bind:ref
+		state={panel.state}
+		attrs={tabsPanelStateMapping}
+		{...exit.props}
+		{@attach attach}
+		user={rest}
+		hidden={panel.hidden}
+	/>
 {/if}

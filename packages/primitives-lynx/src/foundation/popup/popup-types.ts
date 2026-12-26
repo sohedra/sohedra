@@ -1,6 +1,5 @@
 import type { Platform } from "@sohedra/primitives-core/foundation/kernel";
 import type { HANDLE_STORE, PopupStoreDeps } from "@sohedra/primitives-core/foundation/popup";
-import type { LynxElement } from "@sohedra/svelte-lynx";
 
 import type { LynxTypes, Props } from "../kernel/index.js";
 
@@ -11,8 +10,8 @@ export type PopupRootDeps = Omit<PopupStoreDeps<LynxTypes>, "open" | "platform">
 
 /** What `usePopupElement` returns. */
 export interface PopupElement {
-	/** Hands the popup's element to its store, for `{@attach}`. */
-	readonly attach: (element: LynxElement) => () => void;
+	/** For the popup's element: its handover to the store, and what hears its animations. */
+	readonly props: Props;
 }
 
 /** A handle as a trigger reads it: the store of the Root attached to it, else an inert one. */

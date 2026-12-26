@@ -18,6 +18,7 @@
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
 	import { Part, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { switchStateMapping } from "./switch-attributes.js";
 	import { SwitchRootContext } from "./switch-context.js";
 	import type { SwitchRootChangeEventDetails, SwitchRootProps } from "./switch-types.js";
 
@@ -75,6 +76,7 @@
 <Part
 	bind:ref
 	state={sw.state}
+	attrs={switchStateMapping}
 	accessibility-role-description="switch"
 	{ontap}
 	user={rest}

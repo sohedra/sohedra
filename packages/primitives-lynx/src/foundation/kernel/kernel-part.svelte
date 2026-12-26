@@ -20,7 +20,14 @@
 	import { mergePropsN } from "./kernel-merged-props.js";
 	import { lynxPlatform } from "./kernel-platform.js";
 	import { attachRef } from "./kernel-ref.js";
-	import type { PartUserProps, Props, PropsInput, RenderProps } from "./kernel-types.js";
+	import { getStateClasses } from "./kernel-state-attributes.js";
+	import type {
+		PartUserProps,
+		Props,
+		PropsInput,
+		RenderProps,
+		StateAttributesMapping,
+	} from "./kernel-types.js";
 
 	// The part's own props, written on the tag. An attachment among them must be a stable function
 	// from the part's script: an inline arrow would detach and attach again on every merge.
@@ -35,6 +42,8 @@
 		tag?: "view" | "text" | undefined;
 		/** The part's public state: the `render` snippet and `children` receive it. */
 		state: State;
+		/** The mapping from state to classes: a job's or the component's `…StateMapping`. */
+		attrs?: StateAttributesMapping<State> | undefined;
 		/** The user's element binding (`bind:ref`). */
 		ref?: LynxElement | null | undefined;
 		user: PartUserProps<State>;
@@ -55,6 +64,7 @@
 	let {
 		tag = "view",
 		state,
+		attrs,
 		ref = $bindable(null),
 		user,
 		after,
@@ -87,7 +97,13 @@
 		attributes.class = typeof classProp === "function" ? classProp(state) : classProp;
 		attributes.style =
 			(typeof styleProp === "function" ? styleProp(state) : styleProp) ?? undefined;
-		const sources: PropsInput[] = [own as Props, refProps as Props, attributes];
+		const stateClasses = getStateClasses(state, attrs);
+		const sources: PropsInput[] = [
+			stateClasses === "" ? undefined : { class: stateClasses },
+			own as Props,
+			refProps as Props,
+			attributes,
+		];
 		const merged = mergePropsN(
 			Array.isArray(after) ? sources.concat(after) : [...sources, after as PropsInput],
 		);

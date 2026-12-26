@@ -8,6 +8,7 @@
 	import { ProgressStore } from "@sohedra/primitives-core/progress";
 
 	import { lynxPlatform, Part, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { progressStateMapping } from "./progress-attributes.js";
 	import { ProgressRootContext } from "./progress-context.js";
 	import type { ProgressRootProps } from "./progress-types.js";
 
@@ -43,6 +44,7 @@
 <Part
 	bind:ref
 	state={progress.state}
+	attrs={progressStateMapping}
 	accessibility-element={true}
 	accessibility-role-description="progressbar"
 	accessibility-value={valueText}

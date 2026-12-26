@@ -1,4 +1,5 @@
-// ToggleGroup's public component and types.
+// ToggleGroup's public component, types and classes.
+export { ToggleGroupClasses } from "./toggle-group-attributes.js";
 export { ToggleGroup } from "./toggle-group-parts.js";
 export type {
 	ToggleGroupChangeEventDetails,

@@ -35,6 +35,8 @@ export interface ConformanceSetup<State> {
 		readonly on: Record<string, unknown>;
 		readonly off?: Record<string, unknown>;
 		readonly isOn: (state: State) => boolean;
+		/** The class it has then, and not when it is off. */
+		readonly className?: string | undefined;
 	};
 	/** What Lynx or the user does before the part shows. */
 	readonly ready?: () => Promise<void>;
@@ -88,6 +90,19 @@ export function describeConformance<State>(name: string, setup: ConformanceSetup
 			await update({ stateProps: state.off });
 			expect(part()).toHaveTextContent("off");
 		});
+
+		if (state?.className) {
+			const { className, off } = state;
+			it("has a class for its state, behind the user's", async () => {
+				const { update } = await renderPart({ partProps: { class: "a" } });
+				const classes = () => String(part().attribute("class")).split(" ");
+				expect(classes()[0]).toBe("a");
+				expect(classes()).toContain(className);
+				if (!off) return;
+				await update({ stateProps: off });
+				expect(classes()).not.toContain(className);
+			});
+		}
 
 		it("takes class and style as values and as functions of its state", async () => {
 			const { update } = await renderPart({

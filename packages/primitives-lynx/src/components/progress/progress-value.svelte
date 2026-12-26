@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { Part } from "../../foundation/kernel/index.js";
+	import { progressStateMapping } from "./progress-attributes.js";
 	import { ProgressRootContext } from "./progress-context.js";
 	import type { ProgressValueProps, ProgressValueState } from "./progress-types.js";
 
@@ -21,4 +22,12 @@
 			state,
 		})}{:else}{progress.displayedValue ?? ""}{/if}{/snippet}
 
-<Part tag="text" bind:ref state={progress.state} accessibility-element={false} user={rest} {body} />
+<Part
+	tag="text"
+	bind:ref
+	state={progress.state}
+	attrs={progressStateMapping}
+	accessibility-element={false}
+	user={rest}
+	{body}
+/>

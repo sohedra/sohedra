@@ -5,13 +5,14 @@ import { describeConformance, type ConformanceSetup } from "../../conformance/co
 function inPopover(
 	place: string,
 	isOn: ((state: { open: boolean }) => boolean) | null = ({ open }) => open,
+	className: string | undefined = isOn ? "ui-open" : undefined,
 ): ConformanceSetup<{ open: boolean }> {
 	const on = { in: place, defaultOpen: true };
-	return { wrapper: "popover", state: { on, isOn: isOn ?? (() => true) } };
+	return { wrapper: "popover", state: { on, isOn: isOn ?? (() => true), className } };
 }
 
 describeConformance("Popover.Trigger", {
-	...inPopover("root"),
+	...inPopover("root", ({ open }) => open, "ui-popup-open"),
 	readPress: (part) => part.text,
 });
 describeConformance("Popover.Backdrop", inPopover("portal"));

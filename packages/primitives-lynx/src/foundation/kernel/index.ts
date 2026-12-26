@@ -28,4 +28,5 @@ export type {
 	RenderProps,
 	RenderSnippetProps,
 	SohedraComponentProps,
+	StateAttributesMapping,
 } from "./kernel-types.js";

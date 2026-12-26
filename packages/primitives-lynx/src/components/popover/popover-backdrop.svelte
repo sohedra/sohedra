@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { Part } from "../../foundation/kernel/index.js";
+	import { popupTransitionStateMapping } from "../../foundation/popup/index.js";
 	import { coverSize } from "../../foundation/portal/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
 	import type { PopoverBackdropProps } from "./popover-types.js";
@@ -32,6 +33,7 @@
 <Part
 	bind:ref
 	state={popover.backdropState}
+	attrs={popupTransitionStateMapping}
 	style={cover}
 	user={rest}
 	{after}

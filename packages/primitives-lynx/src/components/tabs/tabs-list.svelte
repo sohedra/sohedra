@@ -13,6 +13,7 @@
 		Part,
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
+	import { tabsStateMapping } from "./tabs-attributes.js";
 	import { TabsListContext, TabsRootContext } from "./tabs-context.js";
 	import type { TabsListProps } from "./tabs-types.js";
 
@@ -35,6 +36,7 @@
 <Part
 	bind:ref
 	state={list.state}
+	attrs={tabsStateMapping}
 	onlayoutchange={keepLayout}
 	{@attach list.attachElement}
 	user={rest}

@@ -6,6 +6,7 @@ const checked = {
 	on: { checked: true },
 	off: { checked: false },
 	isOn: (state: { checked: boolean }) => state.checked,
+	className: "ui-checked",
 };
 
 describeConformance<SwitchRootState>("Switch.Root", {

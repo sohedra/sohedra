@@ -7,5 +7,6 @@ describeConformance<SeparatorState>("Separator", {
 		on: { orientation: "vertical" },
 		off: { orientation: "horizontal" },
 		isOn: (state) => state.orientation === "vertical",
+		className: "ui-orientation-vertical",
 	},
 });

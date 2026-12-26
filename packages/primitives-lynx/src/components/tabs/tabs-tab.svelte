@@ -15,6 +15,7 @@
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
 	import { useRovingFocusItem } from "../../foundation/composite/index.js";
 	import { keepLayout, lynxPlatform, Part, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { tabsStateMapping } from "./tabs-attributes.js";
 	import { TabsListContext } from "./tabs-context.js";
 	import type { TabsRootChangeEventDetails, TabsTabProps } from "./tabs-types.js";
 
@@ -70,6 +71,7 @@
 <Part
 	bind:ref
 	state={tab.state}
+	attrs={tabsStateMapping}
 	{...item.props}
 	{id}
 	{ontap}

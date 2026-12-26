@@ -13,7 +13,11 @@
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
 	import { Part, type LynxTypes } from "../../foundation/kernel/index.js";
-	import { usePopupTrigger } from "../../foundation/popup/index.js";
+	import {
+		usePopupTrigger,
+		popupTriggerStateMapping,
+		pressedPopupTriggerStateMapping,
+	} from "../../foundation/popup/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
 	import type { PopoverTriggerProps } from "./popover-types.js";
 
@@ -61,6 +65,7 @@
 <Part
 	bind:ref
 	state={triggerState.state}
+	attrs={triggerState.pressed ? pressedPopupTriggerStateMapping : popupTriggerStateMapping}
 	{...trigger.props}
 	{id}
 	{ontap}

@@ -1,4 +1,4 @@
-// Every `data-…` attribute and `--…` CSS variable the primitives write is named once, in its job's
+// Every `data-…` attribute, `ui-…` class and `--…` CSS variable the primitives write is named once, in its job's
 // or component's constant: styling hooks in `<x>-attributes.ts`, internal markers in
 // `<job>-markers.ts` or a module-level `const …_ATTRIBUTE`. Anywhere else in `src/`, code (not a
 // comment) that spells one out fails, so a hook can't be renamed in one place and missed in another.
@@ -13,7 +13,8 @@ import { type Finding, unexempted } from "./exemptions.ts";
 import { PRIMITIVES } from "./primitives-layout.ts";
 import { sourceFiles } from "./source-files.ts";
 
-const LITERAL = /(["'`])((?:data-[a-z][a-z0-9-]*|--[a-z][a-z0-9-]*))(?=[\s"'`=$])/g;
+const LITERAL =
+	/(["'`])((?:data-[a-z][a-z0-9-]*|--[a-z][a-z0-9-]*|ui-[a-z][a-z0-9-]*))(?=[\s"'`=$])/g;
 const MARKUP = /\s(data-[a-z][a-z0-9-]*)=|[:;"']\s*(--[a-z][a-z0-9-]*)\s*:/g;
 const MARKER_CONSTANT = /^(?:export\s+)?const\s+[A-Z][A-Z0-9_]*_ATTRIBUTE\s*=\s*["'][^"']*["'];/;
 const HOME = /-(?:attributes|markers)\.ts$/;

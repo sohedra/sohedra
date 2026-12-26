@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { Part } from "../../foundation/kernel/index.js";
+	import { progressStateMapping } from "./progress-attributes.js";
 	import { ProgressRootContext } from "./progress-context.js";
 	import type { ProgressTrackProps } from "./progress-types.js";
 
@@ -14,4 +15,4 @@
 	const progress = ProgressRootContext.get("Progress.Track");
 </script>
 
-<Part bind:ref state={progress.state} user={rest} />
+<Part bind:ref state={progress.state} attrs={progressStateMapping} user={rest} />

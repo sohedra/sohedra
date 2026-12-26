@@ -1,4 +1,5 @@
-// Switch's public namespace and types.
+// Switch's public namespace, types and classes.
+export { SwitchRootClasses, SwitchThumbClasses } from "./switch-attributes.js";
 export * as Switch from "./switch-parts.js";
 export type {
 	SwitchRootChangeEventDetails,
