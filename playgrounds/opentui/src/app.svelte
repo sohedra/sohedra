@@ -4,6 +4,7 @@
 
 	import AccordionDemo from "./primitives/accordion-demo.svelte";
 	import ButtonDemo from "./primitives/button-demo.svelte";
+	import FormDemo from "./primitives/form-demo.svelte";
 	import PopoverDemo from "./primitives/popover-demo.svelte";
 	import ProgressDemo from "./primitives/progress-demo.svelte";
 	import SwitchDemo from "./primitives/switch-demo.svelte";
@@ -13,6 +14,7 @@
 	const demos = [
 		{ name: "Accordion, Collapsible", Demo: AccordionDemo },
 		{ name: "Button", Demo: ButtonDemo },
+		{ name: "Form", Demo: FormDemo },
 		{ name: "Popover", Demo: PopoverDemo },
 		{ name: "Progress", Demo: ProgressDemo },
 		{ name: "Switch", Demo: SwitchDemo },

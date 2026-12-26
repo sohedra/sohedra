@@ -152,7 +152,7 @@ export interface FieldDescriptionProps extends SohedraComponentProps<
  * has no message of its own, so say one: `<Field.Error match="valueMissing">Enter a name</Field.Error>`.
  */
 export interface FieldErrorProps extends SohedraComponentProps<
-	OpenTUIElements["box"],
+	OpenTUIElements["text"],
 	FieldErrorState
 > {
 	/**

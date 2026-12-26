@@ -44,13 +44,19 @@ it("shows each component's demo, by a click or from the keyboard alone", async (
 	expect(await frame()).toContain("Pressed 1 time");
 });
 
-it.each(["Accordion, Collapsible", "Button", "Popover", "Progress", "Switch", "Tabs", "Toggle"])(
-	"draws the %s demo",
-	async (name) => {
-		setup = await createTestRenderer({ width: 70, height: 20 });
-		await render(App, { renderer: setup.renderer });
-		const row = (await frame()).split("\n").findIndex((line) => line.startsWith(name));
-		await setup.mockMouse.click(2, row);
-		expect(await frame()).toMatchSnapshot();
-	},
-);
+it.each([
+	"Accordion, Collapsible",
+	"Button",
+	"Form",
+	"Popover",
+	"Progress",
+	"Switch",
+	"Tabs",
+	"Toggle",
+])("draws the %s demo", async (name) => {
+	setup = await createTestRenderer({ width: 70, height: 20 });
+	await render(App, { renderer: setup.renderer });
+	const row = (await frame()).split("\n").findIndex((line) => line.startsWith(name));
+	await setup.mockMouse.click(2, row);
+	expect(await frame()).toMatchSnapshot();
+});

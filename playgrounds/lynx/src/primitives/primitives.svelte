@@ -10,6 +10,7 @@
 	import AccordionDemo from "./accordion-demo.svelte";
 	import AvatarDemo from "./avatar-demo.svelte";
 	import ButtonDemo from "./button-demo.svelte";
+	import FormDemo from "./form-demo.svelte";
 	import PopoverDemo from "./popover-demo.svelte";
 	import ProgressDemo from "./progress-demo.svelte";
 	import SwitchDemo from "./switch-demo.svelte";
@@ -20,6 +21,7 @@
 		{ name: "Accordion, Collapsible", Demo: AccordionDemo },
 		{ name: "Avatar", Demo: AvatarDemo },
 		{ name: "Button", Demo: ButtonDemo },
+		{ name: "Form", Demo: FormDemo },
 		{ name: "Popover", Demo: PopoverDemo },
 		{ name: "Progress", Demo: ProgressDemo },
 		{ name: "Switch", Demo: SwitchDemo },

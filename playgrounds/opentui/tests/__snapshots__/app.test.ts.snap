@@ -4,12 +4,12 @@ exports[`draws the Accordion, Collapsible demo 1`] = `
 "Accordion, │  ▸ Shipping
 Collapsible│  ▾ Returns
 Button     │    Send it back within 30 days.
-Popover    │
-Progress   │  ▸ Details
+Form       │
+Popover    │  ▸ Details
+Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -27,13 +27,36 @@ exports[`draws the Button demo 1`] = `
 "Accordion, │  ┌─────┐ ┌────────┐
 Collapsible│  │Press│ │Disabled│
 Button     │  └─────┘ └────────┘
-Popover    │  ────────────────────────────────────────────────────────
-Progress   │  Pressed 0 times
+Form       │  ────────────────────────────────────────────────────────
+Popover    │  Pressed 0 times
+Progress   │
 Switch     │
 Tabs       │
 Toggle     │
            │
            │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │
+           │"
+`;
+
+exports[`draws the Form demo 1`] = `
+"Accordion, │  Name
+Collapsible│  Ada
+Button     │
+Form       │  Email
+Popover    │
+Progress   │
+Switch     │  [ ] I accept the terms
+Tabs       │
+Toggle     │  Send  Clear
+           │  Nothing sent
            │
            │
            │
@@ -50,12 +73,12 @@ exports[`draws the Popover demo 1`] = `
 "Accordion, │  ┌────────────────┐
 Collapsible│  │Open the popover│
 Button     │  └────────────────┘
-Popover    │  Last change: none
+Form       │  Last change: none
+Popover    │
 Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -73,12 +96,12 @@ exports[`draws the Progress demo 1`] = `
 "Accordion, │  Upload
 Collapsible│
 Button     │  40%
-Popover    │  ┌─────┐
-Progress   │  │Go on│
-Switch     │  └─────┘
-Tabs       │  Storage, in GB
-Toggle     │
-           │  1,234.5
+Form       │  ┌─────┐
+Popover    │  │Go on│
+Progress   │  └─────┘
+Switch     │  Storage, in GB
+Tabs       │
+Toggle     │  1,234.5
            │
            │
            │
@@ -96,12 +119,12 @@ exports[`draws the Switch demo 1`] = `
 "Accordion, │  ┌──────┐
 Collapsible│  │  ●   │
 Button     │  └──────┘
-Popover    │  Wi-Fi is on
+Form       │  Wi-Fi is on
+Popover    │
 Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -119,12 +142,12 @@ exports[`draws the Tabs demo 1`] = `
 "Accordion, │  ┌──────────┐ ┌──────┐ ┌───────┐
 Collapsible│  │[Overview]│ │ Keys │ │ Mouse │
 Button     │  └──────────┘ └──────┘ └───────┘
-Popover    │
-Progress   │   Svelte in the terminal, on OpenTUI.
+Form       │
+Popover    │   Svelte in the terminal, on OpenTUI.
+Progress   │
 Switch     │
 Tabs       │
 Toggle     │
-           │
            │
            │
            │
@@ -142,12 +165,12 @@ exports[`draws the Toggle demo 1`] = `
 "Accordion, │  ┌──────┐
 Collapsible│  │ Bold │
 Button     │  └──────┘
-Popover    │  ┌──────┐┌────────┐┌───────┐
-Progress   │  │[left]││ center ││ right │
-Switch     │  └──────┘└────────┘└───────┘
-Tabs       │  Align: left
+Form       │  ┌──────┐┌────────┐┌───────┐
+Popover    │  │[left]││ center ││ right │
+Progress   │  └──────┘└────────┘└───────┘
+Switch     │  Align: left
+Tabs       │
 Toggle     │
-           │
            │
            │
            │
