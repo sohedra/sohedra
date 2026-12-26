@@ -8,7 +8,7 @@ Which primitives package has which component, made from their `src/components/` 
 | accordion          | yes    | yes   |        |           |
 | alert-dialog       | yes    | yes   |        |           |
 | autocomplete       |        | yes   |        |           |
-| avatar             | yes    | yes   |        |           |
+| avatar             | yes    | yes   | yes    | yes       |
 | button             | yes    | yes   | yes    | yes       |
 | checkbox           | yes    | yes   |        |           |
 | checkbox-group     | yes    | yes   |        |           |

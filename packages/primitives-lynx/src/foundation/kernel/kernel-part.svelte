@@ -35,11 +35,11 @@
 
 	type PartProps = OwnProps & {
 		/**
-		 * The element rendered when the user gives no `render` snippet: a view, or a text for a part
-		 * whose content is words of its own.
+		 * The element rendered when the user gives no `render` snippet: a view, a text for a part
+		 * whose content is words of its own, or an image.
 		 * @default 'view'
 		 */
-		tag?: "view" | "text" | undefined;
+		tag?: "view" | "text" | "image" | undefined;
 		/** The part's public state: the `render` snippet and `children` receive it. */
 		state: State;
 		/** The mapping from state to classes: a job's or the component's `…StateMapping`. */
@@ -146,6 +146,8 @@
 		state,
 		children: inner ? content : undefined,
 	})}
+{:else if tag === "image"}
+	<image {...partProps as LynxElements["image"]} />
 {:else if tag === "text"}
 	<!-- Boundary: a text takes the attributes every element has. -->
 	<text {...partProps as LynxElements["text"]}>{@render inner?.({ state })}</text>

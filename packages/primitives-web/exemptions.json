@@ -54,6 +54,7 @@
 		"src/foundation/position/position-scroll-lock.ts": "todo: a modal popup on Lynx needs a scroll lock of its own.",
 		"src/foundation/position/position-viewport-size.ts": "The DOM's own: no other platform has this API.",
 		"src/foundation/position/position-viewport.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
+		"src/foundation/presence/presence-animations.ts": "A terminal has no animations to wait for.",
 		"src/foundation/press/press-and-hold-listeners.ts": "A press held on a button steps NumberField, which only the web has.",
 		"src/foundation/press/press-and-hold.svelte.ts": "A press held on a button steps NumberField, which only the web has."
 	},

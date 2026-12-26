@@ -17,7 +17,13 @@ export type ConformanceWrapperProps = {
 };
 
 /** The parts a part is placed in, which its component's tests write. */
-export type ConformanceWrapper = "meter" | "popover" | "progress" | "switch-thumb" | "tabs";
+export type ConformanceWrapper =
+	| "avatar"
+	| "meter"
+	| "popover"
+	| "progress"
+	| "switch-thumb"
+	| "tabs";
 
 /** A part as the conformance suite sees it. */
 export interface ConformanceSetup<State> {

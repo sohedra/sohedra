@@ -30,11 +30,11 @@
 
 	type PartProps = OwnProps & {
 		/**
-		 * The element rendered when the user gives no `render` snippet: a box, or a text for a part
-		 * whose content is words of its own.
+		 * The element rendered when the user gives no `render` snippet: a box, a text for a part
+		 * whose content is words of its own, or an image.
 		 * @default 'box'
 		 */
-		tag?: "box" | "text" | undefined;
+		tag?: "box" | "text" | "image" | undefined;
 		/** The part's public state: the `render` snippet and `children` receive it. */
 		state: State;
 		/** The user's element binding (`bind:ref`). */
@@ -122,6 +122,8 @@
 		state,
 		children: inner ? content : undefined,
 	})}
+{:else if tag === "image"}
+	<image {...partProps as OpenTUIElements["image"]} />
 {:else if tag === "text"}
 	<!-- Boundary: a text takes the options of a box that place and size it. -->
 	<text {...partProps as OpenTUIElements["text"]}>{@render inner?.({ state })}</text>
