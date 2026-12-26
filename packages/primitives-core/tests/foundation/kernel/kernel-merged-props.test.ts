@@ -43,6 +43,14 @@ describe("createPropsMerge", () => {
 		expect(calls).toEqual(["ours"]);
 	});
 
+	it("keeps the earlier handler when the later one is null or undefined", () => {
+		const calls: string[] = [];
+		const ours = { onMouseDown: () => calls.push("ours") };
+		call(merge([ours, { onMouseDown: null }]), "onMouseDown", {});
+		call(merge([ours, { onMouseDown: undefined }]), "onMouseDown", {});
+		expect(calls).toEqual(["ours", "ours"]);
+	});
+
 	it("skips the earlier handlers for that one event only", () => {
 		let skip = true;
 		const calls: string[] = [];

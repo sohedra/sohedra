@@ -1,4 +1,4 @@
-import type { LynxKeyEvent, LynxTouchEvent } from "@sohedra/svelte-lynx";
+import type { LynxEvent, LynxKeyEvent, LynxTouchEvent } from "@sohedra/svelte-lynx";
 
 import type { Props } from "../kernel/index.js";
 
@@ -35,4 +35,8 @@ export interface PressHandlers {
 	readonly ontap?: ((event: PressEvent) => unknown) | undefined;
 	/** The key handlers merged so far. */
 	readonly onkeydown?: ((event: LynxKeyEvent) => unknown) | undefined;
+	/** The focus handlers merged so far. */
+	readonly onfocus?: ((event: LynxEvent) => unknown) | undefined;
+	/** The blur handlers merged so far. */
+	readonly onblur?: ((event: LynxEvent) => unknown) | undefined;
 }
