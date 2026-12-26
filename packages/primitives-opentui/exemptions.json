@@ -1,5 +1,6 @@
 {
 	"mirror": {
+		"src/foundation/kernel/kernel-last-press.ts": "Only OpenTUI has no click event, so a button tells a press from another itself.",
 		"src/foundation/kernel/kernel-tabbable.ts": "todo: Lynx has no Tab order on a desktop either; it waits for a release that sends a page its keys."
 	},
 	"coverage": {
