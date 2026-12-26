@@ -31,4 +31,11 @@ describe("Field.Control", () => {
 		await render(FieldDemo, { props: { disabled: true } });
 		expect(screen.getByTestId("control").attribute("disabled")).toBe(true);
 	});
+
+	it("isn't missing a value the user can't give, while it is read-only", async () => {
+		const control = { readonly: true };
+		await render(FieldDemo, { props: { validationMode: "onBlur", control } });
+		await fireEvent(screen.getByTestId("control"), "blur", { value: "" });
+		expect(screen.queryByTestId("missing")).toBeNull();
+	});
 });

@@ -54,7 +54,10 @@
 	control.connect();
 
 	// 3. Shared behaviours
-	const fieldControl = useFieldValueControl(control, () => ({ required }));
+	const fieldControl = useFieldValueControl(control, () => ({
+		// The user can't fill in a read-only field.
+		required: required && !rest.readonly,
+	}));
 </script>
 
 <Part

@@ -49,4 +49,12 @@ describe("RadioGroup", () => {
 		await fireEvent(screen.getByTestId("small"), "keydown", { key: "ArrowDown" });
 		await expect.poll(() => text("value")).toBe("large");
 	});
+
+	it("blocks its form when its value is none of its radios", async () => {
+		await render(RadioGroupDemo, {
+			props: { required: true, value: "medium", sizes: ["small", "large"] },
+		});
+		await tap("submit");
+		expect([text("missing"), text("sent")]).toEqual(["Choose one", "nothing"]);
+	});
 });

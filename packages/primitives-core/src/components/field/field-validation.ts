@@ -105,8 +105,10 @@ export class FieldValidation {
 		let errors = nativeErrors(native);
 		const validatingOnChange = host.shouldValidateOnChange();
 
-		// Native or externally set errors take precedence outside onChange validation.
-		if (errors.length === 0 || validatingOnChange) {
+		// Native or externally set errors take precedence outside onChange validation. A platform
+		// without native constraints has no message for a broken one.
+		const isBroken = errors.length > 0 || (native?.willValidate && !native.state.valid);
+		if (!isBroken || validatingOnChange) {
 			const resultOrPromise = host.runValidate(value);
 			let result: FieldValidateResult;
 

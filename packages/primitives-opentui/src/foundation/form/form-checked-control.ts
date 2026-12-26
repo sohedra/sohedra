@@ -1,6 +1,5 @@
 import type { MouseEvent } from "@opentui/core";
 import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foundation/kernel";
-import { elementOf } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { untrack } from "svelte";
 
@@ -51,13 +50,11 @@ export function useCheckedControl(
 		);
 	};
 
-	const attachLabel = (element: OpenTUIElement) => {
+	const attachLabel = () => {
 		if (options().ownsLabel === false) return;
-		return store.labelable.pressClaim.claim(store, (labelEvent) => {
+		return store.labelable.pressClaim.claim(store, (event) => {
 			// Boundary: Field.Label hands over its own mouse event.
-			const event = labelEvent as MouseEvent;
-			// A label around the control hears the control's own press too.
-			if (!element.contains(elementOf(event.target)) && !store.disabled) onPress(event);
+			if (!store.disabled) onPress(event as MouseEvent);
 		});
 	};
 

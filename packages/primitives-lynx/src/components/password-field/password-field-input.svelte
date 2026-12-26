@@ -55,7 +55,10 @@
 	input.connect();
 
 	// 3. Shared behaviours
-	const textControl = useFieldValueControl(input.control, () => ({ required }));
+	const textControl = useFieldValueControl(input.control, () => ({
+		// The user can't fill in a read-only field.
+		required: required && !rest.readonly,
+	}));
 
 	// 4. Own wiring
 	const attachments = attachmentProps(() => {
