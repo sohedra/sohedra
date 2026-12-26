@@ -4,7 +4,7 @@
   removing an overlay nested in another's. The overlay lets a tap through wherever the popup isn't.
 -->
 <script lang="ts" generics="State extends object">
-	import type { LynxElement, LynxEvent } from "@sohedra/svelte-lynx";
+	import { systemInfo, type LynxElement, type LynxEvent } from "@sohedra/svelte-lynx";
 
 	import { requestClose } from "../dismiss/index.js";
 	import { isPhone, Part, type PartUserProps } from "../kernel/index.js";
@@ -35,8 +35,9 @@
 		? `${coverSize()}; overflow: visible`
 		: "position: absolute; left: 0; top: 0; overflow: visible";
 	// A swipe on iOS may ask several times: once its popup closed, the rest isn't for the one below.
+	// Android asks once, also through a closed popup kept mounted, for the popup or page below it.
 	function onrequestclose(event: LynxEvent) {
-		if (popup.open) requestClose(event);
+		if (popup.open || systemInfo.platform !== "iOS") requestClose(event);
 	}
 
 	const after = { "event-through": phone || undefined };

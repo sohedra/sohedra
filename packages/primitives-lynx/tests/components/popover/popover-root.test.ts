@@ -14,6 +14,7 @@ import type { PopoverRootChangeEventDetails } from "../../../src/index.js";
 import { openOuter } from "../../kit/kit-popover.js";
 import PopoverDemo from "./fixtures/popover-demo.svelte";
 import PopoverDetached from "./fixtures/popover-detached.svelte";
+import PopoverKept from "./fixtures/popover-kept.svelte";
 import PopoverParts from "./fixtures/popover-parts.svelte";
 
 describe("Popover.Root", () => {
@@ -104,12 +105,23 @@ describe("Popover.Root, asked to close as Android's Back asks", () => {
 		expect(state).toHaveTextContent("outer closed, inner closed");
 	});
 
+	it("closes the one below when a closed one is kept mounted above it", async () => {
+		await render(PopoverKept);
+		await userEvent.tap(screen.getByTestId("lower-trigger"));
+		await userEvent.tap(screen.getByTestId("upper-trigger"));
+		const upper = overlayOf(screen.getByTestId("upper"));
+		await fireEvent(upper, "requestclose");
+		expect(screen.getByTestId("kept-state")).toHaveTextContent("lower open, upper closed");
+		await fireEvent(upper, "requestclose");
+		expect(screen.getByTestId("kept-state")).toHaveTextContent("lower closed, upper closed");
+	});
+
 	it("closes one popup for one swipe, which iOS reports several times", async () => {
-		await render(PopoverDemo);
+		await render(PopoverDemo, { systemInfo: { platform: "iOS" } });
 		await userEvent.tap(screen.getByTestId("outer-trigger"));
 		await userEvent.tap(screen.getByTestId("inner-trigger"));
 		const inner = overlayOf(screen.getByTestId("inner-content"));
-		await Promise.all([1, 2, 3].map(() => fireEvent(inner, "requestclose")));
+		await Promise.all([1, 2, 3].map(() => fireEvent(inner, "onRequestClose")));
 		expect(screen.getByTestId("state")).toHaveTextContent("outer open, inner closed");
 	});
 
