@@ -2,6 +2,7 @@
 // and the merge of its props, the text direction, and its types.
 export { attachmentProps } from "./kernel-attachment-props.js";
 export { DirectionContext, DirectionSetting, useDirection } from "./kernel-direction.js";
+export { lastPress } from "./kernel-last-press.js";
 export { mergePropsN } from "./kernel-merged-props.js";
 export { default as Part } from "./kernel-part.svelte";
 export { terminalPlatform, usePlatform } from "./kernel-platform.js";

@@ -46,6 +46,24 @@ describe("useButton", () => {
 		expect(heard).toEqual(["down"]);
 	});
 
+	it("presses when the mouse moves from its label to its padding, or back", async () => {
+		const { setup, heard } = await draw({ label: "ab" });
+		await setup.mockMouse.moveTo(0, 0);
+		await setup.mockMouse.drag(0, 0, 4, 1);
+		expect(heard).toEqual(["down", "user", "own"]);
+		await setup.mockMouse.drag(4, 1, 0, 0);
+		expect(heard.slice(3)).toEqual(["down", "user", "own"]);
+	});
+
+	it("forgets a press that ended beside it unseen", async () => {
+		const { setup, heard } = await draw({ label: "ab" });
+		await setup.mockMouse.pressDown(0, 0);
+		await setup.mockMouse.release(8, 0);
+		await setup.mockMouse.pressDown(8, 0);
+		await setup.mockMouse.release(0, 0);
+		expect(heard).toEqual(["down"]);
+	});
+
 	it("presses on Enter and Space", async () => {
 		const { setup, heard, box } = await draw();
 		box.focus();
