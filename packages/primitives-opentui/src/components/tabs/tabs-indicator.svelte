@@ -20,9 +20,9 @@
 
 	// 4. Own wiring
 	// Measures the active tab again after every change that can move it: the selection, the tabs,
-	// a resize of the list or a tab.
+	// a new layout.
 	$effect(() => {
-		// A resize of the list or a tab moves the active tab without a selection.
+		// A new layout may move the active tab without a selection.
 		void list.layoutVersion;
 		const tab = root.value == null ? null : root.tabElement(root.value);
 		indicator.measured(tab && list.element ? measureActiveTab(tab, list.element) : null);

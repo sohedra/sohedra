@@ -69,6 +69,11 @@ describe("Tabs.Tab", () => {
 		expect(screen.getByTestId("three").attribute("id")).toMatch(/^sohedra-/);
 	});
 
+	it("is known to the tabs' store by the user's id", async () => {
+		await render(TabsDemo, { props: { firstId: "mine", ids: true } });
+		expect(screen.getByTestId("ids")).toHaveTextContent("mine");
+	});
+
 	it("takes keyboard focus even while disabled", async () => {
 		await render(TabsDemo);
 		expect(screen.getByTestId("two").attribute("focusable")).toBe(true);

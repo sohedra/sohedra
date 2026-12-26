@@ -5,6 +5,7 @@
 <script lang="ts">
 	import type { TabsRootChangeEventDetails, TabsTabValue } from "../../../../src/index.js";
 	import { Tabs } from "../../../../src/index.js";
+	import TabsIds from "./tabs-ids.svelte";
 
 	let {
 		value = $bindable(),
@@ -13,6 +14,7 @@
 		indicatorStyle,
 		activateOnFocus,
 		firstId,
+		ids = false,
 	}: {
 		value?: TabsTabValue;
 		changes?: { value: TabsTabValue; details: TabsRootChangeEventDetails }[];
@@ -20,6 +22,7 @@
 		indicatorStyle?: string;
 		activateOnFocus?: boolean;
 		firstId?: string;
+		ids?: boolean;
 	} = $props();
 </script>
 
@@ -51,4 +54,5 @@
 	<Tabs.Panel data-testid="panel-three" value="three" {keepMounted}
 		><text>third panel</text></Tabs.Panel
 	>
+	{#if ids}<TabsIds />{/if}
 </Tabs.Root>

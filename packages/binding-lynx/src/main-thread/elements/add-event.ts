@@ -3,7 +3,7 @@ import type { ElementFunctions, EngineElement } from "../lynx/element-functions.
 
 /**
  * Lynx's other name for an event: Android and Harmony send an overlay's `requestclose`, iOS and the
- * desktop send `onRequestClose`.
+ * desktop send `onRequestClose`, which is then the event's `type`.
  * @workaround overlay-close-name kind=lynx-bug delete-when="every platform names an overlay's close request `requestclose`"
  */
 const OTHER_NAMES: ReadonlyMap<string, string> = new Map([["requestclose", "onRequestClose"]]);

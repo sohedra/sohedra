@@ -49,7 +49,8 @@ export const lynxFocusRecord = new FocusMirror<LynxTypes>({ scheduler: lynxSched
 
 /**
  * Moves focus as the host can. Only a desktop has `setFocus`. A phone focuses a text field, which
- * opens its keyboard; any other element has no `focus` and takes the screen reader's focus.
+ * opens its keyboard; any other element has no `focus` and takes the screen reader's focus, which
+ * Harmony can't move.
  */
 async function moveFocus(target: LynxElement): Promise<void> {
 	if (!isPhone()) {

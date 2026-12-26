@@ -45,6 +45,11 @@ describe("Tabs.Tab", () => {
 		expect(tabs.setup.renderer.currentFocusedRenderable?.id).toMatch(/^sohedra-/);
 	});
 
+	it("is known to the tabs' store by the user's id", async () => {
+		const tabs = await drawTabs({ firstId: "mine", ids: true });
+		expect((await tabs.frame()).split("\n").at(-1)).toBe("mine");
+	});
+
 	it("takes focus but stays inactive while disabled", async () => {
 		const tabs = await drawTabs();
 		await tabs.setup.mockMouse.click(4, 0);

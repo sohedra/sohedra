@@ -35,7 +35,10 @@ type AccessibilityTrait =
 	| "tabbar"
 	| "none";
 
-/** One trait, or a list without spaces: `button,selected`, `button,selected,disabled`. */
+/**
+ * One trait, or a list without spaces: `button,selected`, `button,selected,disabled`. Only iOS reads
+ * a list: Android and Harmony then give the element no role (Lynx 4.3).
+ */
 export type AccessibilityTraits =
 	| AccessibilityTrait
 	| `${AccessibilityTrait},${AccessibilityTrait}`

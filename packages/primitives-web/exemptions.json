@@ -4,7 +4,7 @@
 		"src/components/switch/switch-attributes.ts": "Data attributes are the web's styling hooks.",
 		"src/components/tabs/tabs-attributes.ts": "Data attributes and CSS variables are the web's styling hooks.",
 		"src/components/tabs/tabs-indicator-script.ts": "The DOM's own: no other platform has this API.",
-		"src/components/tabs/tabs-list-layout.svelte.ts": "Lynx pushes each box it lays out, and the indicator's measure reads those reactively: no resize to report.",
+		"src/components/tabs/tabs-list-layout.svelte.ts": "Only the web watches each tab: Lynx pushes the boxes it lays out, and a terminal's root reports each new layout, which Tabs.List hears itself.",
 		"src/foundation/collection/collection-markers.ts": "Data attributes mark an item on the web; a Lynx or terminal part passes the same facts to its registration.",
 		"src/foundation/collection/collection-typeahead.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/composite/composite-caret.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",

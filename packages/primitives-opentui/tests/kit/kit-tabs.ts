@@ -24,6 +24,7 @@ export async function drawTabs(
 		marks?: boolean;
 		bordered?: boolean;
 		firstId?: string;
+		ids?: boolean;
 	} = {},
 ): Promise<DrawnTabs> {
 	const changes: DrawnTabs["changes"] = [];

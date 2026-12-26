@@ -16,7 +16,7 @@ binding `@sohedra/svelte-opentui`. Private.
   between items handles the keys on each item.
 - **State reaches `children`:** a terminal has no styling attributes, so every part renders
   `children` with `{ state }`, as the web's parts do, and the content styles itself from it.
-  Tabs.Indicator places its box over the active tab, measured in cells after each resize.
+  Tabs.Indicator places its box over the active tab, measured in cells after each new layout.
 - **A popup** draws in the binding's `<Portal>`, at the renderer's root (Popover.Portal), placed in
   cells with the screen as its boundary (`foundation/position`), again after each resize of the
   screen, the popup or its anchor. Its Root hears Escape on the renderer's keys, which reach the

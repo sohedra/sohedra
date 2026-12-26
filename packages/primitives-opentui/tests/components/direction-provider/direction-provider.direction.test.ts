@@ -48,6 +48,13 @@ describe("DirectionProvider around Tabs.List", () => {
 		expect(setup.renderer.currentFocusedRenderable?.id).toBe("two");
 	});
 
+	it("moves the indicator with its tab when the direction changes", async () => {
+		const setup = await drawn(DirectionProviderParts, { direction: "ltr" });
+		expect((await rows(setup)).slice(0, 2)).toEqual(["One Two", "^^^"]);
+		await setup.mockMouse.click(0, 7);
+		expect((await rows(setup)).slice(0, 2)).toEqual(["  Two One", "      ^^^"]);
+	});
+
 	it("keeps the user's flexDirection", async () => {
 		const props = { direction: "rtl", flexDirection: "row" } as const;
 		expect((await rows(await drawn(DirectionProviderParts, props)))[0]).toBe("One Two");
@@ -62,6 +69,13 @@ describe("DirectionProvider around Popover.Positioner", () => {
 
 	it("places inline-end on the left right to left", async () => {
 		const setup = await drawn(DirectionProviderParts, { direction: "rtl" });
+		expect((await rows(setup))[2]).toBe("       popOpen");
+	});
+
+	it("places again when the direction changes while open", async () => {
+		const setup = await drawn(DirectionProviderParts, { direction: "ltr" });
+		await rows(setup);
+		await setup.mockMouse.click(0, 7);
 		expect((await rows(setup))[2]).toBe("       popOpen");
 	});
 });

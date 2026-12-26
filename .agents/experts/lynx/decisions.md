@@ -98,7 +98,7 @@ open. The expert never re-raises a **Settled** item as a finding.
   leaves a field inside a toolbar.
 - **Tabs.Tab's selected and disabled states aren't announced:** the tab says `button` only, since
   Android drops the role for any other trait. iOS wants `button,selected` and `button,disabled`,
-  which needs per-platform output and comma lists in the binding's typings.
+  which needs per-platform output; the binding's typings take the lists.
 - **Tabs.Indicator ignores a list border:** Lynx reports border boxes and an absolute child starts
   inside the padding box; a border goes on an inner view. On a device: whether a box from the late
   listener's `boundingClientRect` (scroll taken off) mixes with `layoutchange` boxes after a scroll.
