@@ -44,6 +44,25 @@ describe("Tab", () => {
 		expect(await tab(setup)).toBe("last");
 	});
 
+	it("leaves Tab to an editor that captures it", async () => {
+		const setup = await drawn(KernelTabbable, {});
+		await tab(setup, true);
+		expect(await tab(setup, true)).toBe("field");
+		const field = setup.renderer.root.findDescendantById("field") as InputRenderable;
+		field.traits = { capture: ["tab"] };
+		expect(await tab(setup)).toBe("field");
+	});
+
+	it("gives a paste right after it to the element it moved to", async () => {
+		const setup = await drawn(KernelTabbable, {});
+		await tab(setup);
+		await tab(setup);
+		setup.mockInput.pressTab();
+		await setup.mockInput.pasteBracketedText("pasted");
+		const field = setup.renderer.root.findDescendantById("field") as InputRenderable;
+		expect(field.value).toBe("pasted");
+	});
+
 	it("gives a key typed right after it to the element it moved to", async () => {
 		const setup = await drawn(KernelTabbable, {});
 		await tab(setup);

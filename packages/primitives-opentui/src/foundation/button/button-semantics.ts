@@ -1,9 +1,10 @@
 import type { KeyEvent, MouseEvent, Renderable } from "@opentui/core";
 import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import { pressesOnKey } from "@sohedra/primitives-core/foundation/press";
+import { useRenderer } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-import { attachmentProps, type Props } from "../kernel/index.js";
+import { attachmentProps, lastPress, type Props } from "../kernel/index.js";
 import { readPressKey } from "../press/index.js";
 import { InCompositeContext } from "./button-context.js";
 import type { Button, ButtonOptions, PressHandlers } from "./button-types.js";
@@ -21,18 +22,27 @@ function isOver(box: Renderable, { x, y }: MouseEvent): boolean {
 export function useButton(options: () => ButtonOptions): Button {
 	const inComposite = InCompositeContext.current();
 	let box: Renderable | null = null;
-	let pressed = false;
+	/** The press on the box, and the last one in the app before it. */
+	let pressed: { event: MouseEvent; before: MouseEvent | null } | null = null;
+	const app = lastPress(useRenderer());
+
+	/**
+	 * Whether the press is still the app's last one. One that ended beside the box isn't always
+	 * reported to it, and must not count once another began elsewhere.
+	 */
+	const isCurrent = () => app.last === pressed?.event || app.last === pressed?.before;
 
 	const boxProps = attachmentProps((element: OpenTUIElement) => {
 		// Boundary: a pressable part is a box, which has its renderable once attached.
 		box = element.renderable as Renderable;
 		return () => {
 			box = null;
+			endPress();
 		};
 	});
 
 	function endPress() {
-		pressed = false;
+		pressed = null;
 		options().onPressEnd?.();
 	}
 
@@ -60,17 +70,24 @@ export function useButton(options: () => ButtonOptions): Button {
 					onMouseDown?.(event);
 					if (event.sohedraHandlerPrevented) return;
 					const { onPressStart } = options();
-					pressed = onPressStart ? onPressStart(event.button) : event.button === 0;
+					const starts = onPressStart ? onPressStart(event.button) : event.button === 0;
+					pressed = starts ? { event, before: app.last } : null;
 				},
 				onMouseUp(event: SohedraEvent<MouseEvent>) {
 					onMouseUp?.(event);
-					const isPress = pressed && event.button === 0 && box !== null && isOver(box, event);
+					const isPress =
+						pressed !== null &&
+						isCurrent() &&
+						event.button === 0 &&
+						box !== null &&
+						isOver(box, event);
 					endPress();
 					if (isPress && !disabled && !event.sohedraHandlerPrevented) onPress?.(event);
 				},
 				onMouseOut(event: MouseEvent) {
 					onMouseOut?.(event);
-					endPress();
+					// OpenTUI also says so when the mouse goes from a text in the box to its padding.
+					if (box === null || !isOver(box, event)) endPress();
 				},
 			};
 		},

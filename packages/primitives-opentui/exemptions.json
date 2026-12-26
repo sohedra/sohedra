@@ -1,6 +1,7 @@
 {
 	"mirror": {
 		"src/foundation/dismiss/dismiss-escape.ts": "Lynx is asked to close through the popup's overlay, not with a key (dismiss-close-request).",
+		"src/foundation/kernel/kernel-last-press.ts": "Only OpenTUI has no click event, so a button tells a press from another itself.",
 		"src/foundation/kernel/kernel-tabbable.ts": "todo: Lynx has no Tab order on a desktop either; it waits for a release that sends a page its keys."
 	},
 	"coverage": {
