@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { bound } from "@sohedra/primitives-core/foundation/kernel";
 	import { PasswordFieldInputStore } from "@sohedra/primitives-core/password-field";
+	import { useRenderer } from "@sohedra/svelte-opentui";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 	import { untrack } from "svelte";
 
@@ -74,7 +75,7 @@
 			];
 			return () => releases.forEach((release) => release());
 		},
-		maskText(() => input.type === "password"),
+		maskText(() => input.type === "password", useRenderer()),
 	);
 </script>
 
@@ -85,4 +86,5 @@
 	{...textControl.props}
 	{...attachments}
 	user={rest}
+	after={input.type === "password" ? { selectable: false } : undefined}
 />

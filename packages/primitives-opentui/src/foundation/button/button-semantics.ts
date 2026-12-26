@@ -6,7 +6,7 @@ import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import { attachmentProps, lastPress, type Props } from "../kernel/index.js";
 import { readPressKey } from "../press/index.js";
-import { InCompositeContext } from "./button-context.js";
+import { InCompositeContext, InLabelContext } from "./button-context.js";
 import type { Button, ButtonOptions, PressHandlers } from "./button-types.js";
 
 /** Whether the mouse is on `box`. */
@@ -21,6 +21,13 @@ function isOver(box: Renderable, { x, y }: MouseEvent): boolean {
  */
 export function useButton(options: () => ButtonOptions): Button {
 	const inComposite = InCompositeContext.current();
+	const inLabel = InLabelContext.current();
+	const ownPress =
+		inLabel &&
+		attachmentProps((element: OpenTUIElement) => {
+			inLabel.add(element);
+			return () => inLabel.delete(element);
+		});
 	let box: Renderable | null = null;
 	/** The press on the box, and the last one in the app before it. */
 	let pressed: { event: MouseEvent; before: MouseEvent | null } | null = null;
@@ -55,6 +62,7 @@ export function useButton(options: () => ButtonOptions): Button {
 			return {
 				...props,
 				...boxProps,
+				...ownPress,
 				focusable: !disabled || focusableWhenDisabled,
 				onKeyDown(key: SohedraEvent<KeyEvent>) {
 					onKeyDown?.(key);
