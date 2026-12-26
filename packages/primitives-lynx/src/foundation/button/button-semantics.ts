@@ -1,10 +1,10 @@
 import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import { pressesOnKey } from "@sohedra/primitives-core/foundation/press";
-import type { LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
+import type { LynxElement, LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
-import { isPhone, type Props, useFocusRecord } from "../kernel/index.js";
+import { attachmentProps, isPhone, type Props, useFocusRecord } from "../kernel/index.js";
 import { readPressKey } from "../press/index.js";
-import { InCompositeContext } from "./button-context.js";
+import { InCompositeContext, InLabelContext } from "./button-context.js";
 import type { Button, ButtonOptions, PressHandlers } from "./button-types.js";
 
 /**
@@ -33,6 +33,13 @@ const answered = new WeakSet<object>();
  */
 export function useButton(options: () => ButtonOptions): Button {
 	const inComposite = InCompositeContext.current();
+	const inLabel = InLabelContext.current();
+	const ownPress =
+		inLabel &&
+		attachmentProps((element: LynxElement) => {
+			inLabel.add(element);
+			return () => inLabel.delete(element);
+		});
 	const record = useFocusRecord();
 
 	return {
@@ -49,6 +56,7 @@ export function useButton(options: () => ButtonOptions): Button {
 				...merged,
 				"accessibility-element": true,
 				"accessibility-traits": buttonTraits(selected, disabled),
+				...ownPress,
 			};
 			if (disabled) {
 				for (const name of Object.keys(pressed)) {

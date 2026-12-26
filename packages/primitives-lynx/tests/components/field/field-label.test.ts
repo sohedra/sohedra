@@ -31,4 +31,10 @@ describe("Field.Label", () => {
 		await userEvent.tap(screen.getByTestId("switch"));
 		expect(state()).toBe("off touched");
 	});
+
+	it("leaves a press on a button in it to that button", async () => {
+		await render(FieldDemo);
+		await userEvent.tap(screen.getByTestId("why"));
+		expect(state()).toBe("off");
+	});
 });
