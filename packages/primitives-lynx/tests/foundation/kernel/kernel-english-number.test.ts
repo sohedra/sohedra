@@ -60,7 +60,7 @@ describe("englishNumberFormat", () => {
 		expect(parseNumber(locale, "-1,234.5", "en")).toBe(-1234.5);
 	});
 
-	it.each([
+	it.each<[string, string | undefined, Intl.NumberFormatOptions]>([
 		["another language", "de", {}],
 		["a currency", "en", { style: "currency", currency: "EUR" }],
 		["compact numbers", undefined, { notation: "compact" }],
