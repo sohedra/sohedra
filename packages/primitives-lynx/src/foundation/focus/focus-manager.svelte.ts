@@ -4,7 +4,8 @@ import {
 	type PopupFocusView,
 } from "@sohedra/primitives-core/foundation/focus";
 import { watch } from "@sohedra/primitives-core/foundation/kernel";
-import type { LynxElement } from "@sohedra/svelte-lynx";
+import { page, type LynxElement } from "@sohedra/svelte-lynx";
+import { on } from "svelte/events";
 
 import {
 	askFocus,
@@ -45,6 +46,22 @@ export function useFocusManager(
 		pending = null;
 	}
 
+	/** `focusMoveCount()` as the tap on its way began, which may move the focus and then close the popup. */
+	let movesAtTap: number | null = null;
+	// While open, each tap is seen before anything answers it.
+	$effect(() => {
+		if (!popup.open) return;
+		return on(
+			page,
+			"tap",
+			() => {
+				movesAtTap = focusMoveCount();
+				scheduler.timeout(() => (movesAtTap = null), 0);
+			},
+			{ capture: true },
+		);
+	});
+
 	const facts: PopupFocusFacts<LynxTypes> = {
 		firstStop: (container) => (isPhone() ? firstText(container) : null),
 		elementOf: (value) => (isElement(value) ? value : null),
@@ -57,9 +74,9 @@ export function useFocusManager(
 		},
 		whenShown: (run) => scheduler.timeout(run, SETTLES_AFTER),
 		whenHidden(run) {
-			const moves = focusMoveCount();
+			const moves = movesAtTap ?? focusMoveCount();
 			pending = () => {
-				// A form that was submitted since has put the focus on its refused field.
+				// A form that this tap or a later one submitted has put the focus on its refused field.
 				if (focusMoveCount() === moves) {
 					run();
 				}
@@ -83,12 +100,13 @@ export function useFocusManager(
 	});
 	manager.connect();
 
-	// A popup that opens again keeps the focus it took, and one that is gone gives it back.
+	// A popup that is gone gives the focus back.
 	watch(
 		() => popup.mounted,
 		(mounted) => {
-			if (mounted) pending = null;
-			else returnSoon();
+			if (!mounted) {
+				returnSoon();
+			}
 		},
 	);
 	// The Popup part goes with its popup, unless that is kept mounted.

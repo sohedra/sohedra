@@ -19,7 +19,7 @@ describe("Typing on a closed select", () => {
 		expect(log).toEqual(['"Banana" none']);
 	});
 
-	it("does so right after the popup closed too", async () => {
+	it("takes a match right after the popup has closed too", async () => {
 		const { desktop } = await drawDesktop({ options: FRUIT });
 		await desktop.press("Enter");
 		await desktop.press("Escape");
@@ -110,6 +110,14 @@ describe("Typing on a closed select", () => {
 });
 
 describe("Typing in an open select", () => {
+	it("starts a new search, whatever was typed just before it opened", async () => {
+		const { desktop } = await drawDesktop({ options: names("Apple", "Banana", "Avocado") });
+		await desktop.type("b");
+		await desktop.press("Enter");
+		await desktop.type("a");
+		expect(highlighted()).toEqual(["Avocado"]);
+	});
+
 	it("moves the highlight and the focus to the match, scrolls to it and takes nothing", async () => {
 		const { log, desktop } = await drawDesktop({ options: FRUIT });
 		await desktop.press("Enter");

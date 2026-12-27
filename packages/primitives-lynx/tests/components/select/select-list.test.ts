@@ -31,11 +31,40 @@ const layOutList = (height: number) =>
 	fireEvent.layout(byId("list"), { left: 0, top: 0, width: 200, height });
 
 describe("Select.List", () => {
-	it("scrolls up and down, and lets the popup's room cut it", async () => {
+	it("scrolls up and down", async () => {
 		await openLong();
 		expect(byId("list").tag).toBe("scroll-view");
 		expect(byId("list").attribute("scroll-orientation")).toBe("vertical");
-		expect(byId("list")).toHaveStyle({ "flex-shrink": "1", "min-height": "0" });
+	});
+
+	it("is shown at once with nothing selected", async () => {
+		await openLong();
+		expect(byId("list")).toHaveStyle({ opacity: "1" });
+	});
+
+	it("is hidden until it has jumped to the selected item", async () => {
+		await openLong({ defaultValue: "Row 30" });
+		const jumps: unknown[] = [];
+		hostApp.answer("scrollIntoView", ({ scrollIntoViewOptions }, element) => {
+			const { behavior } = scrollIntoViewOptions as { behavior: string };
+			jumps.push([element.attribute("data-testid"), behavior]);
+		});
+		expect(byId("list")).toHaveStyle({ opacity: "0" });
+		await layOutList(300);
+		await later(0);
+		expect(jumps).toEqual([["Row 30", "none"]]);
+		expect(byId("list")).toHaveStyle({ opacity: "1" });
+	});
+
+	it("stays where a finger left it when it is laid out again", async () => {
+		const { scrolledTo } = await openLong({ defaultValue: "Row 30" });
+		await layOutList(300);
+		await later();
+		await fireEvent(byId("list"), "touchstart");
+		scrolledTo.length = 0;
+		await layOutList(180);
+		await later();
+		expect(scrolledTo).toEqual([]);
 	});
 
 	it("is shown after 100 ms at the latest, though Lynx lays it out over and over", async () => {

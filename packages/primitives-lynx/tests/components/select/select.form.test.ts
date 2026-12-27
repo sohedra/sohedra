@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { startDesktop } from "../../kit/kit-focus.js";
 import {
 	byId,
 	drawField,
@@ -79,6 +80,7 @@ describe("Select in a form", () => {
 	});
 
 	it.each([
+		{ what: "no value", props: {}, text: "Choose" },
 		{ what: "its default value", props: { defaultValue: "green" }, text: "Green" },
 		{
 			what: "its default list",
@@ -119,12 +121,15 @@ describe("Select in a form", () => {
 		expect(fieldState()).not.toMatch(/valid|dirty/);
 	});
 
-	it("isn't submitted by its own keys and taps", async () => {
-		const { log } = await drawField();
+	it("isn't submitted by the select's own taps and keys", async () => {
+		const { log } = await drawField({}, "macOS");
+		const desktop = startDesktop();
 		await tap("trigger");
 		await tap("Green");
-		await tap("trigger");
-		await tapOutside();
+		await desktop.focus(byId("trigger"));
+		await desktop.press("Enter");
+		await desktop.press("Enter");
+		expect(log.filter((entry) => entry.startsWith("close "))).toHaveLength(2);
 		expect(log.join()).not.toContain("submit");
 	});
 });

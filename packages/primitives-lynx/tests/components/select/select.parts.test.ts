@@ -6,6 +6,7 @@ import { startTransitions } from "../../kit/kit-animations.js";
 import {
 	byId,
 	classesOf,
+	drawDesktop,
 	drawPhone,
 	goBack,
 	isShown,
@@ -47,6 +48,11 @@ describe("Select's parts", () => {
 		expect(byId("trigger").text).toBe("Size: Small, closed");
 		await tap("trigger");
 		expect(byId("Small").text).toBe("Small, yours");
+	});
+
+	it("draw no backdrop behind the items that a closed select keeps for typing", async () => {
+		await drawDesktop({ hasBackdrop: true });
+		expect(isShown("backdrop")).toBe(false);
 	});
 
 	it("draw the app's icon in place of the arrow", async () => {
@@ -124,6 +130,24 @@ describe("Select's parts", () => {
 		await fireEvent(byId("popup"), "transitionend");
 		expect(heard).toEqual(["trigger", "positioner", "list", "scroll", "popup"]);
 		expect(isShown("popup")).toBe(false);
+	});
+
+	it("tell the app as the focus comes to the trigger and an item, and as it leaves them", async () => {
+		const heard: string[] = [];
+		const hears = (name: string) => ({
+			onfocus: () => void heard.push(`${name} focus`),
+			onblur: () => void heard.push(`${name} blur`),
+		});
+		const { desktop } = await drawDesktop({ trigger: hears("trigger"), item: hears("item") });
+		await desktop.press("Enter");
+		await desktop.press("ArrowDown");
+		expect(heard).toEqual([
+			"trigger focus",
+			"trigger blur",
+			"item focus",
+			"item blur",
+			"item focus",
+		]);
 	});
 
 	it("give the trigger the root's id, unless it has its own", async () => {

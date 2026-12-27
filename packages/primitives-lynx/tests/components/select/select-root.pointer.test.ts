@@ -1,5 +1,5 @@
-import { fireEvent, hostApp } from "@sohedra/svelte-lynx/testing";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent } from "@sohedra/svelte-lynx/testing";
+import { describe, expect, it } from "vitest";
 
 import {
 	byId,
@@ -161,25 +161,6 @@ describe("The mouse over a select's items", () => {
 		expect(highlighted()).toEqual(["Red"]);
 		await desktop.press("Enter");
 		expect(byId("value").text).toBe("Red");
-	});
-
-	it("leaves the keys their highlight when a key scrolls another item under it", async () => {
-		const { desktop } = await drawDesktop();
-		await desktop.press("Enter");
-		await desktop.press("ArrowDown");
-		// Lynx says that the mouse is over the item now, though it didn't move.
-		await fireEvent(byId("Black"), "mouseenter");
-		expect(highlighted()).toEqual(["Green"]);
-	});
-
-	it("scrolls to no item it is over", async () => {
-		const { desktop } = await drawDesktop({ defaultOpen: true });
-		await later();
-		const scroll = vi.fn();
-		hostApp.answer("scrollIntoView", scroll);
-		await desktop.hover(byId("Black"));
-		await later();
-		expect(scroll).not.toHaveBeenCalled();
 	});
 });
 

@@ -27,7 +27,8 @@
 		for (const pressable of pressables) {
 			if (pressable.contains(event.target)) return;
 		}
-		if (select.triggerElement && !select.disabled) lynxPlatform.focus.focus(select.triggerElement);
+		// One that is off takes no focus, but in a toolbar.
+		if (select.triggerElement) lynxPlatform.focus.focus(select.triggerElement);
 	}
 </script>
 

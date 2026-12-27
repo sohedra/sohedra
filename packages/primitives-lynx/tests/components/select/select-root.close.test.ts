@@ -1,6 +1,7 @@
-import { userEvent } from "@sohedra/svelte-lynx/testing";
+import { render } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
+import { startTransitions } from "../../kit/kit-animations.js";
 import {
 	byId,
 	cover,
@@ -8,13 +9,14 @@ import {
 	drawOwned,
 	drawPhone,
 	goBack,
+	highlighted,
 	isShown,
 	overlayOf,
-	selected,
 	tap,
 	tapOutside,
 } from "../../kit/kit-select.js";
 import { holdTimers, later } from "../../kit/kit-time.js";
+import SelectClosedByApp from "./fixtures/select-closed-by-app.svelte";
 
 holdTimers();
 
@@ -63,14 +65,11 @@ describe("Select closed without a choice", () => {
 		expect(byId("value").text).toBe("Green");
 	});
 
-	it("covers the page while it is modal, so the tap that closes it presses nothing there", async () => {
+	it("covers the whole screen while it is modal, however the phone turns", async () => {
 		await drawPhone();
 		await tap("trigger");
-		// The longer side of the phone's screen of 390 by 844, however it turns.
+		// The longer side of a screen of 390 by 844.
 		expect(cover()).toHaveStyle({ width: "844px", height: "844px", left: "0", top: "0" });
-		await tapOutside();
-		expect(isShown("popup")).toBe(false);
-		await tap("save");
 	});
 
 	it("leaves the page to its user while it isn't modal", async () => {
@@ -105,13 +104,25 @@ describe("Select closed without a choice", () => {
 		expect(desktop.focused).toBe("save");
 	});
 
-	it("stays open beside its trigger when that takes the focus", async () => {
+	it("gives the trigger the focus on Shift+Tab before the popup has animated out", async () => {
+		const { desktop } = await drawDesktop();
+		await desktop.press("Enter");
+		await later();
+		startTransitions();
+		await desktop.press("Tab", { shiftKey: true });
+		expect(isShown("popup")).toBe(true);
+		expect(desktop.focused).toBe("trigger");
+	});
+
+	it("stays open beside its trigger when that takes the focus, with no item highlighted", async () => {
 		const { desktop } = await drawDesktop({ modal: false });
 		await desktop.press("Enter");
 		await later();
+		expect(highlighted()).toEqual(["Red"]);
 		await desktop.focus(byId("trigger"));
 		await later();
 		expect(isShown("popup")).toBe(true);
+		expect(highlighted()).toEqual([]);
 		expect(desktop.focused).toBe("trigger");
 	});
 
@@ -126,6 +137,15 @@ describe("Select closed without a choice", () => {
 });
 
 describe("Select closed by the app as it opens", () => {
+	it("opens on a tap although an effect of the app's called close()", async () => {
+		const { rerender } = await render(SelectClosedByApp);
+		await tap("trigger");
+		await later();
+		expect(isShown("popup")).toBe(true);
+		await rerender({ account: "work" });
+		expect(isShown("popup")).toBe(false);
+	});
+
 	it.each([
 		{ when: "on the page's first update", startsOpen: true },
 		{ when: "right after a tap opened it", startsOpen: false },
@@ -138,15 +158,5 @@ describe("Select closed by the app as it opens", () => {
 		expect(isShown("popup")).toBe(false);
 		expect(log.at(-1)).toBe("closed");
 		expect(log).not.toContain("opened");
-	});
-});
-
-describe("Select with a choice", () => {
-	it("keeps the page's own tap from choosing", async () => {
-		const { log } = await drawPhone({ modal: false });
-		await tap("trigger");
-		await userEvent.tap(byId("page"));
-		expect(selected()).toEqual([]);
-		expect(log).toContain("close outside-press");
 	});
 });

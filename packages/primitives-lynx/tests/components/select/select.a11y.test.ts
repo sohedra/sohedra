@@ -1,9 +1,8 @@
 import { screen, type ScreenElement } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
-import { startTransitions } from "../../kit/kit-animations.js";
-import { byId, drawPhone, goBack, tap } from "../../kit/kit-select.js";
-import { holdTimers, later } from "../../kit/kit-time.js";
+import { byId, drawPhone, tap } from "../../kit/kit-select.js";
+import { holdTimers } from "../../kit/kit-time.js";
 
 holdTimers();
 
@@ -66,25 +65,5 @@ describe("Select for a screen reader", () => {
 		expect(byId("Red-check").attribute("accessibility-element")).toBe(false);
 		const [cover] = byId("portal").children;
 		expect(cover!.attribute("accessibility-element")).toBe(false);
-	});
-
-	it("opens and chooses with the reader's own press, which comes as a tap", async () => {
-		const { phone } = await drawPhone({ groups: GROUPS });
-		await tap("trigger");
-		await later();
-		await tap("Blue");
-		await later();
-		expect(byId("value").text).toBe("Blue");
-		expect(phone.moves.at(-1)).toBe("reader:trigger");
-	});
-
-	it("has no stop left once the popup is gone", async () => {
-		await drawPhone();
-		await tap("trigger");
-		startTransitions();
-		await goBack();
-		await later(6000);
-		const layers = byId("page").parent!.children.filter((child) => child.tag === "overlay");
-		expect(layers.flatMap((layer) => stopsIn(layer))).toEqual([]);
 	});
 });

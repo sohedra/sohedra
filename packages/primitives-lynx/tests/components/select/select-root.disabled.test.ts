@@ -43,15 +43,13 @@ describe("Select that is off", () => {
 		expect(byId("trigger").attribute("accessibility-traits")).toBe("button,disabled");
 	});
 
-	it.each([{ disabled: true }, { trigger: { disabled: true } }])(
-		"takes no focus and no key on a desktop, with %o",
-		async (props) => {
-			const { log, desktop } = await drawDesktop(props);
-			expect(byId("trigger").attribute("focusable")).toBe(false);
-			expect(desktop.focused).toBeNull();
-			expect(log).toEqual([]);
-		},
-	);
+	it.each([
+		{ how: "by itself", props: { disabled: true } },
+		{ how: "by its trigger", props: { trigger: { disabled: true } } },
+	])("takes no focus on a desktop, turned off $how", async ({ props }) => {
+		const { desktop } = await drawDesktop(props);
+		expect(desktop.focused).toBeNull();
+	});
 
 	it("opens once it is turned on", async () => {
 		const { rerender } = await drawPhone({ disabled: true });

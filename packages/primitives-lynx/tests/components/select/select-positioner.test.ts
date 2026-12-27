@@ -160,6 +160,31 @@ describe("Select.Positioner", () => {
 		expect(byId("positioner").style("--anchor-width")).toBe("100px");
 	});
 
+	it.each([
+		{ sticky: false, left: "-41px" },
+		{ sticky: true, left: "5px" },
+	])(
+		"follows its trigger off the page's edge, unless it is sticky: $sticky",
+		async ({ sticky, left }) => {
+			await place(
+				{ positioner: { align: "start", sticky } },
+				{ trigger: { ...TRIGGER, left: -90, width: 60 } },
+			);
+			expect(corner()[0]).toBe(left);
+		},
+	);
+
+	it.each([
+		{ arrowPadding: undefined, left: "5px" },
+		{ arrowPadding: 20, left: "20px" },
+	])("keeps the arrow away from its corners by $arrowPadding", async ({ arrowPadding, left }) => {
+		await place(
+			{ positioner: { align: "start", arrowPadding } },
+			{ trigger: { ...TRIGGER, width: 10 } },
+		);
+		expect(byId("arrow").style("left")).toBe(left);
+	});
+
 	it("tells the styles the size of the trigger and the room it has", async () => {
 		await place();
 		const { style } = byId("positioner");
@@ -168,6 +193,14 @@ describe("Select.Positioner", () => {
 		expect(read("--anchor-height")).toBe("48px");
 		// From the trigger's end to the page's, less the padding.
 		expect(read("--available-height")).toBe("491px");
+	});
+
+	it("tells them the trigger's size before it has its place, so that it is laid out as wide", async () => {
+		await drawPhone();
+		await fireEvent.layout(byId("page"), PAGE);
+		await fireEvent.layout(byId("trigger"), TRIGGER);
+		await tap("trigger");
+		expect(byId("positioner")).toHaveStyle({ opacity: "0", "--anchor-width": "160px" });
 	});
 
 	it("lets the popup be no higher than its room, and the list give way", async () => {
@@ -215,6 +248,30 @@ describe("Select.Positioner, as things move", () => {
 		await place();
 		await fireEvent.layout(byId("trigger"), { ...TRIGGER, top: 200, height: 60 });
 		expect(corner()).toEqual(["80px", "260px"]);
+	});
+
+	it("ends at its trigger's last place though that moves while Lynx measures", async () => {
+		await place();
+		const [page, trigger] = [byId("page"), byId("trigger")];
+		let top = 200;
+		hostApp.answer("boundingClientRect", (_, element) => {
+			if (element === page) return PAGE;
+			if (element !== trigger) return POPUP;
+			const box = { ...TRIGGER, top };
+			if (top === 200) {
+				top = 100;
+				void fireEvent.layout(trigger, { ...TRIGGER, top });
+			}
+			return box;
+		});
+		await fireEvent.layout(trigger, { ...TRIGGER, top });
+		expect(corner()).toEqual(["80px", "148px"]);
+	});
+
+	it("takes the taps on its own ground, which would press what is under it", async () => {
+		await place({ modal: false });
+		expect(byId("portal").attribute("event-through")).toBe(true);
+		expect(byId("positioner").attribute("event-through")).toBe(false);
 	});
 
 	it("stays with `disableAnchorTracking`", async () => {

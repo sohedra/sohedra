@@ -5,6 +5,7 @@ import { startDesktop, startPhone } from "../../kit/kit-focus.js";
 import {
 	byId,
 	drawDesktop,
+	drawField,
 	drawPhone,
 	goBack,
 	isShown,
@@ -47,7 +48,7 @@ describe("Select's focus as it opens", () => {
 		expect(desktop.focused).toBe("popup");
 	});
 
-	it("keeps a screen reader in a popup of its own only while a modal one is around it", async () => {
+	it("lets a screen reader out of the popup, though it is modal", async () => {
 		await drawPhone({ defaultOpen: true });
 		expect(byId("popup").attribute("accessibility-exclusive-focus")).toBeUndefined();
 	});
@@ -114,6 +115,7 @@ describe("Select's focus once it has closed", () => {
 	it.each([
 		{ how: "a choice with a finger", close: () => tap("Green") },
 		{ how: "a tap outside", close: tapOutside },
+		{ how: "Back", close: () => goBack() },
 	])("tells `finalFocus` of a touch after $how", async ({ close }) => {
 		const finalFocus = vi.fn(() => true);
 		await drawPhone({ popup: { finalFocus } });
@@ -186,6 +188,26 @@ describe("Select's focus once it has closed", () => {
 	});
 });
 
+describe("Focus that goes elsewhere as the select closes", () => {
+	it.each([
+		{ when: "as the tap on its button closes the select", item: null },
+		{ when: "right after an item was taken", item: "Green" },
+	])("stays in the field that a refused form sent it to $when", async ({ item }) => {
+		await drawField({ hasOwner: true, modal: false });
+		const phone = startPhone();
+		await phone.tap(byId("trigger"));
+		await later();
+		if (item) {
+			await phone.tap(byId(item));
+		}
+		await phone.tap(byId("submit"));
+		await later();
+		expect(isShown("popup")).toBe(false);
+		expect(phone.keyboard).toBe("owner");
+		expect(phone.moves.at(-1)).toBe("keyboard:owner");
+	});
+});
+
 describe("Focus that an item's own handler moves", () => {
 	it("stays there as the popup closes", async () => {
 		const { desktop } = await drawDesktop({ onItemTap: () => void desktop.focus(byId("save")) });
@@ -242,16 +264,5 @@ describe("A press on Select.Label", () => {
 		const { desktop } = await drawDesktop({ disabled: true });
 		await desktop.click(byId("label"));
 		expect(desktop.focused).toBeNull();
-	});
-});
-
-describe("Select closed by Back", () => {
-	it("tells `finalFocus` of a touch", async () => {
-		const finalFocus = vi.fn(() => true);
-		await drawPhone({ popup: { finalFocus } });
-		await tap("trigger");
-		await goBack();
-		await later();
-		expect(finalFocus).toHaveBeenCalledExactlyOnceWith("touch");
 	});
 });

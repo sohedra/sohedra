@@ -14,6 +14,7 @@ import {
 } from "../../kit/kit-select.js";
 import { holdTimers, later } from "../../kit/kit-time.js";
 import SelectInToolbar from "./fixtures/select-in-toolbar.svelte";
+import SelectOpensDialog from "./fixtures/select-opens-dialog.svelte";
 
 holdTimers();
 
@@ -67,6 +68,16 @@ describe("Select in a panel", () => {
 		expect([isShown("popup"), isShown("panel")]).toEqual([false, true]);
 	});
 
+	it("leaves Back to the popover once the app took the open select away", async () => {
+		const { rerender } = await drawInPanel();
+		await tap("trigger");
+		await rerender({ hasSelect: false });
+		expect(isShown("popup")).toBe(false);
+		await goBack("panel");
+		await later();
+		expect(isShown("panel")).toBe(false);
+	});
+
 	it("closes alone on Escape", async () => {
 		await drawInPanel({}, "macOS");
 		const desktop = startDesktop();
@@ -92,6 +103,17 @@ describe("Select in a panel", () => {
 			await tap(color);
 			await later();
 		}
+		await tap("save");
+		await later();
+		expect(isShown("panel")).toBe(false);
+	});
+
+	it("leaves the next tap outside to the popover, though the popup keeps its taps to itself", async () => {
+		await drawInPanel({ popup: { oncatchtap: () => {} } });
+		await tap("trigger");
+		await tap("Green");
+		await later();
+		expect([isShown("popup"), isShown("panel")]).toEqual([false, true]);
 		await tap("save");
 		await later();
 		expect(isShown("panel")).toBe(false);
@@ -131,6 +153,21 @@ describe("Select in a panel", () => {
 		await later();
 		expect(phone.moves).toEqual(["reader:trigger"]);
 		expect(byId("panel").attribute("accessibility-exclusive-focus")).toBe(true);
+	});
+});
+
+describe("Select under a dialog that its item opened", () => {
+	it("stays open on Back, which closes the dialog alone", async () => {
+		await render(SelectOpensDialog, { props: { multiple: true } });
+		await tap("trigger");
+		await tap("Other…");
+		await later();
+		await goBack("dialog");
+		await later();
+		expect([isShown("popup"), isShown("dialog")]).toEqual([true, false]);
+		await goBack();
+		await later();
+		expect(isShown("popup")).toBe(false);
 	});
 });
 
@@ -175,8 +212,11 @@ describe("Select in a toolbar", () => {
 		expect(isShown("popup")).toBe(false);
 	});
 
-	it("takes the focus but doesn't open while it is off", async () => {
+	it("takes the focus but doesn't open while it is off, from its label too", async () => {
 		const desktop = await draw(true);
+		expect(desktop.focused).toBe("trigger");
+		await desktop.focus(byId("bold"));
+		await desktop.click(byId("label"));
 		expect(desktop.focused).toBe("trigger");
 		for (const key of ["Enter", " ", "ArrowDown"]) {
 			await desktop.press(key);

@@ -126,9 +126,12 @@ export async function drawInPanel(
 	platform: "Android" | "iOS" | "macOS" = "Android",
 ) {
 	const log: string[] = [];
-	await render(SelectInPopup, { systemInfo: { platform }, props: { log, ...props } });
+	const page = await render(SelectInPopup, {
+		systemInfo: { platform },
+		props: { log, ...props },
+	});
 	await tap("panel-trigger");
-	return { log };
+	return { log, ...page };
 }
 
 export type FilterableProps = Partial<ComponentProps<typeof SelectFilterable>>;

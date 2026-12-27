@@ -203,6 +203,29 @@ describe("Select whose items and value change at once", () => {
 	});
 });
 
+describe("Select whose value has no item", () => {
+	it("keeps the value as it closes and opens again", async () => {
+		const { log } = await drawPhone({ options: ABC, defaultValue: "z", isNamed: false });
+		await tap("trigger");
+		await goBack();
+		await tap("trigger");
+		await later();
+		expect(byId("value").text).toBe("z");
+		expect(changes(log)).toEqual([]);
+	});
+
+	it("keeps the value for an item that comes after the second opening", async () => {
+		const { log, rerender } = await drawPhone({ options: [], defaultValue: "z", isNamed: false });
+		await tap("trigger");
+		await goBack();
+		await tap("trigger");
+		await rerender({ options: letters("z") });
+		await later();
+		expect(selected()).toEqual(["z"]);
+		expect(changes(log)).toEqual([]);
+	});
+});
+
 describe("Select whose items change while it is closed", () => {
 	it("keeps the value on a phone, and opens with no item marked", async () => {
 		const { log, rerender } = await drawPhone({ options: ABC, defaultValue: "c" });

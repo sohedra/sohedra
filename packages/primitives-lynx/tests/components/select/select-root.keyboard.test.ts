@@ -121,6 +121,24 @@ describe("Select's keys in the open popup", () => {
 		expect([highlighted(), desktop.focused]).toEqual([["e"], "e"]);
 	});
 
+	it("go on from the item in use once the app put another one before it", async () => {
+		const { desktop, rerender } = await drawDesktop({ options: letters("b", "c", "d") });
+		await desktop.press("ArrowDown");
+		expect(desktop.focused).toBe("b");
+		await rerender({ options: letters("a", "b", "c", "d") });
+		await desktop.press("ArrowDown");
+		expect([highlighted(), desktop.focused]).toEqual([["c"], "c"]);
+	});
+
+	it("go on from an item that the app gave the focus", async () => {
+		const { desktop } = await drawDesktop();
+		await desktop.press("Enter");
+		await desktop.focus(byId("Green"));
+		expect(highlighted()).toEqual(["Green"]);
+		await desktop.press("ArrowDown");
+		expect([highlighted(), desktop.focused]).toEqual([["Blue"], "Blue"]);
+	});
+
 	// Lynx tells of no element that moves, so the select keeps the items' old order.
 	it.fails("follow the order that the app gave the items while it is open", async () => {
 		const { desktop, rerender } = await drawDesktop({ options: letters("a", "b", "c") });

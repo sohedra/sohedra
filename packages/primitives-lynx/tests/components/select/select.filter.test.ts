@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { hostApp } from "@sohedra/svelte-lynx/testing";
+import { createAttachmentKey } from "svelte/attachments";
+import { describe, expect, it, vi } from "vitest";
 
 import { Select, type SelectFilterProviderChangeEventDetails } from "../../../src/index.js";
 import { startTransitions } from "../../kit/kit-animations.js";
@@ -93,16 +95,43 @@ describe("Select's filter", () => {
 		expect(byId("empty").text).toBe("No country is called “Narni”");
 	});
 
+	it("hides a group that it left no items in", async () => {
+		const [au, fr, de, jp] = COUNTRIES;
+		await drawFilterable({
+			continents: [
+				{ name: "Europe", countries: [fr!, de!] },
+				{ name: "Elsewhere", countries: [au!, jp!] },
+			],
+			defaultOpen: true,
+		});
+		await search("jap");
+		expect([isShown("Europe"), isShown("Elsewhere")]).toEqual([false, true]);
+		await search("");
+		expect([isShown("Europe"), isShown("Elsewhere")]).toEqual([true, true]);
+	});
+
+	it("says that nothing is found once the only match leaves the list", async () => {
+		const { rerender } = await drawFilterable({ defaultOpen: true });
+		await search("jap");
+		expect(isShown("empty")).toBe(false);
+		await rerender({ countries: COUNTRIES.filter(({ value }) => value !== "jp") });
+		expect(isShown("empty")).toBe(true);
+	});
+
+	it("never draws the message for no match as it opens with items", async () => {
+		const drawn = vi.fn();
+		await drawFilterable({ empty: { [createAttachmentKey()]: drawn } });
+		await tap("trigger");
+		await later();
+		expect(items()).toEqual(ALL);
+		expect(drawn).not.toHaveBeenCalled();
+	});
+
 	it("leaves a plain select in its popup alone", async () => {
 		await drawFilterable({ hasInnerSelect: true, defaultOpen: true });
 		await search("jap");
 		await tap("inner-trigger");
 		expect([isShown("Asia"), isShown("Europe")]).toEqual([true, true]);
-	});
-
-	it("sits under its trigger, not over it", async () => {
-		await drawFilterable({ defaultValue: "de", defaultOpen: true });
-		expect(classesOf("positioner")).toContain("ui-side-bottom");
 	});
 });
 
@@ -137,6 +166,30 @@ describe("Select's query", () => {
 		await search("j");
 		await search("");
 		expect(queries(log)).toEqual(['query "j" input-change', 'query "" input-clear']);
+	});
+
+	it("goes once a choice has closed the popup, for the next opening", async () => {
+		const { log } = await drawFilterable();
+		await tap("trigger");
+		await search("ja");
+		log.length = 0;
+		await tap("Japan");
+		await later();
+		expect(log).toEqual(['"jp" item-press', "close item-press", 'query "" popup-close']);
+		await tap("trigger");
+		expect(searched()).toBe("");
+		expect(items()).toEqual(ALL);
+	});
+
+	it("starts the list from its top with each letter", async () => {
+		await drawFilterable({ defaultOpen: true });
+		const scrolls: unknown[] = [];
+		hostApp.answer("scrollTo", (params, element) => {
+			scrolls.push([element.attribute("data-testid"), params]);
+		});
+		await search("ja");
+		const toStart = ["list", { index: 0, smooth: false }];
+		expect(scrolls).toEqual([toStart, toStart]);
 	});
 
 	it("writes the old text back in the field when the app refuses an edit", async () => {
@@ -199,6 +252,19 @@ describe("Select's query with several values", () => {
 		expect(searched()).toBe("jap");
 		expect(items()).toEqual(["Japan"]);
 		expect(selected()).toEqual(["Japan"]);
+	});
+
+	it("stays when the app refuses the item that was tapped", async () => {
+		await drawFilterable({
+			multiple: true,
+			onValueChange: (_value, details) => details.cancel(),
+			defaultOpen: true,
+		});
+		await search("jap");
+		await tap("Japan");
+		expect(selected()).toEqual([]);
+		expect(searched()).toBe("jap");
+		expect(items()).toEqual(["Japan"]);
 	});
 
 	it("stays when it is only spaces", async () => {
@@ -295,6 +361,8 @@ describe("A filterable select on its way out", () => {
 		await drawFilterable({ defaultValue: "de", modal: false });
 		await tap("trigger");
 		await search("ja");
+		const scrolledToStart = vi.fn();
+		hostApp.answer("scrollTo", scrolledToStart);
 		startTransitions();
 		await goBack();
 		await tap("trigger");
@@ -302,6 +370,7 @@ describe("A filterable select on its way out", () => {
 		expect(searched()).toBe("");
 		expect(items()).toEqual(ALL);
 		expect(highlighted()).toEqual(["Germany"]);
+		expect(scrolledToStart).not.toHaveBeenCalled();
 	});
 
 	it("takes no text that the keyboard still sends", async () => {

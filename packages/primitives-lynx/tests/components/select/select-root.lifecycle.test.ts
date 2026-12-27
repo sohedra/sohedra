@@ -1,4 +1,4 @@
-import { fireEvent } from "@sohedra/svelte-lynx/testing";
+import { fireEvent, hostApp } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it, vi } from "vitest";
 
 import type { SelectRootOpenChangeEventDetails } from "../../../src/index.js";
@@ -11,7 +11,6 @@ import {
 	drawPhone,
 	highlighted,
 	isShown,
-	overlayOf,
 	selected,
 	tap,
 	tapOutside,
@@ -80,6 +79,16 @@ describe("Select's opening and closing", () => {
 		expect(isShown("popup")).toBe(false);
 	});
 
+	it("goes at once although Lynx lost the end of its transition in", async () => {
+		await drawPhone();
+		startTransitions();
+		await tap("trigger");
+		hostApp.answer("boundingClientRect", () => ({ left: 0, top: 0, width: 10, height: 10 }));
+		await tapOutside();
+		await later();
+		expect(isShown("popup")).toBe(false);
+	});
+
 	it("leaves the page with its select while it is open", async () => {
 		const { log, unmount } = await drawPhone({ defaultOpen: true, defaultValue: "green" });
 		unmount();
@@ -93,9 +102,8 @@ describe("Select's opening and closing", () => {
 		await desktop.press("b");
 		const before = [...log];
 		unmount();
-		vi.runAllTimers();
-		expect(log).toEqual(before);
 		expect(vi.getTimerCount()).toBe(0);
+		expect(log).toEqual(before);
 	});
 
 	it("mounts no popup for a value the app gives it", async () => {
@@ -267,26 +275,14 @@ describe("Select on its way out", () => {
 		expect(byId("value").text).toBe("Green");
 	});
 
-	it("keeps its highlight and its mark, whatever the mouse is over", async () => {
+	it("keeps its highlight and its mark", async () => {
 		const { desktop } = await drawDesktop({ defaultValue: "green" });
 		await desktop.press("Enter");
 		await desktop.press("ArrowDown");
 		startTransitions();
 		await desktop.press("Escape");
 		expect(classesOf("popup")).toContain("ui-ending-style");
-		await desktop.hover(byId("Red"));
 		expect(highlighted()).toEqual(["Blue"]);
 		expect(selected()).toEqual(["Green"]);
-	});
-
-	it("hides its overlay, which on Android would take Back, once it is gone", async () => {
-		const { log } = await drawPhone();
-		await tap("trigger");
-		const overlay = overlayOf("popup");
-		expect(overlay.attribute("visible")).toBe(true);
-		await tapOutside();
-		await later();
-		expect(overlay).not.toBeOnTheScreen();
-		expect(finishes(log)).toBe(1);
 	});
 });

@@ -20,12 +20,12 @@
 
 	// 3. Shared behaviours
 	const { filter } = select;
-	// The selected item takes focus itself, if there is one. A filterable popup's input has it, but on a
-	// phone, whose keyboard would open.
+	// The selected item takes focus itself, if there is one. A filterable popup's input has it, but not on
+	// a phone, whose keyboard would open: its screen reader goes to the selected item.
 	const element = usePopupElement(select.popup, () => ({
 		initialFocus: filter
 			? isPhone()
-				? undefined
+				? (select.collection.elementAt(select.selectedIndex) ?? undefined)
 				: filter.inputElement
 			: select.selectedIndex === null
 				? undefined

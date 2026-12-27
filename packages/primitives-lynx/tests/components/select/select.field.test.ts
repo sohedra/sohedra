@@ -1,5 +1,7 @@
+import { fireEvent, render } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it, vi } from "vitest";
 
+import { startTransitions } from "../../kit/kit-animations.js";
 import { startDesktop, startPhone } from "../../kit/kit-focus.js";
 import {
 	byId,
@@ -13,6 +15,7 @@ import {
 	type SelectFieldProps,
 } from "../../kit/kit-select.js";
 import { holdTimers, later } from "../../kit/kit-time.js";
+import SelectInFieldset from "./fixtures/select-in-fieldset.svelte";
 
 holdTimers();
 
@@ -69,8 +72,14 @@ describe("Select's field", () => {
 		{ what: "an empty text", props: { value: "" }, isFilled: false },
 		{ what: "an empty list", props: { multiple: true, value: [] }, isFilled: false },
 		{ what: "a list", props: { multiple: true, value: ["red"] }, isFilled: true },
+		{
+			what: "an object that submits an empty text",
+			props: { ...byPerson, value: PEOPLE[0], itemToStringValue: () => "" },
+			isFilled: false,
+		},
 	])("says that it is filled for $what: $isFilled", async ({ props, isFilled }) => {
 		await drawField(props);
+		expect(classesOf("trigger").includes("ui-placeholder")).toBe(!isFilled);
 		expect(fieldState().includes("filled")).toBe(isFilled);
 		expect(classesOf("trigger").includes("ui-filled")).toBe(isFilled);
 	});
@@ -128,6 +137,18 @@ describe("Select's field", () => {
 		await desktop.focus(byId("submit"));
 		await later();
 		expect(fieldState()).toBe("touched");
+	});
+
+	it("isn't touched as a key takes an item and the focus goes back to the trigger", async () => {
+		const { desktop } = await drawDesktopField();
+		await desktop.press("Enter");
+		await later();
+		startTransitions();
+		await desktop.press("Enter");
+		await fireEvent(byId("popup"), "transitionend");
+		await later();
+		expect(desktop.focused).toBe("trigger");
+		expect(fieldState()).toBe("dirty filled focused");
 	});
 
 	it("isn't in use any more once an open select is turned off", async () => {
@@ -230,6 +251,12 @@ describe("Select's place in its field", () => {
 		await tap("trigger");
 		expect(isShown("popup")).toBe(!isOff);
 		expect(classesOf("trigger").includes("ui-disabled")).toBe(isOff);
+	});
+
+	it.each([true, false])("is off with a fieldset without a field: %s", async (isOff) => {
+		await render(SelectInFieldset, { props: { isOff } });
+		await tap("trigger");
+		expect(isShown("popup")).toBe(!isOff);
 	});
 
 	it("goes to the trigger from a click on Field.Label, whatever its ids", async () => {

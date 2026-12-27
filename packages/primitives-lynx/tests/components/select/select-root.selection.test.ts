@@ -11,7 +11,6 @@ import {
 	isShown,
 	selected,
 	tap,
-	tapOutside,
 } from "../../kit/kit-select.js";
 import { holdTimers, later } from "../../kit/kit-time.js";
 
@@ -35,6 +34,22 @@ const byPerson = {
 const letters = (...names: string[]) => names.map((name) => ({ value: name, label: name }));
 
 describe("Select's value", () => {
+	it("is that of the item tapped, which closes the popup", async () => {
+		const { log } = await drawPhone();
+		expect(byId("value").text).toBe("Choose");
+		await tap("trigger");
+		await tap("Green");
+		expect(log).toEqual([
+			"open trigger-press",
+			"opened",
+			'"green" item-press',
+			"close item-press",
+			"closed",
+		]);
+		expect(byId("value").text).toBe("Green");
+		expect(isShown("popup")).toBe(false);
+	});
+
 	it("marks its item, and no other, in a popup that opens", async () => {
 		await drawPhone({ defaultValue: "blue" });
 		await tap("trigger");
@@ -140,6 +155,19 @@ describe("Select's value", () => {
 });
 
 describe("Select with several values", () => {
+	it("adds each item tapped and takes it out with a second tap, while the popup stays open", async () => {
+		const { log } = await drawPhone({ multiple: true, defaultOpen: true });
+		await tap("Red");
+		await tap("Black");
+		await tap("Red");
+		expect(log.slice(1)).toEqual([
+			'["red"] item-press',
+			'["red","black"] item-press',
+			'["black"] item-press',
+		]);
+		expect(isShown("popup")).toBe(true);
+	});
+
 	it("marks each value it starts with", async () => {
 		await drawPhone({ multiple: true, defaultValue: ["black", "red"] });
 		await tap("trigger");
@@ -254,17 +282,18 @@ describe("Select with several values", () => {
 	});
 
 	it("opens on an earlier item once the app's comparison finds one", async () => {
-		const { rerender } = await drawPhone({
+		const { desktop, rerender } = await drawDesktop({
 			...byPerson,
 			options: peopleOptions(),
 			multiple: true,
 			value: [{ ...PEOPLE[2] }],
 		});
-		await tap("trigger");
+		await desktop.press("Enter");
 		expect(highlighted()).toEqual(["Linus"]);
-		await tapOutside();
+		await desktop.press("Escape");
+		await later();
 		await rerender({ isItemEqualToValue: (item: unknown) => (item as Person).id < 3 });
-		await tap("trigger");
+		await desktop.press("Enter");
 		expect(highlighted()).toEqual(["Ada"]);
 	});
 

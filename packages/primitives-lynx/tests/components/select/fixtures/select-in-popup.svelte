@@ -7,12 +7,14 @@
 		panel = "popover",
 		isPanelModal = false,
 		hasOpener = false,
+		hasSelect = true,
 		...select
 	}: AppSelectProps & {
 		panel?: "popover" | "dialog";
 		isPanelModal?: boolean;
 		/** Whether a button of the panel's opens the select too. */
 		hasOpener?: boolean;
+		hasSelect?: boolean;
 	} = $props();
 
 	let isPanelOpen = $state(false);
@@ -24,7 +26,7 @@
 	{#if hasOpener}
 		<Button data-testid="opener" ontap={() => (isOpen = true)}><text>Pick a color</text></Button>
 		<AppSelect {log} bind:open={isOpen} {...select} />
-	{:else}
+	{:else if hasSelect}
 		<AppSelect {log} {...select} />
 	{/if}
 {/snippet}

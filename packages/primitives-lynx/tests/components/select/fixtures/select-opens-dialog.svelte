@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { Dialog } from "../../../../src/index.js";
+	import type { SelectPageProps } from "../../../kit/kit-select.js";
 	import SelectPage from "./select-page.svelte";
+
+	let props: SelectPageProps = $props();
 
 	const options = [
 		{ value: "red", label: "Red" },
@@ -9,7 +12,7 @@
 	let isAsking = $state(false);
 </script>
 
-<SelectPage {options} onItemTap={(value) => (isAsking = value === "own")} />
+<SelectPage {options} onItemTap={(value) => (isAsking = value === "own")} {...props} />
 <Dialog.Root bind:open={isAsking}>
 	<Dialog.Portal>
 		<Dialog.Backdrop class="shade" />

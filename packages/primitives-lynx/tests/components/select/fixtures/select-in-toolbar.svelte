@@ -8,6 +8,7 @@
 	<Toolbar.Root class="toolbar">
 		<Toolbar.Button data-testid="bold"><text>Bold</text></Toolbar.Button>
 		<Select.Root disabled={isOff}>
+			<Select.Label class="label" data-testid="label"><text>Font</text></Select.Label>
 			<Toolbar.Button disabled={isOff} data-testid="trigger">
 				{#snippet render({ props })}
 					<Select.Trigger {...props}
@@ -37,6 +38,9 @@
 			display: flex;
 			flex-direction: row;
 			height: 44px;
+		}
+		.label {
+			align-self: center;
 		}
 		.fonts {
 			background-color: white;

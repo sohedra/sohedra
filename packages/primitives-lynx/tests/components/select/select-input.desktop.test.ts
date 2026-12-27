@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { fireEvent, hostApp, userEvent } from "@sohedra/svelte-lynx/testing";
+import { describe, expect, it, vi } from "vitest";
 
+import { startTransitions } from "../../kit/kit-animations.js";
 import {
 	byId,
 	classesOf,
@@ -69,6 +71,17 @@ describe("A filterable select opened on a desktop", () => {
 		await desktop.press("ArrowDown");
 		await later();
 		refuses = false;
+		await rerender({ open: true });
+		await later();
+		expect(isShown("popup")).toBe(true);
+		expect(highlighted()).toEqual([]);
+	});
+
+	it("highlights nothing for the app's own opening after a key that the app didn't act on", async () => {
+		const { desktop, rerender } = await drawFilterableDesktop({ open: false, appliesOpen: false });
+		await desktop.press("ArrowDown");
+		await later();
+		expect(isShown("popup")).toBe(false);
 		await rerender({ open: true });
 		await later();
 		expect(isShown("popup")).toBe(true);
@@ -168,6 +181,32 @@ describe("Select.Input's keys on a desktop", () => {
 		expect(isShown("popup")).toBe(false);
 		expect(log).toContain("close focus-out");
 		expect(desktop.focused).toBe("trigger");
+	});
+
+	it("give the trigger the focus with Shift+Tab before the popup has animated out", async () => {
+		const { desktop } = await drawFilterableDesktop();
+		await desktop.press("Enter");
+		await later();
+		startTransitions();
+		await desktop.press("Tab", { shiftKey: true });
+		expect(isShown("popup")).toBe(true);
+		expect(desktop.focused).toBe("trigger");
+	});
+
+	it("leave the focus in the input with a Shift+Tab whose close the app refuses", async () => {
+		const { desktop } = await drawFilterableDesktop({
+			onOpenChange: (open, details) => {
+				if (!open) {
+					details.cancel();
+				}
+			},
+		});
+		await desktop.press("Enter");
+		await later();
+		await desktop.press("Tab", { shiftKey: true });
+		await later();
+		expect(isShown("popup")).toBe(true);
+		expect(desktop.focused).toBe("input");
 	});
 
 	it("close once Tab has moved the focus past the popup", async () => {
@@ -284,6 +323,38 @@ describe("Select.Input's keys on a desktop", () => {
 		expect(isShown("popup")).toBe(true);
 		expect(log.join()).not.toContain("item-press");
 	});
+
+	it("call no handler of the app's on an item that is off", async () => {
+		const ontap = vi.fn();
+		const { desktop } = await drawFilterableDesktop({
+			countries: [{ value: "jp", label: "Japan", disabled: true }],
+			item: { ontap },
+		});
+		await desktop.press("Enter");
+		await later();
+		await desktop.press("ArrowDown");
+		expect(highlighted()).toEqual(["Japan"]);
+		await desktop.press("Enter");
+		expect(ontap).not.toHaveBeenCalled();
+	});
+});
+
+describe("The list of a filterable select on a desktop", () => {
+	it("stays where the mouse scrolled it among the matches when it is laid out again", async () => {
+		const { desktop } = await drawFilterableDesktop({ provider: { autoHighlight: true } });
+		await fireEvent.layout(byId("page"), { left: 0, top: 0, width: 800, height: 600 });
+		await desktop.press("Enter");
+		await fireEvent.layout(byId("positioner"), { left: 0, top: 0, width: 200, height: 120 });
+		await later();
+		await desktop.type("a");
+		expect(highlighted()).toEqual(["Australia"]);
+		const scrolledTo = vi.fn();
+		hostApp.answer("scrollIntoView", scrolledTo);
+		await userEvent.scrollTo(byId("list"), { y: 40 });
+		await fireEvent.layout(byId("list"), { left: 0, top: 0, width: 200, height: 80 });
+		await later();
+		expect(scrolledTo).not.toHaveBeenCalled();
+	});
 });
 
 describe("Typing on the closed trigger of a filterable select", () => {
@@ -316,15 +387,42 @@ describe("The focus in an open filterable select", () => {
 		expect(highlighted()).toEqual(["France"]);
 	});
 
-	it("goes from the trigger to the input with a letter, which is searched for", async () => {
+	it("goes from the trigger to the input with a letter, which adds to what is searched for", async () => {
 		const { desktop } = await drawFilterableDesktop({ modal: false });
 		await desktop.press("Enter");
 		await later();
+		await desktop.type("a");
 		await desktop.focus(byId("trigger"));
-		await desktop.press("j");
+		await desktop.press("p");
 		expect(desktop.focused).toBe("input");
-		expect(searched()).toBe("j");
+		expect(searched()).toBe("ap");
 		expect(items()).toEqual(["Japan"]);
+	});
+
+	it("stays in the input when an item is asked to take it", async () => {
+		const { desktop } = await drawFilterableDesktop();
+		await desktop.press("Enter");
+		await later();
+		await desktop.focus(byId("France"));
+		expect(desktop.focused).toBe("input");
+	});
+
+	it("goes back to the trigger with an item taken, and only leaving that checks the field", async () => {
+		const validate = vi.fn(() => null);
+		const { desktop } = await drawFilterableDesktop({
+			field: { validationMode: "onBlur", validate },
+		});
+		await desktop.press("Enter");
+		await later();
+		startTransitions();
+		await desktop.press("Enter");
+		await fireEvent(byId("popup"), "transitionend");
+		await later();
+		expect(desktop.focused).toBe("trigger");
+		expect(validate).not.toHaveBeenCalled();
+		await desktop.focus(byId("send"));
+		await later();
+		expect(validate).toHaveBeenCalledTimes(1);
 	});
 
 	it("goes on from the popup itself to the input", async () => {

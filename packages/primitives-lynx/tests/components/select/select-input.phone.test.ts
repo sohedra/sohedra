@@ -42,7 +42,7 @@ describe("Select.Input on a phone", () => {
 		await phone.tap(byId("trigger"));
 		await later();
 		expect(phone.keyboard).toBeNull();
-		expect(phone.moves.filter((move) => move.startsWith("keyboard"))).toEqual([]);
+		expect(phone.moves).toEqual(["reader:Germany"]);
 	});
 
 	it("keeps the keyboard open for a tap on Clear", async () => {
@@ -94,6 +94,14 @@ describe("Select.Input on a phone", () => {
 		expect(items()).toEqual(["Japan"]);
 	});
 
+	it("waits on iOS until a composed word is done", async () => {
+		await drawFilterable({ defaultOpen: true }, "iOS");
+		await fireEvent(byId("input"), "input", { value: "ja", isComposing: true });
+		expect(items()).toEqual(ALL);
+		await fireEvent(byId("input"), "input", { value: "ja", isComposing: false });
+		expect(items()).toEqual(["Japan"]);
+	});
+
 	it("takes a text longer than Lynx's own limit of 140", async () => {
 		await drawFilterable({ defaultOpen: true });
 		const long = "a".repeat(200);
@@ -104,6 +112,15 @@ describe("Select.Input on a phone", () => {
 	it("has a confirm key that says done", async () => {
 		await drawFilterable({ defaultOpen: true });
 		expect(byId("input").attribute("confirm-type")).toBe("done");
+	});
+
+	it("does nothing with the confirm key while no item is highlighted", async () => {
+		const { log } = await drawFilterable({ defaultOpen: true });
+		await search("ger");
+		log.length = 0;
+		await confirm();
+		expect(isShown("popup")).toBe(true);
+		expect(log).toEqual([]);
 	});
 
 	it("closes with the confirm key once that took the highlighted match", async () => {
@@ -150,6 +167,13 @@ describe("Select.Input on a phone", () => {
 		expect(log).toEqual([]);
 	});
 
+	it("is off by itself in a select that is on", async () => {
+		await drawFilterable({ input: { disabled: true }, defaultOpen: true });
+		expect(byId("input").attribute("disabled")).toBe(true);
+		await tap("Japan");
+		expect(byId("value").text).toBe("Japan");
+	});
+
 	it("is off, with Clear, while the select is", async () => {
 		await drawFilterable({ disabled: true, open: true, provider: { value: "jap" } });
 		expect(byId("input").attribute("disabled")).toBe(true);
@@ -160,6 +184,17 @@ describe("Select.Input on a phone", () => {
 });
 
 describe("Select.Clear", () => {
+	it("empties the text and leaves the value, and is there only with a text", async () => {
+		const { log } = await drawFilterable({ defaultValue: "de", defaultOpen: true });
+		expect(isShown("clear")).toBe(false);
+		await search("jap");
+		await tap("clear");
+		expect(log.at(-1)).toBe('query "" clear-press');
+		expect(items()).toEqual(ALL);
+		expect(byId("value").text).toBe("Germany");
+		expect(isShown("clear")).toBe(false);
+	});
+
 	it("does nothing while it is off by itself, and says so", async () => {
 		await drawFilterable({ clear: { disabled: true }, defaultOpen: true });
 		await search("jap");
@@ -253,12 +288,15 @@ describe("The highlight while a phone's user searches", () => {
 		expect([...scrolledTo]).toEqual(["Country 50"]);
 	});
 
-	it("shows the search field as the one in use while it has the keyboard, not on the way out", async () => {
+	it("shows the search field as the one in use while it has the keyboard", async () => {
 		await drawFilterable();
 		const phone = startPhone();
 		await phone.tap(byId("trigger"));
 		expect(classesOf("input")).not.toContain("ui-highlighted");
 		await phone.tap(byId("input"));
 		expect(classesOf("input")).toContain("ui-highlighted");
+		// The keyboard's own key puts it away.
+		await fireEvent(byId("input"), "blur");
+		expect(classesOf("input")).not.toContain("ui-highlighted");
 	});
 });

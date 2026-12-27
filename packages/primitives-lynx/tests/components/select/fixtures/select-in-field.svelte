@@ -6,6 +6,7 @@
 		Fieldset,
 		Form,
 		type FormProps,
+		Input,
 		keepPage,
 	} from "../../../../src/index.js";
 	import AppSelect, { type AppSelectProps } from "./app-select.svelte";
@@ -15,12 +16,15 @@
 		field = {},
 		form = {},
 		isGroupOff = false,
+		hasOwner = false,
 		...select
 	}: AppSelectProps & {
 		field?: FieldRootProps;
 		form?: FormProps;
 		/** Whether the fieldset around the field is off. */
 		isGroupOff?: boolean;
+		/** Whether the form asks for the owner's name first. */
+		hasOwner?: boolean;
 	} = $props();
 </script>
 
@@ -29,6 +33,9 @@
 		onFormSubmit={(values: object) => void log.push(`submit ${JSON.stringify(values)}`)}
 		{...form}
 	>
+		{#if hasOwner}
+			<Field.Root name="owner"><Input data-testid="owner" class="owner" required /></Field.Root>
+		{/if}
 		<Fieldset.Root disabled={isGroupOff}>
 			<Field.Root name="color" {...field}>
 				{#snippet children({ state })}
@@ -62,6 +69,9 @@
 		}
 		.field-label {
 			margin-bottom: 8px;
+		}
+		.owner {
+			height: 44px;
 		}
 		.error {
 			color: #c92a2a;
