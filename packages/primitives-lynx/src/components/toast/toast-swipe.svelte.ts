@@ -33,8 +33,10 @@ export function useToastSwipe(root: ToastRootStore<LynxTypes>): ToastSwipe {
 	let movement = $state.raw({ x: 0, y: 0 });
 
 	function ontouchstart(event: LynxTouchEvent) {
+		// Lynx tells no end of a touch whose element went away: the next one ends it.
+		end(true);
 		const point = pointOf(event);
-		if (track || !point || root.swipeDirections.length === 0) return;
+		if (!point || root.swipeDirections.length === 0) return;
 		root.pressed("touch");
 		if ([...buttons].some((button) => button.contains(event.target))) return;
 		track = startSwipe(point, AT_REST);
