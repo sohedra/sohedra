@@ -101,6 +101,19 @@ describe("Toast.Root", () => {
 		expect(classOf("a")).not.toContain("ui-swiping");
 	});
 
+	it("starts afresh with a new finger, after one whose end Lynx never told", async () => {
+		const { onClose, drag, touch } = await draw();
+		await drag([
+			[1, 0],
+			[30, 0],
+		]);
+		await touch("touchstart", 90, 0);
+		expect(byId("a")).toHaveStyle(moved("0px", "0px"));
+		await touch("touchmove", 91, 0);
+		await touch("touchend", 91, 0);
+		expect(onClose).not.toHaveBeenCalled();
+	});
+
 	it("swipes only in its `swipeDirection`", async () => {
 		const { onClose, drag, touch } = await draw({ swipeDirection: "up" });
 		await drag([
