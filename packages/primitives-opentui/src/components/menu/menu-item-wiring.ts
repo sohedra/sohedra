@@ -1,11 +1,12 @@
 // The wiring every menu item shares: its place in the menu's list, button semantics, closing the menu
 // tree on a press, and the menu's keys, which reach only what has focus.
-import type { KeyEvent } from "@opentui/core";
+import type { KeyEvent, MouseEvent } from "@opentui/core";
 import { makeEventPreventable } from "@sohedra/primitives-core/foundation/kernel";
 import type { MenuItemStore, MenuRootView } from "@sohedra/primitives-core/menu";
 
 import { type PressEvent, useButton } from "../../foundation/button/index.js";
 import { typeaheadKeyDown } from "../../foundation/collection/index.js";
+import { onMouseArrival } from "../../foundation/hover/index.js";
 import {
 	attachmentProps,
 	keyFactsOf,
@@ -57,7 +58,8 @@ export function useMenuItemWiring(
 				onKeyDown,
 				onPress,
 				// The mouse on another item closes the menu's other submenus.
-				onMouseMove: () => item.hovered(entry.element),
+				onMouseMove: (event: MouseEvent) =>
+					onMouseArrival(entry.element, event, () => item.hovered(entry.element)),
 			},
 			attachmentProps(listItem.attach),
 		]),

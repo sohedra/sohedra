@@ -1,3 +1,4 @@
+import type { MouseEvent } from "@opentui/core";
 import type { HoverPopupView, TriggerHoverProps } from "@sohedra/primitives-core/foundation/hover";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
@@ -22,4 +23,17 @@ export interface HoverTriggerOptions extends TriggerHoverProps<OpenTUITypes> {
 export interface HoverTrigger {
 	/** Spread on the trigger's element. */
 	readonly props: Props;
+}
+
+/** One way the mouse is on, from a trigger to its popup. */
+export interface MouseWay {
+	/** The elements at its ends: only they and what is in them take the mouse. */
+	readonly ends: () => readonly (OpenTUIElement | null)[];
+}
+
+/** What waits for the mouse to stay where `event` found it. */
+export interface HeldArrival {
+	readonly way: MouseWay;
+	readonly event: MouseEvent;
+	readonly runs: (() => void)[];
 }

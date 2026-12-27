@@ -6,6 +6,7 @@
 	import type { KeyEvent } from "@opentui/core";
 	import {
 		createChangeEventDetails,
+		makeEventPreventable,
 		partId,
 		REASONS,
 		sohedraId,
@@ -99,7 +100,10 @@
 	function onKeyDown(event: KeyEvent) {
 		const { element } = trigger;
 		if (isDisabled || !element) return;
-		if (mountedByThis) typeaheadKeyDown(menu, event);
+		// A Space typed while typing a name presses nothing.
+		if (mountedByThis && typeaheadKeyDown(menu, event)) {
+			makeEventPreventable(event).preventSohedraHandler();
+		}
 		listTriggerKeyDown(menu, element, event);
 	}
 	function onPress(event: PressEvent) {

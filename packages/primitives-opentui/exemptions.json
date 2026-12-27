@@ -7,6 +7,7 @@
 		"src/foundation/focus/focus-open.svelte.ts": "Opening on focus is Tooltip's, which Lynx doesn't have.",
 		"src/foundation/form/form-value-control.ts": "The web's uses runes, and so is named `.svelte.ts`.",
 		"src/foundation/hover/hover-cells.ts": "Core's hover math counts in pixels, and only a terminal in cells.",
+		"src/foundation/hover/hover-pointer-block.ts": "The web's holds state, so it is hover-pointer-block.svelte.ts.",
 		"src/foundation/kernel/kernel-key-facts.ts": "Only OpenTUI's keys need translating to the names core reads.",
 		"src/foundation/kernel/kernel-last-press.ts": "Only OpenTUI has no click event, so a button tells a press from another itself.",
 		"src/foundation/kernel/kernel-mouse.ts": "Only a terminal's mouse has no capture an element can ask for.",

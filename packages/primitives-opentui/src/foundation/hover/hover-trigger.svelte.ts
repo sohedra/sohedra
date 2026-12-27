@@ -11,6 +11,7 @@ import { on } from "svelte/events";
 import { isMouseOver, isWithin, type OpenTUITypes, usePlatform } from "../kernel/index.js";
 import { isEnabledTrigger } from "../popup-base/index.js";
 import { boxOf, pointOf, rectOf } from "./hover-cells.js";
+import { blockMouse, mouseMoved, onMouseArrival } from "./hover-pointer-block.js";
 import type { HoverTrigger, HoverTriggerOptions } from "./hover-types.js";
 
 /** Whether the mouse is on `element`. */
@@ -40,6 +41,9 @@ function trackSafePolygon(
 	leave: MouseEvent,
 	follow: (handler: ((event: MouseEvent) => void) | null) => void,
 ) {
+	if (popup.hover?.blockPointerEvents) {
+		popup.hover.setPointerBlock(blockMouse(() => [popup.anchorElement, popup.positionerElement]));
+	}
 	const handler = (event: MouseEvent) => {
 		const anchor = boxOf(popup.anchorElement);
 		const floating = boxOf(popup.positionerElement);
@@ -101,26 +105,33 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 		};
 	}
 
-	function onMouseOver(event: MouseEvent) {
+	function enter(event: MouseEvent) {
 		if (isInside || !options().triggerElement) return;
 		isInside = true;
 		last = { x: event.x, y: event.y };
 		hover.pointerType("mouse");
 		if (enabled) hover.enter(event, targetOf("mouseenter"));
 	}
-	function onMouseMove(event: MouseEvent) {
-		if (!options().triggerElement) return;
+	function move(event: MouseEvent) {
+		// The mouse may have come while it was on its way to another popup.
+		enter(event);
+		if (!isInside) return;
 		const from = pointOf(last);
 		const to = pointOf(event);
 		last = { x: event.x, y: event.y };
 		const target = targetOf("mousemove");
 		hover.move(event, target, to.clientX - from.clientX, to.clientY - from.clientY);
 	}
+	const onMouseOver = (event: MouseEvent) =>
+		onMouseArrival(options().triggerElement, event, () => enter(event));
+	const onMouseMove = (event: MouseEvent) =>
+		onMouseArrival(options().triggerElement, event, () => move(event));
 	function onMouseOut(event: MouseEvent) {
 		if (isInside && !isOn(options().triggerElement, event)) leave(event);
 	}
 	/** The mouse is elsewhere in the app: also on what lies over the trigger, which OpenTUI names alone. */
 	function onMouseElsewhere(event: MouseEvent) {
+		mouseMoved(event);
 		const { triggerElement, popupIgnoresMouse } = options();
 		const box = boxOf(triggerElement);
 		const floating = boxOf(popup.positionerElement);
