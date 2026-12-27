@@ -6,7 +6,7 @@ Which primitives package has which component, made from their `src/components/` 
 | Component          | `core` | `web` | `lynx` | `opentui` |
 | ------------------ | ------ | ----- | ------ | --------- |
 | accordion          | yes    | yes   | yes    | yes       |
-| alert-dialog       | yes    | yes   |        |           |
+| alert-dialog       | yes    | yes   | yes    | yes       |
 | autocomplete       |        | yes   |        |           |
 | avatar             | yes    | yes   | yes    | yes       |
 | button             | yes    | yes   | yes    | yes       |
@@ -16,7 +16,7 @@ Which primitives package has which component, made from their `src/components/` 
 | combobox           | yes    | yes   |        |           |
 | context-menu       | yes    | yes   |        |           |
 | csp-provider       |        | yes   |        |           |
-| dialog             | yes    | yes   |        |           |
+| dialog             | yes    | yes   | yes    | yes       |
 | direction-provider |        | yes   | yes    | yes       |
 | drawer             | yes    | yes   |        |           |
 | field              | yes    | yes   | yes    | yes       |

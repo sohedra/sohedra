@@ -4,12 +4,16 @@ import { on } from "svelte/events";
 
 import { sameTap, type LynxTypes } from "../kernel/index.js";
 import { closeRequests } from "./dismiss-close-request.js";
+import type { DismissRootFixed } from "./dismiss-types.js";
 
 /**
  * The Root's side of dismissal: while the popup is open, tells its dismissal of every tap on the
- * page and of every close request. Call it once, while the Root initialises.
+ * page and of every close request. `fixed.dismissible` is the kind's own test of a press. Call it once, while the Root initialises.
  */
-export function useDismissRoot(popup: DismissPopupView<LynxTypes>): void {
+export function useDismissRoot(
+	popup: DismissPopupView<LynxTypes>,
+	fixed: DismissRootFixed = {},
+): void {
 	const enabled = $derived(popup.dismiss.enabled);
 
 	// While open, every tap on the page reaches its dismissal at the page's root: claimed on the way
@@ -30,6 +34,7 @@ export function useDismissRoot(popup: DismissPopupView<LynxTypes>): void {
 					target: event.target,
 					pressBacked: true,
 					ignored: false,
+					dismissible: fixed.dismissible?.(event),
 				},
 				"touch",
 			),

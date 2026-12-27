@@ -42,3 +42,12 @@ export interface PopupTrigger<Store> {
 	/** For the trigger's element. */
 	readonly props: Props;
 }
+
+/**
+ * What a popup Root reads of the dialog it is rendered in: the dialog's node in the popup tree,
+ * and whether the dialog itself is nested in a popup.
+ */
+export interface PopupDialogView {
+	readonly nodeId: string | undefined;
+	readonly nested: boolean;
+}

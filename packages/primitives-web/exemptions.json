@@ -60,7 +60,6 @@
 		"src/foundation/kernel/kernel-visually-hidden.ts": "The DOM's own: no other platform has this API.",
 		"src/foundation/popup-base/popup-base-markers.ts": "Data attributes mark what is outside an open popup on the web; Lynx and the terminal find none by attribute.",
 		"src/foundation/popup/popup-backdrop.svelte": "todo: Popover's Backdrop is the only one yet; share it with Dialog's.",
-		"src/foundation/popup/popup-context.ts": "todo: neither platform has a Dialog yet.",
 		"src/foundation/popup/popup-pointer-bounds.ts": "todo: opening on hover, which neither platform has yet.",
 		"src/foundation/portal/portal-context.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/portal/portal-elements.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",

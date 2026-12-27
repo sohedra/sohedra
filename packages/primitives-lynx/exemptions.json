@@ -10,6 +10,7 @@
 		"src/foundation/kernel/kernel-tap.ts": "The binding gives each handler its own event object; this makes one tap one object again.",
 		"src/foundation/popup/popup-internal-backdrop.svelte": "The web draws its internal backdrop as one tag in each Portal.",
 		"src/foundation/portal/portal-cover.ts": "Only Lynx's overlay starts at the screen's top while the page may start lower: this is the size that covers the screen.",
+		"src/foundation/portal/portal-layer.svelte.ts": "Only a Lynx portal is mounted from script: its layer is outside the part's own tree.",
 		"src/foundation/presence/presence-animations.ts": "A terminal has no animations to wait for.",
 		"src/foundation/press/press-slide-angles.ts": "Only a phone's scroll-view takes a finger's slide from the part it began on."
 	},
@@ -26,6 +27,15 @@
 		},
 		"collapsible": {
 			"part:root": "Collapsible.Root holds what its parts show: collapsible-trigger, collapsible-panel, and the part contract in collapsible.conformance."
+		},
+		"dialog": {
+			"part:root": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance.",
+			"part:portal": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance.",
+			"part:backdrop": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance.",
+			"part:viewport": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance.",
+			"part:title": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance.",
+			"part:description": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance.",
+			"part:close": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance."
 		},
 		"direction-provider": {
 			"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in direction-provider.direction."

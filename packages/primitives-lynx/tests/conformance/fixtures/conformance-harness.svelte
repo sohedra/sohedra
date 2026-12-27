@@ -10,9 +10,11 @@
 	import * as primitives from "../../../src/index.js";
 	import AccordionItemWrapper from "../../components/accordion/fixtures/accordion-item-wrapper.svelte";
 	import AccordionWrapper from "../../components/accordion/fixtures/accordion-wrapper.svelte";
+	import AlertDialogWrapper from "../../components/alert-dialog/fixtures/alert-dialog-wrapper.svelte";
 	import AvatarWrapper from "../../components/avatar/fixtures/avatar-wrapper.svelte";
 	import CheckboxWrapper from "../../components/checkbox/fixtures/checkbox-wrapper.svelte";
 	import CollapsibleWrapper from "../../components/collapsible/fixtures/collapsible-wrapper.svelte";
+	import DialogWrapper from "../../components/dialog/fixtures/dialog-wrapper.svelte";
 	import FieldWrapper from "../../components/field/fixtures/field-wrapper.svelte";
 	import FieldsetWrapper from "../../components/fieldset/fixtures/fieldset-wrapper.svelte";
 	import MeterWrapper from "../../components/meter/fixtures/meter-wrapper.svelte";
@@ -45,6 +47,8 @@
 		"radio-group": RadioGroupWrapper,
 		"number-field": NumberFieldWrapper,
 		slider: SliderWrapper,
+		dialog: DialogWrapper,
+		"alert-dialog": AlertDialogWrapper,
 		"otp-field": OtpFieldWrapper,
 		"password-field": PasswordFieldWrapper,
 		popover: PopoverWrapper,

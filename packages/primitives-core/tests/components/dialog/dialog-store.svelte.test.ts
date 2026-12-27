@@ -167,10 +167,17 @@ describe("DialogStore", () => {
 		const onOpenChange = vi.fn();
 		const { store } = setup({ defaultOpen: true, onOpenChange });
 		const closePress = () => createChangeEventDetails(REASONS.closePress, event() as MouseEvent);
-		expect(store.pressClose(closePress())).toBe(true);
+		expect(store.pressClose({ disabled: false }, closePress())).toBe(true);
 		flushSync();
-		expect(store.pressClose(closePress())).toBe(false);
+		expect(store.pressClose({ disabled: false }, closePress())).toBe(false);
 		expect(onOpenChange).toHaveBeenCalledTimes(1);
+	});
+
+	it("refuses the press of a disabled Close", () => {
+		const { store } = setup({ defaultOpen: true });
+		const press = createChangeEventDetails(REASONS.closePress, event() as MouseEvent);
+		expect(store.pressClose({ disabled: true }, press)).toBe(false);
+		expect(store.popup.open).toBe(true);
 	});
 
 	describe("Backdrop", () => {

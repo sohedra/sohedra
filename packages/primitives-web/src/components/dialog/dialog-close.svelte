@@ -33,7 +33,7 @@
 	const state: DialogCloseState = $derived({ disabled });
 
 	const onclick: MouseEventHandler<HTMLElement> = (event) => {
-		dialog.pressClose(createChangeEventDetails(REASONS.closePress, event));
+		dialog.pressClose({ disabled }, createChangeEventDetails(REASONS.closePress, event));
 	};
 </script>
 

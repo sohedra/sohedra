@@ -4,28 +4,14 @@
   removing an overlay nested in another's. The overlay lets a tap through wherever the popup isn't.
 -->
 <script lang="ts" generics="State extends object">
-	import { systemInfo, type LynxElement, type LynxEvent } from "@sohedra/svelte-lynx";
+	import { systemInfo, type LynxEvent } from "@sohedra/svelte-lynx";
 
 	import { requestClose } from "../dismiss/index.js";
-	import { isPhone, Part, type PartUserProps } from "../kernel/index.js";
+	import { isPhone, Part } from "../kernel/index.js";
 	import { coverSize } from "./portal-cover.js";
-	import type { PortalPopupView } from "./portal-types.js";
+	import type { PortalPopupProps } from "./portal-types.js";
 
-	let {
-		popup,
-		state,
-		user,
-		ref = $bindable(null),
-	}: {
-		/** The popup the layer is for. */
-		popup: PortalPopupView;
-		/** The portal's state. */
-		state: State;
-		/** What the portal's user passed. */
-		user: PartUserProps<State>;
-		/** The portal's view. */
-		ref?: LynxElement | null | undefined;
-	} = $props();
+	let { popup, state, user, ref = $bindable(null), before }: PortalPopupProps<State> = $props();
 
 	// A phone's overlay handles a touch only inside its child's box, so the view fills the screen and
 	// lets a tap through; a desktop's passes presses on, and that view would take them all.
@@ -43,9 +29,13 @@
 	const after = { "event-through": phone || undefined };
 </script>
 
+{#snippet body({ state }: { state: State })}{@render before?.()}{@render user.children?.({
+		state,
+	})}{/snippet}
+
 <!-- Hidden with a kept-mounted popup: on Android it is a window, which takes Back. -->
 <overlay visible={popup.mounted} events-pass-through class="layer" {onrequestclose}>
-	<Part bind:ref {state} style={fill} {user} {after} />
+	<Part bind:ref {state} style={fill} {user} {after} {body} />
 </overlay>
 
 <style>

@@ -28,6 +28,8 @@ export type ConformanceWrapper =
 	| "meter"
 	| "number-field"
 	| "slider"
+	| "dialog"
+	| "alert-dialog"
 	| "otp-field"
 	| "password-field"
 	| "popover"

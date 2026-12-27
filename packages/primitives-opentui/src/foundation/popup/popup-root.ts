@@ -1,9 +1,10 @@
 import { isNestedInPopup, type PopupView } from "@sohedra/primitives-core/foundation/popup";
 import { PopupTree } from "@sohedra/primitives-core/foundation/popup-base";
 
-import { useDismissRoot } from "../dismiss/index.js";
+import { type DismissRootFixed, useDismissRoot } from "../dismiss/index.js";
 import { type OpenTUITypes, usePlatform } from "../kernel/index.js";
 import { PopupNodeContext, PopupTreeContext } from "../popup-base/index.js";
+import { PopupDialogContext } from "./popup-context.js";
 import type { PopupRootDeps } from "./popup-types.js";
 import { usePopupUnmount } from "./popup-unmount.svelte.js";
 
@@ -18,17 +19,18 @@ export function usePopupRootDeps(defaultPopupId: string): PopupRootDeps {
 	return {
 		defaultPopupId,
 		tree,
-		nested: isNestedInPopup(PopupNodeContext.getOr(null), null),
+		nested: isNestedInPopup(PopupNodeContext.getOr(null), PopupDialogContext.getOr(null)),
 		platform: usePlatform(),
 	};
 }
 
 /**
  * A popup Root's work around its store: unmounts a closed popup unless `preventUnmountOnClose()` was
- * called, and hears what closes an open one. Call once while the Root initialises, after it built
+ * called, and hears what closes an open one.
+ * `fixed.dismissible` is the kind's own test of a press outside it. Call once while the Root initialises, after it built
  * and connected its store.
  */
-export function usePopupRoot(popup: PopupView<OpenTUITypes>): void {
+export function usePopupRoot(popup: PopupView<OpenTUITypes>, fixed: DismissRootFixed = {}): void {
 	usePopupUnmount(popup);
-	useDismissRoot(popup);
+	useDismissRoot(popup, fixed);
 }

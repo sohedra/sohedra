@@ -7,6 +7,7 @@ export {
 	popupTriggerStateMapping,
 	pressedPopupTriggerStateMapping,
 } from "./popup-attributes.js";
+export { PopupDialogContext } from "./popup-context.js";
 export { usePopupElement } from "./popup-element.svelte.js";
 export { usePopupRoot, usePopupRootDeps } from "./popup-root.js";
 export { usePopupTrigger } from "./popup-trigger.svelte.js";

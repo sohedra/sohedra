@@ -5,11 +5,9 @@
 -->
 <script lang="ts">
 	import { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
-	import { mount, unmount } from "@sohedra/svelte-lynx";
-	import { getAllContexts } from "svelte";
 
 	import type { LynxTypes } from "../../foundation/kernel/index.js";
-	import { PortalPopup } from "../../foundation/portal/index.js";
+	import { usePortalLayer } from "../../foundation/portal/index.js";
 	import { PopoverPortalContext, PopoverRootContext } from "./popover-context.js";
 	import type { PopoverPortalProps, PopoverPortalState } from "./popover-types.js";
 
@@ -23,27 +21,23 @@
 	});
 	PopoverPortalContext.set(portal);
 
-	// 4. Own wiring
-	const context = getAllContexts();
-	// While mounted, the portal's view is drawn in its layer, with this part's contexts.
-	$effect(() => {
-		if (!portal.mounted) return;
-		const layer = mount(PortalPopup<PopoverPortalState>, {
-			context,
-			props: {
-				popup: popover.popup,
-				get state() {
-					return portal.state;
-				},
-				user: rest,
-				get ref() {
-					return ref;
-				},
-				set ref(element) {
-					ref = element;
-				},
+	// 3. Shared behaviours
+	usePortalLayer<PopoverPortalState>({
+		get mounted() {
+			return portal.mounted;
+		},
+		props: {
+			popup: popover.popup,
+			get state() {
+				return portal.state;
 			},
-		});
-		return () => unmount(layer);
+			user: rest,
+			get ref() {
+				return ref;
+			},
+			set ref(element) {
+				ref = element;
+			},
+		},
 	});
 </script>

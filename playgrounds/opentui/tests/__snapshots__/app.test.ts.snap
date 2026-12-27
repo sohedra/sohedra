@@ -4,8 +4,9 @@ exports[`draws the Accordion demo 1`] = `
 "Accordion  │  ▸ Shipping
 Button     │  ▾ Returns
 Checkbox   │    Send it back within 30 days.
-Form       │
-Number     │  ▸ Details
+Dialog     │
+Form       │  ▸ Details
+Number     │
 OTP        │
 Password   │
 Popover    │
@@ -15,7 +16,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -27,8 +27,9 @@ exports[`draws the Button demo 1`] = `
 "Accordion  │  ┌─────┐ ┌────────┐
 Button     │  │Press│ │Disabled│
 Checkbox   │  └─────┘ └────────┘
-Form       │  ────────────────────────────────────────────────────────
-Number     │  Pressed 0 times
+Dialog     │  ────────────────────────────────────────────────────────
+Form       │  Pressed 0 times
+Number     │
 OTP        │
 Password   │
 Popover    │
@@ -38,7 +39,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -50,18 +50,41 @@ exports[`draws the Checkbox demo 1`] = `
 "Accordion  │  [-] All toppings
 Button     │    [x] Ham
 Checkbox   │    [ ] Olives
-Form       │    [ ] Corn
-Number     │  Ham
-OTP        │
-Password   │  (o) Small
-Popover    │  ( ) Medium, sold out
-Progress   │  ( ) Large
-Slider     │  Small
+Dialog     │    [ ] Corn
+Form       │  Ham
+Number     │
+OTP        │  (o) Small
+Password   │  ( ) Medium, sold out
+Popover    │  ( ) Large
+Progress   │  Small
+Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
            │
+           │
+           │
+           │
+           │"
+`;
+
+exports[`draws the Dialog demo 1`] = `
+"Accordion  │  ┌──────┐
+Button     │  │Rename│
+Checkbox   │  └──────┘
+Dialog     │  ┌──────┐
+Form       │  │Delete│
+Number     │  └──────┘
+OTP        │
+Password   │
+Popover    │
+Progress   │
+Slider     │
+Switch     │
+Tabs       │
+Toggle     │
+Toolbar    │
            │
            │
            │
@@ -73,18 +96,18 @@ exports[`draws the Form demo 1`] = `
 "Accordion  │  Name
 Button     │  Ada
 Checkbox   │
-Form       │  Email
+Dialog     │  Email
+Form       │
 Number     │
-OTP        │
-Password   │  [ ] I accept the terms
-Popover    │
-Progress   │  Send  Clear
-Slider     │  Nothing sent
+OTP        │  [ ] I accept the terms
+Password   │
+Popover    │  Send  Clear
+Progress   │  Nothing sent
+Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -96,6 +119,7 @@ exports[`draws the Number demo 1`] = `
 "Accordion  │  Guests, drag to change
 Button     │  [-] 2      [+]
 Checkbox   │  2 guests
+Dialog     │
 Form       │
 Number     │
 OTP        │
@@ -107,7 +131,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -119,6 +142,7 @@ exports[`draws the OTP demo 1`] = `
 "Accordion  │  Code
 Button     │  · · · · · ·
 Checkbox   │  Nothing sent
+Dialog     │
 Form       │
 Number     │
 OTP        │
@@ -130,7 +154,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -142,6 +165,7 @@ exports[`draws the Password demo 1`] = `
 "Accordion  │  New password
 Button     │  8 characters or more     Show
 Checkbox   │
+Dialog     │
 Form       │
 Number     │
 OTP        │
@@ -153,7 +177,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -165,7 +188,8 @@ exports[`draws the Popover demo 1`] = `
 "Accordion  │  ┌────────────────┐
 Button     │  │Open the popover│
 Checkbox   │  └────────────────┘
-Form       │  Last change: none
+Dialog     │  Last change: none
+Form       │
 Number     │
 OTP        │
 Password   │
@@ -176,7 +200,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -188,18 +211,18 @@ exports[`draws the Progress demo 1`] = `
 "Accordion  │  Upload
 Button     │
 Checkbox   │  40%
-Form       │  ┌─────┐
-Number     │  │Go on│
-OTP        │  └─────┘
-Password   │  Storage, in GB
-Popover    │
-Progress   │  1,234.5
+Dialog     │  ┌─────┐
+Form       │  │Go on│
+Number     │  └─────┘
+OTP        │  Storage, in GB
+Password   │
+Popover    │  1,234.5
+Progress   │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -211,6 +234,7 @@ exports[`draws the Slider demo 1`] = `
 "Accordion  │  Price                   20 – 70
 Button     │        █              █
 Checkbox   │
+Dialog     │
 Form       │
 Number     │
 OTP        │
@@ -222,7 +246,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -234,7 +257,8 @@ exports[`draws the Switch demo 1`] = `
 "Accordion  │  ┌──────┐
 Button     │  │  ●   │
 Checkbox   │  └──────┘
-Form       │  Wi-Fi is on
+Dialog     │  Wi-Fi is on
+Form       │
 Number     │
 OTP        │
 Password   │
@@ -245,7 +269,6 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -257,53 +280,8 @@ exports[`draws the Tabs demo 1`] = `
 "Accordion  │  ┌──────────┐ ┌──────┐ ┌───────┐
 Button     │  │[Overview]│ │ Keys │ │ Mouse │
 Checkbox   │  └──────────┘ └──────┘ └───────┘
-Form       │
-Number     │   Svelte in the terminal, on OpenTUI.
-OTP        │
-Password   │
-Popover    │
-Progress   │
-Slider     │
-Switch     │
-Tabs       │
-Toggle     │
-Toolbar    │
-           │
-           │
-           │
-           │
-           │
-           │"
-`;
-
-exports[`draws the Toggle demo 1`] = `
-"Accordion  │  ┌──────┐
-Button     │  │ Bold │
-Checkbox   │  └──────┘
-Form       │  ┌──────┐┌────────┐┌───────┐
-Number     │  │[left]││ center ││ right │
-OTP        │  └──────┘└────────┘└───────┘
-Password   │  Align: left
-Popover    │
-Progress   │
-Slider     │
-Switch     │
-Tabs       │
-Toggle     │
-Toolbar    │
-           │
-           │
-           │
-           │
-           │
-           │"
-`;
-
-exports[`draws the Toolbar demo 1`] = `
-"Accordion  │  Undo   B   I   12    Help
-Button     │  Pressed: nothing
-Checkbox   │
-Form       │
+Dialog     │
+Form       │   Svelte in the terminal, on OpenTUI.
 Number     │
 OTP        │
 Password   │
@@ -315,6 +293,51 @@ Tabs       │
 Toggle     │
 Toolbar    │
            │
+           │
+           │
+           │
+           │"
+`;
+
+exports[`draws the Toggle demo 1`] = `
+"Accordion  │  ┌──────┐
+Button     │  │ Bold │
+Checkbox   │  └──────┘
+Dialog     │  ┌──────┐┌────────┐┌───────┐
+Form       │  │[left]││ center ││ right │
+Number     │  └──────┘└────────┘└───────┘
+OTP        │  Align: left
+Password   │
+Popover    │
+Progress   │
+Slider     │
+Switch     │
+Tabs       │
+Toggle     │
+Toolbar    │
+           │
+           │
+           │
+           │
+           │"
+`;
+
+exports[`draws the Toolbar demo 1`] = `
+"Accordion  │  Undo   B   I   12    Help
+Button     │  Pressed: nothing
+Checkbox   │
+Dialog     │
+Form       │
+Number     │
+OTP        │
+Password   │
+Popover    │
+Progress   │
+Slider     │
+Switch     │
+Tabs       │
+Toggle     │
+Toolbar    │
            │
            │
            │

@@ -27,6 +27,15 @@
 		"collapsible": {
 			"part:root": "Collapsible.Root holds what its parts show: collapsible-trigger, collapsible-panel, and the part contract in collapsible.conformance."
 		},
+		"dialog": {
+			"part:root": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance.",
+			"part:portal": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance.",
+			"part:backdrop": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance.",
+			"part:viewport": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance.",
+			"part:title": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance.",
+			"part:description": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance.",
+			"part:close": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance."
+		},
 		"direction-provider": {
 			"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in direction-provider.direction."
 		},
