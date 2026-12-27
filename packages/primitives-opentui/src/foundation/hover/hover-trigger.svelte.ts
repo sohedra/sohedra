@@ -8,7 +8,7 @@ import { elementOf, useRenderer } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { on } from "svelte/events";
 
-import { isMouseOver, type OpenTUITypes, usePlatform } from "../kernel/index.js";
+import { isMouseOver, isWithin, type OpenTUITypes, usePlatform } from "../kernel/index.js";
 import { isEnabledTrigger } from "../popup-base/index.js";
 import { boxOf, pointOf, rectOf } from "./hover-cells.js";
 import type { HoverTrigger, HoverTriggerOptions } from "./hover-types.js";
@@ -117,9 +117,22 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 		hover.move(event, target, to.clientX - from.clientX, to.clientY - from.clientY);
 	}
 	function onMouseOut(event: MouseEvent) {
+		if (isInside && !isOn(options().triggerElement, event)) leave(event);
+	}
+	/** The mouse is elsewhere in the app: also on what lies over the trigger, which OpenTUI names alone. */
+	function onMouseElsewhere(event: MouseEvent) {
+		const { triggerElement, popupIgnoresMouse } = options();
+		const box = boxOf(triggerElement);
+		const floating = boxOf(popup.positionerElement);
+		if (!isInside || !box || isWithin(event.target, box)) return;
+		const isThroughPopup =
+			popupIgnoresMouse && floating !== null && isWithin(event.target, floating);
+		if (!isThroughPopup || !isOn(triggerElement, event)) leave(event);
+	}
+	function leave(event: MouseEvent) {
 		const trigger = options().triggerElement;
-		if (!isInside || isOn(trigger, event)) return;
 		isInside = false;
+		options().left?.();
 		if (!enabled) return;
 		const session = hover.leave(event, {
 			trigger,
@@ -133,9 +146,18 @@ export function useHoverTrigger(options: () => HoverTriggerOptions): HoverTrigge
 	// The mouse in the app, while the trigger is on. Added here, as only an effect can add a listener.
 	$effect(() => {
 		if (!enabled) return;
-		const onMove = (event: MouseEvent) => followed?.(event);
+		const onMove = (event: MouseEvent) => {
+			onMouseElsewhere(event);
+			followed?.(event);
+		};
 		// Boundary: Svelte's `on` names the DOM's types; the binding's elements take OpenTUI's events.
-		return on(root as never, "MouseMove", onMove as never);
+		const offs = [
+			on(root as never, "MouseMove", onMove as never),
+			on(root as never, "MouseOver", onMouseElsewhere as never),
+		];
+		return () => {
+			for (const off of offs) off();
+		};
 	});
 	// While on, a close cancels this trigger's pending delays and the safe polygon.
 	$effect(() => {

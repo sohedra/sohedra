@@ -8,7 +8,7 @@
 	import { computeScrollGeometry } from "@sohedra/primitives-core/scroll-area";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-	import { Part } from "../../foundation/kernel/index.js";
+	import { Part, skipInTabOrder } from "../../foundation/kernel/index.js";
 	import { ScrollAreaRootContext } from "./scroll-area-context.js";
 	import type { ScrollAreaViewportProps } from "./scroll-area-types.js";
 
@@ -61,7 +61,10 @@
 		content.on("resize", measure);
 		horizontalScrollBar.on("change", scrolled);
 		verticalScrollBar.on("change", scrolled);
+		// A stop for Tab only while something overflows: one that has focus keeps it.
+		const show = skipInTabOrder(scrollBox, () => !scrollArea.viewportFocusable);
 		return () => {
+			show();
 			viewport.off("resize", measure);
 			content.off("resize", measure);
 			horizontalScrollBar.off("change", scrolled);
@@ -78,9 +81,10 @@
 	tag="scrollbox"
 	bind:ref
 	state={scrollArea.state}
-	focusable={scrollArea.viewportFocusable}
+	focusable
 	onMouseScroll={scrollArea.userInteracted}
 	onMouseDown={scrollArea.userInteracted}
+	onMouseDrag={scrollArea.userInteracted}
 	onKeyDown={scrollArea.userInteracted}
 	{@attach attach}
 	user={rest}

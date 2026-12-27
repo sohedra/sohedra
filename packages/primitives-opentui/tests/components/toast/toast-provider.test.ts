@@ -8,7 +8,7 @@ import ToastDemo from "./fixtures/toast-demo.svelte";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function draw(props: Partial<ToastProviderProps> = {}) {
+async function draw(props: Partial<ToastProviderProps> & { place?: { bottom: number } } = {}) {
 	const manager = Toast.createToastManager();
 	const pressed: string[] = [];
 	const { setup, frame } = await drawnText(ToastDemo, { manager, pressed, timeout: 0, ...props });
@@ -121,6 +121,48 @@ describe("Toast.Provider", () => {
 		};
 		expect(await escape()).toBe("old");
 		expect(await escape()).toBe("first");
+	});
+
+	it("closes the toast on Escape from a button in it", async () => {
+		const { add, find, focused, keys, frame, isShown } = await draw();
+		await add({ id: "a", title: "Saved" });
+		find("a-close")!.focus();
+		await focused();
+		keys.pressEscape();
+		await wait(60);
+		await frame();
+		await frame();
+		expect(isShown("a")).toBe(false);
+	});
+
+	it("takes focus with F6 from an app where nothing had it, and lets it go again", async () => {
+		const { add, focused, keys } = await draw();
+		await add({ id: "a", title: "Saved" });
+		const f6 = () => keys.pressKey("F6");
+		expect(await focused(f6)).toBe("viewport");
+		expect(await focused(() => keys.pressTab())).toBe("a");
+		expect(await focused(f6)).toBeNull();
+	});
+
+	it("goes on with the timers of the rest once the mouse closed one and is off them", async () => {
+		const { add, isShown, press, mouse, frame, find } = await draw({ timeout: 100 });
+		await add({ id: "old", title: "Old" });
+		await add({ id: "new", title: "New" });
+		const { x, y } = find("old-close")!;
+		await mouse.moveTo(x, y);
+		await press("old-close");
+		await wait(200);
+		await frame();
+		await frame();
+		expect([isShown("old"), isShown("new")]).toEqual([false, false]);
+	});
+
+	it("lies at the bottom of the screen", async () => {
+		const { add, frame } = await draw({ place: { bottom: 0 } });
+		await add({ id: "a", title: "Saved" });
+		const lines = (await frame()).split("\n");
+		expect(lines).toHaveLength(24);
+		expect(lines[22]).toBe(" ".repeat(40) + "Saved");
 	});
 
 	it("gives focus back after a press on a toast's Close", async () => {

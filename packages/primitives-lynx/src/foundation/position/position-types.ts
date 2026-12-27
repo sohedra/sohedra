@@ -106,6 +106,11 @@ export interface PositionerOptions {
 	readonly anchor: LynxElement | null | undefined;
 	/** Whether the popup stops following the anchor's layout shifts. */
 	readonly disableAnchorTracking: boolean;
+	/**
+	 * The element the popup lies in, for one that isn't right in a layer: a layer starts where the screen
+	 * does.
+	 */
+	readonly around?: LynxElement | null | undefined;
 }
 
 /** What `usePositioner` returns, for the Positioner's element. */
@@ -114,6 +119,8 @@ export interface Positioner {
 	readonly props: Props;
 	/** Hands the element over, for `{@attach}`. */
 	readonly attach: (element: LynxElement) => () => void;
+	/** What the popup was last placed against, once it was. */
+	readonly placedAt: LynxElement | null;
 	/** For `Part`'s `after`: the popup's taps. */
 	readonly after: Props;
 }

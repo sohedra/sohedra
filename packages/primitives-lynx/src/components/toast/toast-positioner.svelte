@@ -13,7 +13,7 @@
 	import { DirectionContext, Part, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { popupStateMapping } from "../../foundation/popup/index.js";
 	import { usePositioner } from "../../foundation/position/index.js";
-	import { ToastPositionerContext } from "./toast-context.js";
+	import { ToastPositionerContext, ToastProviderContext } from "./toast-context.js";
 	import type { ToastPositionerProps } from "./toast-types.js";
 
 	// 1. Props
@@ -34,6 +34,7 @@
 	}: ToastPositionerProps = $props();
 
 	// 2. Store and context
+	const provider = ToastProviderContext.get("Toast.Positioner");
 	const direction = DirectionContext.current();
 	const DEFAULTS = POSITIONER_DEFAULTS;
 	// Props not given fall back to the toast's `positionerProps`, then to the defaults.
@@ -63,6 +64,7 @@
 			placement,
 			anchor: anchor === undefined ? fromToast.anchor : anchor,
 			disableAnchorTracking: disableAnchorTracking ?? fromToast.disableAnchorTracking ?? false,
+			around: provider.viewport,
 		}),
 		{ popup: anchored },
 	);

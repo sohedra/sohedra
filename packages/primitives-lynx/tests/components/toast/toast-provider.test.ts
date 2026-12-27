@@ -1,5 +1,5 @@
 // Toast on Lynx: toasts by a manager, their timers, the limit, and a finger that holds them.
-import { fireEvent, render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
+import { fireEvent, hostApp, render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
@@ -119,6 +119,17 @@ describe("Toast.Provider", () => {
 
 	it("places an anchored toast", async () => {
 		await render(ToastAnchored);
-		expect(byId("positioner").attribute("class")).toContain("ui-side-top");
+		const boxes = new Map([
+			[byId("copy"), { left: 60, top: 300, width: 100, height: 40 }],
+			[byId("page"), { left: 0, top: 0, width: 390, height: 844 }],
+			[byId("viewport"), { left: 24, top: 200, width: 300, height: 100 }],
+		]);
+		const toast = { left: 0, top: 0, width: 80, height: 30 };
+		hostApp.answer("boundingClientRect", (_, element) => boxes.get(element) ?? toast);
+		await fireEvent.layout(byId("page"), { left: 0, top: 0, width: 390, height: 844 });
+		await fireEvent.layout(byId("copy"), boxes.get(byId("copy"))!);
+		await fireEvent.layout(byId("positioner"), toast);
+		// Above the button and centered on it, from where the viewport is.
+		expect(byId("positioner")).toHaveStyle({ top: "70px", left: "46px", opacity: "1" });
 	});
 });

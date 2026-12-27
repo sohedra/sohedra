@@ -10,7 +10,7 @@ import {
 import { elementOf, useRenderer } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-import { isPressNow, lastPress } from "./kernel-last-press.js";
+import { isMouseInUse, lastPress } from "./kernel-last-press.js";
 import { moveFocusOnTab } from "./kernel-tabbable.js";
 import type { OpenTUITypes } from "./kernel-types.js";
 
@@ -83,9 +83,10 @@ export function terminalPlatform(renderer: CliRenderer): Platform<OpenTUITypes> 
 	const scheduler = terminalScheduler(renderer);
 	const record = new FocusMirror<OpenTUITypes>({ scheduler, tree });
 	// OpenTUI reports a focus move before the focused renderable's own `focused` event, as the web
-	// does. Focus that a press gave counts as not shown, as a browser's does.
+	// does. Focus shows only for one who uses the keys, wherever it came from: a press
+	// gives it, and so does a popup that closes after one.
 	renderer.on("focused_renderable", (renderable: Renderable | null) =>
-		record.moved({ element: elementOf(renderable), visible: !isPressNow(renderer) }),
+		record.moved({ element: elementOf(renderable), visible: !isMouseInUse(renderer) }),
 	);
 	renderer.on("focus", () => record.appFocusChanged(true));
 	renderer.on("blur", () => record.appFocusChanged(false));

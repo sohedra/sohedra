@@ -103,6 +103,10 @@
 		}),
 		{ popup: view },
 	);
+	// A terminal has no transitions: a move to another trigger is over at once.
+	$effect(() => {
+		if (view.activeTrigger.triggerChanging) view.activeTrigger.finishTriggerChange();
+	});
 	// The popup reads its position from this Positioner while it is rendered.
 	$effect(() => view.positionerClaim.claim({}, positioner));
 

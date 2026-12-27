@@ -96,7 +96,10 @@ export interface AnchoredPositionerProps<State>
 		> {}
 
 /** What following the mouse reads of its popup. */
-export type TrackedPopupView = PopupBaseView<OpenTUITypes>;
+export type TrackedPopupView = PopupBaseView<OpenTUITypes> & {
+	/** Whether the popup leaves the mouse to what is below it. */
+	readonly positionerIgnoresPointer: boolean;
+};
 
 /** The popup's cursor tracking. */
 export type CursorView = CursorTracking<OpenTUITypes>;

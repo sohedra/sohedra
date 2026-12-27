@@ -18,3 +18,6 @@ export const ToastRootContext = defineContext<ToastRootStore<OpenTUITypes>>("Toa
 /** The anchored toast a part sits in: Toast.Positioner sets its store. */
 export const ToastPositionerContext =
 	defineContext<ToastPositionerStore<OpenTUITypes>>("Toast.Positioner");
+
+/** Whether a part sits in a Toast.Portal, which sets it. */
+export const ToastPortalContext = defineContext<boolean>("Toast.Portal", { fallback: false });

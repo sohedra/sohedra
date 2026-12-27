@@ -40,14 +40,18 @@ export function usePositioner(
 			strategy: "absolute" as const,
 		};
 		let live = true;
-		const update = () =>
+		// Boundary: the popup is a box, or what a `render` snippet put in its place.
+		const box = element.renderable as Renderable;
+		const update = () => {
+			// Not laid out yet: its first size places it, before it is drawn anywhere.
+			if (box.width === 0 || box.height === 0) return;
 			void place(request, positionMeasure(renderer, arrow)).then(({ position }) => {
 				if (!live) return;
-				// Boundary: the popup is a box, or what a `render` snippet put in its place.
-				const around = (request.floating.renderable as Renderable).parent as Renderable | null;
+				const around = box.parent as Renderable | null;
 				origin = { x: around?.screenX ?? 0, y: around?.screenY ?? 0 };
 				if (!samePosition(positioner.position, position)) positioner.setPosition(position);
 			});
+		};
 		const stop = watchPosition(
 			renderer,
 			target,
