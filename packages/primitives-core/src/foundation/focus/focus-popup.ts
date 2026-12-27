@@ -69,6 +69,8 @@ export class PopupFocus<T extends PlatformTypes = PlatformTypes> {
 	#anchor: T["element"] | null = null;
 	/** Whether code opened the popup: focus then returns to what had it before. */
 	#programmatic = false;
+	/** The popups around it that were open once it was. */
+	#around: readonly { readonly open: boolean }[] = [];
 	/** The return of focus that is due, dropped if the popup opens again first. */
 	#due: object | null = null;
 
@@ -117,7 +119,14 @@ export class PopupFocus<T extends PlatformTypes = PlatformTypes> {
 		this.#closeInput = "";
 		this.#last = this.#seen(this.#focus.element);
 
-		const cancelInitial = this.#facts.whenShown(() => void this.#focusInitial(popupElement));
+		this.#around = [];
+		const cancelInitial = this.#facts.whenShown(() => {
+			// Only now is a popup in the tree that mounted with this opening.
+			const { tree, nodeId } = popup;
+			const outer = tree?.ancestors(nodeId).flatMap(({ context }) => context ?? []) ?? [];
+			this.#around = outer.filter(({ open }) => open);
+			void this.#focusInitial(popupElement);
+		});
 		const stopFollowing = popup.events.on("openchange", this.#openChanged);
 		return () => {
 			cancelInitial();
@@ -178,10 +187,8 @@ export class PopupFocus<T extends PlatformTypes = PlatformTypes> {
 		});
 		const focused = this.#focus.element;
 		const isExplicit = typeof finalFocus !== "boolean";
-		// A popup around this one that closes with it returns focus itself: this one's trigger goes.
-		const { tree, nodeId } = this.#popup;
-		const isWithOuter = tree?.ancestors(nodeId).some(({ context }) => context?.open === false);
-		if (isWithOuter && !isExplicit) return;
+		// A popup around this one that closed with it returns focus itself: this one's trigger goes.
+		if (this.#around.some(({ open }) => !open) && !isExplicit) return;
 		const returns = returnsFocus({
 			cancelled: false,
 			suppressed: this.#suppressed,

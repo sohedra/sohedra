@@ -30,6 +30,8 @@
 		() => select.collection.entries,
 		(entries) => void select.selection.itemsRendered(entries.length, events.none()),
 	);
+	// The items go with the closed popup, and the value stays.
+	$effect(() => () => select.selection.itemsLeft());
 </script>
 
 <AnchoredPositioner

@@ -60,6 +60,15 @@ describe("Menu.SubmenuRoot", () => {
 		expect(open()).toEqual([]);
 	});
 
+	it("looks for what is typed on its open trigger among its own items", async () => {
+		await render(MenuView, { systemInfo: { platform: "macOS" } });
+		await tap("trigger");
+		await tap("theme");
+		await fireEvent(byId("theme"), "keydown", { key: "d" });
+		await expect.poll(() => byId("dark").attribute("class")).toContain("ui-highlighted");
+		expect(open()).toEqual(["popup", "theme-popup"]);
+	});
+
 	it("opens nothing from a disabled trigger", async () => {
 		await draw({ isDisabled: true });
 		await tap("theme");

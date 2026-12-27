@@ -3,6 +3,7 @@
 	import {
 		Button,
 		Field,
+		type FieldRootProps,
 		Form,
 		keepPage,
 		Select,
@@ -13,21 +14,42 @@
 		log = [],
 		names = ["Apple", "Banana", "Cherry", "Date"],
 		isNamed = true,
+		isLate = false,
+		field,
 		...root
 	}: {
 		log?: string[];
 		names?: string[];
 		/** Whether the select knows the names of its values. */
 		isNamed?: boolean;
+		/** Whether the items come a moment after the popup. */
+		isLate?: boolean;
+		field?: FieldRootProps;
 	} & SelectRootProps<string, boolean> = $props();
 
+	const load = () => new Promise<void>((resolve) => setTimeout(resolve, 10));
 	const valueOf = (name: string) => name.toLowerCase();
 	const items = $derived(names.map((name) => ({ value: valueOf(name), label: name })));
 </script>
 
+{#snippet options()}
+	{#each names as name (name)}
+		<Select.Item
+			value={valueOf(name)}
+			label={name}
+			disabled={name === "Cherry"}
+			data-testid={valueOf(name)}
+		>
+			<Select.ItemIndicator data-testid={`${valueOf(name)}-on`}><text>*</text></Select.ItemIndicator
+			>
+			<Select.ItemText>{name}</Select.ItemText>
+		</Select.Item>
+	{/each}
+{/snippet}
+
 <scroll-view data-testid="page" onlayoutchange={keepPage}>
 	<Form onFormSubmit={(values: object) => void log.push(`submit:${JSON.stringify(values)}`)}>
-		<Field.Root name="fruit">
+		<Field.Root name="fruit" {...field}>
 			{#snippet children({ state })}
 				<Select.Root
 					items={isNamed ? items : undefined}
@@ -47,19 +69,7 @@
 						<Select.Positioner data-testid="positioner" align="start">
 							<Select.Popup data-testid="popup">
 								<Select.List data-testid="list">
-									{#each names as name (name)}
-										<Select.Item
-											value={valueOf(name)}
-											label={name}
-											disabled={name === "Cherry"}
-											data-testid={valueOf(name)}
-										>
-											<Select.ItemIndicator data-testid={`${valueOf(name)}-on`}
-												><text>*</text></Select.ItemIndicator
-											>
-											<Select.ItemText>{name}</Select.ItemText>
-										</Select.Item>
-									{/each}
+									{#if isLate}{#await load() then}{@render options()}{/await}{:else}{@render options()}{/if}
 								</Select.List>
 							</Select.Popup>
 						</Select.Positioner>

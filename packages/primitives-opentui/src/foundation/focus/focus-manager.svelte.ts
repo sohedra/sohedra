@@ -9,6 +9,7 @@ import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import {
 	addPopupTab,
+	isWithin,
 	type OpenTUITypes,
 	skipInTabOrder,
 	tabStops,
@@ -54,6 +55,15 @@ export function useFocusManager(
 	};
 	const focus = new PopupFocus<OpenTUITypes>(options, { popup, platform, facts });
 	focus.connect();
+	// Focus left in the closed popup, with `finalFocus={false}`, goes: OpenTUI leaves a hidden box the keys.
+	$effect(() => {
+		if (popup.open) return;
+		return platform.scheduler.microtask(() => {
+			const focused = renderer.currentFocusedRenderable;
+			const container = renderableOf(popup.popupElement);
+			if (container && isWithin(focused, container)) focused?.blur();
+		});
+	});
 
 	// While it is mounted, the popup has its place in the Tab order, and its box, which takes focus but
 	// from Tab, has none.
