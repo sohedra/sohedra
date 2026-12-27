@@ -52,6 +52,8 @@ export interface PopupTriggerHover {
 	readonly safePolygon?: boolean | undefined;
 	/** Asked before each hover open; `false` vetoes it. */
 	readonly shouldOpen?: (() => boolean) | undefined;
+	/** Called once the mouse is off the trigger. */
+	readonly left?: (() => void) | undefined;
 }
 
 /** What `usePopupTrigger` returns. */

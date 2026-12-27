@@ -110,6 +110,66 @@ describe("Tooltip.Root", () => {
 		]);
 	});
 
+	it("doesn't open once the mouse left through a tooltip trigger nested in it", async () => {
+		const { log, moveTo } = await draw({ nested: true, trigger: { delay: 200 } });
+		await moveTo(18, 4);
+		await moveTo(12, 4);
+		await moveTo(40, 10);
+		await wait(300);
+		expect(log.filter((entry) => entry.startsWith("bold"))).toEqual([]);
+	});
+
+	it("leaves a nested trigger its tooltip when the mouse comes straight to it", async () => {
+		const { log, moveTo } = await draw({ nested: true });
+		await moveTo(18, 4);
+		expect(log).toEqual(["inner:true:trigger-hover"]);
+	});
+
+	it("closes on Enter on its trigger", async () => {
+		const { log, keys, frame } = await draw();
+		keys.pressTab();
+		await frame();
+		await wait(5);
+		keys.pressEnter();
+		expect(log).toEqual(["bold:true:trigger-focus", "bold:false:trigger-press"]);
+	});
+
+	it("opens again after the mouse left over the tooltip, which covers its trigger", async () => {
+		const { log, moveTo } = await draw({ trigger: { height: 4 }, sideOffset: -2 });
+		await moveTo(14, 7);
+		// The tooltip lies on the trigger's second row, and closes as the mouse leaves it.
+		await moveTo(14, 5);
+		await moveTo(40, 10);
+		await wait(80);
+		await moveTo(14, 7);
+		expect(log).toEqual([
+			"bold:true:trigger-hover",
+			"bold:false:trigger-hover",
+			"bold:true:trigger-hover",
+		]);
+	});
+
+	it("lies at its trigger when Tab opens it, wherever the mouse was", async () => {
+		const { moveTo, setup, frame, keys } = await draw({ trackCursorAxis: "x" });
+		const left = () => setup.renderer.root.findDescendantById("positioner")!.x;
+		keys.pressTab();
+		await frame();
+		await wait(5);
+		await frame();
+		const atTrigger = left();
+		keys.pressEscape();
+		await wait(80);
+		setup.renderer.currentFocusedRenderable!.blur();
+		await moveTo(11, 4);
+		await moveTo(40, 10);
+		await wait(80);
+		keys.pressTab();
+		await frame();
+		await wait(5);
+		await frame();
+		expect(left()).toBe(atTrigger);
+	});
+
 	it("follows the mouse on the axis it is told", async () => {
 		const { moveTo, setup, frame } = await draw({ trackCursorAxis: "x" });
 		const placeOf = () => {
