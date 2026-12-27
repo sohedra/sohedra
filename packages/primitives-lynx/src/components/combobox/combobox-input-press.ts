@@ -10,6 +10,8 @@ import { chipButtons } from "./combobox-marks.js";
 export function pressAroundInput(combobox: ComboboxStore<LynxTypes>, event: LynxTouchEvent): void {
 	const { input, trigger, clear } = combobox.elements;
 	const { target } = event;
+	// A phone has drawn by now what the tap changed: a control that went with it had the tap to itself.
+	if (!event.currentTarget.contains(target)) return;
 	const isOnControl = [input, trigger, clear].some((control) => control?.contains(target));
 	if (isOnControl || (target && chipButtons.around(target))) return;
 	combobox.inputEditing.pressAround(event, () => {
