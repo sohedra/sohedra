@@ -7,8 +7,9 @@
 	let {
 		log = [],
 		isEditDisabled = false,
+		openOnHover = false,
 		...bar
-	}: { log?: string[]; isEditDisabled?: boolean } & MenubarProps = $props();
+	}: { log?: string[]; isEditDisabled?: boolean; openOnHover?: boolean } & MenubarProps = $props();
 
 	const heard =
 		(name: string) =>
@@ -18,7 +19,9 @@
 
 {#snippet menu(name: string, items: Snippet, disabled = false)}
 	<Menu.Root onOpenChange={heard(name)}>
-		<Menu.Trigger id={name} {disabled} paddingRight={1}><text>{name}</text></Menu.Trigger>
+		<Menu.Trigger id={name} {disabled} {openOnHover} paddingRight={1}
+			><text>{name}</text></Menu.Trigger
+		>
 		{@render popup(`${name}-popup`, items)}
 	</Menu.Root>
 {/snippet}
@@ -45,6 +48,7 @@
 {#snippet view()}{@render item("zoom")}{/snippet}
 
 <box width="100%" height="100%" alignItems="flex-start">
+	<box id="above" height={0} />
 	<Menubar id="bar" {...bar}>
 		{@render menu("file", file)}
 		{@render menu("edit", edit, isEditDisabled)}
