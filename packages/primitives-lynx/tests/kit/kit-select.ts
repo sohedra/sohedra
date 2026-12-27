@@ -29,6 +29,12 @@ const all = (element: ScreenElement): ScreenElement[] => [
 	element,
 	...element.children.flatMap((child) => all(child)),
 ];
+/** Lynx lays the items out, one under another, as it also does once the app has moved one. */
+export async function layOutItems(): Promise<void> {
+	for (const [index, label] of items().entries()) {
+		await fireEvent.layout(byId(label), { left: 0, top: index * 44, width: 300, height: 44 });
+	}
+}
 /** The labels of the items shown, or of those with a class, in their order. */
 export function items(className = "item"): string[] {
 	if (!isShown("popup")) return [];

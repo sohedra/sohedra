@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { makeEventPreventable } from "@sohedra/primitives-core/foundation/kernel";
 	import { SelectItemStore } from "@sohedra/primitives-core/select";
-	import type { LynxKeyEvent } from "@sohedra/svelte-lynx";
+	import type { LynxKeyEvent, LynxMouseEvent } from "@sohedra/svelte-lynx";
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
 	import {
@@ -16,7 +16,13 @@
 		Part,
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
-	import { useItemPress, useListItem } from "../../foundation/list/index.js";
+	import {
+		dropTriggerTap,
+		tapItem,
+		useItemPress,
+		useListItem,
+		useListItemMouse,
+	} from "../../foundation/list/index.js";
 	import { SelectGroupContext, SelectItemContext, SelectRootContext } from "./select-context.js";
 	import type { SelectItemProps } from "./select-types.js";
 
@@ -74,10 +80,30 @@
 		if (!isKey) item.pressStarted(isPhone() ? "touch" : "mouse");
 		item.press({ virtual: isKey, pointer: !isKey, keyboardClick: isKey }, event);
 	}
+	/** Where the mouse was last, down the page. */
+	let mouseY = 0;
+	const mouse = {
+		onmouseenter: (event: LynxMouseEvent) => (mouseY = event.pageY),
+		onmousemove(event: LynxMouseEvent) {
+			// In some apps Lynx also tells of it with no button down.
+			if (event.buttons !== 0) {
+				item.dragged(event.pageY - mouseY);
+			}
+			mouseY = event.pageY;
+		},
+		onmousedown: () => item.pressStarted("mouse"),
+		onmouseup(event: LynxMouseEvent) {
+			if (!item.entry.element || !item.released()) return;
+			tapItem(item.entry.element, event);
+			item.releaseHandled();
+		},
+	};
 	const own = mergePropsN([
 		listItem.props,
-		// A phone sends the page no key.
+		useListItemMouse(select, item.entry),
+		// A phone sends the page no key, and has no mouse.
 		isPhone() || filter ? {} : { onkeydown },
+		isPhone() ? {} : mouse,
 		{ ontap },
 		attachmentProps(listItem.attach, itemPress.attach),
 	]);
@@ -90,6 +116,11 @@
 		accessibility-label={label}
 		{...own}
 		user={rest}
-		after={filter ? [itemPress.after, button.after, { focusable: false }] : button.after}
+		after={[
+			itemPress.after,
+			dropTriggerTap,
+			button.after,
+			filter ? { focusable: false } : undefined,
+		]}
 	/>
 {/if}

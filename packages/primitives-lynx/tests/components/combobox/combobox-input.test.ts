@@ -2,6 +2,7 @@
 import { fireEvent, hostApp, render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
+import { startDesktop } from "../../kit/kit-focus.js";
 import ComboboxDemo from "./fixtures/combobox-demo.svelte";
 import ComboboxInDialog from "./fixtures/combobox-in-dialog.svelte";
 
@@ -20,6 +21,8 @@ async function draw(
 	await render(ComboboxDemo, { systemInfo, props: { log, ...props } });
 	return log;
 }
+const highlighted = () =>
+	listed().filter((id) => String(byId(id).attribute("class")).includes("ui-highlighted"));
 
 describe("Combobox.Input", () => {
 	it("filters by a composed text that is taken over as it was", async () => {
@@ -63,6 +66,44 @@ describe("Combobox.Input", () => {
 		await fireEvent(byId("input"), "keydown", { key: "Enter" });
 		await fireEvent(byId("input"), "confirm", { value: "Berlin" });
 		expect(log).toEqual(["true:input-change", '"Berlin":item-press', "false:item-press"]);
+	});
+
+	it("keeps a desktop's focus while the mouse highlights an item, which Enter takes", async () => {
+		const log = await draw({}, { platform: "macOS" });
+		const desktop = startDesktop();
+		await desktop.click(byId("input"));
+		await desktop.hover(byId("Berlin"));
+		expect([highlighted(), desktop.focused]).toEqual([["Berlin"], "input"]);
+		await desktop.hover(byId("Bologna"));
+		expect([highlighted(), desktop.focused]).toEqual([["Bologna"], "input"]);
+		await desktop.press("Enter");
+		expect(log).toContain('"Bologna":item-press');
+	});
+
+	it("has no item highlighted once the mouse has left the list", async () => {
+		await draw({}, { platform: "macOS" });
+		const desktop = startDesktop();
+		await desktop.click(byId("input"));
+		await desktop.hover(byId("Berlin"));
+		await desktop.hover(byId("page"));
+		await expect.poll(highlighted).toEqual([]);
+		expect(desktop.focused).toBe("input");
+	});
+
+	it("takes the first item shown with the confirm key, once the app has put them in another order", async () => {
+		const log: string[] = [];
+		const names = ["Berlin", "Bologna"];
+		const { rerender } = await render(ComboboxDemo, {
+			props: { log, names, autoHighlight: true },
+		});
+		await input("b", false);
+		expect(highlighted()).toEqual(["Berlin"]);
+		await rerender({ names: names.toReversed() });
+		for (const id of ["Bologna", "Berlin"]) {
+			await fireEvent.layout(byId(id), { left: 0, top: 0, width: 300, height: 44 });
+		}
+		await fireEvent(byId("input"), "confirm", { value: "b" });
+		expect(log).toContain('"Bologna":item-press');
 	});
 
 	it("places its popup by the page's place on the screen", async () => {

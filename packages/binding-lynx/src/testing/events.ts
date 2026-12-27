@@ -20,6 +20,10 @@ const NO_KEY = {
 	metaKey: false,
 };
 
+/** So do a mouse's, but that it came or left goes to the element only. */
+const MOUSE = /^mouse/;
+const COMES_OR_LEAVES = /^mouse(?:enter|leave)$/;
+
 /** Android names a finger anew with every event. */
 let touchId = 0;
 
@@ -36,6 +40,9 @@ async function fire(element: ScreenElement, name: string, detail: object = {}): 
 	} else if (KEYS.test(name)) {
 		const own = { ...fields, ...NO_KEY, ...detail };
 		page.send(target, name, {}, { isTouch: true, fields: own });
+	} else if (MOUSE.test(name)) {
+		const own = { ...fields, ...mouseAt(element, name), ...detail };
+		page.send(target, name, {}, { isTouch: !COMES_OR_LEAVES.test(name), fields: own });
 	} else {
 		page.send(target, name, detail, { isTouch: false, fields });
 	}
@@ -88,7 +95,8 @@ async function gesture(
 
 /**
  * One event as Lynx sends it, for what `userEvent` has no name for: `fireEvent(field, "focus")`. For a
- * key, `detail` says which: `fireEvent(tab, "keydown", { key: "Enter" })`.
+ * key, `detail` says which: `fireEvent(tab, "keydown", { key: "Enter" })`. For a mouse it has what
+ * differs from the main button on the element's middle: `fireEvent(row, "mousedown", { buttons: 2 })`.
  */
 export const fireEvent: {
 	(element: ScreenElement, name: string, detail?: object): Promise<void>;
@@ -209,6 +217,15 @@ async function inField(
 function centerOf(element: ScreenElement): { x: number; y: number } {
 	const { left, top, width, height } = currentPage().boxOf(elementOf(element));
 	return { x: left + width / 2, y: top + height / 2 };
+}
+
+/** The mouse in the middle of the element. Its main button goes down or up, if one does. */
+function mouseAt(element: ScreenElement, name: string): object {
+	const { x, y } = centerOf(element);
+	const { left, top } = currentPage().boxOf(elementOf(element));
+	const button = name === "mousedown" || name === "mouseup" ? 1 : 0;
+	const place = { x: x - left, y: y - top, pageX: x, pageY: y, clientX: x, clientY: y };
+	return { button, buttons: name === "mousedown" ? 1 : 0, scale: 1, ...place };
 }
 
 function touchesAt(element: ScreenElement, name: string): object {

@@ -100,6 +100,8 @@ export interface SelectTriggerState extends FieldRootState {
 	open: boolean;
 	/** Whether the select popup is readonly. */
 	readOnly: boolean;
+	/** Whether a value must be chosen before a form submits. */
+	required: boolean;
 	/** Indicates which side the corresponding popup is positioned relative to its anchor. */
 	popupSide: Side | null;
 	/** The value of the currently selected item. */

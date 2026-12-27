@@ -12,7 +12,7 @@
 		Part,
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
-	import { useItemPress, useListItem } from "../../foundation/list/index.js";
+	import { useItemPress, useListItem, useListItemMouse } from "../../foundation/list/index.js";
 	import { ComboboxItemContext, ComboboxRootContext } from "./combobox-context.js";
 	import type { ComboboxItemProps } from "./combobox-types.js";
 
@@ -51,6 +51,7 @@
 	// The input keeps focus: Enter in it presses the highlighted item.
 	const own = mergePropsN([
 		listItem.props,
+		useListItemMouse(combobox, item.entry),
 		{ ontap: (event: PressEvent) => void item.press(event, null) },
 		attachmentProps(listItem.attach, itemPress.attach),
 	]);

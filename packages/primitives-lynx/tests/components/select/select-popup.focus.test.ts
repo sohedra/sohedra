@@ -158,13 +158,19 @@ describe("Select's focus once it has closed", () => {
 		expect(phone.moves).toEqual(["reader:trigger"]);
 	});
 
-	// The dialog gives the focus back to the item, and doesn't know that it has left the page.
-	it.fails("comes back to the trigger from such a dialog on a desktop", async () => {
+	// The items of a trigger that has had the focus stay on the page, hidden.
+	it.each([
+		{ item: "hidden with the popup", hasFocused: true },
+		{ item: "gone with the popup", hasFocused: false },
+	])("comes back to the trigger from such a dialog, its item $item", async ({ hasFocused }) => {
 		await render(SelectOpensDialog, { systemInfo: { platform: "macOS" } });
 		const desktop = startDesktop();
-		await desktop.focus(byId("trigger"));
-		await desktop.press("End");
-		await desktop.press("Enter");
+		if (hasFocused) {
+			await desktop.focus(byId("trigger"));
+			await later();
+		}
+		await desktop.click(byId("trigger"));
+		await later();
 		await desktop.press("End");
 		await desktop.press("Enter");
 		await later();

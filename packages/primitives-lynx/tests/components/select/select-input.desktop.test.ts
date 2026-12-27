@@ -9,6 +9,7 @@ import {
 	highlighted,
 	isShown,
 	items,
+	layOutItems,
 	searched,
 	selected,
 } from "../../kit/kit-select.js";
@@ -277,15 +278,17 @@ describe("Select.Input's keys on a desktop", () => {
 		expect(highlighted()).toEqual(["Norway"]);
 	});
 
-	// Lynx tells of no element that moves, so the select keeps the items' old order.
-	it.fails("start anew once the items are in another order, without a query", async () => {
+	it("start anew once the items are in another order, without a query", async () => {
 		const { desktop, rerender } = await drawFilterableDesktop();
 		await desktop.press("Enter");
 		await later();
 		await desktop.press("ArrowDown");
 		expect(highlighted()).toEqual(["France"]);
 		await rerender({ countries: [...COUNTRIES].reverse() });
+		await layOutItems();
 		expect(highlighted()).toEqual([]);
+		await desktop.press("ArrowDown");
+		expect(highlighted()).toEqual(["Japan"]);
 	});
 
 	it("do nothing once the popup is on its way out", async () => {
@@ -448,14 +451,60 @@ describe("The focus in an open filterable select", () => {
 		expect(desktop.focused).toBe("input");
 	});
 
-	// Nothing in the popup listens to the mouse on Lynx.
-	it.fails("comes back to the input as the mouse comes into the popup", async () => {
+	it("comes back to the input as the mouse comes into the popup", async () => {
 		const { desktop } = await drawFilterableDesktop({ modal: false });
 		await desktop.press("Enter");
 		await later();
 		await desktop.focus(byId("trigger"));
 		await desktop.hover(byId("popup"));
 		expect(desktop.focused).toBe("input");
+	});
+
+	it("stays in the select in the popup as the mouse moves over the popup beside that", async () => {
+		const { desktop } = await drawFilterableDesktop({ hasInnerSelect: true });
+		await desktop.press("Enter");
+		await later();
+		await desktop.focus(byId("inner-trigger"));
+		await desktop.hover(byId("list"));
+		expect(desktop.focused).toBe("inner-trigger");
+		await desktop.press("ArrowDown");
+		await later();
+		expect(desktop.focused).toBe("Asia");
+		await desktop.hover(byId("popup"));
+		expect(desktop.focused).toBe("Asia");
+	});
+
+	it("stays in the input as the mouse highlights an item, which Enter then takes", async () => {
+		const { desktop } = await drawFilterableDesktop();
+		await desktop.press("Enter");
+		await later();
+		await desktop.press("ArrowDown");
+		expect(classesOf("input")).not.toContain("ui-highlighted");
+		await desktop.hover(byId("Germany"));
+		expect([highlighted(), desktop.focused]).toEqual([["Germany"], "input"]);
+		expect(classesOf("input")).toContain("ui-highlighted");
+		await desktop.press("Enter");
+		expect(byId("value").text).toBe("Germany");
+	});
+
+	it("stays in the input as the mouse leaves the item, and Enter takes nothing", async () => {
+		const { desktop, log } = await drawFilterableDesktop();
+		await desktop.press("Enter");
+		await later();
+		await desktop.hover(byId("Germany"));
+		await desktop.hover(byId("input"));
+		await later();
+		expect([highlighted(), desktop.focused]).toEqual([[], "input"]);
+		await desktop.press("Enter");
+		expect(log).toEqual(["open trigger-press"]);
+	});
+
+	it("takes an item with one press from the trigger", async () => {
+		const { desktop } = await drawFilterableDesktop();
+		await desktop.hold(byId("trigger"));
+		await later(400);
+		await desktop.release(byId("Germany"));
+		expect(byId("value").text).toBe("Germany");
 	});
 
 	it("shows on the input until a key highlights an item, and again at the next click", async () => {

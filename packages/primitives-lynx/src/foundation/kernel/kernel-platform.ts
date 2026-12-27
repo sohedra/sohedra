@@ -1,4 +1,5 @@
 import {
+	Emitter,
 	FocusMirror,
 	type Platform,
 	type Scheduler,
@@ -77,10 +78,30 @@ let focusMoves = 0;
  */
 export const focusMoveCount = (): number => focusMoves;
 
+const itemLayouts = new Emitter<{ changed: undefined }>();
+let cancelLook: (() => void) | null = null;
+
+/** Hears that Lynx laid out an item of a collection, which it also does once the item has moved. */
+export function itemLaidOut(): void {
+	// Lynx tells of each item by itself: the collections look once for all.
+	cancelLook?.();
+	cancelLook = lynxScheduler.frame(() => itemLayouts.emit("changed", undefined));
+}
+
 /** The Lynx platform every root part passes to its store. */
 export const lynxPlatform: Platform<LynxTypes> = {
 	scheduler: lynxScheduler,
-	order: { compare: (a, b) => a.compareOrder(b) },
+	order: {
+		compare: (a, b) => a.compareOrder(b),
+		// Lynx tells of an item's new layout, and of no move itself.
+		observe: (elements, moved) =>
+			itemLayouts.on("changed", () => {
+				const isMoved = elements.some(
+					(element, index) => index > 0 && elements[index - 1]!.compareOrder(element) > 0,
+				);
+				if (isMoved) moved();
+			}),
+	},
 	tree,
 	focus: {
 		focus(target) {

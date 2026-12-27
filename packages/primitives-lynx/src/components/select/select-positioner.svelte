@@ -6,6 +6,7 @@
 	import { sohedraId, watch } from "@sohedra/primitives-core/foundation/kernel";
 
 	import { lynxPlatform } from "../../foundation/kernel/index.js";
+	import { isTriggerPress } from "../../foundation/list/index.js";
 	import { popupStateMapping } from "../../foundation/popup/index.js";
 	import { AnchoredPositioner } from "../../foundation/position/index.js";
 	import { SelectPositionerContext, SelectRootContext } from "./select-context.js";
@@ -37,6 +38,7 @@
 	$effect(() => () => select.selection.itemsLeft());
 </script>
 
+<!-- It covers the page once the press that opened the select is over: that ends on the trigger. -->
 <AnchoredPositioner
 	bind:ref
 	popup={select.popup}
@@ -45,6 +47,6 @@
 	state={(positioner) => select.positionerState(positioner)}
 	keepMounted
 	attrs={popupStateMapping}
-	backdrop={select.internalBackdropMounted}
+	backdrop={select.internalBackdropMounted && !isTriggerPress(select.popup)}
 	{user}
 />

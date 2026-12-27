@@ -20,6 +20,7 @@
 	import { mergePropsN } from "./kernel-merged-props.js";
 	import { lynxPlatform } from "./kernel-platform.js";
 	import { attachRef } from "./kernel-ref.js";
+	import { trackShown } from "./kernel-shown.js";
 	import { getStateClasses } from "./kernel-state-attributes.js";
 	import type {
 		PartUserProps,
@@ -57,7 +58,10 @@
 		 * children in markup of its own (Popover.Viewport) renders them inside this snippet.
 		 */
 		body?: Snippet<[{ state: State }]> | undefined;
-		/** Whether the element is taken out of the layout, whatever the user's `style` says. */
+		/**
+		 * Whether the element is taken out of the layout, whatever the user's `style` says: from the start
+		 * on a part that hides at times.
+		 */
 		hidden?: boolean | undefined;
 	};
 
@@ -69,7 +73,7 @@
 		user,
 		after,
 		body,
-		hidden = false,
+		hidden,
 		...own
 	}: PartProps = $props();
 
@@ -78,12 +82,20 @@
 
 	// `bind:ref`: set when the element attaches, cleared when it detaches unless the ref has moved
 	// on to another element by then.
-	const refProps = attachmentProps(
-		attachRef(
-			(element) => (ref = element),
-			() => ref,
-		),
+	const attachOwnRef = attachRef(
+		(element) => (ref = element),
+		() => ref,
 	);
+	const isHidden = untrack(() => hidden) === undefined ? null : () => hidden === true;
+	// One attachment for both: each is an effect of its own.
+	const refProps = attachmentProps((element) => {
+		const detachRef = attachOwnRef(element);
+		const untrackShown = trackShown(element, isHidden);
+		return () => {
+			detachRef?.();
+			untrackShown();
+		};
+	});
 
 	// Merged handlers are new functions on every derivation; that is fine, because a spread keeps
 	// one listener per event and swaps the handler it calls.

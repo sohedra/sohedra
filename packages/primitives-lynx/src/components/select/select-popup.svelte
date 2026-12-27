@@ -5,7 +5,13 @@
 <script lang="ts">
 	import { warn } from "@sohedra/primitives-core/foundation/kernel";
 
-	import { isPhone, lynxPlatform, Part, type Props } from "../../foundation/kernel/index.js";
+	import {
+		isPhone,
+		lynxPlatform,
+		onMouseMove,
+		Part,
+		type Props,
+	} from "../../foundation/kernel/index.js";
 	import { popupTransitionStateMapping, usePopupElement } from "../../foundation/popup/index.js";
 	import { SelectPositionerContext, SelectRootContext } from "./select-context.js";
 	import { closeOnEscape, selectKeyDown } from "./select-keys.js";
@@ -34,6 +40,7 @@
 	}));
 
 	// 4. Own wiring
+	const { focus, tree } = lynxPlatform;
 	// Says, in the console, that an open filterable select has no input.
 	$effect(() => {
 		if (filter && select.popup.open && filter.inputElement === null) {
@@ -45,16 +52,27 @@
 	});
 	function focusInput() {
 		if (filter?.inputElement) {
-			lynxPlatform.focus.focus(filter.inputElement);
+			focus.focus(filter.inputElement);
 		}
 	}
-	// A phone sends the page no key and focuses no view.
-	const keys: Props = isPhone()
+	/** The mouse leads from now on. The input gets the focus back, but not from a part or a popup in this one. */
+	function onmove() {
+		const { popup } = select;
+		filter?.modality.pointer();
+		const isInside = tree.contains(popup.popupElement, focus.record.element);
+		const isInNested = (popup.tree?.children(popup.nodeId).length ?? 0) > 0;
+		if (popup.open && !isInside && !isInNested) {
+			focusInput();
+		}
+	}
+	// A phone sends the page no key, focuses no view and has no mouse.
+	const own: Props = isPhone()
 		? {}
 		: {
 				focusable: true,
 				onfocus: focusInput,
 				onkeydown: filter ? closeOnEscape : selectKeyDown(select),
+				...(filter && onMouseMove(onmove)),
 			};
 </script>
 
@@ -68,6 +86,6 @@
 	attrs={popupTransitionStateMapping}
 	style="display: flex; flex-direction: column; max-height: var(--available-height); overflow: visible"
 	{...element.props}
-	{...keys}
+	{...own}
 	user={rest}
 />

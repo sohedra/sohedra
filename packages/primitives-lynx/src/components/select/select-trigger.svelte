@@ -31,7 +31,11 @@
 		Part,
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
-	import { listTriggerKeyDown } from "../../foundation/list/index.js";
+	import {
+		isTriggerPress,
+		listTriggerKeyDown,
+		useListTriggerPress,
+	} from "../../foundation/list/index.js";
 	import { selectTriggerStateMapping } from "./select-attributes.js";
 	import { SelectRootContext } from "./select-context.js";
 	import { selectFilterAction } from "./select-filter.js";
@@ -64,6 +68,14 @@
 		data: NO_PAYLOAD,
 	}));
 	const button = useButton(() => ({ disabled: trigger.disabled }));
+	const press = useListTriggerPress({
+		popup: select.popup,
+		get triggerElement() {
+			return select.triggerElement;
+		},
+		pressOpen: (press) => trigger.pressOpen(press),
+		releasePress: trigger.releasePress,
+	});
 	const { selection } = select;
 	const attachInput = useFieldInput(
 		{
@@ -119,6 +131,8 @@
 		select.listNavigation.triggerFocus(event);
 	}
 	function ontap(event: PressEvent) {
+		// A mouse opened or closed it as its button went down.
+		if (event.type !== "keydown" && isTriggerPress(select.popup)) return;
 		const { popup, triggerElement } = select;
 		const isAnchor = popup.anchorElement === triggerElement;
 		const next = trigger.pressOpen({ press: "click", isAnchor });
@@ -146,6 +160,7 @@
 	state={trigger.state}
 	attrs={selectTriggerStateMapping}
 	{...isPhone() ? {} : { onkeydown, onfocus }}
+	{...press}
 	onlayoutchange={keepLayout}
 	{...attachments}
 	id={trigger.id}

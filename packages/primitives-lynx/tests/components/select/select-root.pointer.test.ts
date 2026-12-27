@@ -1,16 +1,20 @@
-import { fireEvent } from "@sohedra/svelte-lynx/testing";
-import { describe, expect, it } from "vitest";
+import { fireEvent, hostApp, render } from "@sohedra/svelte-lynx/testing";
+import { describe, expect, it, vi } from "vitest";
 
+import { startDesktop } from "../../kit/kit-focus.js";
 import {
 	byId,
+	cover,
 	drawDesktop,
 	drawPhone,
 	highlighted,
 	isShown,
 	selected,
+	type SelectPageProps,
 	tap,
 } from "../../kit/kit-select.js";
 import { holdTimers, later } from "../../kit/kit-time.js";
+import SelectPair from "./fixtures/select-pair.svelte";
 
 holdTimers();
 
@@ -116,16 +120,14 @@ describe("onItemHighlighted", () => {
 });
 
 describe("The mouse over a select's items", () => {
-	// No item listens to the mouse on Lynx.
-	it.fails("highlights and focuses the item it moves over", async () => {
+	it("highlights and focuses the item it moves over", async () => {
 		const { desktop } = await drawDesktop({ defaultOpen: true });
 		await desktop.hover(byId("Green"));
 		expect(highlighted()).toEqual(["Green"]);
 		expect(desktop.focused).toBe("Green");
 	});
 
-	// No item listens to the mouse on Lynx.
-	it.fails("moves the highlight from one item to the next without a moment of none", async () => {
+	it("moves the highlight from one item to the next without a moment of none", async () => {
 		const { told, onItemHighlighted } = followHighlights();
 		const { desktop } = await drawDesktop({ defaultOpen: true, onItemHighlighted });
 		await desktop.hover(byId("Green"));
@@ -136,12 +138,12 @@ describe("The mouse over a select's items", () => {
 		]);
 	});
 
-	// No item listens to the mouse on Lynx.
-	it.fails("takes the highlight away as it leaves the list or the window, so Enter takes nothing", async () => {
+	it("takes the highlight away as it leaves the list or the window, so Enter takes nothing", async () => {
 		const { told, onItemHighlighted } = followHighlights();
 		const { log, desktop } = await drawDesktop({ defaultOpen: true, onItemHighlighted });
 		await desktop.hover(byId("Green"));
 		await desktop.hover(null);
+		await later();
 		expect(told).toEqual([
 			["green", "pointer", 1],
 			[undefined, "pointer", -1],
@@ -151,8 +153,7 @@ describe("The mouse over a select's items", () => {
 		expect(log).toEqual(["opened"]);
 	});
 
-	// No item listens to the mouse on Lynx.
-	it.fails("hands the highlight to the keys, and takes it back with its next move", async () => {
+	it("hands the highlight to the keys, and takes it back with its next move", async () => {
 		const { desktop } = await drawDesktop({ defaultOpen: true });
 		await desktop.hover(byId("Green"));
 		await desktop.press("ArrowDown");
@@ -162,27 +163,245 @@ describe("The mouse over a select's items", () => {
 		await desktop.press("Enter");
 		expect(byId("value").text).toBe("Red");
 	});
-});
 
-describe("One press from the trigger to an item", () => {
-	// The trigger opens on a whole press, and nothing hears the button's release.
-	it.fails("opens the select and takes the item the button is released on", async () => {
-		await drawDesktop();
-		await fireEvent(byId("trigger"), "mousedown");
-		await later(400);
-		expect(isShown("popup")).toBe(true);
-		await fireEvent(byId("Green"), "mouseup");
-		expect(selected()).toEqual(["Green"]);
+	it("takes the highlight back from the keys on the item it rests on", async () => {
+		const { desktop } = await drawDesktop({ defaultOpen: true });
+		await desktop.hover(byId("Green"));
+		await desktop.press("ArrowDown");
+		expect(highlighted()).toEqual(["Blue"]);
+		await desktop.hover(byId("Green"));
+		expect([highlighted(), desktop.focused]).toEqual([["Green"], "Green"]);
 	});
 
-	// The trigger opens on a whole press, and nothing hears the button's release.
-	it.fails("closes the select again when the button is released outside it", async () => {
-		const { log } = await drawDesktop();
-		await fireEvent(byId("trigger"), "mousedown");
-		await later(400);
-		expect(isShown("popup")).toBe(true);
-		await fireEvent(byId("page"), "mouseup");
+	it("takes it back as an app with alignMouseEventWithW3C hears of its moves", async () => {
+		const { desktop } = await drawDesktop({ defaultOpen: true });
+		await desktop.hover(byId("Green"));
+		await desktop.press("ArrowDown");
+		await fireEvent(byId("Green"), "mousemove", { pageY: 40 });
+		expect(highlighted()).toEqual(["Green"]);
+	});
+
+	it("leaves the highlight that the keys moved as it goes from the item it rested on", async () => {
+		const { desktop } = await drawDesktop({ defaultOpen: true });
+		await desktop.hover(byId("Green"));
+		await desktop.press("ArrowDown");
+		await desktop.hover(null);
+		await later();
+		expect([highlighted(), desktop.focused]).toEqual([["Blue"], "Blue"]);
+	});
+
+	it("highlights an item that is off, and scrolls nothing", async () => {
+		const { desktop } = await drawDesktop({
+			defaultOpen: true,
+			options: [...names("a"), { value: "b", label: "b", disabled: true }],
+		});
+		await later();
+		const scrolls = vi.fn();
+		hostApp.answer("scrollIntoView", scrolls);
+		await desktop.hover(byId("b"));
+		expect(highlighted()).toEqual(["b"]);
+		expect(scrolls).not.toHaveBeenCalled();
+	});
+});
+
+const TRIGGER = { left: 24, top: 100, width: 340, height: 48 };
+
+/** The select on a desktop, with the mouse button down on its trigger for `ms`. */
+async function holdTrigger(props: SelectPageProps = {}, ms = 0) {
+	const page = await drawDesktop(props);
+	await fireEvent.layout(byId("trigger"), TRIGGER);
+	await page.desktop.hold(byId("trigger"));
+	await later(ms);
+	expect(isShown("popup")).toBe(true);
+	return page;
+}
+
+describe("One press from the trigger to an item", () => {
+	it("opens the select and takes the item the button is released on", async () => {
+		const { log, desktop } = await holdTrigger({}, 400);
+		await desktop.release(byId("Green"));
+		expect(byId("value").text).toBe("Green");
+		await later();
+		expect(log).toEqual([
+			"open trigger-press",
+			"opened",
+			'"green" item-press',
+			"close item-press",
+			"closed",
+		]);
+		expect(desktop.focused).toBe("trigger");
+	});
+
+	it("closes the select again when the button is released outside it", async () => {
+		const { log, desktop } = await holdTrigger({}, 400);
+		await desktop.release(byId("page"));
 		expect(isShown("popup")).toBe(false);
 		expect(log).toContain("close cancel-open");
+	});
+
+	it.each([
+		{ px: 5, isOpen: true },
+		{ px: 6, isOpen: false },
+	])("slips $px px off the trigger, and leaves it open: $isOpen", async ({ px, isOpen }) => {
+		await holdTrigger();
+		await fireEvent(byId("page"), "mouseup", { pageX: 100, pageY: TRIGGER.top - px });
+		expect(isShown("popup")).toBe(isOpen);
+	});
+
+	it("leaves the select open when the button is released in the popup beside the items", async () => {
+		const { desktop } = await holdTrigger({}, 400);
+		await desktop.release(byId("popup"));
+		expect(isShown("popup")).toBe(true);
+	});
+
+	it("takes nothing on an item that the popup put under the mouse, also with its tap", async () => {
+		const onItemTap = vi.fn();
+		const { log, desktop } = await holdTrigger({ onItemTap });
+		await desktop.release(byId("Green"));
+		await fireEvent(byId("Green"), "tap");
+		await later();
+		expect(isShown("popup")).toBe(true);
+		expect(log).toEqual(["open trigger-press", "opened"]);
+		expect(onItemTap).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		{ drag: "7", by: 3, shown: "Choose" },
+		{ drag: "8", by: 4, shown: "Green" },
+	])("shows $shown after $drag px over the items, however short it was", async ({ by, shown }) => {
+		const { desktop } = await holdTrigger();
+		await desktop.hover(byId("Red"));
+		await fireEvent(byId("Red"), "mousemove", { buttons: 1, pageY: 2 });
+		await fireEvent(byId("Red"), "mousemove", { buttons: 1, pageY: 4 });
+		await desktop.hover(byId("Green"));
+		await fireEvent(byId("Green"), "mousemove", { buttons: 1, pageY: by });
+		await desktop.release(byId("Green"));
+		expect(byId("value").text).toBe(shown);
+	});
+
+	it("takes nothing on an item that is off, and calls none of its handlers", async () => {
+		const onItemTap = vi.fn();
+		const options = [{ value: "a", label: "a", disabled: true }];
+		const { log, desktop } = await holdTrigger({ options, onItemTap }, 400);
+		await desktop.release(byId("a"));
+		expect(onItemTap).not.toHaveBeenCalled();
+		expect(log).toEqual(["open trigger-press", "opened"]);
+	});
+
+	it("calls the item's handler once, with a tap that it can stop", async () => {
+		const taps: unknown[] = [];
+		const { desktop } = await holdTrigger(
+			{
+				onItemTap(value, event) {
+					taps.push(value, event.type);
+					(event as { preventSohedraHandler?(): void }).preventSohedraHandler?.();
+				},
+			},
+			400,
+		);
+		await desktop.release(byId("Green"));
+		expect(taps).toEqual(["green", "tap"]);
+		expect(isShown("popup")).toBe(true);
+	});
+
+	it("takes one of several values once, and the arrows go on from it", async () => {
+		const { desktop } = await holdTrigger({ multiple: true }, 400);
+		await desktop.release(byId("Green"));
+		await fireEvent(byId("Green"), "tap");
+		await later();
+		expect(selected()).toEqual(["Green"]);
+		await desktop.press("ArrowDown");
+		expect([highlighted(), desktop.focused]).toEqual([["Blue"], "Blue"]);
+	});
+
+	it("isn't one more press on an item that a click takes", async () => {
+		const { log, desktop } = await drawDesktop({ defaultOpen: true, multiple: true });
+		await later(400);
+		await desktop.click(byId("Green"));
+		expect(log).toEqual(["opened", '["green"] item-press']);
+	});
+
+	it("may also start on another item", async () => {
+		const { desktop } = await drawDesktop({ defaultOpen: true });
+		await later(400);
+		await desktop.hold(byId("Red"));
+		await desktop.release(byId("Green"));
+		expect(byId("value").text).toBe("Green");
+	});
+
+	it("closes nothing that was opened anew since", async () => {
+		const { desktop } = await holdTrigger({ modal: false }, 400);
+		await desktop.press("Escape");
+		await later();
+		await desktop.press("Enter");
+		await later();
+		expect(isShown("popup")).toBe(true);
+		await desktop.release(byId("page"));
+		expect(isShown("popup")).toBe(true);
+	});
+});
+
+describe("A click on a select's trigger with the mouse", () => {
+	it("opens the select once, as the button goes down, and calls the trigger's handler", async () => {
+		const ontap = vi.fn();
+		const { log, desktop } = await drawDesktop({ trigger: { ontap } });
+		await desktop.click(byId("trigger"));
+		await later();
+		expect(isShown("popup")).toBe(true);
+		expect(log).toEqual(["open trigger-press", "opened"]);
+		expect(ontap).toHaveBeenCalledOnce();
+	});
+
+	it.each([true, false])("closes it again with the next one, modal: %s", async (modal) => {
+		const { log, desktop } = await drawDesktop({ modal });
+		await desktop.click(byId("trigger"));
+		await later();
+		await desktop.click(cover() ?? byId("trigger"));
+		await later();
+		expect(isShown("popup")).toBe(false);
+		expect(log.filter((what) => what.startsWith("open "))).toHaveLength(1);
+	});
+
+	it("covers the page only once the button is up, so that the press ends on the trigger", async () => {
+		const { desktop } = await holdTrigger();
+		expect(cover()).toBeUndefined();
+		await desktop.release(byId("trigger"));
+		await later();
+		expect(cover()).toBeDefined();
+	});
+
+	it("leaves it open with a backdrop of the app's that comes over the trigger", async () => {
+		const { desktop } = await holdTrigger({ hasBackdrop: true });
+		await desktop.hover(byId("backdrop"));
+		await fireEvent(byId("backdrop"), "mouseup", { pageX: 100, pageY: 120 });
+		await fireEvent(byId("backdrop"), "tap");
+		await later();
+		expect(isShown("popup")).toBe(true);
+		await desktop.click(byId("backdrop"));
+		expect(isShown("popup")).toBe(false);
+	});
+
+	it("leaves the next press alone, though Lynx told of no release outside the window", async () => {
+		const { log, desktop } = await holdTrigger({ modal: false }, 400);
+		await desktop.click(byId("save"));
+		expect(log.slice(2)).toEqual(["save", "close outside-press", "closed"]);
+	});
+
+	it("closes the select beside it that was open", async () => {
+		await render(SelectPair, { systemInfo: { platform: "macOS" } });
+		const desktop = startDesktop();
+		await desktop.click(byId("from"));
+		await later();
+		expect([isShown("from-popup"), isShown("to-popup")]).toEqual([true, false]);
+		await desktop.click(byId("to"));
+		await later();
+		expect([isShown("from-popup"), isShown("to-popup")]).toEqual([false, true]);
+	});
+
+	it("opens nothing while the select is off", async () => {
+		const { desktop } = await drawDesktop({ disabled: true });
+		await desktop.click(byId("trigger"));
+		await later();
+		expect(isShown("popup")).toBe(false);
 	});
 });

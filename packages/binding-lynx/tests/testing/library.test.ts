@@ -15,6 +15,7 @@ import {
 import Everything from "./fixtures/Everything.svelte";
 import Fields from "./fixtures/Fields.svelte";
 import Keys from "./fixtures/Keys.svelte";
+import Mouse from "./fixtures/Mouse.svelte";
 import Rows from "./fixtures/Rows.svelte";
 import Search from "./fixtures/Search.svelte";
 import Started from "./fixtures/Started.svelte";
@@ -261,6 +262,23 @@ describe("userEvent", () => {
 		await render(Keys, { props: { log } });
 		await fireEvent(screen.getByTestId("first"), "keydown", { key: "Enter", shiftKey: true });
 		expect(log.mock.calls.flat()).toEqual(["Enter true", "around Enter"]);
+	});
+
+	it("moves the mouse onto the element's middle and presses it, which those around hear too", async () => {
+		const log = vi.fn();
+		await render(Mouse, { props: { log } });
+		const row = screen.getByTestId("row");
+		await fireEvent.layout(row, { left: 10, top: 20, width: 100, height: 50 });
+		await fireEvent(row, "mouseenter");
+		await fireEvent(row, "mousedown");
+		await fireEvent(row, "mouseup", { button: 2 });
+		expect(log.mock.calls.flat()).toEqual([
+			"row mouseenter 0 0 60 50",
+			"row mousedown 1 1 60 50",
+			"around mousedown 1 1 60 50",
+			"row mouseup 2 0 60 50",
+			"around mouseup 2 0 60 50",
+		]);
 	});
 
 	it("runs a main-thread function", async () => {

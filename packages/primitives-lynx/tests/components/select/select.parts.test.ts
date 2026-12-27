@@ -38,6 +38,13 @@ describe("Select's parts", () => {
 		expect(classesOf("trigger")).not.toContain("ui-popup-open");
 	});
 
+	it("say on the trigger whether a value is required", async () => {
+		const { rerender } = await drawPhone({ required: true });
+		expect(classesOf("trigger")).toContain("ui-required");
+		await rerender({ required: false });
+		expect(classesOf("trigger")).not.toContain("ui-required");
+	});
+
 	it("give the app's snippets their state, which follows a choice", async () => {
 		await render(SelectOwnParts);
 		expect(byId("trigger").text).toBe("Size: none, closed");

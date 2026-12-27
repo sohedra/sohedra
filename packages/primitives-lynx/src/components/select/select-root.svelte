@@ -15,7 +15,7 @@
 		LabelableContext,
 	} from "../../foundation/form/index.js";
 	import { isPhone, type LynxTypes } from "../../foundation/kernel/index.js";
-	import { lynxListFocus } from "../../foundation/list/index.js";
+	import { isTriggerPress, lynxListFocus } from "../../foundation/list/index.js";
 	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
 	import { SelectFilterProviderContext, SelectRootContext } from "./select-context.js";
 	import type { SelectRootProps } from "./select-types.js";
@@ -99,7 +99,7 @@
 	SelectFilterProviderContext.set(null);
 
 	// 3. Shared behaviours
-	usePopupRoot(select.popup);
+	usePopupRoot(select.popup, { dismissible: () => !isTriggerPress(select.popup) });
 
 	// 4. Own wiring
 	const { tree, focus } = deps.platform;

@@ -116,6 +116,10 @@ export interface Desktop {
 	rightClick(element: ScreenElement): Promise<void>;
 	/** Moves the mouse onto `element`, or out of the window. */
 	hover(element: ScreenElement | null): Promise<void>;
+	/** Presses the main button on `element`, and keeps it down. */
+	hold(element: ScreenElement): Promise<void>;
+	/** Lets the button go on `element`. A press that ends where it began is a `click`. */
+	release(element: ScreenElement): Promise<void>;
 }
 
 /**
@@ -131,6 +135,29 @@ export function startDesktop(): Desktop {
 		moving = moving.then(() => holder.move(element));
 	});
 	let hovered: ScreenElement | null = null;
+
+	async function hover(element: ScreenElement | null) {
+		const before = hovered && isShown(hovered) ? [...upward(hovered)] : [];
+		const now = element ? [...upward(element)] : [];
+		hovered = element;
+		for (const left of before.filter((each) => !now.includes(each))) {
+			await fireEvent(left, "mouseleave");
+		}
+		for (const entered of now.filter((each) => !before.includes(each)).reverse()) {
+			await fireEvent(entered, "mouseenter");
+		}
+		if (element) {
+			await fireEvent(element, "mouseover");
+		}
+		await focusMoved();
+	}
+	async function hold(element: ScreenElement) {
+		await hover(element);
+		if (!leavesFocus(element)) {
+			await holder.move(element.tag === "input" ? element : null);
+		}
+		await fireEvent(element, "mousedown");
+	}
 
 	async function press(key: string, modifiers = {}) {
 		const element = holder.current;
@@ -163,26 +190,20 @@ export function startDesktop(): Desktop {
 			}
 		},
 		async click(element) {
-			if (!leavesFocus(element)) {
-				await holder.move(element.tag === "input" ? element : null);
-			}
-			await fireEvent(element, "mousedown");
+			await hold(element);
 			await fireEvent(element, "mouseup");
 			await fireEvent(element, "tap");
 			await focusMoved();
 		},
 		async rightClick(element) {
-			await fireEvent(element, "mousedown", { button: 2 });
+			await fireEvent(element, "mousedown", { button: 2, buttons: 2 });
 			await fireEvent(element, "mouseup", { button: 2 });
 		},
-		async hover(element) {
-			if (hovered && isShown(hovered)) {
-				await fireEvent(hovered, "mouseleave");
-			}
-			hovered = element;
-			if (!element) return;
-			await fireEvent(element, "mouseenter");
-			await fireEvent(element, "mousemove");
+		hover,
+		hold,
+		async release(element) {
+			await hover(element);
+			await fireEvent(element, "mouseup");
 			await focusMoved();
 		},
 	};

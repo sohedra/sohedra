@@ -1,4 +1,4 @@
-import { hostApp } from "@sohedra/svelte-lynx/testing";
+import { fireEvent, hostApp } from "@sohedra/svelte-lynx/testing";
 import { createAttachmentKey } from "svelte/attachments";
 import { describe, expect, it, vi } from "vitest";
 
@@ -12,6 +12,7 @@ import {
 	highlighted,
 	isShown,
 	items,
+	layOutItems,
 	search,
 	searched,
 	selected,
@@ -144,6 +145,21 @@ describe("Select's items, filtered by the app", () => {
 		});
 		await search("jp");
 		expect(items()).toEqual(["Japan"]);
+	});
+
+	it("keep the first of them highlighted with autoHighlight in another order too", async () => {
+		const { rerender } = await drawFilterable({
+			countries: named("A", "B", "C"),
+			provider: { filter: null, autoHighlight: true },
+			defaultOpen: true,
+		});
+		await search("q");
+		expect(highlighted()).toEqual(["A"]);
+		await rerender({ countries: named("C", "B", "A") });
+		await layOutItems();
+		expect(highlighted()).toEqual(["C"]);
+		await fireEvent(byId("input"), "confirm", { value: "q" });
+		expect(byId("value").text).toBe("C");
 	});
 
 	it("keep the first of them highlighted with autoHighlight, whichever come", async () => {

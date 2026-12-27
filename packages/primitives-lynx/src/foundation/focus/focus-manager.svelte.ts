@@ -11,6 +11,7 @@ import {
 	askFocus,
 	focusMoveCount,
 	isPhone,
+	isShown,
 	lynxPlatform,
 	type LynxTypes,
 } from "../kernel/index.js";
@@ -65,8 +66,7 @@ export function useFocusManager(
 	const facts: PopupFocusFacts<LynxTypes> = {
 		firstStop: (container) => (isPhone() ? firstText(container) : null),
 		elementOf: (value) => (isElement(value) ? value : null),
-		// Lynx doesn't say. One that has gone refuses focus, which then stays where it is.
-		isAttached: () => true,
+		isAttached: isShown,
 		inputOf({ event }) {
 			// Boundary: only a key has a `key`; a change from code has no event.
 			if (typeof event === "object" && event !== null && "key" in event) return "keyboard";

@@ -8,6 +8,7 @@ import {
 	drawPhone,
 	highlighted,
 	isShown,
+	layOutItems,
 	selected,
 	tap,
 	tapOutside,
@@ -130,6 +131,19 @@ describe("Select's keys in the open popup", () => {
 		expect([highlighted(), desktop.focused]).toEqual([["c"], "c"]);
 	});
 
+	it("go on in the popup once the app took the item in use away", async () => {
+		const { desktop, rerender } = await drawDesktop({ options: letters("a", "b", "c", "d") });
+		await desktop.press("ArrowDown");
+		await desktop.press("ArrowDown");
+		await later();
+		expect(desktop.focused).toBe("b");
+		await rerender({ options: letters("a", "c", "d") });
+		await later();
+		expect(desktop.focused).toBe("popup");
+		await desktop.press("End");
+		expect([highlighted(), desktop.focused]).toEqual([["d"], "d"]);
+	});
+
 	it("go on from an item that the app gave the focus", async () => {
 		const { desktop } = await drawDesktop();
 		await desktop.press("Enter");
@@ -139,15 +153,17 @@ describe("Select's keys in the open popup", () => {
 		expect([highlighted(), desktop.focused]).toEqual([["Blue"], "Blue"]);
 	});
 
-	// Lynx tells of no element that moves, so the select keeps the items' old order.
-	it.fails("follow the order that the app gave the items while it is open", async () => {
+	it("follow the order that the app gave the items while it is open", async () => {
 		const { desktop, rerender } = await drawDesktop({ options: letters("a", "b", "c") });
 		await desktop.press("ArrowDown");
 		await rerender({ options: letters("c", "a", "b") });
-		await desktop.press("Home");
-		expect(highlighted()).toEqual(["c"]);
-		await desktop.press("ArrowDown");
-		expect(highlighted()).toEqual(["a"]);
+		await layOutItems();
+		const seen: unknown[] = [];
+		for (const key of ["ArrowDown", "ArrowUp", "ArrowUp", "End"]) {
+			await desktop.press(key);
+			seen.push(...highlighted());
+		}
+		expect(seen).toEqual(["b", "a", "c", "b"]);
 	});
 
 	it("bring the highlighted item to the middle of the list, both ways, once per key", async () => {
