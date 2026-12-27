@@ -17,7 +17,7 @@
 	import type { OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { terminalListFocus } from "../../foundation/list/index.js";
 	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
-	import { SelectRootContext } from "./select-context.js";
+	import { SelectFilterProviderContext, SelectRootContext } from "./select-context.js";
 	import type { SelectRootProps } from "./select-types.js";
 
 	// 1. Props
@@ -91,11 +91,13 @@
 			labelable: LabelableContext.current(),
 			defaultId: sohedraId(uid),
 			listFocus: terminalListFocus,
-			filter: null,
+			filter: SelectFilterProviderContext.current(),
 		},
 	);
 	select.connect();
 	SelectRootContext.set(select);
+	// The provider is this select's: a select nested inside it stays plain.
+	SelectFilterProviderContext.set(null);
 
 	// 3. Shared behaviours
 	usePopupRoot(select.popup);

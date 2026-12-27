@@ -26,6 +26,7 @@ import {
 	listPressOpen,
 	type ListTriggerPress,
 	ListValue,
+	resolveSelectedLabel,
 } from "../../foundation/list/index.js";
 import type { OpenChangeFacts } from "../../foundation/popup-base/index.js";
 import { PopupStore, type PopupStoreKind } from "../../foundation/popup/index.js";
@@ -472,6 +473,16 @@ export class SelectStore<T extends PlatformTypes = PlatformTypes> {
 			this.highlightReport.moved(input, event);
 		}
 		this.#activeIndex = index;
+	};
+
+	/** The label `items` or `itemToStringLabel` gives `value`, for a platform that can't read an item's text. */
+	labelOf = (value: unknown): string | undefined => {
+		const { items, selection } = this;
+		if (!items && !selection.itemToStringLabel) {
+			return undefined;
+		}
+		const label = resolveSelectedLabel(value, items, selection.itemToStringLabel);
+		return typeof label === "string" ? label : undefined;
 	};
 
 	/**

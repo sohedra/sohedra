@@ -16,8 +16,8 @@
 		Part,
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
-	import { useListItem } from "../../foundation/list/index.js";
-	import { SelectItemContext, SelectRootContext } from "./select-context.js";
+	import { useItemPress, useListItem } from "../../foundation/list/index.js";
+	import { SelectGroupContext, SelectItemContext, SelectRootContext } from "./select-context.js";
 	import { selectKeyDown } from "./select-keys.js";
 	import type { SelectItemProps } from "./select-types.js";
 
@@ -36,9 +36,11 @@
 	SelectItemContext.set(item);
 
 	// 3. Shared behaviours
+	/** What typing and a filter find the item by: Lynx doesn't say which text an element shows. */
+	const name = $derived(label ?? select.labelOf(value));
 	const listItem = useListItem(
 		select,
-		() => ({ disabled: item.disabled, label, tabIndex: item.tabIndex }),
+		() => ({ disabled: item.disabled, label: name, tabIndex: item.tabIndex }),
 		{ entry: item.entry },
 	);
 	const button = useButton(() => ({
@@ -48,7 +50,18 @@
 		selected: item.selected,
 	}));
 
+	const itemPress = useItemPress(() => ({ disabled: item.disabled }));
+
 	// 4. Own wiring
+	// In a filterable select the item renders while the query keeps it, by its name, which is kept while it
+	// is filtered out. The input has focus: Enter in it presses the highlighted item.
+	const { filter } = select;
+	const facts = { text: () => name, group: SelectGroupContext.getOr(null) };
+	if (filter) {
+		// Keeps the item in the filter's matches while it is mounted.
+		$effect(() => filter.matches.join(facts));
+	}
+	const isVisible = $derived(filter === null || filter.matches.isVisible(facts));
 	const keyDown = selectKeyDown(select);
 	const onkeydown = (event: LynxKeyEvent) => {
 		// A Space typed while typing a name doesn't press the item.
@@ -64,17 +77,19 @@
 	const own = mergePropsN([
 		listItem.props,
 		// A phone sends the page no key.
-		isPhone() ? {} : { onkeydown },
+		isPhone() || filter ? {} : { onkeydown },
 		{ ontap },
-		attachmentProps(listItem.attach),
+		attachmentProps(listItem.attach, itemPress.attach),
 	]);
 </script>
 
-<Part
-	bind:ref
-	state={item.state}
-	accessibility-label={label}
-	{...own}
-	user={rest}
-	after={button.after}
-/>
+{#if isVisible}
+	<Part
+		bind:ref
+		state={item.state}
+		accessibility-label={label}
+		{...own}
+		user={rest}
+		after={filter ? [itemPress.after, button.after, { focusable: false }] : button.after}
+	/>
+{/if}

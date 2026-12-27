@@ -25,10 +25,13 @@
 		collisionAvoidance: collisionAvoidance ?? { fallbackAxisSide: "none" as const },
 	});
 	const { events } = lynxPlatform;
-	// The registered items changed: core decides whether the value is reconciled with them.
+	// The registered items changed: core decides whether the value is reconciled with them. A filter only
+	// leaves some of them out, and the value stays.
 	watch(
 		() => select.collection.entries,
-		(entries) => void select.selection.itemsRendered(entries.length, events.none()),
+		(entries) => {
+			if (!select.filter) select.selection.itemsRendered(entries.length, events.none());
+		},
 	);
 	// The items go with the closed popup, and the value stays.
 	$effect(() => () => select.selection.itemsLeft());

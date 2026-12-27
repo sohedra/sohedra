@@ -17,9 +17,10 @@
 	const positioner = SelectPositionerContext.get("Select.Popup");
 
 	// 3. Shared behaviours
-	// The selected item takes focus itself, if there is one.
+	const { filter } = select;
+	// The selected item takes focus itself, if there is one. A filterable popup's input has focus.
 	const element = usePopupElement(select.popup, () => ({
-		initialFocus: select.selectedIndex === null ? undefined : false,
+		initialFocus: filter ? filter.inputElement : select.selectedIndex === null ? undefined : false,
 		finalFocus,
 	}));
 </script>
@@ -29,7 +30,8 @@
 	state={select.popupState(positioner)}
 	focusable
 	flexShrink={1}
-	onKeyDown={selectKeyDown(select)}
+	onKeyDown={filter ? undefined : selectKeyDown(select)}
+	onFocus={() => filter?.inputElement?.focus()}
 	onMouseMove={select.listNavigation.popupPointerMove}
 	{@attach element.attach}
 	user={rest}

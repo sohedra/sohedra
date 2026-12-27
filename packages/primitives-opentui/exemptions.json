@@ -4,10 +4,12 @@
 		"src/components/combobox/combobox-marks.ts": "A page asks the DOM for the row or the button around an element.",
 		"src/components/menu/menu-item-wiring.ts": "The web's holds state, so it is menu-item-wiring.svelte.ts.",
 		"src/components/password-field/password-field-mask.ts": "Only a terminal has no password field of its own.",
+		"src/components/select/select-filter.ts": "The web's holds state, so it is select-filter.svelte.ts.",
 		"src/components/select/select-keys.ts": "Keys reach only what has focus, so the popup and each item hand them on; a page's bubble.",
 		"src/components/slider/slider-measure.ts": "The web measures in slider-thumb-elements, with the thumbs' range inputs.",
 		"src/foundation/dismiss/dismiss-escape-claim.svelte.ts": "A page's key goes to the focused element first, which stops it there.",
 		"src/foundation/dismiss/dismiss-escape.ts": "Lynx is asked to close through the popup's overlay, not with a key (dismiss-close-request).",
+		"src/foundation/filter/filter-input.ts": "On the web each part builds on the page's own input, whose events bubble to its popup.",
 		"src/foundation/focus/focus-open.svelte.ts": "Opening on focus is Tooltip's, which Lynx doesn't have.",
 		"src/foundation/form/form-value-control.ts": "The web's uses runes, and so is named `.svelte.ts`.",
 		"src/foundation/hover/hover-cells.ts": "Core's hover math counts in pixels, and only a terminal in cells.",
@@ -167,7 +169,10 @@
 			"part:item-text": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
 			"part:arrow": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
 			"part:group": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
-			"part:group-label": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance."
+			"part:group-label": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:clear": "Select.Input's tests cover the parts that filter together: select-input.",
+			"part:empty": "Select.Input's tests cover the parts that filter together: select-input.",
+			"part:filter-provider": "Select.Input's tests cover the parts that filter together: select-input."
 		},
 		"separator": {
 			"fixture:demo": "Separator has only the part contract, whose harness renders it."

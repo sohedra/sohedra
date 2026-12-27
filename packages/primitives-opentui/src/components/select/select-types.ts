@@ -1,9 +1,15 @@
+import type { TextFilter } from "@sohedra/primitives-core/foundation/filter";
 import type { REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import type { ListHighlightDetails } from "@sohedra/primitives-core/foundation/list";
 import type { CollisionAvoidance } from "@sohedra/primitives-core/foundation/position";
 import type {
 	SelectArrowState,
 	SelectBackdropState,
+	SelectClearState,
+	SelectEmptyState,
+	SelectFilterProviderChangeEventReason,
+	SelectFilterProviderState,
+	SelectInputState,
 	SelectGroupLabelState,
 	SelectGroupState,
 	SelectIconState,
@@ -20,6 +26,7 @@ import type {
 	SelectRootState,
 	SelectTriggerState,
 	SelectValueState,
+	SelectFilterProviderChangeEventDetails as PlatformSelectFilterProviderChangeEventDetails,
 	SelectRootChangeEventDetails as PlatformSelectRootChangeEventDetails,
 	SelectRootOpenChangeEventDetails as PlatformSelectRootOpenChangeEventDetails,
 } from "@sohedra/primitives-core/select";
@@ -27,6 +34,7 @@ import type { OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent } from "svelte";
 
 import type { PressableAttributes } from "../../foundation/button/index.js";
+import type { TextFilterOptions } from "../../foundation/filter/index.js";
 import type { FocusTarget } from "../../foundation/focus/index.js";
 import type { OpenTUITypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 import type { AnchoredPositionerProps } from "../../foundation/position/index.js";
@@ -34,6 +42,11 @@ import type { AnchoredPositionerProps } from "../../foundation/position/index.js
 export type {
 	SelectArrowState,
 	SelectBackdropState,
+	SelectClearState,
+	SelectEmptyState,
+	SelectFilterProviderChangeEventReason,
+	SelectFilterProviderState,
+	SelectInputState,
 	SelectGroupLabelState,
 	SelectGroupState,
 	SelectIconState,
@@ -287,7 +300,7 @@ export interface SelectItemProps extends SohedraComponentProps<
 	/** Whether the component should ignore user interaction. @default false */
 	disabled?: boolean | undefined;
 	/**
-	 * The text that typing matches to jump to the item. What Select.ItemText shows when not given.
+	 * The text that typing matches to jump to the item, and that a filter matches. What Select.ItemText shows when not given.
 	 */
 	label?: string | undefined;
 }
@@ -324,3 +337,85 @@ export interface SelectGroupLabelProps extends SohedraComponentProps<
 	OpenTUIElements["box"],
 	SelectGroupLabelState
 > {}
+
+/**
+ * The details of a filter query change, with `cancel()` to refuse it. `isItemPress`: when `reason`
+ * is `input-clear` in multiple mode, whether an item press caused the clear.
+ */
+export type SelectFilterProviderChangeEventDetails =
+	PlatformSelectFilterProviderChangeEventDetails<OpenTUITypes>;
+
+/** The props of Select.FilterProvider. */
+export interface SelectFilterProviderProps {
+	/**
+	 * Function used to match items against the query. Receives each item's `label` (or its rendered
+	 * text) and the trimmed query, and keeps the item when it returns `true`. By default, items
+	 * match when they contain the query, ignoring case, accents, and punctuation. Pass `null` when
+	 * rendering filtered items yourself.
+	 */
+	filter?: ((text: string, query: string) => boolean) | null | undefined;
+	/**
+	 * Whether filtering highlights the first matching item automatically.
+	 * - `true`: highlight it while the query is not empty.
+	 * - `'always'`: highlight it even when the query is empty.
+	 *
+	 * Opening the select from the keyboard highlights the selected item either way, or, when none
+	 * is selected, the first item (the last with ArrowUp). With either value, the arrow keys wrap
+	 * within the list rather than returning to the input, and with `'always'` a pointer highlight
+	 * stays when the pointer leaves.
+	 * @default false
+	 */
+	autoHighlight?: boolean | "always" | undefined;
+	/** The locale the default `filter` uses for string comparison. Defaults to the user's runtime locale. */
+	locale?: Intl.LocalesArgument | undefined;
+	/**
+	 * The uncontrolled filter query when the select is initially rendered. To render a controlled
+	 * query, use the `value` prop instead.
+	 */
+	defaultValue?: string | undefined;
+	/**
+	 * The filter query, not the selected value (`value` on `<Select.Root>`). Use when controlled.
+	 * Once the popup finishes closing, `onValueChange` is called with an empty query; to keep the
+	 * query, call `eventDetails.cancel()` when the reason is `popup-close`.
+	 */
+	value?: string | undefined;
+	/** Event handler called when the filter query changes. */
+	onValueChange?:
+		| ((value: string, eventDetails: SelectFilterProviderChangeEventDetails) => void)
+		| undefined;
+	/** The `<Select.Root>` to make filterable. */
+	children?: Snippet | undefined;
+}
+
+/** The props of Select.Input. */
+export interface SelectInputProps extends Omit<
+	SohedraComponentProps<OpenTUIElements["input"], SelectInputState>,
+	"value" | "focusable"
+> {
+	/** Whether the component should ignore user interaction. @default false */
+	disabled?: boolean | undefined;
+}
+
+/** The props of Select.Clear. */
+export interface SelectClearProps extends SohedraComponentProps<
+	PressableAttributes<OpenTUIElements["box"]>,
+	SelectClearState
+> {
+	/** Whether the component should ignore user interaction. @default false */
+	disabled?: boolean | undefined;
+}
+
+/** The props of Select.Empty. */
+export interface SelectEmptyProps extends SohedraComponentProps<
+	OpenTUIElements["box"],
+	SelectEmptyState
+> {}
+
+/**
+ * The text filters `Select.useFilter` returns, for a filterable select's `filter`: whether an item
+ * holds the query anywhere (`contains`), at its start (`startsWith`) or at its end (`endsWith`).
+ */
+export type SelectFilter = TextFilter;
+
+/** The options of `Select.useFilter`: the collator's, and its locale. */
+export type SelectFilterOptions = TextFilterOptions;

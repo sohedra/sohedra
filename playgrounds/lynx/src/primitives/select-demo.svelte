@@ -55,6 +55,30 @@
 		</Select.Positioner>
 	</Select.Portal>
 </Select.Root>
+<Select.FilterProvider>
+	<Select.Root items={years} defaultValue="1999">
+		<Select.Trigger class="select-trigger">
+			<Select.Value />
+			<Select.Icon />
+		</Select.Trigger>
+		<Select.Portal>
+			<Select.Positioner sideOffset={6}>
+				<Select.Popup class="select-popup">
+					<Select.Input placeholder="Search" class="select-search" />
+					<Select.Empty><text class="select-item">No such year</text></Select.Empty>
+					<Select.List>
+						{#each years as { value, label } (value)}
+							<Select.Item {value} class="select-item">
+								<Select.ItemText>{label}</Select.ItemText>
+								<Select.ItemIndicator><text>✓</text></Select.ItemIndicator>
+							</Select.Item>
+						{/each}
+					</Select.List>
+				</Select.Popup>
+			</Select.Positioner>
+		</Select.Portal>
+	</Select.Root>
+</Select.FilterProvider>
 
 <style>
 	:global(.select-trigger) {
@@ -73,6 +97,10 @@
 		border-radius: 12px;
 		background-color: #ffffff;
 		border: 1px solid #d4d4d4;
+	}
+	:global(.select-search) {
+		height: 44px;
+		padding: 0 20px;
 	}
 	:global(.select-item) {
 		display: flex;

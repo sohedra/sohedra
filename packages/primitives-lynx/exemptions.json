@@ -3,9 +3,11 @@
 		"src/components/combobox/combobox-field.ts": "The web's hidden input does this work, which neither platform has.",
 		"src/components/combobox/combobox-marks.ts": "A page asks the DOM for the row or the button around an element.",
 		"src/components/menu/menu-item-wiring.ts": "The web's holds state, so it is menu-item-wiring.svelte.ts.",
+		"src/components/select/select-filter.ts": "The web's holds state, so it is select-filter.svelte.ts.",
 		"src/components/select/select-keys.ts": "Keys reach only what has focus, so the popup and each item hand them on; a page's bubble.",
 		"src/components/slider/slider-measure.ts": "The web measures in slider-thumb-elements, with the thumbs' range inputs.",
 		"src/foundation/dismiss/dismiss-close-request.ts": "Only Lynx's overlay asks its popup to close: the web and a terminal hear Escape.",
+		"src/foundation/filter/filter-input.ts": "On the web each part builds on the page's own input, whose events bubble to its popup.",
 		"src/foundation/form/form-value-control.ts": "The web's uses runes, and so is named `.svelte.ts`.",
 		"src/foundation/kernel/kernel-collator.ts": "A page compares texts with Intl.Collator, which Lynx has not.",
 		"src/foundation/kernel/kernel-cover.ts": "Only a phone's layer is larger than its page, and handles a touch only inside its view.",
@@ -163,7 +165,10 @@
 			"part:item-text": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
 			"part:arrow": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
 			"part:group": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
-			"part:group-label": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance."
+			"part:group-label": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:clear": "Select.Input's tests cover the parts that filter together: select-input.",
+			"part:empty": "Select.Input's tests cover the parts that filter together: select-input.",
+			"part:filter-provider": "Select.Input's tests cover the parts that filter together: select-input."
 		},
 		"separator": {
 			"fixture:demo": "Separator has only the part contract, whose harness renders it."

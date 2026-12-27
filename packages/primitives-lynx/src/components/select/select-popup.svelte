@@ -17,15 +17,23 @@
 	const positioner = SelectPositionerContext.get("Select.Popup");
 
 	// 3. Shared behaviours
-	// The selected item takes focus itself, if there is one.
+	const { filter } = select;
+	// The selected item takes focus itself, if there is one. A filterable popup's input has it, but on a
+	// phone, whose keyboard would open.
 	const element = usePopupElement(select.popup, () => ({
-		initialFocus: select.selectedIndex === null ? undefined : false,
+		initialFocus: filter
+			? isPhone()
+				? undefined
+				: filter.inputElement
+			: select.selectedIndex === null
+				? undefined
+				: false,
 		finalFocus,
 	}));
 
 	// 4. Own wiring
 	// A phone sends the page no key.
-	const keys = isPhone() ? {} : { onkeydown: selectKeyDown(select) };
+	const keys = isPhone() || filter ? {} : { onkeydown: selectKeyDown(select) };
 </script>
 
 <!-- No higher than the room for it, which a Select.List in it gives way to. Visible overflow, so the
