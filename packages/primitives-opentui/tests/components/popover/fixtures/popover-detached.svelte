@@ -29,7 +29,11 @@
 		{#snippet children({ payload })}
 			<Popover.Portal>
 				<Popover.Positioner side="right" sideOffset={2}>
-					<Popover.Popup><text>{payload}</text></Popover.Popup>
+					<Popover.Popup>
+						{#snippet children({ state })}<text
+								>{payload}{state.instant === "trigger-change" ? " moved" : ""}</text
+							>{/snippet}
+					</Popover.Popup>
 				</Popover.Positioner>
 			</Popover.Portal>
 		{/snippet}

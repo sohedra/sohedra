@@ -6,6 +6,7 @@
   position.
 -->
 <script lang="ts" generics="State extends object">
+	import type { Renderable } from "@opentui/core";
 	import {
 		initialPosition,
 		place,
@@ -109,10 +110,15 @@
 			strategy: "absolute" as const,
 		};
 		let live = true;
-		const update = () =>
+		// Boundary: the popup is a box, or what a `render` snippet put in its place.
+		const box = element.renderable as Renderable;
+		const update = () => {
+			// Not laid out yet: its first size places it, before it is drawn anywhere.
+			if (box.width === 0 || box.height === 0) return;
 			void place(request, positionMeasure(renderer, arrow)).then(({ position }) => {
 				if (live && !samePosition(positioner.position, position)) positioner.setPosition(position);
 			});
+		};
 		const stop = watchPosition(
 			renderer,
 			target,
@@ -125,6 +131,11 @@
 			live = false;
 			stop();
 		};
+	});
+
+	// A terminal has no transitions: a move to another trigger is over at once.
+	$effect(() => {
+		if (view.activeTrigger.triggerChanging) view.activeTrigger.finishTriggerChange();
 	});
 
 	function attach(node: OpenTUIElement) {
