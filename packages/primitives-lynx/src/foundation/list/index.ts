@@ -3,5 +3,10 @@
 export type { ListItem, ListItemOptions, ListView } from "./list-types.js";
 export { useListItem } from "./list-item.js";
 export { pressItem, useItemPress } from "./list-item-press.js";
-export { listPopupKeyDown, listTriggerKeyDown, lynxListFocus } from "./list-navigation.js";
+export {
+	listPopupKeyDown,
+	listTriggerKeyDown,
+	lynxListFocus,
+	scrollToStart,
+} from "./list-navigation.js";
 export { useListReveal } from "./list-reveal.svelte.js";

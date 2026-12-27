@@ -40,6 +40,15 @@ describe("Combobox.Input", () => {
 		expect(written).toContainEqual({ value: "Berlin" });
 	});
 
+	it("starts the list from the top as something is typed", async () => {
+		await draw({ defaultOpen: true });
+		const scrolls: unknown[] = [];
+		hostApp.answer("scrollTo", (params) => void scrolls.push(params));
+		await input("b", false);
+		await fireEvent(byId("input"), "blur");
+		expect(scrolls).toEqual([{ index: 0, smooth: false }]);
+	});
+
 	it("submits no form from inside the popup", async () => {
 		const log = await draw({ isInside: true, defaultValue: "Berlin" });
 		await tap("trigger");
