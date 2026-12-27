@@ -91,8 +91,12 @@
 	// One past the limit is out of reach, whatever the app draws of it.
 	const after = $derived(
 		root.toast.limited
-			? { "event-through": true, "accessibility-elements-hidden": true }
-			: { "event-through": false },
+			? {
+					"event-through": true,
+					"accessibility-elements-hidden": true,
+					style: "pointer-events: none",
+				}
+			: { "event-through": false, style: "pointer-events: auto" },
 	);
 </script>
 

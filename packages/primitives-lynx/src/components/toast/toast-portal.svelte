@@ -4,6 +4,8 @@
   `<view>` element.
 -->
 <script lang="ts">
+	import { keyboard, systemInfo } from "@sohedra/svelte-lynx";
+
 	import { usePortalLayer } from "../../foundation/portal/index.js";
 	import { ToastProviderContext } from "./toast-context.js";
 	import type { ToastPortalProps, ToastPortalState } from "./toast-types.js";
@@ -29,6 +31,10 @@
 			state,
 			user: rest,
 			isPassive: true,
+			// A dialog's window is then above the toasts.
+			get isInPage() {
+				return systemInfo.platform === "Android" && keyboard.current.open;
+			},
 			get ref() {
 				return ref;
 			},

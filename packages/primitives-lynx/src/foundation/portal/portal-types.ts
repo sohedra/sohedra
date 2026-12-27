@@ -31,7 +31,7 @@ export interface PortalPopupProps<State extends object> {
 	readonly isPassive?: boolean | undefined;
 	/**
 	 * Whether the layer is the last view of the page, or of the layer around it, and no window of its own:
-	 * the page then keeps the keyboard, which Android draws below a window.
+	 * Android draws a window that leaves focus alone above the keyboard, which then gets no tap.
 	 * @default false
 	 */
 	readonly isInPage?: boolean | undefined;

@@ -31,6 +31,10 @@
 			? `${cover}; overflow: visible`
 			: "position: absolute; left: 0; top: 0; overflow: visible",
 	);
+	/** As large as the page for what lies along its edges, which then says `pointer-events: auto` itself. */
+	const sizeInPage = $derived(
+		isPassive ? "width: 100vw; height: 100vh; pointer-events: none" : "width: 0; height: 0",
+	);
 	// A swipe on iOS may ask several times: once its popup closed, the rest isn't for the one below.
 	// Android asks once, also through a closed popup kept mounted, for the popup or page below it.
 	function onrequestclose(event: LynxEvent) {
@@ -51,12 +55,12 @@
 	})}{/snippet}
 
 {#if isInPage}
-	<!-- Without a size, so that it takes no tap beside its popup. A tap in it leaves the keyboard open. -->
+	<!-- A tap beside its popup goes to the page below, and one in it leaves the keyboard open. -->
 	<Part
 		bind:ref
 		{state}
 		ignore-focus
-		style="position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible"
+		style={`position: absolute; left: 0; top: 0; overflow: visible; ${sizeInPage}`}
 		{user}
 		{body}
 	/>
