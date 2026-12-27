@@ -32,7 +32,7 @@ describeConformance("Select.Portal", inSelect("root"));
 describeConformance("Select.Backdrop", inSelect("portal", "ui-open"));
 describeConformance("Select.Popup", inSelect("positioner", "ui-open"));
 describeConformance("Select.Arrow", inSelect("positioner", "ui-open"));
-describeConformance("Select.List", { ...inSelect("root"), tag: "scroll-view" });
+describeConformance("Select.List", { ...inSelect("positioner"), tag: "scroll-view" });
 describeConformance("Select.Item", { ...inValue, props: { value: "one" } });
 describeConformance("Select.ItemText", { ...inSelect("item"), tag: "text" });
 describeConformance("Select.ItemIndicator", {

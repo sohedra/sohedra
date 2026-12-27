@@ -1,5 +1,5 @@
 // Select on Lynx: a tap opens it and chooses, and its field and form get the value.
-import { hostApp, render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
+import { fireEvent, hostApp, render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it, vi } from "vitest";
 
 import SelectDemo from "./fixtures/select-demo.svelte";
@@ -33,17 +33,32 @@ describe("Select.Root", () => {
 		expect(byId("date").attribute("accessibility-label")).toBe("Date");
 	});
 
-	it("scrolls to the selected item as it opens", async () => {
+	it("shows its list once that is at the selected item", async () => {
 		await draw({ defaultValue: "date" });
-		const scrolledTo: unknown[] = [];
-		hostApp.answer("scrollIntoView", (_, element) => {
-			scrolledTo.push(element.attribute("data-testid"));
+		const scrolls: string[] = [];
+		hostApp.answer("scrollIntoView", ({ scrollIntoViewOptions }, element) => {
+			const { behavior } = scrollIntoViewOptions as { behavior: string };
+			scrolls.push(`${String(element.attribute("data-testid"))} ${behavior}`);
 		});
+		await fireEvent.layout(byId("page"), { left: 0, top: 0, width: 390, height: 844 });
+		await fireEvent.layout(byId("trigger"), { left: 24, top: 60, width: 160, height: 40 });
 		await tap("trigger");
+		// As wide as its trigger from its first layout on, if its styles say so.
+		expect(byId("positioner").style("--anchor-width")).toBe("160px");
+		await fireEvent.layout(byId("positioner"), { left: 0, top: 0, width: 160, height: 300 });
+		expect(byId("list").style("opacity")).toBe("0");
+		scrolls.length = 0;
+		await fireEvent.layout(byId("list"), { left: 0, top: 0, width: 160, height: 200 });
 		await vi.waitFor(async () => {
-			await userEvent.scrollTo(byId("page"), { y: 0 });
-			expect(scrolledTo).toContain("date");
+			await fireEvent(byId("page"), "layoutchange");
+			expect(byId("list").style("opacity")).toBe("1");
 		});
+		expect(scrolls).toEqual(["date none"]);
+	});
+
+	it("shows its list at once with nothing selected", async () => {
+		await draw({ defaultOpen: true });
+		expect(byId("list").style("opacity")).toBe("1");
 	});
 
 	it("shows the value itself when it knows no name for it", async () => {

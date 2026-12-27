@@ -7,7 +7,7 @@ import {
 import type { LynxElement } from "@sohedra/svelte-lynx";
 import { untrack } from "svelte";
 
-import { keepLayout, type LynxTypes, type Props } from "../kernel/index.js";
+import { keepLayout, layout, type LynxTypes, type Props } from "../kernel/index.js";
 import { PositionerCssVariables } from "./position-attributes.js";
 import { positionMeasure, screenBox } from "./position-measure.js";
 import type { Positioner, PositionerOptions, PositionerPopupView } from "./position-types.js";
@@ -100,9 +100,14 @@ export function usePositioner(
 		};
 	}
 
-	/** The room for the popup and the size of its anchor, once a placement measured them. */
+	/**
+	 * The room for the popup, once a placement measured it, and the size of its anchor: until then as Lynx
+	 * reported it, so that a popup as wide as its anchor is placed with its own width at once.
+	 */
 	const sizes = $derived.by(() => {
-		const { availableWidth, availableHeight, anchorWidth, anchorHeight } = positioner.position;
+		const reported = target ? layout.get(target) : undefined;
+		const { availableWidth, availableHeight } = positioner.position;
+		const { anchorWidth = reported?.width, anchorHeight = reported?.height } = positioner.position;
 		const measured = { availableWidth, availableHeight, anchorWidth, anchorHeight };
 		return Object.entries(measured)
 			.filter(([, size]) => size !== undefined)

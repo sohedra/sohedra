@@ -11,9 +11,9 @@ Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -34,9 +34,9 @@ Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -57,9 +57,9 @@ Menu       │  (o) Small
 Number     │  ( ) Medium, sold out
 OTP        │  ( ) Large
 Password   │  Small
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -80,9 +80,9 @@ Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -103,9 +103,9 @@ Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -126,9 +126,9 @@ Menu       │  [ ] I accept the terms
 Number     │
 OTP        │  Send  Clear
 Password   │  Nothing sent
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -149,9 +149,9 @@ Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -172,9 +172,9 @@ Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -195,9 +195,9 @@ Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -218,9 +218,9 @@ Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -231,19 +231,19 @@ Tooltip    │"
 `;
 
 exports[`draws the Popover demo 1`] = `
-"Accordion  │  ┌────────────────┐
-Button     │  │Open the popover│
-Checkbox   │  └────────────────┘
-Dialog     │  Last change: none
-Drawer     │
+"Accordion  │  ▸ Shipping
+Button     │  ▾ Returns
+Checkbox   │    Send it back within 30 days.
+Dialog     │
+Drawer     │  ▸ Details
 Form       │
 Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -264,9 +264,9 @@ Menu       │  Storage, in GB
 Number     │
 OTP        │  1,234.5
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -287,9 +287,32 @@ Menu       │  Message 6
 Number     │  ▼ more
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
+Slider     │
+Switch     │
+Tabs       │
+Toast      │
+Toggle     │
+Toolbar    │
+Tooltip    │"
+`;
+
+exports[`draws the Select demo 1`] = `
+"Accordion  │  ┌──────────────────┐
+Button     │  │Pick a fruit ▼    │
+Checkbox   │  └──────────────────┘
+Dialog     │
+Drawer     │
+Form       │
+Menu       │
+Number     │
+OTP        │
+Password   │
+Progress   │
+Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -310,9 +333,9 @@ Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -333,9 +356,9 @@ Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -356,9 +379,9 @@ Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -379,9 +402,9 @@ Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -402,9 +425,9 @@ Menu       │  Align: left
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -425,9 +448,9 @@ Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │
@@ -448,9 +471,9 @@ Menu       │
 Number     │
 OTP        │
 Password   │
-Popover    │
 Progress   │
 Scroll     │
+Select     │
 Slider     │
 Switch     │
 Tabs       │

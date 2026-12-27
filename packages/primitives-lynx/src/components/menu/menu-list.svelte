@@ -6,6 +6,8 @@
 	import type { MenuListState } from "@sohedra/primitives-core/menu";
 
 	const STATE: MenuListState = {};
+	// Lynx scrolls to an item only in a scroll-view that says which way it goes.
+	const VERTICAL = { "scroll-orientation": "vertical" };
 </script>
 
 <script lang="ts">
@@ -22,4 +24,11 @@
 </script>
 
 <!-- As high as its items, up to the room the popup leaves it. -->
-<Part tag="scroll-view" bind:ref state={STATE} style="flex-shrink: 1; min-height: 0" user={rest} />
+<Part
+	tag="scroll-view"
+	{...VERTICAL}
+	bind:ref
+	state={STATE}
+	style="flex-shrink: 1; min-height: 0"
+	user={rest}
+/>

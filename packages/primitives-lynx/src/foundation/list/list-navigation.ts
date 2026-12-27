@@ -15,7 +15,7 @@ export const lynxListFocus: ListFocus<LynxTypes> = {
 	},
 	scrollItem(element) {
 		element
-			.invoke("scrollIntoView", { scrollIntoViewOptions: { block: "center" } })
+			.invoke("scrollIntoView", { scrollIntoViewOptions: { block: "center", behavior: "none" } })
 			.catch(() => {});
 	},
 };
