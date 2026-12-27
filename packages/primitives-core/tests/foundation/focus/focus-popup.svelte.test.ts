@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { PopupFocus, type PopupFocusProps } from "../../../src/foundation/focus/index.js";
 import { REASONS } from "../../../src/foundation/kernel/index.js";
+import type { PopupNodeView } from "../../../src/foundation/popup-base/index.js";
 import { changeDetails } from "../../kit/kit-details.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import {
@@ -206,6 +207,22 @@ describe("PopupFocus", () => {
 		popover.gone.add(popover.trigger);
 		await popover.close();
 		expect(popover.at()).toBe(popover.elsewhere);
+	});
+
+	it("leaves the return to a popup around it that closes with it", async () => {
+		const popover = setup();
+		const { popup } = popover.store;
+		const outer = { open: true };
+		// Only whether it is open is read here.
+		popup.tree!.addNode({ id: "outer", parentId: null, context: outer as PopupNodeView });
+		popup.joinPopupTree("inner", "outer");
+		await popover.open();
+		await popover.close();
+		expect(popover.at()).toBe(popover.trigger);
+		await popover.open();
+		outer.open = false;
+		await popover.close();
+		expect(popover.at()).toBe(popover.first);
 	});
 
 	it("drops a return that is due when the popup opens again, or focus moved on", async () => {

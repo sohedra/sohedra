@@ -34,6 +34,7 @@ export type ConformanceWrapper =
 	| "toast"
 	| "drawer"
 	| "menu"
+	| "menu-checked"
 	| "otp-field"
 	| "password-field"
 	| "popover"

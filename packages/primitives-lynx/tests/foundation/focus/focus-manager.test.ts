@@ -26,24 +26,31 @@ async function draw(props: Record<string, unknown> = {}) {
 	return moves;
 }
 
+/** How long after `act` focus moved to `place`, in ms: a phone's screen reader needs 100. */
+async function timeTo(act: () => Promise<unknown>, moves: string[], place: string) {
+	const start = performance.now();
+	await act();
+	await vi.waitFor(async () => {
+		await fireEvent(byId("page"), "layoutchange");
+		expect(moves).toEqual([place]);
+	});
+	return performance.now() - start;
+}
+
 describe("a popup's focus", () => {
 	it("goes to its first text, once the popup has settled", async () => {
 		const moves = await draw();
-		await tap("trigger");
-		expect(moves).toEqual([]);
-		await settle();
-		expect(moves).toEqual(["reader:title"]);
+		const time = await timeTo(() => tap("trigger"), moves, "reader:title");
+		expect(time).toBeGreaterThanOrEqual(99);
 	});
 
 	it("goes back to the trigger once the popup is gone", async () => {
 		const moves = await draw({ initialFocus: false });
 		await tap("trigger");
 		await settle();
-		await tap("close");
-		expect(moves).toEqual([]);
+		const time = await timeTo(() => tap("close"), moves, "reader:trigger");
+		expect(time).toBeGreaterThanOrEqual(99);
 		expect(screen.queryByTestId("popup")).toBeNull();
-		await settle();
-		expect(moves).toEqual(["reader:trigger"]);
 	});
 
 	it("goes to a text field that is named, which opens its keyboard", async () => {

@@ -1,6 +1,13 @@
 import type {
 	MenuArrowState,
 	MenuBackdropState,
+	MenuCheckboxItemIndicatorState,
+	MenuCheckboxItemState,
+	MenuRadioGroupState,
+	MenuRadioItemIndicatorState,
+	MenuRadioItemState,
+	MenuSubmenuRootState,
+	MenuSubmenuTriggerState,
 	MenuGroupLabelState,
 	MenuGroupState,
 	MenuHandle,
@@ -29,6 +36,13 @@ import type { AnchoredPositionerProps } from "../../foundation/position/index.js
 export type {
 	MenuArrowState,
 	MenuBackdropState,
+	MenuCheckboxItemIndicatorState,
+	MenuCheckboxItemState,
+	MenuRadioGroupState,
+	MenuRadioItemIndicatorState,
+	MenuRadioItemState,
+	MenuSubmenuRootState,
+	MenuSubmenuTriggerState,
 	MenuGroupLabelState,
 	MenuGroupState,
 	MenuHandle,
@@ -104,6 +118,12 @@ export interface MenuRootProps<Payload = unknown> {
 	 * @default false
 	 */
 	disabled?: boolean | undefined;
+	/**
+	 * When in a submenu, determines whether pressing the Escape key closes the entire menu, or
+	 * only the current child menu.
+	 * @default false
+	 */
+	closeParentOnEsc?: boolean | undefined;
 	/**
 	 * ID of the trigger that the menu is associated with.
 	 * This is useful in conjunction with the `open` prop to create a controlled menu.
@@ -278,6 +298,169 @@ export interface MenuGroupLabelProps extends SohedraComponentProps<
 	MenuGroupLabelState
 > {}
 
+/** Why a checkbox item's checked state changed. */
+export type MenuCheckboxItemChangeEventReason = MenuRootChangeEventReason;
+
+/** The details of a checkbox item's change, with `cancel()` to refuse it. */
+export type MenuCheckboxItemChangeEventDetails = MenuRootChangeEventDetails;
+
+/** The props of Menu.CheckboxItem. */
+export interface MenuCheckboxItemProps
+	extends
+		MenuItemSharedProps,
+		SohedraComponentProps<PressableAttributes<LynxElements["view"]>, MenuCheckboxItemState> {
+	/**
+	 * Whether the checkbox item is currently ticked (`bind:checked`).
+	 *
+	 * To render an uncontrolled checkbox item, use the `defaultChecked` prop instead.
+	 */
+	checked?: boolean | undefined;
+	/**
+	 * Whether the checkbox item is initially ticked.
+	 *
+	 * To render a controlled checkbox item, use the `checked` prop instead.
+	 * @default false
+	 */
+	defaultChecked?: boolean | undefined;
+	/** Event handler called when the checkbox item is ticked or unticked. */
+	onCheckedChange?:
+		| ((checked: boolean, eventDetails: MenuCheckboxItemChangeEventDetails) => void)
+		| undefined;
+	/**
+	 * Whether the component should ignore user interaction.
+	 * @default false
+	 */
+	disabled?: boolean | undefined;
+	/**
+	 * Whether to close the menu when the item is clicked.
+	 * @default false
+	 */
+	closeOnClick?: boolean | undefined;
+}
+
+/** The props of Menu.CheckboxItemIndicator. */
+export interface MenuCheckboxItemIndicatorProps extends SohedraComponentProps<
+	LynxElements["view"],
+	MenuCheckboxItemIndicatorState
+> {
+	/**
+	 * Whether to keep the element mounted when the checkbox item is not checked.
+	 * @default false
+	 */
+	keepMounted?: boolean | undefined;
+}
+
+/** Why a radio group's value changed. */
+export type MenuRadioGroupChangeEventReason = MenuRootChangeEventReason;
+
+/** The details of a radio group's change, with `cancel()` to refuse it. */
+export type MenuRadioGroupChangeEventDetails = MenuRootChangeEventDetails;
+
+/** The props of Menu.RadioGroup. */
+export interface MenuRadioGroupProps<Value = unknown> extends SohedraComponentProps<
+	LynxElements["view"],
+	MenuRadioGroupState
+> {
+	/**
+	 * The controlled value of the radio item that should be currently selected (`bind:value`).
+	 *
+	 * To render an uncontrolled radio group, use the `defaultValue` prop instead.
+	 */
+	value?: Value | undefined;
+	/**
+	 * The uncontrolled value of the radio item that should be initially selected.
+	 *
+	 * To render a controlled radio group, use the `value` prop instead.
+	 */
+	defaultValue?: Value | undefined;
+	/** Function called when the selected value changes. */
+	onValueChange?:
+		| ((value: Value, eventDetails: MenuRadioGroupChangeEventDetails) => void)
+		| undefined;
+	/**
+	 * Whether the component should ignore user interaction.
+	 * @default false
+	 */
+	disabled?: boolean | undefined;
+}
+
+/** Menu.RadioGroup as a component type, generic over the value. */
+export interface MenuRadioGroupComponent {
+	new <Value = unknown>(
+		options: ComponentConstructorOptions<MenuRadioGroupProps<Value>>,
+	): SvelteComponent<MenuRadioGroupProps<Value>> & {
+		$$bindings?: "ref" | "value";
+	};
+	<Value = unknown>(
+		internals: unknown,
+		props: MenuRadioGroupProps<Value>,
+	): ReturnType<Component<MenuRadioGroupProps<Value>>>;
+	/** The bindable props, as Svelte's `Component` type declares them. */
+	z_$$bindings?: "ref" | "value";
+}
+
+/** The props of Menu.RadioItem. */
+export interface MenuRadioItemProps
+	extends
+		MenuItemSharedProps,
+		SohedraComponentProps<PressableAttributes<LynxElements["view"]>, MenuRadioItemState> {
+	/** Value of the radio item. This is the value set in the MenuRadioGroup when it is selected. */
+	value: unknown;
+	/**
+	 * Whether the component should ignore user interaction.
+	 * @default false
+	 */
+	disabled?: boolean | undefined;
+	/**
+	 * Whether to close the menu when the item is clicked.
+	 * @default false
+	 */
+	closeOnClick?: boolean | undefined;
+}
+
+/** The props of Menu.RadioItemIndicator. */
+export interface MenuRadioItemIndicatorProps extends SohedraComponentProps<
+	LynxElements["view"],
+	MenuRadioItemIndicatorState
+> {
+	/**
+	 * Whether to keep the element mounted when the radio item is inactive.
+	 * @default false
+	 */
+	keepMounted?: boolean | undefined;
+}
+
+/** Why a submenu opened or closed. */
+export type MenuSubmenuRootChangeEventReason = MenuRootChangeEventReason;
+
+/** The details of a submenu's open change, with `cancel()` to refuse it. */
+export type MenuSubmenuRootChangeEventDetails = MenuRootChangeEventDetails;
+
+/** The props of Menu.SubmenuRoot. */
+export interface MenuSubmenuRootProps extends Omit<
+	MenuRootProps,
+	"modal" | "onOpenChange" | "handle" | "triggerId" | "defaultTriggerId" | "children"
+> {
+	/** Event handler called when the menu is opened or closed. */
+	onOpenChange?:
+		| ((open: boolean, eventDetails: MenuSubmenuRootChangeEventDetails) => void)
+		| undefined;
+	/** The content of the submenu. */
+	children?: Snippet | undefined;
+}
+
+/** The props of Menu.SubmenuTrigger. */
+export interface MenuSubmenuTriggerProps
+	extends
+		MenuItemSharedProps,
+		SohedraComponentProps<PressableAttributes<LynxElements["view"]>, MenuSubmenuTriggerState> {
+	/**
+	 * Whether the component should ignore user interaction.
+	 * @default false
+	 */
+	disabled?: boolean | undefined;
+}
+
 /**
  * The props of Menu.List, which scrolls when the items need more room than there is.
  */
@@ -290,6 +473,8 @@ export interface MenuListProps extends SohedraComponentProps<
 export interface MenuItemWiringOptions {
 	/** The `label` prop. */
 	readonly label: string | undefined;
+	/** Whether the item is ticked, which a screen reader says. */
+	readonly selected?: boolean | undefined;
 }
 
 /** What `useMenuItemWiring` returns, for the item's element. */

@@ -31,7 +31,9 @@
 		...rest,
 		side: side ?? rules.defaultSide,
 		align: align ?? rules.defaultAlign,
-		collisionAvoidance: collisionAvoidance ?? { fallbackAxisSide: "none" as const },
+		collisionAvoidance: collisionAvoidance ?? {
+			fallbackAxisSide: rules.submenu ? ("end" as const) : ("none" as const),
+		},
 	});
 </script>
 

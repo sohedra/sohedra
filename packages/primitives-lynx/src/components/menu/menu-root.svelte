@@ -12,13 +12,13 @@
 		sohedraId,
 		watch,
 	} from "@sohedra/primitives-core/foundation/kernel";
-	import { MenuStore } from "@sohedra/primitives-core/menu";
+	import { type MenuParent, MenuStore } from "@sohedra/primitives-core/menu";
 
 	import { DirectionContext, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { lynxListFocus } from "../../foundation/list/index.js";
 	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
 	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
-	import { MenuRootContext } from "./menu-context.js";
+	import { MenuParentContext, MenuRootContext } from "./menu-context.js";
 	import type { MenuRootProps } from "./menu-types.js";
 
 	// 1. Props
@@ -32,6 +32,7 @@
 		modal,
 		loopFocus,
 		orientation,
+		closeParentOnEsc,
 		handle,
 		triggerId,
 		defaultTriggerId,
@@ -42,6 +43,10 @@
 
 	// 2. Store and context
 	const direction = DirectionContext.current();
+	// Menu.SubmenuRoot names this Root's parent; any other is a menu of its own. Its descendants start
+	// afresh.
+	const parent: MenuParent<LynxTypes> = MenuParentContext.getOr(null) ?? { type: undefined };
+	MenuParentContext.set(null);
 	const parentNodeId = PopupNodeContext.getOr(null);
 	const deps = usePopupRootDeps(sohedraId(uid, "popup"));
 	const menu = new MenuStore<Payload, LynxTypes>(
@@ -57,7 +62,7 @@
 			onItemHighlighted,
 			orientation,
 			loopFocus,
-			closeParentOnEsc: undefined,
+			closeParentOnEsc,
 			rtl: direction.direction === "rtl",
 			handle,
 		}),
@@ -67,7 +72,7 @@
 				() => open,
 				(next) => (open = next),
 			),
-			parent: { type: undefined },
+			parent,
 			rootId: sohedraId(uid),
 			parentNodeId,
 			filter: null,

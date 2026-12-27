@@ -1,8 +1,14 @@
 // Menu's styling hooks on Lynx: the classes and CSS variables its parts render, each read from the job
 // that writes it. A name that takes a value is the start of its class: `ui-side` is `ui-side-bottom`.
+import type { TransitionStatus } from "@sohedra/primitives-core/foundation/presence";
+
+import type { StateAttributesMapping } from "../../foundation/kernel/index.js";
 import { PopupClasses, PopupTriggerClasses } from "../../foundation/popup/index.js";
 import { PositionerCssVariables, ViewportClasses } from "../../foundation/position/index.js";
-import { TransitionStatusClasses } from "../../foundation/presence/index.js";
+import {
+	TransitionStatusClasses,
+	transitionStatusMapping,
+} from "../../foundation/presence/index.js";
 
 /** The classes a menu item renders while it is highlighted or disabled. */
 const ITEM = {
@@ -106,3 +112,54 @@ export const MenuViewportClasses = {
 
 /** The classes Menu.Item renders. */
 export const MenuItemClasses = ITEM;
+
+/** The classes a checkable item and its indicator render. */
+const CHECKED = {
+	/** Present when the item is checked. */
+	checked: "ui-checked",
+	/** Present when the item is not checked. */
+	unchecked: "ui-unchecked",
+} as const;
+
+/** The classes Menu.CheckboxItem renders. */
+export const MenuCheckboxItemClasses = { ...CHECKED, ...ITEM } as const;
+
+/** The classes Menu.CheckboxItemIndicator renders. */
+export const MenuCheckboxItemIndicatorClasses = {
+	...CHECKED,
+	...ITEM,
+	/** Present when the indicator begins animating in. */
+	startingStyle: TransitionStatusClasses.startingStyle,
+	/** Present when the indicator is animating out. */
+	endingStyle: TransitionStatusClasses.endingStyle,
+} as const;
+
+/** The classes Menu.RadioGroup renders. */
+export const MenuRadioGroupClasses = {
+	/** Present when the radio group is disabled. */
+	disabled: ITEM.disabled,
+} as const;
+
+/** The classes Menu.RadioItem renders. */
+export const MenuRadioItemClasses = { ...CHECKED, ...ITEM } as const;
+
+/** The classes Menu.RadioItemIndicator renders. */
+export const MenuRadioItemIndicatorClasses = MenuCheckboxItemIndicatorClasses;
+
+/** The classes Menu.SubmenuTrigger renders. */
+export const MenuSubmenuTriggerClasses = {
+	/** Present when the corresponding submenu is open. */
+	popupOpen: PopupTriggerClasses.popupOpen,
+	...ITEM,
+} as const;
+
+/** A checkable item's `checked` → `ui-checked` or `ui-unchecked`. */
+export const menuCheckedStateMapping = {
+	checked: (value: boolean) => (value ? CHECKED.checked : CHECKED.unchecked),
+} satisfies StateAttributesMapping<{ checked: boolean }>;
+
+/** An indicator's mapping: {@link menuCheckedStateMapping} and its transition status. */
+export const menuIndicatorStateMapping = {
+	...menuCheckedStateMapping,
+	...transitionStatusMapping,
+} satisfies StateAttributesMapping<{ checked: boolean; transitionStatus: TransitionStatus }>;

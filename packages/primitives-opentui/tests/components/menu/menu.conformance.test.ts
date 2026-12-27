@@ -1,6 +1,7 @@
 // The part contract, on every part of Menu that renders a box.
 import { Menu } from "../../../src/index.js";
 import { describeConformance, type ConformanceSetup } from "../../conformance/conformance-part.js";
+import MenuCheckedWrapper from "./fixtures/menu-checked-wrapper.svelte";
 import MenuWrapper from "./fixtures/menu-wrapper.svelte";
 
 /** A part of an open menu, in the part `place` names, with the state it shows while open. */
@@ -23,3 +24,27 @@ describeConformance("Menu.Viewport", inMenu(Menu.Viewport, "root", false));
 describeConformance("Menu.Item", inMenu(Menu.Item, "root", false));
 describeConformance("Menu.Group", inMenu(Menu.Group, "root", false));
 describeConformance("Menu.GroupLabel", inMenu(Menu.GroupLabel, "root", false));
+describeConformance("Menu.RadioGroup", inMenu(Menu.RadioGroup, "root", false));
+
+/** A checkable item, or a part of one, with the state it shows while it is ticked. */
+const ticked = (part: unknown, place: string): ConformanceSetup<{ checked: boolean }> => ({
+	part,
+	wrapper: MenuCheckedWrapper,
+	state: { on: { in: place, isOn: true }, isOn: ({ checked }) => checked },
+});
+
+describeConformance("Menu.CheckboxItem", {
+	...ticked(Menu.CheckboxItem, "group"),
+	props: { checked: true },
+});
+describeConformance("Menu.CheckboxItemIndicator", ticked(Menu.CheckboxItemIndicator, "checkbox"));
+describeConformance("Menu.RadioItem", {
+	...ticked(Menu.RadioItem, "group"),
+	props: { value: "one" },
+});
+describeConformance("Menu.RadioItemIndicator", ticked(Menu.RadioItemIndicator, "radio"));
+describeConformance("Menu.SubmenuTrigger", {
+	part: Menu.SubmenuTrigger,
+	wrapper: MenuCheckedWrapper,
+	state: { on: { in: "submenu", isOn: true }, isOn: ({ open }: { open: boolean }) => open },
+});

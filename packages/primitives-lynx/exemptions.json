@@ -67,10 +67,15 @@
 			"part:arrow": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
 			"part:viewport": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
 			"part:list": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
-			"part:item": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:item": "Menu's items toggle, choose and open submenus together: menu-item.test and menu-submenu-root, and the part contract in menu.conformance.",
 			"part:trigger": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
 			"part:group": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
-			"part:group-label": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance."
+			"part:group-label": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:checkbox-item-indicator": "Menu's items toggle, choose and open submenus together: menu-checkbox-item and menu-submenu-root, and the part contract in menu.conformance.",
+			"part:radio-group": "Menu's items toggle, choose and open submenus together: menu-checkbox-item and menu-submenu-root, and the part contract in menu.conformance.",
+			"part:radio-item": "Menu's items toggle, choose and open submenus together: menu-checkbox-item and menu-submenu-root, and the part contract in menu.conformance.",
+			"part:radio-item-indicator": "Menu's items toggle, choose and open submenus together: menu-checkbox-item and menu-submenu-root, and the part contract in menu.conformance.",
+			"part:submenu-trigger": "Menu's items toggle, choose and open submenus together: menu-checkbox-item and menu-submenu-root, and the part contract in menu.conformance."
 		},
 		"meter": {
 			"part:root": "Meter's parts show one value together: meter.reactivity, and the part contract in meter.conformance.",

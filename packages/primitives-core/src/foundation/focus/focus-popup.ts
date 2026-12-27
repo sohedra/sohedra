@@ -178,6 +178,10 @@ export class PopupFocus<T extends PlatformTypes = PlatformTypes> {
 		});
 		const focused = this.#focus.element;
 		const isExplicit = typeof finalFocus !== "boolean";
+		// A popup around this one that closes with it returns focus itself: this one's trigger goes.
+		const { tree, nodeId } = this.#popup;
+		const isWithOuter = tree?.ancestors(nodeId).some(({ context }) => context?.open === false);
+		if (isWithOuter && !isExplicit) return;
 		const returns = returnsFocus({
 			cancelled: false,
 			suppressed: this.#suppressed,

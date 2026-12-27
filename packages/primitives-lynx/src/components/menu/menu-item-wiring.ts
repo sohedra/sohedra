@@ -39,6 +39,7 @@ export function useMenuItemWiring(
 		disabled: item.disabled,
 		focusableWhenDisabled: true,
 		composite: true,
+		selected: options().selected,
 	}));
 	const keyDown = menuKeyDown(menu);
 

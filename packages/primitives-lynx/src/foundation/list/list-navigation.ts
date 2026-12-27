@@ -34,14 +34,18 @@ function applyKeyResult(store: ListView, result: ListKeyResult<LynxTypes>) {
 	} else if (focus) moveTo(focus.element);
 }
 
-/** A key on a popup list's trigger: it opens the list or moves its highlight. */
+/**
+ * A key on a popup list's trigger: it opens the list or moves its highlight. Returns whether it did
+ * something, which is all it does then.
+ */
 export function listTriggerKeyDown(
 	store: ListView,
 	trigger: LynxElement,
 	event: LynxKeyEvent,
-): void {
+): boolean {
 	const result = store.listNavigation.triggerKeyDown(keyFactsOf(event), { trigger }, event);
 	applyKeyResult(store, result);
+	return result.stop;
 }
 
 /** A key on a popup list's popup or on one of its items: it moves the highlight. */

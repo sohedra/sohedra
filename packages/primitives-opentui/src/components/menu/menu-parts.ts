@@ -2,6 +2,8 @@ import { createMenuHandle, MenuHandle } from "@sohedra/primitives-core/menu";
 
 import MenuArrow from "./menu-arrow.svelte";
 import MenuBackdrop from "./menu-backdrop.svelte";
+import MenuCheckboxItemIndicator from "./menu-checkbox-item-indicator.svelte";
+import MenuCheckboxItem from "./menu-checkbox-item.svelte";
 import MenuGroupLabel from "./menu-group-label.svelte";
 import MenuGroup from "./menu-group.svelte";
 import MenuItem from "./menu-item.svelte";
@@ -9,9 +11,35 @@ import MenuList from "./menu-list.svelte";
 import MenuPopup from "./menu-popup.svelte";
 import MenuPortal from "./menu-portal.svelte";
 import MenuPositioner from "./menu-positioner.svelte";
+import MenuRadioGroup from "./menu-radio-group.svelte";
+import MenuRadioItemIndicator from "./menu-radio-item-indicator.svelte";
+import MenuRadioItem from "./menu-radio-item.svelte";
 import MenuRoot from "./menu-root.svelte";
+import MenuSubmenuRoot from "./menu-submenu-root.svelte";
+import MenuSubmenuTrigger from "./menu-submenu-trigger.svelte";
 import MenuTrigger from "./menu-trigger.svelte";
 import type {
+	MenuCheckboxItemChangeEventDetails,
+	MenuCheckboxItemChangeEventReason,
+	MenuCheckboxItemIndicatorProps,
+	MenuCheckboxItemIndicatorState,
+	MenuCheckboxItemProps,
+	MenuCheckboxItemState,
+	MenuRadioGroupChangeEventDetails,
+	MenuRadioGroupChangeEventReason,
+	MenuRadioGroupComponent,
+	MenuRadioGroupProps,
+	MenuRadioGroupState,
+	MenuRadioItemIndicatorProps,
+	MenuRadioItemIndicatorState,
+	MenuRadioItemProps,
+	MenuRadioItemState,
+	MenuSubmenuRootChangeEventDetails,
+	MenuSubmenuRootChangeEventReason,
+	MenuSubmenuRootProps,
+	MenuSubmenuRootState,
+	MenuSubmenuTriggerProps,
+	MenuSubmenuTriggerState,
 	MenuArrowProps,
 	MenuArrowState,
 	MenuBackdropProps,
@@ -114,6 +142,61 @@ export const Item = MenuItem;
 export declare namespace Item {
 	export type State = MenuItemState;
 	export type Props = MenuItemProps;
+}
+
+/** A menu item that toggles a setting on or off. Renders a `<box>` element. */
+export const CheckboxItem = MenuCheckboxItem;
+export declare namespace CheckboxItem {
+	export type State = MenuCheckboxItemState;
+	export type Props = MenuCheckboxItemProps;
+	export type ChangeEventReason = MenuCheckboxItemChangeEventReason;
+	export type ChangeEventDetails = MenuCheckboxItemChangeEventDetails;
+}
+
+/** Indicates whether the checkbox item is ticked. Renders a `<box>` element. */
+export const CheckboxItemIndicator = MenuCheckboxItemIndicator;
+export declare namespace CheckboxItemIndicator {
+	export type State = MenuCheckboxItemIndicatorState;
+	export type Props = MenuCheckboxItemIndicatorProps;
+}
+
+/** Groups related radio items. Renders a `<box>` element. */
+export const RadioGroup: MenuRadioGroupComponent = MenuRadioGroup;
+export declare namespace RadioGroup {
+	export type Props<Value = unknown> = MenuRadioGroupProps<Value>;
+	export type State = MenuRadioGroupState;
+	export type ChangeEventReason = MenuRadioGroupChangeEventReason;
+	export type ChangeEventDetails = MenuRadioGroupChangeEventDetails;
+}
+
+/** A menu item that works like a radio button in a given group. Renders a `<box>` element. */
+export const RadioItem = MenuRadioItem;
+export declare namespace RadioItem {
+	export type State = MenuRadioItemState;
+	export type Props = MenuRadioItemProps;
+}
+
+/** Indicates whether the radio item is selected. Renders a `<box>` element. */
+export const RadioItemIndicator = MenuRadioItemIndicator;
+export declare namespace RadioItemIndicator {
+	export type State = MenuRadioItemIndicatorState;
+	export type Props = MenuRadioItemIndicatorProps;
+}
+
+/** Groups all parts of a submenu. Doesn't render its own element. */
+export const SubmenuRoot = MenuSubmenuRoot;
+export declare namespace SubmenuRoot {
+	export type Props = MenuSubmenuRootProps;
+	export type State = MenuSubmenuRootState;
+	export type ChangeEventReason = MenuSubmenuRootChangeEventReason;
+	export type ChangeEventDetails = MenuSubmenuRootChangeEventDetails;
+}
+
+/** A menu item that opens a submenu. Renders a `<box>` element. */
+export const SubmenuTrigger = MenuSubmenuTrigger;
+export declare namespace SubmenuTrigger {
+	export type State = MenuSubmenuTriggerState;
+	export type Props = MenuSubmenuTriggerProps;
 }
 
 /** Groups related menu items with the corresponding label. Renders a `<box>` element. */
