@@ -31,6 +31,9 @@
 		"collapsible": {
 			"part:root": "Collapsible.Root holds what its parts show: collapsible-trigger, collapsible-panel, and the part contract in collapsible.conformance."
 		},
+		"context-menu": {
+			"part:trigger": "ContextMenu's parts open together: context-menu-root, and the trigger's contract in context-menu.conformance."
+		},
 		"dialog": {
 			"part:root": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance.",
 			"part:portal": "Dialog's parts open and close together: dialog.dismiss, dialog-popup, and the part contract in dialog.conformance.",

@@ -9,6 +9,7 @@
 	import {
 		initialPosition,
 		POSITIONER_DEFAULTS,
+		type PositionerMiddlewareOptions,
 		PositionerStore,
 		type PositionPopupView,
 	} from "@sohedra/primitives-core/foundation/position";
@@ -25,7 +26,7 @@
 	import { PopupInternalBackdrop, PopupNodeContext } from "../popup-base/index.js";
 	import { useAnimations } from "../presence/index.js";
 	import { usePositioner } from "./position-positioner.svelte.js";
-	import type { AnchoredPositionerPlacement } from "./position-types.js";
+	import type { AnchoredPositionerPlacement, PositionerAnchor } from "./position-types.js";
 
 	interface Props {
 		/** The Positioner's view of the popup: a component passes its store. */
@@ -38,6 +39,13 @@
 		state: (positioner: PositionerStore<LynxTypes>) => State;
 		/** Whether the component's Portal keeps the popup mounted while closed. */
 		keepMounted: boolean;
+		/**
+		 * What the popup is anchored to when the user gives no `anchor`: the trigger when not given (a
+		 * context menu gives the place it was opened at).
+		 */
+		defaultAnchor?: PositionerAnchor | null | undefined;
+		/** How the popup shifts into view, beyond what `collisionAvoidance` says. */
+		shift?: PositionerMiddlewareOptions["shift"];
 		/** Joins the popup tree in the popup's own way (a menu's); as any popup does when not given. */
 		join?: ((nodeId: string) => () => void) | undefined;
 		attrs: StateAttributesMapping<State>;
@@ -54,6 +62,8 @@
 		state: stateOf,
 		keepMounted,
 		join,
+		shift,
+		defaultAnchor,
 		attrs,
 		backdrop = false,
 		ref = $bindable(null),
@@ -78,6 +88,7 @@
 			view.behavior.placement?.collisionAvoidance ??
 			POSITIONER_DEFAULTS.collisionAvoidance,
 		rtl: direction.direction === "rtl",
+		shift,
 	});
 	const parentNodeId = PopupNodeContext.getOr(null);
 	// A popup without a tree (a tooltip) isn't a node: popups nested in it join the enclosing one.
@@ -100,7 +111,7 @@
 		positioner,
 		() => ({
 			placement: asked,
-			anchor: user.anchor,
+			anchor: user.anchor ?? defaultAnchor,
 			disableAnchorTracking: user.disableAnchorTracking ?? false,
 		}),
 		{ popup: view },
@@ -110,7 +121,7 @@
 	// the move is over.
 	$effect(() => {
 		const element = view.positionerElement;
-		const target = user.anchor ?? view.anchorElement;
+		const target = user.anchor ?? defaultAnchor ?? view.anchorElement;
 		if (!element || !view.activeTrigger.triggerChanging || position.placedAt !== target) return;
 		return animations.wait(element, view.activeTrigger.finishTriggerChange);
 	});

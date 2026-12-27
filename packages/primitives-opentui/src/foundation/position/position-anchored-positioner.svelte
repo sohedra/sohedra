@@ -8,6 +8,7 @@
 <script lang="ts" generics="State extends object">
 	import {
 		initialPosition,
+		type PositionerMiddlewareOptions,
 		PositionerStore,
 		type PositionPopupView,
 	} from "@sohedra/primitives-core/foundation/position";
@@ -38,6 +39,8 @@
 		keepMounted: boolean;
 		/** Whether the popup is no higher than the room for it: a list in it scrolls then. */
 		capsHeight?: boolean | undefined;
+		/** How the popup shifts into view, beyond what `collisionAvoidance` says. */
+		shift?: PositionerMiddlewareOptions["shift"];
 		/** Joins the popup tree in the popup's own way (a menu's); as any popup does when not given. */
 		join?: ((nodeId: string) => () => void) | undefined;
 		/**
@@ -58,6 +61,7 @@
 		state: stateOf,
 		keepMounted,
 		join,
+		shift,
 		capsHeight = false,
 		defaultAnchor,
 		backdrop = false,
@@ -83,6 +87,7 @@
 			view.behavior.placement?.collisionAvoidance ??
 			TERMINAL_DEFAULTS.collisionAvoidance,
 		rtl: direction.direction === "rtl",
+		shift,
 	});
 	const parentNodeId = PopupNodeContext.getOr(null);
 	// A popup without a tree (a tooltip) isn't a node: popups nested in it join the enclosing one.

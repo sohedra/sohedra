@@ -14,6 +14,7 @@
 	import AvatarWrapper from "../../components/avatar/fixtures/avatar-wrapper.svelte";
 	import CheckboxWrapper from "../../components/checkbox/fixtures/checkbox-wrapper.svelte";
 	import CollapsibleWrapper from "../../components/collapsible/fixtures/collapsible-wrapper.svelte";
+	import ContextMenuWrapper from "../../components/context-menu/fixtures/context-menu-wrapper.svelte";
 	import DialogWrapper from "../../components/dialog/fixtures/dialog-wrapper.svelte";
 	import DrawerWrapper from "../../components/drawer/fixtures/drawer-wrapper.svelte";
 	import FieldWrapper from "../../components/field/fixtures/field-wrapper.svelte";
@@ -57,6 +58,7 @@
 		drawer: DrawerWrapper,
 		menu: MenuWrapper,
 		select: SelectWrapper,
+		"context-menu": ContextMenuWrapper,
 		"menu-checked": MenuCheckedWrapper,
 		"scroll-area": ScrollAreaWrapper,
 		dialog: DialogWrapper,

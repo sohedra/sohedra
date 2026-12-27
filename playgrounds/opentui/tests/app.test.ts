@@ -26,7 +26,7 @@ async function frame(): Promise<string> {
 }
 
 it("shows each component's demo, by a click or from the keyboard alone", async () => {
-	setup = await createTestRenderer({ width: 70, height: 20 });
+	setup = await createTestRenderer({ width: 70, height: 30 });
 	await render(App, { renderer: setup.renderer });
 	expect(await frame()).toContain("Pressed 0 times");
 
@@ -48,6 +48,7 @@ it.each([
 	"Accordion",
 	"Button",
 	"Checkbox",
+	"Context menu",
 	"Dialog",
 	"Drawer",
 	"Form",
@@ -67,9 +68,10 @@ it.each([
 	"Toolbar",
 	"Tooltip",
 ])("draws the %s demo", async (name) => {
-	setup = await createTestRenderer({ width: 70, height: 20 });
+	setup = await createTestRenderer({ width: 70, height: 30 });
 	await render(App, { renderer: setup.renderer });
 	const row = (await frame()).split("\n").findIndex((line) => line.startsWith(name));
+	expect(row).not.toBe(-1);
 	await setup.mockMouse.click(2, row);
 	expect(await frame()).toMatchSnapshot();
 });

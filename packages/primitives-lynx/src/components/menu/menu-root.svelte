@@ -18,6 +18,7 @@
 	import { lynxListFocus } from "../../foundation/list/index.js";
 	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
 	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
+	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
 	import { MenuParentContext, MenuRootContext } from "./menu-context.js";
 	import type { MenuRootProps } from "./menu-types.js";
 
@@ -43,8 +44,8 @@
 
 	// 2. Store and context
 	const direction = DirectionContext.current();
-	// Menu.SubmenuRoot names this Root's parent; any other is a menu of its own. Its descendants start
-	// afresh.
+	// Menu.SubmenuRoot or ContextMenu.Root names this Root's parent; any other is a menu of its own. Its
+	// descendants start afresh.
 	const parent: MenuParent<LynxTypes> = MenuParentContext.getOr(null) ?? { type: undefined };
 	MenuParentContext.set(null);
 	const parentNodeId = PopupNodeContext.getOr(null);
@@ -73,6 +74,7 @@
 				(next) => (open = next),
 			),
 			parent,
+			inContextMenu: ContextMenuRootContext.getOr(null) !== null,
 			rootId: sohedraId(uid),
 			parentNodeId,
 			filter: null,

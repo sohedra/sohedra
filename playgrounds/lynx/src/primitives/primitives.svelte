@@ -11,6 +11,7 @@
 	import AvatarDemo from "./avatar-demo.svelte";
 	import ButtonDemo from "./button-demo.svelte";
 	import CheckboxDemo from "./checkbox-demo.svelte";
+	import ContextMenuDemo from "./context-menu-demo.svelte";
 	import DialogDemo from "./dialog-demo.svelte";
 	import DrawerDemo from "./drawer-demo.svelte";
 	import FormDemo from "./form-demo.svelte";
@@ -34,6 +35,7 @@
 		{ name: "Avatar", Demo: AvatarDemo },
 		{ name: "Button", Demo: ButtonDemo },
 		{ name: "Checkbox", Demo: CheckboxDemo },
+		{ name: "Context menu", Demo: ContextMenuDemo },
 		{ name: "Dialog", Demo: DialogDemo },
 		{ name: "Drawer", Demo: DrawerDemo },
 		{ name: "Form", Demo: FormDemo },

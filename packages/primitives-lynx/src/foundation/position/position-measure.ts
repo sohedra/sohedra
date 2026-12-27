@@ -5,10 +5,14 @@ import { measuredArrow, type PositionMeasure } from "@sohedra/primitives-core/fo
 import { systemInfo, type LynxElement } from "@sohedra/svelte-lynx";
 
 import { layout, page } from "../kernel/index.js";
-import type { Box } from "./position-types.js";
+import type { Box, PositionerAnchor } from "./position-types.js";
 
 /** @workaround android-relative-to kind=lynx-bug delete-when="boundingClientRect on Android takes relativeTo without androidEnableTransformProps" */
 const ON_SCREEN = { relativeTo: "screen", androidEnableTransformProps: true } as const;
+
+/** Whether a popup is placed against an element, not against a place on the page. */
+export const isElementAnchor = (anchor: PositionerAnchor): anchor is LynxElement =>
+	"invoke" in anchor;
 
 /** The node's box on the screen now; Lynx answers asynchronously. */
 export async function screenBox(node: LynxElement): Promise<Box> {
@@ -26,13 +30,19 @@ export function positionMeasure(arrow: LynxElement | null): PositionMeasure {
 	const measured = new Map<LynxElement, Box>();
 	return {
 		async getElementRects({ reference, floating }) {
-			const [anchor, popup, area] = await Promise.all([
-				screenBox(reference),
+			const target = reference as PositionerAnchor;
+			const [box, popup, area] = await Promise.all([
+				isElementAnchor(target) ? screenBox(target) : target,
 				screenBox(floating),
 				page.element && screenBox(page.element),
 			]);
 			clipping = area ?? clipping;
-			measured.set(reference, anchor).set(floating, popup);
+			// A place on the page counts from where the page is on the screen.
+			const anchor = isElementAnchor(target)
+				? box
+				: { ...box, x: box.x + clipping.x, y: box.y + clipping.y };
+			if (isElementAnchor(target)) measured.set(target, anchor);
+			measured.set(floating, popup);
 			return { reference: anchor, floating: { ...popup, x: 0, y: 0 } };
 		},
 		getDimensions(element: LynxElement) {

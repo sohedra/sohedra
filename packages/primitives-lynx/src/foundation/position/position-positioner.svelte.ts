@@ -9,8 +9,13 @@ import { untrack } from "svelte";
 
 import { keepLayout, layout, type LynxTypes, type Props } from "../kernel/index.js";
 import { PositionerCssVariables } from "./position-attributes.js";
-import { positionMeasure, screenBox } from "./position-measure.js";
-import type { Positioner, PositionerOptions, PositionerPopupView } from "./position-types.js";
+import { isElementAnchor, positionMeasure, screenBox } from "./position-measure.js";
+import type {
+	Positioner,
+	PositionerAnchor,
+	PositionerOptions,
+	PositionerPopupView,
+} from "./position-types.js";
 import { positionFacts } from "./position-watch.js";
 
 /**
@@ -24,14 +29,16 @@ export function usePositioner(
 ): Positioner {
 	const { popup } = fixed;
 	let element: LynxElement | null = $state.raw(null);
-	const target = $derived(options().anchor ?? popup.anchorElement);
+	const target: PositionerAnchor | null = $derived(options().anchor ?? popup.anchorElement);
+	/** The element the popup follows, unless it was opened at a place. */
+	const targetElement = $derived(target && isElementAnchor(target) ? target : null);
 
 	// What Lynx reported that the position depends on, compared by value: the popup reported again
 	// at a new place but the same size gives the same facts.
 	const facts = $derived(
 		target && element
 			? positionFacts(
-					options().disableAnchorTracking ? null : target,
+					options().disableAnchorTracking ? null : targetElement,
 					element,
 					positioner.arrowElement,
 				)
@@ -41,11 +48,11 @@ export function usePositioner(
 	const placement = $derived(options().placement);
 
 	/** What the popup was last placed against. */
-	let placedAt: LynxElement | null = $state.raw(null);
+	let placedAt: PositionerAnchor | null = $state.raw(null);
 	/** Where the element around the popup is on the screen: a place there counts from it. */
 	let origin = $state.raw({ x: 0, y: 0 });
 	/** The newest placement request; a placement in flight takes it when it runs again. */
-	let latest: (PlaceRequest & { readonly anchor: LynxElement }) | null = null;
+	let latest: (PlaceRequest & { readonly anchor: PositionerAnchor }) | null = null;
 
 	// The popup's position, kept in step with those facts, the anchor and the placement props.
 	$effect(() => {
@@ -105,7 +112,7 @@ export function usePositioner(
 	 * reported it, so that a popup as wide as its anchor is placed with its own width at once.
 	 */
 	const sizes = $derived.by(() => {
-		const reported = target ? layout.get(target) : undefined;
+		const reported = targetElement ? layout.get(targetElement) : undefined;
 		const { availableWidth, availableHeight } = positioner.position;
 		const { anchorWidth = reported?.width, anchorHeight = reported?.height } = positioner.position;
 		const measured = { availableWidth, availableHeight, anchorWidth, anchorHeight };

@@ -90,6 +90,9 @@ export interface AnchoredPositionerProps<State>
 		AnchoredPositionerPlacement,
 		SohedraComponentProps<Omit<LynxElements["view"], "event-through">, State> {}
 
+/** What a popup is placed against: an element, or a place on the page, as a touch has. */
+export type PositionerAnchor = LynxElement | Box;
+
 /** What `usePositioner` reads of the popup it places. */
 export interface PositionerPopupView extends Pick<
 	PositionedPopupView<LynxTypes>,
@@ -103,7 +106,7 @@ export interface PositionerOptions {
 	/** Where the popup goes: core's placement options, with their defaults filled in. */
 	readonly placement: PositionerMiddlewareOptions;
 	/** What it is placed against, when that isn't the popup's own anchor. */
-	readonly anchor: LynxElement | null | undefined;
+	readonly anchor: PositionerAnchor | null | undefined;
 	/** Whether the popup stops following the anchor's layout shifts. */
 	readonly disableAnchorTracking: boolean;
 	/**
@@ -120,7 +123,7 @@ export interface Positioner {
 	/** Hands the element over, for `{@attach}`. */
 	readonly attach: (element: LynxElement) => () => void;
 	/** What the popup was last placed against, once it was. */
-	readonly placedAt: LynxElement | null;
+	readonly placedAt: PositionerAnchor | null;
 	/** For `Part`'s `after`: the popup's taps. */
 	readonly after: Props;
 }

@@ -1,484 +1,727 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`draws the Accordion demo 1`] = `
-"Accordion  │  ▸ Shipping
-Button     │  ▾ Returns
-Checkbox   │    Send it back within 30 days.
-Dialog     │
-Drawer     │  ▸ Details
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  ▸ Shipping
+Button       │  ▾ Returns
+Checkbox     │    Send it back within 30 days.
+Context menu │
+Dialog       │  ▸ Details
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Button demo 1`] = `
-"Accordion  │  ┌─────┐ ┌────────┐
-Button     │  │Press│ │Disabled│
-Checkbox   │  └─────┘ └────────┘
-Dialog     │  ────────────────────────────────────────────────────────
-Drawer     │  Pressed 0 times
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  ┌─────┐ ┌────────┐
+Button       │  │Press│ │Disabled│
+Checkbox     │  └─────┘ └────────┘
+Context menu │  ──────────────────────────────────────────────────────
+Dialog       │  Pressed 0 times
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Checkbox demo 1`] = `
-"Accordion  │  [-] All toppings
-Button     │    [x] Ham
-Checkbox   │    [ ] Olives
-Dialog     │    [ ] Corn
-Drawer     │  Ham
-Form       │
-Menu       │  (o) Small
-Number     │  ( ) Medium, sold out
-OTP        │  ( ) Large
-Password   │  Small
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  [-] All toppings
+Button       │    [x] Ham
+Checkbox     │    [ ] Olives
+Context menu │    [ ] Corn
+Dialog       │  Ham
+Drawer       │
+Form         │  (o) Small
+Menu         │  ( ) Medium, sold out
+Number       │  ( ) Large
+OTP          │  Small
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
+`;
+
+exports[`draws the Context menu demo 1`] = `
+"Accordion    │  ┌────────────────────────────────┐
+Button       │  │Right-click here. Last: none    │
+Checkbox     │  │                                │
+Context menu │  │                                │
+Dialog       │  │                                │
+Drawer       │  └────────────────────────────────┘
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Dialog demo 1`] = `
-"Accordion  │  ┌──────┐
-Button     │  │Rename│
-Checkbox   │  └──────┘
-Dialog     │  ┌──────┐
-Drawer     │  │Delete│
-Form       │  └──────┘
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  ┌──────┐
+Button       │  │Rename│
+Checkbox     │  └──────┘
+Context menu │  ┌──────┐
+Dialog       │  │Delete│
+Drawer       │  └──────┘
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Drawer demo 1`] = `
-"Accordion  │  ┌────────────┐
-Button     │  │Open a sheet│
-Checkbox   │  └────────────┘
-Dialog     │
-Drawer     │
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  ┌────────────┐
+Button       │  │Open a sheet│
+Checkbox     │  └────────────┘
+Context menu │
+Dialog       │
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Form demo 1`] = `
-"Accordion  │  Name
-Button     │  Ada
-Checkbox   │
-Dialog     │  Email
-Drawer     │
-Form       │
-Menu       │  [ ] I accept the terms
-Number     │
-OTP        │  Send  Clear
-Password   │  Nothing sent
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  Name
+Button       │  Ada
+Checkbox     │
+Context menu │  Email
+Dialog       │
+Drawer       │
+Form         │  [ ] I accept the terms
+Menu         │
+Number       │  Send  Clear
+OTP          │  Nothing sent
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Menu demo 1`] = `
-"Accordion  │  Last: none
-Button     │  ┌────┐
-Checkbox   │  │File│
-Dialog     │  └────┘
-Drawer     │
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  Last: none
+Button       │  ┌────┐
+Checkbox     │  │File│
+Context menu │  └────┘
+Dialog       │
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Number demo 1`] = `
-"Accordion  │  Guests, drag to change
-Button     │  [-] 2      [+]
-Checkbox   │  2 guests
-Dialog     │
-Drawer     │
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  Guests, drag to change
+Button       │  [-] 2      [+]
+Checkbox     │  2 guests
+Context menu │
+Dialog       │
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the OTP demo 1`] = `
-"Accordion  │  Code
-Button     │  · · · · · ·
-Checkbox   │  Nothing sent
-Dialog     │
-Drawer     │
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  Code
+Button       │  · · · · · ·
+Checkbox     │  Nothing sent
+Context menu │
+Dialog       │
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Password demo 1`] = `
-"Accordion  │  New password
-Button     │  8 characters or more     Show
-Checkbox   │
-Dialog     │
-Drawer     │
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  New password
+Button       │  8 characters or more     Show
+Checkbox     │
+Context menu │
+Dialog       │
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Popover demo 1`] = `
-"Accordion  │  ▸ Shipping
-Button     │  ▾ Returns
-Checkbox   │    Send it back within 30 days.
-Dialog     │
-Drawer     │  ▸ Details
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  ┌────────────────┐
+Button       │  │Open the popover│
+Checkbox     │  └────────────────┘
+Context menu │  Last change: none
+Dialog       │
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Progress demo 1`] = `
-"Accordion  │  Upload
-Button     │
-Checkbox   │  40%
-Dialog     │  ┌─────┐
-Drawer     │  │Go on│
-Form       │  └─────┘
-Menu       │  Storage, in GB
-Number     │
-OTP        │  1,234.5
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  Upload
+Button       │
+Checkbox     │  40%
+Context menu │  ┌─────┐
+Dialog       │  │Go on│
+Drawer       │  └─────┘
+Form         │  Storage, in GB
+Menu         │
+Number       │  1,234.5
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Scroll demo 1`] = `
-"Accordion  │
-Button     │  Message 1              █
-Checkbox   │  Message 2              ▀
-Dialog     │  Message 3
-Drawer     │  Message 4
-Form       │  Message 5
-Menu       │  Message 6
-Number     │  ▼ more
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │
+Button       │  Message 1              █
+Checkbox     │  Message 2              ▀
+Context menu │  Message 3
+Dialog       │  Message 4
+Drawer       │  Message 5
+Form         │  Message 6
+Menu         │  ▼ more
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Select demo 1`] = `
-"Accordion  │  ┌──────────────────┐
-Button     │  │Pick a fruit ▼    │
-Checkbox   │  └──────────────────┘
-Dialog     │
-Drawer     │
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  ┌──────────────────┐
+Button       │  │Pick a fruit ▼    │
+Checkbox     │  └──────────────────┘
+Context menu │
+Dialog       │
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Slider demo 1`] = `
-"Accordion  │  Price                   20 – 70
-Button     │        █              █
-Checkbox   │
-Dialog     │
-Drawer     │
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  Price                   20 – 70
+Button       │        █              █
+Checkbox     │
+Context menu │
+Dialog       │
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Switch demo 1`] = `
-"Accordion  │  ┌──────┐
-Button     │  │  ●   │
-Checkbox   │  └──────┘
-Dialog     │  Wi-Fi is on
-Drawer     │
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  ┌──────┐
+Button       │  │  ●   │
+Checkbox     │  └──────┘
+Context menu │  Wi-Fi is on
+Dialog       │
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Tabs demo 1`] = `
-"Accordion  │  ┌──────────┐ ┌──────┐ ┌───────┐
-Button     │  │[Overview]│ │ Keys │ │ Mouse │
-Checkbox   │  └──────────┘ └──────┘ └───────┘
-Dialog     │
-Drawer     │   Svelte in the terminal, on OpenTUI.
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  ┌──────────┐ ┌──────┐ ┌───────┐
+Button       │  │[Overview]│ │ Keys │ │ Mouse │
+Checkbox     │  └──────────┘ └──────┘ └───────┘
+Context menu │
+Dialog       │   Svelte in the terminal, on OpenTUI.
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Toast demo 1`] = `
-"Accordion  │  ┌───────┐
-Button     │  │Archive│
-Checkbox   │  └───────┘
-Dialog     │
-Drawer     │
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  ┌───────┐
+Button       │  │Archive│
+Checkbox     │  └───────┘
+Context menu │
+Dialog       │
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Toggle demo 1`] = `
-"Accordion  │  ┌──────┐
-Button     │  │ Bold │
-Checkbox   │  └──────┘
-Dialog     │  ┌──────┐┌────────┐┌───────┐
-Drawer     │  │[left]││ center ││ right │
-Form       │  └──────┘└────────┘└───────┘
-Menu       │  Align: left
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  ┌──────┐
+Button       │  │ Bold │
+Checkbox     │  └──────┘
+Context menu │  ┌──────┐┌────────┐┌───────┐
+Dialog       │  │[left]││ center ││ right │
+Drawer       │  └──────┘└────────┘└───────┘
+Form         │  Align: left
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Toolbar demo 1`] = `
-"Accordion  │  Undo   B   I   12    Help
-Button     │  Pressed: nothing
-Checkbox   │
-Dialog     │
-Drawer     │
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │  Undo   B   I   12    Help
+Button       │  Pressed: nothing
+Checkbox     │
+Context menu │
+Dialog       │
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;
 
 exports[`draws the Tooltip demo 1`] = `
-"Accordion  │
-Button     │  ┌────┐ ┌──────┐
-Checkbox   │  │Bold│ │Italic│
-Dialog     │  └────┘ └──────┘
-Drawer     │
-Form       │
-Menu       │
-Number     │
-OTP        │
-Password   │
-Progress   │
-Scroll     │
-Select     │
-Slider     │
-Switch     │
-Tabs       │
-Toast      │
-Toggle     │
-Toolbar    │
-Tooltip    │"
+"Accordion    │
+Button       │  ┌────┐ ┌──────┐
+Checkbox     │  │Bold│ │Italic│
+Context menu │  └────┘ └──────┘
+Dialog       │
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
+             │
+             │
+             │
+             │
+             │
+             │
+             │
+             │"
 `;

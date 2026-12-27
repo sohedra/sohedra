@@ -22,8 +22,8 @@ export const MenuPositionerContext =
 export const MenuPortalContext = defineContext<PopupPortalStore<OpenTUITypes>>("Menu.Portal");
 
 /**
- * The parent the next Menu.Root takes: Menu.SubmenuRoot sets its menu. Menu.Root reads it and clears it
- * for its descendants.
+ * The parent the next Menu.Root takes: Menu.SubmenuRoot sets its menu, ContextMenu.Root its context
+ * menu. Menu.Root reads it and clears it for its descendants.
  */
 export const MenuParentContext = defineContext<MenuParent<OpenTUITypes> | null>("Menu.SubmenuRoot");
 

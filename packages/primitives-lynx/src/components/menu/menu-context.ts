@@ -21,8 +21,8 @@ export const MenuPositionerContext = defineContext<PositionerStore<LynxTypes>>("
 export const MenuPortalContext = defineContext<PopupPortalStore<LynxTypes>>("Menu.Portal");
 
 /**
- * The parent the next Menu.Root takes: Menu.SubmenuRoot sets its menu. Menu.Root reads it and clears it
- * for its descendants.
+ * The parent the next Menu.Root takes: Menu.SubmenuRoot sets its menu, ContextMenu.Root its context
+ * menu. Menu.Root reads it and clears it for its descendants.
  */
 export const MenuParentContext = defineContext<MenuParent<LynxTypes> | null>("Menu.SubmenuRoot");
 

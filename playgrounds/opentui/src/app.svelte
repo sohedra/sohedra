@@ -5,6 +5,7 @@
 	import AccordionDemo from "./primitives/accordion-demo.svelte";
 	import ButtonDemo from "./primitives/button-demo.svelte";
 	import CheckboxDemo from "./primitives/checkbox-demo.svelte";
+	import ContextMenuDemo from "./primitives/context-menu-demo.svelte";
 	import DialogDemo from "./primitives/dialog-demo.svelte";
 	import DrawerDemo from "./primitives/drawer-demo.svelte";
 	import FormDemo from "./primitives/form-demo.svelte";
@@ -28,6 +29,7 @@
 		{ name: "Accordion", Demo: AccordionDemo },
 		{ name: "Button", Demo: ButtonDemo },
 		{ name: "Checkbox", Demo: CheckboxDemo },
+		{ name: "Context menu", Demo: ContextMenuDemo },
 		{ name: "Dialog", Demo: DialogDemo },
 		{ name: "Drawer", Demo: DrawerDemo },
 		{ name: "Form", Demo: FormDemo },
@@ -56,7 +58,7 @@
 	width="100%"
 	height="100%"
 >
-	<Tabs.List width={12} border={["right"]}>
+	<Tabs.List width={14} border={["right"]}>
 		{#each demos as { name } (name)}
 			<Tabs.Tab value={name} id={`demo-${name}`}>
 				{#snippet render({ props, state, children })}
