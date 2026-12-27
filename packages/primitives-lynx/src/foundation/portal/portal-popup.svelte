@@ -1,6 +1,6 @@
 <!--
   A layer above the page for one popup, as a portal is on the web: an `<overlay>` at the page's root
-  holding the portal's view. Each popup has its own overlay: Lynx crashed (Android, 2026-12-11)
+  holding the portal's view, or that view alone in the page. Each popup has its own overlay: Lynx crashed (Android, 2026-12-11)
   removing an overlay nested in another's. The overlay lets a tap through wherever the popup isn't.
 -->
 <script lang="ts" generics="State extends object">
@@ -17,6 +17,7 @@
 		ref = $bindable(null),
 		before,
 		isPassive = false,
+		isInPage = false,
 	}: PortalPopupProps<State> = $props();
 
 	// A phone's overlay handles a touch only inside its child's box, so the view fills the screen and
@@ -42,16 +43,28 @@
 		state,
 	})}{/snippet}
 
-<!-- Hidden with a kept-mounted popup: on Android it is a window, which takes Back. -->
-<overlay
-	visible={popup.mounted}
-	events-pass-through
-	ignore-focus={isPassive || undefined}
-	class="layer"
-	{onrequestclose}
->
-	<Part bind:ref {state} style={fill} {user} {after} {body} />
-</overlay>
+{#if isInPage}
+	<!-- A tap goes to the page below, but on what says `pointer-events: auto`, and leaves focus alone. -->
+	<Part
+		bind:ref
+		{state}
+		ignore-focus
+		style="position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; overflow: visible; pointer-events: none"
+		{user}
+		{body}
+	/>
+{:else}
+	<!-- Hidden with a kept-mounted popup: on Android it is a window, which takes Back. -->
+	<overlay
+		visible={popup.mounted}
+		events-pass-through
+		ignore-focus={isPassive || undefined}
+		class="layer"
+		{onrequestclose}
+	>
+		<Part bind:ref {state} style={fill} {user} {after} {body} />
+	</overlay>
+{/if}
 
 <style>
 	.layer {

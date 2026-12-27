@@ -29,6 +29,12 @@ export interface PortalPopupProps<State extends object> {
 	 * @default false
 	 */
 	readonly isPassive?: boolean | undefined;
+	/**
+	 * Whether the layer is the last view of the page and no window of its own: Android draws a window that
+	 * leaves focus alone above the keyboard, which then gets no tap.
+	 * @default false
+	 */
+	readonly isInPage?: boolean | undefined;
 }
 
 /** What a Portal part gives its layer: live props, read while it is drawn. */
