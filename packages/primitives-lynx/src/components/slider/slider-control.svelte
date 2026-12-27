@@ -86,7 +86,11 @@
 		const { proposal } = pressed;
 		focusThumb(proposal.thumbIndex);
 		if (pressed.jump) drag.apply(proposal, REASONS.trackPress, event);
-		for (const report of current.waiting) report();
+		for (const report of current.waiting) {
+			// A finger that went up already ended the press: what came after it is another's.
+			if (press !== current) return;
+			report();
+		}
 	}
 
 	/** Runs `report` with where the finger is, once the control is measured. */
@@ -124,6 +128,8 @@
 	function stop() {
 		press = null;
 		drag.stop();
+		// The press held the field's focused state on a phone, where no blur gives it back.
+		slider.link.releaseFocus();
 	}
 
 	const attachControl = (element: LynxElement) => {
