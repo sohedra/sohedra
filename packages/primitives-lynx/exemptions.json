@@ -40,7 +40,6 @@
 		},
 		"combobox": {
 			"part:label": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
-			"part:input": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
 			"part:input-group": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
 			"part:trigger": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
 			"part:value": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",

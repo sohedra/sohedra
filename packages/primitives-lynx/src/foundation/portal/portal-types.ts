@@ -37,11 +37,6 @@ export interface PortalPopupProps<State extends object> {
 	readonly isInPage?: boolean | undefined;
 }
 
-/** The layer a popup is in, where one that belongs in the page goes. */
-export interface PortalLayerView {
-	readonly element: LynxElement | null;
-}
-
 /** What a Portal part gives its layer: live props, read while it is drawn. */
 export interface PortalLayer<State extends object> {
 	/** Whether the portal is mounted. */

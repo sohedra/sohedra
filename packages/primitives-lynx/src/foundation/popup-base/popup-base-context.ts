@@ -5,6 +5,7 @@ import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
 import type { PopupTree } from "@sohedra/primitives-core/foundation/popup-base";
 
 import type { LynxTypes } from "../kernel/index.js";
+import type { PopupLayerView } from "./popup-base-types.js";
 
 /** The tree nested popups share; the outermost popup Root creates it. */
 export const PopupTreeContext = defineContext<PopupTree<LynxTypes>>("Root");
@@ -14,3 +15,6 @@ export const PopupNodeContext = defineContext<string>("Positioner");
 
 /** Whether the nearest enclosing popup, or one around it, keeps the screen reader inside. */
 export const ModalPopupContext = defineContext<{ readonly isModal: boolean }>("Popup");
+
+/** The layer a part is in: a popup's Portal sets it. */
+export const PopupLayerContext = defineContext<PopupLayerView>("Portal layer");

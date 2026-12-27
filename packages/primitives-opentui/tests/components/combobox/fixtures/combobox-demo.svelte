@@ -13,6 +13,7 @@
 		log = [],
 		names = ["Ankara", "Athens", "Berlin", "Bologna", "São Paulo"],
 		isInside = false,
+		keepMounted = false,
 		field,
 		...root
 	}: {
@@ -20,6 +21,7 @@
 		names?: string[];
 		/** Whether the input is in the popup, which the trigger opens. */
 		isInside?: boolean;
+		keepMounted?: boolean;
 		field?: FieldRootProps;
 	} & ComboboxRootProps<string, boolean> = $props();
 </script>
@@ -49,7 +51,7 @@
 						</Combobox.Trigger>
 						<Combobox.Clear id="clear" />
 					</Combobox.InputGroup>
-					<Combobox.Portal id="portal">
+					<Combobox.Portal id="portal" {keepMounted}>
 						<Combobox.Positioner id="positioner" align="start">
 							<Combobox.Popup id="popup">
 								{#if isInside}{@render input()}{/if}

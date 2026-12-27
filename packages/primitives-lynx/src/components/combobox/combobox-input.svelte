@@ -3,7 +3,11 @@
   A text input to search for items in the list. Renders an `<input>` element.
 -->
 <script lang="ts">
-	import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foundation/kernel";
+	import {
+		createChangeEventDetails,
+		REASONS,
+		watch,
+	} from "@sohedra/primitives-core/foundation/kernel";
 	import {
 		keyboard,
 		type LynxElement,
@@ -57,6 +61,16 @@
 	/** The text an input method composes, which isn't committed until it ends. */
 	let composed: string | null = $state(null);
 	const shown = $derived(composed ?? combobox.inputText);
+	/** Writes the combobox's text to the field, whose attribute may have it already. */
+	function writeText() {
+		void combobox.elements.input?.invoke("setValue", { value: combobox.inputText });
+	}
+	// A text being composed goes once the combobox takes another one, or its popup closes.
+	watch([() => combobox.inputText, () => combobox.popup.open], () => {
+		if (composed === null) return;
+		composed = null;
+		writeText();
+	});
 
 	/** A typed edit the owner accepted starts the list from the top. */
 	function resetScroll() {
@@ -65,8 +79,8 @@
 	}
 	const oninput: LynxElements["input"]["oninput"] = (event) => {
 		const { value, isComposing = false } = event.detail;
-		// Lynx also tells of a text that was written.
-		if (value === shown) return;
+		// Lynx also tells of a text that was written. One composed is taken over as it was.
+		if (composed === null && value === shown) return;
 		// An Android keyboard takes all typing for one composition.
 		if (isComposing && systemInfo.platform === "iOS") {
 			composed = value;
@@ -75,10 +89,7 @@
 		}
 		composed = null;
 		if (combobox.inputEditing.edit(value, { typed: true, disabled }, event)) resetScroll();
-		if (combobox.inputText !== value) {
-			// The attribute still has the old text, so writing it again would reach nothing.
-			void event.currentTarget.invoke("setValue", { value: combobox.inputText });
-		}
+		if (combobox.inputText !== value) writeText();
 	};
 	const textFacts = () => ({
 		disabled,
@@ -87,7 +98,10 @@
 		caretAtStart: false,
 		rtl: false,
 	});
+	/** Whether the last key was an Enter that took an item: a desktop then also confirms the text. */
+	let isAnswered = false;
 	const onconfirm: LynxElements["input"]["onconfirm"] = (event) => {
+		if (isAnswered) return;
 		const enter = {
 			key: "Enter",
 			composing: false,
@@ -101,7 +115,8 @@
 		if (press === "close") {
 			combobox.steps.requestOpen(false, createChangeEventDetails(REASONS.none, event));
 		}
-		if (press === "close" || press === "ignore") form.requestSubmit(event);
+		// An input in the popup only searches: it is no part of the form around the combobox.
+		if (!insidePositioner && press !== "select" && press !== "block") form.requestSubmit(event);
 	};
 	function ontap(event: LynxTouchEvent) {
 		if (disabled || !combobox.openOnInputClick) return;
@@ -121,6 +136,7 @@
 		combobox.inputEditing.blurred();
 	}
 	function onkeydown(event: LynxKeyEvent) {
+		isAnswered = event.key === "Enter" && combobox.popup.open && combobox.activeIndex !== null;
 		listTriggerKeyDown(combobox, event.currentTarget as LynxElement, event);
 		comboboxInputKeyDown(combobox, event, textFacts());
 	}
@@ -146,13 +162,14 @@
 		attachments,
 	]);
 	const own: Props = $derived({
-		value: shown,
+		// Not the composed text: writing to the field ends the composition.
+		value: combobox.inputText,
 		// In a popup too high for its room, the list alone gives way.
 		style: insidePositioner ? "flex-shrink: 0" : undefined,
 		disabled,
 		readonly: combobox.readOnly,
 		maxlength: LONGEST_TEXT,
-		"confirm-type": form.isNull ? "done" : "go",
+		"confirm-type": form.isNull || insidePositioner ? "done" : "go",
 		// Combobox.InputGroup around it leaves focus alone.
 		"ignore-focus": false,
 		...handlers,

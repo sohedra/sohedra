@@ -12,6 +12,7 @@
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 	import { untrack } from "svelte";
 
+	import { useEscapeClaim } from "../../foundation/dismiss/index.js";
 	import { FormContext } from "../../foundation/form/index.js";
 	import { attachmentProps, Part, type Props, usePlatform } from "../../foundation/kernel/index.js";
 	import { listTriggerKeyDown } from "../../foundation/list/index.js";
@@ -38,7 +39,7 @@
 	const insidePopup = $derived(insidePositioner || combobox.inline);
 
 	// 4. Own wiring
-	const { events } = usePlatform();
+	const { events, focus } = usePlatform();
 	let input: InputRenderable | null = null;
 	const shown = $derived(combobox.inputText);
 
@@ -52,6 +53,11 @@
 	function onInput(text: string) {
 		// OpenTUI also tells of a text that was written, and hands a typed one over without its key.
 		if (text === shown) return;
+		// OpenTUI has no field that can't be typed in.
+		if (combobox.readOnly) {
+			if (input) input.value = shown;
+			return;
+		}
 		if (combobox.inputEditing.edit(text, { typed: true, disabled }, events.none())) resetScroll();
 		if (input && input.value !== shown) input.value = shown;
 	}
@@ -73,6 +79,14 @@
 			eventType: "mousedown",
 		});
 	}
+
+	/** Whether Escape on the input empties the closed combobox, before it closes a popup around that. */
+	const clearsOnEscape = $derived.by(() => {
+		if (combobox.popup.mounted || combobox.inline || disabled || !combobox.interactive)
+			return false;
+		return combobox.mode === "none" ? combobox.inputText !== "" : combobox.hasSelectedValue;
+	});
+	useEscapeClaim(() => clearsOnEscape && focus.record.element === combobox.elements.input);
 
 	// The input, and where it sits; an input inside the popup starts blank. The field focuses it.
 	const attachments = attachmentProps((element: OpenTUIElement) => {
@@ -107,7 +121,8 @@
 		onMouseDown,
 		onFocus: () => combobox.inputEditing.focused(),
 		onBlur: () => combobox.inputEditing.blurred(),
-		onSubmit: () => form.requestSubmit(events.none()),
+		// An input in the popup only searches: it is no part of the form around the combobox.
+		onSubmit: () => insidePositioner || form.requestSubmit(events.none()),
 		...attachments,
 	});
 </script>
