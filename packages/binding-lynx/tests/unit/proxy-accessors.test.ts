@@ -74,6 +74,29 @@ describe("fillProxyAccessors", () => {
 		expect(describeOwn(new Filled({}, trap), "a")).toEqual(accessor);
 	});
 
+	it("leaves a handler its own state, and takes a frozen one", () => {
+		const { Filled, describeOwn } = filled();
+		class Counting {
+			#reads = 0;
+			seen = 0;
+			get() {
+				this.seen += 1;
+				return (this.#reads += 1);
+			}
+			getOwnPropertyDescriptor() {
+				return { ...accessor };
+			}
+		}
+		const handler = new Counting();
+		const [one, two] = [new Filled({}, handler), new Filled({}, handler)] as { a: number }[];
+		expect([one!.a, two!.a, handler.seen]).toEqual([1, 2, 2]);
+		expect(describeOwn(one!, "a")).toEqual(accessor);
+		const frozen = Object.freeze({ get: () => "read", ...trap });
+		const still = new Filled({}, frozen) as { a: string };
+		expect(still.a).toBe("read");
+		expect(describeOwn(still, "a")).toEqual(accessor);
+	});
+
 	it("puts a constructor in Proxy's place", () => {
 		const { Filled } = filled();
 		expect(Filled.name).toBe("Proxy");

@@ -1,5 +1,7 @@
 type Describe = (target: object, key: PropertyKey) => PropertyDescriptor | undefined;
 
+type Trap = NonNullable<ProxyHandler<object>["getOwnPropertyDescriptor"]>;
+
 /**
  * Has `Object.getOwnPropertyDescriptor` give the `get` and `set` that a Proxy's trap answers with:
  * Android's engine gives a value, `undefined`, in their place. Svelte looks a component's props up
@@ -17,19 +19,25 @@ export function fillProxyAccessors(scope: Pick<typeof globalThis, "Object" | "Pr
 	 * doesn't ask. Not a `WeakMap` by proxy: Android's engine never frees an entry that leads to its key.
 	 */
 	let answer: { readonly own: PropertyDescriptor | undefined } | null | undefined;
-	/** `handler`, telling what its trap answers. */
+	const hearing = new WeakSet<Trap>();
+	/**
+	 * `handler`, telling what its trap answers. Its own trap is replaced, as a copy of it would have none of
+	 * its state: only a frozen one gets a copy.
+	 */
 	function heard(handler: ProxyHandler<object>): ProxyHandler<object> {
-		if (!handler?.getOwnPropertyDescriptor) return handler;
-		const hearing = Object.create(handler) as ProxyHandler<object>;
-		hearing.getOwnPropertyDescriptor = (target, key) => {
+		const trap = handler?.getOwnPropertyDescriptor;
+		if (!trap || hearing.has(trap)) return handler;
+		const telling: Trap = function (this: ProxyHandler<object>, target, key) {
 			const before = answer;
 			// What the trap itself asks is not the answer.
 			answer = undefined;
-			const own = handler.getOwnPropertyDescriptor!(target, key);
+			const own = trap.call(this, target, key);
 			answer = before === null ? { own } : before;
 			return own;
 		};
-		return hearing;
+		hearing.add(telling);
+		if (Reflect.set(handler, "getOwnPropertyDescriptor", telling)) return handler;
+		return Object.create(handler, { getOwnPropertyDescriptor: { value: telling } });
 	}
 	const describe: Describe = (target, key) => {
 		const before = answer;
