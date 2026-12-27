@@ -223,6 +223,10 @@ describe("PopupFocus", () => {
 		outer.open = false;
 		await popover.close();
 		expect(popover.at()).toBe(popover.first);
+		// One that was closed before it opened has no part in it.
+		await popover.open();
+		await popover.close();
+		expect(popover.at()).toBe(popover.trigger);
 	});
 
 	it("drops a return that is due when the popup opens again, or focus moved on", async () => {

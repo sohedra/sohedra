@@ -257,6 +257,16 @@ export class ListValue<
 	};
 
 	/**
+	 * The items went with their popup, on a platform that keeps none while it is closed: the value stays,
+	 * and the next ones are a first render.
+	 */
+	itemsLeft = (): void => {
+		this.#cancelEmpty?.();
+		this.#cancelEmpty = null;
+		this.#rendered = 0;
+	};
+
+	/**
 	 * The rendered items changed: a value no item holds falls back to `initialValue` (while an
 	 * item still holds it) or `null`; a multiple value drops the values no item holds.
 	 */

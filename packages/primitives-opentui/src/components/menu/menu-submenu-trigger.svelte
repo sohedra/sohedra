@@ -19,6 +19,7 @@
 	} from "@sohedra/primitives-core/menu";
 
 	import type { PressEvent } from "../../foundation/button/index.js";
+	import { typeaheadKeyDown } from "../../foundation/collection/index.js";
 	import {
 		mergePropsN,
 		Part,
@@ -121,18 +122,27 @@
 			});
 		});
 	}
-	/** A key that opens the submenu; any other is the parent menu's. */
+	/** A key that opens the submenu, or types in it; any other is the parent menu's. */
 	function onKeyDown(event: KeyEvent) {
-		if (disabled || !ref || !listTriggerKeyDown(submenu!, ref, event)) return;
-		makeEventPreventable(event).preventSohedraHandler();
+		if (disabled || !ref) return;
+		// Typing with the submenu open looks for one of its items.
+		const isTyped = submenu!.popup.open && typeaheadKeyDown(submenu!, event);
+		const isOpening = listTriggerKeyDown(submenu!, ref, event);
+		if (isTyped || isOpening) makeEventPreventable(event).preventSohedraHandler();
 	}
+	// On its way to a submenu that hover opened, the mouse opens and highlights nothing it crosses.
+	$effect(() => submenu.popup.setPointerBlock(true));
 	const own = mergePropsN([
 		item.props,
 		trigger.props,
 		{
 			onKeyDown,
 			onPress,
-			onMouseMove: () => submenu.pointerMoved(false),
+			onMouseMove() {
+				// Before its hover asks: the mouse is on the parent's popup, which hears of it last.
+				parentMenu.pointerMoved(true);
+				submenu.pointerMoved(false);
+			},
 			// Focus that goes into the submenu leaves no highlight here.
 			onBlur: store.blurred,
 		},

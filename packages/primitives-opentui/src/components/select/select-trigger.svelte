@@ -11,6 +11,7 @@
 	import type { KeyEvent } from "@opentui/core";
 	import {
 		createChangeEventDetails,
+		makeEventPreventable,
 		REASONS,
 		sohedraId,
 	} from "@sohedra/primitives-core/foundation/kernel";
@@ -80,7 +81,11 @@
 		const element = select.triggerElement;
 		if (trigger.disabled || !element) return;
 		// Typing on a closed select chooses an item.
-		typeaheadKeyDown(select, event);
+		if (typeaheadKeyDown(select, event)) {
+			// A Space in the name presses nothing.
+			makeEventPreventable(event).preventSohedraHandler();
+			return;
+		}
 		listTriggerKeyDown(select, element, event);
 	}
 	function onPress(event: PressEvent) {

@@ -81,7 +81,7 @@
 	function onkeydown(event: LynxKeyEvent) {
 		const element = select.triggerElement;
 		if (trigger.disabled || !element) return;
-		// Typing on a closed select chooses an item.
+		// Typing chooses an item of the open select.
 		typeaheadKeyDown(select, event);
 		listTriggerKeyDown(select, element, event);
 	}

@@ -102,14 +102,20 @@
 
 	// 4. Own wiring
 	const { tree, focus } = deps.platform;
-	// The field has focus while the trigger or the popup does; focus that leaves both ends what was being
-	// typed.
+	/** What has focus of the trigger and the popup. */
+	const focused = $derived.by(() => {
+		const { element } = focus.record;
+		const { triggerElement, popup } = select;
+		const isInside =
+			tree.contains(triggerElement, element) || tree.contains(popup.positionerElement, element);
+		return isInside ? element : null;
+	});
+	// The field has focus while the trigger or the popup does, also once more after a press outside, which
+	// ends it before focus is back on the trigger. Focus that leaves both ends what was being typed.
 	watch(
-		() =>
-			tree.contains(select.triggerElement, focus.record.element) ||
-			tree.contains(select.popup.positionerElement, focus.record.element),
-		(isInside) => {
-			if (isInside) {
+		() => focused,
+		(element) => {
+			if (element) {
 				select.selection.link.focus();
 			} else {
 				select.typeaheadFocusOut(false);

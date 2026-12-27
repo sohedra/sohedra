@@ -6,12 +6,14 @@
 		log = [],
 		names = ["Apple", "Banana", "Cherry", "Date"],
 		isNamed = true,
+		finalFocus,
 		...root
 	}: {
 		log?: string[];
 		names?: string[];
 		/** Whether the select knows the names of its values. */
 		isNamed?: boolean;
+		finalFocus?: boolean;
 	} & SelectRootProps<string, boolean> = $props();
 
 	const valueOf = (name: string) => name.toLowerCase();
@@ -38,7 +40,7 @@
 					<Select.Portal>
 						<Select.Backdrop id="backdrop" />
 						<Select.Positioner id="positioner" align="start">
-							<Select.Popup id="popup">
+							<Select.Popup id="popup" {finalFocus}>
 								<Select.List id="list" width={12}>
 									{#each names as name (name)}
 										<Select.Item
@@ -58,8 +60,9 @@
 					</Select.Portal>
 				</Select.Root>
 				<text id="state"
-					>{[state.touched && "touched", state.dirty && "dirty"].filter(Boolean).join(" ") ||
-						"untouched"}</text
+					>{[state.focused && "focused", state.touched && "touched", state.dirty && "dirty"]
+						.filter(Boolean)
+						.join(" ") || "untouched"}</text
 				>
 				<Field.Error id="error" match="valueMissing">Pick a fruit</Field.Error>
 			{/snippet}

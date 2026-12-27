@@ -105,7 +105,8 @@
 		() => select.popup.open,
 		(isOpen) => {
 			if (isOpen) select.selection.link.focus();
-			else select.triggerBlurred();
+			// A press outside has already ended it.
+			else if (select.field?.state.focused) select.triggerBlurred();
 		},
 		{ lazy: true },
 	);

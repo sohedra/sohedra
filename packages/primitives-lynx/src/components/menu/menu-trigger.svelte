@@ -5,6 +5,7 @@
 <script lang="ts" generics="Payload = unknown">
 	import {
 		createChangeEventDetails,
+		makeEventPreventable,
 		partId,
 		REASONS,
 		sohedraId,
@@ -92,7 +93,10 @@
 	});
 	function onkeydown(event: LynxKeyEvent) {
 		if (isDisabled || !element) return;
-		if (mountedByThis) typeaheadKeyDown(menu, event);
+		// A Space typed while typing a name presses nothing.
+		if (mountedByThis && typeaheadKeyDown(menu, event)) {
+			makeEventPreventable(event).preventSohedraHandler();
+		}
 		listTriggerKeyDown(menu, element, event);
 	}
 	function ontap(event: PressEvent) {
