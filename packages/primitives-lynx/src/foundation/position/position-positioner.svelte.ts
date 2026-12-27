@@ -126,7 +126,7 @@ export function usePositioner(
 	// The part places its view.
 	const style = $derived.by(() => {
 		const { x, y, isPositioned } = positioner.position;
-		return `position: absolute; width: max-content; overflow: visible; left: ${x - origin.x}px; top: ${y - origin.y}px; opacity: ${isPositioned ? 1 : 0}${sizes}`;
+		return `position: absolute; pointer-events: auto; width: max-content; overflow: visible; left: ${x - origin.x}px; top: ${y - origin.y}px; opacity: ${isPositioned ? 1 : 0}${sizes}`;
 	});
 
 	return {

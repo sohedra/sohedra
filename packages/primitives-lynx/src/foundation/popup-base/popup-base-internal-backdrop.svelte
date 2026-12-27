@@ -14,7 +14,7 @@
 		attach?: ((element: LynxElement) => void | (() => void)) | undefined;
 	} = $props();
 
-	const cover = `position: absolute; left: 0; top: 0; ${coverSize()}`;
+	const cover = `position: absolute; pointer-events: auto; left: 0; top: 0; ${coverSize()}`;
 	const attachment = $derived(attach ? attachmentProps(attach) : undefined);
 </script>
 
