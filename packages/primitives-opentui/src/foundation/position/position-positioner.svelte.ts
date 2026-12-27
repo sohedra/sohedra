@@ -31,6 +31,26 @@ export function usePositioner(
 	/** Where the popup flipped to, which it keeps while it is open. */
 	let kept: string | null = null;
 
+	/** Whether the popup was laid out since it is shown: a box that was hidden says it is 1 by 1. */
+	let isLaidOut = false;
+	/** Places the popup that is mounted now. */
+	let placeNow: (() => void) | null = null;
+	// The popup's first layout each time it is shown: its size places it then.
+	$effect(() => {
+		if (!popup.mounted || !element) return;
+		const { root } = renderer;
+		const onLayout = () => {
+			root.off("layout-changed", onLayout);
+			isLaidOut = true;
+			placeNow?.();
+		};
+		root.on("layout-changed", onLayout);
+		return () => {
+			root.off("layout-changed", onLayout);
+			isLaidOut = false;
+		};
+	});
+
 	// The popup is placed against its anchor while mounted, again on each resize the watch reports
 	// and whenever a placement prop or the arrow changes.
 	$effect(() => {
@@ -49,8 +69,8 @@ export function usePositioner(
 		const box = element.renderable as Renderable;
 		const update = () => {
 			// Not laid out yet: its first size places it, before it is drawn anywhere.
-			if (box.width === 0 || box.height === 0) return;
-			const placed = place({ ...request, kept }, positionMeasure(renderer, arrow));
+			if (!isLaidOut || box.width === 0 || box.height === 0) return;
+			const placed = place({ ...request, kept }, positionMeasure(renderer, arrow, request.rtl));
 			void placed.then(({ position, requested, rendered }) => {
 				if (!live) return;
 				if (keepsPlacement(request.lazyFlip ?? false, requested, rendered)) kept = rendered;
@@ -59,6 +79,7 @@ export function usePositioner(
 				if (!samePosition(positioner.position, position)) positioner.setPosition(position);
 			});
 		};
+		placeNow = update;
 		const stop = watchPosition(
 			renderer,
 			target,
@@ -69,6 +90,7 @@ export function usePositioner(
 		);
 		return () => {
 			live = false;
+			placeNow = null;
 			stop();
 		};
 	});

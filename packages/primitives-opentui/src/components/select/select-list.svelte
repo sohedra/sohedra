@@ -21,16 +21,28 @@
 	let { ref = $bindable(null), ...rest }: SelectListProps = $props();
 
 	// 2. Store and context
-	const { filter } = SelectRootContext.get("Select.List");
+	const select = SelectRootContext.get("Select.List");
+	const { filter } = select;
 
 	// 4. Own wiring
+	function scrollToTop() {
+		// Boundary: the element is a scrollbox, or what a `render` snippet put in its place.
+		const scroller = ref?.renderable as Partial<ScrollBoxRenderable> | undefined;
+		if (scroller?.scrollTop) scroller.scrollTop = 0;
+	}
 	// What is typed starts the list from the top.
 	watch(
 		() => filter?.query.shown,
 		() => {
-			// Boundary: the element is a scrollbox, or what a `render` snippet put in its place.
-			const scroller = ref?.renderable as Partial<ScrollBoxRenderable> | undefined;
-			if (filter?.query.edited && scroller?.scrollTop) scroller.scrollTop = 0;
+			if (filter?.query.edited) scrollToTop();
+		},
+		{ lazy: true },
+	);
+	// So does an opening without a chosen item to scroll to: a scrollbox keeps its place while it is hidden.
+	watch(
+		() => select.popup.open,
+		(open) => {
+			if (open && select.selectedIndex === null) scrollToTop();
 		},
 		{ lazy: true },
 	);

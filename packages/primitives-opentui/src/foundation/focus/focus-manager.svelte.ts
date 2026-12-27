@@ -21,6 +21,16 @@ import type { FocusManagerOptions } from "./focus-types.js";
 const renderableOf = (element: OpenTUIElement | null) =>
 	(element?.renderable ?? null) as Renderable | null;
 
+/** Whether `element` is in the app and shown: OpenTUI gives focus to a hidden one too. */
+function isShown(element: OpenTUIElement): boolean {
+	let at = renderableOf(element);
+	if (!at || at.isDestroyed) return false;
+	for (; at; at = at.parent) {
+		if (!at.visible) return false;
+	}
+	return true;
+}
+
 /** Whether `value` is an element: a focus prop also takes `true`, `false` and `null`. */
 function isElement(value: unknown): value is OpenTUIElement {
 	return typeof value === "object" && value !== null && "renderable" in value;
@@ -44,7 +54,7 @@ export function useFocusManager(
 			return elementOf(first ?? null);
 		},
 		elementOf: (value) => (isElement(value) ? value : null),
-		isAttached: (element) => renderableOf(element)?.isDestroyed === false,
+		isAttached: isShown,
 		inputOf({ event }) {
 			// Boundary: a key has a name and a press a button; a change from code has no event.
 			if (typeof event !== "object" || event === null) return "";

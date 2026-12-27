@@ -1,0 +1,227 @@
+import type { ComponentProps } from "svelte";
+import { describe, expect, it } from "vitest";
+
+import { drawSelect } from "../../kit/kit-select.svelte.js";
+import SelectApp from "./fixtures/select-app.svelte";
+
+const items = (...labels: string[]) =>
+	labels.map((label) => ({ value: label.toLowerCase(), label }));
+const LINES = Array.from({ length: 30 }, (_, index) => ({ value: index, label: `Line ${index}` }));
+const long = { items: LINES, list: { maxHeight: 5 } };
+const off = { props: { disabled: true } };
+
+/** The app with its select opened by Enter, which highlights the first item or the chosen one. */
+async function drawOpen(props: ComponentProps<typeof SelectApp> = {}) {
+	const select = await drawSelect(SelectApp, props);
+	await select.focus("trigger");
+	await select.press("Enter");
+	select.log.length = 0;
+	return select;
+}
+
+describe("Select.Root", () => {
+	describe("an arrow", () => {
+		it("moves the highlight and the focus by one item, from the one it opened on", async () => {
+			const { press, highlighted, focused } = await drawOpen({ value: "banana" });
+			await press("Down");
+			expect(highlighted()).toEqual(["Cherry"]);
+			expect(focused()).toBe("item Cherry");
+			await press("Up");
+			await press("Up");
+			expect(highlighted()).toEqual(["Apple"]);
+			expect(focused()).toBe("item Apple");
+		});
+
+		it("stops at the first and at the last item", async () => {
+			const { press, highlighted, listed } = await drawOpen();
+			await press("Up");
+			expect(highlighted()).toEqual(["Apple"]);
+			for (let i = 0; i < 4; i++) {
+				await press("Down");
+			}
+			expect(highlighted()).toEqual(["Cherry"]);
+			expect(listed()).not.toBeNull();
+		});
+
+		it("stays on the only item", async () => {
+			const { press, highlighted, focused } = await drawOpen({ items: items("Apple") });
+			await press("Down");
+			await press("Up");
+			expect(highlighted()).toEqual(["Apple"]);
+			expect(focused()).toBe("item Apple");
+		});
+
+		it("passes a group's label and a separator", async () => {
+			const { press, listed, highlighted } = await drawOpen({
+				groups: [
+					{ name: "Fruit", items: items("Apple", "Banana") },
+					{ name: "Vegetables", items: items("Carrot", "Leek") },
+				],
+			});
+			expect(listed()).toContain("----");
+			await press("Down");
+			expect(highlighted()).toEqual(["Banana"]);
+			await press("Down");
+			expect(highlighted()).toEqual(["Carrot"]);
+			await press("End");
+			expect(highlighted()).toEqual(["Leek"]);
+			await press("Home");
+			expect(highlighted()).toEqual(["Apple"]);
+		});
+
+		it("goes on correctly after the app took items away just after the opening", async () => {
+			const { props, act, press, focused } = await drawOpen({
+				items: items("Copy", "Cut", "Paste", "Paste as text", "Delete", "Share"),
+			});
+			props.items = items("Copy", "Delete", "Share");
+			await act();
+			await press("Down");
+			expect(focused()).toBe("item Delete");
+			await press("Down");
+			await press("Down");
+			expect(focused()).toBe("item Share");
+		});
+
+		// OpenTUI gives a key to the focused element alone, and the popup doesn't listen for those in it.
+		it.fails("on another control in the popup goes back to the items", async () => {
+			const { focus, press, focused } = await drawOpen({ value: "apple", popupButton: true });
+			await focus("clear all");
+			expect(focused()).toBe("clear all");
+			await press("Down");
+			expect(focused()).toBe("item Apple");
+			await press("Down");
+			expect(focused()).toBe("item Banana");
+		});
+	});
+
+	describe("a long list", () => {
+		it("scrolls only as far as the highlighted item needs, both ways", async () => {
+			const { press, listed, highlighted } = await drawOpen(long);
+			const first = () => listed()![0]!.replace("›", "").trim();
+			for (let i = 0; i < 4; i++) {
+				await press("Down");
+			}
+			expect(highlighted()).toEqual(["Line 4"]);
+			expect(first()).toBe("Line 0");
+			await press("Down");
+			expect(highlighted()).toEqual(["Line 5"]);
+			expect(first()).toBe("Line 1");
+			for (let i = 0; i < 4; i++) {
+				await press("Up");
+			}
+			expect(highlighted()).toEqual(["Line 1"]);
+			expect(first()).toBe("Line 1");
+			await press("Up");
+			expect(first()).toBe("Line 0");
+		});
+
+		it("goes to its last and first item with End and Home", async () => {
+			const { press, listed, highlighted, focused } = await drawOpen(long);
+			await press("End");
+			expect(highlighted()).toEqual(["Line 29"]);
+			expect(listed()).toHaveLength(5);
+			expect(focused()).toBe("item Line 29");
+			await press("Home");
+			expect(highlighted()).toEqual(["Line 0"]);
+			expect(focused()).toBe("item Line 0");
+		});
+	});
+
+	it("goes to disabled items with Home and End too", async () => {
+		const [apple, banana, cherry] = items("Apple", "Banana", "Cherry");
+		const { press, highlighted } = await drawOpen({
+			items: [{ ...apple!, ...off }, banana!, { ...cherry!, ...off }],
+		});
+		expect(highlighted()).toEqual(["Banana"]);
+		await press("End");
+		expect(highlighted()).toEqual(["Cherry"]);
+		await press("Home");
+		expect(highlighted()).toEqual(["Apple"]);
+	});
+
+	it.each(["Enter", "Space"] as const)(
+		"chooses the highlighted item once with %s, and gives focus back to the trigger",
+		async (key) => {
+			const { log, press, listed, label, focused } = await drawOpen();
+			await press("Down");
+			await press(key);
+			expect(listed()).toBeNull();
+			expect(label()).toBe("banana");
+			expect(focused()).toBe("trigger");
+			expect(log).toEqual(['"banana":item-press', "false:item-press"]);
+		},
+	);
+
+	it("chooses nothing with Enter on a disabled item, and stays open", async () => {
+		const [apple, banana] = items("Apple", "Banana");
+		const { log, press, listed, highlighted } = await drawOpen({
+			items: [apple!, { ...banana!, ...off }],
+		});
+		await press("Down");
+		expect(highlighted()).toEqual(["Banana"]);
+		await press("Enter");
+		await press("Space");
+		expect(listed()).not.toBeNull();
+		expect(log).toEqual([]);
+	});
+
+	it("runs the app's own key handlers of the item and the popup before its own", async () => {
+		const heard: string[] = [];
+		const select = await drawSelect(SelectApp, {
+			popup: { onKeyDown: () => void heard.push(`popup:${select.focused()}`) },
+			items: items("Apple", "Banana").map((item) => ({
+				...item,
+				props: { onKeyDown: () => void heard.push(`${item.label}:${select.focused()}`) },
+			})),
+		});
+		await select.focus("trigger");
+		await select.press("Enter");
+		await select.press("Down");
+		expect(heard[0]).toBe("Apple:item Apple");
+		expect(select.focused()).toBe("item Banana");
+		await select.focus("popup");
+		heard.length = 0;
+		await select.press("Down");
+		expect(heard).toEqual(["popup:popup"]);
+		expect(select.focused()).toBe("item Apple");
+	});
+
+	describe("onItemHighlighted", () => {
+		/** The app, with each highlight it was told of in `told`: the value, why, and its index. */
+		async function draw(props: object = {}) {
+			const told: [unknown, string, number][] = [];
+			const onItemHighlighted = (value: unknown, details: { reason: string; index: number }) =>
+				void told.push([value, details.reason, details.index]);
+			const select = await drawSelect(SelectApp, { ...props, root: { onItemHighlighted } });
+			return { ...select, told };
+		}
+
+		it("tells the value, the index and why, for each highlight and for none", async () => {
+			const { told, focus, press, hover } = await draw();
+			await focus("trigger");
+			await press("Down");
+			await press("Down");
+			await hover("item Cherry");
+			await hover("page", 30);
+			await press("Up");
+			await press("Escape");
+			expect(told).toEqual([
+				["apple", "none", 0],
+				["banana", "keyboard", 1],
+				["cherry", "pointer", 2],
+				[undefined, "pointer", -1],
+				["cherry", "keyboard", 2],
+				[undefined, "none", -1],
+			]);
+		});
+
+		it("tells of an item found by typing as of a key", async () => {
+			const { told, focus, press, type } = await draw();
+			await focus("trigger");
+			await press("Down");
+			told.length = 0;
+			await type("b");
+			expect(told).toEqual([["banana", "keyboard", 1]]);
+		});
+	});
+});

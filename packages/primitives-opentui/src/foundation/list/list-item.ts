@@ -24,8 +24,12 @@ export function useListItem<Metadata>(
 	const { focus, events } = usePlatform();
 	const register = attachCollectionItem(entry, options);
 
+	/** Whether the mouse moved over the item: OpenTUI sends `out` for one that was only placed under it. */
+	let isEntered = false;
+
 	// Not on `over`: OpenTUI sends that also when a key scrolled the list under a mouse at rest.
 	function onMouseMove(event: MouseEvent) {
+		isEntered = true;
 		onMouseArrival(entry.element, event, () => {
 			list.listNavigation.itemPointerMove(entry.index, event);
 		});
@@ -33,6 +37,8 @@ export function useListItem<Metadata>(
 	function onMouseOut(event: MouseEvent) {
 		if (isMouseCrossing(entry.element)) return;
 		if (entry.element && isOn(entry.element, event)) return;
+		if (!isEntered) return;
+		isEntered = false;
 		const intoItem = list.collection.elements.some((item) => isOn(item, event));
 		const left = list.listNavigation.itemPointerLeave({ touch: false, intoItem }, event);
 		const { popupElement } = list.popup;

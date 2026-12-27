@@ -3,9 +3,12 @@
   A container for the select's items. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import { Part } from "../../foundation/kernel/index.js";
+	import { warn } from "@sohedra/primitives-core/foundation/kernel";
+
+	import { Part, usePlatform } from "../../foundation/kernel/index.js";
 	import { usePopupElement } from "../../foundation/popup/index.js";
 	import { SelectPositionerContext, SelectRootContext } from "./select-context.js";
+	import { filterPopupMouseMove } from "./select-filter.js";
 	import { selectKeyDown } from "./select-keys.js";
 	import type { SelectPopupProps } from "./select-types.js";
 
@@ -23,6 +26,22 @@
 		initialFocus: filter ? filter.inputElement : select.selectedIndex === null ? undefined : false,
 		finalFocus,
 	}));
+
+	// 4. Own wiring
+	const platform = usePlatform();
+	function onMouseMove() {
+		select.listNavigation.popupPointerMove();
+		if (filter) filterPopupMouseMove(select, platform);
+	}
+	// Warns of an open filterable select without its input, which has the keyboard.
+	$effect(() => {
+		if (filter && select.popup.open && filter.inputElement === null) {
+			warn(
+				"A filterable select opened without a <Select.Input>. Render the input inside " +
+					"<Select.Popup>, or drop <Select.FilterProvider> for a select that does not filter.",
+			);
+		}
+	});
 </script>
 
 <Part
@@ -32,7 +51,7 @@
 	flexShrink={1}
 	onKeyDown={filter ? undefined : selectKeyDown(select)}
 	onFocus={() => filter?.inputElement?.focus()}
-	onMouseMove={select.listNavigation.popupPointerMove}
+	{onMouseMove}
 	{@attach element.attach}
 	user={rest}
 />

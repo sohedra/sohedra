@@ -58,7 +58,8 @@ export function useButton(options: () => ButtonOptions): Button {
 				...props,
 				...boxProps,
 				...ownPress,
-				focusable: !disabled || focusableWhenDisabled,
+				// A toolbar's button rendered as this one says whether it takes focus while it is disabled.
+				focusable: !disabled || focusableWhenDisabled || (inComposite && props.focusable === true),
 				onKeyDown(key: SohedraEvent<KeyEvent>) {
 					onKeyDown?.(key);
 					const pressKey = readPressKey(key);

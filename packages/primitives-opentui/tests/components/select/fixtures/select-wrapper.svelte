@@ -1,24 +1,47 @@
-<!-- An open select around a part of its own, in the part that `in` names. -->
+<!-- An open select around a part of its own, in the part that `in` names; `filters` puts it in a FilterProvider. -->
 <script lang="ts">
 	import { Select } from "../../../../src/index.js";
 	import type { ConformanceWrapperProps } from "../../../conformance/conformance-part.js";
 
 	let { children: part, stateProps }: ConformanceWrapperProps = $props();
-	const { in: place, ...root } = $derived(stateProps);
+	const { in: place, filters = false, query = "", ...root } = $derived(stateProps);
 </script>
 
-<Select.Root {...root}>
-	{#if place === "root"}
+{#snippet inPositioner()}
+	{#if place === "positioner"}
 		{@render part()}
-	{:else if place === "item"}
-		<Select.Item value="one">{@render part()}</Select.Item>
 	{:else}
-		<Select.Portal>
-			{#if place === "portal"}
-				{@render part()}
+		<Select.Popup>
+			{#if place === "group"}
+				<Select.Group>{@render part()}</Select.Group>
 			{:else}
-				<Select.Positioner>{@render part()}</Select.Positioner>
+				{@render part()}
 			{/if}
-		</Select.Portal>
+		</Select.Popup>
 	{/if}
-</Select.Root>
+{/snippet}
+
+{#snippet select()}
+	<Select.Root {...root}>
+		{#if place === "root"}
+			{@render part()}
+		{:else if place === "item"}
+			<Select.Item value="one">{@render part()}</Select.Item>
+		{:else}
+			<Select.Trigger position="absolute" left={12} top={3}><text>trigger</text></Select.Trigger>
+			<Select.Portal>
+				{#if place === "portal"}
+					{@render part()}
+				{:else}
+					<Select.Positioner sideOffset={2}>{@render inPositioner()}</Select.Positioner>
+				{/if}
+			</Select.Portal>
+		{/if}
+	</Select.Root>
+{/snippet}
+
+{#if filters}
+	<Select.FilterProvider defaultValue={String(query)}>{@render select()}</Select.FilterProvider>
+{:else}
+	{@render select()}
+{/if}

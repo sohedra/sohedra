@@ -29,6 +29,7 @@
 	} from "../../foundation/kernel/index.js";
 	import { listTriggerKeyDown } from "../../foundation/list/index.js";
 	import { SelectRootContext } from "./select-context.js";
+	import { filterTriggerKeyDown } from "./select-filter.js";
 	import type { SelectTriggerProps } from "./select-types.js";
 
 	// 1. Props
@@ -80,6 +81,10 @@
 	function onKeyDown(event: KeyEvent) {
 		const element = select.triggerElement;
 		if (trigger.disabled || !element) return;
+		if (filterTriggerKeyDown(select, event)) {
+			makeEventPreventable(event).preventSohedraHandler();
+			return;
+		}
 		// Typing on a closed select chooses an item.
 		if (typeaheadKeyDown(select, event)) {
 			// A Space in the name presses nothing.

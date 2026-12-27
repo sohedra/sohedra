@@ -92,7 +92,20 @@ export function terminalPlatform(renderer: CliRenderer): Platform<OpenTUITypes> 
 	renderer.on("blur", () => record.appFocusChanged(false));
 	const platform: Platform<OpenTUITypes> = {
 		scheduler,
-		order: { compare: (a, b) => a.compareOrder(b) },
+		order: {
+			compare: (a, b) => a.compareOrder(b),
+			// OpenTUI tells of a new layout, which every move makes, and of no move itself.
+			observe(elements, changed) {
+				const check = () => {
+					const isMoved = elements.some(
+						(element, index) => index > 0 && elements[index - 1]!.compareOrder(element) > 0,
+					);
+					if (isMoved) changed();
+				};
+				renderer.root.on("layout-changed", check);
+				return () => void renderer.root.off("layout-changed", check);
+			},
+		},
 		tree,
 		focus: { focus: (target) => target.focus(), record },
 		locale: terminalLocale,
