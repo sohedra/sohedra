@@ -45,6 +45,35 @@ describe("fillProxyAccessors", () => {
 		expect(() => describeOwn(new Filled(Object.freeze({}), trap), "a")).toThrow(TypeError);
 	});
 
+	it("asks a trap once, and hears it through a Proxy of a Proxy", () => {
+		const { Filled, describeOwn } = filled();
+		const asked: PropertyKey[] = [];
+		const counting = {
+			getOwnPropertyDescriptor(target: object, key: PropertyKey) {
+				asked.push(key);
+				return Object.hasOwn(target, "own") ? { ...accessor } : undefined;
+			},
+		};
+		const inner = new Filled({ own: 1 }, counting);
+		expect(describeOwn(new Filled(inner, {}), "a")).toEqual(accessor);
+		expect(asked).toEqual(["a"]);
+		// The outer trap answers, whatever the inner one says to what it asks and to the engine's check.
+		const outer = {
+			getOwnPropertyDescriptor(target: object, key: PropertyKey) {
+				describeOwn(target, key);
+				return { value: undefined, writable: true, enumerable: true, configurable: true };
+			},
+		};
+		expect(describeOwn(new Filled(inner, outer), "a")).toHaveProperty("writable", true);
+		const throwing = {
+			getOwnPropertyDescriptor() {
+				throw new RangeError("no");
+			},
+		};
+		expect(() => describeOwn(new Filled({}, throwing), "a")).toThrow(RangeError);
+		expect(describeOwn(new Filled({}, trap), "a")).toEqual(accessor);
+	});
+
 	it("puts a constructor in Proxy's place", () => {
 		const { Filled } = filled();
 		expect(Filled.name).toBe("Proxy");

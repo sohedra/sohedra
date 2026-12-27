@@ -1,11 +1,5 @@
 type Describe = (target: object, key: PropertyKey) => PropertyDescriptor | undefined;
 
-/** What a Proxy with a `getOwnPropertyDescriptor` trap was made of. */
-interface Parts {
-	readonly target: object;
-	readonly handler: ProxyHandler<object>;
-}
-
 /**
  * Has `Object.getOwnPropertyDescriptor` give the `get` and `set` that a Proxy's trap answers with:
  * Android's engine gives a value, `undefined`, in their place. Svelte looks a component's props up
@@ -18,33 +12,45 @@ export function fillProxyAccessors(scope: Pick<typeof globalThis, "Object" | "Pr
 	const native = builtIns.getOwnPropertyDescriptor as Describe;
 	if (givesAccessors(NativeProxy, native)) return;
 
-	const known = new WeakMap<object, Parts>();
-	function keep(proxy: object, target: object, handler: ProxyHandler<object>): void {
-		if ("getOwnPropertyDescriptor" in handler) {
-			known.set(proxy, { target, handler });
-		}
+	/**
+	 * What the first trap answered while `describe` asks: `null` until one did, `undefined` while it
+	 * doesn't ask. Not a `WeakMap` by proxy: Android's engine never frees an entry that leads to its key.
+	 */
+	let answer: { readonly own: PropertyDescriptor | undefined } | null | undefined;
+	/** `handler`, telling what its trap answers. */
+	function heard(handler: ProxyHandler<object>): ProxyHandler<object> {
+		if (!handler?.getOwnPropertyDescriptor) return handler;
+		const hearing = Object.create(handler) as ProxyHandler<object>;
+		hearing.getOwnPropertyDescriptor = (target, key) => {
+			const before = answer;
+			// What the trap itself asks is not the answer.
+			answer = undefined;
+			const own = handler.getOwnPropertyDescriptor!(target, key);
+			answer = before === null ? { own } : before;
+			return own;
+		};
+		return hearing;
 	}
 	const describe: Describe = (target, key) => {
-		const described = native(target, key);
-		if (described === undefined || !("value" in described) || described.value !== undefined) {
-			return described;
+		const before = answer;
+		answer = null;
+		try {
+			const described = native(target, key);
+			const own = (answer as { own?: PropertyDescriptor } | null)?.own;
+			const isLost = described && "value" in described && described.value === undefined;
+			if (!isLost || !own || !("get" in own || "set" in own)) return described;
+			const { enumerable, configurable } = described;
+			return { get: own.get, set: own.set, enumerable, configurable } as PropertyDescriptor;
+		} finally {
+			answer = before;
 		}
-		const parts = known.get(target);
-		const own = parts?.handler.getOwnPropertyDescriptor?.(parts.target, key as string | symbol);
-		if (own === undefined || !("get" in own || "set" in own)) return described;
-		const { enumerable, configurable } = described;
-		return { get: own.get, set: own.set, enumerable, configurable } as PropertyDescriptor;
 	};
 	const FilledProxy = function Proxy(target: object, handler: ProxyHandler<object>): object {
 		if (!new.target) throw new TypeError("Constructor Proxy requires 'new'");
-		const proxy = new NativeProxy(target, handler);
-		keep(proxy, target, handler);
-		return proxy;
+		return new NativeProxy(target, heard(handler));
 	};
 	const revocable = (target: object, handler: ProxyHandler<object>) => {
-		const made = NativeProxy.revocable(target, handler);
-		keep(made.proxy, target, handler);
-		return made;
+		return NativeProxy.revocable(target, heard(handler));
 	};
 	put(FilledProxy, "revocable", revocable);
 	put(scope, "Proxy", FilledProxy);
