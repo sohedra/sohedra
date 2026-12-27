@@ -28,6 +28,8 @@ describe("Popover.Trigger", () => {
 		await popover.click(10, 2);
 		popover.setup.mockInput.pressEnter();
 		await popover.frame();
+		// Focus went into the popup.
+		popover.setup.renderer.root.findDescendantById("demo-trigger")!.focus();
 		popover.setup.mockInput.pressKey(" ");
 		await popover.frame();
 		expect(popover.changes.slice(2)).toEqual([

@@ -56,6 +56,13 @@ export function usePopupTrigger<
 		get element() {
 			return element;
 		},
+		press(event, open) {
+			const { popup } = store;
+			// Recorded before the open change: the popup's initial focus reads it.
+			if (!popup.open) popup.setOpenMethod("name" in event ? "keyboard" : "mouse");
+			// Boundary: a handler runs on the attached box.
+			open(element!);
+		},
 		props: {
 			...attachmentProps((node) => {
 				element = node;

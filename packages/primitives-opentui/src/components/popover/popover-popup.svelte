@@ -13,7 +13,7 @@
 	import type { PopoverPopupProps } from "./popover-types.js";
 
 	// 1. Props
-	let { ref = $bindable(null), ...rest }: PopoverPopupProps = $props();
+	let { initialFocus, finalFocus, ref = $bindable(null), ...rest }: PopoverPopupProps = $props();
 
 	// 2. Store and context
 	const popover = PopoverRootContext.get("Popover.Popup");
@@ -21,7 +21,7 @@
 	PopoverPopupContext.set(popover);
 
 	// 3. Shared behaviours
-	const element = usePopupElement(popover.popup);
+	const element = usePopupElement(popover.popup, () => ({ initialFocus, finalFocus }));
 </script>
 
-<Part bind:ref state={positioner.popupState} {@attach element.attach} user={rest} />
+<Part bind:ref state={positioner.popupState} focusable {@attach element.attach} user={rest} />

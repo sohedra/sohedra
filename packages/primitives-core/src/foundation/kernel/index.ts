@@ -22,6 +22,7 @@ export { inertPlatform } from "./kernel-platform.js";
 export { REASONS } from "./kernel-reasons.js";
 export { RegisteredViews } from "./kernel-registered-views.svelte.js";
 export { keepShallowEqual } from "./kernel-shallow-equal.js";
+export { nextTabStop } from "./kernel-tab-rules.js";
 export { Timeout } from "./kernel-timeout.js";
 export type {
 	Orientation,

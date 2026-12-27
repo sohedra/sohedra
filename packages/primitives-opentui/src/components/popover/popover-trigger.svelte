@@ -50,12 +50,12 @@
 
 	// 4. Own wiring
 	function onPress(event: PressEvent) {
-		// Boundary: a handler runs on the attached box.
-		const target = trigger.element!;
-		popover.pressTrigger(
-			{ element: target, disabled },
-			createChangeEventDetails(REASONS.triggerPress, event, target),
-			{ keyboardClick: "name" in event, eventType: "click" },
+		trigger.press(event, (element) =>
+			popover.pressTrigger(
+				{ element, disabled },
+				createChangeEventDetails(REASONS.triggerPress, event, element),
+				{ keyboardClick: "name" in event, eventType: "click" },
+			),
 		);
 	}
 </script>

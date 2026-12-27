@@ -1,0 +1,230 @@
+// A popup's focus on a platform without the web's focus guards: where it goes as the popup opens,
+// what happens when it leaves or is lost, and where it returns.
+
+import {
+	createChangeEventDetails,
+	type FocusFacts,
+	type InteractionType,
+	type OpenChangeDetails,
+	type PlatformEvent,
+	type PlatformTypes,
+	REASONS,
+	watch,
+} from "../kernel/index.js";
+import {
+	focusChoice,
+	focusedBeforeOpen,
+	initialFocusTarget,
+	returnFocusTarget,
+	returnsFocus,
+	suppressesReturnFocus,
+} from "./focus-return-rules.js";
+import type {
+	FocusChoice,
+	FocusedPlace,
+	PopupFocusDeps,
+	PopupFocusFacts,
+	PopupFocusProps,
+	PopupFocusView,
+} from "./focus-types.js";
+
+const NOWHERE = { element: null, place: "elsewhere" } as const;
+
+/**
+ * Moves focus into a popup as it opens and back as it closes, closes one that doesn't trap focus once
+ * focus leaves it, and keeps focus in the popup when the focused element inside goes away. What Tab
+ * does is the platform's.
+ */
+export class PopupFocus<T extends PlatformTypes = PlatformTypes> {
+	// 1. Inputs
+	readonly #props: () => PopupFocusProps;
+	readonly #popup: PopupFocusView<T>;
+	readonly #platform: PopupFocusDeps<T>["platform"];
+	readonly #facts: PopupFocusFacts<T>;
+	readonly #focus: FocusFacts<T>;
+
+	// 3. State. Nothing renders these: they are the opening that is running.
+	/** Focus already moves elsewhere, so the close returns none. */
+	#suppressed = false;
+	#closeInput: InteractionType = "";
+	/** The element that had focus last, and where that was then: it may have left the app since. */
+	#last: { readonly element: T["element"] | null; readonly place: FocusedPlace } = NOWHERE;
+
+	/** Pure: reads no context. `props` is called when focus moves, so they may change freely. */
+	constructor(props: () => PopupFocusProps, deps: PopupFocusDeps<T>) {
+		this.#props = props;
+		this.#popup = deps.popup;
+		this.#platform = deps.platform;
+		this.#facts = deps.facts;
+		this.#focus = deps.platform.focus.record;
+	}
+
+	#choice(value: unknown, input: InteractionType): FocusChoice<T["element"]> {
+		const target: unknown = typeof value === "function" ? value(input) : value;
+		return focusChoice(target, this.#facts.elementOf(target));
+	}
+
+	#isInside(element: T["element"] | null): boolean {
+		const { tree, nodeId, positionerElement, popupElement } = this.#popup;
+		const { contains } = this.#platform.tree;
+		return (
+			contains(positionerElement, element) ||
+			contains(popupElement, element) ||
+			(tree !== null &&
+				tree
+					.children(nodeId, { includeClosed: true })
+					.some((node) => contains(node.context?.popupElement, element)))
+		);
+	}
+
+	/** The popup is open with its element: returns what its close runs. */
+	#opened(popupElement: T["element"]): () => void {
+		const popup = this.#popup;
+		const anchor = popup.anchorElement;
+		const programmatic = popup.openMethod === null;
+		const before = this.#isInside(this.#focus.element) ? null : this.#focus.element;
+		const previous = focusedBeforeOpen({ programmatic, anchor, focused: before });
+		this.#suppressed = false;
+		this.#closeInput = "";
+		this.#last = this.#seen(this.#focus.element);
+
+		const cancelInitial = this.#facts.whenShown(() => void this.#focusInitial(popupElement));
+		const stopFollowing = popup.events.on("openchange", this.#openChanged);
+		return () => {
+			cancelInitial();
+			stopFollowing();
+			this.#return({ anchor, previous, programmatic });
+		};
+	}
+
+	async #focusInitial(popupElement: T["element"]): Promise<void> {
+		const popup = this.#popup;
+		const choice = this.#choice(
+			popup.resolveInitialFocus(this.#props().initialFocus),
+			popup.openMethod ?? "",
+		);
+		// Asked only if it is needed: a platform may have to wait for the answer.
+		const fallback =
+			choice === true
+				? ((await this.#facts.firstStop(popupElement)) ?? popupElement)
+				: popupElement;
+		const target = initialFocusTarget<T["element"]>({
+			choice,
+			focusedInside: this.#isInside(this.#focus.element),
+			newerRequest: false,
+			fallback: () => fallback,
+		});
+		// The popup may have closed while the platform looked for the element.
+		if (target && popup.open) {
+			this.#platform.focus.focus(target);
+		}
+	}
+
+	#openChanged = (details: OpenChangeDetails<T>): void => {
+		if (!details.open) {
+			this.#closeInput = this.#facts.inputOf(details);
+		}
+		this.#suppressed = suppressesReturnFocus({
+			suppressed: this.#suppressed,
+			reason: details.reason,
+			fromFocusGuard: this.#suppressed,
+			pointerLeft: true,
+			nested: details.nested,
+			virtualPress: false,
+			preventScrollSupported: () => true,
+		});
+	};
+
+	#return(opening: {
+		readonly anchor: T["element"] | null;
+		readonly previous: T["element"] | null;
+		readonly programmatic: boolean;
+	}): void {
+		const { finalFocus } = this.#props();
+		const attached = (element: T["element"] | null) =>
+			element !== null && this.#facts.isAttached(element) ? element : null;
+		const target = returnFocusTarget<T["element"]>({
+			choice: this.#choice(finalFocus ?? true, this.#closeInput),
+			preferPrevious: opening.programmatic,
+			anchor: attached(opening.anchor),
+			previous: attached(opening.previous),
+			history: () => null,
+		});
+		const focused = this.#focus.element;
+		const returns = returnsFocus({
+			cancelled: false,
+			suppressed: this.#suppressed,
+			explicit: finalFocus !== undefined && typeof finalFocus !== "boolean",
+			onTarget: focused !== null && focused === target,
+			onBody: focused === null,
+			inside: this.#isInside(focused),
+		});
+		if (target === null || !returns) {
+			return;
+		}
+		// After this update: the element may take focus only once the popup no longer holds it.
+		this.#platform.scheduler.microtask(() => {
+			if (this.#facts.isAttached(target)) {
+				this.#platform.focus.focus(target);
+			}
+		});
+	}
+
+	#seen(element: T["element"] | null) {
+		const isOnTrigger = this.#platform.tree.contains(this.#popup.anchorElement, element);
+		const elsewhere: FocusedPlace = isOnTrigger ? "trigger" : "elsewhere";
+		return { element, place: this.#isInside(element) ? ("popup" as const) : elsewhere };
+	}
+
+	/** Focus moved to `element` (`null`: to nothing) while the popup is open. */
+	#moved(element: T["element"] | null): void {
+		const popup = this.#popup;
+		const last = this.#last;
+		this.#last = this.#seen(element);
+		if (element === null) {
+			// The focused element went away: the popup takes focus in its place.
+			const isGone = last.element !== null && !this.#facts.isAttached(last.element);
+			if (last.place === "popup" && isGone && popup.popupElement) {
+				this.#platform.focus.focus(popup.popupElement);
+			}
+			return;
+		}
+		const leaves =
+			last.place !== "elsewhere" &&
+			this.#last.place === "elsewhere" &&
+			!popup.dismiss.focusStaysInTree(element);
+		if (!leaves || popup.focusManagerModal || !popup.closeOnFocusOut) {
+			return;
+		}
+		this.#suppressed = true;
+		popup.setOpen(
+			false,
+			createChangeEventDetails<typeof REASONS.focusOut, {}, T>(
+				REASONS.focusOut,
+				// Boundary: no event of these platforms says that focus left.
+				this.#platform.events.none() as PlatformEvent<T, typeof REASONS.focusOut>,
+			),
+		);
+	}
+
+	// 5. Lifetime
+	/** Follows the popup's opening and the focus record. Called once by the Popup part. */
+	connect(): void {
+		// Focus goes in once the popup is open with its element, and back when that ends.
+		watch(
+			() =>
+				this.#popup.open && !this.#popup.focusManagerDisabled ? this.#popup.popupElement : null,
+			(element) => (element ? this.#opened(element) : undefined),
+		);
+		// While the popup is open, each settled focus move is looked at once.
+		watch(
+			[() => this.#focus.element, () => this.#focus.settled],
+			([element, settled]) => {
+				if (settled && this.#popup.open && !this.#popup.focusManagerDisabled) {
+					this.#moved(element);
+				}
+			},
+			{ lazy: true },
+		);
+	}
+}

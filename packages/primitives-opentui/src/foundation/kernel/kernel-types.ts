@@ -1,4 +1,4 @@
-import type { KeyEvent, MouseEvent } from "@opentui/core";
+import type { KeyEvent, MouseEvent, Renderable } from "@opentui/core";
 import type {
 	MergedProps,
 	PlatformTypes,
@@ -75,3 +75,13 @@ export type PropsInput = PropsMergeInput<Props>;
 
 /** An attachment in the terminal: Svelte's own type is for the DOM's elements. */
 export type ElementAttachment = (element: OpenTUIElement) => void | (() => void);
+
+/** An open popup as Tab sees it. */
+export interface PopupTabView {
+	/** The popup's box. */
+	readonly container: Renderable;
+	/** Whether Tab stays inside. */
+	readonly traps: () => boolean;
+	/** The popup's trigger, whose place in the Tab order the popup has. */
+	readonly trigger: () => Renderable | null;
+}

@@ -2,7 +2,10 @@
 // tree order. An element keeps the key by preventing its default, or by stopping it where OpenTUI is
 // still to act on it.
 import type { CliRenderer, KeyEvent, Renderable } from "@opentui/core";
+import { nextTabStop } from "@sohedra/primitives-core/foundation/kernel";
 import { elementOf } from "@sohedra/svelte-opentui";
+
+import type { PopupTabView } from "./kernel-types.js";
 
 /** What says that a focusable element is no tab stop now, as an item of a roving group is. */
 const skipped = new WeakMap<Renderable, () => boolean>();
@@ -15,11 +18,30 @@ export function skipInTabOrder(renderable: Renderable, isSkipped: () => boolean)
 	};
 }
 
-/** The elements inside `container` that Tab stops at, in tree order. */
-function tabStops(container: Renderable): Renderable[] {
+/** The open popups Tab knows of, the last opened last. */
+const popups = new WeakMap<CliRenderer, PopupTabView[]>();
+
+/** Gives an open popup its own place in the Tab order, until the returned stop. */
+export function addPopupTab(renderer: CliRenderer, popup: PopupTabView): () => void {
+	popups.set(renderer, [...popupsOf(renderer), popup]);
+	return () => {
+		popups.set(
+			renderer,
+			popupsOf(renderer).filter((other) => other !== popup),
+		);
+	};
+}
+
+const popupsOf = (renderer: CliRenderer) => popups.get(renderer) ?? [];
+
+/** The elements inside `container` that Tab stops at, in tree order, but for those inside `left`. */
+export function tabStops(
+	container: Renderable,
+	left: ReadonlySet<Renderable> = new Set(),
+): Renderable[] {
 	return container.getChildren().flatMap((child) => {
-		if (!child.visible) return [];
-		const inside = tabStops(child as Renderable);
+		if (!child.visible || left.has(child as Renderable)) return [];
+		const inside = tabStops(child as Renderable, left);
 		const isStop = child.focusable && !skipped.get(child as Renderable)?.();
 		return isStop ? [child as Renderable, ...inside] : inside;
 	});
@@ -37,16 +59,46 @@ function takesTab(focused: Renderable | null): boolean {
 	return traits?.capture?.includes("tab") ?? false;
 }
 
-/** Moves focus to the next tab stop, or the one before with Shift, around the ends of the app. */
-function moveFocus(renderer: CliRenderer, backwards: boolean): void {
-	const stops = tabStops(renderer.root);
-	const focused = renderer.currentFocusedRenderable;
-	const at = focused ? stops.indexOf(focused as Renderable) : -1;
-	if (at === -1 && backwards) {
-		stops.at(-1)?.focus();
+/** Whether `renderable` is `container` or inside it. */
+function isWithin(container: Renderable, renderable: Renderable | null): boolean {
+	for (let at = renderable; at; at = at.parent as Renderable | null) {
+		if (at === container) return true;
+	}
+	return false;
+}
+
+/**
+ * Moves focus from `from` to the next tab stop, or the one before. A popup that traps focus keeps it;
+ * any other popup comes right after its trigger, wherever it is drawn.
+ */
+function moveFocus(renderer: CliRenderer, from: Renderable | null, backwards: boolean): void {
+	const open = popupsOf(renderer);
+	const around = open.findLast((popup) => popup.traps() || isWithin(popup.container, from));
+	const wraps = !around || around.traps();
+	// A popup with a trigger is reached from there, not where its layer is in the app.
+	const elsewhere = new Set(
+		open.filter((popup) => popup !== around && popup.trigger()).map((popup) => popup.container),
+	);
+	const stops = tabStops(around?.container ?? renderer.root, elsewhere);
+	const index = from ? stops.indexOf(from) : -1;
+	const next = nextTabStop({ count: stops.length, index, backwards, wraps });
+	if (next !== null) {
+		stops[next]?.focus();
 		return;
 	}
-	stops[(at + (backwards ? -1 : 1) + stops.length) % stops.length]?.focus();
+	const trigger = wraps ? null : (around?.trigger() ?? null);
+	if (backwards) trigger?.focus();
+	else if (trigger) moveFocus(renderer, trigger, false);
+}
+
+/** Tab on the trigger of an open popup goes into it. Returns whether there was a stop in one. */
+function enterPopup(renderer: CliRenderer, focused: Renderable | null): boolean {
+	const popup = popupsOf(renderer).findLast(
+		(popup) => focused !== null && !popup.traps() && popup.trigger() === focused,
+	);
+	const [first] = popup ? tabStops(popup.container) : [];
+	first?.focus();
+	return first !== undefined;
 }
 
 /**
@@ -61,8 +113,9 @@ export function moveFocusOnTab(renderer: CliRenderer): void {
 		const key = waiting;
 		waiting = null;
 		if (!key || key.defaultPrevented || key.propagationStopped) return;
-		if (takesTab(renderer.currentFocusedRenderable as Renderable | null)) return;
-		moveFocus(renderer, key.shift);
+		const focused = renderer.currentFocusedRenderable as Renderable | null;
+		if (takesTab(focused)) return;
+		if (key.shift || !enterPopup(renderer, focused)) moveFocus(renderer, focused, key.shift);
 	}
 
 	// What is pasted right after Tab is for the element it moves to.

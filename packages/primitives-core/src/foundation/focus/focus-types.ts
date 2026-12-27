@@ -8,6 +8,7 @@ import type {
 	PlatformEvent,
 	REASONS,
 	PointerType,
+	OpenChangeDetails,
 } from "../kernel/index.js";
 import type { PopupBaseView } from "../popup-base/index.js";
 import type { TriggerFocusGuards } from "./focus-trigger-guards.js";
@@ -104,3 +105,53 @@ export interface FocusPlace {
 	/** Focus is inside the popup (or its tree). */
 	readonly inside: boolean;
 }
+
+/** What the store of a popup's focus reads of it, on a platform whose popup renders no guards. */
+export interface PopupFocusView<T extends PlatformTypes = PlatformTypes> extends FocusPopupView<T> {
+	readonly popupElement: T["element"] | null;
+	/** Whether the popup manages no focus: unmounted, or opened by a hover. */
+	readonly focusManagerDisabled: boolean;
+	/** Whether the popup traps focus. */
+	readonly focusManagerModal: boolean;
+	/** Whether focus leaving the popup closes it. */
+	readonly closeOnFocusOut: boolean;
+	/** How the popup was opened: `null` for an open from code. */
+	readonly openMethod: InteractionType | null;
+	/** The Popup's initial focus: its prop when given, else the kind's default. */
+	resolveInitialFocus<Target>(initialFocus: Target | undefined): unknown;
+}
+
+/** The Popup part's focus props, live. */
+export interface PopupFocusProps {
+	/** Where focus goes as the popup opens: an element, whether at all, or a function of the input. */
+	readonly initialFocus: unknown;
+	/** Where focus goes as the popup closes. */
+	readonly finalFocus: unknown;
+}
+
+/** What only the platform knows of the elements focus moves between. */
+export interface PopupFocusFacts<T extends PlatformTypes = PlatformTypes> {
+	/** The first element inside `container` that takes focus, if any. */
+	firstStop(container: T["element"]): T["element"] | null | Promise<T["element"] | null>;
+	/** `value` as an element, or `null` for any other value. */
+	elementOf(value: unknown): T["element"] | null;
+	/** Whether `element` is still in the app. */
+	isAttached(element: T["element"]): boolean;
+	/** The input an open change's event came from. */
+	inputOf(details: OpenChangeDetails<T>): InteractionType;
+	/** Calls `run` once the opening popup's elements take focus; returns the cancellation. */
+	whenShown(run: () => void): () => void;
+}
+
+/** What a popup's focus is given once. */
+export interface PopupFocusDeps<T extends PlatformTypes = PlatformTypes> {
+	/** The popup whose focus it is. */
+	readonly popup: PopupFocusView<T>;
+	/** The platform: it moves focus and says where it is. */
+	readonly platform: Pick<Platform<T>, "focus" | "tree" | "events" | "scheduler">;
+	/** What the platform knows of the elements focus moves between. */
+	readonly facts: PopupFocusFacts<T>;
+}
+
+/** Where the element with focus is, as its popup sees it. */
+export type FocusedPlace = "popup" | "trigger" | "elsewhere";

@@ -2,6 +2,7 @@ import type { Platform } from "@sohedra/primitives-core/foundation/kernel";
 import type { HANDLE_STORE, PopupStoreDeps } from "@sohedra/primitives-core/foundation/popup";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
+import type { PressEvent } from "../button/index.js";
 import type { OpenTUITypes, Props } from "../kernel/index.js";
 
 /** What `usePopupRootDeps` gives a popup store: every dep but `open`, with the whole platform. */
@@ -36,6 +37,8 @@ export interface PopupTrigger<Store> {
 	readonly store: Store;
 	/** The trigger's element, which OpenTUI's events don't name; `null` until it attaches. */
 	readonly element: OpenTUIElement | null;
+	/** A press on the trigger: records what it was made with, then calls `open` with the trigger. */
+	press(event: PressEvent, open: (trigger: OpenTUIElement) => void): void;
 	/** For the trigger's element. */
 	readonly props: Props;
 }
