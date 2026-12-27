@@ -59,6 +59,7 @@ it.each([
 	"Slider",
 	"Switch",
 	"Tabs",
+	"Toast",
 	"Toggle",
 	"Toolbar",
 	"Tooltip",

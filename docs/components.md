@@ -41,7 +41,7 @@ Which primitives package has which component, made from their `src/components/` 
 | slider             | yes    | yes   | yes    | yes       |
 | switch             | yes    | yes   | yes    | yes       |
 | tabs               | yes    | yes   | yes    | yes       |
-| toast              | yes    | yes   |        |           |
+| toast              | yes    | yes   | yes    | yes       |
 | toggle             | yes    | yes   | yes    | yes       |
 | toggle-group       | yes    | yes   | yes    | yes       |
 | toolbar            | yes    | yes   | yes    | yes       |

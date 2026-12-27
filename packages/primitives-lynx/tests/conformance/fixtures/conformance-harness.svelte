@@ -29,6 +29,7 @@
 	import SliderWrapper from "../../components/slider/fixtures/slider-wrapper.svelte";
 	import SwitchThumbWrapper from "../../components/switch/fixtures/switch-thumb-wrapper.svelte";
 	import TabsWrapper from "../../components/tabs/fixtures/tabs-wrapper.svelte";
+	import ToastWrapper from "../../components/toast/fixtures/toast-wrapper.svelte";
 	import ToolbarWrapper from "../../components/toolbar/fixtures/toolbar-wrapper.svelte";
 	import type { ConformanceWrapper, ConformanceWrapperProps } from "../conformance-part.js";
 
@@ -48,6 +49,7 @@
 		"radio-group": RadioGroupWrapper,
 		"number-field": NumberFieldWrapper,
 		slider: SliderWrapper,
+		toast: ToastWrapper,
 		"scroll-area": ScrollAreaWrapper,
 		dialog: DialogWrapper,
 		"alert-dialog": AlertDialogWrapper,

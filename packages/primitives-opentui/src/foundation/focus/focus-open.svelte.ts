@@ -24,18 +24,12 @@ export function useFocusOpen(options: () => FocusOpenOptions): { readonly props:
 
 	const isOwnTrigger = (element: OpenTUIElement) =>
 		popup.triggers.hasElement(element) && isEnabledTrigger(element);
-	/** Whether a press is on its way: the focus it gives the trigger opens nothing. */
-	let isPress = false;
 	/** What had focus before the trigger: OpenTUI's event doesn't say. */
 	let before: OpenTUIElement | null = null;
 
-	function onMouseDown() {
-		isPress = true;
-		platform.scheduler.microtask(() => (isPress = false));
-	}
 	function onFocus() {
 		const trigger = options().triggerElement;
-		if (!enabled || isPress || !trigger) return;
+		if (!enabled || !trigger) return;
 		const fromOtherTrigger = before !== null && isOwnTrigger(before);
 		focus.focus(platform.events.none(), { trigger, fromOtherTrigger });
 	}
@@ -62,5 +56,5 @@ export function useFocusOpen(options: () => FocusOpenOptions): { readonly props:
 	// A pending open or close never outlives the trigger.
 	$effect(() => focus.stop);
 
-	return { props: { onMouseDown, onFocus, onBlur, onMouseOut: focus.pointerLeft } };
+	return { props: { onFocus, onBlur, onMouseOut: focus.pointerLeft } };
 }

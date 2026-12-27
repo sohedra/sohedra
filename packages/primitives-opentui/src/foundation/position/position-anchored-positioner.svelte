@@ -8,12 +8,9 @@
 <script lang="ts" generics="State extends object">
 	import {
 		initialPosition,
-		place,
 		PositionerStore,
 		type PositionPopupView,
-		samePosition,
 	} from "@sohedra/primitives-core/foundation/position";
-	import { useRenderer } from "@sohedra/svelte-opentui";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 	import { untrack } from "svelte";
 
@@ -25,9 +22,8 @@
 	} from "../kernel/index.js";
 	import { PopupInternalBackdrop, PopupNodeContext } from "../popup-base/index.js";
 	import { TERMINAL_DEFAULTS } from "./position-defaults.js";
-	import { positionMeasure } from "./position-measure.js";
+	import { usePositioner } from "./position-positioner.svelte.js";
 	import type { AnchoredPositionerPlacement, PositionerAnchor } from "./position-types.js";
-	import { watchPosition } from "./position-watch.js";
 
 	interface Props {
 		/** The Positioner's view of the popup: a component passes its store. */
@@ -98,60 +94,17 @@
 	});
 	positioner.connect();
 	fixed.context.set(positioner);
-
-	const renderer = useRenderer();
-	let element: OpenTUIElement | null = $state.raw(null);
-
+	const position = usePositioner(
+		positioner,
+		() => ({
+			placement: asked,
+			anchor: user.anchor ?? defaultAnchor,
+			disableAnchorTracking: user.disableAnchorTracking ?? false,
+		}),
+		{ popup: view },
+	);
 	// The popup reads its position from this Positioner while it is rendered.
 	$effect(() => view.positionerClaim.claim({}, positioner));
-
-	// The popup is placed against its anchor while mounted, again on each resize the watch reports
-	// and whenever a placement prop or the arrow changes.
-	$effect(() => {
-		const target = user.anchor ?? defaultAnchor ?? view.anchorElement;
-		const arrow = positioner.arrowElement;
-		if (!view.mounted || !element || !target) return;
-		const request = {
-			...asked,
-			anchor: target,
-			floating: element,
-			strategy: "absolute" as const,
-		};
-		let live = true;
-		const update = () =>
-			void place(request, positionMeasure(renderer, arrow)).then(({ position }) => {
-				if (live && !samePosition(positioner.position, position)) positioner.setPosition(position);
-			});
-		const stop = watchPosition(
-			renderer,
-			target,
-			element,
-			arrow,
-			update,
-			!user.disableAnchorTracking,
-		);
-		return () => {
-			live = false;
-			stop();
-		};
-	});
-
-	function attach(node: OpenTUIElement) {
-		element = node;
-		view.setPositionerElement(node);
-		return () => {
-			element = null;
-			view.setPositionerElement(null);
-		};
-	}
-
-	const after = $derived({
-		position: "absolute",
-		left: positioner.position.x,
-		top: positioner.position.y,
-		// Unplaced, the popup is laid out but not drawn.
-		opacity: positioner.position.isPositioned ? 1 : 0,
-	});
 
 	// What reaches the element: the user's props without the placement props.
 	const elementProps: PartUserProps<State> = $derived.by(() => {
@@ -176,8 +129,8 @@
 <Part
 	bind:ref
 	state={stateOf(positioner)}
-	{@attach attach}
+	{@attach position.attach}
 	user={elementProps}
-	{after}
+	after={position.after}
 	hidden={!view.mounted}
 />

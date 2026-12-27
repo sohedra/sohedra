@@ -31,6 +31,7 @@ export type ConformanceWrapper =
 	| "dialog"
 	| "alert-dialog"
 	| "scroll-area"
+	| "toast"
 	| "otp-field"
 	| "password-field"
 	| "popover"

@@ -3,11 +3,13 @@ import type {
 	CollisionAvoidance,
 	OffsetFunction,
 	Padding,
+	PositionedPopupView,
+	PositionerMiddlewareOptions,
 	Side,
 } from "@sohedra/primitives-core/foundation/position";
 import type { LynxElements, LynxElement } from "@sohedra/svelte-lynx";
 
-import type { SohedraComponentProps } from "../kernel/index.js";
+import type { LynxTypes, Props, SohedraComponentProps } from "../kernel/index.js";
 
 /** A box: `x` and `y` its top-left corner. */
 export interface Box {
@@ -87,3 +89,31 @@ export interface AnchoredPositionerProps<State>
 	extends
 		AnchoredPositionerPlacement,
 		SohedraComponentProps<Omit<LynxElements["view"], "event-through">, State> {}
+
+/** What `usePositioner` reads of the popup it places. */
+export interface PositionerPopupView extends Pick<
+	PositionedPopupView<LynxTypes>,
+	"mounted" | "anchorElement"
+> {
+	setPositionerElement(element: LynxElement | null): void;
+}
+
+/** What `usePositioner` is told, live. */
+export interface PositionerOptions {
+	/** Where the popup goes: core's placement options, with their defaults filled in. */
+	readonly placement: PositionerMiddlewareOptions;
+	/** What it is placed against, when that isn't the popup's own anchor. */
+	readonly anchor: LynxElement | null | undefined;
+	/** Whether the popup stops following the anchor's layout shifts. */
+	readonly disableAnchorTracking: boolean;
+}
+
+/** What `usePositioner` returns, for the Positioner's element. */
+export interface Positioner {
+	/** Its place, and what hears its layout. */
+	readonly props: Props;
+	/** Hands the element over, for `{@attach}`. */
+	readonly attach: (element: LynxElement) => () => void;
+	/** For `Part`'s `after`: the popup's taps. */
+	readonly after: Props;
+}

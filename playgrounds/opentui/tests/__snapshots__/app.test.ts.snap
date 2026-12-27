@@ -15,10 +15,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -38,10 +38,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -61,10 +61,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -84,10 +84,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -107,10 +107,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -130,10 +130,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -153,10 +153,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -176,10 +176,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -199,10 +199,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -222,10 +222,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -245,10 +245,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -268,10 +268,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -291,10 +291,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -314,10 +314,33 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
            │
+           │"
+`;
+
+exports[`draws the Toast demo 1`] = `
+"Accordion  │  ┌───────┐
+Button     │  │Archive│
+Checkbox   │  └───────┘
+Dialog     │
+Form       │
+Number     │
+OTP        │
+Password   │
+Popover    │
+Progress   │
+Scroll     │
+Slider     │
+Switch     │
+Tabs       │
+Toast      │
+Toggle     │
+Toolbar    │
+Tooltip    │
            │
            │"
 `;
@@ -337,10 +360,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -360,10 +383,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;
@@ -383,10 +406,10 @@ Scroll     │
 Slider     │
 Switch     │
 Tabs       │
+Toast      │
 Toggle     │
 Toolbar    │
 Tooltip    │
-           │
            │
            │"
 `;

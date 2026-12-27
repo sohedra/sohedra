@@ -10,22 +10,32 @@
 	import { coverSize, isPhone, Part } from "../kernel/index.js";
 	import type { PortalPopupProps } from "./portal-types.js";
 
-	let { popup, state, user, ref = $bindable(null), before }: PortalPopupProps<State> = $props();
+	let {
+		popup,
+		state,
+		user,
+		ref = $bindable(null),
+		before,
+		isPassive = false,
+	}: PortalPopupProps<State> = $props();
 
 	// A phone's overlay handles a touch only inside its child's box, so the view fills the screen and
 	// lets a tap through; a desktop's passes presses on, and that view would take them all.
 	/** @workaround overlay-touch-area kind=lynx-limit delete-when="Lynx's overlay on Android and iOS passes a touch outside its child on, as on desktop" */
 	const phone = isPhone();
-	const fill = phone
-		? `${coverSize()}; overflow: visible`
-		: "position: absolute; left: 0; top: 0; overflow: visible";
+	const cover = $derived(isPassive ? "width: 100vw; height: 100vh" : coverSize());
+	const fill = $derived(
+		phone || isPassive
+			? `${cover}; overflow: visible`
+			: "position: absolute; left: 0; top: 0; overflow: visible",
+	);
 	// A swipe on iOS may ask several times: once its popup closed, the rest isn't for the one below.
 	// Android asks once, also through a closed popup kept mounted, for the popup or page below it.
 	function onrequestclose(event: LynxEvent) {
 		if (popup.open || systemInfo.platform !== "iOS") requestClose(event);
 	}
 
-	const after = { "event-through": phone || undefined };
+	const after = $derived({ "event-through": phone || isPassive || undefined });
 </script>
 
 {#snippet body({ state }: { state: State })}{@render before?.()}{@render user.children?.({
@@ -33,7 +43,13 @@
 	})}{/snippet}
 
 <!-- Hidden with a kept-mounted popup: on Android it is a window, which takes Back. -->
-<overlay visible={popup.mounted} events-pass-through class="layer" {onrequestclose}>
+<overlay
+	visible={popup.mounted}
+	events-pass-through
+	ignore-focus={isPassive || undefined}
+	class="layer"
+	{onrequestclose}
+>
 	<Part bind:ref {state} style={fill} {user} {after} {body} />
 </overlay>
 

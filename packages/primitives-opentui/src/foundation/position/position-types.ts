@@ -5,11 +5,13 @@ import type {
 	CursorTracking,
 	OffsetFunction,
 	Padding,
+	PositionedPopupView,
+	PositionerMiddlewareOptions,
 	Side,
 } from "@sohedra/primitives-core/foundation/position";
 import type { OpenTUIElement, OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 
-import type { OpenTUITypes, SohedraComponentProps } from "../kernel/index.js";
+import type { OpenTUITypes, Props, SohedraComponentProps } from "../kernel/index.js";
 
 /** A box in cells: `x` and `y` its top-left corner on the screen. */
 export interface Box {
@@ -109,4 +111,30 @@ export interface CursorTrackingOptions {
 	readonly triggerElement: OpenTUIElement | null;
 	/** Whether the trigger tells of the mouse now. */
 	readonly enabled: boolean;
+}
+
+/** What `usePositioner` reads of the popup it places. */
+export interface PositionerPopupView extends Pick<
+	PositionedPopupView<OpenTUITypes>,
+	"mounted" | "anchorElement"
+> {
+	setPositionerElement(element: OpenTUIElement | null): void;
+}
+
+/** What `usePositioner` is told, live. */
+export interface PositionerOptions {
+	/** Where the popup goes: core's placement options, with their defaults filled in. */
+	readonly placement: PositionerMiddlewareOptions;
+	/** What it is placed against, when that isn't the popup's own anchor. */
+	readonly anchor: PositionerAnchor | null | undefined;
+	/** Whether the popup stops following the anchor's layout shifts. */
+	readonly disableAnchorTracking: boolean;
+}
+
+/** What `usePositioner` returns, for the Positioner's element. */
+export interface Positioner {
+	/** Hands the element over, for `{@attach}`. */
+	readonly attach: (element: OpenTUIElement) => () => void;
+	/** For `Part`'s `after`: its place. */
+	readonly after: Props;
 }

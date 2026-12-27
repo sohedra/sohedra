@@ -22,6 +22,7 @@
 	import SliderDemo from "./slider-demo.svelte";
 	import SwitchDemo from "./switch-demo.svelte";
 	import TabsDemo from "./tabs-demo.svelte";
+	import ToastDemo from "./toast-demo.svelte";
 	import ToggleDemo from "./toggle-demo.svelte";
 	import ToolbarDemo from "./toolbar-demo.svelte";
 
@@ -41,6 +42,7 @@
 		{ name: "Slider", Demo: SliderDemo },
 		{ name: "Switch", Demo: SwitchDemo },
 		{ name: "Tabs", Demo: TabsDemo },
+		{ name: "Toast", Demo: ToastDemo },
 		{ name: "Toggle", Demo: ToggleDemo },
 		{ name: "Toolbar", Demo: ToolbarDemo },
 	];

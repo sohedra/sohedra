@@ -8,28 +8,23 @@
 <script lang="ts" generics="State extends object">
 	import {
 		initialPosition,
-		place,
-		type PlaceRequest,
 		POSITIONER_DEFAULTS,
 		PositionerStore,
 		type PositionPopupView,
-		samePosition,
 	} from "@sohedra/primitives-core/foundation/position";
 	import type { LynxElement } from "@sohedra/svelte-lynx";
 	import { untrack } from "svelte";
 
 	import {
 		DirectionContext,
-		keepLayout,
 		Part,
 		type PartUserProps,
 		type StateAttributesMapping,
 		type LynxTypes,
 	} from "../kernel/index.js";
 	import { PopupInternalBackdrop, PopupNodeContext } from "../popup-base/index.js";
-	import { positionMeasure } from "./position-measure.js";
+	import { usePositioner } from "./position-positioner.svelte.js";
 	import type { AnchoredPositionerPlacement } from "./position-types.js";
-	import { positionFacts } from "./position-watch.js";
 
 	interface Props {
 		/** The Positioner's view of the popup: a component passes its store. */
@@ -97,77 +92,17 @@
 	});
 	positioner.connect();
 	fixed.context.set(positioner);
-
-	let element: LynxElement | null = $state.raw(null);
-	const target = $derived(user.anchor ?? view.anchorElement);
-
+	const position = usePositioner(
+		positioner,
+		() => ({
+			placement: asked,
+			anchor: user.anchor,
+			disableAnchorTracking: user.disableAnchorTracking ?? false,
+		}),
+		{ popup: view },
+	);
 	// The popup reads its position from this Positioner while it is rendered.
 	$effect(() => view.positionerClaim.claim({}, positioner));
-
-	// What Lynx reported that the position depends on, compared by value: the popup reported again
-	// at a new place but the same size gives the same facts.
-	const facts = $derived(
-		target && element
-			? positionFacts(user.disableAnchorTracking ? null : target, element, positioner.arrowElement)
-			: null,
-	);
-
-	/** The newest placement request; a placement in flight takes it when it runs again. */
-	let latest: PlaceRequest | null = null;
-
-	// The popup's position, kept in step with those facts, the anchor and the placement props.
-	$effect(() => {
-		if (!view.mounted || !element || !target || facts === null) return;
-		latest = { ...asked, anchor: target, floating: element, strategy: "absolute" };
-		const arrow = positioner.arrowElement;
-		// What a placement reads as it starts (the boxes Lynx reported, the page) is not kept in step.
-		untrack(() => placeSoon(arrow));
-	});
-
-	// One placement at a time: Lynx answers each measurement in turn, so a placement per scroll event
-	// would queue them faster than they come back. A change while one runs places once more after it.
-	let placing = false;
-	let again = false;
-	async function placeSoon(arrow: LynxElement | null): Promise<void> {
-		if (placing) {
-			again = true;
-			return;
-		}
-		placing = true;
-		try {
-			do {
-				again = false;
-				const request = latest;
-				if (!view.mounted || !request) return;
-				const placed = await place(request, positionMeasure(arrow)).catch(() => null);
-				// The layer starts at the screen's origin, so the popup takes screen coordinates.
-				if (placed && view.mounted && !samePosition(positioner.position, placed.position)) {
-					positioner.setPosition(placed.position);
-				}
-				arrow = positioner.arrowElement;
-			} while (again);
-		} finally {
-			placing = false;
-		}
-	}
-
-	function attach(node: LynxElement) {
-		element = node;
-		view.setPositionerElement(node);
-		return () => {
-			element = null;
-			view.setPositionerElement(null);
-		};
-	}
-
-	// The popup takes its taps, in a layer that lets them through.
-	const after = { "event-through": false };
-
-	// The part places its view.
-	const placedStyle = $derived.by(() => {
-		const { x, y, isPositioned } = positioner.position;
-		return `position: absolute; width: max-content; overflow: visible; left: ${x}px; top: ${y}px; opacity: ${isPositioned ? 1 : 0}`;
-	});
 
 	// What reaches the element: the user's props without the placement props.
 	const elementProps: PartUserProps<State> = $derived.by(() => {
@@ -193,10 +128,9 @@
 	bind:ref
 	state={stateOf(positioner)}
 	{attrs}
-	style={placedStyle}
-	onlayoutchange={keepLayout}
-	{@attach attach}
+	{...position.props}
+	{@attach position.attach}
 	user={elementProps}
-	{after}
+	after={position.after}
 	hidden={!view.mounted}
 />

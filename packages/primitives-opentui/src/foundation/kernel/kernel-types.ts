@@ -89,3 +89,11 @@ export interface PopupTabView {
 	/** The popup's trigger, whose place in the Tab order the popup has. */
 	readonly trigger: () => Renderable | null;
 }
+
+/** The mouse presses of an app. */
+export interface LastPress {
+	/** The last mouse press that reached the app's root. */
+	last: MouseEvent | null;
+	/** Whether that press is still being handled: OpenTUI then gives focus to what was pressed. */
+	isNow: boolean;
+}

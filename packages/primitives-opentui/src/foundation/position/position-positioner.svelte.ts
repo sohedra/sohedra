@@ -1,0 +1,86 @@
+import type { Renderable } from "@opentui/core";
+import {
+	place,
+	type PositionerStore,
+	samePosition,
+} from "@sohedra/primitives-core/foundation/position";
+import { useRenderer } from "@sohedra/svelte-opentui";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
+
+import type { OpenTUITypes, Props } from "../kernel/index.js";
+import { positionMeasure } from "./position-measure.js";
+import type { Positioner, PositionerOptions, PositionerPopupView } from "./position-types.js";
+import { watchPosition } from "./position-watch.js";
+
+/**
+ * Places a popup against its anchor, for as long as it is mounted: measures the boxes and gives core's
+ * answer to `positioner`. Call it while the Positioner part starts.
+ */
+export function usePositioner(
+	positioner: PositionerStore<OpenTUITypes>,
+	options: () => PositionerOptions,
+	fixed: { readonly popup: PositionerPopupView },
+): Positioner {
+	const { popup } = fixed;
+	const renderer = useRenderer();
+	let element: OpenTUIElement | null = $state.raw(null);
+	/** Where the box around the popup is: a place on the screen counts from it. */
+	let origin = $state.raw({ x: 0, y: 0 });
+
+	// The popup is placed against its anchor while mounted, again on each resize the watch reports
+	// and whenever a placement prop or the arrow changes.
+	$effect(() => {
+		const target = options().anchor ?? popup.anchorElement;
+		const arrow = positioner.arrowElement;
+		if (!popup.mounted || !element || !target) return;
+		const request = {
+			...options().placement,
+			anchor: target,
+			floating: element,
+			strategy: "absolute" as const,
+		};
+		let live = true;
+		const update = () =>
+			void place(request, positionMeasure(renderer, arrow)).then(({ position }) => {
+				if (!live) return;
+				// Boundary: the popup is a box, or what a `render` snippet put in its place.
+				const around = (request.floating.renderable as Renderable).parent as Renderable | null;
+				origin = { x: around?.screenX ?? 0, y: around?.screenY ?? 0 };
+				if (!samePosition(positioner.position, position)) positioner.setPosition(position);
+			});
+		const stop = watchPosition(
+			renderer,
+			target,
+			element,
+			arrow,
+			update,
+			!options().disableAnchorTracking,
+		);
+		return () => {
+			live = false;
+			stop();
+		};
+	});
+
+	function attach(node: OpenTUIElement) {
+		element = node;
+		popup.setPositionerElement(node);
+		return () => {
+			element = null;
+			popup.setPositionerElement(null);
+		};
+	}
+
+	return {
+		attach,
+		get after(): Props {
+			return {
+				position: "absolute",
+				left: positioner.position.x - origin.x,
+				top: positioner.position.y - origin.y,
+				// Unplaced, the popup is laid out but not drawn.
+				opacity: positioner.position.isPositioned ? 1 : 0,
+			};
+		},
+	};
+}

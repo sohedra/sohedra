@@ -99,6 +99,19 @@
 			"part:track": "Tested through the slider: slider-control, slider-thumb, and the part contract in slider.conformance.",
 			"part:indicator": "Tested through the slider: slider-control, slider-thumb, and the part contract in slider.conformance."
 		},
+		"toast": {
+			"part:viewport": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",
+			"part:root": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",
+			"part:content": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",
+			"part:title": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",
+			"part:description": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",
+			"part:action": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",
+			"part:close": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",
+			"part:portal": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",
+			"part:positioner": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",
+			"part:arrow": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",
+			"part:text": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance."
+		},
 		"toolbar": {
 			"part:group": "Toolbar's parts are one row together: toolbar-root, toolbar.keyboard, and the part contract in toolbar.conformance.",
 			"part:button": "Toolbar's parts are one row together: toolbar-root, toolbar.keyboard, and the part contract in toolbar.conformance.",

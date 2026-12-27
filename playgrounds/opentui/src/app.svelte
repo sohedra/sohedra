@@ -16,6 +16,7 @@
 	import SliderDemo from "./primitives/slider-demo.svelte";
 	import SwitchDemo from "./primitives/switch-demo.svelte";
 	import TabsDemo from "./primitives/tabs-demo.svelte";
+	import ToastDemo from "./primitives/toast-demo.svelte";
 	import ToggleDemo from "./primitives/toggle-demo.svelte";
 	import ToolbarDemo from "./primitives/toolbar-demo.svelte";
 	import TooltipDemo from "./primitives/tooltip-demo.svelte";
@@ -35,6 +36,7 @@
 		{ name: "Slider", Demo: SliderDemo },
 		{ name: "Switch", Demo: SwitchDemo },
 		{ name: "Tabs", Demo: TabsDemo },
+		{ name: "Toast", Demo: ToastDemo },
 		{ name: "Toggle", Demo: ToggleDemo },
 		{ name: "Toolbar", Demo: ToolbarDemo },
 		{ name: "Tooltip", Demo: TooltipDemo },

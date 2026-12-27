@@ -23,6 +23,12 @@ export interface PortalPopupProps<State extends object> {
 	ref?: LynxElement | null | undefined;
 	/** What the layer draws below the portal's content. */
 	readonly before?: Snippet | undefined;
+	/**
+	 * Whether the layer only shows something over the page (toasts): the page keeps the keyboard and
+	 * Back, and the layer is the page's size, so that an edge of it is one of the page.
+	 * @default false
+	 */
+	readonly isPassive?: boolean | undefined;
 }
 
 /** What a Portal part gives its layer: live props, read while it is drawn. */
