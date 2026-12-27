@@ -80,8 +80,12 @@ export type ElementAttachment = (element: OpenTUIElement) => void | (() => void)
 export interface PopupTabView {
 	/** The popup's box. */
 	readonly container: Renderable;
+	/** Whether the popup is open: Tab passes one that still closes. */
+	readonly isOpen: () => boolean;
 	/** Whether Tab stays inside. */
 	readonly traps: () => boolean;
+	/** Whether the popup is nested in the one whose box is `container`. */
+	readonly isNestedIn: (container: Renderable) => boolean;
 	/** The popup's trigger, whose place in the Tab order the popup has. */
 	readonly trigger: () => Renderable | null;
 }

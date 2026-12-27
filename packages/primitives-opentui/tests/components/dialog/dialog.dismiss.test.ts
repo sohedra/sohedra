@@ -103,9 +103,17 @@ describe("Dialog", () => {
 	});
 
 	it("stays mounted and hidden with `keepMounted`", async () => {
-		const { press, isShown } = await draw({ keepMounted: true });
+		const { press, find } = await draw({ keepMounted: true });
 		await press("trigger");
+		const popup = find("popup");
 		await press("close");
-		expect(isShown("popup")).toBe(false);
+		expect(find("popup")).toBe(popup);
+		expect(popup!.visible).toBe(false);
+	});
+
+	it("gives focus to a trigger that came after it, once it closes", async () => {
+		const { setup, press } = await draw({ defaultOpen: true, isTriggerLast: true });
+		await press("close");
+		expect(setup.renderer.currentFocusedRenderable?.id).toBe("trigger");
 	});
 });

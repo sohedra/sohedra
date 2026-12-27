@@ -17,6 +17,8 @@ import { createPopover, type PopoverProps } from "../../kit/kit-popover.svelte.j
 const isFake = (value: unknown): value is FakeElement =>
 	typeof value === "object" && value !== null && "name" in value;
 
+const TRIGGER = { payload: undefined, disabled: false, openOnHover: false, closeDelay: 0 };
+
 /** A popover with a trigger, `first` and `second` in its popup, and something else in the app. */
 function setup(focus: Partial<PopupFocusProps> = {}, props: Partial<PopoverProps> = {}) {
 	const trigger = fakeElement("trigger");
@@ -61,12 +63,7 @@ function setup(focus: Partial<PopupFocusProps> = {}, props: Partial<PopoverProps
 		flushSync();
 		platform.scheduler.runMicrotasks();
 	};
-	store.popup.registerTrigger("trigger", trigger, {
-		payload: undefined,
-		disabled: false,
-		openOnHover: false,
-		closeDelay: 0,
-	});
+	store.popup.registerTrigger("trigger", trigger, TRIGGER);
 	const open = async () => {
 		moveFocus(platform, trigger);
 		store.popup.setOpenMethod("keyboard");
@@ -92,6 +89,8 @@ function setup(focus: Partial<PopupFocusProps> = {}, props: Partial<PopoverProps
 	const at = () => platform.focus.record.element;
 	return {
 		store,
+		platform,
+		settle,
 		trigger,
 		popup,
 		...inside,
@@ -175,6 +174,53 @@ describe("PopupFocus", () => {
 		await popover.openByCode();
 		expect(popover.at()).toBe(popover.first);
 		await popover.close();
+		expect(popover.at()).toBe(popover.elsewhere);
+	});
+
+	it("returns to the trigger the popup moved to, or got after it opened", async () => {
+		const popover = setup();
+		await popover.openByCode();
+		const late = fakeElement("late trigger");
+		popover.store.popup.setOpenMethod("keyboard");
+		popover.store.popup.registerTrigger("late", late, TRIGGER);
+		popover.store.popup.setOpen(true, changeDetails(REASONS.triggerPress, "click", late));
+		await popover.settle();
+		await popover.close();
+		expect(popover.at()).toBe(late);
+	});
+
+	it("takes `finalFocus={null}`, an element that isn't there, for no choice", async () => {
+		const popover = setup({ finalFocus: null });
+		await popover.open();
+		popover.store.popup.setOpen(false, changeDetails(REASONS.escapeKey, "keydown"));
+		moveFocus(popover.platform, popover.elsewhere);
+		await popover.settle();
+		expect(popover.at()).toBe(popover.elsewhere);
+	});
+
+	it("goes to what had focus before an earlier popup, once its own trigger is gone", async () => {
+		const popover = setup();
+		await popover.openByCode();
+		await popover.close();
+		await popover.open();
+		popover.gone.add(popover.trigger);
+		await popover.close();
+		expect(popover.at()).toBe(popover.elsewhere);
+	});
+
+	it("drops a return that is due when the popup opens again, or focus moved on", async () => {
+		const popover = setup({ initialFocus: false });
+		await popover.open();
+		await popover.move(popover.first);
+		popover.store.popup.setOpen(false, changeDetails(REASONS.escapeKey, "keydown"));
+		flushSync();
+		popover.store.popup.setOpen(true, changeDetails(REASONS.imperativeAction, "none"));
+		await popover.settle();
+		expect(popover.at()).toBe(popover.first);
+		popover.store.popup.setOpen(false, changeDetails(REASONS.escapeKey, "keydown"));
+		flushSync();
+		moveFocus(popover.platform, popover.elsewhere);
+		await popover.settle();
 		expect(popover.at()).toBe(popover.elsewhere);
 	});
 });

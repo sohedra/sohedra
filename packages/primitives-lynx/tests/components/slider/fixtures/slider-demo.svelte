@@ -15,15 +15,20 @@
 		defaultValue = 0,
 		thumb = {},
 		direction,
+		validate,
 		...root
-	}: SliderRootProps & { thumb?: SliderThumbProps; direction?: "ltr" | "rtl" } = $props();
+	}: SliderRootProps & {
+		thumb?: SliderThumbProps;
+		direction?: "ltr" | "rtl";
+		validate?: () => null;
+	} = $props();
 
 	let sent = $state("nothing");
 	const thumbs = $derived([value ?? defaultValue].flat().length);
 </script>
 
 <Form onFormSubmit={(values) => (sent = JSON.stringify(values))}>
-	<Field.Root name="volume">
+	<Field.Root name="volume" validationMode="onBlur" {validate}>
 		<DirectionProvider {direction}>
 			<Slider.Root data-testid="root" bind:value {defaultValue} {...root}>
 				<Slider.Label data-testid="label"><text>Volume</text></Slider.Label>
