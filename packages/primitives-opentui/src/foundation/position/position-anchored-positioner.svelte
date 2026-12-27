@@ -50,6 +50,8 @@
 		defaultAnchor?: PositionerAnchor | null | undefined;
 		/** Whether the internal backdrop of a modal popup is rendered. */
 		backdrop?: boolean | undefined;
+		/** What the internal backdrop leaves out: a menubar, which still takes the mouse. */
+		backdropCutout?: OpenTUIElement | null | undefined;
 		ref?: OpenTUIElement | null | undefined;
 		user: PartUserProps<State> & AnchoredPositionerPlacement;
 	}
@@ -65,6 +67,7 @@
 		capsHeight = false,
 		defaultAnchor,
 		backdrop = false,
+		backdropCutout,
 		ref = $bindable(null),
 		user,
 	}: Props = $props();
@@ -146,7 +149,7 @@
 	});
 </script>
 
-{#if backdrop}<PopupInternalBackdrop />{/if}
+{#if backdrop}<PopupInternalBackdrop cutout={backdropCutout} />{/if}
 <Part
 	bind:ref
 	state={stateOf(positioner)}

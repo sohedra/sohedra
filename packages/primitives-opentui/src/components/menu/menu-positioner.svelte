@@ -58,6 +58,7 @@
 	keepMounted={portal.keepMounted}
 	capsHeight
 	backdrop={menu.internalBackdropMounted}
+	backdropCutout={rules.backdropCutout(null)}
 	join={(nodeId) => menu.joinPopupTree(nodeId)}
 	defaultAnchor={atPoint && { cursorBox: { ...atPoint.anchor, width: 1, height: 1 } }}
 	{shift}

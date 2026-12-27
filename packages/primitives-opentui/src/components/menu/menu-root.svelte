@@ -19,6 +19,7 @@
 	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
 	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
 	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
+	import { MenubarContext } from "../menubar/menubar-context.js";
 	import { MenuParentContext, MenuRootContext } from "./menu-context.js";
 	import type { MenuRootProps } from "./menu-types.js";
 
@@ -45,9 +46,11 @@
 
 	// 2. Store and context
 	const direction = DirectionContext.current();
-	// Menu.SubmenuRoot or ContextMenu.Root names this Root's parent; any other is a menu of its own. Its
-	// descendants start afresh.
-	const parent: MenuParent<OpenTUITypes> = MenuParentContext.getOr(null) ?? { type: undefined };
+	// Menu.SubmenuRoot or ContextMenu.Root names this Root's parent; a Root inside a menubar is its child,
+	// and any other is a menu of its own. Its descendants start afresh.
+	const menubar = MenubarContext.getOr(null);
+	const parent: MenuParent<OpenTUITypes> =
+		MenuParentContext.getOr(null) ?? (menubar ? { type: "menubar", menubar } : { type: undefined });
 	MenuParentContext.set(null);
 	const parentNodeId = PopupNodeContext.getOr(null);
 	const deps = usePopupRootDeps(sohedraId(uid, "popup"));

@@ -3,7 +3,7 @@
   A box that opens the menu when pressed. Renders a `<box>` element.
 -->
 <script lang="ts" generics="Payload = unknown">
-	import type { KeyEvent } from "@opentui/core";
+	import type { KeyEvent, MouseEvent } from "@opentui/core";
 	import {
 		createChangeEventDetails,
 		makeEventPreventable,
@@ -20,7 +20,10 @@
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
 	import { typeaheadKeyDown } from "../../foundation/collection/index.js";
+	import { useRovingFocusItem } from "../../foundation/composite/index.js";
+	import { useFocusOpen } from "../../foundation/focus/index.js";
 	import {
+		attachmentProps,
 		mergePropsN,
 		Part,
 		type OpenTUITypes,
@@ -29,6 +32,7 @@
 	import { listTriggerKeyDown } from "../../foundation/list/index.js";
 	import { PopupNodeContext, PopupTreeContext } from "../../foundation/popup-base/index.js";
 	import { usePopupTrigger } from "../../foundation/popup/index.js";
+	import { MenubarContext, MenubarKeyRelayContext } from "../menubar/menubar-context.js";
 	import { MenuRootContext } from "./menu-context.js";
 	import type { MenuTriggerProps } from "./menu-types.js";
 
@@ -50,6 +54,8 @@
 
 	// 2. Store and context
 	const root = MenuRootContext.getOr(null);
+	const menubar = MenubarContext.getOr(null);
+	const menubarKeyRelay = MenubarKeyRelayContext.getOr(null) ?? undefined;
 	// Where the trigger renders in the popup tree: an open menu's node follows it there.
 	const treeLocation = {
 		tree: PopupTreeContext.getOr(null),
@@ -60,7 +66,7 @@
 	// The trigger's menu is read from its handle before the menu's facts can be.
 	const store = new MenuTriggerStore<OpenTUITypes>(() => ({ id, disabled, openOnHover, delay }), {
 		menu: () => menu,
-		menubar: null,
+		menubar,
 	});
 	const isDisabled = $derived(store.disabled);
 	const hoverOpens = $derived(store.hoverOpens);
@@ -83,6 +89,8 @@
 					delay,
 					closeDelay,
 					treeLocation,
+					menubar,
+					keyRelay: menubarKeyRelay,
 				};
 			},
 			get hover() {
@@ -93,7 +101,26 @@
 	);
 	const menu: MenuRootView<OpenTUITypes> = $derived(trigger.store);
 	const mountedByThis = $derived(store.mountedByThis);
-	const button = useButton(() => ({ disabled: isDisabled }));
+	const button = useButton(() => ({
+		disabled: isDisabled,
+		composite: menubar !== null ? true : undefined,
+	}));
+	// Moving between a menubar's triggers while one of its menus is open.
+	const focusOpen = useFocusOpen(() => ({
+		popup: menu.popup,
+		enabled: store.focusOpens,
+		delay: 0,
+		triggerElement: trigger.element,
+	}));
+	// In a menubar, the trigger is an item of the menubar's roving tab stop.
+	const { rovingEntry } = store;
+	const rovingItem =
+		menubar && rovingEntry
+			? useRovingFocusItem({ roving: menubar.roving, entry: rovingEntry }, () => ({
+					disabled: isDisabled,
+					label: undefined,
+				}))
+			: null;
 
 	// 4. Own wiring
 	const { events } = usePlatform();
@@ -117,14 +144,23 @@
 		});
 	}
 	const own = mergePropsN([
+		rovingItem ? { ...rovingItem.props, ...attachmentProps(rovingItem.attach) } : undefined,
+		focusOpen.props,
 		trigger.props,
 		{
 			onKeyDown,
 			onFocus: () => menu.listNavigation.triggerFocus(events.none()),
 			// A press highlights no item as it opens the menu, unlike a key.
 			onMouseDown: () => menu.listNavigation.triggerPointer(false),
-			onMouseMove() {
+			onMouseMove(event: MouseEvent) {
 				if (mountedByThis) menu.pointerMoved(false);
+				const { element } = trigger;
+				if (!element || !store.hoverFocuses()) return;
+				// In a menubar with a menu open, the mouse over another trigger opens its menu. The focus alone
+				// opens it only after a key.
+				element.focus();
+				if (menu.popup.open) return;
+				menu.popup.setOpen(true, createChangeEventDetails(REASONS.triggerFocus, event, element));
 			},
 		},
 	]);

@@ -11,6 +11,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -25,7 +26,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -44,6 +44,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -58,7 +59,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -77,6 +77,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -91,7 +92,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -110,6 +110,7 @@ Dialog       │  (o) Small
 Drawer       │  ( ) Medium, sold out
 Form         │  ( ) Large
 Menu         │  Small
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -124,7 +125,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -143,6 +143,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -157,7 +158,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -176,6 +176,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -190,7 +191,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -209,6 +209,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -223,7 +224,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -242,6 +242,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -256,7 +257,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -275,6 +275,7 @@ Dialog       │  [ ] I accept the terms
 Drawer       │
 Form         │  Send  Clear
 Menu         │  Nothing sent
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -289,7 +290,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -308,6 +308,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -323,6 +324,38 @@ Toggle       │
 Toolbar      │
 Tooltip      │
              │
+             │
+             │
+             │
+             │"
+`;
+
+exports[`draws the Menubar demo 1`] = `
+"Accordion    │  File Edit View
+Autocomplete │  Last: none
+Button       │
+Checkbox     │
+Combobox     │
+Context menu │
+Dialog       │
+Drawer       │
+Form         │
+Menu         │
+Menubar      │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
              │
              │
              │
@@ -341,6 +374,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -355,7 +389,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -374,6 +407,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -388,7 +422,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -407,6 +440,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -421,7 +455,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -440,6 +473,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -454,7 +488,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -473,6 +506,7 @@ Dialog       │  Storage, in GB
 Drawer       │
 Form         │  1,234.5
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -487,7 +521,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -506,6 +539,7 @@ Dialog       │  Message 6
 Drawer       │  ▼ more
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -520,7 +554,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -539,6 +572,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -553,7 +587,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -572,6 +605,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -586,7 +620,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -605,6 +638,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -619,7 +653,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -638,6 +671,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -652,7 +686,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -671,6 +704,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -685,7 +719,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -704,6 +737,7 @@ Dialog       │  Align: left
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -718,7 +752,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -737,6 +770,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -751,7 +785,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -770,6 +803,7 @@ Dialog       │
 Drawer       │
 Form         │
 Menu         │
+Menubar      │
 Number       │
 OTP          │
 Password     │
@@ -784,7 +818,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │

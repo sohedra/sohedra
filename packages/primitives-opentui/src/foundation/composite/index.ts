@@ -6,4 +6,4 @@ export type {
 	RovingFocusItemView,
 } from "./composite-types.js";
 export { CompositeRootContext } from "./composite-context.js";
-export { useRovingFocusItem } from "./composite-roving-item.js";
+export { moveRovingFocus, useRovingFocusItem } from "./composite-roving-item.js";

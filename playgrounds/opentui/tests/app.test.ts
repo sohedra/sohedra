@@ -55,6 +55,7 @@ it.each([
 	"Drawer",
 	"Form",
 	"Menu",
+	"Menubar",
 	"Number",
 	"OTP",
 	"Password",

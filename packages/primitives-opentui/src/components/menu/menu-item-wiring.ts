@@ -22,6 +22,8 @@ export function menuKeyDown(menu: MenuRootView<OpenTUITypes>): (event: KeyEvent)
 		typeaheadKeyDown(menu, event);
 		// Also for a key that typed: the list learns that the keys lead, and scrolls to what they find.
 		listPopupKeyDown(menu, event);
+		// A menubar's menus, submenus included, hand it the keys they leave.
+		if (!event.defaultPrevented) menu.keyRelay?.(event);
 	};
 }
 

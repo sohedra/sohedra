@@ -24,7 +24,7 @@ Which primitives package has which component, made from their `src/components/` 
 | form               | yes    | yes   | yes    | yes       |
 | input              |        | yes   | yes    | yes       |
 | menu               | yes    | yes   | yes    | yes       |
-| menubar            | yes    | yes   |        |           |
+| menubar            | yes    | yes   |        | yes       |
 | meter              | yes    | yes   | yes    | yes       |
 | navigation-menu    | yes    | yes   |        |           |
 | number-field       | yes    | yes   | yes    | yes       |

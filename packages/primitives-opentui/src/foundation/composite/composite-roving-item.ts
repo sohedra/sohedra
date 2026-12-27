@@ -1,14 +1,29 @@
 import type { KeyEvent, Renderable } from "@opentui/core";
+import type { CaretPosition, RovingFocus } from "@sohedra/primitives-core/foundation/composite";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import { attachCollectionItem } from "../collection/index.js";
-import { skipInTabOrder } from "../kernel/index.js";
+import { type OpenTUITypes, skipInTabOrder } from "../kernel/index.js";
 import { readMove } from "../move/index.js";
 import type {
 	RovingFocusItem,
 	RovingFocusItemOptions,
 	RovingFocusItemView,
 } from "./composite-types.js";
+
+/** Moves focus from the highlighted item to the one `key` leads to. Returns whether it did. */
+export function moveRovingFocus<Metadata>(
+	roving: RovingFocus<OpenTUITypes, Metadata>,
+	key: KeyEvent,
+	caret: CaretPosition | null = null,
+): boolean {
+	const move = readMove(key);
+	const index = move && roving.move(move, { textInput: caret });
+	if (index == null) return false;
+	key.preventDefault();
+	roving.collection.elementAt(index)?.focus();
+	return true;
+}
 
 /**
  * An item of a roving tab stop: its box registers with the tab stop's collection, takes the tab
@@ -22,13 +37,8 @@ export function useRovingFocusItem<Metadata>(
 	const { roving, entry } = item;
 	const register = attachCollectionItem(entry, options);
 
-	function onKeyDown(key: KeyEvent) {
-		const move = readMove(key);
-		const index = move && roving.move(move, { textInput: options().caret?.() ?? null });
-		if (index == null) return;
-		key.preventDefault();
-		roving.collection.elementAt(index)?.focus();
-	}
+	const onKeyDown = (key: KeyEvent) =>
+		void moveRovingFocus(roving, key, options().caret?.() ?? null);
 
 	function attach(element: OpenTUIElement) {
 		register(element);
