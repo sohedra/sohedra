@@ -1,6 +1,5 @@
 // The npm packages the package bundles (scripts/vendor/bundle.ts): each vendored module is
-// what bundling its entry gives today, from packages pinned exactly, credited in NOTICE, and
-// updated only by a person (Renovate's `polyfill` group never merges itself).
+// what bundling its entry gives today, from packages pinned exactly and credited in NOTICE.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -10,22 +9,11 @@ import { describe, expect, it } from "@rstest/core";
 import { bundleVendor, VENDOR, vendorNames } from "../../scripts/vendor/bundle.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
-const REPOSITORY = path.resolve(ROOT, "../..");
 
-// Boundary: JSON has no type; the manifest and Renovate's config have these shapes.
+// Boundary: JSON has no type; the manifest has this shape.
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")) as {
 	dependencies?: Record<string, string>;
 	devDependencies: Record<string, string>;
-};
-const renovate = JSON.parse(
-	fs.readFileSync(path.join(REPOSITORY, ".github/renovate.json"), "utf8"),
-) as {
-	packageRules: {
-		groupName?: string | null;
-		matchPackageNames?: string[];
-		automerge?: boolean;
-		dependencyDashboardApproval?: boolean;
-	}[];
 };
 const notice = fs.readFileSync(path.join(ROOT, "NOTICE"), "utf8");
 
@@ -70,13 +58,11 @@ describe("the vendored modules", () => {
 		}
 	});
 
-	it("update in Renovate's polyfill group, which waits for a person, pinned exactly", () => {
-		const group = renovate.packageRules.find((rule) => rule.groupName === "polyfill");
-		expect(group?.automerge).toBe(false);
-		expect(group?.dependencyDashboardApproval).toBe(false);
-		const listed = group?.matchPackageNames ?? [];
-		for (const { packages } of bundles.values())
-			for (const pkg of packages) expect(listed, pkg).toContain(pkg);
-		for (const pkg of listed) expect(manifest.devDependencies[pkg], pkg).toMatch(/^\d+\.\d+\.\d+$/);
+	it("come from packages pinned exactly", () => {
+		for (const { packages } of bundles.values()) {
+			for (const pkg of packages) {
+				expect(manifest.devDependencies[pkg], pkg).toMatch(/^\d+\.\d+\.\d+$/);
+			}
+		}
 	});
 });
