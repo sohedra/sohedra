@@ -10,11 +10,11 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -33,11 +33,11 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -56,11 +56,11 @@ OTP        │
 Password   │  (o) Small
 Popover    │  ( ) Medium, sold out
 Progress   │  ( ) Large
-Switch     │  Small
+Slider     │  Small
+Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -79,11 +79,11 @@ OTP        │
 Password   │  [ ] I accept the terms
 Popover    │
 Progress   │  Send  Clear
-Switch     │  Nothing sent
+Slider     │  Nothing sent
+Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -102,11 +102,11 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -125,11 +125,11 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -148,11 +148,11 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -171,11 +171,11 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -194,11 +194,34 @@ OTP        │  └─────┘
 Password   │  Storage, in GB
 Popover    │
 Progress   │  1,234.5
+Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
            │
+           │
+           │
+           │
+           │
+           │"
+`;
+
+exports[`draws the Slider demo 1`] = `
+"Accordion  │  Price                   20 – 70
+Button     │        █              █
+Checkbox   │
+Form       │
+Number     │
+OTP        │
+Password   │
+Popover    │
+Progress   │
+Slider     │
+Switch     │
+Tabs       │
+Toggle     │
+Toolbar    │
            │
            │
            │
@@ -217,11 +240,11 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -240,11 +263,11 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -263,11 +286,11 @@ OTP        │  └──────┘└────────┘└──�
 Password   │  Align: left
 Popover    │
 Progress   │
+Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -286,11 +309,11 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │

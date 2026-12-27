@@ -9,6 +9,7 @@
 	import type { LynxTouchEvent } from "@sohedra/svelte-lynx";
 
 	import { Part, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { SLIDE_ANGLES } from "../../foundation/press/index.js";
 	import { numberFieldStateMapping } from "./number-field-attributes.js";
 	import { NumberFieldRootContext } from "./number-field-context.js";
 	import type { NumberFieldScrubAreaProps } from "./number-field-types.js";
@@ -29,18 +30,6 @@
 
 	// 4. Own wiring
 	let last = { x: 0, y: 0 };
-	/** The angles of a slide the area keeps from a scroll-view around it, on its own axis. */
-	const SLIDES: Record<"horizontal" | "vertical", [number, number][]> = {
-		horizontal: [
-			[-45, 45],
-			[135, 180],
-			[-180, -135],
-		],
-		vertical: [
-			[45, 135],
-			[-135, -45],
-		],
-	};
 	const placeOf = ({ touches, changedTouches }: LynxTouchEvent) => {
 		const touch = touches[0] ?? changedTouches[0];
 		// Whole pixels: a part of one would step by a part of a step.
@@ -73,7 +62,7 @@
 	bind:ref
 	state={numberField.state}
 	attrs={numberFieldStateMapping}
-	consume-slide-event={SLIDES[scrub.direction]}
+	consume-slide-event={SLIDE_ANGLES[scrub.direction]}
 	{ontouchstart}
 	{ontouchmove}
 	{ontouchend}

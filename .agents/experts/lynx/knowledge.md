@@ -41,6 +41,9 @@ guess.
   4.1, and macOS and Windows 3.7; the event carries `key`, `repeat`, `altKey`, `shiftKey`, `ctrlKey`
   and `metaKey` (the modifiers marked `@PC`). Read from `@lynx-js/types` 4.4.2, not measured.
 - An event's `timestamp` is wall-clock milliseconds.
+- A touch's `identifier` is another number in each event of the same finger on Android: it tells no
+  fingers apart. A thumb the background moves follows one the main thread moves by about 23 ms (one
+  Android 16 phone, Lynx 4.3, 2026-12-27).
 - Focus: there's no `activeElement` query. On mobile only `<input>` and `<textarea>` send `focus`
   and `blur`, as custom events that neither bubble nor capture and carry no `relatedTarget`; moving
   focus is async (from the background thread it lands after the patch's flush plus 2 frames). A host
@@ -67,6 +70,8 @@ guess.
   by 12 turned 45° reads 17 by 17; iOS simulator, 2026-12-14).
 - Android draws a view that isn't fully opaque through a layer the size of its box, cutting off
   children outside it during a fade; `overlap={false}` (Android only) turns that off.
+- A `z-index` written on a view under the finger drew it at the top of the page and ended its touch
+  events (the same phone, seen once, not looked into).
 - A main-thread `setStyleProperty("--x", …)` is dropped; `setStyleProperty("transform", …)` works.
 - `height: inherit` gives 0; `height: 100%` under a pixel-high parent fills. On iOS a column flex
   parent with `height: 0; overflow: hidden` gives a shrinkable child 0 height (Android gives its

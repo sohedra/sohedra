@@ -1,5 +1,6 @@
 {
 	"mirror": {
+		"src/components/slider/slider-measure.ts": "The web measures in slider-thumb-elements, with the thumbs' range inputs.",
 		"src/foundation/dismiss/dismiss-close-request.ts": "Only Lynx's overlay asks its popup to close: the web and a terminal hear Escape.",
 		"src/foundation/form/form-value-control.ts": "The web's uses runes, and so is named `.svelte.ts`.",
 		"src/foundation/kernel/kernel-english-number.ts": "Only Lynx has no Intl.",
@@ -8,7 +9,8 @@
 		"src/foundation/kernel/kernel-locale.svelte.ts": "Only Lynx has no Intl, so only there an app sets the formatter.",
 		"src/foundation/kernel/kernel-tap.ts": "The binding gives each handler its own event object; this makes one tap one object again.",
 		"src/foundation/portal/portal-cover.ts": "Only Lynx's overlay starts at the screen's top while the page may start lower: this is the size that covers the screen.",
-		"src/foundation/presence/presence-animations.ts": "A terminal has no animations to wait for."
+		"src/foundation/presence/presence-animations.ts": "A terminal has no animations to wait for.",
+		"src/foundation/press/press-slide-angles.ts": "Only a phone's scroll-view takes a finger's slide from the part it began on."
 	},
 	"coverage": {
 		"accordion": {
@@ -69,6 +71,13 @@
 		},
 		"separator": {
 			"fixture:demo": "Separator has only the part contract, whose harness renders it."
+		},
+		"slider": {
+			"part:root": "Tested through the slider: slider-control, slider-thumb, and the part contract in slider.conformance.",
+			"part:label": "Tested through the slider: slider-control, slider-thumb, and the part contract in slider.conformance.",
+			"part:value": "Tested through the slider: slider-control, slider-thumb, and the part contract in slider.conformance.",
+			"part:track": "Tested through the slider: slider-control, slider-thumb, and the part contract in slider.conformance.",
+			"part:indicator": "Tested through the slider: slider-control, slider-thumb, and the part contract in slider.conformance."
 		},
 		"toolbar": {
 			"part:group": "Toolbar's parts are one row together: toolbar-root, toolbar.keyboard, and the part contract in toolbar.conformance.",

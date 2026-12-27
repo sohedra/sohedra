@@ -20,6 +20,7 @@ export * from "./components/progress/index.js";
 export * from "./components/radio-group/index.js";
 export * from "./components/radio/index.js";
 export * from "./components/separator/index.js";
+export * from "./components/slider/index.js";
 export * from "./components/switch/index.js";
 export * from "./components/tabs/index.js";
 export * from "./components/toggle-group/index.js";

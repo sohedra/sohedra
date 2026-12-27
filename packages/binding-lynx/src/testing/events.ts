@@ -20,7 +20,8 @@ const NO_KEY = {
 	metaKey: false,
 };
 
-const TOUCH_ID = 0;
+/** Android names a finger anew with every event. */
+let touchId = 0;
 
 /** Sends one event from Lynx, and waits until the page has settled. */
 async function fire(element: ScreenElement, name: string, detail: object = {}): Promise<void> {
@@ -212,7 +213,7 @@ function centerOf(element: ScreenElement): { x: number; y: number } {
 
 function touchesAt(element: ScreenElement, name: string): object {
 	const { x, y } = centerOf(element);
-	const touch = { identifier: TOUCH_ID, x, y, pageX: x, pageY: y, clientX: x, clientY: y };
+	const touch = { identifier: touchId++, x, y, pageX: x, pageY: y, clientX: x, clientY: y };
 	const hasLeft = name === "touchend" || name === "touchcancel" || name === "tap";
 	return { touches: hasLeft ? [] : [touch], changedTouches: [touch] };
 }

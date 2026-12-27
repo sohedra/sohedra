@@ -10,6 +10,10 @@ function setup(initial: { slider?: boolean; thumb?: boolean; values?: number[] }
 	// The slider fields the thumb reads.
 	const slider = $state({
 		disabled: initial.slider ?? false,
+		min: 0,
+		max: 200,
+		active: -1,
+		lastUsedThumbIndex: -1,
 		values: initial.values ?? [50],
 		thumbs: new OrderedItems({ order: createFakePlatform().order }),
 		get state() {
@@ -51,5 +55,28 @@ describe("SliderThumbStore", () => {
 		const single = setup({ values: [50] });
 		single.props.index = 3;
 		expect(single.thumb.index).toBe(0);
+	});
+
+	it("knows its value, and where that is in the range", () => {
+		const { slider, thumb } = setup({ values: [50] });
+		expect(thumb.value).toBe(50);
+		expect(thumb.percent).toBe(25);
+		slider.values = [150];
+		expect(thumb.percent).toBe(75);
+	});
+
+	it("is on top while it is active, and in a range over the others once it was used", () => {
+		const { slider, thumb, thumb2 } = setup({ values: [20, 60] });
+		const second = thumb2();
+		expect(second.zIndex).toBeUndefined();
+		slider.lastUsedThumbIndex = 1;
+		expect([thumb.zIndex, second.zIndex]).toEqual([undefined, 1]);
+		slider.active = 0;
+		expect([thumb.zIndex, second.zIndex]).toEqual([2, 1]);
+		const single = setup();
+		single.slider.lastUsedThumbIndex = 0;
+		expect(single.thumb.zIndex).toBeUndefined();
+		single.slider.active = 0;
+		expect(single.thumb.zIndex).toBe(1);
 	});
 });

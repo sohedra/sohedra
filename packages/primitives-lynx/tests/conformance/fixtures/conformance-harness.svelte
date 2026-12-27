@@ -23,6 +23,7 @@
 	import ProgressWrapper from "../../components/progress/fixtures/progress-wrapper.svelte";
 	import RadioGroupWrapper from "../../components/radio-group/fixtures/radio-group-wrapper.svelte";
 	import RadioWrapper from "../../components/radio/fixtures/radio-wrapper.svelte";
+	import SliderWrapper from "../../components/slider/fixtures/slider-wrapper.svelte";
 	import SwitchThumbWrapper from "../../components/switch/fixtures/switch-thumb-wrapper.svelte";
 	import TabsWrapper from "../../components/tabs/fixtures/tabs-wrapper.svelte";
 	import ToolbarWrapper from "../../components/toolbar/fixtures/toolbar-wrapper.svelte";
@@ -43,6 +44,7 @@
 		radio: RadioWrapper,
 		"radio-group": RadioGroupWrapper,
 		"number-field": NumberFieldWrapper,
+		slider: SliderWrapper,
 		"otp-field": OtpFieldWrapper,
 		"password-field": PasswordFieldWrapper,
 		popover: PopoverWrapper,

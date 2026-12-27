@@ -7,6 +7,8 @@
 		"src/components/number-field/number-field-input-focus.ts": "Only the web places the caret as it focuses the input.",
 		"src/components/number-field/number-field-scrub-area-cursor.svelte": "Only the web locks the pointer and draws a cursor of its own.",
 		"src/components/number-field/number-field-scrub-area-viewport.ts": "Only the web locks the pointer and draws a cursor of its own.",
+		"src/components/slider/slider-thumb-elements.ts": "Only the web's thumbs hold a range input; the others measure in slider-measure.",
+		"src/components/slider/slider-thumb-script.ts": "Only the web renders on a server, whose thumbs a script places.",
 		"src/components/tabs/tabs-indicator-script.ts": "The DOM's own: no other platform has this API.",
 		"src/components/tabs/tabs-list-layout.svelte.ts": "Only the web watches each tab: Lynx pushes the boxes it lays out, and a terminal's root reports each new layout, which Tabs.List hears itself.",
 		"src/foundation/collection/collection-markers.ts": "Data attributes mark an item on the web; a Lynx or terminal part passes the same facts to its registration.",

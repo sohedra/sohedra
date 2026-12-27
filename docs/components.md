@@ -38,7 +38,7 @@ Which primitives package has which component, made from their `src/components/` 
 | scroll-area        | yes    | yes   |        |           |
 | select             | yes    | yes   |        |           |
 | separator          | yes    | yes   | yes    | yes       |
-| slider             | yes    | yes   |        |           |
+| slider             | yes    | yes   | yes    | yes       |
 | switch             | yes    | yes   | yes    | yes       |
 | tabs               | yes    | yes   | yes    | yes       |
 | toast              | yes    | yes   |        |           |
