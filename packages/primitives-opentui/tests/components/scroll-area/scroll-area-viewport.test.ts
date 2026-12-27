@@ -34,15 +34,30 @@ describe("ScrollArea.Viewport", () => {
 		expect(await state()).toContain("scrolling");
 	});
 
-	it("is a stop for Tab only while something overflows", async () => {
-		const full = await draw();
-		full.setup.mockInput.pressTab();
-		await full.state();
-		expect(full.setup.renderer.currentFocusedRenderable?.id).toBe("viewport");
-		const short = await draw({ rows: 3 });
-		expect(await short.state()).toBe("nothing");
-		short.setup.mockInput.pressTab();
-		await short.state();
-		expect(short.setup.renderer.currentFocusedRenderable).toBeNull();
+	it("goes on showing it through a slow drag of the scrollbar", async () => {
+		const { setup, state } = await draw();
+		await setup.mockMouse.pressDown(59, 0);
+		await setup.mockMouse.moveTo(59, 1);
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		expect(await state()).not.toContain("scrolling");
+		await setup.mockMouse.moveTo(59, 3);
+		expect(await state()).toContain("scrolling");
+		await setup.mockMouse.release(59, 3);
+	});
+
+	it("is a stop for Tab only while something overflows, and keeps the focus it has", async () => {
+		const { setup, state } = await draw();
+		const { renderer, mockInput } = setup;
+		const more = renderer.root.findDescendantById("more")!;
+		mockInput.pressTab();
+		await state();
+		expect(renderer.currentFocusedRenderable?.id).toBe("viewport");
+		await setup.mockMouse.click(more.x, more.y);
+		expect(await state()).toBe("nothing");
+		expect(renderer.currentFocusedRenderable?.id).toBe("viewport");
+		renderer.currentFocusedRenderable!.blur();
+		mockInput.pressTab();
+		await state();
+		expect(renderer.currentFocusedRenderable).toBeNull();
 	});
 });

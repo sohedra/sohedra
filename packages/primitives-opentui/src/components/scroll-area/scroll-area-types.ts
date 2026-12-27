@@ -28,7 +28,8 @@ export interface ScrollAreaRootProps extends SohedraComponentProps<
 
 /**
  * The props of ScrollArea.Viewport. It is a stop for Tab only while something in it
- * overflows.
+ * overflows. Pad it with its own `padding`: OpenTUI doesn't tell the one in `viewportOptions`, which
+ * isn't counted in what overflows.
  */
 export interface ScrollAreaViewportProps extends SohedraComponentProps<
 	Omit<OpenTUIElements["scrollbox"], "focusable">,
