@@ -122,6 +122,7 @@
 		"src/foundation/list/list-trigger-press.svelte.ts": "A page opens a list on the way down and hears the release; elsewhere a press is whole.",
 		"src/foundation/popup-base/popup-base-markers.ts": "Data attributes mark what is outside an open popup on the web; Lynx and the terminal find none by attribute.",
 		"src/foundation/popup/popup-pointer-bounds.ts": "todo: opening on hover, which neither platform has yet.",
+		"src/foundation/portal/portal-context.ts": "A Lynx layer's context is popup-base's, as placing a popup reads it too.",
 		"src/foundation/portal/portal-elements.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/portal/portal-focus.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/portal/portal-move.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",

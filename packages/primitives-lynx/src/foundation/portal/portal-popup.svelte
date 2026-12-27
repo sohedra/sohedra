@@ -8,7 +8,7 @@
 
 	import { requestClose } from "../dismiss/index.js";
 	import { coverSize, isPhone, Part } from "../kernel/index.js";
-	import { PortalLayerContext } from "./portal-context.js";
+	import { PopupLayerContext } from "../popup-base/index.js";
 	import type { PortalPopupProps } from "./portal-types.js";
 
 	let {
@@ -43,9 +43,12 @@
 
 	const after = $derived({ "event-through": phone || isPassive || undefined });
 
-	PortalLayerContext.set({
+	PopupLayerContext.set({
 		get element() {
 			return ref;
+		},
+		get isInPage() {
+			return isInPage;
 		},
 	});
 </script>

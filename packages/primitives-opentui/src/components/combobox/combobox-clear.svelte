@@ -40,7 +40,10 @@
 	// 4. Own wiring
 	/** Clears the input, the selection and the highlight. The input keeps focus, or takes it. */
 	function onPress(event: PressEvent) {
-		if (clear.press(event)) combobox.elements.input?.focus();
+		if (!clear.press(event)) return;
+		// An input in the closed popup isn't on the screen: the trigger stands for it.
+		const { popup, elements, focusElement } = combobox;
+		(popup.open ? elements.input : focusElement)?.focus();
 	}
 	// The combobox reads the button: a press on it isn't outside the combobox.
 	const attachment = attachmentProps((element) => {

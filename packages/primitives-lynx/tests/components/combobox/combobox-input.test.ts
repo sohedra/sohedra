@@ -1,0 +1,86 @@
+// Combobox.Input on Lynx: text an input method composes, the confirm key, and where its popup lies.
+import { fireEvent, hostApp, render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
+import { describe, expect, it } from "vitest";
+
+import ComboboxDemo from "./fixtures/combobox-demo.svelte";
+import ComboboxInDialog from "./fixtures/combobox-in-dialog.svelte";
+
+const byId = (id: string) => screen.getByTestId(id);
+const tap = (id: string) => userEvent.tap(byId(id));
+const input = (value: string, isComposing: boolean) =>
+	fireEvent(byId("input"), "input", { value, isComposing });
+const listed = () =>
+	["Ankara", "Berlin", "Bologna"].filter((id) => screen.queryAllByTestId(id).length > 0);
+
+async function draw(
+	props: Record<string, unknown> = {},
+	systemInfo: { platform?: "iOS" | "macOS" } = {},
+) {
+	const log: string[] = [];
+	await render(ComboboxDemo, { systemInfo, props: { log, ...props } });
+	return log;
+}
+
+describe("Combobox.Input", () => {
+	it("filters by a composed text that is taken over as it was", async () => {
+		await draw({}, { platform: "iOS" });
+		await input("be", true);
+		expect(listed()).toEqual(["Ankara", "Berlin", "Bologna"]);
+		await input("be", false);
+		expect(listed()).toEqual(["Berlin"]);
+	});
+
+	it("shows the item taken in the middle of a composition", async () => {
+		await draw({}, { platform: "iOS" });
+		const written: unknown[] = [];
+		hostApp.answer("setValue", (params) => void written.push(params));
+		await input("be", true);
+		await tap("Berlin");
+		await fireEvent(byId("input"), "blur");
+		expect(written).toContainEqual({ value: "Berlin" });
+	});
+
+	it("submits no form from inside the popup", async () => {
+		const log = await draw({ isInside: true, defaultValue: "Berlin" });
+		await tap("trigger");
+		await input("zz", false);
+		await fireEvent(byId("input"), "confirm", { value: "zz" });
+		expect(log).toEqual(["true:trigger-press", "false:none"]);
+	});
+
+	it("only takes the item on a desktop's Enter, which confirms the text too", async () => {
+		const log = await draw({ autoHighlight: true }, { platform: "macOS" });
+		await input("be", false);
+		await fireEvent(byId("input"), "keydown", { key: "Enter" });
+		await fireEvent(byId("input"), "confirm", { value: "Berlin" });
+		expect(log).toEqual(["true:input-change", '"Berlin":item-press', "false:item-press"]);
+	});
+
+	it("places its popup by the page's place on the screen", async () => {
+		await draw();
+		// A native bar of 30 lies above the page.
+		const below = { left: 24, top: 90, width: 342, height: 48 };
+		const boxes: Record<string, object> = {
+			page: { left: 0, top: 30, width: 390, height: 800 },
+			portal: { left: 0, top: 30, width: 0, height: 0 },
+			group: below,
+			positioner: { left: 0, top: 30, width: 342, height: 200 },
+		};
+		hostApp.answer(
+			"boundingClientRect",
+			(_, element) => boxes[String(element.attribute("data-testid"))],
+		);
+		await fireEvent.layout(byId("page"), { left: 0, top: 0, width: 390, height: 800 });
+		await fireEvent.layout(byId("group"), { left: 24, top: 60, width: 342, height: 48 });
+		await tap("input");
+		await fireEvent.layout(byId("positioner"), { left: 0, top: 0, width: 342, height: 200 });
+		await expect.poll(() => byId("positioner").style("top")).toBe("108px");
+	});
+
+	it("draws its popup in the dialog around it, also written after that", async () => {
+		await render(ComboboxInDialog, { props: { isInputLast: true } });
+		const ids: unknown[] = [];
+		for (let at = byId("popup").parent; at; at = at.parent) ids.push(at.attribute("data-testid"));
+		expect(ids).toContain("dialog-portal");
+	});
+});

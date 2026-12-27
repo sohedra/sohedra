@@ -23,7 +23,11 @@
 		type StateAttributesMapping,
 		type LynxTypes,
 	} from "../kernel/index.js";
-	import { PopupInternalBackdrop, PopupNodeContext } from "../popup-base/index.js";
+	import {
+		PopupInternalBackdrop,
+		PopupLayerContext,
+		PopupNodeContext,
+	} from "../popup-base/index.js";
 	import { useAnimations } from "../presence/index.js";
 	import { usePositioner } from "./position-positioner.svelte.js";
 	import type { AnchoredPositionerPlacement, PositionerAnchor } from "./position-types.js";
@@ -91,6 +95,7 @@
 		shift,
 	});
 	const parentNodeId = PopupNodeContext.getOr(null);
+	const layer = PopupLayerContext.getOr(null);
 	// A popup without a tree (a tooltip) isn't a node: popups nested in it join the enclosing one.
 	if (view.tree) {
 		PopupNodeContext.set(fixed.nodeId);
@@ -113,6 +118,7 @@
 			placement: asked,
 			anchor: user.anchor ?? defaultAnchor,
 			disableAnchorTracking: user.disableAnchorTracking ?? false,
+			around: layer?.isInPage ? layer.element : undefined,
 		}),
 		{ popup: view },
 	);
