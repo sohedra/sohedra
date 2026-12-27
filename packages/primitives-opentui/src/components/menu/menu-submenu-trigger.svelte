@@ -130,6 +130,8 @@
 				eventType: "click",
 				keyboardClick: "name" in event,
 			});
+			// Into the field of one that hover opened; one that opens now takes focus itself.
+			if (next) submenu!.filter?.inputElement?.focus();
 		});
 	}
 	/** A key that opens the submenu, or types in it; any other is the parent menu's. */

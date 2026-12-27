@@ -6,6 +6,7 @@ import type { MenuItemStore, MenuRootView } from "@sohedra/primitives-core/menu"
 
 import { type PressEvent, useButton } from "../../foundation/button/index.js";
 import { textOf, typeaheadKeyDown } from "../../foundation/collection/index.js";
+import { useFilterItem } from "../../foundation/filter/index.js";
 import { onMouseArrival } from "../../foundation/hover/index.js";
 import {
 	attachmentProps,
@@ -52,20 +53,14 @@ export function useMenuItemWiring(
 		return options().label ?? (box ? textOf(box) : undefined);
 	};
 	const itemPress = useItemPress(() => ({ disabled: item.disabled }));
-	// In a filterable menu the item renders while the query keeps it, by its name, which is kept while it
-	// is filtered out. The input has focus: Enter in it presses the highlighted item.
+	// A filterable menu's input has focus: Enter in it presses the highlighted item.
 	const { filter } = menu;
-	const facts = {
+	const kept = useFilterItem(filter?.matches, {
 		text: shownText,
 		group: MenuFilterGroupContext.getOr(null),
 		retained: () => options().isRetained ?? false,
-	};
-	if (filter) {
-		// Keeps the item in the filter's matches while it is mounted.
-		$effect(() => filter.matches.join(facts));
-	}
-	const isMatched = $derived(filter === null || filter.matches.isVisible(facts));
-	const isVisible = $derived(isMatched || facts.retained());
+	});
+	const isVisible = $derived(kept.isMatched || (options().isRetained ?? false));
 	const keyDown = menuKeyDown(menu);
 
 	const onKeyDown = (event: KeyEvent) => {
@@ -89,7 +84,7 @@ export function useMenuItemWiring(
 		]),
 		after: filter ? [itemPress.after, button.after, { focusable: false }] : button.after,
 		get isMatched() {
-			return isMatched;
+			return kept.isMatched;
 		},
 		get isVisible() {
 			return isVisible;
