@@ -47,6 +47,7 @@ function setup(focus: Partial<PopupFocusProps> = {}, props: Partial<PopoverProps
 				isAttached: (element) => !gone.has(element),
 				inputOf: () => "keyboard",
 				whenShown: platform.scheduler.microtask,
+				whenHidden: platform.scheduler.microtask,
 			},
 		},
 	);

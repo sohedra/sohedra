@@ -1,4 +1,5 @@
 import {
+	type InteractionType,
 	keepShallowEqual,
 	missingProviderMessage,
 } from "@sohedra/primitives-core/foundation/kernel";
@@ -10,8 +11,15 @@ import {
 } from "@sohedra/primitives-core/foundation/popup";
 import type { LynxElement } from "@sohedra/svelte-lynx";
 
-import { attachmentProps, keepLayout, type LynxTypes } from "../kernel/index.js";
+import type { PressEvent } from "../button/index.js";
+import { attachmentProps, isPhone, keepLayout, type LynxTypes } from "../kernel/index.js";
 import type { PopupTrigger, PopupTriggerOptions } from "./popup-types.js";
+
+/** What a press on a trigger was made with. */
+function inputOf(event: PressEvent): InteractionType {
+	if (event.type === "keydown") return "keyboard";
+	return isPhone() ? "touch" : "mouse";
+}
 
 /**
  * A popup trigger's work: finds its kind's store (its handle's while it has a handle, else `root`)
@@ -52,6 +60,13 @@ export function usePopupTrigger<
 	return {
 		get store() {
 			return store;
+		},
+		press(event, open) {
+			const { popup } = store;
+			// Recorded before the open change: the popup's initial focus reads it.
+			if (!popup.open) popup.setOpenMethod(inputOf(event));
+			// Boundary: a handler runs on the attached element.
+			open(element!);
 		},
 		props: {
 			onlayoutchange: keepLayout,

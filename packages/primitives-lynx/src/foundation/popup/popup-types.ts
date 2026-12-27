@@ -1,6 +1,8 @@
 import type { Platform } from "@sohedra/primitives-core/foundation/kernel";
 import type { HANDLE_STORE, PopupStoreDeps } from "@sohedra/primitives-core/foundation/popup";
+import type { LynxElement } from "@sohedra/svelte-lynx";
 
+import type { PressEvent } from "../button/index.js";
 import type { LynxTypes, Props } from "../kernel/index.js";
 
 /** What `usePopupRootDeps` gives a popup store: every dep but `open`, with the whole platform. */
@@ -33,6 +35,8 @@ export interface PopupTriggerOptions<Data> {
 export interface PopupTrigger<Store> {
 	/** The store of the popup the trigger opens: its handle's while it has one, else its Root's. */
 	readonly store: Store;
+	/** A press on the trigger: records what it was made with, then calls `open` with the trigger. */
+	press(event: PressEvent, open: (trigger: LynxElement) => void): void;
 	/** For the trigger's element. */
 	readonly props: Props;
 }

@@ -141,6 +141,8 @@ export interface PopupFocusFacts<T extends PlatformTypes = PlatformTypes> {
 	inputOf(details: OpenChangeDetails<T>): InteractionType;
 	/** Calls `run` once the opening popup's elements take focus; returns the cancellation. */
 	whenShown(run: () => void): () => void;
+	/** Calls `run` once the closing popup no longer keeps focus from the rest of the app. */
+	whenHidden(run: () => void): void;
 }
 
 /** What a popup's focus is given once. */
@@ -148,7 +150,7 @@ export interface PopupFocusDeps<T extends PlatformTypes = PlatformTypes> {
 	/** The popup whose focus it is. */
 	readonly popup: PopupFocusView<T>;
 	/** The platform: it moves focus and says where it is. */
-	readonly platform: Pick<Platform<T>, "focus" | "tree" | "events" | "scheduler">;
+	readonly platform: Pick<Platform<T>, "focus" | "tree" | "events">;
 	/** What the platform knows of the elements focus moves between. */
 	readonly facts: PopupFocusFacts<T>;
 }

@@ -10,3 +10,4 @@ export {
 export { usePopupElement } from "./popup-element.svelte.js";
 export { usePopupRoot, usePopupRootDeps } from "./popup-root.js";
 export { usePopupTrigger } from "./popup-trigger.svelte.js";
+export { default as PopupInternalBackdrop } from "./popup-internal-backdrop.svelte";

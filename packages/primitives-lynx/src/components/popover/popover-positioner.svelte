@@ -22,7 +22,7 @@
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
 	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
-	import { popupStateMapping } from "../../foundation/popup/index.js";
+	import { PopupInternalBackdrop, popupStateMapping } from "../../foundation/popup/index.js";
 	import { positionFacts, positionMeasure } from "../../foundation/position/index.js";
 	import {
 		PopoverPortalContext,
@@ -50,7 +50,8 @@
 	const uid = $props.id();
 
 	// 2. Store and context
-	const popup = PopoverRootContext.get("Popover.Positioner").popup;
+	const popover = PopoverRootContext.get("Popover.Positioner");
+	const popup = popover.popup;
 	const portal = PopoverPortalContext.get("Popover.Positioner");
 	const parentNode = PopupNodeContext.getOr(null);
 	const nodeId = sohedraId(uid);
@@ -155,6 +156,7 @@
 	});
 </script>
 
+{#if popover.internalBackdropMounted}<PopupInternalBackdrop />{/if}
 <Part
 	bind:ref
 	state={positioner.state}

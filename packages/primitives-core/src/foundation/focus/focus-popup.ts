@@ -162,8 +162,7 @@ export class PopupFocus<T extends PlatformTypes = PlatformTypes> {
 		if (target === null || !returns) {
 			return;
 		}
-		// After this update: the element may take focus only once the popup no longer holds it.
-		this.#platform.scheduler.microtask(() => {
+		this.#facts.whenHidden(() => {
 			if (this.#facts.isAttached(target)) {
 				this.#platform.focus.focus(target);
 			}

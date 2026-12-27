@@ -1,0 +1,18 @@
+import type { InteractionType } from "@sohedra/primitives-core/foundation/kernel";
+import type { LynxElement } from "@sohedra/svelte-lynx";
+
+/** Where focus goes when a popup opens or closes. */
+export type FocusTarget =
+	| boolean
+	| LynxElement
+	| null
+	| ((interactionType: InteractionType) => boolean | LynxElement | null | void)
+	| undefined;
+
+/** The Popup part's focus props, from its options function. */
+export interface FocusManagerOptions {
+	/** Where focus goes as the popup opens. */
+	readonly initialFocus: FocusTarget;
+	/** Where focus goes as it closes. */
+	readonly finalFocus: FocusTarget;
+}

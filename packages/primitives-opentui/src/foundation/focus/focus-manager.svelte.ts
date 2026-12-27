@@ -50,6 +50,7 @@ export function useFocusManager(
 			return "name" in event ? "keyboard" : "mouse";
 		},
 		whenShown: platform.scheduler.microtask,
+		whenHidden: platform.scheduler.microtask,
 	};
 	const focus = new PopupFocus<OpenTUITypes>(options, { popup, platform, facts });
 	focus.connect();

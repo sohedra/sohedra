@@ -54,10 +54,12 @@
 
 	// 4. Own wiring
 	function ontap(event: PressEvent) {
-		popover.pressTrigger(
-			{ element: event.currentTarget, disabled },
-			createChangeEventDetails(REASONS.triggerPress, event, event.currentTarget),
-			{ keyboardClick: event.type === "keydown", eventType: "click" },
+		trigger.press(event, (element) =>
+			popover.pressTrigger(
+				{ element, disabled },
+				createChangeEventDetails(REASONS.triggerPress, event, element),
+				{ keyboardClick: event.type === "keydown", eventType: "click" },
+			),
 		);
 	}
 </script>

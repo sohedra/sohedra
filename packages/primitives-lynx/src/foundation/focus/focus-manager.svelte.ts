@@ -1,0 +1,82 @@
+import {
+	PopupFocus,
+	type PopupFocusFacts,
+	type PopupFocusView,
+} from "@sohedra/primitives-core/foundation/focus";
+import { watch } from "@sohedra/primitives-core/foundation/kernel";
+import type { LynxElement } from "@sohedra/svelte-lynx";
+
+import { isPhone, lynxPlatform, type LynxTypes } from "../kernel/index.js";
+import type { FocusManagerOptions } from "./focus-types.js";
+
+/** How long a phone's screen reader needs after a popup came or went: 25 ms is too soon. */
+const SETTLES_AFTER = 100;
+
+/** Whether `value` is an element: a focus prop also takes `true`, `false` and `null`. */
+function isElement(value: unknown): value is LynxElement {
+	return typeof value === "object" && value !== null && "invoke" in value;
+}
+
+/**
+ * The first thing in `container` a phone's screen reader can take: Android's takes no focus on a view
+ * that only holds others, as a popup's does. A text field isn't it, whose keyboard would open.
+ */
+const firstText = (container: LynxElement) => container.querySelector("text");
+
+/**
+ * A popup's focus: it goes in once the popup is shown, and back once it is gone. On a phone that is the
+ * screen reader's, and a text field's keyboard. Call it while the Popup part starts.
+ */
+export function useFocusManager(
+	popup: PopupFocusView<LynxTypes>,
+	options: () => FocusManagerOptions,
+): void {
+	const { scheduler, tree, events, focus } = lynxPlatform;
+	/** The focus to return once the popup is gone: until then a modal one keeps it. */
+	let pending: (() => void) | null = null;
+	function returnSoon() {
+		if (pending) scheduler.timeout(pending, SETTLES_AFTER);
+		pending = null;
+	}
+
+	const facts: PopupFocusFacts<LynxTypes> = {
+		firstStop: (container) => (isPhone() ? firstText(container) : null),
+		elementOf: (value) => (isElement(value) ? value : null),
+		// Lynx doesn't say. One that has gone refuses focus, which then stays where it is.
+		isAttached: () => true,
+		inputOf({ event }) {
+			// Boundary: only a key has a `key`; a change from code has no event.
+			if (typeof event === "object" && event !== null && "key" in event) return "keyboard";
+			return isPhone() ? "touch" : "mouse";
+		},
+		whenShown: (run) => scheduler.timeout(run, SETTLES_AFTER),
+		whenHidden: (run) => (pending = run),
+	};
+	const manager = new PopupFocus<LynxTypes>(options, {
+		popup,
+		platform: {
+			tree,
+			events,
+			focus: {
+				record: focus.record,
+				focus(target) {
+					if (!isPhone() || target !== popup.popupElement) focus.focus(target);
+					else void firstText(target).then((text) => focus.focus(text ?? target));
+				},
+			},
+		},
+		facts,
+	});
+	manager.connect();
+
+	// A popup that opens again keeps the focus it took, and one that is gone gives it back.
+	watch(
+		() => popup.mounted,
+		(mounted) => {
+			if (mounted) pending = null;
+			else returnSoon();
+		},
+	);
+	// The Popup part goes with its popup, unless that is kept mounted.
+	$effect(() => returnSoon);
+}

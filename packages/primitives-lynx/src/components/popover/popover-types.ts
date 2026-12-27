@@ -18,6 +18,7 @@ import type { LynxElements } from "@sohedra/svelte-lynx";
 import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent } from "svelte";
 
 import type { PressableAttributes } from "../../foundation/button/index.js";
+import type { FocusTarget } from "../../foundation/focus/index.js";
 import type { LynxTypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 import type { AnchoredPositionerProps } from "../../foundation/position/index.js";
 
@@ -65,8 +66,12 @@ export interface PopoverRootProps<Payload = unknown> {
 	/** Event handler called after any animations complete when the popover is opened or closed. */
 	onOpenChangeComplete?: ((open: boolean) => void) | undefined;
 	/**
-	 * Determines if the popover enters a modal state when open. Lynx has no page scroll lock and no
-	 * focus trap yet: the popover's store reads it.
+	 * Determines if the popover enters a modal state when open.
+	 * - `true`: a screen reader stays in the popup, and what is below it takes no tap.
+	 * - `false`: the rest of the page can still be used.
+	 * - `'trap-focus'`: a screen reader stays in the popup, and what is below it still takes taps.
+	 *
+	 * A screen reader stays in a popup only if it has a Popover.Close, so that there is a way out.
 	 * @default false
 	 */
 	modal?: boolean | "trap-focus" | undefined;
@@ -168,11 +173,31 @@ export interface PopoverPortalProps extends Omit<ViewProps<PopoverPortalState>, 
 /** The props of Popover.Positioner. */
 export interface PopoverPositionerProps extends AnchoredPositionerProps<PopoverPositionerState> {}
 
-/**
- * The props of Popover.Popup. Moving focus into the popup and back (`initialFocus`,
- * `finalFocus`) is still to come on Lynx.
- */
-export interface PopoverPopupProps extends ViewProps<PopoverPopupState> {}
+/** The props of Popover.Popup. */
+export interface PopoverPopupProps extends ViewProps<PopoverPopupState> {
+	/**
+	 * Determines the element to focus when the popover is opened.
+	 * On a phone that is the screen reader's focus, and it moves to the first text in the popup. A text
+	 * field takes focus only when named here, as its keyboard opens then.
+	 * - `false`: Do not move focus.
+	 * - `true`: Move focus based on the default behavior (the first text).
+	 * - an element: Move focus to it.
+	 * - `function`: Called with the interaction type (`touch`, or `mouse` or `keyboard` on a desktop).
+	 *   Return an element to focus, `true` to use the default behavior, or `false`/`undefined` to
+	 *   do nothing.
+	 */
+	initialFocus?: FocusTarget | undefined;
+	/**
+	 * Determines the element to focus when the popover is closed.
+	 * - `false`: Do not move focus.
+	 * - `true`: Move focus based on the default behavior (trigger or previously focused element).
+	 * - an element: Move focus to it.
+	 * - `function`: Called with the interaction type (`touch`, or `mouse` or `keyboard` on a desktop).
+	 *   Return an element to focus, `true` to use the default behavior, or `false`/`undefined` to
+	 *   do nothing.
+	 */
+	finalFocus?: FocusTarget | undefined;
+}
 
 /** The props of Popover.Arrow. On iOS the arrow is centred by the size it mounted with. */
 export interface PopoverArrowProps extends ViewProps<PopoverArrowState> {}
