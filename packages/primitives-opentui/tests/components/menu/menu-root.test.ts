@@ -139,7 +139,7 @@ describe("Menu.Root", () => {
 		expect(await focused()).toBe("popup");
 	});
 
-	it("closes on Escape, on a press beside it and on its trigger, and gives focus back", async () => {
+	it("closes on Escape and on a press beside it, and gives focus back", async () => {
 		const { log, click, keys, focused } = await draw();
 		await click("trigger");
 		keys.pressEscape();
@@ -153,11 +153,18 @@ describe("Menu.Root", () => {
 		]);
 	});
 
-	it("keeps presses from the app below, unless it isn't modal", async () => {
-		const names = ["Copy"];
-		const modal = await draw({ defaultOpen: true, names });
-		await modal.click("other");
-		expect(modal.log).not.toContain("other");
+	it("keeps presses from the app below it, trigger included", async () => {
+		const { log, click } = await draw({ names: ["Copy"] });
+		await click("trigger");
+		await click("trigger");
+		expect(log).toEqual(["true:trigger-press", "false:outside-press"]);
+	});
+
+	it("leaves the app its presses with `modal={false}`", async () => {
+		const { log, click } = await draw({ names: ["Copy"], modal: false, isBackdrop: false });
+		await click("trigger");
+		await click("trigger");
+		expect(log).toEqual(["true:trigger-press", "false:trigger-press"]);
 	});
 
 	it("opens on hover with `openOnHover`", async () => {
@@ -181,6 +188,29 @@ describe("Menu.Root", () => {
 		expect(await frame()).toContain("Line 39");
 		// The mouse at rest over the list takes no highlight as a key scrolls it.
 		expect(await focused()).toBe("Line 39");
+	});
+
+	it("is no higher than the room for it with a width of its own", async () => {
+		const names = Array.from({ length: 40 }, (_, index) => `Line ${index}`);
+		const popup = { width: 20 };
+		const { click, focused, keys, frame } = await draw({ names, isList: true, popup });
+		await click("trigger");
+		expect(await focused(() => keys.pressKey("END"))).toBe("Line 39");
+		expect(await frame()).toContain("Line 39");
+	});
+
+	it("scrolls a long list to the item whose text is typed, also after a click opened it", async () => {
+		const names = [...Array.from({ length: 40 }, (_, index) => `Line ${index}`), "Zoom"];
+		const { click, type, frame } = await draw({ names, isList: true });
+		await click("trigger");
+		expect(await type("z")).toBe("Zoom");
+		expect(await frame()).toContain("Zoom");
+	});
+
+	it("highlights an item as the other Enter keys open it", async () => {
+		const { find, focused, setup } = await draw();
+		find("trigger")!.focus();
+		expect(await focused(() => void setup.mockInput.pressKeys(["\n"]))).toBe("Copy");
 	});
 
 	it("shows the payload of the trigger that opened it", async () => {
