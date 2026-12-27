@@ -1,4 +1,3 @@
-import { usePlatform } from "../kernel/index.js";
 import type { FilterItem, FilterItemOptions, FilterItemsView } from "./filter-types.js";
 
 /**
@@ -10,13 +9,10 @@ export function useFilterItem(
 	options: FilterItemOptions,
 ): FilterItem {
 	if (!matches) return { isMatched: true };
-	const { scheduler } = usePlatform();
 	let hasText = $state(false);
-	// An item stays until its text is known: it has none before its box, whose first frame gives it.
+	// An item stays until its text is known: it has none before its box.
 	$effect(() => {
-		const text = options.text();
-		if (text) hasText = true;
-		else if (text === "") return scheduler.frame(() => (hasText = true));
+		if (options.text() !== undefined) hasText = true;
 	});
 	// Keeps the item in the filter's matches from then on, as long as it is mounted.
 	$effect(() => {
