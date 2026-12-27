@@ -15,6 +15,7 @@
 		cannotClose = false,
 		inner = {},
 		keepMounted = false,
+		isTriggerLast = false,
 		...root
 	}: {
 		log?: string[];
@@ -24,12 +25,15 @@
 		cannotClose?: boolean;
 		inner?: { forceRender?: boolean };
 		keepMounted?: boolean;
+		isTriggerLast?: boolean;
 	} & DialogRootProps = $props();
 
 	const heard = (name: string): DialogRootProps["onOpenChange"] => {
 		return (open, { reason }) => void log.push(`${name}:${open}:${reason}`);
 	};
 </script>
+
+{#snippet trigger()}<Dialog.Trigger id="trigger"><text>Delete</text></Dialog.Trigger>{/snippet}
 
 {#snippet popup()}
 	<Dialog.Popup id="popup">
@@ -57,7 +61,7 @@
 {/snippet}
 
 <Dialog.Root onOpenChange={heard("outer")} {...root}>
-	<Dialog.Trigger id="trigger"><text>Delete</text></Dialog.Trigger>
+	{#if !isTriggerLast}{@render trigger()}{/if}
 	<Dialog.Portal {keepMounted}>
 		{#if backdrop !== false}<Dialog.Backdrop id="backdrop" {...backdrop} />{/if}
 		{#if viewport}
@@ -68,5 +72,6 @@
 			{@render popup()}
 		{/if}
 	</Dialog.Portal>
+	{#if isTriggerLast}{@render trigger()}{/if}
 </Dialog.Root>
 <Button id="page" onPress={() => void log.push("page")}><text>Page</text></Button>
