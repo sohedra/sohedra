@@ -72,6 +72,33 @@ describe("Drawer.Root", () => {
 		expect((await rows())[0]).toBe(4);
 	});
 
+	it("moves a popup that its own position holds at the bottom", async () => {
+		const popup = { position: "absolute", bottom: 0, height: 10 };
+		const { rows } = await draw({ defaultOpen: true, popup, snapPoints: [4, 1] });
+		expect((await rows())[0]).toBe(20);
+	});
+
+	it.each([true, false])("is drawn nowhere before it is placed, kept mounted: %s", async (kept) => {
+		const { setup, press } = await draw({ keepMounted: kept, snapPoints: [6, 1] });
+		/** The row of the popup in each frame that shows it. */
+		const drawnAt = new Set<number>();
+		setup.renderer.on("frame", () => {
+			const lines = setup.captureCharFrame().split("\n");
+			const row = lines.findIndex((line) => line.startsWith("┌"));
+			if (row !== -1) drawnAt.add(row);
+		});
+		await press("trigger");
+		await press("title");
+		expect([...drawnAt]).toEqual([18]);
+	});
+
+	it("keeps the opacity it was given", async () => {
+		const popup = { height: 16, opacity: 0.5 };
+		const { find, rows } = await draw({ defaultOpen: true, popup, snapPoints: [6] });
+		await rows();
+		expect(find("popup")!.opacity).toBe(0.5);
+	});
+
 	it("goes back to its default snap point as it closes", async () => {
 		const { log, press } = await draw({ snapPoints: [0.5, 1], defaultOpen: true, snapPoint: 1 });
 		await press("close");

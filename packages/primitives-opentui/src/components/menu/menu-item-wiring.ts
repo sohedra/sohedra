@@ -18,7 +18,9 @@ import type { MenuItemWiring, MenuItemWiringOptions } from "./menu-types.js";
 /** What a key on the menu's popup or on one of its items does: typing jumps to an item, others move. */
 export function menuKeyDown(menu: MenuRootView<OpenTUITypes>): (event: KeyEvent) => void {
 	return (event) => {
-		if (!typeaheadKeyDown(menu, event)) listPopupKeyDown(menu, event);
+		typeaheadKeyDown(menu, event);
+		// Also for a key that typed: the list learns that the keys lead, and scrolls to what they find.
+		listPopupKeyDown(menu, event);
 	};
 }
 
