@@ -3,12 +3,16 @@
 		"src/components/password-field/password-field-mask.ts": "Only a terminal has no password field of its own.",
 		"src/components/slider/slider-measure.ts": "The web measures in slider-thumb-elements, with the thumbs' range inputs.",
 		"src/foundation/dismiss/dismiss-escape.ts": "Lynx is asked to close through the popup's overlay, not with a key (dismiss-close-request).",
+		"src/foundation/focus/focus-open.svelte.ts": "Opening on focus is Tooltip's, which Lynx doesn't have.",
 		"src/foundation/form/form-value-control.ts": "The web's uses runes, and so is named `.svelte.ts`.",
+		"src/foundation/hover/hover-cells.ts": "Core's hover math counts in pixels, and only a terminal in cells.",
 		"src/foundation/kernel/kernel-key-facts.ts": "Only OpenTUI's keys need translating to the names core reads.",
 		"src/foundation/kernel/kernel-last-press.ts": "Only OpenTUI has no click event, so a button tells a press from another itself.",
 		"src/foundation/kernel/kernel-mouse.ts": "Only a terminal's mouse has no capture an element can ask for.",
 		"src/foundation/kernel/kernel-tabbable.ts": "todo: Lynx has no Tab order on a desktop either; it waits for a release that sends a page its keys.",
 		"src/foundation/popup-base/popup-base-internal-backdrop.svelte": "The web draws its internal backdrop as one tag in each Portal.",
+		"src/foundation/popup-base/popup-base-trigger-marks.ts": "A page marks its triggers with attributes, which a box has not; Lynx opens nothing on hover.",
+		"src/foundation/position/position-cursor-tracking.svelte.ts": "A phone has no cursor to follow.",
 		"src/foundation/position/position-defaults.ts": "Only a terminal counts in cells, where core's pixel defaults are far too wide."
 	},
 	"coverage": {
@@ -100,6 +104,15 @@
 			"part:button": "Toolbar's parts are one row together: toolbar-root, toolbar.keyboard, and the part contract in toolbar.conformance.",
 			"part:link": "Toolbar's parts are one row together: toolbar-root, toolbar.keyboard, and the part contract in toolbar.conformance.",
 			"part:separator": "Toolbar's parts are one row together: toolbar-root, toolbar.keyboard, and the part contract in toolbar.conformance."
+		},
+		"tooltip": {
+			"part:provider": "Tooltip's parts open and close together: tooltip-root, and the part contract in tooltip.conformance.",
+			"part:trigger": "Tooltip's parts open and close together: tooltip-root, and the part contract in tooltip.conformance.",
+			"part:portal": "Tooltip's parts open and close together: tooltip-root, and the part contract in tooltip.conformance.",
+			"part:positioner": "Tooltip's parts open and close together: tooltip-root, and the part contract in tooltip.conformance.",
+			"part:popup": "Tooltip's parts open and close together: tooltip-root, and the part contract in tooltip.conformance.",
+			"part:arrow": "Tooltip's parts open and close together: tooltip-root, and the part contract in tooltip.conformance.",
+			"part:viewport": "Tooltip's parts open and close together: tooltip-root, and the part contract in tooltip.conformance."
 		}
 	}
 }

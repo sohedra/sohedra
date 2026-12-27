@@ -10,12 +10,17 @@ import { usePopupUnmount } from "./popup-unmount.svelte.js";
 
 /**
  * What every popup store is given from around its Root: its id, the popup tree, which the outermost
- * Root creates and those nested in a popup join, and the platform. Call once while the Root
- * initialises: it reads and sets the tree's context.
+ * Root creates and those nested in a popup join, and the platform. A kind that is no node of a tree (a
+ * tooltip) says so with `fixed.tree`. Call once while the Root initialises: it reads and sets the
+ * tree's context.
  */
-export function usePopupRootDeps(defaultPopupId: string): PopupRootDeps {
-	const tree = PopupTreeContext.getOr(null) ?? new PopupTree<OpenTUITypes>();
-	PopupTreeContext.set(tree);
+export function usePopupRootDeps(
+	defaultPopupId: string,
+	fixed: { readonly tree?: "join" | "none" | undefined } = {},
+): PopupRootDeps {
+	const joins = fixed.tree !== "none";
+	const tree = joins ? (PopupTreeContext.getOr(null) ?? new PopupTree<OpenTUITypes>()) : null;
+	if (tree) PopupTreeContext.set(tree);
 	return {
 		defaultPopupId,
 		tree,

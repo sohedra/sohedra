@@ -14,4 +14,9 @@
 	const popover = PopoverRootContext.get("Popover.Backdrop");
 </script>
 
-<PopupBackdrop bind:ref state={popover.backdropState} mounted={popover.popup.mounted} user={rest} />
+<PopupBackdrop
+	bind:ref
+	state={popover.backdropState}
+	mounted={popover.popup.mounted && !popover.backdropPassesPointer}
+	user={rest}
+/>

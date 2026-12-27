@@ -17,7 +17,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -40,7 +40,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -63,7 +63,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -86,7 +86,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -109,7 +109,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -132,7 +132,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -155,7 +155,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -178,7 +178,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -201,7 +201,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -224,7 +224,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -247,7 +247,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -270,7 +270,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -293,7 +293,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -316,7 +316,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -339,7 +339,7 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
+Tooltip    │
            │
            │
            │"
@@ -362,7 +362,30 @@ Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
+Tooltip    │
            │
+           │
+           │"
+`;
+
+exports[`draws the Tooltip demo 1`] = `
+"Accordion  │
+Button     │  ┌────┐ ┌──────┐
+Checkbox   │  │Bold│ │Italic│
+Dialog     │  └────┘ └──────┘
+Form       │
+Number     │
+OTP        │
+Password   │
+Popover    │
+Progress   │
+Scroll     │
+Slider     │
+Switch     │
+Tabs       │
+Toggle     │
+Toolbar    │
+Tooltip    │
            │
            │
            │"

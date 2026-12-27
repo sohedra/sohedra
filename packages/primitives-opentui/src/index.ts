@@ -29,5 +29,6 @@ export * from "./components/tabs/index.js";
 export * from "./components/toggle-group/index.js";
 export * from "./components/toggle/index.js";
 export * from "./components/toolbar/index.js";
+export * from "./components/tooltip/index.js";
 export { readMove } from "./foundation/move/index.js";
 export type { KeyPress } from "./foundation/move/index.js";

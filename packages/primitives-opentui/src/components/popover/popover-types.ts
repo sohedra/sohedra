@@ -102,10 +102,7 @@ export interface PopoverRootActions {
 	close: () => void;
 }
 
-/**
- * The props of Popover.Trigger. A terminal has no native button (`nativeButton`); the hover
- * props (`openOnHover`, `delay`, `closeDelay`) are still to come.
- */
+/** The props of Popover.Trigger. A terminal has no native button (`nativeButton`). */
 export interface PopoverTriggerProps<Payload = unknown> extends Omit<
 	PressableProps<PopoverTriggerState>,
 	"id"
@@ -114,6 +111,23 @@ export interface PopoverTriggerProps<Payload = unknown> extends Omit<
 	handle?: PopoverHandle<Payload> | undefined;
 	/** A payload to pass to the popover when it is opened. */
 	payload?: Payload | undefined;
+	/**
+	 * Whether the popover should also open when the trigger is hovered.
+	 * @default false
+	 */
+	openOnHover?: boolean | undefined;
+	/**
+	 * How long to wait before the popover may be opened on hover. Specified in milliseconds.
+	 * Requires the `openOnHover` prop.
+	 * @default 300
+	 */
+	delay?: number | undefined;
+	/**
+	 * How long to wait before closing the popover that was opened on hover. Specified in
+	 * milliseconds. Requires the `openOnHover` prop.
+	 * @default 0
+	 */
+	closeDelay?: number | undefined;
 	/**
 	 * ID of the trigger. It is also used to specify the active trigger for the popover in
 	 * controlled mode (with the Popover.Root `triggerId` prop).

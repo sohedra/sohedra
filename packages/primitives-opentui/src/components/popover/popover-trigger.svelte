@@ -10,6 +10,7 @@
 		sohedraId,
 	} from "@sohedra/primitives-core/foundation/kernel";
 	import { PopupTriggerStore } from "@sohedra/primitives-core/foundation/popup";
+	import { OPEN_DELAY } from "@sohedra/primitives-core/popover";
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
 	import { Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
@@ -21,6 +22,9 @@
 	let {
 		handle,
 		payload,
+		openOnHover = false,
+		delay = OPEN_DELAY,
+		closeDelay = 0,
 		disabled = false,
 		id: idProp,
 		ref = $bindable(null),
@@ -37,7 +41,13 @@
 	// The trigger's popover is its handle's while it has one, else its Root's.
 	const trigger = usePopupTrigger(
 		root,
-		() => ({ handle, id, data: { payload, disabled, openOnHover: false, closeDelay: 0 } }),
+		() => ({
+			handle,
+			id,
+			disabled,
+			data: { payload, disabled, openOnHover, closeDelay },
+			hover: { openOnHover, delay, closeDelay },
+		}),
 		{ part: "Popover.Trigger" },
 	);
 	const popover = $derived(trigger.store);

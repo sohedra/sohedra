@@ -26,7 +26,7 @@
 	import { PopupInternalBackdrop, PopupNodeContext } from "../popup-base/index.js";
 	import { TERMINAL_DEFAULTS } from "./position-defaults.js";
 	import { positionMeasure } from "./position-measure.js";
-	import type { AnchoredPositionerPlacement } from "./position-types.js";
+	import type { AnchoredPositionerPlacement, PositionerAnchor } from "./position-types.js";
 	import { watchPosition } from "./position-watch.js";
 
 	interface Props {
@@ -40,6 +40,11 @@
 		state: (positioner: PositionerStore<OpenTUITypes>) => State;
 		/** Whether the component's Portal keeps the popup mounted while closed. */
 		keepMounted: boolean;
+		/**
+		 * What the popup is anchored to when the user gives no `anchor`: the trigger when not given (a
+		 * tooltip that follows the mouse gives its cell).
+		 */
+		defaultAnchor?: PositionerAnchor | null | undefined;
 		/** Whether the internal backdrop of a modal popup is rendered. */
 		backdrop?: boolean | undefined;
 		ref?: OpenTUIElement | null | undefined;
@@ -52,6 +57,7 @@
 		context,
 		state: stateOf,
 		keepMounted,
+		defaultAnchor,
 		backdrop = false,
 		ref = $bindable(null),
 		user,
@@ -96,10 +102,13 @@
 	const renderer = useRenderer();
 	let element: OpenTUIElement | null = $state.raw(null);
 
+	// The popup reads its position from this Positioner while it is rendered.
+	$effect(() => view.positionerClaim.claim({}, positioner));
+
 	// The popup is placed against its anchor while mounted, again on each resize the watch reports
 	// and whenever a placement prop or the arrow changes.
 	$effect(() => {
-		const target = user.anchor ?? view.anchorElement;
+		const target = user.anchor ?? defaultAnchor ?? view.anchorElement;
 		const arrow = positioner.arrowElement;
 		if (!view.mounted || !element || !target) return;
 		const request = {

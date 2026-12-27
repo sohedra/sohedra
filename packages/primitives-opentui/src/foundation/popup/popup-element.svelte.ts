@@ -2,6 +2,7 @@ import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import { type FocusManagerOptions, useFocusManager } from "../focus/index.js";
+import { useHoverPopup } from "../hover/index.js";
 import { type OpenTUITypes, usePlatform } from "../kernel/index.js";
 import type { PopupElement } from "./popup-types.js";
 
@@ -11,10 +12,18 @@ import type { PopupElement } from "./popup-types.js";
  */
 export function usePopupElement(
 	popup: PopupView<OpenTUITypes>,
-	options: () => FocusManagerOptions,
+	options: () => FocusManagerOptions = () => ({ initialFocus: undefined, finalFocus: undefined }),
 ): PopupElement {
 	const platform = usePlatform();
-	useFocusManager(popup, options);
+	// Read once: a popup kind's behavior never changes.
+	const { behavior } = popup;
+	if (behavior.restoreFocus !== undefined) useFocusManager(popup, options);
+	if (behavior.hover) {
+		useHoverPopup(popup, () => ({
+			enabled: popup.hoverPopupEnabled,
+			closeDelay: popup.closeDelay,
+		}));
+	}
 	// A terminal has no opening animations: a popup is open a frame after it mounts.
 	$effect(() => {
 		if (!popup.open || !popup.mounted) return;

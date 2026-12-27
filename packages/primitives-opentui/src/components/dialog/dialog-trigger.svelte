@@ -35,7 +35,7 @@
 
 	// 3. Shared behaviours
 	// The trigger's dialog is its handle's while it has one, else its Root's.
-	const trigger = usePopupTrigger(root, () => ({ handle, id, data: { payload } }), {
+	const trigger = usePopupTrigger(root, () => ({ handle, id, disabled, data: { payload } }), {
 		part: "Dialog.Trigger",
 	});
 	const dialog = $derived(trigger.store);

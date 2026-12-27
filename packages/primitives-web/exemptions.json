@@ -43,6 +43,7 @@
 		"src/foundation/form/form-user-changes.ts": "Lynx and a terminal have no native inputs, labels or resets.",
 		"src/foundation/form/form-validation-props.ts": "Lynx and a terminal have no native inputs, labels or resets.",
 		"src/foundation/form/form-value-control.svelte.ts": "Lynx's and the terminal's use no runes, and so are named `.ts`.",
+		"src/foundation/hover/hover-pointer-block.svelte.ts": "The pointer block is Navigation Menu's, which only the web has.",
 		"src/foundation/kernel/kernel-change-details.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/kernel/kernel-claim.svelte.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/kernel/kernel-csp.ts": "The DOM's own: no other platform has this API.",

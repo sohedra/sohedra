@@ -27,8 +27,31 @@ export interface PopupTriggerOptions<Data> {
 	readonly handle: PopupTriggerHandle | undefined;
 	/** The trigger's id. */
 	readonly id: string;
+	/** Whether the trigger is off. */
+	readonly disabled: boolean;
 	/** What the popup gets of the trigger while it owns it, such as its payload. */
 	readonly data: Data;
+	/** How the mouse on the trigger opens the popup, for a kind hover opens. */
+	readonly hover?: PopupTriggerHover | undefined;
+	/** Whether a press on the trigger closes the popup now, for a kind it closes. */
+	readonly dismissEnabled?: boolean | undefined;
+}
+
+/** A trigger's hover props. */
+export interface PopupTriggerHover {
+	/** The `openOnHover` prop. */
+	readonly openOnHover: boolean;
+	/** The `delay` prop, in ms. */
+	readonly delay: number;
+	/** The `closeDelay` prop, in ms. */
+	readonly closeDelay: number;
+	/**
+	 * Whether the popup stays open while the mouse travels to it.
+	 * @default true
+	 */
+	readonly safePolygon?: boolean | undefined;
+	/** Asked before each hover open; `false` vetoes it. */
+	readonly shouldOpen?: (() => boolean) | undefined;
 }
 
 /** What `usePopupTrigger` returns. */

@@ -1,13 +1,15 @@
+import type { PopupBaseView } from "@sohedra/primitives-core/foundation/popup-base";
 import type {
 	Align,
 	CollisionAvoidance,
+	CursorTracking,
 	OffsetFunction,
 	Padding,
 	Side,
 } from "@sohedra/primitives-core/foundation/position";
 import type { OpenTUIElement, OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 
-import type { SohedraComponentProps } from "../kernel/index.js";
+import type { OpenTUITypes, SohedraComponentProps } from "../kernel/index.js";
 
 /** A box in cells: `x` and `y` its top-left corner on the screen. */
 export interface Box {
@@ -16,6 +18,14 @@ export interface Box {
 	readonly width: number;
 	readonly height: number;
 }
+
+/** What a popup that follows the mouse is placed against: the mouse's cell, on the axis it follows. */
+export interface CursorAnchor {
+	readonly cursorBox: Box;
+}
+
+/** What a popup is placed against. */
+export type PositionerAnchor = OpenTUIElement | CursorAnchor;
 
 /** Where an anchored popup goes: its Positioner's placement props. */
 export interface AnchoredPositionerPlacement {
@@ -82,3 +92,21 @@ export interface AnchoredPositionerProps<State>
 			Omit<OpenTUIElements["box"], "position" | "left" | "top" | "visible" | "opacity">,
 			State
 		> {}
+
+/** What following the mouse reads of its popup. */
+export type TrackedPopupView = PopupBaseView<OpenTUITypes>;
+
+/** The popup's cursor tracking. */
+export type CursorView = CursorTracking<OpenTUITypes>;
+
+/** What a trigger of a popup that follows the mouse reads, from its options function. */
+export interface CursorTrackingOptions {
+	/** The popup the trigger reads now. */
+	readonly popup: TrackedPopupView;
+	/** The popup's cursor tracking. */
+	readonly cursor: CursorView;
+	/** The trigger element. */
+	readonly triggerElement: OpenTUIElement | null;
+	/** Whether the trigger tells of the mouse now. */
+	readonly enabled: boolean;
+}
