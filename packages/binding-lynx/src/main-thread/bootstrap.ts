@@ -1,3 +1,4 @@
+import "../shared/before-svelte.ts";
 import { takeLazyBundles } from "./lazy-bundle.ts";
 import type { MainThreadBundler } from "./lazy-bundle.ts";
 import type { ElementFunctions } from "./lynx/element-functions.ts";
