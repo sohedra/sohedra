@@ -6,6 +6,7 @@ import {
 	type NumberFormatOptions,
 } from "@sohedra/primitives-core/foundation/kernel";
 
+import { searchCollator } from "./kernel-collator.js";
 import { englishNumberFormat } from "./kernel-english-number.js";
 import type { LocaleSettings } from "./kernel-types.js";
 
@@ -14,7 +15,7 @@ function serviceOf({ locale, numberFormat = englishNumberFormat }: LocaleSetting
 		// Boundary: core forwards a component's `locale` and `format` props untouched.
 		numberFormat: (locales, options) =>
 			numberFormat((locales ?? locale) as string, options as Intl.NumberFormatOptions),
-		collator: () => ({ compare: (a, b) => (a < b ? -1 : a > b ? 1 : 0) }),
+		collator: (_locales, options) => searchCollator(options),
 	});
 }
 

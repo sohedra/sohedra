@@ -5,6 +5,7 @@
 		"src/components/slider/slider-measure.ts": "The web measures in slider-thumb-elements, with the thumbs' range inputs.",
 		"src/foundation/dismiss/dismiss-close-request.ts": "Only Lynx's overlay asks its popup to close: the web and a terminal hear Escape.",
 		"src/foundation/form/form-value-control.ts": "The web's uses runes, and so is named `.svelte.ts`.",
+		"src/foundation/kernel/kernel-collator.ts": "A page compares texts with Intl.Collator, which Lynx has not.",
 		"src/foundation/kernel/kernel-cover.ts": "Only a phone's layer is larger than its page, and handles a touch only inside its view.",
 		"src/foundation/kernel/kernel-english-number.ts": "Only Lynx has no Intl.",
 		"src/foundation/kernel/kernel-focus-record.ts": "The terminal's renderer reports every focus move, which its platform hears where it makes the record.",
