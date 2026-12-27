@@ -139,6 +139,9 @@ describe("Combobox.Root", () => {
 	it("draws its popup in the page, where the phone's keyboard stays above it", async () => {
 		await draw({ defaultOpen: true });
 		expect(around("popup")).not.toContain("overlay");
+		// Android scrolls a list only inside its parent's box, and the page below takes the taps beside it.
+		expect(byId("portal")).toHaveStyle({ width: "100vw", "pointer-events": "none" });
+		expect(byId("positioner").style("pointer-events")).toBe("auto");
 		// A tap on an item leaves focus with the input.
 		expect(byId("portal").attribute("ignore-focus")).toBe(true);
 		// Android would take the input's focus as it measures a group it had merged into the page.
