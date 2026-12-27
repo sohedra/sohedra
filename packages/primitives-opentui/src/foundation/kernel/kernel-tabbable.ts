@@ -18,10 +18,11 @@ export function skipInTabOrder(renderable: Renderable, isSkipped: () => boolean)
 	};
 }
 
-/** The open popups Tab knows of, the last opened last. */
+/** The mounted popups Tab knows of. */
 const popups = new WeakMap<CliRenderer, PopupTabView[]>();
+const popupsOf = (renderer: CliRenderer) => popups.get(renderer) ?? [];
 
-/** Gives an open popup its own place in the Tab order, until the returned stop. */
+/** Gives a mounted popup its own place in the Tab order, until the returned stop. */
 export function addPopupTab(renderer: CliRenderer, popup: PopupTabView): () => void {
 	popups.set(renderer, [...popupsOf(renderer), popup]);
 	return () => {
@@ -32,7 +33,14 @@ export function addPopupTab(renderer: CliRenderer, popup: PopupTabView): () => v
 	};
 }
 
-const popupsOf = (renderer: CliRenderer) => popups.get(renderer) ?? [];
+/** The popup on top of the open ones that `matches`: one nested in another lies above it. */
+function topPopup(
+	renderer: CliRenderer,
+	matches: (popup: PopupTabView) => boolean,
+): PopupTabView | undefined {
+	const found = popupsOf(renderer).filter((popup) => popup.isOpen() && matches(popup));
+	return found.findLast((popup) => !found.some((other) => other.isNestedIn(popup.container)));
+}
 
 /** The elements inside `container` that Tab stops at, in tree order, but for those inside `left`. */
 export function tabStops(
@@ -68,33 +76,49 @@ function isWithin(container: Renderable, renderable: Renderable | null): boolean
 }
 
 /**
+ * Where `from` is among `stops`. One that is no stop itself, as a disabled trigger is, counts as right
+ * before the stop Tab goes to from its place in the app.
+ */
+function placeAmong(stops: Renderable[], from: Renderable | null, backwards: boolean): number {
+	const element = elementOf(from);
+	const index = from ? stops.indexOf(from) : -1;
+	if (index !== -1 || !element) return index;
+	const after = stops.findIndex((stop) => {
+		const other = elementOf(stop);
+		return other !== null && element.compareOrder(other) < 0;
+	});
+	const place = after === -1 ? stops.length : after;
+	return backwards ? place : place - 1;
+}
+
+/**
  * Moves focus from `from` to the next tab stop, or the one before. A popup that traps focus keeps it;
  * any other popup comes right after its trigger, wherever it is drawn.
  */
 function moveFocus(renderer: CliRenderer, from: Renderable | null, backwards: boolean): void {
-	const open = popupsOf(renderer);
-	const around = open.findLast((popup) => popup.traps() || isWithin(popup.container, from));
-	const wraps = !around || around.traps();
-	// A popup with a trigger is reached from there, not where its layer is in the app.
+	const around = topPopup(renderer, (popup) => popup.traps() || isWithin(popup.container, from));
+	const trigger = around?.traps() === false ? around.trigger() : null;
+	// Without a trigger, a popup has only its place in the app.
+	const popup = around && (around.traps() || trigger) ? around : undefined;
+	const wraps = !popup || popup.traps();
 	const elsewhere = new Set(
-		open.filter((popup) => popup !== around && popup.trigger()).map((popup) => popup.container),
+		popupsOf(renderer)
+			.filter((other) => other !== around && (!other.isOpen() || other.trigger() !== null))
+			.map((other) => other.container),
 	);
-	const stops = tabStops(around?.container ?? renderer.root, elsewhere);
-	const index = from ? stops.indexOf(from) : -1;
+	const stops = tabStops(popup?.container ?? renderer.root, elsewhere);
+	const index = placeAmong(stops, from, backwards);
 	const next = nextTabStop({ count: stops.length, index, backwards, wraps });
-	if (next !== null) {
-		stops[next]?.focus();
-		return;
-	}
-	const trigger = wraps ? null : (around?.trigger() ?? null);
-	if (backwards) trigger?.focus();
+	if (next !== null) stops[next]?.focus();
+	else if (backwards) trigger?.focus();
 	else if (trigger) moveFocus(renderer, trigger, false);
 }
 
 /** Tab on the trigger of an open popup goes into it. Returns whether there was a stop in one. */
 function enterPopup(renderer: CliRenderer, focused: Renderable | null): boolean {
-	const popup = popupsOf(renderer).findLast(
-		(popup) => focused !== null && !popup.traps() && popup.trigger() === focused,
+	const popup = topPopup(
+		renderer,
+		(each) => focused !== null && !each.traps() && each.trigger() === focused,
 	);
 	const [first] = popup ? tabStops(popup.container) : [];
 	first?.focus();
