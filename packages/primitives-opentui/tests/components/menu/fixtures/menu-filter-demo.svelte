@@ -71,7 +71,14 @@
 			<Menu.Positioner id="positioner" align="start">
 				<Menu.Popup id="popup">
 					{#if !isPlain}
-						<Menu.Input id="input" width={12} />
+						<Menu.Input id="input" width={12}>
+							{#snippet render({ props, state })}
+								<box flexDirection="row">
+									<text id={state.highlighted ? "field is highlighted" : "field"}>:</text>
+									<input {...props} />
+								</box>
+							{/snippet}
+						</Menu.Input>
 						<Menu.Clear id="clear"><text>x</text></Menu.Clear>
 						<Menu.Empty id="empty"><text>Nothing</text></Menu.Empty>
 					{/if}

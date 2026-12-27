@@ -132,6 +132,14 @@ describe("Menu.Root", () => {
 		expect(await focused()).toBe("popup");
 	});
 
+	it("highlights the item a held button is dragged onto", async () => {
+		const { click, mouse, moveTo, find, focused } = await draw();
+		await click("trigger");
+		await mouse.pressDown(find("Cut")!.x, find("Cut")!.y);
+		await moveTo("Copy");
+		expect(await focused()).toBe("Copy");
+	});
+
 	it("highlights nothing under the mouse with `highlightItemOnHover={false}`", async () => {
 		const { click, moveTo, focused } = await draw({ highlightItemOnHover: false });
 		await click("trigger");

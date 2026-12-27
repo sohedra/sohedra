@@ -214,6 +214,7 @@ export interface SelectLabelProps extends SohedraComponentProps<
 	SelectLabelState
 > {}
 
+/** The props of Select.Trigger. The mouse opens the select at `onMouseDown`, before `onPress` tells of a whole click. */
 export interface SelectTriggerProps extends SohedraComponentProps<
 	PressableAttributes<OpenTUIElements["box"]>,
 	SelectTriggerState

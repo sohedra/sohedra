@@ -55,6 +55,17 @@ describe("Popover.Positioner", () => {
 		]);
 	});
 
+	it("leaves it where it is once the trigger is gone, also when the screen resizes", async () => {
+		const popover = await drawPopover({ removes: true, triggerLeft: 12 });
+		await popover.click(12, 2);
+		const [, placed] = rows(await popover.frame(), 2, 3);
+		const { x, y } = popover.setup.renderer.root.findDescendantById("remove")!;
+		await popover.click(x, y);
+		expect(rows(await popover.frame(), 2, 3)).toEqual(["", placed]);
+		popover.setup.resize(34, 9);
+		expect(rows(await popover.frame(), 2, 3)).toEqual(["", placed]);
+	});
+
 	it("is drawn nowhere before it is placed", async () => {
 		const popover = await drawPopover({ side: "top", triggerLeft: 12 });
 		const { renderer, captureCharFrame } = popover.setup;

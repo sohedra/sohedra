@@ -176,7 +176,7 @@ describe("Select in a Form", () => {
 			expect(app.heldValue()).toBe("s");
 		});
 
-		it("is neither invalid, dirty nor touched any more", async () => {
+		it("is neither invalid nor dirty any more, and stays touched", async () => {
 			const { submit, choose, click, focus, linesOf } = await draw({
 				field: { name: "size", validate: () => "Sold out" },
 			});
@@ -188,7 +188,7 @@ describe("Select in a Form", () => {
 			expect(linesOf("error")).toBeNull();
 			expect(linesOf("value")).toEqual(["Pick a size"]);
 			await focus("note");
-			expect(linesOf("trigger says")![0]).not.toMatch(/dirty|filled|valid/);
+			expect(linesOf("trigger says")).toEqual(["touched"]);
 		});
 	});
 });

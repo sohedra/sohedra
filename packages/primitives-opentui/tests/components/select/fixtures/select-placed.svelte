@@ -21,6 +21,7 @@
 		anchored = false,
 		rows = 2,
 		hasList = false,
+		hasTrigger = true,
 	}: {
 		log?: string[];
 		left?: number;
@@ -37,6 +38,7 @@
 		rows?: number;
 		/** Whether the plans are in a Select.List. */
 		hasList?: boolean;
+		hasTrigger?: boolean;
 	} = $props();
 
 	let summary: OpenTUIElement | null = $state.raw(null);
@@ -56,11 +58,13 @@
 	>
 	<DirectionProvider {direction}>
 		<Select.Root {...root}>
-			<Select.Trigger id="trigger" position="absolute" {left} {top} {width} height={1}>
-				{#snippet children({ state }: { state: SelectTriggerState })}
-					<text id="says">{state.popupSide ?? "none"}</text>
-				{/snippet}
-			</Select.Trigger>
+			{#if hasTrigger}
+				<Select.Trigger id="trigger" position="absolute" {left} {top} {width} height={1}>
+					{#snippet children({ state }: { state: SelectTriggerState })}
+						<text id="says">{state.popupSide ?? "none"}</text>
+					{/snippet}
+				</Select.Trigger>
+			{/if}
 			<Select.Portal>
 				<Select.Positioner id="positioner" anchor={anchored ? summary : undefined} {...positioner}>
 					{#snippet children({ state })}

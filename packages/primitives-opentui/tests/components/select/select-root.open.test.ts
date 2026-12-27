@@ -91,10 +91,10 @@ describe("Select.Root", () => {
 		const names = heard.map(({ trigger }) => trigger?.renderable === find("trigger"));
 		expect(names).toEqual([true, true, true, true]);
 		expect(heard.map(({ event }) => event)).toMatchObject([
-			{ type: "up" },
+			{ type: "down" },
 			{ name: "escape" },
-			{ type: "up" },
-			{ type: "up" },
+			{ type: "down" },
+			{ type: "down" },
 		]);
 	});
 

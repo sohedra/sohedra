@@ -165,8 +165,7 @@ describe("Select.Input", () => {
 		});
 	});
 
-	// The trigger opens on a finished press, so there is no popup yet to drag into.
-	it.fails("keeps focus once a press on the trigger was dragged onto an item", async () => {
+	it("keeps focus once a press on the trigger was dragged onto an item", async () => {
 		const { act, mouse, boxOf, chosen, focused } = await drawSearch({ root: several });
 		const [x, y] = boxOf("trigger");
 		await act(() => mouse.pressDown(x, y));

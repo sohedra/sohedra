@@ -153,6 +153,25 @@ describe("Select.Positioner", () => {
 		expect(linesOf("says")).toEqual(["none"]);
 	});
 
+	it("leaves it where it is once the trigger is gone, also when the terminal is resized", async () => {
+		const { setup, props, act, at } = await drawPlaced();
+		props.hasTrigger = false;
+		await act();
+		expect(at()).toEqual([15, 5]);
+		await act(() => setup.resize(50, 18));
+		expect(at()).toEqual([15, 5]);
+	});
+
+	it("shows it though the trigger is gone before it was ever placed", async () => {
+		const { props, click, listed } = await drawSelect(SelectPlaced, {
+			root: {
+				onOpenChange: (open: boolean) => queueMicrotask(() => (props.hasTrigger = !open)),
+			},
+		});
+		await click("trigger");
+		expect(listed()).toContain("Plan 1");
+	});
+
 	describe("again", () => {
 		it("once its trigger gets another size", async () => {
 			const { props, act, at } = await drawPlaced({ positioner: { align: "end" } });

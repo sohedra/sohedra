@@ -185,6 +185,7 @@ describe("Select.Item", () => {
 				})),
 			});
 			await select.click("trigger");
+			seen.length = 0;
 			await select.click("item Cherry");
 			expect(seen).toEqual(["item Cherry", "item Cherry"]);
 		});
@@ -211,14 +212,14 @@ describe("Select.Item", () => {
 			expect(log).toEqual([]);
 		});
 
-		it("that began on another item chooses nothing", async () => {
-			const { log, act, mouse, boxOf, listed } = await drawOpen();
+		it("that is dragged onto another item chooses that one", async () => {
+			const { log, act, mouse, boxOf, highlighted } = await drawOpen();
 			const [x, y] = boxOf("item Apple");
 			await act(() => mouse.pressDown(x + 3, y));
 			await act(() => mouse.moveTo(x + 3, y + 1));
+			expect(highlighted()).toEqual(["Banana"]);
 			await act(() => mouse.release(x + 3, y + 1));
-			expect(listed()).not.toBeNull();
-			expect(log).toEqual([]);
+			expect(log).toEqual(['"banana":item-press', "false:item-press"]);
 		});
 
 		it("that ends beside the item it began on chooses nothing", async () => {
@@ -255,26 +256,24 @@ describe("Select.Item", () => {
 			};
 		}
 
-		// The trigger opens on a finished press, so there is no popup yet to drag into.
-		it.fails("and released on an item later chooses it", async () => {
-			const { drag, hold, release, label, listed } = await drawHeld();
+		it("and released on an item later chooses it", async () => {
+			const { drag, hold, release, label, listed, highlighted } = await drawHeld();
 			await drag(1);
+			expect(highlighted()).toEqual(["Banana"]);
 			await hold();
 			await release(1);
 			expect(label()).toBe("banana");
 			expect(listed()).toBeNull();
 		});
 
-		// The trigger opens on a finished press, so there is no popup yet to drag into.
-		it.fails("and dragged over a few items chooses the one it is released on at once", async () => {
+		it("and dragged over a few items chooses the one it is released on at once", async () => {
 			const { drag, release, label } = await drawHeld();
 			await drag(2);
 			await release(2);
 			expect(label()).toBe("cherry");
 		});
 
-		// The trigger opens on a finished press, so there is no popup yet to drag into.
-		it.fails("and released on an item runs its handler once, and the arrows go on from it", async () => {
+		it("and released on an item runs its handler once, and the arrows go on from it", async () => {
 			const pressed: string[] = [];
 			const { drag, hold, release, press, focused, highlighted } = await drawHeld({
 				root: { multiple: true, highlightItemOnHover: false },
@@ -292,15 +291,52 @@ describe("Select.Item", () => {
 			expect(highlighted()).toEqual(["Cherry"]);
 		});
 
-		// The trigger opens on a finished press, so there is no opening to take back.
-		it.fails("and released outside takes the opening back", async () => {
+		it("and released outside takes the opening back", async () => {
 			const { log, act, mouse } = await drawHeld();
 			await act(() => mouse.moveTo(35, 18));
 			await act(() => mouse.release(35, 18));
 			expect(log).toEqual(["true:trigger-press", "false:cancel-open"]);
 		});
 
-		it("and moved a cell within the trigger still opens the select", async () => {
+		it("and released on a disabled item chooses nothing and leaves the popup open", async () => {
+			const { log, drag, hold, release, listed } = await drawHeld({
+				items: FRUIT.map((item) => ({ ...item, props: { disabled: true } })),
+			});
+			await drag(1);
+			await hold();
+			await release(1);
+			expect(listed()).not.toBeNull();
+			expect(log).toEqual(["true:trigger-press"]);
+		});
+
+		it("and dragged along its row onto an item chooses it only after a moment", async () => {
+			const beside = { positioner: { side: "right", align: "start", sideOffset: 1 } } as const;
+			for (const { isHeld, chosen } of [
+				{ isHeld: false, chosen: "Pick one" },
+				{ isHeld: true, chosen: "apple" },
+			]) {
+				const { act, mouse, boxOf, hold, label } = await drawHeld(beside);
+				const [x, y] = boxOf("item Apple");
+				await act(() => mouse.moveTo(x + 3, y));
+				if (isHeld) {
+					await hold();
+				}
+				await act(() => mouse.release(x + 3, y));
+				expect(label()).toBe(chosen);
+			}
+		});
+
+		it("and released outside after the select closed and opened again leaves that open", async () => {
+			const { log, act, mouse, press, listed } = await drawHeld();
+			await press("Escape");
+			await press("Down");
+			log.length = 0;
+			await act(() => mouse.release(35, 18));
+			expect(listed()).not.toBeNull();
+			expect(log).toEqual([]);
+		});
+
+		it("and moved a cell within the trigger leaves the select open", async () => {
 			const { act, mouse, boxOf, listed } = await drawHeld();
 			const [x, y] = boxOf("trigger");
 			await act(() => mouse.moveTo(x + 3, y + 1));

@@ -82,8 +82,7 @@ describe("Select.Root", () => {
 			expect(focused()).toBe("item Share");
 		});
 
-		// OpenTUI gives a key to the focused element alone, and the popup doesn't listen for those in it.
-		it.fails("on another control in the popup goes back to the items", async () => {
+		it("on another control in the popup goes back to the items", async () => {
 			const { focus, press, focused } = await drawOpen({ value: "apple", popupButton: true });
 			await focus("clear all");
 			expect(focused()).toBe("clear all");
@@ -91,6 +90,31 @@ describe("Select.Root", () => {
 			expect(focused()).toBe("item Apple");
 			await press("Down");
 			expect(focused()).toBe("item Banana");
+		});
+	});
+
+	describe("on another control in the popup", () => {
+		it("a letter goes to the item it names", async () => {
+			const { focus, type, focused } = await drawOpen({ popupButton: true });
+			await focus("clear all");
+			await type("c");
+			expect(focused()).toBe("item Cherry");
+		});
+
+		it("Enter presses that control alone", async () => {
+			const { log, focus, press, focused } = await drawOpen({ popupButton: true });
+			await focus("clear all");
+			await press("Enter");
+			expect(focused()).toBe("clear all");
+			expect(log).toEqual(["pressed:clear all"]);
+		});
+
+		it("Shift+Tab closes the select and returns focus to the trigger", async () => {
+			const { log, focus, press, focused } = await drawOpen({ popupButton: true });
+			await focus("clear all");
+			await press("Tab", { shift: true });
+			expect(focused()).toBe("trigger");
+			expect(log).toEqual(["false:focus-out"]);
 		});
 	});
 

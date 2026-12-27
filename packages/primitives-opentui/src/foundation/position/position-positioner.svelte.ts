@@ -65,14 +65,17 @@ export function usePositioner(
 			strategy: "absolute" as const,
 		};
 		let live = true;
-		// Boundary: the popup is a box, or what a `render` snippet put in its place.
+		// Boundary: the popup and its anchor are boxes, or what a `render` snippet put in their place.
 		const box = element.renderable as Renderable;
+		const anchorBox = "renderable" in target ? (target.renderable as Renderable | null) : null;
 		const update = () => {
 			// Not laid out yet: its first size places it, before it is drawn anywhere.
 			if (!isLaidOut || box.width === 0 || box.height === 0) return;
 			const placed = place({ ...request, kept }, positionMeasure(renderer, arrow, request.rtl));
 			void placed.then(({ position, requested, rendered }) => {
 				if (!live) return;
+				// An anchor that is gone has no place: the popup stays where it was, if it was placed.
+				if (anchorBox?.isDestroyed && positioner.position.isPositioned) return;
 				if (keepsPlacement(request.lazyFlip ?? false, requested, rendered)) kept = rendered;
 				const around = box.parent as Renderable | null;
 				origin = { x: around?.screenX ?? 0, y: around?.screenY ?? 0 };

@@ -115,6 +115,24 @@ describe("Select.Input", () => {
 		});
 	});
 
+	it("moves the highlight with a key that another control doesn't use, and that keeps focus", async () => {
+		const { click, focus, press, highlighted, focused } = await drawSearch({ nested: true });
+		await click("trigger");
+		await focus("region");
+		await press("End");
+		expect(highlighted()).toEqual(["Japan"]);
+		expect(focused()).toBe("region");
+	});
+
+	it("leaves an arrow to a control that uses it, as a select in the popup does", async () => {
+		const { click, focus, press, highlighted, linesOf } = await drawSearch({ nested: true });
+		await click("trigger");
+		await focus("region");
+		await press("Down");
+		expect(linesOf("regions")).not.toBeNull();
+		expect(highlighted()).toEqual([]);
+	});
+
 	describe("with autoHighlight", () => {
 		it("highlights the first match once something is typed, and the arrows wrap in the list", async () => {
 			const { click, type, press, highlighted } = await drawSearch({

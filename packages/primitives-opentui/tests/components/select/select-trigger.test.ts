@@ -73,16 +73,6 @@ describe("Select.Trigger", () => {
 			expect(log).toEqual([]);
 		});
 
-		it("that ends beside the trigger opens nothing", async () => {
-			const { log, act, mouse, boxOf, listed } = await drawSelect(SelectApp, {});
-			const [x, y, width] = boxOf("trigger");
-			await act(() => mouse.pressDown(x + 1, y + 1));
-			await act(() => mouse.moveTo(x + width + 4, y + 1));
-			await act(() => mouse.release(x + width + 4, y + 1));
-			expect(listed()).toBeNull();
-			expect(log).toEqual([]);
-		});
-
 		it("that begins beside the trigger and ends on it opens nothing", async () => {
 			const { log, act, mouse, boxOf, listed } = await drawSelect(SelectApp, {});
 			const [x, y, width] = boxOf("trigger");
@@ -93,24 +83,33 @@ describe("Select.Trigger", () => {
 			expect(log).toEqual([]);
 		});
 
-		it("runs the app's own press handler first, which can keep the select closed", async () => {
+		it("runs the app's own mouse handler first, which can keep the select closed", async () => {
 			let isKeptClosed = true;
-			const { log, props, click, listed } = await drawSelect(SelectApp, {});
-			props.trigger = {
-				onPress: (event: SohedraEvent<object>) => {
-					log.push("pressed:trigger");
-					if (isKeptClosed) {
-						event.preventSohedraHandler();
-					}
+			const { log, click, listed } = await drawSelect(SelectApp, {
+				trigger: {
+					onMouseDown: (event: SohedraEvent<object>) => {
+						if (isKeptClosed) {
+							event.preventSohedraHandler();
+						}
+					},
 				},
-			};
+			});
 			await click("trigger");
 			expect(listed()).toBeNull();
-			expect(log).toEqual(["pressed:trigger"]);
+			expect(log).toEqual([]);
 			isKeptClosed = false;
 			await click("trigger");
 			expect(listed()).not.toBeNull();
-			expect(log).toEqual(["pressed:trigger", "pressed:trigger", "true:trigger-press"]);
+		});
+
+		it("on it once an arrow opened the select leaves that open, and the next one closes it", async () => {
+			const { focus, press, click, listed } = await drawSelect(SelectApp, {});
+			await focus("trigger");
+			await press("Down");
+			await click("trigger");
+			expect(listed()).not.toBeNull();
+			await click("trigger");
+			expect(listed()).toBeNull();
 		});
 	});
 
@@ -127,6 +126,16 @@ describe("Select.Trigger", () => {
 				expect(log).toEqual(["true:trigger-press"]);
 			},
 		);
+
+		it("Enter runs the app's own press handler first, which can keep the select closed", async () => {
+			const { log, focus, press, listed } = await drawSelect(SelectApp, {
+				trigger: { onPress: (event: SohedraEvent<object>) => event.preventSohedraHandler() },
+			});
+			await focus("trigger");
+			await press("Enter");
+			expect(listed()).toBeNull();
+			expect(log).toEqual([]);
+		});
 
 		it("Enter held down opens the select and doesn't choose", async () => {
 			const { log, setup, act, focus, highlighted } = await drawSelect(SelectApp, {});

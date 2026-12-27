@@ -3,7 +3,7 @@
   An individual option in the select's popup. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import type { KeyEvent, Renderable } from "@opentui/core";
+	import type { KeyEvent, MouseEvent, Renderable } from "@opentui/core";
 	import { makeEventPreventable } from "@sohedra/primitives-core/foundation/kernel";
 	import { SelectItemStore } from "@sohedra/primitives-core/select";
 
@@ -17,8 +17,9 @@
 		Part,
 		type OpenTUITypes,
 	} from "../../foundation/kernel/index.js";
-	import { useItemPress, useListItem } from "../../foundation/list/index.js";
+	import { pressItem, useItemPress, useListItem } from "../../foundation/list/index.js";
 	import { SelectGroupContext, SelectItemContext, SelectRootContext } from "./select-context.js";
+	import { selectDragProps } from "./select-drag.js";
 	import { selectKeyDown } from "./select-keys.js";
 	import type { SelectItemProps } from "./select-types.js";
 
@@ -75,9 +76,18 @@
 		if (!isKey) item.pressStarted("mouse");
 		item.press({ virtual: isKey, pointer: !isKey, keyboardClick: isKey }, event);
 	}
+	/** A press that began on the trigger or on another item was released on this one: it is a click. */
+	function onMouseDrop(event: MouseEvent) {
+		const { element } = item.entry;
+		if (!element || !item.released()) return;
+		element.focus();
+		pressItem(element, event);
+		item.releaseHandled();
+	}
 	const own = mergePropsN([
 		listItem.props,
-		{ onKeyDown: filter ? undefined : onKeyDown, onPress },
+		selectDragProps(select),
+		{ onKeyDown: filter ? undefined : onKeyDown, onMouseDrop, onPress },
 		attachmentProps(listItem.attach, itemPress.attach),
 	]);
 </script>
@@ -88,6 +98,6 @@
 		state={item.state}
 		{...own}
 		user={rest}
-		after={filter ? [itemPress.after, button.after, { focusable: false }] : button.after}
+		after={[itemPress.after, button.after, filter ? { focusable: false } : undefined]}
 	/>
 {/if}

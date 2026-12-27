@@ -43,6 +43,11 @@ async function draw(props: Record<string, unknown> = {}) {
 			await wait(60);
 			return focused();
 		},
+		drag: async (from: string, to: string) => {
+			await mouse.pressDown(find(from)!.x, find(from)!.y);
+			await mouse.moveTo(find(to)!.x, find(to)!.y);
+			return focused();
+		},
 		click: async (id: string) => {
 			const { x, y } = find(id)!;
 			await mouse.click(x, y);
@@ -60,6 +65,14 @@ describe("Combobox.Root", () => {
 		expect(log).toEqual(["true:input-press", '"Berlin":item-press', "false:item-press"]);
 		expect(shown()).toBe("Berlin");
 		expect(isShown("popup")).toBe(false);
+	});
+
+	it("highlights the item a held button is dragged onto, which Enter then takes", async () => {
+		const { click, drag, enter, shown } = await draw();
+		await click("input");
+		expect(await drag("Athens", "Bologna")).toBe("input");
+		await enter();
+		expect(shown()).toBe("Bologna");
 	});
 
 	it("lists what is typed, whatever its case and accents, and takes one on Enter", async () => {
