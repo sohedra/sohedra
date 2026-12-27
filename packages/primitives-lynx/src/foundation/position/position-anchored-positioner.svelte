@@ -38,6 +38,8 @@
 		state: (positioner: PositionerStore<LynxTypes>) => State;
 		/** Whether the component's Portal keeps the popup mounted while closed. */
 		keepMounted: boolean;
+		/** Joins the popup tree in the popup's own way (a menu's); as any popup does when not given. */
+		join?: ((nodeId: string) => () => void) | undefined;
 		attrs: StateAttributesMapping<State>;
 		/** Whether the internal backdrop of a modal popup is rendered. */
 		backdrop?: boolean | undefined;
@@ -51,6 +53,7 @@
 		context,
 		state: stateOf,
 		keepMounted,
+		join,
 		attrs,
 		backdrop = false,
 		ref = $bindable(null),
@@ -58,7 +61,7 @@
 	}: Props = $props();
 
 	// A part's store, node id and context never change while it is mounted.
-	const fixed = untrack(() => ({ popup, nodeId, context }));
+	const fixed = untrack(() => ({ popup, nodeId, context, join }));
 	const view = fixed.popup;
 	const direction = DirectionContext.current();
 	// The kind's defaults for what the user leaves out, from its row of the behaviour table.
@@ -83,7 +86,7 @@
 		// The popup's node is in the popup tree while it is mounted.
 		$effect(() => {
 			if (!view.mounted) return;
-			return view.joinPopupTree(fixed.nodeId, parentNodeId);
+			return (fixed.join ?? view.joinPopupTree)(fixed.nodeId, parentNodeId);
 		});
 	}
 

@@ -8,6 +8,7 @@
 	import DialogDemo from "./primitives/dialog-demo.svelte";
 	import DrawerDemo from "./primitives/drawer-demo.svelte";
 	import FormDemo from "./primitives/form-demo.svelte";
+	import MenuDemo from "./primitives/menu-demo.svelte";
 	import NumberDemo from "./primitives/number-demo.svelte";
 	import OtpDemo from "./primitives/otp-demo.svelte";
 	import PasswordDemo from "./primitives/password-demo.svelte";
@@ -29,6 +30,7 @@
 		{ name: "Dialog", Demo: DialogDemo },
 		{ name: "Drawer", Demo: DrawerDemo },
 		{ name: "Form", Demo: FormDemo },
+		{ name: "Menu", Demo: MenuDemo },
 		{ name: "Number", Demo: NumberDemo },
 		{ name: "OTP", Demo: OtpDemo },
 		{ name: "Password", Demo: PasswordDemo },

@@ -1,0 +1,55 @@
+import type { MouseEvent, Renderable } from "@opentui/core";
+import type { CollectionItem } from "@sohedra/primitives-core/foundation/collection";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
+
+import { attachCollectionItem } from "../collection/index.js";
+import { isMouseOver, type OpenTUITypes, skipInTabOrder, usePlatform } from "../kernel/index.js";
+import type { ListItem, ListItemOptions, ListView } from "./list-types.js";
+
+/** Whether the mouse is on `element`. Boundary: an item is a box. */
+const isOn = (element: OpenTUIElement, event: MouseEvent) =>
+	isMouseOver(event, element.renderable as Renderable);
+
+/**
+ * An item's place in its popup list: its box registers with the list's items, and focus on it and the
+ * mouse over it highlight it. The mouse leaving it, other than to another item, clears the highlight.
+ */
+export function useListItem<Metadata>(
+	list: ListView,
+	options: () => ListItemOptions,
+	fixed: { readonly entry: CollectionItem<OpenTUITypes, Metadata> },
+): ListItem {
+	const { entry } = fixed;
+	const { focus, events } = usePlatform();
+	const register = attachCollectionItem(entry, options);
+
+	// Not on `over`: OpenTUI sends that also when a key scrolled the list under a mouse at rest.
+	function onMouseMove(event: MouseEvent) {
+		list.listNavigation.itemPointerMove(entry.index, event);
+	}
+	function onMouseOut(event: MouseEvent) {
+		if (entry.element && isOn(entry.element, event)) return;
+		const intoItem = list.collection.elements.some((item) => isOn(item, event));
+		const left = list.listNavigation.itemPointerLeave({ touch: false, intoItem }, event);
+		const { popupElement } = list.popup;
+		// Focus goes back to the popup only while it is inside it.
+		if (left && focus.record.within(popupElement)) popupElement?.focus();
+	}
+
+	return {
+		props: { onMouseMove, onMouseOut },
+		attach(element) {
+			register(element);
+			// Boundary: an attached box has its renderable.
+			const renderable = element.renderable as Renderable;
+			const onFocused = () => list.listNavigation.itemFocus(entry.index, events.none());
+			renderable.on("focused", onFocused);
+			// The list is one stop for Tab: its highlighted item.
+			const keepInOrder = skipInTabOrder(renderable, () => options().tabIndex !== 0);
+			return () => {
+				renderable.off("focused", onFocused);
+				keepInOrder();
+			};
+		},
+	};
+}

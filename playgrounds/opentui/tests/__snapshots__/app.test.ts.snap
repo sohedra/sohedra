@@ -7,6 +7,7 @@ Checkbox   │    Send it back within 30 days.
 Dialog     │
 Drawer     │  ▸ Details
 Form       │
+Menu       │
 Number     │
 OTP        │
 Password   │
@@ -19,8 +20,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Button demo 1`] = `
@@ -30,6 +30,7 @@ Checkbox   │  └─────┘ └────────┘
 Dialog     │  ────────────────────────────────────────────────────────
 Drawer     │  Pressed 0 times
 Form       │
+Menu       │
 Number     │
 OTP        │
 Password   │
@@ -42,8 +43,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Checkbox demo 1`] = `
@@ -53,10 +53,11 @@ Checkbox   │    [ ] Olives
 Dialog     │    [ ] Corn
 Drawer     │  Ham
 Form       │
-Number     │  (o) Small
-OTP        │  ( ) Medium, sold out
-Password   │  ( ) Large
-Popover    │  Small
+Menu       │  (o) Small
+Number     │  ( ) Medium, sold out
+OTP        │  ( ) Large
+Password   │  Small
+Popover    │
 Progress   │
 Scroll     │
 Slider     │
@@ -65,8 +66,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Dialog demo 1`] = `
@@ -76,6 +76,7 @@ Checkbox   │  └──────┘
 Dialog     │  ┌──────┐
 Drawer     │  │Delete│
 Form       │  └──────┘
+Menu       │
 Number     │
 OTP        │
 Password   │
@@ -88,8 +89,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Drawer demo 1`] = `
@@ -99,6 +99,7 @@ Checkbox   │  └────────────┘
 Dialog     │
 Drawer     │
 Form       │
+Menu       │
 Number     │
 OTP        │
 Password   │
@@ -111,8 +112,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Form demo 1`] = `
@@ -122,10 +122,11 @@ Checkbox   │
 Dialog     │  Email
 Drawer     │
 Form       │
-Number     │  [ ] I accept the terms
-OTP        │
-Password   │  Send  Clear
-Popover    │  Nothing sent
+Menu       │  [ ] I accept the terms
+Number     │
+OTP        │  Send  Clear
+Password   │  Nothing sent
+Popover    │
 Progress   │
 Scroll     │
 Slider     │
@@ -134,8 +135,30 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
+`;
+
+exports[`draws the Menu demo 1`] = `
+"Accordion  │  Last: none
+Button     │  ┌────┐
+Checkbox   │  │File│
+Dialog     │  └────┘
+Drawer     │
+Form       │
+Menu       │
+Number     │
+OTP        │
+Password   │
+Popover    │
+Progress   │
+Scroll     │
+Slider     │
+Switch     │
+Tabs       │
+Toast      │
+Toggle     │
+Toolbar    │
+Tooltip    │"
 `;
 
 exports[`draws the Number demo 1`] = `
@@ -145,6 +168,7 @@ Checkbox   │  2 guests
 Dialog     │
 Drawer     │
 Form       │
+Menu       │
 Number     │
 OTP        │
 Password   │
@@ -157,8 +181,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the OTP demo 1`] = `
@@ -168,6 +191,7 @@ Checkbox   │  Nothing sent
 Dialog     │
 Drawer     │
 Form       │
+Menu       │
 Number     │
 OTP        │
 Password   │
@@ -180,8 +204,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Password demo 1`] = `
@@ -191,6 +214,7 @@ Checkbox   │
 Dialog     │
 Drawer     │
 Form       │
+Menu       │
 Number     │
 OTP        │
 Password   │
@@ -203,8 +227,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Popover demo 1`] = `
@@ -214,6 +237,7 @@ Checkbox   │  └────────────────┘
 Dialog     │  Last change: none
 Drawer     │
 Form       │
+Menu       │
 Number     │
 OTP        │
 Password   │
@@ -226,8 +250,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Progress demo 1`] = `
@@ -237,9 +260,10 @@ Checkbox   │  40%
 Dialog     │  ┌─────┐
 Drawer     │  │Go on│
 Form       │  └─────┘
-Number     │  Storage, in GB
-OTP        │
-Password   │  1,234.5
+Menu       │  Storage, in GB
+Number     │
+OTP        │  1,234.5
+Password   │
 Popover    │
 Progress   │
 Scroll     │
@@ -249,8 +273,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Scroll demo 1`] = `
@@ -260,8 +283,9 @@ Checkbox   │  Message 2              ▀
 Dialog     │  Message 3
 Drawer     │  Message 4
 Form       │  Message 5
-Number     │  Message 6
-OTP        │  ▼ more
+Menu       │  Message 6
+Number     │  ▼ more
+OTP        │
 Password   │
 Popover    │
 Progress   │
@@ -272,8 +296,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Slider demo 1`] = `
@@ -283,6 +306,7 @@ Checkbox   │
 Dialog     │
 Drawer     │
 Form       │
+Menu       │
 Number     │
 OTP        │
 Password   │
@@ -295,8 +319,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Switch demo 1`] = `
@@ -306,6 +329,7 @@ Checkbox   │  └──────┘
 Dialog     │  Wi-Fi is on
 Drawer     │
 Form       │
+Menu       │
 Number     │
 OTP        │
 Password   │
@@ -318,8 +342,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Tabs demo 1`] = `
@@ -329,6 +352,7 @@ Checkbox   │  └──────────┘ └──────┘ �
 Dialog     │
 Drawer     │   Svelte in the terminal, on OpenTUI.
 Form       │
+Menu       │
 Number     │
 OTP        │
 Password   │
@@ -341,8 +365,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Toast demo 1`] = `
@@ -352,6 +375,7 @@ Checkbox   │  └───────┘
 Dialog     │
 Drawer     │
 Form       │
+Menu       │
 Number     │
 OTP        │
 Password   │
@@ -364,8 +388,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Toggle demo 1`] = `
@@ -375,7 +398,8 @@ Checkbox   │  └──────┘
 Dialog     │  ┌──────┐┌────────┐┌───────┐
 Drawer     │  │[left]││ center ││ right │
 Form       │  └──────┘└────────┘└───────┘
-Number     │  Align: left
+Menu       │  Align: left
+Number     │
 OTP        │
 Password   │
 Popover    │
@@ -387,8 +411,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Toolbar demo 1`] = `
@@ -398,6 +421,7 @@ Checkbox   │
 Dialog     │
 Drawer     │
 Form       │
+Menu       │
 Number     │
 OTP        │
 Password   │
@@ -410,8 +434,7 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;
 
 exports[`draws the Tooltip demo 1`] = `
@@ -421,6 +444,7 @@ Checkbox   │  │Bold│ │Italic│
 Dialog     │  └────┘ └──────┘
 Drawer     │
 Form       │
+Menu       │
 Number     │
 OTP        │
 Password   │
@@ -433,6 +457,5 @@ Tabs       │
 Toast      │
 Toggle     │
 Toolbar    │
-Tooltip    │
-           │"
+Tooltip    │"
 `;

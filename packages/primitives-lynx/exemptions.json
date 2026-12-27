@@ -1,11 +1,13 @@
 {
 	"mirror": {
+		"src/components/menu/menu-item-wiring.ts": "The web's holds state, so it is menu-item-wiring.svelte.ts.",
 		"src/components/slider/slider-measure.ts": "The web measures in slider-thumb-elements, with the thumbs' range inputs.",
 		"src/foundation/dismiss/dismiss-close-request.ts": "Only Lynx's overlay asks its popup to close: the web and a terminal hear Escape.",
 		"src/foundation/form/form-value-control.ts": "The web's uses runes, and so is named `.svelte.ts`.",
 		"src/foundation/kernel/kernel-cover.ts": "Only a phone's layer is larger than its page, and handles a touch only inside its view.",
 		"src/foundation/kernel/kernel-english-number.ts": "Only Lynx has no Intl.",
 		"src/foundation/kernel/kernel-focus-record.ts": "The terminal's renderer reports every focus move, which its platform hears where it makes the record.",
+		"src/foundation/kernel/kernel-key-facts.ts": "The web reads a key's facts off a DOM event in kernel-event.",
 		"src/foundation/kernel/kernel-layout.svelte.ts": "Lynx answers a layout read only asynchronously; this keeps the boxes it pushes, so a read is immediate and reactive.",
 		"src/foundation/kernel/kernel-locale.svelte.ts": "Only Lynx has no Intl, so only there an app sets the formatter.",
 		"src/foundation/kernel/kernel-tap.ts": "The binding gives each handler its own event object; this makes one tap one object again.",
@@ -56,6 +58,19 @@
 		},
 		"fieldset": {
 			"part:legend": "A heading with the fieldset's state: the part contract in fieldset.conformance."
+		},
+		"menu": {
+			"part:portal": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:backdrop": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:positioner": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:popup": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:arrow": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:viewport": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:list": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:item": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:trigger": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:group": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:group-label": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance."
 		},
 		"meter": {
 			"part:root": "Meter's parts show one value together: meter.reactivity, and the part contract in meter.conformance.",

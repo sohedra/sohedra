@@ -3,6 +3,18 @@ import type { AnchoredViewportState } from "@sohedra/primitives-core/foundation/
 
 import type { StateAttributesMapping } from "../kernel/index.js";
 
+/** The CSS variables a Positioner sets. */
+export const PositionerCssVariables = {
+	/** The available width between the trigger and the edge of the viewport. */
+	availableWidth: "--available-width",
+	/** The available height between the trigger and the edge of the viewport. */
+	availableHeight: "--available-height",
+	/** The anchor's width. */
+	anchorWidth: "--anchor-width",
+	/** The anchor's height. */
+	anchorHeight: "--anchor-height",
+} as const;
+
 /** The classes of a popup's Viewport. */
 export const ViewportClasses = {
 	/**

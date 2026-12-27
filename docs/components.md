@@ -23,7 +23,7 @@ Which primitives package has which component, made from their `src/components/` 
 | fieldset           | yes    | yes   | yes    | yes       |
 | form               | yes    | yes   | yes    | yes       |
 | input              |        | yes   | yes    | yes       |
-| menu               | yes    | yes   |        |           |
+| menu               | yes    | yes   | yes    | yes       |
 | menubar            | yes    | yes   |        |           |
 | meter              | yes    | yes   | yes    | yes       |
 | navigation-menu    | yes    | yes   |        |           |

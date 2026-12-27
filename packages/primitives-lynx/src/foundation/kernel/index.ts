@@ -12,6 +12,7 @@ export {
 	layout,
 	page,
 } from "./kernel-layout.svelte.js";
+export { keyFactsOf } from "./kernel-key-facts.js";
 export { setLocale } from "./kernel-locale.svelte.js";
 export { mergePropsN } from "./kernel-merged-props.js";
 export { default as Part } from "./kernel-part.svelte";

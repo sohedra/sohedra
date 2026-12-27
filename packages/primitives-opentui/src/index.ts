@@ -14,6 +14,7 @@ export * from "./components/field/index.js";
 export * from "./components/fieldset/index.js";
 export * from "./components/form/index.js";
 export * from "./components/input/index.js";
+export * from "./components/menu/index.js";
 export * from "./components/meter/index.js";
 export * from "./components/number-field/index.js";
 export * from "./components/otp-field/index.js";

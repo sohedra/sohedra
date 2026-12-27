@@ -1,0 +1,66 @@
+import type { KeyEvent, Renderable, ScrollBoxRenderable } from "@opentui/core";
+import type { ListFocus, ListKeyResult } from "@sohedra/primitives-core/foundation/list";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
+
+import { keyFactsOf, type OpenTUITypes } from "../kernel/index.js";
+import type { ListView } from "./list-types.js";
+
+/** Boundary: an item is a box, attached by the time it is highlighted. */
+const boxOf = (element: OpenTUIElement) => element.renderable as Renderable;
+
+/** The scrollbox `item` is in, if it is in one. */
+function scrollBoxAround(item: Renderable): ScrollBoxRenderable | null {
+	for (let at = item.parent; at; at = at.parent) {
+		if ("scrollChildIntoView" in at) return at as ScrollBoxRenderable;
+	}
+	return null;
+}
+
+/** How a popup list's navigation moves focus in the terminal, and scrolls a long list. */
+export const terminalListFocus: ListFocus<OpenTUITypes> = {
+	focusItem(element) {
+		element.focus();
+		return () => {};
+	},
+	scrollItem(element) {
+		const item = boxOf(element);
+		scrollBoxAround(item)?.scrollChildIntoView(item, { align: "nearest" });
+	},
+};
+
+/** Applies what a key on the list returned: stops the event, then moves focus where it says. */
+function applyKeyResult(store: ListView, result: ListKeyResult<OpenTUITypes>, event: KeyEvent) {
+	if (result.stop) {
+		event.preventDefault();
+		event.stopPropagation();
+	}
+	const { focus } = result;
+	const moveTo = (element: OpenTUIElement | null) => {
+		if (element) element.focus();
+	};
+	if (focus === "item") store.listNavigation.focusItem();
+	else if (focus === "anchor") moveTo(store.popup.anchorElement);
+	else if (focus && "item" in focus) {
+		moveTo(focus.item);
+		terminalListFocus.scrollItem(focus.item);
+	} else if (focus) moveTo(focus.element);
+}
+
+/** A key on a popup list's trigger: it opens the list or moves its highlight. */
+export function listTriggerKeyDown(
+	store: ListView,
+	trigger: OpenTUIElement,
+	event: KeyEvent,
+): void {
+	const result = store.listNavigation.triggerKeyDown(keyFactsOf(event), { trigger }, event);
+	applyKeyResult(store, result, event);
+}
+
+/** A key on a popup list's popup or on one of its items: it moves the highlight. */
+export function listPopupKeyDown(store: ListView, event: KeyEvent): void {
+	const element = store.popup.popupElement;
+	if (!element) return;
+	const facts = { element, onPopupFocusElement: true, targetInPopup: true };
+	const result = store.listNavigation.popupKeyDown(keyFactsOf(event), facts, event);
+	applyKeyResult(store, result, event);
+}

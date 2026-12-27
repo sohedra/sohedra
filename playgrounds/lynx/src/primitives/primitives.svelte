@@ -14,6 +14,7 @@
 	import DialogDemo from "./dialog-demo.svelte";
 	import DrawerDemo from "./drawer-demo.svelte";
 	import FormDemo from "./form-demo.svelte";
+	import MenuDemo from "./menu-demo.svelte";
 	import NumberDemo from "./number-demo.svelte";
 	import OtpDemo from "./otp-demo.svelte";
 	import PasswordDemo from "./password-demo.svelte";
@@ -35,6 +36,7 @@
 		{ name: "Dialog", Demo: DialogDemo },
 		{ name: "Drawer", Demo: DrawerDemo },
 		{ name: "Form", Demo: FormDemo },
+		{ name: "Menu", Demo: MenuDemo },
 		{ name: "Number", Demo: NumberDemo },
 		{ name: "OTP", Demo: OtpDemo },
 		{ name: "Password", Demo: PasswordDemo },

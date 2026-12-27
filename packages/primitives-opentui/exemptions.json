@@ -1,5 +1,6 @@
 {
 	"mirror": {
+		"src/components/menu/menu-item-wiring.ts": "The web's holds state, so it is menu-item-wiring.svelte.ts.",
 		"src/components/password-field/password-field-mask.ts": "Only a terminal has no password field of its own.",
 		"src/components/slider/slider-measure.ts": "The web measures in slider-thumb-elements, with the thumbs' range inputs.",
 		"src/foundation/dismiss/dismiss-escape.ts": "Lynx is asked to close through the popup's overlay, not with a key (dismiss-close-request).",
@@ -60,6 +61,19 @@
 		},
 		"fieldset": {
 			"part:legend": "A heading with the fieldset's state: the part contract in fieldset.conformance."
+		},
+		"menu": {
+			"part:portal": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:backdrop": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:positioner": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:popup": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:arrow": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:viewport": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:list": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:item": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:trigger": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:group": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance.",
+			"part:group-label": "Menu's parts open and close together: menu-root, and the part contract in menu.conformance."
 		},
 		"meter": {
 			"part:root": "Meter's parts show one value together: meter.reactivity, and the part contract in meter.conformance.",

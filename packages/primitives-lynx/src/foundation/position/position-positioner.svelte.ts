@@ -8,6 +8,7 @@ import type { LynxElement } from "@sohedra/svelte-lynx";
 import { untrack } from "svelte";
 
 import { keepLayout, type LynxTypes, type Props } from "../kernel/index.js";
+import { PositionerCssVariables } from "./position-attributes.js";
 import { positionMeasure, screenBox } from "./position-measure.js";
 import type { Positioner, PositionerOptions, PositionerPopupView } from "./position-types.js";
 import { positionFacts } from "./position-watch.js";
@@ -99,10 +100,21 @@ export function usePositioner(
 		};
 	}
 
+	/** The room for the popup and the size of its anchor, once a placement measured them. */
+	const sizes = $derived.by(() => {
+		const { availableWidth, availableHeight, anchorWidth, anchorHeight } = positioner.position;
+		const measured = { availableWidth, availableHeight, anchorWidth, anchorHeight };
+		return Object.entries(measured)
+			.filter(([, size]) => size !== undefined)
+			.map(
+				([name, size]) => `; ${PositionerCssVariables[name as keyof typeof measured]}: ${size}px`,
+			)
+			.join("");
+	});
 	// The part places its view.
 	const style = $derived.by(() => {
 		const { x, y, isPositioned } = positioner.position;
-		return `position: absolute; width: max-content; overflow: visible; left: ${x - origin.x}px; top: ${y - origin.y}px; opacity: ${isPositioned ? 1 : 0}`;
+		return `position: absolute; width: max-content; overflow: visible; left: ${x - origin.x}px; top: ${y - origin.y}px; opacity: ${isPositioned ? 1 : 0}${sizes}`;
 	});
 
 	return {

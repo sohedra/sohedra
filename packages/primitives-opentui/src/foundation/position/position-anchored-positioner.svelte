@@ -36,6 +36,10 @@
 		state: (positioner: PositionerStore<OpenTUITypes>) => State;
 		/** Whether the component's Portal keeps the popup mounted while closed. */
 		keepMounted: boolean;
+		/** Whether the popup is no higher than the room for it: a list in it scrolls then. */
+		capsHeight?: boolean | undefined;
+		/** Joins the popup tree in the popup's own way (a menu's); as any popup does when not given. */
+		join?: ((nodeId: string) => () => void) | undefined;
 		/**
 		 * What the popup is anchored to when the user gives no `anchor`: the trigger when not given (a
 		 * tooltip that follows the mouse gives its cell).
@@ -53,6 +57,8 @@
 		context,
 		state: stateOf,
 		keepMounted,
+		join,
+		capsHeight = false,
 		defaultAnchor,
 		backdrop = false,
 		ref = $bindable(null),
@@ -60,7 +66,7 @@
 	}: Props = $props();
 
 	// A part's store, node id and context never change while it is mounted.
-	const fixed = untrack(() => ({ popup, nodeId, context }));
+	const fixed = untrack(() => ({ popup, nodeId, context, join }));
 	const view = fixed.popup;
 	const direction = DirectionContext.current();
 	// The kind's defaults for what the user leaves out, from its row of the behaviour table.
@@ -84,7 +90,7 @@
 		PopupNodeContext.set(fixed.nodeId);
 		// The popup's node is in the popup tree while its Positioner is mounted.
 		$effect(() => {
-			return view.joinPopupTree(fixed.nodeId, parentNodeId);
+			return (fixed.join ?? view.joinPopupTree)(fixed.nodeId, parentNodeId);
 		});
 	}
 
@@ -109,6 +115,12 @@
 	});
 	// The popup reads its position from this Positioner while it is rendered.
 	$effect(() => view.positionerClaim.claim({}, positioner));
+
+	const after = $derived(
+		capsHeight
+			? { ...position.after, maxHeight: positioner.position.availableHeight }
+			: position.after,
+	);
 
 	// What reaches the element: the user's props without the placement props.
 	const elementProps: PartUserProps<State> = $derived.by(() => {
@@ -135,6 +147,6 @@
 	state={stateOf(positioner)}
 	{@attach position.attach}
 	user={elementProps}
-	after={position.after}
+	{after}
 	hidden={!view.mounted}
 />

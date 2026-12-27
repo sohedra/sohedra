@@ -18,6 +18,7 @@
 	import DrawerWrapper from "../../components/drawer/fixtures/drawer-wrapper.svelte";
 	import FieldWrapper from "../../components/field/fixtures/field-wrapper.svelte";
 	import FieldsetWrapper from "../../components/fieldset/fixtures/fieldset-wrapper.svelte";
+	import MenuWrapper from "../../components/menu/fixtures/menu-wrapper.svelte";
 	import MeterWrapper from "../../components/meter/fixtures/meter-wrapper.svelte";
 	import NumberFieldWrapper from "../../components/number-field/fixtures/number-field-wrapper.svelte";
 	import OtpFieldWrapper from "../../components/otp-field/fixtures/otp-field-wrapper.svelte";
@@ -52,6 +53,7 @@
 		slider: SliderWrapper,
 		toast: ToastWrapper,
 		drawer: DrawerWrapper,
+		menu: MenuWrapper,
 		"scroll-area": ScrollAreaWrapper,
 		dialog: DialogWrapper,
 		"alert-dialog": AlertDialogWrapper,

@@ -33,6 +33,7 @@ export type ConformanceWrapper =
 	| "scroll-area"
 	| "toast"
 	| "drawer"
+	| "menu"
 	| "otp-field"
 	| "password-field"
 	| "popover"

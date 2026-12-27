@@ -1,0 +1,25 @@
+// The part contract, on every part of Menu that renders a box.
+import { Menu } from "../../../src/index.js";
+import { describeConformance, type ConformanceSetup } from "../../conformance/conformance-part.js";
+import MenuWrapper from "./fixtures/menu-wrapper.svelte";
+
+/** A part of an open menu, in the part `place` names, with the state it shows while open. */
+function inMenu(
+	part: unknown,
+	place: string,
+	hasState = true,
+): ConformanceSetup<{ open: boolean }> {
+	return {
+		part,
+		wrapper: MenuWrapper,
+		state: { on: { in: place, defaultOpen: true }, isOn: ({ open }) => !hasState || open },
+	};
+}
+
+describeConformance("Menu.Trigger", inMenu(Menu.Trigger, "root"));
+describeConformance("Menu.Portal", inMenu(Menu.Portal, "root", false));
+describeConformance("Menu.Backdrop", inMenu(Menu.Backdrop, "portal"));
+describeConformance("Menu.Viewport", inMenu(Menu.Viewport, "root", false));
+describeConformance("Menu.Item", inMenu(Menu.Item, "root", false));
+describeConformance("Menu.Group", inMenu(Menu.Group, "root", false));
+describeConformance("Menu.GroupLabel", inMenu(Menu.GroupLabel, "root", false));

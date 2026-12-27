@@ -51,6 +51,7 @@ it.each([
 	"Dialog",
 	"Drawer",
 	"Form",
+	"Menu",
 	"Number",
 	"OTP",
 	"Password",

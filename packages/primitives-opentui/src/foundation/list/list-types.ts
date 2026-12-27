@@ -1,0 +1,33 @@
+import type { OrderedItems } from "@sohedra/primitives-core/foundation/collection";
+import type { ListNavigation } from "@sohedra/primitives-core/foundation/list";
+import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
+
+import type { ItemOwnFacts } from "../collection/index.js";
+import type { OpenTUITypes, Props } from "../kernel/index.js";
+
+/** What a popup list's wiring reads of its popup. A part hands its store over as it is. */
+export interface ListView {
+	/** The list's navigation in core. */
+	readonly listNavigation: ListNavigation<OpenTUITypes>;
+	/** The items. */
+	readonly collection: Pick<OrderedItems<OpenTUITypes>, "elements" | "indexOf">;
+	/** The list's popup, which takes focus when no item has it, and the trigger it is anchored to. */
+	readonly popup: {
+		readonly popupElement: OpenTUIElement | null;
+		readonly anchorElement: OpenTUIElement | null;
+	};
+}
+
+/** What an item tells `useListItem`, from its options function. */
+export interface ListItemOptions extends ItemOwnFacts {
+	/** Its place in the Tab order: `0` for the highlighted item. */
+	readonly tabIndex: 0 | -1;
+}
+
+/** What `useListItem` returns, for the item's element. */
+export interface ListItem {
+	/** What moves the highlight. */
+	readonly props: Props;
+	/** Hands the element over, for `attachmentProps`. */
+	readonly attach: (element: OpenTUIElement) => () => void;
+}
