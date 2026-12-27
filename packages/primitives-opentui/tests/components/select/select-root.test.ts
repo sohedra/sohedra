@@ -131,7 +131,7 @@ describe("Select.Root", () => {
 		// The form puts focus on the select that keeps it from submitting.
 		expect(await focused()).toBe("trigger");
 		await enter();
-		expect(textOf("state")).toBe("untouched");
+		expect(textOf("state")).toBe("focused");
 		await enter();
 		expect(isShown("popup")).toBe(false);
 		await focused(() => keys.pressTab());
@@ -141,6 +141,34 @@ describe("Select.Root", () => {
 		await click("reset");
 		expect(textOf("value")).toBe("Pick one");
 		expect(find("error")).toBeUndefined();
+	});
+
+	it("says that its field has focus after a press outside, which leaves it on the trigger", async () => {
+		const { click, textOf, focused } = await draw();
+		await click("trigger");
+		await click("backdrop");
+		expect(await focused()).toBe("trigger");
+		expect(textOf("state")).toBe("focused touched");
+	});
+
+	it("takes a Space typed in a name on the closed trigger for a part of it", async () => {
+		const { log, find, focused, type } = await draw({ names: ["New York", "New Zealand"] });
+		await focused(() => find("trigger")!.focus());
+		for (const key of "new z") await type(key);
+		expect(log.at(-1)).toBe('"new zealand":none');
+		expect(log).not.toContain("true:trigger-press");
+		expect(log.filter((entry) => entry.startsWith("true"))).toEqual([]);
+	});
+
+	it("leaves no key to an item of the closed popup, with `finalFocus={false}`", async () => {
+		const { log, click, arrow, enter, focused, keys } = await draw({ finalFocus: false });
+		await click("trigger");
+		await arrow("down");
+		await focused(() => keys.pressEscape());
+		await wait(60);
+		log.length = 0;
+		await enter();
+		expect(log).toEqual([]);
 	});
 
 	it("puts focus on the trigger from its label", async () => {

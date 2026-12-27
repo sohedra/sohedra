@@ -14,6 +14,32 @@ async function draw(props: Record<string, unknown> = {}) {
 	return log;
 }
 
+/** Opens a select with "date" selected and places its popup; `scrolls` are those to an item. */
+async function openPlaced() {
+	await draw({ defaultValue: "date" });
+	const scrolls: string[] = [];
+	hostApp.answer("scrollIntoView", ({ scrollIntoViewOptions }, element) => {
+		const { behavior } = scrollIntoViewOptions as { behavior: string };
+		scrolls.push(`${String(element.attribute("data-testid"))} ${behavior}`);
+	});
+	const layOutPage = () =>
+		fireEvent.layout(byId("page"), { left: 0, top: 0, width: 390, height: 844 });
+	await layOutPage();
+	await fireEvent.layout(byId("trigger"), { left: 24, top: 60, width: 160, height: 40 });
+	await tap("trigger");
+	await fireEvent.layout(byId("positioner"), { left: 0, top: 0, width: 160, height: 300 });
+	return {
+		scrolls,
+		layOutList: (height: number) =>
+			fireEvent.layout(byId("list"), { left: 0, top: 0, width: 160, height }),
+		/** Two frames, and what was asked of Lynx in them, which the test app hears with its next event. */
+		async settle() {
+			await new Promise((resolve) => setTimeout(resolve, 60));
+			await layOutPage();
+		},
+	};
+}
+
 describe("Select.Root", () => {
 	it("opens on a tap, takes the item tapped and closes", async () => {
 		const log = await draw();
@@ -34,25 +60,14 @@ describe("Select.Root", () => {
 	});
 
 	it("shows its list once that is at the selected item", async () => {
-		await draw({ defaultValue: "date" });
-		const scrolls: string[] = [];
-		hostApp.answer("scrollIntoView", ({ scrollIntoViewOptions }, element) => {
-			const { behavior } = scrollIntoViewOptions as { behavior: string };
-			scrolls.push(`${String(element.attribute("data-testid"))} ${behavior}`);
-		});
-		await fireEvent.layout(byId("page"), { left: 0, top: 0, width: 390, height: 844 });
-		await fireEvent.layout(byId("trigger"), { left: 24, top: 60, width: 160, height: 40 });
-		await tap("trigger");
+		const { scrolls, layOutList, settle } = await openPlaced();
 		// As wide as its trigger from its first layout on, if its styles say so.
 		expect(byId("positioner").style("--anchor-width")).toBe("160px");
-		await fireEvent.layout(byId("positioner"), { left: 0, top: 0, width: 160, height: 300 });
 		expect(byId("list").style("opacity")).toBe("0");
 		scrolls.length = 0;
-		await fireEvent.layout(byId("list"), { left: 0, top: 0, width: 160, height: 200 });
-		await vi.waitFor(async () => {
-			await fireEvent(byId("page"), "layoutchange");
-			expect(byId("list").style("opacity")).toBe("1");
-		});
+		await layOutList(200);
+		await settle();
+		expect(byId("list").style("opacity")).toBe("1");
 		expect(scrolls).toEqual(["date none"]);
 	});
 
@@ -64,6 +79,39 @@ describe("Select.Root", () => {
 	it("shows the value itself when it knows no name for it", async () => {
 		await draw({ isNamed: false, defaultValue: "date" });
 		expect(byId("value").text).toBe("date");
+	});
+
+	it("stays where the user left it when it is laid out again", async () => {
+		const { scrolls, layOutList, settle } = await openPlaced();
+		await layOutList(200);
+		await settle();
+		await fireEvent(byId("list"), "touchstart");
+		scrolls.length = 0;
+		await layOutList(180);
+		await settle();
+		expect(scrolls).toEqual([]);
+	});
+
+	it.each([
+		{ name: "no item has", value: "zzz" },
+		{ name: "an item that comes late has", value: "apple", isLate: true },
+	])("keeps a value $name when it opens again", async ({ value, isLate }) => {
+		const log = await draw({ defaultValue: value, isNamed: false, isLate });
+		await tap("trigger");
+		await tap("backdrop");
+		log.length = 0;
+		await tap("trigger");
+		await new Promise((resolve) => setTimeout(resolve, 40));
+		expect(log).toEqual(["true:trigger-press"]);
+		expect(byId("value").text).toBe(value);
+	});
+
+	it("validates once when a tap outside closes it", async () => {
+		const validate = vi.fn(() => null);
+		await draw({ field: { validationMode: "onBlur", validate } });
+		await tap("trigger");
+		await tap("backdrop");
+		expect(validate).toHaveBeenCalledTimes(1);
 	});
 
 	it("takes several with `multiple`, and stays open", async () => {
