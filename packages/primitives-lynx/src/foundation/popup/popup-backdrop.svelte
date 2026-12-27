@@ -40,7 +40,7 @@
 
 	// 4. Own wiring
 	// It covers the screen from the layer's origin.
-	const cover = `position: absolute; left: 0; top: 0; ${coverSize()}`;
+	const cover = `position: absolute; pointer-events: auto; left: 0; top: 0; ${coverSize()}`;
 	const after = $derived({
 		// Not let through, unlike its layer's view: a tap outside the popup lands here.
 		"event-through": false,
