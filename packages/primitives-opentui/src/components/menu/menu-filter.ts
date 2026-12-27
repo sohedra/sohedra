@@ -99,8 +99,12 @@ function close(menu: MenuRootView<OpenTUITypes>): void {
 	const { popup, parent } = menu;
 	const target =
 		(parent.type === "menu" ? menu.returnFocusTarget : undefined) ?? popup.activeTriggerElement;
-	popup.setOpen(false, createChangeEventDetails(REASONS.focusOut, undefined));
-	if (target) target.focus();
+	const details = createChangeEventDetails<typeof REASONS.focusOut, {}, OpenTUITypes>(
+		REASONS.focusOut,
+		undefined,
+	);
+	popup.setOpen(false, details);
+	if (target && !details.isCanceled) target.focus();
 }
 
 /** The menu's first item that isn't disabled, or its last. */

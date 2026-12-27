@@ -128,6 +128,17 @@ describe("Menu.Input", () => {
 		expect(isShown("size-popup")).toBe(true);
 	});
 
+	it("keeps focus when its close is canceled", async () => {
+		const onOpenChange = (_: boolean, { reason, cancel }: { reason: string; cancel(): void }) => {
+			if (reason === "focus-out") cancel();
+		};
+		await draw({ onOpenChange }, "macOS");
+		const focused: unknown[] = [];
+		hostApp.answer("setFocus", (_, element) => void focused.push(element));
+		await fireEvent(byId("input"), "keydown", { key: "Tab", shiftKey: true });
+		expect(focused).not.toContain(byId("trigger"));
+	});
+
 	it("throws outside a Menu.FilterProvider", async () => {
 		const { Menu } = await import("../../../src/index.js");
 		await expect(render(Menu.Input)).rejects.toThrow(/Menu\.FilterProvider/);

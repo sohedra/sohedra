@@ -91,6 +91,18 @@ describe("Select.Input", () => {
 		expect(log).toEqual(["true:trigger-press", '"Banana":item-press', "false:item-press"]);
 	});
 
+	it("keeps focus when its close is canceled", async () => {
+		const onOpenChange = (_: boolean, { reason, cancel }: { reason: string; cancel(): void }) => {
+			if (reason === "focus-out") cancel();
+		};
+		await draw({ onOpenChange }, "macOS");
+		await tap("trigger");
+		const focused: unknown[] = [];
+		hostApp.answer("setFocus", (_, element) => void focused.push(element));
+		await fireEvent(byId("input"), "keydown", { key: "Tab", shiftKey: true });
+		expect(focused).not.toContain(byId("trigger"));
+	});
+
 	it("throws outside a Select.FilterProvider", async () => {
 		const { Select } = await import("../../../src/index.js");
 		await expect(render(Select.Input)).rejects.toThrow(/Select\.FilterProvider/);

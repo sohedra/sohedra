@@ -14,6 +14,7 @@
 		isPlain = false,
 		trigger = {},
 		top = 0,
+		found = [],
 		...root
 	}: {
 		log?: string[];
@@ -22,9 +23,17 @@
 		isPlain?: boolean;
 		/** The rows above the menu's trigger. */
 		top?: number;
+		/** Commands that a search brings, a moment after something is typed. They have no `label`. */
+		found?: string[];
 		/** The props of the submenus' triggers. */
 		trigger?: MenuSubmenuTriggerProps;
 	} & MenuRootProps = $props();
+
+	let arrived: string[] = $state([]);
+	function typed(query: string, { reason }: { reason: string }) {
+		log.push(`"${query}":${reason}`);
+		if (reason === "input-change") setTimeout(() => (arrived = found));
+	}
 
 	const COLORS = ["Amber", "Blue", "Coral"];
 	const heard = (name: string) => ({
@@ -71,6 +80,9 @@
 							<Menu.GroupLabel><text>Text</text></Menu.GroupLabel>
 							{@render item("Copy")}
 							{@render item("Crop")}
+							{#each ["Curl", ...arrived] as name (name)}
+								<Menu.Item id={name}><text>{name}</text></Menu.Item>
+							{/each}
 							<Menu.CheckboxItem
 								label="Wrap"
 								id="Wrap"
@@ -99,10 +111,7 @@
 	{#if isPlain}
 		{@render menu()}
 	{:else}
-		<Menu.FilterProvider
-			onValueChange={(query, { reason }) => void log.push(`"${query}":${reason}`)}
-			{...provider}
-		>
+		<Menu.FilterProvider onValueChange={typed} {...provider}>
 			{@render menu()}
 		</Menu.FilterProvider>
 	{/if}

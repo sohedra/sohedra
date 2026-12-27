@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { drawnText } from "../../kit/kit-app.js";
 import MenuFilterDemo from "./fixtures/menu-filter-demo.svelte";
 
-const NAMES = ["Copy", "Crop", "Wrap", "size", "color", "Left"];
+const NAMES = ["Copy", "Crop", "Curl", "Wrap", "size", "color", "Left"];
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function draw(props: Record<string, unknown> = {}) {
@@ -82,6 +82,54 @@ describe("Menu.Input", () => {
 		await type("x");
 		expect([isShown("Text"), isShown("empty")]).toEqual([false, true]);
 	});
+
+	it("finds an item by its text that mounts while there is a query", async () => {
+		const { openByKey, listed } = await draw({ provider: { defaultValue: "cu" } });
+		await openByKey();
+		expect(listed()).toEqual(["Curl"]);
+		const later = await draw({ found: ["Crab"] });
+		await later.openByKey();
+		await later.type("cra");
+		await later.press();
+		expect(later.isShown("Crab")).toBe(true);
+	});
+
+	it("covers nothing with a list that has no items", async () => {
+		const { openByKey, type, find, click } = await draw();
+		await openByKey();
+		await type("zz");
+		const rows = ["input", "clear", "empty"].map((id) => [find(id)!.y, find(id)!.height]);
+		const [[top]] = rows as [[number]];
+		expect(rows).toEqual([
+			[top, 1],
+			[top + 1, 1],
+			[top + 2, 1],
+		]);
+		await click("clear");
+		expect((find("input") as InputRenderable).value).toBe("");
+	});
+
+	it("keeps focus when its close is canceled", async () => {
+		const { openByKey, press, keys } = await draw({
+			onOpenChange: (_: boolean, details: { reason: string; cancel(): void }) => {
+				if (details.reason === "focus-out") details.cancel();
+			},
+		});
+		await openByKey();
+		expect(await press(() => keys.pressTab({ shift: true }))).toBe("input");
+	});
+
+	it.each([true, false])(
+		"goes with Enter into a filterable submenu that the mouse opened, isPlain=%s",
+		async (isPlain) => {
+			const { click, rest, enter, isShown } = await draw({ isPlain });
+			await click("trigger");
+			await rest("color");
+			expect(isShown("color-popup")).toBe(true);
+			expect(await enter()).toBe("color-input");
+			expect(isShown("color-popup")).toBe(true);
+		},
+	);
 
 	it("toggles a checkable item and keeps focus", async () => {
 		const { log, openByKey, type, arrow, enter } = await draw();

@@ -9,6 +9,7 @@
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
 	import { textOf } from "../../foundation/collection/index.js";
+	import { useFilterItem } from "../../foundation/filter/index.js";
 	import {
 		attachmentProps,
 		keyFactsOf,
@@ -56,15 +57,12 @@
 	const itemPress = useItemPress(() => ({ disabled: item.disabled }));
 
 	// 4. Own wiring
-	// In a filterable select the item renders while the query keeps it, by its name, which is kept while it
-	// is filtered out. The input has focus: Enter in it presses the highlighted item.
+	// A filterable select's input has focus: Enter in it presses the highlighted item.
 	const { filter } = select;
-	const facts = { text: () => label ?? shownText(), group: SelectGroupContext.getOr(null) };
-	if (filter) {
-		// Keeps the item in the filter's matches while it is mounted.
-		$effect(() => filter.matches.join(facts));
-	}
-	const isVisible = $derived(filter === null || filter.matches.isVisible(facts));
+	const kept = useFilterItem(filter?.matches, {
+		text: () => label ?? shownText(),
+		group: SelectGroupContext.getOr(null),
+	});
 	const keyDown = selectKeyDown(select);
 	const onKeyDown = (event: KeyEvent) => {
 		// A Space typed while typing a name doesn't press the item.
@@ -84,7 +82,7 @@
 	]);
 </script>
 
-{#if isVisible}
+{#if kept.isMatched}
 	<Part
 		bind:ref
 		state={item.state}

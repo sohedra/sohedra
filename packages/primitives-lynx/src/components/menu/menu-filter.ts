@@ -98,8 +98,12 @@ function close(menu: MenuRootView<LynxTypes>): void {
 	const { popup, parent } = menu;
 	const target =
 		(parent.type === "menu" ? menu.returnFocusTarget : undefined) ?? popup.activeTriggerElement;
-	popup.setOpen(false, createChangeEventDetails(REASONS.focusOut, undefined));
-	if (target) lynxPlatform.focus.focus(target);
+	const details = createChangeEventDetails<typeof REASONS.focusOut, {}, LynxTypes>(
+		REASONS.focusOut,
+		undefined,
+	);
+	popup.setOpen(false, details);
+	if (target && !details.isCanceled) lynxPlatform.focus.focus(target);
 }
 
 /** The menu's first item that isn't disabled, or its last. */
