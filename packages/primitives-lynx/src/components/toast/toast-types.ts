@@ -1,3 +1,4 @@
+import type { SwipeDirection } from "@sohedra/primitives-core/foundation/gesture";
 import type { CollisionAvoidance, Side } from "@sohedra/primitives-core/foundation/position";
 import type {
 	ToastActionState,
@@ -18,7 +19,7 @@ import type { LynxElement, LynxElements } from "@sohedra/svelte-lynx";
 import type { Snippet } from "svelte";
 
 import type { PressableAttributes } from "../../foundation/button/index.js";
-import type { SohedraComponentProps } from "../../foundation/kernel/index.js";
+import type { Props, SohedraComponentProps } from "../../foundation/kernel/index.js";
 import type { AnchoredPositionerProps } from "../../foundation/position/index.js";
 
 export type {
@@ -227,6 +228,11 @@ export interface ToastViewportProps extends ToastPartProps<ToastViewportState> {
 export interface ToastRootProps extends ToastPartProps<ToastRootState> {
 	/** The toast to render. */
 	toast: ToastRootToastObject<AnyToastData>;
+	/**
+	 * Direction(s) in which the toast can be swiped to dismiss.
+	 * @default ['down', 'right']
+	 */
+	swipeDirection?: SwipeDirection | SwipeDirection[] | undefined;
 }
 
 export interface ToastContentProps extends ToastPartProps<ToastContentState> {}
@@ -273,4 +279,16 @@ export interface ToastRootMeasureView {
 	contentMeasured(height: number): void;
 	/** The toast has a Content part, whose height counts, until the returned release. */
 	claimContent(): () => void;
+}
+
+/** What `useToastSwipe` returns, for Toast.Root and the buttons in it. */
+export interface ToastSwipe {
+	/** For the root element: what a finger does on it. */
+	readonly props: Props;
+	/** The CSS variables of the swipe, and no transition while it lasts. */
+	readonly style: string;
+	/** Keeps a finger on `button` from swiping, until the returned function is called. */
+	ignore(button: LynxElement): () => void;
+	/** Returns the toast to rest, for a new lifecycle. */
+	reset(): void;
 }

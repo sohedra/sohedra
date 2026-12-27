@@ -1,16 +1,23 @@
 <!-- A page with buttons, and toasts in a layer over it, by a manager the test holds. -->
 <script lang="ts">
-	import { Button, Toast, type ToastProviderProps } from "../../../../src/index.js";
+	import {
+		Button,
+		Toast,
+		type ToastProviderProps,
+		type ToastRootProps,
+	} from "../../../../src/index.js";
 	import ToastDemoList from "./toast-demo-list.svelte";
 
 	let {
 		manager,
 		pressed = [],
+		swipeDirection,
 		...provider
 	}: {
 		manager: ReturnType<typeof Toast.createToastManager>;
 		pressed?: string[];
-	} & ToastProviderProps = $props();
+	} & ToastProviderProps &
+		Pick<ToastRootProps, "swipeDirection"> = $props();
 </script>
 
 <Toast.Provider {...provider} toastManager={manager}>
@@ -19,7 +26,7 @@
 	>
 	<Toast.Portal>
 		<Toast.Viewport data-testid="viewport" style="position: absolute; bottom: 0">
-			<ToastDemoList />
+			<ToastDemoList {swipeDirection} />
 		</Toast.Viewport>
 	</Toast.Portal>
 </Toast.Provider>

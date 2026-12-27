@@ -29,13 +29,17 @@
 		border-radius: 12px;
 		background-color: #262626;
 		opacity: 1;
-		transform: translateY(calc(var(--toast-index) * -10px));
+		transform: translateX(var(--toast-swipe-movement-x))
+			translateY(calc(var(--toast-swipe-movement-y) + var(--toast-index) * -10px));
 		transition:
 			transform 250ms ease-out,
 			opacity 250ms ease-out;
 	}
 	:global(.toast.ui-expanded) {
-		transform: translateY(calc(var(--toast-offset-y) * -1 - var(--toast-index) * 8px));
+		transform: translateX(var(--toast-swipe-movement-x))
+			translateY(
+				calc(var(--toast-swipe-movement-y) - var(--toast-offset-y) - var(--toast-index) * 8px)
+			);
 	}
 	:global(.toast.ui-limited) {
 		opacity: 0;
@@ -44,6 +48,9 @@
 	:global(.toast.ui-ending-style) {
 		opacity: 0;
 		transform: translateY(100px);
+	}
+	:global(.toast.ui-ending-style.ui-swipe-direction-right) {
+		transform: translateX(400px);
 	}
 	:global(.toast-content) {
 		display: flex;

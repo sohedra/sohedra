@@ -30,6 +30,13 @@ export const ToastRootClasses = {
 	limited: "ui-limited",
 	/** The type of the toast. */
 	type: "ui-type",
+	/** Present when the toast is being swiped. */
+	swiping: "ui-swiping",
+	/**
+	 * The direction the toast was swiped.
+	 * @type {'up' | 'down' | 'left' | 'right'}
+	 */
+	swipeDirection: "ui-swipe-direction",
 	/** Present when the toast begins animating in. */
 	startingStyle: "ui-starting-style",
 	/** Present when the toast is animating out. */
@@ -53,6 +60,17 @@ export const ToastRootCssVariables = {
 	 * @type {number}
 	 */
 	height: "--toast-height",
+	/**
+	 * Indicates the horizontal swipe movement of the toast. Its `transform` has to use it for the toast to
+	 * follow the finger.
+	 * @type {number}
+	 */
+	swipeMovementX: "--toast-swipe-movement-x",
+	/**
+	 * Indicates the vertical swipe movement of the toast, which its `transform` has to use too.
+	 * @type {number}
+	 */
+	swipeMovementY: "--toast-swipe-movement-y",
 } as const;
 
 /** The classes Toast.Content renders. */
@@ -128,6 +146,5 @@ export const ToastArrowClasses = {
 /** Toast.Root state → classes. */
 export const toastRootStateMapping: StateAttributesMapping<ToastRootState> = {
 	...transitionStatusMapping,
-	swiping: () => null,
-	swipeDirection: () => null,
+	swipeDirection: (value) => (value ? `${ToastRootClasses.swipeDirection}-${value}` : null),
 };

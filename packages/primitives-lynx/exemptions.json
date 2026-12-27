@@ -7,6 +7,7 @@
 		"src/components/select/select-filter.ts": "The web's holds state, so it is select-filter.svelte.ts.",
 		"src/components/select/select-keys.ts": "Keys reach only what has focus, so the popup and each item hand them on; a page's bubble.",
 		"src/components/slider/slider-measure.ts": "The web measures in slider-thumb-elements, with the thumbs' range inputs.",
+		"src/components/toast/toast-swipe.svelte.ts": "A terminal has no swipe.",
 		"src/foundation/dismiss/dismiss-close-request.ts": "Only Lynx's overlay asks its popup to close: the web and a terminal hear Escape.",
 		"src/foundation/filter/filter-input.ts": "On the web each part builds on the page's own input, whose events bubble to its popup.",
 		"src/foundation/form/form-value-control.ts": "The web's uses runes, and so is named `.svelte.ts`.",
@@ -186,7 +187,6 @@
 		},
 		"toast": {
 			"part:viewport": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",
-			"part:root": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",
 			"part:content": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",
 			"part:title": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",
 			"part:description": "Toast's parts show one toast: toast-provider, and the part contract in toast.conformance.",

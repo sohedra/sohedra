@@ -14,25 +14,32 @@
 		ToastProviderContext,
 		ToastRootContext,
 		ToastRootMeasureContext,
+		ToastSwipeContext,
 	} from "./toast-context.js";
+	import { useToastSwipe } from "./toast-swipe.svelte.js";
 	import type { ToastRootProps } from "./toast-types.js";
 
 	// 1. Props
-	let { toast, ref = $bindable(null), ...rest }: ToastRootProps = $props();
+	let {
+		toast,
+		swipeDirection = ["down", "right"],
+		ref = $bindable(null),
+		...rest
+	}: ToastRootProps = $props();
 
 	// 2. Store and context
 	const provider = ToastProviderContext.get("Toast.Root");
 	// Boundary: the part's toast object narrows core's content and props.
-	const root = new ToastRootStore<LynxTypes>(
-		() => ({ toast: toast as never, swipeDirection: [] }),
-		{
-			provider,
-		},
-	);
+	const root = new ToastRootStore<LynxTypes>(() => ({ toast: toast as never, swipeDirection }), {
+		provider,
+	});
 	ToastRootContext.set(root);
 
 	// 3. Shared behaviours
 	const animations = useAnimations();
+	// Swipes the toast away in its directions (none while anchored).
+	const swipe = useToastSwipe(root);
+	ToastSwipeContext.set(swipe);
 
 	// 4. Own wiring
 	// The root element, and the ref object the toast carries.
@@ -65,7 +72,9 @@
 		// Either may start one; the store tells.
 		void [root.toast.id, root.toast.transitionStatus];
 		untrack(() => {
-			if (root.lifecycle().measure && height !== null) measured(height);
+			const { measure, reset } = root.lifecycle();
+			if (reset) swipe.reset();
+			if (measure && height !== null) measured(height);
 		});
 	});
 
@@ -84,6 +93,7 @@
 			`${ToastRootCssVariables.index}: ${root.stackIndex}`,
 			`${ToastRootCssVariables.offsetY}: ${root.offsetY}px`,
 			root.toast.height ? `${ToastRootCssVariables.height}: ${root.toast.height}px` : "",
+			swipe.style,
 		]
 			.filter(Boolean)
 			.join("; "),
@@ -109,6 +119,7 @@
 	onlayoutchange={({ detail }) => {
 		if (!hasContent) measured(detail.height);
 	}}
+	{...swipe.props}
 	{...attachments}
 	user={rest}
 	{after}

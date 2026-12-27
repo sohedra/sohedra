@@ -5,15 +5,19 @@
 	import { Button, keepPage, Toast, type ToastObject } from "../../../../src/index.js";
 
 	let button: LynxElement | null = $state.raw(null);
-	const toast: ToastObject<object> = { id: "copied", title: "Copied" };
+	const toast: ToastObject<object> = $derived({
+		id: "copied",
+		title: "Copied",
+		positionerProps: { anchor: button, side: "top" },
+	});
 </script>
 
 <scroll-view data-testid="page" onlayoutchange={keepPage}>
 	<Toast.Provider>
 		<Button bind:ref={button} data-testid="copy"><text>Copy</text></Button>
 		<Toast.Viewport data-testid="viewport">
-			<Toast.Positioner {toast} anchor={button} side="top" data-testid="positioner">
-				<Toast.Root {toast}><Toast.Title /></Toast.Root>
+			<Toast.Positioner {toast} data-testid="positioner">
+				<Toast.Root {toast} data-testid="copied"><Toast.Title /></Toast.Root>
 			</Toast.Positioner>
 		</Toast.Viewport>
 	</Toast.Provider>

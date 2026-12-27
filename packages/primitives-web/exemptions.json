@@ -52,7 +52,7 @@
 		"src/components/toast/toast-focus.ts": "A page asks the browser whether focus shows; elsewhere the focus record says.",
 		"src/components/toast/toast-label.svelte.ts": "Lynx and the terminal render nothing for a part with nothing to show, without watching for it.",
 		"src/components/toast/toast-rendered-content.svelte.ts": "Lynx and the terminal render nothing for a part with nothing to show, without watching for it.",
-		"src/components/toast/toast-swipe.svelte.ts": "todo: Lynx's swipe comes with its gesture unit; a terminal has none.",
+		"src/components/toast/toast-swipe.svelte.ts": "A terminal has no swipe.",
 		"src/foundation/collection/collection-markers.ts": "Data attributes mark an item on the web; a Lynx or terminal part passes the same facts to its registration.",
 		"src/foundation/composite/composite-caret.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",
 		"src/foundation/composite/composite-key-stop.ts": "todo: not mirrored yet; mirror it or give the platform's reason.",

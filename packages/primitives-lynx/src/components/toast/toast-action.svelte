@@ -4,8 +4,8 @@
 -->
 <script lang="ts">
 	import { useButton } from "../../foundation/button/index.js";
-	import { Part, type Props } from "../../foundation/kernel/index.js";
-	import { ToastRootContext } from "./toast-context.js";
+	import { attachmentProps, Part, type Props } from "../../foundation/kernel/index.js";
+	import { ToastRootContext, ToastSwipeContext } from "./toast-context.js";
 	import ToastText from "./toast-text.svelte";
 	import type {
 		ToastActionButtonProps,
@@ -18,6 +18,7 @@
 
 	// 2. Store and context
 	const root = ToastRootContext.get("Toast.Action");
+	const swipe = attachmentProps(ToastSwipeContext.get("Toast.Action").ignore);
 
 	// 3. Shared behaviours
 	const button = useButton(() => ({ disabled }));
@@ -49,6 +50,7 @@
 		bind:ref
 		state={root.actionState}
 		{body}
+		{...swipe}
 		user={rest}
 		after={[ownActionProps, button.after]}
 	/>
