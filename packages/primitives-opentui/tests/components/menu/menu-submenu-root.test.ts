@@ -36,8 +36,8 @@ async function draw(props: Record<string, unknown> = {}) {
 			await mouse.click(...at(id));
 			return focused();
 		},
-		moveTo: async (id: string) => {
-			await mouse.moveTo(...at(id));
+		moveTo: async (id: string, right = 1) => {
+			await mouse.moveTo(find(id)!.x + right, find(id)!.y);
 			return focused();
 		},
 		isShown: (id: string) => find(id) !== undefined,
@@ -110,6 +110,37 @@ describe("Menu.SubmenuRoot", () => {
 		await wait(150);
 		await focused();
 		expect(open()).toEqual(["popup", "zoom-popup"]);
+	});
+
+	it("opens for a mouse whose first move in the menu is onto its trigger", async () => {
+		const { click, moveTo, open, focused } = await draw();
+		await click("trigger");
+		await moveTo("theme");
+		await wait(150);
+		await focused();
+		expect(open()).toEqual(["popup", "theme-popup"]);
+	});
+
+	it("stays while the mouse crosses other items on its way there", async () => {
+		const { click, moveTo, open, focused, log } = await draw();
+		await click("trigger");
+		await moveTo("theme");
+		await wait(150);
+		await focused();
+		log.length = 0;
+		await moveTo("zoom", 3);
+		await moveTo("more", 0);
+		expect(await focused()).toBe("more");
+		expect(open()).toEqual(["popup", "theme-popup"]);
+		expect(log).toEqual([]);
+	});
+
+	it("looks for what is typed on its open trigger among its own items", async () => {
+		const { click, focused, keys, open } = await draw();
+		await click("trigger");
+		await click("theme");
+		expect(await focused(() => keys.pressKey("d"))).toBe("dark");
+		expect(open()).toEqual(["popup", "theme-popup"]);
 	});
 
 	it("opens nothing from a disabled trigger", async () => {

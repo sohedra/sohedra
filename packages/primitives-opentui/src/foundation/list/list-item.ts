@@ -3,6 +3,7 @@ import type { CollectionItem } from "@sohedra/primitives-core/foundation/collect
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import { attachCollectionItem } from "../collection/index.js";
+import { isMouseCrossing, onMouseArrival } from "../hover/index.js";
 import { isMouseOver, type OpenTUITypes, skipInTabOrder, usePlatform } from "../kernel/index.js";
 import type { ListItem, ListItemOptions, ListView } from "./list-types.js";
 
@@ -25,9 +26,12 @@ export function useListItem<Metadata>(
 
 	// Not on `over`: OpenTUI sends that also when a key scrolled the list under a mouse at rest.
 	function onMouseMove(event: MouseEvent) {
-		list.listNavigation.itemPointerMove(entry.index, event);
+		onMouseArrival(entry.element, event, () => {
+			list.listNavigation.itemPointerMove(entry.index, event);
+		});
 	}
 	function onMouseOut(event: MouseEvent) {
+		if (isMouseCrossing(entry.element)) return;
 		if (entry.element && isOn(entry.element, event)) return;
 		const intoItem = list.collection.elements.some((item) => isOn(item, event));
 		const left = list.listNavigation.itemPointerLeave({ touch: false, intoItem }, event);
