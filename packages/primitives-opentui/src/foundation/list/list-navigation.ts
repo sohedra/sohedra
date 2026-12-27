@@ -5,6 +5,12 @@ import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { keyFactsOf, type OpenTUITypes } from "../kernel/index.js";
 import type { ListView } from "./list-types.js";
 
+/**
+ * A list's `flexShrink`: in a popup without room for all of it, the list gives way long before what is
+ * beside it, such as a search field. An empty scrollbox too, which would take a row.
+ */
+export const GIVES_WAY = 1000;
+
 /** Boundary: an item is a box, attached by the time it is highlighted. */
 const boxOf = (element: OpenTUIElement) => element.renderable as Renderable;
 

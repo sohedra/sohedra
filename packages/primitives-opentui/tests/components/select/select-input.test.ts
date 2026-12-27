@@ -82,6 +82,45 @@ describe("Select.Input", () => {
 		expect(isShown("empty")).toBe(true);
 	});
 
+	it("finds an item by its text that mounts while there is a query", async () => {
+		const { openByKey, listed, type } = await draw({ provider: { defaultValue: "ba" } });
+		await openByKey();
+		expect(listed()).toEqual(["Banana"]);
+		const later = await draw({ found: ["Crab"] });
+		await later.openByKey();
+		await later.type("cra");
+		await later.press(() => {});
+		expect(later.isShown("Crab")).toBe(true);
+		await type("x");
+		expect(listed()).toEqual([]);
+	});
+
+	it.each([true, false])("covers nothing with an empty list, isInRow=%s", async (isInRow) => {
+		const { openByKey, type, find, click, shown } = await draw({ isInRow });
+		await openByKey();
+		await type("zz");
+		const rows = ["input", "clear", "empty"].map((id) => [find(id)!.y, find(id)!.height]);
+		const [[top]] = rows as [[number]];
+		const beside = isInRow ? 0 : 1;
+		expect(rows).toEqual([
+			[top, 1],
+			[top + beside, 1],
+			[top + beside + 1, 1],
+		]);
+		await click("clear");
+		expect(shown()).toBe("");
+	});
+
+	it("keeps focus when its close is canceled", async () => {
+		const { openByKey, press, keys } = await draw({
+			onOpenChange: (_: boolean, details: { reason: string; cancel(): void }) => {
+				if (details.reason === "focus-out") details.cancel();
+			},
+		});
+		await openByKey();
+		expect(await press(() => keys.pressTab({ shift: true }))).toBe("input");
+	});
+
 	it("types a space in a text, and presses the highlighted item with one otherwise", async () => {
 		const { log, openByKey, type, shown } = await draw();
 		await openByKey();

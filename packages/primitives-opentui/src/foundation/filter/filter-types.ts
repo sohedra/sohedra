@@ -1,6 +1,8 @@
 import type {
 	FilterInputModality,
+	FilterItemFacts,
 	FilterKeyAction,
+	FilterMatches,
 } from "@sohedra/primitives-core/foundation/filter";
 import type { KeyFacts, PlatformEvent, REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
@@ -43,4 +45,16 @@ export interface FilterInputOptions {
 /** What `useFilterInput` returns, for the field. */
 export interface FilterInput {
 	readonly props: Props;
+}
+
+/** The matches of a list that filters, as an item of it reads them. */
+export type FilterItemsView = Pick<FilterMatches, "join" | "isVisible">;
+
+/** What an item tells `useFilterItem`: its name, its group and whether it stays anyway. */
+export type FilterItemOptions = FilterItemFacts;
+
+/** What `useFilterItem` returns. */
+export interface FilterItem {
+	/** Whether the query keeps the item. */
+	readonly isMatched: boolean;
 }
