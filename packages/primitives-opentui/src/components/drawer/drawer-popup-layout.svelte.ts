@@ -5,7 +5,7 @@ import type { DrawerStore } from "@sohedra/primitives-core/drawer";
 import { useRenderer } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-import type { OpenTUITypes, Props } from "../../foundation/kernel/index.js";
+import { type OpenTUITypes, type Props, usePlatform } from "../../foundation/kernel/index.js";
 import type { DrawerPopupLayout } from "./drawer-types.js";
 
 /** What `rem` snap points count: a row, a terminal's only font size. */
@@ -18,6 +18,7 @@ const boxOf = (element: OpenTUIElement | null) =>
 /** Drawer.Popup's measurements and its place. Call it once while the Popup starts. */
 export function useDrawerPopupLayout(drawer: DrawerStore<OpenTUITypes>): DrawerPopupLayout {
 	const renderer = useRenderer();
+	const { scheduler } = usePlatform();
 	const { popup } = drawer.dialog;
 	let isMeasured = $state(false);
 
@@ -30,17 +31,23 @@ export function useDrawerPopupLayout(drawer: DrawerStore<OpenTUITypes>): DrawerP
 			isMeasured = false;
 			return;
 		}
-		const viewport = boxOf(drawer.viewportElement);
+		// The Viewport is as high as the screen, also before it is laid out.
 		const measure = () => {
 			drawer.stack.measurePopup(box.height);
-			const height = viewport ? viewport.height : renderer.height;
-			drawer.measureViewport(height, ROOT_FONT_SIZE);
-			isMeasured = box.height > 0 && height > 0;
+			drawer.measureViewport(renderer.height, ROOT_FONT_SIZE);
 		};
-		const sources = [box, viewport ?? renderer];
+		const sources = [box, renderer];
 		for (const source of sources) source.on("resize", measure);
-		measure();
+		// A frame starts before its layout, so the next one knows the size: a popup that was hidden still
+		// tells an old one.
+		let cancel = scheduler.frame(() => {
+			cancel = scheduler.frame(() => {
+				measure();
+				isMeasured = true;
+			});
+		});
 		return () => {
+			cancel();
 			for (const source of sources) source.off("resize", measure);
 		};
 	});
@@ -48,7 +55,8 @@ export function useDrawerPopupLayout(drawer: DrawerStore<OpenTUITypes>): DrawerP
 	const after = $derived.by((): Props => {
 		if (!drawer.hasSnapPoints) return {};
 		// Until it is measured, the popup is laid out but not drawn.
-		return { top: Math.round(drawer.snapPointOffset), opacity: isMeasured ? 1 : 0 };
+		const unseen = isMeasured ? undefined : { opacity: 0 };
+		return { translateY: Math.round(drawer.snapPointOffset), ...unseen };
 	});
 
 	return {
