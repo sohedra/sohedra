@@ -1,5 +1,6 @@
 {
 	"mirror": {
+		"src/components/combobox/combobox-field.svelte.ts": "The web's hidden input does this work, which neither platform has.",
 		"src/components/menu/menu-item-wiring.ts": "The web's holds state, so it is menu-item-wiring.svelte.ts.",
 		"src/components/password-field/password-field-mask.ts": "Only a terminal has no password field of its own.",
 		"src/components/select/select-keys.ts": "Keys reach only what has focus, so the popup and each item hand them on; a page's bubble.",
@@ -25,6 +26,9 @@
 			"part:item": "Accordion's parts open one item together: accordion.selection, and the part contract in accordion.conformance.",
 			"part:header": "Accordion's parts open one item together: accordion.selection, and the part contract in accordion.conformance.",
 			"part:trigger": "Accordion's parts open one item together: accordion.selection, and the part contract in accordion.conformance."
+		},
+		"autocomplete": {
+			"part:value": "The Value's text is in autocomplete-root and autocomplete.conformance."
 		},
 		"avatar": {
 			"part:root": "Avatar's Root and Fallback follow the image: avatar-image, and the part contract in avatar.conformance.",

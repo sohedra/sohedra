@@ -46,6 +46,7 @@ it("shows each component's demo, by a click or from the keyboard alone", async (
 
 it.each([
 	"Accordion",
+	"Autocomplete",
 	"Button",
 	"Checkbox",
 	"Combobox",

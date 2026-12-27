@@ -9,15 +9,13 @@
 	generics="Value = unknown, Multiple extends boolean | undefined = false, Item = Value"
 >
 	import { ComboboxStore, type ComboboxStoreProps } from "@sohedra/primitives-core/combobox";
-	import { bound, sohedraId, watch } from "@sohedra/primitives-core/foundation/kernel";
+	import { bound, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { elementOf } from "@sohedra/svelte-opentui";
 
 	import {
-		attachFocusTarget,
 		FieldRootContext,
 		FieldsetRootContext,
 		LabelableContext,
-		useFieldInput,
 	} from "../../foundation/form/index.js";
 	import { DirectionContext, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { terminalListFocus } from "../../foundation/list/index.js";
@@ -27,6 +25,7 @@
 		usePopupRootDeps,
 	} from "../../foundation/popup/index.js";
 	import { ComboboxRootContext } from "./combobox-context.js";
+	import { useComboboxField } from "./combobox-field.svelte.js";
 	import { isComboboxOwnPress } from "./combobox-outside-press.js";
 	import { comboboxPlatformView } from "./combobox-platform-view.js";
 	import type { ComboboxRootProps } from "./combobox-types.js";
@@ -148,58 +147,9 @@
 	usePopupRoot(combobox.popup, {
 		dismissible: (event) => !isComboboxOwnPress(combobox, elementOf(event.target)),
 	});
-	const attachInput = useFieldInput(
-		{
-			field: combobox.field,
-			link: combobox.link,
-			labelable: combobox.labelable,
-			get disabled() {
-				return combobox.disabled;
-			},
-			reset: combobox.reset,
-		},
-		{
-			// The user can't change a read-only combobox.
-			missing: () => combobox.required && !combobox.readOnly && !combobox.hasSelectedValue,
-			focus: deps.platform.focus.focus,
-		},
-	);
-	const attachFocus = attachFocusTarget(combobox.link);
-	// The input, or the trigger while the input is inside the popup, stands for the value in its field.
-	watch(
-		() => combobox.focusElement,
-		(element) => {
-			if (!element) return undefined;
-			const release = [attachInput(element), attachFocus(element)];
-			return () => {
-				for (const each of release) each();
-			};
-		},
-	);
+	useComboboxField(combobox);
 
 	// 4. Own wiring
-	const { tree, focus } = deps.platform;
-	/** What has focus of the combobox: its input, its trigger or what is in its popup. */
-	const focused = $derived.by(() => {
-		const { element } = focus.record;
-		const { input, trigger } = combobox.elements;
-		const own = [input, trigger, combobox.popup.positionerElement];
-		return own.some((part) => tree.contains(part, element)) ? element : null;
-	});
-	// The field has focus while one of them does. Focus that leaves them ends what was being typed.
-	watch(
-		() => focused,
-		(element) => {
-			if (element) {
-				combobox.link.focus();
-			} else {
-				combobox.typeaheadFocusOut(false);
-				combobox.steps.blurred();
-			}
-		},
-		{ lazy: true },
-	);
-
 	/** Closes the combobox. */
 	export function close(): void {
 		combobox.close(deps.platform.events.none());

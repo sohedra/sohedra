@@ -3,6 +3,7 @@
 	import { Tabs } from "@sohedra/primitives-opentui/tabs";
 
 	import AccordionDemo from "./primitives/accordion-demo.svelte";
+	import AutocompleteDemo from "./primitives/autocomplete-demo.svelte";
 	import ButtonDemo from "./primitives/button-demo.svelte";
 	import CheckboxDemo from "./primitives/checkbox-demo.svelte";
 	import ComboboxDemo from "./primitives/combobox-demo.svelte";
@@ -28,6 +29,7 @@
 
 	const demos = [
 		{ name: "Accordion", Demo: AccordionDemo },
+		{ name: "Autocomplete", Demo: AutocompleteDemo },
 		{ name: "Button", Demo: ButtonDemo },
 		{ name: "Checkbox", Demo: CheckboxDemo },
 		{ name: "Combobox", Demo: ComboboxDemo },

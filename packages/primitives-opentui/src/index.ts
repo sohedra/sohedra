@@ -2,6 +2,7 @@
 // to the move core reads.
 export * from "./components/accordion/index.js";
 export * from "./components/alert-dialog/index.js";
+export * from "./components/autocomplete/index.js";
 export * from "./components/avatar/index.js";
 export * from "./components/button/index.js";
 export * from "./components/checkbox-group/index.js";

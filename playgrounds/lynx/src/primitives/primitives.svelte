@@ -8,6 +8,7 @@
 	} from "@sohedra/primitives-lynx";
 
 	import AccordionDemo from "./accordion-demo.svelte";
+	import AutocompleteDemo from "./autocomplete-demo.svelte";
 	import AvatarDemo from "./avatar-demo.svelte";
 	import ButtonDemo from "./button-demo.svelte";
 	import CheckboxDemo from "./checkbox-demo.svelte";
@@ -33,6 +34,7 @@
 
 	const demos = [
 		{ name: "Accordion", Demo: AccordionDemo },
+		{ name: "Autocomplete", Demo: AutocompleteDemo },
 		{ name: "Avatar", Demo: AvatarDemo },
 		{ name: "Button", Demo: ButtonDemo },
 		{ name: "Checkbox", Demo: CheckboxDemo },

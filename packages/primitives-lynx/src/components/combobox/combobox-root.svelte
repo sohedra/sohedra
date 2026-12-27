@@ -9,16 +9,14 @@
 	generics="Value = unknown, Multiple extends boolean | undefined = false, Item = Value"
 >
 	import { ComboboxStore, type ComboboxStoreProps } from "@sohedra/primitives-core/combobox";
-	import { bound, sohedraId, watch } from "@sohedra/primitives-core/foundation/kernel";
+	import { bound, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 
 	import {
-		attachFocusTarget,
 		FieldRootContext,
 		FieldsetRootContext,
 		LabelableContext,
-		useFieldInput,
 	} from "../../foundation/form/index.js";
-	import { DirectionContext, lynxPlatform, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { DirectionContext, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { lynxListFocus } from "../../foundation/list/index.js";
 	import {
 		PopupDialogContext,
@@ -26,6 +24,7 @@
 		usePopupRootDeps,
 	} from "../../foundation/popup/index.js";
 	import { ComboboxRootContext } from "./combobox-context.js";
+	import { useComboboxField } from "./combobox-field.js";
 	import { isComboboxOwnPress } from "./combobox-outside-press.js";
 	import { comboboxPlatformView } from "./combobox-platform-view.js";
 	import type { ComboboxRootProps } from "./combobox-types.js";
@@ -146,48 +145,9 @@
 	usePopupRoot(combobox.popup, {
 		dismissible: (event) => !isComboboxOwnPress(combobox, event.target),
 	});
-	const attachInput = useFieldInput(
-		{
-			field: combobox.field,
-			link: combobox.link,
-			labelable: combobox.labelable,
-			get disabled() {
-				return combobox.disabled;
-			},
-			reset: combobox.reset,
-		},
-		{
-			// The user can't change a read-only combobox.
-			missing: () => combobox.required && !combobox.readOnly && !combobox.hasSelectedValue,
-			focus: lynxPlatform.focus.focus,
-		},
-	);
-	const attachFocus = attachFocusTarget(combobox.link);
-	// The input, or the trigger while the input is inside the popup, stands for the value in its field.
-	watch(
-		() => combobox.focusElement,
-		(element) => {
-			if (!element) return undefined;
-			const release = [attachInput(element), attachFocus(element)];
-			return () => {
-				for (const each of release) each();
-			};
-		},
-	);
+	useComboboxField(combobox);
 
 	// 4. Own wiring
-	// While the input is inside the popup, the field is in use while that is open: a phone tells no focus
-	// of the trigger. A press outside has already ended it.
-	watch(
-		() => combobox.popup.open,
-		(isOpen) => {
-			if (!combobox.inputInsidePopup) return;
-			if (isOpen) combobox.link.focus();
-			else if (combobox.field.state.focused) combobox.steps.blurred();
-		},
-		{ lazy: true },
-	);
-
 	/** Closes the combobox. */
 	export function close(): void {
 		combobox.close(deps.platform.events.none());
