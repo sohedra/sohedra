@@ -1,19 +1,13 @@
 # @sohedra/primitives-opentui
 
-The primitives in the terminal, on OpenTUI. `docs/components.md` lists the ones it has so far. It
-also exports the terminal's key map, which turns a key into the move core's stores read.
-`playgrounds/opentui` runs them in a terminal.
+Headless Svelte components for the terminal, built on
+[OpenTUI](https://github.com/anomalyco/opentui).
 
-Private: it isn't published yet, and its API may change without notice.
-
-## Tests
-
-From the repository's root:
+It isn't published yet, and its API can change at any time.
 
 ```sh
 pnpm -F @sohedra/primitives-opentui test
-pnpm -F @sohedra/primitives-opentui test:async
+pnpm -F @sohedra/primitives-opentui test:async    # with Svelte's async mode on
 ```
 
-`CONTRIBUTING.md` § Tests has the commands, and `packages/primitives-core/ARCHITECTURE.md` § Tests
-every kind of test.
+To try the components in your terminal, run the [terminal playground](../../playgrounds/opentui).

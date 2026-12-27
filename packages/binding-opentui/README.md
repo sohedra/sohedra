@@ -1,29 +1,30 @@
 # @sohedra/svelte-opentui
 
-Svelte for terminal apps: the binding that runs Svelte's custom renderer on
+Build terminal apps with Svelte. This package renders Svelte components with
 [OpenTUI](https://github.com/anomalyco/opentui). Components, state, effects, contexts and boundaries
-work as they do on the web; the elements are OpenTUI's.
+work as they do on the web, but you write OpenTUI's elements instead of HTML.
 
 > **Status: early development.** The package is private, and its API can still change.
 
-It runs on Node.js 26.4 or later (with `--experimental-ffi` before 26.13) and on Bun 1.3.14 or
-later.
+You need Node.js 26.4 or later (with `--experimental-ffi` before 26.13) or Bun 1.3.14 or later.
 
-- [Start](#start)
+- [Getting started](#getting-started)
 - [Elements](#elements)
 - [Text](#text)
 - [Events and focus](#events-and-focus)
 - [The terminal](#the-terminal)
-- [Time](#time)
-- [Content drawn elsewhere](#content-drawn-elsewhere)
+- [Animation](#animation)
+- [Portals and scrollback](#portals-and-scrollback)
 - [Plugins](#plugins)
 - [Keymap](#keymap)
 - [Errors](#errors)
-- [Tests](#tests)
-- [Builds](#builds)
-- [What is different from the web](#what-is-different-from-the-web)
+- [Testing](#testing)
+- [Running and building](#running-and-building)
+- [Differences from the web](#differences-from-the-web)
 
-## Start
+## Getting started
+
+Write a component:
 
 ```svelte
 <!-- App.svelte -->
@@ -42,6 +43,8 @@ later.
 </box>
 ```
 
+Render it:
+
 ```ts
 // main.ts
 import { render } from "@sohedra/svelte-opentui";
@@ -51,19 +54,27 @@ import App from "./App.svelte";
 await render(App);
 ```
 
+Then start the app with the loader for your runtime:
+
 ```sh
 node --import @sohedra/svelte-opentui/node main.ts
 bun --preload @sohedra/svelte-opentui/bun main.ts
 ```
 
-`render` takes the component's `props`, a `context`, and a `renderer`: either the config of
-OpenTUI's `createCliRenderer`, or a renderer you made and keep. For what is made from the renderer,
-`props` can be a function of it: `props: (renderer) => ({ … })`. `render` returns the `renderer`,
-the component's `exports` and `unmount`. When the renderer ends, by Ctrl+C for one, the app is
-unmounted with it. Several apps can run in one process, each on a renderer of its own, as an SSH
-server needs.
+`render` takes these options:
 
-For types, install `@types/node` and write in `tsconfig.json`:
+- `props`: the component's props. If you need the renderer to make them, pass a function:
+  `props: (renderer) => ({ … })`.
+- `context`: the contexts the component gets.
+- `renderer`: the config for OpenTUI's `createCliRenderer`, or a renderer you created yourself.
+
+It returns the `renderer`, the component's `exports` and an `unmount` function. When the renderer
+ends, for example on Ctrl+C, the app is unmounted too. You can run several apps in one process, each
+on its own renderer, which is what an SSH server needs.
+
+### TypeScript and editor setup
+
+Install `@types/node` and add this to `tsconfig.json`:
 
 ```json
 {
@@ -83,9 +94,11 @@ For types, install `@types/node` and write in `tsconfig.json`:
 }
 ```
 
-The two options about syntax refuse what fails only when the app starts: a type imported without
-`import type`, and an enum. Then name the renderer in `svelte.config.js`, so that Svelte's tools
-don't check for HTML:
+`verbatimModuleSyntax` and `erasableSyntaxOnly` catch code that would otherwise fail only when the
+app starts: a type imported without `import type`, and an enum.
+
+Then name the renderer in `svelte.config.js`, so that Svelte's tools don't check your components as
+HTML:
 
 ```js
 export default {
@@ -97,28 +110,37 @@ export default {
 
 ## Elements
 
-An element's props are the options of its OpenTUI class, by the same names. A prop that becomes
-`undefined` goes back to its default. State can be changed in place, `options.push(…)`, and a paint
-hook such as `renderAfter` draws again when state it read changes. A `<text-table>` sees a cell that
-is replaced, not one whose text is changed. For thousands of options use `$state.raw` and a new
-array.
-
-Props are written in their order, so one that limits another goes first: `min` and `max` of a
-`<slider>` and `maxLength` of an `<input>` before `value`, `visible` before `focused`. A
-`selectedIndex` with no option yet waits for it. When options go, the highlight moves to the last
-one left without an `onChange`: keep your own index within them.
-
 | Element                                                                | What it is                                                                           |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `<box>`, `<scrollbox>`                                                 | Layout, borders and scrolling                                                        |
 | `<text>`                                                               | Text, with `<span>`, `<b>`, `<strong>`, `<i>`, `<em>`, `<u>`, `<a>` and `<br>` in it |
-| `<input>`, `<textarea>`, `<select>`, `<tab-select>`, `<slider>`        | What a person fills in                                                               |
-| `<code>`, `<markdown>`, `<diff>`, `<line-number>`                      | Source and documents                                                                 |
-| `<image>`, `<video>`, `<ascii-font>`, `<text-table>`, `<frame-buffer>` | Pictures, big letters, tables, your own drawing                                      |
-| `<scrollbar>`, `<embedded-terminal>`, `<time-to-first-draw>`           | A bar alone, another program's screen, a measurement                                 |
+| `<input>`, `<textarea>`, `<select>`, `<tab-select>`, `<slider>`        | Form controls                                                                        |
+| `<code>`, `<markdown>`, `<diff>`, `<line-number>`                      | Source code and documents                                                            |
+| `<image>`, `<video>`, `<ascii-font>`, `<text-table>`, `<frame-buffer>` | Pictures, large lettering, tables, your own drawing                                  |
+| `<scrollbar>`, `<embedded-terminal>`, `<time-to-first-draw>`           | A standalone scrollbar, another program's screen, a time measurement                 |
 
-`bind:this` and attachments give the element: `focus()`, `blur()`, `contains()`, `compareOrder()`
-and `renderable`, the OpenTUI object for everything else.
+An element's props are the options of its OpenTUI class, with the same names. Setting a prop to
+`undefined` restores its default.
+
+You can change state in place, as in `options.push(…)`. For thousands of options, use `$state.raw`
+and assign a new array instead. A `<text-table>` updates when you replace a cell, but not when you
+change the text of an existing one. A paint hook such as `renderAfter` draws again when state it
+read changes.
+
+Props are applied in the order you write them, so put a prop that limits another one first:
+
+- `min` and `max` of a `<slider>` before `value`
+- `maxLength` of an `<input>` before `value`
+- `visible` before `focused`
+
+If `selectedIndex` points to an option that doesn't exist yet, it takes effect once the option does.
+If you remove options, the highlight moves to the last one left without calling `onChange`, so keep
+your own index in range.
+
+### Getting at the element
+
+`bind:this` and attachments give you the element. It has `focus()`, `blur()`, `contains()` and
+`compareOrder()`. For everything else, use `renderable`, the OpenTUI object behind it.
 
 ```svelte
 <script lang="ts">
@@ -136,7 +158,9 @@ and `renderable`, the OpenTUI object for everything else.
 </scrollbox>
 ```
 
-`extend` adds an element of your own, or of another package, under a tag with a hyphen:
+### Adding your own elements
+
+Use `extend` to add an element of your own or from another package. Its tag needs a hyphen:
 
 ```ts
 import { QRCodeRenderable } from "@opentui/qrcode";
@@ -155,13 +179,19 @@ declare module "@sohedra/svelte-opentui/elements" {
 }
 ```
 
-Give `extend` an object for a class whose constructor does not take its options as OpenTUI's do:
-`{ class, late: ["label"] }` when a field of the class sets `label` again after `super()`, and
-`fixed` for options that only the constructor reads. Your class gets an object as you wrote it, such
-as a store with methods, but a copy of an object that is `$state`.
+Some classes don't handle their constructor options the way OpenTUI's do. For those, pass `extend`
+an object, `{ class, late, fixed }`:
 
-`<code>`, `<markdown>` and `<diff>` take their colors from a `SyntaxStyle`, which belongs to the
-renderer's scene and to you:
+- `late: ["label"]` if a field of the class sets `label` again after `super()`.
+- `fixed` for options that only the constructor reads.
+
+Objects you pass as props reach your class as they are, so a store with methods works. An object
+that is `$state` arrives as a copy.
+
+### Syntax highlighting
+
+`<code>`, `<markdown>` and `<diff>` take their colors from a `SyntaxStyle`. Create it with the
+renderer's `nativeScene`, and destroy it when you're done with it:
 
 ```svelte
 <script lang="ts">
@@ -181,8 +211,10 @@ renderer's scene and to you:
 <code content="const a = 1;" filetype="typescript" {syntaxStyle} />
 ```
 
-To show a component for a block of a `<markdown>`, let `renderBlock` return an empty box and put the
-component into it with a [`<Portal>`](#content-drawn-elsewhere):
+### Components inside markdown
+
+To show a component for a block of a `<markdown>`, return an empty box from `renderBlock` and put
+the component into it with a [`<Portal>`](#portals-and-scrollback):
 
 ```svelte
 <script lang="ts">
@@ -213,10 +245,10 @@ component into it with a [`<Portal>`](#content-drawn-elsewhere):
 
 ## Text
 
-Text needs no `<text>` around it: a run of loose text and inline elements is shown in one. White
-space works as in HTML: line breaks and indentation of the source become one space, and none beside
-a block element. Beside a component, an `{#if}` or a tag of your own, the one space stays, since the
-build can't know what shows there. Text in an expression is shown as it is:
+You don't need a `<text>` around text. Loose text and the inline elements next to it are shown as
+one block. White space works as in HTML: line breaks and indentation in the source become one space,
+and there is none next to a block element. Next to a component, an `{#if}` or a custom element, that
+one space stays. Text in an expression is shown as it is:
 
 ```svelte
 <box>
@@ -226,13 +258,12 @@ build can't know what shows there. Text in an expression is shown as it is:
 ```
 
 `whiteSpace="pre"` keeps the line breaks and spaces you write between an element's tags. Formatters
-don't know it and may join those lines, so tell yours to ignore the element.
+don't know about it and may join those lines, so tell yours to ignore the element.
 
 ## Events and focus
 
-An event is a prop that begins with `on`, by OpenTUI's name: `onMouseDown`, `onKeyDown`, `onSubmit`.
-`focused` gives an element the focus; `onFocus` and `onBlur` tell of it. A handler written as a
-`function` has the OpenTUI object as its `this`.
+Events are props with OpenTUI's names, such as `onMouseDown`, `onKeyDown` and `onSubmit`. If you
+write a handler as a `function`, its `this` is the OpenTUI object.
 
 ```svelte
 <script lang="ts">
@@ -243,29 +274,40 @@ An event is a prop that begins with `on`, by OpenTUI's name: `onMouseDown`, `onK
 <input focused value={name} onInput={(value) => (name = value)} onSubmit={() => onsave(name)} />
 ```
 
-Nothing moves the focus by itself: Tab is a key like others, and when an element with the focus
-goes, none has it. Say who gets it back, `focused={!isDialogOpen}`.
+As on the web, `onInput` of an `<input>` and `onChange` of a `<slider>` or `<scrollbar>` fire for
+what the user does, not for values you set.
 
-`onInput` of an `<input>` and `onChange` of a `<slider>` or `<scrollbar>` tell what the user does,
-not what your state sets, as on the web.
+### Focus
 
-`onKey`, `onPaste` and `onSelection` hear the whole terminal while the component is mounted, before
-the focused element does. `event.preventDefault()` keeps a key or a paste from that element, and
-`event.stopPropagation()` from the handlers after this one. They run in the order their components
-were mounted, so a page hears a key before a dialog that opened later: give it a condition, or use
-the [keymap](#keymap), where the layer called last goes first. With `{ release: true }`, `onKey`
-also hears a key that is let go, in a terminal with the Kitty protocol and a renderer made with
-`useKittyKeyboard: { events: true }`.
+`focused` gives an element focus, and `onFocus` and `onBlur` tell you when it changes. A left click
+focuses the nearest focusable element under the mouse, unless the renderer's config has
+`autoFocus: false`. Tab doesn't move focus. When the focused element is removed, nothing has focus.
+Decide what gets it back, for example with `focused={!isDialogOpen}`.
 
-`on` of `svelte/events` hears every other event of the renderer or of an element's `renderable`, and
-returns what ends it: `$effect(() => on(renderer, "palette", update))`. Outside an effect, use
-`renderer.on` and `renderer.off`. State that changes on every `"frame"` draws frames without end.
+### Listening to the whole terminal
+
+`onKey`, `onPaste` and `onSelection` listen to the whole terminal while the component is mounted.
+They run before the focused element gets the event. `event.preventDefault()` keeps a key or a paste
+from that element, and `event.stopPropagation()` keeps it from the handlers that come after.
+
+Handlers run in the order their components were mounted, so a page gets a key before a dialog that
+opened later. Add a condition to the page's handler, or use the [keymap](#keymap), where the layer
+added last goes first.
+
+To hear when a key is released, pass `{ release: true }` to `onKey`. This needs a terminal with the
+Kitty protocol and a renderer created with `useKittyKeyboard: { events: true }`.
+
+For any other event of the renderer or of an element's `renderable`, use `on` from `svelte/events`.
+It returns a function that removes the listener, so you can return it from an effect:
+`$effect(() => on(renderer, "palette", update))`. Outside an effect, use `renderer.on` and
+`renderer.off`. Don't change state on every `"frame"` event: each change draws another frame, so it
+never stops.
 
 ## The terminal
 
-`useTerminal()` has the terminal's facts as state: `width`, `height`, `themeMode`, `hasFocus` (of
-its window), `capabilities` and `focusedElement`. To react to a change, read the fact in an
-`$effect`.
+`useTerminal()` gives you facts about the terminal as state: `width`, `height`, `themeMode`,
+`hasFocus` (whether its window has focus), `capabilities` and `focusedElement`. To react to a
+change, read the value in an `$effect`.
 
 ```svelte
 <script lang="ts">
@@ -279,10 +321,12 @@ its window), `capabilities` and `focusedElement`. To react to a change, read the
 </box>
 ```
 
-`useRenderer()` is OpenTUI's renderer, for the rest: the clipboard, notifications, the window's
-title, the terminal's palette, suspending the app, the console. What it gives you is yours to end
-when the component goes, as is an `Audio` engine or a `NativeImage` of OpenTUI. The mouse pointer,
-the cursor and post-processing draw nothing by themselves, so ask for a frame:
+`useRenderer()` returns OpenTUI's renderer, for everything else: the clipboard, notifications, the
+window title, the terminal's palette, suspending the app and the console. Clean up what you create
+with it when the component is destroyed. The same goes for OpenTUI's `Audio` engine and
+`NativeImage`.
+
+Changes to the mouse pointer, the cursor and post-processing don't draw a frame, so request one:
 
 ```svelte
 <script lang="ts">
@@ -322,17 +366,16 @@ the cursor and post-processing draw nothing by themselves, so ask for a frame:
 </box>
 ```
 
-What you log, and the binding's own warnings in development, go to OpenTUI's console, which covers a
-part of the app and is hidden until you show it: `renderer.console.toggle()`, on a key for one.
-`OTUI_USE_CONSOLE=false` leaves the log to the terminal.
+### Logging
 
-## Time
+Your logs, and this package's warnings in development, go to OpenTUI's console. It covers part of
+the app and is hidden until you call `renderer.console.toggle()`, for example on a key. Set
+`OTUI_USE_CONSOLE=false` to log to the terminal instead.
 
-`useTimeline` makes an OpenTUI timeline that lives with the component, and `onAnimationTick` calls
-you a number of times a second. Both draw what they change in the same frame. Call `useTimeline`
-while the component starts; for one that an event starts, use `autoplay: false` and `restart()`.
-OpenTUI's own `createTimeline` needs the renderer, `createTimeline(options, renderer)`, where a
-process has more than one app.
+## Animation
+
+`useTimeline` creates an OpenTUI timeline that lasts as long as the component. `onAnimationTick`
+calls you a given number of times per second. What either one changes is drawn in the same frame.
 
 ```svelte
 <script lang="ts">
@@ -349,10 +392,16 @@ process has more than one app.
 <text>{"|/-\\"[frame % 4]}</text>
 ```
 
-## Content drawn elsewhere
+Call `useTimeline` while the component starts. If an event should start the timeline, pass
+`autoplay: false` and call `restart()` in the event.
 
-`<Portal>` shows its children in another element, or above the whole app without a `target`. They
-keep their contexts, their boundaries and their state.
+If you use OpenTUI's own `createTimeline` in a process with more than one app, pass it the renderer:
+`createTimeline(options, renderer)`.
+
+## Portals and scrollback
+
+`<Portal>` shows its children in another element, or above the whole app if you leave out `target`.
+The children keep their contexts, boundaries and state.
 
 ```svelte
 <script lang="ts">
@@ -369,14 +418,20 @@ keep their contexts, their boundaries and their state.
 {/if}
 ```
 
-`mount(Dialog, { target: renderer.root })` and `unmount` do the same from code outside a component.
-They are for what is added to an app: the app itself ends with the `unmount` that `render` returned.
-`elementOf` gives the element of any OpenTUI object, and null for one that has none.
+To do the same from code outside a component, use `mount(Dialog, { target: renderer.root })` and
+`unmount`. They only add to a running app. To end the app itself, call the `unmount` that `render`
+returned.
+
+`elementOf` returns the element of an OpenTUI object, or null if it has none.
+
+### Writing to the scrollback
 
 With OpenTUI's `screenMode: "split-footer"`, `writeToScrollback(renderer, Component, { props })`
-draws a component once into the terminal's history, above the running app. The renderer that
-`useRenderer()` gives it can draw, but has no terminal to ask or to write to. What takes time to
-draw, as highlighted code or an image does, needs a surface of OpenTUI's:
+draws a component once into the terminal's history, above the running app. Inside that component,
+`useRenderer()` returns a renderer that can draw but has no terminal to query or write to.
+
+Content that takes time to draw, such as highlighted code or an image, needs one of OpenTUI's
+scrollback surfaces:
 
 ```svelte
 <script lang="ts">
@@ -418,14 +473,18 @@ draw, as highlighted code or an image does, needs a surface of OpenTUI's:
 {/if}
 ```
 
-For a stream, commit rows as they become final, since the terminal keeps them as they are: all but
-the last of a text, and the first `committedBlockCount` blocks of a `<markdown streaming>`.
+The terminal can't change rows once they are committed, so when you stream content, commit only the
+rows that are final. For text, that is all but the last row. For a `<markdown streaming>`, it is the
+first `committedBlockCount` blocks.
 
 ## Plugins
 
-`createSvelteSlotRegistry` and `createSlot` are for apps that others extend: a plugin fills the
-places the app offers. A renderer has one registry, always with the same context, so make it beside
-the renderer, in a file that hot reload does not run again:
+If you want others to extend your app, `createSvelteSlotRegistry` and `createSlot` let you define
+slots that plugins fill. If you load plugins at run time, also read
+[Plugins loaded at run time](#plugins-loaded-at-run-time).
+
+A renderer has one registry, and it must always get the same context. Create it in a file that hot
+reload doesn't run again:
 
 ```ts
 // plugins.ts
@@ -472,23 +531,30 @@ export const registryOf = (renderer: CliRenderer) =>
 <box onMouseDown={toggle}>Clock</box>
 ```
 
-`register` checks that a plugin's component takes the props of its slot. Those can't be named
-`name`, `mode` or `children`, which are the slot's own, or `context`, by which a plugin gets the
-host's.
+`register` checks that a plugin's component takes the props of its slot. A slot's props can't be
+named `name`, `mode`, `children` or `context`. The first three belong to the slot itself, and
+`context` is how a plugin gets the host's context.
 
-By `mode`, the plugins go after the children (`"append"`, the default), all of them take their place
-(`"replace"`), or only the first does (`"single_winner"`). A plugin's error goes to the registry's
-`onPluginError` and leaves the others alone; the slot shows the `pluginFailurePlaceholder` you gave
-`createSlot` there. A plugin's function that failed is asked again when what it read changes. Only
-an error in a plugin's cleanup is the app's own. `createTreeSlot` does the same for OpenTUI's
-`SlotTree`, where plugins can also wrap and replace. For plugins loaded at run time, see
-[Builds](#builds).
+`mode` decides where plugins are shown:
+
+- `"append"` (the default): after the slot's children.
+- `"replace"`: all plugins, in place of the children.
+- `"single_winner"`: only the first plugin, in place of the children.
+
+If a plugin throws, the error goes to the registry's `onPluginError` and the other plugins keep
+working. The slot shows the `pluginFailurePlaceholder` you passed to `createSlot` in its place. A
+plugin function that failed runs again when state it read changes. An error in a plugin's cleanup is
+not caught this way and counts as an error of your app.
+
+`createTreeSlot` does the same for OpenTUI's `SlotTree`, where plugins can also wrap and replace
+content.
 
 ## Keymap
 
 `@sohedra/svelte-opentui/keymap` connects
-[`@opentui/keymap`](https://www.npmjs.com/package/@opentui/keymap), which you install yourself. A
-keymap lives as long as its renderer, so make it where the app starts, not in a component:
+[`@opentui/keymap`](https://www.npmjs.com/package/@opentui/keymap) to your components. Install
+`@opentui/keymap` yourself. A keymap lives as long as its renderer, so create it where the app
+starts, not in a component:
 
 ```ts
 // main.ts
@@ -518,26 +584,36 @@ await render(App, { props: (renderer) => ({ keymap: createDefaultOpenTuiKeymap(r
 <text>{isEditing ? "editing" : "ctrl+e to edit"}</text>
 ```
 
-`keymapLayer` is an attachment, for keys that work while the focus is in an element. `useKeymap`
-gives the keymap to run a command, `useKeymap().current.dispatchCommand("save")`. `useActiveKeys`
-and `usePendingSequence` are what a help bar shows, and `useKeymapSelector` reads anything else of
-the keymap as state. `reactiveMatcher` is for an `enabled` in a layer you register yourself. Install
-the keymap's addons in the script, not in an `$effect`: the bindings of the components inside are
-compiled before that runs.
+The other functions:
+
+- `keymapLayer` is an attachment for keys that work only while focus is in an element.
+- `useKeymap` returns the keymap, for example to run a command:
+  `useKeymap().current.dispatchCommand("save")`.
+- `useActiveKeys` and `usePendingSequence` give you what a help bar shows.
+- `useKeymapSelector` reads anything else from the keymap as state.
+- `reactiveMatcher` makes `enabled` follow state in a layer you register yourself.
+
+Install the keymap's addons in the script, not in an `$effect`. By the time an effect runs, the
+bindings of the components inside have already been compiled.
 
 ## Errors
 
-A `<svelte:boundary>` catches the errors of the components in it, also those OpenTUI throws for an
-option. An error no boundary catches rejects `render` while the app starts. Later it ends that app
-and is thrown as an uncaught error. Other apps of the process go on. The terminal is restored first
-if `render` made the renderer. **One of your own stays as it is,** and keeps the process and the
-screen: destroy it yourself, for one with `process.on("uncaughtException", …)`.
+A `<svelte:boundary>` catches errors from the components in it, including those OpenTUI throws for
+an invalid option. What happens to an error that no boundary catches depends on when it is thrown:
 
-An error in a handler ends nothing and reaches no boundary, as on the web. It is logged in OpenTUI's
-console, whether it is of a key, a paste, the focus, a tick or a timeline. For one of the mouse, the
-renderer has a `"handler:error"` event, and for one in a paint hook `"render:error"`.
+- While the app starts, `render` rejects with it.
+- Later, that app ends and the error is thrown as an uncaught error. Other apps in the process keep
+  running.
 
-## Tests
+If `render` created the renderer, the terminal is restored first. **If you passed in your own
+renderer, you have to destroy it yourself**, for example in `process.on("uncaughtException", …)`.
+Until you do, it keeps the process running and holds on to the screen.
+
+As on the web, an error in an event handler doesn't end the app or reach a boundary. Errors from
+key, paste and focus handlers, ticks and timelines are logged in OpenTUI's console. For mouse
+handlers, listen to the renderer's `"handler:error"` event, and for paint hooks to `"render:error"`.
+
+## Testing
 
 ```ts
 import { testRender } from "@sohedra/svelte-opentui/testing";
@@ -549,16 +625,16 @@ console.log(app.captureCharFrame());
 await app.dispose();
 ```
 
-It returns what OpenTUI's `createTestRenderer` does, with the component's `exports` and `unmount`.
-In Vitest, add the Vite plugin below.
+`testRender` returns everything OpenTUI's `createTestRenderer` does, plus the component's `exports`
+and `unmount`. In Vitest, add the [Vite plugin](#running-and-building).
 
-- `props` can be a function of the renderer here too, as an app with a keymap needs.
-- Escape comes some milliseconds late, since other keys begin with it. With
-  `renderer: { kittyKeyboard: true }` it comes at once.
-- What talks to the terminal itself throws on a test renderer: `setTerminalTitle`,
-  `copyToClipboardOSC52`, `triggerNotification` and `suspend`. Replace those your app calls.
+- As with `render`, `props` can be a function of the renderer. An app with a keymap needs that.
+- Escape arrives a few milliseconds late, because other keys start with the same code. Pass
+  `renderer: { kittyKeyboard: true }` to get it at once.
+- `setTerminalTitle`, `copyToClipboardOSC52`, `triggerNotification` and `suspend` throw on a test
+  renderer, because they talk to the terminal directly. Replace the ones your app calls.
 
-## Builds
+## Running and building
 
 | Host                   | How                                                                                       |
 | ---------------------- | ----------------------------------------------------------------------------------------- |
@@ -567,31 +643,42 @@ In Vitest, add the Vite plugin below.
 | `Bun.build`            | `plugins: [opentui()]` from `@sohedra/svelte-opentui/bun`; with `compile`, one executable |
 | Vite, Vitest, Rolldown | `plugins: [opentui()]` from `@sohedra/svelte-opentui/vite`; Vite needs `build.ssr`        |
 
-All of them read `compilerOptions` from the app's `svelte.config.js`; an installed app never reads
-the one of the folder it is started in. Preprocessors don't run. Types of TypeScript need none, but
-enums and other TypeScript that makes code don't compile in a component, nor in a `.svelte.ts`
-module on Node.js and Vite.
+All of them read `compilerOptions` from your app's `svelte.config.js`. An installed app never reads
+the config of the folder it is started in.
 
-On Bun, the lines in a stack trace of a `.svelte` file are those of the compiled code: Node.js shows
-the ones you wrote. Bun also ignores `// svelte-ignore` in a `.svelte.ts` module; use
-`warningFilter`.
+A few limits to know about:
 
-A package names its Svelte files in `exports`, under the condition `svelte`: the older `svelte`
-field alone is not read. When a package made with Svelte is installed in two versions, every import
-gets the app's own on Bun, with a warning.
+- Preprocessors don't run. TypeScript types work without one, but enums and other TypeScript that
+  generates code don't compile in a component. On Node.js and Vite, they don't compile in a
+  `.svelte.ts` module either.
+- On Bun, line numbers in stack traces of `.svelte` files are those of the compiled code. Node.js
+  shows the lines you wrote.
+- Bun ignores `// svelte-ignore` in a `.svelte.ts` module. Use `warningFilter` instead.
+- A package must list its Svelte files in `exports` under the `svelte` condition. The older `svelte`
+  field alone is not read.
+- If two versions of a Svelte package are installed, every import on Bun gets the app's own version,
+  with a warning.
 
-**Hot reload** swaps a changed component and keeps the state of the rest. For the two loaders, set
-`compilerOptions.hmr`; Vite's dev server and `bun --hot` have it on. A version that does not compile
-or that throws while it starts, in its effects too, is logged, and the one before stays.
+### Hot reload
 
-With the loaders, a change in any other file, or in what a `<script module>` exports, needs a
-restart, and a warning says so. `bun --hot` runs the whole program again instead, but for a
-`.svelte.ts` module. Vite swaps the components that import the file, and runs the program again when
-something else does. Before a program runs again, its apps end and the terminal is restored. A timer
-or a server it started outside its components goes on, so end those with the renderer's `"destroy"`
-event. After a mistake in such a file, Vite needs a restart.
+When you change a component, hot reload swaps it and keeps the state of the rest of the app. It is
+on in Vite's dev server and with `bun --hot`. For the Node.js and Bun loaders, set
+`compilerOptions.hmr`. If the new version doesn't compile or throws while it starts, including in
+its effects, the error is logged and the previous version stays.
 
-Vite's `vite` command only serves files, so start the app from a script:
+What happens when you change another file depends on how you run the app:
+
+- With the loaders, you need to restart. A warning tells you so. The same goes for a change to what
+  a `<script module>` exports.
+- `bun --hot` runs the whole program again. A change to a `.svelte.ts` module, or to what a
+  `<script module>` exports, still needs a restart.
+- Vite swaps the components that import the file. If something else imports it, Vite runs the
+  program again. After a mistake in such a file, restart Vite.
+
+Before the program runs again, its apps end and the terminal is restored. Timers and servers you
+started outside components keep running, so stop them on the renderer's `"destroy"` event.
+
+The `vite` command only serves files, so to use Vite in development, start the app from a script:
 
 ```ts
 // dev.ts
@@ -605,12 +692,15 @@ const server = await createServer({
 await createServerModuleRunner(server.environments.ssr).import("/main.ts");
 ```
 
-Ctrl+C ends the app, and a second one ends Vite or `bun --hot`.
+Ctrl+C ends the app. Press it again to end Vite or `bun --hot`.
 
-**Plugins loaded at run time** must use the app's own Svelte. An app that runs from its files shares
-it by itself; a bundled one calls `shareRuntimeModules()` from
-`@sohedra/svelte-opentui/runtime-modules` before it loads the first. Name what else the plugins
-import, and import the loader, `/node` or `/bun`, if they are `.svelte` files:
+### Plugins loaded at run time
+
+Plugins must use the app's own copy of Svelte. If your app runs from its source files, this works
+without any setup. If it is bundled, call `shareRuntimeModules()` from
+`@sohedra/svelte-opentui/runtime-modules` before you load the first plugin. Pass it any other
+modules the plugins import. If the plugins are `.svelte` files, also import the loader, `/node` or
+`/bun`:
 
 ```ts
 import "@sohedra/svelte-opentui/node";
@@ -621,32 +711,41 @@ import { shareRuntimeModules } from "@sohedra/svelte-opentui/runtime-modules";
 shareRuntimeModules({ "@opentui/keymap": openTuiKeymap, "@sohedra/svelte-opentui/keymap": keymap });
 ```
 
-**Executables** come from a script with `Bun.build` and `compile`, since `bun build --compile` takes
-no plugin. For one of [Node.js](https://nodejs.org/api/single-executable-applications.html), bundle
-the output once more with `bun build dist/main.js --target=node`: the plugins leave `@opentui/core`
-out of the bundle. The executable must also carry OpenTUI's native files and unpack them before the
-app starts, as [OpenTUI's guide](https://opentui.com/docs/reference/standalone-executables) shows.
-Its startup code and the bundle import the same names from Node.js, so rename those in the first.
+### Standalone executables
 
-**Grammars** for `addDefaultParsers` can be imported `with { type: "file" }` only on Bun. On Node.js
-give their paths, `fileURLToPath(new URL("./grammar.wasm", import.meta.url))`, and copy the files
-beside a bundle.
+On Bun, use a script that calls `Bun.build` with `compile`. The `bun build --compile` command
+doesn't accept plugins.
 
-## What is different from the web
+For a [Node.js executable](https://nodejs.org/api/single-executable-applications.html):
 
-- There is no CSS: `<style>`, `class` and `style` are errors. Every option is a prop, and a set of
-  them is an object you spread: `<box {...card} />`.
-- `bind:value` does not work on elements, as for every custom renderer of Svelte. Use `value` with
-  `onInput`. `<textarea>` has no text in its events and takes only an `initialValue`: read
+1. Build the app, then bundle the output once more with `bun build dist/main.js --target=node`,
+   because the plugins leave `@opentui/core` out of the bundle.
+2. Include OpenTUI's native files in the executable and unpack them before the app starts, as
+   [OpenTUI's guide](https://opentui.com/docs/reference/standalone-executables) shows.
+3. In the executable's startup code, rename the imports from Node.js. The bundle imports the same
+   names.
+
+### Grammars
+
+Importing a grammar for `addDefaultParsers` `with { type: "file" }` works only on Bun. On Node.js,
+pass its path, `fileURLToPath(new URL("./grammar.wasm", import.meta.url))`. If you bundle the app,
+copy the grammar files next to the bundle.
+
+## Differences from the web
+
+- There is no CSS. `<style>`, `class` and `style` are errors. Every option is a prop, and you can
+  share a set of them by spreading an object: `<box {...card} />`.
+- `bind:value` doesn't work on elements, because Svelte's custom renderers don't support it. Use
+  `value` with `onInput`.
+- `<textarea>` takes only an `initialValue`, and its events don't include the text. Read
   `element.renderable.plainText`, and write with `setText`.
-- Svelte refuses `transition:`, `animate:`, `{@html}` and `<svelte:window>` here.
-- White space beside a `<br>` goes, but not where the `<br>` ends a block: write `{/each}` and the
-  text after it without a space between them.
-- Option names keep their case, `flexDirection`. The editor shows them in lower case on hover, since
-  Svelte's language tools write HTML attributes that way.
-- Some options are read only when the element is made, `buffered` for one. A change is an error; put
-  the element in a `{#key}`.
-- `renderable` can be another object later: when `<text content>`, `<select font>` or `<diff diff>`
-  becomes `undefined`, and when a `<Portal>` around the element waited for its target.
-
-How the package works inside is in [ARCHITECTURE.md](ARCHITECTURE.md).
+- `transition:`, `animate:`, `{@html}` and `<svelte:window>` are not available.
+- White space next to a `<br>` is removed, except when the `<br>` ends a block. There, write
+  `{/each}` and the text after it without a space between them.
+- Option names are case-sensitive, as in `flexDirection`. Your editor shows them in lower case on
+  hover, because Svelte's language tools treat them as HTML attributes.
+- Some options, such as `buffered`, are read only when the element is created. Changing one is an
+  error, so put the element in a `{#key}`.
+- An element's `renderable` can be replaced by another object, so don't hold on to it. This happens
+  when `<text content>`, `<select font>` or `<diff diff>` becomes `undefined`, and when a `<Portal>`
+  around the element had to wait for its target.

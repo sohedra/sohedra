@@ -255,9 +255,6 @@ importers:
 
   .:
     devDependencies:
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.12
       lint-staged:
         specifier: ^17.7.0
         version: 17.7.0
@@ -273,12 +270,6 @@ importers:
       simple-git-hooks:
         specifier: ^2.14.0
         version: 2.14.0
-      vitest:
-        specifier: catalog:testing
-        version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
-      yaml:
-        specifier: ^2.9.1
-        version: 2.9.1
 
   modules/lynx-polyfill:
     devDependencies:
@@ -7015,6 +7006,7 @@ snapshots:
 
   ws@8.23.2: {}
 
-  yaml@2.9.1: {}
+  yaml@2.9.1:
+    optional: true
 
   zimmerframe@1.1.5: {}

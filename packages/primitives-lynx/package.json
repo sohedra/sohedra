@@ -429,10 +429,5 @@
 	"peerDependencies": {
 		"@sohedra/svelte-lynx": "workspace:*",
 		"svelte": "~5.63.0"
-	},
-	"sohedra": {
-		"runsOn": [
-			"lynx"
-		]
 	}
 }

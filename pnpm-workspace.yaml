@@ -59,7 +59,7 @@ allowBuilds:
   core-js: false
   simple-git-hooks: false
 
-# What else a dependency may add here when it asks. No skills: the repository writes its own.
+# What a dependency may add to this repository.
 permissions:
   "@lynx-js/node-lynx":
     skills: false

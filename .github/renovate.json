@@ -1,41 +1,13 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"description": "Renovate opens one weekly pull request that merges itself once CI passes for dev dependencies' minor and patch updates and the workflows' actions, zizmor and typos, and pull requests that wait for a person for pnpm/setup and lockfile maintenance. The polyfill folder's packages open one pull request that waits for a person. Everything else waits on the Dependency Dashboard: peers of each binding and their dev copies, Svelte in the primitives packages, Lynx, majors, runtime dependencies, pnpm, Node.js. Security fixes keep Renovate's default: they open a pull request at once, whatever the rule; only a dev dependency's merges itself.",
+	"description": "Updates wait on the Dependency Dashboard for a person, except the rules below.",
 	"extends": ["github>sohedra/.github:renovate-preset"],
 	"dependencyDashboardApproval": true,
-	"dependencyDashboard": {
-		"header": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.\n\nAn entry for a peer of a binding (`@sohedra/svelte-lynx`, `@sohedra/svelte-opentui`) is a signal to widen its peer range by hand; never approve it."
-	},
-	"commitMessageTopic": "{{{depName}}}",
 	"automergeStrategy": "squash",
-	"lockFileMaintenance": {
-		"dependencyDashboardApproval": false,
-		"commitMessageAction": "refresh the lockfile",
-		"prBodyNotes": [
-			"If a dependency of `@sohedra/svelte-lynx` moved, run the phone check before merging."
-		]
-	},
-	"customManagers": [
-		{
-			"description": "zizmor, which CI runs with pipx, not as an action.",
-			"customType": "regex",
-			"managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
-			"matchStrings": ["pipx run zizmor==(?<currentValue>\\S+)"],
-			"depNameTemplate": "zizmor",
-			"datasourceTemplate": "pypi"
-		},
-		{
-			"description": "typos, the spelling check CI runs with pipx, not as an action.",
-			"customType": "regex",
-			"managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
-			"matchStrings": ["pipx run typos==(?<currentValue>[\\w.]+)"],
-			"depNameTemplate": "typos",
-			"datasourceTemplate": "pypi"
-		}
-	],
+	"lockFileMaintenance": { "dependencyDashboardApproval": false },
 	"packageRules": [
 		{
-			"description": "Minor and patch updates of dev dependencies go into the weekly pull request of non-major updates, which merges itself once CI passes.",
+			"description": "Small updates of development tools share a weekly pull request that merges itself when CI passes.",
 			"matchDepTypes": ["devDependencies"],
 			"matchUpdateTypes": ["minor", "patch"],
 			"groupName": "non-major",
@@ -43,7 +15,7 @@
 			"automerge": true
 		},
 		{
-			"description": "The workflows' actions, zizmor and typos go into the same weekly pull request, except a major.",
+			"description": "So do small updates of what the workflows use.",
 			"matchFileNames": [".github/workflows/**"],
 			"matchUpdateTypes": ["minor", "patch", "digest"],
 			"groupName": "non-major",
@@ -51,89 +23,36 @@
 			"automerge": true
 		},
 		{
-			"description": "The repository allows pnpm/setup at one commit only, so its update fails CI until a person allows the new commit.",
+			"description": "GitHub allows pnpm/setup at one commit only. Allow the new one in the repository's Actions settings first.",
 			"matchPackageNames": ["pnpm/setup"],
 			"groupName": "pnpm/setup",
-			"automerge": false,
-			"prBodyNotes": [
-				"Before this can pass CI, allow the new commit of pnpm/setup in Settings > Actions > General and in `ALLOWED` of `scripts/workflows.ts`, in place of the old one."
-			]
-		},
-		{
-			"description": "Each peer of @sohedra/svelte-lynx waits on the dashboard, as its dev copy in the catalogs of pnpm-workspace.yaml does, so a dev copy never moves past its peer range. Their entries are a signal to widen the peer by hand and are never approved. scripts/renovate.ts keeps this list equal to the peers.",
-			"matchFileNames": ["packages/binding-lynx/package.json"],
-			"matchPackageNames": ["@rsbuild/core", "@rstest/core", "svelte", "vite", "vitest"],
-			"groupName": null,
-			"dependencyDashboardApproval": true,
 			"automerge": false
 		},
 		{
-			"description": "Each peer of @sohedra/svelte-opentui and its dev copy wait on the dashboard, as @sohedra/svelte-lynx's do. @opentui/core, pinned exactly, waits there as every runtime dependency does: a bump is a small port. scripts/renovate.ts keeps this list equal to the peers.",
-			"matchFileNames": ["packages/binding-opentui/package.json"],
-			"matchPackageNames": ["@opentui/keymap", "svelte", "vite"],
-			"groupName": null,
-			"dependencyDashboardApproval": true,
-			"automerge": false
-		},
-		{
-			"description": "Svelte in each primitives package and its dev copy wait on the dashboard, as a binding's peers do, so every package moves to a new Svelte together and core's peer range keeps holding every platform's. scripts/primitives-packages.ts keeps this list equal to the primitives packages.",
-			"matchFileNames": [
-				"packages/primitives-core/package.json",
-				"packages/primitives-lynx/package.json",
-				"packages/primitives-web/package.json",
-				"packages/primitives-opentui/package.json"
-			],
-			"matchPackageNames": ["svelte"],
-			"groupName": null,
-			"dependencyDashboardApproval": true,
-			"automerge": false
-		},
-		{
-			"description": "The npm packages @sohedra/lynx-polyfill bundles into an app's fills update in one pull request that waits for a person: the vendored modules are bundled again (pnpm -F @sohedra/lynx-polyfill vendor) and WPT and test262 run on both PrimJS builds before it merges. Pinned exactly.",
-			"matchFileNames": ["modules/lynx-polyfill/package.json"],
+			"description": "What the packages are built on moves by hand, everywhere at once.",
 			"matchPackageNames": [
-				"@ungap/structured-clone",
-				"core-js",
-				"event-target-shim",
-				"eventsource-parser",
-				"fflate",
-				"regexpu-core",
-				"unorm",
-				"urlpattern-polyfill",
-				"web-streams-polyfill",
-				"whatwg-url-minimum"
+				"@lynx-js/**",
+				"@opentui/**",
+				"@rsbuild/**",
+				"@rstest/**",
+				"svelte",
+				"vite",
+				"vitest"
 			],
+			"groupName": null,
+			"dependencyDashboardApproval": true,
+			"automerge": false
+		},
+		{
+			"description": "The polyfill bundles its packages: run its vendor script and test:primjs before merging.",
+			"matchFileNames": ["modules/lynx-polyfill/package.json"],
 			"groupName": "polyfill",
 			"rangeStrategy": "pin",
-			"dependencyDashboardApproval": false,
-			"automerge": false,
-			"prBodyNotes": [
-				"Run `pnpm -F @sohedra/lynx-polyfill vendor` and commit the vendored modules, then `pnpm -F @sohedra/lynx-polyfill test:primjs` (WPT and test262 on both PrimJS builds) and the phone check, before merging."
-			]
-		},
-		{
-			"description": "rstest's coverage plugin moves with @rstest/core, which waits as a peer.",
-			"matchPackageNames": ["@rstest/coverage-istanbul"],
-			"groupName": null,
-			"dependencyDashboardApproval": true,
 			"automerge": false
 		},
 		{
-			"description": "Tailwind CSS 4 is not supported (support policy S8).",
-			"matchDepNames": ["tailwindcss"],
-			"allowedVersions": "<4"
-		},
-		{
-			"description": "Lynx packages wait on the dashboard as one entry; Lynx moves by hand, one version at a time, with the engine-upgrade checklist.",
-			"matchPackageNames": ["@lynx-js/**"],
-			"groupName": "Lynx",
-			"dependencyDashboardApproval": true,
-			"automerge": false
-		},
-		{
-			"description": "engines.node follows the support policy, by hand.",
+			"description": "The supported Node.js versions change by hand.",
 			"matchDepTypes": ["engines"],
-			"matchDepNames": ["node"],
 			"enabled": false
 		}
 	]

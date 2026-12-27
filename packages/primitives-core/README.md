@@ -1,18 +1,12 @@
 # @sohedra/primitives-core
 
-The state and decisions behind Sohedra's primitives, shared by every platform package. It never
-touches the DOM. The platform packages depend on it, so it ships with them.
+The shared part of Sohedra's components: their state, and what happens when you press a key, pick an
+item or close a popup. The web, Lynx and terminal packages build on it, so you won't normally use it
+yourself.
 
-Private: it isn't published yet, and its API may change without notice.
-
-## Tests
-
-From the repository's root:
+It isn't published yet, and its API can change at any time.
 
 ```sh
 pnpm -F @sohedra/primitives-core test
-pnpm -F @sohedra/primitives-core test:async
+pnpm -F @sohedra/primitives-core test:async    # with Svelte's async mode on
 ```
-
-`CONTRIBUTING.md` § Tests has the commands, and `packages/primitives-core/ARCHITECTURE.md` § Tests
-every kind of test.
