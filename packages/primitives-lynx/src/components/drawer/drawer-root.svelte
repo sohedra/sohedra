@@ -23,7 +23,12 @@
 	} from "../../foundation/popup/index.js";
 	import { DialogRootContext } from "../dialog/dialog-context.js";
 	import { isDialogDismissingPress } from "../dialog/dialog-outside-press.js";
-	import { DrawerProviderContext, DrawerRootContext } from "./drawer-context.js";
+	import {
+		DrawerProviderContext,
+		DrawerRootContext,
+		DrawerSwipeContext,
+	} from "./drawer-context.js";
+	import { useDrawerSwipe } from "./drawer-swipe.svelte.js";
 	import type { DrawerRootProps } from "./drawer-types.js";
 
 	// 1. Props
@@ -104,6 +109,7 @@
 	DialogRootContext.set(store);
 	PopupDialogContext.set(store.popup);
 	DrawerRootContext.set(drawer);
+	DrawerSwipeContext.set(useDrawerSwipe(drawer));
 
 	// 3. Shared behaviours
 	usePopupRoot(dialog.popup, { dismissible: (event) => isDialogDismissingPress(store, event) });

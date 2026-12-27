@@ -18,8 +18,17 @@ export const DrawerPopupCssVariables = {
 	height: "--drawer-height",
 	/** The height of the frontmost open drawer in the current nested drawer stack. */
 	frontmostHeight: "--drawer-frontmost-height",
+	/**
+	 * The swipe movement on the X axis. The popup follows the finger once a class of its own uses it in
+	 * `transform`: Lynx reads no variable in an inline one.
+	 */
+	swipeMovementX: "--drawer-swipe-movement-x",
+	/** The swipe movement on the Y axis, for the same `transform`. */
+	swipeMovementY: "--drawer-swipe-movement-y",
 	/** The snap point offset used for translating the drawer. */
 	snapPointOffset: "--drawer-snap-point-offset",
+	/** A scalar (0.1-1) used to scale the swipe release transition duration in CSS. */
+	swipeStrength: "--drawer-swipe-strength",
 } as const;
 
 /** The classes Drawer.Popup renders. */
@@ -36,8 +45,20 @@ export const DrawerPopupClasses = {
 	expanded: "ui-expanded",
 	/** Present when a nested drawer is open. */
 	nestedDrawerOpen: "ui-nested-drawer-open",
+	/** Present when a nested drawer is being swiped. */
+	nestedDrawerSwiping: "ui-nested-drawer-swiping",
 	/** Indicates the swipe direction (`up`, `down`, `left` or `right`). */
 	swipeDirection: "ui-swipe-direction",
+	/** Present when the drawer is being swiped. */
+	swiping: "ui-swiping",
+} as const;
+
+/** The CSS variables Drawer.Backdrop sets. */
+export const DrawerBackdropCssVariables = {
+	/** The swipe progress of the drawer gesture. */
+	swipeProgress: "--drawer-swipe-progress",
+	/** What is left of it, 1 at rest: Lynx takes no `calc()` in the `opacity` that fades a backdrop. */
+	swipeRemaining: "--drawer-swipe-remaining",
 } as const;
 
 /** The classes Drawer.Backdrop renders. */
@@ -83,9 +104,9 @@ export const DrawerIndentClasses = {
 export const drawerPopupStateMapping: StateAttributesMapping<DrawerPopupState> = {
 	...popupTransitionStateMapping,
 	nestedDrawerOpen: (value) => (value ? DrawerPopupClasses.nestedDrawerOpen : null),
-	nestedDrawerSwiping: () => null,
+	nestedDrawerSwiping: (value) => (value ? DrawerPopupClasses.nestedDrawerSwiping : null),
 	swipeDirection: (value) => `${DrawerPopupClasses.swipeDirection}-${value}`,
-	swiping: () => null,
+	swiping: (value) => (value ? DrawerPopupClasses.swiping : null),
 };
 
 /**

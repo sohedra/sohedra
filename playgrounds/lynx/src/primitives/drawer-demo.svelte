@@ -83,7 +83,7 @@
 
 <style>
 	:global(.fades) {
-		opacity: 1;
+		opacity: var(--drawer-swipe-remaining);
 		transition: opacity 250ms ease-out;
 	}
 	:global(.fades.ui-starting-style),
@@ -98,7 +98,7 @@
 		transform: scale(0.95);
 	}
 	:global(.drawer) {
-		transform: translateY(var(--drawer-snap-point-offset));
+		transform: translateY(calc(var(--drawer-snap-point-offset) + var(--drawer-swipe-movement-y)));
 		transition: transform 250ms ease-out;
 	}
 	:global(.drawer.ui-starting-style),
@@ -106,7 +106,7 @@
 		transform: translateY(100%);
 	}
 	:global(.drawer.ui-swipe-direction-right) {
-		transform: translateX(0);
+		transform: translateX(var(--drawer-swipe-movement-x));
 	}
 	:global(.drawer.ui-swipe-direction-right.ui-starting-style),
 	:global(.drawer.ui-swipe-direction-right.ui-ending-style) {

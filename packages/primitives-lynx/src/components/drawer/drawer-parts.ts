@@ -1,8 +1,9 @@
 // Drawer's namespace: a Dialog with snap points and indent effects. Its Trigger, Portal,
-// Backdrop, Title, Description and Close are Dialog's parts under its own names.
+// Title, Description and Close are Dialog's parts under its own names.
 import { createDrawerHandle, DrawerHandle } from "@sohedra/primitives-core/drawer";
 
 import * as DialogParts from "../dialog/dialog-parts.js";
+import DrawerBackdrop from "./drawer-backdrop.svelte";
 import DrawerContent from "./drawer-content.svelte";
 import DrawerIndentBackground from "./drawer-indent-background.svelte";
 import DrawerIndent from "./drawer-indent.svelte";
@@ -123,7 +124,7 @@ export declare namespace Content {
 }
 
 /** An overlay displayed beneath the popup. Renders a `<view>` element. */
-export const Backdrop = DialogParts.Backdrop;
+export const Backdrop = DrawerBackdrop;
 export declare namespace Backdrop {
 	export type State = DrawerBackdropState;
 	export type Props = DrawerBackdropProps;

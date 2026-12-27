@@ -18,7 +18,7 @@ import type {
 import type { LynxElements, LynxLayoutChangeEvent } from "@sohedra/svelte-lynx";
 import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent } from "svelte";
 
-import type { LynxTypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
+import type { LynxTypes, Props, SohedraComponentProps } from "../../foundation/kernel/index.js";
 import type {
 	DialogCloseProps,
 	DialogCloseState as DrawerCloseState,
@@ -231,4 +231,14 @@ export interface DrawerPopupLayout {
 	readonly style: string;
 	/** Hears the popup's height. */
 	onlayoutchange(event: LynxLayoutChangeEvent): void;
+}
+
+/** What `useDrawerSwipe` returns, for the parts of the drawer. */
+export interface DrawerSwipe {
+	/** For Drawer.Viewport: what a finger does on the popup in it. */
+	readonly props: Props;
+	/** Drawer.Popup's CSS variables of the swipe, and no transition while it lasts. */
+	readonly popupStyle: string;
+	/** Drawer.Backdrop's. */
+	readonly backdropStyle: string;
 }

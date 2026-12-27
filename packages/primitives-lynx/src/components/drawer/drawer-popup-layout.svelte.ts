@@ -3,7 +3,7 @@
 import type { DrawerStore } from "@sohedra/primitives-core/drawer";
 import type { LynxLayoutChangeEvent } from "@sohedra/svelte-lynx";
 
-import { layout, type LynxTypes, page } from "../../foundation/kernel/index.js";
+import { keepLayout, layout, type LynxTypes, page } from "../../foundation/kernel/index.js";
 import { DrawerPopupCssVariables } from "./drawer-attributes.js";
 import type { DrawerPopupLayout } from "./drawer-types.js";
 
@@ -56,8 +56,9 @@ export function useDrawerPopupLayout(drawer: DrawerStore<LynxTypes>): DrawerPopu
 		get style() {
 			return style;
 		},
-		onlayoutchange({ detail }: LynxLayoutChangeEvent) {
-			if (popup.mounted) drawer.stack.measurePopup(detail.height);
+		onlayoutchange(event: LynxLayoutChangeEvent) {
+			keepLayout(event);
+			if (popup.mounted) drawer.stack.measurePopup(event.detail.height);
 		},
 	};
 }

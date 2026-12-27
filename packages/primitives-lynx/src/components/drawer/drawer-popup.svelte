@@ -8,7 +8,7 @@
 	import { usePopupElement } from "../../foundation/popup/index.js";
 	import { DialogPortalContext } from "../dialog/dialog-context.js";
 	import { drawerPopupStateMapping } from "./drawer-attributes.js";
-	import { DrawerRootContext } from "./drawer-context.js";
+	import { DrawerRootContext, DrawerSwipeContext } from "./drawer-context.js";
 	import { useDrawerPopupLayout } from "./drawer-popup-layout.svelte.js";
 	import type { DrawerPopupProps } from "./drawer-types.js";
 
@@ -19,6 +19,7 @@
 	const drawer = DrawerRootContext.get("Drawer.Popup");
 	const dialog = drawer.dialog;
 	DialogPortalContext.get("Drawer.Popup");
+	const swipe = DrawerSwipeContext.get("Drawer.Popup");
 	// Popups rendered in the Popup are the drawer's children in the popup tree.
 	PopupNodeContext.set(dialog.popup.nodeId!);
 
@@ -46,7 +47,7 @@
 	attrs={drawerPopupStateMapping}
 	{...element.props}
 	onlayoutchange={layout.onlayoutchange}
-	style={layout.style}
+	style={`${layout.style}; ${swipe.popupStyle}`}
 	user={rest}
 	{after}
 	hidden={!dialog.popup.mounted}

@@ -2,6 +2,8 @@
 	"mirror": {
 		"src/components/combobox/combobox-field.ts": "The web's hidden input does this work, which neither platform has.",
 		"src/components/combobox/combobox-marks.ts": "A page asks the DOM for the row or the button around an element.",
+		"src/components/drawer/drawer-backdrop.svelte": "A terminal has no swipe, so its drawer's backdrop is Dialog's.",
+		"src/components/drawer/drawer-swipe.svelte.ts": "The web's is drawer-swipe.ts and the files beside it, which read the page's scrollers and pointers. A terminal has no swipe.",
 		"src/components/menu/menu-filter-submenu.ts": "The web's holds state, so it is menu-filter-submenu.svelte.ts.",
 		"src/components/menu/menu-filter.ts": "The web's holds state, so it is menu-filter.svelte.ts.",
 		"src/components/select/select-filter.ts": "The web's holds state, so it is select-filter.svelte.ts.",
@@ -84,11 +86,11 @@
 		},
 		"drawer": {
 			"part:provider": "Drawer's parts open and close together: drawer-root, and the part contract in drawer.conformance.",
-			"part:viewport": "Drawer's parts open and close together: drawer-root, and the part contract in drawer.conformance.",
 			"part:popup": "Drawer's parts open and close together: drawer-root, and the part contract in drawer.conformance.",
 			"part:content": "Drawer's parts open and close together: drawer-root, and the part contract in drawer.conformance.",
 			"part:indent": "Drawer's parts open and close together: drawer-root, and the part contract in drawer.conformance.",
-			"part:indent-background": "Drawer's parts open and close together: drawer-root, and the part contract in drawer.conformance."
+			"part:indent-background": "Drawer's parts open and close together: drawer-root, and the part contract in drawer.conformance.",
+			"part:backdrop": "Drawer's parts open and close together: drawer-root, and the part contract in drawer.conformance."
 		},
 		"field": {
 			"part:root": "Field's parts show one field together: field-control, field-error and field-label, and the part contract in field.conformance.",

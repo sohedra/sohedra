@@ -1,6 +1,7 @@
 // Drawer's public namespace, types and classes.
 export {
 	DrawerBackdropClasses,
+	DrawerBackdropCssVariables,
 	DrawerCloseClasses,
 	DrawerIndentClasses,
 	DrawerPopupClasses,

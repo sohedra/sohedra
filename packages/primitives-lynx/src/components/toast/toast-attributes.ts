@@ -61,13 +61,13 @@ export const ToastRootCssVariables = {
 	 */
 	height: "--toast-height",
 	/**
-	 * Indicates the horizontal swipe movement of the toast. Its `transform` has to use it for the toast to
-	 * follow the finger.
+	 * Indicates the horizontal swipe movement of the toast, which follows the finger once a class of its
+	 * own uses it in `transform`: Lynx reads no variable in an inline one.
 	 * @type {number}
 	 */
 	swipeMovementX: "--toast-swipe-movement-x",
 	/**
-	 * Indicates the vertical swipe movement of the toast, which its `transform` has to use too.
+	 * Indicates the vertical swipe movement of the toast, for the same `transform`.
 	 * @type {number}
 	 */
 	swipeMovementY: "--toast-swipe-movement-y",

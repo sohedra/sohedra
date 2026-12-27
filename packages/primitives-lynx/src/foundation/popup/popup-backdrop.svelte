@@ -23,6 +23,8 @@
 		waiting?: boolean | undefined;
 		/** The backdrop's own props, such as an attachment that hands its element to the store. */
 		own?: ElementProps | undefined;
+		/** The CSS variables of a component's own, such as a drawer's swipe. */
+		variables?: string | undefined;
 		ref?: LynxElement | null | undefined;
 		user: PartUserProps<State>;
 	}
@@ -34,6 +36,7 @@
 		mounted,
 		waiting = false,
 		own,
+		variables = "",
 		ref = $bindable(null),
 		user,
 	}: Props = $props();
@@ -49,4 +52,13 @@
 	});
 </script>
 
-<Part bind:ref {state} {attrs} style={cover} {...own} {user} {after} hidden={!mounted} />
+<Part
+	bind:ref
+	{state}
+	{attrs}
+	style={`${cover}; ${variables}`}
+	{...own}
+	{user}
+	{after}
+	hidden={!mounted}
+/>

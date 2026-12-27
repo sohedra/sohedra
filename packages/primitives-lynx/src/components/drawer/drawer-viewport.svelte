@@ -6,7 +6,7 @@
 	import { attachmentProps, keepLayout, Part } from "../../foundation/kernel/index.js";
 	import { DialogPortalContext } from "../dialog/dialog-context.js";
 	import { drawerViewportStateMapping } from "./drawer-attributes.js";
-	import { DrawerRootContext } from "./drawer-context.js";
+	import { DrawerRootContext, DrawerSwipeContext } from "./drawer-context.js";
 	import type { DrawerViewportProps } from "./drawer-types.js";
 
 	// 1. Props
@@ -16,6 +16,7 @@
 	const drawer = DrawerRootContext.get("Drawer.Viewport");
 	const dialog = drawer.dialog;
 	DialogPortalContext.get("Drawer.Viewport");
+	const swipe = DrawerSwipeContext.get("Drawer.Viewport");
 
 	// 4. Own wiring
 	// Snap points are measured in it.
@@ -35,6 +36,7 @@
 	style={cover}
 	onlayoutchange={keepLayout}
 	{...own}
+	{...swipe.props}
 	user={rest}
 	{after}
 	hidden={!dialog.popup.mounted}
