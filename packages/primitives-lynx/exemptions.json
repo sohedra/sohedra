@@ -74,7 +74,6 @@
 			"part:group": "Toolbar's parts are one row together: toolbar-root, toolbar.keyboard, and the part contract in toolbar.conformance.",
 			"part:button": "Toolbar's parts are one row together: toolbar-root, toolbar.keyboard, and the part contract in toolbar.conformance.",
 			"part:link": "Toolbar's parts are one row together: toolbar-root, toolbar.keyboard, and the part contract in toolbar.conformance.",
-			"part:input": "Toolbar's parts are one row together: toolbar-root, toolbar.keyboard, and the part contract in toolbar.conformance.",
 			"part:separator": "Toolbar's parts are one row together: toolbar-root, toolbar.keyboard, and the part contract in toolbar.conformance."
 		}
 	}

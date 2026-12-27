@@ -29,9 +29,9 @@ export interface DirectionValue {
 export type RenderProps = OpenTUIElements["box"];
 
 /** What a part's `render` snippet receives. */
-export interface RenderSnippetProps<State> {
+export interface RenderSnippetProps<State, Attributes = RenderProps> {
 	/** The props to spread onto the rendered element. */
-	props: RenderProps;
+	props: Omit<Attributes, "children">;
 	/** The part's state. */
 	state: State;
 	/** The part's content, if it has any. */
@@ -52,7 +52,7 @@ export type SohedraComponentProps<Attributes, State> = Omit<
 	 * and `children` renders the part's content:
 	 * `<box {...props} borderColor={state.open ? "green" : "gray"}>{@render children?.()}</box>`.
 	 */
-	render?: Snippet<[RenderSnippetProps<State>]> | undefined;
+	render?: Snippet<[RenderSnippetProps<State, Attributes>]> | undefined;
 	/** The part's content, given the part's state. */
 	children?: Snippet<[{ state: State }]> | undefined;
 	/** The rendered element (`bind:ref`). */
@@ -61,7 +61,8 @@ export type SohedraComponentProps<Attributes, State> = Omit<
 
 /** What a part's user passed, untouched. A part hands it to `Part` as `user`. */
 export type PartUserProps<State> = {
-	render?: Snippet<[RenderSnippetProps<State>]> | undefined;
+	/** Its props are those of whatever element the part renders. */
+	render?: Snippet<[Omit<RenderSnippetProps<State>, "props"> & { props: never }]> | undefined;
 	children?: Snippet<[{ state: State }]> | undefined;
 	readonly [key: PropertyKey]: unknown;
 };

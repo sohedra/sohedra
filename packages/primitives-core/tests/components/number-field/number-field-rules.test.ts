@@ -450,6 +450,8 @@ describe("numberMismatch", () => {
 		["one above it", 10, { max: 9 }, "rangeOverflow"],
 		["one between two steps from min", 2.5, { min: 1 }, "stepMismatch"],
 		["one on a decimal step", 0.3, { min: 0, step: 0.1 }, undefined],
+		["a large one on a decimal step", 9024745.04, { min: 0, step: 0.01 }, undefined],
+		["a large one between two steps", 9024745.045, { min: 0, step: 0.01 }, "stepMismatch"],
 		["any step", 2.5, { min: 1, step: "any" }, undefined],
 		["steps without a min to count from", 2.5, { step: 1 }, undefined],
 	] as const)("reads %s", (_what, value, range, expected) => {

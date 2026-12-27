@@ -3,13 +3,20 @@
   The text field of the number field. Renders an `<input>` element.
 -->
 <script lang="ts">
-	import type { InputRenderable, KeyEvent, MouseEvent, PasteEvent } from "@opentui/core";
+	import type {
+		InputRenderable,
+		KeyEvent,
+		MouseEvent,
+		PasteEvent,
+		Renderable,
+	} from "@opentui/core";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 	import { flushSync } from "svelte";
 
 	import { attachFocusTarget, FormContext, useFieldInput } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
+		isMouseOver,
 		keyFactsOf,
 		modifiersOf,
 		Part,
@@ -48,8 +55,8 @@
 	}
 
 	function onInput(text: string) {
-		// OpenTUI hands over the text without its key.
-		entry.change(text, platform.events.none(), NOT_PREVENTED);
+		// OpenTUI has no read-only field: this puts the text back. It hands it over without its key.
+		if (numberField.interactive) entry.change(text, platform.events.none(), NOT_PREVENTED);
 		if (input && input.value !== numberField.inputValue) input.value = numberField.inputValue;
 	}
 	function onKeyDown(key: KeyEvent) {
@@ -65,10 +72,13 @@
 		flushSync();
 		input.cursorOffset = caret;
 	}
+	/** The way the wheel turns, across and down. */
+	const TURNS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] } as const;
 	function onMouseScroll(event: MouseEvent) {
-		if (!event.scroll) return;
-		const delta = event.scroll.direction === "down" ? 1 : -1;
-		if (entry.wheel(0, delta, modifiersOf(event), event)) event.preventDefault();
+		// OpenTUI hands the focused element a turn over nothing.
+		if (!event.scroll || !isMouseOver(event)) return;
+		const [across, down] = TURNS[event.scroll.direction];
+		if (entry.wheel(across, down, modifiersOf(event), event)) event.preventDefault();
 	}
 
 	const attachments = attachmentProps(

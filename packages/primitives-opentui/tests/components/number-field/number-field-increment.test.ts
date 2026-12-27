@@ -42,4 +42,20 @@ describe("NumberField.Increment", () => {
 		await wait(150);
 		expect(await value()).toBe(held);
 	});
+
+	it("steps on only while the mouse is on it, and stops with a release over nothing", async () => {
+		const { mouse, placeOf, value } = await draw({ defaultValue: 0 });
+		const [x, y] = placeOf("more");
+		await mouse.pressDown(x, y);
+		await mouse.moveTo(x, y + 15);
+		await wait(600);
+		expect(await value()).toBe(1);
+		await mouse.moveTo(x, y);
+		expect(await value()).toBe(2);
+		await mouse.moveTo(x, y + 15);
+		await mouse.release(x, y + 15);
+		await mouse.moveTo(x, y);
+		await wait(600);
+		expect(await value()).toBe(2);
+	});
 });

@@ -10,6 +10,7 @@ export {
 export { keyFactsOf, modifiersOf, typedCharacter } from "./kernel-key-facts.js";
 export { lastPress } from "./kernel-last-press.js";
 export { mergePropsN } from "./kernel-merged-props.js";
+export { captureMouse, isMouseOver } from "./kernel-mouse.js";
 export { default as Part } from "./kernel-part.svelte";
 export { terminalPlatform, usePlatform } from "./kernel-platform.js";
 export { skipInTabOrder } from "./kernel-tabbable.js";

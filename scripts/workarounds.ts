@@ -17,6 +17,7 @@ export const KINDS = [
 	"svelte-internal",
 	"svelte-bug",
 	"svelte-gap",
+	"opentui-gap",
 	"browser-bug",
 	"tooling",
 ] as const;

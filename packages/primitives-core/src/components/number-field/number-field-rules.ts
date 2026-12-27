@@ -171,6 +171,8 @@ export function wrapCursorCoordinate(
 
 /** How far off a whole number of steps still counts as one: what floating point adds to 0.3 / 0.1. */
 const STEP_TOLERANCE = 1e-7;
+/** The same for a large number of steps, as a part of it: 9024745.04 / 0.01. */
+const RELATIVE_STEP_TOLERANCE = 4 * Number.EPSILON;
 
 /**
  * The rule of a native number input that `value` breaks, for a platform without one: its range, or
@@ -193,5 +195,6 @@ export function numberMismatch(
 		return undefined;
 	}
 	const steps = (value - min) / (step ?? 1);
-	return Math.abs(steps - Math.round(steps)) > STEP_TOLERANCE ? "stepMismatch" : undefined;
+	const tolerance = Math.max(STEP_TOLERANCE, Math.abs(steps) * RELATIVE_STEP_TOLERANCE);
+	return Math.abs(steps - Math.round(steps)) > tolerance ? "stepMismatch" : undefined;
 }

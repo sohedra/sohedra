@@ -8,14 +8,21 @@
 		type NumberFieldRootProps,
 	} from "../../../../src/index.js";
 
-	let { value = $bindable(), ...root }: NumberFieldRootProps = $props();
+	let {
+		value = $bindable(),
+		stopAt,
+		...root
+	}: NumberFieldRootProps & { stopAt?: number } = $props();
+
+	// The app that makes the field read-only once it holds `stopAt`.
+	const readOnly = $derived(root.readOnly || (stopAt !== undefined && value === stopAt));
 
 	let sent = $state("nothing");
 </script>
 
 <Form onFormSubmit={(values) => (sent = JSON.stringify(values))}>
 	<Field.Root name="amount">
-		<NumberField.Root bind:value {...root}>
+		<NumberField.Root bind:value {...root} {readOnly}>
 			<NumberField.ScrubArea data-testid="area"><text>Amount</text></NumberField.ScrubArea>
 			<NumberField.Group data-testid="group">
 				<NumberField.Decrement data-testid="less"><text>-</text></NumberField.Decrement>

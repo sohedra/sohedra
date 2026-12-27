@@ -5,9 +5,12 @@
 -->
 <script lang="ts">
 	import type { MouseEvent } from "@opentui/core";
+	import { watch } from "@sohedra/primitives-core/foundation/kernel";
 	import { NumberFieldScrubAreaStore } from "@sohedra/primitives-core/number-field";
+	import { useRenderer } from "@sohedra/svelte-opentui";
 
 	import {
+		captureMouse,
 		modifiersOf,
 		Part,
 		usePlatform,
@@ -34,9 +37,11 @@
 	// 4. Own wiring
 	let last = { x: 0, y: 0 };
 	const platform = usePlatform();
+	const renderer = useRenderer();
 	function onMouseDown(event: MouseEvent) {
 		if (event.button !== 0 || !scrub.start(false)) return;
 		event.preventDefault();
+		captureMouse(renderer, event);
 		last = { x: event.x, y: event.y };
 		if (numberField.input) platform.focus.focus(numberField.input);
 	}
@@ -47,16 +52,15 @@
 	function onMouseUp(event: MouseEvent) {
 		if (scrub.pressed) scrub.end(event);
 	}
+	// A scrub ends without a commit when the field is disabled or read-only.
+	watch(
+		() => numberField.interactive,
+		(interactive) => {
+			if (!interactive) scrub.abort();
+		},
+	);
 	// An area that goes mid-scrub stops without a commit: no release will come.
 	$effect(() => () => void scrub.abort());
 </script>
 
-<Part
-	bind:ref
-	state={numberField.state}
-	{onMouseDown}
-	{onMouseDrag}
-	{onMouseUp}
-	onMouseDragEnd={onMouseUp}
-	user={rest}
-/>
+<Part bind:ref state={numberField.state} {onMouseDown} {onMouseDrag} {onMouseUp} user={rest} />

@@ -4,15 +4,10 @@ import { pressesOnKey } from "@sohedra/primitives-core/foundation/press";
 import { useRenderer } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-import { attachmentProps, lastPress, type Props } from "../kernel/index.js";
+import { attachmentProps, isMouseOver, lastPress, type Props } from "../kernel/index.js";
 import { readPressKey } from "../press/index.js";
 import { InCompositeContext, InLabelContext } from "./button-context.js";
 import type { Button, ButtonOptions, PressHandlers } from "./button-types.js";
-
-/** Whether the mouse is on `box`. */
-function isOver(box: Renderable, { x, y }: MouseEvent): boolean {
-	return x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height;
-}
 
 /**
  * Button semantics in the terminal: Enter, Space and a click with the main button call the box's
@@ -88,14 +83,14 @@ export function useButton(options: () => ButtonOptions): Button {
 						isCurrent() &&
 						event.button === 0 &&
 						box !== null &&
-						isOver(box, event);
+						isMouseOver(event, box);
 					endPress();
 					if (isPress && !disabled && !event.sohedraHandlerPrevented) onPress?.(event);
 				},
 				onMouseOut(event: MouseEvent) {
 					onMouseOut?.(event);
 					// OpenTUI also says so when the mouse goes from a text in the box to its padding.
-					if (box === null || !isOver(box, event)) endPress();
+					if (box === null || !isMouseOver(event, box)) endPress();
 				},
 			};
 		},

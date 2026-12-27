@@ -4,6 +4,7 @@
   element.
 -->
 <script lang="ts">
+	import { watch } from "@sohedra/primitives-core/foundation/kernel";
 	import { NumberFieldScrubAreaStore } from "@sohedra/primitives-core/number-field";
 	import type { LynxTouchEvent } from "@sohedra/svelte-lynx";
 
@@ -57,6 +58,13 @@
 	function ontouchend(event: LynxTouchEvent) {
 		if (scrub.pressed) scrub.end(event);
 	}
+	// A scrub ends without a commit when the field is disabled or read-only.
+	watch(
+		() => numberField.interactive,
+		(interactive) => {
+			if (!interactive) scrub.abort();
+		},
+	);
 	// An area that goes mid-scrub stops without a commit: no release will come.
 	$effect(() => () => void scrub.abort());
 </script>

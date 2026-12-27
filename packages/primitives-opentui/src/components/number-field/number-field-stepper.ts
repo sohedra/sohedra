@@ -1,18 +1,11 @@
-import type { MouseEvent } from "@opentui/core";
 import {
 	NumberFieldStepperStore,
 	type NumberFieldStepperStoreProps,
 	type NumberFieldStore,
 } from "@sohedra/primitives-core/number-field";
-import { useRenderer } from "@sohedra/svelte-opentui";
 
 import { useButton, type PressEvent } from "../../foundation/button/index.js";
-import {
-	mergePropsN,
-	modifiersOf,
-	type OpenTUITypes,
-	usePlatform,
-} from "../../foundation/kernel/index.js";
+import { modifiersOf, type OpenTUITypes, usePlatform } from "../../foundation/kernel/index.js";
 import { pressAndHoldListeners, usePressAndHold } from "../../foundation/press/index.js";
 import type { NumberFieldStepper } from "./number-field-types.js";
 
@@ -31,9 +24,8 @@ export function useNumberFieldStepper(
 	props: () => NumberFieldStepperStoreProps,
 	fixed: { readonly isIncrement: boolean },
 ): NumberFieldStepper {
-	const renderer = useRenderer();
 	const platform = usePlatform();
-	const listeners = pressAndHoldListeners(renderer, inputOf);
+	const listeners = pressAndHoldListeners<ReturnType<typeof inputOf>>();
 	const stepper = new NumberFieldStepperStore<OpenTUITypes>(props, {
 		root,
 		listeners,
@@ -43,25 +35,23 @@ export function useNumberFieldStepper(
 	/** Read-only steppers are unavailable as buttons too. */
 	const isLocked = () => !stepper.interactive;
 	const pressAndHold = usePressAndHold(stepper.pressAndHold, () => ({ disabled: isLocked() }), {
+		press(event) {
+			const press = { pointerType: "mouse", x: event.x, y: event.y } as const;
+			// Focus goes to the input, whose keys go on stepping, and not to the button.
+			stepper.pointerDown(inputOf(event), press, () => {
+				if (root.input) platform.focus.focus(root.input);
+			});
+		},
+		release: (event) => listeners.released(inputOf(event)),
 		wrap: inputOf,
 	});
 	const button = useButton(() => ({ disabled: isLocked() }));
-
-	function onMouseDown(event: MouseEvent) {
-		if (event.button !== 0) return;
-		// Focus goes to the input, whose keys go on stepping, and not to the button.
-		event.preventDefault();
-		const press = { pointerType: "mouse", x: event.x, y: event.y } as const;
-		stepper.pointerDown(inputOf(event), press, () => {
-			if (root.input) platform.focus.focus(root.input);
-		});
-	}
 
 	return {
 		get state() {
 			return stepper.state;
 		},
-		props: mergePropsN([pressAndHold.props, { onMouseDown }]),
+		props: pressAndHold.props,
 		after: (merged) => ({ ...button.after(merged), focusable: false }),
 	};
 }

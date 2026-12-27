@@ -66,4 +66,22 @@ describe("NumberField.Input", () => {
 		keys.pressEnter();
 		expect(await frame()).toContain("Too much");
 	});
+
+	it("steps with the wheel over it alone, and not for a turn sideways", async () => {
+		const { setup, value } = await draw({ defaultValue: 5, allowWheelScrub: true });
+		const { x, y } = setup.renderer.root.findDescendantById("input")!;
+		await setup.mockMouse.scroll(x, y, "left");
+		await setup.mockMouse.scroll(x, y, "right");
+		await setup.mockMouse.scroll(x, y + 20, "up");
+		expect(await value()).toBe("5");
+	});
+
+	it("takes no text while it is read-only", async () => {
+		const { keys, value, row } = await draw({ defaultValue: 5, readOnly: true });
+		await keys.typeText("7");
+		await keys.pasteBracketedText("25");
+		keys.pressBackspace();
+		expect(await value()).toBe("5");
+		expect(await row()).toMatch(/^- 5 +\+$/);
+	});
 });

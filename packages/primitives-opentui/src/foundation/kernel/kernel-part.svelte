@@ -19,7 +19,7 @@
 	import { mergePropsN } from "./kernel-merged-props.js";
 	import { usePlatform } from "./kernel-platform.js";
 	import { attachRef } from "./kernel-ref.js";
-	import type { PartUserProps, Props, PropsInput, RenderProps } from "./kernel-types.js";
+	import type { PartUserProps, Props, PropsInput } from "./kernel-types.js";
 
 	// The part's own props, which a user's replace. An attachment among them must be a stable
 	// function from the part's script: an inline arrow would detach and attach again on every merge.
@@ -97,8 +97,8 @@
 		};
 	}
 
-	// Boundary: the merge holds the box's options and attachments.
-	const renderProps = $derived({ ...partProps, [SPREAD_CHECK]: checkSpread } as RenderProps);
+	// Boundary: the merge holds the options and attachments of the element the part renders.
+	const renderProps = $derived({ ...partProps, [SPREAD_CHECK]: checkSpread } as never);
 
 	const { scheduler } = usePlatform();
 	if (untrack(() => user.render)) {
@@ -130,5 +130,5 @@
 	<!-- Boundary: a text takes the options of a box that place and size it. -->
 	<text {...partProps as OpenTUIElements["text"]}>{@render inner?.({ state })}</text>
 {:else}
-	<box {...partProps as RenderProps}>{@render inner?.({ state })}</box>
+	<box {...partProps as OpenTUIElements["box"]}>{@render inner?.({ state })}</box>
 {/if}

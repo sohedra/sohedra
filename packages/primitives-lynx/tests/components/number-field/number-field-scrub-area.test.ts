@@ -40,4 +40,19 @@ describe("NumberField.ScrubArea", () => {
 		expect(value() % 0.5).toBe(0);
 		expect(value()).toBeGreaterThan(0);
 	});
+
+	it("ends without a commit when the field is read-only", async () => {
+		const onValueCommitted = vi.fn();
+		await render(NumberFieldDemo, { props: { defaultValue: 0, onValueCommitted, stopAt: 10 } });
+		await moveTo(100);
+		await fireEvent(area(), "touchstart");
+		await moveTo(110);
+		await fireEvent(area(), "touchmove");
+		expect(value()).toBe(10);
+		await moveTo(130);
+		await fireEvent(area(), "touchmove");
+		await fireEvent(area(), "touchend");
+		expect(value()).toBe(10);
+		expect(onValueCommitted).not.toHaveBeenCalled();
+	});
 });

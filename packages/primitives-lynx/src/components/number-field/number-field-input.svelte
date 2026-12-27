@@ -3,7 +3,7 @@
   The text field of the number field. Renders an `<input>` element.
 -->
 <script lang="ts">
-	import type { LynxElements, LynxKeyEvent } from "@sohedra/svelte-lynx";
+	import { systemInfo, type LynxElements, type LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 	import { attachFocusTarget, FormContext, useFieldInput } from "../../foundation/form/index.js";
 	import {
@@ -37,14 +37,18 @@
 	const record = useFocusRecord();
 
 	// 4. Own wiring
-	// Android's pads take only what they are for: digits, or digits and a point. Any other text needs
-	// the whole keyboard.
+	// A number pad takes only what it is for: digits, or digits and a point. Any other text needs the
+	// whole keyboard.
 	const type = $derived.by(() => {
 		if (numberField.minWithDefault < 0) return "text";
-		const parts = lynxPlatform.locale
-			.numberFormat(numberField.locale, numberField.format)
-			.formatToParts(1.5);
-		const point = parts.find((part) => part.type === "decimal")?.value;
+		const formatter = lynxPlatform.locale.numberFormat(numberField.locale, numberField.format);
+		const point = formatter.formatToParts(1.5).find((part) => part.type === "decimal")?.value;
+		if (systemInfo.platform === "iOS") {
+			// An iPhone also leaves the rest out of the text it shows ("50%", "1,234"), and its point is
+			// that of the phone's region.
+			const longest = formatter.format(Math.min(numberField.maxWithDefault, 1_000_000));
+			return point === undefined && /^\d+$/.test(longest) ? "number" : "text";
+		}
 		if (point === undefined) return "number";
 		return point === "." ? "digit" : "text";
 	});

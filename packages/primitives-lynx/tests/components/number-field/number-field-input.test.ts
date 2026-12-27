@@ -3,6 +3,7 @@
 import { fireEvent, render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it, vi } from "vitest";
 
+import type { NumberFieldRootProps } from "../../../src/index.js";
 import NumberFieldDemo from "./fixtures/number-field-demo.svelte";
 
 const input = () => screen.getByTestId("input");
@@ -59,5 +60,16 @@ describe("NumberField.Input", () => {
 		await userEvent.type(input(), "9");
 		await userEvent.tap(screen.getByTestId("submit"));
 		expect(text("sent")).toBe('{"amount":9}');
+	});
+
+	it("asks an iPhone for its number pad only if that shows all of the text", async () => {
+		const props: NumberFieldRootProps = { min: 0 };
+		const { rerender } = await render(NumberFieldDemo, { systemInfo: { platform: "iOS" }, props });
+		const type = () => input().attribute("type");
+		expect(type()).toBe("text");
+		await rerender({ min: 0, format: { maximumFractionDigits: 0 } });
+		expect(type()).toBe("text");
+		await rerender({ min: 0, max: 30, format: { maximumFractionDigits: 0 } });
+		expect(type()).toBe("number");
 	});
 });
