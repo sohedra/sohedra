@@ -152,9 +152,13 @@ describe("Select.Root", () => {
 	});
 
 	it("takes a Space typed in a name on the closed trigger for a part of it", async () => {
-		const { log, find, focused, type } = await draw({ names: ["New York", "New Zealand"] });
+		const { log, find, focused, keys } = await draw({ names: ["New York", "New Zealand"] });
 		await focused(() => find("trigger")!.focus());
-		for (const key of "new z") await type(key);
+		await expect.poll(() => find("new zealand")).toBeDefined();
+		// All at once: a typed name lasts less than a second, and a busy computer draws slowly.
+		await focused(() => {
+			for (const key of "new z") keys.pressKey(key);
+		});
 		expect(log.at(-1)).toBe('"new zealand":none');
 		expect(log).not.toContain("true:trigger-press");
 		expect(log.filter((entry) => entry.startsWith("true"))).toEqual([]);
