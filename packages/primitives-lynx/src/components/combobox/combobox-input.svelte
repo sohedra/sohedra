@@ -31,7 +31,7 @@
 		type Props,
 		useFocusRecord,
 	} from "../../foundation/kernel/index.js";
-	import { listTriggerKeyDown } from "../../foundation/list/index.js";
+	import { listTriggerKeyDown, scrollToStart } from "../../foundation/list/index.js";
 	import { comboboxControlStateMapping } from "./combobox-attributes.js";
 	import {
 		ComboboxChipsContext,
@@ -79,11 +79,6 @@
 		writeText();
 	});
 
-	/** A typed edit the owner accepted starts the list from the top. */
-	function resetScroll() {
-		const { list } = combobox.elements;
-		void list?.invoke("scrollTo", { offset: 0, smooth: false }).catch(() => {});
-	}
 	const oninput: LynxElements["input"]["oninput"] = (event) => {
 		const { value, isComposing = false } = event.detail;
 		// Lynx also tells of a text that was written. One composed is taken over as it was.
@@ -95,7 +90,10 @@
 			return;
 		}
 		composed = null;
-		if (combobox.inputEditing.edit(value, { typed: true, disabled }, event)) resetScroll();
+		if (combobox.inputEditing.edit(value, { typed: true, disabled }, event)) {
+			// What is typed starts the list from the top.
+			scrollToStart(combobox.elements.list);
+		}
 		if (combobox.inputText !== value) writeText();
 	};
 	const textFacts = () => ({
