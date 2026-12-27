@@ -13,7 +13,7 @@ Which primitives package has which component, made from their `src/components/` 
 | checkbox           | yes    | yes   | yes    | yes       |
 | checkbox-group     | yes    | yes   | yes    | yes       |
 | collapsible        | yes    | yes   | yes    | yes       |
-| combobox           | yes    | yes   |        |           |
+| combobox           | yes    | yes   | yes    | yes       |
 | context-menu       | yes    | yes   | yes    | yes       |
 | csp-provider       |        | yes   |        |           |
 | dialog             | yes    | yes   | yes    | yes       |

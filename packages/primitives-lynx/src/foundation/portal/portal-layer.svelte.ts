@@ -1,6 +1,7 @@
 import { mount, unmount } from "@sohedra/svelte-lynx";
-import { getAllContexts } from "svelte";
+import { getAllContexts, untrack } from "svelte";
 
+import { PortalLayerContext } from "./portal-context.js";
 import PortalPopup from "./portal-popup.svelte";
 import type { PortalLayer } from "./portal-types.js";
 
@@ -10,10 +11,16 @@ import type { PortalLayer } from "./portal-types.js";
  */
 export function usePortalLayer<State extends object>(portal: PortalLayer<State>): void {
 	const context = getAllContexts();
+	const around = PortalLayerContext.getOr(null);
 	// The layer is there while the portal is mounted.
 	$effect(() => {
 		if (!portal.mounted) return;
-		const layer = mount(PortalPopup<State>, { context, props: portal.props });
+		const target = untrack(() => (portal.props.isInPage ? around?.element : null));
+		const layer = mount(PortalPopup<State>, {
+			context,
+			props: portal.props,
+			...(target ? { target } : {}),
+		});
 		return () => unmount(layer);
 	});
 }

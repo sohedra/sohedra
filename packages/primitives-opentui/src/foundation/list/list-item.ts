@@ -36,8 +36,9 @@ export function useListItem<Metadata>(
 		const intoItem = list.collection.elements.some((item) => isOn(item, event));
 		const left = list.listNavigation.itemPointerLeave({ touch: false, intoItem }, event);
 		const { popupElement } = list.popup;
-		// Focus goes back to the popup only while it is inside it.
-		if (left && focus.record.within(popupElement)) popupElement?.focus();
+		// Focus goes back to the popup only from an item: an input in the popup keeps it.
+		const isOnItem = list.collection.elements.some((item) => focus.record.within(item));
+		if (left && isOnItem) popupElement?.focus();
 	}
 
 	return {

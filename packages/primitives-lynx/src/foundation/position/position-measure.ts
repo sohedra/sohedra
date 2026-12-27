@@ -1,8 +1,8 @@
 import { measuredArrow, type PositionMeasure } from "@sohedra/primitives-core/foundation/position";
-// Lynx's measure for core's placement. The popup's layer lies against the screen, so the anchor and
-// the popup are measured against the screen as each placement starts: a pushed box goes stale once
-// an ancestor moves. Sizes come from the boxes Lynx pushed; the page is the clipping area.
-import { systemInfo, type LynxElement } from "@sohedra/svelte-lynx";
+// Lynx's measure for core's placement. The anchor and the popup are measured against the screen as each
+// placement starts: a pushed box goes stale once an ancestor moves. Sizes come from the boxes Lynx
+// pushed; the page above the keyboard is the clipping area.
+import { keyboard, systemInfo, type LynxElement } from "@sohedra/svelte-lynx";
 
 import { layout, page } from "../kernel/index.js";
 import type { Box, PositionerAnchor } from "./position-types.js";
@@ -36,7 +36,9 @@ export function positionMeasure(arrow: LynxElement | null): PositionMeasure {
 				screenBox(floating),
 				page.element && screenBox(page.element),
 			]);
-			clipping = area ?? clipping;
+			const whole = area ?? clipping;
+			// The keyboard covers the end of the page.
+			clipping = { ...whole, height: whole.height - keyboard.current.height };
 			// A place on the page counts from where the page is on the screen.
 			const anchor = isElementAnchor(target)
 				? box

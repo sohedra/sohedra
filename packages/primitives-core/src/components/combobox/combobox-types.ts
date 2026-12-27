@@ -138,6 +138,12 @@ export interface ComboboxPlatformView<T extends PlatformTypes = PlatformTypes> {
 	inlineInDialog(): boolean;
 	/** Whether `event` is a press no pointer made: a key's click, or the key itself. */
 	keyboardClick(event: AnyPlatformEvent<T> | undefined): boolean;
+	/**
+	 * Whether focus moves on freely from an input outside its popup: the popup then holds none. On the
+	 * web it does, as its focus guards hand Tab on.
+	 * @default false
+	 */
+	readonly freesInput?: boolean | undefined;
 }
 
 /** A group of `items`: any fields, with the group's own `items`. */

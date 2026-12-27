@@ -357,8 +357,7 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 
 	/** Pure: reads no context. `props` is called inside the deriveds, so each prop stays reactive. */
 	constructor(props: () => ComboboxStoreProps<T>, deps: ComboboxStoreDeps<T>) {
-		const { platform } = deps;
-		const scheduler = platform.scheduler;
+		const { scheduler, order, locale, form } = deps.platform;
 		this.#props = props;
 		this.variant = deps.variant;
 		this.field = deps.field;
@@ -395,12 +394,13 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 				},
 				answers: {
 					// An outside input's popup traps focus, which the input keeps meanwhile.
-					focusManagerModal: () => !this.inputInsidePopup || this.modal,
+					focusManagerModal: () =>
+						this.modal || !(this.inputInsidePopup || deps.platformView.freesInput),
 					anchoredScrollLockEnabled: () => this.modal && this.popup.open,
 				},
 			},
 		);
-		this.collection = new OrderedItems<T, ComboboxItemFacts>({ order: platform.order });
+		this.collection = new OrderedItems<T, ComboboxItemFacts>({ order });
 		this.autocomplete =
 			deps.variant === "autocomplete"
 				? new ComboboxAutocompleteValue<T>(props, { value: deps.value, scheduler })
@@ -417,7 +417,7 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 			anyValueSelects: true,
 		});
 		const selection = this.selection;
-		this.items = new ComboboxItems(props, this, { locale: platform.locale });
+		this.items = new ComboboxItems(props, this, { locale });
 		const items = this.items;
 		// An autocomplete's input shows its value (or its completion), and edits propose it.
 		this.inputQuery = new ComboboxQuery<T>(
@@ -440,7 +440,7 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 		this.navigation = new ComboboxNavigation<T>(props, {
 			combobox: this,
 			scheduler,
-			focus: platform.focus.record,
+			focus: deps.platform.focus.record,
 			listFocus: deps.listFocus,
 			changeEvent: deps.platform.events.none,
 		});
@@ -450,7 +450,7 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 		this.form = new ComboboxForm<T>(props, {
 			combobox: this,
 			field: deps.field,
-			form: platform.form,
+			form,
 			selectionLink: this.selection.link,
 		});
 		this.link = this.form.link;

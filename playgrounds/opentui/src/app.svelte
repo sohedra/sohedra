@@ -5,6 +5,7 @@
 	import AccordionDemo from "./primitives/accordion-demo.svelte";
 	import ButtonDemo from "./primitives/button-demo.svelte";
 	import CheckboxDemo from "./primitives/checkbox-demo.svelte";
+	import ComboboxDemo from "./primitives/combobox-demo.svelte";
 	import ContextMenuDemo from "./primitives/context-menu-demo.svelte";
 	import DialogDemo from "./primitives/dialog-demo.svelte";
 	import DrawerDemo from "./primitives/drawer-demo.svelte";
@@ -29,6 +30,7 @@
 		{ name: "Accordion", Demo: AccordionDemo },
 		{ name: "Button", Demo: ButtonDemo },
 		{ name: "Checkbox", Demo: CheckboxDemo },
+		{ name: "Combobox", Demo: ComboboxDemo },
 		{ name: "Context menu", Demo: ContextMenuDemo },
 		{ name: "Dialog", Demo: DialogDemo },
 		{ name: "Drawer", Demo: DrawerDemo },

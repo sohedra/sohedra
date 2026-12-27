@@ -48,6 +48,7 @@ it.each([
 	"Accordion",
 	"Button",
 	"Checkbox",
+	"Combobox",
 	"Context menu",
 	"Dialog",
 	"Drawer",

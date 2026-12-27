@@ -31,3 +31,17 @@ export interface ListItem {
 	/** Hands the element over, for `attachmentProps`. */
 	readonly attach: (element: OpenTUIElement) => () => void;
 }
+
+/** What an item tells `useItemPress`, from its options function. */
+export interface ItemPressOptions {
+	/** Whether a press does nothing. */
+	readonly disabled: boolean;
+}
+
+/** What `useItemPress` returns, for the item's element. */
+export interface ItemPress {
+	/** Hands the element over, for `attachmentProps`. */
+	readonly attach: (element: OpenTUIElement) => () => void;
+	/** Goes before the button's in the part's `after`. */
+	readonly after: (merged: Props) => Props;
+}

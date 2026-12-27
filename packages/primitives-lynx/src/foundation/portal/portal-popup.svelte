@@ -1,6 +1,6 @@
 <!--
   A layer above the page for one popup, as a portal is on the web: an `<overlay>` at the page's root
-  holding the portal's view. Each popup has its own overlay: Lynx crashed (Android, 2026-12-11)
+  holding the portal's view, or that view alone in the page. Each popup has its own overlay: Lynx crashed (Android, 2026-12-11)
   removing an overlay nested in another's. The overlay lets a tap through wherever the popup isn't.
 -->
 <script lang="ts" generics="State extends object">
@@ -8,6 +8,7 @@
 
 	import { requestClose } from "../dismiss/index.js";
 	import { coverSize, isPhone, Part } from "../kernel/index.js";
+	import { PortalLayerContext } from "./portal-context.js";
 	import type { PortalPopupProps } from "./portal-types.js";
 
 	let {
@@ -17,6 +18,7 @@
 		ref = $bindable(null),
 		before,
 		isPassive = false,
+		isInPage = false,
 	}: PortalPopupProps<State> = $props();
 
 	// A phone's overlay handles a touch only inside its child's box, so the view fills the screen and
@@ -36,22 +38,40 @@
 	}
 
 	const after = $derived({ "event-through": phone || isPassive || undefined });
+
+	PortalLayerContext.set({
+		get element() {
+			return ref;
+		},
+	});
 </script>
 
 {#snippet body({ state }: { state: State })}{@render before?.()}{@render user.children?.({
 		state,
 	})}{/snippet}
 
-<!-- Hidden with a kept-mounted popup: on Android it is a window, which takes Back. -->
-<overlay
-	visible={popup.mounted}
-	events-pass-through
-	ignore-focus={isPassive || undefined}
-	class="layer"
-	{onrequestclose}
->
-	<Part bind:ref {state} style={fill} {user} {after} {body} />
-</overlay>
+{#if isInPage}
+	<!-- Without a size, so that it takes no tap beside its popup. A tap in it leaves the keyboard open. -->
+	<Part
+		bind:ref
+		{state}
+		ignore-focus
+		style="position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible"
+		{user}
+		{body}
+	/>
+{:else}
+	<!-- Hidden with a kept-mounted popup: on Android it is a window, which takes Back. -->
+	<overlay
+		visible={popup.mounted}
+		events-pass-through
+		ignore-focus={isPassive || undefined}
+		class="layer"
+		{onrequestclose}
+	>
+		<Part bind:ref {state} style={fill} {user} {after} {body} />
+	</overlay>
+{/if}
 
 <style>
 	.layer {

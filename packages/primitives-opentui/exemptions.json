@@ -13,6 +13,7 @@
 		"src/foundation/kernel/kernel-last-press.ts": "Only OpenTUI has no click event, so a button tells a press from another itself.",
 		"src/foundation/kernel/kernel-mouse.ts": "Only a terminal's mouse has no capture an element can ask for.",
 		"src/foundation/kernel/kernel-tabbable.ts": "todo: Lynx has no Tab order on a desktop either; it waits for a release that sends a page its keys.",
+		"src/foundation/list/list-item-press.ts": "A page clicks the item's element for a key; neither Lynx nor a terminal can.",
 		"src/foundation/popup-base/popup-base-internal-backdrop.svelte": "The web draws its internal backdrop as one tag in each Portal.",
 		"src/foundation/popup-base/popup-base-trigger-marks.ts": "A page marks its triggers with attributes, which a box has not; Lynx opens nothing on hover.",
 		"src/foundation/position/position-cursor-tracking.svelte.ts": "A phone has no cursor to follow.",
@@ -34,6 +35,28 @@
 		},
 		"collapsible": {
 			"part:root": "Collapsible.Root holds what its parts show: collapsible-trigger, collapsible-panel, and the part contract in collapsible.conformance."
+		},
+		"combobox": {
+			"part:label": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:input": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:input-group": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:trigger": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:value": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:icon": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:clear": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:portal": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:backdrop": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:positioner": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:popup": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:list": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:item": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:item-indicator": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:arrow": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:group": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:group-label": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:empty": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:status": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:collection": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance."
 		},
 		"context-menu": {
 			"part:trigger": "ContextMenu's parts open together: context-menu-root, and the trigger's contract in context-menu.conformance."

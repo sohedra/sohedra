@@ -2,4 +2,5 @@
 // items.
 export type { ListItem, ListItemOptions, ListView } from "./list-types.js";
 export { useListItem } from "./list-item.js";
+export { pressItem, useItemPress } from "./list-item-press.js";
 export { listPopupKeyDown, listTriggerKeyDown, terminalListFocus } from "./list-navigation.js";

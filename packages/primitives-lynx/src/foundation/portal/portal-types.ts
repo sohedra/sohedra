@@ -29,6 +29,17 @@ export interface PortalPopupProps<State extends object> {
 	 * @default false
 	 */
 	readonly isPassive?: boolean | undefined;
+	/**
+	 * Whether the layer is the last view of the page, or of the layer around it, and no window of its own:
+	 * the page then keeps the keyboard, which Android draws below a window.
+	 * @default false
+	 */
+	readonly isInPage?: boolean | undefined;
+}
+
+/** The layer a popup is in, where one that belongs in the page goes. */
+export interface PortalLayerView {
+	readonly element: LynxElement | null;
 }
 
 /** What a Portal part gives its layer: live props, read while it is drawn. */

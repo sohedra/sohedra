@@ -31,3 +31,27 @@ export interface ListItem {
 	/** Hands the element over, for `attachmentProps`. */
 	readonly attach: (element: LynxElement) => void;
 }
+
+/** What an item tells `useItemPress`, from its options function. */
+export interface ItemPressOptions {
+	/** Whether a press does nothing. */
+	readonly disabled: boolean;
+}
+
+/** What `useItemPress` returns, for the item's element. */
+export interface ItemPress {
+	/** Hands the element over, for `attachmentProps`. */
+	readonly attach: (element: LynxElement) => () => void;
+	/** Goes before the button's in the part's `after`. */
+	readonly after: (merged: Props) => Props;
+}
+
+/** What a List part tells `useListReveal`, from its options function. */
+export interface ListRevealOptions {
+	/** Whether something was selected as the list opened. */
+	readonly hasSelected: boolean;
+	/** Whether the popup has its place: a list without a popup has one from the start. */
+	readonly isPlaced: boolean;
+	/** The item to open at, once the list is laid out. */
+	readonly selectedElement: () => LynxElement | null;
+}

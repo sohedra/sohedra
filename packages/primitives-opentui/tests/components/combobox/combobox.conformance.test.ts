@@ -1,0 +1,42 @@
+// The part contract, on every part of Combobox that renders a box.
+import { Combobox } from "../../../src/index.js";
+import { describeConformance, type ConformanceSetup } from "../../conformance/conformance-part.js";
+import ComboboxWrapper from "./fixtures/combobox-wrapper.svelte";
+
+/** A part of an open combobox, in the part `place` names, with the state it shows while open. */
+function inCombobox(
+	part: unknown,
+	place: string,
+	hasState = true,
+): ConformanceSetup<{ open: boolean }> {
+	return {
+		part,
+		wrapper: ComboboxWrapper,
+		state: { on: { in: place, defaultOpen: true }, isOn: ({ open }) => !hasState || open },
+	};
+}
+
+describeConformance("Combobox.Label", inCombobox(Combobox.Label, "root", false));
+describeConformance("Combobox.InputGroup", inCombobox(Combobox.InputGroup, "root"));
+describeConformance("Combobox.Trigger", inCombobox(Combobox.Trigger, "root"));
+describeConformance("Combobox.Icon", { ...inCombobox(Combobox.Icon, "root", false), isText: true });
+describeConformance("Combobox.Portal", inCombobox(Combobox.Portal, "root", false));
+describeConformance("Combobox.Backdrop", inCombobox(Combobox.Backdrop, "portal"));
+describeConformance("Combobox.Empty", inCombobox(Combobox.Empty, "root", false));
+describeConformance("Combobox.Status", inCombobox(Combobox.Status, "root", false));
+describeConformance("Combobox.Item", {
+	part: Combobox.Item,
+	wrapper: ComboboxWrapper,
+	props: { value: "one" },
+	state: {
+		on: { in: "root", value: "one" },
+		isOn: ({ selected }: { selected: boolean }) => selected,
+	},
+});
+describeConformance("Combobox.ItemIndicator", {
+	part: Combobox.ItemIndicator,
+	wrapper: ComboboxWrapper,
+	state: { on: { in: "item", value: "one" }, isOn: () => true },
+});
+describeConformance("Combobox.Group", inCombobox(Combobox.Group, "root", false));
+describeConformance("Combobox.GroupLabel", inCombobox(Combobox.GroupLabel, "group", false));

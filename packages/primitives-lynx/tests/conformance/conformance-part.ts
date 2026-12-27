@@ -35,6 +35,7 @@ export type ConformanceWrapper =
 	| "drawer"
 	| "menu"
 	| "select"
+	| "combobox"
 	| "context-menu"
 	| "menu-checked"
 	| "otp-field"

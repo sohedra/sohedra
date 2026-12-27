@@ -4,8 +4,9 @@ exports[`draws the Accordion demo 1`] = `
 "Accordion    │  ▸ Shipping
 Button       │  ▾ Returns
 Checkbox     │    Send it back within 30 days.
-Context menu │
-Dialog       │  ▸ Details
+Combobox     │
+Context menu │  ▸ Details
+Dialog       │
 Drawer       │
 Form         │
 Menu         │
@@ -23,7 +24,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -37,8 +37,9 @@ exports[`draws the Button demo 1`] = `
 "Accordion    │  ┌─────┐ ┌────────┐
 Button       │  │Press│ │Disabled│
 Checkbox     │  └─────┘ └────────┘
-Context menu │  ──────────────────────────────────────────────────────
-Dialog       │  Pressed 0 times
+Combobox     │  ──────────────────────────────────────────────────────
+Context menu │  Pressed 0 times
+Dialog       │
 Drawer       │
 Form         │
 Menu         │
@@ -56,7 +57,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -70,13 +70,14 @@ exports[`draws the Checkbox demo 1`] = `
 "Accordion    │  [-] All toppings
 Button       │    [x] Ham
 Checkbox     │    [ ] Olives
-Context menu │    [ ] Corn
-Dialog       │  Ham
-Drawer       │
-Form         │  (o) Small
-Menu         │  ( ) Medium, sold out
-Number       │  ( ) Large
-OTP          │  Small
+Combobox     │    [ ] Corn
+Context menu │  Ham
+Dialog       │
+Drawer       │  (o) Small
+Form         │  ( ) Medium, sold out
+Menu         │  ( ) Large
+Number       │  Small
+OTP          │
 Password     │
 Popover      │
 Progress     │
@@ -90,6 +91,38 @@ Toggle       │
 Toolbar      │
 Tooltip      │
              │
+             │
+             │
+             │
+             │
+             │
+             │"
+`;
+
+exports[`draws the Combobox demo 1`] = `
+"Accordion    │  ┌──────────────────────┐
+Button       │  │Type a city          ▼│
+Checkbox     │  └──────────────────────┘
+Combobox     │  City: none
+Context menu │
+Dialog       │
+Drawer       │
+Form         │
+Menu         │
+Number       │
+OTP          │
+Password     │
+Popover      │
+Progress     │
+Scroll       │
+Select       │
+Slider       │
+Switch       │
+Tabs         │
+Toast        │
+Toggle       │
+Toolbar      │
+Tooltip      │
              │
              │
              │
@@ -103,9 +136,10 @@ exports[`draws the Context menu demo 1`] = `
 "Accordion    │  ┌────────────────────────────────┐
 Button       │  │Right-click here. Last: none    │
 Checkbox     │  │                                │
+Combobox     │  │                                │
 Context menu │  │                                │
-Dialog       │  │                                │
-Drawer       │  └────────────────────────────────┘
+Dialog       │  └────────────────────────────────┘
+Drawer       │
 Form         │
 Menu         │
 Number       │
@@ -122,7 +156,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -136,9 +169,10 @@ exports[`draws the Dialog demo 1`] = `
 "Accordion    │  ┌──────┐
 Button       │  │Rename│
 Checkbox     │  └──────┘
-Context menu │  ┌──────┐
-Dialog       │  │Delete│
-Drawer       │  └──────┘
+Combobox     │  ┌──────┐
+Context menu │  │Delete│
+Dialog       │  └──────┘
+Drawer       │
 Form         │
 Menu         │
 Number       │
@@ -155,7 +189,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -169,6 +202,7 @@ exports[`draws the Drawer demo 1`] = `
 "Accordion    │  ┌────────────┐
 Button       │  │Open a sheet│
 Checkbox     │  └────────────┘
+Combobox     │
 Context menu │
 Dialog       │
 Drawer       │
@@ -188,7 +222,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -202,13 +235,14 @@ exports[`draws the Form demo 1`] = `
 "Accordion    │  Name
 Button       │  Ada
 Checkbox     │
-Context menu │  Email
+Combobox     │  Email
+Context menu │
 Dialog       │
-Drawer       │
-Form         │  [ ] I accept the terms
-Menu         │
-Number       │  Send  Clear
-OTP          │  Nothing sent
+Drawer       │  [ ] I accept the terms
+Form         │
+Menu         │  Send  Clear
+Number       │  Nothing sent
+OTP          │
 Password     │
 Popover      │
 Progress     │
@@ -221,7 +255,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -235,7 +268,8 @@ exports[`draws the Menu demo 1`] = `
 "Accordion    │  Last: none
 Button       │  ┌────┐
 Checkbox     │  │File│
-Context menu │  └────┘
+Combobox     │  └────┘
+Context menu │
 Dialog       │
 Drawer       │
 Form         │
@@ -254,7 +288,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -268,6 +301,7 @@ exports[`draws the Number demo 1`] = `
 "Accordion    │  Guests, drag to change
 Button       │  [-] 2      [+]
 Checkbox     │  2 guests
+Combobox     │
 Context menu │
 Dialog       │
 Drawer       │
@@ -287,7 +321,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -301,6 +334,7 @@ exports[`draws the OTP demo 1`] = `
 "Accordion    │  Code
 Button       │  · · · · · ·
 Checkbox     │  Nothing sent
+Combobox     │
 Context menu │
 Dialog       │
 Drawer       │
@@ -320,7 +354,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -334,6 +367,7 @@ exports[`draws the Password demo 1`] = `
 "Accordion    │  New password
 Button       │  8 characters or more     Show
 Checkbox     │
+Combobox     │
 Context menu │
 Dialog       │
 Drawer       │
@@ -353,7 +387,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -367,7 +400,8 @@ exports[`draws the Popover demo 1`] = `
 "Accordion    │  ┌────────────────┐
 Button       │  │Open the popover│
 Checkbox     │  └────────────────┘
-Context menu │  Last change: none
+Combobox     │  Last change: none
+Context menu │
 Dialog       │
 Drawer       │
 Form         │
@@ -386,7 +420,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -400,12 +433,13 @@ exports[`draws the Progress demo 1`] = `
 "Accordion    │  Upload
 Button       │
 Checkbox     │  40%
-Context menu │  ┌─────┐
-Dialog       │  │Go on│
-Drawer       │  └─────┘
-Form         │  Storage, in GB
-Menu         │
-Number       │  1,234.5
+Combobox     │  ┌─────┐
+Context menu │  │Go on│
+Dialog       │  └─────┘
+Drawer       │  Storage, in GB
+Form         │
+Menu         │  1,234.5
+Number       │
 OTP          │
 Password     │
 Popover      │
@@ -419,7 +453,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -433,11 +466,12 @@ exports[`draws the Scroll demo 1`] = `
 "Accordion    │
 Button       │  Message 1              █
 Checkbox     │  Message 2              ▀
-Context menu │  Message 3
-Dialog       │  Message 4
-Drawer       │  Message 5
-Form         │  Message 6
-Menu         │  ▼ more
+Combobox     │  Message 3
+Context menu │  Message 4
+Dialog       │  Message 5
+Drawer       │  Message 6
+Form         │  ▼ more
+Menu         │
 Number       │
 OTP          │
 Password     │
@@ -452,7 +486,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -466,6 +499,7 @@ exports[`draws the Select demo 1`] = `
 "Accordion    │  ┌──────────────────┐
 Button       │  │Pick a fruit ▼    │
 Checkbox     │  └──────────────────┘
+Combobox     │
 Context menu │
 Dialog       │
 Drawer       │
@@ -485,7 +519,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -499,6 +532,7 @@ exports[`draws the Slider demo 1`] = `
 "Accordion    │  Price                   20 – 70
 Button       │        █              █
 Checkbox     │
+Combobox     │
 Context menu │
 Dialog       │
 Drawer       │
@@ -518,7 +552,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -532,7 +565,8 @@ exports[`draws the Switch demo 1`] = `
 "Accordion    │  ┌──────┐
 Button       │  │  ●   │
 Checkbox     │  └──────┘
-Context menu │  Wi-Fi is on
+Combobox     │  Wi-Fi is on
+Context menu │
 Dialog       │
 Drawer       │
 Form         │
@@ -551,7 +585,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -565,8 +598,9 @@ exports[`draws the Tabs demo 1`] = `
 "Accordion    │  ┌──────────┐ ┌──────┐ ┌───────┐
 Button       │  │[Overview]│ │ Keys │ │ Mouse │
 Checkbox     │  └──────────┘ └──────┘ └───────┘
-Context menu │
-Dialog       │   Svelte in the terminal, on OpenTUI.
+Combobox     │
+Context menu │   Svelte in the terminal, on OpenTUI.
+Dialog       │
 Drawer       │
 Form         │
 Menu         │
@@ -584,7 +618,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -598,6 +631,7 @@ exports[`draws the Toast demo 1`] = `
 "Accordion    │  ┌───────┐
 Button       │  │Archive│
 Checkbox     │  └───────┘
+Combobox     │
 Context menu │
 Dialog       │
 Drawer       │
@@ -617,7 +651,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
@@ -631,10 +664,11 @@ exports[`draws the Toggle demo 1`] = `
 "Accordion    │  ┌──────┐
 Button       │  │ Bold │
 Checkbox     │  └──────┘
-Context menu │  ┌──────┐┌────────┐┌───────┐
-Dialog       │  │[left]││ center ││ right │
-Drawer       │  └──────┘└────────┘└───────┘
-Form         │  Align: left
+Combobox     │  ┌──────┐┌────────┐┌───────┐
+Context menu │  │[left]││ center ││ right │
+Dialog       │  └──────┘└────────┘└───────┘
+Drawer       │  Align: left
+Form         │
 Menu         │
 Number       │
 OTP          │
@@ -656,7 +690,6 @@ Tooltip      │
              │
              │
              │
-             │
              │"
 `;
 
@@ -664,6 +697,7 @@ exports[`draws the Toolbar demo 1`] = `
 "Accordion    │  Undo   B   I   12    Help
 Button       │  Pressed: nothing
 Checkbox     │
+Combobox     │
 Context menu │
 Dialog       │
 Drawer       │
@@ -689,7 +723,6 @@ Tooltip      │
              │
              │
              │
-             │
              │"
 `;
 
@@ -697,7 +730,8 @@ exports[`draws the Tooltip demo 1`] = `
 "Accordion    │
 Button       │  ┌────┐ ┌──────┐
 Checkbox     │  │Bold│ │Italic│
-Context menu │  └────┘ └──────┘
+Combobox     │  └────┘ └──────┘
+Context menu │
 Dialog       │
 Drawer       │
 Form         │
@@ -716,7 +750,6 @@ Toast        │
 Toggle       │
 Toolbar      │
 Tooltip      │
-             │
              │
              │
              │
