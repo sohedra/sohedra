@@ -1,5 +1,5 @@
-// How Lynx compares texts for a filter, since it has no Intl, and its engine on Android neither
-// `normalize` nor `\p{…}` in a pattern: letter by letter, up to the first difference.
+// How Lynx compares texts for a filter, since it has no Intl, and its engine on Android no `normalize`
+// either: letter by letter, up to the first difference.
 import type { Collator, CollatorOptions } from "@sohedra/primitives-core/foundation/kernel";
 
 /** The Latin, Greek and Cyrillic letters `Intl.Collator` takes for the first one of their group. */
@@ -56,38 +56,43 @@ export function searchCollator({ sensitivity, ignorePunctuation }: CollatorOptio
 	const ignoresCase = sensitivity === "base" || sensitivity === "accent";
 	const ignoresAccents = sensitivity === "base" || sensitivity === "case";
 
-	/** Where the next letter that counts is in `text`, from `at` on. */
-	function nextLetter(text: string, at: number): number {
-		let next = at;
-		while (next < text.length) {
-			const code = text.charCodeAt(next);
-			const isLeftOut =
-				(ignoresAccents && isMark(code)) || (ignorePunctuation === true && isPunctuation(code));
-			if (!isLeftOut) break;
-			next += 1;
-		}
-		return next;
-	}
-	function letterAt(text: string, at: number): string {
-		const given = text.charAt(at);
-		// A plain small letter, as most are, is itself.
-		if (given >= "a" && given <= "z") return given;
+	/** What `given` counts as: nothing if it is left out. */
+	function letterOf(given: string): string {
+		const code = given.charCodeAt(0);
+		if (ignoresAccents && isMark(code)) return "";
+		if (ignorePunctuation === true && isPunctuation(code)) return "";
 		const small = given.toLowerCase().charAt(0);
 		const plain = ignoresAccents ? (LETTERS.get(small) ?? small) : small;
 		return ignoresCase || given === small ? plain : plain.toUpperCase();
 	}
+	// A filter compares one query with every part of every item: letters and the query are looked up once.
+	const known = new Map<string, string>();
+	function knownLetter(given: string): string {
+		let letter = known.get(given);
+		if (letter === undefined) {
+			letter = letterOf(given);
+			known.set(given, letter);
+		}
+		return letter;
+	}
+	let last = { text: "", letters: "" };
+	function lettersOf(text: string): string {
+		if (text !== last.text) last = { text, letters: text.split("").map(knownLetter).join("") };
+		return last.letters;
+	}
 
 	return {
 		compare(a, b) {
-			let inA = nextLetter(a, 0);
-			let inB = nextLetter(b, 0);
-			while (inA < a.length && inB < b.length) {
-				const [letterA, letterB] = [letterAt(a, inA), letterAt(b, inB)];
-				if (letterA !== letterB) return letterA < letterB ? -1 : 1;
-				inA = nextLetter(a, inA + 1);
-				inB = nextLetter(b, inB + 1);
+			const letters = lettersOf(b);
+			let matched = 0;
+			for (let index = 0; index < a.length; index += 1) {
+				const letter = knownLetter(a.charAt(index));
+				if (letter === "") continue;
+				const other = letters.charAt(matched);
+				if (letter !== other) return letter < other ? -1 : 1;
+				matched += 1;
 			}
-			return Number(inA < a.length) - Number(inB < b.length);
+			return matched === letters.length ? 0 : -1;
 		},
 	};
 }
