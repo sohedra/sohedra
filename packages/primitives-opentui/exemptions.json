@@ -8,7 +8,8 @@
 		"src/foundation/kernel/kernel-last-press.ts": "Only OpenTUI has no click event, so a button tells a press from another itself.",
 		"src/foundation/kernel/kernel-mouse.ts": "Only a terminal's mouse has no capture an element can ask for.",
 		"src/foundation/kernel/kernel-tabbable.ts": "todo: Lynx has no Tab order on a desktop either; it waits for a release that sends a page its keys.",
-		"src/foundation/popup/popup-internal-backdrop.svelte": "The web draws its internal backdrop as one tag in each Portal."
+		"src/foundation/popup-base/popup-base-internal-backdrop.svelte": "The web draws its internal backdrop as one tag in each Portal.",
+		"src/foundation/position/position-defaults.ts": "Only a terminal counts in cells, where core's pixel defaults are far too wide."
 	},
 	"coverage": {
 		"accordion": {

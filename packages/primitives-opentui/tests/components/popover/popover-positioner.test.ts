@@ -46,6 +46,15 @@ describe("Popover.Positioner", () => {
 		]);
 	});
 
+	it("keeps it on its side in the last row, and at the screen's edge", async () => {
+		const popover = await drawPopover({ triggerLeft: 24, triggerTop: 6 });
+		await popover.click(24, 6);
+		expect(rows(await popover.frame(), 6, 7)).toEqual([
+			"outside                 [Open]",
+			"                    pop:bottom",
+		]);
+	});
+
 	it("places it again when the screen resizes", async () => {
 		const popover = await drawPopover({ side: "right", triggerLeft: 12 });
 		await popover.click(12, 2);

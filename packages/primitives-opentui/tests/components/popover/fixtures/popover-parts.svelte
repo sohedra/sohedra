@@ -33,7 +33,7 @@
 						{#snippet children({ state })}<text>{`backdrop:${state.open}`}</text>{/snippet}
 					</Popover.Backdrop>
 				{/if}
-				<Popover.Positioner sideOffset={1} arrowPadding={0} collisionPadding={0}>
+				<Popover.Positioner sideOffset={1}>
 					<Popover.Popup>
 						<Popover.Arrow>
 							{#snippet children({ state })}<text>{state.side === "bottom" ? "^" : "v"}</text

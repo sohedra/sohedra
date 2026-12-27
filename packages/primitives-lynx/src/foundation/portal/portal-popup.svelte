@@ -7,8 +7,7 @@
 	import { systemInfo, type LynxEvent } from "@sohedra/svelte-lynx";
 
 	import { requestClose } from "../dismiss/index.js";
-	import { isPhone, Part } from "../kernel/index.js";
-	import { coverSize } from "./portal-cover.js";
+	import { coverSize, isPhone, Part } from "../kernel/index.js";
 	import type { PortalPopupProps } from "./portal-types.js";
 
 	let { popup, state, user, ref = $bindable(null), before }: PortalPopupProps<State> = $props();

@@ -1,6 +1,6 @@
 import { systemInfo } from "@sohedra/svelte-lynx";
 
-import { isPhone } from "../kernel/index.js";
+import { isPhone } from "./kernel-platform.js";
 
 /**
  * The size of what covers the screen in a popup's layer. `100vh` is the page's height, and the layer

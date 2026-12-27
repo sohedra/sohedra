@@ -44,7 +44,7 @@
 			<text>Off</text>
 		</Popover.Trigger>
 		<Popover.Portal {keepMounted}>
-			<Popover.Positioner {side} collisionPadding={0}>
+			<Popover.Positioner {side}>
 				<Popover.Popup flexDirection="row">
 					{#snippet children({ state })}
 						<text>{`pop:${state.side}`}</text>
@@ -54,7 +54,7 @@
 							>
 								<Popover.Trigger><text>+</text></Popover.Trigger>
 								<Popover.Portal>
-									<Popover.Positioner side="right" collisionPadding={0}>
+									<Popover.Positioner side="right">
 										<Popover.Popup><text>inner</text></Popover.Popup>
 									</Popover.Positioner>
 								</Popover.Portal>
@@ -75,7 +75,7 @@
 		>
 			<Popover.Trigger position="absolute" left={0} top={4}><text>Other</text></Popover.Trigger>
 			<Popover.Portal>
-				<Popover.Positioner side="right" collisionPadding={0}>
+				<Popover.Positioner side="right">
 					<Popover.Popup><text>other</text></Popover.Popup>
 				</Popover.Positioner>
 			</Popover.Portal>

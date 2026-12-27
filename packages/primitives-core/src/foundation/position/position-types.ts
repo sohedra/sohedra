@@ -474,6 +474,11 @@ export interface PositionerArrow {
 
 /** What a platform adds to the steps: how it measures, and steps of its own at either end. */
 export interface PlatformPositioning {
+	/**
+	 * How much more room than it needs a popup must have on its side, or it flips.
+	 * @default 1
+	 */
+	readonly flipBias?: number | undefined;
 	readonly arrow: PositionerArrow;
 	/**
 	 * Measures how far the anchor overflows the area it is clipped to and hands that to `next`.

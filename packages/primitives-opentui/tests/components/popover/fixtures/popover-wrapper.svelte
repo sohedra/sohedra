@@ -11,12 +11,12 @@
 	{#if place === "root"}
 		{@render part()}
 	{:else}
-		<Popover.Trigger position="absolute" left={12} top={5}><text>trigger</text></Popover.Trigger>
+		<Popover.Trigger position="absolute" left={12} top={3}><text>trigger</text></Popover.Trigger>
 		<Popover.Portal>
 			{#if place === "portal"}
 				{@render part()}
 			{:else}
-				<Popover.Positioner>
+				<Popover.Positioner sideOffset={3}>
 					{#if place === "positioner"}
 						{@render part()}
 					{:else}

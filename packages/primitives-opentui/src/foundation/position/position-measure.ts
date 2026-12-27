@@ -32,6 +32,8 @@ export function positionMeasure(
 			return { width, height };
 		},
 		getClippingRect: () => screen,
+		// Cells are whole: a popup that just fits, fits.
+		flipBias: 0,
 		arrow: measuredArrow(arrow && screenBox(arrow)),
 		anchorOverflow: (state, next) => {
 			const anchor = state.rects.reference;

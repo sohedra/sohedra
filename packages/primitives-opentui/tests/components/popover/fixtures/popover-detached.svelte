@@ -28,7 +28,7 @@
 	>
 		{#snippet children({ payload })}
 			<Popover.Portal>
-				<Popover.Positioner side="right" sideOffset={2} collisionPadding={0}>
+				<Popover.Positioner side="right" sideOffset={2}>
 					<Popover.Popup><text>{payload}</text></Popover.Popup>
 				</Popover.Positioner>
 			</Popover.Portal>

@@ -5,8 +5,7 @@
 <script lang="ts">
 	import type { LynxElement } from "@sohedra/svelte-lynx";
 
-	import { attachmentProps } from "../kernel/index.js";
-	import { coverSize } from "../portal/index.js";
+	import { attachmentProps, coverSize } from "../kernel/index.js";
 
 	let {
 		attach,

@@ -47,7 +47,7 @@
 		<Popover.Root onOpenChange={(open, { reason }) => void log.push(`popover:${open}:${reason}`)}>
 			<Popover.Trigger id="popover-trigger"><text>Why</text></Popover.Trigger>
 			<Popover.Portal>
-				<Popover.Positioner side="right" collisionPadding={0}>
+				<Popover.Positioner side="right">
 					<Popover.Popup id="popover"><text>Because</text></Popover.Popup>
 				</Popover.Positioner>
 			</Popover.Portal>

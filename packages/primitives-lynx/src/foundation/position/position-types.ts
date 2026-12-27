@@ -17,15 +17,8 @@ export interface Box {
 	readonly height: number;
 }
 
-/**
- * The props of an anchored popup's Positioner: its view's attributes, except those it sets itself,
- * and its placement. The popup's layer lies on the screen, which is its collision boundary
- * (`collisionBoundary`), placed one way (`positionMethod`).
- */
-export interface AnchoredPositionerProps<State> extends SohedraComponentProps<
-	Omit<LynxElements["view"], "event-through">,
-	State
-> {
+/** Where an anchored popup goes: its Positioner's placement props. */
+export interface AnchoredPositionerPlacement {
 	/**
 	 * An element to position the popup against; Lynx takes no virtual one. By default, the popup is positioned against the
 	 * trigger.
@@ -84,3 +77,13 @@ export interface AnchoredPositionerProps<State> extends SohedraComponentProps<
 	 */
 	collisionAvoidance?: CollisionAvoidance | undefined;
 }
+
+/**
+ * The props of an anchored popup's Positioner: its view's attributes, except those it sets itself,
+ * and its placement. The popup's layer lies on the screen, which is its collision boundary
+ * (`collisionBoundary`), placed one way (`positionMethod`).
+ */
+export interface AnchoredPositionerProps<State>
+	extends
+		AnchoredPositionerPlacement,
+		SohedraComponentProps<Omit<LynxElements["view"], "event-through">, State> {}

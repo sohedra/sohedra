@@ -25,7 +25,7 @@
 		<Popover.Root defaultOpen onOpenChange={(_open, details) => details.cancel()}>
 			<Popover.Trigger position="absolute" left={10} top={2}><text>Open</text></Popover.Trigger>
 			<Popover.Portal>
-				<Popover.Positioner side="inline-end" collisionPadding={0}>
+				<Popover.Positioner side="inline-end">
 					<Popover.Popup><text>pop</text></Popover.Popup>
 				</Popover.Positioner>
 			</Popover.Portal>

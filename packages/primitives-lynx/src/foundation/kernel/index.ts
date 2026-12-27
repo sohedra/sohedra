@@ -1,6 +1,7 @@
 // Kernel: what every Lynx part uses: the Lynx platform and its focus record, `Part` and the merge of
 // its props, the text direction, the layout Lynx reports, and one object per tap.
 export { attachmentProps } from "./kernel-attachment-props.js";
+export { coverSize } from "./kernel-cover.js";
 export { DirectionContext, DirectionSetting, useDirection } from "./kernel-direction.js";
 export { useFocusRecord } from "./kernel-focus-record.js";
 export {

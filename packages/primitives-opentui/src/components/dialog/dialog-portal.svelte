@@ -8,7 +8,7 @@
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 	import { Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
-	import { PopupInternalBackdrop } from "../../foundation/popup/index.js";
+	import { PopupInternalBackdrop } from "../../foundation/popup-base/index.js";
 	import { DialogPortalContext, DialogRootContext } from "./dialog-context.js";
 	import type { DialogPortalProps } from "./dialog-types.js";
 

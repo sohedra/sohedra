@@ -3,9 +3,8 @@
   An overlay displayed beneath the popup. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import { useTerminal } from "@sohedra/svelte-opentui";
-
-	import { attachmentProps, Part } from "../../foundation/kernel/index.js";
+	import { attachmentProps } from "../../foundation/kernel/index.js";
+	import { PopupBackdrop } from "../../foundation/popup/index.js";
 	import { DialogRootContext } from "./dialog-context.js";
 	import type { DialogBackdropProps } from "./dialog-types.js";
 
@@ -17,27 +16,18 @@
 
 	// 4. Own wiring
 	/** A press on the dialog's own backdrop closes it. */
-	const attachment = attachmentProps((element) => {
+	const own = attachmentProps((element) => {
 		dialog.setBackdropElement(element);
 		return () => dialog.setBackdropElement(null);
-	});
-	const terminal = useTerminal();
-	const after = $derived({
-		position: "absolute",
-		left: 0,
-		top: 0,
-		width: terminal.width,
-		height: terminal.height,
 	});
 </script>
 
 {#if dialog.rendersBackdrop(forceRender)}
-	<Part
+	<PopupBackdrop
 		bind:ref
 		state={dialog.backdropState}
-		{...attachment}
+		mounted={dialog.popup.mounted}
+		{own}
 		user={rest}
-		{after}
-		hidden={!dialog.popup.mounted}
 	/>
 {/if}

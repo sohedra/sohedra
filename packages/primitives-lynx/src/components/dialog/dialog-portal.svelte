@@ -8,7 +8,7 @@
 	import type { LynxElement } from "@sohedra/svelte-lynx";
 
 	import type { LynxTypes } from "../../foundation/kernel/index.js";
-	import { PopupInternalBackdrop } from "../../foundation/popup/index.js";
+	import { PopupInternalBackdrop } from "../../foundation/popup-base/index.js";
 	import { usePortalLayer } from "../../foundation/portal/index.js";
 	import { DialogPortalContext, DialogRootContext } from "./dialog-context.js";
 	import type { DialogPortalProps, DialogPortalState } from "./dialog-types.js";

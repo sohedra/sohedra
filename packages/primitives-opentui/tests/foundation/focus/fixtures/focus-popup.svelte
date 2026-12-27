@@ -23,7 +23,7 @@
 <Popover.Root {modal}>
 	<Popover.Trigger id="trigger"><text>Open</text></Popover.Trigger>
 	<Popover.Portal>
-		<Popover.Positioner collisionPadding={0} side="right">
+		<Popover.Positioner side="right">
 			<Popover.Popup id="popup" {...popup}>
 				{#if !empty}
 					<Button id="first" onPress={press("first")}><text>First</text></Button>

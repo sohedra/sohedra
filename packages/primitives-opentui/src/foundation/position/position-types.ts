@@ -17,15 +17,8 @@ export interface Box {
 	readonly height: number;
 }
 
-/**
- * The props of an anchored popup's Positioner, in cells: its box's options, except the place it
- * sets itself, and its placement. The popup's layer lies on the screen, which is its collision
- * boundary (`collisionBoundary`), placed one way (`positionMethod`).
- */
-export interface AnchoredPositionerProps<State> extends SohedraComponentProps<
-	Omit<OpenTUIElements["box"], "position" | "left" | "top" | "visible" | "opacity">,
-	State
-> {
+/** Where an anchored popup goes: its Positioner's placement props. */
+export interface AnchoredPositionerPlacement {
 	/**
 	 * An element to position the popup against. By default, the popup is positioned against the
 	 * trigger.
@@ -54,7 +47,7 @@ export interface AnchoredPositionerProps<State> extends SohedraComponentProps<
 	alignOffset?: number | OffsetFunction | undefined;
 	/**
 	 * Additional space to maintain from the edge of the screen when applying collision avoidance.
-	 * @default 5
+	 * @default 0
 	 */
 	collisionPadding?: Padding | undefined;
 	/**
@@ -65,7 +58,7 @@ export interface AnchoredPositionerProps<State> extends SohedraComponentProps<
 	sticky?: boolean | undefined;
 	/**
 	 * Minimum distance to maintain between the arrow and the edges of the popup.
-	 * @default 5
+	 * @default 0
 	 */
 	arrowPadding?: number | undefined;
 	/**
@@ -76,3 +69,16 @@ export interface AnchoredPositionerProps<State> extends SohedraComponentProps<
 	/** Determines how to handle collisions when positioning the popup. */
 	collisionAvoidance?: CollisionAvoidance | undefined;
 }
+
+/**
+ * The props of an anchored popup's Positioner, in cells: its box's options, except the place it
+ * sets itself, and its placement. The popup's layer lies on the screen, which is its collision
+ * boundary (`collisionBoundary`), placed one way (`positionMethod`).
+ */
+export interface AnchoredPositionerProps<State>
+	extends
+		AnchoredPositionerPlacement,
+		SohedraComponentProps<
+			Omit<OpenTUIElements["box"], "position" | "left" | "top" | "visible" | "opacity">,
+			State
+		> {}
