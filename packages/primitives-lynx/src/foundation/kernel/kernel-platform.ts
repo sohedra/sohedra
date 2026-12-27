@@ -64,6 +64,19 @@ async function moveFocus(target: LynxElement): Promise<void> {
 	}
 }
 
+/** Asks Lynx for the focus. One it refuses (an element that takes none) changes nothing. */
+export function askFocus(target: LynxElement): void {
+	moveFocus(target).catch(() => {});
+}
+
+let focusMoves = 0;
+
+/**
+ * How many times a store moved the focus. Lynx tells late where it went, and never of a screen
+ * reader's: only this says that it has gone elsewhere.
+ */
+export const focusMoveCount = (): number => focusMoves;
+
 /** The Lynx platform every root part passes to its store. */
 export const lynxPlatform: Platform<LynxTypes> = {
 	scheduler: lynxScheduler,
@@ -71,8 +84,8 @@ export const lynxPlatform: Platform<LynxTypes> = {
 	tree,
 	focus: {
 		focus(target) {
-			// A focus Lynx refuses (an element that takes none) changes nothing.
-			moveFocus(target).catch(() => {});
+			focusMoves += 1;
+			askFocus(target);
 		},
 		record: lynxFocusRecord,
 	},

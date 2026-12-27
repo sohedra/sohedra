@@ -313,6 +313,7 @@ export class FieldStore<T extends PlatformTypes = PlatformTypes>
 	valueChanged = (value: unknown, validate: boolean): void => {
 		// Dirty first: change validation reads `markedDirty`.
 		this.setDirty(!this.#isInitialValue(value));
+		this.#form.valueChanged({ focused: this.#focused });
 		if (!validate) {
 			return;
 		}

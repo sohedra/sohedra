@@ -199,6 +199,8 @@ export interface FormView<T extends PlatformTypes = PlatformTypes> {
 	readonly element: T["element"] | null;
 	/** Removes the form error for `name`. */
 	clearErrors(name: string | undefined): void;
+	/** A field's value changed; `focused` says whether its control had focus. */
+	valueChanged(change: { readonly focused: boolean }): void;
 	/** Registers a field while it has an enabled control. Returns the unregister function. */
 	registerField(field: FormField<T>): () => void;
 	/** The current values of the registered named fields (a validator's second argument). */

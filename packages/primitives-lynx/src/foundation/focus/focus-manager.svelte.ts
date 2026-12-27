@@ -6,7 +6,13 @@ import {
 import { watch } from "@sohedra/primitives-core/foundation/kernel";
 import type { LynxElement } from "@sohedra/svelte-lynx";
 
-import { isPhone, lynxPlatform, type LynxTypes } from "../kernel/index.js";
+import {
+	askFocus,
+	focusMoveCount,
+	isPhone,
+	lynxPlatform,
+	type LynxTypes,
+} from "../kernel/index.js";
 import type { FocusManagerOptions } from "./focus-types.js";
 
 /** How long a phone's screen reader needs after a popup came or went: 25 ms is too soon. */
@@ -50,7 +56,15 @@ export function useFocusManager(
 			return isPhone() ? "touch" : "mouse";
 		},
 		whenShown: (run) => scheduler.timeout(run, SETTLES_AFTER),
-		whenHidden: (run) => (pending = run),
+		whenHidden(run) {
+			const moves = focusMoveCount();
+			pending = () => {
+				// A form that was submitted since has put the focus on its refused field.
+				if (focusMoveCount() === moves) {
+					run();
+				}
+			};
+		},
 	};
 	const manager = new PopupFocus<LynxTypes>(options, {
 		popup,
@@ -60,8 +74,8 @@ export function useFocusManager(
 			focus: {
 				record: focus.record,
 				focus(target) {
-					if (!isPhone() || target !== popup.popupElement) focus.focus(target);
-					else void firstText(target).then((text) => focus.focus(text ?? target));
+					if (!isPhone() || target !== popup.popupElement) askFocus(target);
+					else void firstText(target).then((text) => askFocus(text ?? target));
 				},
 			},
 		},

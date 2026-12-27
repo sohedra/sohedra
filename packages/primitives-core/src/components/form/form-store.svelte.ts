@@ -40,6 +40,8 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 	#submitCount = 0;
 	/** A submit went through: the next errors focus the first invalid field (server errors). */
 	#submitted = false;
+	/** The `errors` that a value changed after: they are about values the form no longer has. */
+	#outdatedErrors: FormErrors | undefined;
 	#element: T["element"] | null = $state.raw(null);
 
 	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
@@ -128,6 +130,15 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 		this.#errors = next;
 	};
 
+	/** A field's value changed; `focused` says whether its control had focus. */
+	valueChanged = ({ focused }: { readonly focused: boolean }): void => {
+		this.#outdatedErrors = untrack(() => this.#errorsProp);
+		if (focused) {
+			// The user went on: errors that arrive now must not take the focus from them.
+			this.#submitted = false;
+		}
+	};
+
 	/** Registers a field while it has an enabled control. Returns the unregister function. */
 	registerField = (field: FormField<T>): (() => void) => {
 		this.#fields.add(field);
@@ -180,12 +191,18 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 
 	/**
 	 * A submit: counts it, validates every field synchronously, and decides. Returns `false` when
-	 * the submit must be blocked (the first invalid field is focused then).
+	 * the submit must be blocked (the first invalid field is focused then). The app's errors block a
+	 * retry of the same values only: once one changed, they go with the submit.
 	 */
 	submit = (): boolean => {
 		this.#submitCount += 1;
+		const errors = this.#errors;
+		if (this.#errorsProp !== undefined && this.#errorsProp === this.#outdatedErrors) {
+			this.#errors = EMPTY_ERRORS;
+		}
 		this.validate();
 		if (this.focusFirstInvalid()) {
+			this.#errors = errors;
 			return false;
 		}
 		this.#submitted = true;
@@ -216,15 +233,13 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 	/** The focus after a submit's errors arrive. Called once by Form. */
 	connect(): void {
 		// Errors that arrive after a submit went through (a server's answer) focus the first
-		// invalid field, once.
+		// invalid field, once. An app that only empties its errors has no answer yet.
 		watch(
-			() => this.#errors,
+			() => this.#errorsProp,
 			() => {
-				if (!this.#submitted) {
-					return;
+				if (this.#submitted && this.focusFirstInvalid()) {
+					this.#submitted = false;
 				}
-				this.#submitted = false;
-				this.focusFirstInvalid();
 			},
 			{ lazy: true },
 		);

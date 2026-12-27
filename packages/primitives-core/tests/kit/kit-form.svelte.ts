@@ -55,6 +55,7 @@ export function formStandIn(initial: FormStandInOptions = {}) {
 			return state.submitCount;
 		},
 		element: initial.element ?? null,
+		valueChanged: vi.fn(),
 		clearErrors: vi.fn((name: string | undefined) => {
 			log.push(`clearErrors:${name}`);
 			if (name && Object.hasOwn(state.errors, name)) {
