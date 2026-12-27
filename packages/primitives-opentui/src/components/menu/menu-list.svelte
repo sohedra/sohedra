@@ -13,6 +13,7 @@
 	import { watch } from "@sohedra/primitives-core/foundation/kernel";
 
 	import { Part } from "../../foundation/kernel/index.js";
+	import { GIVES_WAY } from "../../foundation/list/index.js";
 	import { MenuRootContext } from "./menu-context.js";
 	import type { MenuListProps } from "./menu-types.js";
 
@@ -43,7 +44,7 @@
 	bind:ref
 	state={STATE}
 	focusable={false}
-	flexShrink={1}
+	flexShrink={GIVES_WAY}
 	onMouseDown={(event) => filter && event.preventDefault()}
 	user={rest}
 />

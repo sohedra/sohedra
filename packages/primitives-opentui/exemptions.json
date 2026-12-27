@@ -11,6 +11,7 @@
 		"src/foundation/dismiss/dismiss-escape-claim.svelte.ts": "A page's key goes to the focused element first, which stops it there.",
 		"src/foundation/dismiss/dismiss-escape.ts": "Lynx is asked to close through the popup's overlay, not with a key (dismiss-close-request).",
 		"src/foundation/filter/filter-input.ts": "On the web each part builds on the page's own input, whose events bubble to its popup.",
+		"src/foundation/filter/filter-item.svelte.ts": "On the web an item's text is there as it mounts, and on Lynx an item says its name.",
 		"src/foundation/focus/focus-open.svelte.ts": "Opening on focus is Tooltip's, which Lynx doesn't have.",
 		"src/foundation/form/form-value-control.ts": "The web's uses runes, and so is named `.svelte.ts`.",
 		"src/foundation/hover/hover-cells.ts": "Core's hover math counts in pixels, and only a terminal in cells.",

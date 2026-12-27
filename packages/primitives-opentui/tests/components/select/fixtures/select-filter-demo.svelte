@@ -10,25 +10,35 @@
 	let {
 		log = [],
 		provider = {},
+		found = [],
+		isInRow = false,
 		...root
 	}: {
 		log?: string[];
 		provider?: SelectFilterProviderProps;
+		/** Fruit that a search brings, a moment after something is typed. */
+		found?: string[];
+		/** Whether Clear is beside the input. */
+		isInRow?: boolean;
 	} & SelectRootProps<string, boolean> = $props();
 
-	const groups = [
-		{ name: "Fruit", items: ["Apple", "Banana", "Açaí"] },
+	let arrived: string[] = $state([]);
+	const groups = $derived([
+		{ name: "Fruit", items: ["Apple", "Banana", "Açaí", ...arrived] },
 		{ name: "Vegetables", items: ["Beet", "Carrot"] },
-	];
-	const items = groups.flatMap((group) => group.items.map((label) => ({ value: label, label })));
+	]);
+	const items = $derived(
+		groups.flatMap((group) => group.items.map((label) => ({ value: label, label }))),
+	);
+	function typed(query: string, { reason }: { reason: string }) {
+		log.push(`"${query}":${reason}`);
+		if (reason === "input-change") setTimeout(() => (arrived = found));
+	}
 </script>
 
 <box width="100%" height="100%" alignItems="flex-start">
 	<Form onFormSubmit={() => void log.push("submit")}>
-		<Select.FilterProvider
-			onValueChange={(query, { reason }) => void log.push(`"${query}":${reason}`)}
-			{...provider}
-		>
+		<Select.FilterProvider onValueChange={typed} {...provider}>
 			<Select.Root
 				{items}
 				onValueChange={(value: unknown, { reason }: { reason: string }) =>
@@ -41,8 +51,10 @@
 				<Select.Portal>
 					<Select.Positioner id="positioner" align="start">
 						<Select.Popup id="popup">
-							<Select.Input id="input" width={12} />
-							<Select.Clear id="clear"><text>x</text></Select.Clear>
+							<box flexDirection={isInRow ? "row" : "column"}>
+								<Select.Input id="input" width={12} />
+								<Select.Clear id="clear"><text>x</text></Select.Clear>
+							</box>
 							<Select.Empty id="empty"><text>Nothing</text></Select.Empty>
 							<Select.List id="list" width={12}>
 								{#each groups as group (group.name)}
