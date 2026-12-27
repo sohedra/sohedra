@@ -175,9 +175,7 @@ export interface PopoverPositionerProps extends AnchoredPositionerProps<PopoverP
 export interface PopoverPopupProps extends Omit<BoxProps<PopoverPopupState>, "focusable"> {
 	/**
 	 * Determines the element to focus when the popover is opened.
-	 * By default, focus moves to the first tabbable element inside the popup, except when the
-	 * popover is opened by touch: then the popup itself is focused to avoid opening the virtual
-	 * keyboard.
+	 * By default, focus moves to the first element Tab stops at in the popup, or to the popup itself.
 	 * - `false`: Do not move focus.
 	 * - `true`: Move focus based on the default behavior (first tabbable element or popup).
 	 * - an element: Move focus to it.

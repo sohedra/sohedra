@@ -54,14 +54,19 @@ export function useFocusManager(
 	const focus = new PopupFocus<OpenTUITypes>(options, { popup, platform, facts });
 	focus.connect();
 
-	// While it is open, the popup has its place in the Tab order, and its box, which takes focus but
+	// While it is mounted, the popup has its place in the Tab order, and its box, which takes focus but
 	// from Tab, has none.
 	$effect(() => {
 		const container = renderableOf(popup.popupElement);
-		if (!popup.open || popup.focusManagerDisabled || !container) return;
+		if (popup.focusManagerDisabled || !container) return;
 		const leaveOrder = addPopupTab(renderer, {
 			container,
+			isOpen: () => popup.open,
 			traps: () => popup.focusManagerModal,
+			isNestedIn: (other) =>
+				(popup.tree?.ancestors(popup.nodeId) ?? []).some(
+					({ context }) => renderableOf(context?.popupElement ?? null) === other,
+				),
 			trigger: () => renderableOf(popup.anchorElement),
 		});
 		const show = skipInTabOrder(container, () => true);
