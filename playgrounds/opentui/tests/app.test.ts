@@ -49,6 +49,7 @@ it.each([
 	"Button",
 	"Checkbox",
 	"Dialog",
+	"Drawer",
 	"Form",
 	"Number",
 	"OTP",

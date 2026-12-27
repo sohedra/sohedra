@@ -9,6 +9,7 @@ export * from "./components/checkbox/index.js";
 export * from "./components/collapsible/index.js";
 export * from "./components/dialog/index.js";
 export * from "./components/direction-provider/index.js";
+export * from "./components/drawer/index.js";
 export * from "./components/field/index.js";
 export * from "./components/fieldset/index.js";
 export * from "./components/form/index.js";

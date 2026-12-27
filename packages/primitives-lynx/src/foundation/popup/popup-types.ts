@@ -3,12 +3,22 @@ import type { HANDLE_STORE, PopupStoreDeps } from "@sohedra/primitives-core/foun
 import type { LynxElement } from "@sohedra/svelte-lynx";
 
 import type { PressEvent } from "../button/index.js";
+import type { FocusManagerOptions } from "../focus/index.js";
 import type { LynxTypes, Props } from "../kernel/index.js";
 
 /** What `usePopupRootDeps` gives a popup store: every dep but `open`, with the whole platform. */
 export type PopupRootDeps = Omit<PopupStoreDeps<LynxTypes>, "open" | "platform"> & {
 	readonly platform: Platform<LynxTypes>;
 };
+
+/** What `usePopupElement` is told, live. */
+export interface PopupElementOptions extends FocusManagerOptions {
+	/**
+	 * Whether the popup still shows its starting style, waiting for sizes that Lynx tells late: its
+	 * opening isn't done before that ends. @default false
+	 */
+	readonly isHeld?: boolean | undefined;
+}
 
 /** What `usePopupElement` returns. */
 export interface PopupElement {

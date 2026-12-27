@@ -44,6 +44,14 @@
 		"direction-provider": {
 			"conformance": "Renders no element of its own, so the part contract has no element to check: what it gives the parts inside it is in direction-provider.direction."
 		},
+		"drawer": {
+			"part:provider": "Drawer's parts open and close together: drawer-root, and the part contract in drawer.conformance.",
+			"part:viewport": "Drawer's parts open and close together: drawer-root, and the part contract in drawer.conformance.",
+			"part:popup": "Drawer's parts open and close together: drawer-root, and the part contract in drawer.conformance.",
+			"part:content": "Drawer's parts open and close together: drawer-root, and the part contract in drawer.conformance.",
+			"part:indent": "Drawer's parts open and close together: drawer-root, and the part contract in drawer.conformance.",
+			"part:indent-background": "Drawer's parts open and close together: drawer-root, and the part contract in drawer.conformance."
+		},
 		"field": {
 			"part:root": "Field's parts show one field together: field-control, field-error and field-label, and the part contract in field.conformance.",
 			"part:item": "Field's parts show one field together: field-control, field-error and field-label, and the part contract in field.conformance.",

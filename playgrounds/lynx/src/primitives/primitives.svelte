@@ -12,6 +12,7 @@
 	import ButtonDemo from "./button-demo.svelte";
 	import CheckboxDemo from "./checkbox-demo.svelte";
 	import DialogDemo from "./dialog-demo.svelte";
+	import DrawerDemo from "./drawer-demo.svelte";
 	import FormDemo from "./form-demo.svelte";
 	import NumberDemo from "./number-demo.svelte";
 	import OtpDemo from "./otp-demo.svelte";
@@ -32,6 +33,7 @@
 		{ name: "Button", Demo: ButtonDemo },
 		{ name: "Checkbox", Demo: CheckboxDemo },
 		{ name: "Dialog", Demo: DialogDemo },
+		{ name: "Drawer", Demo: DrawerDemo },
 		{ name: "Form", Demo: FormDemo },
 		{ name: "Number", Demo: NumberDemo },
 		{ name: "OTP", Demo: OtpDemo },

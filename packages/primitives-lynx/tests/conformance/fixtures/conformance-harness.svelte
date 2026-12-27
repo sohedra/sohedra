@@ -15,6 +15,7 @@
 	import CheckboxWrapper from "../../components/checkbox/fixtures/checkbox-wrapper.svelte";
 	import CollapsibleWrapper from "../../components/collapsible/fixtures/collapsible-wrapper.svelte";
 	import DialogWrapper from "../../components/dialog/fixtures/dialog-wrapper.svelte";
+	import DrawerWrapper from "../../components/drawer/fixtures/drawer-wrapper.svelte";
 	import FieldWrapper from "../../components/field/fixtures/field-wrapper.svelte";
 	import FieldsetWrapper from "../../components/fieldset/fixtures/fieldset-wrapper.svelte";
 	import MeterWrapper from "../../components/meter/fixtures/meter-wrapper.svelte";
@@ -50,6 +51,7 @@
 		"number-field": NumberFieldWrapper,
 		slider: SliderWrapper,
 		toast: ToastWrapper,
+		drawer: DrawerWrapper,
 		"scroll-area": ScrollAreaWrapper,
 		dialog: DialogWrapper,
 		"alert-dialog": AlertDialogWrapper,

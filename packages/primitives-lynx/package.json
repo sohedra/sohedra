@@ -77,6 +77,11 @@
 			"svelte": "./src/components/direction-provider/index.ts",
 			"default": "./src/components/direction-provider/index.ts"
 		},
+		"./drawer": {
+			"types": "./src/components/drawer/index.ts",
+			"svelte": "./src/components/drawer/index.ts",
+			"default": "./src/components/drawer/index.ts"
+		},
 		"./field": {
 			"types": "./src/components/field/index.ts",
 			"svelte": "./src/components/field/index.ts",
@@ -234,6 +239,11 @@
 				"types": "./dist/types/components/direction-provider/index.d.ts",
 				"svelte": "./dist/src/components/direction-provider/index.js",
 				"default": "./dist/src/components/direction-provider/index.js"
+			},
+			"./drawer": {
+				"types": "./dist/types/components/drawer/index.d.ts",
+				"svelte": "./dist/src/components/drawer/index.js",
+				"default": "./dist/src/components/drawer/index.js"
 			},
 			"./field": {
 				"types": "./dist/types/components/field/index.d.ts",
