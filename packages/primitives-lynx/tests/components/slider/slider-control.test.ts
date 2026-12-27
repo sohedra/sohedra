@@ -18,7 +18,7 @@ async function finger(
 }
 
 /** The demo with its control laid out, and its thumbs, 20 long, centered at `thumbs`. */
-type DemoProps = SliderRootProps & { direction?: "rtl" };
+type DemoProps = SliderRootProps & { direction?: "rtl"; validate?: () => null };
 async function draw(props: DemoProps, thumbs: readonly number[] = [100]) {
 	const onValueChange = vi.fn();
 	const onValueCommitted = vi.fn();
@@ -76,6 +76,16 @@ describe("Slider.Control", () => {
 		expect(onValueCommitted).toHaveBeenCalledExactlyOnceWith(75, expect.anything());
 	});
 
+	it("ends once, though two fingers went up while it was measured", async () => {
+		const validate = vi.fn(() => null);
+		await draw({ validate });
+		const up = () => fireEvent(byId("finger"), "touchend");
+		await fireEvent.layout(byId("finger"), { left: 150, top: 150, width: 0, height: 0 });
+		await Promise.all([fireEvent(byId("finger"), "touchstart"), up(), up()]);
+		await vi.waitFor(() => expect(validate).toHaveBeenCalledOnce());
+		expect(validate).toHaveBeenCalledWith(25, expect.anything());
+	});
+
 	it("moves the thumb closest to the press, which pushes the other along", async () => {
 		await draw({ defaultValue: [20, 60] }, [140, 220]);
 		await finger("touchstart", 210);
@@ -115,6 +125,7 @@ describe("Slider.Control", () => {
 		await finger("touchstart", 150);
 		await page.rerender({ disabled: true });
 		expect(byId("root").attribute("class")).not.toContain("ui-dragging");
+		expect(byId("root").attribute("class")).not.toContain("ui-focused");
 		await finger("touchmove", 250);
 		await finger("touchend", 250);
 		await finger("touchstart", 250);
