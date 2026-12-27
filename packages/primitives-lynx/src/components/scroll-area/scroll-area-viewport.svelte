@@ -22,23 +22,29 @@
 	// 4. Own wiring
 	// What Lynx told last: the viewport's own size, its content's, and how far that is scrolled.
 	let viewport = { width: 0, height: 0 };
-	let content = { scrollWidth: 0, scrollHeight: 0 };
-	let offset = { scrollLeft: 0, scrollTop: 0 };
+	let content: { scrollWidth: number; scrollHeight: number } | null = null;
+	let offset: { scrollLeft: number; scrollTop: number } | null = null;
 
 	/** Tells the store what overflows. A scroll-view scrolls one way only. */
 	function measure() {
 		const { width, height } = viewport;
 		const isHorizontal = rest["scroll-orientation"] === "horizontal";
-		// Both sizes have to be known.
-		if (width === 0 || content.scrollHeight === 0) return;
+		const rtl = direction.current === "rtl";
+		// Both sizes have to be known. Content that is empty tells a size of 0, and fits.
+		if (width === 0 || !content) return;
+		const scrollWidth = isHorizontal ? Math.max(content.scrollWidth, width) : width;
+		// Lynx counts from the left in both directions, and a page's right-to-left offset is 0 at its
+		// start, the right, and negative from there.
+		const fromStart = rtl ? width - scrollWidth : 0;
 		const geometry = computeScrollGeometry(
 			{
-				...offset,
+				scrollLeft: offset ? offset.scrollLeft + fromStart : 0,
+				scrollTop: offset?.scrollTop ?? 0,
 				clientWidth: width,
 				clientHeight: height,
-				scrollWidth: isHorizontal ? content.scrollWidth : width,
-				scrollHeight: isHorizontal ? height : content.scrollHeight,
-				rtl: direction.current === "rtl",
+				scrollWidth,
+				scrollHeight: isHorizontal ? height : Math.max(content.scrollHeight, height),
+				rtl,
 				scrollbarX: null,
 				scrollbarY: null,
 				thumbXMargin: null,

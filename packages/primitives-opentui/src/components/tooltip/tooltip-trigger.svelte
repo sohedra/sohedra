@@ -75,6 +75,7 @@
 					return tooltip.hoverablePopup;
 				},
 				shouldOpen: () => own.mayOpenOnHover,
+				left: () => own.leave(),
 			},
 			get dismissEnabled(): boolean {
 				return rootInteractions;
@@ -131,10 +132,11 @@
 			insideTrigger: true,
 		});
 	}
+	// The trigger's own handlers run first: they know of a trigger nested in it, which hover asks for.
 	const handlers = mergePropsN([
-		{ onMouseOver, onMouseDown: (event: MouseEvent) => own.pointerDown(event, "mouse") },
 		cursor.props,
 		trigger.props,
+		{ onMouseOver, onMouseDown: (event: MouseEvent) => own.pointerDown(event, "mouse") },
 		attachmentProps((element) => {
 			// The trigger is told apart from one around it while it is on.
 			$effect(() => {

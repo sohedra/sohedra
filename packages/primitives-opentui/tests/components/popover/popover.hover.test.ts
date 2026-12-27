@@ -52,12 +52,10 @@ describe("Popover.Trigger with openOnHover", () => {
 	it("is pinned by a click: leaving no longer closes it", async () => {
 		const { log, moveTo, click } = await draw({ trigger: { delay: 0 } });
 		await moveTo(6, 4);
-		await wait(600);
 		await click(6, 4);
-		const pressed = log.length;
 		await moveTo(40, 12);
 		await wait(80);
-		expect(log).toHaveLength(pressed);
+		expect(log).toEqual(["true:trigger-hover", "true:trigger-press"]);
 	});
 
 	it("opens on a click alone without `openOnHover`", async () => {

@@ -12,7 +12,7 @@ describe("Popover's detached triggers", () => {
 		await popover.click(0, 0);
 		expect((await popover.frame()).split("\n")[0]).toMatch(/^One +first$/);
 		await popover.click(0, 1);
-		expect((await popover.frame()).split("\n")[1]).toMatch(/^Two +second$/);
+		expect((await popover.frame()).split("\n")[1]).toMatch(/^Two +second moved$/);
 		await popover.click(0, 1);
 		expect((await popover.frame()).split("\n").slice(0, 2)).toEqual(["One", "Two"]);
 		expect(popover.changes).toEqual([

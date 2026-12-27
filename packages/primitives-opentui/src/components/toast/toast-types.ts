@@ -218,7 +218,7 @@ export interface ToastProviderProps {
 
 /**
  * The props of Toast.Viewport. In a Toast.Portal it lies over the app: place it with `position` and
- * its distance from an edge. F6 moves focus to it and back.
+ * its distance from an edge, in cells. F6 moves focus to it and back.
  */
 export interface ToastViewportProps extends ToastPartProps<ToastViewportState> {}
 

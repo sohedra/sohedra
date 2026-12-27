@@ -23,6 +23,7 @@
 		type LynxTypes,
 	} from "../kernel/index.js";
 	import { PopupInternalBackdrop, PopupNodeContext } from "../popup-base/index.js";
+	import { useAnimations } from "../presence/index.js";
 	import { usePositioner } from "./position-positioner.svelte.js";
 	import type { AnchoredPositionerPlacement } from "./position-types.js";
 
@@ -101,6 +102,15 @@
 		}),
 		{ popup: view },
 	);
+	const animations = useAnimations();
+	// Once the popup is placed against another trigger, waits for its transitions, then tells it that
+	// the move is over.
+	$effect(() => {
+		const element = view.positionerElement;
+		const target = user.anchor ?? view.anchorElement;
+		if (!element || !view.activeTrigger.triggerChanging || position.placedAt !== target) return;
+		return animations.wait(element, view.activeTrigger.finishTriggerChange);
+	});
 	// The popup reads its position from this Positioner while it is rendered.
 	$effect(() => view.positionerClaim.claim({}, positioner));
 
@@ -128,6 +138,7 @@
 	bind:ref
 	state={stateOf(positioner)}
 	{attrs}
+	{...animations.props}
 	{...position.props}
 	{@attach position.attach}
 	user={elementProps}

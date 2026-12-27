@@ -1,8 +1,12 @@
-<!-- Twelve rows in a scroll area of four, and the state its Root hands its children. -->
+<!--
+  Twelve rows in a scroll area of four, a text that leaves three of them once pressed, and the state its
+  Root hands its children.
+-->
 <script lang="ts">
 	import { ScrollArea, type ScrollAreaRootProps } from "../../../../src/index.js";
 
-	let { rows = 12, ...root }: { rows?: number } & ScrollAreaRootProps = $props();
+	let root: ScrollAreaRootProps = $props();
+	let rows = $state(12);
 </script>
 
 <ScrollArea.Root id="root" {...root}>
@@ -12,6 +16,7 @@
 				{#each { length: rows }, row (row)}<text>line {row}</text>{/each}
 			</ScrollArea.Content>
 		</ScrollArea.Viewport>
+		<text id="more" onMouseDown={() => (rows = 3)}>Fewer</text>
 		<text id="state"
 			>{Object.entries(state)
 				.filter(([name, isOn]) => isOn && name !== "cornerHidden")

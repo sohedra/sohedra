@@ -6,7 +6,7 @@
 	import { Portal, useTerminal } from "@sohedra/svelte-opentui";
 
 	import { Part } from "../../foundation/kernel/index.js";
-	import { ToastProviderContext } from "./toast-context.js";
+	import { ToastPortalContext, ToastProviderContext } from "./toast-context.js";
 	import type { ToastPortalProps, ToastPortalState } from "./toast-types.js";
 
 	// 1. Props
@@ -14,6 +14,7 @@
 
 	// 2. Store and context
 	const provider = ToastProviderContext.get("Toast.Portal");
+	ToastPortalContext.set(true);
 
 	// 4. Own wiring
 	const state: ToastPortalState = {};

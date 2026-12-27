@@ -2,7 +2,7 @@ import { FocusOpening, type FocusPopupView } from "@sohedra/primitives-core/foun
 import { useRenderer } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-import { type OpenTUITypes, type Props, usePlatform } from "../kernel/index.js";
+import { notePress, type OpenTUITypes, type Props, usePlatform } from "../kernel/index.js";
 import { isEnabledTrigger } from "../popup-base/index.js";
 import type { FocusOpenOptions } from "./focus-types.js";
 
@@ -56,5 +56,8 @@ export function useFocusOpen(options: () => FocusOpenOptions): { readonly props:
 	// A pending open or close never outlives the trigger.
 	$effect(() => focus.stop);
 
-	return { props: { onFocus, onBlur, onMouseOut: focus.pointerLeft } };
+	/** The focus a press gives opens nothing, also a press the app keeps to the trigger. */
+	const onMouseDown = () => notePress(renderer);
+
+	return { props: { onMouseDown, onFocus, onBlur, onMouseOut: focus.pointerLeft } };
 }

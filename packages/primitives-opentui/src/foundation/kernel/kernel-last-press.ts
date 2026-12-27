@@ -13,17 +13,25 @@ const presses = new WeakMap<CliRenderer, LastPress>();
 export function lastPress(renderer: CliRenderer): Readonly<LastPress> {
 	const known = presses.get(renderer);
 	if (known) return known;
-	const press: LastPress = { last: null, isNow: false };
+	const press: LastPress = { last: null, isLatest: false };
 	presses.set(renderer, press);
 	const onMouseDown = (event: MouseEvent) => {
 		press.last = event;
-		press.isNow = true;
-		queueMicrotask(() => (press.isNow = false));
+		press.isLatest = true;
 	};
 	// Boundary: Svelte's `on` names the DOM's types; an app that `render` started has its root.
 	on(elementOf(renderer.root) as never, "MouseDown", onMouseDown as never);
+	// Before every other listener, which may move focus for that key.
+	renderer.keyInput.prependListener("keypress", () => (press.isLatest = false));
 	return press;
 }
 
-/** Whether a press is being handled now: OpenTUI then gives focus to what was pressed. */
-export const isPressNow = (renderer: CliRenderer): boolean => presses.get(renderer)?.isNow ?? false;
+/** Notes a press on an element whose own handler may keep it from the app's root. */
+export function notePress(renderer: CliRenderer): void {
+	const press = presses.get(renderer);
+	if (press) press.isLatest = true;
+}
+
+/** Whether the app was last used with the mouse, not with a key. */
+export const isMouseInUse = (renderer: CliRenderer): boolean =>
+	presses.get(renderer)?.isLatest ?? false;

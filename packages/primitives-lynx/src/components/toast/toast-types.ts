@@ -242,8 +242,8 @@ export interface ToastActionProps extends ToastButtonProps<ToastActionState> {}
 export interface ToastPortalProps extends ToastPartProps<ToastPortalState> {}
 
 /**
- * The props of Toast.Positioner. It is placed from the page's corner: put it in a Toast.Viewport that
- * starts there, not in one with a place of its own.
+ * The props of Toast.Positioner. Put it right in the Toast.Viewport, whose place on the screen it is
+ * placed from.
  */
 export interface ToastPositionerProps extends Omit<
 	AnchoredPositionerProps<ToastPositionerState>,

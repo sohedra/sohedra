@@ -5,6 +5,7 @@
 <script lang="ts">
 	import type { KeyEvent } from "@opentui/core";
 	import { ToastRootStore } from "@sohedra/primitives-core/toast";
+	import { useRenderer } from "@sohedra/svelte-opentui";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 	import { untrack } from "svelte";
 
@@ -30,7 +31,8 @@
 	ToastRootContext.set(root);
 
 	// 4. Own wiring
-	const { scheduler } = usePlatform();
+	const renderer = useRenderer();
+	const { scheduler, focus } = usePlatform();
 	// The root element, and the ref object the toast carries.
 	let element: OpenTUIElement | null = $state.raw(null);
 	const toastRef = {
@@ -55,11 +57,18 @@
 		return scheduler.frame(root.animationsFinished);
 	});
 
-	function onKeyDown(event: KeyEvent) {
-		if (event.name !== "escape") return;
-		event.preventDefault();
-		root.escape(true);
-	}
+	// Escape closes the toast that has focus, or that holds what has it: OpenTUI gives a key to that
+	// alone, and to the app's listeners.
+	$effect(() => {
+		if (!focus.record.within(element)) return;
+		const onKey = (event: KeyEvent) => {
+			if (event.name !== "escape" || event.defaultPrevented) return;
+			event.preventDefault();
+			root.escape(true);
+		};
+		renderer.keyInput.on("keypress", onKey);
+		return () => void renderer.keyInput.off("keypress", onKey);
+	});
 
 	const attachments = attachmentProps((node) => {
 		element = node;
@@ -72,7 +81,6 @@
 	bind:ref
 	state={root.state}
 	focusable
-	{onKeyDown}
 	{...attachments}
 	user={rest}
 	hidden={root.toast.limited}

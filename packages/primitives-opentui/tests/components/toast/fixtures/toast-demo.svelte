@@ -6,10 +6,13 @@
 	let {
 		manager,
 		pressed = [],
+		place = { top: 10 },
 		...provider
 	}: {
 		manager: ReturnType<typeof Toast.createToastManager>;
 		pressed?: string[];
+		/** The edge the viewport lies at. */
+		place?: { top?: number; bottom?: number };
 	} & ToastProviderProps = $props();
 </script>
 
@@ -17,7 +20,7 @@
 	<Button id="first" onPress={() => void pressed.push("first")}><text>First</text></Button>
 	<Button id="second" onPress={() => void pressed.push("second")}><text>Second</text></Button>
 	<Toast.Portal>
-		<Toast.Viewport id="viewport" position="absolute" right={0} top={10} width={20}>
+		<Toast.Viewport id="viewport" position="absolute" right={0} width={20} {...place}>
 			<ToastDemoList />
 		</Toast.Viewport>
 	</Toast.Portal>

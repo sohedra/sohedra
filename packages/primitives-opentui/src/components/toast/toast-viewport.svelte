@@ -6,19 +6,21 @@
 	import type { KeyEvent, MouseEvent, Renderable } from "@opentui/core";
 	import { watch } from "@sohedra/primitives-core/foundation/kernel";
 	import { ViewportActivity } from "@sohedra/primitives-core/toast";
-	import { useRenderer } from "@sohedra/svelte-opentui";
+	import { elementOf, useRenderer, useTerminal } from "@sohedra/svelte-opentui";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
+	import { on } from "svelte/events";
 
 	import {
 		addPopupTab,
 		attachmentProps,
 		isMouseOver,
+		isWithin,
 		type OpenTUITypes,
 		Part,
 		skipInTabOrder,
 		usePlatform,
 	} from "../../foundation/kernel/index.js";
-	import { ToastProviderContext } from "./toast-context.js";
+	import { ToastPortalContext, ToastProviderContext } from "./toast-context.js";
 	import type { ToastViewportProps } from "./toast-types.js";
 
 	// 1. Props
@@ -40,10 +42,36 @@
 	const boxOf = (element: OpenTUIElement | null) =>
 		(element?.renderable ?? null) as Renderable | null;
 
-	function onMouseOut(event: MouseEvent) {
-		const box = boxOf(provider.viewport);
-		if (box && !isMouseOver(event, box)) activity.pointerLeft();
+	/** Where the mouse was last on the toasts, until it leaves them. */
+	let mouse: MouseEvent | null = null;
+	function onMouseOver(event: MouseEvent) {
+		mouse = event;
+		activity.pointerEntered();
 	}
+	function leave() {
+		mouse = null;
+		activity.pointerLeft();
+	}
+	/** The mouse left the viewport, or a toast that closed left the mouse outside it. */
+	function leaveIfOutside(event: MouseEvent | null) {
+		const box = boxOf(provider.viewport);
+		if (mouse && event && box && !isMouseOver(event, box)) leave();
+	}
+	// The mouse elsewhere in the app, also on what lies over the viewport: OpenTUI names that alone,
+	// and tells nothing of leaving a toast that closed.
+	$effect(() => {
+		if (provider.isEmpty) return;
+		const onMouse = (event: MouseEvent) => {
+			const box = boxOf(provider.viewport);
+			if (mouse && box && !isWithin(event.target, box)) leave();
+		};
+		// Boundary: Svelte's `on` names the DOM's types; an app that `render` started has its root.
+		const root = elementOf(renderer.root) as never;
+		const offs = [on(root, "MouseMove", onMouse as never), on(root, "MouseOver", onMouse as never)];
+		return () => {
+			for (const off of offs) off();
+		};
+	});
 
 	// F6 anywhere moves focus to the toasts and back, while there are some.
 	$effect(() => {
@@ -51,6 +79,7 @@
 		const onKey = (event: KeyEvent) => {
 			if (event.name !== "f6" || event.defaultPrevented) return;
 			if (!record.within(provider.viewport)) activity.focusShortcut(record.element);
+			else if (provider.prevFocusElement === null) renderer.currentFocusedRenderable?.blur();
 			else if (!activity.returnKeyPressed()) return;
 			event.preventDefault();
 		};
@@ -74,13 +103,22 @@
 		() => activity.endingToastsChanged(),
 	);
 
+	const terminal = useTerminal();
+	const isInPortal = ToastPortalContext.current();
+	// The Portal's box has no height, so its bottom is the screen's top.
+	const after = $derived(
+		isInPortal && typeof rest.bottom === "number"
+			? { bottom: rest.bottom - terminal.height }
+			: undefined,
+	);
+
 	const attachments = attachmentProps((element) => {
 		const container = boxOf(element)!;
 		provider.setViewport(element);
 		// Tab past an end of the toasts goes back to where F6 came from.
 		const leaveOrder = addPopupTab(renderer, {
 			container,
-			isOpen: () => provider.prevFocusElement !== null,
+			isOpen: () => record.within(provider.viewport),
 			traps: () => false,
 			trigger: () => boxOf(provider.prevFocusElement),
 			isNestedIn: () => false,
@@ -98,10 +136,12 @@
 	bind:ref
 	state={provider.viewportState}
 	focusable
-	onMouseOver={activity.pointerEntered}
-	onMouseMove={activity.pointerEntered}
-	{onMouseOut}
+	{onMouseOver}
+	onMouseMove={onMouseOver}
+	onMouseOut={leaveIfOutside}
+	onSizeChange={() => leaveIfOutside(mouse)}
 	onMouseDown={() => activity.pointerPressed(false)}
 	{...attachments}
 	user={rest}
+	{after}
 />

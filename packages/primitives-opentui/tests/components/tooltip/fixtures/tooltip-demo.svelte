@@ -12,6 +12,7 @@
 		groupDelay,
 		timeout,
 		nested = false,
+		sideOffset,
 		...root
 	}: {
 		log?: string[];
@@ -20,6 +21,7 @@
 		timeout?: number;
 		/** Whether the first trigger holds another. */
 		nested?: boolean;
+		sideOffset?: number;
 	} & TooltipRootProps = $props();
 
 	const hear =
@@ -43,8 +45,12 @@
 				<text>Bold</text>
 				{#if nested}
 					<Tooltip.Root onOpenChange={hear("inner")}>
-						<Tooltip.Trigger id="inner" position="absolute" left={8} top={0} delay={0}
-							><text>?</text></Tooltip.Trigger
+						<Tooltip.Trigger
+							id="inner"
+							position="absolute"
+							left={8}
+							top={0}
+							delay={trigger.delay ?? 0}><text>?</text></Tooltip.Trigger
 						>
 						<Tooltip.Portal>
 							<Tooltip.Positioner
@@ -55,7 +61,7 @@
 				{/if}
 			</Tooltip.Trigger>
 			<Tooltip.Portal>
-				<Tooltip.Positioner id="positioner">
+				<Tooltip.Positioner id="positioner" {sideOffset}>
 					<Tooltip.Popup id="popup"><text>Ctrl+B</text></Tooltip.Popup>
 				</Tooltip.Positioner>
 			</Tooltip.Portal>

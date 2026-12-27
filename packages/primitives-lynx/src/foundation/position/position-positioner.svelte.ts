@@ -8,7 +8,7 @@ import type { LynxElement } from "@sohedra/svelte-lynx";
 import { untrack } from "svelte";
 
 import { keepLayout, type LynxTypes, type Props } from "../kernel/index.js";
-import { positionMeasure } from "./position-measure.js";
+import { positionMeasure, screenBox } from "./position-measure.js";
 import type { Positioner, PositionerOptions, PositionerPopupView } from "./position-types.js";
 import { positionFacts } from "./position-watch.js";
 
@@ -39,8 +39,12 @@ export function usePositioner(
 
 	const placement = $derived(options().placement);
 
+	/** What the popup was last placed against. */
+	let placedAt: LynxElement | null = $state.raw(null);
+	/** Where the element around the popup is on the screen: a place there counts from it. */
+	let origin = $state.raw({ x: 0, y: 0 });
 	/** The newest placement request; a placement in flight takes it when it runs again. */
-	let latest: PlaceRequest | null = null;
+	let latest: (PlaceRequest & { readonly anchor: LynxElement }) | null = null;
 
 	// The popup's position, kept in step with those facts, the anchor and the placement props.
 	$effect(() => {
@@ -66,10 +70,18 @@ export function usePositioner(
 				again = false;
 				const request = latest;
 				if (!popup.mounted || !request) return;
-				const placed = await place(request, positionMeasure(arrow)).catch(() => null);
-				// The layer starts at the screen's origin, so the popup takes screen coordinates.
-				if (placed && popup.mounted && !samePosition(positioner.position, placed.position)) {
-					positioner.setPosition(placed.position);
+				const { around } = options();
+				const [placed, box] = await Promise.all([
+					place(request, positionMeasure(arrow)),
+					around ? screenBox(around) : origin,
+				]).catch(() => []);
+				// An answer for the trigger before this one, which the popup left meanwhile, places nothing.
+				if (placed && box && popup.mounted && latest?.anchor === request.anchor) {
+					placedAt = request.anchor;
+					if (box.x !== origin.x || box.y !== origin.y) origin = { x: box.x, y: box.y };
+					if (!samePosition(positioner.position, placed.position)) {
+						positioner.setPosition(placed.position);
+					}
 				}
 				arrow = positioner.arrowElement;
 			} while (again);
@@ -90,7 +102,7 @@ export function usePositioner(
 	// The part places its view.
 	const style = $derived.by(() => {
 		const { x, y, isPositioned } = positioner.position;
-		return `position: absolute; width: max-content; overflow: visible; left: ${x}px; top: ${y}px; opacity: ${isPositioned ? 1 : 0}`;
+		return `position: absolute; width: max-content; overflow: visible; left: ${x - origin.x}px; top: ${y - origin.y}px; opacity: ${isPositioned ? 1 : 0}`;
 	});
 
 	return {
@@ -98,6 +110,9 @@ export function usePositioner(
 			return { style, onlayoutchange: keepLayout };
 		},
 		attach,
+		get placedAt() {
+			return placedAt;
+		},
 		// The popup takes its taps, in a layer that lets them through.
 		after: { "event-through": false },
 	};

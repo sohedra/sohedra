@@ -3,6 +3,7 @@
 import type { MouseEvent, Renderable } from "@opentui/core";
 import { elementOf, useRenderer } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
+import { untrack } from "svelte";
 import { on } from "svelte/events";
 
 import { isMouseOver, type Props } from "../kernel/index.js";
@@ -49,7 +50,8 @@ export function useCursorTracking(popup: TrackedPopupView, cursor: CursorView): 
 		if (!cursor.enabled || !cursor.followsPage) return;
 		const onMouseMove = (event: MouseEvent) => {
 			const floating = (popup.positionerElement?.renderable ?? null) as Renderable | null;
-			if (floating && isMouseOver(event, floating)) return;
+			// On the popup it is followed no more, unless that leaves the mouse to what is below.
+			if (floating && isMouseOver(event, floating) && !popup.positionerIgnoresPointer) return;
 			cursor.overPage(
 				() => anchorAt(event, popup.anchorElement, cursor),
 				openedWithoutMouse(popup),
@@ -66,6 +68,10 @@ export function useCursorTracking(popup: TrackedPopupView, cursor: CursorView): 
 	// Gives the popup its trigger back once it follows no more.
 	$effect(() => {
 		if (cursor.enabled) return cursor.release;
+	});
+	// One that Tab opened lies at its trigger, not where the mouse was last.
+	$effect(() => {
+		if (cursor.enabled && popup.open && openedWithoutMouse(popup)) untrack(cursor.release);
 	});
 }
 

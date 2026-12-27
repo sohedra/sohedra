@@ -11,7 +11,7 @@ import type { Box } from "./position-types.js";
 const ON_SCREEN = { relativeTo: "screen", androidEnableTransformProps: true } as const;
 
 /** The node's box on the screen now; Lynx answers asynchronously. */
-async function screenBox(node: LynxElement): Promise<Box> {
+export async function screenBox(node: LynxElement): Promise<Box> {
 	const rect = await node.invoke("boundingClientRect", ON_SCREEN);
 	return { x: rect.left, y: rect.top, width: rect.width, height: rect.height };
 }

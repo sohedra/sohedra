@@ -9,6 +9,13 @@ export interface HoverTriggerOptions extends TriggerHoverProps<OpenTUITypes> {
 	readonly popup: HoverPopupView<OpenTUITypes>;
 	/** The trigger element. */
 	readonly triggerElement: OpenTUIElement | null;
+	/** Called once the mouse is off the trigger, whether or not it opens on hover. */
+	readonly left?: (() => void) | undefined;
+	/**
+	 * Whether the popup leaves the mouse to what is below it: on the popup, over the trigger, it is still
+	 * on the trigger.
+	 */
+	readonly popupIgnoresMouse: boolean;
 }
 
 /** What `useHoverTrigger` returns. */

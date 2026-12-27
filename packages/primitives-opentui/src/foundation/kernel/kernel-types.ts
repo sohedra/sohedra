@@ -94,6 +94,6 @@ export interface PopupTabView {
 export interface LastPress {
 	/** The last mouse press that reached the app's root. */
 	last: MouseEvent | null;
-	/** Whether that press is still being handled: OpenTUI then gives focus to what was pressed. */
-	isNow: boolean;
+	/** Whether that press came after the last key. */
+	isLatest: boolean;
 }

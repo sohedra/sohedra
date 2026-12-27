@@ -9,6 +9,14 @@ export function isMouseOver(event: MouseEvent, box = boxOf(event)): boolean {
 	return x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height;
 }
 
+/** Whether `target`, what a mouse event is on, is `box` or in it. */
+export function isWithin(target: Renderable | null, box: Renderable): boolean {
+	for (let at = target; at; at = at.parent) {
+		if (at === box) return true;
+	}
+	return false;
+}
+
 /**
  * Gives the box the handler was given to the mouse until its button goes up, wherever it goes: call it from the press. OpenTUI
  * does so itself on the first drag, but not for a press on a text, which selects the text instead.

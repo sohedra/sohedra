@@ -1,4 +1,4 @@
-import type { MouseEvent } from "@opentui/core";
+import type { KeyEvent } from "@opentui/core";
 import { getHoverTiming } from "@sohedra/primitives-core/foundation/hover";
 import {
 	keepShallowEqual,
@@ -13,10 +13,12 @@ import {
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { untrack } from "svelte";
 
+import type { PressEvent } from "../button/index.js";
 import { useFocusOpen } from "../focus/index.js";
 import { useHoverTrigger } from "../hover/index.js";
 import { attachmentProps, mergePropsN, type OpenTUITypes } from "../kernel/index.js";
 import { markPopupTrigger } from "../popup-base/index.js";
+import { readPressKey } from "../press/index.js";
 import type { PopupTrigger, PopupTriggerOptions } from "./popup-types.js";
 
 /**
@@ -71,19 +73,28 @@ export function usePopupTrigger<
 				...getHoverTiming(hoverRow, own?.delay ?? 0, own?.closeDelay ?? 0),
 				safePolygon: own?.safePolygon ?? true,
 				shouldOpen: own?.shouldOpen,
+				left: own?.left,
+				popupIgnoresMouse: popup.positionerIgnoresPointer,
 			};
 		});
 	const focus = behavior.trigger?.opensOnFocus
 		? useFocusOpen(() => ({ popup, triggerElement: element, enabled: !options().disabled }))
 		: undefined;
-	const onMouseDown = (event: MouseEvent) => {
+	const pressed = (event: PressEvent) => {
 		if (options().dismissEnabled !== false) popup.dismiss.triggerPress(event);
+	};
+	// Enter and Space press a trigger too, whatever it is drawn as.
+	const closing = {
+		onMouseDown: pressed,
+		onKeyDown(event: KeyEvent) {
+			if (readPressKey(event)) pressed(event);
+		},
 	};
 
 	const props = mergePropsN([
 		hover?.props,
 		focus?.props,
-		behavior.trigger?.closesOnPress ? { onMouseDown } : undefined,
+		behavior.trigger?.closesOnPress ? closing : undefined,
 		attachmentProps((node) => {
 			element = node;
 			const unmark = markPopupTrigger(node, () => options().disabled);
