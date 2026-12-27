@@ -12,12 +12,12 @@ import type { DismissRootFixed, DismissRootView } from "./dismiss-types.js";
 export function useDismissRoot(popup: DismissRootView, fixed: DismissRootFixed = {}): void {
 	const enabled = $derived(popup.dismiss.enabled);
 
-	/** The tap on its way that landed in the popup, or where the kind says that it doesn't dismiss. */
-	let ownTap: object | null = null;
+	/** The tap on its way, and whether it landed in the popup, or where the kind says it doesn't dismiss. */
+	let seen: { readonly tap: object; readonly isOwn: boolean } | null = null;
 	function claimTap(event: LynxTouchEvent) {
 		const isOwn =
 			popup.popupElement?.contains(event.target) || fixed.dismissible?.(event) === false;
-		ownTap = isOwn ? sameTap(event) : null;
+		seen = { tap: sameTap(event), isOwn };
 		popup.dismiss.claimPress(sameTap(event), event.target);
 	}
 
@@ -26,20 +26,23 @@ export function useDismissRoot(popup: DismissRootView, fixed: DismissRootFixed =
 	$effect(() => {
 		if (!popup.open || !enabled) return;
 		const offClaim = on(page, "tap", claimTap, { capture: true });
-		const offPress = on(page, "tap", (event: LynxTouchEvent) =>
+		const offPress = on(page, "tap", (event: LynxTouchEvent) => {
+			const tap = sameTap(event);
+			// A phone has drawn by now what the tap changed. One that wasn't seen on its way down opened the
+			// popup, and what one landed on may be gone.
+			if (seen?.tap !== tap) return;
 			popup.dismiss.wholePress(
 				{
-					event: sameTap(event),
+					event: tap,
 					eventType: "click",
 					target: event.target,
 					pressBacked: true,
 					ignored: false,
-					// By now a phone has drawn what the tap changed: what it landed on may be gone.
-					dismissible: ownTap !== sameTap(event),
+					dismissible: !seen.isOwn,
 				},
 				"touch",
-			),
-		);
+			);
+		});
 		return () => {
 			offClaim();
 			offPress();

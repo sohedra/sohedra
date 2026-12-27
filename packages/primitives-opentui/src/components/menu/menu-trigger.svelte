@@ -94,7 +94,10 @@
 				};
 			},
 			get hover() {
-				return { openOnHover: hoverOpens, delay: store.restMs, closeDelay };
+				// With another menu of the menubar open, the mouse has to move to open this one: OpenTUI also
+				// tells of a mouse at rest, which would take the menu back from the keys.
+				const isOther = menubar?.hasSubmenuOpen === true && !mountedByThis;
+				return { openOnHover: hoverOpens && !isOther, delay: store.restMs, closeDelay };
 			},
 		}),
 		{ part: "Menu.Trigger" },

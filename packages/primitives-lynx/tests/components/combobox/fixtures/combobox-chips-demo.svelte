@@ -1,5 +1,8 @@
-<!-- A combobox of several fruit with a chip for each, or of numbers in rows, and what happened. -->
+<!-- A combobox of several fruit with a chip for each, or of numbers in rows, and what happened. A
+     phone draws what a tap changed before the elements around hear it, as `flushSync` does here. -->
 <script lang="ts">
+	import { flushSync } from "svelte";
+
 	import { Combobox, type ComboboxRootProps } from "../../../../src/index.js";
 
 	let { log = [], ...root }: { log?: string[] } & ComboboxRootProps<string, true> = $props();
@@ -20,7 +23,7 @@
 				<Combobox.Value>
 					{#snippet children(value: unknown)}
 						{#each value as string[] as fruit (fruit)}
-							<Combobox.Chip data-testid={`${fruit}-chip`}>
+							<Combobox.Chip data-testid={`${fruit}-chip`} ontap={() => flushSync()}>
 								<text>{fruit}</text>
 								<Combobox.ChipRemove data-testid={`${fruit}-remove`}
 									><text>x</text></Combobox.ChipRemove

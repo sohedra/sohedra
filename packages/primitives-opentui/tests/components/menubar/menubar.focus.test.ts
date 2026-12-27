@@ -23,6 +23,7 @@ async function draw(props: Record<string, unknown> = {}) {
 	return {
 		log,
 		keys,
+		find,
 		press,
 		focus: (id: string) => press(() => find(id)!.focus()),
 		arrow: (to: "left" | "right" | "up" | "down") => press(() => keys.pressArrow(to)),
@@ -76,7 +77,7 @@ describe("Menubar", () => {
 		await one.focus("file");
 		await one.arrow("down");
 		await one.arrow("right");
-		expect(one.open()).not.toContain("edit");
+		expect(one.open()).toEqual(["view"]);
 		const all = await draw({ disabled: true });
 		await all.click("file");
 		expect(all.open()).toEqual([]);
@@ -136,4 +137,21 @@ describe("Menubar", () => {
 			expect(log.filter((entry) => entry === "page")).toEqual(heard);
 		},
 	);
+
+	it("still takes the mouse once it has moved below an open menu's backdrop", async () => {
+		const { click, find, moveTo, open, press } = await draw();
+		await click("file");
+		await press(() => (find("above")!.height = 3));
+		await moveTo("edit");
+		expect(open()).toEqual(["edit"]);
+	});
+
+	it("leaves the menu to the keys while the mouse rests on a trigger that opens on hover", async () => {
+		const { click, moveTo, arrow, open } = await draw({ openOnHover: true });
+		await click("file");
+		await moveTo("edit");
+		expect(open()).toEqual(["edit"]);
+		await arrow("left");
+		expect(open()).toEqual(["file"]);
+	});
 });

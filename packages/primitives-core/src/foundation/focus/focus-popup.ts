@@ -263,6 +263,8 @@ export class PopupFocus<T extends PlatformTypes = PlatformTypes> {
 			(anchor) => {
 				if (anchor) {
 					this.#anchor = anchor;
+					// One that had focus as the popup opened counts as its trigger from now on.
+					this.#last = this.#seen(this.#last.element);
 					this.#programmatic = this.#popup.openMethod === null;
 				}
 			},
