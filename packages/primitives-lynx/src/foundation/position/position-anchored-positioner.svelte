@@ -27,6 +27,7 @@
 		type LynxTypes,
 	} from "../kernel/index.js";
 	import { PopupInternalBackdrop, PopupNodeContext } from "../popup-base/index.js";
+	import { useAnimations } from "../presence/index.js";
 	import { positionMeasure } from "./position-measure.js";
 	import type { AnchoredPositionerPlacement } from "./position-types.js";
 	import { positionFacts } from "./position-watch.js";
@@ -112,6 +113,8 @@
 			: null,
 	);
 
+	/** What the popup was last placed against. */
+	let placedAt: PlaceRequest["anchor"] | null = $state.raw(null);
 	/** The newest placement request; a placement in flight takes it when it runs again. */
 	let latest: PlaceRequest | null = null;
 
@@ -140,9 +143,13 @@
 				const request = latest;
 				if (!view.mounted || !request) return;
 				const placed = await place(request, positionMeasure(arrow)).catch(() => null);
-				// The layer starts at the screen's origin, so the popup takes screen coordinates.
-				if (placed && view.mounted && !samePosition(positioner.position, placed.position)) {
-					positioner.setPosition(placed.position);
+				// An answer for the trigger before this one, which the popup left meanwhile, places nothing.
+				if (placed && view.mounted && latest?.anchor === request.anchor) {
+					placedAt = request.anchor;
+					// The layer starts at the screen's origin, so the popup takes screen coordinates.
+					if (!samePosition(positioner.position, placed.position)) {
+						positioner.setPosition(placed.position);
+					}
 				}
 				arrow = positioner.arrowElement;
 			} while (again);
@@ -150,6 +157,14 @@
 			placing = false;
 		}
 	}
+
+	const animations = useAnimations();
+	// Once the popup is placed against another trigger, waits for its transitions, then tells it that
+	// the move is over.
+	$effect(() => {
+		if (!element || !view.activeTrigger.triggerChanging || placedAt !== target) return;
+		return animations.wait(element, view.activeTrigger.finishTriggerChange);
+	});
 
 	function attach(node: LynxElement) {
 		element = node;
@@ -194,6 +209,7 @@
 	state={stateOf(positioner)}
 	{attrs}
 	style={placedStyle}
+	{...animations.props}
 	onlayoutchange={keepLayout}
 	{@attach attach}
 	user={elementProps}

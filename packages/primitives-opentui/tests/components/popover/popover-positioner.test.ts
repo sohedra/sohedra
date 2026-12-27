@@ -55,6 +55,21 @@ describe("Popover.Positioner", () => {
 		]);
 	});
 
+	it("is drawn nowhere before it is placed", async () => {
+		const popover = await drawPopover({ side: "top", triggerLeft: 12 });
+		const { renderer, captureCharFrame } = popover.setup;
+		/** The row of the popup in each frame that shows it. */
+		const drawnAt = new Set<number>();
+		renderer.on("frame", () => {
+			const row = captureCharFrame()
+				.split("\n")
+				.findIndex((line) => line.includes("pop:"));
+			if (row !== -1) drawnAt.add(row);
+		});
+		await popover.click(12, 2);
+		expect([...drawnAt]).toEqual([1]);
+	});
+
 	it("places it again when the screen resizes", async () => {
 		const popover = await drawPopover({ side: "right", triggerLeft: 12 });
 		await popover.click(12, 2);
