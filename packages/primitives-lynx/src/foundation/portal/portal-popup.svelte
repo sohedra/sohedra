@@ -5,8 +5,9 @@
 -->
 <script lang="ts" generics="State extends object">
 	import { systemInfo, type LynxEvent } from "@sohedra/svelte-lynx";
+	import { untrack } from "svelte";
 
-	import { requestClose } from "../dismiss/index.js";
+	import { markAncestorsInside, requestClose } from "../dismiss/index.js";
 	import { coverSize, isPhone, Part } from "../kernel/index.js";
 	import { PopupLayerContext } from "../popup-base/index.js";
 	import type { PortalPopupProps } from "./portal-types.js";
@@ -37,6 +38,8 @@
 		if (popup.open || systemInfo.platform !== "iOS") requestClose(event);
 	}
 
+	// A layer's popup never changes.
+	const inside = markAncestorsInside(untrack(() => popup));
 	const after = $derived({ "event-through": phone || isPassive || undefined });
 
 	PopupLayerContext.set({
@@ -61,6 +64,7 @@
 		{state}
 		ignore-focus
 		style="position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; overflow: visible; pointer-events: none"
+		{...inside}
 		{user}
 		{body}
 	/>
@@ -73,7 +77,7 @@
 		class="layer"
 		{onrequestclose}
 	>
-		<Part bind:ref {state} style={fill} {user} {after} {body} />
+		<Part bind:ref {state} style={fill} {...inside} {user} {after} {body} />
 	</overlay>
 {/if}
 

@@ -15,6 +15,9 @@ export interface DismissRootFixed {
 	readonly dismissible?: ((event: LynxTouchEvent) => boolean) | undefined;
 }
 
+/** Where a popup is among those it is nested in: a popup without a tree is in none. */
+export type NestedPopupView = Partial<Pick<DismissPopupView<LynxTypes>, "tree" | "nodeId">>;
+
 /** What the Root's side of dismissal reads of its popup: its dismissal, and its popup's view. */
 export interface DismissRootView extends DismissPopupView<LynxTypes> {
 	readonly popupElement: LynxElement | null;

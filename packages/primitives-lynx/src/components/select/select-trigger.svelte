@@ -8,8 +8,10 @@
 </script>
 
 <script lang="ts">
+	import { isTypingKey } from "@sohedra/primitives-core/foundation/filter";
 	import {
 		createChangeEventDetails,
+		makeEventPreventable,
 		REASONS,
 		sohedraId,
 	} from "@sohedra/primitives-core/foundation/kernel";
@@ -24,6 +26,7 @@
 		attachmentProps,
 		isPhone,
 		keepLayout,
+		keyFactsOf,
 		lynxPlatform,
 		Part,
 		type LynxTypes,
@@ -31,6 +34,8 @@
 	import { listTriggerKeyDown } from "../../foundation/list/index.js";
 	import { selectTriggerStateMapping } from "./select-attributes.js";
 	import { SelectRootContext } from "./select-context.js";
+	import { selectFilterAction } from "./select-filter.js";
+	import { closeOnEscape } from "./select-keys.js";
 	import type { SelectTriggerProps } from "./select-types.js";
 
 	// 1. Props
@@ -78,12 +83,40 @@
 	);
 
 	// 4. Own wiring
+	/** Hands a key to the input of an open filterable select. Returns whether it is one the input takes. */
+	function relayToInput(event: LynxKeyEvent): boolean {
+		const { filter, popup } = select;
+		if (!popup.open || !filter?.inputElement) return false;
+		const facts = keyFactsOf(event);
+		const isArrow = event.key === "ArrowUp" || event.key === "ArrowDown";
+		if (!isArrow && !isTypingKey(facts)) return false;
+		lynxPlatform.focus.focus(filter.inputElement);
+		// The focus comes too late for a letter to reach the input by itself.
+		if (isArrow) {
+			selectFilterAction(select, filter.keyAction(facts, false), event);
+		} else {
+			filter.edit(filter.query.shown + event.key, event);
+		}
+		return true;
+	}
 	function onkeydown(event: LynxKeyEvent) {
 		const element = select.triggerElement;
 		if (trigger.disabled || !element) return;
-		// Typing chooses an item of the open select.
-		typeaheadKeyDown(select, event);
+		if (select.popup.open) {
+			closeOnEscape(event);
+		}
+		if (relayToInput(event)) return;
+		// Typing chooses an item. A Space in the name presses nothing.
+		if (typeaheadKeyDown(select, event)) {
+			makeEventPreventable(event).preventSohedraHandler();
+		}
 		listTriggerKeyDown(select, element, event);
+	}
+	function onfocus() {
+		const event = lynxPlatform.events.none();
+		// Mounts the items, which typing on a closed select finds.
+		select.triggerFocused(event);
+		select.listNavigation.triggerFocus(event);
 	}
 	function ontap(event: PressEvent) {
 		const { popup, triggerElement } = select;
@@ -112,7 +145,7 @@
 	bind:ref
 	state={trigger.state}
 	attrs={selectTriggerStateMapping}
-	{...isPhone() ? {} : { onkeydown }}
+	{...isPhone() ? {} : { onkeydown, onfocus }}
 	onlayoutchange={keepLayout}
 	{...attachments}
 	id={trigger.id}

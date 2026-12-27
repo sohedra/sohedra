@@ -25,6 +25,7 @@
 <Part
 	tag="input"
 	bind:ref
+	ignore-focus={false}
 	state={{ highlighted: filter.modality.highlighted }}
 	{...field.props}
 	user={rest}

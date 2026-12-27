@@ -166,6 +166,7 @@
 	{...animations.props}
 	{...position.props}
 	{@attach position.attach}
+	user-interaction-enabled={view.positionerInert ? false : undefined}
 	user={elementProps}
 	after={position.after}
 	hidden={!view.mounted}

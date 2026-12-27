@@ -18,7 +18,6 @@
 	} from "../../foundation/kernel/index.js";
 	import { useItemPress, useListItem } from "../../foundation/list/index.js";
 	import { SelectGroupContext, SelectItemContext, SelectRootContext } from "./select-context.js";
-	import { selectKeyDown } from "./select-keys.js";
 	import type { SelectItemProps } from "./select-types.js";
 
 	// 1. Props
@@ -62,14 +61,15 @@
 		$effect(() => filter.matches.join(facts));
 	}
 	const isVisible = $derived(filter === null || filter.matches.isVisible(facts));
-	const keyDown = selectKeyDown(select);
+	// The popup hears the key after the item.
 	const onkeydown = (event: LynxKeyEvent) => {
 		// A Space typed while typing a name doesn't press the item.
 		if (item.keyDown(keyFactsOf(event).key)) makeEventPreventable(event).preventSohedraHandler();
-		keyDown(event);
 	};
 	function ontap(event: PressEvent) {
 		const isKey = event.type === "keydown";
+		// A key still comes to a popup on its way out.
+		if (!select.popup.open) return;
 		// The whole press was on the item.
 		if (!isKey) item.pressStarted(isPhone() ? "touch" : "mouse");
 		item.press({ virtual: isKey, pointer: !isKey, keyboardClick: isKey }, event);

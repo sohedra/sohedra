@@ -84,7 +84,7 @@ export function usePositioner(
 				if (!popup.mounted || !request) return;
 				const { around } = options();
 				const [placed, box] = await Promise.all([
-					place({ ...request, kept }, positionMeasure(arrow)),
+					place({ ...request, kept }, positionMeasure(arrow, request.rtl)),
 					around ? screenBox(around) : origin,
 				]).catch(() => []);
 				// An answer for the trigger before this one, which the popup left meanwhile, places nothing.
