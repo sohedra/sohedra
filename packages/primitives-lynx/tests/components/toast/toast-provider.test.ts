@@ -11,10 +11,13 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const byId = (id: string) => screen.getByTestId(id);
 const isShown = (id: string) => screen.queryAllByTestId(id).length > 0;
 
-async function draw(props: Partial<ToastProviderProps> = {}) {
+async function draw(
+	props: Partial<ToastProviderProps> = {},
+	systemInfo: { platform?: "Android" | "iOS" } = {},
+) {
 	const manager = Toast.createToastManager();
 	const pressed: string[] = [];
-	await render(ToastDemo, { props: { manager, pressed, timeout: 0, ...props } });
+	await render(ToastDemo, { systemInfo, props: { manager, pressed, timeout: 0, ...props } });
 	/** Lets the fake Lynx draw what a timer or the manager changed. */
 	const settle = async () => {
 		flushSync();
@@ -115,6 +118,20 @@ describe("Toast.Provider", () => {
 		expect(pressed).toEqual(["first"]);
 		await userEvent.tap(byId("a-close"));
 		await vi.waitFor(() => expect(layer.attribute("visible")).toBe(false));
+	});
+
+	it("lies in the page while Android's keyboard is open, which draws a window above it", async () => {
+		const { add } = await draw({}, { platform: "Android" });
+		await add({ id: "a", title: "Saved" });
+		const layer = () => byId("viewport").parent!;
+		expect(layer().parent?.tag).toBe("overlay");
+		await hostApp.sendEvent("keyboardstatuschanged", "on", 300);
+		expect(layer().parent?.tag).toBe("page");
+		// The page below the layer has its taps, and a toast has its own.
+		expect(layer().style("pointer-events")).toBe("none");
+		expect(byId("a").style("pointer-events")).toBe("auto");
+		await hostApp.sendEvent("keyboardstatuschanged", "off", 0);
+		expect(layer().parent?.tag).toBe("overlay");
 	});
 
 	it("places an anchored toast", async () => {
