@@ -34,6 +34,13 @@ async function draw(props: Record<string, unknown> = {}) {
 	return log;
 }
 
+/** Android's Back, which it asks the layer of the part `id` with. */
+async function back(id: string) {
+	let layer = byId(id);
+	while (layer.tag !== "overlay") layer = layer.parent!;
+	await fireEvent(layer, "requestclose");
+}
+
 const movedBy = (y: number) => ({ "--drawer-swipe-movement-y": `${y}px` });
 
 describe("Drawer.Viewport", () => {
@@ -136,6 +143,36 @@ describe("Drawer.Viewport", () => {
 		expect(classOf("popup")).toContain("ui-open");
 	});
 
+	it("starts afresh with a new finger, after one whose end Lynx never told", async () => {
+		const log = await draw();
+		await touch("touchstart", 0, 0);
+		await touch("touchmove", 0, 1);
+		await touch("touchmove", 0, 30);
+		await touch("touchstart", 0, 280);
+		expect(byId("popup")).toHaveStyle(movedBy(0));
+		await touch("touchmove", 0, 281);
+		await touch("touchend", 0, 281);
+		expect(log).toEqual([]);
+	});
+
+	it("keeps its snap point when it closes under the finger", async () => {
+		const log = await draw({
+			snapPoints: [0.25, 0.5],
+			defaultSnapPoint: 0.25,
+			// It still animates out as the finger lifts.
+			onOpenChange: (_: boolean, details: { preventUnmountOnClose(): void }) =>
+				details.preventUnmountOnClose(),
+		});
+		await touch("touchstart", 0, 0);
+		await touch("touchmove", 0, -1);
+		await touch("touchmove", 0, -140);
+		await back("popup");
+		expect(classOf("popup")).toContain("ui-closed");
+		expect(classOf("popup")).not.toContain("ui-swiping");
+		await touch("touchend", 0, -140);
+		expect(log.filter((entry) => entry.includes("swipe"))).toEqual([]);
+	});
+
 	it("stays when `open` is held", async () => {
 		await render(DrawerHeld);
 		await fireEvent.layout(byId("popup"), { left: 0, top: 0, width: 400, height: 400 });
@@ -157,6 +194,19 @@ describe("Drawer.Viewport", () => {
 		await touch("touchmove", 0, 60, "inner-close");
 		expect(classOf("popup")).toContain("ui-nested-drawer-swiping");
 		await touch("touchcancel", 0, 60, "inner-close");
+		expect(classOf("popup")).not.toContain("ui-nested-drawer-swiping");
+	});
+
+	it("tells a drawer around it no more once it closed under the finger", async () => {
+		await render(DrawerNested);
+		await userEvent.tap(byId("trigger"));
+		await userEvent.tap(byId("inner-trigger"));
+		await fireEvent.layout(byId("inner-popup"), { left: 0, top: 0, width: 400, height: 400 });
+		await touch("touchstart", 0, 0, "inner-close");
+		await touch("touchmove", 0, 1, "inner-close");
+		await touch("touchmove", 0, 60, "inner-close");
+		expect(classOf("popup")).toContain("ui-nested-drawer-swiping");
+		await back("inner-popup");
 		expect(classOf("popup")).not.toContain("ui-nested-drawer-swiping");
 	});
 });

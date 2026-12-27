@@ -71,10 +71,18 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 		stack.reportSwiping(false);
 	}
 
+	/** The finger is another's, or away: the popup goes back. */
+	function abandon() {
+		last = null;
+		if (swipe.swiping) rest();
+	}
+
 	function ontouchstart(event: LynxTouchEvent) {
+		// Lynx tells no end of a touch whose element went away: the next one ends it.
+		abandon();
 		const point = pointOf(event);
 		const isOnPopup = popup.popupElement?.contains(event.target) ?? false;
-		if (last || !point || !isOnPopup || !popup.open || dialog.nestedOpenDrawerCount > 0) return;
+		if (!point || !isOnPopup || !popup.open || dialog.nestedOpenDrawerCount > 0) return;
 		const size = popupSize();
 		const threshold = getBaseSwipeThreshold(size.along);
 		session = beginSwipeSession(session, point, AT_REST, event.timestamp, threshold, size);
@@ -209,12 +217,17 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 		}
 	}
 
-	// An opening starts at rest: nothing is left of the swipe that closed the drawer.
+	// An opening starts at rest: nothing is left of the swipe that closed the drawer. One that closes under
+	// the finger goes from where it is, and the finger decides nothing more.
 	watch.pre(
 		() => popup.open,
 		(isOpen) => {
-			if (!isOpen) return;
 			last = null;
+			if (!isOpen) {
+				if (swipe.swiping) swipe.end(undefined);
+				stack.reportSwiping(false);
+				return;
+			}
 			drawer.setSwipeStrength(null);
 			swipe.reset();
 			movement = NO_MOVEMENT;
@@ -239,10 +252,7 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 			ontouchmove,
 			ontouchend,
 			// A scroller in the popup took the finger over.
-			ontouchcancel() {
-				last = null;
-				if (swipe.swiping) rest();
-			},
+			ontouchcancel: abandon,
 		},
 		get popupStyle() {
 			const { swipeMovementX, swipeMovementY } = DrawerPopupCssVariables;
