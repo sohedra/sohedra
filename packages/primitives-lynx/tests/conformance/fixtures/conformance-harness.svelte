@@ -29,6 +29,7 @@
 	import RadioGroupWrapper from "../../components/radio-group/fixtures/radio-group-wrapper.svelte";
 	import RadioWrapper from "../../components/radio/fixtures/radio-wrapper.svelte";
 	import ScrollAreaWrapper from "../../components/scroll-area/fixtures/scroll-area-wrapper.svelte";
+	import SelectWrapper from "../../components/select/fixtures/select-wrapper.svelte";
 	import SliderWrapper from "../../components/slider/fixtures/slider-wrapper.svelte";
 	import SwitchThumbWrapper from "../../components/switch/fixtures/switch-thumb-wrapper.svelte";
 	import TabsWrapper from "../../components/tabs/fixtures/tabs-wrapper.svelte";
@@ -55,6 +56,7 @@
 		toast: ToastWrapper,
 		drawer: DrawerWrapper,
 		menu: MenuWrapper,
+		select: SelectWrapper,
 		"menu-checked": MenuCheckedWrapper,
 		"scroll-area": ScrollAreaWrapper,
 		dialog: DialogWrapper,

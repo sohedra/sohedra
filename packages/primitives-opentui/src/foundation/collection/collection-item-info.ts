@@ -5,7 +5,7 @@ import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import type { ItemOwnFacts } from "./collection-types.js";
 
 /** The text `renderable` shows. */
-function textOf(renderable: Renderable): string {
+export function textOf(renderable: Renderable): string {
 	// Boundary: only OpenTUI's texts have a `plainText`.
 	const { plainText } = renderable as { plainText?: string };
 	return (

@@ -1,6 +1,7 @@
 {
 	"mirror": {
 		"src/components/menu/menu-item-wiring.ts": "The web's holds state, so it is menu-item-wiring.svelte.ts.",
+		"src/components/select/select-keys.ts": "Keys reach only what has focus, so the popup and each item hand them on; a page's bubble.",
 		"src/components/slider/slider-measure.ts": "The web measures in slider-thumb-elements, with the thumbs' range inputs.",
 		"src/foundation/dismiss/dismiss-close-request.ts": "Only Lynx's overlay asks its popup to close: the web and a terminal hear Escape.",
 		"src/foundation/form/form-value-control.ts": "The web's uses runes, and so is named `.svelte.ts`.",
@@ -111,6 +112,23 @@
 		"scroll-area": {
 			"part:root": "ScrollArea's Root and Content show what its Viewport measures: scroll-area-viewport, and the part contract in scroll-area.conformance.",
 			"part:content": "ScrollArea's Root and Content show what its Viewport measures: scroll-area-viewport, and the part contract in scroll-area.conformance."
+		},
+		"select": {
+			"part:label": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:trigger": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:value": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:icon": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:portal": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:backdrop": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:positioner": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:popup": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:list": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:item": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:item-indicator": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:item-text": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:arrow": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:group": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance.",
+			"part:group-label": "Select's parts open, show and take a value together: select-root, and the part contract in select.conformance."
 		},
 		"separator": {
 			"fixture:demo": "Separator has only the part contract, whose harness renders it."

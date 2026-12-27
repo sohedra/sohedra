@@ -1,0 +1,45 @@
+<!--
+  @component
+  Positions the select's popup against its trigger. Renders a `<view>` element.
+-->
+<script lang="ts">
+	import { sohedraId, watch } from "@sohedra/primitives-core/foundation/kernel";
+
+	import { lynxPlatform } from "../../foundation/kernel/index.js";
+	import { popupStateMapping } from "../../foundation/popup/index.js";
+	import { AnchoredPositioner } from "../../foundation/position/index.js";
+	import { SelectPositionerContext, SelectRootContext } from "./select-context.js";
+	import type { SelectPositionerProps } from "./select-types.js";
+
+	// 1. Props
+	let { collisionAvoidance, ref = $bindable(null), ...rest }: SelectPositionerProps = $props();
+
+	const uid = $props.id();
+
+	// 2. Store and context
+	const select = SelectRootContext.get("Select.Positioner");
+
+	// 4. Own wiring
+	const user = $derived({
+		...rest,
+		collisionAvoidance: collisionAvoidance ?? { fallbackAxisSide: "none" as const },
+	});
+	const { events } = lynxPlatform;
+	// The registered items changed: core decides whether the value is reconciled with them.
+	watch(
+		() => select.collection.entries,
+		(entries) => void select.selection.itemsRendered(entries.length, events.none()),
+	);
+</script>
+
+<AnchoredPositioner
+	bind:ref
+	popup={select.popup}
+	nodeId={sohedraId(uid)}
+	context={SelectPositionerContext}
+	state={(positioner) => select.positionerState(positioner)}
+	keepMounted
+	attrs={popupStateMapping}
+	backdrop={select.internalBackdropMounted}
+	{user}
+/>
