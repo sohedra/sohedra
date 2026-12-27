@@ -57,6 +57,8 @@
 
 	let actions: FormActions | undefined = $state();
 	export const submit = () => actions?.submit();
+	/** The value the app holds now. */
+	export const heldValue = () => value;
 
 	const words = (state: FieldRootState) =>
 		[

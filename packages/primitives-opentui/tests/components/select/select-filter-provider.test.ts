@@ -36,6 +36,19 @@ describe("Select.FilterProvider", () => {
 		expect(found()).toEqual(["Japan"]);
 	});
 
+	it.each([
+		{ locale: "en", keeps: ["Öland", "Oslo"] },
+		{ locale: "sv", keeps: ["Oslo"] },
+	])("compares letters as its `locale` $locale does", async ({ locale, keeps }) => {
+		const { click, type, found } = await drawSearch({
+			provider: { locale },
+			items: letters("Öland", "Oslo"),
+		});
+		await click("trigger");
+		await type("o");
+		expect(found()).toEqual(keeps);
+	});
+
 	it("filters by the app's `value`, whatever is typed", async () => {
 		const { props, act, click, type, found, textIn } = await drawSearch({
 			query: "ja",
@@ -79,6 +92,20 @@ describe("Select.FilterProvider", () => {
 			expect(found()).toEqual(["Japan"]);
 		});
 
+		it("empties the app's text too when the select goes right after", async () => {
+			const { props, act, find, click, type, press, queries } = await drawSearch({
+				root: { onOpenChange: (open, details) => !open && details.preventUnmountOnClose() },
+			});
+			await click("trigger");
+			await type("jap");
+			await press("Escape");
+			expect(queries()).toHaveLength(3);
+			props.mounted = false;
+			await act();
+			expect(find("trigger")).toBeUndefined();
+			expect(queries().at(-1)).toBe('"":popup-close');
+		});
+
 		it("still shows the items it closed with in a popup kept mounted, and takes no more keys", async () => {
 			const { act, find, keys, press, click, type, found, textIn, queries, choices } =
 				await drawSearch({
@@ -114,6 +141,17 @@ describe("Select.FilterProvider", () => {
 			expect(queries().at(-1)).toBe('"":input-clear:item');
 			expect(textIn("input")).toBe("");
 			expect(found()).toEqual(ALL);
+		});
+
+		it("keeps the text when the app cancels the choice", async () => {
+			const { click, type, textIn, chosen } = await drawSearch({
+				root: { ...several, onValueChange: (_, details) => details.cancel() },
+			});
+			await click("trigger");
+			await type("jap");
+			await click("item Japan");
+			expect(chosen()).toEqual([]);
+			expect(textIn("input")).toBe("jap");
 		});
 
 		it("keeps the text when the app cancels that", async () => {

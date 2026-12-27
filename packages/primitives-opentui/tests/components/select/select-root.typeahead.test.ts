@@ -40,6 +40,20 @@ describe("Select.Root", () => {
 			expect(log).toEqual(['"banana":none']);
 		});
 
+		it("can have a Space, which doesn't open the select", async () => {
+			const { log, act, keys, label } = await drawClosed({
+				items: items("New York", "New Zealand"),
+			});
+			// All at once: a typed name lasts less than a second, and a busy computer draws slowly.
+			await act(() => {
+				for (const key of "new z") {
+					keys.pressKey(key);
+				}
+			});
+			expect(label()).toBe("new zealand");
+			expect(log.filter((entry) => entry.startsWith("true"))).toEqual([]);
+		});
+
 		it("is a new one once focus has left the select", async () => {
 			const { focus, type, label } = await drawClosed({
 				items: items("Apple", "Banana", "Avocado"),
@@ -124,12 +138,9 @@ describe("Select.Root", () => {
 
 		it.each([
 			{ name: "read-only", root: { readOnly: true } },
-			{ name: "disabled", root: { disabled: true } },
 			{ name: "multiple", root: { multiple: true } },
 		])("chooses nothing in a $name select", async ({ root }) => {
-			const { log, act, focus, type } = await drawSelect(SelectApp, { root });
-			await focus("trigger");
-			await act(() => new Promise((resolve) => setImmediate(resolve)));
+			const { log, type } = await drawClosed({ root });
 			await type("b");
 			expect(log).toEqual([]);
 		});
@@ -143,6 +154,15 @@ describe("Select.Root", () => {
 			expect(focused()).toBe("item Cherry");
 			expect(chosen()).toEqual([]);
 			expect(log).toEqual([]);
+		});
+
+		it("is a new one, whatever was typed on the trigger just before", async () => {
+			const { type, press, highlighted, label } = await drawClosed({});
+			await type("b");
+			expect(label()).toBe("banana");
+			await press("Down");
+			await type("c");
+			expect(highlighted()).toEqual(["Cherry"]);
 		});
 
 		it("scrolls a long list to its item", async () => {

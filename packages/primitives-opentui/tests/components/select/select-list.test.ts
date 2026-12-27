@@ -87,7 +87,7 @@ describe("Select.List", () => {
 		expect(boxOf("list")[3]).toBe(3);
 	});
 
-	it("is what a long select needs to scroll: without it the popup still keeps to the screen", async () => {
+	it("can be left out: the popup of a long select still keeps to the screen", async () => {
 		const { click, boxOf } = await drawSelect(SelectApp, { items: lines(0), inList: false });
 		await click("trigger");
 		const [, y, , height] = boxOf("popup");

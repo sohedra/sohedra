@@ -60,6 +60,15 @@ describe("Select.Value", () => {
 		});
 	});
 
+	it("shows the label of an empty text without a placeholder", async () => {
+		const { label } = await drawSelect(SelectApp, {
+			value: "",
+			root: { items: [{ value: "", label: "No font" }, ...FONTS] },
+			shown: { placeholder: undefined },
+		});
+		expect(label()).toBe("No font");
+	});
+
 	it("shows the value itself without items", async () => {
 		expect(await shownFor("serif")).toBe("serif");
 	});

@@ -99,6 +99,15 @@ describe("Select in a Form", () => {
 		expect(log).toEqual(['"m":item-press']);
 	});
 
+	it("isn't submitted by Enter in its search field with nothing highlighted", async () => {
+		const { log, click, type, press, focused } = await draw({ filters: true });
+		await click("trigger");
+		await type("zz");
+		await press("Enter");
+		expect(focused()).toBe("input");
+		expect(log).toEqual([]);
+	});
+
 	describe("while it is required", () => {
 		it("keeps the form from being submitted without a value, says so and takes focus", async () => {
 			const { submit, choose, linesOf, focused } = await draw({ root: { required: true } });
@@ -157,6 +166,14 @@ describe("Select in a Form", () => {
 			await click("reset");
 			expect(linesOf("value")).toEqual(["s, m"]);
 			expect(log).toEqual([]);
+		});
+
+		it("that comes after it went leaves the app's value alone", async () => {
+			const { app, props, act, click } = await draw({ value: "s", root: { defaultValue: "m" } });
+			props.mounted = false;
+			await act();
+			await click("reset");
+			expect(app.heldValue()).toBe("s");
 		});
 
 		it("is neither invalid, dirty nor touched any more", async () => {

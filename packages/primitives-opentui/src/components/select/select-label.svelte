@@ -22,7 +22,7 @@
 		for (let at: Renderable | null = event.target; at && at !== ref?.renderable; at = at.parent) {
 			if (at.focusable) return;
 		}
-		if (select.triggerElement && !select.disabled) focus.focus(select.triggerElement);
+		if (select.triggerElement) focus.focus(select.triggerElement);
 	}
 </script>
 

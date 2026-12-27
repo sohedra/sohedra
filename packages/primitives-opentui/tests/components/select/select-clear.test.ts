@@ -31,6 +31,39 @@ describe("Select.Clear", () => {
 		expect(queries()).toEqual(['"j":input-change']);
 	});
 
+	it("runs no press handler while the select is disabled", async () => {
+		const pressed: string[] = [];
+		const { click, linesOf } = await drawSearch({
+			open: true,
+			root: { disabled: true },
+			provider: { defaultValue: "ja" },
+			clear: { onPress: () => void pressed.push("clear") },
+		});
+		expect(linesOf("clear")).toEqual(["-"]);
+		await click("clear");
+		expect(pressed).toEqual([]);
+	});
+
+	it.each(["a", " "])('drops the highlight along with the text "%s"', async (text) => {
+		const { click, press, highlighted, found } = await drawSearch({
+			provider: { defaultValue: text },
+		});
+		await click("trigger");
+		await press("Down");
+		expect(highlighted()).toEqual(["Australia"]);
+		await click("clear");
+		expect(found()).toHaveLength(4);
+		expect(highlighted()).toEqual([]);
+	});
+
+	it("gives focus back to the field from a box of the app that the press gave it to", async () => {
+		const { click, type, focused } = await drawSearch({ search: { focusable: true } });
+		await click("trigger");
+		await type("j");
+		await click("clear");
+		expect(focused()).toBe("input");
+	});
+
 	it("is passed over by Tab", async () => {
 		const { click, type, press, focus, linesOf, focused } = await drawSearch({ nested: true });
 		await click("trigger");

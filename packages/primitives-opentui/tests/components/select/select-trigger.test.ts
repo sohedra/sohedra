@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { drawSelect } from "../../kit/kit-select.svelte.js";
 import SelectApp from "./fixtures/select-app.svelte";
 import SelectEnabledInEffect from "./fixtures/select-enabled-in-effect.svelte";
+import SelectPlaced from "./fixtures/select-placed.svelte";
 
 const FRUIT = ["Apple", "Banana", "Cherry"].map((label) => ({ value: label.toLowerCase(), label }));
 const LINES = Array.from({ length: 30 }, (_, index) => ({ value: index, label: `Line ${index}` }));
@@ -20,6 +21,19 @@ describe("Select.Trigger", () => {
 			expect(listed()).toBeNull();
 			expect(focused()).toBe("trigger");
 			expect(log).toEqual(["true:trigger-press", "false:trigger-press"]);
+		});
+
+		it("on it once it moved while the select is open closes that", async () => {
+			const reasons: string[] = [];
+			const { props, act, click, listed } = await drawSelect(SelectPlaced, {
+				root: { onOpenChange: (_, { reason }) => void reasons.push(reason) },
+			});
+			await click("trigger");
+			props.left = 2;
+			await act();
+			await click("trigger");
+			expect(listed()).toBeNull();
+			expect(reasons).toEqual(["trigger-press", "trigger-press"]);
 		});
 
 		it("without a value highlights nothing, and the first arrow then highlights the first item", async () => {

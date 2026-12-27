@@ -16,8 +16,8 @@ describe("Select.Popup", () => {
 		expect(focused()).toBe("popup");
 	});
 
-	it("gives focus to its chosen item as it opens, also after a click", async () => {
-		const { click, focused } = await drawSelect(SelectApp, { value: "banana" });
+	it("gives focus to its chosen item as it opens, also past a button above the items", async () => {
+		const { click, focused } = await drawSelect(SelectApp, { value: "banana", popupButton: true });
 		await click("trigger");
 		expect(focused()).toBe("item Banana");
 	});

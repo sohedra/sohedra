@@ -38,6 +38,17 @@ describe("Select in a Field", () => {
 		expect(triggerSays()).toEqual(["touched"]);
 	});
 
+	it("is touched and focused after a press outside, which leaves focus on the trigger", async () => {
+		const { click, press, focused, fieldSays } = await draw();
+		await click("trigger");
+		expect(fieldSays()).toEqual(["focused"]);
+		await click("submit");
+		expect(focused()).toBe("trigger");
+		expect(fieldSays()).toEqual(["focused", "touched"]);
+		await press("Tab");
+		expect(fieldSays()).toEqual(["touched"]);
+	});
+
 	it("is dirty while its value isn't the first one", async () => {
 		const { choose, fieldSays } = await draw({ root: { defaultValue: "s" } });
 		await choose("Large");

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { drawSelect } from "../../kit/kit-select.svelte.js";
 import SelectApp from "./fixtures/select-app.svelte";
 import SelectClosesInEffect from "./fixtures/select-closes-in-effect.svelte";
+import SelectOpensDialog from "./fixtures/select-opens-dialog.svelte";
 
 const BACKDROP = { backdrop: {} };
 
@@ -63,8 +64,10 @@ describe("Select.Root", () => {
 			expect(focused()).toBe("after");
 		});
 
-		it("with Shift closes without choosing and goes back to the trigger", async () => {
-			const { log, focus, press, listed, focused } = await drawSelect(SelectApp, {});
+		it("with Shift closes without choosing and goes back to the trigger, whatever `finalFocus` says", async () => {
+			const { log, focus, press, listed, focused } = await drawSelect(SelectApp, {
+				popup: { finalFocus: false },
+			});
 			await focus("trigger");
 			await press("Enter");
 			await press("Down");
@@ -126,12 +129,33 @@ describe("Select.Root", () => {
 		expect(log).toEqual(["true:trigger-press"]);
 	});
 
-	it("stays open when the app gives focus back to the trigger", async () => {
-		const { log, click, focus, listed } = await drawSelect(SelectApp, {});
-		await click("trigger");
+	it("stays open when the app gives focus back to the trigger, and highlights nothing then", async () => {
+		const { log, focus, press, listed, highlighted } = await drawSelect(SelectApp, {});
+		await focus("trigger");
+		await press("Enter");
+		expect(highlighted()).toEqual(["Apple"]);
 		await focus("trigger");
 		expect(listed()).not.toBeNull();
+		expect(highlighted()).toEqual([]);
 		expect(log).toEqual(["true:trigger-press"]);
+	});
+
+	it("leaves Escape to a dialog that opened over it, when the app keeps it open below that", async () => {
+		const { press, click, listed, linesOf } = await drawSelect(SelectOpensDialog, {
+			root: {
+				multiple: true,
+				onOpenChange: (_, details) => details.reason === "focus-out" && details.cancel(),
+			},
+		});
+		await click("trigger");
+		await click("item New list");
+		expect(linesOf("dialog")).not.toBeNull();
+		expect(listed()).not.toBeNull();
+		await press("Escape");
+		expect(linesOf("dialog")).toBeNull();
+		expect(listed()).not.toBeNull();
+		await press("Escape");
+		expect(listed()).toBeNull();
 	});
 
 	describe("closed by an effect of the app", () => {

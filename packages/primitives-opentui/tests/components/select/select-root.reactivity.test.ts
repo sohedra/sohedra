@@ -318,7 +318,7 @@ describe("Select.Root", () => {
 					label,
 				})),
 			});
-			await select.focus("trigger");
+			await focusClosed(select);
 			await select.press("Down");
 			expect(select.highlighted()).toEqual(["Cherry"]);
 			expect(select.focused()).toBe("item Cherry");

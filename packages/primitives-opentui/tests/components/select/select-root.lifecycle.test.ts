@@ -276,15 +276,15 @@ describe("Select.Root", () => {
 			expect(select.log).toEqual([]);
 		});
 
-		it("right after its trigger took focus leaves nothing to mount later", async () => {
-			const { props, log, find, act } = await draw();
+		it("right after it closed doesn't complete the close", async () => {
+			const { app, completed, props, act, click } = await draw();
+			await click("trigger");
 			await act(() => {
-				find("trigger")!.focus();
+				app.close();
+				flushSync();
 				props.mounted = false;
 			});
-			await act(() => new Promise((resolve) => setImmediate(resolve)));
-			expect(find("popup")).toBeUndefined();
-			expect(log).toEqual([]);
+			expect(completed).toEqual([true]);
 		});
 	});
 

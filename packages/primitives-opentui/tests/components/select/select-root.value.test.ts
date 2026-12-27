@@ -19,6 +19,18 @@ const byId = {
 };
 
 describe("Select.Root", () => {
+	it("takes the item clicked, shows it, closes and gives focus back to the trigger", async () => {
+		const { log, click, listed, label, focused } = await drawSelect(SelectApp, {
+			root: { items: { banana: "Banana" } },
+		});
+		await click("trigger");
+		await click("item Banana");
+		expect(listed()).toBeNull();
+		expect(label()).toBe("Banana");
+		expect(focused()).toBe("trigger");
+		expect(log).toEqual(["true:trigger-press", '"banana":item-press', "false:item-press"]);
+	});
+
 	it("marks the item of its `defaultValue`, and no other", async () => {
 		const { click, chosen, label } = await drawSelect(SelectApp, {
 			root: { defaultValue: "banana" },

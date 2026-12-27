@@ -1,12 +1,13 @@
 <script lang="ts">
-	import { Dialog, Select } from "../../../../src/index.js";
+	import { Dialog, Select, type SelectRootProps } from "../../../../src/index.js";
 
-	let { log: _log }: { log?: string[] } = $props();
+	let { root = {} }: { log?: string[]; root?: Partial<SelectRootProps<string, boolean>> } =
+		$props();
 	let isNaming = $state(false);
 </script>
 
 <box width="100%" height="100%" alignItems="flex-start">
-	<Select.Root onValueChange={(value) => (isNaming = value === "new")}>
+	<Select.Root onValueChange={(value) => (isNaming = String(value) === "new")} {...root}>
 		<Select.Trigger id="trigger"><Select.Value placeholder="Pick a list" /></Select.Trigger>
 		<Select.Portal>
 			<Select.Positioner>

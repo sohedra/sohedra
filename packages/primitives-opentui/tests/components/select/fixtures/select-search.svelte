@@ -21,9 +21,11 @@
 		Dialog,
 		Select,
 		type SelectClearProps,
+		type SelectEmptyProps,
 		type SelectFilterProviderProps,
 		type SelectInputProps,
 		type SelectListProps,
+		type SelectPopupProps,
 		type SelectRootProps,
 		type SelectTriggerProps,
 	} from "../../../../src/index.js";
@@ -47,13 +49,17 @@
 		trigger = {},
 		input = {},
 		clear = {},
+		search = {},
+		popup = {},
 		list = {},
+		emptyProps = {},
 		items = COUNTRIES,
 		groups,
 		empty = "No match",
 		hasInput = true,
 		inDialog = false,
 		nested = false,
+		mounted = true,
 	}: {
 		log?: string[];
 		provider?: Partial<SelectFilterProviderProps>;
@@ -68,7 +74,11 @@
 		trigger?: Partial<SelectTriggerProps>;
 		input?: Partial<SelectInputProps>;
 		clear?: Partial<SelectClearProps>;
+		/** Options of the row the field and Clear are in. */
+		search?: { focusable?: boolean };
+		popup?: Partial<SelectPopupProps>;
 		list?: Partial<SelectListProps>;
+		emptyProps?: Partial<SelectEmptyProps>;
 		/** The countries, or a function that finds them for the text. */
 		items?: Country[] | ((query: string) => Country[]);
 		groups?: { name: string; items: Country[] }[];
@@ -78,6 +88,7 @@
 		inDialog?: boolean;
 		/** Puts a plain select of regions below the countries. */
 		nested?: boolean;
+		mounted?: boolean;
 	} = $props();
 
 	const queryGiven = $derived(givenQuery);
@@ -129,8 +140,8 @@
 			</Select.Trigger>
 			<Select.Portal>
 				<Select.Positioner id="positioner" align="start">
-					<Select.Popup id="popup" border borderStyle="rounded" padding={0}>
-						<box id="search" flexDirection="row" flexShrink={0}>
+					<Select.Popup id="popup" border borderStyle="rounded" padding={0} {...popup}>
+						<box id="search" flexDirection="row" flexShrink={0} {...search}>
 							{#if hasInput}
 								<Select.Input id="input" width={14} {...input}>
 									{#snippet render({ props, state })}
@@ -143,7 +154,7 @@
 								{#snippet children({ state })}<text>{state.disabled ? "-" : "x"}</text>{/snippet}
 							</Select.Clear>
 						</box>
-						<Select.Empty id="empty">
+						<Select.Empty id="empty" {...emptyProps}>
 							<text>{empty.replace("{query}", query ?? "")}</text>
 						</Select.Empty>
 						<Select.List id="list" minWidth={16} {...list}>
@@ -159,7 +170,7 @@
 							{/if}
 						</Select.List>
 						{#if nested}
-							<Select.Root>
+							<Select.Root modal={false}>
 								<Select.Trigger id="region"><Select.Value placeholder="Region" /></Select.Trigger>
 								<Select.Portal>
 									<Select.Positioner side="right">
@@ -189,7 +200,7 @@
 			</Dialog.Portal>
 		</Dialog.Root>
 	{:else}
-		{@render select()}
+		{#if mounted}{@render select()}{/if}
 		<Button id="after" onPress={() => void log.push("pressed:after")}><text>After</text></Button>
 	{/if}
 </box>

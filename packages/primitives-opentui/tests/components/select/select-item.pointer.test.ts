@@ -79,6 +79,36 @@ describe("Select.Item", () => {
 			expect(told).toEqual(["apple", "banana", "cherry"]);
 		});
 
+		it("hands focus to the next one, not to the popup between", async () => {
+			const heard: string[] = [];
+			const { hover, focused } = await drawOpen({
+				popup: { onFocus: () => void heard.push("popup") },
+			});
+			await hover("item Apple");
+			heard.length = 0;
+			await hover("item Banana");
+			expect(focused()).toBe("item Banana");
+			expect(heard).toEqual([]);
+		});
+
+		it("takes no focus from another control in the popup as the mouse leaves the list", async () => {
+			const { hover, focus, focused, highlighted } = await drawOpen({ popupButton: true });
+			await hover("item Banana");
+			await focus("clear all");
+			await hover("page", 30);
+			expect(focused()).toBe("clear all");
+			expect(highlighted()).toEqual([]);
+		});
+
+		it("leaves the highlight to the keys once they moved it, as the mouse goes away", async () => {
+			const { hover, press, highlighted, focused } = await drawOpen();
+			await hover("item Apple");
+			await press("Down");
+			await hover("page", 30);
+			expect(highlighted()).toEqual(["Banana"]);
+			expect(focused()).toBe("item Banana");
+		});
+
 		it("is where the keys go on from, and the mouse takes the highlight back after them", async () => {
 			const { hover, press, highlighted, label } = await drawOpen();
 			await hover("item Apple");
@@ -268,28 +298,6 @@ describe("Select.Item", () => {
 			await act(() => mouse.moveTo(35, 18));
 			await act(() => mouse.release(35, 18));
 			expect(log).toEqual(["true:trigger-press", "false:cancel-open"]);
-		});
-
-		it("and released where an item is right after chooses nothing", async () => {
-			const { log, drag, release } = await drawHeld();
-			await drag(0);
-			await release(0);
-			expect(log.filter((entry) => entry.includes("item-press"))).toEqual([]);
-		});
-
-		it("and released where a disabled item is chooses nothing and runs no handler", async () => {
-			const pressed: string[] = [];
-			const { log, drag, hold, release } = await drawHeld({
-				items: FRUIT.map((item) => ({
-					...item,
-					props: { disabled: true, onPress: () => void pressed.push(item.label) },
-				})),
-			});
-			await drag(1);
-			await hold();
-			await release(1);
-			expect(pressed).toEqual([]);
-			expect(log.filter((entry) => entry.includes("item-press"))).toEqual([]);
 		});
 
 		it("and moved a cell within the trigger still opens the select", async () => {

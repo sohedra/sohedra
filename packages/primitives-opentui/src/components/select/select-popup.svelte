@@ -21,9 +21,8 @@
 
 	// 3. Shared behaviours
 	const { filter } = select;
-	// The selected item takes focus itself, if there is one. A filterable popup's input has focus.
 	const element = usePopupElement(select.popup, () => ({
-		initialFocus: filter ? filter.inputElement : select.selectedIndex === null ? undefined : false,
+		initialFocus: filter?.inputElement,
 		finalFocus,
 	}));
 

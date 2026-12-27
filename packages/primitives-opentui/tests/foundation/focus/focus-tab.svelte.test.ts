@@ -41,6 +41,12 @@ describe("Tab around a popup", () => {
 		expect(["before", "after"]).toContain(await tab());
 	});
 
+	it("doesn't stop at the box of a popup without a trigger", async () => {
+		const { tab, focus } = await draw({ hasTrigger: false, defaultOpen: true, modal: false });
+		focus("outer-1");
+		expect(await tab(true)).toBe("after");
+	});
+
 	it("stays in the popup on top of two that are open from the start", async () => {
 		const { tab, focus } = await draw({ nested: true, defaultOpen: true, modal: true });
 		focus("inner-1");
@@ -53,6 +59,18 @@ describe("Tab around a popup", () => {
 		await enter();
 		focus("outer-close");
 		expect(await enter()).toBe("trigger");
+		expect([await tab(), await tab()]).toEqual(["after", "before"]);
+	});
+
+	it("passes one that closed without a trigger, too", async () => {
+		const { tab, enter, focus } = await draw({
+			hasTrigger: false,
+			defaultOpen: true,
+			keeps: true,
+		});
+		focus("outer-close");
+		await enter();
+		focus("before");
 		expect([await tab(), await tab()]).toEqual(["after", "before"]);
 	});
 

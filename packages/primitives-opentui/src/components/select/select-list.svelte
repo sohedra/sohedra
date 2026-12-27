@@ -38,11 +38,11 @@
 		},
 		{ lazy: true },
 	);
-	// So does an opening without a chosen item to scroll to: a scrollbox keeps its place while it is hidden.
+	// So does each opening, before the chosen item is scrolled to: a scrollbox keeps its place while hidden.
 	watch(
 		() => select.popup.open,
 		(open) => {
-			if (open && select.selectedIndex === null) scrollToTop();
+			if (open) scrollToTop();
 		},
 		{ lazy: true },
 	);
@@ -57,5 +57,6 @@
 	focusable={false}
 	flexShrink={GIVES_WAY}
 	onMouseDown={(event) => filter && event.preventDefault()}
+	onMouseMove={filter?.modality.pointer}
 	user={rest}
 />

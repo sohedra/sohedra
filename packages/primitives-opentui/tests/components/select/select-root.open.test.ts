@@ -113,6 +113,16 @@ describe("Select.Root", () => {
 			await act(app.close);
 			expect(log).toEqual([]);
 		});
+
+		it("tells the app nothing after it kept the select closed", async () => {
+			const { app, log, act, click } = await drawSelect(SelectApp, {
+				open: false,
+				keepsOpen: true,
+			});
+			await click("trigger");
+			await act(app.close);
+			expect(log).toEqual(["true:trigger-press"]);
+		});
 	});
 
 	it("opens as a part of the app inside it appears", async () => {

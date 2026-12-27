@@ -81,10 +81,7 @@
 	function onKeyDown(event: KeyEvent) {
 		const element = select.triggerElement;
 		if (trigger.disabled || !element) return;
-		if (filterTriggerKeyDown(select, event)) {
-			makeEventPreventable(event).preventSohedraHandler();
-			return;
-		}
+		if (filterTriggerKeyDown(select, event)) return;
 		// Typing on a closed select chooses an item.
 		if (typeaheadKeyDown(select, event)) {
 			// A Space in the name presses nothing.
@@ -124,7 +121,6 @@
 		select.triggerFocused(events.none());
 		select.listNavigation.triggerFocus(events.none());
 	}}
-	onMouseDown={() => select.listNavigation.triggerPointer(false)}
 	{...attachments}
 	id={trigger.id}
 	{onPress}

@@ -4,8 +4,6 @@ import { drawSearch, type SearchProps } from "../../kit/kit-search.js";
 import { focusClosed } from "../../kit/kit-select.svelte.js";
 import { COUNTRIES } from "./fixtures/select-search.svelte";
 
-const off = { props: { disabled: true } };
-
 /** The picker, with each highlight it tells of in `told`: the value, why, and its index. */
 async function drawTold({ root, ...props }: SearchProps = {}) {
 	const told: [unknown, string, number][] = [];
@@ -83,7 +81,8 @@ describe("Select.Input", () => {
 			});
 			await openWith("Down");
 			expect(listed()).toBeNull();
-			await act(() => new Promise((resolve) => setImmediate(resolve)));
+			// The declined opening is forgotten a task later.
+			await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
 			props.keepsOpen = false;
 			await act(() => app.setOpen(true));
 			expect(listed()).not.toBeNull();
@@ -145,6 +144,16 @@ describe("Select.Input", () => {
 			expect(highlighted()).toEqual(["Australia"]);
 		});
 
+		it('set to "always" keeps the highlight as the mouse leaves the list', async () => {
+			const { click, hover, highlighted } = await drawSearch({
+				provider: { autoHighlight: "always" },
+			});
+			await click("trigger");
+			await hover("item France");
+			await hover("page", 30);
+			expect(highlighted()).toEqual(["France"]);
+		});
+
 		it("keeps the highlight when typing takes its item from under a mouse at rest", async () => {
 			const { click, hover, type, highlighted } = await drawSearch({
 				provider: { autoHighlight: true },
@@ -201,6 +210,15 @@ describe("Select.Input", () => {
 	});
 
 	describe("Space", () => {
+		it("chooses the highlighted item while the field is empty", async () => {
+			const { openWith, press, listed, label } = await drawSearch();
+			await openWith("Down");
+			await press("Down");
+			await press("Space");
+			expect(listed()).toBeNull();
+			expect(label()).toBe("France");
+		});
+
 		it("does nothing in an empty field without a highlight", async () => {
 			const { click, press, textIn, listed, choices } = await drawSearch();
 			await click("trigger");
@@ -243,6 +261,17 @@ describe("Select.Input", () => {
 		});
 	});
 
+	it.each(["Down", "Up", "Home", "End"] as const)(
+		"keeps the highlight where it is on %s with Shift",
+		async (key) => {
+			const { openWith, press, highlighted } = await drawSearch();
+			await openWith("Down");
+			await press("Down");
+			await press(key, { shift: true });
+			expect(highlighted()).toEqual(["France"]);
+		},
+	);
+
 	it("leaves the highlight to an arrow with Shift, which selects in the text", async () => {
 		const { openWith, type, press, highlighted, textIn } = await drawSearch({
 			provider: { autoHighlight: true },
@@ -264,9 +293,16 @@ describe("Select.Input", () => {
 			expect(choices()).toEqual([]);
 		});
 
-		it("with Enter or a click on a disabled item, and stays open", async () => {
+		it("with Enter or a click on a disabled item, runs no handler and stays open", async () => {
+			const pressed: string[] = [];
 			const { openWith, press, click, highlighted, listed, choices } = await drawSearch({
-				items: [{ ...COUNTRIES[0]!, ...off }, COUNTRIES[1]!],
+				items: [
+					{
+						...COUNTRIES[0]!,
+						props: { disabled: true, onPress: () => void pressed.push("Australia") },
+					},
+					COUNTRIES[1]!,
+				],
 			});
 			await openWith("Down");
 			await press("Up");
@@ -277,6 +313,7 @@ describe("Select.Input", () => {
 			await click("item Australia");
 			expect(listed()).not.toBeNull();
 			expect(choices()).toEqual([]);
+			expect(pressed).toEqual([]);
 		});
 	});
 

@@ -27,8 +27,8 @@ describe("Select.Root", () => {
 		it.each([
 			{ name: "that the user opened", props: {} },
 			{ name: "that the app holds open", props: { open: true } },
-		])("takes no item pressed in a popup $name", async ({ props }) => {
-			const { log, click, listed, label } = await drawSelect(SelectApp, {
+		])("takes no item by a click or a key in a popup $name", async ({ props }) => {
+			const { log, click, press, focused, listed, label } = await drawSelect(SelectApp, {
 				...props,
 				root: readOnly,
 			});
@@ -36,6 +36,9 @@ describe("Select.Root", () => {
 				await click("trigger");
 			}
 			await click("item Banana");
+			expect(focused()).toBe("item Banana");
+			await press("Enter");
+			expect(listed()).not.toBeNull();
 			expect(label()).toBe("apple");
 			expect(log.filter((entry) => entry.includes("item-press"))).toEqual([]);
 		});

@@ -20,6 +20,41 @@ describe("Select.Input", () => {
 		expect(log).toContain("false:focus-out");
 	});
 
+	it.each([undefined, false])(
+		"closes with Shift+Tab, back to the trigger with `finalFocus={%s}`",
+		async (finalFocus) => {
+			const { log, click, press, listed, focused } = await drawSearch({ popup: { finalFocus } });
+			await click("trigger");
+			await press("Tab", { shift: true });
+			expect(listed()).toBeNull();
+			expect(focused()).toBe("trigger");
+			expect(log.at(-1)).toBe("false:focus-out");
+		},
+	);
+
+	it("keeps focus when the app cancels that close", async () => {
+		const { click, press, listed, focused } = await drawSearch({
+			root: { onOpenChange: (open, details) => !open && details.cancel() },
+		});
+		await click("trigger");
+		await press("Tab", { shift: true });
+		expect(listed()).not.toBeNull();
+		expect(focused()).toBe("input");
+	});
+
+	it("gives focus back to the trigger once Enter chose a match", async () => {
+		const { log, openWith, type, press, listed, label, focused } = await drawSearch();
+		await openWith("Enter");
+		await type("jap");
+		await press("Down");
+		log.length = 0;
+		await press("Enter");
+		expect(listed()).toBeNull();
+		expect(label()).toBe("Japan");
+		expect(focused()).toBe("trigger");
+		expect(log).toEqual(['"jp":item-press', "false:item-press", '"":popup-close']);
+	});
+
 	describe("Escape", () => {
 		it("closes the popup and gives focus back to the trigger", async () => {
 			const { log, click, type, press, listed, focused } = await drawSearch();
@@ -61,6 +96,20 @@ describe("Select.Input", () => {
 			expect(focused()).toBe("input");
 		});
 
+		it("without a moment elsewhere when the list or an item is pressed", async () => {
+			const left: string[] = [];
+			const { click, act, mouse, boxOf, chosen } = await drawSearch({
+				root: several,
+				input: { onBlur: () => void left.push("blur") },
+			});
+			await click("trigger");
+			await click("item France");
+			const [x, y, width] = boxOf("list");
+			await act(() => mouse.click(x + width - 1, y));
+			expect(chosen()).toContain("France");
+			expect(left).toEqual([]);
+		});
+
 		it("while the mouse moves over the items", async () => {
 			const { click, hover, highlighted, focused } = await drawSearch();
 			await click("trigger");
@@ -86,7 +135,25 @@ describe("Select.Input", () => {
 			expect(focused()).toBe("input");
 		});
 
-		it("but not from a select in the popup that has it", async () => {
+		it("but not from another control in the popup", async () => {
+			const { click, focus, hover, focused } = await drawSearch({ nested: true });
+			await click("trigger");
+			await focus("region");
+			await hover("search");
+			expect(focused()).toBe("region");
+		});
+
+		it("but not once the popup is closed and only kept mounted", async () => {
+			const { click, press, hover, focused } = await drawSearch({
+				root: { onOpenChange: (open, details) => !open && details.preventUnmountOnClose() },
+			});
+			await click("trigger");
+			await press("Escape");
+			await hover("search");
+			expect(focused()).toBe("trigger");
+		});
+
+		it("but not from the popup of a select in it", async () => {
 			const { click, focus, press, hover, focused, linesOf } = await drawSearch({ nested: true });
 			await click("trigger");
 			await focus("region");
@@ -122,6 +189,50 @@ describe("Select.Input", () => {
 			expect(linesOf("ring")).toEqual(["?"]);
 		});
 
+		it("again once the field is pressed, though an item is too", async () => {
+			const { click, press, highlighted, linesOf } = await drawSearch();
+			await click("trigger");
+			await press("Down");
+			expect(linesOf("ring")).toEqual([":"]);
+			await click("input");
+			expect(highlighted()).toEqual(["Australia"]);
+			expect(linesOf("ring")).toEqual(["?"]);
+		});
+
+		it("again once the mouse moves over the list or the field", async () => {
+			const { click, press, hover, linesOf } = await drawSearch();
+			await click("trigger");
+			await press("Down");
+			expect(linesOf("ring")).toEqual([":"]);
+			await hover("item France");
+			expect(linesOf("ring")).toEqual(["?"]);
+			await press("Down");
+			expect(linesOf("ring")).toEqual([":"]);
+			await hover("input");
+			expect(linesOf("ring")).toEqual(["?"]);
+		});
+
+		it("not while another control in the popup has focus", async () => {
+			const { click, press, focused, linesOf } = await drawSearch({ nested: true });
+			await click("trigger");
+			expect(linesOf("ring")).toEqual(["?"]);
+			await press("Tab");
+			expect(focused()).toBe("region");
+			expect(linesOf("ring")).toEqual([":"]);
+		});
+
+		it("not after a letter typed on the trigger highlighted a match", async () => {
+			const { click, focus, type, highlighted, linesOf } = await drawSearch({
+				root: { modal: false },
+				provider: { autoHighlight: true },
+			});
+			await click("trigger");
+			await focus("trigger");
+			await type("j");
+			expect(highlighted()).toEqual(["Japan"]);
+			expect(linesOf("ring")).toEqual([":"]);
+		});
+
 		it("not after an opening by a key, which highlights an item, and again after a click", async () => {
 			const { openWith, press, click, linesOf } = await drawSearch({ value: "de" });
 			await openWith("Down");
@@ -130,6 +241,19 @@ describe("Select.Input", () => {
 			await click("trigger");
 			expect(linesOf("ring")).toEqual(["?"]);
 		});
+	});
+
+	it("takes no focus and no text while it is disabled itself", async () => {
+		const { click, focus, type, textIn, focused, label } = await drawSearch({
+			input: { disabled: true },
+		});
+		await click("trigger");
+		await focus("input");
+		expect(focused()).not.toBe("input");
+		await type("j");
+		expect(textIn("input")).toBe("");
+		await click("item France");
+		expect(label()).toBe("France");
 	});
 
 	it("takes no text while the select is disabled, and neither does Clear", async () => {

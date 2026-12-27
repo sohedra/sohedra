@@ -1,3 +1,4 @@
+import { createAttachmentKey } from "svelte/attachments";
 import { describe, expect, it } from "vitest";
 
 import type { Select } from "../../../src/index.js";
@@ -33,6 +34,13 @@ describe("A filterable Select", () => {
 		await act(() => keys.pasteBracketedText("jap"));
 		expect(textIn("input")).toBe("jap");
 		expect(found()).toEqual(["Japan"]);
+	});
+
+	it("takes a text longer than a terminal's field does by itself", async () => {
+		const { act, keys, click, textIn } = await drawSearch();
+		await click("trigger");
+		await act(() => keys.pasteBracketedText("a".repeat(5000)));
+		expect(textIn("input")).toHaveLength(5000);
 	});
 
 	it("matches an item by its `label`, not by its text", async () => {
@@ -136,6 +144,39 @@ describe("A filterable Select", () => {
 				await press("Back");
 			}
 			expect(linesOf("empty")).toBeNull();
+		});
+
+		it("is right below the field, which an empty list takes no row from", async () => {
+			const { click, type, boxOf } = await drawSearch();
+			await click("trigger");
+			await type("zz");
+			const [, y, , height] = boxOf("input");
+			expect(height).toBe(1);
+			expect(boxOf("empty").slice(1)).toEqual([y + 1, boxOf("empty")[2], 1]);
+		});
+
+		it("shows once the app takes the last match away, whose group goes too", async () => {
+			const europe = { name: "Europe", items: COUNTRIES.slice(1, 3) };
+			const { props, act, click, type, found, linesOf } = await drawSearch({
+				groups: [{ name: "Oceania", items: [COUNTRIES[0]!] }, europe],
+			});
+			await click("trigger");
+			await type("aus");
+			expect(found()).toEqual(["Oceania", "Australia"]);
+			props.groups = [{ name: "Oceania", items: [] }, europe];
+			await act();
+			expect(linesOf("empty")).toEqual(["No match"]);
+		});
+
+		it("isn't made for a moment as the popup opens", async () => {
+			const made: unknown[] = [];
+			const { click, press } = await drawSearch({
+				emptyProps: { [createAttachmentKey()]: (element: unknown) => void made.push(element) },
+			});
+			await click("trigger");
+			await press("Escape");
+			await click("trigger");
+			expect(made).toEqual([]);
 		});
 	});
 

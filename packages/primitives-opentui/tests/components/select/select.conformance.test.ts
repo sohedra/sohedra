@@ -1,5 +1,3 @@
-// The part contract, on every part of Select that renders an element. Select.Value, whose children are given the
-// value, is in select.parts.test.ts.
 import { Select } from "../../../src/index.js";
 import { describeConformance, type ConformanceSetup } from "../../conformance/conformance-part.js";
 import SelectWrapper from "./fixtures/select-wrapper.svelte";

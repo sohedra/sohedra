@@ -21,9 +21,8 @@ async function drawPlaced(props: PlacedProps = {}, size = { width: 40, height: 1
 
 describe("Select.Positioner", () => {
 	it("puts the popup below the trigger, centered on it", async () => {
-		const { at, boxOf, listed } = await drawPlaced();
+		const { boxOf, listed } = await drawPlaced();
 		expect(boxOf("popup")).toEqual([15, 5, 8, 3]);
-		expect(at()).toEqual([15, 5]);
 		expect(listed()).toEqual(["bottom", "Plan 0", "Plan 1"]);
 	});
 
@@ -55,6 +54,11 @@ describe("Select.Positioner", () => {
 			},
 		});
 		expect(at()).toEqual([18, 7]);
+	});
+
+	it("keeps it below when it just fits there", async () => {
+		const { at } = await drawPlaced({ top: 12 });
+		expect(at()).toEqual([15, 13]);
 	});
 
 	describe("without room", () => {
@@ -196,6 +200,28 @@ describe("Select.Positioner", () => {
 			});
 			await click("trigger");
 			expect([...seenAt]).toEqual(["1, 10"]);
+		});
+
+		it("on an opening with more items than the last one had, and shows nowhere else before", async () => {
+			const { setup, props, act, press, click } = await drawPlaced({
+				top: 10,
+				positioner: { side: "top" },
+			});
+			await press("Escape");
+			props.rows = 5;
+			await act();
+			const seenAt = new Set<number>();
+			setup.renderer.on("frame", () => {
+				const row = setup
+					.captureCharFrame()
+					.split("\n")
+					.findIndex((line) => line.includes("Plan 0"));
+				if (row !== -1) {
+					seenAt.add(row);
+				}
+			});
+			await click("trigger");
+			expect([...seenAt]).toEqual([5]);
 		});
 	});
 

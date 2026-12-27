@@ -70,10 +70,14 @@ export function filterTriggerKeyDown(select: SelectStore<OpenTUITypes>, event: K
 	input.focus();
 	if (isArrow) {
 		selectFilterAction(select, "navigate", event);
-	} else {
+		return true;
+	}
+	// Boundary: the element is an `<input>`. OpenTUI gives the key to the trigger alone, which had focus.
+	const field = input.renderable as InputRenderable;
+	// A disabled one took no focus, and takes no text.
+	if (field.focused) {
 		filter.modality.keyDown();
-		// Boundary: the element is an `<input>`. OpenTUI gives the key to the trigger alone, which had focus.
-		(input.renderable as InputRenderable).handleKeyPress(event);
+		field.handleKeyPress(event);
 	}
 	return true;
 }
