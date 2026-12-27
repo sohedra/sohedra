@@ -99,7 +99,7 @@
 	function onKeyDown(event: KeyEvent) {
 		const { element } = trigger;
 		if (isDisabled || !element) return;
-		if (mountedByThis && typeaheadKeyDown(menu, event)) return;
+		if (mountedByThis) typeaheadKeyDown(menu, event);
 		listTriggerKeyDown(menu, element, event);
 	}
 	function onPress(event: PressEvent) {

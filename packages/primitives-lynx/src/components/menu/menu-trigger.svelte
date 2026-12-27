@@ -92,7 +92,7 @@
 	});
 	function onkeydown(event: LynxKeyEvent) {
 		if (isDisabled || !element) return;
-		if (mountedByThis && typeaheadKeyDown(menu, event)) return;
+		if (mountedByThis) typeaheadKeyDown(menu, event);
 		listTriggerKeyDown(menu, element, event);
 	}
 	function ontap(event: PressEvent) {

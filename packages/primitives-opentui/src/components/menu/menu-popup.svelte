@@ -28,10 +28,12 @@
 	}));
 </script>
 
+<!-- No higher than the room for it: OpenTUI shrinks no box that has a width. -->
 <Part
 	bind:ref
 	state={menu.popupState(positioner)}
 	focusable
+	flexShrink={1}
 	onKeyDown={menuKeyDown(menu)}
 	onMouseMove={() => {
 		menu.listNavigation.popupPointerMove();

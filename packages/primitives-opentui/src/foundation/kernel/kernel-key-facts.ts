@@ -14,6 +14,8 @@ const KEY_NAMES: ReadonlyMap<string, string> = new Map([
 	["backspace", "Backspace"],
 	["delete", "Delete"],
 	["return", "Enter"],
+	["kpenter", "Enter"],
+	["linefeed", "Enter"],
 	["tab", "Tab"],
 	["escape", "Escape"],
 ]);

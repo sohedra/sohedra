@@ -39,7 +39,7 @@ describe("Menu.Root", () => {
 		expect(byId("Copy").attribute("accessibility-label")).toBe("Copy");
 	});
 
-	it("closes on a tap beside it, on its trigger and on Back", async () => {
+	it("closes on a tap beside it and on Back", async () => {
 		const log = await draw();
 		await tap("trigger");
 		await tap("backdrop");
