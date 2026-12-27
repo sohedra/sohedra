@@ -11,7 +11,11 @@
 </script>
 
 <script lang="ts">
-	import { Part } from "../../foundation/kernel/index.js";
+	import { watch } from "@sohedra/primitives-core/foundation/kernel";
+	import type { LynxElement } from "@sohedra/svelte-lynx";
+
+	import { attachmentProps, Part } from "../../foundation/kernel/index.js";
+	import { scrollToStart } from "../../foundation/list/index.js";
 	import { MenuRootContext } from "./menu-context.js";
 	import type { MenuListProps } from "./menu-types.js";
 
@@ -20,7 +24,22 @@
 
 	// 2. Store and context
 	// The List belongs in a Menu.Root: outside one this throws.
-	MenuRootContext.get("Menu.List");
+	const { filter } = MenuRootContext.get("Menu.List");
+
+	// 4. Own wiring
+	let list: LynxElement | null = null;
+	const attachment = attachmentProps((element) => {
+		list = element;
+		return () => (list = null);
+	});
+	// What is typed starts the list from the top.
+	watch(
+		() => filter?.query.shown,
+		() => {
+			if (filter?.query.edited) scrollToStart(list);
+		},
+		{ lazy: true },
+	);
 </script>
 
 <!-- As high as its items, up to the room the popup leaves it. -->
@@ -30,5 +49,6 @@
 	bind:ref
 	state={STATE}
 	style="flex-shrink: 1; min-height: 0"
+	{...attachment}
 	user={rest}
 />

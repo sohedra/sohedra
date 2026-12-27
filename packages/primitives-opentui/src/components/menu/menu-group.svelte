@@ -10,10 +10,17 @@
 
 <script lang="ts">
 	import { Part } from "../../foundation/kernel/index.js";
+	import { MenuFilterGroupContext, MenuRootContext } from "./menu-context.js";
 	import type { MenuGroupProps } from "./menu-types.js";
 
 	// 1. Props
 	let { ref = $bindable(null), ...rest }: MenuGroupProps = $props();
+
+	// 2. Store and context
+	const group = {};
+	MenuFilterGroupContext.set(group);
+	const filter = MenuRootContext.getOr(null)?.filter ?? null;
 </script>
 
-<Part bind:ref state={STATE} user={rest} />
+<!-- A group that the query left no items in hides, its label included. -->
+<Part bind:ref state={STATE} user={rest} hidden={filter?.matches.isGroupHidden(group)} />

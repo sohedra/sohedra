@@ -64,5 +64,6 @@
 	join={(nodeId) => menu.joinPopupTree(nodeId)}
 	defaultAnchor={atPoint?.anchor}
 	{shift}
+	lazyFlip={menu.filter ? "placement" : false}
 	{user}
 />

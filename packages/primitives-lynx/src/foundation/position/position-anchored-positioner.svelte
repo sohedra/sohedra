@@ -9,6 +9,7 @@
 	import {
 		initialPosition,
 		POSITIONER_DEFAULTS,
+		type LazyFlip,
 		type PositionerMiddlewareOptions,
 		PositionerStore,
 		type PositionPopupView,
@@ -50,6 +51,8 @@
 		defaultAnchor?: PositionerAnchor | null | undefined;
 		/** How the popup shifts into view, beyond what `collisionAvoidance` says. */
 		shift?: PositionerMiddlewareOptions["shift"];
+		/** Whether a popup that flipped stays there while it is open, though what is typed resizes it. */
+		lazyFlip?: LazyFlip | undefined;
 		/** Joins the popup tree in the popup's own way (a menu's); as any popup does when not given. */
 		join?: ((nodeId: string) => () => void) | undefined;
 		attrs: StateAttributesMapping<State>;
@@ -67,6 +70,7 @@
 		keepMounted,
 		join,
 		shift,
+		lazyFlip = false,
 		defaultAnchor,
 		attrs,
 		backdrop = false,
@@ -93,6 +97,7 @@
 			POSITIONER_DEFAULTS.collisionAvoidance,
 		rtl: direction.direction === "rtl",
 		shift,
+		lazyFlip,
 	});
 	const parentNodeId = PopupNodeContext.getOr(null);
 	const layer = PopupLayerContext.getOr(null);

@@ -7,7 +7,11 @@
 	import { MenuRadioGroupStore } from "@sohedra/primitives-core/menu";
 
 	import { Part, type LynxTypes } from "../../foundation/kernel/index.js";
-	import { MenuRadioGroupContext } from "./menu-context.js";
+	import {
+		MenuFilterGroupContext,
+		MenuRadioGroupContext,
+		MenuRootContext,
+	} from "./menu-context.js";
 	import type { MenuRadioGroupProps } from "./menu-types.js";
 
 	// 1. Props
@@ -31,12 +35,14 @@
 				(next) => (value = next),
 			),
 			labelId: sohedraId(uid, "label"),
-			filter: null,
+			filter: MenuRootContext.getOr(null)?.filter?.matches ?? null,
 		},
 	);
 	store.connect();
 	// A context holds one group whatever its value type: items read the value as unknown.
 	MenuRadioGroupContext.set(store);
+	MenuFilterGroupContext.set(store.group);
 </script>
 
-<Part bind:ref state={store.state} user={rest} />
+<!-- A group that the query left no items in hides. -->
+<Part bind:ref state={store.state} user={rest} hidden={store.group.filterHidden} />

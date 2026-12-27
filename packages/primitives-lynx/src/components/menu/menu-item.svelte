@@ -7,7 +7,7 @@
 
 	import { Part, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { MenuRootContext } from "./menu-context.js";
-	import { useMenuItemWiring } from "./menu-item-wiring.js";
+	import { useMenuItemWiring } from "./menu-item-wiring.svelte.js";
 	import type { MenuItemProps } from "./menu-types.js";
 
 	// 1. Props
@@ -30,11 +30,13 @@
 	const item = useMenuItemWiring(menu, store, () => ({ label }));
 </script>
 
-<Part
-	bind:ref
-	state={store.state}
-	accessibility-label={label}
-	{...item.props}
-	user={rest}
-	after={item.after}
-/>
+{#if item.isVisible}
+	<Part
+		bind:ref
+		state={store.state}
+		accessibility-label={label}
+		{...item.props}
+		user={rest}
+		after={item.after}
+	/>
+{/if}

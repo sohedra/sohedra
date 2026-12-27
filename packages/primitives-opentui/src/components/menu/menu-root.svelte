@@ -20,7 +20,8 @@
 	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
 	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
 	import { MenubarContext } from "../menubar/menubar-context.js";
-	import { MenuParentContext, MenuRootContext } from "./menu-context.js";
+	import { MenuFilterProviderContext, MenuParentContext, MenuRootContext } from "./menu-context.js";
+	import { useMenuFilterSubmenu } from "./menu-filter-submenu.js";
 	import type { MenuRootProps } from "./menu-types.js";
 
 	// 1. Props
@@ -52,6 +53,9 @@
 	const parent: MenuParent<OpenTUITypes> =
 		MenuParentContext.getOr(null) ?? (menubar ? { type: "menubar", menubar } : { type: undefined });
 	MenuParentContext.set(null);
+	// Menu.FilterProvider directly around makes this menu filterable, and only this one.
+	const filter = MenuFilterProviderContext.current();
+	MenuFilterProviderContext.set(null);
 	const parentNodeId = PopupNodeContext.getOr(null);
 	const deps = usePopupRootDeps(sohedraId(uid, "popup"));
 	const menu = new MenuStore<Payload, OpenTUITypes>(
@@ -81,7 +85,7 @@
 			inContextMenu: ContextMenuRootContext.getOr(null) !== null,
 			rootId: sohedraId(uid),
 			parentNodeId,
-			filter: null,
+			filter,
 			listFocus: terminalListFocus,
 		},
 	);
@@ -91,6 +95,7 @@
 
 	// 3. Shared behaviours
 	usePopupRoot(menu.popup);
+	useMenuFilterSubmenu(menu, deps.platform);
 
 	// 4. Own wiring
 	const { tree, focus } = deps.platform;

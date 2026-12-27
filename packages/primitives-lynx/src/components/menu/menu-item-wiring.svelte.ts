@@ -13,7 +13,8 @@ import {
 	mergePropsN,
 	type LynxTypes,
 } from "../../foundation/kernel/index.js";
-import { listPopupKeyDown, useListItem } from "../../foundation/list/index.js";
+import { listPopupKeyDown, useItemPress, useListItem } from "../../foundation/list/index.js";
+import { MenuFilterGroupContext } from "./menu-context.js";
 import type { MenuItemWiring, MenuItemWiringOptions } from "./menu-types.js";
 
 /** What a key on the menu's popup or on one of its items does: typing jumps to an item, others move. */
@@ -43,6 +44,21 @@ export function useMenuItemWiring(
 		composite: true,
 		selected: options().selected,
 	}));
+	const itemPress = useItemPress(() => ({ disabled: item.disabled }));
+	// In a filterable menu the item renders while the query keeps it, by its name, which is kept while it
+	// is filtered out. The input has focus: Enter in it presses the highlighted item.
+	const { filter } = menu;
+	const facts = {
+		text: () => options().label,
+		group: MenuFilterGroupContext.getOr(null),
+		retained: () => options().isRetained ?? false,
+	};
+	if (filter) {
+		// Keeps the item in the filter's matches while it is mounted.
+		$effect(() => filter.matches.join(facts));
+	}
+	const isMatched = $derived(filter === null || filter.matches.isVisible(facts));
+	const isVisible = $derived(isMatched || facts.retained());
 	const keyDown = menuKeyDown(menu);
 
 	const onkeydown = (event: LynxKeyEvent) => {
@@ -56,10 +72,16 @@ export function useMenuItemWiring(
 		props: mergePropsN([
 			listItem.props,
 			// A phone sends the page no key.
-			isPhone() ? {} : { onkeydown },
+			isPhone() || filter ? {} : { onkeydown },
 			{ ontap },
-			attachmentProps(listItem.attach),
+			attachmentProps(listItem.attach, itemPress.attach),
 		]),
-		after: button.after,
+		after: filter ? [itemPress.after, button.after, { focusable: false }] : button.after,
+		get isMatched() {
+			return isMatched;
+		},
+		get isVisible() {
+			return isVisible;
+		},
 	};
 }

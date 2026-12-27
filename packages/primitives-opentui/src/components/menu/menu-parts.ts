@@ -4,8 +4,24 @@ import MenuArrow from "./menu-arrow.svelte";
 import MenuBackdrop from "./menu-backdrop.svelte";
 import MenuCheckboxItemIndicator from "./menu-checkbox-item-indicator.svelte";
 import MenuCheckboxItem from "./menu-checkbox-item.svelte";
+import MenuClear from "./menu-clear.svelte";
+import MenuEmpty from "./menu-empty.svelte";
+import MenuFilterProvider from "./menu-filter-provider.svelte";
+import type {
+	MenuClearProps,
+	MenuClearState,
+	MenuEmptyProps,
+	MenuEmptyState,
+	MenuFilterProviderChangeEventDetails,
+	MenuFilterProviderChangeEventReason,
+	MenuFilterProviderProps,
+	MenuFilterProviderState,
+	MenuInputProps,
+	MenuInputState,
+} from "./menu-filter-types.js";
 import MenuGroupLabel from "./menu-group-label.svelte";
 import MenuGroup from "./menu-group.svelte";
+import MenuInput from "./menu-input.svelte";
 import MenuItem from "./menu-item.svelte";
 import MenuList from "./menu-list.svelte";
 import MenuPopup from "./menu-popup.svelte";
@@ -223,3 +239,51 @@ export declare namespace List {
 /** A separator element accessible to screen readers. Renders a `<box>` element. */
 export { Separator } from "../separator/separator-parts.js";
 export { createMenuHandle as createHandle, MenuHandle as Handle };
+
+/**
+ * Enables filtering for the menu it wraps. Add `Menu.Input` to the popup and place its items in
+ * `Menu.List`. Doesn't render its own element.
+ */
+export const FilterProvider = MenuFilterProvider;
+export declare namespace FilterProvider {
+	export type State = MenuFilterProviderState;
+	export type Props = MenuFilterProviderProps;
+	export type ChangeEventReason = MenuFilterProviderChangeEventReason;
+	export type ChangeEventDetails = MenuFilterProviderChangeEventDetails;
+}
+
+/**
+ * A search field that filters the menu items. Requires the menu to be wrapped in
+ * `Menu.FilterProvider`. Renders an `<input>` element.
+ */
+export const Input = MenuInput;
+export declare namespace Input {
+	export type State = MenuInputState;
+	export type Props = MenuInputProps;
+}
+
+/**
+ * A button that clears the input text. Requires the menu to be wrapped in `Menu.FilterProvider`.
+ * Renders a `<box>` element when the input has text.
+ */
+export const Clear = MenuClear;
+export declare namespace Clear {
+	export type State = MenuClearState;
+	export type Props = MenuClearProps;
+}
+
+/**
+ * A message shown when the menu has no matching items. Requires the menu to be wrapped in
+ * `Menu.FilterProvider`. Renders a `<box>` element.
+ */
+export const Empty = MenuEmpty;
+export declare namespace Empty {
+	export type State = MenuEmptyState;
+	export type Props = MenuEmptyProps;
+}
+
+/**
+ * Returns text filters for a filterable select's `filter`: by default they ignore case, accents
+ * and punctuation.
+ */
+export { useTextFilter as useFilter } from "../../foundation/filter/index.js";

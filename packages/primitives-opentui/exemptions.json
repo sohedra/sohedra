@@ -2,7 +2,8 @@
 	"mirror": {
 		"src/components/combobox/combobox-field.svelte.ts": "The web's hidden input does this work, which neither platform has.",
 		"src/components/combobox/combobox-marks.ts": "A page asks the DOM for the row or the button around an element.",
-		"src/components/menu/menu-item-wiring.ts": "The web's holds state, so it is menu-item-wiring.svelte.ts.",
+		"src/components/menu/menu-filter-submenu.ts": "The web's holds state, so it is menu-filter-submenu.svelte.ts.",
+		"src/components/menu/menu-filter.ts": "The web's holds state, so it is menu-filter.svelte.ts.",
 		"src/components/password-field/password-field-mask.ts": "Only a terminal has no password field of its own.",
 		"src/components/select/select-filter.ts": "The web's holds state, so it is select-filter.svelte.ts.",
 		"src/components/select/select-keys.ts": "Keys reach only what has focus, so the popup and each item hand them on; a page's bubble.",
@@ -116,7 +117,10 @@
 			"part:radio-group": "Menu's items toggle, choose and open submenus together: menu-checkbox-item and menu-submenu-root, and the part contract in menu.conformance.",
 			"part:radio-item": "Menu's items toggle, choose and open submenus together: menu-checkbox-item and menu-submenu-root, and the part contract in menu.conformance.",
 			"part:radio-item-indicator": "Menu's items toggle, choose and open submenus together: menu-checkbox-item and menu-submenu-root, and the part contract in menu.conformance.",
-			"part:submenu-trigger": "Menu's items toggle, choose and open submenus together: menu-checkbox-item and menu-submenu-root, and the part contract in menu.conformance."
+			"part:submenu-trigger": "Menu's items toggle, choose and open submenus together: menu-checkbox-item and menu-submenu-root, and the part contract in menu.conformance.",
+			"part:clear": "Menu.Input's tests cover the parts that filter together: menu-input.",
+			"part:empty": "Menu.Input's tests cover the parts that filter together: menu-input.",
+			"part:filter-provider": "Menu.Input's tests cover the parts that filter together: menu-input."
 		},
 		"meter": {
 			"part:root": "Meter's parts show one value together: meter.reactivity, and the part contract in meter.conformance.",

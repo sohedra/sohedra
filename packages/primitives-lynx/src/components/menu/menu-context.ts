@@ -4,6 +4,7 @@ import type { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup
 import type { PositionerStore } from "@sohedra/primitives-core/foundation/position";
 import type {
 	MenuCheckedItemView,
+	MenuFilterProviderView,
 	MenuParent,
 	MenuRadioGroupView,
 	MenuRootView,
@@ -35,3 +36,15 @@ export const MenuCheckboxItemContext = defineContext<MenuCheckedItemView>("Menu.
 
 /** The Menu.RadioItem an indicator sits in. */
 export const MenuRadioItemContext = defineContext<MenuCheckedItemView>("Menu.RadioItem");
+
+/**
+ * The Menu.FilterProvider directly around a Root: the provider sets its props and query binding, and the
+ * Root it wraps takes them and sets `null`, so a submenu inside stays plain.
+ */
+export const MenuFilterProviderContext = defineContext<MenuFilterProviderView<LynxTypes> | null>(
+	"Menu.FilterProvider",
+	{ fallback: null },
+);
+
+/** The group an item sits in, which hides once a filter leaves none of its items. */
+export const MenuFilterGroupContext = defineContext<object>("Menu.Group");

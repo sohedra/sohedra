@@ -62,5 +62,6 @@
 	join={(nodeId) => menu.joinPopupTree(nodeId)}
 	defaultAnchor={atPoint && { cursorBox: { ...atPoint.anchor, width: 1, height: 1 } }}
 	{shift}
+	lazyFlip={menu.filter ? "placement" : false}
 	{user}
 />

@@ -30,7 +30,8 @@
 	import { PopupNodeContext, PopupTreeContext } from "../../foundation/popup-base/index.js";
 	import { usePopupTrigger } from "../../foundation/popup/index.js";
 	import { MenuRootContext } from "./menu-context.js";
-	import { useMenuItemWiring } from "./menu-item-wiring.js";
+	import { menuFilterSubmenuKeyDown, useMenuFilterSubmenuKeys } from "./menu-filter-submenu.js";
+	import { useMenuItemWiring } from "./menu-item-wiring.svelte.js";
 	import type { MenuSubmenuTriggerProps } from "./menu-types.js";
 
 	// 1. Props
@@ -57,7 +58,13 @@
 	const parentMenu = submenu.parent.store;
 	const { events } = usePlatform();
 	const store = new MenuSubmenuTriggerStore<OpenTUITypes>(
-		() => ({ disabled: disabledProp, openOnHover, matched: true }),
+		() => ({
+			disabled: disabledProp,
+			openOnHover,
+			get matched() {
+				return item.isMatched;
+			},
+		}),
 		{
 			submenu,
 			parent: parentMenu,
@@ -74,7 +81,10 @@
 
 	// 3. Shared behaviours
 	// An item of the parent menu's list.
-	const item = useMenuItemWiring(parentMenu, store.item, () => ({ label }));
+	const item = useMenuItemWiring(parentMenu, store.item, () => ({
+		label,
+		isRetained: submenu.popup.mounted,
+	}));
 	const hoverOpens = $derived(store.hoverOpens);
 	const trigger = usePopupTrigger<
 		MenuRootView<OpenTUITypes>,
@@ -125,6 +135,12 @@
 	/** A key that opens the submenu, or types in it; any other is the parent menu's. */
 	function onKeyDown(event: KeyEvent) {
 		if (disabled || !ref) return;
+		if (submenu!.filter) {
+			if (menuFilterSubmenuKeyDown(submenu!, ref, event)) {
+				makeEventPreventable(event).preventSohedraHandler();
+			}
+			return;
+		}
 		// Typing with the submenu open looks for one of its items.
 		const isTyped = submenu!.popup.open && typeaheadKeyDown(submenu!, event);
 		const isOpening = listTriggerKeyDown(submenu!, ref, event);
@@ -134,6 +150,7 @@
 	$effect(() => submenu.popup.setPointerBlock(true));
 	const own = mergePropsN([
 		item.props,
+		useMenuFilterSubmenuKeys(onKeyDown),
 		trigger.props,
 		{
 			onKeyDown,
@@ -149,4 +166,6 @@
 	]);
 </script>
 
-<Part bind:ref state={store.state} {...own} {id} user={rest} after={item.after} />
+{#if item.isVisible}
+	<Part bind:ref state={store.state} {...own} {id} user={rest} after={item.after} />
+{/if}

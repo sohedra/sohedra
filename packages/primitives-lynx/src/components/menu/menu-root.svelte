@@ -19,7 +19,8 @@
 	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
 	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
 	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
-	import { MenuParentContext, MenuRootContext } from "./menu-context.js";
+	import { MenuFilterProviderContext, MenuParentContext, MenuRootContext } from "./menu-context.js";
+	import { useMenuFilterSubmenu } from "./menu-filter-submenu.js";
 	import type { MenuRootProps } from "./menu-types.js";
 
 	// 1. Props
@@ -48,6 +49,9 @@
 	// descendants start afresh.
 	const parent: MenuParent<LynxTypes> = MenuParentContext.getOr(null) ?? { type: undefined };
 	MenuParentContext.set(null);
+	// Menu.FilterProvider directly around makes this menu filterable, and only this one.
+	const filter = MenuFilterProviderContext.current();
+	MenuFilterProviderContext.set(null);
 	const parentNodeId = PopupNodeContext.getOr(null);
 	const deps = usePopupRootDeps(sohedraId(uid, "popup"));
 	const menu = new MenuStore<Payload, LynxTypes>(
@@ -77,7 +81,7 @@
 			inContextMenu: ContextMenuRootContext.getOr(null) !== null,
 			rootId: sohedraId(uid),
 			parentNodeId,
-			filter: null,
+			filter,
 			listFocus: lynxListFocus,
 		},
 	);
@@ -87,6 +91,7 @@
 
 	// 3. Shared behaviours
 	usePopupRoot(menu.popup);
+	useMenuFilterSubmenu(menu, deps.platform);
 
 	// 4. Own wiring
 	const { tree, focus } = deps.platform;

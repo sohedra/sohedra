@@ -9,7 +9,7 @@
 	import type { PressEvent } from "../../foundation/button/index.js";
 	import { mergePropsN, Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { MenuRadioGroupContext, MenuRadioItemContext, MenuRootContext } from "./menu-context.js";
-	import { useMenuItemWiring } from "./menu-item-wiring.js";
+	import { useMenuItemWiring } from "./menu-item-wiring.svelte.js";
 	import type { MenuRadioItemProps } from "./menu-types.js";
 
 	// 1. Props
@@ -47,4 +47,6 @@
 	const own = mergePropsN([item.props, { onPress }]);
 </script>
 
-<Part bind:ref state={store.state} {...own} user={rest} after={item.after} />
+{#if item.isVisible}
+	<Part bind:ref state={store.state} {...own} user={rest} after={item.after} />
+{/if}

@@ -9,6 +9,9 @@
 </script>
 
 <script lang="ts">
+	import type { ScrollBoxRenderable } from "@opentui/core";
+	import { watch } from "@sohedra/primitives-core/foundation/kernel";
+
 	import { Part } from "../../foundation/kernel/index.js";
 	import { MenuRootContext } from "./menu-context.js";
 	import type { MenuListProps } from "./menu-types.js";
@@ -18,8 +21,29 @@
 
 	// 2. Store and context
 	// The List belongs in a Menu.Root: outside one this throws.
-	MenuRootContext.get("Menu.List");
+	const { filter } = MenuRootContext.get("Menu.List");
+
+	// 4. Own wiring
+	// What is typed starts the list from the top.
+	watch(
+		() => filter?.query.shown,
+		() => {
+			// Boundary: the element is a scrollbox, or what a `render` snippet put in its place.
+			const scroller = ref?.renderable as Partial<ScrollBoxRenderable> | undefined;
+			if (filter?.query.edited && scroller?.scrollTop) scroller.scrollTop = 0;
+		},
+		{ lazy: true },
+	);
 </script>
 
-<!-- As high as its items, up to the room there is: OpenTUI shrinks no box that has a width. -->
-<Part tag="scrollbox" bind:ref state={STATE} focusable={false} flexShrink={1} user={rest} />
+<!-- As high as its items, up to the room there is: OpenTUI shrinks no box that has a width. In a
+     filterable menu a press on it leaves focus with the input. -->
+<Part
+	tag="scrollbox"
+	bind:ref
+	state={STATE}
+	focusable={false}
+	flexShrink={1}
+	onMouseDown={(event) => filter && event.preventDefault()}
+	user={rest}
+/>

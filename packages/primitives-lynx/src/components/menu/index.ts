@@ -17,6 +17,20 @@ export {
 } from "./menu-attributes.js";
 export * as Menu from "./menu-parts.js";
 export type {
+	MenuClearProps,
+	MenuClearState,
+	MenuEmptyProps,
+	MenuEmptyState,
+	MenuFilterProviderChangeEventDetails,
+	MenuFilterProviderChangeEventReason,
+	MenuFilterProviderProps,
+	MenuFilterProviderState,
+	MenuInputProps,
+	MenuInputState,
+	MenuFilter,
+	MenuFilterOptions,
+} from "./menu-filter-types.js";
+export type {
 	MenuArrowProps,
 	MenuArrowState,
 	MenuBackdropProps,

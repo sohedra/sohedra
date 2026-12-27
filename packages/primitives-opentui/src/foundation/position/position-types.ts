@@ -6,6 +6,7 @@ import type {
 	OffsetFunction,
 	Padding,
 	PositionedPopupView,
+	PlaceRequest,
 	PositionerMiddlewareOptions,
 	Side,
 } from "@sohedra/primitives-core/foundation/position";
@@ -127,7 +128,7 @@ export interface PositionerPopupView extends Pick<
 /** What `usePositioner` is told, live. */
 export interface PositionerOptions {
 	/** Where the popup goes: core's placement options, with their defaults filled in. */
-	readonly placement: PositionerMiddlewareOptions;
+	readonly placement: PositionerMiddlewareOptions & Pick<PlaceRequest, "lazyFlip">;
 	/** What it is placed against, when that isn't the popup's own anchor. */
 	readonly anchor: PositionerAnchor | null | undefined;
 	/** Whether the popup stops following the anchor's layout shifts. */

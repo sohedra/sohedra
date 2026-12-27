@@ -8,6 +8,7 @@
 <script lang="ts" generics="State extends object">
 	import {
 		initialPosition,
+		type LazyFlip,
 		type PositionerMiddlewareOptions,
 		PositionerStore,
 		type PositionPopupView,
@@ -41,6 +42,8 @@
 		capsHeight?: boolean | undefined;
 		/** How the popup shifts into view, beyond what `collisionAvoidance` says. */
 		shift?: PositionerMiddlewareOptions["shift"];
+		/** Whether a popup that flipped stays there while it is open, though what is typed resizes it. */
+		lazyFlip?: LazyFlip | undefined;
 		/** Joins the popup tree in the popup's own way (a menu's); as any popup does when not given. */
 		join?: ((nodeId: string) => () => void) | undefined;
 		/**
@@ -64,6 +67,7 @@
 		keepMounted,
 		join,
 		shift,
+		lazyFlip = false,
 		capsHeight = false,
 		defaultAnchor,
 		backdrop = false,
@@ -91,6 +95,7 @@
 			TERMINAL_DEFAULTS.collisionAvoidance,
 		rtl: direction.direction === "rtl",
 		shift,
+		lazyFlip,
 	});
 	const parentNodeId = PopupNodeContext.getOr(null);
 	// A popup without a tree (a tooltip) isn't a node: popups nested in it join the enclosing one.

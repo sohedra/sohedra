@@ -1,4 +1,5 @@
 import {
+	keepsPlacement,
 	place,
 	type PlaceRequest,
 	type PositionerStore,
@@ -51,11 +52,14 @@ export function usePositioner(
 	let placedAt: PositionerAnchor | null = $state.raw(null);
 	/** Where the element around the popup is on the screen: a place there counts from it. */
 	let origin = $state.raw({ x: 0, y: 0 });
+	/** Where the popup flipped to, which it keeps while it is open. */
+	let kept: string | null = null;
 	/** The newest placement request; a placement in flight takes it when it runs again. */
 	let latest: (PlaceRequest & { readonly anchor: PositionerAnchor }) | null = null;
 
 	// The popup's position, kept in step with those facts, the anchor and the placement props.
 	$effect(() => {
+		if (!popup.mounted) kept = null;
 		if (!popup.mounted || !element || !target || facts === null) return;
 		latest = { ...placement, anchor: target, floating: element, strategy: "absolute" };
 		const arrow = positioner.arrowElement;
@@ -80,12 +84,15 @@ export function usePositioner(
 				if (!popup.mounted || !request) return;
 				const { around } = options();
 				const [placed, box] = await Promise.all([
-					place(request, positionMeasure(arrow)),
+					place({ ...request, kept }, positionMeasure(arrow)),
 					around ? screenBox(around) : origin,
 				]).catch(() => []);
 				// An answer for the trigger before this one, which the popup left meanwhile, places nothing.
 				if (placed && box && popup.mounted && latest?.anchor === request.anchor) {
 					placedAt = request.anchor;
+					if (keepsPlacement(request.lazyFlip ?? false, placed.requested, placed.rendered)) {
+						kept = placed.rendered;
+					}
 					if (box.x !== origin.x || box.y !== origin.y) origin = { x: box.x, y: box.y };
 					if (!samePosition(positioner.position, placed.position)) {
 						positioner.setPosition(placed.position);

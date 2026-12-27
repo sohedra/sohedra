@@ -1,11 +1,11 @@
 // The wiring every menu item shares: its place in the menu's list, button semantics, closing the menu
 // tree on a press, and the menu's keys, which reach only what has focus.
-import type { KeyEvent, MouseEvent } from "@opentui/core";
+import type { KeyEvent, MouseEvent, Renderable } from "@opentui/core";
 import { makeEventPreventable } from "@sohedra/primitives-core/foundation/kernel";
 import type { MenuItemStore, MenuRootView } from "@sohedra/primitives-core/menu";
 
 import { type PressEvent, useButton } from "../../foundation/button/index.js";
-import { typeaheadKeyDown } from "../../foundation/collection/index.js";
+import { textOf, typeaheadKeyDown } from "../../foundation/collection/index.js";
 import { onMouseArrival } from "../../foundation/hover/index.js";
 import {
 	attachmentProps,
@@ -13,7 +13,8 @@ import {
 	mergePropsN,
 	type OpenTUITypes,
 } from "../../foundation/kernel/index.js";
-import { listPopupKeyDown, useListItem } from "../../foundation/list/index.js";
+import { listPopupKeyDown, useItemPress, useListItem } from "../../foundation/list/index.js";
+import { MenuFilterGroupContext } from "./menu-context.js";
 import type { MenuItemWiring, MenuItemWiringOptions } from "./menu-types.js";
 
 /** What a key on the menu's popup or on one of its items does: typing jumps to an item, others move. */
@@ -44,6 +45,27 @@ export function useMenuItemWiring(
 		focusableWhenDisabled: true,
 		composite: true,
 	}));
+	/** The item's name: its `label`, else the text it shows. */
+	const shownText = () => {
+		// Boundary: an attached element has its renderable.
+		const box = (entry.element?.renderable ?? null) as Renderable | null;
+		return options().label ?? (box ? textOf(box) : undefined);
+	};
+	const itemPress = useItemPress(() => ({ disabled: item.disabled }));
+	// In a filterable menu the item renders while the query keeps it, by its name, which is kept while it
+	// is filtered out. The input has focus: Enter in it presses the highlighted item.
+	const { filter } = menu;
+	const facts = {
+		text: shownText,
+		group: MenuFilterGroupContext.getOr(null),
+		retained: () => options().isRetained ?? false,
+	};
+	if (filter) {
+		// Keeps the item in the filter's matches while it is mounted.
+		$effect(() => filter.matches.join(facts));
+	}
+	const isMatched = $derived(filter === null || filter.matches.isVisible(facts));
+	const isVisible = $derived(isMatched || facts.retained());
 	const keyDown = menuKeyDown(menu);
 
 	const onKeyDown = (event: KeyEvent) => {
@@ -57,14 +79,20 @@ export function useMenuItemWiring(
 		props: mergePropsN([
 			listItem.props,
 			{
-				onKeyDown,
+				onKeyDown: filter ? undefined : onKeyDown,
 				onPress,
 				// The mouse on another item closes the menu's other submenus.
 				onMouseMove: (event: MouseEvent) =>
 					onMouseArrival(entry.element, event, () => item.hovered(entry.element)),
 			},
-			attachmentProps(listItem.attach),
+			attachmentProps(listItem.attach, itemPress.attach),
 		]),
-		after: button.after,
+		after: filter ? [itemPress.after, button.after, { focusable: false }] : button.after,
+		get isMatched() {
+			return isMatched;
+		},
+		get isVisible() {
+			return isVisible;
+		},
 	};
 }

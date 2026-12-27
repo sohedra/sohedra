@@ -42,5 +42,6 @@
 	attrs={popupStateMapping}
 	defaultAnchor={combobox.positionerAnchor}
 	backdrop={combobox.internalBackdropMounted}
+	lazyFlip="placement"
 	{user}
 />

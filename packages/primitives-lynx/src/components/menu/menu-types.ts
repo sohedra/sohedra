@@ -25,12 +25,17 @@ import type {
 	MenuRootChangeEventDetails as PlatformMenuRootChangeEventDetails,
 	MenuRootHighlightEventDetails as PlatformMenuRootHighlightEventDetails,
 } from "@sohedra/primitives-core/menu";
-import type { LynxElement, LynxElements } from "@sohedra/svelte-lynx";
+import type { LynxElement, LynxElements, LynxKeyEvent } from "@sohedra/svelte-lynx";
 import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent } from "svelte";
 
 import type { PressableAttributes } from "../../foundation/button/index.js";
 import type { FocusTarget } from "../../foundation/focus/index.js";
-import type { LynxTypes, Props, SohedraComponentProps } from "../../foundation/kernel/index.js";
+import type {
+	LynxTypes,
+	Props,
+	PropsInput,
+	SohedraComponentProps,
+} from "../../foundation/kernel/index.js";
 import type { AnchoredPositionerProps } from "../../foundation/position/index.js";
 
 export type {
@@ -263,8 +268,8 @@ export interface MenuViewportProps extends SohedraComponentProps<
 /** The props every item kind shares. */
 interface MenuItemSharedProps {
 	/**
-	 * The item's name, for a screen reader and for typing to jump to it on a desktop. Without one a
-	 * screen reader reads the text inside, and typing doesn't find the item.
+	 * The item's name, for a screen reader and for a filter and typing on a desktop to find it. Without one a
+	 * screen reader reads the text inside, and neither finds the item.
 	 */
 	label?: string | undefined;
 }
@@ -475,11 +480,20 @@ export interface MenuItemWiringOptions {
 	readonly label: string | undefined;
 	/** Whether the item is ticked, which a screen reader says. */
 	readonly selected?: boolean | undefined;
+	/** Whether the item stays while a query drops it: a submenu trigger, while its submenu is there. */
+	readonly isRetained?: boolean | undefined;
 }
 
 /** What `useMenuItemWiring` returns, for the item's element. */
 export interface MenuItemWiring {
 	readonly props: Props;
 	/** For `Part`'s `after`: the item's button semantics. */
-	readonly after: (merged: Props) => Props;
+	readonly after: PropsInput | readonly PropsInput[];
+	/** Whether a filterable menu's query keeps the item. */
+	readonly isMatched: boolean;
+	/** Whether the item renders: it matches, or stays. */
+	readonly isVisible: boolean;
 }
+
+/** What a key does on a submenu trigger. A filterable menu's input sends it the keys, as it has no focus there. */
+export type MenuTriggerKeyHandler = (event: LynxKeyEvent) => void;

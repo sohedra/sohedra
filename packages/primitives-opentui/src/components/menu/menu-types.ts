@@ -1,3 +1,4 @@
+import type { KeyEvent } from "@opentui/core";
 import type {
 	MenuArrowState,
 	MenuBackdropState,
@@ -30,7 +31,12 @@ import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent }
 
 import type { PressableAttributes } from "../../foundation/button/index.js";
 import type { FocusTarget } from "../../foundation/focus/index.js";
-import type { OpenTUITypes, Props, SohedraComponentProps } from "../../foundation/kernel/index.js";
+import type {
+	OpenTUITypes,
+	Props,
+	PropsInput,
+	SohedraComponentProps,
+} from "../../foundation/kernel/index.js";
 import type { AnchoredPositionerProps } from "../../foundation/position/index.js";
 
 export type {
@@ -283,7 +289,7 @@ export interface MenuViewportProps extends SohedraComponentProps<
 /** The props every item kind shares. */
 interface MenuItemSharedProps {
 	/**
-	 * The text that typing matches to jump to the item. The text it shows when not given.
+	 * The text that typing matches to jump to the item, and that a filter matches. The text it shows when not given.
 	 */
 	label?: string | undefined;
 }
@@ -509,11 +515,20 @@ export interface MenuListProps extends SohedraComponentProps<
 export interface MenuItemWiringOptions {
 	/** The `label` prop. */
 	readonly label: string | undefined;
+	/** Whether the item stays while a query drops it: a submenu trigger, while its submenu is there. */
+	readonly isRetained?: boolean | undefined;
 }
 
 /** What `useMenuItemWiring` returns, for the item's element. */
 export interface MenuItemWiring {
 	readonly props: Props;
 	/** For `Part`'s `after`: the item's button semantics. */
-	readonly after: (merged: Props) => Props;
+	readonly after: PropsInput | readonly PropsInput[];
+	/** Whether a filterable menu's query keeps the item. */
+	readonly isMatched: boolean;
+	/** Whether the item renders: it matches, or stays. */
+	readonly isVisible: boolean;
 }
+
+/** What a key does on a submenu trigger. A filterable menu's input sends it the keys, as it has no focus there. */
+export type MenuTriggerKeyHandler = (event: KeyEvent) => void;

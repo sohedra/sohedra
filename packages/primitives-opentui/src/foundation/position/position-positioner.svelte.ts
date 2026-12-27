@@ -1,5 +1,6 @@
 import type { Renderable } from "@opentui/core";
 import {
+	keepsPlacement,
 	place,
 	type PositionerStore,
 	samePosition,
@@ -27,11 +28,15 @@ export function usePositioner(
 	/** Where the box around the popup is: a place on the screen counts from it. */
 	let origin = $state.raw({ x: 0, y: 0 });
 
+	/** Where the popup flipped to, which it keeps while it is open. */
+	let kept: string | null = null;
+
 	// The popup is placed against its anchor while mounted, again on each resize the watch reports
 	// and whenever a placement prop or the arrow changes.
 	$effect(() => {
 		const target = options().anchor ?? popup.anchorElement;
 		const arrow = positioner.arrowElement;
+		if (!popup.mounted) kept = null;
 		if (!popup.mounted || !element || !target) return;
 		const request = {
 			...options().placement,
@@ -45,8 +50,10 @@ export function usePositioner(
 		const update = () => {
 			// Not laid out yet: its first size places it, before it is drawn anywhere.
 			if (box.width === 0 || box.height === 0) return;
-			void place(request, positionMeasure(renderer, arrow)).then(({ position }) => {
+			const placed = place({ ...request, kept }, positionMeasure(renderer, arrow));
+			void placed.then(({ position, requested, rendered }) => {
 				if (!live) return;
+				if (keepsPlacement(request.lazyFlip ?? false, requested, rendered)) kept = rendered;
 				const around = box.parent as Renderable | null;
 				origin = { x: around?.screenX ?? 0, y: around?.screenY ?? 0 };
 				if (!samePosition(positioner.position, position)) positioner.setPosition(position);

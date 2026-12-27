@@ -14,7 +14,7 @@
 	import { mergePropsN, Part, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { menuCheckedStateMapping } from "./menu-attributes.js";
 	import { MenuCheckboxItemContext, MenuRootContext } from "./menu-context.js";
-	import { useMenuItemWiring } from "./menu-item-wiring.js";
+	import { useMenuItemWiring } from "./menu-item-wiring.svelte.js";
 	import type { MenuCheckboxItemProps } from "./menu-types.js";
 
 	// 1. Props
@@ -60,12 +60,14 @@
 	const own = mergePropsN([item.props, { ontap }]);
 </script>
 
-<Part
-	bind:ref
-	state={store.state}
-	attrs={menuCheckedStateMapping}
-	accessibility-label={label}
-	{...own}
-	user={rest}
-	after={item.after}
-/>
+{#if item.isVisible}
+	<Part
+		bind:ref
+		state={store.state}
+		attrs={menuCheckedStateMapping}
+		accessibility-label={label}
+		{...own}
+		user={rest}
+		after={item.after}
+	/>
+{/if}

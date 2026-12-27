@@ -6,7 +6,7 @@
 	import { isPhone, Part } from "../../foundation/kernel/index.js";
 	import { popupTransitionStateMapping, usePopupElement } from "../../foundation/popup/index.js";
 	import { MenuPositionerContext, MenuRootContext } from "./menu-context.js";
-	import { menuKeyDown } from "./menu-item-wiring.js";
+	import { menuKeyDown } from "./menu-item-wiring.svelte.js";
 	import type { MenuPopupProps } from "./menu-types.js";
 
 	// 1. Props
@@ -16,20 +16,29 @@
 	const menu = MenuRootContext.get("Menu.Popup");
 	const positioner = MenuPositionerContext.get("Menu.Popup");
 	const rules = $derived(menu.parentRules);
+	const { filter } = menu;
+	// A submenu of a filterable menu returns focus to that menu's input, unless both close.
+	const parentInput = $derived(
+		!isPhone() && menu.parent.type === "menu" && menu.parent.store.popup.open
+			? menu.returnFocusTarget
+			: undefined,
+	);
 
 	// 3. Shared behaviours
 	// A key that opened the menu highlights an item, which takes focus itself. A menu with a trigger
 	// returns focus as it closes, else its parent decides.
 	const element = usePopupElement(menu.popup, () => ({
-		initialFocus: rules.takesFocus,
+		// A phone's keyboard would open for the input.
+		initialFocus: filter && !isPhone() ? filter.inputElement : rules.takesFocus,
 		finalFocus:
 			finalFocus ??
+			parentInput ??
 			(menu.popup.activeTriggerElement !== null || rules.returnsFocus(menu.popup.openChangeReason)),
 	}));
 
 	// 4. Own wiring
 	// A phone sends the page no key.
-	const keys = isPhone() ? {} : { onkeydown: menuKeyDown(menu) };
+	const keys = isPhone() || filter ? {} : { onkeydown: menuKeyDown(menu) };
 </script>
 
 <!-- No higher than the room for it, which a Menu.List in it gives way to. Visible overflow, so the

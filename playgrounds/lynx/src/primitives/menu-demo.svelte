@@ -85,7 +85,59 @@
 	</Menu.Portal>
 </Menu.Root>
 
+<Menu.FilterProvider>
+	<Menu.Root>
+		<Menu.Trigger style={button}><text>Find a command</text></Menu.Trigger>
+		<Menu.Portal>
+			<Menu.Backdrop style={dim} />
+			<Menu.Positioner align="start" sideOffset={6}>
+				<Menu.Popup style={popup}>
+					<Menu.Input placeholder="Search" class="menu-search" />
+					<Menu.Clear style={item}><text>Clear</text></Menu.Clear>
+					<Menu.Empty><text style={item}>No such command</text></Menu.Empty>
+					<Menu.List>
+						{#each { length: 30 }, index (index)}
+							<Menu.Item
+								label={`Command ${index + 1}`}
+								style={item}
+								ontap={() => (last = `Command ${index + 1}`)}
+								><text>Command {index + 1}</text></Menu.Item
+							>
+						{/each}
+						<Menu.FilterProvider>
+							<Menu.SubmenuRoot>
+								<Menu.SubmenuTrigger label="Color" style={row}
+									><text>Color</text><text>›</text></Menu.SubmenuTrigger
+								>
+								<Menu.Portal>
+									<Menu.Positioner>
+										<Menu.Popup style={`${popup}; background-color: #fef3c7`}>
+											<Menu.Input placeholder="Find a color" class="menu-search" />
+											<Menu.List>
+												{#each ["Amber", "Blue", "Coral"] as name (name)}
+													<Menu.Item label={name} style={item} ontap={() => (last = name)}
+														><text>{name}</text></Menu.Item
+													>
+												{/each}
+											</Menu.List>
+										</Menu.Popup>
+									</Menu.Positioner>
+								</Menu.Portal>
+							</Menu.SubmenuRoot>
+						</Menu.FilterProvider>
+					</Menu.List>
+				</Menu.Popup>
+			</Menu.Positioner>
+		</Menu.Portal>
+	</Menu.Root>
+</Menu.FilterProvider>
+
 <style>
+	:global(.menu-search) {
+		width: 200px;
+		height: 44px;
+		padding: 0 20px;
+	}
 	:global(.menu-item.ui-disabled) {
 		opacity: 0.4;
 	}
