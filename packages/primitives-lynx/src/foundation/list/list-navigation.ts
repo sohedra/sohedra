@@ -20,6 +20,11 @@ export const lynxListFocus: ListFocus<LynxTypes> = {
 	},
 };
 
+/** Scrolls `list`, a scroll-view, to its start. Android scrolls nowhere without an `index`. */
+export function scrollToStart(list: LynxElement | null): void {
+	list?.invoke("scrollTo", { index: 0, smooth: false }).catch(() => {});
+}
+
 /** Applies what a key on the list returned: moves focus where it says. */
 function applyKeyResult(store: ListView, result: ListKeyResult<LynxTypes>) {
 	const { focus } = result;
