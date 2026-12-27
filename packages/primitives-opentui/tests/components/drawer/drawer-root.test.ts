@@ -79,7 +79,7 @@ describe("Drawer.Root", () => {
 	});
 
 	it.each([true, false])("is drawn nowhere before it is placed, kept mounted: %s", async (kept) => {
-		const { setup, press } = await draw({ keepMounted: kept, snapPoints: [6, 1], popup: {} });
+		const { setup, press } = await draw({ keepMounted: kept, snapPoints: [6, 1] });
 		/** The row of the popup in each frame that shows it. */
 		const drawnAt = new Set<number>();
 		setup.renderer.on("frame", () => {
@@ -89,7 +89,7 @@ describe("Drawer.Root", () => {
 		});
 		await press("trigger");
 		await press("title");
-		expect([...drawnAt]).toEqual([19]);
+		expect([...drawnAt]).toEqual([18]);
 	});
 
 	it("keeps the opacity it was given", async () => {
