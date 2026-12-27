@@ -3,12 +3,13 @@
   An individual chip that represents a value in a multiselectable input. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import type { KeyEvent, Renderable } from "@opentui/core";
+	import type { InputRenderable, KeyEvent, Renderable } from "@opentui/core";
 	import {
 		chipFocusAfterMove,
 		comboboxChipMove,
 		ComboboxChipStore,
 	} from "@sohedra/primitives-core/combobox";
+	import { isTypingKey } from "@sohedra/primitives-core/foundation/filter";
 	import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foundation/kernel";
 	import { flushSync } from "svelte";
 
@@ -68,7 +69,12 @@
 		event.preventDefault();
 		event.stopPropagation();
 		const target = next === undefined ? combobox.elements.input : chips.elementAt(next);
-		if (target) target.focus();
+		target?.focus();
+		// OpenTUI hands a key to what had focus as it came: the input gets a typed character from here.
+		if (next === undefined && isTypingKey(key)) {
+			// Boundary: the element is an `<input>`, or what a `render` snippet put in its place.
+			(target?.renderable as Partial<InputRenderable> | undefined)?.insertText?.(key.key);
+		}
 	}
 	const attachments = attachmentProps(
 		attachCollectionItem(chip.entry, () => ({ disabled: false, label: undefined })),

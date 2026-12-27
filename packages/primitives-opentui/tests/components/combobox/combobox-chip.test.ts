@@ -1,5 +1,6 @@
 // Combobox.Chip in the terminal: a chip for each value, which the keys reach from the input and remove; and
 // items in rows, which the arrows cross.
+import type { InputRenderable } from "@opentui/core";
 import { describe, expect, it } from "vitest";
 
 import { drawnText } from "../../kit/kit-app.js";
@@ -22,6 +23,7 @@ async function draw(props: Record<string, unknown> = {}, demo: unknown = Combobo
 		keys,
 		press,
 		focus: () => press(() => find("input")!.focus()),
+		shown: () => (find("input") as InputRenderable).value,
 		arrow: (to: "left" | "right" | "up" | "down") => press(() => keys.pressArrow(to)),
 		backspace: () => press(() => keys.pressBackspace()),
 		click: async (id: string) => {
@@ -68,13 +70,14 @@ describe("Combobox.Chip", () => {
 	});
 
 	it("opens the popup with an arrow down, and hands the input what is typed", async () => {
-		const { log, focus, arrow, press, keys } = await draw({ defaultValue });
+		const { log, focus, arrow, press, keys, shown } = await draw({ defaultValue });
 		await focus();
 		await arrow("left");
 		expect(await arrow("down")).toBe("input");
 		expect(log).toEqual(["true:list-navigation"]);
 		await arrow("left");
 		expect(await press(() => keys.pressKey("b"))).toBe("input");
+		expect(shown()).toBe("b");
 	});
 
 	it("is no stop for Tab", async () => {

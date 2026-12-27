@@ -68,6 +68,14 @@ describe("Combobox.Input", () => {
 		expect(log).toEqual(["null", "dialog:false:escape-key"]);
 	});
 
+	it("closes what typing opened as Tab leaves it", async () => {
+		const { log, find, press, type, keys } = await draw();
+		await press(() => find("input")!.focus());
+		await type("b");
+		await press(() => keys.pressTab());
+		expect(log).toEqual(["true:input-change", "false:focus-out"]);
+	});
+
 	it("submits no form from inside the popup", async () => {
 		const { log, click, type, press, keys } = await draw({
 			isInside: true,
