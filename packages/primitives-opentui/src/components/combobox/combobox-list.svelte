@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import { attachmentProps, Part, usePlatform } from "../../foundation/kernel/index.js";
-	import { terminalListFocus } from "../../foundation/list/index.js";
+	import { GIVES_WAY, terminalListFocus } from "../../foundation/list/index.js";
 	import { ComboboxPositionerContext, ComboboxRootContext } from "./combobox-context.js";
 	import type { ComboboxListProps } from "./combobox-types.js";
 
@@ -45,7 +45,7 @@
 	bind:ref
 	state={combobox.listState}
 	focusable={false}
-	flexShrink={1}
+	flexShrink={GIVES_WAY}
 	onMouseDown={(event) => event.preventDefault()}
 	{...attachment}
 	user={rest}

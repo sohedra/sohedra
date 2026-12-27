@@ -44,6 +44,19 @@ async function draw(props: Record<string, unknown> = {}, demo: Component<object>
 }
 
 describe("Combobox.Input", () => {
+	it("is covered by nothing in a popup whose list has no items", async () => {
+		const { find, click, type } = await draw({ isInside: true });
+		await click("trigger");
+		await type("zz");
+		const rows = ["input", "status", "empty"].map((id) => [find(id)!.y, find(id)!.height]);
+		const [[top]] = rows as [[number]];
+		expect(rows).toEqual([
+			[top, 1],
+			[top + 1, 1],
+			[top + 2, 1],
+		]);
+	});
+
 	it("keeps its text while it is read-only", async () => {
 		const { log, find, press, type, keys, shown } = await draw({
 			readOnly: true,

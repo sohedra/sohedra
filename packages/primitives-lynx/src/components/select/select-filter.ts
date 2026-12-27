@@ -41,8 +41,12 @@ export function selectFilterAction(
 	} else if (action === "close") {
 		// Shift+Tab closes the popup and returns focus to the trigger, as in a plain select.
 		const { popup, triggerElement } = select;
-		popup.setOpen(false, createChangeEventDetails(REASONS.focusOut, undefined));
-		if (triggerElement) lynxPlatform.focus.focus(triggerElement);
+		const details = createChangeEventDetails<typeof REASONS.focusOut, {}, LynxTypes>(
+			REASONS.focusOut,
+			undefined,
+		);
+		popup.setOpen(false, details);
+		if (triggerElement && !details.isCanceled) lynxPlatform.focus.focus(triggerElement);
 	} else if (action === "edit" || action === "navigate") {
 		// Boundary: these come of a key. One that types only tells the list that the keys lead.
 		listTriggerKeyDown(select, input, event as LynxKeyEvent);
