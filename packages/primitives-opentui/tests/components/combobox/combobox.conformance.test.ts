@@ -40,3 +40,7 @@ describeConformance("Combobox.ItemIndicator", {
 });
 describeConformance("Combobox.Group", inCombobox(Combobox.Group, "root", false));
 describeConformance("Combobox.GroupLabel", inCombobox(Combobox.GroupLabel, "group", false));
+describeConformance("Combobox.Chips", inCombobox(Combobox.Chips, "root", false));
+describeConformance("Combobox.Chip", inCombobox(Combobox.Chip, "chips", false));
+describeConformance("Combobox.ChipRemove", inCombobox(Combobox.ChipRemove, "chip", false));
+describeConformance("Combobox.Row", inCombobox(Combobox.Row, "root", false));

@@ -46,6 +46,8 @@ import type {
 	ComboboxRootChangeEventDetails,
 	ComboboxRootHighlightEventDetails,
 	ComboboxRootOpenChangeEventDetails,
+	ComboboxRowProps,
+	ComboboxRowState,
 	ComboboxSharedRootProps,
 	ComboboxStatusProps,
 	ComboboxStatusState,
@@ -68,6 +70,7 @@ export type {
 	ComboboxPopupState as AutocompletePopupState,
 	ComboboxPortalState as AutocompletePortalState,
 	ComboboxPositionerState as AutocompletePositionerState,
+	ComboboxRowState as AutocompleteRowState,
 	ComboboxStatusState as AutocompleteStatusState,
 	ComboboxInputState as AutocompleteTriggerState,
 };
@@ -285,6 +288,8 @@ export type AutocompletePopupProps = ComboboxPopupProps;
 export type AutocompletePositionerProps = ComboboxPositionerProps;
 /** The props of Autocomplete.List. */
 export type AutocompleteListProps = ComboboxListProps;
+/** The props of Autocomplete.Row. */
+export type AutocompleteRowProps = ComboboxRowProps;
 /** The props of Autocomplete.Arrow. */
 export type AutocompleteArrowProps = ComboboxArrowProps;
 /** The props of Autocomplete.Backdrop. */

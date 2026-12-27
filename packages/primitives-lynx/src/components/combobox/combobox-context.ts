@@ -2,10 +2,12 @@
 // The contexts Combobox shares with other popups (the popup tree and its nodes, the portal) are the
 // popup and portal jobs'.
 import type {
+	ComboboxChipStore,
 	ComboboxGroupStore,
 	ComboboxItemStore,
 	ComboboxStore,
 } from "@sohedra/primitives-core/combobox";
+import type { OrderedItems } from "@sohedra/primitives-core/foundation/collection";
 import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
 import type { PositionerStore } from "@sohedra/primitives-core/foundation/position";
 
@@ -27,3 +29,9 @@ export const ComboboxGroupContext = defineContext<ComboboxGroupStore>("Combobox.
 
 /** The Portal a part sits in: Combobox.Portal sets its store. */
 export const ComboboxPortalContext = defineContext<ComboboxPortalView>("Combobox.Portal");
+
+/** The chips of Combobox.Chips, in order. */
+export const ComboboxChipsContext = defineContext<OrderedItems<LynxTypes>>("Combobox.Chips");
+
+/** The chip a part sits in: Combobox.Chip sets its store. */
+export const ComboboxChipContext = defineContext<ComboboxChipStore<LynxTypes>>("Combobox.Chip");

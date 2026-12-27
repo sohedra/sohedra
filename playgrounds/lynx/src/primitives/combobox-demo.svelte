@@ -74,6 +74,29 @@
 	</Combobox.Portal>
 </Combobox.Root>
 
+<Combobox.Root items={cities} multiple defaultValue={["Oslo", "Rome"]}>
+	<Combobox.InputGroup
+		><Combobox.Chips class="combobox-chips">
+			<Combobox.Value>
+				{#snippet children(value: unknown)}
+					{#each value as string[] as name (name)}
+						<Combobox.Chip class="combobox-chip">
+							<text>{name}</text>
+							<Combobox.ChipRemove class="combobox-remove"><text>×</text></Combobox.ChipRemove>
+						</Combobox.Chip>
+					{/each}
+				{/snippet}
+			</Combobox.Value>
+			<Combobox.Input placeholder="Add a city" class="combobox-add" />
+		</Combobox.Chips></Combobox.InputGroup
+	>
+	<Combobox.Portal>
+		<Combobox.Positioner sideOffset={6}>
+			<Combobox.Popup class="combobox-popup">{@render list()}</Combobox.Popup>
+		</Combobox.Positioner>
+	</Combobox.Portal>
+</Combobox.Root>
+
 <style>
 	:global(.combobox-group) {
 		display: flex;
@@ -93,6 +116,33 @@
 	}
 	:global(.combobox-button) {
 		padding: 12px 8px;
+	}
+	:global(.combobox-chips) {
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+		margin-top: 12px;
+		padding: 6px;
+		border-radius: 8px;
+		background-color: #f5f5f5;
+		border: 1px solid #d4d4d4;
+	}
+	:global(.combobox-chip) {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		padding-left: 10px;
+		border-radius: 6px;
+		background-color: #e0f2fe;
+	}
+	:global(.combobox-remove) {
+		padding: 8px 10px;
+	}
+	:global(.combobox-add) {
+		width: 120px;
+		height: 36px;
 	}
 	:global(.combobox-search) {
 		height: 44px;

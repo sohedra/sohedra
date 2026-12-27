@@ -1,6 +1,7 @@
 {
 	"mirror": {
 		"src/components/combobox/combobox-field.svelte.ts": "The web's hidden input does this work, which neither platform has.",
+		"src/components/combobox/combobox-marks.ts": "A page asks the DOM for the row or the button around an element.",
 		"src/components/menu/menu-item-wiring.ts": "The web's holds state, so it is menu-item-wiring.svelte.ts.",
 		"src/components/password-field/password-field-mask.ts": "Only a terminal has no password field of its own.",
 		"src/components/select/select-keys.ts": "Keys reach only what has focus, so the popup and each item hand them on; a page's bubble.",
@@ -60,7 +61,10 @@
 			"part:group-label": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
 			"part:empty": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
 			"part:status": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
-			"part:collection": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance."
+			"part:collection": "Combobox's parts open, filter and take a value together: combobox-root, and the part contract in combobox.conformance.",
+			"part:chips": "Combobox.Chip's tests cover the chips and the rows together: combobox-chip.",
+			"part:chip-remove": "Combobox.Chip's tests cover the chips and the rows together: combobox-chip.",
+			"part:row": "Combobox.Chip's tests cover the chips and the rows together: combobox-chip."
 		},
 		"context-menu": {
 			"part:trigger": "ContextMenu's parts open together: context-menu-root, and the trigger's contract in context-menu.conformance."

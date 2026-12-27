@@ -44,11 +44,11 @@ export function useComboboxField(combobox: ComboboxStore<OpenTUITypes>): void {
 	);
 
 	const { tree, focus } = platform;
-	/** What has focus of the combobox: its input, its trigger or what is in its popup. */
+	/** What has focus of the combobox: its input, its trigger, a chip or what is in its popup. */
 	const focused = $derived.by(() => {
 		const { element } = focus.record;
-		const { input, trigger } = combobox.elements;
-		const own = [input, trigger, combobox.popup.positionerElement];
+		const { input, trigger, chips } = combobox.elements;
+		const own = [input, trigger, chips, combobox.popup.positionerElement];
 		return own.some((part) => tree.contains(part, element)) ? element : null;
 	});
 	// The field has focus while one of them does. Focus that leaves them ends what was being typed.

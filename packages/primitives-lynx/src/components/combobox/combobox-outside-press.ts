@@ -1,5 +1,5 @@
 // Where a press outside landed for a combobox: on one of its own controls outside the popup (the
-// trigger, the clear button or the input group), which keep it open.
+// trigger, the clear button, the chips or the input group), which keep it open.
 import type { ComboboxStore } from "@sohedra/primitives-core/combobox";
 import type { LynxElement } from "@sohedra/svelte-lynx";
 
@@ -10,6 +10,8 @@ export function isComboboxOwnPress(
 	combobox: ComboboxStore<LynxTypes>,
 	target: LynxElement | null,
 ): boolean {
-	const { trigger, clear, inputGroup, input } = combobox.elements;
-	return [trigger, clear, inputGroup, input].some((element) => element?.contains(target) ?? false);
+	const { trigger, clear, chips, inputGroup, input } = combobox.elements;
+	return [trigger, clear, chips, inputGroup, input].some(
+		(element) => element?.contains(target) ?? false,
+	);
 }

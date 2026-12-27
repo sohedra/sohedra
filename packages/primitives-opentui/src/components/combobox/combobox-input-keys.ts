@@ -1,4 +1,5 @@
-// Combobox.Input's keys: core names what a key does; this moves the caret and presses the highlighted item.
+// Combobox.Input's keys: core names what a key does; this moves the caret, focuses
+// the last chip and presses the highlighted item.
 import type { InputRenderable, KeyEvent } from "@opentui/core";
 import type { ComboboxStore } from "@sohedra/primitives-core/combobox";
 import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foundation/kernel";
@@ -37,17 +38,23 @@ export function comboboxInputKeyDown(
 ): void {
 	const editing = combobox.inputEditing;
 	const key = keyFactsOf(event);
-	const text = { ...facts, chips: null };
+	const { chips } = facts;
+	const text = { ...facts, chips: chips === null ? null : chips.size };
 	const move = readMove(event);
 	if (move !== null) {
-		if (editing.move(move, text) === "caret") {
-			stop(event);
-			moveCaret(facts.input, move.move === "last");
-		}
+		const action = editing.move(move, text);
+		if (action === "ignore") return;
+		stop(event);
+		if (action === "caret") moveCaret(facts.input, move.move === "last");
+		else chips?.elementAt(chips.size - 1)?.focus();
 		return;
 	}
 	if (key.key === "Escape") {
 		if (editing.escape(key, text, event)) event.stopPropagation();
+		return;
+	}
+	if (key.key === "Backspace") {
+		editing.erase(key, text, event);
 		return;
 	}
 	const press =

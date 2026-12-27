@@ -1,4 +1,7 @@
-import type { LynxEvent, LynxTouchEvent } from "@sohedra/svelte-lynx";
+import type { DismissPopupView } from "@sohedra/primitives-core/foundation/dismiss";
+import type { LynxElement, LynxEvent, LynxTouchEvent } from "@sohedra/svelte-lynx";
+
+import type { LynxTypes } from "../kernel/index.js";
 
 /** A close request on its way: every open popup hears `claim` before any hears `answer`. */
 export type CloseRequests = {
@@ -10,4 +13,9 @@ export type CloseRequests = {
 export interface DismissRootFixed {
 	/** The kind's own test of a press outside its popup: whether it closes the popup. */
 	readonly dismissible?: ((event: LynxTouchEvent) => boolean) | undefined;
+}
+
+/** What the Root's side of dismissal reads of its popup: its dismissal, and its popup's view. */
+export interface DismissRootView extends DismissPopupView<LynxTypes> {
+	readonly popupElement: LynxElement | null;
 }

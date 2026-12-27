@@ -2,6 +2,7 @@
 import type { ComboboxPlatformView, ComboboxStore } from "@sohedra/primitives-core/combobox";
 
 import type { LynxTypes } from "../../foundation/kernel/index.js";
+import { gridRows } from "./combobox-marks.js";
 
 /**
  * The facts of the combobox `combobox` returns, read when the store asks: the store is built with them,
@@ -12,8 +13,7 @@ export function comboboxPlatformView(
 	fixed: { readonly inDialog: boolean },
 ): ComboboxPlatformView<LynxTypes> {
 	return {
-		// Rows come with Combobox.Row.
-		gridRow: () => null,
+		gridRow: gridRows.around,
 		keyboardClick: (event) =>
 			// Boundary: every event of Lynx has its type; a change from code has no event.
 			(event as { type?: string } | undefined)?.type === "keydown",

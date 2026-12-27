@@ -14,9 +14,19 @@
 
 	import { useEscapeClaim } from "../../foundation/dismiss/index.js";
 	import { FormContext } from "../../foundation/form/index.js";
-	import { attachmentProps, Part, type Props, usePlatform } from "../../foundation/kernel/index.js";
+	import {
+		attachmentProps,
+		DirectionContext,
+		Part,
+		type Props,
+		usePlatform,
+	} from "../../foundation/kernel/index.js";
 	import { listTriggerKeyDown } from "../../foundation/list/index.js";
-	import { ComboboxPositionerContext, ComboboxRootContext } from "./combobox-context.js";
+	import {
+		ComboboxChipsContext,
+		ComboboxPositionerContext,
+		ComboboxRootContext,
+	} from "./combobox-context.js";
 	import { comboboxInputKeyDown } from "./combobox-input-keys.js";
 	import type { ComboboxInputProps } from "./combobox-types.js";
 
@@ -34,6 +44,8 @@
 	const combobox = ComboboxRootContext.get("Combobox.Input");
 	const insidePositioner = ComboboxPositionerContext.getOr(null) !== null;
 	const form = FormContext.current();
+	const chips = ComboboxChipsContext.getOr(null);
+	const direction = DirectionContext.current();
 
 	const disabled = $derived(combobox.disabled || disabledProp);
 	const insidePopup = $derived(insidePositioner || combobox.inline);
@@ -63,13 +75,18 @@
 	}
 	function onKeyDown(event: KeyEvent) {
 		if (!input || !combobox.elements.input) return;
-		listTriggerKeyDown(combobox, combobox.elements.input, event);
+		// In a grid with nothing highlighted, Left and Right move the caret in the text.
+		const isCaretKey = event.name === "left" || event.name === "right";
+		if (!combobox.grid || combobox.activeIndex !== null || !isCaretKey) {
+			listTriggerKeyDown(combobox, combobox.elements.input, event);
+		}
 		comboboxInputKeyDown(combobox, event, {
 			input,
+			chips,
 			disabled,
 			hasText: input.value !== "",
 			caretAtStart: input.cursorOffset === 0,
-			rtl: false,
+			rtl: direction.direction === "rtl",
 		});
 	}
 	function onMouseDown(event: MouseEvent) {

@@ -1,10 +1,11 @@
-// Combobox.Input's keys: core names what a key does; this presses the highlighted item.
+// Combobox.Input's keys: core names what a key does; this focuses the last chip and presses the
+// highlighted item.
 import type { ComboboxStore } from "@sohedra/primitives-core/combobox";
 import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import type { LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 import type { PressEvent } from "../../foundation/button/index.js";
-import { keyFactsOf, type LynxTypes } from "../../foundation/kernel/index.js";
+import { keyFactsOf, lynxPlatform, type LynxTypes } from "../../foundation/kernel/index.js";
 import { pressItem } from "../../foundation/list/index.js";
 import { readMove } from "../../foundation/move/index.js";
 import type { ComboboxInputKeyFacts } from "./combobox-types.js";
@@ -30,13 +31,20 @@ export function comboboxInputKeyDown(
 ): void {
 	const editing = combobox.inputEditing;
 	const key = keyFactsOf(event);
-	const text = { ...facts, chips: null };
+	const { chips } = facts;
+	const text = { ...facts, chips: chips === null ? null : chips.size };
 	const move = readMove(event);
 	if (move !== null) {
+		const last = chips?.elementAt(chips.size - 1);
+		if (last && editing.move(move, text) === "to-chips") lynxPlatform.focus.focus(last);
 		return;
 	}
 	if (key.key === "Escape") {
 		editing.escape(key, text, event);
+		return;
+	}
+	if (key.key === "Backspace") {
+		editing.erase(key, text, event);
 		return;
 	}
 	const press =

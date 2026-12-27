@@ -1,6 +1,9 @@
 import type {
 	ComboboxArrowState,
 	ComboboxBackdropState,
+	ComboboxChipRemoveState,
+	ComboboxChipsState,
+	ComboboxChipState,
 	ComboboxClearState,
 	ComboboxCollectionState,
 	ComboboxEmptyState,
@@ -22,16 +25,18 @@ import type {
 	ComboboxRootChangeEventReason,
 	ComboboxRootHighlightEventReason,
 	ComboboxRootState,
+	ComboboxRowState,
 	ComboboxStatusState,
 	ComboboxTriggerState,
 	ComboboxValueState,
 	ComboboxRootChangeEventDetails as PlatformComboboxRootChangeEventDetails,
 	ComboboxRootOpenChangeEventDetails as PlatformComboboxRootOpenChangeEventDetails,
 } from "@sohedra/primitives-core/combobox";
+import type { OrderedItems } from "@sohedra/primitives-core/foundation/collection";
 import type { TextFilter } from "@sohedra/primitives-core/foundation/filter";
 import type { ListHighlightDetails } from "@sohedra/primitives-core/foundation/list";
 import type { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
-import type { LynxElements } from "@sohedra/svelte-lynx";
+import type { LynxElement, LynxElements } from "@sohedra/svelte-lynx";
 import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent } from "svelte";
 
 import type { PressableAttributes } from "../../foundation/button/index.js";
@@ -42,6 +47,9 @@ import type { AnchoredPositionerProps } from "../../foundation/position/index.js
 export type {
 	ComboboxArrowState,
 	ComboboxBackdropState,
+	ComboboxChipRemoveState,
+	ComboboxChipsState,
+	ComboboxChipState,
 	ComboboxClearState,
 	ComboboxCollectionState,
 	ComboboxEmptyState,
@@ -63,6 +71,7 @@ export type {
 	ComboboxRootChangeEventReason,
 	ComboboxRootHighlightEventReason,
 	ComboboxRootState,
+	ComboboxRowState,
 	ComboboxStatusState,
 	ComboboxTriggerState,
 	ComboboxValueState,
@@ -178,6 +187,11 @@ export interface ComboboxSharedRootProps<Value, Item = Value> {
 				eventDetails: ComboboxRootHighlightEventDetails,
 		  ) => void)
 		| undefined;
+	/**
+	 * Whether the items are in rows, each a `Row`: the arrows then also move across them.
+	 * @default false
+	 */
+	grid?: boolean | undefined;
 	/**
 	 * The items to be displayed in the list: a flat array of items, an array of groups with items,
 	 * or a collection created by `createItems()`, which derives each item's selection value and
@@ -377,6 +391,33 @@ export interface ComboboxIconProps extends SohedraComponentProps<
 	ComboboxIconState
 > {}
 
+/** The props of Combobox.Chips. */
+export interface ComboboxChipsProps extends SohedraComponentProps<
+	LynxElements["view"],
+	ComboboxChipsState
+> {}
+
+/** The props of Combobox.Chip. */
+export interface ComboboxChipProps extends SohedraComponentProps<
+	LynxElements["view"],
+	ComboboxChipState
+> {}
+
+/** The props of Combobox.ChipRemove. */
+export interface ComboboxChipRemoveProps extends SohedraComponentProps<
+	PressableAttributes<LynxElements["view"]>,
+	ComboboxChipRemoveState
+> {
+	/** Whether the component should ignore user interaction. @default false */
+	disabled?: boolean | undefined;
+}
+
+/** The props of Combobox.Row. */
+export interface ComboboxRowProps extends SohedraComponentProps<
+	LynxElements["view"],
+	ComboboxRowState
+> {}
+
 /** The props of Combobox.Portal. */
 export interface ComboboxPortalProps extends SohedraComponentProps<
 	LynxElements["view"],
@@ -495,6 +536,8 @@ export type ComboboxPortalView = Pick<PopupPortalStore<LynxTypes>, "keepMounted"
 
 /** What a key on the input reads beside the combobox. */
 export interface ComboboxInputKeyFacts {
+	/** Combobox.Chips' chips, when the input is inside them. */
+	readonly chips: OrderedItems<LynxTypes> | null;
 	/** Whether the input ignores user interaction. */
 	readonly disabled: boolean;
 	/** Whether the input has text. */
@@ -503,4 +546,12 @@ export interface ComboboxInputKeyFacts {
 	readonly caretAtStart: boolean;
 	/** Whether the text runs right to left. */
 	readonly rtl: boolean;
+}
+
+/** Elements of one kind, to find the one around another. */
+export interface MarkedElements {
+	/** Hands an element over, for `attachmentProps`. */
+	readonly attach: (element: LynxElement) => () => void;
+	/** The one that `inner` is or is in. */
+	readonly around: (inner: LynxElement) => LynxElement | null;
 }

@@ -57,6 +57,8 @@ export type {
 	AutocompleteRootOpenChangeEventDetails,
 	AutocompleteRootProps,
 	AutocompleteRootState,
+	AutocompleteRowProps,
+	AutocompleteRowState,
 	AutocompleteStatusProps,
 	AutocompleteStatusState,
 	AutocompleteTriggerProps,

@@ -1,6 +1,9 @@
 // Combobox's public namespace: its parts, `useFilter`, `useFilteredItems` and `createItems`.
 import ComboboxArrow from "./combobox-arrow.svelte";
 import ComboboxBackdrop from "./combobox-backdrop.svelte";
+import ComboboxChipRemove from "./combobox-chip-remove.svelte";
+import ComboboxChip from "./combobox-chip.svelte";
+import ComboboxChips from "./combobox-chips.svelte";
 import ComboboxClear from "./combobox-clear.svelte";
 import ComboboxCollection from "./combobox-collection.svelte";
 import ComboboxEmpty from "./combobox-empty.svelte";
@@ -17,6 +20,7 @@ import ComboboxPopup from "./combobox-popup.svelte";
 import ComboboxPortal from "./combobox-portal.svelte";
 import ComboboxPositioner from "./combobox-positioner.svelte";
 import ComboboxRoot from "./combobox-root.svelte";
+import ComboboxRow from "./combobox-row.svelte";
 import ComboboxStatus from "./combobox-status.svelte";
 import ComboboxTrigger from "./combobox-trigger.svelte";
 import type {
@@ -24,6 +28,12 @@ import type {
 	ComboboxArrowState,
 	ComboboxBackdropProps,
 	ComboboxBackdropState,
+	ComboboxChipProps,
+	ComboboxChipRemoveProps,
+	ComboboxChipRemoveState,
+	ComboboxChipState,
+	ComboboxChipsProps,
+	ComboboxChipsState,
 	ComboboxClearProps,
 	ComboboxClearState,
 	ComboboxCollectionComponent,
@@ -64,6 +74,8 @@ import type {
 	ComboboxRootOpenChangeEventDetails,
 	ComboboxRootProps,
 	ComboboxRootState,
+	ComboboxRowProps,
+	ComboboxRowState,
 	ComboboxStatusProps,
 	ComboboxStatusState,
 	ComboboxTriggerProps,
@@ -208,6 +220,34 @@ export const ItemIndicator = ComboboxItemIndicator;
 export declare namespace ItemIndicator {
 	export type State = ComboboxItemIndicatorState;
 	export type Props = ComboboxItemIndicatorProps;
+}
+
+/** A container for the chips in a multiselectable input. Renders a `<view>` element. */
+export const Chips = ComboboxChips;
+export declare namespace Chips {
+	export type State = ComboboxChipsState;
+	export type Props = ComboboxChipsProps;
+}
+
+/** An individual chip that represents a value in a multiselectable input. Renders a `<view>` element. */
+export const Chip = ComboboxChip;
+export declare namespace Chip {
+	export type State = ComboboxChipState;
+	export type Props = ComboboxChipProps;
+}
+
+/** A button to remove a chip. Renders a `<view>` element. */
+export const ChipRemove = ComboboxChipRemove;
+export declare namespace ChipRemove {
+	export type State = ComboboxChipRemoveState;
+	export type Props = ComboboxChipRemoveProps;
+}
+
+/** Displays a single row of items in a grid list. Renders a `<view>` element. */
+export const Row = ComboboxRow;
+export declare namespace Row {
+	export type State = ComboboxRowState;
+	export type Props = ComboboxRowProps;
 }
 
 /** Renders filtered list items. Doesn't render its own element. */

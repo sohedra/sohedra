@@ -22,6 +22,7 @@
 	import { FormContext } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
+		DirectionContext,
 		isPhone,
 		keepLayout,
 		lynxPlatform,
@@ -32,7 +33,11 @@
 	} from "../../foundation/kernel/index.js";
 	import { listTriggerKeyDown } from "../../foundation/list/index.js";
 	import { comboboxControlStateMapping } from "./combobox-attributes.js";
-	import { ComboboxPositionerContext, ComboboxRootContext } from "./combobox-context.js";
+	import {
+		ComboboxChipsContext,
+		ComboboxPositionerContext,
+		ComboboxRootContext,
+	} from "./combobox-context.js";
 	import { comboboxInputKeyDown, pressHighlighted } from "./combobox-input-keys.js";
 	import type { ComboboxInputProps } from "./combobox-types.js";
 
@@ -50,6 +55,8 @@
 	const combobox = ComboboxRootContext.get("Combobox.Input");
 	const insidePositioner = ComboboxPositionerContext.getOr(null) !== null;
 	const form = FormContext.current();
+	const chips = ComboboxChipsContext.getOr(null);
+	const direction = DirectionContext.current();
 
 	const disabled = $derived(combobox.disabled || disabledProp);
 	const insidePopup = $derived(insidePositioner || combobox.inline);
@@ -96,7 +103,7 @@
 		hasText: shown !== "",
 		// Only the user moves the caret on Lynx.
 		caretAtStart: false,
-		rtl: false,
+		rtl: direction.direction === "rtl",
 	});
 	/** Whether the last key was an Enter that took an item: a desktop then also confirms the text. */
 	let isAnswered = false;
@@ -110,7 +117,10 @@
 			altKey: false,
 			metaKey: false,
 		};
-		const press = combobox.inputEditing.enter(enter, { ...textFacts(), chips: null });
+		const press = combobox.inputEditing.enter(enter, {
+			...textFacts(),
+			chips: chips?.size ?? null,
+		});
 		if (press === "select") pressHighlighted(combobox, event);
 		if (press === "close") {
 			combobox.steps.requestOpen(false, createChangeEventDetails(REASONS.none, event));
@@ -137,8 +147,12 @@
 	}
 	function onkeydown(event: LynxKeyEvent) {
 		isAnswered = event.key === "Enter" && combobox.popup.open && combobox.activeIndex !== null;
-		listTriggerKeyDown(combobox, event.currentTarget as LynxElement, event);
-		comboboxInputKeyDown(combobox, event, textFacts());
+		// In a grid with nothing highlighted, Left and Right move the caret in the text.
+		const isCaretKey = event.key === "ArrowLeft" || event.key === "ArrowRight";
+		if (!combobox.grid || combobox.activeIndex !== null || !isCaretKey) {
+			listTriggerKeyDown(combobox, event.currentTarget as LynxElement, event);
+		}
+		comboboxInputKeyDown(combobox, event, { ...textFacts(), chips });
 	}
 	const record = useFocusRecord();
 

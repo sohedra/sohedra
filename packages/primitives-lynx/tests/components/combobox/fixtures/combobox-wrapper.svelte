@@ -12,6 +12,10 @@
 		{@render part()}
 	{:else if place === "item"}
 		<Combobox.Item value="one">{@render part()}</Combobox.Item>
+	{:else if place === "chips"}
+		<Combobox.Chips>{@render part()}</Combobox.Chips>
+	{:else if place === "chip"}
+		<Combobox.Chips><Combobox.Chip>{@render part()}</Combobox.Chip></Combobox.Chips>
 	{:else if place === "group"}
 		<Combobox.Group>{@render part()}</Combobox.Group>
 	{:else}

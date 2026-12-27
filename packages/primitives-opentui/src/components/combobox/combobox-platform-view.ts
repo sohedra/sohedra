@@ -3,6 +3,7 @@ import type { InputRenderable } from "@opentui/core";
 import type { ComboboxPlatformView, ComboboxStore } from "@sohedra/primitives-core/combobox";
 
 import type { OpenTUITypes } from "../../foundation/kernel/index.js";
+import { gridRows } from "./combobox-marks.js";
 
 /**
  * The facts of the combobox `combobox` returns, read when the store asks: the store is built with them,
@@ -13,8 +14,7 @@ export function comboboxPlatformView(
 	fixed: { readonly inDialog: boolean },
 ): ComboboxPlatformView<OpenTUITypes> {
 	return {
-		// Rows come with Combobox.Row.
-		gridRow: () => null,
+		gridRow: gridRows.around,
 		keyboardClick: (event) => event !== undefined && event !== null && "name" in event,
 		// The input stands for the value: there is no hidden input.
 		inForm: () => false,

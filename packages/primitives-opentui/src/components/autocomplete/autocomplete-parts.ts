@@ -44,6 +44,8 @@ import type {
 	AutocompleteRootOpenChangeEventDetails,
 	AutocompleteRootProps,
 	AutocompleteRootState,
+	AutocompleteRowProps,
+	AutocompleteRowState,
 	AutocompleteStatusProps,
 	AutocompleteStatusState,
 	AutocompleteTriggerProps,
@@ -177,6 +179,13 @@ export const GroupLabel = Combobox.GroupLabel;
 export declare namespace GroupLabel {
 	export type State = AutocompleteGroupLabelState;
 	export type Props = AutocompleteGroupLabelProps;
+}
+
+/** Displays a single row of items in a grid list. Renders a `<box>` element. */
+export const Row = Combobox.Row;
+export declare namespace Row {
+	export type State = AutocompleteRowState;
+	export type Props = AutocompleteRowProps;
 }
 
 /** Renders filtered list items. Doesn't render its own element. */

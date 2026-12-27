@@ -52,3 +52,7 @@ describeConformance("Combobox.ItemIndicator", {
 });
 describeConformance("Combobox.Group", inCombobox("root"));
 describeConformance("Combobox.GroupLabel", inCombobox("group"));
+describeConformance("Combobox.Chips", inCombobox("root"));
+describeConformance("Combobox.Chip", inCombobox("chips"));
+describeConformance("Combobox.ChipRemove", inCombobox("chip"));
+describeConformance("Combobox.Row", inCombobox("root"));
