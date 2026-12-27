@@ -55,6 +55,7 @@ it.each([
 	"Password",
 	"Popover",
 	"Progress",
+	"Scroll",
 	"Slider",
 	"Switch",
 	"Tabs",

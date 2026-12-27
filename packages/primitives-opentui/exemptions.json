@@ -81,6 +81,10 @@
 			"part:indicator": "A radio is only selected in its group: radio-group.selection, and the part contract in radio.conformance.",
 			"part:root": "A radio is only selected in its group: radio-group.selection, and the part contract in radio.conformance."
 		},
+		"scroll-area": {
+			"part:root": "ScrollArea's Root and Content show what its Viewport measures: scroll-area-viewport, and the part contract in scroll-area.conformance.",
+			"part:content": "ScrollArea's Root and Content show what its Viewport measures: scroll-area-viewport, and the part contract in scroll-area.conformance."
+		},
 		"separator": {
 			"fixture:demo": "Separator has only the part contract, whose harness renders it."
 		},

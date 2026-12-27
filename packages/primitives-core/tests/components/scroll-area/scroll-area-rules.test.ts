@@ -50,6 +50,9 @@ describe("normalizeScrollOffset", () => {
 		expect(normalizeScrollOffset(99.4, 100)).toBe(100);
 		expect(normalizeScrollOffset(50, 100)).toBe(50);
 		expect(normalizeScrollOffset(-5, 100)).toBe(0);
+		// Where offsets are whole, one from the edge is one away from it.
+		expect(normalizeScrollOffset(1, 100, 0)).toBe(1);
+		expect(normalizeScrollOffset(99, 100, 0)).toBe(99);
 		expect(normalizeScrollOffset(5, 0)).toBe(0);
 	});
 });

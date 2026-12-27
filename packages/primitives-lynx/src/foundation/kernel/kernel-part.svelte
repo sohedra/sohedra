@@ -36,10 +36,10 @@
 	type PartProps = OwnProps & {
 		/**
 		 * The element rendered when the user gives no `render` snippet: a view, a text for a part
-		 * whose content is words of its own, an image or a text field.
+		 * whose content is words of its own, an image, a text field or what scrolls.
 		 * @default 'view'
 		 */
-		tag?: "view" | "text" | "image" | "input" | undefined;
+		tag?: "view" | "text" | "image" | "input" | "scroll-view" | undefined;
 		/** The part's public state: the `render` snippet and `children` receive it. */
 		state: State;
 		/** The mapping from state to classes: a job's or the component's `…StateMapping`. */
@@ -150,6 +150,10 @@
 	<input {...partProps as LynxElements["input"]} />
 {:else if tag === "image"}
 	<image {...partProps as LynxElements["image"]} />
+{:else if tag === "scroll-view"}
+	<scroll-view {...partProps as LynxElements["scroll-view"]}
+		>{@render inner?.({ state })}</scroll-view
+	>
 {:else if tag === "text"}
 	<!-- Boundary: a text takes the attributes every element has. -->
 	<text {...partProps as LynxElements["text"]}>{@render inner?.({ state })}</text>

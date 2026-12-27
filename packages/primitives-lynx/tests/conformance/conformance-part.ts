@@ -30,6 +30,7 @@ export type ConformanceWrapper =
 	| "slider"
 	| "dialog"
 	| "alert-dialog"
+	| "scroll-area"
 	| "otp-field"
 	| "password-field"
 	| "popover"
@@ -46,7 +47,7 @@ export interface ConformanceSetup<State> {
 	 * The element it renders.
 	 * @default "view"
 	 */
-	readonly tag?: "input" | "text" | undefined;
+	readonly tag?: "input" | "scroll-view" | "text" | undefined;
 	/** The parts it must be placed in, rendered around it. */
 	readonly wrapper?: ConformanceWrapper;
 	/** Props the part always gets. */

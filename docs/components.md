@@ -35,7 +35,7 @@ Which primitives package has which component, made from their `src/components/` 
 | progress           | yes    | yes   | yes    | yes       |
 | radio              | yes    | yes   | yes    | yes       |
 | radio-group        | yes    | yes   | yes    | yes       |
-| scroll-area        | yes    | yes   |        |           |
+| scroll-area        | yes    | yes   | yes    | yes       |
 | select             | yes    | yes   |        |           |
 | separator          | yes    | yes   | yes    | yes       |
 | slider             | yes    | yes   | yes    | yes       |

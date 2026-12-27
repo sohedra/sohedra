@@ -12,6 +12,7 @@
 	import PasswordDemo from "./primitives/password-demo.svelte";
 	import PopoverDemo from "./primitives/popover-demo.svelte";
 	import ProgressDemo from "./primitives/progress-demo.svelte";
+	import ScrollDemo from "./primitives/scroll-demo.svelte";
 	import SliderDemo from "./primitives/slider-demo.svelte";
 	import SwitchDemo from "./primitives/switch-demo.svelte";
 	import TabsDemo from "./primitives/tabs-demo.svelte";
@@ -29,6 +30,7 @@
 		{ name: "Password", Demo: PasswordDemo },
 		{ name: "Popover", Demo: PopoverDemo },
 		{ name: "Progress", Demo: ProgressDemo },
+		{ name: "Scroll", Demo: ScrollDemo },
 		{ name: "Slider", Demo: SliderDemo },
 		{ name: "Switch", Demo: SwitchDemo },
 		{ name: "Tabs", Demo: TabsDemo },

@@ -31,10 +31,10 @@
 	type PartProps = OwnProps & {
 		/**
 		 * The element rendered when the user gives no `render` snippet: a box, a text for a part
-		 * whose content is words of its own, an image or a text field.
+		 * whose content is words of its own, an image, a text field or what scrolls.
 		 * @default 'box'
 		 */
-		tag?: "box" | "text" | "image" | "input" | undefined;
+		tag?: "box" | "text" | "image" | "input" | "scrollbox" | undefined;
 		/** The part's public state: the `render` snippet and `children` receive it. */
 		state: State;
 		/** The user's element binding (`bind:ref`). */
@@ -126,6 +126,8 @@
 	<input {...partProps as OpenTUIElements["input"]} />
 {:else if tag === "image"}
 	<image {...partProps as OpenTUIElements["image"]} />
+{:else if tag === "scrollbox"}
+	<scrollbox {...partProps as OpenTUIElements["scrollbox"]}>{@render inner?.({ state })}</scrollbox>
 {:else if tag === "text"}
 	<!-- Boundary: a text takes the options of a box that place and size it. -->
 	<text {...partProps as OpenTUIElements["text"]}>{@render inner?.({ state })}</text>

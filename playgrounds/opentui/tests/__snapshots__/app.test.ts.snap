@@ -11,12 +11,12 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -34,12 +34,12 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -57,12 +57,12 @@ OTP        │  (o) Small
 Password   │  ( ) Medium, sold out
 Popover    │  ( ) Large
 Progress   │  Small
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -80,12 +80,12 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -103,12 +103,12 @@ OTP        │  [ ] I accept the terms
 Password   │
 Popover    │  Send  Clear
 Progress   │  Nothing sent
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -126,12 +126,12 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -149,12 +149,12 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -172,12 +172,12 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -195,12 +195,12 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -218,12 +218,35 @@ OTP        │  Storage, in GB
 Password   │
 Popover    │  1,234.5
 Progress   │
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
            │
+           │
+           │
+           │"
+`;
+
+exports[`draws the Scroll demo 1`] = `
+"Accordion  │
+Button     │  Message 1              █
+Checkbox   │  Message 2              ▀
+Dialog     │  Message 3
+Form       │  Message 4
+Number     │  Message 5
+OTP        │  Message 6
+Password   │  ▼ more
+Popover    │
+Progress   │
+Scroll     │
+Slider     │
+Switch     │
+Tabs       │
+Toggle     │
+Toolbar    │
            │
            │
            │
@@ -241,12 +264,12 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -264,12 +287,12 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -287,12 +310,12 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -310,12 +333,12 @@ OTP        │  Align: left
 Password   │
 Popover    │
 Progress   │
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │
@@ -333,12 +356,12 @@ OTP        │
 Password   │
 Popover    │
 Progress   │
+Scroll     │
 Slider     │
 Switch     │
 Tabs       │
 Toggle     │
 Toolbar    │
-           │
            │
            │
            │

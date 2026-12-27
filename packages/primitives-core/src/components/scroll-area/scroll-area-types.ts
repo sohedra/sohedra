@@ -93,6 +93,12 @@ export interface ScrollbarMetrics {
 
 /** What the platform measured of a scroll area, for one geometry pass. */
 export interface ScrollAreaMetrics {
+	/**
+	 * How close to an edge a scroll offset counts as at it: fractional positions never quite reach
+	 * the end. 0 where offsets are whole, as in a terminal's cells.
+	 * @default 1
+	 */
+	readonly edgeTolerance?: number | undefined;
 	readonly scrollHeight: number;
 	readonly scrollWidth: number;
 	readonly clientHeight: number;
