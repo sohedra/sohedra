@@ -47,6 +47,14 @@ export function startPress(renderer: CliRenderer, press: MouseEvent): void {
 }
 
 /**
+ * Gives what is pressed the mouse until its button goes up, also while the mouse rests: a popup that opens
+ * under it doesn't get the release. A control in the box still hears its own.
+ */
+export function holdPress(renderer: CliRenderer, press: MouseEvent): void {
+	holderOf(renderer).capturedRenderable ??= press.target ?? boxOf(press);
+}
+
+/**
  * Gives the box the mouse while a press that began on it is dragged off it: call it when the mouse is
  * dragged from the box or leaves it.
  */

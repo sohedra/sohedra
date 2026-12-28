@@ -13,6 +13,7 @@ export { mergePropsN } from "./kernel-merged-props.js";
 export {
 	captureMouse,
 	followPress,
+	holdPress,
 	isDragged,
 	isMouseOver,
 	isWithin,

@@ -22,6 +22,7 @@ async function draw(props: Record<string, unknown> = {}) {
 	return {
 		log,
 		keys,
+		mouse,
 		find,
 		focused,
 		placeOf,
@@ -43,6 +44,15 @@ describe("ContextMenu.Root", () => {
 		expect(placeOf()).toEqual([5, 4]);
 		await click(5, 4);
 		expect(log).toEqual(["card:true:trigger-press", "copy", "card:false:item-press"]);
+	});
+
+	it("presses no item with a press that is dragged from one to another", async () => {
+		const { log, rightClick, find, focused, mouse } = await draw();
+		await rightClick(5, 3);
+		const { x, y } = find("share")!;
+		await mouse.drag(x, y, find("copy")!.x, find("copy")!.y);
+		await focused();
+		expect(log).toEqual(["card:true:trigger-press"]);
 	});
 
 	it("opens on no other button, and beside its trigger on none", async () => {

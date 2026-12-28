@@ -1,74 +1,145 @@
-// Menu's checkbox and radio items in the terminal: Enter, Space and a click tick them, and the menu
-// stays open.
+import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import { describe, expect, it } from "vitest";
 
-import { drawnText } from "../../kit/kit-app.js";
-import MenuView from "./fixtures/menu-view.svelte";
+import type { MenuCheckboxItemChangeEventDetails } from "../../../src/index.js";
+import { type AppProps, drawMenu } from "../../kit/kit-menu.js";
+import { drawScreen } from "../../kit/kit-screen.svelte.js";
+import type { AppItem } from "./fixtures/menu-app.svelte";
+import MenuBoundItems from "./fixtures/menu-bound-items.svelte";
 
-async function draw(props: Record<string, unknown> = {}) {
-	const log: string[] = [];
-	const { setup, frame } = await drawnText(MenuView, { log, ...props });
-	const { renderer, mockInput: keys, mockMouse: mouse } = setup;
-	const find = (id: string) => renderer.root.findDescendantById(id);
-	const focused = async (press?: () => void) => {
-		press?.();
-		await frame();
-		await frame();
-		return renderer.currentFocusedRenderable?.id ?? null;
-	};
-	const arrow = (to: "up" | "down" | "left" | "right") => focused(() => keys.pressArrow(to));
-	const at = (id: string) => [find(id)!.x + 1, find(id)!.y] as const;
-	return {
-		log,
-		keys,
-		focused,
-		arrow,
-		enter: () => focused(() => keys.pressEnter()),
-		/** Opens the menu from the keyboard: its first item has focus then. */
-		openByKey: async () => {
-			find("trigger")!.focus();
-			await focused(() => keys.pressEnter());
-			log.length = 0;
-		},
-		click: async (id: string) => {
-			await mouse.click(...at(id));
-			return focused();
-		},
-		isShown: (id: string) => find(id) !== undefined,
-	};
-}
-
-describe("Menu.CheckboxItem", () => {
-	it("toggles on Enter, Space and a click, and keeps the menu open", async () => {
-		const { log, openByKey, enter, focused, keys, click, isShown } = await draw();
-		await openByKey();
-		expect(await enter()).toBe("wrap");
-		expect(isShown("wrap-on")).toBe(true);
-		await focused(() => keys.pressKey(" "));
-		expect(isShown("wrap-on")).toBe(false);
-		await click("wrap");
-		expect(log).toEqual(["wrap:true", "wrap:false", "wrap:true"]);
-		expect(isShown("popup")).toBe(true);
-	});
-
-	it("closes the menu with `closeOnClick`", async () => {
-		const { log, openByKey, enter } = await draw({ wrap: { closeOnClick: true } });
-		await openByKey();
-		await enter();
-		expect(log).toEqual(["wrap:true", "view:false:item-press"]);
-	});
+const wrap = (props: AppItem["props"] = {}, rest: AppProps = {}): AppProps => ({
+	...rest,
+	items: [{ label: "Wrap", kind: "checkbox", props }, { label: "Copy" }],
 });
 
-describe("Menu.RadioItem", () => {
-	it("chooses its value alone", async () => {
-		const { log, openByKey, arrow, enter, isShown } = await draw();
-		await openByKey();
-		await arrow("down");
-		expect(await arrow("right")).toBe("light");
-		expect([isShown("light-on"), isShown("dark-on")]).toEqual([true, false]);
-		await arrow("down");
-		await enter();
-		expect([isShown("light-on"), isShown("dark-on")]).toEqual([false, true]);
-		expect(log.at(-1)).toBe("theme:dark");
+describe("Menu.CheckboxItem", () => {
+	it.each(["Enter", "Space", "a click"] as const)(
+		"is ticked and unticked by %s, and keeps the menu open",
+		async (how) => {
+			const { log, openByKey, press, click, ticked, listed, focused } = await drawMenu(wrap());
+			await openByKey();
+			const toggle = () => (how === "a click" ? click("item Wrap") : press(how));
+			await toggle();
+			expect(ticked()).toEqual(["Wrap"]);
+			await toggle();
+			expect(ticked()).toEqual([]);
+			expect(log).toEqual(["Wrap:true:item-press", "Wrap:false:item-press"]);
+			expect(listed()).not.toBeNull();
+			expect(focused()).toBe("item Wrap");
+		},
+	);
+
+	it("is ticked by a press that began on the trigger, and the menu stays open", async () => {
+		const { log, hold, hover, wait, letGo, press, ticked, listed, focused } =
+			await drawMenu(wrap());
+		await hold("trigger", 3);
+		await hover("item Wrap", 3);
+		await wait();
+		await letGo("item Wrap", 3);
+		expect(ticked()).toEqual(["Wrap"]);
+		expect(listed()).not.toBeNull();
+		expect(log).toEqual(["true:trigger-press", "Wrap:true:item-press"]);
+		await press("Down");
+		expect(focused()).toBe("item Copy");
+	});
+
+	it("closes the menu with `closeOnClick`, once it is ticked", async () => {
+		const { log, openByMouse, click, listed, ticked } = await drawMenu(
+			wrap({ closeOnClick: true }),
+		);
+		await openByMouse();
+		await click("item Wrap");
+		expect(listed()).toBeNull();
+		expect(log).toEqual(["Wrap:true:item-press", "false:item-press"]);
+		expect(ticked()).toEqual([]);
+	});
+
+	it("starts ticked with `defaultChecked`", async () => {
+		const { openByMouse, click, ticked } = await drawMenu(wrap({ defaultChecked: true }));
+		await openByMouse();
+		expect(ticked()).toEqual(["Wrap"]);
+		await click("item Wrap");
+		expect(ticked()).toEqual([]);
+	});
+
+	it("follows a `checked` that the app holds, and changes it when it is bound", async () => {
+		const { app, act, click, linesOf } = await drawScreen(MenuBoundItems, {});
+		await click("trigger");
+		expect(linesOf("item wrap")).toEqual(["wrap off"]);
+		await click("item wrap");
+		expect(linesOf("item wrap")).toEqual(["wrap on"]);
+		expect(app.held()).toEqual({ wrap: true, size: "small" });
+		await act(() => app.setWrap(false));
+		expect(linesOf("item wrap")).toEqual(["wrap off"]);
+	});
+
+	it("stays as it is when the app keeps its own `checked`", async () => {
+		const { log, click, linesOf } = await drawScreen(MenuBoundItems, { keeps: true });
+		await click("trigger");
+		await click("item wrap");
+		await click("item wrap");
+		expect(linesOf("item wrap")).toEqual(["wrap off"]);
+		expect(log).toEqual(["wrap:true", "wrap:true"]);
+	});
+
+	it("stays as it is when the app cancels the change", async () => {
+		const { openByMouse, click, ticked } = await drawMenu(
+			wrap({
+				onCheckedChange: (_: boolean, details: MenuCheckboxItemChangeEventDetails) =>
+					details.cancel(),
+			}),
+		);
+		await openByMouse();
+		await click("item Wrap");
+		expect(ticked()).toEqual([]);
+	});
+
+	it("runs the app's own press handler first, which can keep it as it is", async () => {
+		const seen: string[] = [];
+		const { log, openByMouse, click, ticked } = await drawMenu(
+			wrap({
+				onPress(event: SohedraEvent<object>) {
+					seen.push("press");
+					event.preventSohedraHandler();
+				},
+			}),
+		);
+		await openByMouse();
+		await click("item Wrap");
+		expect(seen).toEqual(["press"]);
+		expect(ticked()).toEqual([]);
+		expect(log).toEqual([]);
+	});
+
+	it("takes focus but can't be ticked while it is disabled", async () => {
+		const { log, openByMouse, press, click, ticked, focused } = await drawMenu(
+			wrap({ disabled: true }),
+		);
+		await openByMouse();
+		await press("Down");
+		expect(focused()).toBe("item Wrap");
+		await press("Enter");
+		await press("Space");
+		await click("item Wrap");
+		expect(ticked()).toEqual([]);
+		expect(log).toEqual([]);
+	});
+
+	it("can't be ticked in a menu that is disabled", async () => {
+		const { log, click, ticked } = await drawMenu(
+			wrap({}, { root: { disabled: true, defaultOpen: true } }),
+		);
+		await click("item Wrap");
+		expect(ticked()).toEqual([]);
+		expect(log).toEqual([]);
+	});
+
+	it("keeps what the app holds when the menu closes and opens again", async () => {
+		const { click, press, linesOf } = await drawScreen(MenuBoundItems, {});
+		await click("trigger");
+		await click("item wrap");
+		await press("Escape");
+		await click("trigger");
+		expect(linesOf("item wrap")).toEqual(["wrap on"]);
 	});
 });

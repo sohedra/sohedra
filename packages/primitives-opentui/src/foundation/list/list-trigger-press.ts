@@ -8,7 +8,7 @@ import type { ListTriggerPress } from "@sohedra/primitives-core/foundation/list"
 import { useRenderer } from "@sohedra/svelte-opentui";
 
 import type { PressEvent } from "../button/index.js";
-import { followPress, isMouseOver, type Props, startPress } from "../kernel/index.js";
+import { followPress, holdPress, isMouseOver, type Props, startPress } from "../kernel/index.js";
 import type { ListTriggerPressView } from "./list-types.js";
 
 /**
@@ -18,14 +18,17 @@ import type { ListTriggerPressView } from "./list-types.js";
  */
 export function useListTriggerPress(view: ListTriggerPressView): Props {
 	const renderer = useRenderer();
+	const { gesture } = view;
 	/** Whether the press that opened the popup is still held. */
 	let isHeld = false;
+	/** What the last mouse press acts on. */
+	let actsOn: ListTriggerPress["press"] = "mousedown";
 
 	function pressTrigger(event: PressEvent, press: ListTriggerPress["press"]) {
 		const { popup, triggerElement } = view;
 		const next = view.pressOpen({ press, isAnchor: popup.anchorElement === triggerElement });
 		if (next === null || !triggerElement) return;
-		const isKey = press === "click";
+		const isKey = "name" in event;
 		if (!popup.open) popup.setOpenMethod(isKey ? "keyboard" : "mouse");
 		popup.setOpen(next, createChangeEventDetails(REASONS.triggerPress, event, triggerElement), {
 			eventType: press,
@@ -34,11 +37,11 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 	}
 	// Dragged off the trigger, the press still tells it where it ends.
 	const follow = (event: MouseEvent) => followPress(renderer, event);
-	// A popup that closed no longer waits for that press to end.
+	// A popup that closed no longer waits for that press to end. A menu's gesture does: it may be a menubar's.
 	watch(
 		() => view.popup.open,
 		(open) => {
-			if (!open) isHeld = false;
+			if (!open && !gesture) isHeld = false;
 		},
 		{ lazy: true },
 	);
@@ -47,8 +50,10 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 		onMouseDown(event: MouseEvent) {
 			if (event.button !== 0) return;
 			startPress(renderer, event);
-			isHeld = !view.popup.open;
-			pressTrigger(event, "mousedown");
+			holdPress(renderer, event);
+			actsOn = gesture?.pressEvent() ?? "mousedown";
+			isHeld = gesture ? gesture.pressBegan() : !view.popup.open;
+			if (actsOn === "mousedown") pressTrigger(event, "mousedown");
 		},
 		onMouseDrag: follow,
 		onMouseOut: follow,
@@ -61,7 +66,7 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 			view.releasePress(event, { outside: !isOn });
 		},
 		onPress(event: PressEvent) {
-			if ("name" in event) pressTrigger(event, "click");
+			if ("name" in event || actsOn === "click") pressTrigger(event, "click");
 		},
 	};
 }

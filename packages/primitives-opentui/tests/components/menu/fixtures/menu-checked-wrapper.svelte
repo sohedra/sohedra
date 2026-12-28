@@ -1,4 +1,3 @@
-<!-- An open menu around a checkable item, or around the indicator in one, which `isOn` ticks. -->
 <script lang="ts">
 	import { Menu } from "../../../../src/index.js";
 	import type { ConformanceWrapperProps } from "../../../conformance/conformance-part.js";

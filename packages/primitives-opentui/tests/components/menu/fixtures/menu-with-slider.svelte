@@ -1,6 +1,7 @@
-<!-- A menu with a slider in one of its items. -->
 <script lang="ts">
 	import { Menu, Slider } from "../../../../src/index.js";
+
+	let { log: _log }: { log?: string[] } = $props();
 </script>
 
 <Menu.Root defaultOpen>

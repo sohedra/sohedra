@@ -1,6 +1,6 @@
-import type { KeyEvent } from "@opentui/core";
+import type { InputRenderable, KeyEvent } from "@opentui/core";
 import { isCrossAxisCloseKey } from "@sohedra/primitives-core/foundation/collection";
-import type { FilterKeyAction } from "@sohedra/primitives-core/foundation/filter";
+import { type FilterKeyAction, isTypingKey } from "@sohedra/primitives-core/foundation/filter";
 import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foundation/kernel";
 import type { MenuFilterMode, MenuRootView } from "@sohedra/primitives-core/menu";
 
@@ -92,6 +92,38 @@ export function menuFilterAction(
 	}
 	// A menubar's menus hand it the keys they leave.
 	if (action !== "edit" && !key.defaultPrevented) menu.keyRelay?.(key);
+}
+
+/**
+ * A key on another control in a filterable menu's popup, which that left: focus goes back to the input, and
+ * the key does there what it does on it.
+ */
+export function menuFilterPopupKeyDown(menu: MenuRootView<OpenTUITypes>, event: KeyEvent): void {
+	const input = menu.filter?.inputElement;
+	const goesOn = event.name === "tab" && !event.shift;
+	if (!input || event.defaultPrevented || goesOn) return;
+	input.focus();
+	// Boundary: the element is an `<input>`. OpenTUI gives the key to what had focus alone.
+	const field = input.renderable as InputRenderable;
+	// A disabled one took no focus, and hears no key.
+	if (!field.focused) return;
+	field.onKeyDown?.(event);
+	if (!event.defaultPrevented) field.handleKeyPress(event);
+}
+
+/**
+ * A key on the trigger of an open filterable menu, whose input has the keyboard: an arrow up or down and a
+ * letter go there. Returns whether it was such a key.
+ */
+export function menuFilterTriggerKeyDown(
+	menu: MenuRootView<OpenTUITypes>,
+	event: KeyEvent,
+): boolean {
+	if (!menu.filter || !menu.popup.open || menu.parent.type === "menubar") return false;
+	const facts = keyFactsOf(event);
+	if (facts.key !== "ArrowUp" && facts.key !== "ArrowDown" && !isTypingKey(facts)) return false;
+	menuFilterPopupKeyDown(menu, event);
+	return true;
 }
 
 /** Shift+Tab closes the menu and returns focus to what opened it: a submenu, to its parent's input. */

@@ -22,16 +22,27 @@
 
 	// 2. Store and context
 	// The List belongs in a Menu.Root: outside one this throws.
-	const { filter } = MenuRootContext.get("Menu.List");
+	const { filter, popup } = MenuRootContext.get("Menu.List");
 
 	// 4. Own wiring
+	function scrollToTop() {
+		// Boundary: the element is a scrollbox, or what a `render` snippet put in its place.
+		const scroller = ref?.renderable as Partial<ScrollBoxRenderable> | undefined;
+		if (scroller?.scrollTop) scroller.scrollTop = 0;
+	}
 	// What is typed starts the list from the top.
 	watch(
 		() => filter?.query.shown,
 		() => {
-			// Boundary: the element is a scrollbox, or what a `render` snippet put in its place.
-			const scroller = ref?.renderable as Partial<ScrollBoxRenderable> | undefined;
-			if (filter?.query.edited && scroller?.scrollTop) scroller.scrollTop = 0;
+			if (filter?.query.edited) scrollToTop();
+		},
+		{ lazy: true },
+	);
+	// So does each opening, before an item is scrolled to: a scrollbox keeps its place while hidden.
+	watch(
+		() => popup.open,
+		(open) => {
+			if (open) scrollToTop();
 		},
 		{ lazy: true },
 	);

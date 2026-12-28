@@ -140,6 +140,16 @@ describe("Select.Root", () => {
 		expect(highlighted()).toEqual([]);
 	});
 
+	it("leaves what is typed to a text field in the popup, and takes its arrows", async () => {
+		const { click, focus, press, type, focused, textIn } = await drawSelect(SelectWithControls, {});
+		await click("trigger");
+		await focus("note");
+		await type("no size");
+		expect(textIn("note")).toBe("no size");
+		await press("Down");
+		expect(focused()).toBe("item Name");
+	});
+
 	describe("a Space", () => {
 		it("on the popup itself leaves the next one to choose an item", async () => {
 			const select = await drawSelect(SelectApp, {});

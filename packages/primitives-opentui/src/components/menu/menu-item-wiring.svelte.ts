@@ -1,11 +1,8 @@
-// The wiring every menu item shares: its place in the menu's list, button semantics, closing the menu
-// tree on a press, and the menu's keys, which reach only what has focus.
 import type { KeyEvent, MouseEvent, Renderable } from "@opentui/core";
-import { makeEventPreventable } from "@sohedra/primitives-core/foundation/kernel";
 import type { MenuItemStore, MenuRootView } from "@sohedra/primitives-core/menu";
 
 import { type PressEvent, useButton } from "../../foundation/button/index.js";
-import { textOf, typeaheadKeyDown } from "../../foundation/collection/index.js";
+import { textOf } from "../../foundation/collection/index.js";
 import { useFilterItem } from "../../foundation/filter/index.js";
 import { onMouseArrival } from "../../foundation/hover/index.js";
 import {
@@ -14,22 +11,14 @@ import {
 	mergePropsN,
 	type OpenTUITypes,
 } from "../../foundation/kernel/index.js";
-import { listPopupKeyDown, useItemPress, useListItem } from "../../foundation/list/index.js";
+import { pressItem, useItemPress, useListItem } from "../../foundation/list/index.js";
 import { MenuFilterGroupContext } from "./menu-context.js";
 import type { MenuItemWiring, MenuItemWiringOptions } from "./menu-types.js";
 
-/** What a key on the menu's popup or on one of its items does: typing jumps to an item, others move. */
-export function menuKeyDown(menu: MenuRootView<OpenTUITypes>): (event: KeyEvent) => void {
-	return (event) => {
-		typeaheadKeyDown(menu, event);
-		// Also for a key that typed: the list learns that the keys lead, and scrolls to what they find.
-		listPopupKeyDown(menu, event);
-		// A menubar's menus, submenus included, hand it the keys they leave.
-		if (!event.defaultPrevented) menu.keyRelay?.(event);
-	};
-}
-
-/** A menu item's shared wiring. `item` is the item's store. Call it once while the item starts. */
+/**
+ * The wiring every menu item shares: its place in the menu's list, button semantics, and closing the menu
+ * tree on a press. `item` is the item's store. Call it once while the item starts.
+ */
 export function useMenuItemWiring(
 	menu: MenuRootView<OpenTUITypes>,
 	item: MenuItemStore<OpenTUITypes>,
@@ -45,6 +34,7 @@ export function useMenuItemWiring(
 		disabled: item.disabled,
 		focusableWhenDisabled: true,
 		composite: true,
+		item: true,
 	}));
 	/** The item's name: its `label`, else the text it shows. */
 	const shownText = () => {
@@ -61,14 +51,20 @@ export function useMenuItemWiring(
 		retained: () => options().isRetained ?? false,
 	});
 	const isVisible = $derived(kept.isMatched || (options().isRetained ?? false));
-	const keyDown = menuKeyDown(menu);
 
 	const onKeyDown = (event: KeyEvent) => {
 		// A Space typed while typing a name doesn't press the item.
-		if (item.keyDown(keyFactsOf(event).key)) makeEventPreventable(event).preventSohedraHandler();
-		keyDown(event);
+		if (item.keyDown(keyFactsOf(event).key)) event.preventDefault();
 	};
 	const onPress = (event: PressEvent) => item.pressed(event);
+	/** A press that began on a trigger was released on the item: held for a moment, it is a click. */
+	function onMouseDrop(event: MouseEvent) {
+		const { element } = entry;
+		const release = { x: event.x, y: event.y, button: event.button, mac: false };
+		if (event.button !== 0 || !element || !item.released(release)) return;
+		if (!filter) element.focus();
+		pressItem(element, event);
+	}
 
 	return {
 		props: mergePropsN([
@@ -79,10 +75,11 @@ export function useMenuItemWiring(
 				// The mouse on another item closes the menu's other submenus.
 				onMouseMove: (event: MouseEvent) =>
 					onMouseArrival(entry.element, event, () => item.hovered(entry.element)),
+				onMouseDrop,
 			},
 			attachmentProps(listItem.attach, itemPress.attach),
 		]),
-		after: filter ? [itemPress.after, button.after, { focusable: false }] : button.after,
+		after: [itemPress.after, button.after, filter ? { focusable: false } : undefined],
 		get isMatched() {
 			return kept.isMatched;
 		},

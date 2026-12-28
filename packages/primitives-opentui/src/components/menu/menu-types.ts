@@ -197,7 +197,7 @@ export interface MenuTriggerComponent {
 	z_$$bindings?: "ref";
 }
 
-/** The props of Menu.Trigger. */
+/** The props of Menu.Trigger. The mouse opens the menu at `onMouseDown`, before `onPress` tells of a whole click. */
 export interface MenuTriggerProps<Payload = unknown> extends SohedraComponentProps<
 	PressableAttributes<OpenTUIElements["box"]>,
 	MenuTriggerState

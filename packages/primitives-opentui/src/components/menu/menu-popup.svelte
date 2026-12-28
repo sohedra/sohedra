@@ -3,11 +3,17 @@
   A container for the menu items. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import { Part, usePlatform } from "../../foundation/kernel/index.js";
+	import type { KeyEvent, MouseEvent } from "@opentui/core";
+	import { type SohedraEvent, warn } from "@sohedra/primitives-core/foundation/kernel";
+	import { useRenderer } from "@sohedra/svelte-opentui";
+
+	import { isDragged, Part, usePlatform } from "../../foundation/kernel/index.js";
+	import { isTextFieldKey, useListPopupKeys } from "../../foundation/list/index.js";
 	import { usePopupElement } from "../../foundation/popup/index.js";
 	import { MenuPositionerContext, MenuRootContext } from "./menu-context.js";
 	import { menuFilterInitialFocus, menuFilterPointerMove } from "./menu-filter-submenu.js";
-	import { menuKeyDown } from "./menu-item-wiring.svelte.js";
+	import { menuFilterPopupKeyDown } from "./menu-filter.js";
+	import { menuPopupKeyDown } from "./menu-keys.js";
 	import type { MenuPopupProps } from "./menu-types.js";
 
 	// 1. Props
@@ -25,8 +31,6 @@
 			: undefined,
 	);
 
-	const platform = usePlatform();
-
 	// 3. Shared behaviours
 	// A key that opened the menu highlights an item, which takes focus itself. A menu with a trigger
 	// returns focus as it closes, else its parent decides.
@@ -37,6 +41,42 @@
 			parentInput ??
 			(menu.popup.activeTriggerElement !== null || rules.returnsFocus(menu.popup.openChangeReason)),
 	}));
+	useListPopupKeys(() => (menu.popup.open ? menu.popup.popupElement : null));
+
+	// 4. Own wiring
+	const platform = usePlatform();
+	const renderer = useRenderer();
+	function onKeyDown(event: KeyEvent) {
+		// An item's or a control's own handler may have prevented it.
+		if ((event as SohedraEvent<KeyEvent>).sohedraHandlerPrevented) return;
+		const focused = platform.focus.record.element;
+		// A filterable menu's input has its own keys, and any other text field its text.
+		if (focused === filter?.inputElement || isTextFieldKey(focused, event)) return;
+		if (filter) {
+			menuFilterPopupKeyDown(menu, event);
+		} else {
+			menuPopupKeyDown(menu, event);
+		}
+	}
+	function onMouseMove() {
+		menu.listNavigation.popupPointerMove();
+		menu.pointerMoved(true);
+		if (filter) menuFilterPointerMove(menu, filter, platform);
+	}
+	function onMouseDown() {
+		// Whatever press opened the menu is over.
+		menu.pressGesture.reset();
+		menu.popupClicked();
+	}
+	// Warns of an open filterable menu without its input, which has the keyboard.
+	$effect(() => {
+		if (filter && menu.popup.open && filter.inputElement === null) {
+			warn(
+				"A filterable menu opened without a <Menu.Input>. Render the input inside " +
+					"<Menu.Popup>, or drop <Menu.FilterProvider> for a menu that does not filter.",
+			);
+		}
+	});
 </script>
 
 <!-- No higher than the room for it: OpenTUI shrinks no box that has a width. -->
@@ -45,14 +85,11 @@
 	state={menu.popupState(positioner)}
 	focusable
 	flexShrink={1}
-	onKeyDown={filter ? undefined : menuKeyDown(menu)}
+	{onKeyDown}
 	onFocus={() => filter?.inputElement?.focus()}
-	onMouseMove={() => {
-		menu.listNavigation.popupPointerMove();
-		menu.pointerMoved(true);
-		if (filter) menuFilterPointerMove(menu, filter, platform);
-	}}
-	onMouseDown={menu.popupClicked}
+	{onMouseMove}
+	onMouseOver={(event: MouseEvent) => isDragged(renderer, event) && onMouseMove()}
+	{onMouseDown}
 	{@attach element.attach}
 	user={rest}
 />

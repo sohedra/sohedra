@@ -1,4 +1,3 @@
-// The part contract, on every part of Menu that renders a box.
 import { Menu } from "../../../src/index.js";
 import { describeConformance, type ConformanceSetup } from "../../conformance/conformance-part.js";
 import MenuCheckedWrapper from "./fixtures/menu-checked-wrapper.svelte";
@@ -20,11 +19,31 @@ function inMenu(
 describeConformance("Menu.Trigger", inMenu(Menu.Trigger, "root"));
 describeConformance("Menu.Portal", inMenu(Menu.Portal, "root", false));
 describeConformance("Menu.Backdrop", inMenu(Menu.Backdrop, "portal"));
+describeConformance("Menu.Positioner", inMenu(Menu.Positioner, "portal"));
+describeConformance("Menu.Popup", inMenu(Menu.Popup, "positioner"));
+describeConformance("Menu.Arrow", inMenu(Menu.Arrow, "popup"));
+describeConformance("Menu.List", inMenu(Menu.List, "popup", false));
 describeConformance("Menu.Viewport", inMenu(Menu.Viewport, "root", false));
 describeConformance("Menu.Item", inMenu(Menu.Item, "root", false));
 describeConformance("Menu.Group", inMenu(Menu.Group, "root", false));
-describeConformance("Menu.GroupLabel", inMenu(Menu.GroupLabel, "root", false));
+describeConformance("Menu.GroupLabel", inMenu(Menu.GroupLabel, "group", false));
 describeConformance("Menu.RadioGroup", inMenu(Menu.RadioGroup, "root", false));
+
+/** A part of an open menu that filters by `query`. */
+function inFilterable(part: unknown, query: string): ConformanceSetup<object> {
+	return {
+		part,
+		wrapper: MenuWrapper,
+		state: {
+			on: { in: "popup", defaultOpen: true, filters: true, query, hasInput: part !== Menu.Input },
+			isOn: () => true,
+		},
+	};
+}
+
+describeConformance("Menu.Input", { ...inFilterable(Menu.Input, ""), isInput: true });
+describeConformance("Menu.Clear", inFilterable(Menu.Clear, "ap"));
+describeConformance("Menu.Empty", inFilterable(Menu.Empty, ""));
 
 /** A checkable item, or a part of one, with the state it shows while it is ticked. */
 const ticked = (part: unknown, place: string): ConformanceSetup<{ checked: boolean }> => ({

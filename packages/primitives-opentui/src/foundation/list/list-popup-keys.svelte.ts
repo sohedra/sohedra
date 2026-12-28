@@ -4,6 +4,15 @@ import { on } from "svelte/events";
 
 import { usePlatform } from "../kernel/index.js";
 
+/** The keys a text field in a popup leaves to the list. */
+const LEFT_BY_FIELDS: ReadonlySet<string> = new Set(["up", "down", "tab"]);
+
+/** Whether `event` types or moves the caret in `focused`, a text field: neither is the list's. */
+export function isTextFieldKey(focused: OpenTUIElement | null, event: KeyEvent): boolean {
+	const renderable = focused?.renderable;
+	return !!renderable && "insertText" in renderable && !LEFT_BY_FIELDS.has(event.name);
+}
+
 /**
  * Hands the popup's own `onKeyDown` each key that an item or a control in it had and didn't stop, as the web
  * does: OpenTUI gives a key to the focused element alone. `popup` returns `null` while it is closed.

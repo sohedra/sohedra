@@ -107,14 +107,12 @@ export function useMenuFilterSubmenu(
 	);
 }
 
-/** Where focus goes as a filterable menu opens: to its input. A submenu that hover opened takes none. */
+/** Where focus goes as a filterable menu opens: to its input. One that hover opened takes none. */
 export function menuFilterInitialFocus(
 	menu: MenuRootView<OpenTUITypes>,
 	filter: MenuFilterMode<OpenTUITypes>,
 ) {
-	const isHovered =
-		menu.parent.type === "menu" && menu.popup.openChangeReason === REASONS.triggerHover;
-	return isHovered ? false : filter.inputElement;
+	return menu.popup.openChangeReason === REASONS.triggerHover ? false : filter.inputElement;
 }
 
 /** The mouse moved over a filterable menu's popup: its input takes focus, unless a submenu is open. */
@@ -125,6 +123,7 @@ export function menuFilterPointerMove(
 ): void {
 	const { popup } = menu;
 	const hasSubmenu = (popup.tree?.children(popup.nodeId) ?? []).length > 0;
-	if (hasSubmenu || tree.contains(popup.positionerElement, focus.record.element)) return;
+	if (!popup.open || hasSubmenu || tree.contains(popup.positionerElement, focus.record.element))
+		return;
 	filter.inputElement?.focus();
 }

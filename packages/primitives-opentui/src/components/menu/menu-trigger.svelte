@@ -17,23 +17,27 @@
 		type MenuTriggerData,
 		MenuTriggerStore,
 	} from "@sohedra/primitives-core/menu";
+	import { useRenderer } from "@sohedra/svelte-opentui";
 
-	import { useButton, type PressEvent } from "../../foundation/button/index.js";
+	import { useButton } from "../../foundation/button/index.js";
 	import { typeaheadKeyDown } from "../../foundation/collection/index.js";
 	import { useRovingFocusItem } from "../../foundation/composite/index.js";
 	import { useFocusOpen } from "../../foundation/focus/index.js";
 	import {
 		attachmentProps,
+		isDragged,
 		mergePropsN,
 		Part,
 		type OpenTUITypes,
 		usePlatform,
 	} from "../../foundation/kernel/index.js";
-	import { listTriggerKeyDown } from "../../foundation/list/index.js";
+	import { listTriggerKeyDown, useListTriggerPress } from "../../foundation/list/index.js";
 	import { PopupNodeContext, PopupTreeContext } from "../../foundation/popup-base/index.js";
 	import { usePopupTrigger } from "../../foundation/popup/index.js";
 	import { MenubarContext, MenubarKeyRelayContext } from "../menubar/menubar-context.js";
 	import { MenuRootContext } from "./menu-context.js";
+	import { menuFilterTriggerKeyDown } from "./menu-filter.js";
+	import { isOverMenuTree } from "./menu-press.js";
 	import type { MenuTriggerProps } from "./menu-types.js";
 
 	// 1. Props
@@ -63,6 +67,8 @@
 	};
 
 	// 3. Shared behaviours
+	const { events, scheduler } = usePlatform();
+	const renderer = useRenderer();
 	// The trigger's menu is read from its handle before the menu's facts can be.
 	const store = new MenuTriggerStore<OpenTUITypes>(() => ({ id, disabled, openOnHover, delay }), {
 		menu: () => menu,
@@ -104,6 +110,28 @@
 	);
 	const menu: MenuRootView<OpenTUITypes> = $derived(trigger.store);
 	const mountedByThis = $derived(store.mountedByThis);
+	// The mouse opens the menu as its button goes down, to be dragged onto an item; a menubar's open trigger
+	// closes its menu with the whole click.
+	const press = useListTriggerPress({
+		get popup() {
+			return menu.popup;
+		},
+		get triggerElement() {
+			return trigger.element;
+		},
+		pressOpen: () => store.pressOpen(trigger.element),
+		gesture: { pressEvent: () => store.pressEvent(), pressBegan: store.pressBegan },
+		releasePress(event, { outside }) {
+			const rootOwnerId = isOverMenuTree(menu, event) ? menu.rootId : null;
+			const release = {
+				insideTriggerOrPopup: !outside,
+				withinTriggerBounds: !outside,
+				rootOwnerId,
+			};
+			// Later: OpenTUI tells the item under the mouse after the trigger.
+			scheduler.microtask(() => store.released(release, event));
+		},
+	});
 	const button = useButton(() => ({
 		disabled: isDisabled,
 		composite: menubar !== null ? true : undefined,
@@ -126,47 +154,44 @@
 			: null;
 
 	// 4. Own wiring
-	const { events } = usePlatform();
 	function onKeyDown(event: KeyEvent) {
 		const { element } = trigger;
 		if (isDisabled || !element) return;
+		if (mountedByThis && menuFilterTriggerKeyDown(menu, event)) {
+			makeEventPreventable(event).preventSohedraHandler();
+			return;
+		}
 		// A Space typed while typing a name presses nothing.
 		if (mountedByThis && typeaheadKeyDown(menu, event)) {
 			makeEventPreventable(event).preventSohedraHandler();
 		}
 		listTriggerKeyDown(menu, element, event);
 	}
-	function onPress(event: PressEvent) {
-		trigger.press(event, (element) => {
-			const next = store.pressOpen(element);
-			if (next === null) return;
-			menu.popup.setOpen(next, createChangeEventDetails(REASONS.triggerPress, event, element), {
-				eventType: "click",
-				keyboardClick: "name" in event,
-			});
-		});
+	function onMouseMove(event: MouseEvent) {
+		if (mountedByThis) menu.pointerMoved(false);
+		const { element } = trigger;
+		if (!element || !store.hoverFocuses()) return;
+		// In a menubar with a menu open, the mouse over another trigger opens its menu. The focus alone
+		// opens it only after a key.
+		element.focus();
+		if (menu.popup.open) return;
+		menu.popup.setOpen(true, createChangeEventDetails(REASONS.triggerFocus, event, element));
 	}
 	const own = mergePropsN([
 		rovingItem ? { ...rovingItem.props, ...attachmentProps(rovingItem.attach) } : undefined,
 		focusOpen.props,
+		press,
 		trigger.props,
 		{
 			onKeyDown,
 			onFocus: () => menu.listNavigation.triggerFocus(events.none()),
 			// A press highlights no item as it opens the menu, unlike a key.
 			onMouseDown: () => menu.listNavigation.triggerPointer(false),
-			onMouseMove(event: MouseEvent) {
-				if (mountedByThis) menu.pointerMoved(false);
-				const { element } = trigger;
-				if (!element || !store.hoverFocuses()) return;
-				// In a menubar with a menu open, the mouse over another trigger opens its menu. The focus alone
-				// opens it only after a key.
-				element.focus();
-				if (menu.popup.open) return;
-				menu.popup.setOpen(true, createChangeEventDetails(REASONS.triggerFocus, event, element));
-			},
+			onMouseMove,
+			// All it hears of a press that began on another trigger of its menubar.
+			onMouseOver: (event: MouseEvent) => isDragged(renderer, event) && onMouseMove(event),
 		},
 	]);
 </script>
 
-<Part bind:ref state={store.state} {...own} {id} {onPress} user={rest} after={button.after} />
+<Part bind:ref state={store.state} {...own} {id} user={rest} after={button.after} />

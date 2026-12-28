@@ -7,7 +7,7 @@
 	import { warn } from "@sohedra/primitives-core/foundation/kernel";
 
 	import { Part, usePlatform } from "../../foundation/kernel/index.js";
-	import { useListPopupKeys } from "../../foundation/list/index.js";
+	import { isTextFieldKey, useListPopupKeys } from "../../foundation/list/index.js";
 	import { usePopupElement } from "../../foundation/popup/index.js";
 	import { SelectPositionerContext, SelectRootContext } from "./select-context.js";
 	import { filterPopupMouseMove } from "./select-filter.js";
@@ -32,9 +32,10 @@
 	// 4. Own wiring
 	const platform = usePlatform();
 	function onKeyDown(event: KeyEvent) {
-		// A filterable select's input has its own keys.
-		if (filter && platform.focus.record.element === filter.inputElement) return;
-		selectPopupKeyDown(select, event);
+		const focused = platform.focus.record.element;
+		// A filterable select's input has its own keys, and any other text field its text.
+		if (filter && focused === filter.inputElement) return;
+		if (!isTextFieldKey(focused, event)) selectPopupKeyDown(select, event);
 	}
 	function onMouseMove() {
 		select.listNavigation.popupPointerMove();

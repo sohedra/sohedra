@@ -3,7 +3,7 @@
   A menu item that opens a submenu. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import type { KeyEvent } from "@opentui/core";
+	import type { KeyEvent, MouseEvent } from "@opentui/core";
 	import {
 		createChangeEventDetails,
 		makeEventPreventable,
@@ -17,10 +17,12 @@
 		MenuSubmenuTriggerStore,
 		type MenuTriggerData,
 	} from "@sohedra/primitives-core/menu";
+	import { useRenderer } from "@sohedra/svelte-opentui";
 
 	import type { PressEvent } from "../../foundation/button/index.js";
 	import { typeaheadKeyDown } from "../../foundation/collection/index.js";
 	import {
+		isDragged,
 		mergePropsN,
 		Part,
 		type OpenTUITypes,
@@ -57,6 +59,7 @@
 	}
 	const parentMenu = submenu.parent.store;
 	const { events } = usePlatform();
+	const renderer = useRenderer();
 	const store = new MenuSubmenuTriggerStore<OpenTUITypes>(
 		() => ({
 			disabled: disabledProp,
@@ -150,6 +153,12 @@
 	}
 	// On its way to a submenu that hover opened, the mouse opens and highlights nothing it crosses.
 	$effect(() => submenu.popup.setPointerBlock(true));
+	const hovered = trigger.props.onMouseMove as (event: MouseEvent) => void;
+	function onMouseMove() {
+		// Before its hover asks: the mouse is on the parent's popup, which hears of it last.
+		parentMenu.pointerMoved(true);
+		submenu!.pointerMoved(false);
+	}
 	const own = mergePropsN([
 		item.props,
 		useMenuFilterSubmenuKeys(onKeyDown),
@@ -157,10 +166,12 @@
 		{
 			onKeyDown,
 			onPress,
-			onMouseMove() {
-				// Before its hover asks: the mouse is on the parent's popup, which hears of it last.
-				parentMenu.pointerMoved(true);
-				submenu.pointerMoved(false);
+			onMouseMove,
+			// All it hears of a press that began on the menu's trigger and is dragged onto it.
+			onMouseOver(event: MouseEvent) {
+				if (!isDragged(renderer, event)) return;
+				onMouseMove();
+				hovered(event);
 			},
 			// Focus that goes into the submenu leaves no highlight here.
 			onBlur: store.blurred,

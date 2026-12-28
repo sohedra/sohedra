@@ -1,6 +1,13 @@
 <!-- A select whose popup has controls with keys of their own above its items. -->
 <script lang="ts">
-	import { NumberField, OTPField, Select, Toggle, ToggleGroup } from "../../../../src/index.js";
+	import {
+		Input,
+		NumberField,
+		OTPField,
+		Select,
+		Toggle,
+		ToggleGroup,
+	} from "../../../../src/index.js";
 
 	let { log = [] }: { log?: string[] } = $props();
 </script>
@@ -21,6 +28,7 @@
 					<OTPField.Input id="first digit" />
 					<OTPField.Input id="last digit" />
 				</OTPField.Root>
+				<Input id="note" width={8} />
 				{#each ["Name", "Size"] as name (name)}
 					<Select.Item id={`item ${name}`} value={name}>
 						{#snippet children({ state })}

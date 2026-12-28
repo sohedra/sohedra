@@ -56,4 +56,14 @@ export interface ListTriggerPressView {
 	pressOpen(press: ListTriggerPress): boolean | null;
 	/** The release of a press that opened the popup: `outside` the trigger and the popup. */
 	releasePress(event: MouseEvent, source: { readonly outside: boolean }): unknown;
+	/** A menu's press-and-release gesture, which hears the release also once the popup has closed. */
+	readonly gesture?: ListTriggerPressGesture | undefined;
+}
+
+/** A menu's press-and-release gesture on its trigger. */
+export interface ListTriggerPressGesture {
+	/** What a mouse press acts on now: a menubar's open trigger closes its menu with the whole click. */
+	pressEvent(): ListTriggerPress["press"];
+	/** The mouse pressed the trigger. Returns whether its release is awaited. */
+	pressBegan(): boolean;
 }
