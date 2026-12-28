@@ -9,12 +9,15 @@
 		selected = false,
 		user = {},
 		heard = [],
+		hasField = false,
 	}: {
 		disabled?: boolean;
 		focusableWhenDisabled?: boolean;
 		selected?: boolean;
 		user?: PartUserProps<object>;
 		heard?: string[];
+		/** Whether a text field is in it. */
+		hasField?: boolean;
 	} = $props();
 
 	const button = useButton(() => ({ disabled, focusableWhenDisabled, selected }));
@@ -26,4 +29,6 @@
 	ontap={(event) => heard.push(`own ${event.type}`)}
 	{user}
 	after={button.after}
-/>
+>
+	{#snippet body()}{#if hasField}<input data-testid="field" />{/if}{/snippet}
+</Part>

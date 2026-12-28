@@ -102,6 +102,8 @@
 		pressOpen() {
 			const next = store.pressOpen(element);
 			if (next !== null) {
+				// What the last press allowed is over: one that only moves the open menu here presses no item.
+				menu.pressGesture.reset();
 				store.pressBegan();
 			}
 			return next;
@@ -120,12 +122,14 @@
 	});
 	function onkeydown(event: LynxKeyEvent) {
 		if (isDisabled || !element) return;
-		const { filter, popup } = menu;
-		const onArrow = () => menuFilterArrow(menu, event);
-		if (mountedByThis && filterTriggerKeyDown({ filter, popup, onArrow }, event)) return;
-		// A Space typed while typing a name presses nothing.
-		if (mountedByThis && typeaheadKeyDown(menu, event)) {
-			makeEventPreventable(event).preventSohedraHandler();
+		if (mountedByThis) {
+			const { filter, popup } = menu;
+			const onArrow = () => menuFilterArrow(menu, event);
+			if (filterTriggerKeyDown({ filter, popup, onArrow }, event)) return;
+			// A Space typed while typing a name presses nothing.
+			if (typeaheadKeyDown(menu, event)) {
+				makeEventPreventable(event).preventSohedraHandler();
+			}
 		}
 		listTriggerKeyDown(menu, element, event);
 	}

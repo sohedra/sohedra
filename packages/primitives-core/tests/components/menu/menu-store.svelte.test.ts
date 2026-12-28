@@ -124,6 +124,16 @@ describe("MenuStore", () => {
 			expect(store.keyboardOpen).toBe(false);
 		});
 
+		it("doesn't take a close with a key that the app declined for one", () => {
+			const { store } = createMenu({ open: true }, { appliesOpen: false });
+			store.popup.setOpen(
+				false,
+				createChangeEventDetails(REASONS.listNavigation, event("keydown")),
+			);
+			flushSync();
+			expect([store.popup.open, store.keyboardOpen]).toEqual([true, false]);
+		});
+
 		it("keeps the keyboard of an opening the app applies", () => {
 			const { store, scheduler } = createMenu({ open: false });
 			store.popup.setOpen(true, createChangeEventDetails(REASONS.listNavigation, event("keydown")));

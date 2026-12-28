@@ -78,7 +78,7 @@ describe("Menu's opening and closing", () => {
 		expect(log).not.toContain("Open");
 	});
 
-	it("takes no second Enter and follows no mouse on its way out", async () => {
+	it("takes no second Enter, no letter and no mouse on its way out", async () => {
 		const { log, desktop } = await drawDesktop();
 		await desktop.press("Enter");
 		startTransitions();
@@ -88,6 +88,7 @@ describe("Menu's opening and closing", () => {
 		await desktop.press("Enter");
 		await desktop.press(" ");
 		await desktop.press("ArrowDown");
+		await desktop.press("r");
 		await desktop.hover(byId("Delete"));
 		expect(log).toEqual([]);
 		expect(highlighted()).toEqual([]);
@@ -127,6 +128,15 @@ describe("Menu's opening and closing", () => {
 		unmount();
 		vi.runAllTimers();
 		expect(log).toEqual([]);
+	});
+
+	it("leaves no timer behind when it goes with the button down on its trigger", async () => {
+		const { desktop, unmount } = await drawDesktop();
+		await desktop.hold(byId("trigger"));
+		await later(50);
+		expect(vi.getTimerCount()).toBeGreaterThan(0);
+		unmount();
+		expect(vi.getTimerCount()).toBe(0);
 	});
 
 	it("leaves no timer behind when it goes with work to do", async () => {

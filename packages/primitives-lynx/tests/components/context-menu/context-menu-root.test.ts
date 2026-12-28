@@ -47,6 +47,28 @@ describe("ContextMenu.Root", () => {
 	});
 
 	it.each([
+		{ how: "moves up", positioner: {}, side: "ui-side-bottom", top: "719px" },
+		{
+			how: "goes above it with `collisionAvoidance` to flip",
+			positioner: { collisionAvoidance: { side: "flip" } },
+			side: "ui-side-top",
+			top: "675px",
+		},
+	] as const)("$how for a finger low on the page", async ({ positioner, side, top }) => {
+		await draw({ positioner });
+		await finger("card", "touchstart", 100, 790);
+		await wait(550);
+		await fireEvent.layout(byId("arrow"), { left: 0, top: 0, width: 12, height: 12 });
+		await fireEvent.layout(byId("positioner"), { left: 0, top: 0, width: 160, height: 120 });
+		await vi.waitFor(async () => {
+			await fireEvent(byId("popup"), "layoutchange");
+			// To the left by as much as the arrow needs to point at the finger.
+			expect(byId("positioner")).toHaveStyle({ left: "99px", top });
+		});
+		expect(String(byId("positioner").attribute("class"))).toContain(side);
+	});
+
+	it.each([
 		{ name: "lifts", type: "touchend", y: 200 },
 		{ name: "scrolls", type: "touchcancel", y: 200 },
 		{ name: "moves", type: "touchmove", y: 215 },

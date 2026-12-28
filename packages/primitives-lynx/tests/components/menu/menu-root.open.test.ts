@@ -142,12 +142,16 @@ describe("Menu opened with a key", () => {
 		{ what: "the menu", props: { disabled: true } },
 		{ what: "the trigger", props: { trigger: { disabled: true } } },
 	])("stays closed while $what is off", async ({ props }) => {
-		const { log, desktop } = await drawDesktop(props);
-		// One that is off takes no focus, but may still have it.
+		const { log, desktop, rerender } = await drawDesktop();
+		await rerender(props);
 		expect(byId("trigger").attribute("focusable")).toBe(false);
-		await desktop.focus(byId("trigger"));
-		expect(desktop.focused).toBeNull();
-		expect(log).toEqual([]);
+		// It takes no focus, but still has the one from before.
+		expect(desktop.focused).toBe("trigger");
+		for (const key of ["ArrowDown", "Enter", " "]) {
+			await desktop.press(key);
+		}
+		await later();
+		expect([isShown("popup"), log]).toEqual([false, []]);
 	});
 
 	it("opens nothing once the app's handler on the trigger stops the key", async () => {

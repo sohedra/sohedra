@@ -147,6 +147,7 @@ describe("Menu.Clear", () => {
 		expect(classesOf("clear")).toContain("ui-disabled");
 		await rerender({ clear: {}, disabled: true });
 		await tap("clear");
+		expect(classesOf("clear")).toContain("ui-disabled");
 		expect(log).toEqual([]);
 		expect(items()).toEqual(["Wrap"]);
 	});
@@ -168,6 +169,13 @@ describe("Menu.Empty", () => {
 		expect(drawn).not.toHaveBeenCalled();
 	});
 
+	it("is there once the app takes the last match away", async () => {
+		const { rerender } = await drawOpen();
+		await search("cr");
+		await rerender({ entries: EDIT.filter(({ name }) => name !== "Crop") });
+		expect([items(), isShown("empty")]).toEqual([[], true]);
+	});
+
 	it("is there for a menu without items, and goes as one comes", async () => {
 		const { rerender } = await drawOpen({ entries: [] });
 		expect(isShown("empty")).toBe(true);
@@ -182,11 +190,14 @@ describe("Menu.FilterProvider", () => {
 		expect([byId("input").text, items()]).toEqual(["pas", ["Paste"]]);
 	});
 
-	it("follows the app's `value`", async () => {
+	it("follows the app's `value`, and scrolls the list nowhere for it", async () => {
 		const { rerender } = await drawOpen({ provider: { value: "cr" } });
 		expect(items()).toEqual(["Crop"]);
+		const scrolls = vi.fn();
+		hostApp.answer("scrollTo", scrolls);
 		await rerender({ provider: { value: "wr" } });
 		expect([byId("input").text, items()]).toEqual(["wr", ["Wrap"]]);
+		expect(scrolls).not.toHaveBeenCalled();
 	});
 
 	it("leaves the text as it is when the app refuses a change", async () => {
@@ -340,6 +351,36 @@ describe("Submenus of a menu that searches, on a phone", () => {
 		await later();
 		expect(popups()).toEqual([]);
 		expect(log).toContain("Blue");
+	});
+
+	it("lead the screen reader back to their trigger, and open no keyboard", async () => {
+		const { phone } = await drawOpen({ entries });
+		for (const name of ["Size", "Color"]) {
+			await tap(name);
+			await later();
+			phone.moves.length = 0;
+			await goBack(`${name} popup`);
+			await later();
+			expect([phone.moves, phone.keyboard]).toEqual([[`reader:${name}`], null]);
+		}
+	});
+
+	it("highlight nothing once a tap beside them has closed them", async () => {
+		await drawOpen({ entries });
+		for (const name of ["Size", "Color"]) {
+			await tap(name);
+			await tap("popup");
+			await later();
+			expect([popups(), highlighted()]).toEqual([["popup"], []]);
+		}
+	});
+
+	it("take no text while the menu around them is off", async () => {
+		const { rerender } = await drawOpen({ entries });
+		await tap("Color");
+		expect(byId("Color input").attribute("disabled")).toBe(false);
+		await rerender({ disabled: true });
+		expect(byId("Color input").attribute("disabled")).toBe(true);
 	});
 
 	it("close once the text drops their trigger, which stays until they are gone", async () => {

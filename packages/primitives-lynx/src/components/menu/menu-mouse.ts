@@ -43,13 +43,14 @@ export function mouseArrived(
 	answer: () => void,
 ): void {
 	const submenus = popup.tree?.children(popup.nodeId) ?? [];
-	if (submenus.length === 0 || submenus.some(({ context }) => context?.anchorElement === item)) {
-		forgetArrival();
+	const mayCross =
+		submenus.length > 0 && !submenus.some(({ context }) => context?.anchorElement === item);
+	if (mayCross && arrival?.item === item) return;
+	forgetArrival();
+	if (!mayCross) {
 		answer();
 		return;
 	}
-	if (arrival?.item === item) return;
-	forgetArrival();
 	const cancel = lynxPlatform.scheduler.timeout(() => {
 		arrival = null;
 		answer();

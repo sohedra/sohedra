@@ -38,7 +38,6 @@ export function useMenuItemWiring(
 	const button = useButton(() => ({
 		disabled: item.disabled,
 		focusableWhenDisabled: true,
-		composite: true,
 		selected: options().selected,
 	}));
 	const itemPress = useItemPress(() => ({ disabled: item.disabled }));
@@ -87,10 +86,10 @@ export function useMenuItemWiring(
 			listItem.props,
 			useListItemMouse(menu, entry, arrive),
 			// A phone sends the page no key, and has no mouse.
-			isPhone() || filter ? {} : { onkeydown },
 			isPhone()
 				? {}
 				: {
+						onkeydown,
 						onmousedown: () => mousePressed(entry.element),
 						onmouseup,
 						onmouseleave: () => mouseLeft(entry.element),

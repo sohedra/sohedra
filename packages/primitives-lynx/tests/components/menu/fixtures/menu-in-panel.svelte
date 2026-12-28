@@ -9,23 +9,32 @@
 		isPanelModal = false,
 		modal = true,
 		hasMenu = true,
+		isMenuOutside = false,
 	}: {
 		log?: string[];
 		panel?: "popover" | "dialog";
 		isPanelModal?: boolean;
 		modal?: boolean;
 		hasMenu?: boolean;
+		/** Whether the panel has only the menu's trigger, which reaches the menu on the page by its handle. */
+		isMenuOutside?: boolean;
 	} = $props();
+
+	const handle = Menu.createHandle();
 </script>
 
-{#snippet file()}
-	<text>notes.txt</text>
+{#snippet trigger()}
+	<Menu.Trigger data-testid="trigger" {handle}><text>More</text></Menu.Trigger>
+{/snippet}
+
+{#snippet menu()}
 	{#if hasMenu}
 		<Menu.Root
+			{handle}
 			{modal}
 			onOpenChange={(open, { reason }) => void log.push(`${open ? "open" : "close"} ${reason}`)}
 		>
-			<Menu.Trigger data-testid="trigger"><text>More</text></Menu.Trigger>
+			{#if !isMenuOutside}{@render trigger()}{/if}
 			<Menu.Portal data-testid="portal">
 				<Menu.Positioner data-testid="positioner">
 					<Menu.Popup class="popup" data-testid="popup">
@@ -35,6 +44,11 @@
 			</Menu.Portal>
 		</Menu.Root>
 	{/if}
+{/snippet}
+
+{#snippet file()}
+	<text>notes.txt</text>
+	{@render (isMenuOutside ? trigger : menu)()}
 {/snippet}
 
 <scroll-view data-testid="page" class="page" onlayoutchange={keepPage}>
@@ -56,6 +70,7 @@
 			</Dialog.Portal>
 		</Dialog.Root>
 	{/if}
+	{#if isMenuOutside}{@render menu()}{/if}
 	<Button data-testid="save" ontap={() => void log.push("save")}><text>Save</text></Button>
 </scroll-view>
 

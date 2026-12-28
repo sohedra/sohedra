@@ -1,6 +1,7 @@
-import { fireEvent } from "@sohedra/svelte-lynx/testing";
+import { fireEvent, hostApp, render } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
+import { typeIn } from "../../kit/kit-focus.js";
 import {
 	byId,
 	classesOf,
@@ -14,6 +15,7 @@ import {
 	tapOutside,
 } from "../../kit/kit-menu.js";
 import { holdTimers, later } from "../../kit/kit-time.js";
+import MenuBound from "./fixtures/menu-bound.svelte";
 import type { AppEntry, AppSubmenu } from "./fixtures/menu-entries.svelte";
 import { FILE_AND_MORE } from "./fixtures/menu-page.svelte";
 
@@ -156,7 +158,7 @@ describe("A submenu on a phone", () => {
 		expect(popups()).toEqual(["popup"]);
 	});
 
-	it("opens and closes with the app's `open`, and goes with the menu around it", async () => {
+	it("opens and closes with the app's `open`", async () => {
 		const { rerender } = await drawPhone({
 			defaultOpen: true,
 			entries: recentWith({ root: { open: false } }),
@@ -168,6 +170,19 @@ describe("A submenu on a phone", () => {
 		expect(popups()).toEqual(["popup"]);
 	});
 
+	it("writes the app's bound `open`, and the text of its search field", async () => {
+		await render(MenuBound);
+		const invite = () => byId("invite").text;
+		await tap("trigger");
+		await tap("Invite");
+		expect(invite()).toBe('invites ""');
+		await typeIn(byId("Invite input"), "Ada");
+		expect(invite()).toBe('invites "Ada"');
+		await goBack("Invite popup");
+		await later();
+		expect(invite()).toBe("invites nobody");
+	});
+
 	it("is open with the menu around it from the start with `defaultOpen`", async () => {
 		await drawPhone({ entries: recentWith({ root: { defaultOpen: true } }) });
 		expect(popups()).toEqual([]);
@@ -176,11 +191,13 @@ describe("A submenu on a phone", () => {
 	});
 
 	it("closes as the app closes the menu around it", async () => {
-		const { api } = await drawPhone({ defaultOpen: true, entries: FILE_AND_MORE });
+		const { log, api } = await drawPhone({ defaultOpen: true, entries: FILE_AND_MORE });
 		await tap("Recent");
+		log.length = 0;
 		api.root.close();
 		await later();
 		expect(popups()).toEqual([]);
+		expect(log).toEqual(["close imperative-action", "Recent close imperative-action", "closed"]);
 	});
 
 	it("goes with its trigger once the app takes that away", async () => {
@@ -399,5 +416,21 @@ describe("A submenu's keys", () => {
 		await desktop.press("ArrowLeft");
 		await later();
 		expect([popups(), highlighted(), desktop.focused]).toEqual([["popup"], ["New"], "New"]);
+	});
+
+	it("scroll to the item they step on to, also after clicks", async () => {
+		const { desktop } = await drawDesktop({ entries: FILE_AND_MORE, orientation: "horizontal" });
+		await desktop.click(byId("trigger"));
+		await later();
+		await desktop.click(byId("Recent"));
+		await later();
+		await desktop.press("ArrowDown");
+		const scrolledTo: unknown[] = [];
+		hostApp.answer("scrollIntoView", (_params, element) => {
+			scrolledTo.push(element.attribute("data-testid"));
+		});
+		await desktop.press("ArrowLeft");
+		await later();
+		expect([popups(), desktop.focused, scrolledTo]).toEqual([["popup"], "New", ["New"]]);
 	});
 });

@@ -74,16 +74,13 @@ export function menuFilterAction(
 	// Boundary: every other action comes of a key.
 	const key = event as LynxKeyEvent;
 	if (action === "enter-list") {
-		const index = firstEnabled(menu, keyFactsOf(key).key === "ArrowDown");
-		if (index !== null) menu.highlight(index, "keyboard", key);
+		menu.highlight(firstEnabled(menu, keyFactsOf(key).key === "ArrowDown"), "keyboard", key);
 		return;
 	}
-	const isSubmenu = menu.parent.type === "menu";
-	if (action !== "edit" && isSubmenu) {
-		if (isCrossAxisCloseKey(keyFactsOf(key).key, menu.orientation, menu.rtl)) {
-			closeMenuFilterSubmenu(menu, key);
-			return;
-		}
+	const isBack = isCrossAxisCloseKey(keyFactsOf(key).key, menu.orientation, menu.rtl);
+	if (isBack && menu.parent.type === "menu") {
+		closeMenuFilterSubmenu(menu, key);
+		return;
 	}
 	if (action === "submenu") {
 		triggerKeysOf(item)?.(key);

@@ -2,7 +2,13 @@ import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import { pressesOnKey } from "@sohedra/primitives-core/foundation/press";
 import type { LynxElement, LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
-import { attachmentProps, isPhone, type Props, useFocusRecord } from "../kernel/index.js";
+import {
+	attachmentProps,
+	isPhone,
+	type Props,
+	sameEvent,
+	useFocusRecord,
+} from "../kernel/index.js";
 import { readPressKey } from "../press/index.js";
 import { InCompositeContext, InLabelContext } from "./button-context.js";
 import type { Button, ButtonOptions, PressHandlers } from "./button-types.js";
@@ -25,6 +31,8 @@ const PRESS_EVENT = /^(main-thread:)?on(catch)?(tap|longtap|longpress|mouselongp
  * button presses, which runs the `ontap` of both, and the outer one leaves the key alone.
  */
 const answered = new WeakSet<object>();
+/** The key that pressed a button last: as a tap does, it goes on to the buttons around one that lets it. */
+let lastPress: object | null = null;
 
 /**
  * Button semantics on Lynx: the element's `ontap` also hears Enter and Space where a keyboard
@@ -85,10 +93,14 @@ export function useButton(options: () => ButtonOptions): Button {
 					const isAnswered = answered.has(event);
 					answered.add(event);
 					onkeydown?.(event);
+					// A key on a text field or another control in this one is that one's.
+					const key = sameEvent(event);
+					if (event.target !== event.currentTarget && lastPress !== key) return;
 					// A held key presses once.
 					if (isAnswered || event.repeat || event.sohedraHandlerPrevented) return;
 					const pressKey = readPressKey(event);
 					if (pressKey && pressesOnKey(pressKey, "whole", { native: false, composite })) {
+						if (!merged.oncatchtap) lastPress = key;
 						ontap?.(event);
 					}
 				},

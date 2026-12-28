@@ -30,12 +30,8 @@
 	const positioner = MenuPositionerContext.get("Menu.Popup");
 	const rules = $derived(menu.parentRules);
 	const { filter } = menu;
-	// A submenu of a filterable menu returns focus to that menu's input, unless both close.
-	const parentInput = $derived(
-		!isPhone() && menu.parent.type === "menu" && menu.parent.store.popup.open
-			? menu.returnFocusTarget
-			: undefined,
-	);
+	// A submenu of a filterable menu returns focus to that menu's input. On a phone its keyboard would open.
+	const parentInput = $derived(isPhone() ? undefined : menu.returnFocusTarget);
 
 	// 3. Shared behaviours
 	// A key that opened the menu highlights an item, which takes focus itself. A menu with a trigger
@@ -49,7 +45,7 @@
 			parentInput ??
 			(menu.popup.activeTriggerElement !== null || rules.returnsFocus(menu.popup.openChangeReason)),
 		// The input is the menu's own choice: focus that has moved on, as into another submenu, stays there.
-		explicitFinalFocus: finalFocus === undefined && parentInput ? false : undefined,
+		explicitFinalFocus: finalFocus == null && parentInput ? false : undefined,
 	}));
 
 	// 4. Own wiring

@@ -1,3 +1,4 @@
+import { fireEvent } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -127,6 +128,14 @@ describe("Typing in an open menu", () => {
 		expect([highlighted(), desktop.focused]).toEqual([["Rename"], "Rename"]);
 	});
 
+	it("takes the letters for one name though the trigger gets the focus between them", async () => {
+		const { desktop } = await drawOpen(named("Bold", "Cut", "Copy", "Clear"), { modal: false });
+		await desktop.type("c");
+		await desktop.focus(byId("trigger"));
+		await desktop.type("l");
+		expect(highlighted()).toEqual(["Clear"]);
+	});
+
 	it("does nothing on the trigger of a closed menu", async () => {
 		const { log, desktop } = await drawDesktop();
 		await desktop.type("r");
@@ -141,6 +150,15 @@ describe("A Space typed in a menu", () => {
 		await desktop.type("item 2");
 		expect(highlighted()).toEqual(["Item 2"]);
 		expect(log).toEqual([]);
+	});
+
+	it("is part of a name on the trigger too, before the focus has gone to the item", async () => {
+		const { log } = await drawOpen(named("Bold", "My notes"), { modal: false });
+		for (const key of ["m", "y", " ", "n"]) {
+			await fireEvent(byId("trigger"), "keydown", { key });
+		}
+		await later();
+		expect([highlighted(), log]).toEqual([["My notes"], []]);
 	});
 
 	it("ticks and chooses nothing within a name, but does after it", async () => {
@@ -164,6 +182,14 @@ describe("A Space typed in a menu", () => {
 		await later(750);
 		expect(highlighted()).toEqual(["Recent"]);
 		await desktop.press(" ");
+		expect(popups()).toEqual(["popup", "Recent popup"]);
+	});
+
+	it("opens a submenu right after a letter that only its closed items have", async () => {
+		const { desktop } = await drawOpen([
+			{ kind: "submenu", name: "Recent", entries: named("notes"), keepMounted: true },
+		]);
+		await desktop.type("n ");
 		expect(popups()).toEqual(["popup", "Recent popup"]);
 	});
 

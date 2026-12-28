@@ -23,6 +23,8 @@
 
 	let wrap = $state(false);
 	let owner: Person | null = $state.raw(PEOPLE[0]!);
+	let isInviting = $state(false);
+	let guest = $state("");
 	$effect(() => {
 		api.setWrap = (checked) => (wrap = checked);
 		api.setOwner = (next) => (owner = next);
@@ -31,6 +33,7 @@
 
 <scroll-view data-testid="page" class="page" onlayoutchange={keepPage}>
 	<text data-testid="state">{wrap ? "wrapped" : "cut off"}, {owner?.name ?? "nobody"}</text>
+	<text data-testid="invite">{isInviting ? `invites "${guest}"` : "invites nobody"}</text>
 	<Menu.Root>
 		<Menu.Trigger class="trigger" data-testid="trigger"><text>View</text></Menu.Trigger>
 		<Menu.Portal>
@@ -67,6 +70,20 @@
 							</Menu.RadioItem>
 						{/each}
 					</Menu.RadioGroup>
+					<Menu.FilterProvider bind:value={guest}>
+						<Menu.SubmenuRoot bind:open={isInviting}>
+							<Menu.SubmenuTrigger class="item" label="Invite" data-testid="Invite"
+								><text>Invite</text></Menu.SubmenuTrigger
+							>
+							<Menu.Portal>
+								<Menu.Positioner>
+									<Menu.Popup data-testid="Invite popup">
+										<Menu.Input data-testid="Invite input" />
+									</Menu.Popup>
+								</Menu.Positioner>
+							</Menu.Portal>
+						</Menu.SubmenuRoot>
+					</Menu.FilterProvider>
 				</Menu.Popup>
 			</Menu.Positioner>
 		</Menu.Portal>

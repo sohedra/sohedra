@@ -125,6 +125,23 @@ describe("Menu.Positioner", () => {
 		expect([popups(), desktop.focused]).toEqual([[], "save"]);
 	});
 
+	it("shows it with the backdrop once it is placed, also when it was kept from before", async () => {
+		await drawPhone({ hasBackdrop: true, keepMounted: true });
+		await fireEvent.layout(byId("page"), PAGE);
+		await fireEvent.layout(byId("trigger"), TRIGGER);
+		const opacity = () => ["backdrop", "positioner"].map((id) => byId(id).style("opacity"));
+		await tap("trigger");
+		expect(opacity()).toEqual(["0", "0"]);
+		await fireEvent.layout(byId("positioner"), POPUP);
+		expect(opacity()).toEqual([undefined, "1"]);
+		await goBack();
+		await later();
+		// Lynx hasn't measured it anew yet.
+		hostApp.answer("boundingClientRect", () => new Promise(() => {}));
+		await tap("trigger");
+		expect(opacity()).toEqual(["0", "0"]);
+	});
+
 	it("follows its trigger as that moves", async () => {
 		await place();
 		await fireEvent.layout(byId("trigger"), { ...TRIGGER, top: 200 });

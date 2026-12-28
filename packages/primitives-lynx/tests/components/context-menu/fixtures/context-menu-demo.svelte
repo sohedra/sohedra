@@ -1,14 +1,21 @@
 <!-- A card with a context menu, which may hold a card with its own; and what happened. -->
 <script lang="ts">
-	import { ContextMenu, keepPage, type ContextMenuRootProps } from "../../../../src/index.js";
+	import {
+		ContextMenu,
+		type ContextMenuPositionerProps,
+		type ContextMenuRootProps,
+		keepPage,
+	} from "../../../../src/index.js";
 
 	let {
 		log = [],
 		isNested = false,
+		positioner = {},
 		...root
 	}: {
 		log?: string[];
 		isNested?: boolean;
+		positioner?: ContextMenuPositionerProps;
 	} & ContextMenuRootProps = $props();
 
 	const heard =
@@ -29,8 +36,9 @@
 		</ContextMenu.Trigger>
 		<ContextMenu.Portal>
 			<ContextMenu.Backdrop data-testid="backdrop" />
-			<ContextMenu.Positioner data-testid="positioner">
+			<ContextMenu.Positioner data-testid="positioner" {...positioner}>
 				<ContextMenu.Popup data-testid="popup">
+					<ContextMenu.Arrow data-testid="arrow" />
 					<ContextMenu.Item data-testid="copy" ontap={() => void log.push("copy")}
 						><text>Copy</text></ContextMenu.Item
 					>

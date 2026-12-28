@@ -62,6 +62,37 @@ describe("Triggers away from their menu", () => {
 		}
 	});
 
+	it("leave the menu open when the one held down goes before the button is released", async () => {
+		const { rerender } = await draw({}, "macOS");
+		const desktop = startDesktop();
+		await desktop.hold(byId("plan"));
+		await later(400);
+		await rerender({ files: ["notes"] });
+		await desktop.release(byId("page"));
+		expect(isShown("popup")).toBe(true);
+	});
+
+	it("leave typing to the one that the menu is open at", async () => {
+		await draw({}, "macOS");
+		const desktop = startDesktop();
+		await desktop.click(byId("notes"));
+		await later();
+		await desktop.focus(byId("plan"));
+		await desktop.type("o");
+		expect(highlighted()).toEqual([]);
+		await desktop.focus(byId("notes"));
+		await desktop.type("o");
+		expect(highlighted()).toEqual(["Open"]);
+	});
+
+	it("say in the viewport that a key opened the menu", async () => {
+		await draw({}, "macOS");
+		const desktop = startDesktop();
+		await desktop.focus(byId("notes"));
+		await desktop.press("Enter");
+		expect(classesOf("viewport")).toContain("ui-instant-click");
+	});
+
 	it("do nothing while there is no menu, and open it once it comes", async () => {
 		const { api, rerender } = await draw({ hasMenu: false });
 		await tap("notes");

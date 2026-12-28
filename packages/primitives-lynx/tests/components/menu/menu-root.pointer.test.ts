@@ -183,6 +183,32 @@ describe("One press from a menu's trigger to an item", () => {
 		expect(log.slice(2)).toEqual(["New", "close item-press", "closed"]);
 	});
 
+	it("presses nothing so on an item of a submenu that opens with the menu", async () => {
+		const recent = { root: { defaultOpen: true }, entries: [{ name: "notes" }] };
+		const { log, desktop } = await holdTrigger({
+			entries: [{ kind: "submenu", name: "Recent", ...recent }],
+		});
+		await desktop.release(byId("notes"));
+		await fireEvent(byId("notes"), "tap");
+		await later();
+		expect([popups(), log]).toEqual([
+			["popup", "Recent popup"],
+			["open trigger-press", "opened"],
+		]);
+	});
+
+	it("presses nothing so in a menu that a press opened before", async () => {
+		const { log, desktop } = await holdTrigger({}, 400);
+		await desktop.press("Escape");
+		await later();
+		log.length = 0;
+		await desktop.hold(byId("trigger"));
+		await later(100);
+		await desktop.release(byId("New"));
+		await later();
+		expect(log).toEqual(["open trigger-press", "opened"]);
+	});
+
 	it("presses no button that the popup put under the mouse", async () => {
 		const heard: string[] = [];
 		const pin = (name: string) => ({ ontap: () => void heard.push(name) });
@@ -286,15 +312,20 @@ describe("One press from a menu's trigger to an item", () => {
 		expect(log).toEqual(["opened"]);
 	});
 
-	it("closes nothing that was opened anew since", async () => {
-		const { desktop } = await holdTrigger({ modal: false }, 400);
-		await desktop.press("Escape");
-		await later();
-		await desktop.press("Enter");
-		await later();
-		await desktop.release(byId("page"));
-		expect(isShown("popup")).toBe(true);
-	});
+	it.each(["page", "Open"])(
+		"changes nothing in a menu that was opened anew since, with its release on %s",
+		async (id) => {
+			const { log, desktop } = await holdTrigger({ modal: false }, 400);
+			await desktop.press("Escape");
+			await later();
+			await desktop.press("Enter");
+			await later();
+			log.length = 0;
+			await desktop.release(byId(id));
+			await later();
+			expect([isShown("popup"), log]).toEqual([true, []]);
+		},
+	);
 
 	it("leaves the open menu in use when the app takes the trigger away during it", async () => {
 		const { log, desktop, rerender } = await holdTrigger({}, 400);
@@ -339,6 +370,35 @@ describe("A click on a menu's trigger with the mouse", () => {
 		await later();
 		expect(isShown("popup")).toBe(false);
 		expect(log.filter((what) => what.startsWith("open "))).toHaveLength(1);
+	});
+
+	it("closes it with the second press of a quick double click", async () => {
+		const { desktop } = await drawDesktop({ modal: false });
+		await desktop.click(byId("trigger"));
+		await later(50);
+		await desktop.hold(byId("trigger"));
+		await later(80);
+		await desktop.release(byId("trigger"));
+		await fireEvent(byId("trigger"), "tap");
+		await later();
+		expect(isShown("popup")).toBe(false);
+	});
+
+	it("asks for no second close as it is released outside, once the app refused the first", async () => {
+		const { log, desktop } = await drawDesktop({
+			modal: false,
+			onOpenChange: (open, details) => {
+				if (!open) {
+					details.cancel();
+				}
+			},
+		});
+		await fireEvent.layout(byId("trigger"), TRIGGER);
+		await desktop.click(byId("trigger"));
+		await later();
+		await desktop.hold(byId("trigger"));
+		await desktop.release(byId("page"));
+		expect(log.slice(2)).toEqual(["close trigger-press"]);
 	});
 
 	it("covers the page only once the button is up, so that the press ends on the trigger", async () => {
@@ -389,6 +449,24 @@ describe("A click on a menu's trigger with the mouse", () => {
 		await desktop.click(byId("plan"));
 		await later();
 		expect([isShown("popup"), byId("file").text]).toEqual([true, "plan.md"]);
+		expect(log).toEqual(["open notes", "open plan"]);
+	});
+
+	it.each([
+		{ ms: 50, id: "Open" },
+		{ ms: 400, id: "Open" },
+		{ ms: 400, id: "page" },
+	])("moves it so, and a release $ms ms later on $id does no more", async ({ ms, id }) => {
+		const log: string[] = [];
+		await render(MenuDetached, { systemInfo: { platform: "macOS" }, props: { log } });
+		await fireEvent.layout(byId("plan"), TRIGGER);
+		const desktop = startDesktop();
+		await desktop.click(byId("notes"));
+		await later(400);
+		await desktop.hold(byId("plan"));
+		await later(ms);
+		await desktop.release(byId(id));
+		await later();
 		expect(log).toEqual(["open notes", "open plan"]);
 	});
 });

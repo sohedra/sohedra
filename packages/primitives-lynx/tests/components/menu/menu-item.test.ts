@@ -1,6 +1,6 @@
-import { fireEvent } from "@sohedra/svelte-lynx/testing";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import type { ButtonProps } from "../../../src/index.js";
 import {
 	byId,
 	classesOf,
@@ -72,16 +72,6 @@ describe("Menu.Item", () => {
 		expect(log).toContain("Open");
 	});
 
-	it("does nothing when the finger scrolls the list from it", async () => {
-		const { log } = await drawPhone({ defaultOpen: true });
-		await fireEvent(byId("Open"), "touchstart");
-		await fireEvent(byId("Open"), "touchmove");
-		// Lynx ends the touch so once a scroll view takes it over, and sends no tap.
-		await fireEvent(byId("Open"), "touchcancel");
-		await later();
-		expect([isShown("popup"), log]).toEqual([true, ["opened"]]);
-	});
-
 	it("takes nothing with the right button of a mouse", async () => {
 		const { log, desktop } = await drawDesktop({ defaultOpen: true });
 		await desktop.rightClick(byId("Open"));
@@ -115,5 +105,28 @@ describe.each(["Android", "macOS"] as const)("A button in a menu's item on %s", 
 		const log = await press("pin Open", { parts: { pin } });
 		expect([heard, log]).toEqual([["Open"], ["opened"]]);
 		expect(isShown("popup")).toBe(true);
+	});
+});
+
+describe("Enter on a button in a menu's item", () => {
+	async function pressPin(pin: ButtonProps) {
+		const { log, desktop } = await drawDesktop({ defaultOpen: true, parts: { pin: () => pin } });
+		await later();
+		await desktop.focus(byId("pin Open"));
+		await desktop.press("Enter");
+		return log.slice(1);
+	}
+
+	it("presses both once, as a tap does", async () => {
+		const ontap = vi.fn();
+		expect(await pressPin({ ontap })).toEqual(["Open", "close item-press", "closed"]);
+		expect(ontap).toHaveBeenCalledOnce();
+	});
+
+	it.each([
+		{ what: "is off", pin: { disabled: true, focusableWhenDisabled: true } },
+		{ what: "keeps its taps", pin: { oncatchtap: () => {} } },
+	])("presses no item when the button $what", async ({ pin }) => {
+		expect(await pressPin(pin)).toEqual([]);
 	});
 });

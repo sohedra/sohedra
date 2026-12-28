@@ -13,6 +13,7 @@ import {
 } from "../../kit/kit-menu.js";
 import { holdTimers, later } from "../../kit/kit-time.js";
 import type { AppEntry } from "./fixtures/menu-entries.svelte";
+import { FILE_AND_MORE } from "./fixtures/menu-page.svelte";
 
 holdTimers();
 
@@ -318,6 +319,21 @@ describe("onItemHighlighted", () => {
 		]);
 	});
 
+	it("tells of the items alone as the keys go over a submenu's trigger", async () => {
+		const { told, onItemHighlighted } = followHighlights();
+		const { desktop } = await drawDesktop({ entries: FILE_AND_MORE, onItemHighlighted });
+		await desktop.press("Enter");
+		told.length = 0;
+		for (const key of ["ArrowDown", "ArrowDown", "ArrowDown"]) {
+			await desktop.press(key);
+		}
+		expect(told).toEqual([
+			["Recent", "keyboard"],
+			["Share", "keyboard"],
+			["Delete", "keyboard"],
+		]);
+	});
+
 	it("tells of an item that typing found, with its `label`", async () => {
 		const { told, onItemHighlighted } = followHighlights();
 		const { desktop } = await drawDesktop({
@@ -328,6 +344,22 @@ describe("onItemHighlighted", () => {
 		told.length = 0;
 		await desktop.type("p");
 		expect(told).toEqual([["Print", "keyboard"]]);
+	});
+
+	it("tells no key's reason for an item that the app puts in the highlighted one's place", async () => {
+		const { told, onItemHighlighted } = followHighlights();
+		const { desktop, rerender } = await drawDesktop({
+			entries: named("a", "b"),
+			loopFocus: false,
+			onItemHighlighted,
+		});
+		for (const key of ["Enter", "ArrowDown", "ArrowDown"]) {
+			await desktop.press(key);
+		}
+		told.length = 0;
+		await rerender({ entries: named("a", "c") });
+		await later();
+		expect(told).toEqual([["c", "none"]]);
 	});
 
 	it("gives the item's element", async () => {

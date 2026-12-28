@@ -34,7 +34,6 @@
 
 <script lang="ts">
 	import type { LynxElement } from "@sohedra/svelte-lynx";
-	import type { Snippet } from "svelte";
 
 	import {
 		Button,
@@ -78,7 +77,7 @@
 		input = {},
 		clear = {},
 		empty = {},
-		footer,
+		hasFooter = false,
 		open = $bindable(),
 		onOpenChange,
 		onOpenChangeComplete,
@@ -106,8 +105,8 @@
 		input?: MenuInputProps;
 		clear?: MenuClearProps;
 		empty?: MenuEmptyProps;
-		/** What the popup has beside the items. */
-		footer?: Snippet;
+		/** Whether the popup has a button beside the items. */
+		hasFooter?: boolean;
 	} & MenuRootProps = $props();
 
 	let actions: MenuRootActions | undefined = $state();
@@ -164,7 +163,9 @@
 					<Menu.List class="list" data-testid="list" {...list}>
 						<MenuEntries {entries} {parts} {log} />
 					</Menu.List>
-					{@render footer?.()}
+					{#if hasFooter}
+						<Button data-testid="footer"><text>More commands</text></Button>
+					{/if}
 				</Menu.Popup>
 			</Menu.Positioner>
 		</Menu.Portal>

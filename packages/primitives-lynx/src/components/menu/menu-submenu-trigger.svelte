@@ -116,15 +116,14 @@
 	function onkeydown(event: LynxKeyEvent) {
 		if (disabled || !ref) return;
 		if (submenu!.filter) {
-			if (menuFilterSubmenuKeyDown(submenu!, ref, event)) {
-				makeEventPreventable(event).preventSohedraHandler();
-			}
+			menuFilterSubmenuKeyDown(submenu!, ref, event);
 			return;
 		}
-		// Typing with the submenu open looks for one of its items.
-		const isTyped = submenu!.popup.open && typeaheadKeyDown(submenu!, event);
-		const isOpening = listTriggerKeyDown(submenu!, ref, event);
-		if (isTyped || isOpening) makeEventPreventable(event).preventSohedraHandler();
+		// Typing with the submenu open looks for one of its items, and a Space in a name presses nothing.
+		if (submenu!.popup.open && typeaheadKeyDown(submenu!, event)) {
+			makeEventPreventable(event).preventSohedraHandler();
+		}
+		listTriggerKeyDown(submenu!, ref, event);
 	}
 	/** The mouse on the trigger moves the focus here: a submenu that searches keeps it in its field. */
 	function onfocus(event: LynxEvent) {

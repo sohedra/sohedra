@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { startDesktop, startPhone } from "../../kit/kit-focus.js";
 import {
 	byId,
+	classesOf,
 	cover,
 	goBack,
 	highlighted,
@@ -15,6 +16,7 @@ import {
 	tapOutside,
 } from "../../kit/kit-menu.js";
 import { holdTimers, later } from "../../kit/kit-time.js";
+import MenuInAnother from "./fixtures/menu-in-another.svelte";
 import MenuInPanel from "./fixtures/menu-in-panel.svelte";
 import MenuInToolbar from "./fixtures/menu-in-toolbar.svelte";
 
@@ -120,6 +122,16 @@ describe("Menu in a panel", () => {
 		expect([isShown("popup"), isShown("panel")]).toEqual([false, false]);
 	});
 
+	it("on the page closes alone too, with its trigger in the popover", async () => {
+		await drawInPanel({ isMenuOutside: true });
+		for (const close of [() => tap("New"), tapOutside]) {
+			await tap("trigger");
+			await close();
+			await later();
+			expect([isShown("popup"), isShown("panel")]).toEqual([false, true]);
+		}
+	});
+
 	it("leaves Back to the popover once the app took the open menu away", async () => {
 		const { rerender } = await drawInPanel();
 		await tap("trigger");
@@ -142,6 +154,18 @@ describe("Menu in a panel", () => {
 		await later();
 		expect(phone.moves).toEqual(["reader:trigger"]);
 		expect(byId("panel").attribute("accessibility-exclusive-focus")).toBe(true);
+	});
+});
+
+describe.each(["submenu", "context menu"] as const)("A menu of its own in a %s", (around) => {
+	it("opens below its trigger, in its middle, and covers the page", async () => {
+		await render(MenuInAnother, { props: { around } });
+		await tap("trigger");
+		expect(classesOf("positioner")).toEqual(
+			expect.arrayContaining(["ui-side-bottom", "ui-align-center"]),
+		);
+		expect(classesOf("popup")).not.toContain("ui-nested");
+		expect(cover()).toBeDefined();
 	});
 });
 

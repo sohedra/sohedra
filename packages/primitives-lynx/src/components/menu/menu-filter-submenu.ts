@@ -4,6 +4,7 @@
 import {
 	isCrossAxisCloseKey,
 	isCrossAxisOpenKey,
+	isMainAxisKey,
 } from "@sohedra/primitives-core/foundation/collection";
 import {
 	createChangeEventDetails,
@@ -20,6 +21,7 @@ import {
 	lynxPlatform,
 	type LynxTypes,
 	type Props,
+	takeKey,
 } from "../../foundation/kernel/index.js";
 import type { MenuTriggerKeyHandler } from "./menu-types.js";
 
@@ -27,10 +29,7 @@ const triggerKeys = new WeakMap<LynxElement, MenuTriggerKeyHandler>();
 
 /** Lets a filterable menu's input send its keys to a submenu trigger, which has no focus there. */
 export function useMenuFilterSubmenuKeys(onKey: MenuTriggerKeyHandler): Props {
-	return attachmentProps((element) => {
-		triggerKeys.set(element, onKey);
-		return () => void triggerKeys.delete(element);
-	});
+	return attachmentProps((element) => void triggerKeys.set(element, onKey));
 }
 
 /** What a key on `element` does if it is a submenu's trigger. */
@@ -38,43 +37,51 @@ export function triggerKeysOf(element: LynxElement | null): MenuTriggerKeyHandle
 	return element ? triggerKeys.get(element) : undefined;
 }
 
-/** A key on the trigger of a filterable submenu: opens it, goes into it, or closes it. Whether it did. */
+/** A key on the trigger of a filterable submenu: opens it, goes into it, or closes it. */
 export function menuFilterSubmenuKeyDown(
 	submenu: MenuRootView<LynxTypes>,
 	trigger: LynxElement,
 	event: LynxKeyEvent,
-): boolean {
+): void {
 	const { popup, parent } = submenu;
-	if (parent.type !== "menu") return false;
+	if (parent.type !== "menu") return;
 	const { key } = keyFactsOf(event);
 	if (popup.open && isCrossAxisCloseKey(key, submenu.orientation, submenu.rtl)) {
 		closeMenuFilterSubmenu(submenu, event);
-		return true;
+		return;
 	}
-	if (!isCrossAxisOpenKey(key, parent.store.orientation, submenu.rtl)) return false;
+	if (!isCrossAxisOpenKey(key, parent.store.orientation, submenu.rtl)) return;
 	const input = submenu.filter?.inputElement;
-	if (popup.open) {
-		if (input) lynxPlatform.focus.focus(input);
-	} else {
+	if (!popup.open) {
 		popup.setOpen(true, createChangeEventDetails(REASONS.listNavigation, event, trigger), {
 			eventType: "keydown",
 		});
+	} else if (input) {
+		lynxPlatform.focus.focus(input);
 	}
-	return true;
 }
 
-/** Closes a filterable submenu for the arrow back to its parent. */
+/** Closes a filterable submenu for the arrow back to its parent, which steps on if it moves by that arrow. */
 export function closeMenuFilterSubmenu(
 	submenu: MenuRootView<LynxTypes>,
 	event: LynxKeyEvent,
 ): void {
-	submenu.popup.setOpen(false, createChangeEventDetails(REASONS.listNavigation, event));
+	const { popup, parent } = submenu;
+	const trigger = popup.activeTriggerElement;
+	// The parent's popup may hear the key next, and would close too.
+	takeKey(event);
+	popup.setOpen(false, createChangeEventDetails(REASONS.listNavigation, event));
+	if (popup.open || parent.type !== "menu") return;
+	const { key } = keyFactsOf(event);
+	if (isMainAxisKey(key, parent.store.orientation)) {
+		parent.store.stepHighlight(trigger, key, event);
+	}
 }
 
 /**
  * What a submenu of a filterable menu does to its parent's highlight, as no trigger there has focus: it
- * goes as focus enters the submenu, and is back on the trigger once a key closed that. Call it while the
- * Root starts.
+ * goes as focus enters the submenu, and is back on the trigger once a key closed that, unless the key moved
+ * it on. Call it while the Root starts.
  */
 export function useMenuFilterSubmenu(
 	submenu: MenuRootView<LynxTypes>,
@@ -96,7 +103,9 @@ export function useMenuFilterSubmenu(
 		() => popup.open,
 		(isOpen) => {
 			if (isOpen || !parent.popup.open || !menuClosedByKey(popup.openChangeReason)) return;
-			parent.highlightItem(popup.activeTriggerElement, undefined);
+			if (parent.activeIndex === null) {
+				parent.highlightItem(popup.activeTriggerElement, undefined);
+			}
 		},
 		{ lazy: true },
 	);

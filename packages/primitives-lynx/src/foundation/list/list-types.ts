@@ -42,7 +42,7 @@ export interface ItemPressOptions {
 /** What `useItemPress` returns, for the item's element. */
 export interface ItemPress {
 	/** Hands the element over, for `attachmentProps`. */
-	readonly attach: (element: LynxElement) => () => void;
+	readonly attach: (element: LynxElement) => void;
 	/** Goes before the button's in the part's `after`. */
 	readonly after: (merged: Props) => Props;
 }

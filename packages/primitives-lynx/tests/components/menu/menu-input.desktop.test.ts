@@ -14,7 +14,7 @@ import {
 	popups,
 } from "../../kit/kit-menu.js";
 import { holdTimers, later } from "../../kit/kit-time.js";
-import type { AppEntry } from "./fixtures/menu-entries.svelte";
+import type { AppEntry, AppSubmenu } from "./fixtures/menu-entries.svelte";
 
 holdTimers();
 
@@ -164,6 +164,59 @@ describe("Menu.Input's keys on a desktop", () => {
 		expect(log).toEqual([`close ${reason}`, "closed", 'query "" popup-close']);
 	});
 
+	it("give the trigger the focus with Shift+Tab before the menu has animated out", async () => {
+		const { desktop } = await drawOpen();
+		startTransitions();
+		await desktop.press("Tab", { shiftKey: true });
+		expect([isShown("popup"), desktop.focused]).toEqual([true, "trigger"]);
+	});
+
+	it("do nothing in a menu on its way out", async () => {
+		const { log, desktop } = await drawOpen();
+		await desktop.press("ArrowDown");
+		startTransitions();
+		await desktop.press("Escape");
+		for (const key of ["ArrowDown", "Enter", " "]) {
+			await desktop.press(key);
+		}
+		expect(classesOf("popup")).toContain("ui-closed");
+		expect(log).toEqual(["close escape-key"]);
+	});
+
+	it.each([
+		{ key: "ArrowDown", name: "b" },
+		{ key: "ArrowUp", name: "c" },
+	])("go from the field of a horizontal menu to $name with $key", async ({ key, name }) => {
+		const { desktop } = await drawDesktop({
+			orientation: "horizontal",
+			provider: {},
+			entries: [
+				{ name: "a", disabled: true },
+				{ name: "b" },
+				{ name: "c" },
+				{ name: "d", disabled: true },
+			],
+		});
+		await desktop.press("ArrowRight");
+		expect(isShown("popup")).toBe(false);
+		await desktop.press("ArrowDown");
+		await later();
+		await desktop.press("ArrowLeft");
+		await desktop.press("ArrowLeft");
+		expect([desktop.focused, highlighted()]).toEqual(["input", []]);
+		await desktop.press(key);
+		expect([desktop.focused, highlighted()]).toEqual(["input", [name]]);
+	});
+
+	it("leave the highlight where it is for a letter that the app refuses", async () => {
+		const { desktop } = await drawOpen({
+			provider: { onValueChange: (_query, details) => details.cancel() },
+		});
+		await desktop.press("ArrowDown");
+		await desktop.type("w");
+		expect([searched(), highlighted()]).toEqual(["", ["Copy"]]);
+	});
+
 	it("leave the focus in the field with a Shift+Tab whose close the app refuses", async () => {
 		const { desktop } = await drawOpen({
 			onOpenChange: (open, details) => {
@@ -177,7 +230,7 @@ describe("Menu.Input's keys on a desktop", () => {
 		expect([isShown("popup"), desktop.focused]).toEqual([true, "input"]);
 	});
 
-	it("do what the app's own handler leaves to them", async () => {
+	it("do nothing once the app's own handler stops them", async () => {
 		const { desktop } = await drawOpen({
 			input: { onkeydown: (event) => event.preventSohedraHandler() },
 		});
@@ -234,11 +287,25 @@ describe("The trigger of an open menu that searches", () => {
 		expect([desktop.focused, searched(), items()]).toEqual(["input", "w", ["Wrap"]]);
 	});
 
+	it("types nothing into a field that is off", async () => {
+		const { desktop } = await drawOnTrigger({ input: { disabled: true } });
+		await desktop.press("w");
+		expect([searched(), items().length]).toEqual(["", 4]);
+	});
+
+	it("types nothing into a menu on its way out", async () => {
+		const { log, desktop } = await drawOnTrigger();
+		startTransitions();
+		await desktop.press("Escape");
+		await desktop.press("w");
+		expect([desktop.focused, log]).toEqual(["trigger", ["close escape-key"]]);
+	});
+
 	it("keeps the focus for the keys of another use, and once the app's handler stops one", async () => {
 		const { desktop, rerender } = await drawOnTrigger();
 		await desktop.press("ArrowRight");
 		await desktop.press("Tab");
-		expect([desktop.focused, highlighted()]).toEqual(["trigger", []]);
+		expect([desktop.focused, highlighted(), looksFocused()]).toEqual(["trigger", [], false]);
 		await rerender({ trigger: { onkeydown: (event) => event.preventSohedraHandler() } });
 		await desktop.press("ArrowDown");
 		expect([desktop.focused, highlighted()]).toEqual(["trigger", []]);
@@ -284,6 +351,13 @@ describe("The mouse over a menu that searches", () => {
 		await desktop.click(byId(id));
 		await later();
 		expect([isShown("popup"), desktop.focused]).toEqual([true, "input"]);
+	});
+
+	it("leaves the focus on a button beside the items", async () => {
+		const { desktop } = await drawOpen({ hasFooter: true });
+		await desktop.focus(byId("footer"));
+		await desktop.hover(byId("list"));
+		expect(desktop.focused).toBe("footer");
 	});
 
 	it("gives the field the focus as it comes in, and as the popup or an item is asked to take it", async () => {
@@ -389,13 +463,87 @@ describe("Submenus of a menu that searches, on a desktop", () => {
 		expect([popups(), highlighted(), desktop.focused]).toEqual([["popup"], ["Color"], "input"]);
 	});
 
-	it("that search close with Shift+Tab, back to the field of the menu", async () => {
+	it("that search close with Shift+Tab, back to the field of the menu at once", async () => {
 		const { desktop } = await drawAt("Color");
 		await desktop.press("ArrowRight");
 		await later();
+		startTransitions();
 		await desktop.press("Tab", { shiftKey: true });
+		expect([popups(), desktop.focused]).toEqual([["popup", "Color popup"], "input"]);
+		await fireEvent(byId("Color popup"), "transitionend");
 		await later();
 		expect([popups(), desktop.focused]).toEqual([["popup"], "input"]);
+	});
+
+	it("that search go through their own items with the arrows", async () => {
+		const { desktop } = await drawAt("Color");
+		await desktop.press("ArrowRight");
+		await later();
+		await desktop.press("ArrowDown");
+		expect([highlighted(), desktop.focused]).toEqual([["Blue"], "Color input"]);
+		await desktop.press("ArrowUp");
+		expect(highlighted()).toEqual(["Amber"]);
+	});
+
+	it.each(["Size", "Color"])("tell nothing for the arrow back on %s while closed", async (name) => {
+		const { log, desktop } = await drawAt(name);
+		await desktop.press("ArrowLeft");
+		expect([highlighted(), log]).toEqual([[name], []]);
+	});
+
+	it("leave no highlight behind as Escape closes the menu around them too", async () => {
+		const told: unknown[] = [];
+		const { desktop } = await drawOpen({
+			entries: [
+				{
+					kind: "submenu",
+					name: "Size",
+					entries: [{ name: "Small" }],
+					root: { closeParentOnEsc: true },
+				},
+			],
+			onItemHighlighted: (_item, { label }) => void told.push(label),
+		});
+		await desktop.press("ArrowDown");
+		await desktop.press("ArrowRight");
+		await later();
+		await desktop.press("Escape");
+		await later();
+		expect([popups(), told]).toEqual([[], ["Size", undefined]]);
+	});
+
+	it("leave the field no highlight as the app opens one again on its way out", async () => {
+		const size = (root: AppSubmenu["root"]) => [{ ...WITH_SUBMENUS[1], root } as AppEntry];
+		const { desktop, rerender } = await drawOpen({ entries: size({}) });
+		await desktop.press("ArrowDown");
+		await desktop.press("ArrowRight");
+		await later();
+		startTransitions();
+		await desktop.press("Escape");
+		expect(highlighted()).toEqual(["Size"]);
+		await rerender({ entries: size({ open: true }) });
+		expect([desktop.focused, highlighted()]).toEqual(["Small", []]);
+	});
+
+	it("that search take the focus again with ArrowRight while the app keeps them open", async () => {
+		const { desktop } = await drawOpen({
+			entries: [
+				{
+					kind: "submenu",
+					name: "Color",
+					provider: {},
+					entries: [{ name: "Amber" }],
+					root: { onOpenChange: (open, details) => (open ? undefined : details.cancel()) },
+				},
+			],
+		});
+		await desktop.click(byId("Color"));
+		await later();
+		await desktop.click(byId("input"));
+		await desktop.press("ArrowDown");
+		expect([popups().length, desktop.focused, highlighted()]).toEqual([2, "input", ["Color"]]);
+		await desktop.press("ArrowRight");
+		expect(desktop.focused).toBe("Color input");
 	});
 
 	it("close with the whole menu once an item in them is pressed", async () => {
@@ -441,19 +589,26 @@ describe("Submenus of a menu that searches, on a desktop", () => {
 		expect([popups(), desktop.focused]).toEqual([["popup"], "input"]);
 	});
 
-	it("leave the focus in the next one that a click opened while they animate out", async () => {
-		const { desktop } = await drawOpen({ entries: WITH_SUBMENUS });
-		await desktop.click(byId("Size"));
-		await later();
-		await desktop.hover(byId("Small"));
-		startTransitions();
-		await desktop.click(byId("Color"));
-		await later();
-		expect(desktop.focused).toBe("Color input");
-		await fireEvent(byId("Size popup"), "transitionend");
-		await later();
-		expect([popups(), desktop.focused]).toEqual([["popup", "Color popup"], "Color input"]);
-	});
+	it.each([undefined, null])(
+		"leave the focus in the next one that a click opened while they animate out, `finalFocus` %s",
+		async (finalFocus) => {
+			const { desktop } = await drawOpen({
+				entries: WITH_SUBMENUS.map((entry) =>
+					entry.name === "Size" ? { ...entry, popup: { finalFocus } } : entry,
+				),
+			});
+			await desktop.click(byId("Size"));
+			await later();
+			await desktop.hover(byId("Small"));
+			startTransitions();
+			await desktop.click(byId("Color"));
+			await later();
+			expect(desktop.focused).toBe("Color input");
+			await fireEvent(byId("Size popup"), "transitionend");
+			await later();
+			expect([popups(), desktop.focused]).toEqual([["popup", "Color popup"], "Color input"]);
+		},
+	);
 
 	it("close as the mouse stays on another item, and hand the focus back", async () => {
 		const { desktop } = await drawOpen({ entries: WITH_SUBMENUS });
@@ -479,11 +634,11 @@ describe("A submenu that searches in a plain menu", () => {
 		},
 		{ name: "Paste" },
 	];
-	async function drawAtColor() {
-		const page = await drawDesktop({ entries });
+	async function drawAtColor(props: MenuPageProps = {}) {
+		const page = await drawDesktop({ entries, ...props });
 		await page.desktop.press("Enter");
-		await page.desktop.press("ArrowDown");
 		await later();
+		await page.desktop.press(props.orientation === "horizontal" ? "ArrowRight" : "ArrowDown");
 		expect(page.desktop.focused).toBe("Color");
 		return page;
 	}
@@ -500,6 +655,74 @@ describe("A submenu that searches in a plain menu", () => {
 		expect(desktop.focused).toBe("Paste");
 	});
 
+	it("leaves the focus on its trigger while its closed field stays on the page", async () => {
+		const { log, desktop } = await drawDesktop({
+			entries: entries.map((entry) => ({ ...entry, keepMounted: true })),
+		});
+		await desktop.press("Enter");
+		await desktop.press("ArrowDown");
+		await later();
+		expect(desktop.focused).toBe("Color");
+		log.length = 0;
+		await desktop.press("ArrowLeft");
+		expect([popups(), log]).toEqual([["popup"], []]);
+	});
+
+	it("opens with the left arrow and closes with the right one from right to left", async () => {
+		const { desktop } = await drawAtColor({ direction: "rtl" });
+		await desktop.press("ArrowRight");
+		expect(popups()).toEqual(["popup"]);
+		await desktop.press("ArrowLeft");
+		await later();
+		expect(desktop.focused).toBe("Color input");
+		await desktop.press("ArrowRight");
+		await later();
+		expect([popups(), desktop.focused]).toEqual([["popup"], "Color"]);
+	});
+
+	it("opens downwards from a horizontal menu", async () => {
+		const { desktop } = await drawAtColor({ orientation: "horizontal" });
+		await desktop.press("ArrowDown");
+		await later();
+		expect([popups(), desktop.focused]).toEqual([["popup", "Color popup"], "Color input"]);
+	});
+
+	it("goes back with an arrow right after the one that opened it", async () => {
+		const { desktop } = await drawAtColor();
+		await desktop.press("ArrowRight");
+		await desktop.press("ArrowLeft");
+		await later();
+		expect([popups(), desktop.focused]).toEqual([["popup"], "Color"]);
+	});
+
+	it("closes before the submenu around it, one for each arrow, however quick", async () => {
+		const { log, desktop } = await drawDesktop({
+			entries: [{ kind: "submenu", name: "View", entries }],
+		});
+		for (const key of ["Enter", "ArrowRight", "ArrowDown"]) {
+			await desktop.press(key);
+			await later();
+		}
+		log.length = 0;
+		await desktop.press("ArrowRight");
+		await desktop.press("ArrowLeft");
+		await later();
+		expect([popups(), desktop.focused]).toEqual([["popup", "View popup"], "Color"]);
+		expect(log).toEqual(["Color open list-navigation", "Color close list-navigation"]);
+		await desktop.press("ArrowLeft");
+		await later();
+		expect([popups(), desktop.focused]).toEqual([["popup"], "View"]);
+	});
+
+	it("opens once for a click and an arrow right after it", async () => {
+		const { log, desktop } = await drawAtColor();
+		await desktop.click(byId("Color"));
+		await desktop.press("ArrowRight");
+		await later();
+		expect(log.filter((entry) => entry.startsWith("Color"))).toEqual(["Color open trigger-press"]);
+		expect(desktop.focused).toBe("Color input");
+	});
+
 	it("closes with Escape, back to its trigger, though a text is typed", async () => {
 		const { desktop } = await drawAtColor();
 		await desktop.press("Enter");
@@ -508,5 +731,63 @@ describe("A submenu that searches in a plain menu", () => {
 		await desktop.press("Escape");
 		await later();
 		expect([popups(), desktop.focused]).toEqual([["popup"], "Color"]);
+	});
+});
+
+describe("The arrow that closes a submenu of a horizontal menu", () => {
+	it.each([
+		{ menu: "searches", submenu: "doesn't", focused: "input" },
+		{ menu: "searches", submenu: "does", focused: "input" },
+		{ menu: "doesn't search", submenu: "does", focused: "Copy" },
+	])(
+		"also goes on in the menu, which $menu, where the submenu $submenu",
+		async ({ menu, submenu, focused }) => {
+			const { desktop } = await drawDesktop({
+				orientation: "horizontal",
+				provider: menu === "searches" ? {} : undefined,
+				entries: [
+					{ name: "Copy" },
+					{
+						kind: "submenu",
+						name: "Color",
+						provider: submenu === "does" ? {} : undefined,
+						entries: [{ name: "Amber" }],
+					},
+					{ name: "Paste" },
+				],
+			});
+			await desktop.press("Enter");
+			await later();
+			await desktop.press("ArrowRight");
+			expect(highlighted()).toEqual(["Color"]);
+			await desktop.press("ArrowDown");
+			await later();
+			expect([popups().length, highlighted()]).toEqual([2, ["Amber"]]);
+			await desktop.press("ArrowLeft");
+			await later();
+			expect([popups(), highlighted(), desktop.focused]).toEqual([["popup"], ["Copy"], focused]);
+		},
+	);
+
+	it("goes nowhere when the app refuses the close", async () => {
+		const { desktop } = await drawDesktop({
+			orientation: "horizontal",
+			entries: [
+				{ name: "Copy" },
+				{
+					kind: "submenu",
+					name: "Color",
+					provider: {},
+					entries: [{ name: "Amber" }],
+					root: { onOpenChange: (open, details) => (open ? undefined : details.cancel()) },
+				},
+			],
+		});
+		for (const key of ["ArrowRight", "ArrowRight", "ArrowDown", "ArrowLeft"]) {
+			await desktop.press(key);
+			await later();
+		}
+		expect([popups().length, highlighted()]).toEqual([2, ["Amber"]]);
+		expect(desktop.focused).toBe("Color input");
 	});
 });

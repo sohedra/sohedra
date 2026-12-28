@@ -98,6 +98,10 @@
 						><text>Reset</text></Button
 					>
 					<Menu.Item class="item" label="Apply" data-testid="Apply"><text>Apply</text></Menu.Item>
+					<Menu.Item class="item" label="Last" data-testid="Last">
+						<text>Last</text>
+						<Input data-testid="days" />
+					</Menu.Item>
 					<Menu.Item class="item" label="7 days" data-testid="7 days"><text>7 days</text></Menu.Item
 					>
 				</Menu.Popup>

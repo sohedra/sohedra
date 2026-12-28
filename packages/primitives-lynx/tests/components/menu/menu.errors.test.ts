@@ -82,12 +82,21 @@ describe("A menu's warnings in development", () => {
 
 	it("tell of a filterable menu that opens without its input", async () => {
 		const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
-		await drawPhone({ provider: {}, hasInput: false });
+		await drawPhone({ provider: {}, hasInput: false, keepMounted: true });
 		expect(warned).not.toHaveBeenCalled();
 		await tap("trigger");
 		expect(warned).toHaveBeenCalledWith(
 			expect.stringContaining("A filterable menu opened without a <Menu.Input>"),
 		);
+	});
+
+	it("tell of an open filterable menu whose input the app takes away", async () => {
+		const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+		const { rerender } = await drawPhone({ provider: {} });
+		await tap("trigger");
+		expect(warned).not.toHaveBeenCalled();
+		await rerender({ hasInput: false });
+		expect(warned.mock.calls.join()).toContain("without a <Menu.Input>");
 	});
 
 	it("tell that a submenu's `modal` does nothing", async () => {

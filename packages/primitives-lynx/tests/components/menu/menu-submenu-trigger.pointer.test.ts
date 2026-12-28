@@ -173,7 +173,44 @@ describe("The mouse beside an open submenu", () => {
 		await later();
 		expect([popups(), highlighted(), desktop.focused]).toEqual([["popup"], ["New"], "New"]);
 		await desktop.press("ArrowDown");
+		await later(1000);
 		expect(desktop.focused).toBe("Recent");
+	});
+
+	it("leaves the highlight to the keys once a key closed the submenu", async () => {
+		const { desktop } = await clickRecent();
+		await desktop.hover(byId("New"));
+		await later(50);
+		await desktop.press("Escape");
+		await desktop.hover(byId("New"));
+		expect(highlighted()).toEqual(["New"]);
+		await desktop.press("ArrowDown");
+		await later(1000);
+		expect(highlighted()).toEqual(["Recent"]);
+	});
+
+	it("closes a submenu again that a key opened while it rested on another item", async () => {
+		const { desktop } = await clickRecent();
+		for (let i = 0; i < 2; i++) {
+			await desktop.hover(byId("New"));
+			await later(300);
+			await later();
+			expect([popups(), desktop.focused]).toEqual([["popup"], "New"]);
+			await desktop.press("ArrowDown");
+			await desktop.press("ArrowRight");
+			await later();
+			expect(popups()).toEqual(["popup", "Recent popup"]);
+		}
+	});
+
+	it("closes the submenu though the app takes the item it left away", async () => {
+		const { desktop, rerender } = await clickRecent();
+		await desktop.hover(byId("New"));
+		await desktop.hover(byId("Delete"));
+		await rerender({ entries: FILE_AND_MORE.filter(({ name }) => name !== "New") });
+		await later(300);
+		await later();
+		expect([popups(), highlighted()]).toEqual([["popup"], ["Delete"]]);
 	});
 
 	it("closes no submenu that opened again since", async () => {

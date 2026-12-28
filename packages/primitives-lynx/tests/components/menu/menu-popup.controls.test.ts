@@ -79,6 +79,15 @@ describe("A key that a control in a menu's popup uses", () => {
 	});
 });
 
+describe("A text field in a menu's item", () => {
+	it.each(["Enter", " ", "a"])("has %j for itself, which presses nothing", async (key) => {
+		const { log, desktop } = await drawOn("days");
+		await desktop.press(key);
+		await later();
+		expect([log, desktop.focused, highlighted()]).toEqual([[], "days", []]);
+	});
+});
+
 describe("Another control in a menu's popup", () => {
 	it.each([
 		{ key: "ArrowDown", name: "Apply" },
@@ -103,6 +112,17 @@ describe("Another control in a menu's popup", () => {
 		await desktop.hover(byId("reset"));
 		await later();
 		expect([highlighted(), desktop.focused]).toEqual([[], "reset"]);
+	});
+});
+
+describe("Typing on the trigger of an open popup in a menu's popup", () => {
+	it.each(["sort", "more"])("looks for no item of the menu around the popup of %s", async (id) => {
+		const { desktop } = await drawOn(id);
+		await desktop.press("Enter");
+		await later();
+		await desktop.focus(byId(id));
+		await desktop.press("a");
+		expect([highlighted(), desktop.focused]).toEqual([[], id]);
 	});
 });
 
