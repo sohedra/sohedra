@@ -9,9 +9,9 @@ import MenuWithControls from "./fixtures/menu-with-controls.svelte";
 holdTimers();
 
 /** The open menu on a desktop, with the focus on one of the controls in its popup. */
-async function drawOn(control: string) {
+async function drawOn(control: string, props: { filterable?: boolean } = {}) {
 	const log: string[] = [];
-	await render(MenuWithControls, { systemInfo: { platform: "macOS" }, props: { log } });
+	await render(MenuWithControls, { systemInfo: { platform: "macOS" }, props: { log, ...props } });
 	const desktop = startDesktop();
 	await later();
 	await desktop.focus(byId(control));
@@ -37,6 +37,8 @@ describe("A key that a control in a menu's popup uses", () => {
 		{ control: "columns", key: "a" },
 		{ control: "title", key: "a" },
 		{ control: "title", key: " " },
+		{ control: "title", key: "Home" },
+		{ control: "title", key: "ArrowRight" },
 	])("goes no further: $key typed in $control", async ({ control, key }) => {
 		const { log, desktop } = await drawOn(control);
 		await desktop.press(key);
@@ -121,6 +123,60 @@ describe("Another control in a menu's popup", () => {
 		await desktop.hover(byId("reset"));
 		await later();
 		expect([highlighted(), desktop.focused]).toEqual([[], "reset"]);
+	});
+});
+
+describe("Another control in the popup of a menu that searches", () => {
+	it.each([
+		{ key: "ArrowDown", name: "Apply" },
+		{ key: "ArrowUp", name: "7 days" },
+	])("leads to the items with $key, to $name, from the field", async ({ key, name }) => {
+		const { log, desktop } = await drawOn("reset", { filterable: true });
+		await desktop.press(key);
+		expect([highlighted(), desktop.focused]).toEqual([[name], "query"]);
+		expect(log).toEqual([]);
+	});
+
+	it("gives the field a letter, Home and Shift+Tab", async () => {
+		const { log, desktop } = await drawOn("reset", { filterable: true });
+		await desktop.press("l");
+		await later();
+		expect([log, desktop.focused]).toEqual([["query l"], "query"]);
+		await desktop.focus(byId("reset"));
+		await desktop.press("Home");
+		expect(desktop.focused).toBe("query");
+		await desktop.focus(byId("reset"));
+		await desktop.press("Tab", { shiftKey: true });
+		await later();
+		expect([isShown("popup"), desktop.focused]).toEqual([false, "trigger"]);
+	});
+
+	it.each([
+		{ control: "reset", key: "Enter", told: ["reset"], focused: "reset" },
+		{ control: "columns", key: "ArrowDown", told: ["columns 4"], focused: "columns" },
+		{ control: "columns", key: "7", told: [], focused: "columns" },
+		{ control: "title", key: "l", told: [], focused: "title" },
+		{ control: "title", key: "ArrowLeft", told: [], focused: "title" },
+		{ control: "title", key: "End", told: [], focused: "title" },
+		{ control: "own", key: "l", told: [], focused: "own" },
+		{ control: "own", key: "ArrowDown", told: [], focused: "own" },
+	])("keeps $key on $control for itself", async ({ control, key, told, focused }) => {
+		const { log, desktop } = await drawOn(control, { filterable: true });
+		await desktop.press(key);
+		await later();
+		expect([log, desktop.focused, highlighted()]).toEqual([told, focused, []]);
+	});
+
+	it.each(["sort", "more"])("leaves the keys to the open popup of %s", async (control) => {
+		const { desktop } = await drawOn(control, { filterable: true });
+		await desktop.press("Enter");
+		await later();
+		const inPopup = desktop.focused;
+		expect(inPopup).not.toBe(control);
+		await desktop.press("ArrowRight");
+		await desktop.press("Home");
+		await later();
+		expect(desktop.focused).toBe(inPopup);
 	});
 });
 

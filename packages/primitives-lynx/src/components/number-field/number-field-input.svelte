@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { systemInfo, type LynxElements, type LynxKeyEvent } from "@sohedra/svelte-lynx";
 
-	import { takeTypedKey } from "../../foundation/filter/index.js";
+	import { takeFieldKey } from "../../foundation/filter/index.js";
 	import { attachFocusTarget, FormContext, useFieldInput } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
@@ -79,7 +79,7 @@
 		if (entry.keyDown(facts, target, event)) {
 			takeKey(event);
 		}
-		takeTypedKey(event);
+		takeFieldKey(event);
 	}
 
 	const attachments = attachmentProps(
@@ -93,6 +93,7 @@
 		disabled: numberField.disabled,
 		readonly: numberField.readOnly,
 		"confirm-type": form.isNull ? "done" : "go",
+		"ignore-focus": false,
 		"accessibility-role-description": "Number field",
 		oninput,
 		onfocus,

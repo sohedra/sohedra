@@ -301,6 +301,15 @@ describe("The trigger of an open menu that searches", () => {
 		expect([desktop.focused, log]).toEqual(["trigger", ["close escape-key"]]);
 	});
 
+	it("types nothing into a menu on its way out from a button left with the focus", async () => {
+		const { log, desktop } = await drawOpen({ hasFooter: true, popup: { finalFocus: false } });
+		startTransitions();
+		await desktop.focus(byId("footer"));
+		await desktop.press("Escape");
+		await desktop.press("w");
+		expect([desktop.focused, log]).toEqual(["footer", ["close escape-key"]]);
+	});
+
 	it("keeps the focus for the keys of another use, and once the app's handler stops one", async () => {
 		const { desktop, rerender } = await drawOnTrigger();
 		await desktop.press("ArrowRight");

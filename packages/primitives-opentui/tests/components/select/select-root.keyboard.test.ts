@@ -141,11 +141,19 @@ describe("Select.Root", () => {
 	});
 
 	it("leaves what is typed to a text field in the popup, and takes its arrows", async () => {
-		const { click, focus, press, type, focused, textIn } = await drawSelect(SelectWithControls, {});
+		const { click, focus, press, type, focused, textIn, linesOf } = await drawSelect(
+			SelectWithControls,
+			{},
+		);
 		await click("trigger");
 		await focus("note");
 		await type("no size");
 		expect(textIn("note")).toBe("no size");
+		await focus("first digit");
+		await type("ns");
+		expect(linesOf("code")).toEqual(["n", "s"]);
+		expect(focused()).toBe("last digit");
+		await focus("note");
 		await press("Down");
 		expect(focused()).toBe("item Name");
 	});

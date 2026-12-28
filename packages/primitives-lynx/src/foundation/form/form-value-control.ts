@@ -1,6 +1,6 @@
 import type { LynxElements } from "@sohedra/svelte-lynx";
 
-import { takeTypedKey } from "../filter/index.js";
+import { takeFieldKey } from "../filter/index.js";
 import { attachmentProps, isPhone, lynxPlatform } from "../kernel/index.js";
 import { FormContext } from "./form-context.js";
 import { useFieldInput } from "./form-field-input.js";
@@ -50,12 +50,14 @@ export function useFieldValueControl(
 				disabled: store.disabled,
 				maxlength: LONGEST_TEXT,
 				"confirm-type": form.isNull ? "done" : "go",
+				// A popup around it that leaves the focus alone would keep a tap from it.
+				"ignore-focus": false,
 				oninput,
 				onfocus: store.focusIn,
 				onblur,
 				onconfirm,
 				// A phone sends the page no key.
-				...(isPhone() ? {} : { onkeydown: takeTypedKey }),
+				...(isPhone() ? {} : { onkeydown: takeFieldKey }),
 				...attachments,
 			};
 		},

@@ -54,6 +54,12 @@ describe("Select.Root", () => {
 			expect(log.filter((entry) => entry.startsWith("true"))).toEqual([]);
 		});
 
+		it("doesn't begin with the Space that opens, also where an item's text does", async () => {
+			const { log, press } = await drawClosed({ items: items(" Apple", "Banana") });
+			await press("Space");
+			expect(log).toEqual(["true:trigger-press"]);
+		});
+
 		it("is a new one once focus has left the select", async () => {
 			const { focus, type, label } = await drawClosed({
 				items: items("Apple", "Banana", "Avocado"),

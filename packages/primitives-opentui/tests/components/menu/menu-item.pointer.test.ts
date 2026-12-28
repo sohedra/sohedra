@@ -2,6 +2,7 @@ import { MouseButtons } from "@opentui/core/testing";
 import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import { describe, expect, it } from "vitest";
 
+import type { PressEvent } from "../../../src/foundation/button/index.js";
 import { type AppProps, drawMenu } from "../../kit/kit-menu.js";
 import { drawScreen } from "../../kit/kit-screen.svelte.js";
 import type { AppItem } from "./fixtures/menu-app.svelte";
@@ -192,6 +193,45 @@ describe("Menu.Item", () => {
 			await letGo("remove Cut");
 			expect(log).toEqual([]);
 		});
+
+		it.each(["Enter", "Space"] as const)("hears %s before the item does", async (key) => {
+			for (const filter of [undefined, {}]) {
+				const { log, focus, press, listed } = await drawOpen({ removable: true, filter });
+				await focus("remove Cut");
+				await press(key);
+				expect(log).toEqual(["remove Cut", "Cut", "false:item-press"]);
+				expect(listed()).toBeNull();
+			}
+		});
+
+		it.each([
+			{
+				way: "stopPropagation",
+				onRemove: (event: SohedraEvent<PressEvent>) => event.stopPropagation(),
+			},
+			{
+				way: "preventSohedraHandler",
+				onRemove: (event: SohedraEvent<PressEvent>) => event.preventSohedraHandler(),
+			},
+		])("can keep a click or a key from the item with $way", async ({ onRemove }) => {
+			const { log, click, focus, press, listed } = await drawOpen({ removable: true, onRemove });
+			await click("remove Cut");
+			await focus("remove Cut");
+			await press("Enter");
+			expect(log).toEqual(["remove Cut", "remove Cut"]);
+			expect(listed()).not.toBeNull();
+		});
+
+		it("presses no disabled item with a key", async () => {
+			const { log, focus, press, listed } = await drawOpen({
+				removable: true,
+				items: itemsWith({ disabled: true }),
+			});
+			await focus("remove Cut");
+			await press("Enter");
+			expect(log).toEqual(["remove Cut"]);
+			expect(listed()).not.toBeNull();
+		});
 	});
 
 	it("leaves a click to another control in the popup, and the menu open", async () => {
@@ -356,6 +396,30 @@ describe("Menu.Item", () => {
 			await hover("item Copy", 0);
 			await wait();
 			expect(listed("popup Share")).toBeNull();
+		});
+
+		it("closes a submenu it was dragged into and out of, in a menu that filters", async () => {
+			const { hover, wait, letGo, press, listed, focused, highlighted } = await drawHeld({
+				filter: {},
+				items: [
+					{ label: "Share", items: [{ label: "Mail" }] },
+					{ label: "Tick", kind: "checkbox" },
+					{ label: "Tock", kind: "checkbox" },
+					{ label: "Zed" },
+				],
+			});
+			await hover("item Share", 3);
+			await wait();
+			await hover("item Mail");
+			expect(highlighted("popup Share")).toEqual(["Mail"]);
+			await hover("item Tick", 0);
+			await hover("item Tock", 3);
+			await wait(600);
+			expect(listed("popup Share")).toBeNull();
+			await letGo("item Tock", 3);
+			expect(focused()).toBe("input");
+			await press("Down");
+			expect(highlighted()).toEqual(["Zed"]);
 		});
 
 		it("leaves both open when it is released on nothing of that submenu to press", async () => {

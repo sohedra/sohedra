@@ -32,5 +32,6 @@
 </script>
 
 {#if ready && filter.matches.empty}
-	<Part bind:ref state={STATE} user={rest} />
+	<!-- Not shrunk: a list with a border or a height of its own would take the message's row in a low popup. -->
+	<Part bind:ref state={STATE} flexShrink={0} user={rest} />
 {/if}

@@ -1,6 +1,5 @@
 // pressesOnKey: Enter presses a button on its down and Space on its up, as a native button does; a
-// composite item takes Space on its down; a native element presses itself; a key with no release
-// presses at once.
+// composite item takes Space on its down; a native element presses itself.
 import { describe, expect, it } from "vitest";
 
 import {
@@ -17,13 +16,13 @@ const NATIVE_COMPOSITE: PressTarget = { native: true, composite: true };
 
 /** The phases in which `key` presses `target`. */
 function phases(key: PressKey, target: PressTarget): KeyPhase[] {
-	return (["down", "up", "whole"] as const).filter((phase) => pressesOnKey(key, phase, target));
+	return (["down", "up"] as const).filter((phase) => pressesOnKey(key, phase, target));
 }
 
 describe("pressesOnKey", () => {
 	it("presses a non-native button with Enter on its down and Space on its up", () => {
-		expect(phases("enter", PLAIN)).toEqual(["down", "whole"]);
-		expect(phases("space", PLAIN)).toEqual(["up", "whole"]);
+		expect(phases("enter", PLAIN)).toEqual(["down"]);
+		expect(phases("space", PLAIN)).toEqual(["up"]);
 	});
 
 	it("leaves a native button's keys to the element", () => {
@@ -35,7 +34,7 @@ describe("pressesOnKey", () => {
 		{ name: "non-native", target: COMPOSITE },
 		{ name: "native", target: NATIVE_COMPOSITE },
 	])("presses a $name composite item with Space on its down, never on its up", ({ target }) => {
-		expect(phases("space", target)).toEqual(["down", "whole"]);
+		expect(phases("space", target)).toEqual(["down"]);
 	});
 
 	it("presses a composite item with Enter as it would outside the widget", () => {

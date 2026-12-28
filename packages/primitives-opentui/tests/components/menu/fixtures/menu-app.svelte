@@ -39,6 +39,7 @@
 <script lang="ts">
 	import {
 		Button,
+		type ButtonProps,
 		DirectionProvider,
 		Menu,
 		type MenuBackdropProps,
@@ -74,6 +75,7 @@
 		popupButton = false,
 		select = false,
 		removable = false,
+		onRemove,
 		mounted = true,
 		top = 0,
 	}: {
@@ -106,6 +108,8 @@
 		select?: boolean;
 		/** A button in each plain item. */
 		removable?: boolean;
+		/** What that button does for a press. */
+		onRemove?: ButtonProps["onPress"];
 		mounted?: boolean;
 		/** Rows above the menu. */
 		top?: number;
@@ -157,7 +161,10 @@
 				<Button
 					id={`remove ${label}`}
 					marginLeft={1}
-					onPress={() => void log.push(`remove ${label}`)}><text>[x]</text></Button
+					onPress={(event) => {
+						log.push(`remove ${label}`);
+						onRemove?.(event);
+					}}><text>[x]</text></Button
 				>
 			{/if}
 		{/snippet}

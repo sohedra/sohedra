@@ -2,15 +2,14 @@ import type { KeyEvent, Renderable } from "@opentui/core";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { on } from "svelte/events";
 
-import { usePlatform } from "../kernel/index.js";
+import { isTextField, usePlatform } from "../kernel/index.js";
 
 /** The keys a text field in a popup leaves to the list. */
 const LEFT_BY_FIELDS: ReadonlySet<string> = new Set(["up", "down", "tab"]);
 
 /** Whether `event` types or moves the caret in `focused`, a text field: neither is the list's. */
 export function isTextFieldKey(focused: OpenTUIElement | null, event: KeyEvent): boolean {
-	const renderable = focused?.renderable;
-	return !!renderable && "insertText" in renderable && !LEFT_BY_FIELDS.has(event.name);
+	return focused !== null && isTextField(focused) && !LEFT_BY_FIELDS.has(event.name);
 }
 
 /**

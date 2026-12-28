@@ -12,8 +12,7 @@ import { listPopupKeyDown } from "../../foundation/list/index.js";
 export function selectKeyDown(select: SelectStore<LynxTypes>): (event: LynxKeyEvent) => void {
 	return (event) => {
 		if (isKeyTaken(event)) return;
-		// A Space presses what has focus, or nothing, but in a name being typed.
-		if (event.key !== " " || select.typing) typeaheadKeyDown(select, event);
+		typeaheadKeyDown(select, event);
 		// Also for a key that typed: the list learns that the keys lead, and scrolls to what they find.
 		listPopupKeyDown(select, event);
 	};

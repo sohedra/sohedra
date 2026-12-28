@@ -13,6 +13,7 @@
 	import {
 		attachmentProps,
 		keyFactsOf,
+		noteTextBox,
 		Part,
 		skipInTabOrder,
 		typedCharacter,
@@ -65,6 +66,7 @@
 	}
 
 	const attachments = attachmentProps(attachItem, (element: OpenTUIElement) => {
+		noteTextBox(element);
 		// The field's focused state goes with a disabled slot's.
 		watch(
 			() => otpField.disabled,

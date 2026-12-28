@@ -68,8 +68,13 @@
 	};
 	function onPress(event: PressEvent) {
 		const isKey = "name" in event;
-		// The whole press was on the item.
-		if (!isKey) item.pressStarted("mouse");
+		if (isKey) {
+			// One on a button in the item, which only this tells the item of.
+			item.keyDown(keyFactsOf(event).key);
+		} else {
+			// The whole press was on the item.
+			item.pressStarted("mouse");
+		}
 		item.press({ virtual: isKey, pointer: !isKey, keyboardClick: isKey }, event);
 	}
 	/** A press that began on the trigger or on another item was released on this one: it is a click. */

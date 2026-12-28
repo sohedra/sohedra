@@ -3,9 +3,9 @@ import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import { useRenderer } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-import { attachmentProps, isMouseOver, lastPress, type Props } from "../kernel/index.js";
+import { attachmentProps, isMouseOver, isWithin, lastPress, type Props } from "../kernel/index.js";
 import { readPressKey } from "../press/index.js";
-import { InCompositeContext, InLabelContext } from "./button-context.js";
+import { InCompositeContext, InItemContext, InLabelContext } from "./button-context.js";
 import type { Button, ButtonOptions, PressHandlers } from "./button-types.js";
 
 /**
@@ -16,6 +16,7 @@ import type { Button, ButtonOptions, PressHandlers } from "./button-types.js";
 export function useButton(options: () => ButtonOptions): Button {
 	const inComposite = InCompositeContext.current();
 	const inLabel = InLabelContext.current();
+	const inItem = InItemContext.current();
 	const ownPress =
 		inLabel &&
 		attachmentProps((element: OpenTUIElement) => {
@@ -67,7 +68,12 @@ export function useButton(options: () => ButtonOptions): Button {
 					// A held key presses once, where the terminal tells a repeat from a press.
 					if (key.repeated) return;
 					key.preventDefault();
+					// A popup that is opened in an item lies elsewhere.
+					const isInItem = !!inItem?.box && isWithin(box?.parent ?? null, inItem.box);
 					onPress?.(key);
+					if (isInItem && !key.propagationStopped && !key.sohedraHandlerPrevented) {
+						inItem.press(key);
+					}
 				},
 				onMouseDown(event: SohedraEvent<MouseEvent>) {
 					onMouseDown?.(event);

@@ -17,10 +17,31 @@ import { settle } from "../../kit/kit-frames.js";
 import MenuRootACases from "./fixtures/menu-root-a-cases.svelte";
 import MenuRootAOpeningMenu from "./fixtures/menu-root-a-opening-menu.svelte";
 import MenuRootCDynamic from "./fixtures/menu-root-c-dynamic.svelte";
+import MenuWithFields from "./fixtures/menu-with-fields.svelte";
 
 describe("Menu.Root", () => {
 	beforeEach(async () => {
 		await userEvent.unhover(document.body);
+	});
+
+	it("leaves what is typed to a text field in the popup, and takes its arrow down", async () => {
+		await render(MenuWithFields);
+		await userEvent.click(page.getByRole("button", { name: "Toggle" }));
+
+		await userEvent.click(page.getByTestId("name"));
+		await userEvent.keyboard("last lap");
+		await expect.element(page.getByTestId("name")).toHaveValue("last lap");
+		await expect.element(page.getByTestId("name")).toHaveFocus();
+
+		await userEvent.click(page.getByTestId("first"));
+		await userEvent.keyboard("la");
+		await expect.element(page.getByTestId("first")).toHaveValue("l");
+		await expect.element(page.getByTestId("second")).toHaveValue("a");
+		await expect.element(page.getByTestId("second")).toHaveFocus();
+
+		await userEvent.click(page.getByTestId("name"));
+		await userEvent.keyboard("{ArrowDown}");
+		await expect.element(page.getByRole("menuitem", { name: "Apply" })).toHaveFocus();
 	});
 
 	describe("opening", () => {

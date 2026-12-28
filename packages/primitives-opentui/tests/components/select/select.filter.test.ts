@@ -146,6 +146,16 @@ describe("A filterable Select", () => {
 			expect(linesOf("empty")).toBeNull();
 		});
 
+		it("keeps its row in a popup without room for it and the list", async () => {
+			const { click, type, linesOf } = await drawSearch({
+				popup: { height: 5 },
+				list: { border: true },
+			});
+			await click("trigger");
+			await type("zz");
+			expect(linesOf("empty")).toEqual(["No match"]);
+		});
+
 		it("is right below the field, which an empty list takes no row from", async () => {
 			const { click, type, boxOf } = await drawSearch();
 			await click("trigger");

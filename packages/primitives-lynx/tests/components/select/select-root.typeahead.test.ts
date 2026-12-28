@@ -46,6 +46,13 @@ describe("Typing on a closed select", () => {
 		expect(isShown("popup")).toBe(false);
 	});
 
+	it("doesn't search for the Space that opens it, also where an item's text starts with one", async () => {
+		const { log, desktop } = await drawDesktop({ options: names(" Apple", "Banana") });
+		await desktop.press(" ");
+		expect(isShown("popup")).toBe(true);
+		expect(log).toEqual(["open trigger-press", "opened"]);
+	});
+
 	it("starts a new search once the focus has left it", async () => {
 		const { desktop } = await drawDesktop({ options: FRUIT });
 		await desktop.type("b");

@@ -98,6 +98,51 @@ describe("Menu.Popup", () => {
 		expect(menu.focused()).toBe("after");
 	});
 
+	it.each([
+		{ name: "a plain submenu", filter: undefined, inside: "item Small" },
+		{ name: "one that filters", filter: {}, inside: "input Size" },
+	])(
+		"leaves focus where the app moved it as $name of a menu that filters closes",
+		async (submenu) => {
+			const menu = await drawMenu({
+				filter: {},
+				popupButton: true,
+				items: [
+					{
+						label: "Size",
+						filter: submenu.filter,
+						items: [{ label: "Small" }],
+						root: { onOpenChange: (open) => !open && menu.find("undo")!.focus() },
+					},
+				],
+			});
+			await menu.openByKey();
+			await menu.press("Right");
+			expect(menu.focused()).toBe(submenu.inside);
+			await menu.press("Escape");
+			expect(menu.focused()).toBe("undo");
+		},
+	);
+
+	it("gives focus to a submenu's own `finalFocus` in a menu that filters, wherever it was moved", async () => {
+		const menu = await drawMenu({
+			filter: {},
+			popupButton: true,
+			items: [
+				{
+					label: "Size",
+					items: [{ label: "Small" }],
+					root: { onOpenChange: (open) => !open && menu.find("undo")!.focus() },
+					popup: { finalFocus: () => elementOf(menu.find("after")!) },
+				},
+			],
+		});
+		await menu.openByKey();
+		await menu.press("Right");
+		await menu.press("Escape");
+		expect(menu.focused()).toBe("after");
+	});
+
 	it("highlights nothing while the app gives focus back to the trigger, and stays open", async () => {
 		const { openByKey, focus, listed, highlighted } = await drawMenu({ root: { modal: false } });
 		await openByKey();
@@ -136,6 +181,21 @@ describe("Menu.Popup", () => {
 			await press("Escape");
 			expect(find("popup")).toBeUndefined();
 			expect(log).toEqual(["panel:false:escape-key", "menu:false:escape-key"]);
+		});
+
+		it("that is in an item closes with a key on its own button, which doesn't press the item", async () => {
+			const { log, click, press, linesOf } = await drawScreen(MenuOpensPopup, {
+				kind,
+				isInside: true,
+				isInItem: true,
+			});
+			await click("trigger");
+			await click("item Rename");
+			expect(linesOf("panel")).toEqual(["Done"]);
+			log.length = 0;
+			await press("Enter");
+			expect(linesOf("panel")).toBeNull();
+			expect(log).toEqual(["panel:false:close-press"]);
 		});
 
 		it("that is in it keeps the arrows, letters and the mouse to itself", async () => {

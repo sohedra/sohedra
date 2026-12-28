@@ -5,7 +5,7 @@ import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foun
 import type { LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 import type { PressEvent } from "../../foundation/button/index.js";
-import { takeTypedKey } from "../../foundation/filter/index.js";
+import { takeFieldKey } from "../../foundation/filter/index.js";
 import {
 	keyFactsOf,
 	lynxPlatform,
@@ -35,7 +35,7 @@ export function comboboxInputKeyDown(
 	event: LynxKeyEvent,
 	facts: ComboboxInputKeyFacts,
 ): void {
-	takeTypedKey(event);
+	takeFieldKey(event);
 	const editing = combobox.inputEditing;
 	const key = keyFactsOf(event);
 	const { chips } = facts;

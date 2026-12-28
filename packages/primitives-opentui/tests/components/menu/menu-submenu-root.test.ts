@@ -257,4 +257,22 @@ describe("Menu.SubmenuRoot", () => {
 		await click("item Share");
 		expect(opened()).toEqual(["popup"]);
 	});
+
+	it("stays open as an item of the menu comes under a mouse at rest", async () => {
+		const items: AppItem[] = [
+			{ label: "Copy" },
+			{ label: "Cut" },
+			{ label: "Share", items: [{ label: "Mail" }] },
+		];
+		const { props, act, openByMouse, hover, press, wait, listed } = await drawMenu({ items });
+		await openByMouse();
+		await hover("item Cut");
+		await press("Down");
+		await press("Right");
+		expect(listed("popup Share")).not.toBeNull();
+		props.items = [{ label: "New" }, ...items];
+		await act();
+		await wait(600);
+		expect(listed("popup Share")).not.toBeNull();
+	});
 });

@@ -1,5 +1,6 @@
 import type { KeyEvent, MouseEvent, Renderable } from "@opentui/core";
 import type { MenuItemStore, MenuRootView } from "@sohedra/primitives-core/menu";
+import { useRenderer } from "@sohedra/svelte-opentui";
 
 import { type PressEvent, useButton } from "../../foundation/button/index.js";
 import { textOf } from "../../foundation/collection/index.js";
@@ -7,6 +8,7 @@ import { useFilterItem } from "../../foundation/filter/index.js";
 import { onMouseArrival } from "../../foundation/hover/index.js";
 import {
 	attachmentProps,
+	isDragged,
 	keyFactsOf,
 	mergePropsN,
 	type OpenTUITypes,
@@ -25,6 +27,7 @@ export function useMenuItemWiring(
 	options: () => MenuItemWiringOptions,
 ): MenuItemWiring {
 	const { entry } = item;
+	const renderer = useRenderer();
 	const listItem = useListItem(
 		menu,
 		() => ({ disabled: item.disabled, label: options().label, tabIndex: item.tabIndex }),
@@ -58,6 +61,14 @@ export function useMenuItemWiring(
 		}
 	};
 	const onPress = (event: PressEvent) => item.pressed(event);
+	/** The mouse on another item closes the menu's other submenus. */
+	function onMouseMove(event: MouseEvent) {
+		onMouseArrival(entry.element, event, () => item.hovered(entry.element));
+	}
+	// All an item hears of a press that began elsewhere and is dragged onto it.
+	function onMouseOver(event: MouseEvent) {
+		if (isDragged(renderer, event)) onMouseMove(event);
+	}
 	/** A press that began on a trigger was released on the item: held for a moment, it is a click. */
 	function onMouseDrop(event: MouseEvent) {
 		const { element } = entry;
@@ -73,9 +84,8 @@ export function useMenuItemWiring(
 			{
 				onKeyDown: filter ? undefined : onKeyDown,
 				onPress,
-				// The mouse on another item closes the menu's other submenus.
-				onMouseMove: (event: MouseEvent) =>
-					onMouseArrival(entry.element, event, () => item.hovered(entry.element)),
+				onMouseMove,
+				onMouseOver,
 				onMouseDrop,
 			},
 			attachmentProps(listItem.attach, itemPress.attach),

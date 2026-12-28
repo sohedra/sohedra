@@ -4,9 +4,9 @@
 -->
 <script lang="ts">
 	import { warn } from "@sohedra/primitives-core/foundation/kernel";
-	import type { LynxEvent } from "@sohedra/svelte-lynx";
+	import type { LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
-	import { filterPopupMouseMove } from "../../foundation/filter/index.js";
+	import { filterPopupKeyDown, filterPopupMouseMove } from "../../foundation/filter/index.js";
 	import {
 		isPhone,
 		lynxPlatform,
@@ -69,6 +69,7 @@
 		filter?.modality.pointer();
 		filterPopupMouseMove(menu);
 	}
+	const onkeydown = (event: LynxKeyEvent) => filterPopupKeyDown(menu, event);
 	// A phone sends the page no key, focuses no view and has no mouse.
 	const own: Props = isPhone()
 		? {}
@@ -76,7 +77,8 @@
 				focusable: true,
 				onfocus,
 				onblur: record.props.onblur,
-				...(filter ? onMouseMove(onmove) : { onkeydown: menuKeyDown(menu) }),
+				onkeydown: filter ? onkeydown : menuKeyDown(menu),
+				...(filter ? onMouseMove(onmove) : {}),
 			};
 </script>
 

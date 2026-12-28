@@ -215,6 +215,16 @@ describe("Menu.Empty", () => {
 		expect(linesOf("empty")).toBeNull();
 	});
 
+	it("keeps its row in a popup without room for it and the list", async () => {
+		const { openByMouse, type, linesOf } = await drawSearch({
+			popup: { height: 5 },
+			list: { border: true },
+		});
+		await openByMouse();
+		await type("zz");
+		expect(linesOf("empty")).toEqual(["Nothing"]);
+	});
+
 	it("isn't made for a moment as a menu with items opens", async () => {
 		let made = 0;
 		const { openByMouse, type } = await drawSearch({ onEmpty: () => void (made += 1) });

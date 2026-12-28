@@ -14,19 +14,29 @@
 		ToggleGroup,
 	} from "../../../../src/index.js";
 
-	let { log = [] }: { log?: string[] } = $props();
+	let {
+		log = [],
+		filterable = false,
+	}: {
+		log?: string[];
+		/** Whether the menu has a text field that filters its items. */
+		filterable?: boolean;
+	} = $props();
 
 	const tell = (name: string) => (open: boolean, details: { reason: string }) => {
 		log.push(`${name} ${open ? "open" : "close"} ${details.reason}`);
 	};
 </script>
 
-<scroll-view data-testid="page" class="page">
+{#snippet menu()}
 	<Menu.Root defaultOpen onOpenChange={tell("view")}>
 		<Menu.Trigger data-testid="trigger"><text>View</text></Menu.Trigger>
 		<Menu.Portal>
 			<Menu.Positioner>
 				<Menu.Popup class="popup" data-testid="popup">
+					{#if filterable}
+						<Menu.Input data-testid="query" />
+					{/if}
 					<Select.Root
 						onOpenChange={tell("sort")}
 						onValueChange={(value: string | null) => void log.push(`sort ${value}`)}
@@ -72,6 +82,7 @@
 						</Combobox.Portal>
 					</Combobox.Root>
 					<Input data-testid="title" />
+					<input data-testid="own" />
 					<OTPField.Root length={2} data-testid="code">
 						{#each [0, 1] as slot (slot)}<OTPField.Input />{/each}
 					</OTPField.Root>
@@ -112,6 +123,16 @@
 			</Menu.Positioner>
 		</Menu.Portal>
 	</Menu.Root>
+{/snippet}
+
+<scroll-view data-testid="page" class="page">
+	{#if filterable}
+		<Menu.FilterProvider onValueChange={(query) => void log.push(`query ${query}`)}
+			>{@render menu()}</Menu.FilterProvider
+		>
+	{:else}
+		{@render menu()}
+	{/if}
 </scroll-view>
 
 <style>

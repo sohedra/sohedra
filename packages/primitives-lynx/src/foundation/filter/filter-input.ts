@@ -21,19 +21,30 @@ import type { FilterInput, FilterInputOptions, FilterInputView } from "./filter-
 /** The platform's own limit cuts a longer text without a word. */
 const LONGEST_TEXT = 100_000;
 
-/** What a letter does in each field on the page. */
-const letters = new WeakMap<LynxElement, (letter: string, event: LynxKeyEvent) => void>();
+/** What a key that another element had does in each field on the page. */
+const fields = new WeakMap<LynxElement, (event: LynxKeyEvent) => void>();
 
-/** A key on a text field: what is typed is the field's, and no name for a list around it to find. */
+/** The keys that move the caret in a line of text. */
+const CARET_KEYS: ReadonlySet<string> = new Set(["ArrowLeft", "ArrowRight", "Home", "End"]);
+
+/** A key that types is the control's that has it, and no name for a list around that to find. */
 export function takeTypedKey(event: LynxKeyEvent): void {
 	if (isTypingKey(keyFactsOf(event))) {
 		takeKey(event);
 	}
 }
 
-/** Adds the letter of a key that another element had to the text of the field `input`. */
-export function typeInFilter(input: LynxElement, letter: string, event: LynxKeyEvent): void {
-	letters.get(input)?.(letter, event);
+/** A key on a text field: one that types or moves the caret is the field's, and not a list's around it. */
+export function takeFieldKey(event: LynxKeyEvent): void {
+	takeTypedKey(event);
+	if (CARET_KEYS.has(event.key)) {
+		takeKey(event);
+	}
+}
+
+/** Does in the field `input` what the key does there, which another element had. */
+export function pressInFilter(input: LynxElement, event: LynxKeyEvent): void {
+	fields.get(input)?.(event);
 }
 
 /**
@@ -85,10 +96,13 @@ export function useFilterInput(
 	const record = useFocusRecord();
 	const attachments = attachmentProps((element: LynxElement) => {
 		filter.setInputElement(element);
-		letters.set(element, (letter, event) => {
-			if (options().disabled) return;
-			filter.modality.keyDown();
-			filter.edit(filter.query.shown + letter, event);
+		fields.set(element, (event) => {
+			onkeydown(event);
+			const facts = keyFactsOf(event);
+			// The focus comes too late for a letter to reach the field by itself.
+			if (isTypingKey(facts) && !options().disabled) {
+				filter.edit(filter.query.shown + facts.key, event);
+			}
 		});
 		return () => filter.setInputElement(null);
 	});

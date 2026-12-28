@@ -8,7 +8,7 @@
 	import { OTPFieldStore } from "@sohedra/primitives-core/otp-field";
 	import type { LynxElement, LynxElements } from "@sohedra/svelte-lynx";
 
-	import { takeTypedKey } from "../../foundation/filter/index.js";
+	import { takeFieldKey } from "../../foundation/filter/index.js";
 	import {
 		FieldRootContext,
 		FieldsetRootContext,
@@ -168,13 +168,14 @@
 		disabled={otpField.disabled}
 		readonly={otpField.readOnly}
 		confirm-type={form.isNull ? "done" : "go"}
+		ignore-focus={false}
 		accessibility-label={label}
 		style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0.01"
 		{oninput}
 		{onselection}
 		{onfocus}
 		{onblur}
-		onkeydown={isPhone() ? undefined : takeTypedKey}
+		onkeydown={isPhone() ? undefined : takeFieldKey}
 		onconfirm={form.requestSubmit}
 		{@attach attachField}
 	/>

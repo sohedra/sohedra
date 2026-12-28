@@ -232,6 +232,26 @@ describe("Menu.Root", () => {
 		expect(focused()).toBe("trigger");
 	});
 
+	it.each([
+		{ name: "a menu", filterable: false },
+		{ name: "one that filters", filterable: true },
+	])("leaves a code to a one-time code field in $name, and Enter", async ({ filterable }) => {
+		const { log, click, focus, hover, press, type, focused, linesOf } = await drawScreen(
+			MenuWithControls,
+			{ filterable },
+		);
+		await click("trigger");
+		await hover("item Until");
+		await focus("first");
+		await type("ns1");
+		expect(linesOf("code")).toEqual(["ns1"]);
+		expect(focused()).toBe("third");
+		await type("-");
+		await press("Enter");
+		expect(focused()).toBe("third");
+		expect(log).toEqual([]);
+	});
+
 	it.each(["Enter", "Space"] as const)(
 		"presses the highlighted item once with %s, closes, and gives focus back",
 		async (key) => {

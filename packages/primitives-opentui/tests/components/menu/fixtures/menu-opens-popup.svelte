@@ -7,11 +7,14 @@
 		log = [],
 		kind = "dialog",
 		isInside = false,
+		isInItem = false,
 	}: {
 		log?: string[];
 		kind?: "dialog" | "alert dialog" | "popover";
 		/** Whether it is in the menu's popup, which stays open then. */
 		isInside?: boolean;
+		/** Whether it is in the item that opens it, in the menu that stays open. */
+		isInItem?: boolean;
 	} = $props();
 
 	let open = $state(false);
@@ -57,10 +60,11 @@
 			<Menu.Positioner align="start">
 				<Menu.Popup id="popup">
 					<Menu.Item id="item Rename" closeOnClick={!isInside} onPress={() => (open = true)}
-						><text>Rename</text></Menu.Item
+						><text>Rename</text>
+						{#if isInside && isInItem}{@render panel()}{/if}</Menu.Item
 					>
 					<Menu.Item id="item Delete"><text>Delete</text></Menu.Item>
-					{#if isInside}{@render panel()}{/if}
+					{#if isInside && !isInItem}{@render panel()}{/if}
 				</Menu.Popup>
 			</Menu.Positioner>
 		</Menu.Portal>

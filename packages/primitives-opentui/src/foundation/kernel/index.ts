@@ -22,6 +22,7 @@ export {
 export { default as Part } from "./kernel-part.svelte";
 export { terminalPlatform, usePlatform } from "./kernel-platform.js";
 export { addPopupTab, skipInTabOrder, tabStops } from "./kernel-tabbable.js";
+export { isTextField, noteTextBox } from "./kernel-text-field.js";
 export type {
 	DirectionValue,
 	ElementAttachment,

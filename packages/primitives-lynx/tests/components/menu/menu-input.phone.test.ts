@@ -1,9 +1,9 @@
-import { fireEvent, hostApp } from "@sohedra/svelte-lynx/testing";
+import { fireEvent, hostApp, render } from "@sohedra/svelte-lynx/testing";
 import { createAttachmentKey } from "svelte/attachments";
 import { describe, expect, it, vi } from "vitest";
 
 import { startTransitions } from "../../kit/kit-animations.js";
-import { typeIn } from "../../kit/kit-focus.js";
+import { startPhone, typeIn } from "../../kit/kit-focus.js";
 import {
 	byId,
 	classesOf,
@@ -19,6 +19,7 @@ import {
 } from "../../kit/kit-menu.js";
 import { holdTimers, later } from "../../kit/kit-time.js";
 import type { AppEntry } from "./fixtures/menu-entries.svelte";
+import MenuWithControls from "./fixtures/menu-with-controls.svelte";
 
 holdTimers();
 
@@ -69,6 +70,24 @@ describe("Menu.Input on a phone", () => {
 		await phone.tap(byId("Wrap"));
 		expect([phone.keyboard, isShown("popup")]).toEqual(["input", true]);
 	});
+
+	it.each(["Android", "iOS"] as const)(
+		"leaves the keyboard to another text field in the popup that is tapped, on %s",
+		async (platform) => {
+			await render(MenuWithControls, { systemInfo: { platform }, props: { filterable: true } });
+			const phone = startPhone();
+			await later();
+			for (const id of ["title", "columns", "unit", "query"]) {
+				await phone.tap(byId(id));
+				expect(phone.keyboard).toBe(id);
+			}
+			const code = byId("code").children.find(({ tag }) => tag === "input")!;
+			await phone.tap(code);
+			expect(phone.keyboard).toBe("input");
+			await phone.tap(byId("popup"));
+			expect(phone.keyboard).toBe("input");
+		},
+	);
 
 	it("takes a screen reader into the popup as it opens", async () => {
 		const { phone } = await drawOpen();

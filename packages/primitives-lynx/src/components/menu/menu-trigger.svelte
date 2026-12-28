@@ -38,7 +38,6 @@
 		usePopupTrigger,
 	} from "../../foundation/popup/index.js";
 	import { MenuRootContext } from "./menu-context.js";
-	import { menuFilterArrow } from "./menu-filter.js";
 	import type { MenuTriggerProps } from "./menu-types.js";
 
 	// 1. Props
@@ -123,11 +122,9 @@
 	function onkeydown(event: LynxKeyEvent) {
 		if (isDisabled || !element) return;
 		if (mountedByThis) {
-			const { filter, popup } = menu;
-			const onArrow = () => menuFilterArrow(menu, event);
-			if (filterTriggerKeyDown({ filter, popup, onArrow }, event)) return;
+			if (filterTriggerKeyDown(menu, event)) return;
 			// A Space typed while typing a name presses nothing, but opens a closed menu.
-			if (typeaheadKeyDown(menu, event) && popup.open) {
+			if (typeaheadKeyDown(menu, event) && menu.popup.open) {
 				makeEventPreventable(event).preventSohedraHandler();
 			}
 		}

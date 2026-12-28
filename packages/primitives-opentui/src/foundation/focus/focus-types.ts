@@ -18,6 +18,8 @@ export interface FocusManagerOptions {
 	readonly initialFocus: FocusTarget;
 	/** Where focus goes as it closes. */
 	readonly finalFocus: FocusTarget;
+	/** Whether focus goes there although it has moved on: by default for anything but a boolean. */
+	readonly explicitFinalFocus?: boolean | undefined;
 }
 
 /** What a trigger's opening on focus reads, from its options function. */

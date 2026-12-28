@@ -24,13 +24,13 @@
 				<NumberField.Root defaultValue={5}>
 					<NumberField.Input id="amount" width={4} />
 				</NumberField.Root>
-				<OTPField.Root length={2} defaultValue="12">
+				<OTPField.Root id="code" length={2} defaultValue="12" validationType="alphanumeric">
 					<OTPField.Input id="first digit" />
 					<OTPField.Input id="last digit" />
 				</OTPField.Root>
 				<Input id="note" width={8} />
 				{#each ["Name", "Size"] as name (name)}
-					<Select.Item id={`item ${name}`} value={name}>
+					<Select.Item id={`item ${name}`} value={name} label={name}>
 						{#snippet children({ state })}
 							<text>{state.highlighted ? "› " : "  "}{name}</text>
 						{/snippet}

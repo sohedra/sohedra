@@ -40,6 +40,8 @@
 			finalFocus ??
 			parentInput ??
 			(menu.popup.activeTriggerElement !== null || rules.returnsFocus(menu.popup.openChangeReason)),
+		// The input is the menu's own choice: focus that the app has moved on stays there.
+		explicitFinalFocus: finalFocus == null && parentInput ? false : undefined,
 	}));
 	useListPopupKeys(() => (menu.popup.open ? menu.popup.popupElement : null));
 

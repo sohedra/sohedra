@@ -241,6 +241,14 @@ describe("Select.Item", () => {
 			expect(label()).toBe("banana");
 		});
 
+		it.each(["Enter", "Space"] as const)("hears %s before the item does", async (key) => {
+			const { log, focus, press, label } = await drawOpen({ removable: true });
+			await focus("remove Banana");
+			await press(key);
+			expect(log).toEqual(["removed:Banana", '"banana":item-press', "false:item-press"]);
+			expect(label()).toBe("banana");
+		});
+
 		it("also hears one during which the mouse moves in it", async () => {
 			const { log, act, mouse, boxOf } = await drawOpen({ removable: true });
 			const [x, y] = boxOf("remove Banana");
