@@ -20,6 +20,14 @@ import type { FilterInput, FilterInputOptions, FilterInputView } from "./filter-
 /** The platform's own limit cuts a longer text without a word. */
 const LONGEST_TEXT = 100_000;
 
+/** What a letter does in each field on the page. */
+const letters = new WeakMap<LynxElement, (letter: string, event: LynxKeyEvent) => void>();
+
+/** Adds the letter of a key that another element had to the text of the field `input`. */
+export function typeInFilter(input: LynxElement, letter: string, event: LynxKeyEvent): void {
+	letters.get(input)?.(letter, event);
+}
+
 /**
  * The text field of a list that filters (Select.Input, Menu.Input): it has focus while the popup is open,
  * its text is the query, and its keys work on the list. Call it while the part starts.
@@ -69,6 +77,11 @@ export function useFilterInput(
 	const record = useFocusRecord();
 	const attachments = attachmentProps((element: LynxElement) => {
 		filter.setInputElement(element);
+		letters.set(element, (letter, event) => {
+			if (options().disabled) return;
+			filter.modality.keyDown();
+			filter.edit(filter.query.shown + letter, event);
+		});
 		return () => filter.setInputElement(null);
 	});
 	return {

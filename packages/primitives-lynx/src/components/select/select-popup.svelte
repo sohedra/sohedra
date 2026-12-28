@@ -15,6 +15,7 @@
 	import { catchTriggerTap } from "../../foundation/list/index.js";
 	import { popupTransitionStateMapping, usePopupElement } from "../../foundation/popup/index.js";
 	import { SelectPositionerContext, SelectRootContext } from "./select-context.js";
+	import { filterPopupMouseMove } from "./select-filter.js";
 	import { closeOnEscape, selectKeyDown } from "./select-keys.js";
 	import type { SelectPopupProps } from "./select-types.js";
 
@@ -41,7 +42,6 @@
 	}));
 
 	// 4. Own wiring
-	const { focus, tree } = lynxPlatform;
 	// Says, in the console, that an open filterable select has no input.
 	$effect(() => {
 		if (filter && select.popup.open && filter.inputElement === null) {
@@ -53,18 +53,12 @@
 	});
 	function focusInput() {
 		if (filter?.inputElement) {
-			focus.focus(filter.inputElement);
+			lynxPlatform.focus.focus(filter.inputElement);
 		}
 	}
-	/** The mouse leads from now on. The input gets the focus back, but not from a part or a popup in this one. */
 	function onmove() {
-		const { popup } = select;
 		filter?.modality.pointer();
-		const isInside = tree.contains(popup.popupElement, focus.record.element);
-		const isInNested = (popup.tree?.children(popup.nodeId).length ?? 0) > 0;
-		if (popup.open && !isInside && !isInNested) {
-			focusInput();
-		}
+		filterPopupMouseMove(select);
 	}
 	// A phone sends the page no key, focuses no view and has no mouse.
 	const own: Props = isPhone()

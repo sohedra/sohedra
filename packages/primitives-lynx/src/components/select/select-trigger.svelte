@@ -8,7 +8,6 @@
 </script>
 
 <script lang="ts">
-	import { isTypingKey } from "@sohedra/primitives-core/foundation/filter";
 	import {
 		createChangeEventDetails,
 		makeEventPreventable,
@@ -26,7 +25,6 @@
 		attachmentProps,
 		isPhone,
 		keepLayout,
-		keyFactsOf,
 		lynxPlatform,
 		Part,
 		type LynxTypes,
@@ -38,7 +36,7 @@
 	} from "../../foundation/list/index.js";
 	import { selectTriggerStateMapping } from "./select-attributes.js";
 	import { SelectRootContext } from "./select-context.js";
-	import { selectFilterAction } from "./select-filter.js";
+	import { filterTriggerKeyDown } from "./select-filter.js";
 	import { closeOnEscape } from "./select-keys.js";
 	import type { SelectTriggerProps } from "./select-types.js";
 
@@ -95,29 +93,13 @@
 	);
 
 	// 4. Own wiring
-	/** Hands a key to the input of an open filterable select. Returns whether it is one the input takes. */
-	function relayToInput(event: LynxKeyEvent): boolean {
-		const { filter, popup } = select;
-		if (!popup.open || !filter?.inputElement) return false;
-		const facts = keyFactsOf(event);
-		const isArrow = event.key === "ArrowUp" || event.key === "ArrowDown";
-		if (!isArrow && !isTypingKey(facts)) return false;
-		lynxPlatform.focus.focus(filter.inputElement);
-		// The focus comes too late for a letter to reach the input by itself.
-		if (isArrow) {
-			selectFilterAction(select, filter.keyAction(facts, false), event);
-		} else {
-			filter.edit(filter.query.shown + event.key, event);
-		}
-		return true;
-	}
 	function onkeydown(event: LynxKeyEvent) {
 		const element = select.triggerElement;
 		if (trigger.disabled || !element) return;
 		if (select.popup.open) {
 			closeOnEscape(event);
 		}
-		if (relayToInput(event)) return;
+		if (filterTriggerKeyDown(select, event)) return;
 		// Typing chooses an item. A Space in the name presses nothing.
 		if (typeaheadKeyDown(select, event)) {
 			makeEventPreventable(event).preventSohedraHandler();

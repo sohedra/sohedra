@@ -212,6 +212,17 @@ describe("Select's keys in the open popup", () => {
 		expect(selected()).toEqual([]);
 	});
 
+	it("press an item with each Space, however fast they come", async () => {
+		const { desktop } = await drawDesktop({ multiple: true });
+		await desktop.press("ArrowDown");
+		const seen: string[][] = [];
+		for (let i = 0; i < 4; i++) {
+			await desktop.press(" ");
+			seen.push(selected());
+		}
+		expect(seen).toEqual([["Red"], [], ["Red"], []]);
+	});
+
 	it("press an item once while a key is held", async () => {
 		const onValueChange = vi.fn();
 		const { desktop } = await drawDesktop({ multiple: true, onValueChange });

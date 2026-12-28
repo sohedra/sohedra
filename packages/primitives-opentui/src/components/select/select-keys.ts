@@ -10,9 +10,8 @@ import { listPopupKeyDown } from "../../foundation/list/index.js";
 export function selectPopupKeyDown(select: SelectStore<OpenTUITypes>, event: KeyEvent): void {
 	// An item's or a control's own handler may have prevented it.
 	if ((event as SohedraEvent<KeyEvent>).sohedraHandlerPrevented) return;
-	// A Space that pressed what has focus is no part of a name.
-	const isPress = event.name === "space" && event.defaultPrevented && !select.typing;
-	if (!isPress) typeaheadKeyDown(select, event);
+	// A Space presses what has focus, or nothing, but in a name being typed.
+	if (event.name !== "space" || select.typing) typeaheadKeyDown(select, event);
 	// Also for a key that typed: the list learns that the keys lead, and scrolls to what they find.
 	listPopupKeyDown(select, event);
 }

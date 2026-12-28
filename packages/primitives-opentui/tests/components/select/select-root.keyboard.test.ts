@@ -169,6 +169,25 @@ describe("Select.Root", () => {
 			expect(chosen()).toEqual(["Apple"]);
 			expect(highlighted()).toEqual(["Cherry"]);
 		});
+
+		it("on a disabled item is no part of the name typed right after it", async () => {
+			const [apple, banana, cherry] = items("Apple", "Banana", "Cherry");
+			const select = await drawOpen({ items: [apple!, { ...banana!, ...off }, cherry!] });
+			await select.press("Down");
+			await select.press("Space");
+			await select.type("c");
+			expect(select.highlighted()).toEqual(["Cherry"]);
+		});
+
+		it("chooses or gives up an item each time, however fast they come", async () => {
+			const { press, chosen } = await drawOpen({ root: { multiple: true } });
+			const seen: unknown[] = [];
+			for (let i = 0; i < 4; i++) {
+				await press("Space");
+				seen.push(chosen());
+			}
+			expect(seen).toEqual([["Apple"], [], ["Apple"], []]);
+		});
 	});
 
 	it("follows keys that come all at once", async () => {

@@ -1,7 +1,7 @@
 import { hostApp } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
-import { byId, drawDesktop, highlighted, isShown } from "../../kit/kit-select.js";
+import { byId, drawDesktop, highlighted, isShown, selected } from "../../kit/kit-select.js";
 import { holdTimers, later } from "../../kit/kit-time.js";
 
 holdTimers();
@@ -24,6 +24,17 @@ describe("Typing on a closed select", () => {
 		await desktop.press("Enter");
 		await desktop.press("Escape");
 		await later();
+		await desktop.type("b");
+		expect(shown()).toBe("Banana");
+	});
+
+	it("searches right after a Space took an item", async () => {
+		const { desktop } = await drawDesktop({ options: FRUIT });
+		await desktop.press("ArrowDown");
+		await later();
+		await desktop.press(" ");
+		await later(100);
+		expect([shown(), desktop.focused]).toEqual(["Apple", "trigger"]);
 		await desktop.type("b");
 		expect(shown()).toBe("Banana");
 	});
@@ -154,6 +165,19 @@ describe("Typing in an open select", () => {
 		expect(desktop.focused).toBe("Item Two");
 		expect(taps).toEqual([]);
 		expect(log).toEqual(["open trigger-press", "opened"]);
+	});
+
+	it.each([
+		{ what: "took an item", disabled: false, taken: ["Apple"] },
+		{ what: "was pressed on an item that is off", disabled: true, taken: [] },
+	])("starts a name after a Space that $what", async ({ disabled, taken }) => {
+		const options = [{ value: "Apple", label: "Apple", disabled }, ...names("Banana")];
+		const { desktop } = await drawDesktop({ options, multiple: true });
+		await desktop.press("Enter");
+		await desktop.focus(byId("Apple"));
+		await desktop.press(" ");
+		await desktop.type("b");
+		expect([selected(), highlighted()]).toEqual([taken, ["Banana"]]);
 	});
 
 	it("leaves the item it found to a click, after a search that ended with a space", async () => {

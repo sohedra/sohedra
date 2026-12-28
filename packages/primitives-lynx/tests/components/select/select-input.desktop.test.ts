@@ -402,6 +402,16 @@ describe("The focus in an open filterable select", () => {
 		expect(items()).toEqual(["Japan"]);
 	});
 
+	it("comes with no letter from the trigger into an input that is off", async () => {
+		const { desktop } = await drawFilterableDesktop({ modal: false, input: { disabled: true } });
+		await desktop.click(byId("trigger"));
+		await later();
+		await desktop.focus(byId("trigger"));
+		await desktop.press("j");
+		expect(searched()).toBe("");
+		expect(items()).toHaveLength(4);
+	});
+
 	it("stays in the input when an item is asked to take it", async () => {
 		const { desktop } = await drawFilterableDesktop();
 		await desktop.press("Enter");
@@ -505,6 +515,19 @@ describe("The focus in an open filterable select", () => {
 		await later(400);
 		await desktop.release(byId("Germany"));
 		expect(byId("value").text).toBe("Germany");
+	});
+
+	it("doesn't show on the input once a letter on the trigger highlighted a match", async () => {
+		const { desktop } = await drawFilterableDesktop({
+			modal: false,
+			provider: { autoHighlight: true },
+		});
+		await desktop.click(byId("trigger"));
+		await later();
+		await desktop.focus(byId("trigger"));
+		await desktop.press("j");
+		expect([desktop.focused, highlighted()]).toEqual(["input", ["Japan"]]);
+		expect(classesOf("input")).not.toContain("ui-highlighted");
 	});
 
 	it("shows on the input until a key highlights an item, and again at the next click", async () => {

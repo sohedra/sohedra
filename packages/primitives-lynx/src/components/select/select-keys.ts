@@ -20,7 +20,8 @@ export function closeOnEscape(event: LynxKeyEvent): void {
 export function selectKeyDown(select: SelectStore<LynxTypes>): (event: LynxKeyEvent) => void {
 	return (event) => {
 		closeOnEscape(event);
-		typeaheadKeyDown(select, event);
+		// A Space presses what has focus, or nothing, but in a name being typed.
+		if (event.key !== " " || select.typing) typeaheadKeyDown(select, event);
 		// Also for a key that typed: the list learns that the keys lead, and scrolls to what they find.
 		listPopupKeyDown(select, event);
 	};
