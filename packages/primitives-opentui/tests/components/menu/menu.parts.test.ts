@@ -120,6 +120,15 @@ describe("Menu's parts", () => {
 			await press(key);
 			expect(last("Popup")).toMatchObject({ instant: "click" });
 			expect(last("Positioner")).toMatchObject({ instant: "click" });
+			expect(last("Viewport")).toMatchObject({ instant: "click" });
+		});
+
+		it('is "click" for a submenu that Enter opens', async () => {
+			const { focus, press, last } = await draw();
+			await focus("trigger");
+			await press("Up");
+			await press("Enter");
+			expect(last("submenu's Popup")).toMatchObject({ open: true, instant: "click" });
 		});
 
 		it('is "dismiss" for a close by Escape', async () => {

@@ -112,7 +112,8 @@ describe("Menu.Root", () => {
 			expect(log).toEqual([]);
 			await click("item Wrap");
 			expect(listed()).not.toBeNull();
-			expect(log[0]).toMatch(/^(Wrap:true|Share:false)/);
+			expect(listed("popup Share")).toBeNull();
+			expect(log).toContain("Wrap:true:item-press");
 		});
 	});
 
@@ -135,13 +136,15 @@ describe("Menu.Root", () => {
 			expect(log).toEqual(["false:focus-out"]);
 		});
 
-		it("with Shift in a submenu closes all of them", async () => {
-			const { openByKey, press, listed } = await drawMenu({ items: nested });
+		it("with Shift in a submenu closes that alone, back to its trigger", async () => {
+			const { openByKey, press, listed, focused } = await drawMenu({ items: nested });
 			await openByKey();
 			await press("Down");
 			await press("Right");
 			await press("Tab", { shift: true });
 			expect(listed("popup Share")).toBeNull();
+			expect(listed()).not.toBeNull();
+			expect(focused()).toBe("item Share");
 		});
 
 		it("keeps focus in the menu when the app cancels the close", async () => {

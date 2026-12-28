@@ -1,5 +1,6 @@
 // Menubar's focus: one stop for Tab, which the arrows move between the menus, also from inside one, and
 // the mouse too once a menu is open.
+import type { InputRenderable } from "@opentui/core";
 import { describe, expect, it } from "vitest";
 
 import { drawnText } from "../../kit/kit-app.js";
@@ -70,6 +71,56 @@ describe("Menubar", () => {
 		await arrow("right");
 		await arrow("right");
 		expect(open()).toEqual(["edit"]);
+	});
+
+	it("leaves a filterable menu's field its text, and takes the arrows it leaves", async () => {
+		const { focus, arrow, press, keys, open } = await draw({ filters: true });
+		await focus("edit");
+		expect(await arrow("down")).toBe("edit-input");
+		await press(() => keys.pressKey("x"));
+		await arrow("left");
+		expect(open()).toEqual(["edit"]);
+		await arrow("right");
+		await arrow("right");
+		expect(open()).toEqual(["view"]);
+	});
+
+	it("goes through a filterable menu's items from its field, and stays for one's submenu", async () => {
+		const { log, focus, arrow, enter, open } = await draw({ filters: true });
+		await focus("edit");
+		await arrow("down");
+		await arrow("down");
+		await arrow("up");
+		await enter();
+		expect(log).toContain("undo");
+		await arrow("down");
+		await arrow("down");
+		expect(await arrow("right")).toBe("recent-input");
+		expect(open()).toEqual(["recent", "edit"]);
+	});
+
+	it("leaves a filterable submenu its own arrows", async () => {
+		const { focus, arrow, moveTo, press, open } = await draw({ filters: true });
+		await focus("file");
+		await arrow("down");
+		await arrow("down");
+		expect(await arrow("right")).toBe("recent-input");
+		expect(await arrow("left")).toBe("recent");
+		expect(open()).toEqual(["file"]);
+		await moveTo("new");
+		await moveTo("recent");
+		await press(() => wait(150));
+		expect(open()).toEqual(["file", "recent"]);
+		await arrow("left");
+		expect(open()).toEqual(["file"]);
+	});
+
+	it("types nothing in a filterable menu's field from its trigger", async () => {
+		const { find, focus, click, press, keys } = await draw({ filters: true });
+		await click("edit");
+		await focus("edit");
+		expect(await press(() => keys.pressKey("x"))).toBe("edit");
+		expect((find("edit-input") as InputRenderable).value).toBe("");
 	});
 
 	it("passes a disabled menu by its keys, and opens none while it is disabled itself", async () => {

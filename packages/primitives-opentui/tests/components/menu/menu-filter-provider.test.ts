@@ -153,7 +153,7 @@ describe("Menu.FilterProvider", () => {
 describe("Menu.Clear", () => {
 	it("is there only while there is a text, empties it, and gives focus back to the field", async () => {
 		const { openByMouse, type, press, click, linesOf, textIn, highlighted, focused, found } =
-			await drawSearch();
+			await drawSearch({ items: named("Copy", "Cut") });
 		await openByMouse();
 		expect(linesOf("clear")).toBeNull();
 		await type("c");
@@ -163,16 +163,32 @@ describe("Menu.Clear", () => {
 		expect(textIn("input")).toBe("");
 		expect(highlighted()).toEqual([]);
 		expect(focused()).toBe("input");
-		expect(found()).toEqual(["Copy", "Cut", "Paste"]);
+		expect(found()).toEqual(["Copy", "Cut"]);
 		expect(linesOf("clear")).toBeNull();
 	});
 
+	it("gives focus back to the field also where a press moves no focus by itself", async () => {
+		const { openByMouse, type, focus, click, focused } = await drawSearch(
+			{ popupButton: true },
+			{ autoFocus: false },
+		);
+		await openByMouse();
+		await type("c");
+		await focus("undo");
+		await click("clear");
+		expect(focused()).toBe("input");
+	});
+
 	it("does nothing while it or its menu is disabled", async () => {
-		const own = await drawSearch({ clear: { disabled: true } });
+		const pressed: string[] = [];
+		const own = await drawSearch({
+			clear: { disabled: true, onPress: () => void pressed.push("clear") },
+		});
 		await own.openByMouse();
 		await own.type("cu");
 		await own.click("clear");
 		expect(own.textIn("input")).toBe("cu");
+		expect(pressed).toEqual([]);
 		const all = await drawSearch({
 			root: { disabled: true, defaultOpen: true },
 			filter: { defaultValue: "cu" },

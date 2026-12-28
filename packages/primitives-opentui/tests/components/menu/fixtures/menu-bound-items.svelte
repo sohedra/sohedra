@@ -13,8 +13,11 @@
 	const sizes = $state([{ name: "small" }, { name: "large" }]);
 	let wrap = $state(false);
 	let size = $state(sizes[0]!);
+	let more = $state(false);
 
 	export const held = () => ({ wrap, size: size.name });
+	export const isMoreOpen = () => more;
+	export const setMore = (next: boolean) => void (more = next);
 	export const setWrap = (next: boolean) => void (wrap = next);
 	export const setSize = (index: number) => void (size = sizes[index]!);
 </script>
@@ -43,6 +46,14 @@
 						</Menu.RadioItem>
 					{/each}
 				</Menu.RadioGroup>
+				<Menu.SubmenuRoot bind:open={more}>
+					<Menu.SubmenuTrigger id="item more"><text>more</text></Menu.SubmenuTrigger>
+					<Menu.Portal>
+						<Menu.Positioner>
+							<Menu.Popup id="popup more"><Menu.Item><text>zoom</text></Menu.Item></Menu.Popup>
+						</Menu.Positioner>
+					</Menu.Portal>
+				</Menu.SubmenuRoot>
 			</Menu.Popup>
 		</Menu.Positioner>
 	</Menu.Portal>

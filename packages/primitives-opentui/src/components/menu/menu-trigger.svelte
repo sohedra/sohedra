@@ -6,7 +6,6 @@
 	import type { KeyEvent, MouseEvent } from "@opentui/core";
 	import {
 		createChangeEventDetails,
-		makeEventPreventable,
 		partId,
 		REASONS,
 		sohedraId,
@@ -132,10 +131,7 @@
 			scheduler.microtask(() => store.released(release, event));
 		},
 	});
-	const button = useButton(() => ({
-		disabled: isDisabled,
-		composite: menubar !== null ? true : undefined,
-	}));
+	const button = useButton(() => ({ disabled: isDisabled }));
 	// Moving between a menubar's triggers while one of its menus is open.
 	const focusOpen = useFocusOpen(() => ({
 		popup: menu.popup,
@@ -157,24 +153,16 @@
 	function onKeyDown(event: KeyEvent) {
 		const { element } = trigger;
 		if (isDisabled || !element) return;
-		if (mountedByThis && menuFilterTriggerKeyDown(menu, event)) {
-			makeEventPreventable(event).preventSohedraHandler();
-			return;
-		}
-		// A Space typed while typing a name presses nothing.
-		if (mountedByThis && typeaheadKeyDown(menu, event)) {
-			makeEventPreventable(event).preventSohedraHandler();
-		}
+		if (mountedByThis && menuFilterTriggerKeyDown(menu, event)) return;
+		if (mountedByThis) typeaheadKeyDown(menu, event);
 		listTriggerKeyDown(menu, element, event);
 	}
 	function onMouseMove(event: MouseEvent) {
-		if (mountedByThis) menu.pointerMoved(false);
 		const { element } = trigger;
 		if (!element || !store.hoverFocuses()) return;
 		// In a menubar with a menu open, the mouse over another trigger opens its menu. The focus alone
 		// opens it only after a key.
 		element.focus();
-		if (menu.popup.open) return;
 		menu.popup.setOpen(true, createChangeEventDetails(REASONS.triggerFocus, event, element));
 	}
 	const own = mergePropsN([
@@ -185,8 +173,6 @@
 		{
 			onKeyDown,
 			onFocus: () => menu.listNavigation.triggerFocus(events.none()),
-			// A press highlights no item as it opens the menu, unlike a key.
-			onMouseDown: () => menu.listNavigation.triggerPointer(false),
 			onMouseMove,
 			// All it hears of a press that began on another trigger of its menubar.
 			onMouseOver: (event: MouseEvent) => isDragged(renderer, event) && onMouseMove(event),

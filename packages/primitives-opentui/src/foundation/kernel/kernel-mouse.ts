@@ -48,15 +48,24 @@ export function startPress(renderer: CliRenderer, press: MouseEvent): void {
 
 /**
  * Gives what is pressed the mouse until its button goes up, also while the mouse rests: a popup that opens
- * under it doesn't get the release. A control in the box still hears its own.
+ * under it doesn't get the release. A control in the box still hears its own. If what is pressed goes
+ * meanwhile, such as a label that says "closed", the box has the mouse. Returns what ends the wait for that.
  */
-export function holdPress(renderer: CliRenderer, press: MouseEvent): void {
-	holderOf(renderer).capturedRenderable ??= press.target ?? boxOf(press);
+export function holdPress(renderer: CliRenderer, press: MouseEvent): () => void {
+	const holder = holderOf(renderer);
+	const box = boxOf(press);
+	const held = press.target ?? box;
+	holder.capturedRenderable ??= held;
+	const onGone = () => {
+		if (holder.capturedRenderable === held) holder.capturedRenderable = box;
+	};
+	held.on("destroyed", onGone);
+	return () => void held.off("destroyed", onGone);
 }
 
 /**
- * Gives the box the mouse while a press that began on it is dragged off it: call it when the mouse is
- * dragged from the box or leaves it.
+ * Gives the box the mouse while a press that began on it is dragged off it: call it as the mouse is
+ * dragged.
  */
 export function followPress(renderer: CliRenderer, event: MouseEvent): void {
 	const box = boxOf(event);

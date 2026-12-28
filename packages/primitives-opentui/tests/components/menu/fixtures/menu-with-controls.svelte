@@ -1,7 +1,14 @@
 <script lang="ts">
-	import { Input, Menu, NumberField, Toggle, ToggleGroup } from "../../../../src/index.js";
+	import { Input, Menu, NumberField, Select, Toggle, ToggleGroup } from "../../../../src/index.js";
 
-	let { log = [] }: { log?: string[] } = $props();
+	let {
+		log = [],
+		multiple = false,
+	}: {
+		log?: string[];
+		/** Whether the select takes several values. */
+		multiple?: boolean;
+	} = $props();
 </script>
 
 <Menu.Root>
@@ -17,6 +24,16 @@
 					<NumberField.Input id="amount" width={4} />
 				</NumberField.Root>
 				<Input id="name" width={8} />
+				<Select.Root {multiple}>
+					<Select.Trigger id="unit"><Select.Value placeholder="Any" /></Select.Trigger>
+					<Select.Portal>
+						<Select.Positioner>
+							<Select.Popup id="units">
+								<Select.Item value="nano"><text>nano</text></Select.Item>
+							</Select.Popup>
+						</Select.Positioner>
+					</Select.Portal>
+				</Select.Root>
 				{#each ["Name", "Size", "Until"] as name (name)}
 					<Menu.Item id={`item ${name}`} onPress={() => void log.push(name)}
 						><text>{name}</text></Menu.Item

@@ -23,6 +23,22 @@ describe("Menu.Input", () => {
 			expect(others()).toEqual(["false:focus-out"]);
 		});
 
+		it("with Shift goes back also from a popup with `finalFocus={false}`, a submenu to the field", async () => {
+			const { openByKey, press, focused } = await drawSearch({
+				popup: { finalFocus: false },
+				items: [
+					{ label: "Color", filter: {}, popup: { finalFocus: false }, items: [{ label: "Blue" }] },
+				],
+			});
+			await openByKey();
+			await press("Right");
+			expect(focused()).toBe("input Color");
+			await press("Tab", { shift: true });
+			expect(focused()).toBe("input");
+			await press("Tab", { shift: true });
+			expect(focused()).toBe("trigger");
+		});
+
 		it("keeps focus when the app cancels that close", async () => {
 			const { openByMouse, press, listed, focused } = await drawSearch({
 				root: { onOpenChange: (open, details) => !open && details.cancel() },
@@ -122,6 +138,24 @@ describe("Menu.Input", () => {
 			await hover("item Cut");
 			expect(focused()).toBe("trigger");
 		});
+
+		it("nor by a key then, wherever focus is, and no key opens the menu from its field", async () => {
+			const { others, openByMouse, focus, press, type, textIn, focused } = await drawSearch({
+				popupButton: true,
+				root: { onOpenChange: (open, details) => !open && details.preventUnmountOnClose() },
+			});
+			await openByMouse();
+			await press("Escape");
+			await type("c");
+			expect(focused()).toBe("trigger");
+			await focus("undo");
+			await type("c");
+			expect(focused()).toBe("undo");
+			expect(textIn("input")).toBe("");
+			await focus("input");
+			await press("Down");
+			expect(others()).toEqual(["false:escape-key"]);
+		});
 	});
 
 	it("takes no focus from the trigger as a hover opens the menu, and a letter goes on in it", async () => {
@@ -138,7 +172,7 @@ describe("Menu.Input", () => {
 	});
 
 	it("says that it is highlighted while no item is, and again once the mouse moves", async () => {
-		const { openByMouse, press, hover, click, linesOf } = await drawSearch();
+		const { openByMouse, openByKey, press, hover, click, linesOf } = await drawSearch();
 		await openByMouse();
 		expect(linesOf("ring")).toEqual(["?"]);
 		await press("Down");
@@ -152,6 +186,9 @@ describe("Menu.Input", () => {
 		expect(linesOf("ring")).toEqual([":"]);
 		await click("input");
 		expect(linesOf("ring")).toEqual(["?"]);
+		await press("Escape");
+		await openByKey();
+		expect(linesOf("ring")).toEqual([":"]);
 	});
 
 	it("takes no focus and no text while it or its menu is disabled", async () => {

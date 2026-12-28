@@ -68,16 +68,17 @@ describe("Menu.List", () => {
 		expect(y + height).toBeLessThanOrEqual(20);
 	});
 
-	it("leaves focus to the popup when what is between its items is pressed", async () => {
-		const { openByMouse, click, press, focused, listed } = await drawMenu({
+	it("has the popup take focus when what is between its items is pressed", async () => {
+		const { openByMouse, focus, click, focused, listed } = await drawMenu({
 			items: [{ label: "Copy" }, { label: "line", kind: "line" }, { label: "Cut" }],
 			list: {},
+			popupButton: true,
 		});
 		await openByMouse();
+		await focus("undo");
 		await click("list");
 		expect(listed()).not.toBeNull();
-		await press("Down");
-		expect(focused()).toBe("item Copy");
+		expect(focused()).toBe("popup");
 	});
 });
 

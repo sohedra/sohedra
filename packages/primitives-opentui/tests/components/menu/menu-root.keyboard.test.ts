@@ -181,7 +181,39 @@ describe("Menu.Root", () => {
 		expect(focused()).toBe("amount");
 	});
 
-	it("leaves what is typed to a text field in the popup, and takes its arrows", async () => {
+	it("leaves a letter to a select in the popup that chooses by it", async () => {
+		const { act, click, focus, type, focused, linesOf } = await drawScreen(MenuWithControls, {});
+		await click("trigger");
+		await focus("unit");
+		// A closed select mounts its items a moment after it has focus.
+		await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+		await type("n");
+		expect(linesOf("unit")).toEqual(["nano"]);
+		expect(focused()).toBe("unit");
+	});
+
+	it("stays open for the Escape that closes a select in the popup", async () => {
+		const { click, focus, press, focused, linesOf } = await drawScreen(MenuWithControls, {});
+		await click("trigger");
+		await focus("unit");
+		await press("Down");
+		expect(linesOf("units")).toEqual(["nano"]);
+		await press("Escape");
+		expect(linesOf("units")).toBeNull();
+		expect(focused()).toBe("unit");
+		await press("Escape");
+		expect(focused()).toBe("trigger");
+	});
+
+	it("takes a letter from a select in the popup that has no use for it", async () => {
+		const { click, focus, type, focused } = await drawScreen(MenuWithControls, { multiple: true });
+		await click("trigger");
+		await focus("unit");
+		await type("n");
+		expect(focused()).toBe("item Name");
+	});
+
+	it("leaves what is typed to a text field in the popup, and takes its arrows and Shift+Tab", async () => {
 		const { click, focus, press, type, focused, textIn } = await drawScreen(MenuWithControls, {});
 		await click("trigger");
 		await focus("name");
@@ -191,6 +223,9 @@ describe("Menu.Root", () => {
 		expect(focused()).toBe("name");
 		await press("Down");
 		expect(focused()).toBe("item Name");
+		await focus("name");
+		await press("Tab", { shift: true });
+		expect(focused()).toBe("trigger");
 	});
 
 	it.each(["Enter", "Space"] as const)(
@@ -414,11 +449,12 @@ describe("Menu.Root", () => {
 		it("doesn't blame a key or the mouse when the items change under the highlight", async () => {
 			const { told, props, act, openByKey, press } = await draw();
 			await openByKey();
-			await press("Down");
+			await press("End");
+			await press("End");
 			told.length = 0;
-			props.items = named("Copy", "Paste");
+			props.items = named("Copy", "Cut", "Find");
 			await act();
-			expect(told.every(([, , reason]) => reason === "none")).toBe(true);
+			expect(told.map(([, label, reason]) => [label, reason])).toEqual([["Find", "none"]]);
 		});
 	});
 });

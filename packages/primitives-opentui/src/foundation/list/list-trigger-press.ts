@@ -8,7 +8,7 @@ import type { ListTriggerPress } from "@sohedra/primitives-core/foundation/list"
 import { useRenderer } from "@sohedra/svelte-opentui";
 
 import type { PressEvent } from "../button/index.js";
-import { followPress, holdPress, isMouseOver, type Props, startPress } from "../kernel/index.js";
+import { holdPress, isMouseOver, type Props, startPress } from "../kernel/index.js";
 import type { ListTriggerPressView } from "./list-types.js";
 
 /**
@@ -23,6 +23,8 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 	let isHeld = false;
 	/** What the last mouse press acts on. */
 	let actsOn: ListTriggerPress["press"] = "mousedown";
+	/** Ends what {@link holdPress} began for the last press. */
+	let endHold = () => {};
 
 	function pressTrigger(event: PressEvent, press: ListTriggerPress["press"]) {
 		const { popup, triggerElement } = view;
@@ -35,8 +37,6 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 			keyboardClick: isKey,
 		});
 	}
-	// Dragged off the trigger, the press still tells it where it ends.
-	const follow = (event: MouseEvent) => followPress(renderer, event);
 	// A popup that closed no longer waits for that press to end. A menu's gesture does: it may be a menubar's.
 	watch(
 		() => view.popup.open,
@@ -50,13 +50,12 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 		onMouseDown(event: MouseEvent) {
 			if (event.button !== 0) return;
 			startPress(renderer, event);
-			holdPress(renderer, event);
+			endHold();
+			endHold = holdPress(renderer, event);
 			actsOn = gesture?.pressEvent() ?? "mousedown";
 			isHeld = gesture ? gesture.pressBegan() : !view.popup.open;
 			if (actsOn === "mousedown") pressTrigger(event, "mousedown");
 		},
-		onMouseDrag: follow,
-		onMouseOut: follow,
 		onMouseUp(event: MouseEvent) {
 			if (!isHeld) return;
 			isHeld = false;

@@ -43,6 +43,9 @@
 					<Menu.Popup id="popup">
 						{#snippet children({ state: of })}
 							<text>{tell("Popup", of)}</text>
+							<Menu.Viewport>
+								{#snippet children({ state: view })}<text>{tell("Viewport", view)}</text>{/snippet}
+							</Menu.Viewport>
 							<Menu.CheckboxItem id="item wrap" label="wrap" flexDirection="row" {disabled}>
 								{#snippet children({ state: item })}
 									<text>wrap{tell("CheckboxItem", item)}</text>

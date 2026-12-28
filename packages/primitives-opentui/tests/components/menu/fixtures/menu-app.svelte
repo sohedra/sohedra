@@ -3,6 +3,7 @@
 		MenuCheckboxItemProps,
 		MenuFilterProviderProps,
 		MenuItemProps,
+		MenuPopupProps,
 		MenuRadioGroupProps,
 		MenuRadioItemProps,
 		MenuSubmenuRootProps,
@@ -27,6 +28,8 @@
 		items?: AppItem[];
 		/** The props of a submenu's Root. */
 		root?: Partial<MenuSubmenuRootProps>;
+		/** The props of a submenu's Popup. */
+		popup?: Partial<MenuPopupProps>;
 		/** Makes a submenu filterable, with these props. */
 		filter?: MenuFilterProviderProps;
 		keepMounted?: boolean;
@@ -42,7 +45,6 @@
 		type MenuClearProps,
 		type MenuInputProps,
 		type MenuListProps,
-		type MenuPopupProps,
 		type MenuPositionerProps,
 		type MenuRootActions,
 		type MenuRootProps,
@@ -66,6 +68,7 @@
 		input = {},
 		hasInput = true,
 		clear = {},
+		onEmpty,
 		items = [{ label: "Copy" }, { label: "Cut" }, { label: "Paste" }],
 		direction = "ltr",
 		popupButton = false,
@@ -91,6 +94,8 @@
 		filter?: MenuFilterProviderProps;
 		input?: Partial<MenuInputProps>;
 		clear?: Partial<MenuClearProps>;
+		/** Called as what is in Menu.Empty is made. */
+		onEmpty?: () => void;
 		/** Whether a filterable menu has its Input. */
 		hasInput?: boolean;
 		items?: AppItem[];
@@ -188,22 +193,29 @@
 
 {#snippet submenu({
 	label,
+	bare,
 	props,
 	items: inside = [],
 	root: own,
+	popup: inner,
 	filter: by,
 	keepMounted,
 }: AppItem)}
 	{#snippet parts()}
 		<Menu.SubmenuRoot {...own} onOpenChange={told(`${label}:`, own?.onOpenChange)}>
-			<Menu.SubmenuTrigger id={`item ${label}`} {label} flexDirection="row" {...props}>
+			<Menu.SubmenuTrigger
+				id={`item ${label}`}
+				label={bare ? undefined : label}
+				flexDirection="row"
+				{...props}
+			>
 				{#snippet children({ state })}
-					{@render mark(state)}<text>{label} {state.open ? "▾" : "▸"}</text>
+					{#if !bare}{@render mark(state)}{/if}<text>{label} {state.open ? "▾" : "▸"}</text>
 				{/snippet}
 			</Menu.SubmenuTrigger>
 			<Menu.Portal {keepMounted}>
 				<Menu.Positioner id={`positioner ${label}`}>
-					<Menu.Popup id={`popup ${label}`} border borderStyle="rounded">
+					<Menu.Popup id={`popup ${label}`} border borderStyle="rounded" {...inner}>
 						{#if by}
 							<Menu.Input id={`input ${label}`} width={10} />
 							<Menu.List id={`list ${label}`} width={12}>{@render contents(inside)}</Menu.List>
@@ -284,7 +296,7 @@
 							</Menu.Input>
 						{/if}
 						<Menu.Clear id="clear" {...clear}><text>clear</text></Menu.Clear>
-						<Menu.Empty id="empty"><text>Nothing</text></Menu.Empty>
+						<Menu.Empty id="empty"><text {@attach () => onEmpty?.()}>Nothing</text></Menu.Empty>
 						{#if select}
 							<Select.Root>
 								<Select.Trigger id="scope"><Select.Value placeholder="Anywhere" /></Select.Trigger>

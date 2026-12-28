@@ -112,6 +112,14 @@ describe("Menu.Trigger", () => {
 			expect(log).toEqual(["true:trigger-hover", "true:trigger-press"]);
 		});
 
+		it("closes on a second quick click after the hover", async () => {
+			const { hover, click, listed } = await draw({ root: { modal: false } });
+			await hover("trigger");
+			await click("trigger");
+			await click("trigger");
+			expect(listed()).toBeNull();
+		});
+
 		it("closes on a click some time after the hover", async () => {
 			const { hover, click, wait, listed } = await draw({ root: { modal: false } });
 			await hover("trigger");
@@ -178,13 +186,34 @@ describe("Menu.Trigger", () => {
 			expect(listed()).toBeNull();
 		});
 
+		it("doesn't open after all when keys opened and closed the menu while the hover waits", async () => {
+			const { hover, openByKey, press, wait, listed } = await draw({ trigger: { delay: 300 } });
+			await hover("trigger");
+			await openByKey();
+			await press("Escape");
+			await wait(500);
+			expect(listed()).toBeNull();
+		});
+
+		it("stays open with a submenu that the mouse was in, once it left both", async () => {
+			const { hover, wait, listed } = await draw({ items: SHARE });
+			await hover("trigger");
+			await hover("item Share");
+			await wait();
+			await hover("item Mail");
+			await hover("page", 35);
+			await wait(400);
+			expect(listed("popup Share")).not.toBeNull();
+			expect(listed()).not.toBeNull();
+		});
+
 		it("reports the close of an opening the app declined, once the mouse leaves", async () => {
 			const { log, hover, wait, listed } = await draw({ open: false, keepsOpen: true });
 			await hover("trigger");
 			expect(listed()).toBeNull();
 			await hover("page", 35);
 			await wait();
-			expect(log[0]).toBe("true:trigger-hover");
+			expect(log).toEqual(["true:trigger-hover", "false:trigger-hover"]);
 		});
 	});
 });

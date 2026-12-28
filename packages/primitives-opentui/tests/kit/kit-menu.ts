@@ -1,7 +1,7 @@
 import type { ComponentProps } from "svelte";
 
 import MenuApp from "../components/menu/fixtures/menu-app.svelte";
-import { drawScreen, type KeyName } from "./kit-screen.svelte.js";
+import { drawScreen, type KeyName, type ScreenOptions } from "./kit-screen.svelte.js";
 
 export type AppProps = ComponentProps<typeof MenuApp>;
 
@@ -11,9 +11,9 @@ const HELD_MS = 250;
 /** The app's filterable menu, with what a test reads of its search. */
 export async function drawSearch(
 	{ filter = {}, ...props }: AppProps = {},
-	size?: { width?: number; height?: number },
+	options?: ScreenOptions,
 ) {
-	const menu = await drawMenu({ filter, ...props }, size);
+	const menu = await drawMenu({ filter, ...props }, options);
 	const { log, names } = menu;
 	return {
 		...menu,
@@ -30,8 +30,8 @@ export async function drawSearch(
  * The app's menu, closed unless `props` say otherwise. The popup of the submenu "Share" is `popup Share`, and
  * each item is `item <its label>`.
  */
-export async function drawMenu(props: AppProps = {}, size?: { width?: number; height?: number }) {
-	const menu = await drawScreen(MenuApp, props, size);
+export async function drawMenu(props: AppProps = {}, options?: ScreenOptions) {
+	const menu = await drawScreen(MenuApp, props, options);
 	const { act, boxOf, click, focus, press, linesOf, log, mouse, setup } = menu;
 	const listed = (popup = "popup") => linesOf(popup);
 	const nameOf = (line: string) => line.replace(/[›✓▸▾]/g, "").trim();

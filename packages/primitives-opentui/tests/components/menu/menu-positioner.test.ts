@@ -65,6 +65,14 @@ describe("Menu.Positioner", () => {
 		expect(padded.at()).toEqual([31, 5]);
 	});
 
+	it("leaves it on its side without room when `collisionAvoidance` says so", async () => {
+		const { at } = await drawPlaced({
+			top: 14,
+			positioner: { collisionAvoidance: { side: "none" } },
+		});
+		expect(at()).toEqual([15, 15]);
+	});
+
 	it("puts it against another element with `anchor`, and back against the trigger without", async () => {
 		const { props, act, at } = await drawPlaced({
 			anchored: true,

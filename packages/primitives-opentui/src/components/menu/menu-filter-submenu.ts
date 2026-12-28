@@ -42,31 +42,29 @@ export function triggerKeysOf(element: OpenTUIElement | null): MenuTriggerKeyHan
 	return element ? triggerKeys.get(element) : undefined;
 }
 
-/** A key on the trigger of a filterable submenu: opens it, goes into it, or closes it. Whether it did. */
+/** A key on the trigger of a filterable submenu: opens it, goes into it, or closes it. */
 export function menuFilterSubmenuKeyDown(
 	submenu: MenuRootView<OpenTUITypes>,
 	trigger: OpenTUIElement,
 	event: KeyEvent,
-): boolean {
+): void {
 	const { popup, parent } = submenu;
-	if (parent.type !== "menu") return false;
+	if (parent.type !== "menu") return;
 	const { key } = keyFactsOf(event);
 	if (popup.open && isCrossAxisCloseKey(key, submenu.orientation, submenu.rtl)) {
 		closeMenuFilterSubmenu(submenu, event);
-		return true;
+		return;
 	}
-	if (!isCrossAxisOpenKey(key, parent.store.orientation, submenu.rtl)) return false;
+	if (!isCrossAxisOpenKey(key, parent.store.orientation, submenu.rtl)) return;
 	event.preventDefault();
 	event.stopPropagation();
-	const input = submenu.filter?.inputElement;
 	if (popup.open) {
-		if (input) input.focus();
+		submenu.filter?.inputElement?.focus();
 	} else {
 		popup.setOpen(true, createChangeEventDetails(REASONS.listNavigation, event, trigger), {
 			eventType: "keydown",
 		});
 	}
-	return true;
 }
 
 /** Closes a filterable submenu for the arrow back to its parent. */

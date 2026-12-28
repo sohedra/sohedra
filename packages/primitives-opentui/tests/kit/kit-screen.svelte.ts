@@ -4,6 +4,13 @@ import { render } from "@sohedra/svelte-opentui";
 import { type Component, flushSync } from "svelte";
 import { onTestFinished } from "vitest";
 
+export interface ScreenOptions {
+	width?: number;
+	height?: number;
+	/** Whether a press gives focus to what it is on, before any handler asks for it. */
+	autoFocus?: boolean;
+}
+
 export interface DrawnScreen<Props, Exports> {
 	readonly setup: TestRendererSetup;
 	readonly keys: TestRendererSetup["mockInput"];
@@ -56,7 +63,7 @@ export type KeyName = keyof typeof KEYS;
 const FRAME = /[╭╮╰╯┌┐└┘─│█▄▀]/g;
 
 /**
- * Draws `component`, whose props a test may change, on a `size` screen. Keys come as the kitty protocol
+ * Draws `component`, whose props a test may change, on a screen with `options`. Keys come as the kitty protocol
  * sends them, where Escape is a whole key at once.
  */
 export async function drawScreen<
@@ -65,9 +72,14 @@ export async function drawScreen<
 >(
 	component: Component<Props, Exports, string>,
 	given: NoInfer<Props>,
-	size: { width?: number; height?: number } = {},
+	options: ScreenOptions = {},
 ): Promise<DrawnScreen<Props, Exports>> {
-	const setup = await createTestRenderer({ width: 40, height: 20, ...size, kittyKeyboard: true });
+	const setup = await createTestRenderer({
+		width: 40,
+		height: 20,
+		...options,
+		kittyKeyboard: true,
+	});
 	onTestFinished(() => setup.dispose());
 	const { renderer, mockInput: keys, mockMouse: mouse } = setup;
 	const log: string[] = [];

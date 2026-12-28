@@ -52,18 +52,14 @@ function applyKeyResult(store: ListView, result: ListKeyResult<OpenTUITypes>, ev
 	} else if (focus) moveTo(focus.element);
 }
 
-/**
- * A key on a popup list's trigger: it opens the list or moves its highlight. Returns whether it did
- * something, which is all it does then.
- */
+/** A key on a popup list's trigger: it opens the list or moves its highlight. */
 export function listTriggerKeyDown(
 	store: ListView,
 	trigger: OpenTUIElement,
 	event: KeyEvent,
-): boolean {
+): void {
 	const result = store.listNavigation.triggerKeyDown(keyFactsOf(event), { trigger }, event);
 	applyKeyResult(store, result, event);
-	return result.stop;
 }
 
 /** A key on a popup list's popup or on one of its items: it moves the highlight. */

@@ -1,5 +1,5 @@
-// Where a pressable part sits: in a composite widget, whose items press on other keys, and in a
-// label, which leaves a press on it alone.
+// Where a pressable part sits: in a composite widget, whose items may take focus while disabled, and in
+// a label, which leaves a press on it alone.
 import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 

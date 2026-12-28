@@ -92,19 +92,67 @@ describe("Menu.SubmenuTrigger", () => {
 			expect(log.filter((entry) => entry.includes("false"))).toHaveLength(2);
 		});
 
-		it("keeps its submenu for `closeDelay` once the mouse is on another item", async () => {
-			// The highlight would take focus along, which closes the submenu at once.
-			const { hover, wait, opened } = await drawOpen({
+		it.each(["the mouse", "a key"])(
+			"keeps a submenu that %s opened for `closeDelay`, counted from the first item the mouse is on then",
+			async (by) => {
+				// The highlight would take focus along, which closes the submenu at once.
+				const { hover, focus, press, wait, opened } = await drawOpen({
+					root: { highlightItemOnHover: false },
+					items: itemsWith({ closeDelay: 600 }),
+				});
+				if (by === "the mouse") {
+					await hover("item Share");
+					await wait();
+				} else {
+					await focus("item Share");
+					await press("Right");
+				}
+				await hover("item Copy");
+				await wait(400);
+				expect(opened()).toEqual(["popup", "popup Share"]);
+				await hover("item Cut");
+				await wait(300);
+				expect(opened()).toEqual(["popup"]);
+			},
+		);
+
+		it("that is closed and opened again within the `closeDelay` stays open", async () => {
+			const { hover, focus, wait, press, opened } = await drawOpen({
 				root: { highlightItemOnHover: false },
 				items: itemsWith({ closeDelay: 300 }),
 			});
+			await focus("item Share");
+			await press("Right");
+			await hover("item Copy");
+			await press("Left");
+			await press("Right");
+			await wait(500);
+			expect(opened()).toEqual(["popup", "popup Share"]);
+		});
+
+		it("gives way to a sibling's submenu before its `closeDelay` is over", async () => {
+			const { log, hover, wait, opened } = await drawOpen({
+				root: { highlightItemOnHover: false },
+				items: itemsWith({ closeDelay: 5000 }),
+			});
 			await hover("item Share");
 			await wait();
+			await hover("item Print");
+			await wait();
+			expect(opened()).toEqual(["popup", "popup Print"]);
+			expect(log).toContain("Share:false:sibling-open");
+		});
+
+		it("reports nothing for a closed submenu that stays mounted", async () => {
+			const { log, hover, click } = await drawOpen({
+				items: [
+					{ label: "Copy" },
+					{ label: "Share", keepMounted: true, items: [{ label: "Mail" }] },
+				],
+			});
 			await hover("item Copy");
-			await wait(100);
-			expect(opened()).toEqual(["popup", "popup Share"]);
-			await wait(400);
-			expect(opened()).toEqual(["popup"]);
+			await click("item Copy");
+			expect(log).toEqual(["Copy", "false:item-press"]);
 		});
 
 		it("keeps its submenu while the mouse crosses other items on its way there", async () => {
@@ -120,7 +168,25 @@ describe("Menu.SubmenuTrigger", () => {
 			expect(log).toEqual([]);
 		});
 
-		it("loses its submenu once the mouse left that and is on another item", async () => {
+		it("stays highlighted while the mouse crosses what is no item on its way there", async () => {
+			const { act, mouse, boxOf, hover, wait, highlighted, focused } = await drawOpen({
+				items: [
+					{ label: "Share", items: [{ label: "Mail" }, { label: "Chat" }, { label: "Post" }] },
+					{ label: "Copy" },
+					{ label: "line", kind: "line" },
+					{ label: "Cut" },
+				],
+			});
+			await hover("item Share", 2);
+			await wait();
+			await hover("item Copy", 5);
+			const [x, y] = boxOf("item Copy");
+			await act(() => mouse.moveTo(x + 7, y + 1));
+			expect(highlighted()).toEqual(["Share"]);
+			expect(focused()).toBe("item Share");
+		});
+
+		it("loses its submenu once the mouse left that and is on another item, and opens it again", async () => {
 			const { hover, wait, opened, focused } = await drawOpen();
 			await hover("item Share");
 			await wait();
@@ -129,6 +195,9 @@ describe("Menu.SubmenuTrigger", () => {
 			await wait();
 			expect(opened()).toEqual(["popup"]);
 			expect(focused()).toBe("item Copy");
+			await hover("item Share");
+			await wait();
+			expect(opened()).toEqual(["popup", "popup Share"]);
 		});
 	});
 
@@ -186,8 +255,26 @@ describe("Menu.SubmenuTrigger", () => {
 		expect(opened()).toEqual(["popup", "popup Share"]);
 	});
 
+	it("opens on a Space right after a letter that only an item of its closed submenu has", async () => {
+		const { press, type, opened } = await drawOpen({
+			items: [{ label: "Share", keepMounted: true, items: [{ label: "Mail" }] }],
+		});
+		await press("Down");
+		await type("m ");
+		expect(opened()).toEqual(["popup", "popup Share"]);
+	});
+
 	it("is found by its `label`, or by its text without one", async () => {
-		const { type, focused } = await drawOpen();
+		const { type, wait, focused } = await drawOpen({
+			items: [
+				{ label: "Copy" },
+				{ label: "Share", props: { label: "Send" }, items: [{ label: "Mail" }] },
+				{ label: "Print", bare: true, items: [{ label: "All" }] },
+			],
+		});
+		await type("se");
+		expect(focused()).toBe("item Share");
+		await wait(800);
 		await type("pr");
 		expect(focused()).toBe("item Print");
 	});
@@ -198,7 +285,7 @@ describe("Menu.SubmenuTrigger", () => {
 		await wait();
 		await press("Down");
 		expect(focused()).toBe("item Print");
-		expect(opened()).toContain("popup");
+		expect(opened()).toEqual(["popup"]);
 	});
 
 	it("takes focus but opens nothing while it is disabled", async () => {

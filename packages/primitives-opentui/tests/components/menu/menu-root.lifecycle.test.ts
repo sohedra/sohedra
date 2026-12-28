@@ -76,16 +76,34 @@ describe("Menu.Root", () => {
 			expect(listed()).toBeNull();
 		});
 
-		it("leaves its items neither to Tab, nor to the keys and the mouse", async () => {
-			const { log, press, focus, hover, focused, highlighted, listed, openByKey } = await draw({
+		it("opens again on a Space right after a letter on its trigger", async () => {
+			const { log, openByKey, press, type, focused, highlighted } = await draw({
 				root: { modal: false, onOpenChange: keepsMounted },
 			});
+			await openByKey();
+			await press("Escape");
+			log.length = 0;
+			await type("c");
+			expect(highlighted()).toEqual([]);
+			await type(" ");
+			expect(log).toEqual(["true:trigger-press"]);
+			expect(focused()).toBe("item Copy");
+		});
+
+		it("leaves its items neither to Tab, nor to the keys and the mouse", async () => {
+			const { log, press, type, focus, hover, focused, highlighted, listed, openByKey } =
+				await draw({
+					root: { modal: false, onOpenChange: keepsMounted },
+				});
 			await openByKey();
 			await press("Escape");
 			expect(listed()).not.toBeNull();
 			expect(focused()).toBe("trigger");
 			await press("Tab");
 			expect(focused()).toBe("after");
+			await focus("popup");
+			await press("Down");
+			await type("p");
 			await focus("trigger");
 			await hover("item Paste");
 			expect(highlighted()).toEqual([]);

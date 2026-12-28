@@ -1,6 +1,5 @@
 import type { KeyEvent, MouseEvent, Renderable } from "@opentui/core";
 import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
-import { pressesOnKey } from "@sohedra/primitives-core/foundation/press";
 import { useRenderer } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
@@ -50,12 +49,7 @@ export function useButton(options: () => ButtonOptions): Button {
 
 	return {
 		after(merged: Props): Props {
-			const {
-				disabled,
-				focusableWhenDisabled = false,
-				composite = inComposite,
-				item = false,
-			} = options();
+			const { disabled, focusableWhenDisabled = false, item = false } = options();
 			// Boundary: the merged props are the box's options and the part's `onPress`.
 			const { onPress, ...props } = merged as Props & PressHandlers;
 			const { onKeyDown, onMouseDown, onMouseUp, onMouseOut } = props;
@@ -72,7 +66,6 @@ export function useButton(options: () => ButtonOptions): Button {
 					if (item && key.defaultPrevented) return;
 					// A held key presses once, where the terminal tells a repeat from a press.
 					if (key.repeated) return;
-					if (!pressesOnKey(pressKey, "whole", { native: false, composite })) return;
 					key.preventDefault();
 					onPress?.(key);
 				},

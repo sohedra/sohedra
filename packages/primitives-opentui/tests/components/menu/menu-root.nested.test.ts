@@ -8,6 +8,7 @@ const kinds = [
 	{ name: "a menu in a modal popover", props: { panel: { modal: true } } },
 	{ name: "a menu that isn't modal in a popover", props: { menu: { modal: false } } },
 	{ name: "a menu in a dialog", props: { around: "dialog" } },
+	{ name: "a menu outside with its trigger in a popover", props: { detached: true } },
 ] as const;
 
 describe("Menu.Root", () => {
@@ -57,6 +58,28 @@ describe("Menu.Root", () => {
 			await click("outside");
 			expect(linesOf("panel")).toBeNull();
 		});
+	});
+
+	it("in a popover takes its opening back on a release on that, outside the menu", async () => {
+		const { log, act, mouse, boxOf, linesOf } = await drawScreen(MenuInPopup, {});
+		const [x, y] = boxOf("trigger");
+		const [left, top] = boxOf("panel");
+		await act(() => mouse.pressDown(x + 1, y));
+		await act(() => mouse.moveTo(left, top));
+		await act(() => mouse.release(left, top));
+		expect(log).toEqual(["menu:true:trigger-press", "menu:false:cancel-open"]);
+		expect(linesOf("panel")).toEqual(["Sort"]);
+	});
+
+	it("in a submenu's popup is a menu of its own, with a trigger of its own", async () => {
+		const { focus, press, find, focused } = await drawScreen(MenuInPopup, { around: "submenu" });
+		await focus("trigger");
+		await press("Down");
+		expect(focused()).toBe("item Name");
+		await press("Left");
+		expect(find("popup")).toBeDefined();
+		await press("Escape");
+		expect(focused()).toBe("trigger");
 	});
 
 	it("in a popover closes before it on a press on its own Backdrop", async () => {

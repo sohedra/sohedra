@@ -54,9 +54,7 @@ export function useListItem<Metadata>(
 	}
 	const onMouseDrag = (event: MouseEvent) => followPress(renderer, event);
 	function onMouseOut(event: MouseEvent) {
-		followPress(renderer, event);
 		if (isMouseCrossing(entry.element)) return;
-		if (entry.element && isOn(entry.element, event)) return;
 		if (!isEntered) return;
 		isEntered = false;
 		const intoItem = list.collection.elements.some((item) => isOn(item, event));

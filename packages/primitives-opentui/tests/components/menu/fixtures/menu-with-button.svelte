@@ -7,8 +7,11 @@
 <box id="page" width="100%" height="100%" alignItems="flex-start">
 	<Menu.Root onOpenChange={(open, { reason }) => void log.push(`${open}:${reason}`)}>
 		<Menu.Trigger id="trigger" flexDirection="row" gap={1}>
-			<text>Filter</text>
-			<Button id="reset" onPress={() => void log.push("reset")}><text>[x]</text></Button>
+			{#snippet children({ state })}
+				{#if state.open}<text>▾</text>{:else}<text>▸</text>{/if}
+				<text>Filter</text>
+				<Button id="reset" onPress={() => void log.push("reset")}><text>[x]</text></Button>
+			{/snippet}
 		</Menu.Trigger>
 		<Menu.Portal>
 			<Menu.Positioner align="start">

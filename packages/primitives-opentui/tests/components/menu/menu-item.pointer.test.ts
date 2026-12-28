@@ -275,6 +275,16 @@ describe("Menu.Item", () => {
 			expect(listed()).not.toBeNull();
 		});
 
+		it("doesn't choose an item that another button is clicked on meanwhile", async () => {
+			const { log, act, mouse, hover, wait, boxOf, listed } = await drawHeld();
+			await hover("item Cut", 3);
+			await wait();
+			const [x, y] = boxOf("item Cut");
+			await act(() => mouse.click(x + 3, y, MouseButtons.RIGHT));
+			expect(log).toEqual(["true:trigger-press"]);
+			expect(listed()).not.toBeNull();
+		});
+
 		it("and released outside takes the opening back", async () => {
 			const { log, hover, letGo, listed } = await drawHeld();
 			await hover("page", 35);
@@ -289,6 +299,17 @@ describe("Menu.Item", () => {
 			await hover("page", 35);
 			await letGo("page", 35);
 			expect(log).toEqual(["true:trigger-press", "false:escape-key"]);
+		});
+
+		it("chooses nothing in a menu that Escape closed and a key opened again meanwhile", async () => {
+			const { log, press, wait, hover, letGo } = await drawHeld();
+			await wait();
+			await press("Escape");
+			await press("Enter");
+			log.length = 0;
+			await hover("item Cut", 3);
+			await letGo("item Cut", 3);
+			expect(log).toEqual([]);
 		});
 
 		it("and released on an item whose own handler prevents it leaves the menu open", async () => {

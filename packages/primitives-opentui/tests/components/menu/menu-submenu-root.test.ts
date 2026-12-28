@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { type AppProps, drawMenu } from "../../kit/kit-menu.js";
+import { drawScreen } from "../../kit/kit-screen.svelte.js";
 import type { AppItem } from "./fixtures/menu-app.svelte";
+import MenuBoundItems from "./fixtures/menu-bound-items.svelte";
 
 const items: AppItem[] = [
 	{ label: "Copy" },
@@ -45,8 +47,11 @@ describe("Menu.SubmenuRoot", () => {
 		expect(focused()).toBe("item Share");
 		expect(highlighted()).toEqual(["Share"]);
 		expect(log).toEqual(["Share:true:list-navigation", "Share:false:list-navigation"]);
-		await press("Down");
-		expect(focused()).toBe("item Print");
+		await press("Up");
+		expect(focused()).toBe("item Copy");
+		log.length = 0;
+		await press("Enter");
+		expect(log).toEqual(["Copy", "false:item-press"]);
 	});
 
 	it("opens and closes with the other arrows right to left", async () => {
@@ -186,6 +191,41 @@ describe("Menu.SubmenuRoot", () => {
 		await press("Left");
 		expect(listed("popup Share")).toBeNull();
 		expect(focused()).toBe("item Copy");
+	});
+
+	it("scrolls the menu along when its arrow back moves that on to an item out of sight", async () => {
+		const lines = Array.from({ length: 9 }, (_, index) => ({ label: `Line ${index}` }));
+		const { openByMouse, act, mouse, boxOf, hover, wait, press, names, highlighted } =
+			await drawMenu({
+				list: { maxHeight: 3 },
+				items: [
+					...lines,
+					{ label: "Share", root: { orientation: "horizontal" }, items: [{ label: "Mail" }] },
+					{ label: "Print" },
+					{ label: "Cut" },
+				],
+			});
+		await openByMouse();
+		const [x, y] = boxOf("list");
+		for (let i = 0; i < 9; i++) {
+			await act(() => mouse.scroll(x + 2, y + 1, "down"));
+		}
+		expect(names("list")[0]).toBe("Share");
+		await hover("item Share");
+		await wait();
+		await press("Right");
+		await press("Up");
+		expect(highlighted("list")).toEqual(["Line 8"]);
+	});
+
+	it("opens and closes as the app sets a bound `open`, which follows it", async () => {
+		const { app, act, click, press, find } = await drawScreen(MenuBoundItems, {});
+		await click("trigger");
+		await act(() => app.setMore(true));
+		expect(find("popup more")).toBeDefined();
+		await press("Escape");
+		expect(find("popup more")).toBeUndefined();
+		expect(app.isMoreOpen()).toBe(false);
 	});
 
 	it("is disabled with its own `disabled`: its trigger takes focus and opens nothing", async () => {

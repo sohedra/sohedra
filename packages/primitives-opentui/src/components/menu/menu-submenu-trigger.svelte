@@ -6,7 +6,6 @@
 	import type { KeyEvent, MouseEvent } from "@opentui/core";
 	import {
 		createChangeEventDetails,
-		makeEventPreventable,
 		partId,
 		REASONS,
 		sohedraId,
@@ -112,13 +111,7 @@
 				};
 			},
 			get hover() {
-				return {
-					openOnHover: hoverOpens,
-					delay,
-					closeDelay,
-					// While the mouse rests on the parent's items, it waits before opening.
-					shouldOpen: delay > 0 ? () => parentMenu.allowMouseEnter : undefined,
-				};
+				return { openOnHover: hoverOpens, delay, closeDelay };
 			},
 		}),
 		{ part: "Menu.SubmenuTrigger" },
@@ -141,24 +134,16 @@
 	function onKeyDown(event: KeyEvent) {
 		if (disabled || !ref) return;
 		if (submenu!.filter) {
-			if (menuFilterSubmenuKeyDown(submenu!, ref, event)) {
-				makeEventPreventable(event).preventSohedraHandler();
-			}
+			menuFilterSubmenuKeyDown(submenu!, ref, event);
 			return;
 		}
 		// Typing with the submenu open looks for one of its items.
-		const isTyped = submenu!.popup.open && typeaheadKeyDown(submenu!, event);
-		const isOpening = listTriggerKeyDown(submenu!, ref, event);
-		if (isTyped || isOpening) makeEventPreventable(event).preventSohedraHandler();
+		if (submenu!.popup.open) typeaheadKeyDown(submenu!, event);
+		listTriggerKeyDown(submenu!, ref, event);
 	}
 	// On its way to a submenu that hover opened, the mouse opens and highlights nothing it crosses.
 	$effect(() => submenu.popup.setPointerBlock(true));
 	const hovered = trigger.props.onMouseMove as (event: MouseEvent) => void;
-	function onMouseMove() {
-		// Before its hover asks: the mouse is on the parent's popup, which hears of it last.
-		parentMenu.pointerMoved(true);
-		submenu!.pointerMoved(false);
-	}
 	const own = mergePropsN([
 		item.props,
 		useMenuFilterSubmenuKeys(onKeyDown),
@@ -166,12 +151,9 @@
 		{
 			onKeyDown,
 			onPress,
-			onMouseMove,
 			// All it hears of a press that began on the menu's trigger and is dragged onto it.
 			onMouseOver(event: MouseEvent) {
-				if (!isDragged(renderer, event)) return;
-				onMouseMove();
-				hovered(event);
+				if (isDragged(renderer, event)) hovered(event);
 			},
 			// Focus that goes into the submenu leaves no highlight here.
 			onBlur: store.blurred,

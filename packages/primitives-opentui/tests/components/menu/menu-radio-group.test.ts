@@ -44,6 +44,22 @@ describe("Menu.RadioGroup", () => {
 		expect(log).toEqual(["true:trigger-press", 'Theme:"Dark":item-press']);
 	});
 
+	it("ticks no item before one is chosen, also not one whose value is `null`", async () => {
+		const { openByMouse, click, ticked } = await drawMenu({
+			items: [
+				{
+					label: "Theme",
+					kind: "radio group",
+					items: [{ label: "None", kind: "radio", props: { value: null } }],
+				},
+			],
+		});
+		await openByMouse();
+		expect(ticked()).toEqual([]);
+		await click("item None");
+		expect(ticked()).toEqual(["None"]);
+	});
+
 	it("keeps the chosen item when that is pressed again", async () => {
 		const { openByMouse, click, ticked } = await drawMenu(theme({ defaultValue: "Light" }));
 		await openByMouse();

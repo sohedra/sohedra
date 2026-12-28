@@ -1,7 +1,7 @@
 import type { KeyEvent, MouseEvent } from "@opentui/core";
 import { MouseButtons } from "@opentui/core/testing";
 import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 
 import { drawMenu } from "../../kit/kit-menu.js";
 import { drawScreen } from "../../kit/kit-screen.svelte.js";
@@ -36,6 +36,35 @@ describe("Menu.Trigger", () => {
 		expect(log.map((entry) => entry.split(":")[0])).toEqual(["true", "false", "true", "false"]);
 	});
 
+	it("closes the menu once with a press on it that is released elsewhere", async () => {
+		const { log, openByMouse, hold, hover, letGo } = await drawMenu({ root: { modal: false } });
+		await openByMouse();
+		await hold("trigger", 3);
+		await hover("page", 35);
+		await letGo("page", 35);
+		expect(log).toEqual(["false:trigger-press"]);
+	});
+
+	it("gets focus back after a click also where a press moves no focus by itself", async () => {
+		const { focus, click, press, focused } = await drawMenu({}, { autoFocus: false });
+		await focus("before");
+		await click("trigger");
+		await press("Escape");
+		expect(focused()).toBe("trigger");
+	});
+
+	it("makes Node.js warn of no leak, however often it is pressed", async () => {
+		const warned: string[] = [];
+		const onWarning = ({ message }: Error) => void warned.push(message);
+		process.on("warning", onWarning);
+		onTestFinished(() => void process.off("warning", onWarning));
+		const { click } = await drawMenu({ root: { modal: false } });
+		for (let i = 0; i < 12; i++) {
+			await click("trigger", 3);
+		}
+		expect(warned.filter((message) => message.includes("leak"))).toEqual([]);
+	});
+
 	it("does nothing for the right button", async () => {
 		const { act, mouse, boxOf, listed } = await drawMenu();
 		const [x, y] = boxOf("trigger");
@@ -55,6 +84,17 @@ describe("Menu.Trigger", () => {
 		expect(focused()).toBe(item);
 		expect(highlighted()).toEqual([item.replace("item ", "")]);
 		expect(log).toEqual([`true:${why}`]);
+	});
+
+	it("opens on Enter held down, which presses no item", async () => {
+		const { log, focus, send, focused } = await drawMenu();
+		await focus("trigger");
+		// The kitty protocol tells a repeat (`:2`) from a press (`:1`).
+		for (const kind of [1, 2, 2, 2]) {
+			await send(`\x1b[13;1:${kind}u`);
+		}
+		expect(log).toEqual(["true:trigger-press"]);
+		expect(focused()).toBe("item Copy");
 	});
 
 	it("opens on the other Enter keys too", async () => {
@@ -98,12 +138,15 @@ describe("Menu.Trigger", () => {
 		{ name: "its own", props: { trigger: { disabled: true } } },
 		{ name: "its menu's", props: { root: { disabled: true } } },
 	])("does nothing and takes no focus with $name `disabled`", async ({ props }) => {
-		const { log, click, hover, press, act, find, focused, listed } = await drawMenu({
+		const { log, click, hold, letGo, hover, press, act, find, focused, listed } = await drawMenu({
 			...props,
 			trigger: { ...props.trigger, openOnHover: true, delay: 0 },
 		});
 		await hover("trigger");
 		await click("trigger");
+		await hold("trigger");
+		await hover("page", 35);
+		await letGo("page", 35);
 		await act(() => find("trigger")!.focus());
 		expect(focused()).not.toBe("trigger");
 		await press("Enter");
@@ -146,6 +189,15 @@ describe("Menu.Trigger", () => {
 			await key.press("Enter");
 			expect(key.listed()).toBeNull();
 		});
+	});
+
+	it("takes the opening back outside also for a press on a mark that the opening replaced", async () => {
+		const { log, act, mouse, boxOf } = await drawScreen(MenuWithButton, {});
+		const [x, y] = boxOf("trigger");
+		await act(() => mouse.pressDown(x, y));
+		await act(() => mouse.moveTo(35, 15));
+		await act(() => mouse.release(35, 15));
+		expect(log).toEqual(["true:trigger-press", "false:cancel-open"]);
 	});
 
 	describe("a button in it", () => {

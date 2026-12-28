@@ -40,6 +40,87 @@ describe("Menubar", () => {
 		});
 	});
 
+	it("stays open when a press dragged on to the next menu is released on a submenu's trigger", async () => {
+		const { log, act, mouse, boxOf, find } = await drawScreen(MenubarDemo, {});
+		const at = (id: string) => [boxOf(id)[0] + 1, boxOf(id)[1]] as const;
+		await act(() => mouse.pressDown(...at("edit")));
+		await act(() => mouse.moveTo(...at("file")));
+		await act(() => mouse.moveTo(...at("recent")));
+		await act(() => mouse.release(...at("recent")));
+		expect(find("file-popup")?.visible).toBe(true);
+		expect(log.filter((entry) => entry.includes("cancel-open"))).toEqual([]);
+	});
+
+	it("closes when a press is released where a closed menu that stays mounted was", async () => {
+		const { log, act, mouse, boxOf, click, hover, press } = await drawScreen(MenubarDemo, {
+			keepMounted: true,
+		});
+		await click("file");
+		await hover("view");
+		const [x, y] = boxOf("zoom");
+		await press("Escape");
+		await act(() => mouse.pressDown(...(boxOf("file").slice(0, 2) as [number, number])));
+		await act(() => mouse.moveTo(x, y));
+		await act(() => mouse.release(x, y));
+		expect(log.at(-1)).toBe("file:false:cancel-open");
+	});
+
+	it("opens no menu under the mouse once the app took the open one away", async () => {
+		const { props, act, click, hover, find } = await drawScreen(MenubarDemo, { hasView: true });
+		await click("view");
+		props.hasView = false;
+		await act();
+		await hover("edit");
+		expect(find("edit-popup")).toBeUndefined();
+	});
+
+	it("has an open menu do nothing any more once the app disables it", async () => {
+		const { log, props, act, click } = await drawScreen(MenubarDemo, { disabled: false });
+		await click("file");
+		log.length = 0;
+		props.disabled = true;
+		await act();
+		await click("new");
+		expect(log).toEqual([]);
+	});
+
+	it("tells the popup of the next menu that it comes at once, and of none that a click does", async () => {
+		const { click, hover, find } = await drawScreen(MenubarDemo, { keepMounted: true });
+		await click("file");
+		expect(find("file-popup undefined")).toBeDefined();
+		await hover("edit");
+		expect(find("edit-popup group")).toBeDefined();
+		await click("edit");
+		expect(find("edit-popup undefined")).toBeDefined();
+	});
+
+	it("keeps a menu open for a press on its trigger that is released elsewhere", async () => {
+		const { act, mouse, boxOf, click, find } = await drawScreen(MenubarDemo, {});
+		await click("file");
+		const [x, y] = boxOf("file");
+		await act(() => mouse.pressDown(x, y));
+		await act(() => mouse.moveTo(35, 15));
+		await act(() => mouse.release(35, 15));
+		expect(find("file-popup")?.visible).toBe(true);
+	});
+
+	it("opens a menu once under the mouse also after the keys opened the one before", async () => {
+		const { log, focus, press, hover } = await drawScreen(MenubarDemo, {});
+		await focus("file");
+		await press("Down");
+		log.length = 0;
+		await hover("edit");
+		expect(log.filter((entry) => entry.startsWith("edit"))).toEqual(["edit:true:trigger-focus"]);
+	});
+
+	it("goes on with the arrows from the menu that the mouse went to", async () => {
+		const { click, hover, press, find } = await drawScreen(MenubarDemo, {});
+		await click("file");
+		await hover("edit");
+		await press("Right");
+		expect(find("view-popup")?.visible).toBe(true);
+	});
+
 	it("opens a menu as the button goes down, and closes it with the whole next click", async () => {
 		const { act, mouse, boxOf, find } = await drawScreen(MenubarDemo, {});
 		const [x, y] = boxOf("file");

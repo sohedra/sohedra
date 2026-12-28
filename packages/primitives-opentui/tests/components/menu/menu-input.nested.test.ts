@@ -35,11 +35,14 @@ describe("Menu.Input with submenus", () => {
 	});
 
 	it("goes into one that filters, whose field has focus and filters that alone", async () => {
-		const { openByKey, press, type, focused, names, found, textIn } = await drawSearch({ items });
+		const { openByKey, press, type, focused, names, found, textIn, highlighted } = await drawSearch(
+			{ items },
+		);
 		await openByKey();
 		await press("End");
 		await press("Right");
 		expect(focused()).toBe("input Color");
+		expect(highlighted()).toEqual([]);
 		await type("bl");
 		expect(names("list Color")).toEqual(["Blue"]);
 		expect(textIn("input")).toBe("");
@@ -67,7 +70,7 @@ describe("Menu.Input with submenus", () => {
 	});
 
 	it("has the arrows the other way round right to left", async () => {
-		const { openByKey, press, focused, opened } = await draw({ direction: "rtl" });
+		const { openByKey, press, type, focused, opened } = await draw({ direction: "rtl" });
 		await openByKey();
 		await press("End");
 		await press("Left");
@@ -75,6 +78,10 @@ describe("Menu.Input with submenus", () => {
 		await press("Right");
 		expect(opened()).toEqual(["popup"]);
 		expect(focused()).toBe("input");
+		await type("col");
+		await press("Down");
+		await press("Left");
+		expect(focused()).toBe("input Color");
 	});
 
 	it("gets focus and the highlight back on Escape, which closes that submenu alone", async () => {
@@ -87,6 +94,19 @@ describe("Menu.Input with submenus", () => {
 		expect(opened()).toEqual(["popup"]);
 		expect(focused()).toBe("input");
 		expect(highlighted()).toEqual(["Color"]);
+	});
+
+	it("highlights nothing on the opening after Escape closed the submenu and the menu", async () => {
+		const { openByKey, openByMouse, press, highlighted, opened } = await draw({
+			portal: { keepMounted: true },
+			items: [{ ...COLOR, root: { closeParentOnEsc: true } }],
+		});
+		await openByKey();
+		await press("Right");
+		await press("Escape");
+		expect(opened()).toEqual([]);
+		await openByMouse();
+		expect(highlighted()).toEqual([]);
 	});
 
 	it("of a submenu goes back to the field of the menu on Shift+Tab", async () => {
@@ -119,9 +139,22 @@ describe("Menu.Input with submenus", () => {
 		expect(textIn("input Color")).toBe("");
 	});
 
+	it("of a submenu does nothing any more once the app disables the whole menu", async () => {
+		const { log, props, act, openByKey, press, click, opened } = await draw();
+		await openByKey();
+		await press("End");
+		await press("Right");
+		log.length = 0;
+		props.root = { disabled: true };
+		await act();
+		await click("item Amber");
+		expect(log).toEqual([]);
+		expect(opened()).toEqual(["popup", "popup Color"]);
+	});
+
 	describe("one that hover opened", () => {
 		it("keeps focus in the field until the mouse is in it, and gives it back after", async () => {
-			const { openByMouse, hover, wait, focused, opened } = await draw();
+			const { openByMouse, hover, wait, focused, opened, highlighted } = await draw();
 			await openByMouse();
 			await hover("item Color");
 			await wait();
@@ -132,6 +165,7 @@ describe("Menu.Input with submenus", () => {
 			await hover("item Copy");
 			await wait();
 			expect(opened()).toEqual(["popup"]);
+			expect(highlighted()).toEqual(["Copy"]);
 			await hover("item Size");
 			expect(focused()).toBe("input");
 		});
@@ -183,6 +217,15 @@ describe("Menu.Input with submenus", () => {
 		expect(names("list Color")).toEqual(["Coral"]);
 	});
 
+	it("keeps focus in the field of an open submenu while the mouse moves over its trigger", async () => {
+		const { openByMouse, click, hover, focused, opened } = await draw();
+		await openByMouse();
+		await click("item Color");
+		await hover("item Color", 4);
+		expect(focused()).toBe("input Color");
+		expect(opened()).toEqual(["popup", "popup Color"]);
+	});
+
 	describe("in a submenu of a plain menu", () => {
 		it("filters that alone, and its trigger gets focus back", async () => {
 			const { openByKey, press, type, focused, names, opened } = await draw({}, true);
@@ -199,6 +242,17 @@ describe("Menu.Input with submenus", () => {
 			await press("Up");
 			expect(focused()).toBe("item Size");
 		});
+
+		it.each(["Enter", "Space", "Right"] as const)(
+			"opens on %s with its first item highlighted",
+			async (key) => {
+				const { openByKey, press, focused, highlighted } = await draw({}, true);
+				await openByKey("Up");
+				await press(key);
+				expect(focused()).toBe("input Color");
+				expect(highlighted("list Color")).toEqual(["Amber"]);
+			},
+		);
 
 		it("is entered with the arrow once hover opened it, and closed by the arrow back on its trigger", async () => {
 			const { openByMouse, hover, wait, press, focused, opened } = await draw({}, true);

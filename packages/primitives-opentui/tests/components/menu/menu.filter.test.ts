@@ -94,6 +94,29 @@ describe("A filterable Menu", () => {
 		expect(found()).toEqual(["Text", "Copy", "Theme", "Dark"]);
 	});
 
+	it("keeps a group while its submenu's trigger stays for the open submenu", async () => {
+		const { openByMouse, hover, wait, type, found } = await drawSearch({
+			items: [
+				{
+					label: "File",
+					kind: "group",
+					items: [
+						{
+							label: "Share",
+							items: named("Mail"),
+							root: { onOpenChange: (open, details) => !open && details.cancel() },
+						},
+					],
+				},
+			],
+		});
+		await openByMouse();
+		await hover("item Share");
+		await wait();
+		await type("x");
+		expect(found()).toEqual(["File", "Share"]);
+	});
+
 	it("scrolls the list back to its top as something is typed", async () => {
 		const { openByMouse, press, type, found } = await drawSearch({
 			items: Array.from({ length: 30 }, (_, index) => ({ label: `Line ${index}` })),
@@ -106,8 +129,21 @@ describe("A filterable Menu", () => {
 		expect(found()[0]).toBe("Line 0");
 	});
 
+	it("leaves the list where it is as the app changes the text itself", async () => {
+		const { props, act, openByMouse, press, found } = await drawSearch({
+			filter: { value: "" },
+			items: Array.from({ length: 30 }, (_, index) => ({ label: `Line ${index}` })),
+			list: { maxHeight: 4 },
+		});
+		await openByMouse();
+		await press("Up");
+		props.filter = { value: "line" };
+		await act();
+		expect(found()).toContain("Line 29");
+	});
+
 	it("stays above its trigger as what is typed makes it shorter", async () => {
-		const { openByMouse, type, boxOf } = await drawSearch({ top: 14 });
+		const { openByMouse, type, boxOf } = await drawSearch({ top: 13 });
 		await openByMouse();
 		const bottom = () => boxOf("popup")[1] + boxOf("popup")[3];
 		const above = boxOf("trigger")[1];
@@ -179,13 +215,13 @@ describe("Menu.Empty", () => {
 		expect(linesOf("empty")).toBeNull();
 	});
 
-	it("isn't drawn for a moment as the menu opens", async () => {
-		const { setup, screen, openByMouse } = await drawSearch();
-		const seen: string[] = [];
-		setup.renderer.on("frame", () => void seen.push(...screen()));
+	it("isn't made for a moment as a menu with items opens", async () => {
+		let made = 0;
+		const { openByMouse, type } = await drawSearch({ onEmpty: () => void (made += 1) });
 		await openByMouse();
-		expect(seen.some((line) => line.includes("Copy"))).toBe(true);
-		expect(seen.some((line) => line.includes("Nothing"))).toBe(false);
+		expect(made).toBe(0);
+		await type("zz");
+		expect(made).toBe(1);
 	});
 
 	it("shows in a menu without items, and goes once one comes", async () => {

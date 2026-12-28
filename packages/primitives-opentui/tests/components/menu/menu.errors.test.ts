@@ -66,11 +66,12 @@ describe("Menu", () => {
 		expect(told).toHaveBeenCalledWith(expect.stringContaining("The `modal` prop"));
 	});
 
-	it("tells of an open filterable menu without its Input, and not of one with it", async () => {
+	it("tells of an open filterable menu without its Input, and of none that has it or is closed", async () => {
 		const told = vi.spyOn(console, "warn").mockImplementation(() => {});
 		const complete = await drawMenu({ filter: {}, root: { defaultOpen: true } });
 		await complete.press("Escape");
 		await complete.click("trigger");
+		await drawMenu({ filter: {}, hasInput: false, portal: { keepMounted: true } });
 		expect(told).not.toHaveBeenCalled();
 		await drawMenu({ filter: {}, hasInput: false, root: { defaultOpen: true } });
 		expect(told).toHaveBeenCalledWith(

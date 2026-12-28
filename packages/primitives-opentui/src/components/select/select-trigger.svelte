@@ -9,6 +9,7 @@
 
 <script lang="ts">
 	import type { KeyEvent } from "@opentui/core";
+	import { isTypingKey } from "@sohedra/primitives-core/foundation/filter";
 	import { makeEventPreventable, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { useTriggerRegistration } from "@sohedra/primitives-core/foundation/popup";
 	import { SelectTriggerStore } from "@sohedra/primitives-core/select";
@@ -18,6 +19,7 @@
 	import { attachFocusTarget, useFieldInput } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
+		keyFactsOf,
 		mergePropsN,
 		Part,
 		type OpenTUITypes,
@@ -92,6 +94,10 @@
 			// A Space in the name presses nothing.
 			makeEventPreventable(event).preventSohedraHandler();
 			return;
+		}
+		// A letter chose an item, or none: a menu around the select doesn't look for one too.
+		if (select.typeaheadEnabled && isTypingKey(keyFactsOf(event))) {
+			event.stopPropagation();
 		}
 		listTriggerKeyDown(select, element, event);
 	}

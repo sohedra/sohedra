@@ -46,6 +46,18 @@ describe("Menu.Input", () => {
 		await openByKey("Up");
 		await press("Down");
 		expect(highlighted()).toEqual(["Paste"]);
+		await press("Home");
+		await press("Up");
+		expect(highlighted()).toEqual(["Copy"]);
+	});
+
+	it("leaves the menu open for an arrow to the side", async () => {
+		const { openByMouse, press, listed, focused } = await drawSearch();
+		await openByMouse();
+		await press("Left");
+		await press("Right");
+		expect(listed()).not.toBeNull();
+		expect(focused()).toBe("input");
 	});
 
 	it("starts from the first match once something is typed", async () => {
@@ -59,6 +71,30 @@ describe("Menu.Input", () => {
 		expect(highlighted()).toEqual(["Copy"]);
 		await press("Down");
 		expect(highlighted()).toEqual(["Paste"]);
+	});
+
+	it("enters a sideways list with the arrows up and down, past disabled items at its ends", async () => {
+		const [undo, copy, cut, redo] = ["Undo", "Copy", "Cut", "Redo"].map((label) => ({ label }));
+		const { openByKey, press, highlighted } = await drawSearch({
+			root: { orientation: "horizontal" },
+			items: [
+				{ ...undo!, props: { disabled: true } },
+				copy!,
+				cut!,
+				{ ...redo!, props: { disabled: true } },
+			],
+		});
+		await openByKey("Down");
+		expect(highlighted()).toEqual(["Copy"]);
+		await press("Left");
+		await press("Left");
+		expect(highlighted()).toEqual([]);
+		await press("Up");
+		expect(highlighted()).toEqual(["Cut"]);
+		await press("Right");
+		await press("Right");
+		await press("Down");
+		expect(highlighted()).toEqual(["Copy"]);
 	});
 
 	it("presses the highlighted item with Enter, once, and closes", async () => {
@@ -147,7 +183,7 @@ describe("Menu.Input", () => {
 		await openByKey();
 		await type("p");
 		expect(textIn("input")).toBe("p");
-		expect(highlighted()).not.toEqual(["Paste"]);
+		expect(highlighted()).toEqual([]);
 	});
 
 	describe("the app's own key handler", () => {
@@ -162,6 +198,19 @@ describe("Menu.Input", () => {
 			expect(highlighted()).toEqual([]);
 			await type("c");
 			expect(textIn("input")).toBe("c");
+		});
+
+		it("on the field hears an arrow once, also one that a sideways list has no use for", async () => {
+			const heard: string[] = [];
+			const { openByMouse, press } = await drawSearch({
+				root: { orientation: "horizontal" },
+				input: { onKeyDown: (event: Heard) => void heard.push(event.name) },
+			});
+			await openByMouse();
+			await press("Down");
+			await press("Down");
+			await press("Up");
+			expect(heard).toEqual(["down", "down", "up"]);
 		});
 
 		it("on the popup hears what is typed in the field, once", async () => {
@@ -191,6 +240,25 @@ describe("Menu.Input", () => {
 			await press("Down");
 			expect(focused()).toBe("input");
 			expect(highlighted()).toEqual(["Copy"]);
+		});
+
+		it("a letter that the app's handler on the field prevents isn't typed there", async () => {
+			const { openByMouse, focus, type, textIn } = await drawSearch({
+				popupButton: true,
+				input: { onKeyDown: (event: SohedraEvent<KeyEvent>) => event.preventDefault() },
+			});
+			await openByMouse();
+			await focus("undo");
+			await type("c");
+			expect(textIn("input")).toBe("");
+		});
+
+		it("Tab goes on from there", async () => {
+			const { openByMouse, focus, press, focused } = await drawSearch({ popupButton: true });
+			await openByMouse();
+			await focus("undo");
+			await press("Tab");
+			expect(focused()).toBe("input");
 		});
 
 		it("Enter presses that alone, and Shift+Tab closes the menu", async () => {

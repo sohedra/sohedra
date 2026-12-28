@@ -96,13 +96,15 @@ describe("Menu.Root", () => {
 		});
 
 		it("does nothing any more once the app disables it, and works again after", async () => {
-			const { log, props, act, openByKey, press, click, type, focused, listed } = await drawMenu();
+			const { log, props, act, openByKey, press, click, type, focused, highlighted, listed } =
+				await drawMenu();
 			await openByKey();
 			props.root = { disabled: true };
 			await act();
 			await press("Down");
 			await type("p");
 			expect(focused()).toBe("item Copy");
+			expect(highlighted()).toEqual(["Copy"]);
 			await press("Enter");
 			await click("item Cut");
 			await press("Escape");

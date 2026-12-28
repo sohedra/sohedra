@@ -103,9 +103,13 @@ describe("Menu.Root", () => {
 		});
 
 		it("tells the app nothing while the menu is closed", async () => {
-			const { log, app, act } = await drawMenu();
+			const { log, app, act, openByMouse } = await drawMenu();
 			await act(app.close);
 			expect(log).toEqual([]);
+			await openByMouse();
+			await act(app.close);
+			await act(app.close);
+			expect(log).toEqual(["false:imperative-action"]);
 		});
 	});
 

@@ -41,6 +41,20 @@ describe("Menu.Root", () => {
 			expect(focused()).toBe("item Archive");
 		});
 
+		it("goes on as focus goes to the trigger, and starts anew once that was outside", async () => {
+			const { focus, type, focused } = await drawOpen(named("Copy", "Save", "Archive"), {
+				root: { modal: false, onOpenChange: (open, details) => !open && details.cancel() },
+			});
+			await type("s");
+			await focus("trigger");
+			await type("a");
+			expect(focused()).toBe("item Save");
+			await focus("after");
+			await focus("trigger");
+			await type("a");
+			expect(focused()).toBe("item Archive");
+		});
+
 		it("goes by an item's text when it has no `label`", async () => {
 			const { type, focused } = await drawOpen(
 				named("Copy", "Paste").map((item) => ({ ...item, bare: true })),
@@ -112,6 +126,19 @@ describe("Menu.Root", () => {
 			expect(focused()).toBe("item Save 2");
 			await type(" ");
 			expect(listed("popup Save 2")).toBeNull();
+			expect(log).toEqual([]);
+		});
+
+		it("in a name that comes all at once on the trigger of the open menu doesn't press that", async () => {
+			const { log, openByMouse, focus, send, focused, listed } = await drawMenu({
+				items: named("Copy", "Save", "Save as"),
+				root: { modal: false },
+			});
+			await openByMouse();
+			await focus("trigger");
+			await send("save a");
+			expect(listed()).not.toBeNull();
+			expect(focused()).toBe("item Save as");
 			expect(log).toEqual([]);
 		});
 

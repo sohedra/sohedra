@@ -40,6 +40,20 @@ describe("Menu.Root with a handle", () => {
 		expect(focused()).toBe("item Open");
 	});
 
+	it.each([{ filter: false }, { filter: true }])(
+		"looks for no name typed on a trigger it isn't open from, with filter=$filter",
+		async ({ filter }) => {
+			const { click, focus, type, focused } = await draw({ filter, root: { modal: false } });
+			await click(NOTES);
+			await focus(PLAN);
+			await type("o");
+			expect(focused()).toBe(PLAN);
+			await focus(NOTES);
+			await type("o");
+			expect(focused()).toBe(filter ? "input" : "item Open");
+		},
+	);
+
 	it("goes to another trigger that is pressed, open, and back to closed on that one's press", async () => {
 		const { app, click, linesOf, find, boxOf } = await draw({ root: { modal: false } });
 		await click(NOTES);
@@ -84,6 +98,15 @@ describe("Menu.Root with a handle", () => {
 		});
 		await hover(NOTES);
 		expect(linesOf("file")).toEqual(["notes.txt"]);
+		await hover(PLAN);
+		expect(linesOf("file")).toEqual(["plan.md"]);
+	});
+
+	it("goes along with the mouse in a menubar of its triggers, once it is open", async () => {
+		const { click, hover, find, linesOf } = await draw({ inMenubar: true });
+		await hover(PLAN);
+		expect(find("popup")).toBeUndefined();
+		await click(NOTES);
 		await hover(PLAN);
 		expect(linesOf("file")).toEqual(["plan.md"]);
 	});

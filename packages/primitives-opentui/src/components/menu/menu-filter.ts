@@ -7,7 +7,7 @@ import type { MenuFilterMode, MenuRootView } from "@sohedra/primitives-core/menu
 import type { PressEvent } from "../../foundation/button/index.js";
 import type { FilterInputView } from "../../foundation/filter/index.js";
 import { keyFactsOf, type OpenTUITypes } from "../../foundation/kernel/index.js";
-import { listTriggerKeyDown, pressItem } from "../../foundation/list/index.js";
+import { listPopupKeyDown, pressItem } from "../../foundation/list/index.js";
 import { MenuRootContext } from "./menu-context.js";
 import { closeMenuFilterSubmenu, triggerKeysOf } from "./menu-filter-submenu.js";
 
@@ -56,8 +56,6 @@ export function menuFilterAction(
 	action: FilterKeyAction,
 	event: PressEvent,
 ): void {
-	const input = menu.filter?.inputElement;
-	if (!input) return;
 	const item = highlighted(menu);
 	if (action === "activate") {
 		// A submenu highlights its first item for the key that opens it.
@@ -77,21 +75,20 @@ export function menuFilterAction(
 		if (index !== null) menu.highlight(index, "keyboard", key);
 		return;
 	}
-	const isSubmenu = menu.parent.type === "menu";
-	if (action !== "edit" && isSubmenu) {
-		if (isCrossAxisCloseKey(keyFactsOf(key).key, menu.orientation, menu.rtl)) {
-			closeMenuFilterSubmenu(menu, key);
-			return;
-		}
+	const isBack = isCrossAxisCloseKey(keyFactsOf(key).key, menu.orientation, menu.rtl);
+	if (isBack && menu.parent.type === "menu") {
+		closeMenuFilterSubmenu(menu, key);
+		return;
 	}
 	if (action === "submenu") {
 		triggerKeysOf(item)?.(key);
 	} else {
-		// One that types only tells the list that the keys lead.
-		listTriggerKeyDown(menu, input, key);
+		// One that types only tells the list that the keys lead. Not as a key of the trigger, whose arrow
+		// only ever enters a menubar's menu.
+		listPopupKeyDown(menu, key);
 	}
 	// A menubar's menus hand it the keys they leave.
-	if (action !== "edit" && !key.defaultPrevented) menu.keyRelay?.(key);
+	if (!key.defaultPrevented) menu.keyRelay?.(key);
 }
 
 /**

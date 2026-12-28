@@ -33,7 +33,6 @@ export function useMenuItemWiring(
 	const button = useButton(() => ({
 		disabled: item.disabled,
 		focusableWhenDisabled: true,
-		composite: true,
 		item: true,
 	}));
 	/** The item's name: its `label`, else the text it shows. */
@@ -62,7 +61,7 @@ export function useMenuItemWiring(
 		const { element } = entry;
 		const release = { x: event.x, y: event.y, button: event.button, mac: false };
 		if (event.button !== 0 || !element || !item.released(release)) return;
-		if (!filter) element.focus();
+		element.focus();
 		pressItem(element, event);
 	}
 

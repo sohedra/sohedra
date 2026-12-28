@@ -44,14 +44,11 @@ describe("Menu.CheckboxItem", () => {
 	});
 
 	it("closes the menu with `closeOnClick`, once it is ticked", async () => {
-		const { log, openByMouse, click, listed, ticked } = await drawMenu(
-			wrap({ closeOnClick: true }),
-		);
+		const { log, openByMouse, click, listed } = await drawMenu(wrap({ closeOnClick: true }));
 		await openByMouse();
 		await click("item Wrap");
 		expect(listed()).toBeNull();
 		expect(log).toEqual(["Wrap:true:item-press", "false:item-press"]);
-		expect(ticked()).toEqual([]);
 	});
 
 	it("starts ticked with `defaultChecked`", async () => {

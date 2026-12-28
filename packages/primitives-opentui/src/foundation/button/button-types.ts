@@ -20,11 +20,6 @@ export interface ButtonOptions {
 	/** Whether the button stays focusable while disabled. */
 	readonly focusableWhenDisabled?: boolean | undefined;
 	/**
-	 * Whether the button is an item of a composite widget, which changes the keys that press it.
-	 * @default whether a composite widget is around the button
-	 */
-	readonly composite?: boolean | undefined;
-	/**
 	 * Whether the button is an item of a list. As on the web, a key whose default is prevented doesn't press
 	 * one.
 	 */
