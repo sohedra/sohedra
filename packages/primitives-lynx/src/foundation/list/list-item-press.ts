@@ -17,7 +17,6 @@ export function useItemPress(options: () => ItemPressOptions): ItemPress {
 			presses.set(element, (event) => {
 				if (!options().disabled) onPress?.(event);
 			});
-			return () => void presses.delete(element);
 		},
 		after(merged: Props): Props {
 			// Boundary: the merged props are the item's, with its press.

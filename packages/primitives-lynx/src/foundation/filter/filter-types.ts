@@ -3,7 +3,8 @@ import type {
 	FilterKeyAction,
 } from "@sohedra/primitives-core/foundation/filter";
 import type { KeyFacts, PlatformEvent, REASONS } from "@sohedra/primitives-core/foundation/kernel";
-import type { LynxElement, LynxEvent } from "@sohedra/svelte-lynx";
+import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
+import type { LynxElement, LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 import type { PressEvent } from "../button/index.js";
 import type { LynxTypes, Props } from "../kernel/index.js";
@@ -30,6 +31,14 @@ export interface FilterInputView {
 	edit(text: string, event: PlatformEvent<LynxTypes, typeof REASONS.inputChange>): void;
 	inputFocused(fromItem: boolean, refocusing: boolean): void;
 	setInputElement(element: LynxElement | null): void;
+}
+
+/** What the trigger and the popup of a list that filters read of it. */
+export interface FilterPopupView {
+	readonly filter: { readonly inputElement: LynxElement | null } | null;
+	readonly popup: Pick<PopupView<LynxTypes>, "open" | "popupElement" | "tree" | "nodeId">;
+	/** An arrow on the trigger moves through the list. */
+	onArrow(event: LynxKeyEvent): void;
 }
 
 /** What the part tells `useFilterInput`, from its options function. */

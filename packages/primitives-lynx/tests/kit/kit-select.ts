@@ -1,7 +1,6 @@
 import {
 	fireEvent,
 	render,
-	screen,
 	userEvent,
 	type Rendered,
 	type ScreenElement,
@@ -16,14 +15,12 @@ import SelectOwned, {
 } from "../components/select/fixtures/select-owned.svelte";
 import SelectPage, { type PageApi } from "../components/select/fixtures/select-page.svelte";
 import { startDesktop, startPhone, typeIn, type Desktop, type Phone } from "./kit-focus.js";
+import { byId, isShown, tap } from "./kit-screen.js";
 import { later } from "./kit-time.js";
 
-export type SelectPageProps = Partial<ComponentProps<typeof SelectPage>>;
+export { byId, classesOf, goBack, isShown, overlayOf, tap } from "./kit-screen.js";
 
-export const byId = (id: string): ScreenElement => screen.getByTestId(id);
-export const tap = (id: string): Promise<void> => userEvent.tap(byId(id));
-export const isShown = (id: string): boolean => screen.queryAllByTestId(id).length > 0;
-export const classesOf = (id: string): string[] => String(byId(id).attribute("class")).split(" ");
+export type SelectPageProps = Partial<ComponentProps<typeof SelectPage>>;
 
 const all = (element: ScreenElement): ScreenElement[] => [
 	element,
@@ -86,18 +83,6 @@ export async function drawDesktop(
 	await later();
 	return { ...page, desktop };
 }
-
-/** The overlay a popup is drawn in, which a phone's Back asks to close. */
-export function overlayOf(id: string): ScreenElement {
-	let at: ScreenElement | null = byId(id);
-	while (at && at.tag !== "overlay") {
-		at = at.parent;
-	}
-	return at!;
-}
-
-/** Android's Back, which only the overlay on top hears. */
-export const goBack = (id = "popup"): Promise<void> => fireEvent(overlayOf(id), "requestclose");
 
 /**
  * What covers the rest of the app while a modal select is open, and so takes a tap outside its popup, on

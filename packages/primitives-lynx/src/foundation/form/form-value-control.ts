@@ -1,6 +1,7 @@
 import type { LynxElements } from "@sohedra/svelte-lynx";
 
-import { attachmentProps, lynxPlatform } from "../kernel/index.js";
+import { takeTypedKey } from "../filter/index.js";
+import { attachmentProps, isPhone, lynxPlatform } from "../kernel/index.js";
 import { FormContext } from "./form-context.js";
 import { useFieldInput } from "./form-field-input.js";
 import { attachFocusTarget } from "./form-focus-target.js";
@@ -53,6 +54,8 @@ export function useFieldValueControl(
 				onfocus: store.focusIn,
 				onblur,
 				onconfirm,
+				// A phone sends the page no key.
+				...(isPhone() ? {} : { onkeydown: takeTypedKey }),
 				...attachments,
 			};
 		},

@@ -172,6 +172,8 @@ export class FilterMatches {
 		const activeIndex = this.#list.activeIndex;
 		if (
 			previous === null ||
+			// An opening with a key may highlight one of the first items before they are seen here.
+			(activeIndex != null && previous.length === 0) ||
 			(activeIndex != null &&
 				elements[activeIndex] != null &&
 				elements[activeIndex] === previous[activeIndex])

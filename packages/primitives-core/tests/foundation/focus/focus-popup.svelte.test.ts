@@ -20,25 +20,30 @@ const isFake = (value: unknown): value is FakeElement =>
 
 const TRIGGER = { payload: undefined, disabled: false, openOnHover: false, closeDelay: 0 };
 
-/** A popover with a trigger, `first` and `second` in its popup, and something else in the app. */
-function setup(focus: Partial<PopupFocusProps> = {}, props: Partial<PopoverProps> = {}) {
+/** A popover with a trigger, `first` and `second` in its popup, and something else in the app; or one in `around`. */
+function setup(
+	focus: Partial<PopupFocusProps> = {},
+	props: Partial<PopoverProps> = {},
+	around?: { platform: ReturnType<typeof createFakePlatform>; popup: FakeElement },
+) {
 	const trigger = fakeElement("trigger");
-	const popup = fakeElement("popup");
+	const popup = fakeElement("popup", around?.popup);
 	const inside = { first: fakeElement("first", popup), second: fakeElement("second", popup) };
 	const elsewhere = fakeElement("elsewhere");
 	const gone = new Set<object>();
 	const { store } = createPopover(props);
 	const focused = vi.fn<(element: object) => void>();
-	const platform = createFakePlatform({
+	const own = createFakePlatform({
 		focusDelivery: "now",
 		events: { none: () => undefined as never },
 		focus: {
 			focus(target) {
 				focused(target);
-				moveFocus(platform, target);
+				moveFocus(own, target);
 			},
 		},
 	});
+	const platform = around?.platform ?? own;
 	const popupFocus = new PopupFocus(
 		() => ({ initialFocus: undefined, finalFocus: undefined, ...focus }),
 		{
@@ -227,6 +232,63 @@ describe("PopupFocus", () => {
 		await popover.open();
 		await popover.close();
 		expect(popover.at()).toBe(popover.trigger);
+	});
+
+	it("returns although a popup around it took the focus in the meantime", async () => {
+		const popover = setup();
+		const { popup } = popover.store;
+		const outer = { open: true, popupElement: fakeElement("outer popup") };
+		// Only these are read here.
+		popup.tree!.addNode({
+			id: "outer",
+			parentId: null,
+			context: outer as unknown as PopupNodeView,
+		});
+		popup.joinPopupTree("inner", "outer");
+		await popover.open();
+		popup.setOpen(false, changeDetails(REASONS.escapeKey, "keydown"));
+		flushSync();
+		moveFocus(popover.platform, outer.popupElement);
+		await popover.settle();
+		expect(popover.at()).toBe(popover.trigger);
+	});
+
+	it("leaves focus where it moved on to, unless `finalFocus` is the app's own element", async () => {
+		const target = fakeElement("target");
+		for (const explicitFinalFocus of [undefined, false]) {
+			const popover = setup({ finalFocus: target, explicitFinalFocus });
+			await popover.open();
+			popover.store.popup.setOpen(false, changeDetails(REASONS.escapeKey, "keydown"));
+			flushSync();
+			moveFocus(popover.platform, popover.elsewhere);
+			await popover.settle();
+			expect(popover.at()).toBe(explicitFinalFocus === false ? popover.elsewhere : target);
+		}
+	});
+
+	it("doesn't ask again for the focus that its target has as it closes", async () => {
+		const popover = setup();
+		await popover.open();
+		await popover.move(popover.trigger);
+		popover.focused.mockClear();
+		await popover.close();
+		expect(popover.focused).not.toHaveBeenCalled();
+	});
+
+	it("returns to nothing that only a popup in it had", async () => {
+		const dialog = setup();
+		await dialog.openByCode();
+		const inner = setup({}, {}, dialog);
+		moveFocus(dialog.platform, dialog.first);
+		inner.store.popup.setOpen(true, changeDetails(REASONS.imperativeAction, "none"));
+		inner.store.popup.setPopupElement(inner.popup);
+		await inner.settle();
+		await inner.close();
+		dialog.gone.add(dialog.elsewhere);
+		await dialog.move(dialog.second);
+		dialog.focused.mockClear();
+		await dialog.close();
+		expect(dialog.focused).not.toHaveBeenCalled();
 	});
 
 	it("drops a return that is due when the popup opens again, or focus moved on", async () => {

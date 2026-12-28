@@ -22,4 +22,11 @@
 	}));
 </script>
 
-<Part tag="input" bind:ref state={filter.inputState} {...field.props} user={rest} />
+<Part
+	tag="input"
+	bind:ref
+	ignore-focus={false}
+	state={filter.inputState}
+	{...field.props}
+	user={rest}
+/>

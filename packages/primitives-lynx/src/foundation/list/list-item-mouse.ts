@@ -11,9 +11,14 @@ const leaves = new WeakMap<ListView["listNavigation"], () => void>();
 
 /**
  * The mouse over an item of a popup list highlights it, and leaving it, other than to another item, clears
- * the highlight. Returns the item's props; `entry` is its place in the list.
+ * the highlight. Returns the item's props; `entry` is its place in the list, and `arrive` decides when the
+ * item answers the mouse on it, at once when not given.
  */
-export function useListItemMouse(list: ListView, entry: { readonly index: number }): Props {
+export function useListItemMouse(
+	list: ListView,
+	entry: { readonly index: number },
+	arrive: (answer: () => void) => void = (answer) => answer(),
+): Props {
 	if (isPhone()) return {};
 	const { focus, scheduler } = lynxPlatform;
 
@@ -37,5 +42,5 @@ export function useListItemMouse(list: ListView, entry: { readonly index: number
 		}, ARRIVES_WITHIN);
 		leaves.set(listNavigation, cancel);
 	}
-	return { ...onMouseMove(onmove), onmouseleave };
+	return { ...onMouseMove((event) => arrive(() => onmove(event))), onmouseleave };
 }

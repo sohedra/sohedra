@@ -127,6 +127,11 @@ export interface PopupFocusProps {
 	readonly initialFocus: unknown;
 	/** Where focus goes as the popup closes. */
 	readonly finalFocus: unknown;
+	/**
+	 * Whether focus goes to `finalFocus` although it has moved on: by default for anything but a boolean. A
+	 * component says no for an element of its own choice.
+	 */
+	readonly explicitFinalFocus?: boolean | undefined;
 }
 
 /** What only the platform knows of the elements focus moves between. */

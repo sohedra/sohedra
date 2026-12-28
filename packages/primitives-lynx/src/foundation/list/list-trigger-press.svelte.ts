@@ -18,6 +18,15 @@ const SLIPS_BY = 5;
 let pressedPopup: ListTriggerPressView["popup"] | null = $state.raw(null);
 /** Drops the end of a press that waits for its tap. */
 let cancelEnd: (() => void) | null = null;
+/** That press while the button is down, and whether it opened the popup, which hasn't closed since. */
+interface HeldPress {
+	readonly view: ListTriggerPressView;
+	isOpening: boolean;
+}
+let held: HeldPress | null = null;
+/** How many triggers are on the page. */
+let triggers = 0;
+let stopListening: (() => void) | null = null;
 
 /** Whether the mouse press on its way began on the trigger of `popup`, up to its tap: the press was its answer. */
 export const isTriggerPress = (popup: ListTriggerPressView["popup"]): boolean =>
@@ -43,6 +52,51 @@ async function isNear(element: LynxElement, { pageX, pageY }: LynxMouseEvent): P
 	);
 }
 
+function endPress(): void {
+	cancelEnd?.();
+	held = null;
+	pressedPopup = null;
+}
+
+function onrelease(event: LynxMouseEvent): void {
+	if (!held) return;
+	const press = held;
+	held = null;
+	const { scheduler, tree } = lynxPlatform;
+	cancelEnd = scheduler.timeout(() => (pressedPopup = null), TAP_WITHIN);
+	const { popup, triggerElement } = press.view;
+	const nested = popup.tree?.children(popup.nodeId) ?? [];
+	const inside = [triggerElement, popup.positionerElement].concat(
+		nested.map((node) => node.context?.popupElement ?? null),
+	);
+	if (!triggerElement || inside.some((element) => tree.contains(element, event.target))) return;
+	void isNear(triggerElement, event).then((near) => {
+		if (!near && press.isOpening) {
+			press.view.releasePress(event);
+		}
+	});
+}
+
+/** The page hears each press begin and end, wherever the mouse is by then, once for all triggers. */
+function listen(): () => void {
+	triggers += 1;
+	if (triggers === 1) {
+		const offPress = on(page, "mousedown", endPress, { capture: true });
+		const offRelease = on(page, "mouseup", onrelease, { capture: true });
+		stopListening = () => {
+			offPress();
+			offRelease();
+			endPress();
+		};
+	}
+	return () => {
+		triggers -= 1;
+		if (triggers === 0) {
+			stopListening?.();
+		}
+	};
+}
+
 /**
  * A list popup's trigger under a mouse: a press opens the list as the button goes down, so that one press
  * goes on to an item, and its release outside the trigger and the popup closes it again. Returns the
@@ -50,48 +104,14 @@ async function isNear(element: LynxElement, { pageX, pageY }: LynxMouseEvent): P
  */
 export function useListTriggerPress(view: ListTriggerPressView): Props {
 	if (isPhone()) return {};
-	const { scheduler, tree } = lynxPlatform;
-	/** Whether the button is down on this trigger. */
-	let isDown = false;
-	/** Whether that press opened the popup, which hasn't closed since. */
-	let isOpening = false;
+	let press: HeldPress | null = null;
 
-	function onpress() {
-		cancelEnd?.();
-		isDown = false;
-		pressedPopup = null;
-	}
-	function onrelease(event: LynxMouseEvent) {
-		if (!isDown) return;
-		isDown = false;
-		cancelEnd = scheduler.timeout(() => (pressedPopup = null), TAP_WITHIN);
-		const { popup, triggerElement } = view;
-		const isInside =
-			tree.contains(triggerElement, event.target) ||
-			tree.contains(popup.positionerElement, event.target);
-		if (isInside || !triggerElement) return;
-		void isNear(triggerElement, event).then((near) => {
-			if (!near && isOpening) {
-				view.releasePress(event, { outside: true });
-			}
-		});
-	}
-	// While the trigger is there, the page hears each press begin and end, wherever the mouse is by then.
-	$effect(() => {
-		const offPress = on(page, "mousedown", onpress, { capture: true });
-		const offRelease = on(page, "mouseup", onrelease, { capture: true });
-		return () => {
-			offPress();
-			offRelease();
-			if (isDown) {
-				pressedPopup = null;
-			}
-		};
-	});
+	// While the trigger is there, the page listens for it.
+	$effect(listen);
 	// A popup that closes no longer waits for the release of the press that opened it.
 	$effect(() => {
-		if (!view.popup.open) {
-			isOpening = false;
+		if (!view.popup.open && press) {
+			press.isOpening = false;
 		}
 	});
 
@@ -99,17 +119,17 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 		// Before the app's own `onmousedown`, which may keep the press, and with it its tap, from opening.
 		onmousedowncapture(event: LynxMouseEvent) {
 			if ((event.buttons & MAIN_BUTTON) === 0) return;
-			isDown = true;
-			isOpening = false;
+			press = { view, isOpening: false };
+			held = press;
 			pressedPopup = view.popup;
 		},
 		onmousedown(event: LynxMouseEvent) {
 			const { popup, triggerElement } = view;
-			if (!isDown || !triggerElement) return;
+			if (!press || press !== held || !triggerElement) return;
 			const isAnchor = popup.anchorElement === triggerElement;
 			const next = view.pressOpen({ press: "mousedown", isAnchor });
 			if (next === null) return;
-			isOpening = next && !popup.open;
+			press.isOpening = next && !popup.open;
 			if (!popup.open) popup.setOpenMethod("mouse");
 			popup.setOpen(next, createChangeEventDetails(REASONS.triggerPress, event, triggerElement), {
 				eventType: "mousedown",

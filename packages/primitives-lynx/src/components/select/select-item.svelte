@@ -68,13 +68,14 @@
 	const isVisible = $derived(filter === null || filter.matches.isVisible(facts));
 	// The popup hears the key after the item.
 	const onkeydown = (event: LynxKeyEvent) => {
-		// A Space typed while typing a name doesn't press the item.
-		if (item.keyDown(keyFactsOf(event).key)) makeEventPreventable(event).preventSohedraHandler();
+		// A Space typed while typing a name doesn't press the item, nor does a key on a popup on its way out,
+		// which has the focus until it is gone.
+		if (item.keyDown(keyFactsOf(event).key) || !select.popup.open) {
+			makeEventPreventable(event).preventSohedraHandler();
+		}
 	};
 	function ontap(event: PressEvent) {
 		const isKey = event.type === "keydown";
-		// A key still comes to a popup on its way out.
-		if (!select.popup.open) return;
 		// The whole press was on the item.
 		if (!isKey) item.pressStarted(isPhone() ? "touch" : "mouse");
 		item.press({ virtual: isKey, pointer: !isKey, keyboardClick: isKey }, event);

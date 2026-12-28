@@ -153,6 +153,14 @@ describe("Select opened with the mouse", () => {
 		expect(highlighted()).toEqual(["Red"]);
 	});
 
+	it("goes to the last item with an ArrowUp, without a value", async () => {
+		const { desktop } = await drawDesktop();
+		await desktop.click(byId("trigger"));
+		await later();
+		await desktop.press("ArrowUp");
+		expect([highlighted(), desktop.focused]).toEqual([["Black"], "Black"]);
+	});
+
 	it("doesn't start on the last item because an ArrowUp opened it before", async () => {
 		const { desktop, rerender } = await drawDesktop({ value: "green" });
 		await desktop.press("ArrowUp");

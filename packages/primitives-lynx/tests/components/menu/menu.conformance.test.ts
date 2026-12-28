@@ -1,4 +1,3 @@
-// The part contract, on every part of Menu that renders an element.
 import { describeConformance, type ConformanceSetup } from "../../conformance/conformance-part.js";
 
 /** A part of an open menu, in the part `place` names, with the state it shows while open. */
@@ -20,6 +19,7 @@ describeConformance("Menu.Trigger", {
 });
 describeConformance("Menu.Portal", inMenu("root", false));
 describeConformance("Menu.Backdrop", inMenu("portal"));
+describeConformance("Menu.Positioner", inMenu("portal"));
 describeConformance("Menu.Popup", inMenu("positioner"));
 describeConformance("Menu.Arrow", inMenu("positioner"));
 describeConformance("Menu.Viewport", inMenu("popup", false));
@@ -50,4 +50,20 @@ describeConformance("Menu.SubmenuTrigger", {
 		isOn: ({ open }: { open: boolean }) => open,
 		className: "ui-popup-open",
 	},
+});
+
+/** A part of the popup of an open menu whose query nothing matches, beside its input. */
+const inFilter = { wrapper: "menu", state: { on: { in: "filter", defaultOpen: true } } } as const;
+describeConformance("Menu.Input", {
+	...inFilter,
+	tag: "input",
+	state: { on: { in: "filter", defaultOpen: true, isInput: true }, isOn: () => true },
+});
+describeConformance<{ disabled: boolean }>("Menu.Clear", {
+	...inFilter,
+	state: { ...inFilter.state, isOn: ({ disabled }) => !disabled },
+});
+describeConformance("Menu.Empty", {
+	...inFilter,
+	state: { ...inFilter.state, isOn: () => true },
 });

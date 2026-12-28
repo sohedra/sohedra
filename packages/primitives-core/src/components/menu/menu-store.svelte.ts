@@ -145,7 +145,7 @@ export class MenuStore<
 	 * that wasn't opened by hovering, or any menu of a modal menubar.
 	 */
 	readonly internalBackdropMounted: boolean = $derived.by(
-		() => this.popup.mounted && !this.parentRules.submenu && this.#lockingModal,
+		() => this.popup.mounted && this.#lockingModal,
 	);
 	/**
 	 * Whether the Backdrop lets pointer input through: a hover-opened menu's, so the trigger stays

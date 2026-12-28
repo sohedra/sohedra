@@ -13,6 +13,7 @@ import {
 	isPhone,
 	keyFactsOf,
 	type Props,
+	takeKey,
 	useFocusRecord,
 } from "../kernel/index.js";
 import type { FilterInput, FilterInputOptions, FilterInputView } from "./filter-types.js";
@@ -22,6 +23,11 @@ const LONGEST_TEXT = 100_000;
 
 /** What a letter does in each field on the page. */
 const letters = new WeakMap<LynxElement, (letter: string, event: LynxKeyEvent) => void>();
+
+/** A key on a text field: what is typed is the field's, and no name for a list around it to find. */
+export function takeTypedKey(event: LynxKeyEvent): void {
+	if (isTypingKey(keyFactsOf(event))) takeKey(event);
+}
 
 /** Adds the letter of a key that another element had to the text of the field `input`. */
 export function typeInFilter(input: LynxElement, letter: string, event: LynxKeyEvent): void {

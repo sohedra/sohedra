@@ -3,9 +3,9 @@
   The text field of the number field. Renders an `<input>` element.
 -->
 <script lang="ts">
-	import { isTypingKey } from "@sohedra/primitives-core/foundation/filter";
 	import { systemInfo, type LynxElements, type LynxKeyEvent } from "@sohedra/svelte-lynx";
 
+	import { takeTypedKey } from "../../foundation/filter/index.js";
 	import { attachFocusTarget, FormContext, useFieldInput } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
@@ -76,8 +76,8 @@
 	function onkeydown(event: LynxKeyEvent) {
 		const target = { text: numberField.inputValue, selectionStart: null, selectionEnd: null };
 		const facts = keyFactsOf(event);
-		// What is typed is the text's.
-		if (entry.keyDown(facts, target, event) || isTypingKey(facts)) takeKey(event);
+		if (entry.keyDown(facts, target, event)) takeKey(event);
+		takeTypedKey(event);
 	}
 
 	const attachments = attachmentProps(

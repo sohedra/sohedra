@@ -74,16 +74,13 @@ export function menuFilterAction(
 	// Boundary: every other action comes of a key.
 	const key = event as LynxKeyEvent;
 	if (action === "enter-list") {
-		const index = firstEnabled(menu, keyFactsOf(key).key === "ArrowDown");
-		if (index !== null) menu.highlight(index, "keyboard", key);
+		menu.highlight(firstEnabled(menu, keyFactsOf(key).key === "ArrowDown"), "keyboard", key);
 		return;
 	}
-	const isSubmenu = menu.parent.type === "menu";
-	if (action !== "edit" && isSubmenu) {
-		if (isCrossAxisCloseKey(keyFactsOf(key).key, menu.orientation, menu.rtl)) {
-			closeMenuFilterSubmenu(menu, key);
-			return;
-		}
+	const isBack = isCrossAxisCloseKey(keyFactsOf(key).key, menu.orientation, menu.rtl);
+	if (isBack && menu.parent.type === "menu") {
+		closeMenuFilterSubmenu(menu, key);
+		return;
 	}
 	if (action === "submenu") {
 		triggerKeysOf(item)?.(key);
@@ -91,6 +88,15 @@ export function menuFilterAction(
 		// One that types only tells the list that the keys lead.
 		listTriggerKeyDown(menu, input, key);
 	}
+}
+
+/** An arrow on the trigger of the open menu does what it does in the input. */
+export function menuFilterArrow(menu: MenuRootView<LynxTypes>, key: LynxKeyEvent): void {
+	const { filter } = menu;
+	if (!filter) return;
+	const caret = { atStart: false, atEnd: false };
+	const view = menuFilterInputView(menu, filter);
+	menuFilterAction(menu, view.keyAction(keyFactsOf(key), filter.query.shown !== "", caret), key);
 }
 
 /** Shift+Tab closes the menu and returns focus to what opened it: a submenu, to its parent's input. */

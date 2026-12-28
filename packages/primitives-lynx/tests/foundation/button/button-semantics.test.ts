@@ -27,6 +27,13 @@ describe("useButton", () => {
 		expect(heard).toEqual(["user tap", "own tap", ...pressed, ...pressed]);
 	});
 
+	it("leaves a key to the element in it that has the focus", async () => {
+		const heard: string[] = [];
+		await render(ButtonPress, { systemInfo, props: { heard, hasField: true } });
+		await fireEvent(screen.getByTestId("field"), "keydown", { key: "Enter" });
+		expect(heard).toEqual([]);
+	});
+
 	it("doesn't press on a key whose handler skips Sohedra's", async () => {
 		const heard: string[] = [];
 		const onkeydown = (event: SohedraEvent<object>) => event.preventSohedraHandler();
