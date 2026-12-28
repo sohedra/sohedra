@@ -153,8 +153,11 @@ export function startDesktop(): Desktop {
 	}
 	async function hold(element: ScreenElement) {
 		await hover(element);
-		if (!leavesFocus(element)) {
-			await holder.move(element.tag === "input" ? element : null);
+		// A text field takes it whatever it says itself.
+		if (element.tag === "input") {
+			await holder.move(element);
+		} else if (!leavesFocus(element)) {
+			await holder.move(null);
 		}
 		await fireEvent(element, "mousedown");
 	}

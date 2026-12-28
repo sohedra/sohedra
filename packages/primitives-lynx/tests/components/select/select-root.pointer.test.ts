@@ -408,6 +408,39 @@ describe("One press from the trigger to an item", () => {
 	});
 });
 
+describe("A click in a select's popup that leaves it open", () => {
+	it("keeps the focus on the item it took in a `multiple` select, for the keys to go on", async () => {
+		const { desktop } = await drawDesktop({ multiple: true });
+		await desktop.click(byId("trigger"));
+		await later();
+		await desktop.click(byId("Green"));
+		expect(selected()).toEqual(["Green"]);
+		expect(desktop.focused).toBe("Green");
+		await desktop.press("ArrowDown");
+		expect([highlighted(), desktop.focused]).toEqual([["Blue"], "Blue"]);
+	});
+
+	it("keeps the focus on an item that is off", async () => {
+		const options = [{ value: "a", label: "a", disabled: true }, ...names("b")];
+		const { desktop } = await drawDesktop({ options });
+		await desktop.click(byId("trigger"));
+		await later();
+		await desktop.click(byId("a"));
+		await desktop.press("ArrowDown");
+		expect(desktop.focused).toBe("b");
+	});
+
+	it("keeps the focus in the popup beside the items, so that Escape closes it", async () => {
+		const { desktop } = await drawDesktop();
+		await desktop.click(byId("trigger"));
+		await later();
+		await desktop.click(byId("popup"));
+		expect(desktop.focused).toBe("popup");
+		await desktop.press("Escape");
+		expect(isShown("popup")).toBe(false);
+	});
+});
+
 describe("A click on a select's trigger with the mouse", () => {
 	it("opens the select once, as the button goes down, and calls the trigger's handler", async () => {
 		const ontap = vi.fn();
@@ -417,6 +450,35 @@ describe("A click on a select's trigger with the mouse", () => {
 		expect(isShown("popup")).toBe(true);
 		expect(log).toEqual(["open trigger-press", "opened"]);
 		expect(ontap).toHaveBeenCalledOnce();
+	});
+
+	it("opens nothing once the app's `onmousedown` handler stops the press", async () => {
+		const onmousedown = (event: { preventSohedraHandler(): void }) => event.preventSohedraHandler();
+		const { log, desktop } = await drawDesktop({ trigger: { onmousedown } });
+		await desktop.click(byId("trigger"));
+		await later();
+		expect(isShown("popup")).toBe(false);
+		expect(log).toEqual([]);
+		await desktop.focus(byId("trigger"));
+		await desktop.press("Enter");
+		expect(isShown("popup")).toBe(true);
+	});
+
+	it("closes nothing with a press that the app's handler stops, wherever that is released", async () => {
+		let isStopped = false;
+		const onmousedown = (event: { preventSohedraHandler(): void }) => {
+			if (isStopped) {
+				event.preventSohedraHandler();
+			}
+		};
+		const { desktop } = await holdTrigger({ modal: false, trigger: { onmousedown } });
+		await desktop.release(byId("trigger"));
+		await later();
+		isStopped = true;
+		await desktop.hold(byId("trigger"));
+		await desktop.release(byId("page"));
+		await later();
+		expect(isShown("popup")).toBe(true);
 	});
 
 	it.each([true, false])("closes it again with the next one, modal: %s", async (modal) => {

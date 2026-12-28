@@ -8,7 +8,7 @@ import type { ListTriggerPress } from "@sohedra/primitives-core/foundation/list"
 import { useRenderer } from "@sohedra/svelte-opentui";
 
 import type { PressEvent } from "../button/index.js";
-import { captureMouse, isMouseOver, type Props } from "../kernel/index.js";
+import { followPress, isMouseOver, type Props, startPress } from "../kernel/index.js";
 import type { ListTriggerPressView } from "./list-types.js";
 
 /**
@@ -32,6 +32,8 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 			keyboardClick: isKey,
 		});
 	}
+	// Dragged off the trigger, the press still tells it where it ends.
+	const follow = (event: MouseEvent) => followPress(renderer, event);
 	// A popup that closed no longer waits for that press to end.
 	watch(
 		() => view.popup.open,
@@ -44,11 +46,12 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 	return {
 		onMouseDown(event: MouseEvent) {
 			if (event.button !== 0) return;
-			// It hears where the press ends, wherever that is.
-			captureMouse(renderer, event);
+			startPress(renderer, event);
 			isHeld = !view.popup.open;
 			pressTrigger(event, "mousedown");
 		},
+		onMouseDrag: follow,
+		onMouseOut: follow,
 		onMouseUp(event: MouseEvent) {
 			if (!isHeld) return;
 			isHeld = false;

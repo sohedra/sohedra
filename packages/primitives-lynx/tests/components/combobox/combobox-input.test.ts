@@ -68,6 +68,26 @@ describe("Combobox.Input", () => {
 		expect(log).toEqual(["true:input-change", '"Berlin":item-press', "false:item-press"]);
 	});
 
+	it("closes the list on a desktop's Escape, and leaves the value", async () => {
+		const log = await draw({ defaultValue: "Berlin" }, { platform: "macOS" });
+		await tap("input");
+		await fireEvent(byId("input"), "keydown", { key: "Escape" });
+		expect(log).toEqual(["true:input-press", "false:escape-key"]);
+		expect(byId("input").text).toBe("Berlin");
+	});
+
+	it("clears its value on the next Escape, and leaves the dialog around it open", async () => {
+		await render(ComboboxInDialog, {
+			systemInfo: { platform: "macOS" },
+			props: { defaultValue: "Berlin" },
+		});
+		const escape = () => fireEvent(byId("input"), "keydown", { key: "Escape" });
+		await escape();
+		expect(byId("input").text).toBe("");
+		await escape();
+		expect(screen.queryAllByTestId("input")).toEqual([]);
+	});
+
 	it("keeps a desktop's focus while the mouse highlights an item, which Enter takes", async () => {
 		const log = await draw({}, { platform: "macOS" });
 		const desktop = startDesktop();

@@ -19,6 +19,7 @@
 		isPhone,
 		lynxPlatform,
 		Part,
+		takeKey,
 		useFocusRecord,
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
@@ -69,6 +70,7 @@
 		if (input === null) return;
 		// A toolbar or tabs around the slider would take the arrow too.
 		if (isRovingMove(input.move)) makeEventPreventable(event).preventSohedraHandler();
+		takeKey(event);
 		slider.inputChange(slider.moveValue(index, input), index, REASONS.keyboard, event);
 	}
 

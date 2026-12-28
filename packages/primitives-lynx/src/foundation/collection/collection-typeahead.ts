@@ -1,6 +1,6 @@
 import type { LynxKeyEvent } from "@sohedra/svelte-lynx";
 
-import { keyFactsOf } from "../kernel/index.js";
+import { keyFactsOf, takeKey } from "../kernel/index.js";
 import type { TypeaheadView } from "./collection-types.js";
 
 /**
@@ -8,5 +8,7 @@ import type { TypeaheadView } from "./collection-types.js";
  * Returns whether it typed something, and so does nothing else.
  */
 export function typeaheadKeyDown(store: TypeaheadView, event: LynxKeyEvent): boolean {
-	return store.typeaheadKeyDown(keyFactsOf(event), event);
+	const isTyped = store.typeaheadKeyDown(keyFactsOf(event), event);
+	if (isTyped) takeKey(event);
+	return isTyped;
 }

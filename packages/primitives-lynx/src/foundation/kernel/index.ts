@@ -1,5 +1,6 @@
 // Kernel: what every Lynx part uses: the Lynx platform and its focus record, `Part` and the merge of
-// its props, the text direction, the layout Lynx reports, and one object per tap.
+// its props, the text direction, the layout Lynx reports, one object per event, and the keys that a
+// control has used.
 export { attachmentProps } from "./kernel-attachment-props.js";
 export { coverSize } from "./kernel-cover.js";
 export { DirectionContext, DirectionSetting, useDirection } from "./kernel-direction.js";
@@ -19,7 +20,8 @@ export { default as Part } from "./kernel-part.svelte";
 export { askFocus, focusMoveCount, isPhone, itemLaidOut, lynxPlatform } from "./kernel-platform.js";
 export { onMouseMove } from "./kernel-mouse.js";
 export { isShown } from "./kernel-shown.js";
-export { sameTap } from "./kernel-tap.js";
+export { sameEvent } from "./kernel-same-event.js";
+export { isKeyTaken, takeKey } from "./kernel-taken-key.js";
 export type {
 	DirectionValue,
 	FocusRecordProps,

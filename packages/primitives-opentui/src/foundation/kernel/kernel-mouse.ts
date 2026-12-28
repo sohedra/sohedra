@@ -32,12 +32,16 @@ export function captureMouse(renderer: CliRenderer, press: MouseEvent): void {
 	holderOf(renderer).capturedRenderable = boxOf(press);
 }
 
+/** Where the mouse was at the last {@link startPress}. */
+const pressedAt = new WeakMap<CliRenderer, Pick<MouseEvent, "x" | "y">>();
+
 /**
  * Notes a press on the box the handler was given to, for {@link followPress}, and keeps it from selecting
  * text. Unlike {@link captureMouse}, it leaves the button's release to a control in the box.
  */
 export function startPress(renderer: CliRenderer, press: MouseEvent): void {
 	renderer.clearSelection();
+	pressedAt.set(renderer, { x: press.x, y: press.y });
 	// OpenTUI has noted what is pressed, unless it is a text.
 	holderOf(renderer).pressedRenderable ??= boxOf(press);
 }
@@ -56,7 +60,13 @@ export function followPress(renderer: CliRenderer, event: MouseEvent): void {
 	holder.capturedRenderable = isMouseOver(event, box) ? undefined : box;
 }
 
-/** Whether the mouse of an `over` is dragged, which OpenTUI tells only once something has the mouse. */
-export function isDragged(renderer: CliRenderer, event: MouseEvent): boolean {
-	return event.source !== undefined || holderOf(renderer).pressedRenderable !== undefined;
+/**
+ * Whether the mouse of an `over` is dragged, which OpenTUI tells only once something has the mouse. One at
+ * rest since its press isn't, though OpenTUI sends an `over` for what is placed under it.
+ */
+export function isDragged(renderer: CliRenderer, { source, x, y }: MouseEvent): boolean {
+	if (source !== undefined) return true;
+	const start = pressedAt.get(renderer);
+	const isAtRest = start?.x === x && start.y === y;
+	return holderOf(renderer).pressedRenderable !== undefined && !isAtRest;
 }

@@ -2,13 +2,14 @@
 <script lang="ts">
 	import { Combobox, Dialog } from "../../../../src/index.js";
 
-	let { isInputLast = false }: { isInputLast?: boolean } = $props();
+	let { isInputLast = false, defaultValue }: { isInputLast?: boolean; defaultValue?: string } =
+		$props();
 </script>
 
 <Dialog.Root defaultOpen>
 	<Dialog.Portal data-testid="dialog-portal">
 		<Dialog.Popup>
-			<Combobox.Root items={["Ankara", "Berlin"]} defaultOpen={isInputLast}>
+			<Combobox.Root items={["Ankara", "Berlin"]} {defaultValue} defaultOpen={isInputLast}>
 				{#if !isInputLast}<Combobox.Input data-testid="input" />{/if}
 				<Combobox.Portal>
 					<Combobox.Positioner>

@@ -37,7 +37,6 @@
 	import { selectTriggerStateMapping } from "./select-attributes.js";
 	import { SelectRootContext } from "./select-context.js";
 	import { filterTriggerKeyDown } from "./select-filter.js";
-	import { closeOnEscape } from "./select-keys.js";
 	import type { SelectTriggerProps } from "./select-types.js";
 
 	// 1. Props
@@ -96,9 +95,6 @@
 	function onkeydown(event: LynxKeyEvent) {
 		const element = select.triggerElement;
 		if (trigger.disabled || !element) return;
-		if (select.popup.open) {
-			closeOnEscape(event);
-		}
 		if (filterTriggerKeyDown(select, event)) return;
 		// Typing chooses an item. A Space in the name presses nothing.
 		if (typeaheadKeyDown(select, event)) {

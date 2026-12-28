@@ -12,7 +12,7 @@
 	import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foundation/kernel";
 	import type { LynxTouchEvent } from "@sohedra/svelte-lynx";
 
-	import { lynxPlatform, Part, type LynxTypes, sameTap } from "../../foundation/kernel/index.js";
+	import { lynxPlatform, Part, type LynxTypes, sameEvent } from "../../foundation/kernel/index.js";
 	import { pressedPopupTriggerStateMapping } from "../../foundation/popup/index.js";
 	import { MenuRootContext } from "../menu/menu-context.js";
 	import { ContextMenuRootContext } from "./context-menu-context.js";
@@ -37,7 +37,7 @@
 
 	function ontouchstart(event: LynxTouchEvent) {
 		// A trigger around this one leaves the finger to it.
-		const touch = sameTap(event);
+		const touch = sameEvent(event);
 		if (taken.has(touch)) return;
 		if (event.touches.length === 1 && !menu.disabled) taken.add(touch);
 		trigger.touchStarted(pointOf(event), event.touches.length, (point) => {

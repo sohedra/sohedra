@@ -1,7 +1,7 @@
 import type { LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 import { attachCollectionItem } from "../collection/index.js";
-import { isPhone, lynxPlatform, useFocusRecord } from "../kernel/index.js";
+import { isPhone, lynxPlatform, takeKey, useFocusRecord } from "../kernel/index.js";
 import { readMove } from "../move/index.js";
 import type {
 	RovingFocusItem,
@@ -25,6 +25,7 @@ export function useRovingFocusItem<Metadata>(
 		const move = readMove(event);
 		const index = move && roving.move(move, { textInput: options().caret?.() ?? null });
 		if (index == null) return;
+		takeKey(event);
 		const next = roving.collection.elementAt(index);
 		if (next) lynxPlatform.focus.focus(next);
 	}

@@ -5,7 +5,12 @@ import type { LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 import type { PressEvent } from "../../foundation/button/index.js";
 import { typeInFilter } from "../../foundation/filter/index.js";
-import { keyFactsOf, lynxPlatform, type LynxTypes } from "../../foundation/kernel/index.js";
+import {
+	keyFactsOf,
+	lynxPlatform,
+	type LynxTypes,
+	takeKey,
+} from "../../foundation/kernel/index.js";
 import { listTriggerKeyDown, pressItem } from "../../foundation/list/index.js";
 import { SelectRootContext } from "./select-context.js";
 
@@ -65,6 +70,7 @@ export function filterTriggerKeyDown(select: SelectStore<LynxTypes>, event: Lynx
 	const facts = keyFactsOf(event);
 	const isArrow = facts.key === "ArrowUp" || facts.key === "ArrowDown";
 	if (!isArrow && !isTypingKey(facts)) return false;
+	takeKey(event);
 	lynxPlatform.focus.focus(input);
 	if (isArrow) {
 		selectFilterAction(select, "navigate", event);

@@ -3,15 +3,18 @@
   The text field of the number field. Renders an `<input>` element.
 -->
 <script lang="ts">
+	import { isTypingKey } from "@sohedra/primitives-core/foundation/filter";
 	import { systemInfo, type LynxElements, type LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 	import { attachFocusTarget, FormContext, useFieldInput } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
 		isPhone,
+		keyFactsOf,
 		lynxPlatform,
 		Part,
 		type Props,
+		takeKey,
 		useFocusRecord,
 	} from "../../foundation/kernel/index.js";
 	import { numberFieldStateMapping } from "./number-field-attributes.js";
@@ -72,8 +75,9 @@
 	/** The keys that step, on a desktop. Lynx can't keep the others out of the text. */
 	function onkeydown(event: LynxKeyEvent) {
 		const target = { text: numberField.inputValue, selectionStart: null, selectionEnd: null };
-		const { key, shiftKey, ctrlKey, altKey, metaKey } = event;
-		entry.keyDown({ key, shiftKey, ctrlKey, altKey, metaKey, composing: false }, target, event);
+		const facts = keyFactsOf(event);
+		// What is typed is the text's.
+		if (entry.keyDown(facts, target, event) || isTypingKey(facts)) takeKey(event);
 	}
 
 	const attachments = attachmentProps(

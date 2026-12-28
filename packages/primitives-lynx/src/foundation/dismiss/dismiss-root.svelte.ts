@@ -1,13 +1,13 @@
-import { page, type LynxTouchEvent } from "@sohedra/svelte-lynx";
+import { page, type LynxKeyEvent, type LynxTouchEvent } from "@sohedra/svelte-lynx";
 import { on } from "svelte/events";
 
-import { sameTap } from "../kernel/index.js";
+import { isKeyTaken, isPhone, sameEvent } from "../kernel/index.js";
 import { closeRequests } from "./dismiss-close-request.js";
 import type { DismissRootFixed, DismissRootView } from "./dismiss-types.js";
 
 /**
  * The Root's side of dismissal: while the popup is open, tells its dismissal of every tap on the
- * page and of every close request. `fixed.dismissible` is the kind's own test of a press. Call it once, while the Root initialises.
+ * page, of every close request and of a desktop's Escape. `fixed.dismissible` is the kind's own test of a press. Call it once, while the Root initialises.
  */
 export function useDismissRoot(popup: DismissRootView, fixed: DismissRootFixed = {}): void {
 	const enabled = $derived(popup.dismiss.enabled);
@@ -17,8 +17,8 @@ export function useDismissRoot(popup: DismissRootView, fixed: DismissRootFixed =
 	function claimTap(event: LynxTouchEvent) {
 		const isOwn =
 			popup.popupElement?.contains(event.target) || fixed.dismissible?.(event) === false;
-		seen = { tap: sameTap(event), isOwn };
-		popup.dismiss.claimPress(sameTap(event), event.target);
+		seen = { tap: sameEvent(event), isOwn };
+		popup.dismiss.claimPress(sameEvent(event), event.target);
 	}
 
 	// While open, every tap on the page reaches its dismissal at the page's root: claimed on the way
@@ -27,7 +27,7 @@ export function useDismissRoot(popup: DismissRootView, fixed: DismissRootFixed =
 		if (!popup.open || !enabled) return;
 		const offClaim = on(page, "tap", claimTap, { capture: true });
 		const offPress = on(page, "tap", (event: LynxTouchEvent) => {
-			const tap = sameTap(event);
+			const tap = sameEvent(event);
 			// A phone has drawn by now what the tap changed. One that wasn't seen on its way down opened the
 			// popup, and what one landed on may be gone.
 			if (seen?.tap !== tap) return;
@@ -54,6 +54,25 @@ export function useDismissRoot(popup: DismissRootView, fixed: DismissRootFixed =
 		if (!popup.open || !enabled) return;
 		const offClaim = closeRequests.on("claim", (event) => popup.dismiss.claimEscape(event));
 		const offAnswer = closeRequests.on("answer", (event) => popup.dismiss.pageEscape(event));
+		return () => {
+			offClaim();
+			offAnswer();
+		};
+	});
+
+	// A phone sends the page no key.
+	if (isPhone()) return;
+	// While open, every popup claims an Escape before any answers it, whatever has the focus.
+	$effect(() => {
+		if (!popup.open || !enabled) return;
+		const claim = (event: LynxKeyEvent) => {
+			if (event.key === "Escape") popup.dismiss.claimEscape(sameEvent(event));
+		};
+		const answer = (event: LynxKeyEvent) => {
+			if (event.key === "Escape" && !isKeyTaken(event)) popup.dismiss.pageEscape(sameEvent(event));
+		};
+		const offClaim = on(page, "keydown", claim, { capture: true });
+		const offAnswer = on(page, "keydown", answer);
 		return () => {
 			offClaim();
 			offAnswer();

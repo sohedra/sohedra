@@ -19,7 +19,7 @@ let pressedPopup: ListTriggerPressView["popup"] | null = $state.raw(null);
 /** Drops the end of a press that waits for its tap. */
 let cancelEnd: (() => void) | null = null;
 
-/** Whether the mouse press on its way began on the trigger of `popup`, which has answered it, up to its tap. */
+/** Whether the mouse press on its way began on the trigger of `popup`, up to its tap: the press was its answer. */
 export const isTriggerPress = (popup: ListTriggerPressView["popup"]): boolean =>
 	pressedPopup === popup;
 
@@ -96,14 +96,19 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 	});
 
 	return {
+		// Before the app's own `onmousedown`, which may keep the press, and with it its tap, from opening.
+		onmousedowncapture(event: LynxMouseEvent) {
+			if ((event.buttons & MAIN_BUTTON) === 0) return;
+			isDown = true;
+			isOpening = false;
+			pressedPopup = view.popup;
+		},
 		onmousedown(event: LynxMouseEvent) {
 			const { popup, triggerElement } = view;
-			if ((event.buttons & MAIN_BUTTON) === 0 || !triggerElement) return;
+			if (!isDown || !triggerElement) return;
 			const isAnchor = popup.anchorElement === triggerElement;
 			const next = view.pressOpen({ press: "mousedown", isAnchor });
 			if (next === null) return;
-			isDown = true;
-			pressedPopup = popup;
 			isOpening = next && !popup.open;
 			if (!popup.open) popup.setOpenMethod("mouse");
 			popup.setOpen(next, createChangeEventDetails(REASONS.triggerPress, event, triggerElement), {

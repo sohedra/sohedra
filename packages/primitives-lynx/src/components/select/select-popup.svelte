@@ -16,7 +16,7 @@
 	import { popupTransitionStateMapping, usePopupElement } from "../../foundation/popup/index.js";
 	import { SelectPositionerContext, SelectRootContext } from "./select-context.js";
 	import { filterPopupMouseMove } from "./select-filter.js";
-	import { closeOnEscape, selectKeyDown } from "./select-keys.js";
+	import { selectKeyDown } from "./select-keys.js";
 	import type { SelectPopupProps } from "./select-types.js";
 
 	// 1. Props
@@ -66,17 +66,16 @@
 		: {
 				focusable: true,
 				onfocus: focusInput,
-				onkeydown: filter ? closeOnEscape : selectKeyDown(select),
-				...(filter && onMouseMove(onmove)),
+				...(filter ? onMouseMove(onmove) : { onkeydown: selectKeyDown(select) }),
 			};
 </script>
 
 <!-- No higher than the room for it, which a Select.List in it gives way to. Visible overflow, so the
-     arrow shows past the popup's edge. A press in a filterable one leaves the input its focus, and a
-     phone its keyboard. -->
+     arrow shows past the popup's edge. A press leaves the focus where it is: on a desktop for the keys
+     to go on, and on a phone a filterable one's keyboard open. -->
 <Part
 	bind:ref
-	ignore-focus={filter ? true : undefined}
+	ignore-focus={filter || !isPhone() ? true : undefined}
 	state={select.popupState(positioner)}
 	attrs={popupTransitionStateMapping}
 	style="display: flex; flex-direction: column; max-height: var(--available-height); overflow: visible"

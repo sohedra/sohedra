@@ -1,7 +1,7 @@
 import type { ListFocus, ListKeyResult } from "@sohedra/primitives-core/foundation/list";
 import type { LynxElement, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
-import { keyFactsOf, lynxPlatform, type LynxTypes } from "../kernel/index.js";
+import { keyFactsOf, lynxPlatform, type LynxTypes, takeKey } from "../kernel/index.js";
 import type { ListView } from "./list-types.js";
 
 /**
@@ -25,8 +25,9 @@ export function scrollToStart(list: LynxElement | null): void {
 	list?.invoke("scrollTo", { index: 0, smooth: false }).catch(() => {});
 }
 
-/** Applies what a key on the list returned: moves focus where it says. */
-function applyKeyResult(store: ListView, result: ListKeyResult<LynxTypes>) {
+/** Applies what a key on the list returned: takes the key, then moves focus where it says. */
+function applyKeyResult(store: ListView, result: ListKeyResult<LynxTypes>, event: LynxKeyEvent) {
+	if (result.stop) takeKey(event);
 	const { focus } = result;
 	const moveTo = (element: LynxElement | null) => {
 		if (element) lynxPlatform.focus.focus(element);
@@ -49,7 +50,7 @@ export function listTriggerKeyDown(
 	event: LynxKeyEvent,
 ): boolean {
 	const result = store.listNavigation.triggerKeyDown(keyFactsOf(event), { trigger }, event);
-	applyKeyResult(store, result);
+	applyKeyResult(store, result, event);
 	return result.stop;
 }
 
@@ -59,5 +60,5 @@ export function listPopupKeyDown(store: ListView, event: LynxKeyEvent): void {
 	if (!element) return;
 	const facts = { element, onPopupFocusElement: true, targetInPopup: true };
 	const result = store.listNavigation.popupKeyDown(keyFactsOf(event), facts, event);
-	applyKeyResult(store, result);
+	applyKeyResult(store, result, event);
 }

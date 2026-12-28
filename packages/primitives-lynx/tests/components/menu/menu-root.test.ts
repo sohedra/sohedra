@@ -54,6 +54,16 @@ describe("Menu.Root", () => {
 		]);
 	});
 
+	it("closes on a desktop's Escape", async () => {
+		const log: string[] = [];
+		await render(MenuDemo, {
+			systemInfo: { platform: "macOS" },
+			props: { log, defaultOpen: true },
+		});
+		await fireEvent(byId("Cut"), "keydown", { key: "Escape" });
+		expect(log).toEqual(["false:escape-key"]);
+	});
+
 	it("opens nothing while it is disabled", async () => {
 		const log = await draw({ disabled: true });
 		await tap("trigger");

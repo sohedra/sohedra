@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { drawSelect } from "../../kit/kit-select.svelte.js";
 import SelectApp from "./fixtures/select-app.svelte";
+import SelectClearable from "./fixtures/select-clearable.svelte";
 import SelectEnabledInEffect from "./fixtures/select-enabled-in-effect.svelte";
 import SelectPlaced from "./fixtures/select-placed.svelte";
 
@@ -110,6 +111,48 @@ describe("Select.Trigger", () => {
 			expect(listed()).not.toBeNull();
 			await click("trigger");
 			expect(listed()).toBeNull();
+		});
+	});
+
+	describe("a button in it", () => {
+		it("hears its click, as the trigger does", async () => {
+			const { log, click, label, listed } = await drawSelect(SelectClearable, {});
+			await click("clear");
+			expect(log).toEqual(["true:trigger-press", "cleared"]);
+			expect(label()).toContain("Any");
+			expect(listed()).toEqual(["gala", "fuji"]);
+		});
+
+		it("also hears one during which the mouse moves in it", async () => {
+			const { log, act, mouse, boxOf } = await drawSelect(SelectClearable, {});
+			const [x, y] = boxOf("clear");
+			await act(() => mouse.pressDown(x, y));
+			await act(() => mouse.moveTo(x + 1, y));
+			await act(() => mouse.release(x + 1, y));
+			expect(log).toEqual(["true:trigger-press", "cleared"]);
+		});
+
+		it("isn't pressed by a press that is dragged from it to an item, which is chosen", async () => {
+			const { log, act, mouse, boxOf, label } = await drawSelect(SelectClearable, {});
+			const [x, y] = boxOf("clear");
+			const [itemX, itemY] = [boxOf("trigger")[0] + 1, y + 2];
+			await act(() => mouse.pressDown(x + 1, y));
+			for (const row of [y + 1, itemY]) {
+				await act(() => mouse.moveTo(itemX, row));
+			}
+			await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+			await act(() => mouse.release(itemX, itemY));
+			expect(label()).toContain("fuji");
+			expect(log).toEqual(["true:trigger-press", "false:item-press"]);
+		});
+
+		it("takes the opening back when a press on it is released outside", async () => {
+			const { log, act, mouse, boxOf } = await drawSelect(SelectClearable, {});
+			const [x, y] = boxOf("clear");
+			await act(() => mouse.pressDown(x + 1, y));
+			await act(() => mouse.moveTo(35, 18));
+			await act(() => mouse.release(35, 18));
+			expect(log).toEqual(["true:trigger-press", "false:cancel-open"]);
 		});
 	});
 

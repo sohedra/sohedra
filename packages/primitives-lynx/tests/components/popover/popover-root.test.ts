@@ -83,6 +83,21 @@ function overlayOf(element: ScreenElement): ScreenElement {
 	return at!;
 }
 
+describe("Popover.Root on a desktop", () => {
+	it("closes on Escape, the nested one first", async () => {
+		const onOpenChange = vi.fn();
+		await render(PopoverDemo, { systemInfo: { platform: "macOS" }, props: { onOpenChange } });
+		const state = screen.getByTestId("state");
+		await userEvent.tap(screen.getByTestId("outer-trigger"));
+		await userEvent.tap(screen.getByTestId("inner-trigger"));
+		await fireEvent(screen.getByTestId("inner-content"), "keydown", { key: "Escape" });
+		expect(state).toHaveTextContent("outer open, inner closed");
+		await fireEvent(screen.getByTestId("inner-trigger"), "keydown", { key: "Escape" });
+		expect(state).toHaveTextContent("outer closed, inner closed");
+		expect(onOpenChange.mock.lastCall?.[1].reason).toBe("escape-key");
+	});
+});
+
 describe("Popover.Root, asked to close as Android's Back asks", () => {
 	it("closes, and says why", async () => {
 		const onOpenChange = vi.fn();

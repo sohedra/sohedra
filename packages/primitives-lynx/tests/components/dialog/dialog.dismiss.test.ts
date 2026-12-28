@@ -60,6 +60,23 @@ describe("Dialog", () => {
 		]);
 	});
 
+	it("closes one at a time on a desktop's Escape, from the top", async () => {
+		const log: string[] = [];
+		await render(DialogDemo, {
+			systemInfo: { platform: "macOS" },
+			props: { log, defaultOpen: true },
+		});
+		const escape = (id: string) => fireEvent(screen.getByTestId(id), "keydown", { key: "Escape" });
+		await userEvent.tap(screen.getByTestId("inner-trigger"));
+		await escape("inner-close");
+		await escape("inner-trigger");
+		expect(log).toEqual([
+			"inner:true:trigger-press",
+			"inner:false:escape-key",
+			"outer:false:escape-key",
+		]);
+	});
+
 	it("draws a nested dialog's backdrop only when it is forced to", async () => {
 		const plain = await draw({ defaultOpen: true });
 		await plain.press("inner-trigger");

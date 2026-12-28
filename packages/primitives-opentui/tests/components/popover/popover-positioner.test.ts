@@ -81,6 +81,16 @@ describe("Popover.Positioner", () => {
 		expect([...drawnAt]).toEqual([1]);
 	});
 
+	it("places it again when the trigger moves", async () => {
+		const popover = await drawPopover({ triggerLeft: 12 });
+		await popover.click(12, 2);
+		popover.setup.renderer.root.findDescendantById("demo-trigger")!.top = 4;
+		expect(rows(await popover.frame(), 4, 5)).toEqual([
+			"            [Open]",
+			"          pop:bottom",
+		]);
+	});
+
 	it("places it again when the screen resizes", async () => {
 		const popover = await drawPopover({ side: "right", triggerLeft: 12 });
 		await popover.click(12, 2);

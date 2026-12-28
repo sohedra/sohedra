@@ -181,11 +181,33 @@ describe("Select.Positioner", () => {
 			expect(at()).toEqual([20, 5]);
 		});
 
+		it("once its trigger moves", async () => {
+			const { props, act, at } = await drawPlaced();
+			props.top = 7;
+			await act();
+			expect(at()).toEqual([15, 8]);
+			props.left = 20;
+			await act();
+			expect(at()).toEqual([19, 8]);
+		});
+
+		it("once the page is scrolled", async () => {
+			const { act, find, focus, press, boxOf } = await drawSelect(SelectScrolled, {
+				modal: false,
+			});
+			await focus("trigger");
+			await press("Enter");
+			expect([boxOf("trigger")[1], boxOf("popup")[1]]).toEqual([3, 2]);
+			await act(() => ((find("page") as ScrollBoxRenderable).scrollTop = 1));
+			expect([boxOf("trigger")[1], boxOf("popup")[1]]).toEqual([2, 1]);
+		});
+
 		it("doesn't with `disableAnchorTracking`", async () => {
 			const { props, act, at } = await drawPlaced({
 				positioner: { align: "end", disableAnchorTracking: true },
 			});
 			props.width = 12;
+			props.top = 7;
 			await act();
 			expect(at()).toEqual([14, 5]);
 		});

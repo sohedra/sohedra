@@ -59,8 +59,8 @@ export interface PageRect {
 	readonly height: number;
 }
 
-/** A tap as the binding hands it to one listener: a copy of its own. */
-export interface SentTap {
+/** An event as the binding hands it to one listener: a copy of its own. */
+export interface SentEvent {
 	readonly type: string;
 	readonly timestamp: number;
 	readonly target: { readonly uid?: unknown } | null;

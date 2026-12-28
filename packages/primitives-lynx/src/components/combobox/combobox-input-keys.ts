@@ -5,7 +5,12 @@ import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foun
 import type { LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 import type { PressEvent } from "../../foundation/button/index.js";
-import { keyFactsOf, lynxPlatform, type LynxTypes } from "../../foundation/kernel/index.js";
+import {
+	keyFactsOf,
+	lynxPlatform,
+	type LynxTypes,
+	takeKey,
+} from "../../foundation/kernel/index.js";
 import { pressItem } from "../../foundation/list/index.js";
 import { readMove } from "../../foundation/move/index.js";
 import type { ComboboxInputKeyFacts } from "./combobox-types.js";
@@ -40,7 +45,7 @@ export function comboboxInputKeyDown(
 		return;
 	}
 	if (key.key === "Escape") {
-		editing.escape(key, text, event);
+		if (editing.escape(key, text, event)) takeKey(event);
 		return;
 	}
 	if (key.key === "Backspace") {
