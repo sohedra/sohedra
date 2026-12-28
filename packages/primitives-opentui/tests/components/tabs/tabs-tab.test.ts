@@ -26,6 +26,16 @@ describe("Tabs.Tab", () => {
 		expect(await tabs.frame()).toBe("One Two Three\nfirst panel");
 	});
 
+	it("activates on an arrow after another button was pressed on it and released elsewhere", async () => {
+		const tabs = await drawTabs({ activateOnFocus: true });
+		const { mockMouse, mockInput } = tabs.setup;
+		await mockMouse.moveTo(9, 0);
+		await mockMouse.drag(9, 0, 20, 4, MouseButton.RIGHT);
+		await mockMouse.click(0, 0);
+		mockInput.pressArrow("left");
+		expect(await tabs.frame()).toBe("One Two Three\nthird panel");
+	});
+
 	it("activates on Enter and on Space, once focused", async () => {
 		const tabs = await drawTabs();
 		await tabs.setup.mockMouse.click(9, 0);

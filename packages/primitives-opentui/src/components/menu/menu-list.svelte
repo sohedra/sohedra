@@ -46,5 +46,6 @@
 	focusable={false}
 	flexShrink={GIVES_WAY}
 	onMouseDown={(event) => filter && event.preventDefault()}
+	onMouseMove={filter?.modality.pointer}
 	user={rest}
 />

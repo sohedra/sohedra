@@ -9,26 +9,24 @@
 
 <script lang="ts">
 	import type { KeyEvent } from "@opentui/core";
-	import {
-		createChangeEventDetails,
-		makeEventPreventable,
-		REASONS,
-		sohedraId,
-	} from "@sohedra/primitives-core/foundation/kernel";
+	import { makeEventPreventable, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { useTriggerRegistration } from "@sohedra/primitives-core/foundation/popup";
 	import { SelectTriggerStore } from "@sohedra/primitives-core/select";
 
-	import { useButton, type PressEvent } from "../../foundation/button/index.js";
+	import { useButton } from "../../foundation/button/index.js";
 	import { typeaheadKeyDown } from "../../foundation/collection/index.js";
 	import { attachFocusTarget, useFieldInput } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
+		mergePropsN,
 		Part,
 		type OpenTUITypes,
 		usePlatform,
 	} from "../../foundation/kernel/index.js";
-	import { listTriggerKeyDown } from "../../foundation/list/index.js";
+	import { listTriggerKeyDown, useListTriggerPress } from "../../foundation/list/index.js";
 	import { SelectRootContext } from "./select-context.js";
+	import { selectDragProps } from "./select-drag.js";
+	import { filterTriggerKeyDown } from "./select-filter.js";
 	import type { SelectTriggerProps } from "./select-types.js";
 
 	// 1. Props
@@ -57,6 +55,14 @@
 		data: NO_PAYLOAD,
 	}));
 	const button = useButton(() => ({ disabled: trigger.disabled }));
+	const press = useListTriggerPress({
+		popup: select.popup,
+		get triggerElement() {
+			return select.triggerElement;
+		},
+		pressOpen: (press) => trigger.pressOpen(press),
+		releasePress: trigger.releasePress,
+	});
 	const { focus, events } = usePlatform();
 	const { selection } = select;
 	const attachInput = useFieldInput(
@@ -80,6 +86,7 @@
 	function onKeyDown(event: KeyEvent) {
 		const element = select.triggerElement;
 		if (trigger.disabled || !element) return;
+		if (filterTriggerKeyDown(select, event)) return;
 		// Typing on a closed select chooses an item.
 		if (typeaheadKeyDown(select, event)) {
 			// A Space in the name presses nothing.
@@ -87,18 +94,6 @@
 			return;
 		}
 		listTriggerKeyDown(select, element, event);
-	}
-	function onPress(event: PressEvent) {
-		const { popup, triggerElement } = select;
-		const isAnchor = popup.anchorElement === triggerElement;
-		const next = trigger.pressOpen({ press: "click", isAnchor });
-		if (next === null || !triggerElement) return;
-		const isKey = "name" in event;
-		if (!popup.open) popup.setOpenMethod(isKey ? "keyboard" : "mouse");
-		popup.setOpen(next, createChangeEventDetails(REASONS.triggerPress, event, triggerElement), {
-			eventType: "click",
-			keyboardClick: isKey,
-		});
 	}
 	// The trigger anchors the popup and is the element a form focuses for the select.
 	const attachments = attachmentProps(
@@ -119,10 +114,8 @@
 		select.triggerFocused(events.none());
 		select.listNavigation.triggerFocus(events.none());
 	}}
-	onMouseDown={() => select.listNavigation.triggerPointer(false)}
-	{...attachments}
+	{...mergePropsN([selectDragProps(select), press, attachments])}
 	id={trigger.id}
-	{onPress}
 	user={rest}
 	after={button.after}
 />

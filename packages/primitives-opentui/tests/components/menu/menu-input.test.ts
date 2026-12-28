@@ -242,6 +242,15 @@ describe("Menu.Input", () => {
 		expect(await moveTo("Crop")).toBe("input");
 	});
 
+	it("says again that it is highlighted once the mouse moves over the list", async () => {
+		const { openByKey, arrow, moveTo, isShown } = await draw();
+		await openByKey();
+		await arrow("down");
+		expect(isShown("field is highlighted")).toBe(false);
+		await moveTo("Crop");
+		expect(isShown("field is highlighted")).toBe(true);
+	});
+
 	it("throws outside a Menu.FilterProvider", async () => {
 		const { Menu } = await import("../../../src/index.js");
 		await expect(drawnText(Menu.Input, {})).rejects.toThrow(/Menu\.FilterProvider/);

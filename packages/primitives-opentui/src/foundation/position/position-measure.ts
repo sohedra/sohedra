@@ -20,10 +20,14 @@ function screenBox(element: OpenTUIElement): Box {
 const anchorBox = (anchor: PositionerAnchor): Box =>
 	"cursorBox" in anchor ? anchor.cursorBox : screenBox(anchor);
 
-/** The measure of one placement on `renderer`'s screen, with the popup's `arrow`, if it has one. */
+/**
+ * The measure of one placement on `renderer`'s screen, with the popup's `arrow`, if it has one. `rtl`:
+ * whether the app reads right to left.
+ */
 export function positionMeasure(
 	renderer: CliRenderer,
 	arrow: OpenTUIElement | null,
+	rtl: boolean,
 ): PositionMeasure {
 	const screen: Box = { x: 0, y: 0, width: renderer.width, height: renderer.height };
 	return {
@@ -36,6 +40,8 @@ export function positionMeasure(
 			return { width, height };
 		},
 		getClippingRect: () => screen,
+		// Swaps `start` and `end` above and below the anchor.
+		isRTL: () => rtl,
 		// Cells are whole: a popup that just fits, fits.
 		flipBias: 0,
 		arrow: measuredArrow(arrow && screenBox(arrow)),

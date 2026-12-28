@@ -26,9 +26,8 @@ export function useFieldInput(
 					return facts.mismatch?.();
 				},
 			});
-			const releaseLabel = store.labelable.pressClaim.claim(store, () => {
-				if (!store.disabled) facts.focus(element);
-			});
+			// OpenTUI gives a disabled control no focus.
+			const releaseLabel = store.labelable.pressClaim.claim(store, () => facts.focus(element));
 			const releaseReset = form.events.on("reset", store.reset);
 			return () => {
 				releaseInput();

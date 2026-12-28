@@ -121,7 +121,8 @@
 				select.selection.link.focus();
 			} else {
 				select.typeaheadFocusOut(false);
-				select.triggerBlurred();
+				// A close by Tab has already ended it.
+				if (select.field.state.focused) select.triggerBlurred();
 			}
 		},
 		{ lazy: true },

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { drawnText } from "../../kit/kit-app.js";
 import MenuDemo from "./fixtures/menu-demo.svelte";
 import MenuDetached from "./fixtures/menu-detached.svelte";
+import MenuWithSlider from "./fixtures/menu-with-slider.svelte";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -130,6 +131,42 @@ describe("Menu.Root", () => {
 		await mouse.moveTo(40, 20);
 		await frame();
 		expect(await focused()).toBe("popup");
+	});
+
+	it("highlights the item a held button is dragged onto", async () => {
+		const { click, mouse, moveTo, find, focused } = await draw();
+		await click("trigger");
+		await mouse.pressDown(find("Cut")!.x, find("Cut")!.y);
+		await moveTo("Copy");
+		expect(await focused()).toBe("Copy");
+	});
+
+	it("presses no item with a press that is dragged from one to another", async () => {
+		const { log, click, mouse, find, frame } = await draw();
+		await click("trigger");
+		const { x, y } = find("Cut")!;
+		await mouse.drag(x, y, find("Copy")!.x, find("Copy")!.y);
+		await frame();
+		expect(log).toEqual(["true:trigger-press"]);
+		expect(find("popup")).toBeDefined();
+	});
+
+	it("lets a button in an item hear its click before the item does", async () => {
+		const { log, click } = await draw({ isRemovable: true });
+		await click("trigger");
+		await click("remove Cut");
+		expect(log).toEqual(["true:trigger-press", "remove Cut", "Cut", "false:item-press"]);
+	});
+
+	it("lets a slider in an item keep the mouse that is dragged off the item", async () => {
+		const { setup, frame } = await drawnText(MenuWithSlider, {});
+		const { renderer, mockMouse: mouse } = setup;
+		await frame();
+		const { x, y } = renderer.root.findDescendantById("control")!;
+		await mouse.pressDown(x, y);
+		await mouse.moveTo(x + 3, y + 1);
+		await mouse.moveTo(x + 5, y + 1);
+		expect(await frame()).toMatch(/^50$/m);
 	});
 
 	it("highlights nothing under the mouse with `highlightItemOnHover={false}`", async () => {

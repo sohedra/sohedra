@@ -14,6 +14,7 @@
 		names = ["Copy", "Cut", "Paste", "Delete"],
 		item = {},
 		trigger = {},
+		isRemovable = false,
 		isList = false,
 		popup = {},
 		isBackdrop = true,
@@ -23,6 +24,8 @@
 		names?: string[];
 		item?: MenuItemProps;
 		trigger?: MenuTriggerProps;
+		/** Whether each item has a button in it. */
+		isRemovable?: boolean;
 		/** Whether the items are in a Menu.List. */
 		isList?: boolean;
 		popup?: MenuPopupProps;
@@ -37,7 +40,11 @@
 			label={undefined}
 			disabled={name === "Paste"}
 			onPress={() => void log.push(name)}
-			{...item}><text>{name}</text></Menu.Item
+			{...item}
+			><text>{name}</text>{#if isRemovable}<Button
+					id={`remove ${name}`}
+					onPress={() => void log.push(`remove ${name}`)}><text>[x]</text></Button
+				>{/if}</Menu.Item
 		>
 	{/each}
 {/snippet}

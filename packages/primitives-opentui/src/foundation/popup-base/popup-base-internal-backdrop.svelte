@@ -4,7 +4,7 @@
   under it. It draws nothing. With a `cutout`, it is the four boxes around that element.
 -->
 <script lang="ts">
-	import type { Renderable } from "@opentui/core";
+	import type { MouseEvent, Renderable } from "@opentui/core";
 	import { useRenderer, useTerminal } from "@sohedra/svelte-opentui";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 	import { untrack } from "svelte";
@@ -14,11 +14,14 @@
 	let {
 		attach,
 		cutout = null,
+		onMouseDown,
 	}: {
 		/** For a popup whose dismissal looks for a press on it. */
 		attach?: ElementAttachment | undefined;
 		/** What still takes the mouse: the menubar of an open menu. */
 		cutout?: OpenTUIElement | null | undefined;
+		/** Hears a press on it. */
+		onMouseDown?: ((event: MouseEvent) => void) | undefined;
 	} = $props();
 
 	const terminal = useTerminal();
@@ -58,5 +61,5 @@
 </script>
 
 {#each boxes as box, index (index)}
-	<box position="absolute" {...box} {...attachment}></box>
+	<box position="absolute" {...box} {onMouseDown} {...attachment}></box>
 {/each}

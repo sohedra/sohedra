@@ -1,6 +1,7 @@
 // useButton in the terminal: a click that ends on the box presses it, and so do Enter and Space,
 // the user's onPress before the part's; a disabled one hears none of them.
 import { KeyEvent } from "@opentui/core";
+import { MouseButtons } from "@opentui/core/testing";
 import { describe, expect, it } from "vitest";
 
 import { drawn } from "../../kit/kit-app.js";
@@ -53,6 +54,13 @@ describe("useButton", () => {
 		expect(heard).toEqual(["down", "user", "own"]);
 		await setup.mockMouse.drag(4, 1, 0, 0);
 		expect(heard.slice(3)).toEqual(["down", "user", "own"]);
+	});
+
+	it("doesn't press when the press began with another button", async () => {
+		const { setup, heard } = await draw();
+		await setup.mockMouse.pressDown(1, 1, MouseButtons.RIGHT);
+		await setup.mockMouse.release(1, 1, MouseButtons.LEFT);
+		expect(heard).toEqual(["down"]);
 	});
 
 	it("forgets a press that ended beside it unseen", async () => {

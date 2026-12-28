@@ -6,6 +6,7 @@
   position.
 -->
 <script lang="ts" generics="State extends object">
+	import type { MouseEvent } from "@opentui/core";
 	import {
 		initialPosition,
 		type LazyFlip,
@@ -55,6 +56,8 @@
 		backdrop?: boolean | undefined;
 		/** What the internal backdrop leaves out: a menubar, which still takes the mouse. */
 		backdropCutout?: OpenTUIElement | null | undefined;
+		/** Hears a press on the internal backdrop. */
+		onBackdropPress?: ((event: MouseEvent) => void) | undefined;
 		ref?: OpenTUIElement | null | undefined;
 		user: PartUserProps<State> & AnchoredPositionerPlacement;
 	}
@@ -72,6 +75,7 @@
 		defaultAnchor,
 		backdrop = false,
 		backdropCutout,
+		onBackdropPress,
 		ref = $bindable(null),
 		user,
 	}: Props = $props();
@@ -154,7 +158,7 @@
 	});
 </script>
 
-{#if backdrop}<PopupInternalBackdrop cutout={backdropCutout} />{/if}
+{#if backdrop}<PopupInternalBackdrop cutout={backdropCutout} onMouseDown={onBackdropPress} />{/if}
 <Part
 	bind:ref
 	state={stateOf(positioner)}

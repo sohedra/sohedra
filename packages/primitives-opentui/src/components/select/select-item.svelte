@@ -3,8 +3,7 @@
   An individual option in the select's popup. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import type { KeyEvent, Renderable } from "@opentui/core";
-	import { makeEventPreventable } from "@sohedra/primitives-core/foundation/kernel";
+	import type { KeyEvent, MouseEvent, Renderable } from "@opentui/core";
 	import { SelectItemStore } from "@sohedra/primitives-core/select";
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
@@ -17,9 +16,9 @@
 		Part,
 		type OpenTUITypes,
 	} from "../../foundation/kernel/index.js";
-	import { useItemPress, useListItem } from "../../foundation/list/index.js";
+	import { pressItem, useItemPress, useListItem } from "../../foundation/list/index.js";
 	import { SelectGroupContext, SelectItemContext, SelectRootContext } from "./select-context.js";
-	import { selectKeyDown } from "./select-keys.js";
+	import { selectDragProps } from "./select-drag.js";
 	import type { SelectItemProps } from "./select-types.js";
 
 	// 1. Props
@@ -52,6 +51,7 @@
 		disabled: item.disabled,
 		focusableWhenDisabled: true,
 		composite: true,
+		item: true,
 	}));
 
 	const itemPress = useItemPress(() => ({ disabled: item.disabled }));
@@ -63,11 +63,9 @@
 		text: () => label ?? shownText(),
 		group: SelectGroupContext.getOr(null),
 	});
-	const keyDown = selectKeyDown(select);
 	const onKeyDown = (event: KeyEvent) => {
 		// A Space typed while typing a name doesn't press the item.
-		if (item.keyDown(keyFactsOf(event).key)) makeEventPreventable(event).preventSohedraHandler();
-		keyDown(event);
+		if (item.keyDown(keyFactsOf(event).key)) event.preventDefault();
 	};
 	function onPress(event: PressEvent) {
 		const isKey = "name" in event;
@@ -75,9 +73,18 @@
 		if (!isKey) item.pressStarted("mouse");
 		item.press({ virtual: isKey, pointer: !isKey, keyboardClick: isKey }, event);
 	}
+	/** A press that began on the trigger or on another item was released on this one: it is a click. */
+	function onMouseDrop(event: MouseEvent) {
+		const { element } = item.entry;
+		if (!element || !item.released()) return;
+		element.focus();
+		pressItem(element, event);
+		item.releaseHandled();
+	}
 	const own = mergePropsN([
 		listItem.props,
-		{ onKeyDown: filter ? undefined : onKeyDown, onPress },
+		selectDragProps(select),
+		{ onKeyDown: filter ? undefined : onKeyDown, onMouseDrop, onPress },
 		attachmentProps(listItem.attach, itemPress.attach),
 	]);
 </script>
@@ -88,6 +95,6 @@
 		state={item.state}
 		{...own}
 		user={rest}
-		after={filter ? [itemPress.after, button.after, { focusable: false }] : button.after}
+		after={[itemPress.after, button.after, filter ? { focusable: false } : undefined]}
 	/>
 {/if}

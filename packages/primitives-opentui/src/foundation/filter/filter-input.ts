@@ -63,6 +63,7 @@ export function useFilterInput(
 				onInput,
 				onKeyDown,
 				onMouseDown: filter.modality.pointer,
+				onMouseMove: filter.modality.pointer,
 				onFocus: () => filter.inputFocused(false, false),
 				onBlur: filter.modality.blurred,
 				...attachments,

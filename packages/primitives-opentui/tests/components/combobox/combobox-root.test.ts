@@ -43,6 +43,15 @@ async function draw(props: Record<string, unknown> = {}) {
 			await wait(60);
 			return focused();
 		},
+		drag: async (from: string, to: string) => {
+			await mouse.pressDown(find(from)!.x, find(from)!.y);
+			await mouse.moveTo(find(to)!.x, find(to)!.y);
+			return focused();
+		},
+		release: async (id: string) => {
+			await mouse.release(find(id)!.x, find(id)!.y);
+			return focused();
+		},
 		click: async (id: string) => {
 			const { x, y } = find(id)!;
 			await mouse.click(x, y);
@@ -60,6 +69,43 @@ describe("Combobox.Root", () => {
 		expect(log).toEqual(["true:input-press", '"Berlin":item-press', "false:item-press"]);
 		expect(shown()).toBe("Berlin");
 		expect(isShown("popup")).toBe(false);
+	});
+
+	it("highlights the item a held button is dragged onto, which Enter then takes", async () => {
+		const { click, drag, enter, shown } = await draw();
+		await click("input");
+		expect(await drag("Athens", "Bologna")).toBe("input");
+		await enter();
+		expect(shown()).toBe("Bologna");
+	});
+
+	it("takes the item a held button is dragged onto once it goes up there", async () => {
+		const { log, click, drag, release, shown } = await draw();
+		await click("input");
+		await drag("Ankara", "Bologna");
+		await release("Bologna");
+		expect(log).toEqual(["true:input-press", '"Bologna":item-press', "false:item-press"]);
+		expect(shown()).toBe("Bologna");
+	});
+
+	it("takes nothing once a held button that was dragged over an item goes up beside them", async () => {
+		const { log, click, drag, release } = await draw();
+		await click("input");
+		await drag("Ankara", "Bologna");
+		await release("popup");
+		expect(log).toEqual(["true:input-press"]);
+	});
+
+	it("lets a button in an item hear its click before the item does", async () => {
+		const { log, click } = await draw({ isRemovable: true });
+		await click("input");
+		await click("remove Berlin");
+		expect(log).toEqual([
+			"true:input-press",
+			"remove Berlin",
+			'"Berlin":item-press',
+			"false:item-press",
+		]);
 	});
 
 	it("lists what is typed, whatever its case and accents, and takes one on Enter", async () => {

@@ -3,10 +3,15 @@
   A container for the select's items. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import { Part } from "../../foundation/kernel/index.js";
+	import type { KeyEvent } from "@opentui/core";
+	import { warn } from "@sohedra/primitives-core/foundation/kernel";
+
+	import { Part, usePlatform } from "../../foundation/kernel/index.js";
+	import { useListPopupKeys } from "../../foundation/list/index.js";
 	import { usePopupElement } from "../../foundation/popup/index.js";
 	import { SelectPositionerContext, SelectRootContext } from "./select-context.js";
-	import { selectKeyDown } from "./select-keys.js";
+	import { filterPopupMouseMove } from "./select-filter.js";
+	import { selectPopupKeyDown } from "./select-keys.js";
 	import type { SelectPopupProps } from "./select-types.js";
 
 	// 1. Props
@@ -18,11 +23,32 @@
 
 	// 3. Shared behaviours
 	const { filter } = select;
-	// The selected item takes focus itself, if there is one. A filterable popup's input has focus.
 	const element = usePopupElement(select.popup, () => ({
-		initialFocus: filter ? filter.inputElement : select.selectedIndex === null ? undefined : false,
+		initialFocus: filter?.inputElement,
 		finalFocus,
 	}));
+	useListPopupKeys(() => (select.popup.open ? select.popup.popupElement : null));
+
+	// 4. Own wiring
+	const platform = usePlatform();
+	function onKeyDown(event: KeyEvent) {
+		// A filterable select's input has its own keys.
+		if (filter && platform.focus.record.element === filter.inputElement) return;
+		selectPopupKeyDown(select, event);
+	}
+	function onMouseMove() {
+		select.listNavigation.popupPointerMove();
+		if (filter) filterPopupMouseMove(select, platform);
+	}
+	// Warns of an open filterable select without its input, which has the keyboard.
+	$effect(() => {
+		if (filter && select.popup.open && filter.inputElement === null) {
+			warn(
+				"A filterable select opened without a <Select.Input>. Render the input inside " +
+					"<Select.Popup>, or drop <Select.FilterProvider> for a select that does not filter.",
+			);
+		}
+	});
 </script>
 
 <Part
@@ -30,9 +56,9 @@
 	state={select.popupState(positioner)}
 	focusable
 	flexShrink={1}
-	onKeyDown={filter ? undefined : selectKeyDown(select)}
+	{onKeyDown}
 	onFocus={() => filter?.inputElement?.focus()}
-	onMouseMove={select.listNavigation.popupPointerMove}
+	{onMouseMove}
 	{@attach element.attach}
 	user={rest}
 />

@@ -32,6 +32,5 @@
 </script>
 
 {#if ready && filter.matches.empty}
-	<!-- Not shrunk: OpenTUI gives a list without items a row, which it takes from its neighbors. -->
-	<Part bind:ref state={STATE} flexShrink={0} user={rest} />
+	<Part bind:ref state={STATE} user={rest} />
 {/if}

@@ -21,6 +21,7 @@ export function moveRovingFocus<Metadata>(
 	const index = move && roving.move(move, { textInput: caret });
 	if (index == null) return false;
 	key.preventDefault();
+	key.stopPropagation();
 	roving.collection.elementAt(index)?.focus();
 	return true;
 }

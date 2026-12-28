@@ -50,7 +50,12 @@ export function useButton(options: () => ButtonOptions): Button {
 
 	return {
 		after(merged: Props): Props {
-			const { disabled, focusableWhenDisabled = false, composite = inComposite } = options();
+			const {
+				disabled,
+				focusableWhenDisabled = false,
+				composite = inComposite,
+				item = false,
+			} = options();
 			// Boundary: the merged props are the box's options and the part's `onPress`.
 			const { onPress, ...props } = merged as Props & PressHandlers;
 			const { onKeyDown, onMouseDown, onMouseUp, onMouseOut } = props;
@@ -58,11 +63,13 @@ export function useButton(options: () => ButtonOptions): Button {
 				...props,
 				...boxProps,
 				...ownPress,
-				focusable: !disabled || focusableWhenDisabled,
+				// A toolbar's button rendered as this one says whether it takes focus while it is disabled.
+				focusable: !disabled || focusableWhenDisabled || (inComposite && props.focusable === true),
 				onKeyDown(key: SohedraEvent<KeyEvent>) {
 					onKeyDown?.(key);
 					const pressKey = readPressKey(key);
 					if (disabled || key.sohedraHandlerPrevented || !pressKey) return;
+					if (item && key.defaultPrevented) return;
 					// A held key presses once, where the terminal tells a repeat from a press.
 					if (key.repeated) return;
 					if (!pressesOnKey(pressKey, "whole", { native: false, composite })) return;

@@ -25,6 +25,11 @@ export interface ButtonOptions {
 	 */
 	readonly composite?: boolean | undefined;
 	/**
+	 * Whether the button is an item of a list. As on the web, a key whose default is prevented doesn't press
+	 * one.
+	 */
+	readonly item?: boolean | undefined;
+	/**
 	 * A mouse button went down on the button; returns whether a press starts.
 	 * @default whether it is the main button
 	 */
