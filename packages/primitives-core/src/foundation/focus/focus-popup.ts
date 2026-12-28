@@ -183,10 +183,14 @@ export class PopupFocus<T extends PlatformTypes = PlatformTypes> {
 			preferPrevious: this.#programmatic,
 			anchor: attached(this.#anchor),
 			previous: attached(previous),
-			history: () => remembered(this.#focus).find((element) => attached(element) !== null) ?? null,
+			// Not what a popup in this one had: it goes with this one.
+			history: () =>
+				remembered(this.#focus).find(
+					(element) => attached(element) !== null && !this.#isInside(element),
+				) ?? null,
 		});
 		const focused = this.#focus.element;
-		const isExplicit = typeof finalFocus !== "boolean";
+		const isExplicit = this.#props().explicitFinalFocus ?? typeof finalFocus !== "boolean";
 		// A popup around this one that closed with it returns focus itself: this one's trigger goes.
 		if (this.#around.some(({ open }) => !open) && !isExplicit) return;
 		const returns = returnsFocus({
@@ -197,14 +201,17 @@ export class PopupFocus<T extends PlatformTypes = PlatformTypes> {
 			onBody: focused === null,
 			inside: this.#isInside(focused),
 		});
-		if (target === null || !returns) {
+		if (target === null || target === focused || !returns) {
 			return;
 		}
 		const due = {};
 		this.#due = due;
+		const { tree, nodeId } = this.#popup;
+		const outer = tree?.ancestors(nodeId).map(({ context }) => context?.popupElement) ?? [];
 		this.#facts.whenHidden(() => {
 			const now = this.#focus.element;
-			const hasMoved = now !== null && now !== focused;
+			// A popup around this one takes the focus itself once the element with it goes.
+			const hasMoved = now !== null && now !== focused && !outer.includes(now);
 			if (this.#due === due && this.#facts.isAttached(target) && (isExplicit || !hasMoved)) {
 				this.#platform.focus.focus(target);
 			}

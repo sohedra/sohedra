@@ -28,5 +28,5 @@
 </script>
 
 {#if filter.query.shown !== ""}
-	<Part bind:ref {state} ignore-focus {ontap} user={rest} after={button.after} />
+	<Part bind:ref {state} {ontap} user={rest} after={button.after} />
 {/if}

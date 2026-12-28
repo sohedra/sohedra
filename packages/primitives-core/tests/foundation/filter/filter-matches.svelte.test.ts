@@ -291,6 +291,20 @@ describe("FilterMatches", () => {
 			expect(list.activeIndex).toBe(null);
 		});
 
+		it("stays on one of the first items of a list that mounted without any", () => {
+			const { list } = setup();
+			const [a, b] = [{}, {}];
+			list.activeIndex = 0;
+			list.elements = [a, b];
+			flushSync();
+			expect(list.activeIndex).toBe(0);
+
+			list.elements = [];
+			flushSync();
+
+			expect(list.activeIndex).toBe(null);
+		});
+
 		it("forgets the rendered list once it unmounts", () => {
 			const { list } = setup();
 			const [a, b] = [{}, {}];

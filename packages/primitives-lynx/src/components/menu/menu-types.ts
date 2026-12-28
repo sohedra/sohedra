@@ -90,6 +90,7 @@ export interface MenuRootProps<Payload = unknown> {
 	 * element (or `undefined` if no item is highlighted) and details containing the reason for the
 	 * change, the event, and the item's text label. The `reason` can be:
 	 * - `'keyboard'`: the highlight changed due to keyboard navigation.
+	 * - `'pointer'`: the highlight changed due to a desktop's mouse.
 	 * - `'none'`: the highlight changed for another reason, such as the item list changing, or the
 	 *   popup opening or closing.
 	 */
@@ -190,7 +191,7 @@ export interface MenuTriggerComponent {
 	z_$$bindings?: "ref";
 }
 
-/** The props of Menu.Trigger. */
+/** The props of Menu.Trigger. A desktop's mouse opens the menu at `onmousedown`, before `ontap` tells of a whole click. */
 export interface MenuTriggerProps<Payload = unknown> extends SohedraComponentProps<
 	PressableAttributes<LynxElements["view"]>,
 	MenuTriggerState
@@ -218,7 +219,7 @@ export interface MenuPortalProps extends SohedraComponentProps<
 	MenuPortalState
 > {
 	/**
-	 * Whether to keep the portal mounted mounted while the popup is hidden.
+	 * Whether to keep the portal mounted while the popup is hidden.
 	 * @default false
 	 */
 	keepMounted?: boolean | undefined;

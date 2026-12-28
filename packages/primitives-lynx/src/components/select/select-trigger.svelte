@@ -20,6 +20,7 @@
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
 	import { typeaheadKeyDown } from "../../foundation/collection/index.js";
+	import { filterTriggerKeyDown } from "../../foundation/filter/index.js";
 	import { attachFocusTarget, useFieldInput } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
@@ -36,7 +37,7 @@
 	} from "../../foundation/list/index.js";
 	import { selectTriggerStateMapping } from "./select-attributes.js";
 	import { SelectRootContext } from "./select-context.js";
-	import { filterTriggerKeyDown } from "./select-filter.js";
+	import { selectFilterAction } from "./select-filter.js";
 	import type { SelectTriggerProps } from "./select-types.js";
 
 	// 1. Props
@@ -71,7 +72,7 @@
 			return select.triggerElement;
 		},
 		pressOpen: (press) => trigger.pressOpen(press),
-		releasePress: trigger.releasePress,
+		releasePress: (event) => trigger.releasePress(event, { outside: true }),
 	});
 	const { selection } = select;
 	const attachInput = useFieldInput(
@@ -92,10 +93,15 @@
 	);
 
 	// 4. Own wiring
+	const filterView = {
+		filter: select.filter,
+		popup: select.popup,
+		onArrow: (event: LynxKeyEvent) => selectFilterAction(select, "navigate", event),
+	};
 	function onkeydown(event: LynxKeyEvent) {
 		const element = select.triggerElement;
 		if (trigger.disabled || !element) return;
-		if (filterTriggerKeyDown(select, event)) return;
+		if (filterTriggerKeyDown(filterView, event)) return;
 		// Typing chooses an item. A Space in the name presses nothing.
 		if (typeaheadKeyDown(select, event)) {
 			makeEventPreventable(event).preventSohedraHandler();

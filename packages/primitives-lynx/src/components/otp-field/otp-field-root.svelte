@@ -8,6 +8,7 @@
 	import { OTPFieldStore } from "@sohedra/primitives-core/otp-field";
 	import type { LynxElement, LynxElements } from "@sohedra/svelte-lynx";
 
+	import { takeTypedKey } from "../../foundation/filter/index.js";
 	import {
 		FieldRootContext,
 		FieldsetRootContext,
@@ -18,6 +19,7 @@
 	import {
 		attachmentProps,
 		DirectionContext,
+		isPhone,
 		lynxPlatform,
 		Part,
 		useFocusRecord,
@@ -172,6 +174,7 @@
 		{onselection}
 		{onfocus}
 		{onblur}
+		onkeydown={isPhone() ? undefined : takeTypedKey}
 		onconfirm={form.requestSubmit}
 		{@attach attachField}
 	/>

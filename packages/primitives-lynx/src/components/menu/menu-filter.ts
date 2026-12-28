@@ -93,6 +93,15 @@ export function menuFilterAction(
 	}
 }
 
+/** An arrow on the trigger of the open menu does what it does in the input. */
+export function menuFilterArrow(menu: MenuRootView<LynxTypes>, key: LynxKeyEvent): void {
+	const { filter } = menu;
+	if (!filter) return;
+	const caret = { atStart: false, atEnd: false };
+	const view = menuFilterInputView(menu, filter);
+	menuFilterAction(menu, view.keyAction(keyFactsOf(key), filter.query.shown !== "", caret), key);
+}
+
 /** Shift+Tab closes the menu and returns focus to what opened it: a submenu, to its parent's input. */
 function close(menu: MenuRootView<LynxTypes>): void {
 	const { popup, parent } = menu;

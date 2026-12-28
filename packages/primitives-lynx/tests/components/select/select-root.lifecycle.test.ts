@@ -203,7 +203,12 @@ describe("Select's popup kept by the app", () => {
 	});
 
 	it("takes no tap and no key any more", async () => {
-		const { log, desktop } = await drawDesktop({ defaultValue: "green", onOpenChange: keepsPopup });
+		const onItemTap = vi.fn();
+		const { log, desktop } = await drawDesktop({
+			defaultValue: "green",
+			onOpenChange: keepsPopup,
+			onItemTap,
+		});
 		await desktop.press("Enter");
 		await desktop.press("Escape");
 		await later();
@@ -211,6 +216,7 @@ describe("Select's popup kept by the app", () => {
 		await desktop.press("ArrowDown");
 		await desktop.press("Enter");
 		expect(log).toEqual([]);
+		expect(onItemTap).not.toHaveBeenCalled();
 		expect(byId("value").text).toBe("Green");
 		await expect(tap("Blue")).rejects.toThrow("takes no touches");
 	});

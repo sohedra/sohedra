@@ -21,6 +21,7 @@
 	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
 	import { MenuFilterProviderContext, MenuParentContext, MenuRootContext } from "./menu-context.js";
 	import { useMenuFilterSubmenu } from "./menu-filter-submenu.js";
+	import { isMenuTriggerPress } from "./menu-press.js";
 	import type { MenuRootProps } from "./menu-types.js";
 
 	// 1. Props
@@ -90,19 +91,22 @@
 	MenuRootContext.set(menu);
 
 	// 3. Shared behaviours
-	usePopupRoot(menu.popup);
+	usePopupRoot(menu.popup, { dismissible: () => !isMenuTriggerPress(menu) });
 	useMenuFilterSubmenu(menu, deps.platform);
 
 	// 4. Own wiring
 	const { tree, focus } = deps.platform;
-	// Focus that leaves the trigger and the popup ends what was being typed.
+	// Focus that leaves the trigger and the popup ends what was being typed. On its way from one item to the
+	// next it is nowhere.
 	watch(
-		() => focus.record.element,
-		(element) =>
+		[() => focus.record.element, () => focus.record.settled],
+		([element, settled]) => {
+			if (!settled) return;
 			menu.typeaheadFocusOut(
 				tree.contains(menu.triggerElement, element) ||
 					tree.contains(menu.popup.positionerElement, element),
-			),
+			);
+		},
 		{ lazy: true },
 	);
 

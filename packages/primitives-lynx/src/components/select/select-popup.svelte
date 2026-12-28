@@ -4,18 +4,20 @@
 -->
 <script lang="ts">
 	import { warn } from "@sohedra/primitives-core/foundation/kernel";
+	import type { LynxEvent } from "@sohedra/svelte-lynx";
 
+	import { filterPopupMouseMove } from "../../foundation/filter/index.js";
 	import {
 		isPhone,
 		lynxPlatform,
 		onMouseMove,
 		Part,
 		type Props,
+		useFocusRecord,
 	} from "../../foundation/kernel/index.js";
 	import { catchTriggerTap } from "../../foundation/list/index.js";
 	import { popupTransitionStateMapping, usePopupElement } from "../../foundation/popup/index.js";
 	import { SelectPositionerContext, SelectRootContext } from "./select-context.js";
-	import { filterPopupMouseMove } from "./select-filter.js";
 	import { selectKeyDown } from "./select-keys.js";
 	import type { SelectPopupProps } from "./select-types.js";
 
@@ -51,7 +53,9 @@
 			);
 		}
 	});
-	function focusInput() {
+	const record = useFocusRecord();
+	function onfocus(event: LynxEvent) {
+		record.props.onfocus(event);
 		if (filter?.inputElement) {
 			lynxPlatform.focus.focus(filter.inputElement);
 		}
@@ -65,7 +69,8 @@
 		? {}
 		: {
 				focusable: true,
-				onfocus: focusInput,
+				onfocus,
+				onblur: record.props.onblur,
 				...(filter ? onMouseMove(onmove) : { onkeydown: selectKeyDown(select) }),
 			};
 </script>

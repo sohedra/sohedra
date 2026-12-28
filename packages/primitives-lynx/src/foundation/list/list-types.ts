@@ -63,6 +63,6 @@ export interface ListTriggerPressView {
 	readonly triggerElement: LynxElement | null;
 	/** The open state a press asks for, read as it starts; `null` refuses the press. */
 	pressOpen(press: ListTriggerPress): boolean | null;
-	/** The release of a press that opened the popup: `outside` the trigger and the popup. */
-	releasePress(event: LynxMouseEvent, source: { readonly outside: boolean }): unknown;
+	/** The press that opened the popup was released outside the trigger, the popup and those nested in it. */
+	releasePress(event: LynxMouseEvent): unknown;
 }
