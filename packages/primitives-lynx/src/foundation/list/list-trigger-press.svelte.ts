@@ -2,7 +2,6 @@ import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foun
 import { type LynxElement, type LynxMouseEvent, page } from "@sohedra/svelte-lynx";
 import { on } from "svelte/events";
 
-import type { PressEvent } from "../button/index.js";
 import { isPhone, lynxPlatform, type Props } from "../kernel/index.js";
 import type { ListTriggerPressView } from "./list-types.js";
 
@@ -24,19 +23,12 @@ let cancelEnd: (() => void) | null = null;
 export const isTriggerPress = (popup: ListTriggerPressView["popup"]): boolean =>
 	pressedPopup === popup;
 
-/** For an item's `after`, before its button's: the tap of such a press isn't one on the item it put under the mouse. */
-export function dropTriggerTap(merged: Props): Props {
-	// Boundary: the merged props are the item's, with its press.
-	const { ontap } = merged as { readonly ontap?: (event: PressEvent) => unknown };
-	return {
-		...merged,
-		ontap(event: PressEvent) {
-			if (event.type === "keydown" || !pressedPopup) {
-				ontap?.(event);
-			}
-		},
-	};
-}
+/**
+ * For the popup's element: the tap of such a press lands on what the popup put under the mouse, and neither
+ * an item nor a control in one is to hear it.
+ */
+export const catchTriggerTap = (popup: ListTriggerPressView["popup"]): Props =>
+	isTriggerPress(popup) ? { oncatchtapcapture: () => {} } : {};
 
 /** Whether the mouse is on `element`, or just off it. */
 async function isNear(element: LynxElement, { pageX, pageY }: LynxMouseEvent): Promise<boolean> {

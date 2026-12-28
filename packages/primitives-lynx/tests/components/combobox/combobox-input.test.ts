@@ -80,6 +80,22 @@ describe("Combobox.Input", () => {
 		expect(log).toContain('"Bologna":item-press');
 	});
 
+	it.each(["iOS", "macOS"] as const)(
+		"leaves a button in an item its press, before the item takes it, on %s",
+		async (platform) => {
+			const heard: string[] = [];
+			const remove = (name: string) => ({ ontap: () => void heard.push(`remove ${name}`) });
+			const onValueChange = (value: unknown) => void heard.push(`value ${String(value)}`);
+			await draw({ defaultOpen: true, remove, onValueChange }, { platform });
+			if (platform === "iOS") {
+				await tap("remove Berlin");
+			} else {
+				await startDesktop().click(byId("remove Berlin"));
+			}
+			expect(heard).toEqual(["remove Berlin", "value Berlin"]);
+		},
+	);
+
 	it("has no item highlighted once the mouse has left the list", async () => {
 		await draw({}, { platform: "macOS" });
 		const desktop = startDesktop();

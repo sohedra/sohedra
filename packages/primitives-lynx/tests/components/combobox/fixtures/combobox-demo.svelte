@@ -2,6 +2,7 @@
 <script lang="ts">
 	import {
 		Button,
+		type ButtonProps,
 		Combobox,
 		type ComboboxRootProps,
 		Field,
@@ -14,6 +15,7 @@
 		log = [],
 		names = ["Ankara", "Athens", "Berlin", "Bologna", "São Paulo"],
 		isInside = false,
+		remove,
 		field,
 		...root
 	}: {
@@ -21,6 +23,8 @@
 		names?: string[];
 		/** Whether the input is in the popup, which the trigger opens. */
 		isInside?: boolean;
+		/** Each item has a button that removes it, in the way the app gives here. */
+		remove?: (name: string) => ButtonProps;
 		field?: FieldRootProps;
 	} & ComboboxRootProps<string, boolean> = $props();
 </script>
@@ -64,6 +68,11 @@
 												<Combobox.ItemIndicator data-testid={`${name}-on`}
 													><text>*</text></Combobox.ItemIndicator
 												>
+												{#if remove}
+													<Button data-testid={`remove ${name}`} {...remove(name)}
+														><text>×</text></Button
+													>
+												{/if}
 											</Combobox.Item>
 										{/snippet}
 									</Combobox.Collection>

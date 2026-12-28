@@ -17,7 +17,6 @@
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
 	import {
-		dropTriggerTap,
 		tapItem,
 		useItemPress,
 		useListItem,
@@ -116,11 +115,6 @@
 		accessibility-label={label}
 		{...own}
 		user={rest}
-		after={[
-			itemPress.after,
-			dropTriggerTap,
-			button.after,
-			filter ? { focusable: false } : undefined,
-		]}
+		after={[itemPress.after, button.after, filter ? { focusable: false } : undefined]}
 	/>
 {/if}

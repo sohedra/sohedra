@@ -55,6 +55,14 @@ describe("useButton", () => {
 		expect(part().attribute("focusable")).toBe(true);
 	});
 
+	it("takes no focus while disabled, whatever the app's focusable says", async () => {
+		const props = { disabled: true, user: { focusable: true } };
+		const { rerender } = await render(ButtonPress, { systemInfo, props });
+		expect(part().attribute("focusable")).toBe(false);
+		await rerender({ disabled: false });
+		expect(part().attribute("focusable")).toBe(true);
+	});
+
 	it("listens for no key on a phone, which sends none, and still takes a tap", async () => {
 		const heard: string[] = [];
 		await render(ButtonPress, { props: { heard } });

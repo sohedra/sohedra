@@ -14,7 +14,9 @@ import {
 	tap,
 } from "../../kit/kit-select.js";
 import { holdTimers, later } from "../../kit/kit-time.js";
+import type { AppOption } from "./fixtures/app-select.svelte";
 import SelectPair from "./fixtures/select-pair.svelte";
+import SelectWithFooter from "./fixtures/select-with-footer.svelte";
 
 holdTimers();
 
@@ -75,6 +77,38 @@ describe("A press on a select's item", () => {
 		await later();
 		expect(highlighted()).toEqual(["Green"]);
 		expect(log).toEqual(["open trigger-press", "opened"]);
+	});
+});
+
+describe.each(["Android", "macOS"] as const)("A button in a select's item on %s", (platform) => {
+	const press = async (id: string, props: SelectPageProps) => {
+		if (platform === "Android") {
+			const { log } = await drawPhone({ defaultOpen: true, ...props });
+			await tap(id);
+			return log;
+		}
+		const { log, desktop } = await drawDesktop({ defaultOpen: true, ...props });
+		await desktop.click(byId(id));
+		return log;
+	};
+
+	it("hears the press once, before the item takes it", async () => {
+		const heard: string[] = [];
+		const onValueChange = (value: unknown) => void heard.push(`value ${String(value)}`);
+		const remove = ({ label }: AppOption) => ({ ontap: () => void heard.push(`remove ${label}`) });
+		await press("remove Green", { remove, onValueChange });
+		expect(heard).toEqual(["remove Green", "value green"]);
+	});
+
+	it("keeps the press from the item when it catches it", async () => {
+		const heard: string[] = [];
+		const remove = ({ label }: AppOption) => ({
+			oncatchtap: () => void heard.push(`remove ${label}`),
+		});
+		const log = await press("remove Green", { remove });
+		expect(heard).toEqual(["remove Green"]);
+		expect(log).toEqual(["opened"]);
+		expect(isShown("popup")).toBe(true);
 	});
 });
 
@@ -190,6 +224,19 @@ describe("The mouse over a select's items", () => {
 		expect([highlighted(), desktop.focused]).toEqual([["Blue"], "Blue"]);
 	});
 
+	it("leaves the focus on another control in the popup as it leaves the list", async () => {
+		await render(SelectWithFooter, {
+			systemInfo: { platform: "macOS" },
+			props: { defaultOpen: true },
+		});
+		const desktop = startDesktop();
+		await desktop.hover(byId("Green"));
+		await desktop.focus(byId("add"));
+		await desktop.hover(byId("add"));
+		await later();
+		expect([highlighted(), desktop.focused]).toEqual([[], "add"]);
+	});
+
 	it("highlights an item that is off, and scrolls nothing", async () => {
 		const { desktop } = await drawDesktop({
 			defaultOpen: true,
@@ -263,6 +310,26 @@ describe("One press from the trigger to an item", () => {
 		expect(isShown("popup")).toBe(true);
 		expect(log).toEqual(["open trigger-press", "opened"]);
 		expect(onItemTap).not.toHaveBeenCalled();
+	});
+
+	it("presses no button that the popup put under the mouse", async () => {
+		const heard: string[] = [];
+		const remove = ({ label }: AppOption) => ({ ontap: () => void heard.push(label) });
+		const { log, desktop } = await holdTrigger({ remove });
+		await desktop.release(byId("remove Green"));
+		await fireEvent(byId("remove Green"), "tap");
+		await later();
+		expect(heard).toEqual([]);
+		expect(log).toEqual(["open trigger-press", "opened"]);
+		await desktop.click(byId("remove Green"));
+		expect(heard).toEqual(["Green"]);
+	});
+
+	it("leaves the open select in use when the app takes the trigger away during it", async () => {
+		const { log, rerender, desktop } = await holdTrigger({}, 400);
+		await rerender({ hasTrigger: false });
+		await desktop.click(byId("Green"));
+		expect(log).toContain('"green" item-press');
 	});
 
 	it.each([

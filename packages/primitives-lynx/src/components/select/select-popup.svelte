@@ -12,6 +12,7 @@
 		Part,
 		type Props,
 	} from "../../foundation/kernel/index.js";
+	import { catchTriggerTap } from "../../foundation/list/index.js";
 	import { popupTransitionStateMapping, usePopupElement } from "../../foundation/popup/index.js";
 	import { SelectPositionerContext, SelectRootContext } from "./select-context.js";
 	import { closeOnEscape, selectKeyDown } from "./select-keys.js";
@@ -87,5 +88,6 @@
 	style="display: flex; flex-direction: column; max-height: var(--available-height); overflow: visible"
 	{...element.props}
 	{...own}
+	{...catchTriggerTap(select.popup)}
 	user={rest}
 />

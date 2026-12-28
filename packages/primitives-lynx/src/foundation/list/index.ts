@@ -12,7 +12,7 @@ export {
 export { useListReveal } from "./list-reveal.svelte.js";
 export { useListItemMouse } from "./list-item-mouse.js";
 export {
-	dropTriggerTap,
+	catchTriggerTap,
 	isTriggerPress,
 	useListTriggerPress,
 } from "./list-trigger-press.svelte.js";

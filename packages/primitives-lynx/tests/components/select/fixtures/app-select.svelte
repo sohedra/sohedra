@@ -35,6 +35,7 @@
 		/** Whether the select knows the names of its values. */
 		isNamed?: boolean;
 		hasBackdrop?: boolean;
+		hasTrigger?: boolean;
 		trigger?: SelectTriggerProps;
 		/** The props of the part that shows the value. */
 		shown?: SelectValueProps;
@@ -48,6 +49,8 @@
 			value: unknown,
 			event: Parameters<NonNullable<SelectItemProps["ontap"]>>[0],
 		) => void;
+		/** Each item has a button that removes it, in the way the app gives here. */
+		remove?: (option: AppOption) => ButtonProps;
 		/** What the popup has beside the items. */
 		footer?: Snippet;
 	} & SelectRootProps<unknown, boolean>;
@@ -58,6 +61,8 @@
 	import type { Snippet } from "svelte";
 
 	import {
+		Button,
+		type ButtonProps,
 		Select,
 		type SelectBackdropProps,
 		type SelectItemIndicatorProps,
@@ -80,6 +85,7 @@
 		isKeyedByPlace = false,
 		isNamed = true,
 		hasBackdrop = false,
+		hasTrigger = true,
 		trigger = {},
 		shown = {},
 		backdrop = {},
@@ -89,6 +95,7 @@
 		item = {},
 		check = {},
 		onItemTap,
+		remove,
 		footer,
 		onOpenChange,
 		onOpenChangeComplete,
@@ -122,6 +129,11 @@
 			><text>✓</text></Select.ItemIndicator
 		>
 		<Select.ItemText class="item-text">{option.label}</Select.ItemText>
+		{#if remove}
+			<Button class="remove" data-testid={`remove ${option.label}`} {...remove(option)}
+				><text>×</text></Button
+			>
+		{/if}
 	</Select.Item>
 {/snippet}
 
@@ -144,16 +156,18 @@
 	{...root}
 >
 	<Select.Label class="label" data-testid="label"><text>{title}</text></Select.Label>
-	<Select.Trigger
-		class="trigger"
-		accessibility-label={title}
-		data-testid="trigger"
-		bind:ref={triggerElement}
-		{...trigger}
-	>
-		<Select.Value class="value" placeholder="Choose" data-testid="value" {...shown} />
-		<Select.Icon class="icon" data-testid="icon" />
-	</Select.Trigger>
+	{#if hasTrigger}
+		<Select.Trigger
+			class="trigger"
+			accessibility-label={title}
+			data-testid="trigger"
+			bind:ref={triggerElement}
+			{...trigger}
+		>
+			<Select.Value class="value" placeholder="Choose" data-testid="value" {...shown} />
+			<Select.Icon class="icon" data-testid="icon" />
+		</Select.Trigger>
+	{/if}
 	<Select.Portal data-testid="portal">
 		{#if hasBackdrop}
 			<Select.Backdrop class="backdrop" data-testid="backdrop" {...backdrop} />
@@ -253,6 +267,10 @@
 		}
 		.item-text {
 			color: #1f2933;
+		}
+		.remove {
+			width: 44px;
+			height: 44px;
 		}
 		.separator {
 			height: 1px;
