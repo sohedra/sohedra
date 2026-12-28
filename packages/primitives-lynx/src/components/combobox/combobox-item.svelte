@@ -43,7 +43,6 @@
 	const button = useButton(() => ({
 		disabled: item.disabled,
 		focusableWhenDisabled: true,
-		composite: true,
 		selected: item.selected,
 	}));
 

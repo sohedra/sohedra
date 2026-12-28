@@ -27,7 +27,10 @@
 		<Menu.Portal>
 			<Menu.Positioner>
 				<Menu.Popup class="popup" data-testid="popup">
-					<Select.Root onOpenChange={tell("sort")}>
+					<Select.Root
+						onOpenChange={tell("sort")}
+						onValueChange={(value: string | null) => void log.push(`sort ${value}`)}
+					>
 						<Select.Trigger data-testid="sort"><Select.Value placeholder="Sort" /></Select.Trigger>
 						<Select.Portal>
 							<Select.Positioner>
@@ -35,6 +38,7 @@
 									<Select.Item value="name" label="Name" data-testid="Name"
 										><text>Name</text></Select.Item
 									>
+									<Select.Item value="latest" label="Latest"><text>Latest</text></Select.Item>
 								</Select.Popup>
 							</Select.Positioner>
 						</Select.Portal>

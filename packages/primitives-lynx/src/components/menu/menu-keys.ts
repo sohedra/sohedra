@@ -13,7 +13,9 @@ export function menuKeyDown(menu: MenuRootView<LynxTypes>): (event: LynxKeyEvent
 	return (event) => {
 		if (isKeyTaken(event)) return;
 		// A Space presses what has focus, or nothing, but in a name being typed.
-		if (event.key !== " " || menu.typing) typeaheadKeyDown(menu, event);
+		if (event.key !== " " || menu.typing) {
+			typeaheadKeyDown(menu, event);
+		}
 		// Also for a key that typed: the list learns that the keys lead, and scrolls to what they find.
 		listPopupKeyDown(menu, event);
 	};

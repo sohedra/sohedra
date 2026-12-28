@@ -41,7 +41,9 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 	watch(
 		() => view.popup.open,
 		(open) => {
-			if (!open && !gesture) isHeld = false;
+			if (!open && !gesture) {
+				isHeld = false;
+			}
 		},
 		{ lazy: true },
 	);
@@ -54,7 +56,9 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 			endHold = holdPress(renderer, event);
 			actsOn = gesture?.pressEvent() ?? "mousedown";
 			isHeld = gesture ? gesture.pressBegan() : !view.popup.open;
-			if (actsOn === "mousedown") pressTrigger(event, "mousedown");
+			if (actsOn === "mousedown") {
+				pressTrigger(event, "mousedown");
+			}
 		},
 		onMouseUp(event: MouseEvent) {
 			if (!isHeld) return;
@@ -65,7 +69,9 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 			view.releasePress(event, { outside: !isOn });
 		},
 		onPress(event: PressEvent) {
-			if ("name" in event || actsOn === "click") pressTrigger(event, "click");
+			if ("name" in event || actsOn === "click") {
+				pressTrigger(event, "click");
+			}
 		},
 	};
 }

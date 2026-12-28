@@ -35,7 +35,9 @@
 		const focused = platform.focus.record.element;
 		// A filterable select's input has its own keys, and any other text field its text.
 		if (filter && focused === filter.inputElement) return;
-		if (!isTextFieldKey(focused, event)) selectPopupKeyDown(select, event);
+		if (!isTextFieldKey(focused, event)) {
+			selectPopupKeyDown(select, event);
+		}
 	}
 	function onMouseMove() {
 		select.listNavigation.popupPointerMove();

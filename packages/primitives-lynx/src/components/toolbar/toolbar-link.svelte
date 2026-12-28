@@ -32,7 +32,7 @@
 		label: undefined,
 	}));
 	const attachment = attachmentProps(roving.attach);
-	const button = useButton(() => ({ disabled: false, composite: true }));
+	const button = useButton(() => ({ disabled: false }));
 </script>
 
 <Part

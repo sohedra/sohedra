@@ -57,7 +57,9 @@ export function holdPress(renderer: CliRenderer, press: MouseEvent): () => void 
 	const held = press.target ?? box;
 	holder.capturedRenderable ??= held;
 	const onGone = () => {
-		if (holder.capturedRenderable === held) holder.capturedRenderable = box;
+		if (holder.capturedRenderable === held) {
+			holder.capturedRenderable = box;
+		}
 	};
 	held.on("destroyed", onGone);
 	return () => void held.off("destroyed", onGone);

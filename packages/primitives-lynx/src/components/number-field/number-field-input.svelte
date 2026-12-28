@@ -76,7 +76,9 @@
 	function onkeydown(event: LynxKeyEvent) {
 		const target = { text: numberField.inputValue, selectionStart: null, selectionEnd: null };
 		const facts = keyFactsOf(event);
-		if (entry.keyDown(facts, target, event)) takeKey(event);
+		if (entry.keyDown(facts, target, event)) {
+			takeKey(event);
+		}
 		takeTypedKey(event);
 	}
 

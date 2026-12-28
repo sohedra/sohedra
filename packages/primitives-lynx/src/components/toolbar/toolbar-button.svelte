@@ -36,7 +36,6 @@
 	const button = useButton(() => ({
 		disabled: item.disabled,
 		focusableWhenDisabled: item.focusableWhenDisabled,
-		composite: true,
 	}));
 
 	// 4. Own wiring

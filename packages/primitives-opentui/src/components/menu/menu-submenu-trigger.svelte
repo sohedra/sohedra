@@ -138,7 +138,9 @@
 			return;
 		}
 		// Typing with the submenu open looks for one of its items.
-		if (submenu!.popup.open) typeaheadKeyDown(submenu!, event);
+		if (submenu!.popup.open) {
+			typeaheadKeyDown(submenu!, event);
+		}
 		listTriggerKeyDown(submenu!, ref, event);
 	}
 	// On its way to a submenu that hover opened, the mouse opens and highlights nothing it crosses.
@@ -153,7 +155,9 @@
 			onPress,
 			// All it hears of a press that began on the menu's trigger and is dragged onto it.
 			onMouseOver(event: MouseEvent) {
-				if (isDragged(renderer, event)) hovered(event);
+				if (isDragged(renderer, event)) {
+					hovered(event);
+				}
 			},
 			// Focus that goes into the submenu leaves no highlight here.
 			onBlur: store.blurred,

@@ -106,6 +106,19 @@ describe("Menu's opening and closing", () => {
 		expect(finishes(log)).toBe(0);
 	});
 
+	it("opens on a Space right after a letter on its trigger, with its popup kept", async () => {
+		const { log, desktop } = await drawDesktop({ modal: false, onOpenChange: keepsPopup });
+		await desktop.press("Enter");
+		await later();
+		await desktop.press("Escape");
+		await desktop.focus(byId("trigger"));
+		log.length = 0;
+		await desktop.press("n");
+		expect(highlighted()).toEqual([]);
+		await desktop.press(" ");
+		expect(log).toContain("open trigger-press");
+	});
+
 	it("ends closed when an effect of the app's closes it as it opens", async () => {
 		const { log, rerender } = await drawPhone({
 			open: false,

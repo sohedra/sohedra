@@ -88,7 +88,9 @@ export function menuFilterAction(
 		listPopupKeyDown(menu, key);
 	}
 	// A menubar's menus hand it the keys they leave.
-	if (!key.defaultPrevented) menu.keyRelay?.(key);
+	if (!key.defaultPrevented) {
+		menu.keyRelay?.(key);
+	}
 }
 
 /**
@@ -105,7 +107,9 @@ export function menuFilterPopupKeyDown(menu: MenuRootView<OpenTUITypes>, event: 
 	// A disabled one took no focus, and hears no key.
 	if (!field.focused) return;
 	field.onKeyDown?.(event);
-	if (!event.defaultPrevented) field.handleKeyPress(event);
+	if (!event.defaultPrevented) {
+		field.handleKeyPress(event);
+	}
 }
 
 /**

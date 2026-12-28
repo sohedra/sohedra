@@ -1,13 +1,23 @@
 <script lang="ts">
-	import { Input, Menu, NumberField, Select, Toggle, ToggleGroup } from "../../../../src/index.js";
+	import {
+		Input,
+		Menu,
+		type MenuPopupProps,
+		NumberField,
+		Select,
+		Toggle,
+		ToggleGroup,
+	} from "../../../../src/index.js";
 
 	let {
 		log = [],
 		multiple = false,
+		popup = {},
 	}: {
 		log?: string[];
 		/** Whether the select takes several values. */
 		multiple?: boolean;
+		popup?: Partial<MenuPopupProps>;
 	} = $props();
 </script>
 
@@ -15,7 +25,7 @@
 	<Menu.Trigger id="trigger"><text>View</text></Menu.Trigger>
 	<Menu.Portal>
 		<Menu.Positioner>
-			<Menu.Popup id="popup">
+			<Menu.Popup id="popup" {...popup}>
 				<ToggleGroup orientation="vertical">
 					<Toggle id="new" value="new"><text>New</text></Toggle>
 					<Toggle id="old" value="old"><text>Old</text></Toggle>

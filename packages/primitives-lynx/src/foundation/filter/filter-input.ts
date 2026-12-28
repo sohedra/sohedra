@@ -26,7 +26,9 @@ const letters = new WeakMap<LynxElement, (letter: string, event: LynxKeyEvent) =
 
 /** A key on a text field: what is typed is the field's, and no name for a list around it to find. */
 export function takeTypedKey(event: LynxKeyEvent): void {
-	if (isTypingKey(keyFactsOf(event))) takeKey(event);
+	if (isTypingKey(keyFactsOf(event))) {
+		takeKey(event);
+	}
 }
 
 /** Adds the letter of a key that another element had to the text of the field `input`. */

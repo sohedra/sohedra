@@ -20,7 +20,7 @@
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
 	import { typeaheadKeyDown } from "../../foundation/collection/index.js";
-	import { filterTriggerKeyDown } from "../../foundation/filter/index.js";
+	import { filterTriggerKeyDown, takeTypedKey } from "../../foundation/filter/index.js";
 	import { attachFocusTarget, useFieldInput } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
@@ -105,6 +105,10 @@
 		// Typing chooses an item. A Space in the name presses nothing.
 		if (typeaheadKeyDown(select, event)) {
 			makeEventPreventable(event).preventSohedraHandler();
+		}
+		// A letter chose an item, or none: a menu around the select doesn't look for one too.
+		if (select.typeaheadEnabled) {
+			takeTypedKey(event);
 		}
 		listTriggerKeyDown(select, element, event);
 	}

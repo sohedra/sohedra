@@ -28,13 +28,17 @@
 	function scrollToTop() {
 		// Boundary: the element is a scrollbox, or what a `render` snippet put in its place.
 		const scroller = ref?.renderable as Partial<ScrollBoxRenderable> | undefined;
-		if (scroller?.scrollTop) scroller.scrollTop = 0;
+		if (scroller?.scrollTop) {
+			scroller.scrollTop = 0;
+		}
 	}
 	// What is typed starts the list from the top.
 	watch(
 		() => filter?.query.shown,
 		() => {
-			if (filter?.query.edited) scrollToTop();
+			if (filter?.query.edited) {
+				scrollToTop();
+			}
 		},
 		{ lazy: true },
 	);
@@ -42,7 +46,9 @@
 	watch(
 		() => popup.open,
 		(open) => {
-			if (open) scrollToTop();
+			if (open) {
+				scrollToTop();
+			}
 		},
 		{ lazy: true },
 	);

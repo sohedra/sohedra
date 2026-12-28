@@ -126,8 +126,8 @@
 			const { filter, popup } = menu;
 			const onArrow = () => menuFilterArrow(menu, event);
 			if (filterTriggerKeyDown({ filter, popup, onArrow }, event)) return;
-			// A Space typed while typing a name presses nothing.
-			if (typeaheadKeyDown(menu, event)) {
+			// A Space typed while typing a name presses nothing, but opens a closed menu.
+			if (typeaheadKeyDown(menu, event) && popup.open) {
 				makeEventPreventable(event).preventSohedraHandler();
 			}
 		}

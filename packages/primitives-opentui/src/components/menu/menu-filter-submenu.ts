@@ -5,6 +5,7 @@ import type { KeyEvent } from "@opentui/core";
 import {
 	isCrossAxisCloseKey,
 	isCrossAxisOpenKey,
+	isMainAxisKey,
 } from "@sohedra/primitives-core/foundation/collection";
 import {
 	createChangeEventDetails,
@@ -67,17 +68,24 @@ export function menuFilterSubmenuKeyDown(
 	}
 }
 
-/** Closes a filterable submenu for the arrow back to its parent. */
+/** Closes a filterable submenu for the arrow back to its parent, which steps on if it moves by that arrow. */
 export function closeMenuFilterSubmenu(submenu: MenuRootView<OpenTUITypes>, event: KeyEvent): void {
+	const { popup, parent } = submenu;
+	const trigger = popup.activeTriggerElement;
 	event.preventDefault();
 	event.stopPropagation();
-	submenu.popup.setOpen(false, createChangeEventDetails(REASONS.listNavigation, event));
+	popup.setOpen(false, createChangeEventDetails(REASONS.listNavigation, event));
+	if (popup.open || parent.type !== "menu") return;
+	const { key } = keyFactsOf(event);
+	if (isMainAxisKey(key, parent.store.orientation)) {
+		parent.store.stepHighlight(trigger, key, event);
+	}
 }
 
 /**
  * What a submenu of a filterable menu does to its parent's highlight, as no trigger there has focus: it
- * goes as focus enters the submenu, and is back on the trigger once a key closed that. Call it while the
- * Root starts.
+ * goes as focus enters the submenu, and is back on the trigger once a key closed that, unless the key moved
+ * it on. Call it while the Root starts.
  */
 export function useMenuFilterSubmenu(
 	submenu: MenuRootView<OpenTUITypes>,
@@ -99,7 +107,9 @@ export function useMenuFilterSubmenu(
 		() => popup.open,
 		(isOpen) => {
 			if (isOpen || !parent.popup.open || !menuClosedByKey(popup.openChangeReason)) return;
-			parent.highlightItem(popup.activeTriggerElement, undefined);
+			if (parent.activeIndex === null) {
+				parent.highlightItem(popup.activeTriggerElement, undefined);
+			}
 		},
 		{ lazy: true },
 	);
@@ -121,7 +131,8 @@ export function menuFilterPointerMove(
 ): void {
 	const { popup } = menu;
 	const hasSubmenu = (popup.tree?.children(popup.nodeId) ?? []).length > 0;
-	if (!popup.open || hasSubmenu || tree.contains(popup.positionerElement, focus.record.element))
-		return;
-	filter.inputElement?.focus();
+	const isInside = tree.contains(popup.positionerElement, focus.record.element);
+	if (popup.open && !hasSubmenu && !isInside) {
+		filter.inputElement?.focus();
+	}
 }

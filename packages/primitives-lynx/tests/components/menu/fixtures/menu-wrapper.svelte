@@ -33,7 +33,13 @@
 						{#if place === "positioner"}
 							{@render part()}
 						{:else}
-							<Menu.Popup>{@render part()}</Menu.Popup>
+							<Menu.Popup>
+								{#if place === "group"}
+									<Menu.Group>{@render part()}</Menu.Group>
+								{:else}
+									{@render part()}
+								{/if}
+							</Menu.Popup>
 						{/if}
 					</Menu.Positioner>
 				{/if}

@@ -182,7 +182,10 @@ describe("Menu.Root", () => {
 	});
 
 	it("leaves a letter to a select in the popup that chooses by it", async () => {
-		const { act, click, focus, type, focused, linesOf } = await drawScreen(MenuWithControls, {});
+		const heard: string[] = [];
+		const { act, click, focus, type, focused, linesOf } = await drawScreen(MenuWithControls, {
+			popup: { onKeyDown: (event) => void heard.push(event.name) },
+		});
 		await click("trigger");
 		await focus("unit");
 		// A closed select mounts its items a moment after it has focus.
@@ -190,6 +193,7 @@ describe("Menu.Root", () => {
 		await type("n");
 		expect(linesOf("unit")).toEqual(["nano"]);
 		expect(focused()).toBe("unit");
+		expect(heard).toEqual(["n"]);
 	});
 
 	it("stays open for the Escape that closes a select in the popup", async () => {

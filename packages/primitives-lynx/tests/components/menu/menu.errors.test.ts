@@ -39,6 +39,7 @@ describe("A part of a menu out of its place", () => {
 		["Popup", "Menu.Positioner"],
 		["Arrow", "Menu.Positioner"],
 		["RadioItem", "Menu.RadioGroup"],
+		["GroupLabel", "Menu.Group"],
 		["SubmenuTrigger", "Menu.SubmenuRoot"],
 	] as const)("Menu.%s right in the root names %s", async (part, around) => {
 		await expect(render(MenuOrphan, { props: { part, isInRoot: true } })).rejects.toThrow(

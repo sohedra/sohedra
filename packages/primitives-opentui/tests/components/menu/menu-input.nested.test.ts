@@ -267,3 +267,42 @@ describe("Menu.Input with submenus", () => {
 		});
 	});
 });
+
+describe("The arrow that closes a submenu of a horizontal menu", () => {
+	const horizontal = { orientation: "horizontal" } as const;
+
+	it.each([
+		{ menu: "searches", submenu: "doesn't", on: "input" },
+		{ menu: "searches", submenu: "does", on: "input" },
+		{ menu: "doesn't search", submenu: "does", on: "item Copy" },
+	])(
+		"also goes on in the menu, which $menu, where the submenu $submenu",
+		async ({ menu, submenu, on }) => {
+			const color = { ...COLOR, filter: submenu === "does" ? {} : undefined };
+			const { openByKey, press, opened, highlighted, focused } = await draw(
+				{ root: horizontal, items: [{ label: "Copy" }, color, { label: "Paste" }] },
+				menu !== "searches",
+			);
+			await openByKey();
+			await press("Right");
+			await press("Down");
+			expect(opened()).toEqual(["popup", "popup Color"]);
+			await press("Left");
+			expect([opened(), highlighted(), focused()]).toEqual([["popup"], ["Copy"], on]);
+		},
+	);
+
+	it("goes nowhere when the app refuses the close", async () => {
+		const root: AppItem["root"] = { onOpenChange: (open, details) => !open && details.cancel() };
+		const { openByKey, press, opened, highlighted, focused } = await draw(
+			{ root: horizontal, items: [{ label: "Copy" }, { ...COLOR, root }] },
+			true,
+		);
+		await openByKey();
+		await press("Right");
+		await press("Down");
+		await press("Left");
+		expect(opened()).toEqual(["popup", "popup Color"]);
+		expect([highlighted("popup"), focused()]).toEqual([[], "input Color"]);
+	});
+});

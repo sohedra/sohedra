@@ -1,5 +1,4 @@
 import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
-import { pressesOnKey } from "@sohedra/primitives-core/foundation/press";
 import type { LynxElement, LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 import {
@@ -52,12 +51,7 @@ export function useButton(options: () => ButtonOptions): Button {
 
 	return {
 		after(merged: Props): Props {
-			const {
-				disabled,
-				focusableWhenDisabled = false,
-				selected = false,
-				composite = inComposite,
-			} = options();
+			const { disabled, focusableWhenDisabled = false, selected = false } = options();
 			// Boundary: the merged props are the element's attributes.
 			const { ontap, onkeydown, onfocus, onblur } = merged as PressHandlers;
 			const pressed: Props = {
@@ -98,9 +92,10 @@ export function useButton(options: () => ButtonOptions): Button {
 					if (event.target !== event.currentTarget && lastPress !== key) return;
 					// A held key presses once.
 					if (isAnswered || event.repeat || event.sohedraHandlerPrevented) return;
-					const pressKey = readPressKey(event);
-					if (pressKey && pressesOnKey(pressKey, "whole", { native: false, composite })) {
-						if (!merged.oncatchtap) lastPress = key;
+					if (readPressKey(event)) {
+						if (!merged.oncatchtap) {
+							lastPress = key;
+						}
 						ontap?.(event);
 					}
 				},

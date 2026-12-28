@@ -79,7 +79,7 @@
 {#snippet view()}{@render item("zoom")}{/snippet}
 
 <box width="100%" height="100%" alignItems="flex-start">
-	<box id="above" height={0} />
+	<box id="above" height={0}></box>
 	<Menubar id="bar" {...bar}>
 		{@render menu("file", file)}
 		{#if filters}

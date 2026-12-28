@@ -1,5 +1,3 @@
-// The wiring every menu item shares: its place in the menu's list, button semantics, closing the menu
-// tree on a press, and what the mouse does on it.
 import { makeEventPreventable } from "@sohedra/primitives-core/foundation/kernel";
 import type { MenuItemStore, MenuRootView } from "@sohedra/primitives-core/menu";
 import type { LynxKeyEvent, LynxMouseEvent } from "@sohedra/svelte-lynx";
@@ -23,7 +21,10 @@ import { mouseArrived, mouseLeft, mousePressed } from "./menu-mouse.js";
 import { isMenuTriggerPress } from "./menu-press.js";
 import type { MenuItemWiring, MenuItemWiringOptions } from "./menu-types.js";
 
-/** A menu item's shared wiring. `item` is the item's store. Call it once while the item starts. */
+/**
+ * The wiring every menu item shares: its place in the menu's list, button semantics, closing the menu tree
+ * on a press, and what the mouse does on it. `item` is the item's store. Call it once while the item starts.
+ */
 export function useMenuItemWiring(
 	menu: MenuRootView<LynxTypes>,
 	item: MenuItemStore<LynxTypes>,

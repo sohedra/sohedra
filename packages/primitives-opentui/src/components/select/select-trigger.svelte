@@ -97,7 +97,7 @@
 		}
 		// A letter chose an item, or none: a menu around the select doesn't look for one too.
 		if (select.typeaheadEnabled && isTypingKey(keyFactsOf(event))) {
-			event.stopPropagation();
+			makeEventPreventable(event).preventSohedraHandler();
 		}
 		listTriggerKeyDown(select, element, event);
 	}

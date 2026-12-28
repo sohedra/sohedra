@@ -26,7 +26,7 @@ describeConformance("Menu.Viewport", inMenu("popup", false));
 describeConformance("Menu.List", { ...inMenu("popup", false), tag: "scroll-view" });
 describeConformance("Menu.Item", inMenu("popup", false));
 describeConformance("Menu.Group", inMenu("popup", false));
-describeConformance("Menu.GroupLabel", inMenu("popup", false));
+describeConformance("Menu.GroupLabel", inMenu("group", false));
 describeConformance("Menu.RadioGroup", inMenu("root", false));
 
 /** A checkable item, or a part of one, with the state it shows while it is ticked. */

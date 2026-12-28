@@ -53,6 +53,15 @@ describe("A key that a control in a menu's popup uses", () => {
 		expect([desktop.focused, highlighted()]).toEqual(["input", []]);
 	});
 
+	it("goes no further: a letter that chooses in a closed select", async () => {
+		const { log, desktop } = await drawOn("sort");
+		// A closed select mounts its items a moment after it has the focus.
+		await later();
+		await desktop.press("l");
+		await later();
+		expect([log, desktop.focused, highlighted()]).toEqual([["sort latest"], "sort", []]);
+	});
+
 	it("goes no further: a letter typed in a combobox, which it opens", async () => {
 		const { log, desktop } = await drawOn("unit");
 		await desktop.type("a");

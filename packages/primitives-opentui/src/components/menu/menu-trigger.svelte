@@ -154,7 +154,9 @@
 		const { element } = trigger;
 		if (isDisabled || !element) return;
 		if (mountedByThis && menuFilterTriggerKeyDown(menu, event)) return;
-		if (mountedByThis) typeaheadKeyDown(menu, event);
+		if (mountedByThis) {
+			typeaheadKeyDown(menu, event);
+		}
 		listTriggerKeyDown(menu, element, event);
 	}
 	function onMouseMove(event: MouseEvent) {

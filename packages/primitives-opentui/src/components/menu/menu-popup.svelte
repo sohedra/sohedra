@@ -61,7 +61,9 @@
 	function onMouseMove() {
 		menu.listNavigation.popupPointerMove();
 		menu.pointerMoved(true);
-		if (filter) menuFilterPointerMove(menu, filter, platform);
+		if (filter) {
+			menuFilterPointerMove(menu, filter, platform);
+		}
 	}
 	function onMouseDown() {
 		// Whatever press opened the menu is over.

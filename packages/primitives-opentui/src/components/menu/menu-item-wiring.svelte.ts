@@ -53,7 +53,9 @@ export function useMenuItemWiring(
 
 	const onKeyDown = (event: KeyEvent) => {
 		// A Space typed while typing a name doesn't press the item.
-		if (item.keyDown(keyFactsOf(event).key)) event.preventDefault();
+		if (item.keyDown(keyFactsOf(event).key)) {
+			event.preventDefault();
+		}
 	};
 	const onPress = (event: PressEvent) => item.pressed(event);
 	/** A press that began on a trigger was released on the item: held for a moment, it is a click. */
