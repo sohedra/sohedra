@@ -232,6 +232,25 @@ describe("Menu.Root", () => {
 		expect(focused()).toBe("trigger");
 	});
 
+	it("that filters goes back through its controls with Shift+Tab, and closes from the field", async () => {
+		const { click, focus, press, focused } = await drawScreen(MenuWithControls, {
+			filterable: true,
+		});
+		await click("trigger");
+		await focus("name");
+		const back = async () => {
+			await press("Tab", { shift: true });
+			return focused();
+		};
+		expect(await back()).toMatch(/first|third/);
+		await focus("first");
+		expect(await back()).toBe("amount");
+		expect(await back()).toMatch(/new|old/);
+		await focus("new");
+		expect(await back()).toBe("query");
+		expect(await back()).toBe("trigger");
+	});
+
 	it.each([
 		{ name: "a menu", filterable: false },
 		{ name: "one that filters", filterable: true },

@@ -359,6 +359,10 @@ export function useMenuFilterPopup(menu: Menu, filter: Filter): { readonly props
 				) {
 					refocusOwner(input);
 					routeMenuFilterKey(menu, filter, event);
+					// The popup's own list navigation would move once more.
+					if (event.defaultPrevented) {
+						makeEventPreventable(event).preventSohedraHandler();
+					}
 				}
 			},
 		},

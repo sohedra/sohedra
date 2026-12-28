@@ -3,11 +3,12 @@
   A container for the menu items. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import type { KeyEvent, MouseEvent } from "@opentui/core";
+	import type { KeyEvent, MouseEvent, Renderable } from "@opentui/core";
 	import { type SohedraEvent, warn } from "@sohedra/primitives-core/foundation/kernel";
 	import { useRenderer } from "@sohedra/svelte-opentui";
+	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-	import { isDragged, Part, usePlatform } from "../../foundation/kernel/index.js";
+	import { isDragged, Part, tabStops, usePlatform } from "../../foundation/kernel/index.js";
 	import { isTextFieldKey, useListPopupKeys } from "../../foundation/list/index.js";
 	import { usePopupElement } from "../../foundation/popup/index.js";
 	import { MenuPositionerContext, MenuRootContext } from "./menu-context.js";
@@ -48,16 +49,25 @@
 	// 4. Own wiring
 	const platform = usePlatform();
 	const renderer = useRenderer();
+	function isFirstControl(element: OpenTUIElement | null) {
+		// Boundary: the popup is a box, or what a `render` snippet put in its place.
+		const box = menu.popup.popupElement?.renderable as Renderable | undefined;
+		return !!box && !!element && tabStops(box)[0] === element.renderable;
+	}
 	function onKeyDown(event: KeyEvent) {
 		// An item's or a control's own handler may have prevented it.
 		if ((event as SohedraEvent<KeyEvent>).sohedraHandlerPrevented) return;
 		const focused = platform.focus.record.element;
 		// A filterable menu's input has its own keys, and any other text field its text.
 		if (focused === filter?.inputElement || isTextFieldKey(focused, event)) return;
-		if (filter) {
-			menuFilterPopupKeyDown(menu, event);
-		} else {
+		if (!filter) {
 			menuPopupKeyDown(menu, event);
+			return;
+		}
+		// Tab goes from control to control, both ways. Back from the first, it closes the menu as on the input.
+		const goesOn = event.name === "tab" && !(event.shift && isFirstControl(focused));
+		if (!goesOn) {
+			menuFilterPopupKeyDown(menu, event);
 		}
 	}
 	function onMouseMove() {
@@ -65,6 +75,12 @@
 		menu.pointerMoved(true);
 		if (filter) {
 			menuFilterPointerMove(menu, filter, platform);
+		}
+	}
+	// All it hears of a press that began on the trigger and is dragged onto it.
+	function onMouseOver(event: MouseEvent) {
+		if (isDragged(renderer, event)) {
+			onMouseMove();
 		}
 	}
 	function onMouseDown() {
@@ -92,7 +108,7 @@
 	{onKeyDown}
 	onFocus={() => filter?.inputElement?.focus()}
 	{onMouseMove}
-	onMouseOver={(event: MouseEvent) => isDragged(renderer, event) && onMouseMove()}
+	{onMouseOver}
 	{onMouseDown}
 	{@attach element.attach}
 	user={rest}

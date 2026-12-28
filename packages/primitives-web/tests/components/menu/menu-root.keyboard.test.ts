@@ -44,6 +44,18 @@ describe("Menu.Root", () => {
 		await expect.element(page.getByRole("menuitem", { name: "Apply" })).toHaveFocus();
 	});
 
+	it.each([
+		["slider", "Volume"],
+		["checkbox", "Muted"],
+	] as const)("finds an item by a letter typed on a %s in the popup", async (role, name) => {
+		await render(MenuWithFields);
+		await userEvent.click(page.getByRole("button", { name: "Toggle" }));
+
+		page.getByRole(role, { name }).element().focus();
+		await userEvent.keyboard("l");
+		await expect.element(page.getByRole("menuitem", { name: "Last" })).toHaveFocus();
+	});
+
 	describe("opening", () => {
 		it("highlights the first item when the items render a microtask after a keyboard opening", async () => {
 			await render(MenuRootAOpeningMenu, { deferItems: true });

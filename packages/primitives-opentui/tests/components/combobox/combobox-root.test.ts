@@ -108,6 +108,37 @@ describe("Combobox.Root", () => {
 		]);
 	});
 
+	it("gives the input the focus back as Enter on a button in an item chooses the item", async () => {
+		const { log, find, focused, click, enter, type, shown } = await draw({ isRemovable: true });
+		await click("input");
+		expect(await focused(() => find("remove Berlin")!.focus())).toBe("remove Berlin");
+		expect(await enter()).toBe("input");
+		expect(log).toEqual([
+			"true:input-press",
+			"remove Berlin",
+			'"Berlin":item-press',
+			"false:item-press",
+		]);
+		await type("n");
+		expect(shown()).toBe("Berlinn");
+	});
+
+	it("gives the input the focus back as Escape on a button in an item closes the list", async () => {
+		const { log, find, focused, click, escape } = await draw({ isRemovable: true });
+		await click("input");
+		await focused(() => find("remove Berlin")!.focus());
+		expect(await escape()).toBe("input");
+		expect(log).toEqual(["true:input-press", "false:escape-key"]);
+	});
+
+	it("leaves the focus where a click outside took it", async () => {
+		const { find, focused, click, isShown } = await draw({ isRemovable: true });
+		await click("input");
+		await focused(() => find("remove Berlin")!.focus());
+		expect(await focused(() => find("submit")!.focus())).toBe("submit");
+		expect(isShown("popup")).toBe(false);
+	});
+
 	it("lists what is typed, whatever its case and accents, and takes one on Enter", async () => {
 		const { log, find, type, listed, arrow, enter, shown } = await draw();
 		find("input")!.focus();

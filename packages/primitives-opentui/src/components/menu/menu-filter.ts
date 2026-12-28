@@ -99,8 +99,7 @@ export function menuFilterAction(
  */
 export function menuFilterPopupKeyDown(menu: MenuRootView<OpenTUITypes>, event: KeyEvent): void {
 	const input = menu.filter?.inputElement;
-	const goesOn = event.name === "tab" && !event.shift;
-	if (!input || event.defaultPrevented || goesOn) return;
+	if (!input || event.defaultPrevented) return;
 	input.focus();
 	// Boundary: the element is an `<input>`. OpenTUI gives the key to what had focus alone.
 	const field = input.renderable as InputRenderable;

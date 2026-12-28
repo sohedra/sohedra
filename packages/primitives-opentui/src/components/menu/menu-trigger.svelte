@@ -177,7 +177,11 @@
 			onFocus: () => menu.listNavigation.triggerFocus(events.none()),
 			onMouseMove,
 			// All it hears of a press that began on another trigger of its menubar.
-			onMouseOver: (event: MouseEvent) => isDragged(renderer, event) && onMouseMove(event),
+			onMouseOver(event: MouseEvent) {
+				if (isDragged(renderer, event)) {
+					onMouseMove(event);
+				}
+			},
 		},
 	]);
 </script>

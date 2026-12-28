@@ -137,7 +137,7 @@ describe("Another control in the popup of a menu that searches", () => {
 		expect(log).toEqual([]);
 	});
 
-	it("gives the field a letter, Home and Shift+Tab", async () => {
+	it("gives the field a letter and Home", async () => {
 		const { log, desktop } = await drawOn("reset", { filterable: true });
 		await desktop.press("l");
 		await later();
@@ -145,10 +145,13 @@ describe("Another control in the popup of a menu that searches", () => {
 		await desktop.focus(byId("reset"));
 		await desktop.press("Home");
 		expect(desktop.focused).toBe("query");
-		await desktop.focus(byId("reset"));
+	});
+
+	it.each(["reset", "columns", "title"])("stays open for Shift+Tab on %s", async (control) => {
+		const { log, desktop } = await drawOn(control, { filterable: true });
 		await desktop.press("Tab", { shiftKey: true });
 		await later();
-		expect([isShown("popup"), desktop.focused]).toEqual([false, "trigger"]);
+		expect([log, isShown("popup")]).toEqual([[], true]);
 	});
 
 	it.each([

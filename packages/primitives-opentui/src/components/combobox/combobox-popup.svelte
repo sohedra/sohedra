@@ -3,9 +3,9 @@
   A container for the list. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import { comboboxFinalFocus, comboboxInitialFocus } from "@sohedra/primitives-core/combobox";
+	import { comboboxInitialFocus } from "@sohedra/primitives-core/combobox";
 
-	import { Part } from "../../foundation/kernel/index.js";
+	import { Part, usePlatform } from "../../foundation/kernel/index.js";
 	import { usePopupElement } from "../../foundation/popup/index.js";
 	import { ComboboxPositionerContext, ComboboxRootContext } from "./combobox-context.js";
 	import type { ComboboxPopupProps } from "./combobox-types.js";
@@ -20,10 +20,17 @@
 	const inside = $derived(combobox.inputInsidePopup);
 
 	// 3. Shared behaviours
+	const { focus, tree } = usePlatform();
+	/** An outside input gets the focus back from a control in the popup, which goes with it. */
+	function returnToInput() {
+		const isInPopup = tree.contains(combobox.popup.popupElement, focus.record.element);
+		return isInPopup ? combobox.elements.input : false;
+	}
 	// An outside input keeps focus while the popup is open; one inside it takes focus.
 	const element = usePopupElement(combobox.popup, () => ({
 		initialFocus: comboboxInitialFocus(initialFocus, inside),
-		finalFocus: comboboxFinalFocus(finalFocus, inside),
+		finalFocus: finalFocus ?? (inside || returnToInput),
+		explicitFinalFocus: finalFocus == null ? false : undefined,
 	}));
 </script>
 

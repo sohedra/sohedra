@@ -21,10 +21,9 @@ export function filterTriggerKeyDown(list: FilterPopupView, event: LynxKeyEvent)
 	return true;
 }
 
-/** Whether an open list that filters has `event` for its input: one that types, moves or closes. */
+/** Whether an open list that filters has `event` for its input: one that types or moves. */
 function isFilterKey(event: LynxKeyEvent): boolean {
 	const { key } = event;
-	if (key === "Tab") return event.shiftKey;
 	return (
 		key.startsWith("Arrow") || key === "Home" || key === "End" || isTypingKey(keyFactsOf(event))
 	);

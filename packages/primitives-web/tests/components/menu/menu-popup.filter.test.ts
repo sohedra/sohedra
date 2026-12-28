@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
@@ -46,5 +46,19 @@ describe("<Menu.Popup /> filter input focus", () => {
 		expect(action).toHaveFocus();
 		dispatch(action, "keydown", { key });
 		expect(page.getByRole("searchbox").element()).toHaveFocus();
+	});
+
+	it.each([
+		["ArrowDown", "Rename"],
+		["ArrowUp", "Delete"],
+	])("moves one item with %s on another control, to %s", async (key, name) => {
+		await render(MenuFilterPopupMenu, { withExtraAction: true });
+
+		page.getByRole("button", { name: "Extra action" }).element().focus();
+		await userEvent.keyboard(`{${key}}`);
+		await settle();
+
+		expect(page.getByRole("searchbox").element()).toHaveFocus();
+		expect(page.getByRole("menuitem", { name }).element()).toHaveAttribute("data-highlighted");
 	});
 });

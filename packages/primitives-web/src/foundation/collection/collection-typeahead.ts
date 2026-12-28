@@ -4,7 +4,7 @@ import {
 	contains,
 	getKeyInput,
 	getTargetElement,
-	isTypeableElement,
+	isTextField,
 	stopEvent,
 } from "../kernel/index.js";
 import type { TypeaheadView } from "./collection-types.js";
@@ -21,7 +21,7 @@ export function useTypeahead(store: TypeaheadView): {
 } {
 	const onkeydown: KeyboardEventHandler<HTMLElement> = (event) => {
 		// A text field in the popup keeps what is typed in it.
-		if (isTypeableElement(getTargetElement(event))) return;
+		if (isTextField(getTargetElement(event))) return;
 		if (store.typeaheadKeyDown(getKeyInput(event), event)) {
 			stopEvent(event);
 		}

@@ -69,6 +69,7 @@ export {
 	isOutsideEvent,
 	isTabbable,
 	isTypeableCombobox,
+	isTextField,
 	isTypeableElement,
 	tabbable,
 	TYPEABLE_SELECTOR,
