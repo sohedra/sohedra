@@ -66,7 +66,8 @@ export function useButton(options: () => ButtonOptions): Button {
 			// A phone sends the page no key and focuses no view.
 			if (isPhone()) return pressed;
 			const focus: Props = {
-				focusable: !disabled || focusableWhenDisabled,
+				// A toolbar's button rendered as this one says whether it takes focus while it is disabled.
+				focusable: !disabled || focusableWhenDisabled || (inComposite && merged.focusable === true),
 				onfocus(event: LynxEvent) {
 					onfocus?.(event);
 					record.props.onfocus(event);

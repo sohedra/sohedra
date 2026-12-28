@@ -1,6 +1,7 @@
 import type { OrderedItems } from "@sohedra/primitives-core/foundation/collection";
-import type { ListNavigation } from "@sohedra/primitives-core/foundation/list";
-import type { LynxElement } from "@sohedra/svelte-lynx";
+import type { ListNavigation, ListTriggerPress } from "@sohedra/primitives-core/foundation/list";
+import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
+import type { LynxElement, LynxMouseEvent } from "@sohedra/svelte-lynx";
 
 import type { ItemOwnFacts } from "../collection/index.js";
 import type { LynxTypes, Props } from "../kernel/index.js";
@@ -54,4 +55,14 @@ export interface ListRevealOptions {
 	readonly isPlaced: boolean;
 	/** The item to open at, once the list is laid out. */
 	readonly selectedElement: () => LynxElement | null;
+}
+
+/** What a popup list's trigger press reads of its component. */
+export interface ListTriggerPressView {
+	readonly popup: PopupView<LynxTypes>;
+	readonly triggerElement: LynxElement | null;
+	/** The open state a press asks for, read as it starts; `null` refuses the press. */
+	pressOpen(press: ListTriggerPress): boolean | null;
+	/** The release of a press that opened the popup: `outside` the trigger and the popup. */
+	releasePress(event: LynxMouseEvent, source: { readonly outside: boolean }): unknown;
 }

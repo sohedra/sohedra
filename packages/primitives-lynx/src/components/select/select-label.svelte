@@ -3,6 +3,9 @@
   A label for the select. A press on it puts focus on the trigger. Renders a `<view>` element.
 -->
 <script lang="ts">
+	import type { LynxElement, LynxTouchEvent } from "@sohedra/svelte-lynx";
+
+	import { InLabelContext } from "../../foundation/button/index.js";
 	import { fieldValidityMapping } from "../../foundation/form/index.js";
 	import { isPhone, lynxPlatform, Part } from "../../foundation/kernel/index.js";
 	import { SelectRootContext } from "./select-context.js";
@@ -13,12 +16,19 @@
 
 	// 2. Store and context
 	const select = SelectRootContext.get("Select.Label");
+	const pressables = new Set<LynxElement>();
+	InLabelContext.set(pressables);
 
 	// 4. Own wiring
-	function focusTrigger() {
+	function focusTrigger(event: LynxTouchEvent) {
 		// A phone focuses no view.
 		if (isPhone()) return;
-		if (select.triggerElement && !select.disabled) lynxPlatform.focus.focus(select.triggerElement);
+		// A press on a button in the label is that button's own.
+		for (const pressable of pressables) {
+			if (pressable.contains(event.target)) return;
+		}
+		// One that is off takes no focus, but in a toolbar.
+		if (select.triggerElement) lynxPlatform.focus.focus(select.triggerElement);
 	}
 </script>
 

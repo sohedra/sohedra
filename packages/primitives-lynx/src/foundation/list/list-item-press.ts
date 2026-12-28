@@ -1,4 +1,4 @@
-import type { LynxElement } from "@sohedra/svelte-lynx";
+import type { LynxElement, LynxMouseEvent } from "@sohedra/svelte-lynx";
 
 import type { PressEvent } from "../button/index.js";
 import type { Props } from "../kernel/index.js";
@@ -30,4 +30,12 @@ export function useItemPress(options: () => ItemPressOptions): ItemPress {
 /** Presses the item `element` for the key `event`. */
 export function pressItem(element: LynxElement, event: PressEvent): void {
 	presses.get(element)?.(event);
+}
+
+/** Presses the item `element` with a tap, for the release of a mouse press that began elsewhere. */
+export function tapItem(element: LynxElement, event: LynxMouseEvent): void {
+	const { x, y, pageX, pageY, clientX, clientY } = event;
+	const touch = { identifier: 0, x, y, pageX, pageY, clientX, clientY };
+	const tap = { ...event, type: "tap", detail: { x, y }, touches: [], changedTouches: [touch] };
+	pressItem(element, tap);
 }

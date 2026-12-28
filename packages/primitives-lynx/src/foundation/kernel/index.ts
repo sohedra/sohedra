@@ -16,7 +16,9 @@ export { keyFactsOf } from "./kernel-key-facts.js";
 export { setLocale } from "./kernel-locale.svelte.js";
 export { mergePropsN } from "./kernel-merged-props.js";
 export { default as Part } from "./kernel-part.svelte";
-export { askFocus, focusMoveCount, isPhone, lynxPlatform } from "./kernel-platform.js";
+export { askFocus, focusMoveCount, isPhone, itemLaidOut, lynxPlatform } from "./kernel-platform.js";
+export { onMouseMove } from "./kernel-mouse.js";
+export { isShown } from "./kernel-shown.js";
 export { sameTap } from "./kernel-tap.js";
 export type {
 	DirectionValue,

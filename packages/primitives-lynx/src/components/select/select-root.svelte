@@ -14,8 +14,8 @@
 		FieldsetRootContext,
 		LabelableContext,
 	} from "../../foundation/form/index.js";
-	import type { LynxTypes } from "../../foundation/kernel/index.js";
-	import { lynxListFocus } from "../../foundation/list/index.js";
+	import { isPhone, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { isTriggerPress, lynxListFocus } from "../../foundation/list/index.js";
 	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
 	import { SelectFilterProviderContext, SelectRootContext } from "./select-context.js";
 	import type { SelectRootProps } from "./select-types.js";
@@ -99,16 +99,30 @@
 	SelectFilterProviderContext.set(null);
 
 	// 3. Shared behaviours
-	usePopupRoot(select.popup);
+	usePopupRoot(select.popup, { dismissible: () => !isTriggerPress(select.popup) });
 
 	// 4. Own wiring
-	// The field is in use while the popup is open: a phone tells no focus of a view.
+	const { tree, focus } = deps.platform;
+	/** Whether the trigger or the popup has the focus, which a phone tells of no view. */
+	const hasFocus = $derived(
+		!isPhone() &&
+			(tree.contains(select.triggerElement, focus.record.element) ||
+				tree.contains(select.popup.positionerElement, focus.record.element)),
+	);
+	// The field is in use while the popup is open or the select has the focus. Leaving it ends what was
+	// being typed.
 	watch(
-		() => select.popup.open,
-		(isOpen) => {
-			if (isOpen) select.selection.link.focus();
+		() => select.popup.open || hasFocus,
+		(isInUse) => {
+			if (isInUse) {
+				select.selection.link.focus();
+				return;
+			}
+			select.typeaheadFocusOut(false);
 			// A press outside has already ended it.
-			else if (select.field?.state.focused) select.triggerBlurred();
+			if (select.field?.state.focused) {
+				select.triggerBlurred();
+			}
 		},
 		{ lazy: true },
 	);

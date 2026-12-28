@@ -39,6 +39,7 @@ export class SelectTriggerStore<T extends PlatformTypes = PlatformTypes> {
 			disabled: this.disabled,
 			value: select.selection.current,
 			readOnly: select.readOnly,
+			required: select.required,
 			popupSide: select.popupSide,
 			placeholder: !select.selection.hasSelectedValue,
 		};

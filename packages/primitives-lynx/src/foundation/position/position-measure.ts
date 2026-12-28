@@ -20,8 +20,8 @@ export async function screenBox(node: LynxElement): Promise<Box> {
 	return { x: rect.left, y: rect.top, width: rect.width, height: rect.height };
 }
 
-/** The measure of one placement. */
-export function positionMeasure(arrow: LynxElement | null): PositionMeasure {
+/** The measure of one placement; with `rtl`, a popup's start is its right. */
+export function positionMeasure(arrow: LynxElement | null, rtl = false): PositionMeasure {
 	// Read once the popup is measured: Lynx may report a new popup's arrow after the popup itself.
 	const arrowNow = () => measuredArrow((arrow && layout.get(arrow)) ?? null);
 	// Where the page is on the screen, once it is measured: an app may have a bar over it.
@@ -52,6 +52,7 @@ export function positionMeasure(arrow: LynxElement | null): PositionMeasure {
 			return { width: box?.width ?? 0, height: box?.height ?? 0 };
 		},
 		getClippingRect: () => clipping,
+		isRTL: () => rtl,
 		arrow: {
 			box: () => arrowNow().box(),
 			inner: () => arrowNow().inner(),

@@ -207,6 +207,7 @@ export interface SelectLabelProps extends SohedraComponentProps<
 	SelectLabelState
 > {}
 
+/** The props of Select.Trigger. A desktop's mouse opens the select at `onmousedown`, before `ontap` tells of a whole click. */
 export interface SelectTriggerProps extends SohedraComponentProps<
 	PressableAttributes<LynxElements["view"]>,
 	SelectTriggerState
