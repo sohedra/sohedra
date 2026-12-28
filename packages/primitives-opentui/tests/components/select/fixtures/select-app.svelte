@@ -60,6 +60,7 @@
 		groups,
 		inPlace = false,
 		popupButton = false,
+		removable = false,
 		mounted = true,
 		top = 0,
 		footer,
@@ -91,6 +92,8 @@
 		inPlace?: boolean;
 		/** A button in the popup, above the items. */
 		popupButton?: boolean;
+		/** A button in each item. */
+		removable?: boolean;
 		mounted?: boolean;
 		/** Rows above the select. */
 		top?: number;
@@ -119,6 +122,13 @@
 			<text fg={state.disabled ? "gray" : "white"}>{state.highlighted ? "› " : "  "}</text>
 			<Select.ItemText>{label}</Select.ItemText>
 			<Select.ItemIndicator {...indicator}><text marginLeft={1}>✓</text></Select.ItemIndicator>
+			{#if removable}
+				<Button
+					id={`remove ${label}`}
+					marginLeft={1}
+					onPress={() => void log.push(`removed:${label}`)}><text>[x]</text></Button
+				>
+			{/if}
 		{/snippet}
 	</Select.Item>
 {/snippet}

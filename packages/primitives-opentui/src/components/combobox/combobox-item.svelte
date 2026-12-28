@@ -3,6 +3,7 @@
   An individual item in the list. Renders a `<box>` element.
 -->
 <script lang="ts">
+	import type { MouseEvent } from "@opentui/core";
 	import { ComboboxItemStore } from "@sohedra/primitives-core/combobox";
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
@@ -50,7 +51,12 @@
 	// The input keeps focus: Enter in it presses the highlighted item.
 	const own = mergePropsN([
 		listItem.props,
-		{ onPress: (event: PressEvent) => void item.press(event, null) },
+		{
+			onPress: (event: PressEvent) => void item.press(event, null),
+			onMouseDown: (event: MouseEvent) => event.button === 0 && item.pressStarted(),
+			// Also for a press that was dragged here from another item.
+			onMouseUp: (event: MouseEvent) => item.released(event, { primary: event.button === 0 }),
+		},
 		attachmentProps(listItem.attach, itemPress.attach),
 	]);
 </script>

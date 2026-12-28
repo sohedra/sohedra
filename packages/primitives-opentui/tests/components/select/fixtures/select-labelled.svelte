@@ -9,6 +9,7 @@
 		<Select.Label id="label" flexDirection="row" gap={1}>
 			<text>Sort by</text>
 			<Button id="help" onPress={() => void log.push("pressed:help")}><text>?</text></Button>
+			<Button id="off" disabled><text>-</text></Button>
 		</Select.Label>
 		<Select.Trigger id="trigger"><Select.Value placeholder="Any" /></Select.Trigger>
 		<Select.Portal>

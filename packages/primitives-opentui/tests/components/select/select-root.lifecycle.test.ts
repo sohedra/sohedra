@@ -1,10 +1,11 @@
 import { type ComponentProps, flushSync } from "svelte";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 
 import type { SelectRootOpenChangeEventDetails } from "../../../src/index.js";
 import { drawSelect, focusClosed } from "../../kit/kit-select.svelte.js";
 import SelectApp from "./fixtures/select-app.svelte";
 import SelectBare from "./fixtures/select-bare.svelte";
+import SelectMany from "./fixtures/select-many.svelte";
 
 const FRUIT = ["Apple", "Banana", "Cherry"];
 
@@ -295,5 +296,20 @@ describe("Select.Root", () => {
 		expect(label()).toBe("Banana");
 		expect(find("positioner")?.visible).toBe(false);
 		expect(log).toEqual(['"banana":item-press', "false:item-press"]);
+	});
+
+	it("many in one app make Node.js warn of no leak as focus goes through them", async () => {
+		const warned: string[] = [];
+		const onWarning = ({ message }: Error) => void warned.push(message);
+		process.on("warning", onWarning);
+		onTestFinished(() => void process.off("warning", onWarning));
+		const { focus, press, focused, find, act } = await drawSelect(SelectMany, { count: 12 });
+		await focus("trigger 0");
+		for (let i = 0; i < 11; i++) {
+			await press("Tab");
+		}
+		expect(focused()).toBe("trigger 11");
+		await expect.poll(async () => (await act(), find("popup 11"))).toBeDefined();
+		expect(warned).toEqual([]);
 	});
 });

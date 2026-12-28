@@ -133,6 +133,17 @@ describe("Select.Input", () => {
 		expect(highlighted()).toEqual([]);
 	});
 
+	it("leaves what is typed to the popup's own key handler too", async () => {
+		const heard: string[] = [];
+		const { click, type, textIn } = await drawSearch({
+			popup: { onKeyDown: (event) => void heard.push(event.name) },
+		});
+		await click("trigger");
+		await type("fr");
+		expect(heard).toEqual(["f", "r"]);
+		expect(textIn("input")).toBe("fr");
+	});
+
 	describe("with autoHighlight", () => {
 		it("highlights the first match once something is typed, and the arrows wrap in the list", async () => {
 			const { click, type, press, highlighted } = await drawSearch({

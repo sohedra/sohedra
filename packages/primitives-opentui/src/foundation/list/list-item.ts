@@ -6,10 +6,12 @@ import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { attachCollectionItem } from "../collection/index.js";
 import { isMouseCrossing, onMouseArrival } from "../hover/index.js";
 import {
-	captureMouse,
+	followPress,
+	isDragged,
 	isMouseOver,
 	type OpenTUITypes,
 	skipInTabOrder,
+	startPress,
 	usePlatform,
 } from "../kernel/index.js";
 import type { ListItem, ListItemOptions, ListView } from "./list-types.js";
@@ -44,13 +46,15 @@ export function useListItem<Metadata>(
 	}
 	// Dragged from here onto another item, the mouse moves the highlight instead of selecting text.
 	function onMouseDown(event: MouseEvent) {
-		if (event.button === 0) captureMouse(renderer, event);
+		if (event.button === 0) startPress(renderer, event);
 	}
 	// All an item hears of a press that began elsewhere and is dragged onto it.
 	function onMouseOver(event: MouseEvent) {
-		if (event.source) onMouseMove(event);
+		if (isDragged(renderer, event)) onMouseMove(event);
 	}
+	const onMouseDrag = (event: MouseEvent) => followPress(renderer, event);
 	function onMouseOut(event: MouseEvent) {
+		followPress(renderer, event);
 		if (isMouseCrossing(entry.element)) return;
 		if (entry.element && isOn(entry.element, event)) return;
 		if (!isEntered) return;
@@ -64,7 +68,7 @@ export function useListItem<Metadata>(
 	}
 
 	return {
-		props: { onMouseDown, onMouseMove, onMouseOver, onMouseOut },
+		props: { onMouseDown, onMouseMove, onMouseOver, onMouseDrag, onMouseOut },
 		attach(element) {
 			register(element);
 			// Boundary: an attached box has its renderable.

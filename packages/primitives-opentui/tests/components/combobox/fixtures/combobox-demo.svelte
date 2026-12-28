@@ -13,6 +13,7 @@
 		log = [],
 		names = ["Ankara", "Athens", "Berlin", "Bologna", "São Paulo"],
 		isInside = false,
+		isRemovable = false,
 		keepMounted = false,
 		field,
 		...root
@@ -21,6 +22,8 @@
 		names?: string[];
 		/** Whether the input is in the popup, which the trigger opens. */
 		isInside?: boolean;
+		/** Whether each item has a button in it. */
+		isRemovable?: boolean;
 		keepMounted?: boolean;
 		field?: FieldRootProps;
 	} & ComboboxRootProps<string, boolean> = $props();
@@ -65,6 +68,10 @@
 												<Combobox.ItemIndicator id={`${name}-on`}
 													><text>*</text></Combobox.ItemIndicator
 												>
+												{#if isRemovable}<Button
+														id={`remove ${name}`}
+														onPress={() => void log.push(`remove ${name}`)}><text>[x]</text></Button
+													>{/if}
 											</Combobox.Item>
 										{/snippet}
 									</Combobox.Collection>

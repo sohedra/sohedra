@@ -17,6 +17,10 @@ export function isWithin(target: Renderable | null, box: Renderable): boolean {
 	return false;
 }
 
+/** Boundary: OpenTUI keeps what is pressed and what has the mouse in private fields. */
+const holderOf = (renderer: CliRenderer) =>
+	renderer as unknown as Record<"pressedRenderable" | "capturedRenderable", Renderable | undefined>;
+
 /**
  * Gives the box the handler was given to the mouse until its button goes up, wherever it goes: call it from the press. OpenTUI
  * does so itself on the first drag, but not for a press on a text, which selects the text instead.
@@ -25,6 +29,34 @@ export function isWithin(target: Renderable | null, box: Renderable): boolean {
  */
 export function captureMouse(renderer: CliRenderer, press: MouseEvent): void {
 	renderer.clearSelection();
-	// Boundary: OpenTUI keeps who has the mouse in a private field.
-	(renderer as unknown as { capturedRenderable: Renderable }).capturedRenderable = boxOf(press);
+	holderOf(renderer).capturedRenderable = boxOf(press);
+}
+
+/**
+ * Notes a press on the box the handler was given to, for {@link followPress}, and keeps it from selecting
+ * text. Unlike {@link captureMouse}, it leaves the button's release to a control in the box.
+ */
+export function startPress(renderer: CliRenderer, press: MouseEvent): void {
+	renderer.clearSelection();
+	// OpenTUI has noted what is pressed, unless it is a text.
+	holderOf(renderer).pressedRenderable ??= boxOf(press);
+}
+
+/**
+ * Gives the box the mouse while a press that began on it is dragged off it: call it when the mouse is
+ * dragged from the box or leaves it.
+ */
+export function followPress(renderer: CliRenderer, event: MouseEvent): void {
+	const box = boxOf(event);
+	const holder = holderOf(renderer);
+	const { pressedRenderable: pressed, capturedRenderable: captured } = holder;
+	if (!pressed || !isWithin(pressed, box)) return;
+	// A control in the box may have taken the mouse, as a slider does.
+	if (captured && captured !== pressed && captured !== box) return;
+	holder.capturedRenderable = isMouseOver(event, box) ? undefined : box;
+}
+
+/** Whether the mouse of an `over` is dragged, which OpenTUI tells only once something has the mouse. */
+export function isDragged(renderer: CliRenderer, event: MouseEvent): boolean {
+	return event.source !== undefined || holderOf(renderer).pressedRenderable !== undefined;
 }

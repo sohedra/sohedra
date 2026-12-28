@@ -60,7 +60,9 @@
 		if (input && input.value !== numberField.inputValue) input.value = numberField.inputValue;
 	}
 	function onKeyDown(key: KeyEvent) {
-		if (entry.keyDown(keyFactsOf(key), readTarget(), key)) key.preventDefault();
+		if (!entry.keyDown(keyFactsOf(key), readTarget(), key)) return;
+		key.preventDefault();
+		key.stopPropagation();
 	}
 	function onPaste(event: PasteEvent) {
 		const pasted = new TextDecoder().decode(event.bytes);

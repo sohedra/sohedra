@@ -1,8 +1,11 @@
+import type { KeyEvent } from "@opentui/core";
+import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import type { ComponentProps } from "svelte";
 import { describe, expect, it } from "vitest";
 
 import { drawSelect } from "../../kit/kit-select.svelte.js";
 import SelectApp from "./fixtures/select-app.svelte";
+import SelectWithControls from "./fixtures/select-with-controls.svelte";
 
 const items = (...labels: string[]) =>
 	labels.map((label) => ({ value: label.toLowerCase(), label }));
@@ -118,6 +121,62 @@ describe("Select.Root", () => {
 		});
 	});
 
+	it("leaves an arrow to a control in the popup that uses it", async () => {
+		const { click, focus, press, focused, highlighted, textIn } = await drawSelect(
+			SelectWithControls,
+			{},
+		);
+		await click("trigger");
+		await focus("new");
+		await press("Down");
+		expect(focused()).toBe("old");
+		await focus("amount");
+		await press("Up");
+		expect(textIn("amount")).toBe("6");
+		expect(focused()).toBe("amount");
+		await focus("last digit");
+		await press("Home");
+		expect(focused()).toBe("first digit");
+		expect(highlighted()).toEqual([]);
+	});
+
+	describe("a Space", () => {
+		it("on the popup itself leaves the next one to choose an item", async () => {
+			const select = await drawSelect(SelectApp, {});
+			await select.click("trigger");
+			await select.press("Space");
+			await select.press("Down");
+			await select.press("Space");
+			expect(select.label()).toBe("apple");
+			expect(select.listed()).toBeNull();
+		});
+
+		it("on a disabled item leaves the next one to choose an item", async () => {
+			const [apple, banana, cherry] = items("Apple", "Banana", "Cherry");
+			const select = await drawOpen({ items: [apple!, { ...banana!, ...off }, cherry!] });
+			await select.press("Down");
+			expect(select.focused()).toBe("item Banana");
+			await select.press("Space");
+			await select.press("Down");
+			await select.press("Space");
+			expect(select.label()).toBe("cherry");
+		});
+
+		it("that chooses an item is no part of the name typed right after it", async () => {
+			const { press, type, chosen, highlighted } = await drawOpen({ root: { multiple: true } });
+			await press("Space");
+			await type("c");
+			expect(chosen()).toEqual(["Apple"]);
+			expect(highlighted()).toEqual(["Cherry"]);
+		});
+	});
+
+	it("follows keys that come all at once", async () => {
+		const { act, setup, label } = await drawOpen({});
+		await act(() => setup.renderer.stdin.emit("data", Buffer.from("\u001b[B\u001b[B\r")));
+		expect(label()).toBe("cherry");
+	});
+
 	describe("a long list", () => {
 		it("scrolls only as far as the highlighted item needs, both ways", async () => {
 			const { press, listed, highlighted } = await drawOpen(long);
@@ -208,6 +267,69 @@ describe("Select.Root", () => {
 		await select.press("Down");
 		expect(heard).toEqual(["popup:popup"]);
 		expect(select.focused()).toBe("item Apple");
+	});
+
+	describe("the app's own key handler", () => {
+		type Heard = SohedraEvent<KeyEvent>;
+		const prevents = { onKeyDown: (event: Heard) => event.preventSohedraHandler() };
+		const preventsDefault = { onKeyDown: (event: Heard) => event.preventDefault() };
+		const stops = { onKeyDown: (event: Heard) => event.stopPropagation() };
+		/** The app opened on Apple, each item with `props`. */
+		const drawWith = (props: object) =>
+			drawOpen({ items: items("Apple", "Banana", "Cherry").map((item) => ({ ...item, props })) });
+
+		it.each(["Down", "Space", "Enter"] as const)(
+			"of an item keeps %s from the item and the list with `preventSohedraHandler`",
+			async (key) => {
+				const { log, press, focused } = await drawWith(prevents);
+				await press(key);
+				expect(focused()).toBe("item Apple");
+				expect(log).toEqual([]);
+			},
+		);
+
+		it("of an item keeps the keys from pressing it with `preventDefault`, not from moving on", async () => {
+			const { log, press, type, focused } = await drawWith(preventsDefault);
+			await press("Enter");
+			await press("Space");
+			expect(log).toEqual([]);
+			await press("Down");
+			expect(focused()).toBe("item Banana");
+			await type("c");
+			expect(focused()).toBe("item Cherry");
+		});
+
+		it("of an item keeps the keys from the list with `stopPropagation`, not from pressing it", async () => {
+			const { press, type, focused, label } = await drawWith(stops);
+			await press("Down");
+			await type("c");
+			expect(focused()).toBe("item Apple");
+			await press("Enter");
+			expect(label()).toBe("apple");
+		});
+
+		it("of a popup hears the keys of what is in it and can keep them from the list", async () => {
+			const heard: string[] = [];
+			const { focus, press, type, focused, label } = await drawOpen({
+				popupButton: true,
+				popup: {
+					onKeyDown(event: Heard) {
+						heard.push(event.name);
+						event.preventSohedraHandler();
+					},
+				},
+			});
+			await press("Down");
+			await type("c");
+			expect(focused()).toBe("item Apple");
+			await focus("clear all");
+			await press("Down");
+			expect(focused()).toBe("clear all");
+			expect(heard).toEqual(["down", "c", "down"]);
+			await focus("item Apple");
+			await press("Enter");
+			expect(label()).toBe("apple");
+		});
 	});
 
 	describe("onItemHighlighted", () => {

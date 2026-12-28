@@ -47,6 +47,7 @@
 		}
 		if (textEntry.keyDown(index, { ...keyFactsOf(key), fullSelection: true }, key)) {
 			key.preventDefault();
+			key.stopPropagation();
 			return;
 		}
 		const character = typedCharacter(key);

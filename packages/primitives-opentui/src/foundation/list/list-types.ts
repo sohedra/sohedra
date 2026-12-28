@@ -1,5 +1,7 @@
+import type { MouseEvent } from "@opentui/core";
 import type { OrderedItems } from "@sohedra/primitives-core/foundation/collection";
-import type { ListNavigation } from "@sohedra/primitives-core/foundation/list";
+import type { ListNavigation, ListTriggerPress } from "@sohedra/primitives-core/foundation/list";
+import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import type { ItemOwnFacts } from "../collection/index.js";
@@ -44,4 +46,14 @@ export interface ItemPress {
 	readonly attach: (element: OpenTUIElement) => () => void;
 	/** Goes before the button's in the part's `after`. */
 	readonly after: (merged: Props) => Props;
+}
+
+/** What a list popup's trigger press reads. A part hands its stores over as they are. */
+export interface ListTriggerPressView {
+	readonly popup: PopupView<OpenTUITypes>;
+	readonly triggerElement: OpenTUIElement | null;
+	/** The open state a press asks for, read as it starts; `null` refuses the press. */
+	pressOpen(press: ListTriggerPress): boolean | null;
+	/** The release of a press that opened the popup: `outside` the trigger and the popup. */
+	releasePress(event: MouseEvent, source: { readonly outside: boolean }): unknown;
 }

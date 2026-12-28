@@ -1,3 +1,4 @@
+import { MouseButtons } from "@opentui/core/testing";
 import { elementOf } from "@sohedra/svelte-opentui";
 import { describe, expect, it, vi } from "vitest";
 
@@ -126,6 +127,19 @@ describe("Select.Label", () => {
 		await click("help");
 		expect(log).toEqual(["pressed:help"]);
 		expect(focused()).toBe("help");
+	});
+
+	it("leaves focus where it is when a disabled button in it is pressed", async () => {
+		const { click, focused } = await drawSelect(SelectLabelled, {});
+		await click("off");
+		expect(focused()).toBeNull();
+	});
+
+	it("does nothing for the right button", async () => {
+		const { act, mouse, boxOf, focused } = await drawSelect(SelectLabelled, {});
+		const [x, y] = boxOf("label");
+		await act(() => mouse.click(x, y, MouseButtons.RIGHT));
+		expect(focused()).toBeNull();
 	});
 
 	it("of a disabled select gives it no focus", async () => {

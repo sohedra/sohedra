@@ -4,7 +4,6 @@
 -->
 <script lang="ts">
 	import type { KeyEvent, MouseEvent, Renderable } from "@opentui/core";
-	import { makeEventPreventable } from "@sohedra/primitives-core/foundation/kernel";
 	import { SelectItemStore } from "@sohedra/primitives-core/select";
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
@@ -20,7 +19,6 @@
 	import { pressItem, useItemPress, useListItem } from "../../foundation/list/index.js";
 	import { SelectGroupContext, SelectItemContext, SelectRootContext } from "./select-context.js";
 	import { selectDragProps } from "./select-drag.js";
-	import { selectKeyDown } from "./select-keys.js";
 	import type { SelectItemProps } from "./select-types.js";
 
 	// 1. Props
@@ -53,6 +51,7 @@
 		disabled: item.disabled,
 		focusableWhenDisabled: true,
 		composite: true,
+		item: true,
 	}));
 
 	const itemPress = useItemPress(() => ({ disabled: item.disabled }));
@@ -64,11 +63,9 @@
 		text: () => label ?? shownText(),
 		group: SelectGroupContext.getOr(null),
 	});
-	const keyDown = selectKeyDown(select);
 	const onKeyDown = (event: KeyEvent) => {
 		// A Space typed while typing a name doesn't press the item.
-		if (item.keyDown(keyFactsOf(event).key)) makeEventPreventable(event).preventSohedraHandler();
-		keyDown(event);
+		if (item.keyDown(keyFactsOf(event).key)) event.preventDefault();
 	};
 	function onPress(event: PressEvent) {
 		const isKey = "name" in event;

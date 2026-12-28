@@ -233,6 +233,47 @@ describe("Select.Item", () => {
 		});
 	});
 
+	describe("a button in an item", () => {
+		it("hears its click before the item does", async () => {
+			const { log, click, label } = await drawOpen({ removable: true });
+			await click("remove Banana");
+			expect(log).toEqual(["removed:Banana", '"banana":item-press', "false:item-press"]);
+			expect(label()).toBe("banana");
+		});
+
+		it("also hears one during which the mouse moves in it", async () => {
+			const { log, act, mouse, boxOf } = await drawOpen({ removable: true });
+			const [x, y] = boxOf("remove Banana");
+			await act(() => mouse.pressDown(x, y));
+			await act(() => mouse.moveTo(x + 1, y));
+			await act(() => mouse.release(x + 1, y));
+			expect(log).toEqual(["removed:Banana", '"banana":item-press', "false:item-press"]);
+		});
+
+		it("can keep the click from the item, which then isn't chosen", async () => {
+			const { log, click, listed } = await drawOpen({
+				removable: true,
+				items: FRUIT.map((item) => ({
+					...item,
+					props: { onPress: (event: SohedraEvent<object>) => event.preventSohedraHandler() },
+				})),
+			});
+			await click("remove Banana");
+			expect(log).toEqual(["removed:Banana"]);
+			expect(listed()).not.toBeNull();
+		});
+
+		it("isn't pressed by a press that is dragged from it to another item, which is chosen", async () => {
+			const { log, act, mouse, boxOf, highlighted } = await drawOpen({ removable: true });
+			const [x, y] = boxOf("remove Apple");
+			await act(() => mouse.pressDown(x + 1, y));
+			await act(() => mouse.moveTo(x + 1, y + 2));
+			expect(highlighted()).toEqual(["Cherry [x]"]);
+			await act(() => mouse.release(x + 1, y + 2));
+			expect(log).toEqual(['"cherry":item-press', "false:item-press"]);
+		});
+	});
+
 	describe("a press on the trigger, held", () => {
 		/**
 		 * The app, the main button going down on its trigger, and then dragged by `drag` to the item in row
