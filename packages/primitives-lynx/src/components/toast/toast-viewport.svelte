@@ -16,6 +16,7 @@
 	} from "../../foundation/kernel/index.js";
 	import { ToastViewportCssVariables } from "./toast-attributes.js";
 	import { ToastProviderContext } from "./toast-context.js";
+	import { useDesktopViewport } from "./toast-desktop.svelte.js";
 	import type { ToastViewportProps } from "./toast-types.js";
 
 	// 1. Props
@@ -25,6 +26,9 @@
 	const provider = ToastProviderContext.get("Toast.Viewport");
 	const activity = new ViewportActivity<LynxTypes>({ provider, platform: lynxPlatform });
 	activity.connect();
+
+	// 3. Shared behaviours
+	const desktop = useDesktopViewport(provider, activity);
 
 	// 4. Own wiring
 	const hasEndingToasts = $derived(
@@ -71,6 +75,7 @@
 	{ontouchstart}
 	ontouchend={activity.touchEnded}
 	ontouchcancel={activity.touchEnded}
+	{...desktop}
 	{...attachments}
 	user={rest}
 />

@@ -122,12 +122,17 @@
 		trigger.press(event, (element) => {
 			const next = store.pressOpens(element);
 			if (next === null) return;
-			submenu!.popup.setOpen(next, createChangeEventDetails(REASONS.triggerPress, event, element), {
-				eventType: "click",
-				keyboardClick: "name" in event,
-			});
+			const { popup, filter } = submenu!;
+			const isKey = "name" in event;
+			// A click leaves an open submenu that opens under the mouse as it is.
+			if (isKey || !openOnHover || !popup.open) {
+				popup.setOpen(next, createChangeEventDetails(REASONS.triggerPress, event, element), {
+					eventType: "click",
+					keyboardClick: isKey,
+				});
+			}
 			// Into the field of one that hover opened; one that opens now takes focus itself.
-			if (next) submenu!.filter?.inputElement?.focus();
+			if (next) filter?.inputElement?.focus();
 		});
 	}
 	/** A key that opens the submenu, or types in it; any other is the parent menu's. */
@@ -143,6 +148,11 @@
 		}
 		listTriggerKeyDown(submenu!, ref, event);
 	}
+	/** Whether the trigger went: OpenTUI takes the focus from its box only after that. */
+	let isGone = false;
+	$effect(() => () => {
+		isGone = true;
+	});
 	// On its way to a submenu that hover opened, the mouse opens and highlights nothing it crosses.
 	$effect(() => submenu.popup.setPointerBlock(true));
 	const hovered = trigger.props.onMouseMove as (event: MouseEvent) => void;
@@ -160,7 +170,9 @@
 				}
 			},
 			// Focus that goes into the submenu leaves no highlight here.
-			onBlur: store.blurred,
+			onBlur() {
+				if (!isGone) store.blurred();
+			},
 		},
 	]);
 </script>

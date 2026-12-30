@@ -17,6 +17,7 @@ export type {
 	PopoverCloseState,
 	PopoverDescriptionProps,
 	PopoverDescriptionState,
+	PopoverHandle,
 	PopoverPopupProps,
 	PopoverPopupState,
 	PopoverPortalProps,

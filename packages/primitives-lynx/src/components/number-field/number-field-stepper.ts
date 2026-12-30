@@ -42,7 +42,7 @@ export function useNumberFieldStepper(
 		release: (event) => listeners.released(inputOf(event)),
 		wrap: inputOf,
 	});
-	const button = useButton(() => ({ disabled: isLocked() }));
+	const button = useButton(() => ({ disabled: isLocked(), tabStop: false }));
 
 	// A quick tap, or a screen reader's, steps once.
 	function ontap(event: PressEvent) {

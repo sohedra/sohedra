@@ -2,6 +2,7 @@ import { type LynxMouseEvent, page } from "@sohedra/svelte-lynx";
 import { on } from "svelte/events";
 
 import { isPhone, MAIN_BUTTON, type Props } from "../kernel/index.js";
+import { isPressTaken, takePress } from "./press-taken.js";
 import type { MousePress } from "./press-types.js";
 
 /** The press the mouse holds now. There is one mouse. */
@@ -70,9 +71,10 @@ export function useMousePress(press: MousePress & { start(event: LynxMouseEvent)
 	$effect(listen);
 	return {
 		onmousedown(event: LynxMouseEvent) {
-			if (event.buttons !== MAIN_BUTTON) return;
+			if (event.buttons !== MAIN_BUTTON || isPressTaken(event)) return;
 			held = press;
 			press.start(event);
+			takePress(event);
 		},
 	};
 }

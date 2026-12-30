@@ -1,136 +1,192 @@
-// Drawer in the terminal: what opens and closes it, where its snap points put it, and its focus.
-import { describe, expect, it } from "vitest";
+import { resetLogs } from "@sohedra/primitives-core/foundation/kernel";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { drawnText } from "../../kit/kit-app.js";
-import DrawerDemo from "./fixtures/drawer-demo.svelte";
+import { Drawer, type DrawerPopupState } from "../../../src/index.js";
+import { drawDrawer } from "../../kit/kit-drawer.js";
+import { drawScreen } from "../../kit/kit-screen.svelte.js";
+import DrawerMisplaced from "./fixtures/drawer-misplaced.svelte";
 import DrawerNested from "./fixtures/drawer-nested.svelte";
 
-async function draw(props: Record<string, unknown> = {}) {
-	const log: string[] = [];
-	const { setup, frame } = await drawnText(DrawerDemo, { log, ...props });
-	const find = (id: string) => setup.renderer.root.findDescendantById(id);
-	return {
-		log,
-		setup,
-		frame,
-		find,
-		press: async (id: string) => {
-			const { x, y } = find(id)!;
-			await setup.mockMouse.click(x, y);
-			await frame();
-		},
-		/** The first and the last row that shows the popup, of 24. */
-		rows: async () => {
-			const lines = (await frame()).split("\n");
-			return [lines.findIndex((line) => line.startsWith("┌")), lines.length - 1];
-		},
-	};
-}
+afterEach(() => {
+	vi.restoreAllMocks();
+	resetLogs();
+});
 
 describe("Drawer.Root", () => {
-	it("opens from its trigger, and closes from its Close, a press beside it and Escape", async () => {
-		const { log, press, setup, frame } = await draw();
-		await press("trigger");
-		await press("close");
-		await press("trigger");
-		await press("backdrop");
-		await press("trigger");
-		setup.mockInput.pressEscape();
-		await new Promise((resolve) => setTimeout(resolve, 60));
-		await frame();
+	it("opens from its trigger, and closes from its Close, a press beside it, Escape and code", async () => {
+		const { log, app, act, click, press, isOpen, focused } = await drawDrawer();
+		for (const close of [
+			() => click("close"),
+			() => click("backdrop"),
+			() => press("Escape"),
+			() => act(app.close),
+		]) {
+			await click("trigger");
+			expect(isOpen()).toBe(true);
+			await close();
+			expect(isOpen()).toBe(false);
+			expect(focused()).toBe("trigger");
+		}
 		expect(log.filter((entry) => entry.startsWith("false"))).toEqual([
 			"false:close-press",
 			"false:outside-press",
 			"false:escape-key",
+			"false:imperative-action",
 		]);
 	});
 
-	it("lies where its Viewport puts it", async () => {
-		const { rows } = await draw({ defaultOpen: true });
-		expect(await rows()).toEqual([8, 23]);
+	it("follows `open`, and stays as it is when the app cancels a change", async () => {
+		const { props, app, act, press, isOpen } = await drawDrawer({ open: false });
+		props.open = true;
+		await act();
+		expect(isOpen()).toBe(true);
+		props.root = { onOpenChange: (_, details) => details.cancel() };
+		await press("Escape");
+		expect(isOpen()).toBe(true);
+		await act(() => app.setOpen(false));
+		expect(isOpen()).toBe(false);
 	});
 
-	it.each([
-		["a share of the screen", 0.5, 12],
-		["rows", 6, 18],
-		["a text of rows", "4rem", 20],
-	])("moves down to a snap point in %s", async (_, snapPoint, top) => {
-		const { rows } = await draw({ defaultOpen: true, snapPoints: [snapPoint, 1], snapPoint });
-		expect(await rows()).toEqual([top, 23]);
-	});
-
-	it("moves as its snap point changes, and on a new size of the screen", async () => {
-		const props = { defaultOpen: true, snapPoints: [0.25, 0.5], defaultSnapPoint: 0.5 };
-		const { rows, setup } = await draw(props);
-		expect(await rows()).toEqual([12, 23]);
-		setup.resize(60, 16);
-		expect(await rows()).toEqual([8, 15]);
-	});
-
-	it("measures the screen without a Viewport", async () => {
-		const { rows } = await draw({ defaultOpen: true, viewport: false, snapPoints: [0.5] });
-		expect((await rows())[0]).toBe(4);
-	});
-
-	it("moves a popup that its own position holds at the bottom", async () => {
-		const popup = { position: "absolute", bottom: 0, height: 10 };
-		const { rows } = await draw({ defaultOpen: true, popup, snapPoints: [4, 1] });
-		expect((await rows())[0]).toBe(20);
-	});
-
-	it.each([true, false])("is drawn nowhere before it is placed, kept mounted: %s", async (kept) => {
-		const { setup, press } = await draw({ keepMounted: kept, snapPoints: [6, 1] });
-		/** The row of the popup in each frame that shows it. */
-		const drawnAt = new Set<number>();
-		setup.renderer.on("frame", () => {
-			const lines = setup.captureCharFrame().split("\n");
-			const row = lines.findIndex((line) => line.startsWith("┌"));
-			if (row !== -1) drawnAt.add(row);
+	it("keeps presses and Tab from the page, unless it isn't modal", async () => {
+		const modal = await drawDrawer({ root: { defaultOpen: true, disablePointerDismissal: true } });
+		await modal.click("page");
+		expect(modal.log).toEqual([]);
+		await modal.focus("close");
+		await modal.press("Tab");
+		expect(modal.focused()).toBe("close");
+		const beside = await drawDrawer({
+			viewport: false,
+			backdrop: false,
+			popup: { top: 12 },
+			root: { defaultOpen: true, disablePointerDismissal: true, modal: false },
 		});
-		await press("trigger");
-		await press("title");
-		expect([...drawnAt]).toEqual([18]);
+		await beside.click("page");
+		expect(beside.log).toEqual(["page"]);
+		await beside.focus("close");
+		await beside.press("Tab");
+		expect(beside.focused()).not.toBe("close");
 	});
 
-	it("keeps the opacity it was given", async () => {
-		const popup = { height: 16, opacity: 0.5 };
-		const { find, rows } = await draw({ defaultOpen: true, popup, snapPoints: [6] });
-		await rows();
-		expect(find("popup")!.opacity).toBe(0.5);
+	it("takes focus itself as it opens, and gives it where `initialFocus` and `finalFocus` say", async () => {
+		const { props, focus, press, focused } = await drawDrawer();
+		await focus("trigger");
+		await press("Enter");
+		expect(focused()).toBe("popup");
+		await press("Tab");
+		expect(focused()).toBe("close");
+		await press("Enter");
+		expect(focused()).toBe("trigger");
+		props.popup = { initialFocus: true, finalFocus: false };
+		await press("Enter");
+		expect(focused()).toBe("close");
+		await press("Escape");
+		expect(focused()).toBeNull();
 	});
 
-	it("goes back to its default snap point as it closes", async () => {
-		const { log, press } = await draw({ snapPoints: [0.5, 1], defaultOpen: true, snapPoint: 1 });
-		await press("close");
-		expect(log).toEqual(["false:close-press", "snap:0.5:close-press"]);
+	it("tells the popup's children which way it leaves, and whether it shows whole", async () => {
+		const states: DrawerPopupState[] = [];
+		const { props, act } = await drawDrawer({
+			side: "top",
+			snapPoint: 4,
+			root: { defaultOpen: true, snapPoints: [4, 1] },
+			onState: (state) => void states.push(state),
+		});
+		expect(states.at(-1)).toEqual({
+			open: true,
+			transitionStatus: undefined,
+			expanded: false,
+			nested: false,
+			nestedDrawerOpen: false,
+			nestedDrawerSwiping: false,
+			swipeDirection: "up",
+			swiping: false,
+		});
+		props.snapPoint = 1;
+		await act();
+		expect(states.at(-1)).toMatchObject({ expanded: true });
 	});
 
-	it("takes focus itself, and gives it back", async () => {
-		const { find, setup, frame } = await draw();
-		find("trigger")!.focus();
-		setup.mockInput.pressEnter();
-		await frame();
-		expect(setup.renderer.currentFocusedRenderable?.id).toBe("popup");
-		setup.mockInput.pressTab();
-		setup.mockInput.pressEnter();
-		await frame();
-		expect(setup.renderer.currentFocusedRenderable?.id).toBe("trigger");
+	it("unmounts when the app says so, and tells once each change is done", async () => {
+		const completed: boolean[] = [];
+		const { app, act, click, press, isOpen } = await drawDrawer({
+			root: {
+				onOpenChange: (open, details) => {
+					if (!open) {
+						details.preventUnmountOnClose();
+					}
+				},
+				onOpenChangeComplete: (open) => void completed.push(open),
+			},
+		});
+		await click("trigger");
+		await press("Escape");
+		expect(isOpen()).toBe(true);
+		await act(app.unmount);
+		expect(isOpen()).toBe(false);
+		expect(completed).toEqual([true, false]);
 	});
 
-	it("tells an outer drawer of the one in it", async () => {
-		const { setup, frame } = await drawnText(DrawerNested, {});
-		const enter = async (id: string) => {
-			setup.renderer.root.findDescendantById(id)!.focus();
-			setup.mockInput.pressEnter();
-			return frame();
-		};
-		await enter("trigger");
-		const isNested = () =>
-			setup.renderer.root.findDescendantById("state") as { plainText?: string };
-		expect(isNested().plainText).toBe("nested false");
-		await enter("inner-trigger");
-		expect(isNested().plainText).toBe("nested true");
-		await enter("inner-close");
-		expect(isNested().plainText).toBe("nested false");
+	it("has a popup kept mounted hidden, in a Viewport or not", async () => {
+		for (const viewport of [{}, false] as const) {
+			const { find, isOpen, click, press } = await drawDrawer({ viewport, keepMounted: true });
+			const popup = find("popup");
+			expect(popup).toBeDefined();
+			expect(isOpen()).toBe(false);
+			await click("trigger");
+			expect(isOpen()).toBe(true);
+			await press("Escape");
+			expect(isOpen()).toBe(false);
+			expect(find("popup")).toBe(popup);
+		}
+	});
+
+	it("in another tells that one so, and closes before it", async () => {
+		const { log, click, press, linesOf, focused } = await drawScreen(DrawerNested, {});
+		await click("trigger outer");
+		expect(linesOf("state outer")).toEqual(["-"]);
+		await click("trigger inner");
+		expect(linesOf("state outer")).toEqual(["inner open"]);
+		expect(linesOf("state inner")).toEqual(["nested"]);
+		await press("Escape");
+		expect(linesOf("state outer")).toEqual(["-"]);
+		expect(focused()).toBe("trigger inner");
+		await press("Escape");
+		expect(log.filter((entry) => entry.includes("false"))).toEqual([
+			"inner:false:escape-key",
+			"outer:false:escape-key",
+		]);
+	});
+});
+
+describe("Drawer.createHandle", () => {
+	it("opens a drawer from a trigger elsewhere, with its payload, and from code", async () => {
+		const { app, act, click, press, linesOf, focused } = await drawScreen(DrawerNested, {});
+		await click("detached");
+		expect(linesOf("payload")).toEqual(["from far"]);
+		await press("Escape");
+		expect(focused()).toBe("detached");
+		await act(() => app.handle.openWithPayload("from code"));
+		expect(linesOf("payload")).toEqual(["from code"]);
+		expect(app.handle.isOpen).toBe(true);
+		await act(() => app.handle.close());
+		expect(linesOf("payload")).toBeNull();
+	});
+});
+
+describe("Drawer's parts", () => {
+	it.each([
+		{ name: "Popup", at: "nothing", needs: "Root" },
+		{ name: "Popup", at: "root", needs: "Portal" },
+		{ name: "Viewport", at: "nothing", needs: "Root" },
+		{ name: "Viewport", at: "root", needs: "Portal" },
+		{ name: "Content", at: "nothing", needs: "Root" },
+	] as const)("throw for a $name outside a $needs", async ({ name, at, needs }) => {
+		await expect(drawScreen(DrawerMisplaced, { part: Drawer[name], at })).rejects.toThrow(
+			new RegExp(`<Drawer\\.${name}> must be placed within <\\w+\\.${needs}>`),
+		);
+	});
+
+	it("throw for a Trigger with neither a Root nor a handle", async () => {
+		await expect(drawScreen(DrawerMisplaced, { part: Drawer.Trigger })).rejects.toThrow("Trigger");
 	});
 });

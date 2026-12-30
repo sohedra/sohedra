@@ -1,6 +1,6 @@
 import { makeEventPreventable } from "@sohedra/primitives-core/foundation/kernel";
 import type { MenuItemStore, MenuRootView } from "@sohedra/primitives-core/menu";
-import type { LynxKeyEvent, LynxMouseEvent } from "@sohedra/svelte-lynx";
+import { type LynxKeyEvent, type LynxMouseEvent, systemInfo } from "@sohedra/svelte-lynx";
 
 import { type PressEvent, useButton } from "../../foundation/button/index.js";
 import {
@@ -8,6 +8,7 @@ import {
 	isPhone,
 	keyFactsOf,
 	mergePropsN,
+	RIGHT_BUTTON,
 	type LynxTypes,
 } from "../../foundation/kernel/index.js";
 import {
@@ -72,11 +73,13 @@ export function useMenuItemWiring(
 			item.hovered(entry.element);
 			answer();
 		});
-	/** One press goes on from the menu's trigger to an item. */
+	/** One press goes on from the menu's trigger to an item, and so does a context menu's right click on macOS. */
 	function onmouseup(event: LynxMouseEvent) {
 		const { element } = entry;
-		if (!element || !isMenuTriggerPress(menu)) return;
-		const release = { x: event.clientX, y: event.clientY, button: 0, mac: false };
+		const { pageX: x, pageY: y, button } = event;
+		const isRightClick = menu.contextMenu !== null && button === RIGHT_BUTTON;
+		if (!element || !(isMenuTriggerPress(menu) || isRightClick)) return;
+		const release = { x, y, button, mac: systemInfo.platform === "macOS" };
 		if (item.released(release)) {
 			tapItem(element, event);
 		}

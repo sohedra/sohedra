@@ -35,7 +35,9 @@
 	);
 	// A swipe on iOS may ask several times: once its popup closed, the rest isn't for the one below.
 	// Android asks once, also through a closed popup kept mounted, for the popup or page below it.
+	// A desktop asks for an Escape, which it also sends as the key that the popups hear.
 	function onrequestclose(event: LynxEvent) {
+		if (!phone) return;
 		if (popup.open || systemInfo.platform !== "iOS") requestClose(event);
 	}
 

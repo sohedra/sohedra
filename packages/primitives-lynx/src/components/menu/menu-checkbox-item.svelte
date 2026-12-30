@@ -39,7 +39,7 @@
 				(next) => (checked = next),
 			),
 			menu,
-			contextMenu: null,
+			contextMenu: menu.contextMenu,
 		},
 	);
 	MenuCheckboxItemContext.set(store);

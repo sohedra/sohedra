@@ -16,6 +16,11 @@ export interface ButtonOptions {
 	readonly disabled: boolean;
 	/** Whether the button stays focusable while disabled. */
 	readonly focusableWhenDisabled?: boolean | undefined;
+	/**
+	 * Whether a popup may open with the focus on it: not on a button beside a text field, which keeps the
+	 * focus itself. @default true
+	 */
+	readonly tabStop?: boolean | undefined;
 	/** Whether it is on, as a checked switch or the active tab is: a screen reader says so. */
 	readonly selected?: boolean | undefined;
 }

@@ -1,8 +1,9 @@
 import type { LynxElement } from "@sohedra/svelte-lynx";
 
+/** Each button and switch on the page. */
 const pressables = new Set<LynxElement>();
 
-/** Notes a button or a switch: a press on it is its own. For `attachmentProps`. */
+/** Notes a button or a switch: a press on it is its own. Returns what forgets it. */
 export function attachPressable(element: LynxElement): () => void {
 	pressables.add(element);
 	return () => void pressables.delete(element);

@@ -114,7 +114,8 @@ export declare namespace Popup {
 }
 
 /**
- * A container for the drawer contents. Renders a `<box>` element.
+ * A container for the drawer contents: a mouse press inside it selects text instead of dragging the drawer.
+ * Renders a `<box>` element.
  */
 export const Content = DrawerContent;
 export declare namespace Content {

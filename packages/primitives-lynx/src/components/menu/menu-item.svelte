@@ -23,7 +23,7 @@
 	const menu = MenuRootContext.get("Menu.Item");
 	const store = new MenuItemStore<LynxTypes>(() => ({ disabled, closeOnClick }), {
 		menu,
-		contextMenu: null,
+		contextMenu: menu.contextMenu,
 	});
 
 	// 3. Shared behaviours

@@ -576,6 +576,8 @@ export interface MenuRootView<T extends PlatformTypes = PlatformTypes> {
 	readonly parentRules: MenuParentRules<T>;
 	/** Whether the menu is inside a ContextMenu.Root. */
 	readonly inContextMenu: boolean;
+	/** The context menu that the menu is, or is a submenu of; `null` for any other, also one inside it. */
+	readonly contextMenu: ContextMenuRootView<T> | null;
 	/** The root menu's id, which every menu of the tree marks its popup with. */
 	readonly rootId: string;
 	/** The tree of nested popups the menu's node is in. */

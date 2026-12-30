@@ -68,6 +68,26 @@ describe("moveSwipe and releaseSwipe", () => {
 		expect(releaseSwipe(track, ["down", "right"], false)).toBe("down");
 	});
 
+	it.each([
+		{ directions: ["left", "right"], to: [60, 0], direction: "right" },
+		{ directions: ["left", "down"], to: [15, 60], direction: "down" },
+	] as const)(
+		"sets out only once it moves from its start: $direction of $directions",
+		({ directions, to: [x, y], direction }) => {
+			const track = drag(
+				[
+					[x / 5, y / 5],
+					[x, y],
+				],
+				directions,
+			);
+			expect([track.direction, releaseSwipe(track, directions, false)]).toEqual([
+				direction,
+				direction,
+			]);
+		},
+	);
+
 	it("snaps back below the threshold or when the pointer is canceled", () => {
 		const short = drag([[0, 30]], ["down"]);
 		expect(releaseSwipe(short, ["down"], false)).toBeUndefined();

@@ -15,6 +15,7 @@ import type {
 	DrawerSwipeDirection,
 	DrawerViewportState,
 } from "@sohedra/primitives-core/drawer";
+import type { Point } from "@sohedra/primitives-core/foundation/kernel";
 import type { OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent } from "svelte";
 
@@ -89,7 +90,8 @@ export interface DrawerRootProps<Payload = unknown> extends Omit<
 	 */
 	handle?: DrawerHandle<Payload> | undefined;
 	/**
-	 * The way the drawer leaves: `down` for one at the bottom edge. A mouse swipes nothing closed.
+	 * The way the drawer leaves, and the mouse drags it to: `down` for one at the bottom edge. It can be
+	 * dragged while it lies in a Drawer.Viewport, by what is no control and not in Drawer.Content.
 	 * @default 'down'
 	 */
 	swipeDirection?: DrawerSwipeDirection | undefined;
@@ -99,6 +101,11 @@ export interface DrawerRootProps<Payload = unknown> extends Omit<
 	 * as rows. The Popup moves itself. Two within a row of each other count as one.
 	 */
 	snapPoints?: DrawerSnapPoint[] | undefined;
+	/**
+	 * Disables velocity-based snap skipping so drag distance determines the next snap point.
+	 * @default false
+	 */
+	snapToSequentialPoints?: boolean | undefined;
 	/**
 	 * The currently active snap point (`bind:snapPoint`). Use with `onSnapPointChange` to control
 	 * the snap point.
@@ -200,6 +207,7 @@ export interface DrawerViewportProps extends SohedraComponentProps<
 	DrawerViewportState
 > {}
 
+/** The props of Drawer.Content: a mouse press in it selects text instead of dragging the drawer. */
 export interface DrawerContentProps extends SohedraComponentProps<
 	OpenTUIElements["box"],
 	DrawerContentState
@@ -218,6 +226,14 @@ export interface DrawerIndentBackgroundProps extends SohedraComponentProps<
 export interface DrawerProviderProps {
 	/** The content the provider coordinates: the app, its drawers and their indents. */
 	children?: Snippet | undefined;
+}
+
+/** What `useDrawerSwipe` returns. */
+export interface DrawerSwipe {
+	/** For the Popup's box, which hears the mouse. */
+	readonly props: Pick<OpenTUIElements["box"], "onMouseDown" | "onMouseDrag" | "onMouseUp">;
+	/** How far the mouse holds the popup from its place, in cells. */
+	readonly movement: Point;
 }
 
 /** What `useDrawerPopupLayout` returns. */

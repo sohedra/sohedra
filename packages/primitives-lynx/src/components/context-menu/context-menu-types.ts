@@ -64,7 +64,7 @@ export type ContextMenuRootChangeEventDetails = MenuRootChangeEventDetails;
 /** The props of ContextMenu.Root. */
 export interface ContextMenuRootProps extends Omit<
 	MenuRootProps,
-	// A context menu opens from a long press on its trigger area, not from a
+	// A context menu opens from a long press or a right click on its trigger area, not from a
 	// registered trigger: detached triggers, `modal` and the payload don't apply.
 	| "handle"
 	| "triggerId"
@@ -95,7 +95,7 @@ export interface ContextMenuPositionerProps extends Omit<
 > {
 	/**
 	 * An element to position the popup against. By default, root context menus are positioned at
-	 * the finger, and submenus are positioned against their trigger.
+	 * the finger or the mouse, and submenus are positioned against their trigger.
 	 */
 	anchor?: MenuPositionerProps["anchor"] | undefined;
 	/**

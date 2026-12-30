@@ -52,9 +52,9 @@
 	};
 </script>
 
-<!-- What keeps the taps of a modal dialog from the page. -->
+<!-- What keeps the taps of a modal dialog from the page, until it is on its way out. -->
 {#snippet before()}
-	{#if dialog.internalBackdropMounted}
+	{#if dialog.internalBackdropMounted && dialog.popup.open}
 		<PopupInternalBackdrop attach={attachInternalBackdrop} />
 	{/if}
 {/snippet}

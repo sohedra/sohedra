@@ -14,7 +14,7 @@
 <script lang="ts">
 	import { ToastProviderStore } from "@sohedra/primitives-core/toast";
 
-	import { lynxPlatform, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { isShown, lynxPlatform, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { ToastProviderContext } from "./toast-context.js";
 	import type { ToastProviderProps } from "./toast-types.js";
 
@@ -25,6 +25,7 @@
 	const provider = new ToastProviderStore<LynxTypes>(() => ({ timeout, limit }), {
 		platform: lynxPlatform,
 		returnFocus(element) {
+			if (!isShown(element)) return false;
 			// Where focus lands is known later: a phone refuses it to one that takes none.
 			lynxPlatform.focus.focus(element);
 			return true;

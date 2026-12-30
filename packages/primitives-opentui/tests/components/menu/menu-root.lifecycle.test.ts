@@ -1,5 +1,5 @@
 import { flushSync } from "svelte";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import type { MenuRootChangeEventDetails } from "../../../src/index.js";
 import { type AppProps, drawMenu } from "../../kit/kit-menu.js";
@@ -199,6 +199,21 @@ describe("Menu.Root", () => {
 			expect(screen().join("\n").trim()).toMatch(/^Before\s+After$/);
 			await click("after");
 			expect(log).toEqual(["after"]);
+		});
+
+		it("with the focus on a submenu's trigger makes Svelte warn of nothing", async () => {
+			const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+			onTestFinished(() => warned.mockRestore());
+			const { props, act, openByKey, press, focused } = await draw({
+				items: [{ label: "Share", items: [{ label: "Mail" }] }],
+			});
+			await openByKey();
+			await press("Right");
+			await press("Left");
+			expect(focused()).toBe("item Share");
+			props.mounted = false;
+			await act();
+			expect(warned).not.toHaveBeenCalled();
 		});
 
 		it("right after it closed doesn't complete the close", async () => {

@@ -9,7 +9,7 @@
 	import type { LynxMouseEvent, LynxTouchEvent } from "@sohedra/svelte-lynx";
 
 	import { isPhone, lynxPlatform, Part, type LynxTypes } from "../../foundation/kernel/index.js";
-	import { SLIDE_ANGLES, useMousePress } from "../../foundation/press/index.js";
+	import { SLIDE_ANGLES, takePress, useMousePress } from "../../foundation/press/index.js";
 	import { numberFieldStateMapping } from "./number-field-attributes.js";
 	import { NumberFieldRootContext } from "./number-field-context.js";
 	import type { NumberFieldScrubAreaProps } from "./number-field-types.js";
@@ -37,7 +37,9 @@
 	};
 	function ontouchstart(event: LynxTouchEvent) {
 		last = placeOf(event);
-		scrub.start(true);
+		if (scrub.start(true)) {
+			takePress(event);
+		}
 	}
 	function move(event: LynxTouchEvent | LynxMouseEvent) {
 		const next = placeOf(event);

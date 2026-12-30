@@ -7,8 +7,10 @@
 	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
 	import { usePopupElement } from "../../foundation/popup/index.js";
 	import { DialogPortalContext } from "../dialog/dialog-context.js";
+	import { useLiesInPortal } from "../dialog/dialog-popup-place.js";
 	import { DrawerRootContext } from "./drawer-context.js";
 	import { useDrawerPopupLayout } from "./drawer-popup-layout.svelte.js";
+	import { useDrawerSwipe } from "./drawer-swipe.svelte.js";
 	import type { DrawerPopupProps } from "./drawer-types.js";
 
 	// 1. Props
@@ -22,17 +24,21 @@
 	PopupNodeContext.set(dialog.popup.nodeId!);
 
 	// 3. Shared behaviours
-	const layout = useDrawerPopupLayout(drawer);
+	const swipe = useDrawerSwipe(drawer);
+	const layout = useDrawerPopupLayout(drawer, swipe);
 	const element = usePopupElement(dialog.popup, () => ({
 		initialFocus,
 		finalFocus,
 	}));
+	const liesInPortal = useLiesInPortal(dialog);
 </script>
 
 <Part
 	bind:ref
 	state={drawer.popupState}
 	focusable
+	position={liesInPortal() ? "absolute" : undefined}
+	{...swipe.props}
 	{@attach element.attach}
 	user={rest}
 	after={layout.after}

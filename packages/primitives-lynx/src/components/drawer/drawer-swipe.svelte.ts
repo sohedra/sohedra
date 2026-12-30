@@ -26,9 +26,11 @@ import {
 	watch,
 } from "@sohedra/primitives-core/foundation/kernel";
 import { clamp } from "@sohedra/primitives-core/foundation/number";
-import type { LynxTouchEvent } from "@sohedra/svelte-lynx";
+import type { LynxMouseEvent, LynxTouchEvent } from "@sohedra/svelte-lynx";
 
-import { layout, lynxPlatform, type LynxTypes } from "../../foundation/kernel/index.js";
+import { isOnPressable } from "../../foundation/button/index.js";
+import { layout, lynxPlatform, type LynxTypes, TAP_WITHIN } from "../../foundation/kernel/index.js";
+import { isPressTaken, useMousePress } from "../../foundation/press/index.js";
 import { DrawerBackdropCssVariables, DrawerPopupCssVariables } from "./drawer-attributes.js";
 import type { DrawerSwipe } from "./drawer-types.js";
 
@@ -38,14 +40,17 @@ const NO_MOVEMENT: Point = { x: 0, y: 0 };
 /** How far a finger goes before its axis is taken for the one it means. */
 const SETS_OUT_AFTER = 5;
 
-/** Where the finger that moved is. */
-function pointOf({ changedTouches: [touch] }: LynxTouchEvent): Point | null {
-	return touch ? { x: touch.pageX, y: touch.pageY } : null;
+type DragEvent = LynxTouchEvent | LynxMouseEvent;
+
+/** Where the finger that moved, or the mouse, is. */
+function pointOf(event: DragEvent): Point | null {
+	const at = "changedTouches" in event ? event.changedTouches[0] : event;
+	return at ? { x: at.pageX, y: at.pageY } : null;
 }
 
 /**
- * Swiping a drawer: its popup follows a finger by its CSS variables, and the release closes the drawer,
- * takes it to a snap point or lets it go back. Call it once while the Root starts.
+ * Swiping a drawer: its popup follows a finger, or a desktop's mouse, by its CSS variables, and the release
+ * closes the drawer, takes it to a snap point or lets it go back. Call it once while the Root starts.
  */
 export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 	const { swipe, dialog, stack } = drawer;
@@ -55,6 +60,7 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 	let last: Point | null = null;
 	let movement = $state.raw(NO_MOVEMENT);
 	let dragProgress = $state(0);
+	let cancelCheck: (() => void) | undefined;
 
 	const popupSize = () => {
 		const { width = 0, height = 0 } = popup.popupElement
@@ -77,19 +83,20 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 		if (swipe.swiping) rest();
 	}
 
-	function ontouchstart(event: LynxTouchEvent) {
+	function start(event: DragEvent) {
 		// Lynx tells no end of a touch whose element went away: the next one ends it.
 		abandon();
 		const point = pointOf(event);
 		const isOnPopup = popup.popupElement?.contains(event.target) ?? false;
 		if (!point || !isOnPopup || !popup.open || dialog.nestedOpenDrawerCount > 0) return;
+		if (isPressTaken(event)) return;
 		const size = popupSize();
 		const threshold = getBaseSwipeThreshold(size.along);
 		session = beginSwipeSession(session, point, AT_REST, event.timestamp, threshold, size);
 		last = point;
 	}
 
-	function ontouchmove(event: LynxTouchEvent) {
+	function move(event: DragEvent) {
 		const point = pointOf(event);
 		if (!last || !point) return;
 		const step = { x: point.x - last.x, y: point.y - last.y };
@@ -116,7 +123,6 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 			}
 			swipe.start();
 		}
-		swipe.directionChanged(track.direction);
 		follow(swipeMovement(track));
 	}
 
@@ -138,7 +144,7 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 		}
 	}
 
-	function ontouchend(event: LynxTouchEvent) {
+	function end(event: DragEvent) {
 		if (!last) return;
 		last = null;
 		const { track } = session;
@@ -191,11 +197,11 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 		}
 	}
 
-	const detailsOf = (event: LynxTouchEvent) =>
+	const detailsOf = (event: DragEvent) =>
 		createChangeEventDetails<typeof REASONS.swipe, {}, LynxTypes>(REASONS.swipe, event);
 
 	/** Closes the drawer from where the finger let go of it. `putBack` undoes what the release changed. */
-	function dismiss(event: LynxTouchEvent, direction: SwipeDirection, putBack?: () => void) {
+	function dismiss(event: DragEvent, direction: SwipeDirection, putBack?: () => void) {
 		const stay = () => {
 			putBack?.();
 			drawer.setSwipeStrength(null);
@@ -211,11 +217,35 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 		stack.reportSwiping(false);
 		// A controlled `open` may not have followed yet.
 		if (drawer.open) {
-			lynxPlatform.scheduler.frame(() => {
+			cancelCheck = lynxPlatform.scheduler.frame(() => {
 				if (drawer.open) stay();
 			});
 		}
 	}
+	$effect(() => () => cancelCheck?.());
+
+	const mouse = useMousePress({
+		start(event) {
+			// A mouse presses a control, and drags what is beside it.
+			const { popupElement } = popup;
+			if (popupElement && !isOnPressable(popupElement, event.target)) {
+				start(event);
+			}
+		},
+		move,
+		end,
+	});
+
+	// Lynx also takes a drag of up to 50 px for a tap on what it began on, which presses nothing.
+	let catchesTap = $state(false);
+	watch(
+		() => swipe.swiping,
+		(isSwiping) => {
+			if (!isSwiping) return lynxPlatform.scheduler.timeout(() => (catchesTap = false), TAP_WITHIN);
+			catchesTap = true;
+		},
+		{ lazy: true },
+	);
 
 	// An opening starts at rest: nothing is left of the swipe that closed the drawer. One that closes under
 	// the finger goes from where it is, and the finger decides nothing more.
@@ -247,12 +277,19 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 	);
 
 	return {
-		props: {
-			ontouchstart,
-			ontouchmove,
-			ontouchend,
-			// A scroller in the popup took the finger over.
-			ontouchcancel: abandon,
+		get props() {
+			return {
+				ontouchstart: start,
+				ontouchmove: move,
+				ontouchend: end,
+				// A scroller in the popup took the finger over.
+				ontouchcancel: abandon,
+				oncatchtapcapture: catchesTap ? () => {} : undefined,
+				...mouse,
+			};
+		},
+		get isDismissal() {
+			return !swipe.swiping && swipe.direction !== undefined;
 		},
 		get popupStyle() {
 			const { swipeMovementX, swipeMovementY } = DrawerPopupCssVariables;

@@ -33,8 +33,10 @@ export function useFocusOpen(options: () => FocusOpenOptions): { readonly props:
 		const fromOtherTrigger = before !== null && isOwnTrigger(before);
 		focus.focus(platform.events.none(), { trigger, fromOtherTrigger });
 	}
+	/** Whether the trigger went: OpenTUI takes the focus from its box only after that. */
+	let isGone = false;
 	function onBlur() {
-		if (enabled) focus.blur(platform.events.none(), isOwnTrigger);
+		if (!isGone && enabled) focus.blur(platform.events.none(), isOwnTrigger);
 	}
 
 	// What has focus, until the trigger takes it.
@@ -42,19 +44,16 @@ export function useFocusOpen(options: () => FocusOpenOptions): { readonly props:
 		const { element } = platform.focus.record;
 		if (element !== options().triggerElement) before = element;
 	});
-	// The terminal losing focus, while focus can open the popup.
-	$effect(() => {
-		if (!enabled) return;
-		renderer.on("blur", focus.windowBlurred);
-		return () => void renderer.off("blur", focus.windowBlurred);
-	});
 	// The popup's open changes, which block reopening on focus after a press or Escape.
 	$effect(() => {
 		if (!enabled) return;
 		return popup.events.on("openchange", focus.openChanged);
 	});
 	// A pending open or close never outlives the trigger.
-	$effect(() => focus.stop);
+	$effect(() => () => {
+		isGone = true;
+		focus.stop();
+	});
 
 	/** The focus a press gives opens nothing, also a press the app keeps to the trigger. */
 	const onMouseDown = () => notePress(renderer);

@@ -39,6 +39,7 @@
 		defaultTriggerId,
 		swipeDirection,
 		snapPoints,
+		snapToSequentialPoints,
 		snapPoint = $bindable(),
 		defaultSnapPoint,
 		onSnapPointChange,
@@ -84,7 +85,7 @@
 		() => ({
 			swipeDirection,
 			snapPoints,
-			snapToSequentialPoints: undefined,
+			snapToSequentialPoints,
 			defaultSnapPoint,
 			onSnapPointChange,
 			onOpenChange,

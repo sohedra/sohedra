@@ -34,6 +34,7 @@
 	const DEFAULTS = TERMINAL_DEFAULTS;
 	// Props not given fall back to the toast's `positionerProps`, then to the defaults.
 	const fromToast = $derived(toast.positionerProps ?? {});
+	const anchorGiven = $derived(anchor === undefined ? fromToast.anchor : anchor);
 	const placement = $derived({
 		side: side ?? fromToast.side ?? "top",
 		align: align ?? fromToast.align ?? DEFAULTS.align,
@@ -57,17 +58,18 @@
 		anchored.positioner,
 		() => ({
 			placement,
-			anchor: anchor === undefined ? fromToast.anchor : anchor,
+			anchor: anchorGiven,
 			disableAnchorTracking: disableAnchorTracking ?? fromToast.disableAnchorTracking ?? false,
 		}),
 		{ popup: anchored },
 	);
 </script>
 
+<!-- A toast without an anchor lies in the Viewport as the others do. -->
 <Part
 	bind:ref
 	state={anchored.state}
 	{@attach position.attach}
 	user={rest}
-	after={position.after}
+	after={anchorGiven ? position.after : undefined}
 />

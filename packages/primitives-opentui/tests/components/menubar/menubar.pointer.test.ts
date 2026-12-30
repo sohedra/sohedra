@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { drawScreen } from "../../kit/kit-screen.svelte.js";
 import MenubarDemo from "./fixtures/menubar-demo.svelte";
+import MenubarOwn from "./fixtures/menubar-own.svelte";
 
 /** The menubar, the main button down on "file" and dragged on to "edit". */
 async function drawDragged() {
@@ -133,5 +134,57 @@ describe("Menubar", () => {
 		expect(isOpen()).toBe(true);
 		await act(() => mouse.release(x, y));
 		expect(isOpen()).toBe(false);
+	});
+
+	it("opens a submenu under the mouse, and goes on to another menu from it", async () => {
+		const { act, hover, click, find, log } = await drawScreen(MenubarDemo, {});
+		await click("file");
+		await hover("recent");
+		await act(() => new Promise((resolve) => setTimeout(resolve, 150)));
+		await hover("notes");
+		expect(find("recent-popup")?.visible).toBe(true);
+		await hover("view");
+		expect(find("view-popup")?.visible).toBe(true);
+		expect([find("file-popup"), find("recent-popup")]).toEqual([undefined, undefined]);
+		await click("zoom");
+		expect(log.slice(-2)).toEqual(["zoom", "view:false:item-press"]);
+	});
+
+	it("opens no menu under the mouse once the last one was closed", async () => {
+		const { click, press, hover, find } = await drawScreen(MenubarDemo, {});
+		await click("file");
+		await press("Escape");
+		await hover("edit");
+		expect(find("edit-popup")).toBeUndefined();
+	});
+});
+
+describe("Menubar of the app's own controls", () => {
+	it("goes through its triggers and opens their menus as with bare ones", async () => {
+		const { click, press, hover, focused, linesOf, log } = await drawScreen(MenubarOwn, {});
+		await click("file");
+		expect(linesOf("file popup")).toEqual(["Open", "Share"]);
+		await hover("help");
+		expect(linesOf("file popup")).toBeNull();
+		expect(linesOf("help popup")).toEqual(["About"]);
+		await press("Left");
+		await press("Down");
+		await press("Enter");
+		expect(log).toEqual(["Open"]);
+		expect(focused()).toBe("file");
+		await press("Right");
+		expect(focused()).toBe("help");
+	});
+
+	it("gives focus back to its trigger after a dialog that an item opened", async () => {
+		const { focus, press, focused, linesOf } = await drawScreen(MenubarOwn, {});
+		await focus("file");
+		await press("Down");
+		await press("Down");
+		await press("Enter");
+		expect(linesOf("dialog")).toEqual(["Done"]);
+		expect(focused()).toBe("done");
+		await press("Escape");
+		expect(focused()).toBe("file");
 	});
 });

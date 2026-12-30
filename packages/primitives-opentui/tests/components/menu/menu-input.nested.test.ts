@@ -214,6 +214,8 @@ describe("Menu.Input with submenus", () => {
 		await click("item Color");
 		expect(focused()).toBe("input Color");
 		await type("co");
+		await click("item Color");
+		expect(focused()).toBe("input Color");
 		expect(names("list Color")).toEqual(["Coral"]);
 	});
 

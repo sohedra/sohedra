@@ -56,6 +56,7 @@
 	const button = useButton(() => ({
 		disabled: item.disabled,
 		selected: item.selected,
+		tabStop: false,
 	}));
 
 	// 4. Own wiring

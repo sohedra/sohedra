@@ -30,7 +30,6 @@
 	import { useListNavigationTrigger } from "../../foundation/list/index.js";
 	import { PopupNodeContext, PopupTreeContext } from "../../foundation/popup-base/index.js";
 	import { popupTriggerStateMapping, usePopupTrigger } from "../../foundation/popup/index.js";
-	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
 	import { MenuFilterSubmenuContext, MenuRootContext } from "./menu-context.js";
 	import { useMenuFilterSubmenuTrigger } from "./menu-filter-submenu.svelte.js";
 	import { useMenuItemWiring } from "./menu-item-wiring.svelte.js";
@@ -70,7 +69,7 @@
 		{
 			submenu,
 			parent: parentMenu,
-			contextMenu: ContextMenuRootContext.getOr(null),
+			contextMenu: parentMenu.contextMenu,
 			changeEvent: webPlatform.events.none,
 		},
 	);

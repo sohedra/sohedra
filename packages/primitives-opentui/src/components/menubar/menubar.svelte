@@ -11,6 +11,7 @@
 	import {
 		attachmentProps,
 		DirectionContext,
+		flexDirectionOf,
 		type OpenTUITypes,
 		Part,
 		usePlatform,
@@ -69,7 +70,7 @@
 	bind:ref
 	state={menubar.state}
 	id={menubar.rootId}
-	flexDirection={menubar.orientation === "horizontal" ? "row" : "column"}
+	flexDirection={flexDirectionOf(menubar.orientation, direction.direction === "rtl")}
 	{...attachment}
 	user={rest}
 />

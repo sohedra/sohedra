@@ -52,7 +52,7 @@
 		 * tooltip that follows the mouse gives its cell).
 		 */
 		defaultAnchor?: PositionerAnchor | null | undefined;
-		/** Whether the internal backdrop of a modal popup is rendered. */
+		/** Whether the internal backdrop of a modal popup is rendered, while the popup is open. */
 		backdrop?: boolean | undefined;
 		/** What the internal backdrop leaves out: a menubar, which still takes the mouse. */
 		backdropCutout?: OpenTUIElement | null | undefined;
@@ -166,7 +166,10 @@
 	{/if}
 {/snippet}
 
-{#if backdrop}<PopupInternalBackdrop cutout={backdropCutout} onMouseDown={onBackdropPress} />{/if}
+{#if backdrop && view.open}<PopupInternalBackdrop
+		cutout={backdropCutout}
+		onMouseDown={onBackdropPress}
+	/>{/if}
 <Part
 	bind:ref
 	state={stateOf(positioner)}

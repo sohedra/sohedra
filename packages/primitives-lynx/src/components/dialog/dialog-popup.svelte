@@ -20,7 +20,11 @@
 	PopupNodeContext.set(dialog.popup.nodeId!);
 
 	// 3. Shared behaviours
-	const element = usePopupElement(dialog.popup, () => ({ initialFocus, finalFocus }));
+	const element = usePopupElement(dialog.popup, () => ({
+		initialFocus,
+		finalFocus,
+		startsAtControl: true,
+	}));
 
 	// 4. Own wiring
 	const { nestedDialogs } = DialogPopupCssVariables;

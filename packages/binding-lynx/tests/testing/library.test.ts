@@ -295,10 +295,12 @@ describe("userEvent", () => {
 		await fireEvent.layout(row, { left: 10, top: 20, width: 100, height: 50 });
 		await fireEvent(row, "touchmove");
 		await fireEvent(row, "touchmove", { x: 300, y: 5 });
+		await fireEvent(row, "touchmove", { x: 300, y: 5, clientY: 95 });
 		await fireEvent(row, "wheel", { deltaY: 7 });
 		expect(log.mock.calls.flat()).toEqual([
-			"finger at 60 45",
-			"finger at 300 5",
+			"finger at 60 45, on the screen at 60 45",
+			"finger at 300 5, on the screen at 300 5",
+			"finger at 300 5, on the screen at 300 95",
 			"row wheel 7 at 60",
 			"around wheel 7 at 60",
 		]);

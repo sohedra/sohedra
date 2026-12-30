@@ -39,6 +39,16 @@ describe("MenuStore", () => {
 		});
 	});
 
+	it("knows the context menu that it is or is a submenu of", () => {
+		const contextMenu = new ContextMenuStore();
+		const own = createMenu({}, { parent: { type: "context-menu", contextMenu } }).store;
+		const submenu = createMenu({}, { parent: { type: "menu", store: own } }).store;
+		const ordinary = createMenu().store;
+		expect(own.contextMenu).toBe(contextMenu);
+		expect(submenu.contextMenu).toBe(contextMenu);
+		expect(ordinary.contextMenu).toBeNull();
+	});
+
 	describe("outside presses", () => {
 		it("always allows outside presses outside a context menu", () => {
 			const { store } = createMenu();

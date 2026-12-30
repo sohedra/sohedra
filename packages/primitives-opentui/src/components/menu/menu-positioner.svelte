@@ -3,12 +3,12 @@
   Positions the menu against the trigger. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import type { MouseEvent } from "@opentui/core";
 	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 
 	import { AnchoredPositioner } from "../../foundation/position/index.js";
 	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
 	import { MenuPortalContext, MenuPositionerContext, MenuRootContext } from "./menu-context.js";
+	import { useMenuBackdropPress } from "./menu-press.js";
 	import type { MenuPositionerProps } from "./menu-types.js";
 
 	// 1. Props
@@ -48,9 +48,7 @@
 	});
 	// There, the popup shifts into view instead of flipping, unless flipping is asked for.
 	const shift = $derived(atPoint ? { crossAxis: collisionAvoidance?.side !== "flip" } : undefined);
-	// A press on the backdrop closes the menu alone: a popup around it doesn't take it as outside itself.
-	const claimPress = (event: MouseEvent) =>
-		menu.popup.dismiss.claimPress(event, menu.popup.positionerElement);
+	const onBackdropPress = useMenuBackdropPress(menu);
 </script>
 
 <AnchoredPositioner
@@ -63,7 +61,7 @@
 	capsHeight
 	backdrop={menu.internalBackdropMounted}
 	backdropCutout={rules.backdropCutout(menu.popup.activeTriggerElement)}
-	onBackdropPress={claimPress}
+	{onBackdropPress}
 	join={(nodeId) => menu.joinPopupTree(nodeId)}
 	defaultAnchor={atPoint && { cursorBox: { ...atPoint.anchor, width: 1, height: 1 } }}
 	{shift}

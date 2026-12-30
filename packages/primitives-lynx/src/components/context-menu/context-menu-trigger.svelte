@@ -1,6 +1,6 @@
 <!--
   @component
-  An area that opens the menu on a long press. Renders a `<view>` element.
+  An area that opens the menu on a long press, or on a desktop's right click. Renders a `<view>` element.
 -->
 <script module lang="ts">
 	/** The touches a trigger took, so that one around it leaves them alone. */
@@ -16,6 +16,7 @@
 	import { pressedPopupTriggerStateMapping } from "../../foundation/popup/index.js";
 	import { MenuRootContext } from "../menu/menu-context.js";
 	import { ContextMenuRootContext } from "./context-menu-context.js";
+	import { useRightClick } from "./context-menu-mouse.svelte.js";
 	import type { ContextMenuTriggerProps } from "./context-menu-types.js";
 
 	// 1. Props
@@ -28,11 +29,14 @@
 	const trigger = new ContextMenuTriggerStore<LynxTypes>({ menu, contextMenu, scheduler, tree });
 	trigger.connect();
 
+	// 3. Shared behaviours
+	const rightClick = useRightClick(trigger, menu);
+
 	// 4. Own wiring
 	/** Where the first finger is on the page. */
 	const pointOf = ({ touches: [touch] }: LynxTouchEvent) => ({
-		x: touch?.clientX ?? 0,
-		y: touch?.clientY ?? 0,
+		x: touch?.pageX ?? 0,
+		y: touch?.pageY ?? 0,
 	});
 
 	function ontouchstart(event: LynxTouchEvent) {
@@ -66,5 +70,6 @@
 	ontouchend={() => trigger.longPress.cancel()}
 	ontouchcancel={() => trigger.longPress.cancel()}
 	{onlongpress}
+	{...rightClick}
 	user={rest}
 />

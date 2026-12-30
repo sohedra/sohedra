@@ -56,7 +56,7 @@
 		/** Joins the popup tree in the popup's own way (a menu's); as any popup does when not given. */
 		join?: ((nodeId: string) => () => void) | undefined;
 		attrs: StateAttributesMapping<State>;
-		/** Whether the internal backdrop of a modal popup is rendered. */
+		/** Whether the internal backdrop of a modal popup is rendered, while the popup is open. */
 		backdrop?: boolean | undefined;
 		ref?: LynxElement | null | undefined;
 		user: PartUserProps<State> & AnchoredPositionerPlacement;
@@ -158,7 +158,7 @@
 	});
 </script>
 
-{#if backdrop}<PopupInternalBackdrop />{/if}
+{#if backdrop && view.open}<PopupInternalBackdrop />{/if}
 <Part
 	bind:ref
 	state={stateOf(positioner)}

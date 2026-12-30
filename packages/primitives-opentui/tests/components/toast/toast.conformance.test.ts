@@ -16,6 +16,16 @@ const inToast = {
 
 describeConformance("Toast.Viewport", { part: Toast.Viewport, ...inProvider });
 describeConformance("Toast.Root", { part: Toast.Root, ...inProvider, props: { toast } });
+describeConformance("Toast.Positioner", {
+	part: Toast.Positioner,
+	...inProvider,
+	props: { toast },
+});
+describeConformance("Toast.Arrow", {
+	part: Toast.Arrow,
+	wrapper: ToastWrapper,
+	state: { on: { in: "positioner" }, isOn: () => true },
+});
 describeConformance("Toast.Content", {
 	part: Toast.Content,
 	wrapper: ToastWrapper,

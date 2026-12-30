@@ -159,7 +159,7 @@ export interface DialogPortalProps extends SohedraComponentProps<
 	DialogPortalState
 > {
 	/**
-	 * Whether to keep the portal mounted mounted while the popup is hidden.
+	 * Whether to keep the portal mounted while the popup is hidden.
 	 * @default false
 	 */
 	keepMounted?: boolean | undefined;
@@ -176,9 +176,10 @@ export interface DialogPopupProps extends SohedraComponentProps<
 	/**
 	 * Determines the element to focus when the dialog is opened.
 	 * On a phone that is the screen reader's focus, and it moves to the first text in the popup. A text
-	 * field takes focus only when named here, as its keyboard opens then.
+	 * field takes focus only when named here, as its keyboard opens then. On a desktop it moves to the first
+	 * control, or to the popup without one.
 	 * - `false`: Do not move focus.
-	 * - `true`: Move focus based on the default behavior (the first text).
+	 * - `true`: Move focus based on the default behavior (the first text or control).
 	 * - an element: Move focus to it.
 	 * - `function`: Called with the interaction type (`touch`, or `mouse` or `keyboard` on a desktop).
 	 *   Return an element to focus, `true` to use the default behavior, or `false`/`undefined` to

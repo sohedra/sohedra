@@ -3,12 +3,18 @@
   A container for the drawer contents. Renders a `<view>` element.
 -->
 <script lang="ts">
+	import { error } from "@sohedra/primitives-core/foundation/kernel";
+
 	import { Part } from "../../foundation/kernel/index.js";
 	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
 	import { usePopupElement } from "../../foundation/popup/index.js";
 	import { DialogPortalContext } from "../dialog/dialog-context.js";
-	import { drawerPopupStateMapping } from "./drawer-attributes.js";
-	import { DrawerRootContext, DrawerSwipeContext } from "./drawer-context.js";
+	import { DrawerPopupClasses, drawerPopupStateMapping } from "./drawer-attributes.js";
+	import {
+		DrawerRootContext,
+		DrawerSwipeContext,
+		DrawerViewportContext,
+	} from "./drawer-context.js";
 	import { useDrawerPopupLayout } from "./drawer-popup-layout.svelte.js";
 	import type { DrawerPopupProps } from "./drawer-types.js";
 
@@ -22,12 +28,19 @@
 	const swipe = DrawerSwipeContext.get("Drawer.Popup");
 	// Popups rendered in the Popup are the drawer's children in the popup tree.
 	PopupNodeContext.set(dialog.popup.nodeId!);
+	if (!DrawerViewportContext.current()) {
+		error(
+			"<Drawer.Popup> expected to be rendered within <Drawer.Viewport>. Without it nothing hears a",
+			"swipe on the drawer. Wrap <Drawer.Popup> in <Drawer.Viewport>.",
+		);
+	}
 
 	// 3. Shared behaviours
 	const layout = useDrawerPopupLayout(drawer);
 	const element = usePopupElement(dialog.popup, () => ({
 		initialFocus,
 		finalFocus,
+		startsAtControl: true,
 		isHeld: layout.isWaiting,
 	}));
 
@@ -45,6 +58,7 @@
 	bind:ref
 	{state}
 	attrs={drawerPopupStateMapping}
+	class={swipe.isDismissal ? DrawerPopupClasses.swipeDismiss : undefined}
 	{...element.props}
 	onlayoutchange={layout.onlayoutchange}
 	style={`${layout.style}; ${swipe.popupStyle}`}

@@ -47,6 +47,8 @@ export const DrawerPopupClasses = {
 	nestedDrawerOpen: "ui-nested-drawer-open",
 	/** Present when a nested drawer is being swiped. */
 	nestedDrawerSwiping: "ui-nested-drawer-swiping",
+	/** Present when the drawer is dismissed by swiping. */
+	swipeDismiss: "ui-swipe-dismiss",
 	/** Indicates the swipe direction (`up`, `down`, `left` or `right`). */
 	swipeDirection: "ui-swipe-direction",
 	/** Present when the drawer is being swiped. */

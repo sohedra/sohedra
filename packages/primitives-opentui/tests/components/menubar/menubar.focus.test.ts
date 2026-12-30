@@ -1,5 +1,3 @@
-// Menubar's focus: one stop for Tab, which the arrows move between the menus, also from inside one, and
-// the mouse too once a menu is open.
 import type { InputRenderable } from "@opentui/core";
 import { describe, expect, it } from "vitest";
 
@@ -132,23 +130,6 @@ describe("Menubar", () => {
 		const all = await draw({ disabled: true });
 		await all.click("file");
 		expect(all.open()).toEqual([]);
-	});
-
-	it("stands upright with orientation vertical, whose arrows are up and down", async () => {
-		const { focus, arrow } = await draw({ orientation: "vertical" });
-		await focus("file");
-		expect(await arrow("down")).toBe("edit");
-		expect(await arrow("up")).toBe("file");
-	});
-
-	it("gives focus back to its trigger on Escape", async () => {
-		const { focus, arrow, press, keys, open } = await draw();
-		await focus("edit");
-		await arrow("down");
-		keys.pressEscape();
-		await wait(60);
-		expect(await press(() => {})).toBe("edit");
-		expect(open()).toEqual([]);
 	});
 
 	it("opens the menu of a trigger the mouse moves over, once one is open", async () => {

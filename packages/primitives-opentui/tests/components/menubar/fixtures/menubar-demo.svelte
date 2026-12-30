@@ -2,7 +2,15 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 
-	import { Menu, Menubar, type MenubarProps } from "../../../../src/index.js";
+	import {
+		Button,
+		DirectionProvider,
+		Menu,
+		Menubar,
+		type MenubarProps,
+		type MenubarState,
+		type TextDirection,
+	} from "../../../../src/index.js";
 
 	let {
 		log = [],
@@ -11,6 +19,9 @@
 		keepMounted = false,
 		filters = false,
 		hasView = true,
+		isFileDisabled = false,
+		direction = "ltr",
+		onState,
 		...bar
 	}: {
 		log?: string[];
@@ -21,6 +32,10 @@
 		filters?: boolean;
 		/** Whether the menu "view" is there. */
 		hasView?: boolean;
+		isFileDisabled?: boolean;
+		direction?: TextDirection;
+		/** Hears each state that the menubar gives what is in it. */
+		onState?: (state: MenubarState) => void;
 	} & MenubarProps = $props();
 
 	const heard =
@@ -80,14 +95,21 @@
 
 <box width="100%" height="100%" alignItems="flex-start">
 	<box id="above" height={0}></box>
-	<Menubar id="bar" {...bar}>
-		{@render menu("file", file)}
-		{#if filters}
-			<Menu.FilterProvider>{@render menu("edit", edit)}</Menu.FilterProvider>
-		{:else}
-			{@render menu("edit", edit, isEditDisabled)}
-		{/if}
-		{#if hasView}{@render menu("view", view)}{/if}
-	</Menubar>
+	<Button id="before" position="absolute" top={18}><text>Before</text></Button>
+	<DirectionProvider {direction}>
+		<Menubar id="bar" {...bar}>
+			{#snippet children({ state })}
+				{@render menu("file", file, isFileDisabled)}
+				{#if filters}
+					<Menu.FilterProvider>{@render menu("edit", edit)}</Menu.FilterProvider>
+				{:else}
+					{@render menu("edit", edit, isEditDisabled)}
+				{/if}
+				{#if hasView}{@render menu("view", view)}{/if}
+				<box {@attach () => onState?.(state)}></box>
+			{/snippet}
+		</Menubar>
+	</DirectionProvider>
 	<box id="page" onMouseDown={() => void log.push("page")}><text>The page below</text></box>
+	<Button id="after" marginTop={10}><text>After</text></Button>
 </box>

@@ -89,8 +89,7 @@ export interface DrawerRootProps<Payload = unknown> extends Omit<
 	 */
 	handle?: DrawerHandle<Payload> | undefined;
 	/**
-	 * The way the drawer leaves: `down` for one at the bottom edge. Swiping it closed is still to come on
-	 * Lynx.
+	 * The swipe direction used to dismiss the drawer.
 	 * @default 'down'
 	 */
 	swipeDirection?: DrawerSwipeDirection | undefined;
@@ -101,6 +100,11 @@ export interface DrawerRootProps<Payload = unknown> extends Omit<
 	 * `rem`). Move the Popup by `--drawer-snap-point-offset`.
 	 */
 	snapPoints?: DrawerSnapPoint[] | undefined;
+	/**
+	 * Disables velocity-based snap skipping so drag distance determines the next snap point.
+	 * @default false
+	 */
+	snapToSequentialPoints?: boolean | undefined;
 	/**
 	 * The currently active snap point (`bind:snapPoint`). Use with `onSnapPointChange` to control
 	 * the snap point.
@@ -166,9 +170,9 @@ export interface DrawerPopupProps extends SohedraComponentProps<
 	/**
 	 * Determines the element to focus when the drawer is opened.
 	 * On a phone that is the screen reader's focus, and it moves to the first text in the popup. A text
-	 * field takes focus only when named here, as its keyboard opens then.
+	 * field takes focus only when named here, as its keyboard opens then. On a desktop it moves to the popup.
 	 * - `false`: Do not move focus.
-	 * - `true`: Move focus based on the default behavior (the first text).
+	 * - `true`: Move focus to the first text, or to the first control on a desktop.
 	 * - an element: Move focus to it.
 	 * - `function`: Called with the interaction type (`touch`, or `mouse` or `keyboard` on a desktop).
 	 *   Return an element to focus, `true` to use the default behavior, or `false`/`undefined` to
@@ -235,8 +239,10 @@ export interface DrawerPopupLayout {
 
 /** What `useDrawerSwipe` returns, for the parts of the drawer. */
 export interface DrawerSwipe {
-	/** For Drawer.Viewport: what a finger does on the popup in it. */
+	/** For Drawer.Viewport: what a finger or the mouse does on the popup in it. */
 	readonly props: Props;
+	/** Whether the last swipe closes the drawer. */
+	readonly isDismissal: boolean;
 	/** Drawer.Popup's CSS variables of the swipe, and no transition while it lasts. */
 	readonly popupStyle: string;
 	/** Drawer.Backdrop's. */

@@ -52,7 +52,10 @@
 	trigger.connect();
 
 	// 3. Shared behaviours
-	const button = useButton(() => ({ disabled: trigger.disabled }));
+	const button = useButton(() => ({
+		disabled: trigger.disabled,
+		tabStop: combobox.inputInsidePopup,
+	}));
 	const press = useListTriggerPress({
 		popup: combobox.popup,
 		get triggerElement() {

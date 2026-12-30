@@ -21,7 +21,11 @@
 	PopoverPopupContext.set(popover);
 
 	// 3. Shared behaviours
-	const element = usePopupElement(popover.popup, () => ({ initialFocus, finalFocus }));
+	const element = usePopupElement(popover.popup, () => ({
+		initialFocus,
+		finalFocus,
+		startsAtControl: true,
+	}));
 </script>
 
 <!-- Visible overflow, so the arrow shows past the popup's edge. -->

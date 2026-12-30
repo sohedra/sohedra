@@ -12,7 +12,8 @@
 		onwheel: ({ deltaY, pageX }: LynxWheelEvent) => log(`${who} wheel ${deltaY} at ${pageX}`),
 	});
 	function ontouchmove({ touches: [touch] }: LynxTouchEvent) {
-		log(`finger at ${touch!.pageX} ${touch!.pageY}`);
+		const { pageX, pageY, clientX, clientY } = touch!;
+		log(`finger at ${pageX} ${pageY}, on the screen at ${clientX} ${clientY}`);
 	}
 </script>
 

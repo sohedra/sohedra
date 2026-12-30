@@ -9,7 +9,7 @@
 	import { flushSync } from "svelte";
 
 	import { isPhone, lynxPlatform, Part } from "../../foundation/kernel/index.js";
-	import { SLIDE_ANGLES, useMousePress } from "../../foundation/press/index.js";
+	import { SLIDE_ANGLES, takePress, useMousePress } from "../../foundation/press/index.js";
 	import { sliderStateMapping } from "./slider-attributes.js";
 	import { SliderRootContext } from "./slider-context.js";
 	import { measureThumbs, measureTrack } from "./slider-measure.js";
@@ -56,6 +56,8 @@
 
 		const current: Press = { track: null, waiting: [] };
 		press = current;
+		// A drawer around the slider stays where it is.
+		takePress(event);
 		const measured = await Promise.all([
 			measureTrack(control),
 			measureThumbs(elements, slider.vertical, isDisabled),

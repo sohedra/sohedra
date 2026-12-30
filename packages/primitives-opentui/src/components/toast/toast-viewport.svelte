@@ -57,11 +57,19 @@
 		const box = boxOf(provider.viewport);
 		if (mouse && event && box && !isMouseOver(event, box)) leave();
 	}
+	/** The main button is held on the toasts: they stay as they are though the mouse drags one off them. */
+	function onMouseDown({ button }: MouseEvent) {
+		activity.pointerPressed(button === 0);
+	}
 	// The mouse elsewhere in the app, also on what lies over the viewport: OpenTUI names that alone,
 	// and tells nothing of leaving a toast that closed.
 	$effect(() => {
 		if (provider.isEmpty) return;
 		const onMouse = (event: MouseEvent) => {
+			// The button is up: its release went elsewhere.
+			if (event.type === "move") {
+				activity.touchEnded();
+			}
 			const box = boxOf(provider.viewport);
 			if (mouse && box && !isWithin(event.target, box)) leave();
 		};
@@ -105,7 +113,7 @@
 
 	const terminal = useTerminal();
 	const isInPortal = ToastPortalContext.current();
-	// The Portal's box has no height, so its bottom is the screen's top.
+	// The Portal's box has no height: in its layout the toasts would have none, and its bottom is the screen's top.
 	const after = $derived(
 		isInPortal && typeof rest.bottom === "number"
 			? { bottom: rest.bottom - terminal.height }
@@ -136,11 +144,13 @@
 	bind:ref
 	state={provider.viewportState}
 	focusable
+	position={isInPortal ? "absolute" : undefined}
 	{onMouseOver}
 	onMouseMove={onMouseOver}
 	onMouseOut={leaveIfOutside}
 	onSizeChange={() => leaveIfOutside(mouse)}
-	onMouseDown={() => activity.pointerPressed(false)}
+	{onMouseDown}
+	onMouseUp={activity.touchEnded}
 	{...attachments}
 	user={rest}
 	{after}

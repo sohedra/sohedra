@@ -17,4 +17,9 @@ export interface FocusManagerOptions {
 	readonly finalFocus: FocusTarget;
 	/** Whether focus goes there although it has moved on: by default for anything but a boolean. */
 	readonly explicitFinalFocus?: boolean | undefined;
+	/**
+	 * Whether focus goes to the first control in the popup on a desktop, not to the popup, whose keys lead
+	 * through a list. @default false
+	 */
+	readonly startsAtControl?: boolean | undefined;
 }

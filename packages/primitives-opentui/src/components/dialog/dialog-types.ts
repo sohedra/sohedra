@@ -159,7 +159,7 @@ export interface DialogPortalProps extends SohedraComponentProps<
 	DialogPortalState
 > {
 	/**
-	 * Whether to keep the portal mounted mounted while the popup is hidden.
+	 * Whether to keep the portal mounted while the popup is hidden.
 	 * @default false
 	 */
 	keepMounted?: boolean | undefined;

@@ -381,7 +381,7 @@ export interface ComboboxClearProps extends SohedraComponentProps<
 > {
 	/** Whether the component should ignore user interaction. @default false */
 	disabled?: boolean | undefined;
-	/** Whether the component should remain mounted mounted when not visible. @default false */
+	/** Whether the component should remain mounted when not visible. @default false */
 	keepMounted?: boolean | undefined;
 }
 
@@ -423,7 +423,7 @@ export interface ComboboxPortalProps extends SohedraComponentProps<
 	LynxElements["view"],
 	ComboboxPortalState
 > {
-	/** Whether to keep the portal mounted mounted while the popup is hidden. @default false */
+	/** Whether to keep the portal mounted while the popup is hidden. @default false */
 	keepMounted?: boolean | undefined;
 }
 

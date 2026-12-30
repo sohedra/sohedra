@@ -17,8 +17,8 @@
 
 	// 4. Own wiring
 	const cover = "position: absolute; left: 0; top: 0; width: 100vw; height: 100vh";
-	// While closing, it lets a tap through to the page.
-	const after = $derived({ "event-through": !dialog.popup.open });
+	// Only an open modal one keeps the taps beside the popup from the page.
+	const after = $derived({ "event-through": !dialog.popup.open || dialog.modal !== true });
 </script>
 
 <Part

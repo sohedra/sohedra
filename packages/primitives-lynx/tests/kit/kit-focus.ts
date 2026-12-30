@@ -1,4 +1,10 @@
-import { fireEvent, hostApp, userEvent, type ScreenElement } from "@sohedra/svelte-lynx/testing";
+import {
+	fireEvent,
+	hostApp,
+	screen,
+	userEvent,
+	type ScreenElement,
+} from "@sohedra/svelte-lynx/testing";
 
 const nameOf = (element: ScreenElement | null) =>
 	element && ((element.attribute("data-testid") as string | undefined) ?? element.tag);
@@ -109,11 +115,21 @@ export interface Place {
 const placed = (at?: Place) =>
 	at ? { pageX: at.x, pageY: at.y, clientX: at.x, clientY: at.y } : {};
 
+/** An Escape asks the layer on top to close before the page hears the key. */
+async function askTopLayer(element: ScreenElement): Promise<void> {
+	const layer = [...upward(element)]
+		.at(-1)!
+		.children.findLast((each) => each.tag === "overlay" && each.attribute("visible") !== false);
+	if (layer) {
+		await fireEvent(layer, "onRequestClose");
+	}
+}
+
 export interface Desktop {
 	/** What has the focus, and so hears the keys. */
 	readonly focused: string | null;
 	focus(element: ScreenElement | null): Promise<void>;
-	/** Presses a key on what has the focus. */
+	/** Presses a key on what has the focus, else on the page. */
 	press(
 		key: string,
 		modifiers?: {
@@ -146,8 +162,9 @@ export function startDesktop(): Desktop {
 		(element) => element.tag === "input" || element.attribute("focusable") === true,
 	);
 	moving = Promise.resolve();
-	hostApp.answer("setFocus", (_params, element) => {
-		moving = moving.then(() => holder.move(element));
+	hostApp.answer("setFocus", (params, element) => {
+		const { focus } = params as { focus: boolean };
+		moving = moving.then(() => holder.move(focus ? element : null));
 	});
 	let hovered: ScreenElement | null = null;
 
@@ -171,7 +188,7 @@ export function startDesktop(): Desktop {
 		// A text field takes it whatever it says itself.
 		if (element.tag === "input") {
 			await holder.move(element);
-		} else if (!leavesFocus(element)) {
+		} else if (!leavesFocus(element) && ![...upward(element)].includes(holder.current!)) {
 			await holder.move(null);
 		}
 		await fireEvent(element, "mousedown", placed(at));
@@ -179,9 +196,9 @@ export function startDesktop(): Desktop {
 	}
 
 	async function press(key: string, modifiers = {}) {
-		const element = holder.current;
-		if (!element) {
-			throw new Error(`Nothing has the focus, so nothing hears "${key}".`);
+		const element = holder.current ?? [...upward(screen.getByTestId("page"))].at(-1)!;
+		if (key === "Escape") {
+			await askTopLayer(element);
 		}
 		await fireEvent(element, "keydown", { key, ...modifiers });
 		await focusMoved();

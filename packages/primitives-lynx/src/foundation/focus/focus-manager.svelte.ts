@@ -16,6 +16,7 @@ import {
 	type LynxTypes,
 	TAP_WITHIN,
 } from "../kernel/index.js";
+import { firstTabStop } from "./focus-tab-stops.js";
 import type { FocusManagerOptions } from "./focus-types.js";
 
 /** How long a phone's screen reader needs after a popup came or went: 25 ms is too soon. */
@@ -93,7 +94,10 @@ export function useFocusManager(
 	});
 
 	const facts: PopupFocusFacts<LynxTypes> = {
-		firstStop: (container) => (isPhone() ? firstText(container) : null),
+		firstStop(container) {
+			if (isPhone()) return firstText(container);
+			return options().startsAtControl ? firstTabStop(container) : null;
+		},
 		elementOf: (value) => (isElement(value) ? value : null),
 		isAttached: isShown,
 		inputOf({ event }) {

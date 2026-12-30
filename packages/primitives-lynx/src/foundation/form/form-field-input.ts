@@ -1,6 +1,7 @@
 import type { LynxTouchEvent } from "@sohedra/svelte-lynx";
 import { untrack } from "svelte";
 
+import { attachTabStop } from "../focus/index.js";
 import type { LynxTypes } from "../kernel/index.js";
 import { FormContext } from "./form-context.js";
 import type { FieldInputFacts, FieldInputView } from "./form-types.js";
@@ -32,10 +33,12 @@ export function useFieldInput(
 				if (!store.disabled) facts.focus(element, event as LynxTouchEvent);
 			});
 			const releaseReset = form.events.on("reset", store.reset);
+			const releaseTabStop = attachTabStop(element, () => !store.disabled);
 			return () => {
 				releaseInput();
 				releaseLabel();
 				releaseReset();
+				releaseTabStop();
 			};
 		});
 }

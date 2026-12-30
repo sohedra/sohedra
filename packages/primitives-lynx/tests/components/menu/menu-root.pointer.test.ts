@@ -471,6 +471,17 @@ describe("A click on a menu's trigger with the mouse", () => {
 	});
 });
 
+describe("A right click in a menu", () => {
+	it("presses no item, however the menu was opened", async () => {
+		const { log, desktop } = await drawDesktop();
+		await desktop.click(byId("trigger"));
+		await later(600);
+		await desktop.rightClick(byId("Open"));
+		await later();
+		expect([isShown("popup"), log]).toEqual([true, ["open trigger-press", "opened"]]);
+	});
+});
+
 describe("A click in a menu that leaves it open", () => {
 	it("keeps the focus on the item it pressed, for the keys to go on", async () => {
 		const { desktop } = await drawDesktop({ parts: { item: { closeOnClick: false } } });

@@ -59,7 +59,10 @@
 	const popup = popover.popup;
 
 	// 3. Shared behaviours
-	usePopupRoot(popup);
+	// As on the web, only the main button presses, unless the popover closes as the press goes down.
+	usePopupRoot(popup, {
+		dismissible: ({ button }) => button === 0 || popover.outsidePressEvent.mouse === "sloppy",
+	});
 
 	/** Closes the popover. */
 	export function close(): void {

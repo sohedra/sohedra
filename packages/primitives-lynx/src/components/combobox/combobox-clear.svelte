@@ -36,7 +36,7 @@
 	clear.connect();
 
 	// 3. Shared behaviours
-	const button = useButton(() => ({ disabled: clear.disabled }));
+	const button = useButton(() => ({ disabled: clear.disabled, tabStop: false }));
 	const exit = usePresenceExit(clear.presence);
 
 	// 4. Own wiring

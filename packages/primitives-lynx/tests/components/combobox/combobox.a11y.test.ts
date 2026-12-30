@@ -1,23 +1,10 @@
-import type { ScreenElement } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
 import { byId, drawPhone, tap } from "../../kit/kit-combobox.js";
+import { stopsIn } from "../../kit/kit-screen.js";
 import { holdTimers } from "../../kit/kit-time.js";
 
 holdTimers();
-
-/** What a screen reader stops at in `element`, in order: a control as one stop, else each text. */
-function stopsIn(element: ScreenElement): string[] {
-	if (element.style("display") === "none") return [];
-	const isStop = element.attribute("accessibility-element");
-	if (isStop === true) {
-		const label = element.attribute("accessibility-label") as string | undefined;
-		return [`${label ?? element.text} [${String(element.attribute("accessibility-traits"))}]`];
-	}
-	if (element.tag === "input") return [`${element.text} [field]`];
-	if (element.tag === "text") return isStop === false ? [] : [element.text];
-	return element.children.flatMap((child) => stopsIn(child));
-}
 
 describe("Combobox for a screen reader", () => {
 	it("is a label, a field and its buttons while it is closed", async () => {

@@ -12,7 +12,6 @@
 		Part,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
-	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
 	import { menuCheckedStateMapping } from "./menu-attributes.js";
 	import { MenuRadioGroupContext, MenuRadioItemContext, MenuRootContext } from "./menu-context.js";
 	import { useMenuItemWiring } from "./menu-item-wiring.svelte.js";
@@ -36,7 +35,7 @@
 	const menu = MenuRootContext.get("Menu.RadioItem");
 	const store = new MenuRadioItemStore<WebTypes>(() => ({ value, disabled, closeOnClick }), {
 		menu,
-		contextMenu: ContextMenuRootContext.getOr(null),
+		contextMenu: menu.contextMenu,
 		group: MenuRadioGroupContext.get("Menu.RadioItem"),
 	});
 	MenuRadioItemContext.set(store);

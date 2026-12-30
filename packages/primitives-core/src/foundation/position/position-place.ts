@@ -33,16 +33,25 @@ export async function place(request: PlaceRequest, measure: PositionMeasure): Pr
 	const rendered = getSide(data.placement);
 	const ratio = measure.devicePixelRatio?.(request.floating) ?? 1;
 	const arrow = data.middlewareData.arrow;
+	const x = roundToDevicePixels(data.x, ratio);
+	const y = roundToDevicePixels(data.y, ratio);
 	const position: MeasuredPosition = {
 		isPositioned: true,
-		x: roundToDevicePixels(data.x, ratio),
-		y: roundToDevicePixels(data.y, ratio),
+		x,
+		y,
 		strategy: data.strategy,
 		side: logicalSide(request.side, rendered, request.rtl),
 		physicalSide: rendered,
 		align: getAlignment(data.placement) || "center",
 		anchorHidden: Boolean(data.middlewareData.hide?.referenceHidden),
-		arrow: arrow ? { x: arrow.x, y: arrow.y, centerOffset: arrow.centerOffset } : null,
+		arrow: arrow
+			? {
+					// From the popup's rounded corner: in a terminal, that is up to half a cell away.
+					x: arrow.x === undefined ? undefined : arrow.x + data.x - x,
+					y: arrow.y === undefined ? undefined : arrow.y + data.y - y,
+					centerOffset: arrow.centerOffset,
+				}
+			: null,
 		...measured,
 		farEdges: data.middlewareData.adaptiveOrigin as MeasuredPosition["farEdges"],
 	};

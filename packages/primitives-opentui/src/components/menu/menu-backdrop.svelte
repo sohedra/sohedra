@@ -3,10 +3,9 @@
   An overlay displayed beneath the menu. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import type { MouseEvent } from "@opentui/core";
-
 	import { PopupBackdrop } from "../../foundation/popup/index.js";
 	import { MenuRootContext } from "./menu-context.js";
+	import { useMenuBackdropPress } from "./menu-press.js";
 	import type { MenuBackdropProps } from "./menu-types.js";
 
 	// 1. Props
@@ -16,11 +15,7 @@
 	const menu = MenuRootContext.get("Menu.Backdrop");
 
 	// 4. Own wiring
-	// A press on it closes the menu alone: a popup around it doesn't take it as outside itself.
-	const own = {
-		onMouseDown: (event: MouseEvent) =>
-			menu.popup.dismiss.claimPress(event, menu.popup.positionerElement),
-	};
+	const own = { onMouseDown: useMenuBackdropPress(menu) };
 </script>
 
 <PopupBackdrop

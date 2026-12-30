@@ -1,6 +1,7 @@
 import type { LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 import { attachCollectionItem } from "../collection/index.js";
+import { attachTabStop } from "../focus/index.js";
 import { isPhone, lynxPlatform, takeKey, useFocusRecord } from "../kernel/index.js";
 import { readMove } from "../move/index.js";
 import type {
@@ -36,9 +37,13 @@ export function useRovingFocusItem<Metadata>(
 		options().onFocus?.();
 	}
 
+	const register = attachCollectionItem(entry, options);
 	return {
 		// A phone sends the page no key and focuses no view.
 		props: isPhone() ? {} : { onkeydown, onfocus, onblur: record.props.onblur },
-		attach: attachCollectionItem(entry, options),
+		attach(element) {
+			register(element);
+			return attachTabStop(element, () => roving.tabIndex(entry.index) === 0);
+		},
 	};
 }

@@ -96,4 +96,6 @@ export interface LastPress {
 	last: MouseEvent | null;
 	/** Whether that press came after the last key. */
 	isLatest: boolean;
+	/** The last release of a mouse button that reached it. */
+	release: MouseEvent | null;
 }

@@ -6,7 +6,11 @@
 	import { attachmentProps, keepLayout, Part } from "../../foundation/kernel/index.js";
 	import { DialogPortalContext } from "../dialog/dialog-context.js";
 	import { drawerViewportStateMapping } from "./drawer-attributes.js";
-	import { DrawerRootContext, DrawerSwipeContext } from "./drawer-context.js";
+	import {
+		DrawerRootContext,
+		DrawerSwipeContext,
+		DrawerViewportContext,
+	} from "./drawer-context.js";
 	import type { DrawerViewportProps } from "./drawer-types.js";
 
 	// 1. Props
@@ -17,6 +21,7 @@
 	const dialog = drawer.dialog;
 	DialogPortalContext.get("Drawer.Viewport");
 	const swipe = DrawerSwipeContext.get("Drawer.Viewport");
+	DrawerViewportContext.set(true);
 
 	// 4. Own wiring
 	// Snap points are measured in it.
@@ -25,8 +30,8 @@
 		return () => drawer.setViewportElement(null);
 	});
 	const cover = "position: absolute; left: 0; top: 0; width: 100vw; height: 100vh";
-	// While closing, it lets a tap through to the page.
-	const after = $derived({ "event-through": !dialog.popup.open });
+	// Only an open modal one keeps the taps beside the popup from the page.
+	const after = $derived({ "event-through": !dialog.popup.open || dialog.modal !== true });
 </script>
 
 <Part

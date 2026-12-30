@@ -16,3 +16,16 @@ export function overlayOf(id: string): ScreenElement {
 
 /** Android's Back, which only the overlay on top hears. */
 export const goBack = (id = "popup"): Promise<void> => fireEvent(overlayOf(id), "requestclose");
+
+/** What a screen reader stops at in `element`, in order: a control as one stop, else each text. */
+export function stopsIn(element: ScreenElement): string[] {
+	if (element.style("display") === "none") return [];
+	const isStop = element.attribute("accessibility-element");
+	if (isStop === true) {
+		const label = element.attribute("accessibility-label") as string | undefined;
+		return [`${label ?? element.text} [${String(element.attribute("accessibility-traits"))}]`];
+	}
+	if (element.tag === "input") return [`${element.text} [field]`];
+	if (element.tag === "text") return isStop === false ? [] : [element.text];
+	return element.children.flatMap((child) => stopsIn(child));
+}

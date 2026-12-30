@@ -2,7 +2,13 @@ import type { PopupView } from "@sohedra/primitives-core/foundation/popup";
 import type { LynxElement } from "@sohedra/svelte-lynx";
 
 import { useFocusManager } from "../focus/index.js";
-import { attachmentProps, type LynxTypes } from "../kernel/index.js";
+import {
+	attachmentProps,
+	isPhone,
+	type LynxTypes,
+	type Props,
+	useFocusRecord,
+} from "../kernel/index.js";
 import { ModalPopupContext } from "../popup-base/index.js";
 import { useAnimations } from "../presence/index.js";
 import type { PopupElement, PopupElementOptions } from "./popup-types.js";
@@ -27,6 +33,9 @@ export function usePopupElement(
 		},
 	});
 
+	// On a desktop the popup takes the focus itself, or a key would still press the trigger.
+	const focus: Props = isPhone() ? {} : { focusable: true, ...useFocusRecord().props };
+
 	const attachments = attachmentProps((element: LynxElement) => {
 		popup.setPopupElement(element);
 		// Once the popup has left its starting style, waits for the opening animations.
@@ -48,6 +57,7 @@ export function usePopupElement(
 		get props() {
 			return {
 				...animations.props,
+				...focus,
 				...attachments,
 				"accessibility-exclusive-focus": (popup.open && isModal) || undefined,
 			};

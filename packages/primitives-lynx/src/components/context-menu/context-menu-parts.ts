@@ -14,8 +14,8 @@ import type {
 } from "./context-menu-types.js";
 
 /**
- * A component that creates a context menu activated by a long press. Doesn't
- * render its own element.
+ * A component that creates a context menu activated by a long press, or by a desktop's right click.
+ * Doesn't render its own element.
  */
 export const Root = ContextMenuRoot;
 export declare namespace Root {
@@ -26,7 +26,7 @@ export declare namespace Root {
 	export type ChangeEventDetails = ContextMenuRootChangeEventDetails;
 }
 
-/** An area that opens the menu on a long press. Renders a `<view>` element. */
+/** An area that opens the menu on a long press, or on a desktop's right click. Renders a `<view>` element. */
 export const Trigger = ContextMenuTrigger;
 export declare namespace Trigger {
 	export type State = ContextMenuTriggerState;

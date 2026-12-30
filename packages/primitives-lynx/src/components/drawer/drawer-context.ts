@@ -15,3 +15,6 @@ export const DrawerProviderContext = defineContext<DrawerProviderStore>("Drawer.
 
 /** The drawer's swipe: Drawer.Root sets it, for its Viewport, Popup and Backdrop. */
 export const DrawerSwipeContext = defineContext<DrawerSwipe>("Drawer.Root");
+
+/** Whether a Popup is in a Drawer.Viewport, which hears its swipe. */
+export const DrawerViewportContext = defineContext<boolean>("Drawer.Viewport", { fallback: false });

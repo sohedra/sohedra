@@ -1,3 +1,4 @@
+import type { SwipeDirection } from "@sohedra/primitives-core/foundation/gesture";
 import type { CollisionAvoidance, Side } from "@sohedra/primitives-core/foundation/position";
 import type {
 	ToastActionState,
@@ -18,7 +19,7 @@ import type { OpenTUIElement, OpenTUIElements } from "@sohedra/svelte-opentui/el
 import type { Snippet } from "svelte";
 
 import type { PressableAttributes } from "../../foundation/button/index.js";
-import type { SohedraComponentProps } from "../../foundation/kernel/index.js";
+import type { Props, SohedraComponentProps } from "../../foundation/kernel/index.js";
 import type { AnchoredPositionerProps } from "../../foundation/position/index.js";
 
 export type {
@@ -222,12 +223,14 @@ export interface ToastProviderProps {
  */
 export interface ToastViewportProps extends ToastPartProps<ToastViewportState> {}
 
-/**
- * The props of Toast.Root. A mouse drags no toast away (`swipeDirection`).
- */
 export interface ToastRootProps extends ToastPartProps<ToastRootState> {
 	/** The toast to render. */
 	toast: ToastRootToastObject<AnyToastData>;
+	/**
+	 * The way, or ways, the mouse drags the toast away. An anchored toast isn't dragged.
+	 * @default ['down', 'right']
+	 */
+	swipeDirection?: SwipeDirection | SwipeDirection[] | undefined;
 }
 
 export interface ToastContentProps extends ToastPartProps<ToastContentState> {}
@@ -261,5 +264,15 @@ export interface ToastPositionerProps extends Omit<
 }
 
 export interface ToastArrowProps extends ToastPartProps<ToastArrowState> {}
+
+/** What `useToastSwipe` returns. */
+export interface ToastSwipe {
+	/** For the toast's box, which hears the mouse. */
+	readonly props: Pick<OpenTUIElements["box"], "onMouseDown" | "onMouseDrag" | "onMouseUp">;
+	/** For `Part`'s `after`: where the mouse holds the toast. */
+	readonly after: Props;
+	/** Back to rest, for another toast in the same box. */
+	reset(): void;
+}
 
 export type { ToastHandle as ToastManager };

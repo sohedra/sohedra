@@ -1,189 +1,276 @@
-// Toast in the terminal: toasts by a manager, their timers, the limit, the mouse and F6.
 import { describe, expect, it, vi } from "vitest";
 
-import { Toast, type ToastProviderProps } from "../../../src/index.js";
-import { drawnText } from "../../kit/kit-app.js";
-import ToastAnchored from "./fixtures/toast-anchored.svelte";
-import ToastDemo from "./fixtures/toast-demo.svelte";
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function draw(props: Partial<ToastProviderProps> & { place?: { bottom: number } } = {}) {
-	const manager = Toast.createToastManager();
-	const pressed: string[] = [];
-	const { setup, frame } = await drawnText(ToastDemo, { manager, pressed, timeout: 0, ...props });
-	const { renderer, mockInput: keys, mockMouse: mouse } = setup;
-	const find = (id: string) => renderer.root.findDescendantById(id);
-	const focused = async (press?: () => void) => {
-		press?.();
-		await frame();
-		return renderer.currentFocusedRenderable?.id ?? null;
-	};
-	return {
-		manager,
-		pressed,
-		frame,
-		keys,
-		mouse,
-		focused,
-		find,
-		add: async (options: Parameters<typeof manager.add>[0]) => {
-			manager.add(options);
-			await frame();
-		},
-		press: async (id: string) => {
-			const { x, y } = find(id)!;
-			await mouse.click(x, y);
-			await frame();
-			await frame();
-		},
-		isShown: (id: string) => find(id)?.visible === true,
-	};
-}
+import { drawToasts } from "../../kit/kit-toast.js";
 
 describe("Toast.Provider", () => {
-	it("shows a toast's title, description and action, and closes it from its Close", async () => {
-		const onClose = vi.fn();
+	it("shows the newest toast first, each with its title, description, action and type", async () => {
 		const onPress = vi.fn();
-		const { add, press, isShown, frame } = await draw();
-		const actionProps = { children: "Undo", onPress };
-		await add({ id: "a", title: "Archived", description: "1 thread", actionProps, onClose });
-		expect((await frame()).split("\n").slice(10)).toEqual(
-			["Archived", "1 thread", "Undo", "x"].map((line) => " ".repeat(40) + line),
-		);
-		await press("a-action");
-		expect(onPress).toHaveBeenCalledOnce();
-		await press("a-close");
-		expect(onClose).toHaveBeenCalledOnce();
-		expect(isShown("a")).toBe(false);
-	});
-
-	it("closes a toast after its time, unless the mouse is on the toasts", async () => {
-		const { add, mouse, isShown, frame } = await draw({ timeout: 100 });
+		const { add, click, screen } = await drawToasts();
 		await add({ id: "a", title: "Saved" });
-		await mouse.moveTo(42, 10);
-		await wait(200);
-		await frame();
-		expect(isShown("a")).toBe(true);
-		await mouse.moveTo(2, 1);
-		await wait(200);
-		await frame();
-		await frame();
-		expect(isShown("a")).toBe(false);
-	});
-
-	it("updates a toast, and turns a promise's into its result", async () => {
-		const { manager, frame } = await draw();
-		const id = manager.add({ title: "Saving" });
-		manager.update(id, { title: "Saved" });
-		expect(await frame()).toContain("Saved");
-		await manager.promise(Promise.resolve(3), {
-			loading: "Sending",
-			success: (count) => `${count} sent`,
-			error: "Failed",
+		await add({
+			id: "b",
+			title: "Archived",
+			description: "1 thread",
+			type: "success",
+			actionProps: { children: "Undo", onPress },
 		});
-		expect(await frame()).toContain("3 sent");
+		expect(
+			screen()
+				.slice(4, 11)
+				.map((line) => line.trim()),
+		).toEqual(["success", "Archived", "1 thread", "Undo x", "-", "Saved", "x"]);
+		await click("b action");
+		expect(onPress).toHaveBeenCalledOnce();
+		expect(screen()[5]).toContain("Archived");
 	});
 
-	it("hides one past the limit until there is room", async () => {
-		const { add, isShown, press } = await draw({ limit: 1 });
-		await add({ id: "old", title: "Old" });
-		await add({ id: "new", title: "New" });
-		expect([isShown("old"), isShown("new")]).toEqual([false, true]);
-		await press("new-close");
-		expect(isShown("old")).toBe(true);
+	it("takes toasts from inside too, by `useToastManager`, whose list follows them", async () => {
+		const { app, act, shown } = await drawToasts({ hasManager: false });
+		const own = app.own();
+		await act(() => void own.add({ id: "a", title: "Saved", data: { size: 3 } }));
+		expect(shown()).toEqual(["Saved"]);
+		expect(own.toasts[0]!.data).toEqual({ size: 3 });
+		await act(() => own.update("a", ({ data }) => ({ title: `Saved ${data!.size}` })));
+		expect(shown()).toEqual(["Saved 3"]);
+		await act(() => void own.add({ title: "Sent" }));
+		await act(() => own.close("a"));
+		expect(shown()).toEqual(["Sent"]);
+		await act(() => own.close());
+		expect(own.toasts).toEqual([]);
 	});
 
-	it("takes focus with F6 and gives it back, with Shift+Tab too", async () => {
-		const { add, find, focused, keys } = await draw();
-		await add({ id: "a", title: "Saved" });
-		find("second")!.focus();
-		const f6 = () => keys.pressKey("F6");
-		expect(await focused(f6)).toBe("viewport");
-		expect(await focused(() => keys.pressTab())).toBe("a");
-		expect(await focused(f6)).toBe("second");
-		await focused(f6);
-		expect(await focused(() => keys.pressTab({ shift: true }))).toBe("second");
+	it("gives a toast an id of its own unless it has one", async () => {
+		const { manager, act, add, shown } = await drawToasts();
+		const id = await add({ title: "Saved" });
+		expect(id).not.toBe("");
+		await act(() => manager.close(id));
+		expect(shown()).toEqual([]);
 	});
 
-	it("moves focus to the next toast as Escape closes one, and back after the last", async () => {
-		const { add, find, focused, keys, frame } = await draw();
-		await add({ id: "old", title: "Old" });
-		await add({ id: "new", title: "New" });
-		find("first")!.focus();
-		await focused(() => keys.pressKey("F6"));
-		expect(await focused(() => keys.pressTab())).toBe("new");
-		const escape = async () => {
-			keys.pressEscape();
-			await wait(60);
-			await frame();
-			return focused();
-		};
-		expect(await escape()).toBe("old");
-		expect(await escape()).toBe("first");
+	it("does nothing with what the manager is told while there is no provider", async () => {
+		const { manager, props, act, add, shown } = await drawToasts({ mounted: false });
+		manager.add({ title: "Lost" });
+		props.mounted = true;
+		await act();
+		expect(shown()).toEqual([]);
+		await add({ title: "Saved" });
+		expect(shown()).toEqual(["Saved"]);
 	});
 
-	it("closes the toast on Escape from a button in it", async () => {
-		const { add, find, focused, keys, frame, isShown } = await draw();
-		await add({ id: "a", title: "Saved" });
-		find("a-close")!.focus();
-		await focused();
-		keys.pressEscape();
-		await wait(60);
-		await frame();
-		await frame();
-		expect(isShown("a")).toBe(false);
+	describe("the time a toast stays", () => {
+		it("is 5 seconds, unless `timeout` says otherwise, for all or for one", async () => {
+			const { add, wait, shown, props } = await drawToasts({ provider: { timeout: undefined } });
+			await add({ title: "Usual" });
+			await add({ title: "Short", timeout: 1000 });
+			await add({ title: "Kept", timeout: 0 });
+			await wait(999);
+			expect(shown()).toEqual(["Kept", "Short", "Usual"]);
+			await wait(1);
+			expect(shown()).toEqual(["Kept", "Usual"]);
+			await wait(3999);
+			expect(shown()).toEqual(["Kept", "Usual"]);
+			await wait(1);
+			expect(shown()).toEqual(["Kept"]);
+			props.provider = { timeout: 200 };
+			await add({ title: "Quick" });
+			await wait(200);
+			expect(shown()).toEqual(["Kept"]);
+		});
+
+		it("starts anew when the toast is given another, not when only its words change", async () => {
+			const { manager, act, add, wait, shown } = await drawToasts({ provider: { timeout: 1000 } });
+			await add({ id: "a", title: "A" });
+			await add({ id: "b", title: "B" });
+			await wait(600);
+			await act(() => manager.update("a", { title: "A2" }));
+			await act(() => manager.update("b", { timeout: 1000 }));
+			await wait(400);
+			expect(shown()).toEqual(["B"]);
+			await wait(600);
+			expect(shown()).toEqual([]);
+		});
+
+		it("ends when a toast that stayed is given one, and the other way around", async () => {
+			const { manager, act, add, wait, shown } = await drawToasts();
+			await add({ id: "a", title: "A" });
+			await add({ id: "b", title: "B", timeout: 500 });
+			await act(() => {
+				manager.update("a", { timeout: 500 });
+				manager.update("b", { timeout: 0 });
+			});
+			await wait(500);
+			expect(shown()).toEqual(["B"]);
+		});
+
+		it("doesn't outlive the provider", async () => {
+			const onClose = vi.fn();
+			const { props, act, add, wait } = await drawToasts();
+			await add({ title: "Saved", timeout: 100, onClose });
+			props.mounted = false;
+			await act();
+			await wait(200);
+			expect(onClose).not.toHaveBeenCalled();
+			expect(vi.getTimerCount()).toBe(0);
+		});
 	});
 
-	it("takes focus with F6 from an app where nothing had it, and lets it go again", async () => {
-		const { add, focused, keys } = await draw();
-		await add({ id: "a", title: "Saved" });
-		const f6 = () => keys.pressKey("F6");
-		expect(await focused(f6)).toBe("viewport");
-		expect(await focused(() => keys.pressTab())).toBe("a");
-		expect(await focused(f6)).toBeNull();
+	describe("`limit`", () => {
+		it("hides the oldest past 3 until there is room, and gives them neither Tab nor F6", async () => {
+			const { add, click, shown, linesOf, f6, press, focused, focus } = await drawToasts();
+			for (const title of ["1", "2", "3", "4"]) {
+				await add({ id: title, title });
+			}
+			expect(shown()).toEqual(["4", "3", "2"]);
+			expect(linesOf("1")).toBeNull();
+			await focus("first");
+			await f6();
+			const seen: (string | null)[] = [];
+			for (let i = 0; i < 6; i++) {
+				await press("Tab");
+				seen.push(focused());
+			}
+			expect(seen).toEqual(["4", "4 close", "3", "3 close", "2", "2 close"]);
+			await click("3 close");
+			expect(shown()).toEqual(["4", "2", "1"]);
+		});
+
+		it("follows its prop, and lets the time of a hidden toast run", async () => {
+			const { props, act, add, wait, shown } = await drawToasts({ provider: { limit: 1 } });
+			await add({ title: "Old", timeout: 100 });
+			await add({ title: "New" });
+			expect(shown()).toEqual(["New"]);
+			props.provider = { limit: 2 };
+			await act();
+			expect(shown()).toEqual(["New", "Old"]);
+			props.provider = { limit: 1 };
+			await act();
+			await wait(100);
+			props.provider = { limit: 2 };
+			await act();
+			expect(shown()).toEqual(["New"]);
+		});
+	});
+});
+
+describe("Toast.createToastManager", () => {
+	it("updates a toast, and counts how often", async () => {
+		const { manager, act, add, linesOf } = await drawToasts();
+		await add({ id: "a", title: "Saving", type: "busy" });
+		await act(() => manager.update("a", { title: "Saved", type: "done" }));
+		expect(linesOf("a title")).toEqual(["Saved"]);
+		expect(linesOf("a kind")).toEqual(["done x1"]);
+		await act(() =>
+			manager.update("a", ({ title }) => ({ description: `${String(title)} twice` })),
+		);
+		expect(linesOf("a description")).toEqual(["Saved twice"]);
+		expect(linesOf("a kind")).toEqual(["done x2"]);
+		await act(() => manager.update("gone", { title: "Lost" }));
 	});
 
-	it("goes on with the timers of the rest once the mouse closed one and is off them", async () => {
-		const { add, isShown, press, mouse, frame, find } = await draw({ timeout: 100 });
-		await add({ id: "old", title: "Old" });
-		await add({ id: "new", title: "New" });
-		const { x, y } = find("old-close")!;
-		await mouse.moveTo(x, y);
-		await press("old-close");
-		await wait(200);
-		await frame();
-		await frame();
-		expect([isShown("old"), isShown("new")]).toEqual([false, false]);
+	it("updates a toast that is added again in place, and starts its time anew", async () => {
+		const { add, wait, shown, linesOf } = await drawToasts();
+		await add({ id: "a", title: "One", timeout: 500 });
+		await add({ id: "b", title: "Two" });
+		await wait(400);
+		expect(await add({ id: "a", title: "One more", timeout: 500 })).toBe("a");
+		expect(shown()).toEqual(["Two", "One more"]);
+		expect(linesOf("a kind")).toEqual(["x1"]);
+		await wait(400);
+		expect(shown()).toEqual(["Two", "One more"]);
+		await wait(100);
+		expect(shown()).toEqual(["Two"]);
 	});
 
-	it("lies at the bottom of the screen", async () => {
-		const { add, frame } = await draw({ place: { bottom: 0 } });
-		await add({ id: "a", title: "Saved" });
-		const lines = (await frame()).split("\n");
-		expect(lines).toHaveLength(24);
-		expect(lines[22]).toBe(" ".repeat(40) + "Saved");
+	it("closes one toast or all, and tells each once that it closed and that it is gone", async () => {
+		const { log, manager, act, add, shown } = await drawToasts();
+		const told = (id: string) => ({
+			id,
+			title: id,
+			onClose: () => void log.push(`${id} closed`),
+			onRemove: () => void log.push(`${id} gone`),
+		});
+		await add(told("a"));
+		await add(told("b"));
+		await add(told("c"));
+		await act(() => {
+			manager.close("b");
+			manager.close("b");
+		});
+		expect(log.splice(0)).toEqual(["b closed", "b gone"]);
+		expect(shown()).toEqual(["c", "a"]);
+		await act(() => manager.close());
+		expect(shown()).toEqual([]);
+		expect(log).toEqual(["c closed", "a closed", "c gone", "a gone"]);
 	});
 
-	it("gives focus back after a press on a toast's Close", async () => {
-		const { add, find, focused, press } = await draw();
-		await add({ id: "a", title: "Saved" });
-		find("first")!.focus();
-		await focused();
-		await press("a-close");
-		expect(await focused()).toBe("first");
+	it("adds a toast anew while the one with its id goes, which tells nothing of that", async () => {
+		const { log, manager, act, add, shown, linesOf } = await drawToasts();
+		await add({ id: "a", title: "Old", onRemove: () => void log.push("old gone") });
+		await act(() => {
+			manager.close("a");
+			manager.add({ id: "a", title: "New" });
+		});
+		expect(shown()).toEqual(["New"]);
+		expect(linesOf("a kind")).toEqual(["-"]);
+		expect(log).toEqual([]);
 	});
 
-	it("leaves the app its presses beside a toast", async () => {
-		const { add, press, pressed } = await draw();
-		await add({ id: "a", title: "Saved" });
-		await press("first");
-		expect(pressed).toEqual(["first"]);
-	});
+	describe("promise", () => {
+		it("shows a toast that waits, then what came of it", async () => {
+			const { manager, act, screen, wait } = await drawToasts({ provider: { timeout: 500 } });
+			let resolve: (count: number) => void = () => {};
+			const work = new Promise<number>((done) => (resolve = done));
+			let result: Promise<number> | undefined;
+			await act(() => {
+				result = manager.promise(work, {
+					loading: "Sending",
+					success: (count) => ({ title: "Sent", description: `${count} sent` }),
+					error: "Failed",
+				});
+			});
+			const lines = () =>
+				screen()
+					.map((line) => line.trim())
+					.join("\n");
+			expect(lines()).toContain("loading\nSending");
+			await wait(5000);
+			expect(lines()).toContain("Sending");
+			await act(() => resolve(3));
+			expect(lines()).toContain("success x1\nSent\n3 sent");
+			await expect(result).resolves.toBe(3);
+			await wait(500);
+			expect(lines()).not.toContain("Sent");
+		});
 
-	it("places an anchored toast against its anchor", async () => {
-		const { frame } = await drawnText(ToastAnchored, {});
-		await frame();
-		expect((await frame()).split("\n").slice(3, 5)).toEqual(["      Copied", "    Copy"]);
+		it("shows what went wrong, and still rejects", async () => {
+			const { manager, act, screen } = await drawToasts();
+			let result: Promise<unknown> | undefined;
+			await act(() => {
+				result = manager.promise(Promise.reject(new Error("offline")), {
+					loading: { title: "Sending" },
+					success: "Sent",
+					error: (error: Error) => `No: ${error.message}`,
+				});
+				result.catch(() => {});
+			});
+			expect(screen().join("\n")).toMatch(/error x1\s+Sending\s+No: offline/);
+			await expect(result).rejects.toThrow("offline");
+		});
+
+		it("doesn't bring back a toast that was closed while it waited", async () => {
+			const { manager, act, screen, shown } = await drawToasts();
+			let resolve: (value: string) => void = () => {};
+			await act(() => {
+				void manager.promise(new Promise<string>((done) => (resolve = done)), {
+					loading: { id: "a", title: "Sending" },
+					success: "Sent",
+					error: "Failed",
+				});
+			});
+			await act(() => manager.close("a"));
+			await act(() => resolve(""));
+			expect(shown()).toEqual([]);
+			expect(screen().join("")).not.toContain("Sent");
+		});
 	});
 });

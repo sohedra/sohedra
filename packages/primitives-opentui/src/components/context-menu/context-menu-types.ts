@@ -82,7 +82,7 @@ export interface ContextMenuRootProps extends Omit<
 	children?: Snippet | undefined;
 }
 
-/** The props of ContextMenu.Trigger. */
+/** The props of ContextMenu.Trigger. The keys open the menu below what has focus in the area. */
 export interface ContextMenuTriggerProps extends SohedraComponentProps<
 	OpenTUIElements["box"],
 	ContextMenuTriggerState

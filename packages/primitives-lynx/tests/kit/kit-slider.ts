@@ -45,7 +45,7 @@ function boxOfThumb(thumb: ScreenElement) {
 }
 
 /** Lynx lays the slider out as its styles say. */
-function startLayout(): void {
+export function startLayout(): void {
 	hostApp.answer("boundingClientRect", (_params, element) =>
 		String(element.attribute("data-testid")).startsWith("thumb")
 			? boxOfThumb(element)

@@ -1,7 +1,7 @@
 <!--
   @component
-  A component that creates a context menu activated by a long press. Doesn't render its own
-  element.
+  A component that creates a context menu activated by a long press, or by a desktop's right click.
+  Doesn't render its own element.
 -->
 <script lang="ts">
 	import { ContextMenuStore } from "@sohedra/primitives-core/context-menu";
@@ -19,7 +19,7 @@
 	// 2. Store and context
 	const contextMenu = new ContextMenuStore<LynxTypes>();
 	ContextMenuRootContext.set(contextMenu);
-	// The Menu.Root below is this context menu's own menu, opened at the finger.
+	// The Menu.Root below is this context menu's own menu, opened at the finger or the mouse.
 	MenuParentContext.set({ type: "context-menu", contextMenu });
 
 	// 4. Own wiring

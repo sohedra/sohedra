@@ -7,6 +7,7 @@
 	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
 	import { usePopupElement } from "../../foundation/popup/index.js";
 	import { DialogPortalContext, DialogRootContext } from "./dialog-context.js";
+	import { useLiesInPortal } from "./dialog-popup-place.js";
 	import type { DialogPopupProps } from "./dialog-types.js";
 
 	// 1. Props
@@ -20,12 +21,14 @@
 
 	// 3. Shared behaviours
 	const element = usePopupElement(dialog.popup, () => ({ initialFocus, finalFocus }));
+	const liesInPortal = useLiesInPortal(dialog);
 </script>
 
 <Part
 	bind:ref
 	state={dialog.popupState}
 	focusable
+	position={liesInPortal() ? "absolute" : undefined}
 	{@attach element.attach}
 	user={rest}
 	hidden={!dialog.popup.mounted}

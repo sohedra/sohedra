@@ -1,23 +1,12 @@
-import { screen, type ScreenElement } from "@sohedra/svelte-lynx/testing";
+import { screen } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
 import { byId, drawPhone, tap } from "../../kit/kit-menu.js";
+import { stopsIn } from "../../kit/kit-screen.js";
 import { holdTimers } from "../../kit/kit-time.js";
 import type { AppEntry } from "./fixtures/menu-entries.svelte";
 
 holdTimers();
-
-/** What a screen reader stops at in `element`, in order: a control as one stop, else each text. */
-function stopsIn(element: ScreenElement): string[] {
-	if (element.style("display") === "none") return [];
-	const isStop = element.attribute("accessibility-element");
-	if (isStop === true) {
-		const label = element.attribute("accessibility-label") as string | undefined;
-		return [`${label ?? element.text} [${String(element.attribute("accessibility-traits"))}]`];
-	}
-	if (element.tag === "text") return isStop === false ? [] : [element.text];
-	return element.children.flatMap((child) => stopsIn(child));
-}
 
 const ENTRIES: readonly AppEntry[] = [
 	{ kind: "section", name: "Edit", entries: [{ name: "⌫", label: "Delete" }, { name: "Copy" }] },

@@ -12,7 +12,6 @@
 		Part,
 		type WebTypes,
 	} from "../../foundation/kernel/index.js";
-	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
 	import { menuCheckedStateMapping } from "./menu-attributes.js";
 	import { MenuCheckboxItemContext, MenuRootContext } from "./menu-context.js";
 	import { useMenuItemWiring } from "./menu-item-wiring.svelte.js";
@@ -44,7 +43,7 @@
 				(next) => (checked = next),
 			),
 			menu,
-			contextMenu: ContextMenuRootContext.getOr(null),
+			contextMenu: menu.contextMenu,
 		},
 	);
 	MenuCheckboxItemContext.set(store);

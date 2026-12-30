@@ -1,220 +1,180 @@
-// Tooltip in the terminal: the mouse and Tab open it, a press, Escape and leaving close it.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 
-import { drawnText } from "../../kit/kit-app.js";
-import TooltipDemo from "./fixtures/tooltip-demo.svelte";
+import type { TooltipRootChangeEventDetails } from "../../../src/index.js";
+import { type AppProps, drawTooltip } from "../../kit/kit-tooltip.js";
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function draw(props: Record<string, unknown> = {}) {
-	const log: string[] = [];
-	const { setup, frame } = await drawnText(TooltipDemo, { log, ...props });
-	const moveTo = async (x: number, y: number) => {
-		await setup.mockMouse.moveTo(x, y);
-		await frame();
-	};
-	return { log, setup, frame, moveTo, keys: setup.mockInput, mouse: setup.mockMouse };
-}
+/** The app with one tooltip, whose Root has `root`. */
+const draw = (root: NonNullable<AppProps["tips"]>[number]["root"]) =>
+	drawTooltip({ tips: [{ name: "Bold", root }] });
 
 describe("Tooltip.Root", () => {
-	it("opens above its trigger as the mouse enters, and closes as it leaves", async () => {
-		const { log, moveTo, frame } = await draw();
-		await moveTo(12, 4);
-		expect((await frame()).split("\n")[3]).toBe("            Ctrl+B");
-		await moveTo(40, 10);
-		await wait(60);
-		expect(log).toEqual(["bold:true:trigger-hover", "bold:false:trigger-hover"]);
+	it("opens and closes as the app sets `open`, without telling it", async () => {
+		const { app, act, isShown, told, linesOf } = await drawTooltip({ open: false });
+		await act(() => app.setOpen(true));
+		expect(isShown()).toBe(true);
+		expect(linesOf("Bold")).toEqual(["Bold*"]);
+		await act(() => app.setOpen(false));
+		expect(isShown()).toBe(false);
+		expect(told()).toEqual([]);
 	});
 
-	it("waits for the mouse to rest for `delay`", async () => {
-		const { log, moveTo } = await draw({ trigger: { delay: 80 } });
-		await moveTo(12, 4);
-		await wait(50);
-		await moveTo(13, 4);
-		await wait(50);
-		expect(log).toEqual([]);
-		await wait(60);
-		expect(log).toEqual(["bold:true:trigger-hover"]);
-	});
-
-	it("stays while the mouse is on it, unless it can't be hovered", async () => {
-		const stays = await draw();
-		await stays.moveTo(14, 4);
-		await stays.moveTo(14, 3);
+	it("is open from the start with `defaultOpen`, and closes as the mouse leaves the button", async () => {
+		const { hover, leave, wait, isShown, told } = await draw({ defaultOpen: true });
+		expect(isShown()).toBe(true);
+		await hover("Bold");
+		await leave();
 		await wait(80);
-		expect(stays.log).toEqual(["bold:true:trigger-hover"]);
-		await stays.moveTo(40, 10);
-		await wait(60);
-		expect(stays.log).toHaveLength(2);
-		const goes = await draw({ disableHoverablePopup: true });
-		await goes.moveTo(14, 4);
-		await goes.moveTo(14, 3);
-		expect(goes.log).toEqual(["bold:true:trigger-hover", "bold:false:trigger-hover"]);
+		expect(isShown()).toBe(false);
+		expect(told()).toEqual(["Bold:false:trigger-hover"]);
 	});
 
-	it("closes on a press on its trigger, and doesn't open for the focus that gives it", async () => {
-		const { log, moveTo, mouse, setup } = await draw();
-		await moveTo(12, 4);
-		await mouse.click(12, 4);
-		await wait(20);
-		expect(log).toEqual(["bold:true:trigger-hover", "bold:false:trigger-press"]);
-		expect(setup.renderer.currentFocusedRenderable?.id).toBe("bold");
+	it("stays closed, or open, when the app cancels the change", async () => {
+		const closed = await draw({ onOpenChange: (_, details) => details.cancel() });
+		await closed.hover("Bold");
+		expect(closed.isShown()).toBe(false);
+		const open = await draw({
+			defaultOpen: true,
+			onOpenChange: (_, details) => details.cancel(),
+		});
+		await open.press("Escape");
+		await open.click("page", 45);
+		expect(open.isShown()).toBe(true);
+		expect(open.told()).toEqual(["Bold:false:escape-key", "Bold:false:outside-press"]);
 	});
 
-	it("stays open on a press with `closeOnClick={false}`", async () => {
-		const { log, moveTo, mouse } = await draw({ trigger: { delay: 0, closeOnClick: false } });
-		await moveTo(12, 4);
-		await mouse.click(12, 4);
-		expect(log).toEqual(["bold:true:trigger-hover"]);
+	it("stays as it is when the app keeps its own `open`", async () => {
+		const { hover, isShown, linesOf, told } = await drawTooltip({ open: false, keepsOpen: true });
+		await hover("Bold");
+		expect(isShown()).toBe(false);
+		expect(linesOf("Bold")).toEqual(["Bold"]);
+		expect(told()).toEqual(["Bold:true:trigger-hover"]);
 	});
 
-	it("opens when Tab reaches its trigger, and closes as focus goes on", async () => {
-		const { log, keys, frame } = await draw();
-		keys.pressTab();
-		await frame();
-		await wait(5);
-		expect(log).toEqual(["bold:true:trigger-focus"]);
-		keys.pressTab();
-		await frame();
-		await wait(20);
-		// Its group closes it, as the next one opens.
-		expect(log.slice(1).toSorted()).toEqual(["bold:false:none", "italic:true:trigger-focus"]);
+	it("names its trigger and the event as it opens and closes", async () => {
+		const heard: TooltipRootChangeEventDetails[] = [];
+		const { hover, click, tabTo, press } = await draw({
+			onOpenChange: (_, details) => void heard.push(details),
+		});
+		await hover("Bold");
+		await click("Bold");
+		await tabTo();
+		await press("Escape");
+		expect(heard.map(({ trigger }) => trigger?.renderable?.id)).toEqual(heard.map(() => "Bold"));
+		const events = heard.map(({ event }) => event && ("name" in event ? event.name : event.type));
+		// No event of the terminal says that focus came.
+		expect(events).toEqual(["over", "down", undefined, "escape"]);
 	});
 
-	it("closes on Escape, and stays closed though its trigger has focus", async () => {
-		const { log, keys, frame } = await draw();
-		keys.pressTab();
-		await frame();
-		await wait(5);
-		keys.pressEscape();
+	it("tells once when an opening and a close are done", async () => {
+		const completed: boolean[] = [];
+		const { hover, leave, wait } = await draw({
+			onOpenChangeComplete: (open) => void completed.push(open),
+		});
+		await hover("Bold");
+		expect(completed).toEqual([true]);
+		await leave();
 		await wait(80);
-		expect(log).toEqual(["bold:true:trigger-focus", "bold:false:escape-key"]);
+		expect(completed).toEqual([true, false]);
 	});
 
-	it("opens at once beside one that just closed, in a Provider", async () => {
-		const { log, moveTo } = await draw({ groupDelay: 200, timeout: 300 });
-		await moveTo(12, 4);
-		await moveTo(26, 4);
-		await wait(80);
-		expect(log).toContain("italic:true:trigger-hover");
+	it("close() closes it, and unmount() takes away a popup that the app kept", async () => {
+		const { app, act, hover, isShown, linesOf, told } = await draw({
+			onOpenChange: (open, details) => {
+				if (!open) {
+					details.preventUnmountOnClose();
+				}
+			},
+		});
+		await hover("Bold");
+		await act(app.close);
+		expect(told()).toEqual(["Bold:true:trigger-hover", "Bold:false:imperative-action"]);
+		expect(linesOf("Bold")).toEqual(["Bold"]);
+		expect(isShown()).toBe(true);
+		await act(app.unmount);
+		expect(isShown()).toBe(false);
 	});
 
-	it("gives way to a tooltip nested in its trigger", async () => {
-		const { log, moveTo } = await draw({ nested: true });
-		await moveTo(12, 4);
-		await moveTo(18, 4);
-		expect(log.toSorted()).toEqual([
-			"bold:false:none",
-			"bold:true:trigger-hover",
-			"inner:true:trigger-hover",
-		]);
+	it("closes for a press elsewhere, which goes to what is there", async () => {
+		const { tabTo, click, isShown, told, focused } = await drawTooltip();
+		await tabTo();
+		await click("after");
+		expect(isShown()).toBe(false);
+		expect(focused()).toBe("after");
+		expect(told()).toEqual(["Bold:true:trigger-focus", "Bold:false:outside-press", "after"]);
 	});
 
-	it("doesn't open once the mouse left through a tooltip trigger nested in it", async () => {
-		const { log, moveTo } = await draw({ nested: true, trigger: { delay: 200 } });
-		await moveTo(18, 4);
-		await moveTo(12, 4);
-		await moveTo(40, 10);
-		await wait(300);
-		expect(log.filter((entry) => entry.startsWith("bold"))).toEqual([]);
+	it.each([
+		{ allows: false, heard: [] },
+		{ allows: true, heard: ["escape"] },
+	])(
+		"lets the app hear the Escape that closes it: $heard with allowPropagation=$allows",
+		async ({ allows, heard }) => {
+			const names: string[] = [];
+			const { setup, press, isShown } = await draw({
+				defaultOpen: true,
+				onOpenChange: (_, details) => allows && details.allowPropagation(),
+			});
+			const { keyInput } = setup.renderer;
+			const hear = ({ name }: { name: string }) => void names.push(name);
+			keyInput.on("keypress", hear);
+			onTestFinished(() => void keyInput.off("keypress", hear));
+			await press("Escape");
+			expect(isShown()).toBe(false);
+			expect(names).toEqual(heard);
+		},
+	);
+
+	describe("disabled", () => {
+		it.each(["root", "trigger"] as const)(
+			"on its %s opens it neither for the mouse nor for Tab, and leaves the button on",
+			async (part) => {
+				const { hover, wait, tabTo, press, focused, told } = await drawTooltip({
+					tips: [{ name: "Bold", [part]: { disabled: true } }],
+				});
+				await hover("Bold");
+				await wait(30);
+				await tabTo();
+				expect(focused()).toBe("Bold");
+				await press("Enter");
+				expect(told()).toEqual(["Bold"]);
+			},
+		);
+
+		it("closes it when the app sets it while it is open", async () => {
+			const { props, act, hover, isShown, told } = await drawTooltip();
+			await hover("Bold");
+			props.tips = [{ name: "Bold", root: { disabled: true } }];
+			await act();
+			expect(isShown()).toBe(false);
+			expect(told()).toEqual(["Bold:true:trigger-hover", "Bold:false:disabled"]);
+		});
 	});
 
-	it("leaves a nested trigger its tooltip when the mouse comes straight to it", async () => {
-		const { log, moveTo } = await draw({ nested: true });
-		await moveTo(18, 4);
-		expect(log).toEqual(["inner:true:trigger-hover"]);
+	it("that goes while it is open takes the tooltip along, and leaves no listener", async () => {
+		const { props, act, setup, hover, isShown, told } = await drawTooltip();
+		const { keyInput } = setup.renderer;
+		const before = keyInput.listenerCount("keypress");
+		await hover("Bold");
+		expect(keyInput.listenerCount("keypress")).toBeGreaterThan(before);
+		props.mounted = false;
+		await act();
+		expect(isShown()).toBe(false);
+		expect(keyInput.listenerCount("keypress")).toBe(before);
+		expect(told()).toEqual(["Bold:true:trigger-hover"]);
 	});
 
-	it("closes on Enter on its trigger", async () => {
-		const { log, keys, frame } = await draw();
-		keys.pressTab();
-		await frame();
-		await wait(5);
-		keys.pressEnter();
-		expect(log).toEqual(["bold:true:trigger-focus", "bold:false:trigger-press"]);
-	});
-
-	it("opens again after the mouse left over the tooltip, which covers its trigger", async () => {
-		const { log, moveTo } = await draw({ trigger: { height: 4 }, sideOffset: -2 });
-		await moveTo(14, 7);
-		// The tooltip lies on the trigger's second row, and closes as the mouse leaves it.
-		await moveTo(14, 5);
-		await moveTo(40, 10);
-		await wait(80);
-		await moveTo(14, 7);
-		expect(log).toEqual([
-			"bold:true:trigger-hover",
-			"bold:false:trigger-hover",
-			"bold:true:trigger-hover",
-		]);
-	});
-
-	it("lies at its trigger when Tab opens it, wherever the mouse was", async () => {
-		const { moveTo, setup, frame, keys } = await draw({ trackCursorAxis: "x" });
-		const left = () => setup.renderer.root.findDescendantById("positioner")!.x;
-		keys.pressTab();
-		await frame();
-		await wait(5);
-		await frame();
-		const atTrigger = left();
-		keys.pressEscape();
-		await wait(80);
-		setup.renderer.currentFocusedRenderable!.blur();
-		await moveTo(11, 4);
-		await moveTo(40, 10);
-		await wait(80);
-		keys.pressTab();
-		await frame();
-		await wait(5);
-		await frame();
-		expect(left()).toBe(atTrigger);
-	});
-
-	it("opens for focus given back only to one who uses the keys", async () => {
-		const { log, setup, mouse, keys, frame } = await draw({ trigger: { delay: 500 } });
-		const trigger = setup.renderer.root.findDescendantById("bold")!;
-		await mouse.click(50, 15);
-		// As a popup does that a press closed.
-		trigger.focus();
-		await frame();
-		await wait(5);
-		expect(log).toEqual([]);
-		trigger.blur();
-		keys.pressKey("a");
-		trigger.focus();
-		await frame();
-		await wait(5);
-		expect(log).toEqual(["bold:true:trigger-focus"]);
-	});
-
-	it("doesn't open for a press that the app keeps to the trigger", async () => {
-		const onMouseDown = (event: { stopPropagation(): void }) => event.stopPropagation();
-		const { log, mouse, frame } = await draw({ trigger: { delay: 500, onMouseDown } });
-		await mouse.click(12, 4);
-		await frame();
-		await wait(5);
-		expect(log).toEqual([]);
-	});
-
-	it("follows the mouse on the axis it is told", async () => {
-		const { moveTo, setup, frame } = await draw({ trackCursorAxis: "x" });
-		const placeOf = () => {
-			const { x, y } = setup.renderer.root.findDescendantById("positioner")!;
-			return [x, y];
-		};
-		await moveTo(11, 4);
-		await frame();
-		const [from, row] = placeOf();
-		await moveTo(17, 4);
-		await frame();
-		expect(placeOf()).toEqual([from! + 6, row]);
-	});
-
-	it("opens for nothing while it is disabled", async () => {
-		const { log, moveTo, keys, frame } = await draw({ disabled: true });
-		await moveTo(12, 4);
-		keys.pressTab();
-		await frame();
-		expect(log).toEqual([]);
+	it("many in one app make Node.js warn of no leak as focus goes through them", async () => {
+		const warned: string[] = [];
+		const onWarning = ({ message }: Error) => void warned.push(message);
+		process.on("warning", onWarning);
+		onTestFinished(() => void process.off("warning", onWarning));
+		const tips = Array.from({ length: 12 }, (_, index) => ({ name: `${index}` }));
+		const { tabTo, press, isShown } = await drawTooltip({ tips }, { width: 80, height: 20 });
+		await tabTo();
+		for (let i = 0; i < 11; i++) {
+			await press("Tab");
+		}
+		expect(isShown("11")).toBe(true);
+		expect(warned.filter((message) => message.includes("leak"))).toEqual([]);
 	});
 });

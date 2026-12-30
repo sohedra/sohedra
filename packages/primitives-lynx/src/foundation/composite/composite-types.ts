@@ -36,5 +36,5 @@ export interface RovingFocusItem {
 	/** The item's props, for its element. */
 	readonly props: RovingFocusItemProps;
 	/** Registers the item's element with the tab stop's collection. */
-	readonly attach: (element: LynxElement) => void;
+	readonly attach: (element: LynxElement) => () => void;
 }

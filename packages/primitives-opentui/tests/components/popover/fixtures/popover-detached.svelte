@@ -1,42 +1,69 @@
-<!--
-  Two triggers outside the popover they open, through a handle, and the popover, which shows the
-  payload of the trigger that opened it and logs its changes. With `keeps`, a close keeps the popup
-  mounted until `unmount()`, which a press on the last row calls.
--->
-<script module lang="ts">
-	import { Popover } from "../../../../src/index.js";
+<script lang="ts">
+	import { Button, Popover, type PopoverRootProps } from "../../../../src/index.js";
+
+	let {
+		log = [],
+		names = ["Ada", "Grace", "Al"],
+		root = {},
+		openOnHover = false,
+		attached = true,
+	}: {
+		log?: string[];
+		/** The people, each with a trigger. */
+		names?: string[];
+		root?: Partial<PopoverRootProps<string>>;
+		openOnHover?: boolean;
+		/** Whether the popover that the triggers open is there. */
+		attached?: boolean;
+	} = $props();
 
 	const handle = Popover.createHandle<string>();
+	let created = 0;
+
+	export const openFor = (triggerId: string) => handle.open(triggerId);
+	export const closeAll = () => handle.close();
+	export const isOpen = () => handle.isOpen;
+	/** How often what is in the Viewport was made. */
+	export const made = () => created;
+	const count = () => void (created += 1);
 </script>
 
-<script lang="ts">
-	let { changes = [], keeps = false }: { changes?: string[]; keeps?: boolean } = $props();
-
-	let root: { unmount(): void } | undefined = $state();
-</script>
-
-<box width="100%" height="100%" flexDirection="column" alignItems="flex-start">
-	<Popover.Trigger {handle} payload="first"><text>One</text></Popover.Trigger>
-	<Popover.Trigger {handle} payload="second"><text>Two</text></Popover.Trigger>
+<box width="100%" height="100%" alignItems="flex-start">
+	<box flexDirection="row" gap={6}>
+		{#each names as name (name)}
+			<Popover.Trigger id={`trigger ${name}`} {handle} payload={name} {openOnHover} delay={0}>
+				{#snippet children({ state })}<text>{name} {state.open ? "▲" : "▼"}</text>{/snippet}
+			</Popover.Trigger>
+		{/each}
+	</box>
+	<Button id="after" marginTop={8} onPress={() => void log.push("after")}><text>After</text></Button
+	>
+</box>
+{#if attached}
 	<Popover.Root
-		bind:this={root}
 		{handle}
+		{...root}
 		onOpenChange={(open, details) => {
-			changes.push(`${open} ${details.reason}`);
-			if (keeps) details.preventUnmountOnClose();
+			log.push(`${open}:${details.reason}:${details.trigger?.renderable?.id}`);
+			root.onOpenChange?.(open, details);
 		}}
 	>
 		{#snippet children({ payload })}
 			<Popover.Portal>
-				<Popover.Positioner side="right" sideOffset={2}>
-					<Popover.Popup>
-						{#snippet children({ state })}<text
-								>{payload}{state.instant === "trigger-change" ? " moved" : ""}</text
-							>{/snippet}
+				<Popover.Positioner align="start">
+					<Popover.Popup id="popup">
+						<Popover.Viewport id="viewport">
+							{#snippet children({ state })}
+								<text id="name" {@attach count}>{payload}</text>
+								<text id="direction">
+									{state.activationDirection ?? "still"}{state.transitioning ? "..." : ""}
+								</text>
+							{/snippet}
+						</Popover.Viewport>
+						<Popover.Close id="close"><text>Done</text></Popover.Close>
 					</Popover.Popup>
 				</Popover.Positioner>
 			</Popover.Portal>
 		{/snippet}
 	</Popover.Root>
-	<box position="absolute" top={6} onMouseDown={() => root?.unmount()}><text>unmount</text></box>
-</box>
+{/if}

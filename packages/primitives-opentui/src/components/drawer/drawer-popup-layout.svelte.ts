@@ -6,7 +6,7 @@ import { useRenderer } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import { type OpenTUITypes, type Props, usePlatform } from "../../foundation/kernel/index.js";
-import type { DrawerPopupLayout } from "./drawer-types.js";
+import type { DrawerPopupLayout, DrawerSwipe } from "./drawer-types.js";
 
 /** What `rem` snap points count: a row, a terminal's only font size. */
 const ROOT_FONT_SIZE = 1;
@@ -15,8 +15,11 @@ const ROOT_FONT_SIZE = 1;
 const boxOf = (element: OpenTUIElement | null) =>
 	(element?.renderable ?? null) as Renderable | null;
 
-/** Drawer.Popup's measurements and its place. Call it once while the Popup starts. */
-export function useDrawerPopupLayout(drawer: DrawerStore<OpenTUITypes>): DrawerPopupLayout {
+/** Drawer.Popup's measurements and its place, moved by `swipe`. Call it once while the Popup starts. */
+export function useDrawerPopupLayout(
+	drawer: DrawerStore<OpenTUITypes>,
+	swipe: DrawerSwipe,
+): DrawerPopupLayout {
 	const renderer = useRenderer();
 	const { scheduler } = usePlatform();
 	const { popup } = drawer.dialog;
@@ -53,10 +56,15 @@ export function useDrawerPopupLayout(drawer: DrawerStore<OpenTUITypes>): DrawerP
 	});
 
 	const after = $derived.by((): Props => {
-		if (!drawer.hasSnapPoints) return {};
+		const { x, y } = swipe.movement;
+		// Without snap points the app may have moved the popup itself, which the mouse alone overrides.
+		const across = x === 0 ? undefined : { translateX: x };
+		if (!drawer.hasSnapPoints) {
+			return { ...across, ...(y !== 0 && { translateY: y }) };
+		}
 		// Until it is measured, the popup is laid out but not drawn.
 		const unseen = isMeasured ? undefined : { opacity: 0 };
-		return { translateY: Math.round(drawer.snapPointOffset), ...unseen };
+		return { ...across, translateY: Math.round(drawer.snapPointOffset) + y, ...unseen };
 	});
 
 	return {

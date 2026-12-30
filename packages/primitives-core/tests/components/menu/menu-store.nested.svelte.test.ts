@@ -210,12 +210,16 @@ describe("MenuStore", () => {
 			expect(submenu.store.popup.open).toBe(true);
 
 			// Back on its own trigger before the delay ran out: it stays.
+			expect(submenu.store.popup.closeOnFocusOut).toBe(true);
 			parent.store.itemHovered(other);
 			platform.scheduler.advance(20);
+			// The other item takes the focus along, which doesn't close it earlier.
+			expect(submenu.store.popup.closeOnFocusOut).toBe(false);
 			parent.store.itemHovered(trigger);
 			platform.scheduler.advance(50);
 			flushSync();
 			expect(submenu.store.popup.open).toBe(true);
+			expect(submenu.store.popup.closeOnFocusOut).toBe(true);
 
 			const changed = vi.fn();
 			submenu.props.onOpenChange = changed;

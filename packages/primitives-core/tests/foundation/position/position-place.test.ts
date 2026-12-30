@@ -59,6 +59,21 @@ describe("place", () => {
 		});
 	});
 
+	it("points the arrow at the anchor from the rounded place of the popup", async () => {
+		const reference = { x: 100, y: 100, width: 6, height: 1 };
+		const { position } = await place(
+			{ ...REQUEST, side: "right", arrowPadding: 0, collisionPadding: 0 },
+			measureWith(reference, {
+				getElementRects: () => ({ reference, floating: { x: 0, y: 0, width: 8, height: 2 } }),
+				getDimensions: () => ({ width: 8, height: 2 }),
+				arrow: measuredArrow({ width: 1, height: 1 }),
+			}),
+		);
+		// Centered, the popup lies at 99.5: rounded to 100, its first row is the anchor's.
+		expect(position.y).toBe(100);
+		expect(position.arrow?.y).toBe(0);
+	});
+
 	it("asks for the physical side a logical one names, and reports the logical side back", async () => {
 		const { position, requested } = await place(
 			{ ...REQUEST, side: "inline-end", rtl: true },

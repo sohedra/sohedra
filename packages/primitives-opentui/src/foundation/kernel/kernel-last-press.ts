@@ -13,14 +13,17 @@ const presses = new WeakMap<CliRenderer, LastPress>();
 export function lastPress(renderer: CliRenderer): Readonly<LastPress> {
 	const known = presses.get(renderer);
 	if (known) return known;
-	const press: LastPress = { last: null, isLatest: false };
+	const press: LastPress = { last: null, isLatest: false, release: null };
 	presses.set(renderer, press);
 	const onMouseDown = (event: MouseEvent) => {
 		press.last = event;
 		press.isLatest = true;
 	};
+	const onMouseUp = (event: MouseEvent) => void (press.release = event);
 	// Boundary: Svelte's `on` names the DOM's types; an app that `render` started has its root.
-	on(elementOf(renderer.root) as never, "MouseDown", onMouseDown as never);
+	const root = elementOf(renderer.root) as never;
+	on(root, "MouseDown", onMouseDown as never);
+	on(root, "MouseUp", onMouseUp as never);
 	// Before every other listener, which may move focus for that key.
 	renderer.keyInput.prependListener("keypress", () => (press.isLatest = false));
 	return press;

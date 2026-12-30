@@ -1,103 +1,199 @@
-// ContextMenu on Lynx: a finger that rests opens it where it is, one that moves or lifts doesn't.
-import { fireEvent, hostApp, render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
+import { fireEvent, userEvent } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it, vi } from "vitest";
 
-import ContextMenuDemo from "./fixtures/context-menu-demo.svelte";
+import { startTransitions } from "../../kit/kit-animations.js";
+import {
+	byId,
+	classesOf,
+	drawDesktop,
+	drawPhone,
+	goBack,
+	isShown,
+	longPress,
+	rightClick,
+	tap,
+} from "../../kit/kit-context-menu.js";
+import { holdTimers, later } from "../../kit/kit-time.js";
 
-const byId = (id: string) => screen.getByTestId(id);
-const isShown = (id: string) => screen.queryAllByTestId(id).length > 0;
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-/** Sends `event` from a finger at `x`, `y` on `id`: the fake Lynx puts it in the element's middle. */
-async function finger(id: string, event: string, x: number, y: number) {
-	await fireEvent.layout(byId(id), { left: x, top: y, width: 0, height: 0 });
-	await fireEvent(byId(id), event);
-}
+holdTimers();
 
-async function draw(props: Record<string, unknown> = {}) {
-	const log: string[] = [];
-	await render(ContextMenuDemo, { props: { log, ...props } });
-	await fireEvent.layout(byId("page"), { left: 0, top: 0, width: 390, height: 844 });
-	return log;
-}
-/** Rests a finger on `id` for longer than a long press takes. */
-async function longPress(id: string) {
-	await finger(id, "touchstart", 100, 200);
-	await wait(550);
-	await fireEvent(byId("page"), "layoutchange");
-}
+/** Taps what covers the page while the menu is open. */
+const tapOutside = () => userEvent.tap(byId("portal").children[0]!);
 
-describe("ContextMenu.Root", () => {
-	it("opens at a finger that rests, and closes as an item is tapped", async () => {
-		const log = await draw();
-		await longPress("card");
-		expect(log).toEqual(["card:true:trigger-press"]);
-		hostApp.answer("boundingClientRect", (_, element) =>
-			element === byId("page")
-				? { left: 0, top: 30, width: 390, height: 844 }
-				: { left: 0, top: 0, width: 160, height: 120 },
-		);
-		await fireEvent.layout(byId("positioner"), { left: 0, top: 0, width: 160, height: 120 });
-		// Below the fingertip, over its edge a little; the page starts under a bar 30 high.
-		await vi.waitFor(async () => {
-			await fireEvent(byId("popup"), "layoutchange");
-			expect(byId("positioner")).toHaveStyle({ left: "102px", top: "235px" });
-		});
-		await userEvent.tap(byId("copy"));
-		expect(log.slice(1)).toEqual(["copy", "card:false:item-press"]);
+describe("ContextMenu.Root on a phone", () => {
+	it("closes as an item is tapped, and takes the screen reader in and back", async () => {
+		const { log, phone } = await drawPhone();
+		await longPress();
+		await later();
+		expect(phone.moves).toEqual(["reader:text"]);
+		await tap("Copy");
+		await later();
+		expect([isShown("popup"), log]).toEqual([
+			false,
+			["open trigger-press", "Copy", "close item-press"],
+		]);
 	});
 
-	it.each([
-		{ how: "moves up", positioner: {}, side: "ui-side-bottom", top: "719px" },
-		{
-			how: "goes above it with `collisionAvoidance` to flip",
-			positioner: { collisionAvoidance: { side: "flip" } },
-			side: "ui-side-top",
-			top: "675px",
-		},
-	] as const)("$how for a finger low on the page", async ({ positioner, side, top }) => {
-		await draw({ positioner });
-		await finger("card", "touchstart", 100, 790);
-		await wait(550);
-		await fireEvent.layout(byId("arrow"), { left: 0, top: 0, width: 12, height: 12 });
-		await fireEvent.layout(byId("positioner"), { left: 0, top: 0, width: 160, height: 120 });
-		await vi.waitFor(async () => {
-			await fireEvent(byId("popup"), "layoutchange");
-			// To the left by as much as the arrow needs to point at the finger.
-			expect(byId("positioner")).toHaveStyle({ left: "99px", top });
-		});
-		expect(String(byId("positioner").attribute("class"))).toContain(side);
+	it("stays open for a setting, and as its submenu opens, whose item closes both", async () => {
+		const { log } = await drawPhone();
+		await longPress();
+		await tap("Pin");
+		expect([isShown("popup"), classesOf("Pin").includes("ui-checked")]).toEqual([true, true]);
+		await tap("Share");
+		await tap("Mail");
+		await later();
+		expect([isShown("popup"), isShown("Share popup")]).toEqual([false, false]);
+		expect(log.slice(1)).toEqual(["Mail", "close item-press"]);
 	});
 
-	it.each([
-		{ name: "lifts", type: "touchend", y: 200 },
-		{ name: "scrolls", type: "touchcancel", y: 200 },
-		{ name: "moves", type: "touchmove", y: 215 },
-	])("stays closed for a finger that $name", async ({ type, y }) => {
-		const log = await draw();
-		await finger("card", "touchstart", 100, 200);
-		await finger("card", type, 100, y);
-		await wait(550);
-		await fireEvent(byId("page"), "layoutchange");
-		expect(log).toEqual([]);
+	it("covers the page, and closes on a tap there, but not on one right after it opened", async () => {
+		const { log } = await drawPhone();
+		await fireEvent(byId("photo"), "touchstart");
+		await later(500);
+		await tapOutside();
+		await later(499);
+		expect(isShown("popup")).toBe(true);
+		await later(1);
+		await tapOutside();
+		await later();
+		expect([isShown("popup"), log]).toEqual([false, ["open trigger-press", "close outside-press"]]);
 	});
 
-	it("leaves a finger on a trigger inside to that one", async () => {
-		const log = await draw({ isNested: true });
-		await longPress("inner");
-		expect(log).toEqual(["inner:true:trigger-press"]);
+	it("closes on a tap on the app's backdrop", async () => {
+		const { log } = await drawPhone({ hasBackdrop: true });
+		await longPress();
+		await later(500);
+		await tap("backdrop");
+		await later();
+		expect(log.at(-1)).toBe("close outside-press");
 	});
 
-	it("opens nothing while it is disabled", async () => {
-		const log = await draw({ disabled: true });
-		await longPress("card");
-		expect(log).toEqual([]);
-	});
-
-	it("closes on a tap beside it", async () => {
-		await draw();
-		await longPress("card");
-		await wait(550);
-		await userEvent.tap(byId("backdrop"));
+	it("closes on Back, its submenu first", async () => {
+		await drawPhone();
+		await longPress();
+		await tap("Share");
+		await goBack("Share popup");
+		await later();
+		expect([isShown("popup"), isShown("Share popup")]).toEqual([true, false]);
+		await goBack();
+		await later();
 		expect(isShown("popup")).toBe(false);
+	});
+
+	it("stays closed, or open, when the app refuses", async () => {
+		let refuses = true;
+		const { log } = await drawPhone({
+			onOpenChange: (_open, details) => {
+				if (refuses) {
+					details.cancel();
+				}
+			},
+		});
+		await longPress();
+		expect([isShown("popup"), log]).toEqual([false, ["open trigger-press"]]);
+		refuses = false;
+		await longPress();
+		refuses = true;
+		await goBack();
+		await later();
+		expect([isShown("popup"), log.at(-1)]).toEqual([true, "close escape-key"]);
+	});
+});
+
+describe("ContextMenu.Root under the app's control", () => {
+	it("follows the app's `open`, and says when it has opened and closed", async () => {
+		const onOpenChangeComplete = vi.fn();
+		const { log, rerender } = await drawPhone({ open: false, onOpenChangeComplete });
+		await rerender({ open: true });
+		await later();
+		expect(isShown("popup")).toBe(true);
+		await rerender({ open: false });
+		await later();
+		expect([isShown("popup"), log]).toEqual([false, []]);
+		expect(onOpenChangeComplete.mock.calls).toEqual([[true], [false]]);
+	});
+
+	it("closes through close(), and keeps a popup for unmount()", async () => {
+		const { log, api } = await drawPhone({
+			onOpenChange: (open, details) => {
+				if (!open) {
+					details.preventUnmountOnClose();
+				}
+			},
+		});
+		await longPress();
+		api.root.close();
+		await later();
+		expect([isShown("popup"), log.at(-1)]).toEqual([true, "close imperative-action"]);
+		api.root.unmount();
+		await later();
+		expect(isShown("popup")).toBe(false);
+	});
+
+	it("keeps its popup on the page with `keepMounted`, hidden while it is closed", async () => {
+		await drawPhone({ keepMounted: true });
+		expect(isShown("popup")).toBe(false);
+		await longPress();
+		const popup = byId("popup");
+		await goBack();
+		await later();
+		expect(popup.parent).toHaveStyle({ display: "none" });
+		await longPress();
+		expect(byId("popup")).toBe(popup);
+	});
+});
+
+describe("ContextMenu.Root on a desktop", () => {
+	it("has the keys once a right click opened it, and gives the focus back", async () => {
+		const { log, desktop } = await drawDesktop();
+		await desktop.focus(byId("save"));
+		await rightClick();
+		await later();
+		expect(desktop.focused).toBe("popup");
+		await desktop.press("ArrowDown");
+		expect([desktop.focused, classesOf("Copy").includes("ui-highlighted")]).toEqual(["Copy", true]);
+		await desktop.press("Enter");
+		await later();
+		expect([isShown("popup"), log]).toEqual([
+			false,
+			["open trigger-press", "Copy", "close item-press"],
+		]);
+		expect(desktop.focused).toBe("save");
+	});
+
+	it("closes on Escape, its submenu first", async () => {
+		const { desktop } = await drawDesktop();
+		await rightClick();
+		await later();
+		await desktop.press("End");
+		await desktop.press("ArrowRight");
+		await later();
+		await desktop.press("Escape");
+		await later();
+		expect([isShown("popup"), isShown("Share popup")]).toEqual([true, false]);
+		await desktop.press("Escape");
+		await later();
+		expect(isShown("popup")).toBe(false);
+	});
+
+	it("takes a click on an item, with one press and once", async () => {
+		const { log, desktop } = await drawDesktop();
+		await rightClick();
+		await later();
+		await desktop.click(byId("Copy"));
+		await later();
+		expect(log).toEqual(["open trigger-press", "Copy", "close item-press"]);
+	});
+
+	it("runs its transitions for a right click, and skips them for Escape", async () => {
+		const { desktop } = await drawDesktop();
+		await rightClick();
+		expect(classesOf("popup").join()).not.toContain("ui-instant");
+		await later();
+		startTransitions();
+		await desktop.press("Escape");
+		expect(classesOf("popup")).toEqual(
+			expect.arrayContaining(["ui-ending-style", "ui-instant-dismiss"]),
+		);
 	});
 });

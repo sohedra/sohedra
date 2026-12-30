@@ -95,9 +95,7 @@ describe("Menu.SubmenuTrigger", () => {
 		it.each(["the mouse", "a key"])(
 			"keeps a submenu that %s opened for `closeDelay`, counted from the first item the mouse is on then",
 			async (by) => {
-				// The highlight would take focus along, which closes the submenu at once.
-				const { hover, focus, press, wait, opened } = await drawOpen({
-					root: { highlightItemOnHover: false },
+				const { hover, focus, press, wait, opened, focused } = await drawOpen({
 					items: itemsWith({ closeDelay: 600 }),
 				});
 				if (by === "the mouse") {
@@ -110,6 +108,7 @@ describe("Menu.SubmenuTrigger", () => {
 				await hover("item Copy");
 				await wait(400);
 				expect(opened()).toEqual(["popup", "popup Share"]);
+				expect(focused()).toBe("item Copy");
 				await hover("item Cut");
 				await wait(300);
 				expect(opened()).toEqual(["popup"]);
@@ -202,12 +201,14 @@ describe("Menu.SubmenuTrigger", () => {
 	});
 
 	describe("a click", () => {
-		it("on a submenu that hover opened keeps it, and a key goes in", async () => {
-			const { hover, wait, click, press, opened, focused } = await drawOpen();
+		it("on a submenu that hover opened keeps it, each time, and a key goes in", async () => {
+			const { log, hover, wait, click, press, opened, focused } = await drawOpen();
 			await hover("item Share");
 			await wait();
 			await click("item Share");
+			await click("item Share");
 			expect(opened()).toEqual(["popup", "popup Share"]);
+			expect(log).toEqual(["Share:true:trigger-hover"]);
 			await press("Right");
 			expect(focused()).toBe("item Mail");
 		});
@@ -217,8 +218,17 @@ describe("Menu.SubmenuTrigger", () => {
 			await click("item Share");
 			expect(opened()).toEqual(["popup", "popup Share"]);
 			await wait();
+			await click("item Share");
 			expect(log[0]).toBe("Share:true:trigger-press");
 			expect(opened()).toEqual(["popup", "popup Share"]);
+		});
+
+		it("closes a submenu that only a click opens, with the next", async () => {
+			const { click, opened } = await drawOpen({ items: itemsWith({ openOnHover: false }) });
+			await click("item Share");
+			expect(opened()).toEqual(["popup", "popup Share"]);
+			await click("item Share");
+			expect(opened()).toEqual(["popup"]);
 		});
 
 		it("that the app's handler prevents opens nothing", async () => {

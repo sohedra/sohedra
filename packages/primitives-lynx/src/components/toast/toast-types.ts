@@ -61,9 +61,7 @@ export interface ToastObject<Data extends object> {
 	 */
 	timeout?: number | undefined;
 	/**
-	 * The priority of the toast.
-	 * - `low` - The toast will be announced politely.
-	 * - `high` - The toast will be announced urgently.
+	 * The priority of the toast, for the app's own styles: nothing on Lynx announces a toast yet.
 	 * @default 'low'
 	 */
 	priority?: "low" | "high" | undefined;
@@ -221,10 +219,6 @@ export interface ToastProviderProps {
  */
 export interface ToastViewportProps extends ToastPartProps<ToastViewportState> {}
 
-/**
- * The props of Toast.Root. Swiping a toast away (`swipeDirection`) is still to come on Lynx: render a
- * Toast.Close.
- */
 export interface ToastRootProps extends ToastPartProps<ToastRootState> {
 	/** The toast to render. */
 	toast: ToastRootToastObject<AnyToastData>;
@@ -281,14 +275,12 @@ export interface ToastRootMeasureView {
 	claimContent(): () => void;
 }
 
-/** What `useToastSwipe` returns, for Toast.Root and the buttons in it. */
+/** What `useToastSwipe` returns, for Toast.Root. */
 export interface ToastSwipe {
-	/** For the root element: what a finger does on it. */
+	/** For the root element: what a finger or the mouse does on it. */
 	readonly props: Props;
 	/** The CSS variables of the swipe, and no transition while it lasts. */
 	readonly style: string;
-	/** Keeps a finger on `button` from swiping, until the returned function is called. */
-	ignore(button: LynxElement): () => void;
 	/** Returns the toast to rest, for a new lifecycle. */
 	reset(): void;
 }

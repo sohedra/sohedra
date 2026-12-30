@@ -26,7 +26,10 @@ export declare namespace Root {
 	export type ChangeEventDetails = ContextMenuRootChangeEventDetails;
 }
 
-/** An area that opens the menu on a right click. Renders a `<box>` element. */
+/**
+ * An area that opens the menu on a right click, or on Shift+F10 or the menu key while focus is in it. Renders a
+ * `<box>` element.
+ */
 export const Trigger = ContextMenuTrigger;
 export declare namespace Trigger {
 	export type State = ContextMenuTriggerState;

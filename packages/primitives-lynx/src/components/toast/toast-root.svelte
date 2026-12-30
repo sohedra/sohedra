@@ -14,8 +14,8 @@
 		ToastProviderContext,
 		ToastRootContext,
 		ToastRootMeasureContext,
-		ToastSwipeContext,
 	} from "./toast-context.js";
+	import { useDesktopToast } from "./toast-desktop.svelte.js";
 	import { useToastSwipe } from "./toast-swipe.svelte.js";
 	import type { ToastRootProps } from "./toast-types.js";
 
@@ -39,7 +39,7 @@
 	const animations = useAnimations();
 	// Swipes the toast away in its directions (none while anchored).
 	const swipe = useToastSwipe(root);
-	ToastSwipeContext.set(swipe);
+	const desktop = useDesktopToast(root);
 
 	// 4. Own wiring
 	// The root element, and the ref object the toast carries.
@@ -120,6 +120,7 @@
 		if (!hasContent) measured(detail.height);
 	}}
 	{...swipe.props}
+	{...desktop}
 	{...attachments}
 	user={rest}
 	{after}

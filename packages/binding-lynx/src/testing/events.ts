@@ -101,7 +101,8 @@ async function gesture(
  * One event as Lynx sends it, for what `userEvent` has no name for: `fireEvent(field, "focus")`. For a
  * key, `detail` says which: `fireEvent(tab, "keydown", { key: "Enter" })`. For a mouse it has what
  * differs from the main button on the element's middle: `fireEvent(row, "mousedown", { buttons: 2 })`.
- * For a touch, `{ x, y }` says where on the page the finger is, if not there.
+ * For a touch, `{ x, y }` says where on the page the finger is, if not there, and `clientX` and `clientY`
+ * where on the screen, if the page doesn't start at its top left.
  */
 export const fireEvent: {
 	(element: ScreenElement, name: string, detail?: object): Promise<void>;
@@ -236,7 +237,8 @@ function mouseAt(element: ScreenElement, name: string): object {
 /** A finger in the middle of the element, or where `detail` puts it on the page. */
 function touchesAt(element: ScreenElement, name: string, detail: object): object {
 	const { x, y } = { ...centerOf(element), ...detail };
-	const touch = { identifier: touchId++, x, y, pageX: x, pageY: y, clientX: x, clientY: y };
+	const place = { x, y, pageX: x, pageY: y, clientX: x, clientY: y };
+	const touch = { identifier: touchId++, ...place, ...detail };
 	const hasLeft = name === "touchend" || name === "touchcancel" || name === "tap";
 	return { touches: hasLeft ? [] : [touch], changedTouches: [touch] };
 }

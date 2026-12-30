@@ -38,6 +38,7 @@ export class MenuTreeNode<T extends PlatformTypes = PlatformTypes> {
 	readonly #branchClose: Timeout;
 	readonly #ownPressGesture: MenuPressGesture | null;
 	#joined = $state(false);
+	#closesLater = $state(false);
 	// The menubar (or none) the trigger that owns the menu forwarded.
 	#forwardedParent: MenuParent<T> | null = $state.raw(null);
 
@@ -111,6 +112,11 @@ export class MenuTreeNode<T extends PlatformTypes = PlatformTypes> {
 		return this.#joined;
 	}
 
+	/** Whether the menu waits for its close delay: the pointer is over another item of the parent. */
+	get closesLater(): boolean {
+		return this.#closesLater;
+	}
+
 	// 4. Intents
 	/**
 	 * Adds the menu's node `id` to the popup tree where {@link location} puts it, and keeps it there
@@ -167,9 +173,15 @@ export class MenuTreeNode<T extends PlatformTypes = PlatformTypes> {
 	/** The menu opened or closed: a pending close by a sibling's hover is dropped on a close. */
 	openChanged = (open: boolean): void => {
 		if (!open) {
-			this.#branchClose.clear();
+			this.#stayOpen();
 		}
 	};
+
+	/** Drops a pending close by a sibling's hover. */
+	#stayOpen(): void {
+		this.#branchClose.clear();
+		this.#closesLater = false;
+	}
 
 	// A close no native event of the reason carries: a sibling or the parent opening or closing.
 	#closeFromTree(reason: MenuRootChangeEventReason): void {
@@ -211,11 +223,15 @@ export class MenuTreeNode<T extends PlatformTypes = PlatformTypes> {
 				if (delay <= 0) {
 					this.#closeFromTree(REASONS.siblingOpen);
 				} else if (!this.#branchClose.isStarted()) {
-					this.#branchClose.start(delay, () => this.#closeFromTree(REASONS.siblingOpen));
+					this.#closesLater = true;
+					this.#branchClose.start(delay, () => {
+						this.#closesLater = false;
+						this.#closeFromTree(REASONS.siblingOpen);
+					});
 				}
 			} else {
 				// The pointer came back to the submenu's trigger.
-				this.#branchClose.clear();
+				this.#stayOpen();
 			}
 		});
 		const offClose = events.on("treeClose", (close) => popup.setOpen(false, close.details()));

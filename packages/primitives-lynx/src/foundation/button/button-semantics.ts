@@ -1,6 +1,7 @@
 import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import type { LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
+import { attachTabStop } from "../focus/index.js";
 import {
 	attachmentProps,
 	isPhone,
@@ -41,19 +42,24 @@ let lastPress: object | null = null;
  */
 export function useButton(options: () => ButtonOptions): Button {
 	const inComposite = InCompositeContext.current();
-	const ownPress = attachmentProps(attachPressable);
+	let focusable = false;
+	const own = attachmentProps(attachPressable, (element) =>
+		attachTabStop(element, () => focusable && options().tabStop !== false),
+	);
 	const record = useFocusRecord();
 
 	return {
 		after(merged: Props): Props {
 			const { disabled, focusableWhenDisabled = false, selected = false } = options();
+			// A toolbar's button rendered as this one says whether it takes focus while it is disabled.
+			focusable = !disabled || focusableWhenDisabled || (inComposite && merged.focusable === true);
 			// Boundary: the merged props are the element's attributes.
 			const { ontap, onkeydown, onfocus, onblur } = merged as PressHandlers;
 			const pressed: Props = {
 				...merged,
 				"accessibility-element": true,
 				"accessibility-traits": buttonTraits(selected, disabled),
-				...ownPress,
+				...own,
 			};
 			if (disabled) {
 				for (const name of Object.keys(pressed)) {
@@ -63,8 +69,7 @@ export function useButton(options: () => ButtonOptions): Button {
 			// A phone sends the page no key and focuses no view.
 			if (isPhone()) return pressed;
 			const focus: Props = {
-				// A toolbar's button rendered as this one says whether it takes focus while it is disabled.
-				focusable: !disabled || focusableWhenDisabled || (inComposite && merged.focusable === true),
+				focusable,
 				onfocus(event: LynxEvent) {
 					onfocus?.(event);
 					record.props.onfocus(event);

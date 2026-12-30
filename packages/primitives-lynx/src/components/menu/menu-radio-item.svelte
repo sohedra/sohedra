@@ -27,7 +27,7 @@
 	const menu = MenuRootContext.get("Menu.RadioItem");
 	const store = new MenuRadioItemStore<LynxTypes>(() => ({ value, disabled, closeOnClick }), {
 		menu,
-		contextMenu: null,
+		contextMenu: menu.contextMenu,
 		group: MenuRadioGroupContext.get("Menu.RadioItem"),
 	});
 	MenuRadioItemContext.set(store);

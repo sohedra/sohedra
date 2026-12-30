@@ -21,6 +21,7 @@
 	const button = useButton(() => ({
 		disabled: !chip.removeInteractive(disabled),
 		focusableWhenDisabled: true,
+		tabStop: false,
 	}));
 
 	// 4. Own wiring

@@ -7,6 +7,7 @@ import {
 } from "@sohedra/primitives-core/foundation/position";
 import type { LynxElement } from "@sohedra/svelte-lynx";
 import { untrack } from "svelte";
+import { on } from "svelte/events";
 
 import { keepLayout, layout, type LynxTypes, type Props } from "../kernel/index.js";
 import { PositionerCssVariables } from "./position-attributes.js";
@@ -33,6 +34,13 @@ export function usePositioner(
 	const target: PositionerAnchor | null = $derived(options().anchor ?? popup.anchorElement);
 	/** The element the popup follows, unless it was opened at a place. */
 	const targetElement = $derived(target && isElementAnchor(target) ? target : null);
+
+	// A trigger keeps its own layout; an element of the app's to place the popup against tells nobody of it.
+	$effect(() => {
+		const { anchor, disableAnchorTracking } = options();
+		if (!popup.mounted || disableAnchorTracking || !anchor || !isElementAnchor(anchor)) return;
+		return on(anchor, "layoutchange", keepLayout);
+	});
 
 	// What Lynx reported that the position depends on, compared by value: the popup reported again
 	// at a new place but the same size gives the same facts.
