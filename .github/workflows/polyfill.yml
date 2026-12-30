@@ -1,0 +1,42 @@
+# The web platform and JavaScript conformance tests, on the engine Lynx uses.
+name: Polyfill
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: ["modules/lynx-polyfill/**", ".github/workflows/polyfill.yml"]
+  push:
+    branches: [main]
+    paths: ["modules/lynx-polyfill/**", ".github/workflows/polyfill.yml", "pnpm-lock.yaml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: polyfill-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  primjs:
+    name: PrimJS
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          save-cache: false
+          require-lockfile: true
+      # Building the engine is slow, so keep it until its build script changes.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            modules/lynx-polyfill/.cache/primjs/*/primjs
+            modules/lynx-polyfill/.cache/primjs/*/build-key
+          key: primjs-${{ runner.os }}-${{ hashFiles('modules/lynx-polyfill/scripts/primjs/**') }}
+      - run: node modules/lynx-polyfill/scripts/primjs/build.ts
+      - run: pnpm -F @sohedra/lynx-polyfill test:primjs

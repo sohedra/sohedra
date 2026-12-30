@@ -1,36 +1,31 @@
 # Sohedra
 
-Svelte for the web and for native apps.
+Svelte components for the web, native apps and the terminal.
 
-- **UI components:** headless, accessible components for Svelte and SvelteKit.
-- **Router:** a typed router for client-side Svelte apps.
-- **Native apps:** a framework for iOS and Android apps in Svelte, built on the two above, rendering
-  real native views through [Lynx](https://lynxjs.org).
+They're headless: you get the behavior, keyboard support and accessibility, and you bring the
+styles. They run in the browser, on iOS and Android through [Lynx](https://lynxjs.org), and in the
+terminal through [OpenTUI](https://github.com/anomalyco/opentui).
 
-The components and the router keep one API on the web and in native apps.
+> Sohedra is in early development. Nothing is published yet, and the APIs still change.
 
-> **Status: early development.** Nothing is published yet.
+## What works today
 
-## Roadmap
+- The components, on the web, on Lynx and in the terminal
+- Svelte on Lynx, with real native views
+- Svelte in the terminal, on Node.js and Bun
 
-1. **Now: the UI kit.** The components reach parity on the web and move to Lynx one by one, with the
-   web as their reference. The Svelte binding for Lynx (`@sohedra/svelte-lynx`) and its playground
-   are already in this repository.
-2. **The native framework:** app config, the app template, `prebuild`, running on iOS and Android,
-   and a first native module (haptics).
-3. **The router,** then a development client and over-the-air updates.
+## What's next
 
-The native framework and the router wait until the UI kit is done.
+We're finishing the components first. After that come a framework for building iOS and Android apps
+in Svelte, and a typed router for web and native.
 
-Planned breaking changes are announced in
+We announce breaking changes in
 [Discussions](https://github.com/sohedra/sohedra/discussions/categories/announcements).
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md). Everyone taking part follows the
-[Code of Conduct](https://github.com/sohedra/.github/blob/main/CODE_OF_CONDUCT.md). To report a
-vulnerability, see the [security policy](https://github.com/sohedra/.github/blob/main/SECURITY.md).
+[CONTRIBUTING.md](./CONTRIBUTING.md) explains how to run the project and send a change.
 
 ## License
 
-[Apache-2.0](./LICENSE), unless a package's own license says otherwise.
+[Apache 2.0](./LICENSE), unless a package has its own license.

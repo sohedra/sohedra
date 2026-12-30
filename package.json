@@ -12,24 +12,19 @@
 		"prepare": "simple-git-hooks",
 		"build": "pnpm -r build",
 		"check": "pnpm -r check",
-		"test": "pnpm -r test && pnpm test:scripts",
-		"test:affected": "node scripts/affected-tests.ts",
-		"test:scripts": "vitest run --dir scripts",
-		"lint": "oxlint --no-error-on-unmatched-pattern && node scripts/check-repo.ts",
+		"test": "pnpm -r test",
+		"test:affected": "pnpm --filter \"...[origin/main]\" test",
+		"lint": "oxlint --no-error-on-unmatched-pattern",
 		"lint:fix": "oxlint --fix --no-error-on-unmatched-pattern",
-		"labels:sync": "node scripts/sync-labels.ts",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check"
 	},
 	"devDependencies": {
-		"@types/node": "catalog:",
 		"lint-staged": "^17.7.0",
 		"oxfmt": "catalog:",
 		"oxlint": "^1.97.0",
 		"oxlint-tsgolint": "^7.0.2009",
-		"simple-git-hooks": "^2.14.0",
-		"vitest": "catalog:testing",
-		"yaml": "^2.9.1"
+		"simple-git-hooks": "^2.14.0"
 	},
 	"simple-git-hooks": {
 		"pre-commit": "pnpm exec lint-staged --concurrent false"

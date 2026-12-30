@@ -1,18 +1,13 @@
 # @sohedra/primitives-web
 
-Headless, accessible components for Svelte on the web, over the stores of
-`@sohedra/primitives-core`.
+Headless, accessible Svelte components for the web. You bring the styles.
 
-Private: it isn't published yet, and its API may change without notice.
-
-## Tests
-
-From the repository's root:
+It isn't published yet, and its API can change at any time.
 
 ```sh
-scripts/test-slot.sh pnpm -F @sohedra/primitives-web test
-scripts/test-slot.sh pnpm -F @sohedra/primitives-web test:webkit
+pnpm -F @sohedra/primitives-web test            # Chromium
+pnpm -F @sohedra/primitives-web test:webkit
+pnpm -F @sohedra/primitives-web test select     # only the files that match
 ```
 
-`CONTRIBUTING.md` § Tests has the commands, and `packages/primitives-core/ARCHITECTURE.md` § Tests
-every kind of test.
+To try the components in a browser, run the [web playground](../../playgrounds/web).
