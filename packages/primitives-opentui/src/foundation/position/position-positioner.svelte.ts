@@ -110,12 +110,14 @@ export function usePositioner(
 	return {
 		attach,
 		get after(): Props {
+			const { x, y, isPositioned } = positioner.position;
 			return {
 				position: "absolute",
-				left: positioner.position.x - origin.x,
-				top: positioner.position.y - origin.y,
-				// Unplaced, the popup is laid out but not drawn.
-				opacity: positioner.position.isPositioned ? 1 : 0,
+				// Unplaced, the popup is laid out but not drawn, and beside the screen: one that isn't drawn
+				// still has the mouse.
+				left: isPositioned ? x - origin.x : renderer.width,
+				top: y - origin.y,
+				opacity: isPositioned ? 1 : 0,
 			};
 		},
 	};

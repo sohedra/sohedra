@@ -13,6 +13,7 @@ export {
 	GIVES_WAY,
 	listPopupKeyDown,
 	listTriggerKeyDown,
+	scrollToTop,
 	terminalListFocus,
 } from "./list-navigation.js";
 export { isTextFieldKey, useListPopupKeys } from "./list-popup-keys.svelte.js";

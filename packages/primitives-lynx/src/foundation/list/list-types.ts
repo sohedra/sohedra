@@ -61,6 +61,8 @@ export interface ListRevealOptions {
 export interface ListTriggerPressView {
 	readonly popup: PopupView<LynxTypes>;
 	readonly triggerElement: LynxElement | null;
+	/** The trigger that the open change names, where it is another element than the pressed one. */
+	changeTrigger?(): LynxElement | null;
 	/** The open state a press asks for, read as it starts; `null` refuses the press. */
 	pressOpen(press: ListTriggerPress): boolean | null;
 	/** The press that opened the popup was released outside the trigger, the popup and those nested in it. */

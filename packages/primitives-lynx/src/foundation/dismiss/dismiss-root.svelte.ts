@@ -1,9 +1,40 @@
-import { page, type LynxKeyEvent, type LynxTouchEvent } from "@sohedra/svelte-lynx";
+import {
+	page,
+	type LynxElement,
+	type LynxEvent,
+	type LynxKeyEvent,
+	type LynxTouchEvent,
+} from "@sohedra/svelte-lynx";
 import { on } from "svelte/events";
 
-import { isKeyTaken, isPhone, sameEvent } from "../kernel/index.js";
+import { isKeyTaken, isPhone, lynxPlatform, sameEvent } from "../kernel/index.js";
 import { closeRequests } from "./dismiss-close-request.js";
 import type { DismissRootFixed, DismissRootView } from "./dismiss-types.js";
+
+/** The open popups that hear Escape and close requests. */
+const listening = new Set<DismissRootView>();
+
+/**
+ * An Escape, or a close request: the highest open popup answers it. Once that lets it on
+ * (`allowPropagation()`), the one around it does: for a key, the one with `focused` in it, as on the web.
+ */
+function answerEscape(
+	popup: DismissRootView,
+	event: LynxEvent,
+	focused?: LynxElement | null,
+): void {
+	const around = popup.tree?.ancestors(popup.nodeId) ?? [];
+	let outcome = popup.dismiss.pageEscape(event);
+	// One that lets every Escape on leaves those around it to answer by themselves.
+	if (popup.dismissBubbles.escapeKey) return;
+	for (const { id } of around) {
+		if (!outcome || outcome.stopPropagation) return;
+		const next = [...listening].find(({ nodeId }) => nodeId === id);
+		const popupElement = next?.popupElement ?? null;
+		if (focused !== undefined && !lynxPlatform.tree.contains(popupElement, focused)) continue;
+		outcome = next?.dismiss.escape(event) ?? null;
+	}
+}
 
 /**
  * The Root's side of dismissal: while the popup is open, tells its dismissal of every tap on the
@@ -52,9 +83,11 @@ export function useDismissRoot(popup: DismissRootView, fixed: DismissRootFixed =
 	// While open, the popup answers a close request as the web's answers Escape.
 	$effect(() => {
 		if (!popup.open || !enabled) return;
+		listening.add(popup);
 		const offClaim = closeRequests.on("claim", (event) => popup.dismiss.claimEscape(event));
-		const offAnswer = closeRequests.on("answer", (event) => popup.dismiss.pageEscape(event));
+		const offAnswer = closeRequests.on("answer", (event) => answerEscape(popup, event));
 		return () => {
+			listening.delete(popup);
 			offClaim();
 			offAnswer();
 		};
@@ -69,7 +102,8 @@ export function useDismissRoot(popup: DismissRootView, fixed: DismissRootFixed =
 			if (event.key === "Escape") popup.dismiss.claimEscape(sameEvent(event));
 		};
 		const answer = (event: LynxKeyEvent) => {
-			if (event.key === "Escape" && !isKeyTaken(event)) popup.dismiss.pageEscape(sameEvent(event));
+			if (event.key !== "Escape" || isKeyTaken(event)) return;
+			answerEscape(popup, sameEvent(event), event.target);
 		};
 		const offClaim = on(page, "keydown", claim, { capture: true });
 		const offAnswer = on(page, "keydown", answer);

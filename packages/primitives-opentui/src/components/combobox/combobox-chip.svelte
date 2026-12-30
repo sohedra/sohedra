@@ -28,6 +28,7 @@
 		ComboboxChipsContext,
 		ComboboxRootContext,
 	} from "./combobox-context.js";
+	import { chipBoxes } from "./combobox-marks.js";
 	import type { ComboboxChipProps } from "./combobox-types.js";
 
 	// 1. Props
@@ -78,6 +79,7 @@
 	}
 	const attachments = attachmentProps(
 		attachCollectionItem(chip.entry, () => ({ disabled: false, label: undefined })),
+		chipBoxes.attach,
 		// The arrows reach it from the input, not Tab. Boundary: an attached box has its renderable.
 		(element) => skipInTabOrder(element.renderable as Renderable, () => true),
 	);

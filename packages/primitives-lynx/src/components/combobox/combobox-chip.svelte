@@ -8,22 +8,27 @@
 		comboboxChipMove,
 		ComboboxChipStore,
 	} from "@sohedra/primitives-core/combobox";
+	import { isTypingKey } from "@sohedra/primitives-core/foundation/filter";
 	import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foundation/kernel";
 	import type { LynxKeyEvent } from "@sohedra/svelte-lynx";
 	import { flushSync } from "svelte";
 
 	import { attachCollectionItem } from "../../foundation/collection/index.js";
+	import { pressInField } from "../../foundation/filter/index.js";
 	import {
 		attachmentProps,
 		DirectionContext,
+		isKeyTaken,
 		isPhone,
 		keyFactsOf,
 		lynxPlatform,
 		Part,
 		type LynxTypes,
+		takeKey,
 		useFocusRecord,
 	} from "../../foundation/kernel/index.js";
 	import { readMove } from "../../foundation/move/index.js";
+	import { letChipPressOn, withoutRemovePress } from "./combobox-chip-press.js";
 	import {
 		ComboboxChipContext,
 		ComboboxChipsContext,
@@ -48,7 +53,7 @@
 	 * go back to the input.
 	 */
 	function onkeydown(event: LynxKeyEvent) {
-		if (!chip.interactive) return;
+		if (!chip.interactive || isKeyTaken(event)) return;
 		const key = keyFactsOf(event);
 		const move = readMove(event);
 		const chipMove =
@@ -68,8 +73,13 @@
 		} else if (chipMove === "none") {
 			return;
 		}
+		takeKey(event);
 		const target = next === undefined ? combobox.elements.input : chips.elementAt(next);
-		if (target) lynxPlatform.focus.focus(target);
+		if (!target) return;
+		lynxPlatform.focus.focus(target);
+		if (next === undefined && isTypingKey(key)) {
+			pressInField(target, event);
+		}
 	}
 	const attachments = attachmentProps(
 		attachCollectionItem(chip.entry, () => ({ disabled: false, label: undefined })),
@@ -79,7 +89,9 @@
 <Part
 	bind:ref
 	state={chip.state}
+	ontap={letChipPressOn}
 	{...isPhone() ? {} : { focusable: true, onkeydown, ...record.props }}
 	{...attachments}
 	user={rest}
+	after={withoutRemovePress}
 />

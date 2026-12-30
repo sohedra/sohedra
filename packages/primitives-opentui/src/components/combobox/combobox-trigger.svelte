@@ -3,8 +3,9 @@
   A box that opens the popup when pressed. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import type { KeyEvent } from "@opentui/core";
+	import type { KeyEvent, MouseEvent } from "@opentui/core";
 	import { ComboboxTriggerStore } from "@sohedra/primitives-core/combobox";
+	import { isTypingKey } from "@sohedra/primitives-core/foundation/filter";
 	import {
 		createChangeEventDetails,
 		makeEventPreventable,
@@ -13,9 +14,10 @@
 	} from "@sohedra/primitives-core/foundation/kernel";
 	import { untrack } from "svelte";
 
-	import { useButton, type PressEvent } from "../../foundation/button/index.js";
+	import { useButton } from "../../foundation/button/index.js";
 	import { typeaheadKeyDown } from "../../foundation/collection/index.js";
-	import { attachmentProps, Part } from "../../foundation/kernel/index.js";
+	import { attachmentProps, keyFactsOf, mergePropsN, Part } from "../../foundation/kernel/index.js";
+	import { useListTriggerPress } from "../../foundation/list/index.js";
 	import { ComboboxRootContext } from "./combobox-context.js";
 	import type { ComboboxTriggerProps } from "./combobox-types.js";
 
@@ -39,19 +41,25 @@
 
 	// 3. Shared behaviours
 	const button = useButton(() => ({ disabled: trigger.disabled }));
+	const press = useListTriggerPress({
+		popup: combobox.popup,
+		get triggerElement() {
+			return combobox.elements.trigger;
+		},
+		changeTrigger: () => combobox.elements.reference,
+		pressOpen: () => (trigger.disabled ? null : combobox.pressOpen()),
+		releasePress: combobox.triggerReleased,
+	});
 
 	// 4. Own wiring
-	function onPress(event: PressEvent) {
-		const { popup, elements } = combobox;
-		const isKey = "name" in event;
-		if (!elements.reference) return;
-		if (!combobox.inputInsidePopup) elements.input?.focus();
-		if (!popup.open) popup.setOpenMethod(isKey ? "keyboard" : "mouse");
-		popup.setOpen(
-			combobox.pressOpen(),
-			createChangeEventDetails(REASONS.triggerPress, event, elements.reference),
-			{ eventType: "click", keyboardClick: isKey },
-		);
+	/** An input outside the popup has focus and the keys; the trigger only without one. */
+	const isFocusable = $derived(
+		!trigger.disabled && combobox.focusElement === combobox.elements.trigger,
+	);
+	function onMouseDown(event: MouseEvent) {
+		if (trigger.disabled || event.button !== 0 || isFocusable) return;
+		combobox.elements.input?.focus();
+		event.preventDefault();
 	}
 	function onKeyDown(event: KeyEvent) {
 		if (trigger.disabled) return;
@@ -60,14 +68,20 @@
 			makeEventPreventable(event).preventSohedraHandler();
 			return;
 		}
+		// A letter chose an item, or none: a menu around the combobox doesn't look for one too.
+		if (combobox.typeaheadEnabled && isTypingKey(keyFactsOf(event))) {
+			makeEventPreventable(event).preventSohedraHandler();
+			return;
+		}
 		if (event.name !== "down" && event.name !== "up") return;
 		event.preventDefault();
 		event.stopPropagation();
+		if (combobox.popup.open) {
+			combobox.elements.input?.focus();
+			return;
+		}
 		combobox.steps.requestOpen(true, createChangeEventDetails(REASONS.listNavigation, event));
 	}
-	/** An input outside the popup keeps focus, and has the keys. */
-	const isFocusable = $derived(combobox.inputInsidePopup && !trigger.disabled);
-
 	const attachments = attachmentProps((element) => {
 		combobox.elements.setTrigger(element);
 		return () => combobox.elements.setTrigger(null);
@@ -79,9 +93,8 @@
 	state={trigger.state}
 	{onKeyDown}
 	onFocus={() => untrack(combobox.forceMount)}
-	{...attachments}
+	{...mergePropsN([{ onMouseDown }, press, attachments])}
 	id={trigger.id}
-	{onPress}
 	user={rest}
 	after={[button.after, { focusable: isFocusable }]}
 />

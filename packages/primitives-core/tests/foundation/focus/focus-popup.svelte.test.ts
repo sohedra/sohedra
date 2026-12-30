@@ -25,6 +25,7 @@ function setup(
 	focus: Partial<PopupFocusProps> = {},
 	props: Partial<PopoverProps> = {},
 	around?: { platform: ReturnType<typeof createFakePlatform>; popup: FakeElement },
+	whenLeft?: (run: () => void) => void,
 ) {
 	const trigger = fakeElement("trigger");
 	const popup = fakeElement("popup", around?.popup);
@@ -56,6 +57,7 @@ function setup(
 				inputOf: () => "keyboard",
 				whenShown: platform.scheduler.microtask,
 				whenHidden: platform.scheduler.microtask,
+				...(whenLeft && { whenLeft }),
 			},
 		},
 	);
@@ -151,6 +153,24 @@ describe("PopupFocus", () => {
 		expect(popover.store.popup.open).toBe(false);
 		expect(popover.store.popup.openChangeReason).toBe(REASONS.focusOut);
 		expect(popover.at()).toBe(popover.elsewhere);
+	});
+
+	it("waits with that for the press that moved it, which may close it or give it focus back", async () => {
+		let answer = () => {};
+		const onOpenChange = vi.fn();
+		const popover = setup({}, { onOpenChange }, undefined, (run) => (answer = run));
+		await popover.open();
+		onOpenChange.mockClear();
+		await popover.move(popover.elsewhere);
+		await popover.move(popover.first);
+		answer();
+		expect([popover.store.popup.open, onOpenChange.mock.calls]).toEqual([true, []]);
+		await popover.move(popover.elsewhere);
+		expect(popover.store.popup.open).toBe(true);
+		answer();
+		answer();
+		expect(popover.store.popup.open).toBe(false);
+		expect(onOpenChange).toHaveBeenCalledTimes(1);
 	});
 
 	it("stays open when focus goes back to its trigger, or was never in it", async () => {

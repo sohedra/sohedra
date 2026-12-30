@@ -244,15 +244,24 @@ export class PopupFocus<T extends PlatformTypes = PlatformTypes> {
 		if (!leaves || popup.focusManagerModal || !popup.closeOnFocusOut) {
 			return;
 		}
-		this.#suppressed = true;
-		popup.setOpen(
-			false,
-			createChangeEventDetails<typeof REASONS.focusOut, {}, T>(
-				REASONS.focusOut,
-				// Boundary: no event of these platforms says that focus left.
-				this.#platform.events.none() as PlatformEvent<T, typeof REASONS.focusOut>,
-			),
-		);
+		const close = () => {
+			// The focus may be back in the popup by then.
+			if (this.#last.place !== "elsewhere") return;
+			this.#suppressed = true;
+			popup.setOpen(
+				false,
+				createChangeEventDetails<typeof REASONS.focusOut, {}, T>(
+					REASONS.focusOut,
+					// Boundary: no event of these platforms says that focus left.
+					this.#platform.events.none() as PlatformEvent<T, typeof REASONS.focusOut>,
+				),
+			);
+		};
+		if (this.#facts.whenLeft) {
+			this.#facts.whenLeft(close);
+		} else {
+			close();
+		}
 	}
 
 	// 5. Lifetime

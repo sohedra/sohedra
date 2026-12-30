@@ -41,10 +41,7 @@
 		{ entry: item.entry },
 	);
 	const itemPress = useItemPress(() => ({ disabled: item.disabled }));
-	const button = useButton(() => ({
-		disabled: item.disabled,
-		focusableWhenDisabled: true,
-	}));
+	const button = useButton(() => ({ disabled: item.disabled }));
 
 	// 4. Own wiring
 	// The input keeps focus: Enter in it presses the highlighted item.

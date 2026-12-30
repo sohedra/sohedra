@@ -7,15 +7,21 @@
 <script lang="ts">
 	import type { LynxElement } from "@sohedra/svelte-lynx";
 
-	import { Button, DirectionProvider, keepPage, keepScroll } from "../../../../src/index.js";
+	import { Button, DirectionProvider, Input, keepPage, keepScroll } from "../../../../src/index.js";
 	import AppSelect, { type AppSelectApi, type AppSelectProps } from "./app-select.svelte";
 
 	let {
 		log = [],
 		api = {},
 		direction = "ltr",
+		hasNote = false,
 		...select
-	}: AppSelectProps & { api?: PageApi; direction?: "ltr" | "rtl" } = $props();
+	}: AppSelectProps & {
+		api?: PageApi;
+		direction?: "ltr" | "rtl";
+		/** Whether the page has a text field beside the select. */
+		hasNote?: boolean;
+	} = $props();
 
 	let save: LynxElement | null = $state.raw(null);
 	$effect(() => {
@@ -35,6 +41,7 @@
 		<Button class="save" data-testid="save" bind:ref={save} ontap={() => void log.push("save")}
 			><text>Save</text></Button
 		>
+		{#if hasNote}<Input data-testid="note" />{/if}
 	</scroll-view>
 </DirectionProvider>
 

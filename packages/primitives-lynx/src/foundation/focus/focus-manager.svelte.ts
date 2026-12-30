@@ -14,6 +14,7 @@ import {
 	isShown,
 	lynxPlatform,
 	type LynxTypes,
+	TAP_WITHIN,
 } from "../kernel/index.js";
 import type { FocusManagerOptions } from "./focus-types.js";
 
@@ -63,6 +64,34 @@ export function useFocusManager(
 		);
 	});
 
+	/** Closes the popup that the focus has left. */
+	let closeLeft: (() => void) | null = null;
+	let isMouseDown = false;
+	function answerLeft() {
+		closeLeft?.();
+		closeLeft = null;
+	}
+	// A click moves the focus as it begins, and is a tap once it ends: that is asked first, as on the web.
+	$effect(() => {
+		if (!popup.open || isPhone()) return;
+		const offPress = on(page, "mousedown", () => (isMouseDown = true), { capture: true });
+		const offRelease = on(
+			page,
+			"mouseup",
+			() => {
+				isMouseDown = false;
+				scheduler.timeout(answerLeft, TAP_WITHIN);
+			},
+			{ capture: true },
+		);
+		return () => {
+			offPress();
+			offRelease();
+			isMouseDown = false;
+			closeLeft = null;
+		};
+	});
+
 	const facts: PopupFocusFacts<LynxTypes> = {
 		firstStop: (container) => (isPhone() ? firstText(container) : null),
 		elementOf: (value) => (isElement(value) ? value : null),
@@ -73,6 +102,14 @@ export function useFocusManager(
 			return isPhone() ? "touch" : "mouse";
 		},
 		whenShown: (run) => scheduler.timeout(run, SETTLES_AFTER),
+		whenLeft(run) {
+			closeLeft = run;
+			scheduler.timeout(() => {
+				if (!isMouseDown) {
+					answerLeft();
+				}
+			}, 0);
+		},
 		whenHidden(run) {
 			const moves = movesAtTap ?? focusMoveCount();
 			pending = () => {

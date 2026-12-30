@@ -51,6 +51,22 @@ describe("Popover.Root", () => {
 		]);
 	});
 
+	it("closes with a nested popover whose app lets Escape go on, from a trigger in it", async () => {
+		const popover = await drawPopover({ nested: true, letsEscapeOn: true });
+		await popover.click(10, 2);
+		await popover.click(18, 3);
+		popover.changes.length = 0;
+		// Focus is in the nested popover, which isn't in the one around it.
+		popover.setup.mockInput.pressEscape();
+		await popover.frame();
+		expect(popover.changes).toEqual(["inner:false:escape-key"]);
+		await popover.click(18, 3);
+		popover.setup.mockInput.pressTab({ shift: true });
+		popover.setup.mockInput.pressEscape();
+		await popover.frame();
+		expect(popover.changes.slice(2)).toEqual(["inner:false:escape-key", "outer:false:escape-key"]);
+	});
+
 	it("keeps a press in a later popup from counting as outside an earlier one", async () => {
 		const popover = await drawPopover({ other: true });
 		await popover.click(10, 2);

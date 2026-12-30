@@ -242,10 +242,20 @@ export interface ComboboxInputState extends FieldRootState {
 	disabled: boolean;
 	/** Whether the component should ignore user edits. */
 	readOnly: boolean;
+	/** Whether a value must be chosen before a form submits. */
+	required: boolean;
 	/** Indicates which side the corresponding popup is positioned relative to its anchor. */
 	popupSide: Side | null;
 	/** Present when the corresponding items list is empty. */
 	listEmpty: boolean;
+}
+
+/** What Combobox.Input tells of itself for its state. */
+export interface ComboboxInputPlace {
+	/** Whether the input ignores user interaction, by its own prop too. */
+	readonly disabled: boolean;
+	/** Whether it is inside the popup. */
+	readonly insidePopup: boolean;
 }
 
 /** The state of Combobox.Trigger. */
@@ -255,7 +265,7 @@ export interface ComboboxTriggerState extends ComboboxInputState {
 }
 
 /** The state of Combobox.InputGroup. */
-export interface ComboboxInputGroupState extends ComboboxInputState {
+export interface ComboboxInputGroupState extends Omit<ComboboxInputState, "required"> {
 	/** Whether the combobox doesn't have a value. */
 	placeholder: boolean;
 }
@@ -1137,6 +1147,7 @@ export interface ComboboxTriggerComboboxView {
 	readonly id: string;
 	readonly disabled: boolean;
 	readonly readOnly: boolean;
+	readonly required: boolean;
 	/** Whether the input sits inside the popup: the trigger is then the combobox. */
 	readonly inputInsidePopup: boolean;
 	readonly mode: ComboboxSelectionMode;

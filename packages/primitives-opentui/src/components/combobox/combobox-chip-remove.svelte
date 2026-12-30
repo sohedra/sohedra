@@ -4,9 +4,9 @@
 -->
 <script lang="ts">
 	import { type PressEvent, useButton } from "../../foundation/button/index.js";
-	import { attachmentProps, Part } from "../../foundation/kernel/index.js";
+	import { Part } from "../../foundation/kernel/index.js";
 	import { ComboboxChipContext, ComboboxRootContext } from "./combobox-context.js";
-	import { chipButtons } from "./combobox-marks.js";
+	import { focusComboboxControl } from "./combobox-focus.js";
 	import type { ComboboxChipRemoveProps } from "./combobox-types.js";
 
 	// 1. Props
@@ -19,15 +19,13 @@
 	// 3. Shared behaviours
 	const button = useButton(() => ({
 		disabled: !chip.removeInteractive(disabled),
-		focusableWhenDisabled: true,
 	}));
 
 	// 4. Own wiring
-	const attachment = attachmentProps(chipButtons.attach);
-	/** Removes the chip. The input has focus then. */
+	/** Removes the chip. The input takes focus. No key gets here, as the box takes no focus. */
 	function onPress(event: PressEvent) {
-		chip.remove(event, "name" in event ? "keyboard" : undefined);
-		combobox.elements.input?.focus();
+		chip.remove(event);
+		focusComboboxControl(combobox);
 	}
 </script>
 
@@ -35,7 +33,6 @@
 	bind:ref
 	state={{ disabled: chip.removeDisabled(disabled) }}
 	{onPress}
-	{...attachment}
 	user={rest}
 	after={[button.after, { focusable: false }]}
 />

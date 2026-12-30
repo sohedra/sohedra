@@ -1,4 +1,3 @@
-<!-- An open combobox around a part of its own, in the part that `in` names. -->
 <script lang="ts">
 	import { Combobox } from "../../../../src/index.js";
 	import type { ConformanceWrapperProps } from "../../../conformance/conformance-part.js";
@@ -19,11 +18,18 @@
 	{:else if place === "group"}
 		<Combobox.Group>{@render part()}</Combobox.Group>
 	{:else}
+		<Combobox.Input marginTop={3} />
 		<Combobox.Portal>
 			{#if place === "portal"}
 				{@render part()}
 			{:else}
-				<Combobox.Positioner>{@render part()}</Combobox.Positioner>
+				<Combobox.Positioner>
+					{#if place === "popup"}
+						<Combobox.Popup>{@render part()}</Combobox.Popup>
+					{:else}
+						{@render part()}
+					{/if}
+				</Combobox.Positioner>
 			{/if}
 		</Combobox.Portal>
 	{/if}

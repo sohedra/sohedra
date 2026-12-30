@@ -13,6 +13,7 @@
 		side,
 		keepMounted,
 		nested = false,
+		letsEscapeOn = false,
 		other = false,
 		removes = false,
 		inset = 0,
@@ -24,6 +25,8 @@
 		side?: Side;
 		keepMounted?: boolean;
 		nested?: boolean;
+		/** Whether the nested popover lets the Escape that closes it go on. */
+		letsEscapeOn?: boolean;
 		other?: boolean;
 		/** Whether a button in the popup removes the trigger. */
 		removes?: boolean;
@@ -60,7 +63,12 @@
 						{/if}
 						{#if nested}
 							<Popover.Root
-								onOpenChange={(next, details) => changes.push(`inner:${next}:${details.reason}`)}
+								onOpenChange={(next, details) => {
+									changes.push(`inner:${next}:${details.reason}`);
+									if (letsEscapeOn) {
+										details.allowPropagation();
+									}
+								}}
 							>
 								<Popover.Trigger><text>+</text></Popover.Trigger>
 								<Popover.Portal>

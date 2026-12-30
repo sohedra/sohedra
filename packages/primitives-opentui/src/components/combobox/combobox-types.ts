@@ -371,7 +371,7 @@ export interface ComboboxInputGroupProps extends SohedraComponentProps<
 	ComboboxInputGroupState
 > {}
 
-/** The props of Combobox.Trigger. */
+/** The props of Combobox.Trigger. The mouse opens the popup at `onMouseDown`, before `onPress` tells of a whole click. */
 export interface ComboboxTriggerProps extends SohedraComponentProps<
 	PressableAttributes<OpenTUIElements["box"]>,
 	ComboboxTriggerState
@@ -387,7 +387,7 @@ export interface ComboboxClearProps extends SohedraComponentProps<
 > {
 	/** Whether the component should ignore user interaction. @default false */
 	disabled?: boolean | undefined;
-	/** Whether the component should remain mounted mounted when not visible. @default false */
+	/** Whether the component should remain mounted when not visible. @default false */
 	keepMounted?: boolean | undefined;
 }
 
@@ -429,7 +429,7 @@ export interface ComboboxPortalProps extends SohedraComponentProps<
 	OpenTUIElements["box"],
 	ComboboxPortalState
 > {
-	/** Whether to keep the portal mounted mounted while the popup is hidden. @default false */
+	/** Whether to keep the portal mounted while the popup is hidden. @default false */
 	keepMounted?: boolean | undefined;
 }
 
@@ -560,6 +560,8 @@ export interface ComboboxInputKeyFacts {
 export interface MarkedElements {
 	/** Hands an element over, for `attachmentProps`. */
 	readonly attach: (element: OpenTUIElement) => () => void;
+	/** Whether `element` is one of them. */
+	readonly has: (element: OpenTUIElement) => boolean;
 	/** The one that `inner` is or is in. */
 	readonly around: (inner: OpenTUIElement) => OpenTUIElement | null;
 }

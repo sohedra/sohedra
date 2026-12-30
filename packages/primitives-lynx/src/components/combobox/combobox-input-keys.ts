@@ -16,25 +16,23 @@ import { pressItem } from "../../foundation/list/index.js";
 import { readMove } from "../../foundation/move/index.js";
 import type { ComboboxInputKeyFacts } from "./combobox-types.js";
 
-/** Presses the highlighted item for the key `event`, which the item reports its selection with. */
+/** Presses the highlighted item for the key `event`. */
 export function pressHighlighted(combobox: ComboboxStore<LynxTypes>, event: LynxEvent): void {
 	const index = combobox.activeIndex;
 	const item = index === null ? null : combobox.collection.elementAt(index);
 	if (!item) return;
-	combobox.itemPress.keySelecting(event);
 	pressItem(
 		item, // Boundary: the keyboard's confirm key presses as Enter does, with an event of its own.
 		event as PressEvent,
 	);
-	combobox.itemPress.keySelecting(null);
 }
 
-/** A key went down on Combobox.Input, after the list navigation's keys. */
+/** A key went down on Combobox.Input, after the list navigation's keys. Returns whether that was all it does. */
 export function comboboxInputKeyDown(
 	combobox: ComboboxStore<LynxTypes>,
 	event: LynxKeyEvent,
 	facts: ComboboxInputKeyFacts,
-): void {
+): boolean {
 	takeFieldKey(event);
 	const editing = combobox.inputEditing;
 	const key = keyFactsOf(event);
@@ -44,15 +42,15 @@ export function comboboxInputKeyDown(
 	if (move !== null) {
 		const last = chips?.elementAt(chips.size - 1);
 		if (last && editing.move(move, text) === "to-chips") lynxPlatform.focus.focus(last);
-		return;
+		return false;
 	}
 	if (key.key === "Escape") {
 		if (editing.escape(key, text, event)) takeKey(event);
-		return;
+		return false;
 	}
 	if (key.key === "Backspace") {
 		editing.erase(key, text, event);
-		return;
+		return false;
 	}
 	const press =
 		key.key === "Enter"
@@ -60,9 +58,14 @@ export function comboboxInputKeyDown(
 			: key.key === " "
 				? editing.space(key, text)
 				: "ignore";
+	// A held key chooses once, as on a button, and a held Enter goes on to submit no form.
+	if (event.repeat && (press !== "ignore" || key.key === "Enter")) return true;
 	if (press === "close") {
 		combobox.steps.requestOpen(false, createChangeEventDetails(REASONS.none, event));
-	} else if (press !== "ignore") {
-		if (press === "select") pressHighlighted(combobox, event);
 	}
+	if (press === "close" || press === "ignore") return false;
+	if (press === "select") {
+		pressHighlighted(combobox, event);
+	}
+	return true;
 }

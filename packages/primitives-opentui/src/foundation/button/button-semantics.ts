@@ -5,7 +5,8 @@ import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import { attachmentProps, isMouseOver, isWithin, lastPress, type Props } from "../kernel/index.js";
 import { readPressKey } from "../press/index.js";
-import { InCompositeContext, InItemContext, InLabelContext } from "./button-context.js";
+import { InCompositeContext, InItemContext } from "./button-context.js";
+import { notePressable } from "./button-pressable.js";
 import type { Button, ButtonOptions, PressHandlers } from "./button-types.js";
 
 /**
@@ -15,14 +16,7 @@ import type { Button, ButtonOptions, PressHandlers } from "./button-types.js";
  */
 export function useButton(options: () => ButtonOptions): Button {
 	const inComposite = InCompositeContext.current();
-	const inLabel = InLabelContext.current();
 	const inItem = InItemContext.current();
-	const ownPress =
-		inLabel &&
-		attachmentProps((element: OpenTUIElement) => {
-			inLabel.add(element);
-			return () => inLabel.delete(element);
-		});
 	let box: Renderable | null = null;
 	/** The press on the box, and the last one in the app before it. */
 	let pressed: { event: MouseEvent; before: MouseEvent | null } | null = null;
@@ -37,6 +31,7 @@ export function useButton(options: () => ButtonOptions): Button {
 	const boxProps = attachmentProps((element: OpenTUIElement) => {
 		// Boundary: a pressable part is a box, which has its renderable once attached.
 		box = element.renderable as Renderable;
+		notePressable(box);
 		return () => {
 			box = null;
 			endPress();
@@ -57,7 +52,6 @@ export function useButton(options: () => ButtonOptions): Button {
 			return {
 				...props,
 				...boxProps,
-				...ownPress,
 				// A toolbar's button rendered as this one says whether it takes focus while it is disabled.
 				focusable: !disabled || focusableWhenDisabled || (inComposite && props.focusable === true),
 				onKeyDown(key: SohedraEvent<KeyEvent>) {

@@ -2,7 +2,7 @@ import type { ComboboxStore } from "@sohedra/primitives-core/combobox";
 import { watch } from "@sohedra/primitives-core/foundation/kernel";
 
 import { attachFocusTarget, useFieldInput } from "../../foundation/form/index.js";
-import { lynxPlatform, type LynxTypes } from "../../foundation/kernel/index.js";
+import { isPhone, lynxPlatform, type LynxTypes } from "../../foundation/kernel/index.js";
 
 /** Whether the combobox has no value: an autocomplete's is its text. */
 const isEmpty = (combobox: ComboboxStore<LynxTypes>) =>
@@ -42,14 +42,24 @@ export function useComboboxField(combobox: ComboboxStore<LynxTypes>): void {
 		},
 	);
 
-	// While the input is inside the popup, the field is in use while that is open: a phone tells no focus
-	// of the trigger. A press outside has already ended it.
+	const { tree, focus } = lynxPlatform;
+	/** Whether the trigger has the focus, which a phone tells of no view. */
+	const hasFocus = () =>
+		!isPhone() && tree.contains(combobox.elements.trigger, focus.record.element);
+	// While the input is inside the popup, the field is in use while that is open or the trigger has the
+	// focus. Leaving it ends what was being typed.
 	watch(
-		() => combobox.popup.open,
-		(isOpen) => {
-			if (!combobox.inputInsidePopup) return;
-			if (isOpen) combobox.link.focus();
-			else if (combobox.field.state.focused) combobox.steps.blurred();
+		() => combobox.inputInsidePopup && !combobox.inline && (combobox.popup.open || hasFocus()),
+		(isInUse) => {
+			if (isInUse) {
+				combobox.link.focus();
+				return;
+			}
+			combobox.typeaheadFocusOut(false);
+			// A press outside has already ended it.
+			if (combobox.field.state.focused) {
+				combobox.steps.blurred();
+			}
 		},
 		{ lazy: true },
 	);

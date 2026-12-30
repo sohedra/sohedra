@@ -10,6 +10,7 @@
 
 <script lang="ts">
 	import { OrderedItems } from "@sohedra/primitives-core/foundation/collection";
+	import type { LynxTouchEvent } from "@sohedra/svelte-lynx";
 
 	import {
 		attachmentProps,
@@ -17,6 +18,7 @@
 		Part,
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
+	import { isChipPressLetOn, withoutRemovePress } from "./combobox-chip-press.js";
 	import { ComboboxChipsContext, ComboboxRootContext } from "./combobox-context.js";
 	import { pressAroundInput } from "./combobox-input-press.js";
 	import type { ComboboxChipsProps } from "./combobox-types.js";
@@ -31,18 +33,24 @@
 	ComboboxChipsContext.set(chips);
 
 	// 4. Own wiring
+	/** A press on a chip or beside them focuses the input and opens the popup, unless the chip's app stopped it. */
+	function ontap(event: LynxTouchEvent) {
+		const isOnChip = chips.elements.some((chip) => chip?.contains(event.target));
+		if (isOnChip && !isChipPressLetOn(event)) return;
+		pressAroundInput(combobox, event);
+	}
 	const attachment = attachmentProps((element) => {
 		combobox.elements.setChips(element);
 		return () => combobox.elements.setChips(null);
 	});
 </script>
 
-<!-- A press beside the chips focuses the input and opens the popup. -->
 <Part
 	bind:ref
 	state={STATE}
 	ignore-focus
-	ontap={(event) => pressAroundInput(combobox, event)}
+	{ontap}
 	{...attachment}
 	user={rest}
+	after={withoutRemovePress}
 />

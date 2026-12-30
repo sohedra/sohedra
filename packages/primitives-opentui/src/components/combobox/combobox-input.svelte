@@ -3,7 +3,7 @@
   A text input to search for items in the list. Renders an `<input>` element.
 -->
 <script lang="ts">
-	import type { InputRenderable, KeyEvent, MouseEvent, ScrollBoxRenderable } from "@opentui/core";
+	import type { InputRenderable, KeyEvent, MouseEvent } from "@opentui/core";
 	import {
 		createChangeEventDetails,
 		REASONS,
@@ -21,7 +21,7 @@
 		type Props,
 		usePlatform,
 	} from "../../foundation/kernel/index.js";
-	import { listTriggerKeyDown } from "../../foundation/list/index.js";
+	import { listTriggerKeyDown, scrollToTop } from "../../foundation/list/index.js";
 	import {
 		ComboboxChipsContext,
 		ComboboxPositionerContext,
@@ -55,13 +55,6 @@
 	let input: InputRenderable | null = null;
 	const shown = $derived(combobox.inputText);
 
-	/** A typed edit the owner accepted starts the list from the top. */
-	function resetScroll() {
-		const { list } = combobox.elements;
-		// Boundary: Combobox.List is a scrollbox, or what a `render` snippet put in its place.
-		const scroller = list?.renderable as Partial<ScrollBoxRenderable> | undefined;
-		if (scroller?.scrollTop) scroller.scrollTop = 0;
-	}
 	function onInput(text: string) {
 		// OpenTUI also tells of a text that was written, and hands a typed one over without its key.
 		if (text === shown) return;
@@ -70,7 +63,10 @@
 			if (input) input.value = shown;
 			return;
 		}
-		if (combobox.inputEditing.edit(text, { typed: true, disabled }, events.none())) resetScroll();
+		// A typed edit the owner accepted starts the list from the top.
+		if (combobox.inputEditing.edit(text, { typed: true, disabled }, events.none())) {
+			scrollToTop(combobox.elements.list);
+		}
 		if (input && input.value !== shown) input.value = shown;
 	}
 	function onKeyDown(event: KeyEvent) {

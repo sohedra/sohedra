@@ -9,11 +9,10 @@
 </script>
 
 <script lang="ts">
-	import type { ScrollBoxRenderable } from "@opentui/core";
 	import { watch } from "@sohedra/primitives-core/foundation/kernel";
 
 	import { Part } from "../../foundation/kernel/index.js";
-	import { GIVES_WAY } from "../../foundation/list/index.js";
+	import { GIVES_WAY, scrollToTop } from "../../foundation/list/index.js";
 	import { SelectRootContext } from "./select-context.js";
 	import type { SelectListProps } from "./select-types.js";
 
@@ -25,16 +24,13 @@
 	const { filter } = select;
 
 	// 4. Own wiring
-	function scrollToTop() {
-		// Boundary: the element is a scrollbox, or what a `render` snippet put in its place.
-		const scroller = ref?.renderable as Partial<ScrollBoxRenderable> | undefined;
-		if (scroller?.scrollTop) scroller.scrollTop = 0;
-	}
 	// What is typed starts the list from the top.
 	watch(
 		() => filter?.query.shown,
 		() => {
-			if (filter?.query.edited) scrollToTop();
+			if (filter?.query.edited) {
+				scrollToTop(ref);
+			}
 		},
 		{ lazy: true },
 	);
@@ -42,7 +38,9 @@
 	watch(
 		() => select.popup.open,
 		(open) => {
-			if (open) scrollToTop();
+			if (open) {
+				scrollToTop(ref);
+			}
 		},
 		{ lazy: true },
 	);

@@ -34,11 +34,11 @@
 	}));
 </script>
 
-<!-- Focus on the popup itself goes on to the input in it, which has the keys. -->
+<!-- Focus on the popup itself goes on to the input, in it or beside it, which has the keys. -->
 <Part
 	bind:ref
 	state={combobox.popupState(positioner)}
-	focusable={inside}
+	focusable
 	flexShrink={1}
 	onFocus={() => combobox.elements.input?.focus()}
 	{@attach element.attach}

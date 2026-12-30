@@ -2,14 +2,11 @@ import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foun
 import { type LynxElement, type LynxMouseEvent, page } from "@sohedra/svelte-lynx";
 import { on } from "svelte/events";
 
-import { isPhone, lynxPlatform, type Props } from "../kernel/index.js";
+import { isPhone, lynxPlatform, type Props, TAP_WITHIN } from "../kernel/index.js";
 import type { ListTriggerPressView } from "./list-types.js";
 
 /** The main button in a mouse event's `buttons`: its number in `button` differs from app to app. */
 const MAIN_BUTTON = 1;
-
-/** How long after a release Lynx may still tell of the press as a tap, in ms. */
-const TAP_WITHIN = 100;
 
 /** How far off the trigger a release still counts as on it, in px. */
 const SLIPS_BY = 5;
@@ -131,7 +128,8 @@ export function useListTriggerPress(view: ListTriggerPressView): Props {
 			if (next === null) return;
 			press.isOpening = next && !popup.open;
 			if (!popup.open) popup.setOpenMethod("mouse");
-			popup.setOpen(next, createChangeEventDetails(REASONS.triggerPress, event, triggerElement), {
+			const trigger = view.changeTrigger?.() ?? triggerElement;
+			popup.setOpen(next, createChangeEventDetails(REASONS.triggerPress, event, trigger), {
 				eventType: "mousedown",
 				keyboardClick: false,
 			});

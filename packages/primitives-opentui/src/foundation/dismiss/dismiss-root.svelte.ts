@@ -30,7 +30,8 @@ export function useDismissRoot(popup: DismissRootView, fixed: DismissRootFixed =
 	$effect(() => {
 		if (!popup.open || !enabled) return;
 		const claimEscape = (key: KeyEvent) => claimPageEscape(popup, key);
-		const answerEscape = (key: KeyEvent) => closeOnPageEscape(popup, key);
+		const answerEscape = (key: KeyEvent) =>
+			closeOnPageEscape(popup, key, elementOf(renderer.currentFocusedRenderable));
 		renderer.keyInput.prependListener("keypress", claimEscape);
 		renderer.keyInput.on("keypress", answerEscape);
 		const offPress = onPress(root, (event) =>

@@ -128,8 +128,8 @@ describe("Menu.Input's keys on a desktop", () => {
 	it("press the highlighted item with Space in an empty field, and type it in a text", async () => {
 		const { desktop } = await drawOpen();
 		await desktop.press("ArrowUp");
-		await desktop.press(" ");
-		expect(checked()).toEqual(["Wrap"]);
+		await desktop.type(" ");
+		expect([checked(), byId("input").text]).toEqual([["Wrap"], ""]);
 		await desktop.type("wr");
 		await desktop.press("ArrowDown");
 		await desktop.press(" ");

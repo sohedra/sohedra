@@ -1,7 +1,8 @@
 // useButton in the terminal: a click that ends on the box presses it, and so do Enter and Space,
 // the user's onPress before the part's; a disabled one hears none of them.
-import { KeyEvent } from "@opentui/core";
+import { KeyEvent, type MouseEvent } from "@opentui/core";
 import { MouseButtons } from "@opentui/core/testing";
+import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import { describe, expect, it } from "vitest";
 
 import { drawn } from "../../kit/kit-app.js";
@@ -61,6 +62,13 @@ describe("useButton", () => {
 		await setup.mockMouse.pressDown(1, 1, MouseButtons.RIGHT);
 		await setup.mockMouse.release(1, 1, MouseButtons.LEFT);
 		expect(heard).toEqual(["down"]);
+	});
+
+	it("doesn't press once the user's handler prevents the press as it begins", async () => {
+		const onMouseDown = (event: SohedraEvent<MouseEvent>) => event.preventSohedraHandler();
+		const { setup, heard } = await draw({ user: { onMouseDown } });
+		await setup.mockMouse.click(1, 1);
+		expect(heard).toEqual([]);
 	});
 
 	it("forgets a press that ended beside it unseen", async () => {

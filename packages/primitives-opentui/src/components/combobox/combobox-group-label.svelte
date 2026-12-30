@@ -10,10 +10,14 @@
 
 <script lang="ts">
 	import { Part } from "../../foundation/kernel/index.js";
+	import { ComboboxGroupContext } from "./combobox-context.js";
 	import type { ComboboxGroupLabelProps } from "./combobox-types.js";
 
 	// 1. Props
 	let { ref = $bindable(null), ...rest }: ComboboxGroupLabelProps = $props();
+
+	// 2. Store and context
+	ComboboxGroupContext.get("Combobox.GroupLabel");
 </script>
 
 <Part bind:ref state={STATE} user={rest} />

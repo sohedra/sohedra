@@ -52,6 +52,8 @@ export interface ItemPress {
 export interface ListTriggerPressView {
 	readonly popup: PopupView<OpenTUITypes>;
 	readonly triggerElement: OpenTUIElement | null;
+	/** The trigger that the open change names, where it is another element than the pressed one. */
+	changeTrigger?(): OpenTUIElement | null;
 	/** The open state a press asks for, read as it starts; `null` refuses the press. */
 	pressOpen(press: ListTriggerPress): boolean | null;
 	/** The release of a press that opened the popup: `outside` the trigger and the popup. */

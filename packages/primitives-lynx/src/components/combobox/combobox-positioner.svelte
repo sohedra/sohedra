@@ -6,6 +6,7 @@
 	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { DROPDOWN_COLLISION_AVOIDANCE } from "@sohedra/primitives-core/foundation/position";
 
+	import { isTriggerPress } from "../../foundation/list/index.js";
 	import { popupStateMapping } from "../../foundation/popup/index.js";
 	import { AnchoredPositioner } from "../../foundation/position/index.js";
 	import {
@@ -31,7 +32,8 @@
 	});
 </script>
 
-<!-- Against the input (or its group), or the trigger while the input is inside the popup. -->
+<!-- Against the input (or its group), or the trigger while the input is inside the popup. It covers the
+     page once the press that opened the popup is over: that ends on the trigger. -->
 <AnchoredPositioner
 	bind:ref
 	popup={combobox.popup}
@@ -41,7 +43,7 @@
 	keepMounted={portal.keepMounted}
 	attrs={popupStateMapping}
 	defaultAnchor={combobox.positionerAnchor}
-	backdrop={combobox.internalBackdropMounted}
+	backdrop={combobox.internalBackdropMounted && !isTriggerPress(combobox.popup)}
 	lazyFlip="placement"
 	{user}
 />

@@ -63,6 +63,11 @@ export function comboboxInputKeyDown(
 			: key.key === " "
 				? editing.space(key, text)
 				: "ignore";
+	// A held key chooses once, as on a button, and a held Enter goes on to submit no form.
+	if (event.repeated && (press !== "ignore" || key.key === "Enter")) {
+		stop(event);
+		return;
+	}
 	if (press === "close") {
 		combobox.steps.requestOpen(false, createChangeEventDetails(REASONS.none, event));
 	} else if (press !== "ignore") {

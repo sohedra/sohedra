@@ -146,6 +146,8 @@ export interface PopupFocusFacts<T extends PlatformTypes = PlatformTypes> {
 	inputOf(details: OpenChangeDetails<T>): InteractionType;
 	/** Calls `run` once the opening popup's elements take focus; returns the cancellation. */
 	whenShown(run: () => void): () => void;
+	/** Calls `run` once what took the focus from the popup is answered: at once if it isn't given. */
+	whenLeft?(run: () => void): void;
 	/** Calls `run` once the closing popup no longer keeps focus from the rest of the app. */
 	whenHidden(run: () => void): void;
 }

@@ -1,7 +1,7 @@
 import type { LynxElements } from "@sohedra/svelte-lynx";
 
 import { takeFieldKey } from "../filter/index.js";
-import { attachmentProps, isPhone, lynxPlatform } from "../kernel/index.js";
+import { attachmentProps, isPhone, lynxPlatform, useFocusRecord } from "../kernel/index.js";
 import { FormContext } from "./form-context.js";
 import { useFieldInput } from "./form-field-input.js";
 import { attachFocusTarget } from "./form-focus-target.js";
@@ -24,6 +24,7 @@ export function useFieldValueControl(
 	options: () => FieldValueControlOptions,
 ): FieldValueControl {
 	const form = FormContext.current();
+	const record = useFocusRecord();
 
 	const oninput: LynxElements["input"]["oninput"] = (event) => {
 		if (!store.input(event.detail.value, event, { prevented: false })) {
@@ -31,7 +32,18 @@ export function useFieldValueControl(
 			void event.currentTarget.invoke("setValue", { value: store.serialized });
 		}
 	};
-	const onblur: LynxElements["input"]["onblur"] = (event) => store.focusOut(event.detail.value);
+	const onfocus: LynxElements["input"]["onfocus"] = (event) => {
+		if (!isPhone()) {
+			record.props.onfocus(event);
+		}
+		store.focusIn();
+	};
+	const onblur: LynxElements["input"]["onblur"] = (event) => {
+		if (!isPhone()) {
+			record.props.onblur();
+		}
+		store.focusOut(event.detail.value);
+	};
 	const onconfirm: LynxElements["input"]["onconfirm"] = (event) => {
 		store.enter(() => event.detail.value, { prevented: false, form: form.element });
 		form.requestSubmit(event);
@@ -53,7 +65,7 @@ export function useFieldValueControl(
 				// A popup around it that leaves the focus alone would keep a tap from it.
 				"ignore-focus": false,
 				oninput,
-				onfocus: store.focusIn,
+				onfocus,
 				onblur,
 				onconfirm,
 				// A phone sends the page no key.

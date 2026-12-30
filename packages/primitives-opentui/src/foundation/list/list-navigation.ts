@@ -34,6 +34,14 @@ export const terminalListFocus: ListFocus<OpenTUITypes> = {
 	},
 };
 
+/** Scrolls `list` back to its top. Boundary: a list is a scrollbox, or what a `render` snippet put in its place. */
+export function scrollToTop(list: OpenTUIElement | null): void {
+	const scroller = list?.renderable as Partial<ScrollBoxRenderable> | null | undefined;
+	if (scroller?.scrollTop) {
+		scroller.scrollTop = 0;
+	}
+}
+
 /** Applies what a key on the list returned: stops the event, then moves focus where it says. */
 function applyKeyResult(store: ListView, result: ListKeyResult<OpenTUITypes>, event: KeyEvent) {
 	if (result.stop) {
@@ -62,11 +70,18 @@ export function listTriggerKeyDown(
 	applyKeyResult(store, result, event);
 }
 
-/** A key on a popup list's popup or on one of its items: it moves the highlight. */
-export function listPopupKeyDown(store: ListView, event: KeyEvent): void {
-	const element = store.popup.popupElement;
-	if (!element) return;
+/**
+ * A key on a popup list's popup, its `element`, or on something in it: it moves the highlight. Returns whether
+ * it did.
+ */
+export function listPopupKeyDown(
+	store: ListView,
+	event: KeyEvent,
+	element: OpenTUIElement | null = store.popup.popupElement,
+): boolean {
+	if (!element) return false;
 	const facts = { element, onPopupFocusElement: true, targetInPopup: true };
 	const result = store.listNavigation.popupKeyDown(keyFactsOf(event), facts, event);
 	applyKeyResult(store, result, event);
+	return result.stop;
 }

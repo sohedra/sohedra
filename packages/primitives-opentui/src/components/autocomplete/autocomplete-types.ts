@@ -63,7 +63,7 @@ export type {
 	ComboboxGroupLabelState as AutocompleteGroupLabelState,
 	ComboboxGroupState as AutocompleteGroupState,
 	ComboboxIconState as AutocompleteIconState,
-	ComboboxInputState as AutocompleteInputGroupState,
+	InputGroupState as AutocompleteInputGroupState,
 	ComboboxInputState as AutocompleteInputState,
 	ItemOfNoSelection as AutocompleteItemState,
 	ComboboxListState as AutocompleteListState,
@@ -83,6 +83,9 @@ export interface AutocompleteRootState extends ComboboxRootState {}
 
 /** The state of Autocomplete.Value. */
 export interface AutocompleteValueState extends ComboboxValueState {}
+
+/** The state of Autocomplete.InputGroup. */
+type InputGroupState = Omit<ComboboxInputState, "required">;
 
 /** The state of Autocomplete.Item: an autocomplete selects nothing. */
 type ItemOfNoSelection = Omit<ComboboxItemState, "selected">;
@@ -258,7 +261,7 @@ export interface AutocompleteTriggerProps extends SohedraComponentProps<
 /** The props of Autocomplete.InputGroup. */
 export interface AutocompleteInputGroupProps extends SohedraComponentProps<
 	OpenTUIElements["box"],
-	ComboboxInputState
+	InputGroupState
 > {}
 
 /** The props of Autocomplete.Item. */

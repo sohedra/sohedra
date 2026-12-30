@@ -312,6 +312,24 @@ describe("A submenu's keys", () => {
 		},
 	);
 
+	it("ask the menu around it to close once with Escape and `closeParentOnEsc`, which may refuse", async () => {
+		const { log, desktop } = await drawOpen({
+			entries: recentWith({ root: { closeParentOnEsc: true } }),
+			onOpenChange(open, details) {
+				if (!open) {
+					details.cancel();
+				}
+			},
+		});
+		await desktop.press("ArrowDown");
+		await desktop.press("ArrowRight");
+		await later();
+		log.length = 0;
+		await desktop.press("Escape");
+		await later();
+		expect(log.toSorted()).toEqual(["Recent close escape-key", "close escape-key"]);
+	});
+
 	it("close it alone with Shift+Tab", async () => {
 		const { log, desktop } = await drawOpen();
 		await desktop.press("ArrowDown");

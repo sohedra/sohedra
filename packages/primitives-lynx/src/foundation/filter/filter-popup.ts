@@ -2,7 +2,7 @@ import { isTypingKey } from "@sohedra/primitives-core/foundation/filter";
 import type { LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 import { isKeyTaken, keyFactsOf, lynxPlatform, takeKey } from "../kernel/index.js";
-import { pressInFilter } from "./filter-input.js";
+import { pressInField } from "./filter-input.js";
 import type { FilterPopupView } from "./filter-types.js";
 
 /**
@@ -17,7 +17,7 @@ export function filterTriggerKeyDown(list: FilterPopupView, event: LynxKeyEvent)
 	if (!isArrow && !isTypingKey(facts)) return false;
 	takeKey(event);
 	lynxPlatform.focus.focus(input);
-	pressInFilter(input, event);
+	pressInField(input, event);
 	return true;
 }
 
@@ -42,7 +42,7 @@ export function filterPopupKeyDown({ filter, popup }: FilterPopupView, event: Ly
 	if (focused === input || !tree.contains(popup.popupElement, focused)) return;
 	takeKey(event);
 	focus.focus(input);
-	pressInFilter(input, event);
+	pressInField(input, event);
 }
 
 /** The mouse moved over the popup of a list that filters: its input gets focus back, but not from a part in the popup. */

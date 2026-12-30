@@ -38,6 +38,7 @@
 	import {
 		Button,
 		DirectionProvider,
+		Input,
 		keepPage,
 		keepScroll,
 		Menu,
@@ -78,6 +79,7 @@
 		clear = {},
 		empty = {},
 		hasFooter = false,
+		hasNote = false,
 		open = $bindable(),
 		onOpenChange,
 		onOpenChangeComplete,
@@ -107,6 +109,8 @@
 		empty?: MenuEmptyProps;
 		/** Whether the popup has a button beside the items. */
 		hasFooter?: boolean;
+		/** Whether the page has a text field beside the menu. */
+		hasNote?: boolean;
 	} & MenuRootProps = $props();
 
 	let actions: MenuRootActions | undefined = $state();
@@ -194,6 +198,7 @@
 		<Button class="save" data-testid="save" bind:ref={save} ontap={() => void log.push("save")}
 			><text>Save</text></Button
 		>
+		{#if hasNote}<Input data-testid="note" />{/if}
 	</scroll-view>
 </DirectionProvider>
 

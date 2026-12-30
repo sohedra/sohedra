@@ -1,4 +1,3 @@
-// The part contract, on every part of Combobox that renders a box.
 import { Combobox } from "../../../src/index.js";
 import { describeConformance, type ConformanceSetup } from "../../conformance/conformance-part.js";
 import ComboboxWrapper from "./fixtures/combobox-wrapper.svelte";
@@ -18,10 +17,27 @@ function inCombobox(
 
 describeConformance("Combobox.Label", inCombobox(Combobox.Label, "root", false));
 describeConformance("Combobox.InputGroup", inCombobox(Combobox.InputGroup, "root"));
-describeConformance("Combobox.Trigger", inCombobox(Combobox.Trigger, "root"));
+describeConformance("Combobox.Input", { ...inCombobox(Combobox.Input, "root"), isInput: true });
+describeConformance("Combobox.Trigger", {
+	...inCombobox(Combobox.Trigger, "root"),
+	pressable: true,
+});
+describeConformance("Combobox.Clear", {
+	part: Combobox.Clear,
+	wrapper: ComboboxWrapper,
+	state: {
+		on: { in: "root", defaultValue: "one" },
+		isOn: ({ visible }: { visible: boolean }) => visible,
+	},
+});
 describeConformance("Combobox.Icon", { ...inCombobox(Combobox.Icon, "root", false), isText: true });
 describeConformance("Combobox.Portal", inCombobox(Combobox.Portal, "root", false));
 describeConformance("Combobox.Backdrop", inCombobox(Combobox.Backdrop, "portal"));
+describeConformance("Combobox.Positioner", inCombobox(Combobox.Positioner, "portal"));
+describeConformance("Combobox.Popup", inCombobox(Combobox.Popup, "positioner"));
+describeConformance("Combobox.Arrow", inCombobox(Combobox.Arrow, "popup"));
+describeConformance("Combobox.List", inCombobox(Combobox.List, "root", false));
+describeConformance("Combobox.Separator", inCombobox(Combobox.Separator, "root", false));
 describeConformance("Combobox.Empty", inCombobox(Combobox.Empty, "root", false));
 describeConformance("Combobox.Status", inCombobox(Combobox.Status, "root", false));
 describeConformance("Combobox.Item", {

@@ -69,6 +69,7 @@ import type {
 	ComboboxPositionerState,
 	ComboboxRootHighlightEventDetails,
 	ComboboxInputGroupState,
+	ComboboxInputPlace,
 	ComboboxInputState,
 	ComboboxSelectionMode,
 	ComboboxStoreDeps,
@@ -480,15 +481,13 @@ export class ComboboxStore<T extends PlatformTypes = PlatformTypes> {
 	 * Combobox.Input's state: `disabled` with its own prop; one inside the popup carries no
 	 * field state.
 	 */
-	inputState(input: {
-		readonly disabled: boolean;
-		readonly insidePopup: boolean;
-	}): ComboboxInputState {
+	inputState(input: ComboboxInputPlace): ComboboxInputState {
 		return {
 			...(input.insidePopup ? DEFAULT_FIELD_ROOT_STATE : this.field.state),
 			open: this.popup.open,
 			disabled: input.disabled,
 			readOnly: this.readOnly,
+			required: this.required,
 			popupSide: this.popupSide,
 			listEmpty: this.listEmpty,
 		};

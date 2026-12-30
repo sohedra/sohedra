@@ -17,7 +17,12 @@
 	// 2. Store and context
 	const combobox = ComboboxRootContext.get("Combobox.Portal");
 	const portal = new PopupPortalStore<LynxTypes>(() => ({ keepMounted }), {
-		popup: combobox.popup,
+		// Also mounted, hidden, once the trigger had focus: typing on it chooses an item.
+		popup: {
+			get mounted() {
+				return combobox.portalMounted;
+			},
+		},
 	});
 	ComboboxPortalContext.set(portal);
 

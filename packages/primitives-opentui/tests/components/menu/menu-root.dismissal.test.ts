@@ -193,6 +193,26 @@ describe("Menu.Root", () => {
 			expect([...log].sort()).toEqual(["Share:false:escape-key", "false:escape-key"]);
 		});
 
+		it("asks the menu around it once with `closeParentOnEsc`, which may say no", async () => {
+			const { log, openByMouse, hover, wait, press, listed } = await drawMenu({
+				items: [{ ...nested[1]!, root: { closeParentOnEsc: true } }],
+				root: {
+					onOpenChange(open, details) {
+						if (open) return;
+						details.cancel();
+						details.allowPropagation();
+					},
+				},
+			});
+			await openByMouse();
+			await hover("item Share");
+			await wait();
+			log.length = 0;
+			await press("Escape");
+			expect(listed()).not.toBeNull();
+			expect([...log].sort()).toEqual(["Share:false:escape-key", "false:escape-key"]);
+		});
+
 		it("closes only a submenu that hover opened on Escape, focus still on its trigger", async () => {
 			const { openByMouse, hover, wait, press, listed, focused } = await drawMenu({
 				items: nested,

@@ -92,6 +92,47 @@ describe("Menu closed without a press on an item", () => {
 		expect(log.slice(2)).toEqual(["save", "close outside-press", "closed"]);
 	});
 
+	it("closes on a click on a text field outside it, which keeps the focus", async () => {
+		const { log, desktop } = await drawDesktop({ modal: false, hasNote: true });
+		await desktop.click(byId("trigger"));
+		await later();
+		await desktop.click(byId("note"));
+		await later();
+		expect(log).toEqual(["open trigger-press", "opened", "close outside-press", "closed"]);
+		expect([isShown("popup"), desktop.focused]).toEqual([false, "note"]);
+	});
+
+	it("asks for such a click first, and then for the focus that went with it", async () => {
+		const { log, desktop } = await drawDesktop({
+			modal: false,
+			hasNote: true,
+			onOpenChange: (_open, details) => {
+				if (details.reason === "outside-press") {
+					details.cancel();
+				}
+			},
+		});
+		await desktop.click(byId("trigger"));
+		await later();
+		await desktop.click(byId("note"));
+		await later();
+		expect(log.slice(2)).toEqual(["close outside-press", "close focus-out", "closed"]);
+		expect(desktop.focused).toBe("note");
+	});
+
+	it("waits for the end of a press on a text field, which may be no click", async () => {
+		const { log, desktop } = await drawDesktop({ modal: false, hasNote: true });
+		await desktop.click(byId("trigger"));
+		await later();
+		await desktop.hold(byId("note"));
+		await later();
+		expect([log.slice(2), desktop.focused]).toEqual([[], "note"]);
+		// The mouse has marked text in the field.
+		await desktop.release(byId("save"));
+		await later();
+		expect(log.slice(2)).toEqual(["close focus-out", "closed"]);
+	});
+
 	it("closes on Shift+Tab, and gives the trigger the focus before it has animated out", async () => {
 		const { log, desktop } = await drawDesktop();
 		await desktop.press("Enter");

@@ -16,6 +16,3 @@ function marked(): MarkedElements {
 
 /** The rows of the grids, which the arrows move between. */
 export const gridRows: MarkedElements = marked();
-
-/** The buttons in the chips, whose press is theirs alone. */
-export const chipButtons: MarkedElements = marked();

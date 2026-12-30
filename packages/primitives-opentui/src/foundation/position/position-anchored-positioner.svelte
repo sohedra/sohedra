@@ -158,6 +158,14 @@
 	});
 </script>
 
+<!-- A closed popup the app keeps on the screen takes no press: OpenTUI has no box the mouse goes through. -->
+{#snippet body({ state: of }: { state: State })}
+	{@render user.children?.({ state: of })}
+	{#if view.mounted && view.positionerInert}
+		<box position="absolute" left={0} top={0} width="100%" height="100%"></box>
+	{/if}
+{/snippet}
+
 {#if backdrop}<PopupInternalBackdrop cutout={backdropCutout} onMouseDown={onBackdropPress} />{/if}
 <Part
 	bind:ref
@@ -165,5 +173,6 @@
 	{@attach position.attach}
 	user={elementProps}
 	{after}
+	{body}
 	hidden={!view.mounted}
 />

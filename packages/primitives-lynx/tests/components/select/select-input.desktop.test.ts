@@ -231,6 +231,35 @@ describe("Select.Input's keys on a desktop", () => {
 		expect(byId("value").text).toBe("France");
 	});
 
+	it("press it again and again with Space in a `multiple` select, which isn't typed", async () => {
+		const { desktop } = await drawFilterableDesktop({ multiple: true });
+		await desktop.press("Enter");
+		await later();
+		await desktop.type(" ");
+		expect([selected(), searched(), highlighted()]).toEqual([["Australia"], "", ["Australia"]]);
+		await desktop.type(" ");
+		expect([selected(), searched(), highlighted()]).toEqual([[], "", ["Australia"]]);
+		// One that is pasted comes without a key.
+		await fireEvent(byId("input"), "input", { value: "ja" });
+		expect(items()).toEqual(["Japan"]);
+	});
+
+	it("are an input method's while that composes a text, which filters once it is there", async () => {
+		const { log, desktop } = await drawFilterableDesktop();
+		await desktop.press("Enter");
+		await later();
+		const compose = (value: string, isComposing: boolean) =>
+			fireEvent(byId("input"), "input", { value, isComposing });
+		await compose("ja", true);
+		for (const key of ["ArrowDown", "Enter", " ", "Escape"]) {
+			await desktop.press(key);
+		}
+		expect([items(), isShown("popup")]).toEqual([ALL, true]);
+		await compose("ja", false);
+		expect(items()).toEqual(["Japan"]);
+		expect(log.join()).not.toContain("item-press");
+	});
+
 	it("press nothing with Space without a highlight, or once there is a text", async () => {
 		const { log, desktop } = await drawFilterableDesktop();
 		await desktop.click(byId("trigger"));

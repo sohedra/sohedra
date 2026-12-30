@@ -40,9 +40,11 @@
 	});
 </script>
 
+<!-- A press leaves the input its focus, also in a list without a popup. -->
 <Part
 	tag="scroll-view"
 	bind:ref
+	ignore-focus
 	state={combobox.listState}
 	{...reveal.props}
 	{...attachment}

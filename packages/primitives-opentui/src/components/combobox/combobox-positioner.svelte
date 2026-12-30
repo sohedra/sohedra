@@ -3,6 +3,7 @@
   Positions the popup against the input. Renders a `<box>` element.
 -->
 <script lang="ts">
+	import type { MouseEvent } from "@opentui/core";
 	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { DROPDOWN_COLLISION_AVOIDANCE } from "@sohedra/primitives-core/foundation/position";
 
@@ -28,6 +29,9 @@
 		...rest,
 		collisionAvoidance: collisionAvoidance ?? DROPDOWN_COLLISION_AVOIDANCE,
 	});
+	// A press on the backdrop closes the combobox alone: a popup around it doesn't take it as outside itself.
+	const claimPress = (event: MouseEvent) =>
+		combobox.popup.dismiss.claimPress(event, combobox.popup.positionerElement);
 </script>
 
 <!-- Against the input (or its group), or the trigger while the input is inside the popup. -->
@@ -41,6 +45,8 @@
 	capsHeight
 	defaultAnchor={combobox.positionerAnchor}
 	backdrop={combobox.internalBackdropMounted}
+	backdropCutout={combobox.positionerAnchor}
+	onBackdropPress={claimPress}
 	lazyFlip="placement"
 	{user}
 />

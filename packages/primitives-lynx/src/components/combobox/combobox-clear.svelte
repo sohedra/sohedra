@@ -15,6 +15,7 @@
 	import { usePresenceExit } from "../../foundation/presence/index.js";
 	import { comboboxClearStateMapping } from "./combobox-attributes.js";
 	import { ComboboxRootContext } from "./combobox-context.js";
+	import { focusComboboxControl } from "./combobox-focus.js";
 	import type { ComboboxClearProps, ComboboxClearState } from "./combobox-types.js";
 
 	// 1. Props
@@ -39,9 +40,11 @@
 	const exit = usePresenceExit(clear.presence);
 
 	// 4. Own wiring
-	/** Clears the input, the selection and the highlight. The input keeps focus. */
+	/** Clears the input, the selection and the highlight. The input keeps focus, or takes it on a desktop. */
 	function ontap(event: PressEvent) {
-		clear.press(event);
+		if (clear.press(event)) {
+			focusComboboxControl(combobox);
+		}
 	}
 	// The combobox reads the button: a press on it isn't outside the combobox.
 	const attachment = attachmentProps((element) => {

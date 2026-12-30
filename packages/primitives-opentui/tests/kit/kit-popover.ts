@@ -26,6 +26,7 @@ export async function drawPopover(
 		side?: "top" | "bottom" | "left" | "right";
 		keepMounted?: boolean;
 		nested?: boolean;
+		letsEscapeOn?: boolean;
 		other?: boolean;
 		removes?: boolean;
 		inset?: number;

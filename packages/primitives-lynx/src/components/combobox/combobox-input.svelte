@@ -3,6 +3,7 @@
   A text input to search for items in the list. Renders an `<input>` element.
 -->
 <script lang="ts">
+	import { isTypingKey } from "@sohedra/primitives-core/foundation/filter";
 	import {
 		createChangeEventDetails,
 		REASONS,
@@ -15,20 +16,22 @@
 		type LynxEvent,
 		type LynxKeyEvent,
 		type LynxTouchEvent,
-		systemInfo,
 	} from "@sohedra/svelte-lynx";
 	import { untrack } from "svelte";
 
+	import { attachField, isComposed } from "../../foundation/filter/index.js";
 	import { FormContext } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
 		DirectionContext,
 		isPhone,
 		keepLayout,
+		keyFactsOf,
 		lynxPlatform,
 		mergePropsN,
 		Part,
 		type Props,
+		takeKey,
 		useFocusRecord,
 	} from "../../foundation/kernel/index.js";
 	import { listTriggerKeyDown, scrollToStart } from "../../foundation/list/index.js";
@@ -73,40 +76,45 @@
 		void combobox.elements.input?.invoke("setValue", { value: combobox.inputText });
 	}
 	// A text being composed goes once the combobox takes another one, or its popup closes.
-	watch([() => combobox.inputText, () => combobox.popup.open], () => {
-		if (composed === null) return;
+	watch([() => combobox.inputText, () => combobox.popup.open], ([text, isOpen], [before]) => {
+		if (composed === null || (text === before && isOpen)) return;
 		composed = null;
 		writeText();
 	});
 
+	function edit(value: string, event: LynxEvent) {
+		if (combobox.inputEditing.edit(value, { typed: true, disabled }, event)) {
+			// What is typed starts the list from the top.
+			scrollToStart(combobox.elements.list);
+		}
+	}
+	/** The last key, once it worked on the list: a desktop then also confirms an Enter and types a Space. */
+	let usedKey: string | null = null;
 	const oninput: LynxElements["input"]["oninput"] = (event) => {
-		const { value, isComposing = false } = event.detail;
+		const { value, isComposing } = event.detail;
 		// Lynx also tells of a text that was written. One composed is taken over as it was.
 		if (composed === null && value === shown) return;
-		// An Android keyboard takes all typing for one composition.
-		if (isComposing && systemInfo.platform === "iOS") {
+		if (isComposed(isComposing)) {
 			composed = value;
 			combobox.inputEditing.compose(value, { typed: true, disabled }, event);
 			return;
 		}
 		composed = null;
-		if (combobox.inputEditing.edit(value, { typed: true, disabled }, event)) {
-			// What is typed starts the list from the top.
-			scrollToStart(combobox.elements.list);
+		if (usedKey !== " ") {
+			edit(value, event);
 		}
+		usedKey = null;
 		if (combobox.inputText !== value) writeText();
 	};
 	const textFacts = () => ({
 		disabled,
 		hasText: shown !== "",
-		// Only the user moves the caret on Lynx.
-		caretAtStart: false,
+		// Lynx doesn't say where the caret is in a text.
+		caretAtStart: shown === "",
 		rtl: direction.direction === "rtl",
 	});
-	/** Whether the last key was an Enter that took an item: a desktop then also confirms the text. */
-	let isAnswered = false;
 	const onconfirm: LynxElements["input"]["onconfirm"] = (event) => {
-		if (isAnswered) return;
+		if (usedKey === "Enter") return;
 		const enter = {
 			key: "Enter",
 			composing: false,
@@ -115,10 +123,10 @@
 			altKey: false,
 			metaKey: false,
 		};
-		const press = combobox.inputEditing.enter(enter, {
-			...textFacts(),
-			chips: chips?.size ?? null,
-		});
+		// A desktop's came as a key before.
+		const press = isPhone()
+			? combobox.inputEditing.enter(enter, { ...textFacts(), chips: chips?.size ?? null })
+			: "ignore";
 		if (press === "select") pressHighlighted(combobox, event);
 		if (press === "close") {
 			combobox.steps.requestOpen(false, createChangeEventDetails(REASONS.none, event));
@@ -135,22 +143,30 @@
 		);
 	}
 	function onfocus() {
-		if (!insidePopup) combobox.link.focus();
+		combobox.link.focus();
 		combobox.inputEditing.focused();
 	}
 	function onblur() {
 		// Inside the popup the field is in use until that closes.
-		if (!insidePopup) combobox.steps.blurred();
+		if (!insidePositioner) {
+			combobox.steps.blurred();
+		}
 		combobox.inputEditing.blurred();
 	}
 	function onkeydown(event: LynxKeyEvent) {
-		isAnswered = event.key === "Enter" && combobox.popup.open && combobox.activeIndex !== null;
-		// In a grid with nothing highlighted, Left and Right move the caret in the text.
-		const isCaretKey = event.key === "ArrowLeft" || event.key === "ArrowRight";
-		if (!combobox.grid || combobox.activeIndex !== null || !isCaretKey) {
-			listTriggerKeyDown(combobox, event.currentTarget as LynxElement, event);
+		usedKey = null;
+		if (composed !== null) {
+			// It is the input method's, to pick a text or to take it.
+			takeKey(event);
+			if (event.key === "Enter") {
+				usedKey = "Enter";
+			}
+			return;
 		}
-		comboboxInputKeyDown(combobox, event, { ...textFacts(), chips });
+		listTriggerKeyDown(combobox, event.currentTarget as LynxElement, event);
+		if (comboboxInputKeyDown(combobox, event, { ...textFacts(), chips })) {
+			usedKey = event.key;
+		}
 	}
 	const record = useFocusRecord();
 
@@ -162,6 +178,13 @@
 				combobox.steps.setInputValue("", createChangeEventDetails(REASONS.none, events.none()));
 			}
 			combobox.elements.setInput(element, inside);
+		});
+		attachField(element, (event) => {
+			onkeydown(event);
+			// The focus comes too late for a letter to reach the field by itself.
+			if (isTypingKey(keyFactsOf(event)) && !disabled && !combobox.readOnly) {
+				edit(combobox.inputText + event.key, event);
+			}
 		});
 		return () => {
 			untrack(() => combobox.elements.setInput(null, inside));

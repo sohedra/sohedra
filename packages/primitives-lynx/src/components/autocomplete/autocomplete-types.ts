@@ -63,7 +63,7 @@ export type {
 	ComboboxGroupLabelState as AutocompleteGroupLabelState,
 	ComboboxGroupState as AutocompleteGroupState,
 	ComboboxIconState as AutocompleteIconState,
-	ComboboxInputState as AutocompleteInputGroupState,
+	InputGroupState as AutocompleteInputGroupState,
 	ComboboxInputState as AutocompleteInputState,
 	ItemOfNoSelection as AutocompleteItemState,
 	ComboboxListState as AutocompleteListState,
@@ -83,6 +83,9 @@ export interface AutocompleteRootState extends ComboboxRootState {}
 
 /** The state of Autocomplete.Value. */
 export interface AutocompleteValueState extends ComboboxValueState {}
+
+/** The state of Autocomplete.InputGroup. */
+type InputGroupState = Omit<ComboboxInputState, "required">;
 
 /** The state of Autocomplete.Item: an autocomplete selects nothing. */
 type ItemOfNoSelection = Omit<ComboboxItemState, "selected">;
@@ -246,7 +249,7 @@ export interface AutocompleteValueProps extends Omit<
 	children?: Snippet<[value: string]> | undefined;
 }
 
-/** The props of Autocomplete.Trigger. */
+/** The props of Autocomplete.Trigger. A desktop's mouse opens the popup at `onmousedown`, before `ontap` tells of a whole click. */
 export interface AutocompleteTriggerProps extends SohedraComponentProps<
 	PressableAttributes<LynxElements["view"]>,
 	ComboboxInputState
@@ -258,7 +261,7 @@ export interface AutocompleteTriggerProps extends SohedraComponentProps<
 /** The props of Autocomplete.InputGroup. */
 export interface AutocompleteInputGroupProps extends SohedraComponentProps<
 	LynxElements["view"],
-	ComboboxInputState
+	InputGroupState
 > {}
 
 /** The props of Autocomplete.Item. */

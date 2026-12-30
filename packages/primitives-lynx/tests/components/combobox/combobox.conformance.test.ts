@@ -1,4 +1,3 @@
-// The part contract, on every part of Combobox that renders an element.
 import { describeConformance, type ConformanceSetup } from "../../conformance/conformance-part.js";
 
 /** A part of an open combobox, in the part `place` names, with the state it shows while open. */

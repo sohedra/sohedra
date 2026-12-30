@@ -42,10 +42,19 @@ export function takeFieldKey(event: LynxKeyEvent): void {
 	}
 }
 
+/** Keeps what a key that another element had does in the field `input`, for `pressInField`. */
+export function attachField(input: LynxElement, press: (event: LynxKeyEvent) => void): void {
+	fields.set(input, press);
+}
+
 /** Does in the field `input` what the key does there, which another element had. */
-export function pressInFilter(input: LynxElement, event: LynxKeyEvent): void {
+export function pressInField(input: LynxElement, event: LynxKeyEvent): void {
 	fields.get(input)?.(event);
 }
+
+/** Whether an input method composes the text: an Android keyboard takes all typing for one composition. */
+export const isComposed = (isComposing = false): boolean =>
+	isComposing && (systemInfo.platform === "iOS" || !isPhone());
 
 /**
  * The text field of a list that filters (Select.Input, Menu.Input): it has focus while the popup is open,
@@ -57,15 +66,19 @@ export function useFilterInput(
 ): FilterInput {
 	/** Whether an input method composes the text now: the query waits for its end. */
 	let isComposing = false;
+	/** Whether the last key was a Space that worked on the list: a desktop then also types it. */
+	let isSpaceUsed = false;
 
 	const oninput: LynxElements["input"]["oninput"] = (event) => {
-		const { value, isComposing: composing = false } = event.detail;
+		const { value } = event.detail;
 		const wasComposing = isComposing;
-		// An Android keyboard takes all typing for one composition.
-		isComposing = composing && systemInfo.platform === "iOS";
+		isComposing = isComposed(event.detail.isComposing);
 		// Lynx also tells of a text that was written.
 		if (isComposing || (!wasComposing && value === filter.query.shown)) return;
-		filter.edit(value, event);
+		if (!isSpaceUsed) {
+			filter.edit(value, event);
+		}
+		isSpaceUsed = false;
 		if (filter.query.shown !== value) {
 			// The attribute still has the old text, so writing it again would reach nothing.
 			void event.currentTarget.invoke("setValue", { value: filter.query.shown });
@@ -89,14 +102,21 @@ export function useFilterInput(
 	function onkeydown(event: LynxKeyEvent) {
 		filter.modality.keyDown();
 		isAnswered = event.key === "Enter";
+		isSpaceUsed = false;
+		if (isComposing) {
+			// It is the input method's, to pick a text or to take it.
+			takeKey(event);
+			return;
+		}
 		const facts = keyFactsOf(event);
 		const action: FilterKeyAction = filter.keyAction(facts, filter.query.shown !== "", caret);
+		isSpaceUsed = event.key === " " && action !== "edit";
 		if (action !== "edit" || isTypingKey(facts)) options().onAction(action, event);
 	}
 	const record = useFocusRecord();
 	const attachments = attachmentProps((element: LynxElement) => {
 		filter.setInputElement(element);
-		fields.set(element, (event) => {
+		attachField(element, (event) => {
 			onkeydown(event);
 			const facts = keyFactsOf(event);
 			// The focus comes too late for a letter to reach the field by itself.

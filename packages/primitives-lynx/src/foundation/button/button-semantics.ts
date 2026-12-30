@@ -1,5 +1,5 @@
 import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
-import type { LynxElement, LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
+import type { LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
 
 import {
 	attachmentProps,
@@ -9,7 +9,8 @@ import {
 	useFocusRecord,
 } from "../kernel/index.js";
 import { readPressKey } from "../press/index.js";
-import { InCompositeContext, InLabelContext } from "./button-context.js";
+import { InCompositeContext } from "./button-context.js";
+import { attachPressable } from "./button-pressable.js";
 import type { Button, ButtonOptions, PressHandlers } from "./button-types.js";
 
 /**
@@ -40,13 +41,7 @@ let lastPress: object | null = null;
  */
 export function useButton(options: () => ButtonOptions): Button {
 	const inComposite = InCompositeContext.current();
-	const inLabel = InLabelContext.current();
-	const ownPress =
-		inLabel &&
-		attachmentProps((element: LynxElement) => {
-			inLabel.add(element);
-			return () => inLabel.delete(element);
-		});
+	const ownPress = attachmentProps(attachPressable);
 	const record = useFocusRecord();
 
 	return {

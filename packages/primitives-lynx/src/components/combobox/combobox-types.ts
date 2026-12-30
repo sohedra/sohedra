@@ -365,7 +365,7 @@ export interface ComboboxInputGroupProps extends SohedraComponentProps<
 	ComboboxInputGroupState
 > {}
 
-/** The props of Combobox.Trigger. */
+/** The props of Combobox.Trigger. A desktop's mouse opens the popup at `onmousedown`, before `ontap` tells of a whole click. */
 export interface ComboboxTriggerProps extends SohedraComponentProps<
 	PressableAttributes<LynxElements["view"]>,
 	ComboboxTriggerState

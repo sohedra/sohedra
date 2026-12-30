@@ -59,7 +59,10 @@ export function useComboboxField(combobox: ComboboxStore<OpenTUITypes>): void {
 				combobox.link.focus();
 			} else {
 				combobox.typeaheadFocusOut(false);
-				combobox.steps.blurred();
+				// A close by Tab has already ended it.
+				if (combobox.field.state.focused) {
+					combobox.steps.blurred();
+				}
 			}
 		},
 		{ lazy: true },

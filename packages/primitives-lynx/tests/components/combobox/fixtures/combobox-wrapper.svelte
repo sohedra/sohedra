@@ -1,4 +1,3 @@
-<!-- An open combobox around a part of its own, in the part that `in` names. -->
 <script lang="ts">
 	import { Combobox } from "../../../../src/index.js";
 	import type { ConformanceWrapperProps } from "../../../conformance/conformance-part.js";

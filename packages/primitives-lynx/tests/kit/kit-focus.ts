@@ -107,7 +107,11 @@ export interface Desktop {
 	/** Presses a key on what has the focus. */
 	press(
 		key: string,
-		modifiers?: { readonly shiftKey?: boolean; readonly repeat?: boolean },
+		modifiers?: {
+			readonly shiftKey?: boolean;
+			readonly ctrlKey?: boolean;
+			readonly repeat?: boolean;
+		},
 	): Promise<void>;
 	/** Types on what has the focus, a key at a time. */
 	type(text: string): Promise<void>;
