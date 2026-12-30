@@ -57,12 +57,13 @@ it("opens each demo with the arrows from the start, and none takes the focus off
 		expect(focused.id).toMatch(/^demo-/);
 		seen.push(shown);
 	} while (setup.renderer.currentFocusedRenderable !== root.findDescendantById("demo-Button"));
-	expect(new Set(seen).size).toBe(25);
+	expect(new Set(seen).size).toBe(NAMES.length);
 });
 
 const NAMES = [
 	"Accordion",
 	"Autocomplete",
+	"Avatar",
 	"Button",
 	"Checkbox",
 	"Combobox",
@@ -88,7 +89,8 @@ const NAMES = [
 	"Tooltip",
 ];
 
-it.each(NAMES)("draws the %s demo", async (name) => {
+// The avatar's picture loads in its own time, and has a test of its own.
+it.each(NAMES.filter((name) => name !== "Avatar"))("draws the %s demo", async (name) => {
 	setup = await createTestRenderer({ width: 70, height: 30 });
 	await render(App, { renderer: setup.renderer });
 	const row = (await frame()).split("\n").findIndex((line) => line.startsWith(name));
@@ -135,4 +137,46 @@ it.each(NAMES)("shows where the focus is in the %s demo", async (name) => {
 	// The mouse alone opens a context menu.
 	expect(stops.size > 0).toBe(name !== "Context menu");
 	expect(hidden).toEqual([]);
+});
+
+/** The app with the demo of this name open, and the focus on its first part. */
+async function openDemo(name: string): Promise<TestRendererSetup> {
+	setup = await createTestRenderer({ width: 70, height: 40 });
+	const { renderer, mockInput } = setup;
+	await render(App, { renderer });
+	await frame();
+	const tab = renderer.root.findDescendantById(`demo-${name}`)!;
+	while (renderer.currentFocusedRenderable !== tab) {
+		mockInput.pressArrow("down");
+	}
+	await frame();
+	mockInput.pressTab();
+	return setup;
+}
+
+it("shows the avatar's picture, and its initials once the picture is broken", async () => {
+	const { mockInput } = await openDemo("Avatar");
+	await expect.poll(frame).not.toContain("AB");
+	mockInput.pressEnter();
+	await expect.poll(frame).toContain("AB");
+	mockInput.pressEnter();
+	await expect.poll(frame).not.toContain("AB");
+});
+
+it("sends the invoice's company only while its group is on", async () => {
+	const { mockInput } = await openDemo("Form");
+	await mockInput.typeText("Ada");
+	mockInput.pressTab();
+	await mockInput.typeText("a@b.c");
+	mockInput.pressTab();
+	expect(await frame()).toContain("Invoice, off");
+	mockInput.pressKey(" ");
+	expect(await frame()).not.toContain("Invoice, off");
+	mockInput.pressTab();
+	await mockInput.typeText("Acme");
+	mockInput.pressTab();
+	mockInput.pressKey(" ");
+	mockInput.pressTab();
+	mockInput.pressEnter();
+	expect(await frame()).toContain('"company":"Acme"');
 });
