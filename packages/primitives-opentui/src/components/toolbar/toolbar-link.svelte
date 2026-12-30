@@ -10,7 +10,7 @@
 	} from "@sohedra/primitives-core/toolbar";
 
 	import { useButton } from "../../foundation/button/index.js";
-	import { useRovingFocusItem } from "../../foundation/composite/index.js";
+	import { attachRovingItem, useRovingFocusItem } from "../../foundation/composite/index.js";
 	import { attachmentProps, Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { ToolbarRootContext } from "./toolbar-context.js";
 	import type { ToolbarLinkProps } from "./toolbar-types.js";
@@ -31,15 +31,8 @@
 		disabled: false,
 		label: undefined,
 	}));
-	const attachment = attachmentProps(roving.attach);
+	const attachment = attachmentProps(attachRovingItem(roving));
 	const button = useButton(() => ({ disabled: false }));
 </script>
 
-<Part
-	bind:ref
-	state={root.linkState}
-	{...roving.props}
-	{...attachment}
-	user={rest}
-	after={button.after}
-/>
+<Part bind:ref state={root.linkState} {...attachment} user={rest} after={button.after} />

@@ -68,11 +68,13 @@ export interface SentEvent {
 
 /**
  * The props a `render` snippet spreads onto its element, or onto another part: a pressable part's
- * `ontap` also takes the key that pressed it.
+ * `ontap` and `oncatchtap` also take the key that pressed it.
  */
-export type RenderProps = Omit<LynxElements["view"], "ontap"> & {
+export type RenderProps = Omit<LynxElements["view"], "ontap" | "oncatchtap"> & {
 	/** The part's press, the user's handler first. */
 	ontap?: ((event: LynxTouchEvent | LynxKeyEvent) => unknown) | null | undefined;
+	/** The user's handler for a press that ends at the part. */
+	oncatchtap?: ((event: LynxTouchEvent | LynxKeyEvent) => unknown) | null | undefined;
 };
 
 /** What a part's `render` snippet receives. */

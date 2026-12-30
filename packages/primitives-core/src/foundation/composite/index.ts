@@ -9,4 +9,4 @@ export type {
 	RovingStepOptions,
 } from "./composite-types.js";
 export { RovingFocus } from "./composite-roving-focus.svelte.js";
-export { getRovingStep, isRovingMove } from "./composite-rules.js";
+export { getRovingStep, getSkippedIndices, isRovingMove } from "./composite-rules.js";

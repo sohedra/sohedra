@@ -15,6 +15,7 @@
 	} from "../../foundation/kernel/index.js";
 	import { tabsStateMapping } from "./tabs-attributes.js";
 	import { TabsListContext, TabsRootContext } from "./tabs-context.js";
+	import { revealActiveTab } from "./tabs-list-reveal.svelte.js";
 	import type { TabsListProps } from "./tabs-types.js";
 
 	// 1. Props
@@ -28,6 +29,7 @@
 	);
 	list.connect();
 	list.roving.connect();
+	revealActiveTab(list);
 	TabsListContext.set(list);
 	// The tabs are the list's composite items.
 	InCompositeContext.set(true);

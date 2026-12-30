@@ -1,41 +1,69 @@
-// Tabs.Panel on Lynx: only the active tab's panel renders, and a kept panel is hidden.
-import { hostApp, render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
+import { hostApp } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
-import TabsDemo from "./fixtures/tabs-demo.svelte";
+import { byId, classesOf, isShown, tap } from "../../kit/kit-screen.js";
+import { drawPhone, panels } from "../../kit/kit-tabs.js";
 
-/** The panels there are, also those `screen` leaves out: hidden ones. */
-function panels(): unknown[] {
-	const { parent } = screen.getByTestId("list");
-	return parent!.children.slice(1).map((panel) => panel.attribute("data-testid"));
-}
+/** The panels there are, also those that the user doesn't see. */
+const mounted = () =>
+	byId("root")
+		.children.slice(1)
+		.map((panel) => String(panel.attribute("data-testid")).replace(" panel", ""));
 
 describe("Tabs.Panel", () => {
-	it("renders the active tab's panel only", async () => {
-		await render(TabsDemo);
-		expect(screen.getByText("first panel")).toBeOnTheScreen();
-		expect(panels()).toEqual(["panel-one"]);
-		await userEvent.tap(screen.getByTestId("three"));
-		expect(screen.getByText("third panel")).toBeOnTheScreen();
-		expect(panels()).toEqual(["panel-three"]);
-	});
-
-	it("keeps a hidden panel mounted with `keepMounted`, not displayed", async () => {
-		await render(TabsDemo, { props: { keepMounted: true } });
-		const all = ["panel-one", "panel-two", "panel-three"];
-		expect(panels()).toEqual(all);
-		expect(screen.queryByText("third panel")).toBeNull();
-		const first = screen.getByTestId("panel-one");
-		await userEvent.tap(screen.getByTestId("three"));
-		expect(panels()).toEqual(all);
-		expect(screen.getByText("third panel")).toBeOnTheScreen();
-		expect(first).toHaveStyle({ display: "none" });
+	it("is on the page only while its tab is active", async () => {
+		await drawPhone();
+		expect(mounted()).toEqual(["home"]);
+		await tap("mail");
+		expect([mounted(), byId("mail panel").text]).toEqual([["mail"], "About mail"]);
 	});
 
 	it("leaves at once, also while Lynx hasn't said whether it animates", async () => {
-		await render(TabsDemo);
+		await drawPhone();
 		hostApp.answer("boundingClientRect", () => new Promise(() => {}));
-		await userEvent.tap(screen.getByTestId("three"));
-		expect(panels()).toEqual(["panel-three"]);
+		await tap("mail");
+		expect(mounted()).toEqual(["mail"]);
+	});
+
+	it("stays on the page with `keepMounted`, not seen, whatever the app's style says", async () => {
+		const panel = { keepMounted: true, style: "display: flex" };
+		await drawPhone({ panel });
+		const home = byId("home panel");
+		expect([mounted(), panels()]).toEqual([["home", "news", "mail", "help"], ["home"]]);
+		await tap("mail");
+		expect(panels()).toEqual(["mail"]);
+		expect(home).toHaveStyle({ display: "none" });
+		expect(home.attribute("class")).toContain("ui-hidden");
+		expect(classesOf("mail panel")).not.toContain("ui-hidden");
+		await tap("home");
+		expect(byId("home panel")).toBe(home);
+		expect(home).toHaveStyle({ display: "flex" });
+	});
+
+	it("says that it comes in, for a transition", async () => {
+		const seen: unknown[] = [];
+		await drawPhone({
+			defaultValue: "home",
+			panel: {
+				class: ({ transitionStatus }) => {
+					seen.push(transitionStatus);
+					return "panel";
+				},
+			},
+		});
+		seen.length = 0;
+		await tap("mail");
+		expect(seen).toContain("starting");
+		expect(seen.at(-1)).toBeUndefined();
+		expect(classesOf("mail panel")).not.toContain("ui-starting-style");
+	});
+
+	it("is kept or dropped as the app says from then on", async () => {
+		const { rerender } = await drawPhone();
+		await rerender({ panel: { keepMounted: true } });
+		expect(mounted()).toHaveLength(4);
+		await rerender({ panel: { keepMounted: false } });
+		expect(mounted()).toEqual(["home"]);
+		expect(isShown("home panel")).toBe(true);
 	});
 });

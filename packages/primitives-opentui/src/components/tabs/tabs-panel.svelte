@@ -8,7 +8,7 @@
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 	import { Part, usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
-	import { usePresenceExit } from "../../foundation/presence/index.js";
+	import { useHiddenFocus, usePresenceExit } from "../../foundation/presence/index.js";
 	import { TabsRootContext } from "./tabs-context.js";
 	import type { TabsPanelProps } from "./tabs-types.js";
 
@@ -27,6 +27,10 @@
 
 	// 3. Shared behaviours
 	usePresenceExit(panel.presence);
+	useHiddenFocus(
+		() => panel.hidden,
+		() => ref,
+	);
 
 	// 4. Own wiring
 	function attach(node: OpenTUIElement) {

@@ -20,18 +20,13 @@ export type {
 	ProgressValueState,
 };
 
-/** The props of Progress.Root. */
+/** The props of Progress.Root. A terminal has no accessibility tree (`getAriaValueText`). */
 export interface ProgressRootProps extends SohedraComponentProps<
 	OpenTUIElements["box"],
 	ProgressRootState
 > {
 	/** Options to format the value. */
 	format?: Intl.NumberFormatOptions | undefined;
-	/**
-	 * Accepts a function which returns a string value that provides a human-readable text
-	 * alternative for the current value of the progress bar.
-	 */
-	getAriaValueText?: ((formattedValue: string, value: number | null) => string) | undefined;
 	/**
 	 * The locale used by `Intl.NumberFormat` when formatting the value.
 	 * Defaults to the user's runtime locale.

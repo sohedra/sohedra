@@ -1,4 +1,3 @@
-// The part contract, on Accordion's parts.
 import { Accordion, type AccordionItemState, type AccordionRootState } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import AccordionItemWrapper from "./fixtures/accordion-item-wrapper.svelte";

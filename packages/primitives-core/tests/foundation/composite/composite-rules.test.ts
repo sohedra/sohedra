@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { ItemFacts, NavigableList } from "../../../src/foundation/collection/index.js";
 import {
 	getRovingStep,
+	getSkippedIndices,
 	isRovingMove,
 	type RovingStepOptions,
 } from "../../../src/foundation/composite/index.js";
@@ -190,5 +191,23 @@ describe("isRovingMove", () => {
 	it("takes the arrows and the first and last items, and leaves a page", () => {
 		const moves: Move[] = ["left", "right", "up", "down", "first", "last", "pageUp", "pageDown"];
 		expect(moves.filter(isRovingMove)).toEqual(["left", "right", "up", "down", "first", "last"]);
+	});
+});
+
+describe("getSkippedIndices", () => {
+	it("skips items disabled and not focusable when disabled, and keeps the rest", () => {
+		const facts = () => ({ hidden: false, disabled: false, nativelyDisabled: false, label: "" });
+		const items = [
+			{ disabled: false, focusableWhenDisabled: false },
+			{ disabled: true, focusableWhenDisabled: true },
+			{ disabled: true, focusableWhenDisabled: false },
+			null,
+		];
+		const entries = items.map((metadata, index) => ({
+			index,
+			element: {},
+			registration: { metadata, facts },
+		}));
+		expect(getSkippedIndices(entries)).toEqual([2]);
 	});
 });

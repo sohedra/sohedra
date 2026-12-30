@@ -10,10 +10,11 @@
 		sohedraId,
 	} from "@sohedra/primitives-core/foundation/kernel";
 	import { TabsTabStore } from "@sohedra/primitives-core/tabs";
-	import type { LynxKeyEvent } from "@sohedra/svelte-lynx";
+	import type { LynxEvent } from "@sohedra/svelte-lynx";
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
 	import { useRovingFocusItem } from "../../foundation/composite/index.js";
+	import { useFieldsetButton } from "../../foundation/form/index.js";
 	import { keepLayout, lynxPlatform, Part, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { tabsStateMapping } from "./tabs-attributes.js";
 	import { TabsListContext } from "./tabs-context.js";
@@ -38,12 +39,14 @@
 		disabled: tab.disabled,
 		label: undefined,
 		active: tab.active,
-		onFocus: () => tab.focus(details(undefined)),
+		onFocus: (event) => tab.focus(details(event)),
 	}));
-	// A disabled tab stays focusable.
+	// A disabled tab stays focusable, but as in a browser not one that a fieldset disables.
+	const fieldset = useFieldsetButton();
+	const isDisabled = $derived(tab.disabled || fieldset.disabled);
 	const button = useButton(() => ({
-		disabled: tab.disabled,
-		focusableWhenDisabled: true,
+		disabled: isDisabled,
+		focusableWhenDisabled: !fieldset.disabled,
 		selected: tab.active,
 	}));
 
@@ -51,7 +54,7 @@
 	// The tab's list has this id for the tab while it is mounted.
 	$effect(() => tab.renderedId.claim({}, id));
 
-	const details = (event: PressEvent | undefined): TabsRootChangeEventDetails =>
+	const details = (event: LynxEvent): TabsRootChangeEventDetails =>
 		createChangeEventDetails<typeof REASONS.none, { activationDirection: "none" }, LynxTypes>(
 			REASONS.none,
 			event,
@@ -60,22 +63,16 @@
 		);
 
 	const ontap = (event: PressEvent) => tab.click(details(event));
-
-	// The arrows, Home and End move focus.
-	function onkeydown(event: LynxKeyEvent) {
-		tab.keyDown();
-		item.props.onkeydown?.(event);
-	}
 </script>
 
 <Part
 	bind:ref
-	state={tab.state}
+	state={{ ...tab.state, disabled: isDisabled }}
 	attrs={tabsStateMapping}
 	{...item.props}
 	{id}
 	{ontap}
-	{onkeydown}
+	onkeydown={tab.keyDown}
 	onlayoutchange={keepLayout}
 	{@attach item.attach}
 	user={rest}

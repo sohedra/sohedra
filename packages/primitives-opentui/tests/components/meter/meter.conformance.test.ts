@@ -1,4 +1,3 @@
-// The part contract, on every part of Meter.
 import { Meter } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import MeterWrapper from "./fixtures/meter-wrapper.svelte";
@@ -10,13 +9,11 @@ describeConformance("Meter.Root", {
 
 describeConformance("Meter.Track", {
 	part: Meter.Track,
-
 	wrapper: MeterWrapper,
 });
 
 describeConformance("Meter.Indicator", {
 	part: Meter.Indicator,
-
 	wrapper: MeterWrapper,
 });
 
@@ -28,6 +25,5 @@ describeConformance("Meter.Value", {
 
 describeConformance("Meter.Label", {
 	part: Meter.Label,
-
 	wrapper: MeterWrapper,
 });

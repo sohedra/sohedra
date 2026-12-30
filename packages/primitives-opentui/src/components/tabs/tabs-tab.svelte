@@ -3,7 +3,6 @@
   An individual interactive tab that toggles the corresponding panel. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import type { KeyEvent } from "@opentui/core";
 	import {
 		createChangeEventDetails,
 		partId,
@@ -13,7 +12,8 @@
 	import { TabsTabStore } from "@sohedra/primitives-core/tabs";
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
-	import { useRovingFocusItem } from "../../foundation/composite/index.js";
+	import { attachRovingItem, useRovingFocusItem } from "../../foundation/composite/index.js";
+	import { useFieldsetButton } from "../../foundation/form/index.js";
 	import { Part, usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { TabsListContext } from "./tabs-context.js";
 	import type { TabsRootChangeEventDetails, TabsTabProps } from "./tabs-types.js";
@@ -39,10 +39,12 @@
 		active: tab.active,
 		onFocus: () => tab.focus(details(undefined)),
 	}));
-	// A disabled tab stays focusable.
+	// A disabled tab stays focusable, but as in a browser not one that a fieldset disables.
+	const fieldset = useFieldsetButton();
+	const isDisabled = $derived(tab.disabled || fieldset.disabled);
 	const button = useButton(() => ({
-		disabled: tab.disabled,
-		focusableWhenDisabled: true,
+		disabled: isDisabled,
+		focusableWhenDisabled: !fieldset.disabled,
 		onPressStart: tab.pressStarted,
 		onPressEnd: tab.pressEnded,
 	}));
@@ -60,21 +62,15 @@
 		);
 
 	const onPress = (event: PressEvent) => tab.click(details(event));
-
-	// The arrows, Home and End move focus.
-	function onKeyDown(key: KeyEvent) {
-		tab.keyDown();
-		item.props.onKeyDown(key);
-	}
 </script>
 
 <Part
 	bind:ref
-	state={tab.state}
+	state={{ ...tab.state, disabled: isDisabled }}
 	{id}
 	{onPress}
-	{onKeyDown}
-	{@attach item.attach}
+	onKeyDown={tab.keyDown}
+	{@attach attachRovingItem(item)}
 	user={rest}
 	after={button.after}
 />

@@ -1,4 +1,3 @@
-// The part contract, on Toggle.
 import { Toggle, type ToggleState } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 

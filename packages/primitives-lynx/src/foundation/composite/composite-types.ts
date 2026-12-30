@@ -1,6 +1,6 @@
 import type { CollectionItem } from "@sohedra/primitives-core/foundation/collection";
 import type { CaretPosition, RovingFocus } from "@sohedra/primitives-core/foundation/composite";
-import type { LynxEvent, LynxKeyEvent, LynxElement } from "@sohedra/svelte-lynx";
+import type { LynxEvent, LynxElement } from "@sohedra/svelte-lynx";
 
 import type { ItemOwnFacts } from "../collection/index.js";
 import type { LynxTypes } from "../kernel/index.js";
@@ -18,13 +18,11 @@ export interface RovingFocusItemOptions extends ItemOwnFacts {
 	/** The caret of a text field, which keeps the keys that move it until it is at an end. */
 	readonly caret?: (() => CaretPosition | null) | undefined;
 	/** Focus landed on the item, after it took the tab stop. */
-	readonly onFocus?: (() => void) | undefined;
+	readonly onFocus?: ((event: LynxEvent) => void) | undefined;
 }
 
 /** The props `useRovingFocusItem` puts on the item's element: none on a phone. */
 export interface RovingFocusItemProps {
-	/** Moves focus to the item an arrow, Home, End or Page key leads to. */
-	readonly onkeydown?: (event: LynxKeyEvent) => void;
 	/** Records the focus and takes the tab stop. */
 	readonly onfocus?: (event: LynxEvent) => void;
 	/** Records that focus left the item. */
@@ -35,6 +33,6 @@ export interface RovingFocusItemProps {
 export interface RovingFocusItem {
 	/** The item's props, for its element. */
 	readonly props: RovingFocusItemProps;
-	/** Registers the item's element with the tab stop's collection. */
+	/** Registers the item's element with the tab stop's collection, and hears its keys. */
 	readonly attach: (element: LynxElement) => () => void;
 }

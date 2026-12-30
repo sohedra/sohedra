@@ -3,11 +3,11 @@
   A text field that integrates with Toolbar navigation. Renders an `<input>` element.
 -->
 <script lang="ts">
-	import type { CaretPosition } from "@sohedra/primitives-core/foundation/composite";
 	import { ToolbarItemStore } from "@sohedra/primitives-core/toolbar";
-	import type { LynxElements } from "@sohedra/svelte-lynx";
+	import type { LynxElements, LynxEvent } from "@sohedra/svelte-lynx";
 
 	import { useRovingFocusItem } from "../../foundation/composite/index.js";
+	import { useFieldsetButton } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
 		Part,
@@ -28,26 +28,27 @@
 
 	// 2. Store and context
 	const root = ToolbarRootContext.get("Toolbar.Input");
-	const item = new ToolbarItemStore<LynxTypes>(() => ({ disabled, focusableWhenDisabled }), {
-		root,
-		group: ToolbarGroupContext.getOr(null),
-	});
+	const fieldset = useFieldsetButton();
+	const item = new ToolbarItemStore<LynxTypes>(
+		() => ({
+			disabled: disabled || fieldset.disabled,
+			focusableWhenDisabled: fieldset.disabled ? false : focusableWhenDisabled,
+		}),
+		{ root, group: ToolbarGroupContext.getOr(null) },
+	);
 
 	// Lynx answers a question for the caret too late for a key, so it is kept as Lynx tells of it.
-	let caret: CaretPosition = { selectionStart: 0, selectionEnd: 0, length: 0 };
-	/** The text the user left in the field, once it was changed. */
-	let typed: string | undefined;
+	let caret: { selectionStart: number; selectionEnd: number } | null = null;
+	/** The text in the field, as Lynx last said. */
+	let text = "";
 	const oninput: LynxElements["input"]["oninput"] = ({ detail }) => {
 		const { selectionStart, selectionEnd, value } = detail;
-		typed = value;
-		caret = { selectionStart, selectionEnd, length: value.length };
+		text = value;
+		caret = { selectionStart, selectionEnd };
 	};
-	const onselection: LynxElements["input"]["onselection"] = ({ detail }) => {
-		const { selectionStart, selectionEnd } = detail;
-		// Lynx leaves the text out here; one that something else in the field writes is unknown.
-		const text = rest.value ?? typed ?? defaultValue;
-		const length = text == null ? Math.max(caret.length, selectionEnd) : String(text).length;
-		caret = { selectionStart, selectionEnd, length };
+	// Only a desktop sends keys, and it tells of a caret that moved by this name.
+	const onselectionchange = ({ detail }: LynxEvent<{ start: number; end: number }>) => {
+		caret = { selectionStart: detail.start, selectionEnd: detail.end };
 	};
 
 	// 3. Shared behaviours
@@ -55,7 +56,14 @@
 		disabled: item.disabled,
 		unfocusable: item.disabled && !item.focusableWhenDisabled,
 		label: undefined,
-		caret: () => (item.disabled ? null : caret),
+		caret: () =>
+			item.disabled || !caret ? null : { ...caret, length: String(rest.value ?? text).length },
+		onFocus({ detail }) {
+			// Boundary: a text field tells of its text with its focus.
+			text = (detail as { value: string }).value;
+			// Lynx puts the caret at the end of the text at the first focus, and doesn't say so.
+			caret ??= { selectionStart: text.length, selectionEnd: text.length };
+		},
 	}));
 	const attachment = attachmentProps(roving.attach);
 
@@ -67,7 +75,7 @@
 		// Focusable while disabled, it takes focus and no text.
 		...(item.disabled ? { readonly: true } : undefined),
 		oninput,
-		onselection,
+		onselectionchange,
 	});
 </script>
 

@@ -1,8 +1,8 @@
-import type { KeyEvent, Renderable, ScrollBoxRenderable } from "@opentui/core";
+import type { KeyEvent, ScrollBoxRenderable } from "@opentui/core";
 import type { ListFocus, ListKeyResult } from "@sohedra/primitives-core/foundation/list";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-import { keyFactsOf, type OpenTUITypes } from "../kernel/index.js";
+import { keyFactsOf, type OpenTUITypes, scrollIntoView } from "../kernel/index.js";
 import type { ListView } from "./list-types.js";
 
 /**
@@ -11,27 +11,13 @@ import type { ListView } from "./list-types.js";
  */
 export const GIVES_WAY = 1000;
 
-/** Boundary: an item is a box, attached by the time it is highlighted. */
-const boxOf = (element: OpenTUIElement) => element.renderable as Renderable;
-
-/** The scrollbox `item` is in, if it is in one. */
-function scrollBoxAround(item: Renderable): ScrollBoxRenderable | null {
-	for (let at = item.parent; at; at = at.parent) {
-		if ("scrollChildIntoView" in at) return at as ScrollBoxRenderable;
-	}
-	return null;
-}
-
 /** How a popup list's navigation moves focus in the terminal, and scrolls a long list. */
 export const terminalListFocus: ListFocus<OpenTUITypes> = {
 	focusItem(element) {
 		element.focus();
 		return () => {};
 	},
-	scrollItem(element) {
-		const item = boxOf(element);
-		scrollBoxAround(item)?.scrollChildIntoView(item, { align: "nearest" });
-	},
+	scrollItem: scrollIntoView,
 };
 
 /** Scrolls `list` back to its top. Boundary: a list is a scrollbox, or what a `render` snippet put in its place. */

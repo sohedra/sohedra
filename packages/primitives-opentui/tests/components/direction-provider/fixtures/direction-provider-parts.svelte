@@ -1,16 +1,10 @@
-<!--
-  A DirectionProvider of `direction` around two tabs, the first underlined by the indicator, and a
-  popover on its inline end, held open. The tabs' `flexDirection` is the user's when given. A press on
-  the last row turns the direction around.
--->
 <script lang="ts">
-	import {
-		DirectionProvider,
-		type TextDirection,
-	} from "../../../../src/components/direction-provider/index.js";
-	import { Popover, Tabs } from "../../../../src/index.js";
+	import { DirectionProvider, Popover, Tabs, type TextDirection } from "../../../../src/index.js";
 
-	let { direction, flexDirection }: { direction?: TextDirection; flexDirection?: "row" } = $props();
+	let {
+		direction,
+		flexDirection,
+	}: { log?: string[]; direction?: TextDirection; flexDirection?: "row" } = $props();
 </script>
 
 <DirectionProvider {direction}>
@@ -30,13 +24,5 @@
 				</Popover.Positioner>
 			</Popover.Portal>
 		</Popover.Root>
-		<box
-			position="absolute"
-			left={0}
-			top={7}
-			width={5}
-			height={1}
-			onMouseDown={() => (direction = direction === "rtl" ? "ltr" : "rtl")}
-		></box>
 	</box>
 </DirectionProvider>

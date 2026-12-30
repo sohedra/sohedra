@@ -3,11 +3,12 @@
   A text field that integrates with Toolbar navigation. Renders an `<input>` element.
 -->
 <script lang="ts">
-	import type { InputRenderable, KeyEvent, PasteEvent } from "@opentui/core";
+	import type { InputRenderable, KeyEvent, MouseEvent, PasteEvent } from "@opentui/core";
 	import { ToolbarItemStore } from "@sohedra/primitives-core/toolbar";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-	import { useRovingFocusItem } from "../../foundation/composite/index.js";
+	import { attachRovingItem, useRovingFocusItem } from "../../foundation/composite/index.js";
+	import { useFieldsetButton } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
 		mergePropsN,
@@ -28,10 +29,14 @@
 
 	// 2. Store and context
 	const root = ToolbarRootContext.get("Toolbar.Input");
-	const item = new ToolbarItemStore<OpenTUITypes>(() => ({ disabled, focusableWhenDisabled }), {
-		root,
-		group: ToolbarGroupContext.getOr(null),
-	});
+	const fieldset = useFieldsetButton();
+	const item = new ToolbarItemStore<OpenTUITypes>(
+		() => ({
+			disabled: disabled || fieldset.disabled,
+			focusableWhenDisabled: fieldset.disabled ? false : focusableWhenDisabled,
+		}),
+		{ root, group: ToolbarGroupContext.getOr(null) },
+	);
 	let input: InputRenderable | null = null;
 	const attachment = attachmentProps((element: OpenTUIElement) => {
 		// Boundary: the element is an `<input>`, or what a `render` snippet put in its place.
@@ -40,11 +45,13 @@
 	});
 	/** The caret, in cells, as OpenTUI counts it. */
 	function readCaret() {
-		if (input === null || item.disabled) return null;
+		// Up and Down don't move the caret of a one-line field.
+		if (input === null || item.disabled || root.orientation === "vertical") return null;
 		const { cursorOffset, editorView } = input;
 		const { start, end } = input.getSelection() ?? { start: cursorOffset, end: cursorOffset };
 		const length = editorView.getLineInfo().lineWidthCols[0] ?? 0;
-		return { selectionStart: start, selectionEnd: end, length };
+		// OpenTUI lays text out left to right only.
+		return { selectionStart: start, selectionEnd: end, length, rtl: false };
 	}
 
 	// 3. Shared behaviours
@@ -60,10 +67,19 @@
 	const keepText = (event: KeyEvent | PasteEvent) => {
 		if (item.disabled && !("name" in event && event.name === "tab")) event.preventDefault();
 	};
+	// Nor does a click give it focus.
+	const keepFocus = (event: MouseEvent) => {
+		if (item.disabled) event.preventDefault();
+	};
 	const own = mergePropsN([
-		{ onKeyDown: keepText, onPaste: keepText },
-		{ ...roving.props },
-		attachmentProps(roving.attach),
+		{
+			onKeyDown: keepText,
+			onPaste: keepText,
+			onMouseDown: keepFocus,
+			// The text that a key selected as it came would stay marked.
+			onBlur: () => void input?.clearSelection(),
+		},
+		attachmentProps(attachRovingItem(roving)),
 		attachment,
 	]);
 </script>

@@ -18,10 +18,7 @@ import ProgressValue from "./progress-value.svelte";
 
 export type { ProgressStatus as Status } from "./progress-types.js";
 
-/**
- * Groups all parts of the progress bar and provides the task completion status to screen readers.
- * Renders a `<box>` element.
- */
+/** Groups all parts of the progress bar. Renders a `<box>` element. */
 export const Root = ProgressRoot;
 export declare namespace Root {
 	export type Props = ProgressRootProps;
@@ -49,7 +46,7 @@ export declare namespace Value {
 	export type State = ProgressValueState;
 }
 
-/** An accessible label for the progress bar. Renders a `<box>` element. */
+/** A label for the progress bar. Renders a `<box>` element. */
 export const Label = ProgressLabel;
 export declare namespace Label {
 	export type Props = ProgressLabelProps;

@@ -2,24 +2,17 @@
   @component
   Groups the tabs and the corresponding panels. Renders a `<view>` element.
 -->
-<script module lang="ts">
-	import type { TabPlacement } from "@sohedra/primitives-core/tabs";
-	import type { LynxElement } from "@sohedra/svelte-lynx";
-
-	import { layout } from "../../foundation/kernel/index.js";
-
-	/** Where a tab sits: the box Lynx last reported for it. */
-	function placement(tab: LynxElement): TabPlacement {
-		const box = layout.get(tab);
-		return { left: box?.x ?? 0, top: box?.y ?? 0 };
-	}
-</script>
-
 <script lang="ts">
 	import { bound } from "@sohedra/primitives-core/foundation/kernel";
-	import { TabsStore } from "@sohedra/primitives-core/tabs";
+	import { type TabPlacement, TabsStore } from "@sohedra/primitives-core/tabs";
+	import type { LynxElement } from "@sohedra/svelte-lynx";
 
-	import { lynxPlatform, Part, type LynxTypes } from "../../foundation/kernel/index.js";
+	import {
+		DirectionContext,
+		lynxPlatform,
+		Part,
+		type LynxTypes,
+	} from "../../foundation/kernel/index.js";
 	import { tabsStateMapping } from "./tabs-attributes.js";
 	import { TabsRootContext } from "./tabs-context.js";
 	import type { TabsRootProps } from "./tabs-types.js";
@@ -35,6 +28,15 @@
 	}: TabsRootProps = $props();
 
 	// 2. Store and context
+	const direction = DirectionContext.current();
+	/**
+	 * Where a tab sits, by its turn: the boxes Lynx reported of two tabs may be from before and after a
+	 * scroll.
+	 */
+	function placement(tab: LynxElement): TabPlacement {
+		const index = tabs.tabs.findIndex(({ element }) => element === tab);
+		return { left: direction.direction === "rtl" ? -index : index, top: index };
+	}
 	const tabs = new TabsStore<LynxTypes>(() => ({ defaultValue, onValueChange, orientation }), {
 		value: bound(
 			() => value,

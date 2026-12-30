@@ -1,37 +1,54 @@
-// Toolbar on Lynx: a press on each item, what `disabled` on the toolbar or a group turns off, and a
-// separator across it.
-import { render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
-import ToolbarDemo from "./fixtures/toolbar-demo.svelte";
+import { byId, classesOf, stopsIn, tap } from "../../kit/kit-screen.js";
+import { drawPhone } from "../../kit/kit-toolbar.js";
 
-const tap = (id: string) => userEvent.tap(screen.getByTestId(id));
+const ITEMS = ["undo", "cut", "copy", "left", "right", "help"];
+const off = () => ITEMS.filter((id) => classesOf(id).includes("ui-disabled"));
+const pressed = () => ["left", "right"].filter((id) => classesOf(id).includes("ui-pressed"));
 
-describe("Toolbar.Root", () => {
-	it("hears a press on each item", async () => {
-		const heard: string[] = [];
-		await render(ToolbarDemo, { props: { heard } });
-		for (const id of ["undo", "cut", "help", "left"]) await tap(id);
-		expect(heard).toEqual(["undo", "cut", "help"]);
-		expect(screen.getByTestId("left").attribute("class")).not.toContain("ui-pressed");
-		expect(screen.getByTestId("help").attribute("accessibility-traits")).toBe("link");
+describe("A press in a toolbar", () => {
+	it("is its button's, its link's or its toggle's", async () => {
+		const { log } = await drawPhone();
+		for (const id of ITEMS) await tap(id);
+		expect([log, pressed()]).toEqual([["undo", "cut", "copy", "help"], ["right"]]);
 	});
 
-	it("turns off all items but links with disabled, or a group's own", async () => {
-		const heard: string[] = [];
-		const { rerender } = await render(ToolbarDemo, {
-			props: { heard, disabled: true, groupOff: false },
-		});
-		for (const id of ["undo", "cut", "help"]) await tap(id);
-		expect(heard).toEqual(["help"]);
-		expect(screen.getByTestId("left").attribute("accessibility-traits")).toContain("disabled");
-		await rerender({ disabled: false, groupOff: true });
-		for (const id of ["undo", "cut"]) await tap(id);
-		expect(heard).toEqual(["help", "undo"]);
+	it.each([
+		{ props: { disabled: true }, isOff: ["undo", "cut", "copy", "left", "right"] },
+		{ props: { group: { disabled: true } }, isOff: ["cut", "copy"] },
+		{ props: { undo: { disabled: true } }, isOff: ["undo"] },
+		{ props: { format: { disabled: true } }, isOff: ["left", "right"] },
+		{ props: { sides: { disabled: true } }, isOff: ["left", "right"] },
+	])("does nothing on what is off with $props, never a link", async ({ props, isOff }) => {
+		const { log, rerender } = await drawPhone(props);
+		expect(off()).toEqual(isOff);
+		for (const id of isOff) await tap(id);
+		expect([log, pressed()]).toEqual([[], ["left"]]);
+		await tap("help");
+		await rerender({ disabled: false, group: {}, format: {}, undo: {}, sides: {} });
+		expect(off()).toEqual([]);
+		await tap("cut");
+		expect(log).toEqual(["help", "cut"]);
 	});
+});
 
-	it("has a separator across it", async () => {
-		await render(ToolbarDemo);
-		expect(screen.getByTestId("separator").attribute("class")).toBe("ui-orientation-vertical");
-	});
+it("A screen reader hears what each item of a toolbar is, and what is on or off", async () => {
+	await drawPhone({ undo: { disabled: true } });
+	expect(stopsIn(byId("toolbar"))).toEqual([
+		"undo [button,disabled]",
+		"cut [button]",
+		"copy [button]",
+		"left [button,selected]",
+		"right [button]",
+		"help [link]",
+		"12 [field]",
+	]);
+});
+
+it("A toolbar's line goes across it", async () => {
+	const { rerender } = await drawPhone();
+	expect(classesOf("separator")).toEqual(["line", "ui-orientation-vertical"]);
+	await rerender({ orientation: "vertical" });
+	expect(classesOf("separator")).toEqual(["line", "ui-orientation-horizontal"]);
 });

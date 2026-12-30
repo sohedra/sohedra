@@ -1,4 +1,3 @@
-// The part contract, on every part of Meter.
 import { describeConformance } from "../../conformance/conformance-part.js";
 
 describeConformance("Meter.Root", {

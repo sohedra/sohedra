@@ -5,8 +5,9 @@
 <script lang="ts">
 	import { ToolbarItemStore } from "@sohedra/primitives-core/toolbar";
 
-	import { useButton } from "../../foundation/button/index.js";
+	import { isOuterDisabled, useButton } from "../../foundation/button/index.js";
 	import { useRovingFocusItem } from "../../foundation/composite/index.js";
+	import { useFieldsetButton } from "../../foundation/form/index.js";
 	import { attachmentProps, Part, type LynxTypes } from "../../foundation/kernel/index.js";
 	import { ToolbarGroupContext, ToolbarRootContext } from "./toolbar-context.js";
 	import type { ToolbarButtonProps } from "./toolbar-types.js";
@@ -21,10 +22,14 @@
 
 	// 2. Store and context
 	const root = ToolbarRootContext.get("Toolbar.Button");
-	const item = new ToolbarItemStore<LynxTypes>(() => ({ disabled, focusableWhenDisabled }), {
-		root,
-		group: ToolbarGroupContext.getOr(null),
-	});
+	const fieldset = useFieldsetButton();
+	const item = new ToolbarItemStore<LynxTypes>(
+		() => ({
+			disabled: disabled || fieldset.disabled || isOuterDisabled(rest),
+			focusableWhenDisabled: fieldset.disabled ? false : focusableWhenDisabled,
+		}),
+		{ root, group: ToolbarGroupContext.getOr(null) },
+	);
 
 	// 3. Shared behaviours
 	const roving = useRovingFocusItem({ roving: root.roving, entry: item.entry }, () => ({

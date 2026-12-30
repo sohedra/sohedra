@@ -31,6 +31,7 @@ export type ConformanceWrapper =
 	| "dialog"
 	| "alert-dialog"
 	| "scroll-area"
+	| "scroll-area-viewport"
 	| "toast"
 	| "drawer"
 	| "menu"

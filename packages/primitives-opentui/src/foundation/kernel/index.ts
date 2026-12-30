@@ -9,6 +9,7 @@ export {
 } from "./kernel-direction.js";
 export { keyFactsOf, modifiersOf, typedCharacter } from "./kernel-key-facts.js";
 export { lastPress, notePress } from "./kernel-last-press.js";
+export { onLayoutChange, scrollIntoView } from "./kernel-layout.js";
 export { mergePropsN } from "./kernel-merged-props.js";
 export {
 	captureMouse,

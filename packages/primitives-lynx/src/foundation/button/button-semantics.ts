@@ -1,5 +1,6 @@
 import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import type { LynxEvent, LynxKeyEvent } from "@sohedra/svelte-lynx";
+import { createAttachmentKey } from "svelte/attachments";
 
 import { attachTabStop } from "../focus/index.js";
 import {
@@ -35,6 +36,13 @@ const answered = new WeakSet<object>();
 /** The key that pressed a button last: as a tap does, it goes on to the buttons around one that lets it. */
 let lastPress: object | null = null;
 
+/** On the props of a disabled button: another button that it is rendered as is disabled with it. */
+const DISABLED = createAttachmentKey();
+const disabledProps: Props = { [DISABLED]: () => {} };
+
+/** Whether `props` are those of a disabled button that is rendered as this one. */
+export const isOuterDisabled = (props: object): boolean => DISABLED in props;
+
 /**
  * Button semantics on Lynx: the element's `ontap` also hears Enter and Space where a keyboard
  * reaches it (a desktop), the user's handler and then the part's, and nothing presses it while it
@@ -50,16 +58,20 @@ export function useButton(options: () => ButtonOptions): Button {
 
 	return {
 		after(merged: Props): Props {
-			const { disabled, focusableWhenDisabled = false, selected = false } = options();
-			// A toolbar's button rendered as this one says whether it takes focus while it is disabled.
-			focusable = !disabled || focusableWhenDisabled || (inComposite && merged.focusable === true);
+			const { focusableWhenDisabled = false, selected = false } = options();
+			const isWithOuter = isOuterDisabled(merged);
+			const disabled = options().disabled || isWithOuter;
+			// A button rendered as this one says whether it takes focus while it is disabled.
+			const isKept = merged.focusable === true && (inComposite || isWithOuter);
+			focusable = !disabled || focusableWhenDisabled || isKept;
 			// Boundary: the merged props are the element's attributes.
-			const { ontap, onkeydown, onfocus, onblur } = merged as PressHandlers;
+			const { ontap, oncatchtap, onkeydown, onfocus, onblur } = merged as PressHandlers;
 			const pressed: Props = {
 				...merged,
 				"accessibility-element": true,
 				"accessibility-traits": buttonTraits(selected, disabled),
 				...own,
+				...(disabled ? disabledProps : undefined),
 			};
 			if (disabled) {
 				for (const name of Object.keys(pressed)) {
@@ -93,10 +105,11 @@ export function useButton(options: () => ButtonOptions): Button {
 					// A held key presses once.
 					if (isAnswered || event.repeat || event.sohedraHandlerPrevented) return;
 					if (readPressKey(event)) {
-						if (!merged.oncatchtap) {
+						if (!oncatchtap) {
 							lastPress = key;
 						}
 						ontap?.(event);
+						oncatchtap?.(event);
 					}
 				},
 			};

@@ -6,6 +6,7 @@
 	import { CollapsiblePanelStore } from "@sohedra/primitives-core/collapsible";
 
 	import { Part, usePlatform } from "../../foundation/kernel/index.js";
+	import { useHiddenFocus } from "../../foundation/presence/index.js";
 	import { useCollapsiblePanelMotion } from "../collapsible/collapsible-panel-motion.svelte.js";
 	import { AccordionItemContext, AccordionRootContext } from "./accordion-context.js";
 	import type { AccordionPanelProps, AccordionPanelState } from "./accordion-types.js";
@@ -33,6 +34,10 @@
 
 	// 3. Shared behaviours
 	useCollapsiblePanelMotion(panel);
+	useHiddenFocus(
+		() => panel.hidden,
+		() => ref,
+	);
 
 	// 4. Own wiring
 	const state: AccordionPanelState = $derived(item.panelState(panel.transitionStatus));

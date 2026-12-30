@@ -5,10 +5,12 @@ import type { Props } from "../kernel/index.js";
 /** What presses a part: a tap, or Enter or Space from a keyboard, on a desktop. */
 export type PressEvent = LynxTouchEvent | LynxKeyEvent;
 
-/** A pressable part's attributes: its `ontap` also hears the key that pressed it. */
-export type PressableAttributes<Attributes> = Omit<Attributes, "ontap"> & {
+/** A pressable part's attributes: its `ontap` and `oncatchtap` also hear the key that pressed it. */
+export type PressableAttributes<Attributes> = Omit<Attributes, "ontap" | "oncatchtap"> & {
 	/** Called when the part is pressed, by a tap or by Enter or Space. Not while it is disabled. */
 	ontap?: ((event: PressEvent) => unknown) | null | undefined;
+	/** As `ontap`, for a press that no part around this one is to hear. */
+	oncatchtap?: ((event: PressEvent) => unknown) | null | undefined;
 };
 
 export interface ButtonOptions {
@@ -35,6 +37,8 @@ export interface Button {
 export interface PressHandlers {
 	/** The press: the user's handler, then the part's. */
 	readonly ontap?: ((event: PressEvent) => unknown) | undefined;
+	/** The user's handler for a press that ends here. */
+	readonly oncatchtap?: ((event: PressEvent) => unknown) | undefined;
 	/** The key handlers merged so far. */
 	readonly onkeydown?: ((event: LynxKeyEvent) => unknown) | undefined;
 	/** The focus handlers merged so far. */

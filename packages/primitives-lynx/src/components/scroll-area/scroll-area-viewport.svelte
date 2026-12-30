@@ -7,9 +7,15 @@
 	import { computeScrollGeometry } from "@sohedra/primitives-core/scroll-area";
 	import type { LynxElements } from "@sohedra/svelte-lynx";
 
-	import { Part, type Props, useDirection } from "../../foundation/kernel/index.js";
+	import {
+		isPhone,
+		onMouseMove,
+		Part,
+		type Props,
+		useDirection,
+	} from "../../foundation/kernel/index.js";
 	import { scrollAreaStateMapping } from "./scroll-area-attributes.js";
-	import { ScrollAreaRootContext } from "./scroll-area-context.js";
+	import { ScrollAreaRootContext, ScrollAreaViewportContext } from "./scroll-area-context.js";
 	import type { ScrollAreaViewportProps } from "./scroll-area-types.js";
 
 	// 1. Props
@@ -18,6 +24,7 @@
 	// 2. Store and context
 	const scrollArea = ScrollAreaRootContext.get("ScrollArea.Viewport");
 	const direction = useDirection();
+	ScrollAreaViewportContext.set(true);
 
 	// 4. Own wiring
 	// What Lynx told last: the viewport's own size, its content's, and how far that is scrolled.
@@ -74,12 +81,16 @@
 		scrollArea.viewportScrolled({ x: scrollLeft, y: scrollTop });
 	};
 
+	const { userInteracted } = scrollArea;
 	const own: Props = {
 		onlayoutchange,
 		oncontentsizechanged,
 		onscroll,
 		// On a phone every scroll is a finger's, also one that goes on after it.
 		ontouchstart: () => scrollArea.pointerPressed("touch"),
+		// On a desktop it is the user's soon after the wheel, the mouse or a key.
+		...(isPhone() ? {} : { onwheel: userInteracted, onkeydown: userInteracted }),
+		...onMouseMove(userInteracted),
 	};
 
 	// The edges are read again when their thresholds or the text's direction change.

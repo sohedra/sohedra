@@ -18,18 +18,13 @@ export type {
 	MeterValueState,
 };
 
-/** The props of Meter.Root. */
+/** The props of Meter.Root. A terminal has no accessibility tree (`getAriaValueText`). */
 export interface MeterRootProps extends SohedraComponentProps<
 	OpenTUIElements["box"],
 	MeterRootState
 > {
 	/** Options to format the value. */
 	format?: Intl.NumberFormatOptions | undefined;
-	/**
-	 * A function that returns a string value that provides a human-readable text alternative for
-	 * `aria-valuenow`, the current value of the meter.
-	 */
-	getAriaValueText?: ((formattedValue: string, value: number) => string) | undefined;
 	/**
 	 * The locale used by `Intl.NumberFormat` when formatting the value.
 	 * Defaults to the user's runtime locale.

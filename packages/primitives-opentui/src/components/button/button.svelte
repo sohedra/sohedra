@@ -5,7 +5,7 @@
 <script lang="ts">
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-	import { useButton, type PressEvent } from "../../foundation/button/index.js";
+	import { isOuterDisabled, useButton, type PressEvent } from "../../foundation/button/index.js";
 	import { FormContext, useFieldsetButton } from "../../foundation/form/index.js";
 	import { attachmentProps, Part } from "../../foundation/kernel/index.js";
 	import type { ButtonProps } from "./button-types.js";
@@ -22,7 +22,7 @@
 	// 2. Store and context
 	const form = FormContext.current();
 	const fieldset = useFieldsetButton();
-	const isDisabled = $derived(disabled || fieldset.disabled);
+	const isDisabled = $derived(disabled || fieldset.disabled || isOuterDisabled(rest));
 
 	// 3. Shared behaviours
 	const button = useButton(() => ({ disabled: isDisabled, focusableWhenDisabled }));

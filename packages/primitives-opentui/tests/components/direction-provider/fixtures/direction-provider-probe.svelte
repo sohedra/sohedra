@@ -1,6 +1,5 @@
-<!-- Shows what useDirection reads where it is placed. -->
 <script lang="ts">
-	import { useDirection } from "../../../../src/components/direction-provider/index.js";
+	import { useDirection } from "../../../../src/index.js";
 
 	const direction = useDirection();
 </script>

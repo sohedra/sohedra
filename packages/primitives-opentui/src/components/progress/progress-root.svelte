@@ -18,7 +18,6 @@
 		max,
 		format,
 		locale,
-		getAriaValueText,
 		ref = $bindable(null),
 		...rest
 	}: ProgressRootProps = $props();
@@ -27,7 +26,7 @@
 
 	// 2. Store and context
 	const progress = new ProgressStore<OpenTUITypes>(
-		() => ({ value, min, max, format, locale, getAriaValueText }),
+		() => ({ value, min, max, format, locale, getAriaValueText: undefined }),
 		{ platform: usePlatform(), labelId: sohedraId(uid, "label") },
 	);
 	progress.connect();

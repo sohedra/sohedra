@@ -1,4 +1,3 @@
-// The part contract, on Collapsible's parts.
 import type { CollapsibleRootState } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 

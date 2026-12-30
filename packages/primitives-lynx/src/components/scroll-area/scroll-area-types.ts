@@ -11,8 +11,8 @@ import type { SohedraComponentProps } from "../../foundation/kernel/index.js";
 export type { ScrollAreaContentState, ScrollAreaRootState, ScrollAreaViewportState };
 
 /**
- * The props of ScrollArea.Root. Lynx draws no bar of its own on a phone, and a finger needs none, so
- * there is no Scrollbar, Thumb or Corner.
+ * The props of ScrollArea.Root. There is no Scrollbar, Thumb or Corner: Lynx draws a bar of its own in
+ * the Viewport, with `scroll-bar-enable` on a phone and `enable-scrollbar` on a desktop.
  */
 export interface ScrollAreaRootProps extends SohedraComponentProps<
 	LynxElements["view"],
@@ -28,7 +28,9 @@ export interface ScrollAreaRootProps extends SohedraComponentProps<
 
 /**
  * The props of ScrollArea.Viewport. It scrolls down the page, or across it with
- * `scroll-orientation="horizontal"`, and needs a height or a width of its own to scroll in.
+ * `scroll-orientation="horizontal"`, and needs a height or a width of its own to scroll in. Its classes
+ * say which edges have more behind them, but no CSS variable says how much: Lynx would go through every
+ * row in it for each step of a scroll.
  */
 export interface ScrollAreaViewportProps extends SohedraComponentProps<
 	LynxElements["scroll-view"],

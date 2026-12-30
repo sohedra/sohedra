@@ -5,6 +5,7 @@ import type { CliRenderer, KeyEvent, Renderable } from "@opentui/core";
 import { nextTabStop } from "@sohedra/primitives-core/foundation/kernel";
 import { elementOf } from "@sohedra/svelte-opentui";
 
+import { showInScrollBoxes } from "./kernel-layout.js";
 import type { PopupTabView } from "./kernel-types.js";
 
 /** What says that a focusable element is no tab stop now, as an item of a roving group is. */
@@ -75,6 +76,13 @@ function isWithin(container: Renderable, renderable: Renderable | null): boolean
 	return false;
 }
 
+/** Focuses `stop`, and shows it in each scrollbox around it, as a browser does. */
+function focusStop(stop: Renderable | null | undefined): void {
+	if (!stop) return;
+	stop.focus();
+	showInScrollBoxes(stop);
+}
+
 /**
  * Where `from` is among `stops`. One that is no stop itself, as a disabled trigger is, counts as right
  * before the stop Tab goes to from its place in the app.
@@ -109,8 +117,8 @@ function moveFocus(renderer: CliRenderer, from: Renderable | null, backwards: bo
 	const stops = tabStops(popup?.container ?? renderer.root, elsewhere);
 	const index = placeAmong(stops, from, backwards);
 	const next = nextTabStop({ count: stops.length, index, backwards, wraps });
-	if (next !== null) stops[next]?.focus();
-	else if (backwards) trigger?.focus();
+	if (next !== null) focusStop(stops[next]);
+	else if (backwards) focusStop(trigger);
 	else if (trigger) moveFocus(renderer, trigger, false);
 }
 
@@ -121,7 +129,7 @@ function enterPopup(renderer: CliRenderer, focused: Renderable | null): boolean 
 		(each) => focused !== null && !each.traps() && each.trigger() === focused,
 	);
 	const [first] = popup ? tabStops(popup.container) : [];
-	first?.focus();
+	focusStop(first);
 	return first !== undefined;
 }
 

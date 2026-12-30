@@ -16,10 +16,7 @@ import type {
 } from "./meter-types.js";
 import MeterValue from "./meter-value.svelte";
 
-/**
- * Groups all parts of the meter and provides the value for screen readers. Renders a `<box>`
- * element.
- */
+/** Groups all parts of the meter. Renders a `<box>` element. */
 export const Root = MeterRoot;
 export declare namespace Root {
 	export type Props = MeterRootProps;
@@ -50,7 +47,7 @@ export declare namespace Value {
 	export type State = MeterValueState;
 }
 
-/** An accessible label for the meter. Renders a `<box>` element. */
+/** A label for the meter. Renders a `<box>` element. */
 export const Label = MeterLabel;
 export declare namespace Label {
 	export type Props = MeterLabelProps;

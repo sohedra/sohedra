@@ -1,4 +1,8 @@
-import { type CompositeItemFacts, RovingFocus } from "../../foundation/composite/index.js";
+import {
+	type CompositeItemFacts,
+	getSkippedIndices,
+	RovingFocus,
+} from "../../foundation/composite/index.js";
 import {
 	Controllable,
 	type Orientation,
@@ -54,6 +58,10 @@ export class ToggleGroupStore<
 	readonly isValueInitialized: boolean = $derived.by(
 		() => this.#valueGiven || this.#props().defaultValue !== undefined,
 	);
+	/** The indices of the disabled toggles, which can't hold the tab stop. */
+	readonly #disabledIndices: readonly number[] = $derived.by(() =>
+		this.roving ? getSkippedIndices(this.roving.collection.entries) : [],
+	);
 	/** ToggleGroup's state. */
 	readonly state: ToggleGroupState = $derived.by(() => ({
 		disabled: this.disabled,
@@ -76,6 +84,8 @@ export class ToggleGroupStore<
 			name: "ToggleGroup",
 			state: "value",
 		});
+		// A getter: the roving tab stop's props are read after `roving` is assigned.
+		const disabledIndices = (): readonly number[] => this.#disabledIndices;
 		this.roving = deps.toolbar
 			? null
 			: new RovingFocus<T, CompositeItemFacts>(
@@ -85,6 +95,9 @@ export class ToggleGroupStore<
 						orientation: props().orientation ?? "horizontal",
 						loopFocus: props().loopFocus ?? true,
 						homeAndEnd: true,
+						get disabledIndices() {
+							return disabledIndices();
+						},
 					}),
 					{ order: deps.order, modifierKeys: [] },
 				);

@@ -1,4 +1,3 @@
-// The part contract, on every part of Tabs that renders a box.
 import { Tabs, type TabsRootOrientation, type TabsTabState } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import TabsWrapper from "./fixtures/tabs-wrapper.svelte";

@@ -1,4 +1,3 @@
-// The part contract, on every part of Progress.
 import type { ProgressRootState } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 

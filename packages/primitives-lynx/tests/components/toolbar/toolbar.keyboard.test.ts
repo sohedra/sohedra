@@ -1,63 +1,103 @@
-// Toolbar's keys on a Lynx desktop: the arrows move across buttons, toggles, links and a text field, past an item that
-// takes no focus while it is off; the field keeps them until its caret is at an end.
-import { fireEvent, hostApp, render, screen } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
-import ToolbarDemo from "./fixtures/toolbar-demo.svelte";
+import { focusMoved } from "../../kit/kit-focus.js";
+import { byId } from "../../kit/kit-screen.js";
+import { holdTimers } from "../../kit/kit-time.js";
+import { drawDesktop, select, walk } from "../../kit/kit-toolbar.js";
 
-/** The toolbar on a desktop, and what an arrow moves focus to from the item with `id`. */
-async function draw(props: Record<string, unknown> = {}) {
-	await render(ToolbarDemo, { systemInfo: { platform: "macOS" }, props });
-	let focused = "";
-	hostApp.answer("setFocus", (_params, element) => {
-		focused = String(element.attribute("data-testid"));
-	});
-	return async (id: string, key: string) => {
-		focused = id;
-		await fireEvent(screen.getByTestId(id), "focus", { value: "" });
-		await fireEvent(screen.getByTestId(id), "keydown", { key });
-		return focused;
-	};
-}
+holdTimers();
 
-describe("Toolbar", () => {
-	it("moves across its items, past one that takes no focus, and around its ends", async () => {
-		const press = await draw();
-		const visited = ["undo"];
-		for (let step = 0; step < 4; step++) {
-			visited.push(await press(visited.at(-1)!, "ArrowRight"));
-		}
-		expect(visited).toEqual(["undo", "cut", "left", "help", "size"]);
-		expect(await press("undo", "ArrowLeft")).toBe("size");
+const ALL = ["undo", "cut", "copy", "left", "right", "help", "size"];
+
+describe("The keys of a toolbar on a desktop", () => {
+	it("go through its groups, toggles, link and field, and around its ends", async () => {
+		const { desktop } = await drawDesktop();
+		expect(await walk(desktop, "ArrowRight", 6)).toEqual(ALL.slice(1));
+		await select(2);
+		expect(await walk(desktop, "ArrowRight", 1)).toEqual(["undo"]);
+		await select(0);
+		expect(await walk(desktop, "ArrowLeft", 2)).toEqual(["size", "help"]);
 	});
 
-	it("moves up and down when it is vertical", async () => {
-		const press = await draw({ orientation: "vertical" });
-		expect(await press("undo", "ArrowDown")).toBe("cut");
-		expect(await press("undo", "ArrowRight")).toBe("undo");
+	it("stop at its ends without `loopFocus`", async () => {
+		const { desktop } = await drawDesktop({ loopFocus: false });
+		expect(await walk(desktop, "ArrowLeft", 1)).toEqual(["undo"]);
+		await desktop.focus(byId("size"));
+		await select(2);
+		expect(await walk(desktop, "ArrowRight", 1)).toEqual(["size"]);
 	});
 
-	it("leaves an arrow to its text field until the caret is at an end", async () => {
-		const press = await draw();
-		const caretAt = (at: number, value = "12") =>
-			fireEvent(screen.getByTestId("size"), "input", {
-				value,
-				selectionStart: at,
-				selectionEnd: at,
-			});
-		await caretAt(1);
-		expect(await press("size", "ArrowLeft")).toBe("size");
-		await caretAt(0);
-		expect(await press("size", "ArrowLeft")).toBe("help");
+	it("are up and down in a vertical one, also from right to left", async () => {
+		const { desktop } = await drawDesktop({ orientation: "vertical", direction: "rtl" });
+		expect(await walk(desktop, "ArrowDown", 2)).toEqual(["cut", "copy"]);
+		expect(await walk(desktop, "ArrowUp", 1)).toEqual(["cut"]);
+		expect(await walk(desktop, "ArrowLeft", 1)).toEqual(["cut"]);
 	});
 
-	it("keeps an arrow while the caret is inside a text nobody typed", async () => {
-		const press = await draw();
-		const caretAt = (at: number) =>
-			fireEvent(screen.getByTestId("size"), "selection", { selectionStart: at, selectionEnd: at });
-		await caretAt(1);
-		expect(await press("size", "ArrowRight")).toBe("size");
-		await caretAt(2);
-		expect(await press("size", "ArrowRight")).toBe("undo");
+	it("go the other way from right to left", async () => {
+		const { desktop } = await drawDesktop({ direction: "rtl" });
+		expect(await walk(desktop, "ArrowLeft", 2)).toEqual(["cut", "copy"]);
+		expect(await walk(desktop, "ArrowRight", 1)).toEqual(["cut"]);
+	});
+
+	it("leave Home, End and an arrow with a modifier to the app", async () => {
+		const { desktop } = await drawDesktop({}, "cut");
+		await desktop.press("End");
+		await desktop.press("Home");
+		await desktop.press("ArrowRight", { ctrlKey: true });
+		expect(desktop.focused).toBe("cut");
+	});
+
+	it("reach a button that is off, unless it says no, but no toggle that is", async () => {
+		const { desktop, rerender } = await drawDesktop({
+			undo: { disabled: true },
+			group: { disabled: true },
+			left: { disabled: true },
+		});
+		expect(await walk(desktop, "ArrowRight", 3)).toEqual(["cut", "copy", "right"]);
+		await rerender({ undo: { disabled: true, focusableWhenDisabled: false } });
+		expect(byId("undo").attribute("focusable")).toBe(false);
+		await desktop.focus(byId("cut"));
+		expect(await walk(desktop, "ArrowLeft", 1)).toEqual(["size"]);
+		await rerender({ undo: { focusableWhenDisabled: false } });
+		await select(2);
+		expect(await walk(desktop, "ArrowRight", 1)).toEqual(["undo"]);
+	});
+
+	it.each(["Enter", " "])("press a button and a link once with %j", async (key) => {
+		const { desktop, log } = await drawDesktop();
+		await desktop.press(key);
+		await desktop.press(key, { repeat: true });
+		await desktop.focus(byId("help"));
+		await desktop.press(key);
+		expect(log).toEqual(["undo", "help"]);
+	});
+
+	it("press nothing in one that is off but its link", async () => {
+		const { desktop, log } = await drawDesktop({ disabled: true });
+		await desktop.press("Enter");
+		await desktop.focus(byId("help"));
+		await desktop.press("Enter");
+		expect(log).toEqual(["help"]);
+	});
+
+	it("go on from a button that comes later and takes the focus", async () => {
+		const { desktop, rerender } = await drawDesktop({}, "cut");
+		await rerender({
+			hasSave: true,
+			onsave: (element) => void element.invoke("setFocus", { focus: true }),
+		});
+		await focusMoved();
+		expect(desktop.focused).toBe("save");
+		expect(await walk(desktop, "ArrowRight", 2)).toEqual(["undo", "cut"]);
+	});
+
+	it("go on from the button with the focus, once another one came before it", async () => {
+		const { desktop, rerender } = await drawDesktop({}, "cut");
+		await rerender({ hasSave: true });
+		expect(await walk(desktop, "ArrowLeft", 2)).toEqual(["undo", "save"]);
+		await rerender({ hasSave: false });
+		await desktop.focus(byId("undo"));
+		expect(await walk(desktop, "ArrowRight", 1)).toEqual(["cut"]);
 	});
 });

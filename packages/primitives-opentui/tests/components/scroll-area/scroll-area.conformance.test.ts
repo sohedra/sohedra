@@ -1,4 +1,3 @@
-// The part contract, on ScrollArea's parts.
 import { ScrollArea } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import ScrollAreaWrapper from "./fixtures/scroll-area-wrapper.svelte";

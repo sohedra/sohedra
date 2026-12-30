@@ -3,7 +3,6 @@
 import type { CliRenderer, Renderable } from "@opentui/core";
 import {
 	cachedLocale,
-	Emitter,
 	FocusMirror,
 	type Platform,
 	type Scheduler,
@@ -12,6 +11,7 @@ import { elementOf, useRenderer } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 import { isMouseInUse, lastPress } from "./kernel-last-press.js";
+import { onLayoutChange } from "./kernel-layout.js";
 import { moveFocusOnTab } from "./kernel-tabbable.js";
 import type { OpenTUITypes } from "./kernel-types.js";
 
@@ -91,16 +91,13 @@ export function terminalPlatform(renderer: CliRenderer): Platform<OpenTUITypes> 
 	);
 	renderer.on("focus", () => record.appFocusChanged(true));
 	renderer.on("blur", () => record.appFocusChanged(false));
-	// One listener for every collection: Node.js warns of a leak at the eleventh.
-	const layouts = new Emitter<{ changed: undefined }>();
-	renderer.root.on("layout-changed", () => layouts.emit("changed", undefined));
 	const platform: Platform<OpenTUITypes> = {
 		scheduler,
 		order: {
 			compare: (a, b) => a.compareOrder(b),
 			// OpenTUI tells of a new layout, which every move makes, and of no move itself.
 			observe: (elements, moved) =>
-				layouts.on("changed", () => {
+				onLayoutChange(renderer, () => {
 					const isMoved = elements.some(
 						(element, index) => index > 0 && elements[index - 1]!.compareOrder(element) > 0,
 					);

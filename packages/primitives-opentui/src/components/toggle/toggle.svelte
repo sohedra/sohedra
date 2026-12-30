@@ -11,8 +11,13 @@
 	} from "@sohedra/primitives-core/foundation/kernel";
 	import { ToggleStore } from "@sohedra/primitives-core/toggle";
 
-	import { useButton, type PressEvent } from "../../foundation/button/index.js";
-	import { CompositeRootContext, useRovingFocusItem } from "../../foundation/composite/index.js";
+	import { isOuterDisabled, useButton, type PressEvent } from "../../foundation/button/index.js";
+	import {
+		attachRovingItem,
+		CompositeRootContext,
+		useRovingFocusItem,
+	} from "../../foundation/composite/index.js";
+	import { useFieldsetButton } from "../../foundation/form/index.js";
 	import { attachmentProps, Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { ToggleGroupContext } from "../toggle-group/toggle-group-context.js";
 	import type { ToggleChangeEventDetails, ToggleProps } from "./toggle-types.js";
@@ -33,8 +38,14 @@
 	// 2. Store and context
 	const group = ToggleGroupContext.getOr(null);
 	const roving = CompositeRootContext.getOr(null);
+	const fieldset = useFieldsetButton();
 	const toggle = new ToggleStore<OpenTUITypes>(
-		() => ({ defaultPressed, onPressedChange, disabled, value }),
+		() => ({
+			defaultPressed,
+			onPressedChange,
+			disabled: disabled || fieldset.disabled || isOuterDisabled(rest),
+			value,
+		}),
 		{
 			pressed: bound(
 				() => pressed,
@@ -57,7 +68,7 @@
 					label: undefined,
 				}))
 			: null;
-	const itemProps = item && { ...item.props, ...attachmentProps(item.attach) };
+	const itemProps = item && attachmentProps(attachRovingItem(item));
 	const button = useButton(() => ({ disabled: toggle.disabled }));
 
 	// 4. Own wiring

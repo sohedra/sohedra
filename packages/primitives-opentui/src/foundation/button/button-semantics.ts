@@ -2,12 +2,20 @@ import type { KeyEvent, MouseEvent, Renderable } from "@opentui/core";
 import type { SohedraEvent } from "@sohedra/primitives-core/foundation/kernel";
 import { useRenderer } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
+import { createAttachmentKey } from "svelte/attachments";
 
 import { attachmentProps, isMouseOver, isWithin, lastPress, type Props } from "../kernel/index.js";
 import { readPressKey } from "../press/index.js";
 import { InCompositeContext, InItemContext } from "./button-context.js";
 import { notePressable } from "./button-pressable.js";
 import type { Button, ButtonOptions, PressHandlers } from "./button-types.js";
+
+/** On the props of a disabled button: another button that it is rendered as is disabled with it. */
+const DISABLED = createAttachmentKey();
+const disabledProps: Props = { [DISABLED]: () => {} };
+
+/** Whether `props` are those of a disabled button that is rendered as this one. */
+export const isOuterDisabled = (props: object): boolean => DISABLED in props;
 
 /**
  * Button semantics in the terminal: Enter, Space and a click with the main button call the box's
@@ -45,15 +53,24 @@ export function useButton(options: () => ButtonOptions): Button {
 
 	return {
 		after(merged: Props): Props {
-			const { disabled, focusableWhenDisabled = false, item = false } = options();
+			const { focusableWhenDisabled = false, item = false } = options();
+			const isWithOuter = isOuterDisabled(merged);
+			const disabled = options().disabled || isWithOuter;
 			// Boundary: the merged props are the box's options and the part's `onPress`.
 			const { onPress, ...props } = merged as Props & PressHandlers;
 			const { onKeyDown, onMouseDown, onMouseUp, onMouseOut } = props;
+			// `false` is a part that never takes focus. One that takes none only while it is off says nothing.
+			let { focusable } = props;
+			if (focusable !== false) {
+				const isKept =
+					focusableWhenDisabled || ((inComposite || isWithOuter) && focusable === true);
+				focusable = !disabled || isKept || undefined;
+			}
 			return {
 				...props,
 				...boxProps,
-				// A toolbar's button rendered as this one says whether it takes focus while it is disabled.
-				focusable: !disabled || focusableWhenDisabled || (inComposite && props.focusable === true),
+				...(disabled ? disabledProps : undefined),
+				focusable,
 				onKeyDown(key: SohedraEvent<KeyEvent>) {
 					onKeyDown?.(key);
 					const pressKey = readPressKey(key);

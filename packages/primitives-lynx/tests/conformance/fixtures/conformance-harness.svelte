@@ -30,6 +30,7 @@
 	import ProgressWrapper from "../../components/progress/fixtures/progress-wrapper.svelte";
 	import RadioGroupWrapper from "../../components/radio-group/fixtures/radio-group-wrapper.svelte";
 	import RadioWrapper from "../../components/radio/fixtures/radio-wrapper.svelte";
+	import ScrollAreaViewportWrapper from "../../components/scroll-area/fixtures/scroll-area-viewport-wrapper.svelte";
 	import ScrollAreaWrapper from "../../components/scroll-area/fixtures/scroll-area-wrapper.svelte";
 	import SelectWrapper from "../../components/select/fixtures/select-wrapper.svelte";
 	import SliderWrapper from "../../components/slider/fixtures/slider-wrapper.svelte";
@@ -63,6 +64,7 @@
 		"context-menu": ContextMenuWrapper,
 		"menu-checked": MenuCheckedWrapper,
 		"scroll-area": ScrollAreaWrapper,
+		"scroll-area-viewport": ScrollAreaViewportWrapper,
 		dialog: DialogWrapper,
 		"alert-dialog": AlertDialogWrapper,
 		"otp-field": OtpFieldWrapper,

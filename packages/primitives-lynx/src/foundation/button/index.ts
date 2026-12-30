@@ -2,4 +2,4 @@
 export type { Button, ButtonOptions, PressableAttributes, PressEvent } from "./button-types.js";
 export { InCompositeContext } from "./button-context.js";
 export { isOnPressable } from "./button-pressable.js";
-export { useButton } from "./button-semantics.js";
+export { isOuterDisabled, useButton } from "./button-semantics.js";

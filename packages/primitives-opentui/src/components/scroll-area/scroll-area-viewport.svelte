@@ -8,7 +8,7 @@
 	import { computeScrollGeometry } from "@sohedra/primitives-core/scroll-area";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-	import { Part, skipInTabOrder } from "../../foundation/kernel/index.js";
+	import { Part, skipInTabOrder, useDirection } from "../../foundation/kernel/index.js";
 	import { ScrollAreaRootContext } from "./scroll-area-context.js";
 	import type { ScrollAreaViewportProps } from "./scroll-area-types.js";
 
@@ -17,6 +17,7 @@
 
 	// 2. Store and context
 	const scrollArea = ScrollAreaRootContext.get("ScrollArea.Viewport");
+	const direction = useDirection();
 
 	// 4. Own wiring
 	let box: ScrollBoxRenderable | null = null;
@@ -25,15 +26,18 @@
 	function measure() {
 		if (!box) return;
 		const { scrollTop, scrollLeft, scrollWidth, scrollHeight, viewport } = box;
+		const rtl = direction.current === "rtl";
 		const geometry = computeScrollGeometry(
 			{
 				scrollTop,
-				scrollLeft,
+				// OpenTUI counts from the left in both directions; core's right-to-left offset is 0 at the
+				// right, the start, and negative from there.
+				scrollLeft: rtl ? scrollLeft + viewport.width - scrollWidth : scrollLeft,
 				scrollWidth,
 				scrollHeight,
 				clientWidth: viewport.width,
 				clientHeight: viewport.height,
-				rtl: false,
+				rtl,
 				scrollbarX: null,
 				scrollbarY: null,
 				thumbXMargin: null,
@@ -73,8 +77,8 @@
 		};
 	}
 
-	// The edges are read again when their thresholds change.
-	watch([() => scrollArea.overflowEdgeThreshold], measure, { lazy: true });
+	// The edges are read again when their thresholds or the text's direction change.
+	watch([() => scrollArea.overflowEdgeThreshold, () => direction.current], measure, { lazy: true });
 </script>
 
 <Part

@@ -1,4 +1,3 @@
-// The part contract, on Toolbar's parts.
 import { Toolbar } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import ToolbarWrapper from "./fixtures/toolbar-wrapper.svelte";

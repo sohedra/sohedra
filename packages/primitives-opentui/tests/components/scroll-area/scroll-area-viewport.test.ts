@@ -1,63 +1,111 @@
-// ScrollArea.Viewport in the terminal: the wheel and the keys scroll its scrollbox, whose offset becomes
-// the edges that overflow; Tab stops at it only while there is something to scroll.
 import { describe, expect, it } from "vitest";
 
-import { drawnText } from "../../kit/kit-app.js";
-import ScrollAreaDemo from "./fixtures/scroll-area-demo.svelte";
-
-async function draw(props: Record<string, unknown> = {}) {
-	const { setup, frame } = await drawnText(ScrollAreaDemo, props);
-	const lines = async () => (await frame()).split("\n");
-	return {
-		setup,
-		row: async () => (await lines())[0]!.slice(0, 6),
-		state: async () => (await lines()).at(-1),
-	};
-}
+import { drawScrollArea } from "../../kit/kit-scroll-area.js";
 
 describe("ScrollArea.Viewport", () => {
-	it("says which edges have more behind them, to the row", async () => {
-		const { setup, row, state } = await draw();
-		expect(await state()).toBe("hasOverflowY overflowYEnd");
-		await setup.mockMouse.scroll(1, 1, "down");
-		expect(await row()).toBe("line 1");
-		expect(await state()).toContain("overflowYStart overflowYEnd");
-		setup.renderer.root.findDescendantById("viewport")!.focus();
-		setup.mockInput.pressKey("END");
-		expect(await row()).toBe("line 8");
-		expect(await state()).not.toContain("overflowYEnd");
+	it("scrolls its content by the wheel, as far as it goes", async () => {
+		const { wheel, rows } = await drawScrollArea();
+		expect(rows()).toEqual(["line 0", "line 1", "line 2", "line 3"]);
+		await wheel("viewport", "up");
+		expect(rows()[0]).toBe("line 0");
+		await wheel("viewport", "down");
+		expect(rows()[0]).toBe("line 1");
+		for (let turns = 0; turns < 12; turns++) {
+			await wheel("viewport", "down");
+		}
+		expect(rows()).toEqual(["line 8", "line 9", "line 10", "line 11"]);
 	});
 
-	it("shows that it scrolls", async () => {
-		const { setup, state } = await draw();
-		await setup.mockMouse.scroll(1, 1, "down");
-		expect(await state()).toContain("scrolling");
-	});
-
-	it("goes on showing it through a slow drag of the scrollbar", async () => {
-		const { setup, state } = await draw();
-		await setup.mockMouse.pressDown(59, 0);
-		await setup.mockMouse.moveTo(59, 1);
-		await new Promise((resolve) => setTimeout(resolve, 600));
-		expect(await state()).not.toContain("scrolling");
-		await setup.mockMouse.moveTo(59, 3);
-		expect(await state()).toContain("scrolling");
-		await setup.mockMouse.release(59, 3);
+	it("scrolls by the keys while it has the focus", async () => {
+		const { focus, press, rows } = await drawScrollArea();
+		await press("Down");
+		expect(rows()[0]).toBe("line 0");
+		await focus("viewport");
+		await press("Down");
+		expect(rows()[0]).toBe("line 1");
+		await press("PageDown");
+		expect(rows()[0]).toBe("line 3");
+		await press("End");
+		expect(rows()[0]).toBe("line 8");
+		await press("PageUp");
+		await press("Up");
+		expect(rows()[0]).toBe("line 5");
+		await press("Home");
+		expect(rows()[0]).toBe("line 0");
 	});
 
 	it("is a stop for Tab only while something overflows, and keeps the focus it has", async () => {
-		const { setup, state } = await draw();
-		const { renderer, mockInput } = setup;
-		const more = renderer.root.findDescendantById("more")!;
-		mockInput.pressTab();
-		await state();
-		expect(renderer.currentFocusedRenderable?.id).toBe("viewport");
-		await setup.mockMouse.click(more.x, more.y);
-		expect(await state()).toBe("nothing");
-		expect(renderer.currentFocusedRenderable?.id).toBe("viewport");
-		renderer.currentFocusedRenderable!.blur();
-		mockInput.pressTab();
-		await state();
-		expect(renderer.currentFocusedRenderable).toBeNull();
+		const { focus, press, focused, props, act } = await drawScrollArea();
+		await focus("before");
+		await press("Tab");
+		expect(focused()).toBe("viewport");
+		props.rows = 3;
+		await act();
+		expect(focused()).toBe("viewport");
+		await press("Tab");
+		expect(focused()).toBe("after");
+		await press("Tab", { shift: true });
+		expect(focused()).toBe("before");
+	});
+
+	it("shows the control Tab goes to, in both directions", async () => {
+		const { focus, press, focused, rows } = await drawScrollArea({ controls: true });
+		await focus("open 1");
+		await press("Tab");
+		expect(focused()).toBe("open 2");
+		expect(rows()).toEqual(["line 1", "Open 1", "line 2", "Open 2"]);
+		await focus("after");
+		await press("Tab", { shift: true });
+		expect(focused()).toBe("note");
+		expect(rows().slice(0, 3)).toEqual(["Open 10", "line 11", "Open 11"]);
+	});
+
+	it("leaves the keys to a text field in it", async () => {
+		const { focus, type, press, textIn, box } = await drawScrollArea({ controls: true });
+		await focus("note");
+		await type("jk");
+		await press("Home");
+		expect(textIn("note")).toBe("jk");
+		expect(box().scrollTop).toBe(0);
+	});
+
+	it("scrolls where the app says, and its bar shows it", async () => {
+		const { act, box, rows, screen } = await drawScrollArea();
+		const bar = () => screen().slice(1, 5);
+		const atTop = bar().map((line) => line.slice(24));
+		await act(() => box().scrollTo(5));
+		expect(rows()[0]).toBe("line 5");
+		await act(() => box().scrollChildIntoView("content", { align: "end" }));
+		expect(rows()[0]).toBe("line 8");
+		expect(bar().map((line) => line.slice(24))).not.toEqual(atTop);
+	});
+
+	it("scrolls sideways with scrollX", async () => {
+		const { focus, press, wheel, box, state } = await drawScrollArea({
+			columns: 60,
+			rows: 2,
+			viewport: { scrollX: true },
+		});
+		expect(state()).toEqual(["hasOverflowX", "overflowXEnd"]);
+		await focus("viewport");
+		await press("Right");
+		const { scrollLeft } = box();
+		expect(scrollLeft).toBeGreaterThan(0);
+		await wheel("viewport", "right");
+		expect(box().scrollLeft).toBeGreaterThan(scrollLeft);
+		expect(state()).toEqual(["scrolling", "hasOverflowX", "overflowXStart", "overflowXEnd"]);
+	});
+
+	it("scrolls the area inside first, and itself once that is at its end", async () => {
+		const { wheel, boxOf, box, state } = await drawScrollArea({ inner: true });
+		const [, top] = boxOf("inner");
+		await wheel("inner", "down");
+		await wheel("inner", "down");
+		expect([box("inner").scrollTop, box().scrollTop]).toEqual([2, 0]);
+		expect(state("inner state")).toContain("scrolling");
+		expect(state()).not.toContain("scrolling");
+		await wheel("inner", "down");
+		expect([box("inner").scrollTop, box().scrollTop]).toEqual([2, 1]);
+		expect(boxOf("inner")[1]).toBe(top - 1);
 	});
 });
