@@ -1,0 +1,28 @@
+// Tooltip's public namespace and types.
+export * as Tooltip from "./tooltip-parts.js";
+export type {
+	TooltipArrowProps,
+	TooltipArrowState,
+	TooltipHandle,
+	TooltipInstantType,
+	TooltipPopupProps,
+	TooltipPopupState,
+	TooltipPortalProps,
+	TooltipPortalState,
+	TooltipPositionerProps,
+	TooltipPositionerState,
+	TooltipProviderProps,
+	TooltipProviderState,
+	TooltipRootActions,
+	TooltipRootChangeEventDetails,
+	TooltipRootChangeEventReason,
+	TooltipRootComponent,
+	TooltipRootProps,
+	TooltipRootState,
+	TooltipTrackCursorAxis,
+	TooltipTriggerComponent,
+	TooltipTriggerProps,
+	TooltipTriggerState,
+	TooltipViewportProps,
+	TooltipViewportState,
+} from "./tooltip-types.js";

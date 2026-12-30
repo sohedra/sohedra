@@ -1,0 +1,36 @@
+// Dialog's public namespace, types and classes.
+export {
+	DialogBackdropClasses,
+	DialogCloseClasses,
+	DialogPopupClasses,
+	DialogPopupCssVariables,
+	DialogTriggerClasses,
+	DialogViewportClasses,
+} from "./dialog-attributes.js";
+export * as Dialog from "./dialog-parts.js";
+export type {
+	DialogBackdropProps,
+	DialogBackdropState,
+	DialogCloseProps,
+	DialogCloseState,
+	DialogDescriptionProps,
+	DialogDescriptionState,
+	DialogHandle,
+	DialogPopupProps,
+	DialogPopupState,
+	DialogPortalProps,
+	DialogPortalState,
+	DialogRootActions,
+	DialogRootChangeEventDetails,
+	DialogRootChangeEventReason,
+	DialogRootComponent,
+	DialogRootProps,
+	DialogRootState,
+	DialogTitleProps,
+	DialogTitleState,
+	DialogTriggerComponent,
+	DialogTriggerProps,
+	DialogTriggerState,
+	DialogViewportProps,
+	DialogViewportState,
+} from "./dialog-types.js";

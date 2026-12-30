@@ -38,6 +38,11 @@
 			"svelte": "./src/components/accordion/index.ts",
 			"default": "./src/components/accordion/index.ts"
 		},
+		"./alert-dialog": {
+			"types": "./src/components/alert-dialog/index.ts",
+			"svelte": "./src/components/alert-dialog/index.ts",
+			"default": "./src/components/alert-dialog/index.ts"
+		},
 		"./avatar": {
 			"types": "./src/components/avatar/index.ts",
 			"svelte": "./src/components/avatar/index.ts",
@@ -63,10 +68,20 @@
 			"svelte": "./src/components/collapsible/index.ts",
 			"default": "./src/components/collapsible/index.ts"
 		},
+		"./dialog": {
+			"types": "./src/components/dialog/index.ts",
+			"svelte": "./src/components/dialog/index.ts",
+			"default": "./src/components/dialog/index.ts"
+		},
 		"./direction-provider": {
 			"types": "./src/components/direction-provider/index.ts",
 			"svelte": "./src/components/direction-provider/index.ts",
 			"default": "./src/components/direction-provider/index.ts"
+		},
+		"./drawer": {
+			"types": "./src/components/drawer/index.ts",
+			"svelte": "./src/components/drawer/index.ts",
+			"default": "./src/components/drawer/index.ts"
 		},
 		"./field": {
 			"types": "./src/components/field/index.ts",
@@ -153,6 +168,11 @@
 			"svelte": "./src/components/tabs/index.ts",
 			"default": "./src/components/tabs/index.ts"
 		},
+		"./toast": {
+			"types": "./src/components/toast/index.ts",
+			"svelte": "./src/components/toast/index.ts",
+			"default": "./src/components/toast/index.ts"
+		},
 		"./toggle": {
 			"types": "./src/components/toggle/index.ts",
 			"svelte": "./src/components/toggle/index.ts",
@@ -167,6 +187,11 @@
 			"types": "./src/components/toolbar/index.ts",
 			"svelte": "./src/components/toolbar/index.ts",
 			"default": "./src/components/toolbar/index.ts"
+		},
+		"./tooltip": {
+			"types": "./src/components/tooltip/index.ts",
+			"svelte": "./src/components/tooltip/index.ts",
+			"default": "./src/components/tooltip/index.ts"
 		}
 	},
 	"publishConfig": {
@@ -180,6 +205,11 @@
 				"types": "./dist/types/components/accordion/index.d.ts",
 				"svelte": "./dist/src/components/accordion/index.js",
 				"default": "./dist/src/components/accordion/index.js"
+			},
+			"./alert-dialog": {
+				"types": "./dist/types/components/alert-dialog/index.d.ts",
+				"svelte": "./dist/src/components/alert-dialog/index.js",
+				"default": "./dist/src/components/alert-dialog/index.js"
 			},
 			"./avatar": {
 				"types": "./dist/types/components/avatar/index.d.ts",
@@ -206,10 +236,20 @@
 				"svelte": "./dist/src/components/collapsible/index.js",
 				"default": "./dist/src/components/collapsible/index.js"
 			},
+			"./dialog": {
+				"types": "./dist/types/components/dialog/index.d.ts",
+				"svelte": "./dist/src/components/dialog/index.js",
+				"default": "./dist/src/components/dialog/index.js"
+			},
 			"./direction-provider": {
 				"types": "./dist/types/components/direction-provider/index.d.ts",
 				"svelte": "./dist/src/components/direction-provider/index.js",
 				"default": "./dist/src/components/direction-provider/index.js"
+			},
+			"./drawer": {
+				"types": "./dist/types/components/drawer/index.d.ts",
+				"svelte": "./dist/src/components/drawer/index.js",
+				"default": "./dist/src/components/drawer/index.js"
 			},
 			"./field": {
 				"types": "./dist/types/components/field/index.d.ts",
@@ -296,6 +336,11 @@
 				"svelte": "./dist/src/components/tabs/index.js",
 				"default": "./dist/src/components/tabs/index.js"
 			},
+			"./toast": {
+				"types": "./dist/types/components/toast/index.d.ts",
+				"svelte": "./dist/src/components/toast/index.js",
+				"default": "./dist/src/components/toast/index.js"
+			},
 			"./toggle": {
 				"types": "./dist/types/components/toggle/index.d.ts",
 				"svelte": "./dist/src/components/toggle/index.js",
@@ -310,6 +355,11 @@
 				"types": "./dist/types/components/toolbar/index.d.ts",
 				"svelte": "./dist/src/components/toolbar/index.js",
 				"default": "./dist/src/components/toolbar/index.js"
+			},
+			"./tooltip": {
+				"types": "./dist/types/components/tooltip/index.d.ts",
+				"svelte": "./dist/src/components/tooltip/index.js",
+				"default": "./dist/src/components/tooltip/index.js"
 			}
 		},
 		"access": "public"
