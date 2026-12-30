@@ -14,7 +14,7 @@
 			},
 		},
 
-		// Which folder of the binding may import which (the table in this package's ARCHITECTURE.md).
+		// Which folder of the binding may import which.
 		// May import: nothing of the binding, nor OpenTUI (native code the build must not load) nor Svelte
 		{
 			"files": ["src/shared/**"],

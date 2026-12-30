@@ -1,219 +1,209 @@
 # @sohedra/lynx-polyfill
 
-The web's standard APIs and the language through ES2025, on both of [Lynx](https://lynxjs.org)'s
-threads. Lynx's engine, PrimJS, and lynx-core lack much of what web code expects: `URL` that parses,
-`TextEncoder`, streams, a standard `fetch`, `AbortSignal.timeout`, `Array.prototype.at`. This
-package fills them, so the code you write and the libraries you install run as they do in a browser.
-It imports no framework. Its imports resolve by thread, so the build must resolve the main thread's
-imports with the `worker` export condition: Sohedra's build does; an app built otherwise
-(ReactLynx's included, which is untested) must add it, or its main thread loads the background's
-fills.
+Web APIs and modern JavaScript for [Lynx](https://lynxjs.org) apps.
 
-Each fill installs only where the thread lacks the global or gets it wrong, and never replaces one
-that works: on an iOS app whose background thread runs on JavaScriptCore, most fills step aside.
+Lynx's JavaScript engine, PrimJS, is missing a lot of what web code expects: a `URL` that parses,
+`TextEncoder`, streams, a standard `fetch`, `AbortSignal.timeout`, `Array.prototype.at`. This
+package adds them on both of Lynx's threads, and the language features go up to ES2025. Your code
+and the libraries you install can then use them as they would in a browser.
+
+A fill is only installed where the global is missing or behaves wrong. Anything that already works
+stays as it is. On an iOS app whose background thread runs on JavaScriptCore, most fills aren't
+needed and don't install.
 
 ## Use
 
-Import the package in the first line of your app's entry, before any module that uses what it fills:
+Import the package on the first line of your app's entry, before anything that needs it:
 
 ```ts
 import "@sohedra/lynx-polyfill";
 ```
 
-That installs the baseline on each thread. To install less, import only the fills you use; each
-import installs its fill and what that fill sits on:
+That installs the baseline on each thread. To install less, import only the fills you use. Each one
+brings what it depends on:
 
 ```ts
 import "@sohedra/lynx-polyfill/url";
 import "@sohedra/lynx-polyfill/fetch";
 ```
 
-Each import resolves by thread, through the `worker` export condition on the main thread: there it
-installs that thread's part (the main thread gets no streams and no working `fetch`, which run on
-the background). An import of a background-only fill does nothing on the main thread, so a module
-both threads load can name it.
+You can import any fill in a module that both threads load. A fill that only works on the background
+thread does nothing on the main thread. The exception is `/fetch`, which installs a `fetch` that
+throws there.
 
-When your code reads a global that no import put there, Sohedra's report names the import that fills
-it: `The global \`URL\` is not defined: … Import "@sohedra/lynx-polyfill/url" …`.
+### Without Sohedra's build
 
-## Types
+The package doesn't depend on a framework, but your build must resolve the main thread's imports
+with the `worker` export condition. Sohedra's build does this for you. Without it, the main thread
+loads the background's fills. ReactLynx needs this too, and we haven't tested the package with it.
 
-Each import brings the types of the globals it installs: after
-`import "@sohedra/lynx-polyfill/url"`, `URL` and `URLSearchParams` type-check, and without an import
-that installs them they are a type error, as they would be on the device. The types are TypeScript's
-own for the web without the DOM (`lib.webworker.d.ts`), cut to what the package fills, so your
-tsconfig needs no `"DOM"` in `lib`. They name each global as the standard has it: what a fill leaves
-out is under [Known limits](#known-limits). The language's types come from your tsconfig's `lib`.
-The interfaces those globals name are known after any import, as types only: after
-`import "@sohedra/lynx-polyfill/abort"`, `let url: URL` type-checks and `new URL(…)` does not.
+### Names to read from `globalThis`
 
-With the DOM's types or Node's (`@types/node`) in the same check, both declare some of the same
-globals: keep `skipLibCheck` on, as Sohedra's base tsconfig has it, which leaves their declarations
-to them; with it off, TypeScript reports the duplicates in the declaration files. With Node's types,
-the timers answer Node's `NodeJS.Timeout`, not a number.
+On the background thread, Lynx wraps your code in a function with its own `self`, `navigator`,
+`fetch` and `Promise`. Those hide the globals this package installs, in Sohedra apps too:
+
+- `self` and `navigator` are `undefined`. Use `globalThis.self` and `globalThis.navigator`.
+- `fetch` is Lynx's own. Use `globalThis.fetch` to get this package's.
+- `Promise` is Lynx's own. Use `globalThis.Promise` to get the engine's. `/language` adds `any`,
+  `allSettled`, `withResolvers`, `try` and a working `finally` to Lynx's, but it has no
+  `Symbol.species`, and a subclass's `then` returns the base `Promise`.
 
 ## What each import fills
 
-| Import              | Fills                                                                                                                                                                                                                                                                                                                              | Threads                                                                                                                                   |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `.` (the baseline)  | Everything below except the experimental fills and the heavy language fills, and `queueMicrotask`, `self`, `navigator` (`userAgent`: `Lynx/4.2 (Android)`), the timers on the global object and `console.trace`/`assert`                                                                                                           | both                                                                                                                                      |
-| `/language`         | The language through ES2025 that PrimJS lacks or gets wrong: `at`, `findLast`, `toSorted` and the rest, `Object.hasOwn`, `Object.groupBy`, `replaceAll`, `isWellFormed`, `Error` `cause`, `RegExp.escape`, the `Promise` statics, and fixes to `Object.getOwnPropertyDescriptor`, `Reflect.apply`, `matchAll` and `BigInt.asUintN` | both; on the background also lynx-core's `Promise`                                                                                        |
-| `/events`           | `Event`, `EventTarget`, `CustomEvent`, `DOMException`, and the global object as an `EventTarget`: `ErrorEvent`, `PromiseRejectionEvent`, `reportError`, `addEventListener`, `onerror`                                                                                                                                              | both                                                                                                                                      |
-| `/abort`            | `AbortController`, `AbortSignal` with `timeout`, `any`, `abort`, `throwIfAborted`                                                                                                                                                                                                                                                  | both                                                                                                                                      |
-| `/base64`           | `atob`, `btoa`                                                                                                                                                                                                                                                                                                                     | both                                                                                                                                      |
-| `/structured-clone` | `structuredClone`, with `DataCloneError`                                                                                                                                                                                                                                                                                           | both                                                                                                                                      |
-| `/encoding`         | `TextEncoder`, `TextDecoder` (UTF-8)                                                                                                                                                                                                                                                                                               | both                                                                                                                                      |
-| `/url`              | `URL`, `URLSearchParams`                                                                                                                                                                                                                                                                                                           | both                                                                                                                                      |
-| `/performance`      | `performance`, `Performance`, User Timing's marks and measures                                                                                                                                                                                                                                                                     | both                                                                                                                                      |
-| `/streams`          | `ReadableStream` (with BYOB readers, `from` and async iteration), `WritableStream`, `TransformStream`, their readers, controllers and queuing strategies, `TextEncoderStream`, `TextDecoderStream`                                                                                                                                 | background                                                                                                                                |
-| `/fetch`            | `fetch`, `Headers`, `Request`, `Response`, `Blob`, `File`, `FormData`                                                                                                                                                                                                                                                              | background; the main thread gets `Headers`, `Request`, `Response` (with `TextEncoder`, `TextDecoder` and `URL`) and a `fetch` that throws |
-| `/event-source`     | `EventSource` (experimental), over `fetch`                                                                                                                                                                                                                                                                                         | background                                                                                                                                |
-| `/compression`      | `CompressionStream`, `DecompressionStream`: gzip, deflate, deflate-raw (experimental)                                                                                                                                                                                                                                              | background                                                                                                                                |
-| `/url-pattern`      | `URLPattern` (experimental)                                                                                                                                                                                                                                                                                                        | both                                                                                                                                      |
-| `/messaging`        | `MessageChannel`, `MessagePort`, `MessageEvent`, within one thread (experimental)                                                                                                                                                                                                                                                  | both                                                                                                                                      |
-| `/iterator-helpers` | ES2025's `Iterator` and its helpers (`map`, `filter`, `take`, `drop`, `flatMap`, `reduce`, `toArray`…)                                                                                                                                                                                                                             | both                                                                                                                                      |
-| `/set-methods`      | ES2025's `Set` methods (`union`, `intersection`, `difference`…)                                                                                                                                                                                                                                                                    | both                                                                                                                                      |
-| `/float16`          | `Math.f16round`, `DataView`'s `getFloat16` and `setFloat16`                                                                                                                                                                                                                                                                        | both                                                                                                                                      |
-| `/normalize`        | `String.prototype.normalize`                                                                                                                                                                                                                                                                                                       | both                                                                                                                                      |
+| Import              | Fills                                                                                                                                                                                                                                                                                                                            | Threads                                                                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `.` (the baseline)  | Everything below except the experimental and the large language fills. Also `queueMicrotask`, `self`, `navigator` (`userAgent`: `Lynx/4.2 (Android)`), the timers on the global object and `console.trace`/`assert`                                                                                                              | both                                                                                                                             |
+| `/language`         | What PrimJS lacks or gets wrong in the language through ES2025, such as `at`, `findLast`, `toSorted`, `Object.hasOwn`, `Object.groupBy`, `replaceAll`, `isWellFormed`, `Error` `cause`, `RegExp.escape`, the `Promise` statics, and fixes to `Object.getOwnPropertyDescriptor`, `Reflect.apply`, `matchAll` and `BigInt.asUintN` | both; on the background also lynx-core's `Promise`                                                                               |
+| `/events`           | `Event`, `EventTarget`, `CustomEvent`, `DOMException`, and the global object as an `EventTarget`: `ErrorEvent`, `PromiseRejectionEvent`, `reportError`, `addEventListener`, `onerror`                                                                                                                                            | both                                                                                                                             |
+| `/abort`            | `AbortController`, `AbortSignal` with `timeout`, `any`, `abort`, `throwIfAborted`                                                                                                                                                                                                                                                | both                                                                                                                             |
+| `/base64`           | `atob`, `btoa`                                                                                                                                                                                                                                                                                                                   | both                                                                                                                             |
+| `/structured-clone` | `structuredClone`, with `DataCloneError`                                                                                                                                                                                                                                                                                         | both                                                                                                                             |
+| `/encoding`         | `TextEncoder`, `TextDecoder` (UTF-8)                                                                                                                                                                                                                                                                                             | both                                                                                                                             |
+| `/url`              | `URL`, `URLSearchParams`                                                                                                                                                                                                                                                                                                         | both                                                                                                                             |
+| `/performance`      | `performance`, `Performance`, User Timing's marks and measures                                                                                                                                                                                                                                                                   | both                                                                                                                             |
+| `/streams`          | `ReadableStream` (with BYOB readers, `from` and async iteration), `WritableStream`, `TransformStream`, their readers, controllers and queuing strategies, `TextEncoderStream`, `TextDecoderStream`                                                                                                                               | background                                                                                                                       |
+| `/fetch`            | `fetch`, `Headers`, `Request`, `Response`, `Blob`, `File`, `FormData`                                                                                                                                                                                                                                                            | background; the main thread gets `Headers`, `Request`, `Response`, `TextEncoder`, `TextDecoder`, `URL` and a `fetch` that throws |
+| `/event-source`     | `EventSource` (experimental)                                                                                                                                                                                                                                                                                                     | background                                                                                                                       |
+| `/compression`      | `CompressionStream`, `DecompressionStream`: gzip, deflate, deflate-raw (experimental)                                                                                                                                                                                                                                            | background                                                                                                                       |
+| `/url-pattern`      | `URLPattern` (experimental)                                                                                                                                                                                                                                                                                                      | both                                                                                                                             |
+| `/messaging`        | `MessageChannel`, `MessagePort`, `MessageEvent`, within one thread (experimental)                                                                                                                                                                                                                                                | both                                                                                                                             |
+| `/iterator-helpers` | ES2025's `Iterator` and its helpers (`map`, `filter`, `take`, `drop`, `flatMap`, `reduce`, `toArray`…)                                                                                                                                                                                                                           | both                                                                                                                             |
+| `/set-methods`      | ES2025's `Set` methods (`union`, `intersection`, `difference`…)                                                                                                                                                                                                                                                                  | both                                                                                                                             |
+| `/float16`          | `Math.f16round`, `DataView`'s `getFloat16` and `setFloat16`                                                                                                                                                                                                                                                                      | both                                                                                                                             |
+| `/normalize`        | `String.prototype.normalize`                                                                                                                                                                                                                                                                                                     | both                                                                                                                             |
 
-The heavy language fills (`/iterator-helpers`, `/set-methods`, `/float16`, `/normalize`) are not in
-the baseline for their size: import them when your code or a library uses them.
+The large language fills (`/iterator-helpers`, `/set-methods`, `/float16`, `/normalize`) aren't in
+the baseline because of their size. Import them when your code or a library needs them.
 
-The baseline costs about 70 KB gzip (228 KB minified) on the background and about 52 KB gzip (152 KB
-minified) on the main thread. Each import's size, per thread, is a budget in the package's tests
-(`tests/package/entries.test.ts`).
+The baseline adds about 70 KB gzip (228 KB minified) on the background and about 52 KB gzip (152 KB
+minified) on the main thread. Most globals load their fill the first time you read them.
 
-## How a fill installs
+You can still replace any filled global with your own.
 
-- **Only where needed.** A fill checks the thread's global, or its behavior, before it installs: a
-  missing global, or one that fails a check of what the standard says (PrimJS's `matchAll`,
-  lynx-core's `URL` and `ReadableStream`), gets the fill; one that works stays.
-- **Writable and configurable,** as WinterTC's global scope allows: your code can put its own in
-  place.
-- **Lazy where it can be.** Most globals are getters that load their fill the first time they are
-  read. What other code needs before it runs (`queueMicrotask`, `DOMException`, the events, the
-  language's methods) installs at once.
+## Types
+
+Each import also adds the types of the globals it installs. After
+`import "@sohedra/lynx-polyfill/url"`, `URL` and `URLSearchParams` type-check. Without it, using
+them is a type error.
+
+You don't need `"DOM"` in your tsconfig's `lib`. Types for language features, such as `toSorted`,
+still come from `lib`.
+
+The types describe the full standard, so they can include things a fill leaves out. Those are listed
+under [Known limits](#known-limits). An import may also let you use a related name as a type only:
+after `import "@sohedra/lynx-polyfill/abort"`, `let url: URL` type-checks and `new URL(…)` does not.
+
+If your project also includes the DOM's or Node's types (`@types/node`), keep `skipLibCheck` on, as
+Sohedra's base tsconfig does. Otherwise TypeScript reports duplicate declarations. With Node's
+types, timers return `NodeJS.Timeout` instead of a number.
 
 ## Errors
 
-What a fill catches (a listener's throw, a callback's, `reportError`) is reported as the web reports
-an exception: an `error` event on the global object, an `ErrorEvent` with the thrown value as its
-`error`. Call `preventDefault()` on it to handle it yourself; otherwise the package reports it into
-Lynx with `lynx.reportError`, which LogBox shows.
+When an event listener or a `queueMicrotask` callback throws, or you call `reportError`, the package
+fires an `error` event on the global object, as a browser does. The event is an `ErrorEvent` with
+the thrown value as its `error`. Call `preventDefault()` on it to handle the error yourself.
+Otherwise it goes to `lynx.reportError` and shows in LogBox.
 
-A framework hears these errors the same way: Sohedra's binding listens for `error` on the global
-object and sends each to your page's `onError`. The package imports no framework.
-
-There are no `onunhandledrejection` and `onrejectionhandled` handlers: neither of Lynx's threads
-tells JavaScript about a rejection nobody handled (lynx-core sends the background's to the host
-app), and WinterTC says a runtime that can't fire those events must not offer them.
+There is no `onunhandledrejection` or `onrejectionhandled`, because Lynx doesn't tell JavaScript
+about unhandled rejections. On the background thread, they go to the host app instead.
 
 ## Experimental fills
 
-`EventSource`, `CompressionStream` and `DecompressionStream`, `URLPattern`, and the `MessageChannel`
-family are experimental: they may change in any minor release, and their web platform tests do not
-all pass on PrimJS yet. In a development build, the first read of one of their globals warns once,
-into LogBox. Each becomes stable, with no change to your code, once its tests pass on PrimJS and on
-an Android and an iOS device.
+`EventSource`, `CompressionStream`, `DecompressionStream`, `URLPattern` and the `MessageChannel`
+family are experimental. They may change in any minor release, and they don't pass all of their web
+platform tests on PrimJS yet. In a development build, LogBox warns the first time you use each one.
 
 ## Streaming a response's body
 
-By default, Lynx reads a response's whole body before `fetch`'s `response.body` gives its first
-chunk. For a body that arrives over time (a large download you show progress for, an AI model's
-tokens, `EventSource`'s events, which arrive only as they come), turn on the page config's
-`enableFetchAPIStandardStreaming`. In Sohedra's build, that is the plugin's `pageConfig` option:
+By default, Lynx reads the whole response before `response.body` gives you its first chunk. To get
+chunks as they arrive, for example to show download progress, print an AI model's tokens or receive
+`EventSource` events, turn on `enableFetchAPIStandardStreaming` in the page config. In a Sohedra
+app, add `pluginLynxConfig` from `@lynx-js/config-rsbuild-plugin` after Sohedra's plugin:
 
 ```ts
-pluginSvelteLynx({ pageConfig: { enableFetchAPIStandardStreaming: true } });
+plugins: [pluginSvelteLynx(), pluginLynxConfig({ enableFetchAPIStandardStreaming: true })],
 ```
 
-With it on, Lynx hands each chunk to `response.body` as it arrives. It is off by default because it
-changes lynx-core's own `fetch` too: without this package's `/fetch`, a streamed response's
-`clone()` throws. This package's `fetch` reads the body either way.
+It's off by default because it also changes Lynx's own `fetch`: if you don't use this package's
+`/fetch`, calling `clone()` on a streamed response throws.
+
+On iOS, a streamed `text/plain` response is held back until 512 bytes have arrived or the body ends.
+AI SDK text streams are `text/plain`. To stream from the first byte, have your server send
+`X-Content-Type-Options: nosniff` or another content type, such as `text/event-stream` or
+`application/octet-stream`.
 
 ## What no fill gives
 
-| Global or feature                                                                         | Instead                                                                                                                                                                               |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `crypto`                                                                                  | For hashes, a library in plain JavaScript such as `@noble/hashes`. Lynx has no secure source of random numbers in JavaScript: make keys and tokens on a server or in a native module. |
-| `Intl`, and the locale methods (`toLocaleString`, `toLocaleDateString`, `localeCompare`…) | A library in plain JavaScript such as date-fns or dayjs. The locale methods give fixed English output.                                                                                |
-| `WebAssembly`                                                                             | Run that code on a server, or port it to JavaScript or a native module.                                                                                                               |
-| `WebSocket`                                                                               | A native module of the host app that gives a socket, or a server that sends events over `fetch` (`/event-source`).                                                                    |
-| `matchMedia`                                                                              | The global `SystemInfo` (`pixelWidth`, `pixelHeight`, `pixelRatio`).                                                                                                                  |
-| `localStorage`                                                                            | A native storage module of the host app.                                                                                                                                              |
-| `fetch` on the main thread                                                                | Call it on the background: in an effect or an event handler, or hand the call over from a main-thread function.                                                                       |
-| `Float16Array`                                                                            | A typed array's elements need the engine: use `Math.f16round` with a `Uint16Array` and `DataView`'s float16 methods.                                                                  |
-| Resizable `ArrayBuffer`, `transfer` and `detached`, `Atomics`, symbols as `WeakMap` keys  | Not fillable in JavaScript.                                                                                                                                                           |
-| RegExp's `v` and `d` flags, modifiers (`(?i:…)`) and duplicate named groups               | PrimJS refuses them; Sohedra's build stops at each literal with what to write instead, and a development build warns at each `RegExp` call that makes one.                            |
-| `\-` in a character class of a `/u` RegExp                                                | PrimJS refuses it; Sohedra's build stops at each literal with what to write instead, and a development build warns at each `RegExp` call that makes one.                              |
+| Global or feature                                                                         | What to do instead                                                                                                                                                                           |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `crypto`                                                                                  | For hashes, use a plain JavaScript library such as `@noble/hashes`. Lynx has no secure random numbers in JavaScript, so make keys and tokens on a server or in a native module.              |
+| `Intl`, and the locale methods (`toLocaleString`, `toLocaleDateString`, `localeCompare`…) | Use a plain JavaScript library such as date-fns or dayjs. The locale methods give fixed English output.                                                                                      |
+| `WebAssembly`                                                                             | Run that code on a server, or port it to JavaScript or a native module.                                                                                                                      |
+| `WebSocket`                                                                               | Use a native module in the host app that provides a socket, or have your server send events and read them with `/event-source`.                                                              |
+| `matchMedia`                                                                              | Read the global `SystemInfo` (`pixelWidth`, `pixelHeight`, `pixelRatio`).                                                                                                                    |
+| `localStorage`                                                                            | Use a native storage module in the host app.                                                                                                                                                 |
+| `fetch` on the main thread                                                                | Call it on the background, in an effect or an event handler, or hand the call over from a main-thread function.                                                                              |
+| `Float16Array`                                                                            | Use `Math.f16round` with a `Uint16Array` and `DataView`'s float16 methods.                                                                                                                   |
+| Resizable `ArrayBuffer`, `transfer` and `detached`, `Atomics`, symbols as `WeakMap` keys  | None. These need support in the engine.                                                                                                                                                      |
+| RegExp's `v` and `d` flags, modifiers (`(?i:…)`) and duplicate named groups               | PrimJS rejects them. Sohedra's build converts modifiers and duplicate named groups in regular expression literals. It doesn't convert the `v` and `d` flags, or anything in a `RegExp` call. |
+| `\-` in a character class of a `/u` RegExp                                                | PrimJS rejects it. Write `\x2d`. Sohedra's build does this for you in literals.                                                                                                              |
 
 ## Known limits
 
-- **`fetch`**: redirects are the native module's, so `redirected` is always `false` and `redirect`
-  does nothing; CORS, credentials, the cache and `keepalive` mean nothing outside a browser; an
-  upload is read whole before it is sent. A response's body arrives whole unless the page streams it
-  (see [Streaming a response's body](#streaming-a-responses-body)).
-- **Streaming on iOS**: a streamed response whose `Content-Type` is `text/plain` is held back until
-  512 bytes have arrived or the body ends, as iOS reads them to guess the type. To stream it at
-  once, the server sends `X-Content-Type-Options: nosniff` or another type (`text/event-stream`,
-  `application/octet-stream`). AI SDK text streams are `text/plain`.
-- **Events**: an event's `target` on the global object is the global object's own target, and
-  `ErrorEvent` has no `filename`, `lineno` or `colno`. An event's `timeStamp` is the epoch's.
-- **`performance`**: the clock is `Date.now()`'s, in whole milliseconds, never going back; there is
-  no `PerformanceObserver`.
-- **`structuredClone`**: no `transfer`. A value nested deeper than the engine's stack fails as a
-  `DataCloneError`. An array's holes come back as `undefined` elements
-  (`1 in structuredClone([1, , 3])` is `true`), as in the bundled `@ungap/structured-clone`.
-- **`TextEncoder` and `TextDecoder`**: UTF-8 only; another label is a `RangeError`.
-- **`FormData`**: there is no form element to read from.
-- **`EventSource`**: no relative URL, as a thread has no document to resolve it against.
-- **`MessageChannel`**: within one thread; across Lynx's threads, use your framework's calls.
-- **`DecompressionStream`**: untrusted data is held to 64 MiB per stream (its output and a gzip
-  header's bytes), past which the stream errors with a `RangeError`; a gzip header longer than 64
-  KiB is refused with a `TypeError`.
-- **`URLPattern`**: a pattern you write with `\p{…}` fails at run time, as PrimJS has no Unicode
-  property tables. With `ignoreCase: true`, PrimJS's case-insensitive matching misses some case
-  foldings: `ΐ` (U+0390) doesn't match `ΐ` (U+1FD3), nor `ﬅ` (U+FB05) `ﬆ` (U+FB06).
-- **`String.prototype.normalize`**: Unicode's data as of 8.0.
-- **`self` and `navigator`** on the background are parameters of Lynx's script wrapper, bound to
-  `undefined`; Sohedra's build renames them so your code reads these. A build that doesn't reads
-  them as `globalThis.self` and `globalThis.navigator`.
-- **`fetch` on the background** is a parameter of Lynx's script wrapper too, bound to lynx-core's;
-  Sohedra's build points your code's `fetch` at this one.
-- **Unicode property escapes** (`\p{…}`) in a regular expression built at run time
-  (`new RegExp("\\p{L}", "u")`) fail: PrimJS has no Unicode property tables. Sohedra's build lowers
-  the ones written in your code.
-- **lynx-core's `Promise`** on the background, which Lynx's script wrapper names `Promise` in the
-  bundle and lynx-core's APIs (`lynx.fetch`) return, has no `Symbol.species`: `/language` gives it
-  `any`, `allSettled`, `withResolvers`, `try` and a working `finally` without it, and a subclass's
-  `then` still returns lynx-core's `Promise`. Sohedra's build points your code's `Promise` at the
-  engine's.
-- **`queueMicrotask` on the background** runs on `lynx.queueMicrotask`, which runs once the engine's
-  promise jobs are done: after the turn's promise reactions and `await` continuations, not among
-  them. Sohedra's binding puts its own first, on the engine's queue.
-- **PrimJS's `JSON`**: `JSON.parse` cuts a string at an escaped `\u0000` and refuses an escaped lone
-  surrogate (`"\ud800"`); `JSON.stringify` gives `"0"` for a number of magnitude `1e-15` or less,
-  doesn't throw on a `BigInt`, and goes through `Array.prototype`'s setters as it works, so a page
-  that sets one changes its output. No fill replaces `JSON` yet.
-- **PrimJS's `Object.assign`** copies a property that a getter on the source made non-enumerable
-  during the same copy, which the standard skips: after
-  `s = Object.defineProperty({}, "a", { enumerable: true, get() { Object.defineProperty(this, "b", { value: 3, enumerable: false }); } }); s.b = 2;`,
-  `Object.assign({}, s).b` is `3`, not `undefined`. It stays for speed: core-js's is 5 to 7.5 times
-  slower on PrimJS.
-- **A `Proxy`'s `ownKeys` order:** PrimJS moves the integer keys a trap returns to the front, so
-  with `ownKeys() { return ["b", "1", "a"]; }`, `Reflect.ownKeys(proxy)` gives `["1", "b", "a"]`.
-  `Object.keys`, `for…in`, spread, `Object.assign` and `JSON.stringify` of such a proxy follow that
-  order. It shows only when a trap lists integer keys after other keys.
-- **Pages of a `LynxGroup`** share one background realm: the first page's fills serve them all.
+### Web APIs
+
+- **`fetch`**: the native module follows redirects, so `redirected` is always `false` and `redirect`
+  does nothing. CORS, credentials, cache and `keepalive` options have no effect. An upload is read
+  whole before it's sent. A response arrives whole too, unless you
+  [turn on streaming](#streaming-a-responses-body).
+- **Events**: for an event on the global object, `target` isn't `globalThis` itself. `ErrorEvent`
+  has no `filename`, `lineno` or `colno`. `timeStamp` counts from the Unix epoch.
+- **`performance`**: times are whole milliseconds from `Date.now()`, and never go back. There is no
+  `PerformanceObserver`.
+- **`structuredClone`**: `transfer` isn't supported. Very deeply nested values fail with a
+  `DataCloneError`. Holes in an array become `undefined` elements, so
+  `1 in structuredClone([1, , 3])` is `true`.
+- **`TextEncoder` and `TextDecoder`**: UTF-8 only. Any other label throws a `RangeError`.
+- **`FormData`**: you can't create one from a form element.
+- **`EventSource`**: URLs must be absolute.
+- **`MessageChannel`**: works within one thread. To talk to the other thread, use your framework's
+  calls.
+- **`DecompressionStream`**: each stream is limited to 64 MiB of output, including the gzip header,
+  and errors with a `RangeError` past that. A gzip header longer than 64 KiB is refused with a
+  `TypeError`.
+- **`URLPattern`**: `\p{…}` in a pattern fails at run time. With `ignoreCase: true`, a few Unicode
+  characters don't match their other case forms, such as `ΐ` (U+0390) and `ΐ` (U+1FD3), or `ﬅ`
+  (U+FB05) and `ﬆ` (U+FB06).
+- **`queueMicrotask` on the background**: callbacks run after the turn's promise reactions and
+  `await` continuations, not in order with them.
+- **Pages in a `LynxGroup`**: they share one background thread environment, so the first page's
+  fills serve them all.
+
+### Language features
+
+- **`\p{…}` in regular expressions**: fails in one built at run time, such as
+  `new RegExp("\\p{L}", "u")`. Sohedra's build converts the ones written in your code.
+- **`String.prototype.normalize`**: uses Unicode 8.0 data.
+
+These are PrimJS bugs that the package doesn't fix:
+
+- **`JSON.parse`** cuts a string at an escaped `\u0000` and rejects an escaped lone surrogate
+  (`"\ud800"`).
+- **`JSON.stringify`** gives `"0"` for a number of magnitude `1e-15` or less and doesn't throw on a
+  `BigInt`. Setters on `Array.prototype` can change its output.
+- **`Object.assign`** copies a property even if a getter on the source made it non-enumerable during
+  the same copy. The standard skips it.
+- **A `Proxy`'s `ownKeys`**: integer keys move to the front. With
+  `ownKeys() { return ["b", "1", "a"]; }`, `Reflect.ownKeys(proxy)` gives `["1", "b", "a"]`.
+  `Object.keys`, `for…in`, spread, `Object.assign` and `JSON.stringify` follow the same order.
 
 ## Tested
 
-Each fill has unit tests in Node; the web platform tests (WPT) and test262 run on the PrimJS of the
-oldest and the newest Lynx this package supports, on both threads, built from source with the
-phone's flags (`pnpm -F @sohedra/lynx-polyfill test:primjs`). Every import runs on JavaScriptCore
-too, which must keep every built-in it has.
+The fills have unit tests in Node. They also run the web platform tests and test262 on PrimJS, on
+both threads, with the oldest and the newest Lynx version the package supports. To run those, use
+`pnpm -F @sohedra/lynx-polyfill test:primjs`. Every import is also tested on JavaScriptCore.
 
 ## License
 
-Apache-2.0. The npm packages it bundles, and TypeScript's declarations its types are written from,
-keep their own licenses; `NOTICE` lists them.
+Apache-2.0. The bundled npm packages and the TypeScript declarations the types are based on keep
+their own licenses, listed in `NOTICE`.
