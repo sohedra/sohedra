@@ -1,0 +1,79 @@
+import type {
+	ProgressIndicatorState,
+	ProgressLabelState,
+	ProgressRootState,
+	ProgressStatus,
+	ProgressTrackState,
+	ProgressValueState,
+} from "@sohedra/primitives-core/progress";
+import type { OpenTUIElements } from "@sohedra/svelte-opentui/elements";
+import type { Snippet } from "svelte";
+
+import type { SohedraComponentProps } from "../../foundation/kernel/index.js";
+
+export type {
+	ProgressIndicatorState,
+	ProgressLabelState,
+	ProgressRootState,
+	ProgressStatus,
+	ProgressTrackState,
+	ProgressValueState,
+};
+
+/** The props of Progress.Root. A terminal has no accessibility tree (`getAriaValueText`). */
+export interface ProgressRootProps extends SohedraComponentProps<
+	OpenTUIElements["box"],
+	ProgressRootState
+> {
+	/** Options to format the value. */
+	format?: Intl.NumberFormatOptions | undefined;
+	/**
+	 * The locale used by `Intl.NumberFormat` when formatting the value.
+	 * Defaults to the user's runtime locale.
+	 */
+	locale?: Intl.LocalesArgument | undefined;
+	/**
+	 * The maximum value.
+	 * @default 100
+	 */
+	max?: number | undefined;
+	/**
+	 * The minimum value.
+	 * @default 0
+	 */
+	min?: number | undefined;
+	/** The current value. The component is indeterminate when value is `null`. */
+	value: number | null;
+}
+
+/** The props of Progress.Track. */
+export interface ProgressTrackProps extends SohedraComponentProps<
+	OpenTUIElements["box"],
+	ProgressTrackState
+> {}
+
+/** The props of Progress.Indicator. */
+export interface ProgressIndicatorProps extends SohedraComponentProps<
+	OpenTUIElements["box"],
+	ProgressIndicatorState
+> {}
+
+/** The props of Progress.Value. */
+export interface ProgressValueProps extends Omit<
+	SohedraComponentProps<OpenTUIElements["text"], ProgressValueState>,
+	"children"
+> {
+	/**
+	 * Replaces the formatted value: receives it ("indeterminate" while indeterminate), the raw
+	 * value and the part's state.
+	 */
+	children?:
+		| Snippet<[{ formattedValue: string | null; value: number | null; state: ProgressValueState }]>
+		| undefined;
+}
+
+/** The props of Progress.Label. */
+export interface ProgressLabelProps extends SohedraComponentProps<
+	OpenTUIElements["box"],
+	ProgressLabelState
+> {}

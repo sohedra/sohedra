@@ -32,20 +32,50 @@
 			"svelte": "./src/index.ts",
 			"default": "./src/index.ts"
 		},
+		"./accordion": {
+			"types": "./src/components/accordion/index.ts",
+			"svelte": "./src/components/accordion/index.ts",
+			"default": "./src/components/accordion/index.ts"
+		},
+		"./avatar": {
+			"types": "./src/components/avatar/index.ts",
+			"svelte": "./src/components/avatar/index.ts",
+			"default": "./src/components/avatar/index.ts"
+		},
 		"./button": {
 			"types": "./src/components/button/index.ts",
 			"svelte": "./src/components/button/index.ts",
 			"default": "./src/components/button/index.ts"
+		},
+		"./collapsible": {
+			"types": "./src/components/collapsible/index.ts",
+			"svelte": "./src/components/collapsible/index.ts",
+			"default": "./src/components/collapsible/index.ts"
 		},
 		"./direction-provider": {
 			"types": "./src/components/direction-provider/index.ts",
 			"svelte": "./src/components/direction-provider/index.ts",
 			"default": "./src/components/direction-provider/index.ts"
 		},
+		"./meter": {
+			"types": "./src/components/meter/index.ts",
+			"svelte": "./src/components/meter/index.ts",
+			"default": "./src/components/meter/index.ts"
+		},
 		"./popover": {
 			"types": "./src/components/popover/index.ts",
 			"svelte": "./src/components/popover/index.ts",
 			"default": "./src/components/popover/index.ts"
+		},
+		"./progress": {
+			"types": "./src/components/progress/index.ts",
+			"svelte": "./src/components/progress/index.ts",
+			"default": "./src/components/progress/index.ts"
+		},
+		"./scroll-area": {
+			"types": "./src/components/scroll-area/index.ts",
+			"svelte": "./src/components/scroll-area/index.ts",
+			"default": "./src/components/scroll-area/index.ts"
 		},
 		"./separator": {
 			"types": "./src/components/separator/index.ts",
@@ -61,6 +91,21 @@
 			"types": "./src/components/tabs/index.ts",
 			"svelte": "./src/components/tabs/index.ts",
 			"default": "./src/components/tabs/index.ts"
+		},
+		"./toggle": {
+			"types": "./src/components/toggle/index.ts",
+			"svelte": "./src/components/toggle/index.ts",
+			"default": "./src/components/toggle/index.ts"
+		},
+		"./toggle-group": {
+			"types": "./src/components/toggle-group/index.ts",
+			"svelte": "./src/components/toggle-group/index.ts",
+			"default": "./src/components/toggle-group/index.ts"
+		},
+		"./toolbar": {
+			"types": "./src/components/toolbar/index.ts",
+			"svelte": "./src/components/toolbar/index.ts",
+			"default": "./src/components/toolbar/index.ts"
 		}
 	},
 	"publishConfig": {
@@ -70,20 +115,50 @@
 				"svelte": "./dist/src/index.js",
 				"default": "./dist/src/index.js"
 			},
+			"./accordion": {
+				"types": "./dist/types/components/accordion/index.d.ts",
+				"svelte": "./dist/src/components/accordion/index.js",
+				"default": "./dist/src/components/accordion/index.js"
+			},
+			"./avatar": {
+				"types": "./dist/types/components/avatar/index.d.ts",
+				"svelte": "./dist/src/components/avatar/index.js",
+				"default": "./dist/src/components/avatar/index.js"
+			},
 			"./button": {
 				"types": "./dist/types/components/button/index.d.ts",
 				"svelte": "./dist/src/components/button/index.js",
 				"default": "./dist/src/components/button/index.js"
+			},
+			"./collapsible": {
+				"types": "./dist/types/components/collapsible/index.d.ts",
+				"svelte": "./dist/src/components/collapsible/index.js",
+				"default": "./dist/src/components/collapsible/index.js"
 			},
 			"./direction-provider": {
 				"types": "./dist/types/components/direction-provider/index.d.ts",
 				"svelte": "./dist/src/components/direction-provider/index.js",
 				"default": "./dist/src/components/direction-provider/index.js"
 			},
+			"./meter": {
+				"types": "./dist/types/components/meter/index.d.ts",
+				"svelte": "./dist/src/components/meter/index.js",
+				"default": "./dist/src/components/meter/index.js"
+			},
 			"./popover": {
 				"types": "./dist/types/components/popover/index.d.ts",
 				"svelte": "./dist/src/components/popover/index.js",
 				"default": "./dist/src/components/popover/index.js"
+			},
+			"./progress": {
+				"types": "./dist/types/components/progress/index.d.ts",
+				"svelte": "./dist/src/components/progress/index.js",
+				"default": "./dist/src/components/progress/index.js"
+			},
+			"./scroll-area": {
+				"types": "./dist/types/components/scroll-area/index.d.ts",
+				"svelte": "./dist/src/components/scroll-area/index.js",
+				"default": "./dist/src/components/scroll-area/index.js"
 			},
 			"./separator": {
 				"types": "./dist/types/components/separator/index.d.ts",
@@ -99,6 +174,21 @@
 				"types": "./dist/types/components/tabs/index.d.ts",
 				"svelte": "./dist/src/components/tabs/index.js",
 				"default": "./dist/src/components/tabs/index.js"
+			},
+			"./toggle": {
+				"types": "./dist/types/components/toggle/index.d.ts",
+				"svelte": "./dist/src/components/toggle/index.js",
+				"default": "./dist/src/components/toggle/index.js"
+			},
+			"./toggle-group": {
+				"types": "./dist/types/components/toggle-group/index.d.ts",
+				"svelte": "./dist/src/components/toggle-group/index.js",
+				"default": "./dist/src/components/toggle-group/index.js"
+			},
+			"./toolbar": {
+				"types": "./dist/types/components/toolbar/index.d.ts",
+				"svelte": "./dist/src/components/toolbar/index.js",
+				"default": "./dist/src/components/toolbar/index.js"
 			}
 		},
 		"access": "public"
