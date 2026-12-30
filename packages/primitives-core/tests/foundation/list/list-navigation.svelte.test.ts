@@ -80,6 +80,7 @@ function setup(options: SetupOptions = {}) {
 			},
 			elements,
 			elementAt: (index) => (index == null || index < 0 ? null : (elements[index] ?? null)),
+			indexOf: (item) => elements.findIndex((other) => other === item),
 			facts: (index) => {
 				const item = items[index];
 				return item && itemFacts(item);

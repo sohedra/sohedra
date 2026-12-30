@@ -1,6 +1,7 @@
-import { hostApp } from "@sohedra/svelte-lynx/testing";
+import { fireEvent, hostApp } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it, vi } from "vitest";
 
+import { focusMoved } from "../../kit/kit-focus.js";
 import {
 	byId,
 	drawDesktop,
@@ -255,6 +256,44 @@ describe("Menu's keys once its items changed", () => {
 		expect(desktop.focused).toBe("popup");
 		await desktop.press("End");
 		expect([highlighted(), desktop.focused]).toEqual([["d"], "d"]);
+	});
+
+	it.each([
+		{ change: "an item came above it", names: ["new", "a", "b", "c"] },
+		{ change: "it went first", names: ["b", "a", "c"] },
+		{ change: "it went last", names: ["a", "c", "b"] },
+		{ change: "others came and went around it", names: ["d", "b", "e", "a"] },
+	])("stay on an item, and Enter picks it, once $change", async ({ names }) => {
+		const { desktop, rerender, log } = await drawDesktop({ entries: named("a", "b", "c") });
+		await desktop.press("Enter");
+		await later();
+		await desktop.press("ArrowDown");
+		expect(desktop.focused).toBe("b");
+		await rerender({ entries: named(...names) });
+		await layOutItems();
+		await later();
+		expect([highlighted(), desktop.focused]).toEqual([["b"], "b"]);
+		log.length = 0;
+		await desktop.press("Enter");
+		expect(log[0]).toBe("b");
+	});
+
+	it("end on the item of the last one, however quickly they come", async () => {
+		const { desktop } = await drawDesktop({ entries: named("a", "b", "c", "d") });
+		await desktop.press("Enter");
+		await later();
+		/** Presses `keys` before Lynx has told of the focus that the first one moved. */
+		const quickly = async (item: string, ...keys: string[]) => {
+			const sent = keys.map((key, index) =>
+				fireEvent(byId(item), "keydown", { key, timestamp: Date.now() + index }),
+			);
+			await Promise.all(sent);
+			await focusMoved();
+		};
+		await quickly("a", "ArrowDown", "ArrowDown", "ArrowDown");
+		expect([highlighted(), desktop.focused]).toEqual([["d"], "d"]);
+		await quickly("d", "ArrowUp", "ArrowUp", "ArrowDown");
+		expect([highlighted(), desktop.focused]).toEqual([["c"], "c"]);
 	});
 
 	it("follow the order that the app gave the items while it is open", async () => {

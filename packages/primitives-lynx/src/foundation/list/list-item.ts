@@ -3,6 +3,7 @@ import type { LynxElement, LynxEvent } from "@sohedra/svelte-lynx";
 
 import { attachCollectionItem } from "../collection/index.js";
 import { isPhone, type LynxTypes, useFocusRecord } from "../kernel/index.js";
+import { isAskedFocus } from "./list-navigation.js";
 import type { ListItem, ListItemOptions, ListView } from "./list-types.js";
 
 /**
@@ -20,6 +21,7 @@ export function useListItem<Metadata>(
 
 	function onfocus(event: LynxEvent) {
 		record.props.onfocus(event);
+		if (isAskedFocus(event.currentTarget)) return;
 		list.listNavigation.itemFocus(entry.index, event);
 	}
 

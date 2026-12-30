@@ -84,6 +84,8 @@ export interface ListItems<T extends PlatformTypes = PlatformTypes> extends Navi
 	readonly elements: readonly T["element"][];
 	/** The element at `index`, if any. */
 	elementAt(index: number | null | undefined): T["element"] | null;
+	/** The index of `element`, or `-1` for none of the items. */
+	indexOf(element: T["element"] | null | undefined): number;
 }
 
 /**
@@ -313,6 +315,12 @@ export interface ListItemFocusDeps<T extends PlatformTypes> {
 	/** Whether focus stays outside the items (a filter input): nothing is focused, only scrolled. */
 	readonly virtual: () => boolean;
 }
+
+/** What following moved items is given once, by the list navigation that owns it. */
+export type ListMovedItemsDeps<T extends PlatformTypes> = Pick<
+	ListItemFocusDeps<T>,
+	"popup" | "cursor" | "virtual"
+>;
 
 /** What a list's navigation is given once. */
 export interface ListNavigationDeps<T extends PlatformTypes = PlatformTypes> {

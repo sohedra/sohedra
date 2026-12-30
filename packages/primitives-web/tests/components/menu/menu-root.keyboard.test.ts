@@ -14,6 +14,7 @@ import type {} from "#lib/components/menu/menu-types.js";
 
 import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
+import MenuMovingItems from "./fixtures/menu-moving-items.svelte";
 import MenuRootACases from "./fixtures/menu-root-a-cases.svelte";
 import MenuRootAOpeningMenu from "./fixtures/menu-root-a-opening-menu.svelte";
 import MenuRootCDynamic from "./fixtures/menu-root-c-dynamic.svelte";
@@ -23,6 +24,32 @@ describe("Menu.Root", () => {
 	beforeEach(async () => {
 		await userEvent.unhover(document.body);
 	});
+
+	it.each([
+		{ change: "an item came above it", names: ["new", "a", "b", "c"] },
+		{ change: "it went first", names: ["b", "a", "c"] },
+		{ change: "it went last", names: ["a", "c", "b"] },
+		{ change: "others came and went around it", names: ["d", "b", "e", "a"] },
+	])(
+		"keeps the highlight and the focus on an item, and Enter picks it, once $change",
+		async ({ names }) => {
+			const log: string[] = [];
+			const screen = await render(MenuMovingItems, { names: ["a", "b", "c"], log });
+			await userEvent.click(page.getByRole("button", { name: "Open" }));
+			await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+			const item = page.getByRole("menuitem", { name: "b", exact: true });
+			await expect.element(item).toHaveFocus();
+
+			await screen.rerender({ names });
+			await settle();
+
+			await expect.element(item).toHaveFocus();
+			await expect.element(item).toHaveAttribute("data-highlighted");
+			expect(document.querySelectorAll("[data-highlighted]")).toHaveLength(1);
+			await userEvent.keyboard("{Enter}");
+			expect(log).toEqual(["b"]);
+		},
+	);
 
 	it("leaves what is typed to a text field in the popup, and takes its arrow down", async () => {
 		await render(MenuWithFields);

@@ -45,6 +45,22 @@ describe("Select.Root", () => {
 			expect(changes(log)).toEqual(["null:none"]);
 		});
 
+		it.each([
+			{ change: "an item came above it", next: items("Fig", "Apple", "Banana", "Cherry") },
+			{ change: "it went first", next: items("Banana", "Apple", "Cherry") },
+			{ change: "it went last", next: items("Apple", "Cherry", "Banana") },
+			{ change: "others came and went around it", next: items("Fig", "Banana", "Kiwi", "Apple") },
+		])("stays on an item, and Enter picks it, once $change", async ({ next }) => {
+			const { log, props, act, press, highlighted } = await drawOpen({ value: "apple" });
+			await press("Down");
+			expect(highlighted()).toEqual(["Banana"]);
+			props.items = next;
+			await act();
+			expect(highlighted()).toEqual(["Banana"]);
+			await press("Enter");
+			expect(changes(log)).toEqual(['"banana":item-press']);
+		});
+
 		it("keeps the value when the items are only put in another order", async () => {
 			const { log, props, act, chosen, listed } = await drawOpen({ value: "cherry" });
 			props.items = items("Cherry", "Apple", "Banana");

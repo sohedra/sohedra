@@ -20,6 +20,25 @@ describe("Menu.Root", () => {
 			expect(seen).toEqual(["item Paste", "item Copy", "item Find", "item Cut"]);
 		});
 
+		it.each([
+			{ change: "an item came above it", names: ["New", "Copy", "Cut", "Paste"] },
+			{ change: "it went first", names: ["Cut", "Copy", "Paste"] },
+			{ change: "it went last", names: ["Copy", "Paste", "Cut"] },
+			{ change: "others came and went around it", names: ["Find", "Cut", "Undo", "Copy"] },
+		])("stays on an item, and Enter picks it, once $change", async ({ names }) => {
+			const { log, props, act, openByKey, press, focused, highlighted } = await drawMenu({
+				items: named("Copy", "Cut", "Paste"),
+			});
+			await openByKey();
+			await press("Down");
+			expect(focused()).toBe("item Cut");
+			props.items = named(...names);
+			await act();
+			expect([highlighted(), focused()]).toEqual([["Cut"], "item Cut"]);
+			await press("Enter");
+			expect(log).toEqual(["Cut", "false:item-press"]);
+		});
+
 		it("takes keys on when the highlighted item goes", async () => {
 			const { props, act, openByKey, press, highlighted, listed } = await drawMenu();
 			await openByKey();
