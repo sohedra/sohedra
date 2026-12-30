@@ -31,7 +31,7 @@
 			<Menu.Popup border backgroundColor="#1e293b" width={14}>
 				{#each names as name (name)}
 					<Menu.Item disabled={name === "Paste"} onPress={() => (last = name)} render={row}>
-						<text>{name}</text>
+						<text fg={name === "Paste" ? "#777777" : "#ffffff"}>{name}</text>
 					</Menu.Item>
 				{/each}
 				<Menu.CheckboxItem bind:checked={wraps} render={row}

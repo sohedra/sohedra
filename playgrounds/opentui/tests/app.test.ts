@@ -190,12 +190,12 @@ async function placeOf(text: string): Promise<{ x: number; y: number }> {
 	return { x: lines[y]!.lastIndexOf(text), y };
 }
 
-/** The color behind the text of a row. */
-async function colorOf(text: string): Promise<string> {
+/** The colors of the text of a row, and behind it. */
+async function colorsOf(text: string): Promise<{ text: string; behind: string }> {
 	const { x, y } = await placeOf(text);
 	let end = 0;
 	const span = setup!.captureSpans().lines[y]!.spans.find((each) => (end += each.width) > x);
-	return span!.bg.toString();
+	return { text: span!.fg.toString(), behind: span!.bg.toString() };
 }
 
 it.each([
@@ -220,8 +220,19 @@ it.each([
 	for (const [index, row] of rows.entries()) {
 		const other = rows.at(index - 1)!;
 		await mockMouse.moveTo((await placeOf(row)).x, (await placeOf(row)).y);
-		const highlighted = await colorOf(row);
+		const highlighted = await colorsOf(row);
 		await mockMouse.moveTo((await placeOf(other)).x, (await placeOf(other)).y);
-		expect(await colorOf(row)).not.toBe(highlighted);
+		expect((await colorsOf(row)).behind).not.toBe(highlighted.behind);
 	}
+});
+
+it.each([
+	{ demo: "Menu", disabled: "Paste", enabled: "Cut" },
+	{ demo: "Select", disabled: "Cherry", enabled: "Banana" },
+])("grays out $disabled, which is disabled in $demo", async ({ demo, disabled, enabled }) => {
+	const { mockInput } = await openDemo(demo);
+	await frame();
+	mockInput.pressArrow("down");
+	await expect.poll(frame).toContain(disabled);
+	expect((await colorsOf(disabled)).text).not.toBe((await colorsOf(enabled)).text);
 });
