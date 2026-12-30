@@ -34,16 +34,21 @@ describe("ContextMenu.Positioner", () => {
 		expect(corner()).toEqual(["102px", "195px"]);
 	});
 
-	it("counts the finger's place from the page, which starts below a bar of the app's", async () => {
+	it.each([
+		{ bar: "the phone's app has", inView: 0, onScreen: 90, top: "295px" },
+		{ bar: "the page has itself", inView: 90, onScreen: 90, top: "205px" },
+	])("puts it at the finger on a page below a bar that $bar", async ({ inView, onScreen, top }) => {
 		await drawPhone();
-		const page = { left: 0, top: 90, width: 390, height: 754 };
+		const page = { left: 0, width: 390, height: 754 };
 		const menu = { left: 0, top: 0, width: 160, height: 120 };
-		hostApp.answer("boundingClientRect", (_, element) => (element === byId("page") ? page : menu));
-		const at = { x: 100, y: 200, clientX: 100, clientY: 290 };
-		await fireEvent(byId("photo"), "touchstart", at);
-		await later(500);
+		hostApp.answer("boundingClientRect", ({ relativeTo }, element) => {
+			if (element !== byId("page")) return menu;
+			return { ...page, top: relativeTo === "screen" ? onScreen : inView };
+		});
+		// Lynx counts it from the corner of its view.
+		await longPress("photo", { x: 100, y: 200 });
 		await layOutMenu();
-		expect(corner()).toEqual(["102px", "295px"]);
+		expect(corner()).toEqual(["102px", top]);
 	});
 
 	it.each([

@@ -1,4 +1,4 @@
-import { fireEvent } from "@sohedra/svelte-lynx/testing";
+import { fireEvent, hostApp } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it, vi } from "vitest";
 
 import type { DrawerRootChangeEventDetails } from "../../../src/index.js";
@@ -207,6 +207,44 @@ describe("A finger that a drawer leaves alone", () => {
 		await finger.to(0, 300);
 		await finger.up();
 		expect([moved(), log.slice(1)]).toEqual([AT_REST, []]);
+	});
+
+	it.each([
+		{ at: "its middle", scrollY: 60, y: 80, isLists: true },
+		{ at: "its middle", scrollY: 60, y: -80, isLists: true },
+		{ at: "its top", scrollY: 0, y: 80, isLists: false },
+		{ at: "its end", scrollY: 200, y: -80, isLists: false },
+	])("scrolls the list at $at by $y, or drags the drawer where it ends", async (drawn) => {
+		const { log } = await drawSheet({ snapPoints: [200, 400], defaultSnapPoint: 200 });
+		const { scrollY } = drawn;
+		hostApp.answer("getScrollInfo", () => ({ scrollX: 0, scrollY, scrollRange: 200 }));
+		const finger = await putFinger(byId("Ada"));
+		await finger.to(0, 0);
+		await finger.to(0, drawn.y);
+		expect(isSwiping()).toBe(!drawn.isLists);
+		await finger.to(0, drawn.y * 4);
+		await finger.up();
+		expect(log.join().includes("swipe")).toBe(!drawn.isLists);
+	});
+
+	it.each([
+		{ at: "at its top", scrollY: 0, told: ["close swipe", "closed"] },
+		{ at: "further down", scrollY: 60, told: [] },
+	])("is flung over a list $at before Lynx has told of the list", async ({ scrollY, told }) => {
+		const { log } = await drawSheet();
+		hostApp.answer("getScrollInfo", () => ({ scrollX: 0, scrollY, scrollRange: 200 }));
+		const send = (name: string, y: number) => {
+			vi.advanceTimersByTime(20);
+			return fireEvent(byId("Ada"), name, { x: 200, y });
+		};
+		await Promise.all([
+			send("touchstart", 400),
+			send("touchmove", 401),
+			send("touchmove", 600),
+			send("touchend", 600),
+		]);
+		await later();
+		expect(log.slice(1)).toEqual(told);
 	});
 
 	it("taps a button in it", async () => {

@@ -1,4 +1,10 @@
-import { fireEvent, render, type Rendered, type ScreenElement } from "@sohedra/svelte-lynx/testing";
+import {
+	fireEvent,
+	hostApp,
+	render,
+	type Rendered,
+	type ScreenElement,
+} from "@sohedra/svelte-lynx/testing";
 import type { ComponentProps } from "svelte";
 import { afterEach, beforeEach, vi } from "vitest";
 
@@ -68,6 +74,8 @@ export async function drawSheet(
 ): Promise<DrawnDrawer> {
 	const page = await renderDrawer({ defaultOpen: true, ...props }, "Android");
 	await layOutSheet(size);
+	// The list in it is too short to scroll, until a test says otherwise.
+	hostApp.answer("getScrollInfo", () => ({ scrollX: 0, scrollY: 0, scrollRange: 0 }));
 	return page;
 }
 

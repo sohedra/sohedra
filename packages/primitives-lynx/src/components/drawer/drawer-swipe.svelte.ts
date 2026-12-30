@@ -32,6 +32,7 @@ import { isOnPressable } from "../../foundation/button/index.js";
 import { layout, lynxPlatform, type LynxTypes, TAP_WITHIN } from "../../foundation/kernel/index.js";
 import { isPressTaken, useMousePress } from "../../foundation/press/index.js";
 import { DrawerBackdropCssVariables, DrawerPopupCssVariables } from "./drawer-attributes.js";
+import { FingerScrollers, NO_SCROLLERS } from "./drawer-scrollers.js";
 import type { DrawerSwipe } from "./drawer-types.js";
 
 /** Lynx doesn't say where a `transform` put the popup: the CSS variables count from its place. */
@@ -58,6 +59,8 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 	let session: SwipeSession = idleSwipeSession(0);
 	/** Where the finger was last, while one is down on the popup. */
 	let last: Point | null = null;
+	/** The scrollers under the finger. Android says nothing when one of them takes the finger. */
+	let under = NO_SCROLLERS;
 	let movement = $state.raw(NO_MOVEMENT);
 	let dragProgress = $state(0);
 	let cancelCheck: (() => void) | undefined;
@@ -94,6 +97,11 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 		const threshold = getBaseSwipeThreshold(size.along);
 		session = beginSwipeSession(session, point, AT_REST, event.timestamp, threshold, size);
 		last = point;
+		// A mouse scrolls nothing as it drags.
+		under =
+			"changedTouches" in event
+				? new FingerScrollers(popup.popupElement!, event.target)
+				: NO_SCROLLERS;
 	}
 
 	function move(event: DragEvent) {
@@ -121,6 +129,12 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 				last = null;
 				return;
 			}
+			if (!under.isKnown) return;
+			const distance = drawer.vertical ? point.y - track.start.y : point.x - track.start.x;
+			if (under.scrolls(drawer.vertical, distance)) {
+				last = null;
+				return;
+			}
 			swipe.start();
 		}
 		follow(swipeMovement(track));
@@ -145,6 +159,16 @@ export function useDrawerSwipe(drawer: DrawerStore<LynxTypes>): DrawerSwipe {
 	}
 
 	function end(event: DragEvent) {
+		if (last && !under.isKnown) {
+			// A quick fling is over before Lynx has answered.
+			const asked = under;
+			void asked.answer.then(() => {
+				if (asked !== under) return;
+				move(event);
+				end(event);
+			});
+			return;
+		}
 		if (!last) return;
 		last = null;
 		const { track } = session;
