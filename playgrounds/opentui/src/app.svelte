@@ -55,20 +55,30 @@
 		{ name: "Toolbar", Demo: ToolbarDemo },
 		{ name: "Tooltip", Demo: TooltipDemo },
 	];
+	const first = "Button";
+
+	let isListFocused = $state(false);
+	const activeColor = $derived(isListFocused ? "#2563EB" : "#334155");
 </script>
 
 <Tabs.Root
-	defaultValue="Button"
+	defaultValue={first}
 	orientation="vertical"
 	flexDirection="row"
 	width="100%"
 	height="100%"
 >
-	<Tabs.List width={14} border={["right"]}>
+	<Tabs.List activateOnFocus width={14} border={["right"]}>
 		{#each demos as { name } (name)}
-			<Tabs.Tab value={name} id={`demo-${name}`}>
+			<Tabs.Tab
+				value={name}
+				id={`demo-${name}`}
+				focused={name === first}
+				onFocus={() => (isListFocused = true)}
+				onBlur={() => (isListFocused = false)}
+			>
 				{#snippet render({ props, state, children })}
-					<box {...props} backgroundColor={state.active ? "#334155" : undefined}>
+					<box {...props} backgroundColor={state.active ? activeColor : undefined}>
 						{@render children?.()}
 					</box>
 				{/snippet}

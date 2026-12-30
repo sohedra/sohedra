@@ -35,13 +35,28 @@ it("shows each component's demo, by a click or from the keyboard alone", async (
 	await setup.mockMouse.click(tabs.x + 1, tabs.y);
 	expect(await frame()).toContain("Svelte in the terminal, on OpenTUI.");
 
-	// Up to Button, open it, and press its button.
+	// Up to Button, and press its button.
 	while (setup.renderer.currentFocusedRenderable !== button) setup.mockInput.pressArrow("up");
-	setup.mockInput.pressEnter();
 	await frame();
 	setup.mockInput.pressTab();
 	setup.mockInput.pressEnter();
 	expect(await frame()).toContain("Pressed 1 time");
+});
+
+it("opens each demo with the arrows from the start, and none takes the focus off the list", async () => {
+	setup = await createTestRenderer({ width: 70, height: 30 });
+	await render(App, { renderer: setup.renderer });
+	const { root } = setup.renderer;
+	await frame();
+	const seen: string[] = [];
+	do {
+		setup.mockInput.pressArrow("down");
+		const shown = await frame();
+		const focused = setup.renderer.currentFocusedRenderable!;
+		expect(focused.id).toMatch(/^demo-/);
+		seen.push(shown);
+	} while (setup.renderer.currentFocusedRenderable !== root.findDescendantById("demo-Button"));
+	expect(new Set(seen).size).toBe(25);
 });
 
 it.each([
