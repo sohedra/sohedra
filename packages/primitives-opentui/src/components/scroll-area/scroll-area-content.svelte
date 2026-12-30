@@ -1,0 +1,17 @@
+<!--
+  @component
+  A container for the content of the scroll area. Renders a `<box>` element.
+-->
+<script lang="ts">
+	import { Part } from "../../foundation/kernel/index.js";
+	import { ScrollAreaRootContext } from "./scroll-area-context.js";
+	import type { ScrollAreaContentProps } from "./scroll-area-types.js";
+
+	// 1. Props
+	let { ref = $bindable(null), ...rest }: ScrollAreaContentProps = $props();
+
+	// 2. Store and context
+	const scrollArea = ScrollAreaRootContext.get("ScrollArea.Content");
+</script>
+
+<Part bind:ref state={scrollArea.state} user={rest} />
