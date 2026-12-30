@@ -1,0 +1,24 @@
+<!--
+  @component
+  An icon that says that the trigger opens a popup. Renders a `<text>` element.
+-->
+<script lang="ts">
+	import type { SelectIconState } from "@sohedra/primitives-core/select";
+
+	import { Part } from "../../foundation/kernel/index.js";
+	import { SelectRootContext } from "./select-context.js";
+	import type { SelectIconProps } from "./select-types.js";
+
+	// 1. Props
+	let { ref = $bindable(null), children, ...rest }: SelectIconProps = $props();
+
+	// 2. Store and context
+	const select = SelectRootContext.get("Select.Icon");
+</script>
+
+<!-- The user's `children`, else a down arrow. -->
+{#snippet content({ state }: { state: SelectIconState })}{#if children}{@render children({
+			state,
+		})}{:else}▼{/if}{/snippet}
+
+<Part tag="text" bind:ref state={select.iconState} user={rest} body={content} />

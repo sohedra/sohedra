@@ -43,6 +43,11 @@
 			"svelte": "./src/components/alert-dialog/index.ts",
 			"default": "./src/components/alert-dialog/index.ts"
 		},
+		"./autocomplete": {
+			"types": "./src/components/autocomplete/index.ts",
+			"svelte": "./src/components/autocomplete/index.ts",
+			"default": "./src/components/autocomplete/index.ts"
+		},
 		"./avatar": {
 			"types": "./src/components/avatar/index.ts",
 			"svelte": "./src/components/avatar/index.ts",
@@ -67,6 +72,16 @@
 			"types": "./src/components/collapsible/index.ts",
 			"svelte": "./src/components/collapsible/index.ts",
 			"default": "./src/components/collapsible/index.ts"
+		},
+		"./combobox": {
+			"types": "./src/components/combobox/index.ts",
+			"svelte": "./src/components/combobox/index.ts",
+			"default": "./src/components/combobox/index.ts"
+		},
+		"./context-menu": {
+			"types": "./src/components/context-menu/index.ts",
+			"svelte": "./src/components/context-menu/index.ts",
+			"default": "./src/components/context-menu/index.ts"
 		},
 		"./dialog": {
 			"types": "./src/components/dialog/index.ts",
@@ -102,6 +117,16 @@
 			"types": "./src/components/input/index.ts",
 			"svelte": "./src/components/input/index.ts",
 			"default": "./src/components/input/index.ts"
+		},
+		"./menu": {
+			"types": "./src/components/menu/index.ts",
+			"svelte": "./src/components/menu/index.ts",
+			"default": "./src/components/menu/index.ts"
+		},
+		"./menubar": {
+			"types": "./src/components/menubar/index.ts",
+			"svelte": "./src/components/menubar/index.ts",
+			"default": "./src/components/menubar/index.ts"
 		},
 		"./meter": {
 			"types": "./src/components/meter/index.ts",
@@ -147,6 +172,11 @@
 			"types": "./src/components/scroll-area/index.ts",
 			"svelte": "./src/components/scroll-area/index.ts",
 			"default": "./src/components/scroll-area/index.ts"
+		},
+		"./select": {
+			"types": "./src/components/select/index.ts",
+			"svelte": "./src/components/select/index.ts",
+			"default": "./src/components/select/index.ts"
 		},
 		"./separator": {
 			"types": "./src/components/separator/index.ts",
@@ -211,6 +241,11 @@
 				"svelte": "./dist/src/components/alert-dialog/index.js",
 				"default": "./dist/src/components/alert-dialog/index.js"
 			},
+			"./autocomplete": {
+				"types": "./dist/types/components/autocomplete/index.d.ts",
+				"svelte": "./dist/src/components/autocomplete/index.js",
+				"default": "./dist/src/components/autocomplete/index.js"
+			},
 			"./avatar": {
 				"types": "./dist/types/components/avatar/index.d.ts",
 				"svelte": "./dist/src/components/avatar/index.js",
@@ -235,6 +270,16 @@
 				"types": "./dist/types/components/collapsible/index.d.ts",
 				"svelte": "./dist/src/components/collapsible/index.js",
 				"default": "./dist/src/components/collapsible/index.js"
+			},
+			"./combobox": {
+				"types": "./dist/types/components/combobox/index.d.ts",
+				"svelte": "./dist/src/components/combobox/index.js",
+				"default": "./dist/src/components/combobox/index.js"
+			},
+			"./context-menu": {
+				"types": "./dist/types/components/context-menu/index.d.ts",
+				"svelte": "./dist/src/components/context-menu/index.js",
+				"default": "./dist/src/components/context-menu/index.js"
 			},
 			"./dialog": {
 				"types": "./dist/types/components/dialog/index.d.ts",
@@ -270,6 +315,16 @@
 				"types": "./dist/types/components/input/index.d.ts",
 				"svelte": "./dist/src/components/input/index.js",
 				"default": "./dist/src/components/input/index.js"
+			},
+			"./menu": {
+				"types": "./dist/types/components/menu/index.d.ts",
+				"svelte": "./dist/src/components/menu/index.js",
+				"default": "./dist/src/components/menu/index.js"
+			},
+			"./menubar": {
+				"types": "./dist/types/components/menubar/index.d.ts",
+				"svelte": "./dist/src/components/menubar/index.js",
+				"default": "./dist/src/components/menubar/index.js"
 			},
 			"./meter": {
 				"types": "./dist/types/components/meter/index.d.ts",
@@ -315,6 +370,11 @@
 				"types": "./dist/types/components/scroll-area/index.d.ts",
 				"svelte": "./dist/src/components/scroll-area/index.js",
 				"default": "./dist/src/components/scroll-area/index.js"
+			},
+			"./select": {
+				"types": "./dist/types/components/select/index.d.ts",
+				"svelte": "./dist/src/components/select/index.js",
+				"default": "./dist/src/components/select/index.js"
 			},
 			"./separator": {
 				"types": "./dist/types/components/separator/index.d.ts",
