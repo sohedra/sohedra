@@ -223,6 +223,11 @@ export interface OTPFieldStoreDeps<T extends PlatformTypes> {
 	readonly defaultId: string;
 	/** The platform: the slots' order, focus, the leave wait and form submission. */
 	readonly platform: Pick<Platform<T>, "order" | "focus" | "scheduler" | "form">;
+	/**
+	 * The one text field under every slot, on a platform whose slots only show the value: it takes
+	 * the focus that would go to a slot.
+	 */
+	readonly fieldElement?: (() => T["element"] | null) | undefined;
 }
 
 /** What an OTPField.Input is given once, when it is built. */

@@ -263,8 +263,10 @@ export class SliderDrag<T extends PlatformTypes = PlatformTypes> {
 		this.#pressedIndex = -1;
 	};
 
-	/** The gesture's listeners stopped: forget its values. */
+	/** The gesture is over, with its release or without one (a disabled slider): forget it. */
 	stop = (): void => {
+		this.#dragging = false;
+		this.resetPressedThumb();
 		this.#pressedValues = null;
 		this.#interactionValue = null;
 	};

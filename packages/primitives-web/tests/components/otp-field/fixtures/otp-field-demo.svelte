@@ -23,6 +23,7 @@
 		rtl = false,
 		nativeLabel,
 		spanLabel,
+		inside,
 		outside,
 		onWrapperKeyDown,
 		...rootProps
@@ -38,6 +39,8 @@
 			nativeLabel?: string;
 			/** A `<span id="label-id">` before the field. */
 			spanLabel?: string;
+			/** A button in the field, after its slots. */
+			inside?: string;
 			/** A button after the field, which Tab reaches in every engine. */
 			outside?: string;
 			/** A wrapping element listening to `keydown`. */
@@ -71,6 +74,9 @@
 			{#each specs as spec, index (spec.key ?? index)}
 				{@render slot(spec)}
 			{/each}
+		{/if}
+		{#if inside !== undefined}
+			<button type="button" tabindex="0">{inside}</button>
 		{/if}
 	</OTPField.Root>
 {/snippet}

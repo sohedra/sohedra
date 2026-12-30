@@ -1,6 +1,7 @@
 // ToggleGroupStore: its defaults, what counts as a given value, one pressed toggle or several,
 // onValueChange and its cancel, its toolbar; and a toggle in the group: pressed by the group's
 // value, a press asking the group after its own callback, disabled with the group.
+import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -154,6 +155,28 @@ describe("ToggleGroupStore", () => {
 			props.disabled = true;
 			expect(one.store.disabled).toBe(true);
 			expect(one.store.metadata).toEqual({ disabled: true, focusableWhenDisabled: false });
+		});
+
+		it("gives up the tab stop as it is disabled", () => {
+			const { store } = setup();
+			const roving = store.roving!;
+			root(() => roving.connect());
+			const facts = () => ({ hidden: false, disabled: false, nativelyDisabled: false, label: "" });
+			const owners = [roving.collection.createOwner(), roving.collection.createOwner()];
+			const elements = [{ order: 0 }, { order: 1 }];
+			const register = (index: number, disabled: boolean) =>
+				roving.collection.register(
+					elements[index]!,
+					{ metadata: { disabled, focusableWhenDisabled: false }, facts },
+					owners[index]!,
+				);
+			register(0, false);
+			register(1, false);
+			flushSync();
+			roving.highlight(1);
+			register(1, true);
+			flushSync();
+			expect(roving.highlightedIndex).toBe(0);
 		});
 	});
 });

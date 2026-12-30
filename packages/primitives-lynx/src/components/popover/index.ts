@@ -1,4 +1,12 @@
-// Popover's public namespace and types.
+// Popover's public namespace, types and classes.
+export {
+	PopoverArrowClasses,
+	PopoverBackdropClasses,
+	PopoverPopupClasses,
+	PopoverPositionerClasses,
+	PopoverTriggerClasses,
+	PopoverViewportClasses,
+} from "./popover-attributes.js";
 export * as Popover from "./popover-parts.js";
 export type {
 	PopoverArrowProps,
@@ -9,6 +17,7 @@ export type {
 	PopoverCloseState,
 	PopoverDescriptionProps,
 	PopoverDescriptionState,
+	PopoverHandle,
 	PopoverPopupProps,
 	PopoverPopupState,
 	PopoverPortalProps,

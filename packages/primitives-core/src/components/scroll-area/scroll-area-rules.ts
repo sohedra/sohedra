@@ -17,8 +17,6 @@ import type {
 export const SCROLL_TIMEOUT = 500;
 /** The smallest a thumb gets, in pixels. */
 const MIN_THUMB_SIZE = 16;
-/** A scroll offset this close to an edge counts as at the edge. */
-const SCROLL_EDGE_TOLERANCE_PX = 1;
 
 /** One non-negative threshold per edge, from a number for all of them or a partial object. */
 export function normalizeOverflowEdgeThreshold(
@@ -37,18 +35,18 @@ export function normalizeOverflowEdgeThreshold(
 }
 
 /**
- * A scroll offset clamped to `[0, max]`, snapped to an edge within a pixel of it (fractional
- * scroll positions on zoomed or high-density screens never quite reach the end).
+ * A scroll offset clamped to `[0, max]`, snapped to an edge within `tolerance` of it, a pixel
+ * (fractional scroll positions on zoomed or high-density screens never quite reach the end).
  */
-export function normalizeScrollOffset(value: number, max: number): number {
+export function normalizeScrollOffset(value: number, max: number, tolerance = 1): number {
 	if (max <= 0) {
 		return 0;
 	}
 	const clamped = clamp(value, 0, max);
 	const startDistance = clamped;
 	const endDistance = max - clamped;
-	const withinStart = startDistance <= SCROLL_EDGE_TOLERANCE_PX;
-	const withinEnd = endDistance <= SCROLL_EDGE_TOLERANCE_PX;
+	const withinStart = startDistance <= tolerance;
+	const withinEnd = endDistance <= tolerance;
 	if (withinStart && withinEnd) {
 		return startDistance <= endDistance ? 0 : max;
 	}
@@ -118,10 +116,16 @@ export function computeScrollGeometry(
 	let scrollLeftFromStart = 0;
 	let scrollLeftFromEnd = 0;
 	if (!hidden.x) {
-		scrollLeftFromStart = normalizeScrollOffset(rtl ? -scrollLeft : scrollLeft, maxScrollLeft);
+		scrollLeftFromStart = normalizeScrollOffset(
+			rtl ? -scrollLeft : scrollLeft,
+			maxScrollLeft,
+			metrics.edgeTolerance,
+		);
 		scrollLeftFromEnd = maxScrollLeft - scrollLeftFromStart;
 	}
-	const scrollTopFromStart = hidden.y ? 0 : normalizeScrollOffset(scrollTop, maxScrollTop);
+	const scrollTopFromStart = hidden.y
+		? 0
+		: normalizeScrollOffset(scrollTop, maxScrollTop, metrics.edgeTolerance);
 	const scrollTopFromEnd = hidden.y ? 0 : maxScrollTop - scrollTopFromStart;
 	const nextWidth = hidden.x ? 0 : clientWidth;
 	const nextHeight = hidden.y ? 0 : clientHeight;

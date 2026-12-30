@@ -2,24 +2,17 @@
   @component
   Groups the tabs and the corresponding panels. Renders a `<box>` element.
 -->
-<script module lang="ts">
-	import type { Renderable } from "@opentui/core";
-	import type { TabPlacement } from "@sohedra/primitives-core/tabs";
-	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
-
-	/** Where a tab sits: its cell's column and row. */
-	function placement(tab: OpenTUIElement): TabPlacement {
-		// Boundary: a tab is a box, whose renderable has a place once it is drawn.
-		const renderable = tab.renderable as Renderable | null;
-		return { left: renderable?.x ?? 0, top: renderable?.y ?? 0 };
-	}
-</script>
-
 <script lang="ts">
 	import { bound } from "@sohedra/primitives-core/foundation/kernel";
-	import { TabsStore } from "@sohedra/primitives-core/tabs";
+	import { type TabPlacement, TabsStore } from "@sohedra/primitives-core/tabs";
+	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-	import { usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
+	import {
+		DirectionContext,
+		Part,
+		usePlatform,
+		type OpenTUITypes,
+	} from "../../foundation/kernel/index.js";
 	import { TabsRootContext } from "./tabs-context.js";
 	import type { TabsRootProps } from "./tabs-types.js";
 
@@ -29,11 +22,17 @@
 		defaultValue,
 		onValueChange,
 		orientation,
-		children,
+		ref = $bindable(null),
 		...rest
 	}: TabsRootProps = $props();
 
 	// 2. Store and context
+	const direction = DirectionContext.current();
+	/** Where a tab sits, by its turn: one that the app adds and selects at once has no cell yet. */
+	function placement(tab: OpenTUIElement): TabPlacement {
+		const index = tabs.tabs.findIndex(({ element }) => element === tab);
+		return { left: direction.direction === "rtl" ? -index : index, top: index };
+	}
 	const tabs = new TabsStore<OpenTUITypes>(() => ({ defaultValue, onValueChange, orientation }), {
 		value: bound(
 			() => value,
@@ -46,4 +45,4 @@
 	TabsRootContext.set(tabs);
 </script>
 
-<box {...rest}>{@render children?.({ state: tabs.state })}</box>
+<Part bind:ref state={tabs.state} user={rest} />

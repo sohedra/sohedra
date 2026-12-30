@@ -1,6 +1,9 @@
 // The terminal's primitives, on OpenTUI: every component's exports, then the key map, a key press
 // to the move core reads.
+export * from "./components/button/index.js";
+export * from "./components/direction-provider/index.js";
 export * from "./components/popover/index.js";
+export * from "./components/separator/index.js";
 export * from "./components/switch/index.js";
 export * from "./components/tabs/index.js";
 export { readMove } from "./foundation/move/index.js";

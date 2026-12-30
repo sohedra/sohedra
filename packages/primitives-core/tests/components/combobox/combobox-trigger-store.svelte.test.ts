@@ -17,6 +17,7 @@ function setup(initial: Partial<Combobox> = {}) {
 		id: "combobox",
 		disabled: false,
 		readOnly: false,
+		required: false,
 		inputInsidePopup: false,
 		mode: "single",
 		hasSelectedValue: false,
@@ -59,12 +60,18 @@ describe("ComboboxTriggerStore", () => {
 	});
 
 	it("renders its combobox's state, with a placeholder while a selecting combobox has no value", () => {
-		const { trigger, combobox } = setup({ open: true, popupSide: "bottom", listEmpty: true });
+		const { trigger, combobox } = setup({
+			open: true,
+			required: true,
+			popupSide: "bottom",
+			listEmpty: true,
+		});
 		expect(trigger.state).toEqual({
 			...NULL_FIELD.state,
 			open: true,
 			disabled: false,
 			readOnly: false,
+			required: true,
 			popupSide: "bottom",
 			listEmpty: true,
 			placeholder: true,

@@ -91,14 +91,11 @@ export class Controllable<T> {
 			return false;
 		}
 		const after = untrack(() => this.#source.value);
-		if (!Object.is(before, after)) {
+		if (!this.#isSame(before, after)) {
 			if (after !== undefined) {
 				this.#local = after;
 			}
-			return Object.is(
-				untrack(() => this.#read()),
-				next,
-			);
+			return this.#holds(next);
 		}
 		return this.#write(next);
 	}
@@ -119,6 +116,29 @@ export class Controllable<T> {
 		return this.#write(next);
 	}
 
+	/** Whether the value is `next` now. */
+	#holds(next: T): boolean {
+		return this.#isSame(
+			untrack(() => this.#read()),
+			next,
+		);
+	}
+
+	/**
+	 * Whether `a` and `b` are one value of the source. Arrays are compared by their items when its
+	 * getter makes a new one each time (`() => [...items]`): identity says nothing then.
+	 */
+	#isSame(a: unknown, b: unknown): boolean {
+		if (Object.is(a, b)) {
+			return true;
+		}
+		if (!Array.isArray(a) || !Array.isArray(b)) {
+			return false;
+		}
+		const [first, second] = untrack(() => [this.#source.value, this.#source.value]);
+		return first !== second && sameItems(a, b);
+	}
+
 	#write(next: T): boolean {
 		const previous = untrack(() => this.#local);
 		this.#local = next;
@@ -126,12 +146,7 @@ export class Controllable<T> {
 			next,
 			untrack(() => this.#source.value),
 		);
-		if (
-			Object.is(
-				untrack(() => this.#read()),
-				next,
-			)
-		) {
+		if (this.#holds(next)) {
 			return true;
 		}
 		// The binding declined: the local value must not hold the rejected one, or it would show

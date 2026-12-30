@@ -198,26 +198,26 @@ export function collisionPlan(
 	};
 }
 
-const FLIP_BIAS = 1;
-
 /**
- * The collision padding a flip measures with: one pixel more on every side and one more on the
- * side opposite the requested one, so the popup prefers that side. `capRaised` (this computation
- * already sized a capped popup on the tried side) uses the plain padding, or it would flip back.
+ * The collision padding a flip measures with: `bias` more on every side (a pixel) and as much again
+ * on the side opposite the requested one, so the popup prefers that side. `capRaised` (this
+ * computation already sized a capped popup on the tried side) uses the plain padding, or it would
+ * flip back.
  */
 export function flipPadding(
 	padding: SideDistances,
 	requestedSide: Side,
 	capRaised = false,
+	bias = 1,
 ): SideDistances {
 	if (capRaised) {
 		return padding;
 	}
 	return {
-		top: padding.top + FLIP_BIAS + (requestedSide === "bottom" ? FLIP_BIAS : 0),
-		right: padding.right + FLIP_BIAS + (requestedSide === "left" ? FLIP_BIAS : 0),
-		bottom: padding.bottom + FLIP_BIAS + (requestedSide === "top" ? FLIP_BIAS : 0),
-		left: padding.left + FLIP_BIAS + (requestedSide === "right" ? FLIP_BIAS : 0),
+		top: padding.top + bias + (requestedSide === "bottom" ? bias : 0),
+		right: padding.right + bias + (requestedSide === "left" ? bias : 0),
+		bottom: padding.bottom + bias + (requestedSide === "top" ? bias : 0),
+		left: padding.left + bias + (requestedSide === "right" ? bias : 0),
 	};
 }
 

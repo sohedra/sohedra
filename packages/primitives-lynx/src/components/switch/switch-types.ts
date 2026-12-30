@@ -6,6 +6,7 @@ import type {
 } from "@sohedra/primitives-core/switch";
 import type { LynxElements } from "@sohedra/svelte-lynx";
 
+import type { PressableAttributes } from "../../foundation/button/index.js";
 import type { LynxTypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 
 export type { SwitchRootChangeEventReason, SwitchRootState, SwitchThumbState };
@@ -14,11 +15,11 @@ export type { SwitchRootChangeEventReason, SwitchRootState, SwitchThumbState };
 export type SwitchRootChangeEventDetails = PlatformSwitchRootChangeEventDetails<LynxTypes>;
 
 /**
- * The props of Switch.Root. Lynx has no forms yet: `name`, `form`, `value`, `uncheckedValue`, `id`
- * and `inputRef` are left out, and so is `nativeButton`.
+ * The props of Switch.Root. Lynx submits nothing by itself, so what feeds a native submit is left
+ * out: `form`, `value`, `uncheckedValue` and `inputRef`. A Form gets whether the switch is on.
  */
 export interface SwitchRootProps extends SohedraComponentProps<
-	Omit<LynxElements["view"], "ontap">,
+	PressableAttributes<LynxElements["view"]>,
 	SwitchRootState
 > {
 	/**
@@ -53,6 +54,8 @@ export interface SwitchRootProps extends SohedraComponentProps<
 	 * @default false
 	 */
 	required?: boolean | undefined;
+	/** Identifies the field when a form is submitted, unless `<Field.Root>` has a `name`. */
+	name?: string | null | undefined;
 }
 
 /** The props of Switch.Thumb. */

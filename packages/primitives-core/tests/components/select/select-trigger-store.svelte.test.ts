@@ -54,13 +54,14 @@ describe("SelectTriggerStore", () => {
 			disabled: false,
 			value: null,
 			readOnly: false,
+			required: false,
 			popupSide: null,
 			placeholder: true,
 		});
 	});
 
-	it("follows the select's value, open and read-only state", () => {
-		const { trigger, store, props } = setup({}, { readOnly: true });
+	it("follows the select's value, open, read-only and required state", () => {
+		const { trigger, store, props } = setup({}, { readOnly: true, required: true });
 		store.selection.setValue("b", changeDetails(REASONS.itemPress));
 		store.popup.setOpen(true, changeDetails(REASONS.triggerPress), { eventType: "click" });
 		flushSync();
@@ -69,6 +70,7 @@ describe("SelectTriggerStore", () => {
 			open: true,
 			value: "b",
 			readOnly: true,
+			required: true,
 			placeholder: false,
 		});
 	});

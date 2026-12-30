@@ -1,12 +1,13 @@
 // ContextMenu.Trigger nested popups: should handle nested context menus correctly
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 
 import { dispatch } from "../../kit/kit-events.js";
 import { settle } from "../../kit/kit-frames.js";
-import { useFakeTime } from "../../kit/kit-time.js";
+import { rest, useFakeTime } from "../../kit/kit-time.js";
+import ContextMenuAroundMenu from "./fixtures/context-menu-around-menu.svelte";
 import ContextMenuNested from "./fixtures/context-menu-nested.svelte";
 
 // A touch point as the trigger reads it. Desktop WebKit's `Touch` constructor throws ("Illegal
@@ -40,5 +41,22 @@ describe("ContextMenu.Trigger", () => {
 			expect(page.getByTestId("outer-menu").query()).not.toBe(null);
 			expect(page.getByTestId("inner-menu").query()).toBe(null);
 		});
+
+		it.each(["item", "checkbox item", "radio item", "submenu item"])(
+			"leaves an ordinary menu in it the item that a press on its trigger ends on: %s",
+			async (item) => {
+				const onItemClick = vi.fn();
+				await render(ContextMenuAroundMenu, { onItemClick });
+
+				dispatch(page.getByTestId("trigger"), "mousedown");
+				await vi.waitFor(() => page.getByTestId(item).element());
+				await rest(600);
+				dispatch(page.getByTestId(item), "mouseup");
+				await settle();
+
+				expect(onItemClick).toHaveBeenCalledExactlyOnceWith(item);
+				expect(page.getByTestId("menu").query()).toBe(null);
+			},
+		);
 	});
 });

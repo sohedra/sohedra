@@ -33,6 +33,26 @@ export function isTypeableElement(element: Element | null): boolean {
 	return isHTMLElement(element) && element.matches(TYPEABLE_SELECTOR);
 }
 
+/** The inputs that take a press or a drag, and no text. */
+const TEXTLESS_INPUT_SELECTOR = [
+	"button",
+	"checkbox",
+	"color",
+	"file",
+	"image",
+	"radio",
+	"range",
+	"reset",
+	"submit",
+]
+	.map((type) => `input[type='${type}']`)
+	.join();
+
+/** Whether `element` keeps the letters typed on it, unlike a slider's or a checkbox's input. */
+export function isTextField(element: Element | null): boolean {
+	return isTypeableElement(element) && !element!.matches(TEXTLESS_INPUT_SELECTOR);
+}
+
 /** Whether `element` is a combobox the user types into (it keeps focus while its popup is open). */
 export function isTypeableCombobox(element: Element | null): boolean {
 	return !!element && element.getAttribute("role") === "combobox" && isTypeableElement(element);

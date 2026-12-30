@@ -20,7 +20,12 @@ const NO_KEY = {
 	metaKey: false,
 };
 
-const TOUCH_ID = 0;
+/** So do a mouse's, but that it came or left goes to the element only. */
+const MOUSE = /^(?:mouse|wheel)/;
+const COMES_OR_LEAVES = /^mouse(?:enter|leave)$/;
+
+/** Android names a finger anew with every event. */
+let touchId = 0;
 
 /** Sends one event from Lynx, and waits until the page has settled. */
 async function fire(element: ScreenElement, name: string, detail: object = {}): Promise<void> {
@@ -30,12 +35,19 @@ async function fire(element: ScreenElement, name: string, detail: object = {}): 
 	if (TOUCHES.test(name)) {
 		page.send(target, name, detail, {
 			isTouch: true,
-			fields: { ...fields, ...touchesAt(element, name) },
+			fields: { ...fields, ...touchesAt(element, name, detail) },
 		});
 	} else if (KEYS.test(name)) {
 		const own = { ...fields, ...NO_KEY, ...detail };
 		page.send(target, name, {}, { isTouch: true, fields: own });
+	} else if (MOUSE.test(name)) {
+		const own = { ...fields, ...mouseAt(element, name), ...detail };
+		page.send(target, name, {}, { isTouch: !COMES_OR_LEAVES.test(name), fields: own });
 	} else {
+		if (name === "input" && target.field !== undefined && "value" in detail) {
+			// The field has the text that its event tells of.
+			target.field = { ...target.field, text: String(detail.value) };
+		}
 		page.send(target, name, detail, { isTouch: false, fields });
 	}
 	await page.settled();
@@ -87,7 +99,10 @@ async function gesture(
 
 /**
  * One event as Lynx sends it, for what `userEvent` has no name for: `fireEvent(field, "focus")`. For a
- * key, `detail` says which: `fireEvent(tab, "keydown", { key: "Enter" })`.
+ * key, `detail` says which: `fireEvent(tab, "keydown", { key: "Enter" })`. For a mouse it has what
+ * differs from the main button on the element's middle: `fireEvent(row, "mousedown", { buttons: 2 })`.
+ * For a touch, `{ x, y }` says where on the page the finger is, if not there, and `clientX` and `clientY`
+ * where on the screen, if the page doesn't start at its top left.
  */
 export const fireEvent: {
 	(element: ScreenElement, name: string, detail?: object): Promise<void>;
@@ -210,9 +225,20 @@ function centerOf(element: ScreenElement): { x: number; y: number } {
 	return { x: left + width / 2, y: top + height / 2 };
 }
 
-function touchesAt(element: ScreenElement, name: string): object {
+/** The mouse in the middle of the element. Its main button goes down or up, if one does. */
+function mouseAt(element: ScreenElement, name: string): object {
 	const { x, y } = centerOf(element);
-	const touch = { identifier: TOUCH_ID, x, y, pageX: x, pageY: y, clientX: x, clientY: y };
+	const { left, top } = currentPage().boxOf(elementOf(element));
+	const button = name === "mousedown" || name === "mouseup" ? 1 : 0;
+	const place = { x: x - left, y: y - top, pageX: x, pageY: y, clientX: x, clientY: y };
+	return { button, buttons: name === "mousedown" ? 1 : 0, scale: 1, ...place };
+}
+
+/** A finger in the middle of the element, or where `detail` puts it on the page. */
+function touchesAt(element: ScreenElement, name: string, detail: object): object {
+	const { x, y } = { ...centerOf(element), ...detail };
+	const place = { x, y, pageX: x, pageY: y, clientX: x, clientY: y };
+	const touch = { identifier: touchId++, ...place, ...detail };
 	const hasLeft = name === "touchend" || name === "touchcancel" || name === "tap";
 	return { touches: hasLeft ? [] : [touch], changedTouches: [touch] };
 }

@@ -8,6 +8,7 @@
 		comboboxInitialFocus,
 		getComboboxPopupId,
 	} from "@sohedra/primitives-core/combobox";
+	import { mergeStyles } from "@sohedra/primitives-core/foundation/kernel";
 	import { untrack } from "svelte";
 	import type { FocusEventHandler } from "svelte/elements";
 
@@ -17,7 +18,6 @@
 		getTarget,
 		isHTMLElement,
 		mergePropsN,
-		mergeStyles,
 		Part,
 	} from "../../foundation/kernel/index.js";
 	import { popupTransitionStateMapping, usePopupElement } from "../../foundation/popup/index.js";

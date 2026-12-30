@@ -5,4 +5,5 @@ export type {
 	RovingFocusItemProps,
 	RovingFocusItemView,
 } from "./composite-types.js";
-export { useRovingFocusItem } from "./composite-roving-item.js";
+export { CompositeRootContext } from "./composite-context.js";
+export { useRovingFocusItem } from "./composite-roving-item.svelte.js";

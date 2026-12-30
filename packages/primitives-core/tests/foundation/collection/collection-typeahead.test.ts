@@ -160,6 +160,16 @@ describe("Typeahead", () => {
 		expect(typeahead.keyDown(keyInput(" "), list).stop).toBe(true);
 	});
 
+	it("begins no session with Space, also where an item's text starts with one", () => {
+		const { typeahead, list, onTyping } = setup([{ label: " Apple" }, { label: "Banana" }], {
+			open: false,
+		});
+		expect(typeahead.keyDown(keyInput(" "), list)).toEqual({ stop: false, match: null });
+		expect(typeahead.typing).toBe(false);
+		expect(onTyping).not.toHaveBeenCalled();
+		expect(typeahead.keyDown(keyInput("b"), list).match).toBe(1);
+	});
+
 	describe("the session", () => {
 		it("ends after a pause of 750 ms", () => {
 			const { typeahead, list, scheduler, onTyping } = setup();

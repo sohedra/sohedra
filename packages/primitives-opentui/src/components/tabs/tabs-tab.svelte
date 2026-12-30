@@ -3,28 +3,30 @@
   An individual interactive tab that toggles the corresponding panel. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import type { KeyEvent, MouseEvent } from "@opentui/core";
 	import {
 		createChangeEventDetails,
+		partId,
 		REASONS,
 		sohedraId,
 	} from "@sohedra/primitives-core/foundation/kernel";
 	import { TabsTabStore } from "@sohedra/primitives-core/tabs";
 
-	import { useButton } from "../../foundation/button/index.js";
-	import { useRovingFocusItem } from "../../foundation/composite/index.js";
-	import { usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { useButton, type PressEvent } from "../../foundation/button/index.js";
+	import { attachRovingItem, useRovingFocusItem } from "../../foundation/composite/index.js";
+	import { useFieldsetButton } from "../../foundation/form/index.js";
+	import { Part, usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { TabsListContext } from "./tabs-context.js";
 	import type { TabsRootChangeEventDetails, TabsTabProps } from "./tabs-types.js";
 
 	// 1. Props
-	let { value, disabled, children, ...rest }: TabsTabProps = $props();
+	let { value, disabled, id: idProp, ref = $bindable(null), ...rest }: TabsTabProps = $props();
 
 	const uid = $props.id();
+	const id = $derived(partId(idProp, sohedraId(uid)));
 
 	// 2. Store and context
 	const list = TabsListContext.get("Tabs.Tab");
-	const tab = new TabsTabStore<OpenTUITypes>(() => ({ value, disabled, id: sohedraId(uid) }), {
+	const tab = new TabsTabStore<OpenTUITypes>(() => ({ value, disabled, id }), {
 		list,
 		focus: usePlatform().focus.record,
 	});
@@ -37,17 +39,21 @@
 		active: tab.active,
 		onFocus: () => tab.focus(details(undefined)),
 	}));
-	// A disabled tab stays focusable.
+	// A disabled tab stays focusable, but as in a browser not one that a fieldset disables.
+	const fieldset = useFieldsetButton();
+	const isDisabled = $derived(tab.disabled || fieldset.disabled);
 	const button = useButton(() => ({
-		disabled: tab.disabled,
-		focusableWhenDisabled: true,
-		onPress: (event) => tab.click(details(event)),
+		disabled: isDisabled,
+		focusableWhenDisabled: !fieldset.disabled,
 		onPressStart: tab.pressStarted,
 		onPressEnd: tab.pressEnded,
 	}));
 
 	// 4. Own wiring
-	const details = (event: KeyEvent | MouseEvent | undefined): TabsRootChangeEventDetails =>
+	// The tab's list has this id for the tab while it is mounted.
+	$effect(() => tab.renderedId.claim({}, id));
+
+	const details = (event: PressEvent | undefined): TabsRootChangeEventDetails =>
 		createChangeEventDetails<typeof REASONS.none, { activationDirection: "none" }, OpenTUITypes>(
 			REASONS.none,
 			event,
@@ -55,14 +61,16 @@
 			{ activationDirection: "none" },
 		);
 
-	// A key that presses the tab doesn't also move focus.
-	function onKeyDown(key: KeyEvent) {
-		tab.keyDown();
-		button.props.onKeyDown(key);
-		if (!key.defaultPrevented) item.props.onKeyDown(key);
-	}
+	const onPress = (event: PressEvent) => tab.click(details(event));
 </script>
 
-<box {...rest} {...button.props} {onKeyDown} {@attach item.attach}
-	>{@render children?.({ state: tab.state })}</box
->
+<Part
+	bind:ref
+	state={{ ...tab.state, disabled: isDisabled }}
+	{id}
+	{onPress}
+	onKeyDown={tab.keyDown}
+	{@attach attachRovingItem(item)}
+	user={rest}
+	after={button.after}
+/>

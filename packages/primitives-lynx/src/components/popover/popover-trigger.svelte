@@ -9,22 +9,26 @@
 		REASONS,
 		sohedraId,
 	} from "@sohedra/primitives-core/foundation/kernel";
-	import {
-		PopupTriggerStore,
-		useTriggerRegistration,
-	} from "@sohedra/primitives-core/foundation/popup";
-	import type { LynxElement, LynxTouchEvent } from "@sohedra/svelte-lynx";
+	import { PopupTriggerStore } from "@sohedra/primitives-core/foundation/popup";
 
-	import { keepLayout, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { useButton, type PressEvent } from "../../foundation/button/index.js";
+	import { useFieldsetButton } from "../../foundation/form/index.js";
+	import { Part, type LynxTypes } from "../../foundation/kernel/index.js";
+	import {
+		usePopupTrigger,
+		popupTriggerStateMapping,
+		pressedPopupTriggerStateMapping,
+	} from "../../foundation/popup/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
 	import type { PopoverTriggerProps } from "./popover-types.js";
 
 	// 1. Props
 	let {
+		handle,
 		payload,
-		disabled = false,
+		disabled: isDisabled = false,
 		id: idProp,
-		children,
+		ref = $bindable(null),
 		...rest
 	}: PopoverTriggerProps<Payload> = $props();
 
@@ -32,39 +36,44 @@
 	const id = $derived(partId(idProp, sohedraId(uid)));
 
 	// 2. Store and context
-	const popover = PopoverRootContext.get("Popover.Trigger");
-	const trigger = new PopupTriggerStore<LynxTypes>(() => ({
+	const root = PopoverRootContext.getOr(null);
+	const fieldset = useFieldsetButton();
+	const disabled = $derived(isDisabled || fieldset.disabled);
+
+	// 3. Shared behaviours
+	// The trigger's popover is its handle's while it has one, else its Root's.
+	const trigger = usePopupTrigger(
+		root,
+		() => ({ handle, id, data: { payload, disabled, openOnHover: false, closeDelay: 0 } }),
+		{ part: "Popover.Trigger" },
+	);
+	const popover = $derived(trigger.store);
+	const triggerState = new PopupTriggerStore<LynxTypes>(() => ({
 		popup: popover.popup,
 		id,
 		disabled,
 	}));
-	let element: LynxElement | null = $state.raw(null);
-
-	// 3. Shared behaviours
-	useTriggerRegistration(() => ({
-		popup: popover.popup,
-		id,
-		element,
-		data: { payload, disabled, openOnHover: false, closeDelay: 0 },
-	}));
+	const button = useButton(() => ({ disabled }));
 
 	// 4. Own wiring
-	function ontap(event: LynxTouchEvent) {
-		popover.pressTrigger(
-			{ element: event.currentTarget, disabled },
-			createChangeEventDetails(REASONS.triggerPress, event, event.currentTarget),
-			{ eventType: "click" },
+	function ontap(event: PressEvent) {
+		trigger.press(event, (element) =>
+			popover.pressTrigger(
+				{ element, disabled },
+				createChangeEventDetails(REASONS.triggerPress, event, element),
+				{ keyboardClick: event.type === "keydown", eventType: "click" },
+			),
 		);
 	}
 </script>
 
-<view
-	{...rest}
+<Part
+	bind:ref
+	state={triggerState.state}
+	attrs={triggerState.pressed ? pressedPopupTriggerStateMapping : popupTriggerStateMapping}
+	{...trigger.props}
 	{id}
 	{ontap}
-	onlayoutchange={keepLayout}
-	{@attach (node) => {
-		element = node;
-		return () => (element = null);
-	}}>{@render children?.({ state: trigger.state })}</view
->
+	user={rest}
+	after={button.after}
+/>

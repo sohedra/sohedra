@@ -1,6 +1,5 @@
-import { RovingFocus } from "../../foundation/composite/index.js";
+import { getSkippedIndices, RovingFocus } from "../../foundation/composite/index.js";
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
-import { getSkippedIndices } from "./toolbar-rules.js";
 import type {
 	ToolbarLinkState,
 	ToolbarRootItemMetadata,

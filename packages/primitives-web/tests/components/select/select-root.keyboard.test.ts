@@ -8,8 +8,9 @@ import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import { dispatch, moveOnto } from "../../kit/kit-events.js";
-import { nextFrame } from "../../kit/kit-frames.js";
+import { nextFrame, settle } from "../../kit/kit-frames.js";
 import SelectDemo from "./fixtures/select-demo.svelte";
+import SelectMovingItems from "./fixtures/select-moving-items.svelte";
 
 const trigger = () => page.getByRole("combobox");
 const option = (name: string) => page.getByRole("option", { name, exact: true });
@@ -40,6 +41,33 @@ describe("Select.Root", () => {
 
 		await expect.poll(() => page.getByTestId("value").element().textContent).toBe("a");
 	});
+
+	it.each([
+		{ change: "an item came above it", names: ["new", "a", "b", "c"] },
+		{ change: "it went first", names: ["b", "a", "c"] },
+		{ change: "it went last", names: ["a", "c", "b"] },
+		{ change: "others came and went around it", names: ["d", "b", "e", "a"] },
+	])(
+		"keeps the highlight and the focus on an item, and Enter picks it, once $change",
+		async ({ names }) => {
+			const log: string[] = [];
+			const screen = await render(SelectMovingItems, { names: ["a", "b", "c"], value: "a", log });
+			await focusTrigger();
+			await userEvent.keyboard("{ArrowDown}");
+			await expect.element(option("a")).toHaveFocus();
+			await userEvent.keyboard("{ArrowDown}");
+			await expect.element(option("b")).toHaveFocus();
+
+			await screen.rerender({ names });
+			await settle();
+
+			await expect.element(option("b")).toHaveFocus();
+			await expect.element(option("b")).toHaveAttribute("data-highlighted");
+			expect(document.querySelectorAll("[data-highlighted]")).toHaveLength(1);
+			await userEvent.keyboard("{Enter}");
+			expect(log).toEqual(["b"]);
+		},
+	);
 
 	it("moves across groups without stopping on their labels or separators", async () => {
 		await render(SelectDemo, {

@@ -5,13 +5,13 @@
 <script lang="ts">
 	import { TabsIndicatorStore } from "@sohedra/primitives-core/tabs";
 
-	import type { OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { TabsListContext } from "./tabs-context.js";
 	import { measureActiveTab } from "./tabs-indicator-measure.js";
 	import type { TabsIndicatorProps } from "./tabs-types.js";
 
 	// 1. Props
-	let { children, ...rest }: TabsIndicatorProps = $props();
+	let { ref = $bindable(null), ...rest }: TabsIndicatorProps = $props();
 
 	// 2. Store and context
 	const list = TabsListContext.get("Tabs.Indicator");
@@ -20,9 +20,9 @@
 
 	// 4. Own wiring
 	// Measures the active tab again after every change that can move it: the selection, the tabs,
-	// a resize of the list or a tab.
+	// a new layout.
 	$effect(() => {
-		// A resize of the list or a tab moves the active tab without a selection.
+		// A new layout may move the active tab without a selection.
 		void list.layoutVersion;
 		const tab = root.value == null ? null : root.tabElement(root.value);
 		indicator.measured(tab && list.element ? measureActiveTab(tab, list.element) : null);
@@ -40,7 +40,5 @@
 </script>
 
 {#if indicator.rendered}
-	<box {...place} visible={indicator.displayed} {...rest}
-		>{@render children?.({ state: indicator.state })}</box
-	>
+	<Part bind:ref state={indicator.state} {...place} user={rest} hidden={!indicator.displayed} />
 {/if}

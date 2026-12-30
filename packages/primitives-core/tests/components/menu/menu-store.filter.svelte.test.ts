@@ -12,6 +12,7 @@ import {
 	type PlatformTypes,
 	REASONS,
 } from "../../../src/foundation/kernel/index.js";
+import { keyInput } from "../../kit/kit-list.js";
 import { createMenu } from "../../kit/kit-menu.svelte.js";
 import { element, event } from "../../kit/kit-stand-ins.js";
 
@@ -136,6 +137,24 @@ describe("a filterable menu", () => {
 		expect(closed?.keyAction(key, facts)).toBe("ignore");
 		const open = createMenu({ defaultOpen: true }, { filter: provider() }).store.filter;
 		expect(open?.keyAction(key, facts)).not.toBe("ignore");
+	});
+
+	it("opens a submenu with none of its list's keys on the trigger, which are the parent's", () => {
+		const parent = createMenu({ defaultOpen: true }).store;
+		const { store } = createMenu(
+			{},
+			{ parent: { type: "menu", store: parent }, filter: provider() },
+		);
+		const trigger = element("trigger");
+		for (const key of ["ArrowDown", "ArrowUp"]) {
+			const result = store.listNavigation.triggerKeyDown(
+				keyInput(key),
+				{ trigger },
+				event("keydown"),
+			);
+			flushSync();
+			expect([result.stop, store.popup.open]).toEqual([false, false]);
+		}
 	});
 
 	it("passes edits and clears to the query", () => {

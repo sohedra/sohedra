@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
 	allowedNonNumericKeys,
 	isValidCharacterString,
+	numberMismatch,
 	resolveKey,
 	scrubMove,
 	wheelDirection,
@@ -438,5 +439,23 @@ describe("wrapCursorCoordinate", () => {
 	it("wraps past the low bound to the high one", () => {
 		expect(wrapCursorCoordinate(-5000, 0, 50, 170)).toBe(170);
 		expect(wrapCursorCoordinate(39, 10, 50, 170)).toBe(160);
+	});
+});
+
+describe("numberMismatch", () => {
+	it.each([
+		["an empty value", null, { min: 1 }, undefined],
+		["a value in its range", 5, { min: 1, max: 9 }, undefined],
+		["one below it", 0, { min: 1 }, "rangeUnderflow"],
+		["one above it", 10, { max: 9 }, "rangeOverflow"],
+		["one between two steps from min", 2.5, { min: 1 }, "stepMismatch"],
+		["one on a decimal step", 0.3, { min: 0, step: 0.1 }, undefined],
+		["a large one on a decimal step", 9024745.04, { min: 0, step: 0.01 }, undefined],
+		["a large one between two steps", 9024745.045, { min: 0, step: 0.01 }, "stepMismatch"],
+		["any step", 2.5, { min: 1, step: "any" }, undefined],
+		["steps without a min to count from", 2.5, { step: 1 }, undefined],
+	] as const)("reads %s", (_what, value, range, expected) => {
+		const all = { min: undefined, max: undefined, step: undefined, ...range };
+		expect(numberMismatch(value, all)).toBe(expected);
 	});
 });

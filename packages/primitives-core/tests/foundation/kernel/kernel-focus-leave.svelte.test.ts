@@ -13,7 +13,7 @@ import {
 	moveFocus,
 } from "../../kit/kit-fake-platform.js";
 
-function setup(settleWait?: number) {
+function setup(settleWait?: number, follows?: () => boolean) {
 	const platform = createFakePlatform({ focusDelivery: "now", settleWait });
 	const group = fakeElement("group");
 	const first = fakeElement("first", group);
@@ -22,6 +22,7 @@ function setup(settleWait?: number) {
 		focus: platform.focus.record,
 		scheduler: platform.scheduler,
 		inside: (focus) => focus.appFocused && focus.within(group),
+		follows,
 	});
 	const destroy = root(() => leave.connect());
 	flushSync();
@@ -109,6 +110,43 @@ describe("FocusLeave", () => {
 			leave.blurred(left);
 			focusApp(platform, false);
 		});
+		wait(0);
+		expect(left).toHaveBeenCalledOnce();
+	});
+
+	it("leaves from something else in the group, whose blur nobody tells, only if it follows", () => {
+		const isHeld = true;
+		for (const [follows, times] of [
+			[undefined, 0],
+			[() => isHeld, 1],
+			[() => !isHeld, 0],
+		] as const) {
+			const { platform, leave, second, left, task, wait } = setup(50, follows);
+			task(() => {
+				moveFocus(platform, second);
+				leave.blurred(left);
+			});
+			wait(0);
+			task(() => moveFocus(platform, fakeElement("outside")));
+			wait(0);
+			expect(left).toHaveBeenCalledTimes(times);
+			task(() => moveFocus(platform, fakeElement("further")));
+			wait(0);
+			expect(left).toHaveBeenCalledTimes(times);
+		}
+	});
+
+	it("waits for the next focus when what has it in the group is disabled or goes", () => {
+		const { platform, leave, second, left, task, wait } = setup(50, () => true);
+		task(() => {
+			moveFocus(platform, second);
+			leave.blurred(left);
+		});
+		wait(0);
+		task(() => moveFocus(platform, null));
+		wait(100);
+		expect(left).not.toHaveBeenCalled();
+		task(() => moveFocus(platform, fakeElement("outside")));
 		wait(0);
 		expect(left).toHaveBeenCalledOnce();
 	});

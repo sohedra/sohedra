@@ -1,29 +1,32 @@
 <!--
   @component
-  An overlay displayed beneath the popover, over the whole screen. Renders a `<box>` element.
+  An overlay displayed beneath the popover. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import { useTerminal } from "@sohedra/svelte-opentui";
+	import type { MouseEvent } from "@opentui/core";
 
+	import { PopupBackdrop } from "../../foundation/popup/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
 	import type { PopoverBackdropProps } from "./popover-types.js";
 
 	// 1. Props
-	let { children, ...rest }: PopoverBackdropProps = $props();
+	let { ref = $bindable(null), ...rest }: PopoverBackdropProps = $props();
 
 	// 2. Store and context
 	const popover = PopoverRootContext.get("Popover.Backdrop");
 
 	// 4. Own wiring
-	const terminal = useTerminal();
+	// A press on it closes the popover alone: a popup around it doesn't take it as outside itself.
+	const own = {
+		onMouseDown: (event: MouseEvent) =>
+			popover.popup.dismiss.claimPress(event, popover.popup.positionerElement),
+	};
 </script>
 
-<box
-	{...rest}
-	position="absolute"
-	left={0}
-	top={0}
-	width={terminal.width}
-	height={terminal.height}
-	visible={popover.popup.mounted}>{@render children?.({ state: popover.backdropState })}</box
->
+<PopupBackdrop
+	bind:ref
+	{own}
+	state={popover.backdropState}
+	mounted={popover.popup.mounted && !popover.backdropPassesPointer}
+	user={rest}
+/>

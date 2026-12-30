@@ -6,8 +6,9 @@ import { flushSync } from "svelte";
 import { describe, expect, it, onTestFinished } from "vitest";
 
 import { ContextMenuStore } from "../../../src/components/context-menu/index.js";
+import { CollectionItem } from "../../../src/foundation/collection/index.js";
 import { createChangeEventDetails, REASONS } from "../../../src/foundation/kernel/index.js";
-import { createMenu } from "../../kit/kit-menu.svelte.js";
+import { createMenu, createOrderedMenu } from "../../kit/kit-menu.svelte.js";
 import { element, event } from "../../kit/kit-stand-ins.js";
 
 describe("MenuStore", () => {
@@ -36,6 +37,44 @@ describe("MenuStore", () => {
 			flushSync();
 
 			expect(store.popup.openEvent).toBe(undefined);
+		});
+	});
+
+	it("knows the context menu that it is or is a submenu of", () => {
+		const contextMenu = new ContextMenuStore();
+		const own = createMenu({}, { parent: { type: "context-menu", contextMenu } }).store;
+		const submenu = createMenu({}, { parent: { type: "menu", store: own } }).store;
+		const ordinary = createMenu().store;
+		expect(own.contextMenu).toBe(contextMenu);
+		expect(submenu.contextMenu).toBe(contextMenu);
+		expect(ordinary.contextMenu).toBeNull();
+	});
+
+	describe("a highlight whose item moves", () => {
+		function openWithItems() {
+			const { store, order, register } = createOrderedMenu({ defaultOpen: true });
+			const entries = ["a", "b", "c"].map(() => {
+				return new CollectionItem(() => ({ metadata: undefined, index: undefined }), {
+					collection: store.collection,
+				});
+			});
+			const [a, b, c] = entries.map((entry, index) => register(entry, "abc"[index]!));
+			const reorder = (...elements: object[]) => {
+				order.splice(0, order.length, ...elements);
+				store.collection.invalidate();
+				flushSync();
+			};
+			return { store, reorder, a: a!, b: b!, c: c! };
+		}
+
+		it("goes with it, also twice in a row", () => {
+			const { store, reorder, a, b, c } = openWithItems();
+			store.highlight(1, "keyboard");
+			flushSync();
+			reorder(a, c, b);
+			expect(store.activeIndex).toBe(2);
+			reorder(b, a, c);
+			expect(store.activeIndex).toBe(0);
 		});
 	});
 
@@ -122,6 +161,16 @@ describe("MenuStore", () => {
 
 			scheduler.advance(0);
 			expect(store.keyboardOpen).toBe(false);
+		});
+
+		it("doesn't take a close with a key that the app declined for one", () => {
+			const { store } = createMenu({ open: true }, { appliesOpen: false });
+			store.popup.setOpen(
+				false,
+				createChangeEventDetails(REASONS.listNavigation, event("keydown")),
+			);
+			flushSync();
+			expect([store.popup.open, store.keyboardOpen]).toEqual([true, false]);
 		});
 
 		it("keeps the keyboard of an opening the app applies", () => {

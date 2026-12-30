@@ -27,6 +27,26 @@ export const RETYPED: readonly Retyped[] = [
 	{ name: "text-maxlength", from: "string", to: `number | \`\${number}\`` },
 	// The binding makes text of a number.
 	{ name: "item-key", from: "string", to: "string | number" },
+	// iOS reads a list, a part's role and then its states; Lynx's types allow one trait.
+	{
+		name: "accessibility-traits",
+		from: `| 'text'
+    | 'image'
+    | 'button'
+    | 'link'
+    | 'header'
+    | 'search'
+    | 'selected'
+    | 'playable'
+    | 'keyboard'
+    | 'summary'
+    | 'disabled'
+    | 'updating'
+    | 'adjustable'
+    | 'tabbar'
+    | 'none'`,
+		to: "AccessibilityTraits",
+	},
 ];
 
 /** An attribute Lynx's types lack. */

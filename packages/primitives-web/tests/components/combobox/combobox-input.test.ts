@@ -189,6 +189,17 @@ describe("Combobox.Input", () => {
 			const input = page.getByTestId("input").element();
 			expect(input).toHaveAttribute("aria-required", "true");
 		});
+
+		it("marks the input and the trigger required", async () => {
+			await render(ComboboxTree, {
+				withPortal: false,
+				withTrigger: true,
+				rootProps: { required: true },
+			});
+
+			expect(page.getByTestId("input").element()).toHaveAttribute("data-required", "");
+			expect(page.getByTestId("trigger").element()).toHaveAttribute("data-required", "");
+		});
 	});
 
 	describe("onOpenChange reason", () => {

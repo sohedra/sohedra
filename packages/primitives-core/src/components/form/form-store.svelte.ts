@@ -2,12 +2,22 @@ import { untrack } from "svelte";
 
 import type {
 	FormErrors,
+	FormEventMap,
 	FormField,
 	FormValidationMode,
 	FormValues,
 	FormView,
 } from "../../foundation/form/index.js";
-import { type Platform, type PlatformTypes, watch } from "../../foundation/kernel/index.js";
+import {
+	callUser,
+	createGenericEventDetails,
+	Emitter,
+	type Platform,
+	type PlatformEvent,
+	type PlatformTypes,
+	REASONS,
+	watch,
+} from "../../foundation/kernel/index.js";
 import type { FormState, FormStoreProps, FormStoreDeps } from "./form-types.js";
 
 const EMPTY_ERRORS: FormErrors = Object.freeze({});
@@ -19,15 +29,21 @@ const EMPTY_ERRORS: FormErrors = Object.freeze({});
  */
 export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormView<T> {
 	// 1. Inputs
-	readonly #props: () => FormStoreProps;
+	readonly #props: () => FormStoreProps<T>;
 	readonly #platform: Pick<Platform<T>, "order" | "focus">;
 
 	// 2. Owned objects
 	/** The registered fields, in registration order. */
 	readonly #fields = new Set<FormField<T>>();
+	/** The submit buttons in the form, each with whether it is disabled now. */
+	readonly #submitButtons = new Map<T["element"], () => boolean>();
+	/** Tells the controls of a submit and of a reset. */
+	readonly events: Emitter<FormEventMap> = new Emitter<FormEventMap>();
 	#submitCount = 0;
 	/** A submit went through: the next errors focus the first invalid field (server errors). */
 	#submitted = false;
+	/** The `errors` that a value changed after: they are about values the form no longer has. */
+	#outdatedErrors: FormErrors | undefined;
 	#element: T["element"] | null = $state.raw(null);
 
 	// 3. State. `$derived.by` because `#props` is assigned in the constructor.
@@ -48,7 +64,7 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 	);
 
 	/** Pure: no effects, no platform calls. `props` is called inside the deriveds. */
-	constructor(props: () => FormStoreProps, deps: FormStoreDeps<T>) {
+	constructor(props: () => FormStoreProps<T>, deps: FormStoreDeps<T>) {
 		this.#props = props;
 		this.#platform = deps.platform;
 	}
@@ -116,6 +132,15 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 		this.#errors = next;
 	};
 
+	/** A field's value changed; `focused` says whether its control had focus. */
+	valueChanged = ({ focused }: { readonly focused: boolean }): void => {
+		this.#outdatedErrors = untrack(() => this.#errorsProp);
+		if (focused) {
+			// The user went on: errors that arrive now must not take the focus from them.
+			this.#submitted = false;
+		}
+	};
+
 	/** Registers a field while it has an enabled control. Returns the unregister function. */
 	registerField = (field: FormField<T>): (() => void) => {
 		this.#fields.add(field);
@@ -168,31 +193,75 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 
 	/**
 	 * A submit: counts it, validates every field synchronously, and decides. Returns `false` when
-	 * the submit must be blocked (the first invalid field is focused then).
+	 * the submit must be blocked (the first invalid field is focused then). The app's errors block a
+	 * retry of the same values only: once one changed, they go with the submit.
 	 */
 	submit = (): boolean => {
 		this.#submitCount += 1;
+		const errors = this.#errors;
+		if (this.#errorsProp !== undefined && this.#errorsProp === this.#outdatedErrors) {
+			this.#errors = EMPTY_ERRORS;
+		}
 		this.validate();
 		if (this.focusFirstInvalid()) {
+			this.#errors = errors;
 			return false;
 		}
 		this.#submitted = true;
 		return true;
 	};
 
+	/**
+	 * A submit on a platform without native ones: what `submit` lets through goes to `onFormSubmit`
+	 * with the form's values.
+	 */
+	requestSubmit = (event: unknown): void => {
+		this.events.emit("submit", event);
+		if (!this.submit()) {
+			return;
+		}
+		// Boundary: the platform's own parts call it with one of its events.
+		const cause = event as PlatformEvent<T, typeof REASONS.none>;
+		const details = createGenericEventDetails<typeof REASONS.none, {}, T>(REASONS.none, cause);
+		callUser(this.#props().onFormSubmit, this.getValues(), details);
+	};
+
+	/** Submits for a key in a control, as `requestSubmit` does, unless the first submit button is disabled. */
+	submitOnKey = (event: unknown): void => {
+		const [first] = [...this.#submitButtons].sort(([a], [b]) => this.#platform.order.compare(a, b));
+		if (first) {
+			const [, isDisabled] = first;
+			if (isDisabled()) {
+				return;
+			}
+		}
+		this.requestSubmit(event);
+	};
+
+	/** A submit button came into the form. Returns the release function. */
+	registerSubmitButton = (button: T["element"], isDisabled: () => boolean): (() => void) => {
+		this.#submitButtons.set(button, isDisabled);
+		return () => {
+			this.#submitButtons.delete(button);
+		};
+	};
+
+	/** Puts every control back to its default, as a native reset does. */
+	reset = (): void => {
+		this.events.emit("reset", undefined);
+	};
+
 	// 5. Lifetime
 	/** The focus after a submit's errors arrive. Called once by Form. */
 	connect(): void {
 		// Errors that arrive after a submit went through (a server's answer) focus the first
-		// invalid field, once.
+		// invalid field, once. An app that only empties its errors has no answer yet.
 		watch(
-			() => this.#errors,
+			() => this.#errorsProp,
 			() => {
-				if (!this.#submitted) {
-					return;
+				if (this.#submitted && this.focusFirstInvalid()) {
+					this.#submitted = false;
 				}
-				this.#submitted = false;
-				this.focusFirstInvalid();
 			},
 			{ lazy: true },
 		);

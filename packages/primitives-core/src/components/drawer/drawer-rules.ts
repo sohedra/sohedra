@@ -68,7 +68,7 @@ export function closestSnapPointIndex(values: readonly number[], target: number)
 	let closestIndex = -1;
 	let closestDistance = Infinity;
 	for (let index = 0; index < values.length; index += 1) {
-		const distance = Math.abs(values[index] - target);
+		const distance = Math.abs(values[index]! - target);
 		if (distance < closestDistance) {
 			closestDistance = distance;
 			closestIndex = index;
@@ -104,7 +104,7 @@ export function resolveSnapPoints(
 	const deduped: ResolvedDrawerSnapPoint[] = [];
 	const seenHeights: number[] = [];
 	for (let index = resolved.length - 1; index >= 0; index -= 1) {
-		const point = resolved[index];
+		const point = resolved[index]!;
 		if (!seenHeights.some((height) => Math.abs(height - point.height) <= 1)) {
 			seenHeights.push(point.height);
 			deduped.push(point);
@@ -152,7 +152,7 @@ export function getSnapPointRange(
 		return null;
 	}
 	const offsets = resolved.map((point) => point.offset).sort((a, b) => a - b);
-	return { minOffset: offsets[0], range: offsets[1] - offsets[0] };
+	return { minOffset: offsets[0]!, range: offsets[1]! - offsets[0]! };
 }
 
 /** How far an offset is from the lowest snap point towards the next one, from 0 to 1. */
@@ -239,7 +239,7 @@ function decideSnapRelease(facts: DrawerReleaseInput): DrawerReleaseDecision {
 		const ordered = [...snapPoints].sort((first, second) => first.offset - second.offset);
 		const offsets = ordered.map((point) => point.offset);
 		const currentIndex = closestSnapPointIndex(offsets, currentOffset);
-		let target = ordered[closestSnapPointIndex(offsets, targetOffset)];
+		let target = ordered[closestSnapPointIndex(offsets, targetOffset)]!;
 		let effectiveTargetOffset = targetOffset;
 		const velocityDirection = Math.sign(velocity);
 		const advances =
@@ -249,7 +249,7 @@ function decideSnapRelease(facts: DrawerReleaseInput): DrawerReleaseDecision {
 		if (advances) {
 			const adjacentIndex = clamp(currentIndex + dragDirection, 0, ordered.length - 1);
 			if (adjacentIndex !== currentIndex) {
-				const adjacent = ordered[adjacentIndex];
+				const adjacent = ordered[adjacentIndex]!;
 				const forceAdjacent =
 					dragDirection > 0 ? targetOffset < adjacent.offset : targetOffset > adjacent.offset;
 				if (forceAdjacent) {
@@ -275,7 +275,7 @@ function decideSnapRelease(facts: DrawerReleaseInput): DrawerReleaseDecision {
 				snapPoints.map((point) => point.offset),
 				targetOffset,
 			)
-		];
+		]!;
 	if (velocity >= FAST_SWIPE_VELOCITY && dragDelta > 0) {
 		return closeFromSnapPoints(facts, closest);
 	}

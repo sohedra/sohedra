@@ -6,7 +6,6 @@
 <script lang="ts">
 	import { isRovingMove } from "@sohedra/primitives-core/foundation/composite";
 	import { REASONS, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
-	import { valueToPercent } from "@sohedra/primitives-core/foundation/number";
 	import { SliderThumbStore } from "@sohedra/primitives-core/slider";
 	import { BROWSER } from "esm-env";
 	import { flushSync, untrack } from "svelte";
@@ -73,7 +72,6 @@
 		{ slider, defaultInputId },
 	);
 	thumb.connect();
-	const range = $derived(thumb.range);
 	const inputId = $derived(thumb.inputId);
 
 	// 3. Shared behaviours
@@ -110,18 +108,11 @@
 	// 4. Own wiring
 	const index = $derived(thumb.index);
 	const last = $derived(index === slider.values.length - 1);
-	const percent = $derived(valueToPercent(slider.values[index]!, slider.min, slider.max));
-	const thumbValue = $derived(slider.values[index]);
+	const percent = $derived(thumb.percent);
+	const thumbValue = $derived(thumb.value);
 
 	// An inset thumb's measured position: it changes as the layout does, so it is the thumb's own.
 	let positionPercent: number | undefined = $state();
-
-	const zIndex = $derived.by(() => {
-		if (slider.active === index) {
-			return range ? 2 : 1;
-		}
-		return range && slider.lastUsedThumbIndex === index ? 1 : undefined;
-	});
 
 	// The element, for measuring; and whether a blur and focus restore the focus ring (they are
 	// internal, and the user's handlers don't see them).
@@ -321,7 +312,7 @@
 		inset: slider.inset,
 		percent,
 		positionPercent,
-		zIndex,
+		zIndex: thumb.zIndex,
 	})}
 	{...thumbAttachments}
 	user={rest}

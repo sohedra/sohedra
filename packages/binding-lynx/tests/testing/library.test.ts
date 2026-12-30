@@ -15,9 +15,11 @@ import {
 import Everything from "./fixtures/Everything.svelte";
 import Fields from "./fixtures/Fields.svelte";
 import Keys from "./fixtures/Keys.svelte";
+import Mouse from "./fixtures/Mouse.svelte";
 import Rows from "./fixtures/Rows.svelte";
 import Search from "./fixtures/Search.svelte";
 import Started from "./fixtures/Started.svelte";
+import Traits from "./fixtures/Traits.svelte";
 import Unreachable from "./fixtures/Unreachable.svelte";
 
 /** Runs Node's own `gc`, which is there only once its flag is set. */
@@ -120,6 +122,11 @@ describe("render", () => {
 });
 
 describe("screen", () => {
+	it("finds by the role a list of traits starts with", async () => {
+		await render(Traits);
+		expect(screen.getByRole("button")).toHaveTextContent("Bold");
+	});
+
 	it("finds by role, label, text and test id", async () => {
 		await render(Everything);
 		expect(screen.getByRole("button", { name: "Add one" })).toHaveTextContent("+");
@@ -255,6 +262,48 @@ describe("userEvent", () => {
 		await render(Keys, { props: { log } });
 		await fireEvent(screen.getByTestId("first"), "keydown", { key: "Enter", shiftKey: true });
 		expect(log.mock.calls.flat()).toEqual(["Enter true", "around Enter"]);
+	});
+
+	it("moves the mouse onto the element's middle and presses it, which those around hear too", async () => {
+		const log = vi.fn();
+		await render(Mouse, { props: { log } });
+		const row = screen.getByTestId("row");
+		await fireEvent.layout(row, { left: 10, top: 20, width: 100, height: 50 });
+		await fireEvent(row, "mouseenter");
+		await fireEvent(row, "mousedown");
+		await fireEvent(row, "mouseup", { button: 2 });
+		expect(log.mock.calls.flat()).toEqual([
+			"row mouseenter 0 0 60 50",
+			"row mousedown 1 1 60 50",
+			"around mousedown 1 1 60 50",
+			"row mouseup 2 0 60 50",
+			"around mouseup 2 0 60 50",
+		]);
+	});
+
+	it("gives a field the text that its event tells of", async () => {
+		await render(Fields);
+		const phone = screen.getByTestId("phone");
+		await fireEvent(phone, "input", { value: "12" });
+		expect(phone).toHaveTextContent("12");
+	});
+
+	it("puts a finger where the test says, and turns the wheel for those around too", async () => {
+		const log = vi.fn();
+		await render(Mouse, { props: { log } });
+		const row = screen.getByTestId("row");
+		await fireEvent.layout(row, { left: 10, top: 20, width: 100, height: 50 });
+		await fireEvent(row, "touchmove");
+		await fireEvent(row, "touchmove", { x: 300, y: 5 });
+		await fireEvent(row, "touchmove", { x: 300, y: 5, clientY: 95 });
+		await fireEvent(row, "wheel", { deltaY: 7 });
+		expect(log.mock.calls.flat()).toEqual([
+			"finger at 60 45, on the screen at 60 45",
+			"finger at 300 5, on the screen at 300 5",
+			"finger at 300 5, on the screen at 300 95",
+			"row wheel 7 at 60",
+			"around wheel 7 at 60",
+		]);
 	});
 
 	it("runs a main-thread function", async () => {

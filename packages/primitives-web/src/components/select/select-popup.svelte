@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+	import { mergeStyles } from "@sohedra/primitives-core/foundation/kernel";
 	import type { UIEventHandler } from "svelte/elements";
 
 	import { useTypeahead } from "../../foundation/collection/index.js";
@@ -20,7 +21,6 @@
 		CSPContext,
 		DirectionContext,
 		mergePropsN,
-		mergeStyles,
 		Part,
 		type Props,
 	} from "../../foundation/kernel/index.js";

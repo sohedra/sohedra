@@ -6,11 +6,34 @@ import {
 } from "../collection/collection-rules.js";
 // The pure rules of a roving tab stop: the moves it acts on, the modifiers that stop it, a text
 // field keeping its caret's moves, and the step one move makes along its orientation.
-import type { NavigableList } from "../collection/index.js";
+import type { CollectionEntry, NavigableList } from "../collection/index.js";
+import type { PlatformTypes } from "../kernel/index.js";
 import { getMoveStep, type Move, type MoveInput, type MoveModifier } from "../move/index.js";
-import type { CaretPosition, RovingMoveFacts, RovingStepOptions } from "./composite-types.js";
+import type {
+	CaretPosition,
+	CompositeItemFacts,
+	RovingMoveFacts,
+	RovingStepOptions,
+} from "./composite-types.js";
 
 const MODIFIERS: readonly MoveModifier[] = ["shiftKey", "ctrlKey", "altKey", "metaKey"];
+
+/**
+ * The indices the navigation of a widget such as a toolbar skips: items disabled and not focusable when
+ * disabled. Other disabled items stay reachable.
+ */
+export function getSkippedIndices<T extends PlatformTypes>(
+	entries: readonly CollectionEntry<T, CompositeItemFacts>[],
+): number[] {
+	const skipped: number[] = [];
+	for (const entry of entries) {
+		const metadata = entry.registration.metadata;
+		if (metadata?.disabled && !metadata.focusableWhenDisabled) {
+			skipped.push(entry.index);
+		}
+	}
+	return skipped;
+}
 
 /** Whether a roving tab stop acts on `move`: the arrows, and the first and last items (no page). */
 export function isRovingMove(move: Move): boolean {

@@ -26,3 +26,32 @@ export async function drawn<Props extends Record<string, unknown>>(
 	flushSync();
 	return setup;
 }
+
+/** `drawn`, and `frame`: what is drawn now, without the spaces and the lines after it. */
+export async function drawnText<Props extends object>(
+	component: Component<Props>,
+	props: NoInfer<Props>,
+): Promise<{ readonly setup: TestRendererSetup; readonly frame: () => Promise<string> }> {
+	// Boundary: the renderer takes any props, and these are the component's own.
+	const setup = await drawn(
+		component as Component<Record<string, unknown>>,
+		{ ...props } as Record<string, unknown>,
+		60,
+		24,
+	);
+	const frame = async () => {
+		// A closed part goes in the update after the one that closed it.
+		for (let i = 0; i < 2; i++) {
+			flushSync();
+			await setup.renderOnce();
+		}
+		const lines = setup.captureCharFrame().split("\n");
+		return lines
+			.map((line) => line.trimEnd())
+			.join("\n")
+			.trimEnd();
+	};
+	// A click lands only on what has been drawn.
+	await frame();
+	return { setup, frame };
+}

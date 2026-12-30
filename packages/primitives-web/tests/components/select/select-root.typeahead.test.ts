@@ -6,6 +6,7 @@ import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";
 
 import SelectDemo from "./fixtures/select-demo.svelte";
+import SelectWithField from "./fixtures/select-with-field.svelte";
 
 const trigger = () => page.getByRole("combobox");
 const option = (name: string) => page.getByRole("option", { name, exact: true });
@@ -27,6 +28,17 @@ async function focus(target = trigger()) {
 }
 
 describe("Select.Root", () => {
+	it("leaves what is typed to a text field in the popup", async () => {
+		await render(SelectWithField);
+		await userEvent.click(trigger());
+		await userEvent.click(page.getByTestId("note"));
+
+		await userEvent.keyboard("last lap");
+
+		await expect.element(page.getByTestId("note")).toHaveValue("last lap");
+		await expect.element(page.getByTestId("note")).toHaveFocus();
+	});
+
 	describe("on a closed trigger", () => {
 		it("selects the item a typed letter starts, once the popup has closed", async () => {
 			await renderSelect({ items: letters("apple", "banana") });
@@ -39,6 +51,21 @@ describe("Select.Root", () => {
 			await userEvent.keyboard("b");
 
 			await expect.poll(shown).toBe("banana");
+		});
+
+		it("opens with Space and selects nothing, also where an item's text starts with one", async () => {
+			const onValueChange = vi.fn();
+			await renderSelect({ items: letters(" apple", "banana"), rootProps: { onValueChange } });
+			await focus();
+			// The hidden items that a typed letter finds are there.
+			await expect
+				.poll(() => page.getByRole("option", { includeHidden: true }).all())
+				.toHaveLength(2);
+
+			await userEvent.keyboard(" ");
+
+			await expect.element(page.getByRole("listbox")).toBeVisible();
+			expect(onValueChange).not.toHaveBeenCalled();
 		});
 
 		it("starts a new search once focus has left the select", async () => {

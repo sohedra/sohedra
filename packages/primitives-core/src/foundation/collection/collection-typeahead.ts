@@ -87,15 +87,13 @@ export class Typeahead {
 	/** A key went down while the list or its trigger has focus. */
 	keyDown = (input: KeyFacts, list: TypeaheadList): TypeaheadResult => {
 		let stop = false;
-		if (this.#string.length > 0 && input.key === " ") {
-			// Space continues the session in progress.
+		if (input.key === " ") {
+			// It continues the session in progress. Alone it presses what has focus, and begins no name.
+			if (this.#string === "") return NO_MATCH;
 			stop = true;
 			this.#onTyping(true);
-		}
-		if (this.#string.length > 0 && this.#string[0] !== " ") {
-			if (this.#matchingIndex(list, this.#string, 0) === -1 && input.key !== " ") {
-				this.#onTyping(false);
-			}
+		} else if (this.#string !== "" && this.#matchingIndex(list, this.#string, 0) === -1) {
+			this.#onTyping(false);
 		}
 		if (!isCharacterKey(input)) {
 			return stop ? { stop, match: null } : NO_MATCH;

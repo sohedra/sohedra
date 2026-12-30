@@ -1,139 +1,27 @@
-import type { ClassValue } from "svelte/elements";
+import { createPropsMerge } from "@sohedra/primitives-core/foundation/kernel";
 
-import { makeEventPreventable } from "./kernel-event.js";
-import type { Props, PropsInput, Handler } from "./kernel-types.js";
+import type { Props, PropsInput } from "./kernel-types.js";
 
-/**
- * Merges props with Svelte's names: the rightmost plain prop wins; lowercase `on*` handlers chain
- * rightmost first (`event.preventSohedraHandler()` skips the rest); `class` becomes `[theirs,
- * ours]`, `style` strings join; every attachment stays; a function source replaces the merge.
- */
+const merge = /* @__PURE__ */ createPropsMerge<Props>({
+	// `on[a-z]`: Svelte's names for DOM events. A camelCase callback (`onOpenChange`) is a plain prop.
+	isHandlerName(name) {
+		const code = name.charCodeAt(2);
+		return (
+			name.charCodeAt(0) === 111 /* o */ &&
+			name.charCodeAt(1) === 110 /* n */ &&
+			code >= 97 /* a */ &&
+			code <= 122 /* z */
+		);
+	},
+	isEvent: (value): value is Event => typeof Event !== "undefined" && value instanceof Event,
+});
+
+/** Merges props with Svelte's names, as core's `createPropsMerge` says. */
 export function mergeProps(...props: PropsInput[]): Props {
-	return mergePropsN(props);
+	return merge(props);
 }
 
 /** {@link mergeProps} over an array of sources. */
 export function mergePropsN(props: readonly PropsInput[]): Props {
-	if (props.length === 0) {
-		return {};
-	}
-	let merged = createInitialMergedProps(props[0]);
-	for (let i = 1; i < props.length; i += 1) {
-		merged = mergeInto(merged, props[i]);
-	}
-	return merged;
-}
-
-function createInitialMergedProps(input: PropsInput): Props {
-	if (typeof input === "function") {
-		// Getter-returned handlers intentionally keep their existing semantics.
-		return { ...input({}) };
-	}
-	const copied: Props = { ...input };
-	for (const key in copied) {
-		const value = copied[key];
-		if (isEventHandler(key, value)) {
-			copied[key] = wrapEventHandler(value);
-		}
-	}
-	return copied;
-}
-
-function mergeInto(merged: Props, input: PropsInput): Props {
-	if (typeof input === "function") {
-		return input(merged);
-	}
-	if (!input) {
-		return merged;
-	}
-	for (const key in input) {
-		const value = input[key];
-		switch (key) {
-			case "style":
-				merged.style = mergeStyles(merged.style, input.style);
-				break;
-			case "class":
-				merged.class = mergeClasses(merged.class, input.class);
-				break;
-			default:
-				merged[key] = isEventHandler(key, value) ? mergeEventHandlers(merged[key], value) : value;
-		}
-	}
-	for (const key of Object.getOwnPropertySymbols(input)) {
-		merged[key] = input[key];
-	}
-	return merged;
-}
-
-function isEventHandler(key: string, value: unknown): value is Handler | undefined {
-	const code2 = key.charCodeAt(2);
-	return (
-		key.charCodeAt(0) === 111 /* o */ &&
-		key.charCodeAt(1) === 110 /* n */ &&
-		code2 >= 97 /* a */ &&
-		code2 <= 122 /* z */ &&
-		(typeof value === "function" || value === undefined)
-	);
-}
-
-function mergeEventHandlers(ours: unknown, theirs: Handler | undefined) {
-	if (!theirs) {
-		return ours;
-	}
-	if (typeof ours !== "function") {
-		return wrapEventHandler(theirs);
-	}
-	return (...args: unknown[]) => {
-		const event = args[0];
-		if (isEvent(event)) {
-			const preventable = makeEventPreventable(event);
-			const result = theirs(...args);
-			if (!preventable.sohedraHandlerPrevented) {
-				ours(...args);
-			}
-			return result;
-		}
-		const result = theirs(...args);
-		ours(...args);
-		return result;
-	};
-}
-
-function wrapEventHandler(handler: Handler | undefined) {
-	if (!handler) {
-		return handler;
-	}
-	return (...args: unknown[]) => {
-		const event = args[0];
-		if (isEvent(event)) {
-			makeEventPreventable(event);
-		}
-		return handler(...args);
-	};
-}
-
-/** `class` merged as `[theirs, ours]`, dropping an undefined side. */
-export function mergeClasses(ours: ClassValue | undefined, theirs: ClassValue | undefined) {
-	if (theirs === undefined || theirs === null || theirs === "") {
-		return ours;
-	}
-	if (ours === undefined || ours === null || ours === "") {
-		return theirs;
-	}
-	return [theirs, ours];
-}
-
-/** `style` strings joined so the rightmost (theirs) declarations win. */
-export function mergeStyles(ours: string | undefined, theirs: string | undefined) {
-	if (!theirs) {
-		return ours;
-	}
-	if (!ours) {
-		return theirs;
-	}
-	return `${ours.trim().replace(/;$/, "")}; ${theirs}`;
-}
-
-function isEvent(value: unknown): value is Event {
-	return typeof Event !== "undefined" && value instanceof Event;
+	return merge(props);
 }

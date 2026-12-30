@@ -73,6 +73,29 @@ describe("OTPField.Root", () => {
 			await vi.waitFor(() => expect(validate).toHaveBeenCalledTimes(1));
 			expect(validate.mock.calls[0]).toEqual(["1", { otp: "1" }]);
 		});
+		it("is left from a button in it too, in onBlur mode", async () => {
+			const validate = vi.fn(() => null);
+			const { screen, slots } = await setup({
+				field: { name: "otp", validationMode: "onBlur", validate, "data-testid": "field" },
+				inside: "Clear",
+				outside: "Outside",
+			});
+			const field = screen.getByTestId("field");
+
+			await userEvent.click(slots.first());
+			await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+			// Longer than the field takes to know where focus went.
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			await expect.element(field).toHaveAttribute("data-focused", "");
+			expect(validate).not.toHaveBeenCalled();
+
+			await userEvent.click(screen.getByRole("button", { name: "Outside" }));
+
+			await expect.element(field).toHaveAttribute("data-touched", "");
+			await expect.element(field).not.toHaveAttribute("data-focused");
+			expect(validate).toHaveBeenCalledTimes(1);
+		});
+
 		it("validates in onBlur mode when the window loses focus, though the slot stays active", async () => {
 			const validate = vi.fn(() => null);
 			const { slots } = await setup({

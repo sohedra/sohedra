@@ -37,6 +37,7 @@ export class ComboboxTriggerStore {
 			open: combobox.open,
 			disabled: this.disabled,
 			readOnly: combobox.readOnly,
+			required: combobox.required,
 			popupSide: combobox.popupSide,
 			listEmpty: combobox.listEmpty,
 			placeholder: combobox.mode !== "none" && !combobox.hasSelectedValue,

@@ -1,8 +1,9 @@
-<!-- Shows what useDirection reads where it is placed. -->
 <script lang="ts">
-	import { useDirection } from "../../../../src/components/direction-provider/index.js";
+	import { useDirection } from "../../../../src/index.js";
+
+	let { name }: { name: string } = $props();
 
 	const direction = useDirection();
 </script>
 
-<text data-testid="direction">{direction.current}</text>
+<text data-testid={name}>{direction.current}</text>

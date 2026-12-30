@@ -1,0 +1,9 @@
+// The dialog context every popup Root reads to learn whether it is nested (`isNestedInPopup`); core
+// never reads a context.
+
+import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
+
+import type { PopupDialogView } from "./popup-types.js";
+
+/** The dialog a popup is rendered in, as every popup Root reads it; unset outside a dialog. */
+export const PopupDialogContext = defineContext<PopupDialogView>("Dialog.Root");

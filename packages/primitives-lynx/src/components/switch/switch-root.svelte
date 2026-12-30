@@ -3,23 +3,19 @@
   Represents the switch itself. Renders a `<view>` element.
 -->
 <script lang="ts">
-	import {
-		NULL_FIELD,
-		NULL_FIELDSET,
-		NULL_LABELABLE,
-		type FieldRootView,
-	} from "@sohedra/primitives-core/foundation/form";
-	import {
-		bound,
-		createChangeEventDetails,
-		REASONS,
-	} from "@sohedra/primitives-core/foundation/kernel";
+	import { bound } from "@sohedra/primitives-core/foundation/kernel";
 	import { SwitchStore } from "@sohedra/primitives-core/switch";
-	import type { LynxTouchEvent } from "@sohedra/svelte-lynx";
 
-	import type { LynxTypes } from "../../foundation/kernel/index.js";
+	import {
+		FieldRootContext,
+		FieldsetRootContext,
+		LabelableContext,
+		useCheckedControl,
+	} from "../../foundation/form/index.js";
+	import { Part, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { switchStateMapping } from "./switch-attributes.js";
 	import { SwitchRootContext } from "./switch-context.js";
-	import type { SwitchRootChangeEventDetails, SwitchRootProps } from "./switch-types.js";
+	import type { SwitchRootProps } from "./switch-types.js";
 
 	// 1. Props
 	let {
@@ -29,7 +25,8 @@
 		disabled,
 		readOnly,
 		required,
-		children,
+		name,
+		ref = $bindable(null),
 		...rest
 	}: SwitchRootProps = $props();
 
@@ -41,7 +38,7 @@
 			disabled,
 			readOnly,
 			required,
-			name: undefined,
+			name: name ?? undefined,
 			uncheckedValue: undefined,
 		}),
 		{
@@ -49,30 +46,24 @@
 				() => checked,
 				(next) => (checked = next),
 			),
-			// Lynx has no Field yet; core's null field holds no element, so it is Lynx's too.
-			field: NULL_FIELD as FieldRootView<LynxTypes>,
-			fieldset: NULL_FIELDSET,
-			labelable: NULL_LABELABLE,
+			field: FieldRootContext.current(),
+			fieldset: FieldsetRootContext.current(),
+			labelable: LabelableContext.current(),
 		},
 	);
 	sw.connect();
 	SwitchRootContext.set(sw);
 
-	// 4. Own wiring
-	function ontap(event: LynxTouchEvent) {
-		const details: SwitchRootChangeEventDetails = createChangeEventDetails<
-			typeof REASONS.none,
-			{},
-			LynxTypes
-		>(REASONS.none, event, undefined, {});
-		sw.toggle(details);
-	}
+	// 3. Shared behaviours
+	const control = useCheckedControl(sw);
 </script>
 
-<view
-	{...rest}
-	accessibility-element={true}
-	accessibility-traits="button"
+<Part
+	bind:ref
+	state={sw.state}
+	attrs={switchStateMapping}
 	accessibility-role-description="switch"
-	{ontap}>{@render children?.({ state: sw.state })}</view
->
+	{...control.props}
+	user={rest}
+	after={control.after}
+/>

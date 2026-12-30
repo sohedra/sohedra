@@ -26,12 +26,12 @@
 	lang="ts"
 	generics="Tag extends keyof SvelteHTMLElements & string, State extends object, RefElement extends HTMLElement = HTMLElement"
 >
-	import { warn } from "@sohedra/primitives-core/foundation/kernel";
+	import { warn, mergeClasses, mergeStyles } from "@sohedra/primitives-core/foundation/kernel";
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes, SvelteHTMLElements } from "svelte/elements";
 
 	import { attachmentProps } from "./kernel-attachment-props.js";
-	import { mergeClasses, mergePropsN, mergeStyles } from "./kernel-merged-props.js";
+	import { mergePropsN } from "./kernel-merged-props.js";
 	import { webScheduler } from "./kernel-platform.js";
 	import { attachRef } from "./kernel-ref.js";
 	import { ssrSafeProps } from "./kernel-ssr-safe-props.js";

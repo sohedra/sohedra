@@ -4,6 +4,8 @@ import type { PressKey } from "@sohedra/primitives-core/foundation/press";
 /** The keys that press a button, by the name OpenTUI's parser gives them. */
 const KEY_MAP: ReadonlyMap<string, PressKey> = new Map([
 	["return", "enter"],
+	["kpenter", "enter"],
+	["linefeed", "enter"],
 	["space", "space"],
 ]);
 

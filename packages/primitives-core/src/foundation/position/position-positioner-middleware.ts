@@ -80,7 +80,7 @@ export function positionerMiddleware(
 	const flipStep = flipOptions
 		? flip(() => ({
 				boundary,
-				padding: flipPadding(padding, options.side, sized),
+				padding: flipPadding(padding, options.side, sized, platform.flipBias),
 				mainAxis: flipOptions.mainAxis,
 				crossAxis: flipOptions.crossAxis,
 				fallbackAxisSideDirection: flipOptions.fallbackAxisSide,

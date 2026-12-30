@@ -7,6 +7,7 @@
 -->
 <script lang="ts" generics="State extends object">
 	import type { Middleware } from "@floating-ui/dom";
+	import { mergeStyles } from "@sohedra/primitives-core/foundation/kernel";
 	import {
 		initialPosition,
 		POSITIONER_DEFAULTS,
@@ -20,7 +21,6 @@
 		attachmentProps,
 		attachRef,
 		DirectionContext,
-		mergeStyles,
 		Part,
 		type PartUserProps,
 		type StateAttributesMapping,

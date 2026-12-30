@@ -6,13 +6,14 @@
 <script lang="ts">
 	import { TabsIndicatorStore } from "@sohedra/primitives-core/tabs";
 
-	import type { LynxTypes } from "../../foundation/kernel/index.js";
+	import { layout, Part, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { tabsIndicatorStateMapping } from "./tabs-attributes.js";
 	import { TabsListContext } from "./tabs-context.js";
 	import { measureActiveTab } from "./tabs-indicator-measure.js";
 	import type { TabsIndicatorProps } from "./tabs-types.js";
 
 	// 1. Props
-	let { style, children, ...rest }: TabsIndicatorProps = $props();
+	let { ref = $bindable(null), ...rest }: TabsIndicatorProps = $props();
 
 	// 2. Store and context
 	const list = TabsListContext.get("Tabs.Indicator");
@@ -24,11 +25,29 @@
 	// a new box Lynx reports for the list or the active tab.
 	$effect(() => {
 		const tab = root.value == null ? null : root.tabElement(root.value);
-		indicator.measured(tab && list.element ? measureActiveTab(tab, list.element) : null);
+		const size = tab && layout.get(tab);
+		const listSize = list.element && layout.get(list.element);
+		if (!tab || !list.element || !size || !listSize) {
+			indicator.measured(null);
+			return;
+		}
+		let isCurrent = true;
+		measureActiveTab({ element: tab, size }, { element: list.element, size: listSize }).then(
+			(measurement) => {
+				if (isCurrent) {
+					indicator.measured(measurement);
+				}
+			},
+			// One of them has left the page.
+			() => {},
+		);
+		return () => {
+			isCurrent = false;
+		};
 	});
 
-	// The part places its view over the active tab; the user's `style` comes after and overrides the
-	// place (`top` and `height` for an underline), not the hiding.
+	// The part places its view over the active tab; the user's `style` overrides that (`top` and
+	// `height` for an underline).
 	const place = $derived.by(() => {
 		const position = indicator.activeTabPosition;
 		const size = indicator.activeTabSize;
@@ -37,9 +56,12 @@
 </script>
 
 {#if indicator.rendered}
-	<view
-		{...rest}
-		style={[place, style, !indicator.displayed && "display: none"].filter(Boolean).join("; ")}
-		>{@render children?.({ state: indicator.state })}</view
-	>
+	<Part
+		bind:ref
+		state={indicator.state}
+		attrs={tabsIndicatorStateMapping}
+		style={place}
+		user={rest}
+		hidden={!indicator.displayed}
+	/>
 {/if}

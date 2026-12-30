@@ -294,4 +294,27 @@ describe("LabelableControlId", () => {
 		releaseOther();
 		expect(store.controlId).toBe("own");
 	});
+
+	it("does what the control in it claimed when its label is pressed", () => {
+		const labelable = new LabelableStore({ defaultId: "control", parent: NULL_LABELABLE });
+		const pressed: unknown[] = [];
+		labelable.press("unclaimed");
+		const release = labelable.pressClaim.claim({}, (event) => pressed.push(event));
+		labelable.press("claimed");
+		release();
+		labelable.press("released");
+		expect(pressed).toEqual(["claimed"]);
+	});
+
+	it("does what the first of several controls claimed, while that one is there", () => {
+		const labelable = new LabelableStore({ defaultId: "control", parent: NULL_LABELABLE });
+		const pressed: string[] = [];
+		const claim = (name: string) => labelable.pressClaim.claim({ name }, () => pressed.push(name));
+		const releaseFirst = claim("first");
+		claim("second");
+		labelable.press(null);
+		releaseFirst();
+		labelable.press(null);
+		expect(pressed).toEqual(["first", "second"]);
+	});
 });

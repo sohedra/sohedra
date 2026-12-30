@@ -2,6 +2,7 @@
 // binding's tree, frames from the renderer, and the focus record from the renderer's focus changes.
 import type { CliRenderer, Renderable } from "@opentui/core";
 import {
+	cachedLocale,
 	FocusMirror,
 	type Platform,
 	type Scheduler,
@@ -9,6 +10,9 @@ import {
 import { elementOf, useRenderer } from "@sohedra/svelte-opentui";
 import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
+import { isMouseInUse, lastPress } from "./kernel-last-press.js";
+import { onLayoutChange } from "./kernel-layout.js";
+import { moveFocusOnTab } from "./kernel-tabbable.js";
 import type { OpenTUITypes } from "./kernel-types.js";
 
 const platforms = new WeakMap<CliRenderer, Platform<OpenTUITypes>>();
@@ -59,6 +63,13 @@ function terminalScheduler(renderer: CliRenderer): Scheduler {
 	};
 }
 
+const terminalLocale = cachedLocale({
+	numberFormat: (locales, options) =>
+		new Intl.NumberFormat(locales as Intl.LocalesArgument, options as Intl.NumberFormatOptions),
+	collator: (locales, options) =>
+		new Intl.Collator(locales as Intl.LocalesArgument, options as Intl.CollatorOptions),
+});
+
 const tree = {
 	contains: (
 		ancestor: OpenTUIElement | null | undefined,
@@ -73,31 +84,49 @@ export function terminalPlatform(renderer: CliRenderer): Platform<OpenTUITypes> 
 	const scheduler = terminalScheduler(renderer);
 	const record = new FocusMirror<OpenTUITypes>({ scheduler, tree });
 	// OpenTUI reports a focus move before the focused renderable's own `focused` event, as the web
-	// does. A terminal shows focus however it moved.
+	// does. Focus shows only for one who uses the keys, wherever it came from: a press
+	// gives it, and so does a popup that closes after one.
 	renderer.on("focused_renderable", (renderable: Renderable | null) =>
-		record.moved({ element: elementOf(renderable), visible: true }),
+		record.moved({ element: elementOf(renderable), visible: !isMouseInUse(renderer) }),
 	);
 	renderer.on("focus", () => record.appFocusChanged(true));
 	renderer.on("blur", () => record.appFocusChanged(false));
 	const platform: Platform<OpenTUITypes> = {
 		scheduler,
-		order: { compare: (a, b) => a.compareOrder(b) },
-		tree,
-		focus: { focus: (target) => target.focus(), record },
-		locale: {
-			numberFormat: (locales, options) =>
-				new Intl.NumberFormat(locales as Intl.LocalesArgument, options as Intl.NumberFormatOptions),
-			collator: (locales, options) =>
-				new Intl.Collator(locales as Intl.LocalesArgument, options as Intl.CollatorOptions),
+		order: {
+			compare: (a, b) => a.compareOrder(b),
+			// OpenTUI tells of a new layout, which every move makes, and of no move itself.
+			observe: (elements, moved) =>
+				onLayoutChange(renderer, () => {
+					const isMoved = elements.some(
+						(element, index) => index > 0 && elements[index - 1]!.compareOrder(element) > 0,
+					);
+					if (isMoved) moved();
+				}),
 		},
+		tree,
+		focus: {
+			focus(target, options) {
+				target.focus();
+				if (!options?.select) return;
+				// Boundary: only OpenTUI's text fields have a text to select.
+				(target.renderable as { selectAll?(): boolean } | null)?.selectAll?.();
+			},
+			record,
+		},
+		locale: terminalLocale,
 		form: { requestSubmit() {} },
 		events: { none: () => undefined },
 	};
 	platforms.set(renderer, platform);
+	moveFocusOnTab(renderer);
 	return platform;
 }
 
 /** The platform of the app the component runs in. Call it while a component starts. */
 export function usePlatform(): Platform<OpenTUITypes> {
-	return terminalPlatform(useRenderer());
+	const renderer = useRenderer();
+	// Told apart from a key, a press gives focus that doesn't show.
+	lastPress(renderer);
+	return terminalPlatform(renderer);
 }

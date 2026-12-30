@@ -8,7 +8,11 @@
 </script>
 
 <script lang="ts" generics="Payload = unknown">
-	import { partId, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
+	import {
+		partId,
+		sohedraId,
+		makeEventPreventable,
+	} from "@sohedra/primitives-core/foundation/kernel";
 	import {
 		TOOLTIP_OPEN_DELAY,
 		type TooltipStore,
@@ -22,7 +26,6 @@
 		getPointerType,
 		getTarget,
 		isElement,
-		makeEventPreventable,
 		mergePropsN,
 		Part,
 		webScheduler,

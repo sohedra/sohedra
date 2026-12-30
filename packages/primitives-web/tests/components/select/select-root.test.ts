@@ -352,6 +352,15 @@ describe("Select.Root", () => {
 		});
 	});
 
+	it("marks the trigger required, and not once it no longer is", async () => {
+		const screen = await render(SelectDemo, { rootProps: { required: true } });
+		await expect.element(trigger()).toHaveAttribute("data-required", "");
+		await expect.element(trigger()).toHaveAttribute("aria-required", "true");
+
+		await screen.rerender({ rootProps: { required: false } });
+		await expect.element(trigger()).not.toHaveAttribute("data-required");
+	});
+
 	describe("when readOnly", () => {
 		it("marks the trigger read-only and leaves it in the tab order", async () => {
 			await render(SelectDemo, { rootProps: { defaultValue: "b", readOnly: true } });

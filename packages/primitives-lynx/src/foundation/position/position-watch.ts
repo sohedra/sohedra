@@ -1,6 +1,6 @@
 // Lynx's watch for core's placement: what Lynx pushed about the anchor, the popup, the arrow and the
 // page. A reaction that reads it runs again when any of them changes.
-import type { LynxElement } from "@sohedra/svelte-lynx";
+import { keyboard, type LynxElement } from "@sohedra/svelte-lynx";
 
 import { layout, page } from "../kernel/index.js";
 
@@ -22,5 +22,6 @@ export function positionFacts(
 	};
 	// The popup's size only: moving the popup reports it again at a new place.
 	const size = `${popupBox.width}x${popupBox.height}`;
-	return [box(anchor), size, box(arrow), page.scrolls, page.width, page.height].join("|");
+	const { width, height, scrolls } = page;
+	return [box(anchor), size, box(arrow), scrolls, width, height, keyboard.current.height].join("|");
 }

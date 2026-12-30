@@ -5,6 +5,7 @@ import type {
 	ChangeEventDetails,
 	GenericEventDetails,
 	TextDirection,
+	PropsMergeInput,
 } from "@sohedra/primitives-core/foundation/kernel";
 import type { Snippet } from "svelte";
 import type { ClassValue, HTMLAttributes } from "svelte/elements";
@@ -197,10 +198,8 @@ export type Props = Record<PropertyKey, unknown> & {
 	style?: string | undefined;
 };
 
-/** A props object, or a function of the props merged so far (left to right) returning new ones. */
-export type PropsInput = Props | ((merged: Props) => Props) | undefined;
-
-export type Handler = (...args: unknown[]) => unknown;
+/** One source of a merge: props, or a function of the props merged so far. */
+export type PropsInput = PropsMergeInput<Props>;
 
 /** What `useClaimedId` reads, from the part's options function. */
 export interface ClaimedIdOptions {

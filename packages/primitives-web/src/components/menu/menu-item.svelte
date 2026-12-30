@@ -6,7 +6,6 @@
 	import { MenuItemStore } from "@sohedra/primitives-core/menu";
 
 	import { Part, type WebTypes } from "../../foundation/kernel/index.js";
-	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
 	import { MenuRootContext } from "./menu-context.js";
 	import { useMenuItemWiring } from "./menu-item-wiring.svelte.js";
 	import type { MenuItemProps } from "./menu-types.js";
@@ -29,7 +28,7 @@
 	// Inside a context menu, the release of the right click that opened it has its own rules.
 	const store = new MenuItemStore<WebTypes>(() => ({ disabled, closeOnClick }), {
 		menu,
-		contextMenu: ContextMenuRootContext.getOr(null),
+		contextMenu: menu.contextMenu,
 	});
 
 	// 3. Shared behaviours

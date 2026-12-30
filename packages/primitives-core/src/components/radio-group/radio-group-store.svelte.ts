@@ -5,7 +5,13 @@ import {
 	type FieldsetView,
 	type LabelableView,
 } from "../../foundation/form/index.js";
-import { Controllable, type PlatformTypes, watch } from "../../foundation/kernel/index.js";
+import {
+	Controllable,
+	type FocusFacts,
+	FocusLeave,
+	type PlatformTypes,
+	watch,
+} from "../../foundation/kernel/index.js";
 import type { MoveModifier } from "../../foundation/move/index.js";
 import type {
 	RadioGroupChangeEventDetails,
@@ -55,6 +61,9 @@ export class RadioGroupStore<
 	#firstEnabledInput: T["element"] | null = null;
 	#rootElement: T["element"] | null = null;
 	#releaseFocus: (() => void) | null = null;
+	/** Decides that focus left the group, on a platform whose blur doesn't say where it went. */
+	readonly #leave: FocusLeave<T> | null;
+	readonly #focus: FocusFacts<T> | undefined;
 
 	// 3. State. `$derived.by` because the inputs are assigned in the constructor.
 	/** Whether the group ignores user interaction: its own prop, its field's or its fieldset's. */
@@ -122,6 +131,14 @@ export class RadioGroupStore<
 			order: deps.order,
 			modifierKeys: MODIFIER_KEYS,
 		});
+		this.#focus = deps.leave?.focus;
+		this.#leave = deps.leave
+			? new FocusLeave<T>({
+					...deps.leave,
+					inside: (focus) => focus.appFocused && focus.within(this.#rootElement),
+					follows: () => true,
+				})
+			: null;
 		const field = deps.field;
 		this.link = new FieldControlLink<T>(
 			() => ({
@@ -181,6 +198,11 @@ export class RadioGroupStore<
 		return submitted.size > 0 ? (this.checkedValue ?? null) : null;
 	}
 
+	/** Whether one of the radios is checked: a value that is no radio's checks none. */
+	hasCheckedRadio(): boolean {
+		return Array.from(this.#inputs.values()).some((radio) => radio.checked);
+	}
+
 	// 4. Intents
 	/**
 	 * Proposes a new value. Calls `onValueChange` first; returns `false` when it canceled or a
@@ -220,8 +242,21 @@ export class RadioGroupStore<
 	 * another element inside the group, which keeps the field focused until focus leaves the group.
 	 */
 	radioFocused = (release: () => void): void => {
+		this.#leave?.entered();
 		this.#releaseFocus = release;
 	};
+
+	/** A radio lost focus: the group finds out whether it did too, unless the platform tells it. */
+	radioBlurred = (): void => {
+		this.#leave?.blurred(() => (this.disabled ? this.#letGo() : this.focusLeft()));
+	};
+
+	/** The group no longer has focus, which alone doesn't say that the user left it. */
+	#letGo(): void {
+		this.#releaseFocus?.();
+		this.#releaseFocus = null;
+		this.#selectOnFocus = false;
+	}
 
 	/**
 	 * A registered radio was checked, enabled or disabled, or moved: the tab stop goes to the radio
@@ -236,9 +271,7 @@ export class RadioGroupStore<
 
 	/** Focus left the group: it is touched, no longer focused, and validates in `onBlur` mode. */
 	focusLeft = (): void => {
-		this.#releaseFocus?.();
-		this.#releaseFocus = null;
-		this.#selectOnFocus = false;
+		this.#letGo();
 		this.#field.setTouched(true);
 		if (this.#field.validationMode === "onBlur") {
 			void this.#field.commit(this.checkedValue);
@@ -298,6 +331,16 @@ export class RadioGroupStore<
 	connect(): void {
 		this.#value.connect();
 		this.link.connect();
+		this.#leave?.connect();
+		// A radio that is disabled or goes takes focus along, which isn't the user leaving the group.
+		watch(
+			() => this.#focus?.element === null && this.#focus.settled,
+			(isNowhere) => {
+				if (isNowhere) {
+					this.#letGo();
+				}
+			},
+		);
 		// A cleared value forwards the first enabled input again.
 		watch(
 			() => this.checkedValue,

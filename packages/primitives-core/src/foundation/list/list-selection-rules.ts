@@ -113,7 +113,7 @@ export function findSelectionIndex<Item, Value>(
 	if (multiple && Array.isArray(selectedValue)) {
 		const matches = createSelectionMatcher(selectedValue as readonly Value[], comparer);
 		for (let at = 0; at < itemValues.length; at += 1) {
-			if (at in itemValues && matches(itemValues[at])) {
+			if (at in itemValues && matches(itemValues[at]!)) {
 				index = at;
 				break;
 			}

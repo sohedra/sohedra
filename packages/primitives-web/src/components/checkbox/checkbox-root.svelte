@@ -4,7 +4,11 @@
 -->
 <script lang="ts">
 	import { CheckboxStore } from "@sohedra/primitives-core/checkbox";
-	import { bound, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
+	import {
+		bound,
+		sohedraId,
+		makeEventPreventable,
+	} from "@sohedra/primitives-core/foundation/kernel";
 	import type { Attachment } from "svelte/attachments";
 	import type { KeyboardEventHandler } from "svelte/elements";
 
@@ -18,7 +22,6 @@
 	import {
 		attachmentProps,
 		attachRenderedId,
-		makeEventPreventable,
 		Part,
 		type Props,
 		type WebTypes,

@@ -1,4 +1,4 @@
-import type { FormErrors, FormValidationMode } from "../../foundation/form/index.js";
+import type { FormErrors, FormValidationMode, FormValues } from "../../foundation/form/index.js";
 import type {
 	GenericEventDetails,
 	PlatformTypes,
@@ -19,11 +19,15 @@ export type FormSubmitEventDetails<T extends PlatformTypes> = GenericEventDetail
 >;
 
 /** The Form props the store reads. */
-export interface FormStoreProps {
+export interface FormStoreProps<T extends PlatformTypes = PlatformTypes> {
 	/** Errors from outside, keyed by field name. */
 	readonly errors: FormErrors | undefined;
 	/** When the form's fields validate. */
 	readonly validationMode: FormValidationMode | undefined;
+	/** Called with the values of a valid submit that `requestSubmit` made. */
+	readonly onFormSubmit?:
+		| ((values: FormValues, details: FormSubmitEventDetails<T>) => void)
+		| undefined;
 }
 
 /** What a form is given once, when it is built. */
