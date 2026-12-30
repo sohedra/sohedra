@@ -1,5 +1,6 @@
 // The playground's app on OpenTUI's test renderer, driven as a person would, by the mouse and from
 // the keyboard alone.
+import type { Renderable } from "@opentui/core";
 import { createTestRenderer, type TestRendererSetup } from "@opentui/core/testing";
 import { render } from "@sohedra/svelte-opentui";
 import { flushSync } from "svelte";
@@ -35,18 +36,34 @@ it("shows each component's demo, by a click or from the keyboard alone", async (
 	await setup.mockMouse.click(tabs.x + 1, tabs.y);
 	expect(await frame()).toContain("Svelte in the terminal, on OpenTUI.");
 
-	// Up to Button, open it, and press its button.
+	// Up to Button, and press its button.
 	while (setup.renderer.currentFocusedRenderable !== button) setup.mockInput.pressArrow("up");
-	setup.mockInput.pressEnter();
 	await frame();
 	setup.mockInput.pressTab();
 	setup.mockInput.pressEnter();
 	expect(await frame()).toContain("Pressed 1 time");
 });
 
-it.each([
+it("opens each demo with the arrows from the start, and none takes the focus off the list", async () => {
+	setup = await createTestRenderer({ width: 70, height: 30 });
+	await render(App, { renderer: setup.renderer });
+	const { root } = setup.renderer;
+	await frame();
+	const seen: string[] = [];
+	do {
+		setup.mockInput.pressArrow("down");
+		const shown = await frame();
+		const focused = setup.renderer.currentFocusedRenderable!;
+		expect(focused.id).toMatch(/^demo-/);
+		seen.push(shown);
+	} while (setup.renderer.currentFocusedRenderable !== root.findDescendantById("demo-Button"));
+	expect(new Set(seen).size).toBe(NAMES.length);
+});
+
+const NAMES = [
 	"Accordion",
 	"Autocomplete",
+	"Avatar",
 	"Button",
 	"Checkbox",
 	"Combobox",
@@ -70,11 +87,96 @@ it.each([
 	"Toggle",
 	"Toolbar",
 	"Tooltip",
-])("draws the %s demo", async (name) => {
+];
+
+// The avatar's picture loads in its own time, and has a test of its own.
+it.each(NAMES.filter((name) => name !== "Avatar"))("draws the %s demo", async (name) => {
 	setup = await createTestRenderer({ width: 70, height: 30 });
 	await render(App, { renderer: setup.renderer });
 	const row = (await frame()).split("\n").findIndex((line) => line.startsWith(name));
 	expect(row).not.toBe(-1);
 	await setup.mockMouse.click(2, row);
 	expect(await frame()).toMatchSnapshot();
+});
+
+it.each(NAMES)("shows where the focus is in the %s demo", async (name) => {
+	setup = await createTestRenderer({ width: 70, height: 30 });
+	const { renderer, mockInput } = setup;
+	await render(App, { renderer });
+	await frame();
+	const tab = renderer.root.findDescendantById(`demo-${name}`)!;
+	while (renderer.currentFocusedRenderable !== tab) {
+		mockInput.pressArrow("down");
+	}
+	/** What a person sees: the text and its colors, and where the cursor is. */
+	const look = async (): Promise<string> => {
+		await frame();
+		const { lines, cursor } = setup!.captureSpans();
+		const { visible } = renderer.getCursorState();
+		return JSON.stringify([lines, visible && cursor]);
+	};
+	const stops = new Set<Renderable>();
+	const hidden: string[] = [];
+	// A scroll area is a stop once a frame has shown that it overflows.
+	await frame();
+	await frame();
+	mockInput.pressTab();
+	await frame();
+	for (let stop = renderer.currentFocusedRenderable!; stop !== tab && !stops.has(stop);) {
+		stops.add(stop);
+		const focused = await look();
+		stop.blur();
+		if ((await look()) === focused) {
+			hidden.push(`stop ${stops.size}, ${stop.width} by ${stop.height} at ${stop.x},${stop.y}`);
+		}
+		stop.focus();
+		mockInput.pressTab();
+		await frame();
+		stop = renderer.currentFocusedRenderable!;
+	}
+	// The mouse alone opens a context menu.
+	expect(stops.size > 0).toBe(name !== "Context menu");
+	expect(hidden).toEqual([]);
+});
+
+/** The app with the demo of this name open, and the focus on its first part. */
+async function openDemo(name: string): Promise<TestRendererSetup> {
+	setup = await createTestRenderer({ width: 70, height: 40 });
+	const { renderer, mockInput } = setup;
+	await render(App, { renderer });
+	await frame();
+	const tab = renderer.root.findDescendantById(`demo-${name}`)!;
+	while (renderer.currentFocusedRenderable !== tab) {
+		mockInput.pressArrow("down");
+	}
+	await frame();
+	mockInput.pressTab();
+	return setup;
+}
+
+it("shows the avatar's picture, and its initials once the picture is broken", async () => {
+	const { mockInput } = await openDemo("Avatar");
+	await expect.poll(frame).not.toContain("AB");
+	mockInput.pressEnter();
+	await expect.poll(frame).toContain("AB");
+	mockInput.pressEnter();
+	await expect.poll(frame).not.toContain("AB");
+});
+
+it("sends the invoice's company only while its group is on", async () => {
+	const { mockInput } = await openDemo("Form");
+	await mockInput.typeText("Ada");
+	mockInput.pressTab();
+	await mockInput.typeText("a@b.c");
+	mockInput.pressTab();
+	expect(await frame()).toContain("Invoice, off");
+	mockInput.pressKey(" ");
+	expect(await frame()).not.toContain("Invoice, off");
+	mockInput.pressTab();
+	await mockInput.typeText("Acme");
+	mockInput.pressTab();
+	mockInput.pressKey(" ");
+	mockInput.pressTab();
+	mockInput.pressEnter();
+	expect(await frame()).toContain('"company":"Acme"');
 });

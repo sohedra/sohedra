@@ -15,6 +15,7 @@ import { rendererIn, withRenderer } from "./context.ts";
 import type { Contexts } from "./context.ts";
 import { endOnError, mountUntilEnd, throwUncaught } from "./lifetime.ts";
 import type { Mounted, Running } from "./lifetime.ts";
+import { recoverReleases } from "./lost-release.ts";
 import { noteRenderer } from "./running-apps.ts";
 
 /** What a component's props or exports are. Unlike with `unknown`, an `interface` is one too. */
@@ -105,8 +106,10 @@ export async function render<Props extends Bag, Exports extends Bag>(
 
 	let app: Running<Exports> | null = null;
 	const stopUpdating = updateBeforeInput(cli);
+	const stopRecovering = recoverReleases(cli);
 	const unmount = async (): Promise<void> => {
 		stopUpdating();
+		stopRecovering();
 		try {
 			await app?.end();
 		} finally {

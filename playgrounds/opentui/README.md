@@ -11,4 +11,5 @@ pnpm -F @sohedra/playground-opentui dev tour    # the tour
 pnpm -F @sohedra/playground-opentui test
 ```
 
-Press Ctrl+C to quit.
+In the first, the up and down arrows pick a component, Tab goes into it and Shift+Tab comes back.
+The list is bright blue while it has the focus. Press Ctrl+C to quit.

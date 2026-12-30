@@ -5,6 +5,8 @@
 	import { Radio } from "@sohedra/primitives-opentui/radio";
 	import { RadioGroup } from "@sohedra/primitives-opentui/radio-group";
 
+	import { showFocus } from "../show-focus.js";
+
 	const TOPPINGS = ["Ham", "Olives", "Corn"];
 	let toppings = $state(["Ham"]);
 	let size: string | null | undefined = $state("Small");
@@ -12,13 +14,13 @@
 
 <Field.Root name="toppings">
 	<CheckboxGroup bind:value={toppings} allValues={TOPPINGS}>
-		<Checkbox.Root parent flexDirection="row">
+		<Checkbox.Root parent alignSelf="flex-start" {@attach showFocus}>
 			{#snippet children({ state })}
 				<text>{state.indeterminate ? "[-]" : state.checked ? "[x]" : "[ ]"} All toppings</text>
 			{/snippet}
 		</Checkbox.Root>
 		{#each TOPPINGS as topping (topping)}
-			<Checkbox.Root value={topping} marginLeft={2}>
+			<Checkbox.Root value={topping} marginLeft={2} alignSelf="flex-start" {@attach showFocus}>
 				{#snippet children({ state })}
 					<text>{state.checked ? "[x]" : "[ ]"} {topping}</text>
 				{/snippet}
@@ -29,7 +31,12 @@
 <text marginBottom={1}>{toppings.join(", ") || "No toppings"}</text>
 <RadioGroup bind:value={size}>
 	{#each ["Small", "Medium", "Large"] as each (each)}
-		<Radio.Root value={each} disabled={each === "Medium"}>
+		<Radio.Root
+			value={each}
+			disabled={each === "Medium"}
+			alignSelf="flex-start"
+			{@attach showFocus}
+		>
 			{#snippet children({ state })}
 				<text>{state.checked ? "(o)" : "( )"} {each}{state.disabled ? ", sold out" : ""}</text>
 			{/snippet}
