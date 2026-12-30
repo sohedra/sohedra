@@ -613,11 +613,5 @@
 	},
 	"peerDependencies": {
 		"svelte": "^5.59.0"
-	},
-	"sohedra": {
-		"runsOn": [
-			"web",
-			"lynx"
-		]
 	}
 }

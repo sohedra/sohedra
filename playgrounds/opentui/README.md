@@ -1,16 +1,14 @@
 # Terminal playground
 
-Two Svelte apps in the terminal, on OpenTUI through `@sohedra/svelte-opentui`. `primitives` runs
-`@sohedra/primitives-opentui`: Tabs, which a click, the arrows and Enter or Space drive. `tour` runs
-the binding alone: a list to fill in, highlighted code, a timeline, a dialog in a portal. The
-package is private and never published.
+Two Svelte apps for your terminal. The first shows every component. The second, the tour, uses
+Svelte on OpenTUI without our components: a list, highlighted code, a timeline and a dialog.
+
+You need [Bun](https://bun.sh).
 
 ```sh
-pnpm -F @sohedra/playground-opentui dev         # primitives, on Bun; Ctrl+C ends it
+pnpm -F @sohedra/playground-opentui dev         # the components
 pnpm -F @sohedra/playground-opentui dev tour    # the tour
-pnpm -F @sohedra/playground-opentui check       # svelte-check
-pnpm -F @sohedra/playground-opentui test        # both on OpenTUI's test renderer, in Vitest
+pnpm -F @sohedra/playground-opentui test
 ```
 
-`dev` runs on [Bun](https://bun.sh), whose resolver finds the `.ts` file behind the primitives'
-`.js` import paths; Node.js doesn't.
+Press Ctrl+C to quit.
