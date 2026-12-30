@@ -26,6 +26,14 @@ async function frame(): Promise<string> {
 		.trimEnd();
 }
 
+/** What a person sees: the text and its colors, and where the cursor is. */
+async function look(): Promise<string> {
+	await frame();
+	const { lines, cursor } = setup!.captureSpans();
+	const { visible } = setup!.renderer.getCursorState();
+	return JSON.stringify([lines, visible && cursor]);
+}
+
 it("shows each component's demo, by a click or from the keyboard alone", async () => {
 	setup = await createTestRenderer({ width: 70, height: 30 });
 	await render(App, { renderer: setup.renderer });
@@ -108,13 +116,6 @@ it.each(NAMES)("shows where the focus is in the %s demo", async (name) => {
 	while (renderer.currentFocusedRenderable !== tab) {
 		mockInput.pressArrow("down");
 	}
-	/** What a person sees: the text and its colors, and where the cursor is. */
-	const look = async (): Promise<string> => {
-		await frame();
-		const { lines, cursor } = setup!.captureSpans();
-		const { visible } = renderer.getCursorState();
-		return JSON.stringify([lines, visible && cursor]);
-	};
 	const stops = new Set<Renderable>();
 	const hidden: string[] = [];
 	// A scroll area is a stop once a frame has shown that it overflows.
@@ -179,4 +180,48 @@ it("sends the invoice's company only while its group is on", async () => {
 	mockInput.pressTab();
 	mockInput.pressEnter();
 	expect(await frame()).toContain('"company":"Acme"');
+});
+
+/** Where the text of a row is in the list that is open, which lies above the rest. */
+async function placeOf(text: string): Promise<{ x: number; y: number }> {
+	const lines = (await frame()).split("\n");
+	const y = lines.findLastIndex((line) => line.lastIndexOf(text) > 14);
+	expect(y).not.toBe(-1);
+	return { x: lines[y]!.lastIndexOf(text), y };
+}
+
+/** The color behind the text of a row. */
+async function colorOf(text: string): Promise<string> {
+	const { x, y } = await placeOf(text);
+	let end = 0;
+	const span = setup!.captureSpans().lines[y]!.spans.find((each) => (end += each.width) > x);
+	return span!.bg.toString();
+}
+
+it.each([
+	{ demo: "Autocomplete", keys: ["down"], rows: ["bug", "docs", "fix"] },
+	{ demo: "Combobox", keys: ["down"], rows: ["Ankara", "Berlin"] },
+	{ demo: "Context menu", keys: [], rows: ["Copy", "Share", "Delete"] },
+	{ demo: "Menu", keys: ["down"], rows: ["Copy", "Cut", "Delete", "Wrap", "Theme"] },
+	{ demo: "Menu", keys: ["down", "up", "right"], rows: ["Light", "Dark"] },
+	{ demo: "Menubar", keys: ["down"], rows: ["New", "Open", "Save"] },
+	{ demo: "Select", keys: ["down"], rows: ["Apple", "Banana"] },
+] as const)("colors the row under the mouse in $demo, of $rows", async ({ demo, keys, rows }) => {
+	const { mockInput, mockMouse } = await openDemo(demo);
+	if (demo === "Context menu") {
+		await mockMouse.click(20, 2, 2);
+	}
+	for (const key of keys) {
+		const before = await look();
+		mockInput.pressArrow(key);
+		await expect.poll(look).not.toBe(before);
+	}
+	await expect.poll(frame).toContain(rows[0]);
+	for (const [index, row] of rows.entries()) {
+		const other = rows.at(index - 1)!;
+		await mockMouse.moveTo((await placeOf(row)).x, (await placeOf(row)).y);
+		const highlighted = await colorOf(row);
+		await mockMouse.moveTo((await placeOf(other)).x, (await placeOf(other)).y);
+		expect(await colorOf(row)).not.toBe(highlighted);
+	}
 });
