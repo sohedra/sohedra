@@ -1,3 +1,4 @@
+import "../shared/before-svelte.ts";
 import { loadLazyBundles } from "./lazy-bundle.ts";
 import type { BackgroundBundler, LazyBundlesTimers } from "./lazy-bundle.ts";
 import type { BackgroundLynx } from "./lynx/lynx.ts";
