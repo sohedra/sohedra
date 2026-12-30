@@ -47,6 +47,16 @@
 			"svelte": "./src/components/button/index.ts",
 			"default": "./src/components/button/index.ts"
 		},
+		"./checkbox": {
+			"types": "./src/components/checkbox/index.ts",
+			"svelte": "./src/components/checkbox/index.ts",
+			"default": "./src/components/checkbox/index.ts"
+		},
+		"./checkbox-group": {
+			"types": "./src/components/checkbox-group/index.ts",
+			"svelte": "./src/components/checkbox-group/index.ts",
+			"default": "./src/components/checkbox-group/index.ts"
+		},
 		"./collapsible": {
 			"types": "./src/components/collapsible/index.ts",
 			"svelte": "./src/components/collapsible/index.ts",
@@ -57,10 +67,45 @@
 			"svelte": "./src/components/direction-provider/index.ts",
 			"default": "./src/components/direction-provider/index.ts"
 		},
+		"./field": {
+			"types": "./src/components/field/index.ts",
+			"svelte": "./src/components/field/index.ts",
+			"default": "./src/components/field/index.ts"
+		},
+		"./fieldset": {
+			"types": "./src/components/fieldset/index.ts",
+			"svelte": "./src/components/fieldset/index.ts",
+			"default": "./src/components/fieldset/index.ts"
+		},
+		"./form": {
+			"types": "./src/components/form/index.ts",
+			"svelte": "./src/components/form/index.ts",
+			"default": "./src/components/form/index.ts"
+		},
+		"./input": {
+			"types": "./src/components/input/index.ts",
+			"svelte": "./src/components/input/index.ts",
+			"default": "./src/components/input/index.ts"
+		},
 		"./meter": {
 			"types": "./src/components/meter/index.ts",
 			"svelte": "./src/components/meter/index.ts",
 			"default": "./src/components/meter/index.ts"
+		},
+		"./number-field": {
+			"types": "./src/components/number-field/index.ts",
+			"svelte": "./src/components/number-field/index.ts",
+			"default": "./src/components/number-field/index.ts"
+		},
+		"./otp-field": {
+			"types": "./src/components/otp-field/index.ts",
+			"svelte": "./src/components/otp-field/index.ts",
+			"default": "./src/components/otp-field/index.ts"
+		},
+		"./password-field": {
+			"types": "./src/components/password-field/index.ts",
+			"svelte": "./src/components/password-field/index.ts",
+			"default": "./src/components/password-field/index.ts"
 		},
 		"./popover": {
 			"types": "./src/components/popover/index.ts",
@@ -72,6 +117,16 @@
 			"svelte": "./src/components/progress/index.ts",
 			"default": "./src/components/progress/index.ts"
 		},
+		"./radio": {
+			"types": "./src/components/radio/index.ts",
+			"svelte": "./src/components/radio/index.ts",
+			"default": "./src/components/radio/index.ts"
+		},
+		"./radio-group": {
+			"types": "./src/components/radio-group/index.ts",
+			"svelte": "./src/components/radio-group/index.ts",
+			"default": "./src/components/radio-group/index.ts"
+		},
 		"./scroll-area": {
 			"types": "./src/components/scroll-area/index.ts",
 			"svelte": "./src/components/scroll-area/index.ts",
@@ -81,6 +136,11 @@
 			"types": "./src/components/separator/index.ts",
 			"svelte": "./src/components/separator/index.ts",
 			"default": "./src/components/separator/index.ts"
+		},
+		"./slider": {
+			"types": "./src/components/slider/index.ts",
+			"svelte": "./src/components/slider/index.ts",
+			"default": "./src/components/slider/index.ts"
 		},
 		"./switch": {
 			"types": "./src/components/switch/index.ts",
@@ -130,6 +190,16 @@
 				"svelte": "./dist/src/components/button/index.js",
 				"default": "./dist/src/components/button/index.js"
 			},
+			"./checkbox": {
+				"types": "./dist/types/components/checkbox/index.d.ts",
+				"svelte": "./dist/src/components/checkbox/index.js",
+				"default": "./dist/src/components/checkbox/index.js"
+			},
+			"./checkbox-group": {
+				"types": "./dist/types/components/checkbox-group/index.d.ts",
+				"svelte": "./dist/src/components/checkbox-group/index.js",
+				"default": "./dist/src/components/checkbox-group/index.js"
+			},
 			"./collapsible": {
 				"types": "./dist/types/components/collapsible/index.d.ts",
 				"svelte": "./dist/src/components/collapsible/index.js",
@@ -140,10 +210,45 @@
 				"svelte": "./dist/src/components/direction-provider/index.js",
 				"default": "./dist/src/components/direction-provider/index.js"
 			},
+			"./field": {
+				"types": "./dist/types/components/field/index.d.ts",
+				"svelte": "./dist/src/components/field/index.js",
+				"default": "./dist/src/components/field/index.js"
+			},
+			"./fieldset": {
+				"types": "./dist/types/components/fieldset/index.d.ts",
+				"svelte": "./dist/src/components/fieldset/index.js",
+				"default": "./dist/src/components/fieldset/index.js"
+			},
+			"./form": {
+				"types": "./dist/types/components/form/index.d.ts",
+				"svelte": "./dist/src/components/form/index.js",
+				"default": "./dist/src/components/form/index.js"
+			},
+			"./input": {
+				"types": "./dist/types/components/input/index.d.ts",
+				"svelte": "./dist/src/components/input/index.js",
+				"default": "./dist/src/components/input/index.js"
+			},
 			"./meter": {
 				"types": "./dist/types/components/meter/index.d.ts",
 				"svelte": "./dist/src/components/meter/index.js",
 				"default": "./dist/src/components/meter/index.js"
+			},
+			"./number-field": {
+				"types": "./dist/types/components/number-field/index.d.ts",
+				"svelte": "./dist/src/components/number-field/index.js",
+				"default": "./dist/src/components/number-field/index.js"
+			},
+			"./otp-field": {
+				"types": "./dist/types/components/otp-field/index.d.ts",
+				"svelte": "./dist/src/components/otp-field/index.js",
+				"default": "./dist/src/components/otp-field/index.js"
+			},
+			"./password-field": {
+				"types": "./dist/types/components/password-field/index.d.ts",
+				"svelte": "./dist/src/components/password-field/index.js",
+				"default": "./dist/src/components/password-field/index.js"
 			},
 			"./popover": {
 				"types": "./dist/types/components/popover/index.d.ts",
@@ -155,6 +260,16 @@
 				"svelte": "./dist/src/components/progress/index.js",
 				"default": "./dist/src/components/progress/index.js"
 			},
+			"./radio": {
+				"types": "./dist/types/components/radio/index.d.ts",
+				"svelte": "./dist/src/components/radio/index.js",
+				"default": "./dist/src/components/radio/index.js"
+			},
+			"./radio-group": {
+				"types": "./dist/types/components/radio-group/index.d.ts",
+				"svelte": "./dist/src/components/radio-group/index.js",
+				"default": "./dist/src/components/radio-group/index.js"
+			},
 			"./scroll-area": {
 				"types": "./dist/types/components/scroll-area/index.d.ts",
 				"svelte": "./dist/src/components/scroll-area/index.js",
@@ -164,6 +279,11 @@
 				"types": "./dist/types/components/separator/index.d.ts",
 				"svelte": "./dist/src/components/separator/index.js",
 				"default": "./dist/src/components/separator/index.js"
+			},
+			"./slider": {
+				"types": "./dist/types/components/slider/index.d.ts",
+				"svelte": "./dist/src/components/slider/index.js",
+				"default": "./dist/src/components/slider/index.js"
 			},
 			"./switch": {
 				"types": "./dist/types/components/switch/index.d.ts",
