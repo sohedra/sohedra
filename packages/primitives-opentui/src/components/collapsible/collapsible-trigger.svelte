@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { CollapsibleTriggerStore } from "@sohedra/primitives-core/collapsible";
 
+	import { useFieldsetButton } from "../../foundation/form/index.js";
 	import { Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { CollapsibleRootContext } from "./collapsible-context.js";
 	import { useCollapsibleToggle } from "./collapsible-toggle.js";
@@ -14,9 +15,13 @@
 	let { disabled, ref = $bindable(null), ...rest }: CollapsibleTriggerProps = $props();
 
 	// 2. Store and context
-	const trigger = new CollapsibleTriggerStore<OpenTUITypes>(() => ({ disabled }), {
-		collapsible: CollapsibleRootContext.get("Collapsible.Trigger"),
-	});
+	const fieldset = useFieldsetButton();
+	const trigger = new CollapsibleTriggerStore<OpenTUITypes>(
+		() => ({ disabled: fieldset.disabled || disabled }),
+		{
+			collapsible: CollapsibleRootContext.get("Collapsible.Trigger"),
+		},
+	);
 
 	// 3. Shared behaviours
 	const toggle = useCollapsibleToggle(trigger);

@@ -12,6 +12,7 @@
 	import { PopupTriggerStore } from "@sohedra/primitives-core/foundation/popup";
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
+	import { useFieldsetButton } from "../../foundation/form/index.js";
 	import { Part, type LynxTypes } from "../../foundation/kernel/index.js";
 	import {
 		usePopupTrigger,
@@ -25,7 +26,7 @@
 	let {
 		handle,
 		payload,
-		disabled = false,
+		disabled: isDisabled = false,
 		id: idProp,
 		ref = $bindable(null),
 		...rest
@@ -36,6 +37,8 @@
 
 	// 2. Store and context
 	const root = PopoverRootContext.getOr(null);
+	const fieldset = useFieldsetButton();
+	const disabled = $derived(isDisabled || fieldset.disabled);
 
 	// 3. Shared behaviours
 	// The trigger's popover is its handle's while it has one, else its Root's.

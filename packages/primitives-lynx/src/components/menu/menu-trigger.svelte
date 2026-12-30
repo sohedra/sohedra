@@ -20,6 +20,7 @@
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
 	import { typeaheadKeyDown } from "../../foundation/collection/index.js";
 	import { filterTriggerKeyDown } from "../../foundation/filter/index.js";
+	import { useFieldsetButton } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
 		isPhone,
@@ -55,6 +56,7 @@
 
 	// 2. Store and context
 	const root = MenuRootContext.getOr(null);
+	const fieldset = useFieldsetButton();
 	// Where the trigger renders in the popup tree: an open menu's node follows it there.
 	const treeLocation = {
 		tree: PopupTreeContext.getOr(null),
@@ -64,7 +66,7 @@
 	// 3. Shared behaviours
 	// The trigger's menu is read from its handle before the menu's facts can be.
 	const store = new MenuTriggerStore<LynxTypes>(
-		() => ({ id, disabled, openOnHover: false, delay: 0 }),
+		() => ({ id, disabled: disabled || fieldset.disabled, openOnHover: false, delay: 0 }),
 		{ menu: () => menu, menubar: null },
 	);
 	const isDisabled = $derived(store.disabled);

@@ -12,6 +12,7 @@
 	import { PopupTriggerStore } from "@sohedra/primitives-core/foundation/popup";
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
+	import { useFieldsetButton } from "../../foundation/form/index.js";
 	import { Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { usePopupTrigger } from "../../foundation/popup/index.js";
 	import { DialogRootContext } from "./dialog-context.js";
@@ -21,7 +22,7 @@
 	let {
 		handle,
 		payload,
-		disabled = false,
+		disabled: isDisabled = false,
 		id: idProp,
 		ref = $bindable(null),
 		...rest
@@ -32,6 +33,8 @@
 
 	// 2. Store and context
 	const root = DialogRootContext.getOr(null);
+	const fieldset = useFieldsetButton();
+	const disabled = $derived(isDisabled || fieldset.disabled);
 
 	// 3. Shared behaviours
 	// The trigger's dialog is its handle's while it has one, else its Root's.

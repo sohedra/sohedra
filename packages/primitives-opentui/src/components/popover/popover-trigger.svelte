@@ -13,6 +13,7 @@
 	import { OPEN_DELAY } from "@sohedra/primitives-core/popover";
 
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
+	import { useFieldsetButton } from "../../foundation/form/index.js";
 	import { Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { usePopupTrigger } from "../../foundation/popup/index.js";
 	import { PopoverRootContext } from "./popover-context.js";
@@ -25,7 +26,7 @@
 		openOnHover = false,
 		delay = OPEN_DELAY,
 		closeDelay = 0,
-		disabled = false,
+		disabled: isDisabled = false,
 		id: idProp,
 		ref = $bindable(null),
 		...rest
@@ -36,6 +37,8 @@
 
 	// 2. Store and context
 	const root = PopoverRootContext.getOr(null);
+	const fieldset = useFieldsetButton();
+	const disabled = $derived(isDisabled || fieldset.disabled);
 
 	// 3. Shared behaviours
 	// The trigger's popover is its handle's while it has one, else its Root's.
@@ -44,8 +47,9 @@
 		() => ({
 			handle,
 			id,
-			disabled,
-			data: { payload, disabled, openOnHover, closeDelay },
+			// As in a browser, a fieldset that is off keeps the presses, and not the mouse over the trigger.
+			disabled: isDisabled,
+			data: { payload, disabled: isDisabled, openOnHover, closeDelay },
 			hover: { openOnHover, delay, closeDelay },
 		}),
 		{ part: "Popover.Trigger" },

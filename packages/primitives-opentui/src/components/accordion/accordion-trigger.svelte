@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { AccordionTriggerStore } from "@sohedra/primitives-core/accordion";
 
+	import { useFieldsetButton } from "../../foundation/form/index.js";
 	import { Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { useCollapsibleToggle } from "../collapsible/collapsible-toggle.js";
 	import { AccordionItemContext } from "./accordion-context.js";
@@ -14,9 +15,13 @@
 	let { disabled, ref = $bindable(null), ...rest }: AccordionTriggerProps = $props();
 
 	// 2. Store and context
-	const trigger = new AccordionTriggerStore<OpenTUITypes>(() => ({ disabled }), {
-		item: AccordionItemContext.get("Accordion.Trigger"),
-	});
+	const fieldset = useFieldsetButton();
+	const trigger = new AccordionTriggerStore<OpenTUITypes>(
+		() => ({ disabled: fieldset.disabled || disabled }),
+		{
+			item: AccordionItemContext.get("Accordion.Trigger"),
+		},
+	);
 
 	// 3. Shared behaviours
 	const toggle = useCollapsibleToggle(trigger);

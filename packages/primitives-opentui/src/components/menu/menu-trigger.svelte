@@ -22,6 +22,7 @@
 	import { typeaheadKeyDown } from "../../foundation/collection/index.js";
 	import { useRovingFocusItem } from "../../foundation/composite/index.js";
 	import { useFocusOpen } from "../../foundation/focus/index.js";
+	import { useFieldsetButton } from "../../foundation/form/index.js";
 	import {
 		attachmentProps,
 		isDragged,
@@ -57,6 +58,7 @@
 
 	// 2. Store and context
 	const root = MenuRootContext.getOr(null);
+	const fieldset = useFieldsetButton();
 	const menubar = MenubarContext.getOr(null);
 	const menubarKeyRelay = MenubarKeyRelayContext.getOr(null) ?? undefined;
 	// Where the trigger renders in the popup tree: an open menu's node follows it there.
@@ -74,6 +76,8 @@
 		menubar,
 	});
 	const isDisabled = $derived(store.disabled);
+	// As in a browser, a fieldset that is off keeps the presses, and not the mouse over the trigger.
+	const isOff = $derived(isDisabled || fieldset.disabled);
 	const hoverOpens = $derived(store.hoverOpens);
 	const trigger = usePopupTrigger<
 		MenuRootView<OpenTUITypes>,
@@ -118,7 +122,7 @@
 		get triggerElement() {
 			return trigger.element;
 		},
-		pressOpen: () => store.pressOpen(trigger.element),
+		pressOpen: () => (isOff ? null : store.pressOpen(trigger.element)),
 		gesture: { pressEvent: () => store.pressEvent(), pressBegan: store.pressBegan },
 		releasePress(event, { outside }) {
 			const rootOwnerId = isOverMenuTree(menu, event) ? menu.rootId : null;
@@ -131,7 +135,7 @@
 			scheduler.microtask(() => store.released(release, event));
 		},
 	});
-	const button = useButton(() => ({ disabled: isDisabled }));
+	const button = useButton(() => ({ disabled: isOff }));
 	// Moving between a menubar's triggers while one of its menus is open.
 	const focusOpen = useFocusOpen(() => ({
 		popup: menu.popup,
@@ -144,7 +148,8 @@
 	const rovingItem =
 		menubar && rovingEntry
 			? useRovingFocusItem({ roving: menubar.roving, entry: rovingEntry }, () => ({
-					disabled: isDisabled,
+					disabled: isOff,
+					unfocusable: fieldset.disabled,
 					label: undefined,
 				}))
 			: null;
@@ -152,7 +157,7 @@
 	// 4. Own wiring
 	function onKeyDown(event: KeyEvent) {
 		const { element } = trigger;
-		if (isDisabled || !element) return;
+		if (isOff || !element) return;
 		if (mountedByThis && menuFilterTriggerKeyDown(menu, event)) return;
 		if (mountedByThis) {
 			typeaheadKeyDown(menu, event);
@@ -186,4 +191,11 @@
 	]);
 </script>
 
-<Part bind:ref state={store.state} {...own} {id} user={rest} after={button.after} />
+<Part
+	bind:ref
+	state={{ ...store.state, disabled: isOff }}
+	{...own}
+	{id}
+	user={rest}
+	after={button.after}
+/>
