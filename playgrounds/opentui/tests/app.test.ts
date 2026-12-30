@@ -1,5 +1,6 @@
 // The playground's app on OpenTUI's test renderer, driven as a person would, by the mouse and from
 // the keyboard alone.
+import type { Renderable } from "@opentui/core";
 import { createTestRenderer, type TestRendererSetup } from "@opentui/core/testing";
 import { render } from "@sohedra/svelte-opentui";
 import { flushSync } from "svelte";
@@ -59,7 +60,7 @@ it("opens each demo with the arrows from the start, and none takes the focus off
 	expect(new Set(seen).size).toBe(25);
 });
 
-it.each([
+const NAMES = [
 	"Accordion",
 	"Autocomplete",
 	"Button",
@@ -85,11 +86,53 @@ it.each([
 	"Toggle",
 	"Toolbar",
 	"Tooltip",
-])("draws the %s demo", async (name) => {
+];
+
+it.each(NAMES)("draws the %s demo", async (name) => {
 	setup = await createTestRenderer({ width: 70, height: 30 });
 	await render(App, { renderer: setup.renderer });
 	const row = (await frame()).split("\n").findIndex((line) => line.startsWith(name));
 	expect(row).not.toBe(-1);
 	await setup.mockMouse.click(2, row);
 	expect(await frame()).toMatchSnapshot();
+});
+
+it.each(NAMES)("shows where the focus is in the %s demo", async (name) => {
+	setup = await createTestRenderer({ width: 70, height: 30 });
+	const { renderer, mockInput } = setup;
+	await render(App, { renderer });
+	await frame();
+	const tab = renderer.root.findDescendantById(`demo-${name}`)!;
+	while (renderer.currentFocusedRenderable !== tab) {
+		mockInput.pressArrow("down");
+	}
+	/** What a person sees: the text and its colors, and where the cursor is. */
+	const look = async (): Promise<string> => {
+		await frame();
+		const { lines, cursor } = setup!.captureSpans();
+		const { visible } = renderer.getCursorState();
+		return JSON.stringify([lines, visible && cursor]);
+	};
+	const stops = new Set<Renderable>();
+	const hidden: string[] = [];
+	// A scroll area is a stop once a frame has shown that it overflows.
+	await frame();
+	await frame();
+	mockInput.pressTab();
+	await frame();
+	for (let stop = renderer.currentFocusedRenderable!; stop !== tab && !stops.has(stop);) {
+		stops.add(stop);
+		const focused = await look();
+		stop.blur();
+		if ((await look()) === focused) {
+			hidden.push(`stop ${stops.size}, ${stop.width} by ${stop.height} at ${stop.x},${stop.y}`);
+		}
+		stop.focus();
+		mockInput.pressTab();
+		await frame();
+		stop = renderer.currentFocusedRenderable!;
+	}
+	// The mouse alone opens a context menu.
+	expect(stops.size > 0).toBe(name !== "Context menu");
+	expect(hidden).toEqual([]);
 });

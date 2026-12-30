@@ -3,6 +3,8 @@
 	import { Form } from "@sohedra/primitives-opentui/form";
 	import { OTPField } from "@sohedra/primitives-opentui/otp-field";
 
+	import { showFocus } from "../show-focus.js";
+
 	let sent = $state("");
 </script>
 
@@ -11,7 +13,7 @@
 		<Field.Label><text>Code</text></Field.Label>
 		<OTPField.Root length={6} autoSubmit flexDirection="row" gap={1}>
 			{#each { length: 6 } as _, index (index)}
-				<OTPField.Input>
+				<OTPField.Input {@attach showFocus}>
 					{#snippet children({ state })}
 						<text>{state.value || (state.active ? "▁" : "·")}</text>
 					{/snippet}

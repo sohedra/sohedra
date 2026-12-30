@@ -2,6 +2,8 @@
 	import { Menu } from "@sohedra/primitives-opentui/menu";
 	import { Menubar } from "@sohedra/primitives-opentui/menubar";
 
+	import { showFocus } from "../show-focus.js";
+
 	const menus = [
 		{ name: "File", items: ["New", "Open", "Save"] },
 		{ name: "Edit", items: ["Undo", "Redo"] },
@@ -13,13 +15,10 @@
 <Menubar gap={1}>
 	{#each menus as { name, items } (name)}
 		<Menu.Root>
-			<Menu.Trigger>
-				{#snippet render({ props, state, children })}
-					<box {...props} backgroundColor={state.open ? "#334155" : undefined}>
-						{@render children?.()}
-					</box>
+			<Menu.Trigger {@attach showFocus}>
+				{#snippet children({ state })}
+					<text fg={state.open ? "#38bdf8" : "#ffffff"}>{name}</text>
 				{/snippet}
-				<text>{name}</text>
 			</Menu.Trigger>
 			<Menu.Portal>
 				<Menu.Positioner align="start">

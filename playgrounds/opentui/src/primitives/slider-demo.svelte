@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { Slider } from "@sohedra/primitives-opentui/slider";
 
+	import { showFocus } from "../show-focus.js";
+
 	let price = $state([20, 70]);
 </script>
 
@@ -13,9 +15,9 @@
 		<Slider.Track height={1} backgroundColor="#404040">
 			<Slider.Indicator backgroundColor="#a3a3a3" />
 			{#each price, index (index)}
-				<Slider.Thumb width={1} height={1} zIndex={1}>
+				<Slider.Thumb width={1} height={1} zIndex={1} {@attach showFocus}>
 					{#snippet children({ state })}
-						<text fg={state.dragging ? "#38bdf8" : "#ffffff"}>█</text>
+						<text fg={state.dragging ? "#38bdf8" : "#ffffff"}>┃</text>
 					{/snippet}
 				</Slider.Thumb>
 			{/each}

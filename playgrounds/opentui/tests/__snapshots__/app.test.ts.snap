@@ -596,7 +596,7 @@ Tooltip      │
 
 exports[`draws the Slider demo 1`] = `
 "Accordion    │  Price                   20 – 70
-Autocomplete │        █              █
+Autocomplete │        ┃              ┃
 Button       │
 Checkbox     │
 Combobox     │

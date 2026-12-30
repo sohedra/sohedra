@@ -5,6 +5,8 @@
 	import { Input } from "@sohedra/primitives-opentui/input";
 	import { Switch } from "@sohedra/primitives-opentui/switch";
 
+	import { showFocus } from "../show-focus.js";
+
 	let sent = $state("");
 	const isAddress = (value: unknown) => (String(value).includes("@") ? null : "That is no address");
 </script>
@@ -22,7 +24,7 @@
 	</Field.Root>
 	<Field.Root name="terms">
 		<Field.Label flexDirection="row" gap={1}>
-			<Switch.Root required>
+			<Switch.Root required {@attach showFocus}>
 				{#snippet children({ state })}<text>{state.checked ? "[x]" : "[ ]"}</text>{/snippet}
 			</Switch.Root>
 			<text>I accept the terms</text>
@@ -30,8 +32,8 @@
 		<Field.Error fg="red" match="valueMissing">Accept the terms to go on</Field.Error>
 	</Field.Root>
 	<box flexDirection="row" gap={2}>
-		<Button type="submit"><text>Send</text></Button>
-		<Button type="reset"><text>Clear</text></Button>
+		<Button type="submit" {@attach showFocus}><text>Send</text></Button>
+		<Button type="reset" {@attach showFocus}><text>Clear</text></Button>
 	</box>
 </Form>
 <text>{sent || "Nothing sent"}</text>
