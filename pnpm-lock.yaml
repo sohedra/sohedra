@@ -594,6 +594,9 @@ importers:
 
   playgrounds/lynx:
     dependencies:
+      '@sohedra/primitives-lynx':
+        specifier: workspace:*
+        version: link:../../packages/primitives-lynx
       svelte:
         specifier: catalog:svelte
         version: 5.63.0

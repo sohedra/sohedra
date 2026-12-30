@@ -1,5 +1,5 @@
-// The playground's app on OpenTUI's test renderer, driven as a person would: a click, the arrows
-// and Enter move through the tabs, through the terminal's Platform into core's stores and back.
+// The playground's app on OpenTUI's test renderer, driven as a person would, by the mouse and from
+// the keyboard alone.
 import { createTestRenderer, type TestRendererSetup } from "@opentui/core/testing";
 import { render } from "@sohedra/svelte-opentui";
 import { flushSync } from "svelte";
@@ -25,19 +25,56 @@ async function frame(): Promise<string> {
 		.trimEnd();
 }
 
-it("switches tabs by a click, the arrows and Enter", async () => {
-	setup = await createTestRenderer({ width: 60, height: 8 });
+it("shows each component's demo, by a click or from the keyboard alone", async () => {
+	setup = await createTestRenderer({ width: 70, height: 30 });
 	await render(App, { renderer: setup.renderer });
-	expect(await frame()).toContain("[Overview]");
+	expect(await frame()).toContain("Pressed 0 times");
+
+	const tabs = setup.renderer.root.findDescendantById("demo-Tabs")!;
+	const button = setup.renderer.root.findDescendantById("demo-Button")!;
+	await setup.mockMouse.click(tabs.x + 1, tabs.y);
 	expect(await frame()).toContain("Svelte in the terminal, on OpenTUI.");
 
-	await setup.mockMouse.click(26, 1);
-	expect(await frame()).toContain("[Mouse]");
-	expect(await frame()).toContain("A click opens a tab.");
-
-	setup.mockInput.pressArrow("left");
-	flushSync();
+	// Up to Button, open it, and press its button.
+	while (setup.renderer.currentFocusedRenderable !== button) setup.mockInput.pressArrow("up");
 	setup.mockInput.pressEnter();
-	expect(await frame()).toContain("[Keys]");
-	expect(await frame()).toContain("Arrows move between tabs; Enter or Space opens one.");
+	await frame();
+	setup.mockInput.pressTab();
+	setup.mockInput.pressEnter();
+	expect(await frame()).toContain("Pressed 1 time");
+});
+
+it.each([
+	"Accordion",
+	"Autocomplete",
+	"Button",
+	"Checkbox",
+	"Combobox",
+	"Context menu",
+	"Dialog",
+	"Drawer",
+	"Form",
+	"Menu",
+	"Menubar",
+	"Number",
+	"OTP",
+	"Password",
+	"Popover",
+	"Progress",
+	"Scroll",
+	"Select",
+	"Slider",
+	"Switch",
+	"Tabs",
+	"Toast",
+	"Toggle",
+	"Toolbar",
+	"Tooltip",
+])("draws the %s demo", async (name) => {
+	setup = await createTestRenderer({ width: 70, height: 30 });
+	await render(App, { renderer: setup.renderer });
+	const row = (await frame()).split("\n").findIndex((line) => line.startsWith(name));
+	expect(row).not.toBe(-1);
+	await setup.mockMouse.click(2, row);
+	expect(await frame()).toMatchSnapshot();
 });
