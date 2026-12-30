@@ -7,7 +7,6 @@
 	import { MenuItemStore } from "@sohedra/primitives-core/menu";
 
 	import { Part, type WebTypes } from "../../foundation/kernel/index.js";
-	import { ContextMenuRootContext } from "../context-menu/context-menu-context.js";
 	import { MenuRootContext } from "./menu-context.js";
 	import { useMenuItemWiring } from "./menu-item-wiring.svelte.js";
 	import type { MenuLinkItemProps } from "./menu-types.js";
@@ -27,7 +26,7 @@
 	const menu = MenuRootContext.get("Menu.LinkItem");
 	const store = new MenuItemStore<WebTypes>(() => ({ disabled: false, closeOnClick }), {
 		menu,
-		contextMenu: ContextMenuRootContext.getOr(null),
+		contextMenu: menu.contextMenu,
 		kind: "link",
 	});
 

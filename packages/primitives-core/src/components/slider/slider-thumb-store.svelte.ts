@@ -1,6 +1,7 @@
 import { CollectionItem } from "../../foundation/collection/index.js";
 import { LabelableControlId } from "../../foundation/form/index.js";
 import type { PlatformTypes } from "../../foundation/kernel/index.js";
+import { valueToPercent } from "../../foundation/number/index.js";
 import type { SliderStore } from "./slider-store.svelte.js";
 import type {
 	SliderThumbFacts,
@@ -43,6 +44,19 @@ export class SliderThumbStore<T extends PlatformTypes = PlatformTypes> {
 	readonly index: number = $derived.by(() =>
 		this.range ? (this.#props().index ?? this.entry.index) : 0,
 	);
+	/** The thumb's value. */
+	readonly value: number | undefined = $derived.by(() => this.#slider.values[this.index]);
+	/** Where the value is in the slider's range, from `0` to `100`; `NaN` without a value. */
+	readonly percent: number = $derived.by(() =>
+		valueToPercent(this.value!, this.#slider.min, this.#slider.max),
+	);
+	/** The thumb's layer: the active thumb is on top, then the one used last in a range. */
+	readonly zIndex: number | undefined = $derived.by(() => {
+		if (this.#slider.active === this.index) {
+			return this.range ? 2 : 1;
+		}
+		return this.range && this.#slider.lastUsedThumbIndex === this.index ? 1 : undefined;
+	});
 	/** The Thumb part's state: the slider's, with the thumb's own `disabled`. */
 	readonly state: SliderThumbState = $derived.by(() => ({
 		...this.#slider.state,

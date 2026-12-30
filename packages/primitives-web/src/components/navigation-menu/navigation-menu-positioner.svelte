@@ -3,6 +3,7 @@
   Positions the navigation menu against the currently active trigger. Renders a `<div>` element.
 -->
 <script lang="ts">
+	import { mergeStyles } from "@sohedra/primitives-core/foundation/kernel";
 	import { initialPosition, PositionerStore } from "@sohedra/primitives-core/foundation/position";
 	import { PositionerInstant } from "@sohedra/primitives-core/navigation-menu";
 	import { flushSync, untrack } from "svelte";
@@ -15,7 +16,6 @@
 		disableFocusInside,
 		enableFocusInside,
 		isOutsideEvent,
-		mergeStyles,
 		ownerWindow,
 		Part,
 		webScheduler,

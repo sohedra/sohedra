@@ -9,13 +9,14 @@ import {
 	SIGN_RE,
 } from "../../foundation/number/index.js";
 import type {
-	NumberFieldDirection,
-	TypingContext,
-	KeyTarget,
 	KeyAction,
 	KeyBounds,
+	KeyTarget,
+	NumberFieldDirection,
+	NumberRange,
 	ScrubDirection,
 	ScrubMove,
+	TypingContext,
 } from "./number-field-types.js";
 
 const NAVIGATE_KEYS = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Enter", "Escape"];
@@ -166,4 +167,34 @@ export function wrapCursorCoordinate(
 		return low - halfSize;
 	}
 	return coordinate;
+}
+
+/** How far off a whole number of steps still counts as one: what floating point adds to 0.3 / 0.1. */
+const STEP_TOLERANCE = 1e-7;
+/** The same for a large number of steps, as a part of it: 9024745.04 / 0.01. */
+const RELATIVE_STEP_TOLERANCE = 4 * Number.EPSILON;
+
+/**
+ * The rule of a native number input that `value` breaks, for a platform without one: its range, or
+ * its steps, which count from an explicit `min` only.
+ */
+export function numberMismatch(
+	value: number | null,
+	{ min, max, step }: NumberRange,
+): "rangeOverflow" | "rangeUnderflow" | "stepMismatch" | undefined {
+	if (value === null) {
+		return undefined;
+	}
+	if (min !== undefined && value < min) {
+		return "rangeUnderflow";
+	}
+	if (max !== undefined && value > max) {
+		return "rangeOverflow";
+	}
+	if (min === undefined || step === "any") {
+		return undefined;
+	}
+	const steps = (value - min) / (step ?? 1);
+	const tolerance = Math.max(STEP_TOLERANCE, Math.abs(steps) * RELATIVE_STEP_TOLERANCE);
+	return Math.abs(steps - Math.round(steps)) > tolerance ? "stepMismatch" : undefined;
 }

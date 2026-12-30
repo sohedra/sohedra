@@ -218,11 +218,12 @@ describe("ComboboxStore as Combobox.Root builds it", () => {
 	});
 
 	it("gives an input inside the popup no field state of its own", () => {
-		const { store } = createCombobox({ items: [] });
+		const { store } = createCombobox({ items: [], required: true });
 		open(store);
 		expect(store.inputState({ disabled: true, insidePopup: true })).toMatchObject({
 			open: true,
 			disabled: true,
+			required: true,
 			listEmpty: true,
 		});
 		expect(store.listState).toEqual({ empty: true });

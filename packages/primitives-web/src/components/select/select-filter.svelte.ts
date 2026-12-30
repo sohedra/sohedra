@@ -7,6 +7,7 @@ import {
 	type PointerType,
 	REASONS,
 	warn,
+	makeEventPreventable,
 } from "@sohedra/primitives-core/foundation/kernel";
 import { DEV } from "esm-env";
 
@@ -21,7 +22,6 @@ import {
 	isHTMLElement,
 	isTypeableElement,
 	isVirtualPointerEvent,
-	makeEventPreventable,
 	ownerDocument,
 	type Props,
 	stopEvent,

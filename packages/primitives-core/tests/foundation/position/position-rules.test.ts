@@ -161,6 +161,11 @@ describe("collision avoidance", () => {
 		expect(flipPadding(padding, "inline-end")).toEqual({ top: 6, right: 6, bottom: 6, left: 6 });
 	});
 
+	it("measures the flip as it is without a bias, as a host of whole cells asks", () => {
+		const padding = normalizePadding(0);
+		expect(flipPadding(padding, "bottom", false, 0)).toEqual(padding);
+	});
+
 	it("measures the flip with the plain padding once the popup was sized on the side tried", () => {
 		const padding = normalizePadding({ top: 5, right: 4, bottom: 3, left: 2 });
 		expect(flipPadding(padding, "bottom", true)).toEqual({ top: 5, right: 4, bottom: 3, left: 2 });

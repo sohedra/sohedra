@@ -33,10 +33,25 @@
 			"svelte": "./src/index.ts",
 			"default": "./src/index.ts"
 		},
+		"./button": {
+			"types": "./src/components/button/index.ts",
+			"svelte": "./src/components/button/index.ts",
+			"default": "./src/components/button/index.ts"
+		},
+		"./direction-provider": {
+			"types": "./src/components/direction-provider/index.ts",
+			"svelte": "./src/components/direction-provider/index.ts",
+			"default": "./src/components/direction-provider/index.ts"
+		},
 		"./popover": {
 			"types": "./src/components/popover/index.ts",
 			"svelte": "./src/components/popover/index.ts",
 			"default": "./src/components/popover/index.ts"
+		},
+		"./separator": {
+			"types": "./src/components/separator/index.ts",
+			"svelte": "./src/components/separator/index.ts",
+			"default": "./src/components/separator/index.ts"
 		},
 		"./switch": {
 			"types": "./src/components/switch/index.ts",
@@ -56,10 +71,25 @@
 				"svelte": "./dist/src/index.js",
 				"default": "./dist/src/index.js"
 			},
+			"./button": {
+				"types": "./dist/types/components/button/index.d.ts",
+				"svelte": "./dist/src/components/button/index.js",
+				"default": "./dist/src/components/button/index.js"
+			},
+			"./direction-provider": {
+				"types": "./dist/types/components/direction-provider/index.d.ts",
+				"svelte": "./dist/src/components/direction-provider/index.js",
+				"default": "./dist/src/components/direction-provider/index.js"
+			},
 			"./popover": {
 				"types": "./dist/types/components/popover/index.d.ts",
 				"svelte": "./dist/src/components/popover/index.js",
 				"default": "./dist/src/components/popover/index.js"
+			},
+			"./separator": {
+				"types": "./dist/types/components/separator/index.d.ts",
+				"svelte": "./dist/src/components/separator/index.js",
+				"default": "./dist/src/components/separator/index.js"
 			},
 			"./switch": {
 				"types": "./dist/types/components/switch/index.d.ts",
@@ -106,10 +136,5 @@
 	"engines": {
 		"bun": ">=1.3.14",
 		"node": ">=26.4.0"
-	},
-	"sohedra": {
-		"runsOn": [
-			"opentui"
-		]
 	}
 }

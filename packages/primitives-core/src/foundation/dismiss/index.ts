@@ -11,3 +11,4 @@ export type {
 	OutsidePressEvent,
 	PressType,
 } from "./dismiss-types.js";
+export { claimLayer, nextLayer } from "./dismiss-layers.js";

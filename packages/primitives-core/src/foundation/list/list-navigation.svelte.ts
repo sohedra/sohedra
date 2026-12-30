@@ -22,6 +22,7 @@ import {
 } from "../kernel/index.js";
 import { gridVerticalStep } from "./list-grid-rules.js";
 import { ListItemFocus } from "./list-item-focus.js";
+import { ListMovedItems } from "./list-moved-items.js";
 import type {
 	HighlightModality,
 	ListFocus,
@@ -60,6 +61,7 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	#previousOpen = false;
 	#previousMounted = false;
 	#cancelPopulateWait: (() => void) | null = null;
+	readonly #movedItems: ListMovedItems<T>;
 	readonly #itemFocus: ListItemFocus<T>;
 
 	/** Whether the navigation answers keys and the pointer. */
@@ -102,13 +104,9 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 			focusItemOnOpen: props().focusItemOnOpen ?? "auto",
 			cancelQueuedFocus: null,
 		};
-		this.#itemFocus = new ListItemFocus<T>({
-			popup: deps.popup,
-			scheduler: deps.scheduler,
-			focus: deps.focus,
-			cursor: this.#cursor,
-			virtual: () => this.#virtual,
-		});
+		const shared = { ...deps, cursor: this.#cursor, virtual: () => this.#virtual };
+		this.#movedItems = new ListMovedItems<T>(shared);
+		this.#itemFocus = new ListItemFocus<T>(shared);
 	}
 
 	// Reports the cursor to the popup, with the input that moved it.
@@ -464,6 +462,8 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 	#syncSelected(openAndMounted: boolean, wasMounted: boolean): void {
 		const cursor = this.#cursor;
 		const selectedIndex = this.#props().selectedIndex ?? null;
+		const onlyMoved = this.#movedItems.selectionMoved(selectedIndex);
+		if (onlyMoved && openAndMounted && wasMounted && this.#previousOpen) return;
 		if (openAndMounted) {
 			cursor.index = selectedIndex ?? -1;
 			if (cursor.focusItemOnOpen && selectedIndex != null) {
@@ -583,6 +583,8 @@ export class ListNavigation<T extends PlatformTypes = PlatformTypes> {
 				this.#cursor.focusItemOnOpen = focusItemOnOpen;
 			}
 		});
+		// Before anything reads the highlight.
+		this.#movedItems.connect();
 		// The selected index on opening; a close or unmount forgets the highlight.
 		watch.pre(
 			[enabled, () => popup.open, () => popup.positionerElement, () => this.#props().selectedIndex],

@@ -116,7 +116,7 @@ export function moveSwipe(
 		}
 	}
 
-	if (!intended) {
+	if (!intended && (deltaX !== 0 || deltaY !== 0)) {
 		let candidate: SwipeDirection | undefined;
 		if (lockedAxis === "vertical") {
 			candidate = deltaY > 0 ? "down" : deltaY < 0 ? "up" : undefined;
@@ -132,7 +132,7 @@ export function moveSwipe(
 			maxDisplacement = getDisplacement(candidate, deltaX, deltaY);
 			direction = candidate;
 		}
-	} else {
+	} else if (intended) {
 		const displacement = getDisplacement(intended, move.x - baseline.x, move.y - baseline.y);
 		if (displacement > threshold) {
 			cancelled = false;

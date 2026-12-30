@@ -9,12 +9,20 @@ export { FocusMirror } from "./kernel-focus-mirror.svelte.js";
 export { Controllable } from "./kernel-controllable.svelte.js";
 export { partId, sohedraId } from "./kernel-id.js";
 export { error, resetLogs, warn } from "./kernel-log.js";
+export { cachedLocale } from "./kernel-cached-locale.js";
 export { ClaimedValue } from "./kernel-claimed-value.svelte.js";
+export {
+	createPropsMerge,
+	makeEventPreventable,
+	mergeClasses,
+	mergeStyles,
+} from "./kernel-merged-props.js";
 export { isMouseLikePointerType } from "./kernel-platform-values.js";
 export { inertPlatform } from "./kernel-platform.js";
 export { REASONS } from "./kernel-reasons.js";
 export { RegisteredViews } from "./kernel-registered-views.svelte.js";
 export { keepShallowEqual } from "./kernel-shallow-equal.js";
+export { nextTabStop } from "./kernel-tab-rules.js";
 export { Timeout } from "./kernel-timeout.js";
 export type {
 	Orientation,
@@ -35,7 +43,11 @@ export type {
 	InteractionEventType,
 	InteractionType,
 	KeyFacts,
+	MergedProps,
 	Point,
+	PropHandler,
+	PropsMergeInput,
+	PropsMergeOptions,
 	PointerType,
 	Rect,
 	AnyPlatformEvent,

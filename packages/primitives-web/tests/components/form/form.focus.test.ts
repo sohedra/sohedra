@@ -219,6 +219,21 @@ describe("Form", () => {
 		});
 	});
 
+	it("leaves the caret of a user who types on when errors arrive after a submit", async () => {
+		const { screen, second, submit } = await setup({ fields, form: { onFormSubmit: () => {} } });
+		await userEvent.click(submit);
+		await userEvent.fill(second, "a@b.co");
+		await userEvent.keyboard("{Backspace}");
+		await screen.rerender({
+			form: { onFormSubmit: () => {}, errors: { first: "F", second: "S" } },
+		});
+		await expect.element(screen.getByTestId("first-error")).toHaveTextContent("F");
+
+		await userEvent.keyboard("m");
+		await expect.element(second).toHaveValue("a@b.cm");
+		await expect.element(second).toHaveFocus();
+	});
+
 	it("doesn't move focus for errors that arrive without a submit, or a second time", async () => {
 		const { screen, second, submit } = await setup({ fields, form: { onFormSubmit: () => {} } });
 

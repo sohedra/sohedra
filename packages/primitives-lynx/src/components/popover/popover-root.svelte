@@ -11,13 +11,11 @@
 		REASONS,
 		sohedraId,
 	} from "@sohedra/primitives-core/foundation/kernel";
-	import { PopupTree } from "@sohedra/primitives-core/foundation/popup-base";
 	import { PopoverStore } from "@sohedra/primitives-core/popover";
-	import { page, type LynxTouchEvent } from "@sohedra/svelte-lynx";
-	import { on } from "svelte/events";
 
-	import { lynxPlatform, sameTap, type LynxTypes } from "../../foundation/kernel/index.js";
-	import { PopoverRootContext, PopupNodeContext, PopupTreeContext } from "./popover-context.js";
+	import type { LynxTypes } from "../../foundation/kernel/index.js";
+	import { usePopupRoot, usePopupRootDeps } from "../../foundation/popup/index.js";
+	import { PopoverRootContext } from "./popover-context.js";
 	import type { PopoverRootProps } from "./popover-types.js";
 
 	// 1. Props
@@ -36,8 +34,7 @@
 	const uid = $props.id();
 
 	// 2. Store and context
-	const tree = PopupTreeContext.current() ?? new PopupTree<LynxTypes>();
-	PopupTreeContext.set(tree);
+	const deps = usePopupRootDeps(sohedraId(uid));
 	const popover = new PopoverStore<Payload, LynxTypes>(
 		() => ({
 			defaultOpen,
@@ -49,14 +46,11 @@
 			handle,
 		}),
 		{
+			...deps,
 			open: bound(
 				() => open,
 				(next) => (open = next),
 			),
-			defaultPopupId: sohedraId(uid),
-			tree,
-			nested: PopupNodeContext.current() !== undefined,
-			platform: lynxPlatform,
 		},
 	);
 	popover.connect();
@@ -64,45 +58,12 @@
 	PopoverRootContext.set(popover as PopoverStore<unknown, LynxTypes>);
 	const popup = popover.popup;
 
-	// 4. Own wiring
-	// While open, every tap on the page reaches its dismissal at the page's root: claimed on the way
-	// down, so a nested popover claims it first, and decided on the way up as one whole press.
-	$effect(() => {
-		if (!popup.open) return;
-		const offClaim = on(
-			page,
-			"tap",
-			(event: LynxTouchEvent) => popup.dismiss.claimPress(sameTap(event), event.target),
-			{ capture: true },
-		);
-		const offPress = on(page, "tap", (event: LynxTouchEvent) =>
-			popup.dismiss.wholePress(
-				{
-					event: sameTap(event),
-					eventType: "click",
-					target: event.target,
-					pressBacked: true,
-					ignored: false,
-				},
-				"touch",
-			),
-		);
-		return () => {
-			offClaim();
-			offPress();
-		};
-	});
-
-	// No transitions yet: a frame after `open` changes, the opening completes or the popup unmounts.
-	$effect(() => {
-		if (!popup.mounted) return;
-		const open = popup.open;
-		return lynxPlatform.scheduler.frame(() => (open ? popup.completeOpen() : popup.unmount()));
-	});
+	// 3. Shared behaviours
+	usePopupRoot(popup);
 
 	/** Closes the popover. */
 	export function close(): void {
-		popover.close(createChangeEventDetails(REASONS.imperativeAction, lynxPlatform.events.none()));
+		popover.close(createChangeEventDetails(REASONS.imperativeAction, deps.platform.events.none()));
 	}
 
 	/** Ends the closing phase of the popover. */

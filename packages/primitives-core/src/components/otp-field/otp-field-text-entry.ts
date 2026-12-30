@@ -169,6 +169,36 @@ export class OTPFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 	};
 
 	/**
+	 * The one text field under every slot (`fieldElement`) holds `text`, which replaces the whole
+	 * value. Its caret stays after the value, so a whole code that was added there takes the value's
+	 * place. Returns whether the field may keep `text`: `false` when it must show the value again.
+	 */
+	fieldInput = (
+		text: string,
+		event: PlatformEvent<T, OTPFieldEntryReason>,
+		reason: OTPFieldEntryReason = REASONS.inputChange,
+	): boolean => {
+		const store = this.#store;
+		if (store.interactive) {
+			const { length, value } = store;
+			const normalize = (raw: string) =>
+				normalizeOTPValueWithDetails(raw, length, store.validationType, store.normalizeValue);
+			const added = text.startsWith(value) ? text.slice(value.length) : text;
+			const entered = normalize(added)[0].length === length ? added : text;
+			const [normalized, rejected] = normalize(entered);
+			if (rejected) {
+				store.reportInvalid(entered, reason, event);
+			}
+			const isShorter = normalized.length < value.length;
+			store.setValue(
+				normalized,
+				createChangeEventDetails(isShorter ? REASONS.inputClear : reason, event),
+			);
+		}
+		return store.value === text;
+	};
+
+	/**
 	 * A key pressed in the slot at `index` (see `getOTPKeyAction`). Returns whether the field
 	 * handled it: the platform then stops the key's default and propagation. A disabled field
 	 * handles no key, and neither does a prevented key or one during a composition: the input

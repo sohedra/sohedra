@@ -6,7 +6,12 @@ import {
 	isCrossAxisOpenKey,
 	isMainAxisKey,
 } from "@sohedra/primitives-core/foundation/collection";
-import { REASONS, watch, type OpenChangeDetails } from "@sohedra/primitives-core/foundation/kernel";
+import {
+	REASONS,
+	watch,
+	type OpenChangeDetails,
+	makeEventPreventable,
+} from "@sohedra/primitives-core/foundation/kernel";
 import {
 	menuClosedByKey,
 	menuFilterSubmenuOpenChange,
@@ -20,7 +25,6 @@ import {
 	createChangeEventDetails,
 	isHTMLElement,
 	isVirtualPointerEvent,
-	makeEventPreventable,
 	ownerDocument,
 	type Props,
 	stopEvent,

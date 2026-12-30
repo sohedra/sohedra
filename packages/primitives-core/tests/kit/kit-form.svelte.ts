@@ -55,6 +55,7 @@ export function formStandIn(initial: FormStandInOptions = {}) {
 			return state.submitCount;
 		},
 		element: initial.element ?? null,
+		valueChanged: vi.fn(),
 		clearErrors: vi.fn((name: string | undefined) => {
 			log.push(`clearErrors:${name}`);
 			if (name && Object.hasOwn(state.errors, name)) {
@@ -70,6 +71,11 @@ export function formStandIn(initial: FormStandInOptions = {}) {
 			};
 		}),
 		getValues: vi.fn(() => ({ other: 1 })),
+		requestSubmit: vi.fn(),
+		submitOnKey: vi.fn(),
+		registerSubmitButton: vi.fn(() => () => {}),
+		reset: vi.fn(),
+		events: { on: vi.fn(() => () => {}) },
 	} satisfies FormView;
 	return { form, state, log, registered, unregister };
 }

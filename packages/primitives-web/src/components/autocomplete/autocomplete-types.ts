@@ -73,7 +73,7 @@ export interface AutocompleteValueState extends ComboboxValueState {}
 export interface AutocompleteTriggerState extends ComboboxInputState {}
 
 /** The state of Autocomplete.InputGroup. */
-export interface AutocompleteInputGroupState extends ComboboxInputState {}
+export interface AutocompleteInputGroupState extends Omit<ComboboxInputState, "required"> {}
 
 /** The state of Autocomplete.Item: an autocomplete selects nothing. */
 export interface AutocompleteItemState extends Omit<ComboboxItemState, "selected"> {}

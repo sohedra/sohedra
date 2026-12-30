@@ -126,7 +126,7 @@ class ElementTypes {
 // Authors, Apache License 2.0, and changed: names as Svelte's markup has them. Don't edit it.
 /* oxlint-disable */
 
-import type { BindingAttributes, EventHandler, LynxEvent, LynxEventTarget, OtherEventAttributes } from "./markup.ts";
+import type { AccessibilityTraits, BindingAttributes, EventHandler, LynxEvent, LynxEventTarget, OtherEventAttributes } from "./markup.ts";
 
 ${body}
 `;

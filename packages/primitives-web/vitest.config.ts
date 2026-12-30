@@ -44,6 +44,8 @@ export default defineConfig(({ mode }) => ({
 			},
 			{
 				extends: true,
+				// Found only as a test imports it, it would reload the page under the tests that run.
+				optimizeDeps: { include: ["@testing-library/dom"] },
 				test: {
 					name: "browser",
 					include:

@@ -7,12 +7,13 @@
 	import { TabsPanelStore } from "@sohedra/primitives-core/tabs";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-	import { usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { Part, usePlatform, type OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { useHiddenFocus, usePresenceExit } from "../../foundation/presence/index.js";
 	import { TabsRootContext } from "./tabs-context.js";
 	import type { TabsPanelProps } from "./tabs-types.js";
 
 	// 1. Props
-	let { value, keepMounted, children, ...rest }: TabsPanelProps = $props();
+	let { value, keepMounted, ref = $bindable(null), ...rest }: TabsPanelProps = $props();
 
 	const uid = $props.id();
 
@@ -24,12 +25,14 @@
 	});
 	panel.connect();
 
-	// 4. Own wiring
-	// A terminal has no exit animations: a closed panel unmounts at once.
-	$effect(() => {
-		if (!panel.presence.open) panel.presence.complete();
-	});
+	// 3. Shared behaviours
+	usePresenceExit(panel.presence);
+	useHiddenFocus(
+		() => panel.hidden,
+		() => ref,
+	);
 
+	// 4. Own wiring
 	function attach(node: OpenTUIElement) {
 		// The panel stays registered while attached, so the root orders the panels.
 		$effect(() =>
@@ -44,7 +47,5 @@
 </script>
 
 {#if panel.rendered}
-	<box {...rest} visible={!panel.hidden} {@attach attach}
-		>{@render children?.({ state: panel.state })}</box
-	>
+	<Part bind:ref state={panel.state} {@attach attach} user={rest} hidden={panel.hidden} />
 {/if}

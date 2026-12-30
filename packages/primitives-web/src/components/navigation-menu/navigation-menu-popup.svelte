@@ -3,9 +3,9 @@
   A container for the navigation menu contents. Renders a `<nav>` element.
 -->
 <script lang="ts">
-	import { partId, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
+	import { partId, sohedraId, mergeStyles } from "@sohedra/primitives-core/foundation/kernel";
 
-	import { attachRef, DirectionContext, mergeStyles, Part } from "../../foundation/kernel/index.js";
+	import { attachRef, DirectionContext, Part } from "../../foundation/kernel/index.js";
 	import { popupTransitionStateMapping } from "../../foundation/popup/index.js";
 	import { DISABLED_TRANSITIONS_STYLE } from "../../foundation/presence/index.js";
 	import {

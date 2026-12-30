@@ -355,6 +355,18 @@ describe("ListValue", () => {
 				expect(reconcile).toHaveBeenCalledWith("refilled");
 			});
 
+			it("keeps the value when the items go with their popup, and takes the next for the first", () => {
+				const { scheduler, reconcile, render, store } = rendered();
+				render(3);
+				render(0);
+				store.itemsLeft();
+				scheduler.runMicrotasks();
+				render(0);
+				scheduler.runMicrotasks();
+				expect(render(3)).toBe(false);
+				expect(reconcile).not.toHaveBeenCalled();
+			});
+
 			it("drops a pending empty check when disposed", () => {
 				const { scheduler, reconcile, disconnect, render } = rendered();
 				render(3);

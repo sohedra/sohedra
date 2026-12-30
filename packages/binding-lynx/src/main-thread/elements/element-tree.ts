@@ -12,6 +12,7 @@ import type { ReceivedFunctions } from "../functions/main-thread-function.ts";
 import type { HeldRef } from "../functions/main-thread-ref.ts";
 import type { ElementFunctions, EngineElement } from "../lynx/element-functions.ts";
 import type { AnimationFrames } from "../lynx/lynx.ts";
+import { addEvent } from "./add-event.ts";
 import { setAttribute } from "./attributes.ts";
 import { ElementIds } from "./element-ids.ts";
 import type { PageElements } from "./element-stores.ts";
@@ -291,12 +292,8 @@ export class ElementTreeMainThread {
 			case Op.Listen: {
 				const id = reader.id();
 				const event = reader.event();
-				this.lynx.__AddEvent(
-					this.element(id),
-					event.bindType,
-					event.name,
-					handlerName(this.deps.runNumber, id, event),
-				);
+				const handler = handlerName(this.deps.runNumber, id, event);
+				addEvent(this.lynx, this.element(id), event, handler);
 				if (id === ROOT_ID) {
 					this.rootEvents.set(eventKey(event), event);
 				}
@@ -775,9 +772,9 @@ export class ElementTreeMainThread {
 		this.elements.delete(id);
 	}
 
-	private unlisten(element: EngineElement, { bindType, name }: LynxEvent): void {
+	private unlisten(element: EngineElement, event: LynxEvent): void {
 		// `null` would take away the main thread's listener too (`Element::FiberAddEvent`).
-		this.lynx.__AddEvent(element, bindType, name, "");
+		addEvent(this.lynx, element, event, "");
 	}
 
 	/** Takes this tree's elements and listeners off the root, which the next tree has too. */

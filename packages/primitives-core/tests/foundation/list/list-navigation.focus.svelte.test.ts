@@ -49,6 +49,7 @@ function setup(props: ListNavigationProps = {}, activeIndex: number | null = nul
 			size: ITEMS.length,
 			elements,
 			elementAt: (index) => (index == null || index < 0 ? null : (elements[index] ?? null)),
+			indexOf: (item) => elements.findIndex((other) => other === item),
 			facts: (index) => {
 				const item = ITEMS[index];
 				return item && itemFacts(item);

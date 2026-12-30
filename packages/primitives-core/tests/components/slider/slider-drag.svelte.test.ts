@@ -194,6 +194,17 @@ describe("SliderDrag", () => {
 			expect(store.drag.dragging).toBe(true);
 		});
 
+		it("forgets a press that stops without its release", () => {
+			const { store } = setup({ defaultValue: 30 });
+			store.drag.pressThumb(0, 5);
+			store.drag.press({ ...press(40, [30]), ...pointer });
+			expect(store.drag.dragging).toBe(true);
+			store.drag.stop();
+			expect(store.drag.dragging).toBe(false);
+			expect(store.drag.pressedIndex).toBe(-1);
+			expect(store.drag.pressedOnThumb).toBe(false);
+		});
+
 		it("does nothing when no thumb can move", () => {
 			const { store } = setup({ defaultValue: 30 });
 			expect(store.drag.press({ ...press(40, []), ...pointer })).toBeNull();

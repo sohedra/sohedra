@@ -268,9 +268,11 @@ export class DialogStore<Payload = unknown, T extends PlatformTypes = PlatformTy
 	close = (details: Omit<Details<T>, "preventUnmountOnClose">): boolean =>
 		this.popup.setOpen(false, details);
 
-	/** A press on a Close part: closes an open dialog; refused while it is closed. */
-	pressClose = (details: Omit<Details<T>, "preventUnmountOnClose">): boolean =>
-		this.popup.open && this.popup.setOpen(false, details);
+	/** A press on a Close part: closes an open dialog; refused while the part is disabled. */
+	pressClose = (
+		close: { readonly disabled: boolean },
+		details: Omit<Details<T>, "preventUnmountOnClose">,
+	): boolean => !close.disabled && this.popup.open && this.popup.setOpen(false, details);
 
 	/** Records the Backdrop part's element (or `null` when it goes away). */
 	setBackdropElement = (element: T["element"] | null): void => {

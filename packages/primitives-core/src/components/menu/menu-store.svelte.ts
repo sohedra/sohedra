@@ -29,6 +29,7 @@ import type { MenuPressGesture } from "./menu-press-gesture.svelte.js";
 import { menuInitialReveal, menuParentRules, menuPressOpen } from "./menu-rules.js";
 import { MenuTreeNode } from "./menu-tree-node.svelte.js";
 import type {
+	ContextMenuRootView,
 	MenuBackdropState,
 	MenuInstantType,
 	MenuKeyRelay,
@@ -145,7 +146,7 @@ export class MenuStore<
 	 * that wasn't opened by hovering, or any menu of a modal menubar.
 	 */
 	readonly internalBackdropMounted: boolean = $derived.by(
-		() => this.popup.mounted && !this.parentRules.submenu && this.#lockingModal,
+		() => this.popup.mounted && this.#lockingModal,
 	);
 	/**
 	 * Whether the Backdrop lets pointer input through: a hover-opened menu's, so the trigger stays
@@ -213,6 +214,8 @@ export class MenuStore<
 			},
 			answers: {
 				focusManagerModal: () => this.parentRules.focusModal,
+				// The pointer takes the focus to an item of the parent: the close delay is still to pass.
+				closeOnFocusOut: () => !this.#node.closesLater,
 				hoverPopupEnabled: () =>
 					this.parentRules.hoverEnabled && this.#hoverEnabled && !this.disabled,
 				closeDelay: () => this.#closeDelay,
@@ -287,6 +290,13 @@ export class MenuStore<
 				"The `modal` prop of a <Menu.Root> in a submenu or a menubar is ignored. Remove it; the menus of a menubar follow `modal` on <Menubar>.",
 			);
 		}
+	}
+
+	/** The context menu that the menu is, or is a submenu of; `null` for any other, also one inside it. */
+	get contextMenu(): ContextMenuRootView<T> | null {
+		const parent = this.rootParent;
+		if (parent.type === "menu") return parent.store.contextMenu;
+		return parent.type === "context-menu" ? parent.contextMenu : null;
 	}
 
 	/** The highlighted item's index. */

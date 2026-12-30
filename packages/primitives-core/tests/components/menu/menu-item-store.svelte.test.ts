@@ -4,7 +4,11 @@ import { flushSync } from "svelte";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { MenuItemStore } from "../../../src/components/menu/index.js";
-import { type PlatformTypes, REASONS } from "../../../src/foundation/kernel/index.js";
+import {
+	createChangeEventDetails,
+	type PlatformTypes,
+	REASONS,
+} from "../../../src/foundation/kernel/index.js";
 import { keyInput } from "../../kit/kit-list.js";
 import { createOrderedMenu } from "../../kit/kit-menu.svelte.js";
 import { event } from "../../kit/kit-stand-ins.js";
@@ -43,6 +47,15 @@ describe("MenuItemStore", () => {
 		expect(second.tabIndex).toBe(-1);
 		expect(item.state).toEqual({ disabled: false, highlighted: true });
 		expect(item.linkState).toEqual({ highlighted: true });
+	});
+
+	it("ends a name being typed as its menu closes", () => {
+		const { store } = setup();
+		store.typeaheadKeyDown(keyInput("s"), event("keydown"));
+		expect([store.activeIndex, store.typing]).toEqual([1, true]);
+		store.close(createChangeEventDetails(REASONS.escapeKey, event("keydown")));
+		flushSync();
+		expect(store.typing).toBe(false);
 	});
 
 	it("is disabled by its own prop, a link never", () => {

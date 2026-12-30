@@ -21,6 +21,8 @@ export interface Listening {
 
 /** An element as the app has it: what `bind:this` and `{@attach}` give. */
 export interface LynxElement {
+	/** The name it is written with in markup, as `view` or `input`. */
+	readonly tag: string;
 	/** Whether `other` is this element or inside it. */
 	contains(other: LynxElement | null | undefined): boolean;
 	/**

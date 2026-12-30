@@ -30,6 +30,8 @@
 							<button type="button">Extra action</button>
 							<Menu.List>
 								<Menu.Item>Rename</Menu.Item>
+								<Menu.Item>Copy</Menu.Item>
+								<Menu.Item>Delete</Menu.Item>
 							</Menu.List>
 						{:else}
 							<Menu.List>

@@ -39,11 +39,8 @@ export interface PointerPress {
 /** A key that presses a button, whatever the platform calls it: Enter or Space. */
 export type PressKey = "enter" | "space";
 
-/**
- * When a key arrives: its `down` or its `up`, or `whole` for a key a platform reports once, with
- * no release (a terminal's).
- */
-export type KeyPhase = "down" | "up" | "whole";
+/** When a key arrives: its `down` or its `up`. */
+export type KeyPhase = "down" | "up";
 
 /** What a key press depends on in the element it lands on. */
 export interface PressTarget {

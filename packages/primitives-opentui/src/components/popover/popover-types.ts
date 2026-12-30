@@ -17,6 +17,8 @@ import type {
 import type { OpenTUIElements } from "@sohedra/svelte-opentui/elements";
 import type { Component, ComponentConstructorOptions, Snippet, SvelteComponent } from "svelte";
 
+import type { PressableAttributes } from "../../foundation/button/index.js";
+import type { FocusTarget } from "../../foundation/focus/index.js";
 import type { OpenTUITypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 import type { AnchoredPositionerProps } from "../../foundation/position/index.js";
 
@@ -39,9 +41,12 @@ export type {
 /** The details of an open change: why and how it happened, and `cancel()` to refuse it. */
 export type PopoverRootChangeEventDetails = PlatformPopoverRootChangeEventDetails<OpenTUITypes>;
 
-/** A part on a box: the box's options, except those the part sets itself, and its state. */
-type BoxProps<State, Own extends string = never> = SohedraComponentProps<
-	Omit<OpenTUIElements["box"], Own>,
+/** A part on a box: the box's options and the part's state. */
+type BoxProps<State> = SohedraComponentProps<OpenTUIElements["box"], State>;
+
+/** A part on a box that a click, or Enter or Space, presses. */
+type PressableProps<State> = SohedraComponentProps<
+	PressableAttributes<OpenTUIElements["box"]>,
 	State
 >;
 
@@ -61,8 +66,12 @@ export interface PopoverRootProps<Payload = unknown> {
 	/** Event handler called after any animations complete when the popover is opened or closed. */
 	onOpenChangeComplete?: ((open: boolean) => void) | undefined;
 	/**
-	 * Determines if the popover enters a modal state when open. A terminal has no page scroll to
-	 * lock and no focus trap yet: the popover's store reads it.
+	 * Determines if the popover enters a modal state when open.
+	 * - `true`: Tab stays in the popup and what is below it takes no press.
+	 * - `false`: the rest of the app can still be used.
+	 * - `'trap-focus'`: Tab stays in the popup, and what is below it still takes presses.
+	 *
+	 * Tab stays in a popup only if it has a Popover.Close, so that there is a way out.
 	 * @default false
 	 */
 	modal?: boolean | "trap-focus" | undefined;
@@ -93,16 +102,32 @@ export interface PopoverRootActions {
 	close: () => void;
 }
 
-/**
- * The props of Popover.Trigger. A terminal has no native button (`nativeButton`); a trigger outside
- * its Root (`handle`) and the hover props (`openOnHover`, `delay`, `closeDelay`) are still to come.
- */
-export interface PopoverTriggerProps<Payload = unknown> extends BoxProps<
-	PopoverTriggerState,
-	"focusable" | "focused" | "onKeyDown" | "onMouseDown" | "onMouseUp" | "onMouseOut"
+/** The props of Popover.Trigger. A terminal has no native button (`nativeButton`). */
+export interface PopoverTriggerProps<Payload = unknown> extends Omit<
+	PressableProps<PopoverTriggerState>,
+	"id"
 > {
+	/** Associates the trigger with a popover it is outside of. Create it with `Popover.createHandle()`. */
+	handle?: PopoverHandle<Payload> | undefined;
 	/** A payload to pass to the popover when it is opened. */
 	payload?: Payload | undefined;
+	/**
+	 * Whether the popover should also open when the trigger is hovered.
+	 * @default false
+	 */
+	openOnHover?: boolean | undefined;
+	/**
+	 * How long to wait before the popover may be opened on hover. Specified in milliseconds.
+	 * Requires the `openOnHover` prop.
+	 * @default 300
+	 */
+	delay?: number | undefined;
+	/**
+	 * How long to wait before closing the popover that was opened on hover. Specified in
+	 * milliseconds. Requires the `openOnHover` prop.
+	 * @default 0
+	 */
+	closeDelay?: number | undefined;
 	/**
 	 * ID of the trigger. It is also used to specify the active trigger for the popover in
 	 * controlled mode (with the Popover.Root `triggerId` prop).
@@ -136,20 +161,20 @@ export interface PopoverRootComponent {
 export interface PopoverTriggerComponent {
 	new <Payload = unknown>(
 		options: ComponentConstructorOptions<PopoverTriggerProps<Payload>>,
-	): SvelteComponent<PopoverTriggerProps<Payload>> & { $$bindings?: "" };
+	): SvelteComponent<PopoverTriggerProps<Payload>> & { $$bindings?: "ref" };
 	<Payload = unknown>(
 		internals: unknown,
 		props: PopoverTriggerProps<Payload>,
 	): ReturnType<Component<PopoverTriggerProps<Payload>>>;
-	/** The bindable props, as Svelte's `Component` type declares them: none. */
-	z_$$bindings?: "";
+	/** The bindable props, as Svelte's `Component` type declares them. */
+	z_$$bindings?: "ref";
 }
 
 /**
  * The props of Popover.Portal. A terminal has one place for a popup's layer, the renderer's root
  * (`container`).
  */
-export interface PopoverPortalProps extends BoxProps<PopoverPortalState, "position"> {
+export interface PopoverPortalProps extends Omit<BoxProps<PopoverPortalState>, "position"> {
 	/**
 	 * Whether to keep the portal mounted while the popup is hidden.
 	 * @default false
@@ -160,18 +185,37 @@ export interface PopoverPortalProps extends BoxProps<PopoverPortalState, "positi
 /** The props of Popover.Positioner. */
 export interface PopoverPositionerProps extends AnchoredPositionerProps<PopoverPositionerState> {}
 
-/**
- * The props of Popover.Popup. Moving focus into the popup and back (`initialFocus`,
- * `finalFocus`) is still to come in a terminal.
- */
-export interface PopoverPopupProps extends BoxProps<PopoverPopupState> {}
+/** The props of Popover.Popup. Its box takes focus when nothing in it does (`focusable`). */
+export interface PopoverPopupProps extends Omit<BoxProps<PopoverPopupState>, "focusable"> {
+	/**
+	 * Determines the element to focus when the popover is opened.
+	 * By default, focus moves to the first element Tab stops at in the popup, or to the popup itself.
+	 * - `false`: Do not move focus.
+	 * - `true`: Move focus based on the default behavior (first tabbable element or popup).
+	 * - an element: Move focus to it.
+	 * - `function`: Called with the interaction type (`mouse` or `keyboard`).
+	 *   Return an element to focus, `true` to use the default behavior, or `false`/`undefined` to
+	 *   do nothing.
+	 */
+	initialFocus?: FocusTarget | undefined;
+	/**
+	 * Determines the element to focus when the popover is closed.
+	 * - `false`: Do not move focus.
+	 * - `true`: Move focus based on the default behavior (trigger or previously focused element).
+	 * - an element: Move focus to it.
+	 * - `function`: Called with the interaction type (`mouse` or `keyboard`).
+	 *   Return an element to focus, `true` to use the default behavior, or `false`/`undefined` to
+	 *   do nothing.
+	 */
+	finalFocus?: FocusTarget | undefined;
+}
 
 /**
  * The props of Popover.Arrow. It is placed along the popup's edge that faces the anchor, wholly
  * past it: give the Positioner a `sideOffset` of the arrow's size to keep the anchor uncovered.
  */
-export interface PopoverArrowProps extends BoxProps<
-	PopoverArrowState,
+export interface PopoverArrowProps extends Omit<
+	BoxProps<PopoverArrowState>,
 	"position" | "left" | "top" | "right" | "bottom"
 > {}
 
@@ -179,28 +223,25 @@ export interface PopoverArrowProps extends BoxProps<
  * The props of Popover.Backdrop. It covers the screen, so a press outside the popup lands on it
  * and nothing below it.
  */
-export interface PopoverBackdropProps extends BoxProps<
-	PopoverBackdropState,
+export interface PopoverBackdropProps extends Omit<
+	BoxProps<PopoverBackdropState>,
 	"position" | "left" | "top" | "width" | "height" | "visible"
 > {}
 
 /** The props of Popover.Title. Nothing in a terminal reads the popup's label yet. */
-export interface PopoverTitleProps extends BoxProps<PopoverTitleState, "id"> {
+export interface PopoverTitleProps extends Omit<BoxProps<PopoverTitleState>, "id"> {
 	/** The id of the title's box, which the popover keeps as its title's. */
 	id?: string | undefined;
 }
 
 /** The props of Popover.Description. Nothing in a terminal reads the popup's description yet. */
-export interface PopoverDescriptionProps extends BoxProps<PopoverDescriptionState, "id"> {
+export interface PopoverDescriptionProps extends Omit<BoxProps<PopoverDescriptionState>, "id"> {
 	/** The id of the description's box, which the popover keeps as its description's. */
 	id?: string | undefined;
 }
 
 /** The props of Popover.Close. A terminal has no native button (`nativeButton`). */
-export interface PopoverCloseProps extends BoxProps<
-	PopoverCloseState,
-	"focusable" | "focused" | "onKeyDown" | "onMouseDown" | "onMouseUp" | "onMouseOut"
-> {
+export interface PopoverCloseProps extends PressableProps<PopoverCloseState> {
 	/**
 	 * Whether the button should ignore user interaction.
 	 * @default false

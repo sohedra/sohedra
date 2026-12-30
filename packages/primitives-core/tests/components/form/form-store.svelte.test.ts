@@ -11,10 +11,12 @@ import {
 	type FormErrors,
 	type FormField,
 	type FormValidationMode,
+	type FormValues,
 } from "../../../src/foundation/form/index.js";
 import { root } from "../../kit/kit-effects.svelte.js";
 import { createFakePlatform } from "../../kit/kit-fake-platform.js";
-import { element } from "../../kit/kit-stand-ins.js";
+import { controlStandIn, createField } from "../../kit/kit-form.svelte.js";
+import { element, event } from "../../kit/kit-stand-ins.js";
 
 type MutableProps = {
 	errors: FormErrors | undefined;
@@ -229,6 +231,154 @@ describe("FormStore", () => {
 			props.set({ errors: { a: "again" } });
 			flushSync();
 			expect(focused).toEqual([control]);
+		});
+
+		it("still focuses the errors that arrive after the app emptied the old ones", () => {
+			const control = element("a");
+			const { store, props, focused } = setup({}, [control]);
+			const field = formField("a", { control });
+			store.registerField(field);
+			root(() => store.connect());
+			flushSync();
+			expect(store.submit()).toBe(true);
+
+			props.set({ errors: {} });
+			flushSync();
+			props.set({ errors: { a: "server" } });
+			field.setValid(false);
+			flushSync();
+			expect(focused).toEqual([control]);
+		});
+
+		it.each([
+			{ change: "the user changed the field they are in", focusedField: true, expected: 0 },
+			{ change: "the app changed a value", focusedField: false, expected: 1 },
+		])(
+			"focuses $expected controls for errors that arrive after $change",
+			({ focusedField, expected }) => {
+				const control = element("a");
+				const { store, props, focused } = setup({}, [control]);
+				const field = formField("a", { control });
+				store.registerField(field);
+				root(() => store.connect());
+				flushSync();
+				expect(store.submit()).toBe(true);
+
+				store.valueChanged({ focused: focusedField });
+				props.set({ errors: { a: "server" } });
+				field.setValid(false);
+				flushSync();
+				expect(focused).toHaveLength(expected);
+			},
+		);
+	});
+
+	describe("submit with the app's errors", () => {
+		/** Two real fields in the form, "b" with the server's error. */
+		function withServerError() {
+			const { store, props } = setup({ errors: { b: "Must be after a" } });
+			const a = createField({ props: { name: "a" }, deps: { form: store }, connect: true });
+			const b = createField({ props: { name: "b" }, deps: { form: store }, connect: true });
+			a.field.registerControl({}, controlStandIn({ name: "a" }));
+			b.field.registerControl({}, controlStandIn({ name: "b" }));
+			flushSync();
+			return { store, props, a: a.field, b: b.field };
+		}
+
+		it("stays blocked while no value changed", () => {
+			const { store } = withServerError();
+			expect(store.submit()).toBe(false);
+			expect(store.submit()).toBe(false);
+			expect(store.errors).toEqual({ b: "Must be after a" });
+		});
+
+		it("goes through once another field changed, and drops the errors it was sent for", () => {
+			const { store, props, a, b } = withServerError();
+			a.valueChanged("earlier", true);
+			expect(b.invalid).toBe(true);
+			expect(store.submit()).toBe(true);
+			expect(b.invalid).toBe(false);
+
+			// The next answer is about the values just sent.
+			props.set({ errors: { b: "Still wrong" } });
+			flushSync();
+			expect(b.invalid).toBe(true);
+			expect(store.submit()).toBe(false);
+		});
+
+		it("keeps the errors when another field blocks the submit", () => {
+			const { store, a, b } = withServerError();
+			a.valueChanged("earlier", true);
+			store.registerField(formField("c", { valid: false }));
+			expect(store.submit()).toBe(false);
+			expect(b.invalid).toBe(true);
+		});
+	});
+
+	describe("requestSubmit", () => {
+		it("hands the values of a valid form to onFormSubmit, and none of an invalid one", () => {
+			const onFormSubmit = vi.fn(
+				(_values: FormValues, _details: { reason: string; event: unknown }) => {},
+			);
+			const store = new FormStore(
+				() => ({ errors: undefined, validationMode: undefined, onFormSubmit }),
+				{ platform: createFakePlatform() },
+			);
+			const field = formField("a", { valid: false, value: "x" });
+			store.registerField(field);
+			const cause = event();
+
+			const asked = vi.fn();
+			store.events.on("submit", asked);
+			store.requestSubmit(cause);
+			expect(asked).toHaveBeenCalledWith(cause);
+			expect(store.submitCount).toBe(1);
+			expect(onFormSubmit).not.toHaveBeenCalled();
+
+			field.setValid(true);
+			store.requestSubmit(cause);
+			expect(onFormSubmit).toHaveBeenCalledTimes(1);
+			expect(onFormSubmit.mock.calls[0]![0]).toEqual({ a: "x" });
+			expect(onFormSubmit.mock.calls[0]![1]).toMatchObject({ reason: "none", event: cause });
+		});
+	});
+
+	describe("submitOnKey", () => {
+		it("submits unless the first submit button in the document is disabled", () => {
+			const [first, second] = [element("first"), element("second")];
+			const { store } = setup({}, [first, second]);
+			const event = {};
+			store.submitOnKey(event);
+			expect(store.submitCount).toBe(1);
+
+			let isDisabled = true;
+			const releaseSecond = store.registerSubmitButton(second, () => isDisabled);
+			store.submitOnKey(event);
+			expect(store.submitCount).toBe(1);
+
+			const releaseFirst = store.registerSubmitButton(first, () => false);
+			store.submitOnKey(event);
+			expect(store.submitCount).toBe(2);
+			releaseFirst();
+			store.submitOnKey(event);
+			expect(store.submitCount).toBe(2);
+			store.registerSubmitButton(first, () => true);
+			isDisabled = false;
+			store.submitOnKey(event);
+			expect(store.submitCount).toBe(2);
+			releaseSecond();
+			store.submitOnKey(event);
+			expect(store.submitCount).toBe(2);
+		});
+	});
+
+	describe("reset", () => {
+		it("tells the controls", () => {
+			const { store } = setup();
+			const control = vi.fn();
+			store.events.on("reset", control);
+			store.reset();
+			expect(control).toHaveBeenCalledTimes(1);
 		});
 	});
 

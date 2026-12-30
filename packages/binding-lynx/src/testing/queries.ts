@@ -164,12 +164,15 @@ function visibleIn(root: TestElement, isMatch: (element: TestElement) => boolean
 	});
 }
 
-/** Lynx has two attributes for it: a description names what no trait does, such as a switch. */
+/**
+ * Lynx has two attributes for it: a description names what no trait does, such as a switch. A list
+ * of traits starts with the role, and its states follow: `button,selected`.
+ */
 function roleOf(element: TestElement): unknown {
-	return (
-		element.attributes.get("accessibility-role-description") ??
-		element.attributes.get("accessibility-traits")
-	);
+	const description = element.attributes.get("accessibility-role-description");
+	if (description != null) return description;
+	const traits = element.attributes.get("accessibility-traits");
+	return typeof traits === "string" ? traits.split(",")[0] : traits;
 }
 
 function nameOf(element: TestElement): string {

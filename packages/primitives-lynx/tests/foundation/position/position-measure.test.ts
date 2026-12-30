@@ -5,7 +5,7 @@ import type { LynxElement } from "@sohedra/svelte-lynx";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { layout, page } from "../../../src/foundation/kernel/index.js";
-import { positionMeasure } from "../../../src/foundation/position/index.js";
+import { positionMeasure } from "../../../src/foundation/position/position-measure.js";
 
 type Box = { left: number; top: number; width: number; height: number };
 

@@ -15,6 +15,7 @@ import type {
 } from "@sohedra/primitives-core/tabs";
 import type { LynxElements } from "@sohedra/svelte-lynx";
 
+import type { PressableAttributes } from "../../foundation/button/index.js";
 import type { LynxTypes, SohedraComponentProps } from "../../foundation/kernel/index.js";
 
 export type {
@@ -35,11 +36,8 @@ export type {
 /** The details of a value change: why and how it happened, and `cancel()` to refuse it. */
 export type TabsRootChangeEventDetails = PlatformTabsRootChangeEventDetails<LynxTypes>;
 
-/** A part on a view: the view's attributes, except the handlers the part sets, and its state. */
-type ViewProps<State> = SohedraComponentProps<
-	Omit<LynxElements["view"], "ontap" | "onlayoutchange">,
-	State
->;
+/** A part on a view: the view's attributes and the part's state. */
+type ViewProps<State> = SohedraComponentProps<LynxElements["view"], State>;
 
 /** The props of Tabs.Root. */
 export interface TabsRootProps extends ViewProps<TabsRootState> {
@@ -82,7 +80,12 @@ export interface TabsListProps extends ViewProps<TabsListState> {
 }
 
 /** The props of Tabs.Tab. */
-export interface TabsTabProps extends ViewProps<TabsTabState> {
+export interface TabsTabProps extends Omit<
+	SohedraComponentProps<PressableAttributes<LynxElements["view"]>, TabsTabState>,
+	"id"
+> {
+	/** The id of the tab's view; without one, the tab makes its own. */
+	id?: string | undefined;
 	/** The value of the Tab. */
 	value: TabsTabValue;
 	/** Whether the Tab is disabled. */

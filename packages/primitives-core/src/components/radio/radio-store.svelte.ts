@@ -262,7 +262,9 @@ export class RadioStore<T extends PlatformTypes = PlatformTypes, Value = unknown
 	 * only a radio outside a group lets go here.
 	 */
 	focusOut = (): void => {
-		if (!this.#group) {
+		if (this.#group) {
+			this.#group.radioBlurred();
+		} else {
 			this.link.releaseFocus();
 		}
 	};

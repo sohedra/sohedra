@@ -146,9 +146,9 @@ export class NumberFieldScrubAreaStore<T extends PlatformTypes = PlatformTypes> 
 
 	/**
 	 * The area unmounted mid-scrub: scrubbing stops without a commit (no release will come).
-	 * Returns whether a scrub was running. Only teardown calls it: becoming disabled or read-only
-	 * mid-scrub doesn't abort. The platform stops listening for moves and the release, and the
-	 * scrubbing state and the pointer lock stay as they are, as in the original.
+	 * Returns whether a scrub was running. On the web only teardown calls it: a field that becomes
+	 * disabled or read-only mid-scrub stops the listeners, and the scrubbing state and the pointer
+	 * lock stay as they are, as in the original. Lynx and the terminal call it then too.
 	 */
 	abort = (): boolean => {
 		if (!this.#pressed) {

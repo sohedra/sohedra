@@ -2,7 +2,7 @@
 // Authors, Apache License 2.0, and changed: names as Svelte's markup has them. Don't edit it.
 /* oxlint-disable */
 
-import type { BindingAttributes, EventHandler, LynxEvent, LynxEventTarget, OtherEventAttributes } from "./markup.ts";
+import type { AccessibilityTraits, BindingAttributes, EventHandler, LynxEvent, LynxEventTarget, OtherEventAttributes } from "./markup.ts";
 
 export interface LynxAndroidHostPlatformTiming {
 	hostPlatformType: 'Android';
@@ -1471,21 +1471,7 @@ export interface LynxCommonAttributes extends BindingAttributes, OtherEventAttri
 	 * @defaultValue 'none'
 	 * @since iOS 1.7, Harmony 3.4
 	 */
-	"accessibility-traits"?: | 'text'
-    | 'image'
-    | 'button'
-    | 'link'
-    | 'header'
-    | 'search'
-    | 'selected'
-    | 'playable'
-    | 'keyboard'
-    | 'summary'
-    | 'disabled'
-    | 'updating'
-    | 'adjustable'
-    | 'tabbar'
-    | 'none' | null;
+	"accessibility-traits"?: AccessibilityTraits | null;
 	/**
 	 * A Boolean value that indicates whether the element is an accessibility element that an assistive app can access.
 	 * @since Android 1.1, iOS 1.0, Harmony 3.3

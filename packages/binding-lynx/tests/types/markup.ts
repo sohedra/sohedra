@@ -84,6 +84,13 @@ createElement("list-item", {});
 createElement("my-map", {});
 // @ts-expect-error: no such attribute.
 createElement("view", { colour: "red" });
+createElement("view", { "accessibility-traits": "button" });
+createElement("view", { "accessibility-traits": "button,selected" });
+createElement("view", { "accessibility-traits": "button,selected,disabled" });
+// @ts-expect-error: no such trait.
+createElement("view", { "accessibility-traits": "button,pressed" });
+// @ts-expect-error: iOS doesn't read past a space.
+createElement("view", { "accessibility-traits": "button, selected" });
 // @ts-expect-error: not a number.
 createElement("text", { "text-maxline": "two" });
 // @ts-expect-error: Lynx's own spelling.

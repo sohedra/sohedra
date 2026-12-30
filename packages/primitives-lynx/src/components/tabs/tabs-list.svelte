@@ -10,13 +10,16 @@
 		DirectionContext,
 		keepLayout,
 		lynxPlatform,
+		Part,
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
+	import { tabsStateMapping } from "./tabs-attributes.js";
 	import { TabsListContext, TabsRootContext } from "./tabs-context.js";
+	import { revealActiveTab } from "./tabs-list-reveal.svelte.js";
 	import type { TabsListProps } from "./tabs-types.js";
 
 	// 1. Props
-	let { activateOnFocus, loopFocus, children, ...rest }: TabsListProps = $props();
+	let { activateOnFocus, loopFocus, ref = $bindable(null), ...rest }: TabsListProps = $props();
 
 	// 2. Store and context
 	const direction = DirectionContext.current();
@@ -26,11 +29,17 @@
 	);
 	list.connect();
 	list.roving.connect();
+	revealActiveTab(list);
 	TabsListContext.set(list);
 	// The tabs are the list's composite items.
 	InCompositeContext.set(true);
 </script>
 
-<view {...rest} onlayoutchange={keepLayout} {@attach list.attachElement}
-	>{@render children?.({ state: list.state })}</view
->
+<Part
+	bind:ref
+	state={list.state}
+	attrs={tabsStateMapping}
+	onlayoutchange={keepLayout}
+	{@attach list.attachElement}
+	user={rest}
+/>

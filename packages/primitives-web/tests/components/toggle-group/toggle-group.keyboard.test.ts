@@ -167,6 +167,19 @@ describe("ToggleGroup", () => {
 			await expect.element(button3).toHaveFocus();
 		});
 
+		it("Tab still reaches the group once the toggle that had focus is disabled", async () => {
+			const screen = await render(ToggleGroupFixture, { toggles: three });
+			const [button1, button2] = page.getByRole("button").elements() as HTMLElement[];
+			await userEvent.keyboard("[Tab]");
+			await userEvent.keyboard("[ArrowRight]");
+			await expect.element(button2!).toHaveFocus();
+			button2!.blur();
+			await screen.rerender({
+				toggles: three.map((toggle, index) => ({ ...toggle, disabled: index === 1 })),
+			});
+			await expect.element(button1!).toHaveAttribute("tabindex", "0");
+		});
+
 		it.each([{ key: "Enter" }, { key: "Space" }])(
 			"key: $key toggles the pressed state",
 			async ({ key }) => {

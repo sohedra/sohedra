@@ -1,9 +1,6 @@
-// Popover's contexts, typed for the terminal. Core never reads a context. Popover.Root sets its
-// store and the popup tree, Popover.Portal its store, Popover.Positioner its store and the popup's
-// node in the tree, for the popovers nested in it, Popover.Popup its popover's store.
+// Popover's contexts, typed for the terminal: each part sets its store for the parts inside it.
 import { defineContext } from "@sohedra/primitives-core/foundation/kernel";
 import type { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
-import type { PopupTree } from "@sohedra/primitives-core/foundation/popup-base";
 import type { PositionerStore } from "@sohedra/primitives-core/foundation/position";
 import type { PopoverStore } from "@sohedra/primitives-core/popover";
 
@@ -26,14 +23,3 @@ export const PopoverPositionerContext =
  */
 export const PopoverPopupContext =
 	defineContext<PopoverStore<unknown, OpenTUITypes>>("Popover.Popup");
-
-/** The popup tree: the outermost Popover.Root makes it, and the nested ones join it. */
-export const PopupTreeContext = defineContext<
-	PopupTree<OpenTUITypes>,
-	PopupTree<OpenTUITypes> | undefined
->("Popover.Root", { fallback: undefined });
-
-/** The id of the nearest popup's node: Popover.Positioner sets it for the popups nested in it. */
-export const PopupNodeContext = defineContext<string, string | undefined>("Popover.Positioner", {
-	fallback: undefined,
-});

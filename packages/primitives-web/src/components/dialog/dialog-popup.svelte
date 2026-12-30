@@ -3,11 +3,11 @@
   A container for the dialog contents. Renders a `<div>` element.
 -->
 <script lang="ts">
-	import { partId } from "@sohedra/primitives-core/foundation/kernel";
+	import { partId, mergeStyles } from "@sohedra/primitives-core/foundation/kernel";
 
 	import { createEnclosedCompositeKeyStop } from "../../foundation/composite/index.js";
 	import { FOCUSABLE_POPUP_PROPS } from "../../foundation/focus/index.js";
-	import { mergeProps, mergeStyles, Part } from "../../foundation/kernel/index.js";
+	import { mergeProps, Part } from "../../foundation/kernel/index.js";
 	import { PopupNodeContext } from "../../foundation/popup-base/index.js";
 	import { usePopupElement } from "../../foundation/popup/index.js";
 	import { MenuPositionerContext } from "../menu/menu-context.js";

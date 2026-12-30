@@ -1,7 +1,8 @@
 import type { CollectionItem } from "@sohedra/primitives-core/foundation/collection";
 import type { LynxElement } from "@sohedra/svelte-lynx";
+import { on } from "svelte/events";
 
-import type { LynxTypes } from "../kernel/index.js";
+import { itemLaidOut, type LynxTypes } from "../kernel/index.js";
 import { readItemInfo } from "./collection-item-info.js";
 import type { ItemOwnFacts } from "./collection-types.js";
 
@@ -13,5 +14,7 @@ export function attachCollectionItem<Metadata>(
 	return (element) => {
 		// The item stays registered while attached, again whenever its facts change.
 		$effect(() => item.register(element, () => readItemInfo(own())));
+		// While attached, its layouts tell its collection that the items may have moved.
+		$effect(() => on(element, "layoutchange", itemLaidOut));
 	};
 }

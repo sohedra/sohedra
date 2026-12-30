@@ -4,7 +4,7 @@ import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 import { on } from "svelte/events";
 
 import { claimPageEscape, closeOnPageEscape } from "./dismiss-escape.js";
-import type { DismissRootView } from "./dismiss-types.js";
+import type { DismissRootFixed, DismissRootView } from "./dismiss-types.js";
 
 /** Calls `handler` with each press that reaches `element`, until the returned stop. */
 function onPress(element: OpenTUIElement, handler: (event: MouseEvent) => void): () => void {
@@ -17,9 +17,9 @@ function onPress(element: OpenTUIElement, handler: (event: MouseEvent) => void):
  * every press, and tell the popup's dismissal where each landed. A press bubbles from the box it
  * landed on to the renderer's root; one on a cell no box covers reaches nothing. An app key
  * listener added before the popup opened hears Escape first, and stopping it keeps the popup open.
- * Call it once, while the Root initialises.
+ * `fixed.dismissible` is the kind's own test of a press. Call it once, while the Root initialises.
  */
-export function useDismissRoot(popup: DismissRootView): void {
+export function useDismissRoot(popup: DismissRootView, fixed: DismissRootFixed = {}): void {
 	const renderer = useRenderer();
 	// Boundary: an app that `render` started has its root element.
 	const root = elementOf(renderer.root)!;
@@ -30,7 +30,8 @@ export function useDismissRoot(popup: DismissRootView): void {
 	$effect(() => {
 		if (!popup.open || !enabled) return;
 		const claimEscape = (key: KeyEvent) => claimPageEscape(popup, key);
-		const answerEscape = (key: KeyEvent) => closeOnPageEscape(popup, key);
+		const answerEscape = (key: KeyEvent) =>
+			closeOnPageEscape(popup, key, elementOf(renderer.currentFocusedRenderable));
 		renderer.keyInput.prependListener("keypress", claimEscape);
 		renderer.keyInput.on("keypress", answerEscape);
 		const offPress = onPress(root, (event) =>
@@ -41,6 +42,7 @@ export function useDismissRoot(popup: DismissRootView): void {
 					target: elementOf(event.target),
 					pressBacked: true,
 					ignored: false,
+					dismissible: fixed.dismissible?.(event),
 				},
 				"mouse",
 			),

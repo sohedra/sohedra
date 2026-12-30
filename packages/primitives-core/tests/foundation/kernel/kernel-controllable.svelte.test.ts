@@ -282,6 +282,45 @@ describe("Controllable", () => {
 		});
 	});
 
+	describe("with a function binding that makes a new array on each read", () => {
+		/** `bind:value={() => [...items], (next) => (items = next)}`; a declining one keeps its items. */
+		function fresh(initial: string[], { declines = false } = {}) {
+			let items = $state.raw(initial);
+			const write = vi.fn((next: string[] | undefined) => {
+				if (!declines) {
+					items = next ?? [];
+				}
+			});
+			const value = new Controllable<string[]>({
+				source: bound(() => [...items], write),
+				default: () => [],
+				name: "Test",
+				state: "value",
+			});
+			return { value, write, assign: (next: string[]) => (items = next) };
+		}
+
+		it("writes a change, and reports it accepted", () => {
+			const { value, write } = fresh(["a"]);
+			expect(value.set(["a", "b"], details())).toBe(true);
+			expect(write).toHaveBeenCalledWith(["a", "b"]);
+			expect(value.current).toEqual(["a", "b"]);
+		});
+
+		it("reports a declined change", () => {
+			const { value } = fresh(["a"], { declines: true });
+			expect(value.set(["a", "b"], details())).toBe(false);
+			expect(value.current).toEqual(["a"]);
+		});
+
+		it("keeps the value the change callback stored", () => {
+			const { value, write, assign } = fresh(["a"]);
+			expect(value.set(["b"], details(), () => assign(["c"]))).toBe(false);
+			expect(write).not.toHaveBeenCalled();
+			expect(value.current).toEqual(["c"]);
+		});
+	});
+
 	describe("connect", () => {
 		it("warns once when the default of an initially uncontrolled value changes", () => {
 			const error = vi.spyOn(console, "error").mockImplementation(() => {});

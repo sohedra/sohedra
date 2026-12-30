@@ -3,11 +3,14 @@ import type {
 	CollisionAvoidance,
 	OffsetFunction,
 	Padding,
+	PositionedPopupView,
+	PlaceRequest,
+	PositionerMiddlewareOptions,
 	Side,
 } from "@sohedra/primitives-core/foundation/position";
 import type { LynxElements, LynxElement } from "@sohedra/svelte-lynx";
 
-import type { SohedraComponentProps } from "../kernel/index.js";
+import type { LynxTypes, Props, SohedraComponentProps } from "../kernel/index.js";
 
 /** A box: `x` and `y` its top-left corner. */
 export interface Box {
@@ -17,17 +20,10 @@ export interface Box {
 	readonly height: number;
 }
 
-/**
- * The props of an anchored popup's Positioner: its view's attributes, except those it sets itself,
- * and its placement. The popup's layer lies on the screen, which is its collision boundary
- * (`collisionBoundary`), placed one way (`positionMethod`).
- */
-export interface AnchoredPositionerProps<State> extends SohedraComponentProps<
-	Omit<LynxElements["view"], "onlayoutchange" | "event-through">,
-	State
-> {
+/** Where an anchored popup goes: its Positioner's placement props. */
+export interface AnchoredPositionerPlacement {
 	/**
-	 * An element to position the popup against. By default, the popup is positioned against the
+	 * An element to position the popup against; Lynx takes no virtual one. By default, the popup is positioned against the
 	 * trigger.
 	 */
 	anchor?: LynxElement | null | undefined;
@@ -83,4 +79,52 @@ export interface AnchoredPositionerProps<State> extends SohedraComponentProps<
 	 * @default { fallbackAxisSide: 'end' }
 	 */
 	collisionAvoidance?: CollisionAvoidance | undefined;
+}
+
+/**
+ * The props of an anchored popup's Positioner: its view's attributes, except those it sets itself,
+ * and its placement. The popup's layer lies on the screen, which is its collision boundary
+ * (`collisionBoundary`), placed one way (`positionMethod`).
+ */
+export interface AnchoredPositionerProps<State>
+	extends
+		AnchoredPositionerPlacement,
+		SohedraComponentProps<Omit<LynxElements["view"], "event-through">, State> {}
+
+/** What a popup is placed against: an element, or a place on the page, as a touch has. */
+export type PositionerAnchor = LynxElement | Box;
+
+/** What `usePositioner` reads of the popup it places. */
+export interface PositionerPopupView extends Pick<
+	PositionedPopupView<LynxTypes>,
+	"mounted" | "anchorElement"
+> {
+	setPositionerElement(element: LynxElement | null): void;
+}
+
+/** What `usePositioner` is told, live. */
+export interface PositionerOptions {
+	/** Where the popup goes: core's placement options, with their defaults filled in. */
+	readonly placement: PositionerMiddlewareOptions & Pick<PlaceRequest, "lazyFlip">;
+	/** What it is placed against, when that isn't the popup's own anchor. */
+	readonly anchor: PositionerAnchor | null | undefined;
+	/** Whether the popup stops following the anchor's layout shifts. */
+	readonly disableAnchorTracking: boolean;
+	/**
+	 * The element the popup lies in, for one that isn't right in a layer: a layer starts where the screen
+	 * does.
+	 */
+	readonly around?: LynxElement | null | undefined;
+}
+
+/** What `usePositioner` returns, for the Positioner's element. */
+export interface Positioner {
+	/** Its place, and what hears its layout. */
+	readonly props: Props;
+	/** Hands the element over, for `{@attach}`. */
+	readonly attach: (element: LynxElement) => () => void;
+	/** What the popup was last placed against, once it was. */
+	readonly placedAt: PositionerAnchor | null;
+	/** For `Part`'s `after`: the popup's taps. */
+	readonly after: Props;
 }
