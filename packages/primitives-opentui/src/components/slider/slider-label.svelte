@@ -1,0 +1,27 @@
+<!--
+  @component
+  A label for the slider: a press on it focuses the slider's only thumb. Renders a `<box>` element.
+-->
+<script lang="ts">
+	import { labelPress } from "../../foundation/button/index.js";
+	import { Part, usePlatform } from "../../foundation/kernel/index.js";
+	import { SliderRootContext } from "./slider-context.js";
+	import type { SliderLabelProps } from "./slider-types.js";
+
+	// 1. Props
+	let { ref = $bindable(null), ...rest }: SliderLabelProps = $props();
+
+	// 2. Store and context
+	const slider = SliderRootContext.get("Slider.Label");
+
+	// 4. Own wiring
+	const platform = usePlatform();
+	const onMouseDown = labelPress(() => {
+		const [thumb, ...others] = slider.thumbs.elements;
+		if (thumb && others.length === 0) {
+			platform.focus.focus(thumb);
+		}
+	});
+</script>
+
+<Part bind:ref state={slider.state} {onMouseDown} user={rest} />
