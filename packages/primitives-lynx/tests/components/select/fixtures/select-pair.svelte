@@ -11,7 +11,7 @@
 			<Select.Portal>
 				<Select.Positioner>
 					<Select.Popup class="popup" data-testid={`${end}-popup`}>
-						<Select.Item value="ist" label="Istanbul"
+						<Select.Item value="istanbul" label="Istanbul"
 							><Select.ItemText>Istanbul</Select.ItemText></Select.Item
 						>
 					</Select.Popup>
