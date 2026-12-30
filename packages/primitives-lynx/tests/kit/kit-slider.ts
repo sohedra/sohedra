@@ -37,8 +37,8 @@ function boxOfThumb(thumb: ScreenElement) {
 	// A vertical one has a `left` too, in the middle of the control.
 	const start = thumb.style("bottom") === undefined ? side : "bottom";
 	const along = (Number.parseFloat(thumb.style(start)!) / 100) * LENGTH;
-	const moves = thumb.style("transform")!.match(/-?[\d.]+(?=%)/g)!;
-	const back = Math.abs(Number(start === "bottom" ? moves[1] : moves[0])) / 100;
+	const [, ...moves] = thumb.style("transform")!.split(/[(,]/);
+	const back = Math.abs(Number.parseFloat(moves[start === "bottom" ? 1 : 0]!)) / 100;
 	const near = along - back * THUMB;
 	const from = START + (start === "left" ? near : LENGTH - near - THUMB);
 	return start === "bottom" ? box(START, from, THUMB, THUMB) : box(from, START, THUMB, THUMB);
