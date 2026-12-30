@@ -26,7 +26,6 @@
 		Part,
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
-	import { readMove } from "../../foundation/move/index.js";
 	import { readPressKey } from "../../foundation/press/index.js";
 	import { RadioGroupContext } from "../radio-group/radio-group-context.js";
 	import { radioStateMapping } from "./radio-attributes.js";
@@ -76,7 +75,7 @@
 	// Before the roving key handler moves focus: the radio it reaches selects itself. A radio is
 	// selected by Space alone.
 	function onkeydown(event: LynxKeyEvent) {
-		if (readMove(event)) group?.arrowKeyDown();
+		if (event.key.startsWith("Arrow")) group?.arrowKeyDown();
 		if (readPressKey(event) === "enter") makeEventPreventable(event).preventSohedraHandler();
 	}
 

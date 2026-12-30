@@ -6,10 +6,10 @@
 <script lang="ts">
 	import { watch } from "@sohedra/primitives-core/foundation/kernel";
 	import { NumberFieldScrubAreaStore } from "@sohedra/primitives-core/number-field";
-	import type { LynxTouchEvent } from "@sohedra/svelte-lynx";
+	import type { LynxMouseEvent, LynxTouchEvent } from "@sohedra/svelte-lynx";
 
-	import { Part, type LynxTypes } from "../../foundation/kernel/index.js";
-	import { SLIDE_ANGLES } from "../../foundation/press/index.js";
+	import { isPhone, lynxPlatform, Part, type LynxTypes } from "../../foundation/kernel/index.js";
+	import { SLIDE_ANGLES, useMousePress } from "../../foundation/press/index.js";
 	import { numberFieldStateMapping } from "./number-field-attributes.js";
 	import { NumberFieldRootContext } from "./number-field-context.js";
 	import type { NumberFieldScrubAreaProps } from "./number-field-types.js";
@@ -30,23 +30,32 @@
 
 	// 4. Own wiring
 	let last = { x: 0, y: 0 };
-	const placeOf = ({ touches, changedTouches }: LynxTouchEvent) => {
-		const touch = touches[0] ?? changedTouches[0];
+	const placeOf = (event: LynxTouchEvent | LynxMouseEvent) => {
+		const at = "touches" in event ? (event.touches[0] ?? event.changedTouches[0]) : event;
 		// Whole pixels: a part of one would step by a part of a step.
-		return { x: Math.round(touch?.pageX ?? 0), y: Math.round(touch?.pageY ?? 0) };
+		return { x: Math.round(at?.pageX ?? 0), y: Math.round(at?.pageY ?? 0) };
 	};
 	function ontouchstart(event: LynxTouchEvent) {
 		last = placeOf(event);
 		scrub.start(true);
 	}
-	function ontouchmove(event: LynxTouchEvent) {
+	function move(event: LynxTouchEvent | LynxMouseEvent) {
 		const next = placeOf(event);
 		scrub.move(next.x - last.x, next.y - last.y, {}, event);
 		last = next;
 	}
-	function ontouchend(event: LynxTouchEvent) {
+	function end(event: LynxTouchEvent | LynxMouseEvent) {
 		if (scrub.pressed) scrub.end(event);
 	}
+	const mouse = useMousePress({
+		start(event) {
+			last = placeOf(event);
+			// The keys go on from there.
+			if (scrub.start(false) && numberField.input) lynxPlatform.focus.focus(numberField.input);
+		},
+		move,
+		end,
+	});
 	// A scrub ends without a commit when the field is disabled or read-only.
 	watch(
 		() => numberField.interactive,
@@ -63,9 +72,11 @@
 	state={numberField.state}
 	attrs={numberFieldStateMapping}
 	consume-slide-event={SLIDE_ANGLES[scrub.direction]}
+	ignore-focus={isPhone() ? undefined : true}
 	{ontouchstart}
-	{ontouchmove}
-	{ontouchend}
-	ontouchcancel={ontouchend}
+	ontouchmove={move}
+	ontouchend={end}
+	ontouchcancel={end}
+	{...mouse}
 	user={rest}
 />

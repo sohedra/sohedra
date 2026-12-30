@@ -30,6 +30,11 @@ export function useCheckedControl(
 		store.setChecked(options().isRadio || !store.checked, details);
 	}
 
+	function onBlur() {
+		// Disabling or unmounting it took the focus, which isn't the user leaving it.
+		if (store.link.element && !store.disabled) store.focusOut();
+	}
+
 	/** Registers again when what it stands for in a group changes. */
 	const attachInput = (element: OpenTUIElement) => {
 		const owner = store.inputOwner === undefined ? store.link : store.inputOwner;
@@ -50,11 +55,13 @@ export function useCheckedControl(
 		);
 	};
 
-	const attachLabel = () => {
+	const attachLabel = (element: OpenTUIElement) => {
 		if (options().ownsLabel === false) return;
 		return store.labelable.pressClaim.claim(store, (event) => {
+			if (store.disabled) return;
+			element.focus();
 			// Boundary: Field.Label hands over its own mouse event.
-			if (!store.disabled) onPress(event as MouseEvent);
+			onPress(event as MouseEvent);
 		});
 	};
 
@@ -64,7 +71,7 @@ export function useCheckedControl(
 		props: {
 			onPress,
 			onFocus: () => store.link.focus(),
-			onBlur: () => store.focusOut(),
+			onBlur,
 			...attachmentProps(attachInput, attachLabel, attachReset, attachFocusTarget(store.link)),
 		},
 		after: button.after,

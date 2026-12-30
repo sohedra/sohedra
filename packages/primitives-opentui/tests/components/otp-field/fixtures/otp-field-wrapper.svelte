@@ -1,4 +1,3 @@
-<!-- An OTP field of one character around a part of its own. -->
 <script lang="ts">
 	import { OTPField } from "../../../../src/index.js";
 	import type { ConformanceWrapperProps } from "../../../conformance/conformance-part.js";

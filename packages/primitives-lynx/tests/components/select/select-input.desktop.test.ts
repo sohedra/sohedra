@@ -47,6 +47,15 @@ describe("A filterable select opened on a desktop", () => {
 		expect(desktop.focused).toBe("input");
 	});
 
+	it.each(["Enter", " "])("stays open while %j is held after it opened it", async (key) => {
+		const { log, desktop } = await drawFilterableDesktop();
+		await desktop.press(key);
+		await later();
+		await desktop.press(key, { repeat: true });
+		await later();
+		expect([log, isShown("popup"), searched()]).toEqual([["open trigger-press"], true, ""]);
+	});
+
 	it.each(["ArrowDown", "ArrowUp", "Enter"])(
 		"starts on the selected item with %s, and the arrows go on from it",
 		async (key) => {

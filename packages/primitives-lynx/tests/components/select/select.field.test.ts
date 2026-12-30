@@ -268,13 +268,11 @@ describe("Select's place in its field", () => {
 		expect(isShown("popup")).toBe(false);
 	});
 
-	it("does nothing for a tap on Field.Label on a phone, which focuses no view", async () => {
+	it("opens with a tap on Field.Label on a phone, which focuses no trigger", async () => {
 		const { log } = await drawField();
-		const phone = startPhone();
-		await phone.tap(byId("field-label"));
+		await startPhone().tap(byId("field-label"));
 		await later();
-		expect(phone.moves).toEqual([]);
-		expect(log).toEqual([]);
+		expect([log, fieldState()]).toEqual([["open trigger-press", "opened"], "focused"]);
 	});
 
 	it.each([

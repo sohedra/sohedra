@@ -3,9 +3,10 @@
   Draws the viewport in a layer above the app. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import { Portal, useTerminal } from "@sohedra/svelte-opentui";
+	import { useTerminal } from "@sohedra/svelte-opentui";
 
 	import { Part } from "../../foundation/kernel/index.js";
+	import { PortalPopup } from "../../foundation/portal/index.js";
 	import { ToastPortalContext, ToastProviderContext } from "./toast-context.js";
 	import type { ToastPortalProps, ToastPortalState } from "./toast-types.js";
 
@@ -30,6 +31,6 @@
 	});
 </script>
 
-<Portal>
+<PortalPopup>
 	<Part bind:ref {state} user={rest} {after} hidden={provider.isEmpty} />
-</Portal>
+</PortalPopup>

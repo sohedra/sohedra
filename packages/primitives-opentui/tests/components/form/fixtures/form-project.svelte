@@ -48,10 +48,13 @@
 		record,
 		onSave,
 		next = record,
+		isSaving = false,
 		answer = () => ({}),
 	}: {
 		record: Project;
 		next?: Project;
+		/** Whether the submit button is off. */
+		isSaving?: boolean;
 		onSave: (values: object) => void;
 		answer?: () => Record<string, string>;
 	} = $props();
@@ -246,7 +249,7 @@
 			><text>o</text></Checkbox.Root
 		>
 	</AppField>
-	<Button id="submit" type="submit"><text>Save</text></Button>
+	<Button id="submit" type="submit" disabled={isSaving}><text>Save</text></Button>
 	<Button id="reset" type="reset"><text>Start over</text></Button>
 </Form>
 <Button id="load" onPress={() => (draft = structuredClone(next))}><text>Load</text></Button>

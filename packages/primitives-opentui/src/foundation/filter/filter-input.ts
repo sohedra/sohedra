@@ -35,6 +35,8 @@ export function useFilterInput(
 			event.preventDefault();
 			event.stopPropagation();
 		}
+		// A held key chooses nothing: it may be the one that opened the list.
+		if (action === "activate" && event.repeated) return;
 		options().onAction(action, event);
 	}
 	const actionOf = (event: KeyEvent) => {

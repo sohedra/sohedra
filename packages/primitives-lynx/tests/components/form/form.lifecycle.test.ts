@@ -1,5 +1,3 @@
-// One form with every control that holds a value and an app's own date picker, on Lynx: filled in,
-// refused field by field, answered by a server, reset and given another record.
 import {
 	fireEvent,
 	hostApp,
@@ -116,12 +114,14 @@ const fill: Record<FieldName, () => Promise<unknown>> = {
 async function draw(record: Project, props: Partial<ComponentProps<typeof FormProject>> = {}) {
 	const onSave = vi.fn();
 	const focused: string[] = [];
-	await render(FormProject, { props: { record, onSave, ...props } });
+	const { rerender } = await render(FormProject, {
+		props: { record, onSave, isSaving: false, ...props },
+	});
 	const focus = (_params: unknown, element: ScreenElement) =>
 		void focused.push(element === codeInput() ? "code" : String(element.attribute("data-testid")));
 	hostApp.answer("focus", focus);
 	hostApp.answer("requestAccessibilityFocus", focus);
-	return { onSave, focused };
+	return { onSave, focused, rerender };
 }
 
 describe("Form with every control", () => {
@@ -160,6 +160,22 @@ describe("Form with every control", () => {
 		expect(fieldsThat("dirty")).toEqual([]);
 		await tap("submit");
 		expect(onSave).toHaveBeenCalledExactlyOnceWith(OTHER);
+	});
+
+	it("submits with the confirm key of each text field, but not while the submit button is off", async () => {
+		const { rerender, onSave } = await draw(OTHER);
+		const texts = ["name", "people", "country", "seats", "code", "secret"];
+		const confirmAll = async () => {
+			for (const id of texts) {
+				const field = id === "code" ? codeInput() : byId(id);
+				await fireEvent(field, "confirm", { value: field.text });
+			}
+		};
+		await confirmAll();
+		expect(onSave).toHaveBeenCalledTimes(texts.length);
+		await rerender({ isSaving: true });
+		await confirmAll();
+		expect(onSave).toHaveBeenCalledTimes(texts.length);
 	});
 
 	it("shows the server's error at each control, and takes a fix made in another field", async () => {

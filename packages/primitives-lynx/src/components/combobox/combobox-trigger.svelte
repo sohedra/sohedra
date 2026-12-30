@@ -23,7 +23,11 @@
 		Part,
 		takeKey,
 	} from "../../foundation/kernel/index.js";
-	import { isTriggerPress, useListTriggerPress } from "../../foundation/list/index.js";
+	import {
+		attachOpener,
+		isTriggerPress,
+		useListTriggerPress,
+	} from "../../foundation/list/index.js";
 	import { comboboxControlStateMapping } from "./combobox-attributes.js";
 	import { ComboboxRootContext } from "./combobox-context.js";
 	import { focusComboboxControl } from "./combobox-focus.js";
@@ -99,6 +103,10 @@
 
 	const attachments = attachmentProps((element) => {
 		combobox.elements.setTrigger(element);
+		attachOpener(element, (event) => {
+			// A press on an open combobox's label is one outside its popup.
+			if (!trigger.disabled && !combobox.popup.open) ontap(event);
+		});
 		return () => combobox.elements.setTrigger(null);
 	});
 	// A phone sends the page no key, and has no mouse. The items mount, which typing on it finds.

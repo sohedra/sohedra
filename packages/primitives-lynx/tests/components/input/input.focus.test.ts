@@ -1,7 +1,7 @@
 import { render } from "@sohedra/svelte-lynx/testing";
 import { describe, expect, it } from "vitest";
 
-import { startDesktop } from "../../kit/kit-focus.js";
+import { startDesktop, startPhone } from "../../kit/kit-focus.js";
 import { byId, isShown } from "../../kit/kit-screen.js";
 import { holdTimers, later } from "../../kit/kit-time.js";
 import InputBesidePopover from "./fixtures/input-beside-popover.svelte";
@@ -19,4 +19,12 @@ describe("Input's focus on a desktop", () => {
 		await later();
 		expect([isShown("popup"), desktop.focused]).toEqual([false, "name"]);
 	});
+});
+
+it("An Input takes a phone's keyboard also where a tap would leave it to another", async () => {
+	await render(InputBesidePopover);
+	const phone = startPhone();
+	await phone.tap(byId("name"));
+	await phone.tap(byId("search"));
+	expect(phone.keyboard).toBe("search");
 });

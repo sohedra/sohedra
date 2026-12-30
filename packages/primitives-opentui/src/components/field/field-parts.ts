@@ -44,7 +44,7 @@ export declare namespace Label {
 	export type State = FieldLabelState;
 }
 
-/** An error message displayed if the field control fails validation. Renders a `<box>` element. */
+/** An error message displayed if the field control fails validation. Renders a `<text>` element. */
 export const Error = FieldError;
 export declare namespace Error {
 	export type Props = FieldErrorProps;

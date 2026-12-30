@@ -5,11 +5,11 @@
 <script lang="ts">
 	import { REASONS, watch, type Point } from "@sohedra/primitives-core/foundation/kernel";
 	import type { MeasuredTrack } from "@sohedra/primitives-core/slider";
-	import type { LynxElement, LynxTouch, LynxTouchEvent } from "@sohedra/svelte-lynx";
+	import type { LynxElement, LynxMouseEvent, LynxTouchEvent } from "@sohedra/svelte-lynx";
 	import { flushSync } from "svelte";
 
 	import { isPhone, lynxPlatform, Part } from "../../foundation/kernel/index.js";
-	import { SLIDE_ANGLES } from "../../foundation/press/index.js";
+	import { SLIDE_ANGLES, useMousePress } from "../../foundation/press/index.js";
 	import { sliderStateMapping } from "./slider-attributes.js";
 	import { SliderRootContext } from "./slider-context.js";
 	import { measureThumbs, measureTrack } from "./slider-measure.js";
@@ -29,7 +29,11 @@
 	type Press = { track: MeasuredTrack | null; waiting: (() => void)[] };
 	let press: Press | null = null;
 
-	const pointOf = (touch: LynxTouch): Point => ({ x: touch.clientX, y: touch.clientY });
+	/** Where the finger, or the mouse, is. */
+	function pointOf(event: LynxTouchEvent | LynxMouseEvent): Point | null {
+		const at = "changedTouches" in event ? event.changedTouches[0] : event;
+		return at ? { x: at.clientX, y: at.clientY } : null;
+	}
 	const isDisabled = (index: number) => slider.thumbs.facts(index)?.disabled ?? false;
 
 	function focusThumb(index: number) {
@@ -42,10 +46,10 @@
 		}
 	}
 
-	async function ontouchstart(event: LynxTouchEvent) {
-		const touch = event.changedTouches[0];
+	async function start(event: LynxTouchEvent | LynxMouseEvent) {
+		const point = pointOf(event);
 		const control = slider.controlElement;
-		if (press || !touch || !control || slider.disabled) return;
+		if (press || !point || !control || slider.disabled) return;
 		const { elements } = slider.thumbs;
 		const touched = elements.findIndex((thumb) => thumb.contains(event.target));
 		if (isDisabled(touched)) return;
@@ -64,7 +68,6 @@
 		}
 
 		const [track, thumbs] = measured;
-		const point = pointOf(touch);
 		const place = slider.vertical ? point.y : point.x;
 		// Of thumbs that lie on each other the finger takes the one used last, as if that lay on top. A
 		// `z-index` can't put it there: Lynx moves the view elsewhere then, which ends the touch.
@@ -94,25 +97,28 @@
 	}
 
 	/** Runs `report` with where the finger is, once the control is measured. */
-	function onFinger(event: LynxTouchEvent, report: (track: MeasuredTrack, point: Point) => void) {
+	function onFinger(
+		event: LynxTouchEvent | LynxMouseEvent,
+		report: (track: MeasuredTrack, point: Point) => void,
+	) {
 		const current = press;
-		const [touch] = event.changedTouches;
-		if (!current || !touch) return;
+		const point = pointOf(event);
+		if (!current || !point) return;
 		const run = () => {
-			if (current.track) report(current.track, pointOf(touch));
+			if (current.track) report(current.track, point);
 		};
 		if (current.track) run();
 		else current.waiting.push(run);
 	}
 
-	function ontouchmove(event: LynxTouchEvent) {
+	function move(event: LynxTouchEvent | LynxMouseEvent) {
 		onFinger(event, (track, point) => {
 			const proposal = drag.move({ point, track }, event);
 			if (proposal?.didSwap) focusThumb(proposal.thumbIndex);
 		});
 	}
 
-	function ontouchend(event: LynxTouchEvent) {
+	function end(event: LynxTouchEvent | LynxMouseEvent) {
 		onFinger(event, () => {
 			const index = drag.pressedIndex;
 			drag.end(event);
@@ -124,6 +130,8 @@
 			slider.thumbBlurred(index, slider.link);
 		});
 	}
+
+	const mouse = useMousePress({ start, move, end });
 
 	function stop() {
 		press = null;
@@ -153,10 +161,12 @@
 	state={slider.state}
 	attrs={sliderStateMapping}
 	consume-slide-event={SLIDE_ANGLES[slider.orientation]}
-	{ontouchstart}
-	{ontouchmove}
-	{ontouchend}
-	ontouchcancel={ontouchend}
+	ignore-focus={isPhone() ? undefined : true}
+	ontouchstart={start}
+	ontouchmove={move}
+	ontouchend={end}
+	ontouchcancel={end}
+	{...mouse}
 	{@attach attachControl}
 	user={rest}
 />

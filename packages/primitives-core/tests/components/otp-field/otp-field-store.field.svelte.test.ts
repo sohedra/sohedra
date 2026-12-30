@@ -19,8 +19,19 @@ describe("OTPFieldStore with one text field under every slot", () => {
 		]);
 		expect(fieldInput("1x", event)).toBe(false);
 		expect(onValueInvalid).toHaveBeenCalledWith("1x", expect.anything());
+		expect(fieldInput("123", event)).toBe(true);
 		expect(fieldInput("12345", event)).toBe(false);
 		expect(store.value).toBe("1234");
+	});
+
+	it("puts a whole code that was added after the value in its place", () => {
+		const onValueChange = vi.fn();
+		const { store } = createOTPField({ defaultValue: "12", onValueChange }, { fieldElement });
+		expect(store.textEntry.fieldInput("12345", event, "input-paste")).toBe(false);
+		expect(store.value).toBe("1234");
+		expect(store.textEntry.fieldInput("12345678", event, "input-paste")).toBe(false);
+		expect(store.value).toBe("5678");
+		expect(onValueChange.mock.lastCall![1]).toMatchObject({ reason: "input-paste" });
 	});
 
 	it("keeps the value while it is read-only, and when the change is canceled", () => {

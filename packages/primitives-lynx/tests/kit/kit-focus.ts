@@ -100,10 +100,19 @@ export function startPhone(): Phone {
 	};
 }
 
+/** A place on the page. */
+export interface Place {
+	readonly x: number;
+	readonly y: number;
+}
+/** What a mouse event says of a place: it calls the one on the element `x` and `y`. */
+const placed = (at?: Place) =>
+	at ? { pageX: at.x, pageY: at.y, clientX: at.x, clientY: at.y } : {};
+
 export interface Desktop {
 	/** What has the focus, and so hears the keys. */
 	readonly focused: string | null;
-	focus(element: ScreenElement): Promise<void>;
+	focus(element: ScreenElement | null): Promise<void>;
 	/** Presses a key on what has the focus. */
 	press(
 		key: string,
@@ -120,10 +129,12 @@ export interface Desktop {
 	rightClick(element: ScreenElement): Promise<void>;
 	/** Moves the mouse onto `element`, or out of the window. */
 	hover(element: ScreenElement | null): Promise<void>;
-	/** Presses the main button on `element`, and keeps it down. */
-	hold(element: ScreenElement): Promise<void>;
+	/** Presses the main button on `element`, in its middle or at a place on the page, and keeps it down. */
+	hold(element: ScreenElement, at?: Place): Promise<void>;
+	/** Moves the mouse with the button down to a place on the page, where `element` is. */
+	drag(element: ScreenElement, at: Place): Promise<void>;
 	/** Lets the button go on `element`. A press that ends where it began is a `click`. */
-	release(element: ScreenElement): Promise<void>;
+	release(element: ScreenElement, at?: Place): Promise<void>;
 }
 
 /**
@@ -155,7 +166,7 @@ export function startDesktop(): Desktop {
 		}
 		await focusMoved();
 	}
-	async function hold(element: ScreenElement) {
+	async function hold(element: ScreenElement, at?: Place) {
 		await hover(element);
 		// A text field takes it whatever it says itself.
 		if (element.tag === "input") {
@@ -163,7 +174,8 @@ export function startDesktop(): Desktop {
 		} else if (!leavesFocus(element)) {
 			await holder.move(null);
 		}
-		await fireEvent(element, "mousedown");
+		await fireEvent(element, "mousedown", placed(at));
+		await focusMoved();
 	}
 
 	async function press(key: string, modifiers = {}) {
@@ -208,9 +220,14 @@ export function startDesktop(): Desktop {
 		},
 		hover,
 		hold,
-		async release(element) {
+		async drag(element, at) {
 			await hover(element);
-			await fireEvent(element, "mouseup");
+			await fireEvent(element, "mousemove", { buttons: 1, ...placed(at) });
+			await focusMoved();
+		},
+		async release(element, at) {
+			await hover(element);
+			await fireEvent(element, "mouseup", placed(at));
 			await focusMoved();
 		},
 	};

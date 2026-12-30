@@ -1,4 +1,3 @@
-// The part contract, on Radio's parts.
 import type { RadioRootState } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 

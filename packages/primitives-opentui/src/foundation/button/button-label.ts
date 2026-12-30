@@ -1,5 +1,6 @@
 import type { MouseEvent } from "@opentui/core";
 
+import { preventLabelPress } from "../kernel/index.js";
 import { isOnInner, isPressable } from "./button-pressable.js";
 
 /**
@@ -10,7 +11,6 @@ export function labelPress(press: (event: MouseEvent) => void): (event: MouseEve
 	return (event) => {
 		if (event.button !== 0 || isOnInner(event, isPressable)) return;
 		press(event);
-		// Else OpenTUI puts focus on what is around the label, a scrollbox say.
-		event.preventDefault();
+		preventLabelPress(event);
 	};
 }

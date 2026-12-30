@@ -14,7 +14,12 @@
 		LabelableContext,
 		useFieldValueControl,
 	} from "../../foundation/form/index.js";
-	import { attachmentProps, Part, type LynxTypes } from "../../foundation/kernel/index.js";
+	import {
+		attachmentProps,
+		Part,
+		type LynxTypes,
+		type Props,
+	} from "../../foundation/kernel/index.js";
 	import { passwordFieldStateMapping } from "./password-field-attributes.js";
 	import { PasswordFieldRootContext } from "./password-field-context.js";
 	import type { PasswordFieldInputProps } from "./password-field-types.js";
@@ -61,6 +66,7 @@
 	}));
 
 	// 4. Own wiring
+	const typing: Props = { "ios-auto-correct": false, "ios-spell-check": false };
 	const attachments = attachmentProps(() => {
 		untrack(input.attached);
 		const releases = [
@@ -76,6 +82,7 @@
 	bind:ref
 	state={input.state}
 	attrs={passwordFieldStateMapping}
+	{...typing}
 	{...textControl.props}
 	{...attachments}
 	user={rest}

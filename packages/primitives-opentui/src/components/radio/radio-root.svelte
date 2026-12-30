@@ -85,6 +85,9 @@
 		if (readPressKey(event) === "enter") makeEventPreventable(event).preventSohedraHandler();
 	}
 
+	// After it: a key that moved nothing must not choose the radio that takes focus next.
+	const onKeyMoved = () => group?.selectedOnFocus();
+
 	// An arrow key moved focus here: the radio selects itself.
 	function onFocus() {
 		if (!radio.focusIn(false)) return;
@@ -101,6 +104,7 @@
 	const attachToGroup = (element: OpenTUIElement) => untrack(() => radio.addInput(element));
 
 	const own = mergePropsN([
+		{ onKeyDown: onKeyMoved },
 		item ? { ...item.props, ...attachmentProps(item.attach, attachToGroup) } : undefined,
 		{ onKeyDown, onFocus },
 		control.props,

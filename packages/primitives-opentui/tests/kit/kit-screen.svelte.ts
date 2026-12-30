@@ -31,7 +31,7 @@ export interface DrawnScreen<Props, Exports> {
 	readonly focused: () => string | null;
 	/** Focus on `id`, as an app gives it. */
 	readonly focus: (id: string) => Promise<void>;
-	readonly press: (key: KeyName, modifiers?: { shift?: boolean }) => Promise<void>;
+	readonly press: (key: KeyName, modifiers?: HeldKeys) => Promise<void>;
 	/** Types `text`, one key after another. */
 	readonly type: (text: string) => Promise<void>;
 	/** Clicks in `id`'s box, `dx` cells into it. */
@@ -56,8 +56,19 @@ const KEYS = {
 	Home: "HOME",
 	End: "END",
 	Back: "BACKSPACE",
+	Delete: "DELETE",
+	PageUp: "\u001b[5~",
+	PageDown: "\u001b[6~",
 } as const;
 export type KeyName = keyof typeof KEYS;
+
+/** The keys held with another; Alt is `meta`. */
+export interface HeldKeys {
+	shift?: boolean;
+	ctrl?: boolean;
+	meta?: boolean;
+	super?: boolean;
+}
 
 /** A box's border and a scrollbar. */
 const FRAME = /[╭╮╰╯┌┐└┘─│█▄▀]/g;

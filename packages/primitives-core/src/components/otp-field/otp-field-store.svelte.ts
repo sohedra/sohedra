@@ -48,7 +48,7 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 	readonly #props: () => OTPFieldStoreProps<T>;
 	readonly #field: FieldRootView<T>;
 	readonly #fieldset: FieldsetView;
-	readonly #platform: Pick<Platform<T>, "focus" | "form">;
+	readonly #platform: Pick<Platform<T>, "focus" | "form" | "scheduler">;
 	/** The one text field under every slot, where a platform has one. */
 	readonly #fieldElement: (() => T["element"] | null) | undefined;
 
@@ -166,6 +166,8 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 			scheduler: deps.platform.scheduler,
 			// The window's blur leaves the field too, though the slot keeps the page's focus.
 			inside: (focus) => focus.appFocused && focus.within(this.#root),
+			// A disabled field has let go of the focused state.
+			follows: () => this.#owner !== null,
 		});
 		this.link = new FieldControlLink(
 			() => ({
@@ -502,9 +504,12 @@ export class OTPFieldStore<T extends PlatformTypes = PlatformTypes> {
 			if (!Number.isInteger(length) || length <= 0 || count === 0 || count === length) {
 				return;
 			}
-			warn(
-				"<OTPField.Root> `length` must match the number of rendered <OTPField.Input /> parts.",
-				`Received \`length={${length}}\` but rendered ${count} input${count === 1 ? "" : "s"}.`,
+			// Slots that come or go with a new length do so later in the same update.
+			return this.#platform.scheduler.microtask(() =>
+				warn(
+					"<OTPField.Root> `length` must match the number of rendered <OTPField.Input /> parts.",
+					`Received \`length={${length}}\` but rendered ${count} input${count === 1 ? "" : "s"}.`,
+				),
 			);
 		});
 		// Warns while `length` isn't a positive integer.

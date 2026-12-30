@@ -9,6 +9,24 @@ export function isMouseOver(event: MouseEvent, box = boxOf(event)): boolean {
 	return x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height;
 }
 
+/** The presses that a label prevented, and nothing else since. */
+const labelPresses = new WeakSet<MouseEvent>();
+
+/**
+ * Keeps OpenTUI from giving focus to what is around a label that answered `press`, a scrollbox say. What
+ * the label is in may still answer it too: see {@link isPressPrevented}.
+ */
+export function preventLabelPress(press: MouseEvent): void {
+	if (press.defaultPrevented) return;
+	press.preventDefault();
+	labelPresses.add(press);
+	press.preventDefault = () => void labelPresses.delete(press);
+}
+
+/** Whether something prevented `press` that isn't a label. */
+export const isPressPrevented = (press: MouseEvent): boolean =>
+	press.defaultPrevented && !labelPresses.has(press);
+
 /** Whether `target`, what a mouse event is on, is `box` or in it. */
 export function isWithin(target: Renderable | null, box: Renderable): boolean {
 	for (let at = target; at; at = at.parent) {

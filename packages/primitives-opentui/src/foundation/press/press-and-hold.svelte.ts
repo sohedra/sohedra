@@ -3,7 +3,7 @@ import { watch } from "@sohedra/primitives-core/foundation/kernel";
 import type { PressAndHold } from "@sohedra/primitives-core/foundation/press";
 import { useRenderer } from "@sohedra/svelte-opentui";
 
-import { captureMouse, isMouseOver, type Props } from "../kernel/index.js";
+import { captureMouse, isMouseOver, isPressPrevented, type Props } from "../kernel/index.js";
 import type { PressAndHoldOptions } from "./press-types.js";
 
 /**
@@ -25,7 +25,7 @@ export function usePressAndHold<E>(
 	let isInside = false;
 
 	function onMouseDown(event: MouseEvent) {
-		if (event.button !== 0) return;
+		if (event.button !== 0 || isPressPrevented(event)) return;
 		// Focus stays where the part puts it.
 		event.preventDefault();
 		captureMouse(renderer, event);

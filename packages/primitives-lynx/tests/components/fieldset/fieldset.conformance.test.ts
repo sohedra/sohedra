@@ -1,4 +1,3 @@
-// The part contract, on Fieldset's parts.
 import { describeConformance } from "../../conformance/conformance-part.js";
 
 const state = {

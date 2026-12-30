@@ -4,9 +4,9 @@
 -->
 <script lang="ts">
 	import { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
-	import { Portal } from "@sohedra/svelte-opentui";
 
 	import { Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
+	import { PortalPopup } from "../../foundation/portal/index.js";
 	import { MenuPortalContext, MenuRootContext } from "./menu-context.js";
 	import type { MenuPortalProps } from "./menu-types.js";
 
@@ -22,7 +22,7 @@
 </script>
 
 {#if portal.mounted}
-	<Portal>
+	<PortalPopup>
 		<Part bind:ref state={portal.state} user={rest} after={{ position: "absolute" }} />
-	</Portal>
+	</PortalPopup>
 {/if}

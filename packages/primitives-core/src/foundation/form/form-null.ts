@@ -43,6 +43,8 @@ export const NULL_FORM: FormView = /* @__PURE__ */ Object.freeze({
 	registerField: () => noop,
 	getValues: () => ({}),
 	requestSubmit: noop,
+	submitOnKey: noop,
+	registerSubmitButton: () => noop,
 	reset: noop,
 	events: /* @__PURE__ */ Object.freeze({ on: () => noop }),
 });

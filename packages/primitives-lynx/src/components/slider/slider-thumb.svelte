@@ -61,13 +61,22 @@
 			},
 			reset: slider.reset,
 		},
-		{ missing: () => false, focus: (element) => isPhone() || lynxPlatform.focus.focus(element) },
+		{
+			missing: () => false,
+			// As Slider.Label's: a range has no one thumb for its label, and a phone focuses no view.
+			focus(element) {
+				if (!thumb.range && !isPhone()) {
+					lynxPlatform.focus.focus(element);
+				}
+			},
+		},
 	);
 
 	// 4. Own wiring
 	function onkeydown(event: LynxKeyEvent) {
 		const input = readMove(event);
-		if (input === null) return;
+		// A thumb that is disabled while it has the focus may still hear keys.
+		if (input === null || thumb.disabled) return;
 		// A toolbar or tabs around the slider would take the arrow too.
 		if (isRovingMove(input.move)) makeEventPreventable(event).preventSohedraHandler();
 		takeKey(event);

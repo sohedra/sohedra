@@ -111,6 +111,8 @@ export function useFilterInput(
 		const facts = keyFactsOf(event);
 		const action: FilterKeyAction = filter.keyAction(facts, filter.query.shown !== "", caret);
 		isSpaceUsed = event.key === " " && action !== "edit";
+		// A held key presses an item once, and none if it opened the popup.
+		if (event.repeat && action === "activate") return;
 		if (action !== "edit" || isTypingKey(facts)) options().onAction(action, event);
 	}
 	const record = useFocusRecord();

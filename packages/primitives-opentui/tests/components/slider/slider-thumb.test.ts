@@ -1,79 +1,74 @@
-// Slider.Thumb in the terminal: its cell, its keys, Tab from one to the next, and its form.
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { drawnText } from "../../kit/kit-app.js";
-import SliderDemo from "./fixtures/slider-demo.svelte";
-
-async function draw(props: Record<string, unknown> = {}) {
-	const { setup, frame } = await drawnText(SliderDemo, props);
-	const lines = async () => (await frame()).split("\n");
-	const focused = () => setup.renderer.currentFocusedRenderable?.id;
-	return { setup, keys: setup.mockInput, lines, focused, value: async () => (await lines())[1] };
-}
+import { drawSlider } from "../../kit/kit-slider.js";
 
 describe("Slider.Thumb", () => {
 	it.each([
-		[0, "0"],
-		[4, "0"],
-		[50, "     0"],
-		[96, "          0"],
-		[100, "          0"],
-	])("draws %i in its cell", async (defaultValue, row) => {
-		const { lines } = await draw({ defaultValue });
-		expect((await lines())[2]).toBe(row);
+		{ value: 0, bar: "0.........." },
+		{ value: 50, bar: "=====0....." },
+		{ value: 100, bar: "==========0" },
+	])("is drawn in the cell of $value", async ({ value, bar: expected }) => {
+		const { bar } = await drawSlider({ defaultValue: value });
+		expect(bar()).toBe(expected);
 	});
 
-	it("stays inside its control when it is wider than a cell", async () => {
-		const { lines } = await draw({ defaultValue: 100, thumb: { width: 3 } });
-		expect((await lines())[2]).toBe("        0");
+	it.each(["ltr", "rtl"] as const)(
+		"stays inside its control when it is wider than a cell, in %s text",
+		async (direction) => {
+			const { props, act, boxOf } = await drawSlider({
+				value: 0,
+				direction,
+				thumbs: [{ width: 3 }],
+			});
+			const [start] = boxOf("control");
+			const [first, last] = direction === "ltr" ? [start, start + 8] : [start + 8, start];
+			expect(boxOf("thumb 0")[0]).toBe(first);
+			props.value = 100;
+			await act();
+			expect(boxOf("thumb 0")[0]).toBe(last);
+		},
+	);
+
+	it("stays inside a vertical control when it is taller than a cell", async () => {
+		const { props, act, boxOf } = await drawSlider({
+			value: 100,
+			orientation: "vertical",
+			thumbs: [{ height: 3 }],
+		});
+		const [, top] = boxOf("control");
+		expect(boxOf("thumb 0")[1]).toBe(top);
+		props.value = 0;
+		await act();
+		expect(boxOf("thumb 0")[1]).toBe(top + 8);
 	});
 
-	it("steps with its keys, and commits each step", async () => {
-		const onValueCommitted = vi.fn();
-		const { keys, value } = await draw({ defaultValue: 50, onValueCommitted });
-		keys.pressTab();
-		keys.pressArrow("right");
-		expect(await value()).toBe("51");
-		keys.pressArrow("down", { shift: true });
-		expect(await value()).toBe("41");
-		keys.pressKey("END");
-		expect(await value()).toBe("100");
-		keys.pressKey("HOME");
-		expect(await value()).toBe("0");
-		expect(onValueCommitted).toHaveBeenCalledTimes(4);
+	it("is placed anew when it gets another width", async () => {
+		const { props, act, boxOf } = await drawSlider({ defaultValue: 100 });
+		props.thumbs = [{ width: 5 }];
+		await act();
+		expect(boxOf("thumb 0")[0]).toBe(boxOf("control")[0] + 6);
 	});
 
-	it("is a stop for Tab, and keeps the arrows between its neighbors", async () => {
-		const { keys, value, focused } = await draw({ defaultValue: [20, 21] });
-		keys.pressTab();
-		await value();
-		expect(focused()).toBe("thumb-0");
-		keys.pressArrow("right");
-		keys.pressArrow("right");
-		expect(await value()).toBe("21 – 21");
-		keys.pressTab();
-		await value();
-		expect(focused()).toBe("thumb-1");
+	it("isn't shown without a value of its own", async () => {
+		const { linesOf, click, told } = await drawSlider({
+			defaultValue: [20, 60],
+			thumbs: [{}, {}, {}],
+		});
+		expect(linesOf("thumb 1")).not.toBeNull();
+		expect(linesOf("thumb 2")).toBeNull();
+		await click("control", 9);
+		expect(told()[0]).toBe("[20,90]:track-press");
 	});
 
-	it("takes focus from a press on the slider, and from its label", async () => {
-		const { setup, focused } = await draw({ defaultValue: 50 });
-		await setup.mockMouse.click(1, 0);
-		expect(focused()).toBe("thumb-0");
-		setup.renderer.currentFocusedRenderable?.blur();
-		await setup.mockMouse.click(8, 2);
-		expect(focused()).toBe("thumb-0");
-	});
-
-	it("is sent with its form, and reset with it", async () => {
-		const { setup, keys, lines, value } = await draw({ defaultValue: 50 });
-		keys.pressTab();
-		keys.pressArrow("right");
-		keys.pressTab();
-		keys.pressEnter();
-		expect((await lines()).at(-1)).toBe('{"volume":51}');
-		setup.renderer.root.findDescendantById("reset")!.focus();
-		keys.pressEnter();
-		expect(await value()).toBe("50");
+	it("can be disabled alone, and says so", async () => {
+		const { bar, focus, focused, press, told } = await drawSlider({
+			defaultValue: [20, 60],
+			thumbs: [{ disabled: true }, {}],
+		});
+		expect(bar()).toBe("..x===1....");
+		await focus("thumb 0");
+		expect(focused()).toBeNull();
+		await press("Right");
+		expect(told()).toEqual([]);
 	});
 });

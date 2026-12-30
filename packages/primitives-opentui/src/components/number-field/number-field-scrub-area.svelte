@@ -11,6 +11,7 @@
 
 	import {
 		captureMouse,
+		isPressPrevented,
 		modifiersOf,
 		Part,
 		usePlatform,
@@ -39,7 +40,7 @@
 	const platform = usePlatform();
 	const renderer = useRenderer();
 	function onMouseDown(event: MouseEvent) {
-		if (event.button !== 0 || !scrub.start(false)) return;
+		if (event.button !== 0 || isPressPrevented(event) || !scrub.start(false)) return;
 		event.preventDefault();
 		captureMouse(renderer, event);
 		last = { x: event.x, y: event.y };

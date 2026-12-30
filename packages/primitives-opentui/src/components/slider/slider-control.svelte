@@ -8,7 +8,12 @@
 	import { elementOf, useRenderer } from "@sohedra/svelte-opentui";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
-	import { captureMouse, Part, usePlatform } from "../../foundation/kernel/index.js";
+	import {
+		captureMouse,
+		isPressPrevented,
+		Part,
+		usePlatform,
+	} from "../../foundation/kernel/index.js";
 	import { SliderRootContext } from "./slider-context.js";
 	import { measureThumbs, measureTrack } from "./slider-measure.js";
 	import type { SliderControlProps } from "./slider-types.js";
@@ -36,7 +41,7 @@
 
 	function onMouseDown(event: MouseEvent) {
 		const control = slider.controlElement;
-		if (event.button !== 0 || !control || slider.disabled) return;
+		if (event.button !== 0 || isPressPrevented(event) || !control || slider.disabled) return;
 		const { elements } = slider.thumbs;
 		const target = elementOf(event.target);
 		const grabbed = elements.findIndex((thumb) => thumb.contains(target));

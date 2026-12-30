@@ -180,6 +180,11 @@ export interface FocusLeaveDeps<T extends PlatformTypes = PlatformTypes> {
 	readonly scheduler: Scheduler;
 	/** Whether focus, as recorded once settled, is still in the group (window focus included). */
 	readonly inside: (focus: FocusFacts<T>) => boolean;
+	/**
+	 * Given by a group that may hold other controls, whose blur nobody tells it: asked when focus goes on
+	 * from one, whether the group still waits to be left.
+	 */
+	readonly follows?: (() => boolean) | undefined;
 }
 
 /** What a `FocusMirror` uses of its platform. */

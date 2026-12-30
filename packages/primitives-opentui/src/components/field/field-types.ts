@@ -103,13 +103,16 @@ export interface FieldRootProps extends SohedraComponentProps<
 	touched?: boolean | undefined;
 }
 
-/** The props of Field.Label. A press on it presses its control, or puts focus in a text field. */
+/** The props of Field.Label. A press on it gives focus to its control, and presses one that isn't a text field. */
 export interface FieldLabelProps extends SohedraComponentProps<
 	OpenTUIElements["box"],
 	FieldLabelState
 > {}
 
-/** The props of Field.Control. A terminal has none of a browser's rules but `required`: use `validate`. */
+/**
+ * The props of Field.Control. A terminal has none of a browser's rules but `required`: use `validate`. A
+ * `render` snippet gives its `props` to an `<input>`: a box holds no text, and throws on `onInput`.
+ */
 export interface FieldControlProps extends Omit<
 	SohedraComponentProps<OpenTUIElements["input"], FieldControlState>,
 	"value" | "focusable" | "minLength"

@@ -40,10 +40,12 @@
 	}));
 	const { textEntry } = otpField;
 	const NOT_PREVENTED = { prevented: false };
+	let isAttached = false;
 
 	function onKeyDown(key: KeyEvent) {
+		if (key.defaultPrevented) return;
 		if (readPressKey(key) === "enter") {
-			form.requestSubmit(key);
+			form.submitOnKey(key);
 			return;
 		}
 		if (textEntry.keyDown(index, { ...keyFactsOf(key), fullSelection: true }, key)) {
@@ -58,14 +60,26 @@
 	}
 	function onPaste(event: PasteEvent) {
 		const text = new TextDecoder().decode(event.bytes);
-		textEntry.clipboardPaste(index, text, undefined, NOT_PREVENTED, () => event.preventDefault());
+		const source = { prevented: event.defaultPrevented };
+		textEntry.clipboardPaste(index, text, undefined, source, () => event.preventDefault());
 	}
 	// A press past the end of the code goes to its end, so OpenTUI doesn't focus this slot itself.
 	function onMouseDown(event: MouseEvent) {
-		if (event.button === 0 && otpField.slotPress(index, NOT_PREVENTED)) event.preventDefault();
+		const source = { prevented: event.defaultPrevented };
+		if (event.button === 0 && otpField.slotPress(index, source)) {
+			event.preventDefault();
+		}
+	}
+
+	function onBlur() {
+		// OpenTUI also blurs a slot that is gone or was disabled, which touches no field.
+		if (isAttached && !otpField.disabled) {
+			otpField.slotFocusOut(NOT_PREVENTED);
+		}
 	}
 
 	const attachments = attachmentProps(attachItem, (element: OpenTUIElement) => {
+		isAttached = true;
 		noteTextBox(element);
 		// The field's focused state goes with a disabled slot's.
 		watch(
@@ -73,7 +87,14 @@
 			() => () => otpField.setSlotFocused(slot, false),
 		);
 		// Boundary: an attached box has its renderable. The slots are one stop for Tab.
-		return skipInTabOrder(element.renderable as Renderable, () => otpField.activeIndex !== index);
+		const release = skipInTabOrder(
+			element.renderable as Renderable,
+			() => otpField.activeIndex !== index,
+		);
+		return () => {
+			isAttached = false;
+			release();
+		};
 	});
 </script>
 
@@ -89,7 +110,7 @@
 	{onPaste}
 	{onMouseDown}
 	onFocus={() => otpField.slotFocusIn(slot, index, NOT_PREVENTED)}
-	onBlur={() => otpField.slotFocusOut(NOT_PREVENTED)}
+	{onBlur}
 	{...attachments}
 	user={rest}
 	body={rest.children ? undefined : character}

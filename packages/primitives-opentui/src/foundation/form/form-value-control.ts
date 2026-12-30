@@ -35,9 +35,15 @@ export function useFieldValueControl(
 			input.value = store.serialized;
 		}
 	}
+	function onBlur() {
+		// OpenTUI also blurs a text field that is gone or was disabled, which validates nothing.
+		if (input && !store.disabled) {
+			store.focusOut(shownText());
+		}
+	}
 	function onSubmit() {
 		store.enter(shownText, { prevented: false, form: form.element });
-		form.requestSubmit(platform.events.none());
+		form.submitOnKey(platform.events.none());
 	}
 
 	const attach = (element: OpenTUIElement) => {
@@ -69,7 +75,7 @@ export function useFieldValueControl(
 				maxLength: LONGEST_TEXT,
 				onInput,
 				onFocus: () => store.focusIn(),
-				onBlur: () => store.focusOut(shownText()),
+				onBlur,
 				onSubmit,
 				...attachments,
 			};

@@ -3,8 +3,7 @@
   A label for the slider: a press on it focuses the slider's only thumb. Renders a `<box>` element.
 -->
 <script lang="ts">
-	import type { MouseEvent } from "@opentui/core";
-
+	import { labelPress } from "../../foundation/button/index.js";
 	import { Part, usePlatform } from "../../foundation/kernel/index.js";
 	import { SliderRootContext } from "./slider-context.js";
 	import type { SliderLabelProps } from "./slider-types.js";
@@ -17,13 +16,12 @@
 
 	// 4. Own wiring
 	const platform = usePlatform();
-	function onMouseDown(event: MouseEvent) {
-		if (event.button !== 0) return;
+	const onMouseDown = labelPress(() => {
 		const [thumb, ...others] = slider.thumbs.elements;
-		if (thumb && others.length === 0) platform.focus.focus(thumb);
-		// Else OpenTUI puts focus on what is around the label, a scrollbox say.
-		event.preventDefault();
-	}
+		if (thumb && others.length === 0) {
+			platform.focus.focus(thumb);
+		}
+	});
 </script>
 
 <Part bind:ref state={slider.state} {onMouseDown} user={rest} />

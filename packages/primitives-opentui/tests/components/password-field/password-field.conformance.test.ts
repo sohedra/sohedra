@@ -1,4 +1,3 @@
-// The part contract, on PasswordField's parts.
 import { PasswordField } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import PasswordFieldWrapper from "./fixtures/password-field-wrapper.svelte";

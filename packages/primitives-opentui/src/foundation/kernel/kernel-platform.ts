@@ -108,7 +108,15 @@ export function terminalPlatform(renderer: CliRenderer): Platform<OpenTUITypes> 
 				}),
 		},
 		tree,
-		focus: { focus: (target) => target.focus(), record },
+		focus: {
+			focus(target, options) {
+				target.focus();
+				if (!options?.select) return;
+				// Boundary: only OpenTUI's text fields have a text to select.
+				(target.renderable as { selectAll?(): boolean } | null)?.selectAll?.();
+			},
+			record,
+		},
 		locale: terminalLocale,
 		form: { requestSubmit() {} },
 		events: { none: () => undefined },

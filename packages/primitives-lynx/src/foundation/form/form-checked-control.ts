@@ -3,7 +3,7 @@ import type { LynxElement, LynxTouchEvent } from "@sohedra/svelte-lynx";
 import { flushSync, untrack } from "svelte";
 
 import { useButton, type PressEvent } from "../button/index.js";
-import { attachmentProps, isPhone, type LynxTypes } from "../kernel/index.js";
+import { attachmentProps, isPhone, lynxPlatform, type LynxTypes } from "../kernel/index.js";
 import { FormContext } from "./form-context.js";
 import { attachFocusTarget } from "./form-focus-target.js";
 import type { CheckedControl, CheckedControlOptions, CheckedControlView } from "./form-types.js";
@@ -30,9 +30,9 @@ export function useCheckedControl(
 			{},
 		);
 		store.setChecked(options().isRadio || !store.checked, details);
-		if (!isPhone()) return;
-		// A phone moves no focus here, so a press is also when the user is done with the control. The
-		// field hears of the new value first: a value it hears of later it validates as the app's own.
+		if (lynxPlatform.focus.record.element === store.link.element) return;
+		// A tap moves no focus here, so it is also when the user is done with the control. The field
+		// hears of the new value first: a value it hears of later it validates as the app's own.
 		flushSync();
 		store.focusOut();
 	}

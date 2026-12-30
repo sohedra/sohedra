@@ -57,6 +57,19 @@ describe("A menu that searches, opened on a desktop", () => {
 		expect([desktop.focused, highlighted(), looksFocused()]).toEqual(["input", [name], false]);
 	});
 
+	it.each(["Enter", " "])("stays open while %j is held after it opened it", async (key) => {
+		const { log, desktop } = await drawDesktop({ entries: EDIT, provider: {} });
+		await desktop.press(key);
+		await later();
+		await desktop.press(key, { repeat: true });
+		await later();
+		expect([log, isShown("popup"), searched()]).toEqual([
+			["open trigger-press", "opened"],
+			true,
+			"",
+		]);
+	});
+
 	it("takes the item that one press from the trigger ends on", async () => {
 		const { log, desktop } = await drawDesktop({ entries: EDIT, provider: {} });
 		await desktop.hold(byId("trigger"));

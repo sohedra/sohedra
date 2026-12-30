@@ -1,40 +1,79 @@
-// Field.Label in the terminal: a press on it focuses its text field, or presses its switch, once.
+import type { ComponentProps } from "svelte";
 import { describe, expect, it } from "vitest";
 
-import { drawnText } from "../../kit/kit-app.js";
-import FieldDemo from "./fixtures/field-demo.svelte";
-import FieldScrolled from "./fixtures/field-scrolled.svelte";
+import { drawScreen } from "../../kit/kit-screen.svelte.js";
+import FieldLabelled from "./fixtures/field-labelled.svelte";
+
+const draw = (props: ComponentProps<typeof FieldLabelled> = {}) =>
+	drawScreen(FieldLabelled, props, { height: 14 });
 
 describe("Field.Label", () => {
-	it("focuses its text field, unless it is disabled", async () => {
-		const { setup } = await drawnText(FieldDemo, {});
-		await setup.mockMouse.click(1, 0);
-		expect(setup.renderer.currentFocusedRenderable?.id).toBe("control");
-		const disabled = await drawnText(FieldDemo, { disabled: true });
-		await disabled.setup.mockMouse.click(1, 0);
-		expect(disabled.setup.renderer.currentFocusedRenderable).toBeNull();
+	it("focuses its text field, with the caret at the end", async () => {
+		const { click, type, focused, textIn } = await draw();
+		await click("name label");
+		expect(focused()).toBe("name");
+		await type("!");
+		expect(textIn("name")).toBe("Ada!");
 	});
 
-	it("presses the switch in it, which a click on the switch itself does once", async () => {
-		const { setup, frame } = await drawnText(FieldDemo, {});
-		const place = (id: string) => setup.renderer.root.findDescendantById(id)!;
-		await setup.mockMouse.click(1, place("switch-label").y);
-		expect(await frame()).toContain("on dirty");
-		await setup.mockMouse.click(place("switch").x, place("switch").y);
-		expect(await frame()).toContain("\noff");
-	});
-
-	it("leaves a press on a button in it to that button", async () => {
-		const { setup, frame } = await drawnText(FieldDemo, {});
-		const { x, y } = setup.renderer.root.findDescendantById("why")!;
-		await setup.mockMouse.click(x, y);
-		expect(await frame()).toMatch(/\noff\b/);
+	it("does nothing with another button, or while its text field is disabled", async () => {
+		const { props, mouse, boxOf, act, click, focused } = await draw();
+		const [x, y] = boxOf("name label");
+		await act(() => mouse.click(x, y, 2));
+		expect(focused()).toBeNull();
+		props.disabled = true;
+		await act();
+		await click("name label");
+		expect(focused()).toBeNull();
 	});
 
 	it("focuses its text field, not the scrollbox around them", async () => {
-		const { setup } = await drawnText(FieldScrolled, {});
-		const { x, y } = setup.renderer.root.findDescendantById("label")!;
-		await setup.mockMouse.click(x, y);
-		expect(setup.renderer.currentFocusedRenderable?.id).toBe("control");
+		const { click, focused } = await draw({ scrolls: true });
+		await click("name label");
+		expect(focused()).toBe("name");
+	});
+
+	it("focuses and presses the switch in it, which a click on the switch itself does once", async () => {
+		const { click, press, focused, log } = await draw();
+		await click("switch label");
+		expect(log).toEqual(["true"]);
+		expect(focused()).toBe("switch");
+		await press("Space");
+		await click("switch");
+		expect(log).toEqual(["true", "false", "true"]);
+	});
+
+	it("leaves a press on another control in it to that", async () => {
+		const { click, log } = await draw();
+		await click("why");
+		expect(log).toEqual(["why"]);
+	});
+
+	it("leaves a press that its own handler prevents alone", async () => {
+		const { click, focused } = await draw({
+			label: { onMouseDown: (event) => event.preventSohedraHandler() },
+		});
+		await click("name label");
+		expect(focused()).toBeNull();
+	});
+
+	describe("in a Field.Item", () => {
+		it("presses the control of its item alone", async () => {
+			const { click, log } = await draw();
+			await click("daily label");
+			expect(log).toEqual(["daily"]);
+			await click("weekly label");
+			expect(log).toEqual(["daily", "weekly"]);
+		});
+
+		it("does nothing while the item is disabled, which it says, as its description does", async () => {
+			const { click, log, linesOf } = await draw({ item: { disabled: true } });
+			await click("daily label");
+			expect(log).toEqual([]);
+			expect(linesOf("item says")).toEqual(["disabled"]);
+			expect(linesOf("daily label")).toEqual(["daily disabled"]);
+			expect(linesOf("daily description")).toEqual(["disabled"]);
+			expect(linesOf("weekly label")).toEqual(["weekly -"]);
+		});
 	});
 });

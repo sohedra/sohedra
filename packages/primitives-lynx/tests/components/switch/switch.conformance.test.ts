@@ -1,4 +1,3 @@
-// The part contract, on Switch.Root and Switch.Thumb.
 import type { SwitchRootState, SwitchThumbState } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 

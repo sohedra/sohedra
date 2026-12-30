@@ -26,6 +26,19 @@ describe("Menu.Input", () => {
 		},
 	);
 
+	it("presses nothing with the Enter that opened the menu, while it is held down", async () => {
+		const { focus, send, press, others, highlighted } = await drawSearch();
+		await focus("trigger");
+		// The kitty protocol tells a repeat (`:2`) from a press (`:1`).
+		for (const kind of [1, 2, 2]) {
+			await send(`\x1b[13;1:${kind}u`);
+		}
+		expect(highlighted()).toEqual(["Copy"]);
+		expect(others()).toEqual(["true:trigger-press"]);
+		await press("Enter");
+		expect(others()).toContain("Copy");
+	});
+
 	it("moves the highlight with the arrows, through the field between the last item and the first", async () => {
 		const { openByMouse, press, highlighted, focused } = await drawSearch();
 		await openByMouse();

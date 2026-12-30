@@ -30,6 +30,28 @@ export const FieldsetRootContext = defineContext<FieldsetStore, FieldsetView>("F
 	fallback: NULL_FIELDSET,
 });
 
+/** The fieldset around the closest portal: what the portal holds is drawn outside it. */
+const LeftFieldsetContext = defineContext<FieldsetView>("Portal");
+
+/** Called by a portal while it starts, for {@link useFieldsetButton} in what it holds. */
+export function leaveFieldset(): void {
+	LeftFieldsetContext.set(FieldsetRootContext.current());
+}
+
+/**
+ * Whether a disabled fieldset disables the button that asks. As in a browser, it leaves alone a button
+ * of a popup that opens from it. Call it while the button starts.
+ */
+export function useFieldsetButton(): { readonly disabled: boolean } {
+	const fieldset = FieldsetRootContext.current();
+	const left = LeftFieldsetContext.getOr(null);
+	return {
+		get disabled() {
+			return fieldset !== left && fieldset.disabled;
+		},
+	};
+}
+
 /** The form a control belongs to: Form sets its store. Outside one, a form that does nothing. */
 export const FormContext = defineContext<FormView<OpenTUITypes>>("Form", {
 	fallback: NULL_FORM as FormView<OpenTUITypes>,

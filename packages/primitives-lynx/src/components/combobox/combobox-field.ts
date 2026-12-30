@@ -3,6 +3,7 @@ import { watch } from "@sohedra/primitives-core/foundation/kernel";
 
 import { attachFocusTarget, useFieldInput } from "../../foundation/form/index.js";
 import { isPhone, lynxPlatform, type LynxTypes } from "../../foundation/kernel/index.js";
+import { pressListLabel } from "../../foundation/list/index.js";
 
 /** Whether the combobox has no value: an autocomplete's is its text. */
 const isEmpty = (combobox: ComboboxStore<LynxTypes>) =>
@@ -26,7 +27,7 @@ export function useComboboxField(combobox: ComboboxStore<LynxTypes>): void {
 		{
 			// The user can't change a read-only combobox.
 			missing: () => combobox.required && !combobox.readOnly && isEmpty(combobox),
-			focus: lynxPlatform.focus.focus,
+			focus: pressListLabel,
 		},
 	);
 	const attachFocus = attachFocusTarget(combobox.link);

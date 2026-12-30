@@ -12,4 +12,6 @@
 		</Popover.Portal>
 	</Popover.Root>
 	<Field.Root><Input data-testid="name" /></Field.Root>
+	<!-- The app's bar, on which a tap keeps the keyboard open. -->
+	<view ignore-focus><Input data-testid="search" /></view>
 </scroll-view>

@@ -1,4 +1,3 @@
-// The part contract, on Input.
 import { Input } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 

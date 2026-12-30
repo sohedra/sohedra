@@ -57,13 +57,21 @@
 			},
 			reset: slider.reset,
 		},
-		{ missing: () => false, focus: platform.focus.focus },
+		{
+			missing: () => false,
+			// As Slider.Label's: a range has no one thumb for its label.
+			focus(element) {
+				if (!thumb.range) {
+					platform.focus.focus(element);
+				}
+			},
+		},
 	);
 
 	// 4. Own wiring
 	function onKeyDown(event: KeyEvent) {
 		const input = readMove(event);
-		if (input === null) return;
+		if (event.defaultPrevented || input === null) return;
 		// A toolbar or tabs around the slider would take the arrow too.
 		if (isRovingMove(input.move)) event.stopPropagation();
 		slider.inputChange(slider.moveValue(index, input), index, REASONS.keyboard, event);
@@ -76,6 +84,16 @@
 
 	function onSizeChange() {
 		if (box) length = (slider.vertical ? box.height : box.width) || 1;
+	}
+
+	function onBlur() {
+		// OpenTUI also blurs a thumb that is gone or was disabled, which touches no field.
+		if (!box) return;
+		if (thumb.disabled) {
+			slider.setActive(-1);
+		} else {
+			slider.thumbBlurred(index, thumb);
+		}
 	}
 
 	const attachThumb = (element: OpenTUIElement) => {
@@ -107,7 +125,7 @@
 	focusable={!thumb.disabled}
 	{onKeyDown}
 	onFocus={() => slider.thumbFocused(index, thumb)}
-	onBlur={() => slider.thumbBlurred(index, thumb)}
+	{onBlur}
 	{onSizeChange}
 	{...attachments}
 	{...thumbPlace({

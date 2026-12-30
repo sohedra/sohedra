@@ -35,6 +35,8 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 	// 2. Owned objects
 	/** The registered fields, in registration order. */
 	readonly #fields = new Set<FormField<T>>();
+	/** The submit buttons in the form, each with whether it is disabled now. */
+	readonly #submitButtons = new Map<T["element"], () => boolean>();
 	/** Tells the controls of a submit and of a reset. */
 	readonly events: Emitter<FormEventMap> = new Emitter<FormEventMap>();
 	#submitCount = 0;
@@ -222,6 +224,26 @@ export class FormStore<T extends PlatformTypes = PlatformTypes> implements FormV
 		const cause = event as PlatformEvent<T, typeof REASONS.none>;
 		const details = createGenericEventDetails<typeof REASONS.none, {}, T>(REASONS.none, cause);
 		callUser(this.#props().onFormSubmit, this.getValues(), details);
+	};
+
+	/** Submits for a key in a control, as `requestSubmit` does, unless the first submit button is disabled. */
+	submitOnKey = (event: unknown): void => {
+		const [first] = [...this.#submitButtons].sort(([a], [b]) => this.#platform.order.compare(a, b));
+		if (first) {
+			const [, isDisabled] = first;
+			if (isDisabled()) {
+				return;
+			}
+		}
+		this.requestSubmit(event);
+	};
+
+	/** A submit button came into the form. Returns the release function. */
+	registerSubmitButton = (button: T["element"], isDisabled: () => boolean): (() => void) => {
+		this.#submitButtons.set(button, isDisabled);
+		return () => {
+			this.#submitButtons.delete(button);
+		};
 	};
 
 	/** Puts every control back to its default, as a native reset does. */

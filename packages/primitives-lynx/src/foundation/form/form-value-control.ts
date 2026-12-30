@@ -42,16 +42,19 @@ export function useFieldValueControl(
 		if (!isPhone()) {
 			record.props.onblur();
 		}
-		store.focusOut(event.detail.value);
+		// A phone also takes the focus from a text field that was disabled, which validates nothing.
+		if (!store.disabled) {
+			store.focusOut(event.detail.value);
+		}
 	};
 	const onconfirm: LynxElements["input"]["onconfirm"] = (event) => {
 		store.enter(() => event.detail.value, { prevented: false, form: form.element });
-		form.requestSubmit(event);
+		form.submitOnKey(event);
 	};
 
 	const attachInput = useFieldInput(store, {
 		missing: () => options().required && store.serialized === "",
-		focus: lynxPlatform.focus.focus,
+		focus: (element) => lynxPlatform.focus.focus(element),
 	});
 	const attachments = attachmentProps(attachInput, attachFocusTarget(store.link));
 

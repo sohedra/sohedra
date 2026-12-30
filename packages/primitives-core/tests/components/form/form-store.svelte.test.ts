@@ -343,6 +343,35 @@ describe("FormStore", () => {
 		});
 	});
 
+	describe("submitOnKey", () => {
+		it("submits unless the first submit button in the document is disabled", () => {
+			const [first, second] = [element("first"), element("second")];
+			const { store } = setup({}, [first, second]);
+			const event = {};
+			store.submitOnKey(event);
+			expect(store.submitCount).toBe(1);
+
+			let isDisabled = true;
+			const releaseSecond = store.registerSubmitButton(second, () => isDisabled);
+			store.submitOnKey(event);
+			expect(store.submitCount).toBe(1);
+
+			const releaseFirst = store.registerSubmitButton(first, () => false);
+			store.submitOnKey(event);
+			expect(store.submitCount).toBe(2);
+			releaseFirst();
+			store.submitOnKey(event);
+			expect(store.submitCount).toBe(2);
+			store.registerSubmitButton(first, () => true);
+			isDisabled = false;
+			store.submitOnKey(event);
+			expect(store.submitCount).toBe(2);
+			releaseSecond();
+			store.submitOnKey(event);
+			expect(store.submitCount).toBe(2);
+		});
+	});
+
 	describe("reset", () => {
 		it("tells the controls", () => {
 			const { store } = setup();

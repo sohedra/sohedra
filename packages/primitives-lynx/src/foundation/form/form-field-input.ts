@@ -1,3 +1,4 @@
+import type { LynxTouchEvent } from "@sohedra/svelte-lynx";
 import { untrack } from "svelte";
 
 import type { LynxTypes } from "../kernel/index.js";
@@ -26,8 +27,9 @@ export function useFieldInput(
 					return facts.mismatch?.();
 				},
 			});
-			const releaseLabel = store.labelable.pressClaim.claim(store, () => {
-				if (!store.disabled) facts.focus(element);
+			const releaseLabel = store.labelable.pressClaim.claim(store, (event) => {
+				// Boundary: Field.Label hands over its own tap.
+				if (!store.disabled) facts.focus(element, event as LynxTouchEvent);
 			});
 			const releaseReset = form.events.on("reset", store.reset);
 			return () => {

@@ -4,11 +4,11 @@
 -->
 <script lang="ts">
 	import { PopupPortalStore } from "@sohedra/primitives-core/foundation/popup";
-	import { Portal } from "@sohedra/svelte-opentui";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
 
 	import { Part, type OpenTUITypes } from "../../foundation/kernel/index.js";
 	import { PopupInternalBackdrop } from "../../foundation/popup-base/index.js";
+	import { PortalPopup } from "../../foundation/portal/index.js";
 	import { DialogPortalContext, DialogRootContext } from "./dialog-context.js";
 	import type { DialogPortalProps } from "./dialog-types.js";
 
@@ -31,10 +31,10 @@
 </script>
 
 {#if portal.mounted}
-	<Portal>
+	<PortalPopup>
 		{#if dialog.internalBackdropMounted}
 			<PopupInternalBackdrop attach={attachInternalBackdrop} />
 		{/if}
 		<Part bind:ref state={portal.state} user={rest} after={{ position: "absolute" }} />
-	</Portal>
+	</PortalPopup>
 {/if}

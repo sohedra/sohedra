@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { LynxMouseEvent } from "@sohedra/svelte-lynx";
+	import type { LynxMouseEvent, LynxTouchEvent, LynxWheelEvent } from "@sohedra/svelte-lynx";
 
 	let { log }: { log: (what: string) => void } = $props();
 
@@ -9,9 +9,13 @@
 		onmouseenter: tell(who),
 		onmousedown: tell(who),
 		onmouseup: tell(who),
+		onwheel: ({ deltaY, pageX }: LynxWheelEvent) => log(`${who} wheel ${deltaY} at ${pageX}`),
 	});
+	function ontouchmove({ touches: [touch] }: LynxTouchEvent) {
+		log(`finger at ${touch!.pageX} ${touch!.pageY}`);
+	}
 </script>
 
 <view {...mouse("around")}>
-	<view data-testid="row" {...mouse("row")}></view>
+	<view data-testid="row" {...mouse("row")} {ontouchmove}></view>
 </view>

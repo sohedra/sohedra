@@ -1,4 +1,3 @@
-// The part contract, on Checkbox's parts.
 import { Checkbox, type CheckboxRootState } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import CheckboxWrapper from "./fixtures/checkbox-wrapper.svelte";

@@ -1,4 +1,3 @@
-// Form's focus on a phone: the refused field keeps it from a popup that closed just before.
 import {
 	fireEvent,
 	hostApp,

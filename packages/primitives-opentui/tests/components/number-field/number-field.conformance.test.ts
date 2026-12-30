@@ -1,4 +1,3 @@
-// The part contract, on NumberField's parts.
 import { NumberField } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import NumberFieldWrapper from "./fixtures/number-field-wrapper.svelte";

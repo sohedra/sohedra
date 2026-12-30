@@ -9,6 +9,7 @@ export {
 	lynxListFocus,
 	scrollToStart,
 } from "./list-navigation.js";
+export { attachOpener, pressListLabel } from "./list-label-press.js";
 export { useListReveal } from "./list-reveal.svelte.js";
 export { useListItemMouse } from "./list-item-mouse.js";
 export {

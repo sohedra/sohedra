@@ -1,5 +1,3 @@
-// One form with every control that holds a value and an app's own date picker, in the terminal: filled
-// in, refused field by field, answered by a server, reset and given another record.
 import type { InputRenderable } from "@opentui/core";
 import { flushSync, type ComponentProps } from "svelte";
 import { describe, expect, it, vi } from "vitest";
@@ -66,6 +64,8 @@ const TARGETS: Partial<Record<FieldName, string>> = {
 	alerts: "Email",
 	code: "code-0",
 };
+/** The elements where Enter submits: the text fields and the checkboxes. */
+const ENTER_SUBMITS = ["name", "people", "country", "seats", "code-0", "secret", "Email", "terms"];
 
 async function draw(record: Project, props: Partial<ComponentProps<typeof FormProject>> = {}) {
 	const onSave = vi.fn();
@@ -132,6 +132,11 @@ async function draw(record: Project, props: Partial<ComponentProps<typeof FormPr
 	return {
 		onSave,
 		fill,
+		enterIn: async (id: string) => {
+			find(id)!.focus();
+			keys.pressEnter();
+			await settle();
+		},
 		click,
 		type,
 		stateOf,
@@ -179,6 +184,18 @@ describe("Form with every control", () => {
 		expect(fieldsThat("dirty")).toEqual([]);
 		await click("submit");
 		expect(onSave).toHaveBeenCalledExactlyOnceWith(OTHER);
+	});
+
+	it("is submitted by Enter in each control that takes it, unless the submit button is off", async () => {
+		const idle = await draw(OTHER);
+		const saving = await draw(OTHER, { isSaving: true });
+		for (const id of ENTER_SUBMITS) {
+			await idle.enterIn(id);
+			await saving.enterIn(id);
+			expect({ id, calls: idle.onSave.mock.calls }).toEqual({ id, calls: [[OTHER]] });
+			idle.onSave.mockClear();
+		}
+		expect(saving.onSave).not.toHaveBeenCalled();
 	});
 
 	it("shows the server's error at each control, and takes a fix made in another field", async () => {

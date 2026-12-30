@@ -1,4 +1,3 @@
-// The part contract, on Field's parts.
 import { Field } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import FieldWrapper from "./fixtures/field-wrapper.svelte";

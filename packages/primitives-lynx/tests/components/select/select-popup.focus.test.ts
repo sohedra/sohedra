@@ -258,13 +258,31 @@ describe("A press on Select.Label", () => {
 		expect(desktop.focused).not.toBe("trigger");
 	});
 
-	it("does nothing on a phone, which focuses no view", async () => {
-		const { log, phone } = await drawPhone();
+	it("opens the popup on a phone, which focuses no trigger", async () => {
+		const { log } = await drawPhone();
 		await tap("label");
 		await later();
-		expect(phone.moves).toEqual([]);
-		expect(log).toEqual([]);
+		expect([log, isShown("popup")]).toEqual([["open trigger-press", "opened"], true]);
 	});
+
+	it("closes a popup on a phone that leaves the page free, as a tap beside it does", async () => {
+		const { log } = await drawPhone({ modal: false, defaultOpen: true });
+		await later();
+		log.length = 0;
+		await tap("label");
+		await later();
+		expect([log, isShown("popup")]).toEqual([["close outside-press", "closed"], false]);
+	});
+
+	it.each([{ disabled: true }, { trigger: { disabled: true } }])(
+		"opens nothing on a phone with %o",
+		async (props) => {
+			const { log } = await drawPhone(props);
+			await tap("label");
+			await later();
+			expect([log, isShown("popup")]).toEqual([[], false]);
+		},
+	);
 
 	it("does nothing while the select is off", async () => {
 		const { desktop } = await drawDesktop({ disabled: true });

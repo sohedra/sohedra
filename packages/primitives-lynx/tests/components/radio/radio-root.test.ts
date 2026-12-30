@@ -1,13 +1,12 @@
-// Radio.Root on Lynx: outside a group there is nothing to select, so a tap changes nothing.
-import { render, screen, userEvent } from "@sohedra/svelte-lynx/testing";
-import { describe, expect, it } from "vitest";
+import { render } from "@sohedra/svelte-lynx/testing";
+import { expect, it } from "vitest";
 
-import RadioDemo from "./fixtures/radio-demo.svelte";
+import { byId, classesOf, tap } from "../../kit/kit-screen.js";
+import RadioOrphan from "./fixtures/radio-orphan.svelte";
 
-describe("Radio.Root", () => {
-	it("stays off outside a group", async () => {
-		await render(RadioDemo);
-		await userEvent.tap(screen.getByTestId("radio"));
-		expect(screen.getByTestId("radio").attribute("class")).toBe("ui-unchecked");
-	});
+it("Radio.Root stays off outside a group, where there is nothing to choose", async () => {
+	await render(RadioOrphan, { props: { part: "Root" } });
+	await tap("radio");
+	expect(classesOf("radio")).toContain("ui-unchecked");
+	expect(byId("state").text).toBe("as it was");
 });

@@ -31,8 +31,10 @@
 		type LynxTypes,
 	} from "../../foundation/kernel/index.js";
 	import {
+		attachOpener,
 		isTriggerPress,
 		listTriggerKeyDown,
+		pressListLabel,
 		useListTriggerPress,
 	} from "../../foundation/list/index.js";
 	import { selectTriggerStateMapping } from "./select-attributes.js";
@@ -87,7 +89,7 @@
 		{
 			// The user can't change a read-only select.
 			missing: () => select.required && !select.readOnly && !selection.hasSelectedValue,
-			focus: (element) => isPhone() || lynxPlatform.focus.focus(element),
+			focus: pressListLabel,
 		},
 	);
 
@@ -130,6 +132,10 @@
 	const attachments = attachmentProps(
 		(element) => {
 			select.setTriggerElement(element);
+			attachOpener(element, (event) => {
+				// A press on an open select's label is one outside its popup.
+				if (!select.popup.open) ontap(event);
+			});
 			return () => select.setTriggerElement(null);
 		},
 		attachInput,

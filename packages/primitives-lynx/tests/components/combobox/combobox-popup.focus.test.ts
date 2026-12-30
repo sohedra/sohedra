@@ -155,14 +155,19 @@ describe("A press on Combobox.Label", () => {
 		expect([desktop.focused, isShown("popup")]).toEqual([control, false]);
 	});
 
-	it("opens a phone's keyboard for an input beside the popup alone", async () => {
-		const { phone, unmount } = await drawPhone();
+	it("opens a phone's keyboard for an input beside the popup, and nothing else", async () => {
+		const { phone } = await drawPhone();
 		await phone.tap(byId("label"));
-		expect(phone.keyboard).toBe("input");
-		unmount();
-		const { phone: other } = await drawPhone({ isInside: true });
-		await other.tap(byId("label"));
-		expect(other.moves).toEqual([]);
+		expect([phone.keyboard, isShown("popup")]).toEqual(["input", false]);
+	});
+
+	it("opens the popup on a phone for an input in it, unless the combobox is off", async () => {
+		const { log, phone, rerender } = await drawPhone({ isInside: true, disabled: true });
+		await phone.tap(byId("label"));
+		expect([log, isShown("popup")]).toEqual([[], false]);
+		await rerender({ disabled: false });
+		await phone.tap(byId("label"));
+		expect(isShown("popup")).toBe(true);
 	});
 
 	it("leaves a button in the label its own press", async () => {

@@ -135,7 +135,7 @@
 		onFocus: () => combobox.inputEditing.focused(),
 		onBlur: () => combobox.inputEditing.blurred(),
 		// An input in the popup only searches: it is no part of the form around the combobox.
-		onSubmit: () => insidePositioner || form.requestSubmit(events.none()),
+		onSubmit: () => insidePositioner || form.submitOnKey(events.none()),
 		...attachments,
 	});
 </script>

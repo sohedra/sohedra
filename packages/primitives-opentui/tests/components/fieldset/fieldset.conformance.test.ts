@@ -1,4 +1,3 @@
-// The part contract, on Fieldset's parts.
 import { Fieldset } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import FieldsetWrapper from "./fixtures/fieldset-wrapper.svelte";

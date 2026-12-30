@@ -2,11 +2,8 @@ import { createChangeEventDetails, REASONS } from "@sohedra/primitives-core/foun
 import { type LynxElement, type LynxMouseEvent, page } from "@sohedra/svelte-lynx";
 import { on } from "svelte/events";
 
-import { isPhone, lynxPlatform, type Props, TAP_WITHIN } from "../kernel/index.js";
+import { isPhone, lynxPlatform, MAIN_BUTTON, type Props, TAP_WITHIN } from "../kernel/index.js";
 import type { ListTriggerPressView } from "./list-types.js";
-
-/** The main button in a mouse event's `buttons`: its number in `button` differs from app to app. */
-const MAIN_BUTTON = 1;
 
 /** How far off the trigger a release still counts as on it, in px. */
 const SLIPS_BY = 5;

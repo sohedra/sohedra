@@ -79,7 +79,8 @@
 	function onkeydown(event: LynxKeyEvent) {
 		if (readPressKey(event) !== "enter") return;
 		makeEventPreventable(event).preventSohedraHandler();
-		if (!checkbox.disabled) form.requestSubmit(event);
+		// A held key submits once.
+		if (!checkbox.disabled && !event.repeat) form.submitOnKey(event);
 	}
 </script>
 

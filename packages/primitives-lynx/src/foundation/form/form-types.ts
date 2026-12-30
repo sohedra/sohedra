@@ -7,6 +7,7 @@ import type {
 	ValidityFlag,
 } from "@sohedra/primitives-core/foundation/form";
 import type { ChangeEventDetails, REASONS } from "@sohedra/primitives-core/foundation/kernel";
+import type { LynxTouchEvent } from "@sohedra/svelte-lynx";
 
 import type { LynxTypes, Props } from "../kernel/index.js";
 
@@ -80,8 +81,8 @@ export interface FieldInputFacts {
 	readonly missing: () => boolean;
 	/** The rule the value breaks, if any. */
 	readonly mismatch?: (() => ValidityFlag | undefined) | undefined;
-	/** Its label was pressed: puts focus in it. */
-	readonly focus: (element: LynxTypes["element"]) => void;
+	/** Its label was pressed by the tap `event`: puts focus in it. */
+	readonly focus: (element: LynxTypes["element"], event: LynxTouchEvent) => void;
 }
 
 /** What the wiring reads of a text control in a Field (Field.Control, PasswordField.Input). */

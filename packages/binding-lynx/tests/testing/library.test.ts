@@ -281,6 +281,29 @@ describe("userEvent", () => {
 		]);
 	});
 
+	it("gives a field the text that its event tells of", async () => {
+		await render(Fields);
+		const phone = screen.getByTestId("phone");
+		await fireEvent(phone, "input", { value: "12" });
+		expect(phone).toHaveTextContent("12");
+	});
+
+	it("puts a finger where the test says, and turns the wheel for those around too", async () => {
+		const log = vi.fn();
+		await render(Mouse, { props: { log } });
+		const row = screen.getByTestId("row");
+		await fireEvent.layout(row, { left: 10, top: 20, width: 100, height: 50 });
+		await fireEvent(row, "touchmove");
+		await fireEvent(row, "touchmove", { x: 300, y: 5 });
+		await fireEvent(row, "wheel", { deltaY: 7 });
+		expect(log.mock.calls.flat()).toEqual([
+			"finger at 60 45",
+			"finger at 300 5",
+			"row wheel 7 at 60",
+			"around wheel 7 at 60",
+		]);
+	});
+
 	it("runs a main-thread function", async () => {
 		await render(Everything);
 		const fade = screen.getByRole("switch");

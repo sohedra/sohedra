@@ -170,23 +170,30 @@ export class OTPFieldTextEntry<T extends PlatformTypes = PlatformTypes> {
 
 	/**
 	 * The one text field under every slot (`fieldElement`) holds `text`, which replaces the whole
-	 * value. Returns whether the field may keep it: `false` when it must show the value again.
+	 * value. Its caret stays after the value, so a whole code that was added there takes the value's
+	 * place. Returns whether the field may keep `text`: `false` when it must show the value again.
 	 */
-	fieldInput = (text: string, event: PlatformEvent<T, InputChange>): boolean => {
+	fieldInput = (
+		text: string,
+		event: PlatformEvent<T, OTPFieldEntryReason>,
+		reason: OTPFieldEntryReason = REASONS.inputChange,
+	): boolean => {
 		const store = this.#store;
 		if (store.interactive) {
-			const [normalized, rejected] = normalizeOTPValueWithDetails(
-				text,
-				store.length,
-				store.validationType,
-				store.normalizeValue,
-			);
+			const { length, value } = store;
+			const normalize = (raw: string) =>
+				normalizeOTPValueWithDetails(raw, length, store.validationType, store.normalizeValue);
+			const added = text.startsWith(value) ? text.slice(value.length) : text;
+			const entered = normalize(added)[0].length === length ? added : text;
+			const [normalized, rejected] = normalize(entered);
 			if (rejected) {
-				store.reportInvalid(text, REASONS.inputChange, event);
+				store.reportInvalid(entered, reason, event);
 			}
-			const reason =
-				normalized.length < store.value.length ? REASONS.inputClear : REASONS.inputChange;
-			store.setValue(normalized, createChangeEventDetails(reason, event));
+			const isShorter = normalized.length < value.length;
+			store.setValue(
+				normalized,
+				createChangeEventDetails(isShorter ? REASONS.inputClear : reason, event),
+			);
 		}
 		return store.value === text;
 	};

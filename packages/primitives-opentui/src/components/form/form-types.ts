@@ -23,7 +23,7 @@ export interface FormActions {
 	reset: () => void;
 }
 
-/** The props of Form. Enter in a text field submits it. */
+/** The props of Form. Enter in a text field submits it, unless its first submit button is disabled. */
 export interface FormProps<
 	// `unknown` values would reject interfaces without an index signature.
 	// oxlint-disable-next-line typescript/no-explicit-any

@@ -3,7 +3,7 @@
   The password itself, which shows as bullets while it is hidden. Renders an `<input>` element.
 -->
 <script lang="ts">
-	import { bound } from "@sohedra/primitives-core/foundation/kernel";
+	import { bound, watch } from "@sohedra/primitives-core/foundation/kernel";
 	import { PasswordFieldInputStore } from "@sohedra/primitives-core/password-field";
 	import { useRenderer } from "@sohedra/svelte-opentui";
 	import type { OpenTUIElement } from "@sohedra/svelte-opentui/elements";
@@ -70,9 +70,12 @@
 					passwordField.formSubmit(event as PressEvent | undefined),
 				),
 				form.events.on("reset", passwordField.formReset),
-				// The toggle knows by it that the input has focus.
-				passwordField.renderedInputId.claim({}, element.renderable!.id),
 			];
+			// The toggle knows by it that the input has focus.
+			watch(
+				() => rest.id,
+				() => passwordField.renderedInputId.claim({}, element.renderable!.id),
+			);
 			return () => releases.forEach((release) => release());
 		},
 		maskText(() => input.type === "password", useRenderer()),

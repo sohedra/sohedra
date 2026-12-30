@@ -3,7 +3,12 @@
   The text field of the number field. Renders an `<input>` element.
 -->
 <script lang="ts">
-	import { systemInfo, type LynxElements, type LynxKeyEvent } from "@sohedra/svelte-lynx";
+	import {
+		systemInfo,
+		type LynxElements,
+		type LynxKeyEvent,
+		type LynxWheelEvent,
+	} from "@sohedra/svelte-lynx";
 
 	import { takeFieldKey } from "../../foundation/filter/index.js";
 	import { attachFocusTarget, FormContext, useFieldInput } from "../../foundation/form/index.js";
@@ -35,7 +40,7 @@
 		// The user can't change a read-only field.
 		missing: () => numberField.required && !numberField.readOnly && numberField.value === null,
 		mismatch: () => (numberField.readOnly ? undefined : numberField.mismatch),
-		focus: lynxPlatform.focus.focus,
+		focus: (element) => lynxPlatform.focus.focus(element),
 	});
 	const record = useFocusRecord();
 
@@ -57,8 +62,14 @@
 	});
 
 	const oninput: LynxElements["input"]["oninput"] = (event) => {
-		const { value } = event.detail;
-		entry.change(value, event, NOT_PREVENTED);
+		const { value, inputType } = event.detail;
+		if (inputType === "paste") {
+			// The text has what was pasted in it.
+			const all = { text: numberField.inputValue, selectionStart: 0, selectionEnd: Infinity };
+			entry.paste(value, all, event);
+		} else {
+			entry.change(value, event, NOT_PREVENTED);
+		}
 		if (numberField.inputValue !== value) {
 			// The attribute still has the old text, so writing it again would reach nothing.
 			void event.currentTarget.invoke("setValue", { value: numberField.inputValue });
@@ -82,6 +93,11 @@
 		takeFieldKey(event);
 	}
 
+	/** Lynx tells of no keys held with a turn, and of a pinch by another event. */
+	function onwheel(event: LynxWheelEvent) {
+		entry.wheel(event.deltaX, event.deltaY, {}, event);
+	}
+
 	const attachments = attachmentProps(
 		attachInput,
 		attachFocusTarget(numberField.link),
@@ -98,8 +114,11 @@
 		oninput,
 		onfocus,
 		onblur,
+		"ios-auto-correct": false,
+		"ios-spell-check": false,
 		onkeydown: isPhone() ? undefined : onkeydown,
-		onconfirm: form.requestSubmit,
+		onwheel: !isPhone() && numberField.allowWheelScrub ? onwheel : undefined,
+		onconfirm: form.submitOnKey,
 		...attachments,
 	});
 </script>

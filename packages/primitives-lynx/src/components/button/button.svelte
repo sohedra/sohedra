@@ -3,9 +3,11 @@
   A button component that can be used to trigger actions. Renders a `<view>` element.
 -->
 <script lang="ts">
+	import type { LynxElement } from "@sohedra/svelte-lynx";
+
 	import { useButton, type PressEvent } from "../../foundation/button/index.js";
-	import { FormContext } from "../../foundation/form/index.js";
-	import { Part } from "../../foundation/kernel/index.js";
+	import { FormContext, useFieldsetButton } from "../../foundation/form/index.js";
+	import { attachmentProps, Part } from "../../foundation/kernel/index.js";
 	import type { ButtonProps } from "./button-types.js";
 
 	// 1. Props
@@ -19,9 +21,15 @@
 
 	// 2. Store and context
 	const form = FormContext.current();
+	const fieldset = useFieldsetButton();
+	const isDisabled = $derived(disabled || fieldset.disabled);
 
 	// 3. Shared behaviours
-	const button = useButton(() => ({ disabled, focusableWhenDisabled }));
+	const button = useButton(() => ({ disabled: isDisabled, focusableWhenDisabled }));
+	// The confirm key in a field submits only a form that its first submit button would.
+	const attachment = attachmentProps((element: LynxElement) =>
+		type === "submit" ? form.registerSubmitButton(element, () => isDisabled) : undefined,
+	);
 
 	// 4. Own wiring
 	function ontap(event: PressEvent) {
@@ -30,4 +38,11 @@
 	}
 </script>
 
-<Part bind:ref state={{ disabled }} {ontap} user={rest} after={button.after} />
+<Part
+	bind:ref
+	state={{ disabled: isDisabled }}
+	{ontap}
+	{...attachment}
+	user={rest}
+	after={button.after}
+/>

@@ -16,7 +16,9 @@ export {
 	holdPress,
 	isDragged,
 	isMouseOver,
+	isPressPrevented,
 	isWithin,
+	preventLabelPress,
 	startPress,
 } from "./kernel-mouse.js";
 export { default as Part } from "./kernel-part.svelte";

@@ -210,6 +210,13 @@ export interface FormView<T extends PlatformTypes = PlatformTypes> {
 	 * what asked for it.
 	 */
 	requestSubmit(event: unknown): void;
+	/**
+	 * Submits the form for a key in one of its controls, as a browser does for Enter: not while the
+	 * first submit button in it is disabled.
+	 */
+	submitOnKey(event: unknown): void;
+	/** A submit button in the form, for `submitOnKey`. Returns its release. */
+	registerSubmitButton(button: T["element"], isDisabled: () => boolean): () => void;
 	/** Puts every control back to its default, on a platform without native resets. */
 	reset(): void;
 	/** Tells the controls of a `requestSubmit()` and a `reset()`. */

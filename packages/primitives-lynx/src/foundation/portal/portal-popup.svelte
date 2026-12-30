@@ -8,6 +8,7 @@
 	import { untrack } from "svelte";
 
 	import { markAncestorsInside, requestClose } from "../dismiss/index.js";
+	import { leaveFieldset } from "../form/index.js";
 	import { coverSize, isPhone, Part } from "../kernel/index.js";
 	import { PopupLayerContext } from "../popup-base/index.js";
 	import type { PortalPopupProps } from "./portal-types.js";
@@ -42,6 +43,7 @@
 	const inside = markAncestorsInside(untrack(() => popup));
 	const after = $derived({ "event-through": phone || isPassive || undefined });
 
+	leaveFieldset();
 	PopupLayerContext.set({
 		get element() {
 			return ref;

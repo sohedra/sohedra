@@ -1,92 +1,231 @@
-// OTPField in the terminal: a slot for each character, which keys and a paste fill, and Backspace and
-// the arrows go back through; an incomplete code blocks its form.
 import { describe, expect, it } from "vitest";
 
-import { drawnText } from "../../kit/kit-app.js";
-import OtpFieldDemo from "./fixtures/otp-field-demo.svelte";
+import { drawOtpField } from "../../kit/kit-otp-field.js";
 
-async function draw(props: Record<string, unknown> = {}) {
-	const { setup, frame } = await drawnText(OtpFieldDemo, props);
-	const focus = (id: string) => setup.renderer.root.findDescendantById(id)!.focus();
-	return {
-		setup,
-		frame,
-		focus,
-		keys: setup.mockInput,
-		focused: () => setup.renderer.currentFocusedRenderable?.id,
-		/** The slots as they are drawn. */
-		slots: async () => (await frame()).split("\n")[1],
-	};
-}
+describe("OTPField.Input", () => {
+	describe("while a code is typed", () => {
+		it("moves on with each character, up to the last slot", async () => {
+			const { enter, type, slots, told } = await drawOtpField();
+			await enter();
+			await type("12");
+			expect(slots()).toBe("12-[_]_");
+			await type("34");
+			expect(slots()).toBe("12-3[4]");
+			expect(told()).toEqual([
+				'"1":input-change',
+				'"12":input-change',
+				'"123":input-change',
+				'"1234":input-change',
+				'complete "1234":input-change',
+			]);
+		});
 
-describe("OTPField", () => {
-	it("moves on as it is typed, and back with Backspace", async () => {
-		const { keys, focus, focused, slots } = await draw();
-		focus("slot-0");
-		await keys.typeText("1a2");
-		expect(await slots()).toBe("1 2");
-		expect(focused()).toBe("slot-2");
-		keys.pressBackspace();
-		expect(await slots()).toBe("1");
-		expect(focused()).toBe("slot-1");
+		it("replaces the character it is on, and moves on over the same one", async () => {
+			const { enter, type, slots, told } = await drawOtpField({ value: "1234" });
+			await enter(1);
+			await type("9");
+			expect(slots()).toBe("19-[3]4");
+			told();
+			await type("3");
+			expect(slots()).toBe("19-3[4]");
+			await type("4");
+			expect(slots()).toBe("19-3[4]");
+			expect(told()).toEqual([]);
+		});
+
+		it("takes no other character, tells the app of it, and stays", async () => {
+			const { enter, type, slots, told } = await drawOtpField({ value: "12" });
+			await enter(1);
+			await type("a ");
+			expect(slots()).toBe("1[2]-__");
+			expect(told()).toEqual(['invalid "a":input-change']);
+		});
 	});
 
-	it("moves with the arrows, and replaces the character it is on", async () => {
-		const { keys, focus, slots } = await draw({ value: "1234" });
-		focus("slot-0");
-		keys.pressArrow("right");
-		await keys.typeText("9");
-		expect(await slots()).toBe("1 9 3 4");
+	describe("deletes", () => {
+		it("its character with Backspace and moves back, also from an empty slot", async () => {
+			const { enter, press, slots, told } = await drawOtpField({ value: "123" });
+			await enter(3);
+			await press("Back");
+			expect(slots()).toBe("12-[_]_");
+			await press("Back");
+			expect(slots()).toBe("1[_]-__");
+			expect(told()).toEqual(['"12":keyboard', '"1":keyboard']);
+			await enter(0);
+			await press("Back");
+			expect(slots()).toBe("[_]_-__");
+			told();
+			await press("Back");
+			expect(told()).toEqual([]);
+		});
+
+		it("its character with Delete, and the ones after it move up", async () => {
+			const { enter, press, slots } = await drawOtpField({ value: "1234" });
+			await enter(1);
+			await press("Delete");
+			expect(slots()).toBe("1[3]-4_");
+		});
+
+		it("the whole code with Ctrl and Backspace", async () => {
+			const { enter, press, slots } = await drawOtpField({ value: "1234" });
+			await enter(3);
+			await press("Back", { ctrl: true });
+			expect(slots()).toBe("[_]_-__");
+		});
 	});
 
-	it("takes a whole code that is pasted", async () => {
-		const { keys, focus, focused, slots } = await draw();
-		focus("slot-0");
-		await keys.pasteBracketedText("12-34");
-		expect(await slots()).toBe("1 2 3 4");
-		expect(focused()).toBe("slot-3");
+	describe("moves", () => {
+		it("with the arrows, never past the end of the code", async () => {
+			const { enter, press, slots } = await drawOtpField({ value: "12" });
+			await enter(1);
+			await press("Left");
+			await press("Left");
+			expect(slots()).toBe("[1]2-__");
+			for (let i = 0; i < 4; i++) {
+				await press("Right");
+			}
+			expect(slots()).toBe("12-[_]_");
+		});
+
+		it("to the first slot with Home and Up, and to the end of the code with End and Down", async () => {
+			const { enter, press, slots } = await drawOtpField({ value: "12" });
+			await enter(1);
+			const seen: string[] = [];
+			for (const key of ["Home", "End", "Up", "Down"] as const) {
+				await press(key);
+				seen.push(slots());
+			}
+			expect(seen).toEqual(["[1]2-__", "12-[_]_", "[1]2-__", "12-[_]_"]);
+		});
+
+		it("the other way with Left and Right in right-to-left text", async () => {
+			const { enter, press, slots } = await drawOtpField({ value: "12", direction: "rtl" });
+			await enter(0);
+			await press("Left");
+			expect(slots()).toBe("1[2]-__");
+			await press("Right");
+			expect(slots()).toBe("[1]2-__");
+		});
 	});
 
-	it("is one stop for Tab, at the end of the code, which a click past it goes to", async () => {
-		const { setup, keys, focus, focused, frame } = await draw({ value: "12" });
-		focus("reset");
-		keys.pressTab();
-		await frame();
-		expect(focused()).toBe("slot-2");
-		keys.pressTab();
-		await frame();
-		expect(focused()).toBe("submit");
-		const { x, y } = setup.renderer.root.findDescendantById("slot-3")!;
-		await setup.mockMouse.click(x, y);
-		expect(focused()).toBe("slot-2");
+	describe("from a paste", () => {
+		it("takes a whole code, without what is around its digits", async () => {
+			const { enter, paste, slots, told } = await drawOtpField();
+			await enter();
+			await paste("12 34\n");
+			expect(slots()).toBe("12-3[4]");
+			expect(told()).toEqual(['"1234":input-paste', 'complete "1234":input-paste']);
+		});
+
+		it("takes as much as there are slots, and tells the app of the rest", async () => {
+			const { enter, paste, slots, told } = await drawOtpField({ value: "12" });
+			await enter(1);
+			await paste("3a4567");
+			expect(slots()).toBe("13-4[5]");
+			expect(told()[0]).toBe('invalid "3a4567":input-paste');
+		});
+
+		it("changes nothing for a text without a digit", async () => {
+			const { enter, paste, slots, told } = await drawOtpField({ value: "12" });
+			await enter(1);
+			await paste("code");
+			expect(slots()).toBe("1[2]-__");
+			expect(told()).toEqual(['invalid "code":input-paste']);
+		});
+
+		it("says that the code is complete once more for the same code", async () => {
+			const { enter, paste, told } = await drawOtpField({ value: "1234" });
+			await enter(0);
+			await paste("1234");
+			expect(told()).toEqual(['complete "1234":input-paste']);
+		});
 	});
 
-	it("blocks its form while it is incomplete, and submits with Enter or autoSubmit", async () => {
-		const { keys, focus, frame } = await draw();
-		focus("slot-0");
-		await keys.typeText("12");
-		keys.pressEnter();
-		expect(await frame()).toContain("Some digits are missing");
-		focus("slot-2");
-		await keys.typeText("34");
-		await frame();
-		keys.pressEnter();
-		expect(await frame()).toContain('{"code":"1234"}');
+	describe("pressed with the mouse", () => {
+		it("takes focus where it has a character, and else hands it to the end of the code", async () => {
+			const { click, slots } = await drawOtpField({ value: "12" });
+			await click("slot 0");
+			expect(slots()).toBe("[1]2-__");
+			await click("slot 3");
+			expect(slots()).toBe("12-[_]_");
+		});
 
-		const auto = await draw({ autoSubmit: true });
-		auto.focus("slot-0");
-		await auto.keys.typeText("5678");
-		expect(await auto.frame()).toContain('{"code":"5678"}');
+		it("takes no focus while the app prevents it", async () => {
+			const { click, focused } = await drawOtpField({
+				slot: { onMouseDown: (event) => event.preventDefault() },
+			});
+			await click("slot 0");
+			expect(focused()).toBeNull();
+		});
 	});
 
-	it("shows bullets with mask", async () => {
-		expect(await (await draw({ value: "12", mask: true })).slots()).toBe("• •");
+	it("is one stop for Tab with the others: the end of the code, or the slot that has focus", async () => {
+		const { focus, press, settle, focused } = await drawOtpField({ value: "12" });
+		await focus("before");
+		await press("Tab");
+		expect(focused()).toBe("slot 2");
+		await press("Home");
+		await press("Tab");
+		expect(focused()).toBe("note");
+		await settle();
+		await press("Tab", { shift: true });
+		expect(focused()).toBe("slot 2");
+		await press("Tab", { shift: true });
+		expect(focused()).toBe("before");
 	});
 
-	it("blocks no form while it is read-only, and submits with the keypad's Enter", async () => {
-		const { keys, focus, frame } = await draw({ value: "12", readOnly: true, required: true });
-		focus("slot-0");
-		keys.pressKey("\u001b[57414u");
-		expect(await frame()).toContain('{"code":"12"}');
+	it("moves, but takes and deletes nothing, while it is read-only", async () => {
+		const { enter, press, type, paste, slots, told } = await drawOtpField({
+			value: "12",
+			readOnly: true,
+		});
+		await enter(0);
+		await press("Right");
+		await type("9");
+		await press("Back");
+		await press("Delete");
+		await paste("99");
+		expect(slots()).toBe("1[2]-__");
+		expect(told()).toEqual([]);
+	});
+
+	it("lets go of the keys once it is disabled, and takes no focus then", async () => {
+		const { props, act, enter, click, press, type, focused, slots, told } = await drawOtpField({
+			value: "12",
+		});
+		await enter(1);
+		props.disabled = true;
+		await act();
+		await type("9");
+		await press("Enter");
+		await click("slot 0");
+		expect(focused()).toBeNull();
+		expect(slots()).toBe("12-__");
+		expect(told()).toEqual([]);
+	});
+
+	it("leaves keys and pastes to an app that prevents their default", async () => {
+		const { enter, type, press, paste, told } = await drawOtpField({
+			value: "12",
+			slot: {
+				onKeyDown: (key) => key.preventDefault(),
+				onPaste: (event) => event.preventDefault(),
+			},
+		});
+		await enter(1);
+		await type("9");
+		await press("Back");
+		await press("Enter");
+		await paste("99");
+		expect(told()).toEqual([]);
+	});
+
+	it.each([
+		{ name: "its character", props: {}, shown: "12-__" },
+		{ name: "a bullet for it with `mask`", props: { mask: true }, shown: "••-__" },
+	])("shows $name by itself", async ({ props, shown }) => {
+		const { screen, boxOf } = await drawOtpField({ value: "12", drawsItself: true, ...props });
+		const [x, y] = boxOf("code");
+		expect(screen()[y]!.slice(x).padEnd(5, "_")).toBe(shown);
 	});
 });

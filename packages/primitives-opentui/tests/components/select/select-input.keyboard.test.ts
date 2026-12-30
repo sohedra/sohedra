@@ -41,6 +41,24 @@ describe("Select.Input", () => {
 			},
 		);
 
+		it("by Enter or Space held down chooses nothing", async () => {
+			const { act, setup, focus, press, highlighted, label, choices } = await drawSearch();
+			for (const key of [13, 32]) {
+				await focus("trigger");
+				// The kitty protocol tells a repeat (`:2`) from a press (`:1`).
+				for (const kind of [1, 2, 2]) {
+					await act(() => setup.renderer.stdin.emit("data", Buffer.from(`\x1b[${key};1:${kind}u`)));
+				}
+				expect(highlighted()).toEqual(["Australia"]);
+				expect(choices()).toEqual([]);
+				await press("Escape");
+			}
+			await focus("trigger");
+			await press("Enter");
+			await press("Enter");
+			expect(label()).toBe("Australia");
+		});
+
 		it("by a click starts on the chosen item, and on none without a value", async () => {
 			const { props, act, click, press, highlighted, focused } = await drawSearch({ value: "de" });
 			await click("trigger");

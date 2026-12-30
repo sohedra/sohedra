@@ -78,7 +78,8 @@
 	function onKeyDown(event: KeyEvent) {
 		if (readPressKey(event) !== "enter") return;
 		makeEventPreventable(event).preventSohedraHandler();
-		if (!checkbox.disabled) form.requestSubmit(event);
+		// A held key submits once.
+		if (!checkbox.disabled && !event.repeated) form.submitOnKey(event);
 	}
 </script>
 

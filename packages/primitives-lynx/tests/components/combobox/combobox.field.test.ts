@@ -103,6 +103,12 @@ describe("A combobox's field on a phone", () => {
 		expect([phone.keyboard, isShown("popup")]).toEqual(["input", false]);
 	});
 
+	it("opens with a tap on Field.Label, for an input in the popup", async () => {
+		await drawField({ isInside: true });
+		await startPhone().tap(byId("field-label"));
+		expect([fieldState(), isShown("popup")]).toEqual(["focused", true]);
+	});
+
 	it.each([{ field: { disabled: true } }, { isGroupOff: true }])(
 		"is off with %o",
 		async (props) => {

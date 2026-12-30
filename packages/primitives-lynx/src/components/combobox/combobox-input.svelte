@@ -132,7 +132,7 @@
 			combobox.steps.requestOpen(false, createChangeEventDetails(REASONS.none, event));
 		}
 		// An input in the popup only searches: it is no part of the form around the combobox.
-		if (!insidePositioner && press !== "select" && press !== "block") form.requestSubmit(event);
+		if (!insidePositioner && press !== "select" && press !== "block") form.submitOnKey(event);
 	};
 	function ontap(event: LynxTouchEvent) {
 		if (disabled || !combobox.openOnInputClick) return;

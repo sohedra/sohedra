@@ -14,6 +14,8 @@ export class FocusLeave<T extends PlatformTypes = PlatformTypes> {
 	#due = false;
 	// Due, but the record hasn't settled: the watch decides once it has.
 	#waiting = $state(false);
+	/** Focus stayed in the group, on something that isn't the group's own. */
+	#stayed = false;
 
 	constructor(deps: FocusLeaveDeps<T>) {
 		this.#deps = deps;
@@ -25,6 +27,7 @@ export class FocusLeave<T extends PlatformTypes = PlatformTypes> {
 		this.#left = left;
 		this.#due = false;
 		this.#waiting = false;
+		this.#stayed = false;
 		this.#wait.start(0, () => {
 			this.#due = true;
 			this.#decide();
@@ -37,6 +40,7 @@ export class FocusLeave<T extends PlatformTypes = PlatformTypes> {
 		this.#left = null;
 		this.#due = false;
 		this.#waiting = false;
+		this.#stayed = false;
 	};
 
 	#decide(): void {
@@ -52,6 +56,9 @@ export class FocusLeave<T extends PlatformTypes = PlatformTypes> {
 		this.entered();
 		if (!this.#deps.inside(focus)) {
 			left();
+		} else if (this.#deps.follows) {
+			this.#left = left;
+			this.#stayed = true;
 		}
 	}
 
@@ -68,6 +75,21 @@ export class FocusLeave<T extends PlatformTypes = PlatformTypes> {
 					this.#decide();
 				}
 			},
+		);
+		const { focus, follows } = this.#deps;
+		if (!follows) {
+			return;
+		}
+		watch(
+			() => focus.element,
+			(element) => {
+				// A control that is disabled or goes leaves focus nowhere, which isn't the user leaving.
+				const isTaken = element === null && focus.settled;
+				if (this.#stayed && this.#left && !isTaken && follows()) {
+					this.blurred(this.#left);
+				}
+			},
+			{ lazy: true },
 		);
 	}
 }

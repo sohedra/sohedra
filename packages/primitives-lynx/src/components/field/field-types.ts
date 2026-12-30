@@ -103,13 +103,20 @@ export interface FieldRootProps extends SohedraComponentProps<
 	touched?: boolean | undefined;
 }
 
-/** The props of Field.Label. A press on it presses its control, or puts focus in a text field. */
+/**
+ * The props of Field.Label. A press on it presses its control, or gives a text field, a select or a
+ * combobox the focus. A phone focuses no trigger, so there it opens the popup.
+ */
 export interface FieldLabelProps extends SohedraComponentProps<
 	LynxElements["view"],
 	FieldLabelState
 > {}
 
-/** The props of Field.Control. Lynx has none of a browser's rules but `required`: use `validate`. */
+/**
+ * The props of Field.Control. Lynx has none of a browser's rules but `required`: use `validate`. For a
+ * text of several lines, `render` a `<textarea>` and give `confirm-type={undefined}`: a phone's key then
+ * starts a line in place of submitting the form.
+ */
 export interface FieldControlProps extends Omit<
 	SohedraComponentProps<LynxElements["input"], FieldControlState>,
 	"value" | "default-value"

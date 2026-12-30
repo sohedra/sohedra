@@ -1,4 +1,3 @@
-// The part contract, on Slider's parts.
 import { Slider } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 import SliderWrapper from "./fixtures/slider-wrapper.svelte";

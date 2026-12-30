@@ -224,6 +224,41 @@ describe("RadioGroupStore", () => {
 		expect(first).not.toHaveBeenCalled();
 	});
 
+	it("finds out that focus left it from an element that isn't a radio", () => {
+		const platform = createFakePlatform({ focusDelivery: "now" });
+		const group = fakeElement("group");
+		const { store } = setup({}, NULL_FIELD, NULL_FIELDSET, NULL_LABELABLE, platform);
+		store.setRootElement(group as object as Element);
+		const release = vi.fn();
+		moveFocus(platform, fakeElement("radio", group));
+		store.radioFocused(release);
+		moveFocus(platform, fakeElement("other", group));
+		store.radioBlurred();
+		platform.scheduler.advance(10);
+		expect(release).not.toHaveBeenCalled();
+		moveFocus(platform, fakeElement("outside"));
+		flushSync();
+		platform.scheduler.advance(10);
+		expect(release).toHaveBeenCalledOnce();
+	});
+
+	it("lets go of the field, untouched, when its focused radio takes focus along", () => {
+		const platform = createFakePlatform({ focusDelivery: "now" });
+		const setTouched = vi.fn();
+		const field = { ...NULL_FIELD, setTouched } as FieldRootView;
+		const { store } = setup({}, field, NULL_FIELDSET, NULL_LABELABLE, platform);
+		const release = vi.fn();
+		moveFocus(platform, fakeElement("radio"));
+		store.radioFocused(release);
+		flushSync();
+		expect(release).not.toHaveBeenCalled();
+		moveFocus(platform, null);
+		flushSync();
+		platform.scheduler.advance(10);
+		expect(release).toHaveBeenCalledOnce();
+		expect(setTouched).not.toHaveBeenCalled();
+	});
+
 	it("validates when focus leaves in onBlur mode", () => {
 		const commit = vi.fn(async () => {});
 		const field = { ...NULL_FIELD, validationMode: "onBlur", commit } as FieldRootView;

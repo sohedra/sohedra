@@ -4,7 +4,7 @@
   it, which takes the text.
 -->
 <script lang="ts">
-	import { bound, sohedraId, watch } from "@sohedra/primitives-core/foundation/kernel";
+	import { bound, REASONS, sohedraId, watch } from "@sohedra/primitives-core/foundation/kernel";
 	import { OTPFieldStore } from "@sohedra/primitives-core/otp-field";
 	import type { LynxElement, LynxElements } from "@sohedra/svelte-lynx";
 
@@ -126,7 +126,9 @@
 		void field.invoke("setValue", { value: otpField.value });
 	}
 	const oninput: LynxElements["input"]["oninput"] = (event) => {
-		if (!otpField.textEntry.fieldInput(event.detail.value, event)) showValue(event.currentTarget);
+		const { value, inputType } = event.detail;
+		const reason = inputType === "paste" ? REASONS.inputPaste : REASONS.inputChange;
+		if (!otpField.textEntry.fieldInput(value, event, reason)) showValue(event.currentTarget);
 	};
 	// A tap would put the caret between two characters that nobody sees.
 	const onselection: LynxElements["input"]["onselection"] = ({ currentTarget, detail }) => {
@@ -141,12 +143,15 @@
 	};
 	const onblur = () => {
 		record.props.onblur();
-		otpField.slotFocusOut({ prevented: false });
+		// A phone also takes the focus from a text field that was disabled, which touches no field.
+		if (!otpField.disabled) {
+			otpField.slotFocusOut({ prevented: false });
+		}
 	};
 	const attachField = (element: LynxElement) => {
 		input = element;
 		const release = attachInput(element);
-		// A field that is disabled or goes says no blur.
+		// The field's focused state goes with a disabled text field's, or with one that goes.
 		watch(
 			() => otpField.disabled,
 			() => () => otpField.setSlotFocused(otpField, false),
@@ -169,6 +174,8 @@
 		readonly={otpField.readOnly}
 		confirm-type={form.isNull ? "done" : "go"}
 		ignore-focus={false}
+		ios-auto-correct={false}
+		ios-spell-check={false}
 		accessibility-label={label}
 		style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0.01"
 		{oninput}
@@ -176,7 +183,7 @@
 		{onfocus}
 		{onblur}
 		onkeydown={isPhone() ? undefined : takeFieldKey}
-		onconfirm={form.requestSubmit}
+		onconfirm={form.submitOnKey}
 		{@attach attachField}
 	/>
 {/snippet}

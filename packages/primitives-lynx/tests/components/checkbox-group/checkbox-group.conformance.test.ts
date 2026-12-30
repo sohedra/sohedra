@@ -1,4 +1,3 @@
-// The part contract, on CheckboxGroup.
 import type { CheckboxGroupState } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 

@@ -9,9 +9,8 @@
 </script>
 
 <script lang="ts">
-	import { Portal } from "@sohedra/svelte-opentui";
-
 	import { Part } from "../../foundation/kernel/index.js";
+	import { PortalPopup } from "../../foundation/portal/index.js";
 	import { SelectRootContext } from "./select-context.js";
 	import type { SelectPortalProps } from "./select-types.js";
 
@@ -24,7 +23,7 @@
 </script>
 
 {#if select.portalMounted}
-	<Portal>
+	<PortalPopup>
 		<Part bind:ref state={STATE} user={rest} after={{ position: "absolute" }} />
-	</Portal>
+	</PortalPopup>
 {/if}

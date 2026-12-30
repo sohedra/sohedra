@@ -1,4 +1,3 @@
-// The part contract, on RadioGroup.
 import type { RadioGroupState } from "../../../src/index.js";
 import { describeConformance } from "../../conformance/conformance-part.js";
 

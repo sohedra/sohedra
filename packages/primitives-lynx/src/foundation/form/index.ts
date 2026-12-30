@@ -18,6 +18,8 @@ export {
 	FieldsetRootContext,
 	FormContext,
 	LabelableContext,
+	leaveFieldset,
+	useFieldsetButton,
 } from "./form-context.js";
 export { useFieldInput } from "./form-field-input.js";
 export { attachFocusTarget } from "./form-focus-target.js";

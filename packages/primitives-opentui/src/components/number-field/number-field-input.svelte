@@ -59,16 +59,27 @@
 		if (numberField.interactive) entry.change(text, platform.events.none(), NOT_PREVENTED);
 		if (input && input.value !== numberField.inputValue) input.value = numberField.inputValue;
 	}
+	function onBlur() {
+		// OpenTUI also blurs a text field that is gone, which commits nothing.
+		if (input) {
+			numberField.inputFocusOut(platform.events.none(), NOT_PREVENTED);
+		}
+	}
 	function onKeyDown(key: KeyEvent) {
-		if (!entry.keyDown(keyFactsOf(key), readTarget(), key)) return;
+		const source = { prevented: key.defaultPrevented };
+		if (!entry.keyDown(keyFactsOf(key), readTarget(), key, source)) return;
 		key.preventDefault();
 		key.stopPropagation();
 	}
 	function onPaste(event: PasteEvent) {
 		const pasted = new TextDecoder().decode(event.bytes);
-		const prevent = () => event.preventDefault();
-		const none = platform.events.none();
-		const caret = entry.clipboardPaste(pasted, readTarget(), none, NOT_PREVENTED, prevent);
+		const caret = entry.clipboardPaste(
+			pasted,
+			readTarget(),
+			platform.events.none(),
+			{ prevented: event.defaultPrevented },
+			() => event.preventDefault(),
+		);
 		if (caret === null || input === null) return;
 		// Writing the text puts the caret at its end: it goes back after what was pasted.
 		flushSync();
@@ -80,7 +91,10 @@
 		// OpenTUI hands the focused element a turn over nothing.
 		if (!event.scroll || !isMouseOver(event)) return;
 		const [across, down] = TURNS[event.scroll.direction];
-		if (entry.wheel(across, down, modifiersOf(event), event)) event.preventDefault();
+		// What scrolls around the field would turn with it.
+		if (entry.wheel(across, down, modifiersOf(event), event)) {
+			event.stopPropagation();
+		}
 	}
 
 	const attachments = attachmentProps(
@@ -101,8 +115,8 @@
 		onPaste,
 		onMouseScroll,
 		onFocus: () => numberField.inputFocusIn(NOT_PREVENTED),
-		onBlur: () => numberField.inputFocusOut(platform.events.none(), NOT_PREVENTED),
-		onSubmit: () => form.requestSubmit(platform.events.none()),
+		onBlur,
+		onSubmit: () => form.submitOnKey(platform.events.none()),
 		...attachments,
 	});
 </script>

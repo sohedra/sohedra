@@ -102,7 +102,8 @@ export interface NumberFieldRootProps extends SohedraComponentProps<
 	defaultValue?: number | undefined;
 	/**
 	 * Whether to allow the user to scrub the input value with the mouse wheel while focused and
-	 * hovering over the input.
+	 * hovering over the input, on a desktop. A scroll-view around it scrolls too, and Lynx doesn't
+	 * tell which keys are held.
 	 * @default false
 	 */
 	allowWheelScrub?: boolean | undefined;
@@ -191,7 +192,7 @@ export interface NumberFieldScrubAreaProps extends SohedraComponentProps<
 	 */
 	direction?: "horizontal" | "vertical" | undefined;
 	/**
-	 * Determines how many pixels the finger must move before the value changes.
+	 * Determines how many pixels the finger or the mouse must move before the value changes.
 	 * A higher value will make scrubbing less sensitive.
 	 * @default 2
 	 */
