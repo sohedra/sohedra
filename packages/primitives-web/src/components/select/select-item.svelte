@@ -3,7 +3,7 @@
   An individual option in the select popup. Renders a `<div>` element.
 -->
 <script lang="ts">
-	import { REASONS, sohedraId } from "@sohedra/primitives-core/foundation/kernel";
+	import { sohedraId } from "@sohedra/primitives-core/foundation/kernel";
 	import { SelectItemStore } from "@sohedra/primitives-core/select";
 	import type {
 		KeyboardEventHandler,

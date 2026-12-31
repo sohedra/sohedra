@@ -32,10 +32,13 @@ const complex = html(
 );
 
 class Labeled {
-	constructor(
-		public value: string,
-		public label: string,
-	) {}
+	value: string;
+	label: string;
+
+	constructor(value: string, label: string) {
+		this.value = value;
+		this.label = label;
+	}
 }
 
 describe("Combobox.Value", () => {

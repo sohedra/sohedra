@@ -3,7 +3,7 @@
 // closing a scoped submenu; scopes submenu safePolygon pointer events to the parent menu with…
 
 import { MENU_PATIENT_CLICK_THRESHOLD as PATIENT_CLICK_THRESHOLD } from "@sohedra/primitives-core/menu";
-import testingUserEvent from "@testing-library/user-event";
+import { userEvent as testingUserEvent } from "@testing-library/user-event";
 import { flushSync } from "svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";

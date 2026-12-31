@@ -1,10 +1,11 @@
 import { describe, expect, it } from "@rstest/core";
 
 import { lynxKeyframes } from "../../src/shared/elements/keyframes.ts";
+import type { Keyframe } from "../../src/shared/elements/keyframes.ts";
 
 describe("Keyframes", () => {
 	it("get Lynx's style names, and are spread between those with an offset", () => {
-		const keyframes = [
+		const keyframes: Keyframe[] = [
 			{ marginLeft: "0px", easing: "ease-in", "--tone": 1 },
 			{ opacity: 0.5 },
 			{ opacity: 0.6, offset: 0.5 },
@@ -23,11 +24,16 @@ describe("Keyframes", () => {
 		const five = Array.from({ length: 5 }, () => ({ opacity: 1 }));
 		expect(Object.keys(lynxKeyframes(five))).toEqual(["0%", "25%", "50%", "75%", "100%"]);
 
-		const same = [{ opacity: 0 }, { opacity: 1, offset: 0 }, { color: "red", offset: 0 }, {}];
+		const same: Keyframe[] = [
+			{ opacity: 0 },
+			{ opacity: 1, offset: 0 },
+			{ color: "red", offset: 0 },
+			{},
+		];
 		expect(lynxKeyframes(same)["0%"]).toEqual({ opacity: 1, color: "red" });
 	});
 
-	it.each([[[]], [[{ opacity: 1 }]], [[{ offset: 1, opacity: 0 }, { opacity: 1 }]]])(
+	it.each<[Keyframe[]]>([[[]], [[{ opacity: 1 }]], [[{ offset: 1, opacity: 0 }, { opacity: 1 }]]])(
 		"are refused when there are fewer than two: %j",
 		(keyframes) => {
 			expect(() => lynxKeyframes(keyframes)).toThrow("at least two keyframes");

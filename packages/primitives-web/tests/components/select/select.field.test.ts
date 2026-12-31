@@ -2,7 +2,7 @@
 // into its popup, validation by keyboard and on submit, the Field's label, id, name and disabled
 // state reaching its parts, and a Form's errors and submission.
 
-import testingUserEvent from "@testing-library/user-event";
+import { userEvent as testingUserEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";

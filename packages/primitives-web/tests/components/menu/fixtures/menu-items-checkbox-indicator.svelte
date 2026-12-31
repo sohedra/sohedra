@@ -16,8 +16,7 @@
 </script>
 
 <div>
-	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-	{@html `<style>${css}</style>`}
+	<svelte:element this={"style"}>{css}</svelte:element>
 	<button type="button" onclick={() => (checked = false)}>Close</button>
 	<!-- The controlled `open`: the menu refuses to close. -->
 	<Menu.Root open modal={false} onOpenChange={(_, details) => details.cancel()}>

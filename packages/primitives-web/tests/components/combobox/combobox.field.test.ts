@@ -376,10 +376,13 @@ describe("Combobox.Root", () => {
 			// Class instances, so the shim's `$state` props don't proxy them and the value the field
 			// validates is the item itself.
 			class Country {
-				constructor(
-					readonly code: string,
-					readonly label: string,
-				) {}
+				readonly code: string;
+				readonly label: string;
+
+				constructor(code: string, label: string) {
+					this.code = code;
+					this.label = label;
+				}
 			}
 			const items = [new Country("US", "United States"), new Country("CA", "Canada")];
 			const validateSpy = vi.fn((value: unknown) => {

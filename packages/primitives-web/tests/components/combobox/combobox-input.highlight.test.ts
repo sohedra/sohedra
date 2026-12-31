@@ -78,10 +78,13 @@ describe("Combobox.Root", () => {
 		// Class instances, so the shim's `$state` props don't proxy them and a default value stays
 		// the same object as its item.
 		class Language {
-			constructor(
-				readonly id: string,
-				readonly value: string,
-			) {}
+			readonly id: string;
+			readonly value: string;
+
+			constructor(id: string, value: string) {
+				this.id = id;
+				this.value = value;
+			}
 		}
 
 		const languages = [

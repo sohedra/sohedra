@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Dialog, Popover } from "../../../../src/index.js";
+	import { Dialog, Popover } from "../../../../src/index.js";
 	import type { MenuPageProps } from "../../../kit/kit-menu.js";
 	import MenuPage from "./menu-page.svelte";
 

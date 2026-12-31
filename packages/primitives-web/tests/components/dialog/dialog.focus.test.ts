@@ -3,7 +3,7 @@
 // and a dialog opened with an unrelated popover: which is hidden, which press closes which.
 
 import { REASONS } from "@sohedra/primitives-core/foundation/kernel";
-import testingUserEvent from "@testing-library/user-event";
+import { userEvent as testingUserEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";

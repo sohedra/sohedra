@@ -216,7 +216,7 @@
 	},
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json && node scripts/vendor/copy.ts",
-		"check": "tsc -p tsconfig.json --noEmit",
+		"check": "tsc",
 		"generate": "node scripts/types/write.ts",
 		"feature-table": "node scripts/feature-table/make-table.ts --out scripts/feature-table",
 		"test": "rstest",

@@ -74,10 +74,12 @@ on its own renderer, which is what an SSH server needs.
 
 ### TypeScript and editor setup
 
-Install `@types/node` and add this to `tsconfig.json`:
+Install `@types/node` and `@sveltejs/ts-content-mapper`, with which TypeScript reads `.svelte`
+files, and add this to `tsconfig.json`:
 
 ```json
 {
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
   "svelteOptions": { "namespace": "svelteOpenTUI" },
   "compilerOptions": {
     "target": "ES2023",

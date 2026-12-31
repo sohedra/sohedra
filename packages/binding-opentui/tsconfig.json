@@ -1,20 +1,5 @@
 {
-	"compilerOptions": {
-		"target": "ES2023",
-		"lib": ["ES2023"],
-		"module": "ESNext",
-		"moduleResolution": "bundler",
-		"types": ["node"],
-		"allowImportingTsExtensions": true,
-		"noEmit": true,
-		"strict": true,
-		"noUncheckedIndexedAccess": true,
-		"isolatedModules": true,
-		"isolatedDeclarations": true,
-		"declaration": true,
-		"verbatimModuleSyntax": true,
-		"erasableSyntaxOnly": true,
-		"skipLibCheck": true
-	},
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": { "types": ["node"] },
 	"include": ["src", "types", "tests", "vitest.config.ts"]
 }

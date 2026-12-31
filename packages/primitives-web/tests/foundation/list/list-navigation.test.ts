@@ -2,7 +2,7 @@
 // focused trigger clearing it), then through a Menu and a ContextMenu: hidden items, a nested
 // list's close key, a context trigger that arrows don't open, a hover focus left before it lands.
 
-import testingUserEvent from "@testing-library/user-event";
+import { userEvent as testingUserEvent } from "@testing-library/user-event";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vitest/browser";

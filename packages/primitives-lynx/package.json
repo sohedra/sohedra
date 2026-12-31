@@ -407,7 +407,7 @@
 		"dev": "svelte-package -i src --watch",
 		"build": "pnpm run prepack",
 		"prepack": "svelte-package -i src && publint",
-		"check": "svelte-check --tsconfig ./tsconfig.json && svelte-check --tsconfig ./tsconfig.tests.json",
+		"check": "svelte-check --tsconfig ./tsconfig.json && svelte-check --tsconfig ./tests/tsconfig.json",
 		"test": "vitest run",
 		"test:async": "vitest run --mode async"
 	},
