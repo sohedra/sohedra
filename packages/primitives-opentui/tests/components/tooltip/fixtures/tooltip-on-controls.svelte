@@ -10,10 +10,9 @@
 
 {#snippet tip(name: string)}
 	<Tooltip.Portal>
-		<Tooltip.Positioner side="right"
-			><Tooltip.Popup id={`tip ${name}`}><text>About {name}</text></Tooltip.Popup
-			></Tooltip.Positioner
-		>
+		<Tooltip.Positioner side="right">
+			<Tooltip.Popup id={`tip ${name}`}><text>About {name}</text></Tooltip.Popup>
+		</Tooltip.Positioner>
 	</Tooltip.Portal>
 {/snippet}
 
@@ -28,8 +27,10 @@
 						id="save"
 						disabled
 						focusableWhenDisabled={focusable}
-						onPress={() => void log.push("save")}><text>Save</text></Toolbar.Button
+						onPress={() => void log.push("save")}
 					>
+						<text>Save</text>
+					</Toolbar.Button>
 				{/snippet}
 			</Tooltip.Trigger>
 			{@render tip("save")}
@@ -48,9 +49,9 @@
 						<Tooltip.Root onOpenChange={told("apply tip")}>
 							<Tooltip.Trigger delay={0}>
 								{#snippet render({ props })}
-									<Button {...props} id="apply" onPress={() => void log.push("apply")}
-										><text>Apply</text></Button
-									>
+									<Button {...props} id="apply" onPress={() => void log.push("apply")}>
+										<text>Apply</text>
+									</Button>
 								{/snippet}
 							</Tooltip.Trigger>
 							{@render tip("apply")}
@@ -78,7 +79,9 @@
 			</Tooltip.Trigger>
 			<Menu.Portal>
 				<Menu.Positioner align="start">
-					<Menu.Popup id="orders"><Menu.Item id="name"><text>Name</text></Menu.Item></Menu.Popup>
+					<Menu.Popup id="orders">
+						<Menu.Item id="name"><text>Name</text></Menu.Item>
+					</Menu.Popup>
 				</Menu.Positioner>
 			</Menu.Portal>
 		</Menu.Root>

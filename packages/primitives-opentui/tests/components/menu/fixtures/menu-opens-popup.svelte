@@ -59,10 +59,9 @@
 		<Menu.Portal>
 			<Menu.Positioner align="start">
 				<Menu.Popup id="popup">
-					<Menu.Item id="item Rename" closeOnClick={!isInside} onPress={() => (open = true)}
-						><text>Rename</text>
-						{#if isInside && isInItem}{@render panel()}{/if}</Menu.Item
-					>
+					<Menu.Item id="item Rename" closeOnClick={!isInside} onPress={() => (open = true)}>
+						<text>Rename</text> {#if isInside && isInItem}{@render panel()}{/if}
+					</Menu.Item>
 					<Menu.Item id="item Delete"><text>Delete</text></Menu.Item>
 					{#if isInside && !isInItem}{@render panel()}{/if}
 				</Menu.Popup>

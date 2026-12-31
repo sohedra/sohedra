@@ -11,9 +11,9 @@
 	<Popover.Root defaultOpen>
 		<Popover.Trigger><text>Open</text></Popover.Trigger>
 		<Popover.Portal>
-			<Popover.Positioner
-				><Popover.Popup><text {@attach fail}>content</text></Popover.Popup></Popover.Positioner
-			>
+			<Popover.Positioner>
+				<Popover.Popup><text {@attach fail}>content</text></Popover.Popup>
+			</Popover.Positioner>
 		</Popover.Portal>
 	</Popover.Root>
 	{#snippet failed(error)}<text>caught: {(error as Error).message.split("\n")[0]}</text>{/snippet}

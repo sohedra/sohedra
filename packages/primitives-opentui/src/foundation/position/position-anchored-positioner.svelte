@@ -166,10 +166,9 @@
 	{/if}
 {/snippet}
 
-{#if backdrop && view.open}<PopupInternalBackdrop
-		cutout={backdropCutout}
-		onMouseDown={onBackdropPress}
-	/>{/if}
+{#if backdrop && view.open}
+	<PopupInternalBackdrop cutout={backdropCutout} onMouseDown={onBackdropPress} />
+{/if}
 <Part
 	bind:ref
 	state={stateOf(positioner)}

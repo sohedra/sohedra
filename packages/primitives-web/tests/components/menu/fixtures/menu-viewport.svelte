@@ -68,8 +68,10 @@
 						id={trigger.id}
 						payload={trigger.payload}
 						data-testid={trigger.testId}
-						style={trigger.style}>{trigger.text}</Menu.Trigger
+						style={trigger.style}
 					>
+						{trigger.text}
+					</Menu.Trigger>
 				{/each}
 				<Menu.Portal {...portal}>
 					<Menu.Positioner {...positioner}>

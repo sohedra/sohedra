@@ -53,9 +53,9 @@
 {/snippet}
 
 <box width="100%" height="100%">
-	<box id="summary" bind:this={summary} position="absolute" left={2} top={1}
-		><text>Summary</text></box
-	>
+	<box id="summary" bind:this={summary} position="absolute" left={2} top={1}>
+		<text>Summary</text>
+	</box>
 	<DirectionProvider {direction}>
 		<Select.Root {...root}>
 			{#if hasTrigger}
@@ -70,12 +70,16 @@
 					{#snippet children({ state })}
 						<Select.Popup id="popup" width={8}>
 							<text id="place" flexShrink={0}>{state.side.replace("inline", "i")}</text>
-							{#if hasList}<Select.List id="list">{@render plans()}</Select.List
-								>{:else}{@render plans()}{/if}
+							{#if hasList}
+								<Select.List id="list">{@render plans()}</Select.List>
+							{:else}
+								{@render plans()}
+							{/if}
 							{#if arrow}
 								<Select.Arrow id="arrow" width={1} height={1}>
-									{#snippet children({ state: at })}<text>{at.uncentered ? "x" : "^"}</text
-										>{/snippet}
+									{#snippet children({ state: at })}
+										<text>{at.uncentered ? "x" : "^"}</text>
+									{/snippet}
 								</Select.Arrow>
 							{/if}
 						</Select.Popup>

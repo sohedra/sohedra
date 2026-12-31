@@ -21,8 +21,10 @@
 				onclick={() => {
 					removed = true;
 					open = false;
-				}}>remove</button
+				}}
 			>
+				remove
+			</button>
 		</Dialog.Popup>
 	</Dialog.Portal>
 </Dialog.Root>

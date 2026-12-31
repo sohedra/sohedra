@@ -10,7 +10,9 @@
 			<Menu.Trigger id={`trigger ${index}`} openOnHover><text>Menu {index}</text></Menu.Trigger>
 			<Menu.Portal keepMounted>
 				<Menu.Positioner>
-					<Menu.Popup id={`popup ${index}`}><Menu.Item><text>Copy</text></Menu.Item></Menu.Popup>
+					<Menu.Popup id={`popup ${index}`}>
+						<Menu.Item><text>Copy</text></Menu.Item>
+					</Menu.Popup>
 				</Menu.Positioner>
 			</Menu.Portal>
 		</Menu.Root>

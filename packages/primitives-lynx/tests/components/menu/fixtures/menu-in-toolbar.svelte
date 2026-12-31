@@ -21,8 +21,10 @@
 								class="item"
 								label={side}
 								data-testid={side}
-								ontap={() => void log.push(side)}><text>{side}</text></Menu.Item
+								ontap={() => void log.push(side)}
 							>
+								<text>{side}</text>
+							</Menu.Item>
 						{/each}
 					</Menu.Popup>
 				</Menu.Positioner>

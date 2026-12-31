@@ -13,7 +13,9 @@
 	const plan = choosePlan.fields.plan.as("select");
 </script>
 
-<svelte:head><title>Select reset</title></svelte:head>
+<svelte:head>
+	<title>Select reset</title>
+</svelte:head>
 
 <Form {...choosePlan} aria-label="Plan">
 	<Field.Root class="field" name={plan.name}>

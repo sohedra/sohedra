@@ -70,8 +70,10 @@
 						id={trigger.id}
 						payload={trigger.payload}
 						data-testid={trigger.testId}
-						style={trigger.style}>{trigger.text}</PreviewCard.Trigger
+						style={trigger.style}
 					>
+						{trigger.text}
+					</PreviewCard.Trigger>
 				{/each}
 				<PreviewCard.Portal {...portal}>
 					<PreviewCard.Positioner {...positioner}>

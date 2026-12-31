@@ -36,9 +36,9 @@
 </script>
 
 <Toast.Provider toastManager={manager}>
-	<Button bind:ref={button} id="copy" position="absolute" {top} left={12} width={9} onPress={copy}
-		><text>Copy</text></Button
-	>
+	<Button bind:ref={button} id="copy" position="absolute" {top} left={12} width={9} onPress={copy}>
+		<text>Copy</text>
+	</Button>
 	<Toast.Portal>
 		<Toast.Viewport><ToastAnchoredList {own} /></Toast.Viewport>
 	</Toast.Portal>

@@ -45,8 +45,10 @@
 				onPressedChange={(next, details) => {
 					says("bold")(next, details);
 					rest.onPressedChange?.(next, details);
-				}}>Bold</AppToggle
+				}}
 			>
+				Bold
+			</AppToggle>
 			<Popover.Root defaultOpen>
 				<Popover.Portal>
 					<Popover.Positioner>

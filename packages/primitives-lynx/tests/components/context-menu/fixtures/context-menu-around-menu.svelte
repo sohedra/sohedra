@@ -13,19 +13,21 @@
 				<Menu.Portal>
 					<Menu.Positioner>
 						<Menu.Popup data-testid="popup">
-							<Menu.Item label="Open" data-testid="Open" ontap={() => void log.push("Open")}
-								><text>Open</text></Menu.Item
-							>
+							<Menu.Item label="Open" data-testid="Open" ontap={() => void log.push("Open")}>
+								<text>Open</text>
+							</Menu.Item>
 							<Menu.CheckboxItem
 								closeOnClick
 								label="Wrap"
 								data-testid="Wrap"
-								onCheckedChange={() => void log.push("Wrap")}><text>Wrap</text></Menu.CheckboxItem
+								onCheckedChange={() => void log.push("Wrap")}
 							>
+								<text>Wrap</text>
+							</Menu.CheckboxItem>
 							<Menu.RadioGroup onValueChange={() => void log.push("Large")}>
-								<Menu.RadioItem closeOnClick label="Large" value="large" data-testid="Large"
-									><text>Large</text></Menu.RadioItem
-								>
+								<Menu.RadioItem closeOnClick label="Large" value="large" data-testid="Large">
+									<text>Large</text>
+								</Menu.RadioItem>
 							</Menu.RadioGroup>
 							<Menu.SubmenuRoot defaultOpen>
 								<Menu.SubmenuTrigger label="Recent"><text>Recent</text></Menu.SubmenuTrigger>
@@ -35,8 +37,10 @@
 											<Menu.Item
 												label="notes"
 												data-testid="notes"
-												ontap={() => void log.push("notes")}><text>notes</text></Menu.Item
+												ontap={() => void log.push("notes")}
 											>
+												<text>notes</text>
+											</Menu.Item>
 										</Menu.Popup>
 									</Menu.Positioner>
 								</Menu.Portal>

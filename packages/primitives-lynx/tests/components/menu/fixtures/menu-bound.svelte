@@ -72,9 +72,9 @@
 					</Menu.RadioGroup>
 					<Menu.FilterProvider bind:value={guest}>
 						<Menu.SubmenuRoot bind:open={isInviting}>
-							<Menu.SubmenuTrigger class="item" label="Invite" data-testid="Invite"
-								><text>Invite</text></Menu.SubmenuTrigger
-							>
+							<Menu.SubmenuTrigger class="item" label="Invite" data-testid="Invite">
+								<text>Invite</text>
+							</Menu.SubmenuTrigger>
 							<Menu.Portal>
 								<Menu.Positioner>
 									<Menu.Popup data-testid="Invite popup">

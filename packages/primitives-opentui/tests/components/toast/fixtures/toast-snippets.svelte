@@ -41,9 +41,9 @@
 			<Toast.Action id="action" {disabled} onPress={() => void log.push("action")}>
 				{#snippet children({ state })}<text>Retry {state.type}</text>{/snippet}
 			</Toast.Action>
-			<Toast.Close id="close" {disabled} onPress={() => void log.push("close")}
-				><text>x</text></Toast.Close
-			>
+			<Toast.Close id="close" {disabled} onPress={() => void log.push("close")}>
+				<text>x</text>
+			</Toast.Close>
 		</Toast.Root>
 	</Toast.Viewport>
 	<Button id="page"><text>Page</text></Button>

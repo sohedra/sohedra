@@ -34,8 +34,9 @@
 	<Popover.Trigger
 		data-testid="anchor"
 		style="position: fixed; left: 20px; top: {anchorTop}px; width: 100px; height: 20px; padding: 0; border: 0;"
-		>anchor</Popover.Trigger
 	>
+		anchor
+	</Popover.Trigger>
 	<Popover.Portal>
 		<Popover.Positioner data-testid="positioner" side="bottom" {...positionerProps}>
 			<Popover.Popup

@@ -39,9 +39,9 @@
 </script>
 
 {#if detached}
-	<Popover.Trigger {handle} id="trigger-1" style="width: 100px; height: 100px"
-		>Trigger</Popover.Trigger
-	>
+	<Popover.Trigger {handle} id="trigger-1" style="width: 100px; height: 100px">
+		Trigger
+	</Popover.Trigger>
 {/if}
 <Popover.Root
 	bind:open

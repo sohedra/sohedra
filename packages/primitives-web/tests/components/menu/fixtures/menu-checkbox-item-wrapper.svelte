@@ -11,9 +11,9 @@
 	<Menu.Portal>
 		<Menu.Positioner>
 			<Menu.Popup>
-				<Menu.CheckboxItem checked={partProps.checked === true}
-					>{@render children()}</Menu.CheckboxItem
-				>
+				<Menu.CheckboxItem checked={partProps.checked === true}>
+					{@render children()}
+				</Menu.CheckboxItem>
 			</Menu.Popup>
 		</Menu.Positioner>
 	</Menu.Portal>

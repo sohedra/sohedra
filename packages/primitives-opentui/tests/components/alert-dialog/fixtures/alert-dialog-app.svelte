@@ -30,13 +30,13 @@
 	<AlertDialog.Popup id="popup" top={cover === "viewport" ? undefined : 6} border>
 		{#snippet children({ state })}
 			<AlertDialog.Title><text>Delete {file ?? "it"}?</text></AlertDialog.Title>
-			<AlertDialog.Description
-				><text>{state.nested ? "In a dialog" : "For good"}</text></AlertDialog.Description
-			>
+			<AlertDialog.Description>
+				<text>{state.nested ? "In a dialog" : "For good"}</text>
+			</AlertDialog.Description>
 			<AlertDialog.Close id="keep"><text>Keep</text></AlertDialog.Close>
-			<Button id="delete" onPress={() => void log.push(`delete ${file}`)}
-				><text>Delete</text></Button
-			>
+			<Button id="delete" onPress={() => void log.push(`delete ${file}`)}>
+				<text>Delete</text>
+			</Button>
 		{/snippet}
 	</AlertDialog.Popup>
 {/snippet}
@@ -60,16 +60,16 @@
 			<AlertDialog.Portal>
 				{#if cover === "backdrop"}<AlertDialog.Backdrop id="backdrop" />{/if}
 				{#if cover === "viewport"}
-					<AlertDialog.Viewport id="viewport" alignItems="center" justifyContent="center"
-						>{@render panel(payload)}</AlertDialog.Viewport
-					>
+					<AlertDialog.Viewport id="viewport" alignItems="center" justifyContent="center">
+						{@render panel(payload)}
+					</AlertDialog.Viewport>
 				{:else}
 					{@render panel(payload)}
 				{/if}
 			</AlertDialog.Portal>
 		{/snippet}
 	</AlertDialog.Root>
-	<Button id="after" marginTop={12} onPress={() => void log.push("after")}
-		><text>After</text></Button
-	>
+	<Button id="after" marginTop={12} onPress={() => void log.push("after")}>
+		<text>After</text>
+	</Button>
 </box>

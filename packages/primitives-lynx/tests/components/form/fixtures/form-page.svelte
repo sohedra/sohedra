@@ -91,9 +91,9 @@
 					<Switch.Root data-testid="terms" required onCheckedChange={onValueChange}>
 						<Switch.Thumb />
 					</Switch.Root>
-					<Field.Error data-testid="terms-missing" match="valueMissing"
-						>Accept the terms</Field.Error
-					>
+					<Field.Error data-testid="terms-missing" match="valueMissing">
+						Accept the terms
+					</Field.Error>
 				</Field.Root>
 			{:else}
 				<Field.Root {...place("note")} name={undefined}>

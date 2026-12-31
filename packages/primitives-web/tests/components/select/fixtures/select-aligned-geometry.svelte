@@ -90,9 +90,9 @@
 	<Select.Portal>
 		<Select.Positioner data-testid="positioner" {@attach rect(10, 0, 108, positionerHeight)}>
 			{#if popupScroller}
-				<Select.Popup data-testid="popup" style="max-height: {popupMaxHeight}" {@attach scroller}
-					>{@render items()}</Select.Popup
-				>
+				<Select.Popup data-testid="popup" style="max-height: {popupMaxHeight}" {@attach scroller}>
+					{@render items()}
+				</Select.Popup>
 			{:else}
 				<Select.Popup data-testid="popup" style="max-height: {popupMaxHeight}">
 					<Select.List data-testid="list" {@attach scroller}>{@render items()}</Select.List>
@@ -105,7 +105,7 @@
 {#if uncontrolledOpen}
 	<Select.Root defaultOpen defaultValue="selected">{@render content()}</Select.Root>
 {:else}
-	<Select.Root bind:open={() => true, () => {}} defaultValue="selected"
-		>{@render content()}</Select.Root
-	>
+	<Select.Root bind:open={() => true, () => {}} defaultValue="selected">
+		{@render content()}
+	</Select.Root>
 {/if}

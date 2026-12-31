@@ -48,12 +48,12 @@
 					{/if}
 					<Field.Error data-testid="error" />
 					<Field.Error data-testid="missing" match="valueMissing">Enter it</Field.Error>
-					<text data-testid="state"
-						>{["touched", "dirty", "filled", "focused"]
+					<text data-testid="state">
+						{["touched", "dirty", "filled", "focused"]
 							.filter((name) => state[name as keyof typeof state])
 							.concat(state.valid === false ? "invalid" : state.valid ? "valid" : [])
-							.join(" ")}</text
-					>
+							.join(" ")}
+					</text>
 				{/snippet}
 			</Field.Root>
 		</Fieldset.Root>

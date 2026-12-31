@@ -39,8 +39,10 @@
 					<Menu.Item
 						onclick={() => {
 							renameRequested = true;
-						}}>Rename</Menu.Item
+						}}
 					>
+						Rename
+					</Menu.Item>
 				</Menu.Popup>
 			</Menu.Positioner>
 		</Menu.Portal>

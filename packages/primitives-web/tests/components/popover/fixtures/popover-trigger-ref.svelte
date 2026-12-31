@@ -21,8 +21,10 @@
 			onRef(element ?? null);
 			ref = element ?? null;
 		}
-	}>Trigger</Popover.Trigger
+	}
 >
+	Trigger
+</Popover.Trigger>
 <Popover.Root {handle}>
 	<Popover.Portal>
 		<Popover.Positioner>

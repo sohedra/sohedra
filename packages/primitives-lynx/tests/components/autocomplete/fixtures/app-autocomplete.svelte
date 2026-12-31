@@ -108,8 +108,10 @@
 													class="item"
 													value={tag}
 													data-testid={name(tag)}
-													{...item}><text>{name(tag)}</text></Autocomplete.Item
+													{...item}
 												>
+													<text>{name(tag)}</text>
+												</Autocomplete.Item>
 											{/snippet}
 										</Autocomplete.Collection>
 									</Autocomplete.List>
@@ -117,12 +119,12 @@
 							</Autocomplete.Positioner>
 						</Autocomplete.Portal>
 					</Autocomplete.Root>
-					<text data-testid="state"
-						>{["touched", "dirty", "filled", "focused"]
+					<text data-testid="state">
+						{["touched", "dirty", "filled", "focused"]
 							.filter((each) => state[each as keyof typeof state])
 							.concat(state.valid === false ? "invalid" : state.valid ? "valid" : [])
-							.join(" ")}</text
-					>
+							.join(" ")}
+					</text>
 					<Field.Error data-testid="error" />
 				{/snippet}
 			</Field.Root>

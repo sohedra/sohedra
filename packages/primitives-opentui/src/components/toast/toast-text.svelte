@@ -19,6 +19,8 @@
 	const content = $derived(value as ToastContentValue);
 </script>
 
-{#if typeof content === "function"}{@render content()}{:else if content != null}{#if isInText}{content}{:else}<text
-			>{content}</text
-		>{/if}{/if}
+{#if typeof content === "function"}
+	{@render content()}
+{:else if content != null}
+	{#if isInText}{content}{:else}<text>{content}</text>{/if}
+{/if}

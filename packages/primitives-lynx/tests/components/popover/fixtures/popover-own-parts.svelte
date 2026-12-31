@@ -29,9 +29,9 @@
 						</Popover.Close>
 						<Popover.Close class="row" data-testid="row">
 							<text>Close, or</text>
-							<Button data-testid="undo" oncatchtap={() => void log.push("undo")}
-								><text>Undo</text></Button
-							>
+							<Button data-testid="undo" oncatchtap={() => void log.push("undo")}>
+								<text>Undo</text>
+							</Button>
 						</Popover.Close>
 					</Popover.Popup>
 				{/snippet}

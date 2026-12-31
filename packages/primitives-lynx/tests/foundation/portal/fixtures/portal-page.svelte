@@ -5,7 +5,9 @@
 	let { style, mounted = true }: { style?: string; mounted?: boolean } = $props();
 </script>
 
-{#snippet children()}<view><text>Popup</text></view>{/snippet}
+{#snippet children()}
+	<view><text>Popup</text></view>
+{/snippet}
 
 <view>
 	<PortalPopup

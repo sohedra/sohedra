@@ -70,14 +70,14 @@
 
 {#snippet card()}
 	{#snippet content()}
-		<PreviewCard.Trigger delay={0} data-testid="trigger" style={triggerStyle} {...trigger}
-			>{TEXT}</PreviewCard.Trigger
-		>
+		<PreviewCard.Trigger delay={0} data-testid="trigger" style={triggerStyle} {...trigger}>
+			{TEXT}
+		</PreviewCard.Trigger>
 		<PreviewCard.Portal {keepMounted}>
 			<PreviewCard.Positioner data-testid="positioner" side="bottom" sideOffset={5} {...positioner}>
-				<PreviewCard.Popup style="width: 80px; height: 40px" {...popup}
-					>Preview Content</PreviewCard.Popup
-				>
+				<PreviewCard.Popup style="width: 80px; height: 40px" {...popup}>
+					Preview Content
+				</PreviewCard.Popup>
 			</PreviewCard.Positioner>
 		</PreviewCard.Portal>
 	{/snippet}
@@ -98,8 +98,10 @@
 				onclick={() => {
 					triggerId = "trigger";
 					open = true;
-				}}>Open</button
+				}}
 			>
+				Open
+			</button>
 			<button type="button" onclick={() => (open = false)}>Close</button>
 		{/if}
 	</div>

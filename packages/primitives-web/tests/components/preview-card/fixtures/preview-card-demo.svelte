@@ -68,9 +68,9 @@
 
 {#snippet triggers()}
 	{#if showTrigger}
-		<PreviewCard.Trigger data-testid="trigger" {handle} {...triggerProps}
-			>{trigger}</PreviewCard.Trigger
-		>
+		<PreviewCard.Trigger data-testid="trigger" {handle} {...triggerProps}>
+			{trigger}
+		</PreviewCard.Trigger>
 		{#if variant === "multiple"}
 			<PreviewCard.Trigger data-testid="trigger-2" {handle}>Toggle another</PreviewCard.Trigger>
 		{/if}

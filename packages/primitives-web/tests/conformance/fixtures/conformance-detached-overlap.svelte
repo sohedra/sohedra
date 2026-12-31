@@ -49,9 +49,9 @@
 {/snippet}
 
 {#each [1, 2] as number (number)}
-	<Trigger {...triggerProps} {handle} id={`trigger-${number}`} data-testid={`trigger-${number}`}
-		>{`Trigger ${number}`}</Trigger
-	>
+	<Trigger {...triggerProps} {handle} id={`trigger-${number}`} data-testid={`trigger-${number}`}>
+		{`Trigger ${number}`}
+	</Trigger>
 {/each}
 {#if phase === "outgoing" || phase === "overlap"}
 	{@render root("outgoing")}

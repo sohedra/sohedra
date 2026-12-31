@@ -61,9 +61,9 @@
 		{/if}
 		{#each errors as error, index (index)}
 			{#if error.text !== undefined}
-				<Field.Error data-testid={error.testid ?? "error"} match={error.match}
-					>{error.text}</Field.Error
-				>
+				<Field.Error data-testid={error.testid ?? "error"} match={error.match}>
+					{error.text}
+				</Field.Error>
 			{:else}
 				<Field.Error data-testid={error.testid ?? "error"} match={error.match} />
 			{/if}

@@ -62,8 +62,10 @@
 				<Tooltip.Trigger
 					data-testid="inner-trigger"
 					render={innerElement === "div" ? innerDiv : undefined}
-					{...innerTriggerProps}>Inner</Tooltip.Trigger
+					{...innerTriggerProps}
 				>
+					Inner
+				</Tooltip.Trigger>
 				{#if innerPortal}
 					<Tooltip.Portal>
 						<Tooltip.Positioner>

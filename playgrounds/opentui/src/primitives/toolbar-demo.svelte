@@ -9,14 +9,15 @@
 </script>
 
 <Toolbar.Root gap={2}>
-	<Toolbar.Button onPress={() => (last = "Undo")} {@attach showFocus}
-		><text>Undo</text></Toolbar.Button
-	>
+	<Toolbar.Button onPress={() => (last = "Undo")} {@attach showFocus}>
+		<text>Undo</text>
+	</Toolbar.Button>
 	<ToggleGroup gap={1}>
 		{#each ["B", "I"] as style (style)}
 			<Toggle value={style} {@attach showFocus}>
-				{#snippet children({ state })}<text>{state.pressed ? `[${style}]` : ` ${style} `}</text
-					>{/snippet}
+				{#snippet children({ state })}
+					<text>{state.pressed ? `[${style}]` : ` ${style} `}</text>
+				{/snippet}
 			</Toggle>
 		{/each}
 	</ToggleGroup>

@@ -8,9 +8,9 @@
 	<Select.Root>
 		<Select.Label class="label">
 			<text>Paper</text>
-			<Button class="help" data-testid="help" ontap={() => (asked += 1)}
-				><text>Asked {asked} times</text></Button
-			>
+			<Button class="help" data-testid="help" ontap={() => (asked += 1)}>
+				<text>Asked {asked} times</text>
+			</Button>
 		</Select.Label>
 		<Select.Trigger data-testid="trigger"><Select.Value placeholder="A4" /></Select.Trigger>
 	</Select.Root>

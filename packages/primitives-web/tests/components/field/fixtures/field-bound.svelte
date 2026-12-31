@@ -79,6 +79,6 @@
 <button type="button" onclick={() => (value = null)}>null</button>
 <button type="button" onclick={() => (value = undefined)}>undefined</button>
 <button type="button" onclick={() => (mounted = !mounted)}>toggle</button>
-<output data-testid="value"
-	>{json && value !== undefined ? JSON.stringify(value) : String(value)}</output
->
+<output data-testid="value">
+	{json && value !== undefined ? JSON.stringify(value) : String(value)}
+</output>

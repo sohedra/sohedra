@@ -51,8 +51,9 @@
 									<text>wrap{tell("CheckboxItem", item)}</text>
 									<Menu.CheckboxItemIndicator id="mark wrap" {keepMounted}>
 										{#snippet children({ state: mark })}
-											<text>{tell("CheckboxItemIndicator", mark)}{mark.checked ? "on" : "off"}</text
-											>
+											<text>
+												{tell("CheckboxItemIndicator", mark)}{mark.checked ? "on" : "off"}
+											</text>
 										{/snippet}
 									</Menu.CheckboxItemIndicator>
 								{/snippet}
@@ -65,9 +66,9 @@
 											<text>light{tell("RadioItem", item)}</text>
 											<Menu.RadioItemIndicator id="mark light" {keepMounted}>
 												{#snippet children({ state: mark })}
-													<text
-														>{tell("RadioItemIndicator", mark)}{mark.checked ? "on" : "off"}</text
-													>
+													<text>
+														{tell("RadioItemIndicator", mark)}{mark.checked ? "on" : "off"}
+													</text>
 												{/snippet}
 											</Menu.RadioItemIndicator>
 										{/snippet}

@@ -123,9 +123,9 @@
 			>
 				{#snippet children({ payload })}
 					{#if hasTrigger}
-						<Popover.Trigger class="button" data-testid="trigger" payload="report.pdf" {...trigger}
-							><text>Share</text></Popover.Trigger
-						>
+						<Popover.Trigger class="button" data-testid="trigger" payload="report.pdf" {...trigger}>
+							<text>Share</text>
+						</Popover.Trigger>
 					{/if}
 					<Popover.Portal data-testid="portal" {keepMounted}>
 						{#if hasBackdrop}
@@ -134,20 +134,22 @@
 						<Popover.Positioner data-testid="positioner" {...positioner}>
 							<Popover.Popup class="popup" data-testid="popup" {...popup}>
 								<Popover.Arrow class="arrow" data-testid="arrow" {...arrow} />
-								<Popover.Title data-testid="title" {...title}
-									><text class="title">Share {payload ?? "nothing"}</text></Popover.Title
-								>
-								<Popover.Description data-testid="description"
-									><text>Anyone with the link can read it.</text></Popover.Description
-								>
+								<Popover.Title data-testid="title" {...title}>
+									<text class="title">Share {payload ?? "nothing"}</text>
+								</Popover.Title>
+								<Popover.Description data-testid="description">
+									<text>Anyone with the link can read it.</text>
+								</Popover.Description>
 								{#if hasField}
 									<Input class="field" data-testid="field" placeholder="Email" bind:ref={field} />
 								{/if}
 								<AppButton
 									data-testid="copy"
 									disabled={isCopyOff}
-									ontap={() => void log.push("copy")}>Copy link</AppButton
+									ontap={() => void log.push("copy")}
 								>
+									Copy link
+								</AppButton>
 								{#if hasNested}
 									<Popover.Root
 										onOpenChange={(open, details) => {
@@ -161,17 +163,17 @@
 										<Popover.Portal>
 											<Popover.Backdrop data-testid="help-backdrop" />
 											<Popover.Positioner side="right">
-												<Popover.Popup data-testid="help"
-													><text data-testid="help-text">They need no account.</text></Popover.Popup
-												>
+												<Popover.Popup data-testid="help">
+													<text data-testid="help-text">They need no account.</text>
+												</Popover.Popup>
 											</Popover.Positioner>
 										</Popover.Portal>
 									</Popover.Root>
 								{/if}
 								{#if hasClose}
-									<Popover.Close class="button" data-testid="done" {...close}
-										><text>Done</text></Popover.Close
-									>
+									<Popover.Close class="button" data-testid="done" {...close}>
+										<text>Done</text>
+									</Popover.Close>
 								{/if}
 							</Popover.Popup>
 						</Popover.Positioner>
@@ -179,9 +181,9 @@
 				{/snippet}
 			</Popover.Root>
 		{/if}
-		<Button class="button" data-testid="save" bind:ref={save} ontap={() => void log.push("save")}
-			><text>Save</text></Button
-		>
+		<Button class="button" data-testid="save" bind:ref={save} ontap={() => void log.push("save")}>
+			<text>Save</text>
+		</Button>
 		<Input class="field" data-testid="note" />
 	</scroll-view>
 </DirectionProvider>

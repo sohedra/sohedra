@@ -10,9 +10,9 @@
 	<Tooltip.Trigger delay={0} closeDelay={0}>
 		Trigger
 		{#snippet render({ props, children })}
-			<button {...props} id="custom-button" data-testid="trigger" type="button"
-				>{@render children?.()}</button
-			>
+			<button {...props} id="custom-button" data-testid="trigger" type="button">
+				{@render children?.()}
+			</button>
 		{/snippet}
 	</Tooltip.Trigger>
 	<Tooltip.Portal>

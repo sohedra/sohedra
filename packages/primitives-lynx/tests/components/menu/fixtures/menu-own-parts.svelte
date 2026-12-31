@@ -28,9 +28,9 @@
 					</Menu.Item>
 					<Menu.Item label="Send" closeOnClick={false}>
 						{#snippet render({ props })}
-							<Button {...props} data-testid="own button" ontap={() => void log.push("Send")}
-								><text>Send</text></Button
-							>
+							<Button {...props} data-testid="own button" ontap={() => void log.push("Send")}>
+								<text>Send</text>
+							</Button>
 						{/snippet}
 					</Menu.Item>
 				</Menu.Popup>

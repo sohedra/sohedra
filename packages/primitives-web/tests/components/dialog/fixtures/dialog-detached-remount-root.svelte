@@ -19,9 +19,9 @@
 
 <div>
 	{#each triggers as trigger (trigger.id)}
-		<Dialog.Trigger {handle} id={trigger.id} payload={trigger.payload}
-			>{trigger.label}</Dialog.Trigger
-		>
+		<Dialog.Trigger {handle} id={trigger.id} payload={trigger.payload}>
+			{trigger.label}
+		</Dialog.Trigger>
 	{/each}
 	{#if !mounted}
 		<button type="button" onclick={() => (mounted = true)}>Remount root</button>

@@ -51,9 +51,9 @@
 
 {#snippet span({ props, children }: RenderSnippetProps<PasswordFieldToggleState>)}
 	<!-- A size, so a pointer can press it without an indicator inside. -->
-	<span {...props} data-testid="toggle" style="display: inline-block; width: 1em; height: 1em"
-		>{@render children?.()}</span
-	>
+	<span {...props} data-testid="toggle" style="display: inline-block; width: 1em; height: 1em">
+		{@render children?.()}
+	</span>
 {/snippet}
 
 {#snippet parts()}

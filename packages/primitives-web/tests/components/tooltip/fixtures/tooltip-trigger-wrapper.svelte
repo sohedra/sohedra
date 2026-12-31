@@ -10,6 +10,6 @@
 	let { children, partProps }: { children: Snippet; partProps: Record<string, unknown> } = $props();
 </script>
 
-<TooltipRootWrapper {partProps} triggerId="conformance-trigger"
-	>{@render children()}</TooltipRootWrapper
->
+<TooltipRootWrapper {partProps} triggerId="conformance-trigger">
+	{@render children()}
+</TooltipRootWrapper>

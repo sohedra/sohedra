@@ -55,9 +55,9 @@
 								<Dialog.Root onOpenChange={heard("third")}>
 									<Dialog.Trigger data-testid="most"><text>Most</text></Dialog.Trigger>
 									<Dialog.Portal>
-										<Dialog.Popup data-testid="third popup"
-											><text data-testid="third text">All settings</text></Dialog.Popup
-										>
+										<Dialog.Popup data-testid="third popup">
+											<text data-testid="third text">All settings</text>
+										</Dialog.Popup>
 									</Dialog.Portal>
 								</Dialog.Root>
 								<Dialog.Close data-testid="inner close"><text>Back</text></Dialog.Close>
@@ -92,9 +92,9 @@
 					</Menu.Portal>
 				</Menu.Root>
 				<Select.Root items={[{ value: "en", label: "English" }]} onOpenChange={heard("select")}>
-					<Select.Trigger data-testid="select"
-						><Select.Value placeholder="Language" /></Select.Trigger
-					>
+					<Select.Trigger data-testid="select">
+						<Select.Value placeholder="Language" />
+					</Select.Trigger>
 					<Select.Portal>
 						<Select.Positioner>
 							<Select.Popup data-testid="select popup">

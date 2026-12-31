@@ -27,6 +27,9 @@
 </scroll-view>
 <view flatten={flat} {@attach (node: LynxElement) => keep("plain", node)}></view>
 {#if extra}
-	<view class="extra" style="color: red;" {@attach (node: LynxElement) => keep("extra", node)}
+	<view
+		class="extra"
+		style="color: red;"
+		{@attach (node: LynxElement) => keep("extra", node)}
 	></view>
 {/if}

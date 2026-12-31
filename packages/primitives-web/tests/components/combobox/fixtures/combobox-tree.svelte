@@ -102,9 +102,9 @@
 </script>
 
 {#snippet item(value: unknown, text: string, props: Record<string, unknown> = {})}
-	<Combobox.Item {value} {...itemProps} {...props}
-		>{text}{#if withIndicator}<Combobox.ItemIndicator data-testid="indicator" />{/if}</Combobox.Item
-	>
+	<Combobox.Item {value} {...itemProps} {...props}>
+		{text}{#if withIndicator}<Combobox.ItemIndicator data-testid="indicator" />{/if}
+	</Combobox.Item>
 {/snippet}
 
 {#snippet inputRender({ props }: RenderSnippetProps<unknown>)}
@@ -125,26 +125,20 @@
 				</Combobox.Group>
 			{/each}
 		{:else if rendered}
-			{#each rendered as spec, index (spec.key ?? index)}{@render item(
-					spec.value,
-					spec.text,
-					spec.props,
-				)}{/each}
+			{#each rendered as spec, index (spec.key ?? index)}
+				{@render item(spec.value, spec.text, spec.props)}
+			{/each}
 		{:else if keyed}
 			<KeyedItems>
-				{#snippet children(entry: unknown, index: number)}{@render item(
-						entry,
-						label(entry),
-						indexed ? { index } : {},
-					)}{/snippet}
+				{#snippet children(entry: unknown, index: number)}
+					{@render item(entry, label(entry), indexed ? { index } : {})}
+				{/snippet}
 			</KeyedItems>
 		{:else}
 			<Combobox.Collection>
-				{#snippet children(entry: unknown, index: number)}{@render item(
-						entry,
-						label(entry),
-						indexed ? { index } : {},
-					)}{/snippet}
+				{#snippet children(entry: unknown, index: number)}
+					{@render item(entry, label(entry), indexed ? { index } : {})}
+				{/snippet}
 			</Combobox.Collection>
 		{/if}
 	</Combobox.List>
@@ -168,12 +162,12 @@
 			<Combobox.Value>
 				{#snippet children(value: unknown[])}
 					{#each value as chip, index (index)}
-						<Combobox.Chip data-testid="chip" aria-label={chipLabels ? label(chip) : undefined}
-							>{label(chip)}<Combobox.ChipRemove
+						<Combobox.Chip data-testid="chip" aria-label={chipLabels ? label(chip) : undefined}>
+							{label(chip)}<Combobox.ChipRemove
 								data-testid="chip-remove"
 								aria-label={chipLabels ? `Remove ${label(chip)}` : undefined}
-							/></Combobox.Chip
-						>
+							/>
+						</Combobox.Chip>
 					{/each}
 				{/snippet}
 			</Combobox.Value>
@@ -186,11 +180,13 @@
 			{...inputProps}
 		/>
 	{/if}
-	{#if withValueSpan}<span data-testid="value"><Combobox.Value /></span>{/if}
+	{#if withValueSpan}
+		<span data-testid="value"><Combobox.Value /></span>
+	{/if}
 	{#if withTrigger}
-		<Combobox.Trigger data-testid="trigger" {...triggerProps}
-			>{#if withValue}<Combobox.Value {...valueProps} />{:else}Open{/if}</Combobox.Trigger
-		>
+		<Combobox.Trigger data-testid="trigger" {...triggerProps}>
+			{#if withValue}<Combobox.Value {...valueProps} />{:else}Open{/if}
+		</Combobox.Trigger>
 	{/if}
 	{#if withClear}<Combobox.Clear data-testid="clear" {...clearProps} />{/if}
 	{#if withProbe}<IndexProbe />{/if}
@@ -203,11 +199,13 @@
 					render={popupRenderId === undefined ? undefined : popupRender}
 					{...popupProps}
 				>
-					{#if withInput && inputInside}<Combobox.Input
+					{#if withInput && inputInside}
+						<Combobox.Input
 							data-testid="input"
 							render={fieldInput ? inputRender : undefined}
 							{...inputProps}
-						/>{/if}
+						/>
+					{/if}
 					{#if withEmpty}<Combobox.Empty data-testid="empty">{emptyText}</Combobox.Empty>{/if}
 					{#if withList}{@render list()}{/if}
 				</Combobox.Popup>

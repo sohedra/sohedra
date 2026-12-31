@@ -99,9 +99,9 @@
 					<Popover.Popup id="popup" border borderStyle="rounded" {...popup}>
 						<Popover.Title><text>{payload ?? "Nobody"}</text></Popover.Title>
 						{#if controls}
-							<Button id="rename" onPress={() => void log.push("rename")}
-								><text>Rename</text></Button
-							>
+							<Button id="rename" onPress={() => void log.push("rename")}>
+								<text>Rename</text>
+							</Button>
 							<Input id="name" width={10} />
 						{/if}
 						{#if inner}
@@ -130,7 +130,7 @@
 <box id="page" width="100%" height="100%" alignItems="flex-start">
 	<Button id="before" onPress={() => void log.push("before")}><text>Before</text></Button>
 	{#if mounted}{@render popover()}{/if}
-	<Button id="after" marginTop={12} onPress={() => void log.push("after")}
-		><text>After</text></Button
-	>
+	<Button id="after" marginTop={12} onPress={() => void log.push("after")}>
+		<text>After</text>
+	</Button>
 </box>

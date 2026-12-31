@@ -7,9 +7,9 @@
 </script>
 
 <Dialog.Root>
-	<Dialog.Trigger border focusedBorderColor={FOCUS} alignSelf="flex-start"
-		><text>Rename</text></Dialog.Trigger
-	>
+	<Dialog.Trigger border focusedBorderColor={FOCUS} alignSelf="flex-start">
+		<text>Rename</text>
+	</Dialog.Trigger>
 	<Dialog.Portal>
 		<Dialog.Backdrop backgroundColor="#00000080" />
 		<Dialog.Viewport alignItems="center" justifyContent="center">
@@ -22,17 +22,18 @@
 	</Dialog.Portal>
 </Dialog.Root>
 <AlertDialog.Root>
-	<AlertDialog.Trigger border focusedBorderColor={FOCUS} alignSelf="flex-start"
-		><text>Delete</text></AlertDialog.Trigger
-	>
+	<AlertDialog.Trigger border focusedBorderColor={FOCUS} alignSelf="flex-start">
+		<text>Delete</text>
+	</AlertDialog.Trigger>
 	<AlertDialog.Portal>
 		<AlertDialog.Backdrop backgroundColor="#00000080" />
 		<AlertDialog.Viewport alignItems="center" justifyContent="center">
 			<AlertDialog.Popup {...popup} width={32}>
 				<AlertDialog.Title><text>Delete the file?</text></AlertDialog.Title>
 				<AlertDialog.Description><text>It is gone for good.</text></AlertDialog.Description>
-				<AlertDialog.Close border focusedBorderColor={FOCUS}><text>Keep it</text></AlertDialog.Close
-				>
+				<AlertDialog.Close border focusedBorderColor={FOCUS}>
+					<text>Keep it</text>
+				</AlertDialog.Close>
 			</AlertDialog.Popup>
 		</AlertDialog.Viewport>
 	</AlertDialog.Portal>

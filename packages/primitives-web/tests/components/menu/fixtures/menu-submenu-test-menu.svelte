@@ -53,10 +53,11 @@
 				<Menu.Popup data-testid={parentTestId}>
 					{#each beforeItems as item (item)}<Menu.Item>{item}</Menu.Item>{/each}
 					<Menu.SubmenuRoot {...submenuRootProps}>
-						<Menu.SubmenuTrigger {...submenuTriggerProps}
-							>{submenuTriggerLabel}{#if withIcon}
-								<span data-testid="icon">▸</span>{/if}</Menu.SubmenuTrigger
-						>
+						<Menu.SubmenuTrigger {...submenuTriggerProps}>
+							{submenuTriggerLabel}{#if withIcon}
+								<span data-testid="icon">▸</span>
+							{/if}
+						</Menu.SubmenuTrigger>
 						{#if withSubmenuPortal}
 							<Menu.Portal container={submenuContainer}>
 								<Menu.Positioner>

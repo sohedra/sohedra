@@ -62,14 +62,15 @@
 			data-testid="toggle"
 			{...toggle}
 		>
-			<PasswordField.ToggleIndicator class="icon" data-testid="closed-eye" match="off"
-				><text>show</text></PasswordField.ToggleIndicator
-			>
-			<PasswordField.ToggleIndicator class="icon" data-testid="open-eye" match="on"
-				><text>hide</text></PasswordField.ToggleIndicator
-			>
-			<PasswordField.ToggleIndicator data-testid="eye"><text>*</text></PasswordField.ToggleIndicator
-			>
+			<PasswordField.ToggleIndicator class="icon" data-testid="closed-eye" match="off">
+				<text>show</text>
+			</PasswordField.ToggleIndicator>
+			<PasswordField.ToggleIndicator class="icon" data-testid="open-eye" match="on">
+				<text>hide</text>
+			</PasswordField.ToggleIndicator>
+			<PasswordField.ToggleIndicator data-testid="eye">
+				<text>*</text>
+			</PasswordField.ToggleIndicator>
 		</PasswordField.Toggle>
 	</PasswordField.Group>
 </PasswordField.Root>

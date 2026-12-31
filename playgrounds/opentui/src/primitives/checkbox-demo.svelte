@@ -38,9 +38,9 @@
 			{@attach showFocus}
 		>
 			{#snippet children({ state })}
-				<text fg={state.disabled ? "#777777" : "#ffffff"}
-					>{state.checked ? "(o)" : "( )"} {each}{state.disabled ? ", sold out" : ""}</text
-				>
+				<text fg={state.disabled ? "#777777" : "#ffffff"}>
+					{state.checked ? "(o)" : "( )"} {each}{state.disabled ? ", sold out" : ""}
+				</text>
 			{/snippet}
 		</Radio.Root>
 	{/each}

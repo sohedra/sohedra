@@ -17,8 +17,14 @@
 </script>
 
 <!-- The user's `children`, else a down arrow. -->
-{#snippet content({ state }: { state: ComboboxIconState })}{#if children}{@render children({
+{#snippet content({ state }: { state: ComboboxIconState })}
+	{#if children}
+		{@render children({
 			state,
-		})}{:else}▼{/if}{/snippet}
+		})}
+	{:else}
+		▼
+	{/if}
+{/snippet}
 
 <Part tag="span" bind:ref state={STATE} aria-hidden="true" user={rest} body={content} />

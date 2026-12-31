@@ -22,8 +22,9 @@
 	let anchor = $state<HTMLDivElement | null>(null);
 </script>
 
-{#snippet valueLabel(value: unknown)}{OPTIONS.find((option) => option.value === value)?.label ??
-		"اختر"}{/snippet}
+{#snippet valueLabel(value: unknown)}
+	{OPTIONS.find((option) => option.value === value)?.label ?? "اختر"}
+{/snippet}
 
 <div dir="rtl" class="rtlFixtureRoot" bind:this={anchor} style={anchorStyle}>
 	<DirectionProvider direction="rtl">

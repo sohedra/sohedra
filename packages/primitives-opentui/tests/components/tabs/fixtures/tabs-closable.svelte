@@ -25,8 +25,10 @@
 					onPress={(event) => {
 						event.stopPropagation();
 						close(name);
-					}}><text>x</text></Button
+					}}
 				>
+					<text>x</text>
+				</Button>
 			</Tabs.Tab>
 		{/each}
 	</Tabs.List>

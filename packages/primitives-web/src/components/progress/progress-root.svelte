@@ -37,9 +37,11 @@
 </script>
 
 <!-- The hidden text makes screen readers read the label. -->
-{#snippet content({ state }: { state: ProgressRootState })}{@render children?.({
+{#snippet content({ state }: { state: ProgressRootState })}
+	{@render children?.({
 		state,
-	})}<span role="presentation" style={visuallyHidden}>x</span>{/snippet}
+	})}<span role="presentation" style={visuallyHidden}>x</span>
+{/snippet}
 
 <Part
 	tag="div"

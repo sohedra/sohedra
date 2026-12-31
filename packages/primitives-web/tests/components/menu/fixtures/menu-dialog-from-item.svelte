@@ -43,8 +43,9 @@
 	<Menu.Trigger
 		data-testid="source-trigger"
 		onmousedown={preventTriggerFocus ? (event: MouseEvent) => event.preventDefault() : undefined}
-		>Open menu</Menu.Trigger
 	>
+		Open menu
+	</Menu.Trigger>
 	<Menu.Portal {keepMounted}>
 		<Menu.Positioner>
 			<Menu.Popup>

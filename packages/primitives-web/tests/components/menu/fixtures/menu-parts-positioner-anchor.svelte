@@ -67,17 +67,17 @@
 	<div style="margin: 50px">
 		{#if kind === "toggle"}
 			<!-- Whole-pixel heights, so WebKit's text metrics don't put the anchor on a subpixel. -->
-			<button type="button" style="height: 24px" onclick={() => (useElement = false)}
-				>undefined</button
-			>
+			<button type="button" style="height: 24px" onclick={() => (useElement = false)}>
+				undefined
+			</button>
 			<button type="button" style="height: 24px" onclick={() => (useElement = true)}>ref</button>
 		{/if}
 		{@render menu()}
 		<div
 			data-testid="anchor"
-			style={kind === "toggle"
-				? "margin-top: 100px; width: 10px; height: 10px"
-				: "margin-top: 100px"}
+			style={
+				kind === "toggle" ? "margin-top: 100px; width: 10px; height: 10px" : "margin-top: 100px"
+			}
 			bind:this={anchorElement}
 		></div>
 	</div>

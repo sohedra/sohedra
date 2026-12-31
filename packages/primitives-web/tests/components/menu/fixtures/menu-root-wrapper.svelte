@@ -50,19 +50,19 @@
 		{#if level === "list"}
 			{@render children()}
 		{:else if level === "radio"}
-			<Menu.RadioGroup value={partProps.checked === false ? "1" : "0"}
-				>{@render children()}</Menu.RadioGroup
-			>
+			<Menu.RadioGroup value={partProps.checked === false ? "1" : "0"}>
+				{@render children()}
+			</Menu.RadioGroup>
 		{:else if filter}
 			<Menu.FilterProvider>
-				<Menu.SubmenuRoot open={partProps.open !== false} {onOpenChange}
-					>{@render children()}</Menu.SubmenuRoot
-				>
+				<Menu.SubmenuRoot open={partProps.open !== false} {onOpenChange}>
+					{@render children()}
+				</Menu.SubmenuRoot>
 			</Menu.FilterProvider>
 		{:else}
-			<Menu.SubmenuRoot open={partProps.open !== false} {onOpenChange}
-				>{@render children()}</Menu.SubmenuRoot
-			>
+			<Menu.SubmenuRoot open={partProps.open !== false} {onOpenChange}>
+				{@render children()}
+			</Menu.SubmenuRoot>
 		{/if}
 	</Menu.List>
 {/snippet}
@@ -99,8 +99,9 @@
 {/snippet}
 
 {#if filter && fixedValue !== undefined}
-	<Menu.FilterProvider bind:value={() => fixedValue, () => {}}>{@render menu()}</Menu.FilterProvider
-	>
+	<Menu.FilterProvider bind:value={() => fixedValue, () => {}}>
+		{@render menu()}
+	</Menu.FilterProvider>
 {:else if filter}
 	<Menu.FilterProvider {defaultValue}>{@render menu()}</Menu.FilterProvider>
 {:else}

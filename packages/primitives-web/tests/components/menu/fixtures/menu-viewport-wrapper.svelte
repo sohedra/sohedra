@@ -7,6 +7,6 @@
 	let { children, partProps }: { children: Snippet; partProps: Record<string, unknown> } = $props();
 </script>
 
-<MenuRootWrapper {partProps} level="popup" withTrigger triggerId="wrapper-trigger"
-	>{@render children()}</MenuRootWrapper
->
+<MenuRootWrapper {partProps} level="popup" withTrigger triggerId="wrapper-trigger">
+	{@render children()}
+</MenuRootWrapper>

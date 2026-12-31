@@ -38,9 +38,9 @@
 </script>
 
 {#snippet item(entry: Labeled)}
-	<Combobox.Item value={entry}
-		>{#if isSnippet(entry.label)}{@render entry.label()}{:else}{entry.label}{/if}</Combobox.Item
-	>
+	<Combobox.Item value={entry}>
+		{#if isSnippet(entry.label)}{@render entry.label()}{:else}{entry.label}{/if}
+	</Combobox.Item>
 {/snippet}
 
 {#each buttons as button (button.label)}
@@ -61,7 +61,9 @@
 	<Combobox.Portal>
 		<Combobox.Positioner>
 			<Combobox.Popup {...popupProps}>
-				{#if inputInside}<div><Combobox.Input /></div>{/if}
+				{#if inputInside}
+					<div><Combobox.Input /></div>
+				{/if}
 				{#if withEmpty}<Combobox.Empty>No countries found.</Combobox.Empty>{/if}
 				<Combobox.List>
 					{#if rendered}

@@ -10,7 +10,9 @@
 		<Menu.Trigger id="trigger" width={8}><text>Sort</text></Menu.Trigger>
 		<Menu.Portal>
 			<Menu.Positioner>
-				<Menu.Popup id="popup"><Menu.Item><text>By name</text></Menu.Item></Menu.Popup>
+				<Menu.Popup id="popup">
+					<Menu.Item><text>By name</text></Menu.Item>
+				</Menu.Popup>
 			</Menu.Positioner>
 		</Menu.Portal>
 	</Menu.Root>

@@ -277,14 +277,17 @@
 	attrs={pressedPopupTriggerStateMapping}
 	{...own}
 	aria-expanded={trigger.isActiveItem}
-	aria-controls={trigger.isActiveItem
-		? (store.popup.popupElement as HTMLElement | null)?.id || undefined
-		: undefined}
+	aria-controls={
+		trigger.isActiveItem
+			? (store.popup.popupElement as HTMLElement | null)?.id || undefined
+			: undefined
+	}
 	{...{ [NAVIGATION_MENU_TRIGGER_ATTRIBUTE]: "" }}
 	{@attach attachElement}
 	user={rest}
 	after={button.after}
-/>{#if trigger.isActiveItem}<span {...guards.beforeOutside}></span><span
-		aria-owns={viewportId}
-		style={ownerVisuallyHidden}
-	></span><span {...guards.afterOutside}></span>{/if}
+/>{#if trigger.isActiveItem}
+	<span {...guards.beforeOutside}></span
+	><span aria-owns={viewportId} style={ownerVisuallyHidden}></span
+	><span {...guards.afterOutside}></span>
+{/if}

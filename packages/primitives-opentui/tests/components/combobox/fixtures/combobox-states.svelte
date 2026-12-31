@@ -60,8 +60,9 @@
 									{#snippet children({ state: of })}
 										<text>{tell("Chip", of)}</text>
 										<Combobox.ChipRemove>
-											{#snippet children({ state: at })}<text>{tell("ChipRemove", at)}x</text
-												>{/snippet}
+											{#snippet children({ state: at })}
+												<text>{tell("ChipRemove", at)}x</text>
+											{/snippet}
 										</Combobox.ChipRemove>
 									{/snippet}
 								</Combobox.Chip>
@@ -109,9 +110,9 @@
 														<text>{tell(`item ${size}`, item)}{size}</text>
 														<Combobox.ItemIndicator id={`mark ${size}`} {keepMounted}>
 															{#snippet children({ state: mark })}
-																<text
-																	>{tell(`mark ${size}`, mark)}{mark.selected ? "on" : "off"}</text
-																>
+																<text>
+																	{tell(`mark ${size}`, mark)}{mark.selected ? "on" : "off"}
+																</text>
 															{/snippet}
 														</Combobox.ItemIndicator>
 													{/snippet}
@@ -121,8 +122,9 @@
 									{/snippet}
 								</Combobox.List>
 								<Combobox.Separator id="separator">
-									{#snippet children({ state: line })}<text>{tell("Separator", line)}--</text
-										>{/snippet}
+									{#snippet children({ state: line })}
+										<text>{tell("Separator", line)}--</text>
+									{/snippet}
 								</Combobox.Separator>
 								<Combobox.Arrow>
 									{#snippet children({ state: at })}<text>{tell("Arrow", at)}</text>{/snippet}

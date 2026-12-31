@@ -1,28 +1,11 @@
 {
 	"$schema": "./node_modules/oxfmt/configuration_schema.json",
-	"useTabs": true,
 	"proseWrap": "always",
 	"sortImports": true,
-	"svelte": true,
-	// Generated files, kept as they are written so that a test can compare them: the types of Lynx's
-	// elements; the npm packages @sohedra/lynx-polyfill bundles, kept byte for byte as the bundle step
-	// writes them (a test bundles again and compares); and the feature table as its generator
-	// writes it, whose Markdown table formatting would pad to five times its size.
+	// Kept as their scripts write them, so that tests can compare them
 	"ignorePatterns": [
 		"packages/binding-lynx/src/types/elements.ts",
 		"modules/lynx-polyfill/src/fills/vendor/**",
 		"modules/lynx-polyfill/scripts/feature-table/feature-table.*",
-	],
-	"overrides": [
-		{
-			// YAML forbids tabs; GitHub shows them eight wide in Markdown
-			"files": ["*.md", "*.yml", "*.yaml"],
-			"options": { "useTabs": false },
-		},
-		{
-			// Issue and pull request bodies keep single line breaks
-			"files": [".github/**/*.md"],
-			"options": { "proseWrap": "preserve" },
-		},
 	],
 }

@@ -146,9 +146,9 @@
 </script>
 
 <svelte:head>
-	{#if serverStyle}<svelte:element this={"style"} {...serverStyle.attrs}
-			>{serverStyle.css}</svelte:element
-		>{/if}
+	{#if serverStyle}
+		<svelte:element this={"style"} {...serverStyle.attrs}>{serverStyle.css}</svelte:element>
+	{/if}
 </svelte:head>
 <Part
 	tag="input"

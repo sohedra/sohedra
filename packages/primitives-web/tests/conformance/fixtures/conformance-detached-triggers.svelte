@@ -58,8 +58,10 @@
 			handle={detached ? handle : undefined}
 			id={`trigger-${number}`}
 			data-testid={`trigger-${number}`}
-			payload={number}>{`Trigger ${number}`}</Trigger
+			payload={number}
 		>
+			{`Trigger ${number}`}
+		</Trigger>
 	{/each}
 {/snippet}
 
@@ -91,9 +93,9 @@
 		<Root handle={detached ? handle : undefined} {...rootProps}>
 			{#snippet children({ payload }: { payload: unknown })}
 				{#if !detached}{@render triggers(nesting)}{/if}
-				<span data-testid="root-payload"
-					>{payload === undefined ? "No payload" : String(payload)}</span
-				>
+				<span data-testid="root-payload">
+					{payload === undefined ? "No payload" : String(payload)}
+				</span>
 				<Portal>
 					{#if Positioner}
 						<Positioner data-testid="positioner" {...positionerProps}>

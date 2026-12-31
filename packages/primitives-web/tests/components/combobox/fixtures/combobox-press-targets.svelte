@@ -28,9 +28,11 @@
 </script>
 
 {#snippet inner()}
-	{#if content === "portal"}<div data-testid="portal" {@attach toBody}>
-			Portal content
-		</div>{:else}<span data-testid="icon">icon</span>{/if}
+	{#if content === "portal"}
+		<div data-testid="portal" {@attach toBody}>Portal content</div>
+	{:else}
+		<span data-testid="icon">icon</span>
+	{/if}
 	<Combobox.Input data-testid="input" />
 {/snippet}
 

@@ -26,7 +26,9 @@
 	class={open ? "open" : "closed"}
 >
 	<text ontap={() => ontap?.(label)} {@attach (element) => onrow?.(id, element)}>{label}</text>
-	{#if open}<view><text>{label} open</text></view>{/if}
+	{#if open}
+		<view><text>{label} open</text></view>
+	{/if}
 	{#if inner}
 		<list>
 			{#each inner as each (each.id)}

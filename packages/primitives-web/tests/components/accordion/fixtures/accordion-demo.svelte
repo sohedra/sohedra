@@ -45,8 +45,9 @@
 				{#if item.trigger !== false}
 					{#if item.span}
 						<Accordion.Trigger nativeButton={false} {...item.triggerProps}>
-							{#snippet render({ props, children })}<span {...props}>{@render children?.()}</span
-								>{/snippet}
+							{#snippet render({ props, children })}
+								<span {...props}>{@render children?.()}</span>
+							{/snippet}
 							{item.trigger ?? `Trigger ${index + 1}`}
 						</Accordion.Trigger>
 					{:else}
@@ -70,9 +71,9 @@
 {:else if mode === "bound"}
 	<Accordion.Root {...rootProps} bind:value>{@render parts()}</Accordion.Root>
 {:else if mode === "fixed"}
-	<Accordion.Root {...rootProps} bind:value={() => value, () => {}}
-		>{@render parts()}</Accordion.Root
-	>
+	<Accordion.Root {...rootProps} bind:value={() => value, () => {}}>
+		{@render parts()}
+	</Accordion.Root>
 {:else}
 	<Accordion.Root {...rootProps}>{@render parts()}</Accordion.Root>
 {/if}

@@ -15,10 +15,16 @@
 </script>
 
 <!-- The formatted value, or the `children` snippet given it. -->
-{#snippet body({ state }: { state: MeterValueState })}{#if children}{@render children({
+{#snippet body({ state }: { state: MeterValueState })}
+	{#if children}
+		{@render children({
 			formattedValue: meter.formattedValue,
 			value: meter.value,
 			state,
-		})}{:else}{meter.formattedValue}{/if}{/snippet}
+		})}
+	{:else}
+		{meter.formattedValue}
+	{/if}
+{/snippet}
 
 <Part tag="text" bind:ref state={meter.state} user={rest} {body} />

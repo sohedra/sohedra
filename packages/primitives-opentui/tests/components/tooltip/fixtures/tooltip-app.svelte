@@ -88,8 +88,10 @@
 					bind:this={actions}
 					bind:open={() => open, (next) => !keepsOpen && (open = next)}
 					{...tip.root}
-					onOpenChange={told(tip)}>{@render content(tip)}</Tooltip.Root
+					onOpenChange={told(tip)}
 				>
+					{@render content(tip)}
+				</Tooltip.Root>
 			{:else}
 				<Tooltip.Root {...tip.root} onOpenChange={told(tip)}>{@render content(tip)}</Tooltip.Root>
 			{/if}
@@ -98,9 +100,9 @@
 {/snippet}
 
 <box id="page" width="100%" height="100%" alignItems="flex-start">
-	<Button id="before" marginBottom={4} onPress={() => void log.push("before")}
-		><text>Before</text></Button
-	>
+	<Button id="before" marginBottom={4} onPress={() => void log.push("before")}>
+		<text>Before</text>
+	</Button>
 	{#if mounted}
 		{#if provider}
 			<Tooltip.Provider {...provider}>{@render toolbar()}</Tooltip.Provider>
@@ -108,6 +110,7 @@
 			{@render toolbar()}
 		{/if}
 	{/if}
-	<Button id="after" marginTop={6} onPress={() => void log.push("after")}><text>After</text></Button
-	>
+	<Button id="after" marginTop={6} onPress={() => void log.push("after")}>
+		<text>After</text>
+	</Button>
 </box>

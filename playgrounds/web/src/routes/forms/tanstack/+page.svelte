@@ -52,7 +52,9 @@
 	}
 </script>
 
-<svelte:head><title>TanStack Form</title></svelte:head>
+<svelte:head>
+	<title>TanStack Form</title>
+</svelte:head>
 
 <h1>Sign up (TanStack Form)</h1>
 

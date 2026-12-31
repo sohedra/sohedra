@@ -27,9 +27,9 @@
 				<Select.Group>
 					<Select.GroupLabel>Group one</Select.GroupLabel>
 					{#each ordered as itemValue (itemValue)}
-						<Select.Item value={itemValue}
-							><Select.ItemText>{itemValue}</Select.ItemText></Select.Item
-						>
+						<Select.Item value={itemValue}>
+							<Select.ItemText>{itemValue}</Select.ItemText>
+						</Select.Item>
 					{/each}
 				</Select.Group>
 				<Select.Group>

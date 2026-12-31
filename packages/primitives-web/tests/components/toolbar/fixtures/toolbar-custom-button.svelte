@@ -27,9 +27,9 @@
 	<Toolbar.Root>
 		<Toolbar.Button nativeButton={false} onclick={onButtonClick}>
 			{#snippet render({ props, children })}
-				<span {...merged(props, { onclick: onRenderClick, onclickcapture: onCaptureClick })}
-					>{@render children?.()}</span
-				>
+				<span {...merged(props, { onclick: onRenderClick, onclickcapture: onCaptureClick })}>
+					{@render children?.()}
+				</span>
 			{/snippet}
 			Save
 		</Toolbar.Button>

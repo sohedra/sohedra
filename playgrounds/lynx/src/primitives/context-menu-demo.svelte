@@ -13,7 +13,8 @@
 {#each ["First card", "Second card"] as name (name)}
 	<ContextMenu.Root
 		onOpenChange={(open, { reason }) =>
-			(last = `${name} ${open ? "opened" : "closed"} by ${reason}`)}
+			(last = `${name} ${open ? "opened" : "closed"} by ${reason}`)
+		}
 	>
 		<ContextMenu.Trigger style={card}><text>{name}: rest a finger on it</text></ContextMenu.Trigger>
 		<ContextMenu.Portal>

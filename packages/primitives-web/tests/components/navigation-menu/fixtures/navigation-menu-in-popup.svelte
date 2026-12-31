@@ -18,9 +18,9 @@
 	<NavigationMenu.Root>
 		<NavigationMenu.List>
 			<NavigationMenu.Item>
-				<NavigationMenu.Link href="#destination" onclick={onLinkClick}
-					>Destination</NavigationMenu.Link
-				>
+				<NavigationMenu.Link href="#destination" onclick={onLinkClick}>
+					Destination
+				</NavigationMenu.Link>
 			</NavigationMenu.Item>
 		</NavigationMenu.List>
 	</NavigationMenu.Root>

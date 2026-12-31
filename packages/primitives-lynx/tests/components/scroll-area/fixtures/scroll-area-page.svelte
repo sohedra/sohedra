@@ -28,9 +28,9 @@
 </script>
 
 <view data-testid="page">
-	<Button data-testid="translate" ontap={() => (direction = direction === "rtl" ? "ltr" : "rtl")}
-		><text>Translate</text></Button
-	>
+	<Button data-testid="translate" ontap={() => (direction = direction === "rtl" ? "ltr" : "rtl")}>
+		<text>Translate</text>
+	</Button>
 	<DirectionProvider {direction}>
 		<ScrollArea.Root class="box" data-testid="root" {...root}>
 			{#snippet children({ state })}

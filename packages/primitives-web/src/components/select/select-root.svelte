@@ -125,7 +125,6 @@
 </script>
 
 <!-- No whitespace between the nodes: it would render text beside the select's parts. -->
-{@render children?.()}<input {...hidden.input} />{#each hidden.values as serialized}<input
-		{...hidden.each}
-		value={serialized}
-	/>{/each}
+{@render children?.()}<input {...hidden.input} />{#each hidden.values as serialized}
+	<input {...hidden.each} value={serialized} />
+{/each}

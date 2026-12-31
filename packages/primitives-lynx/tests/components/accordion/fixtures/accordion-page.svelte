@@ -52,13 +52,13 @@
 					{...item}
 				>
 					<Accordion.Header data-testid="{name}-header">
-						<Accordion.Trigger class="trigger" data-testid="{name}-trigger" {...trigger}
-							><text>About {name}</text></Accordion.Trigger
-						>
+						<Accordion.Trigger class="trigger" data-testid="{name}-trigger" {...trigger}>
+							<text>About {name}</text>
+						</Accordion.Trigger>
 					</Accordion.Header>
-					<Accordion.Panel class="panel" data-testid="{name}-panel" {...panel}
-						><view class="answer"><text>All of {name}.</text></view></Accordion.Panel
-					>
+					<Accordion.Panel class="panel" data-testid="{name}-panel" {...panel}>
+						<view class="answer"><text>All of {name}.</text></view>
+					</Accordion.Panel>
 				</Accordion.Item>
 			{/each}
 		</Accordion.Root>

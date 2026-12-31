@@ -11,9 +11,9 @@
 			<Select.Label class="label" data-testid="label"><text>Font</text></Select.Label>
 			<Toolbar.Button disabled={isOff} data-testid="trigger">
 				{#snippet render({ props })}
-					<Select.Trigger {...props}
-						><Select.Value data-testid="value" placeholder="Font" /></Select.Trigger
-					>
+					<Select.Trigger {...props}>
+						<Select.Value data-testid="value" placeholder="Font" />
+					</Select.Trigger>
 				{/snippet}
 			</Toolbar.Button>
 			<Select.Portal>

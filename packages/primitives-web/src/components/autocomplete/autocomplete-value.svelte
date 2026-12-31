@@ -14,8 +14,10 @@
 </script>
 
 <!-- The input's text, which shows an inline completion too; a list of strings shows joined. -->
-{#if children}{@render children(
-		combobox.inputText,
-	)}{:else if Array.isArray(combobox.inputValue)}{combobox.inputValue.join(
-		"",
-	)}{:else}{combobox.inputText}{/if}
+{#if children}
+	{@render children(combobox.inputText)}
+{:else if Array.isArray(combobox.inputValue)}
+	{combobox.inputValue.join("")}
+{:else}
+	{combobox.inputText}
+{/if}

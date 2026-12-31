@@ -34,9 +34,9 @@
 				{/snippet}
 				<text id="grip">====</text>
 				{#each { length: 3 }, row (row)}
-					<Button id={`row ${row}`} width="100%" onPress={() => void log.push(`row ${row}`)}
-						><text>Row {row}</text></Button
-					>
+					<Button id={`row ${row}`} width="100%" onPress={() => void log.push(`row ${row}`)}>
+						<text>Row {row}</text>
+					</Button>
 				{/each}
 				<Checkbox.Root id="wrap">
 					{#snippet children({ state })}<text>{state.checked ? "[x]" : "[ ]"} wrap</text>{/snippet}
@@ -60,9 +60,9 @@
 					</ScrollArea.Viewport>
 				</ScrollArea.Root>
 				<Select.Root>
-					<Select.Trigger id="unit" alignSelf="flex-start"
-						><Select.Value placeholder="Any" /></Select.Trigger
-					>
+					<Select.Trigger id="unit" alignSelf="flex-start">
+						<Select.Value placeholder="Any" />
+					</Select.Trigger>
 					<Select.Portal>
 						<Select.Positioner side="right">
 							<Select.Popup id="units">

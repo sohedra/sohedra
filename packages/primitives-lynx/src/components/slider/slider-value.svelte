@@ -16,11 +16,17 @@
 </script>
 
 <!-- The formatted values, or the `children` snippet given them. -->
-{#snippet body({ state }: { state: SliderValueState })}{#if children}{@render children({
+{#snippet body({ state }: { state: SliderValueState })}
+	{#if children}
+		{@render children({
 			formattedValues: slider.formattedValues,
 			values: slider.values,
 			state,
-		})}{:else}{slider.formattedValues.join(" – ")}{/if}{/snippet}
+		})}
+	{:else}
+		{slider.formattedValues.join(" – ")}
+	{/if}
+{/snippet}
 
 <Part
 	tag="text"

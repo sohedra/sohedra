@@ -86,9 +86,9 @@
 				{:else if content === "body"}
 					{@render body?.()}
 				{:else if content === "content-body"}
-					<Drawer.Content data-testid="scroll" style={contentStyle}
-						>{@render body?.()}</Drawer.Content
-					>
+					<Drawer.Content data-testid="scroll" style={contentStyle}>
+						{@render body?.()}
+					</Drawer.Content>
 					{@render after?.()}
 				{:else if content === "autofocus"}
 					<!-- svelte-ignore a11y_autofocus -->

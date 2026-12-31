@@ -36,9 +36,9 @@
 <div>
 	{#if beforeButton}<button>Before</button>{/if}
 	<Menu.Root {...rootProps}>
-		<Menu.Trigger render={renderAs === "span" ? span : undefined} {...triggerProps}
-			>{triggerText}</Menu.Trigger
-		>
+		<Menu.Trigger render={renderAs === "span" ? span : undefined} {...triggerProps}>
+			{triggerText}
+		</Menu.Trigger>
 		{#if withPopup}
 			<Menu.Portal>
 				<Menu.Positioner>

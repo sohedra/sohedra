@@ -44,12 +44,14 @@
 			data-testid={file}
 			bind:ref={() => triggers[file] ?? null, (element) => (triggers[file] = element)}
 			{handle}
-			payload={`${file}.md`}><text>{file}</text></Dialog.Trigger
+			payload={`${file}.md`}
 		>
+			<text>{file}</text>
+		</Dialog.Trigger>
 	{/each}
-	<Button data-testid="other" ontap={() => handle.openWithPayload("draft.md")}
-		><text>Other</text></Button
-	>
+	<Button data-testid="other" ontap={() => handle.openWithPayload("draft.md")}>
+		<text>Other</text>
+	</Button>
 	{#if hasDialog}
 		<Dialog.Root
 			{handle}

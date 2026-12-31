@@ -57,8 +57,10 @@
 						if (!open) {
 							root?.unmount();
 						}
-					}}>Content</span
+					}}
 				>
+					Content
+				</span>
 			</Popover.Popup>
 		</Popover.Positioner>
 	</Popover.Portal>

@@ -126,8 +126,10 @@
 				<Button
 					id={`remove ${label}`}
 					marginLeft={1}
-					onPress={() => void log.push(`removed:${label}`)}><text>[x]</text></Button
+					onPress={() => void log.push(`removed:${label}`)}
 				>
+					<text>[x]</text>
+				</Button>
 			{/if}
 		{/snippet}
 	</Select.Item>
@@ -144,7 +146,9 @@
 {#snippet content()}
 	{#if groups}
 		{#each groups as group, index (group.name)}
-			{#if index > 0}<Select.Separator height={1}><text>----</text></Select.Separator>{/if}
+			{#if index > 0}
+				<Select.Separator height={1}><text>----</text></Select.Separator>
+			{/if}
 			<Select.Group>
 				<Select.GroupLabel><text>{group.name}</text></Select.GroupLabel>
 				{@render itemList(group.items)}
@@ -188,9 +192,9 @@
 				<Select.Positioner id="positioner" align="start" {...positioner}>
 					<Select.Popup id="popup" border borderStyle="rounded" {...popup}>
 						{#if popupButton}
-							<Button id="clear all" onPress={() => void log.push("pressed:clear all")}
-								><text>Clear all</text></Button
-							>
+							<Button id="clear all" onPress={() => void log.push("pressed:clear all")}>
+								<text>Clear all</text>
+							</Button>
 						{/if}
 						{#if inList}
 							<Select.List id="list" minWidth={14} {...list}>{@render content()}</Select.List>
@@ -202,8 +206,8 @@
 			</Select.Portal>
 		</Select.Root>
 	{/if}
-	<Button id="after" marginTop={8} onPress={() => void log.push("pressed:after")}
-		><text>After</text></Button
-	>
+	<Button id="after" marginTop={8} onPress={() => void log.push("pressed:after")}>
+		<text>After</text>
+	</Button>
 	{@render footer?.()}
 </box>

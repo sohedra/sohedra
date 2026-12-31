@@ -34,9 +34,9 @@
 </script>
 
 <Dialog.Root open={partProps.open !== false} modal={false} {triggerId} {onOpenChange}>
-	{#if withTrigger}<Dialog.Trigger id={triggerId} data-testid="wrapper-trigger"
-			>Trigger</Dialog.Trigger
-		>{/if}
+	{#if withTrigger}
+		<Dialog.Trigger id={triggerId} data-testid="wrapper-trigger">Trigger</Dialog.Trigger>
+	{/if}
 	{#if layout === "root"}
 		{@render children()}
 	{:else}

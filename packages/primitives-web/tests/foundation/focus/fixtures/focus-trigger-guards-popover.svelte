@@ -53,11 +53,13 @@
 				<Popover.Popup
 					class={className}
 					data-testid="popup"
-					finalFocus={scenario !== "final-focus"
-						? undefined
-						: finalFocusType === "ref"
-							? finalFocusElement
-							: () => true}
+					finalFocus={
+						scenario !== "final-focus"
+							? undefined
+							: finalFocusType === "ref"
+								? finalFocusElement
+								: () => true
+					}
 				>
 					<button data-testid="inside">Inside</button>
 				</Popover.Popup>
@@ -74,8 +76,10 @@
 			<button
 				disabled={change === "disabled" && !open}
 				tabindex={change === "tabIndex" && !open ? -1 : 0}
-				hidden={change === "hidden" && !open}>Candidate</button
+				hidden={change === "hidden" && !open}
 			>
+				Candidate
+			</button>
 		{/if}
 	{/each}
 {/snippet}

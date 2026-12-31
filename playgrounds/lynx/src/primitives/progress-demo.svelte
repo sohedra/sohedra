@@ -14,9 +14,12 @@
 	<Progress.Track style={track}><Progress.Indicator style={`${bar} #ff3e00`} /></Progress.Track>
 	<Progress.Value />
 </Progress.Root>
-<Button style={button} ontap={() => (value = value === null ? 0 : value >= 100 ? null : value + 20)}
-	><text style="color: #ffffff">Go on</text></Button
+<Button
+	style={button}
+	ontap={() => (value = value === null ? 0 : value >= 100 ? null : value + 20)}
 >
+	<text style="color: #ffffff">Go on</text>
+</Button>
 <Meter.Root
 	value={1234.5}
 	max={2000}

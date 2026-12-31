@@ -6,6 +6,6 @@
 </script>
 
 <Toggle defaultPressed={pressed} {disabled}>Bold</Toggle>
-<Toggle defaultPressed={pressed} {disabled} aria-label="Italic"
-	><span aria-hidden="true">I</span></Toggle
->
+<Toggle defaultPressed={pressed} {disabled} aria-label="Italic">
+	<span aria-hidden="true">I</span>
+</Toggle>

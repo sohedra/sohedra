@@ -62,9 +62,9 @@
 						<Menu.Item data-testid="item-2">Item 2</Menu.Item>
 						<Menu.Item data-testid="item-3" disabled>Item 3</Menu.Item>
 						<Menu.SubmenuRoot {...submenuProps}>
-							<Menu.SubmenuTrigger data-testid="submenu-trigger" {...submenuTriggerProps}
-								>Item 4</Menu.SubmenuTrigger
-							>
+							<Menu.SubmenuTrigger data-testid="submenu-trigger" {...submenuTriggerProps}>
+								Item 4
+							</Menu.SubmenuTrigger>
 							<Menu.Portal>
 								<Menu.Positioner>
 									<Menu.Popup data-testid="submenu">
@@ -73,8 +73,10 @@
 										<Menu.SubmenuRoot {...submenuProps}>
 											<Menu.SubmenuTrigger
 												data-testid="nested-submenu-trigger"
-												{...submenuTriggerProps}>Item 4.3</Menu.SubmenuTrigger
+												{...submenuTriggerProps}
 											>
+												Item 4.3
+											</Menu.SubmenuTrigger>
 											<Menu.Portal>
 												<Menu.Positioner>
 													<Menu.Popup data-testid="nested-submenu">

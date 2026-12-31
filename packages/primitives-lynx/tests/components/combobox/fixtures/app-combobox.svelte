@@ -179,9 +179,9 @@
 		ontap={(event) => onItemTap?.(name(item_), event)}
 		{...item}
 	>
-		<Combobox.ItemIndicator class="check" data-testid={`${name(item_)}-check`} {...check}
-			><text>✓</text></Combobox.ItemIndicator
-		>
+		<Combobox.ItemIndicator class="check" data-testid={`${name(item_)}-check`} {...check}>
+			<text>✓</text>
+		</Combobox.ItemIndicator>
 		<text>{name(item_)}</text>
 		{#if remove}
 			<Button data-testid={`remove ${name(item_)}`} {...remove(name(item_))}><text>×</text></Button>
@@ -192,9 +192,9 @@
 {#snippet groupOf(city: CityGroup)}
 	<Combobox.Group items={city.items} data-testid={city.name}>
 		<Combobox.GroupLabel class="group-label"><text>{city.name}</text></Combobox.GroupLabel>
-		<Combobox.Collection
-			>{#snippet children(each: unknown)}{@render row(each)}{/snippet}</Combobox.Collection
-		>
+		<Combobox.Collection>
+			{#snippet children(each: unknown)}{@render row(each)}{/snippet}
+		</Combobox.Collection>
 	</Combobox.Group>
 {/snippet}
 
@@ -215,14 +215,14 @@
 	<Combobox.List class="list" data-testid="list" {...list}>
 		{#if hasRows}
 			{#each rowsOf(items as readonly unknown[]) as pair, index (index)}
-				<Combobox.Row class="row"
-					>{#each pair as each (each)}{@render row(each)}{/each}</Combobox.Row
-				>
+				<Combobox.Row class="row">
+					{#each pair as each (each)}{@render row(each)}{/each}
+				</Combobox.Row>
 			{/each}
 		{:else if isListed}
-			<Combobox.Collection
-				>{#snippet children(each: unknown)}{@render entry(each)}{/snippet}</Combobox.Collection
-			>
+			<Combobox.Collection>
+				{#snippet children(each: unknown)}{@render entry(each)}{/snippet}
+			</Combobox.Collection>
 		{:else}
 			{#each items as readonly unknown[] as each (name(each))}{@render row(each)}{/each}
 		{/if}
@@ -239,9 +239,9 @@
 						<Combobox.Chip class="chip" data-testid={`chip ${String(each)}`} {...chip}>
 							<text>{String(each)}</text>
 							{@render inChip?.(each)}
-							<Combobox.ChipRemove data-testid={`drop ${String(each)}`} {...chipRemove}
-								><text>×</text></Combobox.ChipRemove
-							>
+							<Combobox.ChipRemove data-testid={`drop ${String(each)}`} {...chipRemove}>
+								<text>×</text>
+							</Combobox.ChipRemove>
 						</Combobox.Chip>
 					{/each}
 				{/snippet}
@@ -290,16 +290,16 @@
 	{onInputValueChange}
 	{...root}
 >
-	<Combobox.Label class="label" data-testid="label"
-		>{#if label}{@render label()}{:else}<text>City</text>{/if}</Combobox.Label
-	>
+	<Combobox.Label class="label" data-testid="label">
+		{#if label}{@render label()}{:else}<text>City</text>{/if}
+	</Combobox.Label>
 	{#if inline}
 		{@render body()}
 	{:else}
 		{#if hasGroup}
-			<Combobox.InputGroup class="group" data-testid="group" {...group}
-				>{@render controls()}</Combobox.InputGroup
-			>
+			<Combobox.InputGroup class="group" data-testid="group" {...group}>
+				{@render controls()}
+			</Combobox.InputGroup>
 		{:else}
 			{@render controls()}
 		{/if}

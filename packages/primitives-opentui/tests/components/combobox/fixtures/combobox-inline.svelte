@@ -44,7 +44,9 @@
 					<Combobox.Item id={`item ${name}`} value={name}>
 						{#snippet children({ state })}
 							<text>{name}{state.highlighted ? " ›" : ""}{state.selected ? " ✓" : ""}</text>
-							{#if removable}<Button id={`remove ${name}`}><text>x</text></Button>{/if}
+							{#if removable}
+								<Button id={`remove ${name}`}><text>x</text></Button>
+							{/if}
 						{/snippet}
 					</Combobox.Item>
 				{/snippet}
@@ -61,9 +63,9 @@
 		>
 			<Dialog.Trigger id="commands"><text>Commands</text></Dialog.Trigger>
 			<Dialog.Portal {keepMounted}>
-				<Dialog.Popup id="dialog" position="absolute" top={2} border
-					>{@render commands()}</Dialog.Popup
-				>
+				<Dialog.Popup id="dialog" position="absolute" top={2} border>
+					{@render commands()}
+				</Dialog.Popup>
 			</Dialog.Portal>
 		</Dialog.Root>
 	{:else if inForm}

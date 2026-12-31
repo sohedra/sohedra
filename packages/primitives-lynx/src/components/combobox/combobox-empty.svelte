@@ -29,13 +29,13 @@
 </script>
 
 <!-- The user's `children` while the list is empty, else nothing. -->
-{#snippet content({
-	state,
-}: {
-	state: ComboboxEmptyState;
-})}{#if combobox.listEmpty}{@render children?.({
+{#snippet content({ state }: { state: ComboboxEmptyState })}
+	{#if combobox.listEmpty}
+		{@render children?.({
 			state,
-		})}{/if}{/snippet}
+		})}
+	{/if}
+{/snippet}
 
 <!-- Not shrunk: in a popup too high for its room, the list alone gives way. -->
 <Part bind:ref state={STATE} style="flex-shrink: 0" {...attachment} user={rest} body={content} />

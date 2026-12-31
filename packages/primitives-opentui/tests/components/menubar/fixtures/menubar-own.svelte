@@ -15,9 +15,9 @@
 	<Menu.Root>
 		<Menu.Trigger id={name}>
 			{#snippet render({ props, state })}
-				<Button {...props} paddingX={1} backgroundColor={state.open ? "blue" : "black"}
-					><text>{name}</text></Button
-				>
+				<Button {...props} paddingX={1} backgroundColor={state.open ? "blue" : "black"}>
+					<text>{name}</text>
+				</Button>
 			{/snippet}
 		</Menu.Trigger>
 		<Menu.Portal>
@@ -26,9 +26,9 @@
 					{#each items as item (item)}
 						<Menu.Item id={`item ${item}`} label={item} onPress={() => press(item)}>
 							{#snippet render({ props, state })}
-								<box {...props} backgroundColor={state.highlighted ? "blue" : "black"}
-									><text>{item}</text></box
-								>
+								<box {...props} backgroundColor={state.highlighted ? "blue" : "black"}>
+									<text>{item}</text>
+								</box>
 							{/snippet}
 						</Menu.Item>
 					{/each}

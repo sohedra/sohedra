@@ -7,6 +7,6 @@
 	let { children, partProps }: { children: Snippet; partProps: Record<string, unknown> } = $props();
 </script>
 
-<PartRootWrapper {partProps} layout="before-popup" keepMounted ignoreOutsidePress
-	>{@render children()}</PartRootWrapper
->
+<PartRootWrapper {partProps} layout="before-popup" keepMounted ignoreOutsidePress>
+	{@render children()}
+</PartRootWrapper>

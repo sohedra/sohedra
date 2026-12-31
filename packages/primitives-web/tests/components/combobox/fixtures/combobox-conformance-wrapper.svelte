@@ -49,9 +49,9 @@
 	</Combobox.Root>
 {:else if layer === "positioner"}
 	<Combobox.Root {open}>
-		<Combobox.Portal
-			><Combobox.Positioner>{@render children()}</Combobox.Positioner></Combobox.Portal
-		>
+		<Combobox.Portal>
+			<Combobox.Positioner>{@render children()}</Combobox.Positioner>
+		</Combobox.Portal>
 	</Combobox.Root>
 {:else if layer === "empty"}
 	<Combobox.Root {open}>

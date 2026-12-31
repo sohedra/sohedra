@@ -10,9 +10,9 @@
 		<Accordion.Header>
 			<Accordion.Trigger id="faq" onPress={() => void log.push("pressed")}>
 				{#snippet render({ props, state, children })}
-					<AccordionButton {...props} borderColor={state.open ? "green" : "gray"}
-						>{@render children?.()}</AccordionButton
-					>
+					<AccordionButton {...props} borderColor={state.open ? "green" : "gray"}>
+						{@render children?.()}
+					</AccordionButton>
 				{/snippet}
 				<text>How long does it take?</text>
 			</Accordion.Trigger>

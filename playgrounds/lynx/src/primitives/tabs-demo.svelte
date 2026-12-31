@@ -16,8 +16,9 @@
 					<text
 						accessibility-element={false}
 						style={`color: ${state.disabled ? "#a3a3a3" : state.active ? "#c2410c" : "#171717"}`}
-						>{label}</text
 					>
+						{label}
+					</text>
 				{/snippet}
 			</Tabs.Tab>
 		{/each}

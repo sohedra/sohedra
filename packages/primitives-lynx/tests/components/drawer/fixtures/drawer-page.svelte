@@ -81,9 +81,9 @@
 			<Drawer.Description><text data-testid="text">Pick who sees it.</text></Drawer.Description>
 			<scroll-view class="people" data-testid="scroller" scroll-orientation="vertical">
 				{#each ["Ada", "Grace"] as person (person)}
-					<Button data-testid={person} ontap={() => void log.push(person)}
-						><text>{person}</text></Button
-					>
+					<Button data-testid={person} ontap={() => void log.push(person)}>
+						<text>{person}</text>
+					</Button>
 				{/each}
 			</scroll-view>
 			<Input data-testid="name" bind:ref={name} />
@@ -132,9 +132,9 @@
 		<Drawer.Portal data-testid="portal" {keepMounted}>
 			<Drawer.Backdrop class="shade" data-testid="backdrop" {...backdrop} />
 			{#if hasViewport}
-				<Drawer.Viewport class="viewport" data-testid="viewport" {...viewport}
-					>{@render content()}</Drawer.Viewport
-				>
+				<Drawer.Viewport class="viewport" data-testid="viewport" {...viewport}>
+					{@render content()}
+				</Drawer.Viewport>
 			{:else}
 				{@render content()}
 			{/if}

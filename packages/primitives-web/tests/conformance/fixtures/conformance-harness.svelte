@@ -80,11 +80,9 @@
 		{...ownProps}
 		bind:ref
 		{@attach attach}
-		render={renderMode === "button"
-			? button
-			: renderMode === "ignore-props"
-				? ignoringProps
-				: undefined}
+		render={
+			renderMode === "button" ? button : renderMode === "ignore-props" ? ignoringProps : undefined
+		}
 		children={withChildren ? stateChildren : undefined}
 	/>
 {/snippet}

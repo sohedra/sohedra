@@ -42,9 +42,9 @@
 {:else if variant === "detached"}
 	<Menubar {...menubarProps} {style}>
 		{#each entries as [key, menu] (key)}
-			<Menu.Trigger {handle} payload={menu} data-testid={menu.triggerTestId}
-				>{menu.label}</Menu.Trigger
-			>
+			<Menu.Trigger {handle} payload={menu} data-testid={menu.triggerTestId}>
+				{menu.label}
+			</Menu.Trigger>
 		{/each}
 	</Menubar>
 	<Menu.Root {handle}>

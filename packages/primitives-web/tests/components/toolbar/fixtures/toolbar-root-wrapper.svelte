@@ -10,6 +10,6 @@
 	let { children, partProps }: ConformanceWrapperProps = $props();
 </script>
 
-<Toolbar.Root disabled={partProps.disabled as boolean | undefined}
-	>{@render children()}</Toolbar.Root
->
+<Toolbar.Root disabled={partProps.disabled as boolean | undefined}>
+	{@render children()}
+</Toolbar.Root>

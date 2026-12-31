@@ -75,8 +75,8 @@
 </Combobox.Root>
 
 <Combobox.Root items={cities} multiple defaultValue={["Oslo", "Rome"]}>
-	<Combobox.InputGroup
-		><Combobox.Chips class="combobox-chips">
+	<Combobox.InputGroup>
+		<Combobox.Chips class="combobox-chips">
 			<Combobox.Value>
 				{#snippet children(value: unknown)}
 					{#each value as string[] as name (name)}
@@ -88,8 +88,8 @@
 				{/snippet}
 			</Combobox.Value>
 			<Combobox.Input placeholder="Add a city" class="combobox-add" />
-		</Combobox.Chips></Combobox.InputGroup
-	>
+		</Combobox.Chips>
+	</Combobox.InputGroup>
 	<Combobox.Portal>
 		<Combobox.Positioner sideOffset={6}>
 			<Combobox.Popup class="combobox-popup">{@render list()}</Combobox.Popup>

@@ -25,11 +25,17 @@
 </script>
 
 <!-- The formatted values, or the `children` snippet given them. -->
-{#snippet content({ state }: { state: SliderValueState })}{#if children}{@render children({
+{#snippet content({ state }: { state: SliderValueState })}
+	{#if children}
+		{@render children({
 			formattedValues: slider.formattedValues,
 			values: slider.values,
 			state,
-		})}{:else}{slider.formattedValues.join(" – ")}{/if}{/snippet}
+		})}
+	{:else}
+		{slider.formattedValues.join(" – ")}
+	{/if}
+{/snippet}
 
 <!-- `aria-live` is off by default: it would keep announcing while a thumb is dragged. -->
 <Part

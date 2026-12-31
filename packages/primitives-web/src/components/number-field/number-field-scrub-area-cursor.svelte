@@ -45,7 +45,8 @@
 	);
 </script>
 
-{#if shown}<Part
+{#if shown}
+	<Part
 		tag="span"
 		bind:ref
 		state={numberField.state}
@@ -55,4 +56,5 @@
 		{@attach attachToBody}
 		{@attach scrub.attachCursor}
 		user={rest}
-	/>{/if}
+	/>
+{/if}

@@ -28,9 +28,9 @@
 				<Menu.Item>Rename</Menu.Item>
 				<Menu.FilterProvider {...providerProps}>
 					<Menu.SubmenuRoot {...submenuProps}>
-						<Menu.SubmenuTrigger data-testid="submenu-trigger" {...triggerProps}
-							>Move to</Menu.SubmenuTrigger
-						>
+						<Menu.SubmenuTrigger data-testid="submenu-trigger" {...triggerProps}>
+							Move to
+						</Menu.SubmenuTrigger>
 						<Menu.Portal>
 							<Menu.Positioner>
 								<Menu.Popup>

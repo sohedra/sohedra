@@ -35,9 +35,9 @@
 	<Fieldset.Root disabled={!wantsInvoice} border width={28}>
 		{#snippet children({ state })}
 			<Fieldset.Legend>
-				<text fg={state.disabled ? "#777777" : "#ffffff"}
-					>Invoice{state.disabled ? ", off" : ""}</text
-				>
+				<text fg={state.disabled ? "#777777" : "#ffffff"}>
+					Invoice{state.disabled ? ", off" : ""}
+				</text>
 			</Fieldset.Legend>
 			<Field.Root name="company">
 				<Input width={24} placeholder="Company" />

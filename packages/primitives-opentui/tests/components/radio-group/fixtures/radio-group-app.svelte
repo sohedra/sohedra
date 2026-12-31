@@ -70,16 +70,16 @@
 					<text>{state.checked ? "●" : "○"}</text>
 				{/snippet}
 			</Radio.Indicator>
-			<text id={`${label} says`}
-				>{[
+			<text id={`${label} says`}>
+				{[
 					state.checked && "on",
 					state.readOnly && "read-only",
 					state.required && "required",
 					state.disabled && "disabled",
 				]
 					.filter(Boolean)
-					.join(" ") || "-"}</text
-			>
+					.join(" ") || "-"}
+			</text>
 		{/snippet}
 	</Radio.Root>
 {/snippet}

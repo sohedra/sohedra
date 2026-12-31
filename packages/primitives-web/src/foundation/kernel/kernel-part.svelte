@@ -24,7 +24,11 @@
 
 <script
 	lang="ts"
-	generics="Tag extends keyof SvelteHTMLElements & string, State extends object, RefElement extends HTMLElement = HTMLElement"
+	generics="
+		Tag extends keyof SvelteHTMLElements & string,
+		State extends object,
+		RefElement extends HTMLElement = HTMLElement
+	"
 >
 	import { warn, mergeClasses, mergeStyles } from "@sohedra/primitives-core/foundation/kernel";
 	import type { Snippet } from "svelte";

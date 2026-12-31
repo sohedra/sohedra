@@ -37,9 +37,9 @@
 					<AlertDialog.Root>
 						<Menu.Item closeOnClick={false} nativeButton data-testid="alert-dialog-trigger">
 							{#snippet render({ props, children })}
-								<AlertDialog.Trigger {...asAlertDialogTrigger(props)}
-									>{@render children?.()}</AlertDialog.Trigger
-								>
+								<AlertDialog.Trigger {...asAlertDialogTrigger(props)}>
+									{@render children?.()}
+								</AlertDialog.Trigger>
 							{/snippet}
 							Open Alert Dialog
 						</Menu.Item>

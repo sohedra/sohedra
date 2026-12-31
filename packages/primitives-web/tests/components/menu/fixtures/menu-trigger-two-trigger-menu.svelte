@@ -27,15 +27,15 @@
 			<Menu.Popup>
 				<Menu.Item>{firstItem}</Menu.Item>
 				<Menu.SubmenuRoot>
-					<Menu.SubmenuTrigger data-testid="submenu-trigger" openOnHover={submenuOpenOnHover}
-						>More</Menu.SubmenuTrigger
-					>
+					<Menu.SubmenuTrigger data-testid="submenu-trigger" openOnHover={submenuOpenOnHover}>
+						More
+					</Menu.SubmenuTrigger>
 					<Menu.Portal>
 						<Menu.Positioner data-testid="submenu">
 							<Menu.Popup>
-								<Menu.Item data-testid="submenu-item" onclick={onNestedClick}
-									>{nestedItem}</Menu.Item
-								>
+								<Menu.Item data-testid="submenu-item" onclick={onNestedClick}>
+									{nestedItem}
+								</Menu.Item>
 							</Menu.Popup>
 						</Menu.Positioner>
 					</Menu.Portal>

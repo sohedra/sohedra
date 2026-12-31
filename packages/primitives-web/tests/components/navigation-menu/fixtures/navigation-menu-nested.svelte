@@ -22,16 +22,17 @@
 				<NavigationMenu.Root data-testid="nested-root">
 					<NavigationMenu.List>
 						<NavigationMenu.Item value="nested-item-1">
-							<NavigationMenu.Trigger data-testid="nested-trigger-1"
-								>Nested Item 1</NavigationMenu.Trigger
-							>
+							<NavigationMenu.Trigger data-testid="nested-trigger-1">
+								Nested Item 1
+							</NavigationMenu.Trigger>
 							<NavigationMenu.Content data-testid="nested-popup-1">
 								<NavigationMenu.Link
 									href="#nested-link-1"
 									{closeOnClick}
 									data-testid={closeOnClick ? "nested-link-1" : undefined}
-									>Nested Link 1</NavigationMenu.Link
 								>
+									Nested Link 1
+								</NavigationMenu.Link>
 							</NavigationMenu.Content>
 						</NavigationMenu.Item>
 					</NavigationMenu.List>

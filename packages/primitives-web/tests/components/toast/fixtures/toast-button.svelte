@@ -12,7 +12,8 @@
 			title: "title",
 			description: "description",
 			actionProps: { id: "action", children: "action" },
-		})}
+		})
+	}
 >
 	add
 </button>

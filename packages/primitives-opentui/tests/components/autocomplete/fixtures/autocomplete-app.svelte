@@ -107,12 +107,12 @@
 						{#snippet children(item: unknown)}
 							<Autocomplete.Item id={`item ${label(item)}`} value={item}>
 								{#snippet children({ state })}
-									<text
-										>{label(item)}{state.highlighted ? " ›" : ""}{"selected" in state &&
+									<text>
+										{label(item)}{state.highlighted ? " ›" : ""}{"selected" in state &&
 										state.selected
 											? " ✓"
-											: ""}</text
-									>
+											: ""}
+									</text>
 								{/snippet}
 							</Autocomplete.Item>
 						{/snippet}
@@ -128,8 +128,10 @@
 		<Autocomplete.Root
 			bind:this={actions}
 			bind:value={() => value, (next) => !keepsValue && (value = next as string)}
-			{...own}>{@render parts()}</Autocomplete.Root
+			{...own}
 		>
+			{@render parts()}
+		</Autocomplete.Root>
 	{:else}
 		<Autocomplete.Root bind:this={actions} {...own}>{@render parts()}</Autocomplete.Root>
 	{/if}

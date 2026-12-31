@@ -9,6 +9,6 @@
 	let { children, partProps }: { children: Snippet; partProps: Record<string, unknown> } = $props();
 </script>
 
-<PreviewCardRootWrapper {partProps} level="positioner" triggerId="wrapper-trigger"
-	>{@render children()}</PreviewCardRootWrapper
->
+<PreviewCardRootWrapper {partProps} level="positioner" triggerId="wrapper-trigger">
+	{@render children()}
+</PreviewCardRootWrapper>

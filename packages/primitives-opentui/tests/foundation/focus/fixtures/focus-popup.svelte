@@ -31,7 +31,9 @@
 						<Button id="second" onPress={() => (hasSecond = false)}><text>Second</text></Button>
 					{/if}
 				{/if}
-				{#if closable}<Popover.Close id="close"><text>Close</text></Popover.Close>{/if}
+				{#if closable}
+					<Popover.Close id="close"><text>Close</text></Popover.Close>
+				{/if}
 			</Popover.Popup>
 		</Popover.Positioner>
 	</Popover.Portal>

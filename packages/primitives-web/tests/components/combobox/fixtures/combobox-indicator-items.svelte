@@ -27,12 +27,9 @@
 		<Combobox.Positioner>
 			<Combobox.Popup>
 				<Combobox.List>
-					<Combobox.Item value={items[0]}
-						>{items[0]}<Combobox.ItemIndicator
-							{keepMounted}
-							data-testid={indicatorId}
-						/></Combobox.Item
-					>
+					<Combobox.Item value={items[0]}>
+						{items[0]}<Combobox.ItemIndicator {keepMounted} data-testid={indicatorId} />
+					</Combobox.Item>
 					<Combobox.Item value={items[1]}>{items[1]}</Combobox.Item>
 				</Combobox.List>
 			</Combobox.Popup>

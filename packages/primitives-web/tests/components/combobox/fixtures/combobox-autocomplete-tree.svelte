@@ -37,8 +37,9 @@
 			{#each rendered as item (item)}<Combobox.Item value={item}>{item}</Combobox.Item>{/each}
 		{:else}
 			<Combobox.Collection>
-				{#snippet children(item: string)}<Combobox.Item value={item}>{item}</Combobox.Item
-					>{/snippet}
+				{#snippet children(item: string)}
+					<Combobox.Item value={item}>{item}</Combobox.Item>
+				{/snippet}
 			</Combobox.Collection>
 		{/if}
 	</Combobox.List>

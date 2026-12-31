@@ -277,8 +277,9 @@
 	$effect(() => () => touchOpenTimeout.clear());
 </script>
 
-{#if dismissButton.rendered && (!insidePopup || combobox.modal)}<span {...dismissButton.props}
-	></span>{/if}<Part
+{#if dismissButton.rendered && (!insidePopup || combobox.modal)}
+	<span {...dismissButton.props}></span>
+{/if}<Part
 	tag="input"
 	bind:ref
 	state={combobox.inputState({ disabled, insidePopup: insidePositioner })}

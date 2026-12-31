@@ -63,9 +63,9 @@
 					{:else if submenu === "bound"}
 						<Menu.SubmenuRoot bind:open={submenuOpen}>{@render submenuContent()}</Menu.SubmenuRoot>
 					{:else if submenu === "bound-default-open"}
-						<Menu.SubmenuRoot bind:open={submenuOpen} defaultOpen
-							>{@render submenuContent()}</Menu.SubmenuRoot
-						>
+						<Menu.SubmenuRoot bind:open={submenuOpen} defaultOpen>
+							{@render submenuContent()}
+						</Menu.SubmenuRoot>
 					{/if}
 				</Menu.Popup>
 			</Menu.Positioner>

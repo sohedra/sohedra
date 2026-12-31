@@ -78,18 +78,18 @@
 {/snippet}
 
 {#snippet trigger()}
-	<Autocomplete.Trigger data-testid="trigger" {...triggerProps}
-		>{#if withValue}<Autocomplete.Value />{/if}</Autocomplete.Trigger
-	>
+	<Autocomplete.Trigger data-testid="trigger" {...triggerProps}>
+		{#if withValue}<Autocomplete.Value />{/if}
+	</Autocomplete.Trigger>
 {/snippet}
 
 {#snippet list()}
 	<Autocomplete.List {...listProps}>
 		{#if specs}
 			{#each specs as spec, index (index)}
-				<Autocomplete.Item value={spec.value} {...itemProps} {...spec.props}
-					>{spec.text}</Autocomplete.Item
-				>
+				<Autocomplete.Item value={spec.value} {...itemProps} {...spec.props}>
+					{spec.text}
+				</Autocomplete.Item>
 			{/each}
 		{:else}
 			<Autocomplete.Collection>

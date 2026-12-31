@@ -76,15 +76,18 @@
 			class="link"
 			accessibility-element={true}
 			accessibility-traits="button"
-			ontap={() => (picked = null)}><text class="link-text">All demos</text></view
+			ontap={() => (picked = null)}
 		>
+			<text class="link-text">All demos</text>
+		</view>
 		<view
 			class="link"
 			accessibility-element={true}
 			accessibility-traits="button"
 			ontap={() => (direction = direction === "ltr" ? "rtl" : "ltr")}
-			><text class="link-text">Direction: {direction}</text></view
 		>
+			<text class="link-text">Direction: {direction}</text>
+		</view>
 		<DirectionProvider {direction}><picked.Demo /></DirectionProvider>
 	{:else}
 		{#each demos as demo (demo.name)}
@@ -92,8 +95,10 @@
 				class="link"
 				accessibility-element={true}
 				accessibility-traits="button"
-				ontap={() => (picked = demo)}><text class="link-text">{demo.name}</text></view
+				ontap={() => (picked = demo)}
 			>
+				<text class="link-text">{demo.name}</text>
+			</view>
 		{/each}
 	{/if}
 </scroll-view>

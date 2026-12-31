@@ -75,9 +75,9 @@
 </script>
 
 {#snippet option(id: string, name: string)}
-	<Select.Item data-testid={id} value={name} label={name}
-		><Select.ItemText>{name}</Select.ItemText></Select.Item
-	>
+	<Select.Item data-testid={id} value={name} label={name}>
+		<Select.ItemText>{name}</Select.ItemText>
+	</Select.Item>
 {/snippet}
 
 <Form {errors} onFormSubmit={save}>
@@ -141,9 +141,9 @@
 						<Combobox.List>
 							<Combobox.Collection>
 								{#snippet children(person: string)}
-									<Combobox.Item data-testid={person} value={person}
-										><text>{person}</text></Combobox.Item
-									>
+									<Combobox.Item data-testid={person} value={person}>
+										<text>{person}</text>
+									</Combobox.Item>
 								{/snippet}
 							</Combobox.Collection>
 						</Combobox.List>
@@ -165,9 +165,9 @@
 						<Autocomplete.List>
 							<Autocomplete.Collection>
 								{#snippet children(country: string)}
-									<Autocomplete.Item data-testid={country} value={country}
-										><text>{country}</text></Autocomplete.Item
-									>
+									<Autocomplete.Item data-testid={country} value={country}>
+										<text>{country}</text>
+									</Autocomplete.Item>
 								{/snippet}
 							</Autocomplete.Collection>
 						</Autocomplete.List>
@@ -235,14 +235,14 @@
 		<DatePicker bind:value={draft.due} defaultValue={record.due} />
 	</AppField>
 	<AppField name="digest" label="Digest">
-		<Switch.Root data-testid="digest" bind:checked={draft.digest} defaultChecked={record.digest}
-			><text>o</text></Switch.Root
-		>
+		<Switch.Root data-testid="digest" bind:checked={draft.digest} defaultChecked={record.digest}>
+			<text>o</text>
+		</Switch.Root>
 	</AppField>
 	<AppField name="terms" label="Terms" validate={needed("Accept the terms")}>
-		<Checkbox.Root data-testid="terms" bind:checked={draft.terms} defaultChecked={record.terms}
-			><text>o</text></Checkbox.Root
-		>
+		<Checkbox.Root data-testid="terms" bind:checked={draft.terms} defaultChecked={record.terms}>
+			<text>o</text>
+		</Checkbox.Root>
 	</AppField>
 	<Button data-testid="submit" type="submit" disabled={isSaving}><text>Save</text></Button>
 	<Button data-testid="reset" type="reset"><text>Start over</text></Button>

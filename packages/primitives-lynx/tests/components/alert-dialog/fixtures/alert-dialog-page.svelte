@@ -39,9 +39,9 @@
 
 <scroll-view data-testid="page" onlayoutchange={keepPage}>
 	{#each ["notes", "plan"] as file (file)}
-		<AlertDialog.Trigger data-testid={file} {handle} payload={file}
-			><text>Delete {file}</text></AlertDialog.Trigger
-		>
+		<AlertDialog.Trigger data-testid={file} {handle} payload={file}>
+			<text>Delete {file}</text>
+		</AlertDialog.Trigger>
 	{/each}
 	<AlertDialog.Root
 		bind:this={actions}
@@ -59,12 +59,13 @@
 				{/if}
 				<AlertDialog.Viewport class="viewport" data-testid="viewport">
 					<AlertDialog.Popup class="popup" data-testid="popup" initialFocus={() => stay}>
-						<AlertDialog.Title data-testid="title"
-							><text>Delete {payload ?? "all"}?</text></AlertDialog.Title
-						>
+						<AlertDialog.Title data-testid="title">
+							<text>Delete {payload ?? "all"}?</text>
+						</AlertDialog.Title>
 						<AlertDialog.Description><text>It is gone for good.</text></AlertDialog.Description>
-						<AlertDialog.Close data-testid="stay" bind:ref={stay}><text>No</text></AlertDialog.Close
-						>
+						<AlertDialog.Close data-testid="stay" bind:ref={stay}>
+							<text>No</text>
+						</AlertDialog.Close>
 						<Button data-testid="delete" ontap={() => actions?.close()}><text>Delete</text></Button>
 					</AlertDialog.Popup>
 				</AlertDialog.Viewport>

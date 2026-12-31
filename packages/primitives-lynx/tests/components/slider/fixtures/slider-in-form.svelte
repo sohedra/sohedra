@@ -37,12 +37,12 @@
 						<Field.Label data-testid="label"><text>How loud</text></Field.Label>
 						{#if isShown}<AppSlider {log} {...slider} />{/if}
 						<Field.Error data-testid="error" />
-						<text data-testid="state"
-							>{["touched", "dirty", "filled", "focused"]
+						<text data-testid="state">
+							{["touched", "dirty", "filled", "focused"]
 								.filter((name) => state[name as keyof typeof state])
 								.concat(state.valid === false ? "invalid" : state.valid ? "valid" : [])
-								.join(" ")}</text
-						>
+								.join(" ")}
+						</text>
 					{/snippet}
 				</Field.Root>
 			{:else}

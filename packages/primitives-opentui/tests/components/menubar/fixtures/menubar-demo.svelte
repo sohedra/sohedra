@@ -46,9 +46,9 @@
 
 {#snippet menu(name: string, items: Snippet, disabled = false)}
 	<Menu.Root onOpenChange={heard(name)}>
-		<Menu.Trigger id={name} {disabled} {openOnHover} paddingRight={1}
-			><text>{name}</text></Menu.Trigger
-		>
+		<Menu.Trigger id={name} {disabled} {openOnHover} paddingRight={1}>
+			<text>{name}</text>
+		</Menu.Trigger>
 		{@render popup(`${name}-popup`, items)}
 	</Menu.Root>
 {/snippet}

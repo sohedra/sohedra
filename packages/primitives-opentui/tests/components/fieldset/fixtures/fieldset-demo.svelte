@@ -33,13 +33,13 @@
 		<Fieldset.Root disabled={inner}>
 			{@render legend("options")}
 			<Field.Root name="gift">
-				<Switch.Root id="gift" onCheckedChange={() => void log.push("gift")}
-					><text>Gift</text></Switch.Root
-				>
+				<Switch.Root id="gift" onCheckedChange={() => void log.push("gift")}>
+					<text>Gift</text>
+				</Switch.Root>
 			</Field.Root>
-			<Checkbox.Root id="fast" onCheckedChange={() => void log.push("fast")}
-				><text>Fast</text></Checkbox.Root
-			>
+			<Checkbox.Root id="fast" onCheckedChange={() => void log.push("fast")}>
+				<text>Fast</text>
+			</Checkbox.Root>
 			<CheckboxGroup onValueChange={(value) => void log.push(value.join())}>
 				<Checkbox.Root id="mail" value="mail"><text>Mail</text></Checkbox.Root>
 			</CheckboxGroup>

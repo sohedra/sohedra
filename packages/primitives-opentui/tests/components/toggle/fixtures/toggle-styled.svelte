@@ -7,8 +7,8 @@
 
 <Toggle bind:pressed paddingX={1} alignSelf="flex-start" {...rest}>
 	{#snippet children({ state })}
-		<text fg={state.disabled ? "gray" : "yellow"}
-			>{state.pressed ? "★" : "☆"}{state.disabled ? " off" : ""}</text
-		>
+		<text fg={state.disabled ? "gray" : "yellow"}>
+			{state.pressed ? "★" : "☆"}{state.disabled ? " off" : ""}
+		</text>
 	{/snippet}
 </Toggle>

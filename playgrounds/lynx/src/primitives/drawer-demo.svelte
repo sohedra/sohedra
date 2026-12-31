@@ -55,8 +55,10 @@
 							accessibility-element={true}
 							accessibility-traits="button"
 							accessibility-label="Move"
-							ontap={() => (snapPoint = snapPoint === 1 ? 0.5 : 1)}><text>Move</text></view
+							ontap={() => (snapPoint = snapPoint === 1 ? 0.5 : 1)}
 						>
+							<text>Move</text>
+						</view>
 						<Drawer.Close style={button}><text>Done</text></Drawer.Close>
 					</Drawer.Popup>
 				</Drawer.Viewport>

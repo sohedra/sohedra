@@ -75,9 +75,9 @@
 							<Popover.Trigger>Open nested</Popover.Trigger>
 							<Popover.Portal>
 								<Popover.Positioner>
-									<Popover.Popup data-testid="nested" initialFocus={false} aria-label="Nested"
-										>Nested</Popover.Popup
-									>
+									<Popover.Popup data-testid="nested" initialFocus={false} aria-label="Nested">
+										Nested
+									</Popover.Popup>
 								</Popover.Positioner>
 							</Popover.Portal>
 						</Popover.Root>
@@ -103,9 +103,7 @@
 					<button type="submit">Submit</button>
 				</form>
 				<!-- Keeps focus where it is, so only the press can close a popover. -->
-				<button type="button" onmousedown={(event) => event.preventDefault()}>
-					Inside second
-				</button>
+				<button type="button" onmousedown={(event) => event.preventDefault()}>Inside second</button>
 			</Popover.Popup>
 		</Popover.Positioner>
 	</Popover.Portal>
@@ -115,9 +113,9 @@
 	<Popover.Root handle={thirdHandle} bind:open={thirdOpen} onOpenChange={changeOf("third")}>
 		<Popover.Portal>
 			<Popover.Positioner>
-				<Popover.Popup data-testid="third" initialFocus={false} aria-label="Third"
-					>Third</Popover.Popup
-				>
+				<Popover.Popup data-testid="third" initialFocus={false} aria-label="Third">
+					Third
+				</Popover.Popup>
 			</Popover.Positioner>
 		</Popover.Portal>
 	</Popover.Root>

@@ -58,9 +58,9 @@
 						</Select.Portal>
 					</Select.Root>
 					{#each ["Name", "Size", "Until"] as name (name)}
-						<Menu.Item id={`item ${name}`} onPress={() => void log.push(name)}
-							><text>{name}</text></Menu.Item
-						>
+						<Menu.Item id={`item ${name}`} onPress={() => void log.push(name)}>
+							<text>{name}</text>
+						</Menu.Item>
 					{/each}
 				</Menu.Popup>
 			</Menu.Positioner>

@@ -73,9 +73,9 @@
 				<Combobox.InputGroup>
 					<Combobox.Input {...inputLabel} />
 					<Combobox.Clear aria-label="Clear">×</Combobox.Clear>
-					<Combobox.Trigger aria-label="Show produce"
-						><Combobox.Icon>▾</Combobox.Icon></Combobox.Trigger
-					>
+					<Combobox.Trigger aria-label="Show produce">
+						<Combobox.Icon>▾</Combobox.Icon>
+					</Combobox.Trigger>
 				</Combobox.InputGroup>
 			{/if}
 		{/if}

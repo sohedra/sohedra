@@ -10,7 +10,8 @@
 		bind:value
 		bind:ref
 		class={({ focused, valid }) =>
-			`input${focused ? " is-used" : ""}${valid === false ? " is-wrong" : ""}`}
+			`input${focused ? " is-used" : ""}${valid === false ? " is-wrong" : ""}`
+		}
 		{...rest}
 	/>
 	{#if value}

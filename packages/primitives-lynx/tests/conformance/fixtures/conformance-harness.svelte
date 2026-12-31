@@ -127,11 +127,13 @@
 			{...partProps}
 			bind:ref
 			{@attach attach}
-			render={render === "scroll-view"
-				? asScrollView
-				: render === "ignore-props"
-					? ignoringProps
-					: undefined}
+			render={
+				render === "scroll-view"
+					? asScrollView
+					: render === "ignore-props"
+						? ignoringProps
+						: undefined
+			}
 		>
 			{#snippet children({ state }: { state: unknown })}
 				<text>{isOn(state) ? "on" : "off"}</text>

@@ -69,8 +69,10 @@
 						id={trigger.id}
 						payload={trigger.payload}
 						data-testid={trigger.testId}
-						style={trigger.style}>{trigger.text}</Tooltip.Trigger
+						style={trigger.style}
 					>
+						{trigger.text}
+					</Tooltip.Trigger>
 				{/each}
 				<Tooltip.Portal {...portal}>
 					<Tooltip.Positioner {...positioner}>

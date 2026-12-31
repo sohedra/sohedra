@@ -33,8 +33,9 @@
 				</Menu.LinkItem>
 				<Menu.LinkItem>
 					{#snippet render({ props, children })}
-						<ItemsRouterLink {...props} to="/two" {navigate}>{@render children?.()}</ItemsRouterLink
-						>
+						<ItemsRouterLink {...props} to="/two" {navigate}>
+							{@render children?.()}
+						</ItemsRouterLink>
 					{/snippet}
 					{labels[1]}
 				</Menu.LinkItem>

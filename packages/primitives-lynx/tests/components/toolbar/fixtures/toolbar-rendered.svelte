@@ -42,8 +42,10 @@
 					<Toggle
 						{...props}
 						style={({ disabled }) => (disabled ? "opacity: 0.4" : "opacity: 1")}
-						onPressedChange={(on) => log.push(`bold ${on}`)}>{@render children?.()}</Toggle
+						onPressedChange={(on) => log.push(`bold ${on}`)}
 					>
+						{@render children?.()}
+					</Toggle>
 				{/snippet}
 			</AppTool>
 			<ToggleGroup onValueChange={(sides) => log.push(`side ${sides.join()}`)}>
@@ -57,17 +59,17 @@
 			</ToggleGroup>
 			<AppTool name="spelling" disabled={isOff}>
 				{#snippet render({ props, children })}
-					<Switch.Root {...props} onCheckedChange={(on) => log.push(`spelling ${on}`)}
-						>{@render children?.()}</Switch.Root
-					>
+					<Switch.Root {...props} onCheckedChange={(on) => log.push(`spelling ${on}`)}>
+						{@render children?.()}
+					</Switch.Root>
 				{/snippet}
 			</AppTool>
 			<Popover.Root onOpenChange={(open) => log.push(`share ${open}`)}>
 				<AppTool name="share" disabled={isOff}>
 					{#snippet render({ props, children })}
-						<Popover.Trigger {...props as PopoverTriggerProps} disabled={isOff || isShareOff}
-							>{@render children?.()}</Popover.Trigger
-						>
+						<Popover.Trigger {...props as PopoverTriggerProps} disabled={isOff || isShareOff}>
+							{@render children?.()}
+						</Popover.Trigger>
 					{/snippet}
 				</AppTool>
 			</Popover.Root>

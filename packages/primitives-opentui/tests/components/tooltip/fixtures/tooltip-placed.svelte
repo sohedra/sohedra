@@ -26,9 +26,9 @@
 <box width="100%" height="100%">
 	<DirectionProvider {direction}>
 		<Tooltip.Root>
-			<Tooltip.Trigger id="trigger" delay={0} position="absolute" {left} {top} {width} height={1}
-				><text>Save</text></Tooltip.Trigger
-			>
+			<Tooltip.Trigger id="trigger" delay={0} position="absolute" {left} {top} {width} height={1}>
+				<text>Save</text>
+			</Tooltip.Trigger>
 			<Tooltip.Portal>
 				<Tooltip.Positioner sideOffset={1} {...positioner}>
 					<Tooltip.Popup id="popup" width={8}>

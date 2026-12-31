@@ -41,9 +41,9 @@
 </script>
 
 {#snippet trigger()}
-	<Popover.Trigger id="trigger" position="absolute" {left} {top} {width} height={1}
-		><text>Help</text></Popover.Trigger
-	>
+	<Popover.Trigger id="trigger" position="absolute" {left} {top} {width} height={1}>
+		<text>Help</text>
+	</Popover.Trigger>
 {/snippet}
 
 <box width="100%" height="100%">

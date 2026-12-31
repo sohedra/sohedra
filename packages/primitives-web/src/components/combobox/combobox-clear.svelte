@@ -66,9 +66,15 @@
 </script>
 
 <!-- The user's `children`, else an "x". -->
-{#snippet content({ state }: { state: ComboboxClearState })}{#if children}{@render children({
+{#snippet content({ state }: { state: ComboboxClearState })}
+	{#if children}
+		{@render children({
 			state,
-		})}{:else}x{/if}{/snippet}
+		})}
+	{:else}
+		x
+	{/if}
+{/snippet}
 
 {#if keepMounted || clear.presence.mounted}
 	<Part

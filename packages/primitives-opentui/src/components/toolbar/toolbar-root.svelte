@@ -41,10 +41,12 @@
 <Part
 	bind:ref
 	state={toolbar.state}
-	flexDirection={toolbar.orientation === "vertical"
-		? "column"
-		: direction.direction === "rtl"
-			? "row-reverse"
-			: "row"}
+	flexDirection={
+		toolbar.orientation === "vertical"
+			? "column"
+			: direction.direction === "rtl"
+				? "row-reverse"
+				: "row"
+	}
 	user={rest}
 />

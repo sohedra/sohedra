@@ -67,9 +67,9 @@
 	{/if}
 	{#if spec.submenu}
 		<Menu.SubmenuRoot onOpenChange={spec.submenu.onOpenChange}>
-			<Menu.SubmenuTrigger data-testid={spec.submenu.triggerTestId}
-				>{spec.submenu.label}</Menu.SubmenuTrigger
-			>
+			<Menu.SubmenuTrigger data-testid={spec.submenu.triggerTestId}>
+				{spec.submenu.label}
+			</Menu.SubmenuTrigger>
 			<Menu.Portal>
 				<Menu.Positioner data-testid={spec.submenu.menuTestId}>
 					<Menu.Popup>{@render items(spec.submenu.items)}</Menu.Popup>
@@ -90,9 +90,9 @@
 			}
 		}}
 	>
-		<Menu.Trigger data-testid={spec.triggerTestId} disabled={spec.triggerDisabled}
-			>{spec.label}</Menu.Trigger
-		>
+		<Menu.Trigger data-testid={spec.triggerTestId} disabled={spec.triggerDisabled}>
+			{spec.label}
+		</Menu.Trigger>
 		<Menu.Portal keepMounted={spec.keepMounted}>
 			<Menu.Positioner data-testid={spec.menuTestId} style={spec.positionerStyle}>
 				<Menu.Popup>{@render popupContent(spec)}</Menu.Popup>

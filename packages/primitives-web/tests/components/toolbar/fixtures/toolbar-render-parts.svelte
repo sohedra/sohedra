@@ -119,9 +119,9 @@
 		<AlertDialog.Root {...rootProps}>
 			<Toolbar.Button {...button}>
 				{#snippet render({ props, children })}
-					<AlertDialog.Trigger {...untyped(props)} {...inner}
-						>{@render children?.()}</AlertDialog.Trigger
-					>
+					<AlertDialog.Trigger {...untyped(props)} {...inner}>
+						{@render children?.()}
+					</AlertDialog.Trigger>
 				{/snippet}
 				{text}
 			</Toolbar.Button>

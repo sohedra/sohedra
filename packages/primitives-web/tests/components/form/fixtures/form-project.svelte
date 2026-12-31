@@ -179,9 +179,9 @@
 		<CheckboxGroup bind:value={draft.alerts} defaultValue={record.alerts}>
 			{#each ["Email", "Push"] as alert (alert)}
 				<Field.Item class="card">
-					<Checkbox.Root class="box" value={alert}
-						><Checkbox.Indicator>✓</Checkbox.Indicator></Checkbox.Root
-					>
+					<Checkbox.Root class="box" value={alert}>
+						<Checkbox.Indicator>✓</Checkbox.Indicator>
+					</Checkbox.Root>
 					<Field.Label>{alert}</Field.Label>
 				</Field.Item>
 			{/each}

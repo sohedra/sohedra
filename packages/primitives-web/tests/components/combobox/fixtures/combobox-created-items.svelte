@@ -49,9 +49,13 @@
 {#snippet item(entry: unknown)}
 	{#if entry != null}
 		<Combobox.Item value={itemValue(entry)}>
-			{#if details}<strong>{itemText(entry)}</strong>{#each details(entry) as detail (detail)}<span
-						>{detail}</span
-					>{/each}{:else}{itemText(entry)}{/if}
+			{#if details}
+				<strong>{itemText(entry)}</strong>{#each details(entry) as detail (detail)}
+					<span>{detail}</span>
+				{/each}
+			{:else}
+				{itemText(entry)}
+			{/if}
 		</Combobox.Item>
 	{/if}
 {/snippet}

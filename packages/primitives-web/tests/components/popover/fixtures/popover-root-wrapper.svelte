@@ -31,8 +31,8 @@
 </script>
 
 <Popover.Root open={partProps.open !== false} {triggerId} {onOpenChange}>
-	{#if withTrigger}<Popover.Trigger id={triggerId} data-testid="wrapper-trigger"
-			>Trigger</Popover.Trigger
-		>{/if}
+	{#if withTrigger}
+		<Popover.Trigger id={triggerId} data-testid="wrapper-trigger">Trigger</Popover.Trigger>
+	{/if}
 	{@render children()}
 </Popover.Root>

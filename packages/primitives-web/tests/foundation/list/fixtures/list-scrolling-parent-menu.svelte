@@ -19,13 +19,14 @@
 				style="max-height: 100px; overflow-y: auto; display: block"
 			>
 				{#each labels as label (label)}
-					<Menu.Item style="display: block; height: 30px; box-sizing: border-box">{label}</Menu.Item
-					>
+					<Menu.Item style="display: block; height: 30px; box-sizing: border-box">
+						{label}
+					</Menu.Item>
 				{/each}
 				<Menu.SubmenuRoot orientation="horizontal">
-					<Menu.SubmenuTrigger style="display: block; height: 30px; box-sizing: border-box"
-						>More</Menu.SubmenuTrigger
-					>
+					<Menu.SubmenuTrigger style="display: block; height: 30px; box-sizing: border-box">
+						More
+					</Menu.SubmenuTrigger>
 					<Menu.Portal>
 						<Menu.Positioner>
 							<Menu.Popup data-testid="submenu">

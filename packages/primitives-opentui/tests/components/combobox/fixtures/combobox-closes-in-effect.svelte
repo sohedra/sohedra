@@ -19,9 +19,9 @@
 	<Combobox.Portal>
 		<Combobox.Positioner>
 			<Combobox.Popup id="popup">
-				<Combobox.List
-					><Combobox.Item value="Apple"><text>Apple</text></Combobox.Item></Combobox.List
-				>
+				<Combobox.List>
+					<Combobox.Item value="Apple"><text>Apple</text></Combobox.Item>
+				</Combobox.List>
 			</Combobox.Popup>
 		</Combobox.Positioner>
 	</Combobox.Portal>

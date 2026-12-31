@@ -36,9 +36,9 @@
 	<box bind:this={summary} position="absolute" left={2} top={1}><text>Summary</text></box>
 	<DirectionProvider {direction}>
 		<Menu.Root>
-			<Menu.Trigger id="trigger" position="absolute" {left} {top} {width} height={1}
-				><text>Sort</text></Menu.Trigger
-			>
+			<Menu.Trigger id="trigger" position="absolute" {left} {top} {width} height={1}>
+				<text>Sort</text>
+			</Menu.Trigger>
 			<Menu.Portal>
 				<Menu.Positioner anchor={anchored ? summary : undefined} {...positioner}>
 					{#snippet children({ state })}
@@ -49,16 +49,17 @@
 								<Menu.SubmenuTrigger id="item more"><text>more</text></Menu.SubmenuTrigger>
 								<Menu.Portal>
 									<Menu.Positioner>
-										<Menu.Popup id="popup more" width={6}
-											><Menu.Item><text>date</text></Menu.Item></Menu.Popup
-										>
+										<Menu.Popup id="popup more" width={6}>
+											<Menu.Item><text>date</text></Menu.Item>
+										</Menu.Popup>
 									</Menu.Positioner>
 								</Menu.Portal>
 							</Menu.SubmenuRoot>
 							{#if arrow}
 								<Menu.Arrow id="arrow" width={1} height={1}>
-									{#snippet children({ state: at })}<text>{at.uncentered ? "x" : "^"}</text
-										>{/snippet}
+									{#snippet children({ state: at })}
+										<text>{at.uncentered ? "x" : "^"}</text>
+									{/snippet}
 								</Menu.Arrow>
 							{/if}
 						</Menu.Popup>

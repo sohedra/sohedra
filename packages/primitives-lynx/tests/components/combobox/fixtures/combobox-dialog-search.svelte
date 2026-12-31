@@ -22,9 +22,9 @@
 					<Combobox.List>
 						<Combobox.Collection>
 							{#snippet children(name: string)}
-								<Combobox.Item class="item" value={name} data-testid={name}
-									><text>{name}</text></Combobox.Item
-								>
+								<Combobox.Item class="item" value={name} data-testid={name}>
+									<text>{name}</text>
+								</Combobox.Item>
 							{/snippet}
 						</Combobox.Collection>
 					</Combobox.List>

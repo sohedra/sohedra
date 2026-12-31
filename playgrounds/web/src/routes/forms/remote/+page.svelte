@@ -59,7 +59,9 @@
 	}
 </script>
 
-<svelte:head><title>Remote form</title></svelte:head>
+<svelte:head>
+	<title>Remote form</title>
+</svelte:head>
 
 <h1>Sign up (remote functions)</h1>
 

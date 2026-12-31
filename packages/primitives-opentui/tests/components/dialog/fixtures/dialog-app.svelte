@@ -116,9 +116,9 @@
 			<Dialog.Portal id="portal" {...portal}>
 				{#if backdrop}<Dialog.Backdrop id="backdrop" {...backdrop} />{/if}
 				{#if viewport}
-					<Dialog.Viewport id="viewport" alignItems="center" justifyContent="center" {...viewport}
-						>{@render panel()}</Dialog.Viewport
-					>
+					<Dialog.Viewport id="viewport" alignItems="center" justifyContent="center" {...viewport}>
+						{@render panel()}
+					</Dialog.Viewport>
 				{:else if frame}
 					<box border>{@render panel()}</box>
 				{:else}
@@ -128,6 +128,7 @@
 			{#if triggerLast}{@render opener()}{/if}
 		</Dialog.Root>
 	{/if}
-	<Button id="after" marginTop={9} onPress={() => void log.push("after")}><text>After</text></Button
-	>
+	<Button id="after" marginTop={9} onPress={() => void log.push("after")}>
+		<text>After</text>
+	</Button>
 </box>

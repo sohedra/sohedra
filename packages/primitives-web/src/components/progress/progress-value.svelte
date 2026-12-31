@@ -16,11 +16,17 @@
 </script>
 
 <!-- The formatted value (nothing while indeterminate), or the `children` snippet given it. -->
-{#snippet content({ state }: { state: ProgressValueState })}{#if children}{@render children({
+{#snippet content({ state }: { state: ProgressValueState })}
+	{#if children}
+		{@render children({
 			formattedValue: progress.formattedValueArgument,
 			value: progress.value,
 			state,
-		})}{:else if progress.displayedValue !== null}{progress.displayedValue}{/if}{/snippet}
+		})}
+	{:else if progress.displayedValue !== null}
+		{progress.displayedValue}
+	{/if}
+{/snippet}
 
 <Part
 	tag="span"

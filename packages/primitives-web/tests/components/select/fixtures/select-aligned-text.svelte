@@ -47,13 +47,13 @@
 					<Select.Popup style={popupStyle}>
 						{#if withItemText}
 							<Select.Item value="with-longer-label">
-								<Select.ItemText data-testid="item-text" style={itemTextStyle}
-									>With longer label</Select.ItemText
-								>
+								<Select.ItemText data-testid="item-text" style={itemTextStyle}>
+									With longer label
+								</Select.ItemText>
 							</Select.Item>
-							<Select.Item value="other"
-								><Select.ItemText>Other option</Select.ItemText></Select.Item
-							>
+							<Select.Item value="other">
+								<Select.ItemText>Other option</Select.ItemText>
+							</Select.Item>
 						{:else}
 							<Select.Item value="with-longer-label">With longer label</Select.Item>
 							<Select.Item value="other">Other option</Select.Item>

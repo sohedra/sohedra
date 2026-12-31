@@ -65,15 +65,19 @@
 		payload={1}
 		openOnHover
 		delay={0}
-		style="position: absolute; top: 20px; left: 20px">Trigger 1</Popover.Trigger
+		style="position: absolute; top: 20px; left: 20px"
 	>
+		Trigger 1
+	</Popover.Trigger>
 	<Popover.Trigger
 		{handle}
 		payload={2}
 		openOnHover
 		delay={0}
-		style="position: absolute; top: 20px; left: 220px">Trigger 2</Popover.Trigger
+		style="position: absolute; top: 20px; left: 220px"
 	>
+		Trigger 2
+	</Popover.Trigger>
 
 	<Popover.Root {handle}>
 		{#snippet children({ payload })}

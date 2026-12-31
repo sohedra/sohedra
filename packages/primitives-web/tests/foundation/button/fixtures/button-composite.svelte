@@ -42,9 +42,9 @@
 {:else if scenario === "submit" || scenario === "reset"}
 	<form onsubmit={onSubmit} onreset={onReset}>
 		<Toolbar.Root>
-			<Toolbar.Button type={scenario} {...buttonProps}
-				>{scenario === "submit" ? "Submit" : "Reset"}</Toolbar.Button
-			>
+			<Toolbar.Button type={scenario} {...buttonProps}>
+				{scenario === "submit" ? "Submit" : "Reset"}
+			</Toolbar.Button>
 		</Toolbar.Root>
 	</form>
 {:else}

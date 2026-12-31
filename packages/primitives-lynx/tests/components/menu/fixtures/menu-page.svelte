@@ -145,9 +145,9 @@
 		{...root}
 	>
 		{#if hasTrigger}
-			<Menu.Trigger class="trigger" data-testid="trigger" bind:ref={triggerElement} {...trigger}
-				><text>File</text></Menu.Trigger
-			>
+			<Menu.Trigger class="trigger" data-testid="trigger" bind:ref={triggerElement} {...trigger}>
+				<text>File</text>
+			</Menu.Trigger>
 		{/if}
 		<Menu.Portal data-testid="portal" {keepMounted}>
 			{#if hasBackdrop}
@@ -161,8 +161,9 @@
 							<Menu.Input class="input" data-testid="input" placeholder="Search" {...input} />
 						{/if}
 						<Menu.Clear class="pin" data-testid="clear" {...clear}><text>×</text></Menu.Clear>
-						<Menu.Empty data-testid="empty" {...empty}><text>Nothing is called so</text></Menu.Empty
-						>
+						<Menu.Empty data-testid="empty" {...empty}>
+							<text>Nothing is called so</text>
+						</Menu.Empty>
 					{/if}
 					<Menu.List class="list" data-testid="list" {...list}>
 						<MenuEntries {entries} {parts} {log} />
@@ -190,14 +191,16 @@
 				onValueChange={(query, details) => {
 					log.push(`query "${query}" ${details.reason}`);
 					provider?.onValueChange?.(query, details);
-				}}>{@render menu()}</Menu.FilterProvider
+				}}
 			>
+				{@render menu()}
+			</Menu.FilterProvider>
 		{:else}
 			{@render menu()}
 		{/if}
-		<Button class="save" data-testid="save" bind:ref={save} ontap={() => void log.push("save")}
-			><text>Save</text></Button
-		>
+		<Button class="save" data-testid="save" bind:ref={save} ontap={() => void log.push("save")}>
+			<text>Save</text>
+		</Button>
 		{#if hasNote}<Input data-testid="note" />{/if}
 	</scroll-view>
 </DirectionProvider>

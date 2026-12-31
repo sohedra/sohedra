@@ -40,9 +40,9 @@
 {#if mode === "bound"}
 	<Collapsible.Root {...rootProps} bind:open>{@render parts()}</Collapsible.Root>
 {:else if mode === "fixed"}
-	<Collapsible.Root {...rootProps} bind:open={() => open, () => {}}
-		>{@render parts()}</Collapsible.Root
-	>
+	<Collapsible.Root {...rootProps} bind:open={() => open, () => {}}>
+		{@render parts()}
+	</Collapsible.Root>
 {:else if mode === "external"}
 	<Collapsible.Root {...rootProps} {open}>{@render parts()}</Collapsible.Root>
 	<button type="button" onclick={() => (open = !open)}>toggle</button>

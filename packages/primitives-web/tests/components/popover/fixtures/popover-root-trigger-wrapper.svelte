@@ -11,6 +11,6 @@
 	let { children, partProps }: { children: Snippet; partProps: Record<string, unknown> } = $props();
 </script>
 
-<PartRootWrapper {partProps} withTrigger triggerId="wrapper-trigger" ignoreOutsidePress
-	>{@render children()}</PartRootWrapper
->
+<PartRootWrapper {partProps} withTrigger triggerId="wrapper-trigger" ignoreOutsidePress>
+	{@render children()}
+</PartRootWrapper>

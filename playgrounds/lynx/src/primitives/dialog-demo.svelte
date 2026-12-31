@@ -46,9 +46,9 @@
 		<AlertDialog.Backdrop class="fades" style="background-color: rgba(0, 0, 0, 0.3)" />
 		<AlertDialog.Viewport style={viewport}>
 			<AlertDialog.Popup class="fades" style={popup}>
-				<AlertDialog.Title
-					><text style="font-weight: bold">Delete the file?</text></AlertDialog.Title
-				>
+				<AlertDialog.Title>
+					<text style="font-weight: bold">Delete the file?</text>
+				</AlertDialog.Title>
 				<AlertDialog.Description><text>It is gone for good.</text></AlertDialog.Description>
 				<AlertDialog.Close style={button}><text>Keep it</text></AlertDialog.Close>
 			</AlertDialog.Popup>

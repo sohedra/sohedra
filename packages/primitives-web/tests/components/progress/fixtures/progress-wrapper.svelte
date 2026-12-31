@@ -10,6 +10,6 @@
 	let { children, partProps }: ConformanceWrapperProps = $props();
 </script>
 
-<Progress.Root value={(partProps.value as number | undefined) ?? 40}
-	>{@render children()}</Progress.Root
->
+<Progress.Root value={(partProps.value as number | undefined) ?? 40}>
+	{@render children()}
+</Progress.Root>

@@ -11,12 +11,12 @@
 </script>
 
 <div>
-	<PreviewCard.Trigger {handle} id="trigger-1" href="#" delay={0} closeDelay={0}
-		>Trigger 1</PreviewCard.Trigger
-	>
-	<PreviewCard.Trigger {handle} id="trigger-2" href="#" delay={0} closeDelay={0}
-		>Trigger 2</PreviewCard.Trigger
-	>
+	<PreviewCard.Trigger {handle} id="trigger-1" href="#" delay={0} closeDelay={0}>
+		Trigger 1
+	</PreviewCard.Trigger>
+	<PreviewCard.Trigger {handle} id="trigger-2" href="#" delay={0} closeDelay={0}>
+		Trigger 2
+	</PreviewCard.Trigger>
 	<PreviewCard.Trigger {handle} id="trigger-3">
 		{#snippet render({ props, children })}
 			<a {...props}>{@render children?.()}</a>

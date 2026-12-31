@@ -85,9 +85,9 @@
 				{#if content === "child"}
 					<button tabindex="0" data-testid="child">child</button>
 				{:else if content === "nested-trigger"}
-					<button tabindex="0" data-sohedra-click-trigger="" data-testid="nested-trigger"
-						>nested</button
-					>
+					<button tabindex="0" data-sohedra-click-trigger="" data-testid="nested-trigger">
+						nested
+					</button>
 				{/if}
 				{#if withClose}<Popover.Close data-testid="popup-close">x</Popover.Close>{/if}
 			</Popover.Popup>

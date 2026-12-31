@@ -32,16 +32,20 @@
 				{#if part === "status"}
 					<Combobox.Status
 						data-testid={custom ? undefined : "status"}
-						render={custom ? paragraph : undefined}>{@render content()}</Combobox.Status
+						render={custom ? paragraph : undefined}
 					>
+						{@render content()}
+					</Combobox.Status>
 					<Combobox.List>
 						<Combobox.Item value="a">a</Combobox.Item>
 					</Combobox.List>
 				{:else}
 					<Combobox.Empty
 						data-testid={custom ? undefined : "empty"}
-						render={custom ? paragraph : undefined}>{@render content()}</Combobox.Empty
+						render={custom ? paragraph : undefined}
 					>
+						{@render content()}
+					</Combobox.Empty>
 					<Combobox.List />
 				{/if}
 			</Combobox.Popup>

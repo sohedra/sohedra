@@ -13,9 +13,11 @@
 	focusedBorderColor="#38bdf8"
 	alignSelf="flex-start"
 	onPress={() =>
-		void manager.add({ title: `Archived ${++count}`, description: "F6 moves to the toasts." })}
-	><text>Archive</text></Button
+		void manager.add({ title: `Archived ${++count}`, description: "F6 moves to the toasts." })
+	}
 >
+	<text>Archive</text>
+</Button>
 
 <Toast.Provider toastManager={manager}>
 	<Toast.Portal>

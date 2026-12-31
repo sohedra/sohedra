@@ -19,9 +19,9 @@
 </script>
 
 {#snippet checkbox()}
-	<Checkbox.Root data-testid={name} {...own}
-		><Checkbox.Indicator><text>x</text></Checkbox.Indicator></Checkbox.Root
-	>
+	<Checkbox.Root data-testid={name} {...own}>
+		<Checkbox.Indicator><text>x</text></Checkbox.Indicator>
+	</Checkbox.Root>
 {/snippet}
 
 {#if isBare}

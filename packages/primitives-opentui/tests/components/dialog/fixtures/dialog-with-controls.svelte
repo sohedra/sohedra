@@ -79,9 +79,9 @@
 					<Menu.Portal>
 						<Menu.Positioner>
 							<Menu.Popup id="actions" border>
-								<Menu.Item id="reset" onPress={() => void log.push("reset")}
-									><text>Reset</text></Menu.Item
-								>
+								<Menu.Item id="reset" onPress={() => void log.push("reset")}>
+									<text>Reset</text>
+								</Menu.Item>
 							</Menu.Popup>
 						</Menu.Positioner>
 					</Menu.Portal>

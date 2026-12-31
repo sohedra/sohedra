@@ -12,9 +12,9 @@
 		<Tooltip.Trigger delay={20}>
 			Push
 			{#snippet render({ props, children })}
-				<Toolbar.Button {...props} disabled data-testid="trigger"
-					>{@render children?.()}</Toolbar.Button
-				>
+				<Toolbar.Button {...props} disabled data-testid="trigger">
+					{@render children?.()}
+				</Toolbar.Button>
 			{/snippet}
 		</Tooltip.Trigger>
 		<Tooltip.Portal>

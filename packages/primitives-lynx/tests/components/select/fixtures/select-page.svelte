@@ -38,9 +38,9 @@
 		onscroll={keepScroll}
 	>
 		<AppSelect {log} {api} {...select} />
-		<Button class="save" data-testid="save" bind:ref={save} ontap={() => void log.push("save")}
-			><text>Save</text></Button
-		>
+		<Button class="save" data-testid="save" bind:ref={save} ontap={() => void log.push("save")}>
+			<text>Save</text>
+		</Button>
 		{#if hasNote}<Input data-testid="note" />{/if}
 	</scroll-view>
 </DirectionProvider>

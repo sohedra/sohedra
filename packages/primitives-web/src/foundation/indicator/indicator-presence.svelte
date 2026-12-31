@@ -48,9 +48,15 @@
 </script>
 
 <!-- A decorative indicator's content: the user's `children`, else a check mark. -->
-{#snippet content({ state: current }: { state: State })}{#if user.children}{@render user.children({
+{#snippet content({ state: current }: { state: State })}
+	{#if user.children}
+		{@render user.children({
 			state: current,
-		})}{:else}✔️{/if}{/snippet}
+		})}
+	{:else}
+		✔️
+	{/if}
+{/snippet}
 
 {#if keepMounted || indicator.mounted}
 	<Part

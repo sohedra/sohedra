@@ -50,10 +50,11 @@
 			<ComboboxTree {...tree} />
 			{#if spanLabel}<Field.Label data-testid="label" nativeLabel={false} render={span} />{/if}
 			{#if description}<Field.Description data-testid="description" />{/if}
-			{#if fieldError && fieldErrorText !== undefined}<Field.Error
-					data-testid="error"
-					{...fieldErrorProps}>{fieldErrorText}</Field.Error
-				>{:else if fieldError}<Field.Error data-testid="error" {...fieldErrorProps} />{/if}
+			{#if fieldError && fieldErrorText !== undefined}
+				<Field.Error data-testid="error" {...fieldErrorProps}>{fieldErrorText}</Field.Error>
+			{:else if fieldError}
+				<Field.Error data-testid="error" {...fieldErrorProps} />
+			{/if}
 		</Field.Root>
 	{:else}
 		<ComboboxTree {...tree} />

@@ -39,9 +39,9 @@
 			{...image}
 		/>
 	{/if}
-	<Avatar.Fallback class="initials" data-testid="fallback" {...fallback}
-		><text>AL</text></Avatar.Fallback
-	>
+	<Avatar.Fallback class="initials" data-testid="fallback" {...fallback}>
+		<text>AL</text>
+	</Avatar.Fallback>
 	<text data-testid="state">{state.imageLoadingStatus} {ref ? "with" : "without"} an image</text>
 {/snippet}
 

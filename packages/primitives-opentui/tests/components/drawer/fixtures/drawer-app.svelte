@@ -113,8 +113,9 @@
 			<Drawer.Portal {keepMounted}>
 				{#if backdrop}<Drawer.Backdrop id="backdrop" />{/if}
 				{#if viewport}
-					<Drawer.Viewport id="viewport" {...place} {...viewport}>{@render panel()}</Drawer.Viewport
-					>
+					<Drawer.Viewport id="viewport" {...place} {...viewport}>
+						{@render panel()}
+					</Drawer.Viewport>
 				{:else}
 					{@render panel()}
 				{/if}

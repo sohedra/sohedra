@@ -44,9 +44,9 @@
 <NavigationMenu.Root bind:this={root} bind:value {...rootProps}>
 	<NavigationMenu.List style={row ? "display: flex" : undefined}>
 		<NavigationMenu.Item value="item-1">
-			<NavigationMenu.Trigger data-testid="trigger-1" disabled={disabledTrigger}
-				>Item 1</NavigationMenu.Trigger
-			>
+			<NavigationMenu.Trigger data-testid="trigger-1" disabled={disabledTrigger}>
+				Item 1
+			</NavigationMenu.Trigger>
 			<NavigationMenu.Content data-testid="popup-1">
 				<NavigationMenu.Link tabindex={0} href="#link-1">Link 1</NavigationMenu.Link>
 				{#if !topLevelLink && !disabledTrigger}
@@ -69,9 +69,9 @@
 		{/if}
 		{#if topLevelLink}
 			<NavigationMenu.Item>
-				<NavigationMenu.Link tabindex={0} href="#top-level-link" data-testid="top-level-link"
-					>Top level link</NavigationMenu.Link
-				>
+				<NavigationMenu.Link tabindex={0} href="#top-level-link" data-testid="top-level-link">
+					Top level link
+				</NavigationMenu.Link>
 			</NavigationMenu.Item>
 		{/if}
 	</NavigationMenu.List>

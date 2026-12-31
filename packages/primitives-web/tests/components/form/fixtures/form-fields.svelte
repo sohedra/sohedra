@@ -82,9 +82,9 @@
 		{/each}
 		{#if spec.error}
 			{#if spec.error.text !== undefined}
-				<Field.Error data-testid={spec.error.testid ?? "error"} match={spec.error.match}
-					>{spec.error.text}</Field.Error
-				>
+				<Field.Error data-testid={spec.error.testid ?? "error"} match={spec.error.match}>
+					{spec.error.text}
+				</Field.Error>
 			{:else}
 				<Field.Error data-testid={spec.error.testid ?? "error"} match={spec.error.match} />
 			{/if}

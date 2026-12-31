@@ -10,9 +10,9 @@
 		<ContextMenu.Trigger {id} width={30} height={2}><text>Right click</text></ContextMenu.Trigger>
 		<ContextMenu.Portal>
 			<ContextMenu.Positioner>
-				<ContextMenu.Popup id={popup}
-					><ContextMenu.Item><text>{item}</text></ContextMenu.Item></ContextMenu.Popup
-				>
+				<ContextMenu.Popup id={popup}>
+					<ContextMenu.Item><text>{item}</text></ContextMenu.Item>
+				</ContextMenu.Popup>
 			</ContextMenu.Positioner>
 		</ContextMenu.Portal>
 	</ContextMenu.Root>
@@ -24,7 +24,9 @@
 		<Menu.Trigger id="sort"><text>Sort</text></Menu.Trigger>
 		<Menu.Portal>
 			<Menu.Positioner align="start">
-				<Menu.Popup id="orders"><Menu.Item><text>By name</text></Menu.Item></Menu.Popup>
+				<Menu.Popup id="orders">
+					<Menu.Item><text>By name</text></Menu.Item>
+				</Menu.Popup>
 			</Menu.Positioner>
 		</Menu.Portal>
 	</Menu.Root>

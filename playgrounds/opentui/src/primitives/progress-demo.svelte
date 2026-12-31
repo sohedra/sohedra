@@ -18,8 +18,9 @@
 	focusedBorderColor="#FFFF00"
 	alignSelf="flex-start"
 	onPress={() => (value = value === null ? 0 : value >= 100 ? null : value + 20)}
-	><text> Go on </text></Button
 >
+	<text>Go on</text>
+</Button>
 <Meter.Root value={1234.5} max={2000} format={{}} locale="en" width={30}>
 	<Meter.Label><text>Storage, in GB</text></Meter.Label>
 	<Meter.Track height={1} backgroundColor="#404040">

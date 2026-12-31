@@ -56,14 +56,14 @@
 	{...root}
 >
 	{#if hasArea}
-		<NumberField.ScrubArea class="area" data-testid="area" {...area}
-			><text class="title">{title}</text></NumberField.ScrubArea
-		>
+		<NumberField.ScrubArea class="area" data-testid="area" {...area}>
+			<text class="title">{title}</text>
+		</NumberField.ScrubArea>
 	{/if}
 	<NumberField.Group class="group" data-testid="group" {...group}>
-		<NumberField.Decrement class="step" data-testid="less" {...less}
-			><text>-</text></NumberField.Decrement
-		>
+		<NumberField.Decrement class="step" data-testid="less" {...less}>
+			<text>-</text>
+		</NumberField.Decrement>
 		{#if hasInput}
 			<NumberField.Input
 				class="amount"
@@ -72,9 +72,9 @@
 				{...input}
 			/>
 		{/if}
-		<NumberField.Increment class="step" data-testid="more" {...more}
-			><text>+</text></NumberField.Increment
-		>
+		<NumberField.Increment class="step" data-testid="more" {...more}>
+			<text>+</text>
+		</NumberField.Increment>
 	</NumberField.Group>
 </NumberField.Root>
 

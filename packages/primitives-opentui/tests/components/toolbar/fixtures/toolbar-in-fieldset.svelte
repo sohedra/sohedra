@@ -13,9 +13,9 @@
 <Fieldset.Root {disabled}>
 	<Toolbar.Root>
 		<Toolbar.Group disabled={isGroupOff} gap={1}>
-			<Toolbar.Button id="Bold" onPress={() => void log.push("Bold")}
-				><text>Bold</text></Toolbar.Button
-			>
+			<Toolbar.Button id="Bold" onPress={() => void log.push("Bold")}>
+				<text>Bold</text>
+			</Toolbar.Button>
 			<ToggleGroup onValueChange={(value) => void log.push(`align:${value.join("+")}`)}>
 				<Toggle id="Left" value="Left"><text>Left</text></Toggle>
 			</ToggleGroup>

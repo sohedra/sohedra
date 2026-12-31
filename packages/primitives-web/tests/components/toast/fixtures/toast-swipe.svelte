@@ -29,7 +29,8 @@
 			title: "Swipe Me",
 			description: "Swipe to dismiss",
 			...toastOptions,
-		})}
+		})
+	}
 >
 	add toast
 </button>

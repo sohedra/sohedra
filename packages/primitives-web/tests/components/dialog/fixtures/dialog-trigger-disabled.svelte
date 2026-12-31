@@ -12,10 +12,9 @@
 <Dialog.Root modal={false}>
 	{#if custom}
 		<Dialog.Trigger disabled nativeButton={false}>
-			{#snippet render({ props })}<span
-					{...props}
-					style="display: inline-block; width: 80px; height: 32px"
-				></span>{/snippet}
+			{#snippet render({ props })}
+				<span {...props} style="display: inline-block; width: 80px; height: 32px"></span>
+			{/snippet}
 		</Dialog.Trigger>
 	{:else}
 		<Dialog.Trigger disabled style="width: 80px; height: 32px" />

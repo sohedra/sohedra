@@ -19,8 +19,9 @@
 			<Combobox.Popup>
 				<Combobox.List>
 					<Combobox.Collection>
-						{#snippet children(item: string)}<Combobox.Item value={item}>{item}</Combobox.Item
-							>{/snippet}
+						{#snippet children(item: string)}
+							<Combobox.Item value={item}>{item}</Combobox.Item>
+						{/snippet}
 					</Combobox.Collection>
 				</Combobox.List>
 			</Combobox.Popup>

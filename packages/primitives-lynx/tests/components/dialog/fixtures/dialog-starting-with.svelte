@@ -60,9 +60,9 @@
 					</Tabs.Root>
 				{:else if start === "toolbar"}
 					<Toolbar.Root>
-						<Toolbar.Button disabled focusableWhenDisabled={false} data-testid="undo"
-							><text>Undo</text></Toolbar.Button
-						>
+						<Toolbar.Button disabled focusableWhenDisabled={false} data-testid="undo">
+							<text>Undo</text>
+						</Toolbar.Button>
 						<Toolbar.Input data-testid="zoom" />
 						<Toolbar.Button data-testid="redo"><text>Redo</text></Toolbar.Button>
 					</Toolbar.Root>

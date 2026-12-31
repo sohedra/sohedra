@@ -44,8 +44,10 @@
 			disabled={isGraceOff && person === "Grace"}
 			bind:ref={() => triggers[person] ?? null, (element) => (triggers[person] = element)}
 			{handle}
-			payload={`${person}'s card`}><text>{person}</text></Popover.Trigger
+			payload={`${person}'s card`}
 		>
+			<text>{person}</text>
+		</Popover.Trigger>
 	{/each}
 	<Button data-testid="other" ontap={() => handle.open("Grace")}><text>Of the week</text></Button>
 	{#if hasPopover}
@@ -64,8 +66,10 @@
 							<Popover.Viewport data-testid="viewport">
 								<text
 									data-testid="card"
-									{@attach () => untrack(() => void contents.push(payload ?? ""))}>{payload}</text
+									{@attach () => untrack(() => void contents.push(payload ?? ""))}
 								>
+									{payload}
+								</text>
 							</Popover.Viewport>
 							<Popover.Close data-testid="done"><text>Done</text></Popover.Close>
 						</Popover.Popup>

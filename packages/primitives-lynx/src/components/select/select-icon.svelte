@@ -18,9 +18,15 @@
 </script>
 
 <!-- The user's `children`, else a down arrow. -->
-{#snippet content({ state }: { state: SelectIconState })}{#if children}{@render children({
+{#snippet content({ state }: { state: SelectIconState })}
+	{#if children}
+		{@render children({
 			state,
-		})}{:else}▼{/if}{/snippet}
+		})}
+	{:else}
+		▼
+	{/if}
+{/snippet}
 
 <Part
 	tag="text"

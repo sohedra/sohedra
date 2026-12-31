@@ -99,8 +99,10 @@
 			id={`trigger-${index + 1}`}
 			handle={detached ? handle : undefined}
 			render={triggerAs === "span" ? span : triggerAs === "div" ? div : undefined}
-			{...triggerProps}>{text}</Popover.Trigger
+			{...triggerProps}
 		>
+			{text}
+		</Popover.Trigger>
 	{/each}
 	{#if afterTriggers !== undefined}<span>{afterTriggers}</span>{/if}
 {/snippet}

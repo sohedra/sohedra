@@ -125,14 +125,14 @@
 		ontap={(event) => onItemTap?.(option.value, event)}
 		{...item}
 	>
-		<Select.ItemIndicator class="check" data-testid={`${option.label}-check`} {...check}
-			><text>✓</text></Select.ItemIndicator
-		>
+		<Select.ItemIndicator class="check" data-testid={`${option.label}-check`} {...check}>
+			<text>✓</text>
+		</Select.ItemIndicator>
 		<Select.ItemText class="item-text">{option.label}</Select.ItemText>
 		{#if remove}
-			<Button class="remove" data-testid={`remove ${option.label}`} {...remove(option)}
-				><text>×</text></Button
-			>
+			<Button class="remove" data-testid={`remove ${option.label}`} {...remove(option)}>
+				<text>×</text>
+			</Button>
 		{/if}
 	</Select.Item>
 {/snippet}

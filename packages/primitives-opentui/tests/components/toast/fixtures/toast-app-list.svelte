@@ -19,9 +19,9 @@
 				<Toast.Description id={`${toast.id} description`} />
 				<box flexDirection="row" gap={1}>
 					<Toast.Action id={`${toast.id} action`} />
-					<Toast.Close id={`${toast.id} close`} onPress={() => void log.push(`close ${toast.id}`)}
-						><text>x</text></Toast.Close
-					>
+					<Toast.Close id={`${toast.id} close`} onPress={() => void log.push(`close ${toast.id}`)}>
+						<text>x</text>
+					</Toast.Close>
 				</box>
 			</Toast.Content>
 		{/snippet}

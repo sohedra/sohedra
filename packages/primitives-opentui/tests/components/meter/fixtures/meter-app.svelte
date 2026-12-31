@@ -22,13 +22,9 @@
 	} = $props();
 </script>
 
-{#snippet words({
-	formattedValue,
-	value,
-}: {
-	formattedValue: string;
-	value: number;
-})}{formattedValue}={value}{/snippet}
+{#snippet words({ formattedValue, value }: { formattedValue: string; value: number })}
+	{formattedValue}={value}
+{/snippet}
 
 <DirectionProvider {direction}>
 	<Meter.Root id="root" width="50%" {...root}>
