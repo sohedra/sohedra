@@ -144,9 +144,9 @@ describe("Tooltip.Trigger", () => {
 			await userEvent.click(page.getByTestId("close"));
 
 			await expect.poll(() => page.getByText("Content", { exact: true }).query()).toBe(null);
-			expect(handleOpenChange.mock.calls[0][0]).toBe(false);
-			expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.closePress);
-			expect(handleOpenChange.mock.calls[0][1].trigger?.id).toBe("trigger-1");
+			expect(handleOpenChange.mock.calls[0]![0]).toBe(false);
+			expect(handleOpenChange.mock.calls[0]![1].reason).toBe(REASONS.closePress);
+			expect(handleOpenChange.mock.calls[0]![1].trigger?.id).toBe("trigger-1");
 		});
 
 		it("keeps the popover anchored to its trigger while it closes", async () => {

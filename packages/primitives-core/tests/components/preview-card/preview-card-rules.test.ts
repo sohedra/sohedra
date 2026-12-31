@@ -74,7 +74,7 @@ describe("findLineIndex", () => {
 
 describe("the inline rect", () => {
 	it("keeps no coordinates for a trigger on one line", () => {
-		expect(getInlineRectCoords("a", [rects[0]], 150, 10)).toBe(undefined);
+		expect(getInlineRectCoords("a", rects.slice(0, 1), 150, 10)).toBe(undefined);
 	});
 
 	it("records the hovered line", () => {
@@ -140,6 +140,6 @@ describe("the inline rect", () => {
 	});
 
 	it("returns null for a single line", () => {
-		expect(getInlineReferenceRect([rects[0]], "bottom", undefined)).toBe(null);
+		expect(getInlineReferenceRect(rects.slice(0, 1), "bottom", undefined)).toBe(null);
 	});
 });

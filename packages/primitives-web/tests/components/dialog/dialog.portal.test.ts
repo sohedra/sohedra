@@ -125,7 +125,7 @@ describe("Dialog.Root", () => {
 
 			expect(shadowRoot.querySelector('[data-testid="outer"]')).toBe(null);
 			expect(handleOpenChange.mock.calls.length).toBe(1);
-			expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+			expect(handleOpenChange.mock.calls[0]![1].reason).toBe(REASONS.outsidePress);
 		});
 	});
 });

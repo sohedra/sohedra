@@ -163,11 +163,11 @@ describe("PopupOpenPipeline", () => {
 			pipeline.setOpen(false, details(REASONS.escapeKey), {});
 			expect(record.preventsUnmount).toBe(false);
 
-			closes[0].preventUnmountOnClose();
+			closes[0]!.preventUnmountOnClose();
 			expect(record.preventsUnmount).toBe(true);
 
 			pipeline.setOpen(true, details(REASONS.triggerPress), {});
-			closes[0].preventUnmountOnClose();
+			closes[0]!.preventUnmountOnClose();
 			expect(record.preventsUnmount).toBe(false);
 		});
 	});

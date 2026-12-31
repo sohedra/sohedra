@@ -59,7 +59,7 @@ describe("Menu.Root", () => {
 				expect(clickSpy.mock.calls.length).toBe(1);
 
 				expect(openChangeSpy.mock.calls.length).toBe(2);
-				expect(openChangeSpy.mock.calls[0][0]).toBe(true);
+				expect(openChangeSpy.mock.calls[0]![0]).toBe(true);
 				expect(openChangeSpy.mock.lastCall?.[0]).toBe(false);
 				expect(openChangeSpy.mock.lastCall?.[1].reason).toBe(REASONS.itemPress);
 				// The synthesized drag-release click must carry `detail: 1` so MenuRoot does
@@ -88,7 +88,7 @@ describe("Menu.Root", () => {
 				});
 
 				expect(openChangeSpy.mock.calls.length).toBe(2);
-				expect(openChangeSpy.mock.calls[0][0]).toBe(true);
+				expect(openChangeSpy.mock.calls[0]![0]).toBe(true);
 				expect(openChangeSpy.mock.lastCall?.[0]).toBe(false);
 				expect(openChangeSpy.mock.lastCall?.[1].reason).toBe(REASONS.cancelOpen);
 			});

@@ -21,7 +21,7 @@
 			<Combobox.GroupLabel id={label.id} {...labelProps}>{label.text}</Combobox.GroupLabel>
 		{/each}
 		{#each items as item (item)}
-			<Combobox.Item value={item}>{item[0].toUpperCase() + item.slice(1)}</Combobox.Item>
+			<Combobox.Item value={item}>{item[0]!.toUpperCase() + item.slice(1)}</Combobox.Item>
 		{/each}
 	</Combobox.Group>
 {/snippet}

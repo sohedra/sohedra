@@ -266,9 +266,9 @@ describe("Drawer.VirtualKeyboardProvider", () => {
 				expect(focus).toHaveBeenCalledWith({ preventScroll: true });
 				// The prevented touchend sends no click: the provider sends one.
 				expect(clicks).toHaveLength(1);
-				expect(clicks[0].clientX).toBe(12);
-				expect(clicks[0].clientY).toBe(34);
-				expect(clicks[0].detail).toBe(1);
+				expect(clicks[0]!.clientX).toBe(12);
+				expect(clicks[0]!.clientY).toBe(34);
+				expect(clicks[0]!.detail).toBe(1);
 				expect(input.style.opacity).toBe("0.5");
 				expect(input.style.transform).toBe("scale(1)");
 				expect(input.style.transition).toBe("opacity 1s");

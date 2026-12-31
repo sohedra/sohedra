@@ -229,7 +229,7 @@ export function describeCheckedControl(name: string, setup: () => CheckedControl
 					await userEvent.click(screen.getByRole(setup().role));
 
 					expect(handleChange.mock.calls.length).toBe(1);
-					expect(handleChange.mock.calls[0][0]).toBe(true);
+					expect(handleChange.mock.calls[0]![0]).toBe(true);
 				});
 			}
 
@@ -526,7 +526,7 @@ export function describeCheckedControl(name: string, setup: () => CheckedControl
 			await userEvent.click(screen.getByRole(setup().role));
 
 			expect(onCheckedChange).toHaveBeenCalledTimes(1);
-			expect(onCheckedChange.mock.calls[0][1].reason).toBe("none");
+			expect(onCheckedChange.mock.calls[0]![1].reason).toBe("none");
 		});
 
 		if (unchecks) {

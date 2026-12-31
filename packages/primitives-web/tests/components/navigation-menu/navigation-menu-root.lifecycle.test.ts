@@ -200,8 +200,8 @@ describe("NavigationMenu.Root", () => {
 			await settle();
 
 			expect(onValueChange).toHaveBeenCalledTimes(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(null);
-			expect(onValueChange.mock.calls[0][1].reason).toBe("imperative-action");
+			expect(onValueChange.mock.calls[0]![0]).toBe(null);
+			expect(onValueChange.mock.calls[0]![1].reason).toBe("imperative-action");
 			expect(page.getByTestId("trigger-1").element()).toHaveAttribute("aria-expanded", "false");
 		});
 

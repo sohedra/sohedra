@@ -99,7 +99,7 @@ export function resolveKeyboardTouchTargetFromPoint(
 		[0, -INPUT_TAP_HIT_SLOP],
 		[INPUT_TAP_HIT_SLOP, 0],
 		[-INPUT_TAP_HIT_SLOP, 0],
-	]) {
+	] as const) {
 		const focusTarget = resolveKeyboardInputTarget(getElementAtPoint(root, x + dx, y + dy));
 		if (focusTarget) {
 			return { focusTarget, clickTarget: focusTarget };

@@ -37,15 +37,13 @@ function orderedPlatform() {
 	return { platform, order };
 }
 
-/** Registers `names` as `store`'s items, in that order. */
-function items(store: MenuStore<unknown, PlatformTypes>, order: object[], names: string[]) {
-	return names.map((name) => {
-		const item = new CollectionItem(() => ({ metadata: null }), { collection: store.collection });
-		const el = element(name);
-		order.push(el);
-		onTestFinished(item.register(el, () => itemFacts({ label: name })));
-		return el;
-	});
+/** Registers an item named `name` after `store`'s others. */
+function addItem(store: MenuStore<unknown, PlatformTypes>, order: object[], name: string) {
+	const item = new CollectionItem(() => ({ metadata: null }), { collection: store.collection });
+	const el = element(name);
+	order.push(el);
+	onTestFinished(item.register(el, () => itemFacts({ label: name })));
+	return el;
 }
 
 /** A provider over `$state` props and query. */
@@ -115,7 +113,9 @@ describe("MenuStore", () => {
 				{ defaultOpen: true, orientation: "horizontal" },
 				{ platform, filter: filterable ? provider() : undefined },
 			);
-			const [first, trigger] = items(parent.store, order, ["first", "trigger", "last"]);
+			const first = addItem(parent.store, order, "first");
+			const trigger = addItem(parent.store, order, "trigger");
+			addItem(parent.store, order, "last");
 			const submenu = createMenu(
 				{},
 				{ platform, parent: { type: "menu", store: parent.store }, parentNodeId: "parent" },
@@ -185,7 +185,8 @@ describe("MenuStore", () => {
 		it("closes a submenu another item's hover leaves behind, after its close delay", () => {
 			const { platform, order } = orderedPlatform();
 			const parent = createMenu({ defaultOpen: true }, { platform });
-			const [trigger, other] = items(parent.store, order, ["trigger", "other"]);
+			const trigger = addItem(parent.store, order, "trigger");
+			const other = addItem(parent.store, order, "other");
 			const submenu = createMenu(
 				{},
 				{ platform, parent: { type: "menu", store: parent.store }, parentNodeId: "parent" },

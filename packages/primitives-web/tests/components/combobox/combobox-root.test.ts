@@ -101,7 +101,7 @@ describe("Combobox.Root", () => {
 
 		it("should set disabled attribute on hidden input", async () => {
 			await render(ComboboxTree, {
-				rendered: [ab[0]],
+				rendered: [ab[0]!],
 				rootProps: { disabled: true, name: "test" },
 			});
 
@@ -228,7 +228,7 @@ describe("Combobox.Root", () => {
 
 		it("should set readOnly attribute on hidden input", async () => {
 			await render(ComboboxTree, {
-				rendered: [ab[0]],
+				rendered: [ab[0]!],
 				rootProps: { readOnly: true, name: "test" },
 			});
 

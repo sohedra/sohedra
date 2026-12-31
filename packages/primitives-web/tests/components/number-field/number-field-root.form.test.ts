@@ -272,7 +272,7 @@ describe("NumberField.Root", () => {
 			autofill(hidden as HTMLInputElement, "42");
 
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(42);
+			expect(onValueChange.mock.calls[0]![0]).toBe(42);
 			await expect.element(input).toHaveValue("42");
 		});
 

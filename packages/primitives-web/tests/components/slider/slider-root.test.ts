@@ -208,7 +208,10 @@ describe("Slider.Root", () => {
 			const control = screen.getByTestId("control").element();
 			mockRect(control);
 
-			const [enabledInput, disabledInput] = screen.getByRole("slider").elements();
+			const [enabledInput, disabledInput] = screen.getByRole("slider").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 			await expect.element(disabledInput).toBeDisabled();
 
 			dispatch(
@@ -257,7 +260,7 @@ describe("Slider.Root", () => {
 			const control = screen.getByTestId("control").element();
 			mockRect(control, () => horizontalRect(1000));
 
-			const [, disabledInput] = screen.getByRole("slider").elements();
+			const [, disabledInput] = screen.getByRole("slider").elements() as [HTMLElement, HTMLElement];
 			await expect.element(disabledInput).toBeDisabled();
 
 			// Press the track closest to the disabled thumb (rendered around 800px).
@@ -350,7 +353,11 @@ describe("Slider.Root", () => {
 				max: 100,
 				step: 0.00000001,
 			});
-			const [slider1, slider2, slider3] = screen.getByRole("slider").elements();
+			const [slider1, slider2, slider3] = screen.getByRole("slider").elements() as [
+				HTMLElement,
+				HTMLElement,
+				HTMLElement,
+			];
 
 			await expect.element(slider1).toHaveAttribute("aria-valuenow", "51.1");
 			await expect.element(slider2).toHaveAttribute("aria-valuenow", "5e-8");

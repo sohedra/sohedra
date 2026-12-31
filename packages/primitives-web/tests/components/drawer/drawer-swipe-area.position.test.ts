@@ -18,7 +18,8 @@ describe("Drawer.SwipeArea in a scroll container", () => {
 	/** A touch on the swipe area: a start at the first point, then a move to each later one. */
 	function touchDrag(points: readonly (readonly [number, number])[]) {
 		const swipeArea = page.getByTestId("swipe-area").element();
-		const [[startX, startY], ...moves] = points;
+		const [start, ...moves] = points;
+		const [startX, startY] = start!;
 		fireTouch("touchstart", swipeArea, touchesAt(swipeArea, startX, startY));
 		for (const [x, y] of moves) {
 			fireTouch("touchmove", swipeArea, touchesAt(swipeArea, x, y));

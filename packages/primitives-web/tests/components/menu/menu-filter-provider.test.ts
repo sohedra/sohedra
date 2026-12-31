@@ -433,7 +433,7 @@ describe("<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider>", () => {
 				await render(MenuFilterScopingNoInput);
 
 				expect(warnSpy).toHaveBeenCalled();
-				expect(warnSpy.mock.calls[0][0]).toContain("opened without a <Menu.Input>");
+				expect(warnSpy.mock.calls[0]![0]).toContain("opened without a <Menu.Input>");
 			} finally {
 				warnSpy.mockRestore();
 			}

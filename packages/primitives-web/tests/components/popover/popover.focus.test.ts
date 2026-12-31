@@ -45,7 +45,7 @@ describe("Popover focus", () => {
 		expect(onOpenChange.mock.calls.map(([open, details]) => [open, details.reason])).toEqual([
 			[false, "focus-out"],
 		]);
-		expect(onOpenChange.mock.calls[0][1].trigger).toHaveAttribute("data-sohedra-focus-guard");
+		expect(onOpenChange.mock.calls[0]![1].trigger).toHaveAttribute("data-sohedra-focus-guard");
 	});
 
 	// A press outside a non-modal popup makes its content untabbable until focus enters it again.

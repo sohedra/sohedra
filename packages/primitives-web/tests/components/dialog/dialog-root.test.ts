@@ -263,9 +263,9 @@ describe("Dialog.Root", () => {
 				await settle();
 
 				expect(handleOpenChange.mock.calls.length).toBe(1);
-				expect(handleOpenChange.mock.calls[0][0]).toBe(false);
-				expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.imperativeAction);
-				expect(handleOpenChange.mock.calls[0][1].trigger).toBe(undefined);
+				expect(handleOpenChange.mock.calls[0]![0]).toBe(false);
+				expect(handleOpenChange.mock.calls[0]![1].reason).toBe(REASONS.imperativeAction);
+				expect(handleOpenChange.mock.calls[0]![1].trigger).toBe(undefined);
 			});
 
 			it("calls onOpenChange with the reason for change when user clicks backdrop while the modal dialog is open", async () => {
@@ -279,7 +279,7 @@ describe("Dialog.Root", () => {
 				await userEvent.click(document.querySelector('[role="presentation"]')!);
 
 				expect(handleOpenChange.mock.calls.length).toBe(1);
-				expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+				expect(handleOpenChange.mock.calls[0]![1].reason).toBe(REASONS.outsidePress);
 			});
 
 			it("calls onOpenChange with the reason for change when user clicks outside while the non-modal dialog is open", async () => {
@@ -293,7 +293,7 @@ describe("Dialog.Root", () => {
 				await userEvent.click(document.body);
 
 				expect(handleOpenChange.mock.calls.length).toBe(1);
-				expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+				expect(handleOpenChange.mock.calls[0]![1].reason).toBe(REASONS.outsidePress);
 			});
 
 			describe("clicks on user backdrop", () => {
@@ -310,7 +310,7 @@ describe("Dialog.Root", () => {
 					await userEvent.click(page.getByTestId("backdrop").element());
 
 					expect(handleOpenChange.mock.calls.length).toBe(1);
-					expect(handleOpenChange.mock.calls[0][1].reason).toBe(REASONS.outsidePress);
+					expect(handleOpenChange.mock.calls[0]![1].reason).toBe(REASONS.outsidePress);
 				});
 
 				it("does not change open state on non-main button clicks", async () => {
@@ -345,7 +345,7 @@ describe("Dialog.Root", () => {
 				await settle();
 
 				expect(handleInternalOpenChange.mock.calls.length).toBe(1);
-				expect(handleInternalOpenChange.mock.calls[0][0]).toMatchObject({
+				expect(handleInternalOpenChange.mock.calls[0]![0]).toMatchObject({
 					open: false,
 					reason: REASONS.escapeKey,
 				});
@@ -552,7 +552,7 @@ describe("Dialog.Root", () => {
 			await userEvent.click(nestedButton2);
 
 			const backdrops = Array.from(document.querySelectorAll('[role="presentation"]'));
-			dispatch(backdrops[backdrops.length - 1], "click");
+			dispatch(backdrops[backdrops.length - 1]!, "click");
 
 			await vi.waitFor(() => {
 				expect(page.getByTestId("level-3").query()).toBe(null);
@@ -561,7 +561,7 @@ describe("Dialog.Root", () => {
 			expect(page.getByTestId("level-2").element()).toBeInTheDocument();
 			expect(page.getByTestId("level-1").element()).toBeInTheDocument();
 
-			dispatch(backdrops[backdrops.length - 2], "click");
+			dispatch(backdrops[backdrops.length - 2]!, "click");
 
 			await vi.waitFor(() => {
 				expect(page.getByTestId("level-2").query()).toBe(null);
@@ -569,7 +569,7 @@ describe("Dialog.Root", () => {
 
 			expect(page.getByTestId("level-1").element()).toBeInTheDocument();
 
-			dispatch(backdrops[backdrops.length - 3], "click");
+			dispatch(backdrops[backdrops.length - 3]!, "click");
 
 			await vi.waitFor(() => {
 				expect(page.getByTestId("level-1").query()).toBe(null);

@@ -396,8 +396,8 @@ describe("Drawer.Viewport", () => {
 				await settle();
 
 				expect(onOpenChange).toHaveBeenCalledTimes(1);
-				expect(onOpenChange.mock.calls[0][0]).toBe(false);
-				expect((onOpenChange.mock.calls[0][1] as { reason: string }).reason).toBe("swipe");
+				expect(onOpenChange.mock.calls[0]![0]).toBe(false);
+				expect((onOpenChange.mock.calls[0]![1] as { reason: string }).reason).toBe("swipe");
 			},
 		);
 

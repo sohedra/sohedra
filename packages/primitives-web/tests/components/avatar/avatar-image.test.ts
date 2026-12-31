@@ -72,9 +72,9 @@ describe("Avatar.Image", () => {
 			fallbackProps: null,
 		});
 
-		expect(imageMock.images[0].sizes).toBe("48px");
-		expect(imageMock.images[0].srcset).toBe("avatar.png 1x, avatar@2x.png 2x");
-		expect(imageMock.images[0].src).toBe("fallback.png");
+		expect(imageMock.images[0]!.sizes).toBe("48px");
+		expect(imageMock.images[0]!.srcset).toBe("avatar.png 1x, avatar@2x.png 2x");
+		expect(imageMock.images[0]!.src).toBe("fallback.png");
 	});
 
 	it("shows the image immediately for a cached src", async () => {

@@ -271,7 +271,7 @@ describe("PopupStore", () => {
 			flushSync();
 			expect(store.preventUnmountingOnClose).toBe(false);
 
-			closes[0].preventUnmountOnClose();
+			closes[0]!.preventUnmountOnClose();
 			flushSync();
 
 			expect(store.preventUnmountingOnClose).toBe(true);
@@ -289,7 +289,7 @@ describe("PopupStore", () => {
 			flushSync();
 			expect(store.open).toBe(false);
 
-			closes[0].preventUnmountOnClose();
+			closes[0]!.preventUnmountOnClose();
 
 			expect(store.preventUnmountingOnClose).toBe(false);
 		});
@@ -299,7 +299,7 @@ describe("PopupStore", () => {
 			store.setOpen(true, details(REASONS.triggerPress));
 			flushSync();
 
-			opens[0].preventUnmountOnClose();
+			opens[0]!.preventUnmountOnClose();
 
 			expect(store.preventUnmountingOnClose).toBe(false);
 		});
@@ -311,7 +311,7 @@ describe("PopupStore", () => {
 			store.setOpen(false, details(REASONS.outsidePress));
 			flushSync();
 
-			closes[0].preventUnmountOnClose();
+			closes[0]!.preventUnmountOnClose();
 
 			expect(store.preventUnmountingOnClose).toBe(false);
 		});
@@ -323,7 +323,7 @@ describe("PopupStore", () => {
 			flushSync();
 			expect(closes).toHaveLength(1);
 
-			closes[0].preventUnmountOnClose();
+			closes[0]!.preventUnmountOnClose();
 
 			expect(store.preventUnmountingOnClose).toBe(true);
 		});
@@ -332,7 +332,7 @@ describe("PopupStore", () => {
 			const { store, closes } = setupLate();
 			store.setOpen(false, details(REASONS.escapeKey));
 			store.unmount();
-			closes[0].preventUnmountOnClose();
+			closes[0]!.preventUnmountOnClose();
 			expect(store.preventUnmountingOnClose).toBe(true);
 
 			store.setOpen(true, details(REASONS.triggerPress));
@@ -347,7 +347,7 @@ describe("PopupStore", () => {
 			flushSync();
 			expect(store.open).toBe(true);
 
-			closes[0].preventUnmountOnClose();
+			closes[0]!.preventUnmountOnClose();
 			props.open = false;
 			flushSync();
 
@@ -362,7 +362,7 @@ describe("PopupStore", () => {
 			flushSync();
 			expect(closes).toHaveLength(2);
 
-			closes[0].preventUnmountOnClose();
+			closes[0]!.preventUnmountOnClose();
 			props.open = false;
 			flushSync();
 
@@ -377,7 +377,7 @@ describe("PopupStore", () => {
 			props.open = true;
 			flushSync();
 
-			closes[0].preventUnmountOnClose();
+			closes[0]!.preventUnmountOnClose();
 
 			expect(store.preventUnmountingOnClose).toBe(false);
 		});

@@ -233,7 +233,7 @@ describe("Select.FilterProvider", () => {
 			await userEvent.click(option("Japan"));
 
 			expect(onValueChange).toHaveBeenCalledTimes(1);
-			expect(onValueChange.mock.calls[0][0]).toEqual(["au", "fr", "jp"]);
+			expect(onValueChange.mock.calls[0]![0]).toEqual(["au", "fr", "jp"]);
 			await expect.element(page.getByRole("dialog")).toBeInTheDocument();
 			await expect.element(input()).toHaveFocus();
 		});

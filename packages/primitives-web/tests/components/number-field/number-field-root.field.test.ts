@@ -275,7 +275,7 @@ describe("NumberField.Root", () => {
 			await userEvent.click(submit);
 
 			expect(handleSubmit.mock.calls.length).toBe(1);
-			expect(handleSubmit.mock.calls[0][0].quantity).toBe(0.1);
+			expect(handleSubmit.mock.calls[0]![0].quantity).toBe(0.1);
 		});
 
 		it("disables the input when the Field is disabled", async () => {

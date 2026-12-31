@@ -57,7 +57,7 @@ describe("Menu.Root", () => {
 					expect(menus.length).toBe(1);
 				});
 
-				expect(menus[0].dataset.testid).toBe("menu");
+				expect(menus[0]!.dataset.testid).toBe("menu");
 			});
 
 			it("doesn't close the parent menu on Escape while focus is outside the menus", async () => {

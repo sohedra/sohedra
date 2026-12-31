@@ -113,7 +113,7 @@ describe("Combobox.ChipRemove", () => {
 			await userEvent.click(removeApple);
 
 			expect(handleValueChange.mock.calls.length).toBe(1);
-			expect(handleValueChange.mock.calls[0][0]).toEqual(["banana"]);
+			expect(handleValueChange.mock.calls[0]![0]).toEqual(["banana"]);
 		});
 
 		it("should focus input after removing chip", async () => {
@@ -336,7 +336,7 @@ describe("Combobox.ChipRemove", () => {
 			await userEvent.keyboard("{Enter}");
 
 			expect(handleValueChange.mock.calls.length).toBe(1);
-			expect(handleValueChange.mock.calls[0][0]).toEqual(["banana"]);
+			expect(handleValueChange.mock.calls[0]![0]).toEqual(["banana"]);
 		});
 
 		it("should have proper tab index", async () => {

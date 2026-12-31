@@ -55,7 +55,10 @@ describe("Slider.Thumb", () => {
 				],
 			});
 			await expect.element(document.body).toHaveFocus();
-			const [slider1, slider2] = screen.getByRole("slider").elements();
+			const [slider1, slider2] = screen.getByRole("slider").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 			expect(slider1).toHaveProperty("tagName", "INPUT");
 			await expect.element(slider1).toHaveAttribute("type", "range");
 			expect(slider2).toHaveProperty("tagName", "INPUT");
@@ -146,7 +149,7 @@ describe("Slider.Thumb", () => {
 				thumbs: [{ index: 0 }, { index: 1 }],
 			});
 
-			const [thumb0, thumb1] = screen.getByRole("slider").elements();
+			const [thumb0, thumb1] = screen.getByRole("slider").elements() as [HTMLElement, HTMLElement];
 
 			tabTo(thumb0!);
 			await expect.element(thumb0).toHaveFocus();
@@ -175,7 +178,7 @@ describe("Slider.Thumb", () => {
 				outsideButton: "Outside",
 			});
 
-			const [thumb0, thumb1] = screen.getByRole("slider").elements();
+			const [thumb0, thumb1] = screen.getByRole("slider").elements() as [HTMLElement, HTMLElement];
 
 			tabTo(thumb0!);
 			await expect.element(thumb0).toHaveFocus();

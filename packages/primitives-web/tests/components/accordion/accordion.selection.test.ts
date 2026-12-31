@@ -166,7 +166,7 @@ describe("Accordion.Root", () => {
 
 			dispatch(trigger, "click");
 
-			expect(onValueChange.mock.calls[0][0]).toEqual([itemValue]);
+			expect(onValueChange.mock.calls[0]![0]).toEqual([itemValue]);
 			expect(trigger).toHaveAttribute("aria-expanded", "true");
 			expect(page.getByText(PANEL_CONTENT_1, { exact: true }).query()).not.toBe(null);
 		});
@@ -179,7 +179,10 @@ describe("Accordion.Root", () => {
 				items: [{}, {}],
 			});
 
-			const [trigger1, trigger2] = page.getByRole("button").elements();
+			const [trigger1, trigger2] = page.getByRole("button").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 
 			expect(trigger1).not.toHaveAttribute("data-panel-open");
 			expect(trigger2).not.toHaveAttribute("data-panel-open");
@@ -210,7 +213,10 @@ describe("Accordion.Root", () => {
 				items: [{}, {}],
 			});
 
-			const [trigger1, trigger2] = page.getByRole("button").elements();
+			const [trigger1, trigger2] = page.getByRole("button").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 
 			expect(page.getByText(PANEL_CONTENT_1, { exact: true }).query()).toBe(null);
 			expect(page.getByText(PANEL_CONTENT_2, { exact: true }).query()).toBe(null);
@@ -240,7 +246,10 @@ describe("Accordion.Root", () => {
 				items: TWO_ITEMS.map((item, i) => ({ ...item, panel: String(i + 1) })),
 			});
 
-			const [trigger1, trigger2] = page.getByRole("button").elements();
+			const [trigger1, trigger2] = page.getByRole("button").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 
 			expect(onValueChange.mock.calls.length).toBe(0);
 
@@ -268,19 +277,22 @@ describe("Accordion.Root", () => {
 				items: [{ itemProps: { value: "one" } }, { itemProps: { value: "two" } }],
 			});
 
-			const [trigger1, trigger2] = page.getByRole("button").elements();
+			const [trigger1, trigger2] = page.getByRole("button").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 
 			expect(onValueChange.mock.calls.length).toBe(0);
 
 			await userEvent.click(trigger2);
 
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toEqual(["two"]);
+			expect(onValueChange.mock.calls[0]![0]).toEqual(["two"]);
 
 			await userEvent.click(trigger1);
 
 			expect(onValueChange.mock.calls.length).toBe(2);
-			expect(onValueChange.mock.calls[1][0]).toEqual(["two", "one"]);
+			expect(onValueChange.mock.calls[1]![0]).toEqual(["two", "one"]);
 		});
 
 		it("`multiple` is false", async () => {
@@ -291,19 +303,22 @@ describe("Accordion.Root", () => {
 				items: [{ itemProps: { value: "one" } }, { itemProps: { value: "two" } }],
 			});
 
-			const [trigger1, trigger2] = page.getByRole("button").elements();
+			const [trigger1, trigger2] = page.getByRole("button").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 
 			expect(onValueChange.mock.calls.length).toBe(0);
 
 			await userEvent.click(trigger1);
 
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toEqual(["one"]);
+			expect(onValueChange.mock.calls[0]![0]).toEqual(["one"]);
 
 			await userEvent.click(trigger2);
 
 			expect(onValueChange.mock.calls.length).toBe(2);
-			expect(onValueChange.mock.calls[1][0]).toEqual(["two"]);
+			expect(onValueChange.mock.calls[1]![0]).toEqual(["two"]);
 		});
 	});
 });

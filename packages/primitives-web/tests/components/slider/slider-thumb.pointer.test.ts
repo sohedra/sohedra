@@ -512,7 +512,7 @@ describe("Slider.Thumb dragged with a real mouse", () => {
 		await userEvent.hover(screen.getByTestId("control"), { position: { x: 120, y: 10 } });
 		await press.release();
 
-		const [first, second] = screen.getByRole("slider").elements();
+		const [first, second] = screen.getByRole("slider").elements() as [HTMLElement, HTMLElement];
 		await expect.element(first!).toHaveAttribute("aria-valuenow", "60");
 		await expect.element(second!).toHaveAttribute("aria-valuenow", "80");
 		expect(onValueCommitted.mock.calls.at(-1)?.[0]).toEqual([60, 80]);

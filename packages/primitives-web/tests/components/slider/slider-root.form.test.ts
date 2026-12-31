@@ -170,7 +170,7 @@ describe("Slider.Root", () => {
 	it("restores a range's defaultValue on a form reset", async () => {
 		const onValueChange = vi.fn();
 		const screen = await render(SliderInForm, { thumbs: 2, defaultValue: [20, 60], onValueChange });
-		const [first, second] = screen.getByRole("slider").elements();
+		const [first, second] = screen.getByRole("slider").elements() as [HTMLElement, HTMLElement];
 
 		second!.focus();
 		dispatch(second!, "keydown", { key: "End" });

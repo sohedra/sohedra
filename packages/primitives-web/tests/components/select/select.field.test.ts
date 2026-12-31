@@ -53,7 +53,7 @@ describe("Select.Trigger", () => {
 		it("shows data-filled for a default value", async () => {
 			await render(SelectInField, {
 				control: { defaultValue: "1" },
-				items: [SELECT_OPTION[1]],
+				items: [SELECT_OPTION[1]!],
 			});
 
 			await expect.element(trigger()).toHaveAttribute("data-filled");
@@ -396,7 +396,7 @@ describe("Select.Trigger", () => {
 			await userEvent.click(page.getByRole("button", { name: "Submit" }));
 
 			expect(handleFormSubmit.mock.calls.length).toBe(1);
-			expect(handleFormSubmit.mock.calls[0][0]).toEqual({ country: "US" });
+			expect(handleFormSubmit.mock.calls[0]![0]).toEqual({ country: "US" });
 		});
 
 		it("shows the browser's own validation of a required select on submit", async () => {

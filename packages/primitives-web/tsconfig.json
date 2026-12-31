@@ -3,8 +3,7 @@
 	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
 	"compilerOptions": {
 		"lib": ["ES2024", "DOM"],
-		"types": ["svelte", "vite/client"],
-		"noUncheckedIndexedAccess": false
+		"types": ["svelte", "vite/client"]
 	},
 	"include": ["src", "tests", "vitest.config.ts"]
 }

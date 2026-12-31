@@ -74,7 +74,7 @@ describe("Slider.Label", () => {
 			try {
 				await userEvent.click(page.elementLocator(container).getByText("Volume"));
 
-				await expect.element(screen.getByRole("slider").elements()[1]).toHaveFocus();
+				await expect.element(screen.getByRole("slider").elements()[1]!).toHaveFocus();
 			} finally {
 				await screen.unmount();
 			}

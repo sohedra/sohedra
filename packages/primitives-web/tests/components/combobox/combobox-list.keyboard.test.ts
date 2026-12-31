@@ -36,7 +36,7 @@ describe("Combobox.Root", () => {
 			const options = page.getByRole("option").elements();
 
 			await vi.waitFor(() => {
-				expect(input).toHaveAttribute("aria-activedescendant", options[2].id);
+				expect(input).toHaveAttribute("aria-activedescendant", options[2]!.id);
 			});
 
 			// Loop cycles through input
@@ -50,7 +50,7 @@ describe("Combobox.Root", () => {
 			await userEvent.keyboard("{ArrowDown}");
 
 			await vi.waitFor(() => {
-				expect(input).toHaveAttribute("aria-activedescendant", options[0].id);
+				expect(input).toHaveAttribute("aria-activedescendant", options[0]!.id);
 			});
 		});
 
@@ -69,7 +69,7 @@ describe("Combobox.Root", () => {
 			const options = page.getByRole("option").elements();
 
 			await vi.waitFor(() => {
-				expect(input).toHaveAttribute("aria-activedescendant", options[0].id);
+				expect(input).toHaveAttribute("aria-activedescendant", options[0]!.id);
 			});
 
 			// Loop cycles through input
@@ -83,7 +83,7 @@ describe("Combobox.Root", () => {
 			await userEvent.keyboard("{ArrowUp}");
 
 			await vi.waitFor(() => {
-				expect(input).toHaveAttribute("aria-activedescendant", options[2].id);
+				expect(input).toHaveAttribute("aria-activedescendant", options[2]!.id);
 			});
 		});
 
@@ -105,14 +105,14 @@ describe("Combobox.Root", () => {
 			const options = page.getByRole("option").elements();
 
 			await vi.waitFor(() => {
-				expect(input).toHaveAttribute("aria-activedescendant", options[2].id);
+				expect(input).toHaveAttribute("aria-activedescendant", options[2]!.id);
 			});
 
 			// Should stay at last item (no loop)
 			await userEvent.keyboard("{ArrowDown}");
 
 			await vi.waitFor(() => {
-				expect(input).toHaveAttribute("aria-activedescendant", options[2].id);
+				expect(input).toHaveAttribute("aria-activedescendant", options[2]!.id);
 			});
 		});
 
@@ -134,14 +134,14 @@ describe("Combobox.Root", () => {
 			const options = page.getByRole("option").elements();
 
 			await vi.waitFor(() => {
-				expect(input).toHaveAttribute("aria-activedescendant", options[0].id);
+				expect(input).toHaveAttribute("aria-activedescendant", options[0]!.id);
 			});
 
 			// Should stay at first item (no loop)
 			await userEvent.keyboard("{ArrowUp}");
 
 			await vi.waitFor(() => {
-				expect(input).toHaveAttribute("aria-activedescendant", options[0].id);
+				expect(input).toHaveAttribute("aria-activedescendant", options[0]!.id);
 			});
 		});
 	});

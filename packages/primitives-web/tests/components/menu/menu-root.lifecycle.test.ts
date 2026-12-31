@@ -241,7 +241,7 @@ describe("Menu.Root", () => {
 			});
 
 			await expect.element(page.getByRole("menu")).toBeInTheDocument();
-			expect(onOpenChange.mock.calls[0][0]).toBe(true);
+			expect(onOpenChange.mock.calls[0]![0]).toBe(true);
 		});
 
 		it("ignores a request identical to the open state the root holds", async () => {
@@ -305,7 +305,7 @@ describe("Menu.Root", () => {
 			await settle();
 
 			expect(onOpenChange).toHaveBeenCalledTimes(1);
-			expect(onOpenChange.mock.calls[0][1].trigger).toBe(
+			expect(onOpenChange.mock.calls[0]![1].trigger).toBe(
 				page.getByRole("button", { name: "Trigger B" }).element(),
 			);
 		});

@@ -109,7 +109,7 @@ describe("CheckboxGroup", () => {
 					checkboxes: all,
 				});
 
-				await screen.rerender({ checkboxes: [all[1]] });
+				await screen.rerender({ checkboxes: [all[1]!] });
 				screen.getByText("Submit").element().closest("form")!.requestSubmit();
 
 				expect(handleSubmit.mock.lastCall?.[0]).toEqual({ items: ["two"] });

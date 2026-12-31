@@ -185,7 +185,7 @@ describe("Select.Root", () => {
 
 				await screen.rerender({ items: [] });
 				await vi.waitFor(() => expect(onValueChange).toHaveBeenCalledTimes(1));
-				expect(onValueChange.mock.calls[0][0]).toBe(null);
+				expect(onValueChange.mock.calls[0]![0]).toBe(null);
 				await expect.element(trigger()).toHaveTextContent("Pick one");
 
 				// Items coming back are a first render: nothing is reconciled.
@@ -207,7 +207,7 @@ describe("Select.Root", () => {
 				await screen.rerender({ items: [] });
 
 				await vi.waitFor(() => expect(onValueChange).toHaveBeenCalledTimes(1));
-				expect(onValueChange.mock.calls[0][0]).toEqual([]);
+				expect(onValueChange.mock.calls[0]![0]).toEqual([]);
 			});
 
 			it("reports no change when the select unmounts", async () => {
@@ -371,7 +371,7 @@ describe("Select.Root", () => {
 			];
 			const first = users();
 			const screen = await render(SelectDemo, {
-				value: first[1].value,
+				value: first[1]!.value,
 				rootProps: { onValueChange, itemToStringLabel: (user) => (user as { name: string }).name },
 				// Keyed by position, as an app keys refetched rows by a stable id.
 				inPlace: true,

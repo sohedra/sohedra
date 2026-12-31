@@ -213,7 +213,7 @@ describe("Field.Root", () => {
 			await userEvent.click(submit);
 
 			expect(validateSpy.mock.calls.length).toBe(1);
-			expect(validateSpy.mock.calls[0][1]).toEqual({ input1: "one", input2: "two" });
+			expect(validateSpy.mock.calls[0]![1]).toEqual({ input1: "one", input2: "two" });
 
 			await screen.rerender({ fields: [input2] });
 			await userEvent.click(submit);

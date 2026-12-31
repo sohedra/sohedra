@@ -347,11 +347,11 @@ describe("Slider.Thumb", () => {
 			];
 
 			tabTo(screen.getByRole("slider").elements()[0]!);
-			await expect.element(screen.getByRole("slider").elements()[0]).toHaveFocus();
+			await expect.element(screen.getByRole("slider").elements()[0]!).toHaveFocus();
 			expect(thumb0.style.zIndex).toBe("2");
 
 			tabTo(screen.getByRole("slider").elements()[1]!);
-			await expect.element(screen.getByRole("slider").elements()[1]).toHaveFocus();
+			await expect.element(screen.getByRole("slider").elements()[1]!).toHaveFocus();
 			expect(thumb1.style.zIndex).toBe("2");
 
 			tabTo(null);
@@ -408,7 +408,10 @@ describe("Slider.Thumb", () => {
 
 			const value = screen.getByTestId("value").element();
 			expect(value.textContent).toBe(`${formatValue(50)} – ${formatValue(75)}`);
-			const [slider1, slider2] = screen.getByRole("slider").elements();
+			const [slider1, slider2] = screen.getByRole("slider").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 			await expect
 				.element(slider1)
 				.toHaveAttribute("aria-valuetext", `${formatValue(50)} start range`);

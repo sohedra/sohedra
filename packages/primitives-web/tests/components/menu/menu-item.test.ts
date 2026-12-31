@@ -158,7 +158,11 @@ describe("Menu.Item", () => {
 				items: [{ text: "1" }, { text: "2", nativeDisabled: true }, { text: "3" }],
 			});
 
-			const [firstItem, , lastItem] = page.getByRole("menuitem").elements();
+			const [firstItem, , lastItem] = page.getByRole("menuitem").elements() as [
+				HTMLElement,
+				HTMLElement,
+				HTMLElement,
+			];
 			firstItem!.focus();
 			await settle();
 

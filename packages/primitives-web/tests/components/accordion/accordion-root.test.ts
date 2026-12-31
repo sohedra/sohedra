@@ -256,8 +256,11 @@ describe("Accordion.Root", () => {
 
 			const item1 = page.getByTestId("item1").element();
 			const panel1 = page.getByText(PANEL_CONTENT_1, { exact: true }).query();
-			const [header1, header2] = page.getByRole("heading").elements();
-			const [trigger1, trigger2] = page.getByRole("button").elements();
+			const [header1, header2] = page.getByRole("heading").elements() as [HTMLElement, HTMLElement];
+			const [trigger1, trigger2] = page.getByRole("button").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 			const item2 = page.getByTestId("item2").element();
 
 			[item1, header1, trigger1, panel1, item2, header2, trigger2].forEach((element) => {
@@ -276,8 +279,11 @@ describe("Accordion.Root", () => {
 
 			const item1 = page.getByTestId("item1").element();
 			const panel1 = page.getByText(PANEL_CONTENT_1, { exact: true }).query();
-			const [header1, header2] = page.getByRole("heading").elements();
-			const [trigger1, trigger2] = page.getByRole("button").elements();
+			const [header1, header2] = page.getByRole("heading").elements() as [HTMLElement, HTMLElement];
+			const [trigger1, trigger2] = page.getByRole("button").elements() as [
+				HTMLElement,
+				HTMLElement,
+			];
 			const item2 = page.getByTestId("item2").element();
 
 			[item1, header1, trigger1, panel1].forEach((element) => {
@@ -305,7 +311,7 @@ describe("Accordion.Root", () => {
 					],
 				});
 
-				const [trigger1] = page.getByRole("button").elements();
+				const [trigger1] = page.getByRole("button").elements() as [HTMLElement];
 
 				// A disabled button takes no click: `force` skips the wait for it to be enabled.
 				await userEvent.click(trigger1!, { force: true });

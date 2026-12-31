@@ -49,8 +49,8 @@ describe("Tooltip.Root", () => {
 
 				expect(content()).toBe(null);
 				expect(handleChange.mock.calls.length).toBe(2);
-				expect(handleChange.mock.calls[0][0]).toBe(false);
-				expect(handleChange.mock.calls[1][0]).toBe(true);
+				expect(handleChange.mock.calls[0]![0]).toBe(false);
+				expect(handleChange.mock.calls[1]![0]).toBe(true);
 			});
 
 			it("does not call onOpenChange again when the trigger is hovered again while open", async () => {

@@ -97,7 +97,7 @@ describe("Select.Root", () => {
 
 			await expect.poll(() => listbox().query()).toBe(null);
 			expect(onValueChange).toHaveBeenCalledOnce();
-			expect(onValueChange.mock.calls[0][0]).toBe("b");
+			expect(onValueChange.mock.calls[0]![0]).toBe("b");
 			await expect.element(trigger()).toHaveTextContent("a");
 			await userEvent.click(trigger());
 			await expect.element(option("a")).toHaveAttribute("data-selected");
@@ -290,7 +290,7 @@ describe("Select.Root", () => {
 
 			await expect.poll(() => listbox().query()).toBe(null);
 			expect(handleValueChange.mock.calls.length).toBe(1);
-			expect(handleValueChange.mock.calls[0][0]).toBe("b");
+			expect(handleValueChange.mock.calls[0]![0]).toBe("b");
 		});
 	});
 
@@ -389,7 +389,7 @@ describe("Select.Root", () => {
 		});
 
 		it("marks a Select.List read-only", async () => {
-			await render(SelectDemo, { rootProps: { readOnly: true }, listProps: {}, items: [AB[0]] });
+			await render(SelectDemo, { rootProps: { readOnly: true }, listProps: {}, items: [AB[0]!] });
 
 			await userEvent.click(trigger());
 

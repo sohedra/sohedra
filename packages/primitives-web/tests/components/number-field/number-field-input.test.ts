@@ -87,9 +87,9 @@ describe("NumberField.Input", () => {
 			await userEvent.fill(input, "12.a");
 
 			expect(onValueChange.mock.calls.length).toBe(3);
-			expect(onValueChange.mock.calls[0][0]).toBe(1);
-			expect(onValueChange.mock.calls[1][0]).toBe(12);
-			expect(onValueChange.mock.calls[2][0]).toBe(12);
+			expect(onValueChange.mock.calls[0]![0]).toBe(1);
+			expect(onValueChange.mock.calls[1]![0]).toBe(12);
+			expect(onValueChange.mock.calls[2]![0]).toBe(12);
 
 			expect(onValueCommitted.mock.calls.length).toBe(0);
 		});
@@ -113,12 +113,12 @@ describe("NumberField.Input", () => {
 			// A Han numeral parses.
 			await userEvent.fill(input, "一");
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(1);
+			expect(onValueChange.mock.calls[0]![0]).toBe(1);
 
 			expect(onValueCommitted.mock.calls.length).toBe(0);
 			await tabAway();
 			expect(onValueCommitted.mock.calls.length).toBe(1);
-			expect(onValueCommitted.mock.calls[0][0]).toBe(1);
+			expect(onValueCommitted.mock.calls[0]![0]).toBe(1);
 		});
 
 		it("reports a sign or a decimal point alone only once a digit makes it parse", async () => {
@@ -134,16 +134,16 @@ describe("NumberField.Input", () => {
 			await userEvent.fill(input, "-1.5");
 
 			expect(onValueChange.mock.calls.length).toBe(3);
-			expect(onValueChange.mock.calls[0][0]).toBe(0);
-			expect(onValueChange.mock.calls[1][0]).toBe(-1);
-			expect(onValueChange.mock.calls[2][0]).toBe(-1.5);
+			expect(onValueChange.mock.calls[0]![0]).toBe(0);
+			expect(onValueChange.mock.calls[1]![0]).toBe(-1);
+			expect(onValueChange.mock.calls[2]![0]).toBe(-1.5);
 
 			// No commit until blur
 			expect(onValueCommitted.mock.calls.length).toBe(0);
 
 			await tabAway();
 			expect(onValueCommitted.mock.calls.length).toBe(1);
-			expect(onValueCommitted.mock.calls[0][0]).toBe(-1.5);
+			expect(onValueCommitted.mock.calls[0]![0]).toBe(-1.5);
 		});
 
 		it("lets a decimal point through while it replaces a selection", async () => {
@@ -176,16 +176,16 @@ describe("NumberField.Input", () => {
 			await userEvent.fill(input, `1${groupSeparator}234`);
 
 			expect(onValueChange.mock.calls.length).toBe(5);
-			expect(onValueChange.mock.calls[0][0]).toBe(1);
-			expect(onValueChange.mock.calls[1][0]).toBe(1);
-			expect(onValueChange.mock.calls[2][0]).toBe(12);
-			expect(onValueChange.mock.calls[3][0]).toBe(123);
-			expect(onValueChange.mock.calls[4][0]).toBe(1234);
+			expect(onValueChange.mock.calls[0]![0]).toBe(1);
+			expect(onValueChange.mock.calls[1]![0]).toBe(1);
+			expect(onValueChange.mock.calls[2]![0]).toBe(12);
+			expect(onValueChange.mock.calls[3]![0]).toBe(123);
+			expect(onValueChange.mock.calls[4]![0]).toBe(1234);
 
 			expect(onValueCommitted.mock.calls.length).toBe(0);
 			await tabAway();
 			expect(onValueCommitted.mock.calls.length).toBe(1);
-			expect(onValueCommitted.mock.calls[0][0]).toBe(1234);
+			expect(onValueCommitted.mock.calls[0]![0]).toBe(1234);
 		});
 
 		it("parses the locale's decimal separator while typing (de-DE)", async () => {
@@ -198,13 +198,13 @@ describe("NumberField.Input", () => {
 			await userEvent.fill(input, "1,5");
 
 			expect(onValueChange.mock.calls.length).toBe(3);
-			expect(onValueChange.mock.calls[0][0]).toBe(1);
-			expect(onValueChange.mock.calls[1][0]).toBe(1);
-			expect(onValueChange.mock.calls[2][0]).toBe(1.5);
+			expect(onValueChange.mock.calls[0]![0]).toBe(1);
+			expect(onValueChange.mock.calls[1]![0]).toBe(1);
+			expect(onValueChange.mock.calls[2]![0]).toBe(1.5);
 
 			await tabAway();
 			expect(onValueCommitted.mock.calls.length).toBe(1);
-			expect(onValueCommitted.mock.calls[0][0]).toBe(1.5);
+			expect(onValueCommitted.mock.calls[0]![0]).toBe(1.5);
 		});
 
 		it("parses percent text while typing and commits the fraction", async () => {
@@ -221,13 +221,13 @@ describe("NumberField.Input", () => {
 			await userEvent.fill(input, "12%");
 
 			expect(onValueChange.mock.calls.length).toBe(2);
-			expect(onValueChange.mock.calls[0][0]).toBe(0.12);
-			expect(onValueChange.mock.calls[1][0]).toBe(0.12);
+			expect(onValueChange.mock.calls[0]![0]).toBe(0.12);
+			expect(onValueChange.mock.calls[1]![0]).toBe(0.12);
 			expect(onValueCommitted.mock.calls.length).toBe(0);
 
 			await tabAway();
 			expect(onValueCommitted.mock.calls.length).toBe(1);
-			expect(onValueCommitted.mock.calls[0][0]).toBe(0.12);
+			expect(onValueCommitted.mock.calls[0]![0]).toBe(0.12);
 		});
 
 		it("parses a percent sign typed between digits (1%2 -> 12%)", async () => {
@@ -246,7 +246,7 @@ describe("NumberField.Input", () => {
 
 			await expect.element(input).toHaveValue("12%");
 			expect(onValueCommitted.mock.calls.length).toBe(1);
-			expect(onValueCommitted.mock.calls[0][0]).toBe(0.12);
+			expect(onValueCommitted.mock.calls[0]![0]).toBe(0.12);
 		});
 
 		it("takes the currency symbol while typing and parses the number", async () => {
@@ -279,8 +279,8 @@ describe("NumberField.Input", () => {
 			await userEvent.fill(input, formatPartialValue(`1${groupSeparator}2`));
 
 			expect(onValueChange.mock.calls.length).toBe(2);
-			expect(onValueChange.mock.calls[0][0]).toBe(1);
-			expect(onValueChange.mock.calls[1][0]).toBe(12);
+			expect(onValueChange.mock.calls[0]![0]).toBe(1);
+			expect(onValueChange.mock.calls[1]![0]).toBe(12);
 		});
 
 		it("takes a currency symbol of several characters while typing (pt-BR BRL)", async () => {
@@ -300,7 +300,7 @@ describe("NumberField.Input", () => {
 
 			await expect.element(input).toHaveValue(`${formatted}7`);
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(1234.567);
+			expect(onValueChange.mock.calls[0]![0]).toBe(1234.567);
 		});
 
 		it("takes a unit symbol of several characters while typing (km/h)", async () => {
@@ -316,8 +316,8 @@ describe("NumberField.Input", () => {
 			await userEvent.fill(input, "12 km/h");
 
 			expect(onValueChange.mock.calls.length).toBe(2);
-			expect(onValueChange.mock.calls[0][0]).toBe(1);
-			expect(onValueChange.mock.calls[1][0]).toBe(12);
+			expect(onValueChange.mock.calls[0]![0]).toBe(1);
+			expect(onValueChange.mock.calls[1]![0]).toBe(12);
 		});
 
 		it("takes exponent separators while typing (scientific notation)", async () => {
@@ -330,7 +330,7 @@ describe("NumberField.Input", () => {
 
 			await expect.element(input).toHaveValue("1.5E3");
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(1500);
+			expect(onValueChange.mock.calls[0]![0]).toBe(1500);
 		});
 
 		it("ignores bidi and format control characters in the text (RTL exponent signs)", async () => {
@@ -344,7 +344,7 @@ describe("NumberField.Input", () => {
 			await userEvent.fill(input, "5E‎-1");
 
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(0.5);
+			expect(onValueChange.mock.calls[0]![0]).toBe(0.5);
 		});
 
 		it("lets the trailing currency symbol after a locale literal be deleted", async () => {
@@ -369,7 +369,7 @@ describe("NumberField.Input", () => {
 
 			await expect.element(input).toHaveValue(withoutCurrency);
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(12.34);
+			expect(onValueChange.mock.calls[0]![0]).toBe(12.34);
 		});
 
 		it("lets Backspace remove a trailing currency symbol that follows a locale literal", async () => {
@@ -401,7 +401,7 @@ describe("NumberField.Input", () => {
 
 			await expect.element(input).toHaveValue(afterBackspace);
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(12.34);
+			expect(onValueChange.mock.calls[0]![0]).toBe(12.34);
 		});
 
 		it("commits nothing on blur for text that doesn't parse", async () => {
@@ -531,8 +531,8 @@ describe("NumberField.Input", () => {
 			// unchanged, so exactly one `input-paste` change is reported with the current value.
 			await expect.element(input).toHaveValue("12");
 			expect(onValueChange.mock.calls.length).toBe(1);
-			expect(onValueChange.mock.calls[0][0]).toBe(12);
-			expect(onValueChange.mock.calls[0][1].reason).toBe(REASONS.inputPaste);
+			expect(onValueChange.mock.calls[0]![0]).toBe(12);
+			expect(onValueChange.mock.calls[0]![1].reason).toBe(REASONS.inputPaste);
 		});
 	});
 });

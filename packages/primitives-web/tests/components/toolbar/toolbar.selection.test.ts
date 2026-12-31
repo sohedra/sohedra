@@ -54,7 +54,11 @@ describe("Toolbar.Button", () => {
 					],
 				});
 
-				const [button1, button2, button3] = page.getByRole("button").elements();
+				const [button1, button2, button3] = page.getByRole("button").elements() as [
+					HTMLElement,
+					HTMLElement,
+					HTMLElement,
+				];
 
 				[button1, button2, button3].forEach((button) => {
 					expect(button).toHaveAttribute("aria-pressed", "false");
@@ -103,7 +107,11 @@ describe("Toolbar.Button", () => {
 						},
 					],
 				});
-				const [button1, button2, button3] = page.getByRole("button").elements();
+				const [button1, button2, button3] = page.getByRole("button").elements() as [
+					HTMLElement,
+					HTMLElement,
+					HTMLElement,
+				];
 
 				[button1, button2, button3].forEach((button) => {
 					expect(button).toHaveAttribute("aria-pressed", "false");
@@ -175,7 +183,7 @@ describe("Toolbar.Button", () => {
 				await userEvent.keyboard("[Enter]");
 				expect(onValueChange).toHaveBeenCalledTimes(1);
 				// exclusive selection replaces the previous value
-				expect(onValueChange.mock.calls[0][0]).toEqual(["three"]);
+				expect(onValueChange.mock.calls[0]![0]).toEqual(["three"]);
 				expect(one).toHaveAttribute("aria-pressed", "false");
 				expect(three).toHaveAttribute("aria-pressed", "true");
 			});
@@ -234,7 +242,7 @@ describe("Toolbar.Button", () => {
 				});
 
 				await userEvent.keyboard("[Enter]");
-				expect(onValueChange.mock.calls[0][0]).toEqual(["one", "two"]);
+				expect(onValueChange.mock.calls[0]![0]).toEqual(["one", "two"]);
 				expect(one).toHaveAttribute("aria-pressed", "true");
 				expect(two).toHaveAttribute("aria-pressed", "true");
 			});

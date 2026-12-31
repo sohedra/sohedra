@@ -70,8 +70,8 @@ describe("<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider>", () => {
 			await vi.waitFor(() => {
 				expect(onValueChange).toHaveBeenCalledTimes(1);
 			});
-			expect(onValueChange.mock.calls[0][0]).toBe("");
-			expect(onValueChange.mock.calls[0][1].reason).toBe("popup-close");
+			expect(onValueChange.mock.calls[0]![0]).toBe("");
+			expect(onValueChange.mock.calls[0]![1].reason).toBe("popup-close");
 		});
 
 		it("leaves the uncontrolled query and visible items unchanged when a change is canceled", async () => {

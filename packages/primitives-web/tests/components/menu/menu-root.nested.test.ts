@@ -459,8 +459,8 @@ describe("Menu.Root", () => {
 			await userEvent.keyboard("[Escape]");
 
 			expect(onSubmenuOpenChange.mock.calls.length).toBe(1);
-			expect(onSubmenuOpenChange.mock.calls[0][0]).toBe(false);
-			expect(onSubmenuOpenChange.mock.calls[0][1].reason).toBe(REASONS.escapeKey);
+			expect(onSubmenuOpenChange.mock.calls[0]![0]).toBe(false);
+			expect(onSubmenuOpenChange.mock.calls[0]![1].reason).toBe(REASONS.escapeKey);
 		});
 
 		it("closes the submenu on Escape from the body when the root cancels its dismissal", async () => {

@@ -215,8 +215,8 @@ describe("Popover.Root with detached triggers", () => {
 			expect(trigger2.nextElementSibling).not.toHaveAttribute("data-sohedra-focus-guard");
 			// Closing with Popover.Close reports the active trigger.
 			expect(onOpenChange).toHaveBeenCalledTimes(2);
-			expect(onOpenChange.mock.calls[1][0]).toBe(false);
-			expect(onOpenChange.mock.calls[1][1].trigger).toBe(trigger2);
+			expect(onOpenChange.mock.calls[1]![0]).toBe(false);
+			expect(onOpenChange.mock.calls[1]![1].trigger).toBe(trigger2);
 		});
 	});
 

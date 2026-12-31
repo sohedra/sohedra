@@ -51,7 +51,7 @@ describe("Combobox.GroupLabel", () => {
 		it("uses provided id in aria-labelledby", async () => {
 			await render(ComboboxGroupTree, {
 				wrap: "popup",
-				labels: [{ ...LABEL[0], id: "test-group" }],
+				labels: [{ ...LABEL[0]!, id: "test-group" }],
 			});
 
 			const group = page.getByRole("group").element();

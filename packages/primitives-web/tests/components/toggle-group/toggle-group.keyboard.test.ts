@@ -78,7 +78,11 @@ describe("ToggleGroup", () => {
 					toggles: three,
 				});
 
-				const [button1, button2, button3] = page.getByRole("button").elements();
+				const [button1, button2, button3] = page.getByRole("button").elements() as [
+					HTMLElement,
+					HTMLElement,
+					HTMLElement,
+				];
 
 				await userEvent.keyboard("[Tab]");
 
@@ -127,7 +131,11 @@ describe("ToggleGroup", () => {
 		it("Home key moves focus to the first item", async () => {
 			await render(ToggleGroupFixture, { toggles: three });
 
-			const [button1, button2, button3] = page.getByRole("button").elements();
+			const [button1, button2, button3] = page.getByRole("button").elements() as [
+				HTMLElement,
+				HTMLElement,
+				HTMLElement,
+			];
 
 			await userEvent.keyboard("[Tab]");
 			await expect.element(button1).toHaveFocus();
@@ -150,7 +158,11 @@ describe("ToggleGroup", () => {
 		it("End key moves focus to the last item", async () => {
 			await render(ToggleGroupFixture, { toggles: three });
 
-			const [button1, button2, button3] = page.getByRole("button").elements();
+			const [button1, button2, button3] = page.getByRole("button").elements() as [
+				HTMLElement,
+				HTMLElement,
+				HTMLElement,
+			];
 
 			await userEvent.keyboard("[Tab]");
 			await expect.element(button1).toHaveFocus();
@@ -185,7 +197,7 @@ describe("ToggleGroup", () => {
 			async ({ key }) => {
 				await render(ToggleGroupFixture);
 
-				const [button1] = page.getByRole("button").elements();
+				const [button1] = page.getByRole("button").elements() as [HTMLElement];
 
 				expect(button1).toHaveAttribute("aria-pressed", "false");
 

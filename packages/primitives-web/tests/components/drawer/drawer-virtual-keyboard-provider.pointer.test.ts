@@ -319,10 +319,10 @@ describe("Drawer.VirtualKeyboardProvider", () => {
 			expect(touchEnd.defaultPrevented).toBe(true);
 			expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
 			expect(labelClicks).toHaveLength(1);
-			expect(labelClicks[0].clientX).toBe(24);
-			expect(labelClicks[0].clientY).toBe(48);
-			expect(labelClicks[0].detail).toBe(1);
-			expect(labelClicks[0].defaultPrevented).toBe(false);
+			expect(labelClicks[0]!.clientX).toBe(24);
+			expect(labelClicks[0]!.clientY).toBe(48);
+			expect(labelClicks[0]!.detail).toBe(1);
+			expect(labelClicks[0]!.defaultPrevented).toBe(false);
 			expect(inputClicks).toHaveLength(1);
 			// WebKit's label default action refocuses without preventScroll after forwarding the
 			// click: reapplied after activation without a new focus/blur cycle.

@@ -39,8 +39,8 @@ describe("Combobox.createItems", () => {
 		}
 
 		const teams: Team[] = [
-			{ value: "Engineering", items: [users[0], users[1]] },
-			{ value: "Design", items: [users[2]] },
+			{ value: "Engineering", items: [users[0]!, users[1]!] },
+			{ value: "Design", items: [users[2]!] },
 		];
 
 		/** The `GroupedApp`: grouped data in a collection, rendered group by group. */
